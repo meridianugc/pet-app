@@ -24,7 +24,7 @@ jobs:
       - name: Select Xcode
         run: |
           ls -d /Applications/Xcode*.app
-          XC=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           sudo xcode-select -s "${XC:-/Applications/Xcode.app}"
           xcodebuild -version
 
@@ -40,7 +40,7 @@ jobs:
       - name: Boot a simulator
         run: |
           set -euo pipefail
-          LINE=$(xcrun simctl list devices available | grep -E "iPhone 16 Pro \(" | head -1 || true)
+          LINE=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \(" | head -1 || true)
           [ -z "$LINE" ] && LINE=$(xcrun simctl list devices available | grep -E "iPhone" | head -1)
           UDID=$(echo "$LINE" | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
           echo "Using $LINE"

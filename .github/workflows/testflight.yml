@@ -43,7 +43,7 @@ jobs:
 
       - name: Select Xcode
         run: |
-          XC=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           sudo xcode-select -s "${XC:-/Applications/Xcode.app}"
           xcodebuild -version
 
