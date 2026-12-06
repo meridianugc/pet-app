@@ -62,6 +62,8 @@ jobs:
           tar -xzf unity-framework.tgz -C UnityExport
           ls UnityExport
           brew install xcodegen && xcodegen generate --spec project.unity.yml
+          xcodebuild -project PocketPet.xcodeproj -target PocketPet -configuration Release -showBuildSettings 2>/dev/null \
+            | grep -E "SWIFT_ACTIVE_COMPILATION_CONDITIONS|FRAMEWORK_SEARCH_PATHS"
 
       - name: Write the API key
         env:
@@ -92,6 +94,13 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             | tail -40
+
+      - name: Check the Unity nursery is inside the app
+        run: |
+          APP="$RUNNER_TEMP/PocketPet.xcarchive/Products/Applications/PocketPet.app"
+          ls "$APP/Frameworks"
+          otool -L "$APP/PocketPet" | grep UnityFramework \
+            || { echo "::error::The app does not link UnityFramework, so the nursery would be missing"; exit 1; }
 
       - name: Upload to App Store Connect
         env:
