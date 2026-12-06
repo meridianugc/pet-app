@@ -890,7 +890,7 @@ struct GamePicker: View {
         ZStack {
             PocketBackground().ignoresSafeArea()
             VStack(spacing: 18) {
-                PocketSheetHeader(title: "Arcade", subtitle: "Play games, earn star gems") { dismiss() }
+                PocketSheetHeader(title: "Arcade", subtitle: "Play games, earn star gems", onDark: true) { dismiss() }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         galleryRow("Big Games", games: GameLibrary.big)
@@ -933,8 +933,7 @@ struct GamePicker: View {
 
     private func galleryRow(_ title: String, games: [MiniGame]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            PocketSectionTitle(title, systemImage: title == "Big Games" ? "star.circle.fill" : "gamecontroller.fill")
-                .foregroundStyle(.white)
+            PocketSectionTitle(title, systemImage: title == "Big Games" ? "star.circle.fill" : "gamecontroller.fill", onDark: true)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
                     ForEach(games) { game in

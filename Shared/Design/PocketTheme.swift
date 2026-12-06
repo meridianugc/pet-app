@@ -252,6 +252,7 @@ struct LevelBadge: View {
 struct PocketSheetHeader: View {
     var title: String
     var subtitle: String? = nil
+    var onDark: Bool = false
     var onClose: (() -> Void)? = nil
 
     var body: some View {
@@ -259,12 +260,13 @@ struct PocketSheetHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(PocketTheme.display(30))
-                    .foregroundStyle(PocketTheme.ink)
+                    .foregroundStyle(onDark ? Color.white : PocketTheme.ink)
+                    .shadow(color: onDark ? PocketTheme.night.opacity(0.5) : .clear, radius: 6, y: 3)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle)
                         .font(PocketTheme.body(.subheadline))
-                        .foregroundStyle(PocketTheme.inkSoft)
+                        .foregroundStyle(onDark ? Color.white.opacity(0.9) : PocketTheme.inkSoft)
                 }
             }
             Spacer(minLength: 8)
@@ -287,10 +289,12 @@ struct PocketSheetHeader: View {
 struct PocketSectionTitle: View {
     var text: String
     var systemImage: String? = nil
+    var onDark: Bool = false
 
-    init(_ text: String, systemImage: String? = nil) {
+    init(_ text: String, systemImage: String? = nil, onDark: Bool = false) {
         self.text = text
         self.systemImage = systemImage
+        self.onDark = onDark
     }
 
     var body: some View {
@@ -303,7 +307,8 @@ struct PocketSectionTitle: View {
                 .tracking(1.2)
         }
         .font(.system(.caption, design: .rounded).weight(.heavy))
-        .foregroundStyle(PocketTheme.inkSoft)
+        .foregroundStyle(onDark ? Color.white : PocketTheme.inkSoft)
+        .shadow(color: onDark ? PocketTheme.night.opacity(0.5) : .clear, radius: 4, y: 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityAddTraits(.isHeader)
     }
