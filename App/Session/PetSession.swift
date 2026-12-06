@@ -169,6 +169,15 @@ final class PetSession: ObservableObject {
 
     var level: Int { LevelTable.level(for: record?.progress.xp ?? 0) }
 
+    /// How far the player is from this level to the next, 0...1.
+    var levelProgress: Double {
+        let xp = record?.progress.xp ?? 0
+        let floor = LevelTable.xpToReach(level)
+        let ceiling = LevelTable.xpToReach(level + 1)
+        guard ceiling > floor else { return 1 }
+        return min(1, max(0, Double(xp - floor) / Double(ceiling - floor)))
+    }
+
     func powerCount(_ kind: PowerUpKind) -> Int {
         guard let record else { return 0 }
         return record.progress.powers.count(kind, now: currentDate)

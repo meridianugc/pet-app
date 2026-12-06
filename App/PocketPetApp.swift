@@ -42,6 +42,7 @@ struct PocketPetApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        PocketAppearance.apply()
         let directory = PetStorageDirectory.resolve()
         let store = PetFileStore(directory: directory.url)
         _session = StateObject(
@@ -53,6 +54,9 @@ struct PocketPetApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(session)
+                .preferredColorScheme(.light)
+                .fontDesign(.rounded)
+                .tint(PocketTheme.grape)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         session.sceneBecameActive()

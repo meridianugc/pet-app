@@ -29,70 +29,7 @@ struct HomeView: View {
             } else {
             ScrollView {
                 if let pet = session.record?.pet {
-                    VStack(alignment: .leading, spacing: 20) {
-                        header(pet)
-                        creature(pet)
-                        if !session.speech.isEmpty {
-                            Text(session.speech)
-                                .font(.system(.title3, design: .rounded).weight(.bold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .background(Capsule().fill(Color.white.opacity(0.75)))
-                                .accessibilityLabel(session.speech)
-                        }
-                        if let wish = session.record?.world.requestText, !wish.isEmpty {
-                            Text(wish)
-                                .font(.system(.callout, design: .rounded))
-                                .foregroundStyle(.secondary)
-                        }
-                        if pet.isSleeping {
-                            NappingBubble()
-                        } else {
-                            Text(PetCopy.statusLine(pet))
-                                .font(.system(.title3, design: .rounded).weight(.bold))
-                                .foregroundStyle(.primary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-
-                        if pet.stage == .egg {
-                            Text(PetCopy.stageLine(pet, now: session.currentDate))
-                                .font(.body)
-                                .foregroundStyle(.secondary)
-                        } else {
-                            VStack(spacing: 12) {
-                                StatMeterView(stat: .fed, value: pet.hunger, tint: StatTint.fed, pop: pop(for: .fed))
-                                StatMeterView(stat: .happy, value: pet.happiness, tint: StatTint.happy, pop: pop(for: .happy))
-                                StatMeterView(stat: .energy, value: pet.energy, tint: StatTint.energy, pop: pop(for: .energy))
-                            }
-                            .animation(.spring(duration: 0.35), value: session.meterPops.count)
-                            itemTray
-                        }
-
-                        if let note = session.note {
-                            Text(note)
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityLabel(note)
-                        }
-
-                        actions(pet)
-
-                        if shouldAskForReminders {
-                            ReminderCard()
-                        } else if session.reminderAccess == .denied {
-                            deniedReminders
-                        }
-
-                        if !session.usesAppGroup {
-                            Text("This install saves the pet in the app only, so the home screen widget can't see them. The normal scheme on the Simulator can share the pet with the widget.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .padding(20)
+                    eggNest(pet)
                 }
             }
             }
@@ -123,6 +60,15 @@ struct HomeView: View {
             .onAppear {
                 PocketSound.shared.startTune()
                 if ScreenshotDemo.isOn { showGames = true }
+                switch ScreenOpener.target {
+                case "shop": showShop = true
+                case "today": showToday = true
+                case "games": showGames = true
+                case "style": showDressing = true
+                case "book": showCollection = true
+                case "away": showAway = true
+                default: break
+                }
                 let roomArgs = ProcessInfo.processInfo.arguments
                 if roomArgs.contains("-roomShot") || roomArgs.contains("-roomWalk") { inRoom = true }
                 bootHome()
@@ -134,10 +80,7 @@ struct HomeView: View {
                 guard !inRoom else { return }
                 homeWorld.tick(dt: 1.0 / 60.0, closet: false)
             }
-            .navigationTitle("Pocket Pet")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(inRoom || !HomeFrame.current.isEmpty ? .hidden : .visible, for: .navigationBar)
-            .toolbar { toolbar }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showToday) {
                 NavigationStack {
                     TodayView()
@@ -205,128 +148,239 @@ struct HomeView: View {
         session.reminderAccess == .notAsked && session.record?.notificationPromptDismissed != true
     }
 
-    private func header(_ pet: Pet) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(pet.name)
-                .font(.largeTitle.weight(.semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-            Text(PetCopy.stageLine(pet, now: session.currentDate, level: session.level))
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            GemCounter(count: session.record?.progress.coins ?? 0, level: session.level)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
     private func livingRoom(_ pet: Pet) -> some View {
         ZStack(alignment: .top) {
             BedroomCanvas(world: homeWorld) { kind in
                 greetHome(kind)
             }
             .ignoresSafeArea()
-            VStack(spacing: 8) {
-                HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(pet.name)
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
-                        Text(PetCopy.stageLine(pet, now: session.currentDate, level: session.level))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+            LinearGradient(
+                colors: [PocketTheme.night.opacity(0.35), .clear, .clear, PocketTheme.night.opacity(0.30)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            VStack(spacing: 10) {
+                homeHeader(pet)
+                    .padding(.horizontal, 14)
+                HStack {
+                    wingSwitch
                     Spacer()
-                    Button(homeWorld.wing == "kitchen" ? "Bedroom" : "Kitchen") {
-                        if homeWorld.wing == "kitchen" {
-                            homeWorld.showBedroom()
-                        } else {
-                            homeWorld.showKitchen()
-                        }
+                    if pet.isSleeping {
+                        Label("Napping", systemImage: "moon.zzz.fill")
+                            .font(PocketTheme.label(.caption))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(PocketTheme.night.opacity(0.75)))
+                            .foregroundStyle(.white)
                     }
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(Color.white.opacity(0.92)))
-                    .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
                 }
                 .padding(.horizontal, 16)
                 if !homeWorld.hello.isEmpty {
-                    Text(homeWorld.hello)
-                        .font(.system(.title2, design: .rounded).weight(.bold))
-                        .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 8)
-                        .background(Capsule().fill(Color.white.opacity(0.95)))
-                        .accessibilityLabel(homeWorld.hello)
+                    SpeechBubble(text: homeWorld.hello)
+                        .transition(.scale.combined(with: .opacity))
                 }
                 Spacer()
                     .allowsHitTesting(false)
-                VStack(spacing: 6) {
-                    HStack(spacing: 8) {
-                        slimMeter(icon: "star.fill", value: pet.hunger, tint: StatTint.fed)
-                        slimMeter(icon: "heart.fill", value: pet.happiness, tint: StatTint.happy)
-                        slimMeter(icon: "moon.fill", value: pet.energy, tint: StatTint.energy)
-                    }
-                    .frame(height: 22)
-                    itemTray
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            roomChip("Feed", "fork.knife") { session.feed() }
-                            roomChip("Play", "gamecontroller.fill") { showGames = true }
-                            roomChip(pet.isSleeping ? "Wake" : "Sleep", pet.isSleeping ? "sun.max.fill" : "moon.fill") { session.toggleSleep() }
-                            roomChip("Room", "house.fill") { withAnimation(.spring(duration: 0.45)) { inRoom = true } }
-                            roomChip("Shop", "bag") { showShop = true }
-                            roomChip("Today", "sun.max") { showToday = true }
-                        }
-                    }
-                    .frame(height: 32)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .padding(.horizontal, 8)
+                careDeck(pet)
+                    .padding(.horizontal, 10)
             }
-            .safeAreaPadding(.top, 6)
-            .safeAreaPadding(.bottom, 6)
+            .safeAreaPadding(.top, 4)
+            .safeAreaPadding(.bottom, 4)
+            .animation(.spring(duration: 0.35), value: homeWorld.hello)
         }
+        .pocketScreen()
         .onAppear { bootHome() }
     }
 
-    private func slimMeter(icon: String, value: Double, tint: Color) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(tint)
-            Capsule()
-                .fill(tint.opacity(0.22))
-                .frame(height: 8)
-                .overlay(alignment: .leading) {
-                    GeometryReader { geo in
-                        Capsule()
-                            .fill(tint)
-                            .frame(width: max(8, geo.size.width * CGFloat(min(1, value / 100))))
-                    }
-                }
-            Text("\(Int(value.rounded()))")
-                .font(.system(size: 11, weight: .bold, design: .rounded))
-                .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
-                .frame(width: 22, alignment: .trailing)
+    private func homeHeader(_ pet: Pet) -> some View {
+        HStack(spacing: 10) {
+            LevelBadge(level: session.level, progress: session.levelProgress)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(pet.name)
+                    .font(PocketTheme.title(.title3))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(PetCopy.stageLine(pet, now: session.currentDate, level: session.level))
+                    .font(PocketTheme.body(.caption))
+                    .foregroundStyle(PocketTheme.inkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 4)
+            GemPill(count: session.record?.progress.coins ?? 0)
+            headerIcon("sparkles", label: "Star book") { showCollection = true }
+            headerIcon(soundMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", label: soundMuted ? "Unmute" : "Mute") {
+                toggleSound()
+            }
+            if session.reminderAccess == .notAsked || session.reminderAccess == .denied {
+                headerIcon("bell.badge.fill", label: "Reminders") { askReminders() }
+            }
+#if DEBUG
+            headerIcon("gearshape.fill", label: "Debug menu") { showDebug = true }
+#endif
         }
+        .padding(.leading, 8)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .background(
+            Capsule(style: .continuous)
+                .fill(PocketTheme.card)
+                .shadow(color: PocketTheme.shadow, radius: 12, y: 6)
+        )
     }
 
-    private func roomChip(_ title: String, _ system: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: system)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(Color.white.opacity(0.92)))
+    private func headerIcon(_ system: String, label: String, action: @escaping () -> Void) -> some View {
+        Button {
+            PocketSound.shared.tap()
+            action()
+        } label: {
+            Image(systemName: system)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(PocketTheme.grape)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(PocketTheme.grape.opacity(0.12)))
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
+        .accessibilityLabel(label)
+    }
+
+    private var wingSwitch: some View {
+        let kitchen = homeWorld.wing == "kitchen"
+        return HStack(spacing: 0) {
+            wingTab("Bedroom", "bed.double.fill", active: !kitchen) { homeWorld.showBedroom() }
+            wingTab("Kitchen", "frying.pan.fill", active: kitchen) { homeWorld.showKitchen() }
+        }
+        .padding(3)
+        .background(Capsule().fill(PocketTheme.card))
+        .shadow(color: PocketTheme.shadow, radius: 8, y: 4)
+    }
+
+    private func wingTab(_ title: String, _ system: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            guard !active else { return }
+            PocketSound.shared.tap()
+            withAnimation(.spring(duration: 0.3)) { action() }
+        } label: {
+            Label(title, systemImage: system)
+                .font(PocketTheme.label(.caption))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .foregroundStyle(active ? Color.white : PocketTheme.inkSoft)
+                .background {
+                    if active {
+                        Capsule().fill(PocketTheme.primaryGradient)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func careDeck(_ pet: Pet) -> some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                HUDMeter(stat: .fed, value: pet.hunger, tint: StatTint.fed, pop: pop(for: .fed))
+                HUDMeter(stat: .happy, value: pet.happiness, tint: StatTint.happy, pop: pop(for: .happy))
+                HUDMeter(stat: .energy, value: pet.energy, tint: StatTint.energy, pop: pop(for: .energy))
+            }
+            .animation(.spring(duration: 0.35), value: session.meterPops.count)
+            itemTray
+            HStack(spacing: 10) {
+                Button {
+                    careTap { session.feed() }
+                } label: {
+                    Label("Feed", systemImage: "fork.knife")
+                }
+                .buttonStyle(.candy(.gold, height: 50))
+                .disabled(!canCare(pet))
+                .accessibilityHint("Gives a meal. A very full pet may not enjoy extra food.")
+
+                Button {
+                    careTap { showGames = true }
+                } label: {
+                    Label("Play", systemImage: "gamecontroller.fill")
+                }
+                .buttonStyle(.candy(.primary, height: 50))
+                .disabled(!canPlay(pet))
+                .accessibilityHint(playHint(pet))
+
+                Button {
+                    careTap { session.toggleSleep() }
+                } label: {
+                    Label(pet.isSleeping ? "Wake" : "Sleep", systemImage: pet.isSleeping ? "sun.max.fill" : "moon.fill")
+                }
+                .buttonStyle(.candy(.mint, height: 50))
+                .accessibilityHint(pet.isSleeping ? "Wakes the pet up." : "Lets the pet rest and regain energy.")
+            }
+            .labelStyle(StackedLabelStyle())
+            Divider().overlay(PocketTheme.inkSoft.opacity(0.15))
+            HStack(spacing: 0) {
+                dockItem("Room", "house.fill") { withAnimation(.spring(duration: 0.45)) { inRoom = true } }
+                dockItem("Shop", "bag.fill") { showShop = true }
+                dockItem("Style", "paintpalette.fill") { showDressing = true }
+                dockItem("Today", "checklist") { showToday = true }
+                dockItem("Away", "leaf.fill") { showAway = true }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 14)
+        .padding(.bottom, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .fill(PocketTheme.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 30, style: .continuous)
+                        .strokeBorder(Color.white, lineWidth: 1.5)
+                )
+                .shadow(color: PocketTheme.shadow, radius: 18, y: 8)
+        )
+    }
+
+    private func dockItem(_ title: String, _ system: String, action: @escaping () -> Void) -> some View {
+        Button {
+            PocketSound.shared.tap()
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            action()
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: system)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(PocketTheme.grape)
+                    .frame(height: 22)
+                Text(title)
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(PocketTheme.inkSoft)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(CosmicPressStyle())
+    }
+
+    private func careTap(_ action: () -> Void) {
+        PocketSound.shared.tap()
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        action()
+    }
+
+    private func toggleSound() {
+        soundMuted.toggle()
+        PocketSound.shared.muted = soundMuted
+        if soundMuted { PocketSound.shared.stopTune() } else { PocketSound.shared.startTune() }
+    }
+
+    private func askReminders() {
+        if session.reminderAccess == .denied {
+            guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+            UIApplication.shared.open(url)
+        } else {
+            Task { @MainActor in
+                await session.allowReminders()
+            }
+        }
     }
 
     private func greetHome(_ kind: String) {
@@ -394,108 +448,6 @@ struct HomeView: View {
         .accessibilityHint("Tap to poke, double tap to tickle, swipe to pet")
     }
 
-    private func actions(_ pet: Pet) -> some View {
-        VStack(spacing: 10) {
-            careButton(
-                title: "Feed",
-                systemImage: "fork.knife",
-                hint: "Gives a meal. A very full pet may not enjoy extra food.",
-                disabled: !canCare(pet)
-            ) {
-                session.feed()
-            }
-            careButton(
-                title: "Play",
-                systemImage: "gamecontroller.fill",
-                hint: playHint(pet),
-                disabled: !canPlay(pet)
-            ) {
-                showGames = true
-            }
-            careButton(
-                title: pet.isSleeping ? "Wake" : "Sleep",
-                systemImage: pet.isSleeping ? "sun.max.fill" : "moon.fill",
-                hint: pet.isSleeping ? "Wakes the pet up." : "Lets the pet rest and regain energy.",
-                disabled: pet.stage == .egg
-            ) {
-                session.toggleSleep()
-            }
-            careButton(
-                title: "Today",
-                systemImage: "sun.max",
-                hint: "Daily tasks, your streak, and achievements.",
-                disabled: false
-            ) {
-                showToday = true
-            }
-            careButton(
-                title: "Away",
-                systemImage: "leaf.fill",
-                hint: "Garden, trips, and the gem tree.",
-                disabled: pet.stage == .egg
-            ) {
-                showAway = true
-            }
-            careButton(
-                title: "Dress",
-                systemImage: "paintpalette.fill",
-                hint: "Change shell, eyes, antennae, and markings.",
-                disabled: false
-            ) {
-                showDressing = true
-            }
-            careButton(
-                title: "Room",
-                systemImage: "house.fill",
-                hint: "Walk around your pet's room.",
-                disabled: pet.stage == .egg
-            ) {
-                withAnimation(.spring(duration: 0.45)) { inRoom = true }
-            }
-            careButton(
-                title: "Shop",
-                systemImage: "bag",
-                hint: "Spend star gems on food, toys, outfits, and skies.",
-                disabled: false
-            ) {
-                showShop = true
-            }
-            if pet.stage != .egg, pet.isSleeping {
-                Text("They're napping. You can still play, shop, and look around.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else if pet.stage != .egg, pet.energy < 15 {
-                Text("Too tired to play together. A nap will help, or play solo after they sleep.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private func careButton(
-        title: String,
-        systemImage: String,
-        hint: String,
-        disabled: Bool,
-        action: @escaping @MainActor () -> Void
-    ) -> some View {
-        Button {
-            PocketSound.shared.tap()
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            action()
-        } label: {
-            Label(title, systemImage: systemImage)
-                .font(.body.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 48)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(PocketButton.tint)
-        .disabled(disabled)
-        .accessibilityHint(hint)
-    }
-
     private var itemTray: some View {
         let stock = session.record?.progress.stock ?? [:]
         let ids = stock.keys.sorted().filter { key in
@@ -550,6 +502,72 @@ struct HomeView: View {
         return "Cheers them up and uses some energy."
     }
 
+    private func eggNest(_ pet: Pet) -> some View {
+        VStack(spacing: 18) {
+            homeHeader(pet)
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0)], center: .center, startRadius: 10, endRadius: 170))
+                    .frame(width: 320, height: 320)
+                creature(pet)
+            }
+            .padding(.top, 8)
+            if !session.speech.isEmpty {
+                SpeechBubble(text: session.speech)
+            }
+            VStack(spacing: 10) {
+                Text(PetCopy.statusLine(pet))
+                    .font(PocketTheme.title(.title2))
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                Text(PetCopy.stageLine(pet, now: session.currentDate))
+                    .font(PocketTheme.body())
+                    .foregroundStyle(PocketTheme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let wish = session.record?.world.requestText, !wish.isEmpty {
+                    Text(wish)
+                        .font(PocketTheme.body(.callout))
+                        .foregroundStyle(PocketTheme.inkSoft)
+                }
+                if let note = session.note {
+                    Text(note)
+                        .font(PocketTheme.body(.callout))
+                        .foregroundStyle(PocketTheme.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .pocketCard(padding: 20)
+
+            HStack(spacing: 10) {
+                Button { showToday = true } label: { Label("Today", systemImage: "checklist") }
+                    .buttonStyle(.candy(.secondary))
+                Button { showDressing = true } label: { Label("Style", systemImage: "paintpalette.fill") }
+                    .buttonStyle(.candy(.secondary))
+                Button { showShop = true } label: { Label("Shop", systemImage: "bag.fill") }
+                    .buttonStyle(.candy(.secondary))
+            }
+            .labelStyle(StackedLabelStyle())
+
+            if shouldAskForReminders {
+                ReminderCard()
+            } else if session.reminderAccess == .denied {
+                deniedReminders.pocketCard()
+            }
+
+            if !session.usesAppGroup {
+                Text("This install saves the pet in the app only, so the home screen widget can't see them.")
+                    .font(PocketTheme.body(.footnote))
+                    .foregroundStyle(PocketTheme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .pocketScreen()
+    }
+
     private var deniedReminders: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Reminders are off, so Pocket Pet can't nudge you when they need you.")
@@ -564,58 +582,6 @@ struct HomeView: View {
         }
     }
 
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                soundMuted.toggle()
-                PocketSound.shared.muted = soundMuted
-                if soundMuted { PocketSound.shared.stopTune() } else { PocketSound.shared.startTune() }
-            } label: {
-                Image(systemName: soundMuted ? "speaker.slash" : "speaker.wave.2")
-            }
-            .accessibilityLabel(soundMuted ? "Unmute" : "Mute")
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                showCollection = true
-            } label: {
-                Image(systemName: "sparkles")
-            }
-            .accessibilityLabel("Collection")
-            .accessibilityHint("Shows the forms you have raised and the letters left behind.")
-        }
-        if session.reminderAccess == .notAsked {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Reminders") {
-                    Task { @MainActor in
-                        await session.allowReminders()
-                    }
-                }
-                .accessibilityHint("Asks to send reminders when the pet needs you.")
-            }
-        }
-        if session.reminderAccess == .denied {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Reminders") {
-                    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-                    UIApplication.shared.open(url)
-                }
-                .accessibilityHint("Opens Settings so you can allow reminders.")
-            }
-        }
-#if DEBUG
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                showDebug = true
-            } label: {
-                Image(systemName: "gearshape")
-            }
-            .accessibilityLabel("Debug menu")
-            .accessibilityHint("Moves the pet's clock for testing.")
-        }
-#endif
-    }
 }
 
 struct CollectionBookView: View {
@@ -668,7 +634,7 @@ struct CollectionBookView: View {
                             }
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.55)))
+                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(PocketTheme.card))
                         }
                     }
                 }
@@ -762,7 +728,7 @@ struct ToyBin: View {
     var body: some View {
         CatalogImage(name: GameArt.toyBin) {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(red: 0.55, green: 0.42, blue: 0.86))
+                .fill(PocketTheme.grape)
                 .overlay(alignment: .top) {
                     Capsule().fill(Color(red: 0.4, green: 0.28, blue: 0.7)).frame(height: 10).padding(.horizontal, 8).offset(y: -4)
                 }
@@ -813,7 +779,7 @@ struct GemCounter: View {
                 .font(.system(.headline, design: .rounded).weight(.bold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
-                .background(Capsule().fill(Color.white.opacity(0.45)))
+                .background(Capsule().fill(PocketTheme.card))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(count) star gems, level \(level)")
@@ -855,14 +821,10 @@ struct RewardPopup: View {
                     Button("Yay!", action: onClose)
                 }
                 .font(.system(.headline, design: .rounded).weight(.bold))
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.55, green: 0.42, blue: 0.86))
+                .buttonStyle(.candy)
             }
             .padding(24)
-            .background(
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(Color(red: 0.96, green: 0.93, blue: 1))
-            )
+            .background(PocketModalBackground())
             .padding(28)
             CosmicCloseButton(label: "Close reward", action: onClose)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -1004,7 +966,7 @@ struct GamePicker: View {
         .frame(width: 250, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color.white.opacity(0.62))
+                .fill(PocketTheme.card)
                 .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.white, lineWidth: 2))
         )
         .onTapGesture { open(game) }
@@ -1920,11 +1882,10 @@ struct WakeConfirm: View {
                     Button("Wake", action: onWake)
                 }
                 .font(.system(.headline, design: .rounded).weight(.bold))
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.55, green: 0.42, blue: 0.86))
+                .buttonStyle(.candy)
             }
             .padding(24)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.97, green: 0.94, blue: 1)))
+            .background(PocketModalBackground())
             .padding(28)
         }
         .accessibilityAddTraits(.isModal)
@@ -1942,11 +1903,11 @@ struct GoalMeter: View {
                 .font(.system(.caption, design: .rounded).weight(.bold))
                 .foregroundStyle(ink)
             Capsule()
-                .fill(Color.white.opacity(0.25))
+                .fill(ink.opacity(0.15))
                 .overlay(alignment: .leading) {
                     GeometryReader { geo in
                         Capsule()
-                            .fill(Color(red: 1, green: 0.84, blue: 0.4))
+                            .fill(PocketTheme.goldGradient)
                             .frame(width: geo.size.width * min(1, max(0, fraction)))
                     }
                 }
@@ -2172,7 +2133,7 @@ struct GameEndCard: View {
                 }
             }
             .padding(22)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.97, green: 0.94, blue: 1)))
+            .background(PocketModalBackground())
             .padding(24)
         }
         .accessibilityAddTraits(.isModal)
@@ -2182,7 +2143,7 @@ struct GameEndCard: View {
         Button(title, action: action)
             .font(.system(.headline, design: .rounded).weight(.bold))
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Capsule().fill(Color(red: 0.55, green: 0.42, blue: 0.86)))
+            .background(Capsule().fill(PocketTheme.grape))
             .foregroundStyle(.white)
     }
 }
@@ -2205,11 +2166,10 @@ struct LeaveGamePrompt: View {
                     Button("Leave", action: onLeave)
                 }
                 .font(.system(.headline, design: .rounded).weight(.bold))
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.55, green: 0.42, blue: 0.86))
+                .buttonStyle(.candy)
             }
             .padding(24)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.97, green: 0.94, blue: 1)))
+            .background(PocketModalBackground())
             .padding(28)
         }
         .accessibilityAddTraits(.isModal)
@@ -2247,11 +2207,10 @@ struct HowToOverlay: View {
                     }
                 }
                 .font(.system(.headline, design: .rounded).weight(.bold))
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.55, green: 0.42, blue: 0.86))
+                .buttonStyle(.candy)
             }
             .padding(24)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.97, green: 0.94, blue: 1)))
+            .background(PocketModalBackground())
             .padding(28)
             CosmicCloseButton(label: "Close how to play", action: onDone)
                 .padding(.trailing, 16)
@@ -3349,7 +3308,7 @@ struct ShipDuoGame: View {
                         Button("Join") { link.join() }
                     }
                     .font(.system(.caption, design: .rounded).weight(.bold))
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.candy)
                 }
             }
             .padding()
@@ -3437,5 +3396,14 @@ struct ShipDuoGame: View {
         run = ShipRun()
         finale = nil
         banked = false
+    }
+}
+
+/// Debug launch argument `-open <screen>` so CI can screenshot sheets.
+enum ScreenOpener {
+    static var target: String {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-open"), args.indices.contains(index + 1) else { return "" }
+        return args[index + 1]
     }
 }

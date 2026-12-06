@@ -19,8 +19,7 @@ struct ReminderCard: View {
                 Text("Allow reminders")
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(PocketButton.tint)
+            .buttonStyle(.candy)
             .accessibilityHint("Shows the system prompt for notifications.")
 
             Button("Not now") {

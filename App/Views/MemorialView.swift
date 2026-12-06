@@ -52,8 +52,7 @@ struct FarewellView: View {
                             Text("Meet the new egg")
                                 .frame(maxWidth: .infinity, minHeight: 48)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(PocketButton.tint)
+                        .buttonStyle(.candy)
                         .accessibilityHint("Closes the letter and shows the new egg.")
                     }
                     .padding(24)
@@ -192,7 +191,7 @@ struct DressingRoomView: View {
         }
         .font(.system(.caption, design: .rounded).weight(.bold))
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.55)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(PocketTheme.card))
         .accessibilityLabel(option.id)
     }
 
@@ -235,7 +234,7 @@ struct ShopView: View {
                 VStack(spacing: 16) {
                     Color.clear.frame(height: 78)
                     shelfDecor
-                    HStack {
+                    HStack(spacing: 12) {
                         PetCreatureView(
                             stage: .adult,
                             mood: .joyful,
@@ -243,18 +242,18 @@ struct ShopView: View {
                             animates: true,
                             accessibilityLabel: "Shopkeeper"
                         )
-                        .frame(width: 92, height: 92)
+                        .frame(width: 84, height: 84)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Station shop")
-                                .font(.system(.title2, design: .rounded).weight(.bold))
-                            HStack(spacing: 6) {
-                                CareGlyph(stat: .gems, side: 18)
-                                Text("\(progress.coins)")
-                                    .font(.system(.title3, design: .rounded).weight(.bold))
-                            }
+                            Text("Station Shop")
+                                .font(PocketTheme.title(.title2))
+                            Text("Snacks, toys, looks and skies")
+                                .font(PocketTheme.body(.caption))
+                                .foregroundStyle(PocketTheme.inkSoft)
+                            GemPill(count: progress.coins)
                         }
                         Spacer()
                     }
+                    .pocketCard(padding: 12)
                     if let offer {
                         Button {
                             pending = offer.0
@@ -262,8 +261,9 @@ struct ShopView: View {
                             buyingDeal = true
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("Daily deal")
-                                    .font(.system(.headline, design: .rounded))
+                                Label("DAILY DEAL", systemImage: "sparkles")
+                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .foregroundStyle(PocketTheme.candy)
                                 Text(offer.0.name)
                                     .font(.system(.title3, design: .rounded).weight(.bold))
                                 ChipStrip(chips: offer.0.chips)
@@ -275,35 +275,23 @@ struct ShopView: View {
                                 }
                                 .font(.system(.subheadline, design: .rounded).weight(.bold))
                             }
-                            .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.55)))
+                            .pocketCard(fill: PocketTheme.cardStrong, padding: 14)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: PocketTheme.corner, style: .continuous)
+                                    .strokeBorder(PocketTheme.goldGradient, lineWidth: 3)
+                            )
                         }
                         .buttonStyle(.plain)
                         .disabled(dealTaken)
                     }
-                    HStack(spacing: 8) {
-                        ForEach(tabs.indices, id: \.self) { index in
-                            Button(tabs[index]) { tab = index }
-                                .font(.system(.caption, design: .rounded).weight(.bold))
-                                .frame(width: 70, height: 70)
-                                .background(Circle().fill(tab == index ? Color(red: 1, green: 0.78, blue: 0.86) : Color.white.opacity(0.45)))
+                    PocketSegmented(titles: tabs, selection: $tab)
+                    VStack(spacing: 10) {
+                        ForEach(shelf) { item in
+                            shelfCard(item, progress: progress, bob: 0)
                         }
                     }
-                    TimelineView(.animation(minimumInterval: 1.0 / 12.0)) { timeline in
-                        let time = timeline.date.timeIntervalSinceReferenceDate
-                        VStack(spacing: 12) {
-                            ForEach(Array(shelf.enumerated()), id: \.element.id) { index, item in
-                                shelfCard(item, progress: progress, bob: sin(time * 1.8 + Double(index)) * 5)
-                            }
-                        }
-                        .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                                .fill(Color.white.opacity(0.22))
-                                .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color.white.opacity(0.7), lineWidth: 2))
-                        )
-                    }
+                    .animation(.spring(duration: 0.3), value: tab)
                     if progress.outfitID != nil {
                         Button("Take the outfit off") { session.equipOutfit(nil) }
                     }
@@ -384,67 +372,93 @@ struct ShopView: View {
 
     private func shelfCard(_ item: Goods, progress: PlayerProgress, bob: Double) -> some View {
         let locked = session.level < item.unlockLevel
-        return HStack(spacing: 10) {
+        let owned = item.isDurable && progress.ownedIDs.contains(item.id)
+        let wearing = progress.outfitID == item.id || progress.backgroundID == item.id
+        return HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(goodsTint(item).opacity(0.18))
+                Image(systemName: goodsSymbol(item))
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(goodsTint(item))
+            }
+            .frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.name)
-                    .font(.system(.headline, design: .rounded))
+                    .font(PocketTheme.label(.headline))
                 ChipStrip(chips: item.chips)
-                HStack(spacing: 4) {
-                    CareGlyph(stat: .gems, side: 14)
-                    Text("\(item.price)")
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                if locked {
+                    Label("Level \(item.unlockLevel)", systemImage: "lock.fill")
+                        .font(PocketTheme.label(.caption))
+                        .foregroundStyle(PocketTheme.inkSoft)
                 }
             }
-            Spacer()
-            VStack(spacing: 6) {
-                Button {
-                    pending = item
-                    pendingPrice = item.price
-                    buyingDeal = false
-                } label: {
-                    Text("Buy")
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Capsule().fill(Color(red: 1, green: 0.72, blue: 0.84)))
+            Spacer(minLength: 6)
+            VStack(alignment: .trailing, spacing: 6) {
+                if owned {
+                    Button {
+                        if case .outfit = item.kind { session.equipOutfit(item.id) }
+                        else { session.equipBackground(item.id) }
+                    } label: {
+                        Text(wearing ? "On" : "Use")
+                    }
+                    .buttonStyle(CandyButtonStyle(kind: wearing ? .secondary : .mint, corner: 14, height: 34))
+                    .frame(width: 84)
+                    .disabled(wearing)
+                } else {
+                    Button {
+                        pending = item
+                        pendingPrice = item.price
+                        buyingDeal = false
+                    } label: {
+                        HStack(spacing: 4) {
+                            GemGlyph().frame(width: 14, height: 14)
+                            Text("\(item.price)")
+                        }
+                    }
+                    .buttonStyle(CandyButtonStyle(kind: .gold, corner: 14, height: 34))
+                    .frame(width: 84)
+                    .disabled(locked)
                 }
-                .buttonStyle(CosmicPressStyle())
-                .disabled(locked)
                 if !item.isDurable, (progress.stock[item.id] ?? 0) > 0 {
                     Button {
                         session.useItem(item.id)
                     } label: {
-                        Text("Use")
-                            .font(.system(.caption, design: .rounded).weight(.bold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(Color(red: 0.75, green: 0.9, blue: 0.8)))
+                        Text("Use ×\(progress.stock[item.id] ?? 0)")
                     }
-                    .buttonStyle(CosmicPressStyle())
-                }
-                if item.isDurable, progress.ownedIDs.contains(item.id) {
-                    Button(progress.outfitID == item.id || progress.backgroundID == item.id ? "On" : "Use") {
-                        if case .outfit = item.kind { session.equipOutfit(item.id) }
-                        else { session.equipBackground(item.id) }
-                    }
+                    .buttonStyle(CandyButtonStyle(kind: .mint, corner: 14, height: 34))
+                    .frame(width: 84)
                 }
             }
-            .font(.system(.caption, design: .rounded).weight(.bold))
+            .font(PocketTheme.label(.subheadline))
         }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.white.opacity(locked ? 0.28 : 0.62))
-                .overlay {
-                    if locked {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .stroke(Color.white.opacity(0.9), lineWidth: 2)
-                    }
-                }
-        )
-        .offset(y: bob)
-        .opacity(locked ? 0.55 : 1)
+        .pocketCard(corner: 20, padding: 12)
+        .opacity(locked ? 0.6 : 1)
         .accessibilityElement(children: .combine)
+    }
+
+    private func goodsSymbol(_ item: Goods) -> String {
+        switch item.kind {
+        case .food(_, _, let treat, _): return treat ? "birthday.cake.fill" : "fork.knife"
+        case .toy: return "teddybear.fill"
+        case .tonic: return "drop.fill"
+        case .charm: return "sparkles"
+        case .outfit: return "tshirt.fill"
+        case .background: return "moon.stars.fill"
+        default: return "gift.fill"
+        }
+    }
+
+    private func goodsTint(_ item: Goods) -> Color {
+        switch item.kind {
+        case .food: return StatTint.fed
+        case .toy: return StatTint.happy
+        case .tonic: return PocketTheme.mint
+        case .charm: return PocketTheme.gold
+        case .outfit: return PocketTheme.candy
+        case .background: return PocketTheme.grape
+        default: return PocketTheme.grape
+        }
     }
 }
 
@@ -483,11 +497,10 @@ struct BuyConfirm: View {
                     Button("Buy", action: onBuy)
                 }
                 .font(.system(.headline, design: .rounded).weight(.bold))
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.55, green: 0.42, blue: 0.86))
+                .buttonStyle(.candy)
             }
             .padding(24)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.97, green: 0.94, blue: 1)))
+            .background(PocketModalBackground())
             .padding(28)
         }
         .accessibilityAddTraits(.isModal)
@@ -506,61 +519,75 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 panel {
-                    Text("Level \(level)")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
-                    GoalMeter(title: "\(into) / \(span)", fraction: Double(into) / Double(span), ink: .primary)
-                    Text(progress.streak.count == 1 ? "1 day of good care" : "\(progress.streak.count) days of good care")
-                        .font(.system(.body, design: .rounded))
+                    HStack(spacing: 12) {
+                        LevelBadge(level: level, progress: Double(into) / Double(span))
+                            .scaleEffect(1.3)
+                            .frame(width: 46, height: 46)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Level \(level)")
+                                .font(PocketTheme.title(.title2))
+                            Label(progress.streak.count == 1 ? "1 day streak" : "\(progress.streak.count) day streak", systemImage: "flame.fill")
+                                .font(PocketTheme.label(.subheadline))
+                                .foregroundStyle(PocketTheme.candy)
+                        }
+                    }
+                    GoalMeter(title: "\(into) / \(span) XP to level \(level + 1)", fraction: Double(into) / Double(span), ink: PocketTheme.ink)
                 }
                 panel {
-                    Text("Today")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                    PocketSectionTitle("Daily tasks", systemImage: "checklist")
                     ForEach(DailyTask.allCases, id: \.self) { task in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(task.title)
-                                .font(.system(.headline, design: .rounded))
-                            Text(taskLine(task, progress: progress))
-                                .font(.system(.caption, design: .rounded))
-                                .foregroundStyle(.secondary)
+                        HStack(spacing: 12) {
+                            Image(systemName: progress.daily.isComplete(task) ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 24, weight: .bold))
+                                .foregroundStyle(progress.daily.isComplete(task) ? PocketTheme.mint : PocketTheme.inkSoft.opacity(0.4))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(task.title)
+                                    .font(PocketTheme.label(.headline))
+                                Text(taskLine(task, progress: progress))
+                                    .font(PocketTheme.body(.caption))
+                                    .foregroundStyle(PocketTheme.inkSoft)
+                            }
+                            Spacer(minLength: 6)
                             if progress.daily.isComplete(task), !progress.daily.claimed.contains(task) {
                                 Button {
                                     session.claim(task)
                                 } label: {
                                     HStack(spacing: 4) {
-                                        CareGlyph(stat: .gems, side: 14)
-                                        Text("\(task.reward)")
+                                        GemGlyph().frame(width: 14, height: 14)
+                                        Text("+\(task.reward)")
                                     }
                                 }
-                                .font(.system(.caption, design: .rounded).weight(.bold))
+                                .buttonStyle(CandyButtonStyle(kind: .gold, corner: 14, height: 34))
+                                .frame(width: 84)
                             }
                         }
-                        .padding(10)
+                        .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.55)))
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(PocketTheme.grape.opacity(0.07)))
                         .accessibilityElement(children: .combine)
                     }
                 }
                 panel {
-                    Text("Achievements")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                    PocketSectionTitle("Achievements", systemImage: "trophy.fill")
                     if progress.achievements.isEmpty {
                         Text("Look after your alien and these will fill in.")
                             .font(.system(.body, design: .rounded))
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(progress.achievements, id: \.self) { item in
-                            Text(item.title)
-                                .font(.system(.body, design: .rounded).weight(.semibold))
+                            Label(item.title, systemImage: "medal.fill")
+                                .font(PocketTheme.label(.subheadline))
                                 .padding(10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Capsule().fill(Color.white.opacity(0.55)))
+                                .background(Capsule().fill(PocketTheme.gold.opacity(0.18)))
                         }
                     }
                 }
             }
             .padding(16)
         }
-        .background(PocketBackground())
+        .background(PocketBackground().ignoresSafeArea())
+        .pocketScreen()
         .navigationTitle("Today")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -572,13 +599,8 @@ struct TodayView: View {
 
     private func panel<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10, content: content)
-            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(Color.white.opacity(0.38))
-                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.white, lineWidth: 2))
-            )
+            .pocketCard()
     }
 
     private func taskLine(_ task: DailyTask, progress: PlayerProgress) -> String {
@@ -614,11 +636,10 @@ struct AwaySummaryCard: View {
                     Button("Yay!", action: onClose)
                 }
                 .font(.system(.headline, design: .rounded).weight(.bold))
-                .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.55, green: 0.42, blue: 0.86))
+                .buttonStyle(.candy)
             }
             .padding(24)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.97, green: 0.94, blue: 1)))
+            .background(PocketModalBackground())
             .padding(28)
         }
         .accessibilityAddTraits(.isModal)
@@ -663,7 +684,7 @@ struct AwayView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.45)))
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(PocketTheme.card))
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Gem tree")
                         .font(.system(.title3, design: .rounded).weight(.bold))
@@ -673,7 +694,7 @@ struct AwayView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.45)))
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(PocketTheme.card))
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Space trip")
                         .font(.system(.title3, design: .rounded).weight(.bold))
@@ -702,7 +723,7 @@ struct AwayView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.45)))
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(PocketTheme.card))
             }
             .padding(16)
         }
