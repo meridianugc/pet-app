@@ -10,3 +10,4 @@ xcuserdata/
 PetCore/.build/
 .packages/
 *.swp
+Config/Signing.local.xcconfig

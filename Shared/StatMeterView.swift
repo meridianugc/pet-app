@@ -113,7 +113,7 @@ struct CareGlyph: View {
                 .fill(fill)
                 .overlay(Circle().stroke(Color.white.opacity(0.8), lineWidth: max(1, side * 0.06)))
             Circle()
-                .fill(Color.white.opacity(0.55))
+                .fill(PocketTheme.card)
                 .frame(width: side * 0.28, height: side * 0.28)
                 .offset(x: -side * 0.16, y: -side * 0.16)
             symbol

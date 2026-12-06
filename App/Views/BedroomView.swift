@@ -52,7 +52,7 @@ struct BedroomView: View {
                 if !world.hello.isEmpty || !session.speech.isEmpty {
                     Text(world.hello.isEmpty ? session.speech : world.hello)
                         .font(.system(.title3, design: .rounded).weight(.bold))
-                        .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
+                        .foregroundStyle(PocketTheme.ink)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(Capsule().fill(Color.white.opacity(0.92)))
@@ -289,7 +289,7 @@ struct CuteRoomButton: View {
                 Text(title)
             }
             .font(.system(.headline, design: .rounded).weight(.bold))
-            .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
+            .foregroundStyle(PocketTheme.ink)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .background(
@@ -342,7 +342,7 @@ struct RoomHintCard: View {
             }
             .font(.system(.body, design: .rounded))
             .multilineTextAlignment(.center)
-            .foregroundStyle(Color(red: 0.28, green: 0.16, blue: 0.42))
+            .foregroundStyle(PocketTheme.ink)
             .padding(22)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .padding(28)
@@ -369,7 +369,7 @@ struct BedroomCanvas: UIViewRepresentable {
         view.rendersContinuously = true
         view.antialiasingMode = .multisampling4X
         view.preferredFramesPerSecond = 60
-        view.backgroundColor = UIColor(red: 0.98, green: 0.93, blue: 0.86, alpha: 1)
+        view.backgroundColor = UIColor(red: 0.20, green: 0.13, blue: 0.40, alpha: 1)
         view.autoenablesDefaultLighting = false
         view.world = world
         view.onPet = onPet
@@ -790,7 +790,7 @@ final class BedroomWorld: ObservableObject {
             min(0.7, max(-0.7, Float(floor.z) * 0.25))
         )
         let pitch = Float(53 * Double.pi / 180)
-        let dist: Float = 12.2
+        let dist: Float = 10.6
         let flat = dist * cos(pitch)
         let spin = Float(0.65 + orbit)
         let desired = SCNVector3(
@@ -1218,7 +1218,7 @@ final class BedroomWorld: ObservableObject {
             (-3.02, 0, 0.12, 6.2)
         ]
         for (x, z, w, l) in walls {
-            let wall = box(w, 2.6, l, 0.02, color(0.98, 0.93, 0.86))
+            let wall = box(w, 2.6, l, 0.02, color(0.93, 0.89, 1.0))
             if let material = wall.geometry?.firstMaterial {
                 material.lightingModel = .lambert
                 material.diffuse.contents = paper
@@ -1672,8 +1672,8 @@ final class BedroomWorld: ObservableObject {
         let side = CGSize(width: 8, height: 64)
         return UIGraphicsImageRenderer(size: side).image { ctx in
             let colors = [
-                UIColor(red: 0.62, green: 0.74, blue: 0.9, alpha: 1).cgColor,
-                UIColor(red: 0.86, green: 0.78, blue: 0.9, alpha: 1).cgColor
+                UIColor(red: 0.20, green: 0.13, blue: 0.40, alpha: 1).cgColor,
+                UIColor(red: 0.55, green: 0.38, blue: 0.80, alpha: 1).cgColor
             ] as CFArray
             let space = CGColorSpaceCreateDeviceRGB()
             let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 1])!
@@ -1735,12 +1735,24 @@ final class BedroomWorld: ObservableObject {
     private func wallpaperImage() -> UIImage {
         let side = CGSize(width: 128, height: 128)
         return UIGraphicsImageRenderer(size: side).image { ctx in
-            UIColor(red: 0.98, green: 0.93, blue: 0.86, alpha: 1).setFill()
+            UIColor(red: 0.93, green: 0.89, blue: 1.0, alpha: 1).setFill()
             ctx.fill(CGRect(origin: .zero, size: side))
-            UIColor(red: 0.93, green: 0.78, blue: 0.68, alpha: 0.55).setFill()
-            let dots = [(18, 22), (46, 18), (78, 30), (104, 16), (28, 58), (64, 52), (96, 64), (16, 92), (52, 96), (88, 100)]
-            for (x, y) in dots {
-                ctx.cgContext.fillEllipse(in: CGRect(x: x, y: y, width: 8, height: 8))
+            // Soft vertical stripes.
+            UIColor(red: 0.89, green: 0.84, blue: 0.99, alpha: 1).setFill()
+            for column in 0..<4 {
+                ctx.fill(CGRect(x: CGFloat(column) * 32, y: 0, width: 14, height: 128))
+            }
+            // Little four-point stars.
+            let stars: [(CGFloat, CGFloat, CGFloat)] = [(22, 20, 7), (86, 44, 5), (54, 84, 7), (110, 104, 5), (14, 110, 4)]
+            UIColor(red: 1.0, green: 0.84, blue: 0.48, alpha: 0.9).setFill()
+            for (x, y, r) in stars {
+                let path = UIBezierPath()
+                path.move(to: CGPoint(x: x, y: y - r))
+                path.addQuadCurve(to: CGPoint(x: x + r, y: y), controlPoint: CGPoint(x: x + r * 0.15, y: y - r * 0.15))
+                path.addQuadCurve(to: CGPoint(x: x, y: y + r), controlPoint: CGPoint(x: x + r * 0.15, y: y + r * 0.15))
+                path.addQuadCurve(to: CGPoint(x: x - r, y: y), controlPoint: CGPoint(x: x - r * 0.15, y: y + r * 0.15))
+                path.addQuadCurve(to: CGPoint(x: x, y: y - r), controlPoint: CGPoint(x: x - r * 0.15, y: y - r * 0.15))
+                path.fill()
             }
         }
     }

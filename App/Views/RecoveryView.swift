@@ -31,8 +31,7 @@ struct RecoveryView: View {
                         Text("Start a new egg")
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(PocketButton.tint)
+                    .buttonStyle(.candy)
                 }
                 .padding(24)
             }
