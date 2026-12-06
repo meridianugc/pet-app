@@ -7,7 +7,7 @@ button, or from Xcode on your Mac. Both need the same one-time Apple setup.
 | --- | --- |
 | App bundle id | `com.meridianugc.pocketpet` |
 | Widget bundle id | `com.meridianugc.pocketpet.widget` |
-| App Group | `group.com.meridianugc.pocketpet` |
+| App Group | `group.group.com.meridianugc.pocketpet` |
 | Version | `1.0.0` (`MARKETING_VERSION` in `project.yml`) |
 | Build number | GitHub run number + 100, or `CURRENT_PROJECT_VERSION` |
 
@@ -22,7 +22,7 @@ and `PetCore/Sources/PetCore/PetIdentity.swift`.
    Your **Team ID** is under Account → Membership details.
 
 2. **Register the ids** at <https://developer.apple.com/account/resources/identifiers/list>.
-   - App Groups → `+` → `group.com.meridianugc.pocketpet`
+   - App Groups → `+` → the identifier must end up as `group.group.com.meridianugc.pocketpet` (this is the one already registered)
    - App IDs → `+` → App → `com.meridianugc.pocketpet`, tick **App Groups**,
      then Configure → pick the group above.
    - App IDs → `+` → App → `com.meridianugc.pocketpet.widget`, same App Groups setting.
