@@ -25,8 +25,6 @@ jobs:
   upload:
     runs-on: macos-15
     timeout-minutes: 60
-    env:
-      ASC_KEY_PATH: ${{ runner.temp }}/asc_key.p8
     steps:
       - uses: actions/checkout@v4
 
@@ -55,7 +53,9 @@ jobs:
       - name: Write the API key
         env:
           P8: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: printf '%s\n' "$P8" > "$ASC_KEY_PATH"
+        run: |
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc_key.p8" >> "$GITHUB_ENV"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/asc_key.p8"
 
       - name: Archive
         env:
