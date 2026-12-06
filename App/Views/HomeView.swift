@@ -71,6 +71,11 @@ struct HomeView: View {
                 case "nursery": showNursery = true
                 default: break
                 }
+                // The nursery is the heart of the game now: open straight into it once per launch.
+                if UnityNursery.isAvailable, !UnityNursery.openedThisLaunch, ScreenOpener.target.isEmpty, !ScreenshotDemo.isOn {
+                    UnityNursery.openedThisLaunch = true
+                    showNursery = true
+                }
                 let roomArgs = ProcessInfo.processInfo.arguments
                 if roomArgs.contains("-roomShot") || roomArgs.contains("-roomWalk") { inRoom = true }
                 bootHome()
