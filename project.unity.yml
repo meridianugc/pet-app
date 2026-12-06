@@ -1,0 +1,13 @@
+# The TestFlight build: everything in project.yml plus the Unity world
+# (UnityFramework.framework, built by .github/workflows/unity.yml into UnityExport/).
+include:
+  - project.yml
+targets:
+  PocketPet:
+    dependencies:
+      - framework: UnityExport/UnityFramework.framework
+        embed: true
+        codeSign: true
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) POCKETPET_UNITY

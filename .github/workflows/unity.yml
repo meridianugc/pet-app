@@ -12,9 +12,10 @@ on:
       - "Unity/**"
       - ".github/workflows/unity.yml"
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: unity-${{ github.ref }}
+  group: unity-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,6 +48,7 @@ jobs:
           buildName: PocketPetWorld
           buildMethod: PocketPet.EditorTools.Build.iOS
           allowDirtyBuild: true
+          customImage: unityci/editor:ubuntu-6000.3.30f1-ios-4
 
       - name: Pack the Xcode project
         run: |
@@ -86,5 +88,15 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO ENABLE_BITCODE=NO \
             build 2>&1 | tail -60
-          find "$RUNNER_TEMP/dd" -name "UnityFramework.framework" -maxdepth 6 | head
-          du -sh $(find "$RUNNER_TEMP/dd" -name "UnityFramework.framework" -maxdepth 6 | head -1)
+          FW=$(find "$RUNNER_TEMP/dd" -name "UnityFramework.framework" -maxdepth 6 | head -1)
+          echo "Framework: $FW"
+          du -sh "$FW"
+          ls "$FW" "$FW/Headers" | head -40
+          ls "$FW/Modules" 2>/dev/null || echo "no module map"
+          tar -czf "$GITHUB_WORKSPACE/unity-framework.tgz" -C "$(dirname "$FW")" UnityFramework.framework
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity-framework
+          path: unity-framework.tgz
+          retention-days: 7
