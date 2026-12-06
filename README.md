@@ -156,7 +156,7 @@ Change these, then run `xcodegen generate` again and reopen the project:
 - `project.yml` — `PRODUCT_BUNDLE_IDENTIFIER` for PocketPet
 - `project.yml` — `PRODUCT_BUNDLE_IDENTIFIER` for PocketPetWidget
 
-The App Group is separate. It is the shared folder the app and the widget use. It is `group.com.meridianugc.pocketpet`. If you change it, use the same new value in all of these (a rebuild is enough; you don't have to regenerate unless you also changed `project.yml`):
+The App Group is separate. It is the shared folder the app and the widget use. It is `group.group.com.meridianugc.pocketpet`. If you change it, use the same new value in all of these (a rebuild is enough; you don't have to regenerate unless you also changed `project.yml`):
 
 - `PetCore/Sources/PetCore/PetIdentity.swift` — `appGroupID`
 - `App/PocketPet.entitlements`
