@@ -1,0 +1,103 @@
+name: TestFlight
+
+# Archives a Release build, signs it with Apple's cloud signing, and uploads it
+# to App Store Connect, where it shows up in TestFlight after processing.
+#
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID        10-character Team ID
+#   ASC_KEY_ID           App Store Connect API key id
+#   ASC_ISSUER_ID        App Store Connect API issuer id
+#   ASC_PRIVATE_KEY      The full text of the AuthKey_XXXX.p8 file
+# See docs/TESTFLIGHT.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "What to test (shown to testers)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          missing=0
+          for name in TEAM KEY ISSUER P8; do
+            if [ -z "${!name}" ]; then echo "::error::Missing secret for $name"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
+          sudo xcode-select -s "${XC:-/Applications/Xcode.app}"
+          xcodebuild -version
+
+      - name: Generate the project
+        run: brew install xcodegen && xcodegen generate
+
+      - name: Write the API key
+        env:
+          P8: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc_key.p8" >> "$GITHUB_ENV"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/asc_key.p8"
+
+      - name: Archive
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          BUILD_NUMBER=$(( ${{ github.run_number }} + 100 ))
+          echo "Build number $BUILD_NUMBER"
+          xcodebuild archive \
+            -project PocketPet.xcodeproj \
+            -scheme PocketPet \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/PocketPet.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$KEY" \
+            -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            | tail -40
+
+      - name: Upload to App Store Connect
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          sed "s/TEAM_ID_PLACEHOLDER/$TEAM/" Config/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/PocketPet.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$KEY" \
+            -authenticationKeyIssuerID "$ISSUER" \
+            | tail -40
+
+      - name: Clean up the key
+        if: always()
+        run: rm -f "$ASC_KEY_PATH"
