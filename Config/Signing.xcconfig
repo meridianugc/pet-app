@@ -1,0 +1,9 @@
+// Signing for Pocket Pet. One file, shared by every target and config.
+//
+// DEVELOPMENT_TEAM is your 10-character Apple Team ID
+// (developer.apple.com → Account → Membership details).
+// Leave it empty to pick a team in Xcode's Signing & Capabilities tab instead.
+DEVELOPMENT_TEAM =
+
+// Optional per-Mac override that is not committed (see .gitignore).
+#include? "Signing.local.xcconfig"
