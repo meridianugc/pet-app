@@ -8,6 +8,9 @@ import UnityFramework
 /// Hosts the Unity world (the 3D nursery) inside the SwiftUI app.
 /// The Unity side is only built into TestFlight builds; elsewhere this shows nothing.
 enum UnityNursery {
+    /// Set once the app has opened into the nursery, so closing it lands on the home screen.
+    static var openedThisLaunch = false
+
     static var isAvailable: Bool {
 #if POCKETPET_UNITY
         return true
