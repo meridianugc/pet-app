@@ -212,15 +212,39 @@ struct HomeView: View {
             Spacer(minLength: 4)
             GemPill(count: session.record?.progress.coins ?? 0)
             headerIcon("sparkles", label: "Star book") { showCollection = true }
-            headerIcon(soundMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", label: soundMuted ? "Unmute" : "Mute") {
-                toggleSound()
-            }
-            if session.reminderAccess == .notAsked || session.reminderAccess == .denied {
-                headerIcon("bell.badge.fill", label: "Reminders") { askReminders() }
-            }
+            Menu {
+                Button {
+                    toggleSound()
+                } label: {
+                    Label(soundMuted ? "Sound on" : "Sound off", systemImage: soundMuted ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                }
+                if session.reminderAccess == .notAsked || session.reminderAccess == .denied {
+                    Button {
+                        askReminders()
+                    } label: {
+                        Label("Turn on reminders", systemImage: "bell.badge.fill")
+                    }
+                }
+                Button {
+                    showVisit = true
+                } label: {
+                    Label("Visit a friend", systemImage: "person.2.fill")
+                }
 #if DEBUG
-            headerIcon("gearshape.fill", label: "Debug menu") { showDebug = true }
+                Button {
+                    showDebug = true
+                } label: {
+                    Label("Debug menu", systemImage: "gearshape.fill")
+                }
 #endif
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 14, weight: .heavy))
+                    .foregroundStyle(PocketTheme.grape)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(PocketTheme.grape.opacity(0.12)))
+            }
+            .accessibilityLabel("More")
         }
         .padding(.leading, 8)
         .padding(.trailing, 6)
@@ -594,17 +618,17 @@ struct CollectionBookView: View {
         let status = StarDex.status(collection: collection, progress: progress, world: session.record?.world ?? .fresh(at: session.currentDate))
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                GoalMeter(title: "\(status.found)/\(status.total)", fraction: status.fraction, ink: .primary)
-                    .padding(.horizontal, 4)
+                GoalMeter(title: "\(status.found) of \(status.total) found", fraction: status.fraction, ink: PocketTheme.ink)
+                    .pocketCard(padding: 14)
                 ForEach(setNames, id: \.self) { setName in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text(setName)
-                                .font(.system(.headline, design: .rounded))
+                            PocketSectionTitle(setName, systemImage: "sparkles")
                             Spacer()
                             if status.completedSets.contains(setName), !progress.claimedDexSets.contains(setName) {
-                                Button("Gift") { session.claimDex(setName) }
-                                    .font(.system(.caption, design: .rounded).weight(.bold))
+                                Button { session.claimDex(setName) } label: { Label("Gift", systemImage: "gift.fill") }
+                                    .buttonStyle(CandyButtonStyle(kind: .gold, corner: 12, height: 30))
+                                    .frame(width: 90)
                             }
                         }
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
@@ -613,12 +637,10 @@ struct CollectionBookView: View {
                             }
                         }
                     }
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.5)))
+                    .pocketCard(padding: 12)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Letters")
-                        .font(.system(.headline, design: .rounded))
+                    PocketSectionTitle("Letters", systemImage: "envelope.fill")
                     if collection.letters.isEmpty {
                         Text("When an alien flies home, their letter will stay here.")
                             .font(.system(.body, design: .rounded))
@@ -634,15 +656,17 @@ struct CollectionBookView: View {
                             }
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(PocketTheme.card))
+                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(PocketTheme.grape.opacity(0.07)))
                         }
                     }
                 }
+                .pocketCard(padding: 14)
             }
             .padding(16)
         }
         .background(PocketBackground().ignoresSafeArea())
-        .navigationTitle("Star Dex")
+        .navigationTitle("Star Book")
+        .pocketScreen()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -684,7 +708,7 @@ struct CollectionBookView: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, minHeight: 120)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.7)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(PocketTheme.grape.opacity(found ? 0.10 : 0.04)))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(found ? "\(entry.title), \(entry.rarity.rawValue)" : "Unknown. \(entry.hint)")
     }
@@ -866,12 +890,7 @@ struct GamePicker: View {
         ZStack {
             PocketBackground().ignoresSafeArea()
             VStack(spacing: 18) {
-                HStack {
-                    Text("Play")
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    Spacer()
-                    CosmicCloseButton(label: "Close games") { dismiss() }
-                }
+                PocketSheetHeader(title: "Arcade", subtitle: "Play games, earn star gems") { dismiss() }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         galleryRow("Big Games", games: GameLibrary.big)
@@ -914,8 +933,8 @@ struct GamePicker: View {
 
     private func galleryRow(_ title: String, games: [MiniGame]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(.system(.title2, design: .rounded).weight(.bold))
+            PocketSectionTitle(title, systemImage: title == "Big Games" ? "star.circle.fill" : "gamecontroller.fill")
+                .foregroundStyle(.white)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
                     ForEach(games) { game in
@@ -933,7 +952,7 @@ struct GamePicker: View {
         return VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .topTrailing) {
                 GamePreview(game: game)
-                    .frame(width: 230, height: 148)
+                    .frame(width: 210, height: 136)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 if howToKey(game) != nil {
                     Button {
@@ -952,23 +971,22 @@ struct GamePicker: View {
                 }
             }
             Text(game.title)
-                .font(.system(.headline, design: .rounded).weight(.bold))
-            Text(score > 0 ? "Best \(score)" : "No score yet")
-                .font(.system(.caption, design: .rounded).weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(PocketTheme.label(.headline))
+            HStack(spacing: 4) {
+                Image(systemName: "trophy.fill")
+                    .foregroundStyle(PocketTheme.gold)
+                Text(score > 0 ? "Best \(score)" : "New!")
+            }
+            .font(PocketTheme.label(.caption))
+            .foregroundStyle(PocketTheme.inkSoft)
             if stars > 0 {
                 Text(String(repeating: "★", count: min(5, stars)))
                     .font(.system(.caption, design: .rounded))
                     .foregroundStyle(Color(red: 1, green: 0.78, blue: 0.3))
             }
         }
-        .padding(10)
-        .frame(width: 250, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(PocketTheme.card)
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.white, lineWidth: 2))
-        )
+        .frame(width: 230, alignment: .leading)
+        .pocketCard(fill: PocketTheme.cardStrong, padding: 10)
         .onTapGesture { open(game) }
         .accessibilityLabel("\(game.title). \(score > 0 ? "Best score \(score)" : "No score yet")")
     }
