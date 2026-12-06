@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-#if POCKETPET_UNITY
+#if canImport(UnityFramework)
 import UnityFramework
 #endif
 
@@ -12,7 +12,7 @@ enum UnityNursery {
     static var openedThisLaunch = false
 
     static var isAvailable: Bool {
-#if POCKETPET_UNITY
+#if canImport(UnityFramework)
         return true
 #else
         return false
@@ -20,7 +20,7 @@ enum UnityNursery {
     }
 }
 
-#if POCKETPET_UNITY
+#if canImport(UnityFramework)
 /// Starts Unity once and keeps it alive; showing the nursery again just reattaches its view.
 final class UnityHost: NSObject, UnityFrameworkListener {
     static let shared = UnityHost()
@@ -96,7 +96,7 @@ struct NurseryScreen: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-#if POCKETPET_UNITY
+#if canImport(UnityFramework)
             UnityViewContainer()
                 .ignoresSafeArea()
 #else
@@ -107,7 +107,7 @@ struct NurseryScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 #endif
             Button {
-#if POCKETPET_UNITY
+#if canImport(UnityFramework)
                 UnityHost.shared.pause()
 #endif
                 dismiss()
