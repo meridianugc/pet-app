@@ -1,0 +1,6 @@
+# file | launch arguments
+02-home|-homeFrame wander1
+03-home-hi|-homeFrame hi
+04-kitchen|-homeFrame kitchen
+05-bedroom|-roomShot
+06-defense|-starDefenseShot map
