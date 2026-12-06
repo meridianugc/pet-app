@@ -7,6 +7,7 @@ import UIKit
 struct HomeView: View {
     @EnvironmentObject private var session: PetSession
     @State private var showCollection = false
+    @State private var showNursery = false
     @State private var showGames = false
     @State private var showShop = false
     @State private var showToday = false
@@ -67,6 +68,7 @@ struct HomeView: View {
                 case "style": showDressing = true
                 case "book": showCollection = true
                 case "away": showAway = true
+                case "nursery": showNursery = true
                 default: break
                 }
                 let roomArgs = ProcessInfo.processInfo.arguments
@@ -127,6 +129,9 @@ struct HomeView: View {
                 NavigationStack {
                     CollectionBookView()
                 }
+            }
+            .fullScreenCover(isPresented: $showNursery) {
+                NurseryScreen()
             }
 #if DEBUG
             .sheet(isPresented: $showDebug) {
@@ -211,6 +216,9 @@ struct HomeView: View {
             .accessibilityElement(children: .combine)
             Spacer(minLength: 4)
             GemPill(count: session.record?.progress.coins ?? 0)
+            if UnityNursery.isAvailable {
+                headerIcon("teddybear.fill", label: "Nursery") { showNursery = true }
+            }
             headerIcon("sparkles", label: "Star book") { showCollection = true }
             Menu {
                 Button {

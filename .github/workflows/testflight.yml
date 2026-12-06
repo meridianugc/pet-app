@@ -22,7 +22,12 @@ permissions:
   contents: read
 
 jobs:
+  unity:
+    uses: ./.github/workflows/unity.yml
+    secrets: inherit
+
   upload:
+    needs: unity
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -47,8 +52,16 @@ jobs:
           sudo xcode-select -s "${XC:-/Applications/Xcode.app}"
           xcodebuild -version
 
-      - name: Generate the project
-        run: brew install xcodegen && xcodegen generate
+      - uses: actions/download-artifact@v4
+        with:
+          name: unity-framework
+
+      - name: Generate the project with the Unity world
+        run: |
+          mkdir -p UnityExport
+          tar -xzf unity-framework.tgz -C UnityExport
+          ls UnityExport
+          brew install xcodegen && xcodegen generate --spec project.unity.yml
 
       - name: Write the API key
         env:

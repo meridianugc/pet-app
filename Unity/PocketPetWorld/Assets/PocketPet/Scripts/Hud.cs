@@ -61,7 +61,7 @@ namespace PocketPet
             hintPill.anchorMax = new Vector2(0.94f, 1);
             hintPill.pivot = new Vector2(0.5f, 1);
             hintPill.sizeDelta = new Vector2(0, 150);
-            hintPill.anchoredPosition = new Vector2(0, -40);
+            hintPill.anchoredPosition = new Vector2(0, -150);
             hintGroup = hintPill.gameObject.AddComponent<CanvasGroup>();
             hint = Label(hintPill, "", 46, Ink);
             Stretch(hint.rectTransform, 30);
