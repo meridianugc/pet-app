@@ -88,10 +88,10 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO ENABLE_BITCODE=NO \
             build 2>&1 | tail -60
-          FW=$(find "$RUNNER_TEMP/dd" -name "UnityFramework.framework" -maxdepth 6 | head -1)
+          FW="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/UnityFramework.framework"
           echo "Framework: $FW"
           du -sh "$FW"
-          ls "$FW" "$FW/Headers" | head -40
+          ls "$FW" | head -40; ls "$FW/Headers" | head -60
           ls "$FW/Modules" 2>/dev/null || echo "no module map"
           tar -czf "$GITHUB_WORKSPACE/unity-framework.tgz" -C "$(dirname "$FW")" UnityFramework.framework
 
