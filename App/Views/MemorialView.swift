@@ -136,11 +136,14 @@ struct DressingRoomView: View {
                     marking: wardrobe.marking,
                     accessibilityLabel: "Your alien in the dressing room"
                 )
-                .frame(width: 220, height: 220)
+                .frame(width: 200, height: 200)
+                .padding(10)
+                .background(
+                    Circle().fill(RadialGradient(colors: [Color.white, Color.white.opacity(0)], center: .center, startRadius: 10, endRadius: 140))
+                )
                 ForEach(LookSlot.allCases, id: \.self) { slot in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(slot.spoken)
-                            .font(.system(.headline, design: .rounded))
+                        PocketSectionTitle(slot.spoken)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 10) {
                                 ForEach(LookBook.options.filter { $0.slot == slot }) { option in
@@ -149,12 +152,14 @@ struct DressingRoomView: View {
                             }
                         }
                     }
+                    .pocketCard(padding: 14)
                 }
             }
-            .padding(20)
+            .padding(16)
         }
         .background(PocketBackground().ignoresSafeArea())
-        .navigationTitle("Dressing room")
+        .navigationTitle("Style studio")
+        .pocketScreen()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -171,27 +176,31 @@ struct DressingRoomView: View {
             Circle()
                 .fill(swatch(option.id))
                 .frame(width: 46, height: 46)
-                .overlay(Circle().stroke(worn ? Color.white : Color.clear, lineWidth: 3))
+                .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
+                .overlay(Circle().stroke(worn ? PocketTheme.grape : Color.clear, lineWidth: 3).padding(-4))
                 .opacity(owned ? 1 : 0.45)
             Text("Lv \(option.level)")
                 .font(.system(size: 10, design: .rounded).weight(.bold))
             if owned {
                 Button(worn ? "On" : "Wear") { session.wearLook(option.id) }
+                    .buttonStyle(CandyButtonStyle(kind: worn ? .secondary : .mint, corner: 12, height: 28))
                     .disabled(!fits || worn)
             } else {
                 Button {
                     session.buyLook(option.id)
                 } label: {
                     HStack(spacing: 3) {
-                        CareGlyph(stat: .gems, side: 12)
+                        GemGlyph().frame(width: 12, height: 12)
                         Text("\(option.price)")
                     }
                 }
+                .buttonStyle(CandyButtonStyle(kind: .gold, corner: 12, height: 28))
             }
         }
         .font(.system(.caption, design: .rounded).weight(.bold))
+        .frame(width: 84)
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(PocketTheme.card))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(PocketTheme.grape.opacity(0.07)))
         .accessibilityLabel(option.id)
     }
 
@@ -666,8 +675,7 @@ struct AwayView: View {
                         .font(.system(.callout, design: .rounded).weight(.bold))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Star garden")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                    PocketSectionTitle("Star garden", systemImage: "leaf.fill")
                     if world.seeds.isEmpty {
                         Text("Plant a star seed from the shop.")
                             .font(.system(.body, design: .rounded))
@@ -676,41 +684,38 @@ struct AwayView: View {
                         Text(stageName(seed.stage(at: now)))
                             .font(.system(.headline, design: .rounded))
                     }
-                    HStack {
+                    HStack(spacing: 10) {
                         Button("Plant") { session.plantSeed() }
+                            .buttonStyle(CandyButtonStyle(kind: .mint, height: 40))
                         Button("Harvest") { session.harvestGarden() }
+                            .buttonStyle(CandyButtonStyle(kind: .gold, height: 40))
                     }
-                    .font(.system(.headline, design: .rounded).weight(.bold))
                 }
-                .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(PocketTheme.card))
+                .pocketCard(padding: 14)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Gem tree")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                    PocketSectionTitle("Gem tree", systemImage: "tree.fill")
                     ChipFace(chip: CareChip(stat: .gems, amount: max(AwayLife.pendingGems(world, at: now), 0)))
                     Button("Collect") { session.collectTree() }
-                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .buttonStyle(CandyButtonStyle(kind: .gold, height: 40))
                 }
-                .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(PocketTheme.card))
+                .pocketCard(padding: 14)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Space trip")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                    PocketSectionTitle("Space trip", systemImage: "airplane")
                     if let trip = world.trip, !trip.isBack(at: now) {
                         Text("Traveling")
                             .font(.system(.body, design: .rounded))
                     } else if world.trip != nil {
                         Button("Welcome home") { session.collectTrip() }
-                            .font(.system(.headline, design: .rounded).weight(.bold))
+                            .buttonStyle(CandyButtonStyle(kind: .primary, height: 40))
                     } else {
-                        HStack {
-                            Button("1h") { session.launchTrip(hours: 1) }
-                            Button("4h") { session.launchTrip(hours: 4) }
-                            Button("8h") { session.launchTrip(hours: 8) }
+                        HStack(spacing: 10) {
+                            Button("1 hour") { session.launchTrip(hours: 1) }
+                            Button("4 hours") { session.launchTrip(hours: 4) }
+                            Button("8 hours") { session.launchTrip(hours: 8) }
                         }
-                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .buttonStyle(CandyButtonStyle(kind: .secondary, height: 40))
                     }
                     ForEach(world.postcards) { card in
                         VStack(alignment: .leading, spacing: 4) {
@@ -721,14 +726,14 @@ struct AwayView: View {
                         }
                     }
                 }
-                .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(PocketTheme.card))
+                .pocketCard(padding: 14)
             }
             .padding(16)
         }
         .background(PocketBackground().ignoresSafeArea())
-        .navigationTitle("While you were away")
+        .navigationTitle("Away")
+        .pocketScreen()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

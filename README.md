@@ -4,7 +4,9 @@ Pocket Pet is a small alien that lives on your iPhone. It starts as a speckled s
 
 There is no account and no server. The pet is saved on the phone. A home screen widget can show the same pet.
 
-The alien is drawn with simple shapes in a pastel lavender palette, so it can be replaced with real artwork later. The pictures live in `Shared/Art`. The sparkles button opens the star book. Today shows the level, the care streak, three daily tasks, and achievements.
+The look is a candy-glass design system in `Shared/Design` (colors, cards, squishy buttons, meters). Pet and game art lives in the asset catalog, with drawn fallbacks in `Shared/Art`.
+
+To ship a build to TestFlight, follow [docs/TESTFLIGHT.md](docs/TESTFLIGHT.md). Every push to a `claude/` branch builds on a Mac runner and saves screenshots to `docs/screens`. The sparkles button opens the star book. Today shows the level, the care streak, three daily tasks, and achievements.
 
 ## How the pet behaves
 
@@ -147,14 +149,14 @@ Fast-forward is saved with the pet, so it is still in effect if you quit and reo
 
 ## Change the bundle id
 
-`com.example.petapp` is a placeholder. Before you run on a real iPhone, change it to an id that belongs to you. A bundle id looks like `com.yourname.pocketpet`. The widget's id must start with the app's id, so if the app is `com.yourname.pocketpet`, the widget is `com.yourname.pocketpet.widget`.
+The bundle id is `com.meridianugc.pocketpet` (set by `BUNDLE_ID_PREFIX` in `project.yml`). Before you run on a real iPhone, change it to an id that belongs to you. A bundle id looks like `com.yourname.pocketpet`. The widget's id must start with the app's id, so if the app is `com.yourname.pocketpet`, the widget is `com.yourname.pocketpet.widget`.
 
 Change these, then run `xcodegen generate` again and reopen the project:
 
 - `project.yml` — `PRODUCT_BUNDLE_IDENTIFIER` for PocketPet
 - `project.yml` — `PRODUCT_BUNDLE_IDENTIFIER` for PocketPetWidget
 
-The App Group is separate. It is the shared folder the app and the widget use. The placeholder is `group.com.example.petapp`. If you change it, use the same new value in all of these (a rebuild is enough; you don't have to regenerate unless you also changed `project.yml`):
+The App Group is separate. It is the shared folder the app and the widget use. It is `group.com.meridianugc.pocketpet`. If you change it, use the same new value in all of these (a rebuild is enough; you don't have to regenerate unless you also changed `project.yml`):
 
 - `PetCore/Sources/PetCore/PetIdentity.swift` — `appGroupID`
 - `App/PocketPet.entitlements`
