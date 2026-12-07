@@ -17,6 +17,8 @@ namespace PocketPet
         int cartShown = -1;
         readonly List<GameObject> cartGoods = new List<GameObject>();
         public bool SheetOpen { get; private set; }
+        readonly List<GameObject> taken = new List<GameObject>();
+        Store wasIn;
 
         public static Shopping Build(Transform parent, Pet pet, GameHud hud, House house)
         {
@@ -31,6 +33,15 @@ namespace PocketPet
         void Update()
         {
             var here = Store.At(pet.transform.position);
+            // Inside a store you walk with the joystick, like pushing a real cart.
+            if (here != null && here != wasIn && !hud.Walking)
+            {
+                hud.SetWalking(true);
+                hud.ShowToast(here.UsesCart ? "Use the joystick to push your cart down the aisles. Tap anything on a shelf to grab it." : "Use the joystick to walk up to the counter.");
+            }
+            if (here != null && !hud.Walking) hud.SetWalking(true);
+            if (here == null && wasIn != null) Restock();
+            wasIn = here;
             // A cart while shopping in the grocery store or toy shop.
             if (here != null && here.UsesCart)
             {
@@ -61,8 +72,6 @@ namespace PocketPet
                 cartStore = null;
             }
 
-            // Unpack at home.
-            if (house.IsInside(pet.transform.position) && pet.Progress.bag.Count > 0) Unpack();
 
             // The cup and bag the pet carries.
             string now = string.Join(",", pet.Progress.bag);
@@ -116,21 +125,44 @@ namespace PocketPet
             }
         }
 
-        void Unpack()
+        void Restock()
         {
-            var groceries = new List<string>();
-            var toys = new List<string>();
-            pet.Progress.bag.RemoveAll(id =>
+            foreach (var g in taken) if (g != null) g.SetActive(true);
+            taken.Clear();
+        }
+
+        /// Tapping a product on a shelf: grab it if Mochi is standing close enough.
+        public void Grab(ShelfProduct product)
+        {
+            var store = product.Store;
+            var item = product.Item;
+            var a = pet.transform.position; var b = product.transform.position; a.y = b.y = 0;
+            if (Store.At(pet.transform.position) != store || Vector3.Distance(a, b) > 2.0f)
             {
-                var item = Store.FindAny(id);
-                if (item == null) return true;
-                if (item.Use == "pantry") { pet.Progress.pantry.Add(id); groceries.Add(item.Name); return true; }
-                if (item.Use == "toy") { if (!pet.Progress.toys.Contains(id)) pet.Progress.toys.Add(id); toys.Add(item.Name); return true; }
-                return false;
-            });
-            if (groceries.Count > 0) hud.ShowToast(pet.Name + " put the groceries in the fridge. Tap the fridge to eat them.");
-            if (toys.Count > 0) hud.ShowToast("New toy at home: " + string.Join(", ", toys) + "! Tap " + pet.Name + " to play.");
-            if (groceries.Count + toys.Count > 0) pet.Save();
+                hud.ShowToast("Walk up to the shelf with the joystick, then tap it to grab it.");
+                return;
+            }
+            if (pet.Stage < item.Min)
+            {
+                hud.ShowToast(item.Name + " is for when " + pet.Name + " is a " + Progress.StageName(item.Min).ToLowerInvariant() + ".");
+                return;
+            }
+            if (Cart.Store != store) { Cart.Clear(); Cart.Store = store; }
+            Cart.Add(item.Id, 1);
+            product.gameObject.SetActive(false);
+            taken.Add(product.gameObject);
+            var look = b - a;
+            if (look.sqrMagnitude > 0.01f) pet.transform.rotation = Quaternion.LookRotation(look);
+            pet.Body.Bounce();
+            hud.ShowToast("+1 " + item.Name.ToLowerInvariant() + "  (cart: " + Cart.Count + " items, " + Cart.Total + " bricks). Pay at the register when you're done.");
+        }
+
+        List<string> Of(string use) => pet.Progress.bag.FindAll(id => Store.FindAny(id)?.Use == use);
+
+        static bool IsToySpot(Interactable item)
+        {
+            string t = item.Title.ToLowerInvariant();
+            return t.Contains("toy") || t.Contains("chest") || t.Contains("basket");
         }
 
         // ---------- Actions on things ----------
@@ -148,7 +180,12 @@ namespace PocketPet
         /// Adds "Enjoy my order" to seats while carrying a cafe order, and "Eat the ..." to fridges.
         public void Prepare(Interactable item)
         {
-            item.Actions.RemoveAll(a => a.Label == "Enjoy my order" || a.Label.StartsWith("Eat the "));
+            item.Actions.RemoveAll(a => a.Label == "Enjoy my order" || a.Label.StartsWith("Eat the ") || a.Label.StartsWith("Put "));
+            bool atHome = house.IsInside(item.UsePoint);
+            if (atHome && item.Title.ToLowerInvariant().Contains("fridge") && Of("pantry").Count > 0)
+                item.Actions.Insert(0, new PetAction { Label = "Put groceries in the fridge", Need = NeedKind.Comfort, Gain = 0.05f, Seconds = 4, Pose = PetPose.Stand, Line = "Milk goes here...", Xp = 4 });
+            if (atHome && IsToySpot(item) && Of("toy").Count > 0)
+                item.Actions.Insert(0, new PetAction { Label = "Put new toys away", Need = NeedKind.Fun, Gain = 0.05f, Seconds = 3, Pose = PetPose.Play, Line = "A home for my new toys!", Xp = 4 });
             if (CarryingOrder && IsSeat(item))
                 item.Actions.Insert(0, new PetAction { Label = "Enjoy my order", Need = NeedKind.Hunger, Gain = 0.05f, Seconds = 8, Pose = PetPose.Eat, Line = "Mmm, so good!", Xp = 6 });
             if (item.Title.ToLowerInvariant().Contains("fridge"))
@@ -186,6 +223,24 @@ namespace PocketPet
                     OpenSheet(store, store.UsesCart ? StoreSheet.Mode.Checkout : StoreSheet.Mode.Menu, null);
                     return true;
                 }
+            }
+            if (action.Label == "Put groceries in the fridge")
+            {
+                var food = Of("pantry");
+                foreach (var id in food) { pet.Progress.bag.Remove(id); pet.Progress.pantry.Add(id); }
+                pet.First("groceries-away", "Put away the first groceries");
+                hud.ShowToast("All " + food.Count + " groceries are in the fridge. Tap the fridge any time to eat them.");
+                pet.Save();
+                return true;
+            }
+            if (action.Label == "Put new toys away")
+            {
+                var toys = Of("toy");
+                var names = new List<string>();
+                foreach (var id in toys) { pet.Progress.bag.Remove(id); if (!pet.Progress.toys.Contains(id)) pet.Progress.toys.Add(id); names.Add(Store.FindAny(id).Name.ToLowerInvariant()); }
+                hud.ShowToast("Put away: " + string.Join(", ", names) + ". Tap " + pet.Name + " to play with them!");
+                pet.Save();
+                return true;
             }
             if (action.Label == "Enjoy my order")
             {
@@ -264,7 +319,7 @@ namespace PocketPet
             pet.Grow(4);
             string next = store.Title == "Cafe"
                 ? "Take it to a table, a park bench, or home to enjoy."
-                : "Carry it home to put it away.";
+                : store.Title == "Market" ? "Walk the bags home and put them in the fridge." : "Walk it home and put it on the toy shelf.";
             hud.ShowToast("Paid " + total + " bricks for " + string.Join(", ", names) + ". " + next);
             hud.Say(Voice.Speak(pet.Stage, store.Title == "Cafe" ? "Thank you!" : "Bag please!"));
             pet.Save();

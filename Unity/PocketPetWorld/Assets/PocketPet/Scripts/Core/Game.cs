@@ -342,7 +342,16 @@ namespace PocketPet
                 return;
             }
 
+            var product = hit.collider.GetComponentInParent<ShelfProduct>();
+            if (product != null) { shopping.Grab(product); return; }
+
             var item = hit.collider.GetComponentInParent<Interactable>();
+            // Inside a store everything is hands-on: walk over with the joystick first.
+            if (item != null && Store.At(pet.transform.position) != null)
+            {
+                var a = pet.transform.position; var b = item.UsePoint; a.y = b.y = 0;
+                if (Vector3.Distance(a, b) > 2.2f) { hud.ShowToast("Walk over with the joystick first."); return; }
+            }
             if (item != null && ShowItemRing(item)) return;
 
             if (hud.Walking) return;

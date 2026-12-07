@@ -164,6 +164,9 @@ namespace PocketPet
         Interactable AddSection(string section, Vector3 at, Vector3 use, Vector3 size)
         {
             var spot = Spot(section, at, use, size, "Browse " + section.ToLowerInvariant(), "Ooh, let's see...");
+            // Taps go to the products on the shelf; walking up and pressing Use still opens the list.
+            var col = spot.GetComponent<Collider>();
+            if (col != null) Destroy(col);
             Sections.Add(spot);
             SectionOf[spot] = section;
             return spot;
@@ -179,9 +182,13 @@ namespace PocketPet
         void Block(int x, int z) => house.Grid.Block(new Vector2Int(x, z));
 
         /// A shelf unit packed with goods: several tiers, each lined with little products.
-        void StockedShelf(Vector3 center, float length, float depth, int tiers, bool alongZ, bool twoSided, string[] palette, System.Random rng, string kind)
+        void StockedShelf(Vector3 center, float length, float depth, int tiers, bool alongZ, bool twoSided, string[] palette, System.Random rng, string kind, string section = null)
         {
             var t = transform;
+            // Real products from this section, each in a row of a few, so you can tap one to grab it.
+            var goods = section == null ? null : Items.FindAll(i => i.Section == section && i.InSeason);
+            if (goods != null && goods.Count == 0) goods = null;
+            int goodsIndex = 0, facing = 0;
             float h = 0.42f * tiers + 0.2f;
             var size = alongZ ? new Vector3(depth, h, length) : new Vector3(length, h, depth);
             Shapes.RoundedBox(t, center + Vector3.up * h / 2, size * 0.98f, M("#F2F0EC", 0.3f), "Shelf", false, 0.03f);
@@ -208,22 +215,31 @@ namespace PocketPet
                     float pos = -length / 2 + 0.12f;
                     while (pos < length / 2 - 0.12f)
                     {
-                        var hex = palette[rng.Next(palette.Length)];
-                        float w = 0.1f + (float)rng.NextDouble() * 0.1f, hh = 0.14f + (float)rng.NextDouble() * 0.16f;
+                        StoreItem good = null;
+                        if (goods != null)
+                        {
+                            good = goods[goodsIndex % goods.Count];
+                            if (++facing >= 3) { facing = 0; goodsIndex++; }
+                        }
+                        var hex = good != null ? "#" + ColorUtility.ToHtmlStringRGB(good.Color) : palette[rng.Next(palette.Length)];
+                        float w = good != null ? 0.15f : 0.1f + (float)rng.NextDouble() * 0.1f, hh = good != null ? 0.22f : 0.14f + (float)rng.NextDouble() * 0.16f;
                         var inward = side * 0.55f;
                         var p = center + (alongZ ? new Vector3(inward, y, pos + w / 2) : new Vector3(pos + w / 2, y, inward));
-                        switch (kind == "mixed" ? rng.Next(3) : kind == "round" ? 2 : kind == "bottle" ? 1 : 0)
+                        int shape = kind == "mixed" ? (good != null ? goodsIndex % 3 : rng.Next(3)) : kind == "round" ? 2 : kind == "bottle" ? 1 : 0;
+                        GameObject unit;
+                        switch (shape)
                         {
                             case 0:
-                                Shapes.RoundedBox(t, p + Vector3.up * hh / 2, new Vector3(w, hh, 0.14f), M(hex, 0.25f), "Box", false, 0.015f);
+                                unit = Shapes.RoundedBox(t, p + Vector3.up * hh / 2, new Vector3(w, hh, 0.14f), M(hex, 0.25f), "Box", false, 0.015f);
                                 break;
                             case 1:
-                                Shapes.Cylinder(t, p + Vector3.up * hh / 2, new Vector3(w * 0.8f, hh / 2, w * 0.8f), M(hex, 0.5f), "Can");
+                                unit = Shapes.Cylinder(t, p + Vector3.up * hh / 2, new Vector3(w * 0.8f, hh / 2, w * 0.8f), M(hex, 0.5f), "Can");
                                 break;
                             default:
-                                Shapes.Ball(t, p + Vector3.up * w * 0.5f, w, M(hex, 0.35f), "Round");
+                                unit = Shapes.Ball(t, p + Vector3.up * w * 0.5f, w, M(hex, 0.35f), "Round");
                                 break;
                         }
+                        if (good != null) ShelfProduct.Tag(unit, this, good);
                         pos += w + 0.03f;
                     }
                 }
@@ -286,18 +302,23 @@ namespace PocketPet
             float x0 = s.Area.xMin, z0 = s.Area.yMin;
             string[] bright = { "#FF6B8A", "#FFD45C", "#6FD3FF", "#8BE07A", "#B9A4FF", "#FF9F5A", "#FFFFFF" };
             // Back wall shelves: plush and cuddly.
-            s.StockedShelf(new Vector3(x0 + 2.5f, 0, z0 + 1.35f), 3.0f, 0.5f, 4, false, false, new[] { "#C98F5E", "#FFC2D6", "#FFFFFF", "#B9A4FF", "#FFD45C" }, rng, "round");
+            s.StockedShelf(new Vector3(x0 + 2.5f, 0, z0 + 1.35f), 3.0f, 0.5f, 4, false, false, new[] { "#C98F5E", "#FFC2D6", "#FFFFFF", "#B9A4FF", "#FFD45C" }, rng, "round", "Plush & cuddly");
             for (int x = 1; x <= 3; x++) s.Block((int)x0 + x, (int)z0 + 1);
             var bear = Catalog.Spawn(t, new[] { "bear" }, new Vector3(x0 + 1.3f, 2.0f, z0 + 1.35f), 180, new Vector3(0.5f, 0.55f, 0.45f), true, "Big bear");
             s.AddSection("Plush & cuddly", new Vector3(x0 + 2.5f, 0, z0 + 1.35f), new Vector3(x0 + 2.5f, 0, z0 + 2.6f), new Vector3(3f, 2f, 0.7f));
             // Left wall shelves: balls and games.
-            s.StockedShelf(new Vector3(x0 + 1.35f, 0, z0 + 3.5f), 2.0f, 0.5f, 4, true, false, bright, rng, "mixed");
+            s.StockedShelf(new Vector3(x0 + 1.35f, 0, z0 + 3.5f), 2.0f, 0.5f, 4, true, false, bright, rng, "mixed", "Balls & games");
             for (int z = 3; z <= 4; z++) s.Block((int)x0 + 1, (int)z0 + z);
             s.AddSection("Balls & games", new Vector3(x0 + 1.35f, 0, z0 + 3.5f), new Vector3(x0 + 2.6f, 0, z0 + 3.5f), new Vector3(0.7f, 2f, 2f));
             // Center table: outdoor fun.
             Shapes.RoundedBox(t, new Vector3(x0 + 5.0f, 0.4f, z0 + 3.5f), new Vector3(1.4f, 0.8f, 1.4f), M("#FFFFFF", 0.3f), "Display table", false, 0.06f);
+            var outdoor = s.Items.FindAll(i => i.Section == "Outdoor fun");
             for (int i = 0; i < 9; i++)
-                Shapes.Ball(t, new Vector3(x0 + 4.6f + (i % 3) * 0.4f, 0.95f, z0 + 3.1f + (i / 3) * 0.4f), 0.3f, M(bright[i % bright.Length], 0.5f), "Ball");
+            {
+                var good = outdoor[i % outdoor.Count];
+                var ball = Shapes.Ball(t, new Vector3(x0 + 4.6f + (i % 3) * 0.4f, 0.95f, z0 + 3.1f + (i / 3) * 0.4f), 0.3f, Shapes.Mat(good.Color, 0.5f), "Ball");
+                ShelfProduct.Tag(ball, s, good);
+            }
             s.Block((int)x0 + 5, (int)z0 + 3);
             s.AddSection("Outdoor fun", new Vector3(x0 + 5.0f, 0, z0 + 3.5f), new Vector3(x0 + 5.0f, 0, z0 + 2.4f), new Vector3(1.6f, 1.2f, 1.6f));
             // Register on the right.
@@ -327,8 +348,8 @@ namespace PocketPet
             {
                 var c = new Vector3(a.x + 0.5f, 0, z0 + 4f);
                 // Both faces: build the west half and east half with their own goods.
-                s.StockedShelf(c + new Vector3(-0.2f, 0, -0.1f), 2.8f, 0.4f, 4, true, false, a.wp, rng, a.wk);
-                s.StockedShelf(c + new Vector3(0.2f, 0, -0.1f), 2.8f, 0.4f, 4, true, false, a.ep, rng, a.ek);
+                s.StockedShelf(c + new Vector3(-0.2f, 0, -0.1f), 2.8f, 0.4f, 4, true, false, a.wp, rng, a.wk, a.west);
+                s.StockedShelf(c + new Vector3(0.2f, 0, -0.1f), 2.8f, 0.4f, 4, true, false, a.ep, rng, a.ek, a.east);
                 for (int z = 3; z <= 5; z++) s.Block(a.x, (int)z0 + z);
                 // Aisle signs hanging above.
                 Shapes.RoundedBox(t, c + new Vector3(0, 2.45f, 0), new Vector3(0.06f, 0.35f, 1.4f), Shapes.Mat(s.BrandColor, 0.3f), "Aisle sign", false, 0.03f);
@@ -340,15 +361,25 @@ namespace PocketPet
             {
                 var fx = 17.5f + i * 2f;
                 Catalog.Spawn(t, new[] { "kitchenFridgeLarge", "kitchenFridge" }, new Vector3(fx, 0, z0 + 1.4f), 180, new Vector3(1.8f, 2.0f, 0.7f), true, "Fridge");
+                var dairy = s.Items.FindAll(it => it.Section == "Dairy & frozen");
                 for (int k = 0; k < 6; k++)
-                    Shapes.RoundedBox(t, new Vector3(fx - 0.6f + k * 0.24f, 0.4f + (k % 3) * 0.5f, z0 + 1.82f), new Vector3(0.16f, 0.22f, 0.04f), M(k % 2 == 0 ? "#FFFFFF" : "#BFE3F0", 0.6f), "Carton", false, 0.01f);
+                {
+                    var good = dairy[(i * 2 + k / 3) % dairy.Count];
+                    var carton = Shapes.RoundedBox(t, new Vector3(fx - 0.6f + k * 0.24f, 0.4f + (k % 3) * 0.5f, z0 + 1.86f), new Vector3(0.18f, 0.24f, 0.12f), Shapes.Mat(good.Color, 0.5f), "Carton", false, 0.01f);
+                    ShelfProduct.Tag(carton, s, good);
+                }
             }
             for (int x = 17; x <= 28; x++) s.Block(x, (int)z0 + 1);
             s.AddSection("Dairy & frozen", new Vector3(21.5f, 0, z0 + 1.4f), new Vector3(21.5f, 0, z0 + 2.5f), new Vector3(8f, 2f, 0.8f));
             // Fruit stand by the door.
             Shapes.RoundedBox(t, new Vector3(17.5f, 0.4f, z0 + 6.4f), new Vector3(1.0f, 0.8f, 0.8f), M("#B98A63", 0.2f), "Crate", false, 0.04f);
+            var produce = s.Items.FindAll(it => it.Section == "Produce");
             for (int i = 0; i < 12; i++)
-                Shapes.Ball(t, new Vector3(17.15f + (i % 4) * 0.23f, 0.9f, z0 + 6.15f + (i / 4) * 0.23f), 0.22f, M(i < 4 ? "#E74C3C" : i < 8 ? "#F1C40F" : "#2ECC71", 0.4f), "Fruit");
+            {
+                var good = produce[(i / 4) % produce.Count];
+                var fruit = Shapes.Ball(t, new Vector3(17.15f + (i % 4) * 0.23f, 0.9f, z0 + 6.15f + (i / 4) * 0.23f), 0.22f, Shapes.Mat(good.Color, 0.4f), "Fruit");
+                ShelfProduct.Tag(fruit, s, good);
+            }
             s.Block(17, (int)z0 + 6);
             // Checkout lanes on the right.
             for (int i = 0; i < 2; i++)
@@ -482,6 +513,22 @@ namespace PocketPet
                 foreach (var z in new[] { -0.28f, 0.28f })
                     Shapes.Ball(cart, new Vector3(x, 0.06f, z), 0.12f, M("#3E3A48", 0.4f), "Wheel");
             return cart.gameObject;
+        }
+    }
+
+    /// One product on a shelf. Tap it (while standing close) to put it in the cart.
+    public class ShelfProduct : MonoBehaviour
+    {
+        public Store Store;
+        public StoreItem Item;
+
+        public static void Tag(GameObject unit, Store store, StoreItem item)
+        {
+            var p = unit.AddComponent<ShelfProduct>();
+            p.Store = store;
+            p.Item = item;
+            var box = unit.AddComponent<BoxCollider>();
+            box.size = Vector3.one * 1.3f;   // a little bigger than the product, easier to tap
         }
     }
 }
