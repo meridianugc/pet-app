@@ -246,6 +246,7 @@ namespace PocketPet
         public void Pay(Store store)
         {
             int total = Cart.Total;
+            if (Cart.Count == 0) return;
             if (!pet.Spend(total)) { hud.ShowToast("Not enough bricks."); return; }
             var names = new List<string>();
             foreach (var kv in Cart.Counts)
