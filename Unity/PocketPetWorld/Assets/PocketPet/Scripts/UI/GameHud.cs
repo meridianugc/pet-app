@@ -264,6 +264,14 @@ namespace PocketPet
 
         // ---------- Map ----------
 
+        public void CloseSheets()
+        {
+            if (profile != null) { Destroy(profile.gameObject); profile = null; }
+            if (mapPanel != null) ToggleMap();
+        }
+
+        public void OpenMap() { if (mapPanel == null) ToggleMap(); }
+
         void ToggleMap()
         {
             if (mapPanel != null) { Destroy(mapPanel.gameObject); mapPanel = null; return; }
@@ -277,12 +285,20 @@ namespace PocketPet
             Ui.Place(mapPanel, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(712, 58 + rows * 50));
             var title = Ui.Label("Title", mapPanel, "Where to?", 17, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -8), new Vector2(200, 32));
+            var next = Unlocks.Next(pet.Progress);
+            if (next != null)
+            {
+                var nextLabel = Ui.Label("Next", mapPanel, "Next up · " + next, 12, Ui.InkSoft, false, TextAnchor.MiddleLeft);
+                Ui.Place(nextLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(130, -8), new Vector2(480, 32));
+            }
             var close = Ui.Button("Close", mapPanel, "Close", Color.white, Ui.Ink, 13, ToggleMap);
             Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -8), new Vector2(74, 32));
             for (int i = 0; i < places.Count; i++)
             {
                 var place = places[i];
-                var button = Ui.Button(place.Name, mapPanel, place.Name, i == 0 ? Shapes.Hex("#FFF1E0") : Color.white, Ui.Ink, 14, () => { ToggleMap(); GoPressed?.Invoke(place); });
+                bool open = Unlocks.Open(place.Name, pet.Progress);
+                var label = open ? place.Name : place.Name + "  · Lv " + Unlocks.LevelFor(place.Name);
+                var button = Ui.Button(place.Name, mapPanel, label, !open ? Shapes.Hex("#E4E2EA") : i == 0 ? Shapes.Hex("#FFF1E0") : Color.white, open ? Ui.Ink : Ui.InkSoft, 14, () => { ToggleMap(); GoPressed?.Invoke(place); });
                 Ui.Place((RectTransform)button.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12 + (i % 4) * 172, -48 - (i / 4) * 50), new Vector2(166, 42));
             }
         }

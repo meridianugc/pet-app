@@ -19,7 +19,9 @@ namespace PocketPet
         CameraRig rig;
         GameHud hud;
         RectTransform panel, grid, placeBar, tabsRow;
-        Text bricksText, placeTitle;
+        Text bricksText, placeTitle, cozyText;
+        bool cozyHooked;
+        void ShowCozy() { if (Cozy.Instance != null && cozyText != null) cozyText.text = "Cozy home  " + Cozy.Line(Cozy.Instance.Score); }
         readonly List<Image> tabs = new List<Image>();
         ScrollRect itemScroll;
 
@@ -81,6 +83,10 @@ namespace PocketPet
             Ui.Place(brick.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(20, 13));
             bricksText = Ui.Label("Count", chip.transform, "0", 14, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(bricksText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(74, 26));
+            var cozyChip = Ui.Panel("Cozy", panel, Shapes.Hex("#FFF6EC"));
+            Ui.Place(cozyChip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, 30), new Vector2(330, 26));
+            cozyText = Ui.Label("Text", cozyChip.transform, "", 13, Ui.Ink, true);
+            Ui.Place(cozyText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330, 26));
             var done = Ui.Button("Done", panel, "Done", Ui.Accent, Color.white, 15, () => SetActive(false));
             Ui.Place((RectTransform)done.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -6), new Vector2(84, 34));
 
@@ -172,6 +178,8 @@ namespace PocketPet
         void Refresh()
         {
             bricksText.text = pet.Progress.bricks.ToString();
+            ShowCozy();
+            if (Cozy.Instance != null && !cozyHooked) { cozyHooked = true; Cozy.Instance.Changed += ShowCozy; }
             var names = TabNames();
             for (int i = 0; i < tabs.Count; i++)
             {
@@ -189,7 +197,7 @@ namespace PocketPet
                 foreach (var exp in house.Expansions)
                 {
                     var e = exp;
-                    string label = e.Owned ? e.Name + "\nBuilt" : e.Name + "\n" + e.Cost + " bricks";
+                    string label = e.Owned ? e.Name + "\nBuilt" : pet.Progress.level < Unlocks.RoomLevel(e.Id) ? e.Name + "\nLevel " + Unlocks.RoomLevel(e.Id) : e.Name + "\n" + e.Cost + " bricks";
                     var button = Ui.Button(e.Name, grid, label, e.Owned ? new Color(0.93f, 0.93f, 0.96f) : Color.white, Ui.Ink, 13, () => BuyRoom(e));
                     Ui.Place((RectTransform)button.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * 176, 0), new Vector2(170, 66));
                     i++;
@@ -268,6 +276,7 @@ namespace PocketPet
         void BuyRoom(House.Expansion exp)
         {
             if (exp.Owned) { Toast?.Invoke(exp.Name + " is already built."); return; }
+            if (pet.Progress.level < Unlocks.RoomLevel(exp.Id)) { Toast?.Invoke("The " + exp.Name.ToLowerInvariant() + " unlocks at level " + Unlocks.RoomLevel(exp.Id) + "."); return; }
             if (!pet.Spend(exp.Cost)) { Toast?.Invoke("You need " + (exp.Cost - pet.Progress.bricks) + " more bricks."); return; }
             house.BuyExpansion(exp);
             pet.First("room", "First new room: the " + exp.Name.ToLowerInvariant());

@@ -89,6 +89,7 @@ namespace PocketPet
         public Interactable Spot;
         public PetBody Body;
         public Vector3? Gather;   // during a town event, friends hang out by the stage
+        public Vector3? Visit;    // coming over to Mochi's house
         DayCycle day;
         Transform mochi;
         Vector3[] route;
@@ -215,11 +216,11 @@ namespace PocketPet
             }
             else
             {
-                var target = Gather.HasValue && day != null && day.Now >= 10 && day.Now < 19 ? Gather.Value : route[leg % route.Length];
+                var target = Visit.HasValue ? Visit.Value : Gather.HasValue && day != null && day.Now >= 10 && day.Now < 19 ? Gather.Value : route[leg % route.Length];
                 var step = target - pos; step.y = 0;
                 if (step.magnitude < 0.2f)
                 {
-                    if (!Gather.HasValue) leg++;
+                    if (!Gather.HasValue && !Visit.HasValue) leg++;
                     wait = UnityEngine.Random.Range(4f, 12f);
                 }
                 else
