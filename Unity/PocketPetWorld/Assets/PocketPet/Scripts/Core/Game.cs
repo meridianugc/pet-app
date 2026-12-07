@@ -181,7 +181,7 @@ namespace PocketPet
                 ("3-bedroom", new Vector3(2.5f, 0, 7), 40, 50, 7f),
                 ("4-kitchen", new Vector3(9.5f, 0, 2.5f), 320, 48, 7.5f),
                 ("5-pet", pet.transform.position, 20, 35, 5f),
-                ("6-street", new Vector3(5, 0, -10), 10, 42, 17f),
+                ("6-street", new Vector3(5, 0, -12), 200, 40, 16f),
                 ("7-park", new Vector3(26, 0, 5), 25, 52, 24f),
                 ("8-world", new Vector3(12, 0, -1), 30, 62, 34f),
                 ("9-build", house.Center + new Vector3(0.5f, 0, -1.5f), 35, 62, 18f),
