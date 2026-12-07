@@ -412,7 +412,7 @@ namespace PocketPet
                 ("16-town", new Vector3(22, 0, -12.5f), 195, 32, 19f),
                 ("17-chef-shift", house.Center, 35, 55, 21f),
                 ("18-music-shift", house.Center, 35, 55, 21f),
-                ("19-backyard", new Vector3(6, 0, 12), 200, 42, 13f),
+                ("19-backyard", new Vector3(6, 0, 12), 200, 48, 17f),
                 ("20-yard-catalog", new Vector3(6, 0, 12), 200, 55, 15f),
                 ("21-decor-catalog", house.Center, 35, 62, 18f),
             };

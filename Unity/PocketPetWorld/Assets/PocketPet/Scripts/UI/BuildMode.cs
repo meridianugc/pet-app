@@ -206,7 +206,7 @@ namespace PocketPet
                 return la != lb ? (la ? 1 : -1) : 0;
             });
             int rows = (items.Count + 3) / 4;
-            grid.sizeDelta = new Vector2(354, Mathf.Max(150, rows * 74 + 4));
+            grid.sizeDelta = new Vector2(354, Mathf.Max(150, rows * 80 + 4));
             for (int i = 0; i < items.Count; i++)
             {
                 var item = items[i];
@@ -219,16 +219,16 @@ namespace PocketPet
                     StartPlacing(item);
                 });
                 var rect = (RectTransform)button.transform;
-                Ui.Place(rect, new Vector2(0, 1), new Vector2(0, 1), new Vector2(2 + col * 88, -2 - row * 74), new Vector2(84, 68));
+                Ui.Place(rect, new Vector2(0, 1), new Vector2(0, 1), new Vector2(2 + col * 88, -2 - row * 80), new Vector2(84, 76));
                 var swatch = Ui.Panel("Swatch", rect, locked != null ? new Color(0.75f, 0.73f, 0.8f) : item.Tint, true);
-                Ui.Place(swatch.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(22, 22));
+                Ui.Place(swatch.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(18, 18));
                 if (item.Seasonal || !string.IsNullOrEmpty(item.Career))
                 {
                     var star = Ui.Panel("Star", rect, item.Seasonal ? Shapes.Hex("#E46F5B") : Shapes.Hex("#FFD45C"), true);
                     Ui.Place(star.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-6, -6), new Vector2(10, 10));
                 }
-                var name = Ui.Label("Name", rect, item.Name, 11, locked != null ? Ui.InkSoft : Ui.Ink, true);
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -32), new Vector2(80, 26));
+                var name = Ui.Label("Name", rect, item.Name, 10, locked != null ? Ui.InkSoft : Ui.Ink, true);
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(80, 28));
                 var cost = Ui.Label("Cost", rect, locked != null ? "Locked: " + locked : item.Cost + " bricks", 10, locked != null ? Ui.Accent : afford ? Ui.InkSoft : Shapes.Hex("#E05A5A"), locked != null);
                 Ui.Place(cost.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(82, 14));
             }
