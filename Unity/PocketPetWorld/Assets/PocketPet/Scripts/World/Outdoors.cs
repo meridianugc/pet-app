@@ -355,6 +355,28 @@ namespace PocketPet
         public static readonly List<Material> LeafMats = new List<Material>();
         public static bool RealTrees => Catalog.Find("CommonTree_1") != null;
 
+        static readonly Dictionary<Material, Material> cutouts = new Dictionary<Material, Material>();
+
+        /// Leaf and flower cards need alpha cutout; swap in a copy of the shipped Leaf material
+        /// (so the cutout shader variant is always in the build) carrying the original texture.
+        public static Material Cutout(Material m)
+        {
+            if (m == null) return m;
+            string n = m.name.ToLowerInvariant();
+            bool card = n.Contains("lea") || n.Contains("flower") || n.Contains("petal") || n.Contains("fern") || n.Contains("clover") || n.Contains("plant") || n.Contains("bush") || n.Contains("grass");
+            if (!card) return m;
+            if (cutouts.TryGetValue(m, out var done)) return done;
+            var leaf = Resources.Load<Material>("PocketPet/Leaf");
+            Texture tex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+            if (tex == null && m.HasProperty("_MainTex")) tex = m.GetTexture("_MainTex");
+            if (leaf == null || tex == null) { cutouts[m] = m; return m; }
+            var copy = new Material(leaf) { name = m.name + " (cutout)" };
+            copy.SetTexture("_BaseMap", tex);
+            copy.SetColor("_BaseColor", m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white);
+            cutouts[m] = copy;
+            return copy;
+        }
+
         GameObject Model(string[] names, Vector3 at, Vector3 size, float yaw = -1)
         {
             if (yaw < 0) yaw = (float)rng.NextDouble() * 360;
@@ -362,7 +384,10 @@ namespace PocketPet
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-                foreach (var m in r.sharedMaterials)
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = Cutout(mats[i]);
+                r.sharedMaterials = mats;
+                foreach (var m in mats)
                     if (m != null && m.name.ToLowerInvariant().Contains("lea") && !LeafMats.Contains(m)) LeafMats.Add(m);
             }
             return go;

@@ -498,6 +498,8 @@ namespace PocketPet
         }
 
         /// Used by the cloud build to take screenshots from a few angles without anyone touching the phone.
+        int shotLevel = 1;
+
         IEnumerator Shots()
         {
             string folder = Path.Combine(Application.persistentDataPath, "shots");
@@ -667,8 +669,8 @@ namespace PocketPet
                 if (pose.name == "38-world-blossom") themes.Apply(Themes.Get("blossom"));
                 if (pose.name == "39-friends-tab") { themes.Apply(Themes.Get("meadow")); Friends.Of(pet.Progress, "pip").points = 34; Friends.Of(pet.Progress, "biscuit").points = 12; hud.ShowGoalsTab(2); }
                 if (pose.name == "40-daily-streak") { hud.CloseSheets(); pet.Progress.streak = 4; pet.Progress.streakDay = System.DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"); hud.ShowGoalsTab(0); }
-                if (pose.name == "41-map-unlocks") { hud.CloseSheets(); Unlocks.Bypass = false; rig.MaxDistanceOverride = 40; hud.OpenMap(); }
-                if (pose.name == "42-cozy-build") { hud.CloseSheets(); Unlocks.Bypass = true; build.SetActive(true); build.PickTab("Decor"); }
+                if (pose.name == "41-map-unlocks") { hud.CloseSheets(); Unlocks.Bypass = false; shotLevel = pet.Progress.level; pet.Progress.level = 2; rig.MaxDistanceOverride = 40; hud.OpenMap(); }
+                if (pose.name == "42-cozy-build") { hud.CloseSheets(); Unlocks.Bypass = true; pet.Progress.level = shotLevel; build.SetActive(true); build.PickTab("Decor"); }
                 if (pose.name == "43-friend-visit")
                 {
                     build.SetActive(false);

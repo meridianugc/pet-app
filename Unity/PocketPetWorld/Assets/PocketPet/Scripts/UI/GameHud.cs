@@ -97,7 +97,7 @@ namespace PocketPet
             moodText = Ui.Label("Face", moodDot.transform, "^_^", 15, Color.white, true);
             Ui.Stretch(moodText.rectTransform);
             nameText = Ui.Label("Name", card, pet.Name, 19, Ui.Ink, true, TextAnchor.LowerLeft);
-            Ui.Place(nameText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(64, 0), new Vector2(160, 26));
+            Ui.Place(nameText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(64, 0), new Vector2(166, 26));
             nameText.rectTransform.anchoredPosition = new Vector2(64, 6);
             doingText = Ui.Label("Doing", card, "", 13, Ui.InkSoft, false, TextAnchor.UpperLeft);
             Ui.Place(doingText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 1), new Vector2(64, 5), new Vector2(160, 22));
@@ -739,6 +739,7 @@ namespace PocketPet
             moodDot.color = mood > 0.66f ? Shapes.Hex("#7ED07A") : mood > 0.4f ? Shapes.Hex("#FFC24B") : Shapes.Hex("#FF7B7B");
             moodText.text = mood > 0.66f ? "^_^" : mood > 0.4f ? "o_o" : ";_;";
             nameText.text = pet.Name + "  ·  " + Progress.StageName(pet.Stage);
+            nameText.fontSize = nameText.text.Length > 20 ? 13 : nameText.text.Length > 15 ? 15 : 19;
             doingText.text = pet.Doing;
             levelText.text = pet.Progress.level.ToString();
             xpFill.rectTransform.anchorMax = new Vector2(Mathf.Lerp(xpFill.rectTransform.anchorMax.x, Mathf.Max(0.04f, pet.Progress.XpFraction), Time.deltaTime * 5), 1);

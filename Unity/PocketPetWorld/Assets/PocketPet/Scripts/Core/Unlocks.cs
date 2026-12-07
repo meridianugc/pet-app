@@ -76,7 +76,7 @@ namespace PocketPet
                 var store = Store.All.Find(s => s.Title == place.Name);
                 var at = store != null ? store.Entrance + Vector3.up * 2.3f : place.Point + Vector3.up * 2.0f;
                 var sign = Store.Sign(go.transform, "Opens at\nlevel " + level, at, Shapes.Hex("#4A4658"));
-                if (sign != null) u.signs[place.Name] = sign;
+                if (sign != null) { sign.transform.localScale = Vector3.one * 1.6f; u.signs[place.Name] = sign; }
             }
             u.Refresh();
             pet.LeveledUp += (level, _) =>
@@ -104,7 +104,7 @@ namespace PocketPet
             if (cam != null)
                 foreach (var kv in signs)
                     if (kv.Value != null && kv.Value.gameObject.activeSelf)
-                        kv.Value.transform.rotation = Quaternion.LookRotation(kv.Value.transform.position - cam.transform.position);
+                        kv.Value.transform.rotation = cam.transform.rotation;
 
             // A locked shop's door won't open yet.
             var store = Store.At(pet.transform.position);
