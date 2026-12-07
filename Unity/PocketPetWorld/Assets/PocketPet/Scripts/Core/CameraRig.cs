@@ -8,7 +8,7 @@ namespace PocketPet
     {
         public Camera Cam { get; private set; }
         public Vector3 Focus;
-        public float Yaw = 35, Pitch = 52, Distance = 12.5f;
+        public float Yaw = 35, Pitch = 55, Distance = 19f;
         public Transform FollowTarget;
         public Rect Bounds = new Rect(-2, -3, 16, 15);
 
@@ -20,7 +20,7 @@ namespace PocketPet
         public bool Dragged { get; private set; }
         Vector2 downAt;
 
-        const float MinDistance = 5f, MaxDistance = 20f;
+        const float MinDistance = 4.5f, MaxDistance = 28f;
 
         public static CameraRig Build(Transform parent, Vector3 focus)
         {
@@ -35,7 +35,7 @@ namespace PocketPet
             camGo.transform.SetParent(go.transform, false);
             camGo.tag = "MainCamera";
             rig.Cam = camGo.AddComponent<Camera>();
-            rig.Cam.fieldOfView = 38;
+            rig.Cam.fieldOfView = 42;
             rig.Cam.nearClipPlane = 0.3f;
             rig.Cam.farClipPlane = 120;
             rig.Cam.clearFlags = CameraClearFlags.SolidColor;
