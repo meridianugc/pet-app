@@ -392,7 +392,8 @@ namespace PocketPet
                 pet.First("build", "First thing built");
             }
             var placedNow = house.PlaceItem(placing, placingAnchor, placingRot);
-            if (moving == null) Builders.Instance?.Begin(placedNow);
+            if (moving == null) { Builders.Instance?.Begin(placedNow); pet.Report("built"); }
+            if (placedNow != null) { Juice.Burst(placedNow.transform.position + Vector3.up * 0.5f, Shapes.Hex("#FFE39A"), 22); Juice.Play("build"); }
             moving = null;
             EndPlacing();
             if (Active) panel.gameObject.SetActive(true);

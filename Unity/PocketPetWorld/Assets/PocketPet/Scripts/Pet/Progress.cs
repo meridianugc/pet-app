@@ -47,7 +47,12 @@ namespace PocketPet
         public int kidLevel = 1;
         public int kidXp;
         public float kidFed = 0.8f, kidFun = 0.8f;
-        public string theme = "";                           // world theme picked at the start
+        public string theme = "";
+        public int streak, bestStreak;                      // days in a row with all daily wishes done
+        public string streakDay = "";
+        public string weekId = "", weekly = "";             // this week's goal
+        public int weeklyCount;
+        public bool weeklyDone;                           // world theme picked at the start
         public int bots = 1;                                // builder bots
         public List<BuildJob> jobs = new List<BuildJob>();  // things being built right now
 
