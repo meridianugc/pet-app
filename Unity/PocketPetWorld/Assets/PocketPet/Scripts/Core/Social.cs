@@ -93,7 +93,7 @@ namespace PocketPet
         GameObject decor;
         Renderer posterText;
         bool shown;
-        public static readonly Vector3 StagePoint = new Vector3(35f, 0, 4f);
+        public static readonly Vector3 StagePoint = new Vector3(25.5f, 0, -2.2f);
 
         public static Social Build(Transform parent, Pet pet, GameHud hud, House house, DayCycle day)
         {

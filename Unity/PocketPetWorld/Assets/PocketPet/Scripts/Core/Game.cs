@@ -481,9 +481,9 @@ namespace PocketPet
                 ("27-toy-shop", new Vector3(3, 0, -16), 170, 45, 9f),
                 ("28-bench-treat", new Vector3(21.5f, 0, 0), 160, 28, 5f),
                 ("29-neighbors", new Vector3(25, 0, 3), 200, 35, 11f),
-                ("30-town-event", Social.StagePoint + new Vector3(-0.5f, 0, -1f), 180, 28, 9f),
-                ("31-event-game", Social.StagePoint, 180, 28, 9f),
-                ("32-little-paws", new Vector3(46.5f, 0, -13f), 190, 30, 9f),
+                ("30-town-event", Social.StagePoint + new Vector3(0, 0, -0.5f), 15, 26, 10f),
+                ("31-event-game", Social.StagePoint, 15, 26, 10f),
+                ("32-little-paws", new Vector3(46.5f, 0, -13f), 200, 35, 7f),
                 ("33-family", new Vector3(3.5f, 0, 2.5f), 30, 40, 6.5f),
                 ("34-bots-building", new Vector3(6, 0, 11.5f), 200, 38, 10f),
                 ("35-world-picker", house.Center, 35, 55, 21f),
@@ -546,7 +546,15 @@ namespace PocketPet
                 if (pose.name == "26-cafe-menu")
                 {
                     var cafe = Store.All.Find(st => st.Title == "Cafe");
-                    if (cafe != null) { Cart.Store = cafe; Cart.Add(cafe.Items[0].Id, 1); Cart.Add(cafe.Items[Mathf.Min(8, cafe.Items.Count - 1)].Id, 1); shopping.OpenSheet(cafe, StoreSheet.Mode.Menu, null); }
+                    if (cafe != null)
+                    {
+                        Cart.Store = cafe;
+                        var drink = cafe.Items.Find(it => it.Drink && it.Min <= pet.Stage);
+                        var food = cafe.Items.Find(it => !it.Drink && it.Min <= pet.Stage);
+                        if (drink != null) Cart.Add(drink.Id, 1);
+                        if (food != null) Cart.Add(food.Id, 1);
+                        shopping.OpenSheet(cafe, StoreSheet.Mode.Menu, null);
+                    }
                 }
                 if (pose.name == "27-toy-shop")
                 {
@@ -603,6 +611,11 @@ namespace PocketPet
                 if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
+                if (pose.name.StartsWith("22") || pose.name.StartsWith("25") || pose.name.StartsWith("27") || pose.name.StartsWith("28") || pose.name.StartsWith("29") || pose.name.StartsWith("30") || pose.name.StartsWith("32") || pose.name.StartsWith("33") || pose.name.StartsWith("34"))
+                {
+                    pet.WalkTo(pet.transform.position);
+                    if ("22 25 27 28 32 33".Contains(pose.name.Substring(0, 2))) rig.Focus = pet.transform.position;
+                }
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.
                 ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + pose.name + ".png" : Path.Combine(folder, pose.name + ".png"));

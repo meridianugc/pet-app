@@ -71,6 +71,10 @@ namespace PocketPet
             s.Title = title; s.Brand = brand; s.Area = area; s.BrandColor = C(brandHex);
             s.house = house; s.world = world;
             All.Add(s);
+            // Store floors are inside: no grass.
+            for (int x = area.xMin - 1; x <= area.xMax; x++)
+                for (int z = area.yMin - 1; z <= area.yMax; z++)
+                    world.NoGrass.Add(new Vector2Int(x, z));
 
             var t = go.transform;
             float h = 3.0f;
