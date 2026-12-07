@@ -40,7 +40,13 @@ namespace PocketPet.EditorTools
                 if (!text.Contains("PocketPetBridge.h"))
                     File.WriteAllText(umbrella, text + "\n#import <UnityFramework/PocketPetBridge.h>\n");
             }
-            Debug.Log("[PocketPet] Xcode project prepared for embedding.");
+            string plistPath = Path.Combine(path, "Info.plist");
+            var plist = new PlistDocument();
+            plist.ReadFromFile(plistPath);
+            plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            plist.root.SetString("CFBundleDisplayName", "Pocket Pet");
+            plist.WriteToFile(plistPath);
+            Debug.Log("[PocketPet] Xcode project prepared.");
         }
     }
 }

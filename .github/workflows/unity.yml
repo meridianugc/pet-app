@@ -1,8 +1,8 @@
-name: Unity world
+name: Unity game
 
-# Builds the Unity world (Unity/PocketPetWorld) in the cloud, so no one needs the
-# Unity Editor installed. Step 1 exports an Xcode project on Linux; step 2 compiles
-# its UnityFramework on macOS so the native app can embed it.
+# Builds the Unity game in the cloud, so no one needs the Unity Editor installed.
+# On every push it builds for the iOS Simulator and takes screenshots of the game,
+# saved in docs/screens/game. TestFlight calls it with target "device".
 
 on:
   push:
@@ -13,29 +13,42 @@ on:
       - ".github/workflows/unity.yml"
   workflow_dispatch:
   workflow_call:
+    inputs:
+      target:
+        type: string
+        default: device
+
+permissions:
+  contents: write
 
 concurrency:
   group: unity-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TARGET: ${{ inputs.target || 'simulator' }}
+
 jobs:
   export:
     name: Export Xcode project
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL &
+          wait
           df -h /
 
       - uses: actions/cache@v4
         with:
           path: Unity/PocketPetWorld/Library
-          key: unity-library-${{ hashFiles('Unity/PocketPetWorld/Packages/manifest.json', 'Unity/PocketPetWorld/ProjectSettings/ProjectVersion.txt') }}
-          restore-keys: unity-library-
+          key: unity-library-${{ env.TARGET }}-${{ hashFiles('Unity/PocketPetWorld/Packages/manifest.json', 'Unity/PocketPetWorld/ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            unity-library-${{ env.TARGET }}-${{ hashFiles('Unity/PocketPetWorld/Packages/manifest.json', 'Unity/PocketPetWorld/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-
 
       - uses: game-ci/unity-builder@v4
         env:
@@ -45,32 +58,38 @@ jobs:
         with:
           projectPath: Unity/PocketPetWorld
           targetPlatform: iOS
-          buildName: PocketPetWorld
+          buildName: PocketPet
           buildMethod: PocketPet.EditorTools.Build.iOS
           allowDirtyBuild: true
           customImage: unityci/editor:ubuntu-6000.3.30f1-ios-4
+          customParameters: ${{ env.TARGET == 'simulator' && '-simulator' || '-device' }} -buildNumber ${{ github.run_number }}
 
       - name: Pack the Xcode project
         run: |
-          ls -la build/iOS || true
           sudo chown -R "$(id -u)" build
-          tar -czf unity-ios.tgz -C build/iOS PocketPetWorld
+          grep -h "\[PocketPet\]" build/*.log 2>/dev/null || true
+          tar -czf unity-ios.tgz -C build/iOS PocketPet
 
       - uses: actions/upload-artifact@v4
         with:
-          name: unity-ios
+          name: unity-ios-${{ env.TARGET }}
           path: unity-ios.tgz
           retention-days: 7
 
-  framework:
-    name: Compile UnityFramework
+  screens:
+    name: Screenshots on the simulator
     needs: export
+    if: ${{ (inputs.target || 'simulator') == 'simulator' }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
       - uses: actions/download-artifact@v4
         with:
-          name: unity-ios
+          name: unity-ios-simulator
 
       - name: Select Xcode
         run: |
@@ -78,25 +97,41 @@ jobs:
           sudo xcode-select -s "${XC:-/Applications/Xcode.app}"
           xcodebuild -version
 
-      - name: Build UnityFramework for devices
+      - name: Build for the simulator
         run: |
           set -o pipefail
-          tar -xzf unity-ios.tgz
-          cd PocketPetWorld
-          xcodebuild -project Unity-iPhone.xcodeproj -scheme UnityFramework \
-            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO ENABLE_BITCODE=NO \
-            build 2>&1 | tail -60
-          FW="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/UnityFramework.framework"
-          echo "Framework: $FW"
-          du -sh "$FW"
-          ls "$FW" | head -40; ls "$FW/Headers" | head -60
-          ls "$FW/Modules" 2>/dev/null || echo "no module map"
-          tar -czf "$GITHUB_WORKSPACE/unity-framework.tgz" -C "$(dirname "$FW")" UnityFramework.framework
+          mkdir -p "$RUNNER_TEMP/game" && tar -xzf unity-ios.tgz -C "$RUNNER_TEMP/game"
+          cd "$RUNNER_TEMP/game/PocketPet"
+          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning: .*PocketPet|BUILD" | tail -40
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: unity-framework
-          path: unity-framework.tgz
-          retention-days: 7
+      - name: Run the game and take screenshots
+        run: |
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name "*.app" | head -1)
+          echo "App: $APP"
+          DEVICE=$(xcrun simctl list devices available | grep -E "iPhone 1[6-7] Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          DATA=$(xcrun simctl get_app_container "$DEVICE" com.meridianugc.pocketpet data)
+          mkdir -p "$DATA/Documents" && touch "$DATA/Documents/shots.flag"
+          xcrun simctl launch --console-pty "$DEVICE" com.meridianugc.pocketpet > "$RUNNER_TEMP/game.log" 2>&1 &
+          for i in $(seq 1 90); do
+            [ -f "$DATA/Documents/shots/done.txt" ] && break
+            sleep 2
+          done
+          xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/last.png" || true
+          grep -E "PocketPet|Exception|Error" "$RUNNER_TEMP/game.log" | head -60 || true
+          mkdir -p docs/screens/game
+          rm -f docs/screens/game/*.png
+          cp "$DATA/Documents/shots/"*.png docs/screens/game/ 2>/dev/null || cp "$RUNNER_TEMP/last.png" docs/screens/game/last.png
+          ls -la docs/screens/game
+
+      - name: Save the screenshots to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/screens/game
+          git commit -m "Update game screenshots [skip ci]" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
