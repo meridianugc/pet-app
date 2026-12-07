@@ -41,6 +41,7 @@ namespace PocketPet
 
             house = House.Build(transform);
             world = Outdoors.Build(transform, house);
+            GrassField.Build(transform, house, world.NoGrass);
             rig = CameraRig.Build(transform, house.Center + new Vector3(-0.5f, 0, -0.5f));
             rig.Bounds = new Rect(-10, -20, 46, 38);
             house.SetCamera(rig.Cam);

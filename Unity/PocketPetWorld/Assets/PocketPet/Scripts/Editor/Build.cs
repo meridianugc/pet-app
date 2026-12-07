@@ -135,6 +135,7 @@ namespace PocketPet.EditorTools
         {
             Save("Lit", "Universal Render Pipeline/Lit", m => { m.SetFloat("_Smoothness", 0.4f); });
             Save("Glow", "Universal Render Pipeline/Unlit", null);
+            Save("Grass", "PocketPet/Grass", null);
             Save("Particle", "Universal Render Pipeline/Particles/Unlit", m =>
             {
                 // Soft additive sparkles.
