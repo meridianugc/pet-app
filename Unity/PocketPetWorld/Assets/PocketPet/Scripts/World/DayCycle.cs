@@ -171,7 +171,7 @@ namespace PocketPet
             Weather = weather;
             Temperature = temperature;
             Apply(false);
-            if (Weather == Weather.Snow) Palette.Grass.SetColor("_BaseColor", Shapes.Hex("#E8F0F2"));
+            if (Weather == Weather.Snow) { Palette.Grass.SetColor("_BaseColor", Shapes.Hex("#E8F0F2")); GrassField.SetColor(Shapes.Hex("#DCE8E4")); }
             else ApplySeason();
             if (!changed) return;
             switch (weather)
@@ -234,6 +234,7 @@ namespace PocketPet
                 case Season.Autumn: grass = Shapes.Hex("#A8BE6A"); leaf = Shapes.Hex("#E08A3C"); break;
             }
             Shapes.SetColor(Palette.Grass, grass);
+            GrassField.SetColor(grass);
             Shapes.SetColor(Palette.Leaf, leaf);
         }
 

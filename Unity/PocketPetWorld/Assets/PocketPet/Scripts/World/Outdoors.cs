@@ -16,6 +16,8 @@ namespace PocketPet
         }
 
         public readonly List<Place> Places = new List<Place>();
+        /// Ground the grass should leave bare: the trail, the pond's edge, flower beds.
+        public readonly HashSet<Vector2Int> NoGrass = new HashSet<Vector2Int>();
         House house;
         System.Random rng = new System.Random(7);
 
@@ -202,6 +204,9 @@ namespace PocketPet
                 for (int dx = -1; dx <= 1; dx++)
                     for (int dz = -1; dz <= 1; dz++)
                         trailCells.Add(HouseGrid.ToCell(p) + new Vector2Int(dx, dz));
+            NoGrass.UnionWith(trailCells);
+            for (int x = 21; x <= 28; x++) for (int z = 2; z <= 7; z++) NoGrass.Add(new Vector2Int(x, z));
+            for (int x = 0; x <= 12; x++) NoGrass.Add(new Vector2Int(x, -1));
 
             // Pond.
             var pondCenter = new Vector3(24.5f, 0, 5f);
@@ -326,12 +331,41 @@ namespace PocketPet
             }
             else
             {
-                Shapes.Cylinder(root, new Vector3(0, 0.8f, 0), new Vector3(0.3f, 0.8f, 0.3f), trunk, "Trunk");
-                Shapes.Ball(root, new Vector3(0, 2.3f, 0), 2.2f, Palette.Leaf, "Crown");
-                Shapes.Ball(root, new Vector3(0.6f, 1.9f, 0.3f), 1.5f, Palette.Leaf, "Crown");
-                Shapes.Ball(root, new Vector3(-0.5f, 2.0f, -0.3f), 1.3f, M("#6CBF63", 0.25f), "Crown");
+                Shapes.Cylinder(root, new Vector3(0, 0.8f, 0), new Vector3(0.22f, 0.8f, 0.22f), trunk, "Trunk");
+                var branch = Shapes.Cylinder(root, new Vector3(0.25f, 1.55f, 0), new Vector3(0.08f, 0.4f, 0.08f), trunk, "Branch");
+                branch.transform.localRotation = Quaternion.Euler(0, 0, -35);
+                // A lumpy crown of overlapping leaf clusters, so it reads as a real tree.
+                var crown = new GameObject("Crown").transform;
+                crown.SetParent(root, false);
+                crown.localPosition = new Vector3(0, 1.5f, 0);
+                var clusters = new[]
+                {
+                    new Vector4(0, 0.85f, 0, 1.9f), new Vector4(0.7f, 0.5f, 0.3f, 1.3f), new Vector4(-0.65f, 0.55f, -0.25f, 1.25f),
+                    new Vector4(0.2f, 0.45f, -0.75f, 1.2f), new Vector4(-0.25f, 0.4f, 0.75f, 1.15f), new Vector4(0.35f, 1.45f, 0.2f, 1.1f),
+                    new Vector4(-0.4f, 1.3f, -0.2f, 1.0f),
+                };
+                foreach (var c in clusters)
+                {
+                    float jitter = 0.85f + (float)rng.NextDouble() * 0.3f;
+                    var ball = Shapes.Ball(crown, new Vector3(c.x, c.y, c.z) * jitter, c.w * jitter, Palette.Leaf, "Leaves");
+                    ball.transform.localScale = new Vector3(c.w, c.w * 0.85f, c.w) * jitter;
+                }
+                crown.gameObject.AddComponent<Sway>();
             }
             house.Grid.Block(HouseGrid.ToCell(root.position));
+        }
+
+        /// Treetops rock gently in the breeze.
+        class Sway : MonoBehaviour
+        {
+            float phase;
+            Quaternion rest;
+            void Start() { phase = Random.value * 10; rest = transform.localRotation; }
+            void Update()
+            {
+                phase += Time.deltaTime;
+                transform.localRotation = rest * Quaternion.Euler(Mathf.Sin(phase * 1.1f) * 1.2f, 0, Mathf.Sin(phase * 0.8f + 1f) * 1.8f);
+            }
         }
 
         class Bob : MonoBehaviour
