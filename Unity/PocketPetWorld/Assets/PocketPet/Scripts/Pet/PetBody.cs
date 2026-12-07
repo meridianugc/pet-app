@@ -12,6 +12,8 @@ namespace PocketPet
     {
         public Transform Model { get; private set; }
         public float Height { get; private set; } = 0.8f;
+        public Transform HeadAnchor { get; private set; }
+        GameObject worn;
 
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
@@ -59,6 +61,11 @@ namespace PocketPet
                 Model = holder.transform;
                 foreach (var r in holder.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 SetUpAnimation(holder, prefab.name);
+                var b = Catalog.LocalBounds(holder.transform, holder.transform);
+                HeadAnchor = new GameObject("HeadAnchor").transform;
+                HeadAnchor.SetParent(holder.transform, false);
+                HeadAnchor.localPosition = new Vector3(0, b.max.y * 0.9f, b.center.z + b.extents.z * 0.55f);
+                HeadAnchor.localScale = Vector3.one * (Height / 0.85f);
             }
             else
             {
@@ -151,6 +158,19 @@ namespace PocketPet
 
         public void Bounce() => squash = 1;
 
+        /// Puts an outfit on (or takes it off with null).
+        public void Wear(Wardrobe.Outfit outfit)
+        {
+            if (worn != null) Destroy(worn);
+            worn = null;
+            if (outfit == null || HeadAnchor == null) return;
+            worn = new GameObject("Outfit");
+            worn.transform.SetParent(HeadAnchor, false);
+            outfit.Build(worn.transform);
+            foreach (var r in worn.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            foreach (var t in worn.GetComponentsInChildren<Transform>()) t.gameObject.layer = Layers.Pet;
+        }
+
         void Update()
         {
             squash = Mathf.MoveTowards(squash, 0, Time.deltaTime * 3);
@@ -191,6 +211,9 @@ namespace PocketPet
             head.SetParent(standInBody, false);
             head.localPosition = new Vector3(0, 0.6f, 0.2f);
             Shapes.Ball(head, Vector3.zero, 0.46f, fur, "Skull");
+            HeadAnchor = new GameObject("HeadAnchor").transform;
+            HeadAnchor.SetParent(head, false);
+            HeadAnchor.localPosition = new Vector3(0, 0.2f, 0);
             Shapes.Ball(head, new Vector3(0, -0.06f, 0.18f), 0.22f, belly, "Muzzle").transform.localScale = new Vector3(0.26f, 0.18f, 0.18f);
             Shapes.Ball(head, new Vector3(0, -0.01f, 0.27f), 0.07f, dark, "Nose");
             Shapes.Ball(head, new Vector3(-0.1f, 0.06f, 0.19f), 0.08f, dark, "EyeL");

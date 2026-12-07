@@ -8,6 +8,9 @@ namespace PocketPet
     /// warm lamps in each room, and gentle color grading so the house glows.
     public static class Lighting
     {
+        public static Light Sun { get; private set; }
+        public static readonly System.Collections.Generic.List<Light> Lamps = new System.Collections.Generic.List<Light>();
+
         public static void Build(Transform parent, Camera cam)
         {
             var sun = new GameObject("Sun").AddComponent<Light>();
@@ -20,6 +23,7 @@ namespace PocketPet
             sun.shadowStrength = 0.75f;
             sun.shadowBias = 0.04f;
             sun.shadowNormalBias = 0.3f;
+            Sun = sun;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Shapes.Hex("#C9DDF2");
@@ -44,6 +48,7 @@ namespace PocketPet
                 lamp.range = 5.5f;
                 lamp.intensity = 0.9f;
                 lamp.shadows = LightShadows.None;
+                Lamps.Add(lamp);
             }
 
             var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();

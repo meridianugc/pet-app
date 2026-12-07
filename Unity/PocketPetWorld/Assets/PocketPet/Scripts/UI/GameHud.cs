@@ -19,7 +19,8 @@ namespace PocketPet
         RectTransform root, safe, ring, bubble, card;
         Text bubbleText, nameText, doingText, moodText, levelText, bricksText, toastText;
         Image xpFill;
-        RectTransform toast, mapPanel, rightColumn, bricksChip, profile;
+        RectTransform toast, mapPanel, rightColumn, bricksChip, profile, letterButton;
+        public event Action LetterPressed;
         readonly Queue<string> toasts = new Queue<string>();
         float toastUntil;
         Image moodDot;
@@ -113,6 +114,16 @@ namespace PocketPet
             bricksText = Ui.Label("Count", chip.transform, "0", 14, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(bricksText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(64, 28));
 
+            var letter = Ui.Button("Letter", safe, "", Shapes.Hex("#FFF1E0"), Ui.Ink, 13, () => LetterPressed?.Invoke());
+            letterButton = (RectTransform)letter.transform;
+            Ui.Place(letterButton, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -132), new Vector2(150, 40));
+            var envelope = Ui.Panel("Envelope", letterButton, Shapes.Hex("#FF7FA6"));
+            Ui.Place(envelope.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(26, 18));
+            var envelopeText = letter.GetComponentInChildren<Text>();
+            envelopeText.text = "A note for you!";
+            Ui.Stretch(envelopeText.rectTransform, 40, 6, 2, 2);
+            letterButton.gameObject.SetActive(false);
+
             rightColumn = Ui.Rect("Buttons", safe);
             Ui.Place(rightColumn, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -10), new Vector2(110, 160));
             var follow = Ui.Button("Follow", rightColumn, "Find " + pet.Name, Ui.Card, Ui.Accent, 14, () => FollowPressed?.Invoke());
@@ -169,7 +180,7 @@ namespace PocketPet
         {
             var image = Ui.Panel("Toast", safe, new Color(0.18f, 0.14f, 0.26f, 0.92f));
             toast = image.rectTransform;
-            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -134), new Vector2(330, 48));
+            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -180), new Vector2(330, 48));
             toastText = Ui.Label("Text", toast, "", 14, Color.white, true);
             Ui.Stretch(toastText.rectTransform, 14, 14, 4, 4);
             toast.gameObject.SetActive(false);
@@ -220,7 +231,7 @@ namespace PocketPet
             var image = Ui.Panel("Profile", safe, Ui.Card);
             Ui.Shadow(image, 0.2f, 8);
             profile = image.rectTransform;
-            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 372));
+            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 420));
             var p = pet.Progress;
             var title = Ui.Label("Title", profile, pet.Name, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(220, 30));
@@ -228,8 +239,13 @@ namespace PocketPet
             Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -38), new Vector2(320, 20));
             var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
             Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
-            var diary = Ui.Button("Diary", profile, "Diary", Ui.Accent, Color.white, 13, ShowDiary);
-            Ui.Place((RectTransform)diary.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-92, -10), new Vector2(74, 32));
+            var actions = new (string, Action)[] { ("Diary", ShowDiary), ("Album", ShowAlbum), ("Outfits", ShowOutfits), ("Rename", () => AskName(false)) };
+            for (int i = 0; i < actions.Length; i++)
+            {
+                var (label, act) = actions[i];
+                var b = Ui.Button(label, profile, label, i == 0 ? Ui.Accent : Shapes.Hex("#F4EFFF"), i == 0 ? Color.white : Ui.Accent, 13, act);
+                Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(12 + i * 85, 12), new Vector2(80, 38));
+            }
 
             var traitBox = Ui.Panel("Personality", profile, Shapes.Hex("#F4EFFF"));
             Ui.Place(traitBox.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -66), new Vector2(330, 58));
@@ -259,6 +275,117 @@ namespace PocketPet
                 var lvl = Ui.Label("Level", row, "Lv " + Personality.Level(xp), 13, Ui.InkSoft, true, TextAnchor.MiddleRight);
                 Ui.Place(lvl.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, new Vector2(52, 22));
             }
+        }
+
+        RectTransform OpenSheet(string titleText, Color color, float height)
+        {
+            if (profile != null) ToggleProfile();
+            if (mapPanel != null) ToggleMap();
+            var image = Ui.Panel("Profile", safe, color);
+            Ui.Shadow(image, 0.2f, 8);
+            profile = image.rectTransform;
+            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, height));
+            var title = Ui.Label("Title", profile, titleText, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(250, 30));
+            var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
+            Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
+            return profile;
+        }
+
+        /// Every first and milestone, newest first, with the day it happened.
+        void ShowAlbum()
+        {
+            var sheet = OpenSheet("Memories", Shapes.Hex("#FFF9F0"), 440);
+            var items = new List<(string, string)>();
+            for (int i = pet.Journal.days.Count - 1; i >= 0; i--)
+                foreach (var f in pet.Journal.days[i].firsts) items.Add((Journal.Pretty(pet.Journal.days[i].date), f));
+            if (items.Count == 0)
+            {
+                var empty = Ui.Label("Empty", sheet, "Firsts and milestones will be saved here as they happen.", 14, Ui.InkSoft);
+                Ui.Place(empty.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 60));
+                return;
+            }
+            for (int i = 0; i < items.Count && i < 9; i++)
+            {
+                var card = Ui.Panel("Memory", sheet, Color.white);
+                Ui.Place(card.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -52 - i * 42), new Vector2(334, 38));
+                var star = Ui.Panel("Star", card.transform, Shapes.Hex("#FFC93C"), true);
+                Ui.Place(star.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(16, 16));
+                var text = Ui.Label("Text", card.transform, items[i].Item2, 13, Ui.Ink, true, TextAnchor.MiddleLeft);
+                Ui.Place(text.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(200, 34));
+                var when = Ui.Label("When", card.transform, items[i].Item1, 11, Ui.InkSoft, false, TextAnchor.MiddleRight);
+                Ui.Place(when.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(100, 34));
+            }
+        }
+
+        /// Outfits to put on, with the locked ones showing how to get them.
+        void ShowOutfits()
+        {
+            var sheet = OpenSheet(pet.Name + "'s outfits", Ui.Card, 360);
+            var all = Wardrobe.All;
+            for (int i = 0; i <= all.Count; i++)
+            {
+                var o = i < all.Count ? all[i] : null;
+                bool open = o == null || Wardrobe.Unlocked(o, pet.Progress);
+                bool wearing = o == null ? string.IsNullOrEmpty(pet.Progress.outfit) : pet.Progress.outfit == o.Id;
+                string label = o == null ? "Nothing" : o.Name;
+                var b = Ui.Button(label, sheet, "", wearing ? Ui.Accent : open ? Color.white : new Color(0.93f, 0.92f, 0.96f), Ui.Ink, 12, () =>
+                {
+                    if (!open) { ShowToast(o.Name + ": " + o.Unlock); return; }
+                    pet.Dress(o?.Id);
+                    ShowOutfits();
+                });
+                var rect = (RectTransform)b.transform;
+                Ui.Place(rect, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12 + (i % 3) * 114, -52 - (i / 3) * 76), new Vector2(108, 68));
+                var name = Ui.Label("Name", rect, label, 13, wearing ? Color.white : open ? Ui.Ink : Ui.InkSoft, true);
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(104, 20));
+                var sub = Ui.Label("Sub", rect, wearing ? "Wearing" : open ? "Tap to wear" : o.Unlock, 11, wearing ? Color.white : Ui.InkSoft);
+                Ui.Place(sub.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(104, 18));
+            }
+        }
+
+        /// Asks for the pet's name. On first launch it can't be skipped.
+        public void AskName(bool firstTime)
+        {
+            var sheet = OpenSheet(firstTime ? "Welcome home!" : "Rename", Ui.Card, 230);
+            if (firstTime) Destroy(sheet.Find("Close").gameObject);
+            var prompt = Ui.Label("Prompt", sheet, firstTime ? "Your new baby just arrived. What's its name?" : "What should we call your pet?", 14, Ui.InkSoft);
+            Ui.Place(prompt.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -48), new Vector2(330, 40));
+            var bg = Ui.Panel("Input", sheet, Shapes.Hex("#F4EFFF"));
+            Ui.Place(bg.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -96), new Vector2(300, 50));
+            var text = Ui.Label("Text", bg.transform, "", 20, Ui.Ink, true);
+            text.supportRichText = false;
+            Ui.Stretch(text.rectTransform, 14, 14, 4, 4);
+            var placeholder = Ui.Label("Placeholder", bg.transform, "Name", 20, Ui.InkSoft, true);
+            Ui.Stretch(placeholder.rectTransform, 14, 14, 4, 4);
+            var input = bg.gameObject.AddComponent<InputField>();
+            input.textComponent = text;
+            input.placeholder = placeholder;
+            input.characterLimit = 14;
+            input.text = pet.Name;
+            var save = Ui.Button("Save", sheet, firstTime ? "That's the one!" : "Save", Ui.Accent, Color.white, 16, () =>
+            {
+                if (string.IsNullOrWhiteSpace(input.text)) return;
+                pet.Rename(input.text);
+                ToggleProfile();
+                Say(Voice.Speak(pet.Stage, "That's me! I'm " + pet.Name + "!"));
+            });
+            Ui.Place((RectTransform)save.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(220, 46));
+        }
+
+        /// Shows or hides the envelope that means a note is waiting.
+        public void SetLetterWaiting(bool waiting) => letterButton.gameObject.SetActive(waiting);
+
+        /// A note, on paper.
+        public void ShowLetter(string text)
+        {
+            var sheet = OpenSheet("A note for you", Shapes.Hex("#FFF6E6"), 380);
+            var paper = Ui.Panel("Paper", sheet, Color.white);
+            Ui.Place(paper.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -52), new Vector2(330, 310));
+            var body = Ui.Label("Text", paper.transform, text, 16, Ui.Ink, false, TextAnchor.UpperLeft);
+            Ui.Stretch(body.rectTransform, 18, 18, 18, 18);
+            var heart = Ui.Panel("Heart", sheet, Shapes.Hex("#FF7FA6"), true);
+            Ui.Place(heart.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-28, 20), new Vector2(22, 22));
         }
 
         /// The pet's diary: today's entry and the days before, in its own words.

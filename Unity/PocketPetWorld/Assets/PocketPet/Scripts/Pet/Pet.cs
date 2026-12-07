@@ -47,6 +47,7 @@ namespace PocketPet
             pet.Body = PetBody.Build(go.transform, new[] { "Corgi", "Fox", "ShibaInu", "Shiba", "Cat", "Dog", "Pug", "Husky" }, 0.75f);
             pet.Journal = Journal.Load();
             pet.Load();
+            pet.Body.Wear(Wardrobe.Get(pet.Progress.outfit));
             pet.house.Removed += item => { if (pet.using_ == item) { pet.StopAction(); pet.path.Clear(); } };
             return pet;
         }
@@ -142,6 +143,23 @@ namespace PocketPet
             var after = Progress.Character;
             if (after.HasValue && after != before)
                 FirstReached?.Invoke(before.HasValue ? Name + " is becoming more " + Personality.Name(after.Value).ToLowerInvariant() + "!" : Name + "'s personality is showing: " + Personality.Name(after.Value) + "!");
+        }
+
+        public void Rename(string name)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length == 0) return;
+            Name = name.Length > 14 ? name.Substring(0, 14) : name;
+            Progress.named = true;
+            Save();
+        }
+
+        public void Dress(string outfitId)
+        {
+            Progress.outfit = outfitId ?? "";
+            Body.Wear(Wardrobe.Get(Progress.outfit));
+            Body.Bounce();
+            Save();
         }
 
         public void AddBricks(int amount)
@@ -374,6 +392,10 @@ namespace PocketPet
                 if (data.needs != null) Needs = data.needs;
                 if (data.progress != null) Progress = data.progress;
                 if (Progress.firsts == null) Progress.firsts = new List<string>();
+                if (Progress.outfits == null) Progress.outfits = new List<string>();
+                if (Progress.notesRead == null) Progress.notesRead = new List<string>();
+                if (Progress.outfit == null) Progress.outfit = "";
+                if (Progress.lastGift == null) Progress.lastGift = "";
                 if (!string.IsNullOrEmpty(data.name)) Name = data.name;
                 var cell = HouseGrid.ToCell(new Vector3(data.x, 0, data.z));
                 if (house.Grid.Walkable(cell) && house.IsInside(new Vector3(data.x, 0, data.z))) transform.position = new Vector3(data.x, 0, data.z);
