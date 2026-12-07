@@ -73,7 +73,7 @@ namespace PocketPet
             }
             Tree(new Vector2(-4.5f, -3f), 1.1f);
             Tree(new Vector2(-5f, 6f), 1.2f);
-            Tree(new Vector2(11.5f, -3.5f), 0.9f);
+            Tree(new Vector2(14.5f, -3.5f), 0.9f);
             Tree(new Vector2(-4f, 12f), 1f);
             Tree(new Vector2(8f, 12f), 1.15f);
             Tree(new Vector2(2f, 13f), 0.95f);

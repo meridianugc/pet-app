@@ -18,6 +18,7 @@ namespace PocketPet
         Outdoors world;
         BuildMode build;
         DayCycle day;
+        Garden garden;
         GiftBox gift;
         Notes.Note waitingNote;
         float noteClock;
@@ -66,6 +67,36 @@ namespace PocketPet
                 foreach (var o in Wardrobe.All) if (o.Level == level) hud.ShowToast("New outfit unlocked: " + o.Name + "!");
             };
             gift = GiftBox.Spawn(house, pet);
+            garden = Garden.Build(transform, house, pet);
+            Goals.Refresh(pet.Progress);
+            pet.Did += what =>
+            {
+                var granted = Goals.Progress(pet.Progress, what);
+                if (granted == null) return;
+                pet.AddBricks(25);
+                pet.Grow(10);
+                hud.ShowToast("Wish come true! " + granted.Text.Replace("Wants", pet.Name + " wanted") + ".  +25 bricks");
+                Goals.Refresh(pet.Progress);
+                CheckDreams();
+            };
+            pet.FinishedAt += (item, action) =>
+            {
+                if (item != null)
+                {
+                    var note = garden.Finish(item, action);
+                    if (note != null) hud.ShowToast(note);
+                }
+                bool outdoors = item != null && !house.IsInside(item.UsePoint);
+                var found = Goals.TryFind(pet.Progress, Goals.SetFor(action.Label, outdoors));
+                if (found != null)
+                {
+                    hud.ShowToast("Found a treasure: " + found.Name + "!" + (found.Rarity == 3 ? " It's super rare!" : ""));
+                    pet.First("treasure", "First treasure found: " + found.Name.ToLowerInvariant());
+                    var granted = Goals.Progress(pet.Progress, "find");
+                    if (granted != null) { pet.AddBricks(25); hud.ShowToast("Wish come true!  +25 bricks"); Goals.Refresh(pet.Progress); }
+                }
+                CheckDreams();
+            };
             pet.FirstReached += text => hud.ShowToast(text.Contains("personality") || text.Contains("becoming") ? text : "First! " + text);
             pet.SkillUp += (skill, level) => hud.ShowToast(Personality.Name(skill) + " skill is now level " + level + "!");
             NativeBridge.Send("ready", "{}");
@@ -88,6 +119,18 @@ namespace PocketPet
             {
                 yield return new WaitForSeconds(4f);
                 hud.Say(Voice.Speak(pet.Stage, "Ooh, there's a present! Tap it!"));
+            }
+        }
+
+        void CheckDreams()
+        {
+            foreach (var d in Goals.Dreams)
+            {
+                if (pet.Progress.dreamsDone.Contains(d.Id) || d.Value(pet) < d.Target) continue;
+                pet.Progress.dreamsDone.Add(d.Id);
+                pet.AddBricks(d.Reward);
+                hud.ShowToast("A dream came true: " + d.Text.ToLowerInvariant() + "!  +" + d.Reward + " bricks");
+                pet.First("dream-" + d.Id, "Dream come true: " + d.Text.ToLowerInvariant());
             }
         }
 
@@ -203,6 +246,8 @@ namespace PocketPet
             }
 
             var item = hit.collider.GetComponentInParent<Interactable>();
+            var bed = item != null ? garden.Beds.Find(b => b.Spot == item) : null;
+            if (bed != null) garden.PrepareActions(bed);
             if (item != null && item.Actions.Count > 0)
             {
                 var options = new List<(string, Color, System.Action)>();
@@ -247,6 +292,7 @@ namespace PocketPet
                 ("10-profile", house.Center, 35, 55, 21f),
                 ("11-night-snow", house.Center + new Vector3(-1, 0, -3), 25, 48, 17f),
                 ("12-outfit", pet.transform.position, 15, 30, 4.5f),
+                ("13-garden", new Vector3(10, 0, -3.2f), 0, 50, 9f),
             };
             foreach (var pose in poses)
             {
@@ -259,6 +305,7 @@ namespace PocketPet
                 if (pose.name == "9-build") { build.SetActive(true); rig.Distance = pose.distance; }
                 if (pose.name == "10-profile") { build.SetActive(false); hud.ToggleProfile(); }
                 if (pose.name == "11-night-snow") { hud.ToggleProfile(); day.HourOverride = 21.5f; day.SetWeather(Weather.Snow, -2); }
+                if (pose.name == "13-garden") { hud.ShowGoals(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.

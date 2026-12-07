@@ -21,6 +21,13 @@ namespace PocketPet
         public string lastGift = "";                        // date of the last daily surprise
         public List<string> notesRead = new List<string>();
         public bool named;
+        public List<Goals.Wish> wishes = new List<Goals.Wish>();
+        public List<string> wishesDone = new List<string>();
+        public int wishesGranted;
+        public List<string> collection = new List<string>();
+        public List<string> dreamsDone = new List<string>();
+        public int harvests;
+        public List<PlotState> plots = new List<PlotState>();
         public List<float> traits = new List<float>();
 
         void Fill()

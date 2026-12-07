@@ -17,6 +17,8 @@ namespace PocketPet
         public event Action<string> FirstReached;
         public event Action BricksChanged;
         public event Action<Skill, int> SkillUp;
+        public event Action<Interactable, PetAction> FinishedAt;
+        public event Action<string> Did;   // for wishes: action labels and "hug"
         public PetBody Body { get; private set; }
         public string Name = "Mochi";
         public string Doing { get; private set; } = "Looking around";
@@ -80,7 +82,7 @@ namespace PocketPet
             {
                 case "Pet": Needs.Add(NeedKind.Social, 0.18f); Needs.Add(NeedKind.Comfort, 0.05f); Say("Hehe, that's nice."); break;
                 case "Tickle": Needs.Add(NeedKind.Fun, 0.15f); Needs.Add(NeedKind.Social, 0.1f); Say("Haha! Stop! No, keep going!"); Body.Show(PetPose.Play, false); break;
-                case "Hug": Needs.Add(NeedKind.Social, 0.25f); Needs.Add(NeedKind.Comfort, 0.1f); Say("I love you!"); break;
+                case "Hug": Needs.Add(NeedKind.Social, 0.25f); Needs.Add(NeedKind.Comfort, 0.1f); Say("I love you!"); Did?.Invoke("hug"); break;
                 // Baby care.
                 case "Bottle": Needs.Add(NeedKind.Hunger, 0.3f); Needs.Add(NeedKind.Comfort, 0.05f); Say("*glug glug*"); Body.Show(PetPose.Eat, false); First("bottle", "First bottle from you"); break;
                 case "Burp": Needs.Add(NeedKind.Comfort, 0.2f); Says?.Invoke(UnityEngine.Random.value < 0.35f ? "*burp* ...oops, spit-up!" : "*BURP*"); break;
@@ -298,7 +300,10 @@ namespace PocketPet
             if (actionClock >= action.Seconds || Needs.Get(action.Need) >= 0.999f)
             {
                 var done = action;
+                var doneAt = using_;
                 Finished?.Invoke(done);
+                FinishedAt?.Invoke(doneAt, done);
+                Did?.Invoke(done.Label);
                 if (done.EnergyCost > 0) Needs.Add(NeedKind.Energy, -done.EnergyCost);
                 if (done.Reward > 0) { AddBricks(done.Reward); Says?.Invoke("+" + done.Reward + " bricks!"); First("work", "First day at work"); }
                 else AddBricks(2);
@@ -395,6 +400,11 @@ namespace PocketPet
                 if (Progress.outfits == null) Progress.outfits = new List<string>();
                 if (Progress.notesRead == null) Progress.notesRead = new List<string>();
                 if (Progress.outfit == null) Progress.outfit = "";
+                if (Progress.wishes == null) Progress.wishes = new List<Goals.Wish>();
+                if (Progress.wishesDone == null) Progress.wishesDone = new List<string>();
+                if (Progress.collection == null) Progress.collection = new List<string>();
+                if (Progress.dreamsDone == null) Progress.dreamsDone = new List<string>();
+                if (Progress.plots == null) Progress.plots = new List<PlotState>();
                 if (Progress.lastGift == null) Progress.lastGift = "";
                 if (!string.IsNullOrEmpty(data.name)) Name = data.name;
                 var cell = HouseGrid.ToCell(new Vector3(data.x, 0, data.z));
