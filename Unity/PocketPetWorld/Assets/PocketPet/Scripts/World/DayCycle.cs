@@ -24,6 +24,8 @@ namespace PocketPet
         ParticleSystem rain, snow;
         float clock;
         public float? HourOverride;           // used by the screenshot run
+        /// Asking for location shows a system prompt, so the game says when it's a good moment.
+        public Func<bool> MayAskLocation = () => true;
 
         public static DayCycle Build(Transform parent, Camera cam, House house)
         {
@@ -122,6 +124,7 @@ namespace PocketPet
         IEnumerator FetchWeather()
         {
             yield return new WaitForSeconds(6f);
+            while (!MayAskLocation()) yield return new WaitForSeconds(3f);
             if (!Input.location.isEnabledByUser) yield break;
             Input.location.Start(5000f, 5000f);
             float wait = 15f;

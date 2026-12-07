@@ -512,6 +512,9 @@ namespace PocketPet
             }
         }
 
+        /// True when no sheet or menu is open, so a system prompt won't interrupt anything.
+        public bool IsCalm => profile == null && mapPanel == null && !RingOpen;
+
         /// Hides the play HUD while building.
         public void SetPlayVisible(bool on)
         {
