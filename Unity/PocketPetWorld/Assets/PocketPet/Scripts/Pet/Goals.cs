@@ -34,6 +34,10 @@ namespace PocketPet
             new WishKind { Id = "plant", Text = "Wants to plant something", Match = "Plant seeds", Min = LifeStage.Kid },
             new WishKind { Id = "cook", Text = "Wants to cook dinner", Match = "Cook a meal", Min = LifeStage.Teen },
             new WishKind { Id = "work", Text = "Wants to work a shift", Match = "Work a shift", Min = LifeStage.Teen, Outdoors = true },
+            new WishKind { Id = "groceries", Text = "Wants to go grocery shopping", Match = "Get groceries", Min = LifeStage.Kid, Outdoors = true },
+            new WishKind { Id = "hi", Text = "Wants to say hi to a neighbor", Match = "Say hi", Outdoors = true },
+            new WishKind { Id = "tag", Text = "Wants to play tag with a friend", Match = "Play tag", Min = LifeStage.Kid, Outdoors = true },
+            new WishKind { Id = "event", Text = "Wants to join the town event", Match = "event", Outdoors = true },
             new WishKind { Id = "find", Text = "Wants to find something new", Match = "find", Outdoors = true },
         };
 
@@ -96,7 +100,10 @@ namespace PocketPet
             new Dream { Id = "master", Text = "Get any skill to level 5", Value = p => { int best = 0; foreach (var s in Personality.Skills) best = Mathf.Max(best, p.Progress.SkillLevel(s)); return best; }, Target = 5, Reward = 150 },
             new Dream { Id = "builder", Text = "Fill the house with 45 things", Value = p => UnityEngine.Object.FindFirstObjectByType<House>()?.Placed.Count ?? 0, Target = 45, Reward = 120 },
             new Dream { Id = "career", Text = "Reach the top of a career", Value = p => p.Progress.careerLevel * (string.IsNullOrEmpty(p.Progress.career) ? 0 : 1), Target = 5, Reward = 250 },
-            new Dream { Id = "explorer", Text = "Visit every place in town", Value = p => p.Journal.places.Count, Target = 11, Reward = 120 },
+            new Dream { Id = "bestie", Text = "Make a best friend", Value = p => Friends.BestFriends(p.Progress), Target = 1, Reward = 200 },
+            new Dream { Id = "ribbons", Text = "Win 5 gold ribbons at town events", Value = p => TownEvents.Golds(p.Progress), Target = 5, Reward = 200 },
+            new Dream { Id = "family", Text = "Adopt a little one and raise them", Value = p => string.IsNullOrEmpty(p.Progress.kid) ? 0 : p.Progress.kidLevel, Target = 10, Reward = 300 },
+            new Dream { Id = "explorer", Text = "Visit every place in town", Value = p => p.Journal.places.Count, Target = 12, Reward = 120 },
         };
 
         // ---------- Collections ----------

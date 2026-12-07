@@ -119,7 +119,7 @@ namespace PocketPet
 
         void Hide(GameObject go) { var r = go.GetComponent<Renderer>(); if (r != null) hideWhenInside.Add(r); }
 
-        static Renderer Sign(Transform parent, string text, Vector3 position, Color color)
+        public static Renderer Sign(Transform parent, string text, Vector3 position, Color color)
         {
             var font = Ui.Bold;
             if (font == null) return null;

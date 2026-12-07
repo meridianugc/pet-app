@@ -11,7 +11,7 @@ namespace PocketPet
     {
         public class Career
         {
-            public string Id, Name, Place, Game, Pitch, How;
+            public string Id, Name, Place, Game, Pitch, How, Header;
             public Skill Skill;
             public string[] Titles;
         }

@@ -464,6 +464,10 @@ namespace PocketPet
                 if (Progress.bag == null) Progress.bag = new List<string>();
                 if (Progress.pantry == null) Progress.pantry = new List<string>();
                 if (Progress.toys == null) Progress.toys = new List<string>();
+                if (Progress.friends == null) Progress.friends = new List<Friendship>();
+                if (Progress.ribbons == null) Progress.ribbons = new List<string>();
+                if (Progress.kid == null) Progress.kid = "";
+                if (Progress.chapter < 1) Progress.chapter = 1;
                 if (Progress.career == null) Progress.career = "";
                 if (Progress.lastShift == null) Progress.lastShift = "";
                 if (Progress.lastGift == null) Progress.lastGift = "";

@@ -20,6 +20,8 @@ namespace PocketPet
         DayCycle day;
         Garden garden;
         Shopping shopping;
+        Social social;
+        Family family;
         GiftBox gift;
         Notes.Note waitingNote;
         float noteClock;
@@ -97,6 +99,9 @@ namespace PocketPet
             gift = GiftBox.Spawn(house, pet);
             garden = Garden.Build(transform, house, pet);
             shopping = Shopping.Build(transform, pet, hud, house);
+            social = Social.Build(transform, pet, hud, house, day);
+            family = Family.Build(transform, pet, hud, house, world.Adoption);
+            world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
             Goals.Refresh(pet.Progress);
             pet.Did += what =>
             {
@@ -111,6 +116,8 @@ namespace PocketPet
             pet.FinishedAt += (item, action) =>
             {
                 if (shopping.Finish(item, action)) return;
+                if (social.Finish(item, action, OpenEvent)) return;
+                if (family.Finish(item, action)) return;
                 if (item != null && Careers.IsJoin(action))
                 {
                     var job = Careers.Join(pet.Progress, item.Title);
@@ -336,6 +343,35 @@ namespace PocketPet
         ShiftGame shift;
 
         /// A work shift: the mini-game, then the paycheck and maybe a promotion.
+        void OpenEvent(TownEvents.Kind ev)
+        {
+            if (shift != null) return;
+            hud.CloseRing();
+            hud.SetPlayVisible(false);
+            var asCareer = new Careers.Career { Id = ev.Id, Name = ev.Name, Header = ev.Name, Place = "park", Game = ev.Game, Pitch = ev.Pitch, How = ev.How };
+            shift = ShiftGame.Open(hud.transform, asCareer, "Town event", score =>
+            {
+                int pay = TownEvents.Record(pet.Progress, score, out var medal, out var better);
+                pet.AddBricks(pay);
+                foreach (var n in social.Neighbors) Friends.Of(pet.Progress, n.Kind.Id).points += 2;
+                pet.First("event-" + ev.Id, "First " + ev.Name.ToLowerInvariant());
+                if (medal == "gold") pet.First("gold-" + ev.Id, "Won a gold ribbon at the " + ev.Name.ToLowerInvariant());
+                pet.Report("event");
+                pet.Grow(10 + score / 2);
+                pet.Save();
+                CheckDreams();
+                string ribbon = char.ToUpper(medal[0]) + medal.Substring(1) + " ribbon";
+                return (medal == "gold" ? "WOW! " : "") + ribbon + "!\n\n" + (better ? "+" + pay + " bricks" : "You already have a ribbon this good this week.") +
+                       "\n\nYour friends cheered you on.  +2 friendship with everyone" +
+                       (medal != "gold" ? "\n\nScore 18 or more for gold." : "");
+            }, () =>
+            {
+                shift = null;
+                hud.SetPlayVisible(true);
+                hud.Say(Voice.Speak(pet.Stage, "That was so fun!"));
+            });
+        }
+
         void OpenShift()
         {
             var job = Careers.Current(pet.Progress);
@@ -372,6 +408,8 @@ namespace PocketPet
         {
             Careers.Prepare(item, pet.Progress);
             shopping.Prepare(item);
+            social.Prepare(item);
+            family.Prepare(item);
             var bed = garden.Beds.Find(b => b.Spot == item);
             if (bed != null) garden.PrepareActions(bed);
             if (item.Actions.Count > 0)
@@ -428,6 +466,11 @@ namespace PocketPet
                 ("26-cafe-menu", new Vector3(-6, 0, -16), 170, 40, 8f),
                 ("27-toy-shop", new Vector3(3, 0, -16), 170, 45, 9f),
                 ("28-bench-treat", new Vector3(21.5f, 0, 0), 160, 28, 5f),
+                ("29-neighbors", new Vector3(25, 0, 3), 200, 35, 11f),
+                ("30-town-event", Social.StagePoint + new Vector3(-0.5f, 0, -1f), 180, 28, 9f),
+                ("31-event-game", Social.StagePoint, 180, 28, 9f),
+                ("32-little-paws", new Vector3(46.5f, 0, -13f), 190, 30, 9f),
+                ("33-family", new Vector3(3.5f, 0, 2.5f), 30, 40, 6.5f),
             };
             foreach (var pose in poses)
             {
@@ -491,6 +534,37 @@ namespace PocketPet
                     shopping.Sheet?.Dismiss();
                     if (cafe != null) shopping.Pay(cafe);
                     pet.transform.position = new Vector3(3, 0, -15.5f);
+                }
+                if (pose.name == "29-neighbors")
+                {
+                    day.HourOverride = 12f;
+                    var spots = new[] { new Vector3(23.5f, 0, 1.8f), new Vector3(25.2f, 0, 1.2f), new Vector3(26.8f, 0, 1.9f), new Vector3(28.2f, 0, 2.6f) };
+                    for (int k = 0; k < social.Neighbors.Count && k < spots.Length; k++) { social.Neighbors[k].transform.position = spots[k]; social.Neighbors[k].transform.rotation = Quaternion.Euler(0, 180, 0); social.Neighbors[k].Freeze(8); }
+                    pet.transform.position = new Vector3(22, 0, 0.6f);
+                }
+                if (pose.name == "30-town-event")
+                {
+                    TownEvents.ForceActive = true;
+                    social.Refresh(true);
+                    day.HourOverride = 13f;
+                    pet.transform.position = Social.StagePoint + new Vector3(-2f, 0, -2.4f);
+                    pet.transform.rotation = Quaternion.Euler(0, 0, 0);
+                    for (int k = 0; k < social.Neighbors.Count; k++) social.Neighbors[k].transform.position = Social.StagePoint + new Vector3(-0.6f + k * 0.9f, 0, -1.4f);
+                }
+                if (pose.name == "31-event-game") { OpenEvent(TownEvents.ThisWeek); shift?.Begin(); }
+                if (pose.name == "32-little-paws")
+                {
+                    shift?.Close();
+                    TownEvents.ForceActive = false;
+                    pet.transform.position = new Vector3(46.5f, 0, -13.4f);
+                    pet.transform.rotation = Quaternion.Euler(0, 180, 0);
+                    family.Finish(world.Adoption, new PetAction { Label = "Adopt Sprout the bunny" });
+                }
+                if (pose.name == "33-family")
+                {
+                    pet.transform.position = new Vector3(3.2f, 0, 2.2f);
+                    family.KidSpot.transform.position = new Vector3(4.2f, 0, 2.8f);
+                    family.KidSpot.transform.rotation = Quaternion.Euler(0, 210, 0);
                 }
                 if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }

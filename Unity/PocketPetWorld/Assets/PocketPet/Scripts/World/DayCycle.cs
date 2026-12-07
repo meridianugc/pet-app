@@ -52,6 +52,8 @@ namespace PocketPet
 
         // ---------- Time of day ----------
 
+        public float Now => Hour;
+
         float Hour
         {
             get

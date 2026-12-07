@@ -42,15 +42,21 @@ namespace PocketPet
 
         static readonly string[] Slots = { "idle", "walk", "run", "eat", "sit", "sleep", "jump", "sniff" };
 
-        public static PetBody Build(Transform parent, string[] modelNames, float height)
+        public static PetBody Build(Transform parent, string[] modelNames, float height, string furHex = null, string bellyHex = null, int layer = Layers.Pet)
         {
             var go = new GameObject("PetBody");
             go.transform.SetParent(parent, false);
             var body = go.AddComponent<PetBody>();
             body.Height = height;
+            body.furHex = furHex ?? "#F2B57A";
+            body.bellyHex = bellyHex ?? "#FFE9D2";
+            body.layer = layer;
             body.Construct(modelNames);
             return body;
         }
+
+        string furHex = "#F2B57A", bellyHex = "#FFE9D2";
+        int layer = Layers.Pet;
 
         void Construct(string[] modelNames)
         {
@@ -71,7 +77,10 @@ namespace PocketPet
             {
                 BuildStandIn();
             }
-            foreach (var t in GetComponentsInChildren<Transform>()) t.gameObject.layer = Layers.Pet;
+            foreach (var t in GetComponentsInChildren<Transform>()) t.gameObject.layer = layer;
+            if (prefab != null && furHex != "#F2B57A")
+                foreach (var r in GetComponentsInChildren<Renderer>())
+                    foreach (var m in r.materials) m.color = Color.Lerp(m.color, Shapes.Hex(furHex), 0.55f);
             var collider = gameObject.AddComponent<CapsuleCollider>();
             collider.center = new Vector3(0, Height * 0.5f, 0);
             collider.height = Height;
@@ -195,8 +204,8 @@ namespace PocketPet
 
         void BuildStandIn()
         {
-            var fur = Shapes.Mat(Shapes.Hex("#F2B57A"), 0.35f);
-            var belly = Shapes.Mat(Shapes.Hex("#FFE9D2"), 0.3f);
+            var fur = Shapes.Mat(Shapes.Hex(furHex), 0.35f);
+            var belly = Shapes.Mat(Shapes.Hex(bellyHex), 0.3f);
             var dark = Shapes.Mat(Shapes.Hex("#3A2A3E"), 0.9f);
             var pink = Shapes.Mat(Shapes.Hex("#FF9DB5"), 0.4f);
             var root = new GameObject("StandIn").transform;

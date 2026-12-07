@@ -40,7 +40,7 @@ namespace PocketPet
             panel = card.rectTransform;
             Ui.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(366, 600));
 
-            var head = Ui.Label("Title", panel, career.Name + " shift", 22, Ui.Ink, true, TextAnchor.MiddleLeft);
+            var head = Ui.Label("Title", panel, career.Header ?? career.Name + " shift", 22, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -12), new Vector2(240, 30));
             var sub = Ui.Label("Job", panel, title + " at the " + career.Place.ToLowerInvariant(), 13, Ui.InkSoft, false, TextAnchor.MiddleLeft);
             Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -40), new Vector2(260, 20));
