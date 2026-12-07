@@ -114,6 +114,8 @@ namespace PocketPet
             reminders = Reminders.Build(transform, pet);
             Surfaces.Build(transform, pet, house, world);
             Juice.Build(transform, pet, hud, social);
+            Unlocks.Build(transform, pet, hud, world);
+            Cozy.Build(transform, pet, hud, house, social, day);
             world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
             Goals.Refresh(pet.Progress);
             pet.Did += what =>
@@ -288,6 +290,7 @@ namespace PocketPet
                 hud.Say(Voice.Speak(pet.Stage, "Going home!"));
                 return;
             }
+            if (!Unlocks.Open(place.Name, pet.Progress)) { hud.ShowToast("The " + place.Name.ToLowerInvariant() + " opens at level " + Unlocks.LevelFor(place.Name) + "."); return; }
             pet.WalkTo(place.Point);
             hud.Say(Voice.Speak(pet.Stage, "Let's go to the " + place.Name.ToLowerInvariant() + "!"));
         }
@@ -541,7 +544,12 @@ namespace PocketPet
                 ("37-world-beach", new Vector3(12, 0, 2), 30, 50, 26f),
                 ("38-world-blossom", new Vector3(12, 0, 2), 30, 50, 26f),
                 ("39-friends-tab", house.Center, 35, 55, 21f),
+                ("40-daily-streak", house.Center, 35, 55, 21f),
+                ("41-map-unlocks", new Vector3(12, 0, -1), 30, 62, 30f),
+                ("42-cozy-build", house.Center + new Vector3(0.5f, 0, -1.5f), 35, 62, 18f),
+                ("43-friend-visit", house.FrontDoor + new Vector3(0.5f, 0, -1.5f), 200, 32, 7f),
             };
+            Unlocks.Bypass = true;
             foreach (var pose in poses)
             {
                 rig.Focus = pose.focus;
@@ -658,6 +666,19 @@ namespace PocketPet
                 if (pose.name == "37-world-beach") themes.Apply(Themes.Get("beach"));
                 if (pose.name == "38-world-blossom") themes.Apply(Themes.Get("blossom"));
                 if (pose.name == "39-friends-tab") { themes.Apply(Themes.Get("meadow")); Friends.Of(pet.Progress, "pip").points = 34; Friends.Of(pet.Progress, "biscuit").points = 12; hud.ShowGoalsTab(2); }
+                if (pose.name == "40-daily-streak") { hud.CloseSheets(); pet.Progress.streak = 4; pet.Progress.streakDay = System.DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"); hud.ShowGoalsTab(0); }
+                if (pose.name == "41-map-unlocks") { hud.CloseSheets(); Unlocks.Bypass = false; rig.MaxDistanceOverride = 40; hud.OpenMap(); }
+                if (pose.name == "42-cozy-build") { hud.CloseSheets(); Unlocks.Bypass = true; build.SetActive(true); build.PickTab("Decor"); }
+                if (pose.name == "43-friend-visit")
+                {
+                    build.SetActive(false);
+                    var friend = social.Neighbors[0];
+                    friend.Visit = house.FrontDoor + new Vector3(0.6f, 0, -1.4f);
+                    friend.transform.position = friend.Visit.Value + new Vector3(0.3f, 0, -0.3f);
+                    pet.transform.position = house.FrontDoor + new Vector3(-0.4f, 0, -1.2f);
+                    pet.transform.rotation = Quaternion.Euler(0, 90, 0);
+                    hud.ShowToast(friend.Kind.Name + ": \"I love what you did with the place!\"  +4 friendship");
+                }
                 if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }

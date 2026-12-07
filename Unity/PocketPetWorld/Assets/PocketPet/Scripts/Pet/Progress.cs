@@ -49,6 +49,8 @@ namespace PocketPet
         public float kidFed = 0.8f, kidFun = 0.8f;
         public string theme = "";
         public int streak, bestStreak;                      // days in a row with all daily wishes done
+        public int cozyTier;                                // best cozy rating reached (rewards paid)
+        public string lastVisit = "";                       // day a neighbor last came over
         public string streakDay = "";
         public string weekId = "", weekly = "";             // this week's goal
         public int weeklyCount;
