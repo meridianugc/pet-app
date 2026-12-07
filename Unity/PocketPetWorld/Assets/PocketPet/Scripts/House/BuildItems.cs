@@ -19,11 +19,14 @@ namespace PocketPet
         public Action<Interactable> Actions; // what the pet can do with it
         public Action<Transform> StandIn;    // a nicer stand-in when no model is found
         public Color Tint = new Color(0.86f, 0.82f, 0.92f);
+        public string[] Topper;              // a second model set on top (a TV on its stand)
+        public Vector3 TopperSize;
+        public float TopperHeight;
     }
 
     public static class BuildItems
     {
-        public static readonly string[] Categories = { "Living", "Kitchen", "Bedroom", "Bath", "Play" };
+        public static readonly string[] Categories = { "Living", "Kitchen", "Bedroom", "Bath", "Play", "Study" };
         public static readonly List<BuildItem> All = new List<BuildItem>();
         static readonly Dictionary<string, BuildItem> byId = new Dictionary<string, BuildItem>();
 
@@ -46,7 +49,8 @@ namespace PocketPet
                 Actions = i => i.Add("Watch TV", NeedKind.Fun, 0.45f, 9, PetPose.Sit, "Ooh, my show!").Add("Nap", NeedKind.Comfort, 0.6f, 10, PetPose.Sleep, "Just resting my eyes..."),
                 StandIn = Sofa });
             Add(new BuildItem { Id = "tv", Name = "TV", Category = "Living", Cost = 50, W = 2, D = 1, Size = new Vector3(1.8f, 1.35f, 0.5f), Push = 0.2f, Tint = C("#3A3550"),
-                Models = new[] { "televisionModern", "televisionVintage", "television" },
+                Models = new[] { "cabinetTelevision", "cabinetTelevisionDoors" },
+                Topper = new[] { "televisionModern", "televisionVintage" }, TopperSize = new Vector3(1.3f, 0.85f, 0.3f), TopperHeight = 0.5f,
                 Actions = i => i.Add("Watch cartoons", NeedKind.Fun, 0.4f, 8, PetPose.Sit, "Cartoons!"),
                 StandIn = Tv });
             Add(new BuildItem { Id = "coffeeTable", Name = "Coffee table", Category = "Living", Cost = 15, W = 2, Size = new Vector3(1.2f, 0.42f, 0.6f), Tint = C("#B98A63"),
@@ -63,7 +67,7 @@ namespace PocketPet
                 Models = new[] { "lampRoundFloor", "lampSquareFloor" }, StandIn = Lamp });
             Add(new BuildItem { Id = "plant", Name = "Plant", Category = "Living", Cost = 8, Size = new Vector3(0.6f, 1.2f, 0.6f), Tint = C("#69B567"),
                 Models = new[] { "pottedPlant", "plantSmall1", "plantSmall2" }, StandIn = Plant });
-            Add(new BuildItem { Id = "rug", Name = "Big rug", Category = "Living", Cost = 10, W = 4, D = 2, Size = new Vector3(3.4f, 0.03f, 1.9f), Blocks = false, Tint = C("#E8C6A0"),
+            Add(new BuildItem { Id = "rug", Name = "Big rug", Category = "Living", Cost = 10, W = 4, D = 2, Size = new Vector3(3.4f, 0f, 1.9f), Blocks = false, Tint = C("#E8C6A0"),
                 Models = new[] { "rugRectangle", "rugRounded" } });
 
             // ----- Kitchen -----
@@ -106,7 +110,7 @@ namespace PocketPet
             Add(new BuildItem { Id = "dresser", Name = "Dresser", Category = "Bedroom", Cost = 25, Size = new Vector3(0.95f, 1.6f, 0.55f), Push = 0.2f, Tint = C("#A9754F"),
                 Models = new[] { "cabinetBedDrawerTable", "cabinetBedDrawer", "cabinetBed" },
                 Actions = i => { i.Add("Dress up", NeedKind.Fun, 0.3f, 6, PetPose.Dance, "How do I look?"); i.With(min: LifeStage.Kid); } });
-            Add(new BuildItem { Id = "roundRug", Name = "Round rug", Category = "Bedroom", Cost = 10, W = 2, D = 2, Size = new Vector3(1.9f, 0.03f, 1.9f), Blocks = false, Tint = C("#D9CCF2"),
+            Add(new BuildItem { Id = "roundRug", Name = "Round rug", Category = "Bedroom", Cost = 10, W = 2, D = 2, Size = new Vector3(1.9f, 0f, 1.9f), Blocks = false, Tint = C("#D9CCF2"),
                 Models = new[] { "rugRound", "rugRounded" } });
 
             // ----- Bath -----
@@ -124,7 +128,7 @@ namespace PocketPet
                 Models = new[] { "changingTable" },
                 Actions = i => { i.Add("Fresh diaper", NeedKind.Hygiene, 0.8f, 5, PetPose.Sit, "*happy kicks*"); i.With(max: LifeStage.Baby); },
                 StandIn = Counter });
-            Add(new BuildItem { Id = "bathMat", Name = "Bath mat", Category = "Bath", Cost = 6, Size = new Vector3(0.95f, 0.03f, 0.6f), Blocks = false, Tint = C("#CFEFE3"),
+            Add(new BuildItem { Id = "bathMat", Name = "Bath mat", Category = "Bath", Cost = 6, Size = new Vector3(0.95f, 0f, 0.6f), Blocks = false, Tint = C("#CFEFE3"),
                 Models = new[] { "rugDoormat", "rugRectangle" } });
 
             // ----- Play -----
@@ -149,7 +153,35 @@ namespace PocketPet
                 StandIn = Easel });
             Add(new BuildItem { Id = "bookshelfLow", Name = "Toy shelf", Category = "Play", Cost = 15, Size = new Vector3(0.9f, 0.9f, 0.4f), Push = 0.25f, Tint = C("#E2BC8E"),
                 Models = new[] { "books", "bookcaseOpenLow" } });
-            Add(new BuildItem { Id = "playRug", Name = "Play mat", Category = "Play", Cost = 10, W = 2, D = 2, Size = new Vector3(2.0f, 0.03f, 2.0f), Blocks = false, Tint = C("#FFE3A3"),
+            // ----- Study -----
+            Add(new BuildItem { Id = "desk", Name = "Desk", Category = "Study", Cost = 35, W = 2, D = 1, Size = new Vector3(1.6f, 0.8f, 0.75f), Push = 0.1f, Tint = C("#C9A27E"),
+                Models = new[] { "desk", "deskCorner" },
+                Topper = new[] { "computerScreen", "laptop" }, TopperSize = new Vector3(0.6f, 0.45f, 0.25f), TopperHeight = 0.78f,
+                Actions = i => { i.Add("Do homework", NeedKind.Fun, 0.2f, 9, PetPose.Read, "Two plus two is... four!"); i.With(xp: 10, min: LifeStage.Kid, max: LifeStage.Teen); i.Add("Work from home", NeedKind.Social, 0.1f, 12, PetPose.Read, "Emails, emails."); i.With(reward: 15, xp: 8, energy: 0.2f, min: LifeStage.Teen); },
+                StandIn = Counter });
+            Add(new BuildItem { Id = "deskChair", Name = "Desk chair", Category = "Study", Cost = 12, Size = new Vector3(0.6f, 1.0f, 0.6f), Tint = C("#4A4658"),
+                Models = new[] { "chairDesk", "chair" } });
+            Add(new BuildItem { Id = "bigBookcase", Name = "Big bookcase", Category = "Study", Cost = 35, W = 2, D = 1, Size = new Vector3(1.8f, 2.1f, 0.5f), Push = 0.22f, Tint = C("#A9754F"),
+                Models = new[] { "bookcaseClosedWide", "bookcaseClosedDoors" },
+                Actions = i => { i.Add("Study", NeedKind.Fun, 0.25f, 9, PetPose.Read, "Did you know..."); i.With(xp: 9, min: LifeStage.Kid); },
+                StandIn = Bookcase });
+            Add(new BuildItem { Id = "speaker", Name = "Speaker", Category = "Study", Cost = 22, Size = new Vector3(0.45f, 1.1f, 0.4f), Push = 0.2f, Tint = C("#3A3550"),
+                Models = new[] { "speaker", "speakerSmall" },
+                Actions = i => i.Add("Dance party", NeedKind.Fun, 0.6f, 9, PetPose.Dance, "Turn it up!") });
+            Add(new BuildItem { Id = "coatRack", Name = "Coat rack", Category = "Study", Cost = 8, Size = new Vector3(0.5f, 1.8f, 0.5f), Tint = C("#8A6142"),
+                Models = new[] { "coatRackStanding", "coatRack" } });
+            Add(new BuildItem { Id = "washer", Name = "Washer", Category = "Study", Cost = 30, Size = new Vector3(0.75f, 0.95f, 0.7f), Push = 0.12f, Tint = C("#F0F4F8"),
+                Models = new[] { "washer" },
+                Actions = i => { i.Add("Do laundry", NeedKind.Hygiene, 0.3f, 8, PetPose.Stand, "Fresh clothes!"); i.With(xp: 6, min: LifeStage.Teen); },
+                StandIn = Fridge });
+            Add(new BuildItem { Id = "dryer", Name = "Dryer", Category = "Study", Cost = 25, Size = new Vector3(0.75f, 0.95f, 0.7f), Push = 0.12f, Tint = C("#F0F4F8"),
+                Models = new[] { "dryer" }, StandIn = Fridge });
+            Add(new BuildItem { Id = "longSofa", Name = "Long sofa", Category = "Study", Cost = 55, W = 3, D = 1, Size = new Vector3(2.8f, 0.95f, 0.95f), Push = 0.02f, SitHeight = 0.42f, Tint = C("#9DB7E8"),
+                Models = new[] { "loungeSofaLong", "loungeSofa" },
+                Actions = i => i.Add("Lounge", NeedKind.Comfort, 0.6f, 9, PetPose.Sit, "Ahh."),
+                StandIn = Sofa });
+
+            Add(new BuildItem { Id = "playRug", Name = "Play mat", Category = "Play", Cost = 10, W = 2, D = 2, Size = new Vector3(2.0f, 0f, 2.0f), Blocks = false, Tint = C("#FFE3A3"),
                 Models = new[] { "rugRound", "rugRounded" } });
         }
 

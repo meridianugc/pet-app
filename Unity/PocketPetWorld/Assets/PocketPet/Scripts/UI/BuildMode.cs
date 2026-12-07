@@ -70,11 +70,11 @@ namespace PocketPet
             for (int i = 0; i < names.Count; i++)
             {
                 string name = names[i];
-                var tab = Ui.Button(name, tabsRow, name, Color.white, Ui.Ink, 11, () => { category = name; Refresh(); });
+                var tab = Ui.Button(name, tabsRow, name, Color.white, Ui.Ink, 10, () => { category = name; Refresh(); });
                 var tabLabel = tab.GetComponentInChildren<Text>();
                 Ui.Stretch(tabLabel.rectTransform, 1, 1, 2, 2);
                 tabLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-                Ui.Place((RectTransform)tab.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(i * 58.5f, 0), new Vector2(55, 28));
+                Ui.Place((RectTransform)tab.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(i * 50.2f, 0), new Vector2(48, 28));
                 tabs.Add(tab.GetComponent<Image>());
             }
 
