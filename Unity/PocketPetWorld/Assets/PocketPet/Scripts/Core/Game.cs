@@ -46,6 +46,7 @@ namespace PocketPet
             house.SetCamera(rig.Cam);
             Lighting.Build(transform, rig.Cam);
             day = DayCycle.Build(transform, rig.Cam, house);
+            bool shooting = File.Exists(Path.Combine(Application.persistentDataPath, "shots.flag"));
             pet = Pet.Spawn(transform, house, new Vector3(4.5f, 0, 3.5f));
             hud = GameHud.Build(transform, pet, rig.Cam);
             hud.World = world;
@@ -66,6 +67,7 @@ namespace PocketPet
             {
                 foreach (var o in Wardrobe.All) if (o.Level == level) hud.ShowToast("New outfit unlocked: " + o.Name + "!");
             };
+            day.MayAskLocation = () => !shooting && pet.Progress.named && hud.IsCalm;
             gift = GiftBox.Spawn(house, pet);
             garden = Garden.Build(transform, house, pet);
             Goals.Refresh(pet.Progress);
