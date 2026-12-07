@@ -77,7 +77,7 @@ namespace PocketPet
         void Construct()
         {
             // The grid spans the yard, the street, the town and the park.
-            Grid = new HouseGrid(-12, -22, 50, 42);
+            Grid = new HouseGrid(-12, -22, 62, 42);
             for (int x = Grid.MinX; x < Grid.MinX + Grid.Width; x++)
                 for (int z = Grid.MinZ; z < Grid.MinZ + Grid.Depth; z++)
                     Grid.SetFloor(new Vector2Int(x, z), true);

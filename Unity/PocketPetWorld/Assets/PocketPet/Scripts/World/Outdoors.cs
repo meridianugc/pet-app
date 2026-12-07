@@ -16,6 +16,7 @@ namespace PocketPet
         }
 
         public readonly List<Place> Places = new List<Place>();
+        public readonly List<Store> Stores = new List<Store>();
         /// Ground the grass should leave bare: the trail, the pond's edge, flower beds.
         public readonly HashSet<Vector2Int> NoGrass = new HashSet<Vector2Int>();
         House house;
@@ -44,7 +45,7 @@ namespace PocketPet
         {
             Places.Add(new Place { Name = "Home", Point = new Vector3(4.5f, 0, 3.5f) });
 
-            var lawn = Shapes.RoundedBox(transform, new Vector3(13, -0.16f, -1), new Vector3(52, 0.2f, 44), Palette.Grass, "Lawn", true, 0.05f);
+            var lawn = Shapes.RoundedBox(transform, new Vector3(19, -0.16f, -1), new Vector3(64, 0.2f, 44), Palette.Grass, "Lawn", true, 0.05f);
             lawn.layer = Layers.Floor;
 
             Yard();
@@ -90,16 +91,16 @@ namespace PocketPet
 
         void Street()
         {
-            Shapes.RoundedBox(transform, new Vector3(13, -0.03f, -6.5f), new Vector3(52, 0.08f, 1.1f), M("#E3DDD3", 0.2f), "Sidewalk", false, 0.02f);
-            Shapes.RoundedBox(transform, new Vector3(13, -0.05f, -8.5f), new Vector3(52, 0.06f, 3f), M("#5B5866", 0.35f), "Road", false, 0.01f);
-            for (float x = -12; x < 38; x += 2.4f)
+            Shapes.RoundedBox(transform, new Vector3(19, -0.03f, -6.5f), new Vector3(64, 0.08f, 1.1f), M("#E3DDD3", 0.2f), "Sidewalk", false, 0.02f);
+            Shapes.RoundedBox(transform, new Vector3(19, -0.05f, -8.5f), new Vector3(64, 0.06f, 3f), M("#5B5866", 0.35f), "Road", false, 0.01f);
+            for (float x = -12; x < 50; x += 2.4f)
                 Shapes.RoundedBox(transform, new Vector3(x, -0.015f, -8.5f), new Vector3(1.2f, 0.01f, 0.14f), M("#FFE9A8", 0.2f), "Lane", false, 0.005f);
-            Shapes.RoundedBox(transform, new Vector3(13, -0.03f, -10.5f), new Vector3(52, 0.08f, 1.1f), M("#E3DDD3", 0.2f), "Sidewalk", false, 0.02f);
+            Shapes.RoundedBox(transform, new Vector3(19, -0.03f, -10.5f), new Vector3(64, 0.08f, 1.1f), M("#E3DDD3", 0.2f), "Sidewalk", false, 0.02f);
             // A crosswalk from the house to town.
             for (int i = 0; i < 6; i++)
                 Shapes.RoundedBox(transform, new Vector3(2.0f + i * 0.5f, -0.012f, -8.5f), new Vector3(0.28f, 0.01f, 2.6f), M("#FFFFFF", 0.2f), "Crosswalk", false, 0.005f);
             // Street lamps.
-            for (float x = -8; x < 36; x += 8)
+            for (float x = -8; x < 50; x += 8)
             {
                 Shapes.Cylinder(transform, new Vector3(x, 1.4f, -6.1f), new Vector3(0.09f, 1.4f, 0.09f), M("#4A4658", 0.5f), "Lamp post");
                 Shapes.Ball(transform, new Vector3(x, 2.9f, -6.1f), 0.32f, Shapes.Glow(Shapes.Hex("#FFE7A8")), "Lamp");
@@ -111,28 +112,22 @@ namespace PocketPet
 
         void Town()
         {
-            var cafe = Shop("Cafe", new RectInt(-7, -18, 5, 5), "#F7C6A3", "#E46F5B", "#FFF1E0");
-            cafe.Add("Have a treat", NeedKind.Hunger, 0.7f, 8, PetPose.Eat, "Pancakes!").With(cost: 5, xp: 6);
-            cafe.Add("Hang out", NeedKind.Social, 0.5f, 9, PetPose.Sit, "Hi friends!").With(xp: 6, min: LifeStage.Kid);
-
-            var toys = Shop("Toy shop", new RectInt(0, -18, 5, 5), "#BFE3F5", "#7C5CFF", "#FFFFFF");
-            toys.Add("Buy a toy", NeedKind.Fun, 0.7f, 6, PetPose.Play, "Ooh, a new toy!").With(cost: 10, xp: 6);
-            toys.Add("Window shop", NeedKind.Fun, 0.25f, 6, PetPose.Stand, "So many toys...").With(xp: 3);
+            // The cafe, toy shop and grocery store are walk-in stores (see Store.cs).
+            Stores.Add(Store.BuildCafe(transform, house, this));
+            Stores.Add(Store.BuildToyShop(transform, house, this));
+            Stores.Add(Store.BuildMarket(transform, house, this));
 
             var office = Shop("Office", new RectInt(8, -19, 7, 6), "#E9E4F2", "#4A4658", "#CFE6FF", 2);
             office.Add("Visit the office", NeedKind.Social, 0.15f, 6, PetPose.Stand, "Grown-ups work here!").With(xp: 4, max: LifeStage.Kid);
 
-            var market = Shop("Market", new RectInt(18, -18, 5, 5), "#D9F2D0", "#5FAE5A", "#FFFFFF");
-            market.Add("Get groceries", NeedKind.Hunger, 0.5f, 7, PetPose.Stand, "Fresh fruit!").With(cost: 4, xp: 5, min: LifeStage.Kid);
-
             // Workplaces for the music and science careers.
-            var lab = Shop("Lab", new RectInt(25, -18, 5, 5), "#E6F6F5", "#3FA8A0", "#FFFFFF");
+            var lab = Shop("Lab", new RectInt(31, -19, 5, 5), "#E6F6F5", "#3FA8A0", "#FFFFFF");
             lab.Add("Peek at the lab", NeedKind.Fun, 0.25f, 6, PetPose.Stand, "Bubbles and beakers!").With(xp: 4);
 
-            var hall = Shop("Music hall", new RectInt(31, -18, 6, 5), "#2C2350", "#FF7FA6", "#FFD45C");
+            var hall = Shop("Music hall", new RectInt(37, -19, 6, 5), "#2C2350", "#FF7FA6", "#FFD45C");
             hall.Add("Listen to music", NeedKind.Fun, 0.5f, 9, PetPose.Dance, "La la la!").With(xp: 6);
 
-            for (float x = -10; x < 36; x += 6.5f) Tree(new Vector2(x + 2.5f, -21f), 0.85f);
+            for (float x = -10; x < 48; x += 6.5f) if (x + 2.5f < 15f || x + 2.5f > 30.5f) Tree(new Vector2(x + 2.5f, -21f), 0.85f);
         }
 
         /// A little shop with a colored body, a roof, an awning and glowing windows.

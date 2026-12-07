@@ -36,6 +36,9 @@ namespace PocketPet
         public int bestShift;
         public string lastShift = "";
         public int shiftsToday;
+        public List<string> bag = new List<string>();       // shopping being carried
+        public List<string> pantry = new List<string>();    // groceries at home
+        public List<string> toys = new List<string>();      // toys the pet owns
 
         void Fill()
         {

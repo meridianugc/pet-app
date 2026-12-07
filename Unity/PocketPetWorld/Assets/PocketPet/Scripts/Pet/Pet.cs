@@ -19,6 +19,7 @@ namespace PocketPet
         public event Action<Skill, int> SkillUp;
         public event Action<Interactable, PetAction> FinishedAt;
         public event Action<string> Did;   // for wishes: action labels and "hug"
+        public void Report(string what) => Did?.Invoke(what);
         public PetBody Body { get; private set; }
         public string Name = "Mochi";
         public string Doing { get; private set; } = "Looking around";
@@ -460,6 +461,11 @@ namespace PocketPet
                 if (Progress.collection == null) Progress.collection = new List<string>();
                 if (Progress.dreamsDone == null) Progress.dreamsDone = new List<string>();
                 if (Progress.plots == null) Progress.plots = new List<PlotState>();
+                if (Progress.bag == null) Progress.bag = new List<string>();
+                if (Progress.pantry == null) Progress.pantry = new List<string>();
+                if (Progress.toys == null) Progress.toys = new List<string>();
+                if (Progress.career == null) Progress.career = "";
+                if (Progress.lastShift == null) Progress.lastShift = "";
                 if (Progress.lastGift == null) Progress.lastGift = "";
                 if (!string.IsNullOrEmpty(data.name)) Name = data.name;
                 var cell = HouseGrid.ToCell(new Vector3(data.x, 0, data.z));
