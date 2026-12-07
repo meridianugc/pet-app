@@ -59,8 +59,9 @@ namespace PocketPet
             canvas.pixelPerfect = false;
             var scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(390, 844);
-            scaler.matchWidthOrHeight = 0.5f;
+            // Landscape: the screen is always 390 points tall in UI units.
+            scaler.referenceResolution = new Vector2(844, 390);
+            scaler.matchWidthOrHeight = 1f;
             scaler.referencePixelsPerUnit = 100;
             gameObject.AddComponent<GraphicRaycaster>();
             if (FindFirstObjectByType<EventSystem>() == null)
@@ -158,17 +159,17 @@ namespace PocketPet
             var image = Ui.Panel("Needs", safe, Ui.Card);
             Ui.Shadow(image, 0.2f, 8);
             needsPanel = image.rectTransform;
-            Ui.Place(needsPanel, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 112));
+            Ui.Place(needsPanel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 10), new Vector2(456, 76));
             var kinds = Needs.All;
             for (int i = 0; i < kinds.Length; i++)
             {
-                int col = i % 2, row = i / 2;
+                int col = i % 3, row = i / 3;
                 var cell = Ui.Rect(Needs.Name(kinds[i]), needsPanel);
-                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16 + col * 170, -12 - row * 32), new Vector2(160, 28));
+                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12 + col * 148, -8 - row * 32), new Vector2(146, 28));
                 var label = Ui.Label("Label", cell, Needs.Name(kinds[i]), 13, Ui.Ink, true, TextAnchor.MiddleLeft);
-                Ui.Place(label.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(70, 24));
+                Ui.Place(label.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 24));
                 var track = Ui.Panel("Track", cell, new Color(0.9f, 0.88f, 0.94f));
-                Ui.Place(track.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(72, 0), new Vector2(84, 12));
+                Ui.Place(track.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(66, 0), new Vector2(70, 12));
                 var fill = Ui.Panel("Fill", track.transform, Needs.Tint(kinds[i]));
                 fill.rectTransform.anchorMin = Vector2.zero;
                 fill.rectTransform.anchorMax = new Vector2(1, 1);
@@ -245,7 +246,7 @@ namespace PocketPet
         {
             var image = Ui.Panel("Toast", safe, new Color(0.18f, 0.14f, 0.26f, 0.92f));
             toast = image.rectTransform;
-            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -224), new Vector2(330, 48));
+            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(380, 48));
             toastText = Ui.Label("Text", toast, "", 14, Color.white, true);
             Ui.Stretch(toastText.rectTransform, 14, 14, 4, 4);
             toast.gameObject.SetActive(false);
@@ -272,8 +273,8 @@ namespace PocketPet
             Ui.Shadow(image, 0.2f, 8);
             mapPanel = image.rectTransform;
             var places = World != null ? World.Places : new List<Outdoors.Place>();
-            int rows = (places.Count + 1) / 2;
-            Ui.Place(mapPanel, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 60 + rows * 52));
+            int rows = (places.Count + 3) / 4;
+            Ui.Place(mapPanel, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(712, 58 + rows * 50));
             var title = Ui.Label("Title", mapPanel, "Where to?", 17, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -8), new Vector2(200, 32));
             var close = Ui.Button("Close", mapPanel, "Close", Color.white, Ui.Ink, 13, ToggleMap);
@@ -282,7 +283,7 @@ namespace PocketPet
             {
                 var place = places[i];
                 var button = Ui.Button(place.Name, mapPanel, place.Name, i == 0 ? Shapes.Hex("#FFF1E0") : Color.white, Ui.Ink, 14, () => { ToggleMap(); GoPressed?.Invoke(place); });
-                Ui.Place((RectTransform)button.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12 + (i % 2) * 172, -48 - (i / 2) * 52), new Vector2(166, 44));
+                Ui.Place((RectTransform)button.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12 + (i % 4) * 172, -48 - (i / 4) * 50), new Vector2(166, 42));
             }
         }
 
@@ -293,31 +294,28 @@ namespace PocketPet
         {
             if (profile != null) { Destroy(profile.gameObject); profile = null; return; }
             if (mapPanel != null) ToggleMap();
-            var image = Ui.Panel("Profile", safe, Ui.Card);
-            Ui.Shadow(image, 0.2f, 8);
-            profile = image.rectTransform;
-            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 444));
+            var holder = ScrollSheet("Profile", Ui.Card, 444);
             var p = pet.Progress;
-            var title = Ui.Label("Title", profile, pet.Name, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
+            var title = Ui.Label("Title", holder, pet.Name, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(220, 30));
-            var sub = Ui.Label("Stage", profile, Progress.StageName(pet.Stage) + "  ·  Level " + p.level + "  ·  " + p.xp + "/" + p.XpToNext + " XP", 13, Ui.InkSoft, false, TextAnchor.MiddleLeft);
+            var sub = Ui.Label("Stage", holder, Progress.StageName(pet.Stage) + "  ·  Level " + p.level + "  ·  " + p.xp + "/" + p.XpToNext + " XP", 13, Ui.InkSoft, false, TextAnchor.MiddleLeft);
             Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -38), new Vector2(320, 20));
             var job = Careers.Current(p);
-            var jobText = Ui.Label("Job", profile, job != null
+            var jobText = Ui.Label("Job", holder, job != null
                 ? "Job: " + Careers.Title(p) + " (" + job.Name + ")  ·  " + p.careerShifts + "/" + Careers.ShiftsPerPromotion + " great shifts to promotion"
                 : pet.Stage >= LifeStage.Teen ? "No job yet. Visit a workplace in town to get one!" : "Can get a job as a teen (level " + Progress.StageStart(LifeStage.Teen) + ").", 12, Ui.Accent, true, TextAnchor.MiddleLeft);
             Ui.Place(jobText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -58), new Vector2(330, 20));
-            var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
+            var close = Ui.Button("Close", holder, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
             Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
             var actions = new (string, Action)[] { ("Diary", ShowDiary), ("Goals", ShowGoals), ("Album", ShowAlbum), ("Outfits", ShowOutfits), ("Name", () => AskName(false)) };
             for (int i = 0; i < actions.Length; i++)
             {
                 var (label, act) = actions[i];
-                var b = Ui.Button(label, profile, label, i == 0 ? Ui.Accent : Shapes.Hex("#F4EFFF"), i == 0 ? Color.white : Ui.Accent, 12, act);
+                var b = Ui.Button(label, holder, label, i == 0 ? Ui.Accent : Shapes.Hex("#F4EFFF"), i == 0 ? Color.white : Ui.Accent, 12, act);
                 Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10 + i * 69, 12), new Vector2(65, 38));
             }
 
-            var traitBox = Ui.Panel("Personality", profile, Shapes.Hex("#F4EFFF"));
+            var traitBox = Ui.Panel("Personality", holder, Shapes.Hex("#F4EFFF"));
             Ui.Place(traitBox.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(330, 58));
             var character = p.Character;
             var traitName = Ui.Label("Trait", traitBox.transform, character.HasValue ? "Personality: " + Personality.Name(character.Value) : "Personality: still forming", 14, Ui.Accent, true, TextAnchor.MiddleLeft);
@@ -325,14 +323,14 @@ namespace PocketPet
             var traitText = Ui.Label("About", traitBox.transform, character.HasValue ? Personality.Describe(character.Value) : "How you raise " + pet.Name + " will shape who it becomes.", 12, Ui.InkSoft, false, TextAnchor.MiddleLeft);
             Ui.Place(traitText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -28), new Vector2(310, 22));
 
-            var header = Ui.Label("Skills", profile, "Skills", 15, Ui.Ink, true, TextAnchor.MiddleLeft);
+            var header = Ui.Label("Skills", holder, "Skills", 15, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(header.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -150), new Vector2(200, 22));
             var skills = Personality.Skills;
             for (int i = 0; i < skills.Length; i++)
             {
                 var s = skills[i];
                 float xp = p.SkillXp(s);
-                var row = Ui.Rect(Personality.Name(s), profile);
+                var row = Ui.Rect(Personality.Name(s), holder);
                 Ui.Place(row, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -178 - i * 29), new Vector2(326, 24));
                 var label = Ui.Label("Name", row, Personality.Name(s), 13, Ui.Ink, true, TextAnchor.MiddleLeft);
                 Ui.Place(label.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(92, 22));
@@ -351,15 +349,39 @@ namespace PocketPet
         {
             if (profile != null) ToggleProfile();
             if (mapPanel != null) ToggleMap();
-            var image = Ui.Panel("Profile", safe, color);
+            var content = ScrollSheet("Profile", color, height);
+            var title = Ui.Label("Title", content, titleText, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(250, 30));
+            var close = Ui.Button("Close", content, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
+            Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
+            return content;
+        }
+
+        /// A sheet on the right side of the screen. Taller content scrolls inside it.
+        /// Sets profile to the sheet (so Close removes it) and returns where to put things.
+        RectTransform ScrollSheet(string name, Color color, float height)
+        {
+            var image = Ui.Panel(name, safe, color);
             Ui.Shadow(image, 0.2f, 8);
             profile = image.rectTransform;
-            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, height));
-            var title = Ui.Label("Title", profile, titleText, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
-            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(250, 30));
-            var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
-            Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
-            return profile;
+            float room = Mathf.Max(200, (safe.rect.height > 1 ? safe.rect.height : 370) - 16);
+            float h = Mathf.Min(height, room);
+            Ui.Place(profile, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(362, h));
+            if (height <= h) return profile;
+            var view = Ui.Rect("View", profile);
+            Ui.Stretch(view);
+            view.gameObject.AddComponent<RectMask2D>();
+            var content = Ui.Rect("Content", view);
+            content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1); content.pivot = new Vector2(0.5f, 1);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0, height);
+            var scroll = profile.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = view;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 20;
+            return content;
         }
 
         /// Every first and milestone, newest first, with the day it happened.
