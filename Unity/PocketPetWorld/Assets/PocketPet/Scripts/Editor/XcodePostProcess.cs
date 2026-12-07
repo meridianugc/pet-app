@@ -31,6 +31,8 @@ namespace PocketPet.EditorTools
             else Debug.LogWarning("[PocketPet] Bridge header not found in the Xcode project.");
 
             project.SetBuildProperty(framework, "ENABLE_BITCODE", "NO");
+            // Local reminders (Plugins/iOS/PocketPetNotify.mm).
+            project.AddFrameworkToProject(framework, "UserNotifications.framework", false);
             project.WriteToFile(projectPath);
 
             string umbrella = Path.Combine(path, "UnityFramework", "UnityFramework.h");

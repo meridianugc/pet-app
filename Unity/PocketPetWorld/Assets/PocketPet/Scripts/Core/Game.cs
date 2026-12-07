@@ -24,6 +24,7 @@ namespace PocketPet
         Family family;
         Builders builders;
         Themes themes;
+        Reminders reminders;
         GiftBox gift;
         Notes.Note waitingNote;
         float noteClock;
@@ -105,6 +106,7 @@ namespace PocketPet
             family = Family.Build(transform, pet, hud, house, world.Adoption);
             builders = Builders.Build(transform, pet, hud, house);
             themes = Themes.Build(transform, pet, hud, day, null);
+            reminders = Reminders.Build(transform, pet);
             world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
             Goals.Refresh(pet.Progress);
             pet.Did += what =>
@@ -170,6 +172,7 @@ namespace PocketPet
                 hud.AskName(true);
                 yield break;
             }
+            if (!shooting && pet.Progress.firsts.Count >= 3) reminders.AskOnce();
             string hello = DayCycle.IsNight ? "Hi! It's getting late..." : DateTime.Now.Hour < 11 ? "Good morning!" : "Hi! Welcome home!";
             hud.Say(Voice.Speak(pet.Stage, hello));
             if (gift != null)
