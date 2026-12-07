@@ -10,6 +10,7 @@ namespace PocketPet
     {
         public Needs Needs = new Needs();
         public Progress Progress = new Progress();
+        public Journal Journal;
         public LifeStage Stage => Progress.Stage;
         public float HeadHeight => Body.Height * Progress.Scale;
         public event Action<int, bool> LeveledUp;      // new level, and whether the pet reached a new life stage
@@ -44,6 +45,7 @@ namespace PocketPet
             var pet = go.AddComponent<Pet>();
             pet.house = house;
             pet.Body = PetBody.Build(go.transform, new[] { "Corgi", "Fox", "ShibaInu", "Shiba", "Cat", "Dog", "Pug", "Husky" }, 0.75f);
+            pet.Journal = Journal.Load();
             pet.Load();
             pet.house.Removed += item => { if (pet.using_ == item) { pet.StopAction(); pet.path.Clear(); } };
             return pet;
@@ -114,6 +116,7 @@ namespace PocketPet
         public bool First(string id, string text)
         {
             if (!Progress.MarkFirst(id)) return false;
+            Journal?.First(text);
             FirstReached?.Invoke(text);
             return true;
         }
@@ -208,7 +211,13 @@ namespace PocketPet
                 chatterClock = UnityEngine.Random.Range(14f, 24f);
                 var low = Needs.Lowest;
                 if (Needs.Get(low) < 0.35f) Say(Complaint(low), true);
-                else if (Progress.Character.HasValue && UnityEngine.Random.value < 0.5f) Say(Personality.Chatter(Progress.Character.Value));
+                else
+                {
+                    float roll = UnityEngine.Random.value;
+                    var memory = roll < 0.3f ? Journal.Remember() : null;
+                    if (memory != null && Stage != LifeStage.Baby) Says?.Invoke(memory);
+                    else if (Progress.Character.HasValue && roll < 0.7f) Say(Personality.Chatter(Progress.Character.Value));
+                }
             }
 
             saveClock += Time.deltaTime;
@@ -237,7 +246,11 @@ namespace PocketPet
 
         void Arrive()
         {
-            if (!house.IsInside(transform.position)) First("outside", "First trip outside");
+            if (!house.IsInside(transform.position))
+            {
+                First("outside", "First trip outside");
+                if (using_ != null && using_.OnMap) Journal.Went(using_.Title);
+            }
             if (using_ == null || action == null) { idleClock = UnityEngine.Random.Range(3f, 6f); Doing = "Looking around"; return; }
             var face = using_.FacePoint - transform.position;
             face.y = 0;
@@ -273,6 +286,7 @@ namespace PocketPet
                 else AddBricks(2);
                 if (done.Label.StartsWith("Hike")) First("hike", "First hike to the top");
                 Shape(done);
+                Journal.Did(done.Label);
                 Grow(done.Xp);
                 using_ = null;
                 action = null;
@@ -378,6 +392,7 @@ namespace PocketPet
         {
             var data = new SaveData { needs = Needs, progress = Progress, name = Name, x = transform.position.x, z = transform.position.z, savedTicks = DateTime.UtcNow.Ticks };
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+            Journal?.Save();
             PlayerPrefs.Save();
         }
 
