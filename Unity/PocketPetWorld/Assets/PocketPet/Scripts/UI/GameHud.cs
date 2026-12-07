@@ -446,15 +446,15 @@ namespace PocketPet
         /// Today's wishes, life dreams, and the collection of treasures.
         public void ShowGoals() => ShowGoalsTab(0);
 
-        void ShowGoalsTab(int tab)
+        public void ShowGoalsTab(int tab)
         {
-            var sheet = OpenSheet(tab == 0 ? "Wishes & dreams" : "Treasures", Ui.Card, tab == 0 ? 575 : 530);
-            var tabs = new[] { "Wishes & dreams", "Treasures" };
-            for (int i = 0; i < 2; i++)
+            var tabs = new[] { "Wishes & dreams", "Treasures", "Friends" };
+            var sheet = OpenSheet(tabs[tab], Ui.Card, tab == 0 ? 575 : tab == 1 ? 530 : 520);
+            for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
                 var b = Ui.Button(tabs[i], sheet, tabs[i], i == tab ? Ui.Accent : Color.white, i == tab ? Color.white : Ui.Ink, 12, () => ShowGoalsTab(index));
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14 + i * 128, -46), new Vector2(122, 30));
+                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14 + i * 112, -46), new Vector2(106, 30));
             }
             var p = pet.Progress;
             float y = -86;
@@ -471,12 +471,46 @@ namespace PocketPet
                 if (p.wishes.Count == 0) Row(sheet, ref y, "All wishes came true today!", "", Shapes.Hex("#7ED07A"), -1);
                 y -= 6;
                 Header(sheet, "Dreams", ref y);
-                foreach (var d in Goals.Dreams)
+                // Unfinished dreams first, closest to done at the top; finished ones after.
+                var dreams = new List<Goals.Dream>(Goals.Dreams);
+                dreams.Sort((a, b) =>
+                {
+                    bool da = p.dreamsDone.Contains(a.Id), db = p.dreamsDone.Contains(b.Id);
+                    if (da != db) return da ? 1 : -1;
+                    float fa = a.Value(pet) / (float)Mathf.Max(1, a.Target), fb = b.Value(pet) / (float)Mathf.Max(1, b.Target);
+                    return fb.CompareTo(fa);
+                });
+                if (dreams.Count > 9) dreams.RemoveRange(9, dreams.Count - 9);
+                foreach (var d in dreams)
                 {
                     int v = Mathf.Min(d.Value(pet), d.Target);
                     bool done = p.dreamsDone.Contains(d.Id);
                     Row(sheet, ref y, d.Text, done ? "Done!" : v + "/" + d.Target, done ? Shapes.Hex("#7ED07A") : Shapes.Hex("#FFC93C"), d.Target > 0 ? v / (float)d.Target : 0);
                 }
+            }
+            else if (tab == 2)
+            {
+                Header(sheet, "Neighbors", ref y);
+                foreach (var kind in Friends.All)
+                {
+                    var f = p.friends?.Find(x => x.id == kind.Id);
+                    int pts = f?.points ?? 0;
+                    int level = Friends.Level(pts), next = Friends.NextAt(pts);
+                    string text = kind.Name + " the " + kind.Species + (pts == 0 ? "  (not met yet)" : "");
+                    Row(sheet, ref y, text, pts == 0 ? "Say hi!" : Friends.Levels[level], Shapes.Hex(kind.Fur), next > 0 ? pts / (float)next : 1);
+                }
+                y -= 6;
+                Header(sheet, "Town event this week", ref y);
+                var ev = TownEvents.ThisWeek;
+                string ribbon = TownEvents.RibbonThisWeek(p);
+                Row(sheet, ref y, ev.Name + (TownEvents.Active ? "  (on now!)" : "  (Fri to Sun)"), ribbon != null ? ribbon + " ribbon" : "", Shapes.Hex(ev.Color), -1);
+                Row(sheet, ref y, "Gold ribbons won", TownEvents.Golds(p).ToString(), Shapes.Hex("#FFD45C"), -1);
+                y -= 6;
+                Header(sheet, "Family", ref y);
+                var kid = Family.Babies.Find(b => b.Id == p.kid);
+                if (kid != null) Row(sheet, ref y, kid.Name + " the " + kid.Species + ", level " + p.kidLevel, "Chapter 2", Shapes.Hex(kid.Fur), Mathf.Min(1, p.kidLevel / 10f));
+                else Row(sheet, ref y, p.level >= 10 ? "Visit Little Paws in town to adopt" : "Grow up to level 10 to adopt a little one", "Chapter 1", Shapes.Hex("#FF9DB5"), -1);
+                Row(sheet, ref y, "Builder bots", Mathf.Max(1, p.bots) + " of 3", Shapes.Hex("#FFC94A"), -1);
             }
             else
             {
