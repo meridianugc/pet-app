@@ -64,7 +64,8 @@ namespace PocketPet.EditorTools
 
             // Pretty but phone-friendly: soft shadows, HDR glow, 4x MSAA.
             asset.supportsHDR = true;
-            asset.msaaSampleCount = 4;
+            // The iOS Simulator can't do MSAA render passes; real phones get 4x.
+            asset.msaaSampleCount = Environment.GetCommandLineArgs().Contains("-simulator") ? 1 : 4;
             asset.shadowDistance = 18;
             asset.shadowCascadeCount = 1;
             asset.renderScale = 1f;
@@ -251,6 +252,8 @@ namespace PocketPet.EditorTools
             string output = Arg("-customBuildPath") ?? "Builds/iOS";
             if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.iOS, BuildTarget.iOS))
                 Debug.LogWarning("[PocketPet] Could not switch to iOS before building.");
+            EditorUserBuildSettings.development = false;
+            EditorUserBuildSettings.connectProfiler = false;
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
