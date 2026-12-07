@@ -53,6 +53,46 @@ namespace PocketPet
             Street();
             Town();
             Park();
+            if (RealTrees) Greenery();
+        }
+
+        /// Bushes, flowers, ferns, mushrooms and rocks from the nature pack, scattered
+        /// where nothing else stands so the world feels lived in.
+        void Greenery()
+        {
+            var spots = new List<(string[] names, Vector3 size, bool block)>
+            {
+                (new[] { "Bush_Common_Flowers", "Bush_Common" }, new Vector3(1.4f, 1.1f, 1.4f), true),
+                (new[] { "Bush_Common" }, new Vector3(1.3f, 1.0f, 1.3f), true),
+                (new[] { "Flower_3_Group" }, new Vector3(0.8f, 0.5f, 0.8f), false),
+                (new[] { "Flower_4_Group" }, new Vector3(0.8f, 0.5f, 0.8f), false),
+                (new[] { "Fern_1" }, new Vector3(0.9f, 0.7f, 0.9f), false),
+                (new[] { "Plant_1", "Fern_1" }, new Vector3(0.7f, 0.6f, 0.7f), false),
+                (new[] { "Rock_Medium_1" }, new Vector3(0.9f, 0.6f, 0.9f), true),
+                (new[] { "Rock_Medium_2" }, new Vector3(0.7f, 0.5f, 0.7f), true),
+                (new[] { "Mushroom_Common" }, new Vector3(0.3f, 0.3f, 0.3f), false),
+                (new[] { "Clover_1" }, new Vector3(0.6f, 0.2f, 0.6f), false),
+            };
+            int placed = 0;
+            for (int tries = 0; tries < 900 && placed < 170; tries++)
+            {
+                var c = new Vector2Int(rng.Next(-11, 49), rng.Next(-4, 20));
+                if (c.y >= -11 && c.y <= -5) continue;                    // the street
+                if (!house.Grid.InBounds(c) || house.Grid.IsBlocked(c) || house.RoomOf(c) != 0) continue;
+                if (NoGrass.Contains(c)) continue;                         // trail, pond edge
+                if (c.x >= -1 && c.x <= 13 && c.y >= -4 && c.y <= 15) continue; // the lot: yard, garden, house
+                if (c.x >= 19 && c.x <= 33 && c.y >= -4 && c.y <= 1) continue;  // playground and event lawn
+                var kind = spots[rng.Next(spots.Count)];
+                var at = new Vector3(c.x + 0.5f + (float)(rng.NextDouble() - 0.5) * 0.5f, 0, c.y + 0.5f + (float)(rng.NextDouble() - 0.5) * 0.5f);
+                float s = 0.8f + (float)rng.NextDouble() * 0.5f;
+                Model(kind.names, at, kind.size * s);
+                if (kind.block) house.Grid.Block(c);
+                NoGrass.Add(c);
+                placed++;
+            }
+            // Flower clumps along the front of the house.
+            foreach (var x in new[] { 0.6f, 2.4f, 4.6f, 6.6f, 9.0f, 11.2f })
+                Model(new[] { x % 2 < 1 ? "Flower_3_Group" : "Flower_4_Group" }, new Vector3(x, 0, -0.55f), new Vector3(0.8f, 0.45f, 0.5f));
         }
 
         // ---------- Front yard ----------
@@ -311,8 +351,34 @@ namespace PocketPet
             root.gameObject.AddComponent<Bob>();
         }
 
+        /// Leaf materials from the real tree models, so seasons and themes can tint them.
+        public static readonly List<Material> LeafMats = new List<Material>();
+        public static bool RealTrees => Catalog.Find("CommonTree_1") != null;
+
+        GameObject Model(string[] names, Vector3 at, Vector3 size, float yaw = -1)
+        {
+            if (yaw < 0) yaw = (float)rng.NextDouble() * 360;
+            var go = Catalog.Spawn(transform, names, at, yaw, size, true, names[0]);
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                foreach (var m in r.sharedMaterials)
+                    if (m != null && m.name.ToLowerInvariant().Contains("lea") && !LeafMats.Contains(m)) LeafMats.Add(m);
+            }
+            return go;
+        }
+
         void Tree(Vector2 at, float scale, bool pine = false)
         {
+            if (RealTrees)
+            {
+                int pick = 1 + rng.Next(5);
+                var names = pine ? new[] { "Pine_" + pick, "Pine_1" } : new[] { "CommonTree_" + pick, "CommonTree_1" };
+                var tree = Model(names, new Vector3(at.x, 0, at.y), pine ? new Vector3(2.6f, 5.5f, 2.6f) * scale : new Vector3(3.4f, 5f, 3.4f) * scale);
+                tree.AddComponent<Sway>();
+                house.Grid.Block(HouseGrid.ToCell(new Vector3(at.x, 0, at.y)));
+                return;
+            }
             var root = new GameObject(pine ? "Pine" : "Tree").transform;
             root.SetParent(transform, false);
             root.position = new Vector3(at.x, 0, at.y);

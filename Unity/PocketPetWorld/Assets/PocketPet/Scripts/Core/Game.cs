@@ -107,6 +107,7 @@ namespace PocketPet
             builders = Builders.Build(transform, pet, hud, house);
             themes = Themes.Build(transform, pet, hud, day, null);
             reminders = Reminders.Build(transform, pet);
+            Surfaces.Build(transform, pet, house, world);
             world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
             Goals.Refresh(pet.Progress);
             pet.Did += what =>

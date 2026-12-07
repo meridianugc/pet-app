@@ -94,7 +94,7 @@ namespace PocketPet
             go.transform.position = at;
             var pet = go.AddComponent<Pet>();
             pet.house = house;
-            pet.Body = PetBody.Build(go.transform, new[] { "Corgi", "Fox", "ShibaInu", "Shiba", "Cat", "Dog", "Pug", "Husky" }, 0.75f);
+            pet.Body = PetBody.Build(go.transform, new[] { "ShibaInu", "Shiba", "Corgi", "Dog", "Pug", "Husky", "Fox" }, 0.75f);
             pet.Journal = Journal.Load();
             pet.Load();
             pet.Body.Wear(Wardrobe.Get(pet.Progress.outfit));

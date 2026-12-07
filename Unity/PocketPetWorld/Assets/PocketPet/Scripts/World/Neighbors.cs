@@ -20,7 +20,7 @@ namespace PocketPet
     {
         public class Kind
         {
-            public string Id, Name, Species, Fur, Belly, Likes, Hello, Favorite, Home;
+            public string Id, Name, Species, Fur, Belly, Likes, Hello, Favorite, Home, Model = "Neighbor";
             public string[] Lines;
         }
 
@@ -29,10 +29,10 @@ namespace PocketPet
             new Kind { Id = "pip", Name = "Pip", Species = "bunny", Fur = "#F4EDE4", Belly = "#FFFFFF", Home = "park",
                 Likes = "flowers and quiet mornings", Hello = "Oh! H-hi...", Favorite = "plush",
                 Lines = new[] { "I found a four-leaf clover!", "Do you like the pond too?", "Want to watch the ducks?", "You're nice to talk to." } },
-            new Kind { Id = "biscuit", Name = "Biscuit", Species = "pup", Fur = "#C98B5A", Belly = "#F6DDC2", Home = "park",
+            new Kind { Id = "biscuit", Name = "Biscuit", Species = "husky pup", Model = "Husky", Fur = "#C98B5A", Belly = "#F6DDC2", Home = "park",
                 Likes = "fetch and zoomies", Hello = "HI HI HI!", Favorite = "ball",
                 Lines = new[] { "Race you to the slide!", "I can run SO fast.", "Ball? Ball?! BALL!", "Best day ever!" } },
-            new Kind { Id = "luna", Name = "Luna", Species = "kitty", Fur = "#9E9AC8", Belly = "#ECEAF8", Home = "town",
+            new Kind { Id = "luna", Name = "Luna", Species = "fox", Model = "Fox", Fur = "#9E9AC8", Belly = "#ECEAF8", Home = "town",
                 Likes = "books and stargazing", Hello = "Hello, friend.", Favorite = "book",
                 Lines = new[] { "I read about the moon today.", "The cafe smells like cinnamon.", "Stars come out at nine.", "Want to hear a story?" } },
             new Kind { Id = "ziggy", Name = "Ziggy", Species = "raccoon", Fur = "#6C6872", Belly = "#D8D3DC", Home = "town",
@@ -115,8 +115,8 @@ namespace PocketPet
             for (int i = pool.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (pool[i], pool[j]) = (pool[j], pool[i]); }
             n.route = pool.ToArray();
             go.transform.position = n.route[0];
-            n.Body = PetBody.Build(go.transform, new[] { "Neighbor" }, kind.Species == "pup" ? 0.68f : 0.6f, kind.Fur, kind.Belly, 0);
-            n.Ears(kind);
+            n.Body = PetBody.Build(go.transform, new[] { kind.Model }, kind.Model == "Husky" ? 0.72f : 0.6f, kind.Fur, kind.Belly, 0);
+            if (!n.Body.IsModel) n.Ears(kind);
 
             var collider = go.AddComponent<BoxCollider>();
             collider.center = new Vector3(0, 0.45f, 0);
@@ -163,7 +163,7 @@ namespace PocketPet
                         Shapes.Ball(ear, new Vector3(0, 0, 0.3f), 1, inner, "Inner").transform.localScale = new Vector3(0.5f, 0.8f, 0.4f);
                     }
                     break;
-                case "pup":
+                case "husky pup":
                     foreach (var x in new[] { -0.2f, 0.2f })
                     {
                         var ear = Shapes.Ball(head, new Vector3(x, 0.08f, -0.02f), 0.2f, Shapes.Mat(Shapes.Hex("#8A5A36"), 0.3f), "Ear").transform;
@@ -171,7 +171,7 @@ namespace PocketPet
                         ear.localRotation = Quaternion.Euler(0, 0, x * 80);
                     }
                     break;
-                case "kitty":
+                case "fox":
                     foreach (var x in new[] { -0.13f, 0.13f })
                     {
                         var ear = Shapes.Make(PrimitiveType.Cube, head, new Vector3(x, 0.22f, -0.01f), new Vector3(0.12f, 0.12f, 0.05f), fur, "Ear").transform;
