@@ -43,6 +43,11 @@ namespace PocketPet
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             Input.multiTouchEnabled = true;
+            Screen.autorotateToPortrait = false;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = true;
+            Screen.autorotateToLandscapeRight = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
             Screen.sleepTimeout = SleepTimeout.SystemSetting;
 
             house = House.Build(transform);

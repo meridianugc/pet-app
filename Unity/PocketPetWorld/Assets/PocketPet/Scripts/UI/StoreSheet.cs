@@ -54,7 +54,8 @@ namespace PocketPet
             var bg = Ui.Panel("Store sheet", parent, Ui.Card);
             Ui.Shadow(bg, 0.22f, 8);
             var rect = bg.rectTransform;
-            Ui.Place(rect, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(366, 470));
+            float room = parent.rect.height > 1 ? parent.rect.height - 16 : 360;
+            Ui.Place(rect, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(366, Mathf.Min(470, room)));
             var sheet = bg.gameObject.AddComponent<StoreSheet>();
             sheet.store = store; sheet.mode = mode; sheet.section = section; sheet.pet = pet; sheet.closed = closed;
             if (Cart.Store != store) { Cart.Clear(); Cart.Store = store; }

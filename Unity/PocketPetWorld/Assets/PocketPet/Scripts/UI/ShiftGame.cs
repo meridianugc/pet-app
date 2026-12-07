@@ -38,7 +38,11 @@ namespace PocketPet
             var card = Ui.Panel("Card", transform, C("#FFF8EF"));
             Ui.Shadow(card, 0.25f, 10);
             panel = card.rectTransform;
-            Ui.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(366, 600));
+            Ui.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(366, 600));
+            // Landscape screens are short: shrink the card to fit the height.
+            var parentRect = (RectTransform)transform.parent;
+            float room = parentRect != null && parentRect.rect.height > 1 ? parentRect.rect.height - 12 : 370;
+            if (room < 600) panel.localScale = Vector3.one * (room / 600f);
 
             var head = Ui.Label("Title", panel, career.Header ?? career.Name + " shift", 22, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -12), new Vector2(240, 30));
