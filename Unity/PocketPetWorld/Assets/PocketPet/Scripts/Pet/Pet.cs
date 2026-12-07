@@ -9,6 +9,12 @@ namespace PocketPet
     public class Pet : MonoBehaviour
     {
         public Needs Needs = new Needs();
+        public Progress Progress = new Progress();
+        public LifeStage Stage => Progress.Stage;
+        public float HeadHeight => Body.Height * Progress.Scale;
+        public event Action<int, bool> LeveledUp;      // new level, and whether the pet reached a new life stage
+        public event Action<string> FirstReached;
+        public event Action BricksChanged;
         public PetBody Body { get; private set; }
         public string Name = "Mochi";
         public string Doing { get; private set; } = "Looking around";
@@ -25,6 +31,7 @@ namespace PocketPet
         Vector3 standPoint;
         bool onObject;
         float speed = 1.6f;
+        float shownScale = -1;
 
         const string SaveKey = "pocketpet.pet.v2";
 
@@ -37,6 +44,7 @@ namespace PocketPet
             pet.house = house;
             pet.Body = PetBody.Build(go.transform, new[] { "Corgi", "Fox", "ShibaInu", "Shiba", "Cat", "Dog", "Pug", "Husky" }, 0.75f);
             pet.Load();
+            pet.house.Removed += item => { if (pet.using_ == item) { pet.StopAction(); pet.path.Clear(); } };
             return pet;
         }
 
@@ -69,9 +77,55 @@ namespace PocketPet
                 case "Pet": Needs.Add(NeedKind.Social, 0.18f); Needs.Add(NeedKind.Comfort, 0.05f); Say("Hehe, that's nice."); break;
                 case "Tickle": Needs.Add(NeedKind.Fun, 0.15f); Needs.Add(NeedKind.Social, 0.1f); Say("Haha! Stop! No, keep going!"); Body.Show(PetPose.Play, false); break;
                 case "Hug": Needs.Add(NeedKind.Social, 0.25f); Needs.Add(NeedKind.Comfort, 0.1f); Say("I love you!"); break;
+                // Baby care.
+                case "Bottle": Needs.Add(NeedKind.Hunger, 0.3f); Needs.Add(NeedKind.Comfort, 0.05f); Say("*glug glug*"); Body.Show(PetPose.Eat, false); First("bottle", "First bottle from you"); break;
+                case "Burp": Needs.Add(NeedKind.Comfort, 0.2f); Says?.Invoke(UnityEngine.Random.value < 0.35f ? "*burp* ...oops, spit-up!" : "*BURP*"); break;
+                case "Rock": Needs.Add(NeedKind.Energy, 0.2f); Needs.Add(NeedKind.Social, 0.1f); Says?.Invoke("*yawns* Mmm..."); Body.Show(PetPose.Sleep, false); break;
+                case "Peekaboo": Needs.Add(NeedKind.Fun, 0.2f); Needs.Add(NeedKind.Social, 0.1f); Says?.Invoke("*giggles* Boo!"); Body.Show(PetPose.Play, false); First("giggle", "First big giggle"); break;
             }
+            Grow(2);
             idleClock = 3f;
             Doing = "Feeling loved";
+        }
+
+        // ---------- Growing ----------
+
+        public void Grow(int xp)
+        {
+            var before = Stage;
+            int gained = Progress.AddXp(xp);
+            if (gained <= 0) return;
+            AddBricks(15 * gained);
+            bool newStage = Stage != before;
+            LeveledUp?.Invoke(Progress.level, newStage);
+            if (Progress.level >= 2) First("steps", "First wobbly steps");
+            if (Progress.level >= 3) { if (First("word", "First word: \"Mama!\"")) Says?.Invoke("Ma... ma! Mama!"); }
+            if (Stage >= LifeStage.Kid) First("kid", "Became a kid");
+            if (Stage >= LifeStage.Teen) First("teen", "Became a teen and can get a job");
+            if (Stage >= LifeStage.Adult) First("adult", "All grown up");
+            Body.Bounce();
+            Save();
+        }
+
+        /// Records a milestone the first time it happens. Returns true if it was new.
+        public bool First(string id, string text)
+        {
+            if (!Progress.MarkFirst(id)) return false;
+            FirstReached?.Invoke(text);
+            return true;
+        }
+
+        public void AddBricks(int amount)
+        {
+            Progress.bricks = Mathf.Max(0, Progress.bricks + amount);
+            BricksChanged?.Invoke();
+        }
+
+        public bool Spend(int amount)
+        {
+            if (Progress.bricks < amount) return false;
+            AddBricks(-amount);
+            return true;
         }
 
         void SetPath(Vector3 point)
@@ -91,13 +145,19 @@ namespace PocketPet
             if (onObject) { onObject = false; transform.position = new Vector3(transform.position.x, 0, transform.position.z); }
         }
 
-        void Say(string line) => Says?.Invoke(line);
+        void Say(string line, bool sad = false) => Says?.Invoke(Voice.Speak(Stage, line, sad));
 
         // ---------- Every frame ----------
 
         void Update()
         {
             Needs.Tick(Time.deltaTime, action != null && actionClock > 0 ? action.Need : (NeedKind?)null);
+            float scale = Progress.Scale;
+            if (Mathf.Abs(shownScale - scale) > 0.001f)
+            {
+                shownScale = shownScale < 0 ? scale : Mathf.MoveTowards(shownScale, scale, Time.deltaTime * 0.3f);
+                Body.transform.localScale = Vector3.one * shownScale;
+            }
 
             if (path.Count > 0 && pathIndex < path.Count + 1)
             {
@@ -121,7 +181,7 @@ namespace PocketPet
             {
                 chatterClock = UnityEngine.Random.Range(14f, 24f);
                 var low = Needs.Lowest;
-                if (Needs.Get(low) < 0.35f) Say(Complaint(low));
+                if (Needs.Get(low) < 0.35f) Say(Complaint(low), true);
             }
 
             saveClock += Time.deltaTime;
@@ -141,7 +201,7 @@ namespace PocketPet
                 if (pathIndex > path.Count) { path.Clear(); Arrive(); }
                 return;
             }
-            Vector3 step = to.normalized * speed * run * Time.deltaTime;
+            Vector3 step = to.normalized * speed * (0.55f + 0.45f * Progress.Scale) * run * Time.deltaTime;
             if (step.magnitude > to.magnitude) step = to;
             transform.position = position + step;
             facing = to.normalized;
@@ -150,6 +210,7 @@ namespace PocketPet
 
         void Arrive()
         {
+            if (!house.IsInside(transform.position)) First("outside", "First trip outside");
             if (using_ == null || action == null) { idleClock = UnityEngine.Random.Range(3f, 6f); Doing = "Looking around"; return; }
             var face = using_.FacePoint - transform.position;
             face.y = 0;
@@ -180,6 +241,11 @@ namespace PocketPet
             {
                 var done = action;
                 Finished?.Invoke(done);
+                if (done.EnergyCost > 0) Needs.Add(NeedKind.Energy, -done.EnergyCost);
+                if (done.Reward > 0) { AddBricks(done.Reward); Says?.Invoke("+" + done.Reward + " bricks!"); First("work", "First day at work"); }
+                else AddBricks(2);
+                if (done.Label.StartsWith("Hike")) First("hike", "First hike to the top");
+                Grow(done.Xp);
                 using_ = null;
                 action = null;
                 actionClock = 0;
@@ -200,9 +266,11 @@ namespace PocketPet
             Interactable best = null;
             PetAction bestAction = null;
             float bestScore = 0.9f;
+            bool inside = house.IsInside(transform.position);
             foreach (var item in house.Objects)
             {
-                float appeal = item.Appeal(Needs, out var candidate);
+                if (item == null || house.IsInside(item.UsePoint) != inside) continue;
+                float appeal = item.Appeal(Needs, Stage, out var candidate);
                 float distance = Vector3.Distance(transform.position, item.UsePoint);
                 float score = appeal - distance * 0.08f;
                 if (candidate != null && score > bestScore) { bestScore = score; best = item; bestAction = candidate; }
@@ -212,11 +280,12 @@ namespace PocketPet
                 Use(best, bestAction);
                 return;
             }
-            // Wander somewhere nearby in the house.
+            // Wander somewhere nearby: around the house when home, a few steps when out.
             for (int tries = 0; tries < 10; tries++)
             {
-                var cell = new Vector2Int(UnityEngine.Random.Range(0, house.Grid.Width), UnityEngine.Random.Range(0, house.Grid.Depth));
-                if (house.Grid.Walkable(cell))
+                var here = HouseGrid.ToCell(transform.position);
+                var cell = inside ? house.RandomRoomCell() : here + new Vector2Int(UnityEngine.Random.Range(-4, 5), UnityEngine.Random.Range(-4, 5));
+                if (house.Grid.Walkable(cell) && house.IsInside(HouseGrid.ToWorld(cell)) == inside)
                 {
                     SetPath(HouseGrid.ToWorld(cell));
                     Doing = "Exploring";
@@ -245,6 +314,7 @@ namespace PocketPet
         class SaveData
         {
             public Needs needs;
+            public Progress progress;
             public string name;
             public float x, z;
             public long savedTicks;
@@ -258,9 +328,11 @@ namespace PocketPet
             {
                 var data = JsonUtility.FromJson<SaveData>(json);
                 if (data.needs != null) Needs = data.needs;
+                if (data.progress != null) Progress = data.progress;
+                if (Progress.firsts == null) Progress.firsts = new List<string>();
                 if (!string.IsNullOrEmpty(data.name)) Name = data.name;
                 var cell = HouseGrid.ToCell(new Vector3(data.x, 0, data.z));
-                if (house.Grid.Walkable(cell)) transform.position = new Vector3(data.x, 0, data.z);
+                if (house.Grid.Walkable(cell) && house.IsInside(new Vector3(data.x, 0, data.z))) transform.position = new Vector3(data.x, 0, data.z);
                 // While you were away, needs dropped a little, but never below a third.
                 float away = Mathf.Clamp((DateTime.UtcNow.Ticks - data.savedTicks) / (float)TimeSpan.TicksPerSecond, 0, 8 * 3600);
                 Needs.Tick(away * 0.25f);
@@ -274,7 +346,7 @@ namespace PocketPet
 
         public void Save()
         {
-            var data = new SaveData { needs = Needs, name = Name, x = transform.position.x, z = transform.position.z, savedTicks = DateTime.UtcNow.Ticks };
+            var data = new SaveData { needs = Needs, progress = Progress, name = Name, x = transform.position.x, z = transform.position.z, savedTicks = DateTime.UtcNow.Ticks };
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
             PlayerPrefs.Save();
         }

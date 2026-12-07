@@ -11,9 +11,17 @@ namespace PocketPet
     public class GameHud : MonoBehaviour
     {
         public event Action FollowPressed;
+        public event Action BuildPressed;
+        public event Action<Outdoors.Place> GoPressed;
+        public RectTransform Safe => safe;
+        public Outdoors World;
 
         RectTransform root, safe, ring, bubble, card;
-        Text bubbleText, nameText, doingText, moodText;
+        Text bubbleText, nameText, doingText, moodText, levelText, bricksText, toastText;
+        Image xpFill;
+        RectTransform toast, mapPanel, rightColumn, bricksChip;
+        readonly Queue<string> toasts = new Queue<string>();
+        float toastUntil;
         Image moodDot;
         readonly Dictionary<NeedKind, Image> fills = new Dictionary<NeedKind, Image>();
         readonly List<GameObject> ringItems = new List<GameObject>();
@@ -60,6 +68,7 @@ namespace PocketPet
             BuildCard();
             BuildNeeds();
             BuildBubble();
+            BuildToast();
             ring = Ui.Rect("Ring", root);
             Ui.Stretch(ring);
 
@@ -71,18 +80,46 @@ namespace PocketPet
             var image = Ui.Panel("PetCard", safe, Ui.Card);
             Ui.Shadow(image);
             card = image.rectTransform;
-            Ui.Place(card, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -10), new Vector2(230, 64));
+            Ui.Place(card, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -10), new Vector2(236, 74));
             moodDot = Ui.Panel("Mood", card, Shapes.Hex("#8BD17C"), true);
             Ui.Place(moodDot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(44, 44));
             moodText = Ui.Label("Face", moodDot.transform, "^_^", 15, Color.white, true);
             Ui.Stretch(moodText.rectTransform);
             nameText = Ui.Label("Name", card, pet.Name, 19, Ui.Ink, true, TextAnchor.LowerLeft);
             Ui.Place(nameText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(64, 0), new Vector2(160, 26));
+            nameText.rectTransform.anchoredPosition = new Vector2(64, 6);
             doingText = Ui.Label("Doing", card, "", 13, Ui.InkSoft, false, TextAnchor.UpperLeft);
-            Ui.Place(doingText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 1), new Vector2(64, -1), new Vector2(160, 22));
+            Ui.Place(doingText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 1), new Vector2(64, 5), new Vector2(160, 22));
+            // Level and growth bar.
+            var badge = Ui.Panel("Level", card, Ui.Accent, true);
+            Ui.Place(badge.rectTransform, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(48, -16), new Vector2(24, 24));
+            levelText = Ui.Label("Text", badge.transform, "1", 12, Color.white, true);
+            Ui.Stretch(levelText.rectTransform);
+            var track = Ui.Panel("XpTrack", card, new Color(0.9f, 0.88f, 0.94f));
+            Ui.Place(track.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(64, 10), new Vector2(158, 8));
+            xpFill = Ui.Panel("Fill", track.transform, Ui.Accent);
+            xpFill.rectTransform.anchorMin = Vector2.zero;
+            xpFill.rectTransform.anchorMax = new Vector2(0.1f, 1);
+            xpFill.rectTransform.offsetMin = xpFill.rectTransform.offsetMax = Vector2.zero;
 
-            var follow = Ui.Button("Follow", safe, "Find " + pet.Name, Ui.Card, Ui.Accent, 14, () => FollowPressed?.Invoke());
-            Ui.Place((RectTransform)follow.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -10), new Vector2(110, 44));
+            // Bricks you've earned for building.
+            var chip = Ui.Panel("Bricks", safe, Ui.Card);
+            Ui.Shadow(chip, 0.14f, 4);
+            bricksChip = chip.rectTransform;
+            Ui.Place(bricksChip, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -92), new Vector2(104, 32));
+            var brick = Ui.Panel("Icon", chip.transform, Shapes.Hex("#E46F5B"));
+            Ui.Place(brick.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(20, 13));
+            bricksText = Ui.Label("Count", chip.transform, "0", 14, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(bricksText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(64, 28));
+
+            rightColumn = Ui.Rect("Buttons", safe);
+            Ui.Place(rightColumn, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -10), new Vector2(110, 160));
+            var follow = Ui.Button("Follow", rightColumn, "Find " + pet.Name, Ui.Card, Ui.Accent, 14, () => FollowPressed?.Invoke());
+            Ui.Place((RectTransform)follow.transform, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(110, 44));
+            var build = Ui.Button("Build", rightColumn, "Build", Ui.Accent, Color.white, 15, () => BuildPressed?.Invoke());
+            Ui.Place((RectTransform)build.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, -52), new Vector2(110, 44));
+            var go = Ui.Button("Go", rightColumn, "Go out", Shapes.Hex("#5FAE5A"), Color.white, 15, ToggleMap);
+            Ui.Place((RectTransform)go.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, -104), new Vector2(110, 44));
         }
 
         void BuildNeeds()
@@ -123,6 +160,60 @@ namespace PocketPet
             bubbleText = Ui.Label("Text", bubble, "", 14, Ui.Ink, true);
             Ui.Stretch(bubbleText.rectTransform, 12, 12, 4, 4);
             bubble.gameObject.SetActive(false);
+        }
+
+        // ---------- Toasts ----------
+
+        void BuildToast()
+        {
+            var image = Ui.Panel("Toast", safe, new Color(0.18f, 0.14f, 0.26f, 0.92f));
+            toast = image.rectTransform;
+            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -134), new Vector2(330, 48));
+            toastText = Ui.Label("Text", toast, "", 14, Color.white, true);
+            Ui.Stretch(toastText.rectTransform, 14, 14, 4, 4);
+            toast.gameObject.SetActive(false);
+        }
+
+        /// A banner across the top for level-ups, firsts and build messages.
+        public void ShowToast(string text)
+        {
+            if (toast.gameObject.activeSelf && Time.time < toastUntil) { toasts.Enqueue(text); return; }
+            toastText.text = text;
+            toast.gameObject.SetActive(true);
+            toast.localScale = Vector3.one * 0.6f;
+            toastUntil = Time.time + 3.2f;
+        }
+
+        // ---------- Map ----------
+
+        void ToggleMap()
+        {
+            if (mapPanel != null) { Destroy(mapPanel.gameObject); mapPanel = null; return; }
+            CloseRing();
+            var image = Ui.Panel("Map", safe, Ui.Card);
+            Ui.Shadow(image, 0.2f, 8);
+            mapPanel = image.rectTransform;
+            var places = World != null ? World.Places : new List<Outdoors.Place>();
+            int rows = (places.Count + 1) / 2;
+            Ui.Place(mapPanel, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 60 + rows * 52));
+            var title = Ui.Label("Title", mapPanel, "Where to?", 17, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -8), new Vector2(200, 32));
+            var close = Ui.Button("Close", mapPanel, "Close", Color.white, Ui.Ink, 13, ToggleMap);
+            Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -8), new Vector2(74, 32));
+            for (int i = 0; i < places.Count; i++)
+            {
+                var place = places[i];
+                var button = Ui.Button(place.Name, mapPanel, place.Name, i == 0 ? Shapes.Hex("#FFF1E0") : Color.white, Ui.Ink, 14, () => { ToggleMap(); GoPressed?.Invoke(place); });
+                Ui.Place((RectTransform)button.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12 + (i % 2) * 172, -48 - (i / 2) * 52), new Vector2(166, 44));
+            }
+        }
+
+        /// Hides the play HUD while building.
+        public void SetPlayVisible(bool on)
+        {
+            needsPanel.gameObject.SetActive(on);
+            rightColumn.gameObject.SetActive(on);
+            if (!on && mapPanel != null) ToggleMap();
         }
 
         public void Say(string line)
@@ -184,7 +275,7 @@ namespace PocketPet
 
         public bool IsOverUi(Vector2 screen)
         {
-            if (RectTransformUtility.RectangleContainsScreenPoint(needsPanel, screen, null)) return true;
+            if (needsPanel.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(needsPanel, screen, null)) return true;
             if (RectTransformUtility.RectangleContainsScreenPoint(card, screen, null)) return true;
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(Input.touchCount > 0 ? Input.GetTouch(0).fingerId : -1);
         }
@@ -201,14 +292,27 @@ namespace PocketPet
             float mood = pet.Needs.Mood;
             moodDot.color = mood > 0.66f ? Shapes.Hex("#7ED07A") : mood > 0.4f ? Shapes.Hex("#FFC24B") : Shapes.Hex("#FF7B7B");
             moodText.text = mood > 0.66f ? "^_^" : mood > 0.4f ? "o_o" : ";_;";
-            nameText.text = pet.Name;
+            nameText.text = pet.Name + "  ·  " + Progress.StageName(pet.Stage);
             doingText.text = pet.Doing;
+            levelText.text = pet.Progress.level.ToString();
+            xpFill.rectTransform.anchorMax = new Vector2(Mathf.Lerp(xpFill.rectTransform.anchorMax.x, Mathf.Max(0.04f, pet.Progress.XpFraction), Time.deltaTime * 5), 1);
+            bricksText.text = pet.Progress.bricks.ToString();
+
+            if (toast.gameObject.activeSelf)
+            {
+                toast.localScale = Vector3.Lerp(toast.localScale, Vector3.one, Time.deltaTime * 14);
+                if (Time.time > toastUntil)
+                {
+                    if (toasts.Count > 0) { toastUntil = 0; toast.gameObject.SetActive(false); ShowToast(toasts.Dequeue()); }
+                    else toast.gameObject.SetActive(false);
+                }
+            }
 
             // The bubble floats above the pet's head.
             if (bubble.gameObject.activeSelf)
             {
                 if (Time.time > bubbleUntil) bubble.gameObject.SetActive(false);
-                var screen = cam.WorldToScreenPoint(pet.transform.position + Vector3.up * (pet.Body.Height + 0.5f));
+                var screen = cam.WorldToScreenPoint(pet.transform.position + Vector3.up * (pet.HeadHeight + 0.5f));
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out var local);
                 bubble.anchoredPosition = local + new Vector2(0, 8);
                 bubble.anchorMin = bubble.anchorMax = new Vector2(0.5f, 0.5f);

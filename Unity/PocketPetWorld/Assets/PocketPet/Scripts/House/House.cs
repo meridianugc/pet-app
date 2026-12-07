@@ -3,21 +3,37 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// The starter home: five rooms with walls, doors, windows, floors and furniture,
-    /// set on a grassy lot. Walls between the camera and a room drop down so you can
-    /// always see inside.
+    /// The home: rooms with walls, doors, windows and floors, furniture you can buy,
+    /// move and sell, and extra rooms you can add on. Walls between the camera and a
+    /// room drop down so you can always see inside. The walking grid covers the whole
+    /// neighborhood, so the pet can head out the front door.
     public class House : MonoBehaviour
     {
         public HouseGrid Grid { get; private set; }
         public readonly List<Interactable> Objects = new List<Interactable>();
+        public readonly List<PlacedItem> Placed = new List<PlacedItem>();
         public Vector3 Center => new Vector3(6, 0, 4.5f);
         public Vector3 FrontDoor => new Vector3(3.5f, 0, -0.5f);
+        public event System.Action<Interactable> Removed;
+        public event System.Action Changed;
 
-        class Room
+        public class Room
         {
             public string Name;
             public RectInt Area;
             public Material Floor;
+            public GameObject FloorObject;
+        }
+
+        /// A room you can add on to the house with bricks.
+        public class Expansion
+        {
+            public string Id, Name;
+            public int Cost;
+            public RectInt Area;
+            public Material Floor;
+            public Vector2Int DoorA, DoorB;
+            public bool Owned;
         }
 
         class Wall
@@ -29,16 +45,20 @@ namespace PocketPet
         }
 
         readonly List<Room> rooms = new List<Room>();
+        public readonly List<Expansion> Expansions = new List<Expansion>();
         readonly List<Wall> walls = new List<Wall>();
         readonly HashSet<long> doors = new HashSet<long>();
+        readonly HashSet<Vector2Int> doorCells = new HashSet<Vector2Int>();
         readonly HashSet<long> windows = new HashSet<long>();
-        int[,] roomAt;
+        readonly Dictionary<Vector2Int, int> roomAt = new Dictionary<Vector2Int, int>();
         Transform wallRoot, furnitureRoot;
         Camera cam;
+        public bool ShowAllCut;   // build mode drops every wall so you can see the whole floor
 
         const float WallHeight = 2.6f;
         const float WallThickness = 0.14f;
         const float CutHeight = 0.32f;
+        const string SaveKey = "pocketpet.house.v1";
 
         public static House Build(Transform parent)
         {
@@ -53,8 +73,11 @@ namespace PocketPet
 
         void Construct()
         {
-            Grid = new HouseGrid(12, 9);
-            roomAt = new int[12, 9];
+            // The grid spans the yard, the street, the town and the park.
+            Grid = new HouseGrid(-12, -22, 50, 42);
+            for (int x = Grid.MinX; x < Grid.MinX + Grid.Width; x++)
+                for (int z = Grid.MinZ; z < Grid.MinZ + Grid.Depth; z++)
+                    Grid.SetFloor(new Vector2Int(x, z), true);
             wallRoot = new GameObject("Walls").transform;
             wallRoot.SetParent(transform, false);
             furnitureRoot = new GameObject("Furniture").transform;
@@ -66,6 +89,9 @@ namespace PocketPet
             AddRoom("Bathroom", new RectInt(5, 5, 3, 4), Palette.TileMint);
             AddRoom("Playroom", new RectInt(8, 5, 4, 4), Palette.WoodLight);
 
+            Expansions.Add(new Expansion { Id = "study", Name = "Study", Cost = 150, Area = new RectInt(12, 0, 4, 5), Floor = Palette.WoodLight, DoorA = new Vector2Int(11, 2), DoorB = new Vector2Int(12, 2) });
+            Expansions.Add(new Expansion { Id = "nursery", Name = "Nursery", Cost = 200, Area = new RectInt(12, 5, 4, 4), Floor = Palette.CarpetPink, DoorA = new Vector2Int(11, 7), DoorB = new Vector2Int(12, 7) });
+
             // Doors: the front door and one between each pair of connected rooms.
             Door(new Vector2Int(3, 0), new Vector2Int(3, -1));
             Door(new Vector2Int(6, 2), new Vector2Int(7, 2));
@@ -73,14 +99,33 @@ namespace PocketPet
             Door(new Vector2Int(6, 4), new Vector2Int(6, 5));
             Door(new Vector2Int(10, 4), new Vector2Int(10, 5));
             // Windows on the outside walls.
-            foreach (var x in new[] { 1, 5, 8, 10 }) Window(new Vector2Int(x, 0), new Vector2Int(x, -1));
-            foreach (var x in new[] { 1, 3, 9, 10 }) Window(new Vector2Int(x, 8), new Vector2Int(x, 9));
+            foreach (var x in new[] { 1, 5, 8, 10, 13, 14 }) Window(new Vector2Int(x, 0), new Vector2Int(x, -1));
+            foreach (var x in new[] { 1, 3, 9, 10, 13, 14 }) Window(new Vector2Int(x, 8), new Vector2Int(x, 9));
             foreach (var z in new[] { 2, 6, 7 }) Window(new Vector2Int(0, z), new Vector2Int(-1, z));
-            foreach (var z in new[] { 1, 3, 6, 7 }) Window(new Vector2Int(11, z), new Vector2Int(12, z));
+            foreach (var z in new[] { 1, 3, 6, 7 }) { Window(new Vector2Int(11, z), new Vector2Int(12, z)); Window(new Vector2Int(15, z), new Vector2Int(16, z)); }
+
+            var save = LoadSave();
+            if (save != null && save.rooms != null)
+                foreach (var id in save.rooms)
+                {
+                    var exp = Expansions.Find(e => e.Id == id);
+                    if (exp != null) OpenExpansion(exp, false);
+                }
 
             BuildFloors();
             BuildWalls();
-            Furnish();
+            if (save != null && save.items != null && save.items.Count > 0)
+            {
+                foreach (var entry in save.items)
+                {
+                    var item = BuildItems.Get(entry.id);
+                    if (item != null) PlaceItem(item, new Vector2Int(entry.x, entry.z), entry.r, false);
+                }
+            }
+            else
+            {
+                Furnish();
+            }
         }
 
         void AddRoom(string name, RectInt area, Material floor)
@@ -88,10 +133,7 @@ namespace PocketPet
             rooms.Add(new Room { Name = name, Area = area, Floor = floor });
             for (int x = area.xMin; x < area.xMax; x++)
                 for (int z = area.yMin; z < area.yMax; z++)
-                {
-                    Grid.SetFloor(new Vector2Int(x, z), true);
-                    roomAt[x, z] = rooms.Count;
-                }
+                    roomAt[new Vector2Int(x, z)] = rooms.Count;
         }
 
         static long Key(Vector2Int a, Vector2Int b)
@@ -100,10 +142,18 @@ namespace PocketPet
             return ((long)(a.x + 512) << 48) | ((long)(a.y + 512) << 32) | ((long)(b.x + 512) << 16) | (long)(b.y + 512);
         }
 
-        void Door(Vector2Int a, Vector2Int b) => doors.Add(Key(a, b));
+        void Door(Vector2Int a, Vector2Int b)
+        {
+            doors.Add(Key(a, b));
+            windows.Remove(Key(a, b));
+            doorCells.Add(a);
+            doorCells.Add(b);
+        }
+
         void Window(Vector2Int a, Vector2Int b) => windows.Add(Key(a, b));
 
-        int RoomOf(Vector2Int c) => Grid.IsFloor(c) ? roomAt[c.x, c.y] : 0;
+        public int RoomOf(Vector2Int c) => roomAt.TryGetValue(c, out var r) ? r : 0;
+        public bool IsInside(Vector3 world) => RoomOf(HouseGrid.ToCell(world)) != 0;
 
         public string RoomName(Vector3 world)
         {
@@ -111,35 +161,55 @@ namespace PocketPet
             return index > 0 ? rooms[index - 1].Name : "Outside";
         }
 
+        public Vector2Int RandomRoomCell()
+        {
+            var room = rooms[Random.Range(0, rooms.Count)].Area;
+            return new Vector2Int(Random.Range(room.xMin, room.xMax), Random.Range(room.yMin, room.yMax));
+        }
+
+        // ---------- Floors and walls ----------
+
         void BuildFloors()
         {
-            foreach (var room in rooms)
+            foreach (var room in rooms) if (room.FloorObject == null) BuildFloor(room);
+        }
+
+        void BuildFloor(Room room)
+        {
+            var a = room.Area;
+            var floor = Shapes.RoundedBox(transform, new Vector3(a.center.x, -0.05f, a.center.y), new Vector3(a.width, 0.1f, a.height), room.Floor, room.Name + " floor", true, 0.01f);
+            floor.layer = Layers.Floor;
+            room.FloorObject = floor;
+            // Planks or tiles: thin grooves give the floor texture and catch the light.
+            bool planks = room.Floor == Palette.WoodWarm || room.Floor == Palette.WoodLight;
+            bool tiles = room.Floor == Palette.TileCream || room.Floor == Palette.TileMint;
+            var groove = Shapes.Mat(room.Floor.HasProperty("_BaseColor") ? room.Floor.GetColor("_BaseColor") * 0.86f : Color.gray, 0.2f);
+            if (planks)
+                for (float z = a.yMin + 0.25f; z < a.yMax; z += 0.25f)
+                    Shapes.RoundedBox(floor.transform, new Vector3(0, 0.051f, z - a.center.y), new Vector3(a.width, 0.004f, 0.012f), groove, "Groove", false, 0.001f);
+            if (tiles)
             {
-                var a = room.Area;
-                var floor = Shapes.RoundedBox(transform, new Vector3(a.center.x, -0.05f, a.center.y), new Vector3(a.width, 0.1f, a.height), room.Floor, room.Name + " floor", true, 0.01f);
-                floor.layer = Layers.Floor;
-                // Planks or tiles: thin grooves give the floor texture and catch the light.
-                bool planks = room.Floor == Palette.WoodWarm || room.Floor == Palette.WoodLight;
-                bool tiles = room.Floor == Palette.TileCream || room.Floor == Palette.TileMint;
-                var groove = Shapes.Mat(room.Floor.HasProperty("_BaseColor") ? room.Floor.GetColor("_BaseColor") * 0.86f : Color.gray, 0.2f);
-                if (planks)
-                    for (float z = a.yMin + 0.25f; z < a.yMax; z += 0.25f)
-                        Shapes.RoundedBox(floor.transform, new Vector3(0, 0.051f, z - a.center.y), new Vector3(a.width, 0.004f, 0.012f), groove, "Groove", false, 0.001f);
-                if (tiles)
-                {
-                    for (float z = a.yMin + 0.5f; z < a.yMax; z += 0.5f)
-                        Shapes.RoundedBox(floor.transform, new Vector3(0, 0.051f, z - a.center.y), new Vector3(a.width, 0.004f, 0.02f), groove, "Grout", false, 0.001f);
-                    for (float x = a.xMin + 0.5f; x < a.xMax; x += 0.5f)
-                        Shapes.RoundedBox(floor.transform, new Vector3(x - a.center.x, 0.051f, 0), new Vector3(0.02f, 0.004f, a.height), groove, "Grout", false, 0.001f);
-                }
+                for (float z = a.yMin + 0.5f; z < a.yMax; z += 0.5f)
+                    Shapes.RoundedBox(floor.transform, new Vector3(0, 0.051f, z - a.center.y), new Vector3(a.width, 0.004f, 0.02f), groove, "Grout", false, 0.001f);
+                for (float x = a.xMin + 0.5f; x < a.xMax; x += 0.5f)
+                    Shapes.RoundedBox(floor.transform, new Vector3(x - a.center.x, 0.051f, 0), new Vector3(0.02f, 0.004f, a.height), groove, "Grout", false, 0.001f);
             }
         }
 
         void BuildWalls()
         {
-            for (int x = -1; x <= Grid.Width; x++)
+            foreach (var wall in walls) Destroy(wall.Holder.gameObject);
+            walls.Clear();
+            Grid.ClearWalls();
+            int minX = int.MaxValue, minZ = int.MaxValue, maxX = int.MinValue, maxZ = int.MinValue;
+            foreach (var room in rooms)
             {
-                for (int z = -1; z <= Grid.Depth; z++)
+                minX = Mathf.Min(minX, room.Area.xMin); minZ = Mathf.Min(minZ, room.Area.yMin);
+                maxX = Mathf.Max(maxX, room.Area.xMax); maxZ = Mathf.Max(maxZ, room.Area.yMax);
+            }
+            for (int x = minX - 1; x <= maxX; x++)
+            {
+                for (int z = minZ - 1; z <= maxZ; z++)
                 {
                     var c = new Vector2Int(x, z);
                     TryWall(c, c + Vector2Int.right);
@@ -154,7 +224,7 @@ namespace PocketPet
             if (ra == rb) return;
             long key = Key(a, b);
             bool door = doors.Contains(key);
-            bool window = windows.Contains(key);
+            bool window = windows.Contains(key) && (ra == 0 || rb == 0);
             if (!door) Grid.SetWall(a, b, true);
 
             var center = (HouseGrid.ToWorld(a) + HouseGrid.ToWorld(b)) * 0.5f;
@@ -204,157 +274,235 @@ namespace PocketPet
             {
                 // Drop a wall when the room behind it (away from the camera) would be hidden.
                 var far = Vector3.Dot(HouseGrid.ToWorld(wall.A) - wall.Center, forward) > 0 ? wall.A : wall.B;
-                bool cut = RoomOf(far) != 0;
+                bool cut = ShowAllCut || RoomOf(far) != 0;
                 float target = cut ? CutHeight / WallHeight : 1;
                 wall.Shown = Mathf.MoveTowards(wall.Shown, target, Time.deltaTime * 3f);
                 wall.Holder.localScale = new Vector3(1, wall.Shown, 1);
             }
         }
 
-        // ---------- Furniture ----------
+        // ---------- Adding rooms ----------
 
-        Interactable Place(string label, string[] models, Vector2 cell, float yaw, Vector3 size, Vector2Int[] footprint, Vector2 use, float useFacing)
+        void OpenExpansion(Expansion exp, bool rebuild)
         {
-            var go = Catalog.Spawn(furnitureRoot, models, new Vector3(cell.x, 0, cell.y), yaw, size, true, label);
-            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            exp.Owned = true;
+            AddRoom(exp.Name, exp.Area, exp.Floor);
+            Door(exp.DoorA, exp.DoorB);
+            if (rebuild)
             {
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-                r.receiveShadows = true;
+                BuildFloors();
+                BuildWalls();
             }
-            if (footprint != null) foreach (var c in footprint) Grid.Block(c);
-            var collider = go.AddComponent<BoxCollider>();
-            var bounds = Catalog.LocalBounds(go.transform, go.transform);
-            collider.center = bounds.center;
-            collider.size = bounds.size + Vector3.one * 0.05f;
-            go.layer = Layers.Furniture;
-            var item = go.AddComponent<Interactable>();
-            item.Title = label;
-            item.UsePoint = new Vector3(use.x, 0, use.y);
-            item.FacePoint = new Vector3(cell.x, 0, cell.y);
-            Objects.Add(item);
-            return item;
         }
 
-        GameObject Decor(string[] models, Vector2 cell, float yaw, Vector3 size, params Vector2Int[] footprint)
+        public void BuyExpansion(Expansion exp)
         {
-            var go = Catalog.Spawn(furnitureRoot, models, new Vector3(cell.x, 0, cell.y), yaw, size, true, models[0]);
-            foreach (var c in footprint) Grid.Block(c);
+            if (exp.Owned) return;
+            OpenExpansion(exp, true);
+            Save();
+            Changed?.Invoke();
+        }
+
+        // ---------- Furniture ----------
+
+        public static Vector2Int Dims(BuildItem item, int rot) => rot % 2 == 0 ? new Vector2Int(item.W, item.D) : new Vector2Int(item.D, item.W);
+
+        public static IEnumerable<Vector2Int> Footprint(BuildItem item, Vector2Int anchor, int rot)
+        {
+            var d = Dims(item, rot);
+            for (int x = 0; x < d.x; x++)
+                for (int z = 0; z < d.y; z++)
+                    yield return new Vector2Int(anchor.x + x, anchor.y + z);
+        }
+
+        public static Vector3 FootprintCenter(BuildItem item, Vector2Int anchor, int rot)
+        {
+            var d = Dims(item, rot);
+            return new Vector3(anchor.x + d.x * 0.5f, 0, anchor.y + d.y * 0.5f);
+        }
+
+        /// Whether the item fits here: every tile inside one room, nothing in the way, doorways kept clear.
+        public bool CanPlace(BuildItem item, Vector2Int anchor, int rot, PlacedItem ignore = null)
+        {
+            int room = -1;
+            foreach (var c in Footprint(item, anchor, rot))
+            {
+                int r = RoomOf(c);
+                if (r == 0) return false;
+                if (room >= 0 && r != room) return false;
+                room = r;
+                if (!item.Blocks) continue;
+                if (doorCells.Contains(c)) return false;
+                foreach (var other in Placed)
+                {
+                    if (other == ignore || !other.Item.Blocks) continue;
+                    foreach (var oc in other.Cells) if (oc == c) return false;
+                }
+            }
+            return true;
+        }
+
+        /// Builds how a piece looks (the art-pack model, or a stand-in) without placing it.
+        public static GameObject CreateVisual(Transform parent, BuildItem item, Vector3 position, float yaw)
+        {
+            GameObject go;
+            if (Catalog.Find(item.Models) == null && item.StandIn != null)
+            {
+                go = new GameObject(item.Name);
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = position;
+                go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+                item.StandIn(go.transform);
+            }
+            else
+            {
+                go = Catalog.Spawn(parent, item.Models, position, yaw, item.Size, true, item.Name);
+                if (Catalog.Find(item.Models) == null)
+                    foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Shapes.Mat(item.Tint, 0.3f);
+            }
             return go;
         }
 
-        static Vector2Int C(int x, int z) => new Vector2Int(x, z);
+        public static Vector3 ModelPosition(BuildItem item, Vector2Int anchor, int rot)
+        {
+            var front = Quaternion.Euler(0, rot * 90, 0) * Vector3.forward;
+            return FootprintCenter(item, anchor, rot) - front * item.Push;
+        }
+
+        public PlacedItem PlaceItem(BuildItem item, Vector2Int anchor, int rot, bool save = true)
+        {
+            rot = ((rot % 4) + 4) % 4;
+            float yaw = rot * 90;
+            var front = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            var center = FootprintCenter(item, anchor, rot);
+            var position = center - front * item.Push;
+            var go = CreateVisual(furnitureRoot, item, position, yaw);
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = item.Blocks ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = true;
+            }
+            var collider = go.AddComponent<BoxCollider>();
+            var bounds = Catalog.LocalBounds(go.transform, go.transform);
+            collider.center = bounds.center;
+            collider.size = bounds.size + new Vector3(0.05f, item.Blocks ? 0.05f : 0.08f, 0.05f);
+            go.layer = Layers.Furniture;
+
+            var placed = go.AddComponent<PlacedItem>();
+            placed.Item = item;
+            placed.Anchor = anchor;
+            placed.Rot = rot;
+            placed.Cells = new List<Vector2Int>(Footprint(item, anchor, rot));
+            if (item.Blocks) foreach (var c in placed.Cells) Grid.Block(c);
+            Placed.Add(placed);
+
+            if (item.Actions != null)
+            {
+                var use = go.AddComponent<Interactable>();
+                use.Title = item.Name;
+                var depth = Dims(item, rot);
+                float half = (rot % 2 == 0 ? depth.y : depth.x) * 0.5f;
+                use.UsePoint = center + front * (half + 0.45f);
+                use.FacePoint = center;
+                if (item.SitHeight >= 0) use.OnPoint = center + Vector3.up * item.SitHeight;
+                item.Actions(use);
+                Objects.Add(use);
+                placed.Use = use;
+            }
+            if (save) { Save(); Changed?.Invoke(); }
+            return placed;
+        }
+
+        public void RemoveItem(PlacedItem placed, bool save = true)
+        {
+            if (placed.Item.Blocks) foreach (var c in placed.Cells) Grid.Block(c, false);
+            Placed.Remove(placed);
+            if (placed.Use != null)
+            {
+                Objects.Remove(placed.Use);
+                Removed?.Invoke(placed.Use);
+            }
+            Destroy(placed.gameObject);
+            if (save) { Save(); Changed?.Invoke(); }
+        }
 
         void Furnish()
         {
+            void P(string id, int x, int z, int rot = 0) { var item = BuildItems.Get(id); if (item != null) PlaceItem(item, new Vector2Int(x, z), rot, false); }
             // Living room
-            Place("Sofa", new[] { "loungeSofa", "loungeDesignSofa", "sofa" }, new Vector2(3.0f, 3.95f), 180, new Vector3(2.2f, 0.95f, 0.95f), new[] { C(2, 3), C(3, 3) }, new Vector2(3.0f, 2.6f), 0)
-                .Add("Watch TV", NeedKind.Fun, 0.45f, 9, PetPose.Sit, "Ooh, my show!")
-                .Add("Nap", NeedKind.Comfort, 0.6f, 10, PetPose.Sleep, "Just resting my eyes...")
-                .OnPoint = new Vector3(3.0f, 0.42f, 3.9f);
-            var tv = Place("TV", new[] { "televisionModern", "televisionVintage", "television" }, new Vector2(3.0f, 0.55f), 0, new Vector3(1.4f, 1.2f, 0.5f), new[] { C(3, 0) }, new Vector2(3.0f, 1.6f), 180);
-            tv.Add("Watch cartoons", NeedKind.Fun, 0.4f, 8, PetPose.Sit, "Cartoons!");
-            Decor(new[] { "cabinetTelevision", "cabinetTelevisionDoors" }, new Vector2(3.0f, 0.4f), 0, new Vector3(1.8f, 0.55f, 0.5f), C(2, 0), C(4, 0));
-            Decor(new[] { "tableCoffee", "tableCoffeeGlass", "tableCoffeeSquare" }, new Vector2(3.0f, 2.1f), 0, new Vector3(1.2f, 0.45f, 0.6f), C(3, 2));
-            Decor(new[] { "rugRectangle", "rugRounded", "rugRound" }, new Vector2(3.0f, 2.3f), 0, new Vector3(3.0f, 0.03f, 2.2f));
-            Decor(new[] { "lampRoundFloor", "lampSquareFloor" }, new Vector2(0.5f, 4.5f), 0, new Vector3(0.5f, 1.7f, 0.5f), C(0, 4));
-            Decor(new[] { "pottedPlant", "plantSmall1", "plantSmall2" }, new Vector2(6.45f, 4.45f), 0, new Vector3(0.6f, 1.2f, 0.6f), C(6, 4));
-            var books = Place("Bookcase", new[] { "bookcaseOpen", "bookcaseClosedWide", "bookcaseOpenLow" }, new Vector2(0.35f, 1.0f), 90, new Vector3(1.6f, 2.0f, 0.5f), new[] { C(0, 0), C(0, 1) }, new Vector2(1.3f, 1.0f), 270);
-            books.Add("Read a book", NeedKind.Fun, 0.3f, 8, PetPose.Read, "Once upon a time...");
-            Decor(new[] { "loungeChair", "loungeDesignChair", "chairCushion" }, new Vector2(5.4f, 2.2f), 270, new Vector3(0.9f, 0.9f, 0.9f), C(5, 2));
-
+            P("rug", 1, 1);
+            P("sofa", 2, 4, 2);
+            P("tv", 2, 0, 0);
+            P("coffeeTable", 2, 2);
+            P("floorLamp", 0, 4);
+            P("plant", 6, 4);
+            P("bookcase", 0, 0, 1);
+            P("armchair", 5, 2, 3);
             // Kitchen
-            Decor(new[] { "kitchenCabinet", "kitchenCabinetDrawer" }, new Vector2(8.5f, 4.6f), 180, new Vector3(1.0f, 0.95f, 0.65f), C(8, 4));
-            Decor(new[] { "kitchenStove", "kitchenStoveElectric" }, new Vector2(9.5f, 4.6f), 180, new Vector3(1.0f, 0.95f, 0.65f), C(9, 4));
-            Decor(new[] { "kitchenSink", "kitchenCabinetUpper" }, new Vector2(10.5f, 4.6f), 180, new Vector3(1.0f, 0.95f, 0.65f), C(10, 4));
-            var fridge = Place("Fridge", new[] { "kitchenFridge", "kitchenFridgeLarge", "kitchenFridgeTall" }, new Vector2(11.5f, 4.55f), 180, new Vector3(0.9f, 2.0f, 0.75f), new[] { C(11, 4) }, new Vector2(11.5f, 3.4f), 0);
-            fridge.Add("Grab a snack", NeedKind.Hunger, 0.35f, 5, PetPose.Eat, "Snack time!");
-            Decor(new[] { "tableRound", "table", "tableCloth" }, new Vector2(9.0f, 1.6f), 0, new Vector3(1.3f, 0.8f, 1.3f), C(9, 1), C(8, 1));
-            Decor(new[] { "chair", "chairModernCushion", "chairCushion" }, new Vector2(8.0f, 1.6f), 90, new Vector3(0.55f, 1.0f, 0.55f));
-            Decor(new[] { "chair", "chairModernCushion", "chairCushion" }, new Vector2(10.0f, 1.6f), 270, new Vector3(0.55f, 1.0f, 0.55f));
-            var bowl = Place("Food bowl", new[] { "petBowl", "bowl" }, new Vector2(11.4f, 0.6f), 0, new Vector3(0.55f, 0.25f, 0.55f), new[] { C(11, 0) }, new Vector2(11.4f, 1.5f), 180);
-            bowl.Add("Eat dinner", NeedKind.Hunger, 0.75f, 8, PetPose.Eat, "Yum yum yum!");
-            if (Catalog.Find("petBowl", "bowl") == null) FoodBowl(bowl.transform);
-
+            P("counter", 8, 4, 2);
+            P("stove", 9, 4, 2);
+            P("kitchenSink", 10, 4, 2);
+            P("fridge", 11, 4, 2);
+            P("diningTable", 8, 1);
+            P("chair", 7, 1, 1);
+            P("chair", 10, 1, 3);
+            P("highChair", 10, 2, 3);
+            P("bowl", 11, 0);
             // Bedroom
-            var bed = Place("Bed", new[] { "bedDouble", "bedSingle", "bed" }, new Vector2(2.0f, 7.75f), 180, new Vector3(2.0f, 1.1f, 2.3f), new[] { C(1, 7), C(2, 7), C(1, 8), C(2, 8) }, new Vector2(3.4f, 7.5f), 270);
-            bed.Add("Sleep", NeedKind.Energy, 0.95f, 16, PetPose.Sleep, "Good night...")
-               .Add("Snuggle in", NeedKind.Comfort, 0.5f, 8, PetPose.Sleep, "So cozy.");
-            bed.OnPoint = new Vector3(2.0f, 0.62f, 7.4f);
-            Decor(new[] { "sideTable", "sideTableDrawers" }, new Vector2(0.45f, 8.5f), 90, new Vector3(0.5f, 0.6f, 0.5f), C(0, 8));
-            Decor(new[] { "lampSquareTable", "lampRoundTable" }, new Vector2(0.45f, 8.5f), 0, new Vector3(0.28f, 0.5f, 0.28f)).transform.position += Vector3.up * 0.6f;
-            Decor(new[] { "rugRound", "rugRounded" }, new Vector2(2.2f, 6.0f), 0, new Vector3(2.0f, 0.03f, 1.4f));
-            Decor(new[] { "cabinetBedDrawerTable", "cabinetBedDrawer", "cabinetBed" }, new Vector2(4.55f, 6.0f), 270, new Vector3(1.2f, 1.9f, 0.6f), C(4, 6));
-
+            P("roundRug", 1, 5);
+            P("bed", 1, 7, 2);
+            P("crib", 3, 8, 2);
+            P("sideTable", 0, 8);
+            P("dresser", 4, 6, 3);
             // Bathroom
-            var tub = Place("Bathtub", new[] { "bathtub" }, new Vector2(6.0f, 8.4f), 0, new Vector3(1.9f, 0.7f, 0.85f), new[] { C(5, 8), C(6, 8) }, new Vector2(6.0f, 7.3f), 0);
-            tub.Add("Bubble bath", NeedKind.Hygiene, 0.9f, 10, PetPose.Bathe, "Bubbles!");
-            tub.OnPoint = new Vector3(6.0f, 0.3f, 8.4f);
-            Decor(new[] { "toilet", "toiletSquare" }, new Vector2(7.55f, 6.0f), 270, new Vector3(0.5f, 0.9f, 0.75f), C(7, 6));
-            var sink = Place("Sink", new[] { "bathroomSink", "bathroomSinkSquare" }, new Vector2(5.45f, 6.1f), 90, new Vector3(0.7f, 1.0f, 0.55f), new[] { C(5, 6) }, new Vector2(6.3f, 6.1f), 270);
-            sink.Add("Wash up", NeedKind.Hygiene, 0.35f, 5, PetPose.Bathe, "Squeaky clean!");
-            Decor(new[] { "rugRectangle", "rugDoormat" }, new Vector2(6.3f, 7.0f), 90, new Vector3(1.0f, 0.03f, 0.6f));
-
+            P("bathMat", 6, 7);
+            P("tub", 5, 8, 2);
+            P("toilet", 7, 6, 3);
+            P("bathSink", 5, 6, 1);
+            P("changingTable", 7, 8, 2);
             // Playroom
-            var bear = Place("Teddy bear", new[] { "bear", "teddyBear" }, new Vector2(10.9f, 8.3f), 200, new Vector3(0.6f, 0.7f, 0.5f), new[] { C(10, 8) }, new Vector2(10.4f, 7.4f), 20);
-            bear.Add("Play with teddy", NeedKind.Fun, 0.6f, 8, PetPose.Play, "Best friends!")
-                .Add("Hug teddy", NeedKind.Social, 0.35f, 6, PetPose.Sit, "Hug!");
-            var radio = Place("Radio", new[] { "radio" }, new Vector2(8.45f, 8.5f), 135, new Vector3(0.5f, 0.45f, 0.35f), new[] { C(8, 8) }, new Vector2(9.2f, 7.7f), 315);
-            radio.Add("Dance", NeedKind.Fun, 0.55f, 9, PetPose.Dance, "This is my jam!");
-            var cushion = Place("Pet cushion", new[] { "petBed", "cushion" }, new Vector2(11.2f, 6.0f), 0, new Vector3(1.0f, 0.3f, 1.0f), new[] { C(11, 5), C(11, 6) }, new Vector2(10.2f, 6.0f), 90);
-            cushion.Add("Curl up", NeedKind.Comfort, 0.7f, 9, PetPose.Sleep, "Mmm, my spot.")
-                   .Add("Nap", NeedKind.Energy, 0.5f, 10, PetPose.Sleep, "Zzz...");
-            cushion.OnPoint = new Vector3(11.2f, 0.18f, 6.0f);
-            if (Catalog.Find("petBed", "cushion") == null) PetBed(cushion.transform);
-            Decor(new[] { "rugRound", "rugRounded" }, new Vector2(10.0f, 7.0f), 0, new Vector3(2.4f, 0.03f, 2.4f));
-            Decor(new[] { "books", "bookcaseOpenLow" }, new Vector2(9.5f, 8.6f), 0, new Vector3(0.9f, 0.9f, 0.4f), C(9, 8));
-
-            BuildLot();
+            P("playRug", 9, 6);
+            P("teddy", 10, 8, 2);
+            P("radio", 8, 8, 2);
+            P("cushion", 11, 5, 3);
+            P("bookshelfLow", 9, 8, 2);
+            P("toyBlocks", 9, 6);
         }
 
-        void FoodBowl(Transform holder)
+        // ---------- Saving ----------
+
+        [System.Serializable]
+        class SavedItem { public string id; public int x, z, r; }
+
+        [System.Serializable]
+        class SaveData { public List<SavedItem> items = new List<SavedItem>(); public List<string> rooms = new List<string>(); }
+
+        SaveData LoadSave()
         {
-            foreach (Transform child in holder) Destroy(child.gameObject);
-            Shapes.Cylinder(holder, new Vector3(0, 0.06f, 0), new Vector3(0.5f, 0.06f, 0.5f), Shapes.Mat(Shapes.Hex("#FF7FA6"), 0.6f), "Bowl");
-            Shapes.Cylinder(holder, new Vector3(0, 0.11f, 0), new Vector3(0.4f, 0.02f, 0.4f), Shapes.Mat(Shapes.Hex("#C98A4B"), 0.2f), "Kibble");
+            var json = PlayerPrefs.GetString(SaveKey, "");
+            if (string.IsNullOrEmpty(json)) return null;
+            try { return JsonUtility.FromJson<SaveData>(json); }
+            catch (System.Exception) { return null; }
         }
 
-        void PetBed(Transform holder)
+        public void Save()
         {
-            foreach (Transform child in holder) Destroy(child.gameObject);
-            var ring = Shapes.Cylinder(holder, new Vector3(0, 0.1f, 0), new Vector3(1.0f, 0.1f, 1.0f), Shapes.Mat(Shapes.Hex("#B9A4FF"), 0.15f), "Ring");
-            Shapes.Cylinder(holder, new Vector3(0, 0.16f, 0), new Vector3(0.8f, 0.05f, 0.8f), Shapes.Mat(Shapes.Hex("#FFF3E6"), 0.1f), "Pillow");
+            var data = new SaveData();
+            foreach (var p in Placed) data.items.Add(new SavedItem { id = p.Item.Id, x = p.Anchor.x, z = p.Anchor.y, r = p.Rot });
+            foreach (var e in Expansions) if (e.Owned) data.rooms.Add(e.Id);
+            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+            PlayerPrefs.Save();
         }
+    }
 
-        void BuildLot()
-        {
-            var grass = Shapes.RoundedBox(transform, new Vector3(6, -0.16f, 4.5f), new Vector3(30, 0.2f, 26), Palette.Grass, "Lawn", true, 0.05f);
-            grass.layer = Layers.Floor;
-            // A stone path to the front door.
-            for (int i = 0; i < 5; i++)
-                Shapes.RoundedBox(transform, new Vector3(3.5f + Mathf.Sin(i * 1.3f) * 0.12f, -0.04f, -1.0f - i * 0.9f), new Vector3(0.8f, 0.06f, 0.6f), Palette.Stone, "Stepping stone", false, 0.08f);
-            // Hedges and round trees around the lot.
-            var leaf = Palette.Leaf;
-            var trunk = Shapes.Mat(Shapes.Hex("#8A6142"), 0.2f);
-            Vector2[] trees = { new Vector2(-2.5f, -2f), new Vector2(14.5f, -1.5f), new Vector2(-3f, 9f), new Vector2(15f, 10f), new Vector2(9f, -4f) };
-            foreach (var t in trees)
-            {
-                Shapes.Cylinder(transform, new Vector3(t.x, 0.8f, t.y), new Vector3(0.3f, 0.8f, 0.3f), trunk, "Trunk");
-                Shapes.Ball(transform, new Vector3(t.x, 2.3f, t.y), 2.2f, leaf, "Crown");
-                Shapes.Ball(transform, new Vector3(t.x + 0.6f, 1.9f, t.y + 0.3f), 1.5f, leaf, "Crown");
-            }
-            for (int i = 0; i < 6; i++)
-            {
-                Shapes.RoundedBox(transform, new Vector3(-0.9f, 0.4f, 0.5f + i * 1.4f), new Vector3(0.7f, 0.8f, 1.2f), leaf, "Hedge", false, 0.3f);
-                Shapes.RoundedBox(transform, new Vector3(12.9f, 0.4f, 0.5f + i * 1.4f), new Vector3(0.7f, 0.8f, 1.2f), leaf, "Hedge", false, 0.3f);
-            }
-            Vector3[] flowers = { new Vector3(1, 0, -0.8f), new Vector3(2, 0, -0.9f), new Vector3(5, 0, -0.8f), new Vector3(6, 0, -0.9f), new Vector3(9, 0, -0.8f) };
-            var petals = new[] { "#FF8FB1", "#FFD36E", "#B9A4FF", "#FF9F5A", "#7FD1FF" };
-            for (int i = 0; i < flowers.Length; i++)
-            {
-                Shapes.Ball(transform, flowers[i] + Vector3.up * 0.22f, 0.32f, Shapes.Mat(Shapes.Hex(petals[i]), 0.4f), "Flower");
-                Shapes.Ball(transform, flowers[i] + new Vector3(0.25f, 0.15f, 0.1f), 0.28f, leaf, "Bush");
-            }
-        }
+    /// Marks a piece of furniture that was placed on the grid, so build mode can move or sell it.
+    public class PlacedItem : MonoBehaviour
+    {
+        public BuildItem Item;
+        public Vector2Int Anchor;
+        public int Rot;
+        public List<Vector2Int> Cells;
+        public Interactable Use;
     }
 
     public static class Layers
@@ -372,6 +520,7 @@ namespace PocketPet
         public static readonly Material TileCream = Shapes.Mat(Shapes.Hex("#F3E9DA"), 0.7f);
         public static readonly Material TileMint = Shapes.Mat(Shapes.Hex("#CFEFE3"), 0.75f);
         public static readonly Material CarpetLilac = Shapes.Mat(Shapes.Hex("#D9CCF2"), 0.05f);
+        public static readonly Material CarpetPink = Shapes.Mat(Shapes.Hex("#F6D3DF"), 0.05f);
         public static readonly Material WallInner = Shapes.Mat(Shapes.Hex("#FBF4EC"), 0.15f);
         public static readonly Material WallOuter = Shapes.Mat(Shapes.Hex("#F6E3D3"), 0.1f);
         public static readonly Material Trim = Shapes.Mat(Shapes.Hex("#FFFFFF"), 0.5f);
