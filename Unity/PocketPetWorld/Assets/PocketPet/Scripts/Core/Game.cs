@@ -109,7 +109,7 @@ namespace PocketPet
             yield return new WaitForSeconds(4f);
             var poses = new (string name, Vector3 focus, float yaw, float pitch, float distance)[]
             {
-                ("1-house", house.Center, 35, 52, 13.5f),
+                ("1-house", house.Center, 35, 55, 21f),
                 ("2-living", new Vector3(3, 0, 2.5f), 30, 45, 7.5f),
                 ("3-bedroom", new Vector3(2.5f, 0, 7), 40, 50, 7f),
                 ("4-kitchen", new Vector3(9.5f, 0, 2.5f), 320, 48, 7.5f),
