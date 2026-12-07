@@ -55,6 +55,30 @@ namespace PocketPet
             build.Toast += hud.ShowToast;
             hud.BuildPressed += () => build.SetActive(true);
             hud.GoPressed += Go;
+            hud.WalkToggled += on =>
+            {
+                pet.Driving = on;
+                pet.Drive(Vector3.zero);
+                rig.Walker = pet;
+                rig.Mode = on ? CameraRig.View.Behind : CameraRig.View.Overview;
+                rig.IgnoreFinger = -99;
+                house.WalkTarget = on ? pet.transform : null;
+                house.WalkEyes = false;
+                SetPetVisible(true);
+                hud.SetViewLabel(false);
+                if (on) { rig.Yaw = pet.transform.eulerAngles.y; rig.LookPitch = 14; }
+                else { rig.FollowTarget = pet.transform; rig.Distance = 9; rig.Pitch = 55; hud.SetUse(null); }
+            };
+            hud.ViewToggled += () =>
+            {
+                bool eyes = rig.Mode != CameraRig.View.Eyes;
+                rig.Mode = eyes ? CameraRig.View.Eyes : CameraRig.View.Behind;
+                rig.LookPitch = eyes ? 4 : 14;
+                house.WalkEyes = eyes;
+                SetPetVisible(!eyes);
+                hud.SetViewLabel(eyes);
+            };
+            hud.UsePressed += () => { if (nearby != null) ShowItemRing(nearby); };
             pet.Finished += a => pet.Body.Bounce();
             pet.LeveledUp += (level, newStage) =>
             {
@@ -149,6 +173,7 @@ namespace PocketPet
 
         void Update()
         {
+            if (hud.Walking) UpdateWalking();
             noteClock -= Time.deltaTime;
             if (noteClock <= 0)
             {
@@ -212,6 +237,39 @@ namespace PocketPet
             };
         }
 
+        Interactable nearby;
+
+        void SetPetVisible(bool on)
+        {
+            foreach (var r in pet.Body.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
+        }
+
+        /// While walking: steer with the stick, and offer to use whatever is close.
+        void UpdateWalking()
+        {
+            var v = hud.Stick.Value;
+            rig.IgnoreFinger = hud.Stick.Finger;
+            var dir = Quaternion.Euler(0, rig.Yaw, 0) * new Vector3(v.x, 0, v.y);
+            pet.Drive(dir);
+            Interactable best = null;
+            float bestDistance = 2.0f;
+            foreach (var item in house.Objects)
+            {
+                if (item == null) continue;
+                float d = Vector3.Distance(pet.transform.position, item.UsePoint);
+                float d2 = Vector3.Distance(pet.transform.position, item.FacePoint);
+                float near = Mathf.Min(d, d2 * 0.8f);
+                if (near < bestDistance) { bestDistance = near; best = item; }
+            }
+            nearby = best;
+            if (best != null)
+            {
+                var bed = garden.Beds.Find(b => b.Spot == best);
+                if (bed != null) garden.PrepareActions(bed);
+            }
+            hud.SetUse(best != null && best.Actions.Count > 0 ? best.Title : null);
+        }
+
         void Order(Interactable item, PetAction action)
         {
             if (!action.Fits(pet.Stage))
@@ -248,9 +306,22 @@ namespace PocketPet
             }
 
             var item = hit.collider.GetComponentInParent<Interactable>();
-            var bed = item != null ? garden.Beds.Find(b => b.Spot == item) : null;
+            if (item != null && ShowItemRing(item)) return;
+
+            if (hud.Walking) return;
+            var cell = HouseGrid.ToCell(hit.point);
+            if (house.Grid.IsFloor(cell))
+            {
+                pet.WalkTo(hit.point);
+                TapMarker.Show(hit.point);
+            }
+        }
+
+        bool ShowItemRing(Interactable item)
+        {
+            var bed = garden.Beds.Find(b => b.Spot == item);
             if (bed != null) garden.PrepareActions(bed);
-            if (item != null && item.Actions.Count > 0)
+            if (item.Actions.Count > 0)
             {
                 var options = new List<(string, Color, System.Action)>();
                 foreach (var action in item.Actions)
@@ -261,17 +332,11 @@ namespace PocketPet
                     string label = action.Label + (action.Cost > 0 ? "  -" + action.Cost : action.Reward > 0 ? "  +" + action.Reward : "") + (action.MinStage > pet.Stage ? " (later)" : "");
                     options.Add((label, Needs.Tint(action.Need), () => Order(item, chosen)));
                 }
-                if (options.Count == 0) { hud.ShowToast(pet.Name + " has outgrown that."); return; }
+                if (options.Count == 0) { hud.ShowToast(pet.Name + " has outgrown that."); return true; }
                 hud.OpenRing(item.transform.position + Vector3.up * 0.8f, item.Title, options);
-                return;
+                return true;
             }
-
-            var cell = HouseGrid.ToCell(hit.point);
-            if (house.Grid.IsFloor(cell))
-            {
-                pet.WalkTo(hit.point);
-                TapMarker.Show(hit.point);
-            }
+            return false;
         }
 
         /// Used by the cloud build to take screenshots from a few angles without anyone touching the phone.
@@ -295,6 +360,8 @@ namespace PocketPet
                 ("11-night-snow", house.Center + new Vector3(-1, 0, -3), 25, 48, 17f),
                 ("12-outfit", pet.transform.position, 15, 30, 4.5f),
                 ("13-garden", new Vector3(10, 0, -3.2f), 0, 50, 9f),
+                ("14-walk", house.Center, 20, 14, 3f),
+                ("15-eyes", house.Center, 20, 4, 3f),
             };
             foreach (var pose in poses)
             {
@@ -308,6 +375,8 @@ namespace PocketPet
                 if (pose.name == "10-profile") { build.SetActive(false); hud.ToggleProfile(); }
                 if (pose.name == "11-night-snow") { hud.ToggleProfile(); day.HourOverride = 21.5f; day.SetWeather(Weather.Snow, -2); }
                 if (pose.name == "13-garden") { hud.ShowGoals(); }
+                if (pose.name == "14-walk") { hud.ToggleProfile(); pet.transform.position = new Vector3(4.5f, 0, 3.2f); hud.SetWalking(true); rig.Yaw = 200; }
+                if (pose.name == "15-eyes") { hud.PressView(); rig.Yaw = 200; }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.

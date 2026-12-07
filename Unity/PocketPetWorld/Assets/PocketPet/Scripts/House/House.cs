@@ -54,6 +54,9 @@ namespace PocketPet
         Transform wallRoot, furnitureRoot;
         Camera cam;
         public bool ShowAllCut;   // build mode drops every wall so you can see the whole floor
+        /// In the close walking views: only drop walls between the camera and the pet (or none in first person).
+        public Transform WalkTarget;
+        public bool WalkEyes;
 
         const float WallHeight = 2.6f;
         const float WallThickness = 0.14f;
@@ -275,6 +278,19 @@ namespace PocketPet
                 // Drop a wall when the room behind it (away from the camera) would be hidden.
                 var far = Vector3.Dot(HouseGrid.ToWorld(wall.A) - wall.Center, forward) > 0 ? wall.A : wall.B;
                 bool cut = ShowAllCut || RoomOf(far) != 0;
+                if (WalkTarget != null && !ShowAllCut)
+                {
+                    cut = false;
+                    if (!WalkEyes)
+                    {
+                        // Is this wall in the way, between the camera and the pet?
+                        var a = cam.transform.position; a.y = 0;
+                        var b = WalkTarget.position; b.y = 0;
+                        var ab = b - a;
+                        float t = Mathf.Clamp01(Vector3.Dot(wall.Center - a, ab) / Mathf.Max(ab.sqrMagnitude, 0.001f));
+                        cut = t > 0.02f && t < 0.98f && (a + ab * t - wall.Center).magnitude < 0.9f;
+                    }
+                }
                 float target = cut ? CutHeight / WallHeight : 1;
                 wall.Shown = Mathf.MoveTowards(wall.Shown, target, Time.deltaTime * 3f);
                 wall.Holder.localScale = new Vector3(1, wall.Shown, 1);

@@ -10,6 +10,11 @@ namespace PocketPet
         public Vector3 Focus;
         public float Yaw = 35, Pitch = 55, Distance = 19f;
         public Transform FollowTarget;
+        public enum View { Overview, Behind, Eyes }
+        public View Mode = View.Overview;
+        public Pet Walker;                     // the pet the close views follow
+        public int IgnoreFinger = -99;         // the finger on the joystick
+        public float LookPitch = 14;
         public Rect Bounds = new Rect(-10, -20, 46, 38);
 
         Vector3 focusSmooth;
@@ -52,6 +57,7 @@ namespace PocketPet
         public void HandleGestures(bool overUi)
         {
             Dragged = false;
+            if (Mode != View.Overview) { HandleLook(); return; }
             if (Input.touchCount >= 2)
             {
                 var a = Input.GetTouch(0);
@@ -111,6 +117,36 @@ namespace PocketPet
             }
         }
 
+        int lookFinger = -1;
+        Vector2 lookLast;
+
+        /// In the close views, a finger dragged anywhere but the joystick turns the camera.
+        void HandleLook()
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.fingerId == IgnoreFinger) continue;
+                if (t.phase == TouchPhase.Began && lookFinger < 0)
+                {
+                    if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(t.fingerId)) continue;
+                    lookFinger = t.fingerId; lookLast = t.position; downAt = t.position; continue;
+                }
+                if (t.fingerId != lookFinger) continue;
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) { lookFinger = -1; Dragged = (t.position - downAt).magnitude > 12; continue; }
+                var d = t.position - lookLast;
+                lookLast = t.position;
+                Yaw += d.x * 0.22f;
+                LookPitch = Mathf.Clamp(LookPitch - d.y * 0.12f, -10, 50);
+                if ((t.position - downAt).magnitude > 12) Dragged = true;
+            }
+            if (Input.touchCount == 0 && Input.GetMouseButton(0))
+            {
+                // Editor: drag with the mouse to look around.
+                Yaw += Input.GetAxis("Mouse X") * 3;
+            }
+        }
+
         public bool IsTap(Vector2 position) => (position - downAt).magnitude <= Screen.dpi * 0.08f + 6;
 
         public void LookAt(Vector3 point, float distance = -1)
@@ -123,6 +159,8 @@ namespace PocketPet
 
         void Apply(bool snap)
         {
+            if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
+            if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
             if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 2.5f);
             float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 8);
             focusSmooth = Vector3.Lerp(focusSmooth, Focus, k);
@@ -133,6 +171,32 @@ namespace PocketPet
             float zoomTilt = Mathf.InverseLerp(MaxDistance, MinDistance, distanceSmooth) * 10;
             var rotation = Quaternion.Euler(pitchSmooth - zoomTilt, yawSmooth, 0);
             Cam.transform.position = focusSmooth + Vector3.up * 0.4f - rotation * Vector3.forward * distanceSmooth;
+            Cam.transform.rotation = rotation;
+        }
+
+        void ApplyClose(bool snap)
+        {
+            float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 10);
+            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
+            pitchSmooth = Mathf.Lerp(pitchSmooth, LookPitch, k);
+            var pet = Walker.transform.position;
+            float h = Walker.HeadHeight;
+            var rotation = Quaternion.Euler(pitchSmooth, yawSmooth, 0);
+            Cam.nearClipPlane = 0.05f;
+            Vector3 position;
+            if (Mode == View.Eyes)
+            {
+                position = pet + Vector3.up * (h * 0.85f) + Quaternion.Euler(0, yawSmooth, 0) * Vector3.forward * (0.25f * h);
+            }
+            else
+            {
+                var focus = pet + Vector3.up * (h * 0.7f);
+                position = focus - rotation * Vector3.forward * Mathf.Lerp(2.4f, 3.6f, h);
+                if (position.y < 0.25f) position.y = 0.25f;
+            }
+            focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
+            Focus = pet;
+            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-Time.deltaTime * 14));
             Cam.transform.rotation = rotation;
         }
     }

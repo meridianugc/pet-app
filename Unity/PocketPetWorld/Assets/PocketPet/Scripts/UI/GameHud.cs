@@ -22,6 +22,13 @@ namespace PocketPet
         RectTransform toast, mapPanel, rightColumn, bricksChip, profile, letterButton, wishChip;
         Text wishText;
         public event Action LetterPressed;
+        public event Action<bool> WalkToggled;
+        public event Action ViewToggled;
+        public event Action UsePressed;
+        public Joystick Stick { get; private set; }
+        public bool Walking { get; private set; }
+        RectTransform walkUi, useButton;
+        Text useText, viewText;
         readonly Queue<string> toasts = new Queue<string>();
         float toastUntil;
         Image moodDot;
@@ -134,7 +141,10 @@ namespace PocketPet
             letterButton.gameObject.SetActive(false);
 
             rightColumn = Ui.Rect("Buttons", safe);
-            Ui.Place(rightColumn, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -10), new Vector2(110, 160));
+            Ui.Place(rightColumn, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -10), new Vector2(110, 210));
+            var walk = Ui.Button("Walk", rightColumn, "Walk", Shapes.Hex("#FF9F5A"), Color.white, 15, () => SetWalking(true));
+            Ui.Place((RectTransform)walk.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, -156), new Vector2(110, 44));
+            BuildWalkUi();
             var follow = Ui.Button("Follow", rightColumn, "Find " + pet.Name, Ui.Card, Ui.Accent, 14, () => FollowPressed?.Invoke());
             Ui.Place((RectTransform)follow.transform, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(110, 44));
             var build = Ui.Button("Build", rightColumn, "Build", Ui.Accent, Color.white, 15, () => BuildPressed?.Invoke());
@@ -181,6 +191,52 @@ namespace PocketPet
             bubbleText = Ui.Label("Text", bubble, "", 14, Ui.Ink, true);
             Ui.Stretch(bubbleText.rectTransform, 12, 12, 4, 4);
             bubble.gameObject.SetActive(false);
+        }
+
+        // ---------- Walking with the joystick ----------
+
+        void BuildWalkUi()
+        {
+            walkUi = Ui.Rect("WalkUi", safe);
+            Ui.Stretch(walkUi);
+            Stick = Joystick.Build(walkUi);
+            var done = Ui.Button("Done", walkUi, "Done", Ui.Card, Ui.Accent, 14, () => SetWalking(false));
+            Ui.Place((RectTransform)done.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -10), new Vector2(110, 44));
+            var view = Ui.Button("View", walkUi, "First person", Ui.Card, Ui.Ink, 13, () => ViewToggled?.Invoke());
+            Ui.Place((RectTransform)view.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -62), new Vector2(110, 40));
+            viewText = view.GetComponentInChildren<Text>();
+            var use = Ui.Button("Use", walkUi, "", Ui.Accent, Color.white, 15, () => UsePressed?.Invoke());
+            useButton = (RectTransform)use.transform;
+            Ui.Place(useButton, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-22, 56), new Vector2(150, 64));
+            useText = use.GetComponentInChildren<Text>();
+            useButton.gameObject.SetActive(false);
+            var hint = Ui.Label("Hint", walkUi, "Drag anywhere to look around", 12, new Color(1, 1, 1, 0.9f));
+            Ui.Place(hint.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(300, 20));
+            walkUi.gameObject.SetActive(false);
+        }
+
+        public void SetWalking(bool on)
+        {
+            if (Walking == on) return;
+            Walking = on;
+            walkUi.gameObject.SetActive(on);
+            needsPanel.gameObject.SetActive(!on);
+            rightColumn.gameObject.SetActive(!on);
+            if (profile != null) ToggleProfile();
+            if (mapPanel != null) ToggleMap();
+            CloseRing();
+            WalkToggled?.Invoke(on);
+        }
+
+        public void PressView() => ViewToggled?.Invoke();
+
+        public void SetViewLabel(bool eyes) => viewText.text = eyes ? "Behind view" : "First person";
+
+        /// Shows the Use button for whatever is close by, or hides it.
+        public void SetUse(string title)
+        {
+            useButton.gameObject.SetActive(title != null);
+            if (title != null) useText.text = title.Length > 16 ? title.Substring(0, 15) + "…" : title;
         }
 
         // ---------- Toasts ----------
@@ -606,7 +662,7 @@ namespace PocketPet
             xpFill.rectTransform.anchorMax = new Vector2(Mathf.Lerp(xpFill.rectTransform.anchorMax.x, Mathf.Max(0.04f, pet.Progress.XpFraction), Time.deltaTime * 5), 1);
             bricksText.text = pet.Progress.bricks.ToString();
             var firstWish = pet.Progress.wishes != null && pet.Progress.wishes.Count > 0 ? Goals.Kind(pet.Progress.wishes[0].id) : null;
-            wishChip.gameObject.SetActive(firstWish != null && rightColumn.gameObject.activeSelf);
+            wishChip.gameObject.SetActive(firstWish != null && rightColumn.gameObject.activeSelf && !Walking);
             if (firstWish != null) wishText.text = pet.Name + " " + firstWish.Text.Substring(0, 1).ToLowerInvariant() + firstWish.Text.Substring(1);
 
             if (toast.gameObject.activeSelf)
