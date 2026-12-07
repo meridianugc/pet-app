@@ -347,7 +347,7 @@ namespace PocketPet
             }
         }
 
-        RectTransform OpenSheet(string titleText, Color color, float height)
+        public RectTransform OpenSheet(string titleText, Color color, float height)
         {
             if (profile != null) ToggleProfile();
             if (mapPanel != null) ToggleMap();
