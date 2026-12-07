@@ -136,6 +136,16 @@ namespace PocketPet.EditorTools
             Save("Lit", "Universal Render Pipeline/Lit", m => { m.SetFloat("_Smoothness", 0.4f); });
             Save("Glow", "Universal Render Pipeline/Unlit", null);
             Save("Grass", "PocketPet/Grass", null);
+            Save("Leaf", "Universal Render Pipeline/Lit", m =>
+            {
+                // Leaf and flower cards: cut out of their texture and seen from both sides.
+                m.SetFloat("_AlphaClip", 1);
+                m.SetFloat("_Cutoff", 0.45f);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetFloat("_Cull", 0);
+                m.SetFloat("_Smoothness", 0.15f);
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+            });
             Save("Particle", "Universal Render Pipeline/Particles/Unlit", m =>
             {
                 // Soft additive sparkles.
