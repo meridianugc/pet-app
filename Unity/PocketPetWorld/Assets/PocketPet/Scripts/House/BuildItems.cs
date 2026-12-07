@@ -22,11 +22,27 @@ namespace PocketPet
         public string[] Topper;              // a second model set on top (a TV on its stand)
         public Vector3 TopperSize;
         public float TopperHeight;
+        public Color? Fabric;                // repaints the model's fabric
+        public Color? Wood;                  // repaints the model's wood
+        public int MinLevel;                 // unlocks when the pet reaches this level
+        public string Career;                // unlocks with a promotion in this career
+        public bool Seasonal;                // a holiday piece
+
+        // Small helpers so the long catalog stays readable.
+        public BuildItem Sit(float h) { SitHeight = h; return this; }
+        public BuildItem Act(Action<Interactable> a) { Actions = a; return this; }
+        public BuildItem Fab(string hex) { Fabric = Shapes.Hex(hex); Tint = Fabric.Value; return this; }
+        public BuildItem Lv(int level) { MinLevel = level; return this; }
+        public BuildItem Job(string career) { Career = career; return this; }
+        public BuildItem Top(string model, Vector3 size, float height) { Topper = new[] { model }; TopperSize = size; TopperHeight = height; return this; }
+        public BuildItem Flat() { Blocks = false; return this; }
+        public BuildItem Back(float push) { Push = push; return this; }
+        public BuildItem Std(Action<Transform> standIn) { StandIn = standIn; return this; }
     }
 
-    public static class BuildItems
+    public static partial class BuildItems
     {
-        public static readonly string[] Categories = { "Living", "Kitchen", "Bedroom", "Bath", "Play", "Study" };
+        public static readonly string[] Categories = { "Living", "Kitchen", "Bedroom", "Bath", "Play", "Study", "Decor", "Yard" };
         public static readonly List<BuildItem> All = new List<BuildItem>();
         static readonly Dictionary<string, BuildItem> byId = new Dictionary<string, BuildItem>();
 
@@ -184,6 +200,7 @@ namespace PocketPet
 
             Add(new BuildItem { Id = "playRug", Name = "Play mat", Category = "Play", Cost = 10, W = 2, D = 2, Size = new Vector3(2.0f, 0f, 2.0f), Blocks = false, Tint = C("#FFE3A3"),
                 Models = new[] { "rugRound", "rugRounded" } });
+            AddMore();
         }
 
         // ---------- Stand-ins: simple but tidy shapes until the art pack is in ----------
