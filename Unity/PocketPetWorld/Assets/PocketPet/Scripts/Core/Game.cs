@@ -19,6 +19,7 @@ namespace PocketPet
         BuildMode build;
         DayCycle day;
         Garden garden;
+        Shopping shopping;
         GiftBox gift;
         Notes.Note waitingNote;
         float noteClock;
@@ -43,7 +44,7 @@ namespace PocketPet
             world = Outdoors.Build(transform, house);
             GrassField.Build(transform, house, world.NoGrass);
             rig = CameraRig.Build(transform, house.Center + new Vector3(-0.5f, 0, -0.5f));
-            rig.Bounds = new Rect(-10, -20, 46, 38);
+            rig.Bounds = new Rect(-10, -20, 58, 38);
             house.SetCamera(rig.Cam);
             Lighting.Build(transform, rig.Cam);
             day = DayCycle.Build(transform, rig.Cam, house);
@@ -95,6 +96,7 @@ namespace PocketPet
             day.MayAskLocation = () => !shooting && pet.Progress.named && hud.IsCalm;
             gift = GiftBox.Spawn(house, pet);
             garden = Garden.Build(transform, house, pet);
+            shopping = Shopping.Build(transform, pet, hud, house);
             Goals.Refresh(pet.Progress);
             pet.Did += what =>
             {
@@ -108,6 +110,7 @@ namespace PocketPet
             };
             pet.FinishedAt += (item, action) =>
             {
+                if (shopping.Finish(item, action)) return;
                 if (item != null && Careers.IsJoin(action))
                 {
                     var job = Careers.Join(pet.Progress, item.Title);
@@ -239,12 +242,14 @@ namespace PocketPet
                     ("Peekaboo", Needs.Tint(NeedKind.Fun), () => pet.Affection("Peekaboo")),
                     ("Hug", Needs.Tint(NeedKind.Social), () => pet.Affection("Hug")),
                 };
-            return new List<(string, Color, System.Action)>
+            var list = new List<(string, Color, System.Action)>
             {
                 ("Pet", Needs.Tint(NeedKind.Social), () => pet.Affection("Pet")),
                 ("Tickle", Needs.Tint(NeedKind.Fun), () => pet.Affection("Tickle")),
                 ("Hug", Needs.Tint(NeedKind.Comfort), () => pet.Affection("Hug")),
             };
+            list.AddRange(shopping.ToyOptions());
+            return list;
         }
 
         Interactable nearby;
@@ -366,6 +371,7 @@ namespace PocketPet
         bool ShowItemRing(Interactable item)
         {
             Careers.Prepare(item, pet.Progress);
+            shopping.Prepare(item);
             var bed = garden.Beds.Find(b => b.Spot == item);
             if (bed != null) garden.PrepareActions(bed);
             if (item.Actions.Count > 0)
@@ -415,6 +421,13 @@ namespace PocketPet
                 ("19-backyard", new Vector3(6, 0, 12), 200, 48, 17f),
                 ("20-yard-catalog", new Vector3(6, 0, 12), 200, 55, 15f),
                 ("21-decor-catalog", house.Center, 35, 62, 18f),
+                ("22-market-aisle", new Vector3(23.5f, 0, -16), 160, 38, 8f),
+                ("23-market-shelf", new Vector3(23.5f, 0, -16), 160, 38, 8f),
+                ("24-market-wide", new Vector3(23, 0, -17), 180, 62, 14f),
+                ("25-cafe-counter", new Vector3(-6, 0, -16), 170, 40, 8f),
+                ("26-cafe-menu", new Vector3(-6, 0, -16), 170, 40, 8f),
+                ("27-toy-shop", new Vector3(3, 0, -16), 170, 45, 9f),
+                ("28-bench-treat", new Vector3(21.5f, 0, 0), 160, 28, 5f),
             };
             foreach (var pose in poses)
             {
@@ -444,6 +457,42 @@ namespace PocketPet
                 }
                 if (pose.name == "20-yard-catalog") { build.SetActive(true); build.PickTab("Yard"); rig.Pitch = pose.pitch; }
                 if (pose.name == "21-decor-catalog") { build.PickTab("Living"); }
+                if (pose.name == "22-market-aisle")
+                {
+                    build.SetActive(false);
+                    var market = Store.All.Find(st => st.UsesCart && st.Title == "Market");
+                    pet.Progress.bricks = Mathf.Max(pet.Progress.bricks, 400);
+                    pet.transform.position = new Vector3(23.5f, 0, -15.5f);
+                    pet.transform.rotation = Quaternion.Euler(0, 180, 0);
+                    if (market != null) { Cart.Store = market; for (int k = 0; k < 5 && k < market.Items.Count; k++) Cart.Add(market.Items[k * 3 % market.Items.Count].Id, 1); }
+                }
+                if (pose.name == "23-market-shelf")
+                {
+                    var market = Store.All.Find(st => st.Title == "Market");
+                    if (market != null) shopping.OpenSheet(market, StoreSheet.Mode.Shelf, "Produce");
+                }
+                if (pose.name == "24-market-wide") { shopping.Sheet?.Dismiss(); }
+                if (pose.name == "25-cafe-counter")
+                {
+                    var market = Store.All.Find(st => st.Title == "Market");
+                    if (market != null) shopping.OpenSheet(market, StoreSheet.Mode.Checkout, null);
+                    if (market != null) { shopping.Sheet?.Dismiss(); shopping.Pay(market); }
+                    pet.transform.position = new Vector3(-6, 0, -16.5f);
+                    pet.transform.rotation = Quaternion.Euler(0, 180, 0);
+                }
+                if (pose.name == "26-cafe-menu")
+                {
+                    var cafe = Store.All.Find(st => st.Title == "Cafe");
+                    if (cafe != null) { Cart.Store = cafe; Cart.Add(cafe.Items[0].Id, 1); Cart.Add(cafe.Items[Mathf.Min(8, cafe.Items.Count - 1)].Id, 1); shopping.OpenSheet(cafe, StoreSheet.Mode.Menu, null); }
+                }
+                if (pose.name == "27-toy-shop")
+                {
+                    var cafe = Store.All.Find(st => st.Title == "Cafe");
+                    shopping.Sheet?.Dismiss();
+                    if (cafe != null) shopping.Pay(cafe);
+                    pet.transform.position = new Vector3(3, 0, -15.5f);
+                }
+                if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
                 yield return new WaitForSeconds(2.5f);
