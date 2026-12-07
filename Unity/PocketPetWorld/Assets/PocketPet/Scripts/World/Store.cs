@@ -182,6 +182,16 @@ namespace PocketPet
         void Block(int x, int z) => house.Grid.Block(new Vector2Int(x, z));
 
         /// A shelf unit packed with goods: several tiers, each lined with little products.
+        static readonly System.Collections.Generic.Dictionary<string, string> FoodModels = new System.Collections.Generic.Dictionary<string, string>
+        {
+            { "apples", "apple" }, { "bananas", "banana" }, { "berries", "strawberry" }, { "carrots", "carrot" },
+            { "bread", "loaf" }, { "bagels", "bread" }, { "cupcakes", "cupcake" }, { "pasta", "bag" },
+            { "soup", "can" }, { "honey", "honey" }, { "gummies", "candy-bar" }, { "popcorn", "bowl-cereal" },
+            { "kibble", "bag" }, { "biscuits", "cookie-chocolate" }, { "juice", "soda-bottle" }, { "lemonade", "soda-bottle" },
+            { "milk", "carton" }, { "cheese", "cheese" }, { "yogurt", "ice-cream-cup" }, { "eggs", "egg" },
+            { "icecream", "ice-cream-cup" }, { "pizza", "pizza-box" }, { "candycane", "lollypop" }, { "crackers", "chocolate" },
+        };
+
         void StockedShelf(Vector3 center, float length, float depth, int tiers, bool alongZ, bool twoSided, string[] palette, System.Random rng, string kind, string section = null)
         {
             var t = transform;
@@ -238,6 +248,13 @@ namespace PocketPet
                             default:
                                 unit = Shapes.Ball(t, p + Vector3.up * w * 0.5f, w, M(hex, 0.35f), "Round");
                                 break;
+                        }
+                        if (good != null && FoodModels.TryGetValue(good.Id, out var modelName) && Catalog.Find(modelName) != null)
+                        {
+                            // A real food model in place of the plain shape.
+                            Destroy(unit);
+                            float yaw = alongZ ? (side > 0 ? 90 : 270) : (side > 0 ? 0 : 180);
+                            unit = Catalog.Spawn(t, new[] { modelName }, p, yaw + rng.Next(-12, 12), new Vector3(w + 0.02f, hh + 0.04f, w + 0.02f), true, good.Name);
                         }
                         if (good != null) ShelfProduct.Tag(unit, this, good);
                         pos += w + 0.03f;
@@ -528,7 +545,13 @@ namespace PocketPet
             p.Store = store;
             p.Item = item;
             var box = unit.AddComponent<BoxCollider>();
-            box.size = Vector3.one * 1.3f;   // a little bigger than the product, easier to tap
+            if (unit.GetComponent<MeshFilter>() != null) box.size = Vector3.one * 1.3f;   // a little bigger than the product, easier to tap
+            else
+            {
+                var b = Catalog.LocalBounds(unit.transform, unit.transform);
+                box.center = b.center;
+                box.size = b.size * 1.3f + Vector3.one * 0.02f;
+            }
         }
     }
 }

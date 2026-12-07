@@ -173,8 +173,7 @@ namespace PocketPet
             Weather = weather;
             Temperature = temperature;
             Apply(false);
-            if (Weather == Weather.Snow && Themes.Current.Seasonal) { Palette.Grass.SetColor("_BaseColor", Shapes.Hex("#E8F0F2")); GrassField.SetColor(Shapes.Hex("#DCE8E4")); }
-            else ApplySeason();
+            ApplySeason();
             if (!changed) return;
             switch (weather)
             {
@@ -229,8 +228,7 @@ namespace PocketPet
         /// Re-applies colors after the world theme changes.
         public void RefreshLook()
         {
-            if (Weather == Weather.Snow && Themes.Current.Seasonal) { Shapes.SetColor(Palette.Grass, Shapes.Hex("#E8F0F2")); GrassField.SetColor(Shapes.Hex("#DCE8E4")); }
-            else ApplySeason();
+            ApplySeason();
             Apply(true);
         }
 
@@ -239,9 +237,7 @@ namespace PocketPet
             var theme = Themes.Current;
             if (!theme.Seasonal)
             {
-                Shapes.SetColor(Palette.Grass, Shapes.Hex(theme.Ground));
-                GrassField.SetColor(Shapes.Hex(theme.Grass));
-                Shapes.SetColor(Palette.Leaf, Shapes.Hex(theme.Leaf));
+                Surfaces.SetBase(Shapes.Hex(theme.Ground), Shapes.Hex(theme.Grass), Shapes.Hex(theme.Leaf), theme.Id == "blossom" ? Shapes.Hex("#FFB3CF") : Color.white);
                 return;
             }
             Color grass = Shapes.Hex("#8CCB6A"), leaf = Shapes.Hex("#5FAE5A");
@@ -251,9 +247,7 @@ namespace PocketPet
                 case Season.Spring: grass = Shapes.Hex("#93D474"); leaf = Shapes.Hex("#77C46A"); break;
                 case Season.Autumn: grass = Shapes.Hex("#A8BE6A"); leaf = Shapes.Hex("#E08A3C"); break;
             }
-            Shapes.SetColor(Palette.Grass, grass);
-            GrassField.SetColor(grass);
-            Shapes.SetColor(Palette.Leaf, leaf);
+            Surfaces.SetBase(grass, grass, leaf, Season == Season.Autumn ? Shapes.Hex("#F0A050") : Season == Season.Winter ? Shapes.Hex("#C9D8CC") : Color.white);
         }
 
         void Decorate(DateTime now)

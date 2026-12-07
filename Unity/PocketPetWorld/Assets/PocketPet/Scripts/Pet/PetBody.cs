@@ -12,6 +12,7 @@ namespace PocketPet
     {
         public Transform Model { get; private set; }
         public float Height { get; private set; } = 0.8f;
+        public bool IsModel { get; private set; }
         public Transform HeadAnchor { get; private set; }
         GameObject worn;
 
@@ -78,9 +79,7 @@ namespace PocketPet
                 BuildStandIn();
             }
             foreach (var t in GetComponentsInChildren<Transform>()) t.gameObject.layer = layer;
-            if (prefab != null && furHex != "#F2B57A")
-                foreach (var r in GetComponentsInChildren<Renderer>())
-                    foreach (var m in r.materials) m.color = Color.Lerp(m.color, Shapes.Hex(furHex), 0.55f);
+            IsModel = prefab != null;
             var collider = gameObject.AddComponent<CapsuleCollider>();
             collider.center = new Vector3(0, Height * 0.5f, 0);
             collider.height = Height;
@@ -99,7 +98,14 @@ namespace PocketPet
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
             // Clips come from the same model file; the build script copies them into Resources.
-            var clips = new List<AnimationClip>(Resources.LoadAll<AnimationClip>("Packs"));
+            // Clips that ship inside this model's own file come first.
+            var clips = new List<AnimationClip>();
+            foreach (var folder in new[] { "Packs/Animals/", "Packs/" })
+            {
+                clips.AddRange(Resources.LoadAll<AnimationClip>(folder + modelName));
+                if (clips.Count > 0) break;
+            }
+            if (clips.Count == 0) clips.AddRange(Resources.LoadAll<AnimationClip>("Packs"));
             var chosen = new AnimationClip[Slots.Length];
             for (int s = 0; s < Slots.Length; s++)
             {

@@ -27,6 +27,14 @@ namespace PocketPet.EditorTools
             importer.importAnimation = true;
         }
 
+        void OnPreprocessTexture()
+        {
+            if (!InPacks) return;
+            var importer = (TextureImporter)assetImporter;
+            importer.alphaIsTransparency = true;
+            importer.maxTextureSize = 1024;
+        }
+
         void OnPreprocessAnimation()
         {
             if (!InPacks) return;
@@ -53,6 +61,17 @@ namespace PocketPet.EditorTools
             material.SetColor("_BaseColor", color);
             if (texture != null) material.SetTexture("_BaseMap", texture);
             material.SetFloat("_Smoothness", 0.35f);
+            // Leaves, flowers and grass cards are cut out of their textures, and seen from both sides.
+            string n = material.name.ToLowerInvariant();
+            if (texture != null && (n.Contains("lea") || n.Contains("flower") || n.Contains("grass") || n.Contains("petal") || n.Contains("fern") || n.Contains("clover") || n.Contains("plant") || n.Contains("bush")))
+            {
+                material.SetFloat("_AlphaClip", 1);
+                material.SetFloat("_Cutoff", 0.45f);
+                material.EnableKeyword("_ALPHATEST_ON");
+                material.SetFloat("_Cull", 0);
+                material.renderQueue = 2450;
+                material.SetFloat("_Smoothness", 0.15f);
+            }
         }
     }
 }

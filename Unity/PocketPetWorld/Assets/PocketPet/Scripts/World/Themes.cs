@@ -18,7 +18,7 @@ namespace PocketPet
         public static readonly List<Theme> All = new List<Theme>
         {
             new Theme { Id = "meadow", Name = "Green Meadow", About = "Rolling grass, leafy trees and real seasons.", Grass = "#8CCB6A", Ground = "#8CCB6A", Leaf = "#5FAE5A", Sky = "#BFE3F5", Wall = "#F6E3D3", Swatch = "#7DC066", Seasonal = true },
-            new Theme { Id = "snowy", Name = "Snowy Peaks", About = "A cozy mountain town with snow all year.", Grass = "#DCE8E4", Ground = "#EEF3F5", Leaf = "#3F7F5A", Sky = "#D6E4F0", Wall = "#E9D2BC", Swatch = "#CFE3F0", Fx = "snow" },
+            new Theme { Id = "snowy", Name = "Snowy Peaks", About = "A cozy mountain town with snow all year.", Grass = "#A9C79B", Ground = "#9FBF8F", Leaf = "#3F7F5A", Sky = "#D6E4F0", Wall = "#E9D2BC", Swatch = "#CFE3F0", Fx = "snow" },
             new Theme { Id = "beach", Name = "Sunny Beach", About = "Warm sand, palm trees and ocean breezes.", Grass = "#B9CF7A", Ground = "#EBD9A8", Leaf = "#3FA66A", Sky = "#94D6F5", Wall = "#FFF4E2", Swatch = "#F2D49B" },
             new Theme { Id = "blossom", Name = "Blossom Village", About = "Pink cherry trees and drifting petals.", Grass = "#9BD77E", Ground = "#9BD77E", Leaf = "#F7B6CF", Sky = "#F3DCEB", Wall = "#FFF1F5", Swatch = "#F7B6CF", Fx = "petals" },
         };

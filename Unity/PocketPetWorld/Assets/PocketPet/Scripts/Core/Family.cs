@@ -148,7 +148,7 @@ namespace PocketPet
             var go = new GameObject("Little one");
             go.transform.SetParent(transform, false);
             go.transform.position = pet.transform.position - pet.transform.forward * 1.2f;
-            kidBody = PetBody.Build(go.transform, new[] { "LittleOne" }, 0.5f, baby.Fur, baby.Belly, 0);
+            kidBody = PetBody.Build(go.transform, new[] { baby.Species == "pup" ? "ShibaInu" : "LittleOne" }, 0.5f, baby.Fur, baby.Belly, 0);
             Resize();
             var collider = go.AddComponent<BoxCollider>();
             collider.center = new Vector3(0, 0.3f, 0);
