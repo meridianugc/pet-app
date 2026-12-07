@@ -21,6 +21,26 @@ namespace PocketPet
         RectTransform panel, grid, placeBar, tabsRow;
         Text bricksText, placeTitle;
         readonly List<Image> tabs = new List<Image>();
+        ScrollRect itemScroll;
+
+        static List<string> TabNames() => new List<string>(BuildItems.Categories) { "Rooms" };
+
+        /// Holiday pieces only show up around the holidays.
+        static bool InSeason(BuildItem item)
+        {
+            if (!item.Seasonal) return true;
+            int m = DateTime.Now.Month;
+            return m == 11 || m == 12 || m == 1;
+        }
+
+        public void PickTab(string name)
+        {
+            category = name;
+            if (name == "Yard") rig.LookAt(new Vector3(House.Yard.center.x, 0, House.Yard.center.y), 15f);
+            else if (Active) rig.LookAt(house.Center + new Vector3(0.5f, 0, -1.5f), 18f);
+            Refresh();
+            if (itemScroll != null) itemScroll.verticalNormalizedPosition = 1;
+        }
         string category = "Living";
 
         // The piece being placed.
@@ -64,22 +84,45 @@ namespace PocketPet
             var done = Ui.Button("Done", panel, "Done", Ui.Accent, Color.white, 15, () => SetActive(false));
             Ui.Place((RectTransform)done.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -6), new Vector2(84, 34));
 
-            tabsRow = Ui.Rect("Tabs", panel);
-            Ui.Place(tabsRow, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -46), new Vector2(350, 30));
-            var names = new List<string>(BuildItems.Categories) { "Rooms" };
+            // Tabs scroll sideways; the items below scroll up and down.
+            var tabView = Ui.Rect("TabView", panel);
+            Ui.Place(tabView, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -44), new Vector2(350, 32));
+            tabView.gameObject.AddComponent<RectMask2D>();
+            tabsRow = Ui.Rect("Tabs", tabView);
+            var names = TabNames();
+            tabsRow.anchorMin = tabsRow.anchorMax = new Vector2(0, 0.5f);
+            tabsRow.pivot = new Vector2(0, 0.5f);
+            tabsRow.anchoredPosition = Vector2.zero;
+            tabsRow.sizeDelta = new Vector2(names.Count * 66 + 4, 30);
+            var tabScroll = tabView.gameObject.AddComponent<ScrollRect>();
+            tabScroll.content = tabsRow;
+            tabScroll.horizontal = true;
+            tabScroll.vertical = false;
+            tabScroll.movementType = ScrollRect.MovementType.Clamped;
             for (int i = 0; i < names.Count; i++)
             {
                 string name = names[i];
-                var tab = Ui.Button(name, tabsRow, name, Color.white, Ui.Ink, 10, () => { category = name; Refresh(); });
+                var tab = Ui.Button(name, tabsRow, name, Color.white, Ui.Ink, 12, () => PickTab(name));
                 var tabLabel = tab.GetComponentInChildren<Text>();
                 Ui.Stretch(tabLabel.rectTransform, 1, 1, 2, 2);
                 tabLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-                Ui.Place((RectTransform)tab.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(i * 50.2f, 0), new Vector2(48, 28));
+                Ui.Place((RectTransform)tab.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(2 + i * 66, 0), new Vector2(62, 28));
                 tabs.Add(tab.GetComponent<Image>());
             }
 
-            grid = Ui.Rect("Items", panel);
-            Ui.Place(grid, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(350, 146));
+            var view = Ui.Rect("ItemView", panel);
+            Ui.Place(view, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(354, 150));
+            view.gameObject.AddComponent<RectMask2D>();
+            grid = Ui.Rect("Items", view);
+            grid.anchorMin = grid.anchorMax = new Vector2(0, 1);
+            grid.pivot = new Vector2(0, 1);
+            grid.anchoredPosition = Vector2.zero;
+            grid.sizeDelta = new Vector2(354, 150);
+            itemScroll = view.gameObject.AddComponent<ScrollRect>();
+            itemScroll.content = grid;
+            itemScroll.horizontal = false;
+            itemScroll.vertical = true;
+            itemScroll.movementType = ScrollRect.MovementType.Clamped;
 
             // The bar shown while placing a piece.
             var bar = Ui.Panel("PlaceBar", hud.Safe, Ui.Card);
@@ -129,7 +172,7 @@ namespace PocketPet
         void Refresh()
         {
             bricksText.text = pet.Progress.bricks.ToString();
-            var names = new List<string>(BuildItems.Categories) { "Rooms" };
+            var names = TabNames();
             for (int i = 0; i < tabs.Count; i++)
             {
                 bool selected = names[i] == category;
@@ -137,6 +180,7 @@ namespace PocketPet
                 tabs[i].GetComponentInChildren<Text>().color = selected ? Color.white : Ui.Ink;
             }
             foreach (Transform child in grid) Destroy(child.gameObject);
+            grid.sizeDelta = new Vector2(354, 150);
 
             if (category == "Rooms")
             {
@@ -154,22 +198,47 @@ namespace PocketPet
                 return;
             }
 
-            var items = BuildItems.All.FindAll(x => x.Category == category);
-            for (int i = 0; i < items.Count && i < 8; i++)
+            var items = BuildItems.All.FindAll(x => x.Category == category && InSeason(x));
+            // Things you can get now first, then the ones still locked.
+            items.Sort((a, b) =>
+            {
+                bool la = BuildItems.LockReason(a, pet.Progress) != null, lb = BuildItems.LockReason(b, pet.Progress) != null;
+                return la != lb ? (la ? 1 : -1) : 0;
+            });
+            int rows = (items.Count + 3) / 4;
+            grid.sizeDelta = new Vector2(354, Mathf.Max(150, rows * 74 + 4));
+            for (int i = 0; i < items.Count; i++)
             {
                 var item = items[i];
                 int col = i % 4, row = i / 4;
+                string locked = BuildItems.LockReason(item, pet.Progress);
                 bool afford = pet.Progress.bricks >= item.Cost;
-                var button = Ui.Button(item.Name, grid, "", Color.white, Ui.Ink, 11, () => StartPlacing(item));
+                var button = Ui.Button(item.Name, grid, "", locked != null ? new Color(0.94f, 0.93f, 0.96f) : Color.white, Ui.Ink, 11, () =>
+                {
+                    if (locked != null) { Toast?.Invoke(item.Name + " unlocks " + UnlockText(item)); return; }
+                    StartPlacing(item);
+                });
                 var rect = (RectTransform)button.transform;
-                Ui.Place(rect, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * 88, -row * 74), new Vector2(84, 68));
-                var swatch = Ui.Panel("Swatch", rect, item.Tint, true);
+                Ui.Place(rect, new Vector2(0, 1), new Vector2(0, 1), new Vector2(2 + col * 88, -2 - row * 74), new Vector2(84, 68));
+                var swatch = Ui.Panel("Swatch", rect, locked != null ? new Color(0.75f, 0.73f, 0.8f) : item.Tint, true);
                 Ui.Place(swatch.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(22, 22));
-                var name = Ui.Label("Name", rect, item.Name, 11, Ui.Ink, true);
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(80, 18));
-                var cost = Ui.Label("Cost", rect, item.Cost + " bricks", 11, afford ? Ui.InkSoft : Shapes.Hex("#E05A5A"));
-                Ui.Place(cost.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -46), new Vector2(80, 16));
+                if (item.Seasonal || !string.IsNullOrEmpty(item.Career))
+                {
+                    var star = Ui.Panel("Star", rect, item.Seasonal ? Shapes.Hex("#E46F5B") : Shapes.Hex("#FFD45C"), true);
+                    Ui.Place(star.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-6, -6), new Vector2(10, 10));
+                }
+                var name = Ui.Label("Name", rect, item.Name, 11, locked != null ? Ui.InkSoft : Ui.Ink, true);
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -32), new Vector2(80, 26));
+                var cost = Ui.Label("Cost", rect, locked != null ? "Locked: " + locked : item.Cost + " bricks", 10, locked != null ? Ui.Accent : afford ? Ui.InkSoft : Shapes.Hex("#E05A5A"), locked != null);
+                Ui.Place(cost.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(82, 14));
             }
+        }
+
+        string UnlockText(BuildItem item)
+        {
+            if (item.MinLevel > 0 && pet.Progress.level < item.MinLevel) return "when " + pet.Name + " reaches level " + item.MinLevel + ".";
+            var job = Careers.Get(item.Career);
+            return job != null ? "after " + pet.Name + "'s first promotion as a " + job.Name.ToLowerInvariant() + "." : "later.";
         }
 
         void BuyRoom(House.Expansion exp)

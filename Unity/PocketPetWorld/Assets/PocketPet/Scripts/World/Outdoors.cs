@@ -75,8 +75,8 @@ namespace PocketPet
             Tree(new Vector2(-5f, 6f), 1.2f);
             Tree(new Vector2(14.5f, -3.5f), 0.9f);
             Tree(new Vector2(-4f, 12f), 1f);
-            Tree(new Vector2(8f, 12f), 1.15f);
-            Tree(new Vector2(2f, 13f), 0.95f);
+            Tree(new Vector2(15.5f, 13f), 1.15f);
+            Tree(new Vector2(-2.5f, 16f), 0.95f);
             // Mailbox by the sidewalk.
             Shapes.Cylinder(transform, new Vector3(5.2f, 0.5f, -5.6f), new Vector3(0.08f, 0.5f, 0.08f), M("#8A6142"), "Post");
             Shapes.RoundedBox(transform, new Vector3(5.2f, 1.05f, -5.6f), new Vector3(0.3f, 0.28f, 0.5f), M("#7FA8FF", 0.5f), "Mailbox", false, 0.1f);

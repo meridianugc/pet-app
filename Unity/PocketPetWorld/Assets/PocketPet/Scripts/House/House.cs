@@ -338,12 +338,17 @@ namespace PocketPet
         }
 
         /// Whether the item fits here: every tile inside one room, nothing in the way, doorways kept clear.
+        /// The backyard behind the house, where yard pieces go.
+        public static readonly RectInt Yard = new RectInt(0, 10, 12, 5);
+
         public bool CanPlace(BuildItem item, Vector2Int anchor, int rot, PlacedItem ignore = null)
         {
             int room = -1;
+            bool yardItem = item.Category == "Yard";
             foreach (var c in Footprint(item, anchor, rot))
             {
                 int r = RoomOf(c);
+                if (yardItem) r = Yard.Contains(c) ? 99 : 0;
                 if (r == 0) return false;
                 if (room >= 0 && r != room) return false;
                 room = r;
@@ -374,6 +379,7 @@ namespace PocketPet
             {
                 // The art pack's models face -Z; ours face +Z, so turn them around.
                 go = Catalog.Spawn(parent, item.Models, position, yaw + 180, item.Size, true, item.Name);
+                BuildItems.Paint(go, item);
                 if (Catalog.Find(item.Models) == null)
                     foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Shapes.Mat(item.Tint, 0.3f);
                 else if (item.Topper != null && Catalog.Find(item.Topper) != null)

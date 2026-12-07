@@ -411,6 +411,9 @@ namespace PocketPet
                 ("16-town", new Vector3(22, 0, -12.5f), 195, 32, 19f),
                 ("17-chef-shift", house.Center, 35, 55, 21f),
                 ("18-music-shift", house.Center, 35, 55, 21f),
+                ("19-backyard", new Vector3(6, 0, 12), 200, 42, 13f),
+                ("20-yard-catalog", new Vector3(6, 0, 12), 200, 55, 15f),
+                ("21-decor-catalog", house.Center, 35, 62, 18f),
             };
             foreach (var pose in poses)
             {
@@ -428,6 +431,18 @@ namespace PocketPet
                 if (pose.name == "15-eyes") { hud.PressView(); rig.Yaw = 200; }
                 if (pose.name == "16-town") { hud.SetWalking(false); rig.FollowTarget = null; rig.Focus = pose.focus; rig.Yaw = pose.yaw; rig.Pitch = pose.pitch; rig.Distance = pose.distance; }
                 if (pose.name == "17-chef-shift") { pet.Progress.career = "chef"; pet.Progress.careerLevel = 2; OpenShift(); shift.Begin(); }
+                if (pose.name == "19-backyard")
+                {
+                    shift.Close();
+                    foreach (var (id, x, z, r) in new[] { ("swing", 0, 13, 2), ("pool", 4, 12, 0), ("petHouse", 7, 13, 2), ("trampoline", 9, 10, 0), ("gardenBench", 4, 10, 2), ("flowerPots", 3, 14, 0), ("lantern", 11, 14, 0), ("gnome", 0, 10, 0) })
+                    {
+                        var it = BuildItems.Get(id);
+                        if (it != null && house.CanPlace(it, new Vector2Int(x, z), r)) house.PlaceItem(it, new Vector2Int(x, z), r);
+                    }
+                    rig.FollowTarget = null;
+                }
+                if (pose.name == "20-yard-catalog") { build.SetActive(true); build.PickTab("Yard"); rig.Pitch = pose.pitch; }
+                if (pose.name == "21-decor-catalog") { build.PickTab("Living"); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
                 yield return new WaitForSeconds(2.5f);
