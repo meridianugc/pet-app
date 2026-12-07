@@ -490,6 +490,7 @@ namespace PocketPet
                 ("36-world-snowy", new Vector3(12, 0, 2), 30, 50, 26f),
                 ("37-world-beach", new Vector3(12, 0, 2), 30, 50, 26f),
                 ("38-world-blossom", new Vector3(12, 0, 2), 30, 50, 26f),
+                ("39-friends-tab", house.Center, 35, 55, 21f),
             };
             foreach (var pose in poses)
             {
@@ -598,6 +599,7 @@ namespace PocketPet
                 if (pose.name == "36-world-snowy") { hud.ToggleProfile(); themes.Apply(Themes.Get("snowy")); }
                 if (pose.name == "37-world-beach") themes.Apply(Themes.Get("beach"));
                 if (pose.name == "38-world-blossom") themes.Apply(Themes.Get("blossom"));
+                if (pose.name == "39-friends-tab") { themes.Apply(Themes.Get("meadow")); Friends.Of(pet.Progress, "pip").points = 34; Friends.Of(pet.Progress, "biscuit").points = 12; hud.ShowGoalsTab(2); }
                 if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
