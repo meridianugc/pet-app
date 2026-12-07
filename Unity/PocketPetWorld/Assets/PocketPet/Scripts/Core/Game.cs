@@ -114,6 +114,7 @@ namespace PocketPet
             reminders = Reminders.Build(transform, pet);
             Surfaces.Build(transform, pet, house, world);
             Juice.Build(transform, pet, hud, social);
+            work = Work.Build(transform, pet, hud, PayShift);
             Unlocks.Build(transform, pet, hud, world);
             Cozy.Build(transform, pet, hud, house, social, day);
             world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
@@ -149,6 +150,7 @@ namespace PocketPet
             };
             pet.FinishedAt += (item, action) =>
             {
+                if (work.Finish(item, action)) return;
                 if (shopping.Finish(item, action)) return;
                 if (social.Finish(item, action, OpenEvent)) return;
                 if (family.Finish(item, action)) return;
@@ -408,6 +410,7 @@ namespace PocketPet
         }
 
         ShiftGame shift;
+        Work work;
 
         /// A work shift: the mini-game, then the paycheck and maybe a promotion.
         void OpenEvent(TownEvents.Kind ev)
@@ -439,31 +442,34 @@ namespace PocketPet
             });
         }
 
+        /// The paycheck for a shift or a workday, and maybe a promotion.
+        string PayShift(Careers.Career job, int score)
+        {
+            var r = Careers.Finish(pet.Progress, score);
+            pet.AddBricks(r.Pay);
+            pet.Practice(job.Skill, 6 + score / 3f);
+            pet.First("shift", "First shift at work as a " + Careers.Title(pet.Progress).ToLowerInvariant());
+            string text = (r.Good ? "Great shift!" : "Shift done. Score " + Careers.GoodScore + " or more counts toward a promotion.") + "\n\nPaycheck: +" + r.Pay + " bricks";
+            if (r.Promoted)
+            {
+                text += "\n\nPROMOTED to " + r.NewTitle + "!";
+                pet.First("promo-" + job.Id + "-" + pet.Progress.careerLevel, "Promoted to " + r.NewTitle.ToLowerInvariant());
+            }
+            else if (pet.Progress.careerLevel < job.Titles.Length)
+                text += "\n\n" + pet.Progress.careerShifts + "/" + Careers.ShiftsPerPromotion + " great shifts to the next promotion";
+            pet.Grow(8 + score / 2);
+            pet.Save();
+            CheckDreams();
+            return text;
+        }
+
         void OpenShift()
         {
             var job = Careers.Current(pet.Progress);
             if (job == null || shift != null) return;
             hud.CloseRing();
             hud.SetPlayVisible(false);
-            shift = ShiftGame.Open(hud.transform, job, Careers.Title(pet.Progress), score =>
-            {
-                var r = Careers.Finish(pet.Progress, score);
-                pet.AddBricks(r.Pay);
-                pet.Practice(job.Skill, 6 + score / 3f);
-                pet.First("shift", "First shift at work as a " + Careers.Title(pet.Progress).ToLowerInvariant());
-                string text = (r.Good ? "Great shift!" : "Shift done. Score " + Careers.GoodScore + " or more counts toward a promotion.") + "\n\nPaycheck: +" + r.Pay + " bricks";
-                if (r.Promoted)
-                {
-                    text += "\n\nPROMOTED to " + r.NewTitle + "!";
-                    pet.First("promo-" + job.Id + "-" + pet.Progress.careerLevel, "Promoted to " + r.NewTitle.ToLowerInvariant());
-                }
-                else if (pet.Progress.careerLevel < job.Titles.Length)
-                    text += "\n\n" + pet.Progress.careerShifts + "/" + Careers.ShiftsPerPromotion + " great shifts to the next promotion";
-                pet.Grow(8 + score / 2);
-                pet.Save();
-                CheckDreams();
-                return text;
-            }, () =>
+            shift = ShiftGame.Open(hud.transform, job, Careers.Title(pet.Progress), score => PayShift(job, score), () =>
             {
                 shift = null;
                 hud.SetPlayVisible(true);
@@ -474,6 +480,7 @@ namespace PocketPet
         bool ShowItemRing(Interactable item)
         {
             Careers.Prepare(item, pet.Progress);
+            work.Prepare(item);
             shopping.Prepare(item);
             social.Prepare(item);
             family.Prepare(item);
@@ -550,6 +557,10 @@ namespace PocketPet
                 ("41-map-unlocks", new Vector3(12, 0, -1), 30, 62, 30f),
                 ("42-cozy-build", house.Center + new Vector3(0.5f, 0, -1.5f), 35, 62, 18f),
                 ("43-friend-visit", house.FrontDoor + new Vector3(0.5f, 0, -1.5f), 200, 32, 7f),
+                ("44-go-office", new Vector3(12, 0, -14), 180, 50, 16f),
+                ("45-office-papers", new Vector3(12, 0, -17), 175, 50, 9f),
+                ("46-go-lab", new Vector3(34, 0, -14), 180, 50, 16f),
+                ("47-lab-formula", new Vector3(34, 0, -17.5f), 175, 50, 8f),
             };
             Unlocks.Bypass = true;
             foreach (var pose in poses)
@@ -681,6 +692,28 @@ namespace PocketPet
                     pet.transform.rotation = Quaternion.Euler(0, 90, 0);
                     hud.ShowToast(friend.Kind.Name + ": \"I love what you did with the place!\"  +4 friendship");
                 }
+                if (pose.name == "44-go-office" || pose.name == "46-go-lab")
+                {
+                    pet.Progress.career = pose.name == "44-go-office" ? "boss" : "scientist"; pet.Progress.careerLevel = 2;
+                    pet.transform.position = pose.name == "44-go-office" ? new Vector3(4.5f, 0, -1.5f) : new Vector3(26f, 0, -11.5f);
+                    var target = world.Places.Find(pl => pl.Name == (pose.name == "44-go-office" ? "Office" : "Lab"));
+                    if (target != null) Go(target);
+                    rig.FollowTarget = null;
+                }
+                if (pose.name == "45-office-papers")
+                {
+                    pet.transform.position = new Vector3(10.6f, 0, -17.9f);
+                    pet.transform.rotation = Quaternion.Euler(0, 180, 0);
+                    pet.WalkTo(pet.transform.position);
+                    work.Demo(Workplace.Office, "papers");
+                }
+                if (pose.name == "47-lab-formula")
+                {
+                    pet.transform.position = new Vector3(35.2f, 0, -18.1f);
+                    pet.transform.rotation = Quaternion.Euler(0, 180, 0);
+                    pet.WalkTo(pet.transform.position);
+                    work.Demo(Workplace.Lab, "formula");
+                }
                 if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
@@ -689,6 +722,7 @@ namespace PocketPet
                     pet.WalkTo(pet.transform.position);
                     if ("22 25 27 28 32 33".Contains(pose.name.Substring(0, 2))) rig.Focus = pet.transform.position;
                 }
+                if (pose.name == "44-go-office" || pose.name == "46-go-lab") yield return new WaitForSeconds(14f);
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.
                 ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + pose.name + ".png" : Path.Combine(folder, pose.name + ".png"));

@@ -25,6 +25,7 @@ namespace PocketPet
         public string Title, Brand;
         public RectInt Area;
         public Color BrandColor;
+        public bool IsWork;                   // the office and the lab: walk-in workplaces, not shops
         public bool UsesCart;                 // the grocery store and toy shop have carts; the cafe has a counter
         public Interactable Register { get; private set; }
         public readonly List<Interactable> Sections = new List<Interactable>();
@@ -36,6 +37,7 @@ namespace PocketPet
         readonly List<Renderer> hideWhenInside = new List<Renderer>();
         Transform watch;
         House house;
+        public House Owner => house;
         Outdoors world;
 
         public static readonly List<Store> All = new List<Store>();
@@ -63,7 +65,7 @@ namespace PocketPet
 
         // ---------- Building ----------
 
-        static Store Shell(Transform parent, House house, Outdoors world, string title, string brand, RectInt area, string wallHex, string brandHex, string floorHex)
+        internal static Store Shell(Transform parent, House house, Outdoors world, string title, string brand, RectInt area, string wallHex, string brandHex, string floorHex)
         {
             var go = new GameObject(title);
             go.transform.SetParent(parent, false);
