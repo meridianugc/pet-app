@@ -101,7 +101,7 @@ namespace PocketPet
                 sun.shadowStrength = IsNight ? 0.4f : grey ? 0.35f : 0.75f;
             }
 
-            var sky = Lerp3(Shapes.Hex("#1B2347"), Shapes.Hex("#F6B994"), Shapes.Hex("#BFE3F5"), sunUp, golden);
+            var sky = Lerp3(Shapes.Hex("#1B2347"), Shapes.Hex("#F6B994"), Shapes.Hex(Themes.Current.Sky), sunUp, golden);
             if (grey) sky = Color.Lerp(sky, IsNight ? Shapes.Hex("#1E2333") : Shapes.Hex("#AEB8C4"), 0.65f);
             cam.backgroundColor = sky;
             RenderSettings.fogColor = Color.Lerp(sky, Color.white, IsNight ? 0.05f : 0.15f);
@@ -173,7 +173,7 @@ namespace PocketPet
             Weather = weather;
             Temperature = temperature;
             Apply(false);
-            if (Weather == Weather.Snow) { Palette.Grass.SetColor("_BaseColor", Shapes.Hex("#E8F0F2")); GrassField.SetColor(Shapes.Hex("#DCE8E4")); }
+            if (Weather == Weather.Snow && Themes.Current.Seasonal) { Palette.Grass.SetColor("_BaseColor", Shapes.Hex("#E8F0F2")); GrassField.SetColor(Shapes.Hex("#DCE8E4")); }
             else ApplySeason();
             if (!changed) return;
             switch (weather)
@@ -226,8 +226,24 @@ namespace PocketPet
 
         // ---------- Seasons and holidays ----------
 
+        /// Re-applies colors after the world theme changes.
+        public void RefreshLook()
+        {
+            if (Weather == Weather.Snow && Themes.Current.Seasonal) { Shapes.SetColor(Palette.Grass, Shapes.Hex("#E8F0F2")); GrassField.SetColor(Shapes.Hex("#DCE8E4")); }
+            else ApplySeason();
+            Apply(true);
+        }
+
         void ApplySeason()
         {
+            var theme = Themes.Current;
+            if (!theme.Seasonal)
+            {
+                Shapes.SetColor(Palette.Grass, Shapes.Hex(theme.Ground));
+                GrassField.SetColor(Shapes.Hex(theme.Grass));
+                Shapes.SetColor(Palette.Leaf, Shapes.Hex(theme.Leaf));
+                return;
+            }
             Color grass = Shapes.Hex("#8CCB6A"), leaf = Shapes.Hex("#5FAE5A");
             switch (Season)
             {

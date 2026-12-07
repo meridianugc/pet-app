@@ -184,7 +184,7 @@ namespace PocketPet
 
             if (category == "Rooms")
             {
-                grid.sizeDelta = new Vector2(354, 172);
+                grid.sizeDelta = new Vector2(354, 244);
                 int i = 0;
                 foreach (var exp in house.Expansions)
                 {
@@ -211,6 +211,11 @@ namespace PocketPet
                     Ui.Place((RectTransform)botButton.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -72), new Vector2(170, 66));
                     var crew = Ui.Label("Crew", grid, "Bots: " + bots.BotCount + "  (" + bots.Busy + " building)\nBig things take a little while to build.", 11, Ui.InkSoft, false, TextAnchor.MiddleLeft);
                     Ui.Place(crew.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(178, -72), new Vector2(176, 66));
+                }
+                if (Themes.Instance != null)
+                {
+                    var world = Ui.Button("World", grid, "World: " + Themes.Current.Name + "\nTap to change", Shapes.Hex("#EFE8FF"), Ui.Ink, 13, () => { SetActive(false); Themes.Instance.ShowPicker(false, null); });
+                    Ui.Place((RectTransform)world.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -144), new Vector2(346, 66));
                 }
                 var note = Ui.Label("Note", grid, "New rooms open off the kitchen and the playroom.", 12, Ui.InkSoft);
                 Ui.Place(note.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(340, 22));
