@@ -53,7 +53,8 @@ namespace PocketPet
                 if (newStage) hud.ShowToast(pet.Name + " grew into a " + Progress.StageName(pet.Stage).ToLowerInvariant() + "!");
                 else hud.ShowToast("Level " + level + "!  +15 bricks");
             };
-            pet.FirstReached += text => hud.ShowToast("First! " + text);
+            pet.FirstReached += text => hud.ShowToast(text.Contains("personality") || text.Contains("becoming") ? text : "First! " + text);
+            pet.SkillUp += (skill, level) => hud.ShowToast(Personality.Name(skill) + " skill is now level " + level + "!");
             NativeBridge.Send("ready", "{}");
 
             StartCoroutine(Hello());
@@ -185,6 +186,7 @@ namespace PocketPet
                 ("7-park", new Vector3(26, 0, 5), 25, 52, 24f),
                 ("8-world", new Vector3(12, 0, -1), 30, 62, 34f),
                 ("9-build", house.Center + new Vector3(0.5f, 0, -1.5f), 35, 62, 18f),
+                ("10-profile", house.Center, 35, 55, 21f),
             };
             foreach (var pose in poses)
             {
@@ -195,6 +197,7 @@ namespace PocketPet
                 if (pose.name == "5-pet") { rig.Focus = pet.transform.position; hud.Say(Voice.Speak(pet.Stage, "Hi! I'm " + pet.Name + "!")); }
                 if (pose.name == "8-world") rig.MaxDistanceOverride = 40;
                 if (pose.name == "9-build") { build.SetActive(true); rig.Distance = pose.distance; }
+                if (pose.name == "10-profile") { build.SetActive(false); hud.ToggleProfile(); }
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.
                 ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + pose.name + ".png" : Path.Combine(folder, pose.name + ".png"));

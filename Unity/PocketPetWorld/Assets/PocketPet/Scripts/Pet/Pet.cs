@@ -15,6 +15,7 @@ namespace PocketPet
         public event Action<int, bool> LeveledUp;      // new level, and whether the pet reached a new life stage
         public event Action<string> FirstReached;
         public event Action BricksChanged;
+        public event Action<Skill, int> SkillUp;
         public PetBody Body { get; private set; }
         public string Name = "Mochi";
         public string Doing { get; private set; } = "Looking around";
@@ -83,6 +84,8 @@ namespace PocketPet
                 case "Rock": Needs.Add(NeedKind.Energy, 0.2f); Needs.Add(NeedKind.Social, 0.1f); Says?.Invoke("*yawns* Mmm..."); Body.Show(PetPose.Sleep, false); break;
                 case "Peekaboo": Needs.Add(NeedKind.Fun, 0.2f); Needs.Add(NeedKind.Social, 0.1f); Says?.Invoke("*giggles* Boo!"); Body.Show(PetPose.Play, false); First("giggle", "First big giggle"); break;
             }
+            Progress.Nudge(Trait.Cuddly, 1);
+            Practice(Skill.Charm, 1);
             Grow(2);
             idleClock = 3f;
             Doing = "Feeling loved";
@@ -113,6 +116,29 @@ namespace PocketPet
             if (!Progress.MarkFirst(id)) return false;
             FirstReached?.Invoke(text);
             return true;
+        }
+
+        void Practice(Skill skill, float amount)
+        {
+            int level = Progress.Practice(skill, amount);
+            if (level > 0)
+            {
+                SkillUp?.Invoke(skill, level);
+                if (level == 1) First("skill-" + skill, "First " + Personality.Name(skill).ToLowerInvariant() + " skill point");
+            }
+        }
+
+        void Shape(PetAction done)
+        {
+            bool outdoors = !house.IsInside(transform.position);
+            var skill = Personality.SkillFor(done, outdoors);
+            if (skill.HasValue) Practice(skill.Value, done.Xp);
+            var trait = Personality.TraitFor(done, outdoors);
+            var before = Progress.Character;
+            if (trait.HasValue) Progress.Nudge(trait.Value, outdoors ? 1.3f : 1f);
+            var after = Progress.Character;
+            if (after.HasValue && after != before)
+                FirstReached?.Invoke(before.HasValue ? Name + " is becoming more " + Personality.Name(after.Value).ToLowerInvariant() + "!" : Name + "'s personality is showing: " + Personality.Name(after.Value) + "!");
         }
 
         public void AddBricks(int amount)
@@ -182,6 +208,7 @@ namespace PocketPet
                 chatterClock = UnityEngine.Random.Range(14f, 24f);
                 var low = Needs.Lowest;
                 if (Needs.Get(low) < 0.35f) Say(Complaint(low), true);
+                else if (Progress.Character.HasValue && UnityEngine.Random.value < 0.5f) Say(Personality.Chatter(Progress.Character.Value));
             }
 
             saveClock += Time.deltaTime;
@@ -245,6 +272,7 @@ namespace PocketPet
                 if (done.Reward > 0) { AddBricks(done.Reward); Says?.Invoke("+" + done.Reward + " bricks!"); First("work", "First day at work"); }
                 else AddBricks(2);
                 if (done.Label.StartsWith("Hike")) First("hike", "First hike to the top");
+                Shape(done);
                 Grow(done.Xp);
                 using_ = null;
                 action = null;
@@ -271,6 +299,8 @@ namespace PocketPet
             {
                 if (item == null || house.IsInside(item.UsePoint) != inside) continue;
                 float appeal = item.Appeal(Needs, Stage, out var candidate);
+                // Personality: a curious pet drifts to books, a playful one to toys.
+                if (candidate != null && Progress.Character.HasValue && Personality.TraitFor(candidate, false) == Progress.Character) appeal *= 1.35f;
                 float distance = Vector3.Distance(transform.position, item.UsePoint);
                 float score = appeal - distance * 0.08f;
                 if (candidate != null && score > bestScore) { bestScore = score; best = item; bestAction = candidate; }

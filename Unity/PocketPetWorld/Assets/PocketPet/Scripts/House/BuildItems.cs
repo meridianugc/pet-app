@@ -66,7 +66,8 @@ namespace PocketPet
             Add(new BuildItem { Id = "floorLamp", Name = "Floor lamp", Category = "Living", Cost = 12, Size = new Vector3(0.45f, 1.7f, 0.45f), Tint = C("#FFE7A8"),
                 Models = new[] { "lampRoundFloor", "lampSquareFloor" }, StandIn = Lamp });
             Add(new BuildItem { Id = "plant", Name = "Plant", Category = "Living", Cost = 8, Size = new Vector3(0.6f, 1.2f, 0.6f), Tint = C("#69B567"),
-                Models = new[] { "pottedPlant", "plantSmall1", "plantSmall2" }, StandIn = Plant });
+                Models = new[] { "pottedPlant", "plantSmall1", "plantSmall2" }, StandIn = Plant,
+                Actions = i => { i.Add("Water the plant", NeedKind.Comfort, 0.2f, 5, PetPose.Stand, "Grow, little plant!"); i.With(xp: 5, min: LifeStage.Kid); } });
             Add(new BuildItem { Id = "rug", Name = "Big rug", Category = "Living", Cost = 10, W = 4, D = 2, Size = new Vector3(3.4f, 0f, 1.9f), Blocks = false, Tint = C("#E8C6A0"),
                 Models = new[] { "rugRectangle", "rugRounded" } });
 

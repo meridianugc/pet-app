@@ -19,7 +19,7 @@ namespace PocketPet
         RectTransform root, safe, ring, bubble, card;
         Text bubbleText, nameText, doingText, moodText, levelText, bricksText, toastText;
         Image xpFill;
-        RectTransform toast, mapPanel, rightColumn, bricksChip;
+        RectTransform toast, mapPanel, rightColumn, bricksChip, profile;
         readonly Queue<string> toasts = new Queue<string>();
         float toastUntil;
         Image moodDot;
@@ -80,6 +80,7 @@ namespace PocketPet
             var image = Ui.Panel("PetCard", safe, Ui.Card);
             Ui.Shadow(image);
             card = image.rectTransform;
+            image.gameObject.AddComponent<Button>().onClick.AddListener(ToggleProfile);
             Ui.Place(card, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -10), new Vector2(236, 74));
             moodDot = Ui.Panel("Mood", card, Shapes.Hex("#8BD17C"), true);
             Ui.Place(moodDot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(44, 44));
@@ -189,6 +190,7 @@ namespace PocketPet
         void ToggleMap()
         {
             if (mapPanel != null) { Destroy(mapPanel.gameObject); mapPanel = null; return; }
+            if (profile != null) ToggleProfile();
             CloseRing();
             var image = Ui.Panel("Map", safe, Ui.Card);
             Ui.Shadow(image, 0.2f, 8);
@@ -208,12 +210,62 @@ namespace PocketPet
             }
         }
 
+        // ---------- Profile ----------
+
+        /// Tapping the pet card shows who the pet is becoming: personality and skills.
+        public void ToggleProfile()
+        {
+            if (profile != null) { Destroy(profile.gameObject); profile = null; return; }
+            if (mapPanel != null) ToggleMap();
+            var image = Ui.Panel("Profile", safe, Ui.Card);
+            Ui.Shadow(image, 0.2f, 8);
+            profile = image.rectTransform;
+            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 372));
+            var p = pet.Progress;
+            var title = Ui.Label("Title", profile, pet.Name, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(220, 30));
+            var sub = Ui.Label("Stage", profile, Progress.StageName(pet.Stage) + "  ·  Level " + p.level + "  ·  " + p.xp + "/" + p.XpToNext + " XP", 13, Ui.InkSoft, false, TextAnchor.MiddleLeft);
+            Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -38), new Vector2(320, 20));
+            var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
+            Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
+
+            var traitBox = Ui.Panel("Personality", profile, Shapes.Hex("#F4EFFF"));
+            Ui.Place(traitBox.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -66), new Vector2(330, 58));
+            var character = p.Character;
+            var traitName = Ui.Label("Trait", traitBox.transform, character.HasValue ? "Personality: " + Personality.Name(character.Value) : "Personality: still forming", 14, Ui.Accent, true, TextAnchor.MiddleLeft);
+            Ui.Place(traitName.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -6), new Vector2(310, 22));
+            var traitText = Ui.Label("About", traitBox.transform, character.HasValue ? Personality.Describe(character.Value) : "How you raise " + pet.Name + " will shape who it becomes.", 12, Ui.InkSoft, false, TextAnchor.MiddleLeft);
+            Ui.Place(traitText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -28), new Vector2(310, 22));
+
+            var header = Ui.Label("Skills", profile, "Skills", 15, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(header.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -132), new Vector2(200, 22));
+            var skills = Personality.Skills;
+            for (int i = 0; i < skills.Length; i++)
+            {
+                var s = skills[i];
+                float xp = p.SkillXp(s);
+                var row = Ui.Rect(Personality.Name(s), profile);
+                Ui.Place(row, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -160 - i * 29), new Vector2(326, 24));
+                var label = Ui.Label("Name", row, Personality.Name(s), 13, Ui.Ink, true, TextAnchor.MiddleLeft);
+                Ui.Place(label.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(92, 22));
+                var track = Ui.Panel("Track", row, new Color(0.9f, 0.88f, 0.94f));
+                Ui.Place(track.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(96, 0), new Vector2(170, 12));
+                var fill = Ui.Panel("Fill", track.transform, Personality.Tint(s));
+                fill.rectTransform.anchorMin = Vector2.zero;
+                fill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.05f, Personality.LevelFraction(xp)), 1);
+                fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+                var lvl = Ui.Label("Level", row, "Lv " + Personality.Level(xp), 13, Ui.InkSoft, true, TextAnchor.MiddleRight);
+                Ui.Place(lvl.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, new Vector2(52, 22));
+            }
+        }
+
         /// Hides the play HUD while building.
         public void SetPlayVisible(bool on)
         {
             needsPanel.gameObject.SetActive(on);
             rightColumn.gameObject.SetActive(on);
             if (!on && mapPanel != null) ToggleMap();
+            if (!on && profile != null) ToggleProfile();
         }
 
         public void Say(string line)

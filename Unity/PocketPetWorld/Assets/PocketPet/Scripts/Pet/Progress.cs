@@ -15,6 +15,44 @@ namespace PocketPet
         public int xp;
         public int bricks = 120;
         public List<string> firsts = new List<string>();
+        public List<float> skills = new List<float>();
+        public List<float> traits = new List<float>();
+
+        void Fill()
+        {
+            if (skills == null) skills = new List<float>();
+            if (traits == null) traits = new List<float>();
+            while (skills.Count < Personality.Skills.Length) skills.Add(0);
+            while (traits.Count < Personality.Traits.Length) traits.Add(0);
+        }
+
+        public float SkillXp(Skill s) { Fill(); return skills[(int)s]; }
+        public int SkillLevel(Skill s) => Personality.Level(SkillXp(s));
+
+        /// Adds skill practice and returns the new level if it went up, otherwise -1.
+        public int Practice(Skill s, float amount)
+        {
+            Fill();
+            int before = Personality.Level(skills[(int)s]);
+            skills[(int)s] += amount;
+            int after = Personality.Level(skills[(int)s]);
+            return after > before ? after : -1;
+        }
+
+        public void Nudge(Trait t, float amount) { Fill(); traits[(int)t] += amount; }
+
+        /// The strongest trait once there's enough to tell, otherwise null.
+        public Trait? Character
+        {
+            get
+            {
+                Fill();
+                float total = 0, best = 0; int bestIndex = -1;
+                for (int i = 0; i < traits.Count; i++) { total += traits[i]; if (traits[i] > best) { best = traits[i]; bestIndex = i; } }
+                if (total < 12 || bestIndex < 0) return null;
+                return (Trait)bestIndex;
+            }
+        }
 
         public static int StageStart(LifeStage stage) => stage == LifeStage.Baby ? 1 : stage == LifeStage.Kid ? 4 : stage == LifeStage.Teen ? 7 : 10;
 
