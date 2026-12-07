@@ -118,9 +118,9 @@ namespace PocketPet
             root.position = StagePoint;
             // The poster board is always there.
             var wood = Shapes.Mat(Shapes.Hex("#8A6142"), 0.3f);
-            Shapes.RoundedBox(root, StagePoint + new Vector3(-2.6f, 0.7f, -1.4f), new Vector3(0.12f, 1.4f, 0.12f), wood, "Post", false, 0.03f);
-            Shapes.RoundedBox(root, StagePoint + new Vector3(-1.4f, 0.7f, -1.4f), new Vector3(0.12f, 1.4f, 0.12f), wood, "Post", false, 0.03f);
-            Shapes.RoundedBox(root, StagePoint + new Vector3(-2.0f, 1.25f, -1.42f), new Vector3(1.4f, 0.9f, 0.06f), Shapes.Mat(Shapes.Hex("#FFF8EF"), 0.2f), "Poster", false, 0.03f);
+            Shapes.RoundedBox(root, new Vector3(-2.6f, 0.7f, -1.4f), new Vector3(0.12f, 1.4f, 0.12f), wood, "Post", false, 0.03f);
+            Shapes.RoundedBox(root, new Vector3(-1.4f, 0.7f, -1.4f), new Vector3(0.12f, 1.4f, 0.12f), wood, "Post", false, 0.03f);
+            Shapes.RoundedBox(root, new Vector3(-2.0f, 1.25f, -1.42f), new Vector3(1.4f, 0.9f, 0.06f), Shapes.Mat(Shapes.Hex("#FFF8EF"), 0.2f), "Poster", false, 0.03f);
             posterText = Store.Sign(root, "", StagePoint + new Vector3(-2.0f, 1.25f, -1.46f), Shapes.Hex("#2E2440"));
             if (posterText != null) posterText.transform.localScale = Vector3.one * 0.38f;
 
