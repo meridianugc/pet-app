@@ -75,6 +75,7 @@ namespace PocketPet.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
 
+            AddAmbientOcclusion(asset);
             GraphicsSettings.defaultRenderPipeline = asset;
             for (int i = 0; i < QualitySettings.names.Length; i++)
             {
@@ -82,6 +83,42 @@ namespace PocketPet.EditorTools
                 QualitySettings.renderPipeline = asset;
             }
             return asset;
+        }
+
+        /// Soft contact shadows in corners and under furniture: the biggest single step toward "crisp".
+        static void AddAmbientOcclusion(UniversalRenderPipelineAsset asset)
+        {
+            var list = new SerializedObject(asset).FindProperty("m_RendererDataList");
+            var data = list != null && list.arraySize > 0 ? list.GetArrayElementAtIndex(0).objectReferenceValue as ScriptableRendererData : null;
+            if (data == null) { Debug.LogWarning("[PocketPet] No renderer data for SSAO."); return; }
+            foreach (var feature in data.rendererFeatures) if (feature is ScreenSpaceAmbientOcclusion) return;
+            var ssao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
+            ssao.name = "SSAO";
+            AssetDatabase.AddObjectToAsset(ssao, data);
+            var settings = new SerializedObject(ssao);
+            SetFloat(settings, "m_Settings.Intensity", 1.1f);
+            SetFloat(settings, "m_Settings.Radius", 0.25f);
+            SetFloat(settings, "m_Settings.DirectLightingStrength", 0.3f);
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            var so = new SerializedObject(data);
+            var features = so.FindProperty("m_RendererFeatures");
+            features.arraySize++;
+            features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = ssao;
+            var map = so.FindProperty("m_RendererFeatureMap");
+            if (map != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ssao, out string _, out long id))
+            {
+                map.arraySize++;
+                map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(data);
+            Debug.Log("[PocketPet] Added SSAO.");
+        }
+
+        static void SetFloat(SerializedObject so, string path, float value)
+        {
+            var p = so.FindProperty(path);
+            if (p != null) p.floatValue = value; else Debug.LogWarning("[PocketPet] Missing setting " + path);
         }
 
         static void SetIf(SerializedObject so, string name, object value)
@@ -163,12 +200,33 @@ namespace PocketPet.EditorTools
         {
             PlayerSettings.companyName = "Meridian UGC";
             PlayerSettings.productName = "Pocket Pet";
-            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.meridianugc.pocketpet.world");
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.meridianugc.pocketpet");
+            PlayerSettings.bundleVersion = "2.0.0";
+            PlayerSettings.iOS.buildNumber = Arg("-buildNumber") ?? "1";
+            PlayerSettings.iOS.appleDeveloperTeamID = Arg("-teamId") ?? "";
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Icon/AppIcon.png");
+            if (icon != null)
+            {
+                PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+                foreach (var kind in PlayerSettings.GetSupportedIconKinds(UnityEditor.Build.NamedBuildTarget.iOS))
+                {
+                    var icons = PlayerSettings.GetPlatformIcons(UnityEditor.Build.NamedBuildTarget.iOS, kind);
+                    foreach (var platformIcon in icons) platformIcon.SetTexture(icon);
+                    PlayerSettings.SetPlatformIcons(UnityEditor.Build.NamedBuildTarget.iOS, kind, icons);
+                }
+            }
+            bool simulator = Environment.GetCommandLineArgs().Contains("-simulator");
+            PlayerSettings.iOS.sdkVersion = simulator ? iOSSdkVersion.SimulatorSDK : iOSSdkVersion.DeviceSDK;
+            if (simulator) PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.iOS.targetOSVersionString = "17.0";
-            PlayerSettings.iOS.appleEnableAutomaticSigning = false;
-            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
+            PlayerSettings.iOS.requiresFullScreen = true;
+            PlayerSettings.allowedAutorotateToPortrait = true;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
             PlayerSettings.stripEngineCode = true;
