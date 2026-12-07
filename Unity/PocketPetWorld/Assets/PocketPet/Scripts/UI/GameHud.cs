@@ -296,12 +296,17 @@ namespace PocketPet
             var image = Ui.Panel("Profile", safe, Ui.Card);
             Ui.Shadow(image, 0.2f, 8);
             profile = image.rectTransform;
-            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 420));
+            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 444));
             var p = pet.Progress;
             var title = Ui.Label("Title", profile, pet.Name, 20, Ui.Ink, true, TextAnchor.MiddleLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(220, 30));
             var sub = Ui.Label("Stage", profile, Progress.StageName(pet.Stage) + "  ·  Level " + p.level + "  ·  " + p.xp + "/" + p.XpToNext + " XP", 13, Ui.InkSoft, false, TextAnchor.MiddleLeft);
             Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -38), new Vector2(320, 20));
+            var job = Careers.Current(p);
+            var jobText = Ui.Label("Job", profile, job != null
+                ? "Job: " + Careers.Title(p) + " (" + job.Name + ")  ·  " + p.careerShifts + "/" + Careers.ShiftsPerPromotion + " great shifts to promotion"
+                : pet.Stage >= LifeStage.Teen ? "No job yet. Visit a workplace in town to get one!" : "Can get a job as a teen (level " + Progress.StageStart(LifeStage.Teen) + ").", 12, Ui.Accent, true, TextAnchor.MiddleLeft);
+            Ui.Place(jobText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -58), new Vector2(330, 20));
             var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
             Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
             var actions = new (string, Action)[] { ("Diary", ShowDiary), ("Goals", ShowGoals), ("Album", ShowAlbum), ("Outfits", ShowOutfits), ("Name", () => AskName(false)) };
@@ -313,7 +318,7 @@ namespace PocketPet
             }
 
             var traitBox = Ui.Panel("Personality", profile, Shapes.Hex("#F4EFFF"));
-            Ui.Place(traitBox.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -66), new Vector2(330, 58));
+            Ui.Place(traitBox.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(330, 58));
             var character = p.Character;
             var traitName = Ui.Label("Trait", traitBox.transform, character.HasValue ? "Personality: " + Personality.Name(character.Value) : "Personality: still forming", 14, Ui.Accent, true, TextAnchor.MiddleLeft);
             Ui.Place(traitName.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -6), new Vector2(310, 22));
@@ -321,14 +326,14 @@ namespace PocketPet
             Ui.Place(traitText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -28), new Vector2(310, 22));
 
             var header = Ui.Label("Skills", profile, "Skills", 15, Ui.Ink, true, TextAnchor.MiddleLeft);
-            Ui.Place(header.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -132), new Vector2(200, 22));
+            Ui.Place(header.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -150), new Vector2(200, 22));
             var skills = Personality.Skills;
             for (int i = 0; i < skills.Length; i++)
             {
                 var s = skills[i];
                 float xp = p.SkillXp(s);
                 var row = Ui.Rect(Personality.Name(s), profile);
-                Ui.Place(row, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -160 - i * 29), new Vector2(326, 24));
+                Ui.Place(row, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -178 - i * 29), new Vector2(326, 24));
                 var label = Ui.Label("Name", row, Personality.Name(s), 13, Ui.Ink, true, TextAnchor.MiddleLeft);
                 Ui.Place(label.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(92, 22));
                 var track = Ui.Panel("Track", row, new Color(0.9f, 0.88f, 0.94f));
@@ -443,7 +448,7 @@ namespace PocketPet
 
         void ShowGoalsTab(int tab)
         {
-            var sheet = OpenSheet(tab == 0 ? "Wishes & dreams" : "Treasures", Ui.Card, 530);
+            var sheet = OpenSheet(tab == 0 ? "Wishes & dreams" : "Treasures", Ui.Card, tab == 0 ? 575 : 530);
             var tabs = new[] { "Wishes & dreams", "Treasures" };
             for (int i = 0; i < 2; i++)
             {

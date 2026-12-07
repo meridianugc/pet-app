@@ -118,11 +118,17 @@ namespace PocketPet
             toys.Add("Window shop", NeedKind.Fun, 0.25f, 6, PetPose.Stand, "So many toys...").With(xp: 3);
 
             var office = Shop("Office", new RectInt(8, -19, 7, 6), "#E9E4F2", "#4A4658", "#CFE6FF", 2);
-            office.Add("Go to work", NeedKind.Social, 0.2f, 14, PetPose.Read, "Off to work!").With(reward: 30, xp: 12, energy: 0.3f, min: LifeStage.Teen);
             office.Add("Visit the office", NeedKind.Social, 0.15f, 6, PetPose.Stand, "Grown-ups work here!").With(xp: 4, max: LifeStage.Kid);
 
             var market = Shop("Market", new RectInt(18, -18, 5, 5), "#D9F2D0", "#5FAE5A", "#FFFFFF");
             market.Add("Get groceries", NeedKind.Hunger, 0.5f, 7, PetPose.Stand, "Fresh fruit!").With(cost: 4, xp: 5, min: LifeStage.Kid);
+
+            // Workplaces for the music and science careers.
+            var lab = Shop("Lab", new RectInt(25, -18, 5, 5), "#E6F6F5", "#3FA8A0", "#FFFFFF");
+            lab.Add("Peek at the lab", NeedKind.Fun, 0.25f, 6, PetPose.Stand, "Bubbles and beakers!").With(xp: 4);
+
+            var hall = Shop("Music hall", new RectInt(31, -18, 6, 5), "#2C2350", "#FF7FA6", "#FFD45C");
+            hall.Add("Listen to music", NeedKind.Fun, 0.5f, 9, PetPose.Dance, "La la la!").With(xp: 6);
 
             for (float x = -10; x < 36; x += 6.5f) Tree(new Vector2(x + 2.5f, -21f), 0.85f);
         }

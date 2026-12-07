@@ -33,7 +33,7 @@ namespace PocketPet
             new WishKind { Id = "slide", Text = "Wants to go down the slide", Match = "Go down the slide", Min = LifeStage.Kid, Outdoors = true },
             new WishKind { Id = "plant", Text = "Wants to plant something", Match = "Plant seeds", Min = LifeStage.Kid },
             new WishKind { Id = "cook", Text = "Wants to cook dinner", Match = "Cook a meal", Min = LifeStage.Teen },
-            new WishKind { Id = "work", Text = "Wants to work a shift", Match = "Go to work", Min = LifeStage.Teen, Outdoors = true },
+            new WishKind { Id = "work", Text = "Wants to work a shift", Match = "Work a shift", Min = LifeStage.Teen, Outdoors = true },
             new WishKind { Id = "find", Text = "Wants to find something new", Match = "find", Outdoors = true },
         };
 
@@ -95,7 +95,8 @@ namespace PocketPet
             new Dream { Id = "gardener", Text = "Harvest 10 crops", Value = p => p.Progress.harvests, Target = 10, Reward = 100 },
             new Dream { Id = "master", Text = "Get any skill to level 5", Value = p => { int best = 0; foreach (var s in Personality.Skills) best = Mathf.Max(best, p.Progress.SkillLevel(s)); return best; }, Target = 5, Reward = 150 },
             new Dream { Id = "builder", Text = "Fill the house with 45 things", Value = p => UnityEngine.Object.FindFirstObjectByType<House>()?.Placed.Count ?? 0, Target = 45, Reward = 120 },
-            new Dream { Id = "explorer", Text = "Visit every place in town", Value = p => p.Journal.places.Count, Target = 9, Reward = 120 },
+            new Dream { Id = "career", Text = "Reach the top of a career", Value = p => p.Progress.careerLevel * (string.IsNullOrEmpty(p.Progress.career) ? 0 : 1), Target = 5, Reward = 250 },
+            new Dream { Id = "explorer", Text = "Visit every place in town", Value = p => p.Journal.places.Count, Target = 11, Reward = 120 },
         };
 
         // ---------- Collections ----------

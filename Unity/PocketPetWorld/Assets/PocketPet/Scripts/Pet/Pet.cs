@@ -171,7 +171,7 @@ namespace PocketPet
             return true;
         }
 
-        void Practice(Skill skill, float amount)
+        public void Practice(Skill skill, float amount)
         {
             int level = Progress.Practice(skill, amount);
             if (level > 0)
