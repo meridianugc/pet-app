@@ -22,6 +22,7 @@ namespace PocketPet
         Shopping shopping;
         Social social;
         Family family;
+        Builders builders;
         GiftBox gift;
         Notes.Note waitingNote;
         float noteClock;
@@ -101,6 +102,7 @@ namespace PocketPet
             shopping = Shopping.Build(transform, pet, hud, house);
             social = Social.Build(transform, pet, hud, house, day);
             family = Family.Build(transform, pet, hud, house, world.Adoption);
+            builders = Builders.Build(transform, pet, hud, house);
             world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
             Goals.Refresh(pet.Progress);
             pet.Did += what =>
@@ -118,6 +120,7 @@ namespace PocketPet
                 if (shopping.Finish(item, action)) return;
                 if (social.Finish(item, action, OpenEvent)) return;
                 if (family.Finish(item, action)) return;
+                if (builders.Finish(item, action)) return;
                 if (item != null && Careers.IsJoin(action))
                 {
                     var job = Careers.Join(pet.Progress, item.Title);
@@ -471,6 +474,7 @@ namespace PocketPet
                 ("31-event-game", Social.StagePoint, 180, 28, 9f),
                 ("32-little-paws", new Vector3(46.5f, 0, -13f), 190, 30, 9f),
                 ("33-family", new Vector3(3.5f, 0, 2.5f), 30, 40, 6.5f),
+                ("34-bots-building", new Vector3(6, 0, 11.5f), 200, 38, 10f),
             };
             foreach (var pose in poses)
             {
@@ -565,6 +569,15 @@ namespace PocketPet
                     pet.transform.position = new Vector3(3.2f, 0, 2.2f);
                     family.KidSpot.transform.position = new Vector3(4.2f, 0, 2.8f);
                     family.KidSpot.transform.rotation = Quaternion.Euler(0, 210, 0);
+                }
+                if (pose.name == "34-bots-building")
+                {
+                    pet.Progress.level = Mathf.Max(pet.Progress.level, 10);
+                    var fountain = BuildItems.Get("fountain");
+                    foreach (var at in new[] { new Vector2Int(6, 10), new Vector2Int(1, 11), new Vector2Int(9, 12), new Vector2Int(5, 13), new Vector2Int(2, 10) })
+                        if (fountain != null && house.CanPlace(fountain, at, 0)) { builders.Begin(house.PlaceItem(fountain, at, 0)); break; }
+                    pet.transform.position = new Vector3(6.5f, 0, 9.6f);
+                    family.KidSpot.transform.position = new Vector3(5.4f, 0, 9.4f);
                 }
                 if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }

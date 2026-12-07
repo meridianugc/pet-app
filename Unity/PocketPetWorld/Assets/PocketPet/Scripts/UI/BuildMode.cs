@@ -184,6 +184,7 @@ namespace PocketPet
 
             if (category == "Rooms")
             {
+                grid.sizeDelta = new Vector2(354, 172);
                 int i = 0;
                 foreach (var exp in house.Expansions)
                 {
@@ -193,8 +194,26 @@ namespace PocketPet
                     Ui.Place((RectTransform)button.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * 176, 0), new Vector2(170, 66));
                     i++;
                 }
+                var bots = Builders.Instance;
+                if (bots != null)
+                {
+                    string botLabel = bots.CanBuyBot
+                        ? "Builder bot: " + Builders.BotNames[bots.BotCount] + "\n" + bots.NextBotCost + " bricks"
+                        : "All 3 builder bots\nare hard at work";
+                    var botButton = Ui.Button("Bot", grid, botLabel, bots.CanBuyBot ? Shapes.Hex("#FFF4D6") : new Color(0.93f, 0.93f, 0.96f), Ui.Ink, 13, () =>
+                    {
+                        if (!bots.CanBuyBot) return;
+                        int cost = bots.NextBotCost;
+                        if (bots.BuyBot()) Toast?.Invoke(Builders.BotNames[bots.BotCount - 1] + " joined the crew! Now " + bots.BotCount + " things can be built at once.");
+                        else Toast?.Invoke("You need " + (cost - pet.Progress.bricks) + " more bricks for a new bot.");
+                        Refresh();
+                    });
+                    Ui.Place((RectTransform)botButton.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -72), new Vector2(170, 66));
+                    var crew = Ui.Label("Crew", grid, "Bots: " + bots.BotCount + "  (" + bots.Busy + " building)\nBig things take a little while to build.", 11, Ui.InkSoft, false, TextAnchor.MiddleLeft);
+                    Ui.Place(crew.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(178, -72), new Vector2(176, 66));
+                }
                 var note = Ui.Label("Note", grid, "New rooms open off the kitchen and the playroom.", 12, Ui.InkSoft);
-                Ui.Place(note.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(340, 40));
+                Ui.Place(note.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(340, 22));
                 return;
             }
 
@@ -367,7 +386,8 @@ namespace PocketPet
                 if (!pet.Spend(placing.Cost)) { Toast?.Invoke("Not enough bricks."); return; }
                 pet.First("build", "First thing built");
             }
-            house.PlaceItem(placing, placingAnchor, placingRot);
+            var placedNow = house.PlaceItem(placing, placingAnchor, placingRot);
+            if (moving == null) Builders.Instance?.Begin(placedNow);
             moving = null;
             EndPlacing();
             if (Active) panel.gameObject.SetActive(true);
