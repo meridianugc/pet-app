@@ -7,24 +7,30 @@ namespace PocketPet
     /// furniture, and which edges between tiles have a wall. Finds walking paths with A*.
     public class HouseGrid
     {
-        public readonly int Width, Depth;
+        public readonly int MinX, MinZ, Width, Depth;
         readonly bool[,] floor;
-        readonly bool[,] blocked;
+        readonly int[,] blocked;
         readonly HashSet<long> walls = new HashSet<long>();
 
-        public HouseGrid(int width, int depth)
+        /// The grid covers cells MinX..MinX+Width-1 by MinZ..MinZ+Depth-1, in world meters.
+        public HouseGrid(int minX, int minZ, int width, int depth)
         {
+            MinX = minX;
+            MinZ = minZ;
             Width = width;
             Depth = depth;
             floor = new bool[width, depth];
-            blocked = new bool[width, depth];
+            blocked = new int[width, depth];
         }
 
-        public bool InBounds(Vector2Int c) => c.x >= 0 && c.y >= 0 && c.x < Width && c.y < Depth;
-        public void SetFloor(Vector2Int c, bool on) { if (InBounds(c)) floor[c.x, c.y] = on; }
-        public bool IsFloor(Vector2Int c) => InBounds(c) && floor[c.x, c.y];
-        public void Block(Vector2Int c, bool on = true) { if (InBounds(c)) blocked[c.x, c.y] = on; }
-        public bool IsBlocked(Vector2Int c) => !InBounds(c) || blocked[c.x, c.y];
+        public bool InBounds(Vector2Int c) => c.x >= MinX && c.y >= MinZ && c.x < MinX + Width && c.y < MinZ + Depth;
+        public void SetFloor(Vector2Int c, bool on) { if (InBounds(c)) floor[c.x - MinX, c.y - MinZ] = on; }
+        public bool IsFloor(Vector2Int c) => InBounds(c) && floor[c.x - MinX, c.y - MinZ];
+        /// Blocking is counted, so two things on one tile both have to go before it frees up.
+        public void Block(Vector2Int c, bool on = true) { if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = Mathf.Max(0, blocked[c.x - MinX, c.y - MinZ] + (on ? 1 : -1)); }
+        public bool IsBlocked(Vector2Int c) => !InBounds(c) || blocked[c.x - MinX, c.y - MinZ] > 0;
+        public void ClearWalls() => walls.Clear();
+        public Vector2Int RandomCell() => new Vector2Int(Random.Range(MinX, MinX + Width), Random.Range(MinZ, MinZ + Depth));
         public bool Walkable(Vector2Int c) => IsFloor(c) && !IsBlocked(c);
 
         static long EdgeKey(Vector2Int a, Vector2Int b)
@@ -75,7 +81,7 @@ namespace PocketPet
             var f = new Dictionary<Vector2Int, float> { [start] = Heuristic(start, goal) };
             var closed = new HashSet<Vector2Int>();
             int guard = 0;
-            while (open.Count > 0 && guard++ < 4000)
+            while (open.Count > 0 && guard++ < 20000)
             {
                 int best = 0;
                 for (int i = 1; i < open.Count; i++) if (f[open[i]] < f[open[best]]) best = i;
@@ -103,7 +109,7 @@ namespace PocketPet
         {
             Vector2Int best = towards;
             float bestScore = float.MaxValue;
-            for (int r = 1; r < 4; r++)
+            for (int r = 1; r < 6; r++)
             {
                 for (int dx = -r; dx <= r; dx++)
                 {

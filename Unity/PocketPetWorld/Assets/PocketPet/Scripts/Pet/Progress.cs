@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    public enum LifeStage { Baby, Kid, Teen, Adult }
+
+    /// How far the pet has grown: level, XP toward the next level, the bricks it has
+    /// earned for building, and the "firsts" it has hit along the way.
+    [Serializable]
+    public class Progress
+    {
+        public int level = 1;
+        public int xp;
+        public int bricks = 120;
+        public List<string> firsts = new List<string>();
+
+        public static int StageStart(LifeStage stage) => stage == LifeStage.Baby ? 1 : stage == LifeStage.Kid ? 4 : stage == LifeStage.Teen ? 7 : 10;
+
+        public LifeStage Stage => level >= 10 ? LifeStage.Adult : level >= 7 ? LifeStage.Teen : level >= 4 ? LifeStage.Kid : LifeStage.Baby;
+
+        public int XpToNext => 20 + level * 12;
+
+        public float XpFraction => Mathf.Clamp01(xp / (float)XpToNext);
+
+        /// Body size for each stage, as a share of the grown-up size.
+        public float Scale
+        {
+            get
+            {
+                switch (Stage)
+                {
+                    case LifeStage.Baby: return 0.55f + (level - 1) * 0.04f;
+                    case LifeStage.Kid: return 0.72f + (level - 4) * 0.04f;
+                    case LifeStage.Teen: return 0.86f + (level - 7) * 0.03f;
+                    default: return 1f;
+                }
+            }
+        }
+
+        public static string StageName(LifeStage stage)
+        {
+            switch (stage)
+            {
+                case LifeStage.Baby: return "Baby";
+                case LifeStage.Kid: return "Kid";
+                case LifeStage.Teen: return "Teen";
+                default: return "Grown-up";
+            }
+        }
+
+        /// Adds XP and returns how many levels were gained.
+        public int AddXp(int amount)
+        {
+            int gained = 0;
+            xp += amount;
+            while (xp >= XpToNext && level < 30)
+            {
+                xp -= XpToNext;
+                level++;
+                gained++;
+            }
+            return gained;
+        }
+
+        public bool HasFirst(string id) => firsts.Contains(id);
+
+        public bool MarkFirst(string id)
+        {
+            if (firsts.Contains(id)) return false;
+            firsts.Add(id);
+            return true;
+        }
+    }
+
+    /// Turns what the pet wants to say into how it can say it at its age:
+    /// babble as a baby, short words as a kid, full sentences later.
+    public static class Voice
+    {
+        static readonly string[] Babble = { "Ba-ba!", "Goo goo!", "Ah-boo!", "*giggles*", "Da da da!", "Mmm-ba!", "*happy squeal*", "Bwah!" };
+        static readonly string[] SadBabble = { "Waaah!", "*sniffle*", "Uh-uh-uh...", "*fussy noises*" };
+
+        public static string Speak(LifeStage stage, string line, bool sad = false)
+        {
+            if (stage == LifeStage.Baby)
+            {
+                var pool = sad ? SadBabble : Babble;
+                return pool[UnityEngine.Random.Range(0, pool.Length)];
+            }
+            if (stage == LifeStage.Kid)
+            {
+                // Kids talk in short bursts: keep the first few words.
+                var words = line.Split(' ');
+                if (words.Length > 4) return string.Join(" ", words, 0, 4).TrimEnd(',', '.') + "!";
+            }
+            return line;
+        }
+    }
+}

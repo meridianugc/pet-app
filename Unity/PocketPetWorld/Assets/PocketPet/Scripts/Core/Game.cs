@@ -14,6 +14,8 @@ namespace PocketPet
         Pet pet;
         CameraRig rig;
         GameHud hud;
+        Outdoors world;
+        BuildMode build;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -32,13 +34,26 @@ namespace PocketPet
             Screen.sleepTimeout = SleepTimeout.SystemSetting;
 
             house = House.Build(transform);
+            world = Outdoors.Build(transform, house);
             rig = CameraRig.Build(transform, house.Center + new Vector3(-0.5f, 0, -0.5f));
+            rig.Bounds = new Rect(-10, -20, 46, 38);
             house.SetCamera(rig.Cam);
             Lighting.Build(transform, rig.Cam);
-            pet = Pet.Spawn(transform, house, new Vector3(3.5f, 0, 2.5f));
+            pet = Pet.Spawn(transform, house, new Vector3(4.5f, 0, 3.5f));
             hud = GameHud.Build(transform, pet, rig.Cam);
+            hud.World = world;
             hud.FollowPressed += () => { rig.FollowTarget = pet.transform; rig.Distance = 8; };
+            build = BuildMode.Build(transform, house, pet, rig, hud);
+            build.Toast += hud.ShowToast;
+            hud.BuildPressed += () => build.SetActive(true);
+            hud.GoPressed += Go;
             pet.Finished += a => pet.Body.Bounce();
+            pet.LeveledUp += (level, newStage) =>
+            {
+                if (newStage) hud.ShowToast(pet.Name + " grew into a " + Progress.StageName(pet.Stage).ToLowerInvariant() + "!");
+                else hud.ShowToast("Level " + level + "!  +15 bricks");
+            };
+            pet.FirstReached += text => hud.ShowToast("First! " + text);
             NativeBridge.Send("ready", "{}");
 
             StartCoroutine(Hello());
@@ -48,7 +63,7 @@ namespace PocketPet
         IEnumerator Hello()
         {
             yield return new WaitForSeconds(1.2f);
-            hud.Say("Hi! Welcome home!");
+            hud.Say(Voice.Speak(pet.Stage, "Hi! Welcome home!"));
         }
 
         void Update()
@@ -61,22 +76,70 @@ namespace PocketPet
             bool ended = Input.touchCount == 1 ? Input.GetTouch(0).phase == TouchPhase.Ended : Input.GetMouseButtonUp(0);
             if (!ended || rig.Dragged || overUi || !rig.IsTap(point)) return;
             if (hud.RingOpen) { hud.CloseRing(); return; }
+            if (build.Active)
+            {
+                if (Physics.Raycast(rig.Cam.ScreenPointToRay(point), out var hit, 300f)) build.Tap(hit);
+                return;
+            }
             Tap(point);
+        }
+
+        /// Sends the pet somewhere from the map, with the camera tagging along.
+        void Go(Outdoors.Place place)
+        {
+            rig.FollowTarget = pet.transform;
+            rig.Distance = 11;
+            if (place.Spot == null)
+            {
+                pet.WalkTo(place.Point);
+                hud.Say(Voice.Speak(pet.Stage, "Going home!"));
+                return;
+            }
+            pet.WalkTo(place.Point);
+            hud.Say(Voice.Speak(pet.Stage, "Let's go to the " + place.Name.ToLowerInvariant() + "!"));
+        }
+
+        List<(string, Color, System.Action)> PetOptions()
+        {
+            if (pet.Stage == LifeStage.Baby)
+                return new List<(string, Color, System.Action)>
+                {
+                    ("Bottle", Needs.Tint(NeedKind.Hunger), () => pet.Affection("Bottle")),
+                    ("Burp", Needs.Tint(NeedKind.Comfort), () => pet.Affection("Burp")),
+                    ("Rock", Needs.Tint(NeedKind.Energy), () => pet.Affection("Rock")),
+                    ("Peekaboo", Needs.Tint(NeedKind.Fun), () => pet.Affection("Peekaboo")),
+                    ("Hug", Needs.Tint(NeedKind.Social), () => pet.Affection("Hug")),
+                };
+            return new List<(string, Color, System.Action)>
+            {
+                ("Pet", Needs.Tint(NeedKind.Social), () => pet.Affection("Pet")),
+                ("Tickle", Needs.Tint(NeedKind.Fun), () => pet.Affection("Tickle")),
+                ("Hug", Needs.Tint(NeedKind.Comfort), () => pet.Affection("Hug")),
+            };
+        }
+
+        void Order(Interactable item, PetAction action)
+        {
+            if (!action.Fits(pet.Stage))
+            {
+                hud.ShowToast(action.MinStage > pet.Stage
+                    ? pet.Name + " is too little for that. Reaches " + Progress.StageName(action.MinStage).ToLowerInvariant() + " at level " + Progress.StageStart(action.MinStage) + "."
+                    : pet.Name + " has outgrown that.");
+                return;
+            }
+            if (action.Cost > 0 && !pet.Spend(action.Cost)) { hud.ShowToast("That costs " + action.Cost + " bricks."); return; }
+            if (!house.IsInside(item.UsePoint)) { rig.FollowTarget = pet.transform; rig.Distance = Mathf.Min(rig.Distance, 12); }
+            pet.Use(item, action);
         }
 
         void Tap(Vector2 screen)
         {
             var ray = rig.Cam.ScreenPointToRay(screen);
-            if (!Physics.Raycast(ray, out var hit, 200f)) return;
+            if (!Physics.Raycast(ray, out var hit, 300f)) return;
 
             if (hit.collider.GetComponentInParent<Pet>() == pet)
             {
-                hud.OpenRing(pet.transform.position + Vector3.up * 0.6f, pet.Name, new List<(string, Color, System.Action)>
-                {
-                    ("Pet", Needs.Tint(NeedKind.Social), () => pet.Affection("Pet")),
-                    ("Tickle", Needs.Tint(NeedKind.Fun), () => pet.Affection("Tickle")),
-                    ("Hug", Needs.Tint(NeedKind.Comfort), () => pet.Affection("Hug")),
-                });
+                hud.OpenRing(pet.transform.position + Vector3.up * 0.6f, pet.Name, PetOptions());
                 return;
             }
 
@@ -87,8 +150,12 @@ namespace PocketPet
                 foreach (var action in item.Actions)
                 {
                     var chosen = action;
-                    options.Add((action.Label, Needs.Tint(action.Need), () => pet.Use(item, chosen)));
+                    // Show what fits the pet's age, plus things it will grow into.
+                    if (action.MaxStage < pet.Stage) continue;
+                    string label = action.Label + (action.Cost > 0 ? "  -" + action.Cost : action.Reward > 0 ? "  +" + action.Reward : "") + (action.MinStage > pet.Stage ? " (later)" : "");
+                    options.Add((label, Needs.Tint(action.Need), () => Order(item, chosen)));
                 }
+                if (options.Count == 0) { hud.ShowToast(pet.Name + " has outgrown that."); return; }
                 hud.OpenRing(item.transform.position + Vector3.up * 0.8f, item.Title, options);
                 return;
             }
@@ -114,6 +181,10 @@ namespace PocketPet
                 ("3-bedroom", new Vector3(2.5f, 0, 7), 40, 50, 7f),
                 ("4-kitchen", new Vector3(9.5f, 0, 2.5f), 320, 48, 7.5f),
                 ("5-pet", pet.transform.position, 20, 35, 5f),
+                ("6-street", new Vector3(5, 0, -10), 10, 42, 17f),
+                ("7-park", new Vector3(26, 0, 5), 25, 52, 24f),
+                ("8-world", new Vector3(12, 0, -1), 30, 62, 34f),
+                ("9-build", house.Center + new Vector3(0.5f, 0, -1.5f), 35, 62, 18f),
             };
             foreach (var pose in poses)
             {
@@ -121,7 +192,9 @@ namespace PocketPet
                 rig.Yaw = pose.yaw;
                 rig.Pitch = pose.pitch;
                 rig.Distance = pose.distance;
-                if (pose.name == "5-pet") { rig.Focus = pet.transform.position; hud.Say("Hi! I'm " + pet.Name + "!"); }
+                if (pose.name == "5-pet") { rig.Focus = pet.transform.position; hud.Say(Voice.Speak(pet.Stage, "Hi! I'm " + pet.Name + "!")); }
+                if (pose.name == "8-world") rig.MaxDistanceOverride = 40;
+                if (pose.name == "9-build") { build.SetActive(true); rig.Distance = pose.distance; }
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.
                 ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + pose.name + ".png" : Path.Combine(folder, pose.name + ".png"));

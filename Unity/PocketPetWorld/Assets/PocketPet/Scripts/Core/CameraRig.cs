@@ -10,7 +10,7 @@ namespace PocketPet
         public Vector3 Focus;
         public float Yaw = 35, Pitch = 55, Distance = 19f;
         public Transform FollowTarget;
-        public Rect Bounds = new Rect(-2, -3, 16, 15);
+        public Rect Bounds = new Rect(-10, -20, 46, 38);
 
         Vector3 focusSmooth;
         float yawSmooth, pitchSmooth, distanceSmooth;
@@ -20,7 +20,9 @@ namespace PocketPet
         public bool Dragged { get; private set; }
         Vector2 downAt;
 
-        const float MinDistance = 4.5f, MaxDistance = 28f;
+        const float MinDistance = 4.5f;
+        float MaxDistance => MaxDistanceOverride > 0 ? MaxDistanceOverride : 30f;
+        public float MaxDistanceOverride;
 
         public static CameraRig Build(Transform parent, Vector3 focus)
         {
