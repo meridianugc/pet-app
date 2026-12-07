@@ -68,7 +68,7 @@ Shader "PocketPet/Grass"
             half4 frag(Varyings i) : SV_Target
             {
                 half h = i.color.a;
-                half3 grass = lerp(_Base.rgb * 0.42, _Base.rgb * 1.18 + half3(0.05, 0.05, 0.0), h) * i.uv.x;
+                half3 grass = lerp(_Base.rgb * 0.62, _Base.rgb * 1.06, h) * i.uv.x;
                 half3 albedo = lerp(grass, i.color.rgb, step(0.5, i.uv.y) * step(0.7, h));
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half3 up = half3(0, 1, 0);

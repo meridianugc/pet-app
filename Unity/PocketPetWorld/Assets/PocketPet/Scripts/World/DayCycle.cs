@@ -229,7 +229,7 @@ namespace PocketPet
             Color grass = Shapes.Hex("#8CCB6A"), leaf = Shapes.Hex("#5FAE5A");
             switch (Season)
             {
-                case Season.Winter: grass = Shapes.Hex("#A9C9A0"); leaf = Shapes.Hex("#6E9F78"); break;
+                case Season.Winter: grass = Shapes.Hex("#8FBF7C"); leaf = Shapes.Hex("#6E9F78"); break;
                 case Season.Spring: grass = Shapes.Hex("#93D474"); leaf = Shapes.Hex("#77C46A"); break;
                 case Season.Autumn: grass = Shapes.Hex("#A8BE6A"); leaf = Shapes.Hex("#E08A3C"); break;
             }

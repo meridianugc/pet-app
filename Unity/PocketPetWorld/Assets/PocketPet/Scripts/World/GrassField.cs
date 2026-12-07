@@ -61,7 +61,7 @@ namespace PocketPet
             var rng = new System.Random(11);
             var g = house.Grid;
             const int chunk = 8;
-            const int bladesPerCell = 34;
+            const int bladesPerCell = 52;
             Color[] flowers = { Shapes.Hex("#FFFFFF"), Shapes.Hex("#FFE066"), Shapes.Hex("#FF9EC0"), Shapes.Hex("#C9B6FF") };
             bool winter = DayCycle.Season == Season.Winter;
 
