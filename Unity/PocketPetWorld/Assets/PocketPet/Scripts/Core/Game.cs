@@ -123,7 +123,8 @@ namespace PocketPet
                 rig.Distance = pose.distance;
                 if (pose.name == "5-pet") { rig.Focus = pet.transform.position; hud.Say("Hi! I'm " + pet.Name + "!"); }
                 yield return new WaitForSeconds(2.5f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(folder, pose.name + ".png"));
+                // On iOS the path is relative to the app's Documents folder.
+                ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + pose.name + ".png" : Path.Combine(folder, pose.name + ".png"));
                 yield return new WaitForSeconds(0.6f);
             }
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
