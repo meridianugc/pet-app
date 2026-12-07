@@ -46,14 +46,16 @@ namespace PocketPet
 
         public static WishKind Kind(string id) => Wishes.Find(w => w.Id == id);
 
-        /// Keeps two wishes going, picked fresh each day.
+        /// Three wishes, picked fresh each day.
         public static void Refresh(Progress p)
         {
             string today = DateTime.Now.ToString("yyyy-MM-dd");
             if (p.wishes == null) p.wishes = new List<Wish>();
             p.wishes.RemoveAll(w => w.date != today || Kind(w.id) == null);
+            int doneToday = p.wishesDone == null ? 0 : p.wishesDone.FindAll(x => x.StartsWith(today)).Count;
             int guard = 0;
-            while (p.wishes.Count < 2 && guard++ < 40)
+            // Three small wishes a day. Finish all three to keep the streak going.
+            while (p.wishes.Count + doneToday < Daily.PerDay && guard++ < 60)
             {
                 var k = Wishes[UnityEngine.Random.Range(0, Wishes.Count)];
                 if (k.Min > p.Stage || p.wishes.Exists(w => w.id == k.Id) || (p.wishesDone != null && p.wishesDone.Contains(today + k.Id))) continue;

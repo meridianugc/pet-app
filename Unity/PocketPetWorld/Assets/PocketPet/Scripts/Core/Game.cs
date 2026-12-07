@@ -113,16 +113,36 @@ namespace PocketPet
             themes = Themes.Build(transform, pet, hud, day, null);
             reminders = Reminders.Build(transform, pet);
             Surfaces.Build(transform, pet, house, world);
+            Juice.Build(transform, pet, hud, social);
             world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
             Goals.Refresh(pet.Progress);
             pet.Did += what =>
             {
+                CountWeekly(what);
+                if (house.IsInside(pet.transform.position) && what != "hug") CountWeekly("care");
                 var granted = Goals.Progress(pet.Progress, what);
                 if (granted == null) return;
                 pet.AddBricks(25);
                 pet.Grow(10);
                 hud.ShowToast("Wish come true! " + granted.Text.Replace("Wants", pet.Name + " wanted") + ".  +25 bricks");
+                Juice.Burst(pet.transform.position + Vector3.up * 0.8f, Shapes.Hex("#B98CFF"));
+                Juice.Play("wish");
+                CountWeekly("wish");
                 Goals.Refresh(pet.Progress);
+                if (pet.Progress.wishes.Count == 0)
+                {
+                    int reward = Daily.FinishDay(pet.Progress);
+                    if (reward > 0)
+                    {
+                        pet.AddBricks(reward);
+                        int streak = pet.Progress.streak;
+                        hud.ShowToast("All " + Daily.PerDay + " wishes done today! Streak: " + streak + (streak == 1 ? " day" : " days") + ".  +" + reward + " bricks" + (streak % 7 == 0 ? "  (a whole week!)" : ""));
+                        pet.First("streak-" + streak, streak == 1 ? "Made every wish come true in one day" : streak + "-day wish streak");
+                        Juice.Burst(pet.transform.position + Vector3.up, Shapes.Hex("#FFD45C"), 40);
+                        Juice.Play("fanfare");
+                    }
+                }
+                pet.Save();
                 CheckDreams();
             };
             pet.FinishedAt += (item, action) =>
@@ -186,6 +206,20 @@ namespace PocketPet
                 yield return new WaitForSeconds(4f);
                 hud.Say(Voice.Speak(pet.Stage, "Ooh, there's a present! Tap it!"));
             }
+        }
+
+        void CountWeekly(string what)
+        {
+            var goal = Daily.Count(pet.Progress, what);
+            if (goal == null) return;
+            pet.AddBricks(goal.Reward);
+            var treasure = Goals.Treasures[UnityEngine.Random.Range(0, Goals.Treasures.Count)];
+            if (!pet.Progress.collection.Contains(treasure.Id)) pet.Progress.collection.Add(treasure.Id);
+            hud.ShowToast("Weekly goal done: " + goal.Text.ToLowerInvariant() + "!  +" + goal.Reward + " bricks and a " + treasure.Name.ToLowerInvariant());
+            pet.First("weekly-" + pet.Progress.weekId, "Finished a weekly goal");
+            Juice.Burst(pet.transform.position + Vector3.up, Shapes.Hex("#7ED07A"), 40);
+            Juice.Play("fanfare");
+            pet.Save();
         }
 
         void CheckDreams()
@@ -349,7 +383,8 @@ namespace PocketPet
             }
 
             var product = hit.collider.GetComponentInParent<ShelfProduct>();
-            if (product != null) { shopping.Grab(product); return; }
+            if (product != null) { Juice.Burst(hit.point, Shapes.Hex("#FFFFFF"), 8); Juice.Play("pop", 0.7f); shopping.Grab(product); return; }
+            Juice.LookAt(hit.point);
 
             var item = hit.collider.GetComponentInParent<Interactable>();
             // Inside a store everything is hands-on: walk over with the joystick first.

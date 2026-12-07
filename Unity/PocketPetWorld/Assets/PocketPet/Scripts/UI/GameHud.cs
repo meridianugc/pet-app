@@ -471,7 +471,7 @@ namespace PocketPet
         public void ShowGoalsTab(int tab)
         {
             var tabs = new[] { "Wishes & dreams", "Treasures", "Friends" };
-            var sheet = OpenSheet(tabs[tab], Ui.Card, tab == 0 ? 575 : tab == 1 ? 530 : 520);
+            var sheet = OpenSheet(tabs[tab], Ui.Card, tab == 0 ? 700 : tab == 1 ? 530 : 520);
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
@@ -483,7 +483,8 @@ namespace PocketPet
             if (tab == 0)
             {
                 Goals.Refresh(p);
-                Header(sheet, "Today", ref y);
+                int streak = Daily.CurrentStreak(p);
+                Header(sheet, "Today" + (streak > 0 ? "  ·  " + streak + "-day streak" : "") + "  ·  finish all " + Daily.PerDay + " for +" + Daily.StreakReward(streak + 1), ref y);
                 foreach (var w in p.wishes)
                 {
                     var k = Goals.Kind(w.id);
@@ -491,6 +492,10 @@ namespace PocketPet
                     Row(sheet, ref y, k.Text + (k.Count > 1 ? " (" + w.done + "/" + k.Count + ")" : ""), "+25 bricks", Shapes.Hex("#B98CFF"), -1);
                 }
                 if (p.wishes.Count == 0) Row(sheet, ref y, "All wishes came true today!", "", Shapes.Hex("#7ED07A"), -1);
+                y -= 6;
+                var weekly = Daily.ThisWeek(p);
+                Header(sheet, "This week", ref y);
+                Row(sheet, ref y, weekly.Text, p.weeklyDone ? "Done!" : Math.Min(p.weeklyCount, weekly.Target) + "/" + weekly.Target, p.weeklyDone ? Shapes.Hex("#7ED07A") : Shapes.Hex("#6FD3FF"), Math.Min(1f, p.weeklyCount / (float)weekly.Target));
                 y -= 6;
                 Header(sheet, "Dreams", ref y);
                 // Unfinished dreams first, closest to done at the top; finished ones after.
@@ -724,7 +729,11 @@ namespace PocketPet
             bricksText.text = pet.Progress.bricks.ToString();
             var firstWish = pet.Progress.wishes != null && pet.Progress.wishes.Count > 0 ? Goals.Kind(pet.Progress.wishes[0].id) : null;
             wishChip.gameObject.SetActive(firstWish != null && rightColumn.gameObject.activeSelf && !Walking);
-            if (firstWish != null) wishText.text = pet.Name + " " + firstWish.Text.Substring(0, 1).ToLowerInvariant() + firstWish.Text.Substring(1);
+            if (firstWish != null)
+            {
+                int left = pet.Progress.wishes.Count, streak = Daily.CurrentStreak(pet.Progress);
+                wishText.text = pet.Name + " " + firstWish.Text.Substring(0, 1).ToLowerInvariant() + firstWish.Text.Substring(1) + (left > 1 ? "  (+" + (left - 1) + ")" : "") + (streak > 0 ? "  · streak " + streak : "");
+            }
 
             if (toast.gameObject.activeSelf)
             {
