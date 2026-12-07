@@ -39,6 +39,14 @@ namespace PocketPet
         public List<string> bag = new List<string>();       // shopping being carried
         public List<string> pantry = new List<string>();    // groceries at home
         public List<string> toys = new List<string>();      // toys the pet owns
+        public List<Friendship> friends = new List<Friendship>();
+        public List<string> ribbons = new List<string>();   // "week|event|medal"
+        public int bestEvent;
+        public int chapter = 1;                             // life chapters: 2 once Mochi adopts a little one
+        public string kid = "";
+        public int kidLevel = 1;
+        public int kidXp;
+        public float kidFed = 0.8f, kidFun = 0.8f;
 
         void Fill()
         {

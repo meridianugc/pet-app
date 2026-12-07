@@ -17,6 +17,7 @@ namespace PocketPet
 
         public readonly List<Place> Places = new List<Place>();
         public readonly List<Store> Stores = new List<Store>();
+        public Interactable Adoption;
         /// Ground the grass should leave bare: the trail, the pond's edge, flower beds.
         public readonly HashSet<Vector2Int> NoGrass = new HashSet<Vector2Int>();
         House house;
@@ -126,6 +127,10 @@ namespace PocketPet
 
             var hall = Shop("Music hall", new RectInt(37, -19, 6, 5), "#2C2350", "#FF7FA6", "#FFD45C");
             hall.Add("Listen to music", NeedKind.Fun, 0.5f, 9, PetPose.Dance, "La la la!").With(xp: 6);
+
+            // Little Paws: where a grown-up Mochi can adopt a little one.
+            Adoption = Shop("Little Paws", new RectInt(44, -19, 5, 5), "#FFF1F5", "#FF9DB5", "#FFFFFF");
+            Adoption.Add("Visit the little ones", NeedKind.Social, 0.3f, 6, PetPose.Sit, "So tiny and cute!").With(xp: 4);
 
             for (float x = -10; x < 48; x += 6.5f) if (x + 2.5f < 15f || x + 2.5f > 30.5f) Tree(new Vector2(x + 2.5f, -21f), 0.85f);
         }
