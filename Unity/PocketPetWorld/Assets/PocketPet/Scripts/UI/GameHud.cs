@@ -228,6 +228,8 @@ namespace PocketPet
             Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -38), new Vector2(320, 20));
             var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
             Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
+            var diary = Ui.Button("Diary", profile, "Diary", Ui.Accent, Color.white, 13, ShowDiary);
+            Ui.Place((RectTransform)diary.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-92, -10), new Vector2(74, 32));
 
             var traitBox = Ui.Panel("Personality", profile, Shapes.Hex("#F4EFFF"));
             Ui.Place(traitBox.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -66), new Vector2(330, 58));
@@ -256,6 +258,32 @@ namespace PocketPet
                 fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
                 var lvl = Ui.Label("Level", row, "Lv " + Personality.Level(xp), 13, Ui.InkSoft, true, TextAnchor.MiddleRight);
                 Ui.Place(lvl.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, new Vector2(52, 22));
+            }
+        }
+
+        /// The pet's diary: today's entry and the days before, in its own words.
+        void ShowDiary()
+        {
+            if (profile != null) ToggleProfile();
+            var image = Ui.Panel("Profile", safe, Shapes.Hex("#FFF9F0"));
+            Ui.Shadow(image, 0.2f, 8);
+            profile = image.rectTransform;
+            Ui.Place(profile, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(362, 420));
+            var title = Ui.Label("Title", profile, pet.Name + "'s diary", 20, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(240, 30));
+            var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
+            Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
+            var today = pet.Journal.Today;
+            var days = pet.Journal.days;
+            float y = -52;
+            for (int i = days.Count - 1; i >= 0 && i >= days.Count - 4; i--)
+            {
+                var day = days[i];
+                var when = Ui.Label("When", profile, Journal.Pretty(day.date), 13, Ui.Accent, true, TextAnchor.MiddleLeft);
+                Ui.Place(when.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, y), new Vector2(320, 20));
+                var text = Ui.Label("Entry", profile, Journal.Write(day, pet.Stage, day == today ? pet.Needs : null), 13, Ui.Ink, false, TextAnchor.UpperLeft);
+                Ui.Place(text.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, y - 22), new Vector2(326, 64));
+                y -= 92;
             }
         }
 
