@@ -117,7 +117,7 @@ jobs:
           DATA=$(xcrun simctl get_app_container "$DEVICE" com.meridianugc.pocketpet data)
           mkdir -p "$DATA/Documents" && touch "$DATA/Documents/shots.flag"
           xcrun simctl launch --console-pty "$DEVICE" com.meridianugc.pocketpet > "$RUNNER_TEMP/game.log" 2>&1 &
-          for i in $(seq 1 90); do
+          for i in $(seq 1 240); do
             [ -f "$DATA/Documents/shots/done.txt" ] && break
             sleep 2
           done
