@@ -356,9 +356,15 @@ namespace PocketPet
             }
             else
             {
-                go = Catalog.Spawn(parent, item.Models, position, yaw, item.Size, true, item.Name);
+                // The art pack's models face -Z; ours face +Z, so turn them around.
+                go = Catalog.Spawn(parent, item.Models, position, yaw + 180, item.Size, true, item.Name);
                 if (Catalog.Find(item.Models) == null)
                     foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Shapes.Mat(item.Tint, 0.3f);
+                else if (item.Topper != null && Catalog.Find(item.Topper) != null)
+                {
+                    var top = Catalog.Spawn(go.transform, item.Topper, new Vector3(0, item.TopperHeight, 0), 0, item.TopperSize, true, "Top");
+                    top.transform.localRotation = Quaternion.identity;
+                }
             }
             return go;
         }
