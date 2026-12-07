@@ -16,6 +16,11 @@ namespace PocketPet
         public int bricks = 120;
         public List<string> firsts = new List<string>();
         public List<float> skills = new List<float>();
+        public List<string> outfits = new List<string>();   // outfits unlocked by surprises
+        public string outfit = "";                          // what the pet is wearing
+        public string lastGift = "";                        // date of the last daily surprise
+        public List<string> notesRead = new List<string>();
+        public bool named;
         public List<float> traits = new List<float>();
 
         void Fill()

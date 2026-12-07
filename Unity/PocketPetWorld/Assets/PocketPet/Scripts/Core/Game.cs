@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -16,6 +17,10 @@ namespace PocketPet
         GameHud hud;
         Outdoors world;
         BuildMode build;
+        DayCycle day;
+        GiftBox gift;
+        Notes.Note waitingNote;
+        float noteClock;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -39,6 +44,7 @@ namespace PocketPet
             rig.Bounds = new Rect(-10, -20, 46, 38);
             house.SetCamera(rig.Cam);
             Lighting.Build(transform, rig.Cam);
+            day = DayCycle.Build(transform, rig.Cam, house);
             pet = Pet.Spawn(transform, house, new Vector3(4.5f, 0, 3.5f));
             hud = GameHud.Build(transform, pet, rig.Cam);
             hud.World = world;
@@ -53,6 +59,13 @@ namespace PocketPet
                 if (newStage) hud.ShowToast(pet.Name + " grew into a " + Progress.StageName(pet.Stage).ToLowerInvariant() + "!");
                 else hud.ShowToast("Level " + level + "!  +15 bricks");
             };
+            day.Remark += line => hud.Say(Voice.Speak(pet.Stage, line));
+            hud.LetterPressed += OpenLetter;
+            pet.LeveledUp += (level, _) =>
+            {
+                foreach (var o in Wardrobe.All) if (o.Level == level) hud.ShowToast("New outfit unlocked: " + o.Name + "!");
+            };
+            gift = GiftBox.Spawn(house, pet);
             pet.FirstReached += text => hud.ShowToast(text.Contains("personality") || text.Contains("becoming") ? text : "First! " + text);
             pet.SkillUp += (skill, level) => hud.ShowToast(Personality.Name(skill) + " skill is now level " + level + "!");
             NativeBridge.Send("ready", "{}");
@@ -64,11 +77,46 @@ namespace PocketPet
         IEnumerator Hello()
         {
             yield return new WaitForSeconds(1.2f);
-            hud.Say(Voice.Speak(pet.Stage, "Hi! Welcome home!"));
+            if (!pet.Progress.named && !File.Exists(Path.Combine(Application.persistentDataPath, "shots.flag")))
+            {
+                hud.AskName(true);
+                yield break;
+            }
+            string hello = DayCycle.IsNight ? "Hi! It's getting late..." : DateTime.Now.Hour < 11 ? "Good morning!" : "Hi! Welcome home!";
+            hud.Say(Voice.Speak(pet.Stage, hello));
+            if (gift != null)
+            {
+                yield return new WaitForSeconds(4f);
+                hud.Say(Voice.Speak(pet.Stage, "Ooh, there's a present! Tap it!"));
+            }
+        }
+
+        void OpenLetter()
+        {
+            if (waitingNote == null) return;
+            pet.Progress.notesRead.Add(waitingNote.Id);
+            pet.First("note", "First secret note");
+            pet.Save();
+            hud.ShowLetter(waitingNote.Text);
+            waitingNote = null;
+            hud.SetLetterWaiting(false);
         }
 
         void Update()
         {
+            noteClock -= Time.deltaTime;
+            if (noteClock <= 0)
+            {
+                noteClock = 30f;
+                var next = Notes.NextUnread(pet.Progress);
+                if (next != null && waitingNote == null)
+                {
+                    waitingNote = next;
+                    hud.SetLetterWaiting(true);
+                    hud.Say(Voice.Speak(pet.Stage, "I have a letter for you!"));
+                }
+            }
+
             bool began = Input.touchCount == 1 ? Input.GetTouch(0).phase == TouchPhase.Began : Input.GetMouseButtonDown(0);
             Vector2 point = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
             bool overUi = hud.IsOverUi(point);
@@ -138,6 +186,16 @@ namespace PocketPet
             var ray = rig.Cam.ScreenPointToRay(screen);
             if (!Physics.Raycast(ray, out var hit, 300f)) return;
 
+            var box = hit.collider.GetComponentInParent<GiftBox>();
+            if (box != null)
+            {
+                hud.ShowToast(box.Open(pet));
+                hud.Say(Voice.Speak(pet.Stage, "A present! Yay!"));
+                pet.Body.Bounce();
+                gift = null;
+                return;
+            }
+
             if (hit.collider.GetComponentInParent<Pet>() == pet)
             {
                 hud.OpenRing(pet.transform.position + Vector3.up * 0.6f, pet.Name, PetOptions());
@@ -187,6 +245,8 @@ namespace PocketPet
                 ("8-world", new Vector3(12, 0, -1), 30, 62, 34f),
                 ("9-build", house.Center + new Vector3(0.5f, 0, -1.5f), 35, 62, 18f),
                 ("10-profile", house.Center, 35, 55, 21f),
+                ("11-night-snow", house.Center + new Vector3(-1, 0, -3), 25, 48, 17f),
+                ("12-outfit", pet.transform.position, 15, 30, 4.5f),
             };
             foreach (var pose in poses)
             {
@@ -198,6 +258,8 @@ namespace PocketPet
                 if (pose.name == "8-world") rig.MaxDistanceOverride = 40;
                 if (pose.name == "9-build") { build.SetActive(true); rig.Distance = pose.distance; }
                 if (pose.name == "10-profile") { build.SetActive(false); hud.ToggleProfile(); }
+                if (pose.name == "11-night-snow") { hud.ToggleProfile(); day.HourOverride = 21.5f; day.SetWeather(Weather.Snow, -2); }
+                if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.
                 ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + pose.name + ".png" : Path.Combine(folder, pose.name + ".png"));

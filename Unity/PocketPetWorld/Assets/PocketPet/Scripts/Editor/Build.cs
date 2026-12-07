@@ -233,6 +233,7 @@ namespace PocketPet.EditorTools
             PlayerSettings.stripEngineCode = true;
             try { PlayerSettings.SplashScreen.show = false; } catch (Exception) { }
             PlayerSettings.statusBarHidden = true;
+            PlayerSettings.iOS.locationUsageDescription = "Pocket Pet shows the real weather where you are, so it rains and snows in the game when it does outside.";
 
             // This project reads touches through the classic Input Manager.
             var player = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
