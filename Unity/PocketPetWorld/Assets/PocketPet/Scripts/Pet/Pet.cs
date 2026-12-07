@@ -36,6 +36,53 @@ namespace PocketPet
         bool onObject;
         float speed = 1.6f;
         float shownScale = -1;
+        /// Joystick control: while on, the pet doesn't wander off on its own.
+        public bool Driving;
+        Vector3 driveInput;
+
+        /// Steers the pet with a joystick direction in world space (length 0..1).
+        public void Drive(Vector3 direction)
+        {
+            driveInput = Vector3.ClampMagnitude(direction, 1);
+            if (driveInput.sqrMagnitude > 0.01f && (path.Count > 0 || action != null))
+            {
+                StopAction();
+                path.Clear();
+                Doing = "Walking";
+            }
+        }
+
+        bool CanStand(Vector3 from, Vector3 to)
+        {
+            var a = HouseGrid.ToCell(from);
+            var b = HouseGrid.ToCell(to);
+            if (!house.Grid.Walkable(b)) return false;
+            if (a == b) return true;
+            if (a.x != b.x && a.y != b.y)
+            {
+                // Diagonal: both side steps must be open too.
+                var side1 = new Vector2Int(b.x, a.y);
+                var side2 = new Vector2Int(a.x, b.y);
+                return house.Grid.Walkable(side1) && house.Grid.Walkable(side2) && !house.Grid.HasWall(a, side1) && !house.Grid.HasWall(side1, b) && !house.Grid.HasWall(a, side2) && !house.Grid.HasWall(side2, b);
+            }
+            return !house.Grid.HasWall(a, b);
+        }
+
+        void DriveStep()
+        {
+            float run = driveInput.magnitude > 0.85f ? 1.5f : 1f;
+            var step = driveInput * speed * (0.55f + 0.45f * Progress.Scale) * run * Time.deltaTime;
+            var here = transform.position;
+            // Keep a little distance from walls and furniture by testing slightly ahead.
+            var ahead = step.normalized * 0.22f;
+            if (CanStand(here, here + step + ahead)) transform.position = here + step;
+            else if (CanStand(here, here + new Vector3(step.x, 0, 0) + new Vector3(ahead.x, 0, 0))) transform.position = here + new Vector3(step.x, 0, 0);
+            else if (CanStand(here, here + new Vector3(0, 0, step.z) + new Vector3(0, 0, ahead.z))) transform.position = here + new Vector3(0, 0, step.z);
+            facing = driveInput.normalized;
+            Body.Show(PetPose.Stand, true, run > 1);
+            Doing = "Walking";
+            idleClock = 2f;
+        }
 
         const string SaveKey = "pocketpet.pet.v2";
 
@@ -208,7 +255,11 @@ namespace PocketPet
                 Body.transform.localScale = Vector3.one * shownScale;
             }
 
-            if (path.Count > 0 && pathIndex < path.Count + 1)
+            if (Driving && driveInput.sqrMagnitude > 0.01f)
+            {
+                DriveStep();
+            }
+            else if (path.Count > 0 && pathIndex < path.Count + 1)
             {
                 FollowPath();
             }
@@ -219,8 +270,12 @@ namespace PocketPet
             else
             {
                 Body.Show(PetPose.Stand, false);
-                idleClock -= Time.deltaTime;
-                if (idleClock <= 0) Decide();
+                if (!Driving)
+                {
+                    idleClock -= Time.deltaTime;
+                    if (idleClock <= 0) Decide();
+                }
+                else if (Doing == "Walking") Doing = "Waiting for you";
             }
 
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(facing), Time.deltaTime * 8);
