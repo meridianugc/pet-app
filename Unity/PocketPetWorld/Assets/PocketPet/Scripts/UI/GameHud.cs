@@ -19,7 +19,8 @@ namespace PocketPet
         RectTransform root, safe, ring, bubble, card;
         Text bubbleText, nameText, doingText, moodText, levelText, bricksText, toastText;
         Image xpFill;
-        RectTransform toast, mapPanel, rightColumn, bricksChip, profile, letterButton;
+        RectTransform toast, mapPanel, rightColumn, bricksChip, profile, letterButton, wishChip;
+        Text wishText;
         public event Action LetterPressed;
         readonly Queue<string> toasts = new Queue<string>();
         float toastUntil;
@@ -116,7 +117,15 @@ namespace PocketPet
 
             var letter = Ui.Button("Letter", safe, "", Shapes.Hex("#FFF1E0"), Ui.Ink, 13, () => LetterPressed?.Invoke());
             letterButton = (RectTransform)letter.transform;
-            Ui.Place(letterButton, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -132), new Vector2(150, 40));
+            Ui.Place(letterButton, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -176), new Vector2(150, 40));
+            var wish = Ui.Button("Wish", safe, "", Ui.Card, Ui.Ink, 12, ShowGoals);
+            wishChip = (RectTransform)wish.transform;
+            Ui.Place(wishChip, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -132), new Vector2(236, 36));
+            var cloud = Ui.Panel("Cloud", wishChip, Shapes.Hex("#B98CFF"), true);
+            Ui.Place(cloud.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(16, 16));
+            wishText = wish.GetComponentInChildren<Text>();
+            wishText.alignment = TextAnchor.MiddleLeft;
+            Ui.Stretch(wishText.rectTransform, 34, 8, 2, 2);
             var envelope = Ui.Panel("Envelope", letterButton, Shapes.Hex("#FF7FA6"));
             Ui.Place(envelope.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(26, 18));
             var envelopeText = letter.GetComponentInChildren<Text>();
@@ -180,7 +189,7 @@ namespace PocketPet
         {
             var image = Ui.Panel("Toast", safe, new Color(0.18f, 0.14f, 0.26f, 0.92f));
             toast = image.rectTransform;
-            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -180), new Vector2(330, 48));
+            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -224), new Vector2(330, 48));
             toastText = Ui.Label("Text", toast, "", 14, Color.white, true);
             Ui.Stretch(toastText.rectTransform, 14, 14, 4, 4);
             toast.gameObject.SetActive(false);
@@ -239,12 +248,12 @@ namespace PocketPet
             Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -38), new Vector2(320, 20));
             var close = Ui.Button("Close", profile, "Close", Color.white, Ui.Ink, 13, ToggleProfile);
             Ui.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -10), new Vector2(74, 32));
-            var actions = new (string, Action)[] { ("Diary", ShowDiary), ("Album", ShowAlbum), ("Outfits", ShowOutfits), ("Rename", () => AskName(false)) };
+            var actions = new (string, Action)[] { ("Diary", ShowDiary), ("Goals", ShowGoals), ("Album", ShowAlbum), ("Outfits", ShowOutfits), ("Name", () => AskName(false)) };
             for (int i = 0; i < actions.Length; i++)
             {
                 var (label, act) = actions[i];
-                var b = Ui.Button(label, profile, label, i == 0 ? Ui.Accent : Shapes.Hex("#F4EFFF"), i == 0 ? Color.white : Ui.Accent, 13, act);
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(12 + i * 85, 12), new Vector2(80, 38));
+                var b = Ui.Button(label, profile, label, i == 0 ? Ui.Accent : Shapes.Hex("#F4EFFF"), i == 0 ? Color.white : Ui.Accent, 12, act);
+                Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10 + i * 69, 12), new Vector2(65, 38));
             }
 
             var traitBox = Ui.Panel("Personality", profile, Shapes.Hex("#F4EFFF"));
@@ -371,6 +380,95 @@ namespace PocketPet
                 Say(Voice.Speak(pet.Stage, "That's me! I'm " + pet.Name + "!"));
             });
             Ui.Place((RectTransform)save.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(220, 46));
+        }
+
+        /// Today's wishes, life dreams, and the collection of treasures.
+        public void ShowGoals() => ShowGoalsTab(0);
+
+        void ShowGoalsTab(int tab)
+        {
+            var sheet = OpenSheet(tab == 0 ? "Wishes & dreams" : "Treasures", Ui.Card, 530);
+            var tabs = new[] { "Wishes & dreams", "Treasures" };
+            for (int i = 0; i < 2; i++)
+            {
+                int index = i;
+                var b = Ui.Button(tabs[i], sheet, tabs[i], i == tab ? Ui.Accent : Color.white, i == tab ? Color.white : Ui.Ink, 12, () => ShowGoalsTab(index));
+                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14 + i * 128, -46), new Vector2(122, 30));
+            }
+            var p = pet.Progress;
+            float y = -86;
+            if (tab == 0)
+            {
+                Goals.Refresh(p);
+                Header(sheet, "Today", ref y);
+                foreach (var w in p.wishes)
+                {
+                    var k = Goals.Kind(w.id);
+                    if (k == null) continue;
+                    Row(sheet, ref y, k.Text + (k.Count > 1 ? " (" + w.done + "/" + k.Count + ")" : ""), "+25 bricks", Shapes.Hex("#B98CFF"), -1);
+                }
+                if (p.wishes.Count == 0) Row(sheet, ref y, "All wishes came true today!", "", Shapes.Hex("#7ED07A"), -1);
+                y -= 6;
+                Header(sheet, "Dreams", ref y);
+                foreach (var d in Goals.Dreams)
+                {
+                    int v = Mathf.Min(d.Value(pet), d.Target);
+                    bool done = p.dreamsDone.Contains(d.Id);
+                    Row(sheet, ref y, d.Text, done ? "Done!" : v + "/" + d.Target, done ? Shapes.Hex("#7ED07A") : Shapes.Hex("#FFC93C"), d.Target > 0 ? v / (float)d.Target : 0);
+                }
+            }
+            else
+            {
+                foreach (var set in Goals.Sets)
+                {
+                    var items = Goals.Treasures.FindAll(t => t.Set == set);
+                    int found = items.FindAll(t => p.collection.Contains(t.Id)).Count;
+                    Header(sheet, set + "  " + found + "/" + items.Count, ref y);
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        var t = items[i];
+                        bool have = p.collection.Contains(t.Id);
+                        var chip = Ui.Panel(t.Name, sheet, have ? Color.white : new Color(0.94f, 0.93f, 0.97f));
+                        Ui.Place(chip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14 + i * 67, y), new Vector2(63, 62));
+                        var dot = Ui.Panel("Dot", chip.transform, have ? Shapes.Hex(t.Color) : new Color(0.8f, 0.78f, 0.86f), true);
+                        Ui.Place(dot.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(26, 26));
+                        var name = Ui.Label("Name", chip.transform, have ? t.Name : "???", 10, have ? Ui.Ink : Ui.InkSoft, true);
+                        Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(62, 26));
+                    }
+                    y -= 72;
+                }
+                var hint = Ui.Label("Hint", sheet, "Treasures turn up on trips outside, at the pond, on hikes and while cooking.", 12, Ui.InkSoft);
+                Ui.Place(hint.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(330, 34));
+            }
+        }
+
+        static void Header(RectTransform sheet, string text, ref float y)
+        {
+            var h = Ui.Label("Header", sheet, text, 14, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(h.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, y), new Vector2(320, 22));
+            y -= 26;
+        }
+
+        static void Row(RectTransform sheet, ref float y, string text, string right, Color color, float fraction)
+        {
+            var card = Ui.Panel("Row", sheet, Color.white);
+            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, y), new Vector2(334, 34));
+            var dot = Ui.Panel("Dot", card.transform, color, true);
+            Ui.Place(dot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(14, 14));
+            var label = Ui.Label("Text", card.transform, text, 12, Ui.Ink, true, TextAnchor.MiddleLeft);
+            Ui.Place(label.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(32, fraction >= 0 ? 4 : 0), new Vector2(230, 22));
+            var r = Ui.Label("Right", card.transform, right, 11, Ui.InkSoft, true, TextAnchor.MiddleRight);
+            Ui.Place(r.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(80, 22));
+            if (fraction >= 0)
+            {
+                var track = Ui.Panel("Track", card.transform, new Color(0.9f, 0.88f, 0.94f));
+                Ui.Place(track.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(32, 5), new Vector2(220, 5));
+                var fill = Ui.Panel("Fill", track.transform, color);
+                fill.rectTransform.anchorMin = Vector2.zero;
+                fill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.03f, fraction), 1);
+                fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+            }
+            y -= 38;
         }
 
         /// Shows or hides the envelope that means a note is waiting.
@@ -504,6 +602,9 @@ namespace PocketPet
             levelText.text = pet.Progress.level.ToString();
             xpFill.rectTransform.anchorMax = new Vector2(Mathf.Lerp(xpFill.rectTransform.anchorMax.x, Mathf.Max(0.04f, pet.Progress.XpFraction), Time.deltaTime * 5), 1);
             bricksText.text = pet.Progress.bricks.ToString();
+            var firstWish = pet.Progress.wishes != null && pet.Progress.wishes.Count > 0 ? Goals.Kind(pet.Progress.wishes[0].id) : null;
+            wishChip.gameObject.SetActive(firstWish != null && rightColumn.gameObject.activeSelf);
+            if (firstWish != null) wishText.text = pet.Name + " " + firstWish.Text.Substring(0, 1).ToLowerInvariant() + firstWish.Text.Substring(1);
 
             if (toast.gameObject.activeSelf)
             {
