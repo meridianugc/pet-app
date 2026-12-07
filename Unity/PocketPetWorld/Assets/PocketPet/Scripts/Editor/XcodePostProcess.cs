@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
+using UnityEditor.iOS.Xcode.Extensions;
 using UnityEngine;
 
 namespace PocketPet.EditorTools
@@ -33,6 +34,7 @@ namespace PocketPet.EditorTools
             project.SetBuildProperty(framework, "ENABLE_BITCODE", "NO");
             // Local reminders (Plugins/iOS/PocketPetNotify.mm).
             project.AddFrameworkToProject(framework, "UserNotifications.framework", false);
+            AddWidget(project, path);
             project.WriteToFile(projectPath);
 
             string umbrella = Path.Combine(path, "UnityFramework", "UnityFramework.h");
@@ -49,6 +51,49 @@ namespace PocketPet.EditorTools
             plist.root.SetString("CFBundleDisplayName", "Pocket Pet");
             plist.WriteToFile(plistPath);
             Debug.Log("[PocketPet] Xcode project prepared.");
+        }
+
+        /// Adds the home screen widget (Unity/PocketPetWorld/Widget) as an app extension.
+        /// Delete Widget/enabled to leave it out.
+        static void AddWidget(PBXProject project, string path)
+        {
+            string source = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Widget"));
+            if (!File.Exists(Path.Combine(source, "enabled"))) { Debug.Log("[PocketPet] Widget is turned off."); return; }
+            string folder = Path.Combine(path, "PocketPetWidget");
+            Directory.CreateDirectory(folder);
+            foreach (var name in new[] { "PocketPetWidget.swift", "Info.plist", "PocketPetWidget.entitlements" })
+                File.Copy(Path.Combine(source, name), Path.Combine(folder, name), true);
+            File.Copy(Path.Combine(source, "PocketPet.entitlements"), Path.Combine(path, "PocketPet.entitlements"), true);
+
+            string main = project.GetUnityMainTargetGuid();
+            string team = PlayerSettings.iOS.appleDeveloperTeamID;
+            string ext = project.AddAppExtension(main, "PocketPetWidget", "com.meridianugc.pocketpet.widget", "PocketPetWidget/Info.plist");
+            string swift = project.AddFile("PocketPetWidget/PocketPetWidget.swift", "PocketPetWidget/PocketPetWidget.swift");
+            project.AddFileToBuild(ext, swift);
+            project.AddFile("PocketPetWidget/Info.plist", "PocketPetWidget/Info.plist");
+            project.AddFile("PocketPetWidget/PocketPetWidget.entitlements", "PocketPetWidget/PocketPetWidget.entitlements");
+            project.AddFrameworkToProject(ext, "WidgetKit.framework", false);
+            project.AddFrameworkToProject(ext, "SwiftUI.framework", false);
+            foreach (var config in project.BuildConfigNames())
+            {
+                string guid = project.BuildConfigByName(ext, config);
+                project.SetBuildPropertyForConfig(guid, "SWIFT_VERSION", "5.0");
+                project.SetBuildPropertyForConfig(guid, "IPHONEOS_DEPLOYMENT_TARGET", "17.0");
+                project.SetBuildPropertyForConfig(guid, "TARGETED_DEVICE_FAMILY", "1,2");
+                project.SetBuildPropertyForConfig(guid, "PRODUCT_BUNDLE_IDENTIFIER", "com.meridianugc.pocketpet.widget");
+                project.SetBuildPropertyForConfig(guid, "PRODUCT_NAME", "PocketPetWidget");
+                project.SetBuildPropertyForConfig(guid, "INFOPLIST_FILE", "PocketPetWidget/Info.plist");
+                project.SetBuildPropertyForConfig(guid, "CODE_SIGN_ENTITLEMENTS", "PocketPetWidget/PocketPetWidget.entitlements");
+                project.SetBuildPropertyForConfig(guid, "CODE_SIGN_STYLE", "Automatic");
+                project.SetBuildPropertyForConfig(guid, "SKIP_INSTALL", "YES");
+                project.SetBuildPropertyForConfig(guid, "LD_RUNPATH_SEARCH_PATHS", "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks");
+                project.SetBuildPropertyForConfig(guid, "ENABLE_BITCODE", "NO");
+                project.SetBuildPropertyForConfig(guid, "SWIFT_EMIT_LOC_STRINGS", "NO");
+                if (!string.IsNullOrEmpty(team)) project.SetBuildPropertyForConfig(guid, "DEVELOPMENT_TEAM", team);
+            }
+            project.AddFile("PocketPet.entitlements", "PocketPet.entitlements");
+            project.SetBuildProperty(main, "CODE_SIGN_ENTITLEMENTS", "PocketPet.entitlements");
+            Debug.Log("[PocketPet] Widget extension added.");
         }
     }
 }

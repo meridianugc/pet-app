@@ -64,6 +64,11 @@ jobs:
           PLIST="$RUNNER_TEMP/game/PocketPet/Info.plist"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$PLIST"
+          WIDGET="$RUNNER_TEMP/game/PocketPet/PocketPetWidget/Info.plist"
+          if [ -f "$WIDGET" ]; then
+            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$WIDGET"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$WIDGET"
+          fi
           echo "Build number $BUILD_NUMBER"
 
       - name: Write the API key

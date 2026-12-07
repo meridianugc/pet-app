@@ -15,7 +15,9 @@ namespace PocketPet
         [DllImport("__Internal")] static extern void PocketPetNotifyAsk();
         [DllImport("__Internal")] static extern void PocketPetNotifyClear();
         [DllImport("__Internal")] static extern void PocketPetNotifySchedule(string id, string title, string body, double seconds);
+        [DllImport("__Internal")] static extern void PocketPetWidgetSave(string name, int level, double hunger, double fun, double energy, string kid, string fur, string sky);
 #else
+        static void PocketPetWidgetSave(string name, int level, double hunger, double fun, double energy, string kid, string fur, string sky) { }
         static void PocketPetNotifyAsk() { }
         static void PocketPetNotifyClear() { }
         static void PocketPetNotifySchedule(string id, string title, string body, double seconds) => Debug.Log($"[PocketPet] reminder in {seconds / 3600:0.0}h: {title} / {body}");
@@ -46,11 +48,20 @@ namespace PocketPet
 
         void OnApplicationPause(bool paused)
         {
-            if (paused) Schedule();
+            if (paused) { Schedule(); ShareWithWidget(); }
             else Safe(PocketPetNotifyClear);
         }
 
-        void OnApplicationQuit() => Schedule();
+        void OnApplicationQuit() { Schedule(); ShareWithWidget(); }
+
+        /// The home screen widget shows the pet's face and how it's doing.
+        void ShareWithWidget()
+        {
+            if (pet == null || !pet.Progress.named) return;
+            var kid = Family.Babies.Find(b => b.Id == pet.Progress.kid);
+            Safe(() => PocketPetWidgetSave(pet.Name, pet.Progress.level, pet.Needs.Get(NeedKind.Hunger), pet.Needs.Get(NeedKind.Fun), pet.Needs.Get(NeedKind.Energy),
+                kid != null ? kid.Name : "", "F2B57A", Themes.Current.Sky.TrimStart('#')));
+        }
 
         /// Moves a time out of the quiet hours to 9:30 the next morning.
         static DateTime Gentle(DateTime t)
