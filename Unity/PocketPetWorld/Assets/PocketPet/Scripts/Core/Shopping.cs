@@ -37,7 +37,7 @@ namespace PocketPet
             if (here != null && here != wasIn && !hud.Walking)
             {
                 hud.SetWalking(true);
-                hud.ShowToast(here.UsesCart ? "Use the joystick to push your cart down the aisles. Tap anything on a shelf to grab it." : "Use the joystick to walk up to the counter.");
+                if (!here.IsWork) hud.ShowToast(here.UsesCart ? "Use the joystick to push your cart down the aisles. Tap anything on a shelf to grab it." : "Use the joystick to walk up to the counter.");
             }
             if (here != null && !hud.Walking) hud.SetWalking(true);
             if (here == null && wasIn != null) Restock();

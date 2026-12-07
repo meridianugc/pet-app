@@ -158,12 +158,9 @@ namespace PocketPet
             Stores.Add(Store.BuildToyShop(transform, house, this));
             Stores.Add(Store.BuildMarket(transform, house, this));
 
-            var office = Shop("Office", new RectInt(8, -19, 7, 6), "#E9E4F2", "#4A4658", "#CFE6FF", 2);
-            office.Add("Visit the office", NeedKind.Social, 0.15f, 6, PetPose.Stand, "Grown-ups work here!").With(xp: 4, max: LifeStage.Kid);
-
-            // Workplaces for the music and science careers.
-            var lab = Shop("Lab", new RectInt(31, -19, 5, 5), "#E6F6F5", "#3FA8A0", "#FFFFFF");
-            lab.Add("Peek at the lab", NeedKind.Fun, 0.25f, 6, PetPose.Stand, "Bubbles and beakers!").With(xp: 4);
+            // The office and the lab are walk-in workplaces (see Workplace.cs and Core/Work.cs).
+            Workplace.BuildOffice(transform, house, this);
+            Workplace.BuildLab(transform, house, this);
 
             var hall = Shop("Music hall", new RectInt(37, -19, 6, 5), "#2C2350", "#FF7FA6", "#FFD45C");
             hall.Add("Listen to music", NeedKind.Fun, 0.5f, 9, PetPose.Dance, "La la la!").With(xp: 6);
