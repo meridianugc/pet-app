@@ -93,7 +93,11 @@ jobs:
             -authenticationKeyIssuerID "$ISSUER" \
             DEVELOPMENT_TEAM="$TEAM" \
             CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO \
             2>&1 | grep -E "error:|ARCHIVE|Signing" | tail -40
+          # The archive is left unsigned on purpose. Signing happens at export with
+          # Apple's cloud-managed distribution certificate, so CI never creates a new
+          # development certificate (the account allows only a few).
 
       - name: Upload to App Store Connect
         env:
