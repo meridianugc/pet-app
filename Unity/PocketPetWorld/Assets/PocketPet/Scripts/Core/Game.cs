@@ -107,6 +107,15 @@ namespace PocketPet
             };
             pet.FinishedAt += (item, action) =>
             {
+                if (item != null && Careers.IsJoin(action))
+                {
+                    var job = Careers.Join(pet.Progress, item.Title);
+                    pet.First("job", "Got a first job: " + job.Titles[0].ToLowerInvariant() + " at the " + job.Place.ToLowerInvariant());
+                    hud.ShowToast(pet.Name + " is now a " + job.Titles[0] + "! Tap the " + job.Place.ToLowerInvariant() + " to work a shift.");
+                    pet.Save();
+                    return;
+                }
+                if (item != null && Careers.IsShift(action)) { OpenShift(); return; }
                 if (item != null)
                 {
                     var note = garden.Finish(item, action);
@@ -279,6 +288,7 @@ namespace PocketPet
                     : pet.Name + " has outgrown that.");
                 return;
             }
+            if (Careers.IsShift(action) && Careers.ShiftsLeftToday(pet.Progress) == 0) { hud.ShowToast(pet.Name + " worked hard today. Come back tomorrow!"); return; }
             if (action.Cost > 0 && !pet.Spend(action.Cost)) { hud.ShowToast("That costs " + action.Cost + " bricks."); return; }
             if (!house.IsInside(item.UsePoint)) { rig.FollowTarget = pet.transform; rig.Distance = Mathf.Min(rig.Distance, 12); }
             pet.Use(item, action);
@@ -317,8 +327,44 @@ namespace PocketPet
             }
         }
 
+        ShiftGame shift;
+
+        /// A work shift: the mini-game, then the paycheck and maybe a promotion.
+        void OpenShift()
+        {
+            var job = Careers.Current(pet.Progress);
+            if (job == null || shift != null) return;
+            hud.CloseRing();
+            hud.SetPlayVisible(false);
+            shift = ShiftGame.Open(hud.transform, job, Careers.Title(pet.Progress), score =>
+            {
+                var r = Careers.Finish(pet.Progress, score);
+                pet.AddBricks(r.Pay);
+                pet.Practice(job.Skill, 6 + score / 3f);
+                pet.First("shift", "First shift at work as a " + Careers.Title(pet.Progress).ToLowerInvariant());
+                string text = (r.Good ? "Great shift!" : "Shift done. Score " + Careers.GoodScore + " or more counts toward a promotion.") + "\n\nPaycheck: +" + r.Pay + " bricks";
+                if (r.Promoted)
+                {
+                    text += "\n\nPROMOTED to " + r.NewTitle + "!";
+                    pet.First("promo-" + job.Id + "-" + pet.Progress.careerLevel, "Promoted to " + r.NewTitle.ToLowerInvariant());
+                }
+                else if (pet.Progress.careerLevel < job.Titles.Length)
+                    text += "\n\n" + pet.Progress.careerShifts + "/" + Careers.ShiftsPerPromotion + " great shifts to the next promotion";
+                pet.Grow(8 + score / 2);
+                pet.Save();
+                CheckDreams();
+                return text;
+            }, () =>
+            {
+                shift = null;
+                hud.SetPlayVisible(true);
+                hud.Say(Voice.Speak(pet.Stage, "Work was fun!"));
+            });
+        }
+
         bool ShowItemRing(Interactable item)
         {
+            Careers.Prepare(item, pet.Progress);
             var bed = garden.Beds.Find(b => b.Spot == item);
             if (bed != null) garden.PrepareActions(bed);
             if (item.Actions.Count > 0)
@@ -329,7 +375,7 @@ namespace PocketPet
                     var chosen = action;
                     // Show what fits the pet's age, plus things it will grow into.
                     if (action.MaxStage < pet.Stage) continue;
-                    string label = action.Label + (action.Cost > 0 ? "  -" + action.Cost : action.Reward > 0 ? "  +" + action.Reward : "") + (action.MinStage > pet.Stage ? " (later)" : "");
+                    string label = Careers.IsShift(action) ? action.Label + "  (" + Careers.ShiftsLeftToday(pet.Progress) + " left today)" : action.Label + (action.Cost > 0 ? "  -" + action.Cost : action.Reward > 0 ? "  +" + action.Reward : "") + (action.MinStage > pet.Stage ? " (later)" : "");
                     options.Add((label, Needs.Tint(action.Need), () => Order(item, chosen)));
                 }
                 if (options.Count == 0) { hud.ShowToast(pet.Name + " has outgrown that."); return true; }
@@ -362,6 +408,9 @@ namespace PocketPet
                 ("13-garden", new Vector3(10, 0, -3.2f), 0, 50, 9f),
                 ("14-walk", house.Center, 20, 14, 3f),
                 ("15-eyes", house.Center, 20, 4, 3f),
+                ("16-town", new Vector3(22, 0, -12.5f), 195, 32, 19f),
+                ("17-chef-shift", house.Center, 35, 55, 21f),
+                ("18-music-shift", house.Center, 35, 55, 21f),
             };
             foreach (var pose in poses)
             {
@@ -377,6 +426,9 @@ namespace PocketPet
                 if (pose.name == "13-garden") { hud.ShowGoals(); }
                 if (pose.name == "14-walk") { hud.ToggleProfile(); pet.transform.position = new Vector3(4.5f, 0, 3.2f); hud.SetWalking(true); rig.Yaw = 200; }
                 if (pose.name == "15-eyes") { hud.PressView(); rig.Yaw = 200; }
+                if (pose.name == "16-town") { hud.SetWalking(false); rig.FollowTarget = null; rig.Focus = pose.focus; rig.Yaw = pose.yaw; rig.Pitch = pose.pitch; rig.Distance = pose.distance; }
+                if (pose.name == "17-chef-shift") { pet.Progress.career = "chef"; pet.Progress.careerLevel = 2; OpenShift(); shift.Begin(); }
+                if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
                 if (pose.name == "12-outfit") { day.HourOverride = 11f; day.SetWeather(Weather.Clear, 20); pet.Dress("santa"); rig.Focus = pet.transform.position; }
                 yield return new WaitForSeconds(2.5f);
                 // On iOS the path is relative to the app's Documents folder.

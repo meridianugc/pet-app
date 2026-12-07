@@ -29,6 +29,13 @@ namespace PocketPet
         public int harvests;
         public List<PlotState> plots = new List<PlotState>();
         public List<float> traits = new List<float>();
+        public string career = "";                          // careers: chef, musician, scientist, ranger, boss
+        public int careerLevel = 1;
+        public int careerShifts;                            // good shifts since the last promotion
+        public int totalShifts;
+        public int bestShift;
+        public string lastShift = "";
+        public int shiftsToday;
 
         void Fill()
         {
