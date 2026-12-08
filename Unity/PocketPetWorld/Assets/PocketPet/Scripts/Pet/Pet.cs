@@ -39,6 +39,8 @@ namespace PocketPet
         float shownScale = -1;
         /// Joystick control: while on, the pet doesn't wander off on its own.
         public bool Driving;
+        /// The Run button: a quick trot while walking with the joystick.
+        public bool Sprint;
         Vector3 driveInput;
 
         /// Steers the pet with a joystick direction in world space (length 0..1).
@@ -71,7 +73,7 @@ namespace PocketPet
 
         void DriveStep()
         {
-            float run = driveInput.magnitude > 0.85f ? 1.5f : 1f;
+            float run = Sprint ? 2.1f : driveInput.magnitude > 0.85f ? 1.5f : 1f;
             var step = driveInput * speed * (0.55f + 0.45f * Progress.Scale) * run * Time.deltaTime;
             var here = transform.position;
             // Keep a little distance from walls and furniture by testing slightly ahead.
@@ -465,6 +467,7 @@ namespace PocketPet
                 if (Progress.pantry == null) Progress.pantry = new List<string>();
                 if (Progress.toys == null) Progress.toys = new List<string>();
                 if (Progress.friends == null) Progress.friends = new List<Friendship>();
+                if (Progress.folks == null) Progress.folks = new List<Friendship>();
                 if (Progress.ribbons == null) Progress.ribbons = new List<string>();
                 if (Progress.kid == null) Progress.kid = "";
                 if (Progress.theme == null) Progress.theme = "";

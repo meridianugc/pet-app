@@ -172,6 +172,8 @@ namespace PocketPet
             return true;
         }
 
+        public void CloseCard() { if (card != null) { Destroy(card.gameObject); card = null; } RefreshUi(); }
+
         /// For the cloud screenshot run: start a day and open a job's card.
         public void Demo(Workplace w, string what)
         {

@@ -43,7 +43,7 @@ namespace PocketPet.EditorTools
             foreach (var clip in clips)
             {
                 string n = clip.name.ToLowerInvariant();
-                bool once = n.Contains("death") || n.Contains("jump_start") || n.Contains("hit");
+                bool once = n.Contains("death") || n.Contains("jump_start") || n.Contains("hit") || n.EndsWith("pickup") || n.EndsWith("victory") || n.EndsWith("sitdown") || n.EndsWith("standup") || n.EndsWith("defeat") || n.EndsWith("punch");
                 clip.loopTime = !once;
             }
             importer.clipAnimations = clips;

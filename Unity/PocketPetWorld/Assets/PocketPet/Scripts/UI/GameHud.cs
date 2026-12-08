@@ -14,6 +14,10 @@ namespace PocketPet
         public event Action BuildPressed;
         public event Action<Outdoors.Place> GoPressed;
         public RectTransform Safe => safe;
+        public bool Running { get; private set; }
+        public event System.Action<bool> RunToggled;
+        UnityEngine.UI.Image runImage;
+        Text runText;
         public Outdoors World;
 
         RectTransform root, safe, ring, bubble, card;
@@ -211,6 +215,16 @@ namespace PocketPet
             Ui.Place(useButton, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-22, 56), new Vector2(150, 64));
             useText = use.GetComponentInChildren<Text>();
             useButton.gameObject.SetActive(false);
+            var run = Ui.Button("Run", walkUi, "Run", Shapes.Hex("#FF8A5B"), Color.white, 15, () =>
+            {
+                Running = !Running;
+                runImage.color = Running ? Shapes.Hex("#E4572E") : Shapes.Hex("#FF8A5B");
+                runText.text = Running ? "Running!" : "Run";
+                RunToggled?.Invoke(Running);
+            });
+            Ui.Place((RectTransform)run.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-22, 132), new Vector2(120, 50));
+            runImage = run.GetComponent<UnityEngine.UI.Image>();
+            runText = run.GetComponentInChildren<Text>();
             var hint = Ui.Label("Hint", walkUi, "Drag anywhere to look around", 12, new Color(1, 1, 1, 0.9f));
             Ui.Place(hint.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(300, 20));
             walkUi.gameObject.SetActive(false);

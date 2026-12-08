@@ -90,6 +90,7 @@ namespace PocketPet
                 SetPetVisible(!eyes);
                 hud.SetViewLabel(eyes);
             };
+            hud.RunToggled += on => pet.Sprint = on;
             hud.UsePressed += () => { if (nearby != null) ShowItemRing(nearby); };
             pet.Finished += a => pet.Body.Bounce();
             pet.LeveledUp += (level, newStage) =>
@@ -115,6 +116,7 @@ namespace PocketPet
             Surfaces.Build(transform, pet, house, world);
             Juice.Build(transform, pet, hud, social);
             work = Work.Build(transform, pet, hud, PayShift);
+            folks = Townsfolk.Build(transform, pet, hud, house, shopping, day);
             Unlocks.Build(transform, pet, hud, world);
             Cozy.Build(transform, pet, hud, house, social, day);
             world.Places.Add(new Outdoors.Place { Name = "Town event", Point = social.Stage.UsePoint, Spot = social.Stage });
@@ -151,6 +153,7 @@ namespace PocketPet
             pet.FinishedAt += (item, action) =>
             {
                 if (work.Finish(item, action)) return;
+                if (folks.Finish(item, action)) return;
                 if (shopping.Finish(item, action)) return;
                 if (social.Finish(item, action, OpenEvent)) return;
                 if (family.Finish(item, action)) return;
@@ -411,6 +414,7 @@ namespace PocketPet
 
         ShiftGame shift;
         Work work;
+        Townsfolk folks;
 
         /// A work shift: the mini-game, then the paycheck and maybe a promotion.
         void OpenEvent(TownEvents.Kind ev)
@@ -481,6 +485,7 @@ namespace PocketPet
         {
             Careers.Prepare(item, pet.Progress);
             work.Prepare(item);
+            folks.Prepare(item);
             shopping.Prepare(item);
             social.Prepare(item);
             family.Prepare(item);
@@ -561,6 +566,9 @@ namespace PocketPet
                 ("45-office-papers", new Vector3(12, 0, -17), 175, 50, 9f),
                 ("46-go-lab", new Vector3(34, 0, -14), 180, 50, 16f),
                 ("47-lab-formula", new Vector3(34, 0, -17.5f), 175, 50, 8f),
+                ("48-townsfolk", new Vector3(9, 0, -8.5f), 200, 22, 11f),
+                ("49-talk-barista", new Vector3(-6, 0, -15.5f), 170, 30, 6f),
+                ("50-talk-street", new Vector3(9, 0, -8.5f), 200, 22, 7f),
             };
             Unlocks.Bypass = true;
             foreach (var pose in poses)
@@ -713,6 +721,33 @@ namespace PocketPet
                     pet.transform.rotation = Quaternion.Euler(0, 180, 0);
                     pet.WalkTo(pet.transform.position);
                     work.Demo(Workplace.Lab, "formula");
+                }
+                if (pose.name == "48-townsfolk")
+                {
+                    work.CloseCard();
+                    day.HourOverride = 11f;
+                    pet.transform.position = new Vector3(8.5f, 0, -6.4f);
+                    pet.WalkTo(pet.transform.position);
+                    rig.FollowTarget = null;
+                }
+                if (pose.name == "49-talk-barista")
+                {
+                    var cafe = Store.All.Find(st => st.Title == "Cafe");
+                    if (cafe != null && cafe.Register != null) { pet.transform.position = cafe.Register.UsePoint; pet.WalkTo(pet.transform.position); }
+                    var rosa = folks.Demo("rosa", false);
+                    if (rosa != null) { rig.Focus = (rosa.transform.position + pet.transform.position) / 2; pet.transform.rotation = Quaternion.LookRotation(rosa.transform.position - pet.transform.position); }
+                }
+                if (pose.name == "50-talk-street")
+                {
+                    folks.CloseCard();
+                    var leo = folks.Demo("leo", true);
+                    if (leo != null)
+                    {
+                        pet.transform.position = leo.transform.position + leo.transform.forward * 1.1f;
+                        pet.WalkTo(pet.transform.position);
+                        pet.transform.rotation = Quaternion.LookRotation(leo.transform.position - pet.transform.position);
+                        rig.Focus = (leo.transform.position + pet.transform.position) / 2;
+                    }
                 }
                 if (pose.name == "28-bench-treat") { pet.transform.position = new Vector3(21.5f, 0, 0.4f); pet.transform.rotation = Quaternion.Euler(0, 180, 0); }
                 if (pose.name == "18-music-shift") { shift.Close(); pet.Progress.career = "musician"; OpenShift(); shift.Begin(); }
