@@ -40,6 +40,7 @@ namespace PocketPet
         public List<string> pantry = new List<string>();    // groceries at home
         public List<string> toys = new List<string>();      // toys the pet owns
         public List<Friendship> friends = new List<Friendship>();
+        public List<Friendship> folks = new List<Friendship>();     // townsfolk Mochi has met
         public List<string> ribbons = new List<string>();   // "week|event|medal"
         public int bestEvent;
         public int chapter = 1;                             // life chapters: 2 once Mochi adopts a little one
