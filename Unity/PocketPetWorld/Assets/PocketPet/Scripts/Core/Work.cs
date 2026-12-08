@@ -172,6 +172,8 @@ namespace PocketPet
             return true;
         }
 
+        public void Refresh() => RefreshUi();
+
         public void CloseCard() { if (card != null) { Destroy(card.gameObject); card = null; } RefreshUi(); }
 
         /// For the cloud screenshot run: start a day and open a job's card.
@@ -572,7 +574,7 @@ namespace PocketPet
         void RefreshUi()
         {
             if (clipboard != null) { Destroy(clipboard.gameObject); clipboard = null; }
-            if (place != null && card == null)
+            if (place != null && card == null && !(Townsfolk.Instance != null && Townsfolk.Instance.CardOpen))
             {
                 var bg = Ui.Panel("Clipboard", hud.Safe, new Color(1f, 0.99f, 0.95f, 0.96f));
                 Ui.Shadow(bg, 0.18f, 6);
