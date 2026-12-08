@@ -175,7 +175,8 @@ namespace PocketPet
         /// For the cloud screenshot run: start a day and open a job's card.
         public void Demo(Workplace w, string what)
         {
-            if (place == null) StartDay(w);
+            if (card != null) { Destroy(card.gameObject); card = null; }
+            if (place != w) { place = null; StartDay(w); }
             if (what == "papers") { Carry("papers"); SignPapers(); }
             if (what == "formula") MixFormula(2);
             RefreshUi();
@@ -514,6 +515,7 @@ namespace PocketPet
             var bg = Ui.Panel("Work card", hud.Safe, Ui.Card);
             Ui.Shadow(bg, 0.22f, 8);
             card = bg.rectTransform;
+            if (clipboard != null) { Destroy(clipboard.gameObject); clipboard = null; }
             float room = hud.Safe.rect.height > 1 ? hud.Safe.rect.height - 16 : 360;
             float h = Mathf.Min(room, 150 + options.Count * 52);
             Ui.Place(card, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(366, h));
@@ -529,8 +531,9 @@ namespace PocketPet
                 var b = Ui.Button(o.Label, card, o.Label, i == 0 ? Shapes.Hex("#F1EEFF") : Color.white, Ui.Ink, 14, () =>
                 {
                     points += o.Points;
-                    Destroy(card.gameObject);
+                    var mine = card;
                     card = null;
+                    Destroy(mine.gameObject);
                     if (!string.IsNullOrEmpty(o.Reply)) hud.ShowToast(o.Reply + (o.Points >= 3 ? "  +" + o.Points : ""));
                     picked?.Invoke(o);
                     RefreshUi();
@@ -567,7 +570,7 @@ namespace PocketPet
         void RefreshUi()
         {
             if (clipboard != null) { Destroy(clipboard.gameObject); clipboard = null; }
-            if (place != null)
+            if (place != null && card == null)
             {
                 var bg = Ui.Panel("Clipboard", hud.Safe, new Color(1f, 0.99f, 0.95f, 0.96f));
                 Ui.Shadow(bg, 0.18f, 6);
