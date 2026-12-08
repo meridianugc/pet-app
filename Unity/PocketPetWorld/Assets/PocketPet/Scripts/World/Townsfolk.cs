@@ -301,6 +301,7 @@ namespace PocketPet
         // ---------- The talk card ----------
 
         RectTransform card;
+        public bool CardOpen => card != null;
 
         void Card(Kind k, string text, List<(string label, Action act)> options)
         {
@@ -327,9 +328,11 @@ namespace PocketPet
                     card = null;
                     if (mine != null) Destroy(mine.gameObject);
                     o.act();
+                    Work.Instance?.Refresh();
                 });
                 Ui.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8 + (options.Count - 1 - i) * 48), new Vector2(340, 42));
             }
+            Work.Instance?.Refresh();
         }
 
         /// For the cloud screenshot run.
@@ -342,7 +345,7 @@ namespace PocketPet
             return person;
         }
 
-        public void CloseCard() { if (card != null) { Destroy(card.gameObject); card = null; } }
+        public void CloseCard() { if (card != null) { Destroy(card.gameObject); card = null; } Work.Instance?.Refresh(); }
 
         void Update()
         {
@@ -403,7 +406,7 @@ namespace PocketPet
             {
                 var model = Instantiate(prefab, holder.transform);
                 Catalog.Fit(holder.transform, model.transform, new Vector3(1.2f, 1.75f, 1.2f), true);
-                foreach (var r in model.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                Dress(model, seed);
                 p.SetUpAnimation(model, kind.Model);
             }
             else
@@ -437,6 +440,42 @@ namespace PocketPet
                 tagGo.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             }
             return p;
+        }
+
+        static readonly string[] SkinTones = { "#F6D3B3", "#E8B98F", "#C98E62", "#9C6644", "#6F4A32" };
+        static readonly string[] HairColors = { "#2B2118", "#5A3B24", "#A0662D", "#E3C07A", "#B8B8B8", "#8E3B2E" };
+        static readonly string[] Cloth = { "#5B8DEF", "#E86A6A", "#5FAE5A", "#F2C14E", "#8E6CDE", "#3FA8A0", "#F28AB2", "#4A4658", "#E9E4F2", "#C98F5E" };
+
+        /// Gives each person their own skin, hair and outfit colors.
+        static void Dress(GameObject model, int seed)
+        {
+            var rng = new System.Random(seed * 7 + 3);
+            string skin = SkinTones[rng.Next(SkinTones.Length)];
+            string hair = HairColors[rng.Next(HairColors.Length)];
+            var used = new Dictionary<string, Material>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    string n = mats[i].name.Replace(" (Instance)", "");
+                    if (!used.TryGetValue(n, out var m))
+                    {
+                        string l = n.ToLowerInvariant();
+                        string hex = l.Contains("skin") ? skin
+                            : l.Contains("hair") || l.Contains("beard") || l.Contains("brow") ? hair
+                            : l.Contains("face") || l.Contains("eye") ? "#2E2420"
+                            : l.Contains("dark") || l.Contains("shoe") || l.Contains("boot") ? "#3A3542"
+                            : Cloth[rng.Next(Cloth.Length)];
+                        m = Shapes.Mat(Shapes.Hex(hex), l.Contains("hair") ? 0.35f : 0.25f);
+                        used[n] = m;
+                    }
+                    mats[i] = m;
+                }
+                r.sharedMaterials = mats;
+            }
         }
 
         void SetUpAnimation(GameObject model, string name)
