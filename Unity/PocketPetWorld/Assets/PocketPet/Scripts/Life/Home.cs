@@ -345,8 +345,8 @@ namespace PocketPet
             tBooks.Add(new Act { Name = "Read a novel", Minutes = 60, Main = Need.Fun, Gain = 14, Trains = Skill.Creativity, Xp = 30, Prop = "book", Anim = "idle", Line = "Just one more chapter." });
             tBooks.Add(new Act { Name = "Study cookbooks", Minutes = 60, Trains = Skill.Cooking, Xp = 40, Prop = "book", Also = new[] { (Need.Fun, -2f) } });
             tBooks.Add(new Act { Name = "Read a business book", Minutes = 60, Trains = Skill.Business, Xp = 40, Prop = "book", Also = new[] { (Need.Fun, -3f) }, Line = "Buy low, sell high..." });
-            Put(new[] { "lampSquareFloor", "lampRoundFloor" }, V(0.45f, 0, 0.45f), 0, V(0.4f, 1.6f, 0.4f));
-            Lamp(V(0.5f, 1.5f, 0.6f), 4.5f, 0.8f);
+            Put(new[] { "lampSquareFloor", "lampRoundFloor" }, V(0.45f, 0, 4.55f), 0, V(0.4f, 1.6f, 0.4f));
+            Lamp(V(0.6f, 1.5f, 4.4f), 4.5f, 0.8f);
             Put(new[] { "pottedPlant" }, V(4.55f, 0, 4.55f), 0, V(0.55f, 1.2f, 0.55f));
             Put(new[] { "sideTable" }, V(6.55f, 0, 0.45f), 0, V(0.55f, 0.55f, 0.55f), true, null, oak);
             var radio = Put(new[] { "radio", "speakerSmall" }, V(6.55f, 0.55f, 0.45f), 0, V(0.45f, 0.3f, 0.25f), false);
@@ -411,7 +411,7 @@ namespace PocketPet
             var bed = Put(new[] { "bedDouble" }, V(2.5f, 0, 8.85f), 180, V(1.9f, 1.1f, 2.2f), true, Shapes.Hex("#8BA3C7"), walnut);
             var tBed = MakeThing(bed, "bed", "Bed", V(2.5f, 0, 8.85f), 180, 2.2f);
             tBed.Stand = V(3.75f, 0, 8.2f); tBed.Face = 270;
-            tBed.Seat = V(2.5f, 0.62f, 8.85f - 0.95f); tBed.SeatYaw = 180;
+            tBed.Seat = V(2.5f, 0.6f, 8.85f - 0.7f); tBed.SeatYaw = 180;
             tBed.Add(new Act { Name = "Sleep", Minutes = 480, Main = Need.Energy, Gain = 14, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "Good night...", Done = "Rise and shine!" });
             tBed.Add(new Act { Name = "Nap", Minutes = 90, Main = Need.Energy, Gain = 12, Pose = Pose.Lie, Asleep = true });
             tBed.Add(new Act { Name = "Daydream", Minutes = 30, Main = Need.Fun, Gain = 10, Trains = Skill.Creativity, Xp = 15, Pose = Pose.Lie });
@@ -579,10 +579,12 @@ namespace PocketPet
         }
 
         public GameObject DogFood;
+        static readonly Material FencePaint = Shapes.Mat(Shapes.Hex("#F4EFE6"), 0.3f);
 
         void Fence(Vector3 at, float yaw)
         {
-            Catalog.Spawn(outside, new[] { "fence", "fence-low" }, at, yaw, V(2.0f, 1.1f, 0.3f), false, "Fence");
+            var f = Catalog.Spawn(outside, new[] { "fence", "fence-low" }, at, yaw, V(2.0f, 1.1f, 0.3f), false, "Fence");
+            foreach (var r in f.GetComponentsInChildren<Renderer>()) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = FencePaint; r.sharedMaterials = ms; }
         }
     }
 

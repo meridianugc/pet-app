@@ -215,7 +215,11 @@ namespace PocketPet
             Sitting = job.Act.Pose == Pose.Sit;
             Lying = job.Act.Pose == Pose.Lie;
             if (Sitting) Look.Freeze("sitdown");
-            else if (Lying) Look.Play("idle");
+            else if (Lying)
+            {
+                Look.Play("idle");
+                blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
+            }
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
             if (job.Act.Prop != null) Hold(job.Act.Prop);
             if (job.Act.Sound != null) Life.Sfx(job.Act.Sound, 0.6f);
@@ -340,7 +344,8 @@ namespace PocketPet
             }
         }
 
-        public void RemoveProp() { if (prop != null) Destroy(prop); prop = null; }
+        GameObject blanket;
+        public void RemoveProp() { if (prop != null) Destroy(prop); prop = null; if (blanket != null) Destroy(blanket); blanket = null; }
 
         public void Cheer() { if (!Sitting && !Lying && Current == null) Look.Play("victory", true); }
 
