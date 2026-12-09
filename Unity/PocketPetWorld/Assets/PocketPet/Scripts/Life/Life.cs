@@ -1,0 +1,726 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Pocket Life: starts the game and runs a day in your life. Builds the home, you,
+    /// Mochi, the camera, lights and interface; turns taps into orders; runs the clock,
+    /// needs, skills, money, bills and mail.
+    public class Life : MonoBehaviour
+    {
+        public LifeSave Save { get; private set; }
+        public Sim You { get; private set; }
+        public Dog Mochi { get; private set; }
+        public Home Home { get; private set; }
+        public Hud Hud { get; private set; }
+        public CameraRig Rig { get; private set; }
+        public int Speed { get; private set; } = 1;
+        Creator creator;
+        Thing phone;
+        float saveClock, thoughtClock = 12, dogNag = 40;
+        long pizzaAt = -1;
+        static AudioSource sfx;
+        static readonly float[] TimeScales = { 0, 1, 3, 6 };
+        public bool Shooting { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (FindFirstObjectByType<Life>() != null) return;
+            var go = new GameObject("PocketPetWorld");
+            go.AddComponent<NativeBridge>();
+            go.AddComponent<Life>();
+        }
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Input.multiTouchEnabled = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+            Screen.autorotateToPortrait = false;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = true;
+            Screen.autorotateToLandscapeRight = true;
+            Shooting = File.Exists(Path.Combine(Application.persistentDataPath, "shots.flag"));
+            sfx = gameObject.AddComponent<AudioSource>();
+            sfx.playOnAwake = false;
+
+            Save = Shooting ? new LifeSave() : LifeSave.Load();
+            Home = Home.Build(transform);
+            Rig = CameraRig.Build(transform, Home.Center);
+            Rig.Bounds = new Rect(-8, -14, 30, 32);
+            Rig.Yaw = 30; Rig.Pitch = 52; Rig.Distance = 20;
+            Home.SetCamera(Rig.Cam);
+            Lighting.Build(transform, Rig.Cam);
+            You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f));
+            Mochi = Dog.Spawn(transform, Home, You, new Vector3(5.5f, 0, 2.6f));
+            Hud = Hud.Build(transform, this, Rig.Cam);
+            SetUpMochi();
+            SetUpOutside();
+            SetUpPhone();
+
+            Hud.SpeedPicked += SetSpeed;
+            Hud.SkillsPressed += Hud.ShowSkills;
+            Hud.PhonePressed += OpenPhone;
+            Hud.FindPressed += () => { Rig.FollowTarget = You.transform; Rig.Distance = 9; };
+            Hud.CancelPressed += i => You.Cancel(i);
+            Hud.RunToggled += on => You.Run = on;
+            Hud.WalkToggled += on =>
+            {
+                You.Driving = on;
+                You.Drive(Vector3.zero);
+                Rig.Walker = You.transform;
+                Rig.WalkerHeight = 1.0f;
+                Rig.Mode = on ? CameraRig.View.Behind : CameraRig.View.Overview;
+                Home.Watch = on ? You.transform : null;
+                if (on) { Rig.Yaw = You.transform.eulerAngles.y; Rig.LookPitch = 16; }
+                else { Rig.FollowTarget = You.transform; Rig.Distance = 10; Rig.Pitch = 52; }
+            };
+            You.Started += OnStarted;
+            You.Finished += j => { if (j.Thing == Mochi.Spot) Mochi.Release(); };
+            SetSpeed(1);
+
+            if (!Save.created && !Shooting) OpenCreator();
+            if (Shooting) StartCoroutine(Shots());
+        }
+
+        // ---------- Sound ----------
+
+        public static void Sfx(string name, float volume = 1)
+        {
+            if (sfx == null) return;
+            var clip = Resources.Load<AudioClip>("PocketPet/Audio/" + name);
+            if (clip != null) sfx.PlayOneShot(clip, volume);
+        }
+
+        public static string DayName(int day) => ((DayOfWeek)(day % 7)).ToString();
+
+        // ---------- Speed and clock ----------
+
+        public void SetSpeed(int speed)
+        {
+            Speed = Mathf.Clamp(speed, 0, 3);
+            Time.timeScale = TimeScales[Speed];
+        }
+
+        long Now => (long)Save.day * 1440 + (long)Save.minute;
+
+        void Update()
+        {
+            HandleInput();
+            if (creator != null) return;
+
+            bool asleep = You.Current != null && You.Current.Act.Asleep && You.Current.Step == Sim.Job.Phase.Do;
+            float perSecond = asleep ? 10f : 1f;
+            float minutes = Time.deltaTime * perSecond;
+            if (Speed == 0) minutes = 0;
+            int dayBefore = Save.day;
+            Save.minute += minutes;
+            while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; }
+            if (Save.day != dayBefore) NewDay();
+            Needs.Tick(Save, minutes / 60f, asleep);
+            Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 4, 0, 100);
+            Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 4.5f, 0, 100);
+            Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 2, 0, 100);
+            You.Tick(minutes, this);
+            DayLight();
+            Autonomy();
+            if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
+
+            if (Hud.Walking)
+            {
+                var v = Hud.Stick.Value;
+                var yaw = Quaternion.Euler(0, Rig.Yaw, 0);
+                You.Drive(yaw * new Vector3(v.x, 0, v.y));
+                Rig.IgnoreFinger = Hud.Stick.Finger;
+            }
+
+            saveClock += Time.unscaledDeltaTime;
+            if (saveClock > 10 && !Shooting) { saveClock = 0; Save.Write(); }
+        }
+
+        void OnApplicationPause(bool paused) { if (paused && !Shooting) Save.Write(); }
+        void OnApplicationQuit() { if (!Shooting) Save.Write(); }
+
+        void NewDay()
+        {
+            if (Save.day % 7 == 0)
+            {
+                Save.billsDue += 140;
+                Toast("New bills arrived in the mailbox ($140).");
+            }
+            Toast("Good morning! It's " + DayName(Save.day) + ".");
+        }
+
+        // ---------- Day and night ----------
+
+        void DayLight()
+        {
+            float hour = Save.minute / 60f;
+            float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.5f, hour)) * Mathf.Clamp01(Mathf.InverseLerp(20.5f, 18.5f, hour));
+            float golden = Mathf.Clamp01(1 - Mathf.Abs(hour - 18.2f) / 1.6f) + Mathf.Clamp01(1 - Mathf.Abs(hour - 7f) / 1.2f) * 0.7f;
+            var sun = Lighting.Sun;
+            if (sun != null)
+            {
+                float elevation = Mathf.Lerp(8, 58, Mathf.Sin(Mathf.Clamp01((hour - 6) / 14f) * Mathf.PI));
+                float azimuth = Mathf.Lerp(110, 260, Mathf.Clamp01((hour - 6) / 14f));
+                sun.transform.rotation = Quaternion.Euler(day > 0.01f ? elevation : 40, azimuth, 0);
+                sun.intensity = Mathf.Lerp(0.12f, 1.55f, day);
+                sun.color = Color.Lerp(Color.Lerp(Shapes.Hex("#8FA6E0"), Shapes.Hex("#FFE7C8"), day), Shapes.Hex("#FFB36B"), golden * day * 0.7f);
+                sun.shadowStrength = Mathf.Lerp(0.3f, 0.75f, day);
+            }
+            RenderSettings.ambientSkyColor = Color.Lerp(Shapes.Hex("#2A3460"), Shapes.Hex("#C9DDF2"), day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(Shapes.Hex("#2E2A48"), Shapes.Hex("#E9D9CC"), day);
+            RenderSettings.ambientGroundColor = Color.Lerp(Shapes.Hex("#1C1A24"), Shapes.Hex("#8A7A66"), day);
+            var sky = Color.Lerp(Shapes.Hex("#182040"), Color.Lerp(Shapes.Hex("#BFE3F5"), Shapes.Hex("#F6C9A0"), golden * 0.6f), day);
+            Rig.Cam.backgroundColor = sky;
+            RenderSettings.fogColor = sky;
+            float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
+            foreach (var l in Home.Lamps) l.enabled = lamps > 0.05f;
+            foreach (var l in Home.Lamps) l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
+            foreach (var g in Home.LampGlows) g.enabled = lamps > 0.3f;
+            if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.55f, 0.25f, day);
+        }
+
+        // ---------- Input ----------
+
+        Vector2 downAt;
+        bool downOverUi;
+
+        void HandleInput()
+        {
+            if (creator != null) { creator.Tick(); return; }
+            bool overUi = false;
+            Vector2 pos = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+            bool down = Input.touchCount > 0 ? Input.GetTouch(0).phase == TouchPhase.Began : Input.GetMouseButtonDown(0);
+            bool up = Input.touchCount > 0 ? (Input.GetTouch(0).phase == TouchPhase.Ended) : Input.GetMouseButtonUp(0);
+            if (down) { downAt = pos; downOverUi = Hud.OverUi(pos) || (Hud.Walking && Input.touchCount > 0 && Input.GetTouch(0).fingerId == Hud.Stick.Finger); }
+            overUi = downOverUi || Hud.Busy;
+            if (!Hud.Busy) Rig.HandleGestures(overUi);
+            if (up && !overUi && Input.touchCount <= 1 && (pos - downAt).magnitude < Screen.dpi * 0.08f + 8) Tap(pos);
+        }
+
+        void Tap(Vector2 screen)
+        {
+            var ray = Rig.Cam.ScreenPointToRay(screen);
+            var hits = Physics.RaycastAll(ray, 200);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var h in hits)
+            {
+                if (h.collider.GetComponentInParent<Sim>() == You) { OpenSelfMenu(screen); return; }
+                var t = h.collider.GetComponentInParent<Thing>();
+                if (t != null && t.Acts.Exists(a => !a.Hidden)) { OpenThingMenu(t, screen); return; }
+            }
+            if (Hud.Walking) return;
+            var ground = new Plane(Vector3.up, Vector3.zero);
+            if (ground.Raycast(ray, out float d))
+            {
+                var p = ray.GetPoint(d);
+                if (!Home.Grid.InBounds(HouseGrid.ToCell(p))) return;
+                You.WalkTo(p);
+                TapMarker.Show(p);
+                Sfx("ui_pluck_001", 0.35f);
+            }
+        }
+
+        public void OpenThingMenu(Thing t, Vector2 screen)
+        {
+            var list = new List<Hud.Choice>();
+            foreach (var a in t.Acts)
+            {
+                if (a.Hidden) continue;
+                var act = a;
+                string why = a.Blocked?.Invoke(Save);
+                bool afford = a.Cost <= Save.money;
+                list.Add(new Hud.Choice
+                {
+                    Title = a.Name,
+                    Sub = why ?? Describe(a),
+                    Enabled = why == null && afford,
+                    Tint = a.Main.HasValue ? Needs.BarColor(Save[a.Main.Value]) : a.Trains.HasValue ? Hud.Gold : (Color?)null,
+                    Pick = () => { You.Enqueue(t, act); if (Speed == 0) SetSpeed(1); }
+                });
+                if (list.Count >= 6) break;
+            }
+            Hud.OpenMenu(t.Title, screen, list);
+        }
+
+        string Describe(Act a)
+        {
+            var parts = new List<string>();
+            if (a.Cost > 0) parts.Add("-$" + a.Cost);
+            if (a.Pay > 0) parts.Add("+$" + (a.Pay + (a.PayBySkill && a.Trains.HasValue ? Skills.Level(Save.skills[(int)a.Trains.Value]) * 12 : 0)));
+            if (a.Main.HasValue) parts.Add(Needs.Names[(int)a.Main.Value]);
+            if (a.Trains.HasValue) parts.Add(Skills.Names[(int)a.Trains.Value] + " skill");
+            if (a.Minutes >= 60 && !a.UntilFull) parts.Add((a.Minutes / 60f).ToString("0.#") + " h");
+            return string.Join("  ·  ", parts);
+        }
+
+        void OpenSelfMenu(Vector2 screen)
+        {
+            phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
+            OpenThingMenu(phone, screen);
+        }
+
+        // ---------- Doing things ----------
+
+        public void Apply(Sim.Job job, float minutes)
+        {
+            var a = job.Act;
+            float h = minutes / 60f;
+            if (a.Main.HasValue) Save[a.Main.Value] += a.Gain * h;
+            foreach (var (need, rate) in a.Also) Save[need] += rate * h;
+            if (a.Trains.HasValue)
+            {
+                int i = (int)a.Trains.Value;
+                int before = Skills.Level(Save.skills[i]);
+                float mood = Needs.Mood(Save);
+                float k = mood > 30 ? 1.25f : mood < -30 ? 0.6f : 1f;
+                Save.skills[i] += a.Xp * h * k;
+                int after = Skills.Level(Save.skills[i]);
+                if (after > before)
+                {
+                    Toast(Skills.Names[i] + " skill is now level " + after + "!");
+                    Sfx("jingle_skill", 0.6f);
+                    Burst(You.Head, Hud.Mint);
+                }
+            }
+            if (job.Thing == Mochi.Spot)
+            {
+                if (a.Name == "Pet Mochi" || a.Name == "Cuddle") Save.dogLove = Mathf.Min(100, Save.dogLove + 140 * h);
+                if (a.Name == "Play fetch" || a.Name == "Teach a trick") Save.dogFun = Mathf.Min(100, Save.dogFun + 120 * h);
+                trickClock -= Time.deltaTime;
+                if (trickClock <= 0)
+                {
+                    if (a.Name == "Play fetch") { Mochi.Fetch(You.transform.position); You.Look.Play("pickup", true); trickClock = 5.5f; }
+                    else if (a.Name == "Teach a trick") { Mochi.Trick(); trickClock = 3.5f; }
+                    else trickClock = 1;
+                    Mochi.HoldStill(a.Name == "Play fetch" ? 0 : 3, You.transform.position);
+                }
+            }
+        }
+
+        float trickClock;
+
+        void OnStarted(Sim.Job job)
+        {
+            if (job.Thing == Mochi.Spot) { Mochi.HoldStill(4, You.transform.position); trickClock = 0.5f; }
+        }
+
+        public void Complete(Sim.Job job)
+        {
+            var a = job.Act;
+            if (a.Pay > 0)
+            {
+                int pay = a.Pay + (a.PayBySkill && a.Trains.HasValue ? Skills.Level(Save.skills[(int)a.Trains.Value]) * 12 : 0);
+                Earn(pay, a.Name);
+            }
+            if (!string.IsNullOrEmpty(a.Done)) Toast(a.Done);
+            a.OnDone?.Invoke(this);
+            if (Save.First("act:" + a.Name) && a.Trains.HasValue && !a.Hidden) { }
+        }
+
+        public void Chain(string thingId, string actName)
+        {
+            var t = Home.Things.Find(x => x.Id == thingId);
+            var a = t?.Get(actName);
+            if (a != null) You.Enqueue(t, a, true);
+        }
+
+        public void Spend(int amount, string why)
+        {
+            Save.money -= amount;
+            Sfx("impactTin_medium_001", 0.4f);
+        }
+
+        public void Earn(int amount, string why)
+        {
+            Save.money += amount;
+            Toast("+$" + amount + "  " + why);
+            Sfx("jingle_money", 0.55f);
+            Burst(You.Head, Hud.Gold);
+        }
+
+        public void Toast(string text, bool bad = false) => Hud.Toast(text, bad);
+        public void Say(string text) => Hud.Say(text);
+
+        void Autonomy()
+        {
+            thoughtClock -= Time.unscaledDeltaTime;
+            int low = Needs.Lowest(Save);
+            if (thoughtClock <= 0 && Save.needs[low] < 28)
+            {
+                thoughtClock = 30;
+                Hud.Say(Needs.Thought((Need)low), Needs.BarColor(Save.needs[low]), 4);
+            }
+            dogNag -= Time.unscaledDeltaTime;
+            if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
+
+            // Free will: when you leave your sim alone, they look after a low need on their own.
+            if (You.Current != null || You.Moving || Hud.Walking || You.IdleTime < 9 || Speed == 0) return;
+            if (Save.needs[low] > 45) return;
+            Thing best = null; Act bestAct = null; float bestScore = 0;
+            foreach (var t in Home.Things)
+                foreach (var a in t.Acts)
+                {
+                    if (a.Hidden || a.Main != (Need)low || a.Cost > Save.money || a.Blocked?.Invoke(Save) != null) continue;
+                    float score = a.Gain * Mathf.Min(a.Minutes, 60) / 60f - (t.Stand - You.transform.position).magnitude;
+                    if (score > bestScore) { bestScore = score; best = t; bestAct = a; }
+                }
+            if (best != null) { You.Enqueue(best, bestAct); You.IdleTime = 0; }
+        }
+
+        // ---------- Mochi ----------
+
+        void SetUpMochi()
+        {
+            var m = Mochi.Spot;
+            m.Add(new Act { Name = "Pet Mochi", Minutes = 10, Main = Need.Social, Gain = 70, Also = new[] { (Need.Fun, 30f) }, Anim = "pickup", Line = "Who's a good girl?" });
+            m.Add(new Act { Name = "Play fetch", Minutes = 25, Main = Need.Fun, Gain = 55, Also = new[] { (Need.Energy, -6f), (Need.Social, 20f) }, Trains = Skill.Fitness, Xp = 30, Anim = "idle", Prop = "ball", Line = "Go get it!" });
+            m.Add(new Act { Name = "Teach a trick", Minutes = 30, Trains = Skill.Charisma, Xp = 35, Also = new[] { (Need.Fun, 15f) }, Anim = "idle", Line = "Mochi, sit!", OnDone = l => l.LearnTrick() });
+            m.Add(new Act { Name = "Cuddle", Minutes = 15, Main = Need.Social, Gain = 50, Also = new[] { (Need.Energy, 6f) }, Anim = "pickup", Loop = false, Line = "Best dog ever." });
+            Home.Things.Add(m);
+            var bowl = Home.DogBowl;
+            bowl.Add(new Act { Name = "Fill Mochi's bowl", Minutes = 5, Cost = 3, Anim = "pickup", Loop = false, Line = "Dinner time, Mochi!", OnDone = l => l.FeedMochi() });
+        }
+
+        static readonly string[] Tricks = { "Sit", "Paw", "Spin", "Play dead", "High five", "Roll over" };
+
+        public void LearnTrick()
+        {
+            if (Save.tricks < Tricks.Length)
+            {
+                Toast("Mochi learned \"" + Tricks[Save.tricks] + "\"!");
+                Save.tricks++;
+                Sfx("jingle_skill", 0.5f);
+            }
+            else Toast("Mochi showed off all her tricks.");
+            Mochi.Trick();
+        }
+
+        public void FeedMochi()
+        {
+            Save.dogFood = 100;
+            Home.DogFood.SetActive(true);
+            Mochi.EatFromBowl(Home.DogBowl.transform.position);
+        }
+
+        // ---------- Outside: mailbox ----------
+
+        void SetUpOutside()
+        {
+            var mb = Home.Mailbox;
+            mb.Add(new Act { Name = "Check the mail", Minutes = 5, Anim = "pickup", Loop = false, OnDone = l => l.OpenMail() });
+            mb.Add(new Act { Name = "Pay bills", Minutes = 5, Anim = "pickup", Loop = false, Blocked = s => s.billsDue <= 0 ? "No bills right now" : s.money < s.billsDue ? "Not enough money" : null, OnDone = l => l.PayBills() });
+        }
+
+        public void PayBills()
+        {
+            if (Save.billsDue <= 0 || Save.money < Save.billsDue) return;
+            Spend(Save.billsDue, "Bills");
+            Toast("Paid $" + Save.billsDue + " in bills.");
+            Save.billsDue = 0;
+        }
+
+        public void OpenMail()
+        {
+            Hud.OpenModal("Mail", new Vector2(900, 560), out var body, false);
+            var lines = new List<string>();
+            if (Save.billsDue > 0) lines.Add("Maple Lane Utilities: you owe $" + Save.billsDue + " for power, water and internet.");
+            else lines.Add("No bills. Everything is paid up.");
+            var note = NextNote();
+            if (note.text != null)
+            {
+                lines.Add("");
+                lines.Add("A handwritten note:");
+                lines.Add("\"" + note.text + "\"");
+                if (!Save.notesRead.Contains(note.id)) Save.notesRead.Add(note.id);
+            }
+            else
+            {
+                lines.Add("");
+                lines.Add("A flyer: \"Downtown is opening soon. New jobs, shops and a car dealership on Auto Row!\"");
+            }
+            var text = Ui.Label("Letter", body, string.Join("\n", lines), 26, Hud.Ink, false, TextAnchor.UpperLeft);
+            Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
+            if (Save.billsDue > 0)
+            {
+                var pay = Hud.Pill(body, "Pay $" + Save.billsDue, Hud.Mint, Hud.Ink, 26, () => { PayBills(); Hud.CloseModal(); });
+                Ui.Place((RectTransform)pay.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(260, 70));
+            }
+        }
+
+        (string id, string text) NextNote()
+        {
+            var asset = Resources.Load<TextAsset>("Notes/notes");
+            if (asset == null) return (null, null);
+            string today = DateTime.Now.ToString("yyyy-MM-dd");
+            int n = 0;
+            foreach (var raw in asset.text.Split('\n'))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                int bar = line.IndexOf('|');
+                if (bar < 0) continue;
+                var date = line.Substring(0, bar).Trim();
+                string id = date + "#" + n++;
+                if (string.CompareOrdinal(date, today) <= 0 && !Save.notesRead.Contains(id)) return (id, line.Substring(bar + 1).Trim().Replace("\\n", "\n"));
+            }
+            return (null, null);
+        }
+
+        // ---------- Phone ----------
+
+        void SetUpPhone()
+        {
+            var go = new GameObject("Phone");
+            go.transform.SetParent(transform, false);
+            phone = go.AddComponent<Thing>();
+            phone.Id = "phone";
+            phone.Title = Save.name;
+            phone.Add(new Act { Name = "Call a friend", Minutes = 30, Main = Need.Social, Gain = 110, Trains = Skill.Charisma, Xp = 25, Prop = "phone", Line = "Hey! It's me." });
+            phone.Add(new Act { Name = "Text a friend", Minutes = 10, Main = Need.Social, Gain = 90, Prop = "phone" });
+            phone.Add(new Act { Name = "Order pizza", Minutes = 5, Cost = 18, Prop = "phone", Line = "One large pepperoni, please.", OnDone = l => l.OrderPizza(), Blocked = s => pizzaAt > 0 ? "Pizza is on the way" : null });
+            phone.Add(new Act { Name = "Scroll social media", Minutes = 30, Main = Need.Fun, Gain = 25, Also = new[] { (Need.Social, 15f) }, Prop = "phone" });
+            phone.Add(new Act { Name = "Pay bills online", Minutes = 5, Prop = "phone", Blocked = s => s.billsDue <= 0 ? "No bills right now" : s.money < s.billsDue ? "Not enough money" : null, OnDone = l => l.PayBills() });
+            phone.Add(new Act { Name = "Cheer", Minutes = 3, Anim = "victory", Loop = false, Main = Need.Fun, Gain = 60, Line = "Woo!" });
+        }
+
+        void OpenPhone()
+        {
+            phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
+            Hud.OpenModal("Phone", new Vector2(760, 560), out var body);
+            int i = 0;
+            foreach (var a in phone.Acts)
+            {
+                var act = a;
+                string why = a.Blocked?.Invoke(Save);
+                bool ok = why == null && a.Cost <= Save.money;
+                var tile = Hud.Card("App", body, ok ? new Color(1, 1, 1, 0.1f) : new Color(1, 1, 1, 0.04f));
+                Ui.Place(tile.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((i % 2) * 350, -(i / 2) * 136), new Vector2(334, 120));
+                var t = Ui.Label("Name", tile.transform, a.Name, 26, ok ? Color.white : Hud.Muted, true, TextAnchor.UpperLeft);
+                Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -18), new Vector2(300, 36));
+                var s = Ui.Label("Sub", tile.transform, why ?? Describe(a), 18, Hud.Muted, false, TextAnchor.UpperLeft);
+                Ui.Place(s.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -60), new Vector2(300, 50));
+                var b = tile.gameObject.AddComponent<UnityEngine.UI.Button>();
+                b.onClick.AddListener(() => { if (!ok) { Sfx("ui_error_004", 0.4f); return; } Sfx("ui_select_003", 0.5f); Hud.CloseModal(); phone.Stand = You.transform.position; You.Enqueue(phone, act); });
+                i++;
+            }
+        }
+
+        public void OrderPizza()
+        {
+            pizzaAt = Now + 45;
+            Toast("Pizza ordered. It'll be here in 45 minutes.");
+        }
+
+        void PizzaArrives()
+        {
+            pizzaAt = -1;
+            Home.Pizza.gameObject.SetActive(true);
+            Toast("Ding dong! Pizza's on the dining table.");
+            Sfx("impactBell_heavy_000", 0.5f);
+            var table = Home.Things.Find(t => t.Id == "table");
+            var eat = table?.Get("Eat pizza");
+            if (eat != null)
+            {
+                eat.OnDone = l => l.Home.Pizza.gameObject.SetActive(false);
+                You.Enqueue(table, eat);
+            }
+        }
+
+        // ---------- Wardrobe and creator ----------
+
+        public void OpenWardrobe()
+        {
+            Hud.OpenModal("Wardrobe", new Vector2(1000, 560), out var body);
+            Creator.Swatches(body, "Top", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); });
+            Creator.Swatches(body, "Bottoms", Avatar.BottomColors, Save.bottom, -130, v => { Save.bottom = v; You.Restyle(Save); });
+            Creator.Swatches(body, "Hair", Avatar.HairColors, Save.hair, -260, v => { Save.hair = v; You.Restyle(Save); });
+        }
+
+        void OpenCreator()
+        {
+            Hud.Root.gameObject.SetActive(false);
+            SetSpeed(0);
+            creator = Creator.Open(this);
+        }
+
+        public void CreatorDone()
+        {
+            creator = null;
+            Save.created = true;
+            Save.Write();
+            Hud.Root.gameObject.SetActive(true);
+            Rig.Yaw = 30; Rig.Pitch = 52; Rig.Distance = 14; Rig.Focus = You.transform.position;
+            Rig.FollowTarget = null;
+            SetSpeed(1);
+            Toast("Welcome home, " + Save.name + "! Tap anything to see what you can do.");
+            Hud.Say("Home sweet home.");
+        }
+
+        // ---------- Sparkles ----------
+
+        public static void Burst(Vector3 at, Color color)
+        {
+            var go = new GameObject("Burst");
+            go.transform.position = at;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.duration = 0.4f; main.loop = false; main.startLifetime = 0.9f; main.startSpeed = 2.2f; main.startSize = 0.16f;
+            main.startColor = color; main.gravityModifier = 0.4f; main.useUnscaledTime = true;
+            var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0, 18) });
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.2f;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            col.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) } });
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = Resources.Load<Material>("PocketPet/Particle");
+            ps.Play();
+            Destroy(go, 2);
+        }
+
+        // ---------- Cloud screenshots ----------
+
+        IEnumerator Shots()
+        {
+            string folder = Path.Combine(Application.persistentDataPath, "shots");
+            Directory.CreateDirectory(folder);
+            Save.name = "Jamie"; Save.body = "Casual2_Female"; Save.skin = 1; Save.hair = 2; Save.top = 6; Save.bottom = 0; Save.dream = "mogul";
+            Save.created = true;
+            You.Restyle(Save);
+            yield return new WaitForSecondsRealtime(3f);
+
+            IEnumerator Snap(string name, float wait = 2.5f)
+            {
+                yield return new WaitForSecondsRealtime(wait);
+                ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + ".png" : Path.Combine(folder, name + ".png"));
+                yield return new WaitForSecondsRealtime(0.7f);
+            }
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            void Do(string thing, string act) { var t = thing == "mochi" ? Mochi.Spot : thing == "phone" ? phone : Home.Things.Find(x => x.Id == thing); var a = t?.Get(act); if (a != null) { You.ResetAll(); You.Enqueue(t, a); } }
+            void Put(Vector3 p, float yaw) { You.transform.position = p; You.transform.rotation = Quaternion.Euler(0, yaw, 0); }
+
+            // 1 Creator.
+            Hud.Root.gameObject.SetActive(false);
+            creator = Creator.Open(this);
+            yield return Snap("01-create-look", 3f);
+            creator.ShowPage(1);
+            yield return Snap("02-create-dream", 1.5f);
+            creator.Finish();
+            Save.minute = 9 * 60;
+            SetSpeed(1);
+
+            // 2 The whole house.
+            Cam(Home.Center + new Vector3(0, 0, -0.5f), 28, 56, 21f);
+            yield return Snap("03-house", 3f);
+            // 3 Living room, watching TV.
+            Put(new Vector3(3, 0, 1.5f), 0);
+            Do("tv", "Watch TV");
+            Cam(new Vector3(3, 0, 2.3f), 200, 38, 7.5f);
+            yield return Snap("04-watch-tv", 5f);
+            // 4 Menu on the fridge.
+            You.ResetAll(); You.WalkTo(new Vector3(8.2f, 0, 3.2f));
+            Cam(new Vector3(9.5f, 0, 3.2f), 15, 44, 8f);
+            yield return new WaitForSecondsRealtime(2.5f);
+            var fridge = Home.Things.Find(x => x.Id == "fridge");
+            OpenThingMenu(fridge, Rig.Cam.WorldToScreenPoint(fridge.transform.position + Vector3.up * 1.2f));
+            yield return Snap("05-fridge-menu", 1.2f);
+            Hud.CloseMenu();
+            // 5 Cooking.
+            Put(new Vector3(9.5f, 0, 3.7f), 180);
+            Do("stove", "Practice a new recipe");
+            yield return Snap("06-cooking", 4f);
+            // 6 Eating at the table.
+            Do("table", "Eat dinner");
+            Cam(new Vector3(10, 0, 1.4f), 340, 34, 6.5f);
+            yield return Snap("07-dinner", 5f);
+            // 7 Skills panel.
+            Save.skills[0] = 260; Save.skills[3] = 120; Save.skills[2] = 70;
+            Hud.ShowSkills();
+            yield return Snap("08-skills", 1.2f);
+            Hud.CloseModal();
+            // 8 Phone.
+            OpenPhone();
+            yield return Snap("09-phone", 1.2f);
+            Hud.CloseModal();
+            // 9 Den: freelance gig.
+            Put(new Vector3(10.6f, 0, 8.2f), 0);
+            Do("computer", "Do a freelance gig");
+            Cam(new Vector3(10.8f, 0, 8.4f), 200, 40, 7f);
+            yield return Snap("10-freelance", 5f);
+            // 10 Mochi fetch in the backyard.
+            You.ResetAll();
+            Put(new Vector3(7, 0, 12.5f), 0);
+            Mochi.transform.position = new Vector3(7.5f, 0, 13.8f);
+            Do("mochi", "Play fetch");
+            Cam(new Vector3(7.5f, 0, 13.5f), 190, 36, 9f);
+            yield return Snap("11-mochi-fetch", 6f);
+            // 11 Front yard and street.
+            You.ResetAll();
+            Put(new Vector3(5.5f, 0, -6.4f), 90);
+            Do("mailbox", "Check the mail");
+            Cam(new Vector3(6, 0, -6), 20, 30, 14f);
+            yield return Snap("12-street", 5f);
+            Hud.CloseModal();
+            // 12 Bedtime at night.
+            Save.minute = 22 * 60 + 30;
+            Put(new Vector3(3.8f, 0, 8.2f), 270);
+            Do("bed", "Sleep");
+            Cam(new Vector3(2.6f, 0, 8.0f), 150, 46, 7f);
+            yield return Snap("13-sleep-night", 5f);
+            // 13 Night overview.
+            Cam(Home.Center, 28, 56, 21f);
+            yield return Snap("14-night-house", 2f);
+            // 14 Walking view.
+            You.ResetAll();
+            Save.minute = 16 * 60;
+            Put(new Vector3(3, 0, 2), 30);
+            Hud.SetWalking(true);
+            yield return Snap("15-walk-view", 3f);
+            Hud.SetWalking(false);
+            // 15 Shower and a low-need thought.
+            Save[Need.Hygiene] = 12;
+            Put(new Vector3(7.6f, 0, 8.4f), 30);
+            Hud.Say(Needs.Thought(Need.Hygiene), Needs.BarColor(12), 6);
+            Cam(new Vector3(7.5f, 0, 7.8f), 200, 50, 7f);
+            yield return Snap("16-thought", 1.5f);
+            Do("shower", "Take a shower");
+            yield return Snap("17-shower", 5f);
+            File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
+        }
+    }
+
+    /// A little ring that pops on the floor where you tapped.
+    public static class TapMarker
+    {
+        static GameObject marker;
+        public static void Show(Vector3 at)
+        {
+            if (marker == null)
+            {
+                marker = Shapes.Cylinder(null, Vector3.zero, new Vector3(0.5f, 0.01f, 0.5f), Shapes.Glow(new Color(1f, 1f, 1f, 1f)), "TapMarker");
+                marker.AddComponent<MarkerFade>();
+            }
+            marker.transform.position = at + Vector3.up * 0.04f;
+            marker.GetComponent<MarkerFade>().Restart();
+        }
+
+        class MarkerFade : MonoBehaviour
+        {
+            float t;
+            public void Restart() { t = 0; gameObject.SetActive(true); }
+            void Update()
+            {
+                t += Time.unscaledDeltaTime * 2.5f;
+                float s = Mathf.Lerp(0.2f, 0.7f, t);
+                transform.localScale = new Vector3(s, 0.01f, s);
+                if (t >= 1) gameObject.SetActive(false);
+            }
+        }
+    }
+}
