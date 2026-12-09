@@ -45,6 +45,7 @@ namespace PocketPet
             {
                 model = Object.Instantiate(prefab, holder.transform);
                 model.name = prefab.name;
+                Cutout(model);
             }
             else
             {
@@ -52,6 +53,42 @@ namespace PocketPet
             }
             Fit(holder.transform, model.transform, size, keepAspect);
             return holder;
+        }
+
+        static Material leafTemplate;
+        static readonly Dictionary<Material, Material> cutouts = new Dictionary<Material, Material>();
+
+        /// Leaves and flowers are cards cut out of a texture. The imported material can't
+        /// be trusted to clip, so swap in a copy of the shipped Leaf material.
+        public static void Cutout(GameObject model)
+        {
+            if (leafTemplate == null) leafTemplate = Resources.Load<Material>("PocketPet/Leaf");
+            if (leafTemplate == null) return;
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    string n = m.name.ToLowerInvariant();
+                    if (!(n.Contains("lea") || n.Contains("flower") || n.Contains("petal") || n.Contains("fern") || n.Contains("clover") || n.Contains("bush") || n.Contains("grass") || n.Contains("plant"))) continue;
+                    var tex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+                    if (tex == null && m.HasProperty("_MainTex")) tex = m.GetTexture("_MainTex");
+                    if (tex == null) continue;
+                    if (!cutouts.TryGetValue(m, out var c))
+                    {
+                        c = new Material(leafTemplate) { name = m.name + " cutout" };
+                        c.SetTexture("_BaseMap", tex);
+                        if (m.HasProperty("_BaseColor")) c.SetColor("_BaseColor", m.GetColor("_BaseColor"));
+                        cutouts[m] = c;
+                    }
+                    mats[i] = c;
+                    changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
         }
 
         public static void Fit(Transform holder, Transform model, Vector3 size, bool keepAspect)

@@ -69,10 +69,10 @@ namespace PocketPet
             foreach (var t in root.GetComponentsInChildren<Transform>())
             {
                 string n = t.name.ToLowerInvariant();
-                bool right = n.EndsWith(".r") || n.EndsWith("_r") || n.Contains("right") || n.EndsWith("r");
-                if ((n.Contains("hand") || n.Contains("palm") || n.Contains("wrist")) && right && !n.Contains("thumb") && !n.Contains("index") && !n.Contains("finger"))
+                bool right = n.EndsWith(".r") || n.EndsWith("_r") || n.Contains("right");
+                if ((n.Contains("hand") || n.Contains("palm") || n.Contains("wrist") || n.StartsWith("fist")) && right && !n.Contains("thumb") && !n.Contains("index") && !n.Contains("finger"))
                 {
-                    if (best == null || n.StartsWith("hand") || n.Contains("palm")) best = t;
+                    if (best == null || n.StartsWith("fist") || n.StartsWith("hand")) best = t;
                 }
             }
             return best;

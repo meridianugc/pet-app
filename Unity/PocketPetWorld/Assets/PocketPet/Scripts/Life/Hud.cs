@@ -218,7 +218,7 @@ namespace PocketPet
 
             // Action queue, bottom center.
             queueRow = Ui.Rect("Queue", safe);
-            Ui.Place(queueRow, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(40, 22), new Vector2(760, 84));
+            Ui.Place(queueRow, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(230, 22), new Vector2(760, 84));
             for (int i = 0; i < 4; i++)
             {
                 int index = i;
@@ -289,7 +289,7 @@ namespace PocketPet
             // Toast.
             toastBg = Card("Toast", Root, Glass);
             toast = toastBg.rectTransform;
-            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(640, 64));
+            Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -160), new Vector2(640, 64));
             toastText = Ui.Label("Text", toast, "", 24, Text, true);
             Ui.Stretch(toastText.rectTransform, 22, 22, 6, 6);
             toast.gameObject.SetActive(false);
@@ -395,7 +395,7 @@ namespace PocketPet
             {
                 toastLeft -= Time.unscaledDeltaTime;
                 float a = Mathf.Clamp01(toastLeft * 3) * Mathf.Clamp01((3.2f - toastLeft) * 5);
-                toast.anchoredPosition = new Vector2(0, -30 - (1 - a) * 20);
+                toast.anchoredPosition = new Vector2(0, -160 - (1 - a) * 20);
                 toastBg.color = new Color(toastBg.color.r, toastBg.color.g, toastBg.color.b, 0.88f * a);
                 toastText.color = new Color(1, 1, 1, a);
                 if (toastLeft <= 0) toast.gameObject.SetActive(false);
