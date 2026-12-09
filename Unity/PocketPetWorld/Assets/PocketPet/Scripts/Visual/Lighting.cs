@@ -9,6 +9,7 @@ namespace PocketPet
     public static class Lighting
     {
         public static Light Sun { get; private set; }
+        public static ColorAdjustments Grade { get; private set; }
         public static readonly System.Collections.Generic.List<Light> Lamps = new System.Collections.Generic.List<Light>();
 
         public static void Build(Transform parent, Camera cam)
@@ -36,21 +37,6 @@ namespace PocketPet
             RenderSettings.fogStartDistance = 28;
             RenderSettings.fogEndDistance = 70;
 
-            // Soft warm lamps inside, so rooms feel lived in.
-            Vector3[] lamps = { new Vector3(3, 2.2f, 2.5f), new Vector3(9.5f, 2.2f, 2.5f), new Vector3(2.5f, 2.2f, 7f), new Vector3(6.5f, 2.2f, 7f), new Vector3(10, 2.2f, 7f) };
-            foreach (var p in lamps)
-            {
-                var lamp = new GameObject("RoomLight").AddComponent<Light>();
-                lamp.transform.SetParent(parent, false);
-                lamp.transform.position = p;
-                lamp.type = LightType.Point;
-                lamp.color = Shapes.Hex("#FFD7A8");
-                lamp.range = 5.5f;
-                lamp.intensity = 0.9f;
-                lamp.shadows = LightShadows.None;
-                Lamps.Add(lamp);
-            }
-
             var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
@@ -64,6 +50,7 @@ namespace PocketPet
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.Neutral);
             var grade = profile.Add<ColorAdjustments>(true);
+            Grade = grade;
             grade.postExposure.Override(0.25f);
             grade.contrast.Override(12f);
             grade.saturation.Override(14f);

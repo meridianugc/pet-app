@@ -12,7 +12,8 @@ namespace PocketPet
         public Transform FollowTarget;
         public enum View { Overview, Behind, Eyes }
         public View Mode = View.Overview;
-        public Pet Walker;                     // the pet the close views follow
+        public Transform Walker;               // who the close views follow
+        public float WalkerHeight = 1.7f;
         public int IgnoreFinger = -99;         // the finger on the joystick
         public float LookPitch = 14;
         public Rect Bounds = new Rect(-10, -20, 46, 38);
@@ -179,8 +180,8 @@ namespace PocketPet
             float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 10);
             yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
             pitchSmooth = Mathf.Lerp(pitchSmooth, LookPitch, k);
-            var pet = Walker.transform.position;
-            float h = Walker.HeadHeight;
+            var pet = Walker.position;
+            float h = WalkerHeight;
             var rotation = Quaternion.Euler(pitchSmooth, yawSmooth, 0);
             Cam.nearClipPlane = 0.05f;
             Vector3 position;
