@@ -1,0 +1,427 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Town and car: your first car (a gift in the driveway), getting in and out,
+    /// driving with the dashboard, filling up at Pump &amp; Go, parking tickets, a tow
+    /// when the tank runs dry, and trading up at Row Motors.
+    public partial class Life
+    {
+        public Town Town { get; private set; }
+        public Traffic Traffic { get; private set; }
+        public Car MyCar { get; private set; }
+        public DriveHud Dash { get; private set; }
+        public bool InCar { get; private set; }
+
+        Thing carThing;
+        GameObject bow;
+        bool reverseGear, filling;
+        float reverseHold, darkness, carSaveClock;
+        readonly List<Vector2Int> carCells = new List<Vector2Int>();
+
+        void SetUpTown()
+        {
+            Town = Town.Build(transform);
+            Car.Solids.Clear();
+            Car.Solids.AddRange(Town.Solids);
+            // Our house, yard, the side neighbors and the trees out front.
+            Car.Solids.Add(new Rect(-0.6f, -0.6f, 15.2f, 18.4f));
+            Car.Solids.Add(new Rect(-13f, 0.5f, 7f, 7f));
+            Car.Solids.Add(new Rect(21f, 0.5f, 7f, 7f));
+            foreach (var x in new[] { 1.5f, 11.0f, 20.5f }) Car.Solids.Add(new Rect(x - 0.4f, -8f, 0.8f, 0.8f));
+            Traffic = Traffic.Build(transform, Town);
+            Dash = DriveHud.Build(Hud, Town);
+            Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
+            Dash.GetOut += ExitCar;
+            Rig.Bounds = new Rect(-112, -136, 262, 156);
+            Rig.Cam.farClipPlane = 320;
+            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            SpawnMyCar();
+            SetUpDealer();
+        }
+
+        // ---------- Your car ----------
+
+        void SpawnMyCar()
+        {
+            var spec = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
+            MyCar = Car.Spawn(transform, spec, new Vector3(Save.carX, 0, Save.carZ), Save.carYaw);
+            MyCar.Fuel = Save.carFuel;
+            MyCar.SetUpSound();
+            MyCar.Running = false;
+            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
+            carThing = MyCar.gameObject.AddComponent<Thing>();
+            carThing.Id = "car";
+            carThing.Title = spec.Full;
+            RefreshCarActs();
+            PlaceCarThing();
+            if (!Save.carClaimed) bow = Bow(MyCar);
+        }
+
+        static void Buzz()
+        {
+#if UNITY_IOS || UNITY_ANDROID
+            Handheld.Vibrate();
+#endif
+        }
+
+        void RefreshCarActs()
+        {
+            carThing.Acts.Clear();
+            if (!Save.carClaimed)
+            {
+                carThing.Add(new Act { Name = "Open your gift", Minutes = 4, Anim = "pickup", Loop = false, Line = "A bow? For me?", OnDone = l => l.ClaimCar() });
+                return;
+            }
+            carThing.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", OnDone = l => l.EnterCar() });
+            carThing.Add(new Act { Name = "Honk the horn", Minutes = 1, Anim = "punch", Loop = false, Main = Need.Fun, Gain = 20, OnDone = l => l.MyCar.Honk() });
+            carThing.Add(new Act { Name = "Wash the car", Minutes = 40, Anim = "pickup", Main = Need.Fun, Gain = 6, Also = new[] { (Need.Hygiene, -6f) }, Trains = Skill.Mechanic, Xp = 30, Done = "Sparkling clean!" });
+            carThing.Add(new Act { Name = "Tinker with the engine", Minutes = 60, Anim = "punch", Also = new[] { (Need.Hygiene, -10f), (Need.Fun, 4f) }, Trains = Skill.Mechanic, Xp = 45, Line = "Let's see what's under here." });
+        }
+
+        void PlaceCarThing()
+        {
+            carThing.Stand = MyCar.DriverDoor;
+            carThing.Face = MyCar.transform.eulerAngles.y + 90;
+            carThing.Title = MyCar.Spec.Full;
+            UnblockCar();
+            // Block the car's cells so you walk around it at home.
+            var t = MyCar.transform;
+            for (float a = -MyCar.Length / 2; a <= MyCar.Length / 2; a += 0.5f)
+                for (float b = -MyCar.Width / 2; b <= MyCar.Width / 2; b += 0.5f)
+                {
+                    var c = HouseGrid.ToCell(t.position + t.forward * a + t.right * b);
+                    if (!carCells.Contains(c) && Home.Grid.InBounds(c)) { carCells.Add(c); Home.Grid.Block(c); }
+                }
+        }
+
+        void UnblockCar()
+        {
+            foreach (var c in carCells) Home.Grid.Block(c, false);
+            carCells.Clear();
+        }
+
+        /// A big red ribbon and bow on a gift car.
+        static GameObject Bow(Car car)
+        {
+            var g = new GameObject("Bow").transform;
+            g.SetParent(car.transform, false);
+            var b = Catalog.LocalBounds(car.transform, car.Body);
+            float top = b.max.y;
+            var red = Shapes.Mat(Shapes.Hex("#E0303E"), 0.6f);
+            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(b.size.x + 0.05f, top + 0.04f, 0.18f), red, "Ribbon", false, 0.03f);
+            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(0.18f, top + 0.04f, b.size.z + 0.05f), red, "Ribbon", false, 0.03f);
+            var l = Shapes.Pill(g, new Vector3(-0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
+            l.transform.localRotation = Quaternion.Euler(0, 0, 55);
+            var r = Shapes.Pill(g, new Vector3(0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
+            r.transform.localRotation = Quaternion.Euler(0, 0, -55);
+            Shapes.Ball(g, new Vector3(0, top + 0.18f, 0), 0.28f, red, "Knot");
+            return g.gameObject;
+        }
+
+        public void ClaimCar()
+        {
+            Save.carClaimed = true;
+            if (bow != null) Destroy(bow);
+            Sfx("jingle_skill", 0.7f);
+            Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
+            RefreshCarActs();
+            Save.First("car");
+            Hud.OpenModal("Your first car!", new Vector2(900, 520), out var body);
+            var icon = new GameObject("Car", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
+            icon.transform.SetParent(body, false);
+            icon.sprite = Icons.Get("car"); icon.color = Hud.Gold;
+            Ui.Place(icon.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -6), new Vector2(150, 150));
+            var text = Ui.Label("Note", body, "Aunt June finally retired her trusty " + MyCar.Spec.Full + " and left it in your driveway with a big red bow.\n\nTank's about two-thirds full. Main Street, Downtown and Auto Row are waiting.", 26, Color.white, false, TextAnchor.UpperLeft);
+            Ui.Stretch(text.rectTransform, 180, 0, 0, 96);
+            var go = Hud.Pill(body, "Let's drive", Hud.Mint, Hud.Ink, 28, () => { Hud.CloseModal(); You.Enqueue(carThing, carThing.Get("Drive")); });
+            Ui.Place((RectTransform)go.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(280, 74));
+        }
+
+        public void EnterCar()
+        {
+            if (InCar || MyCar == null) return;
+            InCar = true;
+            SetSpeed(1);
+            You.ResetAll();
+            You.gameObject.SetActive(false);
+            Home.Watch = null;
+            MyCar.Player = true;
+            MyCar.Running = true;
+            MyCar.Reverse = reverseGear = false;
+            Save.parkedOnStreetAt = -1;
+            UnblockCar();
+            Rig.FollowTarget = null;
+            Rig.Walker = MyCar.transform;
+            Rig.Mode = CameraRig.View.Chase;
+            Rig.Yaw = 0; Rig.LookPitch = 14;
+            Rig.Snap();
+            Hud.CloseMenu();
+            Hud.SetDriving(true);
+            Dash.Show(true);
+            RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 210;
+            Sfx("ui_open_002", 0.5f);
+            if (Save.First("drive")) Toast("Hold GAS to go and BRAKE to stop. Keep holding BRAKE to back up.");
+        }
+
+        public void ExitCar()
+        {
+            if (!InCar) return;
+            if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
+            InCar = false;
+            MyCar.Player = false;
+            MyCar.Running = false;
+            MyCar.Throttle = MyCar.Brake = MyCar.Steer = 0;
+            MyCar.Reverse = false;
+            MyCar.Stop();
+            MyCar.SetLights(false);
+            var t = MyCar.transform;
+            var door = MyCar.DriverDoor;
+            if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
+            You.gameObject.SetActive(true);
+            You.Place(door, t.eulerAngles.y);
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
+            Rig.Focus = door;
+            Rig.FollowTarget = You.transform;
+            Rig.Snap();
+            Hud.SetDriving(false);
+            Dash.Show(false);
+            Dash.SetAction(null, null);
+            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            SaveCar();
+            PlaceCarThing();
+            Sfx("ui_close_002", 0.5f);
+            var p = t.position;
+            if (Town.OnRoad(p) && !Town.Parked(p))
+            {
+                Save.parkedOnStreetAt = Now;
+                Toast("Parked in the street. Move it within an hour or it's a $40 ticket.", true);
+            }
+        }
+
+        void SaveCar()
+        {
+            if (MyCar == null) return;
+            var t = MyCar.transform;
+            Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
+            Save.carFuel = MyCar.Fuel;
+        }
+
+        // ---------- Every frame ----------
+
+        void TownTick()
+        {
+            if (InCar) DriveTick();
+            else if (Save.parkedOnStreetAt > 0 && Now - Save.parkedOnStreetAt > 60)
+            {
+                Save.parkedOnStreetAt = -1;
+                Save.billsDue += 40;
+                Save.tickets++;
+                Toast("Parking ticket! $40 was added to your bills.", true);
+                Sfx("ui_error_004", 0.6f);
+            }
+        }
+
+        void DriveTick()
+        {
+            float g = Dash.Gas, b = Dash.Brake;
+            if (!reverseGear)
+            {
+                if (b > 0 && MyCar.Speed < 0.3f) { reverseHold += Time.deltaTime; if (reverseHold > 0.45f) { reverseGear = true; reverseHold = 0; } }
+                else reverseHold = 0;
+                MyCar.Throttle = g; MyCar.Brake = b;
+            }
+            else
+            {
+                if (g > 0 && MyCar.Speed > -0.3f) reverseGear = false;
+                MyCar.Throttle = b; MyCar.Brake = g;
+            }
+            MyCar.Reverse = reverseGear;
+            MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : Dash.Steer;
+            MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
+            Rig.IgnoreFinger = Dash.Wheel.Finger;
+            Rig.ChaseSpeed = MyCar.Speed;
+            var p = MyCar.transform.position;
+            You.transform.position = p;
+            if (Mathf.Abs(MyCar.Speed) > 3) GainXp(Skill.Driving, Time.deltaTime * 0.5f);
+            Dash.Refresh(MyCar, Town.District(p), p, MyCar.transform.eulerAngles.y);
+
+            var q = new Vector2(p.x, p.z);
+            if (filling) { }
+            else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
+            else if (Town.GasZone.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
+            else Dash.SetAction(null, null);
+
+            carSaveClock += Time.unscaledDeltaTime;
+            if (carSaveClock > 5) { carSaveClock = 0; SaveCar(); }
+        }
+
+        int FuelCost() => Mathf.Max(1, Mathf.CeilToInt((100 - MyCar.Fuel) * 0.42f));
+
+        void FillUp()
+        {
+            if (filling) return;
+            int cost = FuelCost();
+            if (Save.money < cost) { Toast("Not enough money to fill up ($" + cost + ").", true); return; }
+            Spend(cost, "Gas");
+            StartCoroutine(Fill(cost));
+        }
+
+        IEnumerator Fill(int cost)
+        {
+            filling = true;
+            Dash.SetAction("Filling...", null);
+            Sfx("ui_confirmation_002", 0.5f);
+            float from = MyCar.Fuel;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.2f)
+            {
+                MyCar.Fuel = Mathf.Lerp(from, 100, Mathf.SmoothStep(0, 1, t));
+                yield return null;
+            }
+            MyCar.Fuel = 100;
+            filling = false;
+            Toast("Tank's full. That was $" + cost + ".");
+            SaveCar();
+        }
+
+        void Tow()
+        {
+            if (Save.money < 60) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
+            Spend(60, "Tow");
+            MyCar.transform.SetPositionAndRotation(new Vector3(52, 0, -49), Quaternion.Euler(0, 90, 0));
+            MyCar.Stop();
+            MyCar.Fuel = Mathf.Max(MyCar.Fuel, 5);
+            Rig.Snap();
+            Toast("The tow truck dropped you at Pump & Go.");
+        }
+
+        void GainXp(Skill skill, float xp)
+        {
+            int i = (int)skill;
+            int before = Skills.Level(Save.skills[i]);
+            Save.skills[i] += xp;
+            int after = Skills.Level(Save.skills[i]);
+            if (after > before)
+            {
+                Toast(Skills.Names[i] + " skill is now level " + after + "!");
+                Sfx("jingle_skill", 0.6f);
+            }
+        }
+
+        void TownLights(float lamps)
+        {
+            darkness = lamps;
+            if (Town == null) return;
+            bool on = lamps > 0.3f;
+            foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
+            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 1.2f, lamps); }
+            Traffic.Night = lamps > 0.5f;
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator TownShots(System.Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            void PutCar(Vector3 at, float yaw) { MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); MyCar.Stop(); Rig.Snap(); }
+            Hud.CloseModal();
+            You.ResetAll();
+            Save.minute = 14 * 60;
+            // 18 The gift in the driveway.
+            You.Place(new Vector3(18.6f, 0, -6.2f), 300);
+            Cam(new Vector3(16.6f, 0, -3.5f), 215, 30, 10f);
+            yield return snap("18-car-gift", 3f);
+            // 19 The gift opened.
+            ClaimCar();
+            yield return snap("19-first-car", 1.5f);
+            Hud.CloseModal();
+            // 20 Town from above.
+            Cam(new Vector3(40, 0, -58), 25, 52, 30f);
+            yield return snap("20-town", 3f);
+            // 21 Driving down Main Street.
+            EnterCar();
+            PutCar(new Vector3(-28, 0, -62 - Town.Lane), 90);
+            Dash.ShotGas = 1; Dash.ShotSteer = 0;
+            yield return snap("21-driving", 3.2f);
+            // 22 At the pump.
+            Dash.ShotGas = 0;
+            MyCar.Fuel = 22;
+            PutCar(new Vector3(54f, 0, -51.5f), 90);
+            yield return snap("22-gas-station", 2.5f);
+            // 23 Night drive downtown.
+            Save.minute = 21 * 60 + 15;
+            PutCar(new Vector3(-20, 0, -112 - Town.Lane), 90);
+            Dash.ShotGas = 1;
+            yield return snap("23-night-drive", 3.5f);
+            Dash.ShotGas = 0;
+            Save.minute = 13 * 60;
+            // 24 Parked at Row Motors.
+            PutCar(new Vector3(121, 0, -45), 180);
+            ExitCar();
+            Cam(new Vector3(127, 0, -44), 110, 40, 20f);
+            yield return snap("24-auto-row", 3f);
+            // 25 The crossing at Main and Oak.
+            Cam(new Vector3(40, 0, -62), 35, 56, 24f);
+            yield return snap("25-crossing", 2.5f);
+            // 26 Maple Park.
+            Cam(new Vector3(-74, 0, -56), 230, 40, 30f);
+            yield return snap("26-park", 2.5f);
+            Dash.ShotGas = -1;
+        }
+
+        // ---------- Row Motors ----------
+
+        void SetUpDealer()
+        {
+            for (int i = 0; i < Car.Lineup.Length && i < Town.Showroom.Count; i++)
+            {
+                int index = i;
+                var spec = Car.Lineup[i];
+                var spot = Town.Showroom[i];
+                var c = Car.Spawn(Town.transform, spec, spot.position, spot.eulerAngles.y);
+                var t = c.gameObject.AddComponent<Thing>();
+                t.Id = "dealer" + i;
+                t.Title = spec.Full + "  ·  $" + spec.Price.ToString("N0");
+                t.Stand = c.DriverDoor;
+                t.Face = spot.eulerAngles.y + 90;
+                Town.Sign(spot.position + spot.forward * (c.Length / 2 + 0.9f) + Vector3.up * 0.55f, spot.eulerAngles.y, "$" + spec.Price.ToString("N0"), "#1B2133", 1.6f, 0.5f);
+                t.Add(new Act { Name = "Look it over", Minutes = 6, Anim = "idle", Line = "Ooh, look at this one.", OnDone = l => l.Toast(spec.Full + ": tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph, " + (spec.Accel > 8 ? "very quick" : spec.Accel > 6 ? "lively" : "easygoing") + " off the line.") });
+                t.Add(new Act
+                {
+                    Name = "Buy it",
+                    Minutes = 15,
+                    Anim = "pickup",
+                    Loop = false,
+                    Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : s.money < NetPrice(index) ? "Needs $" + NetPrice(index).ToString("N0") + " with your trade-in" : null,
+                    OnDone = l => l.BuyCar(index)
+                });
+            }
+        }
+
+        int NetPrice(int index) => Car.Lineup[index].Price - TradeIn();
+        int TradeIn() => Save.carClaimed ? Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)].Price / 2 : 0;
+
+        public void BuyCar(int index)
+        {
+            int net = NetPrice(index);
+            if (Save.money < net) return;
+            int trade = TradeIn();
+            Spend(net, "Car");
+            UnblockCar();
+            if (bow != null) Destroy(bow);
+            Destroy(MyCar.gameObject);
+            Save.car = index;
+            Save.carClaimed = true;
+            Save.carFuel = 100;
+            Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = 180;
+            Save.parkedOnStreetAt = -1;
+            SpawnMyCar();
+            Sfx("jingle_money", 0.7f);
+            Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
+            Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in gave you $" + trade.ToString("N0") + "." : ""));
+        }
+    }
+}

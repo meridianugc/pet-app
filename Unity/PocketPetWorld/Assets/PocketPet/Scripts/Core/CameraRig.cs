@@ -1,0 +1,228 @@
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// A dollhouse camera: drag with one finger to slide around the house, pinch to zoom,
+    /// twist with two fingers to turn. It glides smoothly and can follow the pet.
+    public class CameraRig : MonoBehaviour
+    {
+        public Camera Cam { get; private set; }
+        public Vector3 Focus;
+        public float Yaw = 35, Pitch = 55, Distance = 19f;
+        public Transform FollowTarget;
+        public enum View { Overview, Behind, Eyes, Chase }
+        public View Mode = View.Overview;
+        public Transform Walker;               // who the close views follow
+        public float WalkerHeight = 1.7f;
+        public int IgnoreFinger = -99;         // the finger on the joystick
+        public float LookPitch = 14;
+        public Rect Bounds = new Rect(-10, -20, 46, 38);
+
+        Vector3 focusSmooth;
+        float yawSmooth, pitchSmooth, distanceSmooth;
+        Vector2 lastSingle;
+        float lastPinch, lastTwist;
+        bool dragging;
+        public bool Dragged { get; private set; }
+        Vector2 downAt;
+
+        const float MinDistance = 4.5f;
+        float MaxDistance => MaxDistanceOverride > 0 ? MaxDistanceOverride : 30f;
+        public float MaxDistanceOverride;
+
+        public static CameraRig Build(Transform parent, Vector3 focus)
+        {
+            var go = new GameObject("CameraRig");
+            go.transform.SetParent(parent, false);
+            var rig = go.AddComponent<CameraRig>();
+            rig.Focus = rig.focusSmooth = focus;
+            rig.yawSmooth = rig.Yaw;
+            rig.pitchSmooth = rig.Pitch;
+            rig.distanceSmooth = rig.Distance;
+            var camGo = new GameObject("Camera");
+            camGo.transform.SetParent(go.transform, false);
+            camGo.tag = "MainCamera";
+            rig.Cam = camGo.AddComponent<Camera>();
+            rig.Cam.fieldOfView = 42;
+            rig.Cam.nearClipPlane = 0.3f;
+            rig.Cam.farClipPlane = 120;
+            rig.Cam.clearFlags = CameraClearFlags.SolidColor;
+            rig.Cam.backgroundColor = Shapes.Hex("#BFE3F5");
+            camGo.AddComponent<AudioListener>();
+            rig.Apply(true);
+            return rig;
+        }
+
+        /// Handles drag, pinch and twist. Returns true while the gesture is a camera move,
+        /// so taps are only treated as taps when the finger barely moved.
+        public void HandleGestures(bool overUi)
+        {
+            Dragged = false;
+            if (Mode != View.Overview) { HandleLook(); return; }
+            if (Input.touchCount >= 2)
+            {
+                var a = Input.GetTouch(0);
+                var b = Input.GetTouch(1);
+                float pinch = Vector2.Distance(a.position, b.position);
+                float twist = Mathf.Atan2(b.position.y - a.position.y, b.position.x - a.position.x) * Mathf.Rad2Deg;
+                if (b.phase == TouchPhase.Began || a.phase == TouchPhase.Began) { lastPinch = pinch; lastTwist = twist; }
+                Distance = Mathf.Clamp(Distance * lastPinch / Mathf.Max(pinch, 1), MinDistance, MaxDistance);
+                Yaw += Mathf.DeltaAngle(lastTwist, twist);
+                lastPinch = pinch;
+                lastTwist = twist;
+                dragging = false;
+                Dragged = true;
+                FollowTarget = null;
+                return;
+            }
+            bool down, held, up;
+            Vector2 position;
+            if (Input.touchCount == 1)
+            {
+                var t = Input.GetTouch(0);
+                position = t.position;
+                down = t.phase == TouchPhase.Began;
+                up = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
+                held = !down && !up;
+            }
+            else
+            {
+                position = Input.mousePosition;
+                down = Input.GetMouseButtonDown(0);
+                up = Input.GetMouseButtonUp(0);
+                held = Input.GetMouseButton(0) && !down;
+                float wheel = Input.mouseScrollDelta.y;
+                if (Mathf.Abs(wheel) > 0.01f) Distance = Mathf.Clamp(Distance * (1 - wheel * 0.1f), MinDistance, MaxDistance);
+            }
+            if (down && !overUi) { dragging = true; lastSingle = downAt = position; }
+            if (held && dragging)
+            {
+                Vector2 delta = position - lastSingle;
+                lastSingle = position;
+                if ((position - downAt).magnitude > Screen.dpi * 0.08f + 6)
+                {
+                    Dragged = true;
+                    FollowTarget = null;
+                    float metersPerPixel = Distance * 1.2f / Screen.height;
+                    var right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
+                    var forward = Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
+                    Focus -= (right * delta.x + forward * delta.y) * metersPerPixel;
+                    Focus.x = Mathf.Clamp(Focus.x, Bounds.xMin, Bounds.xMax);
+                    Focus.z = Mathf.Clamp(Focus.z, Bounds.yMin, Bounds.yMax);
+                }
+            }
+            if (up)
+            {
+                Dragged = dragging && (position - downAt).magnitude > Screen.dpi * 0.08f + 6;
+                dragging = false;
+            }
+        }
+
+        int lookFinger = -1;
+        Vector2 lookLast;
+
+        /// In the close views, a finger dragged anywhere but the joystick turns the camera.
+        void HandleLook()
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.fingerId == IgnoreFinger) continue;
+                if (t.phase == TouchPhase.Began && lookFinger < 0)
+                {
+                    if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(t.fingerId)) continue;
+                    lookFinger = t.fingerId; lookLast = t.position; downAt = t.position; continue;
+                }
+                if (t.fingerId != lookFinger) continue;
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) { lookFinger = -1; Dragged = (t.position - downAt).magnitude > 12; continue; }
+                var d = t.position - lookLast;
+                lookLast = t.position;
+                Yaw += d.x * 0.22f;
+                LookPitch = Mathf.Clamp(LookPitch - d.y * 0.12f, -10, 50);
+                if ((t.position - downAt).magnitude > 12) Dragged = true;
+            }
+            if (Input.touchCount == 0 && Input.GetMouseButton(0) && Mode != View.Chase)
+            {
+                // Editor: drag with the mouse to look around.
+                Yaw += Input.GetAxis("Mouse X") * 3;
+            }
+        }
+
+        public bool IsTap(Vector2 position) => (position - downAt).magnitude <= Screen.dpi * 0.08f + 6;
+
+        public void LookAt(Vector3 point, float distance = -1)
+        {
+            Focus = point;
+            if (distance > 0) Distance = distance;
+        }
+
+        void LateUpdate() => Apply(false);
+
+        void Apply(bool snap)
+        {
+            if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
+            if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
+            if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
+            if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 2.5f);
+            float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 8);
+            focusSmooth = Vector3.Lerp(focusSmooth, Focus, k);
+            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
+            pitchSmooth = Mathf.Lerp(pitchSmooth, Pitch, k);
+            distanceSmooth = Mathf.Lerp(distanceSmooth, Distance, k);
+            // Zoomed in, the camera tilts a little lower for a more personal angle.
+            float zoomTilt = Mathf.InverseLerp(MaxDistance, MinDistance, distanceSmooth) * 10;
+            var rotation = Quaternion.Euler(pitchSmooth - zoomTilt, yawSmooth, 0);
+            Cam.transform.position = focusSmooth + Vector3.up * 0.4f - rotation * Vector3.forward * distanceSmooth;
+            Cam.transform.rotation = rotation;
+        }
+
+        float chaseYaw, chaseDist = 8;
+        public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
+
+        /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
+        void ApplyChase(bool snap)
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (lookFinger < 0 && !Input.GetMouseButton(0)) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
+            float heading = Walker.eulerAngles.y;
+            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 3.2f);
+            chaseDist = Mathf.Lerp(chaseDist, 7.6f + Mathf.Abs(ChaseSpeed) * 0.12f, dt * 2);
+            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch, 4, 45), chaseYaw + Yaw, 0);
+            var focus = Walker.position + Vector3.up * 1.4f;
+            var position = focus - rotation * Vector3.forward * chaseDist + Vector3.up * 1.4f;
+            if (position.y < 0.6f) position.y = 0.6f;
+            Cam.nearClipPlane = 0.2f;
+            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 12));
+            Cam.transform.rotation = Quaternion.LookRotation(Walker.position + Vector3.up * 0.2f + Walker.forward * 1.2f - Cam.transform.position);
+            Focus = focusSmooth = Walker.position;
+        }
+
+        public void Snap() => Apply(true);
+
+        void ApplyClose(bool snap)
+        {
+            float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 10);
+            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
+            pitchSmooth = Mathf.Lerp(pitchSmooth, LookPitch, k);
+            var pet = Walker.position;
+            float h = WalkerHeight;
+            var rotation = Quaternion.Euler(pitchSmooth, yawSmooth, 0);
+            Cam.nearClipPlane = 0.05f;
+            Vector3 position;
+            if (Mode == View.Eyes)
+            {
+                position = pet + Vector3.up * (h * 0.85f) + Quaternion.Euler(0, yawSmooth, 0) * Vector3.forward * (0.25f * h);
+            }
+            else
+            {
+                var focus = pet + Vector3.up * (h * 0.7f);
+                position = focus - rotation * Vector3.forward * Mathf.Lerp(2.4f, 3.6f, h);
+                if (position.y < 0.25f) position.y = 0.25f;
+            }
+            focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
+            Focus = pet;
+            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-Time.deltaTime * 14));
+            Cam.transform.rotation = rotation;
+        }
+    }
+}

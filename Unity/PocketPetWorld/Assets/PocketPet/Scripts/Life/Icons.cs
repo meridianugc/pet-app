@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Crisp, anti-aliased interface icons drawn from simple shapes, so they stay sharp
+    /// on any screen and need no image files.
+    public static class Icons
+    {
+        static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+        const int S = 128;
+
+        public static Sprite Get(string name)
+        {
+            if (cache.TryGetValue(name, out var s)) return s;
+            Func<float, float, float> sdf = name switch
+            {
+                "pause" => (x, y) => Mathf.Min(Box(x, y, -0.22f, 0, 0.1f, 0.42f, 0.06f), Box(x, y, 0.22f, 0, 0.1f, 0.42f, 0.06f)),
+                "play1" => (x, y) => Tri(x, y, 0.02f, 0.4f),
+                "play2" => (x, y) => Mathf.Min(Tri(x, y, -0.22f, 0.34f), Tri(x, y, 0.24f, 0.34f)),
+                "play3" => (x, y) => Mathf.Min(Tri(x, y, -0.42f, 0.27f), Mathf.Min(Tri(x, y, 0.0f, 0.27f), Tri(x, y, 0.42f, 0.27f))),
+                "phone" => (x, y) => Mathf.Max(Box(x, y, 0, 0, 0.32f, 0.56f, 0.12f), -Box(x, y, 0, 0.04f, 0.24f, 0.4f, 0.03f)),
+                "skills" => (x, y) => Mathf.Min(Box(x, y, -0.36f, -0.3f, 0.12f, 0.24f, 0.04f), Mathf.Min(Box(x, y, 0, -0.12f, 0.12f, 0.42f, 0.04f), Box(x, y, 0.36f, 0.06f, 0.12f, 0.6f, 0.04f))),
+                "walk" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.56f)) - 0.07f, Circle(x, y, 0.12f, 0.12f, 0.24f)),
+                "find" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.4f)) - 0.07f, Mathf.Min(Circle(x, y, 0, 0, 0.12f), Mathf.Min(Box(x, y, 0, 0.6f, 0.06f, 0.18f, 0.02f), Mathf.Min(Box(x, y, 0, -0.6f, 0.06f, 0.18f, 0.02f), Mathf.Min(Box(x, y, 0.6f, 0, 0.18f, 0.06f, 0.02f), Box(x, y, -0.6f, 0, 0.18f, 0.06f, 0.02f)))))),
+                "close" => (x, y) => Mathf.Min(Rot(x, y, 45, (a, b) => Box(a, b, 0, 0, 0.08f, 0.5f, 0.04f)), Rot(x, y, -45, (a, b) => Box(a, b, 0, 0, 0.08f, 0.5f, 0.04f))),
+                "run" => (x, y) => Mathf.Min(Chevron(x + 0.2f, y), Chevron(x - 0.22f, y)),
+                "home" => (x, y) => Mathf.Min(Box(x, y, 0, -0.22f, 0.42f, 0.36f, 0.04f), Rot(x, y - 0.2f, 45, (a, b) => Box(a, b, 0, 0, 0.42f, 0.42f, 0.04f))),
+                "mail" => (x, y) => Mathf.Max(Box(x, y, 0, 0, 0.6f, 0.42f, 0.06f), -Mathf.Min(Rot(x, y - 0.12f, 30, (a, b) => Box(a, b, -0.3f, 0, 0.36f, 0.035f, 0.01f)), Rot(x, y - 0.12f, -30, (a, b) => Box(a, b, 0.3f, 0, 0.36f, 0.035f, 0.01f)))),
+                "heart" => (x, y) => Heart(x, y),
+                "check" => (x, y) => Mathf.Min(Rot(x + 0.22f, y + 0.08f, -45, (a, b) => Box(a, b, 0, 0, 0.07f, 0.24f, 0.03f)), Rot(x - 0.12f, y, 40, (a, b) => Box(a, b, 0, 0, 0.07f, 0.46f, 0.03f))),
+                "shirt" => (x, y) => Mathf.Min(Box(x, y, 0, -0.1f, 0.34f, 0.5f, 0.06f), Mathf.Min(Rot(x + 0.32f, y - 0.25f, -35, (a, b) => Box(a, b, 0, 0, 0.12f, 0.22f, 0.04f)), Rot(x - 0.32f, y - 0.25f, 35, (a, b) => Box(a, b, 0, 0, 0.12f, 0.22f, 0.04f)))),
+                "fuel" => (x, y) => Mathf.Min(Mathf.Max(Box(x, y, -0.12f, -0.04f, 0.28f, 0.5f, 0.07f), -Box(x, y, -0.12f, 0.2f, 0.16f, 0.12f, 0.03f)), Mathf.Min(Box(x, y, 0.32f, -0.02f, 0.05f, 0.32f, 0.03f), Rot(x - 0.24f, y - 0.36f, -40, (a, b) => Box(a, b, 0, 0, 0.05f, 0.14f, 0.03f)))),
+                "horn" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, -0.4f, 0, 0.1f, 0.16f, 0.03f), Mathf.Max(Tri(-x, y, 0.05f, 0.42f), x - 0.18f)), Mathf.Min(Mathf.Max(Mathf.Abs(Circle(x, y, 0.0f, 0, 0.42f)) - 0.05f, 0.3f - x), Mathf.Max(Mathf.Abs(Circle(x, y, 0.0f, 0, 0.66f)) - 0.05f, 0.46f - x))),
+                "lights" => (x, y) => Mathf.Min(Mathf.Max(Circle(x, y, -0.22f, 0, 0.4f), -(x + 0.22f)), Mathf.Min(Box(x, y, 0.5f, 0.28f, 0.16f, 0.05f, 0.03f), Mathf.Min(Box(x, y, 0.5f, 0, 0.16f, 0.05f, 0.03f), Box(x, y, 0.5f, -0.28f, 0.16f, 0.05f, 0.03f)))),
+                "door" => (x, y) => Mathf.Min(Mathf.Max(Box(x, y, -0.2f, 0, 0.32f, 0.55f, 0.05f), -Box(x, y, -0.2f, 0, 0.21f, 0.44f, 0.02f)), Mathf.Min(Box(x, y, 0.22f, 0, 0.3f, 0.065f, 0.03f), Chevron((x - 0.46f) * 1.2f, y * 1.2f) / 1.2f)),
+                "car" => CarShape,
+                "up" => (x, y) => Rot(x, y, 90, (a, b) => Mathf.Min(Chevron(a + 0.2f, b), Chevron(a - 0.22f, b))),
+                _ => (x, y) => Circle(x, y, 0, 0, 0.4f),
+            };
+            var tex = new Texture2D(S, S, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[S * S];
+            float aa = 2.2f / S;
+            for (int j = 0; j < S; j++)
+                for (int i = 0; i < S; i++)
+                {
+                    float x = (i + 0.5f) / S * 2 - 1, y = (j + 0.5f) / S * 2 - 1;
+                    float d = sdf(x, y);
+                    px[j * S + i] = new Color(1, 1, 1, Mathf.Clamp01(0.5f - d / aa));
+                }
+            tex.SetPixels(px);
+            tex.Apply(true);
+            s = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100);
+            cache[name] = s;
+            return s;
+        }
+
+        /// A thin ring for dials and frames, drawn large so it stays sharp.
+        public static Sprite Ring(float thickness)
+        {
+            string key = "ring" + thickness;
+            if (cache.TryGetValue(key, out var found)) return found;
+            const int R = 256;
+            var tex = new Texture2D(R, R, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[R * R];
+            for (int j = 0; j < R; j++)
+                for (int i = 0; i < R; i++)
+                {
+                    float x = (i + 0.5f) / R * 2 - 1, y = (j + 0.5f) / R * 2 - 1;
+                    float d = Mathf.Abs(Mathf.Sqrt(x * x + y * y) - (1 - thickness / 2 - 0.01f)) - thickness / 2;
+                    px[j * R + i] = new Color(1, 1, 1, Mathf.Clamp01(0.5f - d / (2.2f / R)));
+                }
+            tex.SetPixels(px);
+            tex.Apply(true);
+            var s = Sprite.Create(tex, new Rect(0, 0, R, R), new Vector2(0.5f, 0.5f), 100);
+            cache[key] = s;
+            return s;
+        }
+
+        static float CarShape(float x, float y)
+        {
+            float body = Mathf.Min(Box(x, y, 0, -0.06f, 0.62f, 0.2f, 0.1f), Box(x, y, -0.06f, 0.2f, 0.34f, 0.18f, 0.12f));
+            float wells = Mathf.Min(Circle(x, y, -0.34f, -0.28f, 0.17f), Circle(x, y, 0.34f, -0.28f, 0.17f));
+            float wheels = Mathf.Min(Circle(x, y, -0.34f, -0.28f, 0.12f), Circle(x, y, 0.34f, -0.28f, 0.12f));
+            return Mathf.Min(Mathf.Max(body, -wells), wheels);
+        }
+
+        static float Circle(float x, float y, float cx, float cy, float r) => Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r;
+
+        static float Box(float x, float y, float cx, float cy, float hw, float hh, float r)
+        {
+            float dx = Mathf.Abs(x - cx) - hw + r, dy = Mathf.Abs(y - cy) - hh + r;
+            float outside = Mathf.Sqrt(Mathf.Max(dx, 0) * Mathf.Max(dx, 0) + Mathf.Max(dy, 0) * Mathf.Max(dy, 0));
+            return outside + Mathf.Min(Mathf.Max(dx, dy), 0) - r;
+        }
+
+        static float Rot(float x, float y, float deg, Func<float, float, float> f)
+        {
+            float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a);
+            return f(c * x + s * y, -s * x + c * y);
+        }
+
+        /// A right-pointing rounded triangle centered at cx.
+        static float Tri(float x, float y, float cx, float size)
+        {
+            x -= cx;
+            // Three half-planes of an equilateral triangle pointing right.
+            float d1 = -x - size * 0.6f;
+            float d2 = (x * 0.5f + Mathf.Abs(y) * 0.866f) - size * 0.6f;
+            return Mathf.Max(d1, d2) - 0.02f;
+        }
+
+        static float Chevron(float x, float y) => Mathf.Min(Rot(x, y - 0.17f, 45, (a, b) => Box(a, b, 0, 0, 0.07f, 0.26f, 0.035f)), Rot(x, y + 0.17f, -45, (a, b) => Box(a, b, 0, 0, 0.07f, 0.26f, 0.035f)));
+
+        static float Heart(float x, float y)
+        {
+            float l = Circle(x, y, -0.22f, 0.14f, 0.27f);
+            float r = Circle(x, y, 0.22f, 0.14f, 0.27f);
+            float t = Rot(x, y + 0.12f, 45, (a, b) => Box(a, b, 0, 0, 0.36f, 0.36f, 0.04f));
+            return Mathf.Min(Mathf.Min(l, r), t);
+        }
+    }
+}

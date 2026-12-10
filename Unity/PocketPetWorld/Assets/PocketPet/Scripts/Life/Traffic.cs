@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Town life: cars that keep to their lane, stop at red lights, queue behind each
+    /// other and pick a way at every crossing; and people strolling the sidewalks.
+    public class Traffic : MonoBehaviour
+    {
+        class Driver
+        {
+            public Car Car;
+            public int From, To, Next;
+            public bool Turning;
+            public float S, Len, T, Speed, Cruise, Stuck, Ghost;
+            public Vector3 A, B, P0, P1, P2, Dir;
+        }
+
+        class Walker
+        {
+            public Avatar Look;
+            public List<Vector3> Loop;
+            public int Index;
+            public float Speed, Pause;
+        }
+
+        Town town;
+        readonly List<Driver> drivers = new List<Driver>();
+        readonly List<Walker> walkers = new List<Walker>();
+        public bool Night;
+        public bool Paused;
+        public int Count => drivers.Count;
+
+        static readonly string[] Kits = { "sedan", "taxi", "suv", "van", "hatchback-sports", "sedan-sports", "suv-luxury", "police", "delivery", "truck", "sedan", "suv", "taxi", "hatchback-sports" };
+
+        public static Traffic Build(Transform parent, Town town, int cars = 14, int people = 14)
+        {
+            var go = new GameObject("Traffic");
+            go.transform.SetParent(parent, false);
+            var t = go.AddComponent<Traffic>();
+            t.town = town;
+            var rng = new System.Random(3);
+            for (int i = 0; i < cars; i++) t.SpawnCar(rng, i);
+            t.SpawnPeople(rng, people);
+            return t;
+        }
+
+        // ---------- Lanes ----------
+
+        static Vector3 Right(Vector3 d) => new Vector3(d.z, 0, -d.x);
+
+        float HalfCross(Town.Node n, Vector3 d) => (Mathf.Abs(d.x) > 0.5f ? n.V.Width : n.H.Width) / 2;
+
+        Vector3 Exit(Town.Node n, Vector3 d) => n.P + d * HalfCross(n, d) + Right(d) * Town.Lane;
+        Vector3 Entry(Town.Node n, Vector3 d) => n.P - d * HalfCross(n, d) + Right(d) * Town.Lane;
+
+        Vector3 DirOf(int a, int b) => (town.Nodes[b].P - town.Nodes[a].P).normalized;
+
+        int PickNext(int from, int to, System.Random rng = null)
+        {
+            var links = town.Nodes[to].Links;
+            var options = links.FindAll(l => l != from);
+            if (options.Count == 0) return from;
+            // Going straight is a bit more likely than turning.
+            var d = DirOf(from, to);
+            int si = options.FindIndex(l => Vector3.Dot(DirOf(to, l), d) > 0.9f);
+            float r = rng != null ? (float)rng.NextDouble() : Random.value;
+            if (si >= 0 && r < 0.45f) return options[si];
+            int i = rng != null ? rng.Next(options.Count) : Random.Range(0, options.Count);
+            return options[i];
+        }
+
+        void StartRoad(Driver d, float s = 0)
+        {
+            d.Turning = false;
+            d.Dir = DirOf(d.From, d.To);
+            d.A = Exit(town.Nodes[d.From], d.Dir);
+            d.B = Entry(town.Nodes[d.To], d.Dir);
+            d.Len = (d.B - d.A).magnitude;
+            d.S = s;
+            d.Next = PickNext(d.From, d.To);
+        }
+
+        void StartTurn(Driver d)
+        {
+            var n = town.Nodes[d.To];
+            var d2 = DirOf(d.To, d.Next);
+            d.Turning = true;
+            d.T = 0;
+            d.P0 = d.B;
+            d.P2 = Exit(n, d2);
+            if (Vector3.Dot(d.Dir, d2) > 0.9f) d.P1 = (d.P0 + d.P2) / 2;
+            else d.P1 = d.P0 + d.Dir * Vector3.Dot(d.P2 - d.P0, d.Dir);
+            d.Len = ((d.P1 - d.P0).magnitude + (d.P2 - d.P1).magnitude) * 0.85f + 0.1f;
+        }
+
+        static Vector3 Bez(Vector3 a, Vector3 b, Vector3 c, float t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
+
+        // ---------- Spawning ----------
+
+        void SpawnCar(System.Random rng, int i)
+        {
+            for (int tries = 0; tries < 30; tries++)
+            {
+                var n = town.Nodes[rng.Next(town.Nodes.Count)];
+                int to = n.Links[rng.Next(n.Links.Count)];
+                var d = new Driver { From = n.Index, To = to };
+                StartRoad(d, 0);
+                d.S = (float)rng.NextDouble() * d.Len * 0.8f;
+                var p = d.A + d.Dir * d.S;
+                if (drivers.Exists(o => (o.Car.transform.position - p).magnitude < 9)) continue;
+                if ((p - new Vector3(16.6f, 0, -12)).magnitude < 10) continue;   // keep the end of our driveway clear
+                string kit = Kits[i % Kits.Length];
+                var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = "#8A9BB0" };
+                d.Car = Car.Spawn(transform, spec, p, Quaternion.LookRotation(d.Dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" ? 2.3f : 2.1f);
+                d.Car.Ai = true;
+                d.Cruise = 9.5f + (float)rng.NextDouble() * 2.5f;
+                d.Speed = d.Cruise * 0.6f;
+                drivers.Add(d);
+                return;
+            }
+        }
+
+        void SpawnPeople(System.Random rng, int count)
+        {
+            var loops = new List<List<Vector3>>();
+            var hs = town.Roads.FindAll(r => r.Horizontal); hs.Sort((a, b) => b.At.CompareTo(a.At));
+            var vs = town.Roads.FindAll(r => !r.Horizontal); vs.Sort((a, b) => a.At.CompareTo(b.At));
+            for (int i = 0; i + 1 < hs.Count; i++)
+                for (int j = 0; j + 1 < vs.Count; j++)
+                {
+                    float x0 = vs[j].At + vs[j].Width / 2 + 0.8f, x1 = vs[j + 1].At - vs[j + 1].Width / 2 - 0.8f;
+                    float z0 = hs[i].At - hs[i].Width / 2 - 0.8f, z1 = hs[i + 1].At + hs[i + 1].Width / 2 + 0.8f;
+                    loops.Add(new List<Vector3> { new Vector3(x0, 0, z0), new Vector3(x1, 0, z0), new Vector3(x1, 0, z1), new Vector3(x0, 0, z1) });
+                }
+            var maple = hs[0];
+            loops.Add(new List<Vector3> { new Vector3(-44, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(-10, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(110, 0, maple.At + maple.Width / 2 + 0.8f) });
+            for (int i = 0; i < count; i++)
+            {
+                var loop = loops[i % loops.Count];
+                if (i >= loops.Count && rng.Next(2) == 0) { loop = new List<Vector3>(loop); loop.Reverse(); }
+                var body = Avatar.Bodies[rng.Next(Avatar.Bodies.Length)].model;
+                var a = Avatar.Spawn(transform, body, rng.Next(6), rng.Next(8), rng.Next(12), rng.Next(8), "Passer-by");
+                int k = rng.Next(loop.Count);
+                float t = (float)rng.NextDouble();
+                a.transform.position = Vector3.Lerp(loop[k], loop[(k + 1) % loop.Count], t);
+                a.Play("walk", false, true);
+                walkers.Add(new Walker { Look = a, Loop = loop, Index = (k + 1) % loop.Count, Speed = 1.15f + (float)rng.NextDouble() * 0.4f });
+            }
+        }
+
+        // ---------- Every frame ----------
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0 || Paused) return;
+            foreach (var d in drivers) Step(d, dt);
+            foreach (var w in walkers) Stroll(w, dt);
+        }
+
+        void Step(Driver d, float dt)
+        {
+            var car = d.Car;
+            var pos = car.transform.position;
+            var fwd = car.transform.forward;
+            float target = d.Cruise;
+
+            if (!d.Turning)
+            {
+                float left = d.Len - d.S;
+                var n = town.Nodes[d.To];
+                bool horizontal = Mathf.Abs(d.Dir.x) > 0.5f;
+                bool straight = Vector3.Dot(DirOf(d.To, d.Next), d.Dir) > 0.9f;
+                if (!straight && left < 14) target = Mathf.Min(target, 4.5f + left * 0.3f);
+                if (n.Signal)
+                {
+                    int light = town.Light(n, horizontal);
+                    float toLine = left - 3.4f;
+                    if (light != 0 && toLine > -0.5f && !(light == 1 && toLine < 4 && d.Speed > 5))
+                        target = Mathf.Min(target, Mathf.Sqrt(2 * 4.5f * Mathf.Max(toLine, 0)));
+                }
+            }
+            else target = Mathf.Min(target, 5f);
+
+            // Keep a gap to whoever is ahead, the player included.
+            if (d.Ghost > 0) d.Ghost -= dt;
+            else
+            {
+                float gap = float.MaxValue;
+                foreach (var o in Car.All)
+                {
+                    if (o == car) continue;
+                    var rel = o.transform.position - pos;
+                    float ahead = Vector3.Dot(rel, fwd);
+                    if (ahead <= 0 || ahead > 16) continue;
+                    // Only queue behind cars going our way; the lights keep cross traffic apart.
+                    if (Vector3.Dot(o.transform.forward, fwd) < 0.2f && !o.Player) continue;
+                    float side = Mathf.Abs(Vector3.Dot(rel, car.transform.right));
+                    if (side > (d.Turning ? 2.2f : 1.5f)) continue;
+                    gap = Mathf.Min(gap, ahead - (car.Length + o.Length) / 2);
+                }
+                if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(2 * 6f * Mathf.Max(gap - 1.2f, 0)));
+            }
+            bool braking = target < d.Speed - 0.3f;
+            d.Speed = Mathf.MoveTowards(d.Speed, target, (target > d.Speed ? 2.6f : 8f) * dt);
+            // Never stay jammed forever: after a long wait, ease through.
+            if (d.Speed < 0.1f && target < 0.1f) { d.Stuck += dt; if (d.Stuck > 6) { d.Ghost = 2.5f; d.Stuck = 0; } } else d.Stuck = 0;
+
+            Vector3 p, dir;
+            if (!d.Turning)
+            {
+                d.S += d.Speed * dt;
+                if (d.S >= d.Len) { StartTurn(d); d.T = 0; }
+                p = d.Turning ? d.P0 : d.A + d.Dir * d.S;
+                dir = d.Dir;
+            }
+            else
+            {
+                d.T += d.Speed * dt / d.Len;
+                if (d.T >= 1)
+                {
+                    float over = (d.T - 1) * d.Len;
+                    d.From = d.To; d.To = d.Next;
+                    StartRoad(d, over);
+                    p = d.A + d.Dir * d.S;
+                    dir = d.Dir;
+                }
+                else
+                {
+                    p = Bez(d.P0, d.P1, d.P2, d.T);
+                    dir = (Bez(d.P0, d.P1, d.P2, Mathf.Min(d.T + 0.05f, 1)) - Bez(d.P0, d.P1, d.P2, Mathf.Max(d.T - 0.05f, 0))).normalized;
+                }
+            }
+            if (dir.sqrMagnitude < 0.01f) dir = fwd;
+            car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 12)), d.Speed, braking || d.Speed < 0.2f);
+            car.SetLights(Night);
+        }
+
+        void Stroll(Walker w, float dt)
+        {
+            if (w.Pause > 0) { w.Pause -= dt; if (w.Pause <= 0) w.Look.Play("walk", false, true); return; }
+            var target = w.Loop[w.Index];
+            var p = w.Look.transform.position;
+            var to = target - p; to.y = 0;
+            float step = w.Speed * dt;
+            if (to.magnitude <= step)
+            {
+                w.Look.transform.position = target;
+                w.Index = (w.Index + 1) % w.Loop.Count;
+                if (Random.value < 0.25f) { w.Pause = 2 + Random.value * 4; w.Look.Play("idle"); }
+                return;
+            }
+            w.Look.transform.position = p + to.normalized * step;
+            var look = Quaternion.LookRotation(to);
+            w.Look.transform.rotation = Quaternion.Slerp(w.Look.transform.rotation, look, dt * 6);
+        }
+    }
+}

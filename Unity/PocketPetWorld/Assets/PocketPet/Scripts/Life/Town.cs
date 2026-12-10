@@ -1,0 +1,652 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// The town around your home: a grid of streets (Maple Lane, Main Street, Downtown,
+    /// Park Road, Oak Street, Auto Row) with sidewalks, crosswalks, stoplights and street
+    /// lamps; houses, shops, towers, Maple Park with its pond, the Pump &amp; Go gas station
+    /// and the Row Motors car lot. Also the road graph that traffic drives on.
+    public class Town : MonoBehaviour
+    {
+        public static Town I { get; private set; }
+
+        public class Road
+        {
+            public string Name;
+            public bool Horizontal;     // runs along X
+            public float At, From, To, Width;
+            public Rect Area => Horizontal ? new Rect(From - Width / 2, At - Width / 2, To - From + Width, Width) : new Rect(At - Width / 2, From - Width / 2, Width, To - From + Width);
+        }
+
+        public class Node
+        {
+            public int Index;
+            public Vector3 P;
+            public Road H, V;
+            public readonly List<int> Links = new List<int>();
+            public bool Signal;
+            public float Offset;
+            public readonly List<(bool horizontal, Renderer red, Renderer yellow, Renderer green)> Heads = new List<(bool, Renderer, Renderer, Renderer)>();
+        }
+
+        public readonly List<Road> Roads = new List<Road>();
+        public readonly List<Node> Nodes = new List<Node>();
+        public readonly List<Rect> Solids = new List<Rect>();
+        public readonly List<Rect> Parking = new List<Rect>();
+        public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
+        public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
+        public readonly List<Renderer> LampGlows = new List<Renderer>();
+        public readonly List<Light> StreetLights = new List<Light>();
+        public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
+        public Rect GasZone, Lot, World = new Rect(-118, -142, 272, 166);
+        public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
+        public Vector3 DealerExit = new Vector3(122, 0, -30);
+        public Vector3 GasPump = new Vector3(57, 0, -50);
+        Transform root;
+
+        public const float Sidewalk = 1.6f;
+        public const float Lane = 1.9f;      // lane center offset from the road center
+
+        static readonly Material Curb = Shapes.Mat(Shapes.Hex("#CFC9BF"), 0.2f);
+        static readonly Material White = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f);
+        static readonly Material Yellow = Shapes.Mat(Shapes.Hex("#F2D45C"), 0.3f);
+        static readonly Material Pole = Shapes.Mat(Shapes.Hex("#3A3F4A"), 0.55f);
+        static readonly Color MapRoad = Shapes.Hex("#E9ECF2"), MapBlock = Shapes.Hex("#5B6478"), MapPark = Shapes.Hex("#5FAE6A"), MapWater = Shapes.Hex("#58A6D6"), MapLot = Shapes.Hex("#8892A6");
+
+        public static Town Build(Transform parent)
+        {
+            var go = new GameObject("Town");
+            go.transform.SetParent(parent, false);
+            var t = go.AddComponent<Town>();
+            I = t;
+            t.root = go.transform;
+            t.Lay();
+            return t;
+        }
+
+        static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+
+        // ---------- Layout ----------
+
+        void Lay()
+        {
+            // Grass under the whole town (the home lawn sits on top of it).
+            Look.Ground(root, World, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            Map.Add((World, Shapes.Hex("#7FAF72"), 0));
+
+            Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = 112, Width = 7 });
+            Roads.Add(new Road { Name = "Main Street", Horizontal = true, At = -62, From = -46, To = 112, Width = 9 });
+            Roads.Add(new Road { Name = "Downtown Avenue", Horizontal = true, At = -112, From = -46, To = 112, Width = 9 });
+            Roads.Add(new Road { Name = "Park Road", Horizontal = false, At = -46, From = -112, To = -12.1f, Width = 8 });
+            Roads.Add(new Road { Name = "Oak Street", Horizontal = false, At = 40, From = -112, To = -12.1f, Width = 8 });
+            Roads.Add(new Road { Name = "Auto Row", Horizontal = false, At = 112, From = -112, To = -12.1f, Width = 8 });
+
+            // Nodes where roads cross.
+            foreach (var h in Roads) if (h.Horizontal)
+                foreach (var v in Roads) if (!v.Horizontal)
+                    Nodes.Add(new Node { Index = Nodes.Count, P = V(v.At, 0, h.At), H = h, V = v });
+            foreach (var n in Nodes)
+                foreach (var m in Nodes)
+                {
+                    if (n == m) continue;
+                    bool sameH = n.H == m.H, sameV = n.V == m.V;
+                    if (!sameH && !sameV) continue;
+                    // Only link neighbors (no node in between).
+                    bool between = Nodes.Exists(o => o != n && o != m && (sameH ? o.H == n.H && Mathf.Min(n.P.x, m.P.x) < o.P.x && o.P.x < Mathf.Max(n.P.x, m.P.x) : o.V == n.V && Mathf.Min(n.P.z, m.P.z) < o.P.z && o.P.z < Mathf.Max(n.P.z, m.P.z)));
+                    if (!between) n.Links.Add(m.Index);
+                }
+            foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3; n.Offset = n.Index * 3.7f; }
+
+            foreach (var r in Roads) DrawRoad(r);
+            foreach (var n in Nodes) DrawCrossing(n);
+            Houses();
+            Shops();
+            Park();
+            GasStation();
+            Dealer();
+            Lamps();
+        }
+
+        void DrawRoad(Road r)
+        {
+            float y = r.Horizontal ? 0.010f : 0.012f;
+            Look.Ground(root, r.Area, y, Look.Asphalt(), r.Name);
+            Map.Add((r.Area, MapRoad, 2));
+            // Sidewalks between crossings on both sides.
+            var along = Nodes.FindAll(n => (r.Horizontal ? n.H : n.V) == r);
+            along.Sort((a, b) => (r.Horizontal ? a.P.x : a.P.z).CompareTo(r.Horizontal ? b.P.x : b.P.z));
+            for (int i = 0; i + 1 < along.Count; i++)
+            {
+                var a = along[i]; var b = along[i + 1];
+                float a0 = r.Horizontal ? a.P.x : a.P.z, b0 = r.Horizontal ? b.P.x : b.P.z;
+                float aw = (r.Horizontal ? a.V : a.H).Width / 2, bw = (r.Horizontal ? b.V : b.H).Width / 2;
+                foreach (int side in new[] { -1, 1 })
+                {
+                    // Stop at the crossing road if it carries on to this side; otherwise wrap the corner.
+                    float start = Continues(a, r, side) ? a0 + aw : a0 - aw - Sidewalk;
+                    float end = Continues(b, r, side) ? b0 - bw : b0 + bw + Sidewalk;
+                    float edge = r.At + side * r.Width / 2;
+                    Rect walk = r.Horizontal ? new Rect(start, side > 0 ? edge : edge - Sidewalk, end - start, Sidewalk) : new Rect(side > 0 ? edge : edge - Sidewalk, start, Sidewalk, end - start);
+                    Look.Ground(root, walk, r.Horizontal ? 0.03f : 0.031f, Look.Concrete(0.4f), "Sidewalk");
+                    Map.Add((walk, Shapes.Hex("#C9CED8"), 1));
+                    // Curb along the road edge.
+                    float cs = a0 + aw, ce = b0 - bw;
+                    var c = r.Horizontal ? V((cs + ce) / 2, 0.05f, edge) : V(edge, 0.05f, (cs + ce) / 2);
+                    var size = r.Horizontal ? V(ce - cs, 0.1f, 0.14f) : V(0.14f, 0.1f, ce - cs);
+                    Shapes.RoundedBox(root, c, size, Curb, "Curb", false, 0.03f);
+                }
+                // Lane markings: dashed center line.
+                float from = a0 + aw + 2.5f, to = b0 - bw - 2.5f;
+                for (float s = from; s < to - 1.5f; s += 4.5f)
+                {
+                    var p = r.Horizontal ? V(s + 1.25f, 0.022f, r.At) : V(r.At, 0.024f, s + 1.25f);
+                    Shapes.Box(root, p, r.Horizontal ? V(2.5f, 0.01f, 0.16f) : V(0.16f, 0.01f, 2.5f), Yellow, "Line");
+                }
+            }
+        }
+
+        /// Does the other road at this node carry on to the given side of road r?
+        static bool Continues(Node n, Road r, int side)
+        {
+            if (r.Horizontal) return side > 0 ? n.P.z < n.V.To - 0.1f : n.P.z > n.V.From + 0.1f;
+            return side > 0 ? n.P.x < n.H.To - 0.1f : n.P.x > n.H.From + 0.1f;
+        }
+
+        void DrawCrossing(Node n)
+        {
+            if (!n.Signal) return;
+            // Crosswalk stripes and stop lines on every approach, plus a signal head.
+            foreach (var li in n.Links)
+            {
+                var other = Nodes[li];
+                var toward = (other.P - n.P).normalized;            // the approach comes from 'other'
+                var d = -toward;                                    // travel direction of cars arriving here
+                bool horizontal = Mathf.Abs(d.x) > 0.5f;
+                var road = horizontal ? n.H : n.V;
+                var cross = horizontal ? n.V : n.H;
+                float hw = cross.Width / 2;
+                var right = new Vector3(d.z, 0, -d.x);
+                // Zebra stripes across the approach road.
+                var center = n.P - d * (hw + 1.6f);
+                for (float s = -road.Width / 2 + 0.5f; s < road.Width / 2 - 0.3f; s += 0.9f)
+                {
+                    var p = center + right * s + Vector3.up * 0.026f;
+                    var stripe = Shapes.Box(root, p, horizontal ? V(2.2f, 0.01f, 0.45f) : V(0.45f, 0.01f, 2.2f), White, "Crosswalk");
+                }
+                // Stop line on our lane.
+                var stop = n.P - d * (hw + 3.2f) + right * (road.Width / 4) + Vector3.up * 0.026f;
+                Shapes.Box(root, stop, horizontal ? V(0.35f, 0.01f, road.Width / 2 - 0.3f) : V(road.Width / 2 - 0.3f, 0.01f, 0.35f), White, "Stop line");
+                // Signal on the far right corner, facing the arriving cars.
+                var at = n.P + d * (hw + 0.9f) + right * (road.Width / 2 + 0.9f);
+                SignalHead(n, at, d, horizontal);
+            }
+        }
+
+        void SignalHead(Node n, Vector3 at, Vector3 d, bool horizontal)
+        {
+            var g = new GameObject("Signal").transform;
+            g.SetParent(root, false);
+            g.position = at;
+            g.rotation = Quaternion.LookRotation(-d);
+            Shapes.Cylinder(g, V(0, 2.0f, 0), V(0.16f, 2.0f, 0.16f), Pole, "Pole");
+            Shapes.RoundedBox(g, V(0, 4.45f, 0), V(0.5f, 1.3f, 0.42f), Shapes.Mat(Shapes.Hex("#23262E"), 0.5f), "Head", false, 0.08f);
+            Shapes.RoundedBox(g, V(0, 4.45f, -0.05f), V(0.62f, 1.42f, 0.06f), Shapes.Mat(Shapes.Hex("#2E323C"), 0.4f), "Back", false, 0.04f);
+            Renderer Lamp(float y)
+            {
+                var b = Shapes.Ball(g, V(0, 4.45f + y, 0.2f), 0.28f, Shapes.Mat(Shapes.Hex("#30333B"), 0.8f), "Lamp");
+                Shapes.Box(g, V(0, 4.45f + y + 0.17f, 0.26f), V(0.34f, 0.03f, 0.14f), Shapes.Mat(Shapes.Hex("#1A1C22"), 0.3f), "Visor");
+                return b.GetComponent<Renderer>();
+            }
+            n.Heads.Add((horizontal, Lamp(0.4f), Lamp(0f), Lamp(-0.4f)));
+            Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
+        }
+
+        // ---------- Signals ----------
+
+        public const float Cycle = 30;
+
+        /// 0 green, 1 yellow, 2 red for cars travelling along this axis.
+        public int Light(Node n, bool horizontal)
+        {
+            if (!n.Signal) return 0;
+            float t = (Time.time + n.Offset) % Cycle;
+            int hState = t < 12 ? 0 : t < 15 ? 1 : 2;
+            int vState = t < 16 ? 2 : t < 26 ? 0 : t < 29 ? 1 : 2;
+            return horizontal ? hState : vState;
+        }
+
+        static Material redOn, yellowOn, greenOn, lampOff;
+
+        void Update()
+        {
+            if (redOn == null)
+            {
+                redOn = Shapes.Glow(Shapes.Hex("#FF3B30")); yellowOn = Shapes.Glow(Shapes.Hex("#FFC233")); greenOn = Shapes.Glow(Shapes.Hex("#34E27A"));
+                lampOff = Shapes.Mat(Shapes.Hex("#30333B"), 0.8f);
+            }
+            foreach (var n in Nodes)
+                foreach (var (h, r, y, g) in n.Heads)
+                {
+                    int s = Light(n, h);
+                    var rm = s == 2 ? redOn : lampOff; if (r.sharedMaterial != rm) r.sharedMaterial = rm;
+                    var ym = s == 1 ? yellowOn : lampOff; if (y.sharedMaterial != ym) y.sharedMaterial = ym;
+                    var gm = s == 0 ? greenOn : lampOff; if (g.sharedMaterial != gm) g.sharedMaterial = gm;
+                }
+        }
+
+        // ---------- Buildings ----------
+
+        /// Places a building model so its front faces the given direction.
+        GameObject Building(string[] names, Vector3 at, Vector3 front, Vector3 size, string label)
+        {
+            float yaw = Quaternion.LookRotation(front).eulerAngles.y + FrontYaw;
+            var b = Catalog.Spawn(root, names, at, yaw, size, true, label);
+            var bounds = Catalog.LocalBounds(root, b.transform);
+            var r = new Rect(bounds.min.x + 0.3f, bounds.min.z + 0.3f, bounds.size.x - 0.6f, bounds.size.z - 0.6f);
+            Solids.Add(r);
+            Map.Add((r, MapBlock, 3));
+            return b;
+        }
+
+        /// The building packs model their fronts facing +Z.
+        public static float FrontYaw = 0;
+
+        void Houses()
+        {
+            string[] types = { "building-type-a", "building-type-b", "building-type-c", "building-type-d", "building-type-f", "building-type-h", "building-type-k", "building-type-o" };
+            int k = 0;
+            // South side of Maple Lane (the six across from home are built by Home).
+            foreach (var x in new[] { -36f, -26f, 50f, 59f, 68f, 77f, 86f, 95f, 103.5f })
+            {
+                Building(new[] { types[k++ % types.Length], "building-type-a" }, V(x, 0, -23f), Vector3.forward, V(7, 8, 7), "House");
+                Tree(V(x + 4.1f, 0, -18.4f), 2.2f, 4.6f);
+            }
+            // North side, beside us.
+            foreach (var x in new[] { -21f, -30f, -39f, 34f, 43f, 52f, 61f, 70f, 79f, 88f, 97f, 105.5f })
+            {
+                Building(new[] { types[k++ % types.Length], "building-type-c" }, V(x, 0, -1.5f), Vector3.back, V(7, 8, 7), "House");
+                Look.Ground(root, new Rect(x - 0.6f, -7f, 1.2f, 2.6f), 0.016f, Look.Concrete(0.5f), "Walk");
+                if (k % 2 == 0) Tree(V(x + 4.3f, 0, -6.2f), 2.4f, 5f);
+            }
+            // The home block's houses also count as solid for cars and walking.
+            foreach (var x in new[] { -14f, -5.5f, 3f, 11.5f, 20f, 28.5f }) { Solids.Add(new Rect(x - 3.2f, -26.2f, 6.4f, 6.4f)); Map.Add((new Rect(x - 3.2f, -26.2f, 6.4f, 6.4f), MapBlock, 3)); }
+            Map.Add((new Rect(-0.3f, -0.3f, 14.6f, 10.6f), Shapes.Hex("#3DDC97"), 3));
+            Pins.Add((new Vector2(7, 5), Shapes.Hex("#3DDC97"), "Home"));
+        }
+
+        void Tree(Vector3 at, float w, float h)
+        {
+            string[] names = { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "tree-large" };
+            Catalog.Spawn(root, new[] { names[Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 5], "tree-large" }, at, at.x * 37 + at.z * 11, V(w, h, w), true, "Tree");
+            Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
+        }
+
+        public static readonly (string name, string color)[] ShopSigns =
+        {
+            ("Bean & Bloom", "#7A4E33"), ("Fresh Basket", "#3E9E5C"), ("Pixel Toys", "#8E6CDE"), ("Main St Books", "#1E5F74"),
+            ("Glow Salon", "#E86A9A"), ("Slice Pizza", "#D9443A"), ("Hearth Bakery", "#C98F5E"), ("Wrench & Co.", "#3B4A63"),
+            ("Bloom Florist", "#5BAA6E"), ("Tidy Laundry", "#4F7CC7"), ("Spark Lab", "#F2A23A"), ("Corner Deli", "#B5523B"),
+        };
+
+        void Shops()
+        {
+            string[] shops = { "building-a", "building-b", "building-c", "building-d", "building-e", "building-f", "building-g", "building-h", "building-i", "building-j", "building-k", "building-l", "building-m", "building-n" };
+            string[] towers = { "building-skyscraper-a", "building-skyscraper-b", "building-skyscraper-c", "building-skyscraper-d", "building-skyscraper-e" };
+            int k = 0, s = 0;
+            // Main Street, north side (lot at x 9).
+            foreach (var x in new[] { -35f, -24f, -13f, -2f, 20f, 31f, 78f, 89f, 100f })
+            {
+                var b = Building(new[] { shops[k++ % shops.Length], "building-a" }, V(x, 0, -50.5f), Vector3.back, V(10, 0, 10), "Shop");
+                var (name, color) = ShopSigns[s++ % ShopSigns.Length];
+                Sign(V(x, 3.6f, -55.65f), 180, name, color, 6.4f, 1.0f);
+            }
+            // Main Street, south side.
+            foreach (var x in new[] { -35f, -24f, -13f, -2f, 9f, 20f, 31f, 51f, 62f, 73f, 84f, 95f })
+            {
+                Building(new[] { shops[k++ % shops.Length], "building-b" }, V(x, 0, -73.5f), Vector3.forward, V(10, 0, 10), "Shop");
+                var (name, color) = ShopSigns[s++ % ShopSigns.Length];
+                Sign(V(x, 3.6f, -68.35f), 0, name, color, 6.4f, 1.0f);
+            }
+            // Downtown towers, north side and south side.
+            int t = 0;
+            foreach (var x in new[] { -34f, -16f, 2f, 20f, 58f, 76f, 94f })
+                Building(new[] { towers[t++ % towers.Length], "building-skyscraper-a" }, V(x, 0, -98.5f), Vector3.back, V(14, 0, 14), "Tower");
+            foreach (var x in new[] { -34f, -16f, 2f, 20f, 40f, 58f, 76f, 94f })
+                Building(new[] { towers[t++ % towers.Length], "building-skyscraper-b" }, V(x, 0, -126f), Vector3.forward, V(14, 0, 14), "Tower");
+            Sign(V(2, 4.2f, -105.3f), 180, "Brightside Co.", "#1B2133", 7.5f, 1.2f);
+            Pins.Add((new Vector2(2, -98), Shapes.Hex("#7C5CFF"), "Brightside Co."));
+            // Parking lot on Main Street.
+            ParkingLot(new Rect(4.2f, -55.9f, 9.6f, 10f), true);
+            // Side street shops on Oak Street and the east of Auto Row's south half.
+            foreach (var z in new[] { -82f, -93f })
+                Building(new[] { shops[k++ % shops.Length], "building-c" }, V(122f, 0, z), Vector3.left, V(10, 0, 10), "Shop");
+            Pins.Add((new Vector2(-24, -50.5f), Shapes.Hex("#C98F5E"), "Fresh Basket"));
+        }
+
+        void Awning(Vector3 at, float yaw, string color)
+        {
+            var a = Shapes.RoundedBox(root, at, V(6.6f, 0.14f, 1.3f), Shapes.Mat(Shapes.Hex(color), 0.35f), "Awning", false, 0.05f);
+            a.transform.rotation = Quaternion.Euler(-12, yaw, 0);
+            var trim = Shapes.Box(a.transform, V(0, -0.5f, 0.5f), V(1, 1.2f, 0.06f), White, "Trim");
+        }
+
+        /// A shop sign: a colored board with the name in white letters.
+        public static void Sign(Vector3 at, float yaw, string text, string color, float width, float height, Transform parent = null)
+        {
+            var go = new GameObject("Sign " + text);
+            go.transform.SetParent(parent != null ? parent : I.root, false);
+            go.transform.position = at;
+            go.transform.rotation = Quaternion.Euler(0, yaw + 180, 0);   // the text faces local -Z, so this faces it along yaw
+            Shapes.RoundedBox(go.transform, V(0, 0, 0.06f), V(width, height, 0.1f), Shapes.Mat(Shapes.Hex(color), 0.4f), "Board", false, 0.08f);
+            var cgo = new GameObject("Text", typeof(RectTransform));
+            cgo.transform.SetParent(go.transform, false);
+            var canvas = cgo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            var rt = (RectTransform)cgo.transform;
+            rt.sizeDelta = new Vector2(width * 100, height * 100);
+            rt.localScale = Vector3.one * 0.01f;
+            rt.localPosition = V(0, 0, -0.005f);
+            var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 52), Color.white, true);
+            Ui.Stretch(label.rectTransform, 10, 10, 4, 4);
+        }
+
+        void ParkingLot(Rect r, bool vertical)
+        {
+            Look.Ground(root, r, 0.02f, Look.Asphalt(), "Parking lot");
+            Parking.Add(r);
+            Map.Add((r, MapLot, 2));
+            if (vertical)
+                for (float x = r.xMin + 0.1f; x <= r.xMax; x += 3.1f)
+                    Shapes.Box(root, V(x, 0.03f, r.center.y + r.height * 0.15f), V(0.12f, 0.01f, r.height * 0.55f), White, "Stall");
+            else
+                for (float z = r.yMin + 0.1f; z <= r.yMax; z += 3.1f)
+                    Shapes.Box(root, V(r.center.x + r.width * 0.15f, 0.03f, z), V(r.width * 0.55f, 0.01f, 0.12f), White, "Stall");
+        }
+
+        // ---------- Park ----------
+
+        void Park()
+        {
+            var park = new Rect(-114, -118, 62.4f, 112);
+            Map.Add((park, MapPark, 1));
+            Pins.Add((new Vector2(-80, -40), MapPark, "Maple Park"));
+            // Pond with a stone rim.
+            Disc(PondCenter, PondSize + Vector2.one * 1.4f, 0.006f, Look.Dirt(0.5f), "Pond rim");
+            Disc(PondCenter, PondSize, 0.02f, Shapes.Mat(Shapes.Hex("#4E9CC2"), 0.72f), "Pond");
+            Map.Add((new Rect(PondCenter - PondSize, PondSize * 2), MapWater, 3));
+            // Paths: a loop around the pond and a path in from Park Road.
+            Ring(PondCenter, PondSize + Vector2.one * 4.2f, 2.4f, 0.014f, Look.Concrete(0.5f), "Path");
+            Look.Ground(root, new Rect(-58f, -65.2f, 8f, 2.4f), 0.014f, Look.Concrete(0.5f), "Path in");
+            // Trees around the edges, avoiding the pond and paths.
+            var rng = new System.Random(5);
+            for (int i = 0; i < 70; i++)
+            {
+                var p = new Vector2(park.xMin + 3 + (float)rng.NextDouble() * (park.width - 6), park.yMin + 3 + (float)rng.NextDouble() * (park.height - 6));
+                var q = (p - PondCenter); q.x /= PondSize.x + 8; q.y /= PondSize.y + 8;
+                if (q.magnitude < 1.05f) continue;
+                if (p.x > -60 && p.y > -68 && p.y < -60) continue;
+                if (park.xMax - p.x < 2.5f) continue;
+                if (p.x > -66 && p.y > -44 && p.y < -24) continue;    // parking lot
+                float s = 0.8f + (float)rng.NextDouble() * 0.5f;
+                if (i % 4 == 0) Catalog.Spawn(root, new[] { "Pine_2", "Pine_1", "tree-large" }, V(p.x, 0, p.y), i * 47, V(2.6f * s, 6.5f * s, 2.6f * s), true, "Pine");
+                else Tree(V(p.x, 0, p.y), 2.8f * s, 6f * s);
+                if (i % 3 == 0) Catalog.Spawn(root, new[] { "Bush_Common", "Bush_Common_Flowers" }, V(p.x + 1.6f, 0, p.y + 0.8f), i * 31, V(1.2f, 0.9f, 1.2f), true, "Bush");
+            }
+            // Benches facing the water and flower beds.
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (i + 0.5f) / 6f * Mathf.PI * 2;
+                var p = PondCenter + new Vector2(Mathf.Cos(a) * (PondSize.x + 7.3f), Mathf.Sin(a) * (PondSize.y + 7.3f));
+                Bench(V(p.x, 0, p.y), Quaternion.LookRotation(V(PondCenter.x - p.x, 0, PondCenter.y - p.y)).eulerAngles.y);
+                Catalog.Spawn(root, new[] { "Flower_3_Group", "Flower_4_Group" }, V(p.x * 1.0f + 1.5f, 0, p.y), i * 60, V(1.2f, 0.5f, 1.2f), true, "Flowers");
+            }
+            Sign(V(-52.4f, 1.4f, -60f), 90, "Maple Park", "#3E7B4F", 4.2f, 1.0f);
+            ParkingLot(new Rect(-64f, -42f, 11.6f, 15.5f), false);
+            Solids.Add(new Rect(PondCenter.x - PondSize.x * 0.9f, PondCenter.y - PondSize.y * 0.9f, PondSize.x * 1.8f, PondSize.y * 1.8f));
+        }
+
+        void Bench(Vector3 at, float yaw)
+        {
+            var b = new GameObject("Bench").transform;
+            b.SetParent(root, false);
+            b.position = at; b.rotation = Quaternion.Euler(0, yaw, 0);
+            var wood = Look.Wood("#9A6A44", 1);
+            Shapes.RoundedBox(b, V(0, 0.45f, 0), V(1.8f, 0.08f, 0.5f), wood, "Seat", false, 0.03f);
+            Shapes.RoundedBox(b, V(0, 0.8f, -0.25f), V(1.8f, 0.45f, 0.07f), wood, "Back", false, 0.03f);
+            foreach (var x in new[] { -0.75f, 0.75f }) Shapes.Box(b, V(x, 0.22f, 0), V(0.08f, 0.45f, 0.45f), Pole, "Leg");
+        }
+
+        /// An elliptical band, for the path around the pond.
+        void Ring(Vector2 c, Vector2 radius, float width, float y, Material m, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            var mesh = new Mesh();
+            const int N = 72;
+            var v = new Vector3[N * 2]; var uv = new Vector2[N * 2]; var tri = new int[N * 6];
+            for (int i = 0; i < N; i++)
+            {
+                float a = i / (float)N * Mathf.PI * 2;
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var outer = c + Vector2.Scale(dir, radius + Vector2.one * width / 2);
+                var inner = c + Vector2.Scale(dir, radius - Vector2.one * width / 2);
+                v[i * 2] = V(outer.x, y, outer.y); v[i * 2 + 1] = V(inner.x, y, inner.y);
+                uv[i * 2] = outer / 2; uv[i * 2 + 1] = inner / 2;
+                int j = (i + 1) % N;
+                tri[i * 6] = i * 2; tri[i * 6 + 1] = j * 2 + 1; tri[i * 6 + 2] = i * 2 + 1;
+                tri[i * 6 + 3] = i * 2; tri[i * 6 + 4] = j * 2; tri[i * 6 + 5] = j * 2 + 1;
+            }
+            mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri;
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            if (mesh.normals[0].y < 0) { System.Array.Reverse(tri); mesh.triangles = tri; mesh.RecalculateNormals(); }
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = m;
+        }
+
+        void Disc(Vector2 c, Vector2 radius, float y, Material m, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            var mesh = new Mesh();
+            const int N = 48;
+            var v = new Vector3[N + 1]; var uv = new Vector2[N + 1]; var tri = new int[N * 3];
+            v[0] = V(c.x, y, c.y); uv[0] = c / 2;
+            for (int i = 0; i < N; i++)
+            {
+                float a = i / (float)N * Mathf.PI * 2;
+                v[i + 1] = V(c.x + Mathf.Cos(a) * radius.x, y, c.y + Mathf.Sin(a) * radius.y);
+                uv[i + 1] = new Vector2(v[i + 1].x, v[i + 1].z) / 2;
+                tri[i * 3] = 0; tri[i * 3 + 1] = (i + 1) % N + 1; tri[i * 3 + 2] = i + 1;
+            }
+            mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri;
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = m;
+        }
+
+        // ---------- Gas station ----------
+
+        void GasStation()
+        {
+            var pad = new Rect(47f, -55.9f, 24f, 13f);
+            GasZone = new Rect(49.5f, -54.5f, 19f, 9f);
+            Look.Ground(root, pad, 0.02f, Look.Concrete(0.3f), "Station pad");
+            Map.Add((pad, MapLot, 2));
+            Pins.Add((new Vector2(59, -49), Shapes.Hex("#FFD166"), "Pump & Go"));
+            var g = new GameObject("Pump & Go").transform;
+            g.SetParent(root, false);
+            var red = Shapes.Mat(Shapes.Hex("#E2463A"), 0.5f);
+            var whiteRoof = Shapes.Mat(Shapes.Hex("#F6F4F0"), 0.4f);
+            // Canopy on four columns, with glowing panels underneath.
+            foreach (var x in new[] { 52.5f, 65.5f }) foreach (var z in new[] { -52.5f, -47.5f })
+                {
+                    Shapes.RoundedBox(g, V(x, 2.4f, z), V(0.45f, 4.8f, 0.45f), whiteRoof, "Column", false, 0.08f);
+                    Solids.Add(new Rect(x - 0.3f, z - 0.3f, 0.6f, 0.6f));
+                }
+            Shapes.RoundedBox(g, V(59, 5.0f, -50), V(16, 0.5f, 8.5f), whiteRoof, "Canopy", false, 0.1f);
+            Shapes.RoundedBox(g, V(59, 5.0f, -54.27f), V(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
+            Shapes.RoundedBox(g, V(59, 5.0f, -45.73f), V(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
+            foreach (var x in new[] { 54.5f, 59f, 63.5f })
+            {
+                var glow = Shapes.Box(g, V(x, 4.73f, -50), V(2.6f, 0.03f, 6f), Shapes.Glow(Shapes.Hex("#FFF6E0")), "Panel");
+            }
+            var canopyLight = new GameObject("Canopy light").AddComponent<Light>();
+            canopyLight.transform.SetParent(g, false);
+            canopyLight.transform.position = V(59, 4.4f, -50);
+            canopyLight.type = LightType.Point; canopyLight.range = 14; canopyLight.intensity = 1.2f; canopyLight.color = Shapes.Hex("#FFF1D6");
+            StreetLights.Add(canopyLight);
+            // Two pump islands.
+            foreach (var x in new[] { 56f, 62f })
+            {
+                Shapes.RoundedBox(g, V(x, 0.12f, -50), V(1.1f, 0.24f, 4.2f), Look.Concrete(1), "Island", false, 0.06f);
+                foreach (var z in new[] { -51.1f, -48.9f })
+                {
+                    var pump = new GameObject("Pump").transform;
+                    pump.SetParent(g, false);
+                    pump.position = V(x, 0.24f, z);
+                    Shapes.RoundedBox(pump, V(0, 0.85f, 0), V(0.75f, 1.7f, 0.55f), red, "Body", false, 0.08f);
+                    Shapes.RoundedBox(pump, V(0, 1.75f, 0), V(0.8f, 0.2f, 0.6f), whiteRoof, "Top", false, 0.05f);
+                    Shapes.Box(pump, V(0.38f, 1.25f, 0), V(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
+                    Shapes.Box(pump, V(-0.38f, 1.25f, 0), V(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
+                    Shapes.Cylinder(pump, V(0.42f, 0.8f, 0.15f), V(0.08f, 0.2f, 0.08f), Shapes.Mat(Shapes.Hex("#222222"), 0.6f), "Nozzle");
+                }
+                Solids.Add(new Rect(x - 0.55f, -52.1f, 1.1f, 4.2f));
+            }
+            // A little shop behind and the tall price sign.
+            Building(new[] { "building-d", "building-a" }, V(59f, 0, -38.5f), Vector3.back, V(9, 0, 7), "Station shop");
+            Sign(V(59, 3.4f, -42.1f), 180, "Pump & Go", "#E2463A", 5.0f, 1.0f);
+            var post = Shapes.Cylinder(g, V(70.2f, 3.2f, -55f), V(0.22f, 3.2f, 0.22f), Pole, "Sign post");
+            Sign(V(70.2f, 6.8f, -55f), 180, "Pump & Go  $3.49", "#E2463A", 4.2f, 1.1f);
+            Solids.Add(new Rect(69.9f, -55.3f, 0.6f, 0.6f));
+        }
+
+        // ---------- Car dealer ----------
+
+        void Dealer()
+        {
+            Lot = new Rect(117.8f, -60f, 30f, 38f);
+            Look.Ground(root, Lot, 0.02f, Look.Asphalt(), "Row Motors lot");
+            Parking.Add(Lot);
+            Map.Add((Lot, MapLot, 2));
+            Pins.Add((new Vector2(132, -41), Shapes.Hex("#4F9DFF"), "Row Motors"));
+            var g = new GameObject("Row Motors").transform;
+            g.SetParent(root, false);
+            // Glass showroom.
+            var glass = Shapes.Mat(Shapes.Hex("#BFDDF0"), 0.85f);
+            Shapes.RoundedBox(g, V(141f, 0.15f, -41f), V(10f, 0.3f, 22f), Look.Concrete(1), "Base", false, 0.05f);
+            Shapes.RoundedBox(g, V(141f, 2.6f, -41f), V(9.6f, 4.6f, 21.6f), glass, "Glass", false, 0.05f);
+            Shapes.RoundedBox(g, V(141f, 5.1f, -41f), V(10.4f, 0.5f, 22.4f), Shapes.Mat(Shapes.Hex("#1B2133"), 0.5f), "Roof", false, 0.08f);
+            for (float z = -51f; z <= -31f; z += 4f) Shapes.Box(g, V(136.15f, 2.6f, z), V(0.14f, 4.6f, 0.14f), Pole, "Mullion");
+            Solids.Add(new Rect(136f, -52.2f, 10.2f, 22.4f));
+            Map.Add((new Rect(136f, -52.2f, 10.2f, 22.4f), MapBlock, 3));
+            Sign(V(135.8f, 6.2f, -41f), 270, "Row Motors", "#2D6CDF", 8f, 1.4f);
+            // Display stalls with flags.
+            for (int i = 0; i < 6; i++)
+            {
+                float z = -55.5f + i * 5.6f;
+                var spot = new GameObject("Stall " + i).transform;
+                spot.SetParent(g, false);
+                spot.position = V(129f, 0, z);
+                spot.rotation = Quaternion.Euler(0, 270, 0);
+                Showroom.Add(spot);
+                Shapes.Box(g, V(129f, 0.03f, z + 2.8f), V(6f, 0.01f, 0.12f), White, "Stall");
+                var flagPole = Shapes.Cylinder(g, V(125f, 2.2f, z + 2.8f), V(0.08f, 2.2f, 0.08f), Pole, "Flag pole");
+                var flag = Shapes.Box(g, V(125f, 4.0f, z + 3.3f), V(0.04f, 0.6f, 1.0f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#2D6CDF" : "#F2C14E"), 0.4f), "Flag");
+            }
+        }
+
+        // ---------- Street lamps ----------
+
+        void Lamps()
+        {
+            int k = 0;
+            foreach (var r in Roads)
+            {
+                float len = r.To - r.From;
+                for (float s = r.From + 9; s < r.To - 6; s += 18)
+                {
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        if ((k++ + (side > 0 ? 1 : 0)) % 2 == 0) continue;   // stagger the sides
+                        float off = r.Width / 2 + Sidewalk - 0.35f;
+                        var at = r.Horizontal ? V(s, 0, r.At + side * off) : V(r.At + side * off, 0, s);
+                        // Skip spots next to crossings and the home's driveway.
+                        if (Nodes.Exists(n => (n.P - at).magnitude < 7)) continue;
+                        if (r.Name == "Maple Lane" && at.x > 13 && at.x < 20) continue;
+                        var toRoad = r.Horizontal ? V(0, 0, -side) : V(-side, 0, 0);
+                        StreetLamp(at, toRoad);
+                    }
+                }
+            }
+        }
+
+        void StreetLamp(Vector3 at, Vector3 toRoad)
+        {
+            var g = new GameObject("Street lamp").transform;
+            g.SetParent(root, false);
+            g.position = at;
+            g.rotation = Quaternion.LookRotation(toRoad);
+            Shapes.Cylinder(g, V(0, 2.8f, 0), V(0.14f, 2.8f, 0.14f), Pole, "Pole");
+            Shapes.Cylinder(g, V(0, 0.2f, 0), V(0.26f, 0.2f, 0.26f), Pole, "Foot");
+            Shapes.RoundedBox(g, V(0, 5.55f, 0.75f), V(0.1f, 0.1f, 1.6f), Pole, "Arm", false, 0.04f);
+            Shapes.RoundedBox(g, V(0, 5.5f, 1.55f), V(0.42f, 0.16f, 0.7f), Pole, "Head", false, 0.06f);
+            var glow = Shapes.Box(g, V(0, 5.41f, 1.55f), V(0.34f, 0.02f, 0.6f), Shapes.Glow(Shapes.Hex("#FFE2A8")), "Glow");
+            LampGlows.Add(glow.GetComponent<Renderer>());
+            Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
+            // A light only every few lamps, to stay quick on phones.
+            if (LampGlows.Count % 4 == 0)
+            {
+                var l = new GameObject("Lamp light").AddComponent<Light>();
+                l.transform.SetParent(g, false);
+                l.transform.localPosition = V(0, 5.2f, 1.55f);
+                l.type = LightType.Point; l.range = 11; l.intensity = 1.1f; l.color = Shapes.Hex("#FFD9A0"); l.shadows = LightShadows.None;
+                StreetLights.Add(l);
+            }
+        }
+
+        // ---------- Questions ----------
+
+        public bool OnRoad(Vector3 p)
+        {
+            var q = new Vector2(p.x, p.z);
+            foreach (var r in Roads) if (r.Area.Contains(q)) return true;
+            return false;
+        }
+
+        public bool Parked(Vector3 p)
+        {
+            var q = new Vector2(p.x, p.z);
+            if (new Rect(14.6f, -7.2f, 4f, 7.4f).Contains(q)) return true;    // home driveway
+            if (GasZone.Contains(q)) return true;
+            foreach (var r in Parking) if (r.Contains(q)) return true;
+            return false;
+        }
+
+        public bool Walkable(Vector3 p)
+        {
+            var q = new Vector2(p.x, p.z);
+            if (!World.Contains(q)) return false;
+            foreach (var r in Solids) if (r.Contains(q)) return false;
+            return true;
+        }
+
+        public string District(Vector3 p)
+        {
+            if (p.x < -50) return "Maple Park";
+            if (p.x > 108) return "Auto Row";
+            if (GasZone.Contains(new Vector2(p.x, p.z))) return "Pump & Go";
+            if (p.z > -32) return "Maple Lane";
+            if (p.z > -88) return "Main Street";
+            return "Downtown";
+        }
+
+        public Node NearestNode(Vector3 p)
+        {
+            Node best = null; float bd = float.MaxValue;
+            foreach (var n in Nodes) { float d = (n.P - p).sqrMagnitude; if (d < bd) { bd = d; best = n; } }
+            return best;
+        }
+    }
+}

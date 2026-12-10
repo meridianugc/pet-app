@@ -1,0 +1,290 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace PocketPet.EditorTools
+{
+    /// Sets up the project from scratch (render pipeline, materials, scene, player settings)
+    /// and builds the iOS Xcode project. CI calls Build.iOS, so no one needs the Editor locally.
+    public static class Build
+    {
+        const string Root = "Assets/PocketPet";
+        const string Settings = Root + "/Settings";
+        const string ResourcesDir = Root + "/Resources/PocketPet";
+        const string ScenePath = "Assets/Scenes/Main.unity";
+
+        [MenuItem("Pocket Pet/Set Up Project")]
+        public static void SetUp()
+        {
+            Directory.CreateDirectory(Settings);
+            Directory.CreateDirectory(ResourcesDir);
+            Directory.CreateDirectory("Assets/Scenes");
+            AssetDatabase.Refresh();
+
+            var pipeline = SetUpPipeline();
+            SetUpMaterials();
+            SetUpScene();
+            SetUpPlayer();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[PocketPet] Project set up. Pipeline: " + (pipeline != null ? pipeline.name : "none"));
+        }
+
+        static UniversalRenderPipelineAsset SetUpPipeline()
+        {
+            string assetPath = Settings + "/PocketPetURP.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
+            if (asset == null)
+            {
+                var method = typeof(UniversalRenderPipelineAsset).GetMethod("CreateRendererAsset", BindingFlags.NonPublic | BindingFlags.Static);
+                ScriptableRendererData renderer;
+                if (method != null)
+                {
+                    var rendererType = method.GetParameters()[1].ParameterType;
+                    object universal = Enum.Parse(rendererType, "UniversalRenderer");
+                    var args = method.GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : null).ToArray();
+                    args[0] = assetPath;
+                    args[1] = universal;
+                    renderer = (ScriptableRendererData)method.Invoke(null, args);
+                }
+                else
+                {
+                    renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+                    AssetDatabase.CreateAsset(renderer, Settings + "/PocketPetURP_Renderer.asset");
+                }
+                asset = UniversalRenderPipelineAsset.Create(renderer);
+                AssetDatabase.CreateAsset(asset, assetPath);
+            }
+
+            // Pretty but phone-friendly: soft shadows, HDR glow, 4x MSAA.
+            asset.supportsHDR = true;
+            // The iOS Simulator can't do MSAA render passes; real phones get 4x.
+            asset.msaaSampleCount = Environment.GetCommandLineArgs().Contains("-simulator") ? 1 : 4;
+            asset.shadowDistance = 18;
+            asset.shadowCascadeCount = 1;
+            asset.renderScale = 1f;
+            var so = new SerializedObject(asset);
+            SetIf(so, "m_SoftShadowsSupported", true);
+            SetIf(so, "m_MainLightShadowmapResolution", 2048);
+            SetIf(so, "m_AdditionalLightsRenderingMode", 1);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+
+            AddAmbientOcclusion(asset);
+            GraphicsSettings.defaultRenderPipeline = asset;
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = asset;
+            }
+            return asset;
+        }
+
+        /// Soft contact shadows in corners and under furniture: the biggest single step toward "crisp".
+        static void AddAmbientOcclusion(UniversalRenderPipelineAsset asset)
+        {
+            var list = new SerializedObject(asset).FindProperty("m_RendererDataList");
+            var data = list != null && list.arraySize > 0 ? list.GetArrayElementAtIndex(0).objectReferenceValue as ScriptableRendererData : null;
+            if (data == null) { Debug.LogWarning("[PocketPet] No renderer data for SSAO."); return; }
+            foreach (var feature in data.rendererFeatures) if (feature is ScreenSpaceAmbientOcclusion) return;
+            var ssao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
+            ssao.name = "SSAO";
+            AssetDatabase.AddObjectToAsset(ssao, data);
+            var settings = new SerializedObject(ssao);
+            SetFloat(settings, "m_Settings.Intensity", 1.1f);
+            SetFloat(settings, "m_Settings.Radius", 0.25f);
+            SetFloat(settings, "m_Settings.DirectLightingStrength", 0.3f);
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            var so = new SerializedObject(data);
+            var features = so.FindProperty("m_RendererFeatures");
+            features.arraySize++;
+            features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = ssao;
+            var map = so.FindProperty("m_RendererFeatureMap");
+            if (map != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ssao, out string _, out long id))
+            {
+                map.arraySize++;
+                map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(data);
+            Debug.Log("[PocketPet] Added SSAO.");
+        }
+
+        static void SetFloat(SerializedObject so, string path, float value)
+        {
+            var p = so.FindProperty(path);
+            if (p != null) p.floatValue = value; else Debug.LogWarning("[PocketPet] Missing setting " + path);
+        }
+
+        static void SetIf(SerializedObject so, string name, object value)
+        {
+            var property = so.FindProperty(name);
+            if (property == null) return;
+            if (value is bool b) property.boolValue = b;
+            else if (value is int n) property.intValue = n;
+        }
+
+        /// Template materials kept in Resources so their shaders ship in the build.
+        static void SetUpMaterials()
+        {
+            Save("Lit", "Universal Render Pipeline/Lit", m => { m.SetFloat("_Smoothness", 0.4f); });
+            Save("Glow", "Universal Render Pipeline/Unlit", null);
+            Save("Grass", "PocketPet/Grass", null);
+            Save("Leaf", "Universal Render Pipeline/Lit", m =>
+            {
+                // Leaf and flower cards: cut out of their texture and seen from both sides.
+                m.SetFloat("_AlphaClip", 1);
+                m.SetFloat("_Cutoff", 0.45f);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetFloat("_Cull", 0);
+                m.SetFloat("_Smoothness", 0.15f);
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+            });
+            Save("Particle", "Universal Render Pipeline/Particles/Unlit", m =>
+            {
+                // Soft additive sparkles.
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 2);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)BlendMode.One);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetTexture("_BaseMap", SoftDot());
+            });
+        }
+
+        static void Save(string name, string shaderName, Action<Material> configure)
+        {
+            string path = ResourcesDir + "/" + name + ".mat";
+            var shader = Shader.Find(shaderName);
+            if (shader == null) { Debug.LogError("[PocketPet] Missing shader " + shaderName); return; }
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shader;
+            configure?.Invoke(material);
+            EditorUtility.SetDirty(material);
+        }
+
+        static Texture2D SoftDot()
+        {
+            string path = ResourcesDir + "/SoftDot.png";
+            if (!File.Exists(path))
+            {
+                const int size = 64;
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        float d = Vector2.Distance(new Vector2(x, y), new Vector2(size / 2f, size / 2f)) / (size / 2f);
+                        float a = Mathf.Clamp01(1 - d);
+                        tex.SetPixel(x, y, new Color(1, 1, 1, a * a));
+                    }
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                AssetDatabase.ImportAsset(path);
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static void SetUpScene()
+        {
+            if (!File.Exists(ScenePath))
+            {
+                // The world builds itself in code (World.Boot), so the scene is intentionally empty.
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(scene, ScenePath);
+            }
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        static void SetUpPlayer()
+        {
+            PlayerSettings.companyName = "Meridian UGC";
+            PlayerSettings.productName = "Pocket Pet";
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.meridianugc.pocketpet");
+            PlayerSettings.bundleVersion = "2.0.0";
+            PlayerSettings.iOS.buildNumber = Arg("-buildNumber") ?? "1";
+            PlayerSettings.iOS.appleDeveloperTeamID = Arg("-teamId") ?? "";
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Icon/AppIcon.png");
+            if (icon != null)
+            {
+                PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+                foreach (var kind in PlayerSettings.GetSupportedIconKinds(UnityEditor.Build.NamedBuildTarget.iOS))
+                {
+                    var icons = PlayerSettings.GetPlatformIcons(UnityEditor.Build.NamedBuildTarget.iOS, kind);
+                    foreach (var platformIcon in icons) platformIcon.SetTexture(icon);
+                    PlayerSettings.SetPlatformIcons(UnityEditor.Build.NamedBuildTarget.iOS, kind, icons);
+                }
+            }
+            bool simulator = Environment.GetCommandLineArgs().Contains("-simulator");
+            PlayerSettings.iOS.sdkVersion = simulator ? iOSSdkVersion.SimulatorSDK : iOSSdkVersion.DeviceSDK;
+            if (simulator) PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.iOS.targetOSVersionString = "17.0";
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
+            PlayerSettings.iOS.requiresFullScreen = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
+            PlayerSettings.stripEngineCode = true;
+            try { PlayerSettings.SplashScreen.show = false; } catch (Exception) { }
+            PlayerSettings.statusBarHidden = true;
+            PlayerSettings.iOS.locationUsageDescription = "Pocket Pet shows the real weather where you are, so it rains and snows in the game when it does outside.";
+
+            // This project reads touches through the classic Input Manager.
+            var player = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
+            if (player != null)
+            {
+                var so = new SerializedObject(player);
+                var input = so.FindProperty("activeInputHandler");
+                if (input != null) { input.intValue = 0; so.ApplyModifiedPropertiesWithoutUndo(); }
+            }
+        }
+
+        /// Called by CI: sets up the project, then builds the Xcode project into the folder
+        /// given by -customBuildPath (GameCI) or ./Builds/iOS.
+        public static void iOS()
+        {
+            SetUp();
+            string output = Arg("-customBuildPath") ?? "Builds/iOS";
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.iOS, BuildTarget.iOS))
+                Debug.LogWarning("[PocketPet] Could not switch to iOS before building.");
+            EditorUserBuildSettings.development = false;
+            EditorUserBuildSettings.connectProfiler = false;
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = output,
+                target = BuildTarget.iOS,
+                targetGroup = BuildTargetGroup.iOS,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            Debug.Log($"[PocketPet] Build {report.summary.result}: {report.summary.totalErrors} errors, {report.summary.totalSize / 1e6:0.0} MB, output {output}");
+            if (Application.isBatchMode)
+                EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        static string Arg(string name)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, name);
+            return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+        }
+    }
+}

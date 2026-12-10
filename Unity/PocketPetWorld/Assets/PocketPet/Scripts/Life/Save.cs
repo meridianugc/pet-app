@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace PocketPet
+{
+    public enum Need { Hunger, Energy, Hygiene, Bladder, Fun, Social }
+    public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving }
+
+    /// Everything about your life that is kept between sessions.
+    [Serializable]
+    public class LifeSave
+    {
+        public int version = 1;
+        public bool created;
+        public string name = "Alex";
+        public string body = "Casual2_Female";
+        public int skin = 1, hair = 1, top = 0, bottom = 3;
+        public string dream = "mogul";
+        public int money = 600;
+        public float[] needs = { 80, 85, 75, 70, 70, 65 };
+        public float[] skills = new float[7];
+        public int day = 1;
+        public float minute = 8 * 60;
+        public float dogFood = 70, dogFun = 70, dogLove = 70;
+        public int tricks;
+        public int billsDue = 0;
+        public int billDay = 7;
+        public int bestMood;
+        public List<string> notesRead = new List<string>();
+        public List<string> firsts = new List<string>();
+        // Your car: which model, where it is parked, its tank, and parking trouble.
+        public int car = 0;
+        public bool carClaimed;
+        public float carFuel = 64, carX = 16.6f, carZ = -3.5f, carYaw = 180;
+        public long parkedOnStreetAt = -1;
+        public int tickets;
+        // Your job.
+        public string career = "";
+        public int careerLevel, daysAtLevel, hiredDay = -1, lastWorkedDay = -1, endedDay = -1, taskDay = -1;
+        public float perf = 50, workMinutes;
+        public List<string> tasks = new List<string>();
+        public List<string> tasksDone = new List<string>();
+
+        static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
+
+        public static LifeSave Load()
+        {
+            try
+            {
+                if (File.Exists(PathOf))
+                {
+                    var s = JsonUtility.FromJson<LifeSave>(File.ReadAllText(PathOf));
+                    if (s != null && s.needs != null && s.needs.Length == 6)
+                    {
+                        if (s.skills == null || s.skills.Length < 7) s.skills = new float[7];
+                        return s;
+                    }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[PocketLife] Could not read save: " + e.Message); }
+            return new LifeSave();
+        }
+
+        public void Write()
+        {
+            try { File.WriteAllText(PathOf, JsonUtility.ToJson(this)); }
+            catch (Exception e) { Debug.LogWarning("[PocketLife] Could not save: " + e.Message); }
+        }
+
+        public float this[Need n] { get => needs[(int)n]; set => needs[(int)n] = Mathf.Clamp(value, 0, 100); }
+
+        public bool First(string id)
+        {
+            if (firsts.Contains(id)) return false;
+            firsts.Add(id);
+            return true;
+        }
+    }
+
+    public static class Needs
+    {
+        public static readonly string[] Names = { "Hunger", "Energy", "Hygiene", "Bladder", "Fun", "Social" };
+        // Points lost per game hour while awake.
+        static readonly float[] Decay = { 6.5f, 4.5f, 4f, 9f, 5f, 3.5f };
+
+        public static void Tick(LifeSave s, float hours, bool asleep)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                float rate = Decay[i];
+                if (asleep) rate *= i == (int)Need.Energy ? 0 : 0.35f;
+                s.needs[i] = Mathf.Clamp(s.needs[i] - rate * hours, 0, 100);
+            }
+        }
+
+        /// -100..100: how your sim feels overall. Very low needs weigh more.
+        public static float Mood(LifeSave s)
+        {
+            float sum = 0;
+            for (int i = 0; i < 6; i++)
+            {
+                float v = s.needs[i];
+                sum += v < 25 ? (v - 25) * 2.2f + 25 - 50 : v - 50;
+            }
+            return Mathf.Clamp(sum / 6 * 2, -100, 100);
+        }
+
+        public static string MoodName(float mood, LifeSave s)
+        {
+            if (s[Need.Energy] < 20) return "Exhausted";
+            if (s[Need.Hunger] < 20) return "Starving";
+            if (s[Need.Bladder] < 15) return "Desperate";
+            if (s[Need.Hygiene] < 20) return "Grubby";
+            if (s[Need.Fun] < 20) return "Bored";
+            if (s[Need.Social] < 20) return "Lonely";
+            if (mood > 60) return "Inspired";
+            if (mood > 30) return "Happy";
+            if (mood > 0) return "Fine";
+            if (mood > -30) return "Uncomfortable";
+            return "Miserable";
+        }
+
+        public static Color MoodColor(float mood) =>
+            mood > 30 ? Shapes.Hex("#3DDC97") : mood > 0 ? Shapes.Hex("#A6E06B") : mood > -30 ? Shapes.Hex("#F5C04E") : Shapes.Hex("#F0605D");
+
+        public static Color BarColor(float v) =>
+            v > 60 ? Shapes.Hex("#3DDC97") : v > 35 ? Shapes.Hex("#C9E265") : v > 18 ? Shapes.Hex("#F5B84E") : Shapes.Hex("#F0605D");
+
+        public static int Lowest(LifeSave s)
+        {
+            int best = 0;
+            for (int i = 1; i < 6; i++) if (s.needs[i] < s.needs[best]) best = i;
+            return best;
+        }
+
+        public static string Thought(Need n) => n switch
+        {
+            Need.Hunger => "I'm so hungry...",
+            Need.Energy => "I need some sleep.",
+            Need.Hygiene => "I could really use a shower.",
+            Need.Bladder => "Bathroom. Now.",
+            Need.Fun => "I'm bored out of my mind.",
+            _ => "I wish I had someone to talk to."
+        };
+    }
+
+    public static class Skills
+    {
+        public static readonly string[] Names = { "Cooking", "Charisma", "Fitness", "Business", "Creativity", "Mechanic", "Driving" };
+        public const int Max = 10;
+
+        /// XP needed to go from level L to L+1 grows a little each level.
+        public static float Need(int level) => 60 + level * 35;
+
+        public static int Level(float xp)
+        {
+            int level = 0;
+            while (level < Max && xp >= Need(level)) { xp -= Need(level); level++; }
+            return level;
+        }
+
+        public static float Into(float xp)
+        {
+            int level = 0;
+            while (level < Max && xp >= Need(level)) { xp -= Need(level); level++; }
+            return level >= Max ? 1 : xp / Need(level);
+        }
+    }
+
+    public static class Dreams
+    {
+        public static readonly (string id, string name, string line)[] All =
+        {
+            ("mogul", "Business mogul", "Run a business empire"),
+            ("chef", "Master chef", "Cook like a legend"),
+            ("cars", "Car collector", "Own a garage of dream cars"),
+            ("hero", "Hometown hero", "Keep the town safe"),
+            ("doctor", "Doctor", "Help people get better"),
+        };
+
+        public static string Name(string id) { foreach (var d in All) if (d.id == id) return d.name; return "Dreamer"; }
+    }
+}

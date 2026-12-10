@@ -1,0 +1,143 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The lot as a grid of 1 m tiles. Tracks which tiles are floor, which are blocked by
+    /// furniture, and which edges between tiles have a wall. Finds walking paths with A*.
+    public class HouseGrid
+    {
+        public readonly int MinX, MinZ, Width, Depth;
+        readonly bool[,] floor;
+        readonly int[,] blocked;
+        readonly HashSet<long> walls = new HashSet<long>();
+
+        /// The grid covers cells MinX..MinX+Width-1 by MinZ..MinZ+Depth-1, in world meters.
+        public HouseGrid(int minX, int minZ, int width, int depth)
+        {
+            MinX = minX;
+            MinZ = minZ;
+            Width = width;
+            Depth = depth;
+            floor = new bool[width, depth];
+            blocked = new int[width, depth];
+        }
+
+        public bool InBounds(Vector2Int c) => c.x >= MinX && c.y >= MinZ && c.x < MinX + Width && c.y < MinZ + Depth;
+        public void SetFloor(Vector2Int c, bool on) { if (InBounds(c)) floor[c.x - MinX, c.y - MinZ] = on; }
+        public bool IsFloor(Vector2Int c) => InBounds(c) && floor[c.x - MinX, c.y - MinZ];
+        /// Blocking is counted, so two things on one tile both have to go before it frees up.
+        public void Block(Vector2Int c, bool on = true) { if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = Mathf.Max(0, blocked[c.x - MinX, c.y - MinZ] + (on ? 1 : -1)); }
+        public bool IsBlocked(Vector2Int c) => !InBounds(c) || blocked[c.x - MinX, c.y - MinZ] > 0;
+        public void ClearWalls() => walls.Clear();
+        public Vector2Int RandomCell() => new Vector2Int(Random.Range(MinX, MinX + Width), Random.Range(MinZ, MinZ + Depth));
+        public bool Walkable(Vector2Int c) => IsFloor(c) && !IsBlocked(c);
+
+        static long EdgeKey(Vector2Int a, Vector2Int b)
+        {
+            if (a.x > b.x || (a.x == b.x && a.y > b.y)) { var t = a; a = b; b = t; }
+            return ((long)(a.x + 512) << 48) | ((long)(a.y + 512) << 32) | ((long)(b.x + 512) << 16) | (long)(b.y + 512);
+        }
+
+        public void SetWall(Vector2Int a, Vector2Int b, bool on)
+        {
+            if (on) walls.Add(EdgeKey(a, b)); else walls.Remove(EdgeKey(a, b));
+        }
+
+        public bool HasWall(Vector2Int a, Vector2Int b) => walls.Contains(EdgeKey(a, b));
+
+        public static Vector3 ToWorld(Vector2Int c) => new Vector3(c.x + 0.5f, 0, c.y + 0.5f);
+        public static Vector2Int ToCell(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.z));
+
+        static readonly Vector2Int[] Steps =
+        {
+            new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1),
+            new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1)
+        };
+
+        bool CanStep(Vector2Int from, Vector2Int step)
+        {
+            var to = from + step;
+            if (!Walkable(to)) return false;
+            if (step.x != 0 && step.y != 0)
+            {
+                // Diagonal moves may not cut corners through walls or furniture.
+                var side1 = from + new Vector2Int(step.x, 0);
+                var side2 = from + new Vector2Int(0, step.y);
+                if (!Walkable(side1) || !Walkable(side2)) return false;
+                if (HasWall(from, side1) || HasWall(from, side2) || HasWall(side1, to) || HasWall(side2, to)) return false;
+                return true;
+            }
+            return !HasWall(from, to);
+        }
+
+        /// A* path from one tile to another, or to the nearest reachable tile if the goal is blocked.
+        public List<Vector2Int> FindPath(Vector2Int start, Vector2Int goal)
+        {
+            if (!Walkable(goal)) goal = NearestWalkable(goal, start);
+            var open = new List<Vector2Int> { start };
+            var came = new Dictionary<Vector2Int, Vector2Int>();
+            var g = new Dictionary<Vector2Int, float> { [start] = 0 };
+            var f = new Dictionary<Vector2Int, float> { [start] = Heuristic(start, goal) };
+            var closed = new HashSet<Vector2Int>();
+            int guard = 0;
+            while (open.Count > 0 && guard++ < 20000)
+            {
+                int best = 0;
+                for (int i = 1; i < open.Count; i++) if (f[open[i]] < f[open[best]]) best = i;
+                var current = open[best];
+                if (current == goal) return Rebuild(came, current);
+                open.RemoveAt(best);
+                closed.Add(current);
+                foreach (var step in Steps)
+                {
+                    if (!CanStep(current, step)) continue;
+                    var next = current + step;
+                    if (closed.Contains(next)) continue;
+                    float cost = g[current] + (step.x != 0 && step.y != 0 ? 1.414f : 1f);
+                    if (g.TryGetValue(next, out var known) && cost >= known) continue;
+                    came[next] = current;
+                    g[next] = cost;
+                    f[next] = cost + Heuristic(next, goal);
+                    if (!open.Contains(next)) open.Add(next);
+                }
+            }
+            return new List<Vector2Int> { start };
+        }
+
+        public Vector2Int NearestWalkable(Vector2Int target, Vector2Int towards)
+        {
+            Vector2Int best = towards;
+            float bestScore = float.MaxValue;
+            for (int r = 1; r < 6; r++)
+            {
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    for (int dy = -r; dy <= r; dy++)
+                    {
+                        var c = target + new Vector2Int(dx, dy);
+                        if (!Walkable(c)) continue;
+                        float score = (c - target).sqrMagnitude * 10 + (c - towards).sqrMagnitude * 0.01f;
+                        if (score < bestScore) { bestScore = score; best = c; }
+                    }
+                }
+                if (bestScore < float.MaxValue) break;
+            }
+            return best;
+        }
+
+        static float Heuristic(Vector2Int a, Vector2Int b)
+        {
+            int dx = Mathf.Abs(a.x - b.x), dy = Mathf.Abs(a.y - b.y);
+            return Mathf.Max(dx, dy) + 0.414f * Mathf.Min(dx, dy);
+        }
+
+        static List<Vector2Int> Rebuild(Dictionary<Vector2Int, Vector2Int> came, Vector2Int current)
+        {
+            var path = new List<Vector2Int> { current };
+            while (came.TryGetValue(current, out var previous)) { current = previous; path.Add(current); }
+            path.Reverse();
+            return path;
+        }
+    }
+}
