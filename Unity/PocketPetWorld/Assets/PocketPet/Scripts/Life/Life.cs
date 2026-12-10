@@ -63,6 +63,7 @@ namespace PocketPet
             SetUpOutside();
             SetUpPhone();
             SetUpTown();
+            SetUpWork();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -120,6 +121,7 @@ namespace PocketPet
             float minutes = Time.deltaTime * perSecond;
             if (Speed == 0) minutes = 0;
             int dayBefore = Save.day;
+            float minuteBefore = Save.minute;
             Save.minute += minutes;
             while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; }
             if (Save.day != dayBefore) NewDay();
@@ -129,6 +131,7 @@ namespace PocketPet
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 2, 0, 100);
             if (!InCar) You.Tick(minutes, this);
             TownTick();
+            WorkTick(minutes, minuteBefore);
             DayLight();
             Autonomy();
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
@@ -156,6 +159,7 @@ namespace PocketPet
                 Toast("New bills arrived in the mailbox ($140).");
             }
             Toast("Good morning! It's " + DayName(Save.day) + ".");
+            WorkNewDay();
         }
 
         // ---------- Day and night ----------
@@ -223,7 +227,7 @@ namespace PocketPet
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
-                if (!Home.Grid.InBounds(HouseGrid.ToCell(p)) && !Town.Walkable(p)) return;
+                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (AtWork || !Town.Walkable(p))) return;
                 You.WalkTo(p);
                 TapMarker.Show(p);
                 Sfx("ui_pluck_001", 0.35f);
@@ -367,7 +371,8 @@ namespace PocketPet
             if (InCar || You.Current != null || You.Moving || Hud.Walking || You.IdleTime < 9 || Speed == 0) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
-            foreach (var t in Home.Things)
+            if (!AtWork && You.InTown(You.transform.position)) return;
+            foreach (var t in AtWork ? Office.Things : Home.Things)
                 foreach (var a in t.Acts)
                 {
                     if (a.Hidden || a.Main != (Need)low || a.Cost > Save.money || a.Blocked?.Invoke(Save) != null) continue;
@@ -496,7 +501,7 @@ namespace PocketPet
         void OpenPhone()
         {
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
-            Hud.OpenModal("Phone", new Vector2(760, 560), out var body);
+            Hud.OpenModal("Phone", new Vector2(760, 150 + (phone.Acts.Count + 1) / 2 * 136), out var body);
             int i = 0;
             foreach (var a in phone.Acts)
             {
@@ -695,6 +700,7 @@ namespace PocketPet
             Do("shower", "Take a shower");
             yield return Snap("17-shower", 5f);
             yield return TownShots((n, w) => Snap(n, w));
+            yield return WorkShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

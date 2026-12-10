@@ -36,6 +36,12 @@ namespace PocketPet
         public float carFuel = 64, carX = 16.6f, carZ = -3.5f, carYaw = 180;
         public long parkedOnStreetAt = -1;
         public int tickets;
+        // Your job.
+        public string career = "";
+        public int careerLevel, daysAtLevel, hiredDay = -1, lastWorkedDay = -1, endedDay = -1, taskDay = -1;
+        public float perf = 50, workMinutes;
+        public List<string> tasks = new List<string>();
+        public List<string> tasksDone = new List<string>();
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 

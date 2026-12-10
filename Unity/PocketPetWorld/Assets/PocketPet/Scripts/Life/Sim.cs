@@ -27,6 +27,9 @@ namespace PocketPet
         public float IdleTime;
 
         Home home;
+        HouseGrid grid;
+        /// The walking grid you're on: home, or a workplace's floor.
+        public HouseGrid Grid { get => grid ?? home.Grid; set => grid = value; }
         List<Vector3> path = new List<Vector3>();
         Vector3 driveInput;
         GameObject prop;
@@ -101,7 +104,7 @@ namespace PocketPet
         void PathTo(Vector3 target)
         {
             path.Clear();
-            var g = home.Grid;
+            var g = Grid;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(target);
             bool fromIn = !InTown(transform.position), toIn = !InTown(target);
@@ -127,13 +130,13 @@ namespace PocketPet
         }
 
         /// Past the front sidewalk or outside the home grid, you are out in town.
-        public bool InTown(Vector3 p) => !home.Grid.InBounds(HouseGrid.ToCell(p)) || p.z < -8.7f;
+        public bool InTown(Vector3 p) => !Grid.InBounds(HouseGrid.ToCell(p)) || (Grid == home.Grid && p.z < -8.7f);
 
         static Vector3 Nearest(Vector3 p) => (Gates[0] - p).sqrMagnitude < (Gates[1] - p).sqrMagnitude ? Gates[0] : Gates[1];
 
         void GridPath(Vector2Int from, Vector2Int to, Vector3 target)
         {
-            var cells = home.Grid.FindPath(from, to);
+            var cells = Grid.FindPath(from, to);
             int start = path.Count;
             for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
             if (path.Count > start) path[path.Count - 1] = target;
@@ -302,15 +305,15 @@ namespace PocketPet
                         if (Town.I.Walkable(transform.position + sz * 2)) step += sz;
                     }
                 }
-                else if (to != from && (!home.Grid.Walkable(to) || home.Grid.HasWall(from, to)))
+                else if (to != from && (!Grid.Walkable(to) || Grid.HasWall(from, to)))
                 {
                     // Slide along walls instead of stopping dead.
                     var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
                     var cx = HouseGrid.ToCell(transform.position + sx + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0));
                     var cz = HouseGrid.ToCell(transform.position + sz + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f));
                     step = Vector3.zero;
-                    if (cx == from || (home.Grid.Walkable(cx) && !home.Grid.HasWall(from, cx))) step += sx;
-                    if (cz == from || (home.Grid.Walkable(cz) && !home.Grid.HasWall(from, cz))) step += sz;
+                    if (cx == from || (Grid.Walkable(cx) && !Grid.HasWall(from, cx))) step += sx;
+                    if (cz == from || (Grid.Walkable(cz) && !Grid.HasWall(from, cz))) step += sz;
                 }
                 transform.position += step;
                 if (driveInput.sqrMagnitude > 0.01f) Turn(Quaternion.LookRotation(driveInput).eulerAngles.y, 12);
