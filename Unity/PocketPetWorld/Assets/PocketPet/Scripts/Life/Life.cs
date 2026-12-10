@@ -9,7 +9,7 @@ namespace PocketPet
     /// Pocket Life: starts the game and runs a day in your life. Builds the home, you,
     /// Mochi, the camera, lights and interface; turns taps into orders; runs the clock,
     /// needs, skills, money, bills and mail.
-    public class Life : MonoBehaviour
+    public partial class Life : MonoBehaviour
     {
         public LifeSave Save { get; private set; }
         public Sim You { get; private set; }
@@ -62,6 +62,7 @@ namespace PocketPet
             SetUpMochi();
             SetUpOutside();
             SetUpPhone();
+            SetUpTown();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -126,7 +127,8 @@ namespace PocketPet
             Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 4, 0, 100);
             Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 4.5f, 0, 100);
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 2, 0, 100);
-            You.Tick(minutes, this);
+            if (!InCar) You.Tick(minutes, this);
+            TownTick();
             DayLight();
             Autonomy();
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
@@ -183,6 +185,7 @@ namespace PocketPet
             foreach (var l in Home.Lamps) l.enabled = lamps > 0.05f;
             foreach (var l in Home.Lamps) l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
             foreach (var g in Home.LampGlows) g.enabled = lamps > 0.3f;
+            TownLights(lamps);
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.55f, 0.25f, day);
         }
 
@@ -201,7 +204,7 @@ namespace PocketPet
             if (down) { downAt = pos; downOverUi = Hud.OverUi(pos) || (Hud.Walking && Input.touchCount > 0 && Input.GetTouch(0).fingerId == Hud.Stick.Finger); }
             overUi = downOverUi || Hud.Busy;
             if (!Hud.Busy) Rig.HandleGestures(overUi);
-            if (up && !overUi && Input.touchCount <= 1 && (pos - downAt).magnitude < Screen.dpi * 0.08f + 8) Tap(pos);
+            if (up && !overUi && !InCar && Input.touchCount <= 1 && (pos - downAt).magnitude < Screen.dpi * 0.08f + 8) Tap(pos);
         }
 
         void Tap(Vector2 screen)
@@ -220,7 +223,7 @@ namespace PocketPet
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
-                if (!Home.Grid.InBounds(HouseGrid.ToCell(p))) return;
+                if (!Home.Grid.InBounds(HouseGrid.ToCell(p)) && !Town.Walkable(p)) return;
                 You.WalkTo(p);
                 TapMarker.Show(p);
                 Sfx("ui_pluck_001", 0.35f);
@@ -361,7 +364,7 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (You.Current != null || You.Moving || Hud.Walking || You.IdleTime < 9 || Speed == 0) return;
+            if (InCar || You.Current != null || You.Moving || Hud.Walking || You.IdleTime < 9 || Speed == 0) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
             foreach (var t in Home.Things)
@@ -691,6 +694,7 @@ namespace PocketPet
             yield return Snap("16-thought", 1.5f);
             Do("shower", "Take a shower");
             yield return Snap("17-shower", 5f);
+            yield return TownShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

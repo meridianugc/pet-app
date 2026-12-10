@@ -483,12 +483,7 @@ namespace PocketPet
             Shapes.RoundedBox(outside, V(5.5f, 0.02f, -0.6f), V(1.6f, 0.08f, 1.2f), Look.Concrete(1), "Porch", false, 0.02f);
             Look.Ground(outside, new Rect(5.0f, -7.0f, 1.0f, 6.0f), 0.015f, Look.Concrete(0.5f), "Front walk");
             Look.Ground(outside, new Rect(15.0f, -7.0f, 3.2f, 7.0f), 0.015f, Look.Concrete(0.25f), "Driveway");
-            // Sidewalk and street.
-            Look.Ground(outside, new Rect(-30, -8.6f, 80, 1.6f), 0.03f, Look.Concrete(0.4f), "Sidewalk");
-            Shapes.RoundedBox(outside, V(10, 0.05f, -8.65f), V(80, 0.1f, 0.12f), Shapes.Mat(Shapes.Hex("#C9C3BA"), 0.2f), "Curb", false, 0.02f);
-            Look.Ground(outside, new Rect(-30, -15.6f, 80, 7.0f), 0.01f, Look.Asphalt(), "Street");
-            for (float x = -28; x < 48; x += 3) Shapes.RoundedBox(outside, V(x, 0.02f, -12.1f), V(1.5f, 0.01f, 0.12f), Shapes.Mat(Shapes.Hex("#F2D45C"), 0.3f), "Lane", false, 0.005f);
-            Look.Ground(outside, new Rect(-30, -17.2f, 80, 1.6f), 0.03f, Look.Concrete(0.4f), "Far sidewalk");
+            // The street, sidewalks and the rest of town are built by Town.
 
             // Neighbors across the street.
             string[] houses = { "building-type-a", "building-type-c", "building-type-f", "building-type-k", "building-type-b", "building-type-h" };

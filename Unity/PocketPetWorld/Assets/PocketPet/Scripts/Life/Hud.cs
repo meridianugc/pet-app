@@ -84,7 +84,7 @@ namespace PocketPet
 
         // ---------- Small builders ----------
 
-        static RectTransform SafeArea(RectTransform root)
+        public static RectTransform SafeArea(RectTransform root)
         {
             var r = Ui.Rect("Safe", root);
             Ui.Stretch(r);
@@ -149,6 +149,18 @@ namespace PocketPet
         // ---------- Layout ----------
 
         RectTransform safe;
+        public RectTransform Safe => safe;
+        readonly List<GameObject> homeUi = new List<GameObject>();
+        public bool DrivingUi { get; private set; }
+
+        /// Swaps the at-home controls out for the driving dashboard and back.
+        public void SetDriving(bool on)
+        {
+            DrivingUi = on;
+            if (on && Walking) SetWalking(false);
+            foreach (var g in homeUi) g.SetActive(!on);
+            if (!on) needsPanel.gameObject.SetActive(!Walking);
+        }
 
         void BuildAll()
         {
@@ -257,6 +269,7 @@ namespace PocketPet
             Ui.Place(findImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 136), new Vector2(96, 96));
             RoundButton(safe, "walk", Glass, Color.white, 96, () => SetWalking(!Walking), out walkButton);
             Ui.Place(walkButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 136), new Vector2(96, 96));
+            homeUi.AddRange(new[] { phoneImg.gameObject, skillImg.gameObject, findImg.gameObject, walkButton.gameObject, needsPanel.gameObject, queueRow.gameObject });
             AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Find me"); AddCaption(walkButton.transform, "Walk");
 
             // Joystick mode.
@@ -297,7 +310,7 @@ namespace PocketPet
 
         bool running;
 
-        static void AddCaption(Transform t, string text)
+        public static void AddCaption(Transform t, string text)
         {
             var l = Ui.Label("Caption", t, text, 17, Color.white, true);
             Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(130, 24));

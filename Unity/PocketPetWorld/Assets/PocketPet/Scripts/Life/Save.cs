@@ -30,6 +30,12 @@ namespace PocketPet
         public int bestMood;
         public List<string> notesRead = new List<string>();
         public List<string> firsts = new List<string>();
+        // Your car: which model, where it is parked, its tank, and parking trouble.
+        public int car = 0;
+        public bool carClaimed;
+        public float carFuel = 64, carX = 16.6f, carZ = -3.5f, carYaw = 180;
+        public long parkedOnStreetAt = -1;
+        public int tickets;
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
