@@ -1,10 +1,8 @@
 name: Build and screens
 
+# Mac minutes cost about ten times Linux minutes, and this job is Mac-only, so it never runs on its own
+# (not on pushes, pull requests or Dependabot updates). Start it by hand from the Actions tab when a build is planned.
 on:
-  push:
-    branches:
-      - "claude/**"
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -63,7 +61,7 @@ jobs:
         run: bash scripts/ci-screens.sh
 
       - name: Commit screenshots back to the branch
-        if: github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "pocketpet-ci"
           git config user.email "ci@users.noreply.github.com"
