@@ -301,7 +301,6 @@ namespace PocketPet
                 var b = Building(new[] { shops[k++ % shops.Length], "building-a" }, V(x, 0, -50.5f), Vector3.back, V(10, 0, 10), "Shop");
                 var (name, color) = ShopSigns[s++ % ShopSigns.Length];
                 Sign(V(x, 3.6f, -55.65f), 180, name, color, 6.4f, 1.0f);
-                Awning(V(x, 2.6f, -56.2f), 180, color);
             }
             // Main Street, south side.
             foreach (var x in new[] { -35f, -24f, -13f, -2f, 9f, 20f, 31f, 51f, 62f, 73f, 84f, 95f })
@@ -309,7 +308,6 @@ namespace PocketPet
                 Building(new[] { shops[k++ % shops.Length], "building-b" }, V(x, 0, -73.5f), Vector3.forward, V(10, 0, 10), "Shop");
                 var (name, color) = ShopSigns[s++ % ShopSigns.Length];
                 Sign(V(x, 3.6f, -68.35f), 0, name, color, 6.4f, 1.0f);
-                Awning(V(x, 2.6f, -67.8f), 0, color);
             }
             // Downtown towers, north side and south side.
             int t = 0;
@@ -376,15 +374,10 @@ namespace PocketPet
             Pins.Add((new Vector2(-80, -40), MapPark, "Maple Park"));
             // Pond with a stone rim.
             Disc(PondCenter, PondSize + Vector2.one * 1.4f, 0.006f, Look.Dirt(0.5f), "Pond rim");
-            Disc(PondCenter, PondSize, 0.02f, Shapes.Mat(Shapes.Hex("#4E9CC2"), 0.94f), "Pond");
+            Disc(PondCenter, PondSize, 0.02f, Shapes.Mat(Shapes.Hex("#4E9CC2"), 0.72f), "Pond");
             Map.Add((new Rect(PondCenter - PondSize, PondSize * 2), MapWater, 3));
             // Paths: a loop around the pond and a path in from Park Road.
-            for (int i = 0; i < 40; i++)
-            {
-                float a = i / 40f * Mathf.PI * 2;
-                var p = PondCenter + new Vector2(Mathf.Cos(a) * (PondSize.x + 5), Mathf.Sin(a) * (PondSize.y + 5));
-                Disc(p, new Vector2(1.3f, 1.3f), 0.014f, Look.Concrete(0.5f), "Path");
-            }
+            Ring(PondCenter, PondSize + Vector2.one * 4.2f, 2.4f, 0.014f, Look.Concrete(0.5f), "Path");
             Look.Ground(root, new Rect(-58f, -65.2f, 8f, 2.4f), 0.014f, Look.Concrete(0.5f), "Path in");
             // Trees around the edges, avoiding the pond and paths.
             var rng = new System.Random(5);
@@ -423,6 +416,33 @@ namespace PocketPet
             Shapes.RoundedBox(b, V(0, 0.45f, 0), V(1.8f, 0.08f, 0.5f), wood, "Seat", false, 0.03f);
             Shapes.RoundedBox(b, V(0, 0.8f, -0.25f), V(1.8f, 0.45f, 0.07f), wood, "Back", false, 0.03f);
             foreach (var x in new[] { -0.75f, 0.75f }) Shapes.Box(b, V(x, 0.22f, 0), V(0.08f, 0.45f, 0.45f), Pole, "Leg");
+        }
+
+        /// An elliptical band, for the path around the pond.
+        void Ring(Vector2 c, Vector2 radius, float width, float y, Material m, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            var mesh = new Mesh();
+            const int N = 72;
+            var v = new Vector3[N * 2]; var uv = new Vector2[N * 2]; var tri = new int[N * 6];
+            for (int i = 0; i < N; i++)
+            {
+                float a = i / (float)N * Mathf.PI * 2;
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var outer = c + Vector2.Scale(dir, radius + Vector2.one * width / 2);
+                var inner = c + Vector2.Scale(dir, radius - Vector2.one * width / 2);
+                v[i * 2] = V(outer.x, y, outer.y); v[i * 2 + 1] = V(inner.x, y, inner.y);
+                uv[i * 2] = outer / 2; uv[i * 2 + 1] = inner / 2;
+                int j = (i + 1) % N;
+                tri[i * 6] = i * 2; tri[i * 6 + 1] = j * 2 + 1; tri[i * 6 + 2] = i * 2 + 1;
+                tri[i * 6 + 3] = i * 2; tri[i * 6 + 4] = j * 2; tri[i * 6 + 5] = j * 2 + 1;
+            }
+            mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri;
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            if (mesh.normals[0].y < 0) { System.Array.Reverse(tri); mesh.triangles = tri; mesh.RecalculateNormals(); }
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
 
         void Disc(Vector2 c, Vector2 radius, float y, Material m, string name)
@@ -514,7 +534,7 @@ namespace PocketPet
             var g = new GameObject("Row Motors").transform;
             g.SetParent(root, false);
             // Glass showroom.
-            var glass = Shapes.Mat(new Color(0.55f, 0.75f, 0.9f, 1f), 0.95f);
+            var glass = Shapes.Mat(Shapes.Hex("#BFDDF0"), 0.85f);
             Shapes.RoundedBox(g, V(141f, 0.15f, -41f), V(10f, 0.3f, 22f), Look.Concrete(1), "Base", false, 0.05f);
             Shapes.RoundedBox(g, V(141f, 2.6f, -41f), V(9.6f, 4.6f, 21.6f), glass, "Glass", false, 0.05f);
             Shapes.RoundedBox(g, V(141f, 5.1f, -41f), V(10.4f, 0.5f, 22.4f), Shapes.Mat(Shapes.Hex("#1B2133"), 0.5f), "Roof", false, 0.08f);

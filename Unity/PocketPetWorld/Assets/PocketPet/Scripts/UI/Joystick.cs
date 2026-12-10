@@ -17,12 +17,12 @@ namespace PocketPet
         {
             var ringImage = Ui.Panel("Joystick", parent, new Color(1, 1, 1, 0.55f), true);
             Ui.Shadow(ringImage, 0.15f, 4);
-            ringImage.pixelsPerUnitMultiplier = 0.62f;
+            ringImage.type = Image.Type.Simple;
             var j = ringImage.gameObject.AddComponent<Joystick>();
             j.ring = ringImage.rectTransform;
             Ui.Place(j.ring, new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 30), new Vector2(150, 150));
             var knobImage = Ui.Panel("Knob", j.ring, Shapes.Hex("#3DDC97"), true);
-            knobImage.pixelsPerUnitMultiplier = 1.4f;
+            knobImage.type = Image.Type.Simple;
             j.knob = knobImage.rectTransform;
             Ui.Place(j.knob, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64, 64));
             j.canvas = parent.GetComponentInParent<Canvas>();

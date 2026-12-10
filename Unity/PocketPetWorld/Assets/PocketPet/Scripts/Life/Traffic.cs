@@ -194,6 +194,8 @@ namespace PocketPet
                     var rel = o.transform.position - pos;
                     float ahead = Vector3.Dot(rel, fwd);
                     if (ahead <= 0 || ahead > 16) continue;
+                    // Only queue behind cars going our way; the lights keep cross traffic apart.
+                    if (Vector3.Dot(o.transform.forward, fwd) < 0.2f && !o.Player) continue;
                     float side = Mathf.Abs(Vector3.Dot(rel, car.transform.right));
                     if (side > (d.Turning ? 2.2f : 1.5f)) continue;
                     gap = Mathf.Min(gap, ahead - (car.Length + o.Length) / 2);
