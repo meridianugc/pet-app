@@ -10,7 +10,7 @@ namespace PocketPet
         public Vector3 Focus;
         public float Yaw = 35, Pitch = 55, Distance = 19f;
         public Transform FollowTarget;
-        public enum View { Overview, Behind, Eyes }
+        public enum View { Overview, Behind, Eyes, Chase }
         public View Mode = View.Overview;
         public Transform Walker;               // who the close views follow
         public float WalkerHeight = 1.7f;
@@ -141,7 +141,7 @@ namespace PocketPet
                 LookPitch = Mathf.Clamp(LookPitch - d.y * 0.12f, -10, 50);
                 if ((t.position - downAt).magnitude > 12) Dragged = true;
             }
-            if (Input.touchCount == 0 && Input.GetMouseButton(0))
+            if (Input.touchCount == 0 && Input.GetMouseButton(0) && Mode != View.Chase)
             {
                 // Editor: drag with the mouse to look around.
                 Yaw += Input.GetAxis("Mouse X") * 3;
@@ -160,6 +160,7 @@ namespace PocketPet
 
         void Apply(bool snap)
         {
+            if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
             if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
             if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
             if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 2.5f);
@@ -174,6 +175,29 @@ namespace PocketPet
             Cam.transform.position = focusSmooth + Vector3.up * 0.4f - rotation * Vector3.forward * distanceSmooth;
             Cam.transform.rotation = rotation;
         }
+
+        float chaseYaw, chaseDist = 8;
+        public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
+
+        /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
+        void ApplyChase(bool snap)
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (lookFinger < 0 && !Input.GetMouseButton(0)) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
+            float heading = Walker.eulerAngles.y;
+            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 3.2f);
+            chaseDist = Mathf.Lerp(chaseDist, 7.6f + Mathf.Abs(ChaseSpeed) * 0.12f, dt * 2);
+            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch, 4, 45), chaseYaw + Yaw, 0);
+            var focus = Walker.position + Vector3.up * 1.4f;
+            var position = focus - rotation * Vector3.forward * chaseDist + Vector3.up * 0.6f;
+            if (position.y < 0.6f) position.y = 0.6f;
+            Cam.nearClipPlane = 0.2f;
+            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 12));
+            Cam.transform.rotation = Quaternion.LookRotation(focus + Walker.forward * 2.5f - Cam.transform.position);
+            Focus = focusSmooth = Walker.position;
+        }
+
+        public void Snap() => Apply(true);
 
         void ApplyClose(bool snap)
         {

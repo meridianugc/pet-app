@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// The dashboard while you drive: a steering stick, gas and brake pedals you hold,
+    /// a speedometer dial, fuel gauge, horn, headlights, get-out button, a heading-up
+    /// minimap of the town and a pill that names where you are.
+    public class DriveHud : MonoBehaviour
+    {
+        public Joystick Wheel { get; private set; }
+        public float Gas { get; private set; }
+        public float Brake { get; private set; }
+        public float Steer => Wheel != null ? Wheel.Value.x : 0;
+        public bool LightsOn;
+        public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
+        public event Action Honk, GetOut, LightsToggled;
+
+        RectTransform root, gas, brake;
+        Image gasImg, brakeImg, speedArc, fuelFill, lightsBtn;
+        Text speedText, gearText, fuelText, placeText, brakeLabel;
+        RectTransform mapRotor, mapContent, placePill;
+        Button action; Text actionText; Action actionPick;
+        const float MapScale = 1.5f;
+
+        static readonly Color Glass = Hud.Glass;
+
+        public static DriveHud Build(Hud hud, Town town)
+        {
+            var r = Ui.Rect("Driving", hud.Safe);
+            Ui.Stretch(r);
+            var d = r.gameObject.AddComponent<DriveHud>();
+            d.root = r;
+            d.Lay(town);
+            r.gameObject.SetActive(false);
+            return d;
+        }
+
+        public void Show(bool on) { root.gameObject.SetActive(on); if (!on) { Gas = Brake = 0; } }
+
+        void Lay(Town town)
+        {
+            // Steering on the left.
+            Wheel = Joystick.Build(root);
+            Ui.Place((RectTransform)Wheel.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(60, 50), new Vector2(230, 230));
+            var steerCap = Ui.Label("Steer", Wheel.transform, "STEER", 18, new Color(0.1f, 0.12f, 0.2f, 0.55f), true);
+            Ui.Place(steerCap.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(160, 24));
+
+            // Pedals on the right.
+            gasImg = Pedal("Gas", new Vector2(-34, 34), new Vector2(132, 232), Hud.Mint, "up", "GAS", out gas, out _);
+            brakeImg = Pedal("Brake", new Vector2(-184, 34), new Vector2(176, 132), Hud.Coral, "pause", "BRAKE", out brake, out brakeLabel);
+
+            // Horn, lights, get out above the pedals.
+            Hud.RoundButton(root, "horn", Glass, Color.white, 86, () => Honk?.Invoke(), out var hornImg);
+            Ui.Place(hornImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-34, 300), new Vector2(86, 86));
+            Hud.RoundButton(root, "lights", Glass, Color.white, 86, () => { LightsOn = !LightsOn; LightsToggled?.Invoke(); }, out lightsBtn);
+            Ui.Place(lightsBtn.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-134, 300), new Vector2(86, 86));
+            Hud.RoundButton(root, "door", Glass, Color.white, 86, () => GetOut?.Invoke(), out var doorImg);
+            Ui.Place(doorImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-234, 300), new Vector2(86, 86));
+            Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(lightsBtn.transform, "Lights"); Hud.AddCaption(doorImg.transform, "Get out");
+
+            // Speedometer, bottom center.
+            var dial = Hud.Card("Speedometer", root, Glass);
+            dial.sprite = Ui.Circle;
+            Ui.Place(dial.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 16), new Vector2(250, 250));
+            var track = Arc(dial.transform, new Color(1, 1, 1, 0.13f), 0.75f);
+            speedArc = Arc(dial.transform, Hud.Mint, 0);
+            for (int i = 0; i <= 8; i++)
+            {
+                var tick = Ui.Panel("Tick", dial.transform, new Color(1, 1, 1, i % 2 == 0 ? 0.55f : 0.25f));
+                tick.sprite = null;
+                var tr = tick.rectTransform;
+                tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
+                tr.sizeDelta = new Vector2(3, i % 2 == 0 ? 14 : 8);
+                float ang = 225 - i / 8f * 270;
+                tr.localRotation = Quaternion.Euler(0, 0, ang - 90);
+                tr.anchoredPosition = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)) * 92;
+            }
+            speedText = Ui.Label("Speed", dial.transform, "0", 76, Color.white, true);
+            Ui.Place(speedText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 14), new Vector2(200, 90));
+            var unit = Ui.Label("Unit", dial.transform, "MPH", 18, Hud.Muted, true);
+            Ui.Place(unit.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -36), new Vector2(120, 24));
+            var gearBg = Ui.Panel("Gear", dial.transform, new Color(1, 1, 1, 0.12f), false, 3f);
+            Ui.Place(gearBg.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(54, 38));
+            gearText = Ui.Label("Letter", gearBg.transform, "P", 24, Color.white, true);
+            Ui.Stretch(gearText.rectTransform);
+
+            // Fuel gauge beside it.
+            var fuel = Hud.Card("Fuel", root, Glass);
+            Ui.Place(fuel.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(100, 30), new Vector2(210, 86));
+            var pump = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+            pump.transform.SetParent(fuel.transform, false);
+            pump.sprite = Icons.Get("fuel"); pump.raycastTarget = false;
+            Ui.Place(pump.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(40, 40));
+            fuelText = Ui.Label("Percent", fuel.transform, "70%", 22, Color.white, true, TextAnchor.UpperLeft);
+            Ui.Place(fuelText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(66, -12), new Vector2(130, 30));
+            var barBg = Ui.Panel("Bar", fuel.transform, new Color(1, 1, 1, 0.12f), false, 4f);
+            Ui.Place(barBg.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(66, 18), new Vector2(124, 12));
+            fuelFill = Ui.Panel("Fill", barBg.transform, Hud.Gold, false, 4f);
+            fuelFill.rectTransform.anchorMin = Vector2.zero; fuelFill.rectTransform.anchorMax = Vector2.one;
+            fuelFill.rectTransform.pivot = new Vector2(0, 0.5f);
+            fuelFill.rectTransform.offsetMin = fuelFill.rectTransform.offsetMax = Vector2.zero;
+
+            // Minimap, under the clock.
+            var frame = Ui.Panel("Minimap", root, Shapes.Hex("#6E9C66"), true);
+            Ui.Shadow(frame, 0.3f, 6);
+            Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -152), new Vector2(236, 236));
+            frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            mapRotor = Ui.Rect("Rotor", frame.transform);
+            Ui.Place(mapRotor, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            mapContent = Ui.Rect("Content", mapRotor);
+            Ui.Place(mapContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var shapes = new List<(Rect area, Color color, int layer)>(town.Map);
+            shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
+            foreach (var (area, color, layer) in shapes)
+            {
+                var img = Ui.Panel("Shape", mapContent, color, false, 6f);
+                if (layer >= 2) img.sprite = null;
+                img.raycastTarget = false;
+                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), area.center * MapScale, area.size * MapScale);
+            }
+            foreach (var (at, color, label) in town.Pins)
+            {
+                var dot = Ui.Panel("Pin", mapContent, color, true);
+                dot.raycastTarget = false;
+                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at * MapScale, new Vector2(16, 16));
+                var rim = Ui.Panel("Rim", dot.transform, Color.white, true);
+                Ui.Stretch(rim.rectTransform, -3, -3, -3, -3);
+                rim.transform.SetAsFirstSibling();
+                rim.raycastTarget = false;
+            }
+            var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
+            ring.transform.SetParent(root, false);
+            ring.sprite = Icons.Ring(0.05f); ring.color = new Color(1, 1, 1, 0.9f); ring.raycastTarget = false;
+            Ui.Place(ring.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -152), new Vector2(236, 236));
+            var me = new GameObject("You", typeof(RectTransform)).AddComponent<Image>();
+            me.transform.SetParent(frame.transform, false);
+            me.sprite = Icons.Get("play1"); me.color = Color.white; me.raycastTarget = false;
+            Ui.Place(me.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34));
+            me.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
+            var meShadow = me.gameObject.AddComponent<Shadow>(); meShadow.effectColor = new Color(0, 0, 0, 0.5f); meShadow.effectDistance = new Vector2(0, -2);
+            var north = Ui.Label("N", ring.transform, "N", 18, Color.white, true);
+            Ui.Place(north.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -2), new Vector2(30, 30));
+            northLabel = north.rectTransform;
+
+            // Where you are, top center.
+            var pill = Hud.Card("Place", root, Glass);
+            placePill = pill.rectTransform;
+            Ui.Place(placePill, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -22), new Vector2(330, 58));
+            var pin = Ui.Panel("Dot", pill.transform, Hud.Mint, true);
+            Ui.Place(pin.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(20, 0), new Vector2(16, 16));
+            placeText = Ui.Label("Name", pill.transform, "Maple Lane", 26, Color.white, true);
+            Ui.Stretch(placeText.rectTransform, 40, 18, 4, 4);
+
+            // A context action (fill up, call a tow...).
+            action = Hud.Pill(root, "Fill up", Hud.Mint, Hud.Ink, 28, () => actionPick?.Invoke());
+            Ui.Place((RectTransform)action.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 290), new Vector2(380, 76));
+            Ui.Shadow((Graphic)action.targetGraphic, 0.3f, 6);
+            actionText = action.GetComponentInChildren<Text>();
+            action.gameObject.SetActive(false);
+        }
+
+        RectTransform northLabel;
+
+        Image Arc(Transform parent, Color color, float amount)
+        {
+            var img = new GameObject("Arc", typeof(RectTransform)).AddComponent<Image>();
+            img.transform.SetParent(parent, false);
+            img.sprite = Icons.Ring(0.09f);
+            img.color = color;
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Radial360;
+            img.fillOrigin = (int)Image.Origin360.Bottom;
+            img.fillClockwise = true;
+            img.fillAmount = amount;
+            img.raycastTarget = false;
+            Ui.Stretch(img.rectTransform, 16, 16, 16, 16);
+            img.rectTransform.localRotation = Quaternion.Euler(0, 0, -45);
+            return img;
+        }
+
+        Image Pedal(string name, Vector2 pos, Vector2 size, Color accent, string icon, string caption, out RectTransform rect, out Text label)
+        {
+            var img = Hud.Card(name, root, Glass);
+            img.pixelsPerUnitMultiplier = 2.2f;
+            rect = img.rectTransform;
+            Ui.Place(rect, new Vector2(1, 0), new Vector2(1, 0), pos, size);
+            var stripe = Ui.Panel("Accent", img.transform, accent, false, 4f);
+            Ui.Place(stripe.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(size.x - 40, 8));
+            var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+            ic.transform.SetParent(img.transform, false);
+            ic.sprite = Icons.Get(icon); ic.color = accent; ic.raycastTarget = false;
+            Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(54, 54));
+            label = Ui.Label("Caption", img.transform, caption, 20, Color.white, true);
+            Ui.Place(label.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(size.x, 26));
+            for (int i = 0; i < 3; i++)
+            {
+                var groove = Ui.Panel("Groove", img.transform, new Color(1, 1, 1, 0.06f), false, 4f);
+                Ui.Place(groove.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 48 + i * 10), new Vector2(size.x - 50, 4));
+            }
+            return img;
+        }
+
+        /// Shows a button above the dial, or hides it with null.
+        public void SetAction(string text, Action pick)
+        {
+            actionPick = pick;
+            action.gameObject.SetActive(text != null);
+            if (text != null && actionText.text != text) actionText.text = text;
+        }
+
+        bool Held(RectTransform r)
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.fingerId == Wheel.Finger) continue;
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
+                if (RectTransformUtility.RectangleContainsScreenPoint(r, t.position, null)) return true;
+            }
+            if (Input.touchCount == 0 && Input.GetMouseButton(0) && RectTransformUtility.RectangleContainsScreenPoint(r, Input.mousePosition, null)) return true;
+            return false;
+        }
+
+        void Update()
+        {
+            bool g = Held(gas), b = Held(brake);
+            if (ShotGas >= 0) { g = ShotGas > 0.5f; b = false; }
+            Gas = Mathf.MoveTowards(Gas, g ? 1 : 0, Time.unscaledDeltaTime * 5);
+            Brake = b ? 1 : 0;
+            Press(gasImg, g);
+            Press(brakeImg, b);
+            lightsBtn.color = LightsOn ? Hud.Gold : Glass;
+        }
+
+        static void Press(Image img, bool down)
+        {
+            var target = down ? Vector3.one * 0.94f : Vector3.one;
+            img.rectTransform.localScale = Vector3.Lerp(img.rectTransform.localScale, target, Time.unscaledDeltaTime * 20);
+            img.color = Color.Lerp(img.color, down ? new Color(0.2f, 0.24f, 0.34f, 0.92f) : Glass, Time.unscaledDeltaTime * 20);
+        }
+
+        string lastPlace;
+
+        /// Updates the dial, fuel, map and place pill from the car.
+        public void Refresh(Car car, string place, Vector3 mapAt, float heading)
+        {
+            float mph = car.Kmh / 1.609f;
+            speedText.text = Mathf.RoundToInt(mph).ToString();
+            float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / 33f);
+            speedArc.fillAmount = Mathf.Lerp(speedArc.fillAmount, 0.75f * t, Time.unscaledDeltaTime * 10);
+            speedArc.color = Color.Lerp(Hud.Mint, Hud.Coral, Mathf.InverseLerp(0.55f, 1f, t));
+            gearText.text = car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";
+            brakeLabel.text = car.Reverse ? "REVERSE" : "BRAKE";
+            fuelText.text = Mathf.CeilToInt(car.Fuel) + "%";
+            fuelText.color = car.Fuel < 15 ? Hud.Coral : Color.white;
+            fuelFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp(car.Fuel / 100f, 0.06f, 1), 1);
+            fuelFill.color = car.Fuel < 15 ? Hud.Coral : Hud.Gold;
+            mapContent.anchoredPosition = -new Vector2(mapAt.x, mapAt.z) * MapScale;
+            mapRotor.localRotation = Quaternion.Euler(0, 0, heading);
+            var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 110;
+            northLabel.anchoredPosition = new Vector2(n.x, n.y - 118);
+            northLabel.anchorMin = northLabel.anchorMax = new Vector2(0.5f, 1);
+            if (place != lastPlace)
+            {
+                lastPlace = place;
+                placeText.text = place;
+                placePill.localScale = Vector3.one * 1.12f;
+            }
+            placePill.localScale = Vector3.Lerp(placePill.localScale, Vector3.one, Time.unscaledDeltaTime * 6);
+        }
+    }
+}

@@ -31,6 +31,12 @@ namespace PocketPet
                 "heart" => (x, y) => Heart(x, y),
                 "check" => (x, y) => Mathf.Min(Rot(x + 0.22f, y + 0.08f, -45, (a, b) => Box(a, b, 0, 0, 0.07f, 0.24f, 0.03f)), Rot(x - 0.12f, y, 40, (a, b) => Box(a, b, 0, 0, 0.07f, 0.46f, 0.03f))),
                 "shirt" => (x, y) => Mathf.Min(Box(x, y, 0, -0.1f, 0.34f, 0.5f, 0.06f), Mathf.Min(Rot(x + 0.32f, y - 0.25f, -35, (a, b) => Box(a, b, 0, 0, 0.12f, 0.22f, 0.04f)), Rot(x - 0.32f, y - 0.25f, 35, (a, b) => Box(a, b, 0, 0, 0.12f, 0.22f, 0.04f)))),
+                "fuel" => (x, y) => Mathf.Min(Mathf.Max(Box(x, y, -0.12f, -0.04f, 0.28f, 0.5f, 0.07f), -Box(x, y, -0.12f, 0.2f, 0.16f, 0.12f, 0.03f)), Mathf.Min(Box(x, y, 0.32f, -0.02f, 0.05f, 0.32f, 0.03f), Rot(x - 0.24f, y - 0.36f, -40, (a, b) => Box(a, b, 0, 0, 0.05f, 0.14f, 0.03f)))),
+                "horn" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, -0.4f, 0, 0.1f, 0.16f, 0.03f), Mathf.Max(Tri(-x, y, 0.05f, 0.42f), x - 0.18f)), Mathf.Min(Mathf.Max(Mathf.Abs(Circle(x, y, 0.0f, 0, 0.42f)) - 0.05f, 0.3f - x), Mathf.Max(Mathf.Abs(Circle(x, y, 0.0f, 0, 0.66f)) - 0.05f, 0.46f - x))),
+                "lights" => (x, y) => Mathf.Min(Mathf.Max(Circle(x, y, -0.22f, 0, 0.4f), -(x + 0.22f)), Mathf.Min(Box(x, y, 0.5f, 0.28f, 0.16f, 0.05f, 0.03f), Mathf.Min(Box(x, y, 0.5f, 0, 0.16f, 0.05f, 0.03f), Box(x, y, 0.5f, -0.28f, 0.16f, 0.05f, 0.03f)))),
+                "door" => (x, y) => Mathf.Min(Mathf.Max(Box(x, y, -0.2f, 0, 0.32f, 0.55f, 0.05f), -Box(x, y, -0.2f, 0, 0.21f, 0.44f, 0.02f)), Mathf.Min(Box(x, y, 0.22f, 0, 0.3f, 0.065f, 0.03f), Chevron((x - 0.46f) * 1.2f, y * 1.2f) / 1.2f)),
+                "car" => CarShape,
+                "up" => (x, y) => Rot(x, y, 90, (a, b) => Mathf.Min(Chevron(a + 0.2f, b), Chevron(a - 0.22f, b))),
                 _ => (x, y) => Circle(x, y, 0, 0, 0.4f),
             };
             var tex = new Texture2D(S, S, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
@@ -48,6 +54,36 @@ namespace PocketPet
             s = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100);
             cache[name] = s;
             return s;
+        }
+
+        /// A thin ring for dials and frames, drawn large so it stays sharp.
+        public static Sprite Ring(float thickness)
+        {
+            string key = "ring" + thickness;
+            if (cache.TryGetValue(key, out var found)) return found;
+            const int R = 256;
+            var tex = new Texture2D(R, R, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[R * R];
+            for (int j = 0; j < R; j++)
+                for (int i = 0; i < R; i++)
+                {
+                    float x = (i + 0.5f) / R * 2 - 1, y = (j + 0.5f) / R * 2 - 1;
+                    float d = Mathf.Abs(Mathf.Sqrt(x * x + y * y) - (1 - thickness / 2 - 0.01f)) - thickness / 2;
+                    px[j * R + i] = new Color(1, 1, 1, Mathf.Clamp01(0.5f - d / (2.2f / R)));
+                }
+            tex.SetPixels(px);
+            tex.Apply(true);
+            var s = Sprite.Create(tex, new Rect(0, 0, R, R), new Vector2(0.5f, 0.5f), 100);
+            cache[key] = s;
+            return s;
+        }
+
+        static float CarShape(float x, float y)
+        {
+            float body = Mathf.Min(Box(x, y, 0, -0.06f, 0.62f, 0.2f, 0.1f), Box(x, y, -0.06f, 0.2f, 0.34f, 0.18f, 0.12f));
+            float wells = Mathf.Min(Circle(x, y, -0.34f, -0.28f, 0.17f), Circle(x, y, 0.34f, -0.28f, 0.17f));
+            float wheels = Mathf.Min(Circle(x, y, -0.34f, -0.28f, 0.12f), Circle(x, y, 0.34f, -0.28f, 0.12f));
+            return Mathf.Min(Mathf.Max(body, -wells), wheels);
         }
 
         static float Circle(float x, float y, float cx, float cy, float r) => Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r;

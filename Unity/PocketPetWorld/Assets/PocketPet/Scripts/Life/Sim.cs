@@ -94,14 +94,53 @@ namespace PocketPet
 
         public void Drive(Vector3 dir) => driveInput = dir;
 
+        static readonly Vector3[] Gates = { new Vector3(5.5f, 0, -7.8f), new Vector3(18.8f, 0, -7.8f) };
+
+        /// Inside the home grid, walk around walls; out in town, walk straight along the
+        /// street, going in and out through the front walk or the driveway.
         void PathTo(Vector3 target)
         {
             path.Clear();
-            var cells = home.Grid.FindPath(HouseGrid.ToCell(transform.position), HouseGrid.ToCell(target));
-            for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
-            if (path.Count > 0) path[path.Count - 1] = new Vector3(target.x, 0, target.z);
-            else if ((target - transform.position).magnitude < 1.5f) path.Add(new Vector3(target.x, 0, target.z));
+            var g = home.Grid;
+            var from = HouseGrid.ToCell(transform.position);
+            var to = HouseGrid.ToCell(target);
+            bool fromIn = !InTown(transform.position), toIn = !InTown(target);
+            var flat = new Vector3(target.x, 0, target.z);
+            if (fromIn && toIn) { GridPath(from, to, flat); return; }
+            if (fromIn)
+            {
+                var gate = Nearest(flat);
+                GridPath(from, HouseGrid.ToCell(gate), gate);
+                path.Add(flat);
+                return;
+            }
+            if (toIn)
+            {
+                var gate = Nearest(transform.position);
+                path.Add(gate);
+                var cells = g.FindPath(HouseGrid.ToCell(gate), to);
+                for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
+                path.Add(flat);
+                return;
+            }
+            path.Add(flat);
         }
+
+        /// Past the front sidewalk or outside the home grid, you are out in town.
+        public bool InTown(Vector3 p) => !home.Grid.InBounds(HouseGrid.ToCell(p)) || p.z < -8.7f;
+
+        static Vector3 Nearest(Vector3 p) => (Gates[0] - p).sqrMagnitude < (Gates[1] - p).sqrMagnitude ? Gates[0] : Gates[1];
+
+        void GridPath(Vector2Int from, Vector2Int to, Vector3 target)
+        {
+            var cells = home.Grid.FindPath(from, to);
+            int start = path.Count;
+            for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
+            if (path.Count > start) path[path.Count - 1] = target;
+            else if ((target - transform.position).magnitude < 1.5f) path.Add(target);
+        }
+
+        public void Place(Vector3 at, float yaw) { path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
         public bool Moving => path.Count > 0 || driveInput.sqrMagnitude > 0.01f;
 
@@ -251,7 +290,19 @@ namespace PocketPet
                 var next = transform.position + step;
                 var from = HouseGrid.ToCell(transform.position);
                 var to = HouseGrid.ToCell(next + driveInput.normalized * 0.25f);
-                if (to != from && (!home.Grid.Walkable(to) || home.Grid.HasWall(from, to)))
+                bool inGrid = !InTown(next);
+                if (!inGrid && Town.I != null)
+                {
+                    // Out in town: slide along anything solid.
+                    if (!Town.I.Walkable(next + driveInput.normalized * 0.25f))
+                    {
+                        var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
+                        step = Vector3.zero;
+                        if (Town.I.Walkable(transform.position + sx * 2)) step += sx;
+                        if (Town.I.Walkable(transform.position + sz * 2)) step += sz;
+                    }
+                }
+                else if (to != from && (!home.Grid.Walkable(to) || home.Grid.HasWall(from, to)))
                 {
                     // Slide along walls instead of stopping dead.
                     var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
