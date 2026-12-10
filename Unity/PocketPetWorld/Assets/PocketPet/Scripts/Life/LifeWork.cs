@@ -212,7 +212,7 @@ namespace PocketPet
             You.Place(TowerStand, 180);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Bounds = new Rect(-112, -136, 262, 156);
-            Rig.Focus = TowerStand; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 14;
+            Rig.Focus = TowerStand; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 22;
             Rig.FollowTarget = You.transform;
             Rig.Snap();
             workCard.gameObject.SetActive(false);
@@ -243,7 +243,7 @@ namespace PocketPet
             string oldTitle = JobTitle;
             if (promoted) { Save.careerLevel++; Save.daysAtLevel = 0; Save.perf = 60; }
             LeaveOffice();
-            if (pay > 0) Earn(pay, "Workday pay");
+            if (pay > 0) Save.money += pay;   // the summary shows the pay, so no toast on top of it
             DaySummary(hours, pay, done, total, delta, promoted, oldTitle, early);
         }
 
@@ -254,7 +254,7 @@ namespace PocketPet
             {
                 hours.ToString("0.#") + " hours  ·  $" + pay + " pay",
                 "Tasks done: " + done + " of " + total,
-                "Performance: " + Mathf.RoundToInt(Save.perf) + "/100  (" + (delta >= 0 ? "+" : "") + delta.ToString("0.#") + " today)",
+                promoted ? "New role, fresh start: performance is 60/100" : "Performance: " + Mathf.RoundToInt(Save.perf) + "/100  (" + (delta >= 0 ? "+" : "") + delta.ToString("0.#") + " today)",
             };
             if (promoted) lines.Insert(0, oldTitle + "  →  " + JobTitle + ", now $" + PayRate + " an hour");
             else lines.Add(Save.perf >= 80 ? "One more strong day and you're up for promotion." : "Keep performance above 80 for 2 days to get promoted.");
@@ -417,11 +417,11 @@ namespace PocketPet
                 var name = Ui.Label("Name", card.transform, c.Name, 28, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty), new Vector2(w - 30, 36));
                 var place = Ui.Label("Place", card.transform, c.Place, 17, Hud.Gold, true, TextAnchor.UpperLeft);
-                Ui.Place(place.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 38), new Vector2(w - 30, 24));
+                Ui.Place(place.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 38), new Vector2(w - 30, 48));
                 if (!small)
                 {
                     var blurb = Ui.Label("Blurb", card.transform, c.Blurb + "\n\nStarts at $" + c.Pay[0] + " an hour.", 19, Hud.Muted, false, TextAnchor.UpperLeft);
-                    Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 72), new Vector2(w - 32, 170));
+                    Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 96), new Vector2(w - 32, 170));
                 }
                 var career = c;
                 var b = Hud.Pill(card.transform, c.Open ? "Apply" : "Coming soon", c.Open ? Hud.Mint : new Color(1, 1, 1, 0.1f), c.Open ? Hud.Ink : Hud.Muted, 22, () => { if (career.Open) Hire(career); });
