@@ -63,8 +63,8 @@ namespace PocketPet
 
             // Speedometer, bottom center.
             var dial = Hud.Card("Speedometer", root, Glass);
-            dial.sprite = Ui.Circle;
-            Ui.Place(dial.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 16), new Vector2(250, 250));
+            dial.sprite = Ui.Circle; dial.type = Image.Type.Simple;
+            Ui.Place(dial.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 14), new Vector2(228, 228));
             var track = Arc(dial.transform, new Color(1, 1, 1, 0.13f), 0.75f);
             speedArc = Arc(dial.transform, Hud.Mint, 0);
             for (int i = 0; i <= 8; i++)
@@ -76,9 +76,9 @@ namespace PocketPet
                 tr.sizeDelta = new Vector2(3, i % 2 == 0 ? 14 : 8);
                 float ang = 225 - i / 8f * 270;
                 tr.localRotation = Quaternion.Euler(0, 0, ang - 90);
-                tr.anchoredPosition = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)) * 92;
+                tr.anchoredPosition = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)) * 82;
             }
-            speedText = Ui.Label("Speed", dial.transform, "0", 76, Color.white, true);
+            speedText = Ui.Label("Speed", dial.transform, "0", 70, Color.white, true);
             Ui.Place(speedText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 14), new Vector2(200, 90));
             var unit = Ui.Label("Unit", dial.transform, "MPH", 18, Hud.Muted, true);
             Ui.Place(unit.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -36), new Vector2(120, 24));
@@ -105,6 +105,7 @@ namespace PocketPet
 
             // Minimap, under the clock.
             var frame = Ui.Panel("Minimap", root, Shapes.Hex("#6E9C66"), true);
+            frame.type = Image.Type.Simple;
             Ui.Shadow(frame, 0.3f, 6);
             Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -152), new Vector2(236, 236));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -124,9 +125,11 @@ namespace PocketPet
             foreach (var (at, color, label) in town.Pins)
             {
                 var dot = Ui.Panel("Pin", mapContent, color, true);
+                dot.type = Image.Type.Simple;
                 dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at * MapScale, new Vector2(16, 16));
+                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at * MapScale, new Vector2(13, 13));
                 var rim = Ui.Panel("Rim", dot.transform, Color.white, true);
+                rim.type = Image.Type.Simple;
                 Ui.Stretch(rim.rectTransform, -3, -3, -3, -3);
                 rim.transform.SetAsFirstSibling();
                 rim.raycastTarget = false;
@@ -156,7 +159,7 @@ namespace PocketPet
 
             // A context action (fill up, call a tow...).
             action = Hud.Pill(root, "Fill up", Hud.Mint, Hud.Ink, 28, () => actionPick?.Invoke());
-            Ui.Place((RectTransform)action.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 290), new Vector2(380, 76));
+            Ui.Place((RectTransform)action.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 268), new Vector2(380, 76));
             Ui.Shadow((Graphic)action.targetGraphic, 0.3f, 6);
             actionText = action.GetComponentInChildren<Text>();
             action.gameObject.SetActive(false);

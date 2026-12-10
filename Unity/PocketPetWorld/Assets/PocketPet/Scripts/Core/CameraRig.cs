@@ -189,11 +189,11 @@ namespace PocketPet
             chaseDist = Mathf.Lerp(chaseDist, 7.6f + Mathf.Abs(ChaseSpeed) * 0.12f, dt * 2);
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch, 4, 45), chaseYaw + Yaw, 0);
             var focus = Walker.position + Vector3.up * 1.4f;
-            var position = focus - rotation * Vector3.forward * chaseDist + Vector3.up * 0.6f;
+            var position = focus - rotation * Vector3.forward * chaseDist + Vector3.up * 1.4f;
             if (position.y < 0.6f) position.y = 0.6f;
             Cam.nearClipPlane = 0.2f;
             Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 12));
-            Cam.transform.rotation = Quaternion.LookRotation(focus + Walker.forward * 2.5f - Cam.transform.position);
+            Cam.transform.rotation = Quaternion.LookRotation(Walker.position + Vector3.up * 0.2f + Walker.forward * 1.2f - Cam.transform.position);
             Focus = focusSmooth = Walker.position;
         }
 

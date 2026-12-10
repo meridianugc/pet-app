@@ -111,8 +111,8 @@ namespace PocketPet
             var b = Catalog.LocalBounds(car.transform, car.Body);
             float top = b.max.y;
             var red = Shapes.Mat(Shapes.Hex("#E0303E"), 0.6f);
-            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(b.size.x + 0.08f, top + 0.06f, 0.3f), red, "Ribbon", false, 0.04f);
-            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(0.3f, top + 0.06f, b.size.z + 0.08f), red, "Ribbon", false, 0.04f);
+            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(b.size.x + 0.05f, top + 0.04f, 0.18f), red, "Ribbon", false, 0.03f);
+            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(0.18f, top + 0.04f, b.size.z + 0.05f), red, "Ribbon", false, 0.03f);
             var l = Shapes.Pill(g, new Vector3(-0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
             l.transform.localRotation = Quaternion.Euler(0, 0, 55);
             var r = Shapes.Pill(g, new Vector3(0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
@@ -361,13 +361,13 @@ namespace PocketPet
             // 24 Parked at Row Motors.
             PutCar(new Vector3(121, 0, -45), 180);
             ExitCar();
-            Cam(new Vector3(129, 0, -41), 300, 36, 22f);
+            Cam(new Vector3(127, 0, -44), 110, 40, 20f);
             yield return snap("24-auto-row", 3f);
             // 25 The crossing at Main and Oak.
-            Cam(new Vector3(40, 0, -62), 35, 34, 19f);
+            Cam(new Vector3(40, 0, -62), 35, 56, 24f);
             yield return snap("25-crossing", 2.5f);
             // 26 Maple Park.
-            Cam(new Vector3(-78, 0, -60), 20, 44, 28f);
+            Cam(new Vector3(-74, 0, -56), 230, 40, 30f);
             yield return snap("26-park", 2.5f);
             Dash.ShotGas = -1;
         }
