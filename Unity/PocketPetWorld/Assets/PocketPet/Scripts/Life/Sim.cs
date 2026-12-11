@@ -141,6 +141,42 @@ namespace PocketPet
             for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
             if (path.Count > start) path[path.Count - 1] = target;
             else if ((target - transform.position).magnitude < 1.5f) path.Add(target);
+            // Pull the path straight: skip cell centers whenever the next point is in clear view,
+            // so your sim walks in smooth lines instead of zig-zagging cell to cell.
+            var at = start == 0 ? Flat(transform.position) : path[start - 1];
+            int k = start;
+            while (k < path.Count - 1)
+            {
+                if (Clear(at, path[k + 1])) path.RemoveAt(k);
+                else { at = path[k]; k++; }
+            }
+        }
+
+        /// True when a straight walk from a to b stays on open floor and crosses no wall.
+        bool Clear(Vector3 a, Vector3 b)
+        {
+            var g = Grid;
+            var d = b - a; d.y = 0;
+            int n = Mathf.CeilToInt(d.magnitude / 0.1f);
+            var side = Vector3.Cross(Vector3.up, d.normalized) * 0.22f;   // keep shoulders off corners
+            foreach (var off in new[] { Vector3.zero, side, -side })
+            {
+                var prev = HouseGrid.ToCell(a + off);
+                for (int i = 1; i <= n; i++)
+                {
+                    var c = HouseGrid.ToCell(a + off + d * (i / (float)n));
+                    if (c == prev) continue;
+                    if (!g.Walkable(c) && c != HouseGrid.ToCell(b)) return false;
+                    if (c.x != prev.x && c.y != prev.y)
+                    {
+                        var c1 = new Vector2Int(c.x, prev.y); var c2 = new Vector2Int(prev.x, c.y);
+                        if (!g.Walkable(c1) || !g.Walkable(c2) || g.HasWall(prev, c1) || g.HasWall(c1, c) || g.HasWall(prev, c2) || g.HasWall(c2, c)) return false;
+                    }
+                    else if (g.HasWall(prev, c)) return false;
+                    prev = c;
+                }
+            }
+            return true;
         }
 
         public void Place(Vector3 at, float yaw) { path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
@@ -323,11 +359,14 @@ namespace PocketPet
                 var target = path[0];
                 var d = target - transform.position; d.y = 0;
                 float move = speed * Time.deltaTime;
-                if (d.magnitude <= move) { transform.position = new Vector3(target.x, 0, target.z); path.RemoveAt(0); }
+                if (d.magnitude <= move) { transform.position = new Vector3(target.x, 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
-                if (d.sqrMagnitude > 0.0001f) Turn(Quaternion.LookRotation(d).eulerAngles.y, 10);
+                if (d.sqrMagnitude > 0.0001f) Turn(Quaternion.LookRotation(d).eulerAngles.y, 7);
             }
-            bool walking = step.sqrMagnitude > 0.000001f;
+            // Stay in the walk cycle through one-frame pauses (waypoints, wall slides), so the
+            // clip doesn't snap back to its first frame and jerk the body sideways.
+            if (step.sqrMagnitude > 0.000001f) stillFor = 0; else stillFor += Time.deltaTime;
+            bool walking = stillFor < 0.12f && (path.Count > 0 || driveInput.sqrMagnitude > 0.01f || step.sqrMagnitude > 0.000001f);
             string carry = Current != null && Current.Act.Prop == "plate" ? "walk_carry" : null;
             if (!Sitting && !Lying)
             {
@@ -342,6 +381,7 @@ namespace PocketPet
         }
 
         public bool Run;
+        float stillFor = 1;
 
         void Footstep()
         {

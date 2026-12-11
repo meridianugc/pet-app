@@ -59,6 +59,7 @@ namespace PocketPet
         {
             Dragged = false;
             if (Mode != View.Overview) { HandleLook(); return; }
+            if (IgnoreFinger != -99) { dragging = false; return; }   // a thumb is on the walk stick
             if (Input.touchCount >= 2)
             {
                 var a = Input.GetTouch(0);
@@ -163,7 +164,7 @@ namespace PocketPet
             if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
             if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
             if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
-            if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 2.5f);
+            if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 4f);
             float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 8);
             focusSmooth = Vector3.Lerp(focusSmooth, Focus, k);
             yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);

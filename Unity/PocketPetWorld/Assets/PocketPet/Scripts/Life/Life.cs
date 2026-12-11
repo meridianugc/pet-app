@@ -71,17 +71,7 @@ namespace PocketPet
             Hud.FindPressed += () => { Rig.FollowTarget = You.transform; Rig.Distance = 9; };
             Hud.CancelPressed += i => You.Cancel(i);
             Hud.RunToggled += on => You.Run = on;
-            Hud.WalkToggled += on =>
-            {
-                You.Driving = on;
-                You.Drive(Vector3.zero);
-                Rig.Walker = You.transform;
-                Rig.WalkerHeight = 1.0f;
-                Rig.Mode = on ? CameraRig.View.Behind : CameraRig.View.Overview;
-                Home.Watch = on ? You.transform : null;
-                if (on) { Rig.Yaw = You.transform.eulerAngles.y; Rig.LookPitch = 16; }
-                else { Rig.FollowTarget = You.transform; Rig.Distance = 10; Rig.Pitch = 52; }
-            };
+            You.Driving = true;   // the thumbstick is always live on foot
             You.Started += OnStarted;
             You.Finished += j => { if (j.Thing == Mochi.Spot) Mochi.Release(); };
             SetSpeed(1);
@@ -136,9 +126,10 @@ namespace PocketPet
             Autonomy();
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
 
-            if (Hud.Walking)
+            if (Hud.Walking && !InCar)
             {
                 var v = Hud.Stick.Value;
+                if (v.sqrMagnitude > 0.01f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
                 var yaw = Quaternion.Euler(0, Rig.Yaw, 0);
                 You.Drive(yaw * new Vector3(v.x, 0, v.y));
                 Rig.IgnoreFinger = Hud.Stick.Finger;
@@ -222,7 +213,6 @@ namespace PocketPet
                 var t = h.collider.GetComponentInParent<Thing>();
                 if (t != null && t.Acts.Exists(a => !a.Hidden)) { OpenThingMenu(t, screen); return; }
             }
-            if (Hud.Walking) return;
             var ground = new Plane(Vector3.up, Vector3.zero);
             if (ground.Raycast(ray, out float d))
             {
@@ -368,7 +358,8 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (InCar || You.Current != null || You.Moving || Hud.Walking || You.IdleTime < 9 || Speed == 0) return;
+            if (InCar || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
+            if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
             if (!AtWork && You.InTown(You.transform.position)) return;
@@ -688,9 +679,8 @@ namespace PocketPet
             You.ResetAll();
             Save.minute = 16 * 60;
             Put(new Vector3(3, 0, 2), 30);
-            Hud.SetWalking(true);
+            Cam(new Vector3(3, 0, 2), 30, 50, 10f);
             yield return Snap("15-walk-view", 3f);
-            Hud.SetWalking(false);
             // 15 Shower and a low-need thought.
             Save[Need.Hygiene] = 12;
             Put(new Vector3(7.6f, 0, 8.4f), 30);

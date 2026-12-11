@@ -47,12 +47,13 @@ namespace PocketPet
         RectTransform modal;
         public Joystick Stick { get; private set; }
         RectTransform walkUi;
-        Image walkButton, runButton;
-        public bool Walking { get; private set; }
+        Image runButton;
+        /// The thumbstick is always there on foot; it only hides while you drive.
+        public bool Walking => !DrivingUi;
 
         public event Action<int> SpeedPicked;
         public event Action PhonePressed, SkillsPressed, FindPressed;
-        public event Action<bool> WalkToggled, RunToggled;
+        public event Action<bool> RunToggled;
         public event Action<int> CancelPressed;
 
         public static Hud Build(Transform parent, Life life, Camera cam)
@@ -157,9 +158,8 @@ namespace PocketPet
         public void SetDriving(bool on)
         {
             DrivingUi = on;
-            if (on && Walking) SetWalking(false);
             foreach (var g in homeUi) g.SetActive(!on);
-            if (!on) needsPanel.gameObject.SetActive(!Walking);
+            walkUi.gameObject.SetActive(!on);
         }
 
         void BuildAll()
@@ -213,24 +213,24 @@ namespace PocketPet
             // Needs, bottom left.
             var needs = Card("Needs", safe, Glass);
             needsPanel = needs.rectTransform;
-            Ui.Place(needsPanel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(22, 20), new Vector2(560, 236));
+            Ui.Place(needsPanel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(240, 20), new Vector2(452, 236));
             var title = Ui.Label("Title", needs.transform, "NEEDS", 18, Muted, true, TextAnchor.UpperLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -14), new Vector2(200, 24));
-            moodFill = Bar(needs.transform, new Vector2(300, -20), new Vector2(236, 12), Mint, out _);
+            moodFill = Bar(needs.transform, new Vector2(236, -20), new Vector2(192, 12), Mint, out _);
             var moodWord = Ui.Label("MoodWord", needs.transform, "MOOD", 16, Muted, true, TextAnchor.MiddleRight);
-            Ui.Place(moodWord.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(194, -12), new Vector2(96, 28));
+            Ui.Place(moodWord.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(130, -12), new Vector2(96, 28));
             for (int i = 0; i < 6; i++)
             {
                 int col = i % 2, row = i / 2;
-                float x = 24 + col * 270, y = -56 - row * 60;
+                float x = 24 + col * 212, y = -56 - row * 60;
                 var l = Ui.Label("Need", needs.transform, Needs.Names[i], 21, Text, true, TextAnchor.UpperLeft);
-                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, y), new Vector2(240, 28));
-                needFills[i] = Bar(needs.transform, new Vector2(x, y - 30), new Vector2(240, 16), Mint, out _);
+                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, y), new Vector2(192, 28));
+                needFills[i] = Bar(needs.transform, new Vector2(x, y - 30), new Vector2(192, 16), Mint, out _);
             }
 
             // Action queue, bottom center.
             queueRow = Ui.Rect("Queue", safe);
-            Ui.Place(queueRow, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(230, 22), new Vector2(760, 84));
+            Ui.Place(queueRow, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(290, 22), new Vector2(760, 84));
             for (int i = 0; i < 4; i++)
             {
                 int index = i;
@@ -267,20 +267,17 @@ namespace PocketPet
             Ui.Place(skillImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 24), new Vector2(96, 96));
             RoundButton(safe, "find", Glass, Color.white, 96, () => FindPressed?.Invoke(), out var findImg);
             Ui.Place(findImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 136), new Vector2(96, 96));
-            RoundButton(safe, "walk", Glass, Color.white, 96, () => SetWalking(!Walking), out walkButton);
-            Ui.Place(walkButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 136), new Vector2(96, 96));
-            homeUi.AddRange(new[] { phoneImg.gameObject, skillImg.gameObject, findImg.gameObject, walkButton.gameObject, needsPanel.gameObject, queueRow.gameObject });
-            AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Find me"); AddCaption(walkButton.transform, "Walk");
+            homeUi.AddRange(new[] { phoneImg.gameObject, skillImg.gameObject, findImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
+            AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Find me");
 
             // Joystick mode.
             walkUi = Ui.Rect("Walk", safe);
             Ui.Stretch(walkUi);
             Stick = Joystick.Build(walkUi);
-            Ui.Place((RectTransform)Stick.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(60, 60), new Vector2(210, 210));
+            Ui.Place((RectTransform)Stick.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 30), new Vector2(196, 196));
             RoundButton(walkUi, "run", Glass, Color.white, 96, () => { running = !running; runButton.color = running ? Mint : Glass; RunToggled?.Invoke(running); }, out runButton);
-            Ui.Place(runButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 224, 24), new Vector2(96, 96));
+            Ui.Place(runButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 136), new Vector2(96, 96));
             AddCaption(runButton.transform, "Run");
-            walkUi.gameObject.SetActive(false);
 
             // Bubble.
             var bub = Ui.Panel("Bubble", Root, GlassLight, false, 1.2f);
@@ -318,15 +315,6 @@ namespace PocketPet
             sh.effectColor = new Color(0, 0, 0, 0.6f);
             sh.effectDistance = new Vector2(0, -2);
             ((RectTransform)t.Find("Icon")).anchoredPosition = new Vector2(0, 6);
-        }
-
-        public void SetWalking(bool on)
-        {
-            Walking = on;
-            walkUi.gameObject.SetActive(on);
-            needsPanel.gameObject.SetActive(!on);
-            walkButton.color = on ? Mint : Glass;
-            WalkToggled?.Invoke(on);
         }
 
         public bool OverUi(Vector2 screen)
