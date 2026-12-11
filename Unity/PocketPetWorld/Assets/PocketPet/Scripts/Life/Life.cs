@@ -68,6 +68,7 @@ namespace PocketPet
             SetUpPeople();
             SetUpCars();
             SetUpGigs();
+            SetUpRooms();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -707,6 +708,7 @@ namespace PocketPet
             yield return CarShots((n, w) => Snap(n, w));
             yield return JobShots((n, w) => Snap(n, w));
             yield return GigShots((n, w) => Snap(n, w));
+            yield return RoomShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

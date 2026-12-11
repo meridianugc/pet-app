@@ -6,7 +6,7 @@ namespace PocketPet
     /// Your home on Maple Lane: five furnished rooms with painted walls that drop down
     /// when the camera looks in, a front yard with a mailbox and driveway, a fenced
     /// backyard for Mochi, and the street with the neighbors' houses across it.
-    public class Home : MonoBehaviour
+    public partial class Home : MonoBehaviour
     {
         public HouseGrid Grid { get; private set; }
         public readonly List<Thing> Things = new List<Thing>();
@@ -31,6 +31,7 @@ namespace PocketPet
         readonly HashSet<long> windows = new HashSet<long>();
         readonly Dictionary<Vector2Int, int> roomAt = new Dictionary<Vector2Int, int>();
         Transform wallRoot, stuff, outside;
+        List<Vector2Int> blockLog;   // while building an add-on room, the tiles its furniture blocks
 
         public static Home Build(Transform parent)
         {
@@ -123,7 +124,7 @@ namespace PocketPet
 
         void BuildWalls()
         {
-            for (int x = -1; x <= 14; x++)
+            for (int x = -6; x <= 20; x++)
                 for (int z = -1; z <= 10; z++)
                 {
                     var c = new Vector2Int(x, z);
@@ -255,7 +256,7 @@ namespace PocketPet
                 {
                     var c = new Vector2Int(x, z);
                     var local = Quaternion.Inverse(rot) * (HouseGrid.ToWorld(c) - new Vector3(at.x, 0, at.z));
-                    if (Mathf.Abs(local.x) < size.x / 2 + 0.15f && Mathf.Abs(local.z) < size.z / 2 + 0.15f) Grid.Block(c);
+                    if (Mathf.Abs(local.x) < size.x / 2 + 0.15f && Mathf.Abs(local.z) < size.z / 2 + 0.15f) { Grid.Block(c); blockLog?.Add(c); }
                 }
         }
 
@@ -569,6 +570,11 @@ namespace PocketPet
                 for (int z = 18; z < Grid.MinZ + Grid.Depth; z++) Grid.Block(new Vector2Int(x, z));
                 for (int z = Grid.MinZ; z < -9; z++) Grid.Block(new Vector2Int(x, z));
             }
+            FenceWalls();
+        }
+
+        void FenceWalls()
+        {
             for (int z = 10; z < 18; z++) { Grid.SetWall(new Vector2Int(-1, z), new Vector2Int(0, z), true); Grid.SetWall(new Vector2Int(14, z), new Vector2Int(15, z), true); }
             for (int x = 0; x < 14; x++) Grid.SetWall(new Vector2Int(x, 17), new Vector2Int(x, 18), true);
         }

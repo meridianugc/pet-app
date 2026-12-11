@@ -80,6 +80,7 @@ namespace PocketPet
         public float heat;
         public int dealSales, busts;
         public int[] dealStock = new int[3];
+        public int[] wings = { -1, -1, -1, -1 };   // add-on room kind on each lot, -1 = empty lot
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -99,6 +100,7 @@ namespace PocketPet
                         if (s.bedGrowth == null || s.bedGrowth.Length < 4) s.bedGrowth = new float[4];
                         if (s.bedWatered == null || s.bedWatered.Length < 4) s.bedWatered = new[] { -1, -1, -1, -1 };
                         if (s.dealStock == null || s.dealStock.Length < 3) s.dealStock = new int[3];
+                        if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
                         return s;
                     }
