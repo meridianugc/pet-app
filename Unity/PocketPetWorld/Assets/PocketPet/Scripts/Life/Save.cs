@@ -53,6 +53,10 @@ namespace PocketPet
         public bool lotOwned, salonOwned;
         public int hustleToday, hustleDay = -1, hustleTotal, usedSeed = 1;
         public List<string> tasksDone = new List<string>();
+        // People.
+        public List<Bond> bonds = new List<Bond>();
+        public int visitDay = -1, visitAt = -1;
+        public string visitWho = "";
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
