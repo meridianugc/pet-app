@@ -58,6 +58,8 @@ namespace PocketPet
             RefreshCarActs();
             PlaceCarThing();
             if (!Save.carClaimed) bow = Bow(MyCar);
+            ApplyMods(MyCar);
+            MyCar.Spec = MySpec();
         }
 
         static void Buzz()
@@ -194,6 +196,7 @@ namespace PocketPet
             SaveCar();
             PlaceCarThing();
             Sfx("ui_close_002", 0.5f);
+            if (testing) { AfterExitCar(); return; }
             var p = t.position;
             if (Town.OnRoad(p) && !Town.Parked(p))
             {
