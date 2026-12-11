@@ -36,6 +36,7 @@ namespace PocketPet
                 "lights" => (x, y) => Mathf.Min(Mathf.Max(Circle(x, y, -0.22f, 0, 0.4f), -(x + 0.22f)), Mathf.Min(Box(x, y, 0.5f, 0.28f, 0.16f, 0.05f, 0.03f), Mathf.Min(Box(x, y, 0.5f, 0, 0.16f, 0.05f, 0.03f), Box(x, y, 0.5f, -0.28f, 0.16f, 0.05f, 0.03f)))),
                 "door" => (x, y) => Mathf.Min(Mathf.Max(Box(x, y, -0.2f, 0, 0.32f, 0.55f, 0.05f), -Box(x, y, -0.2f, 0, 0.21f, 0.44f, 0.02f)), Mathf.Min(Box(x, y, 0.22f, 0, 0.3f, 0.065f, 0.03f), Chevron((x - 0.46f) * 1.2f, y * 1.2f) / 1.2f)),
                 "car" => CarShape,
+                "cup" => (x, y) => Mathf.Min(Box(x, y, 0, -0.06f, 0.26f, 0.42f, 0.1f), Box(x, y, 0, 0.4f, 0.34f, 0.06f, 0.03f)),
                 "up" => (x, y) => Rot(x, y, 90, (a, b) => Mathf.Min(Chevron(a + 0.2f, b), Chevron(a - 0.22f, b))),
                 _ => (x, y) => Circle(x, y, 0, 0, 0.4f),
             };

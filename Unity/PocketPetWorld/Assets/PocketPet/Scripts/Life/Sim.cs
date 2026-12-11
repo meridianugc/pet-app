@@ -395,11 +395,17 @@ namespace PocketPet
         void Hold(string what)
         {
             RemoveProp();
-            prop = new GameObject("Prop " + what);
+            prop = MakeProp(Look.Hand, what);
+        }
+
+        /// Builds a small prop in a hand: a plate, mug, phone, cup of lemonade, wrench...
+        public static GameObject MakeProp(Transform hand, string what)
+        {
+            var prop = new GameObject("Prop " + what);
             var t = prop.transform;
-            t.SetParent(Look.Hand, false);
+            t.SetParent(hand, false);
             // The hand bone is scaled with the model, so undo that to keep props in meters.
-            var ls = Look.Hand.lossyScale;
+            var ls = hand.lossyScale;
             t.localScale = new Vector3(1 / Mathf.Max(ls.x, 1e-3f), 1 / Mathf.Max(ls.y, 1e-3f), 1 / Mathf.Max(ls.z, 1e-3f));
             t.localPosition = Vector3.zero;
             var inner = new GameObject("Shape").transform;
@@ -435,7 +441,20 @@ namespace PocketPet
                 case "ball":
                     Shapes.Ball(inner, Vector3.zero, 0.09f, Shapes.Mat(Shapes.Hex("#C8E04A"), 0.2f), "Ball");
                     break;
+                case "cup":
+                    Shapes.Cylinder(inner, Vector3.zero, new Vector3(0.075f, 0.065f, 0.075f), Shapes.Mat(Shapes.Hex("#FFF4C2"), 0.5f), "Cup");
+                    Shapes.Cylinder(inner, new Vector3(0, 0.06f, 0), new Vector3(0.068f, 0.004f, 0.068f), Shapes.Mat(Shapes.Hex("#F7D84A"), 0.8f), "Lemonade");
+                    Shapes.Cylinder(inner, new Vector3(0.015f, 0.1f, 0), new Vector3(0.008f, 0.06f, 0.008f), Shapes.Mat(Shapes.Hex("#E0453A"), 0.4f), "Straw");
+                    break;
+                case "wrench":
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.025f, 0.2f, 0.012f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Wrench", false, 0.005f);
+                    Shapes.RoundedBox(inner, new Vector3(0, 0.1f, 0), new Vector3(0.05f, 0.03f, 0.014f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Jaw", false, 0.005f);
+                    break;
+                case "leash":
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.04f, 0.1f, 0.03f), Shapes.Mat(Shapes.Hex("#E0453A"), 0.4f), "Handle", false, 0.01f);
+                    break;
             }
+            return prop;
         }
 
         GameObject blanket;
