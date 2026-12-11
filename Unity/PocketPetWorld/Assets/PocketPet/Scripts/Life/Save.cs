@@ -61,6 +61,20 @@ namespace PocketPet
         public string carPaint = "", carGlow = "";
         public bool carSpoiler;
         public int carStage, loanLeft, loanWeekly;
+        // Ride share, online shop, garden.
+        public bool rideOnline, ridePlus;
+        public int rides;
+        public float rideStars;                                 // sum of stars
+        public int shopLevel, shopSales, shopPacked;
+        public float shopRating = 4.5f;
+        public int[] shopStock = new int[4];
+        public List<string> shopOrders = new List<string>();     // "item:day"
+        public bool gardenOn;
+        public int[] bedCrop = { -1, -1, -1, -1 };
+        public float[] bedGrowth = new float[4];
+        public int[] bedWatered = { -1, -1, -1, -1 };
+        public int[] produce = new int[4];
+        public int marketSales;
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -74,6 +88,12 @@ namespace PocketPet
                     if (s != null && s.needs != null && s.needs.Length == 6)
                     {
                         if (s.skills == null || s.skills.Length < 7) s.skills = new float[7];
+                        if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
+                        if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];
+                        if (s.bedCrop == null || s.bedCrop.Length < 4) s.bedCrop = new[] { -1, -1, -1, -1 };
+                        if (s.bedGrowth == null || s.bedGrowth.Length < 4) s.bedGrowth = new float[4];
+                        if (s.bedWatered == null || s.bedWatered.Length < 4) s.bedWatered = new[] { -1, -1, -1, -1 };
+                        if (s.shopOrders == null) s.shopOrders = new List<string>();
                         return s;
                     }
                 }

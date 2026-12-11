@@ -697,6 +697,7 @@ namespace PocketPet
         {
             StandTick(minutes);
             WalkTick();
+            GigsTick(minutes);
             if (Save.walkLevel > 0 && Save.walkAskDay != Save.day && Save.minute >= 7 * 60) NewWalkAsks();
             RefreshHustleCard();
         }
@@ -714,6 +715,7 @@ namespace PocketPet
             // Unfinished walks go home on their own.
             foreach (var w in walking) if (w.pup != null) Destroy(w.pup.gameObject);
             walking.Clear();
+            GigsNewDay();
         }
 
         // ---------- Status card ----------
@@ -770,6 +772,8 @@ namespace PocketPet
             Hud.OpenModal("Side hustles", new Vector2(1300, 690), out var body);
             var sum = Ui.Label("Sum", body, "Today $" + (Save.hustleDay == Save.day ? Save.hustleToday : 0).ToString("N0") + "  ·  all time $" + Save.hustleTotal.ToString("N0"), 22, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(800, 30));
+            HustlePager(body);
+            if (hustlePage == 1) { OpenGigs(body); return; }
 
             // Lemon Drop.
             var standLines = Save.standLevel == 0
