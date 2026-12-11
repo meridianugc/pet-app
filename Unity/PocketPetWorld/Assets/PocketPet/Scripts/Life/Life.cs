@@ -65,6 +65,7 @@ namespace PocketPet
             SetUpTown();
             SetUpWork();
             SetUpHustles();
+            SetUpPeople();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -124,6 +125,7 @@ namespace PocketPet
             TownTick();
             WorkTick(minutes, minuteBefore);
             HustleTick(minutes);
+            PeopleTick(minutes);
             DayLight();
             Autonomy();
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
@@ -154,6 +156,7 @@ namespace PocketPet
             Toast("Good morning! It's " + DayName(Save.day) + ".");
             WorkNewDay();
             HustleNewDay();
+            PeopleNewDay();
         }
 
         // ---------- Day and night ----------
@@ -214,7 +217,7 @@ namespace PocketPet
             {
                 if (h.collider.GetComponentInParent<Sim>() == You) { OpenSelfMenu(screen); return; }
                 var t = h.collider.GetComponentInParent<Thing>();
-                if (t != null && t.Acts.Exists(a => !a.Hidden)) { OpenThingMenu(t, screen); return; }
+                if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
             var ground = new Plane(Vector3.up, Vector3.zero);
             if (ground.Raycast(ray, out float d))
@@ -229,6 +232,7 @@ namespace PocketPet
 
         public void OpenThingMenu(Thing t, Vector2 screen)
         {
+            if (t.Menu != null) { var custom = t.Menu(); Hud.OpenMenu(t.Title, screen, custom); return; }
             var list = new List<Hud.Choice>();
             foreach (var a in t.Acts)
             {
@@ -695,6 +699,7 @@ namespace PocketPet
             yield return TownShots((n, w) => Snap(n, w));
             yield return WorkShots((n, w) => Snap(n, w));
             yield return HustleShots((n, w) => Snap(n, w));
+            yield return PeopleShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

@@ -39,6 +39,7 @@ namespace PocketPet
         readonly List<(Image bg, Text label, Image bar, Image barBg)> chips = new List<(Image, Text, Image, Image)>();
         // Bubbles and toasts
         RectTransform bubble; Text bubbleText; float bubbleLeft; Image bubbleDot;
+        RectTransform reply; Text replyText; float replyLeft; Image replyDot; Func<Vector3> replyAt;
         RectTransform toast; Text toastText; Image toastBg; float toastLeft;
         readonly Queue<(string, bool)> toasts = new Queue<(string, bool)>();
         // Menu
@@ -296,6 +297,23 @@ namespace PocketPet
             tail.transform.SetAsFirstSibling();
             bubble.gameObject.SetActive(false);
 
+            // A second bubble for whoever you're talking to.
+            var rep = Ui.Panel("Reply", Root, GlassLight, false, 1.2f);
+            Ui.Shadow(rep, 0.2f, 5);
+            reply = rep.rectTransform;
+            reply.pivot = new Vector2(0.5f, 0);
+            reply.sizeDelta = new Vector2(380, 70);
+            replyDot = Ui.Panel("Dot", reply, Shapes.Hex("#FF7FB0"), true);
+            Ui.Place(replyDot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(18, 18));
+            replyText = Ui.Label("Text", reply, "", 22, Ink, true);
+            Ui.Stretch(replyText.rectTransform, 40, 18, 8, 8);
+            var rtail = Ui.Panel("Tail", reply, GlassLight, false);
+            Ui.Place(rtail.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(22, 22));
+            rtail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            rtail.sprite = null;
+            rtail.transform.SetAsFirstSibling();
+            reply.gameObject.SetActive(false);
+
             // Toast.
             toastBg = Card("Toast", Root, Glass);
             toast = toastBg.rectTransform;
@@ -391,6 +409,23 @@ namespace PocketPet
             }
             else if (bubble.gameObject.activeSelf) bubble.gameObject.SetActive(false);
 
+            // Their reply, over their head.
+            if (replyLeft > 0 && replyAt != null)
+            {
+                replyLeft -= Time.unscaledDeltaTime;
+                var p = cam.WorldToScreenPoint(replyAt());
+                bool show = p.z > 0 && replyLeft > 0 && menu == null && modal == null;
+                reply.gameObject.SetActive(show);
+                if (show)
+                {
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, p, null, out var local);
+                    reply.anchorMin = reply.anchorMax = new Vector2(0.5f, 0.5f);
+                    reply.anchoredPosition = local + new Vector2(0, 22);
+                    reply.localScale = Vector3.one * Mathf.Lerp(0.9f, 1f, Mathf.Clamp01(replyLeft * 3));
+                }
+            }
+            else if (reply.gameObject.activeSelf) reply.gameObject.SetActive(false);
+
             // Toasts.
             if (toastLeft > 0)
             {
@@ -426,6 +461,15 @@ namespace PocketPet
         {
             if (toasts.Count > 3) toasts.Dequeue();
             toasts.Enqueue((text, bad));
+        }
+
+        /// Someone else talking: a bubble that follows a point above their head.
+        public void Reply(Func<Vector3> at, string text, float seconds = 4f)
+        {
+            replyAt = at;
+            replyText.text = text;
+            reply.sizeDelta = new Vector2(Mathf.Clamp(text.Length * 12.5f + 70, 180, 620), text.Length > 44 ? 96 : 66);
+            replyLeft = seconds;
         }
 
         public void Say(string text, Color? dot = null, float seconds = 3.2f)

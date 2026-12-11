@@ -46,6 +46,7 @@ namespace PocketPet
         public float SeatHeight;    // butt height for sitting
         public bool Dynamic;        // moves around (Mochi): stand point is worked out live
         public Transform Follow;
+        public Func<List<Hud.Choice>> Menu;   // builds its own action menu (people)
 
         public Act Get(string name) => Acts.Find(a => a.Name == name);
 
