@@ -34,20 +34,60 @@ namespace PocketPet
             return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, Grip = b.Grip + st * 0.06f, TopSpeed = b.TopSpeed * (1 + st * 0.08f), Accel = b.Accel * (1 + st * 0.12f) };
         }
 
-        public static void Repaint(GameObject car, Color paint)
+        /// Which column of the car kit's color atlas each body uses (row 2 is the paint, row 3 its shade).
+        static readonly Dictionary<string, int> PaintColumn = new Dictionary<string, int>
         {
+            { "sedan", 6 }, { "hatchback-sports", 3 }, { "suv", 3 }, { "suv-luxury", 4 }, { "truck", 3 }, { "race", 4 }, { "van", 7 }, { "sedan-sports", 6 }, { "taxi", 4 }, { "delivery", 3 },
+        };
+        static readonly Dictionary<string, Texture2D> paintCache = new Dictionary<string, Texture2D>();
+
+        /// Real paint: a copy of the kit's color atlas with the body color swapped out.
+        public static void Repaint(GameObject car, string kit, Color paint)
+        {
+            if (!PaintColumn.TryGetValue(kit, out int col)) col = 6;
             foreach (var r in car.GetComponentsInChildren<Renderer>())
             {
-                if (r.name.ToLowerInvariant().Contains("wheel") || r.name.StartsWith("Headlamp") || r.name.StartsWith("Brake") || r.name == "Glow" || r.name == "Spoiler") continue;
                 var mats = r.materials;
-                foreach (var m in mats) if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.Lerp(Color.white, paint, 0.6f));
+                foreach (var m in mats)
+                {
+                    if (!m.HasProperty("_BaseMap")) continue;
+                    var src = m.GetTexture("_BaseMap") as Texture2D;
+                    if (src == null) continue;
+                    string key = kit + ColorUtility.ToHtmlStringRGB(paint) + src.GetInstanceID();
+                    if (!paintCache.TryGetValue(key, out var tex) || tex == null)
+                    {
+                        int w = src.width, h = src.height;
+                        var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                        Graphics.Blit(src, rt);
+                        var prev = RenderTexture.active;
+                        RenderTexture.active = rt;
+                        tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                        tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                        RenderTexture.active = prev;
+                        RenderTexture.ReleaseTemporary(rt);
+                        int cell = w / 8;
+                        var shade = paint * 0.8f; shade.a = 1;
+                        for (int row = 2; row <= 3; row++)
+                        {
+                            var c = row == 2 ? paint : shade;
+                            var block = new Color[cell * cell];
+                            for (int i = 0; i < block.Length; i++) block[i] = c;
+                            tex.SetPixels(col * cell, h - (row + 1) * cell, cell, cell, block);
+                        }
+                        tex.filterMode = src.filterMode;
+                        tex.Apply(false);
+                        paintCache[key] = tex;
+                    }
+                    m.SetTexture("_BaseMap", tex);
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+                }
                 r.materials = mats;
             }
         }
 
         void ApplyMods(Car c)
         {
-            if (!string.IsNullOrEmpty(Save.carPaint)) Repaint(c.Body.gameObject, Shapes.Hex(Save.carPaint));
+            if (!string.IsNullOrEmpty(Save.carPaint)) Repaint(c.Body.gameObject, c.Spec.Kit, Shapes.Hex(Save.carPaint));
             var old = c.transform.Find("Glow"); if (old != null) Destroy(old.gameObject);
             var oldS = c.transform.Find("Spoiler"); if (oldS != null) Destroy(oldS.gameObject);
             var oldL = c.transform.Find("Glow light"); if (oldL != null) Destroy(oldL.gameObject);
@@ -169,7 +209,7 @@ namespace PocketPet
             {
                 ("Pay cash · $" + total.ToString("N0"), !owned && Save.money >= total, () => { Hud.CloseModal(); BuyCarFor(index, total, 0, 0); }),
                 ("Finance · $" + down.ToString("N0") + " down, $" + weekly.ToString("N0") + "/week for 10 weeks", !owned && Save.money >= down && Save.loanLeft <= 0, () => { Hud.CloseModal(); BuyCarFor(index, down, weekly, weekly * 10); }),
-                (haggleDone || haggleTries <= 0 ? "No more haggling" : "Haggle (" + haggleTries + " tries left)", !haggleDone && haggleTries > 0, () => Haggle(index)),
+                (haggleDone || haggleTries <= 0 ? "No more haggling" : "Haggle (" + haggleTries + (haggleTries == 1 ? " try left)" : " tries left)"), !haggleDone && haggleTries > 0, () => Haggle(index)),
             };
             if (Save.loanLeft > 0) buttons[1] = ("Finish your current car loan first ($" + Save.loanLeft.ToString("N0") + " left)", false, null);
             for (int i = 0; i < buttons.Count; i++)
