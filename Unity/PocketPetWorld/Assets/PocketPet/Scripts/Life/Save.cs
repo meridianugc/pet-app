@@ -41,6 +41,17 @@ namespace PocketPet
         public int careerLevel, daysAtLevel, hiredDay = -1, lastWorkedDay = -1, endedDay = -1, taskDay = -1;
         public float perf = 50, workMinutes;
         public List<string> tasks = new List<string>();
+        // Side hustles.
+        public int standLevel, standCups, standSnacks, standSupplies, standSales, drinkPrice = 3, snackPrice = 2;
+        public bool standOpen, standHelper;
+        public float standRating = 70;
+        public int walkLevel, walksDone;
+        public bool walkHelper;
+        public List<string> walkAsks = new List<string>();     // "house:dog" requests for today
+        public int walkAskDay = -1;
+        public int flipModel = -1, flipCondition, flipPaid, flipWork, flipsDone, flipKit = -1;
+        public bool lotOwned, salonOwned;
+        public int hustleToday, hustleDay = -1, hustleTotal, usedSeed = 1;
         public List<string> tasksDone = new List<string>();
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
