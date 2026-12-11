@@ -3,11 +3,13 @@ using System.Collections.Generic;
 namespace PocketPet
 {
     /// The five careers, their ladders and pay, and the choices you face on the job.
-    public static class Careers
+    public static partial class Careers
     {
         public class Career
         {
             public string Id, Name, Place, Blurb, Icon, Color;
+            public string Short, Boss, BossFirst, Area;   // "Brightside Co.", "Morgan Hale", "Morgan", "Downtown"
+            public float DoorX, DoorZ, DoorFace;          // where you stand to go in
             public bool Open;
             public string[] Titles;
             public int[] Pay;          // dollars per game hour, by level
@@ -18,14 +20,43 @@ namespace PocketPet
             new Career
             {
                 Id = "business", Name = "Business", Place = "Brightside Co., Downtown", Icon = "skills", Color = "#7C5CFF", Open = true,
+                Short = "Brightside Co.", Boss = "Morgan Hale", BossFirst = "Morgan", Area = "Downtown", DoorX = 2, DoorZ = -106.8f, DoorFace = 0,
                 Blurb = "Emails, contracts and client deals. Climb from intern to CEO.",
                 Titles = new[] { "Intern", "Assistant", "Associate", "Account Manager", "Team Lead", "Manager", "Senior Manager", "Director", "Vice President", "CEO" },
                 Pay = new[] { 18, 22, 27, 33, 40, 48, 58, 70, 85, 110 },
             },
-            new Career { Id = "chef", Name = "Chef", Place = "Hearth Kitchen, Main Street", Icon = "home", Color = "#E2463A", Blurb = "Cook at the stations, plate and serve, then write the menu.", Titles = new[] { "Dishwasher" }, Pay = new[] { 16 } },
-            new Career { Id = "mechanic", Name = "Mechanic", Place = "Wrench & Co., Auto Row", Icon = "car", Color = "#3B4A63", Blurb = "Diagnose cars, swap parts and quote customers.", Titles = new[] { "Apprentice" }, Pay = new[] { 17 } },
-            new Career { Id = "medical", Name = "Medical", Place = "Maple Clinic", Icon = "heart", Color = "#3FA8A0", Blurb = "Check patients, pick the right test, treat them.", Titles = new[] { "Orderly" }, Pay = new[] { 19 } },
-            new Career { Id = "police", Name = "Police", Place = "Maple Police, Main Street", Icon = "find", Color = "#2D6CDF", Blurb = "Patrol in your cruiser, help people, solve small cases.", Titles = new[] { "Cadet" }, Pay = new[] { 18 } },
+            new Career
+            {
+                Id = "chef", Name = "Chef", Place = "Hearth Kitchen, Main Street", Icon = "home", Color = "#E2463A", Open = true,
+                Short = "Hearth Kitchen", Boss = "Chef Lucia Ruiz", BossFirst = "Chef Lucia", Area = "Main Street", DoorX = 78, DoorZ = -56.7f, DoorFace = 0,
+                Blurb = "Cook orders on the line, taste, plate and send them out. Write the menu one day.",
+                Titles = new[] { "Dishwasher", "Prep Cook", "Line Cook", "Grill Cook", "Sous Chef", "Head Chef", "Executive Chef", "Owner-Chef" },
+                Pay = new[] { 16, 19, 23, 28, 35, 44, 56, 72 },
+            },
+            new Career
+            {
+                Id = "mechanic", Name = "Mechanic", Place = "Wrench & Co., Main Street", Icon = "car", Color = "#3B4A63", Open = true,
+                Short = "Wrench & Co.", Boss = "Gus Moreno", BossFirst = "Gus", Area = "Main Street", DoorX = 89, DoorZ = -56.7f, DoorFace = 0,
+                Blurb = "Put cars on the lift, find what's wrong, fit parts and give honest quotes.",
+                Titles = new[] { "Apprentice", "Lube Tech", "Mechanic", "Senior Mechanic", "Master Tech", "Shop Foreman", "Service Manager", "Shop Owner" },
+                Pay = new[] { 17, 20, 25, 31, 38, 46, 57, 74 },
+            },
+            new Career
+            {
+                Id = "medical", Name = "Medical", Place = "Maple Clinic, Main Street", Icon = "heart", Color = "#3FA8A0", Open = true,
+                Short = "Maple Clinic", Boss = "Dr. Imani Shah", BossFirst = "Dr. Shah", Area = "Main Street", DoorX = -24, DoorZ = -67.3f, DoorFace = 180,
+                Blurb = "Check patients, pick the right test, read the results and help people feel better.",
+                Titles = new[] { "Orderly", "Medical Assistant", "Nurse", "Head Nurse", "Resident", "Doctor", "Chief of Medicine", "Clinic Director" },
+                Pay = new[] { 19, 22, 28, 35, 42, 54, 70, 90 },
+            },
+            new Career
+            {
+                Id = "police", Name = "Police", Place = "Maple Police, Main Street", Icon = "find", Color = "#2D6CDF", Open = true,
+                Short = "Maple Police", Boss = "Sergeant Ana Diaz", BossFirst = "Sergeant Diaz", Area = "Main Street", DoorX = -35, DoorZ = -67.3f, DoorFace = 180,
+                Blurb = "Answer calls, patrol in the cruiser, help visitors and crack small cases.",
+                Titles = new[] { "Cadet", "Officer", "Senior Officer", "Detective", "Sergeant", "Lieutenant", "Captain", "Chief of Police" },
+                Pay = new[] { 18, 22, 27, 34, 41, 50, 62, 80 },
+            },
         };
 
         public static Career Find(string id) => System.Array.Find(All, c => c.Id == id);

@@ -290,6 +290,15 @@ namespace PocketPet
             ("Bloom Florist", "#5BAA6E"), ("Tidy Laundry", "#4F7CC7"), ("Spark Lab", "#F2A23A"), ("Corner Deli", "#B5523B"),
         };
 
+        /// Shops that became workplaces: Hearth Kitchen, Maple Clinic and Maple Police.
+        static (string, string) Rename(float x, bool north, (string, string) sign)
+        {
+            if (north && x == 78) return ("Hearth Kitchen", "#C9452F");
+            if (!north && x == -24) return ("Maple Clinic", "#3FA8A0");
+            if (!north && x == -35) return ("Maple Police", "#2D6CDF");
+            return sign;
+        }
+
         void Shops()
         {
             string[] shops = { "building-a", "building-b", "building-c", "building-d", "building-e", "building-f", "building-g", "building-h", "building-i", "building-j", "building-k", "building-l", "building-m", "building-n" };
@@ -299,14 +308,14 @@ namespace PocketPet
             foreach (var x in new[] { -35f, -24f, -13f, -2f, 20f, 31f, 78f, 89f, 100f })
             {
                 var b = Building(new[] { shops[k++ % shops.Length], "building-a" }, V(x, 0, -50.5f), Vector3.back, V(10, 0, 10), "Shop");
-                var (name, color) = ShopSigns[s++ % ShopSigns.Length];
+                var (name, color) = Rename(x, true, ShopSigns[s++ % ShopSigns.Length]);
                 Sign(V(x, 3.6f, -55.65f), 180, name, color, 6.4f, 1.0f);
             }
             // Main Street, south side.
             foreach (var x in new[] { -35f, -24f, -13f, -2f, 9f, 20f, 31f, 51f, 62f, 73f, 84f, 95f })
             {
                 Building(new[] { shops[k++ % shops.Length], "building-b" }, V(x, 0, -73.5f), Vector3.forward, V(10, 0, 10), "Shop");
-                var (name, color) = ShopSigns[s++ % ShopSigns.Length];
+                var (name, color) = Rename(x, false, ShopSigns[s++ % ShopSigns.Length]);
                 Sign(V(x, 3.6f, -68.35f), 0, name, color, 6.4f, 1.0f);
             }
             // Downtown towers, north side and south side.

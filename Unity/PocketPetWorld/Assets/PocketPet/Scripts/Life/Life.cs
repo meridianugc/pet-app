@@ -373,7 +373,7 @@ namespace PocketPet
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
             if (!AtWork && You.InTown(You.transform.position)) return;
-            foreach (var t in AtWork ? Office.Things : Home.Things)
+            foreach (var t in AtWork ? WorkThings : Home.Things)
                 foreach (var a in t.Acts)
                 {
                     if (a.Hidden || a.Main != (Need)low || a.Cost > Save.money || a.Blocked?.Invoke(Save) != null) continue;
@@ -704,6 +704,7 @@ namespace PocketPet
             yield return HustleShots((n, w) => Snap(n, w));
             yield return PeopleShots((n, w) => Snap(n, w));
             yield return CarShots((n, w) => Snap(n, w));
+            yield return JobShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

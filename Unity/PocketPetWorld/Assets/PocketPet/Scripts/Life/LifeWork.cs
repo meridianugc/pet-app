@@ -21,6 +21,10 @@ namespace PocketPet
 
         static readonly Dictionary<string, string> TaskNames = new Dictionary<string, string>
         {
+            ["order"] = "Cook an order", ["taste"] = "Taste and fix a dish", ["prep"] = "Prep the ingredients", ["dish"] = "Wash the dishes", ["special"] = "Plan tomorrow's special", ["train"] = "Train Kai",
+            ["diag"] = "Diagnose a car", ["oil"] = "Change the oil", ["parts"] = "Fit a new part", ["quote"] = "Quote a customer", ["tires"] = "Rotate the tires", ["mentor"] = "Help Rae",
+            ["patient"] = "Check a patient", ["lab"] = "Review a lab result", ["chart"] = "Update a chart", ["supply"] = "Restock the exam room", ["rounds"] = "Do rounds",
+            ["call"] = "Answer a call", ["file"] = "File a report", ["patrol"] = "Go on patrol", ["visitor"] = "Help a visitor", ["case"] = "Work the case board", ["fitness"] = "Train at the gym",
             ["email"] = "Answer an email",
             ["paper"] = "Review a paper",
             ["meeting"] = "Meet with a client",
@@ -33,6 +37,12 @@ namespace PocketPet
         Careers.Career MyCareer => Careers.Find(Save.career);
         string JobTitle => MyCareer == null ? "" : MyCareer.Titles[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Titles.Length - 1)];
         int PayRate => MyCareer == null ? 0 : MyCareer.Pay[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Pay.Length - 1)];
+        bool Biz => Save.career == "business";
+        Workplace Job => Jobs.TryGetValue(Save.career, out var w) ? w : null;
+        List<Thing> WorkThings => Biz || Job == null ? Office.Things : Job.Things;
+        string BossName => MyCareer?.BossFirst ?? "Your boss";
+        string WorkName => MyCareer?.Short ?? "work";
+        Vector3 DoorStand => MyCareer == null ? TowerStand : new Vector3(MyCareer.DoorX, 0, MyCareer.DoorZ);
 
         void SetUpWork()
         {
@@ -52,7 +62,7 @@ namespace PocketPet
             t.Id = "brightside"; t.Title = "Brightside Co.";
             t.Stand = TowerStand; t.Face = 0;
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.4f, -0.4f); box.size = new Vector3(3.6f, 3f, 1.6f);
-            t.Add(new Act { Name = "Go to work", Minutes = 1, Blocked = WorkBlocked, OnDone = l => l.EnterOffice() });
+            t.Add(new Act { Name = "Go to work", Minutes = 1, Blocked = s => WorkBlockedAt("business", s), OnDone = l => l.EnterOffice() });
             t.Add(new Act { Name = "Ask about jobs", Minutes = 3, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
 
             phone.Add(new Act { Name = "Jobs and work", Minutes = 2, Prop = "phone", OnDone = l => l.OpenJobs() });
@@ -81,6 +91,7 @@ namespace PocketPet
             o.Restroom.Add(new Act { Name = "Use the restroom", Minutes = 8, Main = Need.Bladder, Gain = 600 });
             o.Elevator.Add(new Act { Name = "Leave work", Minutes = 1, OnDone = l => l.LeaveWork() });
 
+            SetUpJobs();
             BuildWorkCard();
         }
 
@@ -92,6 +103,7 @@ namespace PocketPet
 
         void NewTasks()
         {
+            if (!Biz) { NewJobTasks(); return; }
             var list = new List<string> { "email1", "paper1", "meeting1" };
             var extra = new List<string> { "email2", "paper2", "report1", "coffee1" };
             for (int i = 0; i < 2; i++) { int k = UnityEngine.Random.Range(0, extra.Count); list.Add(extra[k]); extra.RemoveAt(k); }
@@ -140,7 +152,7 @@ namespace PocketPet
         void BossFeedback()
         {
             string how = Save.perf >= 80 ? "You're on track for a promotion. Keep it up." : Save.perf >= 60 ? "Solid work. A few more great days and we'll talk promotion." : Save.perf >= 40 ? "You're doing okay. Finish your tasks and be on time." : "We need to see more from you.";
-            Toast("Morgan: \"" + how + "\"  (" + Mathf.RoundToInt(Save.perf) + "/100)");
+            Toast(BossName + ": \"" + how + "\"  (" + Mathf.RoundToInt(Save.perf) + "/100)");
         }
 
         /// A choice card: the situation and two or three answers.
@@ -162,9 +174,11 @@ namespace PocketPet
 
         // ---------- Getting to work ----------
 
+        string WorkBlockedAt(string id, LifeSave s) => s.career != id ? "You don't work here yet" : WorkBlocked(s);
+
         string WorkBlocked(LifeSave s)
         {
-            if (s.career != "business") return "You don't work here yet";
+            if (s.career == "") return "You don't have a job yet";
             if (!Careers.IsWorkday(s.day)) return "Closed today. You work Monday to Friday";
             if (s.minute < 7 * 60) return "The doors open at 7 AM";
             if (s.minute >= Careers.End || s.endedDay == s.day) return "Done for today. See you tomorrow";
@@ -176,12 +190,13 @@ namespace PocketPet
             if (WorkBlocked(Save) != null) { Toast(WorkBlocked(Save), true); return; }
             AtWork = true;
             You.ResetAll();
-            You.Grid = Office.Grid;
-            You.Place(Office.Entry, 90);
+            var job = Biz ? null : Job;
+            You.Grid = job != null ? job.Grid : Office.Grid;
+            You.Place(job != null ? job.Entry : Office.Entry, 90);
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = null;
-            Rig.Bounds = Office.Bounds;
-            Rig.Focus = Office.Center; Rig.Yaw = 0; Rig.Pitch = 50; Rig.Distance = 21;
+            Rig.Bounds = job != null ? job.Bounds : Office.Bounds;
+            Rig.Focus = job != null ? job.Center : Office.Center; Rig.Yaw = 0; Rig.Pitch = 50; Rig.Distance = job != null ? 17 : 21;
             Rig.Snap();
             Sfx("ui_open_002", 0.5f);
             if (Save.taskDay != Save.day) NewTasks();
@@ -189,7 +204,7 @@ namespace PocketPet
             {
                 Save.lastWorkedDay = Save.day;
                 Save.workMinutes = 0;
-                if (Save.minute > Careers.Start + 20) { Save.perf = Mathf.Clamp(Save.perf - 4, 0, 100); Toast("Morgan: \"Cutting it close today.\"  Performance -4", true); }
+                if (Save.minute > Careers.Start + 20) { Save.perf = Mathf.Clamp(Save.perf - 4, 0, 100); Toast(BossName + ": \"Cutting it close today.\"  Performance -4", true); }
                 else Toast(Save.minute < Careers.Start ? "Early bird! Work starts at 9." : "Good morning! Today's tasks are on the left.");
             }
             workCard.gameObject.SetActive(true);
@@ -208,10 +223,11 @@ namespace PocketPet
             AtWork = false;
             You.ResetAll();
             You.Grid = null;
-            You.Place(TowerStand, 180);
+            float face = MyCareer != null ? MyCareer.DoorFace + 180 : 180;
+            You.Place(DoorStand, face);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Bounds = new Rect(-112, -136, 262, 156);
-            Rig.Focus = TowerStand; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 22;
+            Rig.Focus = DoorStand; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 22;
             Rig.FollowTarget = You.transform;
             Rig.Snap();
             workCard.gameObject.SetActive(false);
@@ -224,8 +240,8 @@ namespace PocketPet
             Hud.CloseModal();
             Spend(12, "Ride");
             if (InCar) ExitCar();
-            You.Place(TowerStand, 0);
-            Toast("Your ride dropped you at Brightside Co.");
+            You.Place(DoorStand, MyCareer.DoorFace);
+            Toast("Your ride dropped you at " + WorkName + ".");
             EnterOffice();
         }
 
@@ -272,14 +288,14 @@ namespace PocketPet
         {
             if (AtWork)
             {
-                Office.Daylight(darkness);
+                if (Biz || Job == null) Office.Daylight(darkness); else Job.Daylight(darkness);
                 if (Save.minute >= Careers.Start && Save.minute < Careers.End) Save.workMinutes += minutes;
                 if (Save.minute >= Careers.End && Save.endedDay != Save.day) { You.ResetAll(); EndWorkday(false); return; }
                 RefreshWorkCard();
                 return;
             }
             if (Save.career != "" && Careers.IsWorkday(Save.day) && before < 8 * 60 && Save.minute >= 8 * 60)
-                Toast("Work starts at 9 AM at Brightside Co., Downtown.");
+                Toast("Work starts at 9 AM at " + MyCareer.Place + ".");
         }
 
         void WorkNewDay()
@@ -288,7 +304,7 @@ namespace PocketPet
             if (Save.career != "" && Careers.IsWorkday(prev) && Save.lastWorkedDay != prev && Save.hiredDay < prev)
             {
                 Save.perf = Mathf.Clamp(Save.perf - 8, 0, 100);
-                Toast("You missed work yesterday. Morgan noticed.  Performance -8", true);
+                Toast("You missed work yesterday. " + BossName + " noticed.  Performance -8", true);
             }
         }
 
@@ -331,7 +347,7 @@ namespace PocketPet
         void RefreshWorkCard()
         {
             if (workCard == null || !workCard.gameObject.activeSelf) return;
-            workTitle.text = JobTitle + " at Brightside Co.";
+            workTitle.text = JobTitle + " at " + WorkName;
             workSub.text = "9 AM – 5 PM  ·  $" + PayRate + " an hour  ·  " + (Save.workMinutes / 60f).ToString("0.0") + " h so far";
             int n = Save.tasks.Count;
             for (int i = 0; i < taskRows.Count; i++)
@@ -366,9 +382,9 @@ namespace PocketPet
             {
                 var me = Hud.Card("Current", body, new Color(1, 1, 1, 0.08f));
                 Ui.Place(me.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1232, 250));
-                var title = Ui.Label("Title", me.transform, JobTitle + " at Brightside Co.", 34, Color.white, true, TextAnchor.UpperLeft);
+                var title = Ui.Label("Title", me.transform, JobTitle + " at " + WorkName, 34, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -22), new Vector2(800, 44));
-                var sub = Ui.Label("Sub", me.transform, "Business  ·  $" + PayRate + " an hour  ·  Monday to Friday, 9 AM to 5 PM  ·  Downtown", 21, Hud.Muted, false, TextAnchor.UpperLeft);
+                var sub = Ui.Label("Sub", me.transform, MyCareer.Name + "  ·  $" + PayRate + " an hour  ·  Monday to Friday, 9 AM to 5 PM  ·  " + MyCareer.Area, 21, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -70), new Vector2(1000, 30));
                 // The ladder: one dot per level.
                 for (int i = 0; i < MyCareer.Titles.Length; i++)
@@ -377,7 +393,7 @@ namespace PocketPet
                     d.type = Image.Type.Simple;
                     Ui.Place(d.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28 + i * 44, -118), new Vector2(26, 26));
                 }
-                var next = Save.careerLevel < MyCareer.Titles.Length - 1 ? "Next: " + MyCareer.Titles[Save.careerLevel + 1] + " ($" + MyCareer.Pay[Save.careerLevel + 1] + "/hr). Keep performance above 80 for 2 workdays." : "You're the CEO!";
+                var next = Save.careerLevel < MyCareer.Titles.Length - 1 ? "Next: " + MyCareer.Titles[Save.careerLevel + 1] + " ($" + MyCareer.Pay[Save.careerLevel + 1] + "/hr). Keep performance above 80 for 2 workdays." : "You're the " + MyCareer.Titles[MyCareer.Titles.Length - 1] + "!";
                 var nl = Ui.Label("Next", me.transform, next, 20, Color.white, false, TextAnchor.UpperLeft);
                 Ui.Place(nl.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(480, -116), new Vector2(740, 30));
                 var pl = Ui.Label("Perf", me.transform, "PERFORMANCE  " + Mathf.RoundToInt(Save.perf) + "/100", 17, Hud.Muted, true, TextAnchor.UpperLeft);
@@ -423,7 +439,7 @@ namespace PocketPet
                     Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 96), new Vector2(w - 32, 170));
                 }
                 var career = c;
-                var b = Hud.Pill(card.transform, c.Open ? "Apply" : "Coming soon", c.Open ? Hud.Mint : new Color(1, 1, 1, 0.1f), c.Open ? Hud.Ink : Hud.Muted, 22, () => { if (career.Open) Hire(career); });
+                var b = Hud.Pill(card.transform, c.Open ? (MyCareer != null ? "Switch to this" : "Apply") : "Coming soon", c.Open ? Hud.Mint : new Color(1, 1, 1, 0.1f), c.Open ? Hud.Ink : Hud.Muted, 22, () => { if (career.Open) Hire(career); });
                 Ui.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(w - 32, 62));
                 col++;
             }
@@ -431,6 +447,7 @@ namespace PocketPet
 
         void Hire(Careers.Career c)
         {
+            if (AtWork) LeaveOffice();
             Save.career = c.Id;
             Save.careerLevel = 0; Save.daysAtLevel = 0; Save.perf = 50;
             Save.hiredDay = Save.day;
@@ -440,7 +457,7 @@ namespace PocketPet
             Burst(You.Head, Hud.Mint);
             Hud.OpenModal("You're hired!", new Vector2(900, 470), out var body);
             string when = Careers.IsWorkday(Save.day) && Save.minute < Careers.Start ? "today" : "on the next weekday";
-            var text = Ui.Label("Text", body, "Welcome to Brightside Co., " + Save.name + ". You start as an Intern at $" + c.Pay[0] + " an hour.\n\nBe at the tower on Downtown Avenue by 9 AM " + when + ". Drive there, or get a ride from the Jobs app on your phone.", 27, Color.white, false, TextAnchor.UpperLeft);
+            var text = Ui.Label("Text", body, "Welcome to " + c.Short + ", " + Save.name + ". You start as " + (("AEIOU".IndexOf(c.Titles[0][0]) >= 0) ? "an " : "a ") + c.Titles[0] + " at $" + c.Pay[0] + " an hour. " + c.BossFirst + " will show you around.\n\nBe at " + (c.Id == "business" ? "the tower on Downtown Avenue" : c.Short + " on Main Street") + " by 9 AM " + when + ". Drive there, or get a ride from the Jobs app on your phone.", 27, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Can't wait", Hud.Mint, Hud.Ink, 26, Hud.CloseModal);
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(260, 74));
@@ -452,7 +469,7 @@ namespace PocketPet
             if (AtWork) LeaveOffice();
             Save.career = "";
             Save.careerLevel = 0;
-            Toast("You quit Brightside Co. The Jobs app has other openings.");
+            Toast("You quit your job. The Jobs app has other openings.");
         }
 
         // ---------- Screenshot tour ----------
