@@ -175,7 +175,6 @@ namespace PocketPet
         {
             if (WorkBlocked(Save) != null) { Toast(WorkBlocked(Save), true); return; }
             AtWork = true;
-            if (Hud.Walking) Hud.SetWalking(false);
             You.ResetAll();
             You.Grid = Office.Grid;
             You.Place(Office.Entry, 90);
