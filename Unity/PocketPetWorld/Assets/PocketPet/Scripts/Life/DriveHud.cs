@@ -147,6 +147,20 @@ namespace PocketPet
             var north = Ui.Label("N", ring.transform, "N", 18, Color.white, true);
             Ui.Place(north.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -2), new Vector2(30, 30));
             northLabel = north.rectTransform;
+            // A goal on the map (a ride pickup or drop-off), with an arrow on the rim when it's far.
+            targetDot = Ui.Panel("Goal", mapContent, Hud.Gold, true);
+            targetDot.type = Image.Type.Simple; targetDot.raycastTarget = false;
+            Ui.Place(targetDot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24, 24));
+            var goalRim = Ui.Panel("Rim", targetDot.transform, Color.white, true);
+            goalRim.type = Image.Type.Simple; goalRim.raycastTarget = false;
+            Ui.Stretch(goalRim.rectTransform, -4, -4, -4, -4);
+            goalRim.transform.SetAsFirstSibling();
+            targetDot.gameObject.SetActive(false);
+            targetArrow = new GameObject("Goal arrow", typeof(RectTransform)).AddComponent<Image>();
+            targetArrow.transform.SetParent(ring.transform, false);
+            targetArrow.sprite = Icons.Get("play1"); targetArrow.raycastTarget = false;
+            Ui.Place(targetArrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34));
+            targetArrow.gameObject.SetActive(false);
 
             // Where you are, top center.
             var pill = Hud.Card("Place", root, Glass);
@@ -166,6 +180,17 @@ namespace PocketPet
         }
 
         RectTransform northLabel;
+        Image targetDot, targetArrow;
+        Vector3? target;
+
+        public void SetTarget(Vector3? at, Color color)
+        {
+            target = at;
+            targetDot.gameObject.SetActive(at != null);
+            if (at == null) { targetArrow.gameObject.SetActive(false); return; }
+            targetDot.color = color; targetArrow.color = color;
+            targetDot.rectTransform.anchoredPosition = new Vector2(at.Value.x, at.Value.z) * MapScale;
+        }
 
         Image Arc(Transform parent, Color color, float amount)
         {
@@ -266,6 +291,20 @@ namespace PocketPet
             var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 110;
             northLabel.anchoredPosition = new Vector2(n.x, n.y - 118);
             northLabel.anchorMin = northLabel.anchorMax = new Vector2(0.5f, 1);
+            if (target != null)
+            {
+                var rel = Quaternion.Euler(0, 0, heading) * (new Vector2(target.Value.x - mapAt.x, target.Value.z - mapAt.z) * MapScale);
+                bool far = rel.magnitude > 100;
+                targetArrow.gameObject.SetActive(far);
+                if (far)
+                {
+                    var dir = ((Vector2)rel).normalized;
+                    targetArrow.rectTransform.anchoredPosition = dir * 132;
+                    targetArrow.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+                }
+                float pulse = 1 + Mathf.Sin(Time.unscaledTime * 5) * 0.15f;
+                targetDot.rectTransform.localScale = Vector3.one * pulse;
+            }
             if (place != lastPlace)
             {
                 lastPlace = place;
