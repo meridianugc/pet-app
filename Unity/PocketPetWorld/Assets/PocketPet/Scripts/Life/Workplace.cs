@@ -148,7 +148,7 @@ namespace PocketPet
             Shapes.Box(root, P(W / 2, 1.85f, D + 0.14f), V(W, 1.9f, 0.06f), windows, "Windows");
             for (float x = 0; x <= W + 0.01f; x += 3) Shapes.Box(root, P(x, 1.85f, D + 0.06f), V(0.12f, 1.9f, 0.1f), trim, "Mullion");
             Shapes.Box(root, P(W / 2, 0.92f, D + 0.02f), V(W, 0.06f, 0.18f), trim, "Window sill");
-            Town.Sign(P(W - 3.2f, 2.6f, D - 0.03f), 180, name, signColor, 3.6f, 0.6f, root);
+            Town.Sign(P(W / 2, 2.6f, D - 0.03f), 180, name, signColor, 3.6f, 0.6f, root);
 
             // The door out, on the left wall by the entrance.
             var door = Group("Exit door", V(0.05f, 0, 2.2f));
