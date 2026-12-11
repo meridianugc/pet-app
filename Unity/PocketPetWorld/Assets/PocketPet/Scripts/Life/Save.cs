@@ -75,6 +75,11 @@ namespace PocketPet
         public int[] bedWatered = { -1, -1, -1, -1 };
         public int[] produce = new int[4];
         public int marketSales;
+        // After dark.
+        public bool dealOn;
+        public float heat;
+        public int dealSales, busts;
+        public int[] dealStock = new int[3];
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -93,6 +98,7 @@ namespace PocketPet
                         if (s.bedCrop == null || s.bedCrop.Length < 4) s.bedCrop = new[] { -1, -1, -1, -1 };
                         if (s.bedGrowth == null || s.bedGrowth.Length < 4) s.bedGrowth = new float[4];
                         if (s.bedWatered == null || s.bedWatered.Length < 4) s.bedWatered = new[] { -1, -1, -1, -1 };
+                        if (s.dealStock == null || s.dealStock.Length < 3) s.dealStock = new int[3];
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
                         return s;
                     }

@@ -18,6 +18,7 @@ namespace PocketPet
             SetUpRides();
             SetUpShop();
             SetUpGarden();
+            SetUpNight();
         }
 
         void GigsTick(float minutes)
@@ -25,12 +26,14 @@ namespace PocketPet
             RideTick(minutes);
             ShopTick(minutes);
             MarketTick();
+            NightTick(minutes);
         }
 
         void GigsNewDay()
         {
             ShopNewDay();
             GardenNewDay();
+            NightNewDay();
         }
 
         // ================= Hopp ride share =================
@@ -478,7 +481,8 @@ namespace PocketPet
                 var stripe = Shapes.Box(root, new Vector3(-1.4f + s * 0.56f, 2.55f, 0.05f), new Vector3(0.56f, 0.05f, 1.3f), Shapes.Mat(Shapes.Hex(s % 2 == 0 ? "#3E9E5C" : "#F4EFE6"), 0.3f), "Awning");
                 stripe.transform.localRotation = Quaternion.Euler(-10, 0, 0);
             }
-            Town.Sign(root.TransformPoint(new Vector3(0, 2.95f, 0.5f)), 90, "Saturday Market", "#3E7B4F", 2.8f, 0.42f, root);
+            Town.Sign(root.TransformPoint(new Vector3(0, 2.95f, 0.56f)), 90, "Saturday Market", "#3E7B4F", 2.8f, 0.42f, root);
+            Town.Sign(root.TransformPoint(new Vector3(0, 2.95f, 0.44f)), 270, "Saturday Market", "#3E7B4F", 2.8f, 0.42f, root);
             marketCrates = new GameObject("Crates");
             marketCrates.transform.SetParent(root, false);
             for (int c = 0; c < 4; c++)
@@ -541,7 +545,7 @@ namespace PocketPet
 
         void HustlePager(RectTransform body)
         {
-            var b = Hud.Pill(body, hustlePage == 0 ? "More hustles  ›" : "‹  Lemonade, dogs, cars", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { hustlePage = 1 - hustlePage; Hud.CloseModal(); OpenHustles(); });
+            var b = Hud.Pill(body, hustlePage == 0 ? "More hustles  ›" : hustlePage == 1 ? "After dark  ›" : "‹  Back to the start", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { hustlePage = (hustlePage + 1) % 3; Hud.CloseModal(); OpenHustles(); });
             Ui.Place((RectTransform)b.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(300, 46));
         }
 
@@ -637,6 +641,7 @@ namespace PocketPet
             You.Place(MarketAt + new Vector3(-1.25f, 0, 0), 90);
             Cam(MarketAt + new Vector3(0, 1, 0), 250, 26, 9f);
             yield return snap("75-market", 2.5f);
+            yield return NightShots(snap);
             Save.rideOnline = false;
         }
     }
