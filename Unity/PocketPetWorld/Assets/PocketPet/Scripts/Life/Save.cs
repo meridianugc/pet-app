@@ -57,6 +57,10 @@ namespace PocketPet
         public List<Bond> bonds = new List<Bond>();
         public int visitDay = -1, visitAt = -1;
         public string visitWho = "";
+        // Car upgrades and loans.
+        public string carPaint = "", carGlow = "";
+        public bool carSpoiler;
+        public int carStage, loanLeft, loanWeekly;
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 

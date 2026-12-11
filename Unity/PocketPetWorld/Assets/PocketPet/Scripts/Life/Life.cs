@@ -66,6 +66,7 @@ namespace PocketPet
             SetUpWork();
             SetUpHustles();
             SetUpPeople();
+            SetUpCars();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -126,6 +127,7 @@ namespace PocketPet
             WorkTick(minutes, minuteBefore);
             HustleTick(minutes);
             PeopleTick(minutes);
+            CarsTick();
             DayLight();
             Autonomy();
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
@@ -157,6 +159,7 @@ namespace PocketPet
             WorkNewDay();
             HustleNewDay();
             PeopleNewDay();
+            CarsNewDay();
         }
 
         // ---------- Day and night ----------
@@ -700,6 +703,7 @@ namespace PocketPet
             yield return WorkShots((n, w) => Snap(n, w));
             yield return HustleShots((n, w) => Snap(n, w));
             yield return PeopleShots((n, w) => Snap(n, w));
+            yield return CarShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

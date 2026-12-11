@@ -1,0 +1,380 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// Phase 6, part 1: a proper car dealer (test drives, haggling, loans) and a service bay
+    /// at Row Motors that paints, lights up and tunes your car.
+    public partial class Life
+    {
+        static readonly Vector3 BayAt = new Vector3(121.2f, 0, -25.2f);
+        static readonly (string name, string hex)[] Paints =
+        {
+            ("Cherry red", "#E0453A"), ("Ocean blue", "#3F7FE0"), ("Mint", "#5FD3A6"), ("Sunflower", "#F4C542"),
+            ("Midnight", "#3A3F55"), ("Pearl white", "#F4F1EA"), ("Grape", "#8E6CDE"), ("Bubblegum", "#F28AB2"),
+        };
+        static readonly (string name, string hex)[] Glows = { ("Ice blue", "#5CC8FF"), ("Hot pink", "#FF4FA3"), ("Lime", "#8CFF4F"), ("Violet", "#A66BFF") };
+        static readonly int[] StageCost = { 1200, 3000, 6500 };
+        static readonly string[] StageName = { "Street tune", "Sport tune", "Track tune" };
+
+        Car testOld; bool testing; long testUntil; bool testWarned; int testIndex = -1;
+        int haggleOff, haggleTries, haggleCar = -1; bool haggleDone;
+        Thing bayThing;
+
+        // ---------- Your car, as modded ----------
+
+        /// Your car's numbers with engine upgrades on top (never changes the showroom model).
+        Car.Model MySpec()
+        {
+            var b = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
+            int st = Save.carStage;
+            return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, Grip = b.Grip + st * 0.06f, TopSpeed = b.TopSpeed * (1 + st * 0.08f), Accel = b.Accel * (1 + st * 0.12f) };
+        }
+
+        public static void Repaint(GameObject car, Color paint)
+        {
+            foreach (var r in car.GetComponentsInChildren<Renderer>())
+            {
+                if (r.name.ToLowerInvariant().Contains("wheel") || r.name.StartsWith("Headlamp") || r.name.StartsWith("Brake") || r.name == "Glow" || r.name == "Spoiler") continue;
+                var mats = r.materials;
+                foreach (var m in mats) if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.Lerp(Color.white, paint, 0.6f));
+                r.materials = mats;
+            }
+        }
+
+        void ApplyMods(Car c)
+        {
+            if (!string.IsNullOrEmpty(Save.carPaint)) Repaint(c.Body.gameObject, Shapes.Hex(Save.carPaint));
+            var old = c.transform.Find("Glow"); if (old != null) Destroy(old.gameObject);
+            var oldS = c.transform.Find("Spoiler"); if (oldS != null) Destroy(oldS.gameObject);
+            var oldL = c.transform.Find("Glow light"); if (oldL != null) Destroy(oldL.gameObject);
+            if (!string.IsNullOrEmpty(Save.carGlow))
+            {
+                var col = Shapes.Hex(Save.carGlow);
+                var g = Shapes.Box(c.transform, new Vector3(0, 0.06f, 0), new Vector3(c.Width * 0.82f, 0.02f, c.Length * 0.8f), Shapes.Glow(col), "Glow");
+                g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var l = new GameObject("Glow light").AddComponent<Light>();
+                l.transform.SetParent(c.transform, false);
+                l.transform.localPosition = new Vector3(0, 0.25f, 0);
+                l.type = LightType.Point; l.range = 4.5f; l.intensity = 2.4f; l.color = col;
+            }
+            if (Save.carSpoiler)
+            {
+                var s = new GameObject("Spoiler").transform;
+                s.SetParent(c.transform, false);
+                var dark = Shapes.Mat(Shapes.Hex("#1E1F26"), 0.6f);
+                float h = 1.05f, z = -c.Length / 2 + 0.35f;
+                Shapes.RoundedBox(s, new Vector3(0, h + 0.18f, z), new Vector3(c.Width * 0.86f, 0.05f, 0.42f), dark, "Wing", false, 0.02f);
+                foreach (var x in new[] { -0.5f, 0.5f }) Shapes.Box(s, new Vector3(x, h + 0.05f, z + 0.05f), new Vector3(0.06f, 0.26f, 0.14f), dark, "Strut");
+            }
+        }
+
+        // ---------- The dealer ----------
+
+        void SetUpCars()
+        {
+            for (int i = 0; i < Car.Lineup.Length; i++)
+            {
+                var t = Town.transform.GetComponentsInChildren<Thing>(true);
+                var dealer = Array.Find(t, x => x.Id == "dealer" + i);
+                if (dealer == null) continue;
+                int index = i;
+                dealer.Acts.RemoveAll(a => a.Name == "Buy it");
+                dealer.Add(new Act { Name = "Test drive", Minutes = 3, Anim = "idle", Line = "Mind if I take it for a spin?", Blocked = s => testing ? "Already test driving" : null, OnDone = l => l.StartTestDrive(index) });
+                dealer.Add(new Act { Name = "Make a deal", Minutes = 3, Anim = "idle", Line = "Let's talk numbers.", Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : null, OnDone = l => l.OpenDeal(index) });
+            }
+            BuildBay();
+        }
+
+        void StartTestDrive(int index)
+        {
+            if (InCar || testing) return;
+            testOld = MyCar;
+            testIndex = index;
+            var spec = Car.Lineup[index];
+            var car = Car.Spawn(transform, spec, Town.DealerExit, 180);
+            car.Fuel = 100;
+            car.SetUpSound();
+            car.Running = false;
+            car.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
+            MyCar = car;
+            testing = true; testWarned = false;
+            testUntil = Now + 20;
+            EnterCar();
+            Toast("Test drive! You have 20 minutes. Bring the " + spec.Name + " back to Row Motors.");
+        }
+
+        void CarsTick()
+        {
+            if (testing && InCar && !testWarned && Now >= testUntil)
+            {
+                testWarned = true;
+                Toast("Time's up! Bring the car back to Row Motors.", true);
+            }
+        }
+
+        /// Called when you step out of a car.
+        void AfterExitCar()
+        {
+            if (!testing) return;
+            var test = MyCar;
+            bool back = Town.Lot.Contains(new Vector2(test.transform.position.x, test.transform.position.z));
+            testing = false;
+            MyCar = testOld; testOld = null;
+            Destroy(test.gameObject);
+            Save.parkedOnStreetAt = -1;
+            SaveCar();
+            PlaceCarThing();
+            if (!back) { Spend(50, "Car pickup"); Toast("Row Motors had to fetch the car. That's a $50 pickup fee.", true); }
+            else Toast("Thanks for bringing it back! Tap the car and pick \"Make a deal\" when you're ready.");
+        }
+
+        int Sticker(int index) => Car.Lineup[index].Price;
+        int Discount(int index) => haggleCar == index ? haggleOff : 0;
+        int Total(int index) => Mathf.Max(0, Sticker(index) - Discount(index) - TradeIn());
+
+        void OpenDeal(int index)
+        {
+            if (haggleCar != index) { haggleCar = index; haggleOff = 0; haggleTries = 3; haggleDone = false; }
+            var spec = Car.Lineup[index];
+            Hud.OpenModal(spec.Full, new Vector2(1000, 640), out var body);
+            int total = Total(index);
+            var lines = new List<(string, string, Color)>
+            {
+                ("Sticker price", "$" + Sticker(index).ToString("N0"), Color.white),
+                ("Your trade-in", TradeIn() > 0 ? "-$" + TradeIn().ToString("N0") : "none", Hud.Muted),
+                ("Haggled off", Discount(index) > 0 ? "-$" + Discount(index).ToString("N0") : "$0", Discount(index) > 0 ? Hud.Mint : Hud.Muted),
+                ("You pay", "$" + total.ToString("N0"), Hud.Gold),
+            };
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var (a, b, c) = lines[i];
+                var l = Ui.Label("L", body, a, 26, i == 3 ? Color.white : Hud.Muted, i == 3, TextAnchor.MiddleLeft);
+                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -i * 50), new Vector2(460, 44));
+                var r = Ui.Label("R", body, b, 26, c, true, TextAnchor.MiddleRight);
+                Ui.Place(r.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(460, -i * 50), new Vector2(460, 44));
+            }
+            var rule = Ui.Panel("Rule", body, new Color(1, 1, 1, 0.12f));
+            Ui.Place(rule.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -146), new Vector2(920, 2));
+            var note = Ui.Label("Note", body, "Rory at Row Motors: \"" + (haggleDone ? "That's my best price, friend." : haggleOff > 0 ? "You drive a hard bargain." : "Great choice. What do you think?") + "\"", 21, Hud.Muted, false, TextAnchor.UpperLeft);
+            Ui.Place(note.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -214), new Vector2(920, 40));
+
+            int down = Mathf.CeilToInt(total * 0.2f / 10f) * 10;
+            int weekly = Mathf.CeilToInt((total - down) * 1.08f / 10f / 10f) * 10;
+            bool owned = Save.car == index && Save.carClaimed;
+            var buttons = new List<(string, bool, Action)>
+            {
+                ("Pay cash · $" + total.ToString("N0"), !owned && Save.money >= total, () => { Hud.CloseModal(); BuyCarFor(index, total, 0, 0); }),
+                ("Finance · $" + down.ToString("N0") + " down, $" + weekly.ToString("N0") + "/week for 10 weeks", !owned && Save.money >= down && Save.loanLeft <= 0, () => { Hud.CloseModal(); BuyCarFor(index, down, weekly, weekly * 10); }),
+                (haggleDone || haggleTries <= 0 ? "No more haggling" : "Haggle (" + haggleTries + " tries left)", !haggleDone && haggleTries > 0, () => Haggle(index)),
+            };
+            if (Save.loanLeft > 0) buttons[1] = ("Finish your current car loan first ($" + Save.loanLeft.ToString("N0") + " left)", false, null);
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                var (label, ok, click) = buttons[i];
+                var b = Hud.Pill(body, label, i == 0 && ok ? Hud.Mint : ok ? new Color(1, 1, 1, 0.14f) : new Color(1, 1, 1, 0.05f), i == 0 && ok ? Hud.Ink : ok ? Color.white : Hud.Muted, 22, () => { if (ok) click(); else Sfx("ui_error_004", 0.4f); });
+                Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 8 + (buttons.Count - 1 - i) * 76), new Vector2(920, 64));
+            }
+        }
+
+        void Haggle(int index)
+        {
+            haggleTries--;
+            int charisma = Skills.Level(Save.skills[(int)Skill.Charisma]), business = Skills.Level(Save.skills[(int)Skill.Business]);
+            float chance = 0.35f + charisma * 0.05f + business * 0.04f;
+            int cap = Mathf.RoundToInt(Sticker(index) * 0.15f);
+            if (UnityEngine.Random.value < chance && haggleOff < cap)
+            {
+                int off = Mathf.RoundToInt(Sticker(index) * UnityEngine.Random.Range(0.03f, 0.06f) / 50f) * 50;
+                haggleOff = Mathf.Min(cap, haggleOff + Mathf.Max(50, off));
+                GainXp(Skill.Charisma, 25);
+                Sfx("jingle_money", 0.5f);
+            }
+            else
+            {
+                haggleDone = true;
+                Sfx("ui_error_004", 0.4f);
+            }
+            OpenDeal(index);
+        }
+
+        void BuyCarFor(int index, int payNow, int weekly, int owed)
+        {
+            int trade = TradeIn();
+            Spend(payNow, "Car");
+            UnblockCar();
+            if (bow != null) Destroy(bow);
+            Destroy(MyCar.gameObject);
+            Save.car = index;
+            Save.carClaimed = true;
+            Save.carFuel = 100;
+            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0;
+            Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = 180;
+            Save.parkedOnStreetAt = -1;
+            Save.loanWeekly = weekly; Save.loanLeft = owed;
+            haggleCar = -1;
+            SpawnMyCar();
+            Sfx("jingle_money", 0.7f);
+            Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
+            Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in: $" + trade.ToString("N0") + "." : "") + (weekly > 0 ? " $" + weekly + " a week goes on your bills." : ""));
+        }
+
+        void CarsNewDay()
+        {
+            if (Save.day % 7 == 0 && Save.loanLeft > 0)
+            {
+                int pay = Mathf.Min(Save.loanWeekly, Save.loanLeft);
+                Save.billsDue += pay;
+                Save.loanLeft -= pay;
+                Toast(Save.loanLeft > 0 ? "Car payment: $" + pay + " added to your bills ($" + Save.loanLeft.ToString("N0") + " to go)." : "Last car payment added to your bills. The car is all yours!");
+            }
+        }
+
+        // ---------- The service bay ----------
+
+        void BuildBay()
+        {
+            var g = new GameObject("Row Motors Service").transform;
+            g.SetParent(Town.transform, false);
+            g.position = BayAt;
+            var steel = Shapes.Mat(Shapes.Hex("#3B4A63"), 0.5f);
+            var roof = Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.45f);
+            Look.Ground(g, new Rect(-3f, -3.4f, 6f, 6.8f), 0.025f, Shapes.Mat(Shapes.Hex("#565C68"), 0.3f), "Bay floor");
+            foreach (var x in new[] { -2.8f, 2.8f })
+                foreach (var z in new[] { -3.2f, 3.2f })
+                    Shapes.Box(g, new Vector3(x, 1.9f, z), new Vector3(0.16f, 3.8f, 0.16f), steel, "Post");
+            Shapes.RoundedBox(g, new Vector3(0, 3.85f, 0), new Vector3(6.3f, 0.22f, 7.0f), roof, "Roof", false, 0.05f);
+            for (int i = 0; i < 7; i++) Shapes.Box(g, new Vector3(-2.7f + i * 0.9f, 0.04f, -3.1f), new Vector3(0.45f, 0.012f, 0.18f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#F2C14E" : "#1E1F26"), 0.3f), "Stripe");
+            // Tool cabinet and a tire stack.
+            var cab = new GameObject("Service desk").transform;
+            cab.SetParent(g, false);
+            cab.position = BayAt + new Vector3(-3.7f, 0, 1.2f);
+            Shapes.RoundedBox(cab, new Vector3(0, 0.55f, 0), new Vector3(0.7f, 1.1f, 1.4f), Shapes.Mat(Shapes.Hex("#D9443A"), 0.5f), "Cabinet", false, 0.04f);
+            for (int i = 0; i < 4; i++) Shapes.Box(cab, new Vector3(0.36f, 0.25f + i * 0.24f, 0), new Vector3(0.02f, 0.03f, 1.0f), Shapes.Mat(Shapes.Hex("#C8CDD6"), 0.8f), "Handle");
+            for (int i = 0; i < 3; i++) Shapes.Cylinder(g, new Vector3(-3.6f, 0.14f + i * 0.26f, -2.0f), new Vector3(0.7f, 0.12f, 0.7f), Shapes.Mat(Shapes.Hex("#1E1F26"), 0.2f), "Tire");
+            Town.Sign(BayAt + new Vector3(0, 4.35f, -3.5f), 180, "Row Motors Service", "#2D6CDF", 4.4f, 0.7f, g);
+            Town.Solids.Add(new Rect(cab.position.x - 0.4f, cab.position.z - 0.75f, 0.8f, 1.5f));
+            var box = cab.gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(0, 0.6f, 0); box.size = new Vector3(1.0f, 1.3f, 1.6f);
+            bayThing = cab.gameObject.AddComponent<Thing>();
+            bayThing.Id = "bay";
+            bayThing.Title = "Row Motors Service";
+            bayThing.Stand = cab.position + new Vector3(0.95f, 0, 0); bayThing.Face = 270;
+            bayThing.Add(new Act { Name = "Customize your car", Minutes = 3, Anim = "idle", Line = "What can you do for my ride?", OnDone = l => l.OpenBay() });
+            bayThing.Add(new Act { Name = "Learn from the mechanics", Minutes = 60, Anim = "punch", Trains = Skill.Mechanic, Xp = 40, Also = new[] { (Need.Hygiene, -8f), (Need.Fun, 6f) }, Line = "Show me how that works?" });
+        }
+
+        bool CarAtBay => MyCar != null && !InCar && (MyCar.transform.position - BayAt).magnitude < 16;
+        int Shop(int cost) => Mathf.RoundToInt(cost * (1 - Skills.Level(Save.skills[(int)Skill.Mechanic]) * 0.04f) / 10f) * 10;
+
+        void OpenBay()
+        {
+            var items = new List<(string, string, bool, Action)>();
+            string far = CarAtBay ? null : "Drive your car here first";
+            int paint = Shop(600), glow = Shop(450), spoiler = Shop(380);
+            items.Add(("New paint", far ?? "$" + paint + "  ·  8 colors", far == null && Save.money >= paint, () => PickPaint(paint)));
+            items.Add(("Underglow lights", far ?? "$" + glow + "  ·  4 colors", far == null && Save.money >= glow, () => PickGlow(glow)));
+            items.Add(("Rear spoiler", far ?? (Save.carSpoiler ? "Installed  ·  tap to remove" : "$" + spoiler), far == null && (Save.carSpoiler || Save.money >= spoiler), () =>
+            {
+                if (!Save.carSpoiler) Spend(spoiler, "Spoiler");
+                Save.carSpoiler = !Save.carSpoiler; ApplyMods(MyCar); Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
+                Toast(Save.carSpoiler ? "Spoiler on. Looking fast!" : "Spoiler taken off.");
+            }));
+            int st = Save.carStage;
+            string engine = st >= 3 ? "Fully tuned" : StageName[st] + "  ·  $" + Shop(StageCost[st]).ToString("N0");
+            items.Add(("Engine upgrade", far ?? engine, far == null && st < 3 && Save.money >= Shop(StageCost[Mathf.Min(st, 2)]), () =>
+            {
+                Spend(Shop(StageCost[st]), "Engine");
+                Save.carStage++;
+                MyCar.Spec = MySpec();
+                Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
+                Sfx("jingle_skill", 0.6f);
+                Toast(StageName[st] + " done! Top speed now about " + Mathf.RoundToInt(MyCar.Spec.TopSpeed * 2.237f) + " mph.");
+            }));
+            Tiles("Customize your " + MyCar.Spec.Name, items, 2);
+        }
+
+        void PickPaint(int cost)
+        {
+            var items = new List<(string, string, bool, Action)>();
+            foreach (var (name, hex) in Paints)
+            {
+                var h = hex; var n = name;
+                items.Add((n, Save.carPaint == h ? "Current color" : "$" + cost, Save.carPaint != h, () =>
+                {
+                    Spend(cost, "Paint");
+                    Save.carPaint = h;
+                    RebuildCar();
+                    Toast("Fresh " + n.ToLower() + " paint!");
+                }));
+            }
+            Tiles("Pick a paint color", items, 4);
+        }
+
+        void PickGlow(int cost)
+        {
+            var items = new List<(string, string, bool, Action)>();
+            foreach (var (name, hex) in Glows)
+            {
+                var h = hex; var n = name;
+                items.Add((n, Save.carGlow == h ? "Installed" : "$" + cost, Save.carGlow != h, () => { Spend(cost, "Underglow"); Save.carGlow = h; ApplyMods(MyCar); Toast(n + " underglow installed. It really pops at night!"); }));
+            }
+            if (!string.IsNullOrEmpty(Save.carGlow)) items.Add(("Remove it", "Free", true, () => { Save.carGlow = ""; ApplyMods(MyCar); }));
+            Tiles("Underglow color", items, 3);
+        }
+
+        /// Respawns your car so paint starts from the factory colors.
+        void RebuildCar()
+        {
+            SaveCar();
+            UnblockCar();
+            Destroy(MyCar.gameObject);
+            SpawnMyCar();
+            Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
+            Sfx("jingle_money", 0.5f);
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator CarShots(Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            Hud.CloseModal();
+            You.ResetAll();
+            Save.day = 4; Save.minute = 13 * 60;
+            Save.money = 30000;
+            Save.carClaimed = true;
+            // The deal sheet after a good haggle.
+            haggleCar = 2; haggleOff = 1100; haggleTries = 1; haggleDone = false;
+            OpenDeal(2);
+            yield return snap("54-car-deal", 1.2f);
+            Hud.CloseModal();
+            // Your car in the service bay, painted with underglow and a spoiler.
+            SaveCar();
+            UnblockCar();
+            MyCar.transform.SetPositionAndRotation(BayAt, Quaternion.Euler(0, 180, 0));
+            MyCar.Stop();
+            Save.carPaint = Paints[1].hex; Save.carGlow = Glows[1].hex; Save.carSpoiler = true;
+            RebuildCar();
+            MyCar.transform.SetPositionAndRotation(BayAt, Quaternion.Euler(0, 180, 0));
+            You.Place(bayThing.Stand, 270);
+            Cam(BayAt + new Vector3(-1, 0.5f, 0), 150, 22, 9f);
+            yield return snap("55-service-bay", 2f);
+            You.Place(bayThing.Stand, 270);
+            OpenBay();
+            yield return snap("56-customize", 1.2f);
+            Hud.CloseModal();
+            PickPaint(600);
+            yield return snap("57-paint-colors", 1.2f);
+            Hud.CloseModal();
+            // Underglow at night.
+            Save.minute = 22 * 60;
+            Cam(BayAt + new Vector3(0, 0.4f, 0), 210, 16, 8f);
+            yield return snap("58-underglow-night", 2.5f);
+            Save.minute = 13 * 60;
+        }
+    }
+}
