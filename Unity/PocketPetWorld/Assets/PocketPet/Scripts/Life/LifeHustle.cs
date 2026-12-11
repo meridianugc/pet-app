@@ -746,8 +746,8 @@ namespace PocketPet
                 else if (Save.standLevel > 0 && (You.transform.position - StandAt).magnitude < 22)
                 {
                     title = StandNames[Save.standLevel] + (Save.standOpen ? "  ·  Open" : "  ·  Closed");
-                    lines = Save.standCups + " drinks ready" + (Save.standLevel >= 2 ? ", " + Save.standSnacks + " snacks" : "") + "  ·  supplies for " + Save.standSupplies
-                        + "\n$" + (Save.hustleDay == Save.day ? Save.hustleToday : 0) + " today  ·  customers like it " + Mathf.RoundToInt(Save.standRating) + "%";
+                    lines = Save.standCups + " drinks" + (Save.standLevel >= 2 ? ", " + Save.standSnacks + " snacks" : "") + "  ·  " + Save.standSupplies + " in supplies"
+                        + "\n$" + (Save.hustleDay == Save.day ? Save.hustleToday : 0) + " today  ·  rated " + Mathf.RoundToInt(Save.standRating) + "%";
                 }
                 else if (Save.flipModel >= 0 && (You.transform.position - FlipAt).magnitude < 9)
                 {
@@ -808,9 +808,9 @@ namespace PocketPet
 
         void HustleCard(RectTransform body, int col, string name, string icon, string color, string text, List<(string label, bool enabled, Action click)> buttons)
         {
-            float w = 400, h = 580;
+            float w = 400, h = 500;
             var card = Hud.Card(name, body, new Color(1, 1, 1, 0.07f));
-            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + 16), -44), new Vector2(w, h));
+            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + 16), -40), new Vector2(w, h));
             var band = Ui.Panel("Band", card.transform, Shapes.Hex(color), false, 1.6f);
             Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(w - 28, 96));
             var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
@@ -820,7 +820,7 @@ namespace PocketPet
             var title = Ui.Label("Name", card.transform, name, 30, Color.white, true, TextAnchor.UpperLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -124), new Vector2(w - 36, 40));
             var t = Ui.Label("Text", card.transform, text, 20, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -170), new Vector2(w - 40, 220));
+            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -170), new Vector2(w - 40, 180));
             for (int i = 0; i < buttons.Count; i++)
             {
                 var (label, enabled, click) = buttons[i];
@@ -858,18 +858,18 @@ namespace PocketPet
             You.ResetAll();
             You.Place(SellerSpot, StandYaw);
             You.Enqueue(standThing, standThing.Get("Run the stand"));
-            for (int i = 0; i < 3; i++) SpawnShopper();
-            Cam(StandAt + new Vector3(0, 0, -1.5f), 200, 34, 9.5f);
+            for (int i = 0; i < 3; i++) { SpawnShopper(); var sh = shoppers[shoppers.Count - 1]; sh.Look.transform.position = QueueSpot(i) + new Vector3(0.6f, 0, -0.8f); sh.Route.Clear(); sh.Route.Add(QueueSpot(i)); }
+            Cam(StandAt + new Vector3(0, 0, -1.8f), 340, 32, 10f);
             yield return snap("36-lemonade-stand", 7f);
             // Bigger stand, then the food truck.
             Save.standLevel = 1; UpgradeStand();
             You.Place(SellerSpot, StandYaw);
-            Cam(StandAt + new Vector3(0, 0, -1.5f), 160, 30, 9f);
+            Cam(StandAt + new Vector3(0, 0, -1.8f), 20, 30, 10f);
             yield return snap("37-bigger-stand", 2.5f);
             Save.standLevel = 2; UpgradeStand();
             You.ResetAll();
             You.Place(SellerSpot, StandYaw);
-            Cam(StandAt + new Vector3(0, 0, -1.5f), 210, 28, 11f);
+            Cam(StandAt + new Vector3(0, 0, -1.8f), 335, 28, 13f);
             yield return snap("38-food-truck", 3f);
             // Dog walking with a client's dog.
             Save.walkLevel = 2; NewWalkAsks();
@@ -878,7 +878,7 @@ namespace PocketPet
             StartWalk(int.Parse(Save.walkAsks[0]));
             StartWalk(int.Parse(Save.walkAsks[1]));
             You.WalkTo(You.transform.position + new Vector3(9, 0, 0));
-            Rig.FollowTarget = You.transform; Rig.Yaw = 20; Rig.Pitch = 40; Rig.Distance = 9;
+            Rig.FollowTarget = You.transform; Rig.Yaw = 160; Rig.Pitch = 44; Rig.Distance = 9;
             yield return snap("39-dog-walk", 4f);
             HustleNewDay();
             // A fixer-upper at Row Motors and the project at home.
