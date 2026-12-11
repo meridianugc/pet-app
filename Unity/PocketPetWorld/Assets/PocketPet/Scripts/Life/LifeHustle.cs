@@ -774,6 +774,7 @@ namespace PocketPet
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(800, 30));
             HustlePager(body);
             if (hustlePage == 1) { OpenGigs(body); return; }
+            if (hustlePage == 2) { NightCard(body); return; }
 
             // Lemon Drop.
             var standLines = Save.standLevel == 0
