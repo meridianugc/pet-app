@@ -857,8 +857,8 @@ namespace PocketPet
                 Ui.Place(hint.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -96), new Vector2(w - 32, 50));
                 return;
             }
-            Meter(card.transform, new Vector2(94, -76), 190, (b.friend + 100) / 200f, b.friend >= 0 ? Hud.Mint : Hud.Coral);
-            if (b.romance > 0) Meter(card.transform, new Vector2(94, -92), 190, b.romance / 100f, Pink);
+            Meter(card.transform, new Vector2(94, -76), 160, (b.friend + 100) / 200f, b.friend >= 0 ? Hud.Mint : Hud.Coral);
+            if (b.romance > 0) Meter(card.transform, new Vector2(94, -92), 160, b.romance / 100f, Pink);
             var likes = new List<string>();
             for (int i = 0; i < People.Topics.Length; i++) if ((b.likes & (1 << i)) != 0) likes.Add(People.Topics[i].ToLower());
             string where = t.Mode == 1 ? "At your place" : t.Mode == 2 ? "On a date with you" : !t.Out ? "At home" : t.SpotIndex >= 0 ? People.Spots[t.SpotIndex].place : "Out and about";
@@ -944,7 +944,6 @@ namespace PocketPet
             OpenThingMenu(maya.Spot, Rig.Cam.WorldToScreenPoint(maya.Head));
             yield return snap("45-person-menu", 1.2f);
             Hud.CloseMenu();
-            Hud.Say("I tried a new pasta recipe last night.");
             Reply(maya, People.LoveLine[1]);
             yield return snap("46-conversation", 0.8f);
             OpenTopics(maya);

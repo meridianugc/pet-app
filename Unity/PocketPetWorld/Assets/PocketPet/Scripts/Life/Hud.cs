@@ -470,6 +470,7 @@ namespace PocketPet
             replyText.text = text;
             reply.sizeDelta = new Vector2(Mathf.Clamp(text.Length * 12.5f + 70, 180, 620), text.Length > 44 ? 96 : 66);
             replyLeft = seconds;
+            bubbleLeft = 0;   // they answer after you, so your line gives way
         }
 
         public void Say(string text, Color? dot = null, float seconds = 3.2f)
