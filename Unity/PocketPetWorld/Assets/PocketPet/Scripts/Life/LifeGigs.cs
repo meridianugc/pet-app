@@ -19,6 +19,7 @@ namespace PocketPet
             SetUpShop();
             SetUpGarden();
             SetUpNight();
+            SetUpCrew();
         }
 
         void GigsTick(float minutes)

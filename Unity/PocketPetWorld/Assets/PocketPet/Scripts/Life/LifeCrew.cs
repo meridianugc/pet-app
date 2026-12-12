@@ -1,0 +1,343 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The after-dark arc, part 1: from a corner to a crew to running turf.
+    /// Deal money is dirty cash. Runners sell for you overnight, claimed blocks pay a nightly cut,
+    /// the Vipers try to take blocks back, and your legit businesses clean the cash.
+    /// Everything here is in-game fiction: made-up money, risk and story.
+    public partial class Life
+    {
+        public static readonly string[] RankNames = { "Corner", "Crew", "Turf boss", "Kingpin" };
+        const int CrewAt = 20;          // bags sold before Vic lets you hire runners and sells pills
+        const int RunnerPrice = 600, ClaimPrice = 800, BlockCut = 150;
+        static readonly string[] RunnerNames = { "Tiny", "Dre", "Lex" };
+        static readonly int[] Blocks = { 0, 1, 2, 4, 6, 7 };   // RideSpots the crew can claim
+        static readonly Color CrewColor = Shapes.Hex("#B98CFF"), RivalColor = Shapes.Hex("#FF6B6B");
+
+        int TurfCount { get { int n = 0; foreach (var t in Save.turf) if (t > 0) n++; return n; } }
+        int DealRank => TurfCount >= Blocks.Length ? 3 : TurfCount > 0 ? 2 : Save.dealSales >= CrewAt ? 1 : 0;
+        int CleanPerNight => (Save.lotOwned ? 600 : 0) + (Save.salonOwned ? 400 : 0) + (Save.standLevel >= 1 ? 150 : 0) + (Save.standLevel >= 3 ? 150 : 0) + (Save.shopLevel > 0 ? 250 : 0);
+
+        readonly List<Avatar> runnerBodies = new List<Avatar>();
+        readonly GameObject[] flags = new GameObject[6];
+        Avatar rival;
+        Thing rivalThing;
+        string lastCrewReport = "";
+
+        void DirtyEarn(int amount)
+        {
+            if (Save.hustleDay != Save.day) { Save.hustleDay = Save.day; Save.hustleToday = 0; }
+            Save.dirty += amount;
+            Save.hustleToday += amount;
+            Save.hustleTotal += amount;
+        }
+
+        /// Pays with dirty cash first, then clean money.
+        void PayMixed(int cost)
+        {
+            int fromDirty = Mathf.Min(Save.dirty, cost);
+            Save.dirty -= fromDirty;
+            if (cost > fromDirty) Spend(cost - fromDirty, "Crew");
+            else Sfx("impactTin_medium_001", 0.4f);
+        }
+
+        Vector3 BlockAt(int b) => RideSpots[Blocks[b]].at;
+        string BlockName(int b) => RideSpots[Blocks[b]].name;
+
+        // ---------- Flags on each block ----------
+
+        void SetUpCrew()
+        {
+            for (int b = 0; b < Blocks.Length; b++)
+            {
+                MakeFlag(b);
+                if (Save.turf[b] > 0) Town.Pins.Add((new Vector2(BlockAt(b).x, BlockAt(b).z), CrewColor, "Your turf"));
+            }
+        }
+
+        void MakeFlag(int b)
+        {
+            if (flags[b] != null) Destroy(flags[b]);
+            var go = new GameObject("Crew flag " + BlockName(b));
+            go.transform.SetParent(Town.transform, false);
+            go.transform.position = BlockAt(b) + new Vector3(-1.3f, 0, 0);
+            var dark = Shapes.Mat(Shapes.Hex("#2C2F36"), 0.4f);
+            Shapes.Cylinder(go.transform, new Vector3(0, 1.1f, 0), new Vector3(0.07f, 1.1f, 0.07f), dark, "Pole");
+            bool ours = Save.turf[b] > 0, hit = Save.turfHit == b;
+            var c = hit ? RivalColor : ours ? CrewColor : Shapes.Hex("#8A94A6");
+            var cloth = Shapes.RoundedBox(go.transform, new Vector3(0.32f, 1.85f, 0), new Vector3(0.6f, 0.4f, 0.03f), Shapes.Mat(c, 0.3f), "Bandana", false, 0.02f);
+            cloth.transform.localRotation = Quaternion.Euler(0, 0, -6);
+            if (ours) Shapes.Ball(go.transform, new Vector3(0, 2.3f, 0), 0.16f, Shapes.Glow(c), "Glow");
+            var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0.2f, 1.2f, 0); col.size = new Vector3(0.9f, 2.4f, 0.6f);
+            var t = go.AddComponent<Thing>();
+            t.Id = "flag" + b; t.Title = BlockName(b) + (ours ? " (your turf)" : "");
+            t.Stand = go.transform.position + new Vector3(0, 0, -1.0f); t.Face = 0;
+            int k = b;
+            t.Add(new Act
+            {
+                Name = "Claim this block · $" + ClaimPrice, Minutes = 10, Anim = "pickup", Loop = false, Line = "This corner's ours now.",
+                Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first" : !NightOut((int)s.minute) ? "Only after dark" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
+                OnDone = l => l.ClaimBlock(k)
+            });
+            t.Add(new Act { Name = "Check on the corner", Minutes = 10, Main = Need.Social, Gain = 30, Line = "Everything good out here?", Blocked = s => s.turf[k] > 0 ? null : "Not your turf" });
+            flags[b] = go;
+            go.SetActive(Save.dealOn && (ours || Save.runners > 0));
+        }
+
+        void ClaimBlock(int b)
+        {
+            if (Save.turf[b] > 0 || Save.money + Save.dirty < ClaimPrice) return;
+            PayMixed(ClaimPrice);
+            Save.turf[b] = 1;
+            MakeFlag(b);
+            Town.Pins.Add((new Vector2(BlockAt(b).x, BlockAt(b).z), CrewColor, "Your turf"));
+            Burst(BlockAt(b) + Vector3.up * 2.4f, CrewColor);
+            Sfx("jingle_skill", 0.6f);
+            Toast(TurfCount >= Blocks.Length ? "Every block is yours. They're calling you the kingpin now." : BlockName(b) + " is your turf. It pays $" + BlockCut + " a night.");
+            if (!Shooting) Save.Write();
+        }
+
+        // ---------- Night: runners on the street, the Vipers on a contested block ----------
+
+        void CrewTick(bool night)
+        {
+            bool show = night && Save.dealOn;
+            for (int b = 0; b < flags.Length; b++)
+                if (flags[b] != null) { bool want = Save.dealOn && (Save.turf[b] > 0 || Save.runners > 0); if (flags[b].activeSelf != want) flags[b].SetActive(want); }
+
+            int want_ = show ? Save.runners : 0;
+            while (runnerBodies.Count > want_) { var r = runnerBodies[runnerBodies.Count - 1]; runnerBodies.RemoveAt(runnerBodies.Count - 1); if (r != null) Destroy(r.gameObject); }
+            while (runnerBodies.Count < want_)
+            {
+                int i = runnerBodies.Count;
+                var r = Avatar.Spawn(Town.transform, Avatar.Bodies[(i * 3 + 1) % Avatar.Bodies.Length].model, (i + 2) % 6, (i * 2 + 1) % 8, 4, 1, RunnerNames[i]);
+                var spot = RunnerSpot(i);
+                r.transform.position = spot + new Vector3(-1.3f, 0, 0.9f);
+                r.transform.rotation = Quaternion.Euler(0, 160, 0);
+                r.Play("idle", false, true);
+                runnerBodies.Add(r);
+            }
+
+            bool rivalOut = show && Save.turfHit >= 0;
+            if (rivalOut && rival == null) SpawnRival();
+            if (!rivalOut && rival != null) { Destroy(rival.gameObject); rival = null; rivalThing = null; }
+        }
+
+        Vector3 RunnerSpot(int i)
+        {
+            int seen = 0;
+            for (int b = 0; b < Blocks.Length; b++) if (Save.turf[b] > 0) { if (seen == i) return BlockAt(b); seen++; }
+            return VicAt + new Vector3(2.5f + i * 0.9f, 0, -1.5f);
+        }
+
+        void SpawnRival()
+        {
+            int b = Save.turfHit;
+            rival = Avatar.Spawn(Town.transform, "Casual_Bald", 1, 0, 2, 1, "Viper");
+            var at = BlockAt(b) + new Vector3(0.4f, 0, 1.0f);
+            rival.transform.position = at;
+            rival.transform.rotation = Quaternion.Euler(0, 200, 0);
+            rival.Play("idle", false, true);
+            var col = rival.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
+            rivalThing = rival.gameObject.AddComponent<Thing>();
+            rivalThing.Id = "viper"; rivalThing.Title = "Viper crew";
+            rivalThing.Stand = at + new Vector3(0, 0, -1.2f); rivalThing.Face = 0;
+            rivalThing.Add(new Act { Name = "Run them off", Minutes = 10, Anim = "punch", Loop = false, Line = "This is our block. Beat it.", OnDone = l => l.Standoff() });
+            rivalThing.Add(new Act { Name = "Pay them to leave · $400", Minutes = 5, Line = "Take it and go.", Blocked = s => s.money + s.dirty < 400 ? "Not enough cash" : null, OnDone = l => { l.PayMixed(400); l.EndHit(true, "The Vipers took the money and left."); } });
+        }
+
+        void Standoff()
+        {
+            float odds = 0.4f + SkillLevel(Skill.Fitness) * 0.05f + SkillLevel(Skill.Charisma) * 0.04f + Save.runners * 0.08f;
+            bool won = UnityEngine.Random.value < Mathf.Clamp(odds, 0.2f, 0.92f);
+            if (won) { Save.heat = Mathf.Min(100, Save.heat + 4); EndHit(true, "The Vipers backed off. " + BlockName(Save.turfHit) + " stays yours."); }
+            else
+            {
+                int lost = Mathf.Min(Save.dirty, 250);
+                Save.dirty -= lost;
+                Save.needs[(int)Need.Energy] = Mathf.Max(0, Save.needs[(int)Need.Energy] - 20);
+                Save.turf[Save.turfHit] = 0;
+                EndHit(false, "The Vipers had more people. You lost " + BlockName(Save.turfHit) + (lost > 0 ? " and $" + lost + "." : "."));
+            }
+        }
+
+        void EndHit(bool good, string text)
+        {
+            int b = Save.turfHit;
+            Save.turfHit = -1;
+            if (rival != null) { Destroy(rival.gameObject); rival = null; rivalThing = null; }
+            if (b >= 0) MakeFlag(b);
+            Toast(text, !good);
+            Sfx(good ? "jingle_skill" : "ui_error_004", 0.6f);
+        }
+
+        // ---------- Overnight: runners sell, turf pays, rivals move, businesses clean the cash ----------
+
+        void CrewNewDay()
+        {
+            if (!Save.dealOn) return;
+            var report = new List<string>();
+            // Runners sell from your stock, keeping a quarter for themselves.
+            int sold = 0, made = 0;
+            for (int r = 0; r < Save.runners; r++)
+            {
+                int carried = 0, take = 0;
+                for (int n = 0; n < 3; n++)
+                {
+                    int g = -1;
+                    for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { g = k; break; }
+                    if (g < 0) break;
+                    Save.dealStock[g]--;
+                    carried++;
+                    take += Mathf.RoundToInt(Goods[g].sell * 0.75f);
+                }
+                if (carried == 0) break;
+                float pickup = Mathf.Clamp01((Save.heat - 30) / 220f);
+                if (UnityEngine.Random.value < pickup)
+                {
+                    Save.runners--;
+                    report.Add(RunnerNames[Save.runners] + " got picked up with " + carried + " bags. They're out of the crew.");
+                    continue;
+                }
+                sold += carried; made += take;
+                Save.heat = Mathf.Min(100, Save.heat + 2);
+            }
+            if (sold > 0) { DirtyEarn(made); Save.crewSold += sold; Save.dealSales += sold; report.Add("Runners sold " + sold + " bags (+$" + made.ToString("N0") + ")."); }
+            else if (Save.runners > 0) report.Add("Runners had nothing to sell. Restock at Vic's.");
+
+            // Unanswered rival moves cost you the block.
+            if (Save.turfHit >= 0 && Save.turfHitDay < Save.day - 1)
+            {
+                Save.turf[Save.turfHit] = 0;
+                report.Add("You never showed, so the Vipers took " + BlockName(Save.turfHit) + ".");
+                int b = Save.turfHit; Save.turfHit = -1; MakeFlag(b);
+            }
+            int blocks = TurfCount;
+            if (blocks > 0)
+            {
+                int cut = blocks * BlockCut;
+                DirtyEarn(cut);
+                Save.heat = Mathf.Min(100, Save.heat + blocks * 1.5f);
+                report.Add("Your " + blocks + (blocks == 1 ? " block" : " blocks") + " paid $" + cut.ToString("N0") + ".");
+                if (Save.turfHit < 0 && UnityEngine.Random.value < 0.22f)
+                {
+                    var ours = new List<int>();
+                    for (int b = 0; b < Save.turf.Length; b++) if (Save.turf[b] > 0) ours.Add(b);
+                    Save.turfHit = ours[UnityEngine.Random.Range(0, ours.Count)];
+                    Save.turfHitDay = Save.day;
+                    MakeFlag(Save.turfHit);
+                    report.Add("The Vipers are moving in on " + BlockName(Save.turfHit) + ". Run them off tonight.");
+                }
+            }
+            // Legit businesses clean some dirty cash every night (10% fee).
+            int clean = Mathf.Min(Save.dirty, CleanPerNight);
+            if (clean > 0)
+            {
+                Save.dirty -= clean;
+                int back = Mathf.RoundToInt(clean * 0.9f);
+                Save.money += back;
+                Save.laundered += back;
+                report.Add("Your businesses cleaned $" + back.ToString("N0") + ".");
+            }
+            if (report.Count == 0) return;
+            lastCrewReport = string.Join("\n", report);
+            Toast("Crew report: " + string.Join(" ", report), Save.turfHit >= 0);
+        }
+
+        // ---------- Phone cards ----------
+
+        void CrewCard(RectTransform body)
+        {
+            string lines;
+            var buttons = new List<(string, bool, Action)>();
+            if (!Save.dealOn) lines = "Get Vic's number first.";
+            else if (Save.dealSales < CrewAt) lines = "Sell " + (CrewAt - Save.dealSales) + " more bags to earn a crew. Runners sell for you every night while you sleep or work.";
+            else
+            {
+                lines = Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + string.Join(", ", new List<string>(RunnerNames).GetRange(0, Save.runners)) : "") + ". Each sells up to 3 bags a night and keeps 25%.\n"
+                    + (CleanPerNight > 0 ? "Businesses clean $" + CleanPerNight.ToString("N0") + " a night." : "Own a business (stand, salon, car lot, shop) to clean dirty cash.")
+                    + (lastCrewReport != "" ? "\nLast night: " + lastCrewReport.Split('\n')[0] : "");
+                if (Save.runners < 3)
+                {
+                    bool ok = Save.money + Save.dirty >= RunnerPrice;
+                    buttons.Add(("Hire " + RunnerNames[Save.runners] + " · $" + RunnerPrice, ok, () =>
+                    {
+                        PayMixed(RunnerPrice);
+                        Save.runners++;
+                        Hud.CloseModal(); OpenHustles();
+                        Toast(RunnerNames[Save.runners - 1] + " is on your crew. Keep them stocked.");
+                        foreach (var f in flags) if (f != null) f.SetActive(true);
+                    }));
+                }
+            }
+            HustleCard(body, 1, "Crew  ·  " + RankNames[DealRank], "run", "#3B4A63", lines, buttons);
+        }
+
+        void TurfCard(RectTransform body)
+        {
+            var buttons = new List<(string, bool, Action)>();
+            string lines;
+            if (Save.runners == 0 && TurfCount == 0) lines = "With a runner on your crew, you can claim blocks around town. Each block pays $" + BlockCut + " a night, but the Vipers will try to take them.";
+            else
+            {
+                var have = new List<string>();
+                for (int b = 0; b < Blocks.Length; b++) if (Save.turf[b] > 0) have.Add(BlockName(b));
+                lines = TurfCount + " of " + Blocks.Length + " blocks" + (have.Count > 0 ? ": " + string.Join(", ", have) : "") + ".\nTap a gray flag after dark to claim it ($" + ClaimPrice + ")."
+                    + (Save.turfHit >= 0 ? "\nVipers on " + BlockName(Save.turfHit) + "!" : "");
+                if (Save.turfHit >= 0) buttons.Add(("Go deal with the Vipers", true, () => { Hud.CloseModal(); SetWaypoint(BlockAt(Save.turfHit), "Vipers"); }));
+                int next = -1;
+                for (int b = 0; b < Blocks.Length; b++) if (Save.turf[b] == 0) { next = b; break; }
+                if (next >= 0) buttons.Add(("Mark " + BlockName(next), true, () => { Hud.CloseModal(); SetWaypoint(BlockAt(next), BlockName(next)); }));
+            }
+            HustleCard(body, 2, "Turf", "map", "#B98CFF", lines, buttons);
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator CrewShots(Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.day = 4; Save.minute = 22 * 60;
+            Save.money = 20000; Save.dealOn = true; Save.heat = 20; Save.dealSales = 30; Save.dirty = 1800;
+            Save.dealStock = new[] { 4, 3, 2, 6 };
+            Save.runners = 2;
+            Save.turf = new int[6];
+            for (int b = 0; b < flags.Length; b++) MakeFlag(b);
+            hustlePage = 2;
+            OpenHustles();
+            yield return snap("100-crew", 1.4f);
+            Hud.CloseModal();
+            OpenVic();
+            yield return snap("101-vic-pills", 1.2f);
+            Hud.CloseModal();
+            ClaimBlock(5);
+            ClaimBlock(1);
+            CrewTick(true);
+            var at = BlockAt(5);
+            You.Place(at + new Vector3(-1.3f, 0, -1.0f), 0);
+            Cam(at + new Vector3(-0.8f, 1, 0.4f), 200, 22, 7.5f);
+            yield return snap("102-turf-flag", 3f);
+            Save.turfHit = 1; Save.turfHitDay = Save.day;
+            MakeFlag(1);
+            CrewTick(true);
+            You.Place(rivalThing.Stand, 0);
+            Cam(BlockAt(1) + new Vector3(0, 1, 0.5f), 160, 22, 7.5f);
+            yield return snap("103-vipers", 3f);
+            EndHit(true, "The Vipers backed off.");
+            Save.lotOwned = true;
+            CrewNewDay();
+            yield return snap("104-crew-report", 1.5f);
+            hustlePage = 0;
+            Save.dealOn = false; Save.runners = 0; Save.turf = new int[6]; Save.dirty = 0; Save.dealSales = 0; Save.heat = 0; Save.turfHit = -1; Save.lotOwned = false;
+            for (int b = 0; b < flags.Length; b++) MakeFlag(b);
+            CrewTick(false);
+        }
+    }
+}
