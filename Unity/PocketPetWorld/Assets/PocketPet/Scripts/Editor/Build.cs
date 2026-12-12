@@ -146,6 +146,20 @@ namespace PocketPet.EditorTools
                 m.SetFloat("_Smoothness", 0.15f);
                 m.renderQueue = (int)RenderQueue.AlphaTest;
             });
+            Save("Water", "Universal Render Pipeline/Lit", m =>
+            {
+                // See-through pool and hot tub water.
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 0);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetFloat("_Smoothness", 0.96f);
+                m.SetColor("_BaseColor", new Color(0.27f, 0.70f, 0.86f, 0.78f));
+            });
             Save("Particle", "Universal Render Pipeline/Particles/Unlit", m =>
             {
                 // Soft additive sparkles.

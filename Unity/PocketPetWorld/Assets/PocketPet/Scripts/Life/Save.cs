@@ -81,6 +81,7 @@ namespace PocketPet
         public int dealSales, busts;
         public int[] dealStock = new int[3];
         public int[] wings = { -1, -1, -1, -1 };   // add-on room kind on each lot, -1 = empty lot
+        public int estate;                           // 0 starter lot, 1 + east lot (pool), 2 + west lot (garage, pool house)
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
