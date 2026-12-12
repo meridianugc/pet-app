@@ -144,6 +144,7 @@ namespace PocketPet
                 Hud.CloseModal();
                 SetWaypoint(world, NearPlace(world));
             });
+            var labelRects = new List<Rect>();
             foreach (var (at, color, label) in Town.Pins)
             {
                 var dot = Ui.Panel("Pin", frame.transform, color, true);
@@ -153,9 +154,17 @@ namespace PocketPet
                 rim.type = Image.Type.Simple; rim.raycastTarget = false;
                 Ui.Stretch(rim.rectTransform, -3, -3, -3, -3);
                 rim.transform.SetAsFirstSibling();
-                var name = Ui.Label("Label", frame.transform, label, 16, Color.white, true, TextAnchor.LowerCenter);
+                var name = Ui.Label("Label", frame.transform, label, 16, Color.white, true, TextAnchor.MiddleCenter);
                 name.raycastTarget = false;
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), MapPoint(at) + new Vector2(0, 22), new Vector2(180, 24));
+                // Keep labels from piling on top of each other: try above, below, then the sides.
+                float lw = label.Length * 9 + 16;
+                var spot = MapPoint(at) + new Vector2(0, 22);
+                foreach (var off in new[] { new Vector2(0, 22), new Vector2(0, -24), new Vector2(lw / 2 + 14, 0), new Vector2(-lw / 2 - 14, 0), new Vector2(0, 44), new Vector2(0, -46) })
+                {
+                    var r = new Rect(MapPoint(at) + off - new Vector2(lw / 2, 11), new Vector2(lw, 22));
+                    if (!labelRects.Exists(o => o.Overlaps(r))) { spot = MapPoint(at) + off; labelRects.Add(r); break; }
+                }
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), spot, new Vector2(lw, 24));
                 var sh = name.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.75f); sh.effectDistance = new Vector2(1, -1.5f);
             }
             if (waypoint != null)

@@ -20,7 +20,7 @@ namespace PocketPet
         RenderTexture previewTex;
         Avatar preview;
         Text previewName;
-        float spin = 200, spinVel, lastX;
+        float spin = 20, spinVel, lastX;
         bool turning;
         RectTransform view;
 
@@ -81,8 +81,8 @@ namespace PocketPet
         {
             stageRoot = new GameObject("Character preview").transform;
             stageRoot.position = Stage;
-            Shapes.Cylinder(stageRoot, new Vector3(0, 0.04f, 0), new Vector3(1.6f, 0.04f, 1.6f), Shapes.Mat(Shapes.Hex("#E9EEF6"), 0.4f), "Platform");
-            Shapes.Cylinder(stageRoot, new Vector3(0, 0.085f, 0), new Vector3(1.66f, 0.008f, 1.66f), Shapes.Glow(Hud.Mint), "Rim");
+            Shapes.Cylinder(stageRoot, new Vector3(0, 0.04f, 0), new Vector3(1.15f, 0.04f, 1.15f), Shapes.Mat(Shapes.Hex("#E9EEF6"), 0.4f), "Platform");
+            Shapes.Cylinder(stageRoot, new Vector3(0, 0.035f, 0), new Vector3(1.22f, 0.03f, 1.22f), Shapes.Glow(Hud.Mint), "Rim");
             var key = new GameObject("Key light").AddComponent<Light>();
             key.transform.SetParent(stageRoot, false);
             key.transform.localPosition = new Vector3(1.2f, 2.6f, 2.2f);
@@ -95,8 +95,8 @@ namespace PocketPet
             previewTex = new RenderTexture(900, 1040, 24) { antiAliasing = 4, name = "Character preview" };
             previewCam = new GameObject("Preview camera").AddComponent<Camera>();
             previewCam.transform.SetParent(stageRoot, false);
-            previewCam.transform.localPosition = new Vector3(0, 1.05f, 3.9f);
-            previewCam.transform.LookAt(Stage + new Vector3(0, 0.88f, 0));
+            previewCam.transform.localPosition = new Vector3(0, 1.25f, 3.3f);
+            previewCam.transform.LookAt(Stage + new Vector3(0, 0.82f, 0));
             previewCam.fieldOfView = 30;
             previewCam.nearClipPlane = 0.1f; previewCam.farClipPlane = 12;
             previewCam.clearFlags = CameraClearFlags.SolidColor;
@@ -144,7 +144,7 @@ namespace PocketPet
             var raw = new GameObject("View", typeof(RectTransform)).AddComponent<RawImage>();
             raw.transform.SetParent(pcard.transform, false);
             raw.texture = previewTex;
-            Ui.Stretch(raw.rectTransform, 30, 30, 70, 20);
+            Ui.Stretch(raw.rectTransform, 30, 30, 70, 52);
             view = raw.rectTransform;
             previewName = Ui.Label("Name", pcard.transform, s.name, 32, Color.white, true, TextAnchor.UpperCenter);
             Ui.Place(previewName.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(560, 44));
