@@ -84,6 +84,14 @@ namespace PocketPet
         public int dirty, runners, laundered, crewSold;
         public int[] turf = new int[6];
         public int turfHit = -1, turfHitDay = -1;
+        // Kingpin: Vic's stash, wholesale orders, the police probe and a lawyer on retainer.
+        public bool stash, lawyer;
+        public float probe;
+        public int lastDealDay = -1, wholesaleGood = -1, wholesaleQty, wholesalePay, wholesaleDay = -1, raids;
+        // Going legit: college, the license, and the pharmacy back door.
+        public bool enrolled, license;
+        public int classes, classDay = -1, examDay = -1, backDay = -1, skimDay = -1, backSold, inspectDay = -1;
+        public float audit;
         public int[] wings = { -1, -1, -1, -1 };   // add-on room kind on each lot, -1 = empty lot
         public int estate;                           // 0 starter lot, 1 + east lot (pool), 2 + west lot (garage, pool house)
 

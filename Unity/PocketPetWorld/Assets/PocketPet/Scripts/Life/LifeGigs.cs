@@ -20,6 +20,7 @@ namespace PocketPet
             SetUpGarden();
             SetUpNight();
             SetUpCrew();
+            SetUpEmpire();
         }
 
         void GigsTick(float minutes)
@@ -546,7 +547,7 @@ namespace PocketPet
 
         void HustlePager(RectTransform body)
         {
-            var b = Hud.Pill(body, hustlePage == 0 ? "More hustles  ›" : hustlePage == 1 ? "After dark  ›" : "‹  Back to the start", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { hustlePage = (hustlePage + 1) % 3; Hud.CloseModal(); OpenHustles(); });
+            var b = Hud.Pill(body, hustlePage == 0 ? "More hustles  ›" : hustlePage == 1 ? "After dark  ›" : hustlePage == 2 ? "Empire  ›" : "‹  Back to the start", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { hustlePage = (hustlePage + 1) % 4; Hud.CloseModal(); OpenHustles(); });
             Ui.Place((RectTransform)b.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(300, 46));
         }
 

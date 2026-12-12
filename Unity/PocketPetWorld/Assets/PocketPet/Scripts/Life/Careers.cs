@@ -57,6 +57,14 @@ namespace PocketPet
                 Titles = new[] { "Cadet", "Officer", "Senior Officer", "Detective", "Sergeant", "Lieutenant", "Captain", "Chief of Police" },
                 Pay = new[] { 18, 22, 27, 34, 41, 50, 62, 80 },
             },
+            new Career
+            {
+                Id = "pharmacy", Name = "Pharmacist", Place = "Willow Pharmacy, Main Street", Icon = "heart", Color = "#2FA36B", Open = true,
+                Short = "Willow Pharmacy", Boss = "Mr. Okafor", BossFirst = "Mr. Okafor", Area = "Main Street", DoorX = 62, DoorZ = -67.3f, DoorFace = 180,
+                Blurb = "Needs a license from Maple Community College. Fill scripts, spot fakes, help customers. The back door is another story.",
+                Titles = new[] { "Staff Pharmacist", "Senior Pharmacist", "Lead Pharmacist", "Pharmacy Manager", "Regional Manager", "Pharmacy Owner" },
+                Pay = new[] { 42, 50, 58, 68, 80, 96 },
+            },
         };
 
         public static Career Find(string id) => System.Array.Find(All, c => c.Id == id);

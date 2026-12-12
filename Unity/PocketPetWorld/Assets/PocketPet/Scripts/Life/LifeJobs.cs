@@ -19,6 +19,7 @@ namespace PocketPet
             ["mechanic"] = (new[] { "diag1", "oil1", "quote1" }, new[] { "parts1", "tires1", "diag2", "quote2" }, new[] { (3, "mentor1") }),
             ["medical"] = (new[] { "patient1", "patient2", "lab1" }, new[] { "chart1", "supply1", "lab2", "chart2" }, new[] { (2, "rounds1") }),
             ["police"] = (new[] { "call1", "file1", "visitor1" }, new[] { "patrol1", "fitness1", "call2", "file2" }, new[] { (3, "case1"), (5, "patrol2") }),
+            ["pharmacy"] = (new[] { "fill1", "fill2", "script1" }, new[] { "counsel1", "stock1", "fill3", "script2" }, new[] { (2, "counsel2") }),
         };
 
         void NewJobTasks()
@@ -86,6 +87,7 @@ namespace PocketPet
             Garage(Jobs["mechanic"]);
             Clinic(Jobs["medical"]);
             Precinct(Jobs["police"]);
+            PharmacyJob(Jobs["pharmacy"]);
         }
 
         void WorkDoor(Careers.Career c)
