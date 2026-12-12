@@ -80,6 +80,7 @@ namespace PocketPet
             bool out_ = NightOut((int)Save.minute);
             if (vic != null && vic.gameObject.activeSelf != (out_ && Save.dealOn)) vic.gameObject.SetActive(out_ && Save.dealOn);
             CrewTick(out_);
+            EmpireTick();
             if (vicLamp != null) vicLamp.intensity = darkness > 0.3f ? 1.4f + Mathf.Sin(Time.time * 23) * 0.25f * (UnityEngine.Random.value > 0.92f ? 1 : 0) : 0;
             if (!Save.dealOn) return;
             if (buyer != null && (Now > buyerUntil || !out_))
@@ -147,6 +148,7 @@ namespace PocketPet
             if (UnityEngine.Random.value < risk) { ClearBuyer(); Busted(); return; }
             Save.heat = Mathf.Min(100, Save.heat + 6 + buyerGood * 3 + buyerQty);
             Save.dealSales += buyerQty;
+            Save.lastDealDay = Save.day;
             DirtyEarn(buyerPay);
             Toast("Deal done. +$" + buyerPay + " dirty cash   Heat " + Mathf.RoundToInt(Save.heat) + "/100", Save.heat >= 60);
             if (Save.heat >= 60) Hud.Say("I should lay low for a while...", Hud.Coral, 4);
@@ -157,8 +159,8 @@ namespace PocketPet
         {
             Save.busts++;
             int fine = 300 + 200 * Save.busts;
-            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = 0;
-            int seized = Save.dirty / 2;
+            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = Save.stash ? Save.dealStock[g] * 3 / 4 : 0;   // the stash house keeps most of it safe
+            int seized = Save.stash ? Save.dirty / 4 : Save.dirty / 2;
             Save.dirty -= seized;
             Save.billsDue += fine;
             Save.heat = 35;
@@ -166,7 +168,7 @@ namespace PocketPet
             if (fired) { if (AtWork) LeaveOffice(); Save.career = ""; Save.careerLevel = 0; }
             Sfx("ui_error_004", 0.8f);
             Hud.OpenModal("Busted!", new Vector2(900, fired ? 520 : 460), out var body);
-            var lines = "Officer Cole steps out of the shadows. \"Hands where I can see them.\"\n\nYour stock" + (seized > 0 ? " and $" + seized.ToString("N0") + " of dirty cash are" : " is") + " seized, and a $" + fine.ToString("N0") + " fine was added to your bills."
+            var lines = "Officer Cole steps out of the shadows. \"Hands where I can see them.\"\n\n" + (Save.stash ? "Most of your stock is safe at the stash house, but what you carried" : "Your stock") + (seized > 0 ? " and $" + seized.ToString("N0") + " of dirty cash are" : " is") + " seized, and a $" + fine.ToString("N0") + " fine was added to your bills."
                 + (fired ? "\n\nSergeant Diaz takes your badge. You're off the force." : "")
                 + (Save.busts >= 2 ? "\n\nThat's bust number " + Save.busts + ". Fines get bigger every time." : "");
             var text = Ui.Label("Text", body, lines, 26, Color.white, false, TextAnchor.UpperLeft);
@@ -179,6 +181,7 @@ namespace PocketPet
         {
             Save.heat = Mathf.Max(0, Save.heat - 12);
             CrewNewDay();
+            EmpireNewDay();
         }
 
         void OpenVic()
@@ -202,7 +205,7 @@ namespace PocketPet
                 int k = g;
                 foreach (var (qty, y) in new[] { (1, 88), (5, 16) })
                 {
-                    int cost = buy * qty;
+                    int cost = Mathf.RoundToInt(buy * qty * (Save.stash ? 0.7f : 1f));
                     bool ok = !locked && Save.money + Save.dirty >= cost;
                     var b = Hud.Pill(card.transform, "Buy " + qty + " · $" + cost, ok ? (qty == 1 ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == 1 ? Hud.Ink : ok ? Color.white : Hud.Muted, 22, () =>
                     {

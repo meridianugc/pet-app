@@ -28,6 +28,7 @@ namespace PocketPet
             ["email"] = "Answer an email",
             ["paper"] = "Review a paper",
             ["meeting"] = "Meet with a client",
+            ["fill"] = "Fill a prescription", ["script"] = "Check a prescription", ["counsel"] = "Counsel a customer", ["stock"] = "Restock the shelves",
             ["report"] = "Print the report for Morgan",
             ["coffee"] = "Bring Morgan a coffee",
             ["standup"] = "Run the team stand-up",
@@ -419,7 +420,8 @@ namespace PocketPet
             {
                 if (MyCareer != null && c == MyCareer) continue;
                 bool small = MyCareer != null;
-                float w = small ? 296 : 236, h = small ? 220 : 470;
+                int shown = Careers.All.Length - (MyCareer != null ? 1 : 0);
+                float w = (1232 - 16 * (shown - 1)) / (float)shown, h = small ? 220 : 470;
                 var card = Hud.Card(c.Name, body, new Color(1, 1, 1, 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + 16), y), new Vector2(w, h));
                 var band = Ui.Panel("Band", card.transform, Shapes.Hex(c.Color), false, 1.6f);
@@ -439,7 +441,9 @@ namespace PocketPet
                     Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 96), new Vector2(w - 32, 170));
                 }
                 var career = c;
-                var b = Hud.Pill(card.transform, c.Open ? (MyCareer != null ? "Switch to this" : "Apply") : "Coming soon", c.Open ? Hud.Mint : new Color(1, 1, 1, 0.1f), c.Open ? Hud.Ink : Hud.Muted, 22, () => { if (career.Open) Hire(career); });
+                bool needsLicense = c.Id == "pharmacy" && !Save.license;
+                bool can = c.Open && !needsLicense;
+                var b = Hud.Pill(card.transform, needsLicense ? "Needs a license" : c.Open ? (MyCareer != null ? "Switch" : "Apply") : "Coming soon", can ? Hud.Mint : new Color(1, 1, 1, 0.1f), can ? Hud.Ink : Hud.Muted, 22, () => { if (can) Hire(career); else if (needsLicense) Toast("Earn your pharmacist license at Maple Community College on Main Street."); });
                 Ui.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(w - 32, 62));
                 col++;
             }

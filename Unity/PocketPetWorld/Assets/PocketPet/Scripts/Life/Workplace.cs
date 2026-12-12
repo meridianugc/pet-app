@@ -6,7 +6,7 @@ namespace PocketPet
     /// The inside of Hearth Kitchen, Wrench & Co., Maple Clinic or Maple Police: an 18 by 12
     /// meter room with the stations you work at, your boss and coworkers, a staff corner
     /// and the door back out to Main Street. Built away from town like the office.
-    public class Workplace : MonoBehaviour
+    public partial class Workplace : MonoBehaviour
     {
         public const float W = 18, D = 12;
         public string Id { get; private set; }
@@ -37,6 +37,7 @@ namespace PocketPet
                 case "mechanic": w.Garage(); break;
                 case "medical": w.Clinic(); break;
                 case "police": w.Station(); break;
+                case "pharmacy": w.Pharmacy(); break;
             }
             return w;
         }
