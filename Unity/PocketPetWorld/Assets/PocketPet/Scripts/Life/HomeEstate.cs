@@ -167,9 +167,13 @@ namespace PocketPet
             var tub = new GameObject("Hot tub").transform;
             tub.SetParent(root, false);
             tub.position = V(23.4f, 0, 15.9f);
-            Shapes.Cylinder(tub, V(0, 0.4f, 0), V(1.9f, 0.4f, 1.9f), Look.Wood("#7A5236"), "Tub");
-            Shapes.Cylinder(tub, V(0, 0.81f, 0), V(1.95f, 0.03f, 1.95f), Shapes.Mat(Shapes.Hex("#5B3D28"), 0.4f), "Rim");
-            var tubWater = Shapes.Cylinder(tub, V(0, 0.76f, 0), V(1.62f, 0.03f, 1.62f), Water(), "Water");
+            Shapes.Cylinder(tub, V(0, 0.36f, 0), V(1.9f, 0.36f, 1.9f), Look.Wood("#7A5236"), "Tub");
+            var tubWater = Shapes.Cylinder(tub, V(0, 0.74f, 0), V(1.6f, 0.03f, 1.6f), Water(), "Water");
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI * 2 / 12;
+                Shapes.RoundedBox(tub, V(Mathf.Cos(a) * 0.88f, 0.78f, Mathf.Sin(a) * 0.88f), V(0.2f, 0.1f, 0.5f), Shapes.Mat(Shapes.Hex("#5B3D28"), 0.4f), "Rim", false, 0.02f).transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+            }
             Glow(tub.position + V(0, 0.72f, -0.7f), 0.1f, "#9EE8FF");
             for (int i = 0; i < 7; i++)
             {
@@ -260,7 +264,7 @@ namespace PocketPet
             Shapes.RoundedBox(root, V(-9.25f, 1.3f, 14.4f), V(0.2f, 2.6f, 4.8f), siding, "Back wall", false, 0.02f);
             Shapes.RoundedBox(root, V(-7.8f, 1.3f, 12.05f), V(3.1f, 2.6f, 0.2f), siding, "Side wall", false, 0.02f);
             Shapes.RoundedBox(root, V(-7.8f, 1.3f, 16.75f), V(3.1f, 2.6f, 0.2f), siding, "Side wall", false, 0.02f);
-            Shapes.RoundedBox(root, V(-7.6f, 2.72f, 14.4f), V(3.9f, 0.18f, 5.4f), roofMat, "Roof", false, 0.03f);
+            Roofs.Add(Shapes.RoundedBox(root, V(-7.6f, 2.72f, 14.4f), V(3.9f, 0.18f, 5.4f), roofMat, "Roof", false, 0.03f).GetComponent<Renderer>());
             foreach (var z in new[] { 12.05f, 16.75f }) Shapes.RoundedBox(root, V(-6.2f, 1.3f, z), V(0.2f, 2.6f, 0.2f), Trim, "Post", false, 0.02f);
             Look.Ground(root, new Rect(-9.2f, 12.1f, 3.0f, 4.6f), 0.03f, Look.Wood("#D7B98E"), "Pool house floor");
             // Bar along the back wall with stools.
@@ -327,7 +331,7 @@ namespace PocketPet
             Shapes.RoundedBox(root, V(-5.3f, 1.4f, 2.6f), V(0.2f, 2.8f, 5.2f), siding, "Garage wall", false, 0.02f);
             Shapes.RoundedBox(root, V(-7.5f, 1.4f, 5.1f), V(4.6f, 2.8f, 0.2f), siding, "Garage wall", false, 0.02f);
             Shapes.RoundedBox(root, V(-7.5f, 2.55f, 0.08f), V(4.6f, 0.5f, 0.2f), siding, "Header", false, 0.02f);
-            Shapes.RoundedBox(root, V(-7.5f, 2.95f, 2.6f), V(5.0f, 0.2f, 5.6f), roofMat, "Garage roof", false, 0.03f);
+            Roofs.Add(Shapes.RoundedBox(root, V(-7.5f, 2.95f, 2.6f), V(5.0f, 0.2f, 5.6f), roofMat, "Garage roof", false, 0.03f).GetComponent<Renderer>());
             Shapes.RoundedBox(root, V(-7.5f, 2.22f, 0.3f), V(4.1f, 0.16f, 0.4f), Shapes.Mat(Shapes.Hex("#FFFFFF"), 0.5f), "Rolled-up door", false, 0.05f);
             foreach (var x in new[] { -9.6f, -5.4f }) Shapes.RoundedBox(root, V(x, 1.15f, 0.05f), V(0.1f, 2.3f, 0.22f), Trim, "Door trim", false, 0.01f);
             // Workbench, pegboard and shelves.
@@ -365,6 +369,15 @@ namespace PocketPet
             foreach (var p in new[] { V(-9.9f, 0, -6.6f), V(-5.1f, 0, -6.6f), V(4.4f, 0, -4.8f), V(6.6f, 0, -2.6f) }) LampPost(p);
             foreach (var x in new[] { -10.4f, -4.6f })
                 Catalog.Spawn(root, new[] { "Bush_Common", "Bush_Common_Flowers" }, V(x, 0, -1.0f), x * 30, V(1.1f, 0.8f, 0.9f), true, "Bush");
+        }
+
+        /// Roofs hide when the camera looks down from above, so you can see inside.
+        readonly List<Renderer> Roofs = new List<Renderer>();
+        void RoofTick()
+        {
+            if (cam == null || Roofs.Count == 0) return;
+            bool show = cam.transform.forward.y > -0.62f && !AllWallsDown;
+            foreach (var r in Roofs) if (r != null) r.enabled = show;
         }
 
         /// Walls of the garage and pool house on the walking grid.
