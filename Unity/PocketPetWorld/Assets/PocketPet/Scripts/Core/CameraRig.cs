@@ -59,7 +59,8 @@ namespace PocketPet
         {
             Dragged = false;
             if (Mode != View.Overview) { HandleLook(); return; }
-            if (IgnoreFinger != -99) { dragging = false; return; }   // a thumb is on the walk stick
+            if (IgnoreFinger != -99) { dragging = false; HandleOrbit(); return; }   // a thumb is on the walk stick: another finger looks around
+            orbitFinger = -1;
             if (Input.touchCount >= 2)
             {
                 var a = Input.GetTouch(0);
@@ -117,6 +118,36 @@ namespace PocketPet
                 Dragged = dragging && (position - downAt).magnitude > Screen.dpi * 0.08f + 6;
                 dragging = false;
             }
+        }
+
+        int orbitFinger = -1;
+        Vector2 orbitLast;
+
+        /// While you walk with the stick, a second finger dragged anywhere turns the camera
+        /// around you (sideways) and tilts it (up and down).
+        void HandleOrbit()
+        {
+            bool seen = false;
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.fingerId == IgnoreFinger) continue;
+                if (orbitFinger < 0 && (t.phase == TouchPhase.Began || t.phase == TouchPhase.Moved))
+                {
+                    if (t.phase == TouchPhase.Began && UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(t.fingerId)) continue;
+                    orbitFinger = t.fingerId; orbitLast = t.position;
+                }
+                if (t.fingerId != orbitFinger) continue;
+                seen = true;
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) { orbitFinger = -1; continue; }
+                var d = t.position - orbitLast;
+                orbitLast = t.position;
+                float scale = 1080f / Mathf.Max(Screen.height, 1);
+                Yaw += d.x * 0.25f * scale;
+                Pitch = Mathf.Clamp(Pitch - d.y * 0.12f * scale, 18, 75);
+                if (d.sqrMagnitude > 0.5f) Dragged = true;
+            }
+            if (!seen) orbitFinger = -1;
         }
 
         int lookFinger = -1;
