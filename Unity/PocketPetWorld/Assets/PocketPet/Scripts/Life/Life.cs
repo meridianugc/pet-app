@@ -69,6 +69,7 @@ namespace PocketPet
             SetUpCars();
             SetUpGigs();
             SetUpRooms();
+            SetUpMap();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -133,11 +134,12 @@ namespace PocketPet
             DayLight();
             Autonomy();
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
+            MapTick();
 
             if (Hud.Walking && !InCar)
             {
                 var v = Hud.Stick.Value;
-                if (v.sqrMagnitude > 0.01f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
+                if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
                 var yaw = Quaternion.Euler(0, Rig.Yaw, 0);
                 You.Drive(yaw * new Vector3(v.x, 0, v.y));
                 Rig.IgnoreFinger = Hud.Stick.Finger;
@@ -736,6 +738,7 @@ namespace PocketPet
             yield return JobShots((n, w) => Snap(n, w));
             yield return GigShots((n, w) => Snap(n, w));
             yield return RoomShots((n, w) => Snap(n, w));
+            yield return MapShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

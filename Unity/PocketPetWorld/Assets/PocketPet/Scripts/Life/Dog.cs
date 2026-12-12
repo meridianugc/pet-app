@@ -96,6 +96,67 @@ namespace PocketPet
             if (restart) playables[slots[clip]].SetTime(0);
         }
 
+        // ---------- Riding on the car roof ----------
+
+        Transform rideOn;
+        float rideY, hop = 1;
+        Vector3 hopFrom, landAt;
+        bool landing;
+        public bool Riding => rideOn != null;
+
+        /// Hops up onto the roof of the car and rides along up there.
+        public void Ride(Transform car)
+        {
+            rideOn = car;
+            float top = 1.4f;
+            bool any = false;
+            foreach (var r in car.GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer || !r.enabled) continue;
+                top = any ? Mathf.Max(top, r.bounds.max.y) : r.bounds.max.y;
+                any = true;
+            }
+            rideY = Mathf.Clamp(top - car.position.y, 1.0f, 2.4f) - 0.03f;
+            hopFrom = transform.position;
+            hop = 0;
+            landing = false;
+            path.Clear();
+            fetchTo = null; eatAt = null; Busy = false;
+            if (Ball != null) Ball.SetActive(false);
+            Play("jump_toidle", true);
+            Bark();
+        }
+
+        /// Jumps down from the roof next to you.
+        public void HopDown(Vector3 at)
+        {
+            if (rideOn == null) return;
+            rideOn = null;
+            hopFrom = transform.position;
+            landAt = new Vector3(at.x, 0, at.z);
+            hop = 0;
+            landing = true;
+            Play("jump_toidle", true);
+        }
+
+        bool RideTick()
+        {
+            if (rideOn == null && !landing) return false;
+            hop = Mathf.Min(1, hop + Time.deltaTime * 2.2f);
+            float arc = Mathf.Sin(hop * Mathf.PI) * 0.9f;
+            if (rideOn != null)
+            {
+                var seat = rideOn.position + rideOn.rotation * new Vector3(0, rideY, -0.25f);
+                transform.position = hop < 1 ? Vector3.Lerp(hopFrom, seat, hop) + Vector3.up * arc : seat;
+                transform.rotation = hop < 1 ? Quaternion.Slerp(transform.rotation, rideOn.rotation, hop) : rideOn.rotation;
+                if (hop >= 1 && current == "jump_toidle" && playables.Count > 0 && playables[slots[current]].GetTime() > 1.0) Play("idle");
+                return true;
+            }
+            transform.position = Vector3.Lerp(hopFrom, landAt, hop) + Vector3.up * arc;
+            if (hop >= 1) { landing = false; transform.position = landAt; think = 0.5f; }
+            return true;
+        }
+
         // ---------- Orders from interactions ----------
 
         public void HoldStill(float seconds, Vector3 face)
@@ -157,6 +218,7 @@ namespace PocketPet
                     mixer.SetInputWeight(i, Mathf.MoveTowards(mixer.GetInputWeight(i), w, Time.deltaTime * 6));
                 }
             Spot.Refresh();
+            if (RideTick()) return;
 
             if (Busy)
             {

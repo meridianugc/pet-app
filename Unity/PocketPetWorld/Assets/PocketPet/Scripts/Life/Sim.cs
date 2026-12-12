@@ -317,65 +317,105 @@ namespace PocketPet
 
         void Turn(float yaw, float speed) => transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, yaw, 0), Time.deltaTime * speed);
 
+        Vector3 velocity;          // stick walking: eased, so starts and stops feel weighty
+        float moveSpeed;           // how fast you're going right now (m/s)
+
+        /// Walk speed for a stick push: a light push strolls, more walks briskly, a full push runs.
+        float StickSpeed(float push)
+        {
+            if (push <= 0.001f) return 0;
+            if (Run || push >= Joystick.RunPush) return Mathf.Lerp(3.1f, 4.0f, Mathf.InverseLerp(Joystick.RunPush, 1f, Run ? Mathf.Max(push, Joystick.RunPush) : push));
+            return Mathf.Lerp(0.9f, 1.9f, push / Joystick.RunPush);
+        }
+
+        /// Moves by a step, sliding along walls and buildings instead of stopping dead.
+        Vector3 Slide(Vector3 step)
+        {
+            if (step.sqrMagnitude < 1e-10f) return Vector3.zero;
+            var dir = step.normalized;
+            var next = transform.position + step;
+            var from = HouseGrid.ToCell(transform.position);
+            var to = HouseGrid.ToCell(next + dir * 0.25f);
+            bool inGrid = !InTown(next);
+            if (!inGrid && Town.I != null)
+            {
+                if (Town.I.Walkable(next + dir * 0.25f)) return step;
+                var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
+                var result = Vector3.zero;
+                if (Town.I.Walkable(transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
+                if (Town.I.Walkable(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
+                return result;
+            }
+            if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;
+            {
+                var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
+                var cx = HouseGrid.ToCell(transform.position + sx + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0));
+                var cz = HouseGrid.ToCell(transform.position + sz + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f));
+                var result = Vector3.zero;
+                if (Mathf.Abs(step.x) > 1e-6f && (cx == from || (Grid.Walkable(cx) && !Grid.HasWall(from, cx)))) result += sx;
+                if (Mathf.Abs(step.z) > 1e-6f && (cz == from || (Grid.Walkable(cz) && !Grid.HasWall(from, cz)))) result += sz;
+                return result;
+            }
+        }
+
         void MoveAlong()
         {
-            float speed = Run ? 3.6f : 1.7f;
+            float dt = Time.deltaTime;
             Vector3 step = Vector3.zero;
-            if (Driving && driveInput.sqrMagnitude > 0.01f)
+            bool stick = Driving && driveInput.sqrMagnitude > 0.0004f;
+            if (stick || (Driving && path.Count == 0 && velocity.sqrMagnitude > 0.0004f))
             {
-                if (Sitting || Lying || Current != null) { CancelAll(); }
-                path.Clear();
-                step = driveInput * speed * Time.deltaTime;
-                var next = transform.position + step;
-                var from = HouseGrid.ToCell(transform.position);
-                var to = HouseGrid.ToCell(next + driveInput.normalized * 0.25f);
-                bool inGrid = !InTown(next);
-                if (!inGrid && Town.I != null)
-                {
-                    // Out in town: slide along anything solid.
-                    if (!Town.I.Walkable(next + driveInput.normalized * 0.25f))
-                    {
-                        var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
-                        step = Vector3.zero;
-                        if (Town.I.Walkable(transform.position + sx * 2)) step += sx;
-                        if (Town.I.Walkable(transform.position + sz * 2)) step += sz;
-                    }
-                }
-                else if (to != from && (!Grid.Walkable(to) || Grid.HasWall(from, to)))
-                {
-                    // Slide along walls instead of stopping dead.
-                    var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
-                    var cx = HouseGrid.ToCell(transform.position + sx + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0));
-                    var cz = HouseGrid.ToCell(transform.position + sz + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f));
-                    step = Vector3.zero;
-                    if (cx == from || (Grid.Walkable(cx) && !Grid.HasWall(from, cx))) step += sx;
-                    if (cz == from || (Grid.Walkable(cz) && !Grid.HasWall(from, cz))) step += sz;
-                }
+                if (stick && (Sitting || Lying || Current != null)) { CancelAll(); }
+                if (stick) path.Clear();
+                float push = Mathf.Clamp01(driveInput.magnitude);
+                var want = stick ? driveInput.normalized * StickSpeed(push) : Vector3.zero;
+                // Speed up quickly, ease to a stop a touch faster; turning sharply sheds a little speed.
+                float rate = want.sqrMagnitude > velocity.sqrMagnitude ? 9f : 13f;
+                velocity = Vector3.Lerp(velocity, want, 1 - Mathf.Exp(-dt * rate));
+                if (!stick && velocity.magnitude < 0.08f) velocity = Vector3.zero;
+                step = Slide(velocity * dt);
                 transform.position += step;
-                if (driveInput.sqrMagnitude > 0.01f) Turn(Quaternion.LookRotation(driveInput).eulerAngles.y, 12);
+                // If a wall ate most of the step, don't keep pushing into it.
+                if (dt > 0 && step.sqrMagnitude < (velocity * dt).sqrMagnitude * 0.25f) velocity = step / dt;
+                moveSpeed = dt > 0 ? step.magnitude / dt : 0;
+                if (stick)
+                {
+                    float turnRate = Mathf.Lerp(18f, 11f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
+                    Turn(Quaternion.LookRotation(driveInput).eulerAngles.y, turnRate);
+                }
             }
             else if (path.Count > 0)
             {
+                velocity = Vector3.zero;
+                float speed = Run ? 3.6f : 1.7f;
                 var target = path[0];
                 var d = target - transform.position; d.y = 0;
-                float move = speed * Time.deltaTime;
+                float move = speed * dt;
                 if (d.magnitude <= move) { transform.position = new Vector3(target.x, 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
                 if (d.sqrMagnitude > 0.0001f) Turn(Quaternion.LookRotation(d).eulerAngles.y, 7);
+                moveSpeed = speed;
             }
+            else { velocity = Vector3.zero; moveSpeed = 0; }
             // Stay in the walk cycle through one-frame pauses (waypoints, wall slides), so the
             // clip doesn't snap back to its first frame and jerk the body sideways.
-            if (step.sqrMagnitude > 0.000001f) stillFor = 0; else stillFor += Time.deltaTime;
-            bool walking = stillFor < 0.12f && (path.Count > 0 || driveInput.sqrMagnitude > 0.01f || step.sqrMagnitude > 0.000001f);
+            if (step.sqrMagnitude > 0.000001f) stillFor = 0; else stillFor += dt;
+            bool walking = stillFor < 0.12f && moveSpeed > 0.15f;
             string carry = Current != null && Current.Act.Prop == "plate" ? "walk_carry" : null;
+            bool running = moveSpeed > 2.6f;
             if (!Sitting && !Lying)
             {
-                if (walking) Look.Play(Run ? "run" : carry ?? "walk", false, true);
+                if (walking)
+                {
+                    Look.Play(running ? "run" : carry ?? "walk", false, true);
+                    // Match the feet to the ground speed.
+                    Look.SetRate(running ? Mathf.Clamp(moveSpeed / 3.6f, 0.8f, 1.2f) : Mathf.Clamp(moveSpeed / 1.7f, 0.65f, 1.25f));
+                }
                 else if (Look.Current == "walk" || Look.Current == "run" || Look.Current == "walk_carry") Look.Play("idle");
             }
             if (walking)
             {
-                stepClock += Time.deltaTime * (Run ? 3.2f : 1.9f);
+                stepClock += dt * (running ? 3.2f : 1.9f) * Mathf.Clamp(moveSpeed / (running ? 3.6f : 1.7f), 0.6f, 1.25f);
                 if (stepClock > 1) { stepClock = 0; Footstep(); }
             }
         }

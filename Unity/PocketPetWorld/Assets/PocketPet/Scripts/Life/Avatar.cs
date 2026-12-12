@@ -165,6 +165,14 @@ namespace PocketPet
         }
 
         public string Current => current;
+
+        /// Speeds the current clip up or down (walk cycles match how fast you move).
+        public void SetRate(float rate)
+        {
+            if (!graph.IsValid() || !slots.TryGetValue(current, out var i)) return;
+            var p = playables[i];
+            if (p.GetSpeed() != 0) p.SetSpeed(rate);
+        }
         public float Fade = 8;
 
         /// Holds a clip on its last frame (for sitting).
