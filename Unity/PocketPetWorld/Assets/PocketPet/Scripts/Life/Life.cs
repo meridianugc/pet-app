@@ -498,6 +498,7 @@ namespace PocketPet
             phone.Add(new Act { Name = "Order pizza", Minutes = 5, Cost = 18, Prop = "phone", Line = "One large pepperoni, please.", OnDone = l => l.OrderPizza(), Blocked = s => pizzaAt > 0 ? "Pizza is on the way" : null });
             phone.Add(new Act { Name = "Scroll social media", Minutes = 30, Main = Need.Fun, Gain = 25, Also = new[] { (Need.Social, 15f) }, Prop = "phone" });
             phone.Add(new Act { Name = "Pay bills online", Minutes = 5, Prop = "phone", Blocked = s => s.billsDue <= 0 ? "No bills right now" : s.money < s.billsDue ? "Not enough money" : null, OnDone = l => l.PayBills() });
+            phone.Add(new Act { Name = "Change my look", Minutes = 1, Prop = "phone", OnDone = l => l.EditCharacter() });
             phone.Add(new Act { Name = "Cheer", Minutes = 3, Anim = "victory", Loop = false, Main = Need.Fun, Gain = 60, Line = "Woo!" });
         }
 
@@ -559,6 +560,32 @@ namespace PocketPet
             Hud.Root.gameObject.SetActive(false);
             SetSpeed(0);
             creator = Creator.Open(this);
+        }
+
+        /// Opens the character screen again so you can change how you look.
+        public void EditCharacter()
+        {
+            if (creator != null) return;
+            if (InCar) { Toast("Park and get out first."); return; }
+            Hud.CloseModal();
+            You.ResetAll();
+            speedBeforeEdit = Speed;
+            Hud.Root.gameObject.SetActive(false);
+            SetSpeed(0);
+            creator = Creator.Open(this, true);
+        }
+
+        int speedBeforeEdit = 1;
+
+        public void EditDone()
+        {
+            creator = null;
+            if (!Shooting) Save.Write();
+            Hud.Root.gameObject.SetActive(true);
+            SetSpeed(Mathf.Max(1, speedBeforeEdit));
+            Rig.FollowTarget = You.transform;
+            Toast("Looking good, " + Save.name + "!");
+            Hud.Say("New me!");
         }
 
         public void CreatorDone()

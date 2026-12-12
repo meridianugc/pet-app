@@ -8,11 +8,23 @@ namespace PocketPet
     public class Creator : MonoBehaviour
     {
         Life life;
-        RectTransform panel, page0, page1;
+        RectTransform panel, page0, page1, buttons0, buttons1;
         InputField nameField;
         Vector3 spot = new Vector3(2.6f, 0, 2.2f);
+        bool editing;
 
-        public static Creator Open(Life life)
+        // The live preview: a little stage far from town with its own camera.
+        static readonly Vector3 Stage = new Vector3(820, 0, 820);
+        Transform stageRoot;
+        Camera previewCam;
+        RenderTexture previewTex;
+        Avatar preview;
+        Text previewName;
+        float spin = 200, spinVel, lastX;
+        bool turning;
+        RectTransform view;
+
+        public static Creator Open(Life life, bool edit = false)
         {
             var go = new GameObject("Creator", typeof(RectTransform));
             var canvas = go.AddComponent<Canvas>();
@@ -25,31 +37,93 @@ namespace PocketPet
             go.AddComponent<GraphicRaycaster>();
             var c = go.AddComponent<Creator>();
             c.life = life;
+            c.editing = edit;
+            c.BuildStage();
             c.Build((RectTransform)go.transform);
-            c.Frame();
+            if (!edit) c.Frame();
             return c;
         }
 
         void Frame()
         {
+            // First run: your home in the background, you and Mochi in the living room.
             var you = life.You;
             you.ResetAll();
             you.transform.position = spot;
             you.transform.rotation = Quaternion.Euler(0, 210, 0);
             life.Mochi.transform.position = spot + new Vector3(1.0f, 0, -0.6f);
             life.Mochi.transform.rotation = Quaternion.Euler(0, 200, 0);
-            float camYaw = 30;
-            var right = Quaternion.Euler(0, camYaw, 0) * Vector3.right;
             life.Rig.FollowTarget = null;
-            life.Rig.Yaw = camYaw; life.Rig.Pitch = 10; life.Rig.Distance = 4.6f;
-            life.Rig.Focus = spot + Vector3.up * 0.55f - right * 1.35f;
+            life.Rig.Yaw = 30; life.Rig.Pitch = 50; life.Rig.Distance = 17f;
+            life.Rig.Focus = new Vector3(7, 0, 5);
             life.Home.AllWallsDown = true;
         }
 
         public void Tick()
         {
-            // Keep the pose steady while choosing.
-            life.You.transform.position = spot;
+            if (!editing) life.You.transform.position = spot;
+            // Drag on the preview to turn your character around.
+            if (Input.GetMouseButton(0) && view != null)
+            {
+                float x = Input.mousePosition.x;
+                if (Input.GetMouseButtonDown(0)) turning = RectTransformUtility.RectangleContainsScreenPoint(view, Input.mousePosition, null);
+                else if (turning) { float dx = x - lastX; spin -= dx * 0.4f; spinVel = -dx * 3; }
+                lastX = x;
+            }
+            else turning = false;
+            spinVel = Mathf.Lerp(spinVel, 0, Time.unscaledDeltaTime * 4);
+            spin += (spinVel + 14) * Time.unscaledDeltaTime;
+            if (preview != null) preview.transform.localRotation = Quaternion.Euler(0, spin, 0);
+            if (previewName != null) previewName.text = life.Save.name;
+        }
+
+        void BuildStage()
+        {
+            stageRoot = new GameObject("Character preview").transform;
+            stageRoot.position = Stage;
+            Shapes.Cylinder(stageRoot, new Vector3(0, 0.04f, 0), new Vector3(1.6f, 0.04f, 1.6f), Shapes.Mat(Shapes.Hex("#E9EEF6"), 0.4f), "Platform");
+            Shapes.Cylinder(stageRoot, new Vector3(0, 0.085f, 0), new Vector3(1.66f, 0.008f, 1.66f), Shapes.Glow(Hud.Mint), "Rim");
+            var key = new GameObject("Key light").AddComponent<Light>();
+            key.transform.SetParent(stageRoot, false);
+            key.transform.localPosition = new Vector3(1.2f, 2.6f, 2.2f);
+            key.type = LightType.Point; key.range = 7; key.intensity = 2.2f; key.color = Shapes.Hex("#FFF1DE");
+            var fill = new GameObject("Fill light").AddComponent<Light>();
+            fill.transform.SetParent(stageRoot, false);
+            fill.transform.localPosition = new Vector3(-1.8f, 1.6f, 1.2f);
+            fill.type = LightType.Point; fill.range = 6; fill.intensity = 1.1f; fill.color = Shapes.Hex("#CFE2FF");
+
+            previewTex = new RenderTexture(900, 1040, 24) { antiAliasing = 4, name = "Character preview" };
+            previewCam = new GameObject("Preview camera").AddComponent<Camera>();
+            previewCam.transform.SetParent(stageRoot, false);
+            previewCam.transform.localPosition = new Vector3(0, 1.05f, 3.9f);
+            previewCam.transform.LookAt(Stage + new Vector3(0, 0.88f, 0));
+            previewCam.fieldOfView = 30;
+            previewCam.nearClipPlane = 0.1f; previewCam.farClipPlane = 12;
+            previewCam.clearFlags = CameraClearFlags.SolidColor;
+            previewCam.backgroundColor = Shapes.Hex("#1B2338");
+            previewCam.targetTexture = previewTex;
+            Restyle();
+        }
+
+        /// Puts your current look on the preview (and on you in the world).
+        void Restyle()
+        {
+            var s = life.Save;
+            life.You.Restyle(s);
+            if (preview == null)
+            {
+                preview = Avatar.Spawn(stageRoot, s.body, s.skin, s.hair, s.top, s.bottom, "Preview");
+                preview.transform.localPosition = new Vector3(0, 0.09f, 0);
+            }
+            else preview.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom);
+            preview.Play("idle", true, true);
+            foreach (var r in preview.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        }
+
+        void OnDestroy()
+        {
+            if (stageRoot != null) Destroy(stageRoot.gameObject);
+            if (previewTex != null) { previewTex.Release(); Destroy(previewTex); }
         }
 
         void Build(RectTransform root)
@@ -60,13 +134,34 @@ namespace PocketPet
             panel.anchorMin = new Vector2(0, 0); panel.anchorMax = new Vector2(0, 1); panel.pivot = new Vector2(0, 0.5f);
             panel.offsetMin = new Vector2(40, 30); panel.offsetMax = new Vector2(820, -30);
 
+            // Live preview on the right.
+            var pcard = Hud.Card("Preview", root, new Color(0.08f, 0.1f, 0.17f, 0.78f));
+            var cr = pcard.rectTransform;
+            cr.anchorMin = new Vector2(1, 0); cr.anchorMax = new Vector2(1, 1); cr.pivot = new Vector2(1, 0.5f);
+            cr.offsetMin = new Vector2(-640, 130); cr.offsetMax = new Vector2(-40, -30);
+            var glow = Ui.Panel("Glow", pcard.transform, new Color(0.24f, 0.86f, 0.59f, 0.10f), true);
+            Ui.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(460, 460));
+            var raw = new GameObject("View", typeof(RectTransform)).AddComponent<RawImage>();
+            raw.transform.SetParent(pcard.transform, false);
+            raw.texture = previewTex;
+            Ui.Stretch(raw.rectTransform, 30, 30, 70, 20);
+            view = raw.rectTransform;
+            previewName = Ui.Label("Name", pcard.transform, s.name, 32, Color.white, true, TextAnchor.UpperCenter);
+            Ui.Place(previewName.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(560, 44));
+            var turnHint = Ui.Label("Hint", pcard.transform, "Drag to turn around", 18, Hud.Muted, false, TextAnchor.LowerCenter);
+            Ui.Place(turnHint.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(560, 28));
+            buttons0 = Ui.Rect("Buttons", root);
+            Ui.Stretch(buttons0);
+            buttons1 = Ui.Rect("Buttons", root);
+            Ui.Stretch(buttons1);
+
             var brand = Ui.Label("Brand", panel, "POCKET LIFE", 20, Hud.Mint, true, TextAnchor.UpperLeft);
             Ui.Place(brand.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -30), new Vector2(400, 28));
 
             // ----- Page 1: who you are -----
             page0 = Ui.Rect("Look", panel);
             Ui.Stretch(page0);
-            var title = Ui.Label("Title", page0, "Create your character", 40, Color.white, true, TextAnchor.UpperLeft);
+            var title = Ui.Label("Title", page0, editing ? "Change your look" : "Create your character", 40, Color.white, true, TextAnchor.UpperLeft);
             Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -60), new Vector2(700, 54));
 
             // Name.
@@ -97,17 +192,17 @@ namespace PocketPet
                 pill.onClick.AddListener(() =>
                 {
                     life.Save.body = Avatar.Bodies[index].model;
-                    life.You.Restyle(life.Save);
+                    Restyle();
                     Repaint();
                 });
                 bodyPills[i] = pill;
             }
-            Swatches(page0, "Skin", Avatar.SkinTones, s.skin, -368, v => { life.Save.skin = v; life.You.Restyle(life.Save); }, 40);
-            Swatches(page0, "Hair", Avatar.HairColors, s.hair, -466, v => { life.Save.hair = v; life.You.Restyle(life.Save); }, 40);
-            Swatches(page0, "Top", Avatar.TopColors, s.top, -564, v => { life.Save.top = v; life.You.Restyle(life.Save); }, 40);
-            Swatches(page0, "Bottoms", Avatar.BottomColors, s.bottom, -662, v => { life.Save.bottom = v; life.You.Restyle(life.Save); }, 40);
+            Swatches(page0, "Skin", Avatar.SkinTones, s.skin, -362, v => { life.Save.skin = v; Restyle(); }, 40);
+            Swatches(page0, "Hair", Avatar.HairColors, s.hair, -446, v => { life.Save.hair = v; Restyle(); }, 40);
+            Swatches(page0, "Top", Avatar.TopColors, s.top, -530, v => { life.Save.top = v; Restyle(); }, 40);
+            Swatches(page0, "Bottoms", Avatar.BottomColors, s.bottom, -614, v => { life.Save.bottom = v; Restyle(); }, 40);
 
-            var next = Hud.Pill(page0, "Next: your dream", Hud.Mint, Hud.Ink, 26, () => ShowPage(1));
+            var next = Hud.Pill(buttons0, editing ? "Next: your dream  ›" : "Next: your dream", Hud.Mint, Hud.Ink, 26, () => ShowPage(1));
             Ui.Place((RectTransform)next.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 30), new Vector2(330, 72));
 
             // ----- Page 2: your dream -----
@@ -131,9 +226,9 @@ namespace PocketPet
                 btn.onClick.AddListener(() => { Life.Sfx("ui_select_003", 0.5f); life.Save.dream = Dreams.All[index].id; Repaint(); });
                 dreamCards[i] = card;
             }
-            var back = Hud.Pill(page1, "Back", new Color(1, 1, 1, 0.1f), Color.white, 24, () => ShowPage(0));
-            Ui.Place((RectTransform)back.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 30), new Vector2(170, 72));
-            var go = Hud.Pill(page1, "Start my life", Hud.Mint, Hud.Ink, 28, Finish);
+            var back = Hud.Pill(buttons1, "Back", new Color(1, 1, 1, 0.14f), Color.white, 24, () => ShowPage(0));
+            Ui.Place((RectTransform)back.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-390, 30), new Vector2(170, 72));
+            var go = Hud.Pill(buttons1, editing ? "Save my look" : "Start my life", Hud.Mint, Hud.Ink, 28, Finish);
             Ui.Place((RectTransform)go.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 30), new Vector2(330, 72));
             ShowPage(0);
             Repaint();
@@ -171,6 +266,8 @@ namespace PocketPet
             Life.Sfx("ui_click_002", 0.4f);
             page0.gameObject.SetActive(i == 0);
             page1.gameObject.SetActive(i == 1);
+            buttons0.gameObject.SetActive(i == 0);
+            buttons1.gameObject.SetActive(i == 1);
         }
 
         public void Finish()
@@ -178,7 +275,7 @@ namespace PocketPet
             Life.Sfx("ui_confirmation_002", 0.6f);
             life.Home.AllWallsDown = false;
             Destroy(gameObject);
-            life.CreatorDone();
+            if (editing) life.EditDone(); else life.CreatorDone();
         }
 
         /// A row of round color swatches with a label; the picked one gets a ring.

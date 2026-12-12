@@ -182,6 +182,11 @@ namespace PocketPet
             Cam(Home.WingCenter(3) + new Vector3(0, 0.5f, 0), 150, 46, 9f);
             yield return snap("87-guest-room", 3f);
             You.ResetAll();
+            // Changing your look later, from the phone or the dresser.
+            Save.name = "Jamie"; Save.body = Avatar.Bodies[3].model; Save.hair = 4; Save.top = 6;
+            EditCharacter();
+            yield return snap("88-change-look", 2.5f);
+            creator.Finish();
         }
     }
 }
