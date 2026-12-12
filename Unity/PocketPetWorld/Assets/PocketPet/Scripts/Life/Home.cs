@@ -424,6 +424,7 @@ namespace PocketPet
             var dresser = Put(new[] { "cabinetBedDrawerTable", "cabinetBedDrawer" }, V(5.6f, 0, 7.0f), 270, V(1.0f, 1.2f, 0.5f), true, null, walnut);
             var tDresser = MakeThing(dresser, "dresser", "Dresser", V(5.6f, 0, 7.0f), 270, 0.5f);
             tDresser.Add(new Act { Name = "Change outfit", Minutes = 10, Anim = "pickup", Loop = false, OnDone = l => l.OpenWardrobe(), Line = "What to wear..." });
+            tDresser.Add(new Act { Name = "Change my look", Minutes = 5, Anim = "pickup", Loop = false, OnDone = l => l.EditCharacter(), Line = "Time for a new me." });
             tDresser.Add(new Act { Name = "Practice a speech", Minutes = 45, Trains = Skill.Charisma, Xp = 45, Also = new[] { (Need.Fun, 4f) }, Anim = "victory", Line = "Ladies and gentlemen..." });
             Put(new[] { "coatRackStanding" }, V(0.4f, 0, 5.4f), 0, V(0.5f, 1.8f, 0.5f));
 

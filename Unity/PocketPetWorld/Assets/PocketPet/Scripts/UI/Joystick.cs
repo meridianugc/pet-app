@@ -69,7 +69,11 @@ namespace PocketPet
             float radius = ring.rect.width * 0.4f;
             var clamped = Vector2.ClampMagnitude(p, radius);
             knob.anchoredPosition = clamped;
-            Value = clamped / radius;
+            // A small push already goes full speed in that direction: past a tiny dead zone,
+            // speed ramps up quickly and the direction is always exact (diagonals included).
+            float push = clamped.magnitude / radius;
+            const float dead = 0.1f, full = 0.5f;
+            Value = push < dead ? Vector2.zero : clamped.normalized * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01((push - dead) / (full - dead)));
         }
     }
 }
