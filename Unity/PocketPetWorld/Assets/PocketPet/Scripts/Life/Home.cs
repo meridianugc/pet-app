@@ -496,8 +496,8 @@ namespace PocketPet
                 Catalog.Spawn(outside, new[] { "tree-large", "CommonTree_1" }, V(x + 4.2f, 0, -18.6f), i * 40, V(2.2f, 4.5f, 2.2f), true, "Street tree");
             }
             // Street trees and a neighbor on each side of us.
-            Catalog.Spawn(outside, new[] { "building-type-d", "building-type-a" }, V(-9.5f, 0, 4f), 90, V(7f, 8f, 7f), true, "Neighbor house");
-            Catalog.Spawn(outside, new[] { "building-type-o", "building-type-c" }, V(24.5f, 0, 4f), 270, V(7f, 8f, 7f), true, "Neighbor house");
+            westHouse = Catalog.Spawn(outside, new[] { "building-type-d", "building-type-a" }, V(-9.5f, 0, 4f), 90, V(7f, 8f, 7f), true, "Neighbor house");
+            eastHouse = Catalog.Spawn(outside, new[] { "building-type-o", "building-type-c" }, V(24.5f, 0, 4f), 270, V(7f, 8f, 7f), true, "Neighbor house");
             foreach (var x in new[] { 1.5f, 11.0f, 20.5f })
             {
                 Catalog.Spawn(outside, new[] { "CommonTree_2", "tree-large" }, V(x, 0, -7.6f), x * 20, V(2.4f, 5f, 2.4f), true, "Tree");
@@ -526,7 +526,7 @@ namespace PocketPet
             // Backyard: fence, patio, doghouse, trees.
             Shapes.RoundedBox(outside, V(12.5f, 0.02f, 11.3f), V(3.2f, 0.06f, 2.4f), Look.Concrete(1), "Patio", false, 0.02f);
             for (float x = -0.5f; x < 15f; x += 2f) Fence(V(x + 1, 0, 17.5f), 0);
-            for (float z = 10.5f; z < 17.5f; z += 2f) { Fence(V(-0.5f, 0, z + 1), 90); Fence(V(14.5f, 0, z + 1), 90); }
+            for (float z = 10.5f; z < 17.5f; z += 2f) { westFence.Add(Fence(V(-0.5f, 0, z + 1), 90)); eastFence.Add(Fence(V(14.5f, 0, z + 1), 90)); }
             var dh = new GameObject("Doghouse");
             dh.transform.SetParent(outside, false);
             dh.transform.position = V(2.2f, 0, 15.6f);
@@ -551,8 +551,10 @@ namespace PocketPet
 
             foreach (var (x, z, n) in new[] { (5.5f, 15.8f, "CommonTree_3"), (13.0f, 16.2f, "CommonTree_4"), (-4f, 12f, "CommonTree_5"), (18.5f, 13f, "CommonTree_1"), (-5f, -3f, "Pine_2"), (20f, -3f, "CommonTree_3") })
             {
-                Catalog.Spawn(outside, new[] { n, "tree-large" }, V(x, 0, z), x * 13, V(2.6f, 5.5f, 2.6f), true, "Tree");
+                var tree = Catalog.Spawn(outside, new[] { n, "tree-large" }, V(x, 0, z), x * 13, V(2.6f, 5.5f, 2.6f), true, "Tree");
                 Grid.Block(HouseGrid.ToCell(V(x, 0, z)));
+                if (x > 15 && z > 10) eastTree = tree;
+                if (x < 0 && z > 10) westTree = tree;
             }
             foreach (var (x, z) in new[] { (8f, 16.4f), (0.5f, 11.2f), (14f, 12.0f) })
                 Catalog.Spawn(outside, new[] { "Bush_Common", "Bush_Common_Flowers" }, V(x, 0, z), x * 50, V(1.2f, 0.9f, 1.2f), true, "Bush");
@@ -576,17 +578,23 @@ namespace PocketPet
 
         void FenceWalls()
         {
-            for (int z = 10; z < 18; z++) { Grid.SetWall(new Vector2Int(-1, z), new Vector2Int(0, z), true); Grid.SetWall(new Vector2Int(14, z), new Vector2Int(15, z), true); }
-            for (int x = 0; x < 14; x++) Grid.SetWall(new Vector2Int(x, 17), new Vector2Int(x, 18), true);
+            // The backyard grows when you buy the lots next door (see HomeEstate).
+            int west = Estate >= 2 ? -10 : -1, east = Estate >= 1 ? 24 : 14;   // last cell outside / inside the fence
+            for (int z = 10; z < 18; z++) { Grid.SetWall(new Vector2Int(west, z), new Vector2Int(west + 1, z), true); Grid.SetWall(new Vector2Int(east, z), new Vector2Int(east + 1, z), true); }
+            for (int x = west + 1; x <= east; x++) Grid.SetWall(new Vector2Int(x, 17), new Vector2Int(x, 18), true);
+            if (Estate >= 1) for (int x = 14; x < 25; x++) Grid.SetWall(new Vector2Int(x, 9), new Vector2Int(x, 10), true);
+            if (Estate >= 2) for (int x = -9; x < 0; x++) Grid.SetWall(new Vector2Int(x, 9), new Vector2Int(x, 10), true);
+            EstateWalls();
         }
 
         public GameObject DogFood;
         static readonly Material FencePaint = Shapes.Mat(Shapes.Hex("#F4EFE6"), 0.3f);
 
-        void Fence(Vector3 at, float yaw)
+        GameObject Fence(Vector3 at, float yaw)
         {
             var f = Catalog.Spawn(outside, new[] { "fence", "fence-low" }, at, yaw, V(2.0f, 1.1f, 0.3f), false, "Fence");
             foreach (var r in f.GetComponentsInChildren<Renderer>()) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = FencePaint; r.sharedMaterials = ms; }
+            return f;
         }
     }
 

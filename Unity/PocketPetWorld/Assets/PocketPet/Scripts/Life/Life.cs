@@ -69,6 +69,7 @@ namespace PocketPet
             SetUpCars();
             SetUpGigs();
             SetUpRooms();
+            SetUpEstate();
             SetUpMap();
 
             Hud.SpeedPicked += SetSpeed;
@@ -156,8 +157,8 @@ namespace PocketPet
         {
             if (Save.day % 7 == 0)
             {
-                Save.billsDue += 140;
-                Toast("New bills arrived in the mailbox ($140).");
+                Save.billsDue += WeeklyBills;
+                Toast("New bills arrived in the mailbox ($" + WeeklyBills + ").");
             }
             Toast("Good morning! It's " + DayName(Save.day) + ".");
             WorkNewDay();
@@ -739,6 +740,7 @@ namespace PocketPet
             yield return GigShots((n, w) => Snap(n, w));
             yield return RoomShots((n, w) => Snap(n, w));
             yield return MapShots((n, w) => Snap(n, w));
+            yield return EstateShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }
