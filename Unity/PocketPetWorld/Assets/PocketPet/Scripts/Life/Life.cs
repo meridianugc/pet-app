@@ -741,6 +741,7 @@ namespace PocketPet
             yield return RoomShots((n, w) => Snap(n, w));
             yield return MapShots((n, w) => Snap(n, w));
             yield return EstateShots((n, w) => Snap(n, w));
+            yield return CrewShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }
