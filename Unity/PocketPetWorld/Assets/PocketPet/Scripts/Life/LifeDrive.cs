@@ -158,6 +158,7 @@ namespace PocketPet
             Rig.FollowTarget = null;
             Rig.Walker = MyCar.transform;
             Rig.Mode = CameraRig.View.Chase;
+            Mochi.Ride(MyCar.transform);   // Mochi rides along on the roof
             Rig.Yaw = 0; Rig.LookPitch = 14;
             Rig.Snap();
             Hud.CloseMenu();
@@ -184,6 +185,7 @@ namespace PocketPet
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
             You.gameObject.SetActive(true);
             You.Place(door, t.eulerAngles.y);
+            Mochi.HopDown(door + t.forward * 0.9f);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
             Rig.Focus = door;

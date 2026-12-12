@@ -53,7 +53,7 @@ namespace PocketPet
         public bool Walking => !DrivingUi;
 
         public event Action<int> SpeedPicked;
-        public event Action PhonePressed, SkillsPressed, FindPressed;
+        public event Action PhonePressed, SkillsPressed, FindPressed, MapPressed;
         public event Action<bool> RunToggled;
         public event Action<int> CancelPressed;
 
@@ -268,13 +268,17 @@ namespace PocketPet
             Ui.Place(skillImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 24), new Vector2(96, 96));
             RoundButton(safe, "find", Glass, Color.white, 96, () => FindPressed?.Invoke(), out var findImg);
             Ui.Place(findImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 136), new Vector2(96, 96));
-            homeUi.AddRange(new[] { phoneImg.gameObject, skillImg.gameObject, findImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
+            RoundButton(safe, "map", Glass, Color.white, 96, () => MapPressed?.Invoke(), out var mapImg);
+            Ui.Place(mapImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 248), new Vector2(96, 96));
+            AddCaption(mapImg.transform, "Map");
+            homeUi.AddRange(new[] { phoneImg.gameObject, skillImg.gameObject, findImg.gameObject, mapImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
             AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Find me");
 
             // Joystick mode.
             walkUi = Ui.Rect("Walk", safe);
             Ui.Stretch(walkUi);
             Stick = Joystick.Build(walkUi);
+            Stick.Blocked = OverUi;
             Ui.Place((RectTransform)Stick.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 30), new Vector2(196, 196));
             RoundButton(walkUi, "run", Glass, Color.white, 96, () => { running = !running; runButton.color = running ? Mint : Glass; RunToggled?.Invoke(running); }, out runButton);
             Ui.Place(runButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 136), new Vector2(96, 96));
