@@ -18,13 +18,19 @@ namespace PocketPet
             foreach (var z in new[] { 2.4f, 4.6f })
                 foreach (var x in new[] { 5.2f, 7.4f, 9.6f })
                 {
-                    Put(new[] { "bookcaseOpen", "bookcaseOpenLow" }, V(x, 0, z), 180, V(2.0f, 1.6f, 0.5f));
+                    // A store gondola: white uprights, a green back panel and three shelves.
+                    var white = Shapes.Mat(Shapes.Hex("#F4F6F5"), 0.5f);
+                    Shapes.RoundedBox(root, P(x, 0.85f, z + 0.18f), V(2.0f, 1.7f, 0.06f), green, "Back panel", false, 0.01f);
+                    foreach (var dx in new[] { -0.98f, 0.98f }) Shapes.RoundedBox(root, P(x + dx, 0.85f, z), V(0.05f, 1.7f, 0.45f), white, "Upright", false, 0.01f);
+                    for (int shelf = 0; shelf < 3; shelf++) Shapes.RoundedBox(root, P(x, 0.27f + shelf * 0.5f, z), V(2.0f, 0.04f, 0.45f), white, "Shelf", false, 0.01f);
+                    Shapes.RoundedBox(root, P(x, 0.08f, z), V(2.0f, 0.16f, 0.45f), green, "Kick plate", false, 0.01f);
+                    Block(V(x, 0, z), 0, V(2.0f, 1, 0.5f));
                     for (int shelf = 0; shelf < 3; shelf++)
                         for (int i = 0; i < 6; i++)
                         {
                             var c = boxes[(n + i + shelf * 2) % boxes.Length];
                             float h = 0.16f + ((i + shelf) % 3) * 0.04f;
-                            Shapes.RoundedBox(root, P(x - 0.8f + i * 0.32f, 0.3f + shelf * 0.5f + h / 2, z - 0.05f), V(0.24f, h, 0.2f), Shapes.Mat(Shapes.Hex(c), 0.4f), "Product", false, 0.02f);
+                            Shapes.RoundedBox(root, P(x - 0.8f + i * 0.32f, 0.29f + shelf * 0.5f + h / 2, z - 0.02f), V(0.24f, h, 0.2f), Shapes.Mat(Shapes.Hex(c), 0.4f), "Product", false, 0.02f);
                         }
                     n++;
                 }

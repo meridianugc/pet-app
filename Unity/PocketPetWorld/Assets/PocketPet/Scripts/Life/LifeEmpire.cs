@@ -443,7 +443,7 @@ namespace PocketPet
             // College.
             Save.minute = 18 * 60 + 30;
             You.Place(new Vector3(51, 0, -66.6f), 180);
-            Cam(new Vector3(51, 1.6f, -68), 0, 16, 10f);
+            Cam(new Vector3(51, 1.6f, -68), 180, 16, 10f);
             Save.enrolled = true;
             yield return snap("107-college", 3f);
             Save.classes = ClassesNeeded;
@@ -469,7 +469,7 @@ namespace PocketPet
             var back = w.St["backdoor"];
             You.Place(back.Stand, back.Face);
             You.Enqueue(back, back.Get("Move pills out the back"));
-            Rig.Focus = back.Stand + Vector3.up * 0.6f; Rig.Distance = 7; Rig.Pitch = 30; Rig.Yaw = 250;
+            Rig.Focus = back.Stand + Vector3.up * 0.6f; Rig.Distance = 7; Rig.Pitch = 40; Rig.Yaw = 330;
             yield return snap("112-back-door", 3f);
             Save.audit = 72; Save.inspectDay = Save.day;
             EmpireTick();

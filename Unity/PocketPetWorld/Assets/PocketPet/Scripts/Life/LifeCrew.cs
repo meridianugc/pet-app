@@ -258,7 +258,7 @@ namespace PocketPet
             else if (Save.dealSales < CrewAt) lines = "Sell " + (CrewAt - Save.dealSales) + " more bags to earn a crew. Runners sell for you every night while you sleep or work.";
             else
             {
-                lines = Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + string.Join(", ", new List<string>(RunnerNames).GetRange(0, Save.runners)) : "") + ". Each sells up to 3 bags a night and keeps 25%.\n"
+                lines = "Rank: " + RankNames[DealRank] + ". " + Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + string.Join(", ", new List<string>(RunnerNames).GetRange(0, Save.runners)) : "") + ". Each sells up to 3 bags a night and keeps 25%.\n"
                     + (CleanPerNight > 0 ? "Businesses clean $" + CleanPerNight.ToString("N0") + " a night." : "Own a business (stand, salon, car lot, shop) to clean dirty cash.")
                     + (lastCrewReport != "" ? "\nLast night: " + lastCrewReport.Split('\n')[0] : "");
                 if (Save.runners < 3)
@@ -274,7 +274,7 @@ namespace PocketPet
                     }));
                 }
             }
-            HustleCard(body, 1, "Crew  ·  " + RankNames[DealRank], "run", "#3B4A63", lines, buttons);
+            HustleCard(body, 1, "Crew", "run", "#3B4A63", lines, buttons);
         }
 
         void TurfCard(RectTransform body)
