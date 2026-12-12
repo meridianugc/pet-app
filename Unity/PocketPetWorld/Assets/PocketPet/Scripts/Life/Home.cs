@@ -232,6 +232,7 @@ namespace PocketPet
                 wall.Shown = Mathf.MoveTowards(wall.Shown, target, Time.unscaledDeltaTime * 3f);
                 wall.Holder.localScale = new Vector3(1, wall.Shown, 1);
             }
+            RoofTick();
         }
 
         // ---------- Furniture ----------
