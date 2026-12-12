@@ -126,14 +126,13 @@ namespace PocketPet
             }
             foreach (var (at, color, label) in town.Pins)
             {
-                var dot = Ui.Panel("Pin", mapContent, color, true);
+                var dot = Ui.Panel("Pin", mapContent, Color.white, true);
                 dot.type = Image.Type.Simple;
                 dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at * MapScale, new Vector2(13, 13));
-                var rim = Ui.Panel("Rim", dot.transform, Color.white, true);
+                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at * MapScale, new Vector2(19, 19));
+                var rim = Ui.Panel("Fill", dot.transform, color, true);
                 rim.type = Image.Type.Simple;
-                Ui.Stretch(rim.rectTransform, -3, -3, -3, -3);
-                rim.transform.SetAsFirstSibling();
+                Ui.Stretch(rim.rectTransform, 3, 3, 3, 3);
                 rim.raycastTarget = false;
             }
             var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();

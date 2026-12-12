@@ -147,13 +147,12 @@ namespace PocketPet
             var labelRects = new List<Rect>();
             foreach (var (at, color, label) in Town.Pins)
             {
-                var dot = Ui.Panel("Pin", frame.transform, color, true);
+                var dot = Ui.Panel("Pin", frame.transform, Color.white, true);
                 dot.type = Image.Type.Simple; dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), MapPoint(at), new Vector2(18, 18));
-                var rim = Ui.Panel("Rim", dot.transform, Color.white, true);
+                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), MapPoint(at), new Vector2(24, 24));
+                var rim = Ui.Panel("Fill", dot.transform, color, true);
                 rim.type = Image.Type.Simple; rim.raycastTarget = false;
-                Ui.Stretch(rim.rectTransform, -3, -3, -3, -3);
-                rim.transform.SetAsFirstSibling();
+                Ui.Stretch(rim.rectTransform, 3, 3, 3, 3);
                 var name = Ui.Label("Label", frame.transform, label, 16, Color.white, true, TextAnchor.MiddleCenter);
                 name.raycastTarget = false;
                 // Keep labels from piling on top of each other: try above, below, then the sides.
