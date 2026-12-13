@@ -123,7 +123,7 @@ namespace PocketPet
             Buzz();
             Sfx("ui_confirmation_002", 0.4f);
             string place = RideSpots[buyerSpot].name;
-            Notify("buyer", "Text from " + who, "\"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + place + ".\"  $" + buyerPay, "Take me there", () => SetWaypoint(at, who + " at " + place), 40);
+            Notify("buyer", who, "\"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + place + ".\"  $" + buyerPay, "Take me there", () => SetWaypoint(at, who + " at " + place), 5, () => buyer != null, ClearBuyer);
         }
 
         void ShowNightGoal(Vector3? at)

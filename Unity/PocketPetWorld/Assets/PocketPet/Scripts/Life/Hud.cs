@@ -30,6 +30,15 @@ namespace PocketPet
         // Clock
         Text dayLabel, timeLabel, moneyLabel, dirtyLabel;
         RectTransform dirtyCard;
+        Image phoneBadge;
+        Text phoneBadgeText;
+
+        public void SetPhoneBadge(int n)
+        {
+            if (phoneBadge == null) return;
+            phoneBadge.gameObject.SetActive(n > 0);
+            phoneBadgeText.text = n > 9 ? "9+" : n.ToString();
+        }
         readonly List<Image> speedButtons = new List<Image>();
         // Needs
         RectTransform needsPanel;
@@ -282,6 +291,12 @@ namespace PocketPet
             Ui.Place(mapImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 248), new Vector2(96, 96));
             AddCaption(mapImg.transform, "Map");
             homeUi.AddRange(new[] { phoneImg.gameObject, skillImg.gameObject, findImg.gameObject, mapImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
+            phoneBadge = Ui.Panel("Badge", phoneImg.transform, Shapes.Hex("#E5484D"), true);
+            phoneBadge.type = Image.Type.Simple;
+            Ui.Place(phoneBadge.rectTransform, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-10, -10), new Vector2(34, 34));
+            phoneBadgeText = Ui.Label("N", phoneBadge.transform, "", 18, Color.white, true);
+            Ui.Stretch(phoneBadgeText.rectTransform);
+            phoneBadge.gameObject.SetActive(false);
             AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Find me");
 
             // Joystick mode.

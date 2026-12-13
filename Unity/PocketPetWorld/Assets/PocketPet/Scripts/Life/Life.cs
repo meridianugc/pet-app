@@ -76,6 +76,7 @@ namespace PocketPet
             SetUpCombat();
             SetUpWillow();
             SetUpGarage();
+            SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -521,28 +522,6 @@ namespace PocketPet
             phone.Add(new Act { Name = "Cheer", Minutes = 3, Anim = "victory", Loop = false, Main = Need.Fun, Gain = 60, Line = "Woo!" });
         }
 
-        void OpenPhone()
-        {
-            phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
-            Hud.OpenModal("Phone", new Vector2(760, 150 + (phone.Acts.Count + 1) / 2 * 136), out var body);
-            int i = 0;
-            foreach (var a in phone.Acts)
-            {
-                var act = a;
-                string why = a.Blocked?.Invoke(Save);
-                bool ok = why == null && a.Cost <= Save.money;
-                var tile = Hud.Card("App", body, ok ? new Color(1, 1, 1, 0.1f) : new Color(1, 1, 1, 0.04f));
-                Ui.Place(tile.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((i % 2) * 350, -(i / 2) * 136), new Vector2(334, 120));
-                var t = Ui.Label("Name", tile.transform, a.Name, 26, ok ? Color.white : Hud.Muted, true, TextAnchor.UpperLeft);
-                Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -18), new Vector2(300, 36));
-                var s = Ui.Label("Sub", tile.transform, why ?? Describe(a), 18, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(s.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -60), new Vector2(300, 50));
-                var b = tile.gameObject.AddComponent<UnityEngine.UI.Button>();
-                b.onClick.AddListener(() => { if (!ok) { Sfx("ui_error_004", 0.4f); return; } Sfx("ui_select_003", 0.5f); Hud.CloseModal(); if (act.App) { act.OnDone?.Invoke(this); return; } phone.Stand = You.transform.position; You.Enqueue(phone, act); });
-                i++;
-            }
-        }
-
         public void OrderPizza()
         {
             pizzaAt = Now + 45;
@@ -775,6 +754,7 @@ namespace PocketPet
             yield return ShowerShots((n, w) => Snap(n, w));
             yield return RankShots((n, w) => Snap(n, w));
             yield return GarageShots((n, w) => Snap(n, w));
+            yield return PhoneShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }
