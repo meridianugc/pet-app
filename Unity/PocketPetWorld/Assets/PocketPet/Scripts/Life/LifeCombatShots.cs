@@ -82,18 +82,43 @@ namespace PocketPet
             gunOut = true;
             Rig.FollowTarget = You.transform; Rig.Yaw = 340; Rig.Pitch = 40; Rig.Distance = 15;
             yield return snap("124-wanted", 2.5f);
+
+            // A cruiser chase on Main Street.
+            ClearFoes();
+            EnterCar();
+            MyCar.transform.SetPositionAndRotation(new Vector3(-10, 0, -62 + Town.Lane), Quaternion.Euler(0, 270, 0));
+            MyCar.Stop();
+            Rig.Snap();
+            SpawnCruiser(new Vector3(8, 0, -62 + Town.Lane), 270);
+            SpawnCruiser(new Vector3(14, 0, -62 - Town.Lane), 270);
+            yield return snap("125-cruisers", 1.6f);
+            ClearCruisers();
+            ExitCar();
             Arrested();
-            yield return snap("125-arrested", 1.4f);
+            yield return snap("126-arrested", 1.4f);
             Hud.CloseModal();
             Save.hp = 0.5f;
             KnockedOut();
-            yield return snap("126-clinic", 1.4f);
+            yield return snap("127-clinic", 1.4f);
             Hud.CloseModal();
             Save.minute = 22 * 60;
             NightTick(0);
             OpenVicArms();
-            yield return snap("127-vic-guns", 1.4f);
+            yield return snap("128-vic-guns", 1.4f);
             Hud.CloseModal();
+
+            // A crew job: hit the Viper stash.
+            Save.runners = 2; Save.guns = new List<int> { 4 }; Save.gun = 4; Save.ammo[3] = 200;
+            jobDay = -1;
+            OfferJob(true);
+            jobKind = 1;
+            var jobAt = RideSpots[jobSpot].at;
+            You.Place(jobAt + new Vector3(0, 0, -9), 0);
+            JobTick(0.1f);
+            Rig.FollowTarget = You.transform; Rig.Yaw = 0; Rig.Pitch = 40; Rig.Distance = 14;
+            firing = true;
+            yield return snap("129-crew-job", 3f);
+            firing = false;
 
             AfterFight();
             Save.turfHit = -1;

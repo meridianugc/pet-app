@@ -469,7 +469,7 @@ namespace PocketPet
             var back = w.St["backdoor"];
             You.Place(back.Stand, back.Face);
             You.Enqueue(back, back.Get("Move pills out the back"));
-            Rig.Focus = back.Stand + Vector3.up * 0.6f; Rig.Distance = 7; Rig.Pitch = 40; Rig.Yaw = 330;
+            Rig.Focus = back.Stand + Vector3.up * 0.6f; Rig.Distance = 6; Rig.Pitch = 36; Rig.Yaw = 90;
             yield return snap("112-back-door", 3f);
             Save.audit = 72; Save.inspectDay = Save.day;
             EmpireTick();

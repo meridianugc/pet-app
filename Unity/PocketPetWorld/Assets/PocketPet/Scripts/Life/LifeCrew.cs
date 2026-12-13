@@ -275,6 +275,8 @@ namespace PocketPet
                     }));
                 }
             }
+            if (Save.runners > 0 && Save.guns.Count > 0 && buttons.Count < 2)
+                buttons.Add((jobKind >= 0 ? "Job: " + JobNames[jobKind] : "Ask the crew for a job", CanTakeJob, () => { Hud.CloseModal(); OfferJob(true); }));
             HustleCard(body, 1, "Crew", "run", "#3B4A63", lines, buttons);
         }
 

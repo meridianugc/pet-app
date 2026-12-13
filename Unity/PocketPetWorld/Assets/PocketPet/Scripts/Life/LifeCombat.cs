@@ -20,7 +20,7 @@ namespace PocketPet
             public float Hp, Armor;
             public int Gun;
             public float NextShot, LastShot = -9, DownAt = -1, StrafeFlip, Strafe = 1, ArrestClock;
-            public bool Down, Leaving, Fight, Frozen;    // Fight: part of a turf shootout
+            public bool Down, Leaving, Fight, Frozen, Mission;    // Fight: part of a turf shootout
             public GameObject Held, Stars;
             public Vector3 Pos => Body.transform.position;
             public bool Active => Body != null && !Down && !Leaving;
@@ -151,7 +151,9 @@ namespace PocketPet
             if (reloadUntil > 0 && Time.time >= reloadUntil) FinishReload();
 
             FoesTick(dt);
+            ChaseTick(dt);
             WantedTick(dt);
+            JobTick(dt);
             RangeTick(dt);
 
             // Out of a fight, you get your breath back.
@@ -697,7 +699,7 @@ namespace PocketPet
             bool hidden = Inside || !You.InTown(me);
             int cops = foes.FindAll(f => f.Team == 1 && f.Active).Count;
             copClock -= dt;
-            if (!hidden && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0)
+            if (!hidden && !InCar && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0)
             {
                 copClock = 5.5f - Save.wanted * 0.5f;
                 for (int tries = 0; tries < 14; tries++)
@@ -708,7 +710,8 @@ namespace PocketPet
                     break;
                 }
             }
-            copSeen = false;
+            bool carSeen = copSeen;   // set by the cruisers this frame
+            copSeen = carSeen;
             if (!hidden)
                 foreach (var f in foes)
                     if (f.Team == 1 && f.Active && Flat(f.Pos - me).magnitude < (InCar ? 14 : 26) && Clear(f.Pos, me)) { copSeen = true; break; }
@@ -781,6 +784,8 @@ namespace PocketPet
         void AfterFight()
         {
             ClearFoes();
+            ClearCruisers();
+            if (jobKind >= 0) EndJob();
             if (InCar) ExitCar();
             You.ResetAll();
             Save.wanted = 0;
