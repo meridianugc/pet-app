@@ -70,11 +70,11 @@ namespace PocketPet
 
             // At the office.
             var o = Office;
-            o.MyDesk.Add(new Act { Name = "Answer an email", Minutes = 35, Pose = Pose.Sit, Trains = Skill.Charisma, Xp = 30, Also = new[] { (Need.Fun, -4f) }, Blocked = s => Open("email") ? null : "Inbox zero!", OnDone = l => l.Decide(Pick(Careers.Emails), score => l.Finish("email", score)) });
+            o.MyDesk.Add(new Act { Name = "Answer an email", Minutes = 18, Pose = Pose.Sit, Trains = Skill.Charisma, Xp = 30, Also = new[] { (Need.Fun, -4f) }, Blocked = s => Open("email") ? null : "Inbox zero!", Ask = () => Pick(Careers.Emails), OnDone = l => l.Finish("email", l.Asked) });
             o.MyDesk.Add(new Act { Name = "Review a paper", Minutes = 30, Pose = Pose.Sit, Trains = Skill.Business, Xp = 35, Blocked = s => Open("paper") ? null : "Nothing to review", OnDone = l => l.ReviewPaper() });
             o.MyDesk.Add(new Act { Name = "Browse the web", Minutes = 30, Pose = Pose.Sit, Main = Need.Fun, Gain = 35 });
             o.Meeting.Add(new Act { Name = "Meet with a client", Minutes = 60, Pose = Pose.Sit, Trains = Skill.Charisma, Xp = 35, Also = new[] { (Need.Social, 12f) }, Blocked = s => Open("meeting") ? null : "No meetings booked", OnDone = l => l.Pitch() });
-            o.Meeting.Add(new Act { Name = "Run the team stand-up", Minutes = 30, Pose = Pose.Sit, Trains = Skill.Charisma, Xp = 30, Blocked = s => Open("standup") ? null : "Not today", OnDone = l => l.Decide(Pick(Careers.Standups), score => l.Finish("standup", score)) });
+            o.Meeting.Add(new Act { Name = "Run the team stand-up", Minutes = 30, Pose = Pose.Sit, Trains = Skill.Charisma, Xp = 30, Blocked = s => Open("standup") ? null : "Not today", Ask = () => Pick(Careers.Standups), OnDone = l => l.Finish("standup", l.Asked) });
             o.Printer.Add(new Act { Name = "Print the report", Minutes = 15, Anim = "pickup", Loop = false, Trains = Skill.Business, Xp = 15, Blocked = s => Open("report") ? null : "Nothing to print", OnDone = l => l.You.Enqueue(l.Office.Boss, l.Office.Boss.Get("Hand in the report"), true) });
             o.Coffee.Add(new Act { Name = "Make coffee", Minutes = 10, Main = Need.Energy, Gain = 70, Also = new[] { (Need.Bladder, -15f) }, Prop = "mug" });
             o.Coffee.Add(new Act { Name = "Make coffee for Morgan", Minutes = 8, Prop = "mug", Blocked = s => Open("coffee") ? null : "Morgan's set", OnDone = l => l.You.Enqueue(l.Office.Boss, l.Office.Boss.Get("Hand Morgan the coffee"), true) });
@@ -85,7 +85,7 @@ namespace PocketPet
             {
                 string who = Office.Name(kv.Key);
                 kv.Value.Add(new Act { Name = "Chat with " + who, Minutes = 20, Main = Need.Social, Gain = 100, Trains = Skill.Charisma, Xp = 20, Line = "Hey " + who + ", how's it going?" });
-                if (kv.Key == "leo") kv.Value.Add(new Act { Name = "Review Leo's work", Minutes = 30, Trains = Skill.Business, Xp = 30, Blocked = s => Open("review") ? null : "Leo's all good", OnDone = l => l.Decide(Careers.Reviews[0], score => l.Finish("review", score)) });
+                if (kv.Key == "leo") kv.Value.Add(new Act { Name = "Review Leo's work", Minutes = 30, Trains = Skill.Business, Xp = 30, Blocked = s => Open("review") ? null : "Leo's all good", Ask = () => Careers.Reviews[0], OnDone = l => l.Finish("review", l.Asked) });
             }
             o.Snacks.Add(new Act { Name = "Grab a snack", Minutes = 10, Main = Need.Hunger, Gain = 130, Prop = "apple" });
             o.Sofa.Add(new Act { Name = "Take a break", Minutes = 30, Pose = Pose.Sit, Main = Need.Fun, Gain = 45, Also = new[] { (Need.Energy, 12f) } });
@@ -157,9 +157,25 @@ namespace PocketPet
         }
 
         /// A choice card: the situation and two or three answers.
+        /// The answer to the question asked when the current task started.
+        public int Asked;
+        int decisionSpeed = -1;
+
+        void ResumeAfterDecision()
+        {
+            if (decisionSpeed < 0) return;
+            SetSpeed(decisionSpeed > 0 ? decisionSpeed : 1);
+            decisionSpeed = -1;
+        }
+
+        /// A question card. The game pauses until you pick an answer, and tapping outside doesn't close it.
         void Decide(Careers.Choice c, Action<int> done, bool shuffle = true)
         {
+            if (decisionSpeed < 0) decisionSpeed = Speed;
+            SetSpeed(0);
             var card = Hud.OpenModal(c.Title, new Vector2(1000, 150 + 80 + c.Options.Length * 92), out var body, false);
+            card.parent.GetComponent<Button>()?.onClick.RemoveAllListeners();
+            foreach (var btn in card.GetComponentsInChildren<Button>()) if (btn.transform != card) btn.gameObject.SetActive(false);
             var text = Ui.Label("Text", body, c.Text, 27, Hud.Ink, false, TextAnchor.UpperLeft);
             Ui.Place(text.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(930, 76));
             var order = new List<int>();
@@ -168,7 +184,7 @@ namespace PocketPet
             for (int k = 0; k < order.Count; k++)
             {
                 var (option, score) = c.Options[order[k]];
-                var b = Hud.Pill(body, option, new Color(0.92f, 0.94f, 0.98f, 1), Hud.Ink, 25, () => { Hud.CloseModal(); done(score); });
+                var b = Hud.Pill(body, option, new Color(0.92f, 0.94f, 0.98f, 1), Hud.Ink, 25, () => { Hud.CloseModal(); ResumeAfterDecision(); done(score); });
                 Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -92 - k * 90), new Vector2(930, 76));
             }
         }
