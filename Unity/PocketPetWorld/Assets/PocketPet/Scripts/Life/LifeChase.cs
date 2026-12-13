@@ -183,7 +183,7 @@ namespace PocketPet
             jobDay = Save.day;
             jobUntil = Now + 150;
             string who = RunnerNames[Random.Range(0, Mathf.Max(1, Save.runners))];
-            string place = RideSpots[jobSpot].name;
+            string place = RideSpots[jobSpot].name.TrimEnd('.');
             Buzz();
             Toast("Text from " + who + ": " + (jobKind == 0
                 ? "\"Drop going down at " + place + ". Vipers know about it. Watch my back?\"  $1,200"
