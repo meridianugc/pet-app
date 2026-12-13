@@ -761,6 +761,7 @@ namespace PocketPet
             yield return CombatShots((n, w) => Snap(n, w));
             yield return WillowShots((n, w) => Snap(n, w));
             yield return ShowerShots((n, w) => Snap(n, w));
+            yield return RankShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

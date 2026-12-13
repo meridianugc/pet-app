@@ -93,6 +93,7 @@ namespace PocketPet
             o.Elevator.Add(new Act { Name = "Leave work", Minutes = 1, OnDone = l => l.LeaveWork() });
 
             SetUpJobs();
+            SetUpRanks();
             BuildWorkCard();
         }
 
@@ -104,7 +105,7 @@ namespace PocketPet
 
         void NewTasks()
         {
-            if (!Biz) { NewJobTasks(); return; }
+            if (!Biz) { NewJobTasks(); AddRankTasks(); return; }
             var list = new List<string> { "email1", "paper1", "meeting1" };
             var extra = new List<string> { "email2", "paper2", "report1", "coffee1" };
             for (int i = 0; i < 2; i++) { int k = UnityEngine.Random.Range(0, extra.Count); list.Add(extra[k]); extra.RemoveAt(k); }
@@ -113,6 +114,7 @@ namespace PocketPet
             Save.tasks = list;
             Save.tasksDone = new List<string>();
             Save.taskDay = Save.day;
+            AddRankTasks();
         }
 
         /// Marks the next open task of this kind done and scores the choice made.
@@ -223,6 +225,7 @@ namespace PocketPet
                 Save.workMinutes = 0;
                 if (Save.minute > Careers.Start + 20) { Save.perf = Mathf.Clamp(Save.perf - 4, 0, 100); Toast(BossName + ": \"Cutting it close today.\"  Performance -4", true); }
                 else Toast(Save.minute < Careers.Start ? "Early bird! Work starts at 9." : "Good morning! Today's tasks are on the left.");
+                ArrivalPerks();
             }
             workCard.gameObject.SetActive(true);
             RefreshWorkCard();
@@ -253,9 +256,10 @@ namespace PocketPet
 
         public void RideToWork()
         {
-            if (Save.money < 12) { Toast("A ride costs $12.", true); return; }
+            bool free = Tier == 3;
+            if (!free && Save.money < 12) { Toast("A ride costs $12.", true); return; }
             Hud.CloseModal();
-            Spend(12, "Ride");
+            if (!free) Spend(12, "Ride");
             if (InCar) ExitCar();
             You.Place(DoorStand, MyCareer.DoorFace);
             Toast("Your ride dropped you at " + WorkName + ".");
@@ -268,7 +272,9 @@ namespace PocketPet
             float hours = Save.workMinutes / 60f;
             int pay = Mathf.RoundToInt(hours * PayRate);
             int done = Save.tasksDone.Count, total = Mathf.Max(1, Save.tasks.Count);
-            float delta = done / (float)total * 6 - 3 + (early ? -4 : 0);
+            float delta = done / (float)total * 6 - 3 + (early && Tier < 2 ? -4 : 0);
+            int bonus = done * 2 >= total ? DailyBonus : 0;   // leadership bonus for pulling your weight
+            int tierBefore = Tier;
             Save.perf = Mathf.Clamp(Save.perf + delta, 0, 100);
             Save.daysAtLevel++;
             bool promoted = Save.perf >= 80 && Save.daysAtLevel >= 2 && Save.careerLevel < MyCareer.Titles.Length - 1;
@@ -276,19 +282,22 @@ namespace PocketPet
             if (promoted) { Save.careerLevel++; Save.daysAtLevel = 0; Save.perf = 60; }
             LeaveOffice();
             if (pay > 0) Save.money += pay;   // the summary shows the pay, so no toast on top of it
-            DaySummary(hours, pay, done, total, delta, promoted, oldTitle, early);
+            Save.money += bonus;
+            DaySummary(hours, pay, done, total, delta, promoted, oldTitle, early, bonus, Tier > tierBefore);
         }
 
-        void DaySummary(float hours, int pay, int done, int total, float delta, bool promoted, string oldTitle, bool early)
+        void DaySummary(float hours, int pay, int done, int total, float delta, bool promoted, string oldTitle, bool early, int bonus, bool newTier)
         {
-            Hud.OpenModal(promoted ? "You got promoted!" : early ? "You left early" : "Workday done", new Vector2(900, promoted ? 560 : 470), out var body);
+            Hud.OpenModal(promoted ? "You got promoted!" : early ? "You left early" : "Workday done", new Vector2(900, promoted ? (newTier ? 640 : 560) : bonus > 0 ? 520 : 470), out var body);
             var lines = new List<string>
             {
                 hours.ToString("0.#") + " hours  ·  $" + pay + " pay",
                 "Tasks done: " + done + " of " + total,
                 promoted ? "New role, fresh start: performance is 60/100" : "Performance: " + Mathf.RoundToInt(Save.perf) + "/100  (" + (delta >= 0 ? "+" : "") + delta.ToString("0.#") + " today)",
             };
+            if (bonus > 0) lines.Insert(1, (Tier == 3 ? "Top job bonus" : "Leadership bonus") + ": +$" + bonus);
             if (promoted) lines.Insert(0, oldTitle + "  →  " + JobTitle + ", now $" + PayRate + " an hour");
+            if (newTier) lines.Add(TierNames[Tier] + " perks unlocked: bigger duties, " + (Tier == 1 ? "free morning coffee." : Tier == 2 ? "a daily bonus and flexible hours." : "free lunch, free rides and a bigger bonus."));
             else lines.Add(Save.perf >= 80 ? "One more strong day and you're up for promotion." : "Keep performance above 80 for 2 days to get promoted.");
             var text = Ui.Label("Summary", body, string.Join("\n\n", lines), 28, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
@@ -337,7 +346,7 @@ namespace PocketPet
             Ui.Place(workTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -14), new Vector2(390, 32));
             workSub = Ui.Label("Sub", card.transform, "", 18, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(workSub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -46), new Vector2(390, 26));
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 9; i++)
             {
                 var dot = Ui.Panel("Dot", card.transform, new Color(1, 1, 1, 0.14f), true);
                 dot.type = Image.Type.Simple;
@@ -377,7 +386,7 @@ namespace PocketPet
                 var id = Save.tasks[i];
                 bool done = Save.tasksDone.Contains(id);
                 string type = id.TrimEnd('1', '2', '3');
-                label.text = TaskNames.TryGetValue(type, out var nm) ? nm : type;
+                label.text = TaskNames.TryGetValue(type, out var nm) ? nm : RankTaskNames.TryGetValue(type, out var rn) ? rn : type;
                 label.color = done ? Hud.Muted : Color.white;
                 dot.color = done ? Hud.Mint : new Color(1, 1, 1, 0.14f);
                 check.enabled = done;
@@ -394,12 +403,12 @@ namespace PocketPet
 
         public void OpenJobs()
         {
-            Hud.OpenModal(Save.career == "" ? "Find a job" : "Your job", new Vector2(1300, 690), out var body);
+            Hud.OpenModal(Save.career == "" ? "Find a job" : "Your job", new Vector2(1300, 730), out var body);
             float y = 0;
             if (MyCareer != null)
             {
                 var me = Hud.Card("Current", body, new Color(1, 1, 1, 0.08f));
-                Ui.Place(me.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1232, 250));
+                Ui.Place(me.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1232, 296));
                 var title = Ui.Label("Title", me.transform, JobTitle + " at " + WorkName, 34, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -22), new Vector2(800, 44));
                 var sub = Ui.Label("Sub", me.transform, MyCareer.Name + "  ·  $" + PayRate + " an hour  ·  Monday to Friday, 9 AM to 5 PM  ·  " + MyCareer.Area, 21, Hud.Muted, false, TextAnchor.UpperLeft);
@@ -423,11 +432,15 @@ namespace PocketPet
                 fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
                 string blocked = WorkBlocked(Save);
                 bool canRide = blocked == null && !AtWork;
-                var ride = Hud.Pill(me.transform, canRide ? "Get a ride to work  ·  $12" : AtWork ? "You're at work" : blocked, canRide ? Hud.Mint : new Color(1, 1, 1, 0.12f), canRide ? Hud.Ink : Hud.Muted, 23, () => { if (canRide) RideToWork(); });
+                var ride = Hud.Pill(me.transform, canRide ? (Tier == 3 ? "Get a ride to work  ·  free" : "Get a ride to work  ·  $12") : AtWork ? "You're at work" : blocked, canRide ? Hud.Mint : new Color(1, 1, 1, 0.12f), canRide ? Hud.Ink : Hud.Muted, 23, () => { if (canRide) RideToWork(); });
                 Ui.Place((RectTransform)ride.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-28, 24), new Vector2(430, 70));
                 var quit = Hud.Pill(me.transform, "Quit", new Color(1, 0.42f, 0.42f, 0.18f), Hud.Coral, 21, QuitJob);
                 Ui.Place((RectTransform)quit.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-474, 24), new Vector2(120, 70));
-                y = -276;
+                var perks = Perks(Tier);
+                var pk = Ui.Label("Perks", me.transform, TierNames[Tier].ToUpper() + " PERKS" + (perks.Count == 0 ? "\nPerks start at " + MyCareer.Titles[Mathf.Min(2, MyCareer.Titles.Length - 1)] + ": free coffee, then bonuses at the top." : "\n" + string.Join("  ·  ", perks)), 17, Hud.Muted, false, TextAnchor.UpperLeft);
+                pk.resizeTextForBestFit = true; pk.resizeTextMinSize = 13; pk.resizeTextMaxSize = 17;
+                Ui.Place(pk.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -222), new Vector2(590, 64));
+                y = -322;
                 var other = Ui.Label("Other", body, "OTHER CAREERS", 17, Hud.Muted, true, TextAnchor.UpperLeft);
                 Ui.Place(other.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(400, 24));
                 y -= 34;
