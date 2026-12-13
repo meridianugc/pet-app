@@ -28,7 +28,8 @@ namespace PocketPet
         // Sim card
         Image moodBadge; Text initial, nameLabel, moodLabel, dreamLabel;
         // Clock
-        Text dayLabel, timeLabel, moneyLabel;
+        Text dayLabel, timeLabel, moneyLabel, dirtyLabel;
+        RectTransform dirtyCard;
         readonly List<Image> speedButtons = new List<Image>();
         // Needs
         RectTransform needsPanel;
@@ -195,6 +196,15 @@ namespace PocketPet
             Ui.Place(money.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-18, -14), new Vector2(170, 40));
             moneyLabel = Ui.Label("Amount", money.transform, "$600", 26, Gold, true);
             Ui.Stretch(moneyLabel.rectTransform);
+            // Dirty cash from the dealer side, shown under the clock once you have any.
+            var dirty = Card("Dirty cash", safe, new Color(0.35f, 0.22f, 0.55f, 0.82f));
+            dirtyCard = dirty.rectTransform;
+            Ui.Place(dirtyCard, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -142), new Vector2(300, 46));
+            dirtyLabel = Ui.Label("Amount", dirty.transform, "", 20, Color.white, true);
+            Ui.Stretch(dirtyLabel.rectTransform, 12, 12, 0, 0);
+            var dbtn = dirty.gameObject.AddComponent<Button>();
+            dbtn.onClick.AddListener(() => life.Toast("Dirty cash pays Vic, runners and turf. Own a business (stand, salon, car lot or shop) to clean it into regular money each night."));
+            dirtyCard.gameObject.SetActive(false);
             string[] speeds = { "pause", "play1", "play2", "play3" };
             for (int i = 0; i < 4; i++)
             {
@@ -370,6 +380,9 @@ namespace PocketPet
             dayLabel.text = Life.DayName(s.day).ToUpperInvariant() + "  ·  DAY " + s.day;
             shownMoney = Mathf.MoveTowards(shownMoney, s.money, Mathf.Max(1, Mathf.Abs(s.money - shownMoney)) * Time.unscaledDeltaTime * 6);
             moneyLabel.text = "$" + Mathf.RoundToInt(shownMoney).ToString("N0");
+            bool showDirty = s.dirty > 0 && !Busy;
+            if (dirtyCard.gameObject.activeSelf != showDirty) dirtyCard.gameObject.SetActive(showDirty);
+            if (showDirty) dirtyLabel.text = "Dirty cash  $" + s.dirty.ToString("N0");
             for (int i = 0; i < 4; i++) speedButtons[i].color = life.Speed == i ? Mint : new Color(1, 1, 1, 0.08f);
             for (int i = 0; i < 4; i++) speedButtons[i].transform.GetChild(0).GetComponent<Image>().color = life.Speed == i ? Ink : Color.white;
             for (int i = 0; i < 6; i++)
