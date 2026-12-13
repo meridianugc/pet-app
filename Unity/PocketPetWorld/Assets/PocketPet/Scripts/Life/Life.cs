@@ -60,6 +60,7 @@ namespace PocketPet
             Mochi = Dog.Spawn(transform, Home, You, new Vector3(5.5f, 0, 2.6f));
             Hud = Hud.Build(transform, this, Rig.Cam);
             SetUpMochi();
+            SetUpShower();
             SetUpOutside();
             SetUpPhone();
             SetUpTown();
@@ -141,6 +142,7 @@ namespace PocketPet
             MapTick();
             CombatTick();
             WillowTick();
+            ShowerTick();
 
             if (Hud.Walking && !InCar)
             {
@@ -750,6 +752,7 @@ namespace PocketPet
             yield return EmpireShots((n, w) => Snap(n, w));
             yield return CombatShots((n, w) => Snap(n, w));
             yield return WillowShots((n, w) => Snap(n, w));
+            yield return ShowerShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }
