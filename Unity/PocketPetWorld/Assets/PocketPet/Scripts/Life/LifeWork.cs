@@ -66,7 +66,7 @@ namespace PocketPet
             t.Add(new Act { Name = "Go to work", Minutes = 1, Blocked = s => WorkBlockedAt("business", s), OnDone = l => l.EnterOffice() });
             t.Add(new Act { Name = "Ask about jobs", Minutes = 3, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
 
-            phone.Add(new Act { Name = "Jobs and work", Minutes = 2, Prop = "phone", OnDone = l => l.OpenJobs() });
+            phone.Add(new Act { App = true, Name = "Jobs and work", Minutes = 2, Prop = "phone", OnDone = l => l.OpenJobs() });
 
             // At the office.
             var o = Office;

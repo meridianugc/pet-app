@@ -270,6 +270,7 @@ namespace PocketPet
 
         string Describe(Act a)
         {
+            if (a.App) return "Opens right away";
             var parts = new List<string>();
             if (a.Cost > 0) parts.Add("-$" + a.Cost);
             if (a.Pay > 0) parts.Add("+$" + (a.Pay + (a.PayBySkill && a.Trains.HasValue ? Skills.Level(Save.skills[(int)a.Trains.Value]) * 12 : 0)));
@@ -508,7 +509,7 @@ namespace PocketPet
             phone.Add(new Act { Name = "Order pizza", Minutes = 5, Cost = 18, Prop = "phone", Line = "One large pepperoni, please.", OnDone = l => l.OrderPizza(), Blocked = s => pizzaAt > 0 ? "Pizza is on the way" : null });
             phone.Add(new Act { Name = "Scroll social media", Minutes = 30, Main = Need.Fun, Gain = 25, Also = new[] { (Need.Social, 15f) }, Prop = "phone" });
             phone.Add(new Act { Name = "Pay bills online", Minutes = 5, Prop = "phone", Blocked = s => s.billsDue <= 0 ? "No bills right now" : s.money < s.billsDue ? "Not enough money" : null, OnDone = l => l.PayBills() });
-            phone.Add(new Act { Name = "Change my look", Minutes = 1, Prop = "phone", OnDone = l => l.EditCharacter() });
+            phone.Add(new Act { App = true, Name = "Change my look", Minutes = 1, Prop = "phone", OnDone = l => l.EditCharacter() });
             phone.Add(new Act { Name = "Cheer", Minutes = 3, Anim = "victory", Loop = false, Main = Need.Fun, Gain = 60, Line = "Woo!" });
         }
 
@@ -529,7 +530,7 @@ namespace PocketPet
                 var s = Ui.Label("Sub", tile.transform, why ?? Describe(a), 18, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(s.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -60), new Vector2(300, 50));
                 var b = tile.gameObject.AddComponent<UnityEngine.UI.Button>();
-                b.onClick.AddListener(() => { if (!ok) { Sfx("ui_error_004", 0.4f); return; } Sfx("ui_select_003", 0.5f); Hud.CloseModal(); phone.Stand = You.transform.position; You.Enqueue(phone, act); });
+                b.onClick.AddListener(() => { if (!ok) { Sfx("ui_error_004", 0.4f); return; } Sfx("ui_select_003", 0.5f); Hud.CloseModal(); if (act.App) { act.OnDone?.Invoke(this); return; } phone.Stand = You.transform.position; You.Enqueue(phone, act); });
                 i++;
             }
         }

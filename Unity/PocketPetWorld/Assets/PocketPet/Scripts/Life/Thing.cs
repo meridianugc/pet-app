@@ -32,6 +32,7 @@ namespace PocketPet
         public Action<Life> OnDone;
         public string ThenThing, ThenAct;      // chain to another action (cook -> eat)
         public bool Hidden;                   // only reachable through a chain
+        public bool App;                      // a phone app: opens right away instead of being a task
     }
 
     /// An object in the world you can tap for a menu of actions.

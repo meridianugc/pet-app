@@ -94,7 +94,7 @@ namespace PocketPet
             SetUpDogClients();
             BuildHustleCard();
 
-            phone.Add(new Act { Name = "Side hustles", Minutes = 2, Prop = "phone", OnDone = l => l.OpenHustles() });
+            phone.Add(new Act { App = true, Name = "Side hustles", Minutes = 2, Prop = "phone", OnDone = l => l.OpenHustles() });
         }
 
         /// Park trees were scattered at random; make room where a business goes.
@@ -769,7 +769,7 @@ namespace PocketPet
 
         public void OpenHustles()
         {
-            Hud.OpenModal("Side hustles", new Vector2(1300, 690), out var body);
+            Hud.OpenModal("Side hustles", new Vector2(1500, 720), out var body);
             var sum = Ui.Label("Sum", body, "Today $" + (Save.hustleDay == Save.day ? Save.hustleToday : 0).ToString("N0") + "  ·  all time $" + Save.hustleTotal.ToString("N0"), 22, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(800, 30));
             HustlePager(body);
@@ -814,9 +814,9 @@ namespace PocketPet
 
         void HustleCard(RectTransform body, int col, string name, string icon, string color, string text, List<(string label, bool enabled, Action click)> buttons)
         {
-            float w = 400, h = 500;
+            float w = 378, h = 500;
             var card = Hud.Card(name, body, new Color(1, 1, 1, 0.07f));
-            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + 16), -40), new Vector2(w, h));
+            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(266 + col * (w + 16), -44), new Vector2(w, h));
             var band = Ui.Panel("Band", card.transform, Shapes.Hex(color), false, 1.6f);
             Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(w - 28, 96));
             var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
