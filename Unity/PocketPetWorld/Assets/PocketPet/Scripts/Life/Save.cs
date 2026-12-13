@@ -93,6 +93,7 @@ namespace PocketPet
         public int classes, classDay = -1, examDay = -1, backDay = -1, skimDay = -1, backSold, inspectDay = -1;
         public float audit;
         public int[] wings = { -1, -1, -1, -1 };   // add-on room kind on each lot, -1 = empty lot
+        public int villa;                            // 1 = you own the Willow Circle villa
         public int estate;                           // 0 starter lot, 1 + east lot (pool), 2 + west lot (garage, pool house)
         // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
         public List<int> guns = new List<int>();

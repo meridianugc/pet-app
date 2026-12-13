@@ -12,7 +12,7 @@ namespace PocketPet
         static readonly int[] EstatePrice = { 0, 25000, 45000 };
         static readonly int[] EstateBills = { 0, 60, 120 };   // extra on the weekly bill (upkeep and property tax)
 
-        int WeeklyBills => 140 + EstateBills[Mathf.Clamp(Save.estate, 0, 2)];
+        int WeeklyBills => 140 + EstateBills[Mathf.Clamp(Save.estate, 0, 2)] + (Save.villa > 0 ? VillaBills : 0);
 
         void SetUpEstate()
         {
@@ -24,7 +24,7 @@ namespace PocketPet
             Hud.OpenModal("Maple Realty", new Vector2(1300, 690), out var body);
             string sub = Save.estate == 0 ? "Your neighbors on both sides are selling. Buy their lots and your place grows into an estate."
                 : Save.estate == 1 ? "The pool is in! The lot on the west side is still for sale."
-                : "You own the whole stretch of Maple Lane. A new neighborhood opens next.";
+                : "You own the whole stretch of Maple Lane. Willow Heights, south of downtown, has a villa for sale.";
             var sum = Ui.Label("Sum", body, sub, 22, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1060, 30));
             var back = Hud.Pill(body, "‹  Rooms", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { Hud.CloseModal(); OpenUpgrades(); });
@@ -51,9 +51,8 @@ namespace PocketPet
                 "A second driveway and a garage with a workshop (tinker, build birdhouses, fix bikes), a pool house with a bar and a day bed, a hammock and lamp posts out front.\nUpkeep +$" + (EstateBills[2] - EstateBills[1]) + " a week more.", west);
 
             // A new neighborhood comes later.
-            var later = new List<(string, bool, Action)> { ("Coming soon", false, () => { }) };
-            RoomCard(body, 2, 3, "A new neighborhood", "map", "#6A5ACD",
-                "A bigger house in a brand new part of town, with Mochi's own room and a view. Your Maple Lane place stays yours.", later);
+            RoomCard(body, 2, 3, Save.villa > 0 ? "Willow Circle villa (yours)" : "Villa in Willow Heights", "map", "#6A5ACD",
+                "A modern two-story villa past the Downtown gateway: open kitchen, spa bath, home office and gym, an infinity pool, and Mochi's own room. Your Maple Lane place stays yours.\nUpkeep +$" + VillaBills + " a week.", VillaButtons());
         }
 
         void BuyEstate(int level)

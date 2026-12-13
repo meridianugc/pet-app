@@ -104,6 +104,31 @@ namespace PocketPet
         bool landing;
         public bool Riding => rideOn != null;
 
+        HouseGrid indoor;                 // a grid other than home's (the villa) while Mochi is in there
+        HouseGrid G => indoor ?? home.Grid;
+        public bool Indoors => indoor != null;
+
+        /// Comes inside another house with you.
+        public void GoInside(HouseGrid grid, Vector3 at)
+        {
+            rideOn = null; landing = false; hop = 1;
+            indoor = grid;
+            path.Clear(); fetchTo = null; eatAt = null; Busy = false;
+            if (Ball != null) Ball.SetActive(false);
+            transform.position = new Vector3(at.x, 0, at.z);
+            think = 0.6f;
+            Play("idle");
+        }
+
+        /// Leaves that house with you.
+        public void GoOutside(Vector3 at)
+        {
+            indoor = null;
+            path.Clear(); fetchTo = null; eatAt = null; Busy = false;
+            transform.position = new Vector3(at.x, 0, at.z);
+            think = 0.6f;
+        }
+
         /// Hops up onto the roof of the car and rides along up there.
         public void Ride(Transform car)
         {
@@ -175,7 +200,7 @@ namespace PocketPet
         public void Fetch(Vector3 throwFrom)
         {
             var target = throwFrom + owner.transform.forward * 6f;
-            var c = home.Grid.NearestWalkable(HouseGrid.ToCell(target), HouseGrid.ToCell(throwFrom));
+            var c = G.NearestWalkable(HouseGrid.ToCell(target), HouseGrid.ToCell(throwFrom));
             fetchTo = HouseGrid.ToWorld(c);
             fetchBack = false;
             Ball.SetActive(true);
@@ -204,7 +229,7 @@ namespace PocketPet
         void PathTo(Vector3 target)
         {
             path.Clear();
-            var cells = home.Grid.FindPath(HouseGrid.ToCell(transform.position), HouseGrid.ToCell(target));
+            var cells = G.FindPath(HouseGrid.ToCell(transform.position), HouseGrid.ToCell(target));
             for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]) + new Vector3(Random.Range(-0.2f, 0.2f), 0, Random.Range(-0.2f, 0.2f)));
             if (path.Count > 0) path[path.Count - 1] = target;
         }
@@ -258,7 +283,7 @@ namespace PocketPet
                 else if (Random.value < 0.45f)
                 {
                     var c = HouseGrid.ToCell(transform.position) + new Vector2Int(Random.Range(-3, 4), Random.Range(-3, 4));
-                    if (home.Grid.Walkable(c)) PathTo(HouseGrid.ToWorld(c));
+                    if (G.Walkable(c)) PathTo(HouseGrid.ToWorld(c));
                 }
                 else Play(Random.value < 0.5f ? "idle_2" : "idle_2_headlow");
             }
