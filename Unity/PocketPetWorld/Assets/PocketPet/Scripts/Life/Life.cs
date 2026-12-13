@@ -75,6 +75,7 @@ namespace PocketPet
             SetUpMap();
             SetUpCombat();
             SetUpWillow();
+            SetUpGarage();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -145,7 +146,7 @@ namespace PocketPet
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
             MapTick();
             CombatTick();
-            WillowTick();
+            WillowTick(); GarageTick();
             ShowerTick();
             NoticeTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
@@ -773,6 +774,7 @@ namespace PocketPet
             yield return WillowShots((n, w) => Snap(n, w));
             yield return ShowerShots((n, w) => Snap(n, w));
             yield return RankShots((n, w) => Snap(n, w));
+            yield return GarageShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

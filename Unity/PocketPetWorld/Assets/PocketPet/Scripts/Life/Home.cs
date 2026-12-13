@@ -586,6 +586,7 @@ namespace PocketPet
             if (Estate >= 1) for (int x = 14; x < 25; x++) Grid.SetWall(new Vector2Int(x, 9), new Vector2Int(x, 10), true);
             if (Estate >= 2) for (int x = -9; x < 0; x++) Grid.SetWall(new Vector2Int(x, 9), new Vector2Int(x, 10), true);
             EstateWalls();
+            GarageWalls();
         }
 
         public GameObject DogFood;

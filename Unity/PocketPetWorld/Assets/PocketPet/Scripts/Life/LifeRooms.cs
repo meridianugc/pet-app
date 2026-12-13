@@ -34,6 +34,8 @@ namespace PocketPet
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(960, 30));
             var realty = Hud.Pill(body, "Bigger house  ›", Hud.Gold, Hud.Ink, 20, () => { Hud.CloseModal(); OpenRealty(); });
             Ui.Place((RectTransform)realty.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(220, 46));
+            var garage = Hud.Pill(body, "Garage  ›", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { Hud.CloseModal(); OpenGarageShop(); });
+            Ui.Place((RectTransform)garage.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-232, 6), new Vector2(170, 46));
             for (int i = 0; i < Home.Lots.Length; i++)
             {
                 int lot = i;
