@@ -317,6 +317,7 @@ namespace PocketPet
             workCard = card.rectTransform;
             Ui.Place(workCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -150), new Vector2(430, 120));
             workTitle = Ui.Label("Title", card.transform, "", 24, Color.white, true, TextAnchor.UpperLeft);
+            workTitle.resizeTextForBestFit = true; workTitle.resizeTextMinSize = 16; workTitle.resizeTextMaxSize = 24;
             Ui.Place(workTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -14), new Vector2(390, 32));
             workSub = Ui.Label("Sub", card.transform, "", 18, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(workSub.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -46), new Vector2(390, 26));

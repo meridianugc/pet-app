@@ -298,6 +298,7 @@ namespace PocketPet
             if (!north && x == -35) return ("Maple Police", "#2D6CDF");
             if (!north && x == 62) return ("Willow Pharmacy", "#2FA36B");
             if (!north && x == 51) return ("Maple Community College", "#7A3B5C");
+            if (!north && x == 84) return ("Maple Outfitters", "#C2622D");
             return sign;
         }
 

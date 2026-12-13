@@ -88,7 +88,7 @@ namespace PocketPet
                 Toast(BuyerNames[buyerSpot % BuyerNames.Length] + " stopped waiting and left.");
                 ClearBuyer();
             }
-            if (buyer != null || !out_ || Stock() == 0 || AtWork) return;
+            if (buyer != null || !out_ || Stock() == 0 || Inside) return;
             textClock += minutes;
             if (textClock < textNext) return;
             textClock = 0;
@@ -225,9 +225,9 @@ namespace PocketPet
         {
             string lines = !Save.dealOn
                 ? "Risky money after dark. Buy from Vic behind the old shed in Maple Park, then meet buyers who text you. The more you deal, the more heat you draw from Maple Police."
-                : RankNames[DealRank] + "  ·  stock " + Save.dealStock[0] + " weed, " + Save.dealStock[1] + " shrooms, " + Save.dealStock[2] + " molly, " + Save.dealStock[3] + " pills\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  heat " + Mathf.RoundToInt(Save.heat) + "/100  ·  " + Save.dealSales + " sold" + (Save.busts > 0 ? "  ·  busted " + Save.busts + "x" : "") + "\nVic is out 8 PM to 3 AM.";
+                : RankNames[DealRank] + "  ·  stock " + Save.dealStock[0] + " weed, " + Save.dealStock[1] + " shrooms, " + Save.dealStock[2] + " molly, " + Save.dealStock[3] + " pills\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  heat " + Mathf.RoundToInt(Save.heat) + "/100  ·  " + Save.dealSales + " sold" + (Save.busts > 0 ? "  ·  busted " + Save.busts + "x" : "") + "\nVic is out 8 PM to 3 AM. Maple Outfitters is open to you.";
             var buttons = new List<(string, bool, Action)>();
-            if (!Save.dealOn) buttons.Add(("Get Vic's number", true, () => { Save.dealOn = true; Hud.CloseModal(); Toast("Vic: \"Old shed, south end of the park. After 8.\""); }));
+            if (!Save.dealOn) buttons.Add(("Get Vic's number", true, () => { Save.dealOn = true; Hud.CloseModal(); Toast("Vic: \"Old shed, south end of the park. After 8. And tell Dusty at Maple Outfitters I sent you. You'll want protection.\""); }));
             else
             {
                 buttons.Add(("Walk to Vic", true, () => { Hud.CloseModal(); GoTo(vicThing, "Buy stock"); }));

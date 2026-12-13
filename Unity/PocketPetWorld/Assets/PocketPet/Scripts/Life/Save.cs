@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PocketPet
 {
     public enum Need { Hunger, Energy, Hygiene, Bladder, Fun, Social }
-    public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving }
+    public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving, Aim }
 
     /// Everything about your life that is kept between sessions.
     [Serializable]
@@ -20,7 +20,7 @@ namespace PocketPet
         public string dream = "mogul";
         public int money = 600;
         public float[] needs = { 80, 85, 75, 70, 70, 65 };
-        public float[] skills = new float[7];
+        public float[] skills = new float[8];
         public int day = 1;
         public float minute = 8 * 60;
         public float dogFood = 70, dogFun = 70, dogLove = 70;
@@ -94,6 +94,13 @@ namespace PocketPet
         public float audit;
         public int[] wings = { -1, -1, -1, -1 };   // add-on room kind on each lot, -1 = empty lot
         public int estate;                           // 0 starter lot, 1 + east lot (pool), 2 + west lot (garage, pool house)
+        // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
+        public List<int> guns = new List<int>();
+        public int gun = -1;                         // the gun in your hand, -1 = none
+        public int[] ammo = new int[4];              // rounds by kind: pistol, SMG, shells, rifle
+        public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
+        public float armor, hp = 100;
+        public bool permit;
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -106,7 +113,9 @@ namespace PocketPet
                     var s = JsonUtility.FromJson<LifeSave>(File.ReadAllText(PathOf));
                     if (s != null && s.needs != null && s.needs.Length == 6)
                     {
-                        if (s.skills == null || s.skills.Length < 7) s.skills = new float[7];
+                        if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
+                        if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
+                        if (s.guns == null) s.guns = new List<int>();
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];
                         if (s.bedCrop == null || s.bedCrop.Length < 4) s.bedCrop = new[] { -1, -1, -1, -1 };
@@ -209,7 +218,7 @@ namespace PocketPet
 
     public static class Skills
     {
-        public static readonly string[] Names = { "Cooking", "Charisma", "Fitness", "Business", "Creativity", "Mechanic", "Driving" };
+        public static readonly string[] Names = { "Cooking", "Charisma", "Fitness", "Business", "Creativity", "Mechanic", "Driving", "Aim" };
         public const int Max = 10;
 
         /// XP needed to go from level L to L+1 grows a little each level.

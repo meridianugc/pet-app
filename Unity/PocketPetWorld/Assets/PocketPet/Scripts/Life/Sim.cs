@@ -381,7 +381,7 @@ namespace PocketPet
                 if (stick)
                 {
                     float turnRate = Mathf.Lerp(18f, 11f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
-                    Turn(Quaternion.LookRotation(driveInput).eulerAngles.y, turnRate);
+                    Turn(AimYaw ?? Quaternion.LookRotation(driveInput).eulerAngles.y, AimYaw.HasValue ? 16f : turnRate);
                 }
             }
             else if (path.Count > 0)
@@ -396,7 +396,7 @@ namespace PocketPet
                 if (d.sqrMagnitude > 0.0001f) Turn(Quaternion.LookRotation(d).eulerAngles.y, 7);
                 moveSpeed = speed;
             }
-            else { velocity = Vector3.zero; moveSpeed = 0; }
+            else { velocity = Vector3.zero; moveSpeed = 0; if (AimYaw.HasValue && Current == null) Turn(AimYaw.Value, 14); }
             // Stay in the walk cycle through one-frame pauses (waypoints, wall slides), so the
             // clip doesn't snap back to its first frame and jerk the body sideways.
             if (step.sqrMagnitude > 0.000001f) stillFor = 0; else stillFor += dt;
@@ -421,6 +421,8 @@ namespace PocketPet
         }
 
         public bool Run;
+        /// While a gun is out and locked on, you face the target and strafe instead of turning to walk.
+        public float? AimYaw;
         float stillFor = 1;
 
         void Footstep()

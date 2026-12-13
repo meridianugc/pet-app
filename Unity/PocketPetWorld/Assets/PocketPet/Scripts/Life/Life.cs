@@ -71,6 +71,7 @@ namespace PocketPet
             SetUpRooms();
             SetUpEstate();
             SetUpMap();
+            SetUpCombat();
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -136,6 +137,7 @@ namespace PocketPet
             Autonomy();
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
             MapTick();
+            CombatTick();
 
             if (Hud.Walking && !InCar)
             {
@@ -231,7 +233,7 @@ namespace PocketPet
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
-                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (AtWork || !Town.Walkable(p))) return;
+                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || !Town.Walkable(p))) return;
                 You.WalkTo(p);
                 TapMarker.Show(p);
                 Sfx("ui_pluck_001", 0.35f);
@@ -377,8 +379,8 @@ namespace PocketPet
             if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
-            if (!AtWork && You.InTown(You.transform.position)) return;
-            foreach (var t in AtWork ? WorkThings : Home.Things)
+            if (!Inside && You.InTown(You.transform.position)) return;
+            foreach (var t in AtWork ? WorkThings : ShopIn != null ? ShopIn.Things : Home.Things)
                 foreach (var a in t.Acts)
                 {
                     if (a.Hidden || a.Main != (Need)low || a.Cost > Save.money || a.Blocked?.Invoke(Save) != null) continue;
@@ -743,6 +745,7 @@ namespace PocketPet
             yield return EstateShots((n, w) => Snap(n, w));
             yield return CrewShots((n, w) => Snap(n, w));
             yield return EmpireShots((n, w) => Snap(n, w));
+            yield return CombatShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

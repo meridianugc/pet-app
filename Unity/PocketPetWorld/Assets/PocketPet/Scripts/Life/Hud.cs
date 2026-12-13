@@ -590,12 +590,12 @@ namespace PocketPet
         public void ShowSkills()
         {
             var s = life.Save;
-            OpenModal("Skills", new Vector2(980, 640), out var body);
+            OpenModal("Skills", new Vector2(980, 700), out var body);
             var dream = Ui.Label("Dream", body, "Your dream: " + Dreams.Name(s.dream), 22, Gold, true, TextAnchor.UpperLeft);
             Ui.Place(dream.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(900, 30));
             for (int i = 0; i < Skills.Names.Length; i++)
             {
-                float y = -50 - i * 66;
+                float y = -50 - i * 62;
                 int level = Skills.Level(s.skills[i]);
                 var name = Ui.Label("Skill", body, Skills.Names[i], 26, Text, true, TextAnchor.MiddleLeft);
                 Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(220, 50));

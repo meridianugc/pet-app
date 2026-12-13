@@ -146,6 +146,7 @@ namespace PocketPet
             rivalThing = rival.gameObject.AddComponent<Thing>();
             rivalThing.Id = "viper"; rivalThing.Title = "Viper crew";
             rivalThing.Stand = at + new Vector3(0, 0, -1.2f); rivalThing.Face = 0;
+            rivalThing.Add(new Act { Name = "Pull your gun", Minutes = 1, Line = "Last chance. Walk away.", Blocked = s => !s.dealOn ? "Not now" : GunBlocked(s), OnDone = l => l.ViperShootout() });
             rivalThing.Add(new Act { Name = "Run them off", Minutes = 10, Anim = "punch", Loop = false, Line = "This is our block. Beat it.", OnDone = l => l.Standoff() });
             rivalThing.Add(new Act { Name = "Pay them to leave · $400", Minutes = 5, Line = "Take it and go.", Blocked = s => s.money + s.dirty < 400 ? "Not enough cash" : null, OnDone = l => { l.PayMixed(400); l.EndHit(true, "The Vipers took the money and left."); } });
         }
