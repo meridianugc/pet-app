@@ -39,7 +39,7 @@ namespace PocketPet
         // ---------- Building blocks for tasks ----------
 
         Act Task(string name, string type, float minutes, Skill skill, Func<Careers.Choice> pick, Pose pose = Pose.Stand, string prop = null, string anim = "idle", string none = "Nothing waiting here")
-            => new Act { Name = name, Minutes = minutes, Pose = pose, Prop = prop, Anim = anim, Trains = skill, Xp = 32, Blocked = s => Open(type) ? null : none, OnDone = l => l.Decide(pick(), score => l.Finish(type, score)) };
+            => new Act { Name = name, Minutes = minutes, Pose = pose, Prop = prop, Anim = anim, Trains = skill, Xp = 32, Blocked = s => Open(type) ? null : none, Ask = pick, OnDone = l => l.Finish(type, l.Asked) };
 
         Act Chore(string name, string type, float minutes, Skill skill, Func<int> score, Func<int, string> line, string anim = "pickup", string prop = null, string none = "All done here")
             => new Act { Name = name, Minutes = minutes, Anim = anim, Prop = prop, Trains = skill, Xp = 30, Blocked = s => Open(type) ? null : none, OnDone = l => { int sc = score(); l.Finish(type, sc, line(sc)); } };
@@ -52,10 +52,11 @@ namespace PocketPet
             => new Act
             {
                 Name = name, Minutes = minutes, Prop = prop, Anim = anim, Trains = skill, Xp = 32, Blocked = s => Open(type) ? null : none,
+                Ask = pick,
                 OnDone = l =>
                 {
-                    if (pick == null) { l.carried = SkillLevel(skill) >= 2 ? 2 : 1; l.You.Enqueue(next, next.Get(nextAct), true); return; }
-                    l.Decide(pick(), score => { l.carried = score; l.You.Enqueue(next, next.Get(nextAct), true); });
+                    l.carried = pick == null ? (SkillLevel(skill) >= 2 ? 2 : 1) : l.Asked;
+                    l.You.Enqueue(next, next.Get(nextAct), true);
                 },
             };
 

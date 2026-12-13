@@ -143,6 +143,7 @@ namespace PocketPet
             CombatTick();
             WillowTick();
             ShowerTick();
+            if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
             if (Hud.Walking && !InCar)
             {
@@ -329,6 +330,7 @@ namespace PocketPet
         void OnStarted(Sim.Job job)
         {
             if (job.Thing == Mochi.Spot) { Mochi.HoldStill(4, You.transform.position); trickClock = 0.5f; }
+            if (job.Act.Ask != null) { Asked = 1; Decide(job.Act.Ask(), s => Asked = s); }
         }
 
         public void Complete(Sim.Job job)
