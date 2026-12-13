@@ -291,7 +291,7 @@ namespace PocketPet
         void OpenSelfMenu(Vector2 screen)
         {
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
-            OpenThingMenu(phone, screen);
+            phone.Title = Save.name; OpenThingMenu(phone, screen);
         }
 
         // ---------- Doing things ----------
