@@ -35,7 +35,7 @@ namespace PocketPet
             Dash = DriveHud.Build(Hud, Town);
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
-            Rig.Bounds = new Rect(-112, -136, 262, 156);
+            Rig.Bounds = Town.CamBounds;
             Rig.Cam.farClipPlane = 320;
             RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
             SpawnMyCar();

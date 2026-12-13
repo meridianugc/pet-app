@@ -41,6 +41,8 @@ namespace PocketPet
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
         public Rect GasZone, Lot, World = new Rect(-118, -142, 272, 166);
+        /// Where the camera may roam outdoors.
+        public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
         public Vector3 DealerExit = new Vector3(122, 0, -30);
         public Vector3 GasPump = new Vector3(57, 0, -50);

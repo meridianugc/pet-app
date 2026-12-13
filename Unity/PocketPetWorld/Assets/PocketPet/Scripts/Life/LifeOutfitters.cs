@@ -140,7 +140,7 @@ namespace PocketPet
             You.Grid = null;
             You.Place(OutfittersStand, 0);
             Rig.Mode = CameraRig.View.Overview;
-            Rig.Bounds = new Rect(-112, -136, 262, 156);
+            Rig.Bounds = Town.CamBounds;
             Rig.Focus = OutfittersStand; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 22;
             Rig.FollowTarget = You.transform;
             Rig.Snap();
