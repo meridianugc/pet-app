@@ -214,7 +214,7 @@ namespace PocketPet
             standThing.Add(new Act { Name = "Buy supplies", Minutes = 5, Cost = Save.standLevel >= 3 ? 40 : 18, Anim = "pickup", Loop = false, OnDone = l => { l.Save.standSupplies += 24; l.Toast("Lemons, sugar, cups" + (l.Save.standLevel >= 2 ? " and snacks" : "") + ": enough for 24."); } });
             standThing.Add(new Act { Name = "Open the stand", Minutes = 2, Anim = "pickup", Loop = false, Blocked = s => s.standOpen ? "It's open" : null, OnDone = l => { l.Save.standOpen = true; l.Toast(StandNames[l.Save.standLevel] + " is open!"); } });
             standThing.Add(new Act { Name = "Close the stand", Minutes = 2, Anim = "pickup", Loop = false, Blocked = s => !s.standOpen ? "It's closed" : null, OnDone = l => { l.Save.standOpen = false; l.Toast("Closed for now."); } });
-            standThing.Add(new Act { Name = "Set prices", Minutes = 1, OnDone = l => l.OpenPrices() });
+            standThing.Add(new Act { Name = "Set prices", Minutes = 0, OnDone = l => l.OpenPrices() });
         }
 
         void MakeBatch()

@@ -425,7 +425,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 5; Save.minute = 19 * 60;
             Save.money = 40000; Save.dealOn = true; Save.dealSales = 60; Save.dirty = 12000; Save.heat = 30; Save.runners = 3;
-            Save.dealStock = new[] { 10, 8, 6, 24 };
+            Save.dealStock = new[] { 10, 8, 6, 24, 6, 4 };
             for (int b = 0; b < Save.turf.Length; b++) Save.turf[b] = 1;
             BuyOutVic();
             Hud.CloseModal();

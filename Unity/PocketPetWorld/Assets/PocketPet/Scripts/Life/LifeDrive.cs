@@ -184,7 +184,10 @@ namespace PocketPet
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
             You.gameObject.SetActive(true);
-            You.Place(door, t.eulerAngles.y);
+            // Step out from beside the seat instead of popping up on the sidewalk.
+            var outDir = door - t.position; outDir.y = 0; outDir = outDir.sqrMagnitude > 0.01f ? outDir.normalized : t.right;
+            You.Place(door - outDir * 0.35f, Quaternion.LookRotation(outDir).eulerAngles.y);
+            You.WalkTo(door);
             Mochi.HopDown(door + t.forward * 0.9f);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;

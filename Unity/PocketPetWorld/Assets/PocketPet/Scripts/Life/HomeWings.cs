@@ -334,7 +334,7 @@ namespace PocketPet
             Shapes.RoundedBox(mirror, V(0, 1.55f, 0), V(0.7f, 0.8f, 0.04f), Shapes.Mat(Shapes.Hex("#D9E6EE"), 0.98f), "Glass", false, 0.2f);
             var tVanity = MakeThing(vanity, Id("vanity"), "Vanity", L(4.7f, 0, 1.4f), Y(270), 0.5f);
             tVanity.Add(new Act { Name = "Do your hair", Minutes = 15, Main = Need.Hygiene, Gain = 80, Anim = "pickup", Line = "Looking good." });
-            tVanity.Add(new Act { Name = "Change outfit", Minutes = 10, Anim = "pickup", Loop = false, OnDone = l => l.OpenWardrobe(), Line = "What to wear..." });
+            tVanity.Add(new Act { Name = "Change outfit", Minutes = 0, Anim = "pickup", Loop = false, OnDone = l => l.OpenWardrobe(), Line = "What to wear..." });
             tVanity.Add(new Act { Name = "Practice a speech", Minutes = 45, Trains = Skill.Charisma, Xp = 45, Also = new[] { (Need.Fun, 4f) }, Anim = "victory", Line = "Thank you all for coming..." });
             Put(new[] { "plantSmall1", "pottedPlant" }, L(2.2f, 0, 4.65f), 0, V(0.45f, 0.7f, 0.45f));
             CeilingLight(2.6f, 2.4f, "#FFE2B8");

@@ -303,7 +303,7 @@ namespace PocketPet
             bayThing.Id = "bay";
             bayThing.Title = "Row Motors Service";
             bayThing.Stand = cab.position + new Vector3(0.95f, 0, 0); bayThing.Face = 270;
-            bayThing.Add(new Act { Name = "Customize your car", Minutes = 3, Anim = "idle", Line = "What can you do for my ride?", OnDone = l => l.OpenBay() });
+            bayThing.Add(new Act { Name = "Customize your car", Minutes = 0, Anim = "idle", Line = "What can you do for my ride?", OnDone = l => l.OpenBay() });
             bayThing.Add(new Act { Name = "Learn from the mechanics", Minutes = 60, Anim = "punch", Trains = Skill.Mechanic, Xp = 40, Also = new[] { (Need.Hygiene, -8f), (Need.Fun, 6f) }, Line = "Show me how that works?" });
         }
 

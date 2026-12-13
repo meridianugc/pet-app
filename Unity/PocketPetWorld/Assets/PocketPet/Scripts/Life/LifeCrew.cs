@@ -309,7 +309,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 4; Save.minute = 22 * 60;
             Save.money = 20000; Save.dealOn = true; Save.heat = 20; Save.dealSales = 30; Save.dirty = 1800;
-            Save.dealStock = new[] { 4, 3, 2, 6 };
+            Save.dealStock = new[] { 4, 3, 2, 6, 2, 1 };
             Save.runners = 2;
             Save.turf = new int[6];
             for (int b = 0; b < flags.Length; b++) MakeFlag(b);

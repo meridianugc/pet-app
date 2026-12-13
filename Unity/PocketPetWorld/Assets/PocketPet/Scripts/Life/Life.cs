@@ -58,6 +58,7 @@ namespace PocketPet
             Home.SetCamera(Rig.Cam);
             Lighting.Build(transform, Rig.Cam);
             You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f));
+            Avatar.Player = You.transform;
             Mochi = Dog.Spawn(transform, Home, You, new Vector3(5.5f, 0, 2.6f));
             Hud = Hud.Build(transform, this, Rig.Cam);
             SetUpMochi();
@@ -445,7 +446,7 @@ namespace PocketPet
         void SetUpOutside()
         {
             var mb = Home.Mailbox;
-            mb.Add(new Act { Name = "Check the mail", Minutes = 5, Anim = "pickup", Loop = false, OnDone = l => l.OpenMail() });
+            mb.Add(new Act { Name = "Check the mail", Minutes = 0, Anim = "pickup", Loop = false, OnDone = l => l.OpenMail() });
             mb.Add(new Act { Name = "Pay bills", Minutes = 5, Anim = "pickup", Loop = false, Blocked = s => s.billsDue <= 0 ? "No bills right now" : s.money < s.billsDue ? "Not enough money" : null, OnDone = l => l.PayBills() });
         }
 
@@ -755,6 +756,7 @@ namespace PocketPet
             yield return RankShots((n, w) => Snap(n, w));
             yield return GarageShots((n, w) => Snap(n, w));
             yield return PhoneShots((n, w) => Snap(n, w));
+            yield return StashShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

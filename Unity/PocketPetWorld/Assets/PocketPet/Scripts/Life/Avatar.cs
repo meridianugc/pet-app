@@ -304,6 +304,17 @@ namespace PocketPet
             }
             mixer.SetInputWeight(0, 1);
             current = "idle";
+            head = neck = null;
+            foreach (var b in model.GetComponentsInChildren<Transform>())
+            {
+                if (b.name == "Head") head = b;
+                else if (b.name == "Neck") neck = b;
+            }
+            personalRate = UnityEngine.Random.Range(0.9f, 1.1f);
+            var first = playables[0];
+            first.SetTime(UnityEngine.Random.value * Mathf.Max(0.1f, first.GetAnimationClip().length));
+            first.SetSpeed(personalRate);
+            lastPos = transform.position;
             graph.Play();
         }
 
@@ -318,8 +329,13 @@ namespace PocketPet
             current = clip;
             loopOnce = loop;
             var p = playables[slots[clip]];
-            p.SetTime(0);
-            p.SetSpeed(1);
+            if (clip == "idle")
+            {
+                // Everyone idles on their own beat, so a crowd never breathes in sync.
+                p.SetTime(UnityEngine.Random.value * Mathf.Max(0.1f, p.GetAnimationClip().length));
+                p.SetSpeed(personalRate);
+            }
+            else { p.SetTime(0); p.SetSpeed(1); }
         }
 
         public string Current => current;
@@ -330,6 +346,7 @@ namespace PocketPet
             if (!graph.IsValid() || !slots.TryGetValue(current, out var i)) return;
             var p = playables[i];
             if (p.GetSpeed() != 0) p.SetSpeed(rate);
+            rateFrame = Time.frameCount;
         }
         public float Fade = 8;
 
@@ -357,6 +374,81 @@ namespace PocketPet
                 float w = slots.TryGetValue(current, out var c) && c == i ? 1 : 0;
                 mixer.SetInputWeight(i, Mathf.MoveTowards(mixer.GetInputWeight(i), w, Time.deltaTime * Fade));
             }
+            // Measure how fast this person really moves, and match the stride to it, so feet
+            // never slide or moonwalk (unless the owner already set the rate this frame).
+            float dt = Time.deltaTime;
+            if (dt > 0)
+            {
+                var d = transform.position - lastPos; d.y = 0;
+                float v = d.magnitude / dt;
+                if (v > 12) v = measured;   // a teleport, not a step
+                measured = Mathf.Lerp(measured, v, 1 - Mathf.Exp(-dt * 10));
+            }
+            lastPos = transform.position;
+            if (rateFrame < Time.frameCount - 1 && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
+            {
+                var mp = playables[mi];
+                float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / 1.7f, 0.62f, 1.3f);
+                if (measured < 0.05f) rate = 0.8f;
+                if (mp.GetSpeed() != 0) mp.SetSpeed(rate);
+            }
+        }
+
+        // ---------- Natural motion: eyes and head ----------
+
+        /// The player, so people nearby turn their heads to look at you.
+        public static Transform Player;
+        /// Someone to look at on purpose (talking, a deal). Overrides the glances.
+        public Vector3? LookAt;
+        public bool AutoLook = true;
+        public bool Moving => measured > 0.3f;
+        Transform head, neck;
+        Vector3 lastPos;
+        float measured, personalRate = 1, glanceClock, glanceYaw, glancePitch;
+        int rateFrame = -10;
+        Quaternion lookOffset = Quaternion.identity;
+
+        void LateUpdate()
+        {
+            if (head == null || Body == null) return;
+            float dt = Time.deltaTime;
+            bool upright = Body.localRotation == Quaternion.identity;
+            bool calm = current == "idle" || current == "walk" || current == "walk_carry" || current == "run" || current == "sitdown" || current == "pickup";
+            Vector3? target = LookAt;
+            if (target == null && AutoLook && Player != null && Player.gameObject.activeInHierarchy && !transform.IsChildOf(Player) && !Player.IsChildOf(transform))
+            {
+                var d = Player.position - transform.position; d.y = 0;
+                if (d.magnitude < 4.5f && Vector3.Angle(transform.forward, d) < 100) target = Player.position + Vector3.up * 1.5f;
+            }
+            float yaw = 0, pitch = 0, w = 0;
+            if (target.HasValue)
+            {
+                var local = Quaternion.Inverse(transform.rotation) * (target.Value - head.position);
+                yaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+                pitch = -Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg;
+                w = Mathf.Abs(yaw) > 115 ? 0 : 1;
+            }
+            else
+            {
+                // Idle glances: look around now and then, like a person waiting.
+                glanceClock -= dt;
+                if (glanceClock <= 0)
+                {
+                    glanceClock = UnityEngine.Random.Range(2.2f, 6.5f);
+                    bool look = UnityEngine.Random.value < 0.55f;
+                    glanceYaw = look ? UnityEngine.Random.Range(-50f, 50f) : 0;
+                    glancePitch = look ? UnityEngine.Random.Range(-8f, 14f) : 0;
+                }
+                yaw = glanceYaw; pitch = glancePitch;
+                w = Moving ? 0.45f : 0.85f;
+            }
+            if (!calm || !upright) w = 0;
+            yaw = Mathf.Clamp(yaw, -70, 70); pitch = Mathf.Clamp(pitch, -25, 28);
+            var want = Quaternion.Euler(pitch * w, yaw * w, 0);
+            lookOffset = Quaternion.Slerp(lookOffset, want, 1 - Mathf.Exp(-dt * 4.5f));
+            var world = transform.rotation * lookOffset * Quaternion.Inverse(transform.rotation);
+            if (neck != null) neck.rotation = Quaternion.Slerp(Quaternion.identity, world, 0.4f) * neck.rotation;
+            head.rotation = Quaternion.Slerp(Quaternion.identity, world, neck != null ? 0.6f : 1f) * head.rotation;
         }
     }
 }

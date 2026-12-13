@@ -301,7 +301,14 @@ namespace PocketPet
                 Play(hurry ? "gallop" : "walk");
                 if (fetchBack && fetchTo.HasValue) Ball.SetActive(false);
             }
-            else if (current == "walk" || current == "gallop") Play("idle");
+            else
+            {
+                if (current == "walk" || current == "gallop") Play("idle");
+                // Keep an eye on you: turn toward you now and then while you're close.
+                var toOwner = owner.transform.position - transform.position; toOwner.y = 0;
+                if (toOwner.magnitude < 4.5f && toOwner.magnitude > 0.6f && (current == "idle" || current == "idle_2"))
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toOwner), Time.deltaTime * 2.2f);
+            }
         }
     }
 }

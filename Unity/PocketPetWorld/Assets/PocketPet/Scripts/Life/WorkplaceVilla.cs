@@ -114,7 +114,7 @@ namespace PocketPet
             }
             var dresser = Put(new[] { "cabinetBedDrawerTable", "cabinetBedDrawer" }, V(0.45f, 0, 8.6f), 90, V(1.0f, 1.2f, 0.5f));
             var tDresser = MakeThing(dresser, "dresser", "Dresser", V(1.4f, 0, 8.6f), 270);
-            tDresser.Add(new Act { Name = "Change outfit", Minutes = 10, Anim = "pickup", Loop = false, OnDone = l => l.OpenWardrobe(), Line = "What to wear..." });
+            tDresser.Add(new Act { Name = "Change outfit", Minutes = 0, Anim = "pickup", Loop = false, OnDone = l => l.OpenWardrobe(), Line = "What to wear..." });
             tDresser.Add(new Act { Name = "Change my look", Minutes = 5, Anim = "pickup", Loop = false, OnDone = l => l.EditCharacter(), Line = "Time for a new me." });
             Put(new[] { "bookcaseClosedDoors", "bookcaseClosedWide" }, V(6.45f, 0, 10.2f), 270, V(1.6f, 2.0f, 0.5f));
             Town.Sign(P(3.5f, 2.15f, 11.9f), 180, "Sweet dreams", "#8BA3C7", 1.8f, 0.34f, root);
