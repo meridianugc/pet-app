@@ -292,7 +292,7 @@ namespace PocketPet
                 while (shopperClock >= 1)
                 {
                     shopperClock -= 1;
-                    bool near = (You.transform.position - StandAt).magnitude < 90 && !AtWork;
+                    bool near = (You.transform.position - StandAt).magnitude < 90 && !Inside;
                     if (near && shoppers.Count < 5) SpawnShopper();
                     else if (!near) Sell(null);
                 }
@@ -479,11 +479,11 @@ namespace PocketPet
         void WalkTick()
         {
             if (walking.Count == 0) return;
-            foreach (var w in walking) if (w.pup != null) w.pup.gameObject.SetActive(!InCar && !AtWork);
+            foreach (var w in walking) if (w.pup != null) w.pup.gameObject.SetActive(!InCar && !Inside);
             var p = You.transform.position;
             float d = (p - lastWalkPos).magnitude;
             lastWalkPos = p;
-            if (InCar || AtWork || d > 2) return;
+            if (InCar || Inside || d > 2) return;
             if (walkMeters < WalkGoal && walkMeters + d >= WalkGoal) { Toast("That's a good walk! Take " + (walking.Count > 1 ? "them" : Clients[walking[0].house].dog) + " home."); Sfx("ui_confirmation_002", 0.5f); }
             walkMeters += d;
             GainXp(Skill.Fitness, d * 0.25f);
@@ -736,7 +736,7 @@ namespace PocketPet
         {
             if (hustleCard == null) return;
             string title = null, lines = null;
-            if (!AtWork && !InCar)
+            if (!Inside && !InCar)
             {
                 if (walking.Count > 0)
                 {

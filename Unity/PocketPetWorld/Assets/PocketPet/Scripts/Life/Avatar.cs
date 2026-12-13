@@ -19,7 +19,7 @@ namespace PocketPet
         string current = "";
         bool loopOnce;
 
-        public static readonly string[] Clips = { "idle", "walk", "run", "sitdown", "standup", "pickup", "victory", "punch", "walk_carry", "defeat", "jump" };
+        public static readonly string[] Clips = { "idle", "walk", "run", "sitdown", "standup", "pickup", "victory", "punch", "walk_carry", "defeat", "jump", "death", "recievehit", "shoot_onehanded", "roll" };
 
         public static readonly string[] SkinTones = { "#F7D7BC", "#EBC09A", "#CF9A6E", "#A8714B", "#7A4E33", "#5A3826" };
         public static readonly string[] HairColors = { "#1F1A17", "#4A2F1F", "#8A5A2E", "#D9B472", "#B54A2C", "#9C9C9C", "#E8E1D5", "#3D3F7A" };

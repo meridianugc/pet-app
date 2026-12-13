@@ -41,6 +41,11 @@ namespace PocketPet
                 "map" => (x, y) => Mathf.Max(Box(x, y, 0, 0, 0.62f, 0.5f, 0.06f), -Mathf.Min(Box(x, y, -0.2f, 0, 0.025f, 0.6f, 0), Box(x, y, 0.2f, 0, 0.025f, 0.6f, 0))),
                 "cup" => (x, y) => Mathf.Min(Box(x, y, 0, -0.06f, 0.26f, 0.42f, 0.1f), Box(x, y, 0, 0.4f, 0.34f, 0.06f, 0.03f)),
                 "up" => (x, y) => Rot(x, y, 90, (a, b) => Mathf.Min(Chevron(a + 0.2f, b), Chevron(a - 0.22f, b))),
+                "crosshair" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.42f)) - 0.06f, Mathf.Min(Circle(x, y, 0, 0, 0.09f), Mathf.Min(Mathf.Min(Box(x, y, 0, 0.56f, 0.05f, 0.16f, 0.02f), Box(x, y, 0, -0.56f, 0.05f, 0.16f, 0.02f)), Mathf.Min(Box(x, y, 0.56f, 0, 0.16f, 0.05f, 0.02f), Box(x, y, -0.56f, 0, 0.16f, 0.05f, 0.02f))))),
+                "shield" => (x, y) => Mathf.Max(Box(x, y, 0, 0.04f, 0.44f, 0.56f, 0.12f), -(0.62f - Mathf.Abs(x) * 0.9f + y)) ,
+                "plus" => (x, y) => Mathf.Min(Box(x, y, 0, 0, 0.13f, 0.46f, 0.04f), Box(x, y, 0, 0, 0.46f, 0.13f, 0.04f)),
+                "badge" => (x, y) => Star(x, y + 0.04f, 0.6f),
+                "swap" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, 0, 0.2f, 0.42f, 0.06f, 0.03f), Tri(x, y - 0.2f, 0.42f, 0.22f)), Mathf.Min(Box(x, y, 0, -0.2f, 0.42f, 0.06f, 0.03f), Tri(-x, y + 0.2f, 0.42f, 0.22f))),
                 _ => (x, y) => Circle(x, y, 0, 0, 0.4f),
             };
             var tex = new Texture2D(S, S, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
@@ -116,6 +121,16 @@ namespace PocketPet
         }
 
         static float Chevron(float x, float y) => Mathf.Min(Rot(x, y - 0.17f, 45, (a, b) => Box(a, b, 0, 0, 0.07f, 0.26f, 0.035f)), Rot(x, y + 0.17f, -45, (a, b) => Box(a, b, 0, 0, 0.07f, 0.26f, 0.035f)));
+
+        /// A rounded five-point star, for the wanted badges.
+        static float Star(float x, float y, float r)
+        {
+            float a = Mathf.Atan2(x, y), len = Mathf.Sqrt(x * x + y * y);
+            float seg = Mathf.PI * 2 / 5;
+            float t = Mathf.Abs(Mathf.Repeat(a + seg / 2, seg) - seg / 2) / (seg / 2);   // 0 at a point, 1 between points
+            float edge = Mathf.Lerp(r, r * 0.45f, t);
+            return len - edge + 0.02f;
+        }
 
         static float Heart(float x, float y)
         {

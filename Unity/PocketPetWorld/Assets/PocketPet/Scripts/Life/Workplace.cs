@@ -38,6 +38,7 @@ namespace PocketPet
                 case "medical": w.Clinic(); break;
                 case "police": w.Station(); break;
                 case "pharmacy": w.Pharmacy(); break;
+                case "guns": w.Outfitters(); break;
             }
             return w;
         }
@@ -133,7 +134,7 @@ namespace PocketPet
 
         /// Slab, floor, the cut-away walls with a window band at the back, the exit door,
         /// the staff corner and the lights.
-        void Shell(string floorKind, string floorA, string floorB, string wallColor, string trimColor, string name, string signColor, float lightWarmth)
+        void Shell(string floorKind, string floorA, string floorB, string wallColor, string trimColor, string name, string signColor, float lightWarmth, bool staff = true)
         {
             var wall = Look.Paint(wallColor);
             var trim = Shapes.Mat(Shapes.Hex(trimColor), 0.5f);
@@ -161,6 +162,12 @@ namespace PocketPet
             Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#5A4A3C");
 
             // Staff corner at the back left: coffee, a snack fridge and the restroom door.
+            if (staff) StaffCorner();
+            ShellLights(lightWarmth);
+        }
+
+        void StaffCorner()
+        {
             Put(new[] { "kitchenCabinet" }, V(0.6f, 0, 11.5f), 180, V(1.0f, 0.9f, 0.8f));
             Put(new[] { "kitchenCabinet" }, V(1.6f, 0, 11.5f), 180, V(1.0f, 0.9f, 0.8f));
             var machine = Put(new[] { "kitchenCoffeeMachine" }, V(0.7f, 0.9f, 11.55f), 180, V(0.4f, 0.45f, 0.35f), false);
@@ -171,7 +178,10 @@ namespace PocketPet
             Shapes.Box(rr.transform, V(0, 1.05f, 0), V(0.08f, 2.1f, 0.95f), Look.Wood("#B98A5E", 1), "Door");
             Shapes.Box(rr.transform, V(0.06f, 1.7f, 0), V(0.03f, 0.22f, 0.22f), Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.4f), "Sign");
             Restroom = MakeThing(rr, "restroom", "Restroom", V(1.0f, 0, 6.6f), 270);
+        }
 
+        void ShellLights(float lightWarmth)
+        {
             var tint = Color.Lerp(Shapes.Hex("#F4F8FF"), Shapes.Hex("#FFE8C8"), lightWarmth);
             foreach (var p in new[] { V(4.5f, 3.1f, 4), V(13.5f, 3.1f, 4), V(4.5f, 3.1f, 9.5f), V(13.5f, 3.1f, 9.5f), V(9, 3.1f, 7) })
             {

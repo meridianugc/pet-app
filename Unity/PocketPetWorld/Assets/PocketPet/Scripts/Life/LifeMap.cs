@@ -91,7 +91,7 @@ namespace PocketPet
         void MapTick()
         {
             if (waypoint == null) return;
-            if (AtWork) { navPill.gameObject.SetActive(false); return; }
+            if (Inside) { navPill.gameObject.SetActive(false); return; }
             navPill.gameObject.SetActive(true);
             var me = MePos;
             var d = waypoint.Value - me; d.y = 0;
@@ -113,7 +113,7 @@ namespace PocketPet
 
         public void OpenMap()
         {
-            if (AtWork) { Toast("Head outside to use the map."); return; }
+            if (Inside) { Toast("Head outside to use the map."); return; }
             var card = Hud.OpenModal("Map", new Vector2(1560, 780), out var body);
             var w = Town.World;
             mapWorld = w;

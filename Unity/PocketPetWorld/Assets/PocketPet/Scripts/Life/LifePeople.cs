@@ -343,7 +343,7 @@ namespace PocketPet
                 var t = townies.Find(x => x.P.Id == Save.visitWho);
                 if (t != null && t.Mode != 2)
                 {
-                    bool home = !You.InTown(You.transform.position) && !AtWork && !InCar;
+                    bool home = !You.InTown(You.transform.position) && !Inside && !InCar;
                     if (home) StartVisit(t);
                     else if (t.B.met) Toast(t.P.First + " stopped by, but you weren't home.", true);
                 }
@@ -351,7 +351,7 @@ namespace PocketPet
             if (guest != null && guestSeated)
             {
                 if ((You.transform.position - guest.Look.transform.position).magnitude < 7) Save[Need.Social] += 18 * minutes / 60f;
-                if (Now >= guestUntil || You.InTown(You.transform.position) || AtWork) EndVisit(false);
+                if (Now >= guestUntil || You.InTown(You.transform.position) || Inside) EndVisit(false);
             }
             if (dateWith != null && Now >= dateUntil && !(You.Current != null && You.Current.Thing == dateThings[dateSpot]))
             {
@@ -387,7 +387,7 @@ namespace PocketPet
 
         void UpdatePlates()
         {
-            bool hide = Hud.Busy || InCar || AtWork;
+            bool hide = Hud.Busy || InCar || Inside;
             foreach (var t in townies)
             {
                 bool show = !hide && t.Out && !(replyFrom == t && replyClock > 0);
