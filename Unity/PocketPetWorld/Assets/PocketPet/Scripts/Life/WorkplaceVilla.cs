@@ -66,7 +66,6 @@ namespace PocketPet
             tFridge.Add(new Act { Name = "Cook dinner", Minutes = 45, Cost = 12, Trains = Skill.Cooking, Xp = 50, Anim = "pickup", ThenThing = "stove", ThenAct = "Cook at the stove" });
             tFridge.Add(new Act { Name = "Make breakfast", Minutes = 20, Cost = 6, Trains = Skill.Cooking, Xp = 20, Anim = "pickup", ThenThing = "stove", ThenAct = "Fry some eggs" });
             var stove = Put(new[] { "kitchenStoveElectric", "kitchenStove" }, V(10.4f, 0, 6.55f), 180, V(1.0f, 0.95f, 0.7f));
-            Put(new[] { "hoodModern", "hoodLarge" }, V(10.4f, 1.75f, 6.7f), 180, V(1.0f, 0.6f, 0.5f), false);
             var tStove = MakeThing(stove, "stove", "Stove", V(10.4f, 0, 5.5f), 0);
             tStove.Add(new Act { Name = "Cook at the stove", Hidden = true, Minutes = 40, Trains = Skill.Cooking, Xp = 60, Prop = "pan", Line = "Smells amazing.", Sound = "impactPlate_light_000", ThenThing = "table", ThenAct = "Eat dinner" });
             tStove.Add(new Act { Name = "Fry some eggs", Hidden = true, Minutes = 20, Trains = Skill.Cooking, Xp = 40, Prop = "pan", Line = "Sunny side up.", ThenThing = "table", ThenAct = "Eat breakfast" });
@@ -79,7 +78,6 @@ namespace PocketPet
             var machine = Put(new[] { "kitchenCoffeeMachine" }, V(12.3f, 0.95f, 6.6f), 180, V(0.4f, 0.45f, 0.35f), false);
             var tCoffee = MakeThing(machine, "coffee", "Coffee machine", V(12.4f, 0, 5.5f), 0);
             tCoffee.Add(new Act { Name = "Make coffee", Minutes = 15, Main = Need.Energy, Gain = 45, Also = new[] { (Need.Bladder, -20f) }, Prop = "mug", Line = "Coffee first." });
-            foreach (var x in new[] { 9.4f, 11.4f, 12.4f }) Put(new[] { "kitchenCabinetUpper", "kitchenCabinetUpperDouble" }, V(x, 1.6f, 6.75f), 180, V(1.0f, 0.7f, 0.4f), false);
             foreach (var x in new[] { 10.4f, 11.4f })
             {
                 Put(new[] { "kitchenBar", "kitchenCabinet" }, V(x, 0, 3.8f), 180, V(1.0f, 1.0f, 0.7f));
