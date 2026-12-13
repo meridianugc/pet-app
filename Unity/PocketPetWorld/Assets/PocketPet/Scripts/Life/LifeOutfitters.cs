@@ -108,7 +108,7 @@ namespace PocketPet
                 var pin = (new Vector2(OutfittersDoor.x, -73.5f), Shapes.Hex("#C2622D"), "Maple Outfitters");
                 if (member) Town.Pins.Add(pin); else Town.Pins.RemoveAll(p => p.label == "Maple Outfitters");
             }
-            if (ShopIn != null && Save.minute >= 23 * 60 && !rangeOn && !Hud.Busy) { Toast("Dusty: \"Closing time. Out you go.\""); LeaveShop(); }
+            if (ShopIn == Outfitters && Save.minute >= 23 * 60 && !rangeOn && !Hud.Busy) { Toast("Dusty: \"Closing time. Out you go.\""); LeaveShop(); }
         }
 
         void EnterShop()

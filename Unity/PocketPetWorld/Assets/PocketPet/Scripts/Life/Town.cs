@@ -8,7 +8,7 @@ namespace PocketPet
     /// Park Road, Oak Street, Auto Row) with sidewalks, crosswalks, stoplights and street
     /// lamps; houses, shops, towers, Maple Park with its pond, the Pump &amp; Go gas station
     /// and the Row Motors car lot. Also the road graph that traffic drives on.
-    public class Town : MonoBehaviour
+    public partial class Town : MonoBehaviour
     {
         public static Town I { get; private set; }
 
@@ -40,7 +40,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-118, -142, 272, 166);
+        public Rect GasZone, Lot, World = new Rect(-118, -250, 272, 274);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -82,12 +82,15 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Main Street", Horizontal = true, At = -62, From = -46, To = 112, Width = 9 });
             Roads.Add(new Road { Name = "Downtown Avenue", Horizontal = true, At = -112, From = -46, To = 112, Width = 9 });
             Roads.Add(new Road { Name = "Park Road", Horizontal = false, At = -46, From = -112, To = -12.1f, Width = 8 });
-            Roads.Add(new Road { Name = "Oak Street", Horizontal = false, At = 40, From = -112, To = -12.1f, Width = 8 });
-            Roads.Add(new Road { Name = "Auto Row", Horizontal = false, At = 112, From = -112, To = -12.1f, Width = 8 });
+            Roads.Add(new Road { Name = "Oak Street", Horizontal = false, At = 40, From = -206, To = -12.1f, Width = 8 });
+            Roads.Add(new Road { Name = "Auto Row", Horizontal = false, At = 112, From = -206, To = -12.1f, Width = 8 });
+            // Willow Heights, the new neighborhood south of downtown.
+            Roads.Add(new Road { Name = "Hillcrest Road", Horizontal = true, At = -160, From = 40, To = 112, Width = 7 });
+            Roads.Add(new Road { Name = "Willow Circle", Horizontal = true, At = -206, From = 40, To = 112, Width = 7 });
 
             // Nodes where roads cross.
             foreach (var h in Roads) if (h.Horizontal)
-                foreach (var v in Roads) if (!v.Horizontal)
+                foreach (var v in Roads) if (!v.Horizontal && v.At >= h.From - 0.1f && v.At <= h.To + 0.1f && h.At >= v.From - 0.1f && h.At <= v.To + 0.1f)
                     Nodes.Add(new Node { Index = Nodes.Count, P = V(v.At, 0, h.At), H = h, V = v });
             foreach (var n in Nodes)
                 foreach (var m in Nodes)
@@ -108,6 +111,7 @@ namespace PocketPet
             Park();
             GasStation();
             Dealer();
+            Willow();
             Lamps();
         }
 
@@ -327,7 +331,7 @@ namespace PocketPet
             int t = 0;
             foreach (var x in new[] { -34f, -16f, 2f, 20f, 58f, 76f, 94f })
                 Building(new[] { towers[t++ % towers.Length], "building-skyscraper-a" }, V(x, 0, -98.5f), Vector3.back, V(14, 0, 14), "Tower");
-            foreach (var x in new[] { -34f, -16f, 2f, 20f, 40f, 58f, 76f, 94f })
+            foreach (var x in new[] { -34f, -16f, 2f, 20f, 58f, 76f, 94f })
                 Building(new[] { towers[t++ % towers.Length], "building-skyscraper-b" }, V(x, 0, -126f), Vector3.forward, V(14, 0, 14), "Tower");
             Sign(V(2, 4.2f, -105.3f), 180, "Brightside Co.", "#1B2133", 7.5f, 1.2f);
             Pins.Add((new Vector2(2, -98), Shapes.Hex("#7C5CFF"), "Brightside Co."));
