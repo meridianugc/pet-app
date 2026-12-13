@@ -84,12 +84,12 @@ namespace PocketPet
             for (int i = 0; i < apps.Length; i++)
             {
                 var a = apps[i];
-                AppIcon(card, new Vector2(36 + (i % 4) * 124, -262 - (i / 4) * 136), a.icon, a.label, a.color, a.open, a.badge);
+                AppIcon(card, new Vector2(36 + (i % 4) * 124, -240 - (i / 4) * 118), a.icon, a.label, a.color, a.open, a.badge);
             }
 
             // Dock.
             var dock = Ui.Panel("Dock", card, new Color(1, 1, 1, 0.1f), false, 2.5f);
-            Ui.Place(dock.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(510, 148));
+            Ui.Place(dock.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(510, 128));
             var docked = new (string icon, string label, string color, Action open, int badge)[]
             {
                 ("phone", "Call", "#3DDC97", () => PhoneDo("Call a friend"), 0),
@@ -98,7 +98,7 @@ namespace PocketPet
                 ("shield", "Bank", "#2E8C5A", OpenBank, 0),
             };
             for (int i = 0; i < docked.Length; i++)
-                AppIcon(dock.rectTransform, new Vector2(12 + i * 124, -14), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
+                AppIcon(dock.rectTransform, new Vector2(12 + i * 124, -8), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
         }
 
         void Tile(RectTransform parent, Vector2 at, string label, string value, Color bg, Color valueColor)
