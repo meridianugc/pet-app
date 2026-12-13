@@ -1,0 +1,318 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// Garage upgrades from Oakline Builders: a garage over the driveway ($8k), then an
+    /// underground vault with a car elevator ($40k). Stop in the garage and tap "Take the
+    /// elevator down": the floor sinks with your car, and you come up in the vault beside it.
+    /// Tap Drive down there and the elevator brings you back up, ready to pull out.
+    public partial class Life
+    {
+        public static readonly int[] GaragePrice = { 0, 8000, 40000 };
+        const float ShaftDepth = 3.4f;
+        Workplace Vault;
+        bool liftBusy;
+        float garageDoorOpen;
+        Image curtain;
+
+        void SetUpGarage()
+        {
+            Vault = Workplace.Build(transform, "vault", new Vector3(580, 0, 30));
+            Vault.Exit.Add(new Act { Name = "Take the stairs up", Minutes = 1, OnDone = l => l.LeaveVault() });
+            if (Save.garage > 0) ApplyGarage();
+        }
+
+        void ApplyGarage()
+        {
+            Home.SetGarage(Mathf.Min(Save.garage, 2));
+            foreach (var r in Home.GarageSolids) if (!Car.Solids.Contains(r)) Car.Solids.Add(r);
+            var p = Home.GaragePanel;
+            if (Save.garage >= 2 && p != null && p.Acts.Count == 0)
+            {
+                p.Add(new Act { Name = "Go down to the vault", Minutes = 1, Line = "Going down.", OnDone = l => l.StartCoroutine(l.WalkDown()) });
+                p.Add(new Act { Name = "Bring the car up", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => s.carBelow ? (liftBusy ? "The elevator is moving" : null) : "Your car isn't down there", OnDone = l => l.StartCoroutine(l.LiftUp(false)) });
+                p.Add(new Act { Name = "Send the car down", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => s.carBelow ? "It's already in the vault" : !CarInGarage ? "Park your car in the garage first" : liftBusy ? "The elevator is moving" : null, OnDone = l => l.StartCoroutine(l.LiftDown(false)) });
+            }
+        }
+
+        bool CarInGarage => MyCar != null && !Save.carBelow && Home.GarageInside.Contains(new Vector2(MyCar.transform.position.x, MyCar.transform.position.z));
+
+        /// The roll-up door, the beacon and the backup camera, every frame.
+        void GarageTick()
+        {
+            RearCamTick();
+            if (Home.GarageDoor == null) return;
+            bool want = liftBusy
+                || (InCar && MyCar != null && (MyCar.transform.position - Home.GarageSpot).magnitude < 12)
+                || (!InCar && ShopIn == null && !AtWork && (You.transform.position - Home.GarageSpot).magnitude < 4.6f);
+            float before = garageDoorOpen;
+            garageDoorOpen = Mathf.MoveTowards(garageDoorOpen, want ? 1 : 0, Time.unscaledDeltaTime / 1.4f);
+            if (before != garageDoorOpen)
+            {
+                if ((before == 0 || before == 1) && Time.timeSinceLevelLoad > 2) Sfx("ui_open_002", 0.25f);
+                float h = 2.4f * (1 - 0.88f * Mathf.SmoothStep(0, 1, garageDoorOpen));
+                Home.GarageDoor.position = new Vector3(16.9f, 2.4f - h / 2, -6.02f);
+                Home.GarageDoor.localScale = new Vector3(1, h / 2.4f, 1);
+            }
+            Home.GarageBeacon(liftBusy);
+            // If the car got moved some other way (a new car from Row Motors), it isn't in the vault anymore.
+            if (Save.carBelow && MyCar != null && !liftBusy && (MyCar.transform.position - Vault.VaultSpot).magnitude > 8) Save.carBelow = false;
+        }
+
+        // ---------- Buying ----------
+
+        public void OpenGarageShop()
+        {
+            Hud.OpenModal("Garage upgrades", new Vector2(1300, 690), out var body);
+            var sum = Ui.Label("Sum", body, "Oakline Builders  ·  built today", 22, Hud.Gold, true, TextAnchor.UpperLeft);
+            Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(800, 30));
+            var back = Hud.Pill(body, "‹  Back", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { Hud.CloseModal(); OpenUpgrades(); });
+            Ui.Place((RectTransform)back.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(160, 46));
+
+            var one = new List<(string, bool, Action)>();
+            if (Save.garage >= 1) one.Add(("Go to the garage", true, () => { Hud.CloseModal(); ShowGarage(); }));
+            else one.Add((Save.money >= GaragePrice[1] ? "Build it · $" + GaragePrice[1].ToString("N0") : "Needs $" + GaragePrice[1].ToString("N0"), Save.money >= GaragePrice[1], () => { Hud.CloseModal(); BuyGarage(1); }));
+            RoomCard(body, 0, 2, Save.garage >= 1 ? "Garage ✓" : "Garage", "car", "#4F7CC7",
+                "A garage over your driveway. The roll-up door opens as you pull in, with shelves, a workbench and a bright light inside. Back in with the rear camera!", one);
+
+            var two = new List<(string, bool, Action)>();
+            if (Save.garage >= 2) two.Add(("Go down to the vault", true, () => { Hud.CloseModal(); StartCoroutine(WalkDown()); }));
+            else if (Save.garage < 1) two.Add(("Build the garage first", false, null));
+            else two.Add((Save.money >= GaragePrice[2] ? "Build it · $" + GaragePrice[2].ToString("N0") : "Needs $" + GaragePrice[2].ToString("N0"), Save.money >= GaragePrice[2], () => { Hud.CloseModal(); BuyGarage(2); }));
+            RoomCard(body, 1, 2, Save.garage >= 2 ? "Underground vault ✓" : "Underground vault", "car", "#2E3340",
+                "The garage floor becomes a car elevator. Ride it down to your own vault under the house: glowing walls, a detailing station, a tool chest, show bays and a lounge with a drinks fridge.", two);
+        }
+
+        void BuyGarage(int level)
+        {
+            if (Save.money < GaragePrice[level]) { Toast("Not enough money.", true); return; }
+            Spend(GaragePrice[level], "Oakline Builders");
+            Save.garage = level;
+            ApplyGarage();
+            Sfx("jingle_skill", 0.7f);
+            Toast(level == 1 ? "Your garage is built! Pull in and the door opens for you." : "The vault is done! Stop in the garage and take the elevator down.");
+            ShowGarage();
+        }
+
+        void ShowGarage()
+        {
+            if (ShopIn != null || AtWork) return;
+            if (InCar) ExitCar();
+            You.ResetAll();
+            You.Grid = null;
+            You.Place(new Vector3(17.6f, 0, -7.6f), 0);
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.FollowTarget = You.transform;
+            Rig.Bounds = Town.CamBounds;
+            Rig.Focus = Home.GarageSpot; Rig.Yaw = 15; Rig.Pitch = 30; Rig.Distance = 12;
+            Rig.Snap();
+        }
+
+        // ---------- The elevator ----------
+
+        IEnumerator Curtain(float to, float seconds)
+        {
+            if (curtain == null)
+            {
+                curtain = Ui.Panel("Curtain", Hud.Root, new Color(0, 0, 0, 0));
+                curtain.type = Image.Type.Simple;
+                curtain.sprite = null;
+                Ui.Stretch(curtain.rectTransform, -40, -40, -40, -40);
+            }
+            curtain.transform.SetAsLastSibling();
+            curtain.gameObject.SetActive(true);
+            float from = curtain.color.a;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / seconds)
+            {
+                curtain.color = new Color(0, 0, 0, Mathf.Lerp(from, to, t));
+                yield return null;
+            }
+            curtain.color = new Color(0, 0, 0, to);
+            if (to <= 0) curtain.gameObject.SetActive(false);
+        }
+
+        IEnumerator Move(Transform lift, Transform car, float from, float to, float seconds)
+        {
+            Sfx("ui_open_002", 0.4f);
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / seconds)
+            {
+                float y = Mathf.Lerp(from, to, Mathf.SmoothStep(0, 1, t));
+                if (lift != null) { var p = lift.position; p.y = y; lift.position = p; }
+                if (car != null) { var c = car.position; c.y = y; car.position = c; }
+                yield return null;
+            }
+            if (lift != null) { var p = lift.position; p.y = to; lift.position = p; }
+            if (car != null) { var c = car.position; c.y = to; car.position = c; }
+            Sfx("ui_confirmation_002", 0.4f);
+        }
+
+        void GarageCam()
+        {
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.FollowTarget = null;
+            Rig.Bounds = Town.CamBounds;
+            Rig.Focus = Home.GarageSpot + Vector3.up * 0.4f; Rig.Yaw = 205; Rig.Pitch = 40; Rig.Distance = 10;
+            Rig.Snap();
+        }
+
+        /// Down with the car. If you're driving, you ride along and step out in the vault.
+        IEnumerator LiftDown(bool driving)
+        {
+            if (liftBusy || MyCar == null) yield break;
+            liftBusy = true;
+            MyCar.Stop();
+            var car = MyCar.transform;
+            car.SetPositionAndRotation(new Vector3(Home.GarageSpot.x, 0, Home.GarageSpot.z), Quaternion.Euler(0, 180, 0));
+            if (driving) { Dash.SetAction("Going down...", null); Rig.Walker = null; }
+            GarageCam();
+            yield return Move(Home.GarageLift, car, 0, -ShaftDepth, 3.2f);
+            if (driving)
+            {
+                yield return Curtain(1, 0.4f);
+                car.position = new Vector3(car.position.x, 0, car.position.z);
+                liftBusy = false;
+                ExitCar();
+                liftBusy = true;
+            }
+            car.SetPositionAndRotation(Vault.VaultSpot, Quaternion.identity);
+            Save.carBelow = true;
+            SaveCar();
+            PlaceCarThing();
+            if (Home.GarageLift != null) Home.GarageLift.position = new Vector3(Home.GarageLift.position.x, 0, Home.GarageLift.position.z);
+            if (driving)
+            {
+                EnterVault(true);
+                Vault.VaultLift.position = new Vector3(Vault.VaultLift.position.x, -ShaftDepth, Vault.VaultLift.position.z);
+                car.position = new Vector3(car.position.x, -ShaftDepth, car.position.z);
+                yield return Curtain(0, 0.4f);
+                yield return Move(Vault.VaultLift, car, -ShaftDepth, 0, 2.6f);
+                if (Save.First("vault")) Toast("Welcome to the vault! Tap your car and Drive to ride the elevator back up.");
+            }
+            else
+            {
+                Toast("Your car is parked in the vault.");
+                Rig.FollowTarget = You.transform;
+            }
+            liftBusy = false;
+        }
+
+        /// Up with the car. From the vault you ride along and drive off; from the panel it just parks.
+        IEnumerator LiftUp(bool drive)
+        {
+            if (liftBusy || MyCar == null || !Save.carBelow) yield break;
+            liftBusy = true;
+            var car = MyCar.transform;
+            bool below = ShopIn == Vault;
+            if (below)
+            {
+                yield return Curtain(1, 0.4f);
+                ExitVault(Home.GaragePanelStand);
+                You.gameObject.SetActive(!drive);
+            }
+            car.SetPositionAndRotation(new Vector3(Home.GarageSpot.x, -ShaftDepth, Home.GarageSpot.z), Quaternion.Euler(0, 180, 0));
+            if (Home.GarageLift != null) Home.GarageLift.position = new Vector3(Home.GarageLift.position.x, -ShaftDepth, Home.GarageLift.position.z);
+            GarageCam();
+            if (below) yield return Curtain(0, 0.4f);
+            yield return Move(Home.GarageLift, car, -ShaftDepth, 0, 3.0f);
+            Save.carBelow = false;
+            SaveCar();
+            PlaceCarThing();
+            liftBusy = false;
+            You.gameObject.SetActive(true);
+            if (drive) EnterCar();
+            else Rig.FollowTarget = You.transform;
+        }
+
+        IEnumerator WalkDown()
+        {
+            if (liftBusy) yield break;
+            yield return Curtain(1, 0.35f);
+            EnterVault(false);
+            yield return Curtain(0, 0.35f);
+        }
+
+        void EnterVault(bool byCar)
+        {
+            ShopIn = Vault;
+            You.ResetAll();
+            You.Grid = Vault.Grid;
+            var at = byCar ? Vault.VaultSpot + new Vector3(-1.9f, 0, -0.6f) : Vault.Entry;
+            You.Place(at, byCar ? 180 : 90);
+            bool withYou = Mochi.Riding || (Mochi.transform.position - Home.GarageSpot).magnitude < 14;
+            if (withYou) Mochi.GoInside(Vault.Grid, at + new Vector3(0.6f, 0, -0.8f));
+            MochiAway = !withYou;
+            ShopCamera();
+            Sfx("ui_open_002", 0.5f);
+        }
+
+        void ExitVault(Vector3 at)
+        {
+            ShopIn = null;
+            You.ResetAll();
+            You.Grid = null;
+            You.Place(at, 90);
+            if (Mochi.Indoors) Mochi.GoOutside(at + new Vector3(-0.8f, 0, -0.6f));
+            MochiAway = true;
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.Bounds = Town.CamBounds;
+            Rig.Focus = at; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 16;
+            Rig.FollowTarget = You.transform;
+            Rig.Snap();
+        }
+
+        void LeaveVault() => StartCoroutine(StairsUp());
+
+        IEnumerator StairsUp()
+        {
+            yield return Curtain(1, 0.35f);
+            ExitVault(Home.GaragePanelStand);
+            yield return Curtain(0, 0.35f);
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator GarageShots(Func<string, float, IEnumerator> snap)
+        {
+            Hud.CloseModal();
+            if (ShopIn != null) { if (ShopIn == Vault) ExitVault(Home.GaragePanelStand); else if (ShopIn == Villa) LeaveVilla(); }
+            if (InCar) ExitCar();
+            Save.minute = 11 * 60;
+            Save.garage = 2; ApplyGarage();
+            Save.carBelow = false;
+            MyCar.transform.SetPositionAndRotation(new Vector3(16.6f, 0, -11.5f), Quaternion.Euler(0, 180, 0));
+            MyCar.Stop();
+            PlaceCarThing();
+            // Backing in with the rear camera.
+            EnterCar();
+            reverseGear = true;
+            yield return snap("150-rear-camera", 2.5f);
+            reverseGear = false;
+            MyCar.transform.SetPositionAndRotation(new Vector3(Home.GarageSpot.x, 0, Home.GarageSpot.z), Quaternion.Euler(0, 180, 0));
+            MyCar.Stop();
+            ExitCar();
+            You.Place(new Vector3(17.4f, 0, -8.4f), 0);
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
+            Rig.Focus = Home.GarageSpot + Vector3.up * 0.8f; Rig.Yaw = 12; Rig.Pitch = 22; Rig.Distance = 12;
+            yield return snap("151-garage", 2.5f);
+            You.Place(Home.GaragePanelStand, 90);
+            StartCoroutine(LiftDown(false));
+            yield return snap("152-car-elevator", 1.8f);
+            float wait = 0;
+            while (liftBusy && wait < 20) { wait += Time.unscaledDeltaTime; yield return null; }
+            EnterVault(false);
+            yield return snap("153-vault", 2.5f);
+            Rig.Focus = Vault.VaultSpot + Vector3.up * 0.6f; Rig.Yaw = 30; Rig.Pitch = 30; Rig.Distance = 9;
+            yield return snap("154-vault-car", 1.5f);
+            // Back up and out again, so later shots find the car on the driveway.
+            ExitVault(Home.GaragePanelStand);
+            StartCoroutine(LiftUp(false));
+            wait = 0;
+            while (liftBusy && wait < 20) { wait += Time.unscaledDeltaTime; yield return null; }
+            if (curtain != null) curtain.gameObject.SetActive(false);
+        }
+    }
+}

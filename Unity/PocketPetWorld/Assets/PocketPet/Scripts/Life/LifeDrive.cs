@@ -77,7 +77,7 @@ namespace PocketPet
                 carThing.Add(new Act { Name = "Open your gift", Minutes = 4, Anim = "pickup", Loop = false, Line = "A bow? For me?", OnDone = l => l.ClaimCar() });
                 return;
             }
-            carThing.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", OnDone = l => l.EnterCar() });
+            carThing.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", OnDone = l => { if (l.Save.carBelow) l.StartCoroutine(l.LiftUp(true)); else l.EnterCar(); } });
             carThing.Add(new Act { Name = "Honk the horn", Minutes = 1, Anim = "punch", Loop = false, Main = Need.Fun, Gain = 20, OnDone = l => l.MyCar.Honk() });
             carThing.Add(new Act { Name = "Wash the car", Minutes = 40, Anim = "pickup", Main = Need.Fun, Gain = 6, Also = new[] { (Need.Hygiene, -6f) }, Trains = Skill.Mechanic, Xp = 30, Done = "Sparkling clean!" });
             carThing.Add(new Act { Name = "Tinker with the engine", Minutes = 60, Anim = "punch", Also = new[] { (Need.Hygiene, -10f), (Need.Fun, 4f) }, Trains = Skill.Mechanic, Xp = 45, Line = "Let's see what's under here." });
@@ -232,6 +232,7 @@ namespace PocketPet
 
         void DriveTick()
         {
+            if (liftBusy) { MyCar.Throttle = MyCar.Brake = MyCar.Steer = 0; return; }
             float g = Dash.Gas, b = Dash.Brake;
             if (!reverseGear)
             {
@@ -257,6 +258,7 @@ namespace PocketPet
             var q = new Vector2(p.x, p.z);
             if (filling) { }
             else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
+            else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(LiftDown(true)));
             else if (Town.GasZone.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
