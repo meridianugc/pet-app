@@ -23,7 +23,8 @@ namespace PocketPet
         float saveClock, thoughtClock = 12, dogNag = 40;
         long pizzaAt = -1;
         static AudioSource sfx;
-        static readonly float[] TimeScales = { 0, 1, 3, 6 };
+        static readonly float[] TimeScales = { 0, 1, 1, 6 };
+        static readonly float[] ClockRates = { 0, 1f / 30f, 0.6f, 0.6f };
         public bool Shooting { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -117,9 +118,12 @@ namespace PocketPet
             if (creator != null) return;
 
             bool asleep = You.Current != null && You.Current.Act.Asleep && You.Current.Step == Sim.Job.Phase.Do;
-            // Awake, a game minute takes 1.6 real seconds (a day is about 40 minutes); asleep the night flies by.
-            float perSecond = asleep ? 14f : 0.6f;
+            // The clock: at normal speed a game minute takes 30 real seconds, so the day barely moves
+            // while you play. Fast forward runs it at 0.6 game minutes a second, double fast forward 6x that.
+            // Whatever you're doing still moves along at the fast-forward pace, so tasks don't drag.
+            float perSecond = asleep ? 14f : ClockRates[Speed];
             float minutes = Time.deltaTime * perSecond;
+            float doing = asleep ? minutes : Time.deltaTime * (Speed == 0 ? 0 : 0.6f);
             if (Speed == 0) minutes = 0;
             int dayBefore = Save.day;
             float minuteBefore = Save.minute;
@@ -130,10 +134,10 @@ namespace PocketPet
             Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 1.0f, 0, 100);
             Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 1.1f, 0, 100);
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 0.5f, 0, 100);
-            if (!InCar) You.Tick(minutes, this);
+            if (!InCar) You.Tick(doing, this);
             TownTick();
             WorkTick(minutes, minuteBefore);
-            HustleTick(minutes);
+            HustleTick(doing);   // stands, shops and gigs keep busy at the working pace
             PeopleTick(minutes);
             CarsTick();
             DayLight();
@@ -143,6 +147,7 @@ namespace PocketPet
             CombatTick();
             WillowTick();
             ShowerTick();
+            NoticeTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
             if (Hud.Walking && !InCar)

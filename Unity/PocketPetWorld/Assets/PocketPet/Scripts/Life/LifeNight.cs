@@ -57,12 +57,12 @@ namespace PocketPet
 
             vic = Avatar.Spawn(Town.transform, "Casual_Bald", 4, 0, 1, 1, "Vic");
             vic.transform.position = VicAt + new Vector3(0.2f, 0, 0.1f);
-            vic.transform.rotation = Quaternion.Euler(0, 180, 0);
+            vic.transform.rotation = Quaternion.Euler(0, 0, 0);   // back to the shed, facing the path
             vic.Play("idle", false, true);
             var col = vic.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
             vicThing = vic.gameObject.AddComponent<Thing>();
             vicThing.Id = "vic"; vicThing.Title = "Vic";
-            vicThing.Stand = VicAt + new Vector3(0.2f, 0, -1.3f); vicThing.Face = 0;
+            vicThing.Stand = VicAt + new Vector3(0.2f, 0, 1.4f); vicThing.Face = 180;   // in the open, not against the shed wall
             vicThing.Add(new Act { Name = "Buy stock", Minutes = 5, Line = "What have you got?", OnDone = l => l.OpenVic() });
             vicThing.Add(new Act { Name = "Ask Vic for advice", Minutes = 5, Main = Need.Social, Gain = 20, OnDone = l => l.Toast("Vic: \"" + l.VicAdvice() + "\"") });
             vic.gameObject.SetActive(false);
@@ -122,7 +122,8 @@ namespace PocketPet
             ShowNightGoal(at);
             Buzz();
             Sfx("ui_confirmation_002", 0.4f);
-            Toast("Text from " + who + ": \"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + RideSpots[buyerSpot].name + ".\"  $" + buyerPay);
+            string place = RideSpots[buyerSpot].name;
+            Notify("buyer", "Text from " + who, "\"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + place + ".\"  $" + buyerPay, "Take me there", () => SetWaypoint(at, who + " at " + place), 40);
         }
 
         void ShowNightGoal(Vector3? at)
@@ -138,6 +139,7 @@ namespace PocketPet
             if (buyer != null) Destroy(buyer.gameObject);
             buyer = null; buyerThing = null;
             ShowNightGoal(null);
+            HideNotice("buyer");
         }
 
         void MakeDeal()
@@ -247,7 +249,7 @@ namespace PocketPet
             Save.day = 3; Save.minute = 22 * 60;
             Save.money = 30000; Save.dealOn = true; Save.heat = 20;
             NightTick(0);
-            You.Place(vicThing.Stand, 0);
+            You.Place(vicThing.Stand, 180);
             Cam(VicAt + new Vector3(0, 1, -1), 200, 24, 8f);
             yield return snap("76-vic", 3f);
             OpenVic();
