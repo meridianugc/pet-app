@@ -153,7 +153,7 @@ namespace PocketPet
     {
         public static readonly string[] Names = { "Hunger", "Energy", "Hygiene", "Bladder", "Fun", "Social" };
         // Points lost per game hour while awake.
-        static readonly float[] Decay = { 6.5f, 4.5f, 4f, 9f, 5f, 3.5f };
+        static readonly float[] Decay = { 3.6f, 2.6f, 2.2f, 4.8f, 2.8f, 2.0f };
 
         public static void Tick(LifeSave s, float hours, bool asleep)
         {

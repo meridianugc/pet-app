@@ -115,7 +115,8 @@ namespace PocketPet
             if (creator != null) return;
 
             bool asleep = You.Current != null && You.Current.Act.Asleep && You.Current.Step == Sim.Job.Phase.Do;
-            float perSecond = asleep ? 10f : 1f;
+            // Awake, a game minute takes 1.6 real seconds (a day is about 40 minutes); asleep the night flies by.
+            float perSecond = asleep ? 14f : 0.6f;
             float minutes = Time.deltaTime * perSecond;
             if (Speed == 0) minutes = 0;
             int dayBefore = Save.day;
@@ -124,9 +125,9 @@ namespace PocketPet
             while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; }
             if (Save.day != dayBefore) NewDay();
             Needs.Tick(Save, minutes / 60f, asleep);
-            Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 4, 0, 100);
-            Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 4.5f, 0, 100);
-            Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 2, 0, 100);
+            Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 2.4f, 0, 100);
+            Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 2.6f, 0, 100);
+            Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 1.2f, 0, 100);
             if (!InCar) You.Tick(minutes, this);
             TownTick();
             WorkTick(minutes, minuteBefore);
@@ -340,7 +341,7 @@ namespace PocketPet
 
         public void Chain(string thingId, string actName)
         {
-            var t = Home.Things.Find(x => x.Id == thingId);
+            var t = (AtWork ? WorkThings : ShopIn != null ? ShopIn.Things : Home.Things).Find(x => x.Id == thingId);
             var a = t?.Get(actName);
             if (a != null) You.Enqueue(t, a, true);
         }
