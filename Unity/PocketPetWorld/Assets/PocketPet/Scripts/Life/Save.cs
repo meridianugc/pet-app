@@ -17,6 +17,7 @@ namespace PocketPet
         public string name = "Alex";
         public string body = "Casual2_Female";
         public int skin = 1, hair = 1, top = 0, bottom = 3;
+        public int under = 0, socks = 0, shoes = 0;   // the shirt under your top, socks and shoes
         public string dream = "mogul";
         public int money = 600;
         public float[] needs = { 80, 85, 75, 70, 70, 65 };

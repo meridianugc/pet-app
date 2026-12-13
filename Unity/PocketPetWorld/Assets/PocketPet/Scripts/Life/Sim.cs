@@ -46,7 +46,7 @@ namespace PocketPet
             var sim = go.AddComponent<Sim>();
             sim.home = home;
             sim.Look = go.AddComponent<Avatar>();
-            sim.Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom);
+            sim.Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0, 0.9f, 0); col.height = 1.8f; col.radius = 0.3f;
             sim.feet = go.AddComponent<AudioSource>();
@@ -54,7 +54,7 @@ namespace PocketPet
             return sim;
         }
 
-        public void Restyle(LifeSave s) => Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom);
+        public void Restyle(LifeSave s) => Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
 
         // ---------- Orders ----------
 
