@@ -112,13 +112,16 @@ namespace PocketPet
             life.You.Restyle(s);
             if (preview == null)
             {
-                preview = Avatar.Spawn(stageRoot, s.body, s.skin, s.hair, s.top, s.bottom, "Preview");
+                preview = Avatar.Spawn(stageRoot, s.body, s.skin, s.hair, s.top, s.bottom, "Preview", s.under, s.socks, s.shoes);
                 preview.transform.localPosition = new Vector3(0, 0.09f, 0);
             }
-            else preview.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom);
+            else preview.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
             preview.Play("idle", true, true);
             foreach (var r in preview.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
+
+        /// For the screenshot tour: put on another look.
+        public void TryLook(string body) { life.Save.body = body; Restyle(); Repaint(); }
 
         void OnDestroy()
         {
@@ -180,7 +183,7 @@ namespace PocketPet
             nameField.onValueChanged.AddListener(v => { if (v.Trim().Length > 0) life.Save.name = v.Trim(); });
 
             // Look.
-            Section(page0, "Look", -208);
+            Section(page0, "Style and hairdo", -208);
             for (int i = 0; i < Avatar.Bodies.Length; i++)
             {
                 int index = i;
@@ -198,9 +201,21 @@ namespace PocketPet
                 bodyPills[i] = pill;
             }
             Swatches(page0, "Skin", Avatar.SkinTones, s.skin, -362, v => { life.Save.skin = v; Restyle(); }, 40);
-            Swatches(page0, "Hair", Avatar.HairColors, s.hair, -446, v => { life.Save.hair = v; Restyle(); }, 40);
-            Swatches(page0, "Top", Avatar.TopColors, s.top, -530, v => { life.Save.top = v; Restyle(); }, 40);
-            Swatches(page0, "Bottoms", Avatar.BottomColors, s.bottom, -614, v => { life.Save.bottom = v; Restyle(); }, 40);
+            Swatches(page0, "Hair color", Avatar.HairColors, s.hair, -446, v => { life.Save.hair = v; Restyle(); }, 40);
+
+            // Clothes: pick a piece, then its color.
+            Section(page0, "Clothes", -530);
+            for (int i = 0; i < Pieces.Length; i++)
+            {
+                int index = i;
+                var pill = Hud.Pill(page0, Pieces[i], new Color(1, 1, 1, 0.1f), Color.white, 19, () => { Life.Sfx("ui_click_002", 0.4f); piece = index; ShowPiece(); });
+                Ui.Place((RectTransform)pill.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40 + i * 140, -562), new Vector2(130, 46));
+                pill.GetComponent<Shadow>().enabled = false;
+                piecePills[i] = pill;
+            }
+            pieceRow = Ui.Rect("PieceColors", page0);
+            Ui.Stretch(pieceRow);
+            ShowPiece();
 
             var next = Hud.Pill(buttons0, editing ? "Next: your dream  ›" : "Next: your dream", Hud.Mint, Hud.Ink, 26, () => ShowPage(1));
             Ui.Place((RectTransform)next.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 30), new Vector2(330, 72));
@@ -235,6 +250,36 @@ namespace PocketPet
         }
 
         readonly Button[] bodyPills = new Button[12];
+
+        static readonly string[] Pieces = { "Top", "Shirt", "Pants", "Socks", "Shoes" };
+        readonly Button[] piecePills = new Button[5];
+        RectTransform pieceRow;
+        int piece;
+
+        /// Shows the color swatches for the clothing piece picked above them.
+        void ShowPiece()
+        {
+            var s = life.Save;
+            for (int i = 0; i < piecePills.Length; i++)
+            {
+                if (piecePills[i] == null) continue;
+                bool on = i == piece;
+                ((Image)piecePills[i].targetGraphic).color = on ? Hud.Mint : new Color(1, 1, 1, 0.1f);
+                piecePills[i].GetComponentInChildren<Text>().color = on ? Hud.Ink : Color.white;
+            }
+            for (int i = pieceRow.childCount - 1; i >= 0; i--) Destroy(pieceRow.GetChild(i).gameObject);
+            string[] colors; int now; Action<int> set;
+            switch (piece)
+            {
+                case 1: colors = Avatar.TopColors; now = s.under; set = v => life.Save.under = v; break;
+                case 2: colors = Avatar.BottomColors; now = s.bottom; set = v => life.Save.bottom = v; break;
+                case 3: colors = Avatar.SockColors; now = s.socks; set = v => life.Save.socks = v; break;
+                case 4: colors = Avatar.ShoeColors; now = s.shoes; set = v => life.Save.shoes = v; break;
+                default: colors = Avatar.TopColors; now = s.top; set = v => life.Save.top = v; break;
+            }
+            string[] names = { "Top or sweater color", "Shirt underneath (collar and cuffs)", "Pants color", "Socks color", "Shoes color" };
+            Swatches(pieceRow, names[piece], colors, now, -622, v => { set(v); Restyle(); }, 40);
+        }
         readonly Image[] dreamCards = new Image[5];
 
         void Repaint()
@@ -255,10 +300,10 @@ namespace PocketPet
             }
         }
 
-        static void Section(RectTransform parent, string label, float y)
+        static void Section(RectTransform parent, string label, float y, float x = 40)
         {
             var l = Ui.Label("Section", parent, label.ToUpperInvariant(), 18, Hud.Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, y), new Vector2(300, 26));
+            Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, y), new Vector2(560, 26));
         }
 
         public void ShowPage(int i)
@@ -281,7 +326,7 @@ namespace PocketPet
         /// A row of round color swatches with a label; the picked one gets a ring.
         public static void Swatches(RectTransform parent, string label, string[] colors, int selected, float y, Action<int> pick, float x = 0)
         {
-            Section(parent, label, y);
+            Section(parent, label, y, x == 0 ? 40 : x);
             var rings = new Image[colors.Length];
             for (int i = 0; i < colors.Length; i++)
             {

@@ -567,10 +567,13 @@ namespace PocketPet
 
         public void OpenWardrobe()
         {
-            Hud.OpenModal("Wardrobe", new Vector2(1000, 560), out var body);
-            Creator.Swatches(body, "Top", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); });
-            Creator.Swatches(body, "Bottoms", Avatar.BottomColors, Save.bottom, -130, v => { Save.bottom = v; You.Restyle(Save); });
-            Creator.Swatches(body, "Hair", Avatar.HairColors, Save.hair, -260, v => { Save.hair = v; You.Restyle(Save); });
+            Hud.OpenModal("Wardrobe", new Vector2(1600, 470), out var body);
+            Creator.Swatches(body, "Top or sweater", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); }, 0);
+            Creator.Swatches(body, "Shirt underneath", Avatar.TopColors, Save.under, -120, v => { Save.under = v; You.Restyle(Save); }, 0);
+            Creator.Swatches(body, "Hair color", Avatar.HairColors, Save.hair, -240, v => { Save.hair = v; You.Restyle(Save); }, 0);
+            Creator.Swatches(body, "Pants", Avatar.BottomColors, Save.bottom, 0, v => { Save.bottom = v; You.Restyle(Save); }, 770);
+            Creator.Swatches(body, "Socks", Avatar.SockColors, Save.socks, -120, v => { Save.socks = v; You.Restyle(Save); }, 770);
+            Creator.Swatches(body, "Shoes", Avatar.ShoeColors, Save.shoes, -240, v => { Save.shoes = v; You.Restyle(Save); }, 770);
         }
 
         void OpenCreator()
@@ -663,8 +666,16 @@ namespace PocketPet
 
             // 1 Creator.
             Hud.Root.gameObject.SetActive(false);
+            Save.top = 4; Save.under = 3; Save.bottom = 0; Save.socks = 4; Save.shoes = 4;
             creator = Creator.Open(this);
             yield return Snap("01-create-look", 3f);
+            creator.TryLook("Worker_Female");
+            yield return Snap("01b-outfit-vest", 1.5f);
+            creator.TryLook("Suit_Male");
+            yield return Snap("01c-outfit-suit", 1.5f);
+            creator.TryLook("Casual3_Male");
+            yield return Snap("01d-outfit-sporty", 1.5f);
+            creator.TryLook("Casual2_Female");
             creator.ShowPage(1);
             yield return Snap("02-create-dream", 1.5f);
             creator.Finish();

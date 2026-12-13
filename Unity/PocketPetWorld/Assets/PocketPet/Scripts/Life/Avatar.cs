@@ -32,16 +32,16 @@ namespace PocketPet
             ("Worker_Female", "Handy"), ("Casual_Bald", "Bold"), ("Chef_Female", "Foodie"), ("Doctor_Female_Young", "Smart"),
         };
 
-        public static Avatar Spawn(Transform parent, string model, int skin, int hair, int top, int bottom, string name = "Person")
+        public static Avatar Spawn(Transform parent, string model, int skin, int hair, int top, int bottom, string name = "Person", int under = -1, int socks = -1, int shoes = -1)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var a = go.AddComponent<Avatar>();
-            a.Rebuild(model, skin, hair, top, bottom);
+            a.Rebuild(model, skin, hair, top, bottom, under, socks, shoes);
             return a;
         }
 
-        public void Rebuild(string model, int skin, int hair, int top, int bottom)
+        public void Rebuild(string model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {
             if (graph.IsValid()) graph.Destroy();
             slots.Clear(); playables.Clear(); current = "";
@@ -58,7 +58,7 @@ namespace PocketPet
             var m = Instantiate(prefab, Body);
             m.name = model;
             Catalog.Fit(Body, m.transform, new Vector3(1.2f, Height, 1.2f), true);
-            Dress(m, skin, hair, top, bottom);
+            Dress(m, skin, hair, top, bottom, under, socks, shoes);
             Hand = FindHand(m.transform) ?? Body;
             SetUpAnimation(m, model);
         }
@@ -78,42 +78,198 @@ namespace PocketPet
             return best;
         }
 
-        public static void Dress(GameObject model, int skin, int hair, int top, int bottom)
+        public static readonly string[] ShoeColors = { "#2B2A30", "#F2F0EA", "#7A4E33", "#C9B79C", "#D9534F", "#4F7CC7", "#5BAA6E", "#8E6CDE", "#F2C14E", "#F28AB2" };
+        public static readonly string[] SockColors = { "#F2F0EA", "#2B2A30", "#B5B9C2", "#D9534F", "#F2C14E", "#4F7CC7", "#5BAA6E", "#F28AB2", "#8E6CDE", "#3FA8A0" };
+
+        /// The parts of an outfit the player can color on their own.
+        enum Zone { Skin, Hair, Face, Top, Under, Pants, Socks, Shoes, Accent, Light }
+
+        // Each model's meshes, re-cut so every outfit piece is its own submesh. Built once per model.
+        static readonly Dictionary<string, List<(Mesh mesh, Zone[] zones)>> cuts = new Dictionary<string, List<(Mesh, Zone[])>>();
+
+        public static void Dress(GameObject model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {
-            string s = SkinTones[Mathf.Abs(skin) % SkinTones.Length];
-            string h = HairColors[Mathf.Abs(hair) % HairColors.Length];
-            string t = TopColors[Mathf.Abs(top) % TopColors.Length];
-            string b = BottomColors[Mathf.Abs(bottom) % BottomColors.Length];
-            var used = new Dictionary<string, Material>();
-            int other = 0;
+            var colors = new Dictionary<Zone, (string hex, float smooth)>
+            {
+                [Zone.Skin] = (SkinTones[Mathf.Abs(skin) % SkinTones.Length], 0.25f),
+                [Zone.Hair] = (HairColors[Mathf.Abs(hair) % HairColors.Length], 0.4f),
+                [Zone.Face] = ("#241C1A", 0.25f),
+                [Zone.Top] = (TopColors[Mathf.Abs(top) % TopColors.Length], 0.2f),
+                [Zone.Under] = (under >= 0 ? TopColors[under % TopColors.Length] : "#F2F0EA", 0.2f),
+                [Zone.Pants] = (BottomColors[Mathf.Abs(bottom) % BottomColors.Length], 0.2f),
+                [Zone.Socks] = (socks >= 0 ? SockColors[socks % SockColors.Length] : "#F2F0EA", 0.15f),
+                [Zone.Shoes] = (shoes >= 0 ? ShoeColors[shoes % ShoeColors.Length] : ShoeColors[(Mathf.Abs(top) + Mathf.Abs(bottom)) % 3], 0.35f),
+                [Zone.Accent] = ("#5A3E2B", 0.3f),
+                [Zone.Light] = ("#F2F0EA", 0.25f),
+            };
+            var mats = new Dictionary<Zone, Material>();
+            Material Get(Zone z)
+            {
+                if (!mats.TryGetValue(z, out var m)) { var c = colors[z]; m = Shapes.Mat(Shapes.Hex(c.hex), c.smooth); mats[z] = m; }
+                return m;
+            }
+            var renderers = Parts(model);
+            var cut = Cut(model.name, renderers);
+            for (int i = 0; i < renderers.Count; i++)
+            {
+                var r = renderers[i].r;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (cut == null || i >= cut.Count || cut[i].mesh == null) { DressByName(r, colors, Get); continue; }
+                if (r is SkinnedMeshRenderer smr) smr.sharedMesh = cut[i].mesh;
+                else r.GetComponent<MeshFilter>().sharedMesh = cut[i].mesh;
+                var list = new Material[cut[i].zones.Length];
+                for (int k = 0; k < list.Length; k++) list[k] = Get(cut[i].zones[k]);
+                r.sharedMaterials = list;
+            }
+        }
+
+        static List<(Renderer r, Mesh mesh)> Parts(GameObject model)
+        {
+            var list = new List<(Renderer, Mesh)>();
             foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    if (mats[i] == null) continue;
-                    string n = mats[i].name.Replace(" (Instance)", "");
-                    if (!used.TryGetValue(n, out var mat))
-                    {
-                        string l = n.ToLowerInvariant();
-                        string hex;
-                        float smooth = 0.25f;
-                        if (l.Contains("skin")) hex = s;
-                        else if (l.Contains("hair") || l.Contains("beard") || l.Contains("brow") || l.Contains("mustache")) { hex = h; smooth = 0.4f; }
-                        else if (l.Contains("eye") || l.Contains("face") || l.Contains("pupil")) hex = "#241C1A";
-                        else if (l.Contains("shoe") || l.Contains("boot") || l.Contains("sole") || l.Contains("dark")) hex = "#2B2A30";
-                        else if (l.Contains("pant") || l.Contains("leg") || l.Contains("jean") || l.Contains("skirt") || l.Contains("trouser") || l.Contains("short")) hex = b;
-                        else if (l.Contains("white") || l.Contains("light")) hex = "#F2F0EA";
-                        else if (l.Contains("gold") || l.Contains("button") || l.Contains("belt")) hex = "#B8935A";
-                        else hex = other++ == 0 ? t : b;
-                        mat = Shapes.Mat(Shapes.Hex(hex), smooth);
-                        used[n] = mat;
-                    }
-                    mats[i] = mat;
-                }
-                r.sharedMaterials = mats;
+                Mesh m = r is SkinnedMeshRenderer smr ? smr.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                list.Add((r, m));
             }
+            return list;
+        }
+
+        static Zone NameZone(string n, out bool cloth)
+        {
+            string l = n.Replace(" (Instance)", "").ToLowerInvariant();
+            cloth = false;
+            if (l.Contains("skin")) return Zone.Skin;
+            if (l.Contains("hair") || l.Contains("beard") || l.Contains("brow") || l.Contains("mustache")) return Zone.Hair;
+            if (l.Contains("eye") || l.Contains("face") || l.Contains("pupil")) return Zone.Face;
+            if (l.Contains("belt") || l.Contains("gold") || l.Contains("button") || l.Contains("band") || l.Contains("detail") || l.Contains("hat") || l.Contains("brown")) return Zone.Accent;
+            cloth = true;
+            if (l.Contains("pant") || l.Contains("jean") || l.Contains("skirt") || l.Contains("trouser") || l.Contains("short") || l.Contains("leg")) return Zone.Pants;
+            if (l.Contains("vest") || l.Contains("jacket") || l.Contains("coat") || l.Contains("sweater") || l.Contains("hoodie")) return Zone.Top;
+            if (l.Contains("shirt")) return Zone.Under;   // a shirt: the top itself unless something is worn over it
+            return Zone.Light;                            // unnamed cloth ("Main", "Clothes", "Black"): decided by height
+        }
+
+        /// Cuts a model's meshes into outfit pieces by where each triangle sits on the body:
+        /// shoes at the feet, a band of sock above them, pants up to the hips, the top above,
+        /// and the shirt showing at the collar and cuffs (or under a vest or jacket).
+        static List<(Mesh mesh, Zone[] zones)> Cut(string name, List<(Renderer r, Mesh mesh)> parts)
+        {
+            if (cuts.TryGetValue(name, out var done)) return done;
+            List<(Mesh, Zone[])> result = null;
+            try
+            {
+                // Every vertex in world space, at the rest pose the model loads in.
+                var world = new List<Vector3[]>();
+                float minY = float.MaxValue, maxY = float.MinValue;
+                Vector3 sum = Vector3.zero; int count = 0;
+                bool hasOuter = false;
+                foreach (var (r, mesh) in parts)
+                {
+                    if (mesh == null || !mesh.isReadable) { world.Add(null); continue; }
+                    Vector3[] v;
+                    if (r is SkinnedMeshRenderer smr)
+                    {
+                        var baked = new Mesh();
+                        smr.BakeMesh(baked, true);
+                        v = baked.vertices;
+                        Object.Destroy(baked);
+                        var m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                        for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+                    }
+                    else
+                    {
+                        v = mesh.vertices;
+                        var m = r.transform.localToWorldMatrix;
+                        for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+                    }
+                    world.Add(v);
+                    foreach (var p in v) { minY = Mathf.Min(minY, p.y); maxY = Mathf.Max(maxY, p.y); sum += p; count++; }
+                    foreach (var mat in r.sharedMaterials) if (mat != null) { var l = mat.name.ToLowerInvariant(); if (l.Contains("vest") || l.Contains("jacket") || l.Contains("coat") || l.Contains("sweater") || l.Contains("hoodie")) hasOuter = true; }
+                }
+                if (count == 0) { cuts[name] = null; return null; }
+                float H = Mathf.Max(0.01f, maxY - minY);
+                Vector3 center = sum / count;
+                const float ShoeTop = 0.045f, SockTop = 0.072f, Hip = 0.45f;
+
+                result = new List<(Mesh, Zone[])>();
+                for (int ri = 0; ri < parts.Count; ri++)
+                {
+                    var (r, mesh) = parts[ri];
+                    var v = world[ri];
+                    if (v == null) { result.Add((null, null)); continue; }
+                    var mats = r.sharedMaterials;
+                    var tris = new Dictionary<Zone, List<int>>();
+                    void Put(Zone z, int a, int b, int c) { if (!tris.TryGetValue(z, out var t)) tris[z] = t = new List<int>(); t.Add(a); t.Add(b); t.Add(c); }
+                    for (int sm = 0; sm < mesh.subMeshCount; sm++)
+                    {
+                        string mn = sm < mats.Length && mats[sm] != null ? mats[sm].name : "";
+                        var baseZone = NameZone(mn, out bool cloth);
+                        var t = mesh.GetTriangles(sm);
+                        // How high and how far out this piece's upper-body triangles reach (for collar and cuffs).
+                        float topH = 0, reach = 0;
+                        if (cloth)
+                            for (int i = 0; i < t.Length; i += 3)
+                            {
+                                var c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3;
+                                float h = (c.y - minY) / H;
+                                if (h < Hip) continue;
+                                topH = Mathf.Max(topH, h);
+                                reach = Mathf.Max(reach, new Vector2(c.x - center.x, c.z - center.z).magnitude);
+                            }
+                        for (int i = 0; i < t.Length; i += 3)
+                        {
+                            var c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3;
+                            float h = (c.y - minY) / H;
+                            Zone z = baseZone;
+                            if (baseZone == Zone.Skin || baseZone == Zone.Hair || baseZone == Zone.Face) z = baseZone;
+                            else if (h < ShoeTop) z = Zone.Shoes;
+                            else if (baseZone == Zone.Accent) z = h < SockTop ? Zone.Socks : Zone.Accent;
+                            else if (h < SockTop) z = Zone.Socks;
+                            else if (baseZone == Zone.Pants) z = Zone.Pants;
+                            else if (baseZone == Zone.Light && h < Hip) z = Zone.Pants;
+                            else if (h < Hip && baseZone != Zone.Under && baseZone != Zone.Top) z = Zone.Pants;
+                            else if (baseZone == Zone.Under && hasOuter) z = Zone.Under;
+                            else
+                            {
+                                float out_ = new Vector2(c.x - center.x, c.z - center.z).magnitude;
+                                bool collar = h > topH - 0.022f;
+                                bool cuff = reach > 0.2f * H && out_ > reach - 0.035f * H;
+                                z = collar || cuff ? Zone.Under : Zone.Top;
+                            }
+                            Put(z, t[i], t[i + 1], t[i + 2]);
+                        }
+                    }
+                    var cut = Object.Instantiate(mesh);
+                    cut.name = mesh.name + " (outfit)";
+                    var zones = new List<Zone>(tris.Keys);
+                    zones.Sort();
+                    cut.subMeshCount = zones.Count;
+                    for (int k = 0; k < zones.Count; k++) cut.SetTriangles(tris[zones[k]], k, true);
+                    cut.UploadMeshData(false);
+                    result.Add((cut, zones.ToArray()));
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("Outfit cut failed for " + name + ": " + e.Message);
+                result = null;
+            }
+            cuts[name] = result;
+            return result;
+        }
+
+        /// Fallback when a mesh can't be read: color each material by its name.
+        static void DressByName(Renderer r, Dictionary<Zone, (string hex, float smooth)> colors, System.Func<Zone, Material> get)
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                var z = NameZone(mats[i].name, out bool cloth);
+                if (z == Zone.Under || z == Zone.Light) z = Zone.Top;
+                mats[i] = get(z);
+            }
+            r.sharedMaterials = mats;
         }
 
         void SetUpAnimation(GameObject model, string name)
