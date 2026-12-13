@@ -547,8 +547,39 @@ namespace PocketPet
 
         void HustlePager(RectTransform body)
         {
-            var b = Hud.Pill(body, hustlePage == 0 ? "More hustles  ›" : hustlePage == 1 ? "After dark  ›" : hustlePage == 2 ? "Empire  ›" : "‹  Back to the start", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { hustlePage = (hustlePage + 1) % 4; Hud.CloseModal(); OpenHustles(); });
-            Ui.Place((RectTransform)b.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(300, 46));
+            // A tab per kind of hustle down the left side.
+            (string name, string sub, string icon, string color)[] tabs =
+            {
+                ("Around town", "Lemonade, dog walks, car flips", "cup", "#E0A21A"),
+                ("Gigs & online", "Rides, online shop, garden", "car", "#FF6B5A"),
+                ("After dark", "Vic, your crew, turf", "lights", "#5E4B8B"),
+                ("Empire", "Kingpin, college, pharmacy", "heart", "#2FA36B"),
+            };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int page = i;
+                bool on = hustlePage == i;
+                var tab = Hud.Card("Tab", body, on ? new Color(1, 1, 1, 0.16f) : new Color(1, 1, 1, 0.05f));
+                Ui.Place(tab.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -44 - i * 126), new Vector2(250, 116));
+                var dot = Ui.Panel("Color", tab.transform, Shapes.Hex(tabs[i].color), false, 1.4f);
+                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -16), new Vector2(48, 48));
+                var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+                ic.transform.SetParent(dot.transform, false);
+                ic.sprite = Icons.Get(tabs[i].icon); ic.raycastTarget = false;
+                Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 30);
+                var tn = Ui.Label("Name", tab.transform, tabs[i].name, 24, on ? Color.white : new Color(1, 1, 1, 0.8f), true, TextAnchor.MiddleLeft);
+                Ui.Place(tn.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(74, -16), new Vector2(170, 48));
+                var ts = Ui.Label("Sub", tab.transform, tabs[i].sub, 17, Hud.Muted, false, TextAnchor.UpperLeft);
+                Ui.Place(ts.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -70), new Vector2(226, 44));
+                if (on)
+                {
+                    var bar = Ui.Panel("On", tab.transform, Shapes.Hex(tabs[i].color), false, 1f);
+                    bar.sprite = null;
+                    Ui.Place(bar.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -14), new Vector2(5, 88));
+                }
+                var btn = tab.gameObject.AddComponent<Button>();
+                btn.onClick.AddListener(() => { if (hustlePage == page) return; Sfx("ui_select_003", 0.5f); hustlePage = page; Hud.CloseModal(); OpenHustles(); });
+            }
         }
 
         void OpenGigs(RectTransform body)

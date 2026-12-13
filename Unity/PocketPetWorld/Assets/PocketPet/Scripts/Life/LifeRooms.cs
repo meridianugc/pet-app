@@ -21,7 +21,7 @@ namespace PocketPet
             for (int i = 0; i < Save.wings.Length && i < Home.Lots.Length; i++)
                 if (Save.wings[i] >= 0 && Save.wings[i] < Home.Kinds.Length) { Home.SetWing(i, Save.wings[i]); any = true; }
             if (any) Home.RebuildWalls();
-            phone.Add(new Act { Name = "Home upgrades", Minutes = 2, Prop = "phone", OnDone = l => l.OpenUpgrades() });
+            phone.Add(new Act { App = true, Name = "Home upgrades", Minutes = 2, Prop = "phone", OnDone = l => l.OpenUpgrades() });
         }
 
         // ---------- The Home upgrades app ----------
