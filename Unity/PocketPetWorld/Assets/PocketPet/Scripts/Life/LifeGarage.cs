@@ -155,7 +155,7 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = null;
             Rig.Bounds = Town.CamBounds;
-            Rig.Focus = Home.GarageSpot + Vector3.up * 0.4f; Rig.Yaw = 205; Rig.Pitch = 40; Rig.Distance = 10;
+            Rig.Focus = Home.GarageSpot + Vector3.up * 0.4f; Rig.Yaw = 15; Rig.Pitch = 52; Rig.Distance = 11;
             Rig.Snap();
         }
 

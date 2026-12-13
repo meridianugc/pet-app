@@ -350,13 +350,13 @@ namespace PocketPet
             {
                 var dot = Ui.Panel("Dot", card.transform, new Color(1, 1, 1, 0.14f), true);
                 dot.type = Image.Type.Simple;
-                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -86 - i * 34), new Vector2(24, 24));
+                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -84 - i * 30), new Vector2(24, 24));
                 var check = new GameObject("Check", typeof(RectTransform)).AddComponent<Image>();
                 check.transform.SetParent(dot.transform, false);
                 check.sprite = Icons.Get("check"); check.color = Hud.Ink; check.raycastTarget = false;
                 Ui.Place(check.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(20, 20));
                 var label = Ui.Label("Task", card.transform, "", 20, Color.white, true, TextAnchor.MiddleLeft);
-                Ui.Place(label.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(58, -84 - i * 34), new Vector2(360, 28));
+                Ui.Place(label.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(58, -82 - i * 30), new Vector2(360, 28));
                 taskRows.Add((dot, check, label));
             }
             perfLabel = Ui.Label("Perf", card.transform, "PERFORMANCE", 15, Hud.Muted, true, TextAnchor.MiddleLeft);
@@ -391,7 +391,7 @@ namespace PocketPet
                 dot.color = done ? Hud.Mint : new Color(1, 1, 1, 0.14f);
                 check.enabled = done;
             }
-            float h = 96 + n * 34;
+            float h = 94 + n * 30;
             Ui.Place(perfLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -h + 2), new Vector2(160, 22));
             Ui.Place(perfBar, new Vector2(0, 1), new Vector2(0, 1), new Vector2(168, -h + 6), new Vector2(240, 12));
             perfFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp(Save.perf / 100f, 0.05f, 1), 1);

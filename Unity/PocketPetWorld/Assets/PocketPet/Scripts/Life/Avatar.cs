@@ -221,7 +221,9 @@ namespace PocketPet
                             var c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3;
                             float h = (c.y - minY) / H;
                             Zone z = baseZone;
-                            if (baseZone == Zone.Skin || baseZone == Zone.Hair || baseZone == Zone.Face) z = baseZone;
+                            if (baseZone == Zone.Skin && h < ShoeTop) z = Zone.Shoes;     // bare feet get shoes
+                            else if (baseZone == Zone.Skin && h < SockTop) z = Zone.Socks;
+                            else if (baseZone == Zone.Skin || baseZone == Zone.Hair || baseZone == Zone.Face) z = baseZone;
                             else if (h < ShoeTop) z = Zone.Shoes;
                             else if (baseZone == Zone.Accent) z = h < SockTop ? Zone.Socks : Zone.Accent;
                             else if (h < SockTop) z = Zone.Socks;

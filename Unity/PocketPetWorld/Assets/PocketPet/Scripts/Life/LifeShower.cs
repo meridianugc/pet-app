@@ -197,7 +197,7 @@ namespace PocketPet
             Save.minute = 8 * 60;
             You.Place(homeShower.Stand, homeShower.Face);
             You.Enqueue(homeShower, homeShower.Get("Quick rinse"));
-            void Cam() { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Bounds = new Rect(-8, -14, 30, 32); Rig.Focus = new Vector3(8.0f, 1.0f, 8.8f); Rig.Yaw = 200; Rig.Pitch = 34; Rig.Distance = 5.5f; }
+            void Cam() { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Bounds = new Rect(-8, -14, 30, 32); Rig.Focus = new Vector3(8.0f, 1.0f, 8.8f); Rig.Yaw = 20; Rig.Pitch = 52; Rig.Distance = 6.5f; }
             Cam();
             yield return snap("140-shower-steam", 4f);
             float wait = 0;
