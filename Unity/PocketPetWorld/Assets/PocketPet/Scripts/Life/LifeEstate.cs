@@ -46,7 +46,7 @@ namespace PocketPet
             if (Save.estate >= 2) west.Add(("Go to the garage", true, () => { Hud.CloseModal(); ShowEstate(2); }));
             else if (Save.estate < 1) west.Add(("Buy the east lot first", false, () => { }));
             else west.Add((Save.money >= EstatePrice[2] ? "Buy it · $" + EstatePrice[2].ToString("N0") : "Needs $" + EstatePrice[2].ToString("N0"), Save.money >= EstatePrice[2], () => { Hud.CloseModal(); BuyEstate(2); }));
-            RoomCard(body, 1, 3, Save.estate >= 2 ? "Garage and pool house (yours)" : "The lot to the west",
+            RoomCard(body, 1, 3, Save.estate >= 2 ? "Garage + pool house ✓" : "The lot to the west",
                 "car", "#E59A3A",
                 "A second driveway and a garage with a workshop (tinker, build birdhouses, fix bikes), a pool house with a bar and a day bed, a hammock and lamp posts out front.\nUpkeep +$" + (EstateBills[2] - EstateBills[1]) + " a week more.", west);
 
