@@ -154,7 +154,9 @@ namespace PocketPet
     {
         public static readonly string[] Names = { "Hunger", "Energy", "Hygiene", "Bladder", "Fun", "Social" };
         // Points lost per game hour while awake.
-        static readonly float[] Decay = { 3.6f, 2.6f, 2.2f, 4.8f, 2.8f, 2.0f };
+        static readonly float[] Decay = { 1.2f, 0.9f, 0.8f, 1.6f, 1.0f, 0.7f };
+        /// Time alone never drags a need below this, so your sim never ends up starving or exhausted.
+        public const float Floor = 35;
 
         public static void Tick(LifeSave s, float hours, bool asleep)
         {
@@ -162,7 +164,8 @@ namespace PocketPet
             {
                 float rate = Decay[i];
                 if (asleep) rate *= i == (int)Need.Energy ? 0 : 0.35f;
-                s.needs[i] = Mathf.Clamp(s.needs[i] - rate * hours, 0, 100);
+                float v = s.needs[i];
+                s.needs[i] = Mathf.Clamp(Mathf.Max(Mathf.Min(v, Floor), v - rate * hours), 0, 100);
             }
         }
 

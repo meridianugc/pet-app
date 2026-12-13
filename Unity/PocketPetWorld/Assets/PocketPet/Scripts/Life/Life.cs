@@ -126,9 +126,9 @@ namespace PocketPet
             while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; }
             if (Save.day != dayBefore) NewDay();
             Needs.Tick(Save, minutes / 60f, asleep);
-            Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 2.4f, 0, 100);
-            Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 2.6f, 0, 100);
-            Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 1.2f, 0, 100);
+            Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 1.0f, 0, 100);
+            Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 1.1f, 0, 100);
+            Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 0.5f, 0, 100);
             if (!InCar) You.Tick(minutes, this);
             TownTick();
             WorkTick(minutes, minuteBefore);
@@ -289,7 +289,7 @@ namespace PocketPet
         {
             var a = job.Act;
             float h = minutes / 60f;
-            if (a.Main.HasValue) Save[a.Main.Value] += a.Gain * h;
+            if (a.Main.HasValue) Save[a.Main.Value] += a.Gain * (a.Gain > 0 ? 2f : 1f) * h;   // refills count double
             foreach (var (need, rate) in a.Also) Save[need] += rate * h;
             if (a.Trains.HasValue)
             {
