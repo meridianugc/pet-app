@@ -64,7 +64,7 @@ namespace PocketPet
             t.Stand = TowerStand; t.Face = 0;
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.4f, -0.4f); box.size = new Vector3(3.6f, 3f, 1.6f);
             t.Add(new Act { Name = "Go to work", Minutes = 1, Blocked = s => WorkBlockedAt("business", s), OnDone = l => l.EnterOffice() });
-            t.Add(new Act { Name = "Ask about jobs", Minutes = 3, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
+            t.Add(new Act { Name = "Ask about jobs", Minutes = 0, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
 
             phone.Add(new Act { App = true, Name = "Jobs and work", Minutes = 2, Prop = "phone", OnDone = l => l.OpenJobs() });
 

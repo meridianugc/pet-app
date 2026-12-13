@@ -96,7 +96,7 @@ namespace PocketPet
                 }
 
             phone.Acts.RemoveAll(a => a.Name == "Call a friend" || a.Name == "Text a friend");
-            phone.Acts.Insert(0, new Act { Name = "People", Minutes = 1, Prop = "phone", OnDone = l => l.OpenPeople() });
+            phone.Acts.Insert(0, new Act { Name = "People", Minutes = 0, Prop = "phone", OnDone = l => l.OpenPeople() });
             You.Started += j => { var t = TownieOf(j.Thing); if (t != null) StopFor(t); };
         }
 

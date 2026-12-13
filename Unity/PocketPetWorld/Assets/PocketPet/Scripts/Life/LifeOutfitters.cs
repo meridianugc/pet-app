@@ -35,20 +35,20 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 string kind = i == 0 ? "pistols" : i == 1 ? "SMGs" : i == 2 ? "shotguns" : "rifles";
-                w.St["rack" + i].Add(new Act { Name = "Look at the " + kind, Minutes = 2, Line = "Let's see what they've got.", OnDone = l => l.OpenOutfitters(0) });
+                w.St["rack" + i].Add(new Act { Name = "Look at the " + kind, Minutes = 0, Line = "Let's see what they've got.", OnDone = l => l.OpenOutfitters(0) });
             }
-            w.St["counter"].Add(new Act { Name = "Shop at the counter", Minutes = 1, OnDone = l => l.OpenOutfitters(0) });
+            w.St["counter"].Add(new Act { Name = "Shop at the counter", Minutes = 0, OnDone = l => l.OpenOutfitters(0) });
             w.St["counter"].Add(new Act { Name = "Apply for a carry permit · $" + Arms.PermitPrice, Minutes = 15, Line = "I'd like a carry permit.", Blocked = s => s.permit ? "You already have one" : s.money < Arms.PermitPrice ? "Not enough money" : null, OnDone = l => l.ApplyPermit() });
             w.Boss.Add(new Act { Name = "Ask Dusty for tips", Minutes = 5, Main = Need.Social, Gain = 25, OnDone = l => l.Toast("Dusty: \"" + l.DustyTip() + "\"") });
             w.Boss.Add(new Act { Name = "Shoot the breeze", Minutes = 20, Main = Need.Social, Gain = 90, Trains = Skill.Charisma, Xp = 15, Line = "Slow day?" });
-            w.St["armor"].Add(new Act { Name = "Try on body armor", Minutes = 3, OnDone = l => l.OpenOutfitters(1) });
-            w.St["ammo"].Add(new Act { Name = "Stock up on ammo", Minutes = 2, OnDone = l => l.OpenOutfitters(2) });
-            w.St["gear"].Add(new Act { Name = "Look at gear", Minutes = 2, OnDone = l => l.OpenOutfitters(3) });
+            w.St["armor"].Add(new Act { Name = "Try on body armor", Minutes = 0, OnDone = l => l.OpenOutfitters(1) });
+            w.St["ammo"].Add(new Act { Name = "Stock up on ammo", Minutes = 0, OnDone = l => l.OpenOutfitters(2) });
+            w.St["gear"].Add(new Act { Name = "Look at gear", Minutes = 0, OnDone = l => l.OpenOutfitters(3) });
             w.St["range"].Add(new Act { Name = "Shoot a round · $" + Arms.RangePrice, Minutes = 1, Cost = Arms.RangePrice, Line = "Eyes and ears on.", Blocked = s => rangeOn ? "You're already shooting" : null, OnDone = l => l.StartRange() });
             w.St["range"].Add(new Act { Name = "Run practice drills", Minutes = 45, Cost = 15, Trains = Skill.Aim, Xp = 60, Anim = "shoot_onehanded", Also = new[] { (Need.Fun, 20f), (Need.Energy, -6f) }, Line = "Breathe, aim, squeeze." });
             OutfittersDoorway();
             if (vicThing != null)
-                vicThing.Add(new Act { Name = "Buy a street gun", Minutes = 3, Line = "I need something without paperwork.", OnDone = l => l.OpenVicArms() });
+                vicThing.Add(new Act { Name = "Buy a street gun", Minutes = 0, Line = "I need something without paperwork.", OnDone = l => l.OpenVicArms() });
         }
 
         string DustyTip() =>

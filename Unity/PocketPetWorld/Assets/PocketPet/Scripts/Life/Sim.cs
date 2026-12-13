@@ -188,6 +188,10 @@ namespace PocketPet
         public void Tick(float minutes, Life life)
         {
             var job = Current;
+            // Look at the person you're dealing with or talking to.
+            Avatar other = null;
+            if (job != null && job.Step != Job.Phase.Walk && job.Thing != null) other = job.Thing.GetComponentInParent<Avatar>();
+            if (Look != null) Look.LookAt = other != null && other != Look ? other.transform.position + Vector3.up * 1.55f : (Vector3?)null;
             if (job == null)
             {
                 IdleTime += Time.unscaledDeltaTime;
@@ -317,6 +321,7 @@ namespace PocketPet
 
         void Turn(float yaw, float speed) => transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, yaw, 0), Time.deltaTime * speed);
 
+        float pathSpeed;           // tap-to-walk: eased, not instant
         Vector3 velocity;          // stick walking: eased, so starts and stops feel weighty
         float moveSpeed;           // how fast you're going right now (m/s)
 
@@ -387,16 +392,28 @@ namespace PocketPet
             else if (path.Count > 0)
             {
                 velocity = Vector3.zero;
-                float speed = Run ? 3.6f : 1.7f;
+                float top = Run ? 3.6f : 1.7f;
                 var target = path[0];
                 var d = target - transform.position; d.y = 0;
-                float move = speed * dt;
+                // Ease into a walk and slow down for the last stretch, like a person arriving.
+                float left = d.magnitude;
+                for (int i = 1; i < path.Count && left < 3; i++) left += Flat(path[i] - path[i - 1]).magnitude;
+                float want = Mathf.Min(top, Mathf.Max(0.55f, left * 2.0f));
+                pathSpeed = Mathf.MoveTowards(pathSpeed, want, dt * (want > pathSpeed ? 5.5f : 9f));
+                float move = pathSpeed * dt;
                 if (d.magnitude <= move) { transform.position = new Vector3(target.x, 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
-                if (d.sqrMagnitude > 0.0001f) Turn(Quaternion.LookRotation(d).eulerAngles.y, 7);
-                moveSpeed = speed;
+                // Start turning into the next leg just before the corner, so turns are curves.
+                var face = d.normalized;
+                if (path.Count > 1 && d.magnitude < 0.7f)
+                {
+                    var next = Flat(path[1] - path[0]).normalized;
+                    face = Vector3.Slerp(face, next, 1 - d.magnitude / 0.7f);
+                }
+                if (face.sqrMagnitude > 0.0001f) Turn(Quaternion.LookRotation(face).eulerAngles.y, 8);
+                moveSpeed = pathSpeed;
             }
-            else { velocity = Vector3.zero; moveSpeed = 0; if (AimYaw.HasValue && Current == null) Turn(AimYaw.Value, 14); }
+            else { velocity = Vector3.zero; moveSpeed = 0; pathSpeed = 0; if (AimYaw.HasValue && Current == null) Turn(AimYaw.Value, 14); }
             // Stay in the walk cycle through one-frame pauses (waypoints, wall slides), so the
             // clip doesn't snap back to its first frame and jerk the body sideways.
             if (step.sqrMagnitude > 0.000001f) stillFor = 0; else stillFor += dt;

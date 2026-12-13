@@ -17,7 +17,11 @@ namespace PocketPet
             ("Shrooms", 60, 140, "#C98F5E"),
             ("Molly", 90, 220, "#8E6CDE"),
             ("Pills", 70, 170, "#4FA3FF"),
+            ("Cocaine", 180, 420, "#8FA3BF"),
+            ("Heroin", 220, 520, "#B5654A"),
         };
+        /// Pills, cocaine and heroin open up once you've got a crew.
+        bool GoodLocked(int g) => g >= 3 && DealRank < 1;
         static readonly Vector3 VicAt = new Vector3(-72f, 0, -101f);
         static readonly string[] BuyerNames = { "Jax", "Remy", "Kit", "Dee", "Zane", "Lou", "Mags", "Sly", "Bo", "Nico" };
 
@@ -63,7 +67,7 @@ namespace PocketPet
             vicThing = vic.gameObject.AddComponent<Thing>();
             vicThing.Id = "vic"; vicThing.Title = "Vic";
             vicThing.Stand = VicAt + new Vector3(0.2f, 0, 1.4f); vicThing.Face = 180;   // in the open, not against the shed wall
-            vicThing.Add(new Act { Name = "Buy stock", Minutes = 5, Line = "What have you got?", OnDone = l => l.OpenVic() });
+            vicThing.Add(new Act { Name = "Buy stock", Minutes = 0, Line = "What have you got?", OnDone = l => l.OpenVic() });
             vicThing.Add(new Act { Name = "Ask Vic for advice", Minutes = 5, Main = Need.Social, Gain = 20, OnDone = l => l.Toast("Vic: \"" + l.VicAdvice() + "\"") });
             vic.gameObject.SetActive(false);
             Town.Pins.Add((new Vector2(VicAt.x, VicAt.z), Shapes.Hex("#5E4B8B"), "Old shed"));
@@ -73,7 +77,7 @@ namespace PocketPet
             Save.heat >= 70 ? "The cops are watching you. Lay low for a few days." :
             Save.heat >= 40 ? "Don't get greedy. Space out your deals." :
             Save.dealSales == 0 ? "Buyers text after 8. Meet them, hand it over, walk away. Keep it quiet." :
-            "Molly pays best, but it draws the most heat.";
+            DealRank >= 1 ? "Cocaine and heroin pay the most. They also bring the most heat." : "Molly pays best, but it draws the most heat.";
 
         void NightTick(float minutes)
         {
@@ -81,6 +85,8 @@ namespace PocketPet
             if (vic != null && vic.gameObject.activeSelf != (out_ && Save.dealOn)) vic.gameObject.SetActive(out_ && Save.dealOn);
             CrewTick(out_);
             EmpireTick();
+            StashTick();
+            DoorTick(minutes, out_);
             if (vicLamp != null) vicLamp.intensity = darkness > 0.3f ? 1.4f + Mathf.Sin(Time.time * 23) * 0.25f * (UnityEngine.Random.value > 0.92f ? 1 : 0) : 0;
             if (!Save.dealOn) return;
             if (buyer != null && (Now > buyerUntil || !out_))
@@ -124,6 +130,7 @@ namespace PocketPet
             Sfx("ui_confirmation_002", 0.4f);
             string place = RideSpots[buyerSpot].name;
             Notify("buyer", who, "\"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + place + ".\"  $" + buyerPay, "Take me there", () => SetWaypoint(at, who + " at " + place), 5, () => buyer != null, ClearBuyer);
+            SetAlt("buyer", "Come over", () => InviteBuyer(who));
         }
 
         void ShowNightGoal(Vector3? at)
@@ -182,27 +189,28 @@ namespace PocketPet
         void NightNewDay()
         {
             Save.heat = Mathf.Max(0, Save.heat - 12);
+            Save.homeHeat = Mathf.Max(0, Save.homeHeat - 15);
             CrewNewDay();
             EmpireNewDay();
         }
 
         void OpenVic()
         {
-            Hud.OpenModal("Vic", new Vector2(1100, 620), out var body);
+            Hud.OpenModal("Vic", new Vector2(1340, 620), out var body);
             var head = Ui.Label("Head", body, "\"Cash only. Don't make me regret this.\"   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100   ·   Dirty cash $" + Save.dirty.ToString("N0"), 23, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1000, 32));
             for (int g = 0; g < Goods.Length; g++)
             {
                 var (name, buy, sell, color) = Goods[g];
-                float w = (1060 - 16 * (Goods.Length - 1)) / (float)Goods.Length, x = g * (w + 16);
-                bool locked = g == 3 && DealRank < 1;
+                float w = (1290 - 14 * (Goods.Length - 1)) / (float)Goods.Length, x = g * (w + 14);
+                bool locked = GoodLocked(g);
                 var card = Hud.Card(name, body, new Color(1, 1, 1, 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, -48), new Vector2(w, 420));
                 var band = Ui.Panel("Band", card.transform, Shapes.Hex(color), false, 1.6f);
                 Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(w - 24, 90));
-                var title = Ui.Label("Name", band.transform, name, 34, Color.white, true);
+                var title = Ui.Label("Name", band.transform, name, 30, Color.white, true);
                 Ui.Stretch(title.rectTransform);
-                var info = Ui.Label("Info", card.transform, locked ? "Vic: \"Move " + CrewAt + " bags and I'll hook you up with pills.\"" : "$" + buy + " a bag\nBuyers pay ~$" + sell + "\nYou have " + Save.dealStock[g] + (g == 2 ? "\nMost heat" : g == 0 ? "\nLeast heat" : g == 3 ? "\nSteady buyers" : ""), 22, Hud.Muted, false, TextAnchor.UpperLeft);
+                var info = Ui.Label("Info", card.transform, locked ? "Vic: \"Move " + CrewAt + " bags and I'll open up the good stuff.\"" : "$" + buy + " a bag\nBuyers pay ~$" + sell + "\nYou have " + Save.dealStock[g] + (g == 5 ? "\nTop money\nMost heat" : g == 4 ? "\nBig money\nHigh heat" : g == 2 ? "\nGood money" : g == 0 ? "\nLeast heat" : g == 3 ? "\nSteady buyers" : ""), 22, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -120), new Vector2(w - 30, 150));
                 int k = g;
                 foreach (var (qty, y) in new[] { (1, 88), (5, 16) })
@@ -227,7 +235,7 @@ namespace PocketPet
         {
             string lines = !Save.dealOn
                 ? "Risky money after dark. Buy from Vic behind the old shed in Maple Park, then meet buyers who text you. The more you deal, the more heat you draw from Maple Police."
-                : RankNames[DealRank] + "  ·  stock " + Save.dealStock[0] + " weed, " + Save.dealStock[1] + " shrooms, " + Save.dealStock[2] + " molly, " + Save.dealStock[3] + " pills\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  heat " + Mathf.RoundToInt(Save.heat) + "/100  ·  " + Save.dealSales + " sold" + (Save.busts > 0 ? "  ·  busted " + Save.busts + "x" : "") + "\nVic is out 8 PM to 3 AM. Maple Outfitters is open to you.";
+                : RankNames[DealRank] + "  ·  " + StockLine() + "\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  heat " + Mathf.RoundToInt(Save.heat) + "/100  ·  " + Save.dealSales + " sold" + (Save.busts > 0 ? "  ·  busted " + Save.busts + "x" : "") + "\nVic is out 8 PM to 3 AM. Maple Outfitters is open to you.";
             var buttons = new List<(string, bool, Action)>();
             if (!Save.dealOn) buttons.Add(("Get Vic's number", true, () => { Save.dealOn = true; Hud.CloseModal(); Toast("Vic: \"Old shed, south end of the park. After 8. And tell Dusty at Maple Outfitters I sent you. You'll want protection.\""); }));
             else
@@ -255,7 +263,7 @@ namespace PocketPet
             OpenVic();
             yield return snap("77-vic-stock", 1.2f);
             Hud.CloseModal();
-            Save.dealStock = new[] { 3, 2, 1, 0 };
+            Save.dealStock = new[] { 3, 2, 1, 0, 0, 0 };
             NewBuyer();
             var at = RideSpots[buyerSpot].at;
             You.Place(buyerThing.Stand, 270);

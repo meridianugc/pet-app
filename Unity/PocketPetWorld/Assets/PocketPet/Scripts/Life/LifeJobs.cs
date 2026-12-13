@@ -112,7 +112,7 @@ namespace PocketPet
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, -0.3f); box.size = new Vector3(2.4f, 2.7f, 1.2f);
             string id = c.Id;
             t.Add(new Act { Name = "Go to work", Minutes = 1, Blocked = s => WorkBlockedAt(id, s), OnDone = l => l.EnterOffice() });
-            t.Add(new Act { Name = "Ask about jobs", Minutes = 3, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
+            t.Add(new Act { Name = "Ask about jobs", Minutes = 0, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
             Town.Pins.Add((new Vector2(c.DoorX, north ? -50.5f : -73.5f), Shapes.Hex(c.Color), c.Short));
         }
 

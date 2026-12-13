@@ -80,7 +80,8 @@ namespace PocketPet
         public bool dealOn;
         public float heat;
         public int dealSales, busts;
-        public int[] dealStock = new int[4];
+        public int[] dealStock = new int[6];
+        public float homeHeat;
         // The crew: dirty cash waiting to be cleaned, runners, claimed blocks, and a rival move.
         public int dirty, runners, laundered, crewSold;
         public int[] turf = new int[6];
@@ -125,7 +126,7 @@ namespace PocketPet
                         if (s.bedCrop == null || s.bedCrop.Length < 4) s.bedCrop = new[] { -1, -1, -1, -1 };
                         if (s.bedGrowth == null || s.bedGrowth.Length < 4) s.bedGrowth = new float[4];
                         if (s.bedWatered == null || s.bedWatered.Length < 4) s.bedWatered = new[] { -1, -1, -1, -1 };
-                        if (s.dealStock == null || s.dealStock.Length < 4) { var d = new int[4]; if (s.dealStock != null) Array.Copy(s.dealStock, d, s.dealStock.Length); s.dealStock = d; }
+                        if (s.dealStock == null || s.dealStock.Length < 6) { var d = new int[6]; if (s.dealStock != null) Array.Copy(s.dealStock, d, s.dealStock.Length); s.dealStock = d; }
                         if (s.turf == null || s.turf.Length < 6) s.turf = new int[6];
                         if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();

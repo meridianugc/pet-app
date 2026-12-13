@@ -16,7 +16,8 @@ namespace PocketPet
         class Msg
         {
             public string Key, From, Text, Time, Action;
-            public Action OnAction, OnDecline;
+            public Action OnAction, OnDecline, OnAlt;
+            public string Alt;
             public Func<bool> Live;
             public bool Read;
         }
@@ -79,7 +80,7 @@ namespace PocketPet
                 ("up", "Social", "#E05A8A", () => PhoneDo("Scroll social media"), 0),
                 ("cup", "Food", "#E5484D", () => PhoneDo("Order pizza"), 0),
                 ("shirt", "Style", "#B05CC8", () => { Hud.CloseModal(); EditCharacter(); }, 0),
-                ("skills", "Skills", "#4F7CC7", () => { Hud.CloseModal(); Hud.ShowSkills(); }, 0),
+                Save.dealOn ? ("stash", "Stash", "#5E4B8B", (Action)(() => OpenStash()), Stock() <= 3 ? 1 : 0) : ("skills", "Skills", "#4F7CC7", (Action)(() => { Hud.CloseModal(); Hud.ShowSkills(); }), 0),
             };
             for (int i = 0; i < apps.Length; i++)
             {
@@ -146,6 +147,13 @@ namespace PocketPet
             Hud.SetPhoneBadge(Unread);
         }
 
+        /// Adds a second choice (like "Come over") to the newest text with this key.
+        void SetAlt(string key, string label, Action onAlt)
+        {
+            var m = inbox.Find(x => x.Key == key);
+            if (m != null) { m.Alt = label; m.OnAlt = onAlt; }
+        }
+
         public void OpenMessages()
         {
             var card = Hud.OpenModal("Messages", new Vector2(560, 790), out var body);
@@ -183,9 +191,25 @@ namespace PocketPet
                 if (acts)
                 {
                     var m = msg;
+                    if (m.OnAlt != null)
+                    {
+                        // Three choices: go there, have them come to you, or pass.
+                        var labels = new[] { m.Action, m.Alt, "Not tonight" };
+                        var fills = new[] { Hud.Mint, Hud.Gold, new Color(1, 1, 1, 0.12f) };
+                        var inks = new[] { Hud.Ink, Hud.Ink, Color.white };
+                        var acts3 = new Action[] { () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAction?.Invoke(); }, () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); inbox.Remove(m); m.OnAlt(); }, () => { Hud.CloseModal(); m.OnDecline?.Invoke(); inbox.Remove(m); } };
+                        for (int b = 0; b < 3; b++)
+                        {
+                            var pb = Hud.Pill(c.transform, labels[b], fills[b], inks[b], 19, acts3[b]);
+                            Ui.Place((RectTransform)pb.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14 + b * 156, 14), new Vector2(150, 70));
+                        }
+                    }
+                    else
+                    {
                     var go = Hud.Pill(c.transform, m.Action, Hud.Mint, Hud.Ink, 21, () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAction?.Invoke(); });
                     Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(m.OnDecline != null ? 268 : 464, 70));
-                    if (m.OnDecline != null)
+                    }
+                    if (m.OnDecline != null && m.OnAlt == null)
                     {
                         var no = Hud.Pill(c.transform, "Not tonight", new Color(1, 1, 1, 0.12f), Color.white, 21, () => { Hud.CloseModal(); m.OnDecline(); inbox.Remove(m); });
                         Ui.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(182, 70));
