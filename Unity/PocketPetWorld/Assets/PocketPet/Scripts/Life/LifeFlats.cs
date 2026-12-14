@@ -279,7 +279,7 @@ namespace PocketPet
             Save.minute = 16 * 60;
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
             Rig.Bounds = Town.CamBounds;
-            Rig.Focus = new Vector3(520, 0, -150); Rig.Yaw = 200; Rig.Pitch = 34; Rig.Distance = 95;
+            Rig.Focus = new Vector3(500, 0, -120); Rig.Yaw = 210; Rig.Pitch = 30; Rig.Distance = 48;
             Rig.Snap();
             lodClock = 0;
             yield return snap("178-city-aerial", 3.0f);
