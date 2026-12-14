@@ -80,6 +80,7 @@ namespace PocketPet
             SetUpGunRoom();
             SetUpStreetSales();
             SetUpFlats();
+            SetUpPolice();
             SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
@@ -763,6 +764,7 @@ namespace PocketPet
             yield return StreetShots((n, w) => Snap(n, w));
             yield return FlatsShots((n, w) => Snap(n, w));
             yield return CityShots((n, w) => Snap(n, w));
+            yield return PoliceShots((n, w) => Snap(n, w));
             yield return SecretShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
