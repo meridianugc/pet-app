@@ -78,6 +78,7 @@ namespace PocketPet
             SetUpWillow();
             SetUpGarage();
             SetUpStreetSales();
+            SetUpFlats();
             SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
@@ -377,7 +378,7 @@ namespace PocketPet
         }
 
         public void Toast(string text, bool bad = false) => Hud.Toast(text, bad);
-        public void Say(string text) => Hud.Say(text);
+        public void Say(string text) { Hud.Say(text); Voice.Say(text, Save.body != null && Save.body.Contains("Female"), 0, 1.0f, 1f, 0.9f); }
 
         void Autonomy()
         {
@@ -759,6 +760,7 @@ namespace PocketPet
             yield return PhoneShots((n, w) => Snap(n, w));
             yield return StashShots((n, w) => Snap(n, w));
             yield return StreetShots((n, w) => Snap(n, w));
+            yield return FlatsShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

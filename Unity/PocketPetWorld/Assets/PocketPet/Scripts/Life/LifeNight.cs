@@ -89,6 +89,7 @@ namespace PocketPet
             EmpireTick();
             StashTick();
             DoorTick(minutes, out_);
+            FlatsTick(out_);
             if (vicLamp != null) vicLamp.intensity = darkness > 0.3f ? 1.4f + Mathf.Sin(Time.time * 23) * 0.25f * (UnityEngine.Random.value > 0.92f ? 1 : 0) : 0;
             if (!out_ && Save.openShop) { Save.openShop = false; Toast("Shop's closed for the night."); }
             if (!Save.dealOn) return;
@@ -97,13 +98,17 @@ namespace PocketPet
                 Toast(BuyerNames[buyerSpot % BuyerNames.Length] + " stopped waiting and left.");
                 ClearBuyer();
             }
+            if (buyer != null && !buyerGreeted && (buyer.transform.position - You.transform.position).magnitude < 4) { buyerGreeted = true; NpcLine(buyer, Lines.BuyerHello()); }
             if (buyer != null || !out_ || Stock() == 0 || Inside) return;
+            buyerGreeted = false;
             textClock += Time.deltaTime;   // seconds of play (fast-forward speeds it up)
             if (textClock < textNext) return;
             textClock = 0;
             textNext = Save.openShop ? UnityEngine.Random.Range(18f, 40f) : UnityEngine.Random.Range(70f, 150f);
             NewBuyer();
         }
+
+        bool buyerGreeted;
 
         int Stock() { int n = 0; foreach (var s in Save.dealStock) n += s; return n; }
 
@@ -164,6 +169,7 @@ namespace PocketPet
             Save.dealSales += buyerQty;
             Save.lastDealDay = Save.day;
             DirtyEarn(buyerPay);
+            NpcLine(buyer, Lines.BuyerThanks());
             Toast("Deal done. +$" + buyerPay + " dirty cash   Heat " + Mathf.RoundToInt(Save.heat) + "/100", Save.heat >= 60);
             if (Save.heat >= 60) Hud.Say("I should lay low for a while...", Hud.Coral, 4);
             ClearBuyer();
@@ -177,7 +183,7 @@ namespace PocketPet
         bool Grace => Save.graceNight == NightId;
 
         /// The chance a street deal turns into a bust right now. Shown before every deal.
-        float BustRisk() => Grace ? 0 : Mathf.Clamp01((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0));
+        float BustRisk() => Grace ? 0 : Mathf.Clamp01((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0) + (InFlats ? 0.08f : 0));
 
         void Busted()
         {
@@ -199,7 +205,9 @@ namespace PocketPet
             }
             Sfx("ui_error_004", 0.8f);
             Buzz();
-            Hud.Say("\"Maple Police! Don't move!\"", Hud.Coral, 3);
+            string copLine = Lines.Cop();
+            Hud.Say("\"" + copLine + "\"", Hud.Coral, 3);
+            Voice.Say(copLine, false, 3, 0.85f, 1.05f, 1f, true);
             Toast("Cops! RUN and break their line of sight, or duck inside somewhere. Tap yourself to ditch the stash. If they grab you, you're cuffed.", true);
         }
 

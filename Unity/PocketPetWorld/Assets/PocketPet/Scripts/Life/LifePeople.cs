@@ -417,6 +417,7 @@ namespace PocketPet
         {
             if (string.IsNullOrEmpty(text)) return;
             Hud.Reply(() => t.Head + Vector3.up * 0.2f, text);
+            if (t.Look != null) Voice.Of(t.Look, text, MePos, true);
             replyFrom = t; replyClock = 4;
         }
 

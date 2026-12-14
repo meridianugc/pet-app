@@ -34,6 +34,7 @@ namespace PocketPet.EditorTools
             project.SetBuildProperty(framework, "ENABLE_BITCODE", "NO");
             // Local reminders (Plugins/iOS/PocketPetNotify.mm).
             project.AddFrameworkToProject(framework, "UserNotifications.framework", false);
+            project.AddFrameworkToProject(framework, "AVFoundation.framework", false);   // spoken lines (PocketPetSpeak.mm)
             AddWidget(project, path);
             project.WriteToFile(projectPath);
 

@@ -64,7 +64,7 @@ namespace PocketPet
             if (outcome == 1)
             {
                 Save.heat = Mathf.Min(100, Save.heat + 1);
-                Toast("\"" + NoLines[UnityEngine.Random.Range(0, NoLines.Length)] + "\"");
+                NpcLine(who, Lines.StreetNo());
                 return;
             }
             if (outcome == 2)
@@ -73,7 +73,8 @@ namespace PocketPet
                 if (!Grace && Save.heat >= 50 && UnityEngine.Random.value < 0.35f) { Busted(); return; }
                 Save.heat = Mathf.Min(100, Save.heat + 14);
                 Sfx("ui_error_004", 0.5f);
-                Toast("\"I'm calling the cops on you!\" They pull out a phone.  Heat " + Mathf.RoundToInt(Save.heat) + "/100", true);
+                NpcLine(who, "I'm calling the cops on you!");
+                Toast("They pull out a phone.  Heat " + Mathf.RoundToInt(Save.heat) + "/100", true);
                 Hud.Say("Time to get out of here.", Hud.Coral, 3);
                 return;
             }
@@ -84,7 +85,9 @@ namespace PocketPet
             int pay = qty * Mathf.RoundToInt(Goods[good].sell * UnityEngine.Random.Range(0.95f, 1.2f));
             pitchUntil = Time.time + 30;
             Hud.OpenModal("Passer-by", new Vector2(820, 400), out var body);
-            var text = Ui.Label("Text", body, "\"" + YesLines[UnityEngine.Random.Range(0, YesLines.Length)] + "\"\n\nThey want " + qty + " " + Goods[good].name.ToLower() + " for $" + pay + "." + (night ? "" : "\nIt's broad daylight, so this draws extra heat."), 25, Color.white, false, TextAnchor.UpperLeft);
+            string yesLine = Lines.StreetYes();
+            NpcLine(who, yesLine);
+            var text = Ui.Label("Text", body, "\"" + yesLine + "\"\n\nThey want " + qty + " " + Goods[good].name.ToLower() + " for $" + pay + "." + (night ? "" : "\nIt's broad daylight, so this draws extra heat."), 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var sell = Hud.Pill(body, "Sell · $" + pay, Hud.Mint, Hud.Ink, 24, () =>
             {

@@ -259,6 +259,7 @@ namespace PocketPet
             Save.dealSales += doorQty;
             Save.lastDealDay = Save.day;
             DirtyEarn(doorPay);
+            NpcLine(doorBuyer, Lines.BuyerThanks());
             Toast("Sold at the door. +$" + doorPay + " dirty cash   Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100", Save.homeHeat >= 60);
             if (Save.homeHeat >= 60) Hud.Say("The neighbors are starting to notice...", Hud.Coral, 4);
             ClearDoorBuyer();
