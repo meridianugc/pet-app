@@ -77,6 +77,7 @@ namespace PocketPet
             SetUpCombat();
             SetUpWillow();
             SetUpGarage();
+            SetUpGunRoom();
             SetUpStreetSales();
             SetUpFlats();
             SetUpPhoneApps();
@@ -761,6 +762,7 @@ namespace PocketPet
             yield return StashShots((n, w) => Snap(n, w));
             yield return StreetShots((n, w) => Snap(n, w));
             yield return FlatsShots((n, w) => Snap(n, w));
+            yield return SecretShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

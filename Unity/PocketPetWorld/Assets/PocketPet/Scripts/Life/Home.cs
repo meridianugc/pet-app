@@ -344,6 +344,7 @@ namespace PocketPet
             var books = Put(new[] { "bookcaseOpen", "bookcaseClosedWide" }, V(0.3f, 0, 3.6f), 90, V(0.5f, 2.0f, 1.0f), true, null, walnut);
             var tBooks = MakeThing(books, "bookcase", "Bookcase", V(0.3f, 0, 3.6f), 90, 0.5f);
             tBooks.Stand = V(1.2f, 0, 3.4f); tBooks.Face = 270;
+            Bookcase = tBooks; BookcaseModel = books.transform;
             tBooks.Add(new Act { Name = "Read a novel", Minutes = 60, Main = Need.Fun, Gain = 14, Trains = Skill.Creativity, Xp = 30, Prop = "book", Anim = "idle", Line = "Just one more chapter." });
             tBooks.Add(new Act { Name = "Study cookbooks", Minutes = 60, Trains = Skill.Cooking, Xp = 40, Prop = "book", Also = new[] { (Need.Fun, -2f) } });
             tBooks.Add(new Act { Name = "Read a business book", Minutes = 60, Trains = Skill.Business, Xp = 40, Prop = "book", Also = new[] { (Need.Fun, -3f) }, Line = "Buy low, sell high..." });

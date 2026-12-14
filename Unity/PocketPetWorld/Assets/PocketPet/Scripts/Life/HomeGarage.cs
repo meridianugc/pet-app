@@ -13,6 +13,9 @@ namespace PocketPet
         public Transform GarageDoor { get; private set; }
         public Transform GarageLift { get; private set; }
         public Thing GaragePanel { get; private set; }
+        /// The living room bookcase (it hides the door to the secret room).
+        public Thing Bookcase { get; private set; }
+        public Transform BookcaseModel { get; private set; }
         Light garageBeacon;
         Transform garageRoot;
 

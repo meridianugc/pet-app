@@ -31,11 +31,16 @@ namespace PocketPet
             Hud.OpenModal("Oakline Builders", new Vector2(1300, 690), out var body);
             int built = RoomsBuilt;
             var sum = Ui.Label("Sum", body, built == 0 ? "Add a room to your home. Each new room costs more than the last." : built + " of 4 rooms added  ·  next room $" + NextRoomPrice.ToString("N0"), 22, Hud.Gold, true, TextAnchor.UpperLeft);
-            Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(960, 30));
+            Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(680, 30));
             var realty = Hud.Pill(body, "Bigger house  ›", Hud.Gold, Hud.Ink, 20, () => { Hud.CloseModal(); OpenRealty(); });
             Ui.Place((RectTransform)realty.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(220, 46));
             var garage = Hud.Pill(body, "Garage  ›", new Color(1, 1, 1, 0.14f), Color.white, 20, () => { Hud.CloseModal(); OpenGarageShop(); });
             Ui.Place((RectTransform)garage.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-232, 6), new Vector2(170, 46));
+            if (Save.dealOn)
+            {
+                var secret = Hud.Pill(body, "Secret room  ›", Shapes.Hex("#8B2E2E"), Color.white, 20, () => { Hud.CloseModal(); OpenSecretRoomShop(); });
+                Ui.Place((RectTransform)secret.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-414, 6), new Vector2(200, 46));
+            }
             for (int i = 0; i < Home.Lots.Length; i++)
             {
                 int lot = i;

@@ -108,6 +108,10 @@ namespace PocketPet
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;
         public bool permit;
+        // The secret room behind the bookcase.
+        public bool gunRoom;
+        public int[] safeStock = new int[6];
+        public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1;
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -123,6 +127,7 @@ namespace PocketPet
                         if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
+                        if (s.safeStock == null || s.safeStock.Length < 6) s.safeStock = new int[6];
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];
                         if (s.bedCrop == null || s.bedCrop.Length < 4) s.bedCrop = new[] { -1, -1, -1, -1 };
