@@ -413,16 +413,16 @@ namespace PocketPet
             Save.minute = 15 * 60;
             You.Place(Town.HQGate + new Vector3(6, 0, 3), 180);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
-            Rig.Focus = Town.HQDoor + new Vector3(0, 2, 8); Rig.Yaw = 200; Rig.Pitch = 26; Rig.Distance = 34;
+            Rig.Focus = Town.HQDoor + new Vector3(0, 2, 6); Rig.Yaw = 180; Rig.Pitch = 42; Rig.Distance = 30;
             Rig.Snap();
             yield return snap("182-police-hq", 3.0f);
             // Helicopter at night.
             Save.minute = 22 * 60 + 30;
             Save.wanted = 4;
-            You.Place(new Vector3(478, 0, -103.5f), 90);
+            You.Place(new Vector3(560, 0, -136), 90);
             HeliTick(0.016f, true);
-            heli.position = You.transform.position + new Vector3(10, 24, 10);
-            Rig.Focus = You.transform.position + Vector3.up * 8; Rig.Yaw = 230; Rig.Pitch = 18; Rig.Distance = 30;
+            heli.position = You.transform.position + new Vector3(6, 18, 6);
+            Rig.Focus = You.transform.position + Vector3.up * 8; Rig.Yaw = 225; Rig.Pitch = 40; Rig.Distance = 30;
             Rig.Snap();
             yield return snap("183-helicopter", 2.0f);
             Save.wanted = 0; ClearFoes(); ClearCruisers();
