@@ -25,7 +25,7 @@ namespace PocketPet
             if (x > Area.xMax - 60) fall *= Mathf.SmoothStep(0, 1, Mathf.Clamp01((lane - 6) / 14f));
             // Long ridges running across the wind, wobbling along their length.
             float u = x * 0.8f + z * 0.6f, w = -x * 0.6f + z * 0.8f;
-            float big = Ridge(u / 36f + 0.35f * Mathf.Sin(w / 41f)) * (3.4f + 1.5f * Mathf.Sin(w / 57f + 1.3f));
+            float big = Ridge(u / 36f + 0.35f * Mathf.Sin(w / 41f)) * (4.6f + 2.0f * Mathf.Sin(w / 57f + 1.3f));
             float small = Ridge(u / 15f + 0.6f * Mathf.Sin(w / 23f + 2f)) * 0.9f;
             float swell = (Mathf.Sin(x / 47f) * Mathf.Cos(z / 39f) + 1) * 1.1f;
             return 0.03f + fall * (big + small + swell);
@@ -49,10 +49,10 @@ namespace PocketPet
                     // Wind ripples plus grain.
                     float ripple = Mathf.Sin((x + Mathf.Sin(y * 0.09f) * 6) * 0.42f) * 0.035f;
                     float n = 0.93f + ripple + (float)rng.NextDouble() * 0.05f + Mathf.PerlinNoise(x * 0.03f, y * 0.03f) * 0.05f;
-                    tex.SetPixel(x, y, new Color(n, n * 0.86f, n * 0.66f, 1));
+                    tex.SetPixel(x, y, new Color(n * 0.9f, n * 0.76f, n * 0.56f, 1));
                 }
             tex.Apply(true);
-            var m = Shapes.Mat(Shapes.Hex("#E9C98F"), 0.08f);
+            var m = Shapes.Mat(Shapes.Hex("#FFF4E6"), 0.05f);
             m.mainTexture = tex;
             if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
             m.mainTextureScale = Vector2.one;

@@ -681,6 +681,7 @@ namespace PocketPet
         public string District(Vector3 p)
         {
             if (CityArea.Contains(new Vector2(p.x, p.z))) return "Maple City";
+            if (p.x < Dunes.Area.xMax + 40 && p.x < LoopW - 10) return p.x < Dunes.Area.xMax ? "Sandline Dunes" : "Dune Road";
             if (Mathf.Abs(p.z - LoopN) < 10 || Mathf.Abs(p.z - LoopS) < 10 || Mathf.Abs(p.x - LoopW) < 10 || Mathf.Abs(p.x - LoopE) < 10) return "Loop 1";
             if (Mathf.Abs(p.x - HighwayX) < 9) return "Route 9";
             if (p.x > HighwayX + 7 && p.z < -100) return "The Flats";

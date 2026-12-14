@@ -196,7 +196,7 @@ namespace PocketPet
             Cam(Dunes.Rentals + new Vector3(0, 0, -16), 20, 26, 26);
             yield return snap("203-dunes-rentals", 3.0f);
             // Over the dunes.
-            Cam(new Vector3(-330, 4, -200), 250, 24, 60);
+            Cam(new Vector3(-330, 4, -200), 250, 20, 42);
             yield return snap("204-dunes-wide", 2.5f);
             // Riding the side-by-side over the sand.
             if (rentals.Count > 0)
@@ -205,13 +205,15 @@ namespace PocketPet
                 var c = MyCar;
                 c.transform.SetPositionAndRotation(new Vector3(-300, Dunes.H(-300, -240), -240), Quaternion.Euler(0, 300, 0));
                 Rig.Snap();
-                for (float t = 0; t < 2.5f; t += Time.deltaTime) { c.Throttle = 1; yield return null; }
+                Dash.ShotGas = 1; Dash.ShotSteer = 0;
+                for (float t = 0; t < 2.5f; t += Time.deltaTime) yield return null;
                 yield return snap("205-dunes-ride", 0.3f);
-                for (float t = 0; t < 2.5f; t += Time.deltaTime) { c.Throttle = 1; c.Steer = 0.3f; if (c.Airborne) break; yield return null; }
+                Dash.ShotSteer = 0.15f;
+                for (float t = 0; t < 4f; t += Time.deltaTime) { if (c.Airborne && c.AirTime > 0.15f) break; yield return null; }
                 yield return snap("206-dunes-air", 0.1f);
-                c.Throttle = 0; c.Steer = 0; c.Brake = 1;
-                for (float t = 0; t < 2f && Mathf.Abs(c.Speed) > 1; t += Time.deltaTime) yield return null;
-                c.Brake = 0; c.Stop();
+                Dash.ShotGas = 0; Dash.ShotSteer = 0;
+                for (float t = 0; t < 3f && Mathf.Abs(c.Speed) > 1; t += Time.deltaTime) yield return null;
+                c.Stop(); Dash.ShotGas = -1;
                 ExitCar();
                 yield return snap("207-dunes-on-foot", 2.0f);
             }
