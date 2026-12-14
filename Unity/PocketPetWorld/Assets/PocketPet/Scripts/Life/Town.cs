@@ -108,7 +108,8 @@ namespace PocketPet
                     bool between = Nodes.Exists(o => o != n && o != m && (sameH ? o.H == n.H && Mathf.Min(n.P.x, m.P.x) < o.P.x && o.P.x < Mathf.Max(n.P.x, m.P.x) : o.V == n.V && Mathf.Min(n.P.z, m.P.z) < o.P.z && o.P.z < Mathf.Max(n.P.z, m.P.z)));
                     if (!between) n.Links.Add(m.Index);
                 }
-            foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3; n.Offset = n.Index * 3.7f; }
+            // Loop 1 has no stoplights: traffic flows through its exits.
+            foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = n.Index * 3.7f; }
 
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
