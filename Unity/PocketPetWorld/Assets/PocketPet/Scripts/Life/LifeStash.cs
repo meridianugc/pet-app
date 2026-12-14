@@ -92,7 +92,7 @@ namespace PocketPet
             // Running low: a soft coral pulse around the strip.
             int total = Stock();
             float a = total <= 3 && NightOut((int)Save.minute) ? 0.35f + Mathf.Sin(Time.unscaledTime * 4) * 0.3f : 0;
-            stashGlow.color = new Color(0.95f, 0.42f, 0.38f, Mathf.Max(0, a));
+            stashGlow.color = Save.openShop && a <= 0 ? new Color(0.95f, 0.75f, 0.25f, 0.55f) : new Color(0.95f, 0.42f, 0.38f, Mathf.Max(0, a));
         }
 
         // ---------- The Stash app ----------
@@ -107,7 +107,7 @@ namespace PocketPet
                 var (name, buy, sell, color) = Goods[g];
                 bool locked = GoodLocked(g);
                 var row = Ui.Panel("Row", body, new Color(1, 1, 1, locked ? 0.03f : 0.07f), false, 2.2f);
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 64));
+                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 58));
                 var sw = Ui.Panel("Color", row.transform, Shapes.Hex(color), false, 2f);
                 Ui.Place(sw.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(40, 40));
                 var n = Ui.Label("Name", row.transform, name, 22, locked ? Hud.Muted : Color.white, true, TextAnchor.MiddleLeft);
@@ -116,15 +116,25 @@ namespace PocketPet
                 Ui.Place(info.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(214, 0), new Vector2(180, 40));
                 var count = Ui.Label("Count", row.transform, locked ? "-" : Save.dealStock[g].ToString(), 30, Save.dealStock[g] > 0 ? Hud.Gold : Hud.Muted, true, TextAnchor.MiddleRight);
                 Ui.Place(count.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(80, 40));
-                y -= 72;
+                y -= 66;
             }
             y -= 6;
             string heatLine = "Street heat " + Mathf.RoundToInt(Save.heat) + "/100      Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
             var heat = Ui.Label("Heat", body, heatLine, 19, Save.heat >= 60 || Save.homeHeat >= 60 ? Hud.Coral : Color.white, true, TextAnchor.UpperLeft);
             Ui.Place(heat.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 28));
             y -= 32;
-            var tip = Ui.Label("Tip", body, Save.homeHeat >= 60 ? "Too many buyers at your door. Maple Police may come knocking." : "Buyers can come to your door. It's easy money, but it heats up your home.", 17, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 50));
+            bool night = NightOut((int)Save.minute);
+            var tip = Ui.Label("Tip", body, Save.openShop ? "Shop's open: buyers text all night, but every deal draws more heat." : Save.homeHeat >= 60 ? "Too many buyers at your door. Maple Police may come knocking." : "Open shop for a busy night: way more buyers, more heat.", 17, Save.openShop ? Hud.Gold : Hud.Muted, false, TextAnchor.UpperLeft);
+            Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 44));
+            y -= 48;
+            var open = Hud.Pill(body, Save.openShop ? "Close shop" : night ? "Open shop tonight" : "Open shop (after 8 PM)", Save.openShop ? new Color(1, 1, 1, 0.14f) : night ? Hud.Gold : new Color(1, 1, 1, 0.06f), Save.openShop ? Color.white : night ? Hud.Ink : Hud.Muted, 22, () =>
+            {
+                if (!Save.openShop && !NightOut((int)Save.minute)) { Sfx("ui_error_004", 0.4f); Toast("Buyers only come out after 8 PM.", true); return; }
+                Save.openShop = !Save.openShop;
+                if (Save.openShop) { textClock = textNext; Toast("You put the word out. Your phone's about to blow up."); }
+                Hud.CloseModal(); OpenStash();
+            });
+            Ui.Place((RectTransform)open.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 62));
             var vic = Hud.Pill(body, "Find Vic", Hud.Mint, Hud.Ink, 22, () => { Hud.CloseModal(); SetWaypoint(vicThing.Stand, "Vic at the old shed"); });
             Ui.Place((RectTransform)vic.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
             var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);
@@ -156,7 +166,7 @@ namespace PocketPet
             doorClock += minutes;
             if (doorClock < doorNext) return;
             doorClock = 0;
-            doorNext = UnityEngine.Random.Range(70f, 150f) * (Save.homeHeat >= 50 ? 0.7f : 1f);
+            doorNext = UnityEngine.Random.Range(70f, 150f) * (Save.homeHeat >= 50 ? 0.7f : 1f) * (Save.openShop ? 0.4f : 1f);
             if (Save.homeHeat >= 70 && UnityEngine.Random.value < 0.45f) { PoliceKnock(); return; }
             SpawnDoorBuyer(BuyerNames[UnityEngine.Random.Range(0, BuyerNames.Length)], false);
         }

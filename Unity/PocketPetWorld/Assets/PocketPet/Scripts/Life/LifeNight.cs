@@ -88,6 +88,7 @@ namespace PocketPet
             StashTick();
             DoorTick(minutes, out_);
             if (vicLamp != null) vicLamp.intensity = darkness > 0.3f ? 1.4f + Mathf.Sin(Time.time * 23) * 0.25f * (UnityEngine.Random.value > 0.92f ? 1 : 0) : 0;
+            if (!out_ && Save.openShop) { Save.openShop = false; Toast("Shop's closed for the night."); }
             if (!Save.dealOn) return;
             if (buyer != null && (Now > buyerUntil || !out_))
             {
@@ -98,7 +99,7 @@ namespace PocketPet
             textClock += minutes;
             if (textClock < textNext) return;
             textClock = 0;
-            textNext = UnityEngine.Random.Range(35f, 80f);
+            textNext = Save.openShop ? UnityEngine.Random.Range(10f, 22f) : UnityEngine.Random.Range(35f, 80f);
             NewBuyer();
         }
 
@@ -155,7 +156,7 @@ namespace PocketPet
             Save.dealStock[buyerGood] -= buyerQty;
             float risk = Mathf.Clamp01((Save.heat - 25) / 120f) + (Save.career == "police" ? 0.05f : 0);
             if (UnityEngine.Random.value < risk) { ClearBuyer(); Busted(); return; }
-            Save.heat = Mathf.Min(100, Save.heat + 6 + buyerGood * 3 + buyerQty);
+            Save.heat = Mathf.Min(100, Save.heat + 6 + buyerGood * 3 + buyerQty + (Save.openShop ? 3 : 0));
             Save.dealSales += buyerQty;
             Save.lastDealDay = Save.day;
             DirtyEarn(buyerPay);

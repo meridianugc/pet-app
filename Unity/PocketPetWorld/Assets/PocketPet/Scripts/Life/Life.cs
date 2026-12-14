@@ -23,7 +23,7 @@ namespace PocketPet
         float saveClock, thoughtClock = 12, dogNag = 40;
         long pizzaAt = -1;
         static AudioSource sfx;
-        static readonly float[] TimeScales = { 0, 1, 1, 6 };
+        static readonly float[] TimeScales = { 0, 1, 2.5f, 6 };
         static readonly float[] ClockRates = { 0, 1f / 30f, 0.6f, 0.6f };
         public bool Shooting { get; private set; }
 
@@ -77,6 +77,7 @@ namespace PocketPet
             SetUpCombat();
             SetUpWillow();
             SetUpGarage();
+            SetUpStreetSales();
             SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
@@ -757,6 +758,7 @@ namespace PocketPet
             yield return GarageShots((n, w) => Snap(n, w));
             yield return PhoneShots((n, w) => Snap(n, w));
             yield return StashShots((n, w) => Snap(n, w));
+            yield return StreetShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }
