@@ -12,6 +12,8 @@ namespace PocketPet
         public Transform Body { get; private set; }
         public Transform Hand { get; private set; }
         public float Height = 1.75f;
+        public string Model = "";
+        public bool Female => Model.Contains("Female");
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         readonly Dictionary<string, int> slots = new Dictionary<string, int>();
@@ -45,6 +47,7 @@ namespace PocketPet
         {
             if (graph.IsValid()) graph.Destroy();
             slots.Clear(); playables.Clear(); current = "";
+            Model = model;
             if (Body != null) Destroy(Body.gameObject);
             Body = new GameObject("Body").transform;
             Body.SetParent(transform, false);

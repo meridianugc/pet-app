@@ -69,6 +69,8 @@ namespace PocketPet
 
         void Pine(Vector3 at)
         {
+            // No trees on the roads that run out to the highway.
+            foreach (var r in Roads) { var a = r.Area; a.xMin -= 4; a.yMin -= 4; a.xMax += 4; a.yMax += 4; if (a.Contains(new Vector2(at.x, at.z))) return; }
             string[] names = { "Pine_1", "Pine_2", "Pine_3", "Pine_4", "Pine_5" };
             float h = 6.5f + Mathf.Abs(Mathf.Sin(at.x * 1.7f + at.z)) * 4f;
             Catalog.Spawn(root, new[] { names[Mathf.Abs((int)(at.x * 3 + at.z * 7)) % 5], "tree-large" }, at, at.x * 53 + at.z * 17, V(h * 0.55f, h, h * 0.55f), true, "Pine");

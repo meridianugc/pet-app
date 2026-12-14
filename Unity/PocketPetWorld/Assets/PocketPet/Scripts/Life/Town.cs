@@ -40,7 +40,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-118, -250, 272, 274);
+        public Rect GasZone, Lot, World = new Rect(-118, -250, 418, 274);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -78,15 +78,19 @@ namespace PocketPet
             Look.Ground(root, World, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
 
-            Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = 112, Width = 7 });
+            Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = HighwayX, Width = 7 });
             Roads.Add(new Road { Name = "Main Street", Horizontal = true, At = -62, From = -46, To = 112, Width = 9 });
-            Roads.Add(new Road { Name = "Downtown Avenue", Horizontal = true, At = -112, From = -46, To = 112, Width = 9 });
+            Roads.Add(new Road { Name = "Downtown Avenue", Horizontal = true, At = -112, From = -46, To = FlatsEast, Width = 9 });
             Roads.Add(new Road { Name = "Park Road", Horizontal = false, At = -46, From = -112, To = -12.1f, Width = 8 });
             Roads.Add(new Road { Name = "Oak Street", Horizontal = false, At = 40, From = -206, To = -12.1f, Width = 8 });
             Roads.Add(new Road { Name = "Auto Row", Horizontal = false, At = 112, From = -206, To = -12.1f, Width = 8 });
             // Willow Heights, the new neighborhood south of downtown.
-            Roads.Add(new Road { Name = "Hillcrest Road", Horizontal = true, At = -160, From = 40, To = 112, Width = 7 });
-            Roads.Add(new Road { Name = "Willow Circle", Horizontal = true, At = -206, From = 40, To = 112, Width = 7 });
+            Roads.Add(new Road { Name = "Hillcrest Road", Horizontal = true, At = -160, From = 40, To = FlatsEast, Width = 7 });
+            Roads.Add(new Road { Name = "Willow Circle", Horizontal = true, At = -206, From = 40, To = FlatsEast, Width = 7 });
+            // Route 9, the highway along the east side, and the Flats beyond it.
+            Roads.Add(new Road { Name = "Route 9", Horizontal = false, At = HighwayX, From = -206, To = -12.1f, Width = 14 });
+            Roads.Add(new Road { Name = "Ash Street", Horizontal = false, At = 230, From = -206, To = -112, Width = 7 });
+            Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
             foreach (var h in Roads) if (h.Horizontal)
@@ -112,6 +116,8 @@ namespace PocketPet
             GasStation();
             Dealer();
             Willow();
+            Highway();
+            Flats();
             Lamps();
         }
 
@@ -652,6 +658,8 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
+            if (Mathf.Abs(p.x - HighwayX) < 9 && p.z < -10) return "Route 9";
+            if (p.x > HighwayX + 7 && p.z < -100) return "The Flats";
             if (p.x < -50) return "Maple Park";
             if (p.x > 108) return "Auto Row";
             if (GasZone.Contains(new Vector2(p.x, p.z))) return "Pump & Go";
