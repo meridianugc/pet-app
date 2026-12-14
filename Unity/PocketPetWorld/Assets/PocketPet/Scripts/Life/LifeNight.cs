@@ -210,7 +210,7 @@ namespace PocketPet
                 Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(w - 24, 90));
                 var title = Ui.Label("Name", band.transform, name, 30, Color.white, true);
                 Ui.Stretch(title.rectTransform);
-                var info = Ui.Label("Info", card.transform, locked ? "Vic: \"Move " + CrewAt + " bags and I'll open up the good stuff.\"" : "$" + buy + " a bag\nBuyers pay ~$" + sell + "\nYou have " + Save.dealStock[g] + (g == 5 ? "\nTop money\nMost heat" : g == 4 ? "\nBig money\nHigh heat" : g == 2 ? "\nGood money" : g == 0 ? "\nLeast heat" : g == 3 ? "\nSteady buyers" : ""), 22, Hud.Muted, false, TextAnchor.UpperLeft);
+                var info = Ui.Label("Info", card.transform, locked ? "Vic: \"Move " + CrewAt + " bags and I'll open up the good stuff.\"" : "$" + buy + " a bag\nSells ~$" + sell + "\nYou have " + Save.dealStock[g] + (g == 5 ? "\nMost heat" : g == 4 ? "\nHigh heat" : g == 2 ? "\nGood money" : g == 0 ? "\nLeast heat" : g == 3 ? "\nSteady buyers" : ""), 22, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -120), new Vector2(w - 30, 150));
                 int k = g;
                 foreach (var (qty, y) in new[] { (1, 88), (5, 16) })

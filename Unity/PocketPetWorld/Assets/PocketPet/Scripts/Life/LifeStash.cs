@@ -277,7 +277,7 @@ namespace PocketPet
             yield return snap("160-vic-six", 1.2f);
             Hud.CloseModal();
             You.Place(Home.FrontDoor + new Vector3(0, 0, 1.4f), 180);
-            Cam(Home.FrontDoor + new Vector3(0, 1, -1.2f), 160, 30, 9f);
+            Cam(DoorStep + new Vector3(0, 1, 0), 15, 30, 8f);
             StashTick();
             yield return snap("161-stash-strip", 1.5f);
             OpenStash();
