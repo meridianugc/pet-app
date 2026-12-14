@@ -70,7 +70,7 @@ namespace PocketPet
             if (outcome == 2)
             {
                 // A cop in plain clothes, once the heat is up.
-                if (Save.heat >= 50 && UnityEngine.Random.value < 0.35f) { Busted(); return; }
+                if (!Grace && Save.heat >= 50 && UnityEngine.Random.value < 0.35f) { Busted(); return; }
                 Save.heat = Mathf.Min(100, Save.heat + 14);
                 Sfx("ui_error_004", 0.5f);
                 Toast("\"I'm calling the cops on you!\" They pull out a phone.  Heat " + Mathf.RoundToInt(Save.heat) + "/100", true);

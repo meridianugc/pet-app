@@ -125,7 +125,7 @@ namespace PocketPet
             buyerThing = buyer.gameObject.AddComponent<Thing>();
             buyerThing.Id = "buyer"; buyerThing.Title = who;
             buyerThing.Stand = at + new Vector3(1.0f, 0, 0); buyerThing.Face = 270;
-            buyerThing.Add(new Act { Name = "Make the deal · $" + buyerPay, Minutes = 3, Anim = "pickup", Loop = false, Line = "Here you go.", OnDone = l => l.MakeDeal() });
+            buyerThing.Add(new Act { Name = "Make the deal · $" + buyerPay + " · " + Mathf.RoundToInt(BustRisk() * 100) + "% risk", Minutes = 3, Anim = "pickup", Loop = false, Line = "Here you go.", OnDone = l => l.MakeDeal() });
             buyerThing.Add(new Act { Name = "Walk away", Minutes = 1, OnDone = l => { l.Toast(who + ": \"Whatever.\""); l.ClearBuyer(); } });
             buyerUntil = Now + 90;
             ShowNightGoal(at);
@@ -158,7 +158,7 @@ namespace PocketPet
         {
             if (Save.dealStock[buyerGood] < buyerQty) { Toast("You don't have enough left.", true); ClearBuyer(); return; }
             Save.dealStock[buyerGood] -= buyerQty;
-            float risk = Mathf.Clamp01((Save.heat - 25) / 120f) + (Save.career == "police" ? 0.05f : 0);
+            float risk = BustRisk();
             if (UnityEngine.Random.value < risk) { ClearBuyer(); Busted(); return; }
             Save.heat = Mathf.Min(100, Save.heat + 6 + buyerGood * 3 + buyerQty + (Save.openShop ? 3 : 0));
             Save.dealSales += buyerQty;
@@ -172,9 +172,19 @@ namespace PocketPet
         /// The police show up for real: officers come running from close by and you're wanted.
         /// Run and break their line of sight to get away, duck inside, ditch the stash, or
         /// get cuffed. Nothing happens to you until they actually catch you.
+        /// Tonight's night (a night runs 8 PM to 3 AM, so after midnight it's still yesterday's).
+        int NightId => Save.minute < 3 * 60 ? Save.day - 1 : Save.day;
+        bool Grace => Save.graceNight == NightId;
+
+        /// The chance a street deal turns into a bust right now. Shown before every deal.
+        float BustRisk() => Grace ? 0 : Mathf.Clamp01((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0));
+
         void Busted()
         {
             Save.busts++;
+            // One bust a night: the cops have their hands full until tomorrow, and the heat cools.
+            Save.graceNight = NightId;
+            Save.heat = Mathf.Min(Save.heat, 30);
             Save.wanted = Mathf.Max(Save.wanted, 1);
             lostFor = 0;
             copClock = 3.5f;

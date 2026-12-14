@@ -82,7 +82,8 @@ namespace PocketPet
         public int dealSales, busts;
         public int[] dealStock = new int[6];
         public float homeHeat;
-        public bool openShop;
+        public bool openShop, reload243;
+        public int graceNight = -1;
         // The crew: dirty cash waiting to be cleaned, runners, claimed blocks, and a rival move.
         public int dirty, runners, laundered, crewSold;
         public int[] turf = new int[6];
