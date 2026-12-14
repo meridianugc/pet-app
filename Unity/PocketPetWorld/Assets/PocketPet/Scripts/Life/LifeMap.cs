@@ -75,7 +75,8 @@ namespace PocketPet
             navPill.gameObject.SetActive(true);
             navPill.localScale = Vector3.one * 1.12f;
             Sfx("ui_select_003", 0.5f);
-            Toast("Waypoint set: " + name + ". Follow the blue arrow.");
+            routeClock = 0;
+            Toast("Waypoint set: " + name + (InCar ? ". Follow the blue line." : ". Follow the blue arrow."));
         }
 
         void ClearWaypoint(bool arrived)
@@ -90,6 +91,7 @@ namespace PocketPet
 
         void MapTick()
         {
+            RouteTick(waypoint != null && InCar && !Inside);
             if (waypoint == null) return;
             if (Inside) { navPill.gameObject.SetActive(false); return; }
             navPill.gameObject.SetActive(true);
@@ -101,6 +103,7 @@ namespace PocketPet
             var fwd = Rig.Cam.transform.forward; fwd.y = 0;
             float ang = Vector3.SignedAngle(fwd.sqrMagnitude > 0.001f ? fwd : Vector3.forward, d, Vector3.up);
             navArrow.localRotation = Quaternion.Euler(0, 0, 90 - ang);
+            navArrow.gameObject.SetActive(!InCar);   // driving: the blue line on the road shows the way
             string far = dist >= 100 ? (Mathf.Round(dist / 10) * 10).ToString("0") + " m" : Mathf.RoundToInt(dist) + " m";
             navText.text = waypointName + "  ·  " + far;
             navPill.localScale = Vector3.Lerp(navPill.localScale, Vector3.one, Time.unscaledDeltaTime * 6);
@@ -252,6 +255,8 @@ namespace PocketPet
             yield return snap("90-waypoint-walk", 2.5f);
             EnterCar();
             yield return snap("91-waypoint-drive", 2.5f);
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = (MePos + waypoint.Value) / 2; Rig.Yaw = 0; Rig.Pitch = 72; Rig.Distance = 70;
+            yield return snap("91b-route-line", 2.0f);
             ExitCar();
             ClearWaypoint(false);
         }
