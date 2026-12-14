@@ -84,6 +84,7 @@ namespace PocketPet
             SetUpClub();
             SetUpLounge();
             SetUpDunes();
+            SetUpCoop();
             SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
@@ -159,6 +160,7 @@ namespace PocketPet
             ShowerTick();
             ClubTick();
             DunesTick();
+            CoopTick();
             LoungeTick();
             NoticeTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
@@ -177,7 +179,7 @@ namespace PocketPet
         }
 
         void OnApplicationPause(bool paused) { if (paused && !Shooting) Save.Write(); }
-        void OnApplicationQuit() { if (!Shooting) Save.Write(); }
+        void OnApplicationQuit() { link?.Dispose(); if (!Shooting) Save.Write(); }
 
         void NewDay()
         {
@@ -637,7 +639,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "coop";
 
         IEnumerator Shots()
         {
@@ -675,6 +677,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "coop") { yield return CoopShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "dunes") { yield return DuneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "club") { yield return ClubShots((n, w) => Snap(n, w)); yield return LoungeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
 
@@ -779,6 +782,7 @@ namespace PocketPet
             yield return SecretShots((n, w) => Snap(n, w));
             yield return ClubShots((n, w) => Snap(n, w));
             yield return DuneShots((n, w) => Snap(n, w));
+            yield return CoopShots((n, w) => Snap(n, w));
             yield return LoungeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }

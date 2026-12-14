@@ -116,6 +116,7 @@ namespace PocketPet
 
         void NewBuyer()
         {
+            if (PartnerAround) return;   // texts wait until you're on your own
             var have = new List<int>();
             for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) have.Add(g);
             buyerGood = have[UnityEngine.Random.Range(0, have.Count)];

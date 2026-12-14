@@ -209,7 +209,7 @@ namespace PocketPet
                 }
             }
 
-            if (!Save.dealOn || !night || !InFlats || InCar || Inside || Stock() == 0) { rushClock = 0; return; }
+            if (!Save.dealOn || !night || !InFlats || InCar || Inside || Stock() == 0 || PartnerAround) { rushClock = 0; return; }
             rushClock += Time.deltaTime;
             if (rushClock < rushNext || rushBuyers.Count >= 2) return;
             rushClock = 0;
