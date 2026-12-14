@@ -136,6 +136,7 @@ namespace PocketPet
             // City Hall Plaza in the middle of downtown; other blocks mix towers, shops, plazas and parking.
             bool hall = col == 3 && row == 2;
             int kind = hall ? 9 : (k * 7 + row * 3) % 6;
+            if (col == 0 && row == 1) { PoliceHQ(near.transform, inner); far.SetActive(false); return; }
             if (hall) { Plaza(near.transform, inner, true); Pins.Add((inner.center, Shapes.Hex("#C9A227"), "City Hall")); far.SetActive(false); return; }
             var spots = new List<(Vector3 at, Vector3 front, float size)>();
             float qx = inner.width / 4, qz = inner.height / 4;
@@ -181,6 +182,58 @@ namespace PocketPet
                 n++;
             }
             far.SetActive(false);
+        }
+
+        // ---------- Maple Police HQ ----------
+
+        public Vector3 HQDoor { get; private set; }
+        public Vector3 HQGate { get; private set; }
+        public readonly List<Vector3> HQBays = new List<Vector3>();
+
+        void PoliceHQ(Transform parent, Rect inner)
+        {
+            var wall = Shapes.Mat(Shapes.Hex("#D9DDE4"), 0.3f);
+            var navy = Shapes.Mat(Shapes.Hex("#1E2A50"), 0.45f);
+            var glass = Shapes.Mat(Shapes.Hex("#6F93C4"), 0.9f);
+            var stone = Shapes.Mat(Shapes.Hex("#B9B4AA"), 0.2f);
+            float bx = inner.center.x, bz = inner.yMin + 10;
+            // The station: three stories, glass bands, a navy roof line, facing the lot to the north.
+            Shapes.Box(parent, V(bx, 6, bz), V(40, 12, 18), wall, "Police HQ");
+            Shapes.Box(parent, V(bx, 12.2f, bz), V(40.6f, 0.5f, 18.6f), navy, "Roof line");
+            for (int f = 0; f < 3; f++)
+                Shapes.Box(parent, V(bx, 2.2f + f * 3.7f, bz + 9.02f), V(37, 1.6f, 0.06f), glass, "Windows");
+            Shapes.Box(parent, V(bx, 1.5f, bz + 9.3f), V(5, 3, 0.4f), glass, "Doors");
+            Shapes.Box(parent, V(bx, 3.3f, bz + 10.4f), V(7, 0.3f, 2.8f), navy, "Canopy");
+            Shapes.Box(parent, V(bx, 0.12f, bz + 10.5f), V(9, 0.24f, 3), stone, "Steps");
+            Sign(V(bx, 8.6f, bz + 9.2f), 0, "MAPLE POLICE", "#1E2A50", 10, 1.5f, parent);
+            // Badge over the door.
+            var badge = Shapes.Cylinder(parent, V(bx, 5.2f, bz + 9.25f), V(1.4f, 0.05f, 1.4f), Shapes.Mat(Shapes.Hex("#E3B341"), 0.8f), "Badge");
+            badge.transform.rotation = Quaternion.Euler(90, 0, 0);
+            // Flag pole.
+            Shapes.Cylinder(parent, V(bx + 16, 5, bz + 11.5f), V(0.15f, 5, 0.15f), Pole, "Flag pole");
+            Shapes.Box(parent, V(bx + 16.9f, 9.1f, bz + 11.5f), V(1.8f, 1.1f, 0.04f), Shapes.Mat(Shapes.Hex("#2D4C8F"), 0.2f), "Flag");
+            var foot = new Rect(bx - 20.2f, bz - 9.2f, 40.4f, 18.4f);
+            Solids.Add(foot);
+            Map.Add((foot, Shapes.Hex("#2D4C8F"), 3));
+            HQDoor = V(bx, 0, bz + 10.8f);
+            // The lot between the station and 1st Street, with nose-in bays.
+            var lot = Rect.MinMaxRect(inner.xMin + 1, bz + 12.5f, inner.xMax - 1, inner.yMax - 0.5f);
+            Look.Ground(parent, lot, 0.035f, Look.Asphalt(), "HQ lot");
+            Map.Add((lot, MapLot, 2));
+            int bays = Mathf.FloorToInt((lot.width - 4) / 3.2f);
+            float bayZ = lot.yMin + 3.2f;
+            for (int i = 0; i < bays; i++)
+            {
+                float x = lot.xMin + 2 + 1.6f + i * 3.2f;
+                Shapes.Box(parent, V(x - 1.6f, 0.045f, bayZ), V(0.12f, 0.01f, 5), White, "Bay line");
+                HQBays.Add(V(x, 0, bayZ));
+                // Parked cruisers in some bays.
+                if (i % 3 == 1)
+                    Catalog.Spawn(parent, new[] { "police", "sedan" }, V(x, 0, bayZ), 180, V(2.0f, 0, 4.3f), true, "Parked cruiser");
+            }
+            HQGate = V(inner.center.x, 0, inner.yMax + 1);
+            Town.Sign(V(inner.xMax - 3, 2.2f, inner.yMax - 1), 0, "POLICE ONLY", "#1E2A50", 2.6f, 0.6f, parent);
+            Pins.Add((new Vector2(bx, bz), Shapes.Hex("#2D4C8F"), "Police HQ"));
         }
 
         void ShopRow(Transform parent, Rect inner, bool north, int k)

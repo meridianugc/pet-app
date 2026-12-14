@@ -13,6 +13,7 @@ namespace PocketPet
         {
             public Car Car;
             public float Speed, Pinned, Leave = -1;
+            public bool Swat, Deployed;
             public Renderer Red, Blue;
             public Light Lamp;
         }
@@ -27,7 +28,7 @@ namespace PocketPet
             copSeen = false;
             var target = MePos;
             int want = Save.wanted > 0 && InCar ? Mathf.Min(Save.wanted, 3) : 0;
-            int live = cruisers.FindAll(c => c.Leave < 0).Count;
+            int live = cruisers.FindAll(c => c.Leave < 0 && !c.Swat).Count;
             cruiserClock -= dt;
             if (live < want && cruiserClock <= 0)
             {
@@ -42,7 +43,7 @@ namespace PocketPet
                     break;
                 }
             }
-            if (want == 0) foreach (var c in cruisers) if (c.Leave < 0) c.Leave = Time.time;
+            if (want == 0) foreach (var c in cruisers) if (c.Leave < 0 && !(c.Swat && Save.wanted >= 5)) c.Leave = Time.time;
 
             bool flash = Mathf.Repeat(Time.time * 3.2f, 1) < 0.5f;
             for (int i = cruisers.Count - 1; i >= 0; i--)
@@ -117,9 +118,9 @@ namespace PocketPet
         static Material SirenOff => sirenOff ??= Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.6f);
         static Material SirenOn(bool red) => red ? (sirenRed ??= Shapes.Glow(Shapes.Hex("#FF3B30"))) : (sirenBlue ??= Shapes.Glow(Shapes.Hex("#2F6BFF")));
 
-        void SpawnCruiser(Vector3 at, float yaw)
+        Cruiser SpawnCruiser(Vector3 at, float yaw, Car.Model model = null, string kit = "police")
         {
-            var car = Car.Spawn(transform, PoliceModel, at, yaw, "police");
+            var car = Car.Spawn(transform, model ?? PoliceModel, at, yaw, kit);
             car.Ai = true;
             var top = new GameObject("Light bar").transform;
             top.SetParent(car.Body, false);
@@ -131,8 +132,10 @@ namespace PocketPet
             lamp.transform.SetParent(top, false);
             lamp.transform.localPosition = new Vector3(0, 0.4f, 0);
             lamp.type = LightType.Point; lamp.range = 11; lamp.shadows = LightShadows.None;
-            cruisers.Add(new Cruiser { Car = car, Red = red.GetComponent<Renderer>(), Blue = blue.GetComponent<Renderer>(), Lamp = lamp, Speed = 10 });
-            if (cruisers.Count == 1) Toast("Police cruisers are after you! Outrun them and break their line of sight.", true);
+            var cr = new Cruiser { Car = car, Red = red.GetComponent<Renderer>(), Blue = blue.GetComponent<Renderer>(), Lamp = lamp, Speed = 10 };
+            cruisers.Add(cr);
+            if (cruisers.Count == 1 && model == null) Toast("Police cruisers are after you! Outrun them and break their line of sight.", true);
+            return cr;
         }
 
         void ClearCruisers()

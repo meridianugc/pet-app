@@ -152,6 +152,7 @@ namespace PocketPet
 
             FoesTick(dt);
             ChaseTick(dt);
+            PoliceTick(dt);
             WantedTick(dt);
             JobTick(dt);
             RangeTick(dt);
