@@ -17,6 +17,7 @@ namespace PocketPet
             public string Name;
             public bool Horizontal;     // runs along X
             public float At, From, To, Width;
+            public bool Highway, City;            // Loop 1 (no sidewalks or lamps) / Maple City streets
             public Rect Area => Horizontal ? new Rect(From - Width / 2, At - Width / 2, To - From + Width, Width) : new Rect(At - Width / 2, From - Width / 2, Width, To - From + Width);
         }
 
@@ -40,7 +41,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-118, -250, 418, 274);
+        public Rect GasZone, Lot, World = new Rect(-185, -405, 940, 490);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -78,18 +79,19 @@ namespace PocketPet
             Look.Ground(root, World, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
 
-            Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = HighwayX, Width = 7 });
+            Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
             Roads.Add(new Road { Name = "Main Street", Horizontal = true, At = -62, From = -46, To = 112, Width = 9 });
-            Roads.Add(new Road { Name = "Downtown Avenue", Horizontal = true, At = -112, From = -46, To = FlatsEast, Width = 9 });
+            Roads.Add(new Road { Name = "Downtown Avenue", Horizontal = true, At = -112, From = -46, To = LoopE, Width = 9 });
             Roads.Add(new Road { Name = "Park Road", Horizontal = false, At = -46, From = -112, To = -12.1f, Width = 8 });
-            Roads.Add(new Road { Name = "Oak Street", Horizontal = false, At = 40, From = -206, To = -12.1f, Width = 8 });
+            Roads.Add(new Road { Name = "Oak Street", Horizontal = false, At = 40, From = LoopS, To = -12.1f, Width = 8 });
             Roads.Add(new Road { Name = "Auto Row", Horizontal = false, At = 112, From = -206, To = -12.1f, Width = 8 });
             // Willow Heights, the new neighborhood south of downtown.
-            Roads.Add(new Road { Name = "Hillcrest Road", Horizontal = true, At = -160, From = 40, To = FlatsEast, Width = 7 });
-            Roads.Add(new Road { Name = "Willow Circle", Horizontal = true, At = -206, From = 40, To = FlatsEast, Width = 7 });
+            Roads.Add(new Road { Name = "Hillcrest Road", Horizontal = true, At = -160, From = 40, To = LoopE, Width = 7 });
+            Roads.Add(new Road { Name = "Willow Circle", Horizontal = true, At = -206, From = 40, To = LoopE, Width = 7 });
             // Route 9, the highway along the east side, and the Flats beyond it.
-            Roads.Add(new Road { Name = "Route 9", Horizontal = false, At = HighwayX, From = -206, To = -12.1f, Width = 14 });
+            Roads.Add(new Road { Name = "Route 9", Horizontal = false, At = HighwayX, From = LoopS, To = LoopN, Width = 14 });
             Roads.Add(new Road { Name = "Ash Street", Horizontal = false, At = 230, From = -206, To = -112, Width = 7 });
+            CityRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -118,6 +120,8 @@ namespace PocketPet
             Willow();
             Highway();
             Flats();
+            LoopHighway();
+            City();
             Lamps();
         }
 
@@ -136,6 +140,7 @@ namespace PocketPet
                 float aw = (r.Horizontal ? a.V : a.H).Width / 2, bw = (r.Horizontal ? b.V : b.H).Width / 2;
                 foreach (int side in new[] { -1, 1 })
                 {
+                    if (r.Highway) break;
                     // Stop at the crossing road if it carries on to this side; otherwise wrap the corner.
                     float start = Continues(a, r, side) ? a0 + aw : a0 - aw - Sidewalk;
                     float end = Continues(b, r, side) ? b0 - bw : b0 + bw + Sidewalk;
@@ -151,6 +156,7 @@ namespace PocketPet
                 }
                 // Lane markings: dashed center line.
                 float from = a0 + aw + 2.5f, to = b0 - bw - 2.5f;
+                if (r.Highway) continue;
                 for (float s = from; s < to - 1.5f; s += 4.5f)
                 {
                     var p = r.Horizontal ? V(s + 1.25f, 0.022f, r.At) : V(r.At, 0.024f, s + 1.25f);
@@ -588,8 +594,10 @@ namespace PocketPet
             int k = 0;
             foreach (var r in Roads)
             {
+                if (r.Highway) continue;
                 float len = r.To - r.From;
-                for (float s = r.From + 9; s < r.To - 6; s += 18)
+                float step = r.City || r.From < -120 || r.To > 300 || r.At > 30 || r.At < -215 ? 30 : 18;
+                for (float s = r.From + 9; s < r.To - 6; s += step)
                 {
                     foreach (int side in new[] { -1, 1 })
                     {
@@ -600,13 +608,13 @@ namespace PocketPet
                         if (Nodes.Exists(n => (n.P - at).magnitude < 7)) continue;
                         if (r.Name == "Maple Lane" && at.x > 13 && at.x < 20) continue;
                         var toRoad = r.Horizontal ? V(0, 0, -side) : V(-side, 0, 0);
-                        StreetLamp(at, toRoad);
+                        StreetLamp(at, toRoad, step <= 18);
                     }
                 }
             }
         }
 
-        void StreetLamp(Vector3 at, Vector3 toRoad)
+        void StreetLamp(Vector3 at, Vector3 toRoad, bool mayLight = true)
         {
             var g = new GameObject("Street lamp").transform;
             g.SetParent(root, false);
@@ -620,7 +628,7 @@ namespace PocketPet
             LampGlows.Add(glow.GetComponent<Renderer>());
             Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
             // A light only every few lamps, to stay quick on phones.
-            if (LampGlows.Count % 4 == 0)
+            if (mayLight && LampGlows.Count % 4 == 0)
             {
                 var l = new GameObject("Lamp light").AddComponent<Light>();
                 l.transform.SetParent(g, false);
@@ -658,7 +666,9 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
-            if (Mathf.Abs(p.x - HighwayX) < 9 && p.z < -10) return "Route 9";
+            if (CityArea.Contains(new Vector2(p.x, p.z))) return "Maple City";
+            if (Mathf.Abs(p.z - LoopN) < 10 || Mathf.Abs(p.z - LoopS) < 10 || Mathf.Abs(p.x - LoopW) < 10 || Mathf.Abs(p.x - LoopE) < 10) return "Loop 1";
+            if (Mathf.Abs(p.x - HighwayX) < 9) return "Route 9";
             if (p.x > HighwayX + 7 && p.z < -100) return "The Flats";
             if (p.x < -50) return "Maple Park";
             if (p.x > 108) return "Auto Row";

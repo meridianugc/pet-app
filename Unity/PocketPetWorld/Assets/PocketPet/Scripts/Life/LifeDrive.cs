@@ -31,7 +31,7 @@ namespace PocketPet
             Car.Solids.Add(new Rect(-13f, 0.5f, 7f, 7f));
             Car.Solids.Add(new Rect(21f, 0.5f, 7f, 7f));
             foreach (var x in new[] { 1.5f, 11.0f, 20.5f }) Car.Solids.Add(new Rect(x - 0.4f, -8f, 0.8f, 0.8f));
-            Traffic = Traffic.Build(transform, Town);
+            Traffic = Traffic.Build(transform, Town, 26, 30);
             Dash = DriveHud.Build(Hud, Town);
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
