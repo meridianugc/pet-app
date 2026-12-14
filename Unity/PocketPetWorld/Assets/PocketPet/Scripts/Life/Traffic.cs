@@ -22,7 +22,12 @@ namespace PocketPet
             public List<Vector3> Loop;
             public int Index;
             public float Speed, Pause;
+            public bool Held;
         }
+        /// Stops a passer-by (you walked up to talk or deal). Set by Life.
+        public static System.Func<Avatar, bool> Hold;
+        public static Transform Watcher;
+        public IEnumerable<Avatar> People { get { foreach (var w in walkers) yield return w.Look; } }
 
         Town town;
         readonly List<Driver> drivers = new List<Driver>();
@@ -239,6 +244,18 @@ namespace PocketPet
 
         void Stroll(Walker w, float dt)
         {
+            if (Hold != null && Hold(w.Look))
+            {
+                // Stop, turn to face you, and wait.
+                if (!w.Held) { w.Held = true; w.Look.Play("idle"); }
+                if (Watcher != null)
+                {
+                    var f = Watcher.position - w.Look.transform.position; f.y = 0;
+                    if (f.sqrMagnitude > 0.01f) w.Look.transform.rotation = Quaternion.Slerp(w.Look.transform.rotation, Quaternion.LookRotation(f), dt * 5);
+                }
+                return;
+            }
+            if (w.Held) { w.Held = false; w.Pause = 0.6f; }
             if (w.Pause > 0) { w.Pause -= dt; if (w.Pause <= 0) w.Look.Play("walk", false, true); return; }
             var target = w.Loop[w.Index];
             var p = w.Look.transform.position;
