@@ -143,7 +143,7 @@ namespace PocketPet
             inbox.RemoveAll(x => x.Key == key && key != null);
             int h = (int)(Save.minute / 60) % 24, m = (int)Save.minute % 60;
             inbox.Insert(0, new Msg { Key = key, From = from, Text = text, Action = action, OnAction = onAction, Live = live, OnDecline = decline, Time = $"{(h % 12 == 0 ? 12 : h % 12)}:{m:00} {(h < 12 ? "AM" : "PM")}" });
-            if (inbox.Count > 12) inbox.RemoveAt(inbox.Count - 1);
+            if (inbox.Count > 40) inbox.RemoveAt(inbox.Count - 1);
             Hud.SetPhoneBadge(Unread);
         }
 
@@ -160,22 +160,37 @@ namespace PocketPet
             card.GetComponent<Image>().color = PhoneBg;
             foreach (var msg in inbox) msg.Read = true;
             Hud.SetPhoneBadge(0);
-            float y = 0;
             if (inbox.Count == 0)
             {
                 var none = Ui.Label("None", body, "No texts yet.", 22, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(none.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(480, 30));
             }
-            int shown = 0;
+            // A scrolling list. Swipe a text left to delete it.
+            var view = Ui.Rect("Viewport", body);
+            Ui.Stretch(view, 0, 0, 0, 104);
+            view.gameObject.AddComponent<RectMask2D>();
+            var hit = view.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
+            var content = Ui.Rect("Content", view);
+            var scroll = view.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.viewport = view; scroll.content = content; scroll.scrollSensitivity = 30;
+            float y = 0;
             foreach (var msg in inbox)
             {
-                if (shown >= 4) break;
                 bool live = msg.Live == null || msg.Live();
                 bool acts = live && msg.Action != null;
                 float hh = acts ? 222 : 120;
-                if (-y + hh > 580) break;   // leave room for the buttons at the bottom
-                var c = Ui.Panel("Chat", body, new Color(1, 1, 1, 0.07f), false, 2.5f);
+                // Red "Delete" behind the row, revealed as you swipe.
+                var del = Ui.Panel("Delete", content, Hud.Coral, false, 2.5f);
+                Ui.Place(del.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, hh));
+                var dl = Ui.Label("Label", del.transform, "Delete", 21, Color.white, true, TextAnchor.MiddleRight);
+                Ui.Stretch(dl.rectTransform, 0, 26, 0, 0);
+                var c = Ui.Panel("Chat", content, Shapes.Hex("#2A3142"), false, 2.5f);
                 Ui.Place(c.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, hh));
+                var m = msg;
+                var swipe = c.gameObject.AddComponent<SwipeRow>();
+                swipe.Scroll = scroll;
+                swipe.OnDelete = () => { if (m.Live != null && m.Live()) m.OnDecline?.Invoke(); inbox.Remove(m); Sfx("ui_pluck_001", 0.4f); Hud.CloseModal(); OpenMessages(); };
                 var av = Ui.Panel("Avatar", c.transform, Shapes.Hex(msg.Action != null ? "#E0A32E" : "#4F7CC7"), true);
                 av.type = Image.Type.Simple;
                 Ui.Place(av.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(48, 48));
@@ -183,21 +198,20 @@ namespace PocketPet
                 Ui.Stretch(ini.rectTransform);
                 var who = Ui.Label("From", c.transform, msg.From, 22, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(who.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(76, -12), new Vector2(300, 30));
-                var when = Ui.Label("Time", c.transform, msg.Time, 16, Hud.Muted, false, TextAnchor.UpperRight);
-                Ui.Place(when.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -16), new Vector2(120, 24));
+                var when = Ui.Label("Time", c.transform, msg.Time + (msg.Action != null && !live ? " · gone" : ""), 16, Hud.Muted, false, TextAnchor.UpperRight);
+                Ui.Place(when.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -16), new Vector2(150, 24));
                 var text = Ui.Label("Text", c.transform, msg.Text, 19, new Color(1, 1, 1, 0.86f), false, TextAnchor.UpperLeft);
                 text.resizeTextForBestFit = true; text.resizeTextMinSize = 14; text.resizeTextMaxSize = 19;
                 Ui.Place(text.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(76, -44), new Vector2(400, 66));
                 if (acts)
                 {
-                    var m = msg;
                     if (m.OnAlt != null)
                     {
                         // Three choices: go there, have them come to you, or pass.
                         var labels = new[] { m.Action, m.Alt, "Not tonight" };
                         var fills = new[] { Hud.Mint, Hud.Gold, new Color(1, 1, 1, 0.12f) };
                         var inks = new[] { Hud.Ink, Hud.Ink, Color.white };
-                        var acts3 = new Action[] { () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAction?.Invoke(); }, () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); inbox.Remove(m); m.OnAlt(); }, () => { Hud.CloseModal(); m.OnDecline?.Invoke(); inbox.Remove(m); } };
+                        var acts3 = new Action[] { () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAction?.Invoke(); }, () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAlt(); }, () => { Hud.CloseModal(); m.OnDecline?.Invoke(); } };
                         for (int b = 0; b < 3; b++)
                         {
                             var pb = Hud.Pill(c.transform, labels[b], fills[b], inks[b], 19, acts3[b]);
@@ -206,17 +220,22 @@ namespace PocketPet
                     }
                     else
                     {
-                    var go = Hud.Pill(c.transform, m.Action, Hud.Mint, Hud.Ink, 21, () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAction?.Invoke(); });
-                    Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(m.OnDecline != null ? 268 : 464, 70));
-                    }
-                    if (m.OnDecline != null && m.OnAlt == null)
-                    {
-                        var no = Hud.Pill(c.transform, "Not tonight", new Color(1, 1, 1, 0.12f), Color.white, 21, () => { Hud.CloseModal(); m.OnDecline(); inbox.Remove(m); });
-                        Ui.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(182, 70));
+                        var go = Hud.Pill(c.transform, m.Action, Hud.Mint, Hud.Ink, 21, () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAction?.Invoke(); });
+                        Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(m.OnDecline != null ? 268 : 464, 70));
+                        if (m.OnDecline != null)
+                        {
+                            var no = Hud.Pill(c.transform, "Not tonight", new Color(1, 1, 1, 0.12f), Color.white, 21, () => { Hud.CloseModal(); m.OnDecline(); });
+                            Ui.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(182, 70));
+                        }
                     }
                 }
                 y -= hh + 12;
-                shown++;
+            }
+            Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(492, -y));
+            if (inbox.Count > 0)
+            {
+                var hint = Ui.Label("Hint", body, "Swipe a text left to delete it", 16, Hud.Muted, false);
+                Ui.Place(hint.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 74), new Vector2(480, 24));
             }
             var text2 = Hud.Pill(body, "Text a friend", new Color(1, 1, 1, 0.12f), Color.white, 22, () => PhoneDo("Text a friend"));
             Ui.Place((RectTransform)text2.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
@@ -273,6 +292,55 @@ namespace PocketPet
             OpenThingMenu(phone, cam.WorldToScreenPoint(You.Head));
             yield return snap("159-tap-yourself", 1.0f);
             Hud.CloseMenu();
+        }
+    }
+
+    /// Lets a row in a list be swiped left to delete, while up/down drags still scroll.
+    public class SwipeRow : MonoBehaviour, UnityEngine.EventSystems.IBeginDragHandler, UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IEndDragHandler
+    {
+        public Action OnDelete;
+        public ScrollRect Scroll;
+        RectTransform rt;
+        bool sideways;
+        float home, scale = 1;
+
+        void Start()
+        {
+            rt = (RectTransform)transform;
+            home = rt.anchoredPosition.x;
+            var canvas = GetComponentInParent<Canvas>();
+            if (canvas != null) scale = canvas.rootCanvas.scaleFactor;
+        }
+
+        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            sideways = Mathf.Abs(e.delta.x) > Mathf.Abs(e.delta.y);
+            if (!sideways && Scroll != null) Scroll.OnBeginDrag(e);
+        }
+
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (!sideways) { if (Scroll != null) Scroll.OnDrag(e); return; }
+            var p = rt.anchoredPosition;
+            p.x = Mathf.Min(home, p.x + e.delta.x / Mathf.Max(0.01f, scale));
+            rt.anchoredPosition = p;
+        }
+
+        public void OnEndDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (!sideways) { if (Scroll != null) Scroll.OnEndDrag(e); return; }
+            if (rt.anchoredPosition.x < home - 160) OnDelete?.Invoke();
+            else StartCoroutine(Back());
+        }
+
+        IEnumerator Back()
+        {
+            while (Mathf.Abs(rt.anchoredPosition.x - home) > 0.5f)
+            {
+                var p = rt.anchoredPosition; p.x = Mathf.Lerp(p.x, home, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 16)); rt.anchoredPosition = p;
+                yield return null;
+            }
+            var q = rt.anchoredPosition; q.x = home; rt.anchoredPosition = q;
         }
     }
 }

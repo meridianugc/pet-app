@@ -20,9 +20,10 @@ namespace PocketPet
         Thing doorThing;
         int doorGood, doorQty, doorPay;
         bool doorInvited;
-        long doorUntil, doorArrive = -1;
-        float doorClock, doorNext = 90;
-        string doorWho, inviteWho;
+        long doorUntil;
+        float doorArrive = -1;
+        float doorClock, doorNext = 150;
+        string doorWho, inviteWho, doorKey = "door";
         static readonly Vector3 DoorStep = new Vector3(5.5f, 0, -2.0f);
 
         string StockLine()
@@ -159,14 +160,14 @@ namespace PocketPet
             if (!Save.dealOn || !night) { doorArrive = -1; return; }
             if (doorArrive >= 0)
             {
-                if (Now >= doorArrive) { doorArrive = -1; SpawnDoorBuyer(inviteWho, true); }
+                if (Time.time >= doorArrive) { doorArrive = -1; SpawnDoorBuyer(inviteWho, true); }
                 return;
             }
             if (!AtHomeNow || Stock() == 0 || buyer != null) return;
-            doorClock += minutes;
+            doorClock += Time.deltaTime;
             if (doorClock < doorNext) return;
             doorClock = 0;
-            doorNext = UnityEngine.Random.Range(70f, 150f) * (Save.homeHeat >= 50 ? 0.7f : 1f) * (Save.openShop ? 0.4f : 1f);
+            doorNext = UnityEngine.Random.Range(150f, 300f) * (Save.homeHeat >= 50 ? 0.7f : 1f) * (Save.openShop ? 0.4f : 1f);
             if (Save.homeHeat >= 70 && UnityEngine.Random.value < 0.45f) { PoliceKnock(); return; }
             SpawnDoorBuyer(BuyerNames[UnityEngine.Random.Range(0, BuyerNames.Length)], false);
         }
@@ -178,7 +179,7 @@ namespace PocketPet
             ClearBuyer();
             buyerGood = good; buyerQty = qty; buyerPay = pay;
             inviteWho = who;
-            doorArrive = Now + 25;
+            doorArrive = Time.time + 20;   // about 20 seconds at normal speed
             Toast(who + ": \"Bet. Be there in a bit.\"");
             SetWaypoint(Home.FrontDoor, "Home");
         }
@@ -212,7 +213,9 @@ namespace PocketPet
             Buzz();
             Sfx("ui_click_005", 0.9f);
             string text = invited ? "\"I'm outside.\"  " + doorQty + " " + Goods[doorGood].name.ToLower() + ", $" + doorPay : "*knock knock*  \"Heard you're holding. " + doorQty + " " + Goods[doorGood].name.ToLower() + "?\"  $" + doorPay;
-            Notify("door", who + " · front door", text, "Answer the door", () => GoTo(doorThing, doorThing.Acts[0].Name), 5, () => doorBuyer != null, ClearDoorBuyer);
+            doorKey = "door" + (++textCount);
+            var me = doorBuyer;
+            Notify(doorKey, who + " · front door", text, "Answer the door", () => { if (doorThing != null) GoTo(doorThing, doorThing.Acts[0].Name); }, 5, () => doorBuyer != null && doorBuyer == me, ClearDoorBuyer);
             if (AtHomeNow) Hud.Say("Someone's at the door...", Hud.Gold, 3);
         }
 
@@ -234,7 +237,7 @@ namespace PocketPet
         {
             if (doorBuyer != null) Destroy(doorBuyer.gameObject);
             doorBuyer = null; doorThing = null;
-            HideNotice("door");
+            HideNotice(doorKey);
         }
 
         /// Too much traffic at your house: Maple Police knock.
