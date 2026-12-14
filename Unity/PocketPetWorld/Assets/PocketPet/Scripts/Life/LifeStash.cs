@@ -56,6 +56,10 @@ namespace PocketPet
             Ui.Place(stashEmpty.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -6), new Vector2(280, 34));
             stashHeat = Ui.Label("Heat", card.transform, "", 16, Color.white, true, TextAnchor.MiddleLeft);
             stashHeat.supportRichText = true;
+            stashHeat.resizeTextForBestFit = true; stashHeat.resizeTextMinSize = 12; stashHeat.resizeTextMaxSize = 16;
+            coolBar = Ui.Panel("Cool bar", card.transform, new Color(0.45f, 0.8f, 1f, 0.9f), false, 1f);
+            coolBar.raycastTarget = false;
+            Ui.Place(coolBar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 2), new Vector2(280, 3));
             Ui.Place(stashHeat.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 2), new Vector2(284, 30));
             var btn = card.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
@@ -81,6 +85,7 @@ namespace PocketPet
                 phone.Acts.Insert(0, ditch);
             }
             ditch.Hidden = Save.wanted == 0 || Stock() == 0;
+            HeatCool();
             bool show = Save.dealOn && !Hud.Busy && !InCar;
             if (stashStrip.gameObject.activeSelf != show) stashStrip.gameObject.SetActive(show);
             if (!show) return;
@@ -111,12 +116,42 @@ namespace PocketPet
             // Heat and the odds of a bust, so you can decide before you deal.
             int risk = Mathf.RoundToInt(BustRisk() * 100);
             string rc = risk >= 25 ? "#FF7A6E" : risk >= 10 ? "#FFC857" : "#3DDC97";
-            stashHeat.text = "Heat " + Mathf.RoundToInt(Save.heat) + "   Bust risk <color=" + rc + ">" + risk + "%</color>" + (Grace ? "  (safe tonight)" : "") + (Save.homeHeat >= 1 ? "   Home " + Mathf.RoundToInt(Save.homeHeat) : "");
+            string cool = Save.heat < 0.5f ? "" : Save.wanted > 0 ? " <color=#FF7A6E>hot</color>" : coolWait > 0 ? " <color=#9FB3C8>cools in " + Mathf.CeilToInt(coolWait) + "s</color>" : " <color=#7FD4FF>cooling</color>";
+            stashHeat.text = "Heat " + Mathf.RoundToInt(Save.heat) + cool + "   Bust <color=" + rc + ">" + risk + "%</color>" + (Grace ? " (safe tonight)" : "") + (Save.homeHeat >= 1 ? "   Home " + Mathf.RoundToInt(Save.homeHeat) : "");
+            // The blue line fills back up while you lie low; full means the heat is falling.
+            float fill = Save.heat < 0.5f || Save.wanted > 0 ? 0 : 1 - Mathf.Clamp01(coolWait / CoolDelay);
+            coolBar.rectTransform.sizeDelta = new Vector2(280 * fill, 3);
+            coolBar.color = coolWait > 0 ? new Color(0.62f, 0.7f, 0.78f, 0.8f) : new Color(0.45f, 0.8f, 1f, 0.6f + Mathf.Sin(Time.unscaledTime * 3) * 0.3f);
             // Running low: a soft coral pulse around the strip.
             int total = Stock();
             float a = total <= 3 && NightOut((int)Save.minute) ? 0.35f + Mathf.Sin(Time.unscaledTime * 4) * 0.3f : 0;
             stashGlow.color = Save.openShop && a <= 0 ? new Color(0.95f, 0.75f, 0.25f, 0.55f) : new Color(0.95f, 0.42f, 0.38f, Mathf.Max(0, a));
         }
+
+        // ---------- Cooling off ----------
+        // Heat used to stay put all night. Now it starts falling once you've gone
+        // CoolDelay seconds without drawing more, and falls twice as fast indoors.
+        const float CoolDelay = 40f;
+        float coolWait, lastHeat = -1;
+        UnityEngine.UI.Image coolBar;
+
+        void HeatCool()
+        {
+            if (lastHeat < 0) lastHeat = Save.heat;
+            if (Save.heat > lastHeat + 0.01f) coolWait = CoolDelay;     // a deal, a shot, a chase: the clock restarts
+            if (Save.wanted > 0) coolWait = Mathf.Max(coolWait, CoolDelay * 0.5f);
+            float dt = Time.deltaTime;   // follows fast-forward, so skipping time lets things cool
+            if (coolWait > 0) coolWait = Mathf.Max(0, coolWait - dt);
+            else if (Save.heat > 0)
+            {
+                float rate = 0.22f * (Indoors() ? 2f : 1f);   // about 13 a minute outside, 26 inside
+                Save.heat = Mathf.Max(0, Save.heat - rate * dt);
+            }
+            if (Save.homeHeat > 0 && coolWait <= 0) Save.homeHeat = Mathf.Max(0, Save.homeHeat - 0.06f * dt);
+            lastHeat = Save.heat;
+        }
+
+        bool Indoors() => Inside || (You != null && !You.InTown(You.transform.position));
 
         void DitchStash()
         {
