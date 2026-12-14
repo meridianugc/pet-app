@@ -10,7 +10,10 @@ namespace PocketPet
     /// person's own axes, so it fits any of the people models.
     public class Groove : MonoBehaviour
     {
-        public enum Mode { Off, Dance, Sip, Chat, Dj }
+        public enum Mode { Off, Dance, Sip, Chat, Dj, Hug, Kiss, Hand, Lean }
+        /// Which side your partner is on (+1 right, -1 left), for holding hands and leaning in.
+        public float Side = 1;
+        float touchK; Mode touchWas;
         public Mode Now = Mode.Dance;
         public int Style;
         public float Energy = 1;
@@ -62,8 +65,9 @@ namespace PocketPet
 
         void LateUpdate()
         {
-            if (Now == Mode.Off) { baseSet = false; return; }
+            if (Now == Mode.Off) { baseSet = false; touchWas = Mode.Off; return; }
             if (!found || hips == null) { Find(); if (!found) return; }
+            if (Now >= Mode.Hug) { Touch(); return; }
             if (look != null && look.Current != "idle" && look.Current != "sitdown") return;   // a cheer or a walk plays as is
             float t = Time.time;
             var up = transform.up; var fwd = transform.forward; var right = transform.right;
@@ -136,6 +140,38 @@ namespace PocketPet
                     Rot(uaR, fwd, 150 * r + 14 * s * r);
                     break;
                 }
+            }
+        }
+
+        /// Two people together: a hug, a kiss on the cheek, holding hands, leaning in on the couch.
+        void Touch()
+        {
+            if (Now != touchWas) { touchWas = Now; touchK = 0; }
+            touchK = Mathf.Min(1, touchK + Time.deltaTime * 3.5f);
+            float k = Mathf.SmoothStep(0, 1, touchK);
+            var up = transform.up; var fwd = transform.forward; var right = transform.right;
+            switch (Now)
+            {
+                case Mode.Hug:
+                    Rot(torso, right, 7 * k);
+                    Rot(uaR, right, -72 * k); Rot(uaL, right, -72 * k);
+                    Rot(uaR, up, -32 * k); Rot(uaL, up, 32 * k);
+                    Rot(laR, up, -62 * k); Rot(laL, up, 62 * k);
+                    Rot(head, up, 24 * k);
+                    break;
+                case Mode.Kiss:
+                    Rot(torso, right, 11 * k);
+                    Rot(head, right, 8 * k); Rot(head, up, 22 * k * Side);
+                    Rot(uaR, right, -32 * k); Rot(laR, right, -42 * k);
+                    break;
+                case Mode.Hand:
+                    if (Side > 0) { Rot(uaR, fwd, 15 * k); Rot(uaR, right, -10 * k); }
+                    else { Rot(uaL, fwd, -15 * k); Rot(uaL, right, -10 * k); }
+                    break;
+                case Mode.Lean:
+                    Rot(torso, fwd, -11 * k * Side);
+                    Rot(head, fwd, -15 * k * Side);
+                    break;
             }
         }
 

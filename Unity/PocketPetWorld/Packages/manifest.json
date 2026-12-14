@@ -12,6 +12,8 @@
     "com.unity.modules.screencapture": "1.0.0",
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
-    "com.unity.modules.unitywebrequest": "1.0.0"
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.services.multiplayer": "2.2.1",
+    "com.unity.transport": "2.6.0"
   }
 }

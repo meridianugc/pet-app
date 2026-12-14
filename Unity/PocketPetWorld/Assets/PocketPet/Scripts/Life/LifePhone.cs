@@ -95,7 +95,7 @@ namespace PocketPet
             {
                 ("phone", "Call", "#3DDC97", () => PhoneDo("Call a friend"), 0),
                 ("mail", "Texts", "#4F7CC7", OpenMessages, Unread),
-                ("map", "Map", "#3FA8A0", () => { Hud.CloseModal(); OpenMap(); }, 0),
+                ("heart", "Together", "#FF5C8A", OpenTogether, 0),
                 ("shield", "Bank", "#2E8C5A", OpenBank, 0),
             };
             for (int i = 0; i < docked.Length; i++)

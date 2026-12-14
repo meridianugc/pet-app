@@ -214,6 +214,7 @@ namespace PocketPet
 
         void DoorTick(float minutes, bool night)
         {
+            if (PartnerAround) { if (doorBuyer != null) ClearDoorBuyer(); doorArrive = -1; return; }   // never while your partner's around
             if (doorBuyer != null)
             {
                 if (Now > doorUntil || !night)

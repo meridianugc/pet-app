@@ -222,6 +222,10 @@ namespace PocketPet.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
+        /// The Unity Cloud project for online play (cloud.unity.com > Pocket Life > Project ID).
+        /// Empty means the Together app says online play is coming soon.
+        const string CloudProjectId = "";
+
         static void SetUpPlayer()
         {
             PlayerSettings.companyName = "Meridian UGC";
@@ -267,6 +271,9 @@ namespace PocketPet.EditorTools
                 var so = new SerializedObject(player);
                 var input = so.FindProperty("activeInputHandler");
                 if (input != null) { input.intValue = 0; so.ApplyModifiedPropertiesWithoutUndo(); }
+                // Playing together runs on Unity Relay, which needs the game's Unity Cloud project.
+                var cloud = so.FindProperty("cloudProjectId");
+                if (cloud != null && CloudProjectId.Length > 0) { cloud.stringValue = CloudProjectId; so.ApplyModifiedPropertiesWithoutUndo(); }
             }
         }
 

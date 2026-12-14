@@ -51,6 +51,7 @@ namespace PocketPet
 
         void StreetPitch(Avatar who, int force = -1)
         {
+            if (PartnerAround) { Toast("Not with " + MateName + " around.", true); return; }
             if (askedDay != Save.day) { askedDay = Save.day; askedToday.Clear(); }
             pitchWho = who; pitchUntil = Time.time + 5;
             if (askedToday.Contains(who) && force < 0) { Toast("\"I already told you no.\"", true); return; }
