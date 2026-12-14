@@ -18,7 +18,7 @@ namespace PocketPet
             new Car.Model { Brand = "Sandline", Name = "Hornet", Kit = "built", Price = 60, TopSpeed = 22, Accel = 10f, Grip = 1.15f, Paint = "#3E9E5C", OffRoad = true, Build = Rides.Hornet },
             new Car.Model { Brand = "Brute", Name = "Monster Truck", Kit = "rgs-monster-truck", Price = 90, TopSpeed = 21, Accel = 7f, Paint = "#D9443A", OffRoad = true },
         };
-        public const int RentPrice = 60;
+        public const int RentPrice = 60, DunesPrice = 85000, DunesClean = 1500;
 
         readonly List<Car> rentals = new List<Car>();
         readonly List<(Vector3 at, float yaw)> rentalHome = new List<(Vector3, float)>();
@@ -53,12 +53,54 @@ namespace PocketPet
                     Name = "Ride it",
                     Minutes = 0.5f,
                     Anim = "idle",
-                    Blocked = s => InCar ? "Get out of your car first" : s.duneRentDay != s.day && s.money < price ? "Needs $" + price + " for the day" : null,
+                    Blocked = s => InCar ? "Get out of your car first" : !s.dunesOwned && s.duneRentDay != s.day && s.money < price ? "Needs $" + price + " for the day" : null,
                     OnDone = l => l.StartRide(index),
                 });
                 t.Add(new Act { Name = "Check it out", Minutes = 2, Anim = "idle", Line = "Look at this thing.", OnDone = l => l.Toast(spec.Full + ": off-road, tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph. $" + price + " for the whole day. Crest a dune fast to catch air!") });
                 PlaceRentalThing(index);
             }
+            // The counter: buy the whole park.
+            var counter = new GameObject("Rental counter");
+            counter.transform.SetParent(transform, false);
+            counter.transform.position = Town.RentalDoor + new Vector3(0, 0, 1.2f);
+            var box = counter.AddComponent<BoxCollider>(); box.center = new Vector3(0, 0.6f, 0); box.size = new Vector3(4.6f, 1.2f, 0.8f);
+            var desk = counter.AddComponent<Thing>();
+            desk.Id = "dunesdesk"; desk.Title = "Sandline Rentals";
+            desk.Stand = Town.RentalDoor; desk.Face = 0;
+            desk.Add(new Act { Name = "Ask about the park", Minutes = 3, Anim = "idle", Line = "How's business out here?", OnDone = l => l.Toast(l.Save.dunesOwned ? "Your park. Ride free anytime. The day's take lands at 6 PM: $" + l.Save.dunesLast.ToString("N0") + " last time, $" + l.Save.dunesTotal.ToString("N0") + " all time." : "\"Rides are $60 for the day. The owner wants out, honestly. $85,000 and the whole park is yours: rentals, the lot, the dunes.\"") });
+            desk.Add(new Act
+            {
+                Name = "Buy Sandline Dunes · $85,000",
+                Minutes = 20,
+                Anim = "pickup",
+                Loop = false,
+                Blocked = s => s.dunesOwned ? "You own it" : s.money < DunesPrice ? "Needs $85,000" : null,
+                OnDone = l => l.BuyDunes(),
+            });
+        }
+
+        void BuyDunes()
+        {
+            if (Save.dunesOwned || Save.money < DunesPrice) return;
+            Spend(DunesPrice, "Sandline Dunes");
+            Save.dunesOwned = true;
+            Save.dunesPaidDay = Save.minute >= 18 * 60 ? Save.day : Save.day - 1;
+            Sfx("jingle_skill", 0.7f);
+            Burst(You.Head, Shapes.Hex("#E8913A"));
+            Toast("You own Sandline Dunes! You ride free, the rentals pay out at 6 PM every day" + (Save.dealOn ? ", and it cleans up to $" + DunesClean.ToString("N0") + " of dirty cash a night." : "."));
+            for (int i = 0; i < rentals.Count; i++) PlaceRentalThing(i);
+        }
+
+        void DunesPayout()
+        {
+            string dn = DayName(Save.day);
+            float weekend = dn == "Saturday" || dn == "Sunday" ? 1.8f : dn == "Friday" ? 1.3f : 1f;
+            int riders = Mathf.RoundToInt(UnityEngine.Random.Range(14, 22) * weekend);
+            int take = riders * RentPrice - 350;   // staff and fuel
+            Save.dunesPaidDay = Save.day;
+            Save.dunesLast = take; Save.dunesTotal += take;
+            Save.money += take;
+            Toast("Sandline Dunes today: " + riders + " riders, +$" + take.ToString("N0") + ".");
         }
 
         void PlaceRentalThing(int i)
@@ -69,14 +111,14 @@ namespace PocketPet
             t.Face = car.transform.eulerAngles.y + 90;
             var rideAct = t.Get("Ride it");
             if (rideAct != null) rideAct.Name = "Ride it";
-            t.Title = car.Spec.Full + (Save.duneRentDay == Save.day ? "  ·  rented today" : "  ·  $" + car.Spec.Price + " a day");
+            t.Title = car.Spec.Full + (Save.dunesOwned ? "  ·  yours" : Save.duneRentDay == Save.day ? "  ·  rented today" : "  ·  $" + car.Spec.Price + " a day");
         }
 
         void StartRide(int i)
         {
             if (InCar || riding) return;
             var car = rentals[i];
-            if (Save.duneRentDay != Save.day)
+            if (Save.duneRentDay != Save.day && !Save.dunesOwned)
             {
                 Spend(car.Spec.Price, "Sandline Rentals");
                 Save.duneRentDay = Save.day;
@@ -120,6 +162,7 @@ namespace PocketPet
 
         void DunesTick()
         {
+            if (Save.dunesOwned && Save.minute >= 18 * 60 && Save.dunesPaidDay != Save.day) DunesPayout();
             if (MyCar != null && InCar && MyCar.Airborne == false && Dunes.OnSand(MyCar.transform.position) && !MyCar.Spec.OffRoad && Mathf.Abs(MyCar.Speed) > 3 && Save.First("sandcar"))
                 Toast("Street cars bog down in sand. Rent a ride at Sandline Rentals, or buy an off-road ride at Row Motors.");
             // Rentals go back on the lot overnight, or when you've left them out there.
