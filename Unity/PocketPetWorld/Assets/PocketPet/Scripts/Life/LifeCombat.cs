@@ -131,7 +131,7 @@ namespace PocketPet
             bool show = CanFight && onFoot && !Hud.Busy && !AtWork && (rangeOn || (ShopIn == null && You.InTown(You.transform.position)));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
-            bool status = CanFight && creator == null && !Hud.Busy && (gunOut || Save.hp < 99.5f || Save.wanted > 0 || foes.Count > 0 || rangeOn || (Save.armor > 0 && show));
+            bool status = (CanFight || Save.wanted > 0) && creator == null && !Hud.Busy && (gunOut || Save.hp < 99.5f || Save.wanted > 0 || foes.Count > 0 || rangeOn || (Save.armor > 0 && show));
             if (statusCard.gameObject.activeSelf != status) statusCard.gameObject.SetActive(status);
             rangeText.gameObject.SetActive(rangeOn && !Hud.Busy);
 
@@ -728,7 +728,10 @@ namespace PocketPet
         void Arrested()
         {
             int level = Mathf.Max(1, Save.wanted);
-            int fine = 250 * level;
+            bool clean = Stock() == 0;
+            int fine = clean ? 120 * level : 250 * level + 100 * Mathf.Min(10, Stock());
+            bool fired = Save.career == "police";
+            if (fired) { if (AtWork) LeaveOffice(); Save.career = ""; Save.careerLevel = 0; }
             Save.arrests++;
             Save.billsDue += fine;
             bool hadStreet = Save.guns.RemoveAll(g => Arms.Guns[g].Street) > 0;
@@ -740,9 +743,11 @@ namespace PocketPet
             Save.minute += add - 0.5f;
             You.Place(new Vector3(-35, 0, -66.6f), 0);
             Sfx("ui_error_004", 0.8f);
-            Hud.OpenModal("Busted!", new Vector2(920, 500), out var body);
+            Hud.OpenModal("Busted!", new Vector2(920, 560), out var body);
             var text = Ui.Label("Text", body, "Officer Cole snaps the cuffs on. \"You have the right to remain quiet. Use it.\"\n\nYou spend the night in a Maple Police holding cell and walk out at 8 AM. A $" + fine.ToString("N0") + " fine was added to your bills"
                 + (hadStreet ? ", and they kept your street guns" : "") + (Save.stash ? "." : ". Anything you were carrying is gone.")
+                + (clean ? "\n\nYou weren't carrying anything, so the fine is small." : "")
+                + (fired ? "\n\nSergeant Diaz takes your badge. You're off the force." : "")
                 + (Save.arrests >= 2 ? "\n\nThat's arrest number " + Save.arrests + "." : ""), 26, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Ugh", Hud.Coral, Color.white, 26, Hud.CloseModal);

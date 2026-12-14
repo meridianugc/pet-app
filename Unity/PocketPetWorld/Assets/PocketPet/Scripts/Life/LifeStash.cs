@@ -63,6 +63,14 @@ namespace PocketPet
         void StashTick()
         {
             if (stashStrip == null) BuildStashStrip();
+            // While the police are after you, tapping yourself offers to ditch what you carry.
+            var ditch = phone.Get("Ditch the stash");
+            if (ditch == null)
+            {
+                ditch = new Act { Name = "Ditch the stash", Minutes = 0, Line = "Gotta lose this...", OnDone = l => l.DitchStash() };
+                phone.Acts.Insert(0, ditch);
+            }
+            ditch.Hidden = Save.wanted == 0 || Stock() == 0;
             bool show = Save.dealOn && !Hud.Busy && !InCar;
             if (stashStrip.gameObject.activeSelf != show) stashStrip.gameObject.SetActive(show);
             if (!show) return;
@@ -94,6 +102,15 @@ namespace PocketPet
             int total = Stock();
             float a = total <= 3 && NightOut((int)Save.minute) ? 0.35f + Mathf.Sin(Time.unscaledTime * 4) * 0.3f : 0;
             stashGlow.color = Save.openShop && a <= 0 ? new Color(0.95f, 0.75f, 0.25f, 0.55f) : new Color(0.95f, 0.42f, 0.38f, Mathf.Max(0, a));
+        }
+
+        void DitchStash()
+        {
+            int n = Stock();
+            if (n == 0) return;
+            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = 0;
+            You.Look.Play("pickup", true);
+            Toast("You toss " + n + " bags into the bushes. If they catch you now, you're clean.");
         }
 
         // ---------- The Stash app ----------
