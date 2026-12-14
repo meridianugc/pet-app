@@ -169,26 +169,28 @@ namespace PocketPet
             ClearBuyer();
         }
 
+        /// The police show up for real: officers come running from close by and you're wanted.
+        /// Run and break their line of sight to get away, duck inside, ditch the stash, or
+        /// get cuffed. Nothing happens to you until they actually catch you.
         void Busted()
         {
             Save.busts++;
-            int fine = 300 + 200 * Save.busts;
-            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = Save.stash ? Save.dealStock[g] * 3 / 4 : 0;   // the stash house keeps most of it safe
-            int seized = Save.stash ? Save.dirty / 4 : Save.dirty / 2;
-            Save.dirty -= seized;
-            Save.billsDue += fine;
-            Save.heat = 35;
-            bool fired = Save.career == "police";
-            if (fired) { if (AtWork) LeaveOffice(); Save.career = ""; Save.careerLevel = 0; }
+            Save.wanted = Mathf.Max(Save.wanted, 1);
+            lostFor = 0;
+            copClock = 3.5f;
+            var me = You.transform.position;
+            int made = 0;
+            for (int tries = 0; tries < 30 && made < 2; tries++)
+            {
+                var spot = me + Quaternion.Euler(0, UnityEngine.Random.Range(0, 360f), 0) * Vector3.forward * UnityEngine.Random.Range(7f, 11f);
+                if (!Town.Walkable(spot) || !Town.World.Contains(new Vector2(spot.x, spot.z))) continue;
+                SpawnFoe(1, spot, 0, 65, false);
+                made++;
+            }
             Sfx("ui_error_004", 0.8f);
-            Hud.OpenModal("Busted!", new Vector2(900, fired ? 520 : 460), out var body);
-            var lines = "Officer Cole steps out of the shadows. \"Hands where I can see them.\"\n\n" + (Save.stash ? "Most of your stock is safe at the stash house, but what you carried" : "Your stock") + (seized > 0 ? " and $" + seized.ToString("N0") + " of dirty cash are" : " is") + " seized, and a $" + fine.ToString("N0") + " fine was added to your bills."
-                + (fired ? "\n\nSergeant Diaz takes your badge. You're off the force." : "")
-                + (Save.busts >= 2 ? "\n\nThat's bust number " + Save.busts + ". Fines get bigger every time." : "");
-            var text = Ui.Label("Text", body, lines, 26, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
-            var ok = Hud.Pill(body, "Ugh", Hud.Coral, Color.white, 26, Hud.CloseModal);
-            Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(220, 74));
+            Buzz();
+            Hud.Say("\"Maple Police! Don't move!\"", Hud.Coral, 3);
+            Toast("Cops! RUN and break their line of sight, or duck inside somewhere. Tap yourself to ditch the stash. If they grab you, you're cuffed.", true);
         }
 
         void NightNewDay()
@@ -275,10 +277,11 @@ namespace PocketPet
             Cam(at + Vector3.up, 160, 26, 8f);
             yield return snap("78-buyer", 2.5f);
             ClearBuyer();
-            Save.career = "police";
             Busted();
-            yield return snap("79-busted", 1.2f);
+            Cam(You.transform.position + Vector3.up, 160, 34, 14f);
+            yield return snap("79-busted", 2.5f);
             Hud.CloseModal();
+            Save.wanted = 0;
             Save.dealOn = false; Save.busts = 0; Save.heat = 0; Save.billsDue = 0; Save.career = "";
             NightTick(0);
         }
