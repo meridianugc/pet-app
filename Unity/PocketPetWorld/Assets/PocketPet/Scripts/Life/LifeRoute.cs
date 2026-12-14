@@ -20,8 +20,8 @@ namespace PocketPet
                 go.transform.rotation = Quaternion.Euler(90, 0, 0);   // lie flat on the road
                 routeLine = go.AddComponent<LineRenderer>();
                 routeLine.alignment = LineAlignment.TransformZ;
-                routeLine.sharedMaterial = Shapes.Glow(new Color(0.24f, 0.56f, 1f, 1f));
-                routeLine.startWidth = routeLine.endWidth = 0.75f;
+                routeLine.sharedMaterial = Shapes.Glow(new Color(0.2f, 0.47f, 0.92f, 1f));
+                routeLine.startWidth = routeLine.endWidth = 0.5f;
                 routeLine.numCornerVertices = 4;
                 routeLine.numCapVertices = 4;
                 routeLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
