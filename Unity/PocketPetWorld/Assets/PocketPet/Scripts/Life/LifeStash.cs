@@ -13,7 +13,7 @@ namespace PocketPet
         RectTransform stashStrip;
         Image stashGlow;
         readonly List<(GameObject chip, Text label)> stashChips = new List<(GameObject, Text)>();
-        Text stashEmpty;
+        Text stashEmpty, stashHeat;
         int[] stashShown;
 
         Avatar doorBuyer;
@@ -53,7 +53,10 @@ namespace PocketPet
                 stashChips.Add((chip.gameObject, label));
             }
             stashEmpty = Ui.Label("Empty", card.transform, "Stash empty. Vic is out after 8 PM.", 17, Hud.Muted, false);
-            Ui.Stretch(stashEmpty.rectTransform, 10, 10, 0, 0);
+            Ui.Place(stashEmpty.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -6), new Vector2(280, 34));
+            stashHeat = Ui.Label("Heat", card.transform, "", 16, Color.white, true, TextAnchor.MiddleLeft);
+            stashHeat.supportRichText = true;
+            Ui.Place(stashHeat.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 2), new Vector2(284, 30));
             var btn = card.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() => { Sfx("ui_select_003", 0.4f); OpenStash(); });
@@ -63,6 +66,13 @@ namespace PocketPet
         void StashTick()
         {
             if (stashStrip == null) BuildStashStrip();
+            if (!Save.reload243 && Save.dealOn)
+            {
+                // A one-time restock, a gift in the update.
+                Save.reload243 = true;
+                for (int g = 0; g < Goods.Length; g++) if (!GoodLocked(g)) Save.dealStock[g] = Mathf.Max(Save.dealStock[g], 20);
+                Toast("Restocked: 20 of everything you've unlocked is in your stash.");
+            }
             // While the police are after you, tapping yourself offers to ditch what you carry.
             var ditch = phone.Get("Ditch the stash");
             if (ditch == null)
@@ -79,7 +89,7 @@ namespace PocketPet
             var held = new List<int>();
             for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) held.Add(g);
             int rows = held.Count > 3 ? 2 : 1;
-            float h = rows == 2 ? 86 : 46;
+            float h = (rows == 2 ? 86 : 46) + 28;
             if (stashStrip.anchoredPosition.y != y || stashStrip.sizeDelta.y != h) { stashStrip.anchoredPosition = new Vector2(-22, y); stashStrip.sizeDelta = new Vector2(300, h); }
             bool changed = stashShown == null;
             if (!changed) for (int g = 0; g < Goods.Length; g++) if (stashShown[g] != Save.dealStock[g]) changed = true;
@@ -98,6 +108,10 @@ namespace PocketPet
                 }
                 stashEmpty.gameObject.SetActive(held.Count == 0);
             }
+            // Heat and the odds of a bust, so you can decide before you deal.
+            int risk = Mathf.RoundToInt(BustRisk() * 100);
+            string rc = risk >= 25 ? "#FF7A6E" : risk >= 10 ? "#FFC857" : "#3DDC97";
+            stashHeat.text = "Heat " + Mathf.RoundToInt(Save.heat) + "   Bust risk <color=" + rc + ">" + risk + "%</color>" + (Grace ? "  (safe tonight)" : "") + (Save.homeHeat >= 1 ? "   Home " + Mathf.RoundToInt(Save.homeHeat) : "");
             // Running low: a soft coral pulse around the strip.
             int total = Stock();
             float a = total <= 3 && NightOut((int)Save.minute) ? 0.35f + Mathf.Sin(Time.unscaledTime * 4) * 0.3f : 0;
@@ -137,7 +151,7 @@ namespace PocketPet
                 y -= 66;
             }
             y -= 6;
-            string heatLine = "Street heat " + Mathf.RoundToInt(Save.heat) + "/100      Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
+            string heatLine = "Heat " + Mathf.RoundToInt(Save.heat) + "/100   Bust risk " + Mathf.RoundToInt(BustRisk() * 100) + "%   Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
             var heat = Ui.Label("Heat", body, heatLine, 19, Save.heat >= 60 || Save.homeHeat >= 60 ? Hud.Coral : Color.white, true, TextAnchor.UpperLeft);
             Ui.Place(heat.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 28));
             y -= 32;
