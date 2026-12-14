@@ -137,6 +137,7 @@ namespace PocketPet
             bool hall = col == 3 && row == 2;
             int kind = hall ? 9 : (k * 7 + row * 3) % 6;
             if (col == 0 && row == 1) { PoliceHQ(near.transform, inner); far.SetActive(false); return; }
+            if (col == 2 && row == 3) { NightlifeBlock(near.transform, far.transform, inner); far.SetActive(false); return; }
             if (hall) { Plaza(near.transform, inner, true); Pins.Add((inner.center, Shapes.Hex("#C9A227"), "City Hall")); far.SetActive(false); return; }
             var spots = new List<(Vector3 at, Vector3 front, float size)>();
             float qx = inner.width / 4, qz = inner.height / 4;
