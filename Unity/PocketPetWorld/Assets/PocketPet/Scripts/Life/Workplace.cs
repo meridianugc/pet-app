@@ -8,7 +8,8 @@ namespace PocketPet
     /// and the door back out to Main Street. Built away from town like the office.
     public partial class Workplace : MonoBehaviour
     {
-        public const float W = 18, D = 12;
+        public float W { get; private set; } = 18;
+        public float D { get; private set; } = 12;
         public string Id { get; private set; }
         public Vector3 O { get; private set; }
         public HouseGrid Grid { get; private set; }
@@ -29,8 +30,9 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var w = go.AddComponent<Workplace>();
             w.root = go.transform; w.Id = id; w.O = origin;
-            w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)W, (int)D);
-            for (int x = 0; x < W; x++) for (int z = 0; z < D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
+            if (id == "club") { w.W = ClubW; w.D = ClubD; }
+            w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
+            for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
             {
                 case "chef": w.Kitchen(); break;
@@ -42,6 +44,7 @@ namespace PocketPet
                 case "villa": w.VillaInside(); break;
                 case "vault": w.Vault(); break;
                 case "gunroom": w.GunRoom(); break;
+                case "club": w.Club(); break;
             }
             return w;
         }
