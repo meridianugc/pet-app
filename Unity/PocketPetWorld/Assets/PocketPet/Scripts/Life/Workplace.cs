@@ -41,6 +41,7 @@ namespace PocketPet
                 case "guns": w.Outfitters(); break;
                 case "villa": w.VillaInside(); break;
                 case "vault": w.Vault(); break;
+                case "gunroom": w.GunRoom(); break;
             }
             return w;
         }

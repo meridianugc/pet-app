@@ -90,6 +90,8 @@ namespace PocketPet
             StashTick();
             DoorTick(minutes, out_);
             FlatsTick(out_);
+            ScannerTick();
+            DoorCamTick();
             if (vicLamp != null) vicLamp.intensity = darkness > 0.3f ? 1.4f + Mathf.Sin(Time.time * 23) * 0.25f * (UnityEngine.Random.value > 0.92f ? 1 : 0) : 0;
             if (!out_ && Save.openShop) { Save.openShop = false; Toast("Shop's closed for the night."); }
             if (!Save.dealOn) return;
@@ -183,7 +185,7 @@ namespace PocketPet
         bool Grace => Save.graceNight == NightId;
 
         /// The chance a street deal turns into a bust right now. Shown before every deal.
-        float BustRisk() => Grace ? 0 : Mathf.Clamp01((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0) + (InFlats ? 0.08f : 0));
+        float BustRisk() => Grace ? 0 : GearRisk((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0) + (InFlats ? 0.08f : 0));
 
         void Busted()
         {
