@@ -83,6 +83,7 @@ namespace PocketPet
             SetUpPolice();
             SetUpClub();
             SetUpLounge();
+            SetUpDunes();
             SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
@@ -157,6 +158,7 @@ namespace PocketPet
             WillowTick(); GarageTick();
             ShowerTick();
             ClubTick();
+            DunesTick();
             LoungeTick();
             NoticeTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
@@ -635,7 +637,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "dunes";
 
         IEnumerator Shots()
         {
@@ -673,6 +675,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "dunes") { yield return DuneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "club") { yield return ClubShots((n, w) => Snap(n, w)); yield return LoungeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
 
             // 2 The whole house.
@@ -775,6 +778,7 @@ namespace PocketPet
             yield return PoliceShots((n, w) => Snap(n, w));
             yield return SecretShots((n, w) => Snap(n, w));
             yield return ClubShots((n, w) => Snap(n, w));
+            yield return DuneShots((n, w) => Snap(n, w));
             yield return LoungeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
