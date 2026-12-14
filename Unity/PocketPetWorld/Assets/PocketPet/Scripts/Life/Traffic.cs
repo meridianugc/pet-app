@@ -129,20 +129,24 @@ namespace PocketPet
         void SpawnPeople(System.Random rng, int count)
         {
             var loops = new List<List<Vector3>>();
-            var hs = town.Roads.FindAll(r => r.Horizontal); hs.Sort((a, b) => b.At.CompareTo(a.At));
-            var vs = town.Roads.FindAll(r => !r.Horizontal); vs.Sort((a, b) => a.At.CompareTo(b.At));
+            var hs = town.Roads.FindAll(r => r.Horizontal && !r.Highway); hs.Sort((a, b) => b.At.CompareTo(a.At));
+            var vs = town.Roads.FindAll(r => !r.Horizontal && !r.Highway); vs.Sort((a, b) => a.At.CompareTo(b.At));
             for (int i = 0; i + 1 < hs.Count; i++)
                 for (int j = 0; j + 1 < vs.Count; j++)
                 {
+                    // Only real blocks: both streets run the whole width and both avenues the whole height.
+                    bool real = hs[i].From <= vs[j].At + 0.1f && hs[i].To >= vs[j + 1].At - 0.1f && hs[i + 1].From <= vs[j].At + 0.1f && hs[i + 1].To >= vs[j + 1].At - 0.1f
+                        && vs[j].From <= hs[i + 1].At + 0.1f && vs[j].To >= hs[i].At - 0.1f && vs[j + 1].From <= hs[i + 1].At + 0.1f && vs[j + 1].To >= hs[i].At - 0.1f;
+                    if (!real) continue;
                     float x0 = vs[j].At + vs[j].Width / 2 + 0.8f, x1 = vs[j + 1].At - vs[j + 1].Width / 2 - 0.8f;
                     float z0 = hs[i].At - hs[i].Width / 2 - 0.8f, z1 = hs[i + 1].At + hs[i + 1].Width / 2 + 0.8f;
                     loops.Add(new List<Vector3> { new Vector3(x0, 0, z0), new Vector3(x1, 0, z0), new Vector3(x1, 0, z1), new Vector3(x0, 0, z1) });
                 }
-            var maple = hs[0];
+            var maple = hs.Find(r => r.Name == "Maple Lane") ?? hs[0];
             loops.Add(new List<Vector3> { new Vector3(-44, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(-10, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(110, 0, maple.At + maple.Width / 2 + 0.8f) });
             for (int i = 0; i < count; i++)
             {
-                var loop = loops[i % loops.Count];
+                var loop = i < loops.Count / 2 ? loops[i % loops.Count] : loops[rng.Next(loops.Count)];
                 if (i >= loops.Count && rng.Next(2) == 0) { loop = new List<Vector3>(loop); loop.Reverse(); }
                 var body = Avatar.Bodies[rng.Next(Avatar.Bodies.Length)].model;
                 var a = Avatar.Spawn(transform, body, rng.Next(6), rng.Next(8), rng.Next(12), rng.Next(8), "Passer-by");

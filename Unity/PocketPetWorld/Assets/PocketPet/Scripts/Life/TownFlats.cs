@@ -44,7 +44,7 @@ namespace PocketPet
                 foreach (int dir in new[] { -1, 1 })
                 {
                     float z = n.P.z + dir * 22;
-                    if (z > -14 || z < -204) continue;
+                    if (z > LoopN - 14 || z < LoopS + 14) continue;
                     var g = new GameObject("Exit gantry").transform;
                     g.SetParent(root, false);
                     g.position = V(HighwayX, 0, z);

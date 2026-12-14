@@ -112,9 +112,12 @@ namespace PocketPet
             if (a != null) a.Freeze(clip);
         }
 
+        float lodClock;
+
         void FlatsTick(bool night)
         {
             if (Town == null) return;
+            if ((lodClock -= Time.unscaledDeltaTime) <= 0) { lodClock = 0.5f; Town.CityLod(Rig.Cam.transform.position); }
             if (!flatsPinned && Save.dealOn)
             {
                 flatsPinned = true;
@@ -265,6 +268,32 @@ namespace PocketPet
             NpcLine(r.Body, thanks, 2.5f);
             Toast("Flats sale. +$" + r.Pay + " dirty cash   Heat " + Mathf.RoundToInt(Save.heat) + "/100  (2x in the Flats)", Save.heat >= 60);
             if (Save.heat >= 70) Hud.Say("It's getting hot out here. Time to go.", Hud.Coral, 4);
+        }
+
+        IEnumerator CityShots(Func<string, float, IEnumerator> snap)
+        {
+            if (Town == null) yield break;
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.minute = 16 * 60;
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
+            Rig.Bounds = Town.CamBounds;
+            Rig.Focus = new Vector3(520, 0, -150); Rig.Yaw = 200; Rig.Pitch = 34; Rig.Distance = 95;
+            Rig.Snap();
+            lodClock = 0;
+            yield return snap("178-city-aerial", 3.0f);
+            Rig.Focus = new Vector3(PocketPet.Town.LoopE, 0, -150); Rig.Yaw = 160; Rig.Pitch = 22; Rig.Distance = 40;
+            Rig.Snap(); lodClock = 0;
+            yield return snap("179-loop-exit", 2.5f);
+            You.Place(new Vector3(478, 0, -103.5f), 90);
+            Rig.Focus = You.transform.position + Vector3.up * 1.5f; Rig.Yaw = 250; Rig.Pitch = 12; Rig.Distance = 12;
+            Rig.Snap(); lodClock = 0;
+            yield return snap("180-city-street", 3.0f);
+            OpenMap();
+            yield return snap("181-big-map", 1.5f);
+            Hud.CloseModal();
+            You.Place(new Vector3(8, 0, -8), 0);
         }
 
         IEnumerator FlatsShots(Func<string, float, IEnumerator> snap)
