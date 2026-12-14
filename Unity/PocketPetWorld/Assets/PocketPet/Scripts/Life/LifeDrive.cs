@@ -198,6 +198,7 @@ namespace PocketPet
             Dash.Show(false);
             Dash.SetAction(null, null);
             RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             SaveCar();
             PlaceCarThing();
             Sfx("ui_close_002", 0.5f);
@@ -212,7 +213,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null) return;
+            if (MyCar == null || riding) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;

@@ -235,7 +235,7 @@ namespace PocketPet
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch, 4, 45), chaseYaw + Yaw, 0);
             var focus = Walker.position + Vector3.up * 1.4f;
             var position = focus - rotation * Vector3.forward * chaseDist + Vector3.up * 1.4f;
-            if (position.y < 0.6f) position.y = 0.6f;
+            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
             Cam.nearClipPlane = 0.2f;
             Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 12));
             Cam.transform.rotation = Quaternion.LookRotation(Walker.position + Vector3.up * 0.2f + Walker.forward * 1.2f - Cam.transform.position);
@@ -262,7 +262,7 @@ namespace PocketPet
             {
                 var focus = pet + Vector3.up * (h * 0.7f);
                 position = focus - rotation * Vector3.forward * Mathf.Lerp(2.4f, 3.6f, h);
-                if (position.y < 0.25f) position.y = 0.25f;
+                float floor = Dunes.H(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
             }
             focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
             Focus = pet;

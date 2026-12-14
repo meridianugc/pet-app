@@ -14,6 +14,8 @@ namespace PocketPet
             public int Price;
             public float TopSpeed = 22, Accel = 6.5f, Grip = 1f;
             public string Paint;
+            public bool OffRoad;                  // keeps its speed and grip on sand
+            public System.Action<Car> Build;      // a vehicle built from shapes instead of a kit model
             public string Full => Brand + " " + Name;
         }
 
@@ -26,6 +28,13 @@ namespace PocketPet
             new Model { Brand = "Arden", Name = "Luxe", Kit = "suv-luxury", Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
             new Model { Brand = "Torro", Name = "Hauler", Kit = "truck", Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
             new Model { Brand = "Solis", Name = "Comet", Kit = "race", Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
+            // Added with the dunes: sports cars, muscle, a trail truck and a side-by-side.
+            new Model { Brand = "Vela", Name = "Sprint", Kit = "rgs-sports", Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
+            new Model { Brand = "Corsa", Name = "Spyder", Kit = "rgs-roadster", Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
+            new Model { Brand = "Hammer", Name = "V8", Kit = "rgs-muscle", Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
+            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "rgs-muscle-2", Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
+            new Model { Brand = "Torro", Name = "Trail", Kit = "rgs-pickup", Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
+            new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
         };
 
         public Model Spec;
@@ -63,14 +72,29 @@ namespace PocketPet
             c.Spec = spec;
             c.Body = new GameObject("Body").transform;
             c.Body.SetParent(go.transform, false);
-            var prefab = Catalog.Find(kit ?? spec.Kit, "sedan", "suv");
-            if (prefab != null)
+            var prefab = spec.Build != null ? null : Catalog.Find(kit ?? spec.Kit, "sedan", "suv");
+            if (spec.Build != null) spec.Build(c);
+            else if (prefab != null)
             {
                 var m = Instantiate(prefab, c.Body);
                 m.name = prefab.name;
-                // The kit's cars face +Z already.
-                Catalog.Fit(c.Body, m.transform, new Vector3(width, 0, 20f), true);
-                var b = Catalog.LocalBounds(c.Body, m.transform);
+                // The Kenney cars face +Z already. Other packs may not: turn them so the
+                // long side runs along Z and the wheels named "front" are up front.
+                var pivot = m.transform;
+                if ((kit ?? spec.Kit).StartsWith("rgs-"))
+                {
+                    pivot = new GameObject("Pivot").transform;
+                    pivot.SetParent(c.Body, false);
+                    m.transform.SetParent(pivot, true);
+                    var lb = Catalog.LocalBounds(c.Body, m.transform);
+                    if (lb.size.x > lb.size.z) m.transform.RotateAround(lb.center, Vector3.up, 90);
+                    float fz = 0; int nf = 0;
+                    foreach (var t in m.GetComponentsInChildren<Transform>())
+                        if (t.name.ToLowerInvariant().Contains("front")) { fz += c.Body.InverseTransformPoint(t.position).z - Catalog.LocalBounds(c.Body, m.transform).center.z; nf++; }
+                    if (nf > 0 && fz < 0) m.transform.RotateAround(Catalog.LocalBounds(c.Body, m.transform).center, Vector3.up, 180);
+                }
+                Catalog.Fit(c.Body, pivot, new Vector3(width, 0, 20f), true);
+                var b = Catalog.LocalBounds(c.Body, pivot);
                 c.Length = b.size.z; c.Width = b.size.x;
                 foreach (var t in m.GetComponentsInChildren<Transform>())
                 {
@@ -122,6 +146,14 @@ namespace PocketPet
         }
 
         void OnDestroy() { All.Remove(this); }
+
+        /// For vehicles built from shapes: register a wheel so it spins (and steers, up front).
+        public void AddWheel(Transform t, bool front)
+        {
+            Wheels.Add(t);
+            wheelBase[t] = t.localRotation;
+            if (front) frontWheels.Add(t);
+        }
 
         public void SetUpSound()
         {
@@ -198,6 +230,8 @@ namespace PocketPet
             float dt = Time.deltaTime;
             if (dt <= 0 || Ai) return;
             float top = Spec.TopSpeed * (Player ? 1 : 0.55f);
+            bool sand = Dunes.OnSand(transform.position);
+            if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
             bool empty = Player && Fuel <= 0;
             float gas = empty ? 0 : Throttle;
             // Engine force, braking and rolling drag.
@@ -214,6 +248,7 @@ namespace PocketPet
             var next = transform.position + transform.forward * Speed * dt;
             if (Player && Blocked(next)) { if (Mathf.Abs(Speed) > 4) Bumped?.Invoke(Mathf.Abs(Speed)); Speed *= -0.25f; }
             else transform.position = next;
+            Terrain(dt);
             if (Player) Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
 
             Animate(dt, turnRate, gas, Brake, steerAngle);
@@ -225,14 +260,17 @@ namespace PocketPet
             roll = Mathf.Lerp(roll, -turnRate * Mathf.Abs(Speed) * 0.0035f, dt * 4);
             float acc = (gas - brake) * 2.2f;
             pitch = Mathf.Lerp(pitch, -acc * 0.9f, dt * 3);
-            Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3), 0, Mathf.Clamp(roll, -4, 4));
+            Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll);
             wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
             if (Ai) steerAngle = Mathf.Clamp(turnRate * 0.25f, -30, 30);
             foreach (var w in Wheels)
             {
                 bool front = frontWheels.Contains(w);
-                var spin = Quaternion.Euler(wheelSpin, 0, 0) * wheelBase[w];
-                w.localRotation = front ? Quaternion.Euler(0, steerAngle, 0) * spin : spin;
+                // Spin about the car's axle and steer about its up, whatever way the model's parts face.
+                var axle = w.parent.InverseTransformDirection(Body.right).normalized;
+                var up = w.parent.InverseTransformDirection(Body.up).normalized;
+                var spin = Quaternion.AngleAxis(wheelSpin, axle) * wheelBase[w];
+                w.localRotation = front ? Quaternion.AngleAxis(steerAngle, up) * spin : spin;
             }
             bool braking = brake > 0.05f || (Speed < -0.1f && Throttle > 0);
             foreach (var r in brakeLights) r.sharedMaterial = braking ? brakeOn : brakeOff;
@@ -245,6 +283,50 @@ namespace PocketPet
         }
 
         public event System.Action<float> Bumped;
+
+        // ---------- Hills and jumps (the dunes) ----------
+
+        public float Vy { get; private set; }
+        public bool Airborne { get; private set; }
+        public float AirTime { get; private set; }
+        public event System.Action<float> Landed;    // seconds in the air
+        float slopePitch, slopeRoll;
+
+        /// Follows the ground height. Crest a dune fast and the car leaves the ground,
+        /// flies on gravity, and lands with a thump.
+        void Terrain(float dt)
+        {
+            var p = transform.position;
+            float ground = Dunes.H(p.x, p.z);
+            if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { slopePitch = Mathf.Lerp(slopePitch, 0, dt * 6); slopeRoll = Mathf.Lerp(slopeRoll, 0, dt * 6); return; }
+            Vy -= 24f * dt;
+            float y = p.y + Vy * dt;
+            if (y <= ground)
+            {
+                if (Airborne) { Landed?.Invoke(AirTime); if (Vy < -7) { Speed *= 0.9f; pitch += 4; } }
+                Vy = Mathf.Clamp((ground - p.y) / dt, -12, 9);
+                y = ground;
+                Airborne = false; AirTime = 0;
+            }
+            else
+            {
+                Airborne = y > ground + 0.08f;
+                if (Airborne) AirTime += dt;
+            }
+            transform.position = new Vector3(p.x, y, p.z);
+            if (!Airborne)
+            {
+                // Lean with the slope under the wheels.
+                float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
+                var f = transform.forward; var r = transform.right;
+                float hf = Dunes.H(p.x + f.x * half, p.z + f.z * half), hb = Dunes.H(p.x - f.x * half, p.z - f.z * half);
+                float hr = Dunes.H(p.x + r.x * side, p.z + r.z * side), hl = Dunes.H(p.x - r.x * side, p.z - r.z * side);
+                float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
+                slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(tp, -32, 32), dt * 10);
+                slopeRoll = Mathf.Lerp(slopeRoll, Mathf.Clamp(tr, -25, 25), dt * 10);
+            }
+            else slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2);
+        }
 
         bool Blocked(Vector3 p)
         {

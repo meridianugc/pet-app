@@ -41,7 +41,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-185, -405, 940, 490);
+        public Rect GasZone, Lot, World = new Rect(-490, -405, 1245, 490);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -92,6 +92,7 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Route 9", Horizontal = false, At = HighwayX, From = LoopS, To = LoopN, Width = 14 });
             Roads.Add(new Road { Name = "Ash Street", Horizontal = false, At = 230, From = -206, To = -112, Width = 7 });
             CityRoads();
+            DuneRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -123,6 +124,7 @@ namespace PocketPet
             Flats();
             LoopHighway();
             City();
+            DuneLand();
             Lamps();
         }
 
@@ -585,6 +587,17 @@ namespace PocketPet
                 Shapes.Box(g, V(129f, 0.03f, z + 2.8f), V(6f, 0.01f, 0.12f), White, "Stall");
                 var flagPole = Shapes.Cylinder(g, V(125f, 2.2f, z + 2.8f), V(0.08f, 2.2f, 0.08f), Pole, "Flag pole");
                 var flag = Shapes.Box(g, V(125f, 4.0f, z + 3.3f), V(0.04f, 0.6f, 1.0f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#2D6CDF" : "#F2C14E"), 0.4f), "Flag");
+            }
+            // A second row out front for the sports cars, trucks and the side-by-side.
+            for (int i = 0; i < 6; i++)
+            {
+                float z = -55.5f + i * 5.6f;
+                var spot = new GameObject("Stall " + (6 + i)).transform;
+                spot.SetParent(g, false);
+                spot.position = V(121.4f, 0, z);
+                spot.rotation = Quaternion.Euler(0, 270, 0);
+                Showroom.Add(spot);
+                Shapes.Box(g, V(121.4f, 0.03f, z + 2.8f), V(5f, 0.01f, 0.12f), White, "Stall");
             }
         }
 
