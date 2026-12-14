@@ -97,13 +97,13 @@ namespace PocketPet
         }
 
         /// Someone nearby says a line out loud, with a bubble over where they stand.
-        void NpcLine(Avatar who, string line, float seconds = 3f)
+        void NpcLine(Avatar who, string line, float seconds = 3f, string spoken = null)
         {
             if (who == null || string.IsNullOrEmpty(line)) return;
             var p = who.transform.position + Vector3.up * 2.1f;
             var t = who.transform;
             Hud.Reply(() => t != null ? t.position + Vector3.up * 2.1f : p, line, seconds);
-            Voice.Of(who, line, MePos, true);
+            Voice.Of(who, spoken ?? line, MePos, true);
         }
 
         IEnumerator FreezeLater(Avatar a, string clip, float wait)
@@ -164,9 +164,7 @@ namespace PocketPet
                     if (dist < 14 && !Inside)
                     {
                         string line = g.Sits ? Lines.Mumble() : Lines.Yell();
-                        var who = g.Body;
-                        Hud.Reply(() => who.transform.position + Vector3.up * 2.1f, line, 3.2f);
-                        Voice.Of(who, line, me);
+                        NpcLine(g.Body, line, 3.2f);
                         if (!g.Sits && UnityEngine.Random.value < 0.4f) { g.Pause = 2.5f; g.Body.Play("punch", true); }
                     }
                 }
@@ -202,9 +200,7 @@ namespace PocketPet
                     {
                         r.Arrived = true;
                         string ask = Lines.RushAsk();
-                        var who = r.Body;
-                        Hud.Reply(() => who.transform.position + Vector3.up * 2.1f, ask + "  (" + r.Qty + " " + Goods[r.Good].name.ToLower() + ", $" + r.Pay + ")", 4.5f);
-                        Voice.Of(who, ask, me, true);
+                        NpcLine(r.Body, ask + "  (" + r.Qty + " " + Goods[r.Good].name.ToLower() + ", $" + r.Pay + ")", 4.5f, ask);
                         r.Thing.Refresh();
                     }
                 }
@@ -266,7 +262,7 @@ namespace PocketPet
             Save.lastDealDay = Save.day;
             DirtyEarn(r.Pay);
             string thanks = Lines.BuyerThanks();
-            if (r.Body != null) { var who = r.Body; Hud.Reply(() => who.transform.position + Vector3.up * 2.1f, thanks, 2.5f); Voice.Of(who, thanks, MePos); }
+            NpcLine(r.Body, thanks, 2.5f);
             Toast("Flats sale. +$" + r.Pay + " dirty cash   Heat " + Mathf.RoundToInt(Save.heat) + "/100  (2x in the Flats)", Save.heat >= 60);
             if (Save.heat >= 70) Hud.Say("It's getting hot out here. Time to go.", Hud.Coral, 4);
         }

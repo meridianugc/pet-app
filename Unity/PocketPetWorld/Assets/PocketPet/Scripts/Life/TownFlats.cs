@@ -68,7 +68,7 @@ namespace PocketPet
             // Patchy dirt and dead grass instead of lawn.
             Look.Ground(root, FlatsArea, -0.006f, Look.Dirt(0.4f), "Flats ground");
             Map.Add((FlatsArea, Shapes.Hex("#8B7D63"), 1));
-            string[] rows = { "low-detail-building-a", "low-detail-building-c", "low-detail-building-e", "low-detail-building-g", "low-detail-building-i", "low-detail-building-k", "low-detail-building-m" };
+            string[] rows = { "building-type-a", "building-type-c", "building-type-f", "building-type-k", "building-type-b", "building-type-h", "building-type-d" };
             int k = 0;
             // Row houses along both sides of each street, with gaps for vacant lots.
             foreach (var (z, front) in new[] { (-101.5f, Vector3.back), (-122.5f, Vector3.forward), (-151f, Vector3.back), (-169f, Vector3.forward), (-197f, Vector3.back) })
@@ -80,7 +80,8 @@ namespace PocketPet
                     var at = V(x, 0, z);
                     if (k % 5 == 2) { VacantLot(at, front); continue; }
                     if (k % 9 == 4 && z == -169f) continue;   // room for the motel
-                    var b = Building(new[] { rows[k % rows.Length], "building-a" }, at, front, V(9, 7 + (k % 3) * 2.5f, 8), "Row house");
+                    var b = Building(new[] { rows[k % rows.Length], "building-type-a" }, at, front, V(8, 7, 8), "Row house");
+                    Weather(b, k);
                     Boards(at, front, 9, k);
                     var wallSpot = at + front * 4.8f + Vector3.Cross(Vector3.up, front) * ((k % 2 == 0 ? 1 : -1) * 2.2f);
                     FlatsWalls.Add(wallSpot);
@@ -129,11 +130,42 @@ namespace PocketPet
             Catalog.Spawn(root, new[] { "dumpster" }, at - front * 2.6f - right * 2.8f, Quaternion.LookRotation(front).eulerAngles.y, V(1.8f, 1.4f, 1.1f), true, "Dumpster");
         }
 
+        /// Dirty, faded paint: darker and browner than the same house in Maple.
+        static void Weather(GameObject b, int k)
+        {
+            var tint = Color.Lerp(new Color(0.62f, 0.57f, 0.52f), new Color(0.55f, 0.55f, 0.58f), (k % 3) / 2f);
+            foreach (var r in b.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.materials;
+                foreach (var m in mats)
+                {
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", m.GetColor("_BaseColor") * tint);
+                    else if (m.HasProperty("_Color")) m.color = m.color * tint;
+                    if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.1f);
+                }
+                r.materials = mats;
+            }
+        }
+
+        static Material SeeThrough(Color c)
+        {
+            var m = Shapes.Mat(c, 0.3f);
+            m = new Material(m);
+            m.color = c;
+            if (m.HasProperty("_Surface"))
+            {
+                m.SetFloat("_Surface", 1); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = 3000;
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
+            return m;
+        }
+
         void ChainLink(Vector3 a, Vector3 b)
         {
             var d = b - a; float len = d.magnitude; var dir = d / len;
-            var mesh = Shapes.Mat(new Color(0.55f, 0.57f, 0.6f, 1), 0.5f);
-            for (float s = 0; s <= len + 0.01f; s += 2.6f)
+            var mesh = SeeThrough(new Color(0.62f, 0.64f, 0.68f, 0.28f));
+            for (float s = 0; s <= len + 0.01f; s += 1.3f)
                 Shapes.Cylinder(root, a + dir * s + Vector3.up * 1.1f, V(0.05f, 1.1f, 0.05f), Rust, "Fence post");
             var panel = Shapes.Box(root, (a + b) / 2 + Vector3.up * 1.05f, V(0.03f, 1.9f, len), mesh, "Chain-link");
             panel.transform.rotation = Quaternion.LookRotation(dir);

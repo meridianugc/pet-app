@@ -62,9 +62,9 @@ namespace PocketPet
                 Shapes.Box(peg.transform, V(0.25f, 0.18f, 0.05f), V(0.06f, 0.06f, 0.12f), steel, "Hook");
                 var shown = new GameObject("Shown");
                 shown.transform.SetParent(peg.transform, false);
-                var model = Arms.Make(shown.transform, g, 1.5f);
+                var model = Arms.Make(shown.transform, g, 2.3f);
                 model.transform.localRotation = Quaternion.Euler(0, 90, 0);
-                model.transform.localPosition = V(-0.35f, 0, -0.02f);
+                model.transform.localPosition = V(-0.5f, -0.05f, -0.02f);
                 GunShown.Add(shown);
                 // An outline where a gun you don't own yet would hang.
                 var empty = Shapes.Box(peg.transform, V(0, 0.02f, 0.02f), V(0.9f, 0.3f, 0.01f), Shapes.Mat(Shapes.Hex("#2D3038"), 0.2f), "Outline");
