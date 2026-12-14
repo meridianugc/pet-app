@@ -81,6 +81,8 @@ namespace PocketPet
         public float heat;
         public int duneRentDay = -1, duneJumps;   // Sandline Dunes: the day you rented, jumps over a second
         public float duneBestAir;
+        public bool dunesOwned;
+        public int dunesPaidDay = -1, dunesLast, dunesTotal;
         public int dealSales, busts;
         public int[] dealStock = new int[6];
         public float homeHeat;
