@@ -38,7 +38,7 @@ namespace PocketPet
         static bool ClubOpenAt(float minute) => minute >= 21 * 60 || minute < 4 * 60;
         bool ClubOpen => ClubOpenAt(Save.minute);
         bool InClub => Club != null && ShopIn == Club;
-        int ClubCleanPerNight => Save.club ? 2500 : 0;
+        int ClubCleanPerNight => (Save.club ? 2500 : 0) + (Save.lounge ? 3000 : 0);
 
         void SetUpClub()
         {
@@ -362,23 +362,25 @@ namespace PocketPet
 
         // ---------- Selling to the party crowd (after dark only) ----------
 
-        float ClubRisk() => Mathf.Clamp01(BustRisk() * (Save.club ? 0.35f : 0.6f) + 0.03f);
+        float ClubRisk(bool lounge = false) => Mathf.Clamp01(BustRisk() * ((lounge ? Save.lounge : Save.club) ? 0.35f : 0.6f) + (lounge ? 0.05f : 0.03f));
         int ClubBuyersLeft => 6 - (Save.clubSoldNight == NightId ? Save.clubSold : 0);
 
-        void OpenClubSales()
+        void OpenClubSales(bool lounge = false)
         {
             if (!Save.dealOn) return;
-            Hud.OpenModal("The party crowd", new Vector2(1100, 600), out var body);
+            bool own = lounge ? Save.lounge : Save.club;
+            float mult = lounge ? 1.6f : 1.35f;
+            Hud.OpenModal(lounge ? "The high rollers" : "The party crowd", new Vector2(1100, 600), out var body);
             int left = ClubBuyersLeft;
-            float risk = ClubRisk();
-            var sum = Ui.Label("Sum", body, left + " buyers left tonight  ·  they pay 35% over street  ·  " + Mathf.RoundToInt(risk * 100) + "% chance security spots you" + (Save.club ? " (your staff looks away)" : ""), 21, Hud.Gold, true, TextAnchor.UpperLeft);
+            float risk = ClubRisk(lounge);
+            var sum = Ui.Label("Sum", body, left + " buyers left tonight  ·  they pay " + Mathf.RoundToInt((mult - 1) * 100) + "% over street  ·  " + Mathf.RoundToInt(risk * 100) + "% chance security spots you" + (own ? " (your staff looks away)" : ""), 21, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1060, 30));
             int row = 0;
             for (int g = 0; g < Goods.Length; g++)
             {
                 if (GoodLocked(g)) continue;
                 int good = g;
-                int price = Mathf.RoundToInt(Goods[g].sell * 1.35f);
+                int price = Mathf.RoundToInt(Goods[g].sell * mult);
                 var card = Hud.Card("Good", body, new Color(1, 1, 1, 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((row % 2) * 540, -44 - (row / 2) * 120), new Vector2(520, 108));
                 var n = Ui.Label("Name", card.transform, Goods[g].name + "  ·  " + Save.dealStock[g] + " on you", 23, Color.white, true, TextAnchor.UpperLeft);
@@ -386,22 +388,28 @@ namespace PocketPet
                 var p = Ui.Label("Price", card.transform, "$" + price + " a bag", 20, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Stretch(p.rectTransform, 18, 200, 56, 12);
                 bool ok = Save.dealStock[g] > 0 && left > 0;
-                var b = Hud.Pill(card.transform, ok ? "Sell 1" : left <= 0 ? "No buyers" : "None left", ok ? Hud.Mint : new Color(1, 1, 1, 0.06f), ok ? Hud.Ink : Hud.Muted, 21, () => { if (ok) ClubSell(good, price); });
+                var b = Hud.Pill(card.transform, ok ? "Sell 1" : left <= 0 ? "No buyers" : "None left", ok ? Hud.Mint : new Color(1, 1, 1, 0.06f), ok ? Hud.Ink : Hud.Muted, 21, () => { if (ok) ClubSell(good, price, lounge); });
                 Ui.Place((RectTransform)b.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-14, 0), new Vector2(170, 58));
                 row++;
             }
         }
 
-        void ClubSell(int g, int price)
+        void ClubSell(int g, int price, bool lounge = false)
         {
             if (Save.clubSoldNight != NightId) { Save.clubSoldNight = NightId; Save.clubSold = 0; }
             Save.dealStock[g]--;
             Save.clubSold++;
-            if (UnityEngine.Random.value < ClubRisk())
+            if (UnityEngine.Random.value < ClubRisk(lounge))
             {
                 Save.heat = Mathf.Min(100, Save.heat + 8);
                 Hud.CloseModal();
                 Sfx("ui_error_004", 0.6f);
+                if (lounge)
+                {
+                    if (Save.lounge) Toast("Vivian took the bag off you. \"Not in my lounge, even if it's yours.\" Heat +8.", true);
+                    else { Save.loungeBan = NightId; Toast("Security caught you. They took the bag and walked you out for the night. Heat +8.", true); LeaveLounge(); }
+                    return;
+                }
                 if (Save.club)
                 {
                     NpcLine(Club.Bouncer, "Boss. Not in here. People talk.", 3.5f);
@@ -420,9 +428,9 @@ namespace PocketPet
             Save.dealSales++;
             Save.heat = Mathf.Min(100, Save.heat + 2);
             Sfx("impactTin_medium_001", 0.4f);
-            Toast("Sold " + Goods[g].name.ToLower() + " to a guy in a sequin jacket. +$" + price + " dirty.");
+            Toast("Sold " + Goods[g].name.ToLower() + (lounge ? " to a big tipper in a suit" : " to a guy in a sequin jacket") + ". +$" + price + " dirty.");
             Hud.CloseModal();
-            OpenClubSales();
+            OpenClubSales(lounge);
         }
 
         // ---------- Every frame ----------
@@ -461,11 +469,16 @@ namespace PocketPet
             // Music: loud inside, a muffled thump on the street.
             var me = MePos;
             float street = Vector3.Distance(new Vector3(me.x, 0, me.z), Town.ClubDoor);
+            float street2 = Vector3.Distance(new Vector3(me.x, 0, me.z), Town.LoungeDoor);
+            bool nearLounge = street2 < street;
+            clubBeat.Tempo = InLounge || (!InClub && nearLounge) ? 96 : 124;
+            clubBeat.Smooth = clubBeat.Tempo < 100;
             if (InClub && open) clubBeat.Set(0.34f, 0);
-            else if (!InClub && open && street < 34 && ShopIn == null) clubBeat.Set(0.2f * (1 - street / 34f), 0.92f);
+            else if (InLounge && open) clubBeat.Set(0.3f, 0);
+            else if (ShopIn == null && open && Mathf.Min(street, street2) < 34) clubBeat.Set(0.2f * (1 - Mathf.Min(street, street2) / 34f), 0.92f);
             else clubBeat.Set(0, 0.9f);
 
-            if (!InClub) { if (Club.CrowdRoot.gameObject.activeSelf) Club.CrowdRoot.gameObject.SetActive(false); youGroove.Now = Groove.Mode.Off; return; }
+            if (!InClub) { if (Club.CrowdRoot.gameObject.activeSelf) Club.CrowdRoot.gameObject.SetActive(false); if (!InLounge) youGroove.Now = Groove.Mode.Off; return; }
 
             // Inside.
             Save.clubHype = Mathf.MoveTowards(Save.clubHype, 0, Time.deltaTime * 0.004f);
@@ -630,6 +643,7 @@ namespace PocketPet
             if (Save.club) buttons.Add(("Run the club", true, () => { Hud.CloseModal(); OpenClubOffice(); }));
             buttons.Add(("Take me there", true, () => { Hud.CloseModal(); SetWaypoint(Town.ClubStand, "Club Nova"); }));
             HustleCard(body, 0, "Club Nova", "lights", "#C13BFF", lines, buttons);
+            LoungeCard(body);
         }
 
         // ---------- Screenshot tour ----------

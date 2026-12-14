@@ -247,6 +247,9 @@ namespace PocketPet
         const int Rate = 44100;
         volatile float volume, muffle;
         float targetVolume, targetMuffle;
+        /// Beats per minute, and a smoother, slower groove for the lounge.
+        public volatile float Tempo = 124;
+        public volatile bool Smooth;
         long n;
         double kickPhase, bassPhase;
         double[] padPhase = new double[3];
@@ -278,7 +281,7 @@ namespace PocketPet
         {
             volume = Mathf.MoveTowards(volume, targetVolume, Time.unscaledDeltaTime * 0.8f);
             muffle = Mathf.MoveTowards(muffle, targetMuffle, Time.unscaledDeltaTime * 2f);
-            Groove.Bpm = 124;
+            Groove.Bpm = Tempo;
             if (volume > 0.001f && !src.isPlaying) src.Play();
             else if (volume <= 0.001f && targetVolume <= 0 && src.isPlaying) src.Stop();
         }
@@ -292,7 +295,8 @@ namespace PocketPet
         void Fill(float[] data)
         {
             float vol = volume, muf = muffle;
-            double beatLen = Rate * 60.0 / 124.0;
+            double beatLen = Rate * 60.0 / Tempo;
+            bool smooth = Smooth;
             for (int i = 0; i < data.Length; i++, n++)
             {
                 double beatPos = n / beatLen;
@@ -302,7 +306,7 @@ namespace PocketPet
                 // Kick.
                 float kf = 48 + 120 * Mathf.Exp(-tb * 32);
                 kickPhase += kf / Rate;
-                float kick = Mathf.Sin((float)(kickPhase * 2 * Mathf.PI)) * Mathf.Exp(-tb * 8.5f) * 0.9f;
+                float kick = Mathf.Sin((float)(kickPhase * 2 * Mathf.PI)) * Mathf.Exp(-tb * 8.5f) * (smooth ? (beat % 2 == 0 ? 0.75f : 0) : 0.9f);
                 // Clap on 2 and 4.
                 float clap = 0;
                 if (beat % 2 == 1)
@@ -316,7 +320,7 @@ namespace PocketPet
                 float six = (float)((beatPos * 4) % 1.0) * (float)beatLen / 4 / Rate;
                 float nz = Noise();
                 hatHp = 0.92f * (hatHp + nz - hatPrev); hatPrev = nz;
-                float hat = hatHp * (Mathf.Exp(-off * 28) * 0.16f + Mathf.Exp(-six * 90) * 0.05f);
+                float hat = hatHp * (smooth ? Mathf.Exp(-six * 120) * 0.06f : Mathf.Exp(-off * 28) * 0.16f + Mathf.Exp(-six * 90) * 0.05f);
                 // Offbeat bass, one note per bar.
                 float root = Roots[bar];
                 bassPhase += root / Rate;
@@ -332,7 +336,7 @@ namespace PocketPet
                     float ph = (float)(padPhase[k] % 1.0);
                     pad += (ph < 0.5f ? ph * 4 - 1 : 3 - ph * 4);
                 }
-                pad *= 0.05f * (1 - 0.8f * Mathf.Exp(-tb * 7));
+                pad *= smooth ? 0.07f : 0.05f * (1 - 0.8f * Mathf.Exp(-tb * 7));
                 float mix = kick + clap + hat + bass + pad;
                 // Through the walls only the low end comes through.
                 float cut = Mathf.Lerp(0.9f, 0.04f, muf);
