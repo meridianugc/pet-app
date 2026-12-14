@@ -8,7 +8,7 @@ namespace PocketPet
     /// windows over Downtown. Built away from town and entered through the tower door.
     public class Office : MonoBehaviour
     {
-        public static readonly Vector3 O = new Vector3(400, 0, 0);
+        public static readonly Vector3 O = new Vector3(400, 0, Workplace.Lift);
         public const float W = 24, D = 16;
         public HouseGrid Grid { get; private set; }
         public readonly List<Thing> Things = new List<Thing>();

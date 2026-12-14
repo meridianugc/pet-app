@@ -165,7 +165,7 @@ namespace PocketPet
             var b = Group("VIP booth", V(23.2f, 0, 8.0f));
             var box = b.AddComponent<BoxCollider>(); box.center = V(0, 0.5f, 0); box.size = V(1.1f, 1.0f, 2.2f);
             Booth = MakeThing(b, "booth", "VIP booth", V(22.4f, 0, 8.6f), 90);
-            Booth.Seat = P(23.0f, 0, 8.0f); Booth.SeatYaw = 270; Booth.SeatHeight = 0.42f;
+            Booth.Seat = P(22.8f, 0, 8.0f); Booth.SeatYaw = 270; Booth.SeatHeight = 0.3f;
             var of = Group("Office door", V(W - 2.4f, 0, D - 0.06f));
             Shapes.Box(of.transform, V(0, 1.05f, 0), V(1.0f, 2.1f, 0.08f), Look.Wood("#2A1A12", 1), "Door");
             Town.Sign(of.transform.position + V(0, 2.35f, -0.08f), 180, "PRIVATE", "#2A0E18", 0.9f, 0.22f, root);
@@ -213,7 +213,7 @@ namespace PocketPet
                 a.LookAt = b.transform.position + Vector3.up * 1.2f; b.LookAt = a.transform.position + Vector3.up * 1.2f;
             }
             for (float z = 6.2f; z < 11.2f; z += 2.4f) Drink(Seated(Guest(n++, V(3.65f, 0, z), 270, 0.72f), true));
-            foreach (var z in new[] { 4.0f, 12.0f }) Drink(Seated(Guest(n++, V(23.0f, 0, z - 0.5f), 270, 0.42f), false), "#FFE27A");
+            foreach (var z in new[] { 4.0f, 12.0f }) Drink(Seated(Guest(n++, V(22.8f, 0, z - 0.5f), 270, 0.3f), false), "#FFE27A");
 
             // Performers: three on stage, two working the room. All dressed.
             var stage = new[] { P(12, 0.5f, 7.0f), P(9.6f, 0.5f, 13.0f), P(14.4f, 0.5f, 13.0f) };

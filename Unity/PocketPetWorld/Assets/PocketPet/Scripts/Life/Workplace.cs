@@ -24,11 +24,16 @@ namespace PocketPet
         Material windows;
         Transform root;
 
+        /// Interiors are built away from town. The city avenues run up to Loop 1 (z 78),
+        /// so every interior is lifted well past it.
+        public const float Lift = 200;
+
         public static Workplace Build(Transform parent, string id, Vector3 origin)
         {
             var go = new GameObject("Workplace " + id);
             go.transform.SetParent(parent, false);
             var w = go.AddComponent<Workplace>();
+            origin.z += Lift;   // interiors sit north of Loop 1, clear of the city avenues
             w.root = go.transform; w.Id = id; w.O = origin;
             if (id == "club") { w.W = ClubW; w.D = ClubD; }
             if (id == "lounge") { w.W = LoungeW; w.D = LoungeD; }
