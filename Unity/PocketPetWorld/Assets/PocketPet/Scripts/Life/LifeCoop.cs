@@ -432,7 +432,7 @@ namespace PocketPet
             Vector3 sp = Vector3.zero;
             if (show)
             {
-                var head = mate.transform.position + Vector3.up * (matePose == 2 ? 1.2f : matePose == 1 ? 1.75f : 2.3f);
+                var head = mate.transform.position + Vector3.up * (matePose == 2 ? 0.9f : matePose == 1 ? 1.4f : 1.85f);
                 sp = Rig.Cam.WorldToScreenPoint(head);
                 show = sp.z > 0 && (mate.transform.position - Rig.Cam.transform.position).magnitude < 60;
             }
