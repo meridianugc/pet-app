@@ -55,6 +55,9 @@ namespace PocketPet
 
         /// Handles drag, pinch and twist. Returns true while the gesture is a camera move,
         /// so taps are only treated as taps when the finger barely moved.
+        /// Old behavior: one finger slides the camera over the map. Off: it orbits around you.
+        public bool PanOnDrag;
+
         public void HandleGestures(bool overUi)
         {
             Dragged = false;
@@ -74,7 +77,7 @@ namespace PocketPet
                 lastTwist = twist;
                 dragging = false;
                 Dragged = true;
-                FollowTarget = null;
+                if (PanOnDrag) FollowTarget = null;   // zoom and twist stay centered on you
                 return;
             }
             bool down, held, up;
@@ -104,13 +107,23 @@ namespace PocketPet
                 if ((position - downAt).magnitude > Screen.dpi * 0.08f + 6)
                 {
                     Dragged = true;
-                    FollowTarget = null;
-                    float metersPerPixel = Distance * 1.2f / Screen.height;
-                    var right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
-                    var forward = Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
-                    Focus -= (right * delta.x + forward * delta.y) * metersPerPixel;
-                    Focus.x = Mathf.Clamp(Focus.x, Bounds.xMin, Bounds.xMax);
-                    Focus.z = Mathf.Clamp(Focus.z, Bounds.yMin, Bounds.yMax);
+                    if (PanOnDrag)
+                    {
+                        FollowTarget = null;
+                        float metersPerPixel = Distance * 1.2f / Screen.height;
+                        var right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
+                        var forward = Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
+                        Focus -= (right * delta.x + forward * delta.y) * metersPerPixel;
+                        Focus.x = Mathf.Clamp(Focus.x, Bounds.xMin, Bounds.xMax);
+                        Focus.z = Mathf.Clamp(Focus.z, Bounds.yMin, Bounds.yMax);
+                    }
+                    else
+                    {
+                        // Swipe turns the camera around you (and tilts it), staying on you.
+                        float scale = 1080f / Mathf.Max(Screen.height, 1);
+                        Yaw += delta.x * 0.25f * scale;
+                        Pitch = Mathf.Clamp(Pitch - delta.y * 0.12f * scale, 18, 75);
+                    }
                 }
             }
             if (up)

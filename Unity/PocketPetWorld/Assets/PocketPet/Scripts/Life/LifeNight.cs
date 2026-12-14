@@ -32,6 +32,8 @@ namespace PocketPet
         int buyerSpot = -1, buyerGood, buyerQty, buyerPay;
         long buyerUntil;
         float textClock, textNext = 30;
+        string buyerKey = "buyer";
+        int textCount;
 
         static bool NightOut(int minute) => minute >= 20 * 60 || minute < 3 * 60;
 
@@ -96,10 +98,10 @@ namespace PocketPet
                 ClearBuyer();
             }
             if (buyer != null || !out_ || Stock() == 0 || Inside) return;
-            textClock += minutes;
+            textClock += Time.deltaTime;   // seconds of play (fast-forward speeds it up)
             if (textClock < textNext) return;
             textClock = 0;
-            textNext = Save.openShop ? UnityEngine.Random.Range(10f, 22f) : UnityEngine.Random.Range(35f, 80f);
+            textNext = Save.openShop ? UnityEngine.Random.Range(18f, 40f) : UnityEngine.Random.Range(70f, 150f);
             NewBuyer();
         }
 
@@ -130,8 +132,10 @@ namespace PocketPet
             Buzz();
             Sfx("ui_confirmation_002", 0.4f);
             string place = RideSpots[buyerSpot].name;
-            Notify("buyer", who, "\"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + place + ".\"  $" + buyerPay, "Take me there", () => SetWaypoint(at, who + " at " + place), 5, () => buyer != null, ClearBuyer);
-            SetAlt("buyer", "Come over", () => InviteBuyer(who));
+            buyerKey = "buyer" + (++textCount);
+            var me = buyer;
+            Notify(buyerKey, who, "\"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + place + ".\"  $" + buyerPay, "Take me there", () => SetWaypoint(at, who + " at " + place), 5, () => buyer != null && buyer == me, ClearBuyer);
+            SetAlt(buyerKey, "Come over", () => InviteBuyer(who));
         }
 
         void ShowNightGoal(Vector3? at)
@@ -147,7 +151,7 @@ namespace PocketPet
             if (buyer != null) Destroy(buyer.gameObject);
             buyer = null; buyerThing = null;
             ShowNightGoal(null);
-            HideNotice("buyer");
+            HideNotice(buyerKey);
         }
 
         void MakeDeal()
