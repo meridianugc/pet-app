@@ -82,6 +82,7 @@ namespace PocketPet
             SetUpFlats();
             SetUpPolice();
             SetUpClub();
+            SetUpLounge();
             SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
@@ -156,6 +157,7 @@ namespace PocketPet
             WillowTick(); GarageTick();
             ShowerTick();
             ClubTick();
+            LoungeTick();
             NoticeTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
@@ -671,7 +673,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
-            if (OnlyShots == "club") { yield return ClubShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "club") { yield return ClubShots((n, w) => Snap(n, w)); yield return LoungeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
 
             // 2 The whole house.
             Cam(Home.Center + new Vector3(0, 0, -0.5f), 28, 56, 21f);
@@ -773,6 +775,7 @@ namespace PocketPet
             yield return PoliceShots((n, w) => Snap(n, w));
             yield return SecretShots((n, w) => Snap(n, w));
             yield return ClubShots((n, w) => Snap(n, w));
+            yield return LoungeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

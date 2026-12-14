@@ -117,6 +117,9 @@ namespace PocketPet
         public int clubCover = 20, clubDjNight = -1, clubThemeNight = -1, clubThemeDay = -100, clubPaidDay = -1, clubBan = -1;
         public int clubNights, clubTotal, clubLast, clubLastGuests, clubSold, clubSoldNight = -1;
         public float clubHype;
+        // The Gilded Lounge.
+        public bool lounge, loungeStage, loungeChamp;
+        public int loungePaidDay = -1, loungeFeatureNight = -1, loungeNights, loungeTotal, loungeLast, loungeLastGuests, loungeBan = -1;
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 

@@ -31,6 +31,7 @@ namespace PocketPet
             var w = go.AddComponent<Workplace>();
             w.root = go.transform; w.Id = id; w.O = origin;
             if (id == "club") { w.W = ClubW; w.D = ClubD; }
+            if (id == "lounge") { w.W = LoungeW; w.D = LoungeD; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
@@ -45,6 +46,7 @@ namespace PocketPet
                 case "vault": w.Vault(); break;
                 case "gunroom": w.GunRoom(); break;
                 case "club": w.Club(); break;
+                case "lounge": w.Lounge(); break;
             }
             return w;
         }
