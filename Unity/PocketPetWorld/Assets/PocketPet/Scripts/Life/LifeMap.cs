@@ -64,8 +64,11 @@ namespace PocketPet
 
         Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
 
-        public void SetWaypoint(Vector3 at, string name)
+        Action wayArrive;
+
+        public void SetWaypoint(Vector3 at, string name, Action arrive = null)
         {
+            wayArrive = arrive;
             at.y = 0;
             waypoint = at;
             waypointName = name;
@@ -83,6 +86,9 @@ namespace PocketPet
         {
             if (waypoint == null) return;
             if (arrived) { Toast("You made it to " + waypointName + "!"); Sfx("jingle_skill", 0.5f); Burst(waypoint.Value + Vector3.up * 1.5f, DriveHud.WayColor); }
+            var then = arrived ? wayArrive : null;
+            wayArrive = null;
+            then?.Invoke();
             waypoint = null;
             wayBeam.SetActive(false);
             Dash.SetWaypoint(null);

@@ -36,6 +36,22 @@ namespace PocketPet
             Save.hustleTotal += amount;
         }
 
+        /// Buying a business with dirty cash: the seller takes it under the table, but wants
+        /// 25% on top for the risk. Dirty cash goes first, clean money covers the rest.
+        public const float DirtyPremium = 1.25f;
+        bool CanBuy(LifeSave s, int price) => s.money + (s.dealOn ? Mathf.FloorToInt(s.dirty / DirtyPremium) : 0) >= price;
+
+        void PayBusiness(int price, string what)
+        {
+            int dirtyCover = Save.dealOn ? Mathf.Min(price, Mathf.FloorToInt(Save.dirty / DirtyPremium)) : 0;
+            int dirtyPaid = Mathf.CeilToInt(dirtyCover * DirtyPremium);
+            Save.dirty = Mathf.Max(0, Save.dirty - dirtyPaid);
+            if (price > dirtyCover) Spend(price - dirtyCover, what);
+            else Sfx("impactTin_medium_001", 0.4f);
+            if (dirtyPaid > 0) Save.heat = Mathf.Min(100, Save.heat + Mathf.Min(20, 4 + dirtyPaid / 6000f));   // big cash deals get noticed
+            if (dirtyPaid > 0) Toast("Paid $" + dirtyPaid.ToString("N0") + " in dirty cash under the table (25% extra for the seller)" + (price > dirtyCover ? " and $" + (price - dirtyCover).ToString("N0") + " clean." : "."));
+        }
+
         /// Pays with dirty cash first, then clean money.
         void PayMixed(int cost)
         {
@@ -72,6 +88,7 @@ namespace PocketPet
             var cloth = Shapes.RoundedBox(go.transform, new Vector3(0.32f, 1.85f, 0), new Vector3(0.6f, 0.4f, 0.03f), Shapes.Mat(c, 0.3f), "Bandana", false, 0.02f);
             cloth.transform.localRotation = Quaternion.Euler(0, 0, -6);
             if (ours) Shapes.Ball(go.transform, new Vector3(0, 2.3f, 0), 0.16f, Shapes.Glow(c), "Glow");
+            if (ours) Tag(go.transform, c);
             var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0.2f, 1.2f, 0); col.size = new Vector3(0.9f, 2.4f, 0.6f);
             var t = go.AddComponent<Thing>();
             t.Id = "flag" + b; t.Title = BlockName(b) + (ours ? " (your turf)" : "");
@@ -79,8 +96,8 @@ namespace PocketPet
             int k = b;
             t.Add(new Act
             {
-                Name = "Claim this block · $" + ClaimPrice, Minutes = 10, Anim = "pickup", Loop = false, Line = "This corner's ours now.",
-                Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first" : !NightOut((int)s.minute) ? "Only after dark" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
+                Name = "Spray your tag · claim it · $" + ClaimPrice, Minutes = 10, Anim = "pickup", Loop = true, Line = "This corner's ours now.", Sound = "impactTin_medium_001",
+                Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first (Hustles > Crew)" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
                 OnDone = l => l.ClaimBlock(k)
             });
             t.Add(new Act { Name = "Check on the corner", Minutes = 10, Main = Need.Social, Gain = 30, Line = "Everything good out here?", Blocked = s => s.turf[k] > 0 ? null : "Not your turf" });
@@ -94,6 +111,7 @@ namespace PocketPet
             PayMixed(ClaimPrice);
             Save.turf[b] = 1;
             MakeFlag(b);
+            SprayTag(b);
             Town.Pins.Add((new Vector2(BlockAt(b).x, BlockAt(b).z), CrewColor, "Your turf"));
             Burst(BlockAt(b) + Vector3.up * 2.4f, CrewColor);
             Sfx("jingle_skill", 0.6f);
@@ -184,10 +202,12 @@ namespace PocketPet
             var report = new List<string>();
             // Runners sell from your stock, keeping a quarter for themselves.
             int sold = 0, made = 0;
+            int packs = Mathf.Clamp(Save.runnerPacks, 1, 8);
+            float risk = RunnerRisk(packs);
             for (int r = 0; r < Save.runners; r++)
             {
                 int carried = 0, take = 0;
-                for (int n = 0; n < 3; n++)
+                for (int n = 0; n < packs; n++)
                 {
                     int g = -1;
                     for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { g = k; break; }
@@ -197,15 +217,14 @@ namespace PocketPet
                     take += Mathf.RoundToInt(Goods[g].sell * 0.75f);
                 }
                 if (carried == 0) break;
-                float pickup = Mathf.Clamp01((Save.heat - 30) / 220f);
-                if (UnityEngine.Random.value < pickup)
+                if (UnityEngine.Random.value < risk)
                 {
                     Save.runners--;
                     report.Add(RunnerNames[Save.runners] + " got picked up with " + carried + " bags. They're out of the crew.");
                     continue;
                 }
                 sold += carried; made += take;
-                Save.heat = Mathf.Min(100, Save.heat + 2);
+                Save.heat = Mathf.Min(100, Save.heat + 0.7f * carried);
             }
             if (sold > 0) { DirtyEarn(made); Save.crewSold += sold; Save.dealSales += sold; report.Add("Runners sold " + sold + " bags (+$" + made.ToString("N0") + ")."); }
             else if (Save.runners > 0) report.Add("Runners had nothing to sell. Restock at Vic's.");
@@ -246,7 +265,8 @@ namespace PocketPet
             }
             if (report.Count == 0) return;
             lastCrewReport = string.Join("\n", report);
-            Toast("Crew report: " + string.Join(" ", report), Save.turfHit >= 0);
+            // Into your Messages too, so you never miss it.
+            Notify("crew" + Save.day, "Crew report", string.Join(" ", report), "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
         }
 
         // ---------- Phone cards ----------
@@ -259,7 +279,7 @@ namespace PocketPet
             else if (Save.dealSales < CrewAt) lines = "Sell " + (CrewAt - Save.dealSales) + " more bags to earn a crew. Runners sell for you every night while you sleep or work.";
             else
             {
-                lines = "Rank: " + RankNames[DealRank] + ". " + Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + string.Join(", ", new List<string>(RunnerNames).GetRange(0, Save.runners)) : "") + ". Each sells up to 3 bags a night and keeps 25%.\n"
+                lines = "Rank: " + RankNames[DealRank] + ". " + Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + string.Join(", ", new List<string>(RunnerNames).GetRange(0, Save.runners)) : "") + ". Each carries " + Save.runnerPacks + " bags a night (keeps 25%), " + Mathf.RoundToInt(RunnerRisk(Save.runnerPacks) * 100) + "% risk of a pickup. They pay at midnight.\n"
                     + (CleanPerNight > 0 ? "Businesses clean $" + CleanPerNight.ToString("N0") + " a night." : "Own a business (stand, salon, car lot, shop) to clean dirty cash.")
                     + (lastCrewReport != "" ? "\nLast night: " + lastCrewReport.Split('\n')[0] : "");
                 if (Save.runners < 3)
@@ -275,6 +295,8 @@ namespace PocketPet
                     }));
                 }
             }
+            if (Save.runners > 0 && buttons.Count < 2)
+                buttons.Add(("Bags per runner: " + Save.runnerPacks + " · " + Mathf.RoundToInt(RunnerRisk(Save.runnerPacks) * 100) + "% risk", true, OpenRunnerPacks));
             if (Save.runners > 0 && Save.guns.Count > 0 && buttons.Count < 2)
                 buttons.Add((jobKind >= 0 ? "Job: " + JobNames[jobKind] : "Ask the crew for a job", CanTakeJob, () => { Hud.CloseModal(); OfferJob(true); }));
             HustleCard(body, 1, "Crew", "run", "#3B4A63", lines, buttons);
@@ -289,17 +311,139 @@ namespace PocketPet
             {
                 var have = new List<string>();
                 for (int b = 0; b < Blocks.Length; b++) if (Save.turf[b] > 0) have.Add(BlockName(b));
-                lines = TurfCount + " of " + Blocks.Length + " blocks" + (have.Count > 0 ? ": " + string.Join(", ", have) : "") + ".\nTap a gray flag after dark to claim it ($" + ClaimPrice + ")."
+                lines = TurfCount + " of " + Blocks.Length + " blocks" + (have.Count > 0 ? ": " + string.Join(", ", have) : "") + ".\nGo to a gray flag and spray your tag to claim it ($" + ClaimPrice + ")."
                     + (Save.turfHit >= 0 ? "\nVipers on " + BlockName(Save.turfHit) + "!" : "");
                 if (Save.turfHit >= 0) buttons.Add(("Go deal with the Vipers", true, () => { Hud.CloseModal(); SetWaypoint(BlockAt(Save.turfHit), "Vipers"); }));
                 int next = -1;
                 for (int b = 0; b < Blocks.Length; b++) if (Save.turf[b] == 0) { next = b; break; }
-                if (next >= 0) buttons.Add(("Mark " + BlockName(next), true, () => { Hud.CloseModal(); SetWaypoint(BlockAt(next), BlockName(next)); }));
+                if (next >= 0) buttons.Add(("Go tag " + BlockName(next), true, () => { Hud.CloseModal(); int nb = next; SetWaypoint(BlockAt(nb), BlockName(nb), () => TagPrompt(nb)); }));
             }
             HustleCard(body, 2, "Turf", "map", "#B98CFF", lines, buttons);
         }
 
+        // ---------- Runner orders ----------
+
+        /// Chance each runner gets picked up tonight: heat makes it worse, and so does carrying more.
+        float RunnerRisk(int packs) => Mathf.Clamp(0.01f + Mathf.Max(0, Save.heat - 15) / 260f + (packs - 2) * 0.035f, 0.01f, 0.85f);
+
+        int RunnerTake(int packs)
+        {
+            // Rough nightly take per runner, from what's in your stash right now.
+            int best = 0;
+            for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { best = Goods[k].sell; break; }
+            return Mathf.RoundToInt(best * 0.75f * packs);
+        }
+
+        void OpenRunnerPacks()
+        {
+            Hud.CloseModal();
+            var items = new List<(string, string, bool, Action)>();
+            foreach (var n in new[] { 1, 2, 3, 4, 6, 8 })
+            {
+                int p = n;
+                int risk = Mathf.RoundToInt(RunnerRisk(p) * 100);
+                string sub = (Save.runnerPacks == p ? "Current  ·  " : "") + "~$" + (RunnerTake(p) * Save.runners).ToString("N0") + " a night  ·  " + risk + "% pickup risk each";
+                items.Add((p + (p == 1 ? " bag" : " bags") + " each", sub, true, () =>
+                {
+                    Save.runnerPacks = p;
+                    Hud.CloseModal();
+                    Toast("Runners will carry " + p + (p == 1 ? " bag" : " bags") + " each tonight. " + (risk >= 25 ? "That's risky with the heat this high." : risk <= 8 ? "Nice and quiet." : "Fair risk."), risk >= 25);
+                    hustlePage = 2; OpenHustles();
+                }));
+            }
+            Tiles("How many bags do the runners carry?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
+        }
+
+        // ---------- Tagging a block ----------
+
+        /// Arrived at a block you're heading to tag: say what to do and offer it right there.
+        void TagPrompt(int b)
+        {
+            if (Save.turf[b] > 0) return;
+            var t = flags[b] != null ? flags[b].GetComponent<Thing>() : null;
+            if (t == null) return;
+            var act = t.Acts[0];
+            string why = act.Blocked?.Invoke(Save);
+            Hud.OpenModal("Tag " + BlockName(b), new Vector2(820, 420), out var body);
+            var text = Ui.Label("Text", body, "See the gray flag? Spray your crew's tag here and the block is yours. It pays $" + BlockCut + " a night, and your runners work it.\n\n" + (why != null ? "Can't yet: " + why + "." : "Costs $" + ClaimPrice + " (dirty cash first)."), 25, Color.white, false, TextAnchor.UpperLeft);
+            Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
+            var go = Hud.Pill(body, why == null ? "Spray the tag" : "OK", why == null ? CrewColor : new Color(1, 1, 1, 0.14f), Color.white, 24, () =>
+            {
+                Hud.CloseModal();
+                if (why != null) return;
+                if (InCar) ExitCar();
+                You.Enqueue(t, act);
+                Rig.FollowTarget = You.transform;
+            });
+            Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(380, 74));
+        }
+
+        /// Paint on the sidewalk and a spray of color when you claim a block.
+        void SprayTag(int b)
+        {
+            var at = BlockAt(b) + new Vector3(-1.3f, 1.2f, -0.4f);
+            for (int i = 0; i < 3; i++) Burst(at + new Vector3(UnityEngine.Random.Range(-0.3f, 0.3f), UnityEngine.Random.Range(-0.4f, 0.3f), 0), CrewColor);
+            Sfx("impactTin_medium_001", 0.5f);
+        }
+
+        /// The crew's tag: a paint splash and the crew mark under the flag.
+        static void Tag(Transform flag, Color c)
+        {
+            var paint = Shapes.Mat(c, 0.2f);
+            var white = Shapes.Mat(Color.white, 0.2f);
+            var root = new GameObject("Tag").transform;
+            root.SetParent(flag, false);
+            root.localPosition = new Vector3(0.1f, 0.012f, 0.6f);
+            var rng = new System.Random(flag.name.GetHashCode());
+            for (int i = 0; i < 7; i++)
+            {
+                float x = (float)rng.NextDouble() * 1.6f - 0.8f, z = (float)rng.NextDouble() * 0.9f - 0.45f, s = 0.18f + (float)rng.NextDouble() * 0.35f;
+                var d = Shapes.Cylinder(root, new Vector3(x, 0, z), new Vector3(s, 0.004f, s), paint, "Splash");
+                d.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            // A big crown mark in white over the paint.
+            var bar = Shapes.Box(root, new Vector3(0, 0.006f, -0.1f), new Vector3(1.1f, 0.004f, 0.12f), white, "Mark");
+            bar.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (var x in new[] { -0.5f, 0f, 0.5f })
+            {
+                var p = Shapes.Box(root, new Vector3(x, 0.006f, 0.12f), new Vector3(0.12f, 0.004f, 0.36f), white, "Point");
+                p.transform.localRotation = Quaternion.Euler(0, x * 30, 0);
+                p.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         // ---------- Screenshot tour ----------
+
+        IEnumerator TurfShots(Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.day = 4; Save.minute = 21 * 60;
+            Save.money = 20000; Save.dealOn = true; Save.heat = 35; Save.dealSales = 40; Save.dirty = 6000;
+            Save.dealStock = new[] { 6, 5, 4, 6, 3, 2 };
+            Save.runners = 2;
+            Save.turf = new int[6];
+            for (int b = 0; b < flags.Length; b++) MakeFlag(b);
+            CrewTick(true);
+            var at = BlockAt(3);
+            You.Place(at + new Vector3(-1.3f, 0, -1.6f), 0);
+            Cam(at + new Vector3(-1.0f, 1, 0.2f), 200, 24, 8f);
+            TagPrompt(3);
+            yield return snap("218-tag-prompt", 1.4f);
+            Hud.CloseModal();
+            ClaimBlock(3);
+            yield return snap("219-tagged", 1.6f);
+            OpenRunnerPacks();
+            yield return snap("220-runner-bags", 1.2f);
+            Hud.CloseModal();
+            CrewNewDay();
+            yield return snap("221-crew-report", 1.2f);
+            Save.dealOn = false; Save.runners = 0; Save.turf = new int[6]; Save.dirty = 0; Save.heat = 0;
+            for (int b = 0; b < flags.Length; b++) MakeFlag(b);
+            CrewTick(false);
+        }
 
         IEnumerator CrewShots(Func<string, float, IEnumerator> snap)
         {
