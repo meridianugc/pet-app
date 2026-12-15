@@ -250,6 +250,7 @@ namespace PocketPet
                 MyCar.Throttle = b; MyCar.Brake = g;
             }
             MyCar.Reverse = reverseGear;
+            MyCar.Handbrake = Dash.Drift;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : Dash.Steer;
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;

@@ -206,6 +206,7 @@ namespace PocketPet
         void Apply(bool snap)
         {
             if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
+            if (Cam.fieldOfView != 42) Cam.fieldOfView = snap ? 42 : Mathf.MoveTowards(Cam.fieldOfView, 42, Time.unscaledDeltaTime * 30);
             if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
             if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
             if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 4f);
@@ -222,6 +223,7 @@ namespace PocketPet
         }
 
         float chaseYaw, chaseDist = 8;
+        Vector3 lookSmooth;
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
@@ -230,15 +232,20 @@ namespace PocketPet
             float dt = Time.unscaledDeltaTime;
             if (lookFinger < 0 && !Input.GetMouseButton(0)) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
             float heading = Walker.eulerAngles.y;
-            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 3.2f);
-            chaseDist = Mathf.Lerp(chaseDist, 7.6f + Mathf.Abs(ChaseSpeed) * 0.12f, dt * 2);
-            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch, 4, 45), chaseYaw + Yaw, 0);
-            var focus = Walker.position + Vector3.up * 1.4f;
-            var position = focus - rotation * Vector3.forward * chaseDist + Vector3.up * 1.4f;
+            float sp = Mathf.Abs(ChaseSpeed);
+            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 2.6f);
+            chaseDist = snap ? 9f : Mathf.Lerp(chaseDist, 8.8f + sp * 0.16f, dt * 2);
+            // High and back, looking down the road ahead of the car (further ahead the faster you go),
+            // so the car sits low in the frame and you can see where you're going.
+            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch + 4, 8, 48), chaseYaw + Yaw, 0);
+            var position = Walker.position + Vector3.up * 3.0f - rotation * Vector3.forward * chaseDist;
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
+            var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * (5.5f + sp * 0.5f) + Vector3.up * 0.6f;
+            lookSmooth = snap ? ahead : Vector3.Lerp(lookSmooth, ahead, 1 - Mathf.Exp(-dt * 6));
             Cam.nearClipPlane = 0.2f;
-            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 12));
-            Cam.transform.rotation = Quaternion.LookRotation(Walker.position + Vector3.up * 0.2f + Walker.forward * 1.2f - Cam.transform.position);
+            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(54 + sp * 0.45f, 54, 68), snap ? 1 : dt * 2);
+            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10));
+            Cam.transform.rotation = Quaternion.LookRotation(lookSmooth - Cam.transform.position);
             Focus = focusSmooth = Walker.position;
         }
 

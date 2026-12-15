@@ -13,6 +13,9 @@ namespace PocketPet
         public Joystick Wheel { get; private set; }
         public float Gas { get; private set; }
         public float Brake { get; private set; }
+        public bool Drift { get; private set; }
+        public bool ShotDrift;                    // screenshot tour
+        Image driftImg; RectTransform drift;
         public float Steer => Wheel != null ? Wheel.Value.x : 0;
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
@@ -52,6 +55,7 @@ namespace PocketPet
             // Pedals on the right.
             gasImg = Pedal("Gas", new Vector2(-34, 34), new Vector2(132, 232), Hud.Mint, "up", "GAS", out gas, out _);
             brakeImg = Pedal("Brake", new Vector2(-184, 34), new Vector2(176, 132), Hud.Coral, "pause", "BRAKE", out brake, out brakeLabel);
+            driftImg = Pedal("Drift", new Vector2(-184, 176), new Vector2(176, 96), Hud.Gold, "swap", "DRIFT", out drift, out _);
 
             // Horn, lights, get out above the pedals.
             Hud.RoundButton(root, "horn", Glass, Color.white, 86, () => Honk?.Invoke(), out var hornImg);
@@ -282,6 +286,8 @@ namespace PocketPet
             Brake = b ? 1 : 0;
             Press(gasImg, g);
             Press(brakeImg, b);
+            Drift = Held(drift) || ShotDrift;
+            Press(driftImg, Drift);
             lightsBtn.color = LightsOn ? Hud.Gold : Glass;
         }
 
