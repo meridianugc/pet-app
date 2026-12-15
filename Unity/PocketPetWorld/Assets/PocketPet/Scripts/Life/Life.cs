@@ -164,6 +164,7 @@ namespace PocketPet
             ClubTick();
             DunesTick();
             CoopTick();
+            RunnerTick(minutes);
             LoungeTick();
             NoticeTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
