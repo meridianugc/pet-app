@@ -36,6 +36,7 @@ namespace PocketPet
         public bool carClaimed;
         public float carFuel = 64, carX = 16.6f, carZ = -3.5f, carYaw = 180;
         public long parkedOnStreetAt = -1;
+        public int carHome;   // where your car waits when you open the game: 0 your driveway, 1 the Willow villa
         public int tickets;
         // Your job.
         public string career = "";

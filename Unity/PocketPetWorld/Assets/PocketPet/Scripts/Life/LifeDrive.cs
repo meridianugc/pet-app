@@ -48,7 +48,12 @@ namespace PocketPet
         {
             // Every time you come back to the game, your car is home in the driveway
             // (unless it's parked down in your vault).
-            if (!Save.carBelow && !Shooting) { Save.carX = 16.6f; Save.carZ = -3.5f; Save.carYaw = 180; Save.parkedOnStreetAt = -1; }
+            if (!Save.carBelow && !Shooting)
+            {
+                if (Save.carHome == 1 && Save.villa == 0) Save.carHome = 0;
+                var (spot, yaw) = CarHomeSpot(Save.carHome);
+                Save.carX = spot.x; Save.carZ = spot.z; Save.carYaw = yaw; Save.parkedOnStreetAt = -1;
+            }
             var spec = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             MyCar = Car.Spawn(transform, spec, new Vector3(Save.carX, 0, Save.carZ), Save.carYaw);
             MyCar.Fuel = Save.carFuel;
@@ -81,9 +86,31 @@ namespace PocketPet
                 return;
             }
             carThing.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", OnDone = l => { if (l.Save.carBelow) l.StartCoroutine(l.LiftUp(true)); else l.EnterCar(); } });
+            carThing.Add(new Act
+            {
+                Name = "Park here every time", Minutes = 0.5f, Anim = "idle",
+                Blocked = s => { int at = CarSpotHere(); return at < 0 ? "Only in your driveway or at your villa" : at == s.carHome ? "It already waits here" : null; },
+                OnDone = l => { int at = l.CarSpotHere(); if (at < 0) return; l.Save.carHome = at; l.Toast("Your car will wait " + (at == 1 ? "at the Willow villa" : "in your driveway") + " every time you come back."); }
+            });
             carThing.Add(new Act { Name = "Honk the horn", Minutes = 1, Anim = "punch", Loop = false, Main = Need.Fun, Gain = 20, OnDone = l => l.MyCar.Honk() });
             carThing.Add(new Act { Name = "Wash the car", Minutes = 40, Anim = "pickup", Main = Need.Fun, Gain = 6, Also = new[] { (Need.Hygiene, -6f) }, Trains = Skill.Mechanic, Xp = 30, Done = "Sparkling clean!" });
             carThing.Add(new Act { Name = "Tinker with the engine", Minutes = 60, Anim = "punch", Also = new[] { (Need.Hygiene, -10f), (Need.Fun, 4f) }, Trains = Skill.Mechanic, Xp = 45, Line = "Let's see what's under here." });
+        }
+
+        static (Vector3 at, float yaw) CarHomeSpot(int home) => home == 1 ? (new Vector3(70f, 0, -210.6f), 0f) : (new Vector3(16.6f, 0, -3.5f), 180f);
+
+        /// Which home parking spot the car is sitting in right now (-1 if neither).
+        int CarSpotHere()
+        {
+            if (MyCar == null) return -1;
+            var p = MyCar.transform.position;
+            for (int h = 0; h < 2; h++)
+            {
+                if (h == 1 && Save.villa == 0) continue;
+                var (at, _) = CarHomeSpot(h);
+                if (new Vector2(p.x - at.x, p.z - at.z).magnitude < 7f) return h;
+            }
+            return -1;
         }
 
         void PlaceCarThing()
