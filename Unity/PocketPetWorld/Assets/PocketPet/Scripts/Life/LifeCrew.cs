@@ -295,7 +295,7 @@ namespace PocketPet
         // ---------- Runner orders ----------
 
         /// Chance each runner gets picked up tonight: heat makes it worse, and so does carrying more.
-        float RunnerRisk(int packs) => Mathf.Clamp(0.01f + Mathf.Max(0, Save.heat - 15) / 260f + packs * 0.006f, 0.01f, 0.85f);
+        float RunnerRisk(int packs) => Mathf.Clamp(0.01f + Mathf.Max(0, Save.heat - 15) / 260f + packs * 0.0026f, 0.01f, 0.9f);
 
         /// Runners work the whole night (8 PM to 3 AM), a bag at a time, out of your stash.
         /// Each sells the number of bags you set, keeps 25%, and every bag is a small chance
@@ -321,7 +321,7 @@ namespace PocketPet
                 runAcc = 0; runEmptyTold = false;
             }
             if (Save.runners <= 0 || minutes <= 0) return;
-            int packs = Mathf.Clamp(Save.runnerPacks, 1, 60);
+            int packs = Mathf.Clamp(Save.runnerPacks, 1, 300);
             runAcc += minutes * Save.runners * packs / 420f;   // 7 hours of night
             float perBagRisk = RunnerRisk(packs) / packs;
             while (runAcc >= 1 && Save.runners > 0)
@@ -341,7 +341,7 @@ namespace PocketPet
                 DirtyEarn(take);
                 Save.runBags++; Save.runCash += take;
                 Save.crewSold++; Save.dealSales++;
-                Save.heat = Mathf.Min(100, Save.heat + 0.25f);
+                Save.heat = Mathf.Min(100, Save.heat + 0.08f);
                 if (UnityEngine.Random.value < perBagRisk)
                 {
                     Save.runners--;
@@ -374,7 +374,7 @@ namespace PocketPet
         {
             Hud.CloseModal();
             var items = new List<(string, string, bool, Action)>();
-            foreach (var n in new[] { 5, 10, 15, 20, 30, 40 })
+            foreach (var n in new[] { 25, 50, 75, 100, 150, 200 })
             {
                 int p = n;
                 int risk = Mathf.RoundToInt(RunnerRisk(p) * 100);
@@ -474,7 +474,7 @@ namespace PocketPet
             OpenRunnerPacks();
             yield return snap("220-runner-bags", 1.2f);
             Hud.CloseModal();
-            Save.runnerPacks = 15;
+            Save.runnerPacks = 50;
             Save.minute = 21 * 60;
             for (int i = 0; i < 60; i++) RunnerTick(4);
             hustlePage = 2; OpenHustles();
