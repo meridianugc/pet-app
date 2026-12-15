@@ -91,7 +91,7 @@ namespace PocketPet
         public int graceNight = -1;
         // The crew: dirty cash waiting to be cleaned, runners, claimed blocks, and a rival move.
         public int dirty, runners, laundered, crewSold;
-        public int runnerPacks = 15;  // bags each runner sells a night: more money, more risk
+        public int runnerPacks = 50;  // bags each runner sells a night: more money, more risk
         public int runNight = -1, runBags, runCash, runLost; public bool runReported = true;   // the runners' night so far
         public int[] turf = new int[6];
         public int turfHit = -1, turfHitDay = -1;
