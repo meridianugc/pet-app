@@ -190,6 +190,12 @@ namespace PocketPet
             var heat = Ui.Label("Heat", body, heatLine, 19, Save.heat >= 60 || Save.homeHeat >= 60 ? Hud.Coral : Color.white, true, TextAnchor.UpperLeft);
             Ui.Place(heat.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 28));
             y -= 32;
+            if (RunnerTonight != "")
+            {
+                var run = Ui.Label("Runners", body, RunnerTonight + "  ·  " + Save.runners + (Save.runners == 1 ? " runner" : " runners") + " out", 19, Hud.Mint, true, TextAnchor.UpperLeft);
+                Ui.Place(run.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 28));
+                y -= 32;
+            }
             bool night = NightOut((int)Save.minute);
             var tip = Ui.Label("Tip", body, Save.openShop ? "Shop's open: buyers text all night, but every deal draws more heat." : Save.homeHeat >= 60 ? "Too many buyers at your door. Maple Police may come knocking." : "Open shop for a busy night: way more buyers, more heat.", 17, Save.openShop ? Hud.Gold : Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 44));
