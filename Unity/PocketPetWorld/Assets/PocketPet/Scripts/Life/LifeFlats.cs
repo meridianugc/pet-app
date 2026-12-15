@@ -290,6 +290,13 @@ namespace PocketPet
             Rig.Focus = You.transform.position + Vector3.up * 1.5f; Rig.Yaw = 250; Rig.Pitch = 12; Rig.Distance = 12;
             Rig.Snap(); lodClock = 0;
             yield return snap("180-city-street", 3.0f);
+            // Skyline Downtown and the I-5 ring.
+            Rig.Focus = new Vector3(500, 0, 300); Rig.Yaw = 200; Rig.Pitch = 48; Rig.Distance = 120;
+            Rig.Snap(); lodClock = 0;
+            yield return snap("180a-skyline-aerial", 3.0f);
+            Rig.Focus = new Vector3(PocketPet.Town.RingE, 0, 260); Rig.Yaw = 180; Rig.Pitch = 16; Rig.Distance = 38;
+            Rig.Snap(); lodClock = 0;
+            yield return snap("180b-i5-gantry", 2.5f);
             OpenMap();
             yield return snap("181-big-map", 1.5f);
             Hud.CloseModal();
