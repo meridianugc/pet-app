@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Free disk space
         run: |
@@ -42,7 +42,7 @@ jobs:
           wait
           df -h /
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: Unity/PocketPetWorld/Library
           key: unity-library-${{ env.TARGET }}-${{ hashFiles('Unity/PocketPetWorld/Packages/manifest.json', 'Unity/PocketPetWorld/ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
@@ -50,7 +50,7 @@ jobs:
             unity-library-${{ env.TARGET }}-${{ hashFiles('Unity/PocketPetWorld/Packages/manifest.json', 'Unity/PocketPetWorld/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-
 
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@v6
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -70,7 +70,7 @@ jobs:
           grep -h "\[PocketPet\]" build/*.log 2>/dev/null || true
           tar -czf unity-ios.tgz -C build/iOS PocketPet
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unity-ios-${{ env.TARGET }}
           path: unity-ios.tgz
@@ -83,11 +83,11 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: unity-ios-simulator
 
