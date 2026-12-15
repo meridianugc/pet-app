@@ -224,7 +224,7 @@ namespace PocketPet.EditorTools
 
         /// The Unity Cloud project for online play (cloud.unity.com > Pocket Life > Project ID).
         /// Empty means the Together app says online play is coming soon.
-        const string CloudProjectId = "";
+        const string CloudProjectId = "daf62603-948f-4634-bbd9-a87d102c4eed";
 
         static void SetUpPlayer()
         {
