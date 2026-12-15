@@ -233,6 +233,8 @@ namespace PocketPet
             float top = Spec.TopSpeed * (Player ? 1 : 0.55f);
             bool sand = Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
+            OpenRoad = Player && Town.I != null && Town.I.OnHighway(transform.position);
+            if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
             bool empty = Player && Fuel <= 0;
             float gas = empty ? 0 : Throttle;
             // Engine force, braking and rolling drag.
@@ -267,7 +269,7 @@ namespace PocketPet
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
             var next = transform.position + slide * Speed * dt;
-            if (Player && Blocked(next)) { if (Mathf.Abs(Speed) > 4) Bumped?.Invoke(Mathf.Abs(Speed)); Speed *= -0.25f; }
+            if (Player && Blocked(next)) Glance(next, dt);
             else transform.position = next;
             Terrain(dt);
             if (Player) Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
@@ -424,6 +426,53 @@ namespace PocketPet
                 slopeRoll = Mathf.Lerp(slopeRoll, Mathf.Clamp(tr, -25, 25), dt * 10);
             }
             else slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2);
+        }
+
+        /// On a highway (Loop 1, Route 9, the I-5): a higher top speed.
+        public bool OpenRoad { get; private set; }
+
+        /// Hitting a wall at an angle scrapes along it and keeps most of your speed; only a
+        /// near head-on hit bounces you back.
+        void Glance(Vector3 next, float dt)
+        {
+            var p0 = transform.position;
+            var move = next - p0; move.y = 0;
+            float len = move.magnitude;
+            if (len < 1e-5f) return;
+            var big = Mathf.Abs(move.x) > Mathf.Abs(move.z) ? new Vector3(move.x, 0, 0) : new Vector3(0, 0, move.z);
+            var small = move - big;
+            Vector3? slid = null;
+            if (big.sqrMagnitude > 1e-8f && !Probe(p0 + big, big)) slid = p0 + big;
+            else if (small.sqrMagnitude > 1e-8f && !Probe(p0 + small, small)) slid = p0 + small;
+            float keep = slid.HasValue ? (slid.Value - p0).magnitude / len : 0;
+            if (keep > 0.35f)
+            {
+                transform.position = new Vector3(slid.Value.x, p0.y, slid.Value.z);
+                Speed = Mathf.MoveTowards(Speed, Speed * keep, 10f * dt);
+                // Turn the nose to run along the wall.
+                var along = (slid.Value - p0).normalized * Mathf.Sign(Speed);
+                float yaw = Quaternion.LookRotation(along).eulerAngles.y;
+                transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 90 * dt), 0);
+                scrape += dt;
+                if (scrape > 0.35f && Mathf.Abs(Speed) > 6) { scrape = 0; Bumped?.Invoke(Mathf.Abs(Speed) * 0.3f); }
+                return;
+            }
+            if (Mathf.Abs(Speed) > 4) Bumped?.Invoke(Mathf.Abs(Speed));
+            Speed *= -0.25f;
+        }
+
+        float scrape;
+
+        bool Probe(Vector3 p, Vector3 dir)
+        {
+            var front = p + dir.normalized * Length * 0.45f;
+            foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            foreach (var other in All)
+            {
+                if (other == this) continue;
+                if ((other.transform.position - front).sqrMagnitude < 1.6f * 1.6f) return true;
+            }
+            return false;
         }
 
         bool Blocked(Vector3 p)

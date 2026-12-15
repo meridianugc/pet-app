@@ -37,7 +37,7 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Loop 1", Horizontal = false, At = LoopW, From = LoopS, To = LoopN, Width = 16, Highway = true });
             Roads.Add(new Road { Name = "Loop 1", Horizontal = false, At = LoopE, From = LoopS, To = LoopN, Width = 16, Highway = true });
             for (int i = 0; i < Avenues.Length; i++)
-                Roads.Add(new Road { Name = AvenueNames[i], Horizontal = false, At = Avenues[i], From = LoopS, To = LoopN, Width = 10, City = true });
+                Roads.Add(new Road { Name = AvenueNames[i], Horizontal = false, At = Avenues[i], From = LoopS, To = Avenues[i] > RingW && Avenues[i] < RingE ? RingN : LoopN, Width = 10, City = true });   // most run on north through Skyline Downtown
             Roads.Add(new Road { Name = "1st Street", Horizontal = true, At = -60, From = 290, To = LoopE, Width = 9, City = true });
             Roads.Add(new Road { Name = "4th Street", Horizontal = true, At = -260, From = 290, To = LoopE, Width = 9, City = true });
             Roads.Add(new Road { Name = "Harbor Boulevard", Horizontal = true, At = -330, From = 290, To = LoopE, Width = 10, City = true });
@@ -50,7 +50,7 @@ namespace PocketPet
             int exitNo = 10;
             foreach (var r in Roads)
             {
-                if (!r.Highway) continue;
+                if (!r.Highway || r.Wide) continue;
                 var along = Nodes.FindAll(n => (r.Horizontal ? n.H : n.V) == r);
                 along.Sort((a, b) => (r.Horizontal ? a.P.x : a.P.z).CompareTo(r.Horizontal ? b.P.x : b.P.z));
                 // Concrete divider between exits.
