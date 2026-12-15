@@ -18,6 +18,7 @@ namespace PocketPet
             public bool Horizontal;     // runs along X
             public float At, From, To, Width;
             public bool Highway, City;            // Loop 1 (no sidewalks or lamps) / Maple City streets
+            public bool Wide;                     // the I-5: five lanes each way
             public Rect Area => Horizontal ? new Rect(From - Width / 2, At - Width / 2, To - From + Width, Width) : new Rect(At - Width / 2, From - Width / 2, Width, To - From + Width);
         }
 
@@ -41,7 +42,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-490, -405, 1245, 490);
+        public Rect GasZone, Lot, World = new Rect(-490, -405, 1245, 905);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -92,6 +93,7 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Route 9", Horizontal = false, At = HighwayX, From = LoopS, To = LoopN, Width = 14 });
             Roads.Add(new Road { Name = "Ash Street", Horizontal = false, At = 230, From = -206, To = -112, Width = 7 });
             CityRoads();
+            SkylineRoads();
             DuneRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
@@ -124,6 +126,7 @@ namespace PocketPet
             Flats();
             LoopHighway();
             City();
+            Skyline();
             DuneLand();
             Lamps();
         }
@@ -680,6 +683,9 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
+            if (OnHighway(p) && p.z > LoopN + 20) return "I-5";
+            if (SkyArea.Contains(new Vector2(p.x, p.z))) return "Skyline Downtown";
+            if (p.z > LoopN + 10) return "Northside";
             if (CityArea.Contains(new Vector2(p.x, p.z))) return "Maple City";
             if (p.x < Dunes.Area.xMax + 40 && p.x < LoopW - 10) return p.x < Dunes.Area.xMax ? "Sandline Dunes" : "Dune Road";
             if (Mathf.Abs(p.z - LoopN) < 10 || Mathf.Abs(p.z - LoopS) < 10 || Mathf.Abs(p.x - LoopW) < 10 || Mathf.Abs(p.x - LoopE) < 10) return "Loop 1";

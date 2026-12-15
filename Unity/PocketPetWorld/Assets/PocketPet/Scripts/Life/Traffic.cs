@@ -11,7 +11,7 @@ namespace PocketPet
         {
             public Car Car;
             public int From, To, Next;
-            public bool Turning;
+            public bool Turning, Fast;
             public float S, Len, T, Speed, Cruise, Stuck, Ghost;
             public Vector3 A, B, P0, P1, P2, Dir;
         }
@@ -56,8 +56,11 @@ namespace PocketPet
 
         float HalfCross(Town.Node n, Vector3 d) => (Mathf.Abs(d.x) > 0.5f ? n.V.Width : n.H.Width) / 2;
 
-        Vector3 Exit(Town.Node n, Vector3 d) => n.P + d * HalfCross(n, d) + Right(d) * Town.Lane;
-        Vector3 Entry(Town.Node n, Vector3 d) => n.P - d * HalfCross(n, d) + Right(d) * Town.Lane;
+        /// The I-5 has five lanes each way: traffic keeps to the middle one.
+        static float LaneOf(Town.Node n, Vector3 d) { var r = Mathf.Abs(d.x) > 0.5f ? n.H : n.V; return r.Wide ? r.Width * 0.3f : Town.Lane; }
+
+        Vector3 Exit(Town.Node n, Vector3 d) => n.P + d * HalfCross(n, d) + Right(d) * LaneOf(n, d);
+        Vector3 Entry(Town.Node n, Vector3 d) => n.P - d * HalfCross(n, d) + Right(d) * LaneOf(n, d);
 
         Vector3 DirOf(int a, int b) => (town.Nodes[b].P - town.Nodes[a].P).normalized;
 
@@ -83,6 +86,8 @@ namespace PocketPet
             d.B = Entry(town.Nodes[d.To], d.Dir);
             d.Len = (d.B - d.A).magnitude;
             d.S = s;
+            var road = Mathf.Abs(d.Dir.x) > 0.5f ? town.Nodes[d.From].H : town.Nodes[d.From].V;
+            d.Fast = road.Highway;
             d.Next = PickNext(d.From, d.To);
         }
 
@@ -173,7 +178,7 @@ namespace PocketPet
             var car = d.Car;
             var pos = car.transform.position;
             var fwd = car.transform.forward;
-            float target = d.Cruise;
+            float target = d.Fast ? d.Cruise * 2.1f : d.Cruise;   // highway speed on Loop 1, Route 9 and the I-5
 
             if (!d.Turning)
             {

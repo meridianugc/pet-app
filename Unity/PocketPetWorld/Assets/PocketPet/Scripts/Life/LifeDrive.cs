@@ -31,7 +31,7 @@ namespace PocketPet
             Car.Solids.Add(new Rect(-13f, 0.5f, 7f, 7f));
             Car.Solids.Add(new Rect(21f, 0.5f, 7f, 7f));
             foreach (var x in new[] { 1.5f, 11.0f, 20.5f }) Car.Solids.Add(new Rect(x - 0.4f, -8f, 0.8f, 0.8f));
-            Traffic = Traffic.Build(transform, Town, 26, 30);
+            Traffic = Traffic.Build(transform, Town, 34, 34);
             Dash = DriveHud.Build(Hud, Town);
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
@@ -288,6 +288,7 @@ namespace PocketPet
             var p = MyCar.transform.position;
             You.transform.position = p;
             if (Mathf.Abs(MyCar.Speed) > 3) GainXp(Skill.Driving, Time.deltaTime * 0.5f);
+            if (MyCar.OpenRoad && Save.First("open road")) Toast("Open road! Top speed is 25% higher on the highways: Loop 1, Route 9 and the I-5.");
             Dash.Refresh(MyCar, Town.District(p), p, MyCar.transform.eulerAngles.y);
 
             var q = new Vector2(p.x, p.z);
