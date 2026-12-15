@@ -516,8 +516,19 @@ namespace PocketPet
                     else if (d < lo) { move = -to.normalized; speed = 1.8f; }
                     else if (shooter) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = 1.4f; }
                 }
-                else if (f.Team == 1 && d < 40 && !InCar) { move = to.normalized; speed = 2.4f; }
+                else if (f.Team == 1 && d < 60 && !InCar)
+                {
+                    // Lost sight of you: search where you went, but never walk into your house.
+                    // If you're home, they stake out the sidewalk in front of it until they give up.
+                    bool home = Home.Grid.InBounds(HouseGrid.ToCell(me)) && !You.InTown(me);
+                    var goal = home ? new Vector3(Home.FrontDoor.x + ((i % 3) - 1) * 1.8f, 0, -10.6f - (i / 3) * 1.5f) : me;
+                    var tg = Flat(goal - p);
+                    if (tg.magnitude > (home ? 0.5f : 4f)) { move = tg.normalized; speed = 2.4f; }
+                    if (home) to = Flat(Home.FrontDoor - p);
+                }
+                var was = p;
                 if (speed > 0) Step(f, move, speed, dt, false);
+                if (speed > 0 && Flat(f.Pos - was).sqrMagnitude < 1e-6f) speed = 0;   // blocked: stand still instead of walking in place
                 if (d > 0.05f) f.Body.transform.rotation = Quaternion.Slerp(f.Body.transform.rotation, Quaternion.LookRotation(to + Vector3.forward * 1e-4f), dt * 8);
                 bool shotRecently = Time.time - f.LastShot < 0.35f;
                 f.Body.Play(speed > 2.5f ? "run" : speed > 0 ? "walk" : shotRecently ? "shoot_onehanded" : "idle", false, true);
