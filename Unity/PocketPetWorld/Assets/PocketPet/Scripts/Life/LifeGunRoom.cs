@@ -385,6 +385,7 @@ namespace PocketPet
         float GearRisk(float risk)
         {
             if (Save.gunRoom) risk *= 0.8f;
+            risk *= CopRisk;
             if (Save.scoutNight == NightId) risk -= 0.05f;
             return Mathf.Clamp01(risk);
         }

@@ -165,6 +165,7 @@ namespace PocketPet
             DunesTick();
             CoopTick();
             RunnerTick(minutes);
+            NetworkTick(minutes);
             LoungeTick();
             NoticeTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
@@ -298,7 +299,7 @@ namespace PocketPet
             if (a.App) return "Opens right away";
             var parts = new List<string>();
             if (a.Cost > 0) parts.Add("-$" + a.Cost);
-            if (a.Pay > 0) parts.Add("+$" + (a.Pay + (a.PayBySkill && a.Trains.HasValue ? Skills.Level(Save.skills[(int)a.Trains.Value]) * 12 : 0)));
+            if (a.Pay > 0) parts.Add("+$" + ActPay(a).ToString("N0"));
             if (a.Main.HasValue) parts.Add(Needs.Names[(int)a.Main.Value]);
             if (a.Trains.HasValue) parts.Add(Skills.Names[(int)a.Trains.Value] + " skill");
             if (a.Minutes >= 60 && !a.UntilFull) parts.Add((a.Minutes / 60f).ToString("0.#") + " h");
@@ -362,8 +363,9 @@ namespace PocketPet
             var a = job.Act;
             if (a.Pay > 0)
             {
-                int pay = a.Pay + (a.PayBySkill && a.Trains.HasValue ? Skills.Level(Save.skills[(int)a.Trains.Value]) * 12 : 0);
+                int pay = ActPay(a);
                 Earn(pay, a.Name);
+                WorkDone(a);
             }
             if (!string.IsNullOrEmpty(a.Done)) Toast(a.Done);
             a.OnDone?.Invoke(this);
@@ -643,7 +645,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "network";
 
         IEnumerator Shots()
         {
@@ -681,6 +683,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "network") { yield return NetworkShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "turf") { yield return TurfShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "drive") { yield return DriveShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "coop") { yield return CoopShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -791,6 +794,7 @@ namespace PocketPet
             yield return CoopShots((n, w) => Snap(n, w));
             yield return DriveShots((n, w) => Snap(n, w));
             yield return TurfShots((n, w) => Snap(n, w));
+            yield return NetworkShots((n, w) => Snap(n, w));
             yield return LoungeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }

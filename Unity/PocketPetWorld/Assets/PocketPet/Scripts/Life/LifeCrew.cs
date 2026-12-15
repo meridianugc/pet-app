@@ -14,7 +14,14 @@ namespace PocketPet
         public static readonly string[] RankNames = { "Corner", "Crew", "Turf boss", "Kingpin" };
         const int CrewAt = 20;          // bags sold before Vic lets you hire runners and sells pills
         const int RunnerPrice = 600, ClaimPrice = 800, BlockCut = 150;
-        static readonly string[] RunnerNames = { "Tiny", "Dre", "Lex" };
+        static readonly string[] RunnerPool = { "Tiny", "Dre", "Lex", "Mo", "Jules", "Kai", "Benny", "Nova", "Ty", "Zee", "Ramon", "Cass" };
+        /// The i-th runner on the crew (runners promoted to dealers leave the pool).
+        string RunnerName(int i)
+        {
+            int n = -1;
+            foreach (var name in RunnerPool) { if (Save.dealerNames.Contains(name)) continue; if (++n == i) return name; }
+            return "Runner " + (i + 1);
+        }
         static readonly int[] Blocks = { 0, 1, 2, 4, 6, 7 };   // RideSpots the crew can claim
         static readonly Color CrewColor = Shapes.Hex("#B98CFF"), RivalColor = Shapes.Hex("#FF6B6B");
 
@@ -132,7 +139,7 @@ namespace PocketPet
             while (runnerBodies.Count < want_)
             {
                 int i = runnerBodies.Count;
-                var r = Avatar.Spawn(Town.transform, Avatar.Bodies[(i * 3 + 1) % Avatar.Bodies.Length].model, (i + 2) % 6, (i * 2 + 1) % 8, 4, 1, RunnerNames[i]);
+                var r = Avatar.Spawn(Town.transform, Avatar.Bodies[(i * 3 + 1) % Avatar.Bodies.Length].model, (i + 2) % 6, (i * 2 + 1) % 8, 4, 1, RunnerName(i));
                 var spot = RunnerSpot(i);
                 r.transform.position = spot + new Vector3(-1.3f, 0, 0.9f);
                 r.transform.rotation = Quaternion.Euler(0, 160, 0);
@@ -250,18 +257,18 @@ namespace PocketPet
             else if (Save.dealSales < CrewAt) lines = "Sell " + (CrewAt - Save.dealSales) + " more bags to earn a crew. Runners sell for you every night while you sleep or work.";
             else
             {
-                lines = "Rank: " + RankNames[DealRank] + ". " + Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + string.Join(", ", new List<string>(RunnerNames).GetRange(0, Save.runners)) : "") + ". Each sells " + Save.runnerPacks + " bags a night from your stash (keeps 25%), " + Mathf.RoundToInt(RunnerRisk(Save.runnerPacks) * 100) + "% pickup risk.\n" + (RunnerTonight != "" ? RunnerTonight + ".\n" : "")
-                    + (CleanPerNight > 0 ? "Businesses clean $" + CleanPerNight.ToString("N0") + " a night." : "Own a business (stand, salon, car lot, shop) to clean dirty cash.")
+                lines = "Rank: " + RankNames[DealRank] + ". " + Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + RunnerList() : "") + ". Each sells " + Save.runnerPacks + " bags a night (keeps 25%), " + Mathf.RoundToInt(RunnerRisk(Save.runnerPacks) * 100) + "% pickup risk.\n" + (RunnerTonight != "" ? RunnerTonight + ".\n" : "")
+                    + (CleanPerNight > 0 ? "Businesses clean $" + CleanPerNight.ToString("N0") + " a night." : "Own a business to clean dirty cash.")
                     + (lastCrewReport != "" ? "\nLast night: " + lastCrewReport.Split('\n')[0] : "");
                 if (Save.runners < 3)
                 {
                     bool ok = Save.money + Save.dirty >= RunnerPrice;
-                    buttons.Add(("Hire " + RunnerNames[Save.runners] + " · $" + RunnerPrice, ok, () =>
+                    buttons.Add(("Hire " + RunnerName(Save.runners) + " · $" + RunnerPrice, ok, () =>
                     {
                         PayMixed(RunnerPrice);
                         Save.runners++;
                         Hud.CloseModal(); OpenHustles();
-                        Toast(RunnerNames[Save.runners - 1] + " is on your crew. Keep them stocked.");
+                        Toast(RunnerName(Save.runners - 1) + " is on your crew. Keep them stocked.");
                         foreach (var f in flags) if (f != null) f.SetActive(true);
                     }));
                 }
@@ -295,7 +302,7 @@ namespace PocketPet
         // ---------- Runner orders ----------
 
         /// Chance each runner gets picked up tonight: heat makes it worse, and so does carrying more.
-        float RunnerRisk(int packs) => Mathf.Clamp(0.01f + Mathf.Max(0, Save.heat - 15) / 260f + packs * 0.0026f, 0.01f, 0.9f);
+        float RunnerRisk(int packs) => Mathf.Clamp((0.01f + Mathf.Max(0, Save.heat - 15) / 260f + packs * 0.0026f) * CopRisk, 0.01f, 0.9f);
 
         /// Runners work the whole night (8 PM to 3 AM), a bag at a time, out of your stash.
         /// Each sells the number of bags you set, keeps 25%, and every bag is a small chance
@@ -318,8 +325,10 @@ namespace PocketPet
             {
                 if (Save.runNight >= 0 && !Save.runReported) RunnerReport();
                 Save.runNight = nightKey; Save.runBags = 0; Save.runCash = 0; Save.runLost = 0; Save.runReported = false;
+                Save.dlrBags = 0; Save.dlrCash = 0; Save.dlrLost = 0; dlrAcc = 0; dlrEmptyTold = false;
                 runAcc = 0; runEmptyTold = false;
             }
+            DealerNight(minutes);
             if (Save.runners <= 0 || minutes <= 0) return;
             int packs = Mathf.Clamp(Save.runnerPacks, 1, 300);
             runAcc += minutes * Save.runners * packs / 420f;   // 7 hours of night
@@ -346,7 +355,7 @@ namespace PocketPet
                 {
                     Save.runners--;
                     Save.runLost++;
-                    Notify("runpick" + Save.day + Save.runners, "Crew", RunnerNames[Save.runners] + " got picked up by Maple Police. They're out of the crew. Hire someone new in Hustles > Crew.", "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
+                    Notify("runpick" + Save.day + Save.runners, "Crew", RunnerName(Save.runners) + " got picked up by Maple Police. They're out of the crew. Hire someone new in Hustles > Crew.", "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
                 }
             }
         }
@@ -354,13 +363,17 @@ namespace PocketPet
         void RunnerReport()
         {
             Save.runReported = true;
-            if (Save.runBags == 0 && Save.runLost == 0) return;
-            string text = "Last night your runners sold " + Save.runBags + " bags for +$" + Save.runCash.ToString("N0") + " dirty." + (Save.runLost > 0 ? " " + Save.runLost + " got picked up." : "") + " Stash left: " + Stock() + ".";
+            if (Save.runBags == 0 && Save.runLost == 0 && Save.dlrBags == 0 && Save.dlrLost == 0) return;
+            string text = (Save.runBags > 0 || Save.runLost > 0 ? "Last night your runners sold " + Save.runBags + " bags for +$" + Save.runCash.ToString("N0") + " dirty." + (Save.runLost > 0 ? " " + Save.runLost + " got picked up." : "") : "Last night:")
+                + (Save.dlrBags > 0 || Save.dlrLost > 0 ? " Your dealers bought " + Save.dlrBags + " bags wholesale for +$" + Save.dlrCash.ToString("N0") + "." + (Save.dlrLost > 0 ? " " + Save.dlrLost + " got raided." : "") : "")
+                + " Stash left: " + Stock() + ".";
             lastCrewReport = text;
             Notify("runrep" + Save.runNight, "Crew report", text, "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
         }
 
-        string RunnerTonight => !Save.dealOn || Save.runners == 0 && Save.runBags == 0 ? "" : "Runners tonight: " + Save.runBags + " bags, +$" + Save.runCash.ToString("N0");
+        string RunnerList() { var l = new List<string>(); for (int i = 0; i < Save.runners; i++) l.Add(RunnerName(i)); return string.Join(", ", l); }
+
+        string RunnerTonight => !Save.dealOn || Save.runners == 0 && Save.runBags == 0 && Save.dealerNames.Count == 0 ? "" : "Runners tonight: " + Save.runBags + " bags, +$" + Save.runCash.ToString("N0") + (Save.dealerNames.Count > 0 || Save.dlrBags > 0 ? "  ·  dealers: " + Save.dlrBags + " bags, +$" + Save.dlrCash.ToString("N0") : "");
 
         int RunnerTake(int packs)
         {

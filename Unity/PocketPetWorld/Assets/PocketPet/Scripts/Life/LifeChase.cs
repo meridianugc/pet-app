@@ -185,7 +185,7 @@ namespace PocketPet
             jobStage = 0; jobWave = 0;
             jobDay = Save.day;
             jobUntil = Now + 150;
-            string who = RunnerNames[Random.Range(0, Mathf.Max(1, Save.runners))];
+            string who = RunnerName(Random.Range(0, Mathf.Max(1, Save.runners)));
             string place = RideSpots[jobSpot].name.TrimEnd('.');
             Buzz();
             Toast("Text from " + who + ": " + (jobKind == 0

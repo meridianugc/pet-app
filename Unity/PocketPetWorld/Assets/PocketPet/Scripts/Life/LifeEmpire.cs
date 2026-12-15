@@ -84,6 +84,7 @@ namespace PocketPet
 
         void Raid()
         {
+            if (CaptainKillsRaid()) return;
             Save.raids++;
             if (Save.lawyer)
             {
@@ -346,16 +347,17 @@ namespace PocketPet
                 if (Save.wholesaleGood < 0 && UnityEngine.Random.value < 0.6f)
                 {
                     Save.wholesaleGood = UnityEngine.Random.Range(0, Goods.Length);
-                    Save.wholesaleQty = UnityEngine.Random.Range(10, 21);
+                    // Bigger crews want bigger orders once you have dealers of your own.
+                    Save.wholesaleQty = Mathf.Min(500, UnityEngine.Random.Range(10, 21) * (Save.dealerNames.Count > 0 ? 10 : 1) + Save.dealerNames.Count * 50);
                     Save.wholesalePay = Mathf.RoundToInt(Save.wholesaleQty * Goods[Save.wholesaleGood].sell * 0.8f);
                     Save.wholesaleDay = Save.day;
-                    Toast("Wholesale order: " + Save.wholesaleQty + " " + Goods[Save.wholesaleGood].name.ToLower() + " for $" + Save.wholesalePay.ToString("N0") + ". Ship it from the stash house tonight.");
+                    Notify("whole" + Save.day, "Wholesale", "A crew across town wants " + Save.wholesaleQty + " " + Goods[Save.wholesaleGood].name.ToLower() + " for $" + Save.wholesalePay.ToString("N0") + ". Ship it from the stash house in the next two days.", "Take me there", () => SetWaypoint(VicAt, "Stash house"), 5);
                 }
             }
 
             // The police probe builds while you run turf, and cools when you lie low or go legit.
             if (Save.dealOn && DealRank >= 2)
-                Save.probe += Save.heat * 0.06f + TurfCount * 1.0f + (Save.stash ? 1.5f : 0);
+                Save.probe += (Save.heat * 0.06f + TurfCount * 1.0f + (Save.stash ? 1.5f : 0) + Save.dealerNames.Count * 0.8f) * (Save.cops >= 2 ? 0.5f : 1f);
             if (Save.lastDealDay < Save.day - 2) Save.probe -= 5;
             if (Save.enrolled || Save.license) Save.probe -= 2;
             Save.probe = Mathf.Clamp(Save.probe, 0, 100);
