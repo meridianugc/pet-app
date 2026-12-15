@@ -69,7 +69,7 @@ namespace PocketPet
             // Speedometer, bottom center.
             var dial = Hud.Card("Speedometer", root, Glass);
             dial.sprite = Ui.Circle; dial.type = Image.Type.Simple;
-            Ui.Place(dial.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 14), new Vector2(228, 228));
+            Ui.Place(dial.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-400, 14), new Vector2(228, 228));   // left of center, so the car stays in view
             var track = Arc(dial.transform, new Color(1, 1, 1, 0.13f), 0.75f);
             speedArc = Arc(dial.transform, Hud.Mint, 0);
             for (int i = 0; i <= 8; i++)
@@ -94,7 +94,7 @@ namespace PocketPet
 
             // Fuel gauge beside it.
             var fuel = Hud.Card("Fuel", root, Glass);
-            Ui.Place(fuel.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(100, 30), new Vector2(210, 86));
+            Ui.Place(fuel.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(-268, 30), new Vector2(210, 86));
             var pump = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
             pump.transform.SetParent(fuel.transform, false);
             pump.sprite = Icons.Get("fuel"); pump.raycastTarget = false;
