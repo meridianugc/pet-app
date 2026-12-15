@@ -93,6 +93,13 @@ namespace PocketPet
         public int dirty, runners, laundered, crewSold;
         public int runnerPacks = 50;  // bags each runner sells a night: more money, more risk
         public int runNight = -1, runBags, runCash, runLost; public bool runReported = true;   // the runners' night so far
+        // The network: runners promoted to dealers, cartel plane drops, cops on the payroll, wholesale contracts.
+        public int gigsDone, blogPosts, followers, sponsor;   // freelance client tier grows with gigs; blog followers bring brand sponsors
+        public List<string> dealerNames = new List<string>();
+        public int dealerPacks = 150, dlrBags, dlrCash, dlrLost;
+        public int dropGood = -1, dropQty, dropNight = -1, dropCrate = -1, dropCrateQty; public bool cartel;
+        public int cops, copsPaidDay = -1, copFavorDay = -1;
+        public int contractGood = -1, contractQty, contractPay, contractNext = -1, contractStrikes;
         public int[] turf = new int[6];
         public int turfHit = -1, turfHitDay = -1;
         // Kingpin: Vic's stash, wholesale orders, the police probe and a lawyer on retainer.

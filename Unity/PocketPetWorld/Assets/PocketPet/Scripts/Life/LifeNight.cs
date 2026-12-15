@@ -220,6 +220,7 @@ namespace PocketPet
             Save.homeHeat = Mathf.Max(0, Save.homeHeat - 15);
             CrewNewDay();
             EmpireNewDay();
+            NetworkNewDay();
         }
 
         void OpenVic()
@@ -241,11 +242,12 @@ namespace PocketPet
                 var info = Ui.Label("Info", card.transform, locked ? "Vic: \"Move " + CrewAt + " bags and I'll open up the good stuff.\"" : "$" + buy + " a bag\nSells ~$" + sell + "\nYou have " + Save.dealStock[g] + (g == 5 ? "\nMost heat" : g == 4 ? "\nHigh heat" : g == 2 ? "\nGood money" : g == 0 ? "\nLeast heat" : g == 3 ? "\nSteady buyers" : ""), 22, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -120), new Vector2(w - 30, 150));
                 int k = g;
-                foreach (var (qty, y) in new[] { (10, 88), (50, 16) })   // stock up for the runners: same price a bag
+                int small = Save.stash ? 50 : 10;   // the stash house buys in bulk
+                foreach (var (qty, y) in Save.stash ? new[] { (50, 88), (250, 16) } : new[] { (10, 88), (50, 16) })   // stock up for the runners: same price a bag
                 {
                     int cost = Mathf.RoundToInt(buy * qty * (Save.stash ? 0.7f : 1f));
                     bool ok = !locked && Save.money + Save.dirty >= cost;
-                    var b = Hud.Pill(card.transform, "Buy " + qty + " · $" + cost, ok ? (qty == 10 ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == 10 ? Hud.Ink : ok ? Color.white : Hud.Muted, 22, () =>
+                    var b = Hud.Pill(card.transform, "Buy " + qty + " · $" + cost, ok ? (qty == small ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == small ? Hud.Ink : ok ? Color.white : Hud.Muted, 22, () =>
                     {
                         if (!ok) { Sfx("ui_error_004", 0.4f); return; }
                         PayMixed(cost);
