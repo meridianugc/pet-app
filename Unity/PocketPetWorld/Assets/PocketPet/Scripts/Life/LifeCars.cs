@@ -126,7 +126,7 @@ namespace PocketPet
                 int index = i;
                 dealer.Acts.RemoveAll(a => a.Name == "Buy it");
                 dealer.Add(new Act { Name = "Test drive", Minutes = 3, Anim = "idle", Line = "Mind if I take it for a spin?", Blocked = s => testing ? "Already test driving" : null, OnDone = l => l.StartTestDrive(index) });
-                dealer.Add(new Act { Name = "Make a deal", Minutes = 3, Anim = "idle", Line = "Let's talk numbers.", Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : null, OnDone = l => l.OpenDeal(index) });
+                dealer.Add(new Act { Name = "Make a deal", Minutes = 0, Line = "Let's talk numbers.", Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : null, OnDone = l => l.OpenDeal(index) });
             }
             BuildBay();
         }
