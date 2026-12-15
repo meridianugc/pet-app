@@ -23,7 +23,7 @@ namespace PocketPet
             ("Suspension", "Coilovers and sway bars", new[] { 1000, 2500, 5500 }, 0, 0, 0.08f, 0, 0),
             ("Tires", "Stickier rubber", new[] { 700, 1600, 3200 }, 0, 0.02f, 0.09f, 0.10f, 0),
             ("Brakes", "Big brake kit", new[] { 600, 1400, 3000 }, 0, 0, 0, 0.25f, 0),
-            ("Weight reduction", "Carbon panels, light seats", new[] { 1500, 3500, 7000 }, 0.01f, 0.05f, 0.03f, 0.05f, 0),
+            ("Lightweight", "Carbon panels, light seats", new[] { 1500, 3500, 7000 }, 0.01f, 0.05f, 0.03f, 0.05f, 0),
         };
         static readonly string[] PerfStage = { "Stock", "Street", "Sport", "Race" };
 
@@ -44,10 +44,10 @@ namespace PocketPet
         static int Horsepower(Car.Model m) => Mathf.RoundToInt(m.Accel * m.TopSpeed * 1.25f);
 
         /// Seconds from 0 to 60 mph, worked out with the same engine math the car drives with.
-        static float ZeroToSixty(Car.Model m)
+        static float ZeroToSixty(Car.Model m, float target = 26.8f)
         {
             float v = 0, t = 0, dt = 0.02f;
-            while (v < 26.8f && t < 30)
+            while (v < target && t < 30)
             {
                 if (v >= m.TopSpeed - 0.05f) return 99;
                 v += m.Accel * (1 - Mathf.Clamp01(v / m.TopSpeed) * 0.85f) * dt;
@@ -57,7 +57,14 @@ namespace PocketPet
             return t;
         }
 
-        static string Sixty(Car.Model m) { float s = ZeroToSixty(m); return s >= 30 ? "60+ out of reach" : s.ToString("0.0") + "s"; }
+        /// 0-60 for cars that get there; slower cars show 0-40 instead.
+        static string Sixty(Car.Model m)
+        {
+            float s = ZeroToSixty(m);
+            if (s < 30) return "0-60 " + s.ToString("0.0") + "s";
+            float f = ZeroToSixty(m, 17.9f);
+            return f < 30 ? "0-40 " + f.ToString("0.0") + "s" : "0-30 " + ZeroToSixty(m, 13.4f).ToString("0.0") + "s";
+        }
 
         void EnsurePerf()
         {
@@ -72,7 +79,7 @@ namespace PocketPet
             if (MyCar == null) return;
             EnsurePerf();
             var now = MySpec();
-            string head = Horsepower(now) + " hp  ·  0-60 " + Sixty(now) + "  ·  top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph  ·  grip " + now.Grip.ToString("0.00");
+            string head = Horsepower(now) + " hp  ·  " + Sixty(now) + "  ·  top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph  ·  grip " + now.Grip.ToString("0.00");
             var items = new List<(string, string, bool, Action)>();
             string far = CarAtBay ? null : "Drive your car here first";
             for (int i = 0; i < PerfParts.Length; i++)
@@ -107,7 +114,7 @@ namespace PocketPet
             Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
             Sfx("jingle_skill", 0.6f);
             var after = MyCar.Spec;
-            Toast(PerfParts[i].name + " (" + PerfStage[Save.carParts[i]] + ") installed! " + Horsepower(before) + " → " + Horsepower(after) + " hp, 0-60 " + Sixty(after) + ", top " + Mathf.RoundToInt(after.TopSpeed * 2.237f) + " mph.");
+            Toast(PerfParts[i].name + " (" + PerfStage[Save.carParts[i]] + ") installed! " + Horsepower(before) + " → " + Horsepower(after) + " hp, " + Sixty(after) + ", top " + Mathf.RoundToInt(after.TopSpeed * 2.237f) + " mph.");
             OpenPerf();
         }
 
@@ -145,7 +152,7 @@ namespace PocketPet
 
             // A drift on the highway.
             Dash.ShotGas = 0;
-            MyCar.transform.SetPositionAndRotation(new Vector3(60, 0, 70), Quaternion.Euler(0, 90, 0));
+            MyCar.transform.SetPositionAndRotation(new Vector3(60, 0, 65.5f), Quaternion.Euler(0, 90, 0));
             MyCar.Stop();
             Rig.Snap();
             Dash.ShotGas = 1; Dash.ShotSteer = 0;
