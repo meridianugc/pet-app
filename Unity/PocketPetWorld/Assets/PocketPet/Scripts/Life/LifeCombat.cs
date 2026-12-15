@@ -121,8 +121,6 @@ namespace PocketPet
 
         // ---------- Every frame ----------
 
-        bool wasShow;
-
         void CombatTick()
         {
             float dt = Time.deltaTime;
@@ -155,9 +153,6 @@ namespace PocketPet
 
             // Holster when you start doing something else, get in the car or go quiet for a while.
             if (gunOut && (InCar || (You.Current != null && !InFight && !rangeOn) || (!rangeOn && !InFight && Time.time - lastShotAt > 9 && !firing))) gunOut = false;
-            // Wanted and back out on the street: the gun comes right back out.
-            if (!gunOut && show && Save.wanted > 0 && Save.gun >= 0 && You.Current == null && !rangeOn) gunOut = true;
-            wasShow = show;
             int inHand = !gunOut ? (You.Current != null && You.Current.Act.Anim == "shoot_onehanded" ? Mathf.Max(0, Save.gun) : -1) : rangeOn ? rangeGun : Save.gun;
             HoldGun(inHand);
             WearVest();
