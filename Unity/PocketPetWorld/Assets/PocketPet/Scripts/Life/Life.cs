@@ -642,7 +642,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "drive";
+        static readonly string OnlyShots = "";
 
         IEnumerator Shots()
         {
