@@ -801,7 +801,7 @@ namespace PocketPet
             var walkButtons = new List<(string, bool, Action)>();
             if (Save.walkLevel == 0) walkButtons.Add(("Post flyers · $10", Save.money >= 10, () => { Spend(10, "Flyers"); Save.walkLevel = 1; Hud.CloseModal(); NewWalkAsks(); Sfx("jingle_skill", 0.6f); }));
             else if (Save.walkLevel == 1) walkButtons.Add((Save.walksDone < 6 ? "Two dogs at once at 6 walks" : "Double leash · $120", Save.walksDone >= 6 && Save.money >= 120, () => { Spend(120, "Double leash"); Save.walkLevel = 2; Hud.CloseModal(); Toast("Now you can walk two dogs at once."); }));
-            else if (!Save.salonOwned) walkButtons.Add((Save.walksDone < 15 ? "Grooming salon at 15 walks" : "Open a grooming salon · $4,500", Save.walksDone >= 15 && Save.money >= 4500, () => { Spend(4500, "Grooming salon"); Save.salonOwned = true; Save.walkLevel = 3; Hud.CloseModal(); BuildSalon(); Burst(SalonAt + Vector3.up * 3, Hud.Gold); Toast("Happy Paws Grooming is open in Maple Park, with a groomer on staff!"); }));
+            else if (!Save.salonOwned) walkButtons.Add((Save.walksDone < 15 ? "Grooming salon at 15 walks" : "Open a grooming salon · $4,500", Save.walksDone >= 15 && CanBuy(Save, 4500), () => { PayBusiness(4500, "Grooming salon"); Save.salonOwned = true; Save.walkLevel = 3; Hud.CloseModal(); BuildSalon(); Burst(SalonAt + Vector3.up * 3, Hud.Gold); Toast("Happy Paws Grooming is open in Maple Park, with a groomer on staff!"); }));
             HustleCard(body, 1, "Happy Paws", "heart", "#E86BA0", walkLines, walkButtons);
 
             // Car flips.
@@ -809,7 +809,7 @@ namespace PocketPet
                 ? "Project: " + UsedCars[Save.flipModel].name + ", " + Save.flipCondition + "% shape.\nWorth about $" + Worth(Save.flipModel, Save.flipCondition).ToString("N0") + "." + "\n" + Save.flipsDone + " flipped so far."
                 : "Buy a beat-up car on the fixer-upper row at Row Motors, fix it in your yard, then sell it for more.\n" + Save.flipsDone + " flipped so far." + (Save.lotOwned ? "\nYour lot earns about $300 a night." : "");
             var flipButtons = new List<(string, bool, Action)>();
-            if (!Save.lotOwned) flipButtons.Add((Save.flipsDone < 3 ? "Used-car lot at 3 flips" : "Open a used-car lot · $7,500", Save.flipsDone >= 3 && Save.money >= 7500, () => { Spend(7500, "Used-car lot"); Save.lotOwned = true; Hud.CloseModal(); BuildUsedRow(); Toast(Save.name + "'s Used Cars is open on Auto Row, with a salesperson on staff!"); }));
+            if (!Save.lotOwned) flipButtons.Add((Save.flipsDone < 3 ? "Used-car lot at 3 flips" : "Open a used-car lot · $7,500", Save.flipsDone >= 3 && CanBuy(Save, 7500), () => { PayBusiness(7500, "Used-car lot"); Save.lotOwned = true; Hud.CloseModal(); BuildUsedRow(); Toast(Save.name + "'s Used Cars is open on Auto Row, with a salesperson on staff!"); }));
             HustleCard(body, 2, "Car flips", "car", "#3B4A63", flipLines, flipButtons);
         }
 

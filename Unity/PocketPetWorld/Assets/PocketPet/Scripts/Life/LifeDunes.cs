@@ -74,15 +74,15 @@ namespace PocketPet
                 Minutes = 20,
                 Anim = "pickup",
                 Loop = false,
-                Blocked = s => s.dunesOwned ? "You own it" : s.money < DunesPrice ? "Needs $85,000" : null,
+                Blocked = s => s.dunesOwned ? "You own it" : !CanBuy(s, DunesPrice) ? "Needs $85,000" : null,
                 OnDone = l => l.BuyDunes(),
             });
         }
 
         void BuyDunes()
         {
-            if (Save.dunesOwned || Save.money < DunesPrice) return;
-            Spend(DunesPrice, "Sandline Dunes");
+            if (Save.dunesOwned || !CanBuy(Save, DunesPrice)) return;
+            PayBusiness(DunesPrice, "Sandline Dunes");
             Save.dunesOwned = true;
             Save.dunesPaidDay = Save.minute >= 18 * 60 ? Save.day : Save.day - 1;
             Sfx("jingle_skill", 0.7f);
