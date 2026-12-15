@@ -209,8 +209,8 @@ namespace PocketPet
             bool owned = Save.car == index && Save.carClaimed;
             var buttons = new List<(string, bool, Action)>
             {
-                ("Pay cash · $" + total.ToString("N0"), !owned && Save.money >= total, () => { Hud.CloseModal(); BuyCarFor(index, total, 0, 0); }),
-                ("Finance · $" + down.ToString("N0") + " down, $" + weekly.ToString("N0") + "/week for 10 weeks", !owned && Save.money >= down && Save.loanLeft <= 0, () => { Hud.CloseModal(); BuyCarFor(index, down, weekly, weekly * 10); }),
+                ("Pay cash · $" + total.ToString("N0"), !owned && CanBuy(Save, total), () => { Hud.CloseModal(); BuyCarFor(index, total, 0, 0); }),
+                ("Finance · $" + down.ToString("N0") + " down, $" + weekly.ToString("N0") + "/week for 10 weeks", !owned && CanBuy(Save, down) && Save.loanLeft <= 0, () => { Hud.CloseModal(); BuyCarFor(index, down, weekly, weekly * 10); }),
                 (haggleDone || haggleTries <= 0 ? "No more haggling" : "Haggle (" + haggleTries + (haggleTries == 1 ? " try left)" : " tries left)"), !haggleDone && haggleTries > 0, () => Haggle(index)),
             };
             if (Save.loanLeft > 0) buttons[1] = ("Finish your current car loan first ($" + Save.loanLeft.ToString("N0") + " left)", false, null);
@@ -246,7 +246,7 @@ namespace PocketPet
         void BuyCarFor(int index, int payNow, int weekly, int owed)
         {
             int trade = TradeIn();
-            Spend(payNow, "Car");
+            PayBusiness(payNow, "Car");   // dirty cash works (25% extra under the table)
             UnblockCar();
             if (bow != null) Destroy(bow);
             Destroy(MyCar.gameObject);

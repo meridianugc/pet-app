@@ -90,7 +90,7 @@ namespace PocketPet
                 if (l >= 3) { items.Add((name, "Maxed out", false, null)); continue; }
                 int cost = Shop(p.cost[l]);
                 string gain = p.accel > 0 || p.top > 0 ? "+" + Mathf.RoundToInt(Horsepower(WithPart(idx)) - Horsepower(now)) + " hp" : p.grip > 0 ? "+" + Mathf.RoundToInt(p.grip * 100) + "% grip" : "+" + Mathf.RoundToInt(p.brake * 100) + "% braking";
-                items.Add((name, far ?? PerfStage[l + 1] + " · $" + cost.ToString("N0") + " · " + gain, far == null && Save.money >= cost, () => BuyPart(idx, cost)));
+                items.Add((name, far ?? PerfStage[l + 1] + " · $" + cost.ToString("N0") + " · " + gain, far == null && CanBuy(Save, cost), () => BuyPart(idx, cost)));
             }
             Tiles("Performance  ·  " + head, items, 4);
         }
@@ -106,9 +106,9 @@ namespace PocketPet
         void BuyPart(int i, int cost)
         {
             EnsurePerf();
-            if (Save.carParts[i] >= 3 || Save.money < cost) return;
+            if (Save.carParts[i] >= 3 || !CanBuy(Save, cost)) return;
             var before = MySpec();
-            Spend(cost, PerfParts[i].name);
+            PayBusiness(cost, PerfParts[i].name);
             Save.carParts[i]++;
             MyCar.Spec = MySpec();
             Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
