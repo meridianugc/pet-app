@@ -1,0 +1,391 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// What you're holding, at a glance: a Stash strip under the dirty cash, a Stash app on
+    /// the phone, and buyers who come to your front door (which heats up your home).
+    public partial class Life
+    {
+        RectTransform stashStrip;
+        Image stashGlow;
+        readonly List<(GameObject chip, Text label)> stashChips = new List<(GameObject, Text)>();
+        Text stashEmpty, stashHeat;
+        int[] stashShown;
+
+        Avatar doorBuyer;
+        Thing doorThing;
+        int doorGood, doorQty, doorPay;
+        bool doorInvited;
+        long doorUntil;
+        float doorArrive = -1;
+        float doorClock, doorNext = 150;
+        string doorWho, inviteWho, doorKey = "door";
+        static readonly Vector3 DoorStep = new Vector3(5.5f, 0, -2.0f);
+
+        string StockLine()
+        {
+            var parts = new List<string>();
+            for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) parts.Add(Save.dealStock[g] + " " + Goods[g].name.ToLower());
+            return parts.Count == 0 ? "no stock" : string.Join(", ", parts);
+        }
+
+        // ---------- The strip under the clock ----------
+
+        void BuildStashStrip()
+        {
+            var card = Hud.Card("Stash", Hud.Safe, new Color(0.08f, 0.1f, 0.16f, 0.88f));
+            stashStrip = card.rectTransform;
+            Ui.Place(stashStrip, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -194), new Vector2(300, 46));
+            stashGlow = Ui.Panel("Low", card.transform, new Color(0.95f, 0.42f, 0.38f, 0), false, 2f);
+            Ui.Stretch(stashGlow.rectTransform, -3, -3, -3, -3);
+            stashGlow.transform.SetAsFirstSibling();
+            stashGlow.raycastTarget = false;
+            for (int g = 0; g < Goods.Length; g++)
+            {
+                var chip = Ui.Panel("Chip " + Goods[g].name, card.transform, Shapes.Hex(Goods[g].color), false, 2f);
+                var label = Ui.Label("Count", chip.transform, "", 16, Color.white, true);
+                label.resizeTextForBestFit = true; label.resizeTextMinSize = 11; label.resizeTextMaxSize = 16;
+                Ui.Stretch(label.rectTransform, 4, 4, 0, 0);
+                stashChips.Add((chip.gameObject, label));
+            }
+            stashEmpty = Ui.Label("Empty", card.transform, "Stash empty. Vic is out after 8 PM.", 17, Hud.Muted, false);
+            Ui.Place(stashEmpty.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -6), new Vector2(280, 34));
+            stashHeat = Ui.Label("Heat", card.transform, "", 16, Color.white, true, TextAnchor.MiddleLeft);
+            stashHeat.supportRichText = true;
+            stashHeat.resizeTextForBestFit = true; stashHeat.resizeTextMinSize = 12; stashHeat.resizeTextMaxSize = 16;
+            coolBar = Ui.Panel("Cool bar", card.transform, new Color(0.45f, 0.8f, 1f, 0.9f), false, 1f);
+            coolBar.raycastTarget = false;
+            Ui.Place(coolBar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 2), new Vector2(280, 3));
+            Ui.Place(stashHeat.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 2), new Vector2(284, 30));
+            var btn = card.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() => { Sfx("ui_select_003", 0.4f); OpenStash(); });
+            stashStrip.gameObject.SetActive(false);
+        }
+
+        void StashTick()
+        {
+            if (stashStrip == null) BuildStashStrip();
+            if (!Save.reload243 && Save.dealOn)
+            {
+                // A one-time restock, a gift in the update.
+                Save.reload243 = true;
+                for (int g = 0; g < Goods.Length; g++) if (!GoodLocked(g)) Save.dealStock[g] = Mathf.Max(Save.dealStock[g], 20);
+                Toast("Restocked: 20 of everything you've unlocked is in your stash.");
+            }
+            // While the police are after you, tapping yourself offers to ditch what you carry.
+            var ditch = phone.Get("Ditch the stash");
+            if (ditch == null)
+            {
+                ditch = new Act { Name = "Ditch the stash", Minutes = 0, Line = "Gotta lose this...", OnDone = l => l.DitchStash() };
+                phone.Acts.Insert(0, ditch);
+            }
+            ditch.Hidden = Save.wanted == 0 || Stock() == 0;
+            HeatCool();
+            bool show = Save.dealOn && !Hud.Busy && !InCar;
+            if (stashStrip.gameObject.activeSelf != show) stashStrip.gameObject.SetActive(show);
+            if (!show) return;
+            // Sit right under the dirty cash, or take its place when there isn't any.
+            float y = Save.dirty > 0 ? -194 : -142;
+            var held = new List<int>();
+            for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) held.Add(g);
+            int rows = held.Count > 3 ? 2 : 1;
+            float h = (rows == 2 ? 86 : 46) + 28;
+            if (stashStrip.anchoredPosition.y != y || stashStrip.sizeDelta.y != h) { stashStrip.anchoredPosition = new Vector2(-22, y); stashStrip.sizeDelta = new Vector2(300, h); }
+            bool changed = stashShown == null;
+            if (!changed) for (int g = 0; g < Goods.Length; g++) if (stashShown[g] != Save.dealStock[g]) changed = true;
+            if (changed)
+            {
+                stashShown = (int[])Save.dealStock.Clone();
+                for (int g = 0; g < stashChips.Count; g++) stashChips[g].chip.SetActive(false);
+                for (int i = 0; i < held.Count; i++)
+                {
+                    int g = held[i];
+                    var (chip, label) = stashChips[g];
+                    chip.SetActive(true);
+                    var rt = (RectTransform)chip.transform;
+                    Ui.Place(rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(6 + (i % 3) * 96, -6 - (i / 3) * 40), new Vector2(92, 34));
+                    label.text = Goods[g].name + " " + Save.dealStock[g];
+                }
+                stashEmpty.gameObject.SetActive(held.Count == 0);
+            }
+            // Heat and the odds of a bust, so you can decide before you deal.
+            int risk = Mathf.RoundToInt(BustRisk() * 100);
+            string rc = risk >= 25 ? "#FF7A6E" : risk >= 10 ? "#FFC857" : "#3DDC97";
+            string cool = Save.heat < 0.5f ? "" : Save.wanted > 0 ? " <color=#FF7A6E>hot</color>" : coolWait > 0 ? " <color=#9FB3C8>cools in " + Mathf.CeilToInt(coolWait) + "s</color>" : " <color=#7FD4FF>cooling</color>";
+            stashHeat.text = "Heat " + Mathf.RoundToInt(Save.heat) + cool + "   Bust <color=" + rc + ">" + risk + "%</color>" + (Grace ? " (safe tonight)" : "") + (Save.homeHeat >= 1 ? "   Home " + Mathf.RoundToInt(Save.homeHeat) : "");
+            // The blue line fills back up while you lie low; full means the heat is falling.
+            float fill = Save.heat < 0.5f || Save.wanted > 0 ? 0 : 1 - Mathf.Clamp01(coolWait / CoolDelay);
+            coolBar.rectTransform.sizeDelta = new Vector2(280 * fill, 3);
+            coolBar.color = coolWait > 0 ? new Color(0.62f, 0.7f, 0.78f, 0.8f) : new Color(0.45f, 0.8f, 1f, 0.6f + Mathf.Sin(Time.unscaledTime * 3) * 0.3f);
+            // Running low: a soft coral pulse around the strip.
+            int total = Stock();
+            float a = total <= 3 && NightOut((int)Save.minute) ? 0.35f + Mathf.Sin(Time.unscaledTime * 4) * 0.3f : 0;
+            stashGlow.color = Save.openShop && a <= 0 ? new Color(0.95f, 0.75f, 0.25f, 0.55f) : new Color(0.95f, 0.42f, 0.38f, Mathf.Max(0, a));
+        }
+
+        // ---------- Cooling off ----------
+        // Heat used to stay put all night. Now it starts falling once you've gone
+        // CoolDelay seconds without drawing more, and falls twice as fast indoors.
+        const float CoolDelay = 40f;
+        float coolWait, lastHeat = -1;
+        UnityEngine.UI.Image coolBar;
+
+        void HeatCool()
+        {
+            if (lastHeat < 0) lastHeat = Save.heat;
+            if (Save.heat > lastHeat + 0.01f) coolWait = CoolDelay;     // a deal, a shot, a chase: the clock restarts
+            if (Save.wanted > 0) coolWait = Mathf.Max(coolWait, CoolDelay * 0.5f);
+            float dt = Time.deltaTime;   // follows fast-forward, so skipping time lets things cool
+            if (coolWait > 0) coolWait = Mathf.Max(0, coolWait - dt);
+            else if (Save.heat > 0)
+            {
+                float rate = 0.22f * (Indoors() ? 2f : 1f);   // about 13 a minute outside, 26 inside
+                Save.heat = Mathf.Max(0, Save.heat - rate * dt);
+            }
+            if (Save.homeHeat > 0 && coolWait <= 0) Save.homeHeat = Mathf.Max(0, Save.homeHeat - 0.06f * dt);
+            lastHeat = Save.heat;
+        }
+
+        bool Indoors() => Inside || (You != null && !You.InTown(You.transform.position));
+
+        void DitchStash()
+        {
+            int n = Stock();
+            if (n == 0) return;
+            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = 0;
+            You.Look.Play("pickup", true);
+            Toast("You toss " + n + " bags into the bushes. If they catch you now, you're clean.");
+        }
+
+        // ---------- The Stash app ----------
+
+        void OpenStash()
+        {
+            var card = Hud.OpenModal("Stash", new Vector2(560, 790), out var body);
+            card.GetComponent<Image>().color = PhoneBg;
+            float y = 0;
+            for (int g = 0; g < Goods.Length; g++)
+            {
+                var (name, buy, sell, color) = Goods[g];
+                bool locked = GoodLocked(g);
+                var row = Ui.Panel("Row", body, new Color(1, 1, 1, locked ? 0.03f : 0.07f), false, 2.2f);
+                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 58));
+                var sw = Ui.Panel("Color", row.transform, Shapes.Hex(color), false, 2f);
+                Ui.Place(sw.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(40, 40));
+                var n = Ui.Label("Name", row.transform, name, 22, locked ? Hud.Muted : Color.white, true, TextAnchor.MiddleLeft);
+                Ui.Place(n.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(66, 0), new Vector2(160, 40));
+                var info = Ui.Label("Info", row.transform, locked ? "Unlocks at Crew rank" : "sells ~$" + sell, 17, Hud.Muted, false, TextAnchor.MiddleLeft);
+                Ui.Place(info.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(214, 0), new Vector2(180, 40));
+                var count = Ui.Label("Count", row.transform, locked ? "-" : Save.dealStock[g].ToString(), 30, Save.dealStock[g] > 0 ? Hud.Gold : Hud.Muted, true, TextAnchor.MiddleRight);
+                Ui.Place(count.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(80, 40));
+                y -= 66;
+            }
+            y -= 6;
+            string heatLine = "Heat " + Mathf.RoundToInt(Save.heat) + "/100   Bust risk " + Mathf.RoundToInt(BustRisk() * 100) + "%   Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
+            var heat = Ui.Label("Heat", body, heatLine, 19, Save.heat >= 60 || Save.homeHeat >= 60 ? Hud.Coral : Color.white, true, TextAnchor.UpperLeft);
+            Ui.Place(heat.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 28));
+            y -= 32;
+            if (RunnerTonight != "")
+            {
+                var run = Ui.Label("Runners", body, RunnerTonight + "  ·  " + Save.runners + (Save.runners == 1 ? " runner" : " runners") + " out", 19, Hud.Mint, true, TextAnchor.UpperLeft);
+                Ui.Place(run.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 28));
+                y -= 32;
+            }
+            bool night = NightOut((int)Save.minute);
+            var tip = Ui.Label("Tip", body, Save.openShop ? "Shop's open: buyers text all night, but every deal draws more heat." : Save.homeHeat >= 60 ? "Too many buyers at your door. Maple Police may come knocking." : "Open shop for a busy night: way more buyers, more heat.", 17, Save.openShop ? Hud.Gold : Hud.Muted, false, TextAnchor.UpperLeft);
+            Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 44));
+            y -= 48;
+            var open = Hud.Pill(body, Save.openShop ? "Close shop" : night ? "Open shop tonight" : "Open shop (after 8 PM)", Save.openShop ? new Color(1, 1, 1, 0.14f) : night ? Hud.Gold : new Color(1, 1, 1, 0.06f), Save.openShop ? Color.white : night ? Hud.Ink : Hud.Muted, 22, () =>
+            {
+                if (!Save.openShop && !NightOut((int)Save.minute)) { Sfx("ui_error_004", 0.4f); Toast("Buyers only come out after 8 PM.", true); return; }
+                Save.openShop = !Save.openShop;
+                if (Save.openShop) { textClock = textNext; Toast("You put the word out. Your phone's about to blow up."); }
+                Hud.CloseModal(); OpenStash();
+            });
+            Ui.Place((RectTransform)open.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 62));
+            var vic = Hud.Pill(body, "Find Vic", Hud.Mint, Hud.Ink, 22, () => { Hud.CloseModal(); SetWaypoint(vicThing.Stand, "Vic at the old shed"); });
+            Ui.Place((RectTransform)vic.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
+            var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);
+            Ui.Place((RectTransform)back.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(240, 66));
+        }
+
+        // ---------- Buyers at your door ----------
+
+        bool AtHomeNow => !InCar && !Inside && Home.IsInside(You.transform.position);
+
+        void DoorTick(float minutes, bool night)
+        {
+            if (PartnerAround) { if (doorBuyer != null) ClearDoorBuyer(); doorArrive = -1; return; }   // never while your partner's around
+            if (doorBuyer != null)
+            {
+                if (Now > doorUntil || !night)
+                {
+                    Toast(doorWho + " gave up and left your porch.");
+                    ClearDoorBuyer();
+                }
+                return;
+            }
+            if (!Save.dealOn || !night) { doorArrive = -1; return; }
+            if (doorArrive >= 0)
+            {
+                if (Time.time >= doorArrive) { doorArrive = -1; SpawnDoorBuyer(inviteWho, true); }
+                return;
+            }
+            if (!AtHomeNow || Stock() == 0 || buyer != null) return;
+            doorClock += Time.deltaTime;
+            if (doorClock < doorNext) return;
+            doorClock = 0;
+            doorNext = UnityEngine.Random.Range(150f, 300f) * (Save.homeHeat >= 50 ? 0.7f : 1f) * (Save.openShop ? 0.4f : 1f);
+            if (Save.homeHeat >= 70 && UnityEngine.Random.value < 0.45f) { PoliceKnock(); return; }
+            SpawnDoorBuyer(BuyerNames[UnityEngine.Random.Range(0, BuyerNames.Length)], false);
+        }
+
+        /// A texted buyer agrees to come to your house instead. Quick, but neighbors notice.
+        void InviteBuyer(string who)
+        {
+            int good = buyerGood, qty = buyerQty, pay = buyerPay;
+            ClearBuyer();
+            buyerGood = good; buyerQty = qty; buyerPay = pay;
+            inviteWho = who;
+            doorArrive = Time.time + 20;   // about 20 seconds at normal speed
+            Toast(who + ": \"Bet. Be there in a bit.\"");
+            SetWaypoint(Home.FrontDoor, "Home");
+        }
+
+        void SpawnDoorBuyer(string who, bool invited)
+        {
+            if (Stock() == 0) return;
+            doorInvited = invited;
+            doorWho = who;
+            if (invited && Save.dealStock[buyerGood] >= buyerQty) { doorGood = buyerGood; doorQty = buyerQty; doorPay = buyerPay; }
+            else
+            {
+                var have = new List<int>();
+                for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) have.Add(g);
+                doorGood = have[UnityEngine.Random.Range(0, have.Count)];
+                doorQty = Mathf.Min(Save.dealStock[doorGood], UnityEngine.Random.Range(1, 3));
+                // People who come to you pay a little extra for the convenience.
+                doorPay = doorQty * Mathf.RoundToInt(Goods[doorGood].sell * UnityEngine.Random.Range(1.05f, 1.25f));
+            }
+            doorBuyer = Avatar.Spawn(Town.transform, Avatar.Bodies[UnityEngine.Random.Range(0, Avatar.Bodies.Length)].model, UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 8), UnityEngine.Random.Range(0, 12), UnityEngine.Random.Range(0, 8), who);
+            doorBuyer.transform.position = DoorStep + new Vector3(UnityEngine.Random.Range(-0.3f, 0.3f), 0, 0);
+            doorBuyer.transform.rotation = Quaternion.Euler(0, UnityEngine.Random.Range(-15f, 15f), 0);   // facing the door
+            doorBuyer.Play("idle", false, true);
+            var col = doorBuyer.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
+            doorThing = doorBuyer.gameObject.AddComponent<Thing>();
+            doorThing.Id = "doorbuyer"; doorThing.Title = who;
+            doorThing.Stand = DoorStep + new Vector3(0, 0, 0.95f); doorThing.Face = 180;
+            doorThing.Add(new Act { Name = "Sell at the door · $" + doorPay, Minutes = 3, Anim = "pickup", Loop = false, Line = "Make it quick.", OnDone = l => l.DoorDeal() });
+            doorThing.Add(new Act { Name = "Send them away", Minutes = 1, Line = "Not here. Beat it.", OnDone = l => { l.Toast(l.doorWho + ": \"Fine, fine.\""); l.ClearDoorBuyer(); } });
+            doorUntil = Now + 120;
+            Buzz();
+            Sfx("ui_click_005", 0.9f);
+            string text = invited ? "\"I'm outside.\"  " + doorQty + " " + Goods[doorGood].name.ToLower() + ", $" + doorPay : "*knock knock*  \"Heard you're holding. " + doorQty + " " + Goods[doorGood].name.ToLower() + "?\"  $" + doorPay;
+            doorKey = "door" + (++textCount);
+            var me = doorBuyer;
+            Notify(doorKey, who + " · front door", text, "Answer the door", () => { if (doorThing != null) GoTo(doorThing, doorThing.Acts[0].Name); }, 5, () => doorBuyer != null && doorBuyer == me, ClearDoorBuyer);
+            if (AtHomeNow) Hud.Say("Someone's at the door...", Hud.Gold, 3);
+        }
+
+        void DoorDeal()
+        {
+            if (Save.dealStock[doorGood] < doorQty) { Toast("You don't have enough left.", true); ClearDoorBuyer(); return; }
+            Save.dealStock[doorGood] -= doorQty;
+            Save.heat = Mathf.Min(100, Save.heat + 3 + doorGood * 2);
+            Save.homeHeat = Mathf.Min(100, Save.homeHeat + (doorInvited ? 15 : 11) + doorGood * 2);
+            Save.dealSales += doorQty;
+            Save.lastDealDay = Save.day;
+            DirtyEarn(doorPay);
+            NpcLine(doorBuyer, Lines.BuyerThanks());
+            Toast("Sold at the door. +$" + doorPay + " dirty cash   Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100", Save.homeHeat >= 60);
+            if (Save.homeHeat >= 60) Hud.Say("The neighbors are starting to notice...", Hud.Coral, 4);
+            ClearDoorBuyer();
+        }
+
+        void ClearDoorBuyer()
+        {
+            if (doorBuyer != null) Destroy(doorBuyer.gameObject);
+            doorBuyer = null; doorThing = null;
+            HideNotice(doorKey);
+        }
+
+        /// Too much traffic at your house: Maple Police knock.
+        void PoliceKnock()
+        {
+            Sfx("ui_error_004", 0.7f);
+            Buzz();
+            Hud.OpenModal("Maple Police at your door", new Vector2(900, 470), out var body);
+            var text = Ui.Label("Text", body, "Three loud knocks. \"Maple Police. We've had complaints about traffic at this address.\"\n\nYou've got a few seconds to decide.", 25, Color.white, false, TextAnchor.UpperLeft);
+            Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
+            var flush = Hud.Pill(body, "Flush half the stash", Hud.Gold, Hud.Ink, 23, () =>
+            {
+                for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] -= (Save.dealStock[g] + 1) / 2;
+                Save.homeHeat = Mathf.Max(0, Save.homeHeat - 45);
+                Hud.CloseModal();
+                Toast("You flushed half your stash. The officers look around, find nothing, and leave.");
+            });
+            Ui.Place((RectTransform)flush.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(400, 74));
+            var quiet = Hud.Pill(body, "Stay quiet", new Color(1, 1, 1, 0.14f), Color.white, 23, () =>
+            {
+                Hud.CloseModal();
+                if (UnityEngine.Random.value < 0.5f) { Save.homeHeat = Mathf.Max(0, Save.homeHeat - 25); Toast("They knock again... then walk back to the cruiser. That was close."); }
+                else
+                {
+                    for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = Save.stash ? Save.dealStock[g] * 2 / 3 : 0;
+                    Save.billsDue += 800;
+                    Save.homeHeat = 20;
+                    Save.heat = Mathf.Min(100, Save.heat + 15);
+                    Toast("They came back with a warrant. Your home stash is gone and an $800 fine is on your bills.", true);
+                }
+            });
+            Ui.Place((RectTransform)quiet.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(300, 74));
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator StashShots(Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.day = 4; Save.minute = 22 * 60;
+            Save.money = 30000; Save.dirty = 2400; Save.dealOn = true; Save.heat = 30; Save.homeHeat = 40;
+            Save.dealSales = 40;
+            Save.dealStock = new[] { 6, 3, 2, 5, 2, 1 };
+            NightTick(0);
+            You.Place(vicThing.Stand, 180);
+            OpenVic();
+            yield return snap("160-vic-six", 1.2f);
+            Hud.CloseModal();
+            You.Place(Home.FrontDoor + new Vector3(0, 0, 1.4f), 180);
+            Cam(DoorStep + new Vector3(0, 1, 0), 15, 30, 8f);
+            StashTick();
+            yield return snap("161-stash-strip", 1.5f);
+            OpenStash();
+            yield return snap("162-stash-app", 1.0f);
+            Hud.CloseModal();
+            SpawnDoorBuyer("Remy", false);
+            You.Place(doorThing.Stand, 180);
+            yield return snap("163-door-buyer", 2.5f);
+            ClearDoorBuyer();
+            NewBuyer();
+            OpenMessages();
+            yield return snap("164-come-over", 1.0f);
+            Hud.CloseModal();
+            ClearBuyer();
+            Save.homeHeat = 80;
+            PoliceKnock();
+            yield return snap("165-police-knock", 1.0f);
+            Hud.CloseModal();
+            Save.dealOn = false; Save.heat = 0; Save.homeHeat = 0; Save.dirty = 0; Save.dealSales = 0;
+            Save.dealStock = new int[6];
+            NightTick(0);
+        }
+    }
+}

@@ -1,0 +1,147 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Unity.Collections;
+using Unity.Networking.Transport;
+using Unity.Networking.Transport.Relay;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The wire between two phones: Unity Relay (free tier) carries a Unity Transport
+    /// connection, so it works across Wi-Fi and cell data with no server of our own.
+    /// One side hosts and gets a six-letter code; the other types it in. Messages are
+    /// short text lines, sent reliably (events) or unreliably (positions, 10 a second).
+    public class CoopLink : IDisposable
+    {
+        public enum State { Off, Starting, Waiting, Connected, Failed }
+        public State Now { get; private set; } = State.Off;
+        public string Code { get; private set; } = "";
+        public string Error { get; private set; } = "";
+        public bool IsHost { get; private set; }
+        public readonly Queue<string> Inbox = new Queue<string>();
+        public event Action Joined, Left;
+
+        NetworkDriver driver;
+        NetworkPipeline reliable, unreliable;
+        NetworkConnection conn;
+
+        static async Task SignIn()
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
+            if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+
+        public async void Host()
+        {
+            Dispose();
+            IsHost = true; Now = State.Starting; Error = ""; Code = "";
+            try
+            {
+                await SignIn();
+                Allocation a = await RelayService.Instance.CreateAllocationAsync(1);
+                Code = await RelayService.Instance.GetJoinCodeAsync(a.AllocationId);
+                var data = a.ToRelayServerData("dtls");
+                Make(ref data);
+                if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0) throw new Exception("Couldn't open a connection.");
+                driver.Listen();
+                Now = State.Waiting;
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        public async void Join(string code)
+        {
+            Dispose();
+            IsHost = false; Now = State.Starting; Error = ""; Code = code.Trim().ToUpperInvariant();
+            try
+            {
+                await SignIn();
+                JoinAllocation j = await RelayService.Instance.JoinAllocationAsync(Code);
+                var data = j.ToRelayServerData("dtls");
+                Make(ref data);
+                if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0) throw new Exception("Couldn't open a connection.");
+                conn = driver.Connect(data.Endpoint);
+                Now = State.Waiting;
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        void Make(ref RelayServerData data)
+        {
+            var settings = new NetworkSettings();
+            settings.WithRelayParameters(ref data);
+            driver = NetworkDriver.Create(settings);
+            reliable = driver.CreatePipeline(typeof(ReliableSequencedPipelineStage));
+            unreliable = NetworkPipeline.Null;
+        }
+
+        void Fail(Exception e)
+        {
+            Debug.LogWarning("[PocketPet] Co-op: " + e);
+            Error = e.Message;
+            Now = State.Failed;
+        }
+
+        /// Call every frame.
+        public void Tick()
+        {
+            if (!driver.IsCreated) return;
+            driver.ScheduleUpdate().Complete();
+            if (IsHost)
+            {
+                NetworkConnection c;
+                while ((c = driver.Accept()) != default)
+                {
+                    if (conn.IsCreated) { driver.Disconnect(c); continue; }   // two players only
+                    conn = c;
+                    Now = State.Connected;
+                    Joined?.Invoke();
+                }
+            }
+            if (!conn.IsCreated) return;
+            NetworkEvent.Type t;
+            while ((t = driver.PopEventForConnection(conn, out DataStreamReader r)) != NetworkEvent.Type.Empty)
+            {
+                if (t == NetworkEvent.Type.Connect) { Now = State.Connected; Joined?.Invoke(); }
+                else if (t == NetworkEvent.Type.Data) Inbox.Enqueue(r.ReadFixedString4096().ToString());
+                else if (t == NetworkEvent.Type.Disconnect)
+                {
+                    conn = default;
+                    if (IsHost) Now = State.Waiting;
+                    else { Now = State.Failed; Error = "Connection lost."; }
+                    Left?.Invoke();
+                    return;
+                }
+            }
+        }
+
+        /// Screenshots only: look connected without a network.
+        public void Pretend() { Now = State.Connected; IsHost = true; }
+
+        public void Send(string line, bool sure)
+        {
+            if (!driver.IsCreated || !conn.IsCreated || Now != State.Connected) return;
+            if (line.Length > 1800) line = line.Substring(0, 1800);
+            if (driver.BeginSend(sure ? reliable : unreliable, conn, out var w) != 0) return;
+            w.WriteFixedString4096(new FixedString4096Bytes(line));
+            driver.EndSend(w);
+        }
+
+        public void Dispose()
+        {
+            if (driver.IsCreated)
+            {
+                if (conn.IsCreated) { driver.Disconnect(conn); driver.ScheduleUpdate().Complete(); }
+                driver.Dispose();
+            }
+            conn = default;
+            Now = State.Off;
+            Inbox.Clear();
+        }
+    }
+}

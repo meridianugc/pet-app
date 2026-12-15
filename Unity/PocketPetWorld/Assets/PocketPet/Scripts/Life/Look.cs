@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Surfaces with real detail: plank floors with grain, tiles with grout, soft carpet,
+    /// painted walls, a photo lawn, asphalt and concrete. Textures are drawn once in code.
+    public static class Look
+    {
+        static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
+
+        static Material Textured(string key, Texture2D tex, Vector2 tiling, float smooth, Color tint)
+        {
+            if (cache.TryGetValue(key, out var m)) return m;
+            m = new Material(Shapes.Mat(Color.white, smooth));
+            if (m.HasProperty("_BaseMap")) { m.SetTexture("_BaseMap", tex); m.SetTextureScale("_BaseMap", tiling); }
+            m.mainTexture = tex;
+            m.mainTextureScale = tiling;
+            Shapes.SetColor(m, tint);
+            cache[key] = m;
+            return m;
+        }
+
+        static float Noise(float x, float y) => Mathf.PerlinNoise(x, y);
+
+        public static Material Wood(string hex, float tiles = 1)
+        {
+            return Textured("wood" + hex + tiles, WoodTex(Shapes.Hex(hex)), Vector2.one * tiles, 0.45f, Color.white);
+        }
+
+        static Texture2D WoodTex(Color baseColor)
+        {
+            const int S = 256;
+            var tex = New(S);
+            var rng = new System.Random(7);
+            int planks = 8; // 8 planks across 2 m
+            float[] shade = new float[planks * 3];
+            for (int i = 0; i < shade.Length; i++) shade[i] = 0.88f + (float)rng.NextDouble() * 0.22f;
+            for (int y = 0; y < S; y++)
+            {
+                int plank = y * planks / S;
+                float inPlank = (y * planks % S) / (float)S;
+                for (int x = 0; x < S; x++)
+                {
+                    // Each plank row has a staggered end joint.
+                    float offset = (plank % 3) * 0.33f;
+                    float u = (x / (float)S + offset) % 1f;
+                    int seg = u < 0.5f ? 0 : 1;
+                    float s = shade[(plank * 2 + seg) % shade.Length];
+                    float grain = Noise(x * 0.02f + plank * 13, y * 0.6f) * 0.5f + Noise(x * 0.12f, y * 1.4f + plank) * 0.25f;
+                    float k = s * (0.86f + grain * 0.22f);
+                    bool gap = inPlank < 0.035f || Mathf.Abs(u - 0.5f) < 0.004f;
+                    if (gap) k *= 0.55f;
+                    tex.SetPixel(x, y, new Color(baseColor.r * k, baseColor.g * k, baseColor.b * k, 1));
+                }
+            }
+            tex.Apply(true);
+            return tex;
+        }
+
+        public static Material Tile(string hex, string grout, float tiles)
+        {
+            string key = "tile" + hex + grout + tiles;
+            if (cache.TryGetValue(key, out var found)) return found;
+            const int S = 128;
+            var tex = New(S);
+            var c = Shapes.Hex(hex);
+            var g = Shapes.Hex(grout);
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    bool line = x % 64 < 3 || y % 64 < 3;
+                    float n = 0.95f + Noise(x * 0.08f, y * 0.08f) * 0.08f;
+                    tex.SetPixel(x, y, line ? g : new Color(c.r * n, c.g * n, c.b * n, 1));
+                }
+            tex.Apply(true);
+            return Textured(key, tex, Vector2.one * tiles, 0.75f, Color.white);
+        }
+
+        public static Material Carpet(string hex)
+        {
+            string key = "carpet" + hex;
+            if (cache.TryGetValue(key, out var found)) return found;
+            const int S = 128;
+            var tex = New(S);
+            var c = Shapes.Hex(hex);
+            var rng = new System.Random(3);
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float n = 0.9f + Noise(x * 0.3f, y * 0.3f) * 0.12f + (float)rng.NextDouble() * 0.05f;
+                    tex.SetPixel(x, y, new Color(c.r * n, c.g * n, c.b * n, 1));
+                }
+            tex.Apply(true);
+            return Textured(key, tex, Vector2.one * 2, 0.02f, Color.white);
+        }
+
+        public static Material Paint(string hex) => Shapes.Mat(Shapes.Hex(hex), 0.12f);
+
+        public static Material Lawn(float tiles)
+        {
+            var tex = Resources.Load<Texture2D>("PocketPet/Tex/Lawn");
+            if (tex == null) return Shapes.Mat(Shapes.Hex("#86C060"), 0.1f);
+            return Textured("lawn" + tiles, tex, Vector2.one * tiles, 0.08f, Shapes.Hex("#D8F0C0"));
+        }
+
+        public static Material Dirt(float tiles)
+        {
+            var tex = Resources.Load<Texture2D>("PocketPet/Tex/Dirt");
+            if (tex == null) return Shapes.Mat(Shapes.Hex("#B49C80"), 0.1f);
+            return Textured("dirt" + tiles, tex, Vector2.one * tiles, 0.1f, Color.white);
+        }
+
+        public static Material Asphalt()
+        {
+            string key = "asphalt";
+            if (cache.TryGetValue(key, out var found)) return found;
+            const int S = 128;
+            var tex = New(S);
+            var rng = new System.Random(11);
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float n = 0.32f + Noise(x * 0.2f, y * 0.2f) * 0.05f + (float)rng.NextDouble() * 0.06f;
+                    tex.SetPixel(x, y, new Color(n, n, n * 1.05f, 1));
+                }
+            tex.Apply(true);
+            return Textured(key, tex, Vector2.one * 6, 0.25f, Color.white);
+        }
+
+        public static Material Concrete(float tiles)
+        {
+            string key = "concrete" + tiles;
+            if (cache.TryGetValue(key, out var found)) return found;
+            const int S = 128;
+            var tex = New(S);
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    bool joint = x % 128 < 2 || y % 128 < 2;
+                    float n = 0.8f + Noise(x * 0.1f, y * 0.1f) * 0.08f;
+                    if (joint) n *= 0.75f;
+                    tex.SetPixel(x, y, new Color(n, n * 0.98f, n * 0.95f, 1));
+                }
+            tex.Apply(true);
+            return Textured(key, tex, Vector2.one * tiles, 0.2f, Color.white);
+        }
+
+        static Texture2D New(int size) => new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+
+        /// A flat quad lying on the ground, with UVs in meters so textures tile evenly.
+        public static GameObject Ground(Transform parent, Rect area, float y, Material m, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var mesh = new Mesh();
+            var v = new[] { new Vector3(area.xMin, y, area.yMin), new Vector3(area.xMin, y, area.yMax), new Vector3(area.xMax, y, area.yMax), new Vector3(area.xMax, y, area.yMin) };
+            mesh.vertices = v;
+            mesh.uv = new[] { new Vector2(area.xMin, area.yMin) / 2, new Vector2(area.xMin, area.yMax) / 2, new Vector2(area.xMax, area.yMax) / 2, new Vector2(area.xMax, area.yMin) / 2 };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = m;
+            return go;
+        }
+    }
+}

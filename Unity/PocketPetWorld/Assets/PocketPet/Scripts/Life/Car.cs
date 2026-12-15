@@ -1,0 +1,445 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// A drivable car: arcade-feel physics with weight (acceleration, braking, grip that
+    /// eases off at speed), spinning and steering wheels, body roll, headlights, brake
+    /// lights, a horn and a fuel tank. Also used, without a driver, for town traffic.
+    public class Car : MonoBehaviour
+    {
+        public class Model
+        {
+            public string Brand, Name, Kit;
+            public int Price;
+            public float TopSpeed = 22, Accel = 6.5f, Grip = 1f;
+            public float BrakePower = 1f, Loud = 1f;   // performance parts: big brakes, a free-flowing exhaust
+            public string Paint;
+            public bool OffRoad;                  // keeps its speed and grip on sand
+            public System.Action<Car> Build;      // a vehicle built from shapes instead of a kit model
+            public string Full => Brand + " " + Name;
+        }
+
+        /// Made-up brands only.
+        public static readonly Model[] Lineup =
+        {
+            new Model { Brand = "Brook", Name = "Wagon", Kit = "sedan", Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
+            new Model { Brand = "Vela", Name = "Hatch GT", Kit = "hatchback-sports", Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A" },
+            new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "suv", Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F" },
+            new Model { Brand = "Arden", Name = "Luxe", Kit = "suv-luxury", Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
+            new Model { Brand = "Torro", Name = "Hauler", Kit = "truck", Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
+            new Model { Brand = "Solis", Name = "Comet", Kit = "race", Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
+            // Added with the dunes: sports cars, muscle, a trail truck and a side-by-side.
+            new Model { Brand = "Vela", Name = "Sprint", Kit = "rgs-sports", Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
+            new Model { Brand = "Corsa", Name = "Spyder", Kit = "rgs-roadster", Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
+            new Model { Brand = "Hammer", Name = "V8", Kit = "rgs-muscle", Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
+            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "rgs-muscle-2", Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
+            new Model { Brand = "Torro", Name = "Trail", Kit = "rgs-pickup", Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
+            new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
+        };
+
+        public Model Spec;
+        public bool Player;
+        public float Speed { get; private set; }       // m/s, negative in reverse
+        public float Throttle, Brake, Steer;           // -1..1 inputs
+        public bool Reverse;
+        public float Fuel = 70;                         // percent
+        public bool Lights;
+        public bool Running = true;     // engine on
+        public Transform Body { get; private set; }
+        public Vector3 DriverDoor => transform.position + transform.right * -1.25f;
+        public readonly List<Transform> Wheels = new List<Transform>();
+        readonly List<Transform> frontWheels = new List<Transform>();
+        readonly List<Light> heads = new List<Light>();
+        readonly List<Renderer> brakeLights = new List<Renderer>();
+        readonly List<Renderer> lamps = new List<Renderer>();
+        readonly Dictionary<Transform, Quaternion> wheelBase = new Dictionary<Transform, Quaternion>();
+        public bool Ai;                    // moved by a traffic driver, not by physics
+        float aiYaw;
+        Material brakeOff, brakeOn;
+        AudioSource engine, horn;
+        float roll, pitch, wheelSpin;
+        public float Length = 4.2f, Width = 1.9f;
+        public static readonly List<Car> All = new List<Car>();
+        public static readonly List<Rect> Solids = new List<Rect>();   // building footprints to bump into
+
+        public static Car Spawn(Transform parent, Model spec, Vector3 at, float yaw, string kit = null, float width = 2.1f)
+        {
+            var go = new GameObject(spec.Full);
+            go.transform.SetParent(parent, false);
+            go.transform.position = at;
+            go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            var c = go.AddComponent<Car>();
+            c.Spec = spec;
+            c.Body = new GameObject("Body").transform;
+            c.Body.SetParent(go.transform, false);
+            var prefab = spec.Build != null ? null : Catalog.Find(kit ?? spec.Kit, "sedan", "suv");
+            if (spec.Build != null) spec.Build(c);
+            else if (prefab != null)
+            {
+                var m = Instantiate(prefab, c.Body);
+                m.name = prefab.name;
+                // The Kenney cars face +Z already. Other packs may not: turn them so the
+                // long side runs along Z and the wheels named "front" are up front.
+                var pivot = m.transform;
+                if ((kit ?? spec.Kit).StartsWith("rgs-"))
+                {
+                    pivot = new GameObject("Pivot").transform;
+                    pivot.SetParent(c.Body, false);
+                    m.transform.SetParent(pivot, true);
+                    var lb = Catalog.LocalBounds(c.Body, m.transform);
+                    if (lb.size.x > lb.size.z) m.transform.RotateAround(lb.center, Vector3.up, 90);
+                    float fz = 0; int nf = 0;
+                    foreach (var t in m.GetComponentsInChildren<Transform>())
+                        if (t.name.ToLowerInvariant().Contains("front")) { fz += c.Body.InverseTransformPoint(t.position).z - Catalog.LocalBounds(c.Body, m.transform).center.z; nf++; }
+                    if (nf > 0 && fz < 0) m.transform.RotateAround(Catalog.LocalBounds(c.Body, m.transform).center, Vector3.up, 180);
+                }
+                Catalog.Fit(c.Body, pivot, new Vector3(width, 0, 20f), true);
+                var b = Catalog.LocalBounds(c.Body, pivot);
+                c.Length = b.size.z; c.Width = b.size.x;
+                foreach (var t in m.GetComponentsInChildren<Transform>())
+                {
+                    string n = t.name.ToLowerInvariant();
+                    if (n.Contains("wheel") && t.GetComponent<Renderer>() != null)
+                    {
+                        c.Wheels.Add(t);
+                        c.wheelBase[t] = t.localRotation;
+                        var local = c.Body.InverseTransformPoint(t.position);
+                        if (local.z > 0) c.frontWheels.Add(t);
+                    }
+                }
+                foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+            else
+            {
+                Shapes.RoundedBox(c.Body, new Vector3(0, 0.7f, 0), new Vector3(1.9f, 0.9f, 4.2f), Shapes.Mat(Shapes.Hex(spec.Paint), 0.7f), "Shell", false, 0.25f);
+                Shapes.RoundedBox(c.Body, new Vector3(0, 1.3f, -0.3f), new Vector3(1.6f, 0.6f, 2.0f), Shapes.Mat(new Color(0.2f, 0.25f, 0.3f), 0.9f), "Cabin", false, 0.2f);
+            }
+            var col = go.AddComponent<BoxCollider>();
+            col.center = new Vector3(0, 0.8f, 0);
+            col.size = new Vector3(c.Width, 1.6f, c.Length);
+            // Headlights.
+            foreach (var side in new[] { -0.6f, 0.6f })
+            {
+                var l = new GameObject("Headlight").AddComponent<Light>();
+                l.transform.SetParent(go.transform, false);
+                l.transform.localPosition = new Vector3(side, 0.7f, c.Length / 2);
+                l.transform.localRotation = Quaternion.Euler(12, 0, 0);
+                l.type = LightType.Spot; l.spotAngle = 55; l.range = 16; l.intensity = 2.2f;
+                l.color = Shapes.Hex("#FFF1D6");
+                l.enabled = false;
+                c.heads.Add(l);
+            }
+            foreach (var side in new[] { -0.62f, 0.62f })
+            {
+                var r = Shapes.RoundedBox(go.transform, new Vector3(side, 0.72f, c.Length / 2 - 0.02f), new Vector3(0.34f, 0.14f, 0.06f), Shapes.Mat(Shapes.Hex("#E8E6DA"), 0.9f), "Headlamp", false, 0.03f).GetComponent<Renderer>();
+                c.lamps.Add(r);
+            }
+            c.brakeOff = Shapes.Mat(Shapes.Hex("#5A1414"), 0.6f);
+            c.brakeOn = Shapes.Glow(Shapes.Hex("#FF2A2A"));
+            foreach (var side in new[] { -0.7f, 0.7f })
+            {
+                var r = Shapes.RoundedBox(go.transform, new Vector3(side, 0.78f, -c.Length / 2 + 0.02f), new Vector3(0.32f, 0.12f, 0.05f), c.brakeOff, "Brake light", false, 0.02f).GetComponent<Renderer>();
+                c.brakeLights.Add(r);
+            }
+            All.Add(c);
+            return c;
+        }
+
+        void OnDestroy() { All.Remove(this); }
+
+        /// For vehicles built from shapes: register a wheel so it spins (and steers, up front).
+        public void AddWheel(Transform t, bool front)
+        {
+            Wheels.Add(t);
+            wheelBase[t] = t.localRotation;
+            if (front) frontWheels.Add(t);
+        }
+
+        public void SetUpSound()
+        {
+            engine = gameObject.AddComponent<AudioSource>();
+            engine.loop = true;
+            engine.playOnAwake = false;
+            engine.volume = 0.0f;
+            engine.clip = EngineHum();
+            engine.Play();
+            horn = gameObject.AddComponent<AudioSource>();
+            horn.playOnAwake = false;
+            horn.clip = HornTone();
+        }
+
+        public void Honk() { if (horn != null) horn.Play(); }
+
+        static AudioClip engineClip, hornClip;
+
+        /// A soft synthesized engine hum, pitched up with speed.
+        static AudioClip EngineHum()
+        {
+            if (engineClip != null) return engineClip;
+            int rate = 22050, n = rate;
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                data[i] = 0.35f * Mathf.Sin(2 * Mathf.PI * 55 * t) + 0.2f * Mathf.Sin(2 * Mathf.PI * 110 * t + 0.3f) + 0.1f * Mathf.Sin(2 * Mathf.PI * 165 * t) + 0.05f * (Mathf.PerlinNoise(t * 400, 0) - 0.5f);
+            }
+            engineClip = AudioClip.Create("Engine", n, 1, rate, false);
+            engineClip.SetData(data, 0);
+            return engineClip;
+        }
+
+        static AudioClip HornTone()
+        {
+            if (hornClip != null) return hornClip;
+            int rate = 22050, n = rate / 2;
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                float env = Mathf.Clamp01(t * 30) * Mathf.Clamp01((0.5f - t) * 20);
+                data[i] = env * 0.4f * (Mathf.Sign(Mathf.Sin(2 * Mathf.PI * 392 * t)) * 0.5f + Mathf.Sign(Mathf.Sin(2 * Mathf.PI * 494 * t)) * 0.5f);
+            }
+            hornClip = AudioClip.Create("Horn", n, 1, rate, false);
+            hornClip.SetData(data, 0);
+            return hornClip;
+        }
+
+        public void SetLights(bool on)
+        {
+            if (Lights == on && lampsSet) return;
+            Lights = on; lampsSet = true;
+            if (Player) foreach (var l in heads) l.enabled = on;
+            var m = on ? Shapes.Glow(Shapes.Hex("#FFF4D2")) : Shapes.Mat(Shapes.Hex("#E8E6DA"), 0.9f);
+            foreach (var r in lamps) r.sharedMaterial = m;
+        }
+
+        bool lampsSet;
+
+        /// Traffic drivers place the car themselves and tell it how fast it goes.
+        public void Drive(Vector3 position, Quaternion rotation, float speed, bool braking)
+        {
+            float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+            float turn = Mathf.DeltaAngle(transform.eulerAngles.y, rotation.eulerAngles.y) / dt;
+            transform.SetPositionAndRotation(position, rotation);
+            Speed = speed;
+            Animate(dt, turn, 0, braking ? 1 : 0, 0);
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0 || Ai) return;
+            float top = Spec.TopSpeed * (Player ? 1 : 0.55f);
+            bool sand = Dunes.OnSand(transform.position);
+            if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
+            bool empty = Player && Fuel <= 0;
+            float gas = empty ? 0 : Throttle;
+            // Engine force, braking and rolling drag.
+            if (!Reverse) Speed += gas * Spec.Accel * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
+            else Speed -= gas * Spec.Accel * 0.5f * dt;
+            if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * Spec.BrakePower * dt);
+            Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
+            Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
+
+            // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
+            steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
+            float steerAngle = steerSmooth * Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
+            float turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
+
+            // Drifting: pull the drift brake while turning at speed and the back end steps out.
+            // Keep the gas on to hold the slide; let go of the drift button to grip up again.
+            if (Player && !Reverse && Handbrake && Speed > 7 && Mathf.Abs(steerSmooth) > 0.2f && !Airborne) Drifting = true;
+            if (Drifting && (Speed < 4 || Reverse || (!Handbrake && Mathf.Abs(Slip) < 6))) Drifting = false;
+            if (Drifting)
+            {
+                turnRate *= Handbrake ? 1.85f : 1.45f;
+                if (Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 2.2f * dt);
+                Speed += gas * Spec.Accel * 0.18f * dt;          // throttle keeps the slide alive
+            }
+            else if (Player && Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 6f * dt);
+            transform.Rotate(0, turnRate * dt, 0);
+            // The car slides where it was heading and only slowly lines back up while drifting.
+            float heading = transform.eulerAngles.y;
+            if (Mathf.Abs(Mathf.DeltaAngle(moveYaw, heading)) > 100 || !Player) moveYaw = heading;   // teleports, reversing
+            float grip = Drifting ? (Handbrake ? 1.1f : 2.2f) : Speed < 0 ? 40 : 16;
+            moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
+            Slip = Mathf.DeltaAngle(moveYaw, heading);
+            var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
+            var next = transform.position + slide * Speed * dt;
+            if (Player && Blocked(next)) { if (Mathf.Abs(Speed) > 4) Bumped?.Invoke(Mathf.Abs(Speed)); Speed *= -0.25f; }
+            else transform.position = next;
+            Terrain(dt);
+            if (Player) Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
+
+            Animate(dt, turnRate, gas, Brake, steerAngle);
+            Smoke(dt);
+        }
+
+        // ---------- Drifting ----------
+
+        public bool Handbrake;
+        public bool Drifting { get; private set; }
+        public float Slip { get; private set; }      // degrees between where the car points and where it goes
+        float moveYaw, steerSmooth;
+        ParticleSystem smokeL, smokeR;
+        AudioSource skid;
+        static AudioClip skidClip;
+
+        void Smoke(float dt)
+        {
+            if (!Player) return;
+            float amount = Mathf.Clamp01((Mathf.Abs(Slip) - 6) / 22f) * Mathf.Clamp01(Mathf.Abs(Speed) / 10f);
+            if (Airborne) amount = 0;
+            if (smokeL == null && amount > 0.01f)
+            {
+                smokeL = MakeSmoke(new Vector3(-Width * 0.42f, 0.15f, -Length * 0.36f));
+                smokeR = MakeSmoke(new Vector3(Width * 0.42f, 0.15f, -Length * 0.36f));
+                skid = gameObject.AddComponent<AudioSource>();
+                skid.loop = true; skid.playOnAwake = false; skid.volume = 0; skid.clip = SkidSound(); skid.Play();
+            }
+            if (smokeL == null) return;
+            bool sand = Dunes.OnSand(transform.position);
+            var tint = sand ? new Color(0.93f, 0.82f, 0.62f, 0.55f) : new Color(0.92f, 0.92f, 0.94f, 0.5f);
+            foreach (var ps in new[] { smokeL, smokeR })
+            {
+                var em = ps.emission; em.rateOverTime = amount * 46;
+                var main = ps.main; main.startColor = tint;
+            }
+            skid.volume = Mathf.Lerp(skid.volume, sand ? amount * 0.08f : amount * 0.22f, dt * 10);
+            skid.pitch = 0.85f + Mathf.Abs(Speed) / 40f;
+        }
+
+        ParticleSystem MakeSmoke(Vector3 local)
+        {
+            var go = new GameObject("Tire smoke");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = local;
+            go.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true; main.startLifetime = 1.4f; main.startSpeed = 0.6f; main.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.1f);
+            main.maxParticles = 120; main.gravityModifier = -0.03f; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = 0;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 25; shape.radius = 0.25f;
+            var size = ps.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 0.5f, 1, 2.6f));
+            var col = ps.colorOverLifetime; col.enabled = true;
+            col.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(0.7f, 0), new GradientAlphaKey(0.35f, 0.4f), new GradientAlphaKey(0, 1) } });
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Resources.Load<Material>("PocketPet/Particle");
+            ps.Play();
+            return ps;
+        }
+
+        /// A tire squeal: noise shaped into a rough, wavering screech.
+        static AudioClip SkidSound()
+        {
+            if (skidClip != null) return skidClip;
+            int rate = 22050, n = rate;
+            var data = new float[n];
+            float lp = 0;
+            var rng = new System.Random(7);
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                float noise = (float)rng.NextDouble() * 2 - 1;
+                lp += (noise - lp) * 0.35f;
+                float squeal = Mathf.Sin(2 * Mathf.PI * (880 + 60 * Mathf.Sin(2 * Mathf.PI * 7 * t)) * t);
+                data[i] = 0.45f * lp + 0.18f * squeal * (0.6f + 0.4f * Mathf.PerlinNoise(t * 30, 1));
+            }
+            skidClip = AudioClip.Create("Skid", n, 1, rate, false);
+            skidClip.SetData(data, 0);
+            return skidClip;
+        }
+
+        void Animate(float dt, float turnRate, float gas, float brake, float steerAngle)
+        {
+            // Body roll and pitch for weight.
+            roll = Mathf.Lerp(roll, -turnRate * Mathf.Abs(Speed) * 0.0035f, dt * 4);
+            float acc = (gas - brake) * 2.2f;
+            pitch = Mathf.Lerp(pitch, -acc * 0.9f, dt * 3);
+            Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll);
+            wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
+            if (Ai) steerAngle = Mathf.Clamp(turnRate * 0.25f, -30, 30);
+            foreach (var w in Wheels)
+            {
+                bool front = frontWheels.Contains(w);
+                // Spin about the car's axle and steer about its up, whatever way the model's parts face.
+                var axle = w.parent.InverseTransformDirection(Body.right).normalized;
+                var up = w.parent.InverseTransformDirection(Body.up).normalized;
+                var spin = Quaternion.AngleAxis(wheelSpin, axle) * wheelBase[w];
+                w.localRotation = front ? Quaternion.AngleAxis(steerAngle, up) * spin : spin;
+            }
+            bool braking = brake > 0.05f || (Speed < -0.1f && Throttle > 0);
+            foreach (var r in brakeLights) r.sharedMaterial = braking ? brakeOn : brakeOff;
+            if (engine != null)
+            {
+                float top = Spec.TopSpeed;
+                engine.volume = Mathf.Lerp(engine.volume, Player && Running ? (0.12f + Mathf.Abs(Speed) / top * 0.2f) * Spec.Loud : 0, dt * 4);
+                engine.pitch = 0.7f + Mathf.Abs(Speed) / top * 1.3f + gas * 0.15f;
+            }
+        }
+
+        public event System.Action<float> Bumped;
+
+        // ---------- Hills and jumps (the dunes) ----------
+
+        public float Vy { get; private set; }
+        public bool Airborne { get; private set; }
+        public float AirTime { get; private set; }
+        public event System.Action<float> Landed;    // seconds in the air
+        float slopePitch, slopeRoll;
+
+        /// Follows the ground height. Crest a dune fast and the car leaves the ground,
+        /// flies on gravity, and lands with a thump.
+        void Terrain(float dt)
+        {
+            var p = transform.position;
+            float ground = Dunes.H(p.x, p.z);
+            if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { slopePitch = Mathf.Lerp(slopePitch, 0, dt * 6); slopeRoll = Mathf.Lerp(slopeRoll, 0, dt * 6); return; }
+            Vy -= 24f * dt;
+            float y = p.y + Vy * dt;
+            if (y <= ground)
+            {
+                if (Airborne) { Landed?.Invoke(AirTime); if (Vy < -7) { Speed *= 0.9f; pitch += 4; } }
+                Vy = Mathf.Clamp((ground - p.y) / dt, -12, 9);
+                y = ground;
+                Airborne = false; AirTime = 0;
+            }
+            else
+            {
+                Airborne = y > ground + 0.08f;
+                if (Airborne) AirTime += dt;
+            }
+            transform.position = new Vector3(p.x, y, p.z);
+            if (!Airborne)
+            {
+                // Lean with the slope under the wheels.
+                float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
+                var f = transform.forward; var r = transform.right;
+                float hf = Dunes.H(p.x + f.x * half, p.z + f.z * half), hb = Dunes.H(p.x - f.x * half, p.z - f.z * half);
+                float hr = Dunes.H(p.x + r.x * side, p.z + r.z * side), hl = Dunes.H(p.x - r.x * side, p.z - r.z * side);
+                float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
+                slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(tp, -32, 32), dt * 10);
+                slopeRoll = Mathf.Lerp(slopeRoll, Mathf.Clamp(tr, -25, 25), dt * 10);
+            }
+            else slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2);
+        }
+
+        bool Blocked(Vector3 p)
+        {
+            var front = p + transform.forward * Mathf.Sign(Speed) * Length * 0.45f;
+            foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            foreach (var other in All)
+            {
+                if (other == this) continue;
+                if ((other.transform.position - front).sqrMagnitude < 1.6f * 1.6f) return true;
+            }
+            return false;
+        }
+
+        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; moveYaw = transform.eulerAngles.y; }
+
+        public float Kmh => Mathf.Abs(Speed) * 3.6f;
+    }
+}

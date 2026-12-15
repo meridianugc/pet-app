@@ -1,14 +1,11 @@
 name: TestFlight
 
-# Archives a Release build, signs it with Apple's cloud signing, and uploads it
-# to App Store Connect, where it shows up in TestFlight after processing.
+# Builds the Unity game for iPhone, signs it with Apple's cloud signing, and uploads
+# it to App Store Connect, where it shows up in TestFlight after processing.
 #
 # Needs these repository secrets (Settings → Secrets and variables → Actions):
-#   APPLE_TEAM_ID        10-character Team ID
-#   ASC_KEY_ID           App Store Connect API key id
-#   ASC_ISSUER_ID        App Store Connect API issuer id
-#   ASC_PRIVATE_KEY      The full text of the AuthKey_XXXX.p8 file
-# See docs/TESTFLIGHT.md.
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY   (Apple, see docs/TESTFLIGHT.md)
+#   UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD                  (Unity Personal)
 
 on:
   workflow_dispatch:
@@ -19,12 +16,19 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
+  unity:
+    uses: ./.github/workflows/unity.yml
+    with:
+      target: device
+    secrets: inherit
+
   upload:
+    needs: unity
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -41,14 +45,31 @@ jobs:
           done
           exit $missing
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: unity-ios-device
+
       - name: Select Xcode
         run: |
           XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           sudo xcode-select -s "${XC:-/Applications/Xcode.app}"
           xcodebuild -version
 
-      - name: Generate the project
-        run: brew install xcodegen && xcodegen generate
+      - name: Unpack and number the build
+        run: |
+          mkdir -p "$RUNNER_TEMP/game" && tar -xzf unity-ios.tgz -C "$RUNNER_TEMP/game"
+          echo "GAME=$RUNNER_TEMP/game/PocketPet" >> "$GITHUB_ENV"
+          BUILD_NUMBER=$(( ${{ github.run_number }} + 200 ))
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          PLIST="$RUNNER_TEMP/game/PocketPet/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$PLIST"
+          WIDGET="$RUNNER_TEMP/game/PocketPet/PocketPetWidget/Info.plist"
+          if [ -f "$WIDGET" ]; then
+            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$WIDGET"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$WIDGET"
+          fi
+          echo "Build number $BUILD_NUMBER"
 
       - name: Write the API key
         env:
@@ -64,11 +85,10 @@ jobs:
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
-          BUILD_NUMBER=$(( ${{ github.run_number }} + 100 ))
-          echo "Build number $BUILD_NUMBER"
+          cd "$GAME"
           xcodebuild archive \
-            -project PocketPet.xcodeproj \
-            -scheme PocketPet \
+            -project Unity-iPhone.xcodeproj \
+            -scheme Unity-iPhone \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/PocketPet.xcarchive" \
@@ -77,8 +97,12 @@ jobs:
             -authenticationKeyID "$KEY" \
             -authenticationKeyIssuerID "$ISSUER" \
             DEVELOPMENT_TEAM="$TEAM" \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            | tail -40
+            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | grep -E "error:|ARCHIVE|Signing" | tail -40
+          # The archive is left unsigned on purpose. Signing happens at export with
+          # Apple's cloud-managed distribution certificate, so CI never creates a new
+          # development certificate (the account allows only a few).
 
       - name: Upload to App Store Connect
         env:
@@ -96,7 +120,7 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$KEY" \
             -authenticationKeyIssuerID "$ISSUER" \
-            | tail -40
+            2>&1 | tail -30
 
       - name: Clean up the key
         if: always()

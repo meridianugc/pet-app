@@ -1,0 +1,531 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// You: walks the house on a grid path, lines up actions in a queue and acts them
+    /// out (sitting, lying in bed, cooking with a pan in hand), or walks by joystick.
+    public class Sim : MonoBehaviour
+    {
+        public class Job
+        {
+            public Thing Thing;
+            public Act Act;
+            public float Elapsed;       // game minutes
+            public enum Phase { Walk, Settle, Do, Leave }
+            public Phase Step;
+            public float Progress => Act.Minutes <= 0 ? 0 : Mathf.Clamp01(Elapsed / Act.Minutes);
+        }
+
+        public Avatar Look { get; private set; }
+        public readonly List<Job> Queue = new List<Job>();
+        public Job Current => Queue.Count > 0 ? Queue[0] : null;
+        public bool Driving;               // joystick mode
+        public Vector3 Head => transform.position + Vector3.up * (Lying ? 0.9f : Sitting ? 1.45f : 2.0f);
+        public bool Sitting, Lying;
+        public event System.Action<Job> Started, Finished;
+        public float IdleTime;
+
+        Home home;
+        HouseGrid grid;
+        /// The walking grid you're on: home, or a workplace's floor.
+        public HouseGrid Grid { get => grid ?? home.Grid; set => grid = value; }
+        List<Vector3> path = new List<Vector3>();
+        Vector3 driveInput;
+        GameObject prop;
+        float settle;
+        Vector3 settleFrom;
+        float stepClock;
+        AudioSource feet;
+
+        public static Sim Spawn(Transform parent, Home home, LifeSave s, Vector3 at)
+        {
+            var go = new GameObject("You");
+            go.transform.SetParent(parent, false);
+            go.transform.position = at;
+            var sim = go.AddComponent<Sim>();
+            sim.home = home;
+            sim.Look = go.AddComponent<Avatar>();
+            sim.Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
+            var col = go.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0, 0.9f, 0); col.height = 1.8f; col.radius = 0.3f;
+            sim.feet = go.AddComponent<AudioSource>();
+            sim.feet.playOnAwake = false; sim.feet.spatialBlend = 0; sim.feet.volume = 0.35f;
+            return sim;
+        }
+
+        public void Restyle(LifeSave s) => Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
+
+        // ---------- Orders ----------
+
+        public void Enqueue(Thing t, Act a, bool front = false)
+        {
+            var job = new Job { Thing = t, Act = a };
+            if (front && Queue.Count > 0) Queue.Insert(1, job);
+            else if (front) Queue.Insert(0, job);
+            else Queue.Add(job);
+            if (Queue.Count > 6) Queue.RemoveAt(Queue.Count - 1);
+        }
+
+        public void Cancel(int index)
+        {
+            if (index < 0 || index >= Queue.Count) return;
+            if (index == 0)
+            {
+                var j = Queue[0];
+                if (j.Step == Job.Phase.Do || j.Step == Job.Phase.Settle) { j.Act = Stopped(j.Act); j.Step = Job.Phase.Leave; settle = 0; return; }
+                Queue.RemoveAt(0);
+                path.Clear();
+                return;
+            }
+            Queue.RemoveAt(index);
+        }
+
+        static Act Stopped(Act a) => new Act { Name = a.Name, Pose = a.Pose, Minutes = 0 };
+
+        /// Drops everything at once (used by the screenshot tour).
+        public void ResetAll() { Queue.Clear(); path.Clear(); StandUp(); }
+
+        public void CancelAll() { while (Queue.Count > 1) Queue.RemoveAt(1); if (Queue.Count == 1) Cancel(0); }
+
+        public void WalkTo(Vector3 target)
+        {
+            CancelAll();
+            if (Sitting || Lying) { StandUp(); }
+            PathTo(target);
+        }
+
+        public void Drive(Vector3 dir) => driveInput = dir;
+
+        static readonly Vector3[] Gates = { new Vector3(5.5f, 0, -7.8f), new Vector3(18.8f, 0, -7.8f) };
+
+        /// Inside the home grid, walk around walls; out in town, walk straight along the
+        /// street, going in and out through the front walk or the driveway.
+        void PathTo(Vector3 target)
+        {
+            path.Clear();
+            var g = Grid;
+            var from = HouseGrid.ToCell(transform.position);
+            var to = HouseGrid.ToCell(target);
+            bool fromIn = !InTown(transform.position), toIn = !InTown(target);
+            var flat = new Vector3(target.x, 0, target.z);
+            if (fromIn && toIn) { GridPath(from, to, flat); return; }
+            if (fromIn)
+            {
+                var gate = Nearest(flat);
+                GridPath(from, HouseGrid.ToCell(gate), gate);
+                path.Add(flat);
+                return;
+            }
+            if (toIn)
+            {
+                var gate = Nearest(transform.position);
+                path.Add(gate);
+                var cells = g.FindPath(HouseGrid.ToCell(gate), to);
+                for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
+                path.Add(flat);
+                return;
+            }
+            path.Add(flat);
+        }
+
+        /// Past the front sidewalk or outside the home grid, you are out in town.
+        public bool InTown(Vector3 p) => !Grid.InBounds(HouseGrid.ToCell(p)) || (Grid == home.Grid && p.z < -8.7f);
+
+        static Vector3 Nearest(Vector3 p) => (Gates[0] - p).sqrMagnitude < (Gates[1] - p).sqrMagnitude ? Gates[0] : Gates[1];
+
+        void GridPath(Vector2Int from, Vector2Int to, Vector3 target)
+        {
+            var cells = Grid.FindPath(from, to);
+            int start = path.Count;
+            for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
+            if (path.Count > start) path[path.Count - 1] = target;
+            else if ((target - transform.position).magnitude < 1.5f) path.Add(target);
+            // Pull the path straight: skip cell centers whenever the next point is in clear view,
+            // so your sim walks in smooth lines instead of zig-zagging cell to cell.
+            var at = start == 0 ? Flat(transform.position) : path[start - 1];
+            int k = start;
+            while (k < path.Count - 1)
+            {
+                if (Clear(at, path[k + 1])) path.RemoveAt(k);
+                else { at = path[k]; k++; }
+            }
+        }
+
+        /// True when a straight walk from a to b stays on open floor and crosses no wall.
+        bool Clear(Vector3 a, Vector3 b)
+        {
+            var g = Grid;
+            var d = b - a; d.y = 0;
+            int n = Mathf.CeilToInt(d.magnitude / 0.1f);
+            var side = Vector3.Cross(Vector3.up, d.normalized) * 0.22f;   // keep shoulders off corners
+            foreach (var off in new[] { Vector3.zero, side, -side })
+            {
+                var prev = HouseGrid.ToCell(a + off);
+                for (int i = 1; i <= n; i++)
+                {
+                    var c = HouseGrid.ToCell(a + off + d * (i / (float)n));
+                    if (c == prev) continue;
+                    if (!g.Walkable(c) && c != HouseGrid.ToCell(b)) return false;
+                    if (c.x != prev.x && c.y != prev.y)
+                    {
+                        var c1 = new Vector2Int(c.x, prev.y); var c2 = new Vector2Int(prev.x, c.y);
+                        if (!g.Walkable(c1) || !g.Walkable(c2) || g.HasWall(prev, c1) || g.HasWall(c1, c) || g.HasWall(prev, c2) || g.HasWall(c2, c)) return false;
+                    }
+                    else if (g.HasWall(prev, c)) return false;
+                    prev = c;
+                }
+            }
+            return true;
+        }
+
+        public void Place(Vector3 at, float yaw) { path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
+
+        public bool Moving => path.Count > 0 || driveInput.sqrMagnitude > 0.01f;
+
+        // ---------- Doing ----------
+
+        public void Tick(float minutes, Life life)
+        {
+            var job = Current;
+            // Look at the person you're dealing with or talking to.
+            Avatar other = null;
+            if (job != null && job.Step != Job.Phase.Walk && job.Thing != null) other = job.Thing.GetComponentInParent<Avatar>();
+            if (Look != null) Look.LookAt = other != null && other != Look ? other.transform.position + Vector3.up * 1.55f : (Vector3?)null;
+            if (job == null)
+            {
+                IdleTime += Time.unscaledDeltaTime;
+                MoveAlong();
+                return;
+            }
+            IdleTime = 0;
+            switch (job.Step)
+            {
+                case Job.Phase.Walk:
+                    if (job.Thing.Dynamic) job.Thing.Refresh();
+                    if (path.Count == 0)
+                    {
+                        if ((Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.35f && !triedPath)
+                        {
+                            PathTo(job.Thing.Stand);
+                            triedPath = true;
+                            if (path.Count > 0) break;
+                        }
+                        triedPath = false;
+                        var block = job.Act.Blocked?.Invoke(life.Save);
+                        if (block == null && job.Act.Cost > life.Save.money) block = "Not enough money (needs $" + job.Act.Cost + ").";
+                        if (block != null) { life.Toast(block, true); Queue.RemoveAt(0); return; }
+                        if (job.Act.Cost > 0) life.Spend(job.Act.Cost, job.Act.Name);
+                        job.Step = Job.Phase.Settle;
+                        settle = 0;
+                        settleFrom = transform.position;
+                        if (!string.IsNullOrEmpty(job.Act.Line)) life.Say(job.Act.Line);
+                        Started?.Invoke(job);
+                    }
+                    else MoveAlong();
+                    break;
+
+                case Job.Phase.Settle:
+                    settle += Time.deltaTime * 2.2f;
+                    var t = Mathf.Clamp01(settle);
+                    if (job.Act.Pose == Pose.Stand)
+                    {
+                        Turn(job.Thing.Face, 12);
+                        if (t >= 1) Begin(job);
+                    }
+                    else
+                    {
+                        var seat = SeatSpot(job);
+                        transform.position = Vector3.Lerp(settleFrom, seat, Smooth(t));
+                        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, job.Thing.SeatYaw, 0), Time.deltaTime * 10);
+                        if (job.Act.Pose == Pose.Lie) Look.Body.localRotation = Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(-90, 0, 0), Smooth(t));
+                        if (t >= 1) Begin(job);
+                    }
+                    break;
+
+                case Job.Phase.Do:
+                    job.Elapsed += minutes;
+                    life.Apply(job, minutes);
+                    if (Look.Current == "idle" && job.Act.Anim != "idle" && job.Act.Pose == Pose.Stand) Look.Play(job.Act.Anim, true, job.Act.Loop);
+                    bool full = job.Act.UntilFull && job.Act.Main.HasValue && life.Save[job.Act.Main.Value] >= 99.5f;
+                    bool timeUp = job.Act.UntilFull ? (full || job.Elapsed >= job.Act.Minutes * 1.6f) : job.Elapsed >= job.Act.Minutes;
+                    if (timeUp)
+                    {
+                        life.Complete(job);
+                        job.Step = Job.Phase.Leave;
+                        settle = 0;
+                    }
+                    break;
+
+                case Job.Phase.Leave:
+                    if (settle == 0) { RemoveProp(); if (Sitting) Look.Play("standup", true); }
+                    settle += Time.deltaTime * 2f;
+                    if (Lying) Look.Body.localRotation = Quaternion.Slerp(Quaternion.Euler(-90, 0, 0), Quaternion.identity, Smooth(Mathf.Clamp01(settle)));
+                    if (Sitting || Lying)
+                    {
+                        transform.position = Vector3.Lerp(SeatSpot(job), Flat(job.Thing.Stand), Smooth(Mathf.Clamp01(settle - 0.3f)));
+                    }
+                    if (settle >= 1.4f || (!Sitting && !Lying))
+                    {
+                        Sitting = Lying = false;
+                        Look.Body.localRotation = Quaternion.identity;
+                        Look.Play("idle");
+                        Queue.Remove(job);
+                        Finished?.Invoke(job);
+                        if (job.Act.ThenThing != null && job.Act.Minutes > 0) life.Chain(job.Act.ThenThing, job.Act.ThenAct);
+                    }
+                    break;
+            }
+        }
+
+        bool triedPath;
+
+        Vector3 SeatSpot(Job job)
+        {
+            var s = job.Thing.Seat;
+            if (job.Act.Pose == Pose.Sit) s.y = job.Thing.SeatHeight + SitLift;
+            if (job.Act.Pose == Pose.Lie) s.y = job.Thing.Seat.y + 0.12f;
+            return s;
+        }
+
+        /// How far the sitting clip lowers the hips, so they land on the cushion.
+        public static float SitLift = -0.05f;
+
+        void Begin(Job job)
+        {
+            job.Step = Job.Phase.Do;
+            Sitting = job.Act.Pose == Pose.Sit;
+            Lying = job.Act.Pose == Pose.Lie;
+            if (Sitting) Look.Freeze("sitdown");
+            else if (Lying)
+            {
+                Look.Play("idle");
+                blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
+            }
+            else Look.Play(job.Act.Anim, true, job.Act.Loop);
+            if (job.Act.Prop != null) Hold(job.Act.Prop);
+            if (job.Act.Sound != null) Life.Sfx(job.Act.Sound, 0.6f);
+        }
+
+        void StandUp()
+        {
+            Sitting = Lying = false;
+            Look.Body.localRotation = Quaternion.identity;
+            var p = transform.position; p.y = 0; transform.position = p;
+            RemoveProp();
+            Look.Play("idle");
+        }
+
+        static float Smooth(float t) => t * t * (3 - 2 * t);
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+        void Turn(float yaw, float speed) => transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, yaw, 0), Time.deltaTime * speed);
+
+        float pathSpeed;           // tap-to-walk: eased, not instant
+        Vector3 velocity;          // stick walking: eased, so starts and stops feel weighty
+        float moveSpeed;           // how fast you're going right now (m/s)
+
+        /// Walk speed for a stick push: a light push strolls, more walks briskly, a full push runs.
+        float StickSpeed(float push)
+        {
+            if (push <= 0.001f) return 0;
+            // Run on: a real sprint, clearly faster than anything the stick does alone.
+            if (Run) return Mathf.Lerp(4.6f, 6.2f, Mathf.Clamp01(push / Joystick.RunPush));
+            if (push >= Joystick.RunPush) return Mathf.Lerp(2.7f, 3.3f, Mathf.InverseLerp(Joystick.RunPush, 1f, push));
+            return Mathf.Lerp(0.9f, 1.9f, push / Joystick.RunPush);
+        }
+
+        /// Moves by a step, sliding along walls and buildings instead of stopping dead.
+        Vector3 Slide(Vector3 step)
+        {
+            if (step.sqrMagnitude < 1e-10f) return Vector3.zero;
+            var dir = step.normalized;
+            var next = transform.position + step;
+            var from = HouseGrid.ToCell(transform.position);
+            var to = HouseGrid.ToCell(next + dir * 0.25f);
+            bool inGrid = !InTown(next);
+            if (!inGrid && Town.I != null)
+            {
+                if (Town.I.Walkable(next + dir * 0.25f)) return step;
+                var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
+                var result = Vector3.zero;
+                if (Town.I.Walkable(transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
+                if (Town.I.Walkable(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
+                return result;
+            }
+            if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;
+            {
+                var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
+                var cx = HouseGrid.ToCell(transform.position + sx + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0));
+                var cz = HouseGrid.ToCell(transform.position + sz + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f));
+                var result = Vector3.zero;
+                if (Mathf.Abs(step.x) > 1e-6f && (cx == from || (Grid.Walkable(cx) && !Grid.HasWall(from, cx)))) result += sx;
+                if (Mathf.Abs(step.z) > 1e-6f && (cz == from || (Grid.Walkable(cz) && !Grid.HasWall(from, cz)))) result += sz;
+                return result;
+            }
+        }
+
+        void MoveAlong()
+        {
+            float dt = Time.deltaTime;
+            Vector3 step = Vector3.zero;
+            bool stick = Driving && driveInput.sqrMagnitude > 0.0004f;
+            if (stick || (Driving && path.Count == 0 && velocity.sqrMagnitude > 0.0004f))
+            {
+                if (stick && (Sitting || Lying || Current != null)) { CancelAll(); }
+                if (stick) path.Clear();
+                float push = Mathf.Clamp01(driveInput.magnitude);
+                var want = stick ? driveInput.normalized * StickSpeed(push) : Vector3.zero;
+                // Speed up quickly, ease to a stop a touch faster; turning sharply sheds a little speed.
+                float rate = want.sqrMagnitude > velocity.sqrMagnitude ? 9f : 13f;
+                velocity = Vector3.Lerp(velocity, want, 1 - Mathf.Exp(-dt * rate));
+                if (!stick && velocity.magnitude < 0.08f) velocity = Vector3.zero;
+                step = Slide(velocity * dt);
+                transform.position += step;
+                // If a wall ate most of the step, don't keep pushing into it.
+                if (dt > 0 && step.sqrMagnitude < (velocity * dt).sqrMagnitude * 0.25f) velocity = step / dt;
+                moveSpeed = dt > 0 ? step.magnitude / dt : 0;
+                if (stick)
+                {
+                    float turnRate = Mathf.Lerp(18f, 11f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
+                    Turn(AimYaw ?? Quaternion.LookRotation(driveInput).eulerAngles.y, AimYaw.HasValue ? 16f : turnRate);
+                }
+            }
+            else if (path.Count > 0)
+            {
+                velocity = Vector3.zero;
+                float top = Run ? 5.2f : 1.7f;
+                var target = path[0];
+                var d = target - transform.position; d.y = 0;
+                // Ease into a walk and slow down for the last stretch, like a person arriving.
+                float left = d.magnitude;
+                for (int i = 1; i < path.Count && left < 3; i++) left += Flat(path[i] - path[i - 1]).magnitude;
+                float want = Mathf.Min(top, Mathf.Max(0.55f, left * 2.0f));
+                pathSpeed = Mathf.MoveTowards(pathSpeed, want, dt * (want > pathSpeed ? 5.5f : 9f));
+                float move = pathSpeed * dt;
+                if (d.magnitude <= move) { transform.position = new Vector3(target.x, 0, target.z); path.RemoveAt(0); step = d; }
+                else { transform.position += d.normalized * move; step = d; }
+                // Start turning into the next leg just before the corner, so turns are curves.
+                var face = d.normalized;
+                if (path.Count > 1 && d.magnitude < 0.7f)
+                {
+                    var next = Flat(path[1] - path[0]).normalized;
+                    face = Vector3.Slerp(face, next, 1 - d.magnitude / 0.7f);
+                }
+                if (face.sqrMagnitude > 0.0001f) Turn(Quaternion.LookRotation(face).eulerAngles.y, 8);
+                moveSpeed = pathSpeed;
+            }
+            else { velocity = Vector3.zero; moveSpeed = 0; pathSpeed = 0; if (AimYaw.HasValue && Current == null) Turn(AimYaw.Value, 14); }
+            // Stay in the walk cycle through one-frame pauses (waypoints, wall slides), so the
+            // clip doesn't snap back to its first frame and jerk the body sideways.
+            if (step.sqrMagnitude > 0.000001f) stillFor = 0; else stillFor += dt;
+            bool walking = stillFor < 0.12f && moveSpeed > 0.15f;
+            string carry = Current != null && Current.Act.Prop == "plate" ? "walk_carry" : null;
+            bool running = moveSpeed > 2.6f;
+            if (!Sitting && !Lying)
+            {
+                if (walking)
+                {
+                    Look.Play(running ? "run" : carry ?? "walk", false, true);
+                    // Match the feet to the ground speed.
+                    Look.SetRate(running ? Mathf.Clamp(moveSpeed / 3.6f, 0.8f, 1.65f) : Mathf.Clamp(moveSpeed / 1.7f, 0.65f, 1.25f));
+                }
+                else if (Look.Current == "walk" || Look.Current == "run" || Look.Current == "walk_carry") Look.Play("idle");
+            }
+            if (walking)
+            {
+                stepClock += dt * (running ? 3.2f : 1.9f) * Mathf.Clamp(moveSpeed / (running ? 3.6f : 1.7f), 0.6f, 1.25f);
+                if (stepClock > 1) { stepClock = 0; Footstep(); }
+            }
+        }
+
+        public bool Run;
+        /// While a gun is out and locked on, you face the target and strafe instead of turning to walk.
+        public float? AimYaw;
+        float stillFor = 1;
+
+        void Footstep()
+        {
+            string surface = home.IsInside(transform.position) ? (home.RoomName(transform.position) == "Bedroom" ? "carpet" : "wood") : (transform.position.z < -7 || Mathf.Abs(transform.position.x - 5.5f) < 0.6f ? "concrete" : "grass");
+            var clip = Resources.Load<AudioClip>("PocketPet/Audio/footstep_" + surface + "_00" + Random.Range(0, 5));
+            if (clip != null) feet.PlayOneShot(clip, 0.5f);
+        }
+
+        // ---------- Props ----------
+
+        void Hold(string what)
+        {
+            RemoveProp();
+            prop = MakeProp(Look.Hand, what);
+        }
+
+        /// Builds a small prop in a hand: a plate, mug, phone, cup of lemonade, wrench...
+        public static GameObject MakeProp(Transform hand, string what)
+        {
+            var prop = new GameObject("Prop " + what);
+            var t = prop.transform;
+            t.SetParent(hand, false);
+            // The hand bone is scaled with the model, so undo that to keep props in meters.
+            var ls = hand.lossyScale;
+            t.localScale = new Vector3(1 / Mathf.Max(ls.x, 1e-3f), 1 / Mathf.Max(ls.y, 1e-3f), 1 / Mathf.Max(ls.z, 1e-3f));
+            t.localPosition = Vector3.zero;
+            var inner = new GameObject("Shape").transform;
+            inner.SetParent(t, false);
+            inner.localPosition = new Vector3(0, 0.06f, 0.02f);
+            switch (what)
+            {
+                case "plate":
+                case "pizza":
+                    Shapes.Cylinder(inner, Vector3.zero, new Vector3(0.26f, 0.01f, 0.26f), Shapes.Mat(Color.white, 0.7f), "Plate");
+                    Shapes.Ball(inner, new Vector3(0, 0.03f, 0), 0.12f, Shapes.Mat(Shapes.Hex(what == "pizza" ? "#E8A24A" : "#D9884A"), 0.3f), "Food");
+                    Shapes.Ball(inner, new Vector3(0.05f, 0.04f, 0.03f), 0.07f, Shapes.Mat(Shapes.Hex("#6BAF5B"), 0.3f), "Greens");
+                    break;
+                case "mug":
+                    Shapes.Cylinder(inner, Vector3.zero, new Vector3(0.08f, 0.05f, 0.08f), Shapes.Mat(Shapes.Hex("#E9E1D3"), 0.6f), "Mug");
+                    break;
+                case "phone":
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.07f, 0.14f, 0.012f), Shapes.Mat(Shapes.Hex("#1E1E24"), 0.8f), "Phone", false, 0.01f);
+                    break;
+                case "book":
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.16f, 0.22f, 0.04f), Shapes.Mat(Shapes.Hex("#A33A3A"), 0.3f), "Book", false, 0.005f);
+                    break;
+                case "brush":
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.02f, 0.18f, 0.02f), Shapes.Mat(Shapes.Hex("#4FB3E8"), 0.5f), "Brush", false, 0.005f);
+                    break;
+                case "pan":
+                    Shapes.Cylinder(inner, new Vector3(0, 0, 0.15f), new Vector3(0.24f, 0.02f, 0.24f), Shapes.Mat(Shapes.Hex("#2C2C30"), 0.6f), "Pan");
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.03f, 0.02f, 0.18f), Shapes.Mat(Shapes.Hex("#2C2C30"), 0.6f), "Handle", false, 0.005f);
+                    break;
+                case "apple":
+                    Shapes.Ball(inner, Vector3.zero, 0.08f, Shapes.Mat(Shapes.Hex("#D8352A"), 0.6f), "Apple");
+                    break;
+                case "ball":
+                    Shapes.Ball(inner, Vector3.zero, 0.09f, Shapes.Mat(Shapes.Hex("#C8E04A"), 0.2f), "Ball");
+                    break;
+                case "cup":
+                    Shapes.Cylinder(inner, Vector3.zero, new Vector3(0.075f, 0.065f, 0.075f), Shapes.Mat(Shapes.Hex("#FFF4C2"), 0.5f), "Cup");
+                    Shapes.Cylinder(inner, new Vector3(0, 0.06f, 0), new Vector3(0.068f, 0.004f, 0.068f), Shapes.Mat(Shapes.Hex("#F7D84A"), 0.8f), "Lemonade");
+                    Shapes.Cylinder(inner, new Vector3(0.015f, 0.1f, 0), new Vector3(0.008f, 0.06f, 0.008f), Shapes.Mat(Shapes.Hex("#E0453A"), 0.4f), "Straw");
+                    break;
+                case "wrench":
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.025f, 0.2f, 0.012f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Wrench", false, 0.005f);
+                    Shapes.RoundedBox(inner, new Vector3(0, 0.1f, 0), new Vector3(0.05f, 0.03f, 0.014f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Jaw", false, 0.005f);
+                    break;
+                case "leash":
+                    Shapes.RoundedBox(inner, Vector3.zero, new Vector3(0.04f, 0.1f, 0.03f), Shapes.Mat(Shapes.Hex("#E0453A"), 0.4f), "Handle", false, 0.01f);
+                    break;
+            }
+            return prop;
+        }
+
+        GameObject blanket;
+        public void RemoveProp() { if (prop != null) Destroy(prop); prop = null; if (blanket != null) Destroy(blanket); blanket = null; }
+
+        public void Cheer() { if (!Sitting && !Lying && Current == null) Look.Play("victory", true); }
+
+        void Update()
+        {
+            if (Current == null && Look.Current == "victory" && !Moving && Look.Body != null) { }
+        }
+    }
+}
