@@ -46,6 +46,9 @@ namespace PocketPet
 
         void SpawnMyCar()
         {
+            // Every time you come back to the game, your car is home in the driveway
+            // (unless it's parked down in your vault).
+            if (!Save.carBelow && !Shooting) { Save.carX = 16.6f; Save.carZ = -3.5f; Save.carYaw = 180; Save.parkedOnStreetAt = -1; }
             var spec = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             MyCar = Car.Spawn(transform, spec, new Vector3(Save.carX, 0, Save.carZ), Save.carYaw);
             MyCar.Fuel = Save.carFuel;
