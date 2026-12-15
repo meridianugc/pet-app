@@ -27,7 +27,7 @@ namespace PocketPet
         }
 
         readonly List<Foe> foes = new List<Foe>();
-        bool gunOut, firing, rangeOn;
+        bool gunOut, firing, rangeOn, wasOutside = true;
         int mag = -1, magGun = -1, rangeGun, fightBlock = -1;
         float nextShot, reloadUntil, lastShotAt = -99, lastHurtAt = -99, lostFor, copClock, arrestShown;
         GameObject heldGun, vestLook;
@@ -140,6 +140,18 @@ namespace PocketPet
             if (InFight && Speed > 1) SetSpeed(1);
             if (Save.gun >= 0 && !Save.guns.Contains(Save.gun)) Save.gun = Save.guns.Count > 0 ? Save.guns[0] : -1;
             if (Save.gun < 0 && Save.guns.Count > 0) Save.gun = Save.guns[0];
+
+            // Step back outside while the police are shooting (or Vipers are on you) and the gun
+            // comes straight back out, so you're not caught empty-handed at the door.
+            bool outside = onFoot && !AtWork && ShopIn == null && You.InTown(You.transform.position);
+            if (outside && !wasOutside && !gunOut && !rangeOn && Save.gun >= 0 && CanFight
+                && (Save.wanted >= 2 || foes.Exists(f => f.Active && f.Team == 0)))
+            {
+                gunOut = true;
+                nextShot = Mathf.Max(nextShot, Time.time + 0.15f);
+                Life.PlayClip(Arms.Sound("reload"), 0.35f);
+            }
+            wasOutside = outside;
 
             // Holster when you start doing something else, get in the car or go quiet for a while.
             if (gunOut && (InCar || (You.Current != null && !InFight && !rangeOn) || (!rangeOn && !InFight && Time.time - lastShotAt > 9 && !firing))) gunOut = false;
