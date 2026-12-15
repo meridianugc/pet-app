@@ -31,7 +31,9 @@ namespace PocketPet
         {
             var b = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             int st = Save.carStage;
-            return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, Grip = b.Grip + st * 0.06f, TopSpeed = b.TopSpeed * (1 + st * 0.08f), Accel = b.Accel * (1 + st * 0.12f) };
+            var (top, accel, grip, brake, loud) = PerfGains();
+            return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build,
+                Grip = b.Grip + st * 0.06f + grip, TopSpeed = b.TopSpeed * (1 + st * 0.08f + top), Accel = b.Accel * (1 + st * 0.12f + accel), BrakePower = 1 + brake, Loud = 1 + loud };
         }
 
         /// Which column of the car kit's color atlas each body uses (row 2 is the paint, row 3 its shade).
@@ -251,7 +253,7 @@ namespace PocketPet
             Save.car = index;
             Save.carClaimed = true;
             Save.carFuel = 100;
-            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0;
+            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length];
             Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = 180;
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
@@ -301,7 +303,7 @@ namespace PocketPet
             box.center = new Vector3(0, 0.6f, 0); box.size = new Vector3(1.0f, 1.3f, 1.6f);
             bayThing = cab.gameObject.AddComponent<Thing>();
             bayThing.Id = "bay";
-            bayThing.Title = "Row Motors Service";
+            bayThing.Title = "Row Motors Service & Performance";
             bayThing.Stand = cab.position + new Vector3(0.95f, 0, 0); bayThing.Face = 270;
             bayThing.Add(new Act { Name = "Customize your car", Minutes = 0, Anim = "idle", Line = "What can you do for my ride?", OnDone = l => l.OpenBay() });
             bayThing.Add(new Act { Name = "Learn from the mechanics", Minutes = 60, Anim = "punch", Trains = Skill.Mechanic, Xp = 40, Also = new[] { (Need.Hygiene, -8f), (Need.Fun, 6f) }, Line = "Show me how that works?" });
@@ -334,6 +336,7 @@ namespace PocketPet
                 Sfx("jingle_skill", 0.6f);
                 Toast(StageName[st] + " done! Top speed now about " + Mathf.RoundToInt(MyCar.Spec.TopSpeed * 2.237f) + " mph.");
             }));
+            items.Add(("Performance shop", far ?? "Turbo, supercharger, cams, exhaust, suspension and more", far == null, OpenPerf));
             Tiles("Customize your " + MyCar.Spec.Name, items, 2);
         }
 

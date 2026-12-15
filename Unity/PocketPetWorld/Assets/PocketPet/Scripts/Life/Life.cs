@@ -23,8 +23,11 @@ namespace PocketPet
         float saveClock, thoughtClock = 12, dogNag = 40;
         long pizzaAt = -1;
         static AudioSource sfx;
-        static readonly float[] TimeScales = { 0, 1, 2.5f, 6 };
-        static readonly float[] ClockRates = { 0, 1f / 30f, 0.6f, 0.6f };
+        // Fast forward speeds up the clock and whatever you're doing, never your walking or driving
+        // (a 6x world made people and cars zip around and the car physics jumpy).
+        static readonly float[] TimeScales = { 0, 1, 1, 1 };
+        static readonly float[] ClockRates = { 0, 1f / 30f, 0.6f, 3.6f };   // game minutes per real second
+        static readonly float[] DoRates = { 0, 0.6f, 1.5f, 3.6f };          // task progress, game minutes per second
         public bool Shooting { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -134,7 +137,7 @@ namespace PocketPet
             // Whatever you're doing still moves along at the fast-forward pace, so tasks don't drag.
             float perSecond = asleep ? 14f : ClockRates[Speed];
             float minutes = Time.deltaTime * perSecond;
-            float doing = asleep ? minutes : Time.deltaTime * (Speed == 0 ? 0 : 0.6f);
+            float doing = asleep ? minutes : Time.deltaTime * DoRates[Speed];
             if (Speed == 0) minutes = 0;
             int dayBefore = Save.day;
             float minuteBefore = Save.minute;
@@ -639,7 +642,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "drive";
 
         IEnumerator Shots()
         {
@@ -677,6 +680,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "drive") { yield return DriveShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "coop") { yield return CoopShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "dunes") { yield return DuneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "club") { yield return ClubShots((n, w) => Snap(n, w)); yield return LoungeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -783,6 +787,7 @@ namespace PocketPet
             yield return ClubShots((n, w) => Snap(n, w));
             yield return DuneShots((n, w) => Snap(n, w));
             yield return CoopShots((n, w) => Snap(n, w));
+            yield return DriveShots((n, w) => Snap(n, w));
             yield return LoungeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }

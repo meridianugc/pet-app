@@ -241,6 +241,7 @@ namespace PocketPet
 
         int CarKind(Car c)
         {
+            if (c == MyCar && !riding) return Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1);
             int i = Array.IndexOf(Car.Lineup, c.Spec);
             if (i >= 0) return i;
             i = Array.IndexOf(DuneRides, c.Spec);

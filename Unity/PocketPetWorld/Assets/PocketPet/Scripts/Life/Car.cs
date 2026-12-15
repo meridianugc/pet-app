@@ -13,6 +13,7 @@ namespace PocketPet
             public string Brand, Name, Kit;
             public int Price;
             public float TopSpeed = 22, Accel = 6.5f, Grip = 1f;
+            public float BrakePower = 1f, Loud = 1f;   // performance parts: big brakes, a free-flowing exhaust
             public string Paint;
             public bool OffRoad;                  // keeps its speed and grip on sand
             public System.Action<Car> Build;      // a vehicle built from shapes instead of a kit model
@@ -237,21 +238,118 @@ namespace PocketPet
             // Engine force, braking and rolling drag.
             if (!Reverse) Speed += gas * Spec.Accel * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
             else Speed -= gas * Spec.Accel * 0.5f * dt;
-            if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * dt);
+            if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * Spec.BrakePower * dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
 
-            // Steering: tighter at low speed, gentler at high speed.
-            float steerAngle = Steer * Mathf.Lerp(34, 12, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
+            // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
+            steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
+            float steerAngle = steerSmooth * Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
             float turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
+
+            // Drifting: pull the drift brake while turning at speed and the back end steps out.
+            // Keep the gas on to hold the slide; let go of the drift button to grip up again.
+            if (Player && !Reverse && Handbrake && Speed > 7 && Mathf.Abs(steerSmooth) > 0.2f && !Airborne) Drifting = true;
+            if (Drifting && (Speed < 4 || Reverse || (!Handbrake && Mathf.Abs(Slip) < 6))) Drifting = false;
+            if (Drifting)
+            {
+                turnRate *= Handbrake ? 1.85f : 1.45f;
+                if (Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 2.2f * dt);
+                Speed += gas * Spec.Accel * 0.18f * dt;          // throttle keeps the slide alive
+            }
+            else if (Player && Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 6f * dt);
             transform.Rotate(0, turnRate * dt, 0);
-            var next = transform.position + transform.forward * Speed * dt;
+            // The car slides where it was heading and only slowly lines back up while drifting.
+            float heading = transform.eulerAngles.y;
+            if (Mathf.Abs(Mathf.DeltaAngle(moveYaw, heading)) > 100 || !Player) moveYaw = heading;   // teleports, reversing
+            float grip = Drifting ? (Handbrake ? 1.1f : 2.2f) : Speed < 0 ? 40 : 16;
+            moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
+            Slip = Mathf.DeltaAngle(moveYaw, heading);
+            var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
+            var next = transform.position + slide * Speed * dt;
             if (Player && Blocked(next)) { if (Mathf.Abs(Speed) > 4) Bumped?.Invoke(Mathf.Abs(Speed)); Speed *= -0.25f; }
             else transform.position = next;
             Terrain(dt);
             if (Player) Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
 
             Animate(dt, turnRate, gas, Brake, steerAngle);
+            Smoke(dt);
+        }
+
+        // ---------- Drifting ----------
+
+        public bool Handbrake;
+        public bool Drifting { get; private set; }
+        public float Slip { get; private set; }      // degrees between where the car points and where it goes
+        float moveYaw, steerSmooth;
+        ParticleSystem smokeL, smokeR;
+        AudioSource skid;
+        static AudioClip skidClip;
+
+        void Smoke(float dt)
+        {
+            if (!Player) return;
+            float amount = Mathf.Clamp01((Mathf.Abs(Slip) - 6) / 22f) * Mathf.Clamp01(Mathf.Abs(Speed) / 10f);
+            if (Airborne) amount = 0;
+            if (smokeL == null && amount > 0.01f)
+            {
+                smokeL = MakeSmoke(new Vector3(-Width * 0.42f, 0.15f, -Length * 0.36f));
+                smokeR = MakeSmoke(new Vector3(Width * 0.42f, 0.15f, -Length * 0.36f));
+                skid = gameObject.AddComponent<AudioSource>();
+                skid.loop = true; skid.playOnAwake = false; skid.volume = 0; skid.clip = SkidSound(); skid.Play();
+            }
+            if (smokeL == null) return;
+            bool sand = Dunes.OnSand(transform.position);
+            var tint = sand ? new Color(0.93f, 0.82f, 0.62f, 0.55f) : new Color(0.92f, 0.92f, 0.94f, 0.5f);
+            foreach (var ps in new[] { smokeL, smokeR })
+            {
+                var em = ps.emission; em.rateOverTime = amount * 46;
+                var main = ps.main; main.startColor = tint;
+            }
+            skid.volume = Mathf.Lerp(skid.volume, sand ? amount * 0.08f : amount * 0.22f, dt * 10);
+            skid.pitch = 0.85f + Mathf.Abs(Speed) / 40f;
+        }
+
+        ParticleSystem MakeSmoke(Vector3 local)
+        {
+            var go = new GameObject("Tire smoke");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = local;
+            go.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true; main.startLifetime = 1.4f; main.startSpeed = 0.6f; main.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.1f);
+            main.maxParticles = 120; main.gravityModifier = -0.03f; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = 0;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 25; shape.radius = 0.25f;
+            var size = ps.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 0.5f, 1, 2.6f));
+            var col = ps.colorOverLifetime; col.enabled = true;
+            col.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(0.7f, 0), new GradientAlphaKey(0.35f, 0.4f), new GradientAlphaKey(0, 1) } });
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Resources.Load<Material>("PocketPet/Particle");
+            ps.Play();
+            return ps;
+        }
+
+        /// A tire squeal: noise shaped into a rough, wavering screech.
+        static AudioClip SkidSound()
+        {
+            if (skidClip != null) return skidClip;
+            int rate = 22050, n = rate;
+            var data = new float[n];
+            float lp = 0;
+            var rng = new System.Random(7);
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                float noise = (float)rng.NextDouble() * 2 - 1;
+                lp += (noise - lp) * 0.35f;
+                float squeal = Mathf.Sin(2 * Mathf.PI * (880 + 60 * Mathf.Sin(2 * Mathf.PI * 7 * t)) * t);
+                data[i] = 0.45f * lp + 0.18f * squeal * (0.6f + 0.4f * Mathf.PerlinNoise(t * 30, 1));
+            }
+            skidClip = AudioClip.Create("Skid", n, 1, rate, false);
+            skidClip.SetData(data, 0);
+            return skidClip;
         }
 
         void Animate(float dt, float turnRate, float gas, float brake, float steerAngle)
@@ -277,7 +375,7 @@ namespace PocketPet
             if (engine != null)
             {
                 float top = Spec.TopSpeed;
-                engine.volume = Mathf.Lerp(engine.volume, Player && Running ? 0.12f + Mathf.Abs(Speed) / top * 0.2f : 0, dt * 4);
+                engine.volume = Mathf.Lerp(engine.volume, Player && Running ? (0.12f + Mathf.Abs(Speed) / top * 0.2f) * Spec.Loud : 0, dt * 4);
                 engine.pitch = 0.7f + Mathf.Abs(Speed) / top * 1.3f + gas * 0.15f;
             }
         }
@@ -340,7 +438,7 @@ namespace PocketPet
             return false;
         }
 
-        public void Stop() { Speed = 0; Throttle = Brake = 0; }
+        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; moveYaw = transform.eulerAngles.y; }
 
         public float Kmh => Mathf.Abs(Speed) * 3.6f;
     }

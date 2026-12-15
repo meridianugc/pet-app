@@ -329,7 +329,9 @@ namespace PocketPet
         float StickSpeed(float push)
         {
             if (push <= 0.001f) return 0;
-            if (Run || push >= Joystick.RunPush) return Mathf.Lerp(3.1f, 4.0f, Mathf.InverseLerp(Joystick.RunPush, 1f, Run ? Mathf.Max(push, Joystick.RunPush) : push));
+            // Run on: a real sprint, clearly faster than anything the stick does alone.
+            if (Run) return Mathf.Lerp(4.6f, 6.2f, Mathf.Clamp01(push / Joystick.RunPush));
+            if (push >= Joystick.RunPush) return Mathf.Lerp(2.7f, 3.3f, Mathf.InverseLerp(Joystick.RunPush, 1f, push));
             return Mathf.Lerp(0.9f, 1.9f, push / Joystick.RunPush);
         }
 
@@ -392,7 +394,7 @@ namespace PocketPet
             else if (path.Count > 0)
             {
                 velocity = Vector3.zero;
-                float top = Run ? 3.6f : 1.7f;
+                float top = Run ? 5.2f : 1.7f;
                 var target = path[0];
                 var d = target - transform.position; d.y = 0;
                 // Ease into a walk and slow down for the last stretch, like a person arriving.
@@ -426,7 +428,7 @@ namespace PocketPet
                 {
                     Look.Play(running ? "run" : carry ?? "walk", false, true);
                     // Match the feet to the ground speed.
-                    Look.SetRate(running ? Mathf.Clamp(moveSpeed / 3.6f, 0.8f, 1.2f) : Mathf.Clamp(moveSpeed / 1.7f, 0.65f, 1.25f));
+                    Look.SetRate(running ? Mathf.Clamp(moveSpeed / 3.6f, 0.8f, 1.65f) : Mathf.Clamp(moveSpeed / 1.7f, 0.65f, 1.25f));
                 }
                 else if (Look.Current == "walk" || Look.Current == "run" || Look.Current == "walk_carry") Look.Play("idle");
             }
