@@ -1,0 +1,166 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The performance shop at Row Motors Service: twelve kinds of parts, each from stock to
+    /// Street, Sport and Race. Every stage shows real gains in power, 0-60, top speed,
+    /// handling and braking.
+    public partial class Life
+    {
+        static readonly (string name, string what, int[] cost, float top, float accel, float grip, float brake, float loud)[] PerfParts =
+        {
+            ("Turbo", "Big power up top", new[] { 2500, 6000, 12000 }, 0.05f, 0.10f, 0, 0, 0.05f),
+            ("Supercharger", "Instant boost off the line", new[] { 3000, 7000, 14000 }, 0.03f, 0.12f, 0, 0, 0.08f),
+            ("Camshaft", "Revs higher, pulls harder", new[] { 900, 2200, 4500 }, 0.04f, 0.05f, 0, 0, 0.04f),
+            ("Cold air intake", "Breathes better", new[] { 500, 1200, 2500 }, 0.02f, 0.04f, 0, 0, 0.03f),
+            ("Exhaust", "Freer flow, a meaner sound", new[] { 600, 1500, 3000 }, 0.03f, 0.04f, 0, 0, 0.25f),
+            ("Internals", "Forged pistons, rods and crank", new[] { 2000, 5000, 10000 }, 0.05f, 0.06f, 0, 0, 0),
+            ("ECU tune", "Fuel and timing maps", new[] { 800, 1800, 3500 }, 0.04f, 0.05f, 0, 0, 0),
+            ("Transmission", "Quicker, shorter shifts", new[] { 1200, 2800, 6000 }, 0.01f, 0.07f, 0, 0, 0),
+            ("Suspension", "Coilovers and sway bars", new[] { 1000, 2500, 5500 }, 0, 0, 0.08f, 0, 0),
+            ("Tires", "Stickier rubber", new[] { 700, 1600, 3200 }, 0, 0.02f, 0.09f, 0.10f, 0),
+            ("Brakes", "Big brake kit", new[] { 600, 1400, 3000 }, 0, 0, 0, 0.25f, 0),
+            ("Lightweight", "Carbon panels, light seats", new[] { 1500, 3500, 7000 }, 0.01f, 0.05f, 0.03f, 0.05f, 0),
+        };
+        static readonly string[] PerfStage = { "Stock", "Street", "Sport", "Race" };
+
+        int PerfLevel(int i) => Save.carParts != null && i < Save.carParts.Length ? Mathf.Clamp(Save.carParts[i], 0, 3) : 0;
+
+        (float top, float accel, float grip, float brake, float loud) PerfGains()
+        {
+            float top = 0, accel = 0, grip = 0, brake = 0, loud = 0;
+            for (int i = 0; i < PerfParts.Length; i++)
+            {
+                int l = PerfLevel(i);
+                var p = PerfParts[i];
+                top += p.top * l; accel += p.accel * l; grip += p.grip * l; brake += p.brake * l; loud += p.loud * l;
+            }
+            return (top, accel, grip, brake, loud);
+        }
+
+        static int Horsepower(Car.Model m) => Mathf.RoundToInt(m.Accel * m.TopSpeed * 1.25f);
+
+        /// Seconds from 0 to 60 mph, worked out with the same engine math the car drives with.
+        static float ZeroToSixty(Car.Model m, float target = 26.8f)
+        {
+            float v = 0, t = 0, dt = 0.02f;
+            while (v < target && t < 30)
+            {
+                if (v >= m.TopSpeed - 0.05f) return 99;
+                v += m.Accel * (1 - Mathf.Clamp01(v / m.TopSpeed) * 0.85f) * dt;
+                v -= (0.6f + v * 0.04f) * dt;
+                t += dt;
+            }
+            return t;
+        }
+
+        /// 0-60 for cars that get there; slower cars show 0-40 instead.
+        static string Sixty(Car.Model m)
+        {
+            float s = ZeroToSixty(m);
+            if (s < 30) return "0-60 " + s.ToString("0.0") + "s";
+            float f = ZeroToSixty(m, 17.9f);
+            return f < 30 ? "0-40 " + f.ToString("0.0") + "s" : "0-30 " + ZeroToSixty(m, 13.4f).ToString("0.0") + "s";
+        }
+
+        void EnsurePerf()
+        {
+            if (Save.carParts != null && Save.carParts.Length >= PerfParts.Length) return;
+            var old = Save.carParts ?? new int[0];
+            Save.carParts = new int[PerfParts.Length];
+            Array.Copy(old, Save.carParts, Mathf.Min(old.Length, Save.carParts.Length));
+        }
+
+        void OpenPerf()
+        {
+            if (MyCar == null) return;
+            EnsurePerf();
+            var now = MySpec();
+            string head = Horsepower(now) + " hp  ·  " + Sixty(now) + "  ·  top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph  ·  grip " + now.Grip.ToString("0.00");
+            var items = new List<(string, string, bool, Action)>();
+            string far = CarAtBay ? null : "Drive your car here first";
+            for (int i = 0; i < PerfParts.Length; i++)
+            {
+                int idx = i, l = PerfLevel(i);
+                var p = PerfParts[i];
+                string name = p.name + "  ·  " + PerfStage[l];
+                if (l >= 3) { items.Add((name, "Maxed out", false, null)); continue; }
+                int cost = Shop(p.cost[l]);
+                string gain = p.accel > 0 || p.top > 0 ? "+" + Mathf.RoundToInt(Horsepower(WithPart(idx)) - Horsepower(now)) + " hp" : p.grip > 0 ? "+" + Mathf.RoundToInt(p.grip * 100) + "% grip" : "+" + Mathf.RoundToInt(p.brake * 100) + "% braking";
+                items.Add((name, far ?? PerfStage[l + 1] + " · $" + cost.ToString("N0") + " · " + gain, far == null && Save.money >= cost, () => BuyPart(idx, cost)));
+            }
+            Tiles("Performance  ·  " + head, items, 4);
+        }
+
+        Car.Model WithPart(int i)
+        {
+            Save.carParts[i]++;
+            var m = MySpec();
+            Save.carParts[i]--;
+            return m;
+        }
+
+        void BuyPart(int i, int cost)
+        {
+            EnsurePerf();
+            if (Save.carParts[i] >= 3 || Save.money < cost) return;
+            var before = MySpec();
+            Spend(cost, PerfParts[i].name);
+            Save.carParts[i]++;
+            MyCar.Spec = MySpec();
+            Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
+            Sfx("jingle_skill", 0.6f);
+            var after = MyCar.Spec;
+            Toast(PerfParts[i].name + " (" + PerfStage[Save.carParts[i]] + ") installed! " + Horsepower(before) + " → " + Horsepower(after) + " hp, " + Sixty(after) + ", top " + Mathf.RoundToInt(after.TopSpeed * 2.237f) + " mph.");
+            OpenPerf();
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator DriveShots(Func<string, float, IEnumerator> snap)
+        {
+            Hud.CloseModal();
+            You.ResetAll();
+            Save.day = 3; Save.minute = 14 * 60;
+            Save.money = 60000;
+            Save.carClaimed = true;
+            if (MyCar == null) yield break;
+            // The performance shop.
+            if (InCar) ExitCar();
+            SaveCar();
+            UnblockCar();
+            MyCar.transform.SetPositionAndRotation(BayAt, Quaternion.Euler(0, 180, 0));
+            MyCar.Stop();
+            You.Place(bayThing.Stand, 270);
+            Save.carParts = new int[PerfParts.Length];
+            Save.carParts[0] = 2; Save.carParts[4] = 1; Save.carParts[8] = 1;
+            MyCar.Spec = MySpec();
+            OpenPerf();
+            yield return snap("215-performance-shop", 1.2f);
+            Hud.CloseModal();
+
+            // The new driving camera down Main Street.
+            EnterCar();
+            MyCar.transform.SetPositionAndRotation(new Vector3(-28, 0, -62 - Town.Lane), Quaternion.Euler(0, 90, 0));
+            MyCar.Stop();
+            Rig.Snap();
+            Dash.ShotGas = 1; Dash.ShotSteer = 0;
+            yield return snap("216-driving-view", 3.0f);
+
+            // A drift on the highway.
+            Dash.ShotGas = 0;
+            MyCar.transform.SetPositionAndRotation(new Vector3(60, 0, 65.5f), Quaternion.Euler(0, 90, 0));
+            MyCar.Stop();
+            Rig.Snap();
+            Dash.ShotGas = 1; Dash.ShotSteer = 0;
+            yield return new WaitForSeconds(3.2f);
+            Dash.ShotSteer = 0.9f; Dash.ShotDrift = true;
+            yield return snap("217-drift", 1.1f);
+            Dash.ShotDrift = false; Dash.ShotGas = -1; Dash.ShotSteer = 0;
+            ExitCar();
+        }
+    }
+}

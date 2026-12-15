@@ -1,0 +1,310 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// The after-dark side hustle: buy from Vic behind the old shed in Maple Park, meet
+    /// buyers who text you around town, and watch your heat. Too much heat and Maple
+    /// Police bust you: fines, lost stock, and a cop loses their badge.
+    public partial class Life
+    {
+        static readonly (string name, int buy, int sell, string color)[] Goods =
+        {
+            ("Weed", 40, 90, "#5BAA6E"),
+            ("Shrooms", 60, 140, "#C98F5E"),
+            ("Molly", 90, 220, "#8E6CDE"),
+            ("Pills", 70, 170, "#4FA3FF"),
+            ("Cocaine", 180, 420, "#8FA3BF"),
+            ("Heroin", 220, 520, "#B5654A"),
+        };
+        /// Pills, cocaine and heroin open up once you've got a crew.
+        bool GoodLocked(int g) => g >= 3 && DealRank < 1;
+        static readonly Vector3 VicAt = new Vector3(-72f, 0, -101f);
+        static readonly string[] BuyerNames = { "Jax", "Remy", "Kit", "Dee", "Zane", "Lou", "Mags", "Sly", "Bo", "Nico" };
+
+        Avatar vic, buyer;
+        Thing vicThing, buyerThing;
+        GameObject vicSpot;
+        Light vicLamp;
+        int buyerSpot = -1, buyerGood, buyerQty, buyerPay;
+        long buyerUntil;
+        float textClock, textNext = 30;
+        string buyerKey = "buyer";
+        int textCount;
+
+        static bool NightOut(int minute) => minute >= 20 * 60 || minute < 3 * 60;
+
+        void SetUpNight()
+        {
+            ClearTrees(VicAt, 7f);
+            vicSpot = new GameObject("Old shed");
+            vicSpot.transform.SetParent(Town.transform, false);
+            vicSpot.transform.position = VicAt;
+            var brick = Shapes.Mat(Shapes.Hex("#7A4E3A"), 0.15f);
+            var dark = Shapes.Mat(Shapes.Hex("#2C2F36"), 0.3f);
+            Shapes.Box(vicSpot.transform, new Vector3(0, 1.4f, -2.2f), new Vector3(5.0f, 2.8f, 2.4f), brick, "Shed");
+            Shapes.Box(vicSpot.transform, new Vector3(0, 2.9f, -2.2f), new Vector3(5.4f, 0.2f, 2.8f), dark, "Roof");
+            Shapes.Box(vicSpot.transform, new Vector3(1.2f, 1.0f, -0.98f), new Vector3(1.0f, 2.0f, 0.06f), Shapes.Mat(Shapes.Hex("#4A5A3C"), 0.3f), "Door");
+            for (int i = 0; i < 4; i++)
+                Shapes.Box(vicSpot.transform, new Vector3(-1.6f + i * 0.4f, 1.2f + (i % 2) * 0.3f, -0.97f), new Vector3(0.36f, 0.24f, 0.02f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#E86BA0" : "#3FA8A0"), 0.2f), "Graffiti");
+            var bin = Shapes.RoundedBox(vicSpot.transform, new Vector3(-2.9f, 0.6f, -0.4f), new Vector3(1.6f, 1.2f, 1.0f), Shapes.Mat(Shapes.Hex("#2F5E3A"), 0.4f), "Dumpster", false, 0.04f);
+            Shapes.Box(bin.transform, new Vector3(0, 0.52f, 0), new Vector3(1.04f, 0.06f, 1.06f), dark, "Lid");
+            Shapes.Box(vicSpot.transform, new Vector3(2.4f, 1.6f, -0.2f), new Vector3(0.1f, 3.2f, 0.1f), dark, "Lamp post");
+            Shapes.Ball(vicSpot.transform, new Vector3(2.4f, 3.25f, -0.2f), 0.18f, Shapes.Glow(Shapes.Hex("#FFB35A")), "Bulb");
+            vicLamp = new GameObject("Lamp").AddComponent<Light>();
+            vicLamp.transform.SetParent(vicSpot.transform, false);
+            vicLamp.transform.localPosition = new Vector3(2.4f, 3.0f, -0.2f);
+            vicLamp.type = LightType.Point; vicLamp.range = 9; vicLamp.intensity = 1.4f; vicLamp.color = Shapes.Hex("#FFB35A"); vicLamp.shadows = LightShadows.None;
+            Town.Solids.Add(new Rect(VicAt.x - 2.6f, VicAt.z - 3.5f, 5.2f, 2.6f));
+            Town.Solids.Add(new Rect(VicAt.x - 3.7f, VicAt.z - 0.9f, 1.6f, 1.0f));
+
+            vic = Avatar.Spawn(Town.transform, "Casual_Bald", 4, 0, 1, 1, "Vic");
+            vic.transform.position = VicAt + new Vector3(0.2f, 0, 0.1f);
+            vic.transform.rotation = Quaternion.Euler(0, 0, 0);   // back to the shed, facing the path
+            vic.Play("idle", false, true);
+            var col = vic.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
+            vicThing = vic.gameObject.AddComponent<Thing>();
+            vicThing.Id = "vic"; vicThing.Title = "Vic";
+            vicThing.Stand = VicAt + new Vector3(0.2f, 0, 1.4f); vicThing.Face = 180;   // in the open, not against the shed wall
+            vicThing.Add(new Act { Name = "Buy stock", Minutes = 0, Line = "What have you got?", OnDone = l => l.OpenVic() });
+            vicThing.Add(new Act { Name = "Ask Vic for advice", Minutes = 5, Main = Need.Social, Gain = 20, OnDone = l => l.Toast("Vic: \"" + l.VicAdvice() + "\"") });
+            vic.gameObject.SetActive(false);
+            Town.Pins.Add((new Vector2(VicAt.x, VicAt.z), Shapes.Hex("#5E4B8B"), "Old shed"));
+        }
+
+        string VicAdvice() =>
+            Save.heat >= 70 ? "The cops are watching you. Lay low for a few days." :
+            Save.heat >= 40 ? "Don't get greedy. Space out your deals." :
+            Save.dealSales == 0 ? "Buyers text after 8. Meet them, hand it over, walk away. Keep it quiet." :
+            DealRank >= 1 ? "Cocaine and heroin pay the most. They also bring the most heat." : "Molly pays best, but it draws the most heat.";
+
+        void NightTick(float minutes)
+        {
+            bool out_ = NightOut((int)Save.minute);
+            if (vic != null && vic.gameObject.activeSelf != (out_ && Save.dealOn)) vic.gameObject.SetActive(out_ && Save.dealOn);
+            CrewTick(out_);
+            EmpireTick();
+            StashTick();
+            DoorTick(minutes, out_);
+            FlatsTick(out_);
+            ScannerTick();
+            DoorCamTick();
+            if (vicLamp != null) vicLamp.intensity = darkness > 0.3f ? 1.4f + Mathf.Sin(Time.time * 23) * 0.25f * (UnityEngine.Random.value > 0.92f ? 1 : 0) : 0;
+            if (!out_ && Save.openShop) { Save.openShop = false; Toast("Shop's closed for the night."); }
+            if (!Save.dealOn) return;
+            if (buyer != null && (Now > buyerUntil || !out_))
+            {
+                Toast(BuyerNames[buyerSpot % BuyerNames.Length] + " stopped waiting and left.");
+                ClearBuyer();
+            }
+            if (buyer != null && !buyerGreeted && (buyer.transform.position - You.transform.position).magnitude < 4) { buyerGreeted = true; NpcLine(buyer, Lines.BuyerHello()); }
+            if (buyer != null || !out_ || Stock() == 0 || Inside) return;
+            buyerGreeted = false;
+            textClock += Time.deltaTime;   // seconds of play (fast-forward speeds it up)
+            if (textClock < textNext) return;
+            textClock = 0;
+            textNext = Save.openShop ? UnityEngine.Random.Range(18f, 40f) : UnityEngine.Random.Range(70f, 150f);
+            NewBuyer();
+        }
+
+        bool buyerGreeted;
+
+        int Stock() { int n = 0; foreach (var s in Save.dealStock) n += s; return n; }
+
+        void NewBuyer()
+        {
+            if (PartnerAround) return;   // texts wait until you're on your own
+            var have = new List<int>();
+            for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) have.Add(g);
+            buyerGood = have[UnityEngine.Random.Range(0, have.Count)];
+            buyerQty = Mathf.Min(Save.dealStock[buyerGood], UnityEngine.Random.Range(1, 4));
+            buyerPay = buyerQty * Mathf.RoundToInt(Goods[buyerGood].sell * UnityEngine.Random.Range(0.9f, 1.15f));
+            buyerSpot = UnityEngine.Random.Range(0, RideSpots.Length);
+            string who = BuyerNames[UnityEngine.Random.Range(0, BuyerNames.Length)];
+            var at = RideSpots[buyerSpot].at;
+            buyer = Avatar.Spawn(Town.transform, Avatar.Bodies[UnityEngine.Random.Range(0, Avatar.Bodies.Length)].model, UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 8), 1, 0, who);
+            buyer.transform.position = at;
+            buyer.transform.rotation = Quaternion.Euler(0, 270, 0);
+            buyer.Play("idle", false, true);
+            var col = buyer.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
+            buyerThing = buyer.gameObject.AddComponent<Thing>();
+            buyerThing.Id = "buyer"; buyerThing.Title = who;
+            buyerThing.Stand = at + new Vector3(1.0f, 0, 0); buyerThing.Face = 270;
+            buyerThing.Add(new Act { Name = "Make the deal · $" + buyerPay + " · " + Mathf.RoundToInt(BustRisk() * 100) + "% risk", Minutes = 3, Anim = "pickup", Loop = false, Line = "Here you go.", OnDone = l => l.MakeDeal() });
+            buyerThing.Add(new Act { Name = "Walk away", Minutes = 1, OnDone = l => { l.Toast(who + ": \"Whatever.\""); l.ClearBuyer(); } });
+            buyerUntil = Now + 90;
+            ShowNightGoal(at);
+            Buzz();
+            Sfx("ui_confirmation_002", 0.4f);
+            string place = RideSpots[buyerSpot].name;
+            buyerKey = "buyer" + (++textCount);
+            var me = buyer;
+            Notify(buyerKey, who, "\"" + buyerQty + " " + Goods[buyerGood].name.ToLower() + "? Meet me at " + place + ".\"  $" + buyerPay, "Take me there", () => SetWaypoint(at, who + " at " + place), 5, () => buyer != null && buyer == me, ClearBuyer);
+            SetAlt(buyerKey, "Come over", () => InviteBuyer(who));
+        }
+
+        void ShowNightGoal(Vector3? at)
+        {
+            if (rideStage >= 2) return;    // a Hopp ride has the marker
+            beacon.SetActive(at != null);
+            if (at != null) beacon.transform.position = at.Value;
+            Dash.SetTarget(at, Shapes.Hex("#B98CFF"));
+        }
+
+        void ClearBuyer()
+        {
+            if (buyer != null) Destroy(buyer.gameObject);
+            buyer = null; buyerThing = null;
+            ShowNightGoal(null);
+            HideNotice(buyerKey);
+        }
+
+        void MakeDeal()
+        {
+            if (Save.dealStock[buyerGood] < buyerQty) { Toast("You don't have enough left.", true); ClearBuyer(); return; }
+            Save.dealStock[buyerGood] -= buyerQty;
+            float risk = BustRisk();
+            if (UnityEngine.Random.value < risk) { ClearBuyer(); Busted(); return; }
+            Save.heat = Mathf.Min(100, Save.heat + 6 + buyerGood * 3 + buyerQty + (Save.openShop ? 3 : 0));
+            Save.dealSales += buyerQty;
+            Save.lastDealDay = Save.day;
+            DirtyEarn(buyerPay);
+            NpcLine(buyer, Lines.BuyerThanks());
+            Toast("Deal done. +$" + buyerPay + " dirty cash   Heat " + Mathf.RoundToInt(Save.heat) + "/100", Save.heat >= 60);
+            if (Save.heat >= 60) Hud.Say("I should lay low for a while...", Hud.Coral, 4);
+            ClearBuyer();
+        }
+
+        /// The police show up for real: officers come running from close by and you're wanted.
+        /// Run and break their line of sight to get away, duck inside, ditch the stash, or
+        /// get cuffed. Nothing happens to you until they actually catch you.
+        /// Tonight's night (a night runs 8 PM to 3 AM, so after midnight it's still yesterday's).
+        int NightId => Save.minute < 3 * 60 ? Save.day - 1 : Save.day;
+        bool Grace => Save.graceNight == NightId;
+
+        /// The chance a street deal turns into a bust right now. Shown before every deal.
+        float BustRisk() => Grace ? 0 : GearRisk((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0) + (InFlats ? 0.08f : 0));
+
+        void Busted()
+        {
+            Save.busts++;
+            // One bust a night: the cops have their hands full until tomorrow, and the heat cools.
+            Save.graceNight = NightId;
+            Save.heat = Mathf.Min(Save.heat, 30);
+            Save.wanted = Mathf.Max(Save.wanted, 1);
+            lostFor = 0;
+            copClock = 3.5f;
+            var me = You.transform.position;
+            int made = 0;
+            for (int tries = 0; tries < 30 && made < 2; tries++)
+            {
+                var spot = me + Quaternion.Euler(0, UnityEngine.Random.Range(0, 360f), 0) * Vector3.forward * UnityEngine.Random.Range(7f, 11f);
+                if (!Town.Walkable(spot) || !Town.World.Contains(new Vector2(spot.x, spot.z))) continue;
+                SpawnFoe(1, spot, 0, 65, false);
+                made++;
+            }
+            Sfx("ui_error_004", 0.8f);
+            Buzz();
+            string copLine = Lines.Cop();
+            Hud.Say("\"" + copLine + "\"", Hud.Coral, 3);
+            Voice.Say(copLine, false, 3, 0.85f, 1.05f, 1f, true);
+            Toast("Cops! RUN and break their line of sight, or duck inside somewhere. Tap yourself to ditch the stash. If they grab you, you're cuffed.", true);
+        }
+
+        void NightNewDay()
+        {
+            Save.heat = Mathf.Max(0, Save.heat - 12);
+            Save.homeHeat = Mathf.Max(0, Save.homeHeat - 15);
+            CrewNewDay();
+            EmpireNewDay();
+        }
+
+        void OpenVic()
+        {
+            Hud.OpenModal("Vic", new Vector2(1340, 620), out var body);
+            var head = Ui.Label("Head", body, "\"Cash only. Don't make me regret this.\"   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100   ·   Dirty cash $" + Save.dirty.ToString("N0"), 23, Hud.Gold, true, TextAnchor.UpperLeft);
+            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1000, 32));
+            for (int g = 0; g < Goods.Length; g++)
+            {
+                var (name, buy, sell, color) = Goods[g];
+                float w = (1290 - 14 * (Goods.Length - 1)) / (float)Goods.Length, x = g * (w + 14);
+                bool locked = GoodLocked(g);
+                var card = Hud.Card(name, body, new Color(1, 1, 1, 0.07f));
+                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, -48), new Vector2(w, 420));
+                var band = Ui.Panel("Band", card.transform, Shapes.Hex(color), false, 1.6f);
+                Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(w - 24, 90));
+                var title = Ui.Label("Name", band.transform, name, 30, Color.white, true);
+                Ui.Stretch(title.rectTransform);
+                var info = Ui.Label("Info", card.transform, locked ? "Vic: \"Move " + CrewAt + " bags and I'll open up the good stuff.\"" : "$" + buy + " a bag\nSells ~$" + sell + "\nYou have " + Save.dealStock[g] + (g == 5 ? "\nMost heat" : g == 4 ? "\nHigh heat" : g == 2 ? "\nGood money" : g == 0 ? "\nLeast heat" : g == 3 ? "\nSteady buyers" : ""), 22, Hud.Muted, false, TextAnchor.UpperLeft);
+                Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -120), new Vector2(w - 30, 150));
+                int k = g;
+                foreach (var (qty, y) in new[] { (10, 88), (50, 16) })   // stock up for the runners: same price a bag
+                {
+                    int cost = Mathf.RoundToInt(buy * qty * (Save.stash ? 0.7f : 1f));
+                    bool ok = !locked && Save.money + Save.dirty >= cost;
+                    var b = Hud.Pill(card.transform, "Buy " + qty + " · $" + cost, ok ? (qty == 10 ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == 10 ? Hud.Ink : ok ? Color.white : Hud.Muted, 22, () =>
+                    {
+                        if (!ok) { Sfx("ui_error_004", 0.4f); return; }
+                        PayMixed(cost);
+                        Save.dealStock[k] += qty;
+                        Hud.CloseModal(); OpenVic();
+                    });
+                    Ui.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, y), new Vector2(w - 28, 60));
+                }
+            }
+            var note = Ui.Label("Note", body, "Buyers text you between 8 PM and 3 AM. Heat drops a little every day.", 20, Hud.Muted, false, TextAnchor.UpperLeft);
+            Ui.Place(note.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 10), new Vector2(1000, 30));
+        }
+
+        void NightCard(RectTransform body)
+        {
+            string lines = !Save.dealOn
+                ? "Risky money after dark. Buy from Vic behind the old shed in Maple Park, then meet buyers who text you. The more you deal, the more heat you draw from Maple Police."
+                : RankNames[DealRank] + "  ·  " + StockLine() + "\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  heat " + Mathf.RoundToInt(Save.heat) + "/100  ·  " + Save.dealSales + " sold" + (Save.busts > 0 ? "  ·  busted " + Save.busts + "x" : "") + "\nVic is out 8 PM to 3 AM. Maple Outfitters is open to you.";
+            var buttons = new List<(string, bool, Action)>();
+            if (!Save.dealOn) buttons.Add(("Get Vic's number", true, () => { Save.dealOn = true; Hud.CloseModal(); Toast("Vic: \"Old shed, south end of the park. After 8. And tell Dusty at Maple Outfitters I sent you. You'll want protection.\""); }));
+            else
+            {
+                buttons.Add(("Walk to Vic", true, () => { Hud.CloseModal(); GoTo(vicThing, "Buy stock"); }));
+                buttons.Add(("Delete Vic's number", true, () => { Save.dealOn = false; ClearBuyer(); Hud.CloseModal(); Toast("You're out of that game."); }));
+            }
+            HustleCard(body, 0, "After dark", "lights", "#5E4B8B", lines, buttons);
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator NightShots(Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.day = 3; Save.minute = 22 * 60;
+            Save.money = 30000; Save.dealOn = true; Save.heat = 20;
+            NightTick(0);
+            You.Place(vicThing.Stand, 180);
+            Cam(VicAt + new Vector3(0, 1, -1), 200, 24, 8f);
+            yield return snap("76-vic", 3f);
+            OpenVic();
+            yield return snap("77-vic-stock", 1.2f);
+            Hud.CloseModal();
+            Save.dealStock = new[] { 3, 2, 1, 0, 0, 0 };
+            NewBuyer();
+            var at = RideSpots[buyerSpot].at;
+            You.Place(buyerThing.Stand, 270);
+            Cam(at + Vector3.up, 160, 26, 8f);
+            yield return snap("78-buyer", 2.5f);
+            ClearBuyer();
+            Busted();
+            Cam(You.transform.position + Vector3.up, 160, 34, 14f);
+            yield return snap("79-busted", 2.5f);
+            Hud.CloseModal();
+            Save.wanted = 0;
+            Save.dealOn = false; Save.busts = 0; Save.heat = 0; Save.billsDue = 0; Save.career = "";
+            NightTick(0);
+        }
+    }
+}

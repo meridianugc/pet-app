@@ -1,0 +1,457 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+namespace PocketPet
+{
+    /// A rigged, animated person from the character pack: loads the model, dresses it in
+    /// chosen colors and blends its clips (idle, walk, run, sit, pick up, cheer...).
+    public class Avatar : MonoBehaviour
+    {
+        public Transform Body { get; private set; }
+        public Transform Hand { get; private set; }
+        public float Height = 1.75f;
+        public string Model = "";
+        public bool Female => Model.Contains("Female");
+        PlayableGraph graph;
+        AnimationMixerPlayable mixer;
+        readonly Dictionary<string, int> slots = new Dictionary<string, int>();
+        readonly List<AnimationClipPlayable> playables = new List<AnimationClipPlayable>();
+        string current = "";
+        bool loopOnce;
+
+        public static readonly string[] Clips = { "idle", "walk", "run", "sitdown", "standup", "pickup", "victory", "punch", "walk_carry", "defeat", "jump", "death", "recievehit", "shoot_onehanded", "roll" };
+
+        public static readonly string[] SkinTones = { "#F7D7BC", "#EBC09A", "#CF9A6E", "#A8714B", "#7A4E33", "#5A3826" };
+        public static readonly string[] HairColors = { "#1F1A17", "#4A2F1F", "#8A5A2E", "#D9B472", "#B54A2C", "#9C9C9C", "#E8E1D5", "#3D3F7A" };
+        public static readonly string[] TopColors = { "#E8E4DC", "#2F3542", "#4F7CC7", "#D9534F", "#5BAA6E", "#F2C14E", "#8E6CDE", "#F28AB2", "#3FA8A0", "#C98F5E", "#1E5F74", "#B5B9C2" };
+        public static readonly string[] BottomColors = { "#2D3A52", "#3B3B3F", "#6B5B4B", "#4E6E9E", "#C9B79C", "#7A2E3A", "#2F4F3A", "#E8E4DC" };
+        public static readonly (string model, string label)[] Bodies =
+        {
+            ("Casual2_Female", "Casual"), ("Casual2_Male", "Casual"), ("Casual3_Female", "Sporty"), ("Casual3_Male", "Sporty"),
+            ("Casual_Male", "Laid-back"), ("Suit_Female", "Sharp"), ("Suit_Male", "Sharp"), ("OldClassy_Female", "Classic"),
+            ("Worker_Female", "Handy"), ("Casual_Bald", "Bold"), ("Chef_Female", "Foodie"), ("Doctor_Female_Young", "Smart"),
+        };
+
+        public static Avatar Spawn(Transform parent, string model, int skin, int hair, int top, int bottom, string name = "Person", int under = -1, int socks = -1, int shoes = -1)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var a = go.AddComponent<Avatar>();
+            a.Rebuild(model, skin, hair, top, bottom, under, socks, shoes);
+            return a;
+        }
+
+        public void Rebuild(string model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
+        {
+            if (graph.IsValid()) graph.Destroy();
+            slots.Clear(); playables.Clear(); current = "";
+            Model = model;
+            if (Body != null) Destroy(Body.gameObject);
+            Body = new GameObject("Body").transform;
+            Body.SetParent(transform, false);
+            var prefab = Resources.Load<GameObject>("Packs/People/" + model);
+            if (prefab == null)
+            {
+                Shapes.Pill(Body, new Vector3(0, 0.9f, 0), new Vector3(0.45f, 0.9f, 0.45f), Shapes.Mat(Shapes.Hex(TopColors[top % TopColors.Length])), "Stand-in");
+                Hand = Body;
+                return;
+            }
+            var m = Instantiate(prefab, Body);
+            m.name = model;
+            Catalog.Fit(Body, m.transform, new Vector3(1.2f, Height, 1.2f), true);
+            Dress(m, skin, hair, top, bottom, under, socks, shoes);
+            Hand = FindHand(m.transform) ?? Body;
+            SetUpAnimation(m, model);
+        }
+
+        static Transform FindHand(Transform root)
+        {
+            Transform best = null;
+            foreach (var t in root.GetComponentsInChildren<Transform>())
+            {
+                string n = t.name.ToLowerInvariant();
+                bool right = n.EndsWith(".r") || n.EndsWith("_r") || n.Contains("right");
+                if ((n.Contains("hand") || n.Contains("palm") || n.Contains("wrist") || n.StartsWith("fist")) && right && !n.Contains("thumb") && !n.Contains("index") && !n.Contains("finger"))
+                {
+                    if (best == null || n.StartsWith("fist") || n.StartsWith("hand")) best = t;
+                }
+            }
+            return best;
+        }
+
+        public static readonly string[] ShoeColors = { "#2B2A30", "#F2F0EA", "#7A4E33", "#C9B79C", "#D9534F", "#4F7CC7", "#5BAA6E", "#8E6CDE", "#F2C14E", "#F28AB2" };
+        public static readonly string[] SockColors = { "#F2F0EA", "#2B2A30", "#B5B9C2", "#D9534F", "#F2C14E", "#4F7CC7", "#5BAA6E", "#F28AB2", "#8E6CDE", "#3FA8A0" };
+
+        /// The parts of an outfit the player can color on their own.
+        enum Zone { Skin, Hair, Face, Top, Under, Pants, Socks, Shoes, Accent, Light }
+
+        // Each model's meshes, re-cut so every outfit piece is its own submesh. Built once per model.
+        static readonly Dictionary<string, List<(Mesh mesh, Zone[] zones)>> cuts = new Dictionary<string, List<(Mesh, Zone[])>>();
+
+        public static void Dress(GameObject model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
+        {
+            var colors = new Dictionary<Zone, (string hex, float smooth)>
+            {
+                [Zone.Skin] = (SkinTones[Mathf.Abs(skin) % SkinTones.Length], 0.25f),
+                [Zone.Hair] = (HairColors[Mathf.Abs(hair) % HairColors.Length], 0.4f),
+                [Zone.Face] = ("#241C1A", 0.25f),
+                [Zone.Top] = (TopColors[Mathf.Abs(top) % TopColors.Length], 0.2f),
+                [Zone.Under] = (under >= 0 ? TopColors[under % TopColors.Length] : "#F2F0EA", 0.2f),
+                [Zone.Pants] = (BottomColors[Mathf.Abs(bottom) % BottomColors.Length], 0.2f),
+                [Zone.Socks] = (socks >= 0 ? SockColors[socks % SockColors.Length] : "#F2F0EA", 0.15f),
+                [Zone.Shoes] = (shoes >= 0 ? ShoeColors[shoes % ShoeColors.Length] : ShoeColors[(Mathf.Abs(top) + Mathf.Abs(bottom)) % 3], 0.35f),
+                [Zone.Accent] = ("#5A3E2B", 0.3f),
+                [Zone.Light] = ("#F2F0EA", 0.25f),
+            };
+            var mats = new Dictionary<Zone, Material>();
+            Material Get(Zone z)
+            {
+                if (!mats.TryGetValue(z, out var m)) { var c = colors[z]; m = Shapes.Mat(Shapes.Hex(c.hex), c.smooth); mats[z] = m; }
+                return m;
+            }
+            var renderers = Parts(model);
+            var cut = Cut(model.name, renderers);
+            for (int i = 0; i < renderers.Count; i++)
+            {
+                var r = renderers[i].r;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (cut == null || i >= cut.Count || cut[i].mesh == null) { DressByName(r, colors, Get); continue; }
+                if (r is SkinnedMeshRenderer smr) smr.sharedMesh = cut[i].mesh;
+                else r.GetComponent<MeshFilter>().sharedMesh = cut[i].mesh;
+                var list = new Material[cut[i].zones.Length];
+                for (int k = 0; k < list.Length; k++) list[k] = Get(cut[i].zones[k]);
+                r.sharedMaterials = list;
+            }
+        }
+
+        static List<(Renderer r, Mesh mesh)> Parts(GameObject model)
+        {
+            var list = new List<(Renderer, Mesh)>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                Mesh m = r is SkinnedMeshRenderer smr ? smr.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                list.Add((r, m));
+            }
+            return list;
+        }
+
+        static Zone NameZone(string n, out bool cloth)
+        {
+            string l = n.Replace(" (Instance)", "").ToLowerInvariant();
+            cloth = false;
+            if (l.Contains("skin")) return Zone.Skin;
+            if (l.Contains("hair") || l.Contains("beard") || l.Contains("brow") || l.Contains("mustache")) return Zone.Hair;
+            if (l.Contains("eye") || l.Contains("face") || l.Contains("pupil")) return Zone.Face;
+            if (l.Contains("belt") || l.Contains("gold") || l.Contains("button") || l.Contains("band") || l.Contains("detail") || l.Contains("hat") || l.Contains("brown")) return Zone.Accent;
+            cloth = true;
+            if (l.Contains("pant") || l.Contains("jean") || l.Contains("skirt") || l.Contains("trouser") || l.Contains("short") || l.Contains("leg")) return Zone.Pants;
+            if (l.Contains("vest") || l.Contains("jacket") || l.Contains("coat") || l.Contains("sweater") || l.Contains("hoodie")) return Zone.Top;
+            if (l.Contains("shirt")) return Zone.Under;   // a shirt: the top itself unless something is worn over it
+            return Zone.Light;                            // unnamed cloth ("Main", "Clothes", "Black"): decided by height
+        }
+
+        /// Cuts a model's meshes into outfit pieces by where each triangle sits on the body:
+        /// shoes at the feet, a band of sock above them, pants up to the hips, the top above,
+        /// and the shirt showing at the collar and cuffs (or under a vest or jacket).
+        static List<(Mesh mesh, Zone[] zones)> Cut(string name, List<(Renderer r, Mesh mesh)> parts)
+        {
+            if (cuts.TryGetValue(name, out var done)) return done;
+            List<(Mesh, Zone[])> result = null;
+            try
+            {
+                // Every vertex in world space, at the rest pose the model loads in.
+                var world = new List<Vector3[]>();
+                float minY = float.MaxValue, maxY = float.MinValue;
+                Vector3 sum = Vector3.zero; int count = 0;
+                bool hasOuter = false;
+                foreach (var (r, mesh) in parts)
+                {
+                    if (mesh == null || !mesh.isReadable) { world.Add(null); continue; }
+                    Vector3[] v;
+                    if (r is SkinnedMeshRenderer smr)
+                    {
+                        var baked = new Mesh();
+                        smr.BakeMesh(baked, true);
+                        v = baked.vertices;
+                        Object.Destroy(baked);
+                        var m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                        for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+                    }
+                    else
+                    {
+                        v = mesh.vertices;
+                        var m = r.transform.localToWorldMatrix;
+                        for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+                    }
+                    world.Add(v);
+                    foreach (var p in v) { minY = Mathf.Min(minY, p.y); maxY = Mathf.Max(maxY, p.y); sum += p; count++; }
+                    foreach (var mat in r.sharedMaterials) if (mat != null) { var l = mat.name.ToLowerInvariant(); if (l.Contains("vest") || l.Contains("jacket") || l.Contains("coat") || l.Contains("sweater") || l.Contains("hoodie")) hasOuter = true; }
+                }
+                if (count == 0) { cuts[name] = null; return null; }
+                float H = Mathf.Max(0.01f, maxY - minY);
+                Vector3 center = sum / count;
+                const float ShoeTop = 0.045f, SockTop = 0.072f, Hip = 0.45f;
+
+                result = new List<(Mesh, Zone[])>();
+                for (int ri = 0; ri < parts.Count; ri++)
+                {
+                    var (r, mesh) = parts[ri];
+                    var v = world[ri];
+                    if (v == null) { result.Add((null, null)); continue; }
+                    var mats = r.sharedMaterials;
+                    var tris = new Dictionary<Zone, List<int>>();
+                    void Put(Zone z, int a, int b, int c) { if (!tris.TryGetValue(z, out var t)) tris[z] = t = new List<int>(); t.Add(a); t.Add(b); t.Add(c); }
+                    for (int sm = 0; sm < mesh.subMeshCount; sm++)
+                    {
+                        string mn = sm < mats.Length && mats[sm] != null ? mats[sm].name : "";
+                        var baseZone = NameZone(mn, out bool cloth);
+                        var t = mesh.GetTriangles(sm);
+                        // How high and how far out this piece's upper-body triangles reach (for collar and cuffs).
+                        float topH = 0, reach = 0;
+                        if (cloth)
+                            for (int i = 0; i < t.Length; i += 3)
+                            {
+                                var c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3;
+                                float h = (c.y - minY) / H;
+                                if (h < Hip) continue;
+                                topH = Mathf.Max(topH, h);
+                                reach = Mathf.Max(reach, new Vector2(c.x - center.x, c.z - center.z).magnitude);
+                            }
+                        for (int i = 0; i < t.Length; i += 3)
+                        {
+                            var c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3;
+                            float h = (c.y - minY) / H;
+                            Zone z = baseZone;
+                            if (baseZone == Zone.Skin && h < ShoeTop) z = Zone.Shoes;     // bare feet get shoes
+                            else if (baseZone == Zone.Skin && h < SockTop) z = Zone.Socks;
+                            else if (baseZone == Zone.Skin || baseZone == Zone.Hair || baseZone == Zone.Face) z = baseZone;
+                            else if (h < ShoeTop) z = Zone.Shoes;
+                            else if (baseZone == Zone.Accent) z = h < SockTop ? Zone.Socks : Zone.Accent;
+                            else if (h < SockTop) z = Zone.Socks;
+                            else if (baseZone == Zone.Pants) z = Zone.Pants;
+                            else if (baseZone == Zone.Light && h < Hip) z = Zone.Pants;
+                            else if (h < Hip && baseZone != Zone.Under && baseZone != Zone.Top) z = Zone.Pants;
+                            else if (baseZone == Zone.Under && hasOuter) z = Zone.Under;
+                            else
+                            {
+                                float out_ = new Vector2(c.x - center.x, c.z - center.z).magnitude;
+                                bool collar = h > topH - 0.022f;
+                                bool cuff = reach > 0.2f * H && out_ > reach - 0.035f * H;
+                                z = collar || cuff ? Zone.Under : Zone.Top;
+                            }
+                            Put(z, t[i], t[i + 1], t[i + 2]);
+                        }
+                    }
+                    var cut = Object.Instantiate(mesh);
+                    cut.name = mesh.name + " (outfit)";
+                    var zones = new List<Zone>(tris.Keys);
+                    zones.Sort();
+                    cut.subMeshCount = zones.Count;
+                    for (int k = 0; k < zones.Count; k++) cut.SetTriangles(tris[zones[k]], k, true);
+                    cut.UploadMeshData(false);
+                    result.Add((cut, zones.ToArray()));
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("Outfit cut failed for " + name + ": " + e.Message);
+                result = null;
+            }
+            cuts[name] = result;
+            return result;
+        }
+
+        /// Fallback when a mesh can't be read: color each material by its name.
+        static void DressByName(Renderer r, Dictionary<Zone, (string hex, float smooth)> colors, System.Func<Zone, Material> get)
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                var z = NameZone(mats[i].name, out bool cloth);
+                if (z == Zone.Under || z == Zone.Light) z = Zone.Top;
+                mats[i] = get(z);
+            }
+            r.sharedMaterials = mats;
+        }
+
+        void SetUpAnimation(GameObject model, string name)
+        {
+            var animator = model.GetComponentInChildren<Animator>();
+            if (animator == null) animator = model.AddComponent<Animator>();
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var clips = Resources.LoadAll<AnimationClip>("Packs/People/" + name);
+            if (clips.Length == 0) return;
+            graph = PlayableGraph.Create("Avatar " + name);
+            graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            var output = AnimationPlayableOutput.Create(graph, "Avatar", animator);
+            mixer = AnimationMixerPlayable.Create(graph, Clips.Length);
+            output.SetSourcePlayable(mixer);
+            for (int i = 0; i < Clips.Length; i++)
+            {
+                AnimationClip found = null;
+                foreach (var c in clips)
+                {
+                    string n = c.name.ToLowerInvariant();
+                    if (n == Clips[i] || n.EndsWith("|" + Clips[i])) { found = c; break; }
+                }
+                if (found == null && i == 0) { graph.Destroy(); return; }
+                var p = AnimationClipPlayable.Create(graph, found ?? clips[0]);
+                p.SetApplyFootIK(false);
+                graph.Connect(p, 0, mixer, i);
+                playables.Add(p);
+                slots[Clips[i]] = i;
+            }
+            mixer.SetInputWeight(0, 1);
+            current = "idle";
+            head = neck = null;
+            foreach (var b in model.GetComponentsInChildren<Transform>())
+            {
+                if (b.name == "Head") head = b;
+                else if (b.name == "Neck") neck = b;
+            }
+            personalRate = UnityEngine.Random.Range(0.9f, 1.1f);
+            var first = playables[0];
+            first.SetTime(UnityEngine.Random.value * Mathf.Max(0.1f, first.GetAnimationClip().length));
+            first.SetSpeed(personalRate);
+            lastPos = transform.position;
+            graph.Play();
+        }
+
+        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+
+        /// Plays a clip. Once-clips (sit, pick up, cheer) restart if loop is set.
+        public void Play(string clip, bool restart = false, bool loop = false)
+        {
+            if (!graph.IsValid()) return;
+            if (!slots.ContainsKey(clip)) clip = "idle";
+            if (clip == current && !restart) return;
+            current = clip;
+            loopOnce = loop;
+            var p = playables[slots[clip]];
+            if (clip == "idle")
+            {
+                // Everyone idles on their own beat, so a crowd never breathes in sync.
+                p.SetTime(UnityEngine.Random.value * Mathf.Max(0.1f, p.GetAnimationClip().length));
+                p.SetSpeed(personalRate);
+            }
+            else { p.SetTime(0); p.SetSpeed(1); }
+        }
+
+        public string Current => current;
+
+        /// Speeds the current clip up or down (walk cycles match how fast you move).
+        public void SetRate(float rate)
+        {
+            if (!graph.IsValid() || !slots.TryGetValue(current, out var i)) return;
+            var p = playables[i];
+            if (p.GetSpeed() != 0) p.SetSpeed(rate);
+            rateFrame = Time.frameCount;
+        }
+        public float Fade = 8;
+
+        /// Holds a clip on its last frame (for sitting).
+        public void Freeze(string clip)
+        {
+            if (!graph.IsValid() || !slots.ContainsKey(clip)) return;
+            var p = playables[slots[clip]];
+            p.SetTime(p.GetAnimationClip().length - 0.02f);
+            p.SetSpeed(0);
+            current = clip;
+        }
+
+        void Update()
+        {
+            if (!graph.IsValid()) return;
+            if (slots.TryGetValue(current, out var idx))
+            {
+                var p = playables[idx];
+                var clip = p.GetAnimationClip();
+                if (loopOnce && clip != null && !clip.isLooping && p.GetTime() > clip.length) p.SetTime(0);
+            }
+            for (int i = 0; i < playables.Count; i++)
+            {
+                float w = slots.TryGetValue(current, out var c) && c == i ? 1 : 0;
+                mixer.SetInputWeight(i, Mathf.MoveTowards(mixer.GetInputWeight(i), w, Time.deltaTime * Fade));
+            }
+            // Measure how fast this person really moves, and match the stride to it, so feet
+            // never slide or moonwalk (unless the owner already set the rate this frame).
+            float dt = Time.deltaTime;
+            if (dt > 0)
+            {
+                var d = transform.position - lastPos; d.y = 0;
+                float v = d.magnitude / dt;
+                if (v > 12) v = measured;   // a teleport, not a step
+                measured = Mathf.Lerp(measured, v, 1 - Mathf.Exp(-dt * 10));
+            }
+            lastPos = transform.position;
+            if (rateFrame < Time.frameCount - 1 && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
+            {
+                var mp = playables[mi];
+                float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / 1.7f, 0.62f, 1.3f);
+                if (measured < 0.05f) rate = 0.8f;
+                if (mp.GetSpeed() != 0) mp.SetSpeed(rate);
+            }
+        }
+
+        // ---------- Natural motion: eyes and head ----------
+
+        /// The player, so people nearby turn their heads to look at you.
+        public static Transform Player;
+        /// Someone to look at on purpose (talking, a deal). Overrides the glances.
+        public Vector3? LookAt;
+        public bool AutoLook = true;
+        public bool Moving => measured > 0.3f;
+        Transform head, neck;
+        Vector3 lastPos;
+        float measured, personalRate = 1, glanceClock, glanceYaw, glancePitch;
+        int rateFrame = -10;
+        Quaternion lookOffset = Quaternion.identity;
+
+        void LateUpdate()
+        {
+            if (head == null || Body == null) return;
+            float dt = Time.deltaTime;
+            bool upright = Body.localRotation == Quaternion.identity;
+            bool calm = current == "idle" || current == "walk" || current == "walk_carry" || current == "run" || current == "sitdown" || current == "pickup";
+            Vector3? target = LookAt;
+            if (target == null && AutoLook && Player != null && Player.gameObject.activeInHierarchy && !transform.IsChildOf(Player) && !Player.IsChildOf(transform))
+            {
+                var d = Player.position - transform.position; d.y = 0;
+                if (d.magnitude < 4.5f && Vector3.Angle(transform.forward, d) < 100) target = Player.position + Vector3.up * 1.5f;
+            }
+            float yaw = 0, pitch = 0, w = 0;
+            if (target.HasValue)
+            {
+                var local = Quaternion.Inverse(transform.rotation) * (target.Value - head.position);
+                yaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+                pitch = -Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg;
+                w = Mathf.Abs(yaw) > 115 ? 0 : 1;
+            }
+            else
+            {
+                // Idle glances: look around now and then, like a person waiting.
+                glanceClock -= dt;
+                if (glanceClock <= 0)
+                {
+                    glanceClock = UnityEngine.Random.Range(2.2f, 6.5f);
+                    bool look = UnityEngine.Random.value < 0.55f;
+                    glanceYaw = look ? UnityEngine.Random.Range(-50f, 50f) : 0;
+                    glancePitch = look ? UnityEngine.Random.Range(-8f, 14f) : 0;
+                }
+                yaw = glanceYaw; pitch = glancePitch;
+                w = Moving ? 0.45f : 0.85f;
+            }
+            if (!calm || !upright) w = 0;
+            yaw = Mathf.Clamp(yaw, -70, 70); pitch = Mathf.Clamp(pitch, -25, 28);
+            var want = Quaternion.Euler(pitch * w, yaw * w, 0);
+            lookOffset = Quaternion.Slerp(lookOffset, want, 1 - Mathf.Exp(-dt * 4.5f));
+            var world = transform.rotation * lookOffset * Quaternion.Inverse(transform.rotation);
+            if (neck != null) neck.rotation = Quaternion.Slerp(Quaternion.identity, world, 0.4f) * neck.rotation;
+            head.rotation = Quaternion.Slerp(Quaternion.identity, world, neck != null ? 0.6f : 1f) * head.rotation;
+        }
+    }
+}
