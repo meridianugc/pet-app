@@ -85,7 +85,7 @@ namespace PocketPet
                 carThing.Add(new Act { Name = "Open your gift", Minutes = 4, Anim = "pickup", Loop = false, Line = "A bow? For me?", OnDone = l => l.ClaimCar() });
                 return;
             }
-            carThing.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", OnDone = l => { if (l.Save.carBelow) l.StartCoroutine(l.LiftUp(true)); else l.EnterCar(); } });
+            carThing.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", Blocked = s => s.repo ? "Repossessed. Pay your bills to get it back" : null, OnDone = l => { if (l.Save.carBelow) l.StartCoroutine(l.LiftUp(true)); else l.EnterCar(); } });
             carThing.Add(new Act
             {
                 Name = "Park here every time", Minutes = 0.5f, Anim = "idle",

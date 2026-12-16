@@ -205,7 +205,7 @@ namespace PocketPet
             Ui.Place(note.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -214), new Vector2(920, 40));
 
             int down = Mathf.CeilToInt(total * 0.2f / 10f) * 10;
-            int weekly = Mathf.CeilToInt((total - down) * 1.08f / 10f / 10f) * 10;
+            int weekly = Mathf.CeilToInt((total - down) * LoanRate / 10f / 10f) * 10;
             bool owned = Save.car == index && Save.carClaimed;
             var buttons = new List<(string, bool, Action)>
             {

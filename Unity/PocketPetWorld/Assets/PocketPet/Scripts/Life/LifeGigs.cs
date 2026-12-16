@@ -37,6 +37,7 @@ namespace PocketPet
             GardenNewDay();
             NightNewDay();
             BlogNewDay();
+            BillsNewDay();
         }
 
         // ================= Hopp ride share =================
