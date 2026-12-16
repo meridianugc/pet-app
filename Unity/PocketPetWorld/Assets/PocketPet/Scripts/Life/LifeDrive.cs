@@ -54,6 +54,7 @@ namespace PocketPet
                 var (spot, yaw) = CarHomeSpot(Save.carHome);
                 Save.carX = spot.x; Save.carZ = spot.z; Save.carYaw = yaw; Save.parkedOnStreetAt = -1;
             }
+            if (Save.carBelow && Vault != null) { Save.carX = Vault.VaultSpot.x; Save.carZ = Vault.VaultSpot.z; Save.carYaw = 0; }
             var spec = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             MyCar = Car.Spawn(transform, spec, new Vector3(Save.carX, 0, Save.carZ), Save.carYaw);
             MyCar.Fuel = Save.carFuel;

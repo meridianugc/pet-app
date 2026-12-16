@@ -23,7 +23,7 @@ namespace PocketPet
 
         void SetUpGunRoom()
         {
-            SecretRoom = Workplace.Build(transform, "gunroom", new Vector3(599, 0, 30));   // the tunnel starts at the vault's east wall (x 598)
+            SecretRoom = Workplace.Build(transform, "gunroom", new Vector3(VaultX + 19, 0, 30));   // the tunnel starts at the vault's east wall
             var r = SecretRoom;
             r.Exit.Add(new Act { Name = "Go back to the house", Minutes = 0, OnDone = l => l.StartCoroutine(l.LeaveSecretRoom()) });
 
