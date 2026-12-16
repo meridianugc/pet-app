@@ -650,7 +650,7 @@ namespace PocketPet
             for (int i = 0; i < 2; i++)
             {
                 int s = i;
-                items.Add((DateNames[i], "$" + DateCost[i] + "  ·  Maple Park", Save.money >= DateCost[i], () => PlanDate(t, s)));
+                items.Add((DateNames[i], "$" + DateCost[i] + "  ·  Maple Park", CanBuy(Save, DateCost[i]), () => PlanDate(t, s)));
             }
             Tiles("Date with " + t.P.First, items, 2);
         }
@@ -735,7 +735,7 @@ namespace PocketPet
             var b = t.B; var p = t.P;
             var items = new List<(string, string, bool, Action)>();
             items.Add(("Compliment", "A kind word", true, () => Talk(t, "Compliment", 6, Pick(Compliments), () => Compliment(t))));
-            items.Add(("Give flowers", "$15  ·  Friendship", Save.money >= 15, () => Talk(t, "Give flowers", 6, "These made me think of you.", () => { Bump(t, 8 * Mult(t), b.romance >= 10 ? 5 : 0, "For me? They're beautiful!"); }, 15)));
+            items.Add(("Give flowers", "$15  ·  Friendship", CanBuy(Save, 15), () => Talk(t, "Give flowers", 6, "These made me think of you.", () => { Bump(t, 8 * Mult(t), b.romance >= 10 ? 5 : 0, "For me? They're beautiful!"); }, 15)));
             if (guest == t)
             {
                 items.Add(("Show off Mochi", Array.IndexOf(p.Likes, 2) >= 0 ? p.First + " loves dogs" : "Fun", true, () => Talk(t, "Show off Mochi", 15, "Mochi, show them your trick!", () => { Mochi.Trick(); Save[Need.Fun] += 15; Bump(t, (Array.IndexOf(p.Likes, 2) >= 0 ? 9 : 3) * Mult(t), 0, Array.IndexOf(p.Likes, 2) >= 0 ? "Oh my gosh, I love this dog!" : "Ha, cute."); })));

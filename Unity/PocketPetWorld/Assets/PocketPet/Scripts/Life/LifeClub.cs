@@ -149,7 +149,7 @@ namespace PocketPet
             if (s.wanted > 0) return "Lou: \"Not with the cops on you.\"";
             if (s.clubBan == NightId) return "Lou: \"You're done for tonight.\"";
             if (!s.club && !ClubOpenAt(s.minute)) return "Open 9 PM to 4 AM";
-            if (!s.club && s.money < s.clubCover) return "The cover is $" + s.clubCover;
+            if (!s.club && !CanBuy(s, s.clubCover)) return "The cover is $" + s.clubCover;
             return null;
         }
 
@@ -272,7 +272,7 @@ namespace PocketPet
             bool themeReady = Save.day - Save.clubThemeDay >= 7;
             string theme = ThemeNames[Save.day % ThemeNames.Length];
             night.Add((Save.clubThemeNight == tonight ? theme + " tonight ✓" : themeReady ? "Throw a " + theme + " · $400" : "Next theme night in " + (7 - (Save.day - Save.clubThemeDay)) + " days",
-                themeReady && Save.clubThemeNight != tonight && Save.money >= 400,
+                themeReady && Save.clubThemeNight != tonight && CanBuy(Save, 400),
                 () => { Spend(400, "Theme night"); Save.clubThemeNight = tonight; Save.clubThemeDay = Save.day; Save.clubHype = Mathf.Min(1, Save.clubHype + 0.3f); Hud.CloseModal(); OpenClubOffice(); }));
             RoomCard(body, 0, 3, "Tonight", "lights", "#C13BFF",
                 "Lower cover brings more people, higher cover makes more per head. A headliner pulls +50% (paid from the take). Theme nights pull +60%, once a week. Fridays and Saturdays are busiest.", night);
@@ -287,7 +287,7 @@ namespace PocketPet
                 if (ups.Count >= 2) continue;
                 int k = i;
                 var u = ClubUpgrades[i];
-                ups.Add((u.name + " · $" + u.price.ToString("N0"), Save.money >= u.price, () =>
+                ups.Add((u.name + " · $" + u.price.ToString("N0"), CanBuy(Save, u.price), () =>
                 {
                     Spend(u.price, u.name);
                     if (k == 0) Save.clubSound = true; else if (k == 1) Save.clubLights = true; else if (k == 2) Save.clubVip = true; else Save.clubBar2 = true;
@@ -347,7 +347,7 @@ namespace PocketPet
         string LouLine() =>
             Save.club ? "Line's around the block, boss. Good night for us." :
             !ClubOpen ? "Doors open at nine. Come back looking sharp." :
-            Save.money < Save.clubCover ? "Cover's $" + Save.clubCover + ". Come back when you've got it." :
+            !CanBuy(Save, Save.clubCover) ? "Cover's $" + Save.clubCover + ". Come back when you've got it." :
             new[] { "You're on the list. Twenty at the door.", "Kaia's spinning tonight. It's packed in there.", "Behave and we're friends." }[UnityEngine.Random.Range(0, 3)];
 
         string NikkiLine() =>

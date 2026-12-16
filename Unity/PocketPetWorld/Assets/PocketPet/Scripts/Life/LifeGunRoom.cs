@@ -144,14 +144,14 @@ namespace PocketPet
             Ui.Place((RectTransform)back.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(160, 46));
             var buttons = new List<(string, bool, Action)>();
             if (Save.gunRoom) buttons.Add(("Go to the room", true, () => { Hud.CloseModal(); StartCoroutine(EnterSecretRoom()); }));
-            else buttons.Add((Save.money >= SecretRoomPrice ? "Build it · $" + SecretRoomPrice.ToString("N0") : "Needs $" + SecretRoomPrice.ToString("N0"), Save.money >= SecretRoomPrice, () => { Hud.CloseModal(); BuySecretRoom(); }));
+            else buttons.Add((CanBuy(Save, SecretRoomPrice) ? "Build it · $" + SecretRoomPrice.ToString("N0") : "Needs $" + SecretRoomPrice.ToString("N0"), CanBuy(Save, SecretRoomPrice), () => { Hud.CloseModal(); BuySecretRoom(); }));
             RoomCard(body, 0, 1, Save.gunRoom ? "Secret room ✓" : "Secret room", "stash", "#8B2E2E",
                 "A hidden room behind the living room bookcase. Gun wall, armor rack with a medkit, ammo bench, a floor safe the police never find, a police scanner, a door camera, a scout drone and a disguise wardrobe. Pull the red book to get in.", buttons);
         }
 
         void BuySecretRoom()
         {
-            if (Save.money < SecretRoomPrice) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, SecretRoomPrice)) { Toast("Not enough money.", true); return; }
             Spend(SecretRoomPrice, "Oakline Builders");
             Save.gunRoom = true;
             ApplyGunRoom();
@@ -198,7 +198,7 @@ namespace PocketPet
             foreach (var g in Save.guns) kinds.Add(Arms.Guns[g].Ammo);
             int cost = 0;
             foreach (var k in kinds) cost += Mathf.RoundToInt(Arms.Ammo[k].price * 0.6f);
-            if (Save.money < cost) { Toast("Reloading costs $" + cost + ". Not enough money.", true); return; }
+            if (!CanBuy(Save, cost)) { Toast("Reloading costs $" + cost + ". Not enough money.", true); return; }
             Spend(cost, "Ammo bench");
             foreach (var k in kinds) Save.ammo[k] += Arms.Ammo[k].box;
             Toast("Loaded a box for every gun you own. $" + cost + " (40% off store price).");

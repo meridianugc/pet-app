@@ -46,7 +46,7 @@ namespace PocketPet
             if (a == null) return;
             string why = a.Blocked?.Invoke(Save);
             if (why != null) { Toast(why, true); return; }
-            if (a.Cost > Save.money) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, a.Cost)) { Toast("Not enough money.", true); return; }
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
             You.Enqueue(phone, a);
             if (Speed == 0) SetSpeed(1);
@@ -262,7 +262,7 @@ namespace PocketPet
             Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -112), new Vector2(492, 360));
             if (Save.billsDue > 0)
             {
-                var pay = Hud.Pill(body, "Pay bills · $" + Save.billsDue.ToString("N0"), Save.money >= Save.billsDue ? Hud.Mint : new Color(1, 1, 1, 0.08f), Save.money >= Save.billsDue ? Hud.Ink : Hud.Muted, 22, () => PhoneDo("Pay bills online"));
+                var pay = Hud.Pill(body, "Pay bills · $" + Save.billsDue.ToString("N0"), CanBuy(Save, Save.billsDue) ? Hud.Mint : new Color(1, 1, 1, 0.08f), CanBuy(Save, Save.billsDue) ? Hud.Ink : Hud.Muted, 22, () => PhoneDo("Pay bills online"));
                 Ui.Place((RectTransform)pay.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 82), new Vector2(492, 70));
             }
             var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);

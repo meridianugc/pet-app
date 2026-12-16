@@ -115,7 +115,7 @@ namespace PocketPet
 
         void BuyVilla()
         {
-            if (Save.villa > 0 || Save.money < VillaPrice) return;
+            if (Save.villa > 0 || !CanBuy(Save, VillaPrice)) return;
             if (!Save.billsOff && Save.credit < 600) { Toast("Maple Realty: \"Your credit score is " + Save.credit + ". We need 600 to sell you a home.\" Pay your bills on time.", true); return; }
             Spend(VillaPrice, "Willow Circle villa");
             Save.villa = 1;
@@ -140,7 +140,7 @@ namespace PocketPet
         {
             var b = new List<(string, bool, Action)>();
             if (Save.villa > 0) { b.Add(("Show me", true, () => { Hud.CloseModal(); ShowVilla(); })); return b; }
-            b.Add((Save.money >= VillaPrice ? "Buy it · $" + VillaPrice.ToString("N0") : "Needs $" + VillaPrice.ToString("N0"), Save.money >= VillaPrice, () => { Hud.CloseModal(); BuyVilla(); }));
+            b.Add((CanBuy(Save, VillaPrice) ? "Buy it · $" + VillaPrice.ToString("N0") : "Needs $" + VillaPrice.ToString("N0"), CanBuy(Save, VillaPrice), () => { Hud.CloseModal(); BuyVilla(); }));
             b.Add(("Show me", true, () => { Hud.CloseModal(); ShowVilla(); }));
             return b;
         }

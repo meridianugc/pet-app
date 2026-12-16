@@ -309,12 +309,12 @@ namespace PocketPet
             var items = new List<(string, string, bool, Action)>();
             string far = CarAtBay ? null : "Drive your car here first";
             int paint = Shop(600), glow = Shop(450), spoiler = Shop(380);
-            items.Add(("New paint", far ?? "$" + paint + "  ·  8 colors", far == null && Save.money >= paint, () => PickPaint(paint)));
-            items.Add(("Underglow lights", far ?? "$" + glow + "  ·  4 colors", far == null && Save.money >= glow, () => PickGlow(glow)));
+            items.Add(("New paint", far ?? "$" + paint + "  ·  8 colors", far == null && CanBuy(Save, paint), () => PickPaint(paint)));
+            items.Add(("Underglow lights", far ?? "$" + glow + "  ·  4 colors", far == null && CanBuy(Save, glow), () => PickGlow(glow)));
             items.Add(("Body kit", far ?? "Bumpers, skirts, flares, wings, exhaust, lights, stripes", far == null, OpenBodyKit));
             int st = Save.carStage;
             string engine = st >= 3 ? "Fully tuned" : StageName[st] + "  ·  $" + Shop(StageCost[st]).ToString("N0");
-            items.Add(("Engine upgrade", far ?? engine, far == null && st < 3 && Save.money >= Shop(StageCost[Mathf.Min(st, 2)]), () =>
+            items.Add(("Engine upgrade", far ?? engine, far == null && st < 3 && CanBuy(Save, Shop(StageCost[Mathf.Min(st, 2)])), () =>
             {
                 Spend(Shop(StageCost[st]), "Engine");
                 Save.carStage++;
