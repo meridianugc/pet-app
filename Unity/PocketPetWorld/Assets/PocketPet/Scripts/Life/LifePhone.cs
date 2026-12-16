@@ -54,7 +54,7 @@ namespace PocketPet
 
         void OpenPhone()
         {
-            var card = Hud.OpenModal("", new Vector2(560, 790), out var body);
+            var card = Hud.OpenModal("", new Vector2(700, 790), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             int h = (int)(Save.minute / 60) % 24, m = (int)Save.minute % 60;
             var date = Ui.Label("Date", card, DayName(Save.day) + ", Day " + Save.day, 22, Hud.Muted, true, TextAnchor.UpperLeft);
@@ -80,17 +80,18 @@ namespace PocketPet
                 ("up", "Social", "#E05A8A", () => PhoneDo("Scroll social media"), 0),
                 ("cup", "Food", "#E5484D", () => PhoneDo("Order pizza"), 0),
                 ("shirt", "Style", "#B05CC8", () => { Hud.CloseModal(); EditCharacter(); }, 0),
+                ("tower", "Realty", "#C9A227", () => OpenRealtyApp(0), R.missed > 0 ? 1 : 0),
                 Save.dealOn ? ("stash", "Stash", "#5E4B8B", (Action)(() => OpenStash()), Stock() <= 3 ? 1 : 0) : ("skills", "Skills", "#4F7CC7", (Action)(() => { Hud.CloseModal(); Hud.ShowSkills(); }), 0),
             };
             for (int i = 0; i < apps.Length; i++)
             {
                 var a = apps[i];
-                AppIcon(card, new Vector2(36 + (i % 4) * 124, -240 - (i / 4) * 118), a.icon, a.label, a.color, a.open, a.badge);
+                AppIcon(card, new Vector2(36 + (i % 5) * 128, -240 - (i / 5) * 118), a.icon, a.label, a.color, a.open, a.badge);
             }
 
             // Dock.
             var dock = Ui.Panel("Dock", card, new Color(1, 1, 1, 0.1f), false, 2.5f);
-            Ui.Place(dock.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(510, 128));
+            Ui.Place(dock.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(636, 128));
             var docked = new (string icon, string label, string color, Action open, int badge)[]
             {
                 ("phone", "Call", "#3DDC97", () => PhoneDo("Call a friend"), 0),
@@ -99,7 +100,7 @@ namespace PocketPet
                 ("shield", "Bank", "#2E8C5A", OpenBank, 0),
             };
             for (int i = 0; i < docked.Length; i++)
-                AppIcon(dock.rectTransform, new Vector2(12 + i * 124, -8), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
+                AppIcon(dock.rectTransform, new Vector2(16 + i * 156, -8), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
         }
 
         void Tile(RectTransform parent, Vector2 at, string label, string value, Color bg, Color valueColor)

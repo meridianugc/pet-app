@@ -143,7 +143,7 @@ namespace PocketPet
         /// put you back where you belong after a moment instead of leaving you floating.
         void LostRescue()
         {
-            if (InCar || liftBusy || tunnelBusy || Hud.Busy || Shooting) { offFloorFor = 0; return; }
+            if (InCar || liftBusy || tunnelBusy || towerRide || Hud.Busy || Shooting) { offFloorFor = 0; return; }
             var p = You.transform.position;
             bool lost = ShopIn != null ? !ShopIn.Grid.InBounds(HouseGrid.ToCell(p))
                 : !AtWork && You.Grid == Home.Grid && !Town.World.Contains(new Vector2(p.x, p.z));

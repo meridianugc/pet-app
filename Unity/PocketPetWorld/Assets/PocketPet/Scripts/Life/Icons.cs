@@ -44,6 +44,7 @@ namespace PocketPet
                 "up" => (x, y) => Rot(x, y, 90, (a, b) => Mathf.Min(Chevron(a + 0.2f, b), Chevron(a - 0.22f, b))),
                 "crosshair" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.42f)) - 0.06f, Mathf.Min(Circle(x, y, 0, 0, 0.09f), Mathf.Min(Mathf.Min(Box(x, y, 0, 0.56f, 0.05f, 0.16f, 0.02f), Box(x, y, 0, -0.56f, 0.05f, 0.16f, 0.02f)), Mathf.Min(Box(x, y, 0.56f, 0, 0.16f, 0.05f, 0.02f), Box(x, y, -0.56f, 0, 0.16f, 0.05f, 0.02f))))),
                 "shield" => (x, y) => Mathf.Max(Box(x, y, 0, 0.04f, 0.44f, 0.56f, 0.12f), -(0.62f - Mathf.Abs(x) * 0.9f + y)) ,
+                "tower" => (x, y) => Mathf.Max(Mathf.Min(Box(x, y, -0.32f, -0.18f, 0.16f, 0.42f, 0.03f), Mathf.Min(Box(x, y, 0.02f, 0.02f, 0.2f, 0.62f, 0.03f), Box(x, y, 0.36f, -0.26f, 0.14f, 0.34f, 0.03f))), -Mathf.Min(Box(x, y, 0.02f, 0.28f, 0.1f, 0.05f, 0), Mathf.Min(Box(x, y, 0.02f, 0.08f, 0.1f, 0.05f, 0), Box(x, y, 0.02f, -0.12f, 0.1f, 0.05f, 0)))),
                 "plus" => (x, y) => Mathf.Min(Box(x, y, 0, 0, 0.13f, 0.46f, 0.04f), Box(x, y, 0, 0, 0.46f, 0.13f, 0.04f)),
                 "badge" => (x, y) => Star(x, y + 0.04f, 0.6f),
                 "swap" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, 0, 0.2f, 0.42f, 0.06f, 0.03f), Tri(x, y - 0.2f, 0.42f, 0.22f)), Mathf.Min(Box(x, y, 0, -0.2f, 0.42f, 0.06f, 0.03f), Tri(-x, y + 0.2f, 0.42f, 0.22f))),

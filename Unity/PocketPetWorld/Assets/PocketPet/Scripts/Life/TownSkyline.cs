@@ -60,6 +60,9 @@ namespace PocketPet
                     bool middleX = xs[i] < 500 && xs[i + 1] > 500;
                     if (middleX && j == 2) { SkylineTower(inner); continue; }
                     if (i == xs.Count - 3 && j == 1) { Arena(inner); continue; }
+                    if (j == 2 && i == 2) { TowerBlock(inner, true); continue; }    // Halden Tower
+                    if (j == 2 && i == 4) { TowerBlock(inner, false); continue; }   // The Vantage
+                    if (j == 2 && i == 1) { ServiceRow(inner); continue; }
                     Block(inner, k++, 100 + i, 100 + j);
                 }
 

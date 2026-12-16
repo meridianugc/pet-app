@@ -1,0 +1,398 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Inside Halden Tower and The Vantage. Only the floor you're on exists: a 28 by 18 meter
+    /// floor plate at ground height, with a glass scenic elevator cab bolted to the back.
+    /// Everything outside (the city, the streets far below, the tower under you) is a backdrop
+    /// that sits 4 meters lower for every floor up. Riding the elevator hides the floor and
+    /// slides the backdrop and the passing floor slabs past the glass cab, so you watch the city
+    /// drop away (or rise up) while you stand inside.
+    public partial class Workplace
+    {
+        public const float TowerW = 28, TowerD = 21, PlateD = 18;
+        public int TowerKind { get; private set; } = -1;   // 0 Halden (offices), 1 The Vantage (apartments)
+        public int OnFloor { get; private set; }
+        public Transform FloorRoot { get; private set; }
+        public Transform CabDoorL { get; private set; }
+        public Transform CabDoorR { get; private set; }
+        public Transform CabTransform { get; private set; }
+        public Thing CallPanel { get; private set; }
+        public readonly List<Thing> Units = new List<Thing>();   // apartment doors, A-D
+        public readonly List<Avatar> Folk = new List<Avatar>();   // people on this floor
+        Transform backdrop, below, shaft;
+        readonly List<Transform> slabs = new List<Transform>();
+        readonly List<Renderer> cityGlow = new List<Renderer>();
+
+        public Vector3 CabStand => P(14, 0, 19.4f);
+        public Vector3 CabOutside => P(14, 0, 16.6f);
+        public Vector3 CabButton => P(15.2f, 1.15f, 19.0f);
+        public Vector3 CallButton => P(16.05f, 1.15f, 17.92f);
+        public Vector3 CabCenter => P(14, 1.3f, 19.4f);
+
+        // ---------- The parts that never change ----------
+
+        void TowerBase()
+        {
+            entryAt = CabOutside;
+            centerAt = P(14, 0, 9.4f);
+            var steel = Shapes.Mat(Shapes.Hex("#B9C0CC"), 0.8f);
+            var dark = Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f);
+
+            // The cab.
+            var cab = new GameObject("Elevator cab").transform;
+            cab.SetParent(root, false);
+            cab.position = CabStand;
+            CabTransform = cab;
+            Shapes.Box(cab, V(0, -0.06f, 0), V(2.9f, 0.12f, 2.5f), Shapes.Mat(Shapes.Hex("#3B3F48"), 0.7f), "Cab floor");
+            Shapes.Box(cab, V(0, 2.75f, 0), V(2.9f, 0.14f, 2.5f), steel, "Cab roof");
+            var lamp = Shapes.Box(cab, V(0, 2.67f, 0), V(2.2f, 0.03f, 1.8f), Shapes.Glow(Shapes.Hex("#FFF4DA")), "Cab light");
+            var glass = TowerGlass();
+            Shapes.Box(cab, V(0, 1.35f, 1.2f), V(2.8f, 2.7f, 0.05f), glass, "Back glass");
+            foreach (var x in new[] { -1.4f, 1.4f }) Shapes.Box(cab, V(x, 1.35f, 0.1f), V(0.05f, 2.7f, 2.2f), glass, "Side glass");
+            foreach (var (x, z) in new[] { (-1.42f, 1.22f), (1.42f, 1.22f), (-1.42f, -1.2f), (1.42f, -1.2f) })
+                Shapes.Box(cab, V(x, 1.35f, z), V(0.09f, 2.8f, 0.09f), steel, "Cab post");
+            Shapes.Box(cab, V(0, 0.95f, 1.12f), V(2.6f, 0.05f, 0.05f), steel, "Handrail");
+            // Button panel on the right wall inside.
+            Shapes.Box(cab, V(1.36f, 1.15f, -0.4f), V(0.04f, 0.5f, 0.24f), dark, "Panel");
+            for (int i = 0; i < 6; i++)
+                Shapes.Cylinder(cab, V(1.335f, 1.0f + (i / 2) * 0.1f, -0.46f + (i % 2) * 0.12f), V(0.05f, 0.01f, 0.05f), Shapes.Glow(Shapes.Hex(i == 5 ? "#FFB25A" : "#DDE6F2")), "Button").transform.rotation = Quaternion.Euler(0, 0, 90);
+            // Glass doors that slide apart.
+            CabDoorL = Shapes.Box(root, P(13.52f, 1.3f, 18.12f), V(0.98f, 2.6f, 0.05f), glass, "Door L").transform;
+            CabDoorR = Shapes.Box(root, P(14.48f, 1.3f, 18.12f), V(0.98f, 2.6f, 0.05f), glass, "Door R").transform;
+            foreach (var d in new[] { CabDoorL, CabDoorR })
+            {
+                Shapes.Box(d, V(0, 1.31f, 0), V(1.0f, 0.04f, 0.07f), steel, "Door top");
+                Shapes.Box(d, V(0, -1.29f, 0), V(1.0f, 0.04f, 0.07f), steel, "Door bottom");
+            }
+            // The shaft rails running the height of the tower.
+            shaft = new GameObject("Shaft").transform;
+            shaft.SetParent(root, false);
+            foreach (var x in new[] { 12.45f, 15.55f })
+                Shapes.Box(shaft, P(x, -20, 20.75f), V(0.22f, 200, 0.22f), steel, "Rail");
+            Shapes.Box(shaft, P(14, -20, 20.95f), V(0.4f, 200, 0.12f), dark, "Counterweight track");
+            // Floor slabs that slide past during a ride, one every 4 meters.
+            for (int i = 0; i < 9; i++)
+            {
+                var s = new GameObject("Passing slab").transform;
+                s.SetParent(root, false);
+                Shapes.Box(s, P(14, 0, 9), V(TowerW + 0.6f, 0.55f, PlateD + 0.4f), Shapes.Mat(Shapes.Hex("#565C68"), 0.3f), "Slab");
+                Shapes.Box(s, P(14, 1.9f, PlateD + 0.15f), V(TowerW, 3.3f, 0.06f), Shapes.Glow(Shapes.Hex("#9CB6CF")), "Glass band");
+                s.gameObject.SetActive(false);
+                slabs.Add(s);
+            }
+
+            // The tower below you, wrapped in its own windows.
+            below = Facade.Build(root, "Tower below", new List<(Vector3, Vector3)> { (P(14, -50.4f, 9.1f), V(TowerW + 0.4f, 100, PlateD + 0.4f)) }).transform;
+            Backdrop();
+            Grid = TowerGrid();
+        }
+
+        HouseGrid TowerGrid()
+        {
+            var g = new HouseGrid((int)O.x, (int)O.z, (int)W, (int)D);
+            for (int x = 0; x < W; x++)
+                for (int z = 0; z < D; z++)
+                    g.SetFloor(new Vector2Int((int)O.x + x, (int)O.z + z), z < PlateD || x == 13 || x == 14);
+            return g;
+        }
+
+        static Material towerGlass;
+        static Material TowerGlass()
+        {
+            if (towerGlass != null) return towerGlass;
+            var template = Resources.Load<Material>("PocketPet/Water");
+            towerGlass = template != null ? new Material(template) : new Material(Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f));
+            Shapes.SetColor(towerGlass, new Color(0.78f, 0.9f, 0.97f, template != null ? 0.22f : 1f));
+            if (towerGlass.HasProperty("_Smoothness")) towerGlass.SetFloat("_Smoothness", 0.98f);
+            return towerGlass;
+        }
+
+        static Material towerWater;
+        static Material TowerWater()
+        {
+            if (towerWater != null) return towerWater;
+            var template = Resources.Load<Material>("PocketPet/Water");
+            towerWater = template != null ? new Material(template) : new Material(Shapes.Mat(Shapes.Hex("#4FB8DC"), 0.95f));
+            Shapes.SetColor(towerWater, new Color(0.27f, 0.70f, 0.86f, template != null ? 0.8f : 1f));
+            if (towerWater.HasProperty("_Smoothness")) towerWater.SetFloat("_Smoothness", 0.96f);
+            return towerWater;
+        }
+
+        /// The city around the tower: streets, blocks and a few hundred towers, all in one mesh.
+        void Backdrop()
+        {
+            backdrop = new GameObject("City backdrop").transform;
+            backdrop.SetParent(root, false);
+            var c = P(14, 0, 9);
+            const float R = 640, Step = 72;
+            var ground = Shapes.Mat(Shapes.Hex("#6D7380"), 0.15f);
+            var street = Shapes.Mat(Shapes.Hex("#3B3F48"), 0.2f);
+            Look.Ground(backdrop, new Rect(c.x - R, c.z - R, R * 2, R * 2), -0.05f, ground, "City ground");
+            var lines = new List<Rect>();
+            for (float a = -R; a <= R; a += Step)
+            {
+                Look.Ground(backdrop, new Rect(c.x + a - 6, c.z - R, 12, R * 2), 0.0f, street, "Avenue");
+                Look.Ground(backdrop, new Rect(c.x - R, c.z + a - 6 + Step / 2, R * 2, 12), 0.01f, street, "Street");
+            }
+            // Your own block: a plaza around the tower, trees in planters.
+            Look.Ground(backdrop, new Rect(c.x - 26, c.z - 24, 52, 48), 0.02f, Look.Concrete(0.3f), "Plaza");
+            var rng = new System.Random(4021);
+            var boxes = new List<(Vector3, Vector3)>();
+            for (float bx = -R + Step / 2; bx < R; bx += Step)
+                for (float bz = -R + Step; bz < R; bz += Step)
+                {
+                    float dist = Mathf.Sqrt(bx * bx + bz * bz);
+                    if (dist < 40) continue;
+                    int n = 1 + rng.Next(3);
+                    for (int k = 0; k < n; k++)
+                    {
+                        float fw = 14 + (float)rng.NextDouble() * 22, fd = 14 + (float)rng.NextDouble() * 22;
+                        float ox = (n == 1 ? 0 : (k % 2 == 0 ? -1 : 1) * 15) + (float)rng.NextDouble() * 6 - 3;
+                        float oz = (n < 3 ? 0 : (k < 2 ? -1 : 1) * 14) + (float)rng.NextDouble() * 6 - 3;
+                        fw = Mathf.Min(fw, n == 1 ? 50 : 26); fd = Mathf.Min(fd, n == 3 ? 24 : 50);
+                        // Taller toward the middle of downtown, with a few true giants.
+                        float h = Mathf.Lerp(150, 24, Mathf.Clamp01(dist / R)) * (0.45f + (float)rng.NextDouble() * 0.8f);
+                        if (rng.NextDouble() < 0.06) h *= 1.7f;
+                        h = Mathf.Round(Mathf.Max(12, h) / Facade.Storey) * Facade.Storey;
+                        var at = c + V(bx + ox, h / 2, bz + oz);
+                        boxes.Add((at, V(fw, h, fd)));
+                        if (h > 70 && rng.NextDouble() < 0.5) boxes.Add((at + V(0, h / 2 + 6, 0), V(fw * 0.6f, 12, fd * 0.6f)));   // a crown
+                        if (h > 100 && rng.NextDouble() < 0.6)
+                        {
+                            var beacon = Shapes.Ball(backdrop, at + V(0, h / 2 + 13, 0), 1.6f, Shapes.Glow(Shapes.Hex("#FF3B30")), "Beacon");
+                            cityGlow.Add(beacon.GetComponent<Renderer>());
+                        }
+                    }
+                }
+            Facade.Build(backdrop, "City towers", boxes);
+            // Street lights along the avenues near the tower (they glow at night).
+            for (float a = -R / 2; a <= R / 2; a += Step)
+                for (float s = -R / 2; s <= R / 2; s += 24)
+                {
+                    var l = Shapes.Box(backdrop, c + V(a + 7, 4, s), V(0.6f, 0.3f, 0.6f), Shapes.Glow(Shapes.Hex("#FFD79A")), "Street light");
+                    cityGlow.Add(l.GetComponent<Renderer>());
+                }
+            foreach (var (dx, dz) in new[] { (-20f, -20f), (20f, -20f), (-20f, 20f), (20f, 20f) })
+                Catalog.Spawn(backdrop, new[] { "CommonTree_2", "tree-large" }, c + V(dx, 0, dz), dx * 3, V(5, 8, 5), true, "Plaza tree");
+            Catalog.Spawn(backdrop, new[] { "taxi" }, c + V(30, 0.02f, -6), 90, V(1.9f, 1.5f, 4.3f), true, "Taxi");
+            Catalog.Spawn(backdrop, new[] { "sedan" }, c + V(-40, 0.02f, 30), 0, V(1.9f, 1.5f, 4.3f), true, "Car");
+            Catalog.Spawn(backdrop, new[] { "delivery" }, c + V(-30, 0.02f, -36), 90, V(2.2f, 2.6f, 5.2f), true, "Van");
+        }
+
+        /// Where the outside sits for a (possibly fractional, mid-ride) floor.
+        public void TowerLevel(float level)
+        {
+            if (backdrop == null) return;
+            float drop = (level - 1) * Facade.Storey;
+            backdrop.localPosition = V(0, -drop, 0);
+            // The tower under you: its window rows slide by a storey per floor.
+            float frac = drop - Mathf.Floor(drop / Facade.Storey) * Facade.Storey;
+            below.localPosition = V(0, -frac, 0);
+            below.gameObject.SetActive(level > 1.02f);
+        }
+
+        /// The ride: hide the floor, show the floor slabs gliding past.
+        public void TowerRide(bool on, float level)
+        {
+            if (FloorRoot != null) FloorRoot.gameObject.SetActive(!on);
+            for (int i = 0; i < slabs.Count; i++) slabs[i].gameObject.SetActive(on);
+            if (on) RideSlabs(level);
+            TowerLevel(level);
+        }
+
+        public void RideSlabs(float level)
+        {
+            // Slab n (a whole floor number) sits (n - level) storeys from you.
+            int baseN = Mathf.FloorToInt(level) - 4;
+            for (int i = 0; i < slabs.Count; i++)
+            {
+                int n = baseN + i;
+                bool show = n >= 1 && n <= 26 && Mathf.Abs(n - level) > 0.05f;
+                slabs[i].gameObject.SetActive(show);
+                slabs[i].localPosition = V(0, (n - level) * Facade.Storey - 0.3f, 0);
+            }
+        }
+
+        public void CabDoors(float open)
+        {
+            if (CabDoorL == null) return;
+            CabDoorL.position = P(13.52f - open * 0.92f, 1.3f, 18.12f);
+            CabDoorR.position = P(14.48f + open * 0.92f, 1.3f, 18.12f);
+        }
+
+        public void TowerDaylight(float dark)
+        {
+            Facade.SetDark(dark);
+            bool on = dark > 0.3f;
+            foreach (var r in cityGlow) if (r != null && r.enabled != on) r.enabled = on;
+        }
+
+        // ---------- One floor ----------
+
+        /// Clears the last floor and builds this one. Life adds the acts afterwards.
+        public void BuildTowerFloor(int kind, int floor, RealtySave r)
+        {
+            if (FloorRoot != null) { FloorRoot.gameObject.SetActive(false); Destroy(FloorRoot.gameObject); }
+            TowerKind = kind; OnFloor = floor;
+            Things.Clear(); People.Clear(); St.Clear(); Crew.Clear(); Units.Clear(); Folk.Clear(); Targets.Clear();
+            Boss = Exit = Coffee = Snacks = Restroom = null;
+            Grid = TowerGrid();
+            var keep = root;
+            FloorRoot = new GameObject("Floor " + floor).transform;
+            FloorRoot.SetParent(keep, false);
+            root = FloorRoot;
+            try
+            {
+                Plate(kind, floor);
+                if (kind == 0) HaldenFloor(floor, r); else VantageFloor(floor, r);
+                ElevatorLobby(kind, floor);
+            }
+            finally { root = keep; }
+            TowerLevel(floor);
+        }
+
+        /// The floor slab, outer glass walls, the core around the elevator and the lights.
+        void Plate(int kind, int floor)
+        {
+            bool roof = floor == 25;
+            var frame = Shapes.Mat(Shapes.Hex(kind == 0 ? "#3A3F4C" : "#C8B89A"), 0.5f);
+            var core = Look.Paint(kind == 0 ? "#D9DCE1" : "#EDE6DA");
+            Shapes.Box(root, P(14, -0.28f, 9), V(TowerW + 0.6f, 0.55f, PlateD + 0.4f), Shapes.Mat(Shapes.Hex("#565C68"), 0.3f), "Slab");
+            if (!roof)
+            {
+                // Side and back curtain walls: low sills, mullions and a top beam, open glass between.
+                foreach (var x in new[] { -0.1f, TowerW + 0.1f })
+                {
+                    Shapes.Box(root, P(x, 0.45f, 9), V(0.2f, 0.9f, PlateD), frame, "Sill");
+                    Shapes.Box(root, P(x, 3.05f, 9), V(0.22f, 0.3f, PlateD), frame, "Head");
+                    for (float z = 0; z <= PlateD + 0.01f; z += 3) Shapes.Box(root, P(x, 1.6f, z), V(0.14f, 3.2f, 0.14f), frame, "Mullion");
+                    Shapes.Box(root, P(x, 1.95f, 9), V(0.03f, 2.0f, PlateD), TowerGlass(), "Glass");
+                }
+                // Back wall: glass band, but solid around the elevator core.
+                Shapes.Box(root, P(6.2f, 0.45f, PlateD + 0.1f), V(12.4f, 0.9f, 0.2f), frame, "Back sill");
+                Shapes.Box(root, P(21.8f, 0.45f, PlateD + 0.1f), V(12.4f, 0.9f, 0.2f), frame, "Back sill");
+                Shapes.Box(root, P(6.2f, 1.95f, PlateD + 0.1f), V(12.4f, 2.0f, 0.03f), TowerGlass(), "Back glass");
+                Shapes.Box(root, P(21.8f, 1.95f, PlateD + 0.1f), V(12.4f, 2.0f, 0.03f), TowerGlass(), "Back glass");
+                Shapes.Box(root, P(14, 3.05f, PlateD + 0.1f), V(TowerW + 0.4f, 0.3f, 0.22f), frame, "Back head");
+                for (float x = 0; x <= TowerW + 0.01f; x += 3) if (x < 12 || x > 16) Shapes.Box(root, P(x, 1.6f, PlateD + 0.1f), V(0.14f, 3.2f, 0.14f), frame, "Mullion");
+                Shapes.Box(root, P(14, 0.12f, -0.08f), V(TowerW + 0.4f, 0.24f, 0.16f), frame, "Front sill");
+            }
+            else
+            {
+                // A glass parapet all the way round.
+                foreach (var (p, s) in new[] { (P(14, 0.55f, -0.05f), V(TowerW, 1.1f, 0.05f)), (P(-0.05f, 0.55f, 9), V(0.05f, 1.1f, PlateD)), (P(TowerW + 0.05f, 0.55f, 9), V(0.05f, 1.1f, PlateD)), (P(6.2f, 0.55f, PlateD + 0.05f), V(12.4f, 1.1f, 0.05f)), (P(21.8f, 0.55f, PlateD + 0.05f), V(12.4f, 1.1f, 0.05f)) })
+                {
+                    Shapes.Box(root, p, s, TowerGlass(), "Parapet");
+                    Shapes.Box(root, p + Vector3.up * 0.57f, s + V(0.06f, -s.y + 0.08f, 0.06f), frame, "Rail");
+                }
+            }
+            // The elevator core: walls either side of the cab door.
+            Shapes.Box(root, P(12.2f, 1.6f, PlateD - 0.1f), V(0.6f, 3.2f, 0.4f), core, "Core");
+            Shapes.Box(root, P(15.8f, 1.6f, PlateD - 0.1f), V(0.6f, 3.2f, 0.4f), core, "Core");
+            Shapes.Box(root, P(14, 2.95f, PlateD - 0.1f), V(3.0f, 0.5f, 0.4f), core, "Core");
+            BlockRect(11.9f, PlateD - 0.4f, 13, PlateD);
+            BlockRect(15, PlateD - 0.4f, 16.1f, PlateD);
+            if (!roof) TowerLights(kind == 1 ? 0.7f : 0.25f);
+        }
+
+        void TowerLights(float warmth)
+        {
+            var tint = Color.Lerp(Shapes.Hex("#F4F8FF"), Shapes.Hex("#FFE8C8"), warmth);
+            foreach (var p in new[] { V(5, 3.1f, 4), V(14, 3.1f, 4), V(23, 3.1f, 4), V(5, 3.1f, 12.5f), V(23, 3.1f, 12.5f), V(14, 3.1f, 11) })
+            {
+                var l = new GameObject("Light").AddComponent<Light>();
+                l.transform.SetParent(root, false);
+                l.transform.position = O + p;
+                l.type = LightType.Point; l.range = 11; l.intensity = 0.9f; l.color = tint; l.shadows = LightShadows.None;
+            }
+        }
+
+        /// The landing in front of the cab: the call button, the floor number and a bench.
+        void ElevatorLobby(int kind, int floor)
+        {
+            var panel = Group("Call panel", V(16.05f, 1.15f, PlateD - 0.33f));
+            Shapes.Box(panel.transform, V(0, 0, 0), V(0.22f, 0.36f, 0.04f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Plate");
+            Shapes.Cylinder(panel.transform, V(0, 0.07f, -0.03f), V(0.07f, 0.01f, 0.07f), Shapes.Glow(Shapes.Hex("#DDE6F2")), "Up").transform.rotation = Quaternion.Euler(90, 0, 0);
+            Shapes.Cylinder(panel.transform, V(0, -0.07f, -0.03f), V(0.07f, 0.01f, 0.07f), Shapes.Glow(Shapes.Hex("#DDE6F2")), "Down").transform.rotation = Quaternion.Euler(90, 0, 0);
+            var t = MakeThing(panel, "elevator", "Elevator", V(15.5f, 0, 16.7f), 0);
+            var box = panel.GetComponent<BoxCollider>(); box.size = V(1.2f, 2.6f, 0.6f); box.center = V(-1.6f, 0.2f, 0);
+            t.Touch = CallButton;
+            CallPanel = t;
+            Town.Sign(P(14, 3.45f, PlateD - 0.32f), 180, floor == 1 ? "LOBBY" : floor.ToString(), kind == 0 ? "#1B2133" : "#7A5C2E", 1.1f, 0.42f, root);
+        }
+
+        // ---------- Furniture helpers ----------
+
+        /// A desk with a screen and keyboard, and maybe someone typing at it.
+        Avatar Desk(Vector3 at, float yaw, int seed, bool sitter, string screens = "computerScreen", bool two = false)
+        {
+            var rot = Quaternion.Euler(0, yaw, 0);
+            Put(new[] { "desk", "table" }, at, yaw, V(1.4f, 0.76f, 0.75f));
+            var back = rot * V(0, 0, 0.2f);
+            Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + (two ? rot * V(-0.3f, 0, 0) : Vector3.zero), yaw, V(0.6f, 0.4f, 0.16f), false);
+            if (two) Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + rot * V(0.32f, 0, 0), yaw - 12, V(0.6f, 0.4f, 0.16f), false);
+            var kb = at + rot * V(0, 0, -0.12f) + V(0, 0.77f, 0);
+            Put(new[] { "computerKeyboard" }, kb, yaw, V(0.45f, 0.03f, 0.15f), false);
+            Put(new[] { "computerMouse" }, at + rot * V(0.35f, 0, -0.12f) + V(0, 0.77f, 0), yaw, V(0.06f, 0.03f, 0.1f), false);
+            var chair = at + rot * V(0, 0, -0.75f);
+            Put(new[] { "chairDesk", "chair" }, chair, yaw + 180, V(0.6f, 1.0f, 0.6f), false);
+            Grid.Block(HouseGrid.ToCell(O + chair));
+            if (!sitter) return null;
+            string[] models = { "Suit_Male", "Suit_Female", "Casual2_Female", "Casual3_Male", "Casual_Male", "Casual2_Male", "Casual3_Female", "Worker_Female", "Casual_Bald" };
+            var a = Person("worker" + seed + "_" + Mathf.RoundToInt(at.x * 10 + at.z), "Worker", models[Mathf.Abs(seed) % models.Length], seed % 6, (seed * 3) % 8, (seed * 5) % 11, seed % 7, chair, yaw, true);
+            var g = a.gameObject.AddComponent<Gesture>();
+            g.Set(seed % 5 == 0 ? Gesture.Kind.Call : Gesture.Kind.Type, O + kb, true);
+            Folk.Add(a);
+            return a;
+        }
+
+        /// Someone standing about, doing something with their hands.
+        Avatar Stander(string id, string model, int seed, Vector3 at, float yaw, Gesture.Kind kind = Gesture.Kind.None, Vector3? touch = null, Groove.Mode groove = Groove.Mode.Off)
+        {
+            var a = Person(id, id, model, seed % 6, (seed * 3) % 8, (seed * 5) % 11, seed % 7, at, yaw, false);
+            if (kind != Gesture.Kind.None) a.gameObject.AddComponent<Gesture>().Set(kind, touch, true);
+            if (groove != Groove.Mode.Off) a.gameObject.AddComponent<Groove>().Now = groove;
+            Folk.Add(a);
+            return a;
+        }
+
+        /// Someone sitting (on a sofa, at a table).
+        Avatar Sitter(string id, string model, int seed, Vector3 at, float yaw, Gesture.Kind kind = Gesture.Kind.None, Vector3? touch = null, float seat = 0.45f)
+        {
+            var a = Person(id, id, model, seed % 6, (seed * 3) % 8, (seed * 5) % 11, seed % 7, at, yaw, true, seat);
+            if (kind != Gesture.Kind.None) a.gameObject.AddComponent<Gesture>().Set(kind, touch, true);
+            Folk.Add(a);
+            return a;
+        }
+
+        void Plant(Vector3 at, float h = 1.3f) => Put(new[] { "pottedPlant", "plantSmall1" }, at, at.x * 40, V(0.6f, h, 0.6f));
+
+        void Lounge(Vector3 at, float yaw, string sofa = "loungeSofa")
+        {
+            var rot = Quaternion.Euler(0, yaw, 0);
+            Put(new[] { sofa, "loungeSofa" }, at, yaw, V(2.0f, 0.85f, 0.9f));
+            Put(new[] { "tableCoffeeGlass", "tableCoffee" }, at + rot * V(0, 0, -1.1f), yaw, V(1.1f, 0.4f, 0.6f));
+            Rug(at + rot * V(0, 0.01f, -0.9f), V(2.6f, 0.01f, 2.2f), "#6E6A7A");
+        }
+
+        Thing Spot(string id, string title, Vector3 at, Vector3 size, Vector3 stand, float face, Vector3? touch = null)
+        {
+            var g = Group(title, at);
+            var box = g.AddComponent<BoxCollider>(); box.size = size; box.center = V(0, size.y / 2, 0);
+            var t = MakeThing(g, id, title, stand, face);
+            if (touch.HasValue) t.Touch = O + touch.Value;
+            return t;
+        }
+
+        void Wall(float x0, float z0, float x1, float z1, Material m, float h = 2.6f)
+        {
+            var c = V((x0 + x1) / 2, h / 2, (z0 + z1) / 2);
+            Shapes.Box(root, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)), m, "Partition");
+            BlockRect(Mathf.Min(x0, x1) - 0.05f, Mathf.Min(z0, z1) - 0.05f, Mathf.Max(x0, x1) + 0.05f, Mathf.Max(z0, z1) + 0.05f);
+        }
+
+        void Label(Vector3 at, float yaw, string text, string color, float w = 3.2f, float h = 0.5f) => Town.Sign(O + at, yaw, text, color, w, h, root);
+    }
+}
