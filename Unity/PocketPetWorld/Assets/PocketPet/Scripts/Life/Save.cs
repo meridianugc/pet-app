@@ -38,6 +38,7 @@ namespace PocketPet
         public long parkedOnStreetAt = -1;
         public bool billsOff, powerOff, repo; public int billsSince = -1, credit = 650;   // bills with teeth, and your credit score
         public int carHome;
+        public int[] kit = new int[10]; public int kitFinish;   // body kit styles per part, and the kit finish
         public int nitrous;   // 0 none, 1 single bottle, 2 dual bottles   // where your car waits when you open the game: 0 your driveway, 1 the Willow villa
         public int tickets;
         // Your job.
