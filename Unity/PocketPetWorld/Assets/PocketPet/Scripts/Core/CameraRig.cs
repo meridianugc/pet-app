@@ -254,6 +254,7 @@ namespace PocketPet
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch + 4, 8, 48), chaseYaw + Yaw, 0);
             var position = Walker.position + Vector3.up * 3.0f - rotation * Vector3.forward * chaseDist;
+            position = KeepOutOfBuildings(Walker.position, position);
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
             var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * (5.5f + sp * 0.5f) + Vector3.up * 0.6f;
             lookSmooth = snap ? ahead : Vector3.Lerp(lookSmooth, ahead, 1 - Mathf.Exp(-dt * 6));
@@ -262,6 +263,41 @@ namespace PocketPet
             Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10));
             Cam.transform.rotation = Quaternion.LookRotation(lookSmooth - Cam.transform.position);
             Focus = focusSmooth = Walker.position;
+        }
+
+        static readonly System.Collections.Generic.List<Rect> nearSolids = new System.Collections.Generic.List<Rect>();
+
+        /// If a building stands between the car and the chase camera, slide the camera in to just
+        /// in front of the wall (and up a little) so it never ends up buried inside a building.
+        static Vector3 KeepOutOfBuildings(Vector3 car, Vector3 cam)
+        {
+            var a = new Vector2(car.x, car.z);
+            var b = new Vector2(cam.x, cam.z);
+            float len = (b - a).magnitude;
+            if (len < 1f) return cam;
+            nearSolids.Clear();
+            float x0 = Mathf.Min(a.x, b.x) - 1, x1 = Mathf.Max(a.x, b.x) + 1, z0 = Mathf.Min(a.y, b.y) - 1, z1 = Mathf.Max(a.y, b.y) + 1;
+            foreach (var r in Car.Solids)
+            {
+                if (Mathf.Min(r.width, r.height) < 1.5f) continue;              // posts, signs and thin garage walls
+                if (r.xMax < x0 || r.xMin > x1 || r.yMax < z0 || r.yMin > z1) continue;
+                if (r.Contains(a)) continue;                                      // the car is parked inside it
+                nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));
+            }
+            if (nearSolids.Count == 0) return cam;
+            const int steps = 24;
+            for (int i = 1; i <= steps; i++)
+            {
+                var p = Vector2.Lerp(a, b, i / (float)steps);
+                foreach (var r in nearSolids)
+                {
+                    if (!r.Contains(p)) continue;
+                    float k = Mathf.Max((i - 1) / (float)steps, Mathf.Min(1, 3f / len));
+                    var flat = Vector2.Lerp(a, b, k);
+                    return new Vector3(flat.x, cam.y + (1 - k) * 2.5f, flat.y);
+                }
+            }
+            return cam;
         }
 
         public void Snap() => Apply(true);
