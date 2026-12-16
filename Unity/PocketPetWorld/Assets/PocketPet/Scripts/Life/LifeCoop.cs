@@ -37,6 +37,7 @@ namespace PocketPet
         bool visiting;            // you're at your partner's house (it looks like yours)
         float awayFromVisit;
         string invited = "";      // the invite you sent and are waiting on
+        public bool MateOwnsCottage { get; private set; }
         string together = "";     // what you're doing together right now
         bool holdHands;
         float touchUntil;
@@ -231,7 +232,7 @@ namespace PocketPet
             if (openTogether) RefreshTogether();
         }
 
-        string HelloLine() => "H|" + Clean(Save.name) + "|" + Save.body + "|" + Save.skin + "|" + Save.hair + "|" + Save.top + "|" + Save.bottom + "|" + Save.under + "|" + Save.socks + "|" + Save.shoes;
+        string HelloLine() => "H|" + Clean(Save.name) + "|" + Save.body + "|" + Save.skin + "|" + Save.hair + "|" + Save.top + "|" + Save.bottom + "|" + Save.under + "|" + Save.socks + "|" + Save.shoes + "|" + (Save.cottage > 0 ? 1 : 0);
 
         static string Clean(string s) => (s ?? "").Replace("|", "/").Trim();
 
@@ -383,6 +384,7 @@ namespace PocketPet
             if (line == mateHello && mate != null) return;
             mateHello = line;
             MateName = p[1].Length > 0 ? p[1] : "your partner";
+            MateOwnsCottage = p.Length >= 11 && p[10] == "1";
             var at = mate != null ? mate.transform.position : new Vector3(0, -50, 0);
             var rot = mate != null ? mate.transform.rotation : Quaternion.identity;
             if (mate != null) Destroy(mate.gameObject);
@@ -624,7 +626,7 @@ namespace PocketPet
         void Invite(string kind)
         {
             if (!Linked || mate == null) return;
-            if (Inside && kind != "club") { Toast("Head outside first, then send the invite.", true); return; }
+            if (Inside && kind != "club" && !(ShopIn == Cottage && AtHouse(kind))) { Toast("Head outside first, then send the invite.", true); return; }
             invited = kind;
             // House plans happen at your place, or at theirs if you're already over there.
             link.Send("I|" + kind + "|" + (visiting ? "yours" : "mine"), true);
@@ -636,7 +638,7 @@ namespace PocketPet
         {
             Sfx("ui_open_002", 0.6f);
             Buzz();
-            string where = AtHouse(kind) ? (atTheirs ? " at " + MateName + "'s place" : " at your place") : "";
+            string where = AtHouse(kind) ? (atTheirs ? (MateOwnsCottage ? " at " + MateName + "'s cottage" : " at " + MateName + "'s place") : (OwnsCottage ? " at your cottage" : " at your place")) : "";
             string line = kind switch
             {
                 "visit" => MateName + " wants you to come over.",
@@ -655,7 +657,7 @@ namespace PocketPet
             var yes = Hud.Pill(body, "Let's go", Pink, Color.white, 24, () =>
             {
                 Hud.CloseModal();
-                if (Inside && kind != "club") { Toast("Head outside first. " + MateName + " is waiting.", true); link?.Send("D|" + kind, true); return; }
+                if (Inside && kind != "club" && ShopIn != Cottage) { Toast("Head outside first. " + MateName + " is waiting.", true); link?.Send("D|" + kind, true); return; }
                 link?.Send("A|" + kind + "|" + (atTheirs ? "yours" : "mine"), true);
                 StartTogether(kind, AtHouse(kind) && atTheirs, 1);
             });
@@ -678,10 +680,24 @@ namespace PocketPet
 
         void StartTogether(string kind, bool goVisit, int seat)
         {
-            if (Inside && !(kind == "club" && ShopIn == Club)) { Toast("Head outside to join " + MateName + ".", true); return; }
-            if (InCar) ExitCar();
+            if (Inside && !(kind == "club" && ShopIn == Club) && ShopIn != Cottage) { Toast("Head outside to join " + MateName + ".", true); return; }
             together = kind;
             holdHands = false;
+            // House plans with a host who lives at Cedar Cottage happen there, across the city.
+            if (AtHouse(kind) && (goVisit ? MateOwnsCottage : OwnsCottage))
+            {
+                visiting = false;
+                if (kind == "visit")
+                {
+                    together = "";
+                    if (ShopIn == Cottage) { Toast(MateName + " is coming over!"); return; }
+                }
+                else together = "";
+                CottagePlan(kind, seat, goVisit);
+                return;
+            }
+            if (ShopIn == Cottage) LeaveCottage();
+            if (InCar) ExitCar();
             if (AtHouse(kind))
             {
                 visiting = goVisit;
@@ -747,6 +763,7 @@ namespace PocketPet
 
         void TogetherDone(string kind)
         {
+            if (kind.StartsWith("c:")) kind = kind.Substring(2);
             if (together == kind) together = "";
             if (kind == "sleepover" && Save.First("sleepover")) Burst(You.Head, Pink);
         }

@@ -80,6 +80,7 @@ namespace PocketPet
             SetUpMap();
             SetUpCombat();
             SetUpWillow();
+            SetUpCottage();
             SetUpGarage();
             SetUpGunRoom();
             SetUpStreetSales();
@@ -160,7 +161,7 @@ namespace PocketPet
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
             MapTick();
             CombatTick();
-            WillowTick(); GarageTick();
+            WillowTick(); GarageTick(); CottageTick();
             ShowerTick();
             ClubTick();
             DunesTick();
@@ -203,6 +204,7 @@ namespace PocketPet
             }
             Toast("Good morning! It's " + DayName(Save.day) + ".");
             WorkNewDay();
+            CottageNewDay();
             HustleNewDay();
             PeopleNewDay();
             CarsNewDay();
@@ -669,7 +671,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "cottage";
 
         IEnumerator Shots()
         {
@@ -707,6 +709,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "cottage") { yield return CottageShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "kit") { yield return KitShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "network") { yield return NetworkShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "turf") { yield return TurfShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -821,6 +824,7 @@ namespace PocketPet
             yield return TurfShots((n, w) => Snap(n, w));
             yield return NetworkShots((n, w) => Snap(n, w));
             yield return KitShots((n, w) => Snap(n, w));
+            yield return CottageShots((n, w) => Snap(n, w));
             yield return LoungeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
