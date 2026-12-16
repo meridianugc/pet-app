@@ -80,7 +80,6 @@ namespace PocketPet
             SetUpMap();
             SetUpCombat();
             SetUpWillow();
-            SetUpCottage();
             SetUpGarage();
             SetUpGunRoom();
             SetUpStreetSales();
@@ -90,6 +89,9 @@ namespace PocketPet
             SetUpLounge();
             SetUpDunes();
             SetUpCoop();
+            SetUpCottage();
+            SetUpBowl();
+            SetUpCooking();
             SetUpPhoneApps();
 
             Hud.SpeedPicked += SetSpeed;
@@ -709,7 +711,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
-            if (OnlyShots == "cottage") { yield return CottageShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "cottage") { yield return CottageShots((n, w) => Snap(n, w)); yield return BowlShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "kit") { yield return KitShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "network") { yield return NetworkShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "turf") { yield return TurfShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -825,6 +827,7 @@ namespace PocketPet
             yield return NetworkShots((n, w) => Snap(n, w));
             yield return KitShots((n, w) => Snap(n, w));
             yield return CottageShots((n, w) => Snap(n, w));
+            yield return BowlShots((n, w) => Snap(n, w));
             yield return LoungeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
