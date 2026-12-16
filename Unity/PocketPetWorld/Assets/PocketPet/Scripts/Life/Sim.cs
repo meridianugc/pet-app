@@ -112,6 +112,9 @@ namespace PocketPet
             var to = HouseGrid.ToCell(target);
             bool fromIn = !InTown(transform.position), toIn = !InTown(target);
             var flat = new Vector3(target.x, 0, target.z);
+            // Inside a shop, the vault or any other room, there's no walking out into town:
+            // doors and stairs move you. (Walking would cut across empty space to the house.)
+            if (grid != null && grid != home.Grid && !toIn) return;
             if (fromIn && toIn) { GridPath(from, to, flat); return; }
             if (fromIn)
             {

@@ -137,8 +137,44 @@ namespace PocketPet
         /// If you ever end up standing in the vault or the hideout while the game thinks you're
         /// somewhere else (the bug where you got stuck by the tunnel door), fix it up so you
         /// can walk again.
+        float lostFor;
+
+        /// Anywhere: if you end up off every floor (out in the empty space around the rooms),
+        /// put you back where you belong after a moment instead of leaving you floating.
+        void LostRescue()
+        {
+            if (InCar || liftBusy || tunnelBusy || Hud.Busy || Shooting) { lostFor = 0; return; }
+            var p = You.transform.position;
+            bool lost = ShopIn != null ? !ShopIn.Grid.InBounds(HouseGrid.ToCell(p))
+                : !AtWork && You.Grid == Home.Grid && !Town.World.Contains(new Vector2(p.x, p.z));
+            if (!lost) { lostFor = 0; return; }
+            lostFor += Time.unscaledDeltaTime;
+            if (lostFor < 1.2f) return;
+            lostFor = 0;
+            if (ShopIn == Vault || ShopIn == SecretRoom)
+            {
+                if (Vault.Grid.InBounds(HouseGrid.ToCell(p)) || SecretRoom.Grid.InBounds(HouseGrid.ToCell(p))) return;   // HideoutRescue handles it
+                if (Mathf.Abs(p.x - Vault.O.x - Vault.W / 2) < Mathf.Abs(p.x - SecretRoom.O.x - 20)) CrossIntoVault(); else CrossIntoHideout();
+                return;
+            }
+            if (ShopIn != null)
+            {
+                You.ResetAll();
+                You.Place(ShopIn.Entry, 90);
+                Rig.FollowTarget = You.transform;
+                return;
+            }
+            You.ResetAll();
+            You.Grid = null;
+            You.Place(DoorStep, 180);
+            Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds;
+            Rig.Focus = DoorStep; Rig.FollowTarget = You.transform; Rig.Snap();
+            Toast("You got lost in the void, so you're back home.");
+        }
+
         void HideoutRescue()
         {
+            LostRescue();
             if (InCar || tunnelBusy || liftBusy || SecretRoom == null || Vault == null || AtWork) return;
             var p = You.transform.position;
             var c = HouseGrid.ToCell(p);
