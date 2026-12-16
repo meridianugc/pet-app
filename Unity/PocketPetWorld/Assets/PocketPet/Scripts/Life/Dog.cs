@@ -96,9 +96,17 @@ namespace PocketPet
             if (restart) playables[slots[clip]].SetTime(0);
         }
 
-        // ---------- Riding on the car roof ----------
+        // ---------- Riding along in the passenger seat ----------
 
         Transform rideOn;
+        Transform bodyT;
+        void ShowBody(bool on)
+        {
+            if (bodyT == null) bodyT = transform.Find("Body");
+            if (bodyT != null && bodyT.gameObject.activeSelf != on) bodyT.gameObject.SetActive(on);
+            var col = GetComponent<Collider>();
+            if (col != null && col.enabled != on) col.enabled = on;
+        }
         float rideY, hop = 1;
         Vector3 hopFrom, landAt;
         bool landing;
@@ -112,6 +120,7 @@ namespace PocketPet
         public void GoInside(HouseGrid grid, Vector3 at)
         {
             rideOn = null; landing = false; hop = 1;
+            ShowBody(true);
             indoor = grid;
             path.Clear(); fetchTo = null; eatAt = null; Busy = false;
             if (Ball != null) Ball.SetActive(false);
@@ -129,22 +138,16 @@ namespace PocketPet
             think = 0.6f;
         }
 
-        /// Hops up onto the roof of the car and rides along up there.
+        /// Hops in through the passenger door and rides along inside the car, out of sight
+        /// (he used to ride on the roof, which looked like a glitch).
         public void Ride(Transform car)
         {
             rideOn = car;
-            float top = 1.4f;
-            bool any = false;
-            foreach (var r in car.GetComponentsInChildren<Renderer>())
-            {
-                if (r is ParticleSystemRenderer || !r.enabled) continue;
-                top = any ? Mathf.Max(top, r.bounds.max.y) : r.bounds.max.y;
-                any = true;
-            }
-            rideY = Mathf.Clamp(top - car.position.y, 1.0f, 2.4f) - 0.03f;
+            rideY = 0.45f;
             hopFrom = transform.position;
             hop = 0;
             landing = false;
+            ShowBody(true);
             path.Clear();
             fetchTo = null; eatAt = null; Busy = false;
             if (Ball != null) Ball.SetActive(false);
@@ -152,12 +155,17 @@ namespace PocketPet
             Bark();
         }
 
-        /// Jumps down from the roof next to you.
+        /// Hops out of the passenger side and trots over next to you.
         public void HopDown(Vector3 at)
         {
             if (rideOn == null) return;
+            var car = rideOn;
             rideOn = null;
-            hopFrom = transform.position;
+            hopFrom = car.position + car.right * 1.2f;
+            hopFrom.y = 0;
+            transform.position = hopFrom;
+            transform.rotation = Quaternion.LookRotation(car.right);
+            ShowBody(true);
             landAt = new Vector3(at.x, 0, at.z);
             hop = 0;
             landing = true;
@@ -166,19 +174,28 @@ namespace PocketPet
 
         bool RideTick()
         {
-            if (rideOn == null && !landing) return false;
+            if (rideOn == null && !landing) { ShowBody(true); return false; }   // also covers a car that vanished under him
             hop = Mathf.Min(1, hop + Time.deltaTime * 2.2f);
-            float arc = Mathf.Sin(hop * Mathf.PI) * 0.9f;
+            float arc = Mathf.Sin(hop * Mathf.PI) * 0.6f;
             if (rideOn != null)
             {
-                var seat = rideOn.position + rideOn.rotation * new Vector3(0, rideY, -0.25f);
-                transform.position = hop < 1 ? Vector3.Lerp(hopFrom, seat, hop) + Vector3.up * arc : seat;
-                transform.rotation = hop < 1 ? Quaternion.Slerp(transform.rotation, rideOn.rotation, hop) : rideOn.rotation;
-                if (hop >= 1 && current == "jump_toidle" && playables.Count > 0 && playables[slots[current]].GetTime() > 1.0) Play("idle");
+                // First half: hop to the passenger door. Then he is inside, so hide him and keep him on the seat.
+                var door = rideOn.position + rideOn.right * 1.2f; door.y = 0;
+                var seat = rideOn.position + rideOn.rotation * new Vector3(0.4f, rideY, 0.1f);
+                if (hop < 1)
+                {
+                    transform.position = Vector3.Lerp(hopFrom, door, hop) + Vector3.up * arc;
+                    var d = door - hopFrom; d.y = 0;
+                    if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(d);
+                    return true;
+                }
+                ShowBody(false);
+                transform.position = seat;
+                transform.rotation = rideOn.rotation;
                 return true;
             }
             transform.position = Vector3.Lerp(hopFrom, landAt, hop) + Vector3.up * arc;
-            if (hop >= 1) { landing = false; transform.position = landAt; think = 0.5f; }
+            if (hop >= 1) { landing = false; transform.position = landAt; think = 0.5f; Play("idle"); }
             return true;
         }
 
