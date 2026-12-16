@@ -443,7 +443,7 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (InCar || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
+            if (InCar || towerRide || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
             if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
@@ -719,6 +719,7 @@ namespace PocketPet
             Save.minute = 9 * 60;
             SetSpeed(1);
             if (OnlyShots == "cottage") { yield return CottageShots((n, w) => Snap(n, w)); yield return BowlShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "tower") { yield return TowerShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hideout") { yield return SecretShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "downtown") { yield return DowntownShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "kit") { yield return KitShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

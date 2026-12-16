@@ -144,7 +144,7 @@ namespace PocketPet
                 for (float bz = -R + Step; bz < R; bz += Step)
                 {
                     float dist = Mathf.Sqrt(bx * bx + bz * bz);
-                    if (dist < 40) continue;
+                    if (dist < 62) continue;   // keep your own block clear
                     int n = 1 + rng.Next(3);
                     for (int k = 0; k < n; k++)
                     {
@@ -186,7 +186,7 @@ namespace PocketPet
         {
             if (backdrop == null) return;
             float drop = (level - 1) * Facade.Storey;
-            backdrop.localPosition = V(0, -drop, 0);
+            backdrop.localPosition = V(0, -drop - 0.12f, 0);   // a hair under the floor so the plaza never shows through it
             // The tower under you: its window rows slide by a storey per floor.
             float frac = drop - Mathf.Floor(drop / Facade.Storey) * Facade.Storey;
             below.localPosition = V(0, -frac, 0);
