@@ -6,6 +6,8 @@ using Unity.Networking.Transport;
 using Unity.Networking.Transport.Relay;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
+using Unity.Services.Lobbies;
+using Unity.Services.Lobbies.Models;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
@@ -23,6 +25,12 @@ namespace PocketPet
         public string Code { get; private set; } = "";
         public string Error { get; private set; } = "";
         public bool IsHost { get; private set; }
+        /// The private lobby that pairs the two phones. It holds the current relay code, so
+        /// when either phone comes back from the background they find each other again.
+        public string LobbyId { get; private set; } = "";
+        public bool Reconnecting { get; private set; }
+        string relayCode = "";
+        float heartbeatAt, pollAt, waitingSince;
         public readonly Queue<string> Inbox = new Queue<string>();
         public event Action Joined, Left;
 
@@ -43,15 +51,42 @@ namespace PocketPet
             try
             {
                 await SignIn();
-                Allocation a = await RelayService.Instance.CreateAllocationAsync(1);
-                Code = await RelayService.Instance.GetJoinCodeAsync(a.AllocationId);
-                var data = a.ToRelayServerData("dtls");
-                Make(ref data);
-                if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0) throw new Exception("Couldn't open a connection.");
-                driver.Listen();
+                await OpenRelayAsHost();
+                // A private lobby carries the relay code; its code is what your partner types.
+                try
+                {
+                    var opts = new CreateLobbyOptions { IsPrivate = true, Data = new Dictionary<string, DataObject> { { "relay", new DataObject(DataObject.VisibilityOptions.Member, relayCode) } } };
+                    var lobby = await LobbyService.Instance.CreateLobbyAsync("Pocket Life together", 2, opts);
+                    LobbyId = lobby.Id;
+                    Code = lobby.LobbyCode;
+                    heartbeatAt = Time.realtimeSinceStartup + 12;
+                }
+                catch (Exception le) { Debug.LogWarning("[PocketPet] Lobby off, using the relay code: " + le.Message); LobbyId = ""; Code = relayCode; }
                 Now = State.Waiting;
             }
             catch (Exception e) { Fail(e); }
+        }
+
+        async Task OpenRelayAsHost()
+        {
+            CloseDriver();
+            Allocation a = await RelayService.Instance.CreateAllocationAsync(1);
+            relayCode = await RelayService.Instance.GetJoinCodeAsync(a.AllocationId);
+            var data = a.ToRelayServerData("dtls");
+            Make(ref data);
+            if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0) throw new Exception("Couldn't open a connection.");
+            driver.Listen();
+        }
+
+        async Task JoinRelay(string code)
+        {
+            CloseDriver();
+            JoinAllocation j = await RelayService.Instance.JoinAllocationAsync(code);
+            relayCode = code;
+            var data = j.ToRelayServerData("dtls");
+            Make(ref data);
+            if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0) throw new Exception("Couldn't open a connection.");
+            conn = driver.Connect(data.Endpoint);
         }
 
         public async void Join(string code)
@@ -61,14 +96,74 @@ namespace PocketPet
             try
             {
                 await SignIn();
-                JoinAllocation j = await RelayService.Instance.JoinAllocationAsync(Code);
-                var data = j.ToRelayServerData("dtls");
-                Make(ref data);
-                if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0) throw new Exception("Couldn't open a connection.");
-                conn = driver.Connect(data.Endpoint);
+                string relay = Code;
+                try
+                {
+                    var lobby = await LobbyService.Instance.JoinLobbyByCodeAsync(Code);
+                    LobbyId = lobby.Id;
+                    if (lobby.Data != null && lobby.Data.TryGetValue("relay", out var d)) relay = d.Value;
+                }
+                catch (Exception le) { Debug.LogWarning("[PocketPet] Not a lobby code, trying it as a relay code: " + le.Message); LobbyId = ""; }
+                await JoinRelay(relay);
                 Now = State.Waiting;
             }
             catch (Exception e) { Fail(e); }
+        }
+
+        /// Back from the background (or the line dropped): the host opens a fresh relay and
+        /// posts its code in the lobby; the guest watches the lobby and rejoins.
+        public async void Reconnect()
+        {
+            if (Reconnecting) return;
+            Reconnecting = true;
+            try
+            {
+                await SignIn();
+                if (IsHost)
+                {
+                    await OpenRelayAsHost();
+                    if (LobbyId != "")
+                    {
+                        try
+                        {
+                            await LobbyService.Instance.UpdateLobbyAsync(LobbyId, new UpdateLobbyOptions { Data = new Dictionary<string, DataObject> { { "relay", new DataObject(DataObject.VisibilityOptions.Member, relayCode) } } });
+                            heartbeatAt = Time.realtimeSinceStartup + 12;
+                        }
+                        catch (Exception le) { Debug.LogWarning("[PocketPet] Lobby update failed: " + le.Message); LobbyId = ""; Code = relayCode; }
+                    }
+                    else Code = relayCode;
+                    conn = default;
+                    Now = State.Waiting;
+                }
+                else
+                {
+                    Now = State.Waiting;
+                    pollAt = 0;   // Tick polls the lobby for the host's new relay code
+                    if (LobbyId == "") await JoinRelay(relayCode);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[PocketPet] Reconnect: " + e.Message); if (IsHost) Fail(e); }
+            finally { Reconnecting = false; }
+        }
+
+        async void PollLobby()
+        {
+            try
+            {
+                var lobby = await LobbyService.Instance.GetLobbyAsync(LobbyId);
+                if (lobby.Data != null && lobby.Data.TryGetValue("relay", out var d) && !string.IsNullOrEmpty(d.Value))
+                {
+                    if (d.Value != relayCode || !conn.IsCreated) { Reconnecting = true; await JoinRelay(d.Value); }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[PocketPet] Lobby poll: " + e.Message); }
+            finally { Reconnecting = false; }
+        }
+
+        async void Heartbeat()
+        {
+            try { await LobbyService.Instance.SendHeartbeatPingAsync(LobbyId); }
+            catch (Exception e) { Debug.LogWarning("[PocketPet] Heartbeat: " + e.Message); }
         }
 
         void Make(ref RelayServerData data)
@@ -95,6 +190,11 @@ namespace PocketPet
         /// Call every frame.
         public void Tick()
         {
+            float now = Time.realtimeSinceStartup;
+            if (IsHost && LobbyId != "" && now > heartbeatAt && (Now == State.Waiting || Now == State.Connected)) { heartbeatAt = now + 14; Heartbeat(); }
+            // The guest, lost: keep checking the lobby for the host's fresh relay.
+            if (!IsHost && LobbyId != "" && Now == State.Waiting && !Reconnecting && now > pollAt && !(conn.IsCreated && driver.IsCreated && waitingSince > now - 6))
+            { pollAt = now + 3; PollLobby(); }
             if (!driver.IsCreated) return;
             driver.ScheduleUpdate().Complete();
             if (IsHost)
@@ -117,8 +217,9 @@ namespace PocketPet
                 else if (t == NetworkEvent.Type.Disconnect)
                 {
                     conn = default;
-                    if (IsHost) Now = State.Waiting;
-                    else { Now = State.Failed; Error = "Connection lost."; }
+                    Now = State.Waiting;
+                    waitingSince = Time.realtimeSinceStartup;
+                    if (!IsHost && LobbyId == "") { Now = State.Failed; Error = "Connection lost. Ask them for a new code."; }
                     Left?.Invoke();
                     return;
                 }
@@ -137,14 +238,22 @@ namespace PocketPet
             driver.EndSend(w);
         }
 
-        public void Dispose()
+        void CloseDriver()
         {
             if (driver.IsCreated)
             {
                 if (conn.IsCreated) { driver.Disconnect(conn); driver.ScheduleUpdate().Complete(); }
                 driver.Dispose();
             }
+            driver = default;
             conn = default;
+        }
+
+        public void Dispose()
+        {
+            CloseDriver();
+            if (IsHost && LobbyId != "") { var id = LobbyId; try { _ = LobbyService.Instance.DeleteLobbyAsync(id); } catch { } }
+            LobbyId = "";
             Now = State.Off;
             Inbox.Clear();
         }

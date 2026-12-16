@@ -54,7 +54,10 @@ namespace PocketPet
         bool Linked => link != null && link.Now == CoopLink.State.Connected;
 
         /// Your partner can see you right now: nothing from the after-dark life happens.
-        public bool PartnerAround
+        /// (Dec 16 rule: your partner sees everything you do, so nothing waits on them anymore.)
+        public bool PartnerAround => false;
+
+        bool PartnerNear
         {
             get
             {
@@ -99,15 +102,15 @@ namespace PocketPet
             togetherRoot = new GameObject("Together").transform;
             togetherRoot.SetParent(transform, false);
 
-            Seat("movie", 0, new Vector3(2.45f, 0, 0.62f), 0, new Vector3(2.45f, 0, 1.47f), 180, 0.45f, Pose.Sit,
+            Seat("movie", 0, new Vector3(2.75f, 0, 0.62f), 0, new Vector3(2.75f, 0, 1.47f), 180, 0.45f, Pose.Sit,
                 new Act { Name = "Movie night", Minutes = 120, Main = Need.Fun, Gain = 30, Also = new[] { (Need.Social, 22f), (Need.Energy, 2f) }, Pose = Pose.Sit, Line = "Popcorn's ready!" });
-            Seat("movie", 1, new Vector3(3.55f, 0, 0.62f), 0, new Vector3(3.55f, 0, 1.47f), 180, 0.45f, Pose.Sit, null);
+            Seat("movie", 1, new Vector3(3.25f, 0, 0.62f), 0, new Vector3(3.25f, 0, 1.47f), 180, 0.45f, Pose.Sit, null);
             Seat("dinner", 0, new Vector3(9.55f, 0, 0.82f), 0, new Vector3(9.55f, 0, 0.45f), 0, 0.45f, Pose.Sit,
                 new Act { Name = "Dinner together", Minutes = 40, Main = Need.Hunger, Gain = 150, Also = new[] { (Need.Social, 40f), (Need.Fun, 8f) }, Pose = Pose.Sit, Prop = "plate", Line = "This looks amazing.", Sound = "impactPlate_light_000" });
             Seat("dinner", 1, new Vector3(10.45f, 0, 2.4f), 180, new Vector3(10.45f, 0, 2.78f), 180, 0.45f, Pose.Sit, null);
-            Seat("sleepover", 0, new Vector3(2.95f, 0.6f, 8.15f), 180, new Vector3(3.75f, 0, 8.2f), 270, 0, Pose.Lie,
+            Seat("sleepover", 0, new Vector3(2.72f, 0.6f, 8.15f), 180, new Vector3(3.75f, 0, 8.2f), 270, 0, Pose.Lie,
                 new Act { Name = "Sleepover", Minutes = 480, Main = Need.Energy, Gain = 14, UntilFull = true, Also = new[] { (Need.Social, 4f) }, Pose = Pose.Lie, Asleep = true, Line = "Night night.", Done = "Good morning, you two." });
-            Seat("sleepover", 1, new Vector3(2.05f, 0.6f, 8.15f), 180, new Vector3(3.75f, 0, 8.2f), 270, 0, Pose.Lie, null);
+            Seat("sleepover", 1, new Vector3(2.28f, 0.6f, 8.15f), 180, new Vector3(3.75f, 0, 8.2f), 270, 0, Pose.Lie, null);
             var cafe = CafeAt + new Vector3(2.6f, 0, -4.6f);
             Seat("coffee", 0, cafe + new Vector3(-0.72f, 0, 0), 90, cafe + new Vector3(-1.35f, 0, -0.2f), 90, 0.45f, Pose.Sit,
                 new Act { Name = "Coffee date", Minutes = 45, Cost = 5, Main = Need.Social, Gain = 60, Also = new[] { (Need.Fun, 20f), (Need.Energy, 10f) }, Pose = Pose.Sit, Prop = "mug", Line = "Two oat lattes, please." });
@@ -165,15 +168,29 @@ namespace PocketPet
 
         bool codeRenewed;
 
-        /// iOS freezes the game in the background, so the relay drops a waiting code after a few
-        /// seconds away. When you come back still waiting, get a fresh code right away.
+        /// iOS freezes the game in the background and the relay drops both phones after a few
+        /// seconds. Coming back, the host opens a fresh relay and posts it in your shared lobby,
+        /// and the guest picks it up from there: you find each other again on your own.
         void CoopResumed()
         {
-            if (link == null || !link.IsHost) return;
-            if (link.Now != CoopLink.State.Waiting && link.Now != CoopLink.State.Failed) return;
-            link.Host();
-            codeRenewed = true;
-            Toast("Your last code expired while the game was closed. Here's a new one. Keep the game open while they type it.", true);
+            if (link == null || link.Now == CoopLink.State.Off || link.Now == CoopLink.State.Starting) return;
+            if (link.Now == CoopLink.State.Failed && link.LobbyId == "" && !link.IsHost) return;
+            string before = link.Code;
+            link.Reconnect();
+            StartCoroutine(AfterReconnect(before));
+        }
+
+        IEnumerator AfterReconnect(string before)
+        {
+            float t = 0;
+            while (link != null && link.Reconnecting && t < 15) { t += Time.unscaledDeltaTime; yield return null; }
+            if (link == null) yield break;
+            if (link.IsHost && link.Code != before && link.Now == CoopLink.State.Waiting && mate == null)
+            {
+                codeRenewed = true;
+                Toast("Your last code expired while the game was closed. Here's a new one.", true);
+            }
+            else if (mate != null || link.Now == CoopLink.State.Waiting) Toast("Reconnecting to " + MateName + "...");
             if (openTogether) RefreshTogether();
         }
 
@@ -192,7 +209,20 @@ namespace PocketPet
             Sfx("jingle_skill", 0.6f);
         }
 
+        /// The line dropped (usually a phone went to the background). Keep them on screen for a
+        /// bit while the link heals; only a real goodbye or a long silence ends the session.
         void OnMateLeft()
+        {
+            if (link != null && link.Now == CoopLink.State.Waiting && mate != null)
+            {
+                Toast("Lost " + MateName + " for a second. Reconnecting...");
+                if (openTogether) RefreshTogether();
+                return;
+            }
+            CoopEnd();
+        }
+
+        void CoopEnd()
         {
             if (mate != null) Toast(MateName + " left the game.");
             DropMate();
@@ -218,10 +248,11 @@ namespace PocketPet
             if (link == null) return;
             link.Tick();
             while (link != null && link.Inbox.Count > 0) Heard(link.Inbox.Dequeue());
-            if (!Linked) { if (mate != null && Time.unscaledTime - mateHeard > 6) DropMate(); return; }
+            if (!Linked) { if (mate != null && Time.unscaledTime - mateHeard > 45) CoopEnd(); ExtrasTick(); return; }
 
             sendClock += Time.unscaledDeltaTime;
-            if (sendClock >= 0.1f) { sendClock = 0; link.Send(StateLine(), false); }
+            if (sendClock >= 0.1f) { sendClock = 0; link.Send(StateLine(), false); extrasClock++; if (extrasClock % 2 == 0) SendExtras(); }
+            ExtrasTick();
             if (link.IsHost)
             {
                 timeClock += Time.unscaledDeltaTime;
@@ -230,11 +261,69 @@ namespace PocketPet
             MateTick();
         }
 
+        // ---------- People around you, mirrored to your partner ----------
+        // Buyers at your door, the Flats rush, cops and Vipers in a fight: your partner sees them too.
+
+        int extrasClock;
+        class Extra { public Avatar a; public Vector3 want; public float yaw, seen; }
+        readonly Dictionary<string, Extra> extras = new Dictionary<string, Extra>();
+
+        void SendExtras()
+        {
+            int n = 0;
+            var me = You.transform.position;
+            foreach (var a in Avatar.Live)
+            {
+                if (a == null || !a.Mirror || a == mate) continue;
+                if ((a.transform.position - me).sqrMagnitude > 70f * 70f) continue;
+                var t = a.transform;
+                link.Send("E|" + a.GetInstanceID() + "|" + a.Model + "|" + a.Skin + "|" + a.Hair + "|" + a.Top + "|" + a.Bottom + "|" + Clean(a.name) + "|" + F(t.position.x) + "|" + F(t.position.y) + "|" + F(t.position.z) + "|" + F(t.eulerAngles.y) + "|" + (a.Current ?? "idle"), false);
+                if (++n >= 6) break;
+            }
+        }
+
+        void MirrorSeen(string[] p)
+        {
+            string id = p[1];
+            if (!extras.TryGetValue(id, out var e) || e.a == null)
+            {
+                var a = Avatar.Spawn(transform, p[2], Pi(p[3]), Pi(p[4]), Pi(p[5]), Pi(p[6]), p[7]);
+                a.transform.position = new Vector3(Pf(p[8]), Pf(p[9]), Pf(p[10]));
+                e = new Extra { a = a };
+                extras[id] = e;
+            }
+            e.want = new Vector3(Pf(p[8]), Pf(p[9]), Pf(p[10]));
+            e.yaw = Pf(p[11]);
+            e.seen = Time.unscaledTime;
+            string clip = p[12];
+            if (clip == "death") e.a.Play("death"); else e.a.Play(clip == "" ? "idle" : clip, false, clip == "pickup");
+        }
+
+        void ExtrasTick()
+        {
+            if (extras.Count == 0) return;
+            List<string> gone = null;
+            foreach (var kv in extras)
+            {
+                var e = kv.Value;
+                if (e.a == null || Time.unscaledTime - e.seen > 1.5f) { (gone ??= new List<string>()).Add(kv.Key); continue; }
+                var t = e.a.transform;
+                if ((t.position - e.want).magnitude > 6) t.position = e.want;
+                else t.position = Vector3.Lerp(t.position, e.want, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 10));
+                t.rotation = Quaternion.Slerp(t.rotation, Quaternion.Euler(0, e.yaw, 0), 1 - Mathf.Exp(-Time.unscaledDeltaTime * 10));
+            }
+            if (gone != null) foreach (var k in gone) { if (extras[k].a != null) Destroy(extras[k].a.gameObject); extras.Remove(k); }
+        }
+
+        void ClearExtras()
+        {
+            foreach (var e in extras.Values) if (e.a != null) Destroy(e.a.gameObject);
+            extras.Clear();
+        }
+
         /// Where you are, in a word the other phone understands.
         string MyPlace()
         {
-            if (Save.wanted > 0) return "private";
-            if (ShopIn != null && (ShopIn == SecretRoom || ShopIn == Vault)) return "private";
             if (!InCar && ShopIn == null && !AtWork && AtHomeLot(You.transform.position)) return visiting ? "visit" : "home";
             return "town";
         }
@@ -281,6 +370,7 @@ namespace PocketPet
                 case "D": if (p.Length >= 2) InviteAnswered(p[1], false, false); break;
                 case "X": if (p.Length >= 2 && p[1] == "bye") { Toast(MateName + " left the game."); DropMate(); visiting = false; together = ""; } else if (p.Length >= 2 && p[1] == together) EndTogether(false); break;
                 case "G": if (p.Length >= 2) MateGesture(p[1]); break;
+                case "E": if (p.Length >= 13) MirrorSeen(p); break;
                 case "M": if (p.Length >= 2) { Hud.Say(MateName + ": " + p[1], Pink, 4); Sfx("ui_open_002", 0.5f); } break;
             }
         }
@@ -300,6 +390,7 @@ namespace PocketPet
             mate.transform.SetPositionAndRotation(at, rot);
             matePose = -1;
             mateTouch = mate.gameObject.AddComponent<Groove>(); mateTouch.Now = Groove.Mode.Off;
+            mateTouch.Partner = myTouch; myTouch.Partner = mateTouch;
             mateDance = mate.gameObject.AddComponent<Groove>(); mateDance.Now = Groove.Mode.Off; mateDance.TurnBody = false;
             var col = mate.gameObject.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0, 0.85f, 0); col.height = 1.7f; col.radius = 0.4f;
@@ -319,6 +410,7 @@ namespace PocketPet
 
         void DropMate()
         {
+            ClearExtras();
             if (mate != null) Destroy(mate.gameObject);
             mate = null; mateThing = null; mateHello = ""; matePlace = "off"; mateShown = false;
             if (mateCar != null) Destroy(mateCar.gameObject);
@@ -492,7 +584,7 @@ namespace PocketPet
             var to = mate.transform.position - me; to.y = 0;
             if (to.magnitude > 0.8f)
             {
-                You.WalkTo(mate.transform.position - to.normalized * 0.62f);
+                You.WalkTo(mate.transform.position - to.normalized * (kind == "hug" ? 0.46f : 0.55f));
                 float wait = 3;
                 while (You.Moving && wait > 0) { wait -= Time.deltaTime; yield return null; }
             }
@@ -500,7 +592,7 @@ namespace PocketPet
             to = mate.transform.position - You.transform.position; to.y = 0;
             if (to.sqrMagnitude > 0.01f) You.transform.rotation = Quaternion.LookRotation(to);
             link?.Send("G|" + kind, true);
-            Touch(kind == "hug" ? Groove.Mode.Hug : Groove.Mode.Kiss, kind == "hug" ? 3f : 2f);
+            Touch(kind == "hug" ? Groove.Mode.Hug : Groove.Mode.Kiss, kind == "hug" ? 4.5f : 2.5f);
         }
 
         void Touch(Groove.Mode mode, float seconds)
@@ -523,7 +615,7 @@ namespace PocketPet
                 var to = mate.transform.position - You.transform.position; to.y = 0;
                 if (to.sqrMagnitude > 0.01f) You.transform.rotation = Quaternion.LookRotation(to);
             }
-            Touch(kind == "hug" ? Groove.Mode.Hug : Groove.Mode.Kiss, kind == "hug" ? 3f : 2f);
+            Touch(kind == "hug" ? Groove.Mode.Hug : Groove.Mode.Kiss, kind == "hug" ? 4.5f : 2.5f);
             Hud.Say(kind == "hug" ? MateName + " gave you a hug." : MateName + " kissed your cheek.", Pink, 2.5f);
         }
 
@@ -732,6 +824,13 @@ namespace PocketPet
             {
                 Line("Connecting...", 0, 30, Color.white, true);
                 Wide("Cancel", -80, new Color(1, 1, 1, 0.14f), Color.white, () => { CoopStop(); RefreshTogether(); });
+                return;
+            }
+            if (state == CoopLink.State.Waiting && (mate != null || !link.IsHost))
+            {
+                Line(mate != null ? "Reconnecting to " + MateName + "..." : "Connecting to your partner...", 0, 26, Color.white, true);
+                Line("This happens when one of you leaves the game for a moment. It picks back up on its own.", -50, 20, Hud.Muted, false, 80);
+                Wide("Stop playing together", -150, new Color(1, 1, 1, 0.14f), Color.white, () => { CoopStop(); RefreshTogether(); });
                 return;
             }
             if (state == CoopLink.State.Waiting && link.IsHost)

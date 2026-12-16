@@ -13,6 +13,12 @@ namespace PocketPet
         public Transform Hand { get; private set; }
         public float Height = 1.75f;
         public string Model = "";
+        /// Shown on your partner's phone in co-op (buyers, cops, rivals around you).
+        public bool Mirror;
+        public int Skin, Hair, Top, Bottom;
+        public static readonly List<Avatar> Live = new List<Avatar>();
+        void OnEnable() { if (!Live.Contains(this)) Live.Add(this); }
+        void OnDisable() { Live.Remove(this); }
         public bool Female => Model.Contains("Female");
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
@@ -47,7 +53,7 @@ namespace PocketPet
         {
             if (graph.IsValid()) graph.Destroy();
             slots.Clear(); playables.Clear(); current = "";
-            Model = model;
+            Model = model; Skin = skin; Hair = hair; Top = top; Bottom = bottom;
             if (Body != null) Destroy(Body.gameObject);
             Body = new GameObject("Body").transform;
             Body.SetParent(transform, false);

@@ -126,6 +126,7 @@ namespace PocketPet
             string who = BuyerNames[UnityEngine.Random.Range(0, BuyerNames.Length)];
             var at = RideSpots[buyerSpot].at;
             buyer = Avatar.Spawn(Town.transform, Avatar.Bodies[UnityEngine.Random.Range(0, Avatar.Bodies.Length)].model, UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 8), 1, 0, who);
+            buyer.Mirror = true;
             buyer.transform.position = at;
             buyer.transform.rotation = Quaternion.Euler(0, 270, 0);
             buyer.Play("idle", false, true);
