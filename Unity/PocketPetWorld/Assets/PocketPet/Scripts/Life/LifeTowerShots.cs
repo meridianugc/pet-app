@@ -24,6 +24,7 @@ namespace PocketPet
 
             Hud.CloseModal();
             if (InCar) ExitCar();
+            if (ShopIn != null) { if (InClub) LeaveClub(); else if (InLounge) LeaveLounge(); }
             You.ResetAll();
             Save.day = 8; Save.minute = 15 * 60;
             Save.money = 2400000; Save.dealOn = true; Save.dirty = 42000; Save.credit = 720;
@@ -38,9 +39,9 @@ namespace PocketPet
 
             // 272-273 Summit Street from outside.
             You.Place(Town.HaldenStand + new Vector3(4, 0, -3), 0);
-            Cam(Town.HaldenStand + new Vector3(0, 20, 10), 200, 14, 95);
+            Cam(Town.HaldenStand + new Vector3(0, 34, 20), 20, 12, 92);
             yield return snap("272-halden-outside", 3f);
-            Cam(Town.RowCenter + new Vector3(0, 2, 6), 180, 24, 48);
+            Cam(Town.RowCenter + new Vector3(0, 2, 4), 0, 22, 44);
             yield return snap("273-service-row", 2f);
 
             // Buy everything.
@@ -124,7 +125,7 @@ namespace PocketPet
             Floor(1, 25); yield return snap("298-roof-pool-dusk", 2.5f);
             You.Place(Tower.CallPanel.Stand, 0);
             StartCoroutine(RideTo(4));
-            yield return snap("299-ride-down-dusk", 4.5f);
+            yield return snap("299-ride-down-dusk", 7.5f);
             for (float w = 0; w < 20 && towerRide; w += 0.25f) yield return new WaitForSecondsRealtime(0.25f);
             LeaveTower();
             Save.minute = 15 * 60;
