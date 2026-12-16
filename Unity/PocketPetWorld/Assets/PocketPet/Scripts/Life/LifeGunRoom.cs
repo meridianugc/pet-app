@@ -134,6 +134,47 @@ namespace PocketPet
             tunnelBusy = false;
         }
 
+        /// If you ever end up standing in the vault or the hideout while the game thinks you're
+        /// somewhere else (the bug where you got stuck by the tunnel door), fix it up so you
+        /// can walk again.
+        void HideoutRescue()
+        {
+            if (InCar || tunnelBusy || liftBusy || SecretRoom == null || Vault == null || AtWork) return;
+            var p = You.transform.position;
+            var c = HouseGrid.ToCell(p);
+            bool inV = Vault.Grid.InBounds(c), inH = SecretRoom.Grid.InBounds(c);
+            if (inV && (ShopIn != Vault || You.Grid != Vault.Grid))
+            {
+                ShopIn = Vault; You.ResetAll(); You.Grid = Vault.Grid;
+                Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Vault.Bounds; Rig.FollowTarget = You.transform;
+            }
+            else if (inH && (ShopIn != SecretRoom || You.Grid != SecretRoom.Grid))
+            {
+                ShopIn = SecretRoom; You.ResetAll(); You.Grid = SecretRoom.Grid;
+                Rig.Mode = CameraRig.View.Overview; Rig.Bounds = SecretRoom.Bounds; Rig.FollowTarget = You.transform;
+            }
+            else if (!inV && !inH && (ShopIn == Vault || ShopIn == SecretRoom))
+            {
+                // In the wall between the two: step to whichever side you're nearer.
+                if (p.x < SecretRoom.O.x - 0.5f) CrossIntoVault(); else CrossIntoHideout();
+                return;
+            }
+            else if (!inV && !inH) return;
+            // Standing on a blocked spot: step to the nearest open one.
+            if (!You.Moving && You.Current == null && !You.Grid.Walkable(c))
+            {
+                for (int r = 1; r <= 3; r++)
+                    for (int dx = -r; dx <= r; dx++)
+                        for (int dz = -r; dz <= r; dz++)
+                        {
+                            var n = new Vector2Int(c.x + dx, c.y + dz);
+                            if (!You.Grid.Walkable(n)) continue;
+                            You.Place(HouseGrid.ToWorld(n), You.transform.eulerAngles.y);
+                            return;
+                        }
+            }
+        }
+
         void CrossIntoVault()
         {
             ShopIn = Vault;
@@ -167,6 +208,7 @@ namespace PocketPet
         /// Walking into either end of the tunnel with the joystick carries you through too.
         void HideoutTick()
         {
+            HideoutRescue();
             if (tunnelBusy || Hud.Busy || You.Current != null || SecretRoom == null || Vault == null) return;
             var p = You.transform.position;
             if (ShopIn == SecretRoom && Save.garage >= 2 && p.x < SecretRoom.O.x + 0.9f && Mathf.Abs(p.z - SecretRoom.TunnelVaultEnd.z) < 1.4f)
@@ -625,6 +667,30 @@ namespace PocketPet
             Rig.FollowTarget = null;
             Rig.Focus = Vault.TunnelDoor.Stand + new Vector3(-1.5f, 0.8f, 0.5f); Rig.Yaw = 340; Rig.Pitch = 28; Rig.Distance = 9; Rig.Snap();
             yield return snap("179-vault-tunnel-door", 1.5f);
+            // The Phantom on Bay 2.
+            Rig.Focus = SuperBay + new Vector3(0, 0.6f, 0); Rig.Yaw = 300; Rig.Pitch = 24; Rig.Distance = 8; Rig.Snap();
+            yield return snap("179b-phantom", 1.5f);
+            // The stuck-by-the-door bug: stand in the vault while the game thinks you're in the
+            // hideout, then walk. The rescue should hand you to the vault and let you move.
+            ShopIn = SecretRoom; You.Grid = SecretRoom.Grid;
+            You.Place(Vault.TunnelDoor.Stand, 270);
+            yield return null; yield return null;
+            You.WalkTo(Vault.Center);
+            Rig.FollowTarget = null; Rig.Focus = Vault.Center + new Vector3(2, 0.5f, -1); Rig.Yaw = 0; Rig.Pitch = 45; Rig.Distance = 15; Rig.Snap();
+            yield return snap("179c-unstuck-walks", 3.5f);
+            Toast(ShopIn == Vault ? "Rescue check: back in the vault and walking." : "Rescue check FAILED", ShopIn != Vault);
+            yield return snap("179d-unstuck-check", 0.6f);
+            // Take the Phantom up and out.
+            You.Place(superThing.Stand, 90);
+            yield return SuperUp();
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
+            Rig.Focus = superCar.transform.position + Vector3.up * 0.6f; Rig.Yaw = 200; Rig.Pitch = 22; Rig.Distance = 9; Rig.Snap();
+            yield return snap("179e-phantom-garage", 1.5f);
+            ExitCar();
+            You.Place(Home.Bookcase.Stand, 90);
+            SuperTick();
+            Rig.Focus = SuperBay + new Vector3(0, 0.6f, 0); Rig.Yaw = 300; Rig.Pitch = 24; Rig.Distance = 8; Rig.Snap();
+            yield return snap("179f-phantom-home-again", 1.5f);
             ExitVault(Home.GaragePanelStand);
             // The old shed in daylight: tap it to buy stock, no Vic needed.
             Save.minute = 10 * 60;

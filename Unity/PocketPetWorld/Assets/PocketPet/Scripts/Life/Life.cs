@@ -82,6 +82,7 @@ namespace PocketPet
             SetUpWillow();
             SetUpGarage();
             SetUpGunRoom();
+            SetUpSuperCar();
             SetUpStreetSales();
             SetUpFlats();
             SetUpPolice();
@@ -163,7 +164,7 @@ namespace PocketPet
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
             MapTick();
             CombatTick();
-            WillowTick(); GarageTick(); CottageTick(); HideoutTick();
+            WillowTick(); GarageTick(); CottageTick(); HideoutTick(); SuperTick();
             ShowerTick();
             ClubTick();
             DunesTick();
@@ -271,6 +272,8 @@ namespace PocketPet
             {
                 if (h.collider.GetComponentInParent<Sim>() == You) { OpenSelfMenu(screen); return; }
                 var t = h.collider.GetComponentInParent<Thing>();
+                // Indoors, things on the other side of a wall (the next room over) can't be used from here.
+                if (t != null && Inside && !t.Dynamic && !You.Grid.InBounds(HouseGrid.ToCell(t.Stand))) continue;
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
             var ground = new Plane(Vector3.up, Vector3.zero);
