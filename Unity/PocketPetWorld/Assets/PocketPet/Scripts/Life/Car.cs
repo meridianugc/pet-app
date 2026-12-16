@@ -237,8 +237,11 @@ namespace PocketPet
             if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
             bool empty = Player && Fuel <= 0;
             float gas = empty ? 0 : Throttle;
+            Boosting = Player && Nitro && NitroLeft > 0 && gas > 0.1f && !Reverse && !Airborne;
+            if (Boosting) { top *= 1.3f; NitroLeft = Mathf.Max(0, NitroLeft - dt); }
+            else if (NitroCap > 0) NitroLeft = Mathf.Min(NitroCap, NitroLeft + dt * NitroCap / 35f);
             // Engine force, braking and rolling drag.
-            if (!Reverse) Speed += gas * Spec.Accel * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
+            if (!Reverse) Speed += gas * Spec.Accel * (Boosting ? 2.3f : 1f) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * Spec.BrakePower * dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
@@ -276,11 +279,46 @@ namespace PocketPet
 
             Animate(dt, turnRate, gas, Brake, steerAngle);
             Smoke(dt);
+            Flames();
+        }
+
+        /// Blue nitrous flames out of the exhaust while boosting.
+        void Flames()
+        {
+            if (!Boosting && flameL == null) return;
+            if (flameL == null)
+            {
+                var hot = Shapes.Glow(Shapes.Hex("#5AB8FF"));
+                var core = Shapes.Glow(Shapes.Hex("#E8F6FF"));
+                GameObject Make(float x)
+                {
+                    var f = new GameObject("Nitro flame");
+                    f.transform.SetParent(transform, false);
+                    f.transform.localPosition = new Vector3(x, 0.32f, -Length * 0.5f - 0.05f);
+                    var o = Shapes.Ball(f.transform, new Vector3(0, 0, -0.35f), 0.34f, hot, "Flame");
+                    o.transform.localScale = new Vector3(0.26f, 0.26f, 0.9f);
+                    var c = Shapes.Ball(f.transform, new Vector3(0, 0, -0.22f), 0.2f, core, "Core");
+                    c.transform.localScale = new Vector3(0.14f, 0.14f, 0.5f);
+                    return f;
+                }
+                flameL = Make(-Width * 0.28f); flameR = Make(Width * 0.28f);
+            }
+            flameL.SetActive(Boosting); flameR.SetActive(Boosting);
+            if (Boosting)
+            {
+                float k = 0.8f + Mathf.PerlinNoise(Time.time * 22f, 0.3f) * 0.6f;
+                flameL.transform.localScale = new Vector3(1, 1, k);
+                flameR.transform.localScale = new Vector3(1, 1, 1.6f - k * 0.6f);
+            }
         }
 
         // ---------- Drifting ----------
 
         public bool Handbrake;
+        // Nitrous: hold NOS for a burst (seconds in the bottle), refills slowly when you're off it.
+        public bool Nitro; public float NitroCap, NitroLeft;
+        public bool Boosting { get; private set; }
+        GameObject flameL, flameR;
         public bool Drifting { get; private set; }
         public float Slip { get; private set; }      // degrees between where the car points and where it goes
         float moveYaw, steerSmooth;

@@ -336,6 +336,16 @@ namespace PocketPet
                 Sfx("jingle_skill", 0.6f);
                 Toast(StageName[st] + " done! Top speed now about " + Mathf.RoundToInt(MyCar.Spec.TopSpeed * 2.237f) + " mph.");
             }));
+            int nosCost = Shop(Save.nitrous == 0 ? 4500 : 7500);
+            items.Add(("Nitrous", far ?? (Save.nitrous >= 2 ? "Dual bottles installed" : (Save.nitrous == 0 ? "Single bottle · 4 s boost" : "Dual bottles · 7 s boost") + "  ·  $" + nosCost.ToString("N0")), far == null && Save.nitrous < 2 && CanBuy(Save, nosCost), () =>
+            {
+                PayBusiness(nosCost, "Nitrous");
+                Save.nitrous++;
+                MyCar.NitroLeft = Save.nitrous == 2 ? 7f : 4f;
+                Burst(MyCar.transform.position + Vector3.up * 1.5f, Shapes.Hex("#5AB8FF"));
+                Sfx("jingle_skill", 0.6f);
+                Toast("Nitrous installed. Hold NOS while you're on the gas. It refills on its own.");
+            }));
             items.Add(("Performance shop", far ?? "Turbo, supercharger, cams, exhaust, suspension and more", far == null, OpenPerf));
             Tiles("Customize your " + MyCar.Spec.Name, items, 2);
         }
