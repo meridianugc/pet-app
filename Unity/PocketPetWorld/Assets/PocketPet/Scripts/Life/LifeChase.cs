@@ -251,6 +251,14 @@ namespace PocketPet
                 }
                 return;
             }
+            if (jobStage == 1 && foes.Exists(f => f.Mission && f.GaveUp))
+            {
+                // You walked off the job and the Vipers left too.
+                gaveUpToast = false;
+                Toast("You left the job, so it fell through.", true);
+                EndJob();
+                return;
+            }
             if (jobStage == 1 && !foes.Exists(f => f.Mission && f.Active))
             {
                 if (jobKind == 0 && jobWave == 1)
