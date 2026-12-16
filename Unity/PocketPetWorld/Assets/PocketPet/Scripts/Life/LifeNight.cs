@@ -133,7 +133,7 @@ namespace PocketPet
             buyerThing = buyer.gameObject.AddComponent<Thing>();
             buyerThing.Id = "buyer"; buyerThing.Title = who;
             buyerThing.Stand = at + new Vector3(1.0f, 0, 0); buyerThing.Face = 270;
-            buyerThing.Add(new Act { Name = "Make the deal · $" + buyerPay + " · " + Mathf.RoundToInt(BustRisk() * 100) + "% risk", Minutes = 3, Anim = "pickup", Loop = false, Line = "Here you go.", OnDone = l => l.MakeDeal() });
+            buyerThing.Add(new Act { Name = "Make the deal · $" + buyerPay + " · " + Mathf.RoundToInt(BustRisk() * 100) + "% risk", Minutes = 3, Anim = "pickup", Loop = false, Line = "Here you go.", Blocked = s => s.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.MakeDeal() });
             buyerThing.Add(new Act { Name = "Walk away", Minutes = 1, OnDone = l => { l.Toast(who + ": \"Whatever.\""); l.ClearBuyer(); } });
             buyerUntil = Now + 90;
             ShowNightGoal(at);

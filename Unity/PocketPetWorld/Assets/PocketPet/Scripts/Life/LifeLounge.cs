@@ -93,7 +93,7 @@ namespace PocketPet
             MochiAway = true;
             var b = LoungeRoom.Booth;
             var have = b.Get("Sell to the high rollers");
-            if (Save.dealOn && have == null) b.Add(new Act { Name = "Sell to the high rollers", Minutes = 0, Blocked = s => !ClubOpenAt(s.minute) ? "No high rollers yet" : null, OnDone = l => l.OpenClubSales(true) });
+            if (Save.dealOn && have == null) b.Add(new Act { Name = "Sell to the high rollers", Minutes = 0, Blocked = s => s.wanted > 0 ? "Not with the police after you" : !ClubOpenAt(s.minute) ? "No high rollers yet" : null, OnDone = l => l.OpenClubSales(true) });
             else if (!Save.dealOn && have != null) b.Acts.Remove(have);
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = null;

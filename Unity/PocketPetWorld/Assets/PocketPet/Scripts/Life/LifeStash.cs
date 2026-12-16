@@ -280,7 +280,7 @@ namespace PocketPet
             doorThing = doorBuyer.gameObject.AddComponent<Thing>();
             doorThing.Id = "doorbuyer"; doorThing.Title = who;
             doorThing.Stand = DoorStep + new Vector3(0, 0, 0.95f); doorThing.Face = 180;
-            doorThing.Add(new Act { Name = "Sell at the door · $" + doorPay, Minutes = 3, Anim = "pickup", Loop = false, Line = "Make it quick.", OnDone = l => l.DoorDeal() });
+            doorThing.Add(new Act { Name = "Sell at the door · $" + doorPay, Minutes = 3, Anim = "pickup", Loop = false, Line = "Make it quick.", Blocked = s => s.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.DoorDeal() });
             doorThing.Add(new Act { Name = "Send them away", Minutes = 1, Line = "Not here. Beat it.", OnDone = l => { l.Toast(l.doorWho + ": \"Fine, fine.\""); l.ClearDoorBuyer(); } });
             doorUntil = Now + 120;
             Buzz();
