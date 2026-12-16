@@ -145,6 +145,9 @@ namespace PocketPet
         public bool lounge, loungeStage, loungeChamp;
         public int loungePaidDay = -1, loungeFeatureNight = -1, loungeNights, loungeTotal, loungeLast, loungeLastGuests, loungeBan = -1;
 
+        // Real estate: Halden Tower, The Vantage and the Service Row shops.
+        public RealtySave realty = new RealtySave();
+
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
         public static LifeSave Load()
@@ -169,6 +172,10 @@ namespace PocketPet
                         if (s.turf == null || s.turf.Length < 6) s.turf = new int[6];
                         if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
+                        if (s.realty == null) s.realty = new RealtySave();
+                        if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
+                        if (s.realty.units == null) s.realty.units = new List<AptUnit>();
+                        if (s.realty.biz == null) s.realty.biz = new List<string>();
                         return s;
                     }
                 }

@@ -92,6 +92,7 @@ namespace PocketPet
             SetUpCoop();
             SetUpCottage();
             SetUpBowl();
+            SetUpTowers();
             SetUpCooking();
             SetUpPhoneApps();
 
@@ -173,6 +174,7 @@ namespace PocketPet
             RunnerTick(minutes);
             NetworkTick(minutes);
             LoungeTick();
+            TowerTick();
             NoticeTick();
             TipsyTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
@@ -212,6 +214,7 @@ namespace PocketPet
             HustleNewDay();
             PeopleNewDay();
             CarsNewDay();
+            RealtyNewDay();
         }
 
         // ---------- Day and night ----------
