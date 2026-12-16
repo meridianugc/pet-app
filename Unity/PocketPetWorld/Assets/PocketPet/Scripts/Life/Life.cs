@@ -72,6 +72,7 @@ namespace PocketPet
             SetUpWork();
             SetUpHustles();
             SetUpPeople();
+            SetUpCapybaras();
             SetUpCars();
             SetUpGigs();
             SetUpRooms();

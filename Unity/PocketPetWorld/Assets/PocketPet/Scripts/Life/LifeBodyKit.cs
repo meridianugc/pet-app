@@ -242,6 +242,7 @@ namespace PocketPet
             Cam(BayAt + new Vector3(0, 0.6f, 0), 170, 10, 6f);
             yield return snap("235-tipsy", 1.5f);
             Save.buzz = 0; CameraRig.Woozy = 0;
+            yield return CapyShots(snap);
         }
     }
 }
