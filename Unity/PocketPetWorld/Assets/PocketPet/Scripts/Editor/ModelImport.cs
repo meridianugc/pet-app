@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// import animations as looping generic clips, and generate smooth normals.
     public class ModelImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 2;   // bump to reimport the packs after a rule change
+        public override uint GetVersion() => 3;   // bump to reimport the packs after a rule change
 
         bool InPacks => assetPath.Replace('\\', '/').Contains("/Resources/Packs/");
 
@@ -23,7 +23,8 @@ namespace PocketPet.EditorTools
             importer.importBlendShapes = false;
             importer.importCameras = false;
             importer.importLights = false;
-            importer.isReadable = assetPath.Replace('\\', '/').Contains("/Packs/People/");   // the avatar splits its outfit into pieces at runtime
+            var p = assetPath.Replace('\\', '/');
+            importer.isReadable = p.Contains("/Packs/People/") || p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/");   // outfits split at runtime; body kits read the car shape
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.importAnimation = true;

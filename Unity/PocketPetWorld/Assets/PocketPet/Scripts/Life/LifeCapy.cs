@@ -60,7 +60,7 @@ namespace PocketPet
             Cam(mom.transform.position + Vector3.up * 0.4f, mom.transform.eulerAngles.y + 140, 14, 4.2f);
             yield return snap("236-capybara-family", 3f);
             var bird = capys[4];
-            Cam(bird.transform.position + Vector3.up * 0.5f, bird.transform.eulerAngles.y + 150, 8, 2.6f);
+            Cam(bird.transform.position + Vector3.up * 0.5f, bird.transform.eulerAngles.y + 205, 8, 2.8f);
             yield return snap("237-capybara-closeup", 1.5f);
             Cam(new Vector3(Town.PondCenter.x, 0.5f, Town.PondCenter.y), 200, 30, 26f);
             yield return snap("238-capybara-pond", 6f);
