@@ -29,6 +29,7 @@ namespace PocketPet
         /// Your car's numbers with engine upgrades on top (never changes the showroom model).
         Car.Model MySpec()
         {
+            if (superOut) return SuperSpec;
             var b = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             int st = Save.carStage;
             var (top, accel, grip, brake, loud) = PerfGains();

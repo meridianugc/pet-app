@@ -65,7 +65,7 @@ namespace PocketPet
             }
             Home.GarageBeacon(liftBusy);
             // If the car got moved some other way (a new car from Row Motors), it isn't in the vault anymore.
-            if (Save.carBelow && MyCar != null && !liftBusy && (MyCar.transform.position - Vault.VaultSpot).magnitude > 8) Save.carBelow = false;
+            if (Save.carBelow && MyCar != null && !liftBusy && !superOut && (MyCar.transform.position - Vault.VaultSpot).magnitude > 8) Save.carBelow = false;
         }
 
         // ---------- Buying ----------
