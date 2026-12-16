@@ -95,6 +95,7 @@ namespace PocketPet
             CityRoads();
             SkylineRoads();
             DuneRoads();
+            CottageRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -128,6 +129,7 @@ namespace PocketPet
             City();
             Skyline();
             DuneLand();
+            CottageLand();
             Lamps();
         }
 
