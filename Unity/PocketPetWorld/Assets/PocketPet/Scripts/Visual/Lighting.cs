@@ -63,7 +63,45 @@ namespace PocketPet
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.18f);
             vignette.smoothness.Override(0.45f);
+            Vig = vignette;
+            Chroma = profile.Add<ChromaticAberration>(true);
+            Chroma.intensity.Override(0f);
+            Lens = profile.Add<LensDistortion>(true);
+            Lens.intensity.Override(0f);
+            Lens.active = false;
+            Dof = profile.Add<DepthOfField>(true);
+            Dof.mode.Override(DepthOfFieldMode.Gaussian);
+            Dof.gaussianStart.Override(4f);
+            Dof.gaussianEnd.Override(60f);
+            Dof.gaussianMaxRadius.Override(1f);
+            Dof.active = false;
+            grade.hueShift.Override(0f);
             volume.sharedProfile = profile;
+        }
+
+        static Vignette Vig;
+        static ChromaticAberration Chroma;
+        static LensDistortion Lens;
+        static DepthOfField Dof;
+        static float woozyShown = -1;
+
+        /// Tipsy look, 0..1: colors smear at the edges, the lens breathes, far things blur, the edges darken.
+        public static void SetWoozy(float w)
+        {
+            if (Vig == null) return;
+            if (w < 0.001f && woozyShown == 0) return;
+            woozyShown = w < 0.001f ? 0 : w;
+            float t = Time.time;
+            Chroma.intensity.value = Mathf.Clamp01(w * 0.95f);
+            Lens.active = w > 0.001f;
+            Lens.intensity.value = (Mathf.Sin(t * 0.9f) * 0.6f + 0.25f) * 0.32f * w;
+            Lens.scale.value = 1f - 0.04f * w;
+            Dof.active = w > 0.15f;
+            Dof.gaussianStart.value = Mathf.Lerp(12f, 1.5f, w);
+            Dof.gaussianEnd.value = Mathf.Lerp(60f, 9f, w);
+            Dof.gaussianMaxRadius.value = Mathf.Lerp(0.6f, 1.5f, w);
+            Vig.intensity.value = 0.18f + 0.28f * w + Mathf.Sin(t * 1.2f) * 0.05f * w;
+            if (Grade != null) Grade.hueShift.value = Mathf.Sin(t * 0.45f) * 9f * w;
         }
     }
 }
