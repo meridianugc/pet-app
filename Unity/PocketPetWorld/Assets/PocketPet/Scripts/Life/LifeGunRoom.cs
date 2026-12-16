@@ -137,20 +137,20 @@ namespace PocketPet
         /// If you ever end up standing in the vault or the hideout while the game thinks you're
         /// somewhere else (the bug where you got stuck by the tunnel door), fix it up so you
         /// can walk again.
-        float lostFor;
+        float offFloorFor;
 
         /// Anywhere: if you end up off every floor (out in the empty space around the rooms),
         /// put you back where you belong after a moment instead of leaving you floating.
         void LostRescue()
         {
-            if (InCar || liftBusy || tunnelBusy || Hud.Busy || Shooting) { lostFor = 0; return; }
+            if (InCar || liftBusy || tunnelBusy || Hud.Busy || Shooting) { offFloorFor = 0; return; }
             var p = You.transform.position;
             bool lost = ShopIn != null ? !ShopIn.Grid.InBounds(HouseGrid.ToCell(p))
                 : !AtWork && You.Grid == Home.Grid && !Town.World.Contains(new Vector2(p.x, p.z));
-            if (!lost) { lostFor = 0; return; }
-            lostFor += Time.unscaledDeltaTime;
-            if (lostFor < 1.2f) return;
-            lostFor = 0;
+            if (!lost) { offFloorFor = 0; return; }
+            offFloorFor += Time.unscaledDeltaTime;
+            if (offFloorFor < 1.2f) return;
+            offFloorFor = 0;
             if (ShopIn == Vault || ShopIn == SecretRoom)
             {
                 if (Vault.Grid.InBounds(HouseGrid.ToCell(p)) || SecretRoom.Grid.InBounds(HouseGrid.ToCell(p))) return;   // HideoutRescue handles it
