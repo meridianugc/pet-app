@@ -37,7 +37,8 @@ namespace PocketPet
         public float carFuel = 64, carX = 16.6f, carZ = -3.5f, carYaw = 180;
         public long parkedOnStreetAt = -1;
         public bool billsOff, powerOff, repo; public int billsSince = -1, credit = 650;   // bills with teeth, and your credit score
-        public int carHome;   // where your car waits when you open the game: 0 your driveway, 1 the Willow villa
+        public int carHome;
+        public int nitrous;   // 0 none, 1 single bottle, 2 dual bottles   // where your car waits when you open the game: 0 your driveway, 1 the Willow villa
         public int tickets;
         // Your job.
         public string career = "";

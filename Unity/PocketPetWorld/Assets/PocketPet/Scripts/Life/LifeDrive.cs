@@ -281,6 +281,11 @@ namespace PocketPet
             }
             MyCar.Reverse = reverseGear;
             MyCar.Handbrake = Dash.Drift;
+            MyCar.NitroCap = Save.nitrous == 2 ? 7f : Save.nitrous == 1 ? 4f : 0;
+            if (MyCar.NitroLeft > MyCar.NitroCap) MyCar.NitroLeft = MyCar.NitroCap;
+            Dash.ShowNitro(MyCar.NitroCap > 0);
+            MyCar.Nitro = Dash.Nitro;
+            Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : Dash.Steer;
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;

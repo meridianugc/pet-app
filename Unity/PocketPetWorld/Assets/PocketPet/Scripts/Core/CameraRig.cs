@@ -169,6 +169,8 @@ namespace PocketPet
         /// In the close views, a finger dragged anywhere but the joystick turns the camera.
         void HandleLook()
         {
+            // A look finger that's gone (lifted without an Ended event) lets the camera recenter.
+            if (lookFinger >= 0) { bool alive = false; for (int i = 0; i < Input.touchCount; i++) if (Input.GetTouch(i).fingerId == lookFinger) alive = true; if (!alive) lookFinger = -1; }
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
@@ -230,7 +232,9 @@ namespace PocketPet
         void ApplyChase(bool snap)
         {
             float dt = Time.unscaledDeltaTime;
-            if (lookFinger < 0 && !Input.GetMouseButton(0)) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
+            // Swing back behind the car whenever you're not dragging to look. (On a phone, holding the gas
+            // pedal reads as a held mouse button, which used to stop the camera from ever coming back.)
+            if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
             float heading = Walker.eulerAngles.y;
             float sp = Mathf.Abs(ChaseSpeed);
             chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 2.6f);

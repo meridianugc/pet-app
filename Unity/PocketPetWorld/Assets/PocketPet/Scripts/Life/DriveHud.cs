@@ -14,6 +14,9 @@ namespace PocketPet
         public float Gas { get; private set; }
         public float Brake { get; private set; }
         public bool Drift { get; private set; }
+        public bool Nitro { get; private set; }
+        public float NitroFill = 1;
+        Image nosImg, nosBar; RectTransform nos;
         public bool ShotDrift;                    // screenshot tour
         Image driftImg; RectTransform drift;
         public float Steer => Wheel != null ? Wheel.Value.x : 0;
@@ -41,6 +44,8 @@ namespace PocketPet
             return d;
         }
 
+        public bool ShotNitro;
+        public void ShowNitro(bool on) { if (nos != null) nos.gameObject.SetActive(on); }
         public void Show(bool on) { root.gameObject.SetActive(on); if (!on) { Gas = Brake = 0; } }
 
         void Lay(Town town)
@@ -56,6 +61,11 @@ namespace PocketPet
             gasImg = Pedal("Gas", new Vector2(-34, 34), new Vector2(132, 232), Hud.Mint, "up", "GAS", out gas, out _);
             brakeImg = Pedal("Brake", new Vector2(-184, 34), new Vector2(176, 132), Hud.Coral, "pause", "BRAKE", out brake, out brakeLabel);
             driftImg = Pedal("Drift", new Vector2(-184, 176), new Vector2(176, 96), Hud.Gold, "swap", "DRIFT", out drift, out _);
+            nosImg = Pedal("Nitro", new Vector2(-184, 286), new Vector2(176, 84), Shapes.Hex("#5AB8FF"), "up", "NOS", out nos, out _);
+            nosBar = Ui.Panel("Fill", nos, Shapes.Hex("#5AB8FF"), false, 1f);
+            nosBar.sprite = null;
+            Ui.Place(nosBar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(148, 6));
+            nos.gameObject.SetActive(false);
 
             // Horn, lights, get out above the pedals.
             Hud.RoundButton(root, "horn", Glass, Color.white, 86, () => Honk?.Invoke(), out var hornImg);
@@ -288,6 +298,9 @@ namespace PocketPet
             Press(brakeImg, b);
             Drift = Held(drift) || ShotDrift;
             Press(driftImg, Drift);
+            Nitro = nos.gameObject.activeSelf && (Held(nos) || ShotNitro);
+            Press(nosImg, Nitro);
+            nosBar.rectTransform.sizeDelta = new Vector2(148 * Mathf.Clamp01(NitroFill), 6);
             lightsBtn.color = LightsOn ? Hud.Gold : Glass;
         }
 
