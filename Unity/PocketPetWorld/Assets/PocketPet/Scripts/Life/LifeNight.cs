@@ -26,7 +26,7 @@ namespace PocketPet
         static readonly string[] BuyerNames = { "Jax", "Remy", "Kit", "Dee", "Zane", "Lou", "Mags", "Sly", "Bo", "Nico" };
 
         Avatar vic, buyer;
-        Thing vicThing, buyerThing;
+        Thing vicThing, buyerThing, shedThing;
         GameObject vicSpot;
         Light vicLamp;
         int buyerSpot = -1, buyerGood, buyerQty, buyerPay;
@@ -72,6 +72,15 @@ namespace PocketPet
             vicThing.Add(new Act { Name = "Buy stock", Minutes = 0, Line = "What have you got?", OnDone = l => l.OpenVic() });
             vicThing.Add(new Act { Name = "Ask Vic for advice", Minutes = 5, Main = Need.Social, Gain = 20, OnDone = l => l.Toast("Vic: \"" + l.VicAdvice() + "\"") });
             vic.gameObject.SetActive(false);
+            // The shed itself: tap it any time of day to buy stock (Vic leaves it inside).
+            var shedGo = new GameObject("Shed thing");
+            shedGo.transform.SetParent(vicSpot.transform, false);
+            var shedBox = shedGo.AddComponent<BoxCollider>();
+            shedBox.center = new Vector3(0, 1.5f, -2.2f); shedBox.size = new Vector3(5.2f, 3.0f, 2.6f);
+            shedThing = shedGo.AddComponent<Thing>();
+            shedThing.Id = "shed"; shedThing.Title = "Old shed";
+            shedThing.Stand = VicAt + new Vector3(1.2f, 0, 0.5f); shedThing.Face = 180;   // at the shed door
+            shedThing.Add(new Act { Name = "Buy stock", Minutes = 0, Line = "Let's see what Vic left.", Blocked = s => !s.dealOn ? "Get Vic's number in the Hustles app first" : null, OnDone = l => l.OpenVic() });
             Town.Pins.Add((new Vector2(VicAt.x, VicAt.z), Shapes.Hex("#5E4B8B"), "Old shed"));
         }
 
@@ -226,7 +235,7 @@ namespace PocketPet
 
         void OpenVic()
         {
-            Hud.OpenModal("Vic", new Vector2(1340, 620), out var body);
+            Hud.OpenModal(vic != null && vic.gameObject.activeSelf ? "Vic" : "Old shed  ·  Vic's stock", new Vector2(1340, 620), out var body);
             var head = Ui.Label("Head", body, "\"Cash only. Don't make me regret this.\"   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100   ·   Dirty cash $" + Save.dirty.ToString("N0"), 23, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1000, 32));
             for (int g = 0; g < Goods.Length; g++)

@@ -23,7 +23,11 @@ namespace PocketPet
             Shapes.Box(root, P(W / 2, -0.26f, D / 2), V(W + 1.2f, 0.5f, D + 1.2f), Shapes.Mat(Shapes.Hex("#1C1F26"), 0.3f), "Slab");
             Look.Ground(root, new Rect(O.x, O.z, W, D), 0.0f, Look.Tile("#2A2E37", "#23262E", 0.5f), "Floor");
             Shapes.Box(root, P(-0.15f, 1.6f, D / 2), V(0.3f, 3.2f, D + 0.3f), concrete, "Left wall");
-            Shapes.Box(root, P(W + 0.15f, 1.6f, D / 2), V(0.3f, 3.2f, D + 0.3f), concrete, "Right wall");
+            // The right wall opens onto the tunnel to the hideout.
+            float g0 = TunnelZ - 1.35f, g1 = TunnelZ + 1.35f;
+            Shapes.Box(root, P(W + 0.15f, 1.6f, g0 / 2 - 0.075f), V(0.3f, 3.2f, g0 + 0.15f), concrete, "Right wall");
+            Shapes.Box(root, P(W + 0.15f, 1.6f, (g1 + D) / 2 + 0.075f), V(0.3f, 3.2f, D - g1 + 0.15f), concrete, "Right wall");
+            Shapes.Box(root, P(W + 0.15f, 2.95f, TunnelZ), V(0.3f, 0.5f, 2.8f), concrete, "Door lintel");
             Shapes.Box(root, P(W / 2, 1.6f, D + 0.15f), V(W + 0.6f, 3.2f, 0.3f), concrete, "Back wall");
             Shapes.Box(root, P(W / 2, 0.15f, -0.1f), V(W + 0.6f, 0.3f, 0.2f), concrete, "Front curb");
             // Glowing strips along the top of the walls and the floor edge.
@@ -38,6 +42,7 @@ namespace PocketPet
                 l.type = LightType.Point; l.range = 10; l.intensity = 1.05f; l.color = Shapes.Hex("#EAF4FF"); l.shadows = LightShadows.None;
             }
             Town.Sign(P(5.4f, 2.3f, D - 0.03f), 180, "THE VAULT", "#5CE1E6", 3.2f, 0.62f, root);
+            VaultTunnelDoor(concrete, steel);
 
             // ----- The car elevator -----
             Shapes.Box(root, P(4.2f, 0.006f, 6.2f), V(3.1f, 0.01f, 5.5f), dark, "Shaft");

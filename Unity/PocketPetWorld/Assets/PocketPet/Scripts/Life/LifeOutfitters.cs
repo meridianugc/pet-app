@@ -49,6 +49,8 @@ namespace PocketPet
             OutfittersDoorway();
             if (vicThing != null)
                 vicThing.Add(new Act { Name = "Buy a street gun", Minutes = 0, Line = "I need something without paperwork.", OnDone = l => l.OpenVicArms() });
+            if (shedThing != null)
+                shedThing.Add(new Act { Name = "Buy a street gun", Minutes = 0, Line = "Something without paperwork.", Blocked = s => !s.dealOn ? "Get Vic's number in the Hustles app first" : null, OnDone = l => l.OpenVicArms() });
         }
 
         string DustyTip() =>

@@ -18,8 +18,9 @@ namespace PocketPet
         public readonly Dictionary<string, Thing> St = new Dictionary<string, Thing>();   // stations by id
         public readonly List<Thing> Crew = new List<Thing>();
         public Thing Boss, Exit, Coffee, Snacks, Restroom;
-        public Vector3 Entry => O + new Vector3(1.4f, 0, 2.2f);
-        public Vector3 Center => O + new Vector3(W / 2, 0, D / 2 + 0.4f);
+        public Vector3 Entry => entryAt ?? O + new Vector3(1.4f, 0, 2.2f);
+        public Vector3 Center => centerAt ?? O + new Vector3(W / 2, 0, D / 2 + 0.4f);
+        Vector3? entryAt, centerAt;   // rooms that aren't one plain box (the hideout and its tunnel)
         public Rect Bounds => new Rect(O.x + 2, O.z + 1, W - 4, D - 3);
         Material windows;
         Transform root;
@@ -38,6 +39,7 @@ namespace PocketPet
             if (id == "club") { w.W = ClubW; w.D = ClubD; }
             if (id == "lounge") { w.W = LoungeW; w.D = LoungeD; }
             if (id == "bowl") { w.W = BowlW; w.D = BowlD; }
+            if (id == "gunroom") { w.W = HideTunnel + HideW; w.D = HideD; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
