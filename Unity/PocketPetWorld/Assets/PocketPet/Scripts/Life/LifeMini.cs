@@ -17,6 +17,7 @@ namespace PocketPet
         void MiniBuild(string title, string hint, Color zoneColor, float zoneWidth, bool showMarker)
         {
             MiniClose();
+            Hud.SetGameUi(true);
             var panel = Ui.Panel("Mini game", Hud.Root, new Color(0.06f, 0.07f, 0.12f, 0.9f), false, 2.4f);
             miniPanel = panel.rectTransform;
             Ui.Place(miniPanel, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(980, 280));
@@ -49,6 +50,7 @@ namespace PocketPet
         {
             if (miniPanel != null) Destroy(miniPanel.gameObject);
             miniPanel = null;
+            if (!bowling) Hud.SetGameUi(false);
         }
 
         /// A marker sweeps across the bar; tap to stop it. Reports where it stopped, -1 (left) to 1 (right).
