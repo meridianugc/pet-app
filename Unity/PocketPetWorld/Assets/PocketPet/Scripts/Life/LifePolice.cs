@@ -299,7 +299,7 @@ namespace PocketPet
             if (heliSound != null) heliSound.volume = Mathf.MoveTowards(heliSound.volume, 0.22f, dt * 0.3f);
             // The spotlight keeps you seen while it's close and you're out in the open.
             float flat = new Vector2(heli.position.x - me.x, heli.position.z - me.z).magnitude;
-            if (flat < 45 && !Inside && You.InTown(me)) copSeen = true;   // a roof hides you, at home too
+            if (flat < 45 && !HiddenAt(me)) copSeen = true;   // a roof hides you, at home too
         }
 
         void BuildHeli()

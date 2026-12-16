@@ -43,7 +43,7 @@ namespace PocketPet
                 t.Add(new Act
                 {
                     Name = "Offer to sell", Minutes = 1, Line = "Psst. Need anything?",
-                    Blocked = s => !s.dealOn ? "Only with the after-dark side hustle" : Stock() == 0 ? "Your stash is empty" : null,
+                    Blocked = s => !s.dealOn ? "Only with the after-dark side hustle" : s.wanted > 0 ? "Not with the police after you" :  Stock() == 0 ? "Your stash is empty" : null,
                     OnDone = l => l.StreetPitch(who),
                 });
             }

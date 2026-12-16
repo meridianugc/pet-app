@@ -198,7 +198,7 @@ namespace PocketPet
             var r = Club.Restroom2;
             var have = r.Get("Sell to the party crowd");
             if (Save.dealOn && have == null)
-                r.Add(new Act { Name = "Sell to the party crowd", Minutes = 0, Blocked = s => !ClubOpenAt(s.minute) ? "Nobody's partying yet" : null, OnDone = l => l.OpenClubSales() });
+                r.Add(new Act { Name = "Sell to the party crowd", Minutes = 0, Blocked = s => s.wanted > 0 ? "Not with the police after you" : !ClubOpenAt(s.minute) ? "Nobody's partying yet" : null, OnDone = l => l.OpenClubSales() });
             else if (!Save.dealOn && have != null) r.Acts.Remove(have);
         }
 

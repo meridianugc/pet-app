@@ -343,7 +343,7 @@ namespace PocketPet
             // Wholesale orders when you run the stash house.
             if (Save.stash && Save.dealOn)
             {
-                if (Save.wholesaleGood >= 0 && Save.wholesaleDay < Save.day - 1) { Save.wholesaleGood = -1; Toast("A wholesale buyer got tired of waiting."); }
+                if (Save.wholesaleGood >= 0 && Save.wholesaleDay < Save.day - 2) { Save.wholesaleGood = -1; Notify("wholegone" + Save.day, "Wholesale", "The crew across town waited three days and bought from someone else. Watch Messages for the next order.", null, null, 5); }
                 if (Save.wholesaleGood < 0 && UnityEngine.Random.value < 0.6f)
                 {
                     Save.wholesaleGood = UnityEngine.Random.Range(0, Goods.Length);
@@ -351,7 +351,7 @@ namespace PocketPet
                     Save.wholesaleQty = Mathf.Min(500, UnityEngine.Random.Range(10, 21) * (Save.dealerNames.Count > 0 ? 10 : 1) + Save.dealerNames.Count * 50);
                     Save.wholesalePay = Mathf.RoundToInt(Save.wholesaleQty * Goods[Save.wholesaleGood].sell * 0.8f);
                     Save.wholesaleDay = Save.day;
-                    Notify("whole" + Save.day, "Wholesale", "A crew across town wants " + Save.wholesaleQty + " " + Goods[Save.wholesaleGood].name.ToLower() + " for $" + Save.wholesalePay.ToString("N0") + ". Ship it from the stash house in the next two days.", "Take me there", () => SetWaypoint(VicAt, "Stash house"), 5);
+                    Notify("whole" + Save.day, "Wholesale", "A crew across town wants " + Save.wholesaleQty + " " + Goods[Save.wholesaleGood].name.ToLower() + " for $" + Save.wholesalePay.ToString("N0") + ". Ship it from the stash house within three days.", "Take me there", () => SetWaypoint(VicAt, "Stash house"), 8, () => Save.wholesaleGood >= 0, () => { Save.wholesaleGood = -1; Toast("You passed on the order."); });
                 }
             }
 

@@ -245,6 +245,7 @@ namespace PocketPet
             {
                 Name = "Sell " + qty + " " + Goods[good].name.ToLower() + " · $" + pay + " · " + Mathf.RoundToInt(BustRisk() * 100) + "% risk",
                 Minutes = 1, Anim = "pickup", Loop = false, Line = "Here.",
+                Blocked = s => s.wanted > 0 ? "Not with the police after you" : null,
                 OnDone = l => l.RushDeal(buyer),
             });
             t.Add(new Act { Name = "Wave them off", Minutes = 0, Line = "Not now.", OnDone = l => { buyer.Until = 0; } });

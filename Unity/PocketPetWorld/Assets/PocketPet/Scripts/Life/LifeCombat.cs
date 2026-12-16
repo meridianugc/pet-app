@@ -121,6 +121,12 @@ namespace PocketPet
 
         // ---------- Every frame ----------
 
+        /// Out of police sight: inside your house, a shop, work or another interior, or out past the edge of town.
+        /// The street and yard in front of your house are NOT hidden.
+        bool HiddenAt(Vector3 me) => Inside || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me)));
+
+        float ffToldAt = -99;
+
         void CombatTick()
         {
             float dt = Time.deltaTime;
@@ -135,7 +141,11 @@ namespace PocketPet
             if (statusCard.gameObject.activeSelf != status) statusCard.gameObject.SetActive(status);
             rangeText.gameObject.SetActive(rangeOn && !Hud.Busy);
 
-            if (InFight && Speed > 1) SetSpeed(1);
+            if (InFight && Speed > 1)
+            {
+                SetSpeed(1);
+                if (Time.unscaledTime - ffToldAt > 6) { ffToldAt = Time.unscaledTime; Toast(Save.wanted > 0 ? "No fast-forward while the police are after you." : "No fast-forward in a fight.", true); }
+            }
             if (Save.gun >= 0 && !Save.guns.Contains(Save.gun)) Save.gun = Save.guns.Count > 0 ? Save.guns[0] : -1;
             if (Save.gun < 0 && Save.guns.Count > 0) Save.gun = Save.guns[0];
 
@@ -479,7 +489,7 @@ namespace PocketPet
         void FoesTick(float dt)
         {
             var me = You.transform.position;
-            bool hidden = InCar || Inside || !You.InTown(me);
+            bool hidden = InCar || HiddenAt(me);
             for (int i = foes.Count - 1; i >= 0; i--)
             {
                 if (i >= foes.Count) continue;   // a knockout or arrest just cleared the street
@@ -532,7 +542,7 @@ namespace PocketPet
                 {
                     // Lost sight of you: search where you went, but never walk into your house.
                     // If you're home, they stake out the sidewalk in front of it until they give up.
-                    bool home = Home.Grid.InBounds(HouseGrid.ToCell(me)) && !You.InTown(me);
+                    bool home = Home.IsInside(me);
                     var goal = home ? new Vector3(Home.FrontDoor.x + ((i % 3) - 1) * 1.8f, 0, -10.6f - (i / 3) * 1.5f) : me;
                     var tg = Flat(goal - p);
                     if (tg.magnitude > (home ? 0.5f : 4f)) { move = tg.normalized; speed = 2.4f; }
@@ -720,7 +730,7 @@ namespace PocketPet
                 return;
             }
             var me = You.transform.position;
-            bool hidden = Inside || !You.InTown(me);
+            bool hidden = HiddenAt(me);
             int cops = foes.FindAll(f => f.Team == 1 && f.Active).Count;
             copClock -= dt;
             if (!hidden && !InCar && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0)
@@ -730,6 +740,19 @@ namespace PocketPet
                 {
                     var spot = me + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(22f, 30f);
                     if (!Town.Walkable(spot) || !Town.World.Contains(new Vector2(spot.x, spot.z))) continue;
+                    SpawnFoe(1, spot, Save.wanted >= 4 ? 4 : Save.wanted >= 3 ? 2 : 0, 55 + Save.wanted * 10, false);
+                    break;
+                }
+            }
+            // Hiding at home: the police stake out the sidewalk where you can see them.
+            bool atHome = Home.IsInside(me);
+            if (atHome && !InCar && cops < Mathf.Min(Save.wanted + 1, 4) && copClock <= 0)
+            {
+                copClock = 3.5f;
+                for (int tries = 0; tries < 6; tries++)
+                {
+                    var spot = new Vector3(Home.FrontDoor.x + (Random.value < 0.5f ? -1 : 1) * Random.Range(16f, 26f), 0, Random.Range(-12.5f, -10.5f));
+                    if (!Town.Walkable(spot)) continue;
                     SpawnFoe(1, spot, Save.wanted >= 4 ? 4 : Save.wanted >= 3 ? 2 : 0, 55 + Save.wanted * 10, false);
                     break;
                 }
