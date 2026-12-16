@@ -680,7 +680,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "tower";
+        static readonly string OnlyShots = "";
 
         IEnumerator Shots()
         {
@@ -839,6 +839,7 @@ namespace PocketPet
             yield return CottageShots((n, w) => Snap(n, w));
             yield return BowlShots((n, w) => Snap(n, w));
             yield return LoungeShots((n, w) => Snap(n, w));
+            yield return TowerShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

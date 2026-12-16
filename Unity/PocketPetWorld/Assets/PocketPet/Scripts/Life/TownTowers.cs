@@ -83,8 +83,8 @@ namespace PocketPet
             TowerCabs.Add((cab, 0.2f, TowerHeight - 3.6f));
 
             // Name over the door, plus a monument sign on the plaza.
-            Sign(t.position + V(0, 6.2f, -d / 2 - 3.25f), 0, office ? "HALDEN TOWER" : "THE VANTAGE", office ? "#1B2133" : "#7A5C2E", 9, 1.2f);
-            Sign(V(c.x - w / 2 + 2, 1.1f, front + 2.5f), 0, office ? "Halden Tower · Offices" : "The Vantage · Residences", office ? "#2E3442" : "#A07C45", 4.2f, 0.8f);
+            Sign(t.position + V(0, 6.2f, -d / 2 - 3.25f), 180, office ? "HALDEN TOWER" : "THE VANTAGE", office ? "#1B2133" : "#7A5C2E", 9, 1.2f);
+            Sign(V(c.x - w / 2 + 2, 1.1f, front + 2.5f), 180, office ? "Halden Tower · Offices" : "The Vantage · Residences", office ? "#2E3442" : "#A07C45", 4.2f, 0.8f);
             foreach (var x in new[] { -w / 2 + 1.5f, w / 2 - 1.5f }) Tree(V(c.x + x, 0, front + 5.5f), 2.6f, 5.5f);
             for (int i = 0; i < 4; i++) Shapes.Cylinder(root, V(c.x - 6 + i * 4, 0.45f, front + 3.2f), V(0.4f, 0.45f, 0.4f), metal, "Bollard");
 
@@ -128,7 +128,7 @@ namespace PocketPet
                 Shapes.Box(root, V(cx, h / 2, bz), V(width - 0.4f, h, depth), body, name);
                 Shapes.Box(root, V(cx, h + 0.15f, bz), V(width - 0.2f, 0.3f, depth + 0.2f), roofMat, "Roof");
                 Shapes.Box(root, V(cx, h - 0.6f, front + 0.95f), V(width - 0.4f, 1.2f, 0.12f), trim, "Fascia");
-                Sign(V(cx, h - 0.6f, front + 0.85f), 0, name, color, Mathf.Min(width - 1, 8.5f), 0.9f);
+                Sign(V(cx, h - 0.6f, front + 0.85f), 180, name, color, Mathf.Min(width - 1, 8.5f), 0.9f);
                 if (wash)
                 {
                     // An open bay with brushes inside and an arch of blue lights.
