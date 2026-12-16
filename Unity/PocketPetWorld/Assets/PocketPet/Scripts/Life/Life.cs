@@ -168,6 +168,7 @@ namespace PocketPet
             ClubTick();
             DunesTick();
             CoopTick();
+            VoiceTick();
             RunnerTick(minutes);
             NetworkTick(minutes);
             LoungeTick();

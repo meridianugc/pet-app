@@ -117,6 +117,7 @@ namespace PocketPet
         public float audit;
         public int[] wings = { -1, -1, -1, -1 };   // add-on room kind on each lot, -1 = empty lot
         public int villa;
+        public bool voiceOff;                     // you switched co-op voice chat off
         public int bowlBest;                      // best bowling score
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
