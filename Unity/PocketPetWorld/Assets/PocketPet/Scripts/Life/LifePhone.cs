@@ -254,6 +254,7 @@ namespace PocketPet
             var lines = new List<string>
             {
                 Save.billsDue > 0 ? "Bills due: $" + Save.billsDue.ToString("N0") : "No bills due right now.",
+                Save.billsOff ? "Bills are off." : "Credit score " + Save.credit + " (" + CreditName + "). Car loans at " + Mathf.RoundToInt((LoanRate - 1) * 100) + "%." + (Overdue >= 7 ? " Bills are " + Overdue + " days late!" : Save.powerOff ? " Power is off!" : ""),
                 Save.loanLeft > 0 ? "Car loan: $" + Save.loanLeft.ToString("N0") + " left, $" + Save.loanWeekly.ToString("N0") + " a week" : "No loans.",
                 Save.dirty > 0 ? "Dirty cash pays Vic, runners and turf. A business you own cleans some into cash every night." : "Dirty cash comes from the after-dark side hustle.",
             };
@@ -265,7 +266,9 @@ namespace PocketPet
                 Ui.Place((RectTransform)pay.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 82), new Vector2(492, 70));
             }
             var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);
-            Ui.Place((RectTransform)back.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(492, 66));
+            Ui.Place((RectTransform)back.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
+            var tog = Hud.Pill(body, Save.billsOff ? "Turn bills on" : "Turn bills off", new Color(1, 1, 1, 0.12f), Color.white, 22, ToggleBills);
+            Ui.Place((RectTransform)tog.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(240, 66));
         }
 
         // ---------- Screenshot tour ----------

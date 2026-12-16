@@ -116,6 +116,7 @@ namespace PocketPet
         void BuyVilla()
         {
             if (Save.villa > 0 || Save.money < VillaPrice) return;
+            if (!Save.billsOff && Save.credit < 600) { Toast("Maple Realty: \"Your credit score is " + Save.credit + ". We need 600 to sell you a home.\" Pay your bills on time.", true); return; }
             Spend(VillaPrice, "Willow Circle villa");
             Save.villa = 1;
             Burst(Town.VillaDoor + Vector3.up * 3f, Hud.Gold);

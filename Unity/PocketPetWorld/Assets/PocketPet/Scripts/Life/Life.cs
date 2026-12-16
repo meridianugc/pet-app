@@ -188,7 +188,7 @@ namespace PocketPet
 
         void NewDay()
         {
-            if (Save.day % 7 == 0)
+            if (Save.day % 7 == 0 && !Save.billsOff)
             {
                 Save.billsDue += WeeklyBills;
                 Toast("New bills arrived in the mailbox ($" + WeeklyBills + ").");
@@ -279,7 +279,7 @@ namespace PocketPet
             {
                 if (a.Hidden) continue;
                 var act = a;
-                string why = a.Blocked?.Invoke(Save);
+                string why = a.Blocked?.Invoke(Save) ?? PowerBlock(t);
                 bool afford = a.Cost <= Save.money;
                 list.Add(new Hud.Choice
                 {
@@ -474,6 +474,7 @@ namespace PocketPet
             Spend(Save.billsDue, "Bills");
             Toast("Paid $" + Save.billsDue + " in bills.");
             Save.billsDue = 0;
+            BillsPaid();
         }
 
         public void OpenMail()
