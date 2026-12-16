@@ -117,7 +117,7 @@ namespace PocketPet
             if (dealWith == null || dealWith.co != p.co || deal == null)
             {
                 dealWith = p;
-                deal = new Offer { rent = Mathf.RoundToInt(OfficeMarket(14) * Prestige(OfficeOcc) * 1.1f / 25) * 25, term = p.prefTerm };
+                deal = new Offer { rent = Mathf.RoundToInt(OfficeMarket(14) * Prestige(OfficeOcc) * 1.25f / 25) * 25, term = p.prefTerm };
                 deal.floor = floor >= 0 && LeaseOn(floor) == null ? floor : BestFloorFor(p);
             }
             DrawDeal();
@@ -190,6 +190,8 @@ namespace PocketPet
             }
             int Step(int[] arr, int v, int d) { int i = Mathf.Clamp(Array.IndexOf(arr, v) + d, 0, arr.Length - 1); return arr[i]; }
             var vac = new List<int>(); foreach (var f in OfficeFloors) if (LeaseOn(f) == null) vac.Add(f);
+            if (vac.Count == 0) { Hud.CloseModal(); Toast("Every floor is leased now.", true); return; }
+            if (!vac.Contains(o.floor)) o.floor = vac[0];
             Row("Floor" + (p.floors > 1 ? "s" : ""), p.floors > 1 ? o.floor + " + " + (p.floors - 1) + " more" : "Floor " + o.floor,
                 () => { int i = vac.IndexOf(o.floor); o.floor = vac[Mathf.Max(0, i - 1)]; }, () => { int i = vac.IndexOf(o.floor); o.floor = vac[Mathf.Min(vac.Count - 1, i + 1)]; }, p.likesHigh ? "likes high" : null);
             Row("Rent per floor", "$" + o.rent.ToString("N0") + "/day", () => o.rent = Mathf.Max(300, o.rent - 25), () => o.rent += 25, "market $" + Mathf.RoundToInt(OfficeMarket(o.floor) * Prestige(OfficeOcc)).ToString("N0"));
