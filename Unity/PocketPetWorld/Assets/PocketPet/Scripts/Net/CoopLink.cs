@@ -57,7 +57,7 @@ namespace PocketPet
         public async void Join(string code)
         {
             Dispose();
-            IsHost = false; Now = State.Starting; Error = ""; Code = code.Trim().ToUpperInvariant();
+            IsHost = false; Now = State.Starting; Error = ""; Code = code.Replace(" ", "").Replace("-", "").Trim().ToUpperInvariant();
             try
             {
                 await SignIn();
@@ -83,7 +83,12 @@ namespace PocketPet
         void Fail(Exception e)
         {
             Debug.LogWarning("[PocketPet] Co-op: " + e);
-            Error = e.Message;
+            string m = e.Message ?? "";
+            if (m.IndexOf("join code not found", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("not found", StringComparison.OrdinalIgnoreCase) >= 0)
+                Error = "That code has expired or was mistyped. Codes stop working once the other phone leaves the game. Ask them to tap Start again and keep Pocket Life open on that screen while you type the new code.";
+            else if (m.IndexOf("network", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("connect", StringComparison.OrdinalIgnoreCase) >= 0)
+                Error = "Couldn't reach the server. Check Wi-Fi or cell data and try again.";
+            else Error = m.Split('\n')[0];
             Now = State.Failed;
         }
 

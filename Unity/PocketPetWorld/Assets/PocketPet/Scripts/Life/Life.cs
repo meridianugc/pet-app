@@ -185,7 +185,13 @@ namespace PocketPet
             if (saveClock > 10 && !Shooting) { saveClock = 0; Save.Write(); }
         }
 
-        void OnApplicationPause(bool paused) { if (paused && !Shooting) Save.Write(); }
+        float pausedAt = -1;
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) { pausedAt = Time.realtimeSinceStartup; if (!Shooting) Save.Write(); return; }
+            if (pausedAt >= 0 && Time.realtimeSinceStartup - pausedAt > 4f) CoopResumed();
+            pausedAt = -1;
+        }
         void OnApplicationQuit() { link?.Dispose(); if (!Shooting) Save.Write(); }
 
         void NewDay()
@@ -663,7 +669,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "kit";
+        static readonly string OnlyShots = "";
 
         IEnumerator Shots()
         {

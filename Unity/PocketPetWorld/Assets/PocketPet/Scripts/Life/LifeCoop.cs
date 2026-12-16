@@ -145,6 +145,7 @@ namespace PocketPet
 
         void CoopHost()
         {
+            codeRenewed = false;
             link?.Dispose();
             link = new CoopLink();
             link.Joined += OnMateJoined;
@@ -160,6 +161,20 @@ namespace PocketPet
             link.Joined += OnMateJoined;
             link.Left += OnMateLeft;
             link.Join(code);
+        }
+
+        bool codeRenewed;
+
+        /// iOS freezes the game in the background, so the relay drops a waiting code after a few
+        /// seconds away. When you come back still waiting, get a fresh code right away.
+        void CoopResumed()
+        {
+            if (link == null || !link.IsHost) return;
+            if (link.Now != CoopLink.State.Waiting && link.Now != CoopLink.State.Failed) return;
+            link.Host();
+            codeRenewed = true;
+            Toast("Your last code expired while the game was closed. Here's a new one. Keep the game open while they type it.", true);
+            if (openTogether) RefreshTogether();
         }
 
         void CoopStop()
@@ -726,8 +741,9 @@ namespace PocketPet
                 Ui.Place(code.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(512, 120));
                 var ct = Ui.Label("Text", code.transform, link.Code, 60, Hud.Gold, true);
                 Ui.Stretch(ct.rectTransform);
-                Line("Send this code to your partner. On their phone: Together, then Join with a code.", -176, 21, Hud.Muted, false, 80);
-                Line("Waiting for them to join...", -268, 22, Color.white, true);
+                Line(codeRenewed ? "New code! The old one stopped working when the game was closed." : "Read this code to your partner. On their phone: Together, then type it under Join.", -170, 20, codeRenewed ? Hud.Gold : Hud.Muted, false, 56);
+                Line("Keep Pocket Life open on this screen until they join. If you leave the game, the code stops working.", -222, 18, Hud.Coral, false, 50);
+                Line("Waiting for them to join...", -276, 22, Color.white, true);
                 Wide("Stop", -320, new Color(1, 1, 1, 0.14f), Color.white, () => { CoopStop(); RefreshTogether(); });
                 return;
             }
