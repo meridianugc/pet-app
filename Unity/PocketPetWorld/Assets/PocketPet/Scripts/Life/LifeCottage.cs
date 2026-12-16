@@ -291,7 +291,8 @@ namespace PocketPet
             if (cottagePlan != "")
             {
                 string kind = cottagePlan; cottagePlan = "";
-                if (seats.TryGetValue("c:" + kind, out var pair))
+                if (kind == "cook") { together = "cook"; CookTogether(cottagePlanSeat); }
+                else if (seats.TryGetValue("c:" + kind, out var pair))
                 {
                     together = kind;
                     var t = pair[cottagePlanSeat];

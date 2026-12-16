@@ -35,7 +35,7 @@ namespace PocketPet
 
             // ----- Living room: fireplace, sofa, reading nook -----
             Rug(V(3.5f, 0.012f, 3.4f), V(4.0f, 0.01f, 3.0f), "#D9C2A8");
-            var fire = Group("Fireplace", V(3.5f, 0, 6.6f));
+            var fire = Holder("Fireplace");
             Shapes.Box(fire.transform, P(3.5f, 1.3f, 6.7f), V(2.4f, 2.6f, 0.6f), stone, "Hearth stones");
             Shapes.Box(fire.transform, P(3.5f, 0.55f, 6.38f), V(1.2f, 0.9f, 0.1f), Shapes.Mat(Shapes.Hex("#1C1512"), 0.2f), "Firebox");
             Shapes.Box(fire.transform, P(3.5f, 1.4f, 6.32f), V(2.6f, 0.12f, 0.32f), beam, "Mantel");
@@ -181,7 +181,7 @@ namespace PocketPet
             tBsink.Add(new Act { Name = "Brush teeth", Minutes = 8, Main = Need.Hygiene, Gain = 120, Prop = "brush" });
 
             // ----- Craft and sun corner: easel, yoga mat, plants -----
-            var easel = Group("Easel", V(12.5f, 0, 10.6f));
+            var easel = Holder("Easel");
             Shapes.Box(easel.transform, P(12.5f, 0.9f, 10.7f), V(0.06f, 1.8f, 0.06f), beam, "Leg");
             foreach (var sx in new[] { -0.35f, 0.35f }) { var lg = Shapes.Box(easel.transform, P(12.5f + sx, 0.85f, 10.55f), V(0.05f, 1.75f, 0.05f), beam, "Leg"); lg.transform.rotation = Quaternion.Euler(-8, 0, sx * 25); }
             Shapes.Box(easel.transform, P(12.5f, 1.25f, 10.5f), V(0.9f, 0.7f, 0.04f), Shapes.Mat(Shapes.Hex("#FBF7EF"), 0.1f), "Canvas");
@@ -189,7 +189,7 @@ namespace PocketPet
             Shapes.Ball(easel.transform, P(12.65f, 1.15f, 10.47f), 0.14f, Shapes.Mat(Shapes.Hex("#E7A9B9"), 0.2f), "Paint");
             var tEasel = MakeThing(easel, "easel", "Easel", V(12.5f, 0, 9.6f), 0);
             tEasel.Add(new Act { Name = "Paint watercolors", Minutes = 60, Main = Need.Fun, Gain = 24, Trains = Skill.Creativity, Xp = 60, Anim = "pickup", Line = "Happy little firs.", Done = "Frame-worthy." });
-            var mat = Group("Yoga mat", V(15.5f, 0, 10.2f));
+            var mat = Holder("Yoga mat");
             Shapes.Box(mat.transform, P(15.5f, 0.02f, 10.2f), V(0.7f, 0.02f, 1.8f), Shapes.Mat(Shapes.Hex("#B9A0E0"), 0.2f), "Mat");
             var tMat = MakeThing(mat, "yoga", "Yoga mat", V(15.5f, 0, 9.0f), 0);
             tMat.Add(new Act { Name = "Morning yoga", Minutes = 30, Main = Need.Energy, Gain = 20, Also = new[] { (Need.Fun, 14f) }, Trains = Skill.Fitness, Xp = 40, Anim = "victory", Line = "Breathe in... and out." });

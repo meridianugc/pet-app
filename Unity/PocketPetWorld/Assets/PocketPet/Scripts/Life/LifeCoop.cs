@@ -46,8 +46,8 @@ namespace PocketPet
         Transform togetherRoot;
         readonly Dictionary<string, Thing[]> seats = new Dictionary<string, Thing[]>();
 
-        static readonly string[] Kinds = { "visit", "sleepover", "dinner", "movie", "coffee", "picnic", "club", "dunes" };
-        static bool AtHouse(string kind) => kind == "visit" || kind == "sleepover" || kind == "dinner" || kind == "movie";
+        static readonly string[] Kinds = { "visit", "sleepover", "dinner", "cook", "movie", "bowling", "coffee", "picnic", "club", "dunes" };
+        static bool AtHouse(string kind) => kind == "visit" || kind == "sleepover" || kind == "dinner" || kind == "movie" || kind == "cook";
         static readonly Vector3 DoorOut = new Vector3(5.5f, 0, -1.7f), DoorIn = new Vector3(5.5f, 0, 0.9f);
 
         /// Online play needs the game's Unity Cloud project, set in the build.
@@ -78,6 +78,8 @@ namespace PocketPet
             "picnic" => "Picnic by the pond",
             "club" => "Night at Club Nova",
             "dunes" => "Dunes day",
+            "cook" => "Cook together",
+            "bowling" => "Bowling night",
             _ => kind,
         };
 
@@ -91,6 +93,8 @@ namespace PocketPet
             "picnic" => "leaf",
             "club" => "heart",
             "dunes" => "car",
+            "cook" => "cup",
+            "bowling" => "heart",
             _ => "heart",
         };
 
@@ -227,6 +231,8 @@ namespace PocketPet
         {
             if (mate != null) Toast(MateName + " left the game.");
             DropMate();
+            if (bowling) { bowlCoop = false; bowlMyTurn = true; }
+            cookCoop = false;
             visiting = false; together = ""; invited = ""; holdHands = false;
             myTouch.Now = Groove.Mode.Off;
             if (openTogether) RefreshTogether();
@@ -372,6 +378,8 @@ namespace PocketPet
                 case "X": if (p.Length >= 2 && p[1] == "bye") { Toast(MateName + " left the game."); DropMate(); visiting = false; together = ""; } else if (p.Length >= 2 && p[1] == together) EndTogether(false); break;
                 case "G": if (p.Length >= 2) MateGesture(p[1]); break;
                 case "E": if (p.Length >= 13) MirrorSeen(p); break;
+                case "B": if (p.Length >= 2) MateBowl(p); break;
+                case "K": if (p.Length >= 2) MateCook(p); break;
                 case "M": if (p.Length >= 2) { Hud.Say(MateName + ": " + p[1], Pink, 4); Sfx("ui_open_002", 0.5f); } break;
             }
         }
@@ -626,7 +634,7 @@ namespace PocketPet
         void Invite(string kind)
         {
             if (!Linked || mate == null) return;
-            if (Inside && kind != "club" && !(ShopIn == Cottage && AtHouse(kind))) { Toast("Head outside first, then send the invite.", true); return; }
+            if (Inside && kind != "club" && !(ShopIn == Cottage && AtHouse(kind)) && !(ShopIn == Bowl && kind == "bowling")) { Toast("Head outside first, then send the invite.", true); return; }
             invited = kind;
             // House plans happen at your place, or at theirs if you're already over there.
             link.Send("I|" + kind + "|" + (visiting ? "yours" : "mine"), true);
@@ -649,6 +657,8 @@ namespace PocketPet
                 "picnic" => MateName + " wants a picnic by the pond in Maple Park.",
                 "club" => MateName + " wants to go out to Club Nova.",
                 "dunes" => MateName + " wants to ride the dunes at Sandline.",
+                "cook" => MateName + " wants to cook dinner together" + where + ", step by step.",
+                "bowling" => MateName + " wants to go bowling at Pinline Lanes.",
                 _ => MateName + " wants to hang out.",
             };
             Hud.OpenModal(KindTitle(kind), new Vector2(820, 420), out var body);
@@ -657,7 +667,7 @@ namespace PocketPet
             var yes = Hud.Pill(body, "Let's go", Pink, Color.white, 24, () =>
             {
                 Hud.CloseModal();
-                if (Inside && kind != "club" && ShopIn != Cottage) { Toast("Head outside first. " + MateName + " is waiting.", true); link?.Send("D|" + kind, true); return; }
+                if (Inside && kind != "club" && ShopIn != Cottage && ShopIn != Bowl) { Toast("Head outside first. " + MateName + " is waiting.", true); link?.Send("D|" + kind, true); return; }
                 link?.Send("A|" + kind + "|" + (atTheirs ? "yours" : "mine"), true);
                 StartTogether(kind, AtHouse(kind) && atTheirs, 1);
             });
@@ -680,7 +690,7 @@ namespace PocketPet
 
         void StartTogether(string kind, bool goVisit, int seat)
         {
-            if (Inside && !(kind == "club" && ShopIn == Club) && ShopIn != Cottage) { Toast("Head outside to join " + MateName + ".", true); return; }
+            if (Inside && !(kind == "club" && ShopIn == Club) && ShopIn != Cottage && ShopIn != Bowl) { Toast("Head outside to join " + MateName + ".", true); return; }
             together = kind;
             holdHands = false;
             // House plans with a host who lives at Cedar Cottage happen there, across the city.
@@ -696,7 +706,9 @@ namespace PocketPet
                 CottagePlan(kind, seat, goVisit);
                 return;
             }
+            if (kind == "bowling") { visiting = false; BowlTogether(seat); return; }
             if (ShopIn == Cottage) LeaveCottage();
+            if (ShopIn == Bowl) LeaveBowl();
             if (InCar) ExitCar();
             if (AtHouse(kind))
             {
@@ -711,6 +723,12 @@ namespace PocketPet
                         Toast(MateName + " is coming over!");
                     }
                     together = "";
+                    return;
+                }
+                if (kind == "cook")
+                {
+                    Hop(seat == 0 ? DoorIn : DoorIn + new Vector3(0.8f, 0, 0), 0);
+                    CookTogether(seat);
                     return;
                 }
                 var t = seats[kind][seat];
@@ -772,6 +790,8 @@ namespace PocketPet
         {
             if (together == "") return;
             if (tell) link?.Send("X|" + together, true);
+            if (together == "bowling") StopBowling(false);
+            if (together == "cook") StopCooking(false);
             together = "";
             if (You.Current != null && You.Current.Thing != null && You.Current.Thing.Id.StartsWith("together:")) You.CancelAll();
         }
@@ -902,13 +922,13 @@ namespace PocketPet
                 if (kind == "visit" && visiting) continue;
                 var b = Hud.Pill(page, label, new Color(1, 1, 1, 0.1f), Color.white, 21, () => Invite(kind));
                 b.interactable = invited == "";
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4 + col * 260, y - row * 74), new Vector2(252, 64));
+                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4 + col * 260, y - row * 66), new Vector2(252, 58));
                 var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
                 ic.transform.SetParent(b.transform, false);
                 ic.sprite = Icons.Get(KindIcon(kind)); ic.color = Pink; ic.raycastTarget = false;
                 Ui.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(28, 28));
             }
-            y -= 4 * 74 + 6;
+            y -= ((Kinds.Length + 1) / 2) * 66 + 6;
             var meet = Hud.Pill(page, "Meet up", Pink, Color.white, 22, () => { openTogether = false; Hud.CloseModal(); MeetUp(); });
             Ui.Place((RectTransform)meet.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(252, 64));
             var leave = Hud.Pill(page, together != "" ? "Stop plans" : "Leave game", new Color(1, 1, 1, 0.14f), Color.white, 21, () =>
