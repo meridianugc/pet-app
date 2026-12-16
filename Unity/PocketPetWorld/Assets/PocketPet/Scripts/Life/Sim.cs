@@ -18,6 +18,8 @@ namespace PocketPet
         }
 
         public Avatar Look { get; private set; }
+        /// The hands acting out what you're doing (typing, calling, counting, pressing buttons).
+        public Gesture Hands { get; private set; }
         public readonly List<Job> Queue = new List<Job>();
         public Job Current => Queue.Count > 0 ? Queue[0] : null;
         public bool Driving;               // joystick mode
@@ -47,6 +49,7 @@ namespace PocketPet
             sim.home = home;
             sim.Look = go.AddComponent<Avatar>();
             sim.Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
+            sim.Hands = go.AddComponent<Gesture>();
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0, 0.9f, 0); col.height = 1.8f; col.radius = 0.3f;
             sim.feet = go.AddComponent<AudioSource>();
@@ -54,7 +57,7 @@ namespace PocketPet
             return sim;
         }
 
-        public void Restyle(LifeSave s) => Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
+        public void Restyle(LifeSave s) { Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes); if (Hands != null) Hands.Restart(); }
 
         // ---------- Orders ----------
 
@@ -258,7 +261,7 @@ namespace PocketPet
                     break;
 
                 case Job.Phase.Leave:
-                    if (settle == 0) { RemoveProp(); if (Sitting) Look.Play("standup", true); }
+                    if (settle == 0) { RemoveProp(); Hands?.Clear(); if (Sitting) Look.Play("standup", true); }
                     settle += Time.deltaTime * 2f;
                     if (Lying) Look.Body.localRotation = Quaternion.Slerp(Quaternion.Euler(-90, 0, 0), Quaternion.identity, Smooth(Mathf.Clamp01(settle)));
                     if (Sitting || Lying)
@@ -305,6 +308,41 @@ namespace PocketPet
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
             if (job.Act.Prop != null) Hold(job.Act.Prop);
             if (job.Act.Sound != null) Life.Sfx(job.Act.Sound, 0.6f);
+            StartHands(job);
+        }
+
+        /// Puts the hands to work for this action: the act says what (or it's worked out from
+        /// the name), and the thing says where (its keyboard, counter, button or door).
+        void StartHands(Job job)
+        {
+            if (Hands == null) return;
+            var kind = Gesture.Parse(job.Act.Move);
+            if (kind == Gesture.Kind.None) kind = Guess(job.Act);
+            if (kind == Gesture.Kind.None || Lying) { Hands.Clear(); return; }
+            Vector3? at = job.Thing.Touch;
+            if (kind == Gesture.Kind.Shake && at == null)
+            {
+                var other = job.Thing.GetComponentInParent<Avatar>();
+                if (other != null && other != Look) at = (transform.position + other.transform.position) / 2 + Vector3.up * 1.0f;
+            }
+            Hands.Set(kind, at, job.Act.Prop == null);
+        }
+
+        /// What your hands naturally do for an everyday action, from its name.
+        public static Gesture.Kind Guess(Act a)
+        {
+            if (a == null || a.Pose == Pose.Lie || (a.Anim != null && a.Anim != "idle")) return Gesture.Kind.None;
+            string n = (a.Name ?? "").ToLowerInvariant();
+            if (a.Prop == "phone") return n.StartsWith("call") || n.Contains("big call") ? Gesture.Kind.Call : Gesture.Kind.Text;
+            if (a.Prop != null) return Gesture.Kind.None;
+            if (n.Contains("lift weights")) return Gesture.Kind.Lift;
+            if (n.Contains("count")) return n.Contains("log") ? Gesture.Kind.Write : Gesture.Kind.Count;
+            if (n.StartsWith("sign") || n.Contains("paperwork")) return Gesture.Kind.Write;
+            if (n.Contains("knock")) return Gesture.Kind.Knock;
+            if (a.Pose == Pose.Sit && (n.Contains("computer") || n.Contains("email") || n.Contains("web") || n.Contains("freelance") || n.Contains("blog") || n.Contains("novel") || n.Contains("speech") || n.Contains("code") || n.Contains("online")))
+                return Gesture.Kind.Type;
+            if (n.StartsWith("scroll") || n.StartsWith("text")) return Gesture.Kind.Text;
+            return Gesture.Kind.None;
         }
 
         void StandUp()
@@ -313,6 +351,7 @@ namespace PocketPet
             Look.Body.localRotation = Quaternion.identity;
             var p = transform.position; p.y = 0; transform.position = p;
             RemoveProp();
+            Hands?.Clear();
             Look.Play("idle");
         }
 

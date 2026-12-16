@@ -34,6 +34,7 @@ namespace PocketPet
         public bool Hidden;                   // only reachable through a chain
         public Func<Careers.Choice> Ask;      // a question card shown as soon as you start (the answer is Life.Asked)
         public bool App;                      // a phone app: opens right away instead of being a task
+        public string Move;                   // what the hands do (a Gesture.Kind name): "Type", "Call", "Count"...
     }
 
     /// An object in the world you can tap for a menu of actions.
@@ -46,6 +47,7 @@ namespace PocketPet
         public Vector3 Seat;        // where your sim sits or lies (world)
         public float SeatYaw;
         public float SeatHeight;    // butt height for sitting
+        public Vector3? Touch;      // where the hands go while using it (keyboard, counter, button)
         public bool Dynamic;        // moves around (Mochi): stand point is worked out live
         public Transform Follow;
         public Func<List<Hud.Choice>> Menu;   // builds its own action menu (people)
