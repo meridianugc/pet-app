@@ -75,21 +75,21 @@ namespace PocketPet
 
             var one = new List<(string, bool, Action)>();
             if (Save.garage >= 1) one.Add(("Go to the garage", true, () => { Hud.CloseModal(); ShowGarage(); }));
-            else one.Add((Save.money >= GaragePrice[1] ? "Build it · $" + GaragePrice[1].ToString("N0") : "Needs $" + GaragePrice[1].ToString("N0"), Save.money >= GaragePrice[1], () => { Hud.CloseModal(); BuyGarage(1); }));
+            else one.Add((CanBuy(Save, GaragePrice[1]) ? "Build it · $" + GaragePrice[1].ToString("N0") : "Needs $" + GaragePrice[1].ToString("N0"), CanBuy(Save, GaragePrice[1]), () => { Hud.CloseModal(); BuyGarage(1); }));
             RoomCard(body, 0, 2, Save.garage >= 1 ? "Garage ✓" : "Garage", "car", "#4F7CC7",
                 "A garage over your driveway. The roll-up door opens as you pull in, with shelves, a workbench and a bright light inside. Back in with the rear camera!", one);
 
             var two = new List<(string, bool, Action)>();
             if (Save.garage >= 2) two.Add(("Go down to the vault", true, () => { Hud.CloseModal(); StartCoroutine(WalkDown()); }));
             else if (Save.garage < 1) two.Add(("Build the garage first", false, null));
-            else two.Add((Save.money >= GaragePrice[2] ? "Build it · $" + GaragePrice[2].ToString("N0") : "Needs $" + GaragePrice[2].ToString("N0"), Save.money >= GaragePrice[2], () => { Hud.CloseModal(); BuyGarage(2); }));
+            else two.Add((CanBuy(Save, GaragePrice[2]) ? "Build it · $" + GaragePrice[2].ToString("N0") : "Needs $" + GaragePrice[2].ToString("N0"), CanBuy(Save, GaragePrice[2]), () => { Hud.CloseModal(); BuyGarage(2); }));
             RoomCard(body, 1, 2, Save.garage >= 2 ? "Underground vault ✓" : "Underground vault", "car", "#2E3340",
                 "The garage floor becomes a car elevator. Ride it down to your own vault under the house: glowing walls, a detailing station, a tool chest, show bays and a lounge with a drinks fridge.", two);
         }
 
         void BuyGarage(int level)
         {
-            if (Save.money < GaragePrice[level]) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, GaragePrice[level])) { Toast("Not enough money.", true); return; }
             Spend(GaragePrice[level], "Oakline Builders");
             Save.garage = level;
             ApplyGarage();

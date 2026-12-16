@@ -77,7 +77,7 @@ namespace PocketPet
             if (s.wanted > 0) return "Marco: \"Not with the cops on you.\"";
             if (s.loungeBan == NightId) return "Marco: \"Not tonight.\"";
             if (!s.lounge && !ClubOpenAt(s.minute)) return "Open 9 PM to 4 AM";
-            if (!s.lounge && s.money < LoungeCover) return "The cover is $" + LoungeCover;
+            if (!s.lounge && !CanBuy(s, LoungeCover)) return "The cover is $" + LoungeCover;
             return null;
         }
 
@@ -166,8 +166,8 @@ namespace PocketPet
                 "Cover is $" + LoungeCover + ". A feature dancer from out of town pulls +50% (her $1,200 fee comes out of the take). Fridays and Saturdays are busiest.",
                 new List<(string, bool, Action)> { (booked ? "Feature night booked ✓" : "Book a feature dancer · $1,200", !booked, () => { Save.loungeFeatureNight = tonight; Hud.CloseModal(); OpenLoungeOffice(); }) });
             var ups = new List<(string, bool, Action)>();
-            if (!Save.loungeStage) ups.Add(("Renovate the stage · $15,000", Save.money >= 15000, () => { Spend(15000, "Stage"); Save.loungeStage = true; Hud.CloseModal(); OpenLoungeOffice(); }));
-            if (!Save.loungeChamp) ups.Add(("Champagne room · $20,000", Save.money >= 20000, () => { Spend(20000, "Champagne room"); Save.loungeChamp = true; Hud.CloseModal(); OpenLoungeOffice(); }));
+            if (!Save.loungeStage) ups.Add(("Renovate the stage · $15,000", CanBuy(Save, 15000), () => { Spend(15000, "Stage"); Save.loungeStage = true; Hud.CloseModal(); OpenLoungeOffice(); }));
+            if (!Save.loungeChamp) ups.Add(("Champagne room · $20,000", CanBuy(Save, 20000), () => { Spend(20000, "Champagne room"); Save.loungeChamp = true; Hud.CloseModal(); OpenLoungeOffice(); }));
             RoomCard(body, 1, 3, "Upgrades", "up", "#C9A227",
                 (Save.loungeStage ? "Stage renovated ✓\n" : "Stage: new lights, mirrors and a sound system. +25% guests.\n") + (Save.loungeChamp ? "Champagne room ✓" : "Champagne room: private bottle service. +$900 a night."), ups);
             string books = Save.loungeNights + " nights run. Last night " + Save.loungeLastGuests + " guests made $" + Save.loungeLast.ToString("N0") + ".\nStaff costs $600 a night. The take lands every morning at 4 AM.";

@@ -53,7 +53,7 @@ namespace PocketPet
                     Name = "Ride it",
                     Minutes = 0.5f,
                     Anim = "idle",
-                    Blocked = s => InCar ? "Get out of your car first" : !s.dunesOwned && s.duneRentDay != s.day && s.money < price ? "Needs $" + price + " for the day" : null,
+                    Blocked = s => InCar ? "Get out of your car first" : !s.dunesOwned && s.duneRentDay != s.day && !CanBuy(s, price) ? "Needs $" + price + " for the day" : null,
                     OnDone = l => l.StartRide(index),
                 });
                 t.Add(new Act { Name = "Check it out", Minutes = 2, Anim = "idle", Line = "Look at this thing.", OnDone = l => l.Toast(spec.Full + ": off-road, tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph. $" + price + " for the whole day. Crest a dune fast to catch air!") });

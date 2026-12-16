@@ -213,7 +213,7 @@ namespace PocketPet
                         }
                         triedPath = false;
                         var block = job.Act.Blocked?.Invoke(life.Save);
-                        if (block == null && job.Act.Cost > life.Save.money) block = "Not enough money (needs $" + job.Act.Cost + ").";
+                        if (block == null && !life.CanBuy(life.Save, job.Act.Cost)) block = "Not enough money (needs $" + job.Act.Cost + ").";
                         if (block != null) { life.Toast(block, true); Queue.RemoveAt(0); return; }
                         if (job.Act.Cost > 0) life.Spend(job.Act.Cost, job.Act.Name);
                         job.Step = Job.Phase.Settle;

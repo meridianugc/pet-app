@@ -38,7 +38,7 @@ namespace PocketPet
                 w.St["rack" + i].Add(new Act { Name = "Look at the " + kind, Minutes = 0, Line = "Let's see what they've got.", OnDone = l => l.OpenOutfitters(0) });
             }
             w.St["counter"].Add(new Act { Name = "Shop at the counter", Minutes = 0, OnDone = l => l.OpenOutfitters(0) });
-            w.St["counter"].Add(new Act { Name = "Apply for a carry permit · $" + Arms.PermitPrice, Minutes = 15, Line = "I'd like a carry permit.", Blocked = s => s.permit ? "You already have one" : s.money < Arms.PermitPrice ? "Not enough money" : null, OnDone = l => l.ApplyPermit() });
+            w.St["counter"].Add(new Act { Name = "Apply for a carry permit · $" + Arms.PermitPrice, Minutes = 15, Line = "I'd like a carry permit.", Blocked = s => s.permit ? "You already have one" : !CanBuy(s, Arms.PermitPrice) ? "Not enough money" : null, OnDone = l => l.ApplyPermit() });
             w.Boss.Add(new Act { Name = "Ask Dusty for tips", Minutes = 5, Main = Need.Social, Gain = 25, OnDone = l => l.Toast("Dusty: \"" + l.DustyTip() + "\"") });
             w.Boss.Add(new Act { Name = "Shoot the breeze", Minutes = 20, Main = Need.Social, Gain = 90, Trains = Skill.Charisma, Xp = 15, Line = "Slow day?" });
             w.St["armor"].Add(new Act { Name = "Try on body armor", Minutes = 0, OnDone = l => l.OpenOutfitters(1) });
@@ -246,7 +246,7 @@ namespace PocketPet
                 int price = gun.Price;
                 if (owned) CardButton(card, w, Save.gun == g ? "In your hand" : "Carry this one", Save.gun != g, () => { Save.gun = g; mag = -1; Toast(gun.Name + " in hand."); Refresh(vic); });
                 else if (!vic && !Save.permit) CardButton(card, w, "Needs a permit", false, null);
-                else CardButton(card, w, "Buy · $" + price.ToString("N0"), vic ? Save.money + Save.dirty >= price : Save.money >= price, () => BuyGun(g, vic));
+                else CardButton(card, w, "Buy · $" + price.ToString("N0"), vic ? Save.money + Save.dirty >= price : CanBuy(Save, price), () => BuyGun(g, vic));
             }
         }
 
@@ -283,8 +283,8 @@ namespace PocketPet
                 Ui.Place(note.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -262), new Vector2(w - 36, 60));
                 bool wearing = Save.armorKind == k;
                 if (wearing && Save.armor >= a.max - 0.5f) CardButton(card, w, "Wearing it", false, null);
-                else if (wearing) { int cost = RefillCost(); CardButton(card, w, "Repair · $" + cost, Save.money >= cost, () => { Spend(cost, "Armor repair"); Save.armor = a.max; Sfx("jingle_money", 0.5f); OpenOutfitters(1); }); }
-                else CardButton(card, w, "Buy · $" + a.price.ToString("N0"), Save.money >= a.price, () => { Spend(a.price, a.name); Save.armorKind = kind; Save.armor = a.max; Sfx("jingle_money", 0.5f); Burst(You.Head, Shapes.Hex("#4FA3FF")); Toast(a.name + " on. Your armor shows next to your health when it matters."); OpenOutfitters(1); });
+                else if (wearing) { int cost = RefillCost(); CardButton(card, w, "Repair · $" + cost, CanBuy(Save, cost), () => { Spend(cost, "Armor repair"); Save.armor = a.max; Sfx("jingle_money", 0.5f); OpenOutfitters(1); }); }
+                else CardButton(card, w, "Buy · $" + a.price.ToString("N0"), CanBuy(Save, a.price), () => { Spend(a.price, a.name); Save.armorKind = kind; Save.armor = a.max; Sfx("jingle_money", 0.5f); Burst(You.Head, Shapes.Hex("#4FA3FF")); Toast(a.name + " on. Your armor shows next to your health when it matters."); OpenOutfitters(1); });
             }
             var status = ShopCard(area, 2, 3, "#2F3542", "What you're wearing", Save.armorKind == 0 ? "No armor" : Arms.Armor[Save.armorKind].name, out float sw);
             Blurb(status, sw, Save.armorKind == 0 ? "Nothing between you and a bad night." : "Armor " + Mathf.RoundToInt(Save.armor) + " of " + Arms.Armor[Save.armorKind].max + ".\nHealth " + Mathf.RoundToInt(Save.hp) + " of 100.");
@@ -311,8 +311,8 @@ namespace PocketPet
                 var tip = Ui.Label("Tip", card, fits ? "Fits a gun you own." : "No gun of yours takes these.", 17, fits ? Hud.Mint : Hud.Muted, false, TextAnchor.MiddleLeft);
                 Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -274), new Vector2(w - 36, 26));
                 int kk = k;
-                bool can1 = vic ? Save.money + Save.dirty >= price : Save.money >= price;
-                bool can5 = vic ? Save.money + Save.dirty >= price * 5 : Save.money >= price * 5;
+                bool can1 = vic ? Save.money + Save.dirty >= price : CanBuy(Save, price);
+                bool can5 = vic ? Save.money + Save.dirty >= price * 5 : CanBuy(Save, price * 5);
                 CardButton(card, w, "5 boxes · $" + (price * 5), can5, () => BuyAmmo(kk, 5, price, vic), 72);
                 CardButton(card, w, "1 box · $" + price, can1, () => BuyAmmo(kk, 1, price, vic));
             }
@@ -333,18 +333,18 @@ namespace PocketPet
             Blurb(kit, w, "Heals 60 health in a fight. Tap the plus button next to Fire.");
             var have = Ui.Label("Have", kit, Save.medkits + " in your bag", 28, Color.white, true, TextAnchor.MiddleLeft);
             Ui.Place(have.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(w - 36, 44));
-            CardButton(kit, w, "Buy · $" + Arms.MedkitPrice, Save.money >= Arms.MedkitPrice && Save.medkits < 9, () => { Spend(Arms.MedkitPrice, "Med kit"); Save.medkits++; OpenOutfitters(3); });
+            CardButton(kit, w, "Buy · $" + Arms.MedkitPrice, CanBuy(Save, Arms.MedkitPrice) && Save.medkits < 9, () => { Spend(Arms.MedkitPrice, "Med kit"); Save.medkits++; OpenOutfitters(3); });
 
             var permit = ShopCard(area, 1, 3, "#5E4B8B", "Paperwork", "Carry permit", out float pw);
             Blurb(permit, pw, Save.permit ? "On file. You can buy any gun on the wall." : "Needed to buy guns here. Takes 15 minutes at the counter. A long record gets you turned down.");
-            CardButton(permit, pw, Save.permit ? "Approved" : "Apply · $" + Arms.PermitPrice, !Save.permit && Save.money >= Arms.PermitPrice, () => { Hud.CloseModal(); var c = Outfitters.St["counter"]; You.Enqueue(c, c.Acts[1]); });
+            CardButton(permit, pw, Save.permit ? "Approved" : "Apply · $" + Arms.PermitPrice, !Save.permit && CanBuy(Save, Arms.PermitPrice), () => { Hud.CloseModal(); var c = Outfitters.St["counter"]; You.Enqueue(c, c.Acts[1]); });
 
             var range = ShopCard(area, 2, 3, "#E2463A", "Out back", "The range", out float rw);
             Blurb(range, rw, "Paper targets pop up for 40 seconds. Every hit trains your Aim skill, and Aim makes every gun hit more often.");
             var best = Ui.Label("Best", range, "Your best: " + Save.rangeBest + " points", 24, Hud.Gold, true, TextAnchor.MiddleLeft);
             Ui.Place(best.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(rw - 36, 40));
             Stat(range, rw, 2, "Aim skill  ·  level " + AimLevel, AimLevel / 10f);
-            CardButton(range, rw, "Shoot a round · $" + Arms.RangePrice, Save.money >= Arms.RangePrice && !rangeOn, () => { Hud.CloseModal(); var r = Outfitters.St["range"]; You.Enqueue(r, r.Acts[0]); });
+            CardButton(range, rw, "Shoot a round · $" + Arms.RangePrice, CanBuy(Save, Arms.RangePrice) && !rangeOn, () => { Hud.CloseModal(); var r = Outfitters.St["range"]; You.Enqueue(r, r.Acts[0]); });
         }
 
         // ---------- Vic's street guns ----------
@@ -443,7 +443,7 @@ namespace PocketPet
             var text = Ui.Label("Text", body, rangeScore + " points\n\n" + rangeHits + " hits from " + rangeShots + " shots (" + acc + "% accuracy).\nYour best: " + Save.rangeBest + "   ·   Aim skill level " + AimLevel
                 + "\n\nDusty: \"" + (acc >= 70 ? "Nice grouping. I'd hate to be a paper target around you." : acc >= 40 ? "Not bad. Slow down and let the lock settle." : "Plenty of room to grow. Keep coming back.") + "\"", 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
-            var again = Hud.Pill(body, "Go again · $" + Arms.RangePrice, Save.money >= Arms.RangePrice ? Hud.Mint : new Color(1, 1, 1, 0.12f), Hud.Ink, 24, () => { if (Save.money < Arms.RangePrice) return; Hud.CloseModal(); Spend(Arms.RangePrice, "Range"); StartRange(); });
+            var again = Hud.Pill(body, "Go again · $" + Arms.RangePrice, CanBuy(Save, Arms.RangePrice) ? Hud.Mint : new Color(1, 1, 1, 0.12f), Hud.Ink, 24, () => { if (!CanBuy(Save, Arms.RangePrice)) return; Hud.CloseModal(); Spend(Arms.RangePrice, "Range"); StartRange(); });
             Ui.Place((RectTransform)again.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-240, 0), new Vector2(260, 74));
             var ok = Hud.Pill(body, "Done", new Color(1, 1, 1, 0.14f), Color.white, 24, Hud.CloseModal);
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(220, 74));

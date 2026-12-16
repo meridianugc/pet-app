@@ -314,7 +314,7 @@ namespace PocketPet
                 Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -134), new Vector2(w - 28, 36));
                 var info = Ui.Label("Info", card.transform, "Sells for $" + ShopPrice(i) + "\nIn stock: " + Save.shopStock[i] + "\nCosts $" + c.cost + " · " + c.minutes + " min to make", 20, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -176), new Vector2(w - 28, 110));
-                bool skillOk = creativity >= c.skill, money = Save.money >= c.cost;
+                bool skillOk = creativity >= c.skill, money = CanBuy(Save, c.cost);
                 int k = i;
                 string label = !skillOk ? "Creativity " + c.skill + " needed" : !money ? "Need $" + c.cost : "Make one";
                 var b = Hud.Pill(card.transform, label, skillOk && money ? Hud.Mint : new Color(1, 1, 1, 0.08f), skillOk && money ? Hud.Ink : Hud.Muted, 21, () =>
@@ -603,11 +603,11 @@ namespace PocketPet
                 ? "Make stickers, candles, scarves and prints at your computer and sell them online. Pack orders and mail them from your mailbox."
                 : Save.shopRating.ToString("0.0") + " ★  ·  " + Save.shopSales + " sold\n" + Save.shopOrders.Count + " orders waiting." + (Save.shopLevel >= 2 ? "\nPro shop: more buyers, +20% prices." : "");
             var shopButtons = new List<(string, bool, Action)>();
-            if (Save.shopLevel == 0) shopButtons.Add(("Open a shop · $50", Save.money >= 50, () => { Spend(50, "Stitchly shop"); Save.shopLevel = 1; Hud.CloseModal(); Toast("Your Stitchly shop is open! Make things at your computer."); Sfx("jingle_skill", 0.6f); }));
+            if (Save.shopLevel == 0) shopButtons.Add(("Open a shop · $50", CanBuy(Save, 50), () => { Spend(50, "Stitchly shop"); Save.shopLevel = 1; Hud.CloseModal(); Toast("Your Stitchly shop is open! Make things at your computer."); Sfx("jingle_skill", 0.6f); }));
             else
             {
                 shopButtons.Add(("Go to my computer", true, () => { Hud.CloseModal(); GoTo(computer, "Run my Stitchly shop"); }));
-                if (Save.shopLevel == 1) shopButtons.Add((Save.shopSales < 20 ? "Pro shop at 20 sales" : "Go Pro · $400", Save.shopSales >= 20 && Save.money >= 400, () => { Spend(400, "Stitchly Pro"); Save.shopLevel = 2; Hud.CloseModal(); Toast("Stitchly Pro! More buyers, and everything sells for 20% more."); }));
+                if (Save.shopLevel == 1) shopButtons.Add((Save.shopSales < 20 ? "Pro shop at 20 sales" : "Go Pro · $400", Save.shopSales >= 20 && CanBuy(Save, 400), () => { Spend(400, "Stitchly Pro"); Save.shopLevel = 2; Hud.CloseModal(); Toast("Stitchly Pro! More buyers, and everything sells for 20% more."); }));
             }
             HustleCard(body, 1, "Stitchly shop", "mail", "#8E6CDE", shopLines, shopButtons);
 
@@ -616,7 +616,7 @@ namespace PocketPet
                 ? "Build 4 raised beds in your backyard. Plant, water every day, harvest, and sell at the Saturday Market in Maple Park."
                 : "Growing: " + GardenSummary() + "\nIn your basket: " + Produce() + "\nMarket: Sat & Sun, 8 AM to 2 PM.";
             var gardenButtons = new List<(string, bool, Action)>();
-            if (!Save.gardenOn) gardenButtons.Add(("Build the beds · $120", Save.money >= 120, () => { Spend(120, "Garden beds"); Save.gardenOn = true; Hud.CloseModal(); BuildBeds(); Burst(BedAt(1) + Vector3.up, Hud.Mint); Toast("Four garden beds are ready in your backyard!"); }));
+            if (!Save.gardenOn) gardenButtons.Add(("Build the beds · $120", CanBuy(Save, 120), () => { Spend(120, "Garden beds"); Save.gardenOn = true; Hud.CloseModal(); BuildBeds(); Burst(BedAt(1) + Vector3.up, Hud.Mint); Toast("Four garden beds are ready in your backyard!"); }));
             HustleCard(body, 2, "Garden market", "leaf", "#3E9E5C", gardenLines, gardenButtons);
         }
 

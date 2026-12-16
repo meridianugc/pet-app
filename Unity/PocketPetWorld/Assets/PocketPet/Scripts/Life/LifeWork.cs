@@ -257,7 +257,7 @@ namespace PocketPet
         public void RideToWork()
         {
             bool free = Tier == 3;
-            if (!free && Save.money < 12) { Toast("A ride costs $12.", true); return; }
+            if (!free && !CanBuy(Save, 12)) { Toast("A ride costs $12.", true); return; }
             Hud.CloseModal();
             if (!free) Spend(12, "Ride");
             if (InCar) ExitCar();

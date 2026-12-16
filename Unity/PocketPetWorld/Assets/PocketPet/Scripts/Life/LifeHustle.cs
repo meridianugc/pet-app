@@ -788,7 +788,7 @@ namespace PocketPet
             else if (Save.standLevel < 3)
             {
                 int need = Save.standLevel == 1 ? 40 : 150;
-                bool ok = Save.standSales >= need && Save.money >= StandCost[Save.standLevel];
+                bool ok = Save.standSales >= need && CanBuy(Save, StandCost[Save.standLevel]);
                 standButtons.Add((Save.standSales < need ? "Upgrade at " + need + " sales" : (Save.standLevel == 1 ? "Bigger stand · $" : "Food truck · $") + StandCost[Save.standLevel].ToString("N0"), ok, () => { Spend(StandCost[Save.standLevel], "Upgrade"); Hud.CloseModal(); UpgradeStand(); }));
             }
             if (Save.standLevel > 0)
@@ -800,8 +800,8 @@ namespace PocketPet
                 ? "Walk the neighbors' dogs across the street. Each walk pays $22 plus tips, and builds Fitness."
                 : (Save.walkLevel >= 2 ? "Two dogs at a time. " : "") + Save.walksDone + " walks done.\nBooked today: " + (Save.walkAsks.Count == 0 ? "none" : string.Join(", ", Save.walkAsks.ConvertAll(h => Clients[int.Parse(h)].dog))) + "." + (Save.salonOwned ? "\nSalon earns about $200 a night." : "");
             var walkButtons = new List<(string, bool, Action)>();
-            if (Save.walkLevel == 0) walkButtons.Add(("Post flyers · $10", Save.money >= 10, () => { Spend(10, "Flyers"); Save.walkLevel = 1; Hud.CloseModal(); NewWalkAsks(); Sfx("jingle_skill", 0.6f); }));
-            else if (Save.walkLevel == 1) walkButtons.Add((Save.walksDone < 6 ? "Two dogs at once at 6 walks" : "Double leash · $120", Save.walksDone >= 6 && Save.money >= 120, () => { Spend(120, "Double leash"); Save.walkLevel = 2; Hud.CloseModal(); Toast("Now you can walk two dogs at once."); }));
+            if (Save.walkLevel == 0) walkButtons.Add(("Post flyers · $10", CanBuy(Save, 10), () => { Spend(10, "Flyers"); Save.walkLevel = 1; Hud.CloseModal(); NewWalkAsks(); Sfx("jingle_skill", 0.6f); }));
+            else if (Save.walkLevel == 1) walkButtons.Add((Save.walksDone < 6 ? "Two dogs at once at 6 walks" : "Double leash · $120", Save.walksDone >= 6 && CanBuy(Save, 120), () => { Spend(120, "Double leash"); Save.walkLevel = 2; Hud.CloseModal(); Toast("Now you can walk two dogs at once."); }));
             else if (!Save.salonOwned) walkButtons.Add((Save.walksDone < 15 ? "Grooming salon at 15 walks" : "Open a grooming salon · $4,500", Save.walksDone >= 15 && CanBuy(Save, 4500), () => { PayBusiness(4500, "Grooming salon"); Save.salonOwned = true; Save.walkLevel = 3; Hud.CloseModal(); BuildSalon(); Burst(SalonAt + Vector3.up * 3, Hud.Gold); Toast("Happy Paws Grooming is open in Maple Park, with a groomer on staff!"); }));
             HustleCard(body, 1, "Happy Paws", "heart", "#E86BA0", walkLines, walkButtons);
 

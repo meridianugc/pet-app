@@ -46,7 +46,7 @@ namespace PocketPet
         /// Buying a business with dirty cash: the seller takes it under the table, but wants
         /// 25% on top for the risk. Dirty cash goes first, clean money covers the rest.
         public const float DirtyPremium = 1.25f;
-        bool CanBuy(LifeSave s, int price) => s.money + (s.dealOn ? Mathf.FloorToInt(s.dirty / DirtyPremium) : 0) >= price;
+        public bool CanBuy(LifeSave s, int price) => s.money + (s.dealOn ? Mathf.FloorToInt(s.dirty / DirtyPremium) : 0) >= price;
 
         void PayBusiness(int price, string what)
         {

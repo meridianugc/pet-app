@@ -282,7 +282,7 @@ namespace PocketPet
                 if (a.Hidden) continue;
                 var act = a;
                 string why = a.Blocked?.Invoke(Save) ?? PowerBlock(t);
-                bool afford = a.Cost <= Save.money;
+                bool afford = CanBuy(Save, a.Cost);
                 list.Add(new Hud.Choice
                 {
                     Title = a.Name,
@@ -381,8 +381,23 @@ namespace PocketPet
             if (a != null) You.Enqueue(t, a, true);
         }
 
+        /// Pays clean money first; anything you're short is covered with dirty cash under the
+        /// table, with the seller's 25% on top (and a little heat on bigger buys).
         public void Spend(int amount, string why)
         {
+            int shortBy = amount - Mathf.Max(0, Save.money);
+            if (shortBy > 0 && Save.dealOn && Save.dirty > 0)
+            {
+                int cover = Mathf.Min(shortBy, Mathf.FloorToInt(Save.dirty / DirtyPremium));
+                if (cover > 0)
+                {
+                    int paid = Mathf.CeilToInt(cover * DirtyPremium);
+                    Save.dirty = Mathf.Max(0, Save.dirty - paid);
+                    amount -= cover;
+                    if (paid >= 500) Save.heat = Mathf.Min(100, Save.heat + Mathf.Min(12, 1 + paid / 8000f));
+                    Toast("Paid $" + paid.ToString("N0") + " of that in dirty cash (25% extra)");
+                }
+            }
             Save.money -= amount;
             Sfx("impactTin_medium_001", 0.4f);
         }
@@ -467,12 +482,12 @@ namespace PocketPet
         {
             var mb = Home.Mailbox;
             mb.Add(new Act { Name = "Check the mail", Minutes = 0, Anim = "pickup", Loop = false, OnDone = l => l.OpenMail() });
-            mb.Add(new Act { Name = "Pay bills", Minutes = 5, Anim = "pickup", Loop = false, Blocked = s => s.billsDue <= 0 ? "No bills right now" : s.money < s.billsDue ? "Not enough money" : null, OnDone = l => l.PayBills() });
+            mb.Add(new Act { Name = "Pay bills", Minutes = 5, Anim = "pickup", Loop = false, Blocked = s => s.billsDue <= 0 ? "No bills right now" : !CanBuy(s, s.billsDue) ? "Not enough money" : null, OnDone = l => l.PayBills() });
         }
 
         public void PayBills()
         {
-            if (Save.billsDue <= 0 || Save.money < Save.billsDue) return;
+            if (Save.billsDue <= 0 || !CanBuy(Save, Save.billsDue)) return;
             Spend(Save.billsDue, "Bills");
             Toast("Paid $" + Save.billsDue + " in bills.");
             Save.billsDue = 0;
@@ -539,7 +554,7 @@ namespace PocketPet
             phone.Add(new Act { Name = "Text a friend", Minutes = 10, Main = Need.Social, Gain = 90, Prop = "phone" });
             phone.Add(new Act { Name = "Order pizza", Minutes = 5, Cost = 18, Prop = "phone", Line = "One large pepperoni, please.", OnDone = l => l.OrderPizza(), Blocked = s => pizzaAt > 0 ? "Pizza is on the way" : null });
             phone.Add(new Act { Name = "Scroll social media", Minutes = 30, Main = Need.Fun, Gain = 25, Also = new[] { (Need.Social, 15f) }, Prop = "phone" });
-            phone.Add(new Act { Name = "Pay bills online", Minutes = 5, Prop = "phone", Blocked = s => s.billsDue <= 0 ? "No bills right now" : s.money < s.billsDue ? "Not enough money" : null, OnDone = l => l.PayBills() });
+            phone.Add(new Act { Name = "Pay bills online", Minutes = 5, Prop = "phone", Blocked = s => s.billsDue <= 0 ? "No bills right now" : !CanBuy(s, s.billsDue) ? "Not enough money" : null, OnDone = l => l.PayBills() });
             phone.Add(new Act { App = true, Name = "Change my look", Minutes = 1, Prop = "phone", OnDone = l => l.EditCharacter() });
             phone.Add(new Act { Name = "Cheer", Minutes = 3, Anim = "victory", Loop = false, Main = Need.Fun, Gain = 60, Line = "Woo!" });
         }

@@ -36,7 +36,7 @@ namespace PocketPet
             {
                 east.Add(("Go to the pool", true, () => { Hud.CloseModal(); ShowEstate(1); }));
             }
-            else east.Add((Save.money >= EstatePrice[1] ? "Buy it · $" + EstatePrice[1].ToString("N0") : "Needs $" + EstatePrice[1].ToString("N0"), Save.money >= EstatePrice[1], () => { Hud.CloseModal(); BuyEstate(1); }));
+            else east.Add((CanBuy(Save, EstatePrice[1]) ? "Buy it · $" + EstatePrice[1].ToString("N0") : "Needs $" + EstatePrice[1].ToString("N0"), CanBuy(Save, EstatePrice[1]), () => { Hud.CloseModal(); BuyEstate(1); }));
             RoomCard(body, 0, 3, Save.estate >= 1 ? "Pool yard (yours)" : "The lot to the east",
                 "home", "#2E8C9A",
                 "The house next door comes down and your backyard doubles. Oakline Builders add a pool with a deck, two loungers, a hot tub, a fire pit and string lights.\nUpkeep +$" + EstateBills[1] + " a week.", east);
@@ -45,7 +45,7 @@ namespace PocketPet
             var west = new List<(string, bool, Action)>();
             if (Save.estate >= 2) west.Add(("Go to the garage", true, () => { Hud.CloseModal(); ShowEstate(2); }));
             else if (Save.estate < 1) west.Add(("Buy the east lot first", false, () => { }));
-            else west.Add((Save.money >= EstatePrice[2] ? "Buy it · $" + EstatePrice[2].ToString("N0") : "Needs $" + EstatePrice[2].ToString("N0"), Save.money >= EstatePrice[2], () => { Hud.CloseModal(); BuyEstate(2); }));
+            else west.Add((CanBuy(Save, EstatePrice[2]) ? "Buy it · $" + EstatePrice[2].ToString("N0") : "Needs $" + EstatePrice[2].ToString("N0"), CanBuy(Save, EstatePrice[2]), () => { Hud.CloseModal(); BuyEstate(2); }));
             RoomCard(body, 1, 3, Save.estate >= 2 ? "Garage + pool house ✓" : "The lot to the west",
                 "car", "#E59A3A",
                 "A second driveway and a garage with a workshop (tinker, build birdhouses, fix bikes), a pool house with a bar and a day bed, a hammock and lamp posts out front.\nUpkeep +$" + (EstateBills[2] - EstateBills[1]) + " a week more.", west);
@@ -57,7 +57,7 @@ namespace PocketPet
 
         void BuyEstate(int level)
         {
-            if (level != Save.estate + 1 || Save.money < EstatePrice[level]) return;
+            if (level != Save.estate + 1 || !CanBuy(Save, EstatePrice[level])) return;
             Spend(EstatePrice[level], level == 1 ? "East lot" : "West lot");
             Save.estate = level;
             Home.SetEstate(level);

@@ -51,7 +51,7 @@ namespace PocketPet
                 {
                     text = "Empty lot " + Home.Lots[lot].Name.ToLower() + ". Room for a 5 × 5 m room with a doorway into the house.";
                     int price = NextRoomPrice;
-                    buttons.Add((Save.money >= price ? "Pick a room · $" + price.ToString("N0") : "Needs $" + price.ToString("N0"), Save.money >= price, () => { Hud.CloseModal(); OpenRoomPicker(lot); }));
+                    buttons.Add((CanBuy(Save, price) ? "Pick a room · $" + price.ToString("N0") : "Needs $" + price.ToString("N0"), CanBuy(Save, price), () => { Hud.CloseModal(); OpenRoomPicker(lot); }));
                     RoomCard(body, i, 4, Home.Lots[lot].Name, "home", "#8A94A6", text, buttons);
                 }
                 else
@@ -59,7 +59,7 @@ namespace PocketPet
                     var k = Home.Kinds[kind];
                     text = Home.Lots[lot].Name + ".\n" + k.Blurb;
                     buttons.Add(("Go there", true, () => { Hud.CloseModal(); ShowRoom(lot); }));
-                    buttons.Add(("Remodel · $" + RemodelPrice.ToString("N0"), Save.money >= RemodelPrice, () => { Hud.CloseModal(); OpenRoomPicker(lot); }));
+                    buttons.Add(("Remodel · $" + RemodelPrice.ToString("N0"), CanBuy(Save, RemodelPrice), () => { Hud.CloseModal(); OpenRoomPicker(lot); }));
                     RoomCard(body, i, 4, k.Name, k.Icon, k.Color, text, buttons);
                 }
             }
@@ -82,7 +82,7 @@ namespace PocketPet
                 var buttons = new List<(string, bool, Action)>();
                 if (where == lot) buttons.Add(("You have this", false, () => { }));
                 else if (where >= 0) buttons.Add(("Already built", false, () => { }));
-                else buttons.Add(("Build · $" + price.ToString("N0"), Save.money >= price, () => { Hud.CloseModal(); BuildRoom(lot, kind, price); }));
+                else buttons.Add(("Build · $" + price.ToString("N0"), CanBuy(Save, price), () => { Hud.CloseModal(); BuildRoom(lot, kind, price); }));
                 RoomCard(body, i, 5, k.Name, k.Icon, k.Color, k.Blurb, buttons);
             }
         }

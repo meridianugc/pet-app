@@ -314,7 +314,7 @@ namespace PocketPet
         {
             if (filling) return;
             int cost = FuelCost();
-            if (Save.money < cost) { Toast("Not enough money to fill up ($" + cost + ").", true); return; }
+            if (!CanBuy(Save, cost)) { Toast("Not enough money to fill up ($" + cost + ").", true); return; }
             Spend(cost, "Gas");
             StartCoroutine(Fill(cost));
         }
@@ -338,7 +338,7 @@ namespace PocketPet
 
         void Tow()
         {
-            if (Save.money < 60) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
+            if (!CanBuy(Save, 60)) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
             Spend(60, "Tow");
             MyCar.transform.SetPositionAndRotation(new Vector3(52, 0, -49), Quaternion.Euler(0, 90, 0));
             MyCar.Stop();
@@ -444,7 +444,7 @@ namespace PocketPet
                     Minutes = 15,
                     Anim = "pickup",
                     Loop = false,
-                    Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : s.money < NetPrice(index) ? "Needs $" + NetPrice(index).ToString("N0") + " with your trade-in" : null,
+                    Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : !CanBuy(s, NetPrice(index)) ? "Needs $" + NetPrice(index).ToString("N0") + " with your trade-in" : null,
                     OnDone = l => l.BuyCar(index)
                 });
             }
@@ -456,7 +456,7 @@ namespace PocketPet
         public void BuyCar(int index)
         {
             int net = NetPrice(index);
-            if (Save.money < net) return;
+            if (!CanBuy(Save, net)) return;
             int trade = TradeIn();
             Spend(net, "Car");
             UnblockCar();

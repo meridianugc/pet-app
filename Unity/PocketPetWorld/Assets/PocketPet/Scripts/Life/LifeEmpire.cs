@@ -388,7 +388,7 @@ namespace PocketPet
                 buttons.Add(("Go to the stash house", true, () => { Hud.CloseModal(); SetWaypoint(VicAt, "Stash house"); }));
             }
             if (Save.dealOn && DealRank >= 2 && !Save.lawyer)
-                buttons.Add(("Lawyer on retainer · $" + LawyerPrice.ToString("N0"), Save.money >= LawyerPrice, () => { Spend(LawyerPrice, "Lawyer"); Save.lawyer = true; Hud.CloseModal(); OpenHustles(); Toast("Your lawyer will handle it if the police ever raid you. Once."); }));
+                buttons.Add(("Lawyer on retainer · $" + LawyerPrice.ToString("N0"), CanBuy(Save, LawyerPrice), () => { Spend(LawyerPrice, "Lawyer"); Save.lawyer = true; Hud.CloseModal(); OpenHustles(); Toast("Your lawyer will handle it if the police ever raid you. Once."); }));
             HustleCard(body, 0, "Kingpin", "lights", "#5E4B8B", lines, buttons);
         }
 
