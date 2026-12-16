@@ -188,7 +188,7 @@ namespace PocketPet
             Rig.FollowTarget = null;
             Rig.Walker = MyCar.transform;
             Rig.Mode = CameraRig.View.Chase;
-            Mochi.Ride(MyCar.transform);   // Mochi rides along on the roof
+            Mochi.Ride(MyCar.transform);   // Mochi hops in the passenger side and rides along
             Rig.Yaw = 0; Rig.LookPitch = 14;
             Rig.Snap();
             Hud.CloseMenu();
@@ -368,6 +368,40 @@ namespace PocketPet
             foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
             foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 1.2f, lamps); }
             Traffic.Night = lamps > 0.5f;
+        }
+
+        // ---------- Downtown driving check (Mochi inside, no interiors in the streets) ----------
+
+        IEnumerator DowntownShots(System.Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            void PutCar(Vector3 at, float yaw) { MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); MyCar.Stop(); Rig.Snap(); }
+            Hud.CloseModal();
+            You.ResetAll();
+            Save.minute = 16 * 60 + 20;
+            if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
+            You.Place(MyCar.DriverDoor, 0);
+            yield return null;
+            EnterCar();
+            // Heading north up the avenue where the job interiors used to stand.
+            PutCar(new Vector3(470 + Town.Lane, 0, 196), 0);
+            yield return snap("260-downtown-drive", 3f);
+            // Same spot, looking back: the camera used to end up inside the clinic wall here.
+            PutCar(new Vector3(410 + Town.Lane, 0, 232), 0);
+            yield return snap("261-downtown-avenue", 2.5f);
+            // Camera swung toward the buildings: it should slide in front of the wall, not into it.
+            PutCar(new Vector3(500, 0, 290 - Town.Lane), 90);
+            Rig.Yaw = 80;
+            yield return snap("262-camera-by-wall", 0.4f);
+            // From above: the streets where the open interiors used to sit.
+            Rig.Yaw = 0;
+            PutCar(new Vector3(470 + Town.Lane, 0, 196), 0);
+            ExitCar();
+            Cam(MyCar.transform.position, 200, 34, 12f);
+            yield return snap("263-mochi-hops-out", 0.35f);
+            yield return snap("264-mochi-out", 1.5f);
+            Cam(new Vector3(470, 0, 240), 200, 55, 110f);
+            yield return snap("265-downtown-above", 2.5f);
         }
 
         // ---------- Screenshot tour ----------
