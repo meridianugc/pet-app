@@ -19,7 +19,8 @@ namespace PocketPet
             public int Team;                 // 0 Viper, 1 Maple Police
             public float Hp, Armor;
             public int Gun;
-            public float NextShot, LastShot = -9, DownAt = -1, StrafeFlip, Strafe = 1, ArrestClock;
+            public float NextShot, LastShot = -9, DownAt = -1, StrafeFlip, Strafe = 1, ArrestClock, Engaged;   // Engaged: last time they could see or hit you
+            public bool GaveUp;              // walked off because you got away (not knocked out)
             public bool Down, Leaving, Fight, Frozen, Mission;    // Fight: part of a turf shootout
             public GameObject Held, Stars;
             public Vector3 Pos => Body.transform.position;
@@ -472,7 +473,7 @@ namespace PocketPet
             body.transform.position = at;
             body.transform.rotation = Quaternion.LookRotation(Flat(You.transform.position - at) + Vector3.forward * 1e-4f);
             body.Play("idle", false, true);
-            var f = new Foe { Body = body, Team = team, Hp = hp, Gun = gun, Fight = fight, NextShot = Time.time + Random.Range(0.8f, 1.8f), Strafe = Random.value < 0.5f ? -1 : 1, StrafeFlip = Time.time + Random.Range(1.5f, 3f) };
+            var f = new Foe { Body = body, Team = team, Hp = hp, Gun = gun, Fight = fight, Engaged = Time.time, NextShot = Time.time + Random.Range(0.8f, 1.8f), Strafe = Random.value < 0.5f ? -1 : 1, StrafeFlip = Time.time + Random.Range(1.5f, 3f) };
             if (team == 1)
             {
                 // A navy cap and a gold badge so the police read at a glance.
@@ -530,6 +531,22 @@ namespace PocketPet
                 bool arresting = f.Team == 1 && Save.wanted == 1;
                 bool shooter = f.Team == 0 || Save.wanted >= 2;
                 var gun = Arms.Guns[f.Gun];
+
+                // Vipers don't chase you forever. If you get away (inside, home, the hideout, a car,
+                // or just out of their sight for a while) they give up and walk off, so the fight ends.
+                if (!hidden && d <= gun.Range * 1.2f && Clear(p, me)) f.Engaged = Time.time;
+                if (f.Team == 0)
+                {
+                    bool job = f.Fight || f.Mission;   // a turf shootout or crew job: only over if YOU leave
+                    float lost = Time.time - f.Engaged;
+                    if (d > (job ? 45 : 80) || (hidden && lost > 6f) || (!job && lost > 18f))
+                    {
+                        GiveUp(f);
+                        continue;
+                    }
+                    // Stuck behind a wall where neither of you can get a shot: they come round the corner.
+                    if (job && !hidden && lost > 14f) Flank(f, me);
+                }
                 float lo = arresting ? 0 : 5, hi = arresting ? 1.2f : gun.Range * 0.75f;
                 Vector3 move = Vector3.zero; float speed = 0;
                 if (!hidden)
@@ -579,8 +596,49 @@ namespace PocketPet
                     else Spark(end, false);
                 }
             }
-            // A turf shootout ends when every Viper in it is down.
-            if (fightBlock >= 0 && !foes.Exists(f => f.Fight && f.Team == 0 && f.Active)) WonShootout();
+            // A turf shootout ends when every Viper in it is down, or you walked away from it.
+            if (fightBlock >= 0 && !foes.Exists(f => f.Fight && f.Team == 0 && f.Active))
+            {
+                if (foes.Exists(f => f.Fight && f.GaveUp)) LeftShootout();
+                else WonShootout();
+            }
+            if (gaveUpToast && !foes.Exists(f => f.Team == 0 && f.Active))
+            {
+                gaveUpToast = false;
+                if (fightBlock < 0) Toast("The Vipers gave up and left. You're in the clear.");
+            }
+        }
+
+        bool gaveUpToast;
+
+        void GiveUp(Foe f)
+        {
+            f.Leaving = true; f.GaveUp = true;
+            f.DownAt = Time.time - 1.2f;      // start walking off right away
+            if (lockFoe == f) lockFoe = null;
+            gaveUpToast = true;
+        }
+
+        void Flank(Foe f, Vector3 me)
+        {
+            for (int tries = 0; tries < 16; tries++)
+            {
+                var spot = me + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(9f, 14f);
+                if (!Town.Walkable(spot) || !Clear(spot, me)) continue;
+                f.Body.transform.position = spot;
+                f.Engaged = Time.time;
+                return;
+            }
+            f.Engaged = Time.time - 8f;   // try again in a few seconds
+        }
+
+        void LeftShootout()
+        {
+            int b = fightBlock;
+            fightBlock = -1;
+            gaveUpToast = false;
+            if (b >= 0 && b < Save.turf.Length) Save.turf[b] = 0;
+            EndHit(false, "You left the shootout, so the Vipers took " + BlockName(b) + ". Win it back later.");
         }
 
         void Step(Foe f, Vector3 dir, float speed, float dt, bool loose)
@@ -617,6 +675,7 @@ namespace PocketPet
             Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.5f);
             if (f.Armor > 0) { float soak = Mathf.Min(f.Armor, dmg * 0.7f); f.Armor -= soak; dmg -= soak; }
             f.Hp -= dmg;
+            f.Engaged = Time.time;
             if (f.Team == 1 && Save.wanted < 2) { Save.wanted = 2; Toast("You shot at a cop. Now they're shooting back!", true); }
             if (f.Hp > 0) { if (!f.Body.Current.StartsWith("run")) f.Body.Play("recievehit", true); return; }
             KnockDown(f);
@@ -654,6 +713,7 @@ namespace PocketPet
             foreach (var f in foes) Remove(f);
             foes.Clear();
             lockFoe = null;
+            gaveUpToast = false;
         }
 
         void Hurt(float dmg, Vector3 at)
