@@ -71,7 +71,7 @@ namespace PocketPet
         };
         static readonly string[] Coming = { "Crown Hotel · 40 floors", "Skyline Parking Garage", "Dockside Warehouses" };
 
-        public static readonly string[] Fixes = { "a leaky sink", "no heat", "a broken AC", "a dead fridge", "a jammed lock", "a clogged shower" };
+        public static readonly string[] Fixes = { "a leaky sink", "a dead heater", "a broken AC", "a dead fridge", "a jammed lock", "a clogged shower" };
         public static readonly string[] UnitKinds = { "Vacant", "Rented", "Grow room", "Stash unit", "Short-stay", "Card room", "Safe house" };
         public static readonly int[] UnitKindCost = { 0, 0, 8000, 3000, 4000, 12000, 6000 };
         public static readonly string[] AptTierNames = { "Budget", "Market", "Premium", "Luxury" };
