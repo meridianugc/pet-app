@@ -103,15 +103,7 @@ namespace PocketPet
                 l.transform.localPosition = new Vector3(0, 0.25f, 0);
                 l.type = LightType.Point; l.range = 4.5f; l.intensity = 2.4f; l.color = col;
             }
-            if (Save.carSpoiler)
-            {
-                var s = new GameObject("Spoiler").transform;
-                s.SetParent(c.transform, false);
-                var dark = Shapes.Mat(Shapes.Hex("#1E1F26"), 0.6f);
-                float h = 1.05f, z = -c.Length / 2 + 0.35f;
-                Shapes.RoundedBox(s, new Vector3(0, h + 0.18f, z), new Vector3(c.Width * 0.86f, 0.05f, 0.42f), dark, "Wing", false, 0.02f);
-                foreach (var x in new[] { -0.5f, 0.5f }) Shapes.Box(s, new Vector3(x, h + 0.05f, z + 0.05f), new Vector3(0.06f, 0.26f, 0.14f), dark, "Strut");
-            }
+            BuildKit(c);
         }
 
         // ---------- The dealer ----------
@@ -319,12 +311,7 @@ namespace PocketPet
             int paint = Shop(600), glow = Shop(450), spoiler = Shop(380);
             items.Add(("New paint", far ?? "$" + paint + "  ·  8 colors", far == null && Save.money >= paint, () => PickPaint(paint)));
             items.Add(("Underglow lights", far ?? "$" + glow + "  ·  4 colors", far == null && Save.money >= glow, () => PickGlow(glow)));
-            items.Add(("Rear spoiler", far ?? (Save.carSpoiler ? "Installed  ·  tap to remove" : "$" + spoiler), far == null && (Save.carSpoiler || Save.money >= spoiler), () =>
-            {
-                if (!Save.carSpoiler) Spend(spoiler, "Spoiler");
-                Save.carSpoiler = !Save.carSpoiler; ApplyMods(MyCar); Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
-                Toast(Save.carSpoiler ? "Spoiler on. Looking fast!" : "Spoiler taken off.");
-            }));
+            items.Add(("Body kit", far ?? "Bumpers, skirts, flares, wings, exhaust, lights, stripes", far == null, OpenBodyKit));
             int st = Save.carStage;
             string engine = st >= 3 ? "Fully tuned" : StageName[st] + "  ·  $" + Shop(StageCost[st]).ToString("N0");
             items.Add(("Engine upgrade", far ?? engine, far == null && st < 3 && Save.money >= Shop(StageCost[Mathf.Min(st, 2)]), () =>
