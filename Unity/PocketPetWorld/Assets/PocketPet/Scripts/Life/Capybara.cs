@@ -206,14 +206,15 @@ namespace PocketPet
             // Haunches and shoulders give the body its lumpy, muscly outline.
             foreach (var sx in new[] { -1f, 1f })
             {
-                Blob(body, new Vector3(sx * 0.19f, 0.36f, -0.36f), new Vector3(0.17f, 0.24f, 0.3f), fur, "Haunch");
-                Blob(body, new Vector3(sx * 0.17f, 0.37f, 0.2f), new Vector3(0.13f, 0.2f, 0.2f), fur, "Shoulder");
+                Blob(body, new Vector3(sx * 0.13f, 0.38f, -0.36f), new Vector3(0.22f, 0.3f, 0.34f), fur, "Haunch");
+                Blob(body, new Vector3(sx * 0.11f, 0.4f, 0.2f), new Vector3(0.2f, 0.26f, 0.24f), fur, "Shoulder");
             }
 
             // Head, angled down from the neck.
             head = new GameObject("Head").transform;
             head.SetParent(body, false);
             head.localPosition = new Vector3(0, 0.56f, 0.40f);
+            head.localScale = Vector3.one * (baby ? 1.3f : 1.18f);   // big blocky head; babies even more so
             Loft(head, "Skull", fur, 1.2f,
                 (-0.04f, 0.05f, 0.06f, 0.0f, 2f),
                 (0.00f, 0.115f, 0.145f, 0.0f, 2.2f),
@@ -421,7 +422,7 @@ namespace PocketPet
             }
 
             // Head: down to graze, up and looking at you when you're near, gentle bob while walking.
-            float pitchWant = state == State.Graze && !watching ? 38f : lieT > 0.5f ? 22f : water ? -12f : sitT > 0.5f ? -14f : 4f;
+            float pitchWant = state == State.Graze && !watching ? 38f : lieT > 0.5f ? 4f : water ? -12f : sitT > 0.5f ? -14f : 4f;
             float yawWant = 0;
             if (watching)
             {
