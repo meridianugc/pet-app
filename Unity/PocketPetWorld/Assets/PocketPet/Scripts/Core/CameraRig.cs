@@ -203,7 +203,18 @@ namespace PocketPet
             if (distance > 0) Distance = distance;
         }
 
-        void LateUpdate() => Apply(false);
+        /// 0..1 from drinks: the view sways and rolls a little.
+        public static float Woozy;
+
+        void LateUpdate()
+        {
+            Apply(false);
+            if (Woozy > 0.001f)
+            {
+                float t = Time.time, a = Woozy;
+                Cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(t * 1.1f) * 1.6f * a, Mathf.Sin(t * 0.73f + 1f) * 2.6f * a, (Mathf.Sin(t * 0.57f) * 0.7f + Mathf.Sin(t * 1.9f) * 0.3f) * 6f * a);
+            }
+        }
 
         void Apply(bool snap)
         {

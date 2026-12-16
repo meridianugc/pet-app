@@ -168,6 +168,7 @@ namespace PocketPet
             NetworkTick(minutes);
             LoungeTick();
             NoticeTick();
+            TipsyTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
             if (Hud.Walking && !InCar)
@@ -175,7 +176,7 @@ namespace PocketPet
                 var v = Hud.Stick.Value;
                 if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
                 var yaw = Quaternion.Euler(0, Rig.Yaw, 0);
-                You.Drive(yaw * new Vector3(v.x, 0, v.y));
+                You.Drive(TipsyWalk(yaw * new Vector3(v.x, 0, v.y)));
                 Rig.IgnoreFinger = Hud.Stick.Finger;
             }
 

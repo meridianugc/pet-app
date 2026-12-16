@@ -34,7 +34,7 @@ namespace PocketPet
             });
             r.StageSeat.Add(new Act { Name = "Tip the dancers · $50", Minutes = 2, Cost = 50, Line = "Here you go.", Blocked = s => !ClubOpenAt(s.minute) ? "Nobody's on stage yet" : null, OnDone = l => l.LoungeTip(false) });
             r.StageSeat.Add(new Act { Name = "Make it rain · $500", Minutes = 3, Cost = 500, Line = "Make it rain!", Blocked = s => !ClubOpenAt(s.minute) ? "Nobody's on stage yet" : null, OnDone = l => l.LoungeTip(true) });
-            r.LoungeBar.Add(new Act { Name = "Order a drink · $18", Minutes = 15, Cost = 18, Main = Need.Fun, Gain = 30, Also = new[] { (Need.Social, 15f) }, Prop = "mug", Line = "Old fashioned, please." });
+            r.LoungeBar.Add(new Act { Name = "Order a drink · $18", Minutes = 15, Cost = 18, Main = Need.Fun, Gain = 30, Also = new[] { (Need.Social, 15f) }, Prop = "mug", Line = "Old fashioned, please.", OnDone = l => l.Sip(1) });
             r.LoungeBar.Add(new Act { Name = "Champagne for the room · $250", Minutes = 3, Cost = 250, Line = "Champagne for everybody!", Blocked = s => !ClubOpenAt(s.minute) ? "The room's empty" : null, OnDone = l => { l.Save[Need.Social] += 35; l.Save.clubHype = Mathf.Min(1, l.Save.clubHype + 0.3f); l.Toast("The whole room raises a glass to you."); } });
             r.Booth.Add(new Act
             {

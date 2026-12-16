@@ -62,7 +62,7 @@ namespace PocketPet
                 Line = "Mind if I join you?", Done = "You traded moves with a stranger. New friend!", Blocked = s => !ClubOpenAt(s.minute) ? "Nobody's here yet" : null,
             });
 
-            c.Bar.Add(new Act { Name = "Order a drink · $12", Minutes = 15, Cost = 12, Main = Need.Fun, Gain = 30, Also = new[] { (Need.Social, 15f) }, Prop = "mug", Line = "Whatever's good tonight.", Done = "Nikki makes a mean drink." });
+            c.Bar.Add(new Act { Name = "Order a drink · $12", Minutes = 15, Cost = 12, Main = Need.Fun, Gain = 30, Also = new[] { (Need.Social, 15f) }, Prop = "mug", Line = "Whatever's good tonight.", Done = "Nikki makes a mean drink.", OnDone = l => l.Sip(1) });
             c.Bar.Add(new Act
             {
                 Name = "Buy the bar a round · $150", Minutes = 2, Cost = 150, Line = "Next round's on me!",

@@ -237,6 +237,11 @@ namespace PocketPet
             Save.minute = 22 * 60;
             Cam(BayAt + new Vector3(0, 0.4f, 0), 210, 12, 7f);
             yield return snap("234-kit-night", 2f);
+            // Tipsy after a few drinks.
+            Save.buzz = 4f; CameraRig.Woozy = 0.85f;
+            Cam(BayAt + new Vector3(0, 0.6f, 0), 170, 10, 6f);
+            yield return snap("235-tipsy", 1.5f);
+            Save.buzz = 0; CameraRig.Woozy = 0;
         }
     }
 }
