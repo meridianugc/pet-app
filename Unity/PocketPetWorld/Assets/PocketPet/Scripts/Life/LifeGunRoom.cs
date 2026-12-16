@@ -23,7 +23,7 @@ namespace PocketPet
 
         void SetUpGunRoom()
         {
-            SecretRoom = Workplace.Build(transform, "gunroom", new Vector3(640, 0, 30));
+            SecretRoom = Workplace.Build(transform, "gunroom", new Vector3(599, 0, 30));   // the tunnel starts at the vault's east wall (x 598)
             var r = SecretRoom;
             r.Exit.Add(new Act { Name = "Go back to the house", Minutes = 0, OnDone = l => l.StartCoroutine(l.LeaveSecretRoom()) });
 
@@ -65,7 +65,114 @@ namespace PocketPet
                 Blocked = s => s.disguiseDay == s.day ? "You already changed today" : s.wanted == 0 && s.heat < 5 ? "Nobody's looking for you right now" : null,
                 OnDone = l => l.Disguise(),
             });
+            r.VaultDoor.Add(new Act
+            {
+                Name = "Walk the tunnel to the car vault", Minutes = 0,
+                Blocked = s => s.garage < 2 ? "The tunnel's sealed. Build the underground vault (Upgrades) to open it" : liftBusy ? "The car elevator is moving" : null,
+                OnDone = l => l.StartCoroutine(l.TunnelToVault()),
+            });
+            r.PlanTable.Add(new Act { Name = "Look at the city map", Minutes = 0, OnDone = l => l.OpenMap() });
+            r.PlanTable.Add(new Act
+            {
+                Name = "Plan tonight's moves", Minutes = 30, Main = Need.Fun, Gain = 16, Trains = Skill.Business, Xp = 30, Anim = "pickup", Line = "Routes, spots, who owes what.",
+                Blocked = s => s.planDay == s.day ? "Already planned today" : null,
+                OnDone = l => { l.Save.planDay = l.Save.day; l.Save.heat = Mathf.Max(0, l.Save.heat - 6); l.Toast("Planned it out. Smarter routes tonight: heat " + Mathf.RoundToInt(l.Save.heat) + "/100"); },
+            });
+            r.Cot.Add(new Act { Name = "Lay low and sleep", Minutes = 480, Main = Need.Energy, Gain = 15, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "Nobody knows I'm down here.", Done = "Slept like a ghost.", OnDone = l => { l.Save.homeHeat = Mathf.Max(0, l.Save.homeHeat - 10); } });
+            r.Cot.Add(new Act { Name = "Nap", Minutes = 90, Main = Need.Energy, Gain = 14, Pose = Pose.Lie, Asleep = true });
+            Vault.TunnelDoor.Add(new Act
+            {
+                Name = "Walk the tunnel to the secret room", Minutes = 0,
+                Blocked = s => !s.gunRoom ? "It's sealed. Oakline Builders can build a secret room on the other side" : null,
+                OnDone = l => l.StartCoroutine(l.TunnelToHideout()),
+            });
             if (Save.gunRoom) ApplyGunRoom();
+            ApplyTunnel();
+        }
+
+        /// The tunnel opens when you own both the secret room and the car vault.
+        void ApplyTunnel()
+        {
+            if (SecretRoom != null && SecretRoom.TunnelShutter != null) SecretRoom.TunnelShutter.SetActive(Save.garage < 2);
+            if (Vault != null && Vault.TunnelDoorShut != null) Vault.TunnelDoorShut.SetActive(!Save.gunRoom);
+        }
+
+        // ---------- The tunnel ----------
+
+        bool tunnelBusy;
+
+        /// From the hideout down the tunnel and into the vault, no cuts: the two rooms sit
+        /// end to end, so the camera just follows you through.
+        IEnumerator TunnelToVault()
+        {
+            if (tunnelBusy || Save.garage < 2) yield break;
+            tunnelBusy = true;
+            Sfx("ui_open_002", 0.5f);
+            Rig.FollowTarget = You.transform;
+            You.ResetAll();
+            You.Run = true;
+            You.WalkTo(SecretRoom.TunnelVaultEnd);
+            float wait = 0;
+            while (You.Moving && wait < 15) { wait += Time.deltaTime; yield return null; }
+            You.Run = false;
+            CrossIntoVault();
+            tunnelBusy = false;
+        }
+
+        IEnumerator TunnelToHideout()
+        {
+            if (tunnelBusy || !Save.gunRoom) yield break;
+            tunnelBusy = true;
+            Sfx("ui_open_002", 0.5f);
+            CrossIntoHideout();
+            You.Run = true;
+            You.WalkTo(SecretRoom.TunnelRoomEnd + new Vector3(1.4f, 0, 0.6f));
+            float wait = 0;
+            while (You.Moving && wait < 15) { wait += Time.deltaTime; yield return null; }
+            You.Run = false;
+            if (Save.First("tunnel")) Toast("The tunnel links your secret room and the car vault. Walk through any time, or drive out from the vault.");
+            tunnelBusy = false;
+        }
+
+        void CrossIntoVault()
+        {
+            ShopIn = Vault;
+            You.ResetAll();
+            You.Grid = Vault.Grid;
+            var at = Vault.TunnelDoor.Stand + new Vector3(0.3f, 0, 0);
+            You.Place(at, 270);
+            if (Mochi.Indoors) Mochi.GoInside(Vault.Grid, at + new Vector3(0.6f, 0, -0.8f));
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.Bounds = Vault.Bounds;
+            Rig.FollowTarget = You.transform;
+            Sfx("ui_close_002", 0.4f);
+        }
+
+        void CrossIntoHideout()
+        {
+            ShopIn = SecretRoom;
+            You.ResetAll();
+            You.Grid = SecretRoom.Grid;
+            var at = SecretRoom.TunnelVaultEnd + new Vector3(0.5f, 0, 0);
+            You.Place(at, 90);
+            if (Mochi.Indoors) Mochi.GoInside(SecretRoom.Grid, at + new Vector3(-0.4f, 0, -0.5f));
+            MochiAway = !Mochi.Indoors;
+            RefreshGunWall();
+            RefreshSafeLook();
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.Bounds = SecretRoom.Bounds;
+            Rig.FollowTarget = You.transform;
+        }
+
+        /// Walking into either end of the tunnel with the joystick carries you through too.
+        void HideoutTick()
+        {
+            if (tunnelBusy || Hud.Busy || You.Current != null || SecretRoom == null || Vault == null) return;
+            var p = You.transform.position;
+            if (ShopIn == SecretRoom && Save.garage >= 2 && p.x < SecretRoom.O.x + 0.9f && Mathf.Abs(p.z - SecretRoom.TunnelVaultEnd.z) < 1.4f)
+                CrossIntoVault();
+            else if (ShopIn == Vault && Save.gunRoom && p.x > Vault.O.x + Vault.W - 0.75f && Mathf.Abs(p.z - (Vault.O.z + Workplace.TunnelZ)) < 1.4f)
+                CrossIntoHideout();
         }
 
         void ApplyGunRoom()
@@ -108,19 +215,22 @@ namespace PocketPet
             ShopIn = SecretRoom;
             You.ResetAll();
             You.Grid = SecretRoom.Grid;
-            You.Place(SecretRoom.Entry, 90);
+            You.Place(SecretRoom.Entry, 180);
             MochiAway = true;
             RefreshGunWall();
+            RefreshSafeLook();
             ShopCamera();
-            Rig.Pitch = 44; Rig.Distance = 15; Rig.Snap();
+            Rig.Focus = SecretRoom.Center; Rig.Pitch = 46; Rig.Distance = 17; Rig.Snap();
+            Rig.FollowTarget = You.transform;
             yield return Curtain(0, 0.3f);
-            if (Save.First("secretroom")) Toast("Your secret room. Guns on the back wall, armor right, the safe and the drone pad up front, scanner and cameras on the desk.");
+            if (Save.First("secretroom2")) Toast("Your hideout. Armory on the back wall, the floor safe and cash pallet on the right, command desk and planning table in the middle." + (Save.garage >= 2 ? " The round door on the left opens onto the tunnel to your car vault." : ""));
         }
 
         IEnumerator LeaveSecretRoom()
         {
             yield return Curtain(1, 0.3f);
             var at = Home.Bookcase != null ? Home.Bookcase.Stand : new Vector3(1.2f, 0, 3.4f);
+            if (Mochi.Indoors) Mochi.GoOutside(at + new Vector3(-0.8f, 0, -0.6f));
             ShopIn = null;
             You.ResetAll();
             You.Grid = null;
@@ -146,7 +256,7 @@ namespace PocketPet
             if (Save.gunRoom) buttons.Add(("Go to the room", true, () => { Hud.CloseModal(); StartCoroutine(EnterSecretRoom()); }));
             else buttons.Add((CanBuy(Save, SecretRoomPrice) ? "Build it · $" + SecretRoomPrice.ToString("N0") : "Needs $" + SecretRoomPrice.ToString("N0"), CanBuy(Save, SecretRoomPrice), () => { Hud.CloseModal(); BuySecretRoom(); }));
             RoomCard(body, 0, 1, Save.gunRoom ? "Secret room ✓" : "Secret room", "stash", "#8B2E2E",
-                "A hidden room behind the living room bookcase. Gun wall, armor rack with a medkit, ammo bench, a floor safe the police never find, a police scanner, a door camera, a scout drone and a disguise wardrobe. Pull the red book to get in.", buttons);
+                "A bunker under the house, down the stairs behind the living room bookcase. Armory wall, armor rack with a medkit, ammo bench, a floor safe the police never find, a command desk with the door camera and police scanner, a planning table, a cot to lay low, a scout drone and a disguise wardrobe. A tunnel runs from it to the underground car vault. Pull the red book to get in.", buttons);
         }
 
         void BuySecretRoom()
@@ -155,6 +265,7 @@ namespace PocketPet
             Spend(SecretRoomPrice, "Oakline Builders");
             Save.gunRoom = true;
             ApplyGunRoom();
+            ApplyTunnel();
             Sfx("jingle_skill", 0.7f);
             Toast("The secret room is done. Tap the living room bookcase and pull the red book.");
         }
@@ -204,37 +315,112 @@ namespace PocketPet
             Toast("Loaded a box for every gun you own. $" + cost + " (40% off store price).");
         }
 
+        static readonly int[] SafeSteps = { 1, 10, 50, 100, -1 };
+        static readonly int[] SafeCashSteps = { 100, 1000, 10000, 50000, -1 };
+
+        /// The floor safe: pick how much goes in or comes out, product by product and the
+        /// dirty cash, or lock everything up in one tap.
         void OpenSafe()
         {
-            Hud.OpenModal("Floor safe", new Vector2(1000, 600), out var body);
-            int pocket = Stock(), inSafe = 0;
-            foreach (var s in Save.safeStock) inSafe += s;
-            var lines = new System.Text.StringBuilder();
-            lines.Append("Police raids, door knocks and arrests never find what's in the safe.\n\n");
-            lines.Append("ON YOU:  " + pocket + " units  ·  $" + Save.dirty.ToString("N0") + " dirty cash\n");
-            lines.Append("IN THE SAFE:  " + inSafe + " units  ·  $" + Save.safeCash.ToString("N0") + " dirty cash\n");
-            for (int g = 0; g < Goods.Length; g++)
-                if (Save.safeStock[g] > 0) lines.Append("    " + Goods[g].name + " " + Save.safeStock[g] + "\n");
-            var t = Ui.Label("Text", body, lines.ToString(), 24, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(t.rectTransform, 0, 0, 0, 90);
-            var put = Hud.Pill(body, "Lock it all up", Hud.Mint, Hud.Ink, 23, () =>
+            Hud.OpenModal("Floor safe", new Vector2(1340, 720), out var body);
+            const float BodyW = 1272;
+            var head = Ui.Label("Text", body, "Raids, door knocks and arrests never find what's in here.", 23, Hud.Muted, false, TextAnchor.MiddleLeft);
+            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(760, 52));
+            var all = Hud.Pill(body, "Lock it all up", Hud.Mint, Hud.Ink, 21, () =>
             {
                 for (int g = 0; g < Save.safeStock.Length; g++) { Save.safeStock[g] += Save.dealStock[g]; Save.dealStock[g] = 0; }
                 Save.safeCash += Save.dirty; Save.dirty = 0;
-                Sfx("ui_close_002", 0.5f);
-                OpenSafe();
+                SafeChanged(true);
             });
-            Ui.Place((RectTransform)put.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(300, 74));
-            var take = Hud.Pill(body, "Take it all out", new Color(1, 1, 1, 0.14f), Color.white, 23, () =>
+            Ui.Place((RectTransform)all.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-250, 0), new Vector2(240, 52));
+            var none = Hud.Pill(body, "Take it all out", new Color(1, 1, 1, 0.14f), Color.white, 21, () =>
             {
                 for (int g = 0; g < Save.safeStock.Length; g++) { Save.dealStock[g] += Save.safeStock[g]; Save.safeStock[g] = 0; }
                 Save.dirty += Save.safeCash; Save.safeCash = 0;
-                Sfx("ui_open_002", 0.5f);
-                OpenSafe();
+                SafeChanged(false);
             });
-            Ui.Place((RectTransform)take.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(320, 0), new Vector2(300, 74));
-            var close = Hud.Pill(body, "Close", new Color(1, 1, 1, 0.14f), Color.white, 23, Hud.CloseModal);
-            Ui.Place((RectTransform)close.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(180, 74));
+            Ui.Place((RectTransform)none.transform, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(240, 52));
+
+            // How much each tap moves.
+            SafeChips(body, 0, "Product", SafeSteps, Save.safeStep, i => { Save.safeStep = i; OpenSafe(); }, n => n < 0 ? "All" : n.ToString());
+            SafeChips(body, 650, "Cash", SafeCashSteps, Save.safeCashStep, i => { Save.safeCashStep = i; OpenSafe(); }, n => n < 0 ? "All" : n >= 1000 ? "$" + (n / 1000) + "k" : "$" + n);
+
+            int unitStep = SafeSteps[Mathf.Clamp(Save.safeStep, 0, SafeSteps.Length - 1)];
+            int cashStep = SafeCashSteps[Mathf.Clamp(Save.safeCashStep, 0, SafeCashSteps.Length - 1)];
+            float y = -126;
+            // Dirty cash first.
+            SafeRow(body, BodyW, y, "Dirty cash", "#3DDC97", "$" + Save.dirty.ToString("N0"), "$" + Save.safeCash.ToString("N0"),
+                cashStep < 0 ? "All" : "$" + cashStep.ToString("N0"), Save.dirty > 0, Save.safeCash > 0,
+                () => { int n = cashStep < 0 ? Save.dirty : Mathf.Min(cashStep, Save.dirty); Save.dirty -= n; Save.safeCash += n; SafeChanged(true); },
+                () => { int n = cashStep < 0 ? Save.safeCash : Mathf.Min(cashStep, Save.safeCash); Save.safeCash -= n; Save.dirty += n; SafeChanged(false); });
+            y -= 62;
+            int rows = 0;
+            for (int g = 0; g < Goods.Length; g++)
+            {
+                if (Save.dealStock[g] == 0 && Save.safeStock[g] == 0) continue;
+                int k = g;
+                SafeRow(body, BodyW, y, Goods[g].name, Goods[g].color, Save.dealStock[g].ToString("N0"), Save.safeStock[g].ToString("N0"),
+                    unitStep < 0 ? "All" : unitStep.ToString(), Save.dealStock[g] > 0, Save.safeStock[g] > 0,
+                    () => { int n = unitStep < 0 ? Save.dealStock[k] : Mathf.Min(unitStep, Save.dealStock[k]); Save.dealStock[k] -= n; Save.safeStock[k] += n; SafeChanged(true); },
+                    () => { int n = unitStep < 0 ? Save.safeStock[k] : Mathf.Min(unitStep, Save.safeStock[k]); Save.safeStock[k] -= n; Save.dealStock[k] += n; SafeChanged(false); });
+                y -= 62;
+                rows++;
+            }
+            if (rows == 0)
+            {
+                var t = Ui.Label("Empty", body, "No product on you or in the safe.", 22, Hud.Muted, false, TextAnchor.MiddleLeft);
+                Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, y), new Vector2(800, 56));
+            }
+        }
+
+        void SafeChips(RectTransform body, float x, string label, int[] steps, int picked, Action<int> pick, Func<int, string> name)
+        {
+            var l = Ui.Label(label, body, label, 21, Hud.Gold, true, TextAnchor.MiddleLeft);
+            Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, -62), new Vector2(110, 50));
+            for (int i = 0; i < steps.Length; i++)
+            {
+                int k = i;
+                bool on = i == picked;
+                var chip = Hud.Pill(body, name(steps[i]), on ? Hud.Gold : new Color(1, 1, 1, 0.1f), on ? Hud.Ink : Color.white, 20, () => pick(k));
+                Ui.Place((RectTransform)chip.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x + 110 + i * 100, -62), new Vector2(92, 48));
+            }
+        }
+
+        void SafeRow(RectTransform body, float width, float y, string name, string color, string onYou, string inSafe, string step, bool canIn, bool canOut, Action putIn, Action takeOut)
+        {
+            var card = Hud.Card(name, body, new Color(1, 1, 1, 0.06f));
+            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(width, 56));
+            var dot = Ui.Panel("Dot", card.transform, Shapes.Hex(color), true);
+            Ui.Place(dot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(20, 20));
+            var n = Ui.Label("Name", card.transform, name, 23, Color.white, true, TextAnchor.MiddleLeft);
+            Ui.Place(n.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(220, 50));
+            var a = Ui.Label("On you", card.transform, "On you  " + onYou, 21, Hud.Muted, false, TextAnchor.MiddleLeft);
+            Ui.Place(a.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(280, 0), new Vector2(260, 50));
+            var b = Ui.Label("In safe", card.transform, "In safe  " + inSafe, 21, Hud.Muted, false, TextAnchor.MiddleLeft);
+            Ui.Place(b.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(550, 0), new Vector2(260, 50));
+            var put = Hud.Pill(card.transform, "Put in " + step, canIn ? Hud.Mint : new Color(1, 1, 1, 0.06f), canIn ? Hud.Ink : Hud.Muted, 20, () => { if (canIn) putIn(); else Sfx("ui_error_004", 0.4f); });
+            Ui.Place((RectTransform)put.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-216, 0), new Vector2(200, 44));
+            var take = Hud.Pill(card.transform, "Take out " + step, canOut ? new Color(1, 1, 1, 0.16f) : new Color(1, 1, 1, 0.06f), canOut ? Color.white : Hud.Muted, 20, () => { if (canOut) takeOut(); else Sfx("ui_error_004", 0.4f); });
+            Ui.Place((RectTransform)take.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(200, 44));
+        }
+
+        void SafeChanged(bool lockedIn)
+        {
+            Sfx(lockedIn ? "ui_close_002" : "ui_open_002", 0.5f);
+            RefreshSafeLook();
+            OpenSafe();
+        }
+
+        /// Bricks on the pallet: one cash brick per $5,000 and one product brick per 25 units.
+        void RefreshSafeLook()
+        {
+            if (SecretRoom == null) return;
+            int units = 0;
+            foreach (var u in Save.safeStock) units += u;
+            int cash = Save.safeCash <= 0 ? 0 : Mathf.Clamp(Mathf.CeilToInt(Save.safeCash / 5000f), 1, SecretRoom.CashBricks.Count);
+            int prod = units <= 0 ? 0 : Mathf.Clamp(Mathf.CeilToInt(units / 25f), 1, SecretRoom.ProductBricks.Count);
+            for (int i = 0; i < SecretRoom.CashBricks.Count; i++) SecretRoom.CashBricks[i].SetActive(i < cash);
+            for (int i = 0; i < SecretRoom.ProductBricks.Count; i++) SecretRoom.ProductBricks[i].SetActive(i < prod);
         }
 
         void OpenScanner()
@@ -398,31 +584,60 @@ namespace PocketPet
             if (ShopIn != null) yield break;
             if (InCar) ExitCar();
             You.ResetAll();
+            int garageWas = Save.garage;
             Save.minute = 22 * 60;
             Save.dealOn = true; Save.gunRoom = true; ApplyGunRoom();
+            Save.garage = 2; ApplyGarage();
             Save.guns = new List<int> { 0, 2, 3, 4, 5 }; Save.gun = 2; Save.armorKind = 2; Save.armor = 60;
-            Save.dealStock = new[] { 8, 4, 2, 3, 2, 1 }; Save.dirty = 2400;
+            Save.dealStock = new[] { 80, 40, 20, 30, 12, 6 }; Save.dirty = 24000;
+            Save.safeStock = new[] { 120, 0, 60, 0, 40, 0 }; Save.safeCash = 42000;
             // The bookcase.
             You.Place(Home.Bookcase.Stand, 270);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
             Rig.Focus = Home.Bookcase.Stand + Vector3.up; Rig.Yaw = 300; Rig.Pitch = 30; Rig.Distance = 6;
             yield return snap("172-bookcase", 1.5f);
             yield return EnterSecretRoom();
+            Rig.FollowTarget = null;
+            Rig.Focus = SecretRoom.Center; Rig.Yaw = 0; Rig.Pitch = 50; Rig.Distance = 19; Rig.Snap();
             yield return snap("173-secret-room", 2.0f);
-            Rig.Focus = SecretRoom.GunWall.Stand + new Vector3(0, 1.6f, 1); Rig.Yaw = 0; Rig.Pitch = 14; Rig.Distance = 6;
+            Rig.Focus = SecretRoom.GunWall.Stand + new Vector3(0, 1.6f, 1); Rig.Yaw = 0; Rig.Pitch = 14; Rig.Distance = 6; Rig.Snap();
             yield return snap("174-gun-wall", 1.5f);
+            Rig.Focus = SecretRoom.Safe.Stand + new Vector3(1.2f, 0.4f, 1.2f); Rig.Yaw = 330; Rig.Pitch = 34; Rig.Distance = 6; Rig.Snap();
+            yield return snap("175-floor-safe", 1.5f);
             OpenSafe();
-            yield return snap("175-safe", 1.0f);
+            yield return snap("175b-safe-amounts", 1.0f);
             Hud.CloseModal();
+            Rig.Focus = SecretRoom.PlanTable.Stand + new Vector3(-2.5f, 0.6f, 1.5f); Rig.Yaw = 20; Rig.Pitch = 30; Rig.Distance = 8; Rig.Snap();
+            yield return snap("175c-command-desk", 1.2f);
             OpenDoorCam();
             yield return snap("176-door-cam", 1.5f);
             Hud.CloseModal();
             OpenScanner();
             yield return snap("177-scanner", 1.0f);
             Hud.CloseModal();
-            yield return LeaveSecretRoom();
+            // The tunnel, walking through to the vault.
+            You.Place(SecretRoom.TunnelRoomEnd + new Vector3(-9, 0, 0), 270);
+            Rig.Focus = SecretRoom.TunnelRoomEnd + new Vector3(-8, 0.5f, 0); Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 14; Rig.Snap();
+            yield return snap("178-tunnel", 1.5f);
+            Rig.Focus = SecretRoom.TunnelRoomEnd + new Vector3(-1, 0.8f, 0.8f); Rig.Yaw = 35; Rig.Pitch = 26; Rig.Distance = 8; Rig.Snap();
+            yield return snap("178b-round-door", 1.2f);
+            CrossIntoVault();
+            Rig.FollowTarget = null;
+            Rig.Focus = Vault.TunnelDoor.Stand + new Vector3(-1.5f, 0.8f, 0.5f); Rig.Yaw = 340; Rig.Pitch = 28; Rig.Distance = 9; Rig.Snap();
+            yield return snap("179-vault-tunnel-door", 1.5f);
+            ExitVault(Home.GaragePanelStand);
+            // The old shed in daylight: tap it to buy stock, no Vic needed.
+            Save.minute = 10 * 60;
+            You.Place(shedThing.Stand, 180);
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
+            Rig.Focus = VicAt + new Vector3(0, 1, -1); Rig.Yaw = 0; Rig.Pitch = 34; Rig.Distance = 11; Rig.Snap();
+            yield return snap("180-shed-day", 1.5f);
+            OpenThingMenu(shedThing, new Vector2(Screen.width * 0.5f, Screen.height * 0.55f));
+            yield return snap("181-shed-menu", 1.0f);
+            Hud.CloseMenu();
             Save.dealOn = false; Save.gunRoom = false; Save.guns = new List<int>(); Save.gun = -1; Save.armorKind = 0; Save.armor = 0;
-            Save.dealStock = new int[6]; Save.dirty = 0;
+            Save.dealStock = new int[6]; Save.dirty = 0; Save.safeStock = new int[6]; Save.safeCash = 0;
+            Save.garage = garageWas; ApplyTunnel();
         }
     }
 }

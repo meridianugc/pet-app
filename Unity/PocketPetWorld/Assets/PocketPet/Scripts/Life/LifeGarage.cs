@@ -31,6 +31,7 @@ namespace PocketPet
             Home.SetGarage(Mathf.Min(Save.garage, 2));
             foreach (var r in Home.GarageSolids) if (!Car.Solids.Contains(r)) Car.Solids.Add(r);
             var p = Home.GaragePanel;
+            ApplyTunnel();
             if (Save.garage >= 2 && p != null && p.Acts.Count == 0)
             {
                 p.Add(new Act { Name = "Go down to the vault", Minutes = 1, Line = "Going down.", OnDone = l => l.StartCoroutine(l.WalkDown()) });

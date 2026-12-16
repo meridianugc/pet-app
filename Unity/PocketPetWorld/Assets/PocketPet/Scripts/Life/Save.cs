@@ -134,7 +134,8 @@ namespace PocketPet
         // The secret room behind the bookcase.
         public bool gunRoom;
         public int[] safeStock = new int[6];
-        public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1;
+        public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
+        public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
         public bool club, clubSound, clubLights, clubVip, clubBar2;
         public int clubCover = 20, clubDjNight = -1, clubThemeNight = -1, clubThemeDay = -100, clubPaidDay = -1, clubBan = -1;

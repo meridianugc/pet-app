@@ -28,6 +28,7 @@ namespace PocketPet
                 Blocked = s => !s.stash ? "Only from your stash house" : s.wholesaleGood < 0 ? "No orders right now" : s.dealStock[s.wholesaleGood] < s.wholesaleQty ? "Not enough " + Goods[s.wholesaleGood].name.ToLower() + " in stock" : null,
                 OnDone = l => l.ShipWholesale()
             });
+            shedThing.Add(vicThing.Acts[vicThing.Acts.Count - 1]);
             if (Save.stash) StashLook();
             CollegeDoorway();
         }
