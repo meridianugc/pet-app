@@ -235,6 +235,7 @@ namespace PocketPet
             from.x = Mathf.Clamp(from.x, r.xMin + 2, r.xMax - 2); from.z = Mathf.Clamp(from.z, r.yMin + 2, r.yMax - 2);
             int k = rushBuyers.Count + Save.dealSales;
             var a = Avatar.Spawn(Town.transform, Avatar.Bodies[k % 5].model, k % 6, (k * 3) % 8, k % 5 + 1, k % 3, "Buyer");
+            a.Mirror = true;
             a.transform.position = from;
             var col = a.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
             var t = a.gameObject.AddComponent<Thing>();

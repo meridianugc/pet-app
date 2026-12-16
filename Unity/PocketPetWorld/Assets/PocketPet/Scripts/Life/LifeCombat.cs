@@ -468,6 +468,7 @@ namespace PocketPet
         {
             string model = team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Worker_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
             var body = Avatar.Spawn(Town.transform, model, Random.Range(0, 6), Random.Range(0, 8), team == 1 ? 2 : 4, team == 1 ? 0 : 1, team == 1 ? "Officer" : "Viper");
+            body.Mirror = true;
             body.transform.position = at;
             body.transform.rotation = Quaternion.LookRotation(Flat(You.transform.position - at) + Vector3.forward * 1e-4f);
             body.Play("idle", false, true);

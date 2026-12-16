@@ -273,6 +273,7 @@ namespace PocketPet
                 doorPay = doorQty * Mathf.RoundToInt(Goods[doorGood].sell * UnityEngine.Random.Range(1.05f, 1.25f));
             }
             doorBuyer = Avatar.Spawn(Town.transform, Avatar.Bodies[UnityEngine.Random.Range(0, Avatar.Bodies.Length)].model, UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 8), UnityEngine.Random.Range(0, 12), UnityEngine.Random.Range(0, 8), who);
+            doorBuyer.Mirror = true;
             doorBuyer.transform.position = DoorStep + new Vector3(UnityEngine.Random.Range(-0.3f, 0.3f), 0, 0);
             doorBuyer.transform.rotation = Quaternion.Euler(0, UnityEngine.Random.Range(-15f, 15f), 0);   // facing the door
             doorBuyer.Play("idle", false, true);

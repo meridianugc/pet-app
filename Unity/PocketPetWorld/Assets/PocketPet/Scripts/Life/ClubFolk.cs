@@ -21,13 +21,15 @@ namespace PocketPet
         public Vector3? Face;
         /// Off for you: the game turns your body, the dance only moves your limbs.
         public bool TurnBody = true;
+        /// The other person in a hug, hand-hold or cuddle: arms reach for their body.
+        public Groove Partner;
 
         /// The beat everyone moves to, and how hyped the room is (0 to 1).
         public static float Bpm = 124;
         public static float Hype;
         public static float Beat => Time.time * Bpm / 60f;
 
-        Transform hips, torso, head, uaL, uaR, laL, laR;
+        Transform hips, torso, head, uaL, uaR, laL, laR, fistL, fistR, neck;
         Avatar look;
         float seed, yawDrift, actClock, actT = -1, actLen = 1.4f;
         bool found;
@@ -44,7 +46,7 @@ namespace PocketPet
         void Find()
         {
             found = false;
-            hips = torso = head = uaL = uaR = laL = laR = null;
+            hips = torso = head = uaL = uaR = laL = laR = fistL = fistR = neck = null;
             foreach (var b in GetComponentsInChildren<Transform>())
                 switch (b.name)
                 {
@@ -55,6 +57,9 @@ namespace PocketPet
                     case "UpperArm.R": uaR = b; break;
                     case "LowerArm.L": laL = b; break;
                     case "LowerArm.R": laR = b; break;
+                    case "Fist.L": fistL = b; break;
+                    case "Fist.R": fistR = b; break;
+                    case "Neck": neck = b; break;
                 }
             found = hips != null && uaL != null && uaR != null;
         }
@@ -143,36 +148,112 @@ namespace PocketPet
             }
         }
 
-        /// Two people together: a hug, a kiss on the cheek, holding hands, leaning in on the couch.
+        /// Two people together. With a partner in reach the arms are solved with two-bone IK
+        /// so hands really land: wrapped around their back in a hug, palm to palm holding hands,
+        /// an arm around their shoulders on the couch, draped over them in bed.
         void Touch()
         {
             if (Now != touchWas) { touchWas = Now; touchK = 0; }
-            touchK = Mathf.Min(1, touchK + Time.deltaTime * 3.5f);
+            touchK = Mathf.Min(1, touchK + Time.deltaTime * 2.2f);
             float k = Mathf.SmoothStep(0, 1, touchK);
             var up = transform.up; var fwd = transform.forward; var right = transform.right;
+            var p = Partner != null && Partner.isActiveAndEnabled ? Partner : null;
+            if (p != null && (!p.found || p.hips == null)) p.Find();
+            bool reach = p != null && p.found && p.torso != null && fistL != null && fistR != null && (p.transform.position - transform.position).sqrMagnitude < 2.5f * 2.5f;
+            float t = Time.time;
             switch (Now)
             {
                 case Mode.Hug:
-                    Rot(torso, right, 7 * k);
-                    Rot(uaR, right, -72 * k); Rot(uaL, right, -72 * k);
-                    Rot(uaR, up, -32 * k); Rot(uaL, up, 32 * k);
-                    Rot(laR, up, -62 * k); Rot(laL, up, 62 * k);
-                    Rot(head, up, 24 * k);
+                {
+                    // Lean in, head beside theirs, sway together a little.
+                    float sway = Mathf.Sin(t * 1.6f) * 3f * k;
+                    Rot(hips, up, sway);
+                    Rot(torso, right, 9 * k);
+                    Rot(head, up, 28 * k * (Side >= 0 ? 1 : -1));
+                    Rot(head, fwd, -8 * k * (Side >= 0 ? 1 : -1));
+                    Rot(head, right, 6 * k);
+                    if (reach)
+                    {
+                        var pt = p.torso.position; var pf = p.transform.forward; var pr = p.transform.right;
+                        // One arm over the shoulder, one around the waist, hands meeting on their back.
+                        var high = pt + Vector3.up * 0.16f - pf * 0.14f + pr * 0.04f;
+                        var low = pt - Vector3.up * 0.12f - pf * 0.16f - pr * 0.05f;
+                        bool rightHigh = Side >= 0;
+                        Reach(uaR, laR, fistR, rightHigh ? high : low, transform.position - right + up, k);
+                        Reach(uaL, laL, fistL, rightHigh ? low : high, transform.position + right + up, k);
+                    }
+                    else
+                    {
+                        Rot(uaR, right, -72 * k); Rot(uaL, right, -72 * k);
+                        Rot(uaR, up, -32 * k); Rot(uaL, up, 32 * k);
+                        Rot(laR, up, -62 * k); Rot(laL, up, 62 * k);
+                    }
                     break;
+                }
                 case Mode.Kiss:
                     Rot(torso, right, 11 * k);
                     Rot(head, right, 8 * k); Rot(head, up, 22 * k * Side);
-                    Rot(uaR, right, -32 * k); Rot(laR, right, -42 * k);
+                    if (reach) Reach(Side >= 0 ? uaL : uaR, Side >= 0 ? laL : laR, Side >= 0 ? fistL : fistR, p.torso.position + Vector3.up * 0.05f + (transform.position - p.transform.position).normalized * -0.05f + p.transform.right * 0.18f * Side, transform.position - up, k);
+                    else { Rot(uaR, right, -32 * k); Rot(laR, right, -42 * k); }
                     break;
                 case Mode.Hand:
-                    if (Side > 0) { Rot(uaR, fwd, 15 * k); Rot(uaR, right, -10 * k); }
+                {
+                    var ua = Side > 0 ? uaR : uaL; var la = Side > 0 ? laR : laL; var fi = Side > 0 ? fistR : fistL;
+                    if (reach)
+                    {
+                        // Both reach for the point between you, a little forward, at hip height.
+                        var pf2 = Side > 0 ? p.fistL : p.fistR;
+                        var mid = (fi.position + (pf2 != null ? pf2.position : p.transform.position)) / 2;
+                        mid.y = hips.position.y - 0.02f + Mathf.Sin(t * 3.4f) * 0.015f;
+                        mid += fwd * 0.08f;
+                        Reach(ua, la, fi, mid, transform.position - up + fwd * 0.3f, k);
+                        Rot(head, up, 8 * Side * k);
+                    }
+                    else if (Side > 0) { Rot(uaR, fwd, 15 * k); Rot(uaR, right, -10 * k); }
                     else { Rot(uaL, fwd, -15 * k); Rot(uaL, right, -10 * k); }
                     break;
+                }
                 case Mode.Lean:
+                {
+                    // Head on their shoulder, arm around them (couch) or draped over them (bed).
                     Rot(torso, fwd, -11 * k * Side);
-                    Rot(head, fwd, -15 * k * Side);
+                    Rot(head, fwd, -18 * k * Side);
+                    if (reach)
+                    {
+                        var ua = Side > 0 ? uaR : uaL; var la = Side > 0 ? laR : laL; var fi = Side > 0 ? fistR : fistL;
+                        var far = p.torso.position + (p.torso.position - transform.position).normalized * 0.12f + Vector3.up * 0.12f;
+                        Reach(ua, la, fi, far, transform.position + up * 2f, k * 0.9f);
+                    }
                     break;
+                }
             }
+        }
+
+        /// Two-bone IK: turns the upper and lower arm so the fist lands on the target.
+        /// Blended by k so it eases in from the animation.
+        static void Reach(Transform ua, Transform la, Transform fist, Vector3 target, Vector3 pole, float k)
+        {
+            if (ua == null || la == null || fist == null || k <= 0.001f) return;
+            var ua0 = ua.localRotation; var la0 = la.localRotation;
+            Vector3 a = ua.position, b = la.position, c = fist.position;
+            float lab = (b - a).magnitude, lcb = (c - b).magnitude;
+            if (lab < 1e-4f || lcb < 1e-4f) return;
+            float lat = Mathf.Clamp((target - a).magnitude, 0.01f, lab + lcb - 0.002f);
+            float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot((c - a).normalized, (b - a).normalized), -1, 1));
+            float ba_bc_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot((a - b).normalized, (c - b).normalized), -1, 1));
+            float ac_at_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot((c - a).normalized, (target - a).normalized), -1, 1));
+            float ac_ab_1 = Mathf.Acos(Mathf.Clamp((lcb * lcb - lab * lab - lat * lat) / (-2 * lab * lat), -1, 1));
+            float ba_bc_1 = Mathf.Acos(Mathf.Clamp((lat * lat - lab * lab - lcb * lcb) / (-2 * lab * lcb), -1, 1));
+            var axis0 = Vector3.Cross(c - a, b - a);
+            if (axis0.sqrMagnitude < 1e-8f) axis0 = Vector3.Cross(c - a, pole - a);
+            axis0.Normalize();
+            var axis1 = Vector3.Cross(c - a, target - a);
+            var aG = ua.rotation; var bG = la.rotation;
+            ua.localRotation = ua.localRotation * Quaternion.AngleAxis((ac_ab_1 - ac_ab_0) * Mathf.Rad2Deg, Quaternion.Inverse(aG) * axis0);
+            la.localRotation = la.localRotation * Quaternion.AngleAxis((ba_bc_1 - ba_bc_0) * Mathf.Rad2Deg, Quaternion.Inverse(bG) * axis0);
+            if (axis1.sqrMagnitude > 1e-8f) ua.localRotation = ua.localRotation * Quaternion.AngleAxis(ac_at_0 * Mathf.Rad2Deg, Quaternion.Inverse(aG) * axis1.normalized);
+            ua.localRotation = Quaternion.Slerp(ua0, ua.localRotation, k);
+            la.localRotation = Quaternion.Slerp(la0, la.localRotation, k);
         }
 
         float Envelope()
