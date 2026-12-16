@@ -233,6 +233,7 @@ namespace PocketPet.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.meridianugc.pocketpet");
             PlayerSettings.bundleVersion = "2.0.0";
             PlayerSettings.iOS.buildNumber = Arg("-buildNumber") ?? "1";
+            PlayerSettings.iOS.microphoneUsageDescription = "Talk with your partner while you play together.";
             PlayerSettings.iOS.appleDeveloperTeamID = Arg("-teamId") ?? "";
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Icon/AppIcon.png");
             if (icon != null)

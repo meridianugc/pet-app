@@ -233,6 +233,7 @@ namespace PocketPet
             DropMate();
             if (bowling) { bowlCoop = false; bowlMyTurn = true; }
             cookCoop = false;
+            voice.Stop(); voiceAsked = false;
             visiting = false; together = ""; invited = ""; holdHands = false;
             myTouch.Now = Groove.Mode.Off;
             if (openTogether) RefreshTogether();
@@ -937,6 +938,7 @@ namespace PocketPet
                 else { CoopStop(); RefreshTogether(); }
             });
             Ui.Place((RectTransform)leave.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(264, y), new Vector2(252, 64));
+            VoiceRow(page, y - 70);
         }
 
         /// Pop over next to your partner (if they're out in town).
