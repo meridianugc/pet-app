@@ -53,6 +53,7 @@ namespace PocketPet
             float T = HideTunnel;
             entryAt = R(16.9f, 0, 0.9f);
             centerAt = R(9, 0, 7.6f);
+            Dugout(-1.3f, T + HideW + 0.3f, false, true);
 
             // ================= THE TUNNEL =================
             // Only the corridor cells are walkable on this side.
@@ -103,8 +104,8 @@ namespace PocketPet
                 Shapes.Box(root, P(x, 0.012f, TunnelZ - 0.9f), V(0.9f, 0.012f, 0.4f), Shapes.Mat(Shapes.Hex("#2A2D33"), 0.6f), "Grate");
                 for (int k = 0; k < 5; k++) Shapes.Box(root, P(x - 0.36f + k * 0.18f, 0.02f, TunnelZ - 0.9f), V(0.05f, 0.01f, 0.36f), steel, "Grate bar");
             }
-            Town.Sign(P(2.6f, 2.05f, TunnelZ + 1.38f), 180, "◀  CAR VAULT", "#2E3340", 2.2f, 0.45f, root);
-            Town.Sign(P(T - 2.6f, 2.05f, TunnelZ + 1.38f), 180, "ARMORY  ▶", "#5A1F22", 2.2f, 0.45f, root);
+            Town.Sign(P(2.6f, 2.05f, TunnelZ + 1.38f), 180, "‹‹  CAR VAULT", "#2E3340", 2.2f, 0.45f, root);
+            Town.Sign(P(T - 2.6f, 2.05f, TunnelZ + 1.38f), 180, "ARMORY  ››", "#5A1F22", 2.2f, 0.45f, root);
             // The vault end: a steel shutter that stays down until the vault is built.
             TunnelShutter = new GameObject("Tunnel shutter");
             TunnelShutter.transform.SetParent(root, false);
@@ -382,6 +383,24 @@ namespace PocketPet
             var exitGo = Group("Stairs thing", RL(17.0f, 0, 1.0f));
             var ec = exitGo.AddComponent<BoxCollider>(); ec.center = V(0, 1.2f, 2.0f); ec.size = V(1.7f, 2.4f, 4.6f);
             Exit = MakeThing(exitGo, "exit", "Stairs up to the house", RL(16.9f, 0, 0.6f), 0);
+        }
+
+        /// Packed earth around an underground room so it reads as dug into the ground: full
+        /// height behind and at the sides, low in front so the camera can look in.
+        void Dugout(float x0, float x1, bool left, bool right)
+        {
+            var earth = Shapes.Mat(Shapes.Hex("#2A2420"), 0.05f);
+            var top = Shapes.Mat(Shapes.Hex("#3A322B"), 0.05f);
+            const float Far = 30, H = 3.2f;
+            Shapes.Box(root, P((x0 + x1) / 2, H / 2, D + 0.3f + Far / 2), V(x1 - x0, H, Far), earth, "Earth behind");
+            Shapes.Box(root, P((x0 + x1) / 2, 0.15f, -0.2f - Far / 2), V(x1 - x0, 0.3f, Far), top, "Earth in front");
+            if (left) Shapes.Box(root, P(x0 - Far / 2, H / 2, D / 2), V(Far, H, D + 2 * Far), earth, "Earth left");
+            if (right) Shapes.Box(root, P(x1 + Far / 2, H / 2, D / 2), V(Far, H, D + 2 * Far), earth, "Earth right");
+            for (int i = 0; i < 16; i++)
+            {
+                float x = Mathf.Lerp(x0, x1, (i * 0.37f) % 1), z = D + 1.5f + (i * 29 % 11);
+                Shapes.Ball(root, P(x, H, z), 0.6f + (i * 7 % 5) * 0.15f, Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#3A332D" : "#463E36"), 0.1f), "Rock");
+            }
         }
 
         /// The vault's side of the tunnel: the right wall opens onto it at the same line.

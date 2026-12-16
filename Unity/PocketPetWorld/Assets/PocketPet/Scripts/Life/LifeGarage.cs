@@ -15,13 +15,17 @@ namespace PocketPet
         public static readonly int[] GaragePrice = { 0, 8000, 40000 };
         const float ShaftDepth = 3.4f;
         Workplace Vault;
+        const float VaultX = 960;
         bool liftBusy;
         float garageDoorOpen;
         Image curtain;
 
         void SetUpGarage()
         {
-            Vault = Workplace.Build(transform, "vault", new Vector3(580, 0, 30));
+            // Out past the east edge of the world, clear of downtown (it used to sit under the
+            // Skyline Arena's streets). The hideout's tunnel starts at its east wall.
+            Vault = Workplace.Build(transform, "vault", new Vector3(VaultX, 0, 30));
+            if (Save.carBelow && MyCar != null) { MyCar.transform.SetPositionAndRotation(Vault.VaultSpot, Quaternion.identity); MyCar.Stop(); }
             Vault.Exit.Add(new Act { Name = "Take the stairs up", Minutes = 1, OnDone = l => l.LeaveVault() });
             if (Save.garage > 0) ApplyGarage();
         }

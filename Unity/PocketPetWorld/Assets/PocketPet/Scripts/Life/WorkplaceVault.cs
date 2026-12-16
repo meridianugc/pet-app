@@ -43,6 +43,7 @@ namespace PocketPet
             }
             Town.Sign(P(5.4f, 2.3f, D - 0.03f), 180, "THE VAULT", "#5CE1E6", 3.2f, 0.62f, root);
             VaultTunnelDoor(concrete, steel);
+            Dugout(-0.3f, W + 0.3f, true, false);
 
             // ----- The car elevator -----
             Shapes.Box(root, P(4.2f, 0.006f, 6.2f), V(3.1f, 0.01f, 5.5f), dark, "Shaft");
