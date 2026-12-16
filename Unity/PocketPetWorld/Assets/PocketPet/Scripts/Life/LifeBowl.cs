@@ -157,6 +157,7 @@ namespace PocketPet
             You.Place(l.Spot.Stand + (coop && !myTurnFirst ? new Vector3(0.9f, 0, -0.6f) : Vector3.zero), 0);
             BowlCamera(false);
             ShowBowlBoard();
+            Hud.SetGameUi(true);
             StartCoroutine(BowlLoop());
         }
 
@@ -166,6 +167,7 @@ namespace PocketPet
             bowling = false;
             if (tell && bowlCoop) link?.Send("B|q", true);
             MiniClose();
+            Hud.SetGameUi(false);
             if (bowlBoard != null) Destroy(bowlBoard.gameObject);
             bowlBoard = null;
             if (ShopIn == Bowl) { Rig.Bounds = Bowl.Bounds; Rig.Focus = Bowl.Center; Rig.Yaw = 0; Rig.Pitch = 44; Rig.Distance = 22; }
@@ -433,7 +435,7 @@ namespace PocketPet
             {
                 cookStove = stove;
                 You.Place(stove.Stand, stove.Face);
-                Cam(stove.Stand + Vector3.up * 0.8f, stove.Face + 180, 32, 5.5f);
+                Cam(stove.Stand + Vector3.up * 0.8f, stove.Face, 40, 4.5f);
                 StartCoroutine(MiniMash("Step 3 of 5 · Chop the garlic", "Tap fast to chop", 6f, 16, v => { }));
                 yield return snap("251-cooking-steps", 1.5f);
                 miniTaps = 99;

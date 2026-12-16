@@ -83,7 +83,7 @@ namespace PocketPet
             You.Place(stove.Stand + (coop && side == 1 ? stove.transform.right * 0.8f : Vector3.zero), stove.Face);
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = null;
-            Rig.Focus = stove.Stand + Vector3.up * 0.8f; Rig.Yaw = stove.Face + 180; Rig.Pitch = 32; Rig.Distance = 5.5f;
+            Rig.Focus = stove.Stand + Vector3.up * 0.8f; Rig.Yaw = stove.Face; Rig.Pitch = 40; Rig.Distance = 4.5f;
             StartCoroutine(CookLoop());
         }
 

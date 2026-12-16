@@ -31,7 +31,6 @@ namespace PocketPet
             foreach (var x in new[] { 7f, 11f })
                 Shapes.Box(root, P(x, 1.3f, 9.5f), V(0.12f, 2.6f, 5f), plaster, "Partition");
             // Exposed ceiling beams.
-            for (float x = 1.5f; x < 18; x += 3) Shapes.Box(root, P(x, 2.85f, 6), V(0.2f, 0.22f, 12), beam, "Beam");
 
             // ----- Living room: fireplace, sofa, reading nook -----
             Rug(V(3.5f, 0.012f, 3.4f), V(4.0f, 0.01f, 3.0f), "#D9C2A8");

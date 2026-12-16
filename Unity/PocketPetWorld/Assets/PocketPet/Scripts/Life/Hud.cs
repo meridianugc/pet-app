@@ -173,6 +173,14 @@ namespace PocketPet
             walkUi.gameObject.SetActive(!on);
         }
 
+        /// Hides the needs card and walking controls while a hands-on game is up.
+        public void SetGameUi(bool on)
+        {
+            if (DrivingUi) return;
+            needsPanel.gameObject.SetActive(!on);
+            walkUi.gameObject.SetActive(!on);
+        }
+
         void BuildAll()
         {
             safe = SafeArea(Root);
