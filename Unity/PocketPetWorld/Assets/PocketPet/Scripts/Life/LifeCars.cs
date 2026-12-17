@@ -47,6 +47,7 @@ namespace PocketPet
         /// Real paint: a copy of the kit's color atlas with the body color swapped out.
         public static void Repaint(GameObject car, string kit, Color paint)
         {
+            if (BlenderCar.Is(kit)) { BlenderCar.SetPaint(car, paint); return; }
             if (!PaintColumn.TryGetValue(kit, out int col)) col = 6;
             foreach (var r in car.GetComponentsInChildren<Renderer>())
             {
@@ -97,8 +98,11 @@ namespace PocketPet
             if (!string.IsNullOrEmpty(Save.carGlow))
             {
                 var col = Shapes.Hex(Save.carGlow);
-                var g = Shapes.Box(c.transform, new Vector3(0, 0.06f, 0), new Vector3(c.Width * 0.82f, 0.02f, c.Length * 0.8f), Shapes.Glow(col), "Glow");
-                g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (!BlenderCar.Is(c.Spec.Kit))   // Blender cars light their own modeled neon tubes
+                {
+                    var g = Shapes.Box(c.transform, new Vector3(0, 0.06f, 0), new Vector3(c.Width * 0.82f, 0.02f, c.Length * 0.8f), Shapes.Glow(col), "Glow");
+                    g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
                 var l = new GameObject("Glow light").AddComponent<Light>();
                 l.transform.SetParent(c.transform, false);
                 l.transform.localPosition = new Vector3(0, 0.25f, 0);

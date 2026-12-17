@@ -144,6 +144,8 @@ namespace PocketPet
         {
             EnsureKit();
             var old = c.transform.Find("Body kit"); if (old != null) Destroy(old.gameObject);
+            bool own = BlenderCar.Is(c.Spec.Kit);
+            if (own) BlenderCar.ApplyKit(c, Save.kit, Save.carGlow);   // its own modeled lip, skirts, wings, diffuser, neon
             bool any = false; foreach (var v in Save.kit) if (v > 0) any = true;
             if (!any) return;
             var root = new GameObject("Body kit").transform;
@@ -175,8 +177,8 @@ namespace PocketPet
 
             // Front: a splitter lip under the bumper, then a race bumper with an intake and canards.
             int fr = Save.kit[0];
-            if (fr >= 1) Box(new Vector3(0, y0 + 0.03f, front - 0.08f), new Vector3(frontW * 1.95f, 0.035f, 0.3f), carbon, "Splitter", 0.012f);
-            if (fr == 2)
+            if (fr >= 1 && !own) Box(new Vector3(0, y0 + 0.03f, front - 0.08f), new Vector3(frontW * 1.95f, 0.035f, 0.3f), carbon, "Splitter", 0.012f);
+            if (fr == 2 && !own)
             {
                 float bh = Mathf.Min(0.24f, (noseTop - y0) * 0.45f);
                 Box(new Vector3(0, y0 + 0.05f + bh / 2, front - 0.03f), new Vector3(frontW * 1.98f, bh, 0.1f), kit, "Bumper", 0.04f);
@@ -192,7 +194,7 @@ namespace PocketPet
             float wf = sh.wheels.Count > 0 ? -999 : front - L * 0.2f, wr = sh.wheels.Count > 0 ? 999 : back + L * 0.2f;
             foreach (var wh in sh.wheels) { wf = Mathf.Max(wf, wh.z); wr = Mathf.Min(wr, wh.z); }
             float gap = sh.wheelR + 0.06f, skirtLen = Mathf.Max(0.4f, (wf - gap) - (wr + gap)), skirtZ = ((wf - gap) + (wr + gap)) / 2;
-            if (sk >= 1)
+            if (sk >= 1 && !own)
                 foreach (var sx in new[] { -1f, 1f })
                 {
                     float x = sh.Side(skirtZ) + (sk == 2 ? 0.035f : 0.02f);
@@ -234,8 +236,8 @@ namespace PocketPet
             // Spoiler on the trunk lid (or the roof's trailing edge on hatchbacks and wagons).
             int sp = Save.kit[4];
             float deckZ = back + 0.18f, deck = sh.Top(deckZ);
-            if (sp == 1) { var d = Box(new Vector3(0, deck + 0.025f, back + 0.06f), new Vector3(backW * 1.7f, 0.04f, 0.16f), kit, "Ducktail", 0.015f); d.transform.localRotation = Quaternion.Euler(-14, 0, 0); }
-            if (sp >= 2)
+            if (sp == 1 && !own) { var d = Box(new Vector3(0, deck + 0.025f, back + 0.06f), new Vector3(backW * 1.7f, 0.04f, 0.16f), kit, "Ducktail", 0.015f); d.transform.localRotation = Quaternion.Euler(-14, 0, 0); }
+            if (sp >= 2 && !own)
             {
                 float wh = sp == 2 ? 0.2f : sp == 3 ? 0.32f : 0.4f, ww = sp == 4 ? backW * 2.05f : backW * 1.8f, wd = sp == 4 ? 0.42f : 0.32f;
                 float wz = back + 0.2f;
@@ -263,7 +265,7 @@ namespace PocketPet
             if (ex == 4) foreach (var sx in new[] { -1f, 1f }) { var pz = Shapes.Cylinder(root, new Vector3(sx * (sh.Side(skirtZ) + 0.07f), y0 + 0.07f, skirtZ), new Vector3(0.06f, skirtLen * 0.42f, 0.06f), chrome, "Side pipe"); pz.transform.localRotation = Quaternion.Euler(90, 0, 0); }
             // Rear diffuser with fins.
             int re = Save.kit[6];
-            if (re >= 1)
+            if (re >= 1 && !own)
             {
                 Box(new Vector3(0, y0 + 0.02f, back + 0.08f), new Vector3(backW * 1.6f, 0.035f, 0.26f), carbon, "Diffuser", 0.01f);
                 for (int f = -2; f <= 2; f++) Box(new Vector3(f * backW * 0.28f, y0 + 0.06f, back + 0.04f), new Vector3(0.018f, 0.08f, 0.22f), carbon, "Fin", 0.004f);
@@ -366,6 +368,46 @@ namespace PocketPet
             yield return snap("235-tipsy", 1.5f);
             Save.buzz = 0; CameraRig.Woozy = 0;
             yield return CapyShots(snap);
+        }
+
+        // Screenshots: the Blender-modeled Kaze R-Spec GT on its dealer stall, then kitted out in the bay, day and night.
+        System.Collections.IEnumerator TunerShots(Func<string, float, System.Collections.IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.minute = 13 * 60;
+            int idx = Array.FindIndex(Car.Lineup, m => BlenderCar.Is(m.Kit));
+            if (idx >= 0 && idx < Town.Showroom.Count)
+            {
+                var st = Town.Showroom[idx].position;
+                Cam(st + new Vector3(0, 0.6f, 0), 225, 12, 7.5f);
+                yield return snap("320-tuner-dealer", 2.5f);
+                Cam(st + new Vector3(0, 0.6f, 0), 45, 10, 7f);
+                yield return snap("321-tuner-dealer-rear", 1.5f);
+            }
+            Save.money = 90000;
+            SaveCar();
+            UnblockCar();
+            if (idx >= 0) Save.car = idx;
+            Save.carClaimed = true;
+            Save.carPaint = ""; Save.carGlow = "#2F7BFF"; Save.nitrous = 1;
+            Save.kit = new[] { 1, 1, 0, 0, 2, 0, 1, 0, 0, 0 }; Save.kitFinish = 0;
+            RebuildCar();
+            MyCar.transform.SetPositionAndRotation(BayAt, Quaternion.Euler(0, 180, 0));
+            MyCar.Stop();
+            You.Place(bayThing.Stand, 270);
+            Cam(BayAt + new Vector3(0, 0.5f, 0), 140, 12, 7f);
+            yield return snap("322-tuner-kit-front", 2f);
+            Cam(BayAt + new Vector3(0, 0.5f, 0), 35, 10, 6.5f);
+            yield return snap("323-tuner-kit-rear", 1.5f);
+            Cam(BayAt + new Vector3(0, 0.45f, 0), 95, 4, 6f);
+            yield return snap("324-tuner-side", 1.5f);
+            Save.minute = 22 * 60;
+            MyCar.SetLights(true);
+            Cam(BayAt + new Vector3(0, 0.4f, 0), 160, 8, 6.5f);
+            yield return snap("325-tuner-night", 2.5f);
         }
     }
 }

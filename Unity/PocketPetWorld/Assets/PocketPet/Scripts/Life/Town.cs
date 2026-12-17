@@ -608,6 +608,17 @@ namespace PocketPet
                 Showroom.Add(spot);
                 Shapes.Box(g, V(121.4f, 0.03f, z + 2.8f), V(5f, 0.01f, 0.12f), White, "Stall");
             }
+            // Featured stall at the corner of the lot: a dark platform with a blue edge.
+            {
+                var spot = new GameObject("Stall 12").transform;
+                spot.SetParent(g, false);
+                spot.position = V(125.2f, 0.06f, -58.7f);
+                spot.rotation = Quaternion.Euler(0, 270, 0);
+                Showroom.Add(spot);
+                Shapes.RoundedBox(g, V(125.2f, 0.03f, -58.7f), V(6.2f, 0.06f, 2.5f), Shapes.Mat(Shapes.Hex("#15171C"), 0.7f), "Feature deck", false, 0.03f);
+                Shapes.Box(g, V(125.2f, 0.065f, -57.45f), V(6.2f, 0.012f, 0.05f), Shapes.Glow(Shapes.Hex("#2F7BFF")), "Feature edge");
+                Shapes.Box(g, V(125.2f, 0.065f, -59.95f), V(6.2f, 0.012f, 0.05f), Shapes.Glow(Shapes.Hex("#2F7BFF")), "Feature edge");
+            }
         }
 
         // ---------- Street lamps ----------
