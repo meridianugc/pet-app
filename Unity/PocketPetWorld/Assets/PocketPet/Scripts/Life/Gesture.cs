@@ -10,7 +10,7 @@ namespace PocketPet
     [DefaultExecutionOrder(60)]
     public class Gesture : MonoBehaviour
     {
-        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe }
+        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim }
 
         public Kind Now { get; private set; }
         /// Where the hands go (a keyboard, a counter, a door, the other person's hand). Null = in front of you.
@@ -260,6 +260,55 @@ namespace PocketPet
                         var c = At ?? chest + fwd * 0.4f;
                         float s = Mathf.Repeat(t * 0.8f, 1f);
                         Reach(uaR, laR, fistR, c + up * (0.08f - s * 0.16f), chest + right * 0.5f - up * 0.6f, w);
+                        break;
+                    }
+                    case Kind.Salute:
+                    {
+                        // Right hand snapped up to the brow, elbow out; left arm straight at the side.
+                        var brow = (head != null ? head.position : chest + up * 0.3f) + fwd * 0.1f + right * 0.07f + up * 0.05f;
+                        Reach(uaR, laR, fistR, brow, chest + right * 0.7f + up * 0.05f, w);
+                        Reach(uaL, laL, fistL, chest - up * 0.62f - right * 0.23f + fwd * 0.02f, chest - right * 0.5f - fwd * 0.3f, w);
+                        Look(-4, 0, w);
+                        break;
+                    }
+                    case Kind.Attention:
+                    {
+                        // Standing straight, arms locked at the sides, chin up.
+                        Two(chest - up * 0.62f - right * 0.23f + fwd * 0.02f, chest - up * 0.62f + right * 0.23f + fwd * 0.02f, w);
+                        Look(-4, 0, w);
+                        break;
+                    }
+                    case Kind.Rest:
+                    {
+                        // Parade rest: hands clasped at the small of the back.
+                        var back = chest - up * 0.42f - fwd * 0.17f;
+                        Reach(uaL, laL, fistL, back - right * 0.04f, chest - right * 0.5f - fwd * 0.5f, w);
+                        Reach(uaR, laR, fistR, back + right * 0.04f, chest + right * 0.5f - fwd * 0.5f, w);
+                        break;
+                    }
+                    case Kind.Jacks:
+                    {
+                        // Jumping jacks: arms swing from the sides to over the head.
+                        float s = 0.5f - 0.5f * Mathf.Cos(t * 7f);
+                        Vector3 L(float side) => Vector3.Lerp(chest - up * 0.6f + right * 0.26f * side, chest + up * 0.62f + right * 0.16f * side, s);
+                        Two(L(-1), L(1), w);
+                        break;
+                    }
+                    case Kind.Pushup:
+                    {
+                        // Palms flat on the ground under the shoulders.
+                        float ground = transform.position.y + 0.04f;
+                        var under = new Vector3(chest.x, ground, chest.z) + fwd * 0.05f;
+                        Reach(uaL, laL, fistL, under - right * 0.22f, chest - right * 0.6f + up * 0.3f, w);
+                        Reach(uaR, laR, fistR, under + right * 0.22f, chest + right * 0.6f + up * 0.3f, w);
+                        break;
+                    }
+                    case Kind.Aim:
+                    {
+                        // A rifle up at the shoulder: trigger hand by the cheek, the other out on the handguard.
+                        Reach(uaR, laR, fistR, chest + fwd * 0.2f + right * 0.11f + up * 0.02f, chest + right * 0.6f - up * 0.4f, w);
+                        Reach(uaL, laL, fistL, chest + fwd * 0.52f + right * 0.03f + up * 0.04f, chest - right * 0.5f - up * 0.6f, w);
+                        Look(-3, 0, w);
                         break;
                     }
                 }

@@ -43,6 +43,7 @@ namespace PocketPet
             if (id == "bowl") { w.W = BowlW; w.D = BowlD; }
             if (id == "gunroom") { w.W = HideTunnel + HideW; w.D = HideD; }
             if (id == "tower") { w.W = TowerW; w.D = TowerD; }
+            if (id == "army") { w.W = CampW; w.D = CampD; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
@@ -61,6 +62,7 @@ namespace PocketPet
                 case "cottage": w.CottageInside(); break;
                 case "bowl": w.Bowling(); break;
                 case "tower": w.TowerBase(); break;
+                case "army": w.Camp(); break;
             }
             return w;
         }
@@ -234,7 +236,7 @@ namespace PocketPet
             for (int z = z0; z < z1; z++) if (System.Array.IndexOf(gaps, z) < 0) Grid.SetWall(new Vector2Int((int)O.x + x - 1, (int)O.z + z), new Vector2Int((int)O.x + x, (int)O.z + z), true);
         }
 
-        public void Daylight(float dark) { if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
+        public void Daylight(float dark) { if (Id == "army") CampDaylight(dark); if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
 
         // ---------- Hearth Kitchen ----------
 

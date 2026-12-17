@@ -20,6 +20,7 @@ namespace PocketPet
             ["medical"] = (new[] { "patient1", "patient2", "lab1" }, new[] { "chart1", "supply1", "lab2", "chart2" }, new[] { (2, "rounds1") }),
             ["police"] = (new[] { "call1", "file1", "visitor1" }, new[] { "patrol1", "fitness1", "call2", "file2" }, new[] { (3, "case1"), (5, "patrol2") }),
             ["pharmacy"] = (new[] { "fill1", "fill2", "script1" }, new[] { "counsel1", "stock1", "fill3", "script2" }, new[] { (2, "counsel2") }),
+            ["army"] = (new[] { "formation1", "orders1", "train1" }, new[] { "pt1", "range1", "course1", "bunk1", "guard1" }, new[] { (4, "lead1") }),
         };
 
         void NewJobTasks()
@@ -76,14 +77,17 @@ namespace PocketPet
         void SetUpJobs()
         {
             int i = 1;
+            Thing armyDoor = null;
             foreach (var c in Careers.All)
             {
                 if (c.Id == "business") continue;
-                var w = Workplace.Build(transform, c.Id, new Vector3(400, 0, 30 * i++));
+                var w = Workplace.Build(transform, c.Id, c.Id == "army" ? new Vector3(4000, 0, 200) : new Vector3(400, 0, 30 * i++));
                 Jobs[c.Id] = w;
-                WorkDoor(c);
+                var d = WorkDoor(c);
+                if (c.Id == "army") armyDoor = d;
                 Common(w, c);
             }
+            SetUpArmy(Jobs["army"], armyDoor);
             Kitchen(Jobs["chef"]);
             Garage(Jobs["mechanic"]);
             Clinic(Jobs["medical"]);
@@ -91,7 +95,7 @@ namespace PocketPet
             PharmacyJob(Jobs["pharmacy"]);
         }
 
-        void WorkDoor(Careers.Career c)
+        Thing WorkDoor(Careers.Career c)
         {
             bool north = c.DoorFace == 0;
             var door = new GameObject(c.Short + " door");
@@ -113,7 +117,8 @@ namespace PocketPet
             string id = c.Id;
             t.Add(new Act { Name = "Go to work", Minutes = 1, Blocked = s => WorkBlockedAt(id, s), OnDone = l => l.EnterOffice() });
             t.Add(new Act { Name = "Ask about jobs", Minutes = 0, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
-            Town.Pins.Add((new Vector2(c.DoorX, north ? -50.5f : -73.5f), Shapes.Hex(c.Color), c.Short));
+            Town.Pins.Add((new Vector2(c.DoorX, north ? -50.5f : -73.5f), Shapes.Hex(c.Color), c.Id == "army" ? "Army Recruiting" : c.Short));
+            return t;
         }
 
         /// What every workplace has: the boss, coworkers, staff corner and the way out.
