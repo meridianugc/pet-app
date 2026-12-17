@@ -36,6 +36,8 @@ namespace PocketPet
             new Model { Brand = "Hammer", Name = "V8 GT", Kit = "rgs-muscle-2", Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
             new Model { Brand = "Torro", Name = "Trail", Kit = "rgs-pickup", Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
             new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
+            // Modeled in Blender: a late-90s twin-turbo coupe, silver with blue stripes.
+            new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Price = 58000, TopSpeed = 35, Accel = 11.5f, Grip = 1.08f, Paint = "#B9BEC6" },
         };
 
         public Model Spec;
@@ -55,6 +57,7 @@ namespace PocketPet
         readonly List<Renderer> lamps = new List<Renderer>();
         readonly Dictionary<Transform, Quaternion> wheelBase = new Dictionary<Transform, Quaternion>();
         public bool Ai;                    // moved by a traffic driver, not by physics
+        bool ownLamps;                     // the model has its own HeadLamps / BrakeLights
         float aiYaw;
         Material brakeOff, brakeOn;
         AudioSource engine, horn;
@@ -94,6 +97,22 @@ namespace PocketPet
                         if (t.name.ToLowerInvariant().Contains("front")) { fz += c.Body.InverseTransformPoint(t.position).z - Catalog.LocalBounds(c.Body, m.transform).center.z; nf++; }
                     if (nf > 0 && fz < 0) m.transform.RotateAround(Catalog.LocalBounds(c.Body, m.transform).center, Vector3.up, 180);
                 }
+                bool own = BlenderCar.Is(kit ?? spec.Kit);
+                if (own)
+                {
+                    // Blender cars: real materials, bolt-on parts hidden until bought. They face +Z;
+                    // if the front wheels ever land at the back, turn the model around.
+                    BlenderCar.Dress(m, Shapes.Hex(spec.Paint));
+                    var fl = BlenderCar.Part(m.transform, "Wheel_FL");
+                    if (fl != null && m.transform.InverseTransformPoint(fl.position).z < 0)
+                    {
+                        pivot = new GameObject("Pivot").transform;
+                        pivot.SetParent(c.Body, false);
+                        m.transform.SetParent(pivot, false);
+                        m.transform.localRotation = Quaternion.Euler(0, 180, 0);
+                    }
+                    c.ownLamps = true;
+                }
                 Catalog.Fit(c.Body, pivot, new Vector3(width, 0, 20f), true);
                 var b = Catalog.LocalBounds(c.Body, pivot);
                 c.Length = b.size.z; c.Width = b.size.x;
@@ -130,14 +149,23 @@ namespace PocketPet
                 l.enabled = false;
                 c.heads.Add(l);
             }
-            foreach (var side in new[] { -0.62f, 0.62f })
+            if (c.ownLamps)
+            {
+                // The model brings its own lamp lenses.
+                var hl = BlenderCar.Part(c.Body, "HeadLamps"); if (hl != null && hl.GetComponent<Renderer>() != null) c.lamps.Add(hl.GetComponent<Renderer>());
+            }
+            else foreach (var side in new[] { -0.62f, 0.62f })
             {
                 var r = Shapes.RoundedBox(go.transform, new Vector3(side, 0.72f, c.Length / 2 - 0.02f), new Vector3(0.34f, 0.14f, 0.06f), Shapes.Mat(Shapes.Hex("#E8E6DA"), 0.9f), "Headlamp", false, 0.03f).GetComponent<Renderer>();
                 c.lamps.Add(r);
             }
             c.brakeOff = Shapes.Mat(Shapes.Hex("#5A1414"), 0.6f);
             c.brakeOn = Shapes.Glow(Shapes.Hex("#FF2A2A"));
-            foreach (var side in new[] { -0.7f, 0.7f })
+            if (c.ownLamps)
+            {
+                var bl = BlenderCar.Part(c.Body, "BrakeLights"); if (bl != null && bl.GetComponent<Renderer>() != null) { c.brakeLights.Add(bl.GetComponent<Renderer>()); bl.GetComponent<Renderer>().sharedMaterial = c.brakeOff; }
+            }
+            else foreach (var side in new[] { -0.7f, 0.7f })
             {
                 var r = Shapes.RoundedBox(go.transform, new Vector3(side, 0.78f, -c.Length / 2 + 0.02f), new Vector3(0.32f, 0.12f, 0.05f), c.brakeOff, "Brake light", false, 0.02f).GetComponent<Renderer>();
                 c.brakeLights.Add(r);
