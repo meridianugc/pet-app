@@ -44,7 +44,7 @@ namespace PocketPet
             if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
-        public async void Host()
+        public async void Host(string worldName = "Pocket Life together")
         {
             Dispose();
             IsHost = true; Now = State.Starting; Error = ""; Code = "";
@@ -55,8 +55,8 @@ namespace PocketPet
                 // A private lobby carries the relay code; its code is what your partner types.
                 try
                 {
-                    var opts = new CreateLobbyOptions { IsPrivate = true, Data = new Dictionary<string, DataObject> { { "relay", new DataObject(DataObject.VisibilityOptions.Member, relayCode) } } };
-                    var lobby = await LobbyService.Instance.CreateLobbyAsync("Pocket Life together", 2, opts);
+                    var opts = new CreateLobbyOptions { IsPrivate = false, Data = new Dictionary<string, DataObject> { { "relay", new DataObject(DataObject.VisibilityOptions.Member, relayCode) } } };
+                    var lobby = await LobbyService.Instance.CreateLobbyAsync(string.IsNullOrEmpty(worldName) ? "Pocket Life together" : worldName, 2, opts);
                     LobbyId = lobby.Id;
                     Code = lobby.LobbyCode;
                     heartbeatAt = Time.realtimeSinceStartup + 12;
@@ -105,6 +105,34 @@ namespace PocketPet
                 }
                 catch (Exception le) { Debug.LogWarning("[PocketPet] Not a lobby code, trying it as a relay code: " + le.Message); LobbyId = ""; }
                 await JoinRelay(relay);
+                Now = State.Waiting;
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        /// Open worlds you can join right now (someone hosting, a spot free).
+        public static async Task<List<(string id, string name)>> FindWorlds()
+        {
+            await SignIn();
+            var opts = new QueryLobbiesOptions { Count = 25, Filters = new List<QueryFilter> { new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, "0", QueryFilter.OpOptions.GT) } };
+            var res = await LobbyService.Instance.QueryLobbiesAsync(opts);
+            var list = new List<(string, string)>();
+            if (res?.Results != null) foreach (var l in res.Results) list.Add((l.Id, l.Name));
+            return list;
+        }
+
+        /// Join a world picked from the list.
+        public async void JoinWorld(string lobbyId, string name)
+        {
+            Dispose();
+            IsHost = false; Now = State.Starting; Error = ""; Code = name;
+            try
+            {
+                await SignIn();
+                var lobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId);
+                LobbyId = lobby.Id;
+                if (lobby.Data == null || !lobby.Data.TryGetValue("relay", out var d)) throw new Exception("not found");
+                await JoinRelay(d.Value);
                 Now = State.Waiting;
             }
             catch (Exception e) { Fail(e); }
