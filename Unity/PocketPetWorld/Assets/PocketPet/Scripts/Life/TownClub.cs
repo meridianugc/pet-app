@@ -100,7 +100,7 @@ namespace PocketPet
                 Map.Add((lot, MapLot, 2));
                 for (float x = lot.xMin + 2.6f; x < lot.xMax - 1; x += 2.8f)
                     Shapes.Box(parent, V(x, 0.045f, lot.center.y), V(0.12f, 0.01f, lot.height - 3), White, "Bay");
-                string[] cars = { "sedan-sports", "suv-luxury", "hatchback-sports", "race" };
+                string[] cars = { "bl-sprint", "bl-luxe", "bl-tuner-r", "bl-comet" };
                 for (int i = 0; i < 4; i++)
                     Catalog.Spawn(parent, new[] { cars[i], "sedan" }, V(lot.xMin + 4.0f + i * 8.4f, 0, lot.center.y), i % 2 == 0 ? 0 : 180, V(2.0f, 0, 4.3f), true, "Parked car");
             }

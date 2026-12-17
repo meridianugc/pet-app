@@ -36,7 +36,8 @@ namespace PocketPet
         public bool Paused;
         public int Count => drivers.Count;
 
-        static readonly string[] Kits = { "sedan", "taxi", "suv", "van", "hatchback-sports", "sedan-sports", "suv-luxury", "police", "delivery", "truck", "sedan", "suv", "taxi", "hatchback-sports" };
+        static readonly string[] Kits = { "bl-wagon", "taxi", "bl-suv", "van", "bl-hatch", "bl-sprint", "bl-luxe", "police", "delivery", "bl-hauler", "bl-wagon", "bl-suv", "taxi", "bl-hatch", "bl-v8", "bl-trail" };
+        static readonly string[] TrafficPaints = { "#8A9BB0", "#B8A88E", "#2F4F6F", "#D9443A", "#E8E4DC", "#1E1E24", "#3E6E4C", "#C8CBD0", "#6B3A5A", "#D98A3A" };
 
         public static Traffic Build(Transform parent, Town town, int cars = 14, int people = 14)
         {
@@ -121,8 +122,8 @@ namespace PocketPet
                 if (drivers.Exists(o => (o.Car.transform.position - p).magnitude < 9)) continue;
                 if ((p - new Vector3(16.6f, 0, -12)).magnitude < 10) continue;   // keep the end of our driveway clear
                 string kit = Kits[i % Kits.Length];
-                var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = "#8A9BB0" };
-                d.Car = Car.Spawn(transform, spec, p, Quaternion.LookRotation(d.Dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" ? 2.3f : 2.1f);
+                var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = TrafficPaints[i % TrafficPaints.Length] };
+                d.Car = Car.Spawn(transform, spec, p, Quaternion.LookRotation(d.Dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
                 d.Car.Ai = true;
                 d.Cruise = 9.5f + (float)rng.NextDouble() * 2.5f;
                 d.Speed = d.Cruise * 0.6f;

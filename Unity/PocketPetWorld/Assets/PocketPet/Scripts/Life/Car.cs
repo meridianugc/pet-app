@@ -23,18 +23,18 @@ namespace PocketPet
         /// Made-up brands only.
         public static readonly Model[] Lineup =
         {
-            new Model { Brand = "Brook", Name = "Wagon", Kit = "sedan", Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
-            new Model { Brand = "Vela", Name = "Hatch GT", Kit = "hatchback-sports", Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A" },
-            new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "suv", Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F" },
-            new Model { Brand = "Arden", Name = "Luxe", Kit = "suv-luxury", Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
-            new Model { Brand = "Torro", Name = "Hauler", Kit = "truck", Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
-            new Model { Brand = "Solis", Name = "Comet", Kit = "race", Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
+            new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
+            new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A" },
+            new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "bl-suv", Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F" },
+            new Model { Brand = "Arden", Name = "Luxe", Kit = "bl-luxe", Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
+            new Model { Brand = "Torro", Name = "Hauler", Kit = "bl-hauler", Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
+            new Model { Brand = "Solis", Name = "Comet", Kit = "bl-comet", Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
             // Added with the dunes: sports cars, muscle, a trail truck and a side-by-side.
-            new Model { Brand = "Vela", Name = "Sprint", Kit = "rgs-sports", Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
-            new Model { Brand = "Corsa", Name = "Spyder", Kit = "rgs-roadster", Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
-            new Model { Brand = "Hammer", Name = "V8", Kit = "rgs-muscle", Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
-            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "rgs-muscle-2", Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
-            new Model { Brand = "Torro", Name = "Trail", Kit = "rgs-pickup", Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
+            new Model { Brand = "Vela", Name = "Sprint", Kit = "bl-sprint", Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
+            new Model { Brand = "Corsa", Name = "Spyder", Kit = "bl-spyder", Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
+            new Model { Brand = "Hammer", Name = "V8", Kit = "bl-v8", Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
+            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "bl-v8gt", Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
+            new Model { Brand = "Torro", Name = "Trail", Kit = "bl-trail", Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
             new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
             // Modeled in Blender: a late-90s twin-turbo coupe, silver with blue stripes.
             new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Price = 58000, TopSpeed = 35, Accel = 11.5f, Grip = 1.08f, Paint = "#B9BEC6" },

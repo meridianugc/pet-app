@@ -46,6 +46,7 @@ namespace PocketPet
                 model = Object.Instantiate(prefab, holder.transform);
                 model.name = prefab.name;
                 Cutout(model);
+                if (BlenderCar.Is(prefab.name)) BlenderCar.Dress(model, null);   // Blender cars: real materials, kit parts hidden
             }
             else
             {
