@@ -35,14 +35,19 @@ namespace PocketPet
         }
 
         /// The look of each named surface. Paint uses the car's color; everything else is fixed.
-        static Material For(string name, Color paint)
+        static Material For(string name, Color paint, Color orig)
         {
             string n = name.Replace(" (Instance)", "").Split('.')[0];
             switch (n)
             {
                 case "Paint": return Lit("paint" + ColorUtility.ToHtmlStringRGB(paint), paint, 0.82f, 0.55f);
-                case "Stripe": return Lit("stripe", Shapes.Hex("#0B2FB8"), 0.8f, 0.3f);
-                case "StripeDark": return Lit("stripedark", Shapes.Hex("#06123F"), 0.8f, 0.3f);
+                // Stripes, signs and accents keep the color each car was modeled with.
+                case "Stripe": return Lit("stripe" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.8f, 0.3f);
+                case "StripeDark": return Lit("stripedark" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.8f, 0.3f);
+                case "Accent": return Lit("accent" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.7f, 0.2f);
+                case "Sign": return Shapes.Glow(orig);
+                case "SirenRed": return Lit("sirenred", Shapes.Hex("#5A0E10"), 0.9f);
+                case "SirenBlue": return Lit("sirenblue", Shapes.Hex("#0E1A5A"), 0.9f);
                 case "Trim": return Lit("trim", Shapes.Hex("#101012"), 0.35f);
                 case "Carbon": return Lit("carbon", Shapes.Hex("#17181C"), 0.75f, 0.2f);
                 case "Glass": return Glass();
@@ -83,8 +88,8 @@ namespace PocketPet
                 {
                     if (mats[i] == null) continue;
                     // No paint given (parked cars, traffic): keep the color the model was made with.
-                    Color pc = paint ?? (mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : mats[i].color);
-                    var m = For(mats[i].name, pc);
+                    Color orig = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : mats[i].color;
+                    var m = For(mats[i].name, paint ?? orig, orig);
                     if (m != null) { m.name = mats[i].name.Split(' ')[0]; mats[i] = m; }
                 }
                 r.sharedMaterials = mats;

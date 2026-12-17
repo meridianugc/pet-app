@@ -216,6 +216,9 @@ def build_body(spec):
         bmesh.ops.create_cone(bm, cap_ends=False, segments=28, radius1=arch - 0.005, radius2=arch - 0.005,
                               depth=2 * interp(ST, wx, 1) - 0.1)
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'X'))
+        cap_z = min(interp(ST, x, 4) + min(0, interp(ST, x, 5)) for x in (wx + 0.4, wx, wx - 0.4)) - 0.035 - (WR + 0.015)
+        for v in bm.verts:
+            v.co.z = min(v.co.z, cap_z)   # never poke through the hood or fenders on low cars
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.12], context='VERTS')
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
         o = mesh_obj(f"WheelWell_{i}", bm, ["Trim"])
@@ -363,7 +366,7 @@ def grille(spec):
 def bumper(spec):
     ST = spec["body"]
     fx = front_x(spec); w0 = ST[0][1]; zb0 = ST[0][2]
-    top = spec.get("bumper_top", zb0 + 0.36)
+    top = spec.get("bumper_top", zb0 + min(0.36, (ST[0][4] - zb0) * 0.55))
     bp = []
     for sy in (1, -1):
         bp += [(fx + 0.055, sy * (w0 - 0.04), zb0 - 0.01), (fx + 0.06, sy * (w0 - 0.08), top - 0.04),
@@ -667,6 +670,18 @@ def extras(spec):
                 za, zb_ = a[4] + a[5] * 0.85 + 0.003, b[4] + b[5] * 0.85 + 0.003
                 hull(f"HoodStripe_{side}_{i}", [(a[0], side * 0.08, za), (a[0], side * 0.26, za - 0.004), (b[0], side * 0.08, zb_), (b[0], side * 0.26, zb_ - 0.004),
                                                 (a[0], side * 0.08, za + 0.004), (a[0], side * 0.26, za), (b[0], side * 0.08, zb_ + 0.004), (b[0], side * 0.26, zb_)], "Stripe")
+    if "cargobox" in ex:
+        bx0 = spec["cargo_x"]
+        rx = rear_x(spec)
+        W = interp(ST, (bx0 + rx) / 2, 1) + 0.04
+        zb = interp(ST, (bx0 + rx) / 2, 4) - 0.02
+        top = spec.get("cargo_top", 2.65)
+        hull("CargoBox", [(x, y, z) for x in (bx0, rx - 0.03) for y in (-W, W) for z in (zb, top)], "Accent")
+        slab("CargoRoofTrim", rx - 0.04, bx0 + 0.02, -W - 0.01, W + 0.01, top - 0.04, top + 0.01, "Trim")
+        slab("CargoDoorL", rx - 0.05, rx - 0.025, -W + 0.05, -0.01, zb + 0.08, top - 0.08, "Paint")
+        slab("CargoDoorR", rx - 0.05, rx - 0.025, 0.01, W - 0.05, zb + 0.08, top - 0.08, "Paint")
+        for side in (1, -1):
+            slab(f"CargoStripe_{side}", rx + 0.1, bx0 - 0.1, side * W, side * (W + 0.008), zb + 0.5, zb + 0.75, "Stripe")
     if "wing" in ex:
         gt_wing(spec, "Wing", hidden=False)
 
