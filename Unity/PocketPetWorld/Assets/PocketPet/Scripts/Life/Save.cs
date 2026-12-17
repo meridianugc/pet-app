@@ -136,6 +136,12 @@ namespace PocketPet
         public int scope, scopesOwned, snipeHits, snipeHeads, contractsDone, contractDay = -1;
         public bool suppressor, bulletCamOff;
         public float snipeLongest;
+        // The Army: 0 civilian, 1 signed up (boot camp next), 2 graduated boot camp. Your route
+        // (rifleman, tankgunner, helipilot, subcrew...), boot camp scores, marksmanship badge
+        // (0 none, 1 Marksman, 2 Sharpshooter, 3 Expert), orders followed and reprimands.
+        public int army, armyDrill, armyPt, armyCourse, armyRange, armyBunk, armyBadge, armyOrders, armyReprimands, armyGradDay = -1;
+        public bool armyHonor;
+        public string armyRoute = "";
         // The secret room behind the bookcase.
         public bool gunRoom;
         public int[] safeStock = new int[6];

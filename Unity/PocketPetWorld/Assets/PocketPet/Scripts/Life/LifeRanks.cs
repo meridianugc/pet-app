@@ -119,6 +119,7 @@ namespace PocketPet
         {
             switch (Save.career)
             {
+                case "army": return ArmyBudget();
                 case "chef": return new[]
                 {
                     C("Kitchen budget", "The stove is old and the walk-in fridge is acting up.", ("Fix the fridge first, food safety", 2), ("Buy a shiny new stove", 0), ("Wait and see", -1)),
@@ -156,6 +157,7 @@ namespace PocketPet
         {
             switch (Save.career)
             {
+                case "army": return ArmyBigCall();
                 case "chef": return new[]
                 {
                     C("The critic is coming", "A famous food critic booked a table tonight.", ("Cook what we're known for", 2), ("Try a risky new dish", 0), ("Make the whole meal free", -1)),
