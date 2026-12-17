@@ -158,7 +158,7 @@ namespace PocketPet
             link = new CoopLink();
             link.Joined += OnMateJoined;
             link.Left += OnMateLeft;
-            link.Host();
+            link.Host(WorldName(Save.name));
         }
 
         void CoopJoin(string code)
@@ -172,6 +172,33 @@ namespace PocketPet
         }
 
         bool codeRenewed;
+
+        static string WorldName(string who) => (string.IsNullOrWhiteSpace(who) ? "Someone" : who.Trim()) + "'s world";
+
+        // Open worlds to join, from the lobby list.
+        List<(string id, string name)> worlds;
+        bool findingWorlds;
+        float worldsAt = -99;
+
+        async void FindWorlds()
+        {
+            if (findingWorlds) return;
+            findingWorlds = true;
+            try { worlds = await CoopLink.FindWorlds(); }
+            catch (Exception e) { Debug.LogWarning("[PocketPet] World list: " + e.Message); worlds = new List<(string, string)>(); }
+            findingWorlds = false;
+            worldsAt = Time.unscaledTime;
+            if (openTogether) RefreshTogether();
+        }
+
+        void JoinWorld(string id, string name)
+        {
+            link?.Dispose();
+            link = new CoopLink();
+            link.Joined += OnMateJoined;
+            link.Left += OnMateLeft;
+            link.JoinWorld(id, name);
+        }
 
         /// iOS freezes the game in the background and the relay drops both phones after a few
         /// seconds. Coming back, the host opens a fresh relay and posts it in your shared lobby,
@@ -855,7 +882,7 @@ namespace PocketPet
             if (!CoopReady && !Shooting)
             {
                 Line("Almost ready", 0, 28, Color.white, true);
-                Line("Playing together switches on in the next update. When it does, one of you taps Start and the other types in the code.", -48, 22, Hud.Muted, false, 140);
+                Line("Playing together switches on in the next update. When it does, one of you opens a world and the other joins it.", -48, 22, Hud.Muted, false, 140);
                 return;
             }
             if (state == CoopLink.State.Starting)
@@ -873,15 +900,12 @@ namespace PocketPet
             }
             if (state == CoopLink.State.Waiting && link.IsHost)
             {
-                Line("Your code", 0, 22, Hud.Muted, true);
-                var code = Ui.Panel("Code", page, new Color(1, 1, 1, 0.1f), false, 2.5f);
-                Ui.Place(code.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(512, 120));
-                var ct = Ui.Label("Text", code.transform, link.Code, 60, Hud.Gold, true);
-                Ui.Stretch(ct.rectTransform);
-                Line(codeRenewed ? "New code! The old one stopped working when the game was closed." : "Read this code to your partner. On their phone: Together, then type it under Join.", -170, 20, codeRenewed ? Hud.Gold : Hud.Muted, false, 56);
-                Line("Keep Pocket Life open on this screen until they join. If you leave the game, the code stops working.", -222, 18, Hud.Coral, false, 50);
-                Line("Waiting for them to join...", -276, 22, Color.white, true);
-                Wide("Stop", -320, new Color(1, 1, 1, 0.14f), Color.white, () => { CoopStop(); RefreshTogether(); });
+                Line("Your world is open", 0, 28, Hud.Mint, true);
+                Line("\"" + WorldName(Save.name) + "\" is in your partner's list now. On their phone: Together, then tap your world under Join a world. That's it.", -44, 20, Color.white, false, 90);
+                Line("Or they can type this code:  " + link.Code, -140, 20, Hud.Muted, true);
+                Line("You can close this and keep playing. Keep the game open until they're in.", -186, 18, Hud.Gold, false, 50);
+                Line("Waiting for them to join...", -246, 22, Color.white, true);
+                Wide("Close my world", -290, new Color(1, 1, 1, 0.14f), Color.white, () => { CoopStop(); RefreshTogether(); });
                 return;
             }
             if (state != CoopLink.State.Connected || mate == null)
@@ -890,14 +914,27 @@ namespace PocketPet
                 Line("You'll see each other walk and drive around town, visit each other's houses, and plan sleepovers, dinners, movie nights and dates.", -44, 20, Hud.Muted, false, 100);
                 if (state == CoopLink.State.Failed && link != null) Line("That didn't work: " + link.Error, -150, 19, Hud.Coral, false, 56);
                 if (state == CoopLink.State.Connected) Line("Connected! Saying hi...", -150, 21, Hud.Mint, true);
-                Wide("Start a game · get a code", -212, Pink, Color.white, () => { CoopHost(); RefreshTogether(); });
-                Line("Or join theirs", -306, 20, Hud.Muted, true);
+                Wide("Open my world", -200, Pink, Color.white, () => { CoopHost(); RefreshTogether(); });
+                Line("Join a world", -286, 20, Hud.Muted, true);
+                if (Time.unscaledTime - worldsAt > 6 && !findingWorlds) FindWorlds();
+                if (worlds == null || (findingWorlds && worlds.Count == 0)) Line("Looking for open worlds...", -318, 20, Color.white, false);
+                else if (worlds.Count == 0) Line("No open worlds yet. Ask your partner to tap Open my world.", -318, 19, Color.white, false, 50);
+                else
+                    for (int i = 0; i < Mathf.Min(worlds.Count, 3); i++)
+                    {
+                        var (wid, wname) = worlds[i];
+                        var wb = Hud.Pill(page, "Join " + wname, Hud.Mint, Hud.Ink, 22, () => { JoinWorld(wid, wname); RefreshTogether(); });
+                        Ui.Place((RectTransform)wb.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, -318 - i * 66), new Vector2(512, 58));
+                    }
+                var refresh = Hud.Pill(page, "Refresh", new Color(1, 1, 1, 0.12f), Color.white, 18, () => { worldsAt = -99; FindWorlds(); });
+                Ui.Place((RectTransform)refresh.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-4, -282), new Vector2(130, 40));
+                float cy = -318 - Mathf.Max(1, Mathf.Min(worlds?.Count ?? 1, 3)) * 66 - 10;
                 var field = Ui.Panel("Field", page, new Color(1, 1, 1, 0.1f), false, 2f);
-                Ui.Place(field.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, -340), new Vector2(300, 72));
+                Ui.Place(field.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, cy), new Vector2(300, 60));
                 var text = Ui.Label("Text", field.transform, "", 30, Color.white, true, TextAnchor.MiddleLeft);
                 text.raycastTarget = true;
                 Ui.Stretch(text.rectTransform, 20, 20, 4, 4);
-                var hint = Ui.Label("Hint", field.transform, "Code", 30, new Color(1, 1, 1, 0.35f), false, TextAnchor.MiddleLeft);
+                var hint = Ui.Label("Hint", field.transform, "or a code", 26, new Color(1, 1, 1, 0.35f), false, TextAnchor.MiddleLeft);
                 Ui.Stretch(hint.rectTransform, 20, 20, 4, 4);
                 var input = field.gameObject.AddComponent<InputField>();
                 input.textComponent = text; input.placeholder = hint;
@@ -905,7 +942,7 @@ namespace PocketPet
                 input.characterValidation = InputField.CharacterValidation.Alphanumeric;
                 input.onValueChanged.AddListener(v => { var up = v.ToUpperInvariant(); if (up != v) input.text = up; });
                 var join = Hud.Pill(page, "Join", Hud.Mint, Hud.Ink, 24, () => { CoopJoin(input.text); RefreshTogether(); });
-                Ui.Place((RectTransform)join.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-4, -340), new Vector2(196, 72));
+                Ui.Place((RectTransform)join.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-4, cy), new Vector2(196, 60));
                 return;
             }
 
