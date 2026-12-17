@@ -90,7 +90,8 @@ namespace PocketPet
         float Fov => 36f / Zoom;
         int SniperGun => Save.guns.Contains(Arms.Hawkeye) ? Arms.Hawkeye : Save.guns.Contains(Arms.Ghost) ? Arms.Ghost : -1;
         bool HasSniper => SniperGun >= 0;
-        Vector3 Eye => perch.Roof + Vector3.up * 0.75f;
+        // Lying at the parapet, the scope just past the sandbags so nothing of the nest itself is in the glass.
+        Vector3 Eye => perch.Roof + Vector3.up * 0.85f + Quaternion.Euler(0, perch.Yaw, 0) * Vector3.forward * 1.2f;
 
         // ---------- Setting up the nests ----------
 
@@ -104,9 +105,9 @@ namespace PocketPet
                 AddPerch(new Perch
                 {
                     Id = "mainst", Name = "Main Street rooftop", Own = f,
-                    Roof = new Vector3(f.xMax - 1.6f, main.top, f.yMin + 1.2f),
+                    Roof = new Vector3(f.xMax - 2.2f, main.top, f.yMin + 1.3f),
                     Door = new Vector3(f.xMax - 1.1f, 0, f.yMin - 0.05f), Stand = new Vector3(f.xMax - 1.1f, 0, f.yMin - 1.35f), Face = 0,
-                    Yaw = 265, Pitch = 4, Far = 200,
+                    Yaw = 215, Pitch = 14, Far = 200,
                 });
             }
             // 2 Maple City: a tower on the corner of Market Avenue and 1st Street.
@@ -762,7 +763,12 @@ namespace PocketPet
             // Buildings.
             foreach (var r in Town.Roofs)
             {
-                if (perch != null && r.foot == perch.Own) continue;
+                if (perch != null && r.foot == perch.Own)
+                {
+                    // Your own roof only stops a shot that drops back across it.
+                    if (SegBox(p0, p1, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, perch.Roof.y - 0.05f, r.foot.yMax), out float to) && to < bestT) { bestT = to; kind = 3; }
+                    continue;
+                }
                 if (Mathf.Max(p0.x, p1.x) < r.foot.xMin || Mathf.Min(p0.x, p1.x) > r.foot.xMax || Mathf.Max(p0.z, p1.z) < r.foot.yMin || Mathf.Min(p0.z, p1.z) > r.foot.yMax) continue;
                 if (SegBox(p0, p1, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t) && t < bestT) { bestT = t; kind = 3; }
             }
@@ -879,7 +885,12 @@ namespace PocketPet
         {
             foreach (var r in Town.Roofs)
             {
-                if (perch != null && r.foot == perch.Own) continue;
+                if (perch != null && r.foot == perch.Own)
+                {
+                    // Your own roof only blocks a line that drops back across it.
+                    if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, perch.Roof.y - 0.05f, r.foot.yMax), out _)) return true;
+                    continue;
+                }
                 if (Mathf.Max(a.x, b.x) < r.foot.xMin || Mathf.Min(a.x, b.x) > r.foot.xMax || Mathf.Max(a.z, b.z) < r.foot.yMin || Mathf.Min(a.z, b.z) > r.foot.yMax) continue;
                 if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out _)) return true;
             }
@@ -1233,7 +1244,11 @@ namespace PocketPet
             }
             foreach (var r in Town.Roofs)
             {
-                if (perch != null && r.foot == perch.Own) continue;
+                if (perch != null && r.foot == perch.Own)
+                {
+                    if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, perch.Roof.y - 0.05f, r.foot.yMax), out float to)) { float d = to * 700; if (best < 0 || d < best) best = d; }
+                    continue;
+                }
                 if (SegBox(a, b, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t)) { float d = t * 700; if (best < 0 || d < best) best = d; }
             }
             if (cam.forward.y < -0.001f)

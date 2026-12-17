@@ -75,6 +75,7 @@ namespace PocketPet
                 yield return new WaitForSecondsRealtime(2f);
                 var w = StillTarget(40, 110);
                 if (w != null) AimAt(w.Pos + Vector3.up * 1.2f);
+                else Debug.Log("[shots] no sniper target at Main St, lanes " + lanes.Count);
                 holding = true;
                 yield return snap("304-scope-scout", 1.5f);
 
@@ -136,7 +137,7 @@ namespace PocketPet
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return snap("312-police-coming", 1f);
                 LeaveNest(true);
-                Cam(city.Stand, city.Face + 180, 34, 20);
+                Cam(city.Stand, city.Face, 30, 22);
                 yield return snap("313-cops-at-ladder", 2.5f);
                 Save.wanted = 0;
                 ClearFoes();

@@ -112,7 +112,14 @@ namespace PocketPet
             var lg = Group("Long gun case", V(10.6f, 0, 8.6f));
             var dark = Shapes.Mat(Shapes.Hex("#24262B"), 0.5f);
             Shapes.RoundedBox(lg.transform, V(0, 0.4f, 0), V(0.9f, 0.8f, 2.3f), walnut, "Base", false, 0.03f);
-            Shapes.RoundedBox(lg.transform, V(0, 1.45f, 0), V(0.86f, 1.3f, 2.26f), Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f), "Glass", false, 0.02f);
+            var clear = new Material(Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f)) { color = new Color(0.81f, 0.9f, 0.95f, 0.18f) };
+            if (clear.HasProperty("_Surface"))
+            {
+                clear.SetFloat("_Surface", 1); clear.SetOverrideTag("RenderType", "Transparent"); clear.renderQueue = 3000;
+                clear.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); clear.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                clear.SetInt("_ZWrite", 0); clear.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
+            Shapes.RoundedBox(lg.transform, V(0, 1.45f, 0), V(0.86f, 1.3f, 2.26f), clear, "Glass", false, 0.02f);
             Shapes.RoundedBox(lg.transform, V(0, 2.13f, 0), V(0.94f, 0.08f, 2.34f), orange, "Top", false, 0.02f);
             var caseLight = Shapes.Box(lg.transform, V(0, 2.07f, 0), V(0.5f, 0.02f, 2.0f), Shapes.Glow(Shapes.Hex("#FFF1D6")), "Case light");
             var rifle = Arms.Make(lg.transform, Arms.Hawkeye, 1.7f);
