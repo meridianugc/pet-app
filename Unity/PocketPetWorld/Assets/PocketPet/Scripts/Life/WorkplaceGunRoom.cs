@@ -32,6 +32,24 @@ namespace PocketPet
         public Vector3 TunnelRoomEnd => R(1.1f, 0, TunnelZ);
         public Vector3 TunnelVaultEnd => P(0.6f, 0, TunnelZ);
 
+        /// The round vault door: 0 shut (it plugs the doorway, and you can't walk through),
+        /// 1 swung open against the wall.
+        public Transform RoundDoor { get; private set; }
+        public float RoundDoorOpen { get; private set; } = -1;
+        public void SetRoundDoor(float open)
+        {
+            open = Mathf.Clamp01(open);
+            bool wasShut = RoundDoorOpen < 0.5f, shut = open < 0.5f;
+            if (RoundDoorOpen >= 0 && wasShut == shut) { } else
+                for (int z = 2; z <= 3; z++)
+                    Grid.Block(new Vector2Int((int)O.x + (int)HideTunnel - 1, (int)O.z + z), shut);
+            RoundDoorOpen = open;
+            if (RoundDoor == null) return;
+            float k = Mathf.SmoothStep(0, 1, open);
+            RoundDoor.localPosition = Vector3.Lerp(V(-0.2f, 1.3f, 0), V(1.15f, 1.3f, 1.45f), k);
+            RoundDoor.localRotation = Quaternion.Slerp(Quaternion.Euler(0, 90, 0), Quaternion.Euler(0, 20, 0), k);
+        }
+
         /// Room-local position (the room starts where the tunnel ends).
         Vector3 R(float x, float y, float z) => O + new Vector3(HideTunnel + x, y, z);
         static Vector3 RL(float x, float y, float z) => new Vector3(HideTunnel + x, y, z);
@@ -151,8 +169,7 @@ namespace PocketPet
                 Shapes.Box(frame.transform, V(0.24f, 0.2f + k * 0.4f, -1.2f), V(0.02f, 0.18f, 0.2f), k % 2 == 0 ? hazard : dark, "Hazard");
             var round = new GameObject("Round door");
             round.transform.SetParent(frame.transform, false);
-            round.transform.localPosition = V(1.15f, 1.3f, 1.45f);
-            round.transform.localRotation = Quaternion.Euler(0, 20, 0);
+            RoundDoor = round.transform;
             var disc = Shapes.Cylinder(round.transform, Vector3.zero, V(2.5f, 0.22f, 2.5f), Shapes.Mat(Shapes.Hex("#8D949F"), 0.9f), "Disc");
             disc.transform.localRotation = Quaternion.Euler(90, 0, 0);
             var face = Shapes.Cylinder(round.transform, V(0, 0, -0.24f), V(1.9f, 0.04f, 1.9f), Shapes.Mat(Shapes.Hex("#6E747E"), 0.85f), "Face");
@@ -170,14 +187,14 @@ namespace PocketPet
                 var bolt = Shapes.Cylinder(round.transform, V(Mathf.Cos(a) * 1.05f, Mathf.Sin(a) * 1.05f, 0.24f), V(0.14f, 0.12f, 0.14f), steel, "Bolt");
                 bolt.transform.localRotation = Quaternion.Euler(90, 0, 0);
             }
-            Block(RL(1.15f, 0, TunnelZ + 1.45f), 20, V(2.5f, 2.5f, 0.5f));
             // A keypad and a green "open" light.
             Shapes.Box(root, R(0.08f, 1.35f, TunnelZ - 1.6f), V(0.06f, 0.3f, 0.2f), dark, "Keypad");
             Shapes.Box(root, R(0.12f, 1.42f, TunnelZ - 1.6f), V(0.02f, 0.06f, 0.12f), green, "Keypad light");
             Town.Sign(R(0.04f, 2.85f, TunnelZ), 90, "TUNNEL  ·  CAR VAULT", "#2E3340", 2.4f, 0.32f, root);
-            var doorThing = Group("Vault door thing", RL(0.2f, 0, TunnelZ));
-            var dc = doorThing.AddComponent<BoxCollider>(); dc.center = V(0, 1.2f, 0); dc.size = V(0.6f, 2.4f, 2.6f);
-            VaultDoor = MakeThing(doorThing, "tunnel", "Tunnel to the car vault", RL(1.1f, 0, TunnelZ), 270);
+            // One big tap target over the doorway and the door itself, open or shut.
+            var dc = frame.AddComponent<BoxCollider>(); dc.center = V(0.9f, 1.3f, 0.6f); dc.size = V(2.2f, 2.8f, 4.0f);
+            VaultDoor = MakeThing(frame, "tunnel", "Vault door", RL(1.6f, 0, TunnelZ), 270);
+            SetRoundDoor(0);
 
             // ----- The armory wall on the back wall -----
             Shapes.Box(root, R(9, 1.65f, D - 0.06f), V(7.8f, 2.6f, 0.06f), dark, "Gun wall");
