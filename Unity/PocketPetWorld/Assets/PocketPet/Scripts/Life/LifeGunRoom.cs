@@ -67,10 +67,12 @@ namespace PocketPet
             });
             r.VaultDoor.Add(new Act
             {
-                Name = "Walk the tunnel to the car vault", Minutes = 0,
-                Blocked = s => s.garage < 2 ? "The tunnel's sealed. Build the underground vault (Upgrades) to open it" : liftBusy ? "The car elevator is moving" : null,
-                OnDone = l => l.StartCoroutine(l.TunnelToVault()),
+                Name = "Go through to the car vault", Minutes = 0,
+                Blocked = s => s.garage < 2 ? "The tunnel's sealed at the far end. Build the underground vault (Upgrades) to open it" : liftBusy ? "The car elevator is moving" : null,
+                OnDone = l => l.StartCoroutine(l.ThroughVaultDoor()),
             });
+            r.VaultDoor.Add(new Act { Name = "Open the vault door", Minutes = 0, Blocked = s => SecretRoom.RoundDoorOpen > 0.5f ? "It's already open" : null, OnDone = l => l.StartCoroutine(l.SwingVaultDoor(1)) });
+            r.VaultDoor.Add(new Act { Name = "Close the vault door", Minutes = 0, Blocked = s => SecretRoom.RoundDoorOpen < 0.5f ? "It's already shut" : null, OnDone = l => l.StartCoroutine(l.SwingVaultDoor(0)) });
             r.PlanTable.Add(new Act { Name = "Look at the city map", Minutes = 0, OnDone = l => l.OpenMap() });
             r.PlanTable.Add(new Act
             {
@@ -98,6 +100,28 @@ namespace PocketPet
         }
 
         // ---------- The tunnel ----------
+
+        /// The big round door swings on its hinge with a heavy clunk.
+        IEnumerator SwingVaultDoor(float to)
+        {
+            float from = Mathf.Max(0, SecretRoom.RoundDoorOpen);
+            if (Mathf.Approximately(from, to)) yield break;
+            Sfx("ui_open_002", 0.6f);
+            Buzz();
+            for (float t = 0; t < 1; t += Time.deltaTime / 1.2f)
+            {
+                SecretRoom.SetRoundDoor(Mathf.Lerp(from, to, t));
+                yield return null;
+            }
+            SecretRoom.SetRoundDoor(to);
+            Sfx("ui_close_002", 0.5f);
+        }
+
+        IEnumerator ThroughVaultDoor()
+        {
+            if (SecretRoom.RoundDoorOpen < 0.5f) yield return SwingVaultDoor(1);
+            yield return TunnelToVault();
+        }
 
         bool tunnelBusy;
 
@@ -234,6 +258,7 @@ namespace PocketPet
             You.Place(at, 90);
             if (Mochi.Indoors) Mochi.GoInside(SecretRoom.Grid, at + new Vector3(-0.4f, 0, -0.5f));
             MochiAway = !Mochi.Indoors;
+            SecretRoom.SetRoundDoor(1);   // you came through it
             RefreshGunWall();
             RefreshSafeLook();
             Rig.Mode = CameraRig.View.Overview;
