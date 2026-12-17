@@ -21,6 +21,8 @@ namespace PocketPet
         public readonly List<(Transform cab, float y0, float y1)> TowerCabs = new List<(Transform, float, float)>();
         public readonly List<Renderer> TowerSigns = new List<Renderer>();
         public const float TowerHeight = 25 * Facade.Storey;
+        /// Halden Tower's roof nest: where you lie on the roof, the service door on the west wall, where you stand to use it.
+        public (Vector3 roof, Vector3 door, Vector3 stand) HaldenNest { get; private set; }
 
         void TowerBlock(Rect inner, bool office)
         {
@@ -94,6 +96,9 @@ namespace PocketPet
             var door = V(c.x, 0, tz - d / 2 - 0.2f);
             var stand = V(c.x, 0, tz - d / 2 - 1.6f);
             if (office) { HaldenDoor = door; HaldenStand = stand; } else { VantageDoor = door; VantageStand = stand; }
+            Roofs.Add((foot, TowerHeight + 1.2f));
+            // The sniper nest on Halden's roof: the south parapet, west of the helipad, over Summit Street.
+            if (office) HaldenNest = (V(c.x - w / 2 + 4.5f, TowerHeight + 1.25f, tz - d / 2 + 1.3f), V(c.x - w / 2 - 0.06f, 0, tz + 3), V(c.x - w / 2 - 1.4f, 0, tz + 3));
             Pins.Add((new Vector2(c.x, tz), Shapes.Hex(office ? "#3A4A6B" : "#A07C45"), office ? "Halden Tower" : "The Vantage"));
         }
 

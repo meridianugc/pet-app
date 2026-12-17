@@ -44,6 +44,7 @@ namespace PocketPet
             w.St["armor"].Add(new Act { Name = "Try on body armor", Minutes = 0, OnDone = l => l.OpenOutfitters(1) });
             w.St["ammo"].Add(new Act { Name = "Stock up on ammo", Minutes = 0, OnDone = l => l.OpenOutfitters(2) });
             w.St["gear"].Add(new Act { Name = "Look at gear", Minutes = 0, OnDone = l => l.OpenOutfitters(3) });
+            w.St["longguns"].Add(new Act { Name = "Look at the sniper rifles", Minutes = 0, Line = "Now that's a rifle.", OnDone = l => l.OpenOutfitters(4) });
             w.St["range"].Add(new Act { Name = "Shoot a round · $" + Arms.RangePrice, Minutes = 1, Cost = Arms.RangePrice, Line = "Eyes and ears on.", Blocked = s => rangeOn ? "You're already shooting" : null, OnDone = l => l.StartRange() });
             w.St["range"].Add(new Act { Name = "Run practice drills", Minutes = 45, Cost = 15, Trains = Skill.Aim, Xp = 60, Anim = "shoot_onehanded", Also = new[] { (Need.Fun, 20f), (Need.Energy, -6f) }, Line = "Breathe, aim, squeeze." });
             OutfittersDoorway();
@@ -170,15 +171,15 @@ namespace PocketPet
         {
             shopTab = tab;
             Hud.OpenModal("Maple Outfitters", new Vector2(1320, 720), out var body);
-            string[] tabs = { "Guns", "Armor", "Ammo", "Gear" };
+            string[] tabs = { "Guns", "Armor", "Ammo", "Gear", "Sniper" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int k = i;
                 var pill = Hud.Pill(body, tabs[i], i == tab ? Shapes.Hex("#C2622D") : new Color(1, 1, 1, 0.1f), Color.white, 23, () => OpenOutfitters(k));
-                Ui.Place((RectTransform)pill.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * 168, 0), new Vector2(156, 54));
+                Ui.Place((RectTransform)pill.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * 156, 0), new Vector2(146, 54));
             }
-            var cash = Ui.Label("Cash", body, "$" + Save.money.ToString("N0") + "   ·   " + (Save.permit ? "Carry permit on file" : "No carry permit yet"), 22, Save.permit ? Hud.Gold : Hud.Coral, true, TextAnchor.MiddleRight);
-            Ui.Place(cash.rectTransform, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(560, 54));
+            var cash = Ui.Label("Cash", body, "$" + Save.money.ToString("N0") + (Save.dirty > 0 ? "  ·  dirty $" + Save.dirty.ToString("N0") : "") + "\n" + (Save.permit ? "Carry permit on file" : "No carry permit yet"), 20, Save.permit ? Hud.Gold : Hud.Coral, true, TextAnchor.MiddleRight);
+            Ui.Place(cash.rectTransform, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(430, 58));
             var area = Ui.Rect("Area", body);
             Ui.Stretch(area, 0, 0, 72, 0);
             switch (tab)
@@ -186,6 +187,7 @@ namespace PocketPet
                 case 0: GunCards(area, new[] { 0, 1, 2, 3, 4 }, false); break;
                 case 1: ArmorCards(area); break;
                 case 2: AmmoCards(area, new[] { 0, 1, 2, 3 }, 1, false); break;
+                case 4: SniperCards(area); break;
                 default: GearCards(area); break;
             }
         }
@@ -254,11 +256,13 @@ namespace PocketPet
 
         void Refresh(bool vic) { if (vic) OpenVicArms(); else OpenOutfitters(shopTab); }
 
-        void BuyGun(int g, bool vic)
+        void BuyGun(int g, bool vic, bool dirty = false)
         {
             var gun = Arms.Guns[g];
-            if (vic) PayMixed(gun.Price); else Spend(gun.Price, gun.Name);
+            if (dirty) PayDirty(gun.Price);
+            else if (vic) PayMixed(gun.Price); else Spend(gun.Price, gun.Name);
             Save.guns.Add(g);
+            if (gun.Sniper && Save.scope <= 0) { Save.scope = 1; Save.scopesOwned |= 2; }
             Save.gun = g;
             mag = -1;
             // A gun comes with a box of rounds.
@@ -267,9 +271,85 @@ namespace PocketPet
             Sfx("jingle_money", 0.5f);
             PlayClip(Arms.Sound("reload"), 0.6f);
             Burst(You.Head, Shapes.Hex("#C2622D"));
-            Toast((vic ? "Vic slides it over. " : "") + gun.Name + " is yours, with a box of " + Arms.Ammo[gun.Ammo].name.ToLower() + ". Hold the Fire button out on the street to use it." + (vic ? "  Heat +5" : ""));
+            Toast((vic ? "Vic slides it over. " : "") + gun.Name + " is yours, with a box of " + Arms.Ammo[gun.Ammo].name.ToLower() + (gun.Sniper ? ". Climb to a sniper nest: Main Street, Maple City or Halden Tower (they're on your map)." : ". Hold the Fire button out on the street to use it.") + (vic ? "  Heat +5" : ""));
             if (!Shooting) Save.Write();
-            Refresh(vic);
+            if (!vic && gun.Sniper) OpenOutfitters(4); else Refresh(vic);
+        }
+
+        /// Straight from the dirty pile, with the 25% under-the-table premium.
+        void PayDirty(int price)
+        {
+            int cost = Mathf.CeilToInt(price * DirtyPremium);
+            Save.dirty = Mathf.Max(0, Save.dirty - cost);
+            Save.heat = Mathf.Min(100, Save.heat + 2);
+            Sfx("impactTin_medium_001", 0.4f);
+            Toast("Paid $" + cost.ToString("N0") + " in dirty cash (25% extra). Dusty didn't count it twice.");
+        }
+
+        bool CanPayDirty(int price) => Save.dealOn && Save.dirty >= Mathf.CeilToInt(price * DirtyPremium);
+
+        // ---------- Long guns ----------
+
+        void SniperCards(RectTransform area)
+        {
+            // The rifle.
+            var g = Arms.Guns[Arms.Hawkeye];
+            var card = ShopCard(area, 0, 4, "#3B4034", g.Kind, g.Name, out float w);
+            Blurb(card, w, g.Blurb);
+            Stat(card, w, 0, "Damage", 1);
+            Stat(card, w, 1, "Range", 1);
+            Stat(card, w, 2, "Accuracy", g.Accuracy);
+            bool own = Save.guns.Contains(Arms.Hawkeye);
+            if (own) CardButton(card, w, "Yours · " + Save.ammo[3] + " rounds", false, null);
+            else if (!Save.permit) CardButton(card, w, "Needs a permit", false, null);
+            else
+            {
+                CardButton(card, w, "Pay dirty · $" + Mathf.CeilToInt(g.Price * DirtyPremium).ToString("N0"), CanPayDirty(g.Price), () => BuyGun(Arms.Hawkeye, false, true), 72);
+                CardButton(card, w, "Buy · $" + g.Price.ToString("N0"), CanBuy(Save, g.Price), () => BuyGun(Arms.Hawkeye, false));
+            }
+            // The scopes.
+            for (int s = 2; s <= 3; s++)
+            {
+                int k = s;
+                var sc = Arms.Scopes[s];
+                var c = ShopCard(area, s - 1, 4, s == 3 ? "#1E2A50" : "#355C7D", "Scope", sc.Name, out float cw);
+                Blurb(c, cw, sc.Blurb);
+                Stat(c, cw, 0, "Zoom", sc.Zooms[sc.Zooms.Length - 1] / 25f);
+                Stat(c, cw, 1, "Steadiness", 1 - sc.Sway / 0.5f);
+                Stat(c, cw, 2, "Breath hold", sc.Breath / 7f);
+                bool have = (Save.scopesOwned & (1 << s)) != 0;
+                if (have) CardButton(c, cw, Save.scope == s ? "On your rifle" : "Put it on", Save.scope != s, () => { Save.scope = k; Sfx("ui_click_002", 0.5f); OpenOutfitters(4); });
+                else
+                {
+                    CardButton(c, cw, "Pay dirty · $" + Mathf.CeilToInt(sc.Price * DirtyPremium).ToString("N0"), CanPayDirty(sc.Price), () => BuyScope(k, true), 72);
+                    CardButton(c, cw, "Buy · $" + sc.Price.ToString("N0"), CanBuy(Save, sc.Price), () => BuyScope(k, false));
+                }
+            }
+            // The suppressor.
+            var sup = ShopCard(area, 3, 4, "#2F3542", "Muzzle", "Suppressor", out float sw);
+            Blurb(sup, sw, "Quieter shots: people only scatter if they see someone drop, and the police take longer to come.");
+            Stat(sup, sw, 0, "Quiet", 0.8f);
+            var tip = Ui.Label("Tip", sup, "Rifle rounds are on the Ammo tab.", 17, Hud.Muted, false, TextAnchor.MiddleLeft);
+            Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -290), new Vector2(sw - 36, 26));
+            if (Save.suppressor) CardButton(sup, sw, "On your rifle", false, null);
+            else
+            {
+                CardButton(sup, sw, "Pay dirty · $" + Mathf.CeilToInt(Arms.SuppressorPrice * DirtyPremium).ToString("N0"), CanPayDirty(Arms.SuppressorPrice), () => { PayDirty(Arms.SuppressorPrice); Save.suppressor = true; OpenOutfitters(4); }, 72);
+                CardButton(sup, sw, "Buy · $" + Arms.SuppressorPrice.ToString("N0"), CanBuy(Save, Arms.SuppressorPrice), () => { Spend(Arms.SuppressorPrice, "Suppressor"); Save.suppressor = true; Sfx("jingle_money", 0.5f); OpenOutfitters(4); });
+            }
+        }
+
+        void BuyScope(int s, bool dirty)
+        {
+            var sc = Arms.Scopes[s];
+            if (dirty) PayDirty(sc.Price); else Spend(sc.Price, sc.Name);
+            Save.scopesOwned |= 1 << s;
+            if (s > Save.scope) Save.scope = s;
+            Sfx("jingle_money", 0.5f);
+            Burst(You.Head, Shapes.Hex("#4FA3FF"));
+            Toast(sc.Name + " mounted." + (HasSniper ? "" : " Now you need the rifle to put it on."));
+            if (!Shooting) Save.Write();
+            OpenOutfitters(4);
         }
 
         void ArmorCards(RectTransform area)
@@ -360,10 +440,10 @@ namespace PocketPet
             Ui.Stretch(area, 0, 0, 72, 0);
             var left = Ui.Rect("Guns", area);
             Ui.Place(left, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(612, 560));
-            GunCards(left, new[] { 5, 6 }, true);
+            GunCards(left, new[] { 5, 6, Arms.Ghost }, true);
             var right = Ui.Rect("Ammo", area);
             Ui.Place(right, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(612, 560));
-            AmmoCards(right, new[] { 0, 1 }, 1.3f, true);
+            AmmoCards(right, new[] { 0, 1, 3 }, 1.3f, true);
         }
 
         // ---------- The range ----------

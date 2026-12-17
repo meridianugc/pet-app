@@ -196,17 +196,18 @@ namespace PocketPet
             for (int g = 0; g < Arms.Guns.Length; g++)
             {
                 int col = g % 4, row = g / 4;
-                var at = RL(6.2f + col * 1.8f + row * 0.9f, row == 0 ? 2.35f : 1.35f, D - 0.2f);
+                bool longGun = Arms.Guns[g].Sniper;   // the sniper rifles lie along the bottom row
+                var at = longGun ? RL(7.4f + (g - Arms.Hawkeye) * 3.3f, 0.98f, D - 0.2f) : RL(6.2f + col * 1.8f + row * 0.9f, row == 0 ? 2.35f : 1.35f, D - 0.2f);
                 var peg = Group("Peg " + g, at);
                 Shapes.Box(peg.transform, V(-0.25f, 0.18f, 0.05f), V(0.06f, 0.06f, 0.12f), steel, "Hook");
                 Shapes.Box(peg.transform, V(0.25f, 0.18f, 0.05f), V(0.06f, 0.06f, 0.12f), steel, "Hook");
                 var shown = new GameObject("Shown");
                 shown.transform.SetParent(peg.transform, false);
-                var model = Arms.Make(shown.transform, g, 2.3f);
+                var model = Arms.Make(shown.transform, g, longGun ? 1.6f : 2.3f);
                 model.transform.localRotation = Quaternion.Euler(0, 90, 0);
-                model.transform.localPosition = V(-0.5f, -0.05f, -0.02f);
+                model.transform.localPosition = longGun ? V(-0.7f, -0.05f, -0.02f) : V(-0.5f, -0.05f, -0.02f);
                 GunShown.Add(shown);
-                var empty = Shapes.Box(peg.transform, V(0, 0.02f, 0.02f), V(0.9f, 0.3f, 0.01f), Shapes.Mat(Shapes.Hex("#2D3038"), 0.2f), "Outline");
+                var empty = Shapes.Box(peg.transform, V(0, 0.02f, 0.02f), V(longGun ? 1.5f : 0.9f, 0.3f, 0.01f), Shapes.Mat(Shapes.Hex("#2D3038"), 0.2f), "Outline");
                 GunEmpty.Add(empty);
             }
             Town.Sign(R(9, 3.3f, D - 0.03f), 180, "THE ARMORY", "#E5484D", 2.8f, 0.5f, root);

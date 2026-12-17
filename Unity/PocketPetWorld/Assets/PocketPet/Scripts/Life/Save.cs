@@ -131,6 +131,11 @@ namespace PocketPet
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;
         public bool permit;
+        // Sniping: the best scope you own (0 none, 1 Scout, 2 Marksman, 3 Phantom), scopes owned
+        // (bits), the suppressor, and your record from the rooftops.
+        public int scope, scopesOwned, snipeHits, snipeHeads, contractsDone, contractDay = -1;
+        public bool suppressor, bulletCamOff;
+        public float snipeLongest;
         // The secret room behind the bookcase.
         public bool gunRoom;
         public int[] safeStock = new int[6];

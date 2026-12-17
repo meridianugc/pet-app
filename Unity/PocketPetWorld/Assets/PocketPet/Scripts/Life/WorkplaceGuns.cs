@@ -108,6 +108,25 @@ namespace PocketPet
             Station(gear, "gear", "Gear table", V(3.4f, 0, 2.3f), 0);
             Rug(V(6.0f, 0.012f, 3.0f), V(5.4f, 0.01f, 2.6f), "#7A3B2A");
 
+            // The long-gun case: a lit glass cabinet with the Hawkeye on a stand and the scopes on a shelf.
+            var lg = Group("Long gun case", V(10.6f, 0, 8.6f));
+            var dark = Shapes.Mat(Shapes.Hex("#24262B"), 0.5f);
+            Shapes.RoundedBox(lg.transform, V(0, 0.4f, 0), V(0.9f, 0.8f, 2.3f), walnut, "Base", false, 0.03f);
+            Shapes.RoundedBox(lg.transform, V(0, 1.45f, 0), V(0.86f, 1.3f, 2.26f), Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f), "Glass", false, 0.02f);
+            Shapes.RoundedBox(lg.transform, V(0, 2.13f, 0), V(0.94f, 0.08f, 2.34f), orange, "Top", false, 0.02f);
+            var caseLight = Shapes.Box(lg.transform, V(0, 2.07f, 0), V(0.5f, 0.02f, 2.0f), Shapes.Glow(Shapes.Hex("#FFF1D6")), "Case light");
+            var rifle = Arms.Make(lg.transform, Arms.Hawkeye, 1.7f);
+            rifle.transform.localPosition = V(-0.05f, 1.35f, -0.75f);
+            rifle.transform.localRotation = Quaternion.Euler(0, 0, 0);
+            for (int k = 0; k < 3; k++)
+            {
+                var sc = Shapes.Cylinder(lg.transform, V(0.1f, 0.95f, -0.6f + k * 0.6f), V(0.07f + k * 0.012f, 0.16f + k * 0.03f, 0.07f + k * 0.012f), dark, "Scope");
+                sc.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            }
+            Block(V(10.6f, 0, 8.6f), 0, V(0.9f, 1, 2.3f));
+            Station(lg, "longguns", "Sniper rifles", V(9.5f, 0, 8.6f), 90);
+            Town.Sign(P(10.6f, 2.5f, 8.6f), 270, "LONG GUNS", "#3B4034", 1.6f, 0.3f, root);
+
             // The range: glass between the shop and three lanes, a bench, a sand berm and targets.
             Glass(V(11.8f, 1.0f, 7.1f), V(0.06f, 2.0f, 8.6f));
             WallZ(12, 3, 12);

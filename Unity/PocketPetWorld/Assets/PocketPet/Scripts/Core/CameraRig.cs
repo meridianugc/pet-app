@@ -10,7 +10,7 @@ namespace PocketPet
         public Vector3 Focus;
         public float Yaw = 35, Pitch = 55, Distance = 19f;
         public Transform FollowTarget;
-        public enum View { Overview, Behind, Eyes, Chase }
+        public enum View { Overview, Behind, Eyes, Chase, Scope }   // Scope: someone else (the sniper scope) drives the camera
         public View Mode = View.Overview;
         public Transform Walker;               // who the close views follow
         public float WalkerHeight = 1.7f;
@@ -61,6 +61,7 @@ namespace PocketPet
         public void HandleGestures(bool overUi)
         {
             Dragged = false;
+            if (Mode == View.Scope) return;
             if (Mode != View.Overview) { HandleLook(); return; }
             if (IgnoreFinger != -99) { dragging = false; HandleOrbit(); return; }   // a thumb is on the walk stick: another finger looks around
             orbitFinger = -1;
@@ -208,6 +209,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            if (Mode == View.Scope) return;
             Apply(false);
             if (Woozy > 0.001f)
             {
@@ -218,6 +220,7 @@ namespace PocketPet
 
         void Apply(bool snap)
         {
+            if (Mode == View.Scope) return;
             if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
             if (Cam.fieldOfView != 42) Cam.fieldOfView = snap ? 42 : Mathf.MoveTowards(Cam.fieldOfView, 42, Time.unscaledDeltaTime * 30);
             if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
