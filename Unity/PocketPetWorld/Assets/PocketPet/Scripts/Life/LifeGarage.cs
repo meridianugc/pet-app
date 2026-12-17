@@ -30,8 +30,12 @@ namespace PocketPet
             if (Save.garage > 0) ApplyGarage();
         }
 
+        bool garageHeldOpen;
+        Thing garageDoorThing;
+
         void ApplyGarage()
         {
+            GarageDoorThing();
             Home.SetGarage(Mathf.Min(Save.garage, 2));
             foreach (var r in Home.GarageSolids) if (!Car.Solids.Contains(r)) Car.Solids.Add(r);
             var p = Home.GaragePanel;
@@ -51,7 +55,7 @@ namespace PocketPet
         {
             RearCamTick();
             if (Home.GarageDoor == null) return;
-            bool want = liftBusy
+            bool want = liftBusy || garageHeldOpen || rollingOut
                 || (InCar && MyCar != null && (MyCar.transform.position - Home.GarageSpot).magnitude < 12)
                 || (!InCar && ShopIn == null && !AtWork && (You.transform.position - Home.GarageSpot).magnitude < 4.6f);
             float before = garageDoorOpen;
@@ -220,16 +224,81 @@ namespace PocketPet
             }
             car.SetPositionAndRotation(new Vector3(Home.GarageSpot.x, -ShaftDepth, Home.GarageSpot.z), Quaternion.Euler(0, 180, 0));
             if (Home.GarageLift != null) Home.GarageLift.position = new Vector3(Home.GarageLift.position.x, -ShaftDepth, Home.GarageLift.position.z);
-            GarageCam();
+            RiseCam();
+            garageDoorOpen = 1; SetGarageDoor();
             if (below) yield return Curtain(0, 0.4f);
             yield return Move(Home.GarageLift, car, -ShaftDepth, 0, 3.0f);
             Save.carBelow = false;
-            SaveCar();
-            PlaceCarThing();
             liftBusy = false;
             You.gameObject.SetActive(true);
-            if (drive) EnterCar();
+            if (drive) { yield return RollOut(); EnterCar(); }
             else Rig.FollowTarget = You.transform;
+            SaveCar();
+            PlaceCarThing();
+        }
+
+        /// Looking in through the open garage door from the driveway, so you see the floor
+        /// (and the car on it) rise up out of the shaft.
+        void RiseCam()
+        {
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.FollowTarget = null;
+            Rig.Bounds = Town.CamBounds;
+            Rig.Focus = Home.GarageSpot + new Vector3(0, 0.2f, -0.6f); Rig.Yaw = 8; Rig.Pitch = 24; Rig.Distance = 12;
+            Rig.Snap();
+        }
+
+        bool rollingOut;
+
+        /// The car pulls out of the garage and down the driveway to the street by itself,
+        /// easing in and out, with the camera following, then hands you the wheel.
+        IEnumerator RollOut()
+        {
+            if (MyCar == null) yield break;
+            rollingOut = true;
+            var car = MyCar.transform;
+            var from = new Vector3(Home.GarageSpot.x, 0, Home.GarageSpot.z);
+            var to = new Vector3(Home.GarageSpot.x, 0, Home.GarageSpot.z - 9.5f);
+            car.SetPositionAndRotation(from, Quaternion.Euler(0, 180, 0));
+            MyCar.Running = true;
+            MyCar.SetLights(darkness > 0.3f);
+            Rig.FollowTarget = car;
+            const float Secs = 3.2f;
+            for (float t = 0; t < Secs; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0, 1, t / Secs);
+                car.position = Vector3.Lerp(from, to, k);
+                Rig.Yaw = Mathf.LerpAngle(8, 180, Mathf.SmoothStep(0, 1, t / Secs));
+                Rig.Distance = Mathf.Lerp(12, 9, k);
+                yield return null;
+            }
+            car.position = to;
+            MyCar.Stop();
+            rollingOut = false;
+        }
+
+        void SetGarageDoor()
+        {
+            if (Home.GarageDoor == null) return;
+            float h = 2.4f * (1 - 0.88f * Mathf.SmoothStep(0, 1, garageDoorOpen));
+            Home.GarageDoor.position = new Vector3(16.9f, 2.4f - h / 2, -6.02f);
+            Home.GarageDoor.localScale = new Vector3(1, h / 2.4f, 1);
+        }
+
+        /// Tap the roll-up door itself: open or close it, head down to the vault, or call the car up.
+        void GarageDoorThing()
+        {
+            if (garageDoorThing != null || Home.GarageDoor == null) return;
+            var go = Home.GarageDoor.gameObject;
+            var box = go.GetComponent<BoxCollider>() ?? go.AddComponent<BoxCollider>();
+            box.size = new Vector3(4.2f, 2.4f, 0.4f);
+            garageDoorThing = go.AddComponent<Thing>();
+            garageDoorThing.Id = "garagedoor"; garageDoorThing.Title = "Garage door";
+            garageDoorThing.Stand = new Vector3(16.9f, 0, -7.4f); garageDoorThing.Face = 0;
+            garageDoorThing.Add(new Act { Name = "Open the garage door", Minutes = 0, Blocked = s => garageHeldOpen ? "It's already open" : null, OnDone = l => { l.garageHeldOpen = true; Sfx("ui_open_002", 0.4f); } });
+            garageDoorThing.Add(new Act { Name = "Close the garage door", Minutes = 0, Blocked = s => !garageHeldOpen ? "It's already closed" : null, OnDone = l => { l.garageHeldOpen = false; } });
+            garageDoorThing.Add(new Act { Name = "Go down to the vault", Minutes = 0, Blocked = s => s.garage < 2 ? "Build the underground vault first (Upgrades)" : liftBusy ? "The elevator is moving" : null, OnDone = l => { l.garageHeldOpen = true; l.StartCoroutine(l.WalkDown()); } });
+            garageDoorThing.Add(new Act { Name = "Bring the car up", Minutes = 0, Blocked = s => !s.carBelow ? "Your car isn't down in the vault" : liftBusy ? "The elevator is moving" : null, OnDone = l => l.StartCoroutine(l.LiftUp(false)) });
         }
 
         IEnumerator WalkDown()
