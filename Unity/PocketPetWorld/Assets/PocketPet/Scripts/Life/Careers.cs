@@ -65,6 +65,14 @@ namespace PocketPet
                 Titles = new[] { "Staff Pharmacist", "Senior Pharmacist", "Lead Pharmacist", "Pharmacy Manager", "Regional Manager", "Pharmacy Owner" },
                 Pay = new[] { 42, 50, 58, 68, 80, 96 },
             },
+            new Career
+            {
+                Id = "army", Name = "Army", Place = "Camp Ironwood, via Army Recruiting on Main Street", Icon = "find", Color = "#56663F", Open = true,
+                Short = "Camp Ironwood", Boss = "Captain Dana Brooks", BossFirst = "Captain Brooks", Area = "Main Street", DoorX = 31, DoorZ = -56.7f, DoorFace = 0,
+                Blurb = "Enlist, survive 3 days of boot camp, pick your route (infantry, armor, aviation or navy) and follow orders all the way to General.",
+                Titles = new[] { "Recruit", "Private", "Private First Class", "Corporal", "Sergeant", "Staff Sergeant", "Lieutenant", "Captain", "Major", "Colonel", "General" },
+                Pay = new[] { 15, 20, 24, 29, 35, 42, 52, 64, 78, 95, 125 },
+            },
         };
 
         public static Career Find(string id) => System.Array.Find(All, c => c.Id == id);
