@@ -15,7 +15,7 @@ sc.view_settings.look = 'AgX - Medium High Contrast'
 
 if os.environ.get("STOCK"):
     for o in bpy.data.collections["Kit"].objects:
-        o.hide_render = o.name != "Kit_Spoiler_Ducktail"
+        o.hide_render = True
 # studio floor + sweep
 bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0))
 floor = bpy.context.active_object

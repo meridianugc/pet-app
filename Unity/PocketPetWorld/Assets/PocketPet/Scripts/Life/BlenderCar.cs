@@ -67,14 +67,14 @@ namespace PocketPet
         }
 
         /// Swap in the real materials and hide the bolt-on parts. Returns the model's lamps.
-        public static void Dress(GameObject model, Color paint)
+        public static void Dress(GameObject model, Color? paint)
         {
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("Kit_")) t.gameObject.SetActive(false);
             SetPaint(model, paint);
         }
 
-        public static void SetPaint(GameObject model, Color paint)
+        public static void SetPaint(GameObject model, Color? paint)
         {
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
@@ -82,7 +82,9 @@ namespace PocketPet
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (mats[i] == null) continue;
-                    var m = For(mats[i].name, paint);
+                    // No paint given (parked cars, traffic): keep the color the model was made with.
+                    Color pc = paint ?? (mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : mats[i].color);
+                    var m = For(mats[i].name, pc);
                     if (m != null) { m.name = mats[i].name.Split(' ')[0]; mats[i] = m; }
                 }
                 r.sharedMaterials = mats;

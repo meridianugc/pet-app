@@ -38,12 +38,12 @@ namespace PocketPet
         // A fixer-upper: our own makes, worth this much in perfect shape.
         static readonly (string name, string kit, int value)[] UsedCars =
         {
-            ("Brook Wagon", "sedan", 1800),
-            ("Vela Hatch GT", "hatchback-sports", 9800),
-            ("Kestrel Ridge SUV", "suv", 15000),
-            ("Torro Hauler", "truck", 12500),
+            ("Brook Wagon", "bl-wagon", 1800),
+            ("Vela Hatch GT", "bl-hatch", 9800),
+            ("Kestrel Ridge SUV", "bl-suv", 15000),
+            ("Torro Hauler", "bl-hauler", 12500),
             ("Brook Cargo Van", "van", 8200),
-            ("Vela Sprint", "sedan-sports", 11500),
+            ("Vela Sprint", "bl-sprint", 11500),
         };
 
         static readonly (int bit, string name, int minutes, int cost, Skill skill, int gain, string done)[] FlipJobs =
