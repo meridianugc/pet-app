@@ -85,6 +85,7 @@ namespace PocketPet
         void VoiceTick()
         {
             bool linked = Linked && mate != null;
+            if (openTogether && (link == null || link.Now == CoopLink.State.Off || link.Now == CoopLink.State.Failed) && Time.unscaledTime - worldsAt > 6 && !findingWorlds) FindWorlds();
             if (linked && !Save.voiceOff && voice.Now == CoopVoice.State.Off && !voiceAsked && !Shooting) StartVoice();
             if (!linked && voice.Now != CoopVoice.State.Off && link == null) voice.Stop();
             bool show = linked && !Hud.DrivingUi;
