@@ -300,8 +300,10 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = null;
             Rig.Bounds = w.Bounds;
-            Rig.Focus = w.O + new Vector3(13.4f, 1.2f, 10.6f);
-            Rig.Yaw = front ? 180 : 12; Rig.Pitch = front ? 16 : 20; Rig.Distance = front ? 12 : 11;
+            // Front: from beside the reviewing stand, low enough that the platoon sits above the
+            // drill panel and the flagpole stays out of the shot.
+            if (front) { Rig.Focus = w.O + new Vector3(12.8f, -1.0f, 8.9f); Rig.Yaw = 160; Rig.Pitch = 22; Rig.Distance = 9.5f; }
+            else { Rig.Focus = w.O + new Vector3(13.4f, 1.2f, 10.6f); Rig.Yaw = 12; Rig.Pitch = 20; Rig.Distance = 11; }
         }
 
         // ---------- Routes ----------

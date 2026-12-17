@@ -61,7 +61,7 @@ namespace PocketPet
             w.Barber.gameObject.SetActive(true);
             w.Barber.GetComponent<PocketPet.Gesture>()?.Set(PocketPet.Gesture.Kind.Repair, You.transform.position + Vector3.up * 1.42f);
             if (w.Barber.GetComponent<PocketPet.Gesture>() == null) w.Barber.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Repair, You.transform.position + Vector3.up * 1.42f);
-            Rig.Focus = You.transform.position + Vector3.up * 0.9f; Rig.Yaw = 200; Rig.Pitch = 14; Rig.Distance = 3.6f;
+            Rig.Focus = You.transform.position + Vector3.up * 0.9f; Rig.Yaw = 340; Rig.Pitch = 18; Rig.Distance = 3.4f;
             Rig.Snap();
             Sfx("impactSoft_medium_000", 0.4f);
             yield return Story("The head shave", "Thirty seconds in the barber's chair. Then the uniform issue: olive fatigues, boots, a patrol cap and a duffel bag with your name stenciled on it.", "Suit up", Pic("army-04-haircut"));
@@ -69,7 +69,7 @@ namespace PocketPet
             You.Look.Play("idle", true, true);
             You.Place(w.O + new Vector3(39.6f, 0, 21.6f), 200);
             ArmyDress(true);
-            Rig.Focus = You.transform.position + Vector3.up * 1.0f; Rig.Yaw = 20; Rig.Pitch = 10; Rig.Distance = 3.8f;
+            Rig.Focus = You.transform.position + Vector3.up * 1.0f; Rig.Yaw = 20; Rig.Pitch = 14; Rig.Distance = 3.8f;
             Rig.Snap();
             You.Hands.Set(PocketPet.Gesture.Kind.Salute);
             Sfx("ui_confirmation_002", 0.5f);
@@ -119,7 +119,8 @@ namespace PocketPet
             // PT with the whole platoon.
             foreach (var r in w.Recruits) r.gameObject.SetActive(true);
             ResetCampCrew();
-            Save.minute = 5 * 60 + 20;
+            Save.minute = 6 * 60 + 30;
+            DayLight(); w.Daylight(darkness);
             You.Place(w.FormSlots[Workplace.MySlot], 0);
             w.Sergeant.transform.position = w.StandSpot; w.Sergeant.transform.rotation = Quaternion.Euler(0, 180, 0);
             w.Sergeant.GetComponent<Drill>().Set(Drill.Move.Pushups);
@@ -127,7 +128,6 @@ namespace PocketPet
             var me = MyDrill();
             me.Set(Drill.Move.Pushups);
             FormationCamera(w, true);
-            Rig.Pitch = 22; Rig.Distance = 10;
             Rig.Snap();
             Shout("Down! Up! Down! Up!");
             float pt = 0, jacks = 0;
@@ -345,6 +345,8 @@ namespace PocketPet
             Ui.Place((RectTransform)b.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(360, 78));
             if (armyAuto)
             {
+                // Screenshots show the scene, not the card over it.
+                Hud.CloseModal();
                 if (shot != null) yield return shot;
                 else yield return Wait(0.2f);
                 Hud.CloseModal();
@@ -523,7 +525,7 @@ namespace PocketPet
             var path = w.CoursePath;
             You.Place(path[0], 90);
             Rig.Mode = CameraRig.View.Overview; Rig.Bounds = w.Bounds;
-            Rig.FollowTarget = You.transform; Rig.Yaw = 20; Rig.Pitch = 28; Rig.Distance = 9;
+            Rig.FollowTarget = You.transform; Rig.Yaw = 330; Rig.Pitch = 30; Rig.Distance = 9;
             Rig.Snap();
             float total = 0; int parts = 0;
             float started = Time.unscaledTime;
@@ -621,7 +623,7 @@ namespace PocketPet
             var target = w.RangeTargets[1];
             var bull = target.position + Vector3.up * 1.35f - Vector3.forward * 0.05f;
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
-            Rig.Focus = w.RangeBench + new Vector3(0.2f, 1.6f, 3.0f); Rig.Yaw = 352; Rig.Pitch = 9; Rig.Distance = 5.2f;
+            Rig.Focus = w.RangeBench + new Vector3(0.55f, 1.55f, 0.9f); Rig.Yaw = 354; Rig.Pitch = 8; Rig.Distance = 1.3f;
             Rig.Snap();
             int hits = 0;
             for (int i = 0; i < shots; i++)
