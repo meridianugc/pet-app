@@ -52,7 +52,7 @@ namespace PocketPet
             yield return snap("army-18-barracks", 1.5f);
             var brief = w.St["brief"];
             You.Place(brief.Stand, brief.Face);
-            Rig.Focus = brief.Stand + Vector3.up; Rig.Yaw = 200; Rig.Pitch = 24; Rig.Distance = 6.5f;
+            Rig.Focus = brief.Stand + Vector3.up; Rig.Yaw = 10; Rig.Pitch = 40; Rig.Distance = 8f;
             Rig.Snap();
             yield return snap("army-19-command-post", 1.5f);
             Decide(ArmyOrders[0], _ => { });
@@ -60,9 +60,10 @@ namespace PocketPet
             Hud.CloseModal(); ResumeAfterDecision();
             var sim = w.St["train"];
             You.Place(sim.Stand, sim.Face);
-            Rig.Focus = sim.Stand + new Vector3(0.6f, 1, 1); Rig.Yaw = 200; Rig.Pitch = 22; Rig.Distance = 6;
+            Rig.Focus = sim.Stand + new Vector3(0.6f, 1, 1); Rig.Yaw = 10; Rig.Pitch = 40; Rig.Distance = 7;
             Rig.Snap();
             yield return snap("army-21-simulators", 1.5f);
+            Save.endedDay = Save.day;   // no end-of-day card over the night shot
             Save.minute = 21 * 60;
             DayLight(); w.Daylight(darkness);
             Rig.Focus = w.O + new Vector3(20, 0, 16); Rig.Yaw = 20; Rig.Pitch = 38; Rig.Distance = 36;

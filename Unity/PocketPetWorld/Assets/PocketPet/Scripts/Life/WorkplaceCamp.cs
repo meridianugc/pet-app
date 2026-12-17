@@ -429,8 +429,11 @@ namespace PocketPet
         {
             if (a == null) return null;
             Clear(a);
-            var head = FindBone(a.transform, "Head");
-            var b = Catalog.LocalBounds(a.transform, a.transform);
+            // Search the current body only: right after a Rebuild the old body is still a child
+            // until the end of the frame, and a hat parented to its head would vanish with it.
+            var body = a.Body != null ? a.Body : a.transform;
+            var head = FindBone(body, "Head");
+            var b = Catalog.LocalBounds(body, a.transform);
             float top = b.max.y;
             var up = a.transform.up; var fwd = a.transform.forward;
             var hat = new GameObject("Army hat").transform;
