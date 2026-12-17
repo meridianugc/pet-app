@@ -381,7 +381,7 @@ namespace PocketPet
                 case "E": if (p.Length >= 13) MirrorSeen(p); break;
                 case "B": if (p.Length >= 2) MateBowl(p); break;
                 case "K": if (p.Length >= 2) MateCook(p); break;
-                case "M": if (p.Length >= 2) { Hud.Say(MateName + ": " + p[1], Pink, 4); Sfx("ui_open_002", 0.5f); } break;
+                case "M": if (p.Length >= 2) { var txt = string.Join("|", p, 1, p.Length - 1); ChatHeard(txt); } break;
             }
         }
 
@@ -939,6 +939,7 @@ namespace PocketPet
             });
             Ui.Place((RectTransform)leave.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(264, y), new Vector2(252, 64));
             VoiceRow(page, y - 70);
+            CottageRow(page, y - 136);
         }
 
         /// Pop over next to your partner (if they're out in town).
