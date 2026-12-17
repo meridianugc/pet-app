@@ -327,7 +327,7 @@ namespace PocketPet
             }
             // The suppressor.
             var sup = ShopCard(area, 3, 4, "#2F3542", "Muzzle", "Suppressor", out float sw);
-            Blurb(sup, sw, "Quieter shots: people only scatter if they see someone drop, and the police take longer to come.");
+            Blurb(sup, sw, "Quiet shots. Fewer people scatter, police come slower.");
             Stat(sup, sw, 0, "Quiet", 0.8f);
             var tip = Ui.Label("Tip", sup, "Rifle rounds are on the Ammo tab.", 17, Hud.Muted, false, TextAnchor.MiddleLeft);
             Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -290), new Vector2(sw - 36, 26));
@@ -386,7 +386,7 @@ namespace PocketPet
                 var card = ShopCard(area, i, kinds.Length, a.color, "Ammo", a.name, out float w);
                 var uses = new List<string>();
                 foreach (var g in Arms.Guns) if (g.Ammo == k && !g.Street) uses.Add(g.Name);
-                Blurb(card, w, "Box of " + a.box + ".\nFits " + string.Join(", ", uses) + (k <= 1 ? " and street guns" : "") + ".");
+                Blurb(card, w, "Box of " + a.box + ".\nFits " + (k == 3 ? "rifles and snipers" : string.Join(", ", uses) + (k <= 1 ? " and street guns" : "")) + ".");
                 var have = Ui.Label("Have", card, Save.ammo[k] + " rounds", 30, Color.white, true, TextAnchor.MiddleLeft);
                 Ui.Place(have.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(w - 36, 44));
                 bool fits = Save.guns.Exists(g => Arms.Guns[g].Ammo == k);
