@@ -207,6 +207,12 @@ namespace PocketPet
             var places = new List<(Vector2 at, Color color, string label)>(Town.Pins);
             var me2 = new Vector2(me.x, me.z);
             places.Sort((a, b) => (a.at - me2).sqrMagnitude.CompareTo((b.at - me2).sqrMagnitude));
+            // Your homes always sit at the top of the list.
+            int Rank(string l) => l == "Home" ? 0 : l.Contains("cottage") || l.Contains("Cottage") ? 1 : l == "Your villa" ? 2 : 9;
+            var homes = places.FindAll(p => Rank(p.label) < 9);
+            homes.Sort((a, b) => Rank(a.label).CompareTo(Rank(b.label)));
+            places.RemoveAll(p => Rank(p.label) < 9);
+            places.InsertRange(0, homes);
             int rows = Mathf.Min(places.Count, waypoint != null ? 10 : 11);
             for (int i = 0; i < rows; i++)
             {

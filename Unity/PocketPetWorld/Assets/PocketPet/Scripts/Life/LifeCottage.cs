@@ -348,6 +348,25 @@ namespace PocketPet
             Ui.Place((RectTransform)skip.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(300, 74));
         }
 
+        /// On the Together page: a quick way to the cottage (yours, or your partner's).
+        void CottageRow(RectTransform page, float y)
+        {
+            bool mine = OwnsCottage, theirs = MateOwnsCottage;
+            string label = mine ? "Go to my cottage" : theirs ? "Go to " + MateName + "'s cottage" : "See Cedar Cottage";
+            var b = Hud.Pill(page, label, Shapes.Hex("#E98BB0"), Color.white, 21, () =>
+            {
+                Hud.CloseModal();
+                if (ShopIn == Cottage) return;
+                if (ShopIn != null) { if (ShopIn == Bowl) LeaveBowl(); else LeaveShop(); }
+                Hop(Town.CottageStand, 0);
+                if (mine || theirs) EnterCottage(false);
+                else Toast("Cedar Cottage, on Cedar Lane north of Loop 1. Tap the pink door and pick \"Make it my home\". It's free.");
+            });
+            Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(252, 58));
+            var route = Hud.Pill(page, "Route there", new Color(1, 1, 1, 0.14f), Color.white, 21, () => { Hud.CloseModal(); SetWaypoint(Town.CottageStand, "Cedar Cottage"); });
+            Ui.Place((RectTransform)route.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(264, y), new Vector2(252, 58));
+        }
+
         System.Collections.IEnumerator CottageShots(Func<string, float, System.Collections.IEnumerator> snap)
         {
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
