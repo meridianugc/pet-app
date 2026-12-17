@@ -12,7 +12,7 @@ namespace PocketPet
             public string Name, Kind, Blurb;
             public int Price, Damage, Mag, Ammo;      // Ammo: 0 pistol, 1 SMG, 2 shells, 3 rifle
             public float Rate, Range, Accuracy;       // seconds between shots, meters, 0..1
-            public bool Auto, Street;
+            public bool Auto, Street, Sniper;
             public string Color;
         }
 
@@ -25,7 +25,32 @@ namespace PocketPet
             new Gun { Name = "Longhaul Rifle", Kind = "Rifle", Blurb = "Reaches across the street.", Price = 2700, Damage = 38, Mag = 20, Ammo = 3, Rate = 0.15f, Range = 27, Accuracy = 0.8f, Auto = true, Color = "#3E4535" },
             new Gun { Name = "Alley Special", Kind = "Street pistol", Blurb = "No paperwork. No questions.", Price = 300, Damage = 20, Mag = 10, Ammo = 0, Rate = 0.3f, Range = 14, Accuracy = 0.62f, Street = true, Color = "#6B5444" },
             new Gun { Name = "Back-room SMG", Kind = "Street SMG", Blurb = "Taped grip, filed numbers.", Price = 1200, Damage = 12, Mag = 25, Ammo = 1, Rate = 0.095f, Range = 13, Accuracy = 0.5f, Auto = true, Street = true, Color = "#4A4038" },
+            new Gun { Name = "Hawkeye .308", Kind = "Sniper rifle", Blurb = "Bolt action, five rounds, a Scout 4x scope in the box.", Price = 4200, Damage = 95, Mag = 5, Ammo = 3, Rate = 1.25f, Range = 40, Accuracy = 0.9f, Sniper = true, Color = "#3B4034" },
+            new Gun { Name = "Ghost .308", Kind = "Street sniper", Blurb = "Filed serials, worn stock, a Scout 4x scope. No paperwork.", Price = 3400, Damage = 92, Mag = 5, Ammo = 3, Rate = 1.35f, Range = 38, Accuracy = 0.86f, Sniper = true, Street = true, Color = "#4A4038" },
         };
+
+        public const int Hawkeye = 7, Ghost = 8;
+
+        /// Scopes for the sniper rifles. Zoom steps, how much the view sways, how long you can
+        /// hold your breath, and what the glass shows you.
+        public class Scope
+        {
+            public string Name, Blurb;
+            public int Price;
+            public float[] Zooms;
+            public float Sway, Breath;
+            public bool MilDots, Rangefinder, Wind, NightVision, Ballistic;
+        }
+
+        public static readonly Scope[] Scopes =
+        {
+            null,
+            new Scope { Name = "Scout 4x", Blurb = "Fixed 4x with a plain crosshair. Sways a lot. Comes with the rifle.", Price = 600, Zooms = new[] { 4f }, Sway = 0.42f, Breath = 3.5f },
+            new Scope { Name = "Marksman 3-9x", Blurb = "Three zoom steps, mil-dots for holding over and leading, and a wind gauge.", Price = 1800, Zooms = new[] { 3f, 6f, 9f }, Sway = 0.27f, Breath = 4.5f, MilDots = true, Wind = true },
+            new Scope { Name = "Phantom 5-25x", Blurb = "The nice one. Rangefinder, ballistic drop dot, lit reticle, night vision and the steadiest glass.", Price = 4800, Zooms = new[] { 5f, 10f, 16f, 25f }, Sway = 0.16f, Breath = 6.5f, MilDots = true, Rangefinder = true, Wind = true, NightVision = true, Ballistic = true },
+        };
+
+        public const int SuppressorPrice = 950;
 
         public static readonly (string name, int box, int price, string color)[] Ammo =
         {
@@ -77,6 +102,30 @@ namespace PocketPet
                     Shapes.RoundedBox(t, new Vector3(0, 0.0f, -0.17f), new Vector3(0.045f, 0.1f, 0.26f), wood, "Stock", false, 0.02f);
                     muzzle = new Vector3(0, 0.07f, 0.5f);
                     break;
+                case 7: case 8:   // sniper rifle: long barrel, scope on top, bolt handle, bipod
+                    {
+                        var stock = gun == 8 ? tape : wood;
+                        Shapes.RoundedBox(t, new Vector3(0, 0.05f, 0.1f), new Vector3(0.05f, 0.075f, 0.36f), metal, "Receiver", false, 0.012f);
+                        Bar(t, new Vector3(0, 0.065f, 0.55f), 0.022f, 0.6f, dark);
+                        Bar(t, new Vector3(0, 0.065f, 0.86f), 0.03f, 0.06f, dark);   // muzzle brake
+                        Shapes.RoundedBox(t, new Vector3(0, 0.02f, -0.2f), new Vector3(0.05f, 0.11f, 0.32f), stock, "Stock", false, 0.025f);
+                        Shapes.RoundedBox(t, new Vector3(0, 0.08f, -0.08f), new Vector3(0.045f, 0.035f, 0.14f), stock, "Cheek rest", false, 0.012f);
+                        Shapes.RoundedBox(t, new Vector3(0, -0.03f, 0.02f), new Vector3(0.035f, 0.1f, 0.045f), dark, "Grip", false, 0.01f);
+                        Shapes.RoundedBox(t, new Vector3(0, -0.02f, 0.12f), new Vector3(0.032f, 0.07f, 0.06f), dark, "Mag", false, 0.008f);
+                        Bar(t, new Vector3(0, 0.15f, 0.12f), 0.035f, 0.3f, dark);       // scope tube
+                        Bar(t, new Vector3(0, 0.15f, 0.29f), 0.048f, 0.05f, dark);      // objective bell
+                        Bar(t, new Vector3(0, 0.15f, -0.04f), 0.042f, 0.04f, dark);     // eyepiece
+                        foreach (var z in new[] { 0.05f, 0.19f }) Shapes.Box(t, new Vector3(0, 0.11f, z), new Vector3(0.03f, 0.04f, 0.02f), metal, "Ring");
+                        var bolt = Shapes.Cylinder(t, new Vector3(0.045f, 0.07f, 0.0f), new Vector3(0.012f, 0.03f, 0.012f), metal, "Bolt");
+                        bolt.transform.localRotation = Quaternion.Euler(0, 0, 90);
+                        foreach (var sx in new[] { -1f, 1f })
+                        {
+                            var leg = Shapes.Cylinder(t, new Vector3(sx * 0.03f, -0.03f, 0.62f), new Vector3(0.008f, 0.08f, 0.008f), dark, "Bipod");
+                            leg.transform.localRotation = Quaternion.Euler(-20, 0, sx * 12);
+                        }
+                        muzzle = new Vector3(0, 0.065f, 0.9f);
+                        break;
+                    }
                 case 4:           // rifle
                     Shapes.RoundedBox(t, new Vector3(0, 0.05f, 0.08f), new Vector3(0.05f, 0.08f, 0.32f), metal, "Body", false, 0.012f);
                     Bar(t, new Vector3(0, 0.06f, 0.36f), 0.02f, 0.26f, dark);
@@ -134,7 +183,7 @@ namespace PocketPet
         {
             if (sounds.TryGetValue(kind, out var found)) return found;
             const int rate = 44100;
-            float len = kind == "shotgun" ? 0.55f : kind == "rifle" ? 0.42f : kind == "reload" ? 0.32f : kind == "ricochet" ? 0.3f : kind == "empty" ? 0.08f : 0.34f;
+            float len = kind == "sniper" ? 1.6f : kind == "suppressed" ? 0.3f : kind == "shotgun" ? 0.55f : kind == "rifle" ? 0.42f : kind == "reload" ? 0.32f : kind == "ricochet" ? 0.3f : kind == "empty" ? 0.08f : 0.34f;
             var data = new float[(int)(rate * len)];
             var rng = new System.Random(kind.GetHashCode());
             float lp = 0;
@@ -150,6 +199,21 @@ namespace PocketPet
                         break;
                     case "empty":
                         v = Click(t, 0.005f) * noise * 0.5f;
+                        break;
+                    case "sniper":
+                        {
+                            // A hard crack, a deep boom, then the echo rolling off the buildings.
+                            lp += (noise - lp) * 0.4f;
+                            float snap = noise * Mathf.Exp(-t * 90) * 1.0f;
+                            float roar = lp * Mathf.Exp(-t * 7) * 0.9f + Mathf.Sin(2 * Mathf.PI * 48 * t * (1 - t * 0.3f)) * Mathf.Exp(-t * 6) * 0.7f;
+                            float echo = t > 0.28f ? lp * Mathf.Exp(-(t - 0.28f) * 4.5f) * 0.32f : 0;
+                            float echo2 = t > 0.62f ? lp * Mathf.Exp(-(t - 0.62f) * 4f) * 0.16f : 0;
+                            v = snap + roar + echo + echo2;
+                            break;
+                        }
+                    case "suppressed":
+                        lp += (noise - lp) * 0.18f;
+                        v = lp * Mathf.Exp(-t * 26) * 0.9f + Click(t, 0.0f) * noise * 0.4f + Click(t, 0.12f) * noise * 0.3f;
                         break;
                     case "ricochet":
                         v = Mathf.Sin(2 * Mathf.PI * Mathf.Lerp(2600, 900, t / len) * t) * Mathf.Exp(-t * 9) * 0.35f + noise * Mathf.Exp(-t * 60) * 0.3f;
@@ -174,7 +238,7 @@ namespace PocketPet
 
         static float Click(float t, float at) => t >= at && t < at + 0.025f ? Mathf.Exp(-(t - at) * 220) : 0;
 
-        public static string ShotSound(int gun) => gun == 3 ? "shotgun" : gun == 4 ? "rifle" : Guns[gun].Auto ? "smg" : "pistol";
+        public static string ShotSound(int gun) => Guns[gun].Sniper ? "sniper" : gun == 3 ? "shotgun" : gun == 4 ? "rifle" : Guns[gun].Auto ? "smg" : "pistol";
     }
 
     /// Keeps a held gun in someone's hand, pointing the way they face, whatever the arm is doing.

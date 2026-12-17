@@ -134,7 +134,7 @@ namespace PocketPet
             if (ShopIn != null) ShopIn.Daylight(darkness);
             OutfittersTick();
 
-            bool onFoot = !InCar && Hud.Walking && creator == null;
+            bool onFoot = !InCar && Hud.Walking && creator == null && !Sniping;
             bool show = CanFight && onFoot && !Hud.Busy && !AtWork && (rangeOn || (ShopIn == null && You.InTown(You.transform.position)));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
@@ -491,7 +491,7 @@ namespace PocketPet
         void FoesTick(float dt)
         {
             var me = You.transform.position;
-            bool hidden = InCar || HiddenAt(me);
+            bool hidden = InCar || HiddenAt(me) || Sniping;   // up on a roof, nobody down here can see you
             for (int i = foes.Count - 1; i >= 0; i--)
             {
                 if (i >= foes.Count) continue;   // a knockout or arrest just cleared the street
@@ -784,6 +784,8 @@ namespace PocketPet
 
         void WantedTick(float dt)
         {
+            // On a sniper roof the police come to your ladder instead (see the nest), and you can't lose them up there.
+            if (Sniping && Save.wanted > 0) { copSeen = false; lostFor = 0; return; }
             if (Save.wanted <= 0)
             {
                 copSeen = false;

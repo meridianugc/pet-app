@@ -109,6 +109,7 @@ namespace PocketPet
             Sign(t.position + V(0, 7.2f, 12.3f), 0, "SKYLINE TOWER", "#1B2133", 9, 1.3f);
             var foot = new Rect(t.position.x - 12.2f, t.position.z - 12.2f, 24.4f, 24.4f);
             Solids.Add(foot);
+            Roofs.Add((new Rect(t.position.x - 10, t.position.z - 10, 20, 20), 68));
             Map.Add((foot, Shapes.Hex("#7C5CFF"), 3));
             Pins.Add((new Vector2(t.position.x, t.position.z), Shapes.Hex("#7C5CFF"), "Skyline Tower"));
         }
@@ -136,6 +137,7 @@ namespace PocketPet
             Sign(V(c.x, 7.5f, c.y - sz / 2 - 0.6f), 180, "SKYLINE ARENA", "#2D6CDF", 10, 1.5f);
             var foot = new Rect(c.x - sx / 2, c.y - sz / 2, sx, sz);
             Solids.Add(foot);
+            Roofs.Add((new Rect(c.x - sx * 0.35f, c.y - sz * 0.35f, sx * 0.7f, sz * 0.7f), 12));
             Map.Add((foot, Shapes.Hex("#2D6CDF"), 3));
             Pins.Add((c, Shapes.Hex("#2D6CDF"), "Skyline Arena"));
         }

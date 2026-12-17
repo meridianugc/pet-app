@@ -175,6 +175,7 @@ namespace PocketPet
                 var rr = new Rect(bounds.min.x + 0.3f, bounds.min.z + 0.3f, bounds.size.x - 0.6f, bounds.size.z - 0.6f);
                 Solids.Add(rr);
                 Map.Add((rr, MapBlock, 3));
+                Roofs.Add((new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z), bounds.max.y));
                 Catalog.Spawn(far.transform, new[] { LowTowers[(k + n) % LowTowers.Length], "low-detail-building-a" }, at, yaw, s, true, "Tower far");
                 // Street-level name on some towers.
                 if ((k + n) % 3 == 0)
@@ -217,6 +218,7 @@ namespace PocketPet
             Shapes.Box(parent, V(bx + 16.9f, 9.1f, bz + 11.5f), V(1.8f, 1.1f, 0.04f), Shapes.Mat(Shapes.Hex("#2D4C8F"), 0.2f), "Flag");
             var foot = new Rect(bx - 20.2f, bz - 9.2f, 40.4f, 18.4f);
             Solids.Add(foot);
+            Roofs.Add((foot, 12.5f));
             Map.Add((foot, Shapes.Hex("#2D4C8F"), 3));
             HQDoor = V(bx, 0, bz + 10.8f);
             // The lot between the station and 1st Street, with nose-in bays.
@@ -254,6 +256,7 @@ namespace PocketPet
                 var rr = new Rect(bounds.min.x + 0.3f, bounds.min.z + 0.3f, bounds.size.x - 0.6f, bounds.size.z - 0.6f);
                 Solids.Add(rr);
                 Map.Add((rr, MapBlock, 3));
+                Roofs.Add((new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z), bounds.max.y));
                 var (name, color) = CitySigns[(k + i) % CitySigns.Length];
                 Sign(at + front * 5.15f + Vector3.up * 3.6f, Quaternion.LookRotation(front).eulerAngles.y, name, color, 6.2f, 1.0f, parent);
             }

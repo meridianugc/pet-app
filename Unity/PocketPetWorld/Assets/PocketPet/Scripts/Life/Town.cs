@@ -34,6 +34,8 @@ namespace PocketPet
         }
 
         public readonly List<Road> Roads = new List<Road>();
+        /// Building blocks with their roof height (footprint, top y): what a sniper's bullet can't pass through.
+        public readonly List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
         public readonly List<Node> Nodes = new List<Node>();
         public readonly List<Rect> Solids = new List<Rect>();
         public readonly List<Rect> Parking = new List<Rect>();
@@ -273,6 +275,7 @@ namespace PocketPet
             var r = new Rect(bounds.min.x + 0.3f, bounds.min.z + 0.3f, bounds.size.x - 0.6f, bounds.size.z - 0.6f);
             Solids.Add(r);
             Map.Add((r, MapBlock, 3));
+            Roofs.Add((new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z), bounds.max.y));
             return b;
         }
 
