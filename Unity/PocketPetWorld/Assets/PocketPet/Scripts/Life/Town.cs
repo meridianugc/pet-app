@@ -323,6 +323,7 @@ namespace PocketPet
         static (string, string) Rename(float x, bool north, (string, string) sign)
         {
             if (north && x == 78) return ("Hearth Kitchen", "#C9452F");
+            if (north && x == 31) return ("Army Recruiting", "#56663F");
             if (!north && x == -24) return ("Maple Clinic", "#3FA8A0");
             if (!north && x == -35) return ("Maple Police", "#2D6CDF");
             if (!north && x == 62) return ("Willow Pharmacy", "#2FA36B");

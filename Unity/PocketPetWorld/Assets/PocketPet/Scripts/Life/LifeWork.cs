@@ -33,6 +33,8 @@ namespace PocketPet
             ["coffee"] = "Bring Morgan a coffee",
             ["standup"] = "Run the team stand-up",
             ["review"] = "Review Leo's work",
+            ["formation"] = "Fall in for formation", ["orders"] = "Get today's orders", ["train"] = "Train for your route", ["pt"] = "Do PT",
+            ["range"] = "Qualify on the range", ["course"] = "Run the obstacle course", ["bunk"] = "Square away your bunk", ["guard"] = "Stand guard duty", ["lead"] = "Call the drill",
         };
 
         Careers.Career MyCareer => Careers.Find(Save.career);
@@ -193,7 +195,7 @@ namespace PocketPet
 
         // ---------- Getting to work ----------
 
-        string WorkBlockedAt(string id, LifeSave s) => s.career != id ? "You don't work here yet" : WorkBlocked(s);
+        string WorkBlockedAt(string id, LifeSave s) => s.career != id ? (id == "army" ? "Talk to the recruiter to enlist" : "You don't work here yet") : id == "army" && s.army < 2 ? "Boot camp comes first" : WorkBlocked(s);
 
         string WorkBlocked(LifeSave s)
         {
@@ -206,6 +208,7 @@ namespace PocketPet
 
         public void EnterOffice()
         {
+            if (Soldier && Save.army < 2) { Toast("Boot camp comes first. Talk to the recruiter.", true); return; }
             if (WorkBlocked(Save) != null) { Toast(WorkBlocked(Save), true); return; }
             AtWork = true;
             You.ResetAll();
@@ -229,6 +232,7 @@ namespace PocketPet
             }
             workCard.gameObject.SetActive(true);
             RefreshWorkCard();
+            if (Soldier) ArmyArrive();
         }
 
         void LeaveWork()
@@ -240,6 +244,7 @@ namespace PocketPet
 
         void LeaveOffice()
         {
+            if (Soldier && AtWork) ArmyDepart();
             AtWork = false;
             You.ResetAll();
             You.Grid = null;
@@ -473,7 +478,7 @@ namespace PocketPet
                 var career = c;
                 bool needsLicense = c.Id == "pharmacy" && !Save.license;
                 bool can = c.Open && !needsLicense;
-                var b = Hud.Pill(card.transform, needsLicense ? "Needs a license" : c.Open ? (MyCareer != null ? "Switch" : "Apply") : "Coming soon", can ? Hud.Mint : new Color(1, 1, 1, 0.1f), can ? Hud.Ink : Hud.Muted, 22, () => { if (can) Hire(career); else if (needsLicense) Toast("Earn your pharmacist license at Maple Community College on Main Street."); });
+                var b = Hud.Pill(card.transform, needsLicense ? "Needs a license" : c.Id == "army" ? "Enlist" : c.Open ? (MyCareer != null ? "Switch" : "Apply") : "Coming soon", can ? Hud.Mint : new Color(1, 1, 1, 0.1f), can ? Hud.Ink : Hud.Muted, 22, () => { if (can) Hire(career); else if (needsLicense) Toast("Earn your pharmacist license at Maple Community College on Main Street."); });
                 Ui.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(w - 32, 62));
                 col++;
             }
@@ -481,6 +486,7 @@ namespace PocketPet
 
         void Hire(Careers.Career c)
         {
+            if (c.Id == "army") { Hud.CloseModal(); OpenEnlist(); return; }
             if (AtWork) LeaveOffice();
             Save.career = c.Id;
             Save.careerLevel = 0; Save.daysAtLevel = 0; Save.perf = 50;
