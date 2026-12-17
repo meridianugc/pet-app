@@ -97,7 +97,7 @@ namespace PocketPet
                         if (t.name.ToLowerInvariant().Contains("front")) { fz += c.Body.InverseTransformPoint(t.position).z - Catalog.LocalBounds(c.Body, m.transform).center.z; nf++; }
                     if (nf > 0 && fz < 0) m.transform.RotateAround(Catalog.LocalBounds(c.Body, m.transform).center, Vector3.up, 180);
                 }
-                bool own = BlenderCar.Is(kit ?? spec.Kit);
+                bool own = BlenderCar.Is(prefab.name);
                 if (own)
                 {
                     // Blender cars: real materials, bolt-on parts hidden until bought. They face +Z;

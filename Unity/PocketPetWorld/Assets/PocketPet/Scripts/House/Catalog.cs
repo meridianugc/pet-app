@@ -25,9 +25,18 @@ namespace PocketPet
         {
             if (index == null) BuildIndex();
             foreach (var name in names)
+            {
+                // Old kit names now point at the Blender-modeled versions.
+                if (name != null && Remodeled.TryGetValue(name, out var bl) && index.TryGetValue(bl, out var nicer)) return nicer;
                 if (index.TryGetValue(name, out var found)) return found;
+            }
             return null;
         }
+
+        static readonly Dictionary<string, string> Remodeled = new Dictionary<string, string>
+        {
+            { "police", "bl-police" }, { "taxi", "bl-taxi" }, { "van", "bl-van" }, { "delivery", "bl-delivery" }, { "race", "bl-phantom" },
+        };
 
         public static int Count { get { if (index == null) BuildIndex(); return index.Count; } }
 

@@ -378,7 +378,7 @@ namespace PocketPet
             You.ResetAll();
             if (InCar) ExitCar();
             Save.minute = 13 * 60;
-            int idx = Array.FindIndex(Car.Lineup, m => BlenderCar.Is(m.Kit));
+            int idx = Array.FindIndex(Car.Lineup, m => m.Kit == "bl-tuner-r");
             if (idx >= 0 && idx < Town.Showroom.Count)
             {
                 var st = Town.Showroom[idx].position;
@@ -408,6 +408,21 @@ namespace PocketPet
             MyCar.SetLights(true);
             Cam(BayAt + new Vector3(0, 0.4f, 0), 160, 8, 6.5f);
             yield return snap("325-tuner-night", 2.5f);
+            MyCar.SetLights(false);
+            Save.minute = 13 * 60;
+            // The service fleet, remodeled: cruiser, taxi, van, box truck and the Phantom, side by side.
+            var row = new GameObject("Fleet shot");
+            var kits = new[] { "police", "taxi", "van", "delivery", "race" };
+            var at = BayAt + new Vector3(0, 0, 9);
+            for (int i = 0; i < kits.Length; i++)
+                Catalog.Spawn(row.transform, new[] { kits[i] }, at + new Vector3((i - 2) * 3.4f, 0, 0), 200, kits[i] == "delivery" ? new Vector3(2.3f, 0, 5.4f) : kits[i] == "van" ? new Vector3(2.1f, 0, 5f) : new Vector3(2.0f, 0, 4.4f), true, kits[i]);
+            Cam(at + new Vector3(0, 0.8f, 0), 200, 14, 15f);
+            yield return snap("326-fleet", 2.5f);
+            Cam(at + new Vector3(6.8f, 0.6f, 0), 230, 10, 7f);
+            yield return snap("327-phantom", 1.5f);
+            Cam(at + new Vector3(-6.8f, 0.6f, 0), 160, 10, 7f);
+            yield return snap("328-police", 1.5f);
+            Destroy(row);
         }
     }
 }

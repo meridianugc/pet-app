@@ -126,8 +126,15 @@ namespace PocketPet
             top.SetParent(car.Body, false);
             float roof = Catalog.LocalBounds(car.Body, car.Body).max.y;
             top.localPosition = new Vector3(0, roof + 0.06f, -0.1f);
-            var red = Shapes.RoundedBox(top, new Vector3(-0.32f, 0, 0), new Vector3(0.5f, 0.14f, 0.26f), SirenOff, "Red", false, 0.04f);
-            var blue = Shapes.RoundedBox(top, new Vector3(0.32f, 0, 0), new Vector3(0.5f, 0.14f, 0.26f), SirenOff, "Blue", false, 0.04f);
+            // The Blender cruiser has its own light bar (SirenR / SirenB); flash those instead.
+            var red = BlenderCar.Part(car.Body, "SirenR")?.gameObject;
+            var blue = BlenderCar.Part(car.Body, "SirenB")?.gameObject;
+            if (red == null || blue == null)
+            {
+                red = Shapes.RoundedBox(top, new Vector3(-0.32f, 0, 0), new Vector3(0.5f, 0.14f, 0.26f), SirenOff, "Red", false, 0.04f);
+                blue = Shapes.RoundedBox(top, new Vector3(0.32f, 0, 0), new Vector3(0.5f, 0.14f, 0.26f), SirenOff, "Blue", false, 0.04f);
+            }
+            else top.localPosition = new Vector3(0, roof - 0.1f, 0);
             var lamp = new GameObject("Siren light").AddComponent<Light>();
             lamp.transform.SetParent(top, false);
             lamp.transform.localPosition = new Vector3(0, 0.4f, 0);

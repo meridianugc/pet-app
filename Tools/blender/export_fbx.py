@@ -32,7 +32,10 @@ for w in wheels:
     w.name = w.name.split(".")[0]
 INTERIOR = ("Tub", "Dash", "Cluster", "Gauge", "Console", "Shifter", "Steer", "Seat", "Bolster", "RearShelf")
 interior = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(INTERIOR) and o not in kit]
-rest = [o for o in sc.objects if o.type == 'MESH' and o not in kit and o not in wheels and o not in interior]
+# siren lenses stay their own objects so the game can flash them
+sirens = [o for o in sc.objects if o.type == 'MESH' and o.name.split(".")[0] in ("SirenR", "SirenB")]
+for o in sirens: o.name = o.name.split(".")[0]
+rest = [o for o in sc.objects if o.type == 'MESH' and o not in kit and o not in wheels and o not in interior and o not in sirens]
 sel(interior); bpy.ops.object.join(); bpy.context.active_object.name = "Interior"
 sel(rest); bpy.ops.object.join(); body = bpy.context.active_object; body.name = "Body"
 
