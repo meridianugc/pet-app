@@ -64,8 +64,8 @@ namespace PocketPet
                 case "Neon": return Shapes.Glow(Shapes.Hex("#2F7BFF"));
                 case "Titanium": return Lit("titanium", Shapes.Hex("#8F88B0"), 0.85f, 1f);
                 case "Interior": return Lit("interior", Shapes.Hex("#17171A"), 0.25f);
-                case "Seat": return Lit("seat", Shapes.Hex("#1D1E22"), 0.15f);
-                case "SeatAccent": return Lit("seataccent", Shapes.Hex("#1F49D6"), 0.25f);
+                case "Seat": return Lit("seat" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.15f);
+                case "SeatAccent": return Lit("seataccent" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.25f);
                 case "Gauge": return Shapes.Glow(Shapes.Hex("#6FB6FF"));
             }
             return null;

@@ -504,7 +504,7 @@ namespace PocketPet
             Save.car = index;
             Save.carClaimed = true;
             Save.carFuel = 100;
-            Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = 180;
+            Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
             Save.parkedOnStreetAt = -1;
             SpawnMyCar();
             Sfx("jingle_money", 0.7f);
