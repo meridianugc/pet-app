@@ -73,6 +73,7 @@ namespace PocketPet
             // Going straight is a bit more likely than turning.
             var d = DirOf(from, to);
             int si = options.FindIndex(l => Vector3.Dot(DirOf(to, l), d) > 0.9f);
+            if (si >= 0 && town.IsOverpass(town.Nodes[to])) return options[si];   // over (or under) an overpass: straight on
             float r = rng != null ? (float)rng.NextDouble() : Random.value;
             if (si >= 0 && r < 0.45f) return options[si];
             int i = rng != null ? rng.Next(options.Count) : Random.Range(0, options.Count);
@@ -248,6 +249,24 @@ namespace PocketPet
                 }
             }
             if (dir.sqrMagnitude < 0.01f) dir = fwd;
+            // Up and over the overpasses.
+            if (town.Spans.Count > 0)
+            {
+                var from = town.Nodes[d.From];
+                var road = Mathf.Abs(d.Dir.x) > 0.5f ? from.H : from.V;
+                if (road.Highway)
+                {
+                    float sAt = road.Horizontal ? p.x : p.z;
+                    float h = town.DeckOn(road, sAt);
+                    if (h > 0)
+                    {
+                        p.y = h;
+                        float ahead = town.DeckOn(road, sAt + 1) - town.DeckOn(road, sAt - 1);
+                        float along = road.Horizontal ? dir.x : dir.z;
+                        dir = new Vector3(dir.x, ahead * 0.5f * along, dir.z).normalized;
+                    }
+                }
+            }
             car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 12)), d.Speed, braking || d.Speed < 0.2f);
             car.SetLights(Night);
         }
