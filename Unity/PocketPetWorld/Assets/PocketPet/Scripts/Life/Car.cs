@@ -60,7 +60,8 @@ namespace PocketPet
         bool ownLamps;                     // the model has its own HeadLamps / BrakeLights
         float aiYaw;
         Material brakeOff, brakeOn;
-        AudioSource engine, horn;
+        AudioSource horn;
+        EngineAudio engine;
         float roll, pitch, wheelSpin;
         public float Length = 4.2f, Width = 1.9f;
         public static readonly List<Car> All = new List<Car>();
@@ -186,12 +187,9 @@ namespace PocketPet
 
         public void SetUpSound()
         {
-            engine = gameObject.AddComponent<AudioSource>();
-            engine.loop = true;
-            engine.playOnAwake = false;
-            engine.volume = 0.0f;
-            engine.clip = EngineHum();
-            engine.Play();
+            // Each car sounds like its own engine (turbo six, V12, V8, diesel...).
+            engine = gameObject.AddComponent<EngineAudio>();
+            engine.Init(Spec.Kit);
             horn = gameObject.AddComponent<AudioSource>();
             horn.playOnAwake = false;
             horn.clip = HornTone();
@@ -374,8 +372,8 @@ namespace PocketPet
                 var em = ps.emission; em.rateOverTime = amount * 46;
                 var main = ps.main; main.startColor = tint;
             }
-            skid.volume = Mathf.Lerp(skid.volume, sand ? amount * 0.08f : amount * 0.22f, dt * 10);
-            skid.pitch = 0.85f + Mathf.Abs(Speed) / 40f;
+            skid.volume = Mathf.Lerp(skid.volume, sand ? amount * 0.06f : amount * 0.2f, dt * 10);
+            skid.pitch = 0.94f + Mathf.Clamp01(Mathf.Abs(Speed) / 40f) * 0.1f;
         }
 
         ParticleSystem MakeSmoke(Vector3 local)
@@ -403,19 +401,8 @@ namespace PocketPet
         static AudioClip SkidSound()
         {
             if (skidClip != null) return skidClip;
-            int rate = 22050, n = rate;
-            var data = new float[n];
-            float lp = 0;
-            var rng = new System.Random(7);
-            for (int i = 0; i < n; i++)
-            {
-                float t = i / (float)rate;
-                float noise = (float)rng.NextDouble() * 2 - 1;
-                lp += (noise - lp) * 0.35f;
-                float squeal = Mathf.Sin(2 * Mathf.PI * (880 + 60 * Mathf.Sin(2 * Mathf.PI * 7 * t)) * t);
-                data[i] = 0.45f * lp + 0.18f * squeal * (0.6f + 0.4f * Mathf.PerlinNoise(t * 30, 1));
-            }
-            skidClip = AudioClip.Create("Skid", n, 1, rate, false);
+            var data = EngineSynth.Squeal(9);   // rubber stick-slip, not a tone
+            skidClip = AudioClip.Create("Skid", data.Length, 1, EngineSynth.Rate, false);
             skidClip.SetData(data, 0);
             return skidClip;
         }
@@ -443,8 +430,7 @@ namespace PocketPet
             if (engine != null)
             {
                 float top = Spec.TopSpeed;
-                engine.volume = Mathf.Lerp(engine.volume, Player && Running ? (0.12f + Mathf.Abs(Speed) / top * 0.2f) * Spec.Loud : 0, dt * 4);
-                engine.pitch = 0.7f + Mathf.Abs(Speed) / top * 1.3f + gas * 0.15f;
+                engine.Tick(dt, Mathf.Abs(Speed) / top, Mathf.Clamp01(gas), Player && Running, Spec.Loud);
             }
         }
 
