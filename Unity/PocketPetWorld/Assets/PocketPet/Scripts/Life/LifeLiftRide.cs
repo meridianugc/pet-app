@@ -15,7 +15,7 @@ namespace PocketPet
     {
         const float RideSwap = 8f;      // metres up the vault shaft where the car hops across
         const float RideTotal = 18f;    // vault floor to the lawn
-        const float RideCamDist = 5f, RideCamPitch = 82f;
+        const float RideCamDist = 7f, RideCamPitch = 80f;
 
         Transform hatchLeft, hatchRight, hatchPlate;
         GameObject vaultShaft, homeShaftLights;
