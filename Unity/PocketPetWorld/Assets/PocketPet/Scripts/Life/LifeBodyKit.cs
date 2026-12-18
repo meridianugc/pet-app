@@ -387,6 +387,16 @@ namespace PocketPet
                 Cam(st + new Vector3(0, 0.6f, 0), 45, 10, 7f);
                 yield return snap("321-tuner-dealer-rear", 1.5f);
             }
+            // The whole lot from above, day and night (checks every model's roof and hood).
+            if (Town.Showroom.Count > 8)
+            {
+                var mid = Town.Showroom[8].position;
+                Cam(mid + new Vector3(2, 0.5f, 0), 250, 38, 16f);
+                yield return snap("329-lot-above", 2f);
+                Save.minute = 23 * 60;
+                yield return snap("330-lot-night", 2.5f);
+                Save.minute = 13 * 60;
+            }
             Save.money = 90000;
             SaveCar();
             UnblockCar();
