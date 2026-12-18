@@ -33,8 +33,12 @@ namespace PocketPet
             {
                 float z0 = exits[i].P.z + 8, z1 = exits[i + 1].P.z - 8;
                 if (z1 - z0 < 2) continue;
-                Shapes.Box(root, V(HighwayX, 0.4f, (z0 + z1) / 2), V(0.5f, 0.8f, z1 - z0), Jersey, "Divider");
-                Solids.Add(new Rect(HighwayX - 0.3f, z0, 0.6f, z1 - z0));
+                foreach (var (f0, f1) in FlatParts(exits[i].V, z0, z1))   // the hills carry their own barrier
+                {
+                    if (f1 - f0 < 0.5f) continue;
+                    Shapes.Box(root, V(HighwayX, 0.4f, (f0 + f1) / 2), V(0.5f, 0.8f, f1 - f0), Jersey, "Divider");
+                    Solids.Add(new Rect(HighwayX - 0.3f, f0, 0.6f, f1 - f0));
+                }
             }
             // Big green exit signs on gantries before each exit, both directions.
             int k = 1;

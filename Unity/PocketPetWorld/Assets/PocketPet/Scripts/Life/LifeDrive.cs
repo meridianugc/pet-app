@@ -24,6 +24,8 @@ namespace PocketPet
         void SetUpTown()
         {
             Town = Town.Build(transform);
+            // The LED boards over the highways put out an alert while the police are after you.
+            PocketPet.Town.AlertText = () => Save.wanted <= 0 ? null : Save.wanted >= 3 ? "POLICE ACTIVITY\nROADBLOCKS AHEAD" : "WANTED VEHICLE\nREPORT SIGHTINGS";
             Car.Solids.Clear();
             Car.Solids.AddRange(Town.Solids);
             // Our house, yard, the side neighbors and the trees out front.
@@ -423,6 +425,48 @@ namespace PocketPet
             yield return snap("298-overpass-night", 3f);
             Save.minute = 13 * 60;
             Rig.Pitch = 46;
+            yield return HighwayShots(snap);
+        }
+
+        IEnumerator HighwayShots(System.Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            void PutCar(Vector3 at, float yaw) { at.y = PocketPet.Town.GroundY(at.x, at.z, 99); MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); MyCar.Stop(); Rig.Snap(); }
+            Save.minute = 14 * 60;
+            Rig.Bounds = Town.CamBounds;
+            // The hills on Loop 1 south and the service road beside them.
+            Cam(new Vector3(-40, 0, -385), 20, 26, 85f);
+            yield return snap("300-loop-hills", 3f);
+            // Flying off a roller on the I-5.
+            if (!InCar) { You.Place(MyCar.DriverDoor, 0); yield return null; EnterCar(); }
+            PutCar(new Vector3(340, 0, Town.RingN - 9), 90);
+            MyCar.Launch(32);
+            Dash.ShotGas = 1; Dash.ShotSteer = 0;
+            yield return snap("301-jump", 1.45f);
+            PutCar(new Vector3(-170 + 4, 0, -330), 0);
+            MyCar.Launch(30);
+            yield return snap("302-big-hill", 3.4f);
+            Dash.ShotGas = 0;
+            MyCar.Stop();
+            // The LED board over Loop 1 and a billboard.
+            Cam(new Vector3(-140, 5.6f, -394), 90, 6, 20f);
+            yield return snap("303-led-board", 2f);
+            Cam(new Vector3(10, 10, -403), 180, 4, 24f);
+            yield return snap("304-billboard", 2f);
+            Cam(new Vector3(430, 0, Town.ServiceZ), 35, 38, 45f);
+            yield return snap("305-service-road", 2.5f);
+            Cam(new Vector3(260, 2, 106), 300, 24, 55f);
+            yield return snap("306-connector", 2.5f);
+            // The edge of the map: wall, trees, far hills.
+            Cam(new Vector3(120, 3, -398), 180, 10, 30f);
+            yield return snap("307-map-edge", 2.5f);
+            Cam(new Vector3(-470, 3, 120), 270, 10, 30f);
+            yield return snap("308-map-edge-west", 2.5f);
+            // Wanted: the boards flash a police alert.
+            Save.wanted = 2;
+            Cam(new Vector3(-140, 5.6f, -394), 90, 6, 20f);
+            yield return snap("309-led-alert", 0.6f);
+            Save.wanted = 0;
         }
 
         // ---------- Downtown driving check (Mochi inside, no interiors in the streets) ----------

@@ -254,7 +254,7 @@ namespace PocketPet
             {
                 var from = town.Nodes[d.From];
                 var road = Mathf.Abs(d.Dir.x) > 0.5f ? from.H : from.V;
-                if (road.Highway)
+                if (town.HasSpans(road))
                 {
                     float sAt = road.Horizontal ? p.x : p.z;
                     float h = town.DeckOn(road, sAt);
