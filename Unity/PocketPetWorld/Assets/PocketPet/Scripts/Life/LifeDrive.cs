@@ -439,11 +439,11 @@ namespace PocketPet
             yield return snap("300-loop-hills", 3f);
             // Flying off a roller on the I-5.
             if (!InCar) { You.Place(MyCar.DriverDoor, 0); yield return null; EnterCar(); }
-            PutCar(new Vector3(340, 0, Town.RingN - 9), 90);
+            PutCar(new Vector3(405, 0, Town.RingN - 9), 90);
             MyCar.Launch(32);
             Dash.ShotGas = 1; Dash.ShotSteer = 0;
             yield return snap("301-jump", 1.45f);
-            PutCar(new Vector3(-170 + 4, 0, -330), 0);
+            PutCar(new Vector3(-170 + 4, 0, -180), 0);
             MyCar.Launch(30);
             yield return snap("302-big-hill", 3.4f);
             Dash.ShotGas = 0;

@@ -80,32 +80,20 @@ namespace PocketPet
         {
             Road H(float at) => Roads.Find(o => o.Horizontal && o.Highway && Mathf.Abs(o.At - at) < 0.1f);
             Road Vt(float at) => Roads.Find(o => !o.Horizontal && o.Highway && Mathf.Abs(o.At - at) < 0.1f);
-            // Loop 1 south: two big hills, a hump, and rollers between the avenues.
+            // Just a few good jumps, not a pump track: big hills on the quiet stretches and a
+            // handful of sharp humps to launch off.
             var s = H(LoopS);
-            Hill(s, -63, 7, 50, 40); Hill(s, 105, 4, 30, 10); Hill(s, 261, 6, 45, 20);
-            foreach (var c in new[] { 380f, 440f, 500f, 560f, 620f, 680f }) Hill(s, c, 2.2f, 18);
-            // Loop 1 north: hills on the west half (the east half has the overpasses).
+            Hill(s, -63, 7, 50, 40); Hill(s, 261, 6, 45, 20); Hill(s, 500, 2.4f, 18);
             var n = H(LoopN);
-            Hill(n, -105, 5, 35, 10); Hill(n, 66, 7, 50, 40); Hill(n, 210, 4, 22, 6); Hill(n, 310, 3, 22, 4);
-            // Loop 1 west: a long climb and a big drop.
+            Hill(n, 66, 7, 50, 40);
             var w = Vt(LoopW);
-            Hill(w, -293, 6.5f, 45, 30); Hill(w, -67, 8, 55, 60);
-            // Loop 1 east: whoops between every exit.
+            Hill(w, -67, 8, 55, 60);
             var e = Vt(LoopE);
-            foreach (var (c, h, l) in new[] { (27f, 2.6f, 22f), (-36f, 1.8f, 15f), (-86f, 2f, 16f), (-136f, 1.8f, 14f), (-183f, 1.8f, 14f), (-232f, 2f, 17f), (-295f, 2.6f, 22f), (-356f, 2f, 16f) })
-                Hill(e, c, h, l);
-            // The I-5: rollers along the north side and both sides, and a jump on each connector.
-            var i5n = H(RingN);
-            foreach (var c in new[] { 310f, 380f, 440f, 500f, 560f, 620f }) Hill(i5n, c, 2.4f, c == 310 ? 24 : 18);
-            foreach (var x in new[] { RingW, RingE })
-            {
-                var r = Vt(x);
-                Hill(r, 106, 3.5f, 20);
-                foreach (var (c, l) in new[] { (190f, 18f), (255f, 22f), (325f, 22f), (390f, 18f) }) Hill(r, c, 2.4f, l);
-            }
-            // Route 9, down the middle: a big hill in the south and a jump near Maple Lane.
+            Hill(e, 27, 2.6f, 22); Hill(e, -295, 2.6f, 22);
+            Hill(H(RingN), 440, 2.6f, 20);
+            foreach (var x in new[] { RingW, RingE }) Hill(Vt(x), 106, 3.5f, 20);    // the connectors
             var r9 = Roads.Find(o => o.Name == "Route 9");
-            Hill(r9, -305, 6, 45, 20); Hill(r9, 36, 3, 18);
+            Hill(r9, -305, 6, 45, 20);
         }
 
         public bool IsOverpass(Node n) => Overpass.Contains(n.Index);
