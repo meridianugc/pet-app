@@ -37,7 +37,7 @@ namespace PocketPet
             new Model { Brand = "Torro", Name = "Trail", Kit = "bl-trail", Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
             new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
             // Modeled in Blender: a late-90s twin-turbo coupe, silver with blue stripes.
-            new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Price = 58000, TopSpeed = 35, Accel = 11.5f, Grip = 1.08f, Paint = "#B9BEC6" },
+            new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Price = 58000, TopSpeed = 39, Accel = 13.5f, Grip = 1.15f, Paint = "#B9BEC6" },
         };
 
         public Model Spec;
