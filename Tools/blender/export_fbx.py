@@ -26,6 +26,15 @@ for o in sc.objects:
         for m in list(o.modifiers):
             bpy.ops.object.modifier_apply(modifier=m.name)
 
+# The body shell's boolean arch cuts can flip faces; game engines cull back faces, so
+# point every face of the shell outward again (the shell is closed, so this is reliable).
+import bmesh
+for o in sc.objects:
+    if o.type == 'MESH' and o.name.split(".")[0] in ("Body",):
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+
 kit = set(bpy.data.collections["Kit"].objects)
 wheels = [o for o in sc.objects if o.name.startswith("Wheel_")]
 for w in wheels:
