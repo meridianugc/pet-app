@@ -22,8 +22,9 @@ namespace PocketPet
         {
             Roads.Add(new Road { Name = "I-5", Horizontal = true, At = RingS, From = RingW, To = RingE, Width = RingWidth, Highway = true, Wide = true });
             Roads.Add(new Road { Name = "I-5", Horizontal = true, At = RingN, From = RingW, To = RingE, Width = RingWidth, Highway = true, Wide = true });
-            Roads.Add(new Road { Name = "I-5", Horizontal = false, At = RingW, From = RingS, To = RingN, Width = RingWidth, Highway = true, Wide = true });
-            Roads.Add(new Road { Name = "I-5", Horizontal = false, At = RingE, From = RingS, To = RingN, Width = RingWidth, Highway = true, Wide = true });
+            // The west and east sides carry on south past the ring to meet Loop 1: the connectors.
+            Roads.Add(new Road { Name = "I-5", Horizontal = false, At = RingW, From = LoopN, To = RingN, Width = RingWidth, Highway = true, Wide = true });
+            Roads.Add(new Road { Name = "I-5", Horizontal = false, At = RingE, From = LoopN, To = RingN, Width = RingWidth, Highway = true, Wide = true });
             for (int i = 0; i < SkyStreets.Length; i++)
                 Roads.Add(new Road { Name = SkyStreetNames[i], Horizontal = true, At = SkyStreets[i], From = RingW, To = RingE, Width = 10, City = true });
         }
@@ -278,7 +279,7 @@ namespace PocketPet
                 bool lifted = false;
                 foreach (var sp in Spans)
                 {
-                    var a = sp.R.Area; float e0 = sp.A - RampLen, e1 = sp.B + RampLen;
+                    var a = sp.R.Area; float e0 = sp.A - sp.L, e1 = sp.B + sp.L;
                     var zone = sp.R.Horizontal ? Rect.MinMaxRect(e0, a.yMin - 0.5f, e1, a.yMax + 0.5f) : Rect.MinMaxRect(a.xMin - 0.5f, e0, a.xMax + 0.5f, e1);
                     if (zone.Overlaps(r)) { lifted = true; break; }
                 }

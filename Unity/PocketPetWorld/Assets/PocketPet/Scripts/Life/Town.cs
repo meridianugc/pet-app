@@ -99,6 +99,7 @@ namespace PocketPet
             SkylineRoads();
             DuneRoads();
             CottageRoads();
+            ServiceRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -133,6 +134,7 @@ namespace PocketPet
             City();
             Skyline();
             Overpasses();
+            HighwayExtras();
             DuneLand();
             CottageLand();
             Lamps();
@@ -253,6 +255,7 @@ namespace PocketPet
 
         void Update()
         {
+            TickBoards();
             if (redOn == null)
             {
                 redOn = Shapes.Glow(Shapes.Hex("#FF3B30")); yellowOn = Shapes.Glow(Shapes.Hex("#FFC233")); greenOn = Shapes.Glow(Shapes.Hex("#34E27A"));
