@@ -89,7 +89,18 @@ namespace PocketPet
                 OnDone = l => l.StartCoroutine(l.TunnelToHideout()),
             });
             if (Save.gunRoom) ApplyGunRoom();
+            VaultWithHideout();
             ApplyTunnel();
+        }
+
+        /// The hideout's tunnel needs the car vault at the far end, so owning the hideout
+        /// comes with the vault (and the garage over it): no sealed shutter at the end.
+        void VaultWithHideout()
+        {
+            if (!Save.gunRoom || Save.garage >= 2) return;
+            Save.garage = 2;
+            ApplyGarage();
+            if (Save.First("vaultfree")) Toast("Oakline finished the car vault under your garage with the hideout. The tunnel goes straight through to it.");
         }
 
         /// The tunnel opens when you own both the secret room and the car vault.
@@ -240,7 +251,7 @@ namespace PocketPet
             ShopIn = Vault;
             You.ResetAll();
             You.Grid = Vault.Grid;
-            var at = Vault.TunnelDoor.Stand + new Vector3(0.3f, 0, 0);
+            var at = Vault.TunnelDoor.Stand + new Vector3(-0.4f, 0, 0);
             You.Place(at, 270);
             if (Mochi.Indoors) Mochi.GoInside(Vault.Grid, at + new Vector3(0.6f, 0, -0.8f));
             Rig.Mode = CameraRig.View.Overview;
@@ -254,7 +265,7 @@ namespace PocketPet
             ShopIn = SecretRoom;
             You.ResetAll();
             You.Grid = SecretRoom.Grid;
-            var at = SecretRoom.TunnelVaultEnd + new Vector3(0.5f, 0, 0);
+            var at = SecretRoom.TunnelVaultEnd + new Vector3(1.4f, 0, 0);
             You.Place(at, 90);
             if (Mochi.Indoors) Mochi.GoInside(SecretRoom.Grid, at + new Vector3(-0.4f, 0, -0.5f));
             MochiAway = !Mochi.Indoors;
@@ -272,9 +283,9 @@ namespace PocketPet
             HideoutRescue();
             if (tunnelBusy || Hud.Busy || You.Current != null || SecretRoom == null || Vault == null) return;
             var p = You.transform.position;
-            if (ShopIn == SecretRoom && Save.garage >= 2 && p.x < SecretRoom.O.x + 0.9f && Mathf.Abs(p.z - SecretRoom.TunnelVaultEnd.z) < 1.4f)
+            if (ShopIn == SecretRoom && Save.garage >= 2 && p.x < SecretRoom.O.x + 1.6f && Mathf.Abs(p.z - SecretRoom.TunnelVaultEnd.z) < 1.4f)
                 CrossIntoVault();
-            else if (ShopIn == Vault && Save.gunRoom && p.x > Vault.O.x + Vault.W - 0.75f && Mathf.Abs(p.z - (Vault.O.z + Workplace.TunnelZ)) < 1.4f)
+            else if (ShopIn == Vault && Save.gunRoom && p.x > Vault.O.x + Vault.W - 1.0f && Mathf.Abs(p.z - (Vault.O.z + Workplace.TunnelZ)) < 1.4f)
                 CrossIntoHideout();
         }
 
@@ -368,6 +379,7 @@ namespace PocketPet
             Spend(SecretRoomPrice, "Oakline Builders");
             Save.gunRoom = true;
             ApplyGunRoom();
+            VaultWithHideout();
             ApplyTunnel();
             Sfx("jingle_skill", 0.7f);
             Toast("The secret room is done. Tap the living room bookcase and pull the red book.");

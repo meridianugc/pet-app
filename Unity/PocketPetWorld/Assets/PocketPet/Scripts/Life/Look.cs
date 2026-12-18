@@ -148,6 +148,18 @@ namespace PocketPet
 
         static Texture2D New(int size) => new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
 
+        /// Ground with a rectangular hole cut out of it (four strips around the hole).
+        public static GameObject GroundHole(Transform parent, Rect area, Rect hole, float y, Material m, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            Ground(go.transform, Rect.MinMaxRect(area.xMin, area.yMin, area.xMax, hole.yMin), y, m, name);
+            Ground(go.transform, Rect.MinMaxRect(area.xMin, hole.yMax, area.xMax, area.yMax), y, m, name);
+            Ground(go.transform, Rect.MinMaxRect(area.xMin, hole.yMin, hole.xMin, hole.yMax), y, m, name);
+            Ground(go.transform, Rect.MinMaxRect(hole.xMax, hole.yMin, area.xMax, hole.yMax), y, m, name);
+            return go;
+        }
+
         /// A flat quad lying on the ground, with UVs in meters so textures tile evenly.
         public static GameObject Ground(Transform parent, Rect area, float y, Material m, string name)
         {

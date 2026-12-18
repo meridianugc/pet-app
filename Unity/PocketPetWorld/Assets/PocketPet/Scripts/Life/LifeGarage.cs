@@ -216,6 +216,18 @@ namespace PocketPet
             liftBusy = true;
             var car = MyCar.transform;
             bool below = ShopIn == Vault;
+            if (below && drive)
+            {
+                // One continuous ride: up the shaft, out through the lawn flaps, off to the street.
+                yield return RideUp(MyCar);
+                Save.carBelow = false;
+                liftBusy = false;
+                You.gameObject.SetActive(true);
+                EnterCar();
+                SaveCar();
+                PlaceCarThing();
+                yield break;
+            }
             if (below)
             {
                 yield return Curtain(1, 0.4f);
