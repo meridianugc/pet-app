@@ -80,7 +80,7 @@ namespace PocketPet
         void Lay()
         {
             // Grass under the whole town (the home lawn sits on top of it).
-            Look.Ground(root, World, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            Look.GroundHole(root, World, Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
@@ -99,6 +99,7 @@ namespace PocketPet
             SkylineRoads();
             DuneRoads();
             CottageRoads();
+            ServiceRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -117,6 +118,7 @@ namespace PocketPet
                 }
             // Loop 1 has no stoplights: traffic flows through its exits.
             foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = n.Index * 3.7f; }
+            PlanOverpasses();
 
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
@@ -131,6 +133,8 @@ namespace PocketPet
             LoopHighway();
             City();
             Skyline();
+            Overpasses();
+            HighwayExtras();
             DuneLand();
             CottageLand();
             Lamps();
@@ -139,7 +143,8 @@ namespace PocketPet
         void DrawRoad(Road r)
         {
             float y = r.Horizontal ? 0.010f : 0.012f;
-            Look.Ground(root, r.Area, y, Look.Asphalt(), r.Name);
+            if (r.Highway && Spans.Exists(sp => sp.R == r)) DrawHighwayGround(r);
+            else Look.Ground(root, r.Area, y, Look.Asphalt(), r.Name);
             Map.Add((r.Area, MapRoad, 2));
             // Sidewalks between crossings on both sides.
             var along = Nodes.FindAll(n => (r.Horizontal ? n.H : n.V) == r);
@@ -250,6 +255,7 @@ namespace PocketPet
 
         void Update()
         {
+            TickBoards();
             if (redOn == null)
             {
                 redOn = Shapes.Glow(Shapes.Hex("#FF3B30")); yellowOn = Shapes.Glow(Shapes.Hex("#FFC233")); greenOn = Shapes.Glow(Shapes.Hex("#34E27A"));
@@ -393,6 +399,9 @@ namespace PocketPet
             rt.localPosition = V(0, 0, -0.005f);
             var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 52), Color.white, true);
             Ui.Stretch(label.rectTransform, 10, 10, 4, 4);
+            // Long text shrinks to fit the board instead of spilling off it.
+            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = true; label.resizeTextMinSize = 8; label.resizeTextMaxSize = Mathf.RoundToInt(height * 52);
         }
 
         void ParkingLot(Rect r, bool vertical)
@@ -642,6 +651,7 @@ namespace PocketPet
                         var at = r.Horizontal ? V(s, 0, r.At + side * off) : V(r.At + side * off, 0, s);
                         // Skip spots next to crossings and the home's driveway.
                         if (Nodes.Exists(n => (n.P - at).magnitude < 7)) continue;
+                        if (RawDeck(at.x, at.z, 4) > 0) continue;            // under an overpass
                         if (r.Name == "Maple Lane" && at.x > 13 && at.x < 20) continue;
                         var toRoad = r.Horizontal ? V(0, 0, -side) : V(-side, 0, 0);
                         StreetLamp(at, toRoad, step <= 18);

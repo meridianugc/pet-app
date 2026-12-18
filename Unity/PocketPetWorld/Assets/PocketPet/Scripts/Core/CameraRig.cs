@@ -27,6 +27,10 @@ namespace PocketPet
         Vector2 downAt;
 
         const float MinDistance = 4.5f;
+        /// Outdoors you can swipe down far enough to tilt the camera up and look at the sky,
+        /// the towers and the overpasses; inside rooms it stays above the walls.
+        public bool Outdoors => Bounds.width > 200;
+        float MinPitch => Outdoors ? -28 : 18;
         float MaxDistance => MaxDistanceOverride > 0 ? MaxDistanceOverride : 30f;
         public float MaxDistanceOverride;
 
@@ -123,7 +127,7 @@ namespace PocketPet
                         // Swipe turns the camera around you (and tilts it), staying on you.
                         float scale = 1080f / Mathf.Max(Screen.height, 1);
                         Yaw += delta.x * 0.25f * scale;
-                        Pitch = Mathf.Clamp(Pitch - delta.y * 0.12f * scale, 18, 75);
+                        Pitch = Mathf.Clamp(Pitch - delta.y * 0.12f * scale, MinPitch, 75);
                     }
                 }
             }
@@ -158,7 +162,7 @@ namespace PocketPet
                 orbitLast = t.position;
                 float scale = 1080f / Mathf.Max(Screen.height, 1);
                 Yaw += d.x * 0.25f * scale;
-                Pitch = Mathf.Clamp(Pitch - d.y * 0.12f * scale, 18, 75);
+                Pitch = Mathf.Clamp(Pitch - d.y * 0.12f * scale, MinPitch, 75);
                 if (d.sqrMagnitude > 0.5f) Dragged = true;
             }
             if (!seen) orbitFinger = -1;
@@ -186,7 +190,7 @@ namespace PocketPet
                 var d = t.position - lookLast;
                 lookLast = t.position;
                 Yaw += d.x * 0.22f;
-                LookPitch = Mathf.Clamp(LookPitch - d.y * 0.12f, -10, 50);
+                LookPitch = Mathf.Clamp(LookPitch - d.y * 0.12f, Mode == View.Chase ? -32 : -40, 50);
                 if ((t.position - downAt).magnitude > 12) Dragged = true;
             }
             if (Input.touchCount == 0 && Input.GetMouseButton(0) && Mode != View.Chase)
@@ -233,8 +237,17 @@ namespace PocketPet
             distanceSmooth = Mathf.Lerp(distanceSmooth, Distance, k);
             // Zoomed in, the camera tilts a little lower for a more personal angle.
             float zoomTilt = Mathf.InverseLerp(MaxDistance, MinDistance, distanceSmooth) * 10;
-            var rotation = Quaternion.Euler(pitchSmooth - zoomTilt, yawSmooth, 0);
-            Cam.transform.position = focusSmooth + Vector3.up * 0.4f - rotation * Vector3.forward * distanceSmooth;
+            float pitchNow = pitchSmooth - zoomTilt;
+            var rotation = Quaternion.Euler(pitchNow, yawSmooth, 0);
+            // Tilted low, the camera drops to just above the ground behind you and looks up.
+            float low = Mathf.InverseLerp(18, -20, pitchNow);
+            var position = focusSmooth + Vector3.up * (0.4f + low * 1.2f) - rotation * Vector3.forward * distanceSmooth;
+            if (low > 0)
+            {
+                float floor = Dunes.H(position.x, position.z) + 0.45f;
+                if (position.y < floor) position.y = floor;
+            }
+            Cam.transform.position = position;
             Cam.transform.rotation = rotation;
         }
 
@@ -255,11 +268,21 @@ namespace PocketPet
             chaseDist = snap ? 9f : Mathf.Lerp(chaseDist, 8.8f + sp * 0.16f, dt * 2);
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
-            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch + 4, 8, 48), chaseYaw + Yaw, 0);
+            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch + 4, 3, 48), chaseYaw + Yaw, 0);
             var position = Walker.position + Vector3.up * 3.0f - rotation * Vector3.forward * chaseDist;
             position = KeepOutOfBuildings(Walker.position, position);
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
-            var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * (5.5f + sp * 0.5f) + Vector3.up * 0.6f;
+            // Driving under an overpass: keep the camera below the deck.
+            if (Town.I != null && Town.I.Spans.Count > 0)
+            {
+                float deck = Town.I.RawDeck(position.x, position.z, 1.5f);
+                if (deck > Walker.position.y + 2.5f && position.y > deck - 1.7f) position.y = Mathf.Max(Walker.position.y + 1.3f, deck - 1.7f);
+            }
+            float reach = 5.5f + sp * 0.5f;
+            var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * reach + Vector3.up * 0.6f;
+            // Drag down to look up (at the overpasses and towers) while you drive.
+            float up = Mathf.Max(0, 4 - LookPitch);
+            if (up > 0) ahead += Vector3.up * Mathf.Tan(Mathf.Min(up, 40) * Mathf.Deg2Rad) * (reach + chaseDist) * 1.1f;
             lookSmooth = snap ? ahead : Vector3.Lerp(lookSmooth, ahead, 1 - Mathf.Exp(-dt * 6));
             Cam.nearClipPlane = 0.2f;
             Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(54 + sp * 0.45f, 54, 68), snap ? 1 : dt * 2);

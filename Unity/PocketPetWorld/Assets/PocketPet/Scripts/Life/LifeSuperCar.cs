@@ -76,16 +76,29 @@ namespace PocketPet
                 MyCar.Stop();
                 SaveCar(); PlaceCarThing();
             }
-            yield return Curtain(1, 0.4f);
-            if (ShopIn == Vault) ExitVault(Home.GaragePanelStand);
-            You.gameObject.SetActive(false);
+            // Your own car might be sitting on the vault elevator: it goes up to the garage first.
+            if (Save.carBelow && MyCar != null)
+            {
+                var (at, yaw) = CarHomeSpot(0);
+                MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+                MyCar.Stop();
+                Save.carBelow = false;
+                SaveCar(); PlaceCarThing();
+            }
             superOld = MyCar; MyCar = superCar; superOut = true;
+            superThing.Stand = SuperBay + new Vector3(-1.6f, 0, -0.4f);
+            // The Phantom rolls off Bay 2 onto the elevator plate, then up we go.
             var car = superCar.transform;
-            car.SetPositionAndRotation(new Vector3(Home.GarageSpot.x, -ShaftDepth, Home.GarageSpot.z), Quaternion.Euler(0, 180, 0));
-            if (Home.GarageLift != null) Home.GarageLift.position = new Vector3(Home.GarageLift.position.x, -ShaftDepth, Home.GarageLift.position.z);
-            GarageCam();
-            yield return Curtain(0, 0.4f);
-            yield return Move(Home.GarageLift, car, -ShaftDepth, 0, 3.0f);
+            Vector3 from = car.position, to = Vault.VaultSpot;
+            You.ResetAll();
+            You.gameObject.SetActive(false);
+            superCar.Running = true; superCar.SetLights(true);
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.2f)
+            {
+                car.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, t));
+                yield return null;
+            }
+            yield return RideUp(superCar);
             liftBusy = false;
             You.gameObject.SetActive(true);
             EnterCar();
@@ -112,26 +125,29 @@ namespace PocketPet
             PlaceCarThing();
         }
 
-        /// In the home garage: down the elevator to Bay 2, and you step out in the vault.
+        /// On the lawn hatch: down the elevator to Bay 2, and you step out in the vault.
         IEnumerator SuperDown()
         {
             if (liftBusy || !superOut) yield break;
             liftBusy = true;
             superCar.Stop();
             var car = superCar.transform;
-            car.SetPositionAndRotation(new Vector3(Home.GarageSpot.x, 0, Home.GarageSpot.z), Quaternion.Euler(0, 180, 0));
-            Dash.SetAction("Going down...", null); Rig.Walker = null;
-            GarageCam();
-            yield return Move(Home.GarageLift, car, 0, -ShaftDepth, 3.2f);
-            yield return Curtain(1, 0.4f);
-            car.position = new Vector3(car.position.x, 0, car.position.z);
+            yield return RideDown(superCar);
             liftBusy = false;
             ExitCar();   // hands MyCar back to your own car (AfterExitSuper)
-            if (Home.GarageLift != null) Home.GarageLift.position = new Vector3(Home.GarageLift.position.x, 0, Home.GarageLift.position.z);
+            liftBusy = true;
+            EnterVault(true);
+            You.Place(Vault.VaultSpot + new Vector3(-1.9f, 0, -0.6f), 90);
+            // It rolls itself back across to Bay 2.
+            Vector3 from = car.position, to = SuperBay;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.2f)
+            {
+                car.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, t));
+                yield return null;
+            }
+            superLoose = false;
             SuperHome();
-            EnterVault(false);
-            You.Place(superThing.Stand, 90);
-            yield return Curtain(0, 0.4f);
+            liftBusy = false;
             Toast("The Phantom is back on Bay 2.");
         }
 
