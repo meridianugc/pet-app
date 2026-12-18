@@ -463,7 +463,7 @@ namespace PocketPet
         void Terrain(float dt)
         {
             var p = transform.position;
-            float ground = Dunes.H(p.x, p.z);
+            float ground = Town.GroundY(p.x, p.z, p.y);
             if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { slopePitch = Mathf.Lerp(slopePitch, 0, dt * 6); slopeRoll = Mathf.Lerp(slopeRoll, 0, dt * 6); return; }
             Vy -= 24f * dt;
             float y = p.y + Vy * dt;
@@ -485,8 +485,8 @@ namespace PocketPet
                 // Lean with the slope under the wheels.
                 float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
                 var f = transform.forward; var r = transform.right;
-                float hf = Dunes.H(p.x + f.x * half, p.z + f.z * half), hb = Dunes.H(p.x - f.x * half, p.z - f.z * half);
-                float hr = Dunes.H(p.x + r.x * side, p.z + r.z * side), hl = Dunes.H(p.x - r.x * side, p.z - r.z * side);
+                float hf = Town.GroundY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.GroundY(p.x - f.x * half, p.z - f.z * half, y);
+                float hr = Town.GroundY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.GroundY(p.x - r.x * side, p.z - r.z * side, y);
                 float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
                 slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(tp, -32, 32), dt * 10);
                 slopeRoll = Mathf.Lerp(slopeRoll, Mathf.Clamp(tr, -25, 25), dt * 10);
@@ -533,6 +533,7 @@ namespace PocketPet
         {
             var front = p + dir.normalized * Length * 0.45f;
             foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
             foreach (var other in All)
             {
                 if (other == this) continue;
@@ -545,6 +546,7 @@ namespace PocketPet
         {
             var front = p + transform.forward * Mathf.Sign(Speed) * Length * 0.45f;
             foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
             foreach (var other in All)
             {
                 if (other == this) continue;

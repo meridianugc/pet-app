@@ -48,6 +48,7 @@ namespace PocketPet
         void LoopHighway()
         {
             int exitNo = 10;
+            var deckLanes = new List<Rect>();
             foreach (var r in Roads)
             {
                 if (!r.Highway || r.Wide) continue;
@@ -56,16 +57,21 @@ namespace PocketPet
                 // Concrete divider between exits.
                 for (int i = 0; i + 1 < along.Count; i++)
                 {
-                    float s0 = (r.Horizontal ? along[i].P.x : along[i].P.z) + 10, s1 = (r.Horizontal ? along[i + 1].P.x : along[i + 1].P.z) - 10;
+                    float s0 = (r.Horizontal ? along[i].P.x : along[i].P.z) + (IsOverpass(along[i]) ? 0 : 10), s1 = (r.Horizontal ? along[i + 1].P.x : along[i + 1].P.z) - (IsOverpass(along[i + 1]) ? 0 : 10);
                     if (s1 - s0 < 2) continue;
-                    var c = r.Horizontal ? V((s0 + s1) / 2, 0.4f, r.At) : V(r.At, 0.4f, (s0 + s1) / 2);
-                    Shapes.Box(root, c, r.Horizontal ? V(s1 - s0, 0.8f, 0.5f) : V(0.5f, 0.8f, s1 - s0), Jersey, "Divider");
-                    Solids.Add(r.Horizontal ? new Rect(s0, r.At - 0.3f, s1 - s0, 0.6f) : new Rect(r.At - 0.3f, s0, 0.6f, s1 - s0));
-                    // White lane lines either side of the divider.
+                    foreach (var (f0, f1) in FlatParts(r, s0, s1))
+                    {
+                        if (f1 - f0 < 0.5f) continue;
+                        var c = r.Horizontal ? V((f0 + f1) / 2, 0.4f, r.At) : V(r.At, 0.4f, (f0 + f1) / 2);
+                        Shapes.Box(root, c, r.Horizontal ? V(f1 - f0, 0.8f, 0.5f) : V(0.5f, 0.8f, f1 - f0), Jersey, "Divider");
+                        Solids.Add(r.Horizontal ? new Rect(f0, r.At - 0.3f, f1 - f0, 0.6f) : new Rect(r.At - 0.3f, f0, 0.6f, f1 - f0));
+                    }
+                    // White lane lines either side of the divider (on an overpass they follow the deck).
                     for (float s = s0; s < s1 - 3; s += 9)
                         foreach (int side in new[] { -1, 1 })
                         {
                             float off = r.At + side * r.Width / 4;
+                            if (Elevated(r, s) || Elevated(r, s + 3)) { deckLanes.Add(r.Horizontal ? new Rect(s, off - 0.07f, 3, 0.14f) : new Rect(off - 0.07f, s, 0.14f, 3)); continue; }
                             Shapes.Box(root, r.Horizontal ? V(s + 1.5f, 0.021f, off) : V(off, 0.023f, s + 1.5f), r.Horizontal ? V(3, 0.01f, 0.14f) : V(0.14f, 0.01f, 3), White, "Lane");
                         }
                 }
@@ -74,22 +80,25 @@ namespace PocketPet
                 {
                     var cross = r.Horizontal ? n.V : n.H;
                     if (cross.Highway) continue;
+                    if (IsOverpass(n)) { exitNo++; continue; }     // flies over: no exit here
                     foreach (int dir in new[] { -1, 1 })
                     {
                         float s = (r.Horizontal ? n.P.x : n.P.z) + dir * 26;
                         if (s < r.From + 12 || s > r.To - 12) continue;
+                        float lift = DeckOn(r, s);
                         var g = new GameObject("Exit gantry").transform;
                         g.SetParent(root, false);
-                        g.position = r.Horizontal ? V(s, 0, r.At) : V(r.At, 0, s);
+                        g.position = r.Horizontal ? V(s, lift, r.At) : V(r.At, lift, s);
                         g.rotation = Quaternion.Euler(0, r.Horizontal ? 90 : 0, 0);
-                        float half = r.Width / 2 + 0.6f;
+                        float half = lift > 0.05f ? r.Width / 2 - 0.15f : r.Width / 2 + 0.6f;
                         Shapes.Box(g, V(-half, 3.4f, 0), V(0.3f, 6.8f, 0.3f), Pole, "Post");
                         Shapes.Box(g, V(half, 3.4f, 0), V(0.3f, 6.8f, 0.3f), Pole, "Post");
                         Shapes.Box(g, V(0, 6.6f, 0), V(half * 2 + 0.4f, 0.35f, 0.35f), Pole, "Beam");
                         // Over the lanes coming toward the exit, facing the drivers.
                         float yaw = r.Horizontal ? (dir < 0 ? 270 : 90) : (dir < 0 ? 180 : 0);
-                        var signAt = (r.Horizontal ? V(s, 5.5f, r.At + (dir < 0 ? -3.6f : 3.6f)) : V(r.At + (dir < 0 ? 3.6f : -3.6f), 5.5f, s));
+                        var signAt = (r.Horizontal ? V(s, 5.5f + lift, r.At + (dir < 0 ? -3.6f : 3.6f)) : V(r.At + (dir < 0 ? 3.6f : -3.6f), 5.5f + lift, s));
                         Sign(signAt, yaw, "EXIT " + exitNo + "  " + cross.Name, "#1F6B45", 7.2f, 1.3f);
+                        if (lift > 0.05f) continue;
                         var p0 = g.position - g.right * half; var p1 = g.position + g.right * half;
                         Solids.Add(new Rect(p0.x - 0.2f, p0.z - 0.2f, 0.4f, 0.4f));
                         Solids.Add(new Rect(p1.x - 0.2f, p1.z - 0.2f, 0.4f, 0.4f));
@@ -97,6 +106,7 @@ namespace PocketPet
                     exitNo++;
                 }
             }
+            Stripes(deckLanes, 0.021f, White, "Loop 1 deck lanes");
             Sign(V(LoopE - 12, 2.6f, -40), 90, "LOOP 1", "#2D6CDF", 3.4f, 1.2f);
             Pins.Add((new Vector2(LoopE, -160), Shapes.Hex("#2D6CDF"), "Loop 1"));
         }

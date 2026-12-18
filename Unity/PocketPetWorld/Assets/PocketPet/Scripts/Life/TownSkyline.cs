@@ -157,11 +157,16 @@ namespace PocketPet
                 along.Sort((a, b) => S(r, a.P).CompareTo(S(r, b.P)));
                 for (int i = 0; i + 1 < along.Count; i++)
                 {
-                    float s0 = S(r, along[i].P) + CrossHalf(r, along[i]) + 3, s1 = S(r, along[i + 1].P) - CrossHalf(r, along[i + 1]) - 3;
+                    // Over an overpass the markings carry straight on across the deck.
+                    float s0 = S(r, along[i].P) + (IsOverpass(along[i]) ? 0 : CrossHalf(r, along[i]) + 3), s1 = S(r, along[i + 1].P) - (IsOverpass(along[i + 1]) ? 0 : CrossHalf(r, along[i + 1]) + 3);
                     if (s1 - s0 < 4) continue;
                     // Center barrier, solid edge lines and four dashed lane lines each way.
-                    Shapes.Box(root, P(r, (s0 + s1) / 2, 0, 0.45f), Size(r, s1 - s0, 0.6f, 0.9f), Jersey, "Barrier");
-                    Solids.Add(Strip(r, s0, s1, 0, 0.7f));
+                    foreach (var (f0, f1) in FlatParts(r, s0, s1))
+                    {
+                        if (f1 - f0 < 0.5f) continue;
+                        Shapes.Box(root, P(r, (f0 + f1) / 2, 0, 0.45f), Size(r, f1 - f0, 0.6f, 0.9f), Jersey, "Barrier");
+                        Solids.Add(Strip(r, f0, f1, 0, 0.7f));
+                    }
                     foreach (int side in new[] { -1, 1 })
                     {
                         yellows.Add(Strip(r, s0, s1, side * 0.75f, 0.16f));
@@ -170,13 +175,14 @@ namespace PocketPet
                             for (float s = s0; s < s1 - 3; s += 12) lanes.Add(Strip(r, s, s + 3, side * o, 0.15f));
                     }
                     // Tall lights on the barrier.
-                    for (float s = s0 + 20; s < s1 - 10; s += 48) MedianLight(r, s);
+                    for (float s = s0 + 20; s < s1 - 10; s += 48) if (!Elevated(r, s)) MedianLight(r, s);
                 }
                 // Green exit gantries ahead of every exit, both ways.
                 foreach (var n in along)
                 {
                     var cross = r.Horizontal ? n.V : n.H;
                     if (cross.Wide) continue;
+                    if (IsOverpass(n)) { exitNo++; continue; }     // flies over: no exit here
                     foreach (int dir in new[] { -1, 1 })
                     {
                         var travel = r.Horizontal ? V(dir, 0, 0) : V(0, 0, dir);
@@ -232,14 +238,15 @@ namespace PocketPet
         {
             var g = new GameObject("I-5 gantry").transform;
             g.SetParent(root, false);
-            g.position = P(r, s, 0, 0);
+            float lift = DeckOn(r, s);
+            g.position = P(r, s, 0, lift);
             var across = V(travel.z, 0, -travel.x);    // to the right of the drivers
-            float half = RingWidth / 2 + 0.7f;
+            float half = lift > 0.05f ? RingWidth / 2 - 0.15f : RingWidth / 2 + 0.7f;   // on a deck the posts stand on the rails
             foreach (int side in new[] { -1, 1 })
             {
                 var post = g.position + across * side * half;
                 Shapes.Box(root, post + V(0, 3.8f, 0), V(0.4f, 7.6f, 0.4f), Pole, "Post");
-                Solids.Add(new Rect(post.x - 0.3f, post.z - 0.3f, 0.6f, 0.6f));
+                if (lift <= 0.05f) Solids.Add(new Rect(post.x - 0.3f, post.z - 0.3f, 0.6f, 0.6f));
             }
             Shapes.Box(root, g.position + V(0, 7.4f, 0), r.Horizontal ? V(0.45f, 0.45f, half * 2 + 0.4f) : V(half * 2 + 0.4f, 0.45f, 0.45f), Pole, "Beam");
             // Over the drivers' own five lanes, facing them.
@@ -256,13 +263,35 @@ namespace PocketPet
             var uv = new List<Vector2>(rects.Count * 4);
             var n = new List<Vector3>(rects.Count * 4);
             var tri = new List<int>(rects.Count * 6);
-            foreach (var r in rects)
+            void Add(Rect r)
             {
                 int b = v.Count;
-                v.Add(V(r.xMin, y, r.yMin)); v.Add(V(r.xMin, y, r.yMax)); v.Add(V(r.xMax, y, r.yMax)); v.Add(V(r.xMax, y, r.yMin));
+                // Markings on an overpass ride up on the deck.
+                float Y(float x, float z) { float d = Spans.Count > 0 ? RawDeck(x, z, 0.3f) : 0; return y + d + (d > 0 ? 0.025f : 0); }
+                v.Add(V(r.xMin, Y(r.xMin, r.yMin), r.yMin)); v.Add(V(r.xMin, Y(r.xMin, r.yMax), r.yMax)); v.Add(V(r.xMax, Y(r.xMax, r.yMax), r.yMax)); v.Add(V(r.xMax, Y(r.xMax, r.yMin), r.yMin));
                 uv.Add(Vector2.zero); uv.Add(Vector2.up); uv.Add(Vector2.one); uv.Add(Vector2.right);
                 for (int i = 0; i < 4; i++) n.Add(Vector3.up);
                 tri.Add(b); tri.Add(b + 1); tri.Add(b + 2); tri.Add(b); tri.Add(b + 2); tri.Add(b + 3);
+            }
+            foreach (var r in rects)
+            {
+                bool lifted = false;
+                foreach (var sp in Spans)
+                {
+                    var a = sp.R.Area; float e0 = sp.A - RampLen, e1 = sp.B + RampLen;
+                    var zone = sp.R.Horizontal ? Rect.MinMaxRect(e0, a.yMin - 0.5f, e1, a.yMax + 0.5f) : Rect.MinMaxRect(a.xMin - 0.5f, e0, a.xMax + 0.5f, e1);
+                    if (zone.Overlaps(r)) { lifted = true; break; }
+                }
+                if (!lifted) { Add(r); continue; }
+                // Chop long lines into 2 m pieces so they follow the ramps.
+                bool alongX = r.width >= r.height;
+                float len = alongX ? r.width : r.height;
+                int pieces = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
+                for (int i = 0; i < pieces; i++)
+                {
+                    float a0 = len * i / pieces, a1 = len * (i + 1) / pieces;
+                    Add(alongX ? Rect.MinMaxRect(r.xMin + a0, r.yMin, r.xMin + a1, r.yMax) : Rect.MinMaxRect(r.xMin, r.yMin + a0, r.xMax, r.yMin + a1));
+                }
             }
             var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetNormals(n); mesh.SetTriangles(tri, 0);
