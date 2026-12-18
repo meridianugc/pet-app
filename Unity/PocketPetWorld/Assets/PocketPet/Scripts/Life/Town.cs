@@ -399,6 +399,9 @@ namespace PocketPet
             rt.localPosition = V(0, 0, -0.005f);
             var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 52), Color.white, true);
             Ui.Stretch(label.rectTransform, 10, 10, 4, 4);
+            // Long text shrinks to fit the board instead of spilling off it.
+            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = true; label.resizeTextMinSize = 8; label.resizeTextMaxSize = Mathf.RoundToInt(height * 52);
         }
 
         void ParkingLot(Rect r, bool vertical)

@@ -100,7 +100,7 @@ namespace PocketPet
             Shapes.Box(g, at + V(0, 7.7f, 0), r.Horizontal ? V(0.5f, 0.5f, half * 2 + 0.4f) : V(half * 2 + 0.4f, 0.5f, 0.5f), Pole, "Truss");
             Shapes.Box(g, at + V(0, 6.9f, 0), r.Horizontal ? V(0.3f, 0.3f, half * 2) : V(half * 2, 0.3f, 0.3f), Pole, "Truss");
             // The LED panel over the drivers' own lanes.
-            float laneMid = r.Width / 4, w = r.Wide ? 11 : 6.6f, h = r.Wide ? 3.0f : 2.4f;
+            float laneMid = r.Width / 4, w = r.Wide ? 11 : 7.6f, h = r.Wide ? 3.0f : 2.5f;
             var c = at + across * laneMid + V(0, 6.0f, 0) - travel * 0.4f;
             var box = new GameObject("LED sign").transform;
             box.SetParent(g, false);
@@ -124,6 +124,7 @@ namespace PocketPet
             var label = Ui.Label("Message", rt, "", Mathf.RoundToInt(h * 34), Shapes.Hex("#FFB12E"), true);
             Ui.Stretch(label.rectTransform, 12, 12, 6, 6);
             label.lineSpacing = 0.95f;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = Mathf.RoundToInt(h * 34);
             var b = new LedBoard { Text = label, Back = back, Seed = boards.Count * 5 };
             boards.Add(b);
