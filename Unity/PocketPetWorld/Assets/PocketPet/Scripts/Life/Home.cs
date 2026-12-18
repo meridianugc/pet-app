@@ -478,11 +478,14 @@ namespace PocketPet
         // ---------- Outside ----------
 
         public Thing Mailbox, DogBowl, YardGate;
+        /// The car lift hatch in the front lawn, beside the garage: the vault elevator comes up here.
+        public static readonly Vector3 LiftAt = new Vector3(12.0f, 0, -4.05f);
+        public static readonly Rect LiftHole = new Rect(LiftAt.x - 1.55f, LiftAt.z - 2.75f, 3.1f, 5.5f);
 
         void BuildOutside()
         {
             // Lawn everywhere, then paving on top.
-            Look.Ground(outside, new Rect(-30, -40, 80, 80), 0f, Look.Lawn(0.35f), "Lawn");
+            Look.GroundHole(outside, new Rect(-30, -40, 80, 80), LiftHole, 0f, Look.Lawn(0.35f), "Lawn");
             // Front walk, porch and driveway.
             Shapes.RoundedBox(outside, V(5.5f, 0.02f, -0.6f), V(1.6f, 0.08f, 1.2f), Look.Concrete(1), "Porch", false, 0.02f);
             Look.Ground(outside, new Rect(5.0f, -7.0f, 1.0f, 6.0f), 0.015f, Look.Concrete(0.5f), "Front walk");
@@ -500,7 +503,7 @@ namespace PocketPet
             // Street trees and a neighbor on each side of us.
             westHouse = Catalog.Spawn(outside, new[] { "building-type-d", "building-type-a" }, V(-9.5f, 0, 4f), 90, V(7f, 8f, 7f), true, "Neighbor house");
             eastHouse = Catalog.Spawn(outside, new[] { "building-type-o", "building-type-c" }, V(24.5f, 0, 4f), 270, V(7f, 8f, 7f), true, "Neighbor house");
-            foreach (var x in new[] { 1.5f, 11.0f, 20.5f })
+            foreach (var x in new[] { 1.5f, 8.8f, 20.5f })
             {
                 Catalog.Spawn(outside, new[] { "CommonTree_2", "tree-large" }, V(x, 0, -7.6f), x * 20, V(2.4f, 5f, 2.4f), true, "Tree");
                 Grid.Block(HouseGrid.ToCell(V(x, 0, -7.6f)));
