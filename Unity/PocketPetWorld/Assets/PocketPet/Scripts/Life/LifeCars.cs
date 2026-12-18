@@ -134,7 +134,7 @@ namespace PocketPet
             testOld = MyCar;
             testIndex = index;
             var spec = Car.Lineup[index];
-            var car = Car.Spawn(transform, spec, Town.DealerExit, 180);
+            var car = Car.Spawn(transform, spec, Town.DealerExit, Town.DealerExitYaw);
             car.Fuel = 100;
             car.SetUpSound();
             car.Running = false;
@@ -251,7 +251,7 @@ namespace PocketPet
             Save.carClaimed = true;
             Save.carFuel = 100;
             Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length];
-            Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = 180;
+            Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
             haggleCar = -1;

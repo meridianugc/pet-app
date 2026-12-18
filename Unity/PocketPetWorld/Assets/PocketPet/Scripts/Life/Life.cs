@@ -83,6 +83,7 @@ namespace PocketPet
             SetUpGarage();
             SetUpGunRoom();
             SetUpSuperCar();
+            SetUpLiftRide();
             SetUpStreetSales();
             SetUpFlats();
             SetUpPolice();
@@ -166,7 +167,7 @@ namespace PocketPet
             if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives();
             MapTick();
             CombatTick();
-            WillowTick(); GarageTick(); CottageTick(); HideoutTick(); SuperTick();
+            WillowTick(); GarageTick(); CottageTick(); HideoutTick(); SuperTick(); HatchTick();
             ShowerTick();
             ClubTick();
             DunesTick();
@@ -684,7 +685,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "overpass";
+        static readonly string OnlyShots = "";
 
         IEnumerator Shots()
         {
@@ -726,6 +727,7 @@ namespace PocketPet
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "sniper") { yield return SniperShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "tower") { yield return TowerShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "lift") { yield return LiftShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hideout") { yield return SecretShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "overpass") { yield return OverpassShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "downtown") { yield return DowntownShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -837,6 +839,7 @@ namespace PocketPet
             yield return CityShots((n, w) => Snap(n, w));
             yield return PoliceShots((n, w) => Snap(n, w));
             yield return SecretShots((n, w) => Snap(n, w));
+            yield return LiftShots((n, w) => Snap(n, w));
             yield return ClubShots((n, w) => Snap(n, w));
             yield return DuneShots((n, w) => Snap(n, w));
             yield return CoopShots((n, w) => Snap(n, w));

@@ -205,12 +205,15 @@ def build_body(spec):
     w = spec["wheels"]
     WR, arch = w.get("r", 0.335), w.get("arch", 0.405)
     for i, wx in enumerate(w["x"]):
-        c = cyl(f"cut{i}", arch, 3.0, (wx, 0, WR + 0.015), "Trim", verts=32)
-        mod = body.modifiers.new("arch", 'BOOLEAN')
-        mod.object = c; mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'
-        set_active(body)
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        bpy.data.objects.remove(c)
+        # one cutter per side, so a low hood between the wheels is never cut through
+        inner = max(0.25, w.get("track", 0.8) - 0.45)
+        for side in (1, -1):
+            c = cyl(f"cut{i}_{side}", arch, 1.6, (wx, side * (inner + 0.8), WR + 0.015), "Trim", verts=32)
+            mod = body.modifiers.new("arch", 'BOOLEAN')
+            mod.object = c; mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'
+            set_active(body)
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            bpy.data.objects.remove(c)
         # dark wheel well
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=False, segments=28, radius1=arch - 0.005, radius2=arch - 0.005,
