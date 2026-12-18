@@ -14,8 +14,8 @@ namespace PocketPet
         /// Set by the game: a police alert for the message signs (or null when all is calm).
         public static System.Func<string> AlertText;
 
-        class Board { public Text Text; public Image Back; public int Seed; }
-        readonly List<Board> boards = new List<Board>();
+        class LedBoard { public Text Text; public Image Back; public int Seed; }
+        readonly List<LedBoard> boards = new List<LedBoard>();
         float boardClock;
         string lastAlert;
 
@@ -125,7 +125,7 @@ namespace PocketPet
             Ui.Stretch(label.rectTransform, 12, 12, 6, 6);
             label.lineSpacing = 0.95f;
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = Mathf.RoundToInt(h * 34);
-            var b = new Board { Text = label, Back = back, Seed = boards.Count * 5 };
+            var b = new LedBoard { Text = label, Back = back, Seed = boards.Count * 5 };
             boards.Add(b);
             label.text = BoardLines[b.Seed % BoardLines.Length];
         }
