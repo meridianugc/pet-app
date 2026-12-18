@@ -255,7 +255,7 @@ namespace PocketPet
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
             haggleCar = -1;
-            SpawnMyCar();
+            SpawnMyCar(true);   // the new car waits on the lot, ready to drive off
             Sfx("jingle_money", 0.7f);
             Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
             Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in: $" + trade.ToString("N0") + "." : "") + (weekly > 0 ? " $" + weekly + " a week goes on your bills." : ""));
@@ -376,8 +376,9 @@ namespace PocketPet
         {
             SaveCar();
             UnblockCar();
+            bool below = Save.carBelow;
             Destroy(MyCar.gameObject);
-            SpawnMyCar();
+            SpawnMyCar(!below);   // stays where it is (the bay), not sent home
             Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
             Sfx("jingle_money", 0.5f);
         }
