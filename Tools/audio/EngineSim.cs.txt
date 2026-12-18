@@ -1,0 +1,39 @@
+using System; using System.IO; using PocketPet;
+class Voice { public float[] d; public double pos; public float pitch=1, vol=0; public bool loop=true; public bool done;
+  public float Next(){ if(done||d==null) return 0; int i=(int)pos; double f=pos-i; float a=d[i%d.Length], b=d[(i+1)%d.Length]; float v=(float)(a+(b-a)*f)*vol; pos+=pitch; if(pos>=d.Length){ if(loop) pos-=d.Length; else done=true;} return v; } }
+static class P {
+  static void Main(string[] a){
+    foreach (var kit in a) Render(kit);
+  }
+  static void Render(string kit){
+    var p=EngineProfile.For(kit); var m=new EngineModel(p); int R=EngineSynth.Rate;
+    var lo=new Voice{d=EngineSynth.EngineLoop(p,m.LowRef,false,11)}; var hi=new Voice{d=EngineSynth.EngineLoop(p,m.HighRef,true,12)};
+    var tw=new Voice{d=EngineSynth.TurboWhistle(5)}; var sq=new Voice{d=EngineSynth.Squeal(9)};
+    var fl=EngineSynth.Flutter(3); var bo=EngineSynth.BlowOff(4); var pop=EngineSynth.Pop(6);
+    var shots=new System.Collections.Generic.List<Voice>();
+    float T=16f; int N=(int)(T*R); var outp=new float[N]; float speed=0, top=1f; var rng=new Random(1);
+    int frame=R/60; float dt=1f/60;
+    for(int s=0;s<N;s+=frame){
+      float t=s/(float)R;
+      float gas = t<1.2f?0: t<10.5f?1: t<12.5f?0: t<14.5f?0.6f:0;
+      float drift = (t>12.6f&&t<14.6f)?1:0;
+      speed += (gas*0.11f*(1.05f-speed) - (gas<0.1f?0.05f:0.0f))*dt*1.6f; speed=Math.Max(0,speed);
+      m.Tick(dt,speed/top,gas,true);
+      float master=p.Volume*(0.55f+0.45f*gas)*0.5f;
+      float x=Math.Max(0,Math.Min(1,(m.Rpm-m.LowRef)/(m.HighRef-m.LowRef)));
+      lo.vol=master*(float)Math.Cos(x*Math.PI/2); hi.vol=master*(float)Math.Sin(x*Math.PI/2);
+      lo.pitch=Math.Clamp(m.Rpm/m.LowRef,0.3f,3f); hi.pitch=Math.Clamp(m.Rpm/m.HighRef,0.3f,3f);
+      tw.vol=p.Turbo*m.Boost*m.Boost*0.09f; tw.pitch=0.55f+m.Boost*0.85f;
+      sq.vol=drift*0.22f; sq.pitch=0.95f;
+      if(m.WantFlutter) shots.Add(new Voice{d=fl,loop=false,vol=0.32f*p.Turbo,pitch=0.95f+(float)rng.NextDouble()*0.1f});
+      if(m.WantBlowOff) shots.Add(new Voice{d=bo,loop=false,vol=0.25f*Math.Max(0.5f,p.Turbo),pitch=1f});
+      if(m.PopNow()) shots.Add(new Voice{d=pop,loop=false,vol=0.3f+(float)rng.NextDouble()*0.2f,pitch=0.8f+(float)rng.NextDouble()*0.5f});
+      for(int k=s;k<Math.Min(N,s+frame);k++){ float v=lo.Next()+hi.Next()+tw.Next()+sq.Next(); foreach(var sh in shots) v+=sh.Next(); outp[k]=(float)Math.Tanh(v*1.2f); }
+      shots.RemoveAll(q=>q.done);
+    }
+    using var w=new BinaryWriter(File.Create($"/home/user/sndsim/{kit}.wav"));
+    w.Write("RIFF"u8.ToArray()); w.Write(36+N*2); w.Write("WAVEfmt "u8.ToArray()); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(R); w.Write(R*2); w.Write((short)2); w.Write((short)16); w.Write("data"u8.ToArray()); w.Write(N*2);
+    foreach(var v in outp) w.Write((short)Math.Clamp(v*30000,-32767,32767));
+    Console.WriteLine($"{kit} {p.Name} ok");
+  }
+}
