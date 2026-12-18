@@ -46,11 +46,14 @@ namespace PocketPet
 
         // ---------- Your car ----------
 
-        void SpawnMyCar()
+        /// keepSpot: spawn right where Save says (a new car on the dealer lot, a rebuild in the bay)
+        /// instead of sending it home.
+        void SpawnMyCar(bool keepSpot = false)
         {
             // Every time you come back to the game, your car is home in the driveway
             // (unless it's parked down in your vault).
-            if (!Save.carBelow && !Shooting)
+            if (keepSpot) Save.carBelow = false;
+            if (!Save.carBelow && !Shooting && !keepSpot)
             {
                 if (Save.carHome == 1 && Save.villa == 0) Save.carHome = 0;
                 var (spot, yaw) = CarHomeSpot(Save.carHome);
@@ -600,7 +603,7 @@ namespace PocketPet
             Save.carFuel = 100;
             Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
             Save.parkedOnStreetAt = -1;
-            SpawnMyCar();
+            SpawnMyCar(true);   // the new car waits on the lot, ready to drive off
             Sfx("jingle_money", 0.7f);
             Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
             Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in gave you $" + trade.ToString("N0") + "." : ""));
