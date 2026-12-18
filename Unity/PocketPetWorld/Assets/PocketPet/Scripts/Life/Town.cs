@@ -48,7 +48,8 @@ namespace PocketPet
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
-        public Vector3 DealerExit = new Vector3(122, 0, -30);
+        public Vector3 DealerExit = new Vector3(121, 0, -24.2f);   // open strip at the lot's north end, clear of the stalls
+        public float DealerExitYaw = 270;                             // nose toward Auto Row
         public Vector3 GasPump = new Vector3(57, 0, -50);
         Transform root;
 
@@ -608,16 +609,17 @@ namespace PocketPet
                 Showroom.Add(spot);
                 Shapes.Box(g, V(121.4f, 0.03f, z + 2.8f), V(5f, 0.01f, 0.12f), White, "Stall");
             }
-            // Featured stall at the corner of the lot: a dark platform with a blue edge.
+            // Featured stall right in front of the showroom glass: a dark platform with blue glow edges and its own sign.
             {
                 var spot = new GameObject("Stall 12").transform;
                 spot.SetParent(g, false);
-                spot.position = V(125.2f, 0.06f, -58.7f);
-                spot.rotation = Quaternion.Euler(0, 270, 0);
+                spot.position = V(133.7f, 0.06f, -41f);
+                spot.rotation = Quaternion.Euler(0, 180, 0);
                 Showroom.Add(spot);
-                Shapes.RoundedBox(g, V(125.2f, 0.03f, -58.7f), V(6.2f, 0.06f, 2.5f), Shapes.Mat(Shapes.Hex("#15171C"), 0.7f), "Feature deck", false, 0.03f);
-                Shapes.Box(g, V(125.2f, 0.065f, -57.45f), V(6.2f, 0.012f, 0.05f), Shapes.Glow(Shapes.Hex("#2F7BFF")), "Feature edge");
-                Shapes.Box(g, V(125.2f, 0.065f, -59.95f), V(6.2f, 0.012f, 0.05f), Shapes.Glow(Shapes.Hex("#2F7BFF")), "Feature edge");
+                Shapes.RoundedBox(g, V(133.7f, 0.03f, -41f), V(2.9f, 0.06f, 6.4f), Shapes.Mat(Shapes.Hex("#15171C"), 0.7f), "Feature deck", false, 0.03f);
+                Shapes.Box(g, V(132.25f, 0.065f, -41f), V(0.05f, 0.012f, 6.4f), Shapes.Glow(Shapes.Hex("#2F7BFF")), "Feature edge");
+                Shapes.Box(g, V(135.15f, 0.065f, -41f), V(0.05f, 0.012f, 6.4f), Shapes.Glow(Shapes.Hex("#2F7BFF")), "Feature edge");
+                Sign(V(135.7f, 3.6f, -41f), 270, "FEATURED", "#2F7BFF", 3.2f, 0.7f);
             }
         }
 
