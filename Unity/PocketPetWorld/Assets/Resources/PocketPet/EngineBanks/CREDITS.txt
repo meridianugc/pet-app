@@ -1,0 +1,4 @@
+Engine sound banks (i6, v12, v8) were rendered with:
+- Engine Simulator by AngeTheGreat (ange-yaghi/engine-sim), MIT License, Copyright (c) 2022 Ange Yaghi
+- engine-sim-unity-audio bank generator by Vangardo, MIT License
+Presets used: 2JZ inline-six, Ferrari 412 T2 V12, GM LS V8 (from the Engine Simulator community presets).
