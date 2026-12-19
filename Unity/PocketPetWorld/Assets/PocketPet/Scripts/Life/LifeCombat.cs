@@ -124,7 +124,7 @@ namespace PocketPet
 
         /// Out of police sight: inside your house, a shop, work or another interior, or out past the edge of town.
         /// The street and yard in front of your house are NOT hidden.
-        bool HiddenAt(Vector3 me) => (Inside && !RaidHere) || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me)));
+        bool HiddenAt(Vector3 me) => !RaidHere && (Inside || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me))));
 
         float ffToldAt = -99;
 
@@ -135,7 +135,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !InCar && Hud.Walking && creator == null && !Sniping;
-            bool show = CanFight && onFoot && !Hud.Busy && !AtWork && (rangeOn || (ShopIn == null && You.InTown(You.transform.position)));
+            bool show = CanFight && onFoot && !Hud.Busy && !AtWork && (rangeOn || RaidHere || (ShopIn == null && You.InTown(You.transform.position)));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool status = (CanFight || Save.wanted > 0) && creator == null && !Hud.Busy && (gunOut || Save.hp < 99.5f || Save.wanted > 0 || foes.Count > 0 || rangeOn || (Save.armor > 0 && show));
@@ -152,7 +152,7 @@ namespace PocketPet
 
             // Step back outside while the police are shooting (or Vipers are on you) and the gun
             // comes straight back out, so you're not caught empty-handed at the door.
-            bool outside = onFoot && !AtWork && ShopIn == null && You.InTown(You.transform.position);
+            bool outside = onFoot && !AtWork && ((ShopIn == null && You.InTown(You.transform.position)) || RaidHere);
             if (outside && !wasOutside && !gunOut && !rangeOn && Save.gun >= 0 && CanFight
                 && (Save.wanted >= 2 || foes.Exists(f => f.Active && f.Team == 0)))
             {
