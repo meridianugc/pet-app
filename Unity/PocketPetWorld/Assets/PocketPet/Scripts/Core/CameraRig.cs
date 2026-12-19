@@ -247,8 +247,26 @@ namespace PocketPet
                 float floor = Dunes.H(position.x, position.z) + 0.45f;
                 if (position.y < floor) position.y = floor;
             }
+            if (Bounds.width > 200 && FollowTarget != null && Town.I != null) position = OutOfTowers(focusSmooth, position);
             Cam.transform.position = position;
             Cam.transform.rotation = rotation;
+        }
+
+        /// On foot outside: if the camera would end up inside a tall building (a tower downtown),
+        /// slide it in toward you until it's just in front of the wall.
+        static Vector3 OutOfTowers(Vector3 focus, Vector3 cam)
+        {
+            bool Inside(Vector3 p)
+            {
+                foreach (var (foot, top) in Town.I.Roofs)
+                    if (top > 12 && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
+                return false;
+            }
+            if (!Inside(cam)) return cam;
+            const int steps = 30;
+            for (int i = 1; i <= steps; i++)
+                if (Inside(Vector3.Lerp(focus, cam, i / (float)steps))) return Vector3.Lerp(focus, cam, Mathf.Max(0.08f, (i - 1) / (float)steps));
+            return cam;
         }
 
         float chaseYaw, chaseDist = 8;
