@@ -185,8 +185,9 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = null;
             var b = T.StairBase;
-            Rig.Bounds = new Rect(b.x - 10, b.z - 10, 24, 26);
-            Rig.Yaw = 200; Rig.Pitch = 34; Rig.Distance = 7.5f;
+            Rig.Bounds = new Rect(b.x - 14, b.z - 10, 28, 26);
+            // From the open west side of the shaft, a little above, so both flights show.
+            Rig.Yaw = 90; Rig.Pitch = 22; Rig.Distance = 7f;
             Rig.Focus = b + new Vector3(1.6f, 2, 3.2f);
             Rig.Snap();
             RideLabel(true, from, dir > 0);
@@ -207,7 +208,7 @@ namespace PocketPet
                     You.transform.position = at;
                     if (face.sqrMagnitude > 0.01f) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(face), Time.unscaledDeltaTime * 10);
                     Rig.Focus = Vector3.Lerp(Rig.Focus, at + new Vector3(0, 0.9f, 0), Time.unscaledDeltaTime * 4);
-                    Rig.Yaw = 200 + Mathf.Sin((s + t) * 1.3f) * 25;
+                    Rig.Yaw = 90 + Mathf.Sin((s + t) * 1.3f) * 18;
                     level = climbFloor + dir * t;
                     RideLabel(true, Mathf.RoundToInt(level), dir > 0);
                     yield return null;

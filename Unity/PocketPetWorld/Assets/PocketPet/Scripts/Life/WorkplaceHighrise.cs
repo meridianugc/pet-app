@@ -375,7 +375,7 @@ namespace PocketPet
                 r1.transform.rotation = Quaternion.Euler(-26.6f, 0, 0);
                 var r2 = Shapes.Box(StairSet, b + V(1.6f, y0 + 3.0f + 0.95f, 3.2f), V(0.06f, 0.06f, 4.5f), rail, "Rail");
                 r2.transform.rotation = Quaternion.Euler(26.6f, 0, 0);
-                Shapes.Box(StairSet, b + V(1.6f, y0 + 1.0f, 3.2f), V(0.08f, 2.2f, 4.0f), concrete, "Center wall");
+                foreach (var dz in new[] { 1.4f, 3.2f, 5.0f }) Shapes.Box(StairSet, b + V(1.6f, y0 + 1.0f + (dz - 1.2f) / 2, dz), V(0.05f, 2.0f, 0.05f), rail, "Baluster");
                 // The door to the floor on the landing wall, with an EXIT light.
                 Shapes.Box(StairSet, b + V(2.4f, y0 + 1.1f, 0.03f), V(1.0f, 2.2f, 0.06f), Shapes.Mat(Shapes.Hex("#8A2B22"), 0.45f), "Floor door");
                 Shapes.Box(StairSet, b + V(2.4f, y0 + 2.45f, 0.06f), V(0.5f, 0.18f, 0.04f), Shapes.Glow(Shapes.Hex("#3DDC97")), "EXIT");
@@ -385,11 +385,10 @@ namespace PocketPet
                 lamp.type = LightType.Point; lamp.range = 7; lamp.intensity = 1.3f; lamp.color = Shapes.Hex("#F4F8FF"); lamp.shadows = LightShadows.None;
             }
             // The shaft walls (left, right, back, front), tall enough for the camera.
-            Shapes.Box(StairSet, b + V(-0.1f, 2, 3.2f), V(0.2f, 16, 6.6f), concrete, "Wall");
             Shapes.Box(StairSet, b + V(3.3f, 2, 3.2f), V(0.2f, 16, 6.6f), concrete, "Wall");
             Shapes.Box(StairSet, b + V(1.6f, 2, -0.1f), V(3.4f, 16, 0.2f), concrete, "Wall");
             Shapes.Box(StairSet, b + V(1.6f, 2, 6.5f), V(3.4f, 16, 0.2f), concrete, "Wall");
-            for (int s = -1; s <= 2; s++) Shapes.Box(StairSet, b + V(0.02f, s * Facade.Storey + 1.6f, 0.4f), V(0.04f, 0.04f, 0.6f), Shapes.Glow(Shapes.Hex("#F4F8FF")), "Strip light");
+            for (int s = -1; s <= 2; s++) Shapes.Box(StairSet, b + V(3.18f, s * Facade.Storey + 1.6f, 3.2f), V(0.04f, 0.04f, 0.9f), Shapes.Glow(Shapes.Hex("#F4F8FF")), "Strip light");
         }
 
         /// The painted floor number on the landing wall.
