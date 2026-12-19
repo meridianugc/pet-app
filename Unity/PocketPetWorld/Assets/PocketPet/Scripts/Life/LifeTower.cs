@@ -39,7 +39,24 @@ namespace PocketPet
             t.Id = kind == 0 ? "halden" : kind == 1 ? "vantage" : "tower" + kind; t.Title = hr.Name;
             t.Stand = hr.Stand; t.Face = 0;
             var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 2, -0.6f); box.size = new Vector3(6, 4, 1.6f);
+            // The whole building (and its glass elevator on the front) is tappable, not just the doorway.
+            var whole = go.AddComponent<BoxCollider>();
+            float fw = hr.Foot.width, fd = hr.Foot.height;
+            whole.center = new Vector3(hr.Foot.center.x - hr.Door.x, Town.TowerHeight / 2, hr.Foot.center.y - hr.Door.z - 1.0f);
+            whole.size = new Vector3(fw + 1, Town.TowerHeight + 4, fd + 3);
             t.Add(new Act { Name = "Go inside", Minutes = 1, Blocked = s => s.wanted > 0 ? "Not with the police on you" : null, OnDone = l => l.EnterTower(kind, 1) });
+            // Straight in through the doors: no walking round (or through) the building to reach them.
+            t.Menu = () =>
+            {
+                var list = new List<Hud.Choice>();
+                foreach (var a in t.Acts)
+                {
+                    var act = a;
+                    string why = a.Blocked?.Invoke(Save);
+                    list.Add(new Hud.Choice { Title = a.Name, Sub = why, Enabled = why == null, Pick = () => { Hud.CloseMenu(); You.ResetAll(); act.OnDone?.Invoke(this); } });
+                }
+                return list;
+            };
             if (kind >= 2)
             {
                 t.Add(new Act { Name = "Take the elevator to the roof", Minutes = 1, Blocked = s => s.wanted > 0 ? "Not with the police on you" : null, OnDone = l => l.EnterTower(kind, 25) });

@@ -274,7 +274,7 @@ namespace PocketPet
         void Tap(Vector2 screen)
         {
             var ray = Rig.Cam.ScreenPointToRay(screen);
-            var hits = Physics.RaycastAll(ray, 200);
+            var hits = Physics.RaycastAll(ray, 400);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             foreach (var h in hits)
             {

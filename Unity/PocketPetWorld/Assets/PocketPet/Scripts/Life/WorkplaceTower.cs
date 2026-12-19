@@ -318,7 +318,7 @@ namespace PocketPet
             Shapes.Cylinder(panel.transform, V(0, 0.07f, -0.03f), V(0.07f, 0.01f, 0.07f), Shapes.Glow(Shapes.Hex("#DDE6F2")), "Up").transform.rotation = Quaternion.Euler(90, 0, 0);
             Shapes.Cylinder(panel.transform, V(0, -0.07f, -0.03f), V(0.07f, 0.01f, 0.07f), Shapes.Glow(Shapes.Hex("#DDE6F2")), "Down").transform.rotation = Quaternion.Euler(90, 0, 0);
             var t = MakeThing(panel, "elevator", "Elevator", V(15.5f, 0, 16.7f), 0);
-            var box = panel.GetComponent<BoxCollider>(); box.size = V(1.2f, 2.6f, 0.6f); box.center = V(-1.6f, 0.2f, 0);
+            var box = panel.GetComponent<BoxCollider>(); box.size = V(4.4f, 2.8f, 0.8f); box.center = V(-2.05f, 0.2f, 0);
             t.Touch = CallButton;
             CallPanel = t;
             Town.Sign(P(14, 3.45f, PlateD - 0.32f), 180, floor == 1 ? "LOBBY" : floor.ToString(), kind == 1 ? "#7A5C2E" : kind == 0 ? "#1B2133" : Town.TowerStyles[kind].stone, 1.1f, 0.42f, root);
