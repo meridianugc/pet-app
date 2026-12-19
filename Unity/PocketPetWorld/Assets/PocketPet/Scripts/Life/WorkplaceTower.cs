@@ -246,8 +246,9 @@ namespace PocketPet
             try
             {
                 Plate(kind, floor);
-                if (kind == 0) HaldenFloor(floor, r); else VantageFloor(floor, r);
+                if (kind == 0) HaldenFloor(floor, r); else if (kind == 1) VantageFloor(floor, r); else HighriseFloor(kind, floor);
                 ElevatorLobby(kind, floor);
+                StairsAndWindows(kind, floor);
             }
             finally { root = keep; }
             TowerLevel(floor);
@@ -257,8 +258,8 @@ namespace PocketPet
         void Plate(int kind, int floor)
         {
             bool roof = floor == 25;
-            var frame = Shapes.Mat(Shapes.Hex(kind == 0 ? "#3A3F4C" : "#C8B89A"), 0.5f);
-            var core = Look.Paint(kind == 0 ? "#D9DCE1" : "#EDE6DA");
+            var frame = Shapes.Mat(Shapes.Hex(kind == 1 ? "#C8B89A" : kind == 0 ? "#3A3F4C" : Town.TowerStyles[kind].stone), 0.5f);
+            var core = Look.Paint(kind == 1 ? "#EDE6DA" : kind == 3 ? "#E4DACB" : "#D9DCE1");
             Shapes.Box(root, P(14, -0.28f, 9), V(TowerW + 0.6f, 0.55f, PlateD + 0.4f), Shapes.Mat(Shapes.Hex("#565C68"), 0.3f), "Slab");
             if (!roof)
             {
@@ -320,7 +321,7 @@ namespace PocketPet
             var box = panel.GetComponent<BoxCollider>(); box.size = V(1.2f, 2.6f, 0.6f); box.center = V(-1.6f, 0.2f, 0);
             t.Touch = CallButton;
             CallPanel = t;
-            Town.Sign(P(14, 3.45f, PlateD - 0.32f), 180, floor == 1 ? "LOBBY" : floor.ToString(), kind == 0 ? "#1B2133" : "#7A5C2E", 1.1f, 0.42f, root);
+            Town.Sign(P(14, 3.45f, PlateD - 0.32f), 180, floor == 1 ? "LOBBY" : floor.ToString(), kind == 1 ? "#7A5C2E" : kind == 0 ? "#1B2133" : Town.TowerStyles[kind].stone, 1.1f, 0.42f, root);
         }
 
         // ---------- Furniture helpers ----------
