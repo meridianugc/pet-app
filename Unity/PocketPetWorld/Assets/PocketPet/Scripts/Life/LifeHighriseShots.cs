@@ -77,13 +77,13 @@ namespace PocketPet
 
             // 332-334 Scope out of a 12th-floor window, then the roof.
             Floor(2, 12);
-            var win = TT("window_fl");
+            var win = TT("window_f1");
             if (win != null)
             {
                 You.Place(win.Stand, win.Face);
                 Cam(win.Stand + Vector3.up, 0, 34, 8);
                 yield return snap("332-window-spot", 2f);
-                WindowNest(2, 12, "window_fl", win);
+                WindowNest(2, 12, "window_f1", win);
                 wind = Vector3.zero;
                 yield return new WaitForSecondsRealtime(2f);
                 yield return snap("333-window-wide", 1.5f);
@@ -103,10 +103,10 @@ namespace PocketPet
             else Debug.Log("[shots] no window");
             Floor(2, 25);
             yield return snap("337-roof", 2f);
-            var edge = TT("window_e");
+            var edge = TT("window_e1");
             if (edge != null)
             {
-                WindowNest(2, 25, "window_e", edge);
+                WindowNest(2, 25, "window_e1", edge);
                 yield return new WaitForSecondsRealtime(2f);
                 yield return snap("338-roof-edge-wide", 1.5f);
                 LeaveNest(false);

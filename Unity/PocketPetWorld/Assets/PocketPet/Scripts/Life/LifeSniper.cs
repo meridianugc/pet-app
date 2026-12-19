@@ -324,7 +324,8 @@ namespace PocketPet
                 You.ResetAll();
                 You.Place(p.WindowStand - Quaternion.Euler(0, p.WindowFace, 0) * Vector3.forward * 0.6f, p.WindowFace + 180);
                 TowerCamera(true);
-                if (forced) Toast("Police are in the lobby of " + p.Name.Split('·')[0].Trim() + "! Lay low up here, take the stairs, or grab the janitor's coveralls.", true);
+                if (Save.wanted >= 2) { ClearFoes(); raidNext = Time.time + 5; }   // the street cops are coming in after you
+                if (forced || Save.wanted >= 2) Toast("Police are in " + p.Name.Split('·')[0].Trim() + " and coming up! Fight them, keep moving floor to floor, or grab the janitor's coveralls.", true);
                 else if (sessionHits > 0) Toast("Rifle packed away. " + sessionHits + " hit" + (sessionHits == 1 ? "" : "s") + " this time.");
                 if (!Shooting) Save.Write();
                 return;

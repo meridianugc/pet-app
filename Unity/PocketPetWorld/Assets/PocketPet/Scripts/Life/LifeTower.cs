@@ -148,7 +148,7 @@ namespace PocketPet
             {
                 if (floor != 1) Toast("Straight up to the " + (floor >= 25 ? "roof" : "floor " + floor) + " of " + TowerName(kind) + ".");
                 else if (Save.First("tower" + kind))
-                    Toast(TowerName(kind) + ". Elevators behind the front desk, fire stairs behind the red door. Any window up there is a sniper's window.");
+                    Toast(TowerName(kind) + ". Elevators behind the front desk, fire stairs behind the red door. Orange rings by the windows upstairs are sniper spots.");
             }
             else if (floor != 1) Toast("You badge in and ride straight up to " + FloorName(kind, floor) + ".");
             else if (Save.First(kind == 0 ? "halden" : "vantage"))
@@ -161,6 +161,8 @@ namespace PocketPet
         {
             if (!InTower) return;
             int kind = towerIn;
+            if (Save.wanted >= 2) ClearFoes();   // the ones inside stay inside; the street ones find you
+            raidNext = -1;
             ShopIn = null;
             towerIn = -1;
             You.ResetAll();
@@ -189,6 +191,7 @@ namespace PocketPet
         void BuildFloor(int kind, int floor)
         {
             Tower.BuildTowerFloor(kind, floor, R);
+            RaidNewFloor();
             Tower.TowerRide(false, floor);
             Tower.CabDoors(0);
             Tower.Daylight(darkness);
@@ -227,6 +230,7 @@ namespace PocketPet
                 float k = p < 0.4f ? Smooth01(p / 0.4f) : p < 0.5f ? 1 : p < 0.9f ? 1 - Smooth01((p - 0.5f) / 0.4f) : 0;
                 var lp = cab.localPosition; lp.y = Mathf.Lerp(y0, y1, k); cab.localPosition = lp;
             }
+            if (InTower) RaidTick();
             if (InTower && !towerRide && !Hud.Busy && You.Current == null)
             {
                 // Walking out the front doors on the lobby floor takes you outside.

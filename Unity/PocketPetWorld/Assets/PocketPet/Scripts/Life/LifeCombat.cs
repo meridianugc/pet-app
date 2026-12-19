@@ -124,7 +124,7 @@ namespace PocketPet
 
         /// Out of police sight: inside your house, a shop, work or another interior, or out past the edge of town.
         /// The street and yard in front of your house are NOT hidden.
-        bool HiddenAt(Vector3 me) => Inside || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me)));
+        bool HiddenAt(Vector3 me) => (Inside && !RaidHere) || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me)));
 
         float ffToldAt = -99;
 
@@ -645,7 +645,7 @@ namespace PocketPet
         {
             var p = f.Pos;
             var step = dir * speed * dt;
-            bool ok(Vector3 q) => Town.Walkable(q) || loose;
+            bool ok(Vector3 q) => WalkableHere(q) || (loose && !InTower);
             if (ok(p + step + dir * 0.3f)) f.Body.transform.position = p + step;
             else
             {
@@ -659,15 +659,19 @@ namespace PocketPet
         bool Clear(Vector3 a, Vector3 b)
         {
             if (Town == null) return true;
+            if (InTower) return true;   // open-plan floors: they see you across the room (lose them on another floor)
             var d = Flat(b - a);
             int n = Mathf.CeilToInt(d.magnitude / 0.7f);
             for (int i = 1; i < n; i++)
             {
                 var q = a + d * (i / (float)n);
-                if (!Town.Walkable(q)) return false;
+                if (!WalkableHere(q)) return false;
             }
             return true;
         }
+
+        /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
+        bool WalkableHere(Vector3 q) => InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
         void HitFoe(Foe f, float dmg, Vector3 at)
         {
