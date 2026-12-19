@@ -25,8 +25,8 @@ namespace PocketPet
             new Gun { Name = "Longhaul Rifle", Kind = "Rifle", Blurb = "Reaches across the street.", Price = 2700, Damage = 38, Mag = 20, Ammo = 3, Rate = 0.15f, Range = 27, Accuracy = 0.8f, Auto = true, Color = "#3E4535" },
             new Gun { Name = "Alley Special", Kind = "Street pistol", Blurb = "No paperwork. No questions.", Price = 300, Damage = 20, Mag = 10, Ammo = 0, Rate = 0.3f, Range = 14, Accuracy = 0.62f, Street = true, Color = "#6B5444" },
             new Gun { Name = "Back-room SMG", Kind = "Street SMG", Blurb = "Taped grip, filed numbers.", Price = 1200, Damage = 12, Mag = 25, Ammo = 1, Rate = 0.095f, Range = 13, Accuracy = 0.5f, Auto = true, Street = true, Color = "#4A4038" },
-            new Gun { Name = "Hawkeye .308", Kind = "Sniper rifle", Blurb = "Bolt action, five rounds, a Scout 4x scope in the box.", Price = 4200, Damage = 95, Mag = 5, Ammo = 3, Rate = 1.25f, Range = 40, Accuracy = 0.9f, Sniper = true, Color = "#3B4034" },
-            new Gun { Name = "Ghost .308", Kind = "Street sniper", Blurb = "Filed serials, Scout 4x scope, no paperwork.", Price = 3400, Damage = 92, Mag = 5, Ammo = 3, Rate = 1.35f, Range = 38, Accuracy = 0.86f, Sniper = true, Street = true, Color = "#4A4038" },
+            new Gun { Name = "Hawkeye .308", Kind = "Sniper rifle", Blurb = "Bolt action, five rounds, a Scout 3-8x scope in the box.", Price = 4200, Damage = 95, Mag = 5, Ammo = 3, Rate = 1.25f, Range = 40, Accuracy = 0.9f, Sniper = true, Color = "#3B4034" },
+            new Gun { Name = "Ghost .308", Kind = "Street sniper", Blurb = "Filed serials, Scout 3-8x scope, no paperwork.", Price = 3400, Damage = 92, Mag = 5, Ammo = 3, Rate = 1.35f, Range = 38, Accuracy = 0.86f, Sniper = true, Street = true, Color = "#4A4038" },
         };
 
         public const int Hawkeye = 7, Ghost = 8;
@@ -45,8 +45,8 @@ namespace PocketPet
         public static readonly Scope[] Scopes =
         {
             null,
-            new Scope { Name = "Scout 4x", Blurb = "Fixed 4x with a plain crosshair. Sways a lot. Comes with the rifle.", Price = 600, Zooms = new[] { 4f }, Sway = 0.42f, Breath = 3.5f },
-            new Scope { Name = "Marksman 3-9x", Blurb = "Three zoom steps, mil-dots for leading, a wind gauge.", Price = 1800, Zooms = new[] { 3f, 6f, 9f }, Sway = 0.27f, Breath = 4.5f, MilDots = true, Wind = true },
+            new Scope { Name = "Scout 3-8x", Blurb = "Three zoom steps and a plain crosshair. Sways a lot. Comes with the rifle.", Price = 600, Zooms = new[] { 3f, 5f, 8f }, Sway = 0.36f, Breath = 3.5f },
+            new Scope { Name = "Marksman 3-14x", Blurb = "Four zoom steps, mil-dots for leading, a wind gauge.", Price = 1800, Zooms = new[] { 3f, 6f, 10f, 14f }, Sway = 0.27f, Breath = 4.5f, MilDots = true, Wind = true },
             new Scope { Name = "Phantom 5-25x", Blurb = "The nice one: rangefinder, drop dot, night vision, steadiest glass.", Price = 4800, Zooms = new[] { 5f, 10f, 16f, 25f }, Sway = 0.16f, Breath = 6.5f, MilDots = true, Rangefinder = true, Wind = true, NightVision = true, Ballistic = true },
         };
 

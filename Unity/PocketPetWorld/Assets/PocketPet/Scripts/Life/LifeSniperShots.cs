@@ -74,6 +74,8 @@ namespace PocketPet
                 wind = Vector3.zero;
                 yield return new WaitForSecondsRealtime(2f);
                 var w = StillTarget(40, 110);
+                yield return snap("304a-wide-view", 1.5f);
+                scoped = true; zoomIx = 1;
                 if (w != null) AimAt(w.Pos + Vector3.up * 1.2f);
                 else Debug.Log("[shots] no sniper target at Main St, lanes " + lanes.Count);
                 holding = true;
@@ -110,6 +112,7 @@ namespace PocketPet
                 zoomIx = 1;
                 yield return new WaitForSecondsRealtime(2f);
                 var w = StillTarget(110, 240);
+                scoped = true;
                 if (w != null) AimAt(w.Pos + Vector3.up * 1.2f);
                 holding = true;
                 yield return snap("309-halden-phantom", 2f);
@@ -131,6 +134,8 @@ namespace PocketPet
                 yield return new WaitForSecondsRealtime(2f);
                 contractCool = 0;
                 TakeContract();
+                yield return snap("311a-hit-wide", 1.5f);
+                scoped = true;
                 if (contract != null) { contract.State = 1; contract.Pause = 60; zoomIx = 1; AimAt(contract.Pos + Vector3.up * 1.3f); }
                 yield return snap("311-city-contract", 2f);
                 respondAt = Time.time + 0.1f;
