@@ -9,7 +9,7 @@ namespace PocketPet
     public class EngineAudio : MonoBehaviour
     {
         EngineModel model;
-        AudioSource lo, hi, turbo, shots;
+        AudioSource lo, hi, turbo, shots, starter;
         static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
 
         static AudioClip Clip(string key, System.Func<float[]> make)
@@ -30,15 +30,97 @@ namespace PocketPet
             return a;
         }
 
+        // ---- Recorded banks (Engine Simulator by AngeTheGreat, MIT): seamless loops at set rpm, off/on throttle.
+        [System.Serializable] class BankState { public float rpm, load, measuredRpm, loopScore; public string clip; }
+        [System.Serializable] class BankFile { public float minRpm, maxRpm, globalGain = 1; public string startClip; public BankState[] states; }
+        class Point { public float rpm; public AudioSource off, on; }
+        List<Point> bank;
+        float bankMin, bankMax, gasS, startWait;
+        AudioClip startClip;
+        bool wasOn, bankPlaying;
+
+        bool LoadBank(string id)
+        {
+            string root = "PocketPet/EngineBanks/" + id + "/";
+            var txt = Resources.Load<TextAsset>(root + "bank");
+            if (txt == null) return false;
+            BankFile f;
+            try { f = JsonUtility.FromJson<BankFile>(txt.text); } catch { return false; }
+            if (f == null || f.states == null || f.states.Length < 4) return false;
+            var by = new SortedDictionary<float, BankState[]>();
+            foreach (var st in f.states)
+            {
+                if (!by.TryGetValue(st.rpm, out var pair)) by[st.rpm] = pair = new BankState[2];
+                pair[st.load > 0.5f ? 1 : 0] = st;
+            }
+            bank = new List<Point>();
+            foreach (var kv in by)
+            {
+                var offS = kv.Value[0]; var onS = kv.Value[1] ?? offS; if (offS == null || offS.loopScore < 0.6f) offS = onS;
+                var cOff = Resources.Load<AudioClip>(root + offS.clip.Replace(".wav", ""));
+                var cOn = Resources.Load<AudioClip>(root + onS.clip.Replace(".wav", ""));
+                if (cOff == null || cOn == null) continue;
+                bank.Add(new Point { rpm = kv.Key, off = Silent(cOff), on = Silent(cOn) });
+            }
+            if (bank.Count < 2) { bank = null; return false; }
+            bankMin = f.minRpm > 0 ? f.minRpm : bank[0].rpm;
+            bankMax = f.maxRpm > bankMin ? f.maxRpm : bank[bank.Count - 1].rpm;
+            if (!string.IsNullOrEmpty(f.startClip)) startClip = Resources.Load<AudioClip>(root + f.startClip.Replace(".wav", ""));
+            return true;
+        }
+
+        AudioSource Silent(AudioClip clip)
+        {
+            var a = gameObject.AddComponent<AudioSource>();
+            a.clip = clip; a.loop = true; a.playOnAwake = false; a.volume = 0; a.spatialBlend = 0;
+            return a;
+        }
+
+        void BankPlay(bool play)
+        {
+            if (bankPlaying == play) return;
+            bankPlaying = play;
+            foreach (var pt in bank) { if (play) { pt.off.Play(); pt.on.Play(); } else { pt.off.Stop(); pt.on.Stop(); } }
+        }
+
+        void TickBank(float dt, float gas, bool on, float loud)
+        {
+            var p = model.P;
+            if (on && !wasOn && startClip != null) { if (starter == null) { starter = gameObject.AddComponent<AudioSource>(); starter.playOnAwake = false; starter.spatialBlend = 0; } starter.PlayOneShot(startClip, 0.5f * loud); startWait = 1.3f; }
+            wasOn = on;
+            startWait = Mathf.Max(0, startWait - dt);
+            gasS = Mathf.Lerp(gasS, gas, Mathf.Min(1, dt * 9));
+            // The car's own rev range mapped onto the recorded engine's range.
+            float t = Mathf.Clamp01((model.Rpm - p.Idle) / (p.Redline - p.Idle));
+            float r = bankMin + t * (bankMax - bankMin);
+            int i = 0; while (i < bank.Count - 2 && r > bank[i + 1].rpm) i++;
+            float x = Mathf.Clamp01((r - bank[i].rpm) / (bank[i + 1].rpm - bank[i].rpm));
+            float master = on ? 0.45f * loud * (0.8f + 0.2f * gasS) * (1 - startWait / 1.3f) : 0;
+            if (on) BankPlay(true);
+            float k = Mathf.Min(1, dt * 14), quiet = 0;
+            for (int j = 0; j < bank.Count; j++)
+            {
+                var pt = bank[j];
+                float w = j == i ? Mathf.Cos(x * Mathf.PI / 2) : j == i + 1 ? Mathf.Sin(x * Mathf.PI / 2) : 0;
+                float pitch = Mathf.Clamp(r / pt.rpm, 0.5f, 2f);
+                pt.off.pitch = pitch; pt.on.pitch = pitch;
+                pt.off.volume = Mathf.Lerp(pt.off.volume, master * w * Mathf.Sqrt(1 - gasS) * 0.8f, k);
+                pt.on.volume = Mathf.Lerp(pt.on.volume, master * w * Mathf.Sqrt(gasS), k);
+                quiet += pt.off.volume + pt.on.volume;
+            }
+            if (!on && quiet < 0.002f) BankPlay(false);
+        }
+
         public void Init(string kit)
         {
             var p = EngineProfile.For(kit ?? "");
             model = new EngineModel(p);
-            lo = Loop(Clip("eng-lo-" + p.Name, () => EngineSynth.EngineLoop(p, model.LowRef, false, 11)));
-            hi = Loop(Clip("eng-hi-" + p.Name, () => EngineSynth.EngineLoop(p, model.HighRef, true, 12)));
-            if (p.Turbo > 0) turbo = Loop(Clip("turbo", () => EngineSynth.TurboWhistle(5)));
             shots = gameObject.AddComponent<AudioSource>();
             shots.playOnAwake = false; shots.spatialBlend = 0;
+            if (p.Turbo > 0) turbo = Loop(Clip("turbo", () => EngineSynth.TurboWhistle(5)));
+            if (!string.IsNullOrEmpty(p.Bank) && LoadBank(p.Bank)) return;
+            lo = Loop(Clip("eng-lo-" + p.Name, () => EngineSynth.EngineLoop(p, model.LowRef, false, 11)));
+            hi = Loop(Clip("eng-hi-" + p.Name, () => EngineSynth.EngineLoop(p, model.HighRef, true, 12)));
         }
 
         /// speed01: speed / top speed. gas 0..1. on: you're driving and the engine runs. loud: exhaust upgrade.
@@ -47,6 +129,9 @@ namespace PocketPet
             if (model == null) return;
             var p = model.P;
             model.Tick(dt, speed01, gas, on);
+            if (bank != null) TickBank(dt, gas, on, loud);
+            else
+            {
             float master = on ? p.Volume * (0.5f + 0.5f * gas) * 0.42f * loud : 0;
             float x = Mathf.Clamp01((model.Rpm - model.LowRef) / (model.HighRef - model.LowRef));
             float k = Mathf.Min(1, dt * 12);
@@ -54,12 +139,14 @@ namespace PocketPet
             hi.volume = Mathf.Lerp(hi.volume, master * Mathf.Sin(x * Mathf.PI / 2), k);
             lo.pitch = Mathf.Clamp(model.Rpm / model.LowRef, 0.3f, 3f);
             hi.pitch = Mathf.Clamp(model.Rpm / model.HighRef, 0.3f, 3f);
+            }
             if (turbo != null)
             {
                 turbo.volume = on ? p.Turbo * model.Boost * model.Boost * 0.09f * loud : 0;
                 turbo.pitch = 0.55f + model.Boost * 0.85f;
             }
             if (!on) return;
+            if (model.WantFlutter || model.WantBlowOff) shots.pitch = 1;
             if (model.WantFlutter) shots.PlayOneShot(Clip("flutter", () => EngineSynth.Flutter(3)), 0.34f * p.Turbo * loud);
             if (model.WantBlowOff) shots.PlayOneShot(Clip("blowoff", () => EngineSynth.BlowOff(4)), 0.26f * Mathf.Max(0.5f, p.Turbo) * loud);
             if (model.PopNow())
