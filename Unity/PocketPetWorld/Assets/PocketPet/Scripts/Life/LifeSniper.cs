@@ -61,6 +61,13 @@ namespace PocketPet
 
         float aimYaw, aimPitch, recoil, swayT, breath = 1, breathOutUntil, boltAt, reloadAt = -1, flashA, hitShowUntil;
         int zoomIx, inMag;
+        bool scoped;                          // false: the wide look-around view, true: through the glass
+        const float WideFov = 52;
+        Vector2 tapFrom; float tapAt = -1; bool tapMoved;
+        readonly List<Image> markers = new List<Image>();
+        readonly List<Image> brackets = new List<Image>();
+        Image wideDot; Text scopeBtnText, tagText;
+        float CamFov => scoped ? Fov : WideFov;
         bool holding, nightVision, firedOnce;
         Vector3 wind;
         float respondAt = -1, copsAt = -1, contractUntil = -1, contractCool;
@@ -261,7 +268,7 @@ namespace PocketPet
             You.Place(p.Stand, p.Face);
             gunOut = false; firing = false;
             perch = p;
-            aimYaw = p.Yaw; aimPitch = p.Pitch; recoil = 0; zoomIx = 0; breath = 1; holding = false;
+            aimYaw = p.Yaw; aimPitch = p.Pitch; recoil = 0; zoomIx = 0; breath = 1; holding = false; scoped = false; tapAt = -1;
             boltAt = 0; reloadAt = -1; flashA = 0; firedOnce = false;
             inMag = Mathf.Min(Arms.Guns[SniperGun].Mag, Save.ammo[3]);
             float windSpeed = Random.Range(0f, 4.5f);
@@ -286,7 +293,7 @@ namespace PocketPet
             Life.PlayClip(Arms.Sound("reload"), 0.5f);
             Sfx("ui_open_002", 0.4f);
             if (Save.First("sniper"))
-                Toast("Drag to aim. Tap + / - to zoom. Hold your breath to steady the scope, then Fire. Lead people who are walking.");
+                Toast("Look around, then tap someone (or +) to bring the scope up. Zoom out all the way to lower it. Hold your breath to steady the shot, and lead people who are walking.");
             else Toast(p.Name + ". " + (wind.magnitude > 2.5f ? "Windy today." : "Calm air.") + (Save.suppressor ? " Suppressor on." : ""));
         }
 
@@ -438,7 +445,7 @@ namespace PocketPet
                                 if (w.State != 0)
                                 {
                                     // Ran (or limped) off the end of the street: gone.
-                                    if (w == contract) ContractFailed("He got away.");
+                                    if (w == contract) ContractFailed("They got away.");
                                     w.State = 5;
                                     continue;
                                 }
@@ -542,9 +549,11 @@ namespace PocketPet
             }
             else
             {
+                // Over the glass the sway is the scope's; over the top of it (the wide view) it's only your breathing.
+                float k = scoped ? 1 : 0.15f;
                 cam.transform.position = Eye;
-                cam.transform.rotation = Quaternion.Euler(aimPitch + sp - recoil, aimYaw + sy, 0);
-                cam.fieldOfView = Mathf.MoveTowards(cam.fieldOfView, Fov, udt * 60);
+                cam.transform.rotation = Quaternion.Euler(aimPitch + sp * k - recoil, aimYaw + sy * k, 0);
+                cam.fieldOfView = Mathf.MoveTowards(cam.fieldOfView, CamFov, udt * 140);
             }
 
             // Bolt, reload.
@@ -573,17 +582,22 @@ namespace PocketPet
         void SniperInput()
         {
             if (Hud.Busy || camBullet != null || camHoldUntil > 0) { aimFinger = -1; return; }
-            float perPixel = Fov / Mathf.Max(1, Screen.height) * 0.95f;
+            float perPixel = Rig.Cam.fieldOfView / Mathf.Max(1, Screen.height) * 0.95f;
             int fingers = 0;
             Vector2 a = Vector2.zero, b = Vector2.zero;
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
-                if (t.phase == TouchPhase.Began && aimFinger < 0 && !Hud.OverUi(t.position)) { aimFinger = t.fingerId; aimLast = t.position; }
+                if (t.phase == TouchPhase.Began && aimFinger < 0 && !Hud.OverUi(t.position)) { aimFinger = t.fingerId; aimLast = t.position; tapFrom = t.position; tapAt = Time.unscaledTime; tapMoved = false; }
                 if (t.fingerId == aimFinger)
                 {
+                    if ((t.position - tapFrom).magnitude > Screen.height * 0.025f) tapMoved = true;
                     if (t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary) { Turn(t.position - aimLast, perPixel); aimLast = t.position; }
-                    if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) aimFinger = -1;
+                    if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+                    {
+                        aimFinger = -1;
+                        if (t.phase == TouchPhase.Ended && !tapMoved && Time.unscaledTime - tapAt < 0.35f) TapAt(t.position);
+                    }
                 }
                 if (!Hud.OverUi(t.position)) { if (fingers == 0) a = t.position; else b = t.position; fingers++; }
             }
@@ -591,7 +605,7 @@ namespace PocketPet
             if (fingers >= 2)
             {
                 float d = (a - b).magnitude;
-                if (pinchLast > 0 && Mathf.Abs(d - pinchLast) > Screen.height * 0.12f) { ZoomStep(d > pinchLast ? 1 : -1); pinchLast = d; }
+                if (pinchLast > 0 && Mathf.Abs(d - pinchLast) > Screen.height * 0.07f) { ZoomStep(d > pinchLast ? 1 : -1); pinchLast = d; }
                 else if (pinchLast <= 0) pinchLast = d;
                 aimFinger = -1;
             }
@@ -599,9 +613,9 @@ namespace PocketPet
             if (Input.touchCount == 0)
             {
                 Vector2 m = Input.mousePosition;
-                if (Input.GetMouseButtonDown(0) && !Hud.OverUi(m)) { aimFinger = 99; aimLast = m; }
-                if (Input.GetMouseButton(0) && aimFinger == 99) { Turn(m - aimLast, perPixel); aimLast = m; }
-                if (Input.GetMouseButtonUp(0) && aimFinger == 99) aimFinger = -1;
+                if (Input.GetMouseButtonDown(0) && !Hud.OverUi(m)) { aimFinger = 99; aimLast = m; tapFrom = m; tapAt = Time.unscaledTime; tapMoved = false; }
+                if (Input.GetMouseButton(0) && aimFinger == 99) { if ((m - tapFrom).magnitude > Screen.height * 0.025f) tapMoved = true; Turn(m - aimLast, perPixel); aimLast = m; }
+                if (Input.GetMouseButtonUp(0) && aimFinger == 99) { aimFinger = -1; if (!tapMoved && Time.unscaledTime - tapAt < 0.35f) TapAt(m); }
                 float wheel = Input.mouseScrollDelta.y;
                 if (Mathf.Abs(wheel) > 0.01f) ZoomStep(wheel > 0 ? 1 : -1);
                 if (Input.GetKeyDown(KeyCode.Space)) SniperFire();
@@ -619,9 +633,44 @@ namespace PocketPet
 
         void ZoomStep(int d)
         {
+            // Zooming in from the wide view raises the scope; zooming out past its lowest power lowers it.
+            if (!scoped) { if (d > 0) ScopeUp(true); return; }
+            if (d < 0 && zoomIx == 0) { ScopeUp(false); return; }
             int was = zoomIx;
             zoomIx = Mathf.Clamp(zoomIx + d, 0, Glass.Zooms.Length - 1);
             if (zoomIx != was) Sfx("ui_click_002", 0.35f);
+        }
+
+        void ScopeUp(bool up)
+        {
+            if (scoped == up) return;
+            scoped = up;
+            if (up) zoomIx = Mathf.Min(1, Glass.Zooms.Length - 1);
+            else holding = false;
+            Sfx(up ? "ui_click_002" : "ui_close_002", 0.4f);
+        }
+
+        /// A tap in the wide view: bring the scope up on whoever was tapped (or just where you tapped).
+        void TapAt(Vector2 screen)
+        {
+            if (scoped) return;
+            var cam = Rig.Cam;
+            Walker best = null; float bestD = Screen.height * 0.07f;
+            foreach (var w in crowd)
+            {
+                if (w.Body == null || w.State == 5) continue;
+                var sp = cam.WorldToScreenPoint(w.Pos + Vector3.up * 1.0f);
+                if (sp.z <= 0) continue;
+                float d = ((Vector2)sp - screen).magnitude;
+                if (d < bestD) { bestD = d; best = w; }
+            }
+            Vector3 dir = best != null ? (best.Pos + Vector3.up * 1.2f - Eye).normalized : cam.ScreenPointToRay(screen).direction;
+            aimYaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            aimPitch = -Mathf.Asin(Mathf.Clamp(dir.y, -1, 1)) * Mathf.Rad2Deg;
+            float rel = Mathf.DeltaAngle(perch.Yaw, aimYaw);
+            if (Mathf.Abs(rel) > 85) aimYaw = perch.Yaw + Mathf.Sign(rel) * 85;
+            aimPitch = Mathf.Clamp(aimPitch, -12, 70);
+            ScopeUp(true);
         }
 
         // ---------- Shooting ----------
@@ -629,6 +678,7 @@ namespace PocketPet
         void SniperFire()
         {
             if (perch == null || camBullet != null || camHoldUntil > 0) return;
+            if (!scoped) { ScopeUp(true); return; }
             if (reloadAt > 0) return;
             if (Time.time < boltAt) { PlayClip(Arms.Sound("empty"), 0.4f); return; }
             if (inMag <= 0)
@@ -922,7 +972,6 @@ namespace PocketPet
             if (w == contract)
             {
                 contract = null; contractUntil = -1;
-                if (w.Cap != null) Destroy(w.Cap);
                 int pay = contractPay + (head ? 500 : 0);
                 DirtyEarn(pay);
                 Save.contractsDone++;
@@ -936,7 +985,7 @@ namespace PocketPet
                 civDown++;
                 Save.heat = Mathf.Min(100, Save.heat + 2);
                 ShowHit((head ? "HEADSHOT · " : "Hit · ") + Mathf.RoundToInt(dist) + " m" + (record ? "  ·  NEW LONGEST" : ""), head ? Hud.Gold : Color.white);
-                if (contract != null) { contractPay = Mathf.Max(500, contractPay - 300); Toast("Vic: \"That wasn't him. Every extra body costs you.\"", true); }
+                if (contract != null) { contractPay = Mathf.Max(500, contractPay - 300); Toast("Vic: \"Wrong one. Check the photo. Every extra body costs you.\"", true); }
             }
             // Someone always calls it in. A suppressor buys you time.
             if (respondAt < 0 && copsAt < 0) respondAt = Time.time + (Save.suppressor ? 45 : 28);
@@ -992,42 +1041,145 @@ namespace PocketPet
 
         // ---------- Contracts from Vic ----------
 
+        // A hit: who they are, what they look like, and their photo.
+        static readonly string[] TopNames = { "white", "charcoal", "blue", "red", "green", "yellow", "purple", "pink", "teal", "tan", "dark teal", "grey" };
+        static readonly string[] BottomNames = { "navy", "black", "brown", "blue", "khaki", "maroon", "dark green", "white" };
+        static readonly (string hex, string name)[] CapColors = { ("#E2231A", "red"), ("#2D6CDF", "blue"), ("#F2C14E", "yellow"), ("#1E1E24", "black"), ("#F2F0EA", "white"), ("#5BAA6E", "green") };
+        static readonly string[] HitNames = { "Dez Moreno", "Victor Hale", "Nina Park", "Calvin Rook", "Marla Quinn", "Teddy Vance", "Rosa Delgado", "Sam Whitlock", "Lena Brandt", "Omar Fitch" };
+        string hitDesc = "", hitName = "";
+        int hitCap, hitTop, hitBottom; string hitModel; bool hitBag;
+        RenderTexture hitPhoto;
+        RectTransform hitCard; RawImage hitPhotoImg; Text hitCardText;
+
         void TakeContract()
         {
             if (contract != null) return;
             if (!Save.dealOn) { Toast("Vic doesn't know you yet. Get his number in the Hustles app.", true); return; }
             if (Time.time < contractCool) { Toast("Vic: \"Give it a minute. I'll text you the next one.\""); return; }
             var eye = Eye;
-            Walker pick = null;
-            foreach (var w in crowd)
-                if ((w.State == 0 || w.State == 1) && (w.Pos - eye).magnitude > 45 && (pick == null || Random.value < 0.35f)) pick = w;
-            if (pick == null) { Toast("Vic: \"Nobody worth it out there right now. Try again soon.\""); return; }
-            contract = pick;
-            pick.Mark = true;
-            var cap = Shapes.Cylinder(pick.Body.transform, new Vector3(0, 1.82f, 0), new Vector3(0.3f, 0.07f, 0.3f), Shapes.Mat(Shapes.Hex("#E2231A"), 0.4f), "Red cap");
-            Shapes.Box(cap.transform, new Vector3(0, -0.2f, 0.55f), new Vector3(0.9f, 0.3f, 0.6f), Shapes.Mat(Shapes.Hex("#E2231A"), 0.4f), "Brim");
-            cap.AddComponent<CapFollow>().Body = pick.Body;
-            pick.Cap = cap;
-            float dist = (pick.Pos - eye).magnitude;
-            contractPay = Mathf.RoundToInt((1500 + dist * 14) / 100f) * 100;
-            contractUntil = Time.time + 120;
-            var dir = pick.Along * pick.Dir;
-            string heading = Mathf.Abs(dir.x) > Mathf.Abs(dir.z) ? (dir.x > 0 ? "east" : "west") : (dir.z > 0 ? "north" : "south");
+            // A lane far enough out to need the glass.
+            var far = lanes.FindAll(l => ((l.a + l.b) / 2 - eye).magnitude > 45);
+            if (far.Count == 0) far = lanes;
+            if (far.Count == 0) { Toast("Vic: \"Nobody worth it out there right now. Try again soon.\""); return; }
+            var lane = far[Random.Range(0, far.Count)];
+
+            // Who they are.
+            var body = Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)];
+            hitModel = body.model; hitTop = Random.Range(0, 12); hitBottom = Random.Range(0, 8);
+            hitCap = Random.value < 0.75f ? Random.Range(0, CapColors.Length) : -1;
+            hitBag = Random.value < 0.5f;
+            int skin = Random.Range(0, 6), hair = Random.Range(0, 8);
+            hitName = HitNames[Random.Range(0, HitNames.Length)];
+            bool woman = hitModel.Contains("Female");
+            string who = body.label == "Sharp" ? (woman ? "woman in a suit" : "man in a suit") : (woman ? "woman" : "man");
+            hitDesc = who.Substring(0, 1).ToUpper() + who.Substring(1) + ", " + TopNames[hitTop] + " top, " + BottomNames[hitBottom] + " pants"
+                + (hitCap >= 0 ? ", " + CapColors[hitCap].name + " cap" : ", no hat") + (hitBag ? ", carrying a briefcase" : "") + ".";
+
+            var w = SpawnDressed(lane, hitModel, skin, hair, hitTop, hitBottom, hitCap, hitBag);
+            w.Mark = true;
+            contract = w;
+            // Lookalikes: same cap or same top, one thing different.
+            int fakes = Random.Range(2, 4);
+            for (int i = 0; i < fakes; i++)
+            {
+                var l2 = lanes[Random.Range(0, lanes.Count)];
+                var m2 = Random.value < 0.5f ? hitModel : Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)].model;
+                int t2 = Random.value < 0.6f ? hitTop : Random.Range(0, 12), b2 = Random.value < 0.5f ? hitBottom : Random.Range(0, 8);
+                int c2 = Random.value < 0.7f ? hitCap : Random.Range(-1, CapColors.Length);
+                bool g2 = Random.value < 0.5f ? hitBag : !hitBag;
+                if (m2 == hitModel && t2 == hitTop && b2 == hitBottom && c2 == hitCap && g2 == hitBag) g2 = !g2;   // never a perfect double
+                SpawnDressed(l2, m2, Random.Range(0, 6), Random.Range(0, 8), t2, b2, c2, g2);
+            }
+            TakePhoto(hitModel, skin, hair, hitTop, hitBottom, hitCap, hitBag);
+
+            float dist = (w.Pos - eye).magnitude;
+            contractPay = Mathf.RoundToInt((2000 + dist * 16) / 100f) * 100;
+            contractUntil = Time.time + 240;
             Sfx("ui_confirmation_002", 0.5f);
-            Toast("Vic: \"Red cap, " + (pick.State == 1 ? "standing around" : "walking " + heading) + " on " + pick.Street + ". $" + contractPay.ToString("N0") + ". Two minutes.\"");
+            Toast("Vic: \"" + hitName + ". Somewhere around " + lane.street + ". Photo's on your screen. You've got four minutes.\"");
+        }
+
+        Walker SpawnDressed((Vector3 a, Vector3 b, string street) lane, string model, int skin, int hair, int top, int bottom, int cap, bool bag)
+        {
+            var a = Avatar.Spawn(Town.transform, model, skin, hair, top, bottom, "Pedestrian");
+            var w = new Walker { Body = a, A = lane.a, B = lane.b, Street = lane.street, Speed = Random.Range(1.0f, 1.4f), Dir = Random.value < 0.5f ? 1 : -1 };
+            w.S = Random.Range(0, w.Len);
+            a.Play("walk", false, true);
+            a.transform.position = w.A + w.Along * w.S;
+            a.transform.rotation = Quaternion.LookRotation(w.Along * w.Dir + Vector3.forward * 1e-4f);
+            if (cap >= 0) w.Cap = MakeCap(a, CapColors[cap].hex);
+            if (bag) MakeBag(a);
+            crowd.Add(w);
+            return w;
+        }
+
+        GameObject MakeCap(Avatar a, string hex)
+        {
+            var m = Shapes.Mat(Shapes.Hex(hex), 0.4f);
+            var cap = Shapes.Cylinder(a.transform, new Vector3(0, 1.82f, 0), new Vector3(0.3f, 0.07f, 0.3f), m, "Cap");
+            Shapes.Box(cap.transform, new Vector3(0, -0.2f, 0.55f), new Vector3(0.9f, 0.3f, 0.6f), m, "Brim");
+            cap.AddComponent<CapFollow>().Body = a;
+            return cap;
+        }
+
+        static void MakeBag(Avatar a)
+        {
+            var parent = a.Hand != null ? a.Hand : a.transform;
+            var bag = Shapes.Box(parent, Vector3.zero, new Vector3(0.42f, 0.3f, 0.1f), Shapes.Mat(Shapes.Hex("#3A2A1E"), 0.5f), "Briefcase");
+            bag.transform.position = parent.position + Vector3.down * 0.18f;
+            bag.transform.rotation = Quaternion.Euler(0, a.transform.eulerAngles.y + 90, 0);
+            var lossy = bag.transform.lossyScale;
+            if (parent != a.transform && lossy.x > 0) { var ls = bag.transform.localScale; bag.transform.localScale = new Vector3(ls.x * 0.42f / lossy.x, ls.y * 0.3f / lossy.y, ls.z * 0.1f / lossy.z); }
+        }
+
+        /// The target's photo: a stand-in posed in a little studio far off the map, shot once.
+        void TakePhoto(string model, int skin, int hair, int top, int bottom, int cap, bool bag)
+        {
+            var studio = new Vector3(-3000, 0, -3000);
+            var root = new GameObject("Photo studio");
+            root.transform.position = studio;
+            var a = Avatar.Spawn(root.transform, model, skin, hair, top, bottom, "Photo");
+            a.transform.position = studio;
+            a.transform.rotation = Quaternion.Euler(0, 200, 0);
+            a.Play("idle", true, true);
+            if (cap >= 0) { var c = MakeCap(a, CapColors[cap].hex); c.transform.SetParent(root.transform, true); c.GetComponent<CapFollow>().enabled = true; }
+            if (bag) MakeBag(a);
+            Shapes.Box(root.transform, studio + new Vector3(0, 1.3f, 1.6f), new Vector3(4, 3, 0.1f), Shapes.Mat(Shapes.Hex("#8A93A3"), 0.1f), "Backdrop");
+            var lightGo = new GameObject("Photo light"); lightGo.transform.SetParent(root.transform, false);
+            var lt = lightGo.AddComponent<Light>(); lt.type = LightType.Point; lt.range = 8; lt.intensity = 2.2f;
+            lightGo.transform.position = studio + new Vector3(0.8f, 2.2f, -2.2f);
+            var camGo = new GameObject("Photo camera"); camGo.transform.SetParent(root.transform, false);
+            var cam = camGo.AddComponent<Camera>();
+            cam.enabled = false;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Shapes.Hex("#8A93A3");
+            cam.fieldOfView = 26; cam.nearClipPlane = 0.1f; cam.farClipPlane = 20;
+            camGo.transform.position = studio + new Vector3(0, 1.25f, -4.6f);
+            camGo.transform.LookAt(studio + new Vector3(0, 1.0f, 0));
+            if (hitPhoto == null) hitPhoto = new RenderTexture(240, 300, 16);
+            cam.targetTexture = hitPhoto;
+            // The pose and the cap need a frame to settle; render on the next one.
+            StartCoroutine(Snap(cam, root));
+        }
+
+        System.Collections.IEnumerator Snap(Camera cam, GameObject root)
+        {
+            yield return null;
+            yield return null;
+            if (cam != null) cam.Render();
+            if (root != null) Destroy(root);
         }
 
         void ContractTick()
         {
             if (contract == null) return;
-            if (contract.Body == null || contract.State == 5) { ContractFailed("He's gone."); return; }
-            if (Time.time > contractUntil) ContractFailed("Too slow.");
+            if (contract.Body == null || contract.State == 5) { ContractFailed("They slipped away."); return; }
+            if (Time.time > contractUntil) ContractFailed("Too slow. The client walked.");
         }
 
         void ContractFailed(string why)
         {
             if (contract == null) return;
-            if (contract.Cap != null) Destroy(contract.Cap);
+            contract.Mark = false;
             contract = null; contractUntil = -1; contractCool = Time.time + 20;
             Sfx("ui_error_004", 0.5f);
             Toast("Vic: \"" + why + " Contract's off.\"", true);
@@ -1071,6 +1223,27 @@ namespace PocketPet
             dropDot = Ui.Panel("Drop", scopeReticle, Shapes.Hex("#FFB020"), true); dropDot.raycastTarget = false;
             dropDot.rectTransform.sizeDelta = new Vector2(9, 9);
 
+            // The wide view: a small center mark and a marker over each person on the street.
+            wideDot = Ui.Panel("Wide mark", scopeUi, new Color(1, 1, 1, 0.85f), true);
+            wideDot.raycastTarget = false;
+            Ui.Place(wideDot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
+            for (int i = 0; i < 28; i++)
+            {
+                var m = Ui.Panel("Person mark", scopeUi, new Color(1, 1, 1, 0.75f), true);
+                m.raycastTarget = false;
+                m.rectTransform.anchorMin = m.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                m.rectTransform.sizeDelta = new Vector2(12, 12);
+                m.gameObject.SetActive(false);
+                markers.Add(m);
+            }
+            // Through the glass: corner brackets around whoever is nearest the crosshair.
+            for (int i = 0; i < 8; i++) { var b = Bar(scopeUi, new Color(1, 1, 1, 0.8f)); b.gameObject.SetActive(false); brackets.Add(b); }
+            tagText = Ui.Label("Tag", scopeUi, "", 18, Color.white, true);
+            tagText.raycastTarget = false;
+            Ui.Shadow(tagText, 0.8f, 2);
+            tagText.rectTransform.anchorMin = tagText.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            tagText.rectTransform.sizeDelta = new Vector2(260, 28);
+
             flash = Ui.Panel("Flash", scopeUi, new Color(1, 0.95f, 0.85f, 0));
             flash.sprite = null; flash.raycastTarget = false;
             Ui.Stretch(flash.rectTransform);
@@ -1092,8 +1265,11 @@ namespace PocketPet
             recordText = Ui.Label("Record", scopeSafe, "", 18, Hud.Muted, true, TextAnchor.UpperLeft);
             Ui.Place(recordText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -96), new Vector2(320, 80));
 
-            var down = Hud.Pill(scopeSafe, "Climb down", Hud.Glass, Color.white, 22, () => LeaveNest(false));
-            Ui.Place((RectTransform)down.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -24), new Vector2(210, 56));
+            var down = Hud.Pill(scopeSafe, "Leave the nest", Hud.Glass, Color.white, 22, () => LeaveNest(false));
+            Ui.Place((RectTransform)down.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -24), new Vector2(230, 60));
+            var sc = Hud.Pill(scopeSafe, "Raise scope", Shapes.Hex("#3B4034"), Color.white, 22, () => ScopeUp(!scoped));
+            Ui.Place((RectTransform)sc.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-196, 136), new Vector2(190, 64));
+            scopeBtnText = sc.GetComponentInChildren<Text>();
 
             var fire = Hud.RoundButton(scopeSafe, "crosshair", Shapes.Hex("#E2463A"), Color.white, 132, null, out var fireImg);
             Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 40), new Vector2(132, 132));
@@ -1120,13 +1296,26 @@ namespace PocketPet
             var nv = Hud.Pill(scopeSafe, "Night vision", Hud.Glass, Shapes.Hex("#7CFF8A"), 20, () => { nightVision = !nightVision; Sfx("ui_click_002", 0.4f); });
             nvButton = nv.gameObject;
             Ui.Place((RectTransform)nv.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-60, 392), new Vector2(176, 56));
-            var con = Hud.Pill(scopeSafe, "Vic: take a contract", Shapes.Hex("#6B5444"), Color.white, 20, TakeContract);
+            var con = Hud.Pill(scopeSafe, "Take a hit (Vic)", Shapes.Hex("#6B5444"), Color.white, 20, TakeContract);
             contractButton = con.gameObject;
             Ui.Place((RectTransform)con.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), new Vector2(250, 56));
             var bc = Hud.Pill(scopeSafe, "Bullet cam: on", Hud.Glass, Color.white, 18, () => { Save.bulletCamOff = !Save.bulletCamOff; Sfx("ui_click_002", 0.4f); });
             camButton = bc.gameObject;
             camButtonText = bc.GetComponentInChildren<Text>();
             Ui.Place((RectTransform)bc.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -90), new Vector2(200, 46));
+            // The hit card: the target's photo and what Vic told you.
+            var card = Ui.Panel("Hit card", scopeSafe, new Color(0.07f, 0.08f, 0.11f, 0.86f), false, 1.2f);
+            card.raycastTarget = false;
+            hitCard = card.rectTransform;
+            Ui.Place(hitCard, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, 30), new Vector2(300, 330));
+            hitPhotoImg = Ui.Rect("Photo", hitCard).gameObject.AddComponent<RawImage>();
+            hitPhotoImg.raycastTarget = false;
+            Ui.Place(hitPhotoImg.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(150, 188));
+            hitCardText = Ui.Label("Desc", hitCard, "", 17, Color.white, false, TextAnchor.UpperLeft);
+            hitCardText.raycastTarget = false;
+            hitCardText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Ui.Place(hitCardText.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 10), new Vector2(-24, 118));
+            hitCard.gameObject.SetActive(false);
             scopeUi.gameObject.SetActive(false);
         }
 
@@ -1151,13 +1340,17 @@ namespace PocketPet
             float H = Hud.Root.rect.height, W = Hud.Root.rect.width;
             float D = H * 1.0f;
             lens.rectTransform.sizeDelta = new Vector2(D, D);
-            lens.gameObject.SetActive(!riding);
+            bool glass = scoped && !riding;
+            lens.gameObject.SetActive(glass);
             float side = Mathf.Max(0, (W - D) / 2 + 2);
-            blackL.gameObject.SetActive(!riding); blackR.gameObject.SetActive(!riding);
+            blackL.gameObject.SetActive(glass); blackR.gameObject.SetActive(glass);
             Ui.Place(blackL.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(side, H + 4));
             Ui.Place(blackR.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, new Vector2(side, H + 4));
-            scopeReticle.gameObject.SetActive(!riding);
+            scopeReticle.gameObject.SetActive(glass);
             nvTint.gameObject.SetActive(nightVision && !riding);
+            wideDot.gameObject.SetActive(!scoped && !riding);
+            scopeBtnText.text = scoped ? "Lower scope" : "Raise scope";
+            MarkPeople(!scoped && !riding, glass, H / Mathf.Max(1, Screen.height), D * 0.47f);
             var fc = flash.color; fc.a = flashA; flash.color = fc;
 
             // Reticle: lit red at night on the Phantom, black otherwise.
@@ -1177,7 +1370,7 @@ namespace PocketPet
             // Mil-dots: 1 mil = 1 m at 1,000 m. Placed for the current zoom (first focal plane).
             float pxPerMil = 0.001f / (Rig.Cam.fieldOfView * Mathf.Deg2Rad) * H;
             int n = 0;
-            if (g.MilDots && !riding)
+            if (g.MilDots && glass)
                 for (int arm = 0; arm < 4; arm++)
                     for (int k = 1; k <= 10; k++)
                     {
@@ -1203,7 +1396,7 @@ namespace PocketPet
             rangeText2.text = g.Rangefinder ? (range > 0 ? "Range " + Mathf.RoundToInt(range) + " m" : "Range ---") : "";
             float cross = Vector3.Dot(wind, Rig.Cam.transform.right);
             windText.text = g.Wind ? "Wind " + Mathf.Abs(cross).ToString("0.0") + " m/s " + (cross > 0.2f ? "→" : cross < -0.2f ? "←" : "·") : "";
-            zoomText.text = g.Name + "   " + Zoom + "x" + (Save.suppressor ? "   ·   suppressed" : "");
+            zoomText.text = scoped ? g.Name + "   " + Zoom + "x" + (Save.suppressor ? "   ·   suppressed" : "") : g.Name + "   ·   wide view";
             int left = Mathf.Max(0, Save.ammo[3] - inMag);
             ammoText.text = reloadAt > 0 ? "Reloading..." : Time.time < boltAt ? "Working the bolt..." : inMag + " / " + left;
             Fill(breathBar, breath);
@@ -1216,12 +1409,73 @@ namespace PocketPet
 
             // Top line: the contract, then the police.
             string top = "";
-            if (contract != null) top = "CONTRACT: red cap on " + contract.Street + "  ·  $" + contractPay.ToString("N0") + "  ·  " + Mathf.CeilToInt(Mathf.Max(0, contractUntil - Time.time)) + "s";
+            if (contract != null)
+            {
+                int secs = Mathf.CeilToInt(Mathf.Max(0, contractUntil - Time.time));
+                top = "HIT: " + hitName + "  ·  $" + contractPay.ToString("N0") + "  ·  " + secs / 60 + ":" + (secs % 60).ToString("00");
+                hitPhotoImg.texture = hitPhoto;
+                hitCardText.text = "<b>" + hitName + "</b>\n" + hitDesc + "\nLast seen near " + contract.Street + ".";
+            }
+            hitCard.gameObject.SetActive(contract != null && !riding);
             if (respondAt > 0) top += (top.Length > 0 ? "\n" : "") + "Police on the way · " + Mathf.CeilToInt(respondAt - Time.time) + "s";
             else if (copsAt > 0) top += (top.Length > 0 ? "\n" : "") + "POLICE AT YOUR LADDER · " + Mathf.CeilToInt(Mathf.Max(0, 22 - (Time.time - copsAt))) + "s";
             topText.text = top;
             topText.color = copsAt > 0 || respondAt > 0 && respondAt - Time.time < 10 ? Hud.Coral : Color.white;
             if (Time.unscaledTime > hitShowUntil) hitText.text = "";
+        }
+
+        /// Wide view: a small mark over every head you can see. Scope: brackets around the person
+        /// nearest the crosshair, with how far away they are.
+        void MarkPeople(bool wide, bool glass, float scale, float lensR)
+        {
+            var cam = Rig.Cam;
+            float hw = Screen.width / 2f, hh = Screen.height / 2f;
+            int n = 0;
+            Walker near = null; float nearD = lensR * 0.55f;
+            Vector2 nearFeet = Vector2.zero, nearHead = Vector2.zero;
+            foreach (var w in crowd)
+            {
+                if (w.Body == null || w.State == 5) continue;
+                var head = cam.WorldToScreenPoint(HeadPos(w.Body) + Vector3.up * 0.25f);
+                var feet = cam.WorldToScreenPoint(w.Pos);
+                if (head.z <= 0) continue;
+                var h = new Vector2((head.x - hw) * scale, (head.y - hh) * scale);
+                var f = new Vector2((feet.x - hw) * scale, (feet.y - hh) * scale);
+                if (wide && n < markers.Count && Mathf.Abs(h.x) < hw * scale && Mathf.Abs(h.y) < hh * scale)
+                {
+                    var m = markers[n++];
+                    m.rectTransform.anchoredPosition = h + new Vector2(0, 10);
+                    m.color = w.State == 3 ? new Color(1, 0.82f, 0.3f, 0.8f) : w.State == 2 ? new Color(1, 0.45f, 0.4f, 0.85f) : new Color(1, 1, 1, 0.75f);
+                    if (!m.gameObject.activeSelf) m.gameObject.SetActive(true);
+                }
+                if (glass && w.State != 3)
+                {
+                    var mid = (h + f) / 2;
+                    float d = mid.magnitude;
+                    if (d < nearD) { nearD = d; near = w; nearFeet = f; nearHead = h; }
+                }
+            }
+            for (int i = n; i < markers.Count; i++) if (markers[i].gameObject.activeSelf) markers[i].gameObject.SetActive(false);
+
+            bool show = near != null && (nearHead.y - nearFeet.y) > 14;
+            foreach (var b in brackets) if (b.gameObject.activeSelf != show) b.gameObject.SetActive(show);
+            tagText.gameObject.SetActive(show);
+            if (!show) return;
+            float tall = nearHead.y - nearFeet.y, wid = tall * 0.45f, arm = Mathf.Clamp(tall * 0.18f, 8, 40), th = 2.5f;
+            var c = (nearHead + nearFeet) / 2;
+            float x0 = c.x - wid / 2, x1 = c.x + wid / 2, y0 = nearFeet.y - 4, y1 = nearHead.y + 2;
+            var corners = new[] { new Vector2(x0, y1), new Vector2(x1, y1), new Vector2(x0, y0), new Vector2(x1, y0) };
+            for (int i = 0; i < 4; i++)
+            {
+                var p = corners[i];
+                float sx = i % 2 == 0 ? 1 : -1, sy = i < 2 ? -1 : 1;
+                PlaceBar(brackets[i * 2], p + new Vector2(sx * arm / 2, 0), new Vector2(arm, th));
+                PlaceBar(brackets[i * 2 + 1], p + new Vector2(0, sy * arm / 2), new Vector2(th, arm));
+            }
+            float dist = (near.Pos - Eye).magnitude;
+            string what = near.State == 2 ? "running" : near.State == 1 ? "standing" : "walking";
+            tagText.text = what + " · " + Mathf.RoundToInt(dist) + " m";
+            tagText.rectTransform.anchoredPosition = new Vector2(c.x, y1 + 18);
         }
 
         void ShowHit(string text, Color color)
