@@ -373,7 +373,7 @@ namespace PocketPet
             var lhit = listView.gameObject.AddComponent<Image>(); lhit.color = new Color(0, 0, 0, 0);
             mapList = Ui.Rect("Content", listView);
             mapList.anchorMin = new Vector2(0, 1); mapList.anchorMax = new Vector2(1, 1); mapList.pivot = new Vector2(0.5f, 1);
-            mapList.anchoredPosition = Vector2.zero;
+            mapList.anchoredPosition = Vector2.zero; mapList.sizeDelta = Vector2.zero;
             var scroll = listView.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Elastic;
             scroll.viewport = listView; scroll.content = mapList; scroll.scrollSensitivity = 30;
@@ -545,15 +545,6 @@ namespace PocketPet
             bool In(Vector2 v) => Mathf.Abs(v.x) < half.x && Mathf.Abs(v.y) < half.y;
             float ppm = mapBase * mapPad.Zoom;   // screen points per meter
 
-            // Districts fade out as you zoom in.
-            float da = Mathf.InverseLerp(2.4f, 1.3f, ppm);
-            foreach (var (t, w) in mapDistricts)
-            {
-                var v = W2V(w);
-                t.gameObject.SetActive(da > 0.02f && In(v));
-                t.rectTransform.anchoredPosition = v;
-                var c = t.color; c.a = 0.9f * da; t.color = c;
-            }
 
             // Route.
             if (mapRoute != null)
@@ -584,6 +575,27 @@ namespace PocketPet
                 p.Dot.localScale = Vector3.one * (p == mapSel ? 1.25f : 1f);
                 labelBoxes.Add(new Rect(v - Vector2.one * dot / 2, Vector2.one * dot));
                 order.Add(p);
+            }
+            // Districts fade out as you zoom in, and slide aside so they never cover a pin.
+            float da = Mathf.InverseLerp(2.4f, 1.3f, ppm);
+            foreach (var (t, w) in mapDistricts)
+            {
+                var v = W2V(w);
+                bool on = da > 0.02f && In(v);
+                if (on)
+                {
+                    var sz = new Vector2(t.preferredWidth + 8, 32);
+                    on = false;
+                    foreach (var off in new[] { Vector2.zero, new Vector2(0, -36), new Vector2(0, 36), new Vector2(0, -72), new Vector2(0, 72) })
+                    {
+                        var r = new Rect(v + off - sz / 2, sz);
+                        if (labelBoxes.Exists(o => o.Overlaps(r))) continue;
+                        labelBoxes.Add(r); v += off; on = true; break;
+                    }
+                }
+                t.gameObject.SetActive(on);
+                t.rectTransform.anchoredPosition = v;
+                var c = t.color; c.a = 0.9f * da; t.color = c;
             }
             order.Sort((a, b) => a == b ? 0 : a == mapSel ? -1 : b == mapSel ? 1 : a.Prio != b.Prio ? a.Prio.CompareTo(b.Prio) : (a.At - Flat2(MePos)).sqrMagnitude.CompareTo((b.At - Flat2(MePos)).sqrMagnitude));
             // Only the important names when zoomed far out; everything once you're close.
