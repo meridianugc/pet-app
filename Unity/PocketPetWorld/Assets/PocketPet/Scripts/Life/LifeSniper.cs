@@ -21,6 +21,8 @@ namespace PocketPet
             public float Yaw, Pitch, Face;        // the way the nest looks, a little down, and the way you face the ladder
             public Rect Own;                      // the roof you're lying on (your bullets clear its edge)
             public float Far = 260;
+            public bool Window;                   // a window (or roof edge) inside a tower: you stay inside the building
+            public Vector3 WindowStand; public float WindowFace;
         }
 
         class Walker
@@ -265,7 +267,8 @@ namespace PocketPet
             if (Save.scope <= 0) { Save.scope = 1; Save.scopesOwned |= 2; }
             Hud.CloseModal(); Hud.CloseMenu();
             You.ResetAll();
-            You.Place(p.Stand, p.Face);
+            if (p.Window) { You.Place(p.WindowStand, p.WindowFace); You.Look.Play("idle"); }
+            else You.Place(p.Stand, p.Face);
             gunOut = false; firing = false;
             perch = p;
             aimYaw = p.Yaw; aimPitch = p.Pitch; recoil = 0; zoomIx = 0; breath = 1; holding = false; scoped = false; tapAt = -1;
@@ -294,7 +297,8 @@ namespace PocketPet
             Sfx("ui_open_002", 0.4f);
             if (Save.First("sniper"))
                 Toast("Look around, then tap someone (or +) to bring the scope up. Zoom out all the way to lower it. Hold your breath to steady the shot, and lead people who are walking.");
-            else Toast(p.Name + ". " + (wind.magnitude > 2.5f ? "Windy today." : "Calm air.") + (Save.suppressor ? " Suppressor on." : ""));
+            else if (!hitQueued) Toast(p.Name + ". " + (wind.magnitude > 2.5f ? "Windy today." : "Calm air.") + (Save.suppressor ? " Suppressor on." : ""));
+            if (hitQueued) { hitQueued = false; contractCool = 0; TakeContract(); }
         }
 
         void LeaveNest(bool forced)
@@ -314,6 +318,17 @@ namespace PocketPet
             Hud.Safe.gameObject.SetActive(true);
             Rig.Cam.farClipPlane = farBefore;
             RenderSettings.fogStartDistance = fogStartBefore; RenderSettings.fogEndDistance = fogEndBefore;
+            if (p.Window && InTower)
+            {
+                // Still in the building: back to the room you were in.
+                You.ResetAll();
+                You.Place(p.WindowStand - Quaternion.Euler(0, p.WindowFace, 0) * Vector3.forward * 0.6f, p.WindowFace + 180);
+                TowerCamera(true);
+                if (forced) Toast("Police are in the lobby of " + p.Name.Split('·')[0].Trim() + "! Lay low up here, take the stairs, or grab the janitor's coveralls.", true);
+                else if (sessionHits > 0) Toast("Rifle packed away. " + sessionHits + " hit" + (sessionHits == 1 ? "" : "s") + " this time.");
+                if (!Shooting) Save.Write();
+                return;
+            }
             Rig.Mode = CameraRig.View.Overview;
             Rig.Bounds = Town.CamBounds;
             Rig.Focus = p.Stand; Rig.Yaw = p.Face + 180; Rig.Pitch = 38; Rig.Distance = 18;
@@ -1030,7 +1045,7 @@ namespace PocketPet
                     n++;
                 }
                 Sfx("ui_error_004", 0.5f);
-                Toast("Police at the bottom of the " + (perch.Id == "halden" ? "stairs" : "fire escape") + "! Climb down and run, or hold them off for a bit.", true);
+                Toast(perch.Window ? "Police pulling up outside the building! Pack up and get away from the window, or hold them off for a bit." : "Police at the bottom of the " + (perch.Id == "halden" ? "stairs" : "fire escape") + "! Climb down and run, or hold them off for a bit.", true);
             }
             if (copsAt > 0 && Time.time - copsAt > 22 && camBullet == null && camHoldUntil < 0)
             {

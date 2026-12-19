@@ -558,8 +558,9 @@ namespace PocketPet
                 ("Empire", "Kingpin, college, pharmacy", "heart", "#2FA36B"),
                 ("Nightlife", "Club Nova", "lights", "#C13BFF"),
                 ("Network", "Dealers, planes, cops", "map", "#C9822B"),
+                ("Hit jobs", "Sniper contracts, $10k+", "run", "#B23A30"),
             };
-            float step = tabs.Length > 5 ? 92 : 104, tall = step - 6;
+            float step = tabs.Length > 6 ? 84 : tabs.Length > 5 ? 92 : 104, tall = step - 6;
             for (int i = 0; i < tabs.Length; i++)
             {
                 int page = i;

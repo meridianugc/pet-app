@@ -24,15 +24,49 @@ namespace PocketPet
         /// Halden Tower's roof nest: where you lie on the roof, the service door on the west wall, where you stand to use it.
         public (Vector3 roof, Vector3 door, Vector3 stand) HaldenNest { get; private set; }
 
-        void TowerBlock(Rect inner, bool office)
+        /// Every walk-in skyscraper downtown: where its front face is, so a spot on a floor inside
+        /// maps onto the real building (for the scope out of its windows).
+        public class HighRise
         {
+            public int Kind;
+            public string Name, Color;
+            public Rect Foot;
+            public Vector3 Door, Stand;
+            public float Left => Foot.xMin;
+            public float Front => Foot.yMin;
+        }
+        public readonly HighRise[] HighRises = new HighRise[5];
+        public static readonly (string name, string stone, string light, string sub)[] TowerStyles =
+        {
+            ("Halden Tower", "#2E3442", "#9FD4FF", "Offices"),
+            ("The Vantage", "#E6DED0", "#FFD27A", "Residences"),
+            ("Aurora Financial Center", "#23413A", "#7CF0C8", "Banking and trading"),
+            ("Kestrel Building", "#5A4636", "#FFB566", "Law, media and tech"),
+            ("Northgate Tower", "#3B3F5C", "#B9A6FF", "Offices and labs"),
+        };
+
+        /// A world point on floor f of tower k, from a spot on the floor plate inside (28 x 18 m).
+        public Vector3 OnTower(int k, int f, float px, float pz)
+        {
+            var h = HighRises[k];
+            if (h == null) return Vector3.zero;
+            float y = f >= 25 ? TowerHeight + 1.25f : (f - 1) * Facade.Storey;
+            return V(h.Foot.xMin + px / 28f * h.Foot.width, y, h.Foot.yMin + pz / 18f * h.Foot.height);
+        }
+
+        void TowerBlock(Rect inner, bool office) => TowerBlock(inner, office ? 0 : 1);
+
+        void TowerBlock(Rect inner, int kind)
+        {
+            bool office = kind != 1;
+            var style = TowerStyles[kind];
             var c = inner.center;
             float front = inner.yMin;
-            Look.Ground(root, inner, 0.03f, Look.Concrete(0.3f), office ? "Halden plaza" : "Vantage plaza");
+            Look.Ground(root, inner, 0.03f, Look.Concrete(0.3f), style.name + " plaza");
             Map.Add((inner, MapLot, 2));
-            float w = office ? 30 : 26, d = office ? 22 : 20;
+            float w = kind == 1 ? 26 : kind == 3 ? 28 : 30, d = kind == 1 ? 20 : 22;
             float tz = front + 9 + d / 2;
-            var t = new GameObject(office ? "Halden Tower" : "The Vantage").transform;
+            var t = new GameObject(style.name).transform;
             t.SetParent(root, false);
             t.position = V(c.x, 0, tz);
 
@@ -40,7 +74,7 @@ namespace PocketPet
             var boxes = new List<(Vector3, Vector3)> { (V(0, 4 + (TowerHeight - 8) / 2, 0), V(w, TowerHeight - 8, d)) };
             if (!office) boxes.Add((V(0, TowerHeight - 6, 0), V(w - 4, 12, d - 4)));   // the penthouse set back
             Facade.Build(t, "Facade", boxes);
-            var stone = Shapes.Mat(Shapes.Hex(office ? "#2E3442" : "#E6DED0"), 0.45f);
+            var stone = Shapes.Mat(Shapes.Hex(style.stone), 0.45f);
             var metal = Shapes.Mat(Shapes.Hex("#C9CED8"), 0.7f);
             var lobby = Shapes.Mat(Shapes.Hex("#8FB6D6"), 0.95f);
             Shapes.Box(t, V(0, 4, 0), V(w, 8, d), stone, "Lobby block");
@@ -51,9 +85,21 @@ namespace PocketPet
             LampGlows.Add(glow.GetComponent<Renderer>());
             // Crown: a slim lit band and a mast.
             Shapes.Box(t, V(0, TowerHeight + 0.6f, 0), V(w + 0.6f, 1.2f, d + 0.6f), stone, "Crown");
-            var band = Shapes.Box(t, V(0, TowerHeight - 0.6f, 0), V(w + 0.4f, 0.5f, d + 0.4f), Shapes.Glow(Shapes.Hex(office ? "#9FD4FF" : "#FFD27A")), "Crown light");
+            var band = Shapes.Box(t, V(0, TowerHeight - 0.6f, 0), V(w + 0.4f, 0.5f, d + 0.4f), Shapes.Glow(Shapes.Hex(style.light)), "Crown light");
             LampGlows.Add(band.GetComponent<Renderer>());
-            if (office)
+            if (kind >= 2)
+            {
+                // A working roof: plant rooms, a water tank, a parapet all round.
+                var plant = Shapes.Mat(Shapes.Hex("#8A8F99"), 0.3f);
+                Shapes.Box(t, V(-w / 2 + 4, TowerHeight + 2.4f, d / 2 - 4), V(6, 2.4f, 5), plant, "Plant room");
+                Shapes.Box(t, V(w / 2 - 6, TowerHeight + 1.9f, d / 2 - 3), V(4, 1.4f, 3), plant, "HVAC");
+                Shapes.Cylinder(t, V(w / 2 - 4, TowerHeight + 4.2f, -d / 2 + 6), V(3.2f, 1.6f, 3.2f), Look.Wood("#7A5A3E", 1), "Water tank");
+                foreach (var (dx, dz) in new[] { (-1.2f, -1.2f), (1.2f, -1.2f), (-1.2f, 1.2f), (1.2f, 1.2f) })
+                    Shapes.Box(t, V(w / 2 - 4 + dx, TowerHeight + 2.0f, -d / 2 + 6 + dz), V(0.16f, 1.6f, 0.16f), metal, "Tank leg");
+                foreach (var (p, sz) in new[] { (V(0, TowerHeight + 1.7f, -d / 2 + 0.15f), V(w, 1.0f, 0.3f)), (V(0, TowerHeight + 1.7f, d / 2 - 0.15f), V(w, 1.0f, 0.3f)), (V(-w / 2 + 0.15f, TowerHeight + 1.7f, 0), V(0.3f, 1.0f, d)), (V(w / 2 - 0.15f, TowerHeight + 1.7f, 0), V(0.3f, 1.0f, d)) })
+                    Shapes.Box(t, p, sz, stone, "Parapet");
+            }
+            else if (office)
             {
                 Shapes.Cylinder(t, V(0, TowerHeight + 1.25f, 0), V(14, 0.05f, 14), Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.3f), "Helipad");
                 var h = Shapes.Box(t, V(0, TowerHeight + 1.32f, 0), V(5, 0.02f, 0.8f), Shapes.Glow(Shapes.Hex("#F2C14E")), "H");
@@ -85,21 +131,22 @@ namespace PocketPet
             TowerCabs.Add((cab, 0.2f, TowerHeight - 3.6f));
 
             // Name over the door, plus a monument sign on the plaza.
-            Sign(t.position + V(0, 6.2f, -d / 2 - 3.25f), 180, office ? "HALDEN TOWER" : "THE VANTAGE", office ? "#1B2133" : "#7A5C2E", 9, 1.2f);
-            Sign(V(c.x - w / 2 + 2, 1.1f, front + 2.5f), 180, office ? "Halden Tower · Offices" : "The Vantage · Residences", office ? "#2E3442" : "#A07C45", 4.2f, 0.8f);
+            Sign(t.position + V(0, 6.2f, -d / 2 - 3.25f), 180, style.name.ToUpperInvariant(), kind == 1 ? "#7A5C2E" : style.stone, 9, 1.2f);
+            Sign(V(c.x - w / 2 + 2, 1.1f, front + 2.5f), 180, style.name + " · " + style.sub, kind == 1 ? "#A07C45" : style.stone, 4.2f, 0.8f);
             foreach (var x in new[] { -w / 2 + 1.5f, w / 2 - 1.5f }) Tree(V(c.x + x, 0, front + 5.5f), 2.6f, 5.5f);
             for (int i = 0; i < 4; i++) Shapes.Cylinder(root, V(c.x - 6 + i * 4, 0.45f, front + 3.2f), V(0.4f, 0.45f, 0.4f), metal, "Bollard");
 
             var foot = new Rect(c.x - w / 2, tz - d / 2, w, d);
             Solids.Add(foot);
-            Map.Add((foot, Shapes.Hex(office ? "#3A4A6B" : "#A07C45"), 3));
+            Map.Add((foot, Shapes.Hex(kind == 0 ? "#3A4A6B" : kind == 1 ? "#A07C45" : style.stone), 3));
             var door = V(c.x, 0, tz - d / 2 - 0.2f);
             var stand = V(c.x, 0, tz - d / 2 - 1.6f);
-            if (office) { HaldenDoor = door; HaldenStand = stand; } else { VantageDoor = door; VantageStand = stand; }
+            if (kind == 0) { HaldenDoor = door; HaldenStand = stand; } else if (kind == 1) { VantageDoor = door; VantageStand = stand; }
+            HighRises[kind] = new HighRise { Kind = kind, Name = style.name, Color = style.stone, Foot = foot, Door = door, Stand = stand };
             Roofs.Add((foot, TowerHeight + 1.2f));
             // The sniper nest on Halden's roof: the south parapet, west of the helipad, over Summit Street.
-            if (office) HaldenNest = (V(c.x - w / 2 + 4.5f, TowerHeight + 1.25f, tz - d / 2 + 1.3f), V(c.x - w / 2 - 0.06f, 0, tz + 3), V(c.x - w / 2 - 1.4f, 0, tz + 3));
-            Pins.Add((new Vector2(c.x, tz), Shapes.Hex(office ? "#3A4A6B" : "#A07C45"), office ? "Halden Tower" : "The Vantage"));
+            if (kind == 0) HaldenNest = (V(c.x - w / 2 + 4.5f, TowerHeight + 1.25f, tz - d / 2 + 1.3f), V(c.x - w / 2 - 0.06f, 0, tz + 3), V(c.x - w / 2 - 1.4f, 0, tz + 3));
+            Pins.Add((new Vector2(c.x, tz), Shapes.Hex(kind == 0 ? "#3A4A6B" : kind == 1 ? "#A07C45" : style.light), style.name));
         }
 
         static readonly (string id, string name, string color, string accent)[] RowShops =

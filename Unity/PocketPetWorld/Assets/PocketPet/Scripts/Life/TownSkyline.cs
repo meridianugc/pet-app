@@ -64,6 +64,9 @@ namespace PocketPet
                     if (j == 2 && i == 2) { TowerBlock(inner, true); continue; }    // Halden Tower
                     if (j == 2 && i == 4) { TowerBlock(inner, false); continue; }   // The Vantage
                     if (j == 2 && i == 1) { ServiceRow(inner); continue; }
+                    if (j == 1 && i == 2) { TowerBlock(inner, 2); continue; }   // Aurora Financial Center
+                    if (j == 3 && i == 2) { TowerBlock(inner, 3); continue; }   // Kestrel Building
+                    if (j == 3 && i == 4) { TowerBlock(inner, 4); continue; }   // Northgate Tower
                     Block(inner, k++, 100 + i, 100 + j);
                 }
 

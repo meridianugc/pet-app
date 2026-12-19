@@ -21,8 +21,7 @@ namespace PocketPet
         {
             // Far from every street and every other interior, so the view from the top is only city.
             Tower = Workplace.Build(transform, "tower", new Vector3(2400, 0, 30));
-            TowerDoor(0);
-            TowerDoor(1);
+            for (int k = 0; k < 5; k++) if (Town.HighRises[k] != null) TowerDoor(k);
             foreach (var s in Shops) ShopDoorway(s.id);
             RealtyPins();
             if (R.units.Count == 0 && R.apts) SeedUnits();
@@ -32,14 +31,20 @@ namespace PocketPet
 
         void TowerDoor(int kind)
         {
-            var go = new GameObject(kind == 0 ? "Halden Tower door" : "Vantage door");
+            var hr = Town.HighRises[kind];
+            var go = new GameObject(hr.Name + " door");
             go.transform.SetParent(Town.transform, false);
-            go.transform.position = kind == 0 ? Town.HaldenDoor : Town.VantageDoor;
+            go.transform.position = hr.Door;
             var t = go.AddComponent<Thing>();
-            t.Id = kind == 0 ? "halden" : "vantage"; t.Title = kind == 0 ? "Halden Tower" : "The Vantage";
-            t.Stand = kind == 0 ? Town.HaldenStand : Town.VantageStand; t.Face = 0;
+            t.Id = kind == 0 ? "halden" : kind == 1 ? "vantage" : "tower" + kind; t.Title = hr.Name;
+            t.Stand = hr.Stand; t.Face = 0;
             var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 2, -0.6f); box.size = new Vector3(6, 4, 1.6f);
             t.Add(new Act { Name = "Go inside", Minutes = 1, Blocked = s => s.wanted > 0 ? "Not with the police on you" : null, OnDone = l => l.EnterTower(kind, 1) });
+            if (kind >= 2)
+            {
+                t.Add(new Act { Name = "Take the elevator to the roof", Minutes = 1, Blocked = s => s.wanted > 0 ? "Not with the police on you" : null, OnDone = l => l.EnterTower(kind, 25) });
+                return;
+            }
             t.Add(new Act { Name = "Go up to your floor", Minutes = 1, Blocked = s => !(kind == 0 ? s.realty.office : s.realty.apts) ? "Only the owner has a key card" : s.wanted > 0 ? "Not with the police on you" : null, OnDone = l => l.EnterTower(kind, kind == 0 ? 24 : 24) });
             t.Add(new Act { Name = "Look into buying it", Minutes = 0, Blocked = s => (kind == 0 ? s.realty.office : s.realty.apts) ? "It's already yours" : null, OnDone = l => l.OpenRealtyApp(0) });
         }
@@ -108,8 +113,7 @@ namespace PocketPet
         void EnterTower(int kind, int floor)
         {
             if (Tower == null) return;
-            bool owner = kind == 0 ? R.office : R.apts;
-            if (!owner) floor = 1;
+            if (!TowerOpen(kind)) floor = 1;
             Hud.CloseModal();
             ShopIn = Tower;
             towerIn = kind;
@@ -123,7 +127,13 @@ namespace PocketPet
             RenderSettings.fogStartDistance = 170; RenderSettings.fogEndDistance = 760;
             TowerCamera(true);
             Sfx("ui_open_002", 0.5f);
-            if (floor != 1) Toast("You badge in and ride straight up to " + FloorName(kind, floor) + ".");
+            if (kind >= 2)
+            {
+                if (floor != 1) Toast("Straight up to the " + (floor >= 25 ? "roof" : "floor " + floor) + " of " + TowerName(kind) + ".");
+                else if (Save.First("tower" + kind))
+                    Toast(TowerName(kind) + ". Elevators behind the front desk, fire stairs behind the red door. Any window up there is a sniper's window.");
+            }
+            else if (floor != 1) Toast("You badge in and ride straight up to " + FloorName(kind, floor) + ".");
             else if (Save.First(kind == 0 ? "halden" : "vantage"))
                 Toast(kind == 0
                     ? (R.office ? "Your tower. Take the glass elevator behind reception to any floor." : "Halden Tower's lobby. Marcus runs the desk. The elevators are key-card only.")
@@ -138,7 +148,7 @@ namespace PocketPet
             towerIn = -1;
             You.ResetAll();
             You.Grid = null;
-            var stand = kind == 0 ? Town.HaldenStand : Town.VantageStand;
+            var stand = Town.HighRises[kind] != null ? Town.HighRises[kind].Stand : Town.HaldenStand;
             You.Place(stand, 180);
             Rig.Cam.farClipPlane = farWas;
             RenderSettings.fogStartDistance = fogStartWas; RenderSettings.fogEndDistance = fogEndWas;
@@ -171,6 +181,7 @@ namespace PocketPet
 
         public static string FloorName(int kind, int f)
         {
+            if (kind >= 2) return f == 1 ? "the lobby" : f >= 25 ? "the roof" : "floor " + f + " (" + Workplace.HighriseTenant(kind, f) + ")";
             string named = kind == 0 ? (f < HaldenFloorNames.Length ? HaldenFloorNames[f] : "") : (f < VantageFloorNames.Length ? VantageFloorNames[f] : "");
             if (!string.IsNullOrEmpty(named)) return named;
             return kind == 0 ? "floor " + f : "floor " + f + " (units " + f + "A-" + f + "D)";
@@ -178,6 +189,7 @@ namespace PocketPet
 
         string FloorLabel(int kind, int f)
         {
+            if (kind >= 2) return Workplace.HighriseTenant(kind, f);
             if (kind == 1) { string n = kind == 1 && f < VantageFloorNames.Length ? VantageFloorNames[f] : ""; return string.IsNullOrEmpty(n) ? "Units " + f + "A-D" : n; }
             if (!string.IsNullOrEmpty(HaldenFloorNames[f])) return HaldenFloorNames[f];
             var l = LeaseOn(f);
@@ -213,9 +225,8 @@ namespace PocketPet
         void OpenFloorPicker()
         {
             int kind = towerIn;
-            bool owner = kind == 0 ? R.office : R.apts;
-            if (!owner) { Toast(kind == 0 ? "Marcus: \"Key card only past this point, sorry.\"" : "Celeste: \"Residents only, I'm afraid.\"", true); return; }
-            Hud.OpenModal(kind == 0 ? "Halden Tower · elevator" : "The Vantage · elevator", new Vector2(1300, 720), out var body);
+            if (!TowerOpen(kind)) { Toast(kind == 0 ? "Marcus: \"Key card only past this point, sorry.\"" : "Celeste: \"Residents only, I'm afraid.\"", true); return; }
+            Hud.OpenModal(TowerName(kind) + " · elevator", new Vector2(1300, 720), out var body);
             for (int i = 0; i < 25; i++)
             {
                 int f = 25 - i;
@@ -335,8 +346,9 @@ namespace PocketPet
                 T.CallPanel.Add(new Act { Name = "Take the elevator", Minutes = 0, OnDone = l => l.OpenFloorPicker() });
             }
             var exit = TT("exit");
-            if (exit != null) exit.Add(new Act { Name = "Go out to Summit Street", Minutes = 0, OnDone = l => l.LeaveTower() });
-            if (kind == 0) HaldenActs(f); else VantageActs(f);
+            if (exit != null) exit.Add(new Act { Name = kind >= 2 ? "Go out to the street" : "Go out to Summit Street", Minutes = 0, OnDone = l => l.LeaveTower() });
+            if (kind == 0) HaldenActs(f); else if (kind == 1) VantageActs(f); else HighriseActs(kind, f);
+            StairAndWindowActs(kind, f);
         }
 
         void HaldenActs(int f)
