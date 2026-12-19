@@ -195,6 +195,7 @@ namespace PocketPet
             Rig.Walker = MyCar.transform;
             Rig.Mode = CameraRig.View.Chase;
             Mochi.Ride(MyCar.transform);   // Mochi hops in the passenger side and rides along
+            CrewBoardOnEnter();            // and the crew, on a hit
             Rig.Yaw = 0; Rig.LookPitch = 14;
             Rig.Snap();
             Hud.CloseMenu();
@@ -226,6 +227,8 @@ namespace PocketPet
             You.Place(door - outDir * 0.35f, Quaternion.LookRotation(outDir).eulerAngles.y);
             You.WalkTo(door);
             Mochi.HopDown(door + t.forward * 0.9f);
+            if (raidStage == 2 && (raidAt - t.position).magnitude < 40) CrewOut();
+            else if ((raidStage == 3 || raidStage == 4) && (raidAt - t.position).magnitude < 60) UnloadCrew();
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
             Rig.Focus = door;
@@ -312,6 +315,7 @@ namespace PocketPet
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Pull onto the lawn hatch to park the Phantom", null);
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(LiftDown(true)));
             else if (Town.GasZone.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
+            else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
 

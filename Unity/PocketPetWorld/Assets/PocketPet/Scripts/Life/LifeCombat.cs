@@ -21,7 +21,7 @@ namespace PocketPet
             public int Gun;
             public float NextShot, LastShot = -9, DownAt = -1, StrafeFlip, Strafe = 1, ArrestClock, Engaged;   // Engaged: last time they could see or hit you
             public bool GaveUp;              // walked off because you got away (not knocked out)
-            public bool Down, Leaving, Fight, Frozen, Mission;    // Fight: part of a turf shootout
+            public bool Down, Leaving, Fight, Frozen, Mission, Raid;   // Raid: a rival crew you rolled up on (Crew war)    // Fight: part of a turf shootout
             public GameObject Held, Stars;
             public Vector3 Pos => Body.transform.position;
             public bool Active => Body != null && !Down && !Leaving;
@@ -178,6 +178,7 @@ namespace PocketPet
             PoliceTick(dt);
             WantedTick(dt);
             JobTick(dt);
+            RaidTick(dt);
             RangeTick(dt);
 
             // Out of a fight, you get your breath back.
@@ -490,14 +491,17 @@ namespace PocketPet
 
         void FoesTick(float dt)
         {
-            var me = You.transform.position;
-            bool hidden = InCar || HiddenAt(me) || Sniping;   // up on a roof, nobody down here can see you
+            var me0 = You.transform.position;
+            bool hidden0 = InCar || HiddenAt(me0) || Sniping;   // up on a roof, nobody down here can see you
             for (int i = foes.Count - 1; i >= 0; i--)
             {
                 if (i >= foes.Count) continue;   // a knockout or arrest just cleared the street
                 var f = foes[i];
                 if (f.Body == null) { foes.RemoveAt(i); continue; }
                 var p = f.Pos;
+                // Rival crews go for whoever's closest: you, your crew, or the car you're sitting in.
+                var me = me0; bool hidden = hidden0; Ally ally = null;
+                if (f.Team == 0) RaidAim(f, ref me, ref hidden, out ally);
                 var to = Flat(me - p);
                 float d = to.magnitude;
 
@@ -535,7 +539,12 @@ namespace PocketPet
                 // Vipers don't chase you forever. If you get away (inside, home, the hideout, a car,
                 // or just out of their sight for a while) they give up and walk off, so the fight ends.
                 if (!hidden && d <= gun.Range * 1.2f && Clear(p, me)) f.Engaged = Time.time;
-                if (f.Team == 0)
+                if (f.Raid)
+                {
+                    // A rival crew holds its spot: only over if you leave the hit for good.
+                    if ((me0 - raidAt).magnitude > 85 || raidStage == 0) { GiveUp(f); continue; }
+                }
+                else if (f.Team == 0)
                 {
                     bool job = f.Fight || f.Mission;   // a turf shootout or crew job: only over if YOU leave
                     float lost = Time.time - f.Engaged;
@@ -589,10 +598,12 @@ namespace PocketPet
                     var from = Muzzle(f.Held, p + Vector3.up * 1.3f);
                     float chance = 0.48f - d / gun.Range * 0.25f - (You.Moving ? 0.16f : 0) - AimLevel * 0.01f;
                     bool hit = Random.value < Mathf.Clamp(chance, 0.08f, 0.7f);
-                    var target = You.transform.position + Vector3.up * 1.1f;
+                    var target = (ally != null ? ally.Pos : InCar ? me : You.transform.position) + Vector3.up * 1.1f;
                     var end = hit ? target : target + new Vector3(Random.Range(-1f, 1f), Random.Range(-0.6f, 0.8f), Random.Range(-1f, 1f));
                     Shot(from, end, gun, false);
-                    if (hit) Hurt(gun.Damage * (f.Team == 1 ? 0.5f : 0.45f), end);
+                    if (hit && ally != null) HurtAlly(ally, gun.Damage * 0.45f, end);
+                    else if (hit && InCar) HurtInCar(gun.Damage * 0.45f, end);
+                    else if (hit) Hurt(gun.Damage * (f.Team == 1 ? 0.5f : 0.45f), end);
                     else Spark(end, false);
                 }
             }
@@ -902,6 +913,7 @@ namespace PocketPet
 
         void AfterFight()
         {
+            if (raidStage > 0) EndRaid(null);   // knocked out or busted: the crew scatters
             ClearFoes();
             ClearCruisers();
             if (jobKind >= 0) EndJob();
