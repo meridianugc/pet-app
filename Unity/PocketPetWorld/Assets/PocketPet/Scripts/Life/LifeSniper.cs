@@ -972,7 +972,7 @@ namespace PocketPet
             if (w == contract)
             {
                 contract = null; contractUntil = -1;
-                int pay = contractPay + (head ? 500 : 0);
+                int pay = contractPay + (head ? 2000 : 0);
                 DirtyEarn(pay);
                 Save.contractsDone++;
                 Sfx("jingle_money", 0.6f);
@@ -985,7 +985,7 @@ namespace PocketPet
                 civDown++;
                 Save.heat = Mathf.Min(100, Save.heat + 2);
                 ShowHit((head ? "HEADSHOT · " : "Hit · ") + Mathf.RoundToInt(dist) + " m" + (record ? "  ·  NEW LONGEST" : ""), head ? Hud.Gold : Color.white);
-                if (contract != null) { contractPay = Mathf.Max(500, contractPay - 300); Toast("Vic: \"Wrong one. Check the photo. Every extra body costs you.\"", true); }
+                if (contract != null) { contractPay = Mathf.Max(5000, contractPay - 1000); Toast("Vic: \"Wrong one. Check the photo. Every extra body costs you.\"", true); }
             }
             // Someone always calls it in. A suppressor buys you time.
             if (respondAt < 0 && copsAt < 0) respondAt = Time.time + (Save.suppressor ? 45 : 28);
@@ -1093,7 +1093,7 @@ namespace PocketPet
             TakePhoto(hitModel, skin, hair, hitTop, hitBottom, hitCap, hitBag);
 
             float dist = (w.Pos - eye).magnitude;
-            contractPay = Mathf.RoundToInt((2000 + dist * 16) / 100f) * 100;
+            contractPay = Mathf.RoundToInt((10000 + dist * 20) / 500f) * 500;
             contractUntil = Time.time + 240;
             Sfx("ui_confirmation_002", 0.5f);
             Toast("Vic: \"" + hitName + ". Somewhere around " + lane.street + ". Photo's on your screen. You've got four minutes.\"");
@@ -1163,9 +1163,11 @@ namespace PocketPet
 
         System.Collections.IEnumerator Snap(Camera cam, GameObject root)
         {
+            // Let the camera render on its own for a few frames (URP), then put the studio away.
             yield return null;
-            yield return null;
-            if (cam != null) cam.Render();
+            if (cam != null) { cam.depth = -20; cam.enabled = true; }
+            for (int i = 0; i < 4; i++) yield return new WaitForEndOfFrame();
+            if (cam != null) { cam.enabled = false; cam.targetTexture = null; }
             if (root != null) Destroy(root);
         }
 
@@ -1314,7 +1316,7 @@ namespace PocketPet
             hitCardText = Ui.Label("Desc", hitCard, "", 17, Color.white, false, TextAnchor.UpperLeft);
             hitCardText.raycastTarget = false;
             hitCardText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Ui.Place(hitCardText.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 10), new Vector2(-24, 118));
+            Ui.Place(hitCardText.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(272, 122));
             hitCard.gameObject.SetActive(false);
             scopeUi.gameObject.SetActive(false);
         }
