@@ -178,7 +178,7 @@ namespace PocketPet
             int seats = CrewSeats(MyCar.Spec);
             if (raidStage == 1 || (raidStage == 5 && allies.Exists(a => a.Active)))
             {
-                var waiting = allies.FindAll(a => a.Active && (a.Pos - p).magnitude < 14);
+                var waiting = allies.FindAll(a => a.Active && (a.Pos - p).magnitude < 20);
                 if (waiting.Count > 0 && slow)
                 {
                     int fit = Mathf.Min(waiting.Count, Mathf.Max(0, seats - AlliesAboard));
@@ -207,7 +207,7 @@ namespace PocketPet
             if (MyCar == null) return;
             int room = CrewSeats(MyCar.Spec) - AlliesAboard;
             var p = MyCar.transform.position;
-            var waiting = allies.FindAll(a => a.Active && (a.Pos - p).magnitude < 16);
+            var waiting = allies.FindAll(a => a.Active && (a.Pos - p).magnitude < 20);
             waiting.Sort((x, y) => (x.Pos - p).sqrMagnitude.CompareTo((y.Pos - p).sqrMagnitude));
             int boarded = 0;
             foreach (var a in waiting)

@@ -245,7 +245,7 @@ namespace PocketPet
             Sfx("ui_close_002", 0.5f);
             if (testing) { AfterExitCar(); return; }
             var p = t.position;
-            if (Town.OnRoad(p) && !Town.Parked(p))
+            if (Town.OnRoad(p) && !Town.Parked(p) && raidStage == 0)
             {
                 Save.parkedOnStreetAt = Now;
                 Toast("Parked in the street. Move it within an hour or it's a $40 ticket.", true);
