@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PocketPet
@@ -321,15 +322,25 @@ namespace PocketPet
             Label(V(17.9f, 2.95f, PlateD - 0.2f), 180, "STAIRS · " + (f == 1 ? "L" : f.ToString()), "#3A3F4C", 1.6f, 0.3f);
 
             if (f == 1) return;
-            // Windows you can set up at (or, on the roof, the edge).
+            // Windows you can set up at (or, on the roof, the edge), each marked with an orange ring on the floor.
             bool roof = f >= 25;
-            foreach (var (id, x, z, face) in new[] { ("window_fl", 6f, 1.1f, 180f), ("window_fr", 22f, 1.1f, 180f), ("window_w", 1.1f, 7.5f, 270f), ("window_e", 26.9f, 7.5f, 90f) })
+            var spots = new List<(string id, float x, float z, float face)>();
+            float[] fx = { 2.8f, 8.4f, 14f, 19.6f, 25.2f };
+            for (int i = 0; i < fx.Length; i++) spots.Add(("window_f" + i, fx[i], 1.1f, 180f));
+            float[] sz = { 3f, 6.5f, 10f };
+            for (int i = 0; i < sz.Length; i++) { spots.Add(("window_w" + i, 1.1f, sz[i], 270f)); spots.Add(("window_e" + i, 26.9f, sz[i], 90f)); }
+            var ring = Shapes.Glow(Shapes.Hex("#FF6A3D"));
+            var hole = Shapes.Mat(Shapes.Hex(roof ? "#9A9EA6" : "#C9CDD4"), 0.2f);
+            foreach (var (id, x, z, face) in spots)
             {
                 var g = Group(id, V(x, 0, z));
                 var b = g.AddComponent<BoxCollider>();
                 b.size = V(face == 180 ? 1.6f : 0.6f, 2.2f, face == 180 ? 0.6f : 1.6f);
                 var outward = Quaternion.Euler(0, face, 0) * Vector3.forward;
                 b.center = V(0, 1.1f, 0) + outward * 0.7f;
+                Shapes.Cylinder(g.transform, V(0, 0.015f, 0), V(0.8f, 0.006f, 0.8f), ring, "Sniper spot");
+                Shapes.Cylinder(g.transform, V(0, 0.02f, 0), V(0.6f, 0.006f, 0.6f), hole, "Sniper spot inner");
+                Shapes.Box(g.transform, V(0, 0.022f, 0) + outward * 0.2f, V(face == 180 ? 0.08f : 0.3f, 0.006f, face == 180 ? 0.3f : 0.08f), ring, "Sniper spot arrow");
                 var w = MakeThing(g, id, roof ? "Roof edge" : "Window", V(x, 0, z), face);
                 w.Touch = P(x, 1.3f, z) + outward * 0.9f;
             }

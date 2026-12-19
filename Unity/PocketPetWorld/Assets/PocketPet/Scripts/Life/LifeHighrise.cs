@@ -17,6 +17,42 @@ namespace PocketPet
         bool TowerOpen(int kind) => kind >= 2 || (kind == 0 ? R.office : R.apts);
 
         bool climbing;
+        float raidNext = -1; int raidSpawn;
+
+        /// Wanted (two badges or more) inside a tower: police come up the elevator and the stairs
+        /// to whatever floor you're on. Change floors and they follow a few seconds later.
+        bool RaidHere => InTower && Save.wanted >= 2 && !climbing;
+
+        void RaidTick()
+        {
+            if (!RaidHere || towerRide || Sniping) { if (!InTower || Save.wanted < 2) raidNext = -1; return; }
+            if (raidNext < 0)
+            {
+                raidNext = Time.time + 6;
+                Toast("Police are coming into " + TowerName(towerIn) + "! Fight, keep moving between floors, or get into the janitor's coveralls.", true);
+                return;
+            }
+            if (Time.time < raidNext) return;
+            var me = You.transform.position;
+            int cops = foes.FindAll(f => f.Team == 1 && f.Active && Flat(f.Pos - me).magnitude < 40).Count;
+            if (cops >= Mathf.Min(Save.wanted + 1, 5)) { raidNext = Time.time + 2; return; }
+            var stairs = TT("stairs");
+            bool lift = raidSpawn++ % 2 == 0 || stairs == null;
+            var at = (lift ? Tower.CabOutside : stairs.Stand) + new Vector3(Random.Range(-0.6f, 0.6f), 0, Random.Range(-0.8f, 0f));
+            if (!WalkableHere(at)) at = lift ? Tower.CabOutside : stairs.Stand;
+            SpawnFoe(1, at, Save.wanted >= 4 ? 4 : Save.wanted >= 3 ? 2 : 0, 55 + Save.wanted * 10, false);
+            if (cops == 0) { Sfx("ui_error_004", 0.4f); Hud.Say(lift ? "Police off the elevator!" : "Police out of the stairwell!", Hud.Coral, 1.4f); }
+            raidNext = Time.time + 3.2f;
+        }
+
+        /// A new floor: the officers on the old one are left behind, and the next ones follow you up.
+        void RaidNewFloor()
+        {
+            if (Save.wanted < 2) return;
+            ClearFoes();
+            raidNext = Time.time + 8;
+            Toast("You lost them for a moment. They're coming up after you.");
+        }
         int climbFloor;
 
         // ---------- What every floor of a public tower does ----------
@@ -106,11 +142,9 @@ namespace PocketPet
                 if (f < 25) stairs.Add(new Act { Name = "Up one floor", Minutes = 0, Blocked = s => !TowerOpen(kind) ? "Badge-locked" : null, OnDone = l => l.StartCoroutine(l.ClimbTo(f + 1)) });
                 if (f > 1) stairs.Add(new Act { Name = "Down one floor", Minutes = 0, OnDone = l => l.StartCoroutine(l.ClimbTo(f - 1)) });
             }
-            foreach (var id in new[] { "window_fl", "window_fr", "window_w", "window_e" })
+            foreach (var w in Tower.Things.FindAll(x => x.Id.StartsWith("window_")))
             {
-                var w = TT(id);
-                if (w == null) continue;
-                var me = w; string wid = id;
+                var me = w; string wid = w.Id;
                 w.Title = f >= 25 ? "Roof edge" : "Window · floor " + f;
                 w.Add(new Act { Name = f >= 25 ? "Set up on the roof edge" : "Scope out this window", Minutes = 1, Line = "Nice sightline.", Blocked = s => NestBlocked(s), OnDone = l => l.WindowNest(kind, f, wid, me) });
                 w.Add(new Act { Name = "Look outside", Minutes = 2, Main = Need.Fun, Gain = 30, Line = f > 15 ? "Long way down." : "Busy street.", Done = f > 15 ? "The whole city from up here." : "People everywhere down there." });
