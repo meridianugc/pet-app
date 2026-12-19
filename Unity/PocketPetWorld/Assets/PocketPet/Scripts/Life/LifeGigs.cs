@@ -559,8 +559,9 @@ namespace PocketPet
                 ("Nightlife", "Club Nova", "lights", "#C13BFF"),
                 ("Network", "Dealers, planes, cops", "map", "#C9822B"),
                 ("Hit jobs", "Sniper contracts, $10k+", "run", "#B23A30"),
+                ("Crew war", "Roll on rival crews", "run", "#FF6B6B"),
             };
-            float step = tabs.Length > 6 ? 84 : tabs.Length > 5 ? 92 : 104, tall = step - 6;
+            float step = tabs.Length > 7 ? 78 : tabs.Length > 6 ? 84 : tabs.Length > 5 ? 92 : 104, tall = step - 6;
             for (int i = 0; i < tabs.Length; i++)
             {
                 int page = i;
@@ -568,15 +569,16 @@ namespace PocketPet
                 var tab = Hud.Card("Tab", body, on ? new Color(1, 1, 1, 0.16f) : new Color(1, 1, 1, 0.05f));
                 Ui.Place(tab.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -44 - i * step), new Vector2(250, tall));
                 var dot = Ui.Panel("Color", tab.transform, Shapes.Hex(tabs[i].color), false, 1.4f);
-                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -10), new Vector2(46, 46));
+                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, tall < 76 ? -6 : -10), new Vector2(46, 46));
                 var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
                 ic.transform.SetParent(dot.transform, false);
                 ic.sprite = Icons.Get(tabs[i].icon); ic.raycastTarget = false;
                 Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 30);
                 var tn = Ui.Label("Name", tab.transform, tabs[i].name, 24, on ? Color.white : new Color(1, 1, 1, 0.8f), true, TextAnchor.MiddleLeft);
-                Ui.Place(tn.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, -10), new Vector2(172, 46));
-                var ts = Ui.Label("Sub", tab.transform, tabs[i].sub, 17, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(ts.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -56), new Vector2(226, tall - 56));
+                bool tight = tall < 76;   // eight tabs: tuck the subtitle up a little
+                Ui.Place(tn.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, tight ? -6 : -10), new Vector2(172, 46));
+                var ts = Ui.Label("Sub", tab.transform, tabs[i].sub, tight ? 16 : 17, Hud.Muted, false, TextAnchor.UpperLeft);
+                Ui.Place(ts.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, tight ? -50 : -56), new Vector2(226, tall - (tight ? 50 : 56)));
                 if (on)
                 {
                     var bar = Ui.Panel("On", tab.transform, Shapes.Hex(tabs[i].color), false, 1f);

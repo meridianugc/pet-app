@@ -221,7 +221,7 @@ namespace PocketPet
                 DirtyEarn(cut);
                 Save.heat = Mathf.Min(100, Save.heat + blocks * 1.5f);
                 report.Add("Your " + blocks + (blocks == 1 ? " block" : " blocks") + " paid $" + cut.ToString("N0") + ".");
-                if (Save.turfHit < 0 && UnityEngine.Random.value < 0.22f)
+                if (Save.turfHit < 0 && Save.day >= Save.vipersQuiet && UnityEngine.Random.value < 0.22f)
                 {
                     var ours = new List<int>();
                     for (int b = 0; b < Save.turf.Length; b++) if (Save.turf[b] > 0) ours.Add(b);

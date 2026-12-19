@@ -107,6 +107,9 @@ namespace PocketPet
         public int contractGood = -1, contractQty, contractPay, contractNext = -1, contractStrikes;
         public int[] turf = new int[6];
         public int turfHit = -1, turfHitDay = -1;
+        // Crew war: the day you last hit each rival crew, hits won, and the Vipers lying low after one.
+        public int[] raidDay = { -1, -1, -1 };
+        public int raidWins, vipersQuiet = -1;
         // Kingpin: Vic's stash, wholesale orders, the police probe and a lawyer on retainer.
         public bool stash, lawyer;
         public float probe;
