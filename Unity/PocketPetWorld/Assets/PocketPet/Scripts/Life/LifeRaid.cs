@@ -436,12 +436,12 @@ namespace PocketPet
                 var p = a.Pos;
                 if (a.Down)
                 {
-                    if (a.Stars != null) a.Stars.transform.Rotate(0, 220 * dt, 0);
-                    if (!a.Frozen && Time.time - a.DownAt > 1.3f) { a.Frozen = true; a.Body.Freeze("death"); }
-                    if ((!fight && Time.time - a.DownAt > 3) || Time.time - a.DownAt > 16)
+                    if (!a.Frozen && Time.time - a.DownAt > 1.3f) { a.Frozen = true; if (!a.Body.Limp) a.Body.Freeze("death"); }
+                    if ((!fight && Time.time - a.DownAt > 4) || Time.time - a.DownAt > 16)
                     {
+                        // Bleeding but alive: they drag themselves back up and keep going.
                         a.Down = false; a.Frozen = false; a.Hp = 55;
-                        if (a.Stars != null) Destroy(a.Stars);
+                        Gore.GetUp(a.Body);
                         a.Body.Play("standup", true);
                         a.NextShot = Time.time + 1.4f;
                         NpcLine(a.Body, "I'm good. I'm good.", 2f);
@@ -525,19 +525,15 @@ namespace PocketPet
 
         void HurtAlly(Ally a, float dmg, Vector3 at)
         {
-            Spark(at, true);
+            var dir = ShotDir(at);
+            Gore.Hit(at, dir, a.Pos.y, lastShotPower);
+            Gore.Wound(a.Body, at);
             a.Hp -= dmg;
-            if (a.Hp > 0) { if (!a.Body.Current.StartsWith("run")) a.Body.Play("recievehit", true); return; }
+            if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); if (!a.Body.Current.StartsWith("run")) a.Body.Play("recievehit", true); return; }
             a.Down = true; a.DownAt = Time.time;
             a.Body.Play("death", true);
-            a.Stars = new GameObject("Stars");
-            a.Stars.transform.SetParent(a.Body.transform, false);
-            a.Stars.transform.localPosition = new Vector3(0, 0.55f, 0);
-            for (int k = 0; k < 4; k++)
-            {
-                float ang = k * Mathf.PI / 2;
-                Shapes.Ball(a.Stars.transform, new Vector3(Mathf.Cos(ang) * 0.32f, 0, Mathf.Sin(ang) * 0.32f), 0.11f, Shapes.Glow(Shapes.Hex("#FFD166")), "Star");
-            }
+            Gore.Ragdoll(a.Body, at, dir, lastShotPower);
+            Gore.Pool(a.Body, 0.7f);
             Hud.Say(a.Name + " is down!", Hud.Coral, 1.8f);
         }
 

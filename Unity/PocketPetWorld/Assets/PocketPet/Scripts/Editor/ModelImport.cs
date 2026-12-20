@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// import animations as looping generic clips, and generate smooth normals.
     public class ModelImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;   // bump to reimport the packs after a rule change
+        public override uint GetVersion() => 4;   // bump to reimport the packs after a rule change
 
         bool InPacks => assetPath.Replace('\\', '/').Contains("/Resources/Packs/");
 
@@ -50,6 +50,8 @@ namespace PocketPet.EditorTools
             var importer = (TextureImporter)assetImporter;
             importer.alphaIsTransparency = true;
             importer.maxTextureSize = 1024;
+            // Real-proportion people: the face is a small part of the skin map, so keep it sharp up close.
+            if (assetPath.Replace('\\', '/').EndsWith("_skin.png")) { importer.maxTextureSize = 2048; importer.mipmapEnabled = true; }
         }
 
         void OnPreprocessAnimation()
