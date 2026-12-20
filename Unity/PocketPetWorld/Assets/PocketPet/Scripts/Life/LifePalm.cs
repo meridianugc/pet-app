@@ -284,7 +284,7 @@ namespace PocketPet
                 wakeAge[i] += dt;
                 float a = wakeAge[i];
                 if (a > 2.4f) { wake[i].gameObject.SetActive(false); continue; }
-                wake[i].localScale = new Vector3(0.8f + a * 2.2f, 0.02f, 1.2f + a * 0.6f) * Mathf.Lerp(1, 0.6f, a / 2.4f);
+                wake[i].localScale = new Vector3(0.35f + a * 1.3f, 0.01f, 0.6f + a * 0.3f) * Mathf.Lerp(1, 0.6f, a / 2.4f);
             }
             // Swimming is fun (and good exercise).
             if (You.Swim != null && You.Swim.Swimming)
