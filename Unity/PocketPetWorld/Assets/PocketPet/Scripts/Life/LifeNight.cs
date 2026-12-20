@@ -103,7 +103,7 @@ namespace PocketPet
         string VicAdvice() =>
             Save.heat >= 70 ? "The cops are watching you. Lay low for a few days." :
             Save.heat >= 40 ? "Don't get greedy. Space out your deals." :
-            Save.dealSales == 0 ? "Buyers text after 8. Meet them, hand it over, walk away. Keep it quiet." :
+            Save.dealSales == 0 ? "Buyers text you any time. Meet them, hand it over, walk away. Keep it quiet." :
             Save.kingpinMode ? "You don't need me anymore, boss. The plane's your supplier now." :
             DealRank >= 3 ? "Velvet's the money now. And if Los Halcones trust you, Halo. That's millions." :
             DealRank >= 2 ? "Crystal pays way better than heroin. Sell it in bulk, not bag by bag." :
@@ -112,25 +112,24 @@ namespace PocketPet
         void NightTick(float minutes)
         {
             bool out_ = NightOut((int)Save.minute);
-            if (vic != null && vic.gameObject.activeSelf != (out_ && Save.dealOn)) vic.gameObject.SetActive(out_ && Save.dealOn);
+            if (vic != null && vic.gameObject.activeSelf != Save.dealOn) vic.gameObject.SetActive(Save.dealOn);   // Vic deals any hour now
             CrewTick(out_);
             SmuggleTick();
             EmpireTick();
             StashTick();
-            DoorTick(minutes, out_);
+            DoorTick(minutes, true);   // buyers come any time of day
             FlatsTick(out_);
             ScannerTick();
             DoorCamTick();
             if (vicLamp != null) vicLamp.intensity = darkness > 0.3f ? 1.4f + Mathf.Sin(Time.time * 23) * 0.25f * (UnityEngine.Random.value > 0.92f ? 1 : 0) : 0;
-            if (!out_ && Save.openShop) { Save.openShop = false; Toast("Shop's closed for the night."); }
             if (!Save.dealOn) return;
-            if (buyer != null && (Now > buyerUntil || !out_))
+            if (buyer != null && Now > buyerUntil)
             {
                 Toast(BuyerNames[buyerSpot % BuyerNames.Length] + " stopped waiting and left.");
                 ClearBuyer();
             }
             if (buyer != null && !buyerGreeted && (buyer.transform.position - You.transform.position).magnitude < 4) { buyerGreeted = true; NpcLine(buyer, Lines.BuyerHello()); }
-            if (buyer != null || !out_ || Stock() == 0 || Inside || Save.kingpinMode) return;
+            if (buyer != null || Stock() == 0 || Inside || Save.kingpinMode) return;
             buyerGreeted = false;
             textClock += Time.deltaTime;   // seconds of play (fast-forward speeds it up)
             if (textClock < textNext) return;
@@ -299,17 +298,17 @@ namespace PocketPet
                     i++;
                 }
             }
-            var note = Ui.Label("Note", body, "Buyers text you between 8 PM and 3 AM. Heat drops a little every day. Big orders and smuggling runs are in Hustles > Smuggling.", 20, Hud.Muted, false, TextAnchor.UpperLeft);
+            var note = Ui.Label("Note", body, "Buyers text you day and night. Heat drops a little every day. Big orders and smuggling runs are in Hustles > Smuggling.", 20, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(note.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 6), new Vector2(1290, 30));
         }
 
         void NightCard(RectTransform body)
         {
             string lines = !Save.dealOn
-                ? "Risky money after dark. Buy from Vic behind the old shed in Maple Park, then meet buyers who text you. The more you deal, the more heat you draw from Maple Police."
-                : RankNames[DealRank] + "  ·  " + StockLine() + "\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  heat " + Mathf.RoundToInt(Save.heat) + "/100  ·  " + Save.dealSales + " sold" + (Save.busts > 0 ? "  ·  busted " + Save.busts + "x" : "") + "\nVic is out 8 PM to 3 AM. Maple Outfitters is open to you.";
+                ? "Risky money, any hour. Buy from Vic behind the old shed in Maple Park, then meet buyers who text you. The more you deal, the more heat you draw from Maple Police."
+                : RankNames[DealRank] + "  ·  " + StockLine() + "\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  heat " + Mathf.RoundToInt(Save.heat) + "/100  ·  " + Save.dealSales + " sold" + (Save.busts > 0 ? "  ·  busted " + Save.busts + "x" : "") + "\nVic is at the shed day and night. Maple Outfitters is open to you.";
             var buttons = new List<(string, bool, Action)>();
-            if (!Save.dealOn) buttons.Add(("Get Vic's number", true, () => { Save.dealOn = true; Hud.CloseModal(); Toast("Vic: \"Old shed, south end of the park. After 8. And tell Dusty at Maple Outfitters I sent you. You'll want protection.\""); }));
+            if (!Save.dealOn) buttons.Add(("Get Vic's number", true, () => { Save.dealOn = true; Hud.CloseModal(); Toast("Vic: \"Old shed, south end of the park. Any time. And tell Dusty at Maple Outfitters I sent you. You'll want protection.\""); }));
             else
             {
                 buttons.Add(("Walk to Vic", true, () => { Hud.CloseModal(); GoTo(vicThing, "Buy stock"); }));

@@ -56,7 +56,7 @@ namespace PocketPet
             pitchWho = who; pitchUntil = Time.time + 5;
             if (askedToday.Contains(who) && force < 0) { Toast("\"I already told you no.\"", true); return; }
             askedToday.Add(who);
-            bool night = NightOut((int)Save.minute);
+            bool night = true;   // people buy at any hour now
             float charm = Skills.Level(Save.skills[(int)Skill.Charisma]) * 0.03f;
             float yes = (night ? 0.36f : 0.16f) + charm;
             float trouble = (night ? 0.08f : 0.14f) + Save.heat / 600f;

@@ -52,7 +52,7 @@ namespace PocketPet
                 Ui.Stretch(label.rectTransform, 4, 4, 0, 0);
                 stashChips.Add((chip.gameObject, label));
             }
-            stashEmpty = Ui.Label("Empty", card.transform, "Stash empty. Vic is out after 8 PM.", 17, Hud.Muted, false);
+            stashEmpty = Ui.Label("Empty", card.transform, "Stash empty. Vic is at the old shed.", 17, Hud.Muted, false);
             Ui.Place(stashEmpty.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -6), new Vector2(280, 34));
             stashHeat = Ui.Label("Heat", card.transform, "", 16, Color.white, true, TextAnchor.MiddleLeft);
             stashHeat.supportRichText = true;
@@ -124,7 +124,7 @@ namespace PocketPet
             coolBar.color = coolWait > 0 ? new Color(0.62f, 0.7f, 0.78f, 0.8f) : new Color(0.45f, 0.8f, 1f, 0.6f + Mathf.Sin(Time.unscaledTime * 3) * 0.3f);
             // Running low: a soft coral pulse around the strip.
             int total = Stock();
-            float a = total <= 3 && NightOut((int)Save.minute) ? 0.35f + Mathf.Sin(Time.unscaledTime * 4) * 0.3f : 0;
+            float a = total <= 3 ? 0.35f + Mathf.Sin(Time.unscaledTime * 4) * 0.3f : 0;
             stashGlow.color = Save.openShop && a <= 0 ? new Color(0.95f, 0.75f, 0.25f, 0.55f) : new Color(0.95f, 0.42f, 0.38f, Mathf.Max(0, a));
         }
 
@@ -197,13 +197,12 @@ namespace PocketPet
                 y -= 32;
             }
             bool night = NightOut((int)Save.minute);
-            var tip = Ui.Label("Tip", body, Save.openShop ? "Shop's open: buyers text all night, but every deal draws more heat." : Save.homeHeat >= 60 ? "Too many buyers at your door. Maple Police may come knocking." : "Open shop for a busy night: way more buyers, more heat.", 17, Save.openShop ? Hud.Gold : Hud.Muted, false, TextAnchor.UpperLeft);
+            var tip = Ui.Label("Tip", body, Save.openShop ? "Shop's open: buyers text all night, but every deal draws more heat." : Save.homeHeat >= 60 ? "Too many buyers at your door. Maple Police may come knocking." : "Open shop for a busy stretch: way more buyers, more heat.", 17, Save.openShop ? Hud.Gold : Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, y), new Vector2(492, 44));
             y -= 48;
-            var open = Hud.Pill(body, Save.openShop ? "Close shop" : night ? "Open shop tonight" : "Open shop (after 8 PM)", Save.openShop ? new Color(1, 1, 1, 0.14f) : night ? Hud.Gold : new Color(1, 1, 1, 0.06f), Save.openShop ? Color.white : night ? Hud.Ink : Hud.Muted, 22, () =>
+            var open = Hud.Pill(body, Save.openShop ? "Close shop" : "Open shop", Save.openShop ? new Color(1, 1, 1, 0.14f) : Hud.Gold, Save.openShop ? Color.white : Hud.Ink, 22, () =>
             {
                 if (Save.kingpinMode) { Sfx("ui_error_004", 0.4f); Toast("Kingpin mode is on: you only move big packs now. Turn it off in Hustles > Smuggling.", true); return; }
-                if (!Save.openShop && !NightOut((int)Save.minute)) { Sfx("ui_error_004", 0.4f); Toast("Buyers only come out after 8 PM.", true); return; }
                 Save.openShop = !Save.openShop;
                 if (Save.openShop) { textClock = textNext; Toast("You put the word out. Your phone's about to blow up."); }
                 Hud.CloseModal(); OpenStash();
