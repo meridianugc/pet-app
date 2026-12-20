@@ -173,7 +173,7 @@ namespace PocketPet
                 }
             }
 
-            RushTick(night, me);
+            RushTick(true, me);   // walk-up buyers any hour
         }
 
         void RushTick(bool night, Vector3 me)
