@@ -90,7 +90,7 @@ namespace PocketPet
         public bool dunesOwned;
         public int dunesPaidDay = -1, dunesLast, dunesTotal;
         public int dealSales, busts;
-        public int[] dealStock = new int[6];
+        public int[] dealStock = new int[9];
         public float homeHeat;
         public bool openShop, reload243;
         public int graceNight = -1;
@@ -147,7 +147,11 @@ namespace PocketPet
         public string armyRoute = "";
         // The secret room behind the bookcase.
         public bool gunRoom;
-        public int[] safeStock = new int[6];
+        public int[] safeStock = new int[9];
+        // Smuggling (Hustles > Smuggling): kingpin mode, bulk orders across the city and the runs in transit.
+        public bool kingpinMode, compartment;
+        public List<BulkOrder> bulk = new List<BulkOrder>();
+        public int bulkDay = -1, bulkDone, bulkLost, bulkTotal, bulkSeq;
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -161,6 +165,8 @@ namespace PocketPet
 
         // Real estate: Halden Tower, The Vantage and the Service Row shops.
         public RealtySave realty = new RealtySave();
+        // Silver Bay businesses run from the CEO Desk.
+        public EmpireSave empire = new EmpireSave();
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -176,20 +182,23 @@ namespace PocketPet
                         if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
-                        if (s.safeStock == null || s.safeStock.Length < 6) s.safeStock = new int[6];
+                        if (s.safeStock == null || s.safeStock.Length < 9) { var q = new int[9]; if (s.safeStock != null) Array.Copy(s.safeStock, q, s.safeStock.Length); s.safeStock = q; };
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];
                         if (s.bedCrop == null || s.bedCrop.Length < 4) s.bedCrop = new[] { -1, -1, -1, -1 };
                         if (s.bedGrowth == null || s.bedGrowth.Length < 4) s.bedGrowth = new float[4];
                         if (s.bedWatered == null || s.bedWatered.Length < 4) s.bedWatered = new[] { -1, -1, -1, -1 };
-                        if (s.dealStock == null || s.dealStock.Length < 6) { var d = new int[6]; if (s.dealStock != null) Array.Copy(s.dealStock, d, s.dealStock.Length); s.dealStock = d; }
+                        if (s.dealStock == null || s.dealStock.Length < 9) { var d = new int[9]; if (s.dealStock != null) Array.Copy(s.dealStock, d, s.dealStock.Length); s.dealStock = d; }
                         if (s.turf == null || s.turf.Length < 6) s.turf = new int[6];
                         if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
+                        if (s.bulk == null) s.bulk = new List<BulkOrder>();
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
+                        if (s.empire == null) s.empire = new EmpireSave();
+                        s.empire.Fix();
                         return s;
                     }
                 }

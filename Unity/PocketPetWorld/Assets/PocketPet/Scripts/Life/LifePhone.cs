@@ -81,6 +81,7 @@ namespace PocketPet
                 ("cup", "Food", "#E5484D", () => PhoneDo("Order pizza"), 0),
                 ("shirt", "Style", "#B05CC8", () => { Hud.CloseModal(); EditCharacter(); }, 0),
                 ("tower", "Realty", "#C9A227", () => OpenRealtyApp(0), R.missed > 0 ? 1 : 0),
+                ("badge", "Empire", "#1F6FB2", () => OpenEmpire(), EmpireBadge()),
                 Save.dealOn ? ("stash", "Stash", "#5E4B8B", (Action)(() => OpenStash()), Stock() <= 3 ? 1 : 0) : ("skills", "Skills", "#4F7CC7", (Action)(() => { Hud.CloseModal(); Hud.ShowSkills(); }), 0),
             };
             for (int i = 0; i < apps.Length; i++)
