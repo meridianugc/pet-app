@@ -387,6 +387,7 @@ namespace PocketPet
         readonly List<Rigidbody> bodies = new List<Rigidbody>();
         readonly List<Component> joints = new List<Component>();
         readonly List<Collider> colliders = new List<Collider>();
+        readonly List<(Rigidbody a, Rigidbody b, float rest)> links = new List<(Rigidbody, Rigidbody, float)>();
         Avatar avatar;
         GameObject floor;
         float since;
@@ -420,7 +421,7 @@ namespace PocketPet
             var hats = new List<Transform>();
             foreach (Transform c in a.transform) if (c != a.Body && c.localPosition.y > 1.4f) hats.Add(c);
             foreach (var h in hats) h.SetParent(headBone, true);
-            bodies.Clear(); joints.Clear(); colliders.Clear();
+            bodies.Clear(); joints.Clear(); colliders.Clear(); links.Clear();
             var byBone = new Dictionary<Transform, Rigidbody>();
             foreach (var p in Parts)
             {
@@ -452,9 +453,10 @@ namespace PocketPet
                 bone.gameObject.layer = 2;   // Ignore Raycast: taps go straight through bodies
                 var rb = bone.gameObject.AddComponent<Rigidbody>();
                 rb.mass = p.mass; rb.linearDamping = 0.08f; rb.angularDamping = 0.9f;
-                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                rb.interpolation = RigidbodyInterpolation.None;   // interpolated nested bodies can drift apart
                 rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
                 rb.maxDepenetrationVelocity = 2.5f;
+                rb.maxLinearVelocity = 9; rb.maxAngularVelocity = 18;
                 rb.solverIterations = 12;
                 colliders.Add(col); bodies.Add(rb);
                 byBone[bone] = rb;
@@ -472,7 +474,9 @@ namespace PocketPet
                 if (parent == null) continue;
                 var j = bone.gameObject.AddComponent<CharacterJoint>();
                 j.connectedBody = parent;
+                links.Add((kv.Value, parent, (kv.Value.position - parent.position).magnitude));
                 j.enableProjection = true;
+                j.projectionDistance = 0.02f; j.projectionAngle = 8;
                 j.enablePreprocessing = false;
                 bool limb = bone.name.StartsWith("Lower");
                 bool head = bone.name == "Head";
@@ -511,11 +515,13 @@ namespace PocketPet
             dir = dir.normalized;
             Rigidbody best = bodies[0]; float bd = 1e9f;
             foreach (var rb in bodies) { float d = (rb.worldCenterOfMass - at).sqrMagnitude; if (d < bd) { bd = d; best = rb; } }
-            best.AddForceAtPosition(dir * 26 * force, at, ForceMode.Impulse);
-            // The whole body gets a little of it, and the knees go.
-            foreach (var rb in bodies) rb.AddForce(dir * 1.2f * force, ForceMode.VelocityChange);
-            foreach (var rb in bodies) if (rb.name.StartsWith("Lower") && rb.name.Contains("Leg")) rb.AddForce(-dir * 1.5f, ForceMode.VelocityChange);
-            foreach (var rb in bodies) if (rb.name == "Torso" || rb.name == "Head") rb.AddTorque(Random.insideUnitSphere * 6 * force, ForceMode.VelocityChange);
+            // Speeds, not impulses, so a light arm isn't flung off a heavy body.
+            float push = Mathf.Clamp(1.1f * force, 0.8f, 2.6f);
+            foreach (var rb in bodies) rb.linearVelocity += dir * push;
+            best.linearVelocity += dir * Mathf.Min(1.5f, 0.7f * force);
+            // The knees go and the upper body twists away from the hit.
+            foreach (var rb in bodies) if (rb.name.StartsWith("Lower") && rb.name.Contains("Leg")) rb.linearVelocity -= dir * 1.2f;
+            foreach (var rb in bodies) if (rb.name == "Torso") rb.angularVelocity += Random.insideUnitSphere * 2.5f;
         }
 
         void FixedUpdate()
@@ -524,6 +530,9 @@ namespace PocketPet
             since += Time.fixedDeltaTime;
             float v = 0;
             foreach (var rb in bodies) if (rb != null) v = Mathf.Max(v, rb.linearVelocity.sqrMagnitude);
+            // Safety net: if a limb ever pulls loose from the body, fall back to the death clip.
+            foreach (var l in links)
+                if (l.a != null && l.b != null && (l.a.position - l.b.position).magnitude > l.rest * 1.5f + 0.12f) { Abort(); return; }
             // Once they've come to rest, lock the pose so a street full of bodies costs nothing.
             if ((since > 2.5f && v < 0.02f) || since > 7)
             {
@@ -532,10 +541,18 @@ namespace PocketPet
             }
         }
 
+        /// Physics went wrong: drop the ragdoll and play the death fall instead.
+        void Abort()
+        {
+            Restore(true, false);
+            if (avatar != null) avatar.Play("death", true);
+        }
+
         /// Takes the physics off and lets the clips have the skeleton again, standing
         /// up where the hips ended up.
-        public void Restore(bool moveRoot = true)
+        public void Restore(bool moveRoot = true, bool stand = true)
         {
+            settled = true;
             Transform hips = null;
             foreach (var rb in bodies) if (rb != null && rb.name == "Hips") hips = rb.transform;
             var at = hips != null ? hips.position : transform.position;
@@ -549,7 +566,7 @@ namespace PocketPet
             if (avatar != null)
             {
                 avatar.SetLimp(false);
-                avatar.Play("standup", true);
+                if (stand) avatar.Play("standup", true);
             }
             enabled = false;
         }
