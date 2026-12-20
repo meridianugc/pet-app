@@ -151,6 +151,7 @@ namespace PocketPet
                 }
             var maple = hs.Find(r => r.Name == "Maple Lane") ?? hs[0];
             loops.Add(new List<Vector3> { new Vector3(-44, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(-10, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(110, 0, maple.At + maple.Width / 2 + 0.8f) });
+            loops.AddRange(town.ExtraWalks);     // Silver Bay's blocks
             for (int i = 0; i < count; i++)
             {
                 var loop = i < loops.Count / 2 ? loops[i % loops.Count] : loops[rng.Next(loops.Count)];
