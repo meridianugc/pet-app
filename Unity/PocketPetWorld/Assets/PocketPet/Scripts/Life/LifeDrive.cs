@@ -396,40 +396,45 @@ namespace PocketPet
             Save.minute = 15 * 60 + 30;
             if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
             Rig.Bounds = Town.CamBounds;
-            // From above: the I-5 viaduct and the two Loop 1 overpasses flying over the avenues.
-            Cam(new Vector3(470, 0, 110), 200, 38, 95f);
-            yield return snap("290-overpasses-above", 3f);
-            Cam(new Vector3(440, 4, 150), 150, 16, 34f);
-            yield return snap("291-viaduct-side", 2f);
+            var stack = PocketPet.Town.StackCenter;
+            // From above and from the ground: the raised I-5 sweeping up over the avenues.
+            Cam(new Vector3(470, 8, 150), 200, 30, 120f);
+            yield return snap("290-i5-above", 3f);
+            Cam(new Vector3(470, 7, 118), 180, 6, 42f);
+            yield return snap("291-i5-from-below", 2f);
+            // The five-level stack.
+            Cam(stack + new Vector3(0, 12, 0), 215, 30, 125f);
+            yield return snap("292-stack-above", 3f);
+            Cam(stack + new Vector3(0, 13, 0), 140, 10, 80f);
+            yield return snap("293-stack-side", 2f);
             You.Place(MyCar.DriverDoor, 0);
             yield return null;
             EnterCar();
-            // Up the Loop 1 ramp, eastbound.
-            PutCar(new Vector3(372, 0, Town.LoopN - 4), 90);
-            Dash.ShotGas = 1; Dash.ShotSteer = 0;
-            yield return snap("292-up-the-ramp", 2.2f);
-            // On top of the I-5 deck.
+            Dash.ShotSteer = 0;
+            // On the I-5 deck, high up.
             PutCar(new Vector3(450, 0, Town.RingS - 7), 90);
-            yield return snap("293-on-the-deck", 2.0f);
-            Dash.ShotGas = 0;
-            // Under it, heading north up Market Avenue.
-            PutCar(new Vector3(470 + Town.Lane, 0, 128), 0);
             Dash.ShotGas = 1;
-            yield return snap("294-under-the-overpass", 1.4f);
+            yield return snap("294-on-the-i5", 2.0f);
+            // On top of the stack (I-20, 28 m up).
+            PutCar(new Vector3(stack.x - 40, 0, PocketPet.Town.I20Z - 4), 90);
+            yield return snap("295-top-level", 2.0f);
+            // On SR 75, the second level, driving into the stack.
+            PutCar(new Vector3(PocketPet.Town.SR75X + 4, 0, 222), 0);
+            yield return snap("296-into-the-stack", 1.6f);
             Dash.ShotGas = 0;
-            PutCar(new Vector3(470 + Town.Lane, 0, 134), 0);
-            Rig.LookPitch = -26;
-            yield return snap("295-look-up-driving", 0.2f);
-            // On foot under the deck, swiped down to look up.
-            ExitCar();
-            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = 10; Rig.Pitch = -22; Rig.Distance = 9;
-            yield return snap("296-look-up-walking", 2f);
-            Rig.Yaw = 0; Rig.Pitch = -24; Rig.Distance = 7;
-            You.Place(new Vector3(524, 0, 200), 0);
-            yield return snap("297-look-up-towers", 2f);
+            MyCar.Stop();
+            Rig.LookPitch = -28;
+            yield return snap("297-look-up-in-the-stack", 0.4f);
+            Rig.LookPitch = 0;
+            // Down on the street under all of it.
+            PutCar(new Vector3(stack.x - 45, 0, PocketPet.Town.ParkwayZ - 2.2f), 90);
+            Dash.ShotGas = 1;
+            yield return snap("298-street-under-the-stack", 1.8f);
+            Dash.ShotGas = 0;
+            MyCar.Stop();
             Save.minute = 21 * 60 + 30;
-            Cam(new Vector3(440, 4, 150), 150, 18, 40f);
-            yield return snap("298-overpass-night", 3f);
+            Cam(stack + new Vector3(0, 13, 0), 140, 12, 85f);
+            yield return snap("299-stack-night", 3f);
             Save.minute = 13 * 60;
             Rig.Pitch = 46;
             yield return HighwayShots(snap);
@@ -446,7 +451,7 @@ namespace PocketPet
             yield return snap("300-loop-hills", 3f);
             // Flying off a roller on the I-5.
             if (!InCar) { You.Place(MyCar.DriverDoor, 0); yield return null; EnterCar(); }
-            PutCar(new Vector3(405, 0, Town.RingN - 9), 90);
+            PutCar(new Vector3(200, 0, Town.LoopS + 4), 90);
             MyCar.Launch(32);
             Dash.ShotGas = 1; Dash.ShotSteer = 0;
             yield return snap("301-jump", 1.45f);
