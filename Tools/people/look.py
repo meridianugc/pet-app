@@ -341,6 +341,14 @@ def hair_long(Vb, arm, body, color=(0.2, 0.15, 0.1), length=1.0):
     if length < 1.0:
         top = max(v.co.z for v in ob.data.vertices)
         keep_faces(ob, lambda c: c.z > top - (top - fr.spine3.z) * length)
+    # a second, slightly smaller and turned layer underneath fills the gaps between the cards
+    o = (fr.eyeL + fr.eyeR) / 2 + Vector((0, 0.075, 0.0))
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    geo = bmesh.ops.duplicate(bm, geom=list(bm.faces))['geom']
+    from mathutils import Matrix
+    R = Matrix.Translation(o) @ Matrix.Rotation(math.radians(5), 4, 'Z') @ Matrix.Diagonal((0.95, 0.95, 1.0, 1.0)) @ Matrix.Translation(-o)
+    for v in [g for g in geo if isinstance(g, bmesh.types.BMVert)]: v.co = R @ v.co
+    bm.to_mesh(ob.data); bm.free()
     m = material('HairCards', color, TEX + 'hair_cards.png', rough=0.45, alpha=True)
     return finish(ob, arm, body, m, head_only=True)
 
