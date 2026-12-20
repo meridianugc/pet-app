@@ -3,43 +3,68 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// Overpasses: stretches of the I-5 (south side) and Loop 1 (north side) lift up on
-    /// concrete decks and fly over the city avenues, which pass underneath. Each deck has
-    /// ramps at both ends, rails along the edges, a center barrier and pier columns. Cars
-    /// (yours and traffic) drive up and over; avenue traffic keeps going straight under.
+    /// Elevated roads. The whole I-5 ring stands on piers about 7.5 m up and sweeps up to 14 m
+    /// in the middle of three of its sides; Loop 1 jumps a few avenues; and the five-level stack
+    /// (TownStack.cs) piles four freeways over a street. Each deck is a thick concrete slab on
+    /// girders and hammerhead piers, with parapets and steel rails, a center barrier, lights and
+    /// expansion joints. Cars (yours and traffic) drive up, over and under at every level.
     public partial class Town
     {
-        public const float DeckH = 6.2f;       // road surface height on top of an overpass
-        public const float RampLen = 48f;      // ramp length at each end
+        public const float DeckH = 7f;         // Loop 1 overpasses
+        public const float RampLen = 48f;      // longest ramp on Loop 1
+        public const float FreewayH = 7.5f;    // the I-5 everywhere (and where the stack joins it)
+        public const float SkyH = 14f;         // the I-5 sweeping up mid-side
         const float FillBelow = 3.6f;          // lower than this, the deck is a solid ramp (no headroom)
 
-        /// A raised stretch of road: flat top from A to B along the road, ramps of length L each
-        /// side, height H. Hill = a solid grassy hump (for air), otherwise a bridge on piers.
-        public class Span { public Road R; public float A, B, H = DeckH, L = RampLen, E = 0.2f; public bool Hill; }
+        /// A raised stretch of road: flat top from A to B along the road at height H, ramps of length
+        /// L before A and LB after B (LB < 0 = same as L) down to heights HA / HB (0 = the ground).
+        /// Hill = a solid grassy hump (for air), otherwise a bridge on piers.
+        public class Span
+        {
+            public Road R; public float A, B, H = DeckH, L = RampLen, E = 0.2f; public bool Hill;
+            public float LB = -1, HA, HB;
+            public float Lo => A - L;
+            public float Hi => B + (LB >= 0 ? LB : L);
+            /// Height at distance s along the road, or -1 off this span.
+            public float At(float s)
+            {
+                if (s < A) { float d = A - s; return d >= L ? -1 : HA + (H - HA) * Ease(1 - d / L, E); }
+                if (s > B) { float lb = LB >= 0 ? LB : L, d = s - B; return d >= lb ? -1 : HB + (H - HB) * Ease(1 - d / lb, E); }
+                return H;
+            }
+        }
         public readonly List<Span> Spans = new List<Span>();
-        /// Crossings the highway flies over (no exit there: both roads go straight).
+        /// Crossings an elevated road flies over (no exit there: both roads go straight, or the street ends under it).
         public readonly HashSet<int> Overpass = new HashSet<int>();
-        readonly List<Vector2> piers = new List<Vector2>();
+        readonly List<Rect> pierRects = new List<Rect>();
+        readonly List<Road> deckRoads = new List<Road>();
+
+        /// Where two decks meet at the same height (the I-5 corners, the stack's on-ramps): the
+        /// barrier and the rails on the side the other road comes in are left out there.
+        class Join { public float A, B; public bool Neg, Pos; }
+        readonly Dictionary<Road, List<Join>> joins = new Dictionary<Road, List<Join>>();
 
         static readonly Material DeckSide = Shapes.Mat(Shapes.Hex("#C9C4BA"), 0.18f);
-        static readonly Material DeckUnder = Shapes.Mat(Shapes.Hex("#8E8A82"), 0.1f);
+        static readonly Material DeckUnder = Shapes.Mat(Shapes.Hex("#9A958C"), 0.1f);
+        static readonly Material Fascia = Shapes.Mat(Shapes.Hex("#DDD8CE"), 0.22f);
+        static readonly Material Footing = Shapes.Mat(Shapes.Hex("#8A867E"), 0.08f);
+        static readonly Material Joint = Shapes.Mat(Shapes.Hex("#3A3D44"), 0.5f);
 
-        /// Picks the overpasses. Called after the road graph is built and before roads are drawn.
+        static float Lat(Road r, Vector3 p) => r.Horizontal ? p.z - r.At : p.x - r.At;
+        static bool InRoad(Road r, float s) => s >= r.From - r.Width / 2 - 0.01f && s <= r.To + r.Width / 2 + 0.01f;
+
+        /// Picks every raised road. Called after the road graph is built and before roads are drawn.
         void PlanOverpasses()
         {
+            // Loop 1 north jumps a few avenues.
             foreach (var r in Roads)
             {
-                if (!r.Highway || !r.Horizontal) continue;
-                float[] over;
-                if (r.Wide && Mathf.Abs(r.At - RingS) < 0.1f) over = new[] { 410f, 470f, 530f, 590f };          // I-5 south: one long viaduct
-                else if (!r.Wide && Mathf.Abs(r.At - LoopN) < 0.1f) over = new[] { 410f, 470f, 590f };          // Loop 1 north: two
-                else continue;
+                if (!r.Highway || !r.Horizontal || r.Wide || r.Sky || Mathf.Abs(r.At - LoopN) > 0.1f) continue;
                 Span cur = null; float last = -999;
-                foreach (var x in over)
+                foreach (var x in new[] { 410f, 470f, 590f })
                 {
                     var n = Nodes.Find(o => o.H == r && Mathf.Abs(o.P.x - x) < 0.2f);
                     if (n == null || n.V.Highway) continue;
-                    // Only where the crossing road carries on both sides (it has to pass under).
                     if (!(n.P.z > n.V.From + 0.1f && n.P.z < n.V.To - 0.1f)) continue;
                     Overpass.Add(n.Index);
                     float half = n.V.Width / 2 + 2.5f;
@@ -47,8 +72,76 @@ namespace PocketPet
                     else { cur = new Span { R = r, A = x - half, B = x + half }; Spans.Add(cur); }
                     last = x;
                 }
+                foreach (var sp in Spans) if (sp.R == r) sp.L = RampRoom(r, sp.A, sp.B, RampLen);
             }
+            PlanRing();
+            PlanStack();
             PlanHills();
+            PlanJoins();
+        }
+
+        /// The I-5 ring, all of it up on piers. Every street that meets it passes (or ends) under it;
+        /// the west and east sides climb up from Loop 1 as the connectors.
+        void PlanRing()
+        {
+            foreach (var r in Roads)
+            {
+                if (!r.Wide) continue;
+                foreach (var n in Nodes)
+                {
+                    if ((r.Horizontal ? n.H : n.V) != r) continue;
+                    if (!(r.Horizontal ? n.V : n.H).Highway) Overpass.Add(n.Index);
+                }
+                if (r.Horizontal) Spans.Add(new Span { R = r, A = r.From - 40, B = r.To + 40, H = FreewayH, L = 1 });
+                else
+                {
+                    var j = Nodes.Find(n => n.V == r && Mathf.Abs(n.P.z - r.From) < 0.5f);
+                    float foot = r.From + (j != null ? j.H.Width / 2 + 4 : 4), a = RingS - RingWidth / 2 - 3;
+                    Spans.Add(new Span { R = r, A = a, B = r.To + 40, H = FreewayH, L = a - foot, E = 0.25f });
+                }
+                // The middle of each side sweeps up high (not the west side, where the stack's freeways join).
+                if (!r.Horizontal && r.At < (RingW + RingE) / 2) continue;
+                float mid = r.Horizontal ? (RingW + RingE) / 2 : (RingS + RingN) / 2, half = r.Horizontal ? 90 : 40;
+                Spans.Add(new Span { R = r, A = mid - half, B = mid + half, H = SkyH, L = 100, E = 0.3f });
+            }
+        }
+
+        /// How long a ramp can be before it would reach the next crossing on road r.
+        float RampRoom(Road r, float a, float b, float max)
+        {
+            float l = max;
+            foreach (var n in Nodes)
+            {
+                if ((r.Horizontal ? n.H : n.V) != r) continue;
+                float at = r.Horizontal ? n.P.x : n.P.z;
+                if (at >= a && at <= b) continue;
+                float clear = (r.Horizontal ? n.V : n.H).Width / 2 + 4;
+                l = Mathf.Min(l, at < a ? a - at - clear : at - b - clear);
+            }
+            return Mathf.Max(l, 12);
+        }
+
+        void PlanJoins()
+        {
+            foreach (var sp in Spans) if (!deckRoads.Contains(sp.R)) deckRoads.Add(sp.R);
+            foreach (var n in Nodes)
+            {
+                if (DeckOn(n.H, n.P.x) < 0.5f || DeckOn(n.V, n.P.z) < 0.5f) continue;
+                AddJoin(n.H, n.P.x, n.V);
+                AddJoin(n.V, n.P.z, n.H);
+            }
+        }
+
+        void AddJoin(Road r, float s, Road c)
+        {
+            if (!joins.TryGetValue(r, out var l)) joins[r] = l = new List<Join>();
+            l.Add(new Join { A = s - c.Width / 2, B = s + c.Width / 2, Neg = c.From < r.At - 0.1f, Pos = c.To > r.At + 0.1f });
+        }
+
+        bool Cut(Road r, float s)
+        {
+            if (joins.TryGetValue(r, out var l)) foreach (var j in l) if (s > j.A && s < j.B) return true;
+            return false;
         }
 
         /// A hill on road r centred at c (top flat for 'top' metres), height h, ramps len each side.
@@ -66,7 +159,7 @@ namespace PocketPet
                 if (at <= c) lo = Mathf.Max(lo, at + clear); else hi = Mathf.Min(hi, at - clear);
             }
             foreach (var o in Spans)
-                if (o.R == r) { if (o.B < c) lo = Mathf.Max(lo, o.B + o.L + 2); else if (o.A > c) hi = Mathf.Min(hi, o.A - o.L - 2); }
+                if (o.R == r) { if (o.B < c) lo = Mathf.Max(lo, o.Hi + 2); else if (o.A > c) hi = Mathf.Min(hi, o.Lo - 2); else return; }
             len = Mathf.Min(len, a - lo, hi - b);
             if (len < 9 || a < lo || b > hi) return;
             Spans.Add(new Span { R = r, A = a, B = b, H = h, L = len, E = ease, Hill = true });
@@ -74,26 +167,18 @@ namespace PocketPet
 
         public bool HasSpans(Road r) { foreach (var sp in Spans) if (sp.R == r) return true; return false; }
 
-        /// Hills, humps and rollers on the outer highways, the I-5 ring and Route 9: crest one
-        /// fast and the car flies.
+        /// A few jumps on the quiet stretches: crest one fast and the car flies.
         void PlanHills()
         {
-            Road H(float at) => Roads.Find(o => o.Horizontal && o.Highway && Mathf.Abs(o.At - at) < 0.1f);
-            Road Vt(float at) => Roads.Find(o => !o.Horizontal && o.Highway && Mathf.Abs(o.At - at) < 0.1f);
-            // Just a few good jumps, not a pump track: big hills on the quiet stretches and a
-            // handful of sharp humps to launch off.
+            Road H(float at) => Roads.Find(o => o.Horizontal && o.Highway && !o.Sky && Mathf.Abs(o.At - at) < 0.1f);
+            Road Vt(float at) => Roads.Find(o => !o.Horizontal && o.Highway && !o.Sky && Mathf.Abs(o.At - at) < 0.1f);
             var s = H(LoopS);
             Hill(s, -63, 7, 50, 40); Hill(s, 261, 6, 45, 20); Hill(s, 500, 2.4f, 18);
-            var n = H(LoopN);
-            Hill(n, 66, 7, 50, 40);
-            var w = Vt(LoopW);
-            Hill(w, -67, 8, 55, 60);
+            Hill(H(LoopN), 66, 7, 50, 40);
+            Hill(Vt(LoopW), -67, 8, 55, 60);
             var e = Vt(LoopE);
             Hill(e, 27, 2.6f, 22); Hill(e, -295, 2.6f, 22);
-            Hill(H(RingN), 440, 2.6f, 20);
-            foreach (var x in new[] { RingW, RingE }) Hill(Vt(x), 106, 3.5f, 20);    // the connectors
-            var r9 = Roads.Find(o => o.Name == "Route 9");
-            Hill(r9, -305, 6, 45, 20);
+            Hill(Roads.Find(o => o.Name == "Route 9"), -305, 6, 45, 20);
         }
 
         public bool IsOverpass(Node n) => Overpass.Contains(n.Index);
@@ -108,42 +193,63 @@ namespace PocketPet
             return v * (t - e / 2);
         }
 
-        /// The road surface height of highway r at distance s along it (0 where it's on the ground).
+        /// The road surface height of road r at distance s along it (0 where it's on the ground).
         public float DeckOn(Road r, float s)
         {
             float h = 0;
-            foreach (var sp in Spans)
-            {
-                if (sp.R != r) continue;
-                float d = s < sp.A ? sp.A - s : s > sp.B ? s - sp.B : 0;
-                if (d < sp.L) h = Mathf.Max(h, sp.H * Ease(1 - d / sp.L, sp.E));
-            }
+            foreach (var sp in Spans) if (sp.R == r) h = Mathf.Max(h, sp.At(s));
             return h;
         }
 
-        /// Deck height right above (x, z), whatever is there; 0 if not over a deck.
-        public float RawDeck(float x, float z, float pad = 0.05f)
+        /// The highest deck right above (x, z), whatever is there; 0 if not over a deck.
+        public float RawDeck(float x, float z, float pad = 0.05f) => DeckBelow(x, z, 9999, pad);
+
+        /// The highest deck at (x, z) no higher than 'limit' (0 if none).
+        public float DeckBelow(float x, float z, float limit, float pad = 0.05f)
         {
-            float h = 0;
-            foreach (var sp in Spans)
+            float best = 0; var p = new Vector3(x, 0, z);
+            foreach (var r in deckRoads)
             {
-                var r = sp.R;
-                float lat = r.Horizontal ? z - r.At : x - r.At, s = r.Horizontal ? x : z;
-                if (Mathf.Abs(lat) > r.Width / 2 + pad) continue;
-                if (s < sp.A - sp.L || s > sp.B + sp.L) continue;
-                h = Mathf.Max(h, DeckOn(r, s));
+                float s = S(r, p);
+                if (Mathf.Abs(Lat(r, p)) > r.Width / 2 + pad || !InRoad(r, s)) continue;
+                float h = DeckOn(r, s);
+                if (h > best && h <= limit) best = h;
             }
-            return h;
+            return best;
+        }
+
+        /// The deck under a road marking at (x, z), counting only roads running the same way as it.
+        public float DeckAlong(float x, float z, bool alongX)
+        {
+            float best = 0; var p = new Vector3(x, 0, z);
+            foreach (var r in deckRoads)
+            {
+                if (r.Horizontal != alongX) continue;
+                float s = S(r, p);
+                if (Mathf.Abs(Lat(r, p)) > r.Width / 2 + 0.3f || !InRoad(r, s)) continue;
+                best = Mathf.Max(best, DeckOn(r, s));
+            }
+            return best;
+        }
+
+        /// The lowest deck at (x, z) higher than y (9999 if none): the ceiling over you.
+        public float DeckAbove(float x, float z, float y, float pad = 0.05f)
+        {
+            float best = 9999; var p = new Vector3(x, 0, z);
+            foreach (var r in deckRoads)
+            {
+                float s = S(r, p);
+                if (Mathf.Abs(Lat(r, p)) > r.Width / 2 + pad || !InRoad(r, s)) continue;
+                float h = DeckOn(r, s);
+                if (h > y && h < best) best = h;
+            }
+            return best;
         }
 
         /// The deck you'd be standing on at (x, z) coming from height fromY (or 0 if you're under it).
-        public float DeckY(float x, float z, float fromY)
-        {
-            float h = RawDeck(x, z);
-            return h > 0 && h <= fromY + 1.3f ? h : 0;
-        }
+        public float DeckY(float x, float z, float fromY) => DeckBelow(x, z, fromY + 1.3f);
 
-        /// Ground height for cars: dunes and overpass decks.
+        /// Ground height for cars: dunes and decks.
         public static float GroundY(float x, float z, float fromY)
         {
             float g = Dunes.H(x, z);
@@ -151,56 +257,85 @@ namespace PocketPet
             return g;
         }
 
-        bool OnDeck(Vector3 p, out Span on)
+        /// Is p riding on a deck (not under it, not flying high over it)?
+        bool OnDeck(Vector3 p)
         {
-            on = null;
-            foreach (var sp in Spans)
+            foreach (var r in deckRoads)
             {
-                var r = sp.R;
-                float lat = r.Horizontal ? p.z - r.At : p.x - r.At, s = r.Horizontal ? p.x : p.z;
-                if (Mathf.Abs(lat) > r.Width / 2 + 0.05f || s < sp.A - sp.L || s > sp.B + sp.L) continue;
+                float s = S(r, p);
+                if (Mathf.Abs(Lat(r, p)) > r.Width / 2 + 0.05f || !InRoad(r, s)) continue;
                 float h = DeckOn(r, s);
-                if (h > 0.05f && p.y >= h - 0.6f) { on = sp; return true; }
+                if (h > 0.05f && p.y >= h - 0.6f && p.y <= h + 5f) return true;
             }
             return false;
         }
 
+        /// Up on a deck, clear of everything on the ground (trees, signs and lamps below don't count).
+        public bool UpOnDeck(Vector3 p) => p.y > 2.5f && Spans.Count > 0 && OnDeck(p);
+
+        static bool HasBarrier(Road r) => r.Highway || r.Width >= 12;
+
         /// For the car you drive: rails along the deck edges, the center barrier on top, the
-        /// solid sides of the ramps and the pier columns underneath all stop you.
+        /// solid sides of the ramps and the piers underneath all stop you.
         public bool DeckWall(Vector3 from, Vector3 to)
         {
             if (Spans.Count == 0) return false;
-            if (OnDeck(from, out var sp))
+            if (OnDeck(from))
             {
-                var r = sp.R;
-                float lf = r.Horizontal ? from.z - r.At : from.x - r.At;
-                float lt = r.Horizontal ? to.z - r.At : to.x - r.At;
-                if (Mathf.Abs(lt) > r.Width / 2 - 0.5f && Mathf.Abs(lt) >= Mathf.Abs(lf) - 0.01f) return true;   // the rail
-                if (Mathf.Abs(lf) >= 0.6f && (Mathf.Abs(lt) < 0.6f || Mathf.Sign(lt) != Mathf.Sign(lf))) return true;   // the center barrier
+                // Which decks would carry the car at 'to', at about the height it's at now?
+                int count = 0; Road only = null;
+                foreach (var r in deckRoads)
+                {
+                    float s = S(r, to);
+                    if (!InRoad(r, s) || Mathf.Abs(Lat(r, to)) > r.Width / 2 - 0.5f) continue;
+                    float h = DeckOn(r, s);
+                    if (h < 0.05f || Mathf.Abs(h - from.y) > 1.6f) continue;
+                    count++; only = r;
+                }
+                if (count == 0)
+                {
+                    // Off the end of a ramp onto the road is fine; over the side is the rail.
+                    foreach (var r in deckRoads)
+                    {
+                        float s = S(r, from), lf = Lat(r, from);
+                        if (!InRoad(r, s) || Mathf.Abs(lf) > r.Width / 2 + 0.05f) continue;
+                        float h = DeckOn(r, s);
+                        if (h < 0.05f || Mathf.Abs(h - from.y) > 1.6f) continue;
+                        float lt = Lat(r, to);
+                        if (Mathf.Abs(lt) > r.Width / 2 - 0.5f && Mathf.Abs(lt) >= Mathf.Abs(lf) - 0.01f) return true;
+                    }
+                    return false;
+                }
+                // One road only (not a junction): the center barrier.
+                if (count == 1 && HasBarrier(only) && !Cut(only, S(only, to)))
+                {
+                    float lf = Lat(only, from), lt = Lat(only, to);
+                    if (Mathf.Abs(lf) >= 0.6f && (Mathf.Abs(lt) < 0.6f || Mathf.Sign(lt) != Mathf.Sign(lf))) return true;
+                }
                 return false;
             }
             foreach (var o in Spans)
             {
                 var r = o.R;
-                float lat = r.Horizontal ? to.z - r.At : to.x - r.At, s = r.Horizontal ? to.x : to.z;
-                if (s < o.A - o.L || s > o.B + o.L) continue;
+                float s = S(r, to), lat = Lat(r, to);
+                if (!InRoad(r, s) || s < o.Lo || s > o.Hi) continue;
                 float hh = DeckOn(r, s);
                 if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.9f : 0.05f)) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return true;   // a hillside / the solid end of a ramp
             }
             if (from.y < 2)
-                foreach (var p in piers) if ((new Vector2(to.x, to.z) - p).sqrMagnitude < 1.0f) return true;
+                foreach (var p in pierRects) if (p.Contains(new Vector2(to.x, to.z))) return true;
             return false;
         }
 
-        /// The parts of [s0, s1] along road r that are on the ground (no overpass).
+        /// The parts of [s0, s1] along road r that are on the ground.
         List<(float a, float b)> FlatParts(Road r, float s0, float s1)
         {
             var parts = new List<(float, float)> { (s0, s1) };
             foreach (var sp in Spans)
             {
                 if (sp.R != r) continue;
-                float e0 = sp.A - sp.L, e1 = sp.B + sp.L;
+                float e0 = sp.Lo, e1 = sp.Hi;
                 var next = new List<(float, float)>();
                 foreach (var (a, b) in parts)
                 {
@@ -215,76 +350,183 @@ namespace PocketPet
 
         bool Elevated(Road r, float s)
         {
-            foreach (var sp in Spans) if (sp.R == r && s > sp.A - sp.L && s < sp.B + sp.L) return true;
+            foreach (var sp in Spans) if (sp.R == r && s > sp.Lo && s < sp.Hi) return true;
             return false;
+        }
+
+        /// The stretches of road r that are bridges (hills not counted), merged and kept on the road.
+        List<(float a, float b)> DeckRuns(Road r)
+        {
+            var runs = new List<(float a, float b)>();
+            foreach (var sp in Spans) if (sp.R == r && !sp.Hill) runs.Add((Mathf.Max(sp.Lo, r.From - r.Width / 2), Mathf.Min(sp.Hi, r.To + r.Width / 2)));
+            runs.Sort((x, y) => x.a.CompareTo(y.a));
+            var merged = new List<(float a, float b)>();
+            foreach (var (a, b) in runs)
+            {
+                if (b - a < 0.5f) continue;
+                if (merged.Count > 0 && a <= merged[merged.Count - 1].b) merged[merged.Count - 1] = (merged[merged.Count - 1].a, Mathf.Max(merged[merged.Count - 1].b, b));
+                else merged.Add((a, b));
+            }
+            return merged;
+        }
+
+        static List<(float a, float b)> Minus(float a, float b, List<(float a, float b)> cuts)
+        {
+            var parts = new List<(float a, float b)> { (a, b) };
+            foreach (var (c0, c1) in cuts)
+            {
+                var next = new List<(float a, float b)>();
+                foreach (var (p0, p1) in parts)
+                {
+                    if (p1 <= c0 || p0 >= c1) { next.Add((p0, p1)); continue; }
+                    if (p0 < c0) next.Add((p0, c0));
+                    if (p1 > c1) next.Add((c1, p1));
+                }
+                parts = next;
+            }
+            parts.RemoveAll(p => p.b - p.a < 0.3f);
+            return parts;
         }
 
         // ---------- Building the decks ----------
 
-        /// Draws the ground under a highway that has overpasses: asphalt where it's on the ground,
-        /// plain concrete under the decks.
+        /// The ground under a raised highway: asphalt where it's on the ground, plain concrete under
+        /// the I-5 and Loop 1 decks (the stack's freeways fly over grass).
         void DrawHighwayGround(Road r)
         {
             foreach (var (a, b) in FlatParts(r, r.From - r.Width / 2, r.To + r.Width / 2))
                 Look.Ground(root, r.Horizontal ? new Rect(a, r.At - r.Width / 2, b - a, r.Width) : new Rect(r.At - r.Width / 2, a, r.Width, b - a), r.Horizontal ? 0.010f : 0.012f, Look.Asphalt(), r.Name);
-            foreach (var sp in Spans)
-            {
-                if (sp.R != r || sp.Hill) continue;
-                float a = sp.A - sp.L, b = sp.B + sp.L;
+            if (r.Sky) return;
+            foreach (var (a, b) in DeckRuns(r))
                 Look.Ground(root, r.Horizontal ? new Rect(a, r.At - r.Width / 2 - 1, b - a, r.Width + 2) : new Rect(r.At - r.Width / 2 - 1, a, r.Width + 2, b - a), 0.006f, Look.Concrete(0.4f), "Under the overpass");
-            }
         }
 
         void Overpasses()
         {
             foreach (var sp in Spans)
             {
-                var r = sp.R;
-                float e0 = sp.A - sp.L, e1 = sp.B + sp.L, w = r.Width / 2;
-                var g = new GameObject((sp.Hill ? "Hill " : "Overpass ") + r.Name).transform;
+                if (!sp.Hill) continue;
+                var g = new GameObject("Hill " + sp.R.Name).transform;
                 g.SetParent(root, false);
-                System.Func<float, float> h = s => DeckOn(r, s);
-                if (sp.Hill) { HillLook(g, sp, h); continue; }
-                // Road surface, the deck body (solid low down, a slab with headroom higher up),
-                // rails both sides and the center barrier.
-                Extrude(g, r, e0, e1, -w, w, s => h(s) + 0.03f, s => h(s) + 0.03f, Look.Asphalt(), "Deck road", true);
-                Extrude(g, r, e0, e1, -w - 0.05f, w + 0.05f, s => h(s) + 0.01f, s => h(s) < FillBelow ? -0.02f : h(s) - 1.1f, DeckSide, "Deck");
-                Extrude(g, r, e0, e1, w - 0.45f, w + 0.15f, s => h(s) + 1.0f, s => h(s), DeckSide, "Rail");
-                Extrude(g, r, e0, e1, -w - 0.15f, -w + 0.45f, s => h(s) + 1.0f, s => h(s), DeckSide, "Rail");
-                Extrude(g, r, e0, e1, -0.35f, 0.35f, s => h(s) + 0.85f, s => h(s), Jersey, "Center barrier");
-                // A thin dark band along the rail tops (reads crisp from a distance).
-                Extrude(g, r, e0, e1, w - 0.45f, w + 0.15f, s => h(s) + 1.06f, s => h(s) + 1.0f, Pole, "Rail cap");
-                Extrude(g, r, e0, e1, -w - 0.15f, -w + 0.45f, s => h(s) + 1.06f, s => h(s) + 1.0f, Pole, "Rail cap");
-
-                // Pier bents: columns and a cap beam, every 15 m where there's headroom, and a pair
-                // hugging both sides of each avenue that passes underneath.
-                var crossings = Nodes.FindAll(n => n.H == r && IsOverpass(n));
-                var at = new List<float>();
-                foreach (var n in crossings) { float c = n.V.Width / 2 + Sidewalk + 1.6f; at.Add(n.P.x - c); at.Add(n.P.x + c); }
-                for (float s = e0; s < e1; s += 15f)
-                {
-                    if (h(s) < FillBelow + 0.4f) continue;
-                    if (crossings.Exists(n => Mathf.Abs(s - n.P.x) < n.V.Width / 2 + Sidewalk + 5f)) continue;
-                    if (at.Exists(o => Mathf.Abs(o - s) < 6)) continue;
-                    at.Add(s);
-                }
-                float[] cols = r.Wide ? new[] { -w * 0.62f, 0, w * 0.62f } : new[] { -w * 0.5f, w * 0.5f };
-                foreach (var s in at)
-                {
-                    float top = h(s) - 1.1f;
-                    if (top < 1.5f) continue;
-                    foreach (var l in cols)
-                    {
-                        var p = P(r, s, l, 0);
-                        Shapes.Cylinder(g, p + V(0, top / 2, 0), V(0.75f, top / 2, 0.75f), DeckSide, "Column");
-                        piers.Add(new Vector2(p.x, p.z));
-                    }
-                    Shapes.Box(g, P(r, s, 0, top - 0.45f), Size(r, 1.6f, w * 2 - 1.2f, 0.9f), DeckUnder, "Cap beam");
-                }
-                // Tall lights on the barrier and a sign on each end.
-                for (float s = sp.A + 12; s < sp.B - 6; s += 40) OverpassLight(g, r, s);
-                Map.Add((r.Horizontal ? new Rect(e0, r.At - w, e1 - e0, w * 2) : new Rect(r.At - w, e0, w * 2, e1 - e0), Shapes.Hex("#D9DEE8"), 2));
+                HillLook(g, sp, s => DeckOn(sp.R, s));
             }
+            foreach (var r in deckRoads)
+                foreach (var (a, b) in DeckRuns(r)) Bridge(r, a, b);
+        }
+
+        /// How deep the girders hang: none on a low ramp, full depth once there's headroom.
+        static float Girder(float h) => Mathf.Clamp(h - 4.5f, 0, 1.6f);
+
+        void Bridge(Road r, float e0, float e1)
+        {
+            var g = new GameObject((r.Sky ? "Skyway " : "Overpass ") + r.Name).transform;
+            g.SetParent(root, false);
+            float w = r.Width / 2;
+            System.Func<float, float> h = s => DeckOn(r, s);
+            var js = joins.TryGetValue(r, out var jl) ? jl : new List<Join>();
+            var all = js.ConvertAll(j => (j.A, j.B));
+            // A horizontal road leaves the junction squares to the road it meets.
+            var deck = r.Horizontal ? Minus(e0, e1, all) : new List<(float a, float b)> { (e0, e1) };
+            var barrier = Minus(e0, e1, all);
+            var rails = new[] { Minus(e0, e1, js.FindAll(j => j.Neg).ConvertAll(j => (j.A, j.B))), Minus(e0, e1, js.FindAll(j => j.Pos).ConvertAll(j => (j.A, j.B))) };
+            var small = new Batch(); var steel = new Batch();
+
+            float[] girders = r.Width > 20 ? new[] { -0.66f * w, -0.22f * w, 0.22f * w, 0.66f * w } : new[] { -0.55f * w, 0, 0.55f * w };
+            foreach (var (a, b) in deck)
+            {
+                Extrude(g, r, a, b, -w, w, s => h(s) + 0.03f, s => h(s) + 0.03f, Look.Asphalt(), "Deck road", true);
+                // A thick slab: solid down to the ground where the ramp is low.
+                Extrude(g, r, a, b, -w - 0.3f, w + 0.3f, s => h(s) + 0.01f, s => h(s) < FillBelow ? -0.02f : h(s) - 0.55f, DeckSide, "Deck");
+                foreach (var gl in girders)
+                    Extrude(g, r, a, b, gl - 0.85f, gl + 0.85f, s => h(s) - 0.5f, s => h(s) - 0.5f - Girder(h(s)), DeckUnder, "Girder");
+                // Expansion joints across the road.
+                for (float s = a + 15; s < b - 4; s += 32)
+                    if (h(s) > 1) small.Box(P(r, s, 0, h(s) + 0.04f), Size(r, 0.35f, w * 2 - 0.4f, 0.03f));
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                int side = k == 0 ? -1 : 1;
+                foreach (var (a, b) in rails[k])
+                {
+                    float i0 = side > 0 ? w - 0.45f : -w - 0.3f, i1 = side > 0 ? w + 0.3f : -w + 0.45f;
+                    Extrude(g, r, a, b, i0, i1, s => h(s) + 0.95f, s => h(s), DeckSide, "Parapet");
+                    // The deep edge beam that catches the light along the outside.
+                    float f0 = side > 0 ? w + 0.3f : -w - 0.52f, f1 = side > 0 ? w + 0.52f : -w - 0.3f;
+                    Extrude(g, r, a, b, f0, f1, s => h(s) + 0.22f, s => h(s) < FillBelow ? -0.02f : h(s) - 1.15f, Fascia, "Edge beam");
+                    // A steel rail on posts on top of the parapet.
+                    float rl = side * (w - 0.08f);
+                    Extrude(g, r, a, b, rl - 0.07f, rl + 0.07f, s => h(s) + 1.45f, s => h(s) + 1.33f, Rail, "Top rail");
+                    for (float s = a + 1.2f; s < b - 0.6f; s += 2.5f) steel.Box(P(r, s, rl, h(s) + 1.14f), V(0.1f, 0.4f, 0.1f));
+                }
+            }
+            foreach (var (a, b) in barrier)
+            {
+                Extrude(g, r, a, b, -0.35f, 0.35f, s => h(s) + 0.85f, s => h(s), Jersey, "Center barrier");
+                for (float s = a + 14; s < b - 8; s += 44) if (h(s) > 2) OverpassLight(g, r, s);
+            }
+            small.Build(g, Joint, "Expansion joints");
+            steel.Build(g, Rail, "Rail posts");
+            Piers(g, r, e0, e1, h);
+            Map.Add((r.Horizontal ? new Rect(e0, r.At - w, e1 - e0, w * 2) : new Rect(r.At - w, e0, w * 2, e1 - e0), Shapes.Hex(r.Sky ? "#E7D9B8" : "#D9DEE8"), 2));
+        }
+
+        /// Hammerhead piers on footings every 18 m where there's headroom, plus a pair hugging
+        /// both sides of each street that passes (or ends) underneath. None stand in a road below.
+        void Piers(Transform g, Road r, float e0, float e1, System.Func<float, float> h)
+        {
+            float w = r.Width / 2;
+            var crossings = Nodes.FindAll(n => (r.Horizontal ? n.H : n.V) == r && IsOverpass(n));
+            var at = new List<float>();
+            foreach (var n in crossings) { float c = (r.Horizontal ? n.V : n.H).Width / 2 + Sidewalk + 1.8f, s = S(r, n.P); at.Add(s - c); at.Add(s + c); }
+            for (float s = e0 + 6; s < e1; s += 18f)
+            {
+                if (crossings.Exists(n => Mathf.Abs(s - S(r, n.P)) < (r.Horizontal ? n.V : n.H).Width / 2 + Sidewalk + 5f)) continue;
+                if (at.Exists(o => Mathf.Abs(o - s) < 7)) continue;
+                at.Add(s);
+            }
+            var cols = new Batch(); var caps = new Batch(); var feet = new Batch();
+            float[] lats = r.Width > 20 ? new[] { -w * 0.5f, w * 0.5f } : new[] { 0f };
+            foreach (var s in at)
+            {
+                if (s < e0 || s > e1) continue;
+                if (r.Horizontal && Cut(r, s)) continue;          // the road it meets holds up the junction
+                float hs = h(s);
+                if (hs < FillBelow + 0.6f) continue;
+                float top = hs - 0.5f - Girder(hs);
+                bool any = false;
+                foreach (var l in lats)
+                {
+                    var p = P(r, s, l, 0);
+                    if (UnderRoad(p, r, hs)) continue;
+                    float along = 1.5f, across = r.Width > 20 ? 2.4f : 2.0f;
+                    cols.Box(p + V(0, top / 2, 0), Size(r, along, across, top));
+                    feet.Box(p + V(0, 0.1f, 0), Size(r, along + 1.6f, across + 1.6f, 0.2f));
+                    var fr = r.Horizontal ? new Rect(p.x - along / 2 - 0.3f, p.z - across / 2 - 0.3f, along + 0.6f, across + 0.6f) : new Rect(p.x - across / 2 - 0.3f, p.z - along / 2 - 0.3f, across + 0.6f, along + 0.6f);
+                    pierRects.Add(fr);
+                    any = true;
+                }
+                if (!any) continue;
+                // The hammerhead: a wide cap under the girders, tapering into the column.
+                caps.Box(P(r, s, 0, top - 0.55f), Size(r, 1.9f, w * 2 - 0.4f, 1.1f));
+                caps.Box(P(r, s, 0, top - 1.4f), Size(r, 1.6f, r.Width > 20 ? w * 1.5f : w * 0.9f, 0.6f));
+            }
+            cols.Build(g, DeckSide, "Pier columns");
+            caps.Build(g, DeckSide, "Pier caps");
+            feet.Build(g, Footing, "Footings");
+        }
+
+        /// Is p inside another road that runs lower than height top (a street, or a lower deck)?
+        bool UnderRoad(Vector3 p, Road r, float top)
+        {
+            var q = new Vector2(p.x, p.z);
+            foreach (var o in Roads)
+            {
+                if (o == r) continue;
+                var a = o.Area;
+                if (!Rect.MinMaxRect(a.xMin - 1.2f, a.yMin - 1.2f, a.xMax + 1.2f, a.yMax + 1.2f).Contains(q)) continue;
+                if (DeckOn(o, S(o, p)) < top - 1) return true;
+            }
+            return false;
         }
 
         static readonly Material Rail = Shapes.Mat(Shapes.Hex("#AEB4BE"), 0.7f);
@@ -293,16 +535,17 @@ namespace PocketPet
         void HillLook(Transform g, Span sp, System.Func<float, float> h)
         {
             var r = sp.R;
-            float e0 = sp.A - sp.L, e1 = sp.B + sp.L, w = r.Width / 2;
+            float e0 = sp.Lo, e1 = sp.Hi, w = r.Width / 2;
             Extrude(g, r, e0, e1, -w, w, s => h(s) + 0.03f, s => h(s) + 0.03f, Look.Asphalt(), "Hill road", true);
             Extrude(g, r, e0, e1, -w - 0.05f, w + 0.05f, s => h(s) + 0.01f, s => -0.02f, Look.Lawn(0.35f), "Hill", false, s => h(s) * 0.9f);
             Extrude(g, r, e0, e1, w - 0.3f, w - 0.1f, s => h(s) + 0.8f, s => h(s) + 0.45f, Rail, "Guardrail");
             Extrude(g, r, e0, e1, -w + 0.1f, -w + 0.3f, s => h(s) + 0.8f, s => h(s) + 0.45f, Rail, "Guardrail");
-            if (r.Highway || r.Width >= 12) Extrude(g, r, e0, e1, -0.3f, 0.3f, s => h(s) + 0.8f, s => h(s), Jersey, "Center barrier");
+            if (HasBarrier(r)) Extrude(g, r, e0, e1, -0.3f, 0.3f, s => h(s) + 0.8f, s => h(s), Jersey, "Center barrier");
+            var posts = new Batch();
             for (float s = e0 + 2; s < e1 - 1; s += 4)
                 foreach (int side in new[] { -1, 1 })
-                    Shapes.Box(g, P(r, s, side * (w - 0.2f), h(s) + 0.3f), V(0.14f, 0.6f, 0.14f), Pole, "Rail post");
-            // Edge lines that ride the hump.
+                    posts.Box(P(r, s, side * (w - 0.2f), h(s) + 0.3f), V(0.14f, 0.6f, 0.14f));
+            posts.Build(g, Pole, "Rail posts");
             var lines = new List<Rect>();
             foreach (int side in new[] { -1, 1 }) lines.Add(Strip(r, e0, e1, side * (w - 0.6f), 0.18f));
             Stripes(lines, 0.024f, White, "Hill lines");
@@ -318,6 +561,42 @@ namespace PocketPet
                 Shapes.Box(g, at + V(0, 8.3f, 0) + arm * side * 1.5f, r.Horizontal ? V(0.16f, 0.16f, 3f) : V(3f, 0.16f, 0.16f), Pole, "Arm");
                 var glow = Shapes.Box(g, at + V(0, 8.15f, 0) + arm * side * 2.9f, V(0.7f, 0.12f, 0.7f), Shapes.Glow(Shapes.Hex("#FFE2A8")), "Glow");
                 LampGlows.Add(glow.GetComponent<Renderer>());
+            }
+        }
+
+        /// Many plain boxes in one mesh, so the phone draws them in one go.
+        class Batch
+        {
+            readonly List<Vector3> v = new List<Vector3>();
+            readonly List<int> t = new List<int>();
+            public void Box(Vector3 c, Vector3 size)
+            {
+                var e = size / 2;
+                void F(Vector3 n, Vector3 u, Vector3 w)
+                {
+                    int i = v.Count;
+                    var o = c + Vector3.Scale(n, e); var uu = Vector3.Scale(u, e); var ww = Vector3.Scale(w, e);
+                    v.Add(o - uu - ww); v.Add(o - uu + ww); v.Add(o + uu + ww); v.Add(o + uu - ww);
+                    t.Add(i); t.Add(i + 1); t.Add(i + 2); t.Add(i); t.Add(i + 2); t.Add(i + 3);
+                }
+                // Each face wound so it faces out (normal = w x u).
+                F(Vector3.up, Vector3.right, Vector3.forward);
+                F(Vector3.down, Vector3.forward, Vector3.right);
+                F(Vector3.right, Vector3.forward, Vector3.up);
+                F(Vector3.left, Vector3.up, Vector3.forward);
+                F(Vector3.forward, Vector3.up, Vector3.right);
+                F(Vector3.back, Vector3.right, Vector3.up);
+            }
+            public void Build(Transform parent, Material m, string name)
+            {
+                if (v.Count == 0) return;
+                var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+                mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = m;
             }
         }
 
@@ -347,20 +626,16 @@ namespace PocketPet
             {
                 float a = ss[i], b = ss[i + 1];
                 float ta = top(a), tb = top(b), ba = bottom(a), bb = bottom(b);
-                // Top (up).
                 Face(P(r, a, l0, ta), P(r, a, l1, ta), P(r, b, l1, tb), P(r, b, l0, tb), new Vector2(a, l0) / 2, new Vector2(a, l1) / 2, new Vector2(b, l1) / 2, new Vector2(b, l0) / 2);
                 if (topOnly) continue;
-                // Sides (sloping out at the bottom when spread).
                 float pa = sp(a), pb = sp(b);
                 Face(P(r, a, l1 + pa, ba), P(r, b, l1 + pb, bb), P(r, b, l1, tb), P(r, a, l1, ta), new Vector2(a, ba) / 2, new Vector2(b, bb) / 2, new Vector2(b, tb) / 2, new Vector2(a, ta) / 2);
                 Face(P(r, a, l0 - pa, ba), P(r, a, l0, ta), P(r, b, l0, tb), P(r, b, l0 - pb, bb), new Vector2(a, ba) / 2, new Vector2(a, ta) / 2, new Vector2(b, tb) / 2, new Vector2(b, bb) / 2);
-                // Bottom (down).
                 if (ba > 0.05f || bb > 0.05f)
                     Face(P(r, a, l0 - pa, ba), P(r, b, l0 - pb, bb), P(r, b, l1 + pb, bb), P(r, a, l1 + pa, ba), new Vector2(a, l0) / 2, new Vector2(b, l0) / 2, new Vector2(b, l1) / 2, new Vector2(a, l1) / 2);
             }
             if (!topOnly)
             {
-                // End caps.
                 foreach (var (s, sign) in new[] { (s0, -1), (s1, 1) })
                 {
                     float t = top(s), bo = bottom(s), q = sp(s);

@@ -426,7 +426,7 @@ namespace PocketPet
                 if (i == 0 && chips[i].bar != null)
                 {
                     bool doing = q[0].Step == Sim.Job.Phase.Do;
-                    chips[i].barBg.gameObject.SetActive(doing);
+                    chips[i].barBg.gameObject.SetActive(false);   // no progress bars: actions are instant or a quick few seconds
                     SetFill(chips[i].bar, q[0].Progress);
                 }
             }

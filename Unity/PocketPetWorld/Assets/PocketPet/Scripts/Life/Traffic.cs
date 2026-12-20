@@ -73,7 +73,7 @@ namespace PocketPet
             // Going straight is a bit more likely than turning.
             var d = DirOf(from, to);
             int si = options.FindIndex(l => Vector3.Dot(DirOf(to, l), d) > 0.9f);
-            if (si >= 0 && town.IsOverpass(town.Nodes[to])) return options[si];   // over (or under) an overpass: straight on
+            if (town.IsOverpass(town.Nodes[to])) return si >= 0 ? options[si] : from;   // over (or under) an overpass: straight on, or turn round where a street ends under it
             float r = rng != null ? (float)rng.NextDouble() : Random.value;
             if (si >= 0 && r < 0.45f) return options[si];
             int i = rng != null ? rng.Next(options.Count) : Random.Range(0, options.Count);
@@ -102,6 +102,7 @@ namespace PocketPet
             d.P0 = d.B;
             d.P2 = Exit(n, d2);
             if (Vector3.Dot(d.Dir, d2) > 0.9f) d.P1 = (d.P0 + d.P2) / 2;
+            else if (Vector3.Dot(d.Dir, d2) < -0.9f) d.P1 = (d.P0 + d.P2) / 2 + d.Dir * 6;      // a U-turn
             else d.P1 = d.P0 + d.Dir * Vector3.Dot(d.P2 - d.P0, d.Dir);
             d.Len = ((d.P1 - d.P0).magnitude + (d.P2 - d.P1).magnitude) * 0.85f + 0.1f;
         }

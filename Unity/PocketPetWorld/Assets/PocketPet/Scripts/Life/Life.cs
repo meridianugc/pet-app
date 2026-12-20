@@ -108,6 +108,7 @@ namespace PocketPet
             You.Driving = true;   // the thumbstick is always live on foot
             You.Started += OnStarted;
             You.Finished += j => { if (j.Thing == Mochi.Spot) Mochi.Release(); };
+            You.Finished += OnDoorFinished;
             SetSpeed(1);
 
             if (!Save.created && !Shooting) OpenCreator();
@@ -144,7 +145,7 @@ namespace PocketPet
             // The clock: at normal speed a game minute takes 30 real seconds, so the day barely moves
             // while you play. Fast forward runs it at 0.6 game minutes a second, double fast forward 6x that.
             // Whatever you're doing still moves along at the fast-forward pace, so tasks don't drag.
-            float perSecond = asleep ? 14f : ClockRates[Speed];
+            float perSecond = asleep ? 100f : ClockRates[Speed];   // a full night goes by in about five seconds
             float minutes = Time.deltaTime * perSecond;
             float doing = asleep ? minutes : Time.deltaTime * DoRates[Speed];
             if (Speed == 0) minutes = 0;
@@ -159,6 +160,7 @@ namespace PocketPet
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 0.5f, 0, 100);
             if (!InCar && !InBootCamp && !armyScript) You.Tick(doing, this);
             TownTick();
+            DoorsTick();
             WorkTick(minutes, minuteBefore);
             HustleTick(doing);   // stands, shops and gigs keep busy at the working pace
             PeopleTick(minutes);
@@ -267,13 +269,20 @@ namespace PocketPet
             Vector2 pos = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
             bool down = Input.touchCount > 0 ? Input.GetTouch(0).phase == TouchPhase.Began : Input.GetMouseButtonDown(0);
             bool up = Input.touchCount > 0 ? (Input.GetTouch(0).phase == TouchPhase.Ended) : Input.GetMouseButtonUp(0);
-            if (down) { downAt = pos; downOverUi = Hud.OverUi(pos) || (Hud.Walking && Input.touchCount > 0 && Input.GetTouch(0).fingerId == Hud.Stick.Finger); }
+            if (down) { downAt = pos; downTime = Time.unscaledTime; holdFired = false; downOverUi = Hud.OverUi(pos) || (Hud.Walking && Input.touchCount > 0 && Input.GetTouch(0).fingerId == Hud.Stick.Finger); }
             overUi = downOverUi || Hud.Busy;
             if (!Hud.Busy) Rig.HandleGestures(overUi);
-            if (up && !overUi && !InCar && Input.touchCount <= 1 && (pos - downAt).magnitude < Screen.dpi * 0.08f + 8) Tap(pos);
+            bool held = Input.touchCount > 0 ? Input.GetTouch(0).phase != TouchPhase.Ended && Input.GetTouch(0).phase != TouchPhase.Canceled : Input.GetMouseButton(0);
+            bool still = (pos - downAt).magnitude < Screen.dpi * 0.08f + 8;
+            // Press and hold a door or your car for everything else you can do with it.
+            if (held && !holdFired && !overUi && !InCar && Input.touchCount <= 1 && still && Time.unscaledTime - downTime > 0.45f) { holdFired = true; Tap(pos, true); }
+            if (up && !holdFired && !overUi && !InCar && Input.touchCount <= 1 && still) Tap(pos);
         }
 
-        void Tap(Vector2 screen)
+        float downTime;
+        bool holdFired;
+
+        void Tap(Vector2 screen, bool full = false)
         {
             var ray = Rig.Cam.ScreenPointToRay(screen);
             var hits = Physics.RaycastAll(ray, 400);
@@ -284,8 +293,10 @@ namespace PocketPet
                 var t = h.collider.GetComponentInParent<Thing>();
                 // Indoors, things on the other side of a wall (the next room over) can't be used from here.
                 if (t != null && Inside && !t.Dynamic && !You.Grid.InBounds(HouseGrid.ToCell(t.Stand))) continue;
+                if (t != null && !full && TryPrimary(t)) return;
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
+            if (full) return;
             var ground = new Plane(Vector3.up, Vector3.zero);
             if (ground.Raycast(ray, out float d))
             {
