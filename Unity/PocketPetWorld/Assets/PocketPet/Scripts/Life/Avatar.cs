@@ -293,6 +293,7 @@ namespace PocketPet
         {
             var animator = model.GetComponentInChildren<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
+            anim = animator; Limp = false;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var clips = Resources.LoadAll<AnimationClip>("Packs/People/" + name);
@@ -334,6 +335,20 @@ namespace PocketPet
         }
 
         void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+
+        Animator anim;
+        /// True while physics owns the bones (a ragdoll after a gunshot): no clips, no head turns.
+        public bool Limp { get; private set; }
+
+        /// Hands the skeleton to physics (true) or back to the clips (false).
+        public void SetLimp(bool on)
+        {
+            if (Limp == on) return;
+            Limp = on;
+            if (anim != null) anim.enabled = !on;
+            if (graph.IsValid()) { if (on) graph.Stop(); else graph.Play(); }
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>()) smr.updateWhenOffscreen = on;
+        }
 
         /// Plays a clip. Once-clips (sit, pick up, cheer) restart if loop is set.
         public void Play(string clip, bool restart = false, bool loop = false)
@@ -425,7 +440,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
-            if (head == null || Body == null) return;
+            if (head == null || Body == null || Limp) return;
             float dt = Time.deltaTime;
             bool upright = Body.localRotation == Quaternion.identity;
             bool calm = current == "idle" || current == "walk" || current == "walk_carry" || current == "run" || current == "sitdown" || current == "pickup";

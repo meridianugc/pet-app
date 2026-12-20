@@ -5,11 +5,11 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// Shooting, action-movie style. Hold Fire and you lock onto whoever is nearest the middle
+    /// Shooting, GTA style: blood, ragdoll falls, bodies stay down. Hold Fire and you lock onto whoever is nearest the middle
     /// of the screen; drag a second finger to swing the camera and pick someone else. Health
     /// and armor, cover behind buildings, ammo and reloads, Vipers who shoot back, and Maple
-    /// Police who come after you when shots ring out. Nobody bleeds: people who get hit fall
-    /// down dazed with stars over their heads, then get back up and leave.
+    /// Police who come after you when shots ring out. Hits bleed (Gore.cs): spray, wounds,
+    /// splatter and pools, and the people you drop fall as ragdolls and stay down.
     /// It all unlocks with the after-dark life (Vic's number).
     public partial class Life
     {
@@ -23,9 +23,18 @@ namespace PocketPet
             public bool GaveUp;              // walked off because you got away (not knocked out)
             public bool Down, Leaving, Fight, Frozen, Mission, Raid;   // Raid: a rival crew you rolled up on (Crew war)    // Fight: part of a turf shootout
             public GameObject Held, Stars;
+            public Vector3 HitAt, HitDir;    // where the last bullet hit them, and which way it was going
+            public float HitPower = 1;
             public Vector3 Pos => Body.transform.position;
             public bool Active => Body != null && !Down && !Leaving;
         }
+
+        // Where the last shot came from and how hard the gun hits, for blood spray and falls.
+        Vector3 lastShotFrom;
+        float lastShotPower = 1;
+        bool dying;
+        static float GorePower(Arms.Gun gun) => Mathf.Clamp(gun.Damage / 28f, 0.7f, 2.4f);
+        Vector3 ShotDir(Vector3 at) { var d = at - lastShotFrom; return d.sqrMagnitude < 1e-4f ? Vector3.forward : d.normalized; }
 
         readonly List<Foe> foes = new List<Foe>();
         bool gunOut, firing, rangeOn, wasOutside = true;
@@ -417,6 +426,7 @@ namespace PocketPet
         void Shot(Vector3 from, Vector3 to, Arms.Gun gun, bool mine)
         {
             int g = System.Array.IndexOf(Arms.Guns, gun);
+            lastShotFrom = from; lastShotPower = GorePower(gun);
             float dist = (from - You.transform.position).magnitude;
             PlayClip(Arms.Sound(Arms.ShotSound(g)), Mathf.Clamp01(1.1f - dist / 45f) * (mine ? 0.55f : 0.42f));
             // Muzzle flash: a quick glow and a burst of light.
@@ -507,16 +517,9 @@ namespace PocketPet
 
                 if (f.Down)
                 {
-                    if (f.Stars != null) f.Stars.transform.Rotate(0, 220 * dt, 0);
-                    if (!f.Frozen && Time.time - f.DownAt > 1.3f) { f.Frozen = true; f.Body.Freeze("death"); }
-                    if (Time.time - f.DownAt > 11 && !f.Leaving)
-                    {
-                        // Back on their feet, dazed, and out of here.
-                        f.Down = false; f.Leaving = true;
-                        if (f.Stars != null) Destroy(f.Stars);
-                        f.Body.Play("standup", true);
-                        f.DownAt = Time.time;
-                    }
+                    // Down for good. The body stays on the street until it cleans itself up.
+                    if (!f.Frozen && Time.time - f.DownAt > 1.3f) { f.Frozen = true; if (!f.Body.Limp) f.Body.Freeze("death"); }
+                    if (Time.time - f.DownAt > 75) { Remove(f); foes.RemoveAt(i); }
                     continue;
                 }
                 if (f.Leaving)
@@ -686,31 +689,41 @@ namespace PocketPet
 
         void HitFoe(Foe f, float dmg, Vector3 at)
         {
-            Spark(at, true);
+            var dir = ShotDir(at);
+            f.HitAt = at; f.HitDir = dir; f.HitPower = lastShotPower;
+            bool vest = f.Armor > dmg * 0.5f;
             Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.5f);
             if (f.Armor > 0) { float soak = Mathf.Min(f.Armor, dmg * 0.7f); f.Armor -= soak; dmg -= soak; }
             f.Hp -= dmg;
             f.Engaged = Time.time;
+            // Blood: a vest catches most of it (sparks off the plate), skin doesn't.
+            if (vest) { Spark(at, true); Gore.Hit(at, dir, f.Pos.y, lastShotPower * 0.45f); }
+            else { Gore.Hit(at, dir, f.Pos.y, lastShotPower); Gore.Wound(f.Body, at); }
             if (f.Team == 1 && Save.wanted < 2) { Save.wanted = 2; Toast("You shot at a cop. Now they're shooting back!", true); }
-            if (f.Hp > 0) { if (!f.Body.Current.StartsWith("run")) f.Body.Play("recievehit", true); return; }
+            if (f.Hp > 0) { Stagger(f.Body, dir, lastShotPower); if (!f.Body.Current.StartsWith("run")) f.Body.Play("recievehit", true); return; }
             KnockDown(f);
+        }
+
+        /// A hit knocks someone back a step before they catch themselves.
+        void Stagger(Avatar body, Vector3 dir, float power)
+        {
+            if (body == null) return;
+            var flat = Flat(dir).normalized * Mathf.Clamp(0.1f * power, 0.06f, 0.25f);
+            var to = body.transform.position + flat;
+            if (WalkableHere(to)) body.transform.position = to;
         }
 
         void KnockDown(Foe f)
         {
             f.Down = true; f.DownAt = Time.time;
+            if (f.HitDir == Vector3.zero) { f.HitAt = f.Pos + Vector3.up * 1.2f; f.HitDir = -f.Body.transform.forward; f.HitPower = 1.2f; }
+            // They drop where they're hit: a ragdoll fall pushed along the shot, then a pool spreads.
             f.Body.Play("death", true);
-            if (f.Held != null) { Destroy(f.Held); f.Held = null; }
-            // Cartoon stars over their head instead of anything gory.
-            f.Stars = new GameObject("Stars");
-            f.Stars.transform.SetParent(f.Body.transform, false);
-            f.Stars.transform.localPosition = new Vector3(0, 0.55f, 0);
-            for (int k = 0; k < 4; k++)
-            {
-                float a = k * Mathf.PI / 2;
-                Shapes.Ball(f.Stars.transform, new Vector3(Mathf.Cos(a) * 0.32f, Mathf.Sin(a * 2) * 0.04f, Mathf.Sin(a) * 0.32f), 0.11f, Shapes.Glow(Shapes.Hex("#FFD166")), "Star");
-            }
-            Burst(f.Pos + Vector3.up * 0.6f, Hud.Gold);
+            DropGun(f.Held, f.Pos);
+            f.Held = null;
+            Gore.Ragdoll(f.Body, f.HitAt, f.HitDir, f.HitPower);
+            Gore.Pool(f.Body, f.HitPower > 1.8f ? 1.25f : 1);
+            Gore.Corpse(f.Body);
             Sfx("impactGeneric_light_000", 0.6f);
             if (f.Team == 1) { Save.wanted = Mathf.Min(5, Save.wanted + 1); Toast("Officer down! Wanted level " + Save.wanted + ".", true); }
             else if (Save.wanted == 1 && Random.value < 0.5f) Save.wanted = 2;
@@ -723,9 +736,22 @@ namespace PocketPet
             if (f.Body != null) Destroy(f.Body.gameObject);
         }
 
+        /// The gun falls out of their hand onto the ground next to them.
+        static void DropGun(GameObject held, Vector3 at)
+        {
+            if (held == null) return;
+            held.transform.SetParent(null, true);
+            var p = held.transform.position; p.y = at.y + 0.04f;
+            p += new Vector3(Random.Range(-0.5f, 0.5f), 0, Random.Range(-0.5f, 0.5f));
+            held.transform.position = p;
+            held.transform.rotation = Quaternion.Euler(0, Random.Range(0f, 360f), 90);
+            Destroy(held, 60);
+        }
+
         void ClearFoes()
         {
-            foreach (var f in foes) Remove(f);
+            // The fallen stay where they fell for a while (they clean themselves up); the rest go.
+            foreach (var f in foes) { if (f.Down && f.Body != null && f.Body.Limp) { if (f.Held != null) Destroy(f.Held); continue; } Remove(f); }
             foes.Clear();
             lockFoe = null;
             gaveUpToast = false;
@@ -733,15 +759,40 @@ namespace PocketPet
 
         void Hurt(float dmg, Vector3 at)
         {
+            if (dying) return;
             lastHurtAt = Time.time;
+            bool vestHit = Save.armor > dmg * 0.5f;
             if (Save.armor > 0) { float soak = Mathf.Min(Save.armor, dmg * 0.7f); Save.armor -= soak; dmg -= soak; if (Save.armor <= 0.5f) { Save.armor = 0; Toast("Your vest is shot through.", true); } }
             Save.hp -= dmg;
             if (Shooting) Save.hp = Mathf.Max(Save.hp, 35);
             var c = hurt.color; c.a = Mathf.Min(0.42f, c.a + 0.22f); hurt.color = c;
-            Spark(at, true);
+            var dir = ShotDir(at);
+            if (vestHit) { Spark(at, true); Gore.Hit(at, dir, You.transform.position.y, lastShotPower * 0.4f); }
+            else
+            {
+                Gore.Hit(at, dir, You.transform.position.y, lastShotPower * 0.8f);
+                if (!InCar) Gore.Wound(You.Look, at);
+                Gore.ScreenHit(Hud.Root, Mathf.Clamp01(dmg / 25f));
+            }
             Sfx("impactSoft_medium_000", 0.6f);
             if (!You.Moving && You.Current == null) You.Look.Play("recievehit", true);
-            if (Save.hp <= 0) KnockedOut();
+            if (Save.hp <= 0)
+            {
+                if (InCar || Shooting) { KnockedOut(); return; }
+                // You go down in a heap first, then everything goes dark.
+                dying = true;
+                Gore.Ragdoll(You.Look, at, dir, lastShotPower);
+                Gore.Pool(You.Look, 0.8f);
+                StartCoroutine(GoDark());
+            }
+        }
+
+        System.Collections.IEnumerator GoDark()
+        {
+            yield return new WaitForSecondsRealtime(2.2f);
+            Gore.GetUp(You.Look, false);
+            dying = false;
+            KnockedOut();
         }
 
         // ---------- Turf shootouts ----------
@@ -881,6 +932,7 @@ namespace PocketPet
 
         void KnockedOut()
         {
+            Gore.Clean(You.Look);
             Save.knockouts++;
             Save.clinicVisits++;
             int bill = Mathf.Min(900, 350 + 50 * Save.clinicVisits);

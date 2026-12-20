@@ -173,6 +173,19 @@ namespace PocketPet.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.SetTexture("_BaseMap", SoftDot());
             });
+            Save("Blood", "Universal Render Pipeline/Particles/Unlit", m =>
+            {
+                // Alpha-blended droplets and mist (additive would glow, blood shouldn't).
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 0);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetTexture("_BaseMap", SoftDot());
+            });
         }
 
         static void Save(string name, string shaderName, Action<Material> configure)
