@@ -387,8 +387,8 @@ namespace PocketPet
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
-                float deck = Town.I.RawDeck(position.x, position.z, 1.5f);
-                if (deck > Walker.position.y + 2.5f && position.y > deck - 1.7f) position.y = Mathf.Max(Walker.position.y + 1.3f, deck - 1.7f);
+                float deck = Town.I.DeckAbove(position.x, position.z, Walker.position.y + 2.5f, 1.5f);
+                if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(Walker.position.y + 1.3f, deck - 1.7f);
             }
             float reach = 5.5f + sp * 0.4f;
             var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
