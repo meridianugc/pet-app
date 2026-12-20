@@ -227,6 +227,7 @@ namespace PocketPet
                         settleFrom = transform.position;
                         if (!string.IsNullOrEmpty(job.Act.Line)) life.Say(job.Act.Line);
                         Started?.Invoke(job);
+                        if (Instant(job.Act)) { DoNow(job, life); return; }
                     }
                     else MoveAlong();
                     break;
@@ -250,8 +251,9 @@ namespace PocketPet
                     break;
 
                 case Job.Phase.Do:
-                    job.Elapsed += minutes;
-                    life.Apply(job, minutes);
+                    float m = job.Act.Asleep ? minutes : minutes * Boost(job.Act);
+                    job.Elapsed += m;
+                    life.Apply(job, m);
                     if (Look.Current == "idle" && job.Act.Anim != "idle" && job.Act.Pose == Pose.Stand) Look.Play(job.Act.Anim, true, job.Act.Loop);
                     bool full = job.Act.UntilFull && job.Act.Main.HasValue && life.Save[job.Act.Main.Value] >= 99.5f;
                     bool timeUp = job.Act.UntilFull ? (full || job.Elapsed >= job.Act.Minutes * 1.6f) : job.Elapsed >= job.Act.Minutes;
@@ -285,6 +287,30 @@ namespace PocketPet
         }
 
         bool triedPath;
+
+        /// Quick things (getting in the car, going through a door, buying, paying, opening an app)
+        /// happen the moment you get there: no settling in, no progress bar.
+        public static bool Instant(Act a) => a != null && (a.App || a.Minutes <= 5) && a.Ask == null && a.Pose == Pose.Stand && !a.Asleep && !a.UntilFull;
+
+        /// Longer things still play out on screen so you see your sim do them, but only for a
+        /// second or three; the whole action's worth of needs, skill and pay lands in that time.
+        public static float Boost(Act a)
+        {
+            if (a == null || a.Minutes <= 0) return 1;
+            float secs = Mathf.Clamp(0.9f + a.Minutes / 45f, 1.2f, 3.5f);
+            return Mathf.Max(1, a.Minutes / (secs * 0.6f));
+        }
+
+        void DoNow(Job job, Life life)
+        {
+            if (job.Act.Anim != "idle" && Look != null) Look.Play(job.Act.Anim, true, false);
+            if (job.Act.Sound != null) Life.Sfx(job.Act.Sound, 0.6f);
+            Queue.Remove(job);
+            job.Step = Job.Phase.Leave;
+            life.Complete(job);
+            Finished?.Invoke(job);
+            if (job.Act.ThenThing != null && job.Act.Minutes > 0) life.Chain(job.Act.ThenThing, job.Act.ThenAct);
+        }
 
         Vector3 SeatSpot(Job job)
         {
