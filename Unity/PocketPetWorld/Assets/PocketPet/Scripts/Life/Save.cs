@@ -88,6 +88,10 @@ namespace PocketPet
         public int duneRentDay = -1, duneJumps;   // Sandline Dunes: the day you rented, jumps over a second
         public float duneBestAir;
         public bool dunesOwned;
+        // Palm Shores: surfing, the pier, fishing, the marina.
+        public bool surfBoard, fishRod, boatOwned;
+        public int surfBest, surfSessions, surfContestDay = -1, wheelRides, coasterRides, plush, fishCaught, fishCooler, boatRentDay = -1;
+        public float fishBestKg;
         public int dunesPaidDay = -1, dunesLast, dunesTotal;
         public int dealSales, busts;
         public int[] dealStock = new int[9];

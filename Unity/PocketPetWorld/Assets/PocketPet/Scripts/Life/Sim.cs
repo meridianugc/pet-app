@@ -397,6 +397,12 @@ namespace PocketPet
         float StickSpeed(float push)
         {
             if (push <= 0.001f) return 0;
+            float water = Swim != null && Swim.Swimming ? 0.5f : Swim != null && Swim.Depth > 0.3f ? 0.75f : 1f;
+            return StickSpeedDry(push) * water;
+        }
+
+        float StickSpeedDry(float push)
+        {
             // Run on: a real sprint, clearly faster than anything the stick does alone.
             if (Run) return Mathf.Lerp(4.6f, 6.2f, Mathf.Clamp01(push / Joystick.RunPush));
             if (push >= Joystick.RunPush) return Mathf.Lerp(2.7f, 3.3f, Mathf.InverseLerp(Joystick.RunPush, 1f, push));
@@ -462,7 +468,7 @@ namespace PocketPet
             else if (path.Count > 0)
             {
                 velocity = Vector3.zero;
-                float top = Run ? 5.2f : 1.7f;
+                float top = (Run ? 5.2f : 1.7f) * (Swim != null && Swim.Swimming ? 0.5f : 1f);
                 var target = path[0];
                 var d = target - transform.position; d.y = 0;
                 // Ease into a walk and slow down for the last stretch, like a person arriving.
@@ -490,7 +496,14 @@ namespace PocketPet
             bool walking = stillFor < 0.12f && moveSpeed > 0.15f;
             string carry = Current != null && Current.Act.Prop == "plate" ? "walk_carry" : null;
             bool running = moveSpeed > 2.6f;
-            if (!Sitting && !Lying)
+            bool swimming = Swim != null && Swim.Swimming;
+            if (swimming && !Sitting && !Lying)
+            {
+                // Front crawl when moving, a slow tread when still.
+                Look.Play("run", false, true);
+                Look.SetRate(walking ? 0.6f : 0.28f);
+            }
+            else if (!Sitting && !Lying)
             {
                 if (walking)
                 {
@@ -503,11 +516,13 @@ namespace PocketPet
             if (walking)
             {
                 stepClock += dt * (running ? 3.2f : 1.9f) * Mathf.Clamp(moveSpeed / (running ? 3.6f : 1.7f), 0.6f, 1.25f);
-                if (stepClock > 1) { stepClock = 0; Footstep(); }
+                if (stepClock > 1) { stepClock = 0; if (Swim == null || Swim.Depth < 0.05f) Footstep(); }
             }
         }
 
         public bool Run;
+        /// Set by Palm Shores: wading and swimming at Main Beach.
+        public SwimFeet Swim;
         /// While a gun is out and locked on, you face the target and strafe instead of turning to walk.
         public float? AimYaw;
         float stillFor = 1;

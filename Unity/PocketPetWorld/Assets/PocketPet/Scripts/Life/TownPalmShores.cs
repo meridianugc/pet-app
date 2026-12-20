@@ -55,6 +55,7 @@ namespace PocketPet
             CoastCliffs();
             Pier();
             Harbor();
+            BeachFun();
 
             var xs = PalmAves;
             var zs = new[] { ShoreZ, SunsetZ, PalmN };
@@ -99,10 +100,20 @@ namespace PocketPet
             Shapes.Box(root, V((CliffEast + RiverW) / 2, OceanY + 0.03f, SandEdge - 3), V(RiverW - CliffEast, 0.02f, 1.4f), foam, "Surf foam");
             Shapes.Box(root, V((CliffEast + RiverW) / 2, OceanY + 0.03f, SandEdge - 11), V(RiverW - CliffEast, 0.02f, 0.6f), foam, "Surf foam");
             // You can't walk or drive into the sea (the pier and the docks are the way out).
-            Solids.Add(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, PierX - PierHalf - 0.2f, SandEdge + 0.5f));
-            Solids.Add(Rect.MinMaxRect(PierX + PierHalf + 0.2f, SandEdge - 900, HarborWest, SandEdge + 0.5f));
-            Solids.Add(Rect.MinMaxRect(PierX - PierHalf - 0.2f, SandEdge - 900, PierX + PierHalf + 0.2f, PierEnd - 0.3f));
-            Solids.Add(Rect.MinMaxRect(HarborWest, SandEdge - 900, World.xMax + 300, -680));
+            // Main Beach is open for swimming out to the buoy line (Town.SwimOut); cars stay out.
+            // The end of Sunset Pier is open to walk around (rides, fishing).
+            float ew = PierEndHalf + 0.3f;
+            Solids.Add(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, SwimArea.xMin, SandEdge + 0.5f));
+            Solids.Add(Rect.MinMaxRect(SwimArea.xMin, SandEdge - 900, PierX - ew, SwimOut));
+            Solids.Add(Rect.MinMaxRect(PierX - ew, PierEnd, PierX - PierHalf - 0.2f, SwimOut));
+            Solids.Add(Rect.MinMaxRect(PierX + PierHalf + 0.2f, PierEnd, PierX + ew, SwimOut));
+            Solids.Add(Rect.MinMaxRect(PierX + ew, SandEdge - 900, HarborWest, SwimOut));
+            Solids.Add(Rect.MinMaxRect(PierX - ew, SandEdge - 900, PierX + ew, PierEnd - PierEndDepth - 0.3f));
+            CarOnly.Add(SwimArea);
+            // The harbor water, with the marina dock (the first one) open to walk out on.
+            Solids.Add(Rect.MinMaxRect(HarborWest, SandEdge - 900, MarinaDockX - 1.5f, -680));
+            Solids.Add(Rect.MinMaxRect(MarinaDockX + 1.5f, SandEdge - 900, World.xMax + 300, -680));
+            Solids.Add(Rect.MinMaxRect(MarinaDockX - 1.5f, SandEdge - 900, MarinaDockX + 1.5f, MarinaDockEnd));
         }
 
         void Beach()
@@ -284,7 +295,7 @@ namespace PocketPet
                 Shapes.Box(g, V(x, 2.75f, z), V(2.6f, 0.3f, 3.8f), Shapes.Mat(Shapes.Hex(booths[i % booths.Length]), 0.3f), "Booth awning");
                 Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f));
             }
-            // The Ferris wheel at the end of the pier (the rides open in the next build).
+            // The Ferris wheel at the end of the pier.
             float wx = PierX + 12, wz = PierEnd - 22, r = 14;
             foreach (int side in new[] { -1, 1 })
             {
@@ -302,8 +313,18 @@ namespace PocketPet
                 float a0 = i * Mathf.PI * 2 / spokes, a1 = (i + 1) * Mathf.PI * 2 / spokes;
                 var p0 = V(Mathf.Cos(a0) * r, Mathf.Sin(a0) * r, 0); var p1 = V(Mathf.Cos(a1) * r, Mathf.Sin(a1) * r, 0);
                 foreach (var dz in new[] { -1.2f, 1.2f }) { SegLocal(wheel, p0 + V(0, 0, dz), p1 + V(0, 0, dz), 0.35f, rim); SegLocal(wheel, V(0, 0, dz), p0 + V(0, 0, dz), 0.12f, rim); }
-                var car = Shapes.Box(wheel, p0 + V(0, -1.0f, 0), V(1.4f, 1.4f, 1.6f), Shapes.Mat(Shapes.Hex(booths[i % booths.Length]), 0.4f), "Gondola");
-                car.transform.localPosition = p0 + V(0, -1.0f, 0);
+                // Each gondola hangs from its pivot on the rim and stays level as the wheel turns.
+                var hang = new GameObject("Gondola " + i).transform;
+                hang.SetParent(wheel, false);
+                hang.localPosition = p0;
+                var gm = Shapes.Mat(Shapes.Hex(booths[i % booths.Length]), 0.4f);
+                Shapes.Box(hang, V(0, -1.55f, 0), V(1.5f, 0.12f, 1.6f), gm, "Gondola floor").transform.localPosition = V(0, -1.55f, 0);
+                Shapes.Box(hang, V(0, -1.2f, 0.75f), V(1.5f, 0.7f, 0.08f), gm, "Gondola side").transform.localPosition = V(0, -1.2f, 0.75f);
+                Shapes.Box(hang, V(0, -1.2f, -0.75f), V(1.5f, 0.7f, 0.08f), gm, "Gondola side").transform.localPosition = V(0, -1.2f, -0.75f);
+                Shapes.Box(hang, V(0, -0.05f, 0), V(1.6f, 0.12f, 1.7f), gm, "Gondola roof").transform.localPosition = V(0, -0.05f, 0);
+                foreach (var dx in new[] { -0.7f, 0.7f }) Shapes.Box(hang, V(dx, -0.8f, 0), V(0.06f, 1.5f, 0.06f), Stucco, "Gondola post").transform.localPosition = V(dx, -0.8f, 0);
+                Shapes.Box(hang, V(0, -1.3f, 0), V(1.2f, 0.25f, 0.5f), Stucco, "Gondola bench").transform.localPosition = V(0, -1.3f, 0);
+                gondolas.Add(hang);
             }
             Shapes.Cylinder(wheel, V(0, 0, 0), V(0.8f, 1.6f, 0.8f), Pole, "Hub").transform.localRotation = Quaternion.Euler(90, 0, 0);
             for (int i = 0; i < spokes; i++)
@@ -311,18 +332,7 @@ namespace PocketPet
                 float a = i * Mathf.PI * 2 / spokes;
                 Shapes.Ball(wheel, V(Mathf.Cos(a) * (r + 0.3f), Mathf.Sin(a) * (r + 0.3f), -1.3f), 0.3f, Shapes.Glow(Shapes.Hex(booths[i % booths.Length])), "Bulb");
             }
-            // A coaster silhouette next to it.
-            var track = Shapes.Mat(Shapes.Hex("#E2463F"), 0.4f);
-            Vector3 prev = V(PierX - 20, 1, PierEnd - 6);
-            for (int i = 1; i <= 40; i++)
-            {
-                float t = i / 40f;
-                var p = V(PierX - 20 + Mathf.Sin(t * Mathf.PI * 2) * 3, 1 + Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3)) * 12 * (1 - t * 0.4f), PierEnd - 6 - t * 30);
-                Seg(g, prev, p, 0.45f, track, "Coaster track");
-                if (i % 3 == 0) Seg(g, V(p.x, 0, p.z), p, 0.18f, Stucco, "Coaster post");
-                prev = p;
-            }
-            Solids.Add(Rect.MinMaxRect(PierX - 24, PierEnd - 38, PierX - 15, PierEnd - 4));
+            Coaster(g);
         }
 
         void SegLocal(Transform parent, Vector3 a, Vector3 b, float thick, Material m)
@@ -348,11 +358,12 @@ namespace PocketPet
                 foreach (var side in new[] { -1, 1 })
                     for (float z = -688; z > -756; z -= 14)
                     {
-                        if (rng.NextDouble() < 0.3) continue;
+                        if (rng.NextDouble() < 0.3 || Mathf.Abs(x - MarinaDockX) < 1) continue;
                         float len = 8 + (float)rng.NextDouble() * 6;
                         var hullM = Shapes.Mat(Shapes.Hex(hulls[rng.Next(hulls.Length)]), 0.4f);
                         var bx = x + side * 5.5f;
                         Shapes.Box(root, V(bx, OceanY + 0.5f, z), V(3, 1.2f, len), hullM, "Hull");
+                        Moored.Add(new Rect(bx - 2.2f, z - len / 2 - 0.8f, 4.4f, len + 1.6f));
                         Shapes.Box(root, V(bx, OceanY + 1.5f, z + 0.5f), V(2.2f, 1.0f, len * 0.45f), Stucco, "Cabin");
                         if (rng.NextDouble() < 0.5) Shapes.Cylinder(root, V(bx, OceanY + 6, z - 0.5f), V(0.08f, 5, 0.08f), Stucco, "Mast");
                     }
@@ -582,7 +593,12 @@ namespace PocketPet
 
         void TickPalm()
         {
-            if (wheel != null) wheel.Rotate(0, 0, 4 * Time.deltaTime, Space.Self);
+            if (wheel != null)
+            {
+                wheel.Rotate(0, 0, WheelSpeed * Time.deltaTime, Space.Self);
+                foreach (var gd in gondolas) gd.rotation = Quaternion.identity;
+            }
+            TickWaves();
         }
 
         public string PalmDistrict(Vector3 p)

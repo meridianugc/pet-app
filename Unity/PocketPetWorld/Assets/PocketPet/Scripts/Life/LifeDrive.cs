@@ -28,6 +28,7 @@ namespace PocketPet
             PocketPet.Town.AlertText = () => Save.wanted <= 0 ? null : Save.wanted >= 3 ? "POLICE ACTIVITY\nROADBLOCKS AHEAD" : "WANTED VEHICLE\nREPORT SIGHTINGS";
             Car.Solids.Clear();
             Car.Solids.AddRange(Town.Solids);
+            Car.Solids.AddRange(Town.CarOnly);
             // Our house, yard, the side neighbors and the trees out front.
             Car.Solids.Add(new Rect(-0.6f, -0.6f, 15.2f, 18.4f));
             Car.Solids.Add(new Rect(-13f, 0.5f, 7f, 7f));
@@ -221,6 +222,7 @@ namespace PocketPet
             var t = MyCar.transform;
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
+            if (boating) door = BoatLanding();
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
             var outDir = door - t.position; outDir.y = 0; outDir = outDir.sqrMagnitude > 0.01f ? outDir.normalized : t.right;
@@ -238,6 +240,7 @@ namespace PocketPet
             Dash.Show(false);
             Dash.SetAction(null, null);
             RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             if (superOut) { AfterExitSuper(); Sfx("ui_close_002", 0.5f); return; }
             SaveCar();
@@ -254,7 +257,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut) return;
+            if (MyCar == null || riding || superOut || boating) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;
