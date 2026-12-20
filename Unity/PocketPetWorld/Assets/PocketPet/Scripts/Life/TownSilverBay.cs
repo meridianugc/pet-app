@@ -97,7 +97,7 @@ namespace PocketPet
         void SilverBay()
         {
             var lawn = Look.Lawn(0.35f);
-            Look.Ground(root, Rect.MinMaxRect(RiverE, World.yMin, World.xMax, World.yMax), -0.012f, lawn, "Bay lawn");
+            Look.Ground(root, Rect.MinMaxRect(RiverE, CoastZ - 6, World.xMax, World.yMax), -0.012f, lawn, "Bay lawn");
             River();
             BayBridge();
             TunnelBridge();
@@ -345,28 +345,30 @@ namespace PocketPet
         {
             var water = Shapes.Mat(Shapes.Hex("#3E86B5"), 0.92f);
             var deep = Shapes.Mat(Shapes.Hex("#2B5F84"), 0.2f);
-            Look.Ground(root, Rect.MinMaxRect(RiverW, World.yMin - 140, RiverE, World.yMax + 140), RiverY, water, "River");
-            Look.Ground(root, Rect.MinMaxRect(RiverW, World.yMin - 140, RiverE, World.yMax + 140), RiverY - 1.2f, deep, "River bed");
-            Map.Add((Rect.MinMaxRect(RiverW, World.yMin, RiverE, World.yMax), MapWater, 2));
+            Look.Ground(root, Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax + 140), RiverY, water, "River");
+            Look.Ground(root, Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax + 140), RiverY - 1.2f, deep, "River bed");
+            Map.Add((Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax), MapWater, 2));
             var wall = Shapes.Mat(Shapes.Hex("#B7B0A2"), 0.15f);
             var cap = Shapes.Mat(Shapes.Hex("#D9D4CA"), 0.2f);
             foreach (var x in new[] { RiverW, RiverE })
             {
-                float len = World.height + 280;
-                Shapes.Box(root, V(x, (RiverY - 1.4f) / 2, World.center.y), V(0.8f, -RiverY + 1.4f, len), wall, "River wall");
-                Shapes.Box(root, V(x, 0.08f, World.center.y), V(1.1f, 0.16f, len), cap, "River wall cap");
+                float len = World.yMax + 140 - SandEdge, mid = (World.yMax + 140 + SandEdge) / 2;
+                Shapes.Box(root, V(x, (RiverY - 1.4f) / 2, mid), V(0.8f, -RiverY + 1.4f, len), wall, "River wall");
+                Shapes.Box(root, V(x, 0.08f, mid), V(1.1f, 0.16f, len), cap, "River wall cap");
                 // A railing along the riverwalk.
                 float rx = x + (x == RiverW ? -0.3f : 0.3f);
-                Shapes.Box(root, V(rx, 1.0f, World.center.y), V(0.07f, 0.07f, len), Pole, "Rail");
-                for (float z = World.yMin + 2; z < World.yMax; z += 3)
+                Shapes.Box(root, V(rx, 1.0f, mid), V(0.07f, 0.07f, len), Pole, "Rail");
+                for (float z = SandEdge + 2; z < World.yMax; z += 3)
                 {
-                    if (Mathf.Abs(z - BridgeZ) < 9 || Mathf.Abs(z - TunnelZ) < 8) continue;
+                    if (Mathf.Abs(z - BridgeZ) < 9 || Mathf.Abs(z - TunnelZ) < 8 || Mathf.Abs(z - CoastZ) < 8) continue;
                     Shapes.Box(root, V(rx, 0.5f, z), V(0.06f, 1.0f, 0.06f), Pole, "Rail post");
                 }
             }
             // The water itself can't be walked or driven on, except over the bridges.
             float bh = 6 + Sidewalk + 0.3f, th = 5 + Sidewalk + 0.3f;
-            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, World.yMin, RiverE + 0.5f, BridgeZ - bh));
+            float ch = 4.5f + Sidewalk + 0.3f;
+            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, SandEdge - 900, RiverE + 0.5f, CoastZ - ch));
+            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, CoastZ + ch, RiverE + 0.5f, BridgeZ - bh));
             Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, BridgeZ + bh, RiverE + 0.5f, TunnelZ - th));
             Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, TunnelZ + th, RiverE + 0.5f, World.yMax));
             // Piers and cranes of the port on the east bank, south of the bridge.
