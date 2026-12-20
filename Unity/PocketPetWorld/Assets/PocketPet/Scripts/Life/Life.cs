@@ -89,6 +89,7 @@ namespace PocketPet
             SetUpPolice();
             SetUpClub();
             SetUpLounge();
+            SetUpCeo();
             SetUpDunes();
             SetUpCoop();
             SetUpCottage();
@@ -218,6 +219,7 @@ namespace PocketPet
             PeopleNewDay();
             CarsNewDay();
             RealtyNewDay();
+            CeoNewDay();
         }
 
         // ---------- Day and night ----------
@@ -685,7 +687,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "bay";
 
         IEnumerator Shots()
         {
@@ -723,6 +725,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "bay") { yield return BayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "cottage") { yield return CottageShots((n, w) => Snap(n, w)); yield return BowlShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "map") { yield return MapShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -856,6 +859,7 @@ namespace PocketPet
             yield return LoungeShots((n, w) => Snap(n, w));
             yield return TowerShots((n, w) => Snap(n, w));
             yield return SniperShots((n, w) => Snap(n, w));
+            yield return BayShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }

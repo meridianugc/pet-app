@@ -44,7 +44,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-490, -405, 1245, 905);
+        public Rect GasZone, Lot, World = new Rect(-490, -405, 2060, 905);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -80,7 +80,7 @@ namespace PocketPet
         void Lay()
         {
             // Grass under the whole town (the home lawn sits on top of it).
-            Look.GroundHole(root, World, Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            Look.GroundHole(root, Rect.MinMaxRect(World.xMin, World.yMin, RiverW, World.yMax), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
@@ -100,6 +100,7 @@ namespace PocketPet
             DuneRoads();
             CottageRoads();
             ServiceRoads();
+            SilverBayRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -137,6 +138,7 @@ namespace PocketPet
             HighwayExtras();
             DuneLand();
             CottageLand();
+            SilverBay();
             Lamps();
         }
 
@@ -256,6 +258,7 @@ namespace PocketPet
         void Update()
         {
             TickBoards();
+            TickTunnel();
             if (redOn == null)
             {
                 redOn = Shapes.Glow(Shapes.Hex("#FF3B30")); yellowOn = Shapes.Glow(Shapes.Hex("#FFC233")); greenOn = Shapes.Glow(Shapes.Hex("#34E27A"));
@@ -712,6 +715,7 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
+            if (p.x > LoopE + 12) return BayDistrict(p);
             if (OnHighway(p) && p.z > LoopN + 20) return "I-5";
             if (SkyArea.Contains(new Vector2(p.x, p.z))) return "Skyline Downtown";
             if (p.z > LoopN + 10) return "Northside";

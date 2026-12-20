@@ -161,6 +161,8 @@ namespace PocketPet
 
         // Real estate: Halden Tower, The Vantage and the Service Row shops.
         public RealtySave realty = new RealtySave();
+        // Silver Bay businesses run from the CEO Desk.
+        public EmpireSave empire = new EmpireSave();
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -190,6 +192,8 @@ namespace PocketPet
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
+                        if (s.empire == null) s.empire = new EmpireSave();
+                        s.empire.Fix();
                         return s;
                     }
                 }

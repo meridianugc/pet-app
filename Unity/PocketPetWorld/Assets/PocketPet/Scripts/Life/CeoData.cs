@@ -1,0 +1,316 @@
+using System;
+using System.Collections.Generic;
+
+namespace PocketPet
+{
+    /// One worker at one of your businesses.
+    [Serializable]
+    public class BizWorker
+    {
+        public string name;
+        public int role;                 // index into the business's roles
+        public int skill, speed, charm, honesty;   // 1-10 (honesty only shows after a background check)
+        public int morale = 70;          // 0-100
+        public int wage;                 // per day
+        public int ask;                  // what they wanted when hired
+        public bool manager, checkedOut;
+        public int days;                 // days on the job
+        public int model;                // look seed
+    }
+
+    /// A loan on Maple Trust Bank's books.
+    [Serializable]
+    public class BankLoan
+    {
+        public string who, why;
+        public int amount, rate, days, risk;
+        public bool quiet;               // a street loan; your crew collects
+    }
+
+    /// A shipping contract at Brightline, or a city job at Keystone.
+    [Serializable]
+    public class BizJob
+    {
+        public string client, what;
+        public int pay, cost, days, trucks, win, margin;
+        public bool late;
+    }
+
+    /// A player on the Hawks.
+    [Serializable]
+    public class HawksPlayer
+    {
+        public string name, pos;
+        public int rating, salary, age;
+    }
+
+    /// Everything about one business you own.
+    [Serializable]
+    public class BizState
+    {
+        public string id;
+        public int bought;               // day bought
+        public float stars = 3.2f;       // reputation, 0-5
+        public int[] prices = new int[0];   // percent of the fair price, per item
+        public int supplier = 1;         // 0 budget, 1 standard, 2 premium
+        public int ads;                  // 0 none, 1 flyers, 2 social, 3 TV and billboards
+        public int wash = 1;             // 0 off, 1 safe, 2 max
+        public List<BizWorker> staff = new List<BizWorker>();
+        public int upgrades;             // bit per upgrade
+        public int locations = 1;
+        public float rival = 0.5f;       // the rival's strength, 0-1
+        public int rivalHit = -1, rivalMove = -1;     // day of your last hit on them / their last move
+        public string rivalNews = "";
+        public int lastRev, lastProfit, lastCustomers, lastWashed, lastLost, total, week, weekRev;
+        public int visit;                // last day you were there or ran the desk
+        public int evt = -1, evtDay = -1;   // pending event
+        public int boost, boostDays;     // temporary demand change (percent, days left)
+        public int report = -1;          // pending weekly decision
+        public int bonus;                // today's extra (shifts you worked)
+        public List<float> history = new List<float>();   // profit per day, last 14
+        // Flagship numbers.
+        public int capital, savings = 2, loanRate = 12, trucks = 1, fuel = 400, compartments;
+        public List<BankLoan> loans = new List<BankLoan>();
+        public List<BizJob> jobs = new List<BizJob>();
+        public List<BizJob> offers = new List<BizJob>();
+        public int offersDay = -1, done;
+        public float users, bugs, hype, arpu = 1, rating = 3;
+        public int equity = 100, round, valuation, ipo, sprintDay = -1, blackhat;
+        public List<HawksPlayer> roster = new List<HawksPlayer>();
+        public List<HawksPlayer> agents = new List<HawksPlayer>();
+        public int wins, losses, games, season = 1, coach = 60, ticket = 45, titles, lastGame = -1;
+        public string lastScore = "";
+        public int franchises;
+    }
+
+    [Serializable]
+    public class EmpireSave
+    {
+        public List<BizState> owned = new List<BizState>();
+        public int paidDay = -1, total, lastTotal, lastWashed;
+        public int applicantsDay = -1;
+        public List<BizWorker> applicants = new List<BizWorker>();
+        public string applicantsFor = "";
+        public List<BankLoan> loanApps = new List<BankLoan>();
+        public int loanAppsDay = -1;
+
+        public void Fix()
+        {
+            if (owned == null) owned = new List<BizState>();
+            if (applicants == null) applicants = new List<BizWorker>();
+            if (loanApps == null) loanApps = new List<BankLoan>();
+            foreach (var b in owned)
+            {
+                if (b.staff == null) b.staff = new List<BizWorker>();
+                if (b.prices == null) b.prices = new int[0];
+                if (b.loans == null) b.loans = new List<BankLoan>();
+                if (b.jobs == null) b.jobs = new List<BizJob>();
+                if (b.offers == null) b.offers = new List<BizJob>();
+                if (b.roster == null) b.roster = new List<HawksPlayer>();
+                if (b.agents == null) b.agents = new List<HawksPlayer>();
+                if (b.history == null) b.history = new List<float>();
+                if (b.rivalNews == null) b.rivalNews = "";
+                if (b.lastScore == null) b.lastScore = "";
+            }
+        }
+
+        public BizState Get(string id) => owned.Find(b => b.id == id);
+    }
+
+    /// What a business is: price, what it sells, who works there and who it's up against.
+    public class BizDef
+    {
+        public string Id, Name, Kind, Room, Rival, Boss, Pitch, Shift, ShiftMove;
+        public int Tier;                 // 0 flagship, 1 mid-size, 2 cozy
+        public int Price, Base, Clean, Upkeep, PerStaff, StartStaff;
+        public (string name, int price, float cost)[] Items;
+        public string[] Roles;
+        public (string name, int cost, string what)[] Ups;
+        public int MaxLocations = 1, LocationCost;
+        public string Special;           // the flagship tab
+    }
+
+    public static class Ceo
+    {
+        public static readonly BizDef[] Defs =
+        {
+            // ---------- The 6 flagships ----------
+            new BizDef { Id = "bank", Name = "Maple Trust Bank", Kind = "Bank", Room = "bank", Tier = 0, Price = 650000, Base = 240, Clean = 12000, Upkeep = 1800, PerStaff = 45, StartStaff = 5,
+                Items = new[] { ("Checking accounts", 14, 2f), ("Wire transfers", 35, 6f), ("Safe deposit boxes", 25, 3f), ("ATM fees", 4, 0.6f) },
+                Roles = new[] { "Teller", "Loan officer", "Security guard", "Branch manager" }, Rival = "Northline Bank", Boss = "Eleanor Vance",
+                Pitch = "A small downtown bank with a vault, four tellers and a loan desk. Set the rates, approve loans and grow it into the city's biggest lender.",
+                Shift = "Work the teller window", ShiftMove = "Count", Special = "Loans",
+                Ups = new[] { ("New vault door", 60000, "Cuts robbery odds in half"), ("Mobile banking app", 90000, "+20% customers"), ("Private banking floor", 150000, "Cleans up to $50,000 a day when you run the after-dark life") } },
+            new BizDef { Id = "logistics", Name = "Brightline Logistics", Kind = "Trucking", Room = "office", Tier = 0, Price = 250000, Base = 26, Clean = 6000, Upkeep = 700, PerStaff = 10, StartStaff = 3,
+                Items = new[] { ("Local deliveries", 95, 30f), ("Freight runs", 420, 160f), ("Rush jobs", 260, 80f) },
+                Roles = new[] { "Driver", "Dispatcher", "Mechanic", "Operations manager" }, Rival = "Redline Freight", Boss = "Tony Brix",
+                Pitch = "One box truck and a dispatch office at the Port. Win shipping contracts, hire drivers, buy trucks and run the highways.",
+                Shift = "Drive a delivery run", ShiftMove = "Carry", Special = "Contracts",
+                Ups = new[] { ("GPS fleet tracking", 40000, "Fewer late deliveries"), ("Truck wash and shop", 60000, "Fewer breakdowns, +10% contract pay"), ("Hidden compartments", 30000, "Every truck can move a load for the after-dark life") } },
+            new BizDef { Id = "lumen", Name = "Lumen Labs", Kind = "Tech startup", Room = "office", Tier = 0, Price = 120000, Base = 0, Clean = 8000, Upkeep = 600, PerStaff = 1, StartStaff = 3,
+                Items = new (string, int, float)[0],
+                Roles = new[] { "Engineer", "Designer", "Marketer", "CTO" }, Rival = "Copycat Apps Inc.", Boss = "Priya Nair",
+                Pitch = "A garage startup with one half-built app. Run sprints, pitch investors, survive launch day and take it all the way to an IPO.",
+                Shift = "Code all night", ShiftMove = "Type", Special = "Product",
+                Ups = new[] { ("Cloud servers", 50000, "Launch days don't crash"), ("Designer office", 70000, "+0.5 app rating"), ("The black-hat floor", 80000, "Hacks for the after-dark life: wipe records, steal code") } },
+            new BizDef { Id = "hawks", Name = "Maple City Hawks", Kind = "Pro basketball team", Room = "arena", Tier = 0, Price = 1500000, Base = 0, Clean = 30000, Upkeep = 4000, PerStaff = 1, StartStaff = 2,
+                Items = new[] { ("Tickets", 45, 6f), ("Concessions", 14, 5f), ("Jerseys", 90, 30f) },
+                Roles = new[] { "Scout", "Trainer", "Ticket rep", "General manager" }, Rival = "Bayport Storm", Boss = "Coach Dale Rivers",
+                Pitch = "A losing team in a big arena. Draft, sign and trade players, set ticket prices, fill the seats and win a championship.",
+                Shift = "Run the owner's box", ShiftMove = "Talk", Special = "Season",
+                Ups = new[] { ("New scoreboard", 120000, "+10% attendance"), ("Training center", 200000, "+3 to every player's rating"), ("Luxury suites", 300000, "+$6,000 every game night") } },
+            new BizDef { Id = "bolt", Name = "Bolt Burger", Kind = "Burger chain", Room = "food", Tier = 0, Price = 90000, Base = 230, Clean = 4000, Upkeep = 380, PerStaff = 70, StartStaff = 4,
+                Items = new[] { ("Bolt Burger", 7, 2.2f), ("Double Bolt", 10, 3.4f), ("Fries", 3, 0.7f), ("Shakes", 5, 1.3f), ("Combo meal", 12, 4.1f) },
+                Roles = new[] { "Line cook", "Cashier", "Drive-thru", "Shift manager" }, Rival = "Crown Chicken", Boss = "Marisol Diaz",
+                Pitch = "One run-down burger shop with a drive-thru. Build the menu, speed up the line, beat Crown Chicken and grow into a chain you can franchise.",
+                Shift = "Work the grill", ShiftMove = "Wipe", Special = "Franchise", MaxLocations = 4, LocationCost = 75000,
+                Ups = new[] { ("Second drive-thru lane", 30000, "+15% customers"), ("New fryers", 20000, "Faster kitchen, +10% capacity"), ("Late-night menu", 25000, "+20% after the clubs close") } },
+            new BizDef { Id = "keystone", Name = "Keystone Construction", Kind = "Construction", Room = "office", Tier = 0, Price = 300000, Base = 3, Clean = 9000, Upkeep = 900, PerStaff = 1, StartStaff = 4,
+                Items = new[] { ("Home repairs", 1800, 900f), ("Remodels", 6500, 3800f) },
+                Roles = new[] { "Laborer", "Operator", "Foreman", "Project manager" }, Rival = "Granite Build Co.", Boss = "Hank Morrow",
+                Pitch = "A builder with a yard, a crane and a few crews. Bid on city jobs, run crews and equipment, and build the city.",
+                Shift = "Work on the job site", ShiftMove = "Lift", Special = "Bids",
+                Ups = new[] { ("Second crane", 80000, "Run one more project at a time"), ("Equipment fleet", 120000, "Projects finish a day sooner"), ("A friend at City Hall", 50000, "+10% to win every bid") } },
+            // ---------- The 8 mid-size businesses ----------
+            new BizDef { Id = "records", Name = "Neon Records", Kind = "Record label and studio", Room = "studio", Tier = 1, Price = 180000, Base = 24, Clean = 5000, Upkeep = 400, PerStaff = 10, StartStaff = 2,
+                Items = new[] { ("Studio hours", 120, 30f), ("Vinyl and streams", 35, 12f), ("Merch", 30, 9f) },
+                Roles = new[] { "Producer", "Engineer", "A&R scout", "Label manager" }, Rival = "Static Sound", Boss = "Jules Okafor",
+                Pitch = "A recording studio and a small label in Old Town. Sign artists, book sessions, climb the charts and send your acts on tour at Club Nova.",
+                Shift = "Produce a session", ShiftMove = "Type",
+                Ups = new[] { ("Vocal booth", 25000, "+15% studio bookings"), ("Tour van", 40000, "Your artists play Club Nova: +$800 a weekend"), ("Big-name producer", 60000, "+0.5 stars") } },
+            new BizDef { Id = "greenleaf", Name = "Greenleaf Dispensary", Kind = "Legal weed shop", Room = "shop", Tier = 1, Price = 140000, Base = 120, Clean = 7000, Upkeep = 350, PerStaff = 45, StartStaff = 3,
+                Items = new[] { ("Pre-rolls", 12, 3f), ("Eighths", 40, 12f), ("Edibles", 22, 6f), ("Vapes", 35, 11f) },
+                Roles = new[] { "Budtender", "Security", "Grower", "Store manager" }, Rival = "Higher Ground", Boss = "Sky Moreno",
+                Pitch = "A clean, legal dispensary in Old Town. Strain menu, ID checks, compliance visits, and a perfect front for moving your own supply.",
+                Shift = "Work the counter", ShiftMove = "Count",
+                Ups = new[] { ("Grow room", 45000, "Grow your own: cost of goods -25%"), ("Delivery service", 30000, "+20% customers"), ("Compliance consultant", 20000, "State visits always pass") } },
+            new BizDef { Id = "brewery", Name = "Two Barrels Brewery", Kind = "Brewery and distillery", Room = "taproom", Tier = 1, Price = 160000, Base = 130, Clean = 4500, Upkeep = 380, PerStaff = 50, StartStaff = 3,
+                Items = new[] { ("Pints", 8, 1.5f), ("Growlers", 22, 6f), ("Kegs to bars", 160, 50f), ("Whiskey", 14, 3f) },
+                Roles = new[] { "Brewer", "Bartender", "Distiller", "Head brewer" }, Rival = "Hoppy Days", Boss = "Gus Harlan",
+                Pitch = "A brewhouse with copper tanks and a taproom. Brew and age batches, sell kegs to Club Nova and the diner, and pour pints yourself.",
+                Shift = "Pour at the taproom", ShiftMove = "Pour",
+                Ups = new[] { ("Barrel room", 35000, "Aged whiskey: +30% on whiskey"), ("Beer garden", 30000, "+15% customers"), ("Bottling line", 50000, "Kegs to every bar in town") } },
+            new BizDef { Id = "pawn", Name = "Gold Coast Pawn", Kind = "Pawn shop", Room = "shop", Tier = 1, Price = 60000, Base = 20, Clean = 6000, Upkeep = 200, PerStaff = 14, StartStaff = 2,
+                Items = new[] { ("Jewelry", 220, 120f), ("Electronics", 140, 70f), ("Tools and guitars", 60, 25f) },
+                Roles = new[] { "Appraiser", "Clerk", "Security", "Shop manager" }, Rival = "Lucky Loan & Pawn", Boss = "Sal Brennan",
+                Pitch = "Customers bring things in, you appraise and haggle. Some of it is stolen, some of it is a rare find, and it all washes money quietly.",
+                Shift = "Appraise at the counter", ShiftMove = "Count",
+                Ups = new[] { ("Display cases", 15000, "+15% sales"), ("Rare-coin desk", 25000, "Rare finds pay double"), ("No-questions back room", 20000, "+$3,000 a day of cleaning") } },
+            new BizDef { Id = "gym", Name = "Ironworks Gym", Kind = "Gym chain", Room = "gym", Tier = 1, Price = 110000, Base = 110, Clean = 3500, Upkeep = 420, PerStaff = 60, StartStaff = 3,
+                Items = new[] { ("Day passes and dues", 15, 1f), ("Personal training", 60, 20f), ("Smoothie bar", 8, 2f) },
+                Roles = new[] { "Trainer", "Front desk", "Cleaner", "Gym manager" }, Rival = "FlexZone", Boss = "Rocco Vega",
+                Pitch = "A big warehouse gym. Sell memberships, hire trainers, run classes and work out yourself to get stronger.",
+                Shift = "Coach a class", ShiftMove = "Point", MaxLocations = 3, LocationCost = 80000,
+                Ups = new[] { ("New machines", 30000, "+15% members"), ("Boxing ring", 25000, "+10% members, fight nights"), ("Sauna and spa", 40000, "+0.4 stars") } },
+            new BizDef { Id = "pizza", Name = "Slice Society Pizza", Kind = "Pizzeria and delivery", Room = "food", Tier = 1, Price = 70000, Base = 150, Clean = 3500, Upkeep = 260, PerStaff = 55, StartStaff = 3,
+                Items = new[] { ("Large pies", 18, 5f), ("Slices", 4, 1f), ("Wings", 12, 4f), ("Sodas", 3, 0.4f) },
+                Roles = new[] { "Pizza maker", "Delivery driver", "Cashier", "Shift manager" }, Rival = "Papa Volcano", Boss = "Tony Russo",
+                Pitch = "Ovens, a counter and delivery drivers on the real map. Late-night rushes, and a pizza box can hide a delivery.",
+                Shift = "Toss dough", ShiftMove = "Wipe", MaxLocations = 3, LocationCost = 55000,
+                Ups = new[] { ("Brick oven", 20000, "+0.3 stars"), ("Two more delivery cars", 25000, "+20% customers"), ("Late-night window", 15000, "+15% after midnight") } },
+            new BizDef { Id = "news", Name = "Channel 9 News", Kind = "TV station", Room = "newsroom", Tier = 1, Price = 400000, Base = 5, Clean = 8000, Upkeep = 1200, PerStaff = 2, StartStaff = 4,
+                Items = new[] { ("Ad spots", 900, 150f), ("Sponsored segments", 2500, 400f) },
+                Roles = new[] { "Anchor", "Reporter", "Camera operator", "News director" }, Rival = "WBAY 4", Boss = "Diane Holloway",
+                Pitch = "A TV station with a studio, anchors and a ratings war. Pick the stories, bury the ones about you, and run hit pieces on rivals.",
+                Shift = "Produce the 6 o'clock news", ShiftMove = "Clipboard",
+                Ups = new[] { ("News helicopter", 90000, "+20% ratings"), ("HD studio", 60000, "+0.4 stars"), ("Friendly editor", 30000, "Bury a story: heat -15 once a day") } },
+            new BizDef { Id = "storage", Name = "Lockbox Self-Storage", Kind = "Self-storage", Room = "storage", Tier = 1, Price = 80000, Base = 260, Clean = 4000, Upkeep = 300, PerStaff = 200, StartStaff = 1,
+                Items = new[] { ("Unit rent", 14, 1f), ("Locks and boxes", 9, 3f) },
+                Roles = new[] { "Clerk", "Security", "Maintenance", "Site manager" }, Rival = "U-Stash-It", Boss = "Darlene Pike",
+                Pitch = "Rows of roll-up units. Rent them out, run storage auctions on abandoned units, and keep a few that the cops can't search.",
+                Shift = "Run a storage auction", ShiftMove = "Point",
+                Ups = new[] { ("Climate units", 30000, "+20% rent"), ("Camera system", 15000, "No break-ins"), ("Off-the-books units", 20000, "Safe stash: busts can't reach it") } },
+            // ---------- The 6 cozy businesses ----------
+            new BizDef { Id = "flowers", Name = "Bloom & Co.", Kind = "Flower shop", Room = "shop", Tier = 2, Price = 45000, Base = 26, Clean = 2000, Upkeep = 150, PerStaff = 20, StartStaff = 2,
+                Items = new[] { ("Bouquets", 45, 14f), ("Plants and seeds", 25, 9f), ("Wedding orders", 600, 220f) },
+                Roles = new[] { "Florist", "Clerk", "Delivery", "Head florist" }, Rival = "Petal Pushers", Boss = "June Calloway",
+                Pitch = "Arrange bouquets, sell plants and seeds, and supply the cottage garden. Weddings and holidays are big days.",
+                Shift = "Arrange bouquets", ShiftMove = "Wipe",
+                Ups = new[] { ("Greenhouse", 20000, "Cost of goods -20%"), ("Wedding planner", 25000, "Twice the wedding orders"), ("Cottage delivery", 5000, "Free flowers at the cottage") } },
+            new BizDef { Id = "spa", Name = "Serenity Spa & Salon", Kind = "Spa and salon", Room = "spa", Tier = 2, Price = 90000, Base = 34, Clean = 3000, Upkeep = 280, PerStaff = 10, StartStaff = 3,
+                Items = new[] { ("Massages", 110, 30f), ("Nails", 45, 10f), ("Facials", 90, 25f), ("Haircuts", 55, 12f) },
+                Roles = new[] { "Therapist", "Stylist", "Front desk", "Spa manager" }, Rival = "Glow Studio", Boss = "Amara Lee",
+                Pitch = "Massage, nails, facials and hair. Book a couples day together.",
+                Shift = "Give a massage", ShiftMove = "Wipe",
+                Ups = new[] { ("Couples suite", 25000, "+15% customers"), ("Steam room", 20000, "+0.3 stars"), ("Product line", 15000, "+10% on every visit") } },
+            new BizDef { Id = "pets", Name = "Paws & Claws", Kind = "Pet shop and grooming", Room = "shop", Tier = 2, Price = 55000, Base = 46, Clean = 2500, Upkeep = 180, PerStaff = 18, StartStaff = 2,
+                Items = new[] { ("Grooming", 65, 15f), ("Pet food", 30, 18f), ("Toys and treats", 15, 5f) },
+                Roles = new[] { "Groomer", "Clerk", "Vet tech", "Store manager" }, Rival = "PetMart", Boss = "Toby Kerr",
+                Pitch = "Groom pets, sell supplies, and rescue and adopt out capybaras. Mochi gets free spa days.",
+                Shift = "Groom a dog", ShiftMove = "Wipe",
+                Ups = new[] { ("Capybara rescue", 15000, "+0.4 stars and happy capybaras"), ("Self-wash station", 10000, "+15% customers"), ("Mochi's spa", 5000, "Mochi gets pampered for free") } },
+            new BizDef { Id = "coffee", Name = "Daily Grind Coffee", Kind = "Coffee roaster and cafe", Room = "food", Tier = 2, Price = 50000, Base = 280, Clean = 2500, Upkeep = 170, PerStaff = 90, StartStaff = 2,
+                Items = new[] { ("Lattes", 6, 1.2f), ("Drip coffee", 3, 0.5f), ("Pastries", 4, 1.2f), ("Cold brew", 5, 1f) },
+                Roles = new[] { "Barista", "Roaster", "Baker", "Cafe manager" }, Rival = "Starbright Coffee", Boss = "Nell Adair",
+                Pitch = "Roast beans, pour latte art, and serve the morning rush and the regulars who remember you.",
+                Shift = "Pull espresso shots", ShiftMove = "Pour", MaxLocations = 3, LocationCost = 40000,
+                Ups = new[] { ("Own roaster", 20000, "Cost of goods -20%"), ("Bakery case", 10000, "+15% customers"), ("Loyalty app", 8000, "+0.3 stars") } },
+            new BizDef { Id = "golf", Name = "Fairway Country Club", Kind = "Golf and country club", Room = "club", Tier = 2, Price = 850000, Base = 48, Clean = 15000, Upkeep = 2000, PerStaff = 12, StartStaff = 4,
+                Items = new[] { ("Rounds of golf", 120, 20f), ("Member dues", 400, 40f), ("Clubhouse dinners", 60, 22f) },
+                Roles = new[] { "Caddie", "Groundskeeper", "Chef", "Club manager" }, Rival = "Oak Hollow Club", Boss = "Winston Hale",
+                Pitch = "A 9-hole course you can play, memberships, clubhouse dinners, and tee-time deals with rich clients and tenants.",
+                Shift = "Host the clubhouse", ShiftMove = "Talk",
+                Ups = new[] { ("Back nine", 200000, "+30% rounds"), ("Pro shop", 40000, "+10% on everything"), ("Members' cigar room", 30000, "Rich clients: +$1,500 a day") } },
+            new BizDef { Id = "karts", Name = "Thunder Alley", Kind = "Go-karts and mini-golf", Room = "track", Tier = 2, Price = 75000, Base = 140, Clean = 2500, Upkeep = 240, PerStaff = 50, StartStaff = 2,
+                Items = new[] { ("Kart races", 25, 5f), ("Party packages", 300, 90f), ("Mini-golf", 12, 2f) },
+                Roles = new[] { "Track marshal", "Mechanic", "Party host", "Park manager" }, Rival = "Speedway Fun Park", Boss = "Ricky Blaze",
+                Pitch = "Race karts on a real track, run mini-golf, birthday parties and kart upgrades.",
+                Shift = "Marshal the track", ShiftMove = "Point",
+                Ups = new[] { ("Faster karts", 20000, "+15% races"), ("Night lights", 15000, "Open late: +15% customers"), ("Party room", 20000, "Twice the party packages") } },
+        };
+
+        public static BizDef Def(string id) => Array.Find(Defs, d => d.Id == id);
+
+        /// A worker's daily wage from their three visible stats (3-30).
+        public static int Wage(BizDef d, int stats)
+        {
+            int b = d.Tier == 0 ? 140 : d.Tier == 1 ? 110 : 90;
+            if (d.Id == "lumen") b = 300;
+            if (d.Id == "hawks") b = 220;
+            if (d.Id == "news") b = 200;
+            return b + stats * b / 30;
+        }
+
+        /// How many days a business takes to pay for itself when run plainly (3 stars, fair prices,
+        /// no ads, starting staff). Smart running (ads, upgrades, better staff, beating the rival,
+        /// more locations, the empire bonus) roughly halves it.
+        static float Payback(BizDef d) => d.Special == "Loans" || d.Special == "Contracts" || d.Special == "Bids" ? 110 : d.Tier == 0 ? 45 : d.Tier == 1 ? 40 : 34;
+
+        /// Sets each business's daily customers and staff capacity so the money works out.
+        static Ceo()
+        {
+            foreach (var d in Defs)
+            {
+                if (d.Items.Length == 0 || d.Id == "hawks") continue;
+                float margin = 0;
+                foreach (var it in d.Items) margin += it.price - it.cost;
+                margin /= d.Items.Length;
+                float target = d.Price / Payback(d);
+                float wages = d.StartStaff * Wage(d, 17);
+                float served = (target + wages + d.Upkeep) / UnityEngine.Mathf.Max(0.5f, margin);
+                d.Base = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(served / ((0.5f + 3f * 0.13f) * (1 - 0.5f * 0.25f))));
+                // Starting staff can serve about 10% more than the plain demand, so ads and stars need new hires.
+                float perWorker = (0.55f + 5.5f * 0.06f + 5.5f * 0.045f) * (0.55f + 72f / 220f);
+                d.PerStaff = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.CeilToInt(served * 1.1f / (d.StartStaff * perWorker)));
+            }
+        }
+
+        static readonly string[] First = { "Ava", "Marcus", "Lena", "Diego", "Kira", "Owen", "Zoe", "Malik", "Hana", "Ivan", "Rosa", "Tyler", "Nia", "Felix", "Grace", "Omar", "Sade", "Wes", "Lucy", "Jamal", "Bea", "Carlos", "Mei", "Theo" };
+        static readonly string[] Last = { "Reed", "Ortiz", "Cho", "Banks", "Novak", "Price", "Kaur", "Lopez", "Grant", "Ito", "Shaw", "Moreno", "Hart", "Ruiz", "Fox", "Adams", "Park", "Wolfe" };
+        public static string Name(Random r) => First[r.Next(First.Length)] + " " + Last[r.Next(Last.Length)];
+
+        public static readonly string[] SupplierNames = { "Budget", "Standard", "Premium" };
+        public static readonly float[] SupplierCost = { 0.8f, 1f, 1.25f };
+        public static readonly float[] SupplierStars = { -0.5f, 0, 0.5f };
+        public static readonly string[] AdNames = { "No ads", "Flyers", "Social media", "TV and billboards" };
+        public static readonly int[] AdCost = { 0, 100, 400, 1500 };
+        public static readonly float[] AdLift = { 0, 0.1f, 0.22f, 0.4f };
+        public static readonly string[] WashNames = { "Off", "Safe", "Max" };
+
+        public static string Stars(float s)
+        {
+            int full = UnityEngine.Mathf.Clamp(UnityEngine.Mathf.RoundToInt(s), 0, 5);
+            return new string('★', full) + new string('☆', 5 - full) + " " + s.ToString("0.0");
+        }
+    }
+}
