@@ -209,7 +209,7 @@ namespace PocketPet
                 }
             }
 
-            if (!Save.dealOn || !night || !InFlats || InCar || Inside || Stock() == 0 || PartnerAround) { rushClock = 0; return; }
+            if (!Save.dealOn || Save.kingpinMode || !night || !InFlats || InCar || Inside || Stock() == 0 || PartnerAround) { rushClock = 0; return; }
             rushClock += Time.deltaTime;
             if (rushClock < rushNext || rushBuyers.Count >= 2) return;
             rushClock = 0;
@@ -220,7 +220,7 @@ namespace PocketPet
         void NewRushBuyer(Vector3 me)
         {
             var have = new List<int>();
-            for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) have.Add(g);
+            for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0 && !BulkOnly(g)) have.Add(g);
             if (have.Count == 0) return;
             int good = have[UnityEngine.Random.Range(0, have.Count)];
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 4));
@@ -318,7 +318,7 @@ namespace PocketPet
             yield return snap("168-route9", 2.0f);
             // The Flats at night.
             Save.minute = 22 * 60;
-            Save.dealOn = true; Save.dealStock = new[] { 6, 4, 2, 0, 0, 0 }; Save.heat = 20;
+            Save.dealOn = true; Save.dealStock = new[] { 6, 4, 2, 0, 0, 0, 0, 0, 0 }; Save.heat = 20;
             You.Place(new Vector3(204, 0, -110), 0);
             Rig.Focus = new Vector3(222, 0, -125); Rig.Yaw = 150; Rig.Pitch = 34; Rig.Distance = 48;
             yield return snap("169-flats-overview", 3.0f);
@@ -332,7 +332,7 @@ namespace PocketPet
             yield return snap("171-flats-rush", 1.5f);
             foreach (var r in rushBuyers) if (r.Body != null) Destroy(r.Body.gameObject);
             rushBuyers.Clear();
-            Save.dealOn = false; Save.dealStock = new int[6]; Save.heat = 0;
+            Save.dealOn = false; Save.dealStock = new int[9]; Save.heat = 0;
         }
     }
 }

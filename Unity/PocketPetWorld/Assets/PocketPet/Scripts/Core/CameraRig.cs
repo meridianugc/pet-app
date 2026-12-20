@@ -26,7 +26,7 @@ namespace PocketPet
         public bool Dragged { get; private set; }
         Vector2 downAt;
 
-        const float MinDistance = 4.5f;
+        const float MinDistance = 3.2f;
         /// Outdoors you can swipe down far enough to tilt the camera up and look at the sky,
         /// the towers and the overpasses; inside rooms it stays above the walls.
         public bool Outdoors => Bounds.width > 200;
@@ -76,7 +76,7 @@ namespace PocketPet
                 float pinch = Vector2.Distance(a.position, b.position);
                 float twist = Mathf.Atan2(b.position.y - a.position.y, b.position.x - a.position.x) * Mathf.Rad2Deg;
                 if (b.phase == TouchPhase.Began || a.phase == TouchPhase.Began) { lastPinch = pinch; lastTwist = twist; }
-                Distance = Mathf.Clamp(Distance * lastPinch / Mathf.Max(pinch, 1), MinDistance, MaxDistance);
+                ZoomBy(lastPinch / Mathf.Max(pinch, 1));
                 Yaw += Mathf.DeltaAngle(lastTwist, twist);
                 lastPinch = pinch;
                 lastTwist = twist;
@@ -102,7 +102,7 @@ namespace PocketPet
                 up = Input.GetMouseButtonUp(0);
                 held = Input.GetMouseButton(0) && !down;
                 float wheel = Input.mouseScrollDelta.y;
-                if (Mathf.Abs(wheel) > 0.01f) Distance = Mathf.Clamp(Distance * (1 - wheel * 0.1f), MinDistance, MaxDistance);
+                if (Mathf.Abs(wheel) > 0.01f) ZoomBy(1 - wheel * 0.1f);
             }
             if (down && !overUi) { dragging = true; lastSingle = downAt = position; }
             if (held && dragging)
@@ -127,7 +127,8 @@ namespace PocketPet
                         // Swipe turns the camera around you (and tilts it), staying on you.
                         float scale = 1080f / Mathf.Max(Screen.height, 1);
                         Yaw += delta.x * 0.25f * scale;
-                        Pitch = Mathf.Clamp(Pitch - delta.y * 0.12f * scale, MinPitch, 75);
+                        TiltBy(-delta.y * 0.12f * scale);
+                        lookedAt = Time.unscaledTime;
                     }
                 }
             }
@@ -162,8 +163,8 @@ namespace PocketPet
                 orbitLast = t.position;
                 float scale = 1080f / Mathf.Max(Screen.height, 1);
                 Yaw += d.x * 0.25f * scale;
-                Pitch = Mathf.Clamp(Pitch - d.y * 0.12f * scale, MinPitch, 75);
-                if (d.sqrMagnitude > 0.5f) Dragged = true;
+                TiltBy(-d.y * 0.12f * scale);
+                if (d.sqrMagnitude > 0.5f) { Dragged = true; lookedAt = Time.unscaledTime; }
             }
             if (!seen) orbitFinger = -1;
         }
@@ -228,6 +229,8 @@ namespace PocketPet
             if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
             if (Cam.fieldOfView != 42) Cam.fieldOfView = snap ? 42 : Mathf.MoveTowards(Cam.fieldOfView, 42, Time.unscaledDeltaTime * 30);
             if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
+            if (Shoulder) { ApplyShoulder(snap); return; }
+            wasShoulder = false;
             if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
             if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 4f);
             float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 8);
@@ -269,6 +272,97 @@ namespace PocketPet
             return cam;
         }
 
+        // ---------- Third person (on foot outside): over the right shoulder, like a street game ----------
+
+        /// On foot outdoors the camera sits just behind you, over your shoulder. Pinch out past the limit
+        /// for the old high view; pinch back in to return. Remembered between sessions.
+        public static bool ThirdPerson
+        {
+            get => PlayerPrefs.GetInt("cam3p", 1) == 1;
+            set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
+        }
+        public bool Shoulder => ThirdPerson && Mode == View.Overview && Outdoors && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public float ShoulderDistance = 3.1f, ShoulderPitch = 8f;
+        const float ShoulderMin = 1.7f, ShoulderMax = 5.2f;
+        float lookedAt = -10;
+        bool wasShoulder;
+        Vector3 shoulderPos, shoulderPivot;
+
+        void ZoomBy(float factor)
+        {
+            if (Shoulder)
+            {
+                ShoulderDistance *= factor;
+                if (ShoulderDistance > ShoulderMax + 0.6f)
+                {
+                    // Pinched all the way out: back to the high view.
+                    ThirdPerson = false; Distance = 11; Pitch = 42; ShoulderDistance = ShoulderMax;
+                    return;
+                }
+                ShoulderDistance = Mathf.Clamp(ShoulderDistance, ShoulderMin, ShoulderMax + 0.6f);
+                return;
+            }
+            Distance *= factor;
+            if (Outdoors && FollowTarget != null && FollowTarget == Avatar.Player && Distance < MinDistance - 0.8f && !ThirdPerson)
+            {
+                ThirdPerson = true; ShoulderDistance = 3.1f; ShoulderPitch = 8;
+                Yaw = Avatar.Player.eulerAngles.y;
+            }
+            Distance = Mathf.Clamp(Distance, MinDistance, MaxDistance);
+        }
+
+        void TiltBy(float d)
+        {
+            if (Shoulder) { ShoulderPitch = Mathf.Clamp(ShoulderPitch + d, -35, 62); return; }
+            Pitch = Mathf.Clamp(Pitch + d, MinPitch, 75);
+        }
+
+        void ApplyShoulder(bool snap)
+        {
+            float dt = Time.unscaledDeltaTime;
+            var me = Avatar.Player;
+            if (!wasShoulder) { snap = snap || true; Yaw = me.eulerAngles.y; wasShoulder = true; }
+            // Walking: the camera drifts round behind you (a moment after you stop dragging to look).
+            var moved = me.position - shoulderPivotLast; moved.y = 0;
+            float speed = dt > 0 ? moved.magnitude / Mathf.Max(dt, 1e-4f) : 0;
+            shoulderPivotLast = me.position;
+            if (speed > 0.4f && speed < 20 && Time.unscaledTime - lookedAt > 0.8f && orbitFinger < 0 && !dragging)
+            {
+                float behind = Mathf.DeltaAngle(Yaw, me.eulerAngles.y);
+                if (Mathf.Abs(behind) < 150) Yaw += behind * Mathf.Clamp01(dt * (0.9f + speed * 0.25f));
+            }
+            float k = snap ? 1 : 1 - Mathf.Exp(-dt * 12);
+            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
+            pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
+            distanceSmooth = Mathf.Lerp(distanceSmooth, ShoulderDistance, k);
+            float h = Avatar.RealHeight;
+            var pivot = me.position + Vector3.up * (h * 0.9f);
+            shoulderPivot = snap ? pivot : Vector3.Lerp(shoulderPivot, pivot, 1 - Mathf.Exp(-dt * 18));
+            var rotation = Quaternion.Euler(pitchSmooth, yawSmooth, 0);
+            var right = Quaternion.Euler(0, yawSmooth, 0) * Vector3.right;
+            float side = Mathf.Lerp(0.42f, 0.2f, Mathf.InverseLerp(ShoulderMin, ShoulderMax, distanceSmooth));
+            var look = shoulderPivot + right * side;
+            var position = look - rotation * Vector3.forward * distanceSmooth;
+            // Never inside a wall, a tower or the ground.
+            if (Town.I != null) position = OutOfTowers(look, position);
+            position = WallClip(look, position);
+            float floor = Dunes.H(position.x, position.z) + 0.35f;
+            if (position.y < floor) position.y = floor;
+            if (Town.I != null && Town.I.Spans.Count > 0)
+            {
+                // Walking under a freeway: stay below the deck.
+                float deck = Town.I.DeckAbove(position.x, position.z, me.position.y + 2.2f, 1.5f);
+                if (deck < 9999 && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
+            }
+            Cam.nearClipPlane = 0.08f;
+            if (Cam.fieldOfView != 55) Cam.fieldOfView = snap ? 55 : Mathf.MoveTowards(Cam.fieldOfView, 55, dt * 40);
+            shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * 16));
+            Cam.transform.position = shoulderPos;
+            Cam.transform.rotation = Quaternion.LookRotation(look + rotation * Vector3.forward * 4f - shoulderPos);
+            Focus = focusSmooth = me.position;
+        }
+        Vector3 shoulderPivotLast;
+
         float chaseYaw, chaseDist = 8;
         Vector3 lookSmooth;
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
@@ -283,11 +377,11 @@ namespace PocketPet
             float heading = Walker.eulerAngles.y;
             float sp = Mathf.Abs(ChaseSpeed);
             chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 2.6f);
-            chaseDist = snap ? 9f : Mathf.Lerp(chaseDist, 8.8f + sp * 0.16f, dt * 2);
+            chaseDist = snap ? 6f : Mathf.Lerp(chaseDist, 5.8f + sp * 0.09f, dt * 2);
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
-            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch + 4, 3, 48), chaseYaw + Yaw, 0);
-            var position = Walker.position + Vector3.up * 3.0f - rotation * Vector3.forward * chaseDist;
+            var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
+            var position = Walker.position + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
             position = KeepOutOfBuildings(Walker.position, position);
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
             // Driving under an overpass: keep the camera below the deck.
@@ -296,17 +390,44 @@ namespace PocketPet
                 float deck = Town.I.DeckAbove(position.x, position.z, Walker.position.y + 2.5f, 1.5f);
                 if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(Walker.position.y + 1.3f, deck - 1.7f);
             }
-            float reach = 5.5f + sp * 0.5f;
-            var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * reach + Vector3.up * 0.6f;
+            float reach = 5.5f + sp * 0.4f;
+            var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
             // Drag down to look up (at the overpasses and towers) while you drive.
             float up = Mathf.Max(0, 4 - LookPitch);
             if (up > 0) ahead += Vector3.up * Mathf.Tan(Mathf.Min(up, 40) * Mathf.Deg2Rad) * (reach + chaseDist) * 1.1f;
             lookSmooth = snap ? ahead : Vector3.Lerp(lookSmooth, ahead, 1 - Mathf.Exp(-dt * 6));
             Cam.nearClipPlane = 0.2f;
-            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(54 + sp * 0.45f, 54, 68), snap ? 1 : dt * 2);
+            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(58 + sp * 0.4f, 58, 72), snap ? 1 : dt * 2);
             Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10));
             Cam.transform.rotation = Quaternion.LookRotation(lookSmooth - Cam.transform.position);
             Focus = focusSmooth = Walker.position;
+        }
+
+        /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
+        static Vector3 WallClip(Vector3 from, Vector3 cam)
+        {
+            var a = new Vector2(from.x, from.z);
+            var b = new Vector2(cam.x, cam.z);
+            float len = (b - a).magnitude;
+            if (len < 0.3f) return cam;
+            const int steps = 16;
+            foreach (var r0 in Car.Solids)
+            {
+                if (Mathf.Min(r0.width, r0.height) < 0.6f) continue;
+                var r = new Rect(r0.x - 0.25f, r0.y - 0.25f, r0.width + 0.5f, r0.height + 0.5f);
+                if (r.Contains(a)) continue;
+                if (Mathf.Max(a.x, b.x) < r.xMin || Mathf.Min(a.x, b.x) > r.xMax || Mathf.Max(a.y, b.y) < r.yMin || Mathf.Min(a.y, b.y) > r.yMax) continue;
+                for (int i = 1; i <= steps; i++)
+                {
+                    var p = Vector2.Lerp(a, b, i / (float)steps);
+                    if (!r.Contains(p)) continue;
+                    float k = Mathf.Max(0.12f, (i - 1) / (float)steps);
+                    var q = Vector3.Lerp(from, cam, k);
+                    cam = q; b = new Vector2(q.x, q.z);
+                    break;
+                }
+            }
+            return cam;
         }
 
         static readonly System.Collections.Generic.List<Rect> nearSolids = new System.Collections.Generic.List<Rect>();
