@@ -184,7 +184,7 @@ namespace PocketPet
                 var m = Markets[o.market];
                 int days = o.until - Save.day;
                 bool short_ = Save.dealStock[o.good] < o.qty;
-                items.Add((OrderTitle(o) + " · $" + Short(o.pay), m.Crew + " at " + m.Place + (m.FarCity ? " (" + m.City + ")" : "") + "\n" + (short_ ? "You have " + Save.dealStock[o.good] + "  ·  " : "") + (days <= 0 ? "Last day" : days + " days left"), true, () => OpenRoutes(o)));
+                items.Add((OrderTitle(o) + " · $" + Short(o.pay), m.Crew + (m.FarCity ? " (" + m.City + ")" : "") + "\n" + (short_ ? "You have " + Save.dealStock[o.good] + "  ·  " : "") + (days <= 0 ? "Last day" : days + " days left"), true, () => OpenRoutes(o)));
             }
             if (items.Count == 0) { Toast("No bulk orders right now. Crews call in new ones every morning."); hustlePage = 8; OpenHustles(); return; }
             Tiles("Bulk orders  ·  pick one, then pick how it gets there", items, 3);
@@ -314,6 +314,7 @@ namespace PocketPet
             }
             Save.dealStock[o.good] -= o.qty;
             Save.bulk.Remove(o);
+            HideNotice("bulkhere" + id);
             BulkPaid(o, o.pay, "You handed " + m.Crew + " " + OrderTitle(o) + ".");
             if (handoff != null && handoff[0] != null) NpcLine(handoff[0], "Pleasure doing business. Call us again.");
             StartCoroutine(HandoffLeave());
@@ -418,8 +419,8 @@ namespace PocketPet
             else if (!CanKingpin) kLines = "Run your own stash house (Empire > Kingpin) and make the Los Halcones connection (Network). Then you can stop selling bag by bag: big packs only, straight off the plane.";
             else
             {
-                kLines = (Save.kingpinMode ? "ON. No more corner buyers, door knocks or open shop. Crews order big packs (up to 1,000), they pay 8% more, and your heat drops faster.\n" : "Off. You still sell bag by bag.\nTurn it on to move only big packs: up to 1,000 a load, 8% better pay, heat cools faster.\n")
-                    + "Plane drops go up to " + (Save.kingpinMode ? "5,000" : "1,000") + " bags. Halo only comes in by plane.";
+                kLines = Save.kingpinMode ? "ON. No corner buyers or door knocks. Crews order up to 1,000 a load and pay 8% more. Heat cools faster. Planes drop up to 5,000 bags."
+                    : "Off: you still sell bag by bag. Go kingpin to move only big packs: up to 1,000 a load, 8% more pay, planes up to 5,000.";
                 kButtons.Add((Save.kingpinMode ? "Turn kingpin mode off" : "Go kingpin: bulk only", true, () => { SetKingpinMode(!Save.kingpinMode); Hud.CloseModal(); OpenHustles(); }));
                 kButtons.Add((Save.dropGood >= 0 ? "Plane's on the way" : Save.dropCrate >= 0 ? "Unload the last drop first" : "Order a plane drop", Save.dropGood < 0 && Save.dropCrate < 0, OpenDrops));
             }

@@ -220,7 +220,7 @@ namespace PocketPet
             {
                 int k = g;
                 bool locked = GoodLocked(g);
-                items.Add((Goods[g].name, locked ? "Vic hasn't opened this up yet" : "$" + Mathf.RoundToInt(Goods[g].buy * 0.45f) + " a bag (Vic: $" + Mathf.RoundToInt(Goods[g].buy * (Save.stash ? 0.7f : 1f)) + ")  ·  you have " + Save.dealStock[g], !locked, () => OpenDropSizes(k)));
+                items.Add((Goods[g].name, locked ? "Vic hasn't opened this up yet" : "$" + Mathf.RoundToInt(Goods[g].buy * 0.45f) + " a bag " + (PlaneOnly(g) ? "(plane only)" : "(Vic: $" + Mathf.RoundToInt(Goods[g].buy * (Save.stash ? 0.7f : 1f)) + ")") + "  ·  you have " + Save.dealStock[g], !locked, () => OpenDropSizes(k)));
             }
             Tiles("Order a plane drop  ·  " + Mathf.RoundToInt(DropRisk * 100) + "% chance a patrol spooks it", items, 3);
         }
