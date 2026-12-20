@@ -19,6 +19,7 @@ namespace PocketPet
             public float At, From, To, Width;
             public bool Highway, City;            // Loop 1 (no sidewalks or lamps) / Maple City streets
             public bool Wide;                     // the I-5: five lanes each way
+            public bool Sky;                      // an elevated freeway: only joins other roads at its own ends
             public Rect Area => Horizontal ? new Rect(From - Width / 2, At - Width / 2, To - From + Width, Width) : new Rect(At - Width / 2, From - Width / 2, Width, To - From + Width);
         }
 
@@ -100,12 +101,17 @@ namespace PocketPet
             DuneRoads();
             CottageRoads();
             ServiceRoads();
+            StackRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
             foreach (var h in Roads) if (h.Horizontal)
                 foreach (var v in Roads) if (!v.Horizontal && v.At >= h.From - 0.1f && v.At <= h.To + 0.1f && h.At >= v.From - 0.1f && h.At <= v.To + 0.1f)
+                {
+                    // An elevated freeway flies over everything it crosses; it only meets roads at its ends.
+                    if ((h.Sky || v.Sky) && !(Mathf.Abs(v.At - h.From) < 0.1f || Mathf.Abs(v.At - h.To) < 0.1f || Mathf.Abs(h.At - v.From) < 0.1f || Mathf.Abs(h.At - v.To) < 0.1f)) continue;
                     Nodes.Add(new Node { Index = Nodes.Count, P = V(v.At, 0, h.At), H = h, V = v });
+                }
             foreach (var n in Nodes)
                 foreach (var m in Nodes)
                 {
