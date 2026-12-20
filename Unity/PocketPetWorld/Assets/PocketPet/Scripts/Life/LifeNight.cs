@@ -257,11 +257,11 @@ namespace PocketPet
 
         void OpenVic()
         {
-            Hud.OpenModal(vic != null && vic.gameObject.activeSelf ? "Vic" : "Old shed  ·  Vic's stock", new Vector2(1340, 700), out var body);
+            Hud.OpenModal(vic != null && vic.gameObject.activeSelf ? "Vic" : "Old shed  ·  Vic's stock", new Vector2(1340, 680), out var body);
             var head = Ui.Label("Head", body, (Save.kingpinMode ? "\"Kingpin mode, huh? Plane's cheaper, but I'm here if you're short.\"" : "\"Cash only. Don't make me regret this.\"") + "   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100   ·   Dirty cash $" + Save.dirty.ToString("N0"), 23, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1200, 32));
             const int cols = 5;
-            float w = (1290 - 14 * (cols - 1)) / (float)cols, h = 278;
+            float w = (1290 - 14 * (cols - 1)) / (float)cols, h = 246;
             for (int g = 0; g < Goods.Length; g++)
             {
                 var (name, buy, sell, color) = Goods[g];
@@ -278,7 +278,7 @@ namespace PocketPet
                     : PlaneOnly(g) ? "Vic doesn't touch it.\nOrder it from Los Halcones (Network).\nSells ~$" + sell.ToString("N0") + "\nYou have " + Save.dealStock[g]
                     : "$" + buy + " a bag  ·  sells ~$" + sell.ToString("N0") + "\nYou have " + Save.dealStock[g] + (GoodTag[g] != "" ? "\n" + GoodTag[g] : "");
                 var infoL = Ui.Label("Info", card.transform, info, 19, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(infoL.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -72), new Vector2(w - 24, 120));
+                Ui.Place(infoL.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -70), new Vector2(w - 24, 104));
                 if (PlaneOnly(g)) continue;
                 int k = g;
                 int small = Save.stash ? 50 : 10;   // the stash house buys in bulk
@@ -295,7 +295,7 @@ namespace PocketPet
                         Hud.CloseModal(); OpenVic();
                     });
                     float bw = (w - 30) / 2f;
-                    Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10 + i * (bw + 10), 12), new Vector2(bw, 54));
+                    Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10 + i * (bw + 10), 10), new Vector2(bw, 50));
                     i++;
                 }
             }
