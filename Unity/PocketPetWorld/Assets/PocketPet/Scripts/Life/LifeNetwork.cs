@@ -81,7 +81,7 @@ namespace PocketPet
                 dlrAcc -= 1;
                 if (Save.dlrBags >= (Save.dealerNames.Count + Save.dlrLost) * packs) break;
                 int g = -1;
-                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { g = k; break; }
+                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { g = k; break; }
                 if (g < 0)
                 {
                     if (!dlrEmptyTold) { dlrEmptyTold = true; Notify("dlrempty" + Save.day, "Dealers", "We're dry, boss. Get product in: Vic sells bulk at the stash house, or order a plane drop.", "Network", () => { hustlePage = 5; OpenHustles(); }, 5); }
@@ -114,7 +114,7 @@ namespace PocketPet
             {
                 int p = p_;
                 int best = 0;
-                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { best = Goods[k].sell; break; }
+                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { best = Goods[k].sell; break; }
                 int risk = Mathf.RoundToInt(DealerRisk(p) * 100);
                 string sub = (Save.dealerPacks == p ? "Current  ·  " : "") + "~$" + Mathf.RoundToInt(best * DealerShare * p * Save.dealerNames.Count).ToString("N0") + " a night  ·  " + risk + "% raid risk each";
                 items.Add((p + " bags each", sub, true, () =>
@@ -229,7 +229,7 @@ namespace PocketPet
         {
             Hud.CloseModal();
             var items = new List<(string, string, bool, Action)>();
-            foreach (var q_ in DropSizes)
+            foreach (var q_ in Save.kingpinMode ? new[] { 500, 1000, 2500, 5000 } : DropSizes)
             {
                 int q = q_;
                 int cost = DropCost(g, q);
@@ -244,7 +244,7 @@ namespace PocketPet
                     if (!Shooting) Save.Write();
                 }));
             }
-            Tiles("How big a load?  ·  " + Goods[g].name, items, 3);
+            Tiles("How big a load?  ·  " + Goods[g].name, items, Save.kingpinMode ? 2 : 3);
         }
 
         /// Runs every frame: lands the drop when it's due, hides the crate when your partner's around.
@@ -593,7 +593,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 6; Save.minute = 22 * 60;
             Save.money = 60000; Save.dealOn = true; Save.heat = 30; Save.dealSales = 400; Save.dirty = 40000;
-            Save.dealStock = new[] { 60, 40, 80, 50, 30, 20 };
+            Save.dealStock = new[] { 60, 40, 80, 50, 30, 20, 0, 0, 0 };
             Save.runners = 3; Save.stash = true; Save.probe = 20;
             Save.turf = new[] { 1, 1, 1, 1, 1, 1 };
             for (int b = 0; b < flags.Length; b++) MakeFlag(b);

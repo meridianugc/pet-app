@@ -93,8 +93,8 @@ namespace PocketPet
             float y = Save.dirty > 0 ? -194 : -142;
             var held = new List<int>();
             for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) held.Add(g);
-            int rows = held.Count > 3 ? 2 : 1;
-            float h = (rows == 2 ? 86 : 46) + 28;
+            int rows = Mathf.Max(1, (held.Count + 2) / 3);
+            float h = 6 + rows * 40 + 28;
             if (stashStrip.anchoredPosition.y != y || stashStrip.sizeDelta.y != h) { stashStrip.anchoredPosition = new Vector2(-22, y); stashStrip.sizeDelta = new Vector2(300, h); }
             bool changed = stashShown == null;
             if (!changed) for (int g = 0; g < Goods.Length; g++) if (stashShown[g] != Save.dealStock[g]) changed = true;
@@ -166,7 +166,7 @@ namespace PocketPet
 
         void OpenStash()
         {
-            var card = Hud.OpenModal("Stash", new Vector2(560, 790), out var body);
+            var card = Hud.OpenModal("Stash", new Vector2(560, 850), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             float y = 0;
             for (int g = 0; g < Goods.Length; g++)
@@ -174,16 +174,16 @@ namespace PocketPet
                 var (name, buy, sell, color) = Goods[g];
                 bool locked = GoodLocked(g);
                 var row = Ui.Panel("Row", body, new Color(1, 1, 1, locked ? 0.03f : 0.07f), false, 2.2f);
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 58));
+                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 46));
                 var sw = Ui.Panel("Color", row.transform, Shapes.Hex(color), false, 2f);
-                Ui.Place(sw.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(40, 40));
+                Ui.Place(sw.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(32, 32));
                 var n = Ui.Label("Name", row.transform, name, 22, locked ? Hud.Muted : Color.white, true, TextAnchor.MiddleLeft);
                 Ui.Place(n.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(66, 0), new Vector2(160, 40));
-                var info = Ui.Label("Info", row.transform, locked ? "Unlocks at Crew rank" : "sells ~$" + sell, 17, Hud.Muted, false, TextAnchor.MiddleLeft);
+                var info = Ui.Label("Info", row.transform, locked ? LockWhy(g) : "sells ~$" + sell, 17, Hud.Muted, false, TextAnchor.MiddleLeft);
                 Ui.Place(info.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(214, 0), new Vector2(180, 40));
                 var count = Ui.Label("Count", row.transform, locked ? "-" : Save.dealStock[g].ToString(), 30, Save.dealStock[g] > 0 ? Hud.Gold : Hud.Muted, true, TextAnchor.MiddleRight);
                 Ui.Place(count.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(80, 40));
-                y -= 66;
+                y -= 52;
             }
             y -= 6;
             string heatLine = "Heat " + Mathf.RoundToInt(Save.heat) + "/100   Bust risk " + Mathf.RoundToInt(BustRisk() * 100) + "%   Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
@@ -202,6 +202,7 @@ namespace PocketPet
             y -= 48;
             var open = Hud.Pill(body, Save.openShop ? "Close shop" : night ? "Open shop tonight" : "Open shop (after 8 PM)", Save.openShop ? new Color(1, 1, 1, 0.14f) : night ? Hud.Gold : new Color(1, 1, 1, 0.06f), Save.openShop ? Color.white : night ? Hud.Ink : Hud.Muted, 22, () =>
             {
+                if (Save.kingpinMode) { Sfx("ui_error_004", 0.4f); Toast("Kingpin mode is on: you only move big packs now. Turn it off in Hustles > Smuggling.", true); return; }
                 if (!Save.openShop && !NightOut((int)Save.minute)) { Sfx("ui_error_004", 0.4f); Toast("Buyers only come out after 8 PM.", true); return; }
                 Save.openShop = !Save.openShop;
                 if (Save.openShop) { textClock = textNext; Toast("You put the word out. Your phone's about to blow up."); }
@@ -236,7 +237,7 @@ namespace PocketPet
                 if (Time.time >= doorArrive) { doorArrive = -1; SpawnDoorBuyer(inviteWho, true); }
                 return;
             }
-            if (!AtHomeNow || Stock() == 0 || buyer != null) return;
+            if (!AtHomeNow || Stock() == 0 || buyer != null || Save.kingpinMode) return;
             doorClock += Time.deltaTime;
             if (doorClock < doorNext) return;
             doorClock = 0;
@@ -266,7 +267,8 @@ namespace PocketPet
             else
             {
                 var have = new List<int>();
-                for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) have.Add(g);
+                for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0 && !BulkOnly(g)) have.Add(g);
+                if (have.Count == 0) return;
                 doorGood = have[UnityEngine.Random.Range(0, have.Count)];
                 doorQty = Mathf.Min(Save.dealStock[doorGood], UnityEngine.Random.Range(1, 3));
                 // People who come to you pay a little extra for the convenience.
@@ -358,7 +360,7 @@ namespace PocketPet
             Save.day = 4; Save.minute = 22 * 60;
             Save.money = 30000; Save.dirty = 2400; Save.dealOn = true; Save.heat = 30; Save.homeHeat = 40;
             Save.dealSales = 40;
-            Save.dealStock = new[] { 6, 3, 2, 5, 2, 1 };
+            Save.dealStock = new[] { 6, 3, 2, 5, 2, 1, 0, 0, 0 };
             NightTick(0);
             You.Place(vicThing.Stand, 180);
             OpenVic();
@@ -385,7 +387,7 @@ namespace PocketPet
             yield return snap("165-police-knock", 1.0f);
             Hud.CloseModal();
             Save.dealOn = false; Save.heat = 0; Save.homeHeat = 0; Save.dirty = 0; Save.dealSales = 0;
-            Save.dealStock = new int[6];
+            Save.dealStock = new int[9];
             NightTick(0);
         }
     }
