@@ -33,7 +33,7 @@ namespace PocketPet
         Transform peopleRoot;
         Townie guest; long guestUntil = -1; bool guestSeated;
         Townie dateWith; int dateSpot = -1; long dateUntil = -1;
-        readonly Thing[] dateThings = new Thing[2];
+        readonly Thing[] dateThings = new Thing[5];
         Townie replyFrom; float replyClock;
         float scheduleClock;
         static readonly Color Pink = Shapes.Hex("#FF7FB0");
@@ -43,8 +43,8 @@ namespace PocketPet
         static Vector3 CafeTable => CafeAt + new Vector3(-2.6f, 0, -4.6f);
         static readonly Vector3 Armchair = new Vector3(0.6f, 0, 2.0f);
         static readonly Vector3[] VisitIn = { new Vector3(-3f, 0, -7.8f), new Vector3(5.5f, 0, -7.8f), new Vector3(5.5f, 0, -0.6f), new Vector3(5.5f, 0, 0.7f), new Vector3(5.0f, 0, 1.6f), new Vector3(1.55f, 0, 1.95f) };
-        static readonly string[] DateNames = { "Coffee at the Bean & Bloom cart", "Picnic by the pond" };
-        static readonly int[] DateCost = { 14, 20 };
+        static readonly string[] DateNames = { "Coffee at the Bean & Bloom cart", "Picnic by the pond", "Sunset on Sunset Pier", "Dinner at Tiki Tide", "Bonfire on the beach" };
+        static readonly int[] DateCost = { 14, 20, 30, 80, 25 };
 
         // ---------- Set up ----------
 
@@ -647,21 +647,32 @@ namespace PocketPet
             if (b.romance < 20 || b.friend < 25) { Bump(t, 0, -2, b.friend < 25 ? "I don't know you that well yet." : "I like you... as a friend."); return; }
             Reply(t, "I'd love to! Where should we go?");
             var items = new List<(string, string, bool, Action)>();
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < DateNames.Length; i++)
             {
                 int s = i;
-                items.Add((DateNames[i], "$" + DateCost[i] + "  ·  Maple Park", CanBuy(Save, DateCost[i]), () => PlanDate(t, s)));
+                if (dateThings[i] == null) continue;
+                items.Add((DateNames[i], "$" + DateCost[i] + "  ·  " + (i < 2 ? "Maple Park" : "Palm Shores"), CanBuy(Save, DateCost[i]), () => PlanDate(t, s)));
             }
-            Tiles("Date with " + t.P.First, items, 2);
+            Tiles("Date with " + t.P.First, items, 3);
         }
 
         void PlanDate(Townie t, int spot)
         {
             dateWith = t; dateSpot = spot; dateUntil = Now + 180;
             t.Mode = 2;
-            var seat = spot == 0 ? CafeTable + new Vector3(0.72f, 0, 0) : PicnicAt + new Vector3(0, 0, 0.72f);
-            SendTo(t, seat, spot == 0 ? 270 : 180, true, null);
-            Toast("It's a date! " + t.P.First + " will meet you at the " + (spot == 0 ? "coffee cart" : "picnic table") + " in Maple Park.");
+            if (spot >= 2)
+            {
+                // Beach dates: they meet you there (it's a drive from Maple Park).
+                StandUpTownie(t);
+                Arrive(t, BeachDateSeat(spot), 180, true);
+                Toast("It's a date! " + t.P.First + " will meet you " + (spot == 2 ? "on the bench at the end of Sunset Pier" : spot == 3 ? "at the bar at Tiki Tide" : "at the bonfire on Main Beach") + " in Palm Shores.");
+            }
+            else
+            {
+                var seat = spot == 0 ? CafeTable + new Vector3(0.72f, 0, 0) : PicnicAt + new Vector3(0, 0, 0.72f);
+                SendTo(t, seat, spot == 0 ? 270 : 180, true, null);
+                Toast("It's a date! " + t.P.First + " will meet you at the " + (spot == 0 ? "coffee cart" : "picnic table") + " in Maple Park.");
+            }
             You.ResetAll();
             GoTo(dateThings[spot], "Have the date");
         }

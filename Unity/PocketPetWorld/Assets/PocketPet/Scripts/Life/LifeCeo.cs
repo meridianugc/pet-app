@@ -169,7 +169,8 @@ namespace PocketPet
             if (r > 1.15f) t -= (r - 1.15f) * 3;
             if (r < 0.85f) t += (0.85f - r) * 1.2f;
             // Star upgrades.
-            if ((d.Id == "records" && Has(b, 2)) || (d.Id == "pizza" && Has(b, 0)) || (d.Id == "gym" && Has(b, 2)) || (d.Id == "news" && Has(b, 1)) || (d.Id == "spa" && Has(b, 1)) || (d.Id == "pets" && Has(b, 0)) || (d.Id == "coffee" && Has(b, 2)) || (d.Id == "lumen" && Has(b, 1))) t += 0.4f;
+            if ((d.Id == "records" && Has(b, 2)) || (d.Id == "pizza" && Has(b, 0)) || (d.Id == "gym" && Has(b, 2)) || (d.Id == "news" && Has(b, 1)) || (d.Id == "spa" && Has(b, 1)) || (d.Id == "pets" && Has(b, 0)) || (d.Id == "coffee" && Has(b, 2)) || (d.Id == "lumen" && Has(b, 1))
+                || ((d.Id == "pier" || d.Id == "resort" || d.Id == "surf" || d.Id == "tiki" || d.Id == "air" || d.Id == "rideroll") && Has(b, 2))) t += 0.4f;
             if (Save.day - b.visit > 4 && !b.staff.Exists(w => w.manager)) t -= 0.4f;     // nobody's minding the store
             return Mathf.Clamp(t, 0.5f, 5);
         }
@@ -181,6 +182,9 @@ namespace PocketPet
             If("bank", 1, 1.2f); If("bolt", 0, 1.15f); If("bolt", 2, 1.08f); If("records", 0, 1.15f); If("greenleaf", 1, 1.2f); If("brewery", 1, 1.15f);
             If("pawn", 0, 1.15f); If("gym", 0, 1.15f); If("gym", 1, 1.1f); If("pizza", 1, 1.2f); If("pizza", 2, 1.08f); If("news", 0, 1.2f); If("storage", 0, 1.2f);
             If("spa", 0, 1.15f); If("pets", 1, 1.15f); If("coffee", 1, 1.15f); If("golf", 0, 1.3f); If("karts", 0, 1.15f); If("karts", 1, 1.15f); If("hawks", 0, 1.1f);
+            foreach (var beach in new[] { "pier", "resort", "surf", "tiki", "air", "rideroll" }) { If(beach, 0, 1.15f); If(beach, 1, 1.15f); }
+            // The beach is busiest on sunny weekends.
+            if (Array.IndexOf(new[] { "pier", "resort", "surf", "tiki", "air", "rideroll" }, d.Id) >= 0 && (Save.day % 7 == 0 || Save.day % 7 == 6)) k *= 1.12f;
             return k;
         }
 

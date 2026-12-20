@@ -74,6 +74,7 @@ namespace PocketPet
             ExtraWalks.Add(new List<Vector3> { V(CliffEast + 4, 0, -648), V(HarborWest - 6, 0, -648), V(HarborWest - 6, 0, -652.5f), V(CliffEast + 4, 0, -652.5f) });
             ExtraWalks.Add(new List<Vector3> { V(150, 0, -648.5f), V(PierX - 2, 0, -648.5f), V(PierX - 2, 0, PierEnd + 30), V(PierX + 2, 0, PierEnd + 30), V(PierX + 2, 0, -648.5f), V(500, 0, -648.5f) });
             PalmDressing();
+            PalmBizSites();
         }
 
         public static string PalmKind(int col, int row)
@@ -540,7 +541,7 @@ namespace PocketPet
 
         void Resort(Rect inner, int k, Transform near)
         {
-            // Shoreline Resort: a curved white tower over a pool deck (you can buy it in a later build).
+            // Shoreline Resort: a curved white tower over a pool deck .
             var boxes = new List<(Vector3, Vector3)>();
             float cx = inner.center.x, cz = inner.center.y + 4;
             float tw = Mathf.Round(inner.width * 0.5f / Facade.Bay) * Facade.Bay, td = Mathf.Round(14 / Facade.Bay) * Facade.Bay;
@@ -556,7 +557,9 @@ namespace PocketPet
                 Shapes.Box(root, V(deck.center.x, 0.06f, deck.center.y), V(deck.width * 0.6f, 0.04f, deck.height * 0.5f), PoolWater, "Resort pool");
                 for (float x = deck.xMin + 3; x < deck.xMax - 2; x += 6) Palm(V(x, 0, deck.yMin + 1.2f), 8);
             }
-            Sign(V(cx, 3.6f, cz - (td + 6) / 2 - 0.1f), 180, "SHORELINE RESORT", "#1F6FB2", 8, 1.1f, near);
+            Sign(V(cx, 5.2f, cz - (td + 6) / 2 - 0.1f), 180, "SHORELINE RESORT", "#1F6FB2", 8, 1.1f, near);
+            var site = Site("resort");
+            if (site != null && site.Door == Vector3.zero) FrontDoor(site, V(cx, 0, cz - (td + 6) / 2), 0, Shapes.Mat(Shapes.Hex("#1F6FB2"), 0.4f));
         }
 
         void StripBlock(Rect inner, int k, Transform near, Transform far, bool southRow)
@@ -599,6 +602,7 @@ namespace PocketPet
                 foreach (var gd in gondolas) gd.rotation = Quaternion.identity;
             }
             TickWaves();
+            TickPalmBiz(Time.deltaTime);
         }
 
         public string PalmDistrict(Vector3 p)
