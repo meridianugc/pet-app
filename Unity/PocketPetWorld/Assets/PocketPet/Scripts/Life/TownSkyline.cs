@@ -270,8 +270,9 @@ namespace PocketPet
             void Add(Rect r)
             {
                 int b = v.Count;
-                // Markings on an overpass ride up on the deck.
-                float Y(float x, float z) { float d = Spans.Count > 0 ? RawDeck(x, z, 0.3f) : 0; return y + d + (d > 0 ? 0.025f : 0); }
+                // Markings on an overpass ride up on the deck of the road they run along.
+                bool along = r.width >= r.height;
+                float Y(float x, float z) { float d = Spans.Count > 0 ? DeckAlong(x, z, along) : 0; return y + d + (d > 0 ? 0.025f : 0); }
                 v.Add(V(r.xMin, Y(r.xMin, r.yMin), r.yMin)); v.Add(V(r.xMin, Y(r.xMin, r.yMax), r.yMax)); v.Add(V(r.xMax, Y(r.xMax, r.yMax), r.yMax)); v.Add(V(r.xMax, Y(r.xMax, r.yMin), r.yMin));
                 uv.Add(Vector2.zero); uv.Add(Vector2.up); uv.Add(Vector2.one); uv.Add(Vector2.right);
                 for (int i = 0; i < 4; i++) n.Add(Vector3.up);
@@ -282,7 +283,7 @@ namespace PocketPet
                 bool lifted = false;
                 foreach (var sp in Spans)
                 {
-                    var a = sp.R.Area; float e0 = sp.A - sp.L, e1 = sp.B + sp.L;
+                    var a = sp.R.Area; float e0 = sp.Lo, e1 = sp.Hi;
                     var zone = sp.R.Horizontal ? Rect.MinMaxRect(e0, a.yMin - 0.5f, e1, a.yMax + 0.5f) : Rect.MinMaxRect(a.xMin - 0.5f, e0, a.xMax + 0.5f, e1);
                     if (zone.Overlaps(r)) { lifted = true; break; }
                 }
