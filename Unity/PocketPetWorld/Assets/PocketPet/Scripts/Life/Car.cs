@@ -16,6 +16,7 @@ namespace PocketPet
             public float BrakePower = 1f, Loud = 1f;   // performance parts: big brakes, a free-flowing exhaust
             public string Paint;
             public bool OffRoad;                  // keeps its speed and grip on sand
+            public bool Boat;                     // floats: drives on open water only
             public System.Action<Car> Build;      // a vehicle built from shapes instead of a kit model
             public string Full => Brand + " " + Name;
         }
@@ -257,7 +258,7 @@ namespace PocketPet
             float dt = Time.deltaTime;
             if (dt <= 0 || Ai) return;
             float top = Spec.TopSpeed * (Player ? 1 : 0.55f);
-            bool sand = Dunes.OnSand(transform.position);
+            bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
             OpenRoad = Player && Town.I != null && Town.I.OnHighway(transform.position);
             if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
@@ -449,6 +450,16 @@ namespace PocketPet
         void Terrain(float dt)
         {
             var p = transform.position;
+            if (Spec.Boat)
+            {
+                // Ride the swell: bob, and pitch the nose up under power.
+                float bob = Mathf.Sin(Time.time * 1.7f + p.x * 0.3f) * 0.08f + Mathf.Sin(Time.time * 2.9f + p.z * 0.2f) * 0.04f;
+                transform.position = new Vector3(p.x, Town.OceanY + 0.05f + bob, p.z);
+                slopePitch = Mathf.Lerp(slopePitch, -Mathf.Clamp01(Mathf.Abs(Speed) / Mathf.Max(1, Spec.TopSpeed)) * 5 + Mathf.Sin(Time.time * 1.3f) * 1.2f, dt * 3);
+                slopeRoll = Mathf.Lerp(slopeRoll, Mathf.Sin(Time.time * 1.1f + p.x) * 1.5f, dt * 3);
+                Airborne = false; Vy = 0;
+                return;
+            }
             float ground = Town.GroundY(p.x, p.z, p.y);
             if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { slopePitch = Mathf.Lerp(slopePitch, 0, dt * 6); slopeRoll = Mathf.Lerp(slopeRoll, 0, dt * 6); return; }
             Vy -= 24f * dt;
@@ -518,6 +529,7 @@ namespace PocketPet
         bool Probe(Vector3 p, Vector3 dir)
         {
             var front = p + dir.normalized * Length * 0.45f;
+            if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
@@ -529,9 +541,20 @@ namespace PocketPet
             return false;
         }
 
+        bool HitsCar(Vector3 front)
+        {
+            foreach (var other in All)
+            {
+                if (other == this) continue;
+                if ((other.transform.position - front).sqrMagnitude < 1.6f * 1.6f) return true;
+            }
+            return false;
+        }
+
         bool Blocked(Vector3 p)
         {
             var front = p + transform.forward * Mathf.Sign(Speed) * Length * 0.45f;
+            if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;

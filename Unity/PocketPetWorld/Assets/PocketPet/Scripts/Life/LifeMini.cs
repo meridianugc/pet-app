@@ -50,7 +50,7 @@ namespace PocketPet
         {
             if (miniPanel != null) Destroy(miniPanel.gameObject);
             miniPanel = null;
-            if (!bowling && !InBootCamp) Hud.SetGameUi(false);
+            if (!bowling && !InBootCamp && !palmBusy) Hud.SetGameUi(false);
         }
 
         /// A marker sweeps across the bar; tap to stop it. Reports where it stopped, -1 (left) to 1 (right).
