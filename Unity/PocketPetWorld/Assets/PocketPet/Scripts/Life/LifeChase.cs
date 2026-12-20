@@ -288,7 +288,7 @@ namespace PocketPet
 
         void GrabStash()
         {
-            int good = Random.Range(0, Goods.Length);
+            int good = Random.Range(0, Crystal);
             Save.dealStock[good] += 6;
             FinishJob(1800, "You grabbed the stash: $1,800 and 6 " + Goods[good].name.ToLower() + ".");
         }

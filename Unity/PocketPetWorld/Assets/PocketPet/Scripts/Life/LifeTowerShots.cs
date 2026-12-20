@@ -28,7 +28,7 @@ namespace PocketPet
             You.ResetAll();
             Save.day = 8; Save.minute = 15 * 60;
             Save.money = 2400000; Save.dealOn = true; Save.dirty = 42000; Save.credit = 720;
-            Save.dealStock = new[] { 40, 20, 10, 10, 6, 4 };
+            Save.dealStock = new[] { 40, 20, 10, 10, 6, 4, 0, 0, 0 };
 
             // 270-271 The Realty app.
             OpenRealtyApp(0);
