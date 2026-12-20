@@ -718,7 +718,19 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
-            if (OnHighway(p) && p.z > LoopN + 20) return "I-5";
+            if (OnHighway(p) && p.z > LoopN + 20)
+            {
+                // The road you're actually on (the stack's freeways stack up: take the deck at your height).
+                var q2 = new Vector2(p.x, p.z); Road best = null; float bd = 99;
+                foreach (var r in Roads)
+                {
+                    if (!r.Highway || !r.Area.Contains(q2)) continue;
+                    float d = Mathf.Abs(DeckOn(r, r.Horizontal ? p.x : p.z) - p.y);
+                    if (d < bd) { bd = d; best = r; }
+                }
+                return best != null ? best.Name : "I-5";
+            }
+            if (Mathf.Abs(p.x - StackCenter.x) < 260 && p.z > LoopN + 10 && p.z < RidgeZ + 10 && p.x < RingW - RingWidth) return "The Stack";
             if (SkyArea.Contains(new Vector2(p.x, p.z))) return "Skyline Downtown";
             if (p.z > LoopN + 10) return "Northside";
             if (CityArea.Contains(new Vector2(p.x, p.z))) return "Maple City";
