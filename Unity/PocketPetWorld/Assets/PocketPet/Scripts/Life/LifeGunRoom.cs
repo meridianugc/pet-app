@@ -704,8 +704,8 @@ namespace PocketPet
             Save.dealOn = true; Save.gunRoom = true; ApplyGunRoom();
             Save.garage = 2; ApplyGarage();
             Save.guns = new List<int> { 0, 2, 3, 4, 5 }; Save.gun = 2; Save.armorKind = 2; Save.armor = 60;
-            Save.dealStock = new[] { 80, 40, 20, 30, 12, 6 }; Save.dirty = 24000;
-            Save.safeStock = new[] { 120, 0, 60, 0, 40, 0 }; Save.safeCash = 42000;
+            Save.dealStock = new[] { 80, 40, 20, 30, 12, 6, 0, 0, 0 }; Save.dirty = 24000;
+            Save.safeStock = new[] { 120, 0, 60, 0, 40, 0, 0, 0, 0 }; Save.safeCash = 42000;
             // The bookcase.
             You.Place(Home.Bookcase.Stand, 270);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
@@ -775,7 +775,7 @@ namespace PocketPet
             yield return snap("181-shed-menu", 1.0f);
             Hud.CloseMenu();
             Save.dealOn = false; Save.gunRoom = false; Save.guns = new List<int>(); Save.gun = -1; Save.armorKind = 0; Save.armor = 0;
-            Save.dealStock = new int[6]; Save.dirty = 0; Save.safeStock = new int[6]; Save.safeCash = 0;
+            Save.dealStock = new int[9]; Save.dirty = 0; Save.safeStock = new int[9]; Save.safeCash = 0;
             Save.garage = garageWas; ApplyTunnel();
         }
     }

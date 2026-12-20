@@ -338,7 +338,7 @@ namespace PocketPet
                 runAcc -= 1;
                 if (Save.runBags >= Save.runners * packs + Save.runLost * packs) break;
                 int g = -1;
-                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { g = k; break; }
+                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { g = k; break; }
                 if (g < 0)
                 {
                     if (!runEmptyTold) { runEmptyTold = true; Notify("runempty" + Save.day, "Crew", "We're out of product. Hit up Vic so we can keep moving bags tonight.", "Stash", OpenStash, 5); }
@@ -379,7 +379,7 @@ namespace PocketPet
         {
             // Rough nightly take per runner, from what's in your stash right now.
             int best = 0;
-            for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { best = Goods[k].sell; break; }
+            for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { best = Goods[k].sell; break; }
             return Mathf.RoundToInt(best * 0.75f * packs);
         }
 
@@ -471,7 +471,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 4; Save.minute = 21 * 60;
             Save.money = 20000; Save.dealOn = true; Save.heat = 35; Save.dealSales = 40; Save.dirty = 6000;
-            Save.dealStock = new[] { 6, 5, 4, 6, 3, 2 };
+            Save.dealStock = new[] { 6, 5, 4, 6, 3, 2, 0, 0, 0 };
             Save.runners = 2;
             Save.turf = new int[6];
             for (int b = 0; b < flags.Length; b++) MakeFlag(b);
@@ -506,7 +506,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 4; Save.minute = 22 * 60;
             Save.money = 20000; Save.dealOn = true; Save.heat = 20; Save.dealSales = 30; Save.dirty = 1800;
-            Save.dealStock = new[] { 4, 3, 2, 6, 2, 1 };
+            Save.dealStock = new[] { 4, 3, 2, 6, 2, 1, 0, 0, 0 };
             Save.runners = 2;
             Save.turf = new int[6];
             for (int b = 0; b < flags.Length; b++) MakeFlag(b);
