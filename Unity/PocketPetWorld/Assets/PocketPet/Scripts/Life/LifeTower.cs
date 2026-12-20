@@ -674,7 +674,7 @@ namespace PocketPet
             var rng = new System.Random(Save.day * 7 + dayField.Length);
             int want = min + rng.Next(max - min + 1), sold = 0, cash = 0;
             for (int g = 0; g < Save.dealStock.Length && sold < want; g++)
-                while (Save.dealStock[g] > 0 && sold < want) { Save.dealStock[g]--; sold++; cash += Goods[g].sell; }
+                while (Save.dealStock[g] > 0 && !BulkOnly(g) && sold < want) { Save.dealStock[g]--; sold++; cash += Goods[g].sell; }
             DirtyEarn(cash);
             Save.heat = Mathf.Min(100, Save.heat + sold * 0.8f);
             if (dayField == "cookDay") R.cookDay = Save.day; else R.phonesDay = Save.day;
@@ -899,8 +899,8 @@ namespace PocketPet
             if ((t = TT("cages")) != null)
             {
                 t.Add(new Act { Name = "Rent the cages out · +$150/day", Minutes = 5, Move = "Write", Blocked = s => !s.realty.apts ? "Not yours" : s.realty.cages ? "Already rented" : null, OnDone = l => { l.R.cages = true; l.Toast("Storage cages rented to residents. +$150 a day."); } });
-                t.Add(new Act { Name = "Hide product in a cage", Minutes = 5, Move = "Box", Blocked = s => !s.dealOn || TotalStock(s) <= 0 ? "Nothing to hide" : null, OnDone = l => { for (int g = 0; g < 6; g++) { l.Save.safeStock[g] += l.Save.dealStock[g]; l.Save.dealStock[g] = 0; } l.Toast("Your product is in a padlocked cage under somebody else's name. It counts as your safe stash."); } });
-                t.Add(new Act { Name = "Take product back out", Minutes = 5, Move = "Box", Blocked = s => TotalStockSafe(s) <= 0 ? "Nothing in there" : null, OnDone = l => { for (int g = 0; g < 6; g++) { l.Save.dealStock[g] += l.Save.safeStock[g]; l.Save.safeStock[g] = 0; } l.Toast("Product back in your stash."); } });
+                t.Add(new Act { Name = "Hide product in a cage", Minutes = 5, Move = "Box", Blocked = s => !s.dealOn || TotalStock(s) <= 0 ? "Nothing to hide" : null, OnDone = l => { for (int g = 0; g < l.Save.dealStock.Length; g++) { l.Save.safeStock[g] += l.Save.dealStock[g]; l.Save.dealStock[g] = 0; } l.Toast("Your product is in a padlocked cage under somebody else's name. It counts as your safe stash."); } });
+                t.Add(new Act { Name = "Take product back out", Minutes = 5, Move = "Box", Blocked = s => TotalStockSafe(s) <= 0 ? "Nothing in there" : null, OnDone = l => { for (int g = 0; g < l.Save.dealStock.Length; g++) { l.Save.dealStock[g] += l.Save.safeStock[g]; l.Save.safeStock[g] = 0; } l.Toast("Product back in your stash."); } });
             }
             for (int s = 0; s < Tower.Units.Count; s++) UnitActs(Tower.Units[s], f, s);
             if ((t = TT("skybar")) != null)
@@ -1023,8 +1023,8 @@ namespace PocketPet
                     t.Add(new Act { Name = "Harvest the grow room", Minutes = 25, Move = "Box", Blocked = sv => Unit(f, s)?.done == sv.day ? "Harvested today" : null, OnDone = l => { var x = l.Unit(f, s); x.done = l.Save.day; l.Save.dealStock[0] += 10; l.Save.heat = Mathf.Min(100, l.Save.heat + 2); l.Toast("+10 weed from unit " + code + ". The air filters are working overtime."); } });
                     break;
                 case 3:
-                    t.Add(new Act { Name = "Stash product here", Minutes = 5, Move = "Box", Blocked = sv => TotalStock(sv) <= 0 ? "Nothing to stash" : null, OnDone = l => { for (int g = 0; g < 6; g++) { l.Save.safeStock[g] += l.Save.dealStock[g]; l.Save.dealStock[g] = 0; } l.Toast("Product locked in unit " + code + ". Counts as your safe stash."); } });
-                    t.Add(new Act { Name = "Grab product", Minutes = 5, Move = "Box", Blocked = sv => TotalStockSafe(sv) <= 0 ? "It's empty" : null, OnDone = l => { for (int g = 0; g < 6; g++) { l.Save.dealStock[g] += l.Save.safeStock[g]; l.Save.safeStock[g] = 0; } l.Toast("Product back in your stash."); } });
+                    t.Add(new Act { Name = "Stash product here", Minutes = 5, Move = "Box", Blocked = sv => TotalStock(sv) <= 0 ? "Nothing to stash" : null, OnDone = l => { for (int g = 0; g < l.Save.dealStock.Length; g++) { l.Save.safeStock[g] += l.Save.dealStock[g]; l.Save.dealStock[g] = 0; } l.Toast("Product locked in unit " + code + ". Counts as your safe stash."); } });
+                    t.Add(new Act { Name = "Grab product", Minutes = 5, Move = "Box", Blocked = sv => TotalStockSafe(sv) <= 0 ? "It's empty" : null, OnDone = l => { for (int g = 0; g < l.Save.dealStock.Length; g++) { l.Save.dealStock[g] += l.Save.safeStock[g]; l.Save.safeStock[g] = 0; } l.Toast("Product back in your stash."); } });
                     break;
                 case 4:
                     t.Add(new Act { Name = "Turn over the short-stay", Minutes = 20, Move = "Wipe", Line = "Fresh sheets, new code.", Blocked = sv => Unit(f, s)?.done == sv.day ? "Already turned over" : null, OnDone = l => { var x = l.Unit(f, s); x.done = l.Save.day; l.DirtyEarn(300); l.Toast("Cleaned it for tonight's guests. +$300 cash."); } });

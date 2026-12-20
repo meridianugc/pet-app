@@ -570,7 +570,7 @@ namespace PocketPet
             int crew = allies.Count;
             int pay = rv.Pay + crew * 250;
             DirtyEarn(pay);
-            int good = UnityEngine.Random.Range(0, Goods.Length);
+            int good = UnityEngine.Random.Range(0, Crystal);
             if (GoodLocked(good)) good = 0;
             Save.dealStock[good] += rv.Product;
             Save.heat = Mathf.Min(100, Save.heat + 10);
