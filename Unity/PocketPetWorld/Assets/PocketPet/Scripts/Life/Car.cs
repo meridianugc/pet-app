@@ -518,7 +518,8 @@ namespace PocketPet
         bool Probe(Vector3 p, Vector3 dir)
         {
             var front = p + dir.normalized * Length * 0.45f;
-            foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
+                foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
             foreach (var other in All)
             {
@@ -531,7 +532,8 @@ namespace PocketPet
         bool Blocked(Vector3 p)
         {
             var front = p + transform.forward * Mathf.Sign(Speed) * Length * 0.45f;
-            foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
+                foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
             foreach (var other in All)
             {
