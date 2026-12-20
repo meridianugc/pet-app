@@ -20,6 +20,10 @@ namespace PocketPet
 
         void SetUpCeo()
         {
+            // Silver Bay buyers for bulk loads (the bridge and tunnel connect it by road).
+            AddMarket(new Market { Crew = "Port dockworkers", Place = "the Silver Bay port", City = "Silver Bay", At = new Vector3(990, 0, -260), Premium = 0.87f, Likes = Crystal, Coast = true });
+            AddMarket(new Market { Crew = "Exchange Ave traders", Place = "the Financial District", City = "Silver Bay", At = new Vector3(1190, 0, -180), Premium = 0.97f, Likes = Velvet });
+            AddMarket(new Market { Crew = "Arena District promoters", Place = "the Arena District", City = "Silver Bay", At = new Vector3(1440, 0, -140), Premium = 0.92f, Likes = Halo });
             foreach (var site in Town.BaySites)
             {
                 var d = Ceo.Def(site.Id);
