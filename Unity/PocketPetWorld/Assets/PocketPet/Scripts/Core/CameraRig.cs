@@ -351,8 +351,8 @@ namespace PocketPet
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
                 // Walking under a freeway: stay below the deck.
-                float deck = Town.I.RawDeck(position.x, position.z, 1.5f);
-                if (deck > me.position.y + 2.2f && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
+                float deck = Town.I.DeckAbove(position.x, position.z, me.position.y + 2.2f, 1.5f);
+                if (deck < 9999 && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
             }
             Cam.nearClipPlane = 0.08f;
             if (Cam.fieldOfView != 55) Cam.fieldOfView = snap ? 55 : Mathf.MoveTowards(Cam.fieldOfView, 55, dt * 40);
