@@ -389,6 +389,17 @@ namespace PocketPet
             var bar = Group("Suite bar", V(4.5f, 0, 4.2f));
             Station(bar, "work", "Suite bar", V(4.5f, 0, 3.1f), 0);
             Sitter("guest1", "Suit_Male", seed + 7, V(7.6f, 0, 9.6f), 180, Gesture.Kind.Sip);
+            // The practice court inside the suite level: hardwood, a hoop and two players shooting around.
+            Look.Ground(root, new Rect(O.x + 9.5f, O.z + 0.6f, 9.6f, 5.4f), 0.01f, court, "Practice court");
+            Shapes.Box(root, P(14.3f, 0.02f, 3.3f), V(0.08f, 0.01f, 5.4f), Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.2f), "Court line");
+            Shapes.Cylinder(root, P(18.8f, 1.6f, 3.3f), V(0.1f, 1.6f, 0.1f), Pole, "Practice hoop pole");
+            Shapes.Box(root, P(18.5f, 3.05f, 3.3f), V(0.06f, 0.9f, 1.6f), Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.5f), "Practice backboard");
+            Shapes.Cylinder(root, P(18.15f, 2.75f, 3.3f), V(0.45f, 0.02f, 0.45f), Shapes.Mat(Shapes.Hex("#FF6A13"), 0.4f), "Rim");
+            Stander("shooter1", "Casual_Male", seed + 20, V(15.2f, 0, 2.4f), 90, Gesture.Kind.Aim);
+            Stander("shooter2", "Casual2_Male", seed + 21, V(12.4f, 0, 4.2f), 90, Gesture.Kind.Jacks);
+            Shapes.Ball(root, P(16.4f, 1.1f, 2.6f), 0.24f, Shapes.Mat(Shapes.Hex("#E0702A"), 0.3f), "Ball");
+            // Team banners on the walls.
+            for (int i = 0; i < 4; i++) Shapes.Box(root, P(4 + i * 4, 3.2f, D - 0.15f), V(1.4f, 1.8f, 0.04f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? color : "#F4F4F0"), 0.3f), "Banner");
             BizBoss("Suit_Male", V(13.8f, 0, 6.6f), 210, Gesture.Kind.Clipboard);
             CeoDesk(color);
         }

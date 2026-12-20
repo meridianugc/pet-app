@@ -18,7 +18,9 @@ namespace PocketPet
             Rig.Bounds = new Rect(-2000, -2000, 6000, 6000);
 
             // The city from the air, the bridge, the tunnel.
-            Cam(new Vector3(1220, 0, -60), 250, 38, 520);
+            float farWas = Rig.Cam.farClipPlane, fogA = RenderSettings.fogStartDistance, fogB = RenderSettings.fogEndDistance;
+            Rig.Cam.farClipPlane = 1400; RenderSettings.fogStartDistance = 900; RenderSettings.fogEndDistance = 1400;
+            Cam(new Vector3(1200, 0, -40), 250, 40, 620);
             yield return snap("500-silver-bay-aerial", 4f);
             Cam(new Vector3(820, 20, Town.BridgeZ), 300, 16, 140);
             yield return snap("501-bay-bridge", 3f);
@@ -26,7 +28,7 @@ namespace PocketPet
             yield return snap("502-bridge-deck", 2f);
             Cam(new Vector3(820, 6, Town.TunnelZ), 250, 20, 90);
             yield return snap("503-tunnel-road", 2f);
-            Cam(new Vector3(1150, 30, -180), 200, 22, 260);
+            Cam(new Vector3(1180, 0, -170), 200, 42, 420);
             yield return snap("504-financial-district", 3f);
             Cam(new Vector3(1000, 0, -300), 160, 30, 200);
             yield return snap("505-the-port", 2f);
@@ -35,18 +37,20 @@ namespace PocketPet
             Cam(new Vector3(1440, 0, -140), 220, 30, 160);
             yield return snap("507-arena-district", 2f);
 
+            Rig.Cam.farClipPlane = farWas; RenderSettings.fogStartDistance = fogA; RenderSettings.fogEndDistance = fogB;
+
             // Buildings up close.
             var bolt = Town.Site("bolt");
             Rig.Bounds = Town.CamBounds;
             You.Place(bolt.Stand, bolt.Face + 180);
-            Cam(bolt.Stand + new Vector3(0, 2, 0), bolt.Face + 160, 16, 22);
+            Cam(bolt.Stand, 0, 48, 34);
             yield return snap("508-bolt-burger-front", 2.5f);
             var hawks = Town.Site("hawks");
-            Cam(hawks.Stand + new Vector3(0, 6, 0), hawks.Face + 150, 22, 70);
+            Cam(hawks.Stand, 0, 40, 120);
             yield return snap("509-hawks-arena", 2f);
             var bank = Town.Site("bank");
             You.Place(bank.Stand, bank.Face + 180);
-            Cam(bank.Stand + new Vector3(0, 8, 0), bank.Face + 170, 14, 60);
+            Cam(bank.Stand, 0, 45, 90);
             yield return snap("510-maple-trust", 2f);
 
             // Buy Bolt Burger, go inside, run it.
