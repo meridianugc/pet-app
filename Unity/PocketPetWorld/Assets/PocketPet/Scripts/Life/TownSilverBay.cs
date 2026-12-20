@@ -54,6 +54,13 @@ namespace PocketPet
             new BizSite { Id = "coffee", Name = "Daily Grind Coffee", Color = "#6B4226", Style = "store", Col = 2, Row = 5 },
             new BizSite { Id = "golf", Name = "Fairway Country Club", Color = "#2F7D4A", Style = "clubhouse", Col = -1, Row = -1 },
             new BizSite { Id = "karts", Name = "Thunder Alley", Color = "#FF4F1F", Style = "track", Col = 7, Row = 1 },
+            // Palm Shores: doors are set where each place is built.
+            new BizSite { Id = "pier", Name = "Sunset Pier", Color = "#1F6FB2", Style = "pier", Col = -1, Row = -1 },
+            new BizSite { Id = "resort", Name = "Shoreline Resort", Color = "#2A9DB5", Style = "resort", Col = -1, Row = -1 },
+            new BizSite { Id = "surf", Name = "Swell Surf", Color = "#2EC4B6", Style = "shack", Col = -1, Row = -1 },
+            new BizSite { Id = "tiki", Name = "Tiki Tide", Color = "#E07A2E", Style = "shack", Col = -1, Row = -1 },
+            new BizSite { Id = "air", Name = "Coastal Air Tours", Color = "#E2463F", Style = "heli", Col = -1, Row = -1 },
+            new BizSite { Id = "rideroll", Name = "Ride and Roll", Color = "#F2B705", Style = "kiosk", Col = -1, Row = -1 },
         };
 
         public static BizSite Site(string id) => System.Array.Find(BaySites, s => s.Id == id);
@@ -611,7 +618,7 @@ namespace PocketPet
             for (float z = foot.yMin + 3; z < foot.yMax - 2; z += 4)
                 Shapes.Box(root, V(foot.xMin - 0.05f, 3.2f, z), V(0.1f, 2.6f, 2.2f), Shapes.Mat(Shapes.Hex("#2A3442"), 0.9f), "Window");
             Solid(foot, 9.6f, MapBlock);
-            FrontDoor(site, V(foot.xMin, 0, foot.center.y), 270, Shapes.Mat(Shapes.Hex("#2F4A3A"), 0.4f));
+            FrontDoor(site, V(foot.xMin, 0, foot.center.y), 90, Shapes.Mat(Shapes.Hex("#2F4A3A"), 0.4f));
             Sign(V(foot.xMin - 0.1f, 6.2f, foot.center.y), 270, "FAIRWAY COUNTRY CLUB", site.Color, 9, 1.1f);
             site.Foot = foot;
             ParkingBlock(Rect.MinMaxRect(foot.xMin, foot.yMax + 4, foot.xMax, foot.yMax + 28), root, null);

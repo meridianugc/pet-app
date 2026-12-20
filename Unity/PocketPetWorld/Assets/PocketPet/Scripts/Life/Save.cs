@@ -92,6 +92,8 @@ namespace PocketPet
         public bool surfBoard, fishRod, boatOwned;
         public int surfBest, surfSessions, surfContestDay = -1, wheelRides, coasterRides, plush, fishCaught, fishCooler, boatRentDay = -1;
         public float fishBestKg;
+        public int[] beachHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
+        public int beachPaidDay = -1, beachTotal, guardDay = -1, guardShifts, guardRescues, volleyDay = -1;
         public int dunesPaidDay = -1, dunesLast, dunesTotal;
         public int dealSales, busts;
         public int[] dealStock = new int[9];
@@ -201,6 +203,7 @@ namespace PocketPet
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
+                        if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
                         s.empire.Fix();
                         return s;

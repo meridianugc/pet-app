@@ -92,6 +92,7 @@ namespace PocketPet
             SetUpCeo();
             SetUpDunes();
             SetUpPalm();
+            SetUpPalmLife();
             SetUpCoop();
             SetUpCottage();
             SetUpBowl();
@@ -176,6 +177,7 @@ namespace PocketPet
             ClubTick();
             DunesTick();
             PalmTick();
+            PalmLifeTick();
             CoopTick();
             VoiceTick();
             RunnerTick(minutes);
@@ -700,7 +702,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "palm3";
 
         IEnumerator Shots()
         {
@@ -738,6 +740,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "palm3") { yield return PalmLifeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm2") { yield return PalmFunShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm") { yield return PalmShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "bay") { yield return BayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -880,6 +883,7 @@ namespace PocketPet
             yield return BayShots((n, w) => Snap(n, w));
             yield return PalmShots((n, w) => Snap(n, w));
             yield return PalmFunShots((n, w) => Snap(n, w));
+            yield return PalmLifeShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }
