@@ -58,8 +58,8 @@ save(hair, 'hair_cap.png')
 H, Wd = 1024, 512
 img = np.zeros((H, Wd, 4))
 xs = np.arange(Wd)
-for i in range(1400):
-    cx = rng.uniform(0, Wd); w = rng.uniform(0.6, 1.8); length = rng.uniform(0.55, 1.0) * H
+for i in range(4200):
+    cx = rng.uniform(0, Wd); w = rng.uniform(1.0, 2.6); length = rng.uniform(0.55, 1.0) * H
     b = rng.uniform(0.55, 1.0)
     ys = np.arange(int(length))
     wob = cx + np.sin(ys / H * rng.uniform(2, 6) + rng.uniform(0, 6)) * rng.uniform(1, 6)
@@ -73,8 +73,8 @@ for i in range(1400):
                 img[y, xx, 3] = max(img[y, xx, 3], a)
 img[..., 1] = img[..., 0]; img[..., 2] = img[..., 0]
 # fill under strands so cards read solid near the root
-base = np.clip(1.4 - np.linspace(0, 1, H)[:, None] * 1.1, 0, 1) * np.ones((1, Wd))
-img[..., 3] = np.clip(np.maximum(img[..., 3], base * 0.85), 0, 1)
+base = np.clip(1.6 - np.linspace(0, 1, H)[:, None] * 1.0, 0, 1) * np.ones((1, Wd))
+img[..., 3] = np.clip(np.maximum(img[..., 3], base * 0.97), 0, 1)
 img[..., 0] = np.where(img[..., 0] == 0, 0.6, img[..., 0]); img[..., 1] = img[..., 0]; img[..., 2] = img[..., 0]
 Image.fromarray(np.uint8(np.clip(img, 0, 1) * 255), 'RGBA').save(OUT + 'hair_cards.png')
 print('ok')

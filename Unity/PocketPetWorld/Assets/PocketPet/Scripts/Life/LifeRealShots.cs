@@ -33,12 +33,18 @@ namespace PocketPet
             You.Place(at + new Vector3(0, 0, -6), 0);
             Cam(at + Vector3.up * 0.95f, 180, 4, 11.5f);
             yield return snap("500-cast", 2.5f);
-            Cam(at + new Vector3(-3.4f, 1.45f, 0), 180, 2, 3.1f);
+            // Close-ups: hold the camera still exactly where we want it.
+            void Hold(Vector3 eye, Vector3 target, float fov) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye)); }
+            float H = Avatar.RealHeight;
+            Hold(at + new Vector3(-3.0f, H * 0.82f, 3.2f), at + new Vector3(-3.0f, H * 0.78f, 0), 42);
             yield return snap("501-faces-left", 1.2f);
-            Cam(at + new Vector3(3.4f, 1.45f, 0), 180, 2, 3.1f);
+            Hold(at + new Vector3(2.6f, H * 0.82f, 3.2f), at + new Vector3(2.6f, H * 0.78f, 0), 42);
             yield return snap("502-faces-right", 1.2f);
-            Cam(at + new Vector3(-0.4f, 1.55f, 0), 200, 2, 1.25f);
+            Hold(at + new Vector3(-0.42f, H * 0.93f, 0.9f), at + new Vector3(-0.42f, H * 0.9f, 0), 35);
             yield return snap("503-face-close", 1.2f);
+            Hold(at + new Vector3(0.43f, H * 0.93f, 0.9f), at + new Vector3(0.43f, H * 0.9f, 0), 35);
+            yield return snap("503b-face-close", 1.2f);
+            Rig.Mode = CameraRig.View.Overview;
             foreach (var a in crowd) Destroy(a.gameObject);
 
             // You, over the shoulder.
@@ -49,9 +55,10 @@ namespace PocketPet
             for (float t = 0; t < 1.6f; t += Time.deltaTime) { You.Drive(Vector3.forward); yield return null; }
             yield return snap("505-shoulder-walk", 0.05f);
             You.Drive(Vector3.zero);
-            You.Place(at, 30);
-            Cam(at + Vector3.up * 1.55f, 30 + 180, 3, 1.3f);
+            You.Place(at, 0);
+            Hold(at + new Vector3(0.3f, H * 0.9f, 1.4f), at + new Vector3(0, H * 0.82f, 0), 40);
             yield return snap("506-you-portrait", 1.2f);
+            Rig.Mode = CameraRig.View.Overview;
 
             // Behind the wheel: the close chase camera.
             Save.carClaimed = true;
