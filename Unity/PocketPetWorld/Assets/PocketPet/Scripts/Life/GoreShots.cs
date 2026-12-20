@@ -10,7 +10,7 @@ namespace PocketPet
     {
         IEnumerator GoreShots(Func<string, float, IEnumerator> snap)
         {
-            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             Hud.CloseModal();
             You.ResetAll();
             if (InCar) ExitCar();
@@ -19,15 +19,14 @@ namespace PocketPet
             Save.dealOn = true; Save.dealSales = 30;
             Save.guns = new List<int> { 0, 3, 4 }; Save.gun = 4; Save.ammo = new[] { 96, 300, 24, 200 };
             Save.armorKind = 0; Save.armor = 0; Save.hp = 100;
-            var at = BlockAt(1);
-            You.Place(at + new Vector3(0, 0, -3f), 0);
+            You.Place(new Vector3(-16, 0, -62), 90);
             gunOut = true;
             var me = You.transform.position;
             var list = new List<Foe>();
             for (int i = 0; i < 3; i++)
             {
-                var spot = me + Quaternion.Euler(0, -30 + i * 30, 0) * Vector3.forward * (6 + i);
-                list.Add(SpawnFoe(i == 2 ? 1 : 0, Town.Walkable(spot) ? spot : me + new Vector3(i * 2 - 2, 0, 6), 0, 60, false));
+                var spot = me + new Vector3(6 + i * 1.6f, 0, (i - 1) * 1.8f);
+                list.Add(SpawnFoe(i == 2 ? 1 : 0, spot, 0, 60, false));
             }
             foreach (var f in list) f.NextShot = Time.time + 60;
             yield return new WaitForSecondsRealtime(1f);
@@ -67,7 +66,7 @@ namespace PocketPet
             yield return snap("505-closeup", 0.5f);
 
             // 5: you get hit: screen blood.
-            Rig.FollowTarget = You.transform; Rig.Mode = CameraRig.View.Overview; Rig.Yaw = 20; Rig.Pitch = 34; Rig.Distance = 9;
+            Rig.FollowTarget = You.transform; Rig.Mode = CameraRig.View.Overview; Rig.Yaw = 0; Rig.Pitch = 30; Rig.Distance = 9; Rig.Snap();
             lastShotFrom = me + new Vector3(4, 1.3f, 6);
             Hurt(18, You.transform.position + Vector3.up * 1.2f);
             Hurt(18, You.transform.position + Vector3.up * 1.1f);

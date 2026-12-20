@@ -14,9 +14,9 @@ namespace PocketPet
         static readonly Queue<GameObject> decals = new Queue<GameObject>();
         const int MaxDecals = 140;
 
-        static Material Blood => blood ??= Shapes.Mat(Shapes.Hex("#7A0A0C"), 0.55f);
-        static Material Wet => bloodWet ??= Shapes.Mat(Shapes.Hex("#5C0608"), 0.92f);
-        static Material Dark => bloodDark ??= Shapes.Mat(Shapes.Hex("#3E0405"), 0.8f);
+        static Material Blood => blood ??= Shapes.Mat(Shapes.Hex("#5E0708"), 0.6f);
+        static Material Wet => bloodWet ??= Shapes.Mat(Shapes.Hex("#480406"), 0.92f);
+        static Material Dark => bloodDark ??= Shapes.Mat(Shapes.Hex("#300303"), 0.8f);
         static Material Particle
         {
             get
@@ -280,12 +280,12 @@ namespace PocketPet
                 rt.SetAsFirstSibling();
                 var img = go.GetComponent<Image>();
                 img.sprite = splatSprite; img.raycastTarget = false;
-                img.color = new Color(0.55f, 0.02f, 0.03f, 0.85f);
+                img.color = new Color(0.5f, 0.02f, 0.03f, 0.75f);
                 // Mostly around the edges, where it won't hide the fight.
-                float x = Random.value < 0.5f ? Random.Range(0.02f, 0.22f) : Random.Range(0.78f, 0.98f);
+                float x = Random.value < 0.5f ? Random.Range(0.02f, 0.14f) : Random.Range(0.86f, 0.98f);
                 float y = Random.Range(0.08f, 0.92f);
                 rt.anchorMin = rt.anchorMax = new Vector2(x, y);
-                float s = Random.Range(220f, 420f) * (0.7f + amount);
+                float s = Random.Range(130f, 230f) * (0.7f + amount * 0.6f);
                 rt.sizeDelta = new Vector2(s, s * Random.Range(0.8f, 1.2f));
                 rt.localEulerAngles = new Vector3(0, 0, Random.Range(0f, 360f));
                 screen.Add(img);
@@ -329,7 +329,7 @@ namespace PocketPet
         void Update()
         {
             age += Time.unscaledDeltaTime;
-            var c = img.color; c.a = Mathf.Lerp(0.85f, 0, Mathf.Clamp01((age - 0.8f) / 2.2f)); img.color = c;
+            var c = img.color; c.a = Mathf.Lerp(0.75f, 0, Mathf.Clamp01((age - 0.8f) / 2.2f)); img.color = c;
             ((RectTransform)transform).anchoredPosition += new Vector2(0, -14 * Time.unscaledDeltaTime);
             if (age > 3.2f) Destroy(gameObject);
         }
