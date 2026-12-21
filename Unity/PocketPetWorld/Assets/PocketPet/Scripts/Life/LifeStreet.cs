@@ -56,7 +56,7 @@ namespace PocketPet
             pitchWho = who; pitchUntil = Time.time + 5;
             if (askedToday.Contains(who) && force < 0) { Toast("\"I already told you no.\"", true); return; }
             askedToday.Add(who);
-            bool night = NightOut((int)Save.minute);
+            bool night = true;   // people buy at any hour now
             float charm = Skills.Level(Save.skills[(int)Skill.Charisma]) * 0.03f;
             float yes = (night ? 0.36f : 0.16f) + charm;
             float trouble = (night ? 0.08f : 0.14f) + Save.heat / 600f;
@@ -80,7 +80,8 @@ namespace PocketPet
                 return;
             }
             var have = new List<int>();
-            for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) have.Add(g);
+            for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0 && !BulkOnly(g)) have.Add(g);
+            if (have.Count == 0) { Toast("\"Velvet? Halo? That's way out of my league.\" Sell those in bulk (Hustles > Smuggling).", true); return; }
             int good = have[UnityEngine.Random.Range(0, have.Count)];
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 3));
             int pay = qty * Mathf.RoundToInt(Goods[good].sell * UnityEngine.Random.Range(0.95f, 1.2f));
@@ -115,7 +116,7 @@ namespace PocketPet
             You.ResetAll();
             if (InCar) ExitCar();
             Save.day = 5; Save.minute = 21 * 60 + 30;
-            Save.dealOn = true; Save.dealStock = new[] { 4, 2, 1, 0, 0, 0 };
+            Save.dealOn = true; Save.dealStock = new[] { 4, 2, 1, 0, 0, 0, 0, 0, 0 };
             Avatar who = null;
             foreach (var a in Traffic.People) { who = a; break; }
             if (who == null) yield break;
@@ -128,7 +129,7 @@ namespace PocketPet
             yield return snap("167-street-sale", 1.0f);
             Hud.CloseModal();
             pitchWho = null;
-            Save.dealOn = false; Save.dealStock = new int[6]; Save.heat = 0;
+            Save.dealOn = false; Save.dealStock = new int[9]; Save.heat = 0;
         }
     }
 }

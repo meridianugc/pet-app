@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// The after-dark arc, part 1: from a corner to a crew to running turf.
-    /// Deal money is dirty cash. Runners sell for you overnight, claimed blocks pay a nightly cut,
+    /// Deal money is dirty cash. Runners sell for you around the clock, claimed blocks pay a nightly cut,
     /// the Vipers try to take blocks back, and your legit businesses clean the cash.
     /// Everything here is in-game fiction: made-up money, risk and story.
     public partial class Life
@@ -126,7 +126,7 @@ namespace PocketPet
             if (!Shooting) Save.Write();
         }
 
-        // ---------- Night: runners on the street, the Vipers on a contested block ----------
+        // ---------- Runners on the street (all day), the Vipers on a contested block (night) ----------
 
         void CrewTick(bool night)
         {
@@ -134,7 +134,7 @@ namespace PocketPet
             for (int b = 0; b < flags.Length; b++)
                 if (flags[b] != null) { bool want = Save.dealOn && (Save.turf[b] > 0 || Save.runners > 0); if (flags[b].activeSelf != want) flags[b].SetActive(want); }
 
-            int want_ = show ? Save.runners : 0;
+            int want_ = Save.dealOn ? Save.runners : 0;   // runners work their corners day and night now
             while (runnerBodies.Count > want_) { var r = runnerBodies[runnerBodies.Count - 1]; runnerBodies.RemoveAt(runnerBodies.Count - 1); if (r != null) Destroy(r.gameObject); }
             while (runnerBodies.Count < want_)
             {
@@ -221,7 +221,7 @@ namespace PocketPet
                 DirtyEarn(cut);
                 Save.heat = Mathf.Min(100, Save.heat + blocks * 1.5f);
                 report.Add("Your " + blocks + (blocks == 1 ? " block" : " blocks") + " paid $" + cut.ToString("N0") + ".");
-                if (Save.turfHit < 0 && UnityEngine.Random.value < 0.22f)
+                if (Save.turfHit < 0 && Save.day >= Save.vipersQuiet && UnityEngine.Random.value < 0.22f)
                 {
                     var ours = new List<int>();
                     for (int b = 0; b < Save.turf.Length; b++) if (Save.turf[b] > 0) ours.Add(b);
@@ -254,12 +254,12 @@ namespace PocketPet
             string lines;
             var buttons = new List<(string, bool, Action)>();
             if (!Save.dealOn) lines = "Get Vic's number first.";
-            else if (Save.dealSales < CrewAt) lines = "Sell " + (CrewAt - Save.dealSales) + " more bags to earn a crew. Runners sell for you every night while you sleep or work.";
+            else if (Save.dealSales < CrewAt) lines = "Sell " + (CrewAt - Save.dealSales) + " more bags to earn a crew. Runners sell for you around the clock, even while you sleep or work.";
             else
             {
-                lines = "Rank: " + RankNames[DealRank] + ". " + Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + RunnerList() : "") + ". Each sells " + Save.runnerPacks + " bags a night (keeps 25%), " + Mathf.RoundToInt(RunnerRisk(Save.runnerPacks) * 100) + "% pickup risk.\n" + (RunnerTonight != "" ? RunnerTonight + ".\n" : "")
+                lines = "Rank: " + RankNames[DealRank] + ". " + Save.runners + " of 3 runners" + (Save.runners > 0 ? ": " + RunnerList() : "") + ". Each sells " + Save.runnerPacks + " bags a day, day and night (keeps 25%), " + Mathf.RoundToInt(RunnerRisk(Save.runnerPacks) * 100) + "% pickup risk.\n" + (RunnerTonight != "" ? RunnerTonight + ".\n" : "")
                     + (CleanPerNight > 0 ? "Businesses clean $" + CleanPerNight.ToString("N0") + " a night." : "Own a business to clean dirty cash.")
-                    + (lastCrewReport != "" ? "\nLast night: " + lastCrewReport.Split('\n')[0] : "");
+                    + (lastCrewReport != "" ? "\nLast report: " + lastCrewReport.Split('\n')[0] : "");
                 if (Save.runners < 3)
                 {
                     bool ok = Save.money + Save.dirty >= RunnerPrice;
@@ -301,26 +301,25 @@ namespace PocketPet
 
         // ---------- Runner orders ----------
 
-        /// Chance each runner gets picked up tonight: heat makes it worse, and so does carrying more.
+        /// Chance each runner gets picked up today: heat makes it worse, and so does carrying more.
         float RunnerRisk(int packs) => Mathf.Clamp((0.01f + Mathf.Max(0, Save.heat - 15) / 260f + packs * 0.0026f) * CopRisk, 0.01f, 0.9f);
 
-        /// Runners work the whole night (8 PM to 3 AM), a bag at a time, out of your stash.
-        /// Each sells the number of bags you set, keeps 25%, and every bag is a small chance
-        /// of getting picked up. Morning brings the night's report.
+        /// Runners work around the clock now, a bag at a time, out of your stash: their "day"
+        /// runs 6 AM to 6 AM. Each sells the number of bags you set per day, keeps 25%, and every
+        /// bag is a small chance of getting picked up. They move faster after dark (the street is
+        /// busier), slower in the morning. 6 AM brings the report.
         float runAcc;
         bool runEmptyTold;
+        const int RunDayStart = 6 * 60;
+
+        /// How busy the street is at this minute, relative to the day's average (averages ~1 over 24 h).
+        static float RunPace(int m) => NightOut(m) ? 1.45f : (m < 11 * 60 ? 0.6f : 0.85f);
 
         void RunnerTick(float minutes)
         {
             if (!Save.dealOn) return;
             int m = (int)Save.minute;
-            bool night = NightOut(m);
-            int nightKey = m >= 12 * 60 ? Save.day : Save.day - 1;
-            if (!night)
-            {
-                if (Save.runNight >= 0 && !Save.runReported) RunnerReport();
-                return;
-            }
+            int nightKey = m >= RunDayStart ? Save.day : Save.day - 1;
             if (Save.runNight != nightKey)
             {
                 if (Save.runNight >= 0 && !Save.runReported) RunnerReport();
@@ -331,17 +330,17 @@ namespace PocketPet
             DealerNight(minutes);
             if (Save.runners <= 0 || minutes <= 0) return;
             int packs = Mathf.Clamp(Save.runnerPacks, 1, 300);
-            runAcc += minutes * Save.runners * packs / 420f;   // 7 hours of night
+            runAcc += minutes * RunPace(m) * Save.runners * packs / 1440f;   // spread over the whole day
             float perBagRisk = RunnerRisk(packs) / packs;
             while (runAcc >= 1 && Save.runners > 0)
             {
                 runAcc -= 1;
                 if (Save.runBags >= Save.runners * packs + Save.runLost * packs) break;
                 int g = -1;
-                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { g = k; break; }
+                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { g = k; break; }
                 if (g < 0)
                 {
-                    if (!runEmptyTold) { runEmptyTold = true; Notify("runempty" + Save.day, "Crew", "We're out of product. Hit up Vic so we can keep moving bags tonight.", "Stash", OpenStash, 5); }
+                    if (!runEmptyTold) { runEmptyTold = true; Notify("runempty" + Save.day, "Crew", "We're out of product. Hit up Vic so we can keep moving bags.", "Stash", OpenStash, 5); }
                     runAcc = 0;
                     break;
                 }
@@ -364,7 +363,7 @@ namespace PocketPet
         {
             Save.runReported = true;
             if (Save.runBags == 0 && Save.runLost == 0 && Save.dlrBags == 0 && Save.dlrLost == 0) return;
-            string text = (Save.runBags > 0 || Save.runLost > 0 ? "Last night your runners sold " + Save.runBags + " bags for +$" + Save.runCash.ToString("N0") + " dirty." + (Save.runLost > 0 ? " " + Save.runLost + " got picked up." : "") : "Last night:")
+            string text = (Save.runBags > 0 || Save.runLost > 0 ? "Since yesterday morning your runners sold " + Save.runBags + " bags for +$" + Save.runCash.ToString("N0") + " dirty." + (Save.runLost > 0 ? " " + Save.runLost + " got picked up." : "") : "Since yesterday morning:")
                 + (Save.dlrBags > 0 || Save.dlrLost > 0 ? " Your dealers bought " + Save.dlrBags + " bags wholesale for +$" + Save.dlrCash.ToString("N0") + "." + (Save.dlrLost > 0 ? " " + Save.dlrLost + " got raided." : "") : "")
                 + " Stash left: " + Stock() + ".";
             lastCrewReport = text;
@@ -373,13 +372,13 @@ namespace PocketPet
 
         string RunnerList() { var l = new List<string>(); for (int i = 0; i < Save.runners; i++) l.Add(RunnerName(i)); return string.Join(", ", l); }
 
-        string RunnerTonight => !Save.dealOn || Save.runners == 0 && Save.runBags == 0 && Save.dealerNames.Count == 0 ? "" : "Runners tonight: " + Save.runBags + " bags, +$" + Save.runCash.ToString("N0") + (Save.dealerNames.Count > 0 || Save.dlrBags > 0 ? "  ·  dealers: " + Save.dlrBags + " bags, +$" + Save.dlrCash.ToString("N0") : "");
+        string RunnerTonight => !Save.dealOn || Save.runners == 0 && Save.runBags == 0 && Save.dealerNames.Count == 0 ? "" : "Runners today: " + Save.runBags + " bags, +$" + Save.runCash.ToString("N0") + (Save.dealerNames.Count > 0 || Save.dlrBags > 0 ? "  ·  dealers: " + Save.dlrBags + " bags, +$" + Save.dlrCash.ToString("N0") : "");
 
         int RunnerTake(int packs)
         {
             // Rough nightly take per runner, from what's in your stash right now.
             int best = 0;
-            for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0) { best = Goods[k].sell; break; }
+            for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { best = Goods[k].sell; break; }
             return Mathf.RoundToInt(best * 0.75f * packs);
         }
 
@@ -391,16 +390,16 @@ namespace PocketPet
             {
                 int p = n;
                 int risk = Mathf.RoundToInt(RunnerRisk(p) * 100);
-                string sub = (Save.runnerPacks == p ? "Current  ·  " : "") + "~$" + (RunnerTake(p) * Save.runners).ToString("N0") + " a night  ·  " + risk + "% pickup risk each";
+                string sub = (Save.runnerPacks == p ? "Current  ·  " : "") + "~$" + (RunnerTake(p) * Save.runners).ToString("N0") + " a day  ·  " + risk + "% pickup risk each";
                 items.Add((p + (p == 1 ? " bag" : " bags") + " each", sub, true, () =>
                 {
                     Save.runnerPacks = p;
                     Hud.CloseModal();
-                    Toast("Runners will carry " + p + (p == 1 ? " bag" : " bags") + " each tonight. " + (risk >= 25 ? "That's risky with the heat this high." : risk <= 8 ? "Nice and quiet." : "Fair risk."), risk >= 25);
+                    Toast("Runners will carry " + p + (p == 1 ? " bag" : " bags") + " each a day. " + (risk >= 25 ? "That's risky with the heat this high." : risk <= 8 ? "Nice and quiet." : "Fair risk."), risk >= 25);
                     hustlePage = 2; OpenHustles();
                 }));
             }
-            Tiles("How many bags does each runner sell a night?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
+            Tiles("How many bags does each runner sell a day?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
         }
 
         // ---------- Tagging a block ----------
@@ -471,7 +470,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 4; Save.minute = 21 * 60;
             Save.money = 20000; Save.dealOn = true; Save.heat = 35; Save.dealSales = 40; Save.dirty = 6000;
-            Save.dealStock = new[] { 6, 5, 4, 6, 3, 2 };
+            Save.dealStock = new[] { 6, 5, 4, 6, 3, 2, 0, 0, 0 };
             Save.runners = 2;
             Save.turf = new int[6];
             for (int b = 0; b < flags.Length; b++) MakeFlag(b);
@@ -506,7 +505,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 4; Save.minute = 22 * 60;
             Save.money = 20000; Save.dealOn = true; Save.heat = 20; Save.dealSales = 30; Save.dirty = 1800;
-            Save.dealStock = new[] { 4, 3, 2, 6, 2, 1 };
+            Save.dealStock = new[] { 4, 3, 2, 6, 2, 1, 0, 0, 0 };
             Save.runners = 2;
             Save.turf = new int[6];
             for (int b = 0; b < flags.Length; b++) MakeFlag(b);

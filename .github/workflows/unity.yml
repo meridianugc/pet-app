@@ -126,6 +126,7 @@ jobs:
           mkdir -p docs/screens/game
           rm -f docs/screens/game/*.png
           cp "$DATA/Documents/shots/"*.png docs/screens/game/ 2>/dev/null || cp "$RUNNER_TEMP/last.png" docs/screens/game/last.png
+          cp "$DATA/Documents/shots/"*-report.txt docs/screens/game/ 2>/dev/null || true
           ls -la docs/screens/game
 
       - name: Save the screenshots to the branch

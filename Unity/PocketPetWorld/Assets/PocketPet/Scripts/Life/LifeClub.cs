@@ -370,7 +370,8 @@ namespace PocketPet
             if (!Save.dealOn) return;
             bool own = lounge ? Save.lounge : Save.club;
             float mult = lounge ? 1.6f : 1.35f;
-            Hud.OpenModal(lounge ? "The high rollers" : "The party crowd", new Vector2(1100, 600), out var body);
+            int shown = 0; for (int q = 0; q < Goods.Length; q++) if (!GoodLocked(q) && !BulkOnly(q)) shown++;
+            Hud.OpenModal(lounge ? "The high rollers" : "The party crowd", new Vector2(1100, Mathf.Max(600, 150 + (shown + 1) / 2 * 104)), out var body);
             int left = ClubBuyersLeft;
             float risk = ClubRisk(lounge);
             var sum = Ui.Label("Sum", body, left + " buyers left tonight  ·  they pay " + Mathf.RoundToInt((mult - 1) * 100) + "% over street  ·  " + Mathf.RoundToInt(risk * 100) + "% chance security spots you" + (own ? " (your staff looks away)" : ""), 21, Hud.Gold, true, TextAnchor.UpperLeft);
@@ -378,15 +379,15 @@ namespace PocketPet
             int row = 0;
             for (int g = 0; g < Goods.Length; g++)
             {
-                if (GoodLocked(g)) continue;
+                if (GoodLocked(g) || BulkOnly(g)) continue;
                 int good = g;
                 int price = Mathf.RoundToInt(Goods[g].sell * mult);
                 var card = Hud.Card("Good", body, new Color(1, 1, 1, 0.07f));
-                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((row % 2) * 540, -44 - (row / 2) * 120), new Vector2(520, 108));
+                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((row % 2) * 540, -44 - (row / 2) * 104), new Vector2(520, 94));
                 var n = Ui.Label("Name", card.transform, Goods[g].name + "  ·  " + Save.dealStock[g] + " on you", 23, Color.white, true, TextAnchor.UpperLeft);
-                Ui.Stretch(n.rectTransform, 18, 200, 14, 54);
+                Ui.Stretch(n.rectTransform, 18, 200, 10, 46);
                 var p = Ui.Label("Price", card.transform, "$" + price + " a bag", 20, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Stretch(p.rectTransform, 18, 200, 56, 12);
+                Ui.Stretch(p.rectTransform, 18, 200, 50, 8);
                 bool ok = Save.dealStock[g] > 0 && left > 0;
                 var b = Hud.Pill(card.transform, ok ? "Sell 1" : left <= 0 ? "No buyers" : "None left", ok ? Hud.Mint : new Color(1, 1, 1, 0.06f), ok ? Hud.Ink : Hud.Muted, 21, () => { if (ok) ClubSell(good, price, lounge); });
                 Ui.Place((RectTransform)b.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-14, 0), new Vector2(170, 58));

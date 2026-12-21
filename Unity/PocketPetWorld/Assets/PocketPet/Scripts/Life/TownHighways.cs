@@ -50,12 +50,17 @@ namespace PocketPet
             MessageBoard(Vt(LoopW), -180, 1);
             MessageBoard(H(RingS), 295, 1);
             MessageBoard(Vt(LoopE), 52, -1);
+            MessageBoard(H(RingN), 600, -1);
+            MessageBoard(Vt(RingE), 300, -1);
+            MessageBoard(Roads.Find(o => o.Name == "I-20"), 0, 1);
+            MessageBoard(Roads.Find(o => o.Name == "US 45"), 150, 1);
 
             // Billboards just outside the loop and the I-5.
             int k = 0;
             for (float x = -120; x < 720; x += 130) Billboard(V(x, 0, LoopS - 8 - 5), 0, k++);
             for (float z = -340; z < 40; z += 120) Billboard(V(LoopE + 8 + 5, 0, z), 270, k++);
-            for (float x = 320; x < 660; x += 140) Billboard(V(x, 0, RingN + RingWidth / 2 + 4.5f), 180, k++);
+            for (float x = 320; x < 660; x += 140) Billboard(V(x, 0, RingN + RingWidth / 2 + 4.5f), 180, k++, 9);   // up high, beside the raised I-5
+            Billboard(V(SR75X - 30, 0, 180), 90, k++, 4); Billboard(V(US45X + 30, 0, 400), 270, k++, 12);
             for (float z = -360; z < 40; z += 130) if (Mathf.Abs(z - Dunes.RoadZ) > 16) Billboard(V(LoopW - 8 - 5, 0, z), 90, k++);
 
             // Speed limits and hill warnings.
@@ -71,10 +76,11 @@ namespace PocketPet
             foreach (var sp in Spans)
             {
                 if (!sp.Hill || sp.H < 3.5f) continue;
-                RoadSign(sp.R, sp.A - sp.L - 8, 1, "HILL\nAHEAD", "#D9A21B");
-                RoadSign(sp.R, sp.B + sp.L + 8, -1, "HILL\nAHEAD", "#D9A21B");
+                RoadSign(sp.R, sp.Lo - 8, 1, "HILL\nAHEAD", "#D9A21B");
+                RoadSign(sp.R, sp.Hi + 8, -1, "HILL\nAHEAD", "#D9A21B");
             }
 
+            StackDressing();
             WorldEdge();
         }
 
@@ -82,19 +88,21 @@ namespace PocketPet
 
         void MessageBoard(Road r, float s, int dir)
         {
-            if (r == null || Elevated(r, s)) return;
+            if (r == null) return;
+            if (Cut(r, s)) return;
             if (Nodes.Exists(n => (r.Horizontal ? n.H : n.V) == r && Mathf.Abs((r.Horizontal ? n.P.x : n.P.z) - s) < (r.Horizontal ? n.V : n.H).Width / 2 + 4)) return;
             var travel = r.Horizontal ? V(dir, 0, 0) : V(0, 0, dir);
             var across = V(travel.z, 0, -travel.x);     // to the drivers' right
-            var at = P(r, s, 0, 0);
-            float half = r.Width / 2 + 0.8f;
+            float lift = DeckOn(r, s);                 // up on a deck the posts stand on the parapets
+            var at = P(r, s, 0, lift);
+            float half = lift > 0.05f ? r.Width / 2 - 0.15f : r.Width / 2 + 0.8f;
             var g = new GameObject("Message board").transform;
             g.SetParent(root, false);
             foreach (int side in new[] { -1, 1 })
             {
                 var post = at + across * side * half;
                 Shapes.Box(g, post + V(0, 4f, 0), V(0.45f, 8f, 0.45f), Pole, "Post");
-                Solids.Add(new Rect(post.x - 0.3f, post.z - 0.3f, 0.6f, 0.6f));
+                if (lift <= 0.05f) Solids.Add(new Rect(post.x - 0.3f, post.z - 0.3f, 0.6f, 0.6f));
             }
             // A truss over the whole road.
             Shapes.Box(g, at + V(0, 7.7f, 0), r.Horizontal ? V(0.5f, 0.5f, half * 2 + 0.4f) : V(half * 2 + 0.4f, 0.5f, 0.5f), Pole, "Truss");
@@ -162,7 +170,7 @@ namespace PocketPet
 
         // ---------- Billboards and road signs ----------
 
-        void Billboard(Vector3 at, float yaw, int k)
+        void Billboard(Vector3 at, float yaw, int k, float rise = 0)
         {
             if (!World.Contains(new Vector2(at.x, at.z))) return;
             var q = new Vector2(at.x, at.z);
@@ -175,18 +183,18 @@ namespace PocketPet
             var steel = Shapes.Mat(Shapes.Hex("#4A505C"), 0.5f);
             foreach (int side in new[] { -1, 1 })
             {
-                Shapes.Box(g, V(side * 4.2f, 4.5f, 0.3f), V(0.5f, 9f, 0.5f), steel, "Leg");
+                Shapes.Box(g, V(side * 4.2f, (9f + rise) / 2, 0.3f), V(0.5f, 9f + rise, 0.5f), steel, "Leg");
                 var p = g.TransformPoint(V(side * 4.2f, 0, 0.3f));
                 Solids.Add(new Rect(p.x - 0.35f, p.z - 0.35f, 0.7f, 0.7f));
             }
-            Shapes.Box(g, V(0, 8.7f, 1.4f), V(13.2f, 0.12f, 1.2f), steel, "Catwalk");
-            Shapes.Box(g, V(0, 11.6f, 0.6f), V(13.4f, 5.4f, 0.25f), Shapes.Mat(Shapes.Hex("#EDEDED"), 0.3f), "Frame");
-            Sign(g.TransformPoint(V(0, 11.6f, 0.9f)), yaw, text, color, 12.6f, 4.8f, g);
+            Shapes.Box(g, V(0, 8.7f + rise, 1.4f), V(13.2f, 0.12f, 1.2f), steel, "Catwalk");
+            Shapes.Box(g, V(0, 11.6f + rise, 0.6f), V(13.4f, 5.4f, 0.25f), Shapes.Mat(Shapes.Hex("#EDEDED"), 0.3f), "Frame");
+            Sign(g.TransformPoint(V(0, 11.6f + rise, 0.9f)), yaw, text, color, 12.6f, 4.8f, g);
             // Lamps along the catwalk that light it up at night.
             for (float x = -4.5f; x <= 4.6f; x += 3f)
             {
-                Shapes.Box(g, V(x, 9.0f, 1.8f), V(0.08f, 0.5f, 0.08f), steel, "Lamp arm");
-                var lamp = Shapes.Box(g, V(x, 9.25f, 1.9f), V(0.5f, 0.18f, 0.3f), Shapes.Glow(Shapes.Hex("#FFF1CF")), "Lamp");
+                Shapes.Box(g, V(x, 9.0f + rise, 1.8f), V(0.08f, 0.5f, 0.08f), steel, "Lamp arm");
+                var lamp = Shapes.Box(g, V(x, 9.25f + rise, 1.9f), V(0.5f, 0.18f, 0.3f), Shapes.Glow(Shapes.Hex("#FFF1CF")), "Lamp");
                 LampGlows.Add(lamp.GetComponent<Renderer>());
             }
         }
@@ -229,17 +237,19 @@ namespace PocketPet
                 }
                 Solids.Add(Rect.MinMaxRect(Mathf.Min(a.x, b.x) - T, Mathf.Min(a.z, b.z) - T, Mathf.Max(a.x, b.x) + T, Mathf.Max(a.z, b.z) + T));
             }
-            Side(V(x0, 0, z0), V(x1, 0, z0));
-            Side(V(x0, 0, z1), V(x1, 0, z1));
-            Side(V(x0, 0, z0), V(x0, 0, z1));
+            // The south side is the ocean: no wall there.
+            z0 = SandEdge;
+            // West of the city the mountains are the edge: no wall, just a line you can't cross.
+            Side(V(Mtn.East, 0, z1), V(x1, 0, z1));
             Side(V(x1, 0, z0), V(x1, 0, z1));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 2, World.yMax - 0.6f, Mtn.East, World.yMax + 2));
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);
-            Look.Ground(root, Rect.MinMaxRect(World.xMin - 140, World.yMin - 140, World.xMin, World.yMax + 140), -0.02f, lawn, "Far lawn");
-            Look.Ground(root, Rect.MinMaxRect(World.xMin, World.yMin - 140, World.xMax + 30, World.yMin), -0.02f, lawn, "Far lawn");
-            Look.Ground(root, Rect.MinMaxRect(World.xMin, World.yMax, World.xMax + 30, World.yMax + 140), -0.02f, lawn, "Far lawn");
-            Look.Ground(root, Rect.MinMaxRect(World.xMax, World.yMin, World.xMax + 30, World.yMax), -0.02f, lawn, "Far lawn");
+            
+            Look.Ground(root, Rect.MinMaxRect(Mtn.East, World.yMax, World.xMax + 30, World.yMax + 140), -0.02f, lawn, "Far lawn");
+            Look.Ground(root, Rect.MinMaxRect(World.xMax, SandEdge, World.xMax + 30, World.yMax), -0.02f, lawn, "Far lawn");
 
             // Rolling hills and trees out past the wall.
             var greens = new[] { Shapes.Mat(Shapes.Hex("#6E9F58"), 0.05f), Shapes.Mat(Shapes.Hex("#5F8F4E"), 0.05f), Shapes.Mat(Shapes.Hex("#7FAE62"), 0.05f) };
@@ -250,22 +260,18 @@ namespace PocketPet
                 var b = Shapes.Ball(root, V(x, -ry * 0.25f, z), 1, greens[rng.Next(greens.Length)], "Far hill");
                 b.transform.localScale = V(rx * 2, ry * 2, rz * 2);
             }
-            for (float x = World.xMin - 20; x < World.xMax + 20; x += 38)
+            for (float x = Mtn.East + 20; x < World.xMax + 20; x += 38)
             {
-                Hump(x, World.yMin - 48 - (float)rng.NextDouble() * 30);
                 Hump(x, World.yMax + 48 + (float)rng.NextDouble() * 30);
             }
-            for (float z = World.yMin; z < World.yMax; z += 38)
-                Hump(World.xMin - 48 - (float)rng.NextDouble() * 30, z);
+
             // Trees in a band just outside the wall.
-            for (float x = World.xMin + 10; x < World.xMax - 10; x += 17)
+            for (float x = Mtn.East + 10; x < World.xMax - 10; x += 17)
             {
-                Tree(V(x + (float)rng.NextDouble() * 6, 0, World.yMin - 9 - (float)rng.NextDouble() * 8), 3.2f, 7f);
                 Tree(V(x + (float)rng.NextDouble() * 6, 0, World.yMax + 9 + (float)rng.NextDouble() * 8), 3.2f, 7f);
             }
-            for (float z = World.yMin + 10; z < World.yMax - 10; z += 17)
+            for (float z = SandEdge + 10; z < World.yMax - 10; z += 17)
             {
-                Tree(V(World.xMin - 9 - (float)rng.NextDouble() * 8, 0, z + (float)rng.NextDouble() * 6), 3.2f, 7f);
                 Tree(V(World.xMax + 8 + (float)rng.NextDouble() * 6, 0, z + (float)rng.NextDouble() * 6), 3.2f, 7f);
             }
         }

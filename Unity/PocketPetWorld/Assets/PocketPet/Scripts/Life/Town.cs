@@ -19,6 +19,8 @@ namespace PocketPet
             public float At, From, To, Width;
             public bool Highway, City;            // Loop 1 (no sidewalks or lamps) / Maple City streets
             public bool Wide;                     // the I-5: five lanes each way
+            public bool Sky;                      // an elevated freeway: only joins other roads at its own ends
+            public bool Mountain;                 // Pinecrest Pass and the logging road: drawn on the mountainside by TownPinecrest
             public Rect Area => Horizontal ? new Rect(From - Width / 2, At - Width / 2, To - From + Width, Width) : new Rect(At - Width / 2, From - Width / 2, Width, To - From + Width);
         }
 
@@ -44,7 +46,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-490, -405, 1245, 905);
+        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3270, 1380);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -80,7 +82,7 @@ namespace PocketPet
         void Lay()
         {
             // Grass under the whole town (the home lawn sits on top of it).
-            Look.GroundHole(root, World, Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            Look.GroundHole(root, Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, World.yMax), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
@@ -100,12 +102,20 @@ namespace PocketPet
             DuneRoads();
             CottageRoads();
             ServiceRoads();
+            StackRoads();
+            SilverBayRoads();
+            PalmShoresRoads();
+            PinecrestRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
             foreach (var h in Roads) if (h.Horizontal)
                 foreach (var v in Roads) if (!v.Horizontal && v.At >= h.From - 0.1f && v.At <= h.To + 0.1f && h.At >= v.From - 0.1f && h.At <= v.To + 0.1f)
+                {
+                    // An elevated freeway flies over everything it crosses; it only meets roads at its ends.
+                    if ((h.Sky || v.Sky) && !(Mathf.Abs(v.At - h.From) < 0.1f || Mathf.Abs(v.At - h.To) < 0.1f || Mathf.Abs(h.At - v.From) < 0.1f || Mathf.Abs(h.At - v.To) < 0.1f)) continue;
                     Nodes.Add(new Node { Index = Nodes.Count, P = V(v.At, 0, h.At), H = h, V = v });
+                }
             foreach (var n in Nodes)
                 foreach (var m in Nodes)
                 {
@@ -137,12 +147,16 @@ namespace PocketPet
             HighwayExtras();
             DuneLand();
             CottageLand();
+            SilverBay();
+            PalmShores();
+            Pinecrest();
             Lamps();
         }
 
         void DrawRoad(Road r)
         {
             float y = r.Horizontal ? 0.010f : 0.012f;
+            if (r.Mountain) { Map.Add((r.Area, MapRoad, 2)); return; }
             if (r.Highway && Spans.Exists(sp => sp.R == r)) DrawHighwayGround(r);
             else Look.Ground(root, r.Area, y, Look.Asphalt(), r.Name);
             Map.Add((r.Area, MapRoad, 2));
@@ -256,6 +270,8 @@ namespace PocketPet
         void Update()
         {
             TickBoards();
+            TickTunnel();
+            TickPalm();
             if (redOn == null)
             {
                 redOn = Shapes.Glow(Shapes.Hex("#FF3B30")); yellowOn = Shapes.Glow(Shapes.Hex("#FFC233")); greenOn = Shapes.Glow(Shapes.Hex("#34E27A"));
@@ -524,6 +540,7 @@ namespace PocketPet
         {
             var pad = new Rect(47f, -55.9f, 24f, 13f);
             GasZone = new Rect(49.5f, -54.5f, 19f, 9f);
+            GasZones.Add(GasZone); GasStops.Add(new Vector3(52, 0, -49)); gasYaw.Add(90);
             Look.Ground(root, pad, 0.02f, Look.Concrete(0.3f), "Station pad");
             Map.Add((pad, MapLot, 2));
             Pins.Add((new Vector2(59, -49), Shapes.Hex("#FFD166"), "Pump & Go"));
@@ -639,7 +656,7 @@ namespace PocketPet
             int k = 0;
             foreach (var r in Roads)
             {
-                if (r.Highway) continue;
+                if (r.Highway || r.Mountain) continue;
                 float len = r.To - r.From;
                 float step = r.City || r.From < -120 || r.To > 300 || r.At > 30 || r.At < -215 ? 30 : 18;
                 for (float s = r.From + 9; s < r.To - 6; s += step)
@@ -697,7 +714,7 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (new Rect(14.6f, -7.2f, 4f, 7.4f).Contains(q)) return true;    // home driveway
-            if (GasZone.Contains(q)) return true;
+            if (AtPump(q)) return true;
             foreach (var r in Parking) if (r.Contains(q)) return true;
             return false;
         }
@@ -712,7 +729,22 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
-            if (OnHighway(p) && p.z > LoopN + 20) return "I-5";
+            if (p.x < Mtn.East - 6) return Mtn.Place(p);
+            if (p.z < LoopS - 14 && (p.x < RiverW || p.z < CoastZ + 14)) return PalmDistrict(p);
+            if (p.x > LoopE + 12) return BayDistrict(p);
+            if (OnHighway(p) && p.z > LoopN + 20)
+            {
+                // The road you're actually on (the stack's freeways stack up: take the deck at your height).
+                var q2 = new Vector2(p.x, p.z); Road best = null; float bd = 99;
+                foreach (var r in Roads)
+                {
+                    if (!r.Highway || !r.Area.Contains(q2)) continue;
+                    float d = Mathf.Abs(DeckOn(r, r.Horizontal ? p.x : p.z) - p.y);
+                    if (d < bd) { bd = d; best = r; }
+                }
+                return best != null ? best.Name : "I-5";
+            }
+            if (Mathf.Abs(p.x - StackCenter.x) < 260 && p.z > LoopN + 10 && p.z < RidgeZ + 10 && p.x < RingW - RingWidth) return "The Stack";
             if (SkyArea.Contains(new Vector2(p.x, p.z))) return "Skyline Downtown";
             if (p.z > LoopN + 10) return "Northside";
             if (CityArea.Contains(new Vector2(p.x, p.z))) return "Maple City";
@@ -722,7 +754,7 @@ namespace PocketPet
             if (p.x > HighwayX + 7 && p.z < -100) return "The Flats";
             if (p.x < -50) return "Maple Park";
             if (p.x > 108) return "Auto Row";
-            if (GasZone.Contains(new Vector2(p.x, p.z))) return "Pump & Go";
+            if (AtPump(new Vector2(p.x, p.z))) return "Pump & Go";
             if (p.z > -32) return "Maple Lane";
             if (p.z > -88) return "Main Street";
             return "Downtown";

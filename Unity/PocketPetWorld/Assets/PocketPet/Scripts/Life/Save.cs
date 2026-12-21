@@ -88,9 +88,20 @@ namespace PocketPet
         public int duneRentDay = -1, duneJumps;   // Sandline Dunes: the day you rented, jumps over a second
         public float duneBestAir;
         public bool dunesOwned;
+        // Palm Shores: surfing, the pier, fishing, the marina.
+        public bool surfBoard, fishRod, boatOwned;
+        public int surfBest, surfSessions, surfContestDay = -1, wheelRides, coasterRides, plush, fishCaught, fishCooler, boatRentDay = -1;
+        public float fishBestKg;
+        // Pinecrest: the ski hill, sleds, the trail, the campground, wildlife photos.
+        public int skiDay = -1, skiGearDay = -1, skiRuns, skiTricks, skiGates, sledRentDay = -1, hikes, lookouts, smokeCalls, campDay = -1, campNights, wildPhotos, wildPhotoCount;
+        public bool skiPass, ownSkis, ownBoard, boardOn, sledOwned, photoSetPaid;
+        public float[] skiBest = new float[3];
+        public float sledBestLap;
+        public int[] beachHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
+        public int beachPaidDay = -1, beachTotal, guardDay = -1, guardShifts, guardRescues, volleyDay = -1;
         public int dunesPaidDay = -1, dunesLast, dunesTotal;
         public int dealSales, busts;
-        public int[] dealStock = new int[6];
+        public int[] dealStock = new int[9];
         public float homeHeat;
         public bool openShop, reload243;
         public int graceNight = -1;
@@ -107,6 +118,9 @@ namespace PocketPet
         public int contractGood = -1, contractQty, contractPay, contractNext = -1, contractStrikes;
         public int[] turf = new int[6];
         public int turfHit = -1, turfHitDay = -1;
+        // Crew war: the day you last hit each rival crew, hits won, and the Vipers lying low after one.
+        public int[] raidDay = { -1, -1, -1 };
+        public int raidWins, vipersQuiet = -1;
         // Kingpin: Vic's stash, wholesale orders, the police probe and a lawyer on retainer.
         public bool stash, lawyer;
         public float probe;
@@ -144,7 +158,11 @@ namespace PocketPet
         public string armyRoute = "";
         // The secret room behind the bookcase.
         public bool gunRoom;
-        public int[] safeStock = new int[6];
+        public int[] safeStock = new int[9];
+        // Smuggling (Hustles > Smuggling): kingpin mode, bulk orders across the city and the runs in transit.
+        public bool kingpinMode, compartment;
+        public List<BulkOrder> bulk = new List<BulkOrder>();
+        public int bulkDay = -1, bulkDone, bulkLost, bulkTotal, bulkSeq;
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -158,6 +176,8 @@ namespace PocketPet
 
         // Real estate: Halden Tower, The Vantage and the Service Row shops.
         public RealtySave realty = new RealtySave();
+        // Silver Bay businesses run from the CEO Desk.
+        public EmpireSave empire = new EmpireSave();
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -173,20 +193,24 @@ namespace PocketPet
                         if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
-                        if (s.safeStock == null || s.safeStock.Length < 6) s.safeStock = new int[6];
+                        if (s.safeStock == null || s.safeStock.Length < 9) { var q = new int[9]; if (s.safeStock != null) Array.Copy(s.safeStock, q, s.safeStock.Length); s.safeStock = q; };
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];
                         if (s.bedCrop == null || s.bedCrop.Length < 4) s.bedCrop = new[] { -1, -1, -1, -1 };
                         if (s.bedGrowth == null || s.bedGrowth.Length < 4) s.bedGrowth = new float[4];
                         if (s.bedWatered == null || s.bedWatered.Length < 4) s.bedWatered = new[] { -1, -1, -1, -1 };
-                        if (s.dealStock == null || s.dealStock.Length < 6) { var d = new int[6]; if (s.dealStock != null) Array.Copy(s.dealStock, d, s.dealStock.Length); s.dealStock = d; }
+                        if (s.dealStock == null || s.dealStock.Length < 9) { var d = new int[9]; if (s.dealStock != null) Array.Copy(s.dealStock, d, s.dealStock.Length); s.dealStock = d; }
                         if (s.turf == null || s.turf.Length < 6) s.turf = new int[6];
                         if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
+                        if (s.bulk == null) s.bulk = new List<BulkOrder>();
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
+                        if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
+                        if (s.empire == null) s.empire = new EmpireSave();
+                        s.empire.Fix();
                         return s;
                     }
                 }

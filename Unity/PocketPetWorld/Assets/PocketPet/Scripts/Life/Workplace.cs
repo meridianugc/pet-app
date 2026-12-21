@@ -63,6 +63,7 @@ namespace PocketPet
                 case "bowl": w.Bowling(); break;
                 case "tower": w.TowerBase(); break;
                 case "army": w.Camp(); break;
+                case "biz": w.BizRoom(); break;
             }
             return w;
         }

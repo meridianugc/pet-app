@@ -28,12 +28,13 @@ namespace PocketPet
             PocketPet.Town.AlertText = () => Save.wanted <= 0 ? null : Save.wanted >= 3 ? "POLICE ACTIVITY\nROADBLOCKS AHEAD" : "WANTED VEHICLE\nREPORT SIGHTINGS";
             Car.Solids.Clear();
             Car.Solids.AddRange(Town.Solids);
+            Car.Solids.AddRange(Town.CarOnly);
             // Our house, yard, the side neighbors and the trees out front.
             Car.Solids.Add(new Rect(-0.6f, -0.6f, 15.2f, 18.4f));
             Car.Solids.Add(new Rect(-13f, 0.5f, 7f, 7f));
             Car.Solids.Add(new Rect(21f, 0.5f, 7f, 7f));
             foreach (var x in new[] { 1.5f, 11.0f, 20.5f }) Car.Solids.Add(new Rect(x - 0.4f, -8f, 0.8f, 0.8f));
-            Traffic = Traffic.Build(transform, Town, 34, 34);
+            Traffic = Traffic.Build(transform, Town, 52, 58);
             Dash = DriveHud.Build(Hud, Town);
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
@@ -195,6 +196,7 @@ namespace PocketPet
             Rig.Walker = MyCar.transform;
             Rig.Mode = CameraRig.View.Chase;
             Mochi.Ride(MyCar.transform);   // Mochi hops in the passenger side and rides along
+            CrewBoardOnEnter();            // and the crew, on a hit
             Rig.Yaw = 0; Rig.LookPitch = 14;
             Rig.Snap();
             Hud.CloseMenu();
@@ -220,12 +222,15 @@ namespace PocketPet
             var t = MyCar.transform;
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
+            if (boating) door = BoatLanding();
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
             var outDir = door - t.position; outDir.y = 0; outDir = outDir.sqrMagnitude > 0.01f ? outDir.normalized : t.right;
             You.Place(door - outDir * 0.35f, Quaternion.LookRotation(outDir).eulerAngles.y);
             You.WalkTo(door);
             Mochi.HopDown(door + t.forward * 0.9f);
+            if (raidStage == 2 && (raidAt - t.position).magnitude < 40) CrewOut();
+            else if ((raidStage == 3 || raidStage == 4) && (raidAt - t.position).magnitude < 60) UnloadCrew();
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
             Rig.Focus = door;
@@ -235,6 +240,7 @@ namespace PocketPet
             Dash.Show(false);
             Dash.SetAction(null, null);
             RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             if (superOut) { AfterExitSuper(); Sfx("ui_close_002", 0.5f); return; }
             SaveCar();
@@ -242,7 +248,7 @@ namespace PocketPet
             Sfx("ui_close_002", 0.5f);
             if (testing) { AfterExitCar(); return; }
             var p = t.position;
-            if (Town.OnRoad(p) && !Town.Parked(p))
+            if (Town.OnRoad(p) && !Town.Parked(p) && raidStage == 0)
             {
                 Save.parkedOnStreetAt = Now;
                 Toast("Parked in the street. Move it within an hour or it's a $40 ticket.", true);
@@ -251,7 +257,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut) return;
+            if (MyCar == null || riding || superOut || boating) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;
@@ -311,7 +317,8 @@ namespace PocketPet
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Pull onto the lawn hatch to park the Phantom", null);
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(LiftDown(true)));
-            else if (Town.GasZone.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
+            else if (Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
+            else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
 
@@ -351,11 +358,12 @@ namespace PocketPet
         {
             if (!CanBuy(Save, 60)) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
             Spend(60, "Tow");
-            MyCar.transform.SetPositionAndRotation(new Vector3(52, 0, -49), Quaternion.Euler(0, 90, 0));
+            var (at, yaw) = Town.NearestGas(MyCar.transform.position);
+            MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             MyCar.Stop();
             MyCar.Fuel = Mathf.Max(MyCar.Fuel, 5);
             Rig.Snap();
-            Toast("The tow truck dropped you at Pump & Go.");
+            Toast("The tow truck dropped you at the nearest Pump & Go.");
         }
 
         void GainXp(Skill skill, float xp)
@@ -392,40 +400,45 @@ namespace PocketPet
             Save.minute = 15 * 60 + 30;
             if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
             Rig.Bounds = Town.CamBounds;
-            // From above: the I-5 viaduct and the two Loop 1 overpasses flying over the avenues.
-            Cam(new Vector3(470, 0, 110), 200, 38, 95f);
-            yield return snap("290-overpasses-above", 3f);
-            Cam(new Vector3(440, 4, 150), 150, 16, 34f);
-            yield return snap("291-viaduct-side", 2f);
+            var stack = PocketPet.Town.StackCenter;
+            // From above and from the ground: the raised I-5 sweeping up over the avenues.
+            Cam(new Vector3(470, 8, 150), 200, 30, 120f);
+            yield return snap("290-i5-above", 3f);
+            Cam(new Vector3(470, 7, 118), 180, 6, 42f);
+            yield return snap("291-i5-from-below", 2f);
+            // The five-level stack.
+            Cam(stack + new Vector3(0, 12, 0), 215, 30, 125f);
+            yield return snap("292-stack-above", 3f);
+            Cam(stack + new Vector3(0, 13, 0), 140, 10, 80f);
+            yield return snap("293-stack-side", 2f);
             You.Place(MyCar.DriverDoor, 0);
             yield return null;
             EnterCar();
-            // Up the Loop 1 ramp, eastbound.
-            PutCar(new Vector3(372, 0, Town.LoopN - 4), 90);
-            Dash.ShotGas = 1; Dash.ShotSteer = 0;
-            yield return snap("292-up-the-ramp", 2.2f);
-            // On top of the I-5 deck.
+            Dash.ShotSteer = 0;
+            // On the I-5 deck, high up.
             PutCar(new Vector3(450, 0, Town.RingS - 7), 90);
-            yield return snap("293-on-the-deck", 2.0f);
-            Dash.ShotGas = 0;
-            // Under it, heading north up Market Avenue.
-            PutCar(new Vector3(470 + Town.Lane, 0, 128), 0);
             Dash.ShotGas = 1;
-            yield return snap("294-under-the-overpass", 1.4f);
+            yield return snap("294-on-the-i5", 2.0f);
+            // On top of the stack (I-20, 28 m up).
+            PutCar(new Vector3(stack.x - 40, 0, PocketPet.Town.I20Z - 4), 90);
+            yield return snap("295-top-level", 2.0f);
+            // On SR 75, the second level, driving into the stack.
+            PutCar(new Vector3(PocketPet.Town.SR75X + 4, 0, 222), 0);
+            yield return snap("296-into-the-stack", 1.6f);
             Dash.ShotGas = 0;
-            PutCar(new Vector3(470 + Town.Lane, 0, 134), 0);
-            Rig.LookPitch = -26;
-            yield return snap("295-look-up-driving", 0.2f);
-            // On foot under the deck, swiped down to look up.
-            ExitCar();
-            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = 10; Rig.Pitch = -22; Rig.Distance = 9;
-            yield return snap("296-look-up-walking", 2f);
-            Rig.Yaw = 0; Rig.Pitch = -24; Rig.Distance = 7;
-            You.Place(new Vector3(524, 0, 200), 0);
-            yield return snap("297-look-up-towers", 2f);
+            MyCar.Stop();
+            Rig.LookPitch = -28;
+            yield return snap("297-look-up-in-the-stack", 0.4f);
+            Rig.LookPitch = 0;
+            // Down on the street under all of it.
+            PutCar(new Vector3(stack.x - 45, 0, PocketPet.Town.ParkwayZ - 2.2f), 90);
+            Dash.ShotGas = 1;
+            yield return snap("298-street-under-the-stack", 1.8f);
+            Dash.ShotGas = 0;
+            MyCar.Stop();
             Save.minute = 21 * 60 + 30;
-            Cam(new Vector3(440, 4, 150), 150, 18, 40f);
-            yield return snap("298-overpass-night", 3f);
+            Cam(stack + new Vector3(0, 13, 0), 140, 12, 85f);
+            yield return snap("299-stack-night", 3f);
             Save.minute = 13 * 60;
             Rig.Pitch = 46;
             yield return HighwayShots(snap);
@@ -442,7 +455,7 @@ namespace PocketPet
             yield return snap("300-loop-hills", 3f);
             // Flying off a roller on the I-5.
             if (!InCar) { You.Place(MyCar.DriverDoor, 0); yield return null; EnterCar(); }
-            PutCar(new Vector3(405, 0, Town.RingN - 9), 90);
+            PutCar(new Vector3(200, 0, Town.LoopS + 4), 90);
             MyCar.Launch(32);
             Dash.ShotGas = 1; Dash.ShotSteer = 0;
             yield return snap("301-jump", 1.45f);

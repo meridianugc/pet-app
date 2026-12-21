@@ -73,7 +73,7 @@ namespace PocketPet
             // Going straight is a bit more likely than turning.
             var d = DirOf(from, to);
             int si = options.FindIndex(l => Vector3.Dot(DirOf(to, l), d) > 0.9f);
-            if (si >= 0 && town.IsOverpass(town.Nodes[to])) return options[si];   // over (or under) an overpass: straight on
+            if (town.IsOverpass(town.Nodes[to])) return si >= 0 ? options[si] : from;   // over (or under) an overpass: straight on, or turn round where a street ends under it
             float r = rng != null ? (float)rng.NextDouble() : Random.value;
             if (si >= 0 && r < 0.45f) return options[si];
             int i = rng != null ? rng.Next(options.Count) : Random.Range(0, options.Count);
@@ -102,6 +102,7 @@ namespace PocketPet
             d.P0 = d.B;
             d.P2 = Exit(n, d2);
             if (Vector3.Dot(d.Dir, d2) > 0.9f) d.P1 = (d.P0 + d.P2) / 2;
+            else if (Vector3.Dot(d.Dir, d2) < -0.9f) d.P1 = (d.P0 + d.P2) / 2 + d.Dir * 6;      // a U-turn
             else d.P1 = d.P0 + d.Dir * Vector3.Dot(d.P2 - d.P0, d.Dir);
             d.Len = ((d.P1 - d.P0).magnitude + (d.P2 - d.P1).magnitude) * 0.85f + 0.1f;
         }
@@ -151,6 +152,7 @@ namespace PocketPet
                 }
             var maple = hs.Find(r => r.Name == "Maple Lane") ?? hs[0];
             loops.Add(new List<Vector3> { new Vector3(-44, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(-10, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(110, 0, maple.At + maple.Width / 2 + 0.8f) });
+            loops.AddRange(town.ExtraWalks);     // Silver Bay's blocks
             for (int i = 0; i < count; i++)
             {
                 var loop = i < loops.Count / 2 ? loops[i % loops.Count] : loops[rng.Next(loops.Count)];
@@ -265,6 +267,17 @@ namespace PocketPet
                         float along = road.Horizontal ? dir.x : dir.z;
                         dir = new Vector3(dir.x, ahead * 0.5f * along, dir.z).normalized;
                     }
+                }
+            }
+            // Up and down the mountain roads.
+            if (p.x < Mtn.East)
+            {
+                float g = Mtn.H(p.x, p.z);
+                if (Mathf.Abs(g) > 0.01f)
+                {
+                    p.y = g;
+                    var flat = new Vector3(dir.x, 0, dir.z).normalized;
+                    dir = new Vector3(flat.x, Mtn.H(p.x + flat.x, p.z + flat.z) - g, flat.z).normalized;
                 }
             }
             car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 12)), d.Speed, braking || d.Speed < 0.2f);
