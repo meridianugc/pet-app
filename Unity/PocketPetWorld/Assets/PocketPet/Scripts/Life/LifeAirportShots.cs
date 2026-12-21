@@ -143,6 +143,61 @@ namespace PocketPet
                 ExitCar();
             }
             Far(farWas, fogA, fogB);
+
+            // Build 3: the coast, the hills and the lagoon.
+            Vector3 G(float x, float y, float z) => italy.W(x, Abroad.H(italy.Origin.x + x, italy.Origin.y + z) + y, z);
+            Far(2200, 700, 2000);
+            Go(-2380, 520, 270);
+            Cam(G(-2480, 10, 560), 250, 22, 260);
+            yield return snap("653-positina-cliffs", 4f);
+            Go(-2585, 640, 270);
+            Cam(G(-2600, 2, 640), 270, 14, 60);
+            yield return snap("654-costa-limone-beach", 3f);
+            Go(2300, 915, 0);
+            Cam(G(2300, 8, 1020), 20, 24, 300);
+            yield return snap("655-montecielo-hill-town", 4f);
+            Cam(G(1900, 4, 640), 60, 18, 160);
+            yield return snap("656-val-doro-vineyards", 3f);
+            Go(2498, -1100, 0);
+            Cam(italy.W(2498, 6, -1045), 0, 20, 160);
+            yield return snap("657-piazza-del-leone", 4f);
+            Cam(italy.W(2200, 3, -540), 90, 16, 120);
+            yield return snap("658-grand-canal", 3f);
+            Go(2000, -560, 0);
+            Cam(italy.W(2000, 2, -800), 30, 40, 700);
+            yield return snap("659-laguna-aerial", 4f);
+            Far(farWas, fogA, fogB);
+            if (Aurelia.GondolaDock != Vector3.zero)
+            {
+                You.ResetAll(); You.Place(Aurelia.GondolaDock, 180); ShowAll();
+                StartGondola();
+                yield return snap("660-gondola-ride", 4f);
+                if (boating && MyCar != null) { MyCar.Stop(); ExitCar(); }
+            }
+
+            // Build 4: life in Italia.
+            void At(string id, string name, float dist)
+            {
+                if (!Aurelia.Doors.TryGetValue(id, out var d) || !d.Ok) return;
+                You.ResetAll(); You.Place(d.Stand, d.Face); ShowAll();
+                var back = d.Stand - new Vector3(Mathf.Sin(d.Face * Mathf.Deg2Rad), 0, Mathf.Cos(d.Face * Mathf.Deg2Rad)) * 2;
+                Cam(back + Vector3.up * 2.2f, d.Face + 180 + 25, 14, dist);
+            }
+            At("trattoria", "", 14); yield return snap("661-trattoria-door", 3f);
+            At("gelato", "", 12); yield return snap("662-gelateria", 3f);
+            At("cantina", "", 22); yield return snap("663-cantina-winery", 3f);
+            At("hotelf", "", 16); yield return snap("664-hotel-fontana", 3f);
+            At("home2", "", 24); yield return snap("665-villa-limonaia", 3f);
+            At("home5", "", 18); yield return snap("666-palazzo-sul-canale", 3f);
+            OpenRealtyApp(4);
+            yield return snap("667-realty-italia-tab", 2f);
+            Hud.CloseModal();
+            OpenBizAbout("trattoria");
+            yield return snap("668-trattoria-for-sale", 2f);
+            Hud.CloseModal();
+            Go(5, -300, 0);
+            Cam(italy.W(5, 2, -260), 200, 10, 30);
+            yield return snap("669-locals-walking", 3f);
         }
     }
 }
