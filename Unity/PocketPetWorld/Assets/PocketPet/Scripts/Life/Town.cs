@@ -20,6 +20,7 @@ namespace PocketPet
             public bool Highway, City;            // Loop 1 (no sidewalks or lamps) / Maple City streets
             public bool Wide;                     // the I-5: five lanes each way
             public bool Sky;                      // an elevated freeway: only joins other roads at its own ends
+            public bool Mountain;                 // Pinecrest Pass and the logging road: drawn on the mountainside by TownPinecrest
             public Rect Area => Horizontal ? new Rect(From - Width / 2, At - Width / 2, To - From + Width, Width) : new Rect(At - Width / 2, From - Width / 2, Width, To - From + Width);
         }
 
@@ -45,7 +46,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-490, -880, 2060, 1380);
+        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3270, 1380);
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -104,6 +105,7 @@ namespace PocketPet
             StackRoads();
             SilverBayRoads();
             PalmShoresRoads();
+            PinecrestRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -147,12 +149,14 @@ namespace PocketPet
             CottageLand();
             SilverBay();
             PalmShores();
+            Pinecrest();
             Lamps();
         }
 
         void DrawRoad(Road r)
         {
             float y = r.Horizontal ? 0.010f : 0.012f;
+            if (r.Mountain) { Map.Add((r.Area, MapRoad, 2)); return; }
             if (r.Highway && Spans.Exists(sp => sp.R == r)) DrawHighwayGround(r);
             else Look.Ground(root, r.Area, y, Look.Asphalt(), r.Name);
             Map.Add((r.Area, MapRoad, 2));
@@ -651,7 +655,7 @@ namespace PocketPet
             int k = 0;
             foreach (var r in Roads)
             {
-                if (r.Highway) continue;
+                if (r.Highway || r.Mountain) continue;
                 float len = r.To - r.From;
                 float step = r.City || r.From < -120 || r.To > 300 || r.At > 30 || r.At < -215 ? 30 : 18;
                 for (float s = r.From + 9; s < r.To - 6; s += step)
@@ -724,6 +728,7 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
+            if (p.x < Mtn.East - 6) return Mtn.Place(p);
             if (p.z < LoopS - 14 && (p.x < RiverW || p.z < CoastZ + 14)) return PalmDistrict(p);
             if (p.x > LoopE + 12) return BayDistrict(p);
             if (OnHighway(p) && p.z > LoopN + 20)

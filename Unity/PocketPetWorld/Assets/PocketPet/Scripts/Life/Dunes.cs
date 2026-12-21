@@ -99,26 +99,4 @@ namespace PocketPet
                 }
         }
     }
-
-    /// Keeps a walker's model on top of the sand. The walker itself stays at y 0, so
-    /// paths and arrival checks work exactly as in town; only the visible body rises.
-    public class SandFeet : MonoBehaviour
-    {
-        public Dog Pet;
-        bool lifted;
-
-        void LateUpdate()
-        {
-            var p = transform.position;
-            bool on = Dunes.OnSand(p) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
-            if (!on && !lifted) return;
-            float h = on ? Dunes.H(p.x, p.z) : 0;
-            for (int i = 0; i < transform.childCount; i++)
-            {
-                var c = transform.GetChild(i);
-                var l = c.localPosition; l.y = h; c.localPosition = l;
-            }
-            lifted = on;
-        }
-    }
 }

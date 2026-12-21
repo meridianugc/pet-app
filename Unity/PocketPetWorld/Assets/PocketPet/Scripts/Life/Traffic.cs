@@ -269,6 +269,17 @@ namespace PocketPet
                     }
                 }
             }
+            // Up and down the mountain roads.
+            if (p.x < Mtn.East)
+            {
+                float g = Mtn.H(p.x, p.z);
+                if (Mathf.Abs(g) > 0.01f)
+                {
+                    p.y = g;
+                    var flat = new Vector3(dir.x, 0, dir.z).normalized;
+                    dir = new Vector3(flat.x, Mtn.H(p.x + flat.x, p.z + flat.z) - g, flat.z).normalized;
+                }
+            }
             car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 12)), d.Speed, braking || d.Speed < 0.2f);
             car.SetLights(Night);
         }

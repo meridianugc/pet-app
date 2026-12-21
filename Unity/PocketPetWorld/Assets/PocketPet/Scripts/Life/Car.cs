@@ -277,6 +277,7 @@ namespace PocketPet
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
             steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
             float steerAngle = steerSmooth * Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
+            if (!Spec.OffRoad && !Spec.Boat && Mtn.Snowy(transform.position)) steerAngle *= 0.85f;
             float turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
@@ -295,6 +296,8 @@ namespace PocketPet
             float heading = transform.eulerAngles.y;
             if (Mathf.Abs(Mathf.DeltaAngle(moveYaw, heading)) > 100 || !Player) moveYaw = heading;   // teleports, reversing
             float grip = Drifting ? (Handbrake ? 1.1f : 2.2f) : Speed < 0 ? 40 : 16;
+            // Snow and ice up in the mountains: the back end wanders unless you've got off-road tires.
+            if (!Spec.Boat && Mtn.Snowy(transform.position)) grip *= Spec.OffRoad ? 0.7f : 0.38f;
             moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
