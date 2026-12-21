@@ -197,6 +197,7 @@ namespace PocketPet
                     }
                 }
             }
+            StreetNames(iron);
             foreach (var kv in streetKits)
             {
                 var c = new Vector3((kv.Key.x + 0.5f) * StreetCell, 0, (kv.Key.y + 0.5f) * StreetCell);
@@ -209,9 +210,51 @@ namespace PocketPet
             solidGrid.Clear();
         }
 
+        readonly List<(GameObject go, Vector3 c)> nameBlades = new List<(GameObject, Vector3)>();
+
+        /// Green street-name blades on a pole at the corner of every signalled city crossing.
+        void StreetNames(Material iron)
+        {
+            var bladeM = Shapes.Mat(Shapes.Hex("#1F6B45"), 0.45f);
+            var white = Shapes.Mat(Shapes.Hex("#F2F0EA"), 0.4f);
+            foreach (var n in Nodes)
+            {
+                if (!n.Signal || n.H == null || n.V == null || !StreetLifeRoad(n.H) || !StreetLifeRoad(n.V)) continue;
+                if (string.IsNullOrEmpty(n.H.Name) || string.IsNullOrEmpty(n.V.Name)) continue;
+                var c = n.P + new Vector3(n.V.Width / 2 + Sidewalk * 0.35f, 0, n.H.Width / 2 + Sidewalk * 0.35f);
+                if (RawDeck(c.x, c.z, 3) > 0 || Crowded(c, 0.3f)) continue;
+                var k = StreetKit(c);
+                k.Cyl(iron, c, 0.06f, 3.6f, 6, true);
+                var holder = new GameObject("Street names").transform;
+                holder.SetParent(root, false);
+                holder.position = c;
+                // The blade naming the east-west street runs along it; the other one sits above, along the north-south street.
+                foreach (var (name, alongX, y) in new[] { (n.H.Name, true, 3.25f), (n.V.Name, false, 3.62f) })
+                {
+                    string text = name.ToUpperInvariant();
+                    float w = Mathf.Clamp(text.Length * 0.17f + 0.4f, 1.2f, 3.0f);
+                    var mid = c + (alongX ? new Vector3(-w / 2 + 0.1f, y, 0) : new Vector3(0, y, -w / 2 + 0.1f));
+                    k.Box(bladeM, mid, alongX ? new Vector3(w, 0.3f, 0.04f) : new Vector3(0.04f, 0.3f, w), 0, 0.5f);
+                    k.Box(white, mid, alongX ? new Vector3(w - 0.06f, 0.26f, 0.045f) : new Vector3(0.045f, 0.26f, w - 0.06f), 0, 0.5f);
+                    k.Box(bladeM, mid, alongX ? new Vector3(w - 0.1f, 0.22f, 0.05f) : new Vector3(0.05f, 0.22f, w - 0.1f), 0, 0.5f);
+                    var local = mid - c;
+                    var off = alongX ? new Vector3(0, 0, 0.03f) : new Vector3(0.03f, 0, 0);
+                    Jet.Letters(holder, local + off, alongX ? 0 : 90, text, "#F2F0EA", w - 0.2f, 0.17f);
+                    Jet.Letters(holder, local - off, alongX ? 180 : 270, text, "#F2F0EA", w - 0.2f, 0.17f);
+                }
+                holder.gameObject.SetActive(false);
+                nameBlades.Add((holder.gameObject, c));
+            }
+        }
+
         /// Street furniture near the camera only.
         void StreetLod(Vector3 cam)
         {
+            foreach (var (go, c) in nameBlades)
+            {
+                bool on = Mathf.Abs(c.x - cam.x) < 90 && Mathf.Abs(c.z - cam.z) < 90;
+                if (go.activeSelf != on) go.SetActive(on);
+            }
             foreach (var (go, c) in streetPatches)
             {
                 bool on = Mathf.Abs(c.x - cam.x) < 230 && Mathf.Abs(c.z - cam.z) < 230;
