@@ -1,14 +1,14 @@
-Gas stations added: 20 (1036 ms), audit 1126 ms
-Solids audit: 3728 checked, 0 ghosts removed, 1 shrunk, 21501 meshes, 823812 upright cells
-SHRUNK [235.0,-142.1 2.3x4.2] -> [235.1,-141.6 2.1x3.2]  (body, wheel-back-right, wheel-back-left, wheel-front-left)
+Gas stations added: 20 (84 ms), index+audit 547 ms
+Solids audit: 3568 checked, 0 ghosts removed, 1 shrunk, 0 tied to hidden things, 20861 meshes, 226852 upright cells
+SHRUNK [235.0,-142.1 2.3x4.2] -> [235.1,-141.6 2.1x3.2]  (wheel-back-left, body, wheel-back-right, wheel-front-right)
 ONROAD [169.7,-382.0 0.6x8.0] on Route 9  (Divider)
 ONROAD [169.7,-251.5 0.6x37.5] on Route 9  (Divider)
 ONROAD [169.7,-198.0 0.6x30.0] on Route 9  (Divider)
 ONROAD [169.7,-152.0 0.6x32.0] on Route 9  (Divider)
-ONROAD [169.7,-4.1 0.6x66.1] on Route 9  (Swell, Whitewater, Divider)
+ONROAD [169.7,-4.1 0.6x66.1] on Route 9  (Whitewater, Swell, Divider)
 ONROAD [161.6,-368.2 0.4x0.4] on Loop 1 Service Road  (Post)
 ONROAD [178.0,-368.2 0.4x0.4] on Loop 1 Service Road  (Post)
-ONROAD [211.8,-165.4 4.3x2.2] on Hillcrest Road  (Trash bag, Boards, wheel-back-right, Chain-link)
+ONROAD [211.8,-165.4 4.3x2.2] on Hillcrest Road  (Trash bag, Chain-link, wheel-front-left, wheel-back-left)
 ONROAD [-30.0,69.7 78.0x0.6] on Loop 1  (Divider)
 ONROAD [68.0,69.7 4.0x0.6] on Loop 1  (Divider)
 ONROAD [92.0,69.7 68.0x0.6] on Loop 1  (Divider)
@@ -110,20 +110,20 @@ Gas 18: (1217.00, -256.00) Silver Bay · Midtown
 Gas 19: (1328.00, -16.00) Silver Bay · Midtown
 Gas 20: (1493.00, 194.00) Silver Bay · The Hills
 Drift test (t, speed m/s, slip deg, drifting):
-  0.0  23.2  0  False
-  0.2  22.9  21  True
-  0.4  22.6  50  True
-  0.6  21.8  73  True
-  0.8  21.2  72  True
-  1.0  20.5  73  True
-  1.2  18.3  73  True
-  1.4  17.5  73  True
-  1.6  14.5  73  True
-  1.8  13.9  73  True
-  2.0  13.4  73  True
-  2.3  12.8  72  True
-  2.4  12.4  72  True
-  2.6  11.9  72  True
-  2.8  11.4  72  True
-  3.1  11.1  72  True
+  0.0  23.3  0  False
+  0.2  22.1  -6  True
+  0.4  20.9  28  True
+  0.7  19.7  50  True
+  0.8  19.4  70  True
+  1.0  18.7  73  True
+  1.2  18.1  73  True
+  1.4  17.4  73  True
+  1.6  14.3  73  True
+  1.9  13.6  73  True
+  2.0  13.2  72  True
+  2.3  12.4  68  True
+  2.4  12.2  71  True
+  2.7  11.7  70  True
+  2.9  11.3  64  True
+  3.1  11.2  70  True
 Max slip 73, snapped straight: False
