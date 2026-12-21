@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// The after-dark arc, part 3: the network. Runners move up to dealers who run a block with
-    /// their own runners and buy from your stash every night, other crews sign weekly contracts,
+    /// their own runners and buy from your stash around the clock, other crews sign weekly contracts,
     /// a cartel plane drops bulk product into your backyard at night, and cops go on your payroll.
     /// Everything here is in-game fiction: made-up money, risk and story.
     public partial class Life
@@ -61,20 +61,20 @@ namespace PocketPet
             Burst(You.transform.position + Vector3.up * 2.2f, CrewColor);
             Sfx("jingle_skill", 0.7f);
             Hud.OpenModal(who + " is a dealer now", new Vector2(920, 470), out var body);
-            var text = Ui.Label("Text", body, "\"I won't let you down, boss.\"\n\n" + who + " runs " + block + " now with two runners of their own. Every night they buy up to " + Save.dealerPacks + " bags from your stash at " + Mathf.RoundToInt(DealerShare * 100) + "% of street price and move it themselves. You never touch the street.\n\nKeep the stash full. Bulk buys from Vic or a plane drop keep up best.", 24, Color.white, false, TextAnchor.UpperLeft);
+            var text = Ui.Label("Text", body, "\"I won't let you down, boss.\"\n\n" + who + " runs " + block + " now with two runners of their own. Every day they buy up to " + Save.dealerPacks + " bags from your stash at " + Mathf.RoundToInt(DealerShare * 100) + "% of street price and move it themselves. You never touch the street.\n\nKeep the stash full. Bulk buys from Vic or a plane drop keep up best.", 24, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Let's go", Hud.Mint, Hud.Ink, 26, () => { Hud.CloseModal(); hustlePage = 5; OpenHustles(); });
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(240, 74));
             if (!Shooting) Save.Write();
         }
 
-        /// Dealers buy from your stash all night, a bag at a time, and pay you as they go.
+        /// Dealers buy from your stash around the clock, a bag at a time, and pay you as they go.
         void DealerNight(float minutes)
         {
             int n = Save.dealerNames.Count;
             if (n == 0 || minutes <= 0) return;
             int packs = Mathf.Clamp(Save.dealerPacks, 50, 600);
-            dlrAcc += minutes * n * packs / 420f;   // 7 hours of night
+            dlrAcc += minutes * RunPace((int)Save.minute) * n * packs / 1440f;   // around the clock
             float perBag = DealerRisk(packs) / packs;
             while (dlrAcc >= 1 && Save.dealerNames.Count > 0)
             {
@@ -116,16 +116,16 @@ namespace PocketPet
                 int best = 0;
                 for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { best = Goods[k].sell; break; }
                 int risk = Mathf.RoundToInt(DealerRisk(p) * 100);
-                string sub = (Save.dealerPacks == p ? "Current  ·  " : "") + "~$" + Mathf.RoundToInt(best * DealerShare * p * Save.dealerNames.Count).ToString("N0") + " a night  ·  " + risk + "% raid risk each";
+                string sub = (Save.dealerPacks == p ? "Current  ·  " : "") + "~$" + Mathf.RoundToInt(best * DealerShare * p * Save.dealerNames.Count).ToString("N0") + " a day  ·  " + risk + "% raid risk each";
                 items.Add((p + " bags each", sub, true, () =>
                 {
                     Save.dealerPacks = p;
                     Hud.CloseModal();
-                    Toast("Dealers will move up to " + p + " bags each a night." + (risk >= 20 ? " That's a lot of attention." : ""), risk >= 20);
+                    Toast("Dealers will move up to " + p + " bags each a day." + (risk >= 20 ? " That's a lot of attention." : ""), risk >= 20);
                     hustlePage = 5; OpenHustles();
                 }));
             }
-            Tiles("How much does each dealer move a night?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
+            Tiles("How much does each dealer move a day?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
         }
 
         // ---------- Weekly contracts ----------
@@ -523,14 +523,14 @@ namespace PocketPet
             var dButtons = new List<(string, bool, Action)>();
             string dLines;
             if (!Save.dealOn) dLines = "Get Vic's number on the After dark page to start.";
-            else if (DealRank < 2 && Save.dealerNames.Count == 0) dLines = "Own a block, then promote a runner to dealer. A dealer runs the block with two runners of their own and buys from your stash every night, about 3x what a runner moves.";
+            else if (DealRank < 2 && Save.dealerNames.Count == 0) dLines = "Own a block, then promote a runner to dealer. A dealer runs the block with two runners of their own and buys from your stash around the clock, about 3x what a runner moves.";
             else
             {
                 var names = new List<string>();
                 for (int i = 0; i < Save.dealerNames.Count; i++) names.Add(Save.dealerNames[i] + " (" + DealerBlock(i) + ")");
                 dLines = Save.dealerNames.Count + " of " + MaxDealers + " dealers" + (names.Count > 0 ? ": " + string.Join(", ", names) : "") + ".\n"
-                    + (Save.dealerNames.Count > 0 ? "Each moves up to " + Save.dealerPacks + " bags a night at " + Mathf.RoundToInt(DealerShare * 100) + "% of street, " + Mathf.RoundToInt(DealerRisk(Save.dealerPacks) * 100) + "% raid risk.\n" : "")
-                    + (Save.dlrBags > 0 ? "Tonight: " + Save.dlrBags + " bags, +$" + Save.dlrCash.ToString("N0") + ".\n" : "")
+                    + (Save.dealerNames.Count > 0 ? "Each moves up to " + Save.dealerPacks + " bags a day at " + Mathf.RoundToInt(DealerShare * 100) + "% of street, " + Mathf.RoundToInt(DealerRisk(Save.dealerPacks) * 100) + "% raid risk.\n" : "")
+                    + (Save.dlrBags > 0 ? "Today: " + Save.dlrBags + " bags, +$" + Save.dlrCash.ToString("N0") + ".\n" : "")
                     + (Save.contractGood >= 0 ? (Save.contractNext >= 0 ? "Contract: " + Save.contractQty + " " + Goods[Save.contractGood].name.ToLower() + " in " + Mathf.Max(0, Save.contractNext - Save.day) + " days for $" + Save.contractPay.ToString("N0") + "." : "Offer: " + Save.contractQty + " " + Goods[Save.contractGood].name.ToLower() + " a week for $" + Save.contractPay.ToString("N0") + ".") : "");
                 if (Save.contractGood >= 0 && Save.contractNext < 0) dButtons.Add(("Take the weekly contract", true, AcceptContract));
                 if (Save.dealerNames.Count < MaxDealers)

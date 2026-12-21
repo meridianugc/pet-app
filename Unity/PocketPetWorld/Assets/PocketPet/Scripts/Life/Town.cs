@@ -540,6 +540,7 @@ namespace PocketPet
         {
             var pad = new Rect(47f, -55.9f, 24f, 13f);
             GasZone = new Rect(49.5f, -54.5f, 19f, 9f);
+            GasZones.Add(GasZone); GasStops.Add(new Vector3(52, 0, -49)); gasYaw.Add(90);
             Look.Ground(root, pad, 0.02f, Look.Concrete(0.3f), "Station pad");
             Map.Add((pad, MapLot, 2));
             Pins.Add((new Vector2(59, -49), Shapes.Hex("#FFD166"), "Pump & Go"));
@@ -713,7 +714,7 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (new Rect(14.6f, -7.2f, 4f, 7.4f).Contains(q)) return true;    // home driveway
-            if (GasZone.Contains(q)) return true;
+            if (AtPump(q)) return true;
             foreach (var r in Parking) if (r.Contains(q)) return true;
             return false;
         }
@@ -753,7 +754,7 @@ namespace PocketPet
             if (p.x > HighwayX + 7 && p.z < -100) return "The Flats";
             if (p.x < -50) return "Maple Park";
             if (p.x > 108) return "Auto Row";
-            if (GasZone.Contains(new Vector2(p.x, p.z))) return "Pump & Go";
+            if (AtPump(new Vector2(p.x, p.z))) return "Pump & Go";
             if (p.z > -32) return "Maple Lane";
             if (p.z > -88) return "Main Street";
             return "Downtown";

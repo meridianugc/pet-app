@@ -317,7 +317,7 @@ namespace PocketPet
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Pull onto the lawn hatch to park the Phantom", null);
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(LiftDown(true)));
-            else if (Town.GasZone.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
+            else if (Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
@@ -358,11 +358,12 @@ namespace PocketPet
         {
             if (!CanBuy(Save, 60)) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
             Spend(60, "Tow");
-            MyCar.transform.SetPositionAndRotation(new Vector3(52, 0, -49), Quaternion.Euler(0, 90, 0));
+            var (at, yaw) = Town.NearestGas(MyCar.transform.position);
+            MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             MyCar.Stop();
             MyCar.Fuel = Mathf.Max(MyCar.Fuel, 5);
             Rig.Snap();
-            Toast("The tow truck dropped you at Pump & Go.");
+            Toast("The tow truck dropped you at the nearest Pump & Go.");
         }
 
         void GainXp(Skill skill, float xp)
