@@ -44,6 +44,8 @@ namespace PocketPet
             if (id == "gunroom") { w.W = HideTunnel + HideW; w.D = HideD; }
             if (id == "tower") { w.W = TowerW; w.D = TowerD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
+            if (id == "airport") { w.W = AirHallW; w.D = AirHallD; }
+            if (id == "cabin") { w.W = CabinW; w.D = CabinD; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
@@ -64,6 +66,8 @@ namespace PocketPet
                 case "tower": w.TowerBase(); break;
                 case "army": w.Camp(); break;
                 case "biz": w.BizRoom(); break;
+                case "airport": w.Terminal(); break;
+                case "cabin": w.Cabin(); break;
             }
             return w;
         }

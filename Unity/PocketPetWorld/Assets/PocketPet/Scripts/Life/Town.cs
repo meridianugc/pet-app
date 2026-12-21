@@ -46,7 +46,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3270, 1380);
+        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3270, 1380 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge
         /// Where the camera may roam outdoors.
         public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -106,6 +106,7 @@ namespace PocketPet
             SilverBayRoads();
             PalmShoresRoads();
             PinecrestRoads();
+            AirportRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -150,6 +151,7 @@ namespace PocketPet
             SilverBay();
             PalmShores();
             Pinecrest();
+            Airport();
             Lamps();
         }
 
@@ -706,6 +708,7 @@ namespace PocketPet
         public bool OnRoad(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
+            if (!World.Contains(q)) { var l = Abroad.At(q); return l != null && l.OnRoad(q); }
             foreach (var r in Roads) if (r.Area.Contains(q)) return true;
             return false;
         }
@@ -716,19 +719,23 @@ namespace PocketPet
             if (new Rect(14.6f, -7.2f, 4f, 7.4f).Contains(q)) return true;    // home driveway
             if (AtPump(q)) return true;
             foreach (var r in Parking) if (r.Contains(q)) return true;
+            var land = Abroad.At(q);
+            if (land != null) foreach (var r in land.Parking) if (r.Contains(q)) return true;
             return false;
         }
 
         public bool Walkable(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
-            if (!World.Contains(q)) return false;
+            if (!World.Contains(q)) return Abroad.Walkable(q);
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return true;
         }
 
         public string District(Vector3 p)
         {
+            if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
+            if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);
             if (p.z < LoopS - 14 && (p.x < RiverW || p.z < CoastZ + 14)) return PalmDistrict(p);
             if (p.x > LoopE + 12) return BayDistrict(p);

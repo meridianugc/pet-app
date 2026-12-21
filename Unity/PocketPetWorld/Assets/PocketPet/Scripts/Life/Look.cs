@@ -23,6 +23,15 @@ namespace PocketPet
 
         static float Noise(float x, float y) => Mathf.PerlinNoise(x, y);
 
+        /// A lit material from a texture drawn in code (kept by key, so each is made once).
+        public static Material Tex(string key, System.Func<Texture2D> draw, float tiles = 1, float smooth = 0.15f, Color? tint = null)
+        {
+            if (cache.TryGetValue(key, out var m)) return m;
+            return Textured(key, draw(), Vector2.one * tiles, smooth, tint ?? Color.white);
+        }
+
+        public static bool Has(string key) => cache.ContainsKey(key);
+
         public static Material Wood(string hex, float tiles = 1)
         {
             return Textured("wood" + hex + tiles, WoodTex(Shapes.Hex(hex)), Vector2.one * tiles, 0.45f, Color.white);
