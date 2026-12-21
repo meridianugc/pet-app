@@ -271,7 +271,7 @@ namespace PocketPet
         }
 
         /// Up on a deck, clear of everything on the ground (trees, signs and lamps below don't count).
-        public bool UpOnDeck(Vector3 p) => p.y > 2.5f && Spans.Count > 0 && OnDeck(p);
+        public bool UpOnDeck(Vector3 p) => p.y > 1.1f && Spans.Count > 0 && OnDeck(p);   // low on a ramp, the barriers and rails below were invisible walls
 
         static bool HasBarrier(Road r) => r.Highway || r.Width >= 12;
 

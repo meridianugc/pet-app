@@ -16,7 +16,7 @@ namespace PocketPet
     /// very long boundary lines (the map edge, the ocean, the river) are left alone.
     public partial class Town
     {
-        struct Foot { public Rect R; public float Y0, Y1; public bool Wet; public string Name; }
+        struct Foot { public Rect R; public float Y0, Y1; public bool Wet; public string Name; public GameObject Go; }
 
         readonly List<Foot> feet = new List<Foot>();
         readonly Dictionary<long, List<int>> footGrid = new Dictionary<long, List<int>>();
@@ -49,7 +49,7 @@ namespace PocketPet
                 string name = mf.gameObject.name.ToLowerInvariant();
                 bool wet = false;
                 foreach (var w in WetWords) if (name.Contains(w)) { wet = true; break; }
-                var f = new Foot { R = new Rect(c.x - we.x, c.z - we.z, we.x * 2, we.z * 2), Y0 = c.y - we.y, Y1 = c.y + we.y, Wet = wet, Name = mf.gameObject.name };
+                var f = new Foot { R = new Rect(c.x - we.x, c.z - we.z, we.x * 2, we.z * 2), Y0 = c.y - we.y, Y1 = c.y + we.y, Wet = wet, Name = mf.gameObject.name, Go = mf.gameObject };
                 // Flat things (roads, lawns, sidewalks, lot paint) never count: you can't bump into them.
                 if (f.Y1 - f.Y0 < 0.3f && !f.Wet) continue;
                 // Giant merged meshes (highway decks, forests, terrain) cover everything by their box,
@@ -71,7 +71,7 @@ namespace PocketPet
         }
 
         readonly HashSet<int> footSeen = new HashSet<int>();
-        readonly HashSet<long> upright = new HashSet<long>();   // 1 m cells with a wall or trunk of a giant mesh
+        readonly HashSet<long> upright = new HashSet<long>();   // 2 m cells with a wall or trunk of a giant mesh
 
         static float RoughGround(float x, float z) => x < Mtn.East ? Mtn.H(x, z) : Dunes.H(x, z);
 
@@ -90,8 +90,8 @@ namespace PocketPet
                 float y0 = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), y1 = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
                 float g = RoughGround((x0 + x1) / 2, (z0 + z1) / 2);
                 if (y0 > g + 2.5f || y1 < g + 0.3f) continue;
-                int cx0 = Mathf.FloorToInt(x0), cx1 = Mathf.Min(Mathf.FloorToInt(x1), cx0 + 40);
-                int cz0 = Mathf.FloorToInt(z0), cz1 = Mathf.Min(Mathf.FloorToInt(z1), cz0 + 40);
+                int cx0 = Mathf.FloorToInt(x0 / 2), cx1 = Mathf.Min(Mathf.FloorToInt(x1 / 2), cx0 + 20);
+                int cz0 = Mathf.FloorToInt(z0 / 2), cz1 = Mathf.Min(Mathf.FloorToInt(z1 / 2), cz0 + 20);
                 for (int x = cx0; x <= cx1; x++)
                     for (int z = cz0; z <= cz1; z++) upright.Add(FootKey(x, z));
             }
@@ -100,14 +100,35 @@ namespace PocketPet
         bool UprightIn(Rect r)
         {
             if (upright.Count == 0) return false;
-            int x0 = Mathf.FloorToInt(r.xMin), x1 = Mathf.FloorToInt(r.xMax), z0 = Mathf.FloorToInt(r.yMin), z1 = Mathf.FloorToInt(r.yMax);
-            if ((x1 - x0 + 1) * (z1 - z0 + 1) > 20000) return true;
+            int x0 = Mathf.FloorToInt(r.xMin / 2), x1 = Mathf.FloorToInt(r.xMax / 2), z0 = Mathf.FloorToInt(r.yMin / 2), z1 = Mathf.FloorToInt(r.yMax / 2);
+            if ((x1 - x0 + 1) * (z1 - z0 + 1) > 5000) return true;
             for (int x = x0; x <= x1; x++)
                 for (int z = z0; z <= z1; z++)
                     if (upright.Contains(FootKey(x, z))) return true;
             return false;
         }
         public readonly List<Rect> AuditGhosts = new List<Rect>(), AuditShrunk = new List<Rect>();
+        readonly List<(Rect r, GameObject[] owners)> switchable = new List<(Rect, GameObject[])>();
+        readonly List<bool> switchOn = new List<bool>();
+        List<Rect> switchCarList;
+        float switchClock = -1;
+
+        /// Walls that belong to things that can be hidden: they only stop you while the thing shows.
+        public void SolidSwitchTick()
+        {
+            if (switchable.Count == 0 || Time.unscaledTime < switchClock) return;
+            switchClock = Time.unscaledTime + 0.5f;
+            for (int i = 0; i < switchable.Count; i++)
+            {
+                bool want = false;
+                foreach (var o in switchable[i].owners) if (o != null && o.activeInHierarchy) { want = true; break; }
+                if (want == switchOn[i]) continue;
+                switchOn[i] = want;
+                var r = switchable[i].r;
+                if (want) { Solids.Add(r); switchCarList?.Add(r); }
+                else { Solids.Remove(r); switchCarList?.Remove(r); }
+            }
+        }
 
         /// The meshes that stand on the ground inside r (not overhead decks or signs).
         void FeetIn(Rect r, float ground, List<int> into, float maxSize = float.MaxValue)
@@ -145,7 +166,8 @@ namespace PocketPet
         public string AuditSolids(List<Rect> carSolids, out int removed, out int shrunk)
         {
             removed = shrunk = 0;
-            AuditGhosts.Clear(); AuditShrunk.Clear();
+            AuditGhosts.Clear(); AuditShrunk.Clear(); switchable.Clear(); switchOn.Clear();
+            switchCarList = carSolids;
             var verdict = new Dictionary<Rect, Rect?>();
             var report = new StringBuilder();
             var near = new List<int>();
@@ -165,6 +187,22 @@ namespace PocketPet
                     return;
                 }
                 if (near.Count == 0) { verdict[s] = s; return; }
+                if (!giant)
+                {
+                    bool seen = false;
+                    foreach (int i in near) if (feet[i].Go != null && feet[i].Go.activeInHierarchy) { seen = true; break; }
+                    if (!seen)
+                    {
+                        // Only switched-off things stand here (a building that isn't shown yet, a
+                        // hidden prop): the wall comes and goes with them.
+                        var owners = new List<GameObject>();
+                        foreach (int i in near) if (feet[i].Go != null && !owners.Contains(feet[i].Go)) owners.Add(feet[i].Go);
+                        switchable.Add((s, owners.ToArray()));
+                        verdict[s] = s;
+                        report.AppendLine("HIDDEN " + Fmt(s) + "  (" + Names(near) + ")");
+                        return;
+                    }
+                }
                 // What's actually standing there, clipped to the solid.
                 Rect u = Clip(feet[near[0]].R, s);
                 bool wet = false;
@@ -211,7 +249,9 @@ namespace PocketPet
             removed = Apply(Solids);
             Apply(carSolids);
             foreach (var kv in verdict) if (kv.Value != null && kv.Value.Value != kv.Key) shrunk++;
-            return "Solids audit: " + verdict.Count + " checked, " + removed + " ghosts removed, " + shrunk + " shrunk, " + feet.Count + " meshes, " + upright.Count + " upright cells\n" + report + onRoad;
+            // Everything that only belongs to hidden things starts switched off.
+            foreach (var x in switchable) { switchOn.Add(false); while (Solids.Remove(x.r)) { } while (carSolids.Remove(x.r)) { } }
+            return "Solids audit: " + verdict.Count + " checked, " + removed + " ghosts removed, " + shrunk + " shrunk, " + switchable.Count + " tied to hidden things, " + feet.Count + " meshes, " + upright.Count + " upright cells\n" + report + onRoad;
         }
 
         string Names(List<int> near)
