@@ -114,6 +114,7 @@ namespace PocketPet
             bool out_ = NightOut((int)Save.minute);
             if (vic != null && vic.gameObject.activeSelf != Save.dealOn) vic.gameObject.SetActive(Save.dealOn);   // Vic deals any hour now
             CrewTick(out_);
+            Town.SolidSwitchTick();
             SmuggleTick();
             EmpireTick();
             StashTick();

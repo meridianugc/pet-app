@@ -35,7 +35,6 @@ namespace PocketPet
         /// Finds spots and builds the stations. Call once everything else in the world exists.
         public int AddGasStations(List<Rect> carSolids)
         {
-            IndexFootprints();
             var near = new List<int>();
             int built = 0;
             const float Step = 340f;
