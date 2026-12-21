@@ -95,6 +95,10 @@ namespace PocketPet
             float r = bankMin + t * (bankMax - bankMin);
             int i = 0; while (i < bank.Count - 2 && r > bank[i + 1].rpm) i++;
             float x = Mathf.Clamp01((r - bank[i].rpm) / (bank[i + 1].rpm - bank[i].rpm));
+            // Short crossfades: two different recordings playing together comb-filter ("phasey"), so each loop
+            // plays alone for most of its range and only hands over in the middle.
+            x = Mathf.Clamp01((x - 0.35f) / 0.3f);
+            float load = Mathf.Clamp01((gasS - 0.2f) / 0.35f);
             float master = on ? 0.45f * loud * (0.8f + 0.2f * gasS) * (1 - startWait / 1.3f) : 0;
             if (on) BankPlay(true);
             float k = Mathf.Min(1, dt * 14), quiet = 0;
@@ -104,8 +108,8 @@ namespace PocketPet
                 float w = j == i ? Mathf.Cos(x * Mathf.PI / 2) : j == i + 1 ? Mathf.Sin(x * Mathf.PI / 2) : 0;
                 float pitch = Mathf.Clamp(r / pt.rpm, 0.5f, 2f);
                 pt.off.pitch = pitch; pt.on.pitch = pitch;
-                pt.off.volume = Mathf.Lerp(pt.off.volume, master * w * Mathf.Sqrt(1 - gasS) * 0.8f, k);
-                pt.on.volume = Mathf.Lerp(pt.on.volume, master * w * Mathf.Sqrt(gasS), k);
+                pt.off.volume = Mathf.Lerp(pt.off.volume, master * w * Mathf.Sqrt(1 - load) * 0.8f, k);
+                pt.on.volume = Mathf.Lerp(pt.on.volume, master * w * Mathf.Sqrt(load), k);
                 quiet += pt.off.volume + pt.on.volume;
             }
             if (!on && quiet < 0.002f) BankPlay(false);
