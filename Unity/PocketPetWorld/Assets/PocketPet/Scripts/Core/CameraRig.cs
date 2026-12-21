@@ -260,13 +260,14 @@ namespace PocketPet
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p)) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || p.z < -5000) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
         /// Up in the mountains, never let the camera sink into a hillside.
         static Vector3 AboveMountain(Vector3 p)
         {
+            if (p.z < -5000) { float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
             if (p.y < floor) p.y = floor;

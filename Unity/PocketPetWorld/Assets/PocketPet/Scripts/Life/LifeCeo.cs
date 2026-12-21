@@ -24,30 +24,33 @@ namespace PocketPet
             AddMarket(new Market { Crew = "Port dockworkers", Place = "the Silver Bay port", City = "Silver Bay", At = new Vector3(990, 0, -260), Premium = 0.87f, Likes = Crystal, Coast = true });
             AddMarket(new Market { Crew = "Exchange Ave traders", Place = "the Financial District", City = "Silver Bay", At = new Vector3(1190, 0, -180), Premium = 0.97f, Likes = Velvet });
             AddMarket(new Market { Crew = "Arena District promoters", Place = "the Arena District", City = "Silver Bay", At = new Vector3(1440, 0, -140), Premium = 0.92f, Likes = Halo });
-            foreach (var site in Town.BaySites)
+            foreach (var site in Town.BaySites) if (site.Door != Vector3.zero) MakeBizDoor(site, Town.transform);
+        }
+
+        /// A business's front door: walk in, run it, buy it, read about it.
+        void MakeBizDoor(Town.BizSite site, Transform parent)
+        {
+            var d = Ceo.Def(site.Id);
+            if (d == null) return;
+            var door = new GameObject(d.Name + " entrance");
+            door.transform.SetParent(parent, false);
+            door.transform.position = site.Door;
+            door.transform.rotation = Quaternion.Euler(0, site.Face + 180, 0);
+            var t = door.AddComponent<Thing>();
+            t.Id = "biz-" + d.Id; t.Title = d.Name;
+            t.Stand = site.Stand; t.Face = site.Face;
+            var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, 0.3f); box.size = new Vector3(2.6f, 2.7f, 1.4f);
+            string id = d.Id;
+            t.Add(new Act { Name = "Go inside", Minutes = 1, Blocked = s => s.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.EnterBiz(id) });
+            t.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => s.empire.Get(id) == null ? "You don't own it yet" : null, OnDone = l => l.OpenCeo(id) });
+            t.Add(new Act
             {
-                var d = Ceo.Def(site.Id);
-                if (d == null || site.Door == Vector3.zero) continue;
-                var door = new GameObject(d.Name + " entrance");
-                door.transform.SetParent(Town.transform, false);
-                door.transform.position = site.Door;
-                door.transform.rotation = Quaternion.Euler(0, site.Face + 180, 0);
-                var t = door.AddComponent<Thing>();
-                t.Id = "biz-" + d.Id; t.Title = d.Name;
-                t.Stand = site.Stand; t.Face = site.Face;
-                var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, 0.3f); box.size = new Vector3(2.6f, 2.7f, 1.4f);
-                string id = d.Id;
-                t.Add(new Act { Name = "Go inside", Minutes = 1, Blocked = s => s.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.EnterBiz(id) });
-                t.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => s.empire.Get(id) == null ? "You don't own it yet" : null, OnDone = l => l.OpenCeo(id) });
-                t.Add(new Act
-                {
-                    Name = "Buy " + d.Name + " · $" + d.Price.ToString("N0"), Minutes = 5, Line = "I'd like to make an offer on this place.",
-                    Blocked = s => s.empire.Get(id) != null ? "It's yours" : !CanBuy(s, d.Price) ? "You need $" + d.Price.ToString("N0") : null,
-                    OnDone = l => l.BuyBiz(id),
-                });
-                t.Add(new Act { Name = "About this place", Minutes = 0, OnDone = l => l.OpenBizAbout(id) });
-                if (id == "hawks") t.Add(new Act { Name = "Go to the game · $45", Minutes = 120, Cost = 45, Main = Need.Fun, Gain = 45, Also = new[] { (Need.Social, 20f) }, Line = "Let's go Hawks!", Blocked = s => !HawksGameTonight(s) ? "No game tonight. Games are every other night at 7 PM" : null, OnDone = l => l.WatchHawks() });
-            }
+                Name = "Buy " + d.Name + " · $" + d.Price.ToString("N0"), Minutes = 5, Line = "I'd like to make an offer on this place.",
+                Blocked = s => s.empire.Get(id) != null ? "It's yours" : !CanBuy(s, d.Price) ? "You need $" + d.Price.ToString("N0") : null,
+                OnDone = l => l.BuyBiz(id),
+            });
+            t.Add(new Act { Name = "About this place", Minutes = 0, OnDone = l => l.OpenBizAbout(id) });
+            if (id == "hawks") t.Add(new Act { Name = "Go to the game · $45", Minutes = 120, Cost = 45, Main = Need.Fun, Gain = 45, Also = new[] { (Need.Social, 20f) }, Line = "Let's go Hawks!", Blocked = s => !HawksGameTonight(s) ? "No game tonight. Games are every other night at 7 PM" : null, OnDone = l => l.WatchHawks() });
         }
 
         public static int EmpireCount(LifeSave s) => s.empire.owned.Count;
@@ -601,7 +604,7 @@ namespace PocketPet
                 var buy = Hud.Pill(body, "Buy · $" + d.Price.ToString("N0"), CanBuy(Save, d.Price) ? Hud.Mint : new Color(1, 1, 1, 0.1f), CanBuy(Save, d.Price) ? Hud.Ink : Hud.Muted, 23, () => { if (CanBuy(Save, d.Price)) { Hud.CloseModal(); BuyBiz(id); } else Toast("You need $" + d.Price.ToString("N0") + ".", true); });
                 Ui.Place((RectTransform)buy.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(320, 68));
             }
-            var go = Hud.Pill(body, "Go there", new Color(1, 1, 1, 0.14f), Color.white, 23, () => { Hud.CloseModal(); var s = Town.Site(id); if (s != null) SetWaypoint(s.Stand, d.Name); });
+            var go = Hud.Pill(body, "Go there", new Color(1, 1, 1, 0.14f), Color.white, 23, () => { Hud.CloseModal(); GoToSite(id); });
             Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 68));
         }
     }

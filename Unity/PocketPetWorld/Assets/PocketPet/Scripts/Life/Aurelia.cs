@@ -14,7 +14,7 @@ namespace PocketPet
     /// and Stazione Centrale. Aurelia International airport sits west of town in the
     /// countryside of cypress roads, umbrella pines, vineyards and farmhouses.
     /// Everything is cut into 200 m tiles (Abroad streams them).
-    public static class Aurelia
+    public static partial class Aurelia
     {
         const float X0 = -1300, X1 = 1300, Z0 = -1300, Z1 = 1100;   // the city (local)
         const float RiverW = 361, RiverE = 439;
@@ -89,6 +89,10 @@ namespace PocketPet
             Station(); yield return null;
             Airport(); yield return null;
             Country(); yield return null;
+            yield return Coast();
+            yield return Hills();
+            yield return Laguna();
+            LifeSpots(); yield return null;
             People(); yield return null;
 
             // Meshes, a few tiles a frame.
@@ -129,6 +133,7 @@ namespace PocketPet
             L.Districts.Add((L.R(-1300, -500, -700, 700), "Esquilino"));
             L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Campagna Aurelia"));
 
+            L.Height = Height;
             L.RunwayA = P(-2700, -1250); L.RunwayB = P(-1700, -1250);
             L.Door = P(-2150, -1019.8f); L.DoorStand = P(-2150, -1018.4f);
             L.Arrive = P(-2150, -1011); L.ArriveYaw = 0;
@@ -154,10 +159,12 @@ namespace PocketPet
         {
             // The whole country in 200 m tiles: city floor is cobble, the rest dry grass.
             var a = L.Area;
-            for (float x = a.xMin; x < a.xMax; x += Abroad.TileSize)
-                for (float z = a.yMin; z < a.yMax; z += Abroad.TileSize)
+            for (float lx = -3000; lx < 3000; lx += Abroad.TileSize)
+                for (float lz = -1600; lz < 1600; lz += Abroad.TileSize)
                 {
-                    var r = new Rect(x, z, Abroad.TileSize, Abroad.TileSize);
+                    if (OwnGround(lx + 100, lz + 100)) continue;   // hills, cliffs and the lagoon lay their own
+                    float x = lx + L.Origin.x, z = Mathf.Max(lz, -1500) + L.Origin.y;
+                    var r = Rect.MinMaxRect(x, z, x + Abroad.TileSize, Mathf.Min(lz + Abroad.TileSize, 1500) + L.Origin.y);
                     var city = L.R(X0 - 20, Z0 - 20, X1 + 20, Z1 + 20);
                     var k = K(x + 100 - L.Origin.x, z + 100 - L.Origin.y);
                     if (city.Overlaps(r))
@@ -892,6 +899,7 @@ namespace PocketPet
                 if (x < -1600 && z < -880) continue;   // the airport
                 if (Mathf.Abs(x + 2150) < 30 && z < -580) continue;
                 if (Mathf.Abs(z + 600) < 30 && x < X0) continue;
+                if (OwnGround(x, z) || OwnGround(x - 70, z - 70) || OwnGround(x + 70, z + 70)) continue;
                 int kind = f % 3;
                 if (kind == 0)
                 {
@@ -940,6 +948,21 @@ namespace PocketPet
             for (int t = 0; t < 5; t++) Put(-500 + R(-6, 6), 214 + R(0, 6), R(0, 360), false);
             for (int t = 0; t < 5; t++) Put(650 + R(-40, 40), 200 + R(-20, 20), R(0, 360), false);
             for (int t = 0; t < 4; t++) Put(-2170 + t * 6, -1010, 180, false);
+            // People out walking: up and down the avenues, the piazzas and the fondamenta.
+            foreach (var (pa, pb) in Strolls)
+            {
+                int count = Mathf.Clamp(Mathf.RoundToInt((pb - pa).magnitude / 70), 2, 9);
+                for (int c = 0; c < count; c++)
+                {
+                    float f = (c + (float)rnd.NextDouble() * 0.6f) / count;
+                    var at = Vector3.Lerp(pa, pb, f);
+                    var a = Avatar.Spawn(L.Tile(at), models[RI(0, models.Length)], RI(1, 5), RI(0, 6), RI(0, 8), RI(0, 5), "Person");
+                    var w = a.gameObject.AddComponent<Stroller>();
+                    float off = R(-1.2f, 1.2f);
+                    var side = Vector3.Cross(Vector3.up, (pb - pa).normalized) * off;
+                    w.Set(a, pa + side, pb + side, f, rnd.NextDouble() < 0.5, R(1.05f, 1.45f));
+                }
+            }
         }
     }
 }

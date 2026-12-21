@@ -145,6 +145,7 @@ namespace PocketPet
         /// Where you step off: the dock next to the craft's slip.
         Vector3 BoatLanding()
         {
+            if (MyCar != null && MyCar == gondola) return Aurelia.GondolaDock;
             int i = crafts.IndexOf(MyCar);
             return i >= 0 ? craftHome[i].stand : Town.MarinaDesk + new Vector3(0, 0, -3);
         }

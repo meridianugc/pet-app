@@ -61,6 +61,13 @@ namespace PocketPet
             new BizSite { Id = "tiki", Name = "Tiki Tide", Color = "#E07A2E", Style = "shack", Col = -1, Row = -1 },
             new BizSite { Id = "air", Name = "Coastal Air Tours", Color = "#E2463F", Style = "heli", Col = -1, Row = -1 },
             new BizSite { Id = "rideroll", Name = "Ride and Roll", Color = "#F2B705", Style = "kiosk", Col = -1, Row = -1 },
+            // Italia: doors are set when the country is built.
+            new BizSite { Id = "trattoria", Name = "Trattoria da Nonna Rosa", Color = "#8E2A2A", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "gelato", Name = "Gelateria del Ponte", Color = "#E89BB0", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "cantina", Name = "Cantina Val d'Oro", Color = "#6B2737", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "gondole", Name = "Gondole Serena", Color = "#15161A", Style = "kiosk", Col = -1, Row = -1 },
+            new BizSite { Id = "hotelf", Name = "Hotel Fontana", Color = "#C9A227", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "moda", Name = "Moda Aurelia", Color = "#1C1C22", Style = "store", Col = -1, Row = -1 },
         };
 
         public static BizSite Site(string id) => System.Array.Find(BaySites, s => s.Id == id);
