@@ -188,3 +188,53 @@ CARS["bl-phantom"] = dict(
     cabin_top=['g', 'b', 'g'], cabin_side=[1, 1, 2],
     wheels=dict(x=[1.40, -1.35], r=0.34, track=0.85, width=0.29, rim="turbine", rim_color="#C8CBD0", caliper="#7B4DFF"),
 )
+
+# Ford Mustang Dark Horse (2026, S650): Shadow Black, graphite hood stripes, blue Brembo calipers, pedestal wing
+CARS["bl-mustang"] = dict(
+    paint="#0E0F12", paint_metal=0.75, stripe="#2C2E33", side_stripe=False, doors=2, head="tribar", tail="tribar", grille="pony",
+    intake="big", exhaust="quadwide", rear_seats=True, seat="#17181B", seat_accent="#2B5BD7", interior="#121215",
+    extras=["powerdome", "extractors", "hoodstripes", "splitter", "rockers", "diffuser", "wing"], wing_h=0.17,
+    body=[(2.32, .82, .22, .66, .74, 0), (2.26, .90, .19, .72, .80, .01), (2.00, .94, .18, .78, .86, .025), (1.36, .965, .18, .82, .90, .03),
+          (0.85, .95, .18, .83, .93, .02), (0.20, .945, .18, .84, .95, .0), (-0.60, .96, .18, .86, .97, 0), (-1.36, .985, .18, .88, .99, 0),
+          (-1.95, .965, .20, .90, 1.01, 0), (-2.30, .93, .24, .90, 1.02, 0), (-2.44, .89, .30, .86, .99, 0), (-2.49, .84, .36, .80, .94, 0)],
+    cabin=[(0.80, .86, .935, .84, .94), (-0.05, .86, .955, .63, 1.37), (-0.55, .87, .965, .63, 1.385), (-1.10, .875, .98, .65, 1.30),
+           (-1.70, .88, .995, .73, 1.12), (-2.18, .89, 1.012, .82, 1.03)],
+    cabin_top=['g', 'b', 'b', 'g', 'g'], cabin_side=[1, 1, 1, 2, 0],
+    wheels=dict(x=[1.36, -1.36], r=0.345, track=0.82, width=0.27, rim="split5", rim_color="#2A2B30", caliper="#1F5FD6", arch=0.41),
+)
+
+# Subaru WRX STI (2019, VA): World Rally Blue, gold BBS-style wheels, hood scoop, tall wing, quad tips
+CARS["bl-sti"] = dict(
+    paint="#1F4FA8", paint_metal=0.7, doors=4, head="angular", tail="slim", grille="wide", intake="big", exhaust="quad", rear_seats=True,
+    seat="#1A1A1D", seat_accent="#B3202A", extras=["hoodscoop", "fendervent", "wing"], wing_h=0.30,
+    body=[(2.25, .80, .27, .66, .74, 0), (2.19, .87, .23, .72, .80, .01), (1.95, .895, .22, .76, .85, .02), (1.33, .90, .22, .79, .88, .03),
+          (0.80, .895, .22, .81, .90, .01), (-0.50, .895, .22, .83, .92, 0), (-1.33, .905, .22, .84, .94, 0), (-2.05, .89, .24, .85, .97, 0),
+          (-2.25, .86, .29, .83, .95, 0), (-2.33, .81, .35, .78, .91, 0)],
+    cabin=[(0.85, .80, .90, .78, .91), (0.18, .80, .91, .66, 1.45), (-0.85, .80, .925, .67, 1.47), (-1.40, .80, .94, .68, 1.40), (-1.90, .81, .965, .74, 1.0)],
+    cabin_top=['g', 'b', 'b', 'g'], cabin_side=[1, 1, 2, 2],
+    wheels=dict(x=[1.33, -1.32], r=0.335, track=0.80, width=0.25, rim="split5", rim_color="#C9A13B", caliper="#C8CBD0"),
+)
+
+# Nissan 370Z: Pearl White, short hatch coupe, gunmetal wheels, red calipers
+CARS["bl-370z"] = dict(
+    paint="#E9E7E1", paint_metal=0.5, doors=2, head="angular", tail="vertical", grille="wide", intake="big", exhaust="dual",
+    seat="#1A1A1D", seat_accent="#B3202A", extras=["fendervent"],
+    body=[(2.12, .80, .24, .62, .70, 0), (2.05, .89, .20, .69, .77, .01), (1.80, .92, .19, .74, .84, .03), (1.275, .935, .19, .78, .88, .04),
+          (0.75, .915, .19, .78, .87, .01), (-0.30, .91, .19, .80, .89, 0), (-1.275, .95, .19, .83, .93, 0), (-1.80, .93, .21, .85, .95, 0),
+          (-2.05, .89, .26, .84, .93, 0), (-2.13, .83, .33, .78, .89, 0)],
+    cabin=[(0.70, .80, .87, .78, .88), (0.02, .80, .89, .63, 1.31), (-0.60, .80, .90, .63, 1.32), (-1.30, .82, .925, .68, 1.15), (-1.95, .84, .95, .78, .97)],
+    cabin_top=['g', 'b', 'g', 'g'], cabin_side=[1, 1, 2, 0],
+    wheels=dict(x=[1.275, -1.275], r=0.335, track=0.81, width=0.26, rim="split5", rim_color="#3A3C42", caliper="#C0262B"),
+)
+
+# McLaren 720S: Azores orange, mid-engine teardrop canopy, eye-socket headlights, flying buttresses, airbrake
+CARS["bl-720s"] = dict(
+    paint="#F06A1A", paint_metal=0.65, stripe="#16171B", side_stripe=False, doors=2, head="slim", tail="slim", grille="slot", intake="big",
+    exhaust="center", seat="#1A1A1D", seat_accent="#F06A1A", extras=["eyesockets", "airbrake", "buttress", "diffuser", "splitter"],
+    body=[(2.28, .80, .14, .34, .40, 0), (2.18, .92, .12, .44, .50, .02), (1.85, .97, .11, .60, .70, -.06), (1.335, 1.0, .11, .70, .80, -.12),
+          (0.80, .95, .11, .62, .70, -.03), (-0.20, .94, .11, .66, .76, 0), (-1.335, 1.0, .11, .74, .86, 0), (-1.95, .98, .12, .74, .86, 0),
+          (-2.18, .94, .15, .72, .84, 0), (-2.26, .87, .20, .68, .80, 0)],
+    cabin=[(1.05, .72, .66, .70, .67), (0.30, .74, .72, .55, 1.19), (-0.40, .74, .74, .55, 1.20), (-1.05, .76, .79, .50, 1.02), (-1.55, .74, .82, .40, .88)],
+    cabin_top=['g', 'b', 'b', 'g'], cabin_side=[1, 1, 2, 0],
+    wheels=dict(x=[1.335, -1.335], r=0.345, track=0.86, width=0.29, rim="turbine", rim_color="#2A2B30", caliper="#F06A1A", arch=0.39),
+)

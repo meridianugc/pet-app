@@ -12,6 +12,7 @@ namespace PocketPet
         public static bool Is(string kit) => !string.IsNullOrEmpty(kit) && kit.StartsWith("bl-");
 
         static Material glassTemplate;
+        static readonly HashSet<Material> styled = new HashSet<Material>();
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
 
         static Material Lit(string key, Color color, float smooth, float metal = 0)
@@ -23,21 +24,23 @@ namespace PocketPet
             return m;
         }
 
-        static Material Glass()
+        static Material Glass(int tint = 0)
         {
-            if (cache.TryGetValue("glass", out var m) && m != null) return m;
+            string key = "glass" + tint;
+            if (cache.TryGetValue(key, out var m) && m != null) return m;
             if (glassTemplate == null) glassTemplate = Resources.Load<Material>("PocketPet/Water");
             m = glassTemplate != null ? new Material(glassTemplate) : new Material(Shapes.Mat(new Color(0.05f, 0.07f, 0.1f), 0.95f));
-            Shapes.SetColor(m, new Color(0.05f, 0.07f, 0.10f, 0.62f));
+            float[] alpha = { 0.62f, 0.78f, 0.88f, 0.96f };   // factory, 35%, 20%, limo
+            Shapes.SetColor(m, new Color(0.05f, 0.07f, 0.10f, alpha[Mathf.Clamp(tint, 0, 3)]));
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.95f);
-            cache["glass"] = m;
+            cache[key] = m;
             return m;
         }
 
         /// The look of each named surface. Paint uses the car's color; everything else is fixed.
         static Material For(string name, Color paint, Color orig)
         {
-            string n = name.Replace(" (Instance)", "").Split('.')[0];
+            string n = name.Replace(" (Instance)", "").Split('.')[0].Split('#')[0];
             switch (n)
             {
                 case "Paint": return Lit("paint" + ColorUtility.ToHtmlStringRGB(paint), paint, 0.82f, 0.55f);
@@ -52,9 +55,9 @@ namespace PocketPet
                 case "Carbon": return Lit("carbon", Shapes.Hex("#17181C"), 0.75f, 0.2f);
                 case "Glass": return Glass();
                 case "Chrome": return Lit("chrome", Shapes.Hex("#E4E6EA"), 0.92f, 1f);
-                case "Rim": return Lit("rim", Shapes.Hex("#D2D5DA"), 0.78f, 0.75f);
+                case "Rim": return Lit("rim" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.78f, 0.75f);
                 case "Tire": return Lit("tire", Shapes.Hex("#141415"), 0.2f);
-                case "Caliper": return Lit("caliper", Shapes.Hex("#C41E1A"), 0.6f);
+                case "Caliper": return Lit("caliper" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.6f);
                 case "Disc": return Lit("disc", Shapes.Hex("#8A8B8E"), 0.5f, 0.8f);
                 case "HeadLens": return Lit("headlens", Shapes.Hex("#E9EEF5"), 0.95f);
                 case "HeadHousing": return Lit("headhousing", Shapes.Hex("#B5BCC6"), 0.9f, 0.6f);
@@ -89,11 +92,48 @@ namespace PocketPet
                     if (mats[i] == null) continue;
                     // No paint given (parked cars, traffic): keep the color the model was made with.
                     Color orig = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : mats[i].color;
-                    var m = For(mats[i].name, paint ?? orig, orig);
-                    if (m != null) { m.name = mats[i].name.Split(' ')[0]; mats[i] = m; }
+                    // Rim and caliper remember the color the model was made with ("Rim#C9A13B"), so a
+                    // later restyle can go back to the factory look.
+                    string nm = mats[i].name.Split(' ')[0];
+                    if (nm.Contains("#")) orig = Shapes.Hex(nm.Substring(nm.IndexOf('#')));
+                    var m = For(nm, paint ?? orig, orig);
+                    if (m != null)
+                    {
+                        string bare = nm.Split('#')[0].Split('.')[0];
+                        m.name = bare == "Rim" || bare == "Caliper" ? bare + "#" + ColorUtility.ToHtmlStringRGB(orig) : nm;
+                        mats[i] = m;
+                    }
                 }
                 r.sharedMaterials = mats;
                 r.shadowCastingMode = r.name == "Glass" ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+        }
+
+        /// Auto shop looks: wheel finish, caliper color and window tint. Null colors mean factory.
+        public static void SetStyle(GameObject model, Color? rim, Color? caliper, int tint)
+        {
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    string nm = mats[i].name.Split(' ')[0];
+                    string bare = nm.Split('#')[0].Split('.')[0];
+                    Color factory = nm.Contains("#") ? Shapes.Hex(nm.Substring(nm.IndexOf('#'))) : (mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : Color.gray);
+                    string tag = bare + "#" + ColorUtility.ToHtmlStringRGB(factory);
+                    Material m = null;
+                    if (bare == "Rim") { var c = rim ?? factory; m = Lit("rim" + ColorUtility.ToHtmlStringRGB(c), c, 0.78f, 0.75f); }
+                    else if (bare == "Caliper") { var c = caliper ?? factory; m = Lit("caliper" + ColorUtility.ToHtmlStringRGB(c), c, 0.6f); }
+                    else if (bare == "Glass") { m = Glass(tint); tag = "Glass"; }
+                    if (m == null) continue;
+                    if (styled.Remove(mats[i])) Object.Destroy(mats[i]);   // our own earlier copy
+                    m = new Material(m) { name = tag };   // the player's own copy, so shared names never get mixed up
+                    styled.Add(m);
+                    mats[i] = m; changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
             }
         }
 

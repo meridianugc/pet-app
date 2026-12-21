@@ -86,11 +86,11 @@ namespace PocketPet
             {
                 int idx = i, l = PerfLevel(i);
                 var p = PerfParts[i];
-                string name = p.name + "  ·  " + PerfStage[l];
+                string name = p.name + "  ·  " + PerfProduct(idx, l);
                 if (l >= 3) { items.Add((name, "Maxed out", false, null)); continue; }
                 int cost = Shop(p.cost[l]);
                 string gain = p.accel > 0 || p.top > 0 ? "+" + Mathf.RoundToInt(Horsepower(WithPart(idx)) - Horsepower(now)) + " hp" : p.grip > 0 ? "+" + Mathf.RoundToInt(p.grip * 100) + "% grip" : "+" + Mathf.RoundToInt(p.brake * 100) + "% braking";
-                items.Add((name, far ?? PerfStage[l + 1] + " · $" + cost.ToString("N0") + " · " + gain, far == null && CanBuy(Save, cost), () => BuyPart(idx, cost)));
+                items.Add((name, far ?? PerfProduct(idx, l + 1) + " · $" + cost.ToString("N0") + " · " + gain, far == null && CanBuy(Save, cost), () => BuyPart(idx, cost)));
             }
             Tiles("Performance  ·  " + head, items, 4);
         }
@@ -111,10 +111,11 @@ namespace PocketPet
             PayBusiness(cost, PerfParts[i].name);
             Save.carParts[i]++;
             MyCar.Spec = MySpec();
+            ApplyEngineMods(MyCar);
             Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
             Sfx("jingle_skill", 0.6f);
             var after = MyCar.Spec;
-            Toast(PerfParts[i].name + " (" + PerfStage[Save.carParts[i]] + ") installed! " + Horsepower(before) + " → " + Horsepower(after) + " hp, " + Sixty(after) + ", top " + Mathf.RoundToInt(after.TopSpeed * 2.237f) + " mph.");
+            Toast(PerfProduct(i, Save.carParts[i]) + " installed! " + Horsepower(before) + " → " + Horsepower(after) + " hp, " + Sixty(after) + ", top " + Mathf.RoundToInt(after.TopSpeed * 2.237f) + " mph.");
             OpenPerf();
         }
 
