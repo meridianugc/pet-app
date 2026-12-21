@@ -82,6 +82,7 @@ namespace PocketPet
             Cam(w.O + new Vector3(60, 0, 8), 0, 40, 20);
             yield return snap("637-baggage-claim", 2f);
             LeaveTerminal();
+            Save.minute = 10 * 60;   // daylight for the tour
             Cam(italy.DoorStand + new Vector3(0, 2, 8), 180, 16, 30);
             yield return snap("638-aurelia-airport-curb", 4f);
 
@@ -101,7 +102,7 @@ namespace PocketPet
             Cam(italy.W(-500, 2, 100), 120, 20, 110);
             yield return snap("642-foro-ruins", 3f);
             Go(-150, 128, 180);
-            Cam(italy.W(-150, 2, 120), 180, 12, 48);
+            Cam(italy.W(-150, 8, 60), 180, 16, 75);
             yield return snap("643-la-rotonda", 3f);
             Go(-50, -210, 180);
             Cam(italy.W(-50, 2, -230), 190, 16, 70);

@@ -242,7 +242,7 @@ namespace PocketPet
                 k.Box(Steel, V(x, 1.4f, z0 - 0.08f), V(0.08f, 2.8f, 0.12f), 0, 0.5f);
             }
             // Big letters on the roof edge and lit signs over the doors.
-            Jet.Letters(AirRoot, V(300, h + 2.2f, CurbZ + 2.2f), 0, "MAPLE INTERNATIONAL", "#1C2A44", 60, 3.2f);
+            Jet.Letters(AirRoot, V(300, h + 2.2f, CurbZ + 2.2f), 180, "MAPLE INTERNATIONAL", "#1C2A44", 60, 3.2f);
             Sign(V(300, 4.4f, z0 - 0.4f), 180, "DEPARTURES  ·  CHECK-IN  ·  ALL GATES", "#1C2A44", 9, 0.9f, AirRoot);
             Sign(V(180, 4.4f, z0 - 0.4f), 180, "MAPLE AIR", "#C8372D", 4.4f, 0.9f, AirRoot);
             Sign(V(420, 4.4f, z0 - 0.4f), 180, "INTERNATIONAL  ✈", "#0F6E66", 5.6f, 0.9f, AirRoot);
@@ -299,7 +299,7 @@ namespace PocketPet
             for (float x = r.xMin; x <= r.xMax; x += 9) foreach (var z in new[] { r.yMin, r.yMax }) k.Box(slab, V(x, levels * lh / 2 + 0.9f, z), V(0.6f, levels * lh, 0.6f), 0, 0.2f);
             // Stair tower with a big P.
             k.Block(Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.4f), V(r.xMin + 3, 0, r.yMin - 2), V(5, levels * lh + 3, 4), 0, 0.5f);
-            Jet.Letters(AirRoot, V(r.xMin + 3, levels * lh, r.yMin - 4.05f), 0, "P", "#FFFFFF", 3, 3);
+            Jet.Letters(AirRoot, V(r.xMin + 3, levels * lh, r.yMin - 4.05f), 180, "P", "#FFFFFF", 3, 3);
             Solids.Add(Rect.MinMaxRect(r.xMin - 0.5f, r.yMin - 4.2f, r.xMax + 0.5f, r.yMax + 0.5f));
             Roofs.Add((r, levels * lh + 2));
             Map.Add((r, Shapes.Hex("#8892A6"), 3));
@@ -395,7 +395,7 @@ namespace PocketPet
             // Big sliding doors (south side, open a crack), a lettered fascia.
             k.Box(Shapes.Mat(Shapes.Hex("#5B6573"), 0.4f), at + V(0, h / 2 - 1, -d / 2 - 0.05f), V(w - 6, h - 2, 0.2f), 0, 0.25f);
             for (float x = -w / 2 + 3; x < w / 2 - 2; x += 8) k.Box(DarkSteel, at + V(x, h / 2 - 1, -d / 2 - 0.15f), V(0.2f, h - 2, 0.1f), 0, 0.5f);
-            Jet.Letters(AirRoot, at + V(0, h - 1.2f, -d / 2 - 0.3f), 0, name, "#1C2A44", w - 10, 1.8f);
+            Jet.Letters(AirRoot, at + V(0, h - 1.2f, -d / 2 - 0.3f), 180, name, "#1C2A44", w - 10, 1.8f);
             Solids.Add(Rect.MinMaxRect(at.x - w / 2, at.z - d / 2, at.x + w / 2, at.z + d / 2));
             Roofs.Add((Rect.MinMaxRect(at.x - w / 2, at.z - d / 2, at.x + w / 2, at.z + d / 2), h + 6));
         }
@@ -405,7 +405,7 @@ namespace PocketPet
             var red = Shapes.Mat(Shapes.Hex("#C8372D"), 0.5f);
             k.Block(Shapes.Mat(Shapes.Hex("#E2DED6"), 0.2f), at, V(30, 7, 16), 0, 0.5f);
             for (int i = 0; i < 3; i++) k.Box(Shapes.Mat(Shapes.Hex("#B8BEC6"), 0.5f), at + V(-9 + i * 9, 2.8f, -8.05f), V(7, 5.4f, 0.1f), 0, 0.5f);
-            Jet.Letters(AirRoot, at + V(0, 6.2f, -8.2f), 0, "AIRPORT RESCUE  ·  FIRE", "#C8372D", 24, 1.0f);
+            Jet.Letters(AirRoot, at + V(0, 6.2f, -8.2f), 180, "AIRPORT RESCUE  ·  FIRE", "#C8372D", 24, 1.0f);
             var truck = at + V(16, 0, -12);
             k.Block(red, truck, V(3.0f, 2.8f, 9.5f), 0, 0.5f);
             k.Block(Shapes.Mat(Shapes.Hex("#2A3542"), 0.9f), truck + V(0, 1.6f, 4.0f), V(2.8f, 1.0f, 1.2f), 0, 0.5f);
