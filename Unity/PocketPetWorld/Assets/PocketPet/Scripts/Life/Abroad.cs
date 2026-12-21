@@ -117,6 +117,13 @@ namespace PocketPet
                 Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
                 Origin = new Vector2(0, -21000), Area = Rect.MinMaxRect(-3000, -22500, 3000, -19500),
             });
+            // The far north: no airport, a night train from Norrhamn Centralen.
+            Lands.Add(new Land
+            {
+                Id = "norrland", Name = "Norrland", Airport = "Kiruvik station", Code = "KRV", Language = "Swedish",
+                Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
+                Origin = new Vector2(0, -27000), Area = Rect.MinMaxRect(-3000, -28500, 3000, -25500),
+            });
         }
 
         public static Land At(Vector2 q)

@@ -117,12 +117,20 @@ namespace PocketPet
             float dt = Time.deltaTime;
             // Snow and the view.
             var cam = Rig.Cam.transform.position;
-            bool up = Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
+            bool north = Abroad.Here != null && Abroad.Here.Id == "norrland" && !Inside;
+            bool up = north || Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
             snowfall.transform.position = cam + Vector3.up * 12 + Rig.Cam.transform.forward * 14;
-            var em = snowfall.emission; em.rateOverTime = up ? 420 : 0;
+            var em = snowfall.emission; em.rateOverTime = up ? (north ? NorthSnow : 420) : 0;
             if (!pineViewLock)
             {
-                if (up)
+                if (up && north)
+                {
+                    // Clear arctic air: see the fells and the northern lights.
+                    Rig.Cam.farClipPlane = 2200;
+                    RenderSettings.fogStartDistance = 260;
+                    RenderSettings.fogEndDistance = 1900;
+                }
+                else if (up)
                 {
                     Rig.Cam.farClipPlane = 1100;
                     RenderSettings.fogStartDistance = InCar ? 150 : 110;
