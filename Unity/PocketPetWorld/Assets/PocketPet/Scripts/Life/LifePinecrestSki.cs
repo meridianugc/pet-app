@@ -716,7 +716,7 @@ namespace PocketPet
             Sfx("ui_select_003", 0.5f);
             for (float t = 0; t < 3.2f; t += Time.deltaTime)
             {
-                PalmCam(Vector3.Lerp(view + Vector3.up * 2, Town.FallsTop - Vector3.up * 6, 0.6f), fy, 8, 26);
+                PalmCam(Vector3.Lerp(view + Vector3.up * 2, Town.FallsTop - Vector3.up * 6, 0.7f), fy + 20, 24, 30);
                 yield return null;
             }
             if (Save.First("falls")) { Toast("Bridal Veil Falls: 50 feet of water spilling off the rocks, frozen into icicles at the edges."); Save[Need.Fun] += 15; }
@@ -863,7 +863,7 @@ namespace PocketPet
                 {
                     var hip = new GameObject("Leg").transform; hip.SetParent(b, false);
                     hip.localPosition = new Vector3(x * bodyW * 0.3f, legH * s, z * bodyL * 0.36f * s);
-                    Shapes.Box(hip, new Vector3(0, -legH * s / 2, 0), new Vector3(bodyW * 0.18f, legH, bodyW * 0.18f) * s, m, "Leg");
+                    Shapes.Box(hip, new Vector3(0, -legH * s / 2, 0), new Vector3(bodyW * 0.24f, legH, bodyW * 0.24f) * s, m, "Leg");
                     Shapes.Box(hip, new Vector3(0, -legH * s + 0.03f, 0.02f), new Vector3(bodyW * 0.2f, 0.06f, bodyW * 0.25f) * s, dark, "Hoof");
                     c.legs[li++] = hip;
                 }

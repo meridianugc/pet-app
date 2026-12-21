@@ -443,7 +443,7 @@ namespace PocketPet
                 var a = HikePath[i]; var b = HikePath[i + 1];
                 var d = b - a; d.y = 0; d.Normalize();
                 var side = new Vector3(d.z, 0, -d.x) * 0.8f;
-                Vector3 P(Vector3 p, Vector3 o) { var q = p + o; q.y = G(q.x, q.z) + 0.06f; return q; }
+                Vector3 P(Vector3 p, Vector3 o) { var q = p + o; q.y = G(q.x, q.z) + 0.22f; return q; }
                 mb.Quad(P(a, -side), P(a, side), P(b, side), P(b, -side));
             }
             Emit(mb, Shapes.Mat(Shapes.Hex("#B9AE9C"), 0.1f), "Trail tread", false, g);

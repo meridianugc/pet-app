@@ -92,7 +92,7 @@ namespace PocketPet
             if (critters.Count > 0)
             {
                 var deer = critters[0];
-                Cam(deer.t.position + Vector3.up, 200, 12, 9);
+                Cam(deer.t.position + Vector3.up * 0.9f, deer.t.eulerAngles.y + 90, 10, 5.5f);
                 yield return snap("608-deer", 2f);
             }
             // A night at the campground.
