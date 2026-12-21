@@ -144,7 +144,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !InCar && Hud.Walking && creator == null && !Sniping;
-            bool show = CanFight && onFoot && !Hud.Busy && !AtWork && (rangeOn || RaidHere || (ShopIn == null && You.InTown(You.transform.position)));
+            bool show = CanFight && onFoot && !Hud.Busy && !AtWork && (rangeOn || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position)));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool status = (CanFight || Save.wanted > 0) && creator == null && !Hud.Busy && (gunOut || Save.hp < 99.5f || Save.wanted > 0 || foes.Count > 0 || rangeOn || (Save.armor > 0 && show));

@@ -153,14 +153,15 @@ namespace PocketPet
         }
 
         /// Lie the rifle on the sill (or the parapet) and look out at the real street below.
-        void WindowNest(int kind, int f, string id, Thing w)
+        void WindowNest(int kind, int f, string id, Thing w) => WindowNest(kind, f, id, w.Stand, w.Face);
+
+        void WindowNest(int kind, int f, string id, Vector3 stand, float yaw)
         {
             var hr = Town.HighRises[kind];
             if (hr == null) { Toast("Can't see the street from here.", true); return; }
-            float yaw = w.Face;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             // Where this window sits on the real building, then just outside its glass.
-            var local = w.Stand - Tower.O;
+            var local = stand - Tower.O;
             var on = Town.OnTower(kind, f, local.x, local.z);
             Vector3 edge;
             if (yaw == 180) edge = new Vector3(on.x, on.y, hr.Foot.yMin);
@@ -174,7 +175,7 @@ namespace PocketPet
                 Id = "tower" + kind + "_" + f + "_" + id, Name = TowerName(kind) + (roof ? " · roof" : " · floor " + f),
                 Roof = perchAt, Door = hr.Door, Stand = hr.Stand, Face = 0,
                 Yaw = yaw, Pitch = Mathf.Clamp(6 + f * 0.7f, 6, 28), Own = hr.Foot, Far = 320,
-                Window = true, WindowStand = w.Stand, WindowFace = yaw,
+                Window = true, WindowStand = stand, WindowFace = yaw,
             };
             EnterNest(p);
         }
