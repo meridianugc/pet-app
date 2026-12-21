@@ -9,7 +9,8 @@ namespace PocketPet
     public class EngineAudio : MonoBehaviour
     {
         EngineModel model;
-        AudioSource lo, hi, turbo, shots, starter;
+        AudioSource lo, hi, turbo, shots, starter, whine;
+        float baseTurbo; bool baseFlutter, baseBlowOff; int turboKit, superKit;
         static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
 
         static AudioClip Clip(string key, System.Func<float[]> make)
@@ -95,6 +96,10 @@ namespace PocketPet
             float r = bankMin + t * (bankMax - bankMin);
             int i = 0; while (i < bank.Count - 2 && r > bank[i + 1].rpm) i++;
             float x = Mathf.Clamp01((r - bank[i].rpm) / (bank[i + 1].rpm - bank[i].rpm));
+            // Short crossfades: two different recordings playing together comb-filter ("phasey"), so each loop
+            // plays alone for most of its range and only hands over in the middle.
+            x = Mathf.Clamp01((x - 0.35f) / 0.3f);
+            float load = Mathf.Clamp01((gasS - 0.2f) / 0.35f);
             float master = on ? 0.45f * loud * (0.8f + 0.2f * gasS) * (1 - startWait / 1.3f) : 0;
             if (on) BankPlay(true);
             float k = Mathf.Min(1, dt * 14), quiet = 0;
@@ -104,8 +109,8 @@ namespace PocketPet
                 float w = j == i ? Mathf.Cos(x * Mathf.PI / 2) : j == i + 1 ? Mathf.Sin(x * Mathf.PI / 2) : 0;
                 float pitch = Mathf.Clamp(r / pt.rpm, 0.5f, 2f);
                 pt.off.pitch = pitch; pt.on.pitch = pitch;
-                pt.off.volume = Mathf.Lerp(pt.off.volume, master * w * Mathf.Sqrt(1 - gasS) * 0.8f, k);
-                pt.on.volume = Mathf.Lerp(pt.on.volume, master * w * Mathf.Sqrt(gasS), k);
+                pt.off.volume = Mathf.Lerp(pt.off.volume, master * w * Mathf.Sqrt(1 - load) * 0.8f, k);
+                pt.on.volume = Mathf.Lerp(pt.on.volume, master * w * Mathf.Sqrt(load), k);
                 quiet += pt.off.volume + pt.on.volume;
             }
             if (!on && quiet < 0.002f) BankPlay(false);
@@ -113,7 +118,8 @@ namespace PocketPet
 
         public void Init(string kit)
         {
-            var p = EngineProfile.For(kit ?? "");
+            var p = EngineProfile.For(kit ?? "").Clone();
+            baseTurbo = p.Turbo; baseFlutter = p.Flutter; baseBlowOff = p.BlowOff;
             model = new EngineModel(p);
             shots = gameObject.AddComponent<AudioSource>();
             shots.playOnAwake = false; shots.spatialBlend = 0;
@@ -121,6 +127,20 @@ namespace PocketPet
             if (!string.IsNullOrEmpty(p.Bank) && LoadBank(p.Bank)) return;
             lo = Loop(Clip("eng-lo-" + p.Name, () => EngineSynth.EngineLoop(p, model.LowRef, false, 11)));
             hi = Loop(Clip("eng-hi-" + p.Name, () => EngineSynth.EngineLoop(p, model.HighRef, true, 12)));
+        }
+
+        /// Auto shop parts you can hear: a turbo kit (1 single, 2 twin, 3 big twin) adds spool, flutter and
+        /// blow-off; a supercharger (1..3) adds its whine.
+        public void SetMods(int turboLevel, int superLevel)
+        {
+            if (model == null) return;
+            var p = model.P;
+            turboKit = Mathf.Clamp(turboLevel, 0, 3); superKit = Mathf.Clamp(superLevel, 0, 3);
+            p.Turbo = turboKit > 0 ? Mathf.Max(baseTurbo, 0.55f + 0.2f * turboKit) : baseTurbo;
+            p.Flutter = baseFlutter || turboKit >= 2;
+            p.BlowOff = baseBlowOff || turboKit >= 1;
+            if (p.Turbo > 0 && turbo == null) turbo = Loop(Clip("turbo", () => EngineSynth.TurboWhistle(5)));
+            if (superKit > 0 && whine == null) whine = Loop(Clip("whine", () => EngineSynth.Whine(8)));
         }
 
         /// speed01: speed / top speed. gas 0..1. on: you're driving and the engine runs. loud: exhaust upgrade.
@@ -142,8 +162,14 @@ namespace PocketPet
             }
             if (turbo != null)
             {
-                turbo.volume = on ? p.Turbo * model.Boost * model.Boost * 0.09f * loud : 0;
-                turbo.pitch = 0.55f + model.Boost * 0.85f;
+                turbo.volume = on ? p.Turbo * model.Boost * model.Boost * 0.09f * loud * (turboKit >= 2 ? 1.3f : 1f) : 0;
+                turbo.pitch = (0.55f + model.Boost * 0.85f) * (turboKit >= 3 ? 0.85f : 1f);   // a bigger turbo spools lower
+            }
+            if (whine != null)
+            {
+                float rev = Mathf.Clamp01(model.Rpm / p.Redline);
+                whine.volume = on && superKit > 0 ? (0.035f + 0.02f * superKit) * rev * (0.35f + 0.65f * gas) * loud : 0;
+                whine.pitch = 0.35f + 1.25f * rev;
             }
             if (!on) return;
             if (model.WantFlutter || model.WantBlowOff) shots.pitch = 1;

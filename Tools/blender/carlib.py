@@ -340,6 +340,23 @@ def headlights(spec):
                 cyl(f"ProjRing_{side}_{k}", r + 0.01, 0.02, (fx + 0.012, side * yy, hz), "Chrome", axis='X', verts=20)
                 cyl(f"Projector_{side}_{k}", r, 0.024, (fx + 0.016, side * yy, hz), "HeadLens", axis='X', verts=20)
             box(f"Indicator_{side}", (0.012, (w0 - yi) * 0.4, 0.016), (fx + 0.018, side * (yi + 0.06), hz - hh * 0.62), "Indicator")
+        elif kind == "tribar":
+            # slim swept housing (S650-style) with three vertical LED bars at the outer corner
+            hh = 0.095; yi = w0 * 0.34
+            face = [(fx + 0.02, yi, hz - hh * 0.35), (fx + 0.02, yi, hz + hh * 0.55), (fx - 0.01, w0 + 0.005, zt0 + 0.008),
+                    (fx - 0.03, w0, hz - hh * 0.6), (x1 - 0.06, w1 + 0.005, zt1 - 0.01), (x1 - 0.04, w1 + 0.005, zt1 - 0.01 - hh * 0.8)]
+            back = [(p[0] - 0.08, p[1] * 0.93, p[2]) for p in face]
+            pts = [(x, side * y, z) for x, y, z in face + back]
+            hull(f"HeadBezel_{side}", [(p[0] - 0.006, p[1] * 1.01, p[2] + (0.012 if p[2] > hz else -0.012)) for p in pts], "HeadBezel")
+            hull(f"Headlight_{side}", pts, "HeadHousing")
+            for k in range(2):
+                yy = yi + (w0 - yi) * (0.28 + 0.3 * k)
+                cyl(f"ProjRing_{side}_{k}", 0.032, 0.02, (fx + 0.012 - 0.012 * k, side * yy, hz + 0.004), "Chrome", axis='X', verts=20)
+                cyl(f"Projector_{side}_{k}", 0.024, 0.024, (fx + 0.016 - 0.012 * k, side * yy, hz + 0.004), "HeadLens", axis='X', verts=20)
+            for k in range(3):
+                yy = w0 * 0.86 + 0.028 * k
+                box(f"DRL_{side}_{k}", (0.012, 0.012, 0.10), (fx - 0.045 - 0.018 * k, side * yy, hz - 0.005), "HeadLens", rot=(math.radians(-side * 8), 0, 0))
+            box(f"Indicator_{side}", (0.012, (w0 - yi) * 0.5, 0.012), (fx + 0.012, side * (yi + (w0 - yi) * 0.45), hz - hh * 0.5), "Indicator")
         elif kind == "round":
             for k, yy in enumerate((w0 * 0.72,) if not spec.get("quad_round") else (w0 * 0.78, w0 * 0.56)):
                 cyl(f"HeadBezel_{side}_{k}", 0.085, 0.04, (fx + 0.005, side * yy, hz), "Chrome", axis='X', verts=24)
@@ -352,6 +369,8 @@ def grille(spec):
     fx = front_x(spec); w0 = ST[0][1]; zt0 = ST[0][4]; zb0 = ST[0][2]
     kind = spec.get("grille", "slot")
     hz = zt0 - 0.07
+    if kind == "pony":
+        return pony_grille(spec)
     if kind == "slot":
         slab("Grille", fx - 0.06, fx + 0.02, -w0 * 0.3, w0 * 0.3, hz - 0.035, hz + 0.04, "Trim")
         for k in range(4):
@@ -365,6 +384,42 @@ def grille(spec):
         if kind == "big":
             for k in range(-2, 3):
                 box(f"GrilleV_{k}", (0.012, 0.01, h), (fx + 0.03, k * yw / 2.5, hz - h / 2 + 0.015), "Chrome")
+
+def pony_grille(spec):
+    """Big trapezoid mouth with honeycomb-style mesh, two 'nostril' openings, pony emblem."""
+    ST = spec["body"]
+    fx = front_x(spec); w0 = ST[0][1]; zt0 = ST[0][4]; zb0 = ST[0][2]
+    top, bot = zt0 - 0.07, zb0 + 0.17
+    tw, bw = w0 * 0.62, w0 * 0.74
+    pts = []
+    for sy in (1, -1):
+        pts += [(fx + 0.03, sy * tw, top), (fx + 0.035, sy * bw, bot), (fx - 0.06, sy * tw, top), (fx - 0.06, sy * bw, bot)]
+    hull("Grille", pts, "Trim")
+    rows = int((top - bot) / 0.03)
+    for k in range(rows):
+        z = bot + 0.015 + k * 0.03
+        t = (z - bot) / (top - bot)
+        hw = bw + (tw - bw) * t - 0.02
+        box(f"GrilleMesh_{k}", (0.008, hw * 2, 0.006), (fx + 0.04, 0, z), "Carbon")
+    for j in range(-9, 10):
+        box(f"GrilleMeshV_{j}", (0.008, 0.006, top - bot - 0.02), (fx + 0.041, j * tw / 9.5, (top + bot) / 2), "Carbon")
+    for side in (1, -1):   # Dark Horse 'nostrils' at the grille corners
+        slab(f"Nostril_{side}", fx + 0.02, fx + 0.046, side * (tw - 0.13), side * (tw - 0.02), top - 0.075, top - 0.02, "HeadBezel")
+    # pony emblem: running horse silhouette, extruded
+    P = [(-0.10, 0.00), (-0.07, 0.03), (-0.03, 0.035), (0.02, 0.04), (0.05, 0.06), (0.07, 0.09), (0.09, 0.10), (0.11, 0.095), (0.10, 0.075),
+         (0.085, 0.06), (0.075, 0.03), (0.06, 0.005), (0.08, -0.03), (0.10, -0.06), (0.085, -0.065), (0.05, -0.02), (0.02, -0.01), (-0.03, -0.015),
+         (-0.06, -0.05), (-0.09, -0.07), (-0.10, -0.06), (-0.08, -0.03), (-0.11, 0.02), (-0.14, 0.04), (-0.12, 0.005)]
+    bm = bmesh.new()
+    sc = 0.55
+    f0 = [bm.verts.new((fx + 0.052, y * sc, (top + bot) / 2 + z * sc)) for y, z in P]
+    f1 = [bm.verts.new((fx + 0.062, y * sc, (top + bot) / 2 + z * sc)) for y, z in P]
+    n = len(P)
+    bm.faces.new(f1); bm.faces.new(list(reversed(f0)))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((f0[i], f0[j], f1[j], f1[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh_obj("PonyBadge", bm, ["Chrome"])
 
 def bumper(spec):
     ST = spec["body"]
@@ -416,6 +471,14 @@ def taillights(spec):
         for side in (1, -1):
             slab(f"TailLens_{side}", rx - 0.035, rx, side * wr * 0.55, side * wr * 0.96, tz - 0.04, tz + 0.04, "TailLens")
         slab("TailLens_mid", rx - 0.033, rx, -wr * 0.5, wr * 0.5, tz - 0.012, tz + 0.012, "TailLens")
+    elif kind == "tribar":
+        slab("TailPanel", rx - 0.012, rx + 0.035, -wr * 0.97, wr * 0.97, tz - 0.075, tz + 0.06, "HeadBezel")
+        for side in (1, -1):
+            for k in range(3):
+                yy = wr * (0.62 + 0.115 * k)
+                box(f"TailLens_{side}_{k}", (0.03, 0.05, 0.12), (rx - 0.012, side * yy, tz - 0.008), "TailLens", rot=(math.radians(side * 10), 0, 0))
+            slab(f"TailEdge_{side}", rx - 0.02, rx + 0.01, side * wr * 0.55, side * wr * 0.57, tz - 0.07, tz + 0.055, "Chrome")
+        slab("TailLens_mid", rx - 0.02, rx + 0.01, -wr * 0.5, wr * 0.5, tz + 0.035, tz + 0.045, "TailLens")
     elif kind == "slim":
         for side in (1, -1):
             slab(f"TailLens_{side}", rx - 0.03, rx + 0.02, side * wr * 0.5, side * wr * 0.98, tz - 0.025, tz + 0.03, "TailLens")
@@ -427,7 +490,7 @@ def taillights(spec):
     slab("PlateRecess", rx - 0.03, rx + 0.02, -0.18, 0.18, zbr + 0.12, zbr + 0.26, "Trim")
     # exhaust
     ex = spec.get("exhaust", "single")
-    pts = {"single": [-0.55], "dual": [-0.55, 0.55], "quad": [-0.62, -0.45, 0.45, 0.62], "center": [-0.07, 0.07], "none": []}[ex]
+    pts = {"single": [-0.55], "dual": [-0.55, 0.55], "quad": [-0.62, -0.45, 0.45, 0.62], "quadwide": [-0.80, -0.64, 0.64, 0.80], "center": [-0.07, 0.07], "none": []}[ex]
     for k, yy in enumerate(pts):
         cyl(f"Exhaust_{k}", 0.05, 0.22, (rx - 0.02, yy * wr, zbr - 0.02), "Titanium", axis='X', verts=20)
         cyl(f"ExhaustIn_{k}", 0.038, 0.23, (rx - 0.02, yy * wr, zbr - 0.02), "Trim", axis='X', verts=20)
@@ -685,6 +748,66 @@ def extras(spec):
         slab("CargoDoorR", rx - 0.05, rx - 0.025, 0.01, W - 0.05, zb + 0.08, top - 0.08, "Paint")
         for side in (1, -1):
             slab(f"CargoStripe_{side}", rx + 0.1, bx0 - 0.1, side * W, side * (W + 0.008), zb + 0.5, zb + 0.75, "Stripe")
+    if "powerdome" in ex:
+        # raised centre bulge running from the cowl forward, with two heat extractors either side
+        hx0, hx1 = front_x(spec) - 0.45, GH[0][0] + 0.06
+        pts = []
+        for x, hw in ((hx0, 0.16), (hx1, 0.30)):
+            z = interp(ST, x, 4) + interp(ST, x, 5)
+            pts += [(x, -hw - 0.07, z - 0.012), (x, hw + 0.07, z - 0.012), (x, -hw, z + (0.012 if x == hx0 else 0.035)), (x, hw, z + (0.012 if x == hx0 else 0.035))]
+        hull("PowerDome", pts, "Paint")
+        if "extractors" in ex:
+            for side in (1, -1):
+                x = (hx0 + hx1) / 2 + 0.06
+                z = interp(ST, x, 4) + interp(ST, x, 5)
+                hull(f"Extractor_{side}", [(x + dx, side * yy, z + dz) for dx in (-0.17, 0.17) for yy in (0.40, 0.60) for dz in (-0.01, 0.012)], "HeadBezel")
+                for k in range(6):
+                    box(f"ExtractorFin_{side}_{k}", (0.012, 0.19, 0.02), (x - 0.14 + k * 0.056, side * 0.50, z + 0.014), "Carbon")
+    if "splitter" in ex:
+        fx = front_x(spec); zb0 = ST[0][2]
+        slab("Splitter", fx - 0.25, fx + 0.12, -ST[0][1] - 0.02, ST[0][1] + 0.02, zb0 - 0.05, zb0 - 0.03, "Carbon")
+        for side in (1, -1):
+            slab(f"SplitterFence_{side}", fx - 0.05, fx + 0.12, side * (ST[0][1] - 0.04), side * (ST[0][1] - 0.02), zb0 - 0.05, zb0 + 0.03, "Carbon")
+    if "rockers" in ex:
+        w = spec["wheels"]
+        x0, x1 = w["x"][1] + 0.45, w["x"][0] - 0.45
+        for side in (1, -1):
+            y = interp(ST, (x0 + x1) / 2, 1)
+            slab(f"Rocker_{side}", x0, x1, side * (y - 0.03), side * (y + 0.03), ST[3][2] - 0.02, ST[3][2] + 0.06, "Carbon")
+    if "diffuser" in ex:
+        rx = rear_x(spec); zbr = ST[-1][2]; wr = ST[-1][1]
+        slab("Diffuser", rx - 0.25, rx + 0.08, -wr * 0.55, wr * 0.55, zbr - 0.1, zbr - 0.07, "Carbon")
+        for k in range(7):
+            slab(f"DiffuserFin_{k}", rx - 0.2, rx + 0.08, (-0.5 + k / 6) * wr * 1.0 - 0.006, (-0.5 + k / 6) * wr * 1.0 + 0.006, zbr - 0.1, zbr - 0.06, "Carbon")
+    if "fendervent" in ex:
+        wx = spec["wheels"]["x"][0] - 0.55
+        for side in (1, -1):
+            y = interp(ST, wx, 1) + 0.004
+            zs = interp(ST, wx, 3)
+            slab(f"FenderVent_{side}", wx - 0.12, wx + 0.12, side * (y - 0.01), side * (y + 0.006), zs - 0.16, zs - 0.08, "HeadBezel")
+            box(f"FenderVentBar_{side}", (0.22, 0.012, 0.012), (wx, side * (y + 0.008), zs - 0.12), "Chrome")
+    if "eyesockets" in ex:
+        fx = front_x(spec); w0 = ST[0][1]; zt0 = ST[0][4]; zb0 = ST[0][2]
+        for side in (1, -1):
+            pts = [(fx + 0.02, side * w0 * 0.55, zt0 - 0.02), (fx + 0.02, side * w0 * 0.97, zt0 - 0.02), (fx + 0.03, side * w0 * 0.80, zb0 + 0.06),
+                   (fx - 0.12, side * w0 * 0.55, zt0 + 0.0), (fx - 0.12, side * (w0 + 0.02), zt0), (fx - 0.10, side * w0 * 0.82, zb0 + 0.05)]
+            hull(f"EyeSocket_{side}", pts, "HeadBezel")
+    if "airbrake" in ex:
+        rx = rear_x(spec)
+        x = rx + 0.22; z = interp(ST, x, 4)
+        W = interp(ST, x, 1) - 0.08
+        box("Airbrake", (0.34, 2 * W, 0.03), (x, 0, z + 0.02), "Carbon", rot=(0, math.radians(-6), 0), bevel=0.006)
+        slab("AirbrakeLip", x - 0.18, x - 0.16, -W, W, z + 0.02, z + 0.06, "Paint")
+    if "buttress" in ex:
+        x0, x1 = GH[-1][0] - 0.05, rear_x(spec) + 0.35
+        for side in (1, -1):
+            for x, (yy, z) in ((x0, (GH[-1][1] - 0.04, GH[-1][2] + 0.12)),):
+                pass
+            zr = interp(ST, x1, 4)
+            hull(f"Buttress_{side}", [(x0, side * (GH[-1][3] + 0.02), GH[-1][4] - 0.03), (x0, side * (GH[-1][3] + 0.1), GH[-1][4] - 0.03),
+                                      (x1, side * (interp(ST, x1, 1) - 0.12), zr), (x1, side * (interp(ST, x1, 1) - 0.04), zr),
+                                      (x0, side * (GH[-1][3] + 0.02), GH[-1][4] - 0.06), (x0, side * (GH[-1][3] + 0.1), GH[-1][4] - 0.06),
+                                      (x1, side * (interp(ST, x1, 1) - 0.12), zr - 0.02), (x1, side * (interp(ST, x1, 1) - 0.04), zr - 0.02)], "Paint")
     if "wing" in ex:
         gt_wing(spec, "Wing", hidden=False)
 

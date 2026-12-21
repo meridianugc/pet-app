@@ -22,7 +22,7 @@ namespace PocketPet
             public string Full => Brand + " " + Name;
         }
 
-        /// Made-up brands only.
+        /// Made-up brands, plus a few real cars Trenton asked for (private TestFlight app).
         public static readonly Model[] Lineup =
         {
             new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
@@ -40,6 +40,11 @@ namespace PocketPet
             new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
             // Modeled in Blender: a late-90s twin-turbo coupe, silver with blue stripes.
             new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Price = 58000, TopSpeed = 39, Accel = 13.5f, Grip = 1.15f, Paint = "#B9BEC6" },
+            // Real cars, modeled in Blender (Dec 21): they sit on the premium row by the showroom glass.
+            new Model { Brand = "Ford", Name = "Mustang Dark Horse", Kit = "bl-mustang", Price = 62000, TopSpeed = 38, Accel = 13f, Grip = 1.1f, Paint = "#0E0F12" },
+            new Model { Brand = "Subaru", Name = "WRX STI", Kit = "bl-sti", Price = 38000, TopSpeed = 35, Accel = 12.5f, Grip = 1.22f, Paint = "#1F4FA8" },
+            new Model { Brand = "Nissan", Name = "370Z", Kit = "bl-370z", Price = 31000, TopSpeed = 34, Accel = 11.5f, Grip = 1.08f, Paint = "#E9E7E1" },
+            new Model { Brand = "McLaren", Name = "720S", Kit = "bl-720s", Price = 299000, TopSpeed = 43, Accel = 16f, Grip = 1.25f, Paint = "#F06A1A" },
         };
 
         public Model Spec;
@@ -200,6 +205,9 @@ namespace PocketPet
         public void Honk() { if (horn != null) horn.Play(); }
 
         static AudioClip engineClip, hornClip;
+
+        /// Turbo / supercharger kits from the auto shop, so you hear them.
+        public void EngineMods(int turbo, int super) { if (engine != null) engine.SetMods(turbo, super); }
 
         /// A soft synthesized engine hum, pitched up with speed.
         static AudioClip EngineHum()

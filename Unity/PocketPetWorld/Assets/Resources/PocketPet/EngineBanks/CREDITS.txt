@@ -1,4 +1,4 @@
 Engine sound banks (i6, v12, v8) were rendered with:
 - Engine Simulator by AngeTheGreat (ange-yaghi/engine-sim), MIT License, Copyright (c) 2022 Ange Yaghi
 - engine-sim-unity-audio bank generator by Vangardo, MIT License
-Presets used: 2JZ inline-six, Ferrari 412 T2 V12, GM LS V8 (from the Engine Simulator community presets).
+Presets used (Engine Simulator example engines): 2JZ inline-six (i6), Lexus 1LR-GUE V10 (v10), Ferrari F136 V8 (f136), GM LS V8 (v8, and coyote with a 7500 rpm redline), Subaru EJ25 unequal-header (ej25, 6700 rpm), generic 60-degree V6 (vq, 7400 rpm).

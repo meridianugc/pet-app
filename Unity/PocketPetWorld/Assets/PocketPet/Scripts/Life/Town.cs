@@ -649,6 +649,19 @@ namespace PocketPet
                 Shapes.Box(g, V(135.15f, 0.065f, -41f), V(0.05f, 0.012f, 6.4f), Shapes.Glow(Shapes.Hex("#2F7BFF")), "Feature edge");
                 Sign(V(135.7f, 3.6f, -41f), 270, "FEATURED", "#2F7BFF", 3.2f, 0.7f);
             }
+            // Premium row along the glass: the real cars (Mustang, STI, 370Z, 720S), each on a dark deck with an orange edge.
+            float[] premium = { -53f, -47.8f, -34.2f, -29f };
+            for (int i = 0; i < premium.Length; i++)
+            {
+                float z = premium[i];
+                var spot = new GameObject("Stall " + (13 + i)).transform;
+                spot.SetParent(g, false);
+                spot.position = V(133.7f, 0.06f, z);
+                spot.rotation = Quaternion.Euler(0, 180, 0);
+                Showroom.Add(spot);
+                Shapes.RoundedBox(g, V(133.7f, 0.03f, z), V(2.6f, 0.06f, 5.0f), Shapes.Mat(Shapes.Hex("#15171C"), 0.7f), "Premium deck", false, 0.03f);
+                Shapes.Box(g, V(132.4f, 0.065f, z), V(0.05f, 0.012f, 5.0f), Shapes.Glow(Shapes.Hex("#FF7A1A")), "Premium edge");
+            }
         }
 
         // ---------- Street lamps ----------

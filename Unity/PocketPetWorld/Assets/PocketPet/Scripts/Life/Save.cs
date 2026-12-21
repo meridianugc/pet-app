@@ -74,6 +74,7 @@ namespace PocketPet
         public string carPaint = "", carGlow = "";
         public bool carSpoiler;
         public int carStage, loanLeft, loanWeekly;
+        public int carRim, carCaliper, carTint;   // auto shop looks: wheel finish, caliper color, window tint (0 = factory)
         public int[] carParts = new int[12];   // performance parts on your car, 0 stock to 3 race
         // Ride share, online shop, garden.
         public bool rideOnline, ridePlus;
