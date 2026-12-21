@@ -291,12 +291,24 @@ namespace PocketPet
                 turnRate *= Handbrake ? 1.85f : 1.45f;
                 if (Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 2.2f * dt);
                 Speed += gas * Spec.Accel * 0.18f * dt;          // throttle keeps the slide alive
+                // Way sideways the tires scrub off speed smoothly (no sudden stop).
+                Speed = Mathf.MoveTowards(Speed, 0, Mathf.Clamp01((Mathf.Abs(Slip) - 45f) / 40f) * 3.2f * dt);
             }
             else if (Player && Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 6f * dt);
+            // Deep in a drift the tail can't swing past ~80 degrees: the rotation that would push the
+            // slide further eases off instead of the car snapping straight (that was the jackknife glitch).
+            if (Drifting && Player)
+            {
+                float slipNow = Mathf.DeltaAngle(moveYaw, transform.eulerAngles.y);
+                if (Mathf.Sign(turnRate) == Mathf.Sign(slipNow)) turnRate *= Mathf.Clamp01((MaxSlip - Mathf.Abs(slipNow)) / 22f);
+            }
             transform.Rotate(0, turnRate * dt, 0);
             // The car slides where it was heading and only slowly lines back up while drifting.
             float heading = transform.eulerAngles.y;
-            if (Mathf.Abs(Mathf.DeltaAngle(moveYaw, heading)) > 100 || !Player) moveYaw = heading;   // teleports, reversing
+            float off = Mathf.DeltaAngle(moveYaw, heading);
+            if (!Player) moveYaw = heading;
+            else if (Drifting && Mathf.Abs(off) > MaxSlip) moveYaw = heading - Mathf.Sign(off) * MaxSlip;   // hold the slide at the limit
+            else if (!Drifting && Mathf.Abs(off) > 100) moveYaw = heading;   // teleports, reversing
             float grip = Drifting ? (Handbrake ? 1.1f : 2.2f) : Speed < 0 ? 40 : 16;
             // Snow and ice up in the mountains: the back end wanders unless you've got off-road tires.
             if (!Spec.Boat && !Spec.Sled && Mtn.Snowy(transform.position)) grip *= Spec.OffRoad ? 0.7f : 0.38f;
@@ -352,6 +364,7 @@ namespace PocketPet
         public bool Boosting { get; private set; }
         GameObject flameL, flameR;
         public bool Drifting { get; private set; }
+        const float MaxSlip = 82f;   // the deepest a drift goes before the tail stops swinging out
         public float Slip { get; private set; }      // degrees between where the car points and where it goes
         float moveYaw, steerSmooth;
         ParticleSystem smokeL, smokeR;
@@ -538,37 +551,36 @@ namespace PocketPet
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
-            foreach (var other in All)
-            {
-                if (other == this) continue;
-                if ((other.transform.position - front).sqrMagnitude < 1.6f * 1.6f) return true;
-            }
-            return false;
+            return HitsCar(front);
         }
 
+        /// Another car right where we're going. Parked-away cars that are switched off (garages, the
+        /// vault, showrooms out of sight) and cars on a deck above or below us don't count: those
+        /// were invisible walls (under every overpass, over the vault).
         bool HitsCar(Vector3 front)
         {
             foreach (var other in All)
             {
-                if (other == this) continue;
-                if ((other.transform.position - front).sqrMagnitude < 1.6f * 1.6f) return true;
+                if (other == this || other == null || !other.isActiveAndEnabled) continue;
+                var d = other.transform.position - front;
+                if (Mathf.Abs(d.y) > 2.2f) continue;
+                d.y = 0;
+                if (d.sqrMagnitude < 1.6f * 1.6f) return true;
             }
             return false;
         }
 
         bool Blocked(Vector3 p)
         {
-            var front = p + transform.forward * Mathf.Sign(Speed) * Length * 0.45f;
+            // Probe where the car is going, not where the nose points: mid-drift the nose faces the
+            // curb, and probing there stopped the slide dead against nothing.
+            var go = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
+            var front = p + go * Mathf.Sign(Speed) * Mathf.Lerp(Length * 0.45f, Mathf.Max(Width, Length * 0.3f) * 0.5f, Mathf.Clamp01(Mathf.Abs(Slip) / 60f));
             if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
-            foreach (var other in All)
-            {
-                if (other == this) continue;
-                if ((other.transform.position - front).sqrMagnitude < 1.6f * 1.6f) return true;
-            }
-            return false;
+            return HitsCar(front);
         }
 
         /// Screenshots: start the car already rolling at this speed.
