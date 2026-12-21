@@ -28,7 +28,7 @@ namespace PocketPet
         /// Every mesh in the scene with its footprint on the ground (moving cars left out).
         public void IndexFootprints()
         {
-            feet.Clear(); footGrid.Clear();
+            feet.Clear(); footGrid.Clear(); upright.Clear();
             var cars = new HashSet<Transform>();
             foreach (var c in Car.All) if (c != null) cars.Add(c.transform);
             foreach (var mf in FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -52,6 +52,9 @@ namespace PocketPet
                 var f = new Foot { R = new Rect(c.x - we.x, c.z - we.z, we.x * 2, we.z * 2), Y0 = c.y - we.y, Y1 = c.y + we.y, Wet = wet, Name = mf.gameObject.name };
                 // Flat things (roads, lawns, sidewalks, lot paint) never count: you can't bump into them.
                 if (f.Y1 - f.Y0 < 0.3f && !f.Wet) continue;
+                // Giant merged meshes (highway decks, forests, terrain) cover everything by their box,
+                // so look at their actual upright faces instead.
+                if (f.R.width > 150 && f.R.height > 150 && !f.Wet && mesh.isReadable) { MarkUpright(mesh, m); continue; }
                 int i = feet.Count;
                 feet.Add(f);
                 int x0 = Mathf.FloorToInt(f.R.xMin / FootCell), x1 = Mathf.FloorToInt(f.R.xMax / FootCell);
@@ -68,6 +71,42 @@ namespace PocketPet
         }
 
         readonly HashSet<int> footSeen = new HashSet<int>();
+        readonly HashSet<long> upright = new HashSet<long>();   // 1 m cells with a wall or trunk of a giant mesh
+
+        static float RoughGround(float x, float z) => x < Mtn.East ? Mtn.H(x, z) : Dunes.H(x, z);
+
+        void MarkUpright(Mesh mesh, Matrix4x4 m)
+        {
+            var v = mesh.vertices; var tri = mesh.triangles;
+            for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+            for (int t = 0; t + 2 < tri.Length; t += 3)
+            {
+                Vector3 a = v[tri[t]], b = v[tri[t + 1]], c = v[tri[t + 2]];
+                var n = Vector3.Cross(b - a, c - a);
+                float len = n.magnitude;
+                if (len < 1e-6f || Mathf.Abs(n.y) > 0.7f * len) continue;     // floors, roofs, road surfaces
+                float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
+                float z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z));
+                float y0 = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), y1 = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
+                float g = RoughGround((x0 + x1) / 2, (z0 + z1) / 2);
+                if (y0 > g + 2.5f || y1 < g + 0.3f) continue;
+                int cx0 = Mathf.FloorToInt(x0), cx1 = Mathf.Min(Mathf.FloorToInt(x1), cx0 + 40);
+                int cz0 = Mathf.FloorToInt(z0), cz1 = Mathf.Min(Mathf.FloorToInt(z1), cz0 + 40);
+                for (int x = cx0; x <= cx1; x++)
+                    for (int z = cz0; z <= cz1; z++) upright.Add(FootKey(x, z));
+            }
+        }
+
+        bool UprightIn(Rect r)
+        {
+            if (upright.Count == 0) return false;
+            int x0 = Mathf.FloorToInt(r.xMin), x1 = Mathf.FloorToInt(r.xMax), z0 = Mathf.FloorToInt(r.yMin), z1 = Mathf.FloorToInt(r.yMax);
+            if ((x1 - x0 + 1) * (z1 - z0 + 1) > 20000) return true;
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++)
+                    if (upright.Contains(FootKey(x, z))) return true;
+            return false;
+        }
         public readonly List<Rect> AuditGhosts = new List<Rect>(), AuditShrunk = new List<Rect>();
 
         /// The meshes that stand on the ground inside r (not overhead decks or signs).
@@ -117,13 +156,15 @@ namespace PocketPet
                 if (AuditSkip(s) || !World.Contains(s.center)) { verdict[s] = s; return; }
                 float ground = GroundY(s.center.x, s.center.y, 0);
                 FeetIn(Shrink(s, Mathf.Min(0.05f, Mathf.Min(s.width, s.height) * 0.2f)), ground, near);
-                if (near.Count == 0)
+                bool giant = UprightIn(s);
+                if (near.Count == 0 && !giant)
                 {
                     verdict[s] = null;
                     AuditGhosts.Add(s);
                     report.AppendLine("GHOST  " + Fmt(s));
                     return;
                 }
+                if (near.Count == 0) { verdict[s] = s; return; }
                 // What's actually standing there, clipped to the solid.
                 Rect u = Clip(feet[near[0]].R, s);
                 bool wet = false;
@@ -135,7 +176,7 @@ namespace PocketPet
                     wet |= feet[i].Wet;
                 }
                 float area = s.width * s.height, used = Mathf.Max(0, u.width) * Mathf.Max(0, u.height);
-                if (!wet && area >= 8 && used < area * 0.6f && u.width > 0.2f && u.height > 0.2f)
+                if (!wet && !giant && area >= 8 && used < area * 0.6f && u.width > 0.2f && u.height > 0.2f)
                 {
                     var t = Clip(Rect.MinMaxRect(u.xMin - 0.15f, u.yMin - 0.15f, u.xMax + 0.15f, u.yMax + 0.15f), s);
                     verdict[s] = t;
@@ -170,7 +211,7 @@ namespace PocketPet
             removed = Apply(Solids);
             Apply(carSolids);
             foreach (var kv in verdict) if (kv.Value != null && kv.Value.Value != kv.Key) shrunk++;
-            return "Solids audit: " + verdict.Count + " checked, " + removed + " ghosts removed, " + shrunk + " shrunk, " + feet.Count + " meshes\n" + report + onRoad;
+            return "Solids audit: " + verdict.Count + " checked, " + removed + " ghosts removed, " + shrunk + " shrunk, " + feet.Count + " meshes, " + upright.Count + " upright cells\n" + report + onRoad;
         }
 
         string Names(List<int> near)

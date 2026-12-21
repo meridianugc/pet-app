@@ -115,7 +115,7 @@ namespace PocketPet
             foreach (var pin in Pins) if ((pin.at - pad.center).magnitude < 40) return false;
             // Nothing standing there: trees, benches, fences, anything.
             FeetIn(room, 0, near, 140);
-            return near.Count == 0;
+            return near.Count == 0 && !UprightIn(room);
         }
 
         static readonly string[] GasNames = { "Pump & Go" };
