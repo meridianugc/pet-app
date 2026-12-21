@@ -62,9 +62,9 @@ namespace PocketPet
         void SetUpAirport()
         {
             Workplace.NextAir = null;
-            airHome = Workplace.Build(transform, "airport", new Vector3(4200, 0, 30));
+            airHome = Workplace.Build(transform, "airport", new Vector3(5200, 0, 30));
             WireTerminal(airHome, "");
-            cabin = Workplace.Build(transform, "cabin", new Vector3(4500, 0, 30));
+            cabin = Workplace.Build(transform, "cabin", new Vector3(5700, 0, 30));
             WireCabin();
 
             var door = new GameObject("Terminal door");
@@ -104,7 +104,7 @@ namespace PocketPet
             if (airAbroad.TryGetValue(id, out var w)) return w;
             Workplace.NextAir = StyleFor(id);
             int i = Abroad.Lands.FindIndex(l => l.Id == id);
-            w = Workplace.Build(transform, "airport", new Vector3(4300 + i * 100, 0, 30));
+            w = Workplace.Build(transform, "airport", new Vector3(5350 + i * 150, 0, 30));
             Workplace.NextAir = null;
             WireTerminal(w, id);
             airAbroad[id] = w;
