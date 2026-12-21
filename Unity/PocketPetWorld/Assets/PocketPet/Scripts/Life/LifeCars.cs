@@ -109,6 +109,8 @@ namespace PocketPet
                 l.type = LightType.Point; l.range = 4.5f; l.intensity = 2.4f; l.color = col;
             }
             BuildKit(c);
+            ApplyStyle(c);
+            ApplyEngineMods(c);
         }
 
         // ---------- The dealer ----------
@@ -250,7 +252,7 @@ namespace PocketPet
             Save.car = index;
             Save.carClaimed = true;
             Save.carFuel = 100;
-            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length];
+            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0;
             Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
@@ -338,7 +340,8 @@ namespace PocketPet
                 Sfx("jingle_skill", 0.6f);
                 Toast("Nitrous installed. Hold NOS while you're on the gas. It refills on its own.");
             }));
-            items.Add(("Performance shop", far ?? "Turbo, supercharger, cams, exhaust, suspension and more", far == null, OpenPerf));
+            items.Add(("Performance shop", far ?? "Real brands: turbo and twin-turbo kits, superchargers, cams, exhaust, tunes and more", far == null, OpenPerf));
+            items.Add(("Wheels, brakes & tint", far ?? "BBS, Volk, HRE, Vossen wheels · Brembo calipers · LLumar tint", far == null, OpenStyle));
             Tiles("Customize your " + MyCar.Spec.Name, items, 2);
         }
 
