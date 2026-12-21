@@ -27,7 +27,7 @@ namespace PocketPet
             Cam(new Vector3(-420, 0, 400), 270, 16, 150);
             yield return snap("582-leaving-the-city", 3f);
             RenderSettings.fogStartDistance = 300; RenderSettings.fogEndDistance = 1200;
-            Cam(new Vector3(-850, Mtn.H(-850, 430) + 3, 430), 120, 12, 48);
+            Cam(new Vector3(-850, Mtn.H(-850, 430) + 3, 430), 20, 22, 60);
             yield return snap("583-summit-snow-shed", 2.5f);
             Cam(new Vector3(-630, Mtn.H(-630, 210) + 2, 210), 20, 16, 55);
             yield return snap("584-hairpin-lookout", 2.5f);
@@ -56,15 +56,17 @@ namespace PocketPet
             Cam(new Vector3(-1330, 1, 95), 20, 20, 110);
             yield return snap("590-crystal-lake", 2.5f);
             You.Place(Town.PineDinerDoor, Town.PineDinerYaw);
-            Cam(Town.PineDinerDoor + Vector3.up, Town.PineDinerYaw + 180, 14, 14);
+            Cam(Town.PineDinerDoor + Vector3.up, Town.PineDinerYaw, 14, 14);
             yield return snap("591-pine-cone-diner", 3f);
             if (plow != null)
             {
                 plowUp = true; plowS = 520;
                 yield return null;
                 Cam(plow.transform.position + Vector3.up * 2, 150, 18, 26);
+                Rig.FollowTarget = plow.transform;
                 yield return snap("592-snowplow", 2f);
             }
+            Rig.FollowTarget = null;
             Save.minute = 20 * 60 + 30;
             Cam(new Vector3(-1180, 3, Town.PineMainZ), 270, 10, 60);
             yield return snap("593-main-street-night", 3.5f);

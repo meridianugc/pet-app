@@ -247,8 +247,8 @@ namespace PocketPet
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);
-            Look.Ground(root, Rect.MinMaxRect(World.xMin - 140, SandEdge, World.xMin, World.yMax + 140), -0.02f, lawn, "Far lawn");
-            Look.Ground(root, Rect.MinMaxRect(World.xMin, World.yMax, World.xMax + 30, World.yMax + 140), -0.02f, lawn, "Far lawn");
+            
+            Look.Ground(root, Rect.MinMaxRect(Mtn.East, World.yMax, World.xMax + 30, World.yMax + 140), -0.02f, lawn, "Far lawn");
             Look.Ground(root, Rect.MinMaxRect(World.xMax, SandEdge, World.xMax + 30, World.yMax), -0.02f, lawn, "Far lawn");
 
             // Rolling hills and trees out past the wall.
