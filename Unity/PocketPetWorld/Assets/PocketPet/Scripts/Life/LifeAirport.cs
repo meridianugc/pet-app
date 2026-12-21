@@ -30,8 +30,8 @@ namespace PocketPet
 
         Abroad.Land LandOf(string id) => string.IsNullOrEmpty(id) ? null : Abroad.Lands.Find(l => l.Id == id);
         string AirportName(string id) => string.IsNullOrEmpty(id) ? "Maple International" : LandOf(id).Airport;
-        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : "Maple City";
-        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" ? "Sverige" : "home";
+        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : id == "norrland" ? "Kiruvik" : "Maple City";
+        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : "home";
 
         static float FlightHours(string a, string b)
         {
@@ -200,6 +200,7 @@ namespace PocketPet
         void TicketMenu()
         {
             Hud.CloseModal();
+            if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Norrhamn and fly from there."); return; }
             var items = new List<(string, string, bool, Action)>();
             if (Save.ticketTo != "")
                 items.Add(("Your ticket", AirportName(Save.ticketFrom) + " to " + CityOf(Save.ticketTo) + " · " + FareNames[Mathf.Clamp(Save.ticketClass, 0, 2)] + (Save.checkedIn ? " · Gate A" + (Save.ticketGate + 1) : " · check in at the airport"), false, () => { }));
@@ -525,6 +526,7 @@ namespace PocketPet
             }
             if (land.Id == "italy") yield return Aurelia.Build(land);
             else if (land.Id == "sweden") yield return Norrhamn.Build(land);
+            else if (land.Id == "norrland") yield return Norrland.Build(land);
             WireLand(land);
             land.Built = true;
             land.Root.gameObject.SetActive(Abroad.Here == land);
@@ -543,9 +545,13 @@ namespace PocketPet
                 var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, size.y / 2, 0); box.size = size;
                 return t;
             }
-            var door = Make("abroaddoor" + land.Id, land.Airport, land.Door, land.DoorStand, 180, new Vector3(6, 2.8f, 0.8f));
-            door.Add(new Act { Name = "Go inside", Minutes = 0, OnDone = l => { var w = l.TerminalFor(land.Id); l.EnterTerminal(w, w.Entry, 0); } });
-            door.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+            WireTrains(land, Make);
+            if (land.Id != "norrland")
+            {
+                var door = Make("abroaddoor" + land.Id, land.Airport, land.Door, land.DoorStand, 180, new Vector3(6, 2.8f, 0.8f));
+                door.Add(new Act { Name = "Go inside", Minutes = 0, OnDone = l => { var w = l.TerminalFor(land.Id); l.EnterTerminal(w, w.Entry, 0); } });
+                door.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+            }
             var taxi = Make("taxi" + land.Id, "Taxi", land.Taxi, land.Taxi + new Vector3(0, 0, -2.2f), 0, new Vector3(4.6f, 1.6f, 2.2f));
             taxi.Add(new Act { Name = "Take a taxi", Minutes = 0, OnDone = l => l.TaxiMenu(land) });
             if (land.Id == "italy" && Aurelia.GondolaDock != Vector3.zero)
@@ -677,6 +683,7 @@ namespace PocketPet
             }
             if (Abroad.Here != null) Abroad.Stream(mePos);
             ItalyTick();
+            NorrlandTick();
             if (airIn != null && ShopIn == airIn && You.Current == null)
             {
                 float z = You.transform.position.z - airIn.O.z;

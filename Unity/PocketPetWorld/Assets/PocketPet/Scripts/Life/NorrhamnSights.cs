@@ -606,46 +606,5 @@ namespace PocketPet
             var lv = new[] { Jet.Nordvind, Jet.MapleAir, Jet.Nordvind, Jet.AureliaAir, Jet.Nordvind };
             for (int g = 0; g < 5; g++) Jet.Build(L.Tile(P(-2270 + g * 60, -1130)), lv[g], P(-2270 + g * 60, -1132), 0).GearDown(true);
         }
-
-        // ---------- The forests around town (more in the lake country) ----------
-
-        static IEnumerator Wilds()
-        {
-            int n = 0;
-            // Spruce and birch forest in the southwest around the airport and its road.
-            for (float x = -2990; x < -1410; x += 22)
-                for (float z = -1490; z < -270; z += 22)
-                {
-                    float px = x + R(-8, 8), pz = z + R(-8, 8);
-                    if (px > -2780 && px < -1620 && pz > -1290 && pz < -920) continue;      // the airport
-                    if (Mathf.Abs(px + 2150) < 14 && pz > -1000) continue;                  // the airport road
-                    if (pz > -292 && px > -2160) continue;                                  // the lakeshore road
-                    var k = K(px, pz);
-                    if (rnd.NextDouble() < 0.7f) Spruce(k, P(px, pz), R(0.9f, 1.5f)); else Birch(k, P(px, pz), R(0.9f, 1.3f));
-                    Solid(px - 0.4f, pz - 0.4f, px + 0.4f, pz + 0.4f);
-                    if (++n % 400 == 0) yield return null;
-                }
-            // The mainland past the city's edge: forest and red houses.
-            for (float x = -2990; x < 2990; x += 26)
-                for (float z = 160; z < 1490; z += 26)
-                {
-                    if (x > NX0 - 30 && x < NX1 + 30 && z < NZ1 + 30) continue;
-                    if (StadsTip.Contains(new Vector2(x, z))) continue;
-                    float px = x + R(-9, 9), pz = z + R(-9, 9);
-                    var k = K(px, pz);
-                    if (rnd.NextDouble() < 0.012f)
-                    {
-                        var hr = Rect.MinMaxRect(px - 5, pz - 4, px + 5, pz + 4);
-                        var c = new[] { new Vector2(hr.xMin, hr.yMin), new Vector2(hr.xMax, hr.yMin), new Vector2(hr.xMax, hr.yMax), new Vector2(hr.xMin, hr.yMax) };
-                        for (int i = 0; i < 4; i++) { var p0 = c[i]; var p1 = c[(i + 1) % 4]; Wall(k, falu, p0, p1, -0.3f, 5.2f, new Vector2(1 / 2f, 1 / 3.2f)); }
-                        k.Gable(Shapes.Mat(Shapes.Hex("#2B2B2E"), 0.3f), falu, P(px, 5.2f, pz), 10, 8, 3.2f, 0, 0.4f, 1f);
-                        Solid(hr.xMin, hr.yMin, hr.xMax, hr.yMax);
-                        continue;
-                    }
-                    if (rnd.NextDouble() < 0.75f) Spruce(k, P(px, pz), R(0.9f, 1.4f)); else Birch(k, P(px, pz), R(0.9f, 1.3f));
-                    Solid(px - 0.4f, pz - 0.4f, px + 0.4f, pz + 0.4f);
-                    if (++n % 400 == 0) yield return null;
-                }
-        }
     }
 }
