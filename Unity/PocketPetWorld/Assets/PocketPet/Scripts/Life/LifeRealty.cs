@@ -396,12 +396,12 @@ namespace PocketPet
         {
             realtyTab = tab;
             Hud.OpenModal("Realty", new Vector2(1300, 700), out var body);
-            var tabs = new[] { "Towers", "Shops", "My portfolio", "Beach homes", "Italia" };
+            var tabs = new[] { "Towers", "Shops", "My portfolio", "Beach homes", "Italia", "Sverige" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int k = i;
                 var b = Hud.Pill(body, tabs[i], i == tab ? Hud.Gold : new Color(1, 1, 1, 0.1f), i == tab ? Hud.Ink : Color.white, 21, () => OpenRealtyApp(k));
-                Ui.Place((RectTransform)b.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-940 + i * 190, 76), new Vector2(180, 52));
+                Ui.Place((RectTransform)b.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-1130 + i * 190, 76), new Vector2(180, 52));
             }
             var cash = Ui.Label("Cash", body, "Cash $" + Save.money.ToString("N0") + (Save.dealOn ? "  ·  dirty $" + Save.dirty.ToString("N0") + " (sellers take it at +25%)" : "") + "  ·  credit " + Save.credit, 19, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(cash.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(1240, 26));
@@ -409,6 +409,7 @@ namespace PocketPet
             else if (tab == 1) ShopsTab(body);
             else if (tab == 3) BeachHomesTab(body);
             else if (tab == 4) ItalyHomesTab(body);
+            else if (tab == 5) SwedenHomesTab(body);
             else PortfolioTab(body);
         }
 

@@ -23,6 +23,7 @@ namespace PocketPet
         public const float TrackZ = -345;
         public static Vector3 Station, IceHotel, Kennel, ReindeerPen, SnowmobileHut, ChurchDoor;
         public static Aurora Sky;
+        public static readonly Dictionary<string, Aurelia.DoorSpot> Doors = new Dictionary<string, Aurelia.DoorSpot>();
 
         static float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
         static int RI(int a, int b) => rnd.Next(a, b);
@@ -108,6 +109,9 @@ namespace PocketPet
             KennelAndSnowmobiles(); yield return null;
             Reindeer(); yield return null;
             yield return Forest();
+            Doors.Clear();
+            Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A");
+            Doors["cafe"] = Abroad.FrontDoor(L, K, Height, 690, -216, "Kaffe & Bulle", "#F6EBD9", "#8E2A20");
             People(); yield return null;
 
             n = 0;

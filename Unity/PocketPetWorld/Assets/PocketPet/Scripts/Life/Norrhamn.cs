@@ -109,6 +109,7 @@ namespace PocketPet
             Quays(); yield return null;
             Airport(); yield return null;
             yield return Wilds();
+            LifeSpots(); yield return null;
             People(); yield return null;
 
             n = 0;

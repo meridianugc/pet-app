@@ -17,7 +17,7 @@ namespace PocketPet
     {
         public static readonly int[] Fares = { 640, 2200, 5800 };
         static readonly string[] FareNames = { "Economy", "Business", "First" };
-        public const bool SwedenOpen = false;   // Norrhamn opens in its own build
+        public const bool SwedenOpen = true;
 
         Workplace airHome, cabin;
         readonly Dictionary<string, Workplace> airAbroad = new Dictionary<string, Workplace>();
@@ -560,6 +560,8 @@ namespace PocketPet
                 gon.Add(new Act { Name = "Row a gondola · $80", Minutes = 1, Cost = 80, Line = "Una gondola, per favore!", Blocked = s => boating ? "You're already out on the water" : null, OnDone = l => l.StartGondola() });
             }
             if (land.Id == "italy") WireItaly(land);
+            if (land.Id == "sweden") WireSweden(land);
+            if (land.Id == "norrland") WireNorrlandLife(land);
             var rent = Make("rental" + land.Id, "Car rental", land.Rental, land.Rental + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));
             rent.Add(new Act { Name = "Rent a car · $90", Minutes = 1, Cost = 90, Line = "Something small and fast?", Blocked = s => renting ? "You already have a rental" : null, OnDone = l => l.StartRental(land) });
         }
