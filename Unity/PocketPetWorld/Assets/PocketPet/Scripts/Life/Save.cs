@@ -13,6 +13,13 @@ namespace PocketPet
     public class LifeSave
     {
         public int version = 1;
+        // Travel: the country you're in ("" = home), your ticket, passport stamps, your parked car.
+        public string abroad = "";
+        public string ticketTo = "", ticketFrom = "";
+        public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1;
+        public long ticketDep = -1;
+        public bool checkedIn, cleared;
+        public List<string> stamps = new List<string>();
         public bool created;
         public string name = "Alex";
         public string body = "Casual2_Female";

@@ -240,16 +240,22 @@ namespace PocketPet
             // The south side is the ocean: no wall there.
             z0 = SandEdge;
             // West of the city the mountains are the edge: no wall, just a line you can't cross.
-            Side(V(Mtn.East, 0, z1), V(x1, 0, z1));
+            // The north edge stays at z 500, except where it opens into the airport grounds.
+            z1 = NorthZ - 0.6f;
+            Side(V(Mtn.East, 0, z1), V(AirW, 0, z1));
+            Side(V(AirE, 0, z1), V(x1, 0, z1));
             Side(V(x1, 0, z0), V(x1, 0, z1));
-            Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(World.xMin - 2, World.yMax - 0.6f, Mtn.East, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, NorthZ + 2));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, AirW, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(AirE, NorthZ - 0.6f, World.xMax + 2, World.yMax + 2));
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);
             
-            Look.Ground(root, Rect.MinMaxRect(Mtn.East, World.yMax, World.xMax + 30, World.yMax + 140), -0.02f, lawn, "Far lawn");
-            Look.Ground(root, Rect.MinMaxRect(World.xMax, SandEdge, World.xMax + 30, World.yMax), -0.02f, lawn, "Far lawn");
+            Look.Ground(root, Rect.MinMaxRect(Mtn.East, NorthZ, AirW, World.yMax + 140), -0.02f, lawn, "Far lawn");
+            Look.Ground(root, Rect.MinMaxRect(AirE, NorthZ, World.xMax + 30, World.yMax + 140), -0.02f, lawn, "Far lawn");
+            Look.Ground(root, Rect.MinMaxRect(AirW, World.yMax, AirE, World.yMax + 140), -0.02f, lawn, "Far lawn");
+            Look.Ground(root, Rect.MinMaxRect(World.xMax, SandEdge, World.xMax + 30, NorthZ), -0.02f, lawn, "Far lawn");
 
             // Rolling hills and trees out past the wall.
             var greens = new[] { Shapes.Mat(Shapes.Hex("#6E9F58"), 0.05f), Shapes.Mat(Shapes.Hex("#5F8F4E"), 0.05f), Shapes.Mat(Shapes.Hex("#7FAE62"), 0.05f) };
@@ -262,15 +268,27 @@ namespace PocketPet
             }
             for (float x = Mtn.East + 20; x < World.xMax + 20; x += 38)
             {
-                Hump(x, World.yMax + 48 + (float)rng.NextDouble() * 30);
+                bool gap = x > AirW - 40 && x < AirE + 40;
+                Hump(x, (gap ? World.yMax : NorthZ) + 48 + (float)rng.NextDouble() * 30);
+            }
+            for (float z = NorthZ + 30; z < World.yMax; z += 38)
+            {
+                Hump(AirW - 50 - (float)rng.NextDouble() * 30, z);
+                Hump(AirE + 50 + (float)rng.NextDouble() * 30, z);
             }
 
             // Trees in a band just outside the wall.
             for (float x = Mtn.East + 10; x < World.xMax - 10; x += 17)
             {
-                Tree(V(x + (float)rng.NextDouble() * 6, 0, World.yMax + 9 + (float)rng.NextDouble() * 8), 3.2f, 7f);
+                bool gap = x > AirW - 4 && x < AirE + 4;
+                Tree(V(x + (float)rng.NextDouble() * 6, 0, (gap ? World.yMax : NorthZ) + 9 + (float)rng.NextDouble() * 8), 3.2f, 7f);
             }
-            for (float z = SandEdge + 10; z < World.yMax - 10; z += 17)
+            for (float z = NorthZ + 10; z < World.yMax - 10; z += 17)
+            {
+                Tree(V(AirW - 10 - (float)rng.NextDouble() * 6, 0, z), 3.2f, 7f);
+                Tree(V(AirE + 10 + (float)rng.NextDouble() * 6, 0, z), 3.2f, 7f);
+            }
+            for (float z = SandEdge + 10; z < NorthZ - 10; z += 17)
             {
                 Tree(V(World.xMax + 8 + (float)rng.NextDouble() * 6, 0, z + (float)rng.NextDouble() * 6), 3.2f, 7f);
             }

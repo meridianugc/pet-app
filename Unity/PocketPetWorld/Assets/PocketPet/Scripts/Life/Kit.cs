@@ -1,0 +1,258 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Builds lots of small parts (window sills, shutters, cornices, roof tiles, seats) into a
+    /// few big meshes, one per material, so a whole detailed street costs a handful of draw
+    /// calls instead of thousands of game objects. Faces are flat shaded; UVs are in meters
+    /// (times a per-part scale) so textures tile evenly whatever the part's size.
+    public class Kit
+    {
+        class Part
+        {
+            public readonly List<Vector3> V = new List<Vector3>();
+            public readonly List<Vector3> N = new List<Vector3>();
+            public readonly List<Vector2> U = new List<Vector2>();
+            public readonly List<int> T = new List<int>();
+        }
+
+        readonly Dictionary<Material, Part> parts = new Dictionary<Material, Part>();
+        readonly List<Material> order = new List<Material>();
+
+        public int Verts { get { int n = 0; foreach (var p in parts.Values) n += p.V.Count; return n; } }
+
+        Part Of(Material m)
+        {
+            if (!parts.TryGetValue(m, out var p)) { p = new Part(); parts[m] = p; order.Add(m); }
+            return p;
+        }
+
+        /// One flat four-sided face: a, b, c, d go around it clockwise seen from the front
+        /// (so Cross(b - a, d - a) points out of the front).
+        public void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+        {
+            var p = Of(m);
+            var n = Vector3.Cross(b - a, d - a);
+            if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - b, a - b);
+            n = n.normalized;
+            int i = p.V.Count;
+            p.V.Add(a); p.V.Add(b); p.V.Add(c); p.V.Add(d);
+            p.N.Add(n); p.N.Add(n); p.N.Add(n); p.N.Add(n);
+            p.U.Add(ua); p.U.Add(ub); p.U.Add(uc); p.U.Add(ud);
+            p.T.Add(i); p.T.Add(i + 1); p.T.Add(i + 2);
+            p.T.Add(i); p.T.Add(i + 2); p.T.Add(i + 3);
+        }
+
+        public void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
+        {
+            var p = Of(m);
+            var n = Vector3.Cross(b - a, c - a).normalized;
+            int i = p.V.Count;
+            p.V.Add(a); p.V.Add(b); p.V.Add(c);
+            p.N.Add(n); p.N.Add(n); p.N.Add(n);
+            p.U.Add(ua); p.U.Add(ub); p.U.Add(uc);
+            p.T.Add(i); p.T.Add(i + 1); p.T.Add(i + 2);
+        }
+
+        /// A quad with UVs taken from its own edges in meters (u along a->d, v along a->b) times scale.
+        public void Face(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale, Vector2 offset = default)
+        {
+            float w = (d - a).magnitude, h = (b - a).magnitude;
+            var o = offset;
+            Quad(m, a, b, c, d, o, o + new Vector2(0, h * scale.y), o + new Vector2(w * scale.x, h * scale.y), o + new Vector2(w * scale.x, 0));
+        }
+
+        /// A box: center, size, turned by rot. uv = texture repeats per meter on each face.
+        public void Box(Material m, Vector3 c, Vector3 s, Quaternion rot, Vector2 uv, bool top = true, bool bottom = false)
+        {
+            var e = s / 2;
+            Vector3 P(float x, float y, float z) => c + rot * new Vector3(x * e.x, y * e.y, z * e.z);
+            // Sides seen from outside: lower-left, upper-left, upper-right, lower-right.
+            Face(m, P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1), P(1, -1, -1), uv);     // -z
+            Face(m, P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), P(-1, -1, 1), uv);         // +z
+            Face(m, P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1), P(-1, -1, -1), uv);     // -x
+            Face(m, P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), P(1, -1, 1), uv);         // +x
+            if (top) Face(m, P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1), uv);
+            if (bottom) Face(m, P(-1, -1, 1), P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1), uv);
+        }
+
+        public void Box(Material m, Vector3 c, Vector3 s, float yaw = 0, float uv = 0.5f, bool top = true, bool bottom = false)
+            => Box(m, c, s, Quaternion.Euler(0, yaw, 0), Vector2.one * uv, top, bottom);
+
+        /// A box standing on y0 (so c.y is its foot, not its middle).
+        public void Block(Material m, Vector3 foot, Vector3 s, float yaw = 0, float uv = 0.5f, bool top = true)
+            => Box(m, foot + Vector3.up * (s.y / 2), s, yaw, uv, top);
+
+        /// A pitched roof over a rectangle (length along local x, depth along local z), ridge along x.
+        /// Two sloped planes plus the two gable triangles (in the wall material if given).
+        public void Gable(Material roof, Material gableWall, Vector3 center, float len, float depth, float rise, float yaw, float overhang = 0.35f, float uv = 0.5f)
+        {
+            var r = Quaternion.Euler(0, yaw, 0);
+            float hx = len / 2 + overhang, hz = depth / 2 + overhang;
+            Vector3 P(float x, float y, float z) => center + r * new Vector3(x, y, z);
+            float drop = overhang * rise / (depth / 2);
+            var l0 = P(-hx, -drop, -hz); var l1 = P(hx, -drop, -hz);
+            var r0 = P(-hx, -drop, hz); var r1 = P(hx, -drop, hz);
+            var t0 = P(-hx, rise, 0); var t1 = P(hx, rise, 0);
+            Face(roof, l1, t1, t0, l0, Vector2.one * uv);
+            Face(roof, r0, t0, t1, r1, Vector2.one * uv);
+            // Underside of the eaves so the roof isn't paper thin from below.
+            Face(roof, l0, t0, t1, l1, Vector2.one * uv);
+            Face(roof, r1, t1, t0, r0, Vector2.one * uv);
+            if (gableWall != null)
+            {
+                float gx = len / 2;
+                Tri(gableWall, P(-gx, 0, -depth / 2), P(-gx, 0, depth / 2), P(-gx, rise * (1 - 0.0f), 0), new Vector2(0, 0), new Vector2(depth * uv, 0), new Vector2(depth * uv / 2, rise * uv));
+                Tri(gableWall, P(gx, 0, depth / 2), P(gx, 0, -depth / 2), P(gx, rise, 0), new Vector2(0, 0), new Vector2(depth * uv, 0), new Vector2(depth * uv / 2, rise * uv));
+            }
+        }
+
+        /// A hipped roof: four slopes rising to a short ridge (a pyramid when len == depth).
+        public void Hip(Material roof, Vector3 center, float len, float depth, float rise, float yaw, float overhang = 0.4f, float uv = 0.5f)
+        {
+            var r = Quaternion.Euler(0, yaw, 0);
+            float hx = len / 2 + overhang, hz = depth / 2 + overhang;
+            float ridge = Mathf.Max(0, hx - hz);
+            Vector3 P(float x, float y, float z) => center + r * new Vector3(x, y, z);
+            var a = P(-hx, 0, -hz); var b = P(hx, 0, -hz); var c = P(hx, 0, hz); var d = P(-hx, 0, hz);
+            var t0 = P(-ridge, rise, 0); var t1 = P(ridge, rise, 0);
+            Face(roof, a, t0, t1, b, Vector2.one * uv);
+            Face(roof, c, t1, t0, d, Vector2.one * uv);
+            Tri(roof, a, d, t0, new Vector2(0, 0), new Vector2(2 * hz * uv, 0), new Vector2(hz * uv, rise * uv));
+            Tri(roof, c, b, t1, new Vector2(0, 0), new Vector2(2 * hz * uv, 0), new Vector2(hz * uv, rise * uv));
+        }
+
+        /// An upright cylinder (or prism with few sides) from foot y up by h.
+        public void Cyl(Material m, Vector3 foot, float radius, float h, int sides = 12, bool cap = true, float uv = 0.5f, float topRadius = -1)
+        {
+            if (topRadius < 0) topRadius = radius;
+            float circ = 2 * Mathf.PI * radius;
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2 / sides, a1 = (i + 1) * Mathf.PI * 2 / sides;
+                var d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)); var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
+                float u0 = circ * uv * i / sides, u1 = circ * uv * (i + 1) / sides;
+                Quad(m, foot + d0 * radius, foot + d0 * topRadius + Vector3.up * h, foot + d1 * topRadius + Vector3.up * h, foot + d1 * radius,
+                    new Vector2(u0, 0), new Vector2(u0, h * uv), new Vector2(u1, h * uv), new Vector2(u1, 0));
+                if (cap && topRadius > 0.001f)
+                    Tri(m, foot + Vector3.up * h, foot + d1 * topRadius + Vector3.up * h, foot + d0 * topRadius + Vector3.up * h,
+                        new Vector2(0, 0), new Vector2(d1.x, d1.z) * topRadius * uv, new Vector2(d0.x, d0.z) * topRadius * uv);
+            }
+        }
+
+        /// A cylinder lying along a direction (pipes, fuselages, engines, rails).
+        public void Tube(Material m, Vector3 a, Vector3 b, float radius, int sides = 10, bool caps = true, float radiusB = -1, float uv = 0.5f)
+        {
+            if (radiusB < 0) radiusB = radius;
+            var ax = b - a; float len = ax.magnitude;
+            if (len < 1e-5f) return;
+            var f = ax / len;
+            var up = Mathf.Abs(f.y) > 0.9f ? Vector3.right : Vector3.up;
+            var x = Vector3.Cross(up, f).normalized; var y = Vector3.Cross(f, x);
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2 / sides, a1 = (i + 1) * Mathf.PI * 2 / sides;
+                var d0 = x * Mathf.Cos(a0) + y * Mathf.Sin(a0); var d1 = x * Mathf.Cos(a1) + y * Mathf.Sin(a1);
+                Quad(m, a + d1 * radius, b + d1 * radiusB, b + d0 * radiusB, a + d0 * radius,
+                    new Vector2((i + 1) * uv, 0), new Vector2((i + 1) * uv, len * uv), new Vector2(i * uv, len * uv), new Vector2(i * uv, 0));
+                if (caps)
+                {
+                    if (radius > 0.001f) Tri(m, a, a + d1 * radius, a + d0 * radius, Vector2.zero, Vector2.right, Vector2.up);
+                    if (radiusB > 0.001f) Tri(m, b, b + d0 * radiusB, b + d1 * radiusB, Vector2.zero, Vector2.right, Vector2.up);
+                }
+            }
+        }
+
+        /// A dome (half sphere, squashed to height h) sitting on foot.
+        public void Dome(Material m, Vector3 foot, float radius, float h, int sides = 16, int rings = 6, float uv = 0.5f)
+        {
+            for (int j = 0; j < rings; j++)
+            {
+                float p0 = j * Mathf.PI / 2 / rings, p1 = (j + 1) * Mathf.PI / 2 / rings;
+                float r0 = Mathf.Cos(p0) * radius, r1 = Mathf.Cos(p1) * radius, y0 = Mathf.Sin(p0) * h, y1 = Mathf.Sin(p1) * h;
+                for (int i = 0; i < sides; i++)
+                {
+                    float a0 = i * Mathf.PI * 2 / sides, a1 = (i + 1) * Mathf.PI * 2 / sides;
+                    var d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)); var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
+                    Quad(m, foot + d0 * r0 + Vector3.up * y0, foot + d0 * r1 + Vector3.up * y1, foot + d1 * r1 + Vector3.up * y1, foot + d1 * r0 + Vector3.up * y0,
+                        new Vector2(i * uv, j * uv), new Vector2(i * uv, (j + 1) * uv), new Vector2((i + 1) * uv, (j + 1) * uv), new Vector2((i + 1) * uv, j * uv));
+                }
+            }
+        }
+
+        /// A flat disc (fountain basins, table tops) facing up.
+        public void Disc(Material m, Vector3 c, float radius, int sides = 16, float uv = 0.5f)
+        {
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2 / sides, a1 = (i + 1) * Mathf.PI * 2 / sides;
+                var d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)) * radius; var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1)) * radius;
+                Tri(m, c, c + d1, c + d0, new Vector2(c.x, c.z) * uv, new Vector2(c.x + d1.x, c.z + d1.z) * uv, new Vector2(c.x + d0.x, c.z + d0.z) * uv);
+            }
+        }
+
+        /// A flat ground patch with UVs in world meters times uv.
+        public void Ground(Material m, Rect r, float y, float uv = 0.5f)
+        {
+            Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
+                new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
+        }
+
+        /// A ring wall (round arena, tower drums): outside face of a band between radii, open on top.
+        public void Ring(Material m, Vector3 foot, float radius, float h, int sides, float a0Deg = 0, float a1Deg = 360, bool inside = false, float uv = 0.5f)
+        {
+            float span = (a1Deg - a0Deg) * Mathf.Deg2Rad, s0 = a0Deg * Mathf.Deg2Rad;
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = s0 + span * i / sides, a1 = s0 + span * (i + 1) / sides;
+                var d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)) * radius; var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1)) * radius;
+                float u0 = radius * (a0 - s0) * uv, u1 = radius * (a1 - s0) * uv;
+                if (inside) Quad(m, foot + d1, foot + d1 + Vector3.up * h, foot + d0 + Vector3.up * h, foot + d0, new Vector2(u1, 0), new Vector2(u1, h * uv), new Vector2(u0, h * uv), new Vector2(u0, 0));
+                else Quad(m, foot + d0, foot + d0 + Vector3.up * h, foot + d1 + Vector3.up * h, foot + d1, new Vector2(u0, 0), new Vector2(u0, h * uv), new Vector2(u1, h * uv), new Vector2(u1, 0));
+            }
+        }
+
+        /// Makes the meshes (one object per material, split under 65k vertices) under parent.
+        public GameObject Build(Transform parent, string name, bool shadows = true)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            foreach (var m in order)
+            {
+                var p = parts[m];
+                if (p.V.Count == 0) continue;
+                const int Max = 60000;
+                for (int start = 0; start < p.T.Count;)
+                {
+                    // Take whole quads/triangles until the vertex budget is used.
+                    var map = new Dictionary<int, int>();
+                    var v = new List<Vector3>(); var n = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>();
+                    int k = start;
+                    while (k < p.T.Count && v.Count < Max)
+                    {
+                        for (int q = 0; q < 3; q++)
+                        {
+                            int src = p.T[k + q];
+                            if (!map.TryGetValue(src, out int dst)) { dst = v.Count; map[src] = dst; v.Add(p.V[src]); n.Add(p.N[src]); u.Add(p.U[src]); }
+                            t.Add(dst);
+                        }
+                        k += 3;
+                    }
+                    start = k;
+                    var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                    mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
+                    mesh.RecalculateBounds();
+                    var go = new GameObject(m.name);
+                    go.transform.SetParent(root.transform, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    var mr = go.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial = m;
+                    mr.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+            }
+            parts.Clear(); order.Clear();
+            return root;
+        }
+    }
+}
