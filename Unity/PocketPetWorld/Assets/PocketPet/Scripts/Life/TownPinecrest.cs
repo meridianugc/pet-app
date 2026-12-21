@@ -245,7 +245,9 @@ namespace PocketPet
                             float y = Mtn.Grid(x, z);
                             // Tuck the ground just under the road surfaces.
                             if (roads && Mtn.OnPath(x, z, 1.0f) != null) y -= 0.25f;
-                            v[i * nz + j] = new Vector3(x, y + 0.006f, z);
+                            // Flat ground sits a little under the town's streets and sidewalks.
+                            y += Mathf.Abs(y) < 0.05f ? -0.03f : 0.006f;
+                            v[i * nz + j] = new Vector3(x, y, z);
                             uv[i * nz + j] = new Vector2((x - f.xMin) / f.width, (z - f.yMin) / f.height);
                             float dx = Mtn.Grid(x + 2, z) - Mtn.Grid(x - 2, z), dz = Mtn.Grid(x, z + 2) - Mtn.Grid(x, z - 2);
                             nr[i * nz + j] = new Vector3(-dx / 4, 1, -dz / 4).normalized;

@@ -120,7 +120,7 @@ namespace PocketPet
         void Beach()
         {
             // Lawn on the cliff tops in the west, sand from Surfside Avenue to the river.
-            Look.Ground(root, Rect.MinMaxRect(World.xMin, SandEdge + 2, CliffEast - 4, ShoreZ), -0.012f, Look.Lawn(0.35f), "Cliff lawn");
+            Look.Ground(root, Rect.MinMaxRect(Mtn.East, SandEdge + 2, CliffEast - 4, ShoreZ), -0.012f, Look.Lawn(0.35f), "Cliff lawn");
             Look.Ground(root, Rect.MinMaxRect(CliffEast - 4, SandEdge - 1, HarborWest, -646.2f), 0.004f, SandMat, "Main Beach");
             // The sand runs down under the water.
             var slope = Shapes.Box(root, V((CliffEast + HarborWest) / 2 - 2, OceanY / 2 - 0.25f, SandEdge - 8), V(HarborWest - CliffEast + 4, 0.3f, 17), WetSand, "Beach slope");
