@@ -667,7 +667,7 @@ namespace PocketPet
             while (i < end)
             {
                 float dt = Time.deltaTime;
-                if (shieldTapped && !Shooting) { shieldTapped = false; i = sawFalls || !lookout ? end : Town.FallsIndex; dist = 0; }
+                if (shieldTapped) { shieldTapped = false; i = sawFalls || !lookout ? end : Town.FallsIndex; dist = 0; }
                 dist += speed * dt;
                 while (i < end && dist > (path[i + 1] - path[i]).magnitude) { dist -= (path[i + 1] - path[i]).magnitude; i++; }
                 if (i >= end) break;
@@ -741,7 +741,7 @@ namespace PocketPet
             }
             for (float t = 0; t < 6f; t += Time.deltaTime)
             {
-                if (shieldTapped && !Shooting) { shieldTapped = false; break; }
+                if (shieldTapped) { shieldTapped = false; break; }
                 PalmCam(top + Vector3.up * 1.4f, 20 + t * 24, 12, 30 + t * 4);
                 yield return null;
             }
