@@ -40,19 +40,27 @@ namespace PocketPet
             StartCoroutine(SkiDown(0));
             yield return Wait(5f);
             yield return snap("599-skiing-cub-run", 0.2f);
-            yield return Until(() => ski == null, 90);
+            // (The simulator is slow, so skip ahead instead of skiing every run to the bottom.)
+            if (ski != null) ski.done = true;
+            yield return Until(() => ski == null, 10);
             Save.boardOn = true;
             StartCoroutine(SkiDown(1));
-            yield return Until(() => ski == null || ski.s > Town.ParkFeatures[0].s - 25, 60);
+            yield return null;
+            if (ski != null) { ski.s = Town.ParkFeatures[0].s - 40; ski.nextGate = ski.gates.Count; ski.v = 10; }
+            yield return Until(() => ski == null || ski.s > Town.ParkFeatures[0].s - 22, 20);
             yield return snap("600-snowboard-timberline", 0.2f);
             yield return Until(() => ski == null || ski.airT > 0.4f, 25);
             yield return snap("601-terrain-park-jump", 0.05f);
-            yield return Until(() => ski == null, 90);
+            if (ski != null) ski.done = true;
+            yield return Until(() => ski == null, 10);
             Save.boardOn = false;
             StartCoroutine(SkiDown(2));
-            yield return Wait(4f);
+            yield return null;
+            if (ski != null) { ski.s = 90; ski.v = 15; }
+            yield return Wait(2.5f);
             yield return snap("602-widowmaker", 0.2f);
-            yield return Until(() => ski == null, 90);
+            if (ski != null) ski.done = true;
+            yield return Until(() => ski == null, 10);
             // Snowmobiles.
             Cam(Town.SledSpots[1].at + Vector3.up, 120, 20, 16);
             yield return snap("603-ridge-run-sleds", 2.5f);
@@ -72,17 +80,19 @@ namespace PocketPet
             StartCoroutine(Hike(true));
             yield return Wait(4f);
             yield return snap("605-hiking-trail", 0.2f);
+            shieldTapped = true;
             yield return Until(() => (You.transform.position - Town.FallsView).sqrMagnitude < 4 || !palmBusy, 40);
             yield return snap("606-bridal-veil-falls", 1.5f);
             yield return Until(() => (You.transform.position - Town.LookoutTop).sqrMagnitude < 4 || !palmBusy, 40);
-            yield return snap("607-fire-lookout", 3.5f);
-            yield return Until(() => !palmBusy, 40);
+            yield return snap("607-fire-lookout", 2.5f);
+            shieldTapped = true;
+            yield return Until(() => !palmBusy, 30);
             Hud.CloseModal();
             // Wildlife.
             if (critters.Count > 0)
             {
                 var deer = critters[0];
-                Cam(deer.t.position + Vector3.up, 200, 12, 9);
+                Cam(deer.t.position + Vector3.up * 0.9f, deer.t.eulerAngles.y + 90, 10, 5.5f);
                 yield return snap("608-deer", 2f);
             }
             // A night at the campground.
