@@ -17,6 +17,7 @@ namespace PocketPet
             public string Paint;
             public bool OffRoad;                  // keeps its speed and grip on sand
             public bool Boat;                     // floats: drives on open water only
+            public bool Sled;                     // a snowmobile: full grip on snow, crawls on bare road
             public System.Action<Car> Build;      // a vehicle built from shapes instead of a kit model
             public string Full => Brand + " " + Name;
         }
@@ -260,6 +261,7 @@ namespace PocketPet
             float top = Spec.TopSpeed * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
+            if (Spec.Sled && !Mtn.Snowy(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
             OpenRoad = Player && Town.I != null && Town.I.OnHighway(transform.position);
             if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
             bool empty = Player && Fuel <= 0;
@@ -297,7 +299,7 @@ namespace PocketPet
             if (Mathf.Abs(Mathf.DeltaAngle(moveYaw, heading)) > 100 || !Player) moveYaw = heading;   // teleports, reversing
             float grip = Drifting ? (Handbrake ? 1.1f : 2.2f) : Speed < 0 ? 40 : 16;
             // Snow and ice up in the mountains: the back end wanders unless you've got off-road tires.
-            if (!Spec.Boat && Mtn.Snowy(transform.position)) grip *= Spec.OffRoad ? 0.7f : 0.38f;
+            if (!Spec.Boat && !Spec.Sled && Mtn.Snowy(transform.position)) grip *= Spec.OffRoad ? 0.7f : 0.38f;
             moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;

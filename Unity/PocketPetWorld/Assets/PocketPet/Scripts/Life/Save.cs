@@ -92,6 +92,11 @@ namespace PocketPet
         public bool surfBoard, fishRod, boatOwned;
         public int surfBest, surfSessions, surfContestDay = -1, wheelRides, coasterRides, plush, fishCaught, fishCooler, boatRentDay = -1;
         public float fishBestKg;
+        // Pinecrest: the ski hill, sleds, the trail, the campground, wildlife photos.
+        public int skiDay = -1, skiGearDay = -1, skiRuns, skiTricks, skiGates, sledRentDay = -1, hikes, lookouts, smokeCalls, campDay = -1, campNights, wildPhotos, wildPhotoCount;
+        public bool skiPass, ownSkis, ownBoard, boardOn, sledOwned, photoSetPaid;
+        public float[] skiBest = new float[3];
+        public float sledBestLap;
         public int[] beachHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
         public int beachPaidDay = -1, beachTotal, guardDay = -1, guardShifts, guardRescues, volleyDay = -1;
         public int dunesPaidDay = -1, dunesLast, dunesTotal;

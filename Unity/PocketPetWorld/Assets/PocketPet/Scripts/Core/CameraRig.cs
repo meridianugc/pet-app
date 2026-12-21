@@ -232,7 +232,7 @@ namespace PocketPet
             if (Shoulder) { ApplyShoulder(snap); return; }
             wasShoulder = false;
             if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
-            if (FollowTarget != null) Focus = Vector3.Lerp(Focus, FollowTarget.position, Time.deltaTime * 4f);
+            if (FollowTarget != null) Focus = Vector3.Lerp(Focus, Lifted(FollowTarget), Time.deltaTime * 4f);
             float k = snap ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 8);
             focusSmooth = Vector3.Lerp(focusSmooth, Focus, k);
             yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
@@ -253,6 +253,15 @@ namespace PocketPet
             if (Bounds.width > 200 && FollowTarget != null && Town.I != null) position = OutOfTowers(focusSmooth, position);
             Cam.transform.position = AboveMountain(position);
             Cam.transform.rotation = rotation;
+        }
+
+        /// Where a walker really is: out on the dunes and up in the mountains the walker stays at
+        /// y 0 and only its body is lifted onto the ground, so the camera lifts with it.
+        static Vector3 Lifted(Transform t)
+        {
+            var p = t.position;
+            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p)) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            return p;
         }
 
         /// Up in the mountains, never let the camera sink into a hillside.
@@ -345,7 +354,7 @@ namespace PocketPet
             pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
             distanceSmooth = Mathf.Lerp(distanceSmooth, ShoulderDistance, k);
             float h = Avatar.RealHeight;
-            var pivot = me.position + Vector3.up * (h * 0.9f);
+            var pivot = Lifted(me) + Vector3.up * (h * 0.9f);
             shoulderPivot = snap ? pivot : Vector3.Lerp(shoulderPivot, pivot, 1 - Mathf.Exp(-dt * 18));
             var rotation = Quaternion.Euler(pitchSmooth, yawSmooth, 0);
             var right = Quaternion.Euler(0, yawSmooth, 0) * Vector3.right;
