@@ -29,7 +29,7 @@ namespace PocketPet
 
         public static AirStyle NextAir;
         public AirStyle Air { get; private set; }
-        public Thing CheckIn, Kiosk, Security, BackToCheckIn, Passport, BagClaim, DutyFree, FoodCourt, CoffeeBar, AirBar, Lounge, AirExit, ArriveDoor;
+        public Thing CheckIn, Kiosk, Security, BackToCheckIn, Passport, BagClaim, DutyFree, GateFood, CoffeeBar, AirBar, AirLounge, AirExit, ArriveDoor;
         public readonly List<Thing> GatePods = new List<Thing>();
         public readonly List<Text> Boards = new List<Text>();
         public Vector3 AirsideIn => P(36, 0, AirSecZ + 2.5f);          // just past security
@@ -194,7 +194,7 @@ namespace PocketPet
 
             // ----- Airside: shops and food in an island, the lounge behind glass, gates at the back.
             ShopUnit(k, 16, 30, Air.Duty, "#7C3AED", out DutyFree, "dutyfree");
-            ShopUnit(k, 34, 46, Air.Food, "#D9443A", out FoodCourt, "food");
+            ShopUnit(k, 34, 46, Air.Food, "#D9443A", out GateFood, "food");
             ShopUnit(k, 50, 56, Air.Coffee, "#7A4E33", out CoffeeBar, "coffee");
             ShopUnit(k, 60, 70, Air.Bar, "#1F8A8A", out AirBar, "bar");
             // Food court tables.
@@ -207,7 +207,7 @@ namespace PocketPet
             WallZ(12, 24, 32, 26); WallX(32, 0, 12);
             var lounge = Group("Lounge desk", V(13.4f, 0, 26));
             Shapes.Box(lounge.transform, V(0, 0.55f, 0), V(0.8f, 1.1f, 2.2f), Shapes.Mat(Shapes.Hex("#3A2A20"), 0.5f), "Desk");
-            Lounge = MakeThing(lounge, "lounge", Air.Lounge + " lounge", V(14.6f, 0, 26), 270);
+            AirLounge = MakeThing(lounge, "lounge", Air.Lounge + " lounge", V(14.6f, 0, 26), 270);
             Sign(P(6, 3.4f, 32.3f), 0, Air.Lounge.ToUpper(), "#5B2333", 5, 0.7f);
             Person("loungeagent", "Host", "Suit_Female", 2, 3, 1, 1, V(12.8f, 0, 26.3f), 90, false);
             // Gate seating, podiums and the jet bridge doors.

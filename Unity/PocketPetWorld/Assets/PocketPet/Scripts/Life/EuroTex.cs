@@ -272,5 +272,35 @@ namespace PocketPet
                 }
             return Done(t, px);
         }, 1, 0.3f);
+
+        /// One bay of a Roman arcade: travertine piers with half columns, a round-topped arch
+        /// open to the dark inside, and the entablature band on top. 128 x 192 px = 6 m wide by
+        /// one 9 m tier (the arena's outer wall is three of these stacked).
+        public static Material Arcade(string hex = "#CDBB98") => Look.Tex("arcade" + hex, () =>
+        {
+            const int W = 128, H = 192; var t = New(W, H); var px = new Color32[W * H];
+            var st = Shapes.Hex(hex); var dark = Shapes.Hex("#3B342D"); var deep = Shapes.Hex("#231F1B");
+            float cx = W / 2f, archW = 38, springY = 118, baseY = 10;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float n = 0.86f + N(x * 0.09f, y * 0.09f) * 0.16f + N(x * 0.6f, y * 0.6f) * 0.05f;
+                    // Weathering streaks down the stone.
+                    n -= Mathf.Max(0, N(x * 0.35f, 3.1f) - 0.62f) * 0.5f * (y / (float)H);
+                    Color c = Mul(st, n);
+                    if ((y % 24) < 1) c = Mul(st, n * 0.8f);                 // block courses
+                    float dx = x - cx;
+                    bool inArch = y > baseY && ((y < springY && Mathf.Abs(dx) < archW) || (y >= springY && dx * dx + (y - springY) * (y - springY) < archW * archW));
+                    bool rim = !inArch && y > baseY && ((y < springY && Mathf.Abs(dx) < archW + 4) || (y >= springY && dx * dx + (y - springY) * (y - springY) < (archW + 5) * (archW + 5)));
+                    if (rim) c = Mul(st, n * 1.06f);
+                    if (inArch) c = Color.Lerp(deep, dark, Mathf.Clamp01((y - baseY) / 140f) * 0.6f + N(x * 0.2f, y * 0.2f) * 0.2f);
+                    // Half columns on the piers and the band on top.
+                    if (!inArch && (x < 7 || x > W - 8)) c = Mul(st, n * (x < 3 || x > W - 4 ? 0.78f : 1.08f));
+                    if (y > H - 22) c = Mul(st, n * ((y > H - 8) ? 1.05f : (y > H - 12 ? 0.82f : 0.97f)));
+                    if (y < 4) c = Mul(st, 0.75f);
+                    px[y * W + x] = c;
+                }
+            return Done(t, px);
+        }, 1, 0.08f);
     }
 }

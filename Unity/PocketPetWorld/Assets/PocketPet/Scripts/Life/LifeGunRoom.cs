@@ -181,7 +181,7 @@ namespace PocketPet
             if (InCar || liftBusy || tunnelBusy || towerRide || Hud.Busy || Shooting) { offFloorFor = 0; return; }
             var p = You.transform.position;
             bool lost = ShopIn != null ? !ShopIn.Grid.InBounds(HouseGrid.ToCell(p))
-                : !AtWork && You.Grid == Home.Grid && !Town.World.Contains(new Vector2(p.x, p.z));
+                : !AtWork && You.Grid == Home.Grid && !Town.World.Contains(new Vector2(p.x, p.z)) && Abroad.At(p) == null;
             if (!lost) { offFloorFor = 0; return; }
             offFloorFor += Time.unscaledDeltaTime;
             if (offFloorFor < 1.2f) return;
