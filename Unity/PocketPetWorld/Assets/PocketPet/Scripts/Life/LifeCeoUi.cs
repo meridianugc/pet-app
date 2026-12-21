@@ -70,6 +70,7 @@ namespace PocketPet
             if (s == null) return "Silver Bay";
             if (s.Id == "golf") return "the Hills";
             if (Array.IndexOf(ItalyBiz, s.Id) >= 0) return "Italia";
+            if (Array.IndexOf(SwedenBiz, s.Id) >= 0) return "Sverige";
             return Town.BayDistrict(s.Stand) ?? "Silver Bay";
         }
 

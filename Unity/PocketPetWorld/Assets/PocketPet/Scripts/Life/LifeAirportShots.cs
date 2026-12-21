@@ -249,6 +249,28 @@ namespace PocketPet
             yield return snap("691-utsikten-view", 4f);
             Cam(SW(500, 10, -910), 0, 18, 220);
             yield return snap("692-sodra-arenan", 3f);
+            // Build 7: life in Sverige.
+            void AtS(string id, float dist)
+            {
+                if (!Norrhamn.Doors.TryGetValue(id, out var d) || !d.Ok) return;
+                You.ResetAll(); You.Place(d.Stand, d.Face); ShowAll();
+                var back = d.Stand - new Vector3(Mathf.Sin(d.Face * Mathf.Deg2Rad), 0, Mathf.Cos(d.Face * Mathf.Deg2Rad)) * 2;
+                Cam(back + Vector3.up * 2.2f, d.Face + 180 + 25, 14, dist);
+            }
+            AtS("fika", 14); yield return snap("702-fikabaren-kanel", 3f);
+            AtS("krogen", 14); yield return snap("703-gamla-krogen", 3f);
+            AtS("nordstjarna", 24); yield return snap("704-hotell-nordstjarnan", 3f);
+            AtS("home2", 26); yield return snap("705-villa-djuro", 3f);
+            AtS("skargard", 16); yield return snap("706-boat-rental-quay", 3f);
+            StartSkBoat(true);
+            yield return snap("707-motorboat", 4f);
+            if (boating && MyCar != null) { MyCar.Stop(); ExitCar(); }
+            OpenRealtyApp(5);
+            yield return snap("708-realty-sverige-tab", 2f);
+            Hud.CloseModal();
+            OpenBizAbout("fika");
+            yield return snap("709-fika-for-sale", 2f);
+            Hud.CloseModal();
             // Build 6: lake forest, archipelago, far north.
             Se(-2690, -850, 0);
             Cam(SW(-2690, 2, -830), 20, 16, 70);
@@ -283,6 +305,12 @@ namespace PocketPet
             No(1100, -150, 0);
             Cam(NW(1050, 3, -170), 60, 16, 60);
             yield return snap("699-husky-kennel", 3f);
+            if (Norrland.Doors.TryGetValue("home5", out var cab) && cab.Ok)
+            {
+                You.ResetAll(); You.Place(cab.Stand, cab.Face);
+                Cam(cab.Stand + Vector3.up * 2, cab.Face + 205, 16, 20);
+                yield return snap("710-fjallstugan", 3f);
+            }
             Save.minute = 23 * 60;
             if (Norrland.Sky != null) Norrland.Sky.Strength = 1;
             No(600, 0, 0);

@@ -146,6 +146,7 @@ namespace PocketPet
         Vector3 BoatLanding()
         {
             if (MyCar != null && MyCar == gondola) return Aurelia.GondolaDock;
+            if (MyCar != null && MyCar == skBoat) return ShoreNear(MyCar.transform.position);
             int i = crafts.IndexOf(MyCar);
             return i >= 0 ? craftHome[i].stand : Town.MarinaDesk + new Vector3(0, 0, -3);
         }
@@ -156,6 +157,7 @@ namespace PocketPet
             var c = MyCar;
             MyCar = boatOld; boatOld = null;
             boating = false;
+            if (c != null && c == skBoat) ParkSkBoat(You.transform.position);
             int i = crafts.IndexOf(c);
             if (i >= 0)
             {

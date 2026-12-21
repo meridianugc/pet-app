@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -185,5 +186,56 @@ namespace PocketPet
                 }
             }
         }
+
+        /// The front door of the building nearest local (x, z), on the side that faces the
+        /// point, with a sign over it. Picks a wall you can actually stand in front of.
+        public static Aurelia.DoorSpot FrontDoor(Land L, Func<float, float, Kit> K, Func<float, float, float> Height, float x, float z, string sign, string signHex, string boardHex)
+        {
+            var q = new Vector2(L.Origin.x + x, L.Origin.y + z);
+            Aurelia.DoorSpot best = default; float bestD = 60;
+            foreach (var r in L.Solids)
+            {
+                if (r.width < 5 || r.height < 5 || r.width > 140 || r.height > 140) continue;
+                if (r.xMin > q.x + 60 || r.xMax < q.x - 60 || r.yMin > q.y + 60 || r.yMax < q.y - 60) continue;
+                // The four walls; take the nearest one whose outside is open ground.
+                for (int side = 0; side < 4; side++)
+                {
+                    Vector2 n = side == 0 ? Vector2.left : side == 1 ? Vector2.right : side == 2 ? Vector2.down : Vector2.up;
+                    Vector2 e;
+                    if (side < 2) e = new Vector2(side == 0 ? r.xMin : r.xMax, Mathf.Clamp(q.y, r.yMin + 1.6f, r.yMax - 1.6f));
+                    else e = new Vector2(Mathf.Clamp(q.x, r.xMin + 1.6f, r.xMax - 1.6f), side == 2 ? r.yMin : r.yMax);
+                    float d = (q - e).magnitude + (Vector2.Dot(q - e, n) < 0 ? 25 : 0);
+                    if (d >= bestD) continue;
+                    var st = e + n * 1.3f;
+                    if (L.Hit(st) || L.OnWater(st) || L.Hit(e + n * 0.6f)) continue;
+                    bestD = d;
+                    float lx = e.x - L.Origin.x, lz = e.y - L.Origin.y;
+                    float h = Height(lx + n.x * 1.3f, lz + n.y * 1.3f);
+                    best = new Aurelia.DoorSpot
+                    {
+                        Door = new Vector3(e.x + n.x * 0.08f, h, e.y + n.y * 0.08f),
+                        Stand = new Vector3(st.x, h, st.y),
+                        Face = Mathf.Atan2(-n.x, -n.y) * Mathf.Rad2Deg,
+                        Ok = true,
+                    };
+                }
+            }
+            if (!best.Ok) { float h0 = Height(x, z); var at = L.W(x, h0, z); return new Aurelia.DoorSpot { Door = at, Stand = at, Face = 0, Ok = true }; }
+            // The door, a sign board and the name over it (on the tile the door is in).
+            var nn = new Vector3(-Mathf.Sin(best.Face * Mathf.Deg2Rad), 0, -Mathf.Cos(best.Face * Mathf.Deg2Rad));
+            var k = K(best.Door.x - L.Origin.x, best.Door.z - L.Origin.y);
+            var side3 = Vector3.Cross(Vector3.up, nn);
+            var c = best.Door;
+            k.Box(Shapes.Mat(Shapes.Hex("#3B2A1E"), 0.35f), c + Vector3.up * 1.25f + nn * 0.04f, new Vector3(1.8f, 2.5f, 0.12f), Quaternion.LookRotation(nn), Vector2.one);
+            k.Box(Shapes.Mat(Shapes.Hex("#C9A227"), 0.8f), c + Vector3.up * 1.2f + nn * 0.12f + side3 * 0.6f, new Vector3(0.08f, 0.08f, 0.08f), Quaternion.LookRotation(nn), Vector2.one);
+            k.Box(Shapes.Mat(Shapes.Hex(boardHex), 0.3f), c + Vector3.up * 3.05f + nn * 0.1f, new Vector3(Mathf.Clamp(sign.Length * 0.32f + 0.8f, 2.6f, 7f), 0.62f, 0.12f), Quaternion.LookRotation(nn), Vector2.one);
+            var holder = new GameObject("Sign " + sign).transform;
+            holder.SetParent(L.Tile(c), false);
+            holder.position = c + Vector3.up * 3.05f + nn * 0.17f;
+            float yaw = Mathf.Atan2(nn.x, nn.z) * Mathf.Rad2Deg;
+            Jet.Letters(holder, Vector3.zero, yaw, sign, signHex, Mathf.Clamp(sign.Length * 0.32f + 0.6f, 2.4f, 6.8f), 0.46f);
+            return best;
+        }
+
     }
 }

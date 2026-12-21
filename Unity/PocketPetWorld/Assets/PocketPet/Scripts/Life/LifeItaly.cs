@@ -169,6 +169,7 @@ namespace PocketPet
         void ItalyTick()
         {
             if (Save.italyHomes != null && Save.minute >= 9 * 60 && Save.italyPaidDay != Save.day) ItalyHomesPayout();
+            SwedenTick();
         }
 
         /// Down the hidden stair to the vault: the same vault (and stash) as home.
@@ -237,9 +238,10 @@ namespace PocketPet
             var s = Town.Site(id);
             var d = Ceo.Def(id);
             if (s == null || d == null) return;
-            bool italy = Array.IndexOf(ItalyBiz, id) >= 0;
-            if (italy && (Abroad.Here == null || Abroad.Here.Id != "italy" || s.Door == Vector3.zero)) { Toast(d.Name + " is in Italia. Fly there from Maple International (Travel app).", false); return; }
-            if (!italy && Abroad.Here != null) { Toast(d.Name + " is back home. Fly home from the airport first.", false); return; }
+            string where = Array.IndexOf(ItalyBiz, id) >= 0 ? "italy" : Array.IndexOf(SwedenBiz, id) >= 0 ? "sweden" : "";
+            string here = Abroad.Here != null ? Abroad.Here.Id : "";
+            if (where != "" && (where != here || s.Door == Vector3.zero)) { Toast(d.Name + " is in " + CountryOf(where) + ". Fly to " + CityOf(where) + " from Maple International (Travel app).", false); return; }
+            if (where == "" && here != "") { Toast(d.Name + " is back home. Fly home from the airport first.", false); return; }
             SetWaypoint(s.Stand, d.Name);
         }
     }
