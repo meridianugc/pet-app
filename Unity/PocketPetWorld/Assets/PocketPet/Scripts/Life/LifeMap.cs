@@ -7,18 +7,20 @@ using UnityEngine.UI;
 namespace PocketPet
 {
     /// The town map: open it from the Map button (on foot) or by tapping the minimap
-    /// (driving). Pick a place or tap anywhere to set a waypoint; a blue beam marks it in
-    /// the world, an arrow at the top of the screen points the way, and it clears when you arrive.
+    /// (driving). Pinch or use + / − to zoom, drag to pan, double-tap to zoom in. Tap a place
+    /// (or anywhere) to see it, then "Set waypoint". Filter by Home, Work, Shops, Fun, Hustle,
+    /// Towers and Now (your car, buyers, turf hits). Your road route shows on the map, a blue
+    /// beam marks the spot in the world, an arrow points the way and it clears when you arrive.
     public partial class Life
     {
         Vector3? waypoint;
         string waypointName;
+        float wayReach = 3.5f, wayReachCar = 9f;
         GameObject wayBeam;
         RectTransform navPill, navArrow;
         Text navText;
-        RectTransform mapArea;
-        float mapScale;
-        Rect mapWorld;
+        Vector3 lastOutside;
+        bool waySetInside;
 
         void SetUpMap()
         {
@@ -56,11 +58,15 @@ namespace PocketPet
             navArrow = arrow.rectTransform;
             navText = Ui.Label("Text", pill.transform, "", 24, Color.white, true, TextAnchor.MiddleLeft);
             Ui.Stretch(navText.rectTransform, 68, 56, 4, 4);
+            navText.horizontalOverflow = HorizontalWrapMode.Overflow;
             var x = Hud.Pill(pill.transform, "×", new Color(1, 1, 1, 0.12f), Color.white, 26, () => ClearWaypoint(false));
             x.GetComponent<Shadow>().enabled = false;
             Ui.Place((RectTransform)x.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(44, 44));
             navPill.gameObject.SetActive(false);
         }
+
+        /// In a building, a tower floor, a stairwell or the vault: the street map doesn't apply.
+        bool OffMap { get { if (Inside) return true; var p = MePos; return p.y < -20 || !Town.World.Contains(new Vector2(p.x, p.z)); } }
 
         Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
 
@@ -72,45 +78,72 @@ namespace PocketPet
             at.y = 0;
             waypoint = at;
             waypointName = name;
-            wayBeam.transform.position = at;
+            waySetInside = OffMap;
+            // How close counts as "there": a spot inside a building or off the road is reached at its edge.
+            wayReach = 3.5f;
+            var p2 = new Vector2(at.x, at.z);
+            foreach (var s in Town.Solids) if (s.Contains(p2)) wayReach = Mathf.Max(wayReach, EdgeDist(s, p2) + 3f);
+            foreach (var (foot, _) in Town.Roofs) if (foot.Contains(p2)) wayReach = Mathf.Max(wayReach, EdgeDist(foot, p2) + 3f);
+            wayReach = Mathf.Min(wayReach, 30f);
+            wayReachCar = 9f + Mathf.Min(OffRoad(at), 30f);
+            wayBeam.transform.position = new Vector3(at.x, Town.GroundY(at.x, at.z, 0), at.z);
             wayBeam.SetActive(true);
             Dash.SetWaypoint(at);
             navPill.gameObject.SetActive(true);
             navPill.localScale = Vector3.one * 1.12f;
+            navAngle = float.NaN;
             Sfx("ui_select_003", 0.5f);
-            routeClock = 0;
+            routeClock = 0; routeRaw.Clear();
             Toast("Waypoint set: " + name + (InCar ? ". Follow the blue line." : ". Follow the blue arrow."));
         }
 
-        void ClearWaypoint(bool arrived)
+        static float EdgeDist(Rect r, Vector2 p) => Mathf.Min(Mathf.Min(p.x - r.xMin, r.xMax - p.x), Mathf.Min(p.y - r.yMin, r.yMax - p.y));
+
+        void ClearWaypoint(bool arrived, bool quiet = false)
         {
             if (waypoint == null) return;
-            if (arrived) { Toast("You made it to " + waypointName + "!"); Sfx("jingle_skill", 0.5f); Burst(waypoint.Value + Vector3.up * 1.5f, DriveHud.WayColor); }
-            var then = arrived ? wayArrive : null;
+            if (arrived && !quiet) { Toast("You made it to " + waypointName + "!"); Sfx("jingle_skill", 0.5f); Burst(wayBeam.transform.position + Vector3.up * 1.5f, DriveHud.WayColor); }
+            var then = arrived && !quiet ? wayArrive : null;
             wayArrive = null;
-            then?.Invoke();
             waypoint = null;
             wayBeam.SetActive(false);
             Dash.SetWaypoint(null);
             navPill.gameObject.SetActive(false);
+            routeRaw.Clear();
+            then?.Invoke();
         }
+
+        float navAngle = float.NaN;
 
         void MapTick()
         {
-            RouteTick(waypoint != null && InCar && !Inside);
+            bool away = OffMap;
+            RouteTick(waypoint != null && InCar && !away);
+            if (!away) lastOutside = MePos;
             if (waypoint == null) return;
-            if (Inside) { navPill.gameObject.SetActive(false); return; }
-            navPill.gameObject.SetActive(true);
+            if (away)
+            {
+                navPill.gameObject.SetActive(false);
+                // Walked in to the place yourself: that counts (unless the waypoint was set from in here).
+                var d0 = waypoint.Value - lastOutside; d0.y = 0;
+                if (!waySetInside && d0.magnitude < wayReach + 12f) ClearWaypoint(true, true);
+                return;
+            }
+            waySetInside = false;
             var me = MePos;
+            navPill.gameObject.SetActive(true);
             var d = waypoint.Value - me; d.y = 0;
             float dist = d.magnitude;
-            if (dist < (InCar ? 9f : 3.5f)) { ClearWaypoint(true); return; }
-            // Point the arrow the way to go, relative to where the camera looks.
+            if (dist < (InCar ? wayReachCar : wayReach)) { ClearWaypoint(true); return; }
+            // Point the arrow the way to go, relative to where the camera looks. Eased, so it never snaps around.
             var fwd = Rig.Cam.transform.forward; fwd.y = 0;
             float ang = Vector3.SignedAngle(fwd.sqrMagnitude > 0.001f ? fwd : Vector3.forward, d, Vector3.up);
-            navArrow.localRotation = Quaternion.Euler(0, 0, 90 - ang);
+            navAngle = float.IsNaN(navAngle) ? ang : Mathf.LerpAngle(navAngle, ang, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 12));
+            navArrow.localRotation = Quaternion.Euler(0, 0, 90 - navAngle);
             navArrow.gameObject.SetActive(!InCar);   // driving: the blue line on the road shows the way
-            string far = dist >= 100 ? (Mathf.Round(dist / 10) * 10).ToString("0") + " m" : Mathf.RoundToInt(dist) + " m";
+            // Driving shows the distance left on the road route.
+            float left = InCar && routeRaw.Count > 1 ? PathLength(routeRaw) + (routeRaw[0] - Flat(me)).magnitude : dist;
+            string far = left >= 1000 ? (left / 1000f).ToString("0.0") + " km" : left >= 100 ? (Mathf.Round(left / 10) * 10).ToString("0") + " m" : Mathf.RoundToInt(left) + " m";
             navText.text = waypointName + "  ·  " + far;
             navPill.localScale = Vector3.Lerp(navPill.localScale, Vector3.one, Time.unscaledDeltaTime * 6);
             wayBeam.transform.GetChild(2).localPosition = new Vector3(0, 3 + Mathf.Sin(Time.time * 2.5f) * 0.35f, 0);
@@ -118,127 +151,643 @@ namespace PocketPet
             wayBeam.transform.localScale = new Vector3(s, 1, s);
         }
 
+        // ---------- What's on the map ----------
+
+        class MapPlace
+        {
+            public Vector2 At;
+            public Vector3 Go;
+            public Color Color;
+            public string Name, Cat;
+            public int Prio;
+            public RectTransform Dot, Label, Ring;
+            public Vector2 LabelSize;
+        }
+
+        static readonly string[] MapCats = { "All", "Home", "Work", "Shops", "Fun", "Hustle", "Towers", "Now" };
+        static readonly string[] MapCatIcons = { "map", "home", "badge", "cup", "heart", "stash", "tower", "pin" };
+        static readonly HashSet<string> Districts = new HashSet<string> { "Willow Heights", "Maple City", "Skyline Downtown", "The Flats" };
+        static readonly HashSet<string> RoadPins = new HashSet<string> { "I-5", "Route 9", "Loop 1" };
+        static readonly HashSet<string> WorkPlaces = new HashSet<string> { "Brightside Co.", "Hearth Kitchen", "Wrench & Co.", "Maple Clinic", "Maple Police", "Willow Pharmacy", "Army Recruiting", "Camp Ironwood", "College", "Police HQ", "City Hall" };
+        static readonly HashSet<string> FunPlaces = new HashSet<string> { "Maple Park", "Pinline Lanes", "Club Nova", "Gilded Lounge", "Sandline Dunes", "Skyline Arena" };
+        static readonly HashSet<string> HustlePlaces = new HashSet<string> { "Old shed", "Your turf", "Sniper nest", "Vipers", "The drop" };
+
+        static string MapCat(string n)
+        {
+            if (n == "Home" || n == "Cedar Cottage" || (n.StartsWith("Your ") && n != "Your turf") || n == "Your car") return n == "Your car" ? "Now" : "Home";
+            if (WorkPlaces.Contains(n)) return "Work";
+            if (FunPlaces.Contains(n)) return "Fun";
+            if (HustlePlaces.Contains(n)) return "Hustle";
+            if (n.Contains("Tower") || n.Contains("Building") || n.Contains("Center") || n == "The Vantage") return "Towers";
+            return "Shops";
+        }
+
+        static int CatPrio(string cat) => cat switch { "Now" => 0, "Home" => 1, "Work" => 2, "Fun" => 3, "Shops" => 4, "Towers" => 4, "Hustle" => 5, _ => 6 };
+
+        List<MapPlace> MapPlaces(out List<(string name, Vector2 at)> districts)
+        {
+            var list = new List<MapPlace>();
+            districts = new List<(string, Vector2)>();
+            var T = Town;
+            foreach (var (at, color, label) in T.Pins)
+            {
+                if (Districts.Contains(label)) { districts.Add((label, at)); continue; }
+                if (RoadPins.Contains(label) || label == "Service Row") continue;
+                if (list.Exists(p => p.Name == label && (p.At - at).sqrMagnitude < 25)) continue;
+                list.Add(new MapPlace { At = at, Go = new Vector3(at.x, 0, at.y), Color = color, Name = label });
+            }
+            // Walk-up spots for the big places, so the waypoint lands at the door, not inside the building.
+            void Door(string name, Vector3 stand) { foreach (var p in list) if (p.Name == name) p.Go = stand; }
+            Door("Halden Tower", T.HaldenStand); Door("Your tower", T.HaldenStand);
+            Door("The Vantage", T.VantageStand); Door("Your apartments", T.VantageStand);
+            Door("Club Nova", T.ClubStand);
+            Door("Cedar Cottage", Town.CottageStand); Door("Your cottage", Town.CottageStand);
+            if (T.HighRises != null) foreach (var h in T.HighRises) if (h != null) Door(h.Name, h.Stand);
+            // Every Service Row shop on its own.
+            foreach (var s in Shops)
+            {
+                var st = T.ShopStand(s.id);
+                list.Add(new MapPlace { At = new Vector2(st.x, st.z), Go = st, Color = Shapes.Hex(s.color), Name = s.name });
+            }
+            // Live things: your parked car, a buyer waiting, a turf hit.
+            if (!InCar && MyCar != null)
+            {
+                var c = MyCar.transform.position;
+                list.Add(new MapPlace { At = new Vector2(c.x, c.z), Go = MyCar.DriverDoor, Color = Color.white, Name = "Your car" });
+            }
+            if (buyerThing != null)
+            {
+                var b = buyerThing.Stand;
+                list.Add(new MapPlace { At = new Vector2(b.x, b.z), Go = b, Color = Hud.Gold, Name = "Buyer · " + buyerThing.Title, Cat = "Now" });
+            }
+            if (Save.turfHit >= 0)
+            {
+                var v = BlockAt(Save.turfHit);
+                list.Add(new MapPlace { At = new Vector2(v.x, v.z), Go = v, Color = Hud.Coral, Name = "Vipers on your turf", Cat = "Now" });
+            }
+            foreach (var p in list)
+            {
+                if (p.Cat == null) p.Cat = MapCat(p.Name);
+                p.Prio = CatPrio(p.Cat);
+            }
+            return list;
+        }
+
         // ---------- The big map ----------
+
+        MapPad mapPad;
+        RectTransform mapOverlay, mapRouteLayer, mapYou, mapYouHalo, mapWayPin, mapDropPin, mapSelRing, mapScaleBar, mapList, mapCard;
+        Text mapScaleText;
+        Rect mapWorld;
+        float mapBase;
+        List<MapPlace> mapPlaces;
+        readonly List<(Text t, RectTransform r, Vector2 world, bool vertical, bool highway, Vector2 size)> mapRoads = new List<(Text, RectTransform, Vector2, bool, bool, Vector2)>();
+        readonly List<(Text t, Vector2 world)> mapDistricts = new List<(Text, Vector2)>();
+        readonly List<RectTransform> mapRouteSegs = new List<RectTransform>();
+        List<Vector3> mapRoute;
+        string mapFilter = "All";
+        MapPlace mapSel;
+        Vector3? mapDrop;
+        readonly List<Image> mapChips = new List<Image>();
+        readonly List<Rect> labelBoxes = new List<Rect>();
 
         public void OpenMap()
         {
-            if (Inside) { Toast("Head outside to use the map."); return; }
-            var card = Hud.OpenModal("Map", new Vector2(1560, 780), out var body);
-            var w = Town.World;
-            mapWorld = w;
-            float areaW = 1000, areaH = 650;
-            mapScale = Mathf.Min(areaW / w.width, areaH / w.height);
+            if (OffMap) { Toast("Head outside to use the map."); return; }
+            var card = Hud.OpenModal("Map", new Vector2(1740, 796), out var body);
+            mapWorld = Town.World;
+            mapSel = null; mapDrop = null;
+            mapRoads.Clear(); mapDistricts.Clear(); mapRouteSegs.Clear(); mapChips.Clear();
+            mapPlaces = MapPlaces(out var districts);
+
+            // Filter chips in the title row.
+            float cx = 150;
+            for (int i = 0; i < MapCats.Length; i++)
+            {
+                int k = i;
+                var chip = Ui.Panel("Chip", card, new Color(1, 1, 1, 0.08f), false, 1.4f);
+                float w = MapCats[i].Length * 13 + 66;
+                Ui.Place(chip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(cx, -24), new Vector2(w, 52));
+                var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+                ic.transform.SetParent(chip.transform, false);
+                ic.sprite = Icons.Get(MapCatIcons[i]); ic.raycastTarget = false;
+                Ui.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(24, 24));
+                var t = Ui.Label("Text", chip.transform, MapCats[i], 20, Color.white, true, TextAnchor.MiddleLeft);
+                Ui.Stretch(t.rectTransform, 46, 8, 0, 0);
+                var b = chip.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapFilter = MapCats[k]; PaintChips(); FillMapList(); });
+                mapChips.Add(chip);
+                cx += w + 10;
+            }
+
+            // The map viewport.
+            float vw = 1180, vh = body.rect.height > 10 ? body.rect.height : 676;
             var frame = Ui.Panel("Map", body, Shapes.Hex("#7FAF72"), false, 2f);
-            Ui.Place(frame.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(w.width * mapScale, w.height * mapScale));
+            Ui.Place(frame.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(vw, vh));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            mapArea = frame.rectTransform;
+            var view = Ui.Rect("View", frame.transform);
+            Ui.Place(view, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(vw, vh));
+            var hit = view.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
+            mapBase = Mathf.Min(vw / mapWorld.width, vh / mapWorld.height);
+            var content = Ui.Rect("Content", view);
+            Ui.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, mapWorld.size * mapBase);
+            DrawMapBase(content);
+
+            mapOverlay = Ui.Rect("Overlay", view);
+            Ui.Place(mapOverlay, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(vw, vh));
+            foreach (var (name, at) in districts)
+            {
+                var t = Ui.Label("District", mapOverlay, name.ToUpperInvariant(), 26, new Color(1, 1, 1, 0.85f), true);
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                Ui.Place(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400, 34));
+                var sh = t.gameObject.AddComponent<Outline>(); sh.effectColor = new Color(0.05f, 0.08f, 0.12f, 0.55f); sh.effectDistance = new Vector2(1.5f, -1.5f);
+                mapDistricts.Add((t, at));
+            }
+            BuildRoadLabels();
+            mapRouteLayer = Ui.Rect("Route", mapOverlay);
+            Ui.Stretch(mapRouteLayer);
+            foreach (var p in mapPlaces) MakeMark(p);
+
+            mapSelRing = Ring(mapOverlay, Color.white, 40);
+            mapSelRing.gameObject.SetActive(false);
+            mapDropPin = PinIcon(mapOverlay, Hud.Coral);
+            mapDropPin.gameObject.SetActive(false);
+            mapWayPin = PinIcon(mapOverlay, DriveHud.WayColor);
+            mapWayPin.gameObject.SetActive(false);
+            var halo = Ui.Panel("Halo", mapOverlay, new Color(0.31f, 0.64f, 1f, 0.28f), true);
+            halo.type = Image.Type.Simple; halo.raycastTarget = false;
+            mapYouHalo = halo.rectTransform;
+            Ui.Place(mapYouHalo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56, 56));
+            var youDisc = Ui.Panel("You", mapOverlay, Color.white, true);
+            youDisc.type = Image.Type.Simple; youDisc.raycastTarget = false;
+            mapYou = youDisc.rectTransform;
+            Ui.Place(mapYou, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34));
+            Ui.Shadow(youDisc, 0.35f, 3);
+            var youFill = Ui.Panel("Fill", mapYou, DriveHud.WayColor, true);
+            youFill.type = Image.Type.Simple; youFill.raycastTarget = false;
+            Ui.Stretch(youFill.rectTransform, 4, 4, 4, 4);
+            var youArrow = new GameObject("Arrow", typeof(RectTransform)).AddComponent<Image>();
+            youArrow.transform.SetParent(mapYou, false);
+            youArrow.sprite = Icons.Get("play1"); youArrow.color = Color.white; youArrow.raycastTarget = false;
+            Ui.Place(youArrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(18, 18));
+
+            // Zoom buttons and recenter, bottom right of the map.
+            var tools = Ui.Rect("Tools", frame.transform);
+            Ui.Place(tools, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-16, 16), new Vector2(64, 4 * 72));
+            string[] ti = { "plus", "minus", "find", "map" };
+            for (int i = 0; i < ti.Length; i++)
+            {
+                int k = i;
+                Hud.RoundButton(tools, ti[i], new Color(0.1f, 0.12f, 0.2f, 0.9f), Color.white, 64, () =>
+                {
+                    if (k == 0) mapPad.ZoomBy(1.8f, Vector2.zero);
+                    else if (k == 1) mapPad.ZoomBy(1 / 1.8f, Vector2.zero);
+                    else if (k == 2) FlyTo(Flat2(MePos), Mathf.Max(mapPad.TargetZoom, 3.2f));
+                    else mapPad.FlyTo(Vector2.zero, 1);
+                }, out var img);
+                Ui.Place(img.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -i * 72), new Vector2(60, 60));
+            }
+            // Scale bar, bottom left.
+            var bar = Ui.Panel("Scale", frame.transform, new Color(0.1f, 0.12f, 0.2f, 0.78f), false, 2f);
+            Ui.Place(bar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(170, 40));
+            var line = Ui.Panel("Line", bar.transform, Color.white, false, 8f);
+            line.type = Image.Type.Simple; line.sprite = null;
+            mapScaleBar = line.rectTransform;
+            Ui.Place(mapScaleBar, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, -6), new Vector2(80, 4));
+            mapScaleText = Ui.Label("Text", bar.transform, "", 16, Color.white, true, TextAnchor.MiddleLeft);
+            Ui.Place(mapScaleText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 7), new Vector2(150, 20));
+
+            mapPad = view.gameObject.AddComponent<MapPad>();
+            mapPad.Init(view, content, new Vector2(vw, vh), mapWorld.size * mapBase);
+            mapPad.Tapped += MapTapped;
+            mapPad.Moved += MapRefresh;
+
+            // The side panel: what you picked, then the list.
+            float px = vw + 22, pw = body.rect.width > 10 ? body.rect.width - px : 1672 - px;
+            mapCard = Hud.Card("Picked", body, new Color(1, 1, 1, 0.06f)).rectTransform;
+            Ui.Place(mapCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(px, 0), new Vector2(pw, 178));
+            var listView = Ui.Rect("List", body);
+            Ui.Place(listView, new Vector2(0, 1), new Vector2(0, 1), new Vector2(px, -192), new Vector2(pw, vh - 192));
+            listView.gameObject.AddComponent<RectMask2D>();
+            var lhit = listView.gameObject.AddComponent<Image>(); lhit.color = new Color(0, 0, 0, 0);
+            mapList = Ui.Rect("Content", listView);
+            mapList.anchorMin = new Vector2(0, 1); mapList.anchorMax = new Vector2(1, 1); mapList.pivot = new Vector2(0.5f, 1);
+            mapList.anchoredPosition = Vector2.zero; mapList.sizeDelta = Vector2.zero;
+            var scroll = listView.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.viewport = listView; scroll.content = mapList; scroll.scrollSensitivity = 30;
+
+            mapRoute = waypoint != null ? RoadRoute(MePos, waypoint.Value) : null;
+            BuildRouteSegs();
+            PaintChips();
+            FillMapList();
+            if (waypoint != null) { var wp = mapPlaces.Find(p => p.Name == waypointName); ShowPicked(wp); }
+            else ShowPicked(null);
+
+            // Open on you (and your waypoint, if there is one), easing in a little.
+            var me2 = Flat2(MePos);
+            if (waypoint != null)
+            {
+                var w2 = Flat2(waypoint.Value);
+                var span = new Vector2(Mathf.Abs(w2.x - me2.x), Mathf.Abs(w2.y - me2.y)) * mapBase;
+                float z = Mathf.Clamp(Mathf.Min((vw - 220) / Mathf.Max(span.x, 1), (vh - 200) / Mathf.Max(span.y, 1)), 1, 3.4f);
+                mapPad.Jump(-((me2 + w2) / 2 - mapWorld.center) * mapBase * z * 0.92f, z * 0.92f);
+                FlyTo((me2 + w2) / 2, z);
+            }
+            else
+            {
+                mapPad.Jump(-(me2 - mapWorld.center) * mapBase * 2.6f, 2.6f);
+                FlyTo(me2, 3.2f);
+            }
+            MapRefresh();
+        }
+
+        static Vector2 Flat2(Vector3 p) => new Vector2(p.x, p.z);
+
+        void DrawMapBase(RectTransform content)
+        {
+            Vector2 C(Vector2 w) => (w - mapWorld.center) * mapBase;
             var shapes = new List<(Rect area, Color color, int layer)>(Town.Map);
             shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
+            var roadColor = Shapes.Hex("#E9ECF2");
+            bool roadsDrawn = false;
             foreach (var (area, color, layer) in shapes)
             {
                 if (layer == 0) continue;
-                var img = Ui.Panel("Shape", frame.transform, color, false, 6f);
+                if (layer >= 3 && !roadsDrawn) { DrawRoads(content); roadsDrawn = true; }
+                if (layer == 2 && Mathf.Abs(color.r - roadColor.r) < 0.01f && Mathf.Abs(color.g - roadColor.g) < 0.01f && Mathf.Abs(color.b - roadColor.b) < 0.01f) continue;   // roads are drawn on their own
+                var img = Ui.Panel("Shape", content, color, false, 6f);
                 if (layer >= 2) img.sprite = null;
                 img.raycastTarget = false;
-                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), MapPoint(area.center), area.size * mapScale);
+                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), C(area.center), area.size * mapBase);
             }
-            // Tap anywhere on the map to drop a waypoint there.
-            var tap = frame.gameObject.AddComponent<Button>();
-            tap.transition = Selectable.Transition.None;
-            tap.onClick.AddListener(() =>
-            {
-                Vector2 screen = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
-                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(mapArea, screen, null, out var local)) return;
-                var world = new Vector3(local.x / mapScale + mapWorld.center.x, 0, local.y / mapScale + mapWorld.center.y);
-                Hud.CloseModal();
-                SetWaypoint(world, NearPlace(world));
-            });
-            var labelRects = new List<Rect>();
-            foreach (var (at, color, label) in Town.Pins)
-            {
-                var dot = Ui.Panel("Pin", frame.transform, Color.white, true);
-                dot.type = Image.Type.Simple; dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), MapPoint(at), new Vector2(24, 24));
-                var rim = Ui.Panel("Fill", dot.transform, color, true);
-                rim.type = Image.Type.Simple; rim.raycastTarget = false;
-                Ui.Stretch(rim.rectTransform, 3, 3, 3, 3);
-                var name = Ui.Label("Label", frame.transform, label, 16, Color.white, true, TextAnchor.MiddleCenter);
-                name.raycastTarget = false;
-                // Keep labels from piling on top of each other: try above, below, then the sides.
-                float lw = label.Length * 9 + 16;
-                var spot = MapPoint(at) + new Vector2(0, 22);
-                foreach (var off in new[] { new Vector2(0, 22), new Vector2(0, -24), new Vector2(lw / 2 + 14, 0), new Vector2(-lw / 2 - 14, 0), new Vector2(0, 44), new Vector2(0, -46) })
-                {
-                    var r = new Rect(MapPoint(at) + off - new Vector2(lw / 2, 11), new Vector2(lw, 22));
-                    if (!labelRects.Exists(o => o.Overlaps(r))) { spot = MapPoint(at) + off; labelRects.Add(r); break; }
-                }
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), spot, new Vector2(lw, 24));
-                var sh = name.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.75f); sh.effectDistance = new Vector2(1, -1.5f);
-            }
-            if (waypoint != null)
-            {
-                var wp = new GameObject("Waypoint", typeof(RectTransform)).AddComponent<Image>();
-                wp.transform.SetParent(frame.transform, false);
-                wp.sprite = Icons.Get("pin"); wp.color = DriveHud.WayColor; wp.raycastTarget = false;
-                Ui.Place(wp.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), MapPoint(new Vector2(waypoint.Value.x, waypoint.Value.z)), new Vector2(40, 40));
-                wp.rectTransform.pivot = new Vector2(0.5f, 0.25f);
-                wp.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.5f);
-            }
-            // You.
-            var me = MePos;
-            var you = new GameObject("You", typeof(RectTransform)).AddComponent<Image>();
-            you.transform.SetParent(frame.transform, false);
-            you.sprite = Icons.Get("play1"); you.color = Color.white; you.raycastTarget = false;
-            var mp = MapPoint(new Vector2(Mathf.Clamp(me.x, w.xMin + 2, w.xMax - 2), Mathf.Clamp(me.z, w.yMin + 2, w.yMax - 2)));
-            Ui.Place(you.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), mp, new Vector2(30, 30));
-            float heading = InCar ? MyCar.transform.eulerAngles.y : You.transform.eulerAngles.y;
-            you.rectTransform.localRotation = Quaternion.Euler(0, 0, 90 - heading);
-            var halo = Ui.Panel("Halo", frame.transform, new Color(1, 1, 1, 0.3f), true);
-            halo.type = Image.Type.Simple; halo.raycastTarget = false;
-            Ui.Place(halo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), mp, new Vector2(46, 46));
-            halo.transform.SetSiblingIndex(you.transform.GetSiblingIndex());
-            var hint = Ui.Label("Hint", body, "Tap a place on the list, or anywhere on the map, to set a waypoint.", 18, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(hint.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -w.height * mapScale - 8), new Vector2(1000, 26));
+            if (!roadsDrawn) DrawRoads(content);
+        }
 
-            // Places, nearest first.
-            float listX = w.width * mapScale + 24, listW = 1492 - listX;
-            var head = Ui.Label("Places", body, "PLACES", 18, Hud.Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(listX, 0), new Vector2(listW, 26));
-            var places = new List<(Vector2 at, Color color, string label)>(Town.Pins);
-            var me2 = new Vector2(me.x, me.z);
-            places.Sort((a, b) => (a.at - me2).sqrMagnitude.CompareTo((b.at - me2).sqrMagnitude));
-            // Your homes always sit at the top of the list.
-            int Rank(string l) => l == "Home" ? 0 : l.Contains("cottage") || l.Contains("Cottage") ? 1 : l == "Your villa" ? 2 : 9;
-            var homes = places.FindAll(p => Rank(p.label) < 9);
-            homes.Sort((a, b) => Rank(a.label).CompareTo(Rank(b.label)));
-            places.RemoveAll(p => Rank(p.label) < 9);
-            places.InsertRange(0, homes);
-            int rows = Mathf.Min(places.Count, waypoint != null ? 10 : 11);
-            for (int i = 0; i < rows; i++)
+        /// Roads like a phone map: a soft edge, white streets, golden highways.
+        void DrawRoads(RectTransform content)
+        {
+            Vector2 C(Vector2 w) => (w - mapWorld.center) * mapBase;
+            var edge = Shapes.Hex("#AEB6C4");
+            foreach (var r in Town.Roads)
             {
-                var (at, color, label) = places[i];
-                var row = Hud.Card("Place", body, new Color(1, 1, 1, 0.07f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(listX, -32 - i * 54), new Vector2(listW, 48));
-                var dot = Ui.Panel("Dot", row.transform, color, true);
-                dot.type = Image.Type.Simple; dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(18, 18));
-                var n = Ui.Label("Name", row.transform, label, 21, Color.white, true, TextAnchor.MiddleLeft);
-                Ui.Stretch(n.rectTransform, 44, 110, 2, 2);
-                float dist = (at - me2).magnitude;
-                var dl = Ui.Label("Dist", row.transform, dist < 1000 ? Mathf.RoundToInt(dist) + " m" : (dist / 1000).ToString("0.0") + " km", 18, Hud.Muted, false, TextAnchor.MiddleRight);
-                Ui.Stretch(dl.rectTransform, listW - 110, 16, 2, 2);
-                var b = row.gameObject.AddComponent<Button>();
-                var place = (at, label);
-                b.onClick.AddListener(() => { Hud.CloseModal(); SetWaypoint(new Vector3(place.at.x, 0, place.at.y), place.label); });
+                var a = r.Area;
+                var img = Ui.Panel("Edge", content, edge, false, 6f); img.sprite = null; img.raycastTarget = false;
+                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), C(a.center), a.size * mapBase + Vector2.one * 1.2f);
             }
-            if (waypoint != null)
+            foreach (var r in Town.Roads)
             {
-                var clear = Hud.Pill(body, "Clear waypoint", new Color(1, 1, 1, 0.14f), Color.white, 22, () => { ClearWaypoint(false); Hud.CloseModal(); });
-                Ui.Place((RectTransform)clear.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(listX, -32 - rows * 54 - 6), new Vector2(listW, 52));
+                var a = r.Area;
+                var img = Ui.Panel("Road", content, r.Highway ? Shapes.Hex("#F6C964") : r.City ? Shapes.Hex("#F4F5F8") : Shapes.Hex("#FFFFFF"), false, 6f);
+                img.sprite = null; img.raycastTarget = false;
+                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), C(a.center), a.size * mapBase);
             }
         }
 
-        Vector2 MapPoint(Vector2 world) => (world - mapWorld.center) * mapScale;
+        void BuildRoadLabels()
+        {
+            foreach (var r in Town.Roads)
+            {
+                float len = r.To - r.From;
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / 240f));
+                for (int i = 0; i < n; i++)
+                {
+                    float s = r.From + len * (i + 0.5f) / n;
+                    var w = r.Horizontal ? new Vector2(s, r.At) : new Vector2(r.At, s);
+                    var t = Ui.Label("Road", mapOverlay, r.Name, r.Highway ? 15 : 14, r.Highway ? Shapes.Hex("#5A4300") : Shapes.Hex("#4A5263"), true);
+                    t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    float tw = t.preferredWidth + 14;
+                    var bg = Ui.Panel("Tag", mapOverlay, r.Highway ? Shapes.Hex("#F6C964") : new Color(1, 1, 1, 0.92f), false, 3f);
+                    bg.raycastTarget = false;
+                    Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 22));
+                    t.transform.SetParent(bg.transform, false);
+                    Ui.Stretch(t.rectTransform);
+                    if (!r.Horizontal) bg.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
+                    mapRoads.Add((t, bg.rectTransform, w, !r.Horizontal, r.Highway, new Vector2(tw, 22)));
+                }
+            }
+        }
+
+        RectTransform Ring(Transform parent, Color color, float size)
+        {
+            var img = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
+            img.transform.SetParent(parent, false);
+            img.sprite = Icons.Ring(0.14f); img.color = color; img.raycastTarget = false;
+            Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
+            return img.rectTransform;
+        }
+
+        RectTransform PinIcon(Transform parent, Color color)
+        {
+            var wp = new GameObject("Pin", typeof(RectTransform)).AddComponent<Image>();
+            wp.transform.SetParent(parent, false);
+            wp.sprite = Icons.Get("pin"); wp.color = color; wp.raycastTarget = false;
+            Ui.Place(wp.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.12f), Vector2.zero, new Vector2(48, 48));
+            var sh = wp.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.45f); sh.effectDistance = new Vector2(0, -2);
+            return wp.rectTransform;
+        }
+
+        void MakeMark(MapPlace p)
+        {
+            var dot = Ui.Panel("Pin", mapOverlay, Color.white, true);
+            dot.type = Image.Type.Simple; dot.raycastTarget = false;
+            Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24, 24));
+            Ui.Shadow(dot, 0.3f, 2);
+            var fill = Ui.Panel("Fill", dot.transform, p.Color, true);
+            fill.type = Image.Type.Simple; fill.raycastTarget = false;
+            Ui.Stretch(fill.rectTransform, 3.5f, 3.5f, 3.5f, 3.5f);
+            if (p.Name == "Your car")
+            {
+                fill.color = DriveHud.WayColor;
+                var ic = new GameObject("Car", typeof(RectTransform)).AddComponent<Image>();
+                ic.transform.SetParent(fill.transform, false);
+                ic.sprite = Icons.Get("car"); ic.raycastTarget = false;
+                Ui.Stretch((RectTransform)ic.transform, 2, 2, 2, 2);
+            }
+            p.Dot = dot.rectTransform;
+            var tag = Ui.Panel("Tag", mapOverlay, new Color(0.08f, 0.1f, 0.17f, 0.86f), false, 2.6f);
+            tag.raycastTarget = false;
+            var t = Ui.Label("Text", tag.transform, p.Name, 17, Color.white, true);
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            p.LabelSize = new Vector2(t.preferredWidth + 20, 28);
+            Ui.Place(tag.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, p.LabelSize);
+            Ui.Stretch(t.rectTransform);
+            p.Label = tag.rectTransform;
+        }
+
+        void BuildRouteSegs()
+        {
+            foreach (var s in mapRouteSegs) if (s != null) Destroy(s.gameObject);
+            mapRouteSegs.Clear();
+            if (mapRoute == null) return;
+            for (int i = 0; i + 1 < mapRoute.Count; i++)
+            {
+                var seg = Ui.Panel("Seg", mapRouteLayer, DriveHud.WayColor, false, 8f);
+                seg.raycastTarget = false;
+                Ui.Place(seg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 8));
+                mapRouteSegs.Add(seg.rectTransform);
+            }
+        }
+
+        Vector2 W2V(Vector2 w) => mapPad.Pan + (w - mapWorld.center) * mapBase * mapPad.Zoom;
+        Vector2 V2W(Vector2 v) => mapWorld.center + (v - mapPad.Pan) / (mapBase * mapPad.Zoom);
+
+        void FlyTo(Vector2 world, float zoom) => mapPad.FlyTo(-(world - mapWorld.center) * mapBase * zoom, zoom);
+
+        bool Shown(MapPlace p) => mapFilter == "All" || p.Cat == mapFilter || p == mapSel;
+
+        /// Moves every marker and label to the current pan and zoom; labels never pile up.
+        void MapRefresh()
+        {
+            if (mapPad == null || mapOverlay == null) { mapPad = null; return; }
+            var half = mapPad.ViewSize / 2 + new Vector2(30, 30);
+            bool In(Vector2 v) => Mathf.Abs(v.x) < half.x && Mathf.Abs(v.y) < half.y;
+            float ppm = mapBase * mapPad.Zoom;   // screen points per meter
+
+
+            // Route.
+            if (mapRoute != null)
+                for (int i = 0; i < mapRouteSegs.Count; i++)
+                {
+                    var a = W2V(Flat2(mapRoute[i])); var b = W2V(Flat2(mapRoute[i + 1]));
+                    if (i == 0) a = W2V(Flat2(MePos));
+                    var d = b - a;
+                    var seg = mapRouteSegs[i];
+                    seg.anchoredPosition = (a + b) / 2;
+                    seg.sizeDelta = new Vector2(d.magnitude + 8, 8);
+                    seg.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                }
+
+            // Pins, then labels by priority with no overlaps.
+            labelBoxes.Clear();
+            float dot = Mathf.Lerp(18, 28, Mathf.InverseLerp(0.8f, 6f, ppm));
+            var order = new List<MapPlace>();
+            foreach (var p in mapPlaces)
+            {
+                var v = W2V(p.At);
+                bool on = Shown(p) && In(v);
+                p.Dot.gameObject.SetActive(on);
+                p.Label.gameObject.SetActive(false);
+                if (!on) continue;
+                p.Dot.anchoredPosition = v;
+                p.Dot.sizeDelta = new Vector2(dot, dot);
+                p.Dot.localScale = Vector3.one * (p == mapSel ? 1.25f : 1f);
+                labelBoxes.Add(new Rect(v - Vector2.one * dot / 2, Vector2.one * dot));
+                order.Add(p);
+            }
+            // Districts fade out as you zoom in, and slide aside so they never cover a pin.
+            float da = Mathf.InverseLerp(2.4f, 1.3f, ppm);
+            foreach (var (t, w) in mapDistricts)
+            {
+                var v = W2V(w);
+                bool on = da > 0.02f && In(v);
+                if (on)
+                {
+                    var sz = new Vector2(t.preferredWidth + 8, 32);
+                    on = false;
+                    foreach (var off in new[] { Vector2.zero, new Vector2(0, -36), new Vector2(0, 36), new Vector2(0, -72), new Vector2(0, 72) })
+                    {
+                        var r = new Rect(v + off - sz / 2, sz);
+                        if (labelBoxes.Exists(o => o.Overlaps(r))) continue;
+                        labelBoxes.Add(r); v += off; on = true; break;
+                    }
+                }
+                t.gameObject.SetActive(on);
+                t.rectTransform.anchoredPosition = v;
+                var c = t.color; c.a = 0.9f * da; t.color = c;
+            }
+            order.Sort((a, b) => a == b ? 0 : a == mapSel ? -1 : b == mapSel ? 1 : a.Prio != b.Prio ? a.Prio.CompareTo(b.Prio) : (a.At - Flat2(MePos)).sqrMagnitude.CompareTo((b.At - Flat2(MePos)).sqrMagnitude));
+            // Only the important names when zoomed far out; everything once you're close.
+            int maxPrio = ppm < 1.1f ? 2 : ppm < 1.8f ? 4 : 9;
+            foreach (var p in order)
+            {
+                if (p.Prio > maxPrio && p != mapSel && mapFilter == "All") continue;
+                var v = W2V(p.At);
+                var sz = p.LabelSize;
+                float gap = dot / 2 + 4;
+                foreach (var off in new[] { new Vector2(0, gap + sz.y / 2), new Vector2(0, -gap - sz.y / 2), new Vector2(gap + sz.x / 2, 0), new Vector2(-gap - sz.x / 2, 0) })
+                {
+                    var r = new Rect(v + off - sz / 2, sz);
+                    if (labelBoxes.Exists(o => o.Overlaps(r))) continue;
+                    labelBoxes.Add(r);
+                    p.Label.gameObject.SetActive(true);
+                    p.Label.anchoredPosition = v + off;
+                    break;
+                }
+            }
+            // Street names once you're close enough to read them; highways a bit sooner.
+            foreach (var (t, r, w, vertical, highway, size) in mapRoads)
+            {
+                var v = W2V(w);
+                bool want = In(v) && (highway ? ppm > 1.2f : ppm > 2.6f);
+                if (want)
+                {
+                    var sz = vertical ? new Vector2(size.y, size.x) : size;
+                    var box = new Rect(v - sz / 2, sz);
+                    if (labelBoxes.Exists(o => o.Overlaps(box))) want = false;
+                    else labelBoxes.Add(box);
+                }
+                r.gameObject.SetActive(want);
+                if (want) r.anchoredPosition = v;
+            }
+
+            // Selection ring, dropped pin, waypoint, you.
+            mapSelRing.gameObject.SetActive(mapSel != null && mapSel.Dot.gameObject.activeSelf);
+            if (mapSel != null) { mapSelRing.anchoredPosition = W2V(mapSel.At); mapSelRing.sizeDelta = Vector2.one * (dot + 22 + Mathf.Sin(Time.unscaledTime * 4) * 3); }
+            mapDropPin.gameObject.SetActive(mapDrop != null);
+            if (mapDrop != null) mapDropPin.anchoredPosition = W2V(Flat2(mapDrop.Value));
+            mapWayPin.gameObject.SetActive(waypoint != null);
+            if (waypoint != null) mapWayPin.anchoredPosition = W2V(Flat2(waypoint.Value));
+            var me = MePos;
+            var mv = W2V(Flat2(me));
+            mapYou.anchoredPosition = mv; mapYouHalo.anchoredPosition = mv;
+            mapYouHalo.localScale = Vector3.one * (1 + 0.12f * Mathf.Sin(Time.unscaledTime * 3));
+            float heading = InCar && MyCar != null ? MyCar.transform.eulerAngles.y : You.transform.eulerAngles.y;
+            mapYou.localRotation = Quaternion.Euler(0, 0, 90 - heading);
+            mapYou.SetAsLastSibling();
+
+            // Scale bar: a round distance about 110 points long.
+            float meters = 110 / ppm;
+            float[] nice = { 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000 };
+            float pick = nice[nice.Length - 1];
+            foreach (var n in nice) if (n >= meters * 0.6f) { pick = n; break; }
+            mapScaleBar.sizeDelta = new Vector2(pick * ppm, 4);
+            mapScaleText.text = pick >= 1000 ? (pick / 1000) + " km" : pick + " m";
+        }
+
+        void MapTapped(Vector2 v)
+        {
+            // A pin under your finger?
+            MapPlace best = null; float bd = 34;
+            foreach (var p in mapPlaces)
+            {
+                if (!p.Dot.gameObject.activeSelf) continue;
+                float d = (W2V(p.At) - v).magnitude;
+                if (d < bd) { bd = d; best = p; }
+            }
+            if (best == null)
+                foreach (var p in mapPlaces)
+                    if (p.Label.gameObject.activeSelf && new Rect(p.Label.anchoredPosition - p.LabelSize / 2, p.LabelSize).Contains(v)) { best = p; break; }
+            if (best != null) { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(best); return; }
+            // Anywhere else: drop a pin there.
+            var w = V2W(v);
+            w.x = Mathf.Clamp(w.x, mapWorld.xMin + 3, mapWorld.xMax - 3); w.y = Mathf.Clamp(w.y, mapWorld.yMin + 3, mapWorld.yMax - 3);
+            Sfx("ui_select_003", 0.35f);
+            mapDrop = new Vector3(w.x, 0, w.y);
+            ShowPicked(null);
+        }
+
+        void PaintChips()
+        {
+            for (int i = 0; i < mapChips.Count; i++)
+            {
+                bool on = MapCats[i] == mapFilter;
+                mapChips[i].color = on ? Hud.Mint : new Color(1, 1, 1, 0.08f);
+                foreach (var g in mapChips[i].GetComponentsInChildren<Graphic>()) if (g != mapChips[i]) g.color = on ? Hud.Ink : Color.white;
+            }
+        }
+
+        void ShowPicked(MapPlace p)
+        {
+            mapSel = p;
+            for (int i = mapCard.childCount - 1; i >= 0; i--) Destroy(mapCard.GetChild(i).gameObject);
+            float w = mapCard.rect.width > 10 ? mapCard.rect.width : 470;
+            var me2 = Flat2(MePos);
+            string title, sub; Color color; Vector3? go;
+            if (p != null)
+            {
+                title = p.Name; color = p.Color; go = p.Go;
+                sub = p.Cat + "  ·  " + Town.District(new Vector3(p.At.x, 0, p.At.y)) + "  ·  " + Dist(p.At - me2);
+            }
+            else if (mapDrop != null)
+            {
+                title = "Dropped pin"; color = Hud.Coral; go = mapDrop;
+                sub = "Near " + NearPlace(mapDrop.Value) + "  ·  " + Dist(Flat2(mapDrop.Value) - me2);
+            }
+            else if (waypoint != null)
+            {
+                title = waypointName; color = DriveHud.WayColor; go = waypoint;
+                sub = "Your waypoint  ·  " + Dist(Flat2(waypoint.Value) - me2);
+            }
+            else
+            {
+                var hint = Ui.Label("Hint", mapCard, "Pinch or use + and − to zoom, drag to look around.\nTap a place, or anywhere on the map, to pick it.", 19, Hud.Muted, false, TextAnchor.MiddleLeft);
+                Ui.Stretch(hint.rectTransform, 22, 18, 10, 10);
+                return;
+            }
+            var dot = Ui.Panel("Dot", mapCard, color, true);
+            dot.type = Image.Type.Simple; dot.raycastTarget = false;
+            Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(34, -38), new Vector2(24, 24));
+            var t = Ui.Label("Name", mapCard, title, 27, Color.white, true, TextAnchor.MiddleLeft);
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(58, -38), new Vector2(w - 76, 36));
+            if (t.preferredWidth > w - 76) t.fontSize = Mathf.Max(18, (int)(27 * (w - 76) / t.preferredWidth));
+            var s = Ui.Label("Sub", mapCard, sub, 18, Hud.Muted, false, TextAnchor.MiddleLeft);
+            Ui.Place(s.rectTransform, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(22, -78), new Vector2(w - 40, 26));
+            bool isWay = waypoint != null && go != null && (Flat2(waypoint.Value) - Flat2(go.Value)).sqrMagnitude < 4;
+            var target = go.Value; var name = p != null ? p.Name : mapDrop != null ? NearPlace(mapDrop.Value) : waypointName;
+            if (isWay)
+            {
+                var clear = Hud.Pill(mapCard, "Clear waypoint", new Color(1, 1, 1, 0.14f), Color.white, 22, () => { ClearWaypoint(false); Hud.CloseModal(); mapPad = null; });
+                Ui.Place((RectTransform)clear.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(18, 16), new Vector2(w - 36, 58));
+            }
+            else
+            {
+                var set = Hud.Pill(mapCard, "Set waypoint", Hud.Mint, Hud.Ink, 23, () => { Hud.CloseModal(); mapPad = null; SetWaypoint(target, name); });
+                Ui.Place((RectTransform)set.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(18, 16), new Vector2(w - 36, 58));
+            }
+        }
+
+        static string Dist(Vector2 d)
+        {
+            float m = d.magnitude;
+            return m < 1000 ? Mathf.RoundToInt(m) + " m away" : (m / 1000).ToString("0.0") + " km away";
+        }
+
+        void FillMapList()
+        {
+            for (int i = mapList.childCount - 1; i >= 0; i--) Destroy(mapList.GetChild(i).gameObject);
+            var me2 = Flat2(MePos);
+            var rows = mapPlaces.FindAll(p => mapFilter == "All" || p.Cat == mapFilter);
+            rows.Sort((a, b) =>
+            {
+                int ra = a.Cat == "Now" ? 0 : a.Cat == "Home" ? 1 : 2, rb = b.Cat == "Now" ? 0 : b.Cat == "Home" ? 1 : 2;
+                if (mapFilter == "All" && ra != rb) return ra.CompareTo(rb);
+                return (a.At - me2).sqrMagnitude.CompareTo((b.At - me2).sqrMagnitude);
+            });
+            float w = mapList.rect.width > 10 ? mapList.rect.width : 470;
+            float y = 0;
+            if (rows.Count == 0)
+            {
+                var none = Ui.Label("None", mapList, mapFilter == "Now" ? "Nothing going on right now." : "Nothing here yet.", 20, Hud.Muted, false, TextAnchor.MiddleLeft);
+                Ui.Place(none.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(8, 0), new Vector2(w, 40));
+                y = 40;
+            }
+            foreach (var p in rows)
+            {
+                var place = p;
+                var row = Hud.Card("Place", mapList, new Color(1, 1, 1, 0.07f));
+                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(w, 54));
+                var dot = Ui.Panel("Dot", row.transform, p.Color, true);
+                dot.type = Image.Type.Simple; dot.raycastTarget = false;
+                Ui.Place(dot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(18, 18));
+                var n = Ui.Label("Name", row.transform, p.Name, 20, Color.white, true, TextAnchor.MiddleLeft);
+                Ui.Stretch(n.rectTransform, 42, 170, 2, 2);
+                float dist = (p.At - me2).magnitude;
+                var dl = Ui.Label("Dist", row.transform, dist < 1000 ? Mathf.RoundToInt(dist) + " m" : (dist / 1000).ToString("0.0") + " km", 17, Hud.Muted, false, TextAnchor.MiddleRight);
+                Ui.Place(dl.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-84, 0), new Vector2(80, 30));
+                var b = row.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, 4f)); });
+                var go = Hud.Pill(row.transform, "Go", Hud.Mint, Hud.Ink, 18, () => { Hud.CloseModal(); mapPad = null; SetWaypoint(place.Go, place.Name); });
+                go.GetComponent<Shadow>().enabled = false;
+                Ui.Place((RectTransform)go.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(64, 40));
+                y += 60;
+            }
+            mapList.sizeDelta = new Vector2(0, y);
+            mapList.anchoredPosition = Vector2.zero;
+        }
 
         /// A friendly name for a dropped pin: the nearest place, or the district.
         string NearPlace(Vector3 at)
@@ -259,7 +808,16 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = 0; Rig.Pitch = 48; Rig.Distance = 13;
             OpenMap();
             yield return snap("89-map", 1.5f);
-            Hud.CloseModal();
+            // Zoomed all the way out, Towers filter.
+            mapPad.FlyTo(Vector2.zero, 1);
+            mapFilter = "Towers"; PaintChips(); FillMapList();
+            yield return snap("89b-map-towers", 1.5f);
+            // Zoomed in close on Main Street with a place picked.
+            mapFilter = "All"; PaintChips(); FillMapList();
+            var pick = mapPlaces.Find(p => p.Name == "Hearth Kitchen") ?? mapPlaces[0];
+            ShowPicked(pick); FlyTo(pick.At, 7f);
+            yield return snap("89c-map-zoom", 1.5f);
+            Hud.CloseModal(); mapPad = null;
             SetWaypoint(new Vector3(-24, 0, -50.5f), "Fresh Basket");
             You.Place(new Vector3(-4, 0, -16.6f), 250);
             Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; Rig.Yaw = 250; Rig.Pitch = 40; Rig.Distance = 14;
@@ -269,8 +827,166 @@ namespace PocketPet
             yield return snap("91-waypoint-drive", 2.5f);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = (MePos + waypoint.Value) / 2; Rig.Yaw = 0; Rig.Pitch = 72; Rig.Distance = 70;
             yield return snap("91b-route-line", 2.0f);
+            // A long drive across town, with the route on the map.
+            ClearWaypoint(false);
+            var far = mapPlaces.Find(p => p.Name == "Aurora Financial Center") ?? mapPlaces.Find(p => p.Cat == "Towers");
+            if (far != null)
+            {
+                SetWaypoint(far.Go, far.Name);
+                OpenMap();
+                yield return snap("91c-map-route", 2.0f);
+                Hud.CloseModal(); mapPad = null;
+            }
             ExitCar();
             ClearWaypoint(false);
+        }
+    }
+
+    /// Pan and zoom for the map: one finger drags (with a little glide when you let go), two
+    /// fingers pinch around the spot between them, double-tap zooms in, the mouse wheel zooms
+    /// in the editor. Everything eases, so it always feels smooth.
+    public class MapPad : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IScrollHandler
+    {
+        RectTransform view, content;
+        public Vector2 ViewSize { get; private set; }
+        Vector2 baseSize;
+        public float Zoom { get; private set; } = 1;
+        public Vector2 Pan { get; private set; }
+        public float TargetZoom => zoomT;
+        float zoomT = 1;
+        Vector2 panT, vel;
+        public float MinZoom = 1, MaxZoom = 11;
+        public event Action<Vector2> Tapped;
+        public event Action Moved;
+
+        bool active, moved, direct;
+        float downTime, lastTap = -9;
+        Vector2 downPos, lastPos, lastTapPos;
+        int lastCount;
+        float pinchDist;
+        Vector2 pinchMid;
+
+        public void Init(RectTransform view, RectTransform content, Vector2 viewSize, Vector2 baseSize)
+        {
+            this.view = view; this.content = content; ViewSize = viewSize; this.baseSize = baseSize;
+            Apply();
+        }
+
+        public void Jump(Vector2 pan, float zoom) { zoomT = Zoom = Mathf.Clamp(zoom, MinZoom, MaxZoom); panT = Pan = Clamp(pan, Zoom); vel = Vector2.zero; Apply(); }
+        public void FlyTo(Vector2 pan, float zoom) { zoomT = Mathf.Clamp(zoom, MinZoom, MaxZoom); panT = Clamp(pan * (zoomT / Mathf.Max(zoom, 0.001f)), zoomT); vel = Vector2.zero; direct = false; }
+
+        /// Zoom by a factor, keeping the point under `at` (view space) still.
+        public void ZoomBy(float f, Vector2 at)
+        {
+            float nz = Mathf.Clamp(zoomT * f, MinZoom, MaxZoom);
+            panT = at - (at - panT) * (nz / zoomT);
+            zoomT = nz;
+            panT = Clamp(panT, zoomT);
+            vel = Vector2.zero; direct = false;
+        }
+
+        Vector2 Clamp(Vector2 p, float z)
+        {
+            var lim = new Vector2(Mathf.Max(0, baseSize.x * z / 2 - ViewSize.x / 2 + 90), Mathf.Max(0, baseSize.y * z / 2 - ViewSize.y / 2 + 90));
+            return new Vector2(Mathf.Clamp(p.x, -lim.x, lim.x), Mathf.Clamp(p.y, -lim.y, lim.y));
+        }
+
+        Vector2 Local(Vector2 screen)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(view, screen, null, out var l);
+            return l;
+        }
+
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (active) return;
+            active = true; moved = false; direct = true;
+            downTime = Time.unscaledTime;
+            downPos = lastPos = Local(e.position);
+            lastCount = 0; vel = Vector2.zero;
+        }
+
+        public void OnScroll(UnityEngine.EventSystems.PointerEventData e)
+        {
+            ZoomBy(Mathf.Pow(1.15f, e.scrollDelta.y), Local(e.position));
+        }
+
+        void Update()
+        {
+            float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-4f);
+            if (active)
+            {
+                int count = Input.touchCount;
+                var pts = new List<Vector2>();
+                for (int i = 0; i < count; i++) { var t = Input.GetTouch(i); if (t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled) pts.Add(Local(t.position)); }
+                if (count == 0 && Input.GetMouseButton(0)) pts.Add(Local(Input.mousePosition));
+                if (pts.Count >= 2)
+                {
+                    var mid = (pts[0] + pts[1]) / 2; float dist = (pts[0] - pts[1]).magnitude;
+                    if (lastCount == 2 && pinchDist > 1)
+                    {
+                        float nz = Mathf.Clamp(zoomT * dist / pinchDist, MinZoom * 0.85f, MaxZoom * 1.15f);
+                        panT = mid - (pinchMid - panT) * (nz / zoomT);
+                        zoomT = nz;
+                    }
+                    pinchDist = dist; pinchMid = mid;
+                    moved = true; vel = Vector2.zero;
+                    lastCount = 2;
+                }
+                else if (pts.Count == 1)
+                {
+                    var p = pts[0];
+                    if (lastCount == 1)
+                    {
+                        var d = p - lastPos;
+                        panT += d;
+                        vel = Vector2.Lerp(vel, d / dt, 0.5f);
+                    }
+                    if ((p - downPos).magnitude > 14) moved = true;
+                    lastPos = p;
+                    lastCount = 1;
+                }
+                else
+                {
+                    // Let go.
+                    active = false;
+                    zoomT = Mathf.Clamp(zoomT, MinZoom, MaxZoom);   // spring back from an over-pinch
+                    if (!moved && Time.unscaledTime - downTime < 0.4f)
+                    {
+                        if (Time.unscaledTime - lastTap < 0.32f && (downPos - lastTapPos).magnitude < 50) { ZoomBy(2.2f, downPos); lastTap = -9; }
+                        else { lastTap = Time.unscaledTime; lastTapPos = downPos; Tapped?.Invoke(downPos); }
+                        vel = Vector2.zero;
+                    }
+                    if (lastCount == 2) vel = Vector2.zero;
+                    direct = false;
+                }
+                if (active) { Zoom = zoomT; Pan = panT; }
+            }
+            else
+            {
+                // Glide after a flick, then ease toward the target.
+                if (vel.sqrMagnitude > 1)
+                {
+                    panT += vel * dt;
+                    vel *= Mathf.Exp(-dt * 5.5f);
+                }
+                else vel = Vector2.zero;
+                panT = Clamp(panT, zoomT);
+                float k = 1 - Mathf.Exp(-dt * 14);
+                Zoom = Mathf.Lerp(Zoom, zoomT, k);
+                Pan = Vector2.Lerp(Pan, panT, k);
+                if (Mathf.Abs(Zoom - zoomT) < 0.001f) Zoom = zoomT;
+            }
+            if (active) { var c = Clamp(panT, zoomT); panT = Vector2.Lerp(panT, c, 0.35f); Pan = panT; }
+            Apply();
+            Moved?.Invoke();
+        }
+
+        void Apply()
+        {
+            if (content == null) return;
+            content.anchoredPosition = Pan;
+            content.localScale = new Vector3(Zoom, Zoom, 1);
         }
     }
 }

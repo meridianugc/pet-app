@@ -72,10 +72,96 @@ namespace PocketPet
             }
             var m = Instantiate(prefab, Body);
             m.name = model;
-            Catalog.Fit(Body, m.transform, new Vector3(1.2f, Height, 1.2f), true);
-            Dress(m, skin, hair, top, bottom, under, socks, shoes);
+            Real = IsReal(m);
+            // The real-proportion people stand in a T-pose as wide as they are tall, so fit them by height.
+            if (Real) Catalog.Fit(Body, m.transform, new Vector3(4f, RealHeight, 4f), true);
+            else Catalog.Fit(Body, m.transform, new Vector3(1.2f, Height, 1.2f), true);
+            if (Real) DressReal(m, model, skin, hair, top, bottom, under, socks, shoes);
+            else Dress(m, skin, hair, top, bottom, under, socks, shoes);
             Hand = FindHand(m.transform) ?? Body;
             SetUpAnimation(m, model);
+        }
+
+        /// True for the real-proportion people (MakeHuman bodies, Blender-built clothes and hair).
+        public bool Real { get; private set; }
+        /// How tall the real-proportion people stand, in meters.
+        public static float RealHeight = 1.72f;
+
+        static bool IsReal(GameObject m)
+        {
+            foreach (var r in m.GetComponentsInChildren<Renderer>())
+                foreach (var mat in r.sharedMaterials)
+                    if (mat != null && mat.name.StartsWith("Eyes")) return true;
+            return false;
+        }
+
+        static readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
+        static Texture2D Tex(string name)
+        {
+            if (!texCache.TryGetValue(name, out var t)) { t = Resources.Load<Texture2D>("Packs/People/Tex/" + name); texCache[name] = t; }
+            return t;
+        }
+        static readonly Dictionary<string, Material> realMats = new Dictionary<string, Material>();
+
+        /// A lit material with a texture, tinted by a color (skin tone, hair color, outfit color).
+        static Material RealMat(string tex, Color tint, float smooth, bool cutout = false, bool twoSided = false)
+        {
+            string key = tex + ColorUtility.ToHtmlStringRGB(tint) + smooth.ToString("0.00") + cutout + twoSided;
+            if (realMats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(Shapes.Mat(Color.white, smooth));
+            var t = Tex(tex);
+            if (t != null) { m.SetTexture("_BaseMap", t); m.SetTexture("_MainTex", t); }
+            m.SetColor("_BaseColor", tint); m.SetColor("_Color", tint);
+            if (cutout)
+            {
+                m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON");
+                m.renderQueue = 2450;
+            }
+            if (twoSided) { m.SetFloat("_Cull", 0); m.doubleSidedGI = true; }
+            m.name = "Real " + tex;
+            realMats[key] = m;
+            return m;
+        }
+
+        /// Dresses a real-proportion person: every material is named for what it is (Skin, Eyes, Lashes,
+        /// Hair, HairCards, Top_knit, Under_canvas, Pants_denim, Shoes_leather, Sole_leather), and gets its
+        /// texture plus the color picked for it.
+        public static void DressReal(GameObject model, string modelName, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
+        {
+            Color skinC = Shapes.Hex(SkinTones[Mathf.Abs(skin) % SkinTones.Length]);
+            Color hairC = Shapes.Hex(HairColors[Mathf.Abs(hair) % HairColors.Length]);
+            Color topC = Shapes.Hex(TopHex(top));
+            Color underC = under >= 0 ? Shapes.Hex(TopHex(under)) : Shapes.Hex("#F2F0EA");
+            Color pantsC = Shapes.Hex(BottomHex(bottom));
+            Color shoeC = Shapes.Hex(shoes >= 0 ? ShoeColors[shoes % ShoeColors.Length] : ShoeColors[(Mathf.Abs(top) + Mathf.Abs(bottom)) % 3]);
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    string n = mats[i].name.Replace(" (Instance)", "");
+                    int cut = n.IndexOf('_');
+                    string zone = cut > 0 ? n.Substring(0, cut) : n;
+                    string fabric = cut > 0 ? n.Substring(cut + 1) : "";
+                    int dot = fabric.IndexOf('.'); if (dot >= 0) fabric = fabric.Substring(0, dot);
+                    switch (zone)
+                    {
+                        case "Skin": mats[i] = RealMat(modelName + "_skin", skinC, 0.38f); break;
+                        case "Eyes": mats[i] = RealMat("eye", Color.white, 0.85f); break;
+                        case "Lashes": mats[i] = Shapes.Mat(Color.Lerp(hairC, Color.black, 0.7f), 0.2f); break;
+                        case "Hair": mats[i] = RealMat("hair_cap", Color.Lerp(hairC, Color.white, 0.12f), 0.32f); break;
+                        case "HairCards": mats[i] = RealMat("hair_cards", Color.Lerp(hairC, Color.white, 0.12f), 0.3f, true, true); break;
+                        case "Top": mats[i] = RealMat(fabric, topC, fabric == "wool" ? 0.2f : 0.12f); break;
+                        case "Under": mats[i] = RealMat(fabric, underC, 0.18f); break;
+                        case "Pants": mats[i] = RealMat(fabric, pantsC, 0.14f); break;
+                        case "Shoes": mats[i] = RealMat(fabric, shoeC, 0.45f); break;
+                        case "Sole": mats[i] = RealMat(fabric, Shapes.Hex("#ECEAE4"), 0.3f); break;
+                    }
+                }
+                r.sharedMaterials = mats;
+            }
         }
 
         static Transform FindHand(Transform root)
@@ -293,6 +379,7 @@ namespace PocketPet
         {
             var animator = model.GetComponentInChildren<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
+            anim = animator; Limp = false;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var clips = Resources.LoadAll<AnimationClip>("Packs/People/" + name);
@@ -334,6 +421,20 @@ namespace PocketPet
         }
 
         void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+
+        Animator anim;
+        /// True while physics owns the bones (a ragdoll after a gunshot): no clips, no head turns.
+        public bool Limp { get; private set; }
+
+        /// Hands the skeleton to physics (true) or back to the clips (false).
+        public void SetLimp(bool on)
+        {
+            if (Limp == on) return;
+            Limp = on;
+            if (anim != null) anim.enabled = !on;
+            if (graph.IsValid()) { if (on) graph.Stop(); else graph.Play(); }
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>()) smr.updateWhenOffscreen = on;
+        }
 
         /// Plays a clip. Once-clips (sit, pick up, cheer) restart if loop is set.
         public void Play(string clip, bool restart = false, bool loop = false)
@@ -425,7 +526,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
-            if (head == null || Body == null) return;
+            if (head == null || Body == null || Limp) return;
             float dt = Time.deltaTime;
             bool upright = Body.localRotation == Quaternion.identity;
             bool calm = current == "idle" || current == "walk" || current == "walk_carry" || current == "run" || current == "sitdown" || current == "pickup";

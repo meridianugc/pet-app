@@ -98,5 +98,42 @@ namespace PocketPet
                     Wheel(c, new Vector3(x, 0.32f, z), 0.32f, 0.3f, z > 0, tire, rim);
             c.Length = 1.9f; c.Width = 1.2f;
         }
+
+        /// A snowmobile: two steering skis up front, a track out back, a long seat and a windshield.
+        public static void Sled(Car c)
+        {
+            var paint = Shapes.Mat(Shapes.Hex(c.Spec.Paint), 0.6f);
+            var black = Shapes.Mat(Shapes.Hex("#1C1D22"), 0.35f);
+            var steel = Shapes.Mat(Shapes.Hex("#B8BEC6"), 0.7f);
+            var b = c.Body;
+            // Track and bogie wheels (they spin as it goes).
+            Shapes.RoundedBox(b, new Vector3(0, 0.32f, -0.55f), new Vector3(0.58f, 0.5f, 1.9f), black, "Track", false, 0.2f);
+            for (int k = 0; k < 3; k++)
+                foreach (var x in new[] { -0.2f, 0.2f })
+                {
+                    var w = new GameObject("Wheel rear").transform; w.SetParent(b, false);
+                    w.localPosition = new Vector3(x, 0.2f, -1.2f + k * 0.6f);
+                    Shapes.Cylinder(w, Vector3.zero, new Vector3(0.3f, 0.04f, 0.3f), steel, "Bogie").transform.localRotation = Quaternion.Euler(0, 0, 90);
+                    c.AddWheel(w, false);
+                }
+            // The hood and body.
+            Shapes.RoundedBox(b, new Vector3(0, 0.62f, 0.75f), new Vector3(1.0f, 0.45f, 1.25f), paint, "Hood", false, 0.2f);
+            Shapes.RoundedBox(b, new Vector3(0, 0.5f, -0.3f), new Vector3(0.95f, 0.3f, 1.3f), paint, "Tunnel", false, 0.08f);
+            Shapes.RoundedBox(b, new Vector3(0, 0.75f, -0.45f), new Vector3(0.5f, 0.2f, 1.25f), black, "Seat", false, 0.08f);
+            Shapes.RoundedBox(b, new Vector3(0, 0.95f, 0.45f), new Vector3(0.75f, 0.42f, 0.06f), Shapes.Mat(new Color(0.7f, 0.82f, 0.95f, 0.6f), 0.9f), "Windshield", false, 0.03f).transform.localRotation = Quaternion.Euler(-28, 0, 0);
+            Shapes.Box(b, new Vector3(0, 0.98f, 0.18f), new Vector3(0.75f, 0.04f, 0.04f), black, "Handlebar");
+            Shapes.RoundedBox(b, new Vector3(0, 0.66f, 1.4f), new Vector3(0.5f, 0.12f, 0.06f), Shapes.Glow(Shapes.Hex("#FFF3C4")), "Headlight", false, 0.03f);
+            Shapes.Box(b, new Vector3(0, 0.62f, -1.28f), new Vector3(0.4f, 0.08f, 0.05f), Shapes.Glow(Shapes.Hex("#FF3B30")), "Tail light");
+            // Skis on struts.
+            foreach (var x in new[] { -0.48f, 0.48f })
+            {
+                Shapes.Box(b, new Vector3(x, 0.3f, 0.95f), new Vector3(0.06f, 0.5f, 0.08f), black, "Strut");
+                Shapes.RoundedBox(b, new Vector3(x, 0.06f, 1.0f), new Vector3(0.16f, 0.06f, 1.15f), black, "Ski", false, 0.03f);
+                Shapes.RoundedBox(b, new Vector3(x, 0.13f, 1.6f), new Vector3(0.16f, 0.06f, 0.3f), black, "Ski tip", false, 0.03f).transform.localRotation = Quaternion.Euler(-35, 0, 0);
+            }
+            // A stripe down the side.
+            foreach (var x in new[] { -0.51f, 0.51f }) Shapes.Box(b, new Vector3(x, 0.6f, 0.4f), new Vector3(0.02f, 0.08f, 1.5f), Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.4f), "Stripe");
+            c.Length = 2.9f; c.Width = 1.2f;
+        }
     }
 }

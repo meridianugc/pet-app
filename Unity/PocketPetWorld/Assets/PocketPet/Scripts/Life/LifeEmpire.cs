@@ -347,7 +347,7 @@ namespace PocketPet
                 if (Save.wholesaleGood >= 0 && Save.wholesaleDay < Save.day - 2) { Save.wholesaleGood = -1; Notify("wholegone" + Save.day, "Wholesale", "The crew across town waited three days and bought from someone else. Watch Messages for the next order.", null, null, 5); }
                 if (Save.wholesaleGood < 0 && UnityEngine.Random.value < 0.6f)
                 {
-                    Save.wholesaleGood = UnityEngine.Random.Range(0, Goods.Length);
+                    Save.wholesaleGood = UnityEngine.Random.Range(0, Crystal);
                     // Bigger crews want bigger orders once you have dealers of your own.
                     Save.wholesaleQty = Mathf.Min(500, UnityEngine.Random.Range(10, 21) * (Save.dealerNames.Count > 0 ? 10 : 1) + Save.dealerNames.Count * 50);
                     Save.wholesalePay = Mathf.RoundToInt(Save.wholesaleQty * Goods[Save.wholesaleGood].sell * 0.8f);
@@ -428,7 +428,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.day = 5; Save.minute = 19 * 60;
             Save.money = 40000; Save.dealOn = true; Save.dealSales = 60; Save.dirty = 12000; Save.heat = 30; Save.runners = 3;
-            Save.dealStock = new[] { 10, 8, 6, 24, 6, 4 };
+            Save.dealStock = new[] { 10, 8, 6, 24, 6, 4, 0, 0, 0 };
             for (int b = 0; b < Save.turf.Length; b++) Save.turf[b] = 1;
             BuyOutVic();
             Hud.CloseModal();

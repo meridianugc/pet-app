@@ -779,6 +779,8 @@ namespace PocketPet
             if (hustlePage == 4) { NightlifeCard(body); return; }
             if (hustlePage == 5) { NetworkPage(body); return; }
             if (hustlePage == 6) { HitJobsPage(body); return; }
+            if (hustlePage == 7) { CrewWarPage(body); return; }
+            if (hustlePage == 8) { SmugglePage(body); return; }
 
             // Lemon Drop.
             var standLines = Save.standLevel == 0

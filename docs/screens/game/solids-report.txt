@@ -1,0 +1,129 @@
+Gas stations added: 20 (84 ms), index+audit 547 ms
+Solids audit: 3568 checked, 0 ghosts removed, 1 shrunk, 0 tied to hidden things, 20861 meshes, 226852 upright cells
+SHRUNK [235.0,-142.1 2.3x4.2] -> [235.1,-141.6 2.1x3.2]  (wheel-back-left, body, wheel-back-right, wheel-front-right)
+ONROAD [169.7,-382.0 0.6x8.0] on Route 9  (Divider)
+ONROAD [169.7,-251.5 0.6x37.5] on Route 9  (Divider)
+ONROAD [169.7,-198.0 0.6x30.0] on Route 9  (Divider)
+ONROAD [169.7,-152.0 0.6x32.0] on Route 9  (Divider)
+ONROAD [169.7,-4.1 0.6x66.1] on Route 9  (Whitewater, Swell, Divider)
+ONROAD [161.6,-368.2 0.4x0.4] on Loop 1 Service Road  (Post)
+ONROAD [178.0,-368.2 0.4x0.4] on Loop 1 Service Road  (Post)
+ONROAD [211.8,-165.4 4.3x2.2] on Hillcrest Road  (Trash bag, Chain-link, wheel-front-left, wheel-back-left)
+ONROAD [-30.0,69.7 78.0x0.6] on Loop 1  (Divider)
+ONROAD [68.0,69.7 4.0x0.6] on Loop 1  (Divider)
+ONROAD [92.0,69.7 68.0x0.6] on Loop 1  (Divider)
+ONROAD [180.0,69.7 10.0x0.6] on Loop 1  (Divider)
+ONROAD [210.0,69.7 40.0x0.6] on Loop 1  (Divider)
+ONROAD [270.0,69.7 70.0x0.6] on Loop 1  (Divider)
+ONROAD [660.0,69.7 10.0x0.6] on Loop 1  (Divider)
+ONROAD [690.0,69.7 10.0x0.6] on Loop 1  (Divider)
+ONROAD [720.0,69.7 10.0x0.6] on Loop 1  (Divider)
+ONROAD [195.8,78.4 0.4x0.4] on Summit Road  (Post)
+ONROAD [173.8,61.2 0.4x0.4] on Route 9  (Post)
+ONROAD [675.8,78.4 0.4x0.4] on I-5  (Post)
+ONROAD [675.8,61.2 0.4x0.4] on I-5  (Post)
+ONROAD [683.8,78.4 0.4x0.4] on I-5  (Post)
+ONROAD [683.8,61.2 0.4x0.4] on I-5  (Post)
+ONROAD [-160.0,-390.3 27.0x0.6] on Loop 1  (Divider)
+ONROAD [7.0,-390.3 23.0x0.6] on Loop 1  (Divider)
+ONROAD [180.0,-390.3 54.0x0.6] on Loop 1  (Divider)
+ONROAD [288.0,-390.3 2.0x0.6] on Loop 1  (Divider)
+ONROAD [310.0,-390.3 30.0x0.6] on Loop 1  (Divider)
+ONROAD [360.0,-390.3 40.0x0.6] on Loop 1  (Divider)
+ONROAD [420.0,-390.3 40.0x0.6] on Loop 1  (Divider)
+ONROAD [480.0,-390.3 2.0x0.6] on Loop 1  (Divider)
+ONROAD [518.0,-390.3 2.0x0.6] on Loop 1  (Divider)
+ONROAD [540.0,-390.3 40.0x0.6] on Loop 1  (Divider)
+ONROAD [600.0,-390.3 40.0x0.6] on Loop 1  (Divider)
+ONROAD [660.0,-390.3 40.0x0.6] on Loop 1  (Divider)
+ONROAD [720.0,-390.3 10.0x0.6] on Loop 1  (Divider)
+ONROAD [-170.3,-380.0 0.6x4.0] on Loop 1  (Divider)
+ONROAD [-170.3,-190.0 0.6x38.0] on Loop 1  (Divider)
+ONROAD [-170.3,18.0 0.6x42.0] on Loop 1  (Divider)
+ONROAD [739.7,-380.0 0.6x4.0] on Loop 1  (Divider)
+ONROAD [739.7,-356.0 0.6x16.0] on Loop 1  (Divider)
+ONROAD [739.7,-320.0 0.6x15.0] on Loop 1  (Divider)
+ONROAD [739.7,-285.0 0.6x15.0] on Loop 1  (Divider)
+ONROAD [739.7,-250.0 0.6x34.0] on Loop 1  (Divider)
+ONROAD [739.7,-196.0 0.6x26.0] on Loop 1  (Divider)
+ONROAD [739.7,-150.0 0.6x28.0] on Loop 1  (Divider)
+ONROAD [739.7,-102.0 0.6x32.0] on Loop 1  (Divider)
+ONROAD [739.7,-50.0 0.6x27.9] on Loop 1  (Divider)
+ONROAD [739.7,-2.1 0.6x32.1] on Loop 1  (Divider)
+ONROAD [739.7,50.0 0.6x10.0] on Loop 1  (Divider)
+ONROAD [912.0,299.7 53.0x0.6] on Bay Loop  (Divider)
+ONROAD [985.0,299.7 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1070.0,299.7 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1155.0,299.7 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1240.0,299.7 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1325.0,299.7 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1410.0,299.7 60.0x0.6] on Bay Loop  (Divider)
+ONROAD [1490.0,299.7 46.0x0.6] on Bay Loop  (Divider)
+ONROAD [912.0,-380.3 53.0x0.6] on Bay Loop  (Divider)
+ONROAD [985.0,-380.3 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1070.0,-380.3 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1155.0,-380.3 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1260.0,-380.3 45.0x0.6] on Bay Loop  (Divider)
+ONROAD [1325.0,-380.3 65.0x0.6] on Bay Loop  (Divider)
+ONROAD [1410.0,-380.3 60.0x0.6] on Bay Loop  (Divider)
+ONROAD [1490.0,-380.3 46.0x0.6] on Bay Loop  (Divider)
+ONROAD [901.7,-370.0 0.6x65.0] on Bay Loop  (Divider)
+ONROAD [901.7,-285.0 0.6x50.0] on Bay Loop  (Divider)
+ONROAD [901.7,-215.0 0.6x65.0] on Bay Loop  (Divider)
+ONROAD [901.7,-130.0 0.6x70.0] on Bay Loop  (Divider)
+ONROAD [901.7,-40.0 0.6x70.0] on Bay Loop  (Divider)
+ONROAD [901.7,160.0 0.6x60.0] on Bay Loop  (Divider)
+ONROAD [901.7,240.0 0.6x50.0] on Bay Loop  (Divider)
+ONROAD [1545.7,-370.0 0.6x65.0] on Bay Loop  (Divider)
+ONROAD [1545.7,-285.0 0.6x50.0] on Bay Loop  (Divider)
+ONROAD [1545.7,-215.0 0.6x65.0] on Bay Loop  (Divider)
+ONROAD [1545.7,-130.0 0.6x70.0] on Bay Loop  (Divider)
+ONROAD [1545.7,-40.0 0.6x70.0] on Bay Loop  (Divider)
+ONROAD [1545.7,160.0 0.6x60.0] on Bay Loop  (Divider)
+ONROAD [1545.7,240.0 0.6x50.0] on Bay Loop  (Divider)
+ONROAD [299.7,-460.0 0.6x60.0] on Palm Freeway  (Divider)
+ONROAD [259.7,81.0 0.7x1.0] on I-5  (Barrier)
+ONROAD [679.7,81.0 0.7x1.0] on I-5  (Barrier)
+ONROAD [-59.8,178.2 18.9x0.2] on Cedar Lane  (Picket, Arbor post, Pine_1)
+ONROAD [-39.1,178.2 18.9x0.2] on Cedar Lane  (Picket, Pine_1, Pine_2, Arbor post)
+ONROAD [317.0,-614.9 6.0x6.0] on Pier Way  (Fountain, Fountain water)
+Map: 0.5 m per pixel, x from -1700, z from -880 (north is up), slice width 817.5 m
+Gas 0: (59.00, -50.00) Pump & Go
+Gas 1: (-1428.00, 340.00) Pinecrest
+Gas 2: (-1112.00, 328.00) Pinecrest
+Gas 3: (-472.00, -612.00) Palm Shores · Cliffside
+Gas 4: (-88.00, -606.00) Palm Shores · Surf Town
+Gas 5: (-28.00, -354.50) Pump & Go
+Gas 6: (-162.50, 104.00) The Stack
+Gas 7: (-137.50, 368.00) The Stack
+Gas 8: (212.00, -600.00) Palm Shores · Sunset Pier
+Gas 9: (296.00, -354.50) The Flats
+Gas 10: (318.00, -23.60) Maple City
+Gas 11: (160.00, 302.50) The Stack
+Gas 12: (560.00, -354.50) The Flats
+Gas 13: (603.00, 16.00) Auto Row
+Gas 14: (603.00, 322.00) Skyline Downtown
+Gas 15: (898.00, -547.50) Silver Bay coast
+Gas 16: (936.00, -62.50) Cliff Ridge
+Gas 17: (1192.00, -547.50) Silver Bay coast
+Gas 18: (1217.00, -256.00) Silver Bay · Midtown
+Gas 19: (1328.00, -16.00) Silver Bay · Midtown
+Gas 20: (1493.00, 194.00) Silver Bay · The Hills
+Drift test (t, speed m/s, slip deg, drifting):
+  0.0  23.3  0  False
+  0.2  22.1  -6  True
+  0.4  20.9  28  True
+  0.7  19.7  50  True
+  0.8  19.4  70  True
+  1.0  18.7  73  True
+  1.2  18.1  73  True
+  1.4  17.4  73  True
+  1.6  14.3  73  True
+  1.9  13.6  73  True
+  2.0  13.2  72  True
+  2.3  12.4  68  True
+  2.4  12.2  71  True
+  2.7  11.7  70  True
+  2.9  11.3  64  True
+  3.1  11.2  70  True
+Max slip 73, snapped straight: False

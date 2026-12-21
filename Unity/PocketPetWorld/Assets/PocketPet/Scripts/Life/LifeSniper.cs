@@ -480,16 +480,8 @@ namespace PocketPet
                         if (w.Pause <= 0) { w.State = 0; if (Random.value < 0.4f) w.Dir = -w.Dir; w.Body.Play("walk", false, true); }
                         break;
                     case 3:
-                        if (w.Stars != null) w.Stars.transform.Rotate(0, 220 * dt, 0);
-                        if (Time.time - w.DownAt > 1.3f && w.Talk == 0) { w.Talk = 1; w.Body.Freeze("death"); }
-                        if (Time.time - w.DownAt > 14)
-                        {
-                            // Back up, dazed, and off home.
-                            if (w.Stars != null) Destroy(w.Stars);
-                            w.Body.Play("standup", true);
-                            w.State = 4; w.Speed = 0.9f; w.DownAt = Time.time;
-                            w.Dir = w.S < w.Len / 2 ? -1 : 1;
-                        }
+                        // Down for good; the body clears itself away later (Gore.Corpse).
+                        if (Time.time - w.DownAt > 1.3f && w.Talk == 0) { w.Talk = 1; if (!w.Body.Limp) w.Body.Freeze("death"); }
                         break;
                 }
             }
@@ -848,11 +840,14 @@ namespace PocketPet
             var at = p0 + seg * bestT;
             b.P = at;
             float dist = (at - b.From).magnitude;
+            lastShotFrom = b.From; lastShotPower = 2.3f;   // a .308 round: big spray, hard fall
             switch (kind)
             {
                 case 0: KnockWalker(hitW, head, dist, at); break;
                 case 1:
-                    Spark(at, true);
+                    hitF.HitAt = at; hitF.HitDir = seg.normalized; hitF.HitPower = head ? 2.4f : 2f;
+                    Gore.Hit(at, seg.normalized, hitF.Pos.y, 2.3f, head);
+                    Gore.Wound(hitF.Body, at);
                     KnockDown(hitF);
                     sessionHits++; Save.snipeHits++; if (head) Save.snipeHeads++;
                     ShowHit(head ? "HEADSHOT · " + Mathf.RoundToInt(dist) + " m" : "Officer down · " + Mathf.RoundToInt(dist) + " m", Hud.Coral);
@@ -966,17 +961,14 @@ namespace PocketPet
         void KnockWalker(Walker w, bool head, float dist, Vector3 at)
         {
             w.State = 3; w.DownAt = Time.time; w.Talk = 0;
+            var dir = ShotDir(at);
             w.Body.Play("death", true);
-            w.Stars = new GameObject("Stars");
-            w.Stars.transform.SetParent(w.Body.transform, false);
-            w.Stars.transform.localPosition = new Vector3(0, 0.55f, 0);
-            for (int k = 0; k < 4; k++)
-            {
-                float a = k * Mathf.PI / 2;
-                Shapes.Ball(w.Stars.transform, new Vector3(Mathf.Cos(a) * 0.32f, Mathf.Sin(a * 2) * 0.04f, Mathf.Sin(a) * 0.32f), 0.11f, Shapes.Glow(Shapes.Hex("#FFD166")), "Star");
-            }
-            Spark(at, true);
-            Burst(w.Pos + Vector3.up * 0.6f, Hud.Gold);
+            // A rifle round: a burst of blood out the far side, a hard ragdoll fall, a spreading pool.
+            Gore.Hit(at, dir, w.Pos.y, 2.3f, head);
+            Gore.Wound(w.Body, at);
+            Gore.Ragdoll(w.Body, at, dir, head ? 2.2f : 1.9f);
+            Gore.Pool(w.Body, head ? 1.3f : 1.1f);
+            Gore.Corpse(w.Body);
             Sfx("impactGeneric_light_000", 0.6f);
             sessionHits++; Save.snipeHits++;
             if (head) Save.snipeHeads++;
