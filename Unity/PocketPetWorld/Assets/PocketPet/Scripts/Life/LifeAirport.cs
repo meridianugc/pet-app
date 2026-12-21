@@ -547,6 +547,12 @@ namespace PocketPet
             door.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
             var taxi = Make("taxi" + land.Id, "Taxi", land.Taxi, land.Taxi + new Vector3(0, 0, -2.2f), 0, new Vector3(4.6f, 1.6f, 2.2f));
             taxi.Add(new Act { Name = "Take a taxi", Minutes = 0, OnDone = l => l.TaxiMenu(land) });
+            if (land.Id == "italy" && Aurelia.GondolaDock != Vector3.zero)
+            {
+                var gon = Make("gondola", "Gondola", Aurelia.GondolaDock + new Vector3(0, 0, -1.2f), Aurelia.GondolaDock, 180, new Vector3(4, 1.4f, 1.4f));
+                gon.Add(new Act { Name = "Row a gondola · $80", Minutes = 1, Cost = 80, Line = "Una gondola, per favore!", Blocked = s => boating ? "You're already out on the water" : null, OnDone = l => l.StartGondola() });
+            }
+            if (land.Id == "italy") WireItaly(land);
             var rent = Make("rental" + land.Id, "Car rental", land.Rental, land.Rental + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));
             rent.Add(new Act { Name = "Rent a car · $90", Minutes = 1, Cost = 90, Line = "Something small and fast?", Blocked = s => renting ? "You already have a rental" : null, OnDone = l => l.StartRental(land) });
         }
@@ -590,6 +596,38 @@ namespace PocketPet
             Toast("A little " + spec.Name + " for the trip. Drop it at the airport when you fly home.");
         }
 
+        Car gondola;
+
+        void StartGondola()
+        {
+            if (InCar || boating) return;
+            if (gondola == null)
+            {
+                var spec = new Car.Model { Brand = "Laguna", Name = "Gondola", Kit = "built", Price = 80, TopSpeed = 4.5f, Accel = 1.6f, Grip = 1.3f, Paint = "#15161A", Boat = true, Build = BuildGondola };
+                gondola = Car.Spawn(transform, spec, Aurelia.GondolaAt, Aurelia.GondolaYaw);
+                gondola.SetUpSound();
+            }
+            gondola.transform.SetPositionAndRotation(Aurelia.GondolaAt, Quaternion.Euler(0, Aurelia.GondolaYaw, 0));
+            gondola.Stop();
+            boatOld = MyCar;
+            MyCar = gondola;
+            boating = true;
+            gondola.Fuel = 100;
+            EnterCar();
+            Toast("Row along the grand canal and under the bridges. Step off at any quay.");
+        }
+
+        static void BuildGondola(Car c)
+        {
+            var b = c.Body; var black = Shapes.Mat(Shapes.Hex("#15161A"), 0.7f); var gold = Shapes.Mat(Shapes.Hex("#C9A227"), 0.8f); var red = Shapes.Mat(Shapes.Hex("#8E2A2A"), 0.3f);
+            Shapes.RoundedBox(b, new Vector3(0, 0.3f, 0), new Vector3(1.4f, 0.55f, 10.5f), black, "Hull", false, 0.25f);
+            Shapes.RoundedBox(b, new Vector3(0, 0.75f, 5.0f), new Vector3(0.25f, 1.2f, 0.8f), black, "Prow", false, 0.08f);
+            Shapes.Box(b, new Vector3(0, 1.3f, 5.3f), new Vector3(0.5f, 0.4f, 0.08f), gold, "Ferro");
+            Shapes.RoundedBox(b, new Vector3(0, 0.62f, 0.4f), new Vector3(1.1f, 0.3f, 1.8f), red, "Seat", false, 0.1f);
+            Rider(b, new Vector3(0, 1.4f, -4.2f), true, true);
+            c.Length = 10.5f; c.Width = 1.5f;
+        }
+
         void ReturnRental()
         {
             if (!renting) return;
@@ -628,7 +666,16 @@ namespace PocketPet
         void AirportTick()
         {
             if (flying) return;
-            if (Abroad.Here != null) Abroad.Stream(InCar && MyCar != null ? MyCar.transform.position : You.transform.position);
+            var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+            // Came home another way (the vault's car lift or tunnels from a home abroad).
+            if (Abroad.Here != null && !Inside && mePos.z > -5000)
+            {
+                Abroad.Here = null; Save.abroad = ""; vaultReturn = null;
+                if (renting) ReturnRental();
+                Rig.Bounds = Town.CamBounds;
+            }
+            if (Abroad.Here != null) Abroad.Stream(mePos);
+            ItalyTick();
             if (airIn != null && ShopIn == airIn && You.Current == null)
             {
                 float z = You.transform.position.z - airIn.O.z;

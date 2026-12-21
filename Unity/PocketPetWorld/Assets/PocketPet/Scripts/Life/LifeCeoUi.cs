@@ -24,7 +24,7 @@ namespace PocketPet
         {
             Hud.OpenModal("Empire", new Vector2(1300, 700), out var body);
             int worth = 0; foreach (var b in E.owned) worth += Ceo.Def(b.id).Price;
-            var sum = Ui.Label("Sum", body, "You own " + E.owned.Count + " of " + Ceo.Defs.Length + " Silver Bay businesses  ·  yesterday " + Money(E.lastTotal) + "  ·  all-time " + Money(E.total) + "  ·  empire bonus +" + Mathf.RoundToInt((EmpireBonus(Save) - 1) * 100) + "%" + (Save.dealOn && E.lastWashed > 0 ? "  ·  cleaned $" + E.lastWashed.ToString("N0") : ""), 20, Hud.Gold, true, TextAnchor.UpperLeft);
+            var sum = Ui.Label("Sum", body, "You own " + E.owned.Count + " of " + Ceo.Defs.Length + " businesses  ·  yesterday " + Money(E.lastTotal) + "  ·  all-time " + Money(E.total) + "  ·  empire bonus +" + Mathf.RoundToInt((EmpireBonus(Save) - 1) * 100) + "%" + (Save.dealOn && E.lastWashed > 0 ? "  ·  cleaned $" + E.lastWashed.ToString("N0") : ""), 20, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 28));
             var cash = Ui.Label("Cash", body, "Cash $" + Save.money.ToString("N0") + (Save.dealOn ? "  ·  dirty $" + Save.dirty.ToString("N0") + " (sellers take it at +25%)" : "") + "  ·  every 5 businesses you own adds 5% to all of them", 18, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(cash.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -30), new Vector2(1240, 26));
@@ -69,6 +69,7 @@ namespace PocketPet
         {
             if (s == null) return "Silver Bay";
             if (s.Id == "golf") return "the Hills";
+            if (Array.IndexOf(ItalyBiz, s.Id) >= 0) return "Italia";
             return Town.BayDistrict(s.Stand) ?? "Silver Bay";
         }
 
@@ -154,7 +155,7 @@ namespace PocketPet
             }
             if (b.rivalNews != "" && Save.day - b.rivalMove <= 2) { Line(a, "Rival news: " + b.rivalNews, 830, y, 400, 18, Hud.Coral, false, 80); y += 86; }
             if (y == 0) Line(a, d.Boss + ": \"" + BossLine(b.id) + "\"", 830, 0, 400, 20, Color.white, false, 160);
-            Btn(a, "Go there", 830, 470, 195, true, () => { Hud.CloseModal(); var s = Town.Site(b.id); if (s != null) SetWaypoint(s.Stand, d.Name); });
+            Btn(a, "Go there", 830, 470, 195, true, () => { Hud.CloseModal(); GoToSite(b.id); });
             Btn(a, "Empire app", 1035, 470, 195, true, () => OpenEmpire());
         }
 

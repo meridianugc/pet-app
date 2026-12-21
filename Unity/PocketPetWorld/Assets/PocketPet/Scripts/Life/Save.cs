@@ -20,6 +20,8 @@ namespace PocketPet
         public long ticketDep = -1;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
+        public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
+        public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public bool created;
         public string name = "Alex";
         public string body = "Casual2_Female";
@@ -216,6 +218,8 @@ namespace PocketPet
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
+                        if (s.italyHomes == null || s.italyHomes.Length < 6) s.italyHomes = new int[6];
+                        if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
                         s.empire.Fix();

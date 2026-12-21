@@ -302,5 +302,58 @@ namespace PocketPet
                 }
             return Done(t, px);
         }, 1, 0.08f);
+
+        /// One bay of a Venetian palazzo: brick-red, pink or ochre plaster with a white stone
+        /// frame around a tall pointed (Gothic) window, a little balcony ledge under it.
+        /// 128 x 160 px = 3 m by one 3.5 m storey.
+        public static Material VeniceBay(string wall, int variant) => Look.Tex("vebay" + wall + variant, () =>
+        {
+            const int W = 128, H = 160; var t = New(W, H); var px = new Color32[W * H];
+            var wc = Shapes.Hex(wall); var frame = Shapes.Hex("#EDE8DE"); var glass = Shapes.Hex("#2A3038"); var shut = Shapes.Hex(variant == 1 ? "#3E5E3A" : "#5C4632");
+            float cx = W / 2f, hw = 21, spring = 100, y0 = 30;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float n = 0.86f + N(x * 0.08f, y * 0.08f) * 0.16f + N(x * 0.45f, y * 0.45f) * 0.05f;
+                    // Patches where the plaster fell off and the brick shows.
+                    float patch = N(x * 0.04f + 7, y * 0.05f + variant * 3);
+                    Color c = patch > 0.72f ? Mul(Shapes.Hex("#9A4A36"), 0.85f + ((x / 6 + y / 3) % 2) * 0.1f) : Mul(wc, n);
+                    float dx = Mathf.Abs(x - cx);
+                    // Pointed arch: two circles meeting at the top.
+                    float r = hw * 1.6f;
+                    bool arch = y >= spring && ((x - (cx + hw - r)) * (x - (cx + hw - r)) + (y - spring) * (y - spring) < r * r) && ((x - (cx - hw + r)) * (x - (cx - hw + r)) + (y - spring) * (y - spring) < r * r);
+                    bool win = (y >= y0 && y < spring && dx < hw) || arch;
+                    float rr = r + 5;
+                    bool archF = y >= spring && ((x - (cx + hw - r)) * (x - (cx + hw - r)) + (y - spring) * (y - spring) < rr * rr) && ((x - (cx - hw + r)) * (x - (cx - hw + r)) + (y - spring) * (y - spring) < rr * rr);
+                    bool fr = !win && ((y >= y0 - 4 && y < spring && dx < hw + 5) || archF);
+                    if (fr) c = Mul(frame, 0.95f + N(x * 0.3f, y * 0.3f) * 0.06f);
+                    if (win) c = variant == 2 && x < cx ? Mul(shut, ((y % 5) < 2) ? 0.75f : 1f) : Color.Lerp(glass, Shapes.Hex("#5E7286"), Mathf.Clamp01(1 - Mathf.Abs((x - cx) - (y - y0) * 0.3f) / 16f) * 0.5f);
+                    if (y >= y0 - 10 && y < y0 - 4 && dx < hw + 10) c = Mul(frame, 0.85f);      // ledge
+                    if (y < 3) c = Mul(frame, 0.8f);
+                    px[y * W + x] = c;
+                }
+            return Done(t, px);
+        }, 1, 0.08f);
+
+        /// The doge's palace style wall: pale pink and white stone laid in a diamond pattern,
+        /// with a few big pointed windows. 128 x 128 px = 6 m square.
+        public static Material Diamond() => Look.Tex("diamond", () =>
+        {
+            const int S = 128; var t = New(S, S); var px = new Color32[S * S];
+            var pink = Shapes.Hex("#E7C3B5"); var white = Shapes.Hex("#F1ECE4"); var glass = Shapes.Hex("#2C3138");
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    int u = (x + y) / 8, v = (x - y + S) / 8;
+                    Color c = ((u + v) % 2 == 0) ? pink : white;
+                    c = Mul(c, 0.9f + N(x * 0.1f, y * 0.1f) * 0.12f);
+                    float dx = Mathf.Abs(x - 64);
+                    bool win = (y > 34 && y < 84 && dx < 13) || (y >= 84 && y < 100 && dx < 13 - (y - 84) * 0.8f);
+                    if (win) c = glass;
+                    else if ((y > 30 && y < 88 && dx < 17) || (y >= 84 && y < 104 && dx < 17 - (y - 84) * 0.8f)) c = Mul(white, 0.96f);
+                    px[y * S + x] = c;
+                }
+            return Done(t, px);
+        }, 1, 0.1f);
     }
 }

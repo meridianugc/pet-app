@@ -252,6 +252,7 @@ namespace PocketPet
         /// Ground height for cars: dunes and decks.
         public static float GroundY(float x, float z, float fromY)
         {
+            if (z < -5000) return Abroad.H(x, z);
             float g = x < Mtn.East ? Mtn.H(x, z) : Dunes.H(x, z);
             if (I != null && I.Spans.Count > 0) g = Mathf.Max(g, I.DeckY(x, z, fromY));
             return g;

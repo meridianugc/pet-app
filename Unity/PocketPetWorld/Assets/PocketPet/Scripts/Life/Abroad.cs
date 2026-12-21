@@ -23,6 +23,9 @@ namespace PocketPet
             public Vector3 Taxi, Rental;        // the taxi rank and the car rental desk outside arrivals
             public float Hours;                 // flight time from Maple International
             public readonly List<(string name, Vector3 at, float yaw)> Spots = new List<(string, Vector3, float)>();   // taxi destinations
+            public System.Func<float, float, float> Height;   // ground height at a local point (hills, cliffs), null = flat
+            public readonly List<Rect> Dry = new List<Rect>();      // islands and causeways inside the water
+            public readonly List<Rect> Canals = new List<Rect>();   // water inside the islands
             public Vector3 RunwayA, RunwayB;    // touchdown end and far end of the runway (world)
             public readonly List<(Rect r, string name)> Districts = new List<(Rect, string)>();
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
@@ -70,7 +73,13 @@ namespace PocketPet
                 return false;
             }
 
-            public bool OnWater(Vector2 q) { foreach (var w in Water) if (w.Contains(q)) return true; return false; }
+            public bool OnWater(Vector2 q)
+            {
+                foreach (var c in Canals) if (c.Contains(q)) return true;
+                foreach (var d in Dry) if (d.Contains(q)) return false;
+                foreach (var w in Water) if (w.Contains(q)) return true;
+                return false;
+            }
             public bool OnRoad(Vector2 q) { foreach (var r in Roads) if (r.Contains(q)) return true; return false; }
 
             public string DistrictAt(Vector3 p)
@@ -104,7 +113,7 @@ namespace PocketPet
             });
             Lands.Add(new Land
             {
-                Id = "sweden", Name = "Sverige", Airport = "Norrhamn Arlanda Airport", Code = "NRH", Language = "Swedish",
+                Id = "sweden", Name = "Sverige", Airport = "Norrhamn Airport", Code = "NRH", Language = "Swedish",
                 Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
                 Origin = new Vector2(0, -21000), Area = Rect.MinMaxRect(-3000, -22500, 3000, -19500),
             });
@@ -133,6 +142,16 @@ namespace PocketPet
             if (boat) return !l.OnWater(q);
             return l.Hit(q) || l.OnWater(q);
         }
+
+        /// Ground height abroad (only asked for points far south of home).
+        public static float H(float x, float z)
+        {
+            if (z > -5000) return 0;
+            var l = At(new Vector2(x, z));
+            return l == null || l.Height == null ? 0 : l.Height(x - l.Origin.x, z - l.Origin.y);
+        }
+
+        public static bool Hilly(Vector3 p) => p.z < -5000 && H(p.x, p.z) != 0;
 
         public static string District(Vector3 p) { var l = At(p); return l == null ? null : l.DistrictAt(p); }
 

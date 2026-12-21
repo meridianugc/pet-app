@@ -355,7 +355,9 @@ namespace PocketPet
         IEnumerator StairsUp()
         {
             yield return Curtain(1, 0.35f);
-            ExitVault(Home.GaragePanelStand);
+            bool abroad = vaultReturn != null;
+            ExitVault(VaultExit());
+            if (abroad) { Abroad.Stream(You.transform.position, true); Rig.Bounds = Town.CamBounds; }
             yield return Curtain(0, 0.35f);
         }
 
