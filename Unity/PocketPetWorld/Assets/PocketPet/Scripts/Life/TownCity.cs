@@ -269,6 +269,11 @@ namespace PocketPet
                 Roofs.Add((new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z), bounds.max.y));
                 var (name, color) = CitySigns[(k + i) % CitySigns.Length];
                 Sign(at + front * 5.15f + Vector3.up * 3.6f, Quaternion.LookRotation(front).eulerAngles.y, name, color, 6.2f, 1.0f, parent);
+                // A canvas awning over the shop window, in the shop's color with a cream stripe.
+                var aw = Shapes.Mat(Shapes.Hex(color), 0.15f);
+                var awning = Shapes.Box(parent, at + front * 5.85f + Vector3.up * 2.85f, V(8.2f, 0.08f, 1.4f), aw, "Awning");
+                awning.transform.rotation = Quaternion.Euler(north ? 14 : -14, 0, 0);
+                Shapes.Box(parent, at + front * 6.55f + Vector3.up * 2.55f, V(8.2f, 0.3f, 0.04f), Shapes.Mat(Shapes.Hex("#F1E9D8"), 0.15f), "Awning valance");
             }
         }
 
@@ -320,6 +325,8 @@ namespace PocketPet
         /// Shows close blocks in full and far ones as simple shapes.
         public void CityLod(Vector3 cam)
         {
+            StreetLod(cam);
+            CrowdTick(cam);
             foreach (var b in CityBlocks)
             {
                 float d = (new Vector2(b.Center.x - cam.x, b.Center.z - cam.z)).magnitude;

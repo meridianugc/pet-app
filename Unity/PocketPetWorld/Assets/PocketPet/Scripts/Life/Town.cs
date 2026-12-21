@@ -153,6 +153,7 @@ namespace PocketPet
             Pinecrest();
             Airport();
             Lamps();
+            StreetLife();
         }
 
         void DrawRoad(Road r)
