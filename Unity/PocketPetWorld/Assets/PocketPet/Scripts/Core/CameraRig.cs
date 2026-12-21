@@ -251,8 +251,17 @@ namespace PocketPet
                 if (position.y < floor) position.y = floor;
             }
             if (Bounds.width > 200 && FollowTarget != null && Town.I != null) position = OutOfTowers(focusSmooth, position);
-            Cam.transform.position = position;
+            Cam.transform.position = AboveMountain(position);
             Cam.transform.rotation = rotation;
+        }
+
+        /// Up in the mountains, never let the camera sink into a hillside.
+        static Vector3 AboveMountain(Vector3 p)
+        {
+            if (p.x >= Mtn.East || !Mtn.In(p.x, p.z)) return p;
+            float floor = Mtn.Grid(p.x, p.z) + 1.2f;
+            if (p.y < floor) p.y = floor;
+            return p;
         }
 
         /// On foot outside: if the camera would end up inside a tall building (a tower downtown),
@@ -357,7 +366,7 @@ namespace PocketPet
             Cam.nearClipPlane = 0.08f;
             if (Cam.fieldOfView != 55) Cam.fieldOfView = snap ? 55 : Mathf.MoveTowards(Cam.fieldOfView, 55, dt * 40);
             shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * 16));
-            Cam.transform.position = shoulderPos;
+            Cam.transform.position = AboveMountain(shoulderPos);
             Cam.transform.rotation = Quaternion.LookRotation(look + rotation * Vector3.forward * 4f - shoulderPos);
             Focus = focusSmooth = me.position;
         }
@@ -398,7 +407,7 @@ namespace PocketPet
             lookSmooth = snap ? ahead : Vector3.Lerp(lookSmooth, ahead, 1 - Mathf.Exp(-dt * 6));
             Cam.nearClipPlane = 0.2f;
             Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(58 + sp * 0.4f, 58, 72), snap ? 1 : dt * 2);
-            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10));
+            Cam.transform.position = AboveMountain(snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10)));
             Cam.transform.rotation = Quaternion.LookRotation(lookSmooth - Cam.transform.position);
             Focus = focusSmooth = Walker.position;
         }
@@ -489,7 +498,7 @@ namespace PocketPet
             }
             focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
             Focus = pet;
-            Cam.transform.position = snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-Time.deltaTime * 14));
+            Cam.transform.position = AboveMountain(snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-Time.deltaTime * 14)));
             Cam.transform.rotation = rotation;
         }
     }
