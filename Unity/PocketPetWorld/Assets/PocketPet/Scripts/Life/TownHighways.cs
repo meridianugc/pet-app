@@ -239,9 +239,11 @@ namespace PocketPet
             }
             // The south side is the ocean: no wall there.
             z0 = SandEdge;
-            Side(V(x0, 0, z1), V(x1, 0, z1));
-            Side(V(x0, 0, z0), V(x0, 0, z1));
+            // West of the city the mountains are the edge: no wall, just a line you can't cross.
+            Side(V(Mtn.East, 0, z1), V(x1, 0, z1));
             Side(V(x1, 0, z0), V(x1, 0, z1));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 2, World.yMax - 0.6f, Mtn.East, World.yMax + 2));
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);
@@ -258,20 +260,18 @@ namespace PocketPet
                 var b = Shapes.Ball(root, V(x, -ry * 0.25f, z), 1, greens[rng.Next(greens.Length)], "Far hill");
                 b.transform.localScale = V(rx * 2, ry * 2, rz * 2);
             }
-            for (float x = World.xMin - 20; x < World.xMax + 20; x += 38)
+            for (float x = Mtn.East + 20; x < World.xMax + 20; x += 38)
             {
                 Hump(x, World.yMax + 48 + (float)rng.NextDouble() * 30);
             }
-            for (float z = SandEdge + 20; z < World.yMax; z += 38)
-                Hump(World.xMin - 48 - (float)rng.NextDouble() * 30, z);
+
             // Trees in a band just outside the wall.
-            for (float x = World.xMin + 10; x < World.xMax - 10; x += 17)
+            for (float x = Mtn.East + 10; x < World.xMax - 10; x += 17)
             {
                 Tree(V(x + (float)rng.NextDouble() * 6, 0, World.yMax + 9 + (float)rng.NextDouble() * 8), 3.2f, 7f);
             }
             for (float z = SandEdge + 10; z < World.yMax - 10; z += 17)
             {
-                Tree(V(World.xMin - 9 - (float)rng.NextDouble() * 8, 0, z + (float)rng.NextDouble() * 6), 3.2f, 7f);
                 Tree(V(World.xMax + 8 + (float)rng.NextDouble() * 6, 0, z + (float)rng.NextDouble() * 6), 3.2f, 7f);
             }
         }
