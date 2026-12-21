@@ -85,7 +85,8 @@ namespace PocketPet
                 int i = V.Count;
                 V.Add(a); V.Add(b); V.Add(c); V.Add(d);
                 foreach (var p in new[] { a, b, c, d }) U.Add(new Vector2(p.x, p.z) / 2f);
-                var n = Vector3.Cross(b - a, d - a).normalized;
+                // Across the diagonals, so a quad folded into a triangle still gets a normal.
+                var n = Vector3.Cross(c - a, d - b).normalized;
                 if (n.y < 0 && Mathf.Abs(n.y) > 0.5f) n = -n;
                 for (int k = 0; k < 4; k++) N.Add(n);
                 // Wind so the face points along n.
