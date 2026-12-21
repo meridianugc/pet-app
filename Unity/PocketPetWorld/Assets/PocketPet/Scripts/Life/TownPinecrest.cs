@@ -175,6 +175,7 @@ namespace PocketPet
             PassSigns();
             CrystalLake();
             PineTown();
+            PinecrestMountain();
             Forest();
             // The map: snow country, the valley and the lake.
             Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#DCE3EA"), 1));
@@ -209,6 +210,10 @@ namespace PocketPet
                     c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
                     // Wind-scoured rock bands up high.
                     if (h > 70) c = Color.Lerp(c, rock, 0.35f * Mathf.Clamp01((Mathf.PerlinNoise(x / 25f, z / 25f) - 0.55f) * 4) * Mathf.Clamp01(s * 2));
+                    // The groomed runs: bright corduroy, and the packed sled trail.
+                    if (x < -1440 && x > -1720 && z > 160 && z < 470 && Mtn.Groomed(x, z, 1.5f))
+                        c = new Color(0.955f + n * 0.4f, 0.965f + n * 0.4f, 0.985f) * (0.975f + 0.025f * Mathf.Sin((x + z * 0.3f) * 3.1f));
+                    else if (Mtn.OnSled(x, z, 0.8f)) c = new Color(0.86f + n, 0.87f + n, 0.89f + n);
                     // Grass where the foothills run down to the coast.
                     c = Color.Lerp(c, new Color(0.43f + n, 0.6f + n, 0.36f), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-560, -640, z)));
                     px[j * W + i] = c;
@@ -817,6 +822,7 @@ namespace PocketPet
                             var vin = Mtn.Valley; vin.xMin += 30; vin.yMin += 30; vin.xMax -= 30; vin.yMax -= 30;
                             if (vin.Contains(v2)) continue;
                             if (Mtn.InLake(px, pz, 14)) continue;
+                            if (MountainClear(px, pz)) continue;
                             if (Mtn.OnPath(px, pz, 7) != null || NearPad(v2)) continue;
                             if (Mtn.Valley.Contains(v2) && OnRoad(v2.x, v2.y, 6)) continue;
                             float th = 7 + (float)rng.NextDouble() * 8, r = th * (0.28f + (float)rng.NextDouble() * 0.06f);

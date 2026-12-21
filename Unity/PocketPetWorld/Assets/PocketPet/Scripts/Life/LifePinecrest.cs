@@ -63,6 +63,7 @@ namespace PocketPet
                 new Act { Name = "Buy hot cocoa · $4", Minutes = 5, Cost = 4, Main = Need.Fun, Gain = 120, Also = new[] { (Need.Hunger, 40f) }, Prop = "mug", Line = "Warms you right up." },
                 new Act { Name = "Buy trail mix · $6", Minutes = 5, Cost = 6, Main = Need.Hunger, Gain = 240, Line = "Mostly the chocolate bits." },
                 new Act { Name = "Browse the shelves", Minutes = 20, Main = Need.Fun, Gain = 45, Line = "They sell everything here. Even snowshoes." });
+            SetUpPinecrestSki();
         }
 
         void Spot(string id, string title, Vector3 stand, float face, params Act[] acts)
@@ -149,6 +150,7 @@ namespace PocketPet
                     Toast("Welcome to Pinecrest! Pie at the Pine Cone Diner, cocoa at the general store, and the lake's just south of Main Street.");
             }
             PlowTick(dt);
+            PinecrestSkiTick(dt);
         }
 
         void PlowTick(float dt)

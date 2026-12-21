@@ -140,6 +140,7 @@ namespace PocketPet
             riding = false;
             int i = rentals.IndexOf(car);
             if (i >= 0) PlaceRentalThing(i);
+            SledEnded(car);
             PlaceCarThing();
         }
 

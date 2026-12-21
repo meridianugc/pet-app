@@ -8,7 +8,7 @@ namespace PocketPet
     /// the Stack Parkway line at about 6%, switches back up the face, crosses the summit
     /// through a snow shed at about 42 m and drops down into the valley where the town sits
     /// beside Crystal Lake. The Old Logging Road is the dirt back way from the dunes.
-    public static class Mtn
+    public static partial class Mtn
     {
         public const float East = -490, West = -1700, North = 500, South = -694;
         /// The whole height field, including the backdrop peaks past the world's edge.
@@ -52,6 +52,7 @@ namespace PocketPet
             // Flat pull-outs: the hairpin lookout and the Pinecrest Overlook near the top.
             Pads.Add((Rect.MinMaxRect(-650, 196, -610, 223), RoadY(-640, 222)));
             Pads.Add((Rect.MinMaxRect(-952, 330, -927, 385), RoadY(-926, 357)));
+            AddRuns();
         }
 
         static void Add(string name, float half, bool dirt, params (float x, float z, float h)[] pts)
@@ -163,13 +164,13 @@ namespace PocketPet
             h += 120 * Mathf.Clamp01(back) * (0.6f + 0.7f * n2);
             // The ridge the pass climbs over.
             h += 24 * Mathf.Exp(-Sq((x + 830) / 170f));
-            return env * h;
+            return Ski(x, z, env * h);
         }
 
         /// The ground with the roads and pull-outs cut in and the lake dug out.
         static float Raw(float x, float z)
         {
-            float peaks = Peaks(x, z);
+            float peaks = Bench(x, z, Peaks(x, z));
             float best = float.MaxValue, bh = 0;
             foreach (var p in Paths)
             {
@@ -203,6 +204,8 @@ namespace PocketPet
                 for (int j = 0; j < nz; j++)
                     grid[i * nz + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
         }
+
+        public static float SkiTop => Top;
 
         public static bool In(float x, float z) => x < East && x > Field.xMin && z > Field.yMin && z < Field.yMax;
 
@@ -247,6 +250,7 @@ namespace PocketPet
             var on = OnPath(p.x, p.z, 6);
             if (on != null) return on.Name;
             if (InLake(p.x, p.z, 10)) return "Crystal Lake";
+            if (p.x < -1446 && p.x > -1720 && p.z > 160 && p.z < 470) return "Summit Ski Resort";
             if (Valley.Contains(new Vector2(p.x, p.z)))
             {
                 if (p.z > 285 && p.z < 315) return "Main Street, Pinecrest";
