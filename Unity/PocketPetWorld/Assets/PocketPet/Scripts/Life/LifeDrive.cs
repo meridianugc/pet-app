@@ -257,7 +257,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut || boating) return;
+            if (MyCar == null || riding || superOut || boating || renting) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;

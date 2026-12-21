@@ -48,7 +48,7 @@ namespace PocketPet
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
         public Rect GasZone, Lot, World = new Rect(-1700, -880, 3270, 1380 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge
         /// Where the camera may roam outdoors.
-        public Rect CamBounds => new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
+        public Rect CamBounds => Abroad.Here != null ? Abroad.Here.Area : new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
         public Vector3 DealerExit = new Vector3(121, 0, -24.2f);   // open strip at the lot's north end, clear of the stalls
         public float DealerExitYaw = 270;                             // nose toward Auto Row

@@ -1,0 +1,148 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Screenshot tour of Maple International, a flight and Aurelia (shots 620-649).
+    public partial class Life
+    {
+        IEnumerator AirShots(Func<string, float, IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            SetSpeed(1);
+            Save.minute = 13 * 60;
+            Save.money = Mathf.Max(Save.money, 20000);
+            float farWas = Rig.Cam.farClipPlane, fogA = RenderSettings.fogStartDistance, fogB = RenderSettings.fogEndDistance;
+            void Far(float far, float f0, float f1) { Rig.Cam.farClipPlane = far; RenderSettings.fogStartDistance = f0; RenderSettings.fogEndDistance = f1; }
+            void Wide() => Rig.Bounds = new Rect(-30000, -30000, 60000, 60000);
+
+            // Maple International from the air and at the curb.
+            Wide();
+            Far(2200, 900, 2000);
+            You.Place(Town.TerminalStand + new Vector3(0, 0, -6), 0);
+            Cam(new Vector3(300, 0, 900), 200, 34, 620);
+            yield return snap("620-airport-aerial", 4f);
+            Cam(new Vector3(300, 0, 1000), 160, 22, 260);
+            yield return snap("621-runway-and-gates", 3f);
+            Far(farWas, fogA, fogB);
+            Cam(Town.TerminalDoor + new Vector3(0, 4, -10), 20, 14, 46);
+            yield return snap("622-terminal-curb", 3f);
+
+            // Inside: check-in, the ticket screen, security, the gates.
+            EnterTerminal(airHome, airHome.Entry, 0);
+            Cam(airHome.O + new Vector3(36, 0, 9), 0, 38, 30);
+            yield return snap("623-check-in-hall", 3f);
+            TicketMenu();
+            yield return snap("624-buy-a-ticket", 1.5f);
+            Hud.CloseModal();
+            PickFare("italy");
+            yield return snap("625-pick-a-seat", 1.2f);
+            Hud.CloseModal();
+            BuyTicket("italy", 1);
+            CheckInNow();
+            Cam(airHome.O + new Vector3(36, 0, Workplace.AirSecZ), 0, 40, 22);
+            yield return snap("626-security", 2.5f);
+            Save.cleared = true;
+            You.Place(airHome.AirsideIn, 0);
+            Cam(airHome.O + new Vector3(36, 0, 36), 0, 30, 28);
+            yield return snap("627-airside-shops", 2.5f);
+            You.Place(airHome.GateDoor(Save.ticketGate) + new Vector3(0, 0, -3), 0);
+            Cam(airHome.GateDoor(Save.ticketGate) + new Vector3(0, 1, -2), 0, 14, 12);
+            yield return snap("628-gate-and-jet", 2.5f);
+
+            // On board, then the flight.
+            Board();
+            Cam(cabin.CabinIn + new Vector3(0, 0, -6), 180, 48, 9);
+            yield return snap("629-cabin-aisle", 2.5f);
+            StartCoroutine(Flight());
+            yield return snap("630-takeoff-roll", 4.5f);
+            yield return snap("631-climb-out", 5.5f);
+            float wait = 0;
+            while ((clouds == null || !clouds.gameObject.activeSelf) && wait < 60) { wait += Time.unscaledDeltaTime; yield return null; }
+            yield return snap("632-in-flight-menu", 3.5f);
+            Hud.CloseModal();
+            yield return snap("633-over-the-clouds", 1.5f);
+            skipFlight = true;
+            var italy = Abroad.Italy;
+            wait = 0;
+            while (Abroad.Here != italy && wait < 240) { wait += Time.unscaledDeltaTime; yield return null; }
+            yield return snap("634-landing-aurelia", 7f);
+            wait = 0;
+            while (flying && wait < 60) { wait += Time.unscaledDeltaTime; yield return null; }
+            var w = TerminalFor("italy");
+            Cam(You.transform.position + new Vector3(0, 0, -4), 0, 24, 18);
+            yield return snap("635-arrived-at-the-gate", 2.5f);
+            Cam(w.O + new Vector3(56, 0, Workplace.AirSecZ + 2), 180, 40, 22);
+            yield return snap("636-passport-control", 2f);
+            PassportDone(w, "italy");
+            Cam(w.O + new Vector3(60, 0, 8), 0, 40, 20);
+            yield return snap("637-baggage-claim", 2f);
+            LeaveTerminal();
+            Cam(italy.DoorStand + new Vector3(0, 2, 8), 180, 16, 30);
+            yield return snap("638-aurelia-airport-curb", 4f);
+
+            // Aurelia: everything switched on for the camera.
+            void ShowAll() { foreach (var t in italy.Tiles.Values) t.gameObject.SetActive(true); }
+            void Go(float x, float z, float yaw) { You.ResetAll(); You.Place(italy.W(x, z), yaw); ShowAll(); }
+            Go(-150, 130, 180);
+            Far(2600, 1200, 2500);
+            Cam(italy.W(-150, 0, 150), 200, 32, 700);
+            yield return snap("639-aurelia-aerial", 6f);
+            Cam(italy.W(-500, 0, 300), 150, 30, 190);
+            yield return snap("640-the-arena", 4f);
+            Far(900, 350, 850);
+            Go(-500, 280, 180);
+            Cam(italy.W(-500, 2, 285), 0, 18, 46);
+            yield return snap("641-inside-the-arena", 4f);
+            Cam(italy.W(-500, 2, 100), 120, 20, 110);
+            yield return snap("642-foro-ruins", 3f);
+            Go(-150, 128, 180);
+            Cam(italy.W(-150, 2, 120), 180, 12, 48);
+            yield return snap("643-la-rotonda", 3f);
+            Go(-50, -210, 180);
+            Cam(italy.W(-50, 2, -230), 190, 16, 70);
+            yield return snap("644-piazza-lunga", 3f);
+            Go(-250, 412, 0);
+            Cam(italy.W(-250, 3, 440), 0, 12, 40);
+            yield return snap("645-fontana-dei-sogni", 3f);
+            Go(-50, 498, 0);
+            Cam(italy.W(-50, 6, 560), 0, 14, 90);
+            yield return snap("646-the-scalinata", 3f);
+            Go(650, 120, 0);
+            Far(1600, 600, 1500);
+            Cam(italy.W(650, 10, 300), 0, 20, 260);
+            yield return snap("647-san-aurelio", 4f);
+            Go(400, 196, 0);
+            Cam(italy.W(400, 2, 160), 20, 22, 140);
+            yield return snap("648-fiume-aureo-bridges", 3f);
+            Far(farWas, fogA, fogB);
+            Go(-650, -50, 90);
+            Cam(italy.W(-645, 2, -50), 70, 8, 16);
+            yield return snap("649-old-town-street", 3f);
+            Go(180, 796, 0);
+            Cam(italy.W(200, 2, 900), 10, 26, 120);
+            yield return snap("650-villa-borghi", 3f);
+            Go(900, -596, 180);
+            Cam(italy.W(900, 2, -580), 180, 18, 90);
+            yield return snap("651-stazione-centrale", 3f);
+
+            // A spin in the rental.
+            Go(-2150, -1011, 0);
+            StartRental(italy);
+            if (InCar)
+            {
+                MyCar.transform.SetPositionAndRotation(italy.W(-800, 0, -600), Quaternion.Euler(0, 90, 0));
+                Rig.Snap();
+                Dash.ShotGas = 0.7f; Dash.ShotSteer = 0;
+                yield return snap("652-driving-in-aurelia", 3f);
+                Dash.ShotGas = 0; MyCar.Stop(); Dash.ShotGas = -1;
+                ExitCar();
+            }
+            Far(farWas, fogA, fogB);
+        }
+    }
+}

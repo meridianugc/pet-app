@@ -1,0 +1,679 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// Flying. Buy a ticket in the Travel app or at the desks, check in, go through security
+    /// (with a stash in your bag that's a gamble), find your gate, board, walk down the aisle
+    /// to your own seat and sit. Then the flight plays out: the takeoff roll on the real
+    /// runway, the climb, the cruise over a sea of clouds (sleep, eat, a movie), and the
+    /// landing on the runway abroad. The country builds itself while you're in the air. You
+    /// step off at the gate, show your passport, grab your bag and walk out into the city.
+    /// The way home is the same in reverse. Mochi stays home with the neighbor.
+    public partial class Life
+    {
+        public static readonly int[] Fares = { 640, 2200, 5800 };
+        static readonly string[] FareNames = { "Economy", "Business", "First" };
+        public const bool SwedenOpen = false;   // Norrhamn opens in its own build
+
+        Workplace airHome, cabin;
+        readonly Dictionary<string, Workplace> airAbroad = new Dictionary<string, Workplace>();
+        Workplace airIn;              // the terminal you're standing in
+        bool flying, boarded, arriving, renting, skipFlight;
+        Car rentHome, rental;
+        Jet showJet; float showJetClock = 20, showJetT;
+        RectTransform flightUi; Text flightInfo;
+        Transform clouds;
+
+        Abroad.Land LandOf(string id) => string.IsNullOrEmpty(id) ? null : Abroad.Lands.Find(l => l.Id == id);
+        string AirportName(string id) => string.IsNullOrEmpty(id) ? "Maple International" : LandOf(id).Airport;
+        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : "Maple City";
+        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" ? "Sverige" : "home";
+
+        static float FlightHours(string a, string b)
+        {
+            if (a == b) return 0;
+            bool hasHome = a == "" || b == "";
+            if (hasHome) return (a == "italy" || b == "italy") ? 9 + 40 / 60f : 9 + 10 / 60f;
+            return 2 + 50 / 60f;
+        }
+
+        static string HoursText(float h) { int m = Mathf.RoundToInt(h * 60); return (m / 60) + "h " + (m % 60).ToString("00") + "m"; }
+        static int Fare(string a, string b, int cls) => (a != "" && b != "") ? Fares[cls] / 3 : Fares[cls];
+
+        string MySeat
+        {
+            get
+            {
+                int f = Save.ticketFlight;
+                if (Save.ticketClass == 2) return "2C";
+                if (Save.ticketClass == 1) return "3D";
+                return (8 + f % 16) + (f % 2 == 0 ? "C" : "D");
+            }
+        }
+
+        string FlightCode => (Save.ticketFrom == "" ? "MA" : Save.ticketFrom == "italy" ? "AU" : "NV") + " " + Save.ticketFlight;
+
+        // ---------- Setting up ----------
+
+        void SetUpAirport()
+        {
+            Workplace.NextAir = null;
+            airHome = Workplace.Build(transform, "airport", new Vector3(4200, 0, 30));
+            WireTerminal(airHome, "");
+            cabin = Workplace.Build(transform, "cabin", new Vector3(4500, 0, 30));
+            WireCabin();
+
+            var door = new GameObject("Terminal door");
+            door.transform.SetParent(Town.transform, false);
+            door.transform.position = Town.TerminalDoor;
+            var t = door.AddComponent<Thing>();
+            t.Id = "terminaldoor"; t.Title = "Maple International";
+            t.Stand = Town.TerminalStand; t.Face = 0;
+            var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.4f, 0.3f); box.size = new Vector3(6, 2.8f, 0.8f);
+            t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterTerminal(airHome, airHome.Entry, 0) });
+            t.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+
+            if (!string.IsNullOrEmpty(Save.abroad)) StartCoroutine(ResumeAbroad());
+        }
+
+        Workplace.AirStyle StyleFor(string id)
+        {
+            if (id == "italy") return new Workplace.AirStyle
+            {
+                Name = "AURELIA INTERNATIONAL", Code = "AUR", Floor = "#E3D8C6", Accent = "#0F6E66", Accent2 = "#C9A227", Wall = "#EFE7DA",
+                Departures = "PARTENZE", Arrivals = "ARRIVI", Gates = "GATE", Security = "CONTROLLI", Passport = "CONTROLLO PASSAPORTI", Baggage = "RITIRO BAGAGLI", Exit = "USCITA",
+                Coffee = "Caffè Aurelio", Food = "Trattoria del Volo", Bar = "Bar Spritz", Duty = "Duty Free", Lounge = "Sala Doria",
+                OutsideA = Jet.AureliaAir, OutsideB = Jet.MapleAir,
+            };
+            return new Workplace.AirStyle
+            {
+                Name = "NORRHAMN ARLANDA", Code = "NRH", Floor = "#DCDFE0", Accent = "#1D3F8A", Accent2 = "#F2C230", Wall = "#F1F2F0",
+                Departures = "AVGÅNGAR", Arrivals = "ANKOMSTER", Gates = "GATE", Security = "SÄKERHET", Passport = "PASSKONTROLL", Baggage = "BAGAGEBAND", Exit = "UTGÅNG",
+                Coffee = "Fika Bar", Food = "Smörgås Kök", Bar = "Skål Bar", Duty = "Tax Free", Lounge = "Norrsken Lounge",
+                OutsideA = Jet.Nordvind, OutsideB = Jet.MapleAir,
+            };
+        }
+
+        Workplace TerminalFor(string id)
+        {
+            if (id == "") return airHome;
+            if (airAbroad.TryGetValue(id, out var w)) return w;
+            Workplace.NextAir = StyleFor(id);
+            int i = Abroad.Lands.FindIndex(l => l.Id == id);
+            w = Workplace.Build(transform, "airport", new Vector3(4300 + i * 100, 0, 30));
+            Workplace.NextAir = null;
+            WireTerminal(w, id);
+            airAbroad[id] = w;
+            return w;
+        }
+
+        void WireTerminal(Workplace w, string where)
+        {
+            w.AirExit.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
+            w.ArriveDoor.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
+            foreach (var desk in new[] { w.Kiosk, w.CheckIn })
+            {
+                desk.Add(new Act { Name = "Check in", Minutes = 2, Line = desk == w.Kiosk ? null : "Here's my passport.",
+                    Blocked = s => s.ticketTo == "" ? "Buy a ticket first" : s.ticketFrom != s.abroad ? "That ticket leaves from " + AirportName(s.ticketFrom) : s.checkedIn ? "You're checked in. Gate A" + (s.ticketGate + 1) : null,
+                    OnDone = l => l.CheckInNow() });
+                desk.Add(new Act { Name = "Buy a ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+            }
+            w.Security.Add(new Act { Name = "Go through security", Minutes = 3, Line = "Shoes off, laptop out.", Anim = "pickup", Loop = false,
+                Blocked = s => arriving ? "Head to passport control" : !s.checkedIn ? "Check in at the desks first" : s.gun >= 0 ? "Put your gun away. It can't go through security." : null,
+                OnDone = l => l.ScreenBags(w) });
+            w.BackToCheckIn.Add(new Act { Name = "Leave", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.Save.cleared = false; l.You.ResetAll(); l.You.Place(w.LandsideIn, 180); } });
+            w.Passport.Add(new Act { Name = "Show your passport", Minutes = 1, Line = "Here you go.", Blocked = s => arriving ? null : "This line is for arriving passengers", OnDone = l => l.PassportDone(w, where) });
+            w.BagClaim.Add(new Act { Name = "Grab your bag", Minutes = 2, Anim = "pickup", Loop = false, Line = "That's mine!", Done = "Got your bag. The exit's on your left." });
+            for (int i = 0; i < w.GatePods.Count; i++)
+            {
+                int g = i;
+                w.GatePods[i].Add(new Act { Name = "Board the flight", Minutes = 1, Line = "Boarding pass? Here.",
+                    Blocked = s => arriving ? "You just landed. Passport control is that way" : !s.checkedIn ? "Check in first" : !s.cleared ? "Go through security first" : s.ticketGate != g ? "Your flight boards at Gate A" + (s.ticketGate + 1) : null,
+                    OnDone = l => l.Board() });
+                w.GatePods[i].Add(new Act { Name = "Ask about the flight", Minutes = 0, OnDone = l => l.Toast(l.Save.ticketTo == "" ? "No ticket yet. The desks out front sell them." : "Flight " + l.FlightCode + " to " + CityOf(l.Save.ticketTo) + " boards at Gate A" + (l.Save.ticketGate + 1) + ". Seat " + l.MySeat + ".") });
+            }
+            w.GateFood.Add(new Act { Name = "Burger and fries · $16", Minutes = 15, Cost = 16, Main = Need.Hunger, Gain = 180, Prop = "plate", Line = "Airport prices..." });
+            w.GateFood.Add(new Act { Name = "Pasta to go · $14", Minutes = 15, Cost = 14, Main = Need.Hunger, Gain = 160, Prop = "plate" });
+            w.CoffeeBar.Add(new Act { Name = "Coffee · $6", Minutes = 8, Cost = 6, Main = Need.Energy, Gain = 120, Prop = "mug", Line = "Big one, please." });
+            w.AirBar.Add(new Act { Name = "Have a drink · $12", Minutes = 20, Cost = 12, Main = Need.Fun, Gain = 70, Also = new[] { (Need.Social, 40f) }, Prop = "mug", Line = "Cheers to the trip." });
+            w.DutyFree.Add(new Act { Name = "Buy perfume as a gift · $85", Minutes = 5, Cost = 85, Main = Need.Fun, Gain = 60, Done = "Gift wrapped. Someone will love it." });
+            w.DutyFree.Add(new Act { Name = "Buy a neck pillow · $25", Minutes = 3, Cost = 25, Main = Need.Fun, Gain = 30, Done = "Comfy. The flight just got better." });
+            w.AirLounge.Add(new Act { Name = "Relax in the lounge", Minutes = 30, Main = Need.Energy, Gain = 90, Also = new[] { (Need.Hunger, 160f), (Need.Fun, 60f) }, Pose = Pose.Sit,
+                Blocked = s => s.ticketClass >= 1 && s.checkedIn ? null : "Business and First Class passengers only", Line = "Free snacks. Fancy." });
+        }
+
+        void WireCabin()
+        {
+            foreach (var seat in cabin.Seats)
+            {
+                string label = seat.Title.Substring(5);
+                seat.Add(new Act { Name = "Sit down", Minutes = 1, Pose = Pose.Sit,
+                    Blocked = s => flying ? "Fasten your seatbelt" : !boarded ? "Board the flight first" : label != MySeat ? "That's seat " + label + ". Yours is " + MySeat : null,
+                    OnDone = l => l.TakeOff() });
+            }
+            cabin.Galley.Add(new Act { Name = "Ask for a snack", Minutes = 5, Main = Need.Hunger, Gain = 300, Line = "Pretzels, please?" });
+            cabin.Lav.Add(new Act { Name = "Use the restroom", Minutes = 5, Main = Need.Bladder, Gain = 1100, Line = "Tiny sink." });
+            cabin.CabinDoor.Add(new Act { Name = "Leave", Minutes = 0, Blocked = s => flying ? "We're in the air!" : null, OnDone = l => l.GetOff() });
+        }
+
+        // ---------- Inside and out ----------
+
+        void EnterTerminal(Workplace w, Vector3 at, float yaw)
+        {
+            if (InCar) ExitCar();
+            Hud.CloseModal();
+            airIn = w; ShopIn = w;
+            You.ResetAll();
+            You.Grid = w.Grid;
+            You.Place(at, yaw);
+            MochiAway = true;
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.FollowTarget = You.transform;
+            Rig.Bounds = w.AirBounds;
+            Rig.Focus = at; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 15;
+            Rig.Snap();
+            Sfx("ui_open_002", 0.5f);
+            if (w == airHome && Save.First("airport"))
+                Toast(Save.ticketTo == "" ? "Maple International! Buy a ticket at the desks, check in, then security and your gate." : "Check in at the desks, then security is straight ahead.");
+        }
+
+        void LeaveTerminal()
+        {
+            var land = Abroad.Here;
+            airIn = null; ShopIn = null;
+            You.ResetAll();
+            You.Grid = null;
+            var p = land == null ? Town.TerminalStand : land.DoorStand;
+            You.Place(p, land == null ? 180 : 0);
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.Bounds = Town.CamBounds;
+            Rig.Focus = p; Rig.Yaw = land == null ? 0 : 180; Rig.Pitch = 30; Rig.Distance = 20;
+            Rig.FollowTarget = You.transform;
+            Rig.Snap();
+            if (land != null) Abroad.Stream(p, true);
+        }
+
+        void TicketMenu()
+        {
+            Hud.CloseModal();
+            var items = new List<(string, string, bool, Action)>();
+            if (Save.ticketTo != "")
+                items.Add(("Your ticket", AirportName(Save.ticketFrom) + " to " + CityOf(Save.ticketTo) + " · " + FareNames[Mathf.Clamp(Save.ticketClass, 0, 2)] + (Save.checkedIn ? " · Gate A" + (Save.ticketGate + 1) : " · check in at the airport"), false, () => { }));
+            foreach (var dest in new[] { "", "italy", "sweden" })
+            {
+                if (dest == Save.abroad) continue;
+                bool open = dest != "sweden" || SwedenOpen;
+                string name = dest == "" ? "Home: Maple City" : CityOf(dest) + ", " + CountryOf(dest);
+                items.Add((name, open ? AirportName(dest) + " · " + HoursText(FlightHours(Save.abroad, dest)) + " · from $" + Fare(Save.abroad, dest, 0).ToString("N0") : "Flights start in a coming update", open, () => PickFare(dest)));
+            }
+            Tiles("Fly somewhere", items, 2);
+        }
+
+        void PickFare(string dest)
+        {
+            var items = new List<(string, string, bool, Action)>();
+            string[] perks = { "Window or aisle, a meal", "Lounge, a bigger seat", "Lounge, a suite up front" };
+            for (int c = 0; c < 3; c++)
+            {
+                int cls = c, fare = Fare(Save.abroad, dest, c);
+                items.Add((FareNames[c] + " · $" + fare.ToString("N0"), perks[c], CanBuy(Save, fare), () => BuyTicket(dest, cls)));
+            }
+            Tiles("To " + CityOf(dest), items, 3);
+        }
+
+        void BuyTicket(string dest, int cls)
+        {
+            int fare = Fare(Save.abroad, dest, cls);
+            Spend(fare, "Flight to " + CityOf(dest));
+            Save.ticketTo = dest; Save.ticketFrom = Save.abroad; Save.ticketClass = cls;
+            Save.ticketFlight = UnityEngine.Random.Range(100, 990);
+            Save.checkedIn = false; Save.cleared = false; Save.ticketGate = -1;
+            Sfx("ui_select_003", 0.6f);
+            Toast("Booked! Flight " + FlightCode + " to " + CityOf(dest) + ", " + FareNames[cls] + ". Check in at " + AirportName(Save.abroad) + ".");
+            Save.Write();
+        }
+
+        void OpenTravel()
+        {
+            Hud.CloseModal();
+            TicketMenu();
+        }
+
+        void CheckInNow()
+        {
+            Save.checkedIn = true;
+            Save.ticketGate = UnityEngine.Random.Range(0, 6);
+            Sfx("ui_select_003", 0.5f);
+            Toast("Checked in! " + FareNames[Save.ticketClass] + ", seat " + MySeat + ", Gate A" + (Save.ticketGate + 1) + ". Security is straight ahead.");
+        }
+
+        void ScreenBags(Workplace w)
+        {
+            int stash = Stock();
+            if (stash > 0 && UnityEngine.Random.value < 0.4f)
+            {
+                for (int i = 0; i < Save.dealStock.Length; i++) Save.dealStock[i] = 0;
+                int fine = Mathf.Min(Save.money, 1500);
+                if (fine > 0) Spend(fine, "Airport fine");
+                Save.heat = Mathf.Min(100, Save.heat + 20);
+                Toast("The x-ray caught your stash. They took all " + stash + " and fined you $" + fine + ".", true);
+                Buzz();
+            }
+            else if (stash > 0) Toast("The x-ray guy yawned. Your bag slid right through.");
+            else Toast("All clear. Have a nice flight!");
+            Save.cleared = true;
+            You.ResetAll();
+            You.Place(w.AirsideIn, 0);
+        }
+
+        void PassportDone(Workplace w, string where)
+        {
+            arriving = false;
+            string stamp = where == "" ? "home" : where;
+            if (where != "" && !Save.stamps.Contains(stamp)) { Save.stamps.Add(stamp); Toast("New passport stamp: " + CountryOf(where) + "!"); }
+            var land = LandOf(where);
+            Say(land == null ? "Good to be home." : land.Thanks);
+            You.ResetAll();
+            You.Place(w.BagIn, 180);
+            if (land != null) Toast((where == "italy" ? "Benvenuti! " : "Välkommen! ") + "Grab your bag, then the exit's on the left. Taxis and rental cars are outside.");
+            else Toast("Welcome home! Grab your bag and head out. Your car is where you parked it.");
+        }
+
+        void Board()
+        {
+            boarded = true;
+            airIn = null;
+            ShopIn = cabin;
+            You.ResetAll();
+            You.Grid = cabin.Grid;
+            You.Place(cabin.CabinIn, 180);
+            Rig.Mode = CameraRig.View.Overview;
+            Rig.FollowTarget = You.transform;
+            Rig.Bounds = new Rect(cabin.O.x - 2, cabin.O.z - 2, Workplace.CabinW + 4, Workplace.CabinD + 4);
+            Rig.Focus = cabin.CabinIn; Rig.Yaw = 180; Rig.Pitch = 55; Rig.Distance = 8;
+            Rig.Snap();
+            Sfx("ui_open_002", 0.5f);
+            Toast("Welcome aboard! You're in seat " + MySeat + ". Find it and sit down.");
+        }
+
+        void GetOff()
+        {
+            boarded = false;
+            var w = TerminalFor(Save.abroad);
+            EnterTerminal(w, w.GateDoor(Mathf.Max(0, Save.ticketGate)) + new Vector3(0, 0, -1.5f), 180);
+        }
+
+        void TakeOff()
+        {
+            if (flying || !boarded) return;
+            StartCoroutine(Flight());
+        }
+
+        void AddMinutes(float m)
+        {
+            Save.minute += m;
+            while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; NewDay(); }
+        }
+
+        // ---------- The flight ----------
+
+        static Jet.Livery LiveryFrom(string id) => id == "italy" ? Jet.AureliaAir : id == "sweden" ? Jet.Nordvind : Jet.MapleAir;
+
+        void Runway(string id, out Vector3 a, out Vector3 b)
+        {
+            var land = LandOf(id);
+            if (land == null) { a = new Vector3(Town.RunwayW0 + 40, 0, Town.RunwayZ); b = new Vector3(Town.RunwayW1 - 20, 0, Town.RunwayZ); return; }
+            a = land.RunwayA; b = land.RunwayB;
+        }
+
+        IEnumerator Flight()
+        {
+            flying = true; boarded = false; skipFlight = false;
+            string from = Save.abroad, to = Save.ticketTo;
+            var land = LandOf(to);
+            float hours = FlightHours(from, to);
+            Hud.CloseModal();
+            Hud.Safe.gameObject.SetActive(false);
+            float far0 = Rig.Cam.farClipPlane, fs0 = RenderSettings.fogStartDistance, fe0 = RenderSettings.fogEndDistance;
+            Rig.Mode = CameraRig.View.Scope;
+            Rig.Cam.farClipPlane = 2600;
+            RenderSettings.fogStartDistance = 400; RenderSettings.fogEndDistance = 2400;
+            bool built = land == null || land.Built;
+            if (!built) StartCoroutine(BuildLand(land, () => built = true));
+            ShowFlightUi(true, "Flight " + FlightCode + " · " + AirportName(from) + " to " + AirportName(to) + " · " + HoursText(hours));
+            var cam = Rig.Cam.transform;
+            var livery = LiveryFrom(from);
+
+            // 1. The takeoff roll, the other way down the runway you'd land on.
+            Runway(from, out var ra, out var rb);
+            var a = rb; var dir = (ra - rb).normalized;
+            var side = Vector3.Cross(Vector3.up, dir).normalized;
+            var jet = Jet.Build(transform, livery, a, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg);
+            jet.GearDown(true); jet.LandingLight(true);
+            float s = 0, v = 0, y = 0, pitch = 0, t = 0;
+            var stand = a + dir * 260 + side * 48 + Vector3.up * 3;
+            Sfx("ui_open_002", 0.3f);
+            while (t < 16 && !skipFlight)
+            {
+                float dt = Time.deltaTime; t += dt;
+                v = Mathf.Min(v + 4.8f * dt, 82);
+                s += v * dt;
+                if (v > 62) { pitch = Mathf.MoveTowards(pitch, 12, 5 * dt); y += v * Mathf.Sin(pitch * Mathf.Deg2Rad) * dt; }
+                if (y > 25) jet.GearDown(false);
+                var jp = a + dir * s + Vector3.up * y;
+                jet.transform.SetPositionAndRotation(jp, Quaternion.LookRotation(dir) * Quaternion.Euler(-pitch, 0, 0));
+                if (t < 7.5f) cam.position = a + dir * 40 - side * 30 + Vector3.up * 6 + dir * (s * 0.8f);
+                else cam.position = Vector3.Lerp(cam.position, stand + dir * (s - 260) * 0.3f, dt * 0.6f);
+                cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(jp + Vector3.up * 3 - cam.position), t < 0.1f ? 1 : dt * 4);
+                yield return null;
+            }
+
+            // 2. Cruise over the clouds while the country builds (and the hours go by).
+            var cruise = new Vector3(0, 1600, -15000);
+            BuildClouds(cruise);
+            clouds.gameObject.SetActive(true);
+            jet.GearDown(false); jet.LandingLight(false);
+            float spent = 0; t = 0;
+            bool menuShown = false;
+            while ((t < 14 && !skipFlight) || !built || Hud.Busy)
+            {
+                float dt = Time.deltaTime; t += dt;
+                var jp = cruise + Vector3.right * (t * 80);
+                jet.transform.SetPositionAndRotation(jp, Quaternion.Euler(0, 90, Mathf.Sin(t * 0.4f) * 2));
+                float orbit = t * 7 + 200;
+                cam.position = jp + Quaternion.Euler(0, orbit, 0) * new Vector3(0, 9, -60);
+                cam.rotation = Quaternion.LookRotation(jp + Vector3.up * 2 - cam.position);
+                clouds.position = new Vector3(jp.x - (jp.x % 1500), 0, 0);
+                float progress = Mathf.Clamp01(t / 14f);
+                flightInfo.text = "Flight " + FlightCode + " to " + CityOf(to) + " · " + HoursText(hours * (1 - progress)) + " left" + (built ? "" : " · " + CityOf(to) + " coming into view...");
+                if (!menuShown && t > 2.5f && !skipFlight) { menuShown = true; InFlightMenu(); }
+                spent = progress;
+                yield return null;
+            }
+            clouds.gameObject.SetActive(false);
+            AddMinutes(hours * 60);
+            Save.needs[(int)Need.Energy] = Mathf.Min(100, Save.needs[(int)Need.Energy] + 10);
+
+            // 3. Landing: down the glide slope onto the runway at the other end.
+            Abroad.Here = land;
+            Runway(to, out var la, out var lb);
+            Abroad.Stream(la, true);
+            dir = (lb - la).normalized; side = Vector3.Cross(Vector3.up, dir).normalized;
+            float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            jet.GearDown(true); jet.LandingLight(true);
+            Destroy(jet.gameObject);
+            jet = Jet.Build(transform, livery, la, yaw);
+            jet.GearDown(true); jet.LandingLight(true);
+            var spot = la + dir * 60 + side * 55 + Vector3.up * 4;
+            t = 0;
+            const float Approach = 11f;
+            while (t < Approach + 9)
+            {
+                float dt = Time.deltaTime; t += dt;
+                Vector3 jp; float p;
+                if (t < Approach)
+                {
+                    float k = t / Approach;
+                    jp = la - dir * (900 * (1 - k)) + Vector3.up * (48 * (1 - k));
+                    p = Mathf.Lerp(3, 5, k);
+                    if (k > 0.92f) p = Mathf.Lerp(5, 0, (k - 0.92f) / 0.08f);
+                }
+                else
+                {
+                    float r = t - Approach;
+                    float dist = 82 * r - 4.2f * r * r;   // braking from 82 m/s
+                    jp = la + dir * dist; p = 0;
+                }
+                jet.transform.SetPositionAndRotation(jp, Quaternion.LookRotation(dir) * Quaternion.Euler(-p, 0, 0));
+                cam.position = Vector3.Lerp(spot, jp - dir * 50 + side * 20 + Vector3.up * 9, Mathf.Clamp01((t - Approach - 1) / 6));
+                cam.rotation = Quaternion.LookRotation(jp + Vector3.up * 3 - cam.position);
+                if (t > Approach && t < Approach + 0.1f) Sfx("ui_error_004", 0.2f);
+                yield return null;
+            }
+            Destroy(jet.gameObject);
+
+            // 4. Off the plane at the gate.
+            Save.flights++;
+            Save.abroad = to;
+            int gate = Mathf.Max(0, Save.ticketGate);
+            Save.ticketTo = ""; Save.ticketFrom = ""; Save.checkedIn = false; Save.cleared = false; Save.ticketGate = -1;
+            Rig.Cam.farClipPlane = far0;
+            RenderSettings.fogStartDistance = fs0; RenderSettings.fogEndDistance = fe0;
+            ShowFlightUi(false, "");
+            Hud.Safe.gameObject.SetActive(true);
+            flying = false;
+            arriving = true;
+            if (to == "" && renting) ReturnRental();
+            var w = TerminalFor(to);
+            EnterTerminal(w, w.GateDoor(gate) + new Vector3(0, 0, -1.5f), 180);
+            Toast(to == "" ? "Welcome back to Maple International! Passport control is beside security." : (land.Hello + " Welcome to " + land.Airport + ". Passport control is beside security, on the right."));
+            MochiAway = true;
+            Save.Write();
+        }
+
+        void InFlightMenu()
+        {
+            var items = new List<(string, string, bool, Action)>
+            {
+                ("Sleep", "Recline and nap the hours away", true, () => { Save.needs[(int)Need.Energy] = 100; Toast("You slept like a baby."); }),
+                ("Eat the meal", Save.ticketClass >= 1 ? "Three courses, real plates" : "Chicken or pasta?", true, () => { Save.needs[(int)Need.Hunger] = Mathf.Min(100, Save.needs[(int)Need.Hunger] + 60); Toast(Save.ticketClass >= 1 ? "Steak, a salad and a little cake. Fancy." : "Pasta. Not bad for 35,000 feet."); }),
+                ("Watch a movie", "A comedy on the seat screen", true, () => { Save.needs[(int)Need.Fun] = Mathf.Min(100, Save.needs[(int)Need.Fun] + 45); Toast("Two movies and a show. Time flew."); }),
+                ("Look out the window", "Clouds all the way down", true, () => { Save.needs[(int)Need.Fun] = Mathf.Min(100, Save.needs[(int)Need.Fun] + 15); }),
+                ("Skip to landing", "We're almost there", true, () => skipFlight = true),
+            };
+            Tiles("In flight", items, 2);
+        }
+
+        void ShowFlightUi(bool on, string text)
+        {
+            if (flightUi == null)
+            {
+                var panel = Ui.Panel("Flight", Hud.Root, new Color(0.05f, 0.08f, 0.14f, 0.72f), false, 2.5f);
+                flightUi = panel.rectTransform;
+                Ui.Place(flightUi, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(980, 84));
+                flightInfo = Ui.Label("Info", flightUi, "", 26, Color.white, true, TextAnchor.MiddleCenter);
+                Ui.Place(flightInfo.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(760, 70));
+                var skip = Hud.Pill(flightUi, "Skip", new Color(1, 1, 1, 0.18f), Color.white, 24, () => skipFlight = true);
+                Ui.Place((RectTransform)skip.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(150, 58));
+            }
+            flightUi.gameObject.SetActive(on);
+            flightInfo.text = text;
+            if (on) flightUi.SetAsLastSibling();
+        }
+
+        /// A sea of clouds to fly over: a soft white deck far below and puffy heaps on it.
+        void BuildClouds(Vector3 around)
+        {
+            if (clouds != null) return;
+            var k = new Kit();
+            var white = Shapes.Mat(Shapes.Hex("#F4F6F9"), 0.05f);
+            var shade = Shapes.Mat(Shapes.Hex("#DDE3EC"), 0.05f);
+            float deck = around.y - 260;
+            k.Ground(shade, new Rect(around.x - 4000, around.z - 4000, 8000, 8000), deck, 0.01f);
+            var rnd = new System.Random(7);
+            for (int i = 0; i < 260; i++)
+            {
+                float x = around.x - 2400 + (float)rnd.NextDouble() * 4800;
+                float z = around.z - 2400 + (float)rnd.NextDouble() * 4800;
+                float r = 40 + (float)rnd.NextDouble() * 140;
+                k.Dome(i % 3 == 0 ? shade : white, new Vector3(x, deck - r * 0.2f, z), r, r * (0.35f + (float)rnd.NextDouble() * 0.3f), 12, 4);
+            }
+            // A few wisps at our height drifting past.
+            for (int i = 0; i < 30; i++)
+            {
+                float x = around.x - 1500 + (float)rnd.NextDouble() * 3000;
+                float z = around.z + ((float)rnd.NextDouble() - 0.5f) * 900;
+                k.Dome(white, new Vector3(x, around.y - 40 + (float)rnd.NextDouble() * 60, z), 30 + (float)rnd.NextDouble() * 40, 12, 10, 3);
+            }
+            clouds = k.Build(transform, "Clouds", false).transform;
+            clouds.gameObject.SetActive(false);
+        }
+
+        // ---------- Abroad ----------
+
+        IEnumerator BuildLand(Abroad.Land land, Action done)
+        {
+            if (land.Built) { done?.Invoke(); yield break; }
+            if (land.Root == null)
+            {
+                land.Root = new GameObject("Abroad " + land.Id).transform;
+                land.Root.SetParent(transform, false);
+            }
+            if (land.Id == "italy") yield return Aurelia.Build(land);
+            WireLand(land);
+            land.Built = true;
+            land.Root.gameObject.SetActive(Abroad.Here == land);
+            done?.Invoke();
+        }
+
+        void WireLand(Abroad.Land land)
+        {
+            Thing Make(string id, string title, Vector3 at, Vector3 stand, float face, Vector3 size)
+            {
+                var go = new GameObject(title);
+                go.transform.SetParent(land.Root, false);
+                go.transform.position = at;
+                var t = go.AddComponent<Thing>();
+                t.Id = id; t.Title = title; t.Stand = stand; t.Face = face;
+                var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, size.y / 2, 0); box.size = size;
+                return t;
+            }
+            var door = Make("abroaddoor" + land.Id, land.Airport, land.Door, land.DoorStand, 180, new Vector3(6, 2.8f, 0.8f));
+            door.Add(new Act { Name = "Go inside", Minutes = 0, OnDone = l => { var w = l.TerminalFor(land.Id); l.EnterTerminal(w, w.Entry, 0); } });
+            door.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+            var taxi = Make("taxi" + land.Id, "Taxi", land.Taxi, land.Taxi + new Vector3(0, 0, -2.2f), 0, new Vector3(4.6f, 1.6f, 2.2f));
+            taxi.Add(new Act { Name = "Take a taxi", Minutes = 0, OnDone = l => l.TaxiMenu(land) });
+            var rent = Make("rental" + land.Id, "Car rental", land.Rental, land.Rental + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));
+            rent.Add(new Act { Name = "Rent a car · $90", Minutes = 1, Cost = 90, Line = "Something small and fast?", Blocked = s => renting ? "You already have a rental" : null, OnDone = l => l.StartRental(land) });
+        }
+
+        void TaxiMenu(Abroad.Land land)
+        {
+            var items = new List<(string, string, bool, Action)>();
+            var me = You.transform.position;
+            foreach (var sp in land.Spots)
+            {
+                var (name, at, yaw) = sp;
+                float km = Vector3.Distance(me, at) / 1000f;
+                int fare = 12 + Mathf.RoundToInt(km * 6);
+                if (km < 0.15f) continue;
+                items.Add((name, km.ToString("0.0") + " km · $" + fare, CanBuy(Save, fare), () =>
+                {
+                    Spend(fare, "Taxi");
+                    You.ResetAll();
+                    You.Place(at, yaw);
+                    Abroad.Stream(at, true);
+                    Rig.Focus = at; Rig.FollowTarget = You.transform; Rig.Snap();
+                    Toast("The taxi dropped you at " + name + ". " + land.Thanks);
+                }));
+            }
+            Tiles("Where to?", items, 2);
+        }
+
+        void StartRental(Abroad.Land land)
+        {
+            if (InCar || renting) return;
+            var spec = Array.Find(Car.Lineup, m => m.Name == "Hatch GT") ?? Car.Lineup[0];
+            rentHome = MyCar;
+            rental = Car.Spawn(transform, spec, land.Rental + new Vector3(8, 0, 11.5f), 90);
+            rental.Fuel = 100;
+            rental.SetUpSound();
+            rental.Running = false;
+            rental.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
+            MyCar = rental;
+            renting = true;
+            EnterCar();
+            Toast("A little " + spec.Name + " for the trip. Drop it at the airport when you fly home.");
+        }
+
+        void ReturnRental()
+        {
+            if (!renting) return;
+            if (InCar) ExitCar();
+            renting = false;
+            if (rental != null) Destroy(rental.gameObject);
+            rental = null;
+            MyCar = rentHome; rentHome = null;
+            if (MyCar != null) PlaceCarThing();
+        }
+
+        IEnumerator ResumeAbroad()
+        {
+            yield return null;
+            var land = LandOf(Save.abroad);
+            if (land == null) { Save.abroad = ""; yield break; }
+            var e = BuildLand(land, null);
+            Stack<IEnumerator> stack = new Stack<IEnumerator>(); stack.Push(e);
+            while (stack.Count > 0)
+            {
+                var top = stack.Peek();
+                if (!top.MoveNext()) { stack.Pop(); continue; }
+                if (top.Current is IEnumerator inner) stack.Push(inner);
+            }
+            Abroad.Here = land;
+            if (InCar) ExitCar();
+            You.ResetAll(); You.Grid = null;
+            You.Place(land.Arrive, land.ArriveYaw);
+            Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds; Rig.FollowTarget = You.transform; Rig.Focus = land.Arrive; Rig.Snap();
+            Abroad.Stream(land.Arrive, true);
+            Toast("You're in " + CityOf(land.Id) + ". " + land.Hello);
+        }
+
+        // ---------- Every frame ----------
+
+        void AirportTick()
+        {
+            if (flying) return;
+            if (Abroad.Here != null) Abroad.Stream(InCar && MyCar != null ? MyCar.transform.position : You.transform.position);
+            if (airIn != null && ShopIn == airIn && You.Current == null)
+            {
+                float z = You.transform.position.z - airIn.O.z;
+                if (!arriving && !Save.cleared && z > Workplace.AirSecZ + 0.8f)
+                {
+                    You.ResetAll(); You.Place(airIn.LandsideIn, 180);
+                    Toast(Save.checkedIn ? "Go through security first." : "Check in at the desks first, then security.");
+                }
+                else if (arriving && z < Workplace.AirSecZ - 0.8f)
+                {
+                    You.ResetAll(); You.Place(airIn.Passport.Stand, 180);
+                    Toast("Show your passport first.");
+                }
+            }
+            ShowJetTick();
+        }
+
+        /// Now and then a jet takes off from Maple International while you're near it.
+        void ShowJetTick()
+        {
+            if (Abroad.Here != null || Inside) { if (showJet != null) { Destroy(showJet.gameObject); showJet = null; } return; }
+            var me = You.transform.position;
+            bool near = Mathf.Abs(me.x - 300) < 700 && me.z > 300 && me.z < 1500;
+            if (showJet == null)
+            {
+                if (!near) return;
+                showJetClock -= Time.deltaTime;
+                if (showJetClock > 0) return;
+                showJetClock = 50;
+                showJetT = 0;
+                var lv = new[] { Jet.MapleAir, Jet.AureliaAir, Jet.Nordvind, Jet.Skyline }[UnityEngine.Random.Range(0, 4)];
+                showJet = Jet.Build(transform, lv, new Vector3(Town.RunwayW1 - 30, 0, Town.RunwayZ), 270);
+                showJet.GearDown(true); showJet.LandingLight(true);
+                return;
+            }
+            showJetT += Time.deltaTime;
+            float t = showJetT;
+            float v = Mathf.Min(4.2f * t, 80);
+            float s = t < 19 ? 2.1f * t * t : 2.1f * 19 * 19 + 80 * (t - 19);
+            float lift = Mathf.Max(0, s - 520);
+            float y = lift * 0.2f;
+            float pitch = Mathf.Clamp(lift * 0.05f, 0, 11);
+            if (y > 20) showJet.GearDown(false);
+            showJet.transform.SetPositionAndRotation(new Vector3(Town.RunwayW1 - 30 - s, y, Town.RunwayZ), Quaternion.Euler(-pitch, 270, 0));
+            if (t > 45) { Destroy(showJet.gameObject); showJet = null; }
+        }
+    }
+}

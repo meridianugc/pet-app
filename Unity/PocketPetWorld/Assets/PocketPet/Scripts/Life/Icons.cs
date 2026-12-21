@@ -38,6 +38,7 @@ namespace PocketPet
                 "car" => CarShape,
                 "leaf" => (x, y) => Mathf.Min(Rot(x, y, 45, (a, b) => Mathf.Max(Circle(a, b, -0.26f, 0, 0.52f), Circle(a, b, 0.26f, 0, 0.52f))), Rot(x + 0.3f, y + 0.36f, 45, (a, b) => Box(a, b, 0, 0, 0.05f, 0.2f, 0.02f))),
                 "pin" => (x, y) => Mathf.Max(Mathf.Min(Circle(x, y, 0, 0.2f, 0.4f), Rot(x, y + 0.08f, 45, (a, b) => Box(a, b, 0, 0, 0.3f, 0.3f, 0.04f))), -Circle(x, y, 0, 0.2f, 0.15f)),
+                "plane" => (x, y) => { float u = (x + y) * 0.7071f, v = (y - x) * 0.7071f; return Mathf.Min(Box(u, v, 0, 0, 0.09f, 0.64f, 0.09f), Mathf.Min(Box(u, v, 0, 0.04f, 0.62f, 0.08f, 0.05f), Box(u, v, 0, -0.52f, 0.26f, 0.06f, 0.03f))); },
                 "map" => (x, y) => Mathf.Max(Box(x, y, 0, 0, 0.62f, 0.5f, 0.06f), -Mathf.Min(Box(x, y, -0.2f, 0, 0.025f, 0.6f, 0), Box(x, y, 0.2f, 0, 0.025f, 0.6f, 0))),
                 "stash" => (x, y) => Mathf.Min(Box(x, y, 0, -0.14f, 0.5f, 0.3f, 0.14f), Mathf.Abs(Circle(x, y, 0, 0.18f, 0.22f)) - 0.055f),
                 "cup" => (x, y) => Mathf.Min(Box(x, y, 0, -0.06f, 0.26f, 0.42f, 0.1f), Box(x, y, 0, 0.4f, 0.34f, 0.06f, 0.03f)),

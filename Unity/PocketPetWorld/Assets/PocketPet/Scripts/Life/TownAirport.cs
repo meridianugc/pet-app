@@ -12,7 +12,7 @@ namespace PocketPet
     public partial class Town
     {
         public const float NorthZ = 500, AirW = -140, AirE = 740, AirN = 1260;
-        public const float ParkwayX = 140, CurbZ = 690, LoopZ = 598, LoopE = 460;
+        public const float ParkwayX = 140, CurbZ = 690, LoopZ = 598, AirLoopE = 460;
         public const float TermW = 120, TermE = 480, TermS = 712, TermN = 800;
         public const float PierX0 = 272, PierX1 = 328, PierN = 975;
         public const float TaxiZ = 1040, RunwayZ = 1150, RunwayW0 = -110, RunwayW1 = 710, RunwayWidth = 45;
@@ -33,9 +33,9 @@ namespace PocketPet
         void AirportRoads()
         {
             Roads.Add(new Road { Name = "Airport Parkway", Horizontal = false, At = ParkwayX, From = RidgeZ, To = CurbZ, Width = 12 });
-            Roads.Add(new Road { Name = "Departures Drive", Horizontal = true, At = CurbZ, From = 100, To = LoopE, Width = 11 });
-            Roads.Add(new Road { Name = "Terminal Loop", Horizontal = true, At = LoopZ, From = ParkwayX, To = LoopE, Width = 9 });
-            Roads.Add(new Road { Name = "Cargo Road", Horizontal = false, At = LoopE, From = LoopZ, To = CurbZ, Width = 9 });
+            Roads.Add(new Road { Name = "Departures Drive", Horizontal = true, At = CurbZ, From = 100, To = AirLoopE, Width = 11 });
+            Roads.Add(new Road { Name = "Terminal Loop", Horizontal = true, At = LoopZ, From = ParkwayX, To = AirLoopE, Width = 9 });
+            Roads.Add(new Road { Name = "Cargo Road", Horizontal = false, At = AirLoopE, From = LoopZ, To = CurbZ, Width = 9 });
         }
 
         void Airport()
@@ -65,7 +65,7 @@ namespace PocketPet
             ParkingLot(Rect.MinMaxRect(478, 640, 560, 684), true);
             Sign(V(519, 2.6f, 636), 180, "CELL PHONE LOT", "#3B4A63", 3.8f, 0.7f, AirRoot);
             // Grass and trees on the landside verges.
-            foreach (var r in new[] { Rect.MinMaxRect(AirW + 1, NorthZ, ParkwayX - 7, CurbZ - 6), Rect.MinMaxRect(ParkwayX + 7, NorthZ, AirE - 1, LoopZ - 5), Rect.MinMaxRect(LoopE + 5, LoopZ - 5, AirE - 1, 636) })
+            foreach (var r in new[] { Rect.MinMaxRect(AirW + 1, NorthZ, ParkwayX - 7, CurbZ - 6), Rect.MinMaxRect(ParkwayX + 7, NorthZ, AirE - 1, LoopZ - 5), Rect.MinMaxRect(AirLoopE + 5, LoopZ - 5, AirE - 1, 636) })
             {
                 for (float x = r.xMin + 12; x < r.xMax - 6; x += 26)
                     for (float z = r.yMin + 14; z < r.yMax - 6; z += 30)
