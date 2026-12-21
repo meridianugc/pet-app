@@ -199,6 +199,59 @@ namespace PocketPet
             Cam(italy.W(5, 2, -260), 200, 10, 30);
             yield return snap("669-locals-walking", 3f);
 
+            // Build 5: Norrhamn.
+            foreach (var t in italy.Tiles.Values) t.gameObject.SetActive(false);
+            var sweden = Abroad.Sweden;
+            yield return BuildLand(sweden, null);
+            Abroad.Here = sweden;
+            italy.Root.gameObject.SetActive(false);
+            sweden.Root.gameObject.SetActive(true);
+            foreach (var t in sweden.Tiles.Values) t.gameObject.SetActive(true);
+            void Se(float x, float z, float yaw) { You.ResetAll(); You.Grid = null; You.Place(sweden.W(x, Norrhamn.Height(x, z), z), yaw); }
+            Vector3 SW(float x, float y, float z) => sweden.W(x, Norrhamn.Height(x, z) + y, z);
+            Se(-2150, -1011, 0);
+            Cam(SW(-2150, 3, -1030), 200, 16, 90);
+            yield return snap("680-norrhamn-airport", 4f);
+            Far(2600, 1200, 2500);
+            Se(0, -80, 0);
+            Cam(SW(0, 0, 0), 200, 32, 900);
+            yield return snap("681-norrhamn-aerial", 6f);
+            Cam(SW(-20, 0, -40), 160, 28, 260);
+            yield return snap("682-gamla-oya-aerial", 4f);
+            Far(farWas, fogA, fogB);
+            Se(-30, -100, 0);
+            Cam(SW(-30, 2, -75), 20, 12, 40);
+            yield return snap("683-stortorget", 3f);
+            Se(-130, -150, 0);
+            Cam(SW(-130, 2, -140), 0, 8, 16);
+            yield return snap("684-old-town-lane", 3f);
+            Se(-100, 20, 0);
+            Cam(SW(-100, 6, 40), 0, 14, 90);
+            yield return snap("685-slottet", 3f);
+            Se(-700, 160, 180);
+            Far(1600, 600, 1500);
+            Cam(SW(-700, 20, 100), 200, 14, 200);
+            yield return snap("686-stadshuset", 4f);
+            Se(100, 244, 0);
+            Cam(SW(100, 4, 280), 0, 14, 90);
+            yield return snap("687-centralen", 3f);
+            Se(250, 170, 0);
+            Cam(SW(250, 2, 260), 0, 22, 110);
+            yield return snap("688-kungsparken", 3f);
+            Se(1000, -150, 0);
+            Cam(SW(1160, 10, -50), 300, 20, 160);
+            yield return snap("689-tivoli-lyckan", 4f);
+            Cam(SW(820, 2, -50), 330, 24, 120);
+            yield return snap("690-gamlegard", 3f);
+            Se(-312, -424, 0);
+            Cam(SW(-312, 2, -420), 20, 10, 30);
+            yield return snap("691-utsikten-view", 4f);
+            Cam(SW(500, 10, -910), 0, 18, 220);
+            yield return snap("692-sodra-arenan", 3f);
+            Far(farWas, fogA, fogB);
+            foreach (var t in sweden.Tiles.Values) t.gameObject.SetActive(false);
+            sweden.Root.gameObject.SetActive(false);
+
             // Build 8: the detail pass back home.
             Abroad.Here = null; Save.abroad = "";
             foreach (var t in italy.Tiles.Values) t.gameObject.SetActive(false);

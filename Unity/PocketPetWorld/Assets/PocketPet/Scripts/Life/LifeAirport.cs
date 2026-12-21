@@ -524,6 +524,7 @@ namespace PocketPet
                 land.Root.SetParent(transform, false);
             }
             if (land.Id == "italy") yield return Aurelia.Build(land);
+            else if (land.Id == "sweden") yield return Norrhamn.Build(land);
             WireLand(land);
             land.Built = true;
             land.Root.gameObject.SetActive(Abroad.Here == land);
