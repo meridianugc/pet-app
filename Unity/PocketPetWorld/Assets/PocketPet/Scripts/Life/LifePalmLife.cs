@@ -247,9 +247,43 @@ namespace PocketPet
             fireworkClock = UnityEngine.Random.Range(0.35f, 0.9f);
             string[] colors = { "#FF5A5F", "#FFD166", "#3DDC97", "#4F9BD9", "#E86A9A", "#FFFFFF" };
             var at = new Vector3(Town.PierX + UnityEngine.Random.Range(-40f, 40f), UnityEngine.Random.Range(32f, 55f), Town.PierEnd - UnityEngine.Random.Range(10f, 60f));
-            Burst(at, Shapes.Hex(colors[UnityEngine.Random.Range(0, colors.Length)]));
+            Firework(at, Shapes.Hex(colors[UnityEngine.Random.Range(0, colors.Length)]));
             Sfx("impactSoft_medium_000", 0.25f);
             if (Save.First("fireworks")) Toast("Fireworks over Sunset Pier! Every Friday and Saturday at 9 PM.");
+        }
+
+        /// A big firework shell: a wide sphere of bright sparks that fall and fade, visible from across the beach.
+        void Firework(Vector3 at, Color color)
+        {
+            var go = new GameObject("Firework");
+            go.transform.position = at;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.duration = 0.3f; main.loop = false; main.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.0f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(11f, 15f); main.startSize = new ParticleSystem.MinMaxCurve(0.7f, 1.1f);
+            main.startColor = color; main.gravityModifier = 0.35f; main.maxParticles = 200;
+            var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0, 110) });
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.5f;
+            var drag = ps.limitVelocityOverLifetime; drag.enabled = true; drag.dampen = 0.12f; drag.limit = 3f;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            col.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.6f), new GradientAlphaKey(0, 1) } });
+            var size = ps.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1, 1, 0.3f));
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = Resources.Load<Material>("PocketPet/Particle");
+            ps.Play();
+            // A quick flash of light on the water below.
+            var light = new GameObject("Flash").AddComponent<Light>();
+            light.transform.SetParent(go.transform, false);
+            light.type = LightType.Point; light.color = color; light.range = 90; light.intensity = 4;
+            StartCoroutine(FadeFlash(light));
+            Destroy(go, 3);
+        }
+
+        IEnumerator FadeFlash(Light l)
+        {
+            for (float t = 0; t < 0.6f && l; t += Time.deltaTime) { l.intensity = 4 * (1 - t / 0.6f); yield return null; }
+            if (l) l.enabled = false;
         }
 
         // ---------- Beach dates ----------

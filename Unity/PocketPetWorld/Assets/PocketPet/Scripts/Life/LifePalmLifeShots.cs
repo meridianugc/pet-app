@@ -25,10 +25,10 @@ namespace PocketPet
             Cam(Town.HeliPad + new Vector3(8, 1, 4), 220, 20, 28);
             yield return snap("561-coastal-air-tours", 2.5f);
             You.Place(Town.Site("rideroll").Stand, 180);
-            Cam(Town.RideRollAt + new Vector3(2, 1, 0), 160, 16, 14);
+            Cam(Town.RideRollAt + new Vector3(2, 1, 0), 205, 16, 14);
             yield return snap("562-ride-and-roll", 2f);
             You.Place(Town.Site("resort").Stand, 0);
-            Cam(Town.Site("resort").Door + new Vector3(0, 6, 0), 180, 14, 40);
+            Cam(Town.Site("resort").Door + new Vector3(0, 6, 0), 0, 14, 40);
             yield return snap("563-shoreline-resort", 2.5f);
             You.Place(Town.Site("pier").Stand, 270);
             Cam(Town.Site("pier").Door + new Vector3(0, 1, 0), 120, 16, 12);
