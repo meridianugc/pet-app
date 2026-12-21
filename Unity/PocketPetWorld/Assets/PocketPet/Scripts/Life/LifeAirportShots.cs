@@ -198,6 +198,24 @@ namespace PocketPet
             Go(5, -300, 0);
             Cam(italy.W(5, 2, -260), 200, 10, 30);
             yield return snap("669-locals-walking", 3f);
+
+            // Build 8: the detail pass back home.
+            Abroad.Here = null; Save.abroad = "";
+            foreach (var t in italy.Tiles.Values) t.gameObject.SetActive(false);
+            Save.minute = 17 * 60;
+            void Home(float x, float z, float yaw) { You.ResetAll(); You.Grid = null; You.Place(new Vector3(x, 0, z), yaw); Rig.Bounds = Town.CamBounds; }
+            Home(476.5f, -136, 0);
+            Cam(new Vector3(476.5f, 1.6f, -128), 160, 10, 22);
+            yield return snap("670-maple-city-sidewalk", 8f);
+            Cam(new Vector3(530, 2, -140), 210, 24, 70);
+            yield return snap("671-maple-city-street-life", 4f);
+            Home(560, -62, 90);
+            Cam(new Vector3(560, 2, -66), 30, 14, 34);
+            yield return snap("672-shop-awnings", 4f);
+            Save.minute = 21 * 60;
+            Cam(new Vector3(500, 2, -150), 200, 18, 60);
+            yield return snap("673-maple-city-night", 4f);
+            Save.minute = 12 * 60;
         }
     }
 }
