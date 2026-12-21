@@ -39,7 +39,7 @@ namespace PocketPet
             for (int i = 0; i < KitParts.Length; i++)
             {
                 int k = i;
-                items.Add((KitParts[i].name, far ?? KitParts[i].styles[Save.kit[i]], far == null, () => OpenKitPart(k)));
+                items.Add((KitParts[i].name, far ?? KitStyleName(i, Save.kit[i]), far == null, () => OpenKitPart(k)));
             }
             items.Add(("Finish", far ?? KitFinishes[Mathf.Clamp(Save.kitFinish, 0, KitFinishes.Length - 1)].name, far == null, OpenKitFinish));
             Tiles("Body kit  ·  " + MyCar.Spec.Full, items, 4);
@@ -54,7 +54,7 @@ namespace PocketPet
             {
                 int st = s, cost = Shop(p.cost[s]);
                 bool on = Save.kit[part] == s;
-                items.Add((p.styles[s], on ? "Installed" : cost == 0 ? "Free" : "$" + cost.ToString("N0"), !on && CanBuy(Save, cost), () =>
+                items.Add((KitStyleName(part, s), on ? "Installed" : cost == 0 ? "Free" : "$" + cost.ToString("N0"), !on && CanBuy(Save, cost), () =>
                 {
                     if (cost > 0) PayBusiness(cost, p.name);
                     Save.kit[part] = st;

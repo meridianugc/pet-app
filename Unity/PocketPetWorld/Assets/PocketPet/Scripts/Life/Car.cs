@@ -206,6 +206,9 @@ namespace PocketPet
 
         static AudioClip engineClip, hornClip;
 
+        /// Turbo / supercharger kits from the auto shop, so you hear them.
+        public void EngineMods(int turbo, int super) { if (engine != null) engine.SetMods(turbo, super); }
+
         /// A soft synthesized engine hum, pitched up with speed.
         static AudioClip EngineHum()
         {

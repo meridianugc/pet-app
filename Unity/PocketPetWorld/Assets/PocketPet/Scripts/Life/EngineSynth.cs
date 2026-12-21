@@ -23,6 +23,8 @@ namespace PocketPet
         public float Volume = 1f;
         public string Bank;                              // recorded Engine Simulator bank in Resources/PocketPet/EngineBanks (null = synth)
 
+        public EngineProfile Clone() => (EngineProfile)MemberwiseClone();
+
         public static EngineProfile For(string kit)
         {
             switch (kit)
@@ -156,6 +158,25 @@ namespace PocketPet
                     float v = bp.Run(w) * 1.0f + bp2.Run(w) * 0.5f + 0.25f * (float)Math.Sin(2 * Math.PI * 2600.0 * i / Rate);
                     if (pass == 1) data[i] = v;
                 }
+            }
+            Normalise(data, 0.8f);
+            return data;
+        }
+
+        /// Supercharger whine: a gear-driven rotor scream (whole-Hz tones so the 1 s loop is seamless).
+        public static float[] Whine(int seed)
+        {
+            int n = Rate;
+            var data = new float[n];
+            var r = new Random(seed);
+            var bp = new Biquad(); bp.BandPass(1800, 6, Rate);
+            for (int i = 0; i < n; i++)
+            {
+                double t = (double)i / Rate;
+                float w = (float)(r.NextDouble() * 2 - 1);
+                float v = (float)(Math.Sin(2 * Math.PI * 900 * t) + 0.55 * Math.Sin(2 * Math.PI * 1800 * t) + 0.25 * Math.Sin(2 * Math.PI * 2700 * t)
+                          + 0.12 * Math.Sin(2 * Math.PI * 3600 * t)) * (1 + 0.08f * (float)Math.Sin(2 * Math.PI * 30 * t));
+                data[i] = v * 0.5f + bp.Run(w) * 0.6f;
             }
             Normalise(data, 0.8f);
             return data;
