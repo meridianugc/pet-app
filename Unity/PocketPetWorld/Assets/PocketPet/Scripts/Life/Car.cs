@@ -572,6 +572,7 @@ namespace PocketPet
             if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            if (Manor.Blocked(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
             return HitsCar(front);
         }
@@ -602,6 +603,7 @@ namespace PocketPet
             if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
+            if (Manor.Blocked(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
             return HitsCar(front);
         }

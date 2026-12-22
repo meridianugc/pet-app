@@ -160,6 +160,29 @@ namespace PocketPet.EditorTools
                 m.SetFloat("_Smoothness", 0.96f);
                 m.SetColor("_BaseColor", new Color(0.27f, 0.70f, 0.86f, 0.78f));
             });
+            // Houses with surface detail: a normal map from the start, so the shader variant ships.
+            Save("Bump", "Universal Render Pipeline/Lit", m =>
+            {
+                m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ResourcesDir + "/Tex/House/stucco_n.png"));
+                m.EnableKeyword("_NORMALMAP");
+                m.SetFloat("_Smoothness", 0.15f);
+            });
+            // Window glass that can glow warm at night.
+            Save("HouseGlass", "Universal Render Pipeline/Lit", m =>
+            {
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 0);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                m.SetColor("_EmissionColor", new Color(0.01f, 0.01f, 0.01f));
+                m.SetFloat("_Smoothness", 0.95f);
+            });
             Save("Particle", "Universal Render Pipeline/Particles/Unlit", m =>
             {
                 // Soft additive sparkles.

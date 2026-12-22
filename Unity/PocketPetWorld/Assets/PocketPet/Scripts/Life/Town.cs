@@ -744,6 +744,7 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (Manor.In(p)) return !Manor.Blocked(q);
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return true;
         }
