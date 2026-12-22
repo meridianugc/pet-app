@@ -37,7 +37,7 @@ namespace PocketPet
         Transform stripRoot;
         int stripPick;                       // 0 is a solo pass, 1..8 the rivals
         Racer foe; int stripStake;
-        float stripClock, stripHeat, stripRoll, stripGreen, stripMoved, foeReact, foeX;
+        float stripClock, stripHeat, stripRoll, stripMoved, foeReact, foeX;
         float runSixty, runEighth, runEt, runMph, runReact, stripWait;
         bool stripRed, foeRed, stripCrossed, stripPaid, stripChute, stripSlipUp, stripWon;
         Car stripCar;
@@ -109,6 +109,15 @@ namespace PocketPet
             if (stripRoot.gameObject.activeSelf != near) stripRoot.gameObject.SetActive(near);
             float flood = near ? Mathf.Clamp01((darkness - 0.05f) / 0.6f) : 0;
             foreach (var l in Town.StripLights) { bool on = flood > 0.01f; if (l.enabled != on) l.enabled = on; if (on) l.intensity = flood * 22; }
+            // The whole place is floodlit at night: lift the light around you as you come in.
+            float inside = flood * Mathf.Clamp01(1 - Mathf.Max(Mathf.Abs(at.x - Town.StripArea.center.x) - Town.StripArea.width / 2, Mathf.Abs(at.z - Town.StripArea.center.y) - Town.StripArea.height / 2) / 40);
+            if (inside > 0.01f)
+            {
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, Shapes.Hex("#AEB8CC"), inside * 0.6f);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, Shapes.Hex("#C9BFB2"), inside * 0.6f);
+                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Shapes.Hex("#6E665C"), inside * 0.6f);
+                if (Lighting.Sun != null) { Lighting.Sun.intensity = Mathf.Lerp(Lighting.Sun.intensity, 0.75f, inside); Lighting.Sun.color = Color.Lerp(Lighting.Sun.color, Shapes.Hex("#FFF1D6"), inside); }
+            }
             if (!near) { if (StripOn) StripQuit(false); return; }
             // The regulars show up one per frame, so driving past never hitches.
             for (int i = 0; i < rivals.Length; i++)
