@@ -147,6 +147,15 @@ namespace PocketPet
             if (shopGroups == null || CurSlot.Preview == null) return;
             ShopUndoPreview();
             if (i != CurSlot.Current()) { CurSlot.Preview(i); ShopApplyLook(); }
+            ShopRev();
+        }
+
+        /// Swipe to a cam, exhaust, turbo, blower or intake and the car revs with it on, then settles into its idle.
+        void ShopRev()
+        {
+            string n = CurSlot.Name;
+            if (MyCar == null || Shooting || (n != "Turbo" && n != "Supercharger" && n != "Camshaft" && n != "Cold air intake" && n != "Exhaust")) return;
+            MyCar.RevUp(n == "Camshaft" ? 5f : 3.2f);
         }
 
         /// Runs f against what you OWN, not what's being previewed on the car.
@@ -167,6 +176,7 @@ namespace PocketPet
             MyCar.Spec = MySpec();
             ApplyEngineMods(MyCar);
             ShopApplyLook();
+            ShopRev();
             Burst(MyCar.transform.position + Vector3.up * 1.4f, Hud.Gold);
             ShopRefresh(i);
         }
@@ -432,7 +442,7 @@ namespace PocketPet
                     return l;
                 },
                 Button = i => SwapBtn(i, Save.kit[k], Shop(p.cost[i]), Shop(p.cost[Save.kit[k]])),
-                Press = i => { SwapPay(Shop(p.cost[i]), Shop(p.cost[Save.kit[k]]), p.name); Save.kit[k] = i; Sfx("impactTin_medium_001", 0.5f); },
+                Press = i => { SwapPay(Shop(p.cost[i]), Shop(p.cost[Save.kit[k]]), p.name); Save.kit[k] = i; Sfx("shop_wrench", 0.5f); },
                 Preview = i => Save.kit[k] = i,
             };
         }
@@ -483,7 +493,7 @@ namespace PocketPet
                     else Earn(StepCost(i, cur) / 2, "for the " + PerfProduct(p, cur));
                     Save.carParts[p] = i;
                     var after = MySpec();
-                    Sfx(i > cur ? "jingle_skill" : "impactTin_medium_001", 0.55f);
+                    Sfx("shop_wrench", 0.55f);
                     Toast((i == 0 ? "Back to stock " + part.name.ToLower() : PerfProduct(p, i) + " installed") + ". " + Horsepower(before) + " → " + Horsepower(after) + " hp, " + Sixty(after) + ".");
                 },
             };
@@ -522,7 +532,7 @@ namespace PocketPet
                     if (i > cur) PayBusiness(StepCost(cur, i), "Engine");
                     else Earn(StepCost(i, cur) / 2, "for the old tune");
                     Save.carStage = i;
-                    Sfx("jingle_skill", 0.55f);
+                    Sfx("shop_wrench", 0.55f);
                 },
             };
         }
@@ -565,7 +575,7 @@ namespace PocketPet
                     else Earn(StepCost(i, cur) / 2, "for the nitrous");
                     Save.nitrous = i;
                     MyCar.NitroLeft = i == 2 ? 7f : i == 1 ? 4f : 0;
-                    Sfx("jingle_skill", 0.55f);
+                    Sfx("shop_wrench", 0.55f);
                 },
             };
         }

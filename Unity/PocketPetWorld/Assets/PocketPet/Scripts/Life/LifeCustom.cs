@@ -131,6 +131,8 @@ namespace PocketPet
         {
             if (i <= 0 || i >= hornClips.Length) return null;
             if (hornClips[i] != null) return hornClips[i];
+            hornClips[i] = CarSound.Clip("horn_" + i);      // a real one, where there is a recording
+            if (hornClips[i] != null) return hornClips[i];
             // Each horn is a list of notes: start, length, pitches.
             (float at, float len, float[] hz)[] notes;
             float bright = 0.55f;
@@ -195,7 +197,7 @@ namespace PocketPet
                     return l;
                 },
                 Button = i => Btn(i, get(Look0), Shop(Pick(cards(), i).Cost), name),
-                Press = i => { int cost = Shop(Pick(cards(), i).Cost); if (cost > 0) PayBusiness(cost, name); set(Look0, i); Sfx("impactTin_medium_001", 0.5f); },
+                Press = i => { int cost = Shop(Pick(cards(), i).Cost); if (cost > 0) PayBusiness(cost, name); set(Look0, i); Sfx("shop_wrench", 0.5f); },
                 Preview = i => { set(Look0, i); preview?.Invoke(i); },
             };
         }
@@ -302,7 +304,7 @@ namespace PocketPet
                 {
                     if (i == 0) { AskText(ask, get(Look0) ?? "", max, digits, v => { if (v == (get(Look0) ?? "")) return; if (v != "") PayBusiness(Shop(cost), name); set(Look0, v); ShopFitted(); }); return; }
                     if (i > 1) PayBusiness(Shop(cost), name);
-                    set(Look0, All()[i - 1]); Sfx("impactTin_medium_001", 0.5f);
+                    set(Look0, All()[i - 1]); Sfx("shop_wrench", 0.5f);
                 },
                 Preview = i => { if (i > 0) set(Look0, All()[Mathf.Min(i - 1, All().Count - 1)]); },
             };

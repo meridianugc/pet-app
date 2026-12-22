@@ -347,6 +347,7 @@ namespace PocketPet
         public float LowRef, HighRef;      // rpm each loop was made at
         public bool WantFlutter, WantBlowOff;
         public int WantPops;               // crackles still to play
+        public float PopScale = 1;         // the exhaust: a straight pipe crackles more
         float popTimer, liftTimer, lastGas, shiftDip;
         readonly Random rng = new Random(3);
 
@@ -395,7 +396,7 @@ namespace PocketPet
             if (lastGas > 0.6f && gas < 0.2f)
             {
                 if (P.Turbo > 0 && Boost > 0.35f) { if (P.Flutter) WantFlutter = true; else if (P.BlowOff) WantBlowOff = true; }
-                if (P.Pops && Rpm > P.Redline * 0.55f) { WantPops += 3 + rng.Next(4); liftTimer = 0.9f; }
+                if (P.Pops && Rpm > P.Redline * 0.55f) { WantPops += (int)Math.Round((3 + rng.Next(4)) * PopScale); liftTimer = 0.9f; }
             }
             if (liftTimer > 0) liftTimer -= dt;
             lastGas = gas;

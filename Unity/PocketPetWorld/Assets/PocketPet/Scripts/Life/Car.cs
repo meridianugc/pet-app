@@ -303,8 +303,8 @@ namespace PocketPet
 
         static AudioClip engineClip, hornClip;
 
-        /// Turbo / supercharger kits from the auto shop, so you hear them.
-        public void EngineMods(int turbo, int super) { if (engine != null) engine.SetMods(turbo, super); }
+        /// The cam, exhaust, intake, turbo and supercharger from the auto shop, so you hear them.
+        public void EngineMods(EngineParts fitted) { if (engine != null) engine.SetParts(fitted); }
 
         /// A soft synthesized engine hum, pitched up with speed.
         static AudioClip EngineHum()
@@ -324,6 +324,8 @@ namespace PocketPet
 
         static AudioClip HornTone()
         {
+            if (hornClip != null) return hornClip;
+            hornClip = CarSound.Clip("horn");      // a real horn
             if (hornClip != null) return hornClip;
             int rate = 22050, n = rate / 2;
             var data = new float[n];
@@ -539,6 +541,8 @@ namespace PocketPet
         /// A tire squeal: noise shaped into a rough, wavering screech.
         static AudioClip SkidSound()
         {
+            if (skidClip != null) return skidClip;
+            skidClip = CarSound.Clip("skid");      // a real tire squeal
             if (skidClip != null) return skidClip;
             var data = EngineSynth.Squeal(9);   // rubber stick-slip, not a tone
             skidClip = AudioClip.Create("Skid", data.Length, 1, EngineSynth.Rate, false);

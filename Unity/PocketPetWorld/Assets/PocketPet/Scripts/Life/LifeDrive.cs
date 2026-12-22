@@ -215,7 +215,7 @@ namespace PocketPet
             Hud.SetDriving(true);
             Dash.Show(true);
             RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 210;
-            Sfx("ui_open_002", 0.5f);
+            Sfx("car_door", 0.7f);
             if (Save.First("drive")) Toast("Hold GAS to go and BRAKE to stop. Keep holding BRAKE to back up.");
         }
 
@@ -255,10 +255,10 @@ namespace PocketPet
             RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
             if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
-            if (superOut) { AfterExitSuper(); Sfx("ui_close_002", 0.5f); return; }
+            if (superOut) { AfterExitSuper(); Sfx("car_door", 0.7f); return; }
             SaveCar();
             PlaceCarThing();
-            Sfx("ui_close_002", 0.5f);
+            Sfx("car_door", 0.7f);
             if (testing) { AfterExitCar(); return; }
             if (OwnCar && ParkedInGarage()) return;
             var p = t.position;
