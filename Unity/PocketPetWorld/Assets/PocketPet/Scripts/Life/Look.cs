@@ -4,7 +4,8 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Surfaces with real detail: plank floors with grain, tiles with grout, soft carpet,
-    /// painted walls, a photo lawn, asphalt and concrete. Textures are drawn once in code.
+    /// painted walls, lawn, asphalt and concrete. The baked surfaces (Surf) are used when they're
+    /// there; the versions drawn in code are the fallback.
     public static class Look
     {
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
@@ -34,6 +35,8 @@ namespace PocketPet
 
         public static Material Wood(string hex, float tiles = 1)
         {
+            var real = Surf.Ready ? Surf.Get("planks", Shapes.Hex(hex), tiles) : null;
+            if (real != null) return real;
             return Textured("wood" + hex + tiles, WoodTex(Shapes.Hex(hex)), Vector2.one * tiles, 0.45f, Color.white);
         }
 
@@ -69,6 +72,9 @@ namespace PocketPet
 
         public static Material Tile(string hex, string grout, float tiles)
         {
+            // Eight tiles to a baked repeat against two in the drawn one, so tiles keep their size.
+            var real = Surf.Ready ? Surf.Get("tile", Shapes.Hex(hex), tiles * 0.25f * 1.2f / 2f) : null;
+            if (real != null) return real;
             string key = "tile" + hex + grout + tiles;
             if (cache.TryGetValue(key, out var found)) return found;
             const int S = 128;
@@ -88,6 +94,8 @@ namespace PocketPet
 
         public static Material Carpet(string hex)
         {
+            var real = Surf.Ready ? Surf.Get("carpet", Shapes.Hex(hex)) : null;
+            if (real != null) return real;
             string key = "carpet" + hex;
             if (cache.TryGetValue(key, out var found)) return found;
             const int S = 128;
@@ -104,10 +112,12 @@ namespace PocketPet
             return Textured(key, tex, Vector2.one * 2, 0.02f, Color.white);
         }
 
-        public static Material Paint(string hex) => Shapes.Mat(Shapes.Hex(hex), 0.12f);
+        public static Material Paint(string hex) => (Surf.Ready ? Surf.Get("plaster", Shapes.Hex(hex)) : null) ?? Shapes.Mat(Shapes.Hex(hex), 0.12f);
 
         public static Material Lawn(float tiles)
         {
+            var real = Surf.Ready ? Surf.Get("grass", Shapes.Hex("#7FA04A"), 1, true) : null;
+            if (real != null) return real;
             var tex = Resources.Load<Texture2D>("PocketPet/Tex/Lawn");
             if (tex == null) return Shapes.Mat(Shapes.Hex("#86C060"), 0.1f);
             return Textured("lawn" + tiles, tex, Vector2.one * tiles, 0.08f, Shapes.Hex("#D8F0C0"));
@@ -115,6 +125,8 @@ namespace PocketPet
 
         public static Material Dirt(float tiles)
         {
+            var real = Surf.Ready ? Surf.Get("dirt", (Color?)null, 1, true) : null;
+            if (real != null) return real;
             var tex = Resources.Load<Texture2D>("PocketPet/Tex/Dirt");
             if (tex == null) return Shapes.Mat(Shapes.Hex("#B49C80"), 0.1f);
             return Textured("dirt" + tiles, tex, Vector2.one * tiles, 0.1f, Color.white);
@@ -122,6 +134,8 @@ namespace PocketPet
 
         public static Material Asphalt()
         {
+            var real = Surf.Ready ? Surf.Get("asphalt", (Color?)null, 1, true) : null;
+            if (real != null) return real;
             string key = "asphalt";
             if (cache.TryGetValue(key, out var found)) return found;
             const int S = 128;
@@ -139,6 +153,8 @@ namespace PocketPet
 
         public static Material Concrete(float tiles)
         {
+            var real = Surf.Ready ? Surf.Get("paving", (Color?)null, 1, true) : null;
+            if (real != null) return real;
             string key = "concrete" + tiles;
             if (cache.TryGetValue(key, out var found)) return found;
             const int S = 128;

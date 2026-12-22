@@ -15,11 +15,11 @@ namespace PocketPet
         public readonly List<Vector3> FlatsWalls = new List<Vector3>();   // spots against walls (for people sitting)
         public readonly List<(Vector3 a, Vector3 b)> FlatsBeats = new List<(Vector3, Vector3)>();   // sidewalk stretches to pace
 
-        static readonly Material Grime = Shapes.Mat(Shapes.Hex("#6E6A62"), 0.1f);
-        static readonly Material Board = Shapes.Mat(Shapes.Hex("#8A6A45"), 0.05f);
+        static readonly Material Grime = Surf.Get("concrete", "#6E6A62");
+        static readonly Material Board = Surf.Get("timber", "#8A6A45");
         static readonly Material Char = Shapes.Mat(Shapes.Hex("#26221F"), 0.15f);
-        static readonly Material Rust = Shapes.Mat(Shapes.Hex("#7A4A2E"), 0.1f);
-        static readonly Material Jersey = Shapes.Mat(Shapes.Hex("#BDB8AE"), 0.15f);
+        static readonly Material Rust = Surf.Get("corrugated", "#7A4A2E");
+        static readonly Material Jersey = Surf.Get("concrete", "#BDB8AE");
         static readonly Material SignGreen = Shapes.Mat(Shapes.Hex("#1F6B45"), 0.3f);
 
         // ---------- Route 9 ----------

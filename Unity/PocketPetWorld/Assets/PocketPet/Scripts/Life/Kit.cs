@@ -213,6 +213,25 @@ namespace PocketPet
             }
         }
 
+        /// Which way each face's texture runs, so bumps are lit from the right side.
+        static List<Vector4> Tangents(List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)
+        {
+            var list = new List<Vector4>(v.Count);
+            for (int i = 0; i < v.Count; i++) list.Add(new Vector4(1, 0, 0, -1));
+            for (int i = 0; i < t.Count; i += 3)
+            {
+                int a = t[i], b = t[i + 1], c = t[i + 2];
+                Vector3 e1 = v[b] - v[a], e2 = v[c] - v[a]; Vector2 d1 = u[b] - u[a], d2 = u[c] - u[a];
+                float det = d1.x * d2.y - d2.x * d1.y;
+                if (Mathf.Abs(det) < 1e-12f) continue;
+                Vector3 along = ((e1 * d2.y - e2 * d1.y) / det).normalized, up = (e2 * d1.x - e1 * d2.x) / det;
+                float w = Vector3.Dot(Vector3.Cross(n[a], along), up) < 0 ? -1 : 1;
+                var tan = new Vector4(along.x, along.y, along.z, w);
+                list[a] = tan; list[b] = tan; list[c] = tan;
+            }
+            return list;
+        }
+
         /// Makes the meshes (one object per material, split under 65k vertices) under parent.
         public const string KitMesh = "kit mesh";
 
@@ -243,7 +262,7 @@ namespace PocketPet
                     }
                     start = k;
                     var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                    mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
+                    mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                     mesh.RecalculateBounds();
                     mesh.name = KitMesh;
                     if (release) mesh.UploadMeshData(true);   // abroad: the GPU copy is all we need, halves the memory

@@ -14,8 +14,8 @@ namespace PocketPet
         public static readonly Rect SkyArea = Rect.MinMaxRect(RingW - RingWidth / 2, RingS - RingWidth / 2, RingE + RingWidth / 2, RingN + RingWidth / 2);
         static readonly float[] SkyStreets = { 220, 290, 360, 420 };
         static readonly string[] SkyStreetNames = { "Skyline Boulevard", "Summit Street", "Crown Street", "Aurora Way" };
-        static readonly Material Stripe = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f);
-        static readonly Material EdgeYellow = Shapes.Mat(Shapes.Hex("#F2C94C"), 0.3f);
+        static readonly Material Stripe = Surf.Get("marks", "#F4F4F0");
+        static readonly Material EdgeYellow = Surf.Get("marks", "#F2C94C");
 
         /// The I-5 ring and the downtown streets. Called before the crossing nodes are built.
         void SkylineRoads()

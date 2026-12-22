@@ -39,11 +39,15 @@ namespace PocketPet
             phoneBadge.gameObject.SetActive(n > 0);
             phoneBadgeText.text = n > 9 ? "9+" : n.ToString();
         }
+        int clockTaps; float clockTapAt;
         readonly List<Image> speedButtons = new List<Image>();
         // Needs
         RectTransform needsPanel;
         readonly Image[] needFills = new Image[6];
-        Image moodFill;
+        static readonly string[] NeedPicture = { "hamburger", "high-voltage", "shower", "toilet", "video-game", "speech-balloon" };
+        readonly GameObject[] needRows = new GameObject[6];
+        readonly RectTransform[] needAt = new RectTransform[6];
+        float needsPinnedFor;
         // Queue
         RectTransform queueRow;
         readonly List<(Image bg, Text label, Image bar, Image barBg)> chips = new List<(Image, Text, Image, Image)>();
@@ -226,6 +230,13 @@ namespace PocketPet
             // Clock and money, top right.
             var clock = Card("Clock", safe, Glass);
             Ui.Place(clock.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -18), new Vector2(470, 118));
+            var clockTap = clock.gameObject.AddComponent<Button>();
+            clockTap.transition = Selectable.Transition.None;
+            clockTap.onClick.AddListener(() =>
+            {
+                clockTaps = Time.unscaledTime - clockTapAt < 0.6f ? clockTaps + 1 : 1; clockTapAt = Time.unscaledTime;
+                if (clockTaps == 3 && PerfLog.I != null) { PerfLog.I.Showing = !PerfLog.I.Showing; clockTaps = 0; }
+            });
             dayLabel = Ui.Label("Day", clock.transform, "Monday", 20, Muted, true, TextAnchor.UpperLeft);
             Ui.Place(dayLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -14), new Vector2(240, 28));
             timeLabel = Ui.Label("Time", clock.transform, "8:00 AM", 40, Text, true, TextAnchor.UpperLeft);
@@ -259,22 +270,33 @@ namespace PocketPet
                 speedButtons.Add(b);
             }
 
-            // Needs, bottom left.
-            var needs = Card("Needs", safe, Glass);
+            // Needs, bottom left: six small round gauges with a picture each. A gauge grows and
+            // shows its name only while that need is low; tap to see all of them for a moment.
+            var needs = Ui.Panel("Needs", safe, new Color(0, 0, 0, 0.001f), false, 2f);
             needsPanel = needs.rectTransform;
-            Ui.Place(needsPanel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(240, 20), new Vector2(452, 236));
-            var title = Ui.Label("Title", needs.transform, "NEEDS", 18, Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -14), new Vector2(200, 24));
-            moodFill = Bar(needs.transform, new Vector2(236, -20), new Vector2(192, 12), Mint, out _);
-            var moodWord = Ui.Label("MoodWord", needs.transform, "MOOD", 16, Muted, true, TextAnchor.MiddleRight);
-            Ui.Place(moodWord.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(130, -12), new Vector2(96, 28));
+            Ui.Place(needsPanel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(236, 18), new Vector2(6 * 50, 58));
+            var needsTap = needs.gameObject.AddComponent<Button>();
+            needsTap.transition = Selectable.Transition.None;
+            needsTap.onClick.AddListener(() => needsPinnedFor = needsPinnedFor > 0 ? 0 : 6);
             for (int i = 0; i < 6; i++)
             {
-                int col = i % 2, row = i / 2;
-                float x = 24 + col * 212, y = -56 - row * 60;
-                var l = Ui.Label("Need", needs.transform, Needs.Names[i], 21, Text, true, TextAnchor.UpperLeft);
-                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, y), new Vector2(192, 28));
-                needFills[i] = Bar(needs.transform, new Vector2(x, y - 30), new Vector2(192, 16), Mint, out _);
+                var back = Ui.Panel("Need " + Needs.Names[i], needs.transform, new Color(0.05f, 0.06f, 0.1f, 0.62f), true);
+                back.type = Image.Type.Simple; back.raycastTarget = false;
+                needAt[i] = back.rectTransform;
+                Ui.Place(needAt[i], new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(25 + i * 50, 27), new Vector2(44, 44));
+                var fill = Ui.Panel("Fill", back.transform, Mint, true);
+                fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Radial360; fill.fillOrigin = 2; fill.raycastTarget = false;
+                Ui.Stretch(fill.rectTransform, 1, 1, 1, 1);
+                needFills[i] = fill;
+                var core = Ui.Panel("Core", back.transform, new Color(0.08f, 0.1f, 0.16f, 1), true);
+                core.type = Image.Type.Simple; core.raycastTarget = false;
+                Ui.Stretch(core.rectTransform, 5, 5, 5, 5);
+                Art(core.transform, ActIcons.Art(NeedPicture[i]), Vector2.zero, 24);
+                var name = Ui.Label("Name", back.transform, Needs.Names[i], 17, Text, true);
+                name.raycastTarget = false;
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(110, 22));
+                Ui.Shadow(name, 0.7f, 2);
+                needRows[i] = name.gameObject;
             }
 
             // Action queue, bottom center.
@@ -430,13 +452,22 @@ namespace PocketPet
             if (showDirty) dirtyLabel.text = "Dirty cash  $" + s.dirty.ToString("N0");
             for (int i = 0; i < 4; i++) speedButtons[i].color = life.Speed == i ? Mint : new Color(1, 1, 1, 0.08f);
             for (int i = 0; i < 4; i++) speedButtons[i].transform.GetChild(0).GetComponent<Image>().color = life.Speed == i ? Ink : Color.white;
+            needsPinnedFor -= Time.unscaledDeltaTime;
+            float nx = 0;
             for (int i = 0; i < 6; i++)
             {
-                SetFill(needFills[i], s.needs[i] / 100f);
+                bool low = s.needs[i] < 30, wide = low || needsPinnedFor > 0;
+                needFills[i].fillAmount = Mathf.Clamp(s.needs[i] / 100f, 0.04f, 1);
                 needFills[i].color = Color.Lerp(needFills[i].color, Needs.BarColor(s.needs[i]), Time.unscaledDeltaTime * 5);
+                float size = Mathf.MoveTowards(needAt[i].sizeDelta.x, wide ? 66 : 44, Time.unscaledDeltaTime * 160);
+                if (low && s.needs[i] < 15) size += Mathf.Sin(Time.unscaledTime * 5) * 0.6f;
+                needAt[i].sizeDelta = Vector2.one * size;
+                float slot = Mathf.Lerp(50, 104, Mathf.InverseLerp(44, 66, size));
+                needAt[i].anchoredPosition = new Vector2(nx + slot / 2, 5 + size / 2);
+                nx += slot;
+                if (needRows[i].activeSelf != wide) needRows[i].SetActive(wide);
             }
-            SetFill(moodFill, (mood + 100) / 200f);
-            moodFill.color = mc;
+            if (Mathf.Abs(needsPanel.sizeDelta.x - nx) > 0.5f) needsPanel.sizeDelta = new Vector2(nx, 58);
 
             var q = life.You.Queue;
             for (int i = 0; i < chips.Count; i++)

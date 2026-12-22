@@ -58,9 +58,9 @@ namespace PocketPet
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center
 
-        static readonly Material Curb = Shapes.Mat(Shapes.Hex("#CFC9BF"), 0.2f);
-        static readonly Material White = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f);
-        static readonly Material Yellow = Shapes.Mat(Shapes.Hex("#F2D45C"), 0.3f);
+        static readonly Material Curb = Surf.Get("concrete", "#CFC9BF", 2);
+        static readonly Material White = Surf.Get("marks", "#F4F4F0");
+        static readonly Material Yellow = Surf.Get("marks", "#F2D45C");
         static readonly Material Pole = Shapes.Mat(Shapes.Hex("#3A3F4A"), 0.55f);
         static readonly Color MapRoad = Shapes.Hex("#E9ECF2"), MapBlock = Shapes.Hex("#5B6478"), MapPark = Shapes.Hex("#5FAE6A"), MapWater = Shapes.Hex("#58A6D6"), MapLot = Shapes.Hex("#8892A6");
 
@@ -447,7 +447,7 @@ namespace PocketPet
             Pins.Add((new Vector2(-80, -40), MapPark, "Maple Park"));
             // Pond with a stone rim.
             Disc(PondCenter, PondSize + Vector2.one * 1.4f, 0.006f, Look.Dirt(0.5f), "Pond rim");
-            Disc(PondCenter, PondSize, 0.02f, Shapes.Mat(Shapes.Hex("#4E9CC2"), 0.72f), "Pond");
+            Disc(PondCenter, PondSize, 0.02f, Surf.Water("#35685F", 0.85f), "Pond");
             Map.Add((new Rect(PondCenter - PondSize, PondSize * 2), MapWater, 3));
             // Paths: a loop around the pond and a path in from Park Road.
             Ring(PondCenter, PondSize + Vector2.one * 4.2f, 2.4f, 0.014f, Look.Concrete(0.5f), "Path");
