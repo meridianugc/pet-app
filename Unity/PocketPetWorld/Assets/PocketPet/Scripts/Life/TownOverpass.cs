@@ -315,13 +315,7 @@ namespace PocketPet
                     }
                     return false;
                 }
-                // One road only (not a junction): the center barrier.
-                if (count == 1 && HasBarrier(only) && !Cut(only, S(only, to)))
-                {
-                    float lf = Lat(only, from), lt = Lat(only, to);
-                    if (Mathf.Abs(lf) >= 0.6f && (Mathf.Abs(lt) < 0.6f || Mathf.Sign(lt) != Mathf.Sign(lf))) return true;
-                }
-                return false;
+                return false;   // the center barrier is MedianKeep's job (TownMedian.cs)
             }
             foreach (var o in Spans)
             {
@@ -473,6 +467,7 @@ namespace PocketPet
             foreach (var (a, b) in barrier)
             {
                 Extrude(g, r, a, b, -0.35f, 0.35f, s => h(s) + 0.85f, s => h(s), Jersey, "Center barrier");
+                AddMedian(r, a, b, 0.35f, true);
                 for (float s = a + 14; s < b - 8; s += 44) if (h(s) > 2) OverpassLight(g, r, s);
             }
             small.Build(g, Joint, "Expansion joints");
@@ -551,7 +546,7 @@ namespace PocketPet
             Extrude(g, r, e0, e1, -w - 0.05f, w + 0.05f, s => h(s) + 0.01f, s => -0.02f, Look.Lawn(0.35f), "Hill", false, s => h(s) * 0.9f);
             Extrude(g, r, e0, e1, w - 0.3f, w - 0.1f, s => h(s) + 0.8f, s => h(s) + 0.45f, Rail, "Guardrail");
             Extrude(g, r, e0, e1, -w + 0.1f, -w + 0.3f, s => h(s) + 0.8f, s => h(s) + 0.45f, Rail, "Guardrail");
-            if (HasBarrier(r)) Extrude(g, r, e0, e1, -0.3f, 0.3f, s => h(s) + 0.8f, s => h(s), Jersey, "Center barrier");
+            if (HasBarrier(r)) { Extrude(g, r, e0, e1, -0.3f, 0.3f, s => h(s) + 0.8f, s => h(s), Jersey, "Center barrier"); AddMedian(r, e0, e1, 0.3f, true); }
             var posts = new Batch();
             for (float s = e0 + 2; s < e1 - 1; s += 4)
                 foreach (int side in new[] { -1, 1 })

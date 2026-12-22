@@ -17,6 +17,7 @@ namespace PocketPet
         public bool Nitro { get; private set; }
         public float NitroFill = 1;
         Image nosImg, nosBar; RectTransform nos;
+        Image nosLeft; bool nosLatched, nosWasHeld; int gasFinger = -1;
         public bool ShotDrift;                    // screenshot tour
         Image driftImg; RectTransform drift;
         public float Steer => Wheel != null ? Wheel.Value.x : 0;
@@ -64,10 +65,12 @@ namespace PocketPet
         {
             if (nos == null || nos.gameObject.activeSelf == on) return;
             nos.gameObject.SetActive(on);
+            if (nosLeft != null) nosLeft.gameObject.SetActive(on);
+            if (!on) nosLatched = false;
             // Horn, lights and Get out stand in their own column left of the pedals, so NOS and the minimap never cover them.
         }
         readonly RectTransform[] topRow = new RectTransform[3];
-        public void Show(bool on) { root.gameObject.SetActive(on); if (!on) { Gas = Brake = 0; } }
+        public void Show(bool on) { root.gameObject.SetActive(on); if (!on) { Gas = Brake = 0; nosLatched = false; } }
 
         void Lay(Town town)
         {
@@ -87,6 +90,12 @@ namespace PocketPet
             nosBar.sprite = null;
             Ui.Place(nosBar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(148, 6));
             nos.gameObject.SetActive(false);
+            // A second NOS button for the steering thumb, just above the wheel. A tap on either fires the whole
+            // bottle (tap again to save the rest), and you can slide your gas thumb up onto NOS without letting go of the gas.
+            Hud.RoundButton(root, "up", Shapes.Hex("#2F6FB8"), Color.white, 92, () => { nosLatched = !nosLatched && NitroFill > 0.03f; }, out nosLeft);
+            Ui.Place(nosLeft.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(129, 300), new Vector2(92, 92));
+            Hud.AddCaption(nosLeft.transform, "NOS");
+            nosLeft.gameObject.SetActive(false);
 
             // Horn, lights, get out in a column left of the pedals (the minimap is above the pedals).
             Hud.RoundButton(root, "horn", Glass, Color.white, 86, () => Honk?.Invoke(), out var hornImg);
@@ -299,6 +308,20 @@ namespace PocketPet
             if (text != null && actionText.text != text) actionText.text = text;
         }
 
+        /// The finger that pressed GAS keeps the gas on while it stays down, even if it slides up onto NOS.
+        bool GasFingerDown()
+        {
+            bool found = false;
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.phase == TouchPhase.Began && RectTransformUtility.RectangleContainsScreenPoint(gas, t.position, null)) gasFinger = t.fingerId;
+                if (t.fingerId == gasFinger && t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled) found = true;
+            }
+            if (!found) gasFinger = -1;
+            return found;
+        }
+
         bool Held(RectTransform r)
         {
             for (int i = 0; i < Input.touchCount; i++)
@@ -314,7 +337,7 @@ namespace PocketPet
 
         void Update()
         {
-            bool g = Held(gas), b = Held(brake);
+            bool g = Held(gas) || GasFingerDown(), b = Held(brake);
             if (ShotGas >= 0) { g = ShotGas > 0.5f; b = false; }
             Gas = Mathf.MoveTowards(Gas, g ? 1 : 0, Time.unscaledDeltaTime * 5);
             Brake = b ? 1 : 0;
@@ -322,8 +345,13 @@ namespace PocketPet
             Press(brakeImg, b);
             Drift = Held(drift) || ShotDrift;
             Press(driftImg, Drift);
-            Nitro = nos.gameObject.activeSelf && (Held(nos) || ShotNitro);
+            bool nh = nos.gameObject.activeSelf && Held(nos);
+            if (nh && !nosWasHeld) nosLatched = !nosLatched && NitroFill > 0.03f;   // a tap fires the whole bottle
+            nosWasHeld = nh;
+            if (NitroFill <= 0.01f) nosLatched = false;
+            Nitro = nos.gameObject.activeSelf && (nh || nosLatched || ShotNitro);
             Press(nosImg, Nitro);
+            if (nosLeft != null) nosLeft.color = Nitro ? Shapes.Hex("#5AB8FF") : Shapes.Hex("#2F6FB8");
             nosBar.rectTransform.sizeDelta = new Vector2(148 * Mathf.Clamp01(NitroFill), 6);
             lightsBtn.color = LightsOn ? Hud.Gold : Glass;
         }
