@@ -123,7 +123,7 @@ namespace PocketPet
                 desk.Add(new Act { Name = "Buy a ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
             }
             w.Security.Add(new Act { Name = "Go through security", Minutes = 3, Line = "Shoes off, laptop out.", Anim = "pickup", Loop = false,
-                Blocked = s => arriving ? "Head to passport control" : !s.checkedIn ? "Check in at the desks first" : s.gun >= 0 ? "Put your gun away. It can't go through security." : null,
+                Blocked = s => arriving ? "Head to passport control" : !s.checkedIn ? "Check in at the desks first" : gunOut ? "Holster your gun first. Your guns go in your checked bag." : null,
                 OnDone = l => l.ScreenBags(w) });
             w.BackToCheckIn.Add(new Act { Name = "Leave", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.Save.cleared = false; l.You.ResetAll(); l.You.Place(w.LandsideIn, 180); } });
             w.Passport.Add(new Act { Name = "Show your passport", Minutes = 1, Line = "Here you go.", Blocked = s => arriving ? null : "This line is for arriving passengers", OnDone = l => l.PassportDone(w, where) });
@@ -249,7 +249,9 @@ namespace PocketPet
             Save.checkedIn = true;
             Save.ticketGate = UnityEngine.Random.Range(0, 6);
             Sfx("ui_select_003", 0.5f);
-            Toast("Checked in! " + FareNames[Save.ticketClass] + ", seat " + MySeat + ", Gate A" + (Save.ticketGate + 1) + ". Security is straight ahead.");
+            gunOut = false;
+            Toast("Checked in! " + FareNames[Save.ticketClass] + ", seat " + MySeat + ", Gate A" + (Save.ticketGate + 1) + ". Security is straight ahead."
+                + (Save.guns.Count > 0 ? " Your guns are declared and locked in your checked bag; you'll have them when you land." : ""));
         }
 
         void ScreenBags(Workplace w)
