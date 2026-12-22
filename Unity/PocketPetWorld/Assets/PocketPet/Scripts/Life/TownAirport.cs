@@ -190,7 +190,7 @@ namespace PocketPet
                 k.Box(DeckSide, V(c, F2 - 0.4f, (a0 + a1) / 2), V(w, 0.72f, a1 - a0), 0, 0.5f, false, true);
                 for (float z = a0 + 5; z < a1; z += 14)
                 {
-                    float px = 300 + s * 49.4f;
+                    float px = 300 + s * 52.5f;      // between the Arrivals lanes and the deck
                     k.Cyl(DeckSide, V(px, 0, z), 0.5f, F2 - 0.7f, 14, false);
                     pierRects.Add(new Rect(px - 0.6f, z - 0.6f, 1.2f, 1.2f));
                     Solids.Add(new Rect(px - 0.5f, z - 0.5f, 1, 1));
