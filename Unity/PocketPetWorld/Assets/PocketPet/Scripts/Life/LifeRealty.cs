@@ -562,7 +562,23 @@ namespace PocketPet
         // ---------- Scrolling lists ----------
 
         /// A vertical scrolling area filling the body above the bottom padding.
-        RectTransform ScrollArea(RectTransform body, float top, float bottom, float height)
+        static readonly Dictionary<string, ScrollRect> scrolls = new Dictionary<string, ScrollRect>();
+
+        /// Tapping a button in a list redraws the whole panel. If the same list was still on screen
+        /// a moment ago, the new one carries on from where you had scrolled to. A list you open
+        /// fresh starts at the top.
+        static void KeepScroll(ScrollRect scroll, string key)
+        {
+            // A destroyed panel lives until the end of the frame, so finding it here means a redraw.
+            if (scrolls.TryGetValue(key, out var old) && old != null)
+            {
+                scroll.content.anchoredPosition = new Vector2(scroll.content.anchoredPosition.x, old.content.anchoredPosition.y);
+                scroll.velocity = old.velocity;
+            }
+            scrolls[key] = scroll;
+        }
+
+        RectTransform ScrollArea(RectTransform body, float top, float bottom, float height, [System.Runtime.CompilerServices.CallerMemberName] string key = "")
         {
             var view = Ui.Rect("Viewport", body);
             Ui.Stretch(view, 0, 0, top, bottom);
@@ -573,6 +589,7 @@ namespace PocketPet
             scroll.horizontal = false; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Elastic;
             scroll.viewport = view; scroll.content = content; scroll.scrollSensitivity = 30;
             Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1232, height));
+            KeepScroll(scroll, key);
             return content;
         }
 
