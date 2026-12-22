@@ -28,6 +28,7 @@ namespace PocketPet
         void HallTick()
         {
             TentRoof.SetNight(darkness);
+            AirLifeTick();
             var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             float far = (new Vector2(me.x, me.z) - new Vector2(300, 700)).magnitude;
             bool coming = Abroad.Here == null && !Inside && far < 480 || flying && Save.ticketTo == "" && Save.abroad != "";

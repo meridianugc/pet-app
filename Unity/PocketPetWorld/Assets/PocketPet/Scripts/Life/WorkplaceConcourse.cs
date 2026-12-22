@@ -13,7 +13,7 @@ namespace PocketPet
         public const int ConGates = 8;
 
         /// Places you look at from over your shoulder, with a real ceiling.
-        public bool EyeLevel => Id == "greathall" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || IsConcourse;
+        public bool EyeLevel => Id == "greathall" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse;
         public bool IsConcourse => Id.StartsWith("concourse");
         public int Letter => IsConcourse ? Id[Id.Length - 1] - '0' : -1;
 
@@ -373,9 +373,22 @@ namespace PocketPet
                 var g = Group("Bridge doors", V(1.2f, 0, 4.5f)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.4f, 0); b.size = V(0.8f, 2.8f, 3.6f);
                 BridgeDoorB = MakeThing(g, "airbridgeB", "Bridge to the terminal", V(2.4f, 0, 8.6f), 270);
             }
+            if (n == 2)
+            {
+                // The elevator up the control tower, at the east end.
+                k.Box(main, P(131.5f, 1.8f, 15), V(0.7f, 3.6f, 4.6f), 0, 0.5f); k.Box(steel, P(131.1f, 1.3f, 15), V(0.1f, 2.6f, 2.6f), 0, 0.5f); k.Box(dark, P(131.04f, 1.3f, 15), V(0.05f, 2.6f, 0.05f), 0, 0.5f); k.Box(glow, P(131.08f, 2.75f, 15), V(0.08f, 0.1f, 2.7f), 0, 0.5f);
+                Sign(P(131.0f, 4.1f, 15), 270, "CONTROL TOWER TOURS", ConMain[n], 5.4f, 0.8f);
+                var tg = Group("Tower elevator", V(131.2f, 0, 15)); var tb = tg.AddComponent<BoxCollider>(); tb.center = V(0, 1.4f, 0); tb.size = V(0.8f, 2.8f, 3.2f);
+                TowerDoor = MakeThing(tg, "towerlift", "Control tower elevator", V(129.6f, 0, 15), 90);
+            }
             string[] folk = { "Casual2_Female", "Suit_Male", "Casual_Male", "Casual3_Female", "Suit_Female", "Casual2_Male" };
             var lanes = new[] { (V(6, 0, 12), V(56, 0, 12)), (V(58, 0, 18), V(8, 0, 18)), (V(76, 0, 12), V(126, 0, 12)), (V(126, 0, 18), V(76, 0, 18)), (V(12, 0, 14), V(48, 0, 14)), (V(120, 0, 16), V(86, 0, 16)), (V(60, 0, 19.3f), V(74, 0, 19.3f)) };
             for (int i = 0; i < lanes.Length; i++) Motion.Walker(O + lanes[i].Item1, O + lanes[i].Item2, folk[(i + n) % folk.Length], i * 7 + n * 3 + 1, (i * 0.31f) % 1, i % 3 != 2);
+            yield return null;
+            // One flight is boarding: a line at the podium. And more people at the seats and tables.
+            int busy = n == 0 ? 2 : n == 1 ? 5 : 6; bool up = busy % 2 == 1; float bx = gx[busy / 2] + 5.4f, bd = up ? -1 : 1, bz = up ? D : 0;
+            for (int i = 0; i < 6; i++) Motion.Stay(P(bx + Mathf.Sin(i * 1.7f) * 0.12f, 0, bz + bd * (3.2f + i * 0.95f)), (up ? 0 : 180) + i * 23 % 30 - 15, folk[(i + n) % 6], i + n * 7);
+            for (int g = 0; g < ConGates; g++) for (int s = 0; s < 2; s++) { bool north = g % 2 == 1; float dir = north ? 1 : -1; int seat = (g + s * 2 + n) % 5; if (seat == (g * 2 + 3) % 5 || seat == g * 2 % 5) continue; Motion.Stay(P(gx[g / 2] - 6.6f + seat * 1.28f, 0, (north ? D : 0) - dir * (2.6f + 1.9f)), north ? 180 : 0, folk[(g * 3 + s + n) % 6], g * 2 + s, true); }
             yield return null;
             k.Build(root, "Concourse", true, true);
             for (int i = 0; i < 6; i++) foreach (var z in new[] { 6f, 24f }) Lamp(V(11 + i * 22, 4.8f, z), 19, 0.9f, "#FFF6E6");
@@ -677,12 +690,13 @@ namespace PocketPet
             float dt = Time.deltaTime; var me = Avatar.Player.position; bool aboard = Riding(me), between = !aboard && me.z - w.O.z > 5.8f;
             if (run <= 0)
             {
+                AirSounds.Train(0);
                 dwell = aboard ? dwell + dt : 0;
                 bool go = dwell > 3.2f;
                 open = Mathf.MoveTowards(open, go ? 0 : 1, dt * 1.6f); Doors();
                 if (go) Gates(true); else if (open > 0.5f) Gates(false);
                 if (between) dwell = Mathf.Min(dwell, 1);
-                if (go && open <= 0) { to = Next; run = 0.0001f; Leaving?.Invoke(to); }
+                if (go && open <= 0) { AirSounds.Chime(); to = Next; run = 0.0001f; Leaving?.Invoke(to); }
                 return;
             }
             // One trip: gather speed, run, and brake into the next station (about 11 seconds).
@@ -691,6 +705,7 @@ namespace PocketPet
             if (s > Stop / 2 && Station != to) { Station = to; if (Station == 0) dir = 1; if (Station == 3) dir = -1; Show(); }
             platform.localPosition = V(s < Stop / 2 ? -s : Stop - s, 0, 0); tunnel.localPosition = V(-(s % (Bay * 2)), 0, 0);
             foreach (var h in wheels) h.Rotate(0, 0, v * dt * 40);
+            AirSounds.Train(v / top); if (run - dt < T - 4 && run >= T - 4) AirSounds.Chime();
             car.localPosition = V(0, Mathf.Sin(run * 9) * 0.006f * v / top, 0);
             if (run >= T) { platform.localPosition = Vector3.zero; run = 0; dwell = 0; to = -1; }
         }

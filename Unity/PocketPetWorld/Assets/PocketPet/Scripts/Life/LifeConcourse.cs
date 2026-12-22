@@ -20,7 +20,7 @@ namespace PocketPet
         void PlanConcourse(int n)
         {
             if (pier != null && pier.Letter == n) return;
-            if (pier != null && ShopIn == pier) return;
+            if (pier != null && (ShopIn == pier || towerCab != null && ShopIn == towerCab)) return;
             TakeDown(ref pier);
             pier = Workplace.Build(transform, "concourse" + n, new Vector3(5800, 0, 30));
         }
@@ -169,6 +169,7 @@ namespace PocketPet
         {
             WireGates(w, "", w.Letter * 8);
             WireShops(w);
+            if (w.TowerDoor != null) w.TowerDoor.Add(new Act { Name = "Tower tour · $" + TowerFee, Minutes = 0, Cost = TowerFee, OnDone = l => l.EnterCab() });
             if (w.BridgeDoorB != null) w.BridgeDoorB.Add(new Act { Name = "Walk over the bridge", Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorB) });
         }
 

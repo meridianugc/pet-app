@@ -29,6 +29,8 @@ namespace PocketPet
             if (feet < -0.3f) return 3;            // on the escalator down to the train
             if (IsConcourse) return z < 7.4f && x > 20 && x < 34 || z < 7.4f && x > 52 && x < 80 || z < 7.4f && x > 98 && x < 112 || z > 22.6f && (x > 20 && x < 34 || x > 52 && x < 80 || x > 98 && x < 112) ? 3.3f : VaultY(z) - 0.6f;
             if (Id == "airbridge") return 4.6f;
+            if (Id == "citytrain") return z > 7.1f ? 2.65f : 4.7f;
+            if (Id == "towercab") return CabY + 3.7f;
             if (Id == "airtrain") return z > 6.8f ? 2.5f : 4.4f + Mathf.Max(0, feet);
             if (Id == "airhotel") return x < 19 ? 4.7f : x < 31 ? 2.9f : 99;
             bool under = z > BalZ0 && z < BalZ1 && (x < BalW || x > HallW - BalW || z < BridgeZ);
@@ -39,6 +41,7 @@ namespace PocketPet
         public Rect RoomAt(Vector3 p)
         {
             if (Stairs != null && Hall.FootY < -0.3f) { var h = WellHole(Stairs.Top - Stairs.Dir * 3, Stairs.Dir); var e = Stairs.Dir * 3; return Rect.MinMaxRect(h.xMin + Mathf.Min(0, e.x), h.yMin + Mathf.Min(0, e.z), h.xMax + Mathf.Max(0, e.x), h.yMax + Mathf.Max(0, e.z)); }
+            if (Id == "citytrain") return p.z - O.z > 7.3f ? new Rect(O.x + 4, O.z + 7.2f, 32, 3.7f) : new Rect(O.x, O.z, W, 7);
             if (Id == "airtrain") return p.z - O.z > 6.9f ? new Rect(O.x + 3, O.z + 6.8f, 28, 3.6f) : new Rect(O.x, O.z, p.x - O.x > 33 ? W : 34, 6.6f);
             if (Id != "airhotel") return new Rect(O.x, O.z, W, D);
             float x = p.x - O.x;
@@ -145,6 +148,14 @@ namespace PocketPet
             string[] folk = { "Casual2_Female", "Suit_Male", "Casual_Male", "Casual3_Female", "Suit_Female", "Casual2_Male", "OldClassy_Female", "Casual_Bald" };
             var lanes = new[] { (V(26.4f, 0, 5), V(26.4f, 0, 42)), (V(49.6f, 0, 42), V(49.6f, 0, 6)), (V(38, 0, 32), V(38, 0, 60)), (V(36.6f, 0, 58), V(36.6f, 0, 33)), (V(16, 0, 8), V(16, 0, 55)), (V(60, 0, 54), V(60, 0, 8)), (V(12, UpY, 12), V(12, UpY, 56)), (V(64, UpY, 55), V(64, UpY, 12)), (V(22, UpY, 5.5f), V(54, UpY, 5.5f)), (V(30, 0, 52), V(47, 0, 55)) };
             for (int i = 0; i < lanes.Length; i++) Motion.Walker(O + lanes[i].Item1, O + lanes[i].Item2, folk[i % folk.Length], i * 5 + 2, (i * 0.37f) % 1, i % 4 != 3);
+
+            yield return null;
+            // The security line: in at the front doors, down the hall, through the scanner, and off to the train.
+            var well = Stairs.Top + Stairs.Side * 0.81f;
+            Motion.Line(new[] { P(38, 0, -1.2f), P(38, 0, 5), P(27.6f, 0, 8), P(27.6f, 0, 50), P(36, 0, 54), P(36, 0, 64.2f), P(36, 0, 68.5f), well - Stairs.Dir * 1.2f, well, well + Stairs.Dir * WellRun + Vector3.down * WellDrop, well + Stairs.Dir * (WellRun + 1.4f) + Vector3.down * WellDrop }, 5, 12, folk);
+            yield return null;
+            // Families saying goodbye, someone on the phone, people waiting by the garden and at the windows.
+            foreach (var (x, y, z, yaw, n) in new[] { (44.5f, 0f, 9.5f, 200f, 1), (45.6f, 0f, 8.6f, 290f, 4), (46.0f, 0f, 9.9f, 240f, 6), (30.5f, 0f, 47f, 150f, 3), (31.4f, 0f, 46.1f, 330f, 5), (22.6f, UpY, 8f, 0f, 2), (21.9f, UpY, 8.9f, 120f, 7), (12.6f, 0f, 88f, 0f, 8), (26f, 0f, 87.5f, 20f, 9), (63.5f, 0f, 78f, 200f, 10) }) Motion.Stay(P(x, y, z), yaw, folk[n % folk.Length], n);
 
             yield return null;
             k.Build(root, "Great hall");
