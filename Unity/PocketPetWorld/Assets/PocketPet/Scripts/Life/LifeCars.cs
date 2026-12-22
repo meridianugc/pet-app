@@ -386,7 +386,11 @@ namespace PocketPet
         bool CarAtBay => MyCar != null && (InCar ? (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) : (MyCar.transform.position - BayAt).magnitude < 16);
         int Shop(int cost) => Mathf.RoundToInt(cost * (1 - Skills.Level(Save.skills[(int)Skill.Mechanic]) * 0.04f) / 10f) * 10;
 
-        void OpenBay()
+        /// Customize: the graphic shop screen (LifeGarageShop).
+        void OpenBay() => OpenGarage();
+
+        /// The old list version, kept for the earlier screenshot tours.
+        void OpenBayMenu()
         {
             var items = new List<(string, string, bool, Action)>();
             string far = CarAtBay ? null : "Drive your car here first";
@@ -452,6 +456,15 @@ namespace PocketPet
         /// Respawns your car so paint starts from the factory colors.
         void RebuildCar()
         {
+            if (MyCar != null && BlenderCar.Is(MyCar.Spec.Kit))
+            {
+                // Blender cars repaint in place, so nothing respawns (you may be sitting in it).
+                ShopApplyLook();
+                MyCar.Spec = MySpec();
+                Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
+                Sfx("jingle_money", 0.5f);
+                return;
+            }
             if (superOut)
             {
                 Repaint(superCar.gameObject, SuperSpec.Kit, Shapes.Hex(SuperSpec.Paint));
@@ -497,7 +510,7 @@ namespace PocketPet
             Cam(BayAt + new Vector3(-1, 0.5f, 0), 150, 22, 9f);
             yield return snap("55-service-bay", 2f);
             You.Place(bayThing.Stand, 270);
-            OpenBay();
+            OpenBayMenu();
             yield return snap("56-customize", 1.2f);
             Hud.CloseModal();
             PickPaint(600);
