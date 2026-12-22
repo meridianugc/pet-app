@@ -8,7 +8,7 @@ namespace PocketPet
     public partial class Town
     {
         /// Each concourse: its middle (z), its west and east ends, its color.
-        static readonly (float z, float x0, float x1, string color)[] Concourses = { (864, 110, 490, "#B4573A"), (994, 70, 530, "#2B5D8A"), (1124, 150, 450, "#3F6B4A") };
+        static readonly (float z, float x0, float x1, string color)[] Concourses = { (864, 110, 490, "#B4573A"), (1010, 70, 530, "#2B5D8A"), (1156, 150, 450, "#3F6B4A") };
         const float ConHalf = 12, BridgeX = 274, BridgeY = 13;
 
         void DrawConcourses(Kit k)
@@ -45,12 +45,12 @@ namespace PocketPet
                 Map.Add((Rect.MinMaxRect(x0, cz - ConHalf, x1, cz + ConHalf), Shapes.Hex(hex), 3));
 
                 // Gates every 46 m: a bridge arm, a painted stand and a jet, a few of them empty. The lane
-                // south of A is kept clear for the jets that roll under the footbridge.
+                // south of A and the taxiway north of C are kept clear for jets on the move.
                 int n = 0;
                 for (float x = x0 + 26; x < x1 - 14; x += 46)
                     foreach (int s in new[] { -1, 1 })
                     {
-                        if (c == 0 && s < 0) continue;
+                        if (c == 0 && s < 0 || c == 2 && s > 0) continue;
                         n++; float wall = cz + s * ConHalf, yaw = s < 0 ? 0 : 180;
                         var at = V(x, 0, wall + s * 24); var turn = Quaternion.Euler(0, yaw, 0);
                         var door = at + turn * V(-2.3f, 0, 12.6f); var from = V(door.x - s * -4.5f, 0, wall); var d = door - from; float reach = new Vector2(d.x, d.z).magnitude, by = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; var mid2 = (door + from) / 2;

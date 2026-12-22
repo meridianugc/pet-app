@@ -314,6 +314,8 @@ namespace PocketPet
                 k.Box(yellow, P(W / 2, -4.57f, s < 0 ? -62 : D + 62), V(330, 0.02f, 0.4f), 0, 0.5f);
                 var rm = new System.Random(40 + s); for (int i = 0; i < 12; i++) { float x = -170 + i * 40 + rm.Next(20), h = 34 + rm.Next(34), zz = s < 0 ? -250 : D + 250; k.Cyl(rock, P(x, -6, zz), 46, h, 7, false, 0.1f, 9); k.Cyl(snow, P(x, -6 + h * 0.62f, zz), 46 - 37 * 0.62f + 0.4f, h * 0.38f, 7, true, 0.1f, 9.3f); }
             }
+            foreach (int s in new[] { -1, 1 }) root.gameObject.AddComponent<BridgeTraffic>().Set(this, -4.6f, s < 0 ? -62 : D + 62, W / 2, n + (s < 0 ? 0 : 1));
+            root.gameObject.AddComponent<ApronCrew>().Set(this);
             yield return null;
             // ----- Eight gates: seats, a podium with its screen, and the door to the jet bridge.
             conStands.Clear();
@@ -475,19 +477,66 @@ namespace PocketPet
         public static int GetHashCode2(this string s) { int h = 17; foreach (char c in s) h = h * 31 + c & 0xFFFFFF; return h; }
     }
 
-    /// Jets taxiing under the footbridge, one after another.
+    /// Jets taxiing past the windows (or under the footbridge), one after another.
     public class BridgeTraffic : MonoBehaviour
     {
-        Workplace w; float ground, x = -90; Jet jet; int n;
-        public void Set(Workplace place, float g) { w = place; ground = g; }
+        Workplace w; float ground, z, mid, x = -90; Transform jet; int n;
+        public void Set(Workplace place, float g, float lane = 38, float middle = 6, int first = 0) { w = place; ground = g; z = lane; mid = middle; n = first; x = -90 - first * 60; }
         void Update()
         {
             if (Hall.In != w || w.Unfinished) return;
             int way = n % 2 == 0 ? 1 : -1;
-            if (jet == null) { jet = Jet.Build(transform, new[] { Jet.MapleAir, Jet.Nordvind, Jet.Skyline, Jet.AureliaAir }[n % 4], Vector3.zero, 90 * way); jet.GearDown(true); jet.LandingLight(true); }
+            if (jet == null)
+            {
+                var k = new Kit(); Town.FarJet(k, Vector3.zero, 0, new[] { Jet.MapleAir, Jet.Nordvind, Jet.Skyline, Jet.AureliaAir }[n % 4]);
+                k.Box(Shapes.Glow(Shapes.Hex("#FF3B30")), new Vector3(0, 6.1f, 0), new Vector3(0.25f, 0.25f, 0.25f), 0, 0.5f); foreach (var dx in new[] { -1.4f, 1.4f }) k.Box(Shapes.Glow(Shapes.Hex("#FFFBE8")), new Vector3(dx, 3.0f, 5.4f), new Vector3(0.35f, 0.3f, 0.1f), 0, 0.5f);
+                jet = k.Build(transform, "Taxiing jet", false).transform;
+            }
             x += Time.deltaTime * 11;
-            jet.transform.SetPositionAndRotation(w.O + new Vector3(6 + way * x, ground, 38), Quaternion.Euler(0, 90 * way, 0));
-            if (x > 230) { Destroy(jet.gameObject); jet = null; x = -230; n++; }
+            jet.SetPositionAndRotation(w.O + new Vector3(mid + way * x, ground, z), Quaternion.Euler(0, 90 * way, 0));
+            if (x > 260) { Destroy(jet.GetComponent<MeshFilter>()?.sharedMesh); Destroy(jet.gameObject); jet = null; x = -260; n++; }
+        }
+    }
+
+    /// The people and carts working under the gate windows: marshallers with lit wands, loaders by the
+    /// belts, and baggage tugs running up and down.
+    public class ApronCrew : MonoBehaviour
+    {
+        Workplace w; readonly List<(Transform t, float z, float x0, float len, float d0)> tugs = new List<(Transform, float, float, float, float)>(); readonly List<(Transform a, Transform b, float phase)> wands = new List<(Transform, Transform, float)>();
+
+        public void Set(Workplace place)
+        {
+            w = place; float[] gx = { 10.5f, 43, 89, 121.5f }; var vest = Shapes.Mat(Shapes.Hex("#E9F03A"), 0.2f); var wand = Shapes.Glow(Shapes.Hex("#FF7A2A")); var belt = Shapes.Mat(Shapes.Hex("#2B313A"), 0.4f); var yellow = Shapes.Mat(Shapes.Hex("#F0C531"), 0.4f);
+            for (int g = 0; g < 8; g++)
+            {
+                int s = g % 2 == 1 ? 1 : -1; float x = gx[g / 2], wall = s > 0 ? Workplace.ConD : 0;
+                Avatar Crew(float dx, float dz, float yaw)
+                {
+                    var a = Avatar.Spawn(transform, g % 3 == 1 ? "Worker_Female" : "Worker_Male", 1 + g % 4, g % 6, 3, 1, "Ground crew"); a.transform.SetPositionAndRotation(w.O + new Vector3(x + dx, -4.6f, wall + s * dz), Quaternion.Euler(0, yaw, 0));
+                    var v = new GameObject("Vest").transform; v.SetParent(a.transform, false); var k = new Kit(); k.Cyl(vest, new Vector3(0, 0.95f, 0), 0.23f, 0.5f, 10, false, 0.5f, 0.21f); k.Build(v, "Vest", false); return a;
+                }
+                if (g % 2 == 0)
+                {
+                    // In front of the nose, wands going.
+                    var a = Crew(1.6f, 5.2f, s > 0 ? 0 : 180); Transform Wand(float dx) { var t = new GameObject("Wand").transform; t.SetParent(a.transform, false); t.localPosition = new Vector3(dx, 1.35f, 0.18f); var k = new Kit(); k.Box(wand, new Vector3(0, 0.3f, 0), new Vector3(0.06f, 0.55f, 0.06f), 0, 0.5f); k.Build(t, "Wand", false); return t; }
+                    wands.Add((Wand(-0.34f), Wand(0.34f), g));
+                }
+                else
+                {
+                    // A belt loader up to the hold, and someone feeding it.
+                    var k = new Kit(); var at = w.O + new Vector3(x + 6.2f, -4.6f, wall + s * 30); k.Block(yellow, at, new Vector3(2.0f, 0.9f, 5), 0, 0.5f); k.Box(belt, at + new Vector3(-0.6f, 1.7f, 0), new Vector3(0.9f, 0.12f, 6.4f), Quaternion.Euler(s * 16, 0, 0), Vector2.one, true, true);
+                    foreach (var dx in new[] { -0.9f, 0.9f }) foreach (var dz in new[] { -1.6f, 1.6f }) k.Tube(belt, at + new Vector3(dx - 0.12f, 0.4f, dz), at + new Vector3(dx + 0.12f, 0.4f, dz), 0.4f, 10);
+                    k.Build(transform, "Belt loader", false); Crew(8.2f, 28.5f, 270);
+                }
+            }
+            for (int i = 0; i < 4; i++) { var k = new Kit(); Town.Train(k, i + 9); tugs.Add((k.Build(transform, "Baggage tug", false).transform, i % 2 == 0 ? -50 - i : Workplace.ConD + 48 + i, -70 + i * 10, 250, i * 130)); }
+        }
+
+        void Update()
+        {
+            if (w == null || Hall.In != w) return;
+            foreach (var (t, z, x0, len, d0) in tugs) { float d = Mathf.Repeat(Time.time * 6 + d0, len * 2); bool back = d > len; t.SetPositionAndRotation(w.O + new Vector3(x0 + (back ? len * 2 - d : d), -4.6f, z + (back ? 3.5f : 0)), Quaternion.Euler(0, back ? 270 : 90, 0)); }
+            foreach (var (a, b, p) in wands) { float s = Mathf.Sin(Time.time * 2.6f + p) * 32; a.localRotation = Quaternion.Euler(0, 0, 40 + s); b.localRotation = Quaternion.Euler(0, 0, -40 - s); }
         }
     }
 

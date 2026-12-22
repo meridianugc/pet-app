@@ -58,8 +58,7 @@ namespace PocketPet
 
             // ----- Airside: apron, pier, taxiway, runway.
             k.Ground(grass, Rect.MinMaxRect(AirW + 1, TermN, AirE - 1, TaxiZ - 12), 0.008f, 0.12f);
-            k.Ground(apron, Rect.MinMaxRect(20, TermN, 580, TaxiZ - 12), 0.05f, 0.05f);
-            foreach (var a in new[] { Rect.MinMaxRect(-125, 838, -62, 1100), Rect.MinMaxRect(662, 838, 725, 1130) }) k.Ground(apron, a, 0.05f, 0.05f);      // hangar aprons
+            k.Ground(apron, Rect.MinMaxRect(-38, TermN, 638, TaxiZ - 12), 0.05f, 0.05f);
             // Taxiways round and between the concourses, and the lane under the footbridge.
             void Taxi(float xa, float za, float xb, float zb)
             {
@@ -69,7 +68,7 @@ namespace PocketPet
                 for (float d = 0; d <= (east ? xb - xa : zb - za); d += 25) foreach (int s in new[] { -1, 1 }) k.Box(Shapes.Glow(Shapes.Hex("#3D7BFF")), east ? V(xa + d, 0.2f, za + s * (w + 0.6f)) : V(xa + s * (w + 0.6f), 0.2f, za + d), V(0.2f, 0.3f, 0.2f), 0, 0.5f);
                 Map.Add((r, Shapes.Hex("#7E828A"), 2));
             }
-            Taxi(-48, 826, 648, 826); Taxi(-48, 929, 648, 929); Taxi(-48, 1059, 648, 1059); Taxi(-48, 826, -48, 1180); Taxi(648, 826, 648, 1180);
+            Taxi(-48, 826, 648, 826); Taxi(-48, 937, 648, 937); Taxi(-48, 1083, 648, 1083); Taxi(-48, 826, -48, 1180); Taxi(648, 826, 648, 1180);
             k.Ground(tarmac, Rect.MinMaxRect(AirW + 1, TaxiZ - 12, AirE - 1, TaxiZ + 12), 0.085f, 0.25f);
             k.Ground(grass, Rect.MinMaxRect(AirW + 1, TaxiZ + 12, AirE - 1, AirN - 1), 0.008f, 0.12f);
             k.Ground(tarmac, Rect.MinMaxRect(RunwayW0, RunwayZ - RunwayWidth / 2, RunwayW1, RunwayZ + RunwayWidth / 2), 0.08f, 0.25f);
@@ -107,8 +106,8 @@ namespace PocketPet
                     k.Box(Shapes.Glow(Shapes.Hex("#FFF5D6")), p + V(0, 1.05f, 0), V(0.3f, 0.12f, 6f), 0, 0.5f);
                 }
             }
-            RunwayNumbers(RunwayW0 + 46, 90, "09");
-            RunwayNumbers(RunwayW1 - 46, 270, "27");
+            RunwayNumbers(RunwayW0 + 46, 90, "08");
+            RunwayNumbers(RunwayW1 - 46, 270, "26");
             // Edge lights every 30 m.
             for (float x = RunwayW0; x <= RunwayW1; x += 30)
                 foreach (var s in new[] { -1f, 1f })
@@ -124,15 +123,12 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(TermE + 2, TermN + 2.7f, AirE, TermN + 3.3f));
 
             DrawConcourses(k);
-            Tower(k, V(560, 0, 1160));
-            Hangar(k, V(694, 0, 1010), "MAPLE AIR  ·  MAINTENANCE", 270);
-            Hangar(k, V(-94, 0, 1010), "SKY CARGO", 90);
-            FireStation(k, V(-92, 0, 880));
-            FarJet(k, V(690, 0, 930), 0, Jet.MapleAir); FarJet(k, V(-92, 0, 930), 180, Jet.Skyline);
+            Airfield(k);
             // Airside is off limits on foot and by car (you get to your plane through the terminal).
             Solids.Add(Rect.MinMaxRect(AirW, TermN + 3.3f, AirE, AirN));
 
             k.Build(AirRoot, "Airport parts");
+            var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); moving.AddComponent<AirTraffic>().Begin();
         }
 
         static Material Stone(string hex) => EuroTex.Stone(hex);
@@ -287,14 +283,14 @@ namespace PocketPet
             Map.Add((Rect.MinMaxRect(x0, z0, x1, z1), Shapes.Hex("#E2E6EC"), 3));
         }
 
-        void RunwayNumbers(float x, float yaw, string text)
+        void RunwayNumbers(float x, float yaw, string text, float z = RunwayZ)
         {
             var g = new GameObject("Runway " + text, typeof(RectTransform));
             g.transform.SetParent(AirRoot, false);
             var canvas = g.AddComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)g.transform;
             rt.sizeDelta = new Vector2(2600, 1800); rt.localScale = Vector3.one * 0.01f;
-            rt.position = V(x, 0.14f, RunwayZ);
+            rt.position = V(x, 0.14f, z);
             rt.rotation = Quaternion.Euler(90, yaw, 0);
             var label = Ui.Label("N", rt, text, 1500, Color.white, true);
             Ui.Stretch(label.rectTransform);
@@ -334,6 +330,16 @@ namespace PocketPet
             k.Box(Shapes.Mat(Shapes.Hex("#5B6573"), 0.4f), P(0, h / 2 - 1, -d / 2 - 0.05f), V(w - 6, h - 2, 0.2f), yaw, 0.25f);
             for (float x = -w / 2 + 3; x < w / 2 - 2; x += 8) k.Box(DarkSteel, P(x, h / 2 - 1, -d / 2 - 0.15f), V(0.2f, h - 2, 0.1f), yaw, 0.5f);
             Jet.Letters(AirRoot, P(0, h - 1.2f, -d / 2 - 0.3f), yaw, name, "#1C2A44", w - 10, 1.8f);
+            // The other three sides: a color band, high windows, ribs, truck doors and air units.
+            string hue = name.StartsWith("MAPLE") ? "#C8372D" : name.StartsWith("SUMMIT") ? "#C49A4A" : "#5E3FA8"; var band = Shapes.Mat(Shapes.Hex(hue), 0.4f);
+            k.Box(band, at + V(0, h - 3.2f, 0), V(w + 0.2f, 1.2f, d + 0.12f), yaw, 0.5f); k.Box(AirGlass, at + V(0, h - 5.4f, 0), V(w + 0.16f, 1.6f, d + 0.1f), yaw, 0.1f);
+            for (float x = -w / 2; x <= w / 2 + 0.1f; x += 5) k.Box(Steel, P(x, h / 2, d / 2 + 0.12f), V(0.3f, h, 0.24f), yaw, 0.5f);
+            foreach (int e in new[] { -1, 1 }) for (float z = -d / 2; z <= d / 2 + 0.1f; z += 5.75f) k.Box(Steel, P(e * (w / 2 + 0.12f), h / 2, z), V(0.24f, h, 0.3f), yaw, 0.5f);
+            for (float x = -w / 2 + 12.5f; x < w / 2 - 5; x += 15)
+            {
+                k.Box(DarkSteel, P(x, 2.4f, d / 2 + 0.2f), V(4.2f, 4.8f, 0.12f), yaw, 0.5f); for (int j = 1; j < 6; j++) k.Box(Steel, P(x, j * 0.8f, d / 2 + 0.28f), V(4.2f, 0.06f, 0.05f), yaw, 0.5f);
+                k.Box(band, P(x, 5.3f, d / 2 + 0.8f), V(5, 0.15f, 1.4f), yaw, 0.5f, true, true); k.Block(Steel, P(x + 5, 0, d / 2 + 1.4f), V(2, 1.6f, 1.6f), yaw, 0.5f); k.Tube(Steel, P(x + 5, 1.6f, d / 2 + 0.9f), P(x + 5, 9.5f, d / 2 + 0.5f), 0.22f, 8, false);
+            }
             bool side = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f; var foot = side ? new Rect(at.x - d / 2, at.z - w / 2, d, w) : new Rect(at.x - w / 2, at.z - d / 2, w, d);
             Roofs.Add((foot, h + 6)); Map.Add((foot, Shapes.Hex("#C7CBD1"), 3));
         }
@@ -365,6 +371,9 @@ namespace PocketPet
                     k.Block(Shapes.Mat(Shapes.Hex(bags[rng.Next(bags.Length)]), 0.4f), p + r * V(-0.45f + (b % 2) * 0.9f, 0.5f + (b / 2) * 0.45f, -0.7f + (b % 3) * 0.7f), V(0.7f, 0.42f, 0.5f), yaw + rng.Next(-10, 10), 0.5f);
             }
         }
+
+        /// A tug and three loaded carts, drawn round the origin, nose to +z (for the ones that drive about).
+        internal static void Train(Kit k, int seed) => BagCart(k, Vector3.zero, 0, new System.Random(seed));
 
         static void Cone(Kit k, Vector3 at)
         {
