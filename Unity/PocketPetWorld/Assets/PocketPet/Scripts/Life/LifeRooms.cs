@@ -30,7 +30,7 @@ namespace PocketPet
         {
             Hud.OpenModal("Oakline Builders", new Vector2(1300, 690), out var body);
             int built = RoomsBuilt;
-            var sum = Ui.Label("Sum", body, built == 0 ? "Add a room to your home. Each new room costs more than the last." : built + " of 4 rooms added  ·  next room $" + NextRoomPrice.ToString("N0"), 22, Hud.Gold, true, TextAnchor.UpperLeft);
+            var sum = Ui.Label("Sum", body, built == 0 ? "Next room $" + NextRoomPrice.ToString("N0") : built + " of 4 rooms  ·  next $" + NextRoomPrice.ToString("N0"), 22, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(680, 30));
             var realty = Hud.Pill(body, "Bigger house  ›", Hud.Gold, Hud.Ink, 20, () => { Hud.CloseModal(); OpenRealty(); });
             Ui.Place((RectTransform)realty.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(220, 46));
@@ -118,16 +118,13 @@ namespace PocketPet
             float w = (total - gap * (cols - 1)) / cols, h = 560;
             var card = Hud.Card(name, body, new Color(1, 1, 1, 0.07f));
             Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + gap), -44), new Vector2(w, h));
-            var band = Ui.Panel("Band", card.transform, Shapes.Hex(color), false, 1.6f);
-            Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(w - 24, 92));
-            var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-            ic.transform.SetParent(band.transform, false);
-            ic.sprite = Icons.Get(icon); ic.raycastTarget = false;
-            Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 52);
+            Hud.ArtBand(card.transform, new Vector2(12, -12), new Vector2(w - 24, 196), Shapes.Hex(color), ActIcons.Card(name, icon), 156);
             var title = Ui.Label("Name", card.transform, name, 28, Color.white, true, TextAnchor.UpperLeft);
-            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -116), new Vector2(w - 30, 40));
-            var t = Ui.Label("Text", card.transform, text, 20, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -160), new Vector2(w - 34, 230));
+            Hud.Fit(title, 18);
+            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -220), new Vector2(w - 30, 40));
+            var t = Ui.Label("Text", card.transform, text, 19, Hud.Muted, false, TextAnchor.UpperLeft);
+            Hud.Fit(t, 12);
+            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -264), new Vector2(w - 34, h - 264 - 22 - buttons.Count * 70));
             for (int i = 0; i < buttons.Count; i++)
             {
                 var (label, enabled, click) = buttons[i];

@@ -269,16 +269,23 @@ namespace PocketPet
                 bool locked = GoodLocked(g) || PlaneOnly(g);
                 var card = Hud.Card(name, body, new Color(1, 1, 1, locked ? 0.04f : 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, top), new Vector2(w, h));
-                var band = Ui.Panel("Band", card.transform, Shapes.Hex(color), false, 1.6f);
-                Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(w - 20, 54));
-                var title = Ui.Label("Name", band.transform, name, 26, Color.white, true);
-                Ui.Stretch(title.rectTransform);
+                var band = Ui.Panel("Band", card.transform, locked ? new Color(1, 1, 1, 0.07f) : Shapes.Hex(color), false, 1.6f);
+                Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(w - 20, 118));
+                Hud.Art(band.transform, ActIcons.Card(name, "stash"), new Vector2(-w * 0.2f, 0), 100).color = new Color(1, 1, 1, locked ? 0.35f : 1);
+                var title = Ui.Label("Name", band.transform, name, 24, Color.white, true, TextAnchor.MiddleRight);
+                Hud.Fit(title, 15);
+                Ui.Place(title.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 22), new Vector2(w * 0.46f, 34));
+                var worth = Ui.Label("Sells", band.transform, "sells $" + sell.ToString("N0"), 17, new Color(1, 1, 1, 0.85f), true, TextAnchor.MiddleRight);
+                Hud.Fit(worth, 12);
+                Ui.Place(worth.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, -6), new Vector2(w * 0.46f, 24));
+                var bag = Ui.Label("Have", band.transform, "x" + Save.dealStock[g].ToString("N0"), 22, Hud.Gold, true, TextAnchor.MiddleRight);
+                Ui.Place(bag.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, -34), new Vector2(w * 0.46f, 28));
+                if (locked) Hud.Art(band.transform, ActIcons.Art(PlaneOnly(g) ? "parachute" : "locked"), new Vector2(-w * 0.2f, 0), 58);
                 string why = LockWhy(g);
-                string info = why != null ? (g < Crystal ? "Vic: \"Move " + CrewAt + " bags and I'll open up the good stuff.\"" : why) + "\nSells ~$" + sell.ToString("N0")
-                    : PlaneOnly(g) ? "Vic doesn't touch it.\nOrder it from Los Halcones (Network).\nSells ~$" + sell.ToString("N0") + "\nYou have " + Save.dealStock[g]
-                    : "$" + buy + " a bag  ·  sells ~$" + sell.ToString("N0") + "\nYou have " + Save.dealStock[g] + (GoodTag[g] != "" ? "\n" + GoodTag[g] : "");
-                var infoL = Ui.Label("Info", card.transform, info, 19, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(infoL.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -70), new Vector2(w - 24, 104));
+                string info = why != null ? (g < Crystal ? "Move " + CrewAt + " bags to unlock" : why) : PlaneOnly(g) ? "Plane drops only (Network)" : "$" + buy + " a bag";
+                var infoL = Ui.Label("Info", card.transform, info, 18, Hud.Muted, true, TextAnchor.MiddleCenter);
+                Hud.Fit(infoL, 12);
+                Ui.Place(infoL.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -132), new Vector2(w - 24, 46));
                 if (PlaneOnly(g)) continue;
                 int k = g;
                 int small = Save.stash ? 50 : 10;   // the stash house buys in bulk
@@ -287,7 +294,7 @@ namespace PocketPet
                 {
                     int cost = Mathf.RoundToInt(buy * qty * (Save.stash ? 0.7f : 1f));
                     bool ok = !locked && Save.money + Save.dirty >= cost;
-                    var b = Hud.Pill(card.transform, qty + " · $" + (cost >= 10000 ? (cost / 1000f).ToString("0.#") + "k" : cost.ToString("N0")), ok ? (qty == small ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == small ? Hud.Ink : ok ? Color.white : Hud.Muted, 19, () =>
+                    var b = Hud.Pill(card.transform, qty + "\n$" + (cost >= 10000 ? (cost / 1000f).ToString("0.#") + "k" : cost.ToString("N0")), ok ? (qty == small ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == small ? Hud.Ink : ok ? Color.white : Hud.Muted, 19, () =>
                     {
                         if (!ok) { Sfx("ui_error_004", 0.4f); return; }
                         PayMixed(cost);
@@ -299,8 +306,6 @@ namespace PocketPet
                     i++;
                 }
             }
-            var note = Ui.Label("Note", body, "Buyers text you day and night. Heat drops a little every day. Big orders and smuggling runs are in Hustles > Smuggling.", 20, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(note.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 6), new Vector2(1290, 30));
         }
 
         void NightCard(RectTransform body)

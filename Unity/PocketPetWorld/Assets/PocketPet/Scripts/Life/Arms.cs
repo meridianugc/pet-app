@@ -152,6 +152,55 @@ namespace PocketPet
             return go;
         }
 
+        /// A box of rounds with a few stood up in front, for the shop shelf.
+        public static GameObject AmmoModel(Transform parent, int kind)
+        {
+            var go = new GameObject("Ammo"); go.transform.SetParent(parent, false);
+            var t = go.transform;
+            var card = Shapes.Mat(Shapes.Hex(Ammo[kind].color), 0.3f);
+            var brass = Shapes.Mat(Shapes.Hex("#D9A441"), 0.75f);
+            var tip = Shapes.Mat(Shapes.Hex(kind == 2 ? "#C23B2E" : "#B4693A"), 0.6f);
+            Shapes.RoundedBox(t, new Vector3(-0.05f, 0.06f, 0.09f), new Vector3(0.22f, 0.12f, 0.1f), card, "Box", false, 0.01f);
+            Shapes.RoundedBox(t, new Vector3(-0.05f, 0.075f, 0.036f), new Vector3(0.14f, 0.04f, 0.006f), Shapes.Mat(Color.white, 0.2f), "Label", false, 0.003f);
+            float r = kind == 2 ? 0.02f : kind == 3 ? 0.013f : 0.012f, h = kind == 3 ? 0.085f : kind == 2 ? 0.07f : 0.042f;
+            for (int i = 0; i < 5; i++)
+            {
+                var at = new Vector3(-0.11f + i * 0.058f, 0, i % 2 * 0.018f - 0.02f);
+                Shapes.Cylinder(t, at + Vector3.up * h * 0.5f, new Vector3(r * 2, h * 0.5f, r * 2), kind == 2 ? tip : brass, "Case");
+                if (kind == 2) Shapes.Cylinder(t, at + Vector3.up * 0.008f, new Vector3(r * 2.2f, 0.008f, r * 2.2f), brass, "Base");
+                else Shapes.Ball(t, at + Vector3.up * h, r * 1.8f, tip, "Tip").transform.localScale = new Vector3(r * 1.8f, r * (kind == 3 ? 5 : 3), r * 1.8f);
+            }
+            return go;
+        }
+
+        public static GameObject ScopeModel(Transform parent, int kind)
+        {
+            var go = new GameObject("Scope"); go.transform.SetParent(parent, false);
+            var t = go.transform;
+            var body = Shapes.Mat(Shapes.Hex(kind == 3 ? "#26304F" : "#22252B"), 0.55f);
+            var glass = Shapes.Mat(Shapes.Hex("#6FB7FF"), 0.95f);
+            float len = kind == 3 ? 0.34f : 0.26f;
+            Bar(t, Vector3.zero, 0.034f, len, body);
+            Bar(t, new Vector3(0, 0, len * 0.5f), 0.056f, 0.09f, body);
+            Bar(t, new Vector3(0, 0, -len * 0.5f), 0.048f, 0.07f, body);
+            Bar(t, new Vector3(0, 0, len * 0.5f + 0.045f), 0.048f, 0.004f, glass);
+            Bar(t, new Vector3(0, 0, -len * 0.5f - 0.036f), 0.04f, 0.004f, glass);
+            Shapes.Cylinder(t, new Vector3(0, 0.03f, 0), new Vector3(0.03f, 0.014f, 0.03f), body, "Dial");
+            Shapes.Box(t, new Vector3(0, -0.03f, 0.05f), new Vector3(0.03f, 0.03f, 0.02f), body, "Mount");
+            Shapes.Box(t, new Vector3(0, -0.03f, -0.05f), new Vector3(0.03f, 0.03f, 0.02f), body, "Mount");
+            return go;
+        }
+
+        public static GameObject SuppressorModel(Transform parent)
+        {
+            var go = new GameObject("Suppressor"); go.transform.SetParent(parent, false);
+            var dark = Shapes.Mat(Shapes.Hex("#2A2D33"), 0.6f);
+            Bar(go.transform, Vector3.zero, 0.044f, 0.24f, dark);
+            for (int i = 0; i < 5; i++) Bar(go.transform, new Vector3(0, 0, -0.08f + i * 0.03f), 0.047f, 0.006f, Shapes.Mat(Shapes.Hex("#4A4F58"), 0.6f));
+            Bar(go.transform, new Vector3(0, 0, -0.13f), 0.026f, 0.03f, Shapes.Mat(Shapes.Hex("#8C929C"), 0.7f));
+            return go;
+        }
+
         static void Bar(Transform t, Vector3 at, float thick, float length, Material m)
         {
             var c = Shapes.Cylinder(t, at, new Vector3(thick, length / 2, thick), m, "Barrel");

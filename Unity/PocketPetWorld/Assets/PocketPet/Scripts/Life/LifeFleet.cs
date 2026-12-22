@@ -146,17 +146,24 @@ namespace PocketPet
         {
             if (InCar) { Toast("Get out of the car first.", true); return; }
             if (superOut) { Toast("Park the Phantom first.", true); return; }
-            var items = new List<(string, string, bool, Action)>();
+            var items = new List<RadialDial.Item>();
+            // Every car on the dial is a photo of the car itself, with its own paint and parts.
+            void Add(OwnedCar o, string sub, bool ok, Action pick, bool current = false) => items.Add(new RadialDial.Item
+            {
+                Label = CarName(o.model), Sub = sub, Enabled = ok, Pick = pick, Current = current,
+                ModelKey = "car" + JsonUtility.ToJson(new OwnedCar { model = o.model, paint = o.paint, glow = o.glow, spoiler = o.spoiler, stage = o.stage, rim = o.rim, caliper = o.caliper, tint = o.tint, kitFinish = o.kitFinish, kit = o.kit }),
+                Model = r => CarForPhoto(r, o),
+            });
             if (up)
             {
-                if (Save.carBelow) items.Add((CarName(Save.car), "On the elevator  ·  bring it up", !liftBusy, () => StartCoroutine(LiftUp(false))));
-                else items.Add((CarName(Save.car), "Out now  ·  in use", false, null));
+                if (Save.carBelow) Add(PackCurrent(), "On the elevator  ·  bring it up", !liftBusy, () => StartCoroutine(LiftUp(false)), true);
+                else Add(PackCurrent(), "Out now  ·  in use", false, null, true);
             }
-            else items.Add((CarName(Save.car), "The one you're using", false, null));
+            else Add(PackCurrent(), "The one you're using", false, null, true);
             for (int i = 0; i < Save.fleet.Count; i++)
             {
                 int idx = i;
-                items.Add((CarName(Save.fleet[i].model), up ? "In the vault  ·  bring it up" : "Swap to this one", !liftBusy, () =>
+                Add(Save.fleet[i], up ? "In the vault  ·  bring it up" : "Swap to this one", !liftBusy, () =>
                 {
                     if (up)
                     {
@@ -171,9 +178,20 @@ namespace PocketPet
                         Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
                         Toast("Your " + CarName(Save.car) + " is here. The other one went home to your " + (Save.garage >= 2 ? "vault" : "garage") + ".");
                     }
-                }));
+                });
             }
-            Tiles(up ? "Bring a car up" : "Your cars", items, 3);
+            Hud.OpenDial(up ? "Bring a car up" : "Your cars", items, new RadialDial.Options { Icon = up ? "elevator" : "automobile" });
+        }
+
+        GameObject CarForPhoto(Transform parent, OwnedCar o)
+        {
+            var c = Car.Spawn(parent, Car.Lineup[Mathf.Clamp(o.model, 0, Car.Lineup.Length - 1)], parent.position, 0);
+            c.Running = false; c.Player = false; c.Stop();
+            var mine = PackCurrent();   // mods are read from the save, so lend it this car's for a moment
+            Unpack(o); ApplyMods(c); Unpack(mine);
+            c.enabled = false;   // just standing there for its picture
+            Car.All.Remove(c);
+            return c.gameObject;
         }
 
         // ---------- Screenshot tour ----------

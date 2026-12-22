@@ -822,16 +822,12 @@ namespace PocketPet
             float w = 378, h = 500;
             var card = Hud.Card(name, body, new Color(1, 1, 1, 0.07f));
             Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(266 + col * (w + 16), -44), new Vector2(w, h));
-            var band = Ui.Panel("Band", card.transform, Shapes.Hex(color), false, 1.6f);
-            Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(w - 28, 96));
-            var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-            ic.transform.SetParent(band.transform, false);
-            ic.sprite = Icons.Get(icon); ic.raycastTarget = false;
-            Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 56);
+            Hud.ArtBand(card.transform, new Vector2(14, -14), new Vector2(w - 28, 176), Shapes.Hex(color), ActIcons.Card(name, icon), 144);
             var title = Ui.Label("Name", card.transform, name, 30, Color.white, true, TextAnchor.UpperLeft);
-            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -124), new Vector2(w - 36, 40));
-            var t = Ui.Label("Text", card.transform, text, 20, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -170), new Vector2(w - 40, 180));
+            Ui.Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -200), new Vector2(w - 36, 40));
+            var t = Ui.Label("Text", card.transform, text, 19, Hud.Muted, false, TextAnchor.UpperLeft);
+            Hud.Fit(t, 12);
+            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -242), new Vector2(w - 40, h - 242 - 24 - buttons.Count * 72));
             for (int i = 0; i < buttons.Count; i++)
             {
                 var (label, enabled, click) = buttons[i];

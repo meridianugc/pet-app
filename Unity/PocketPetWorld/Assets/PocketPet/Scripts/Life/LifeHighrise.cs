@@ -186,17 +186,7 @@ namespace PocketPet
         {
             int kind = towerIn;
             Hud.OpenModal(TowerName(kind) + " · fire stairs", new Vector2(1300, 720), out var body);
-            for (int i = 0; i < 25; i++)
-            {
-                int f = 25 - i;
-                int col = i % 5, row = i / 5;
-                bool here = f == Tower.OnFloor;
-                string label = (f == 1 ? "L" : f.ToString()) + "  " + FloorLabelAny(kind, f);
-                var b = Hud.Pill(body, label, here ? Hud.Gold : new Color(1, 1, 1, 0.1f), here ? Hud.Ink : Color.white, 18, () => { if (f != Tower.OnFloor) { Hud.CloseModal(); StartCoroutine(ClimbTo(f)); } });
-                var txt = b.GetComponentInChildren<Text>();
-                if (txt != null) { txt.resizeTextForBestFit = true; txt.resizeTextMinSize = 11; txt.resizeTextMaxSize = 18; txt.horizontalOverflow = HorizontalWrapMode.Wrap; }
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * 246, -row * 112), new Vector2(236, 100));
-            }
+            FloorPad(body, f => (f == 1 ? "L" : f.ToString()), f => FloorLabelAny(kind, f), f => false, f => { if (f != Tower.OnFloor) { Hud.CloseModal(); StartCoroutine(ClimbTo(f)); } });
         }
 
         string FloorLabelAny(int kind, int f) => kind >= 2 ? Workplace.HighriseTenant(kind, f) : FloorLabel(kind, f);

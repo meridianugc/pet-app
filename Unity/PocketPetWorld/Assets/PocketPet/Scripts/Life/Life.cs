@@ -341,7 +341,6 @@ namespace PocketPet
                     Tint = a.Main.HasValue ? Needs.BarColor(Save[a.Main.Value]) : a.Trains.HasValue ? Hud.Gold : (Color?)null,
                     Pick = () => { You.Enqueue(t, act); if (Speed == 0) SetSpeed(1); }
                 });
-                if (list.Count >= 6) break;
             }
             Hud.OpenMenu(t.Title, screen, list);
         }
@@ -751,6 +750,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "air") { yield return AirShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "walls") { yield return WallShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -908,6 +908,7 @@ namespace PocketPet
             yield return PineShots((n, w) => Snap(n, w));
             yield return PineSkiShots((n, w) => Snap(n, w));
             yield return PineLifeShots((n, w) => Snap(n, w));
+            yield return DialShots((n, w) => Snap(n, w));
             File.WriteAllText(Path.Combine(folder, "done.txt"), "ok");
         }
     }
