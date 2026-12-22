@@ -14,7 +14,7 @@ namespace PocketPet
             "Go inside", "Go to work", "Go bowling", "Go up to your floor",
             "Go outside", "Leave the club", "Leave the shop", "Leave work", "Leave",
             "Go out to the street", "Go out to Summit Street", "Take the stairs up", "Go back to the house",
-            "Drive", "Drive the Phantom",
+            "Drive", "Drive the Phantom", "Take the elevator",
         };
 
         static bool IsDoorAct(Act a) => a != null && !a.Hidden && PrimaryActs.Contains(a.Name) && !a.Name.StartsWith("Drive");
@@ -87,7 +87,7 @@ namespace PocketPet
             if (!string.IsNullOrEmpty(a.Line)) Say(a.Line);
             Sfx("ui_click_002", 0.45f);
             Complete(new Sim.Job { Thing = d, Act = a, Step = Sim.Job.Phase.Leave });
-            StepThrough();
+            if (a.Name != "Take the elevator") StepThrough();       // that one opens the floor dial; you walk in once you pick
         }
 
         /// After a door: take a step or two away from it, so you walk in (or out) instead of
@@ -113,7 +113,7 @@ namespace PocketPet
 
         void OnDoorFinished(Sim.Job j)
         {
-            if (IsDoorAct(j.Act)) StepThrough();
+            if (IsDoorAct(j.Act) && j.Act.Name != "Take the elevator") StepThrough();
         }
 
     }
