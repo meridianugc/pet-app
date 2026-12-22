@@ -98,7 +98,7 @@ namespace PocketPet
 
         void BuyGarage(int level)
         {
-            if (!CanBuy(Save, GaragePrice[level])) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, GaragePrice[level])) { Toast(ShortBy(Save, GaragePrice[level]), true); return; }
             Spend(GaragePrice[level], "Oakline Builders");
             Save.garage = level;
             ApplyGarage();

@@ -48,7 +48,7 @@ namespace PocketPet
                 var t = Make("italyhome" + i, name, d, new Vector3(2.2f, 2.6f, 1.2f));
                 var stand = d.Stand; float face = d.Face;
                 t.Add(new Act { Name = "About this home", Minutes = 0, OnDone = l => l.Toast(l.ItalyHomeAbout(k)) });
-                t.Add(new Act { Name = "Buy " + name + " · $" + Aurelia.HomePrice[i].ToString("N0"), Minutes = 5, Line = "Lo compro! I'll take it.", Blocked = s => s.italyHomes[k] > 0 ? "It's yours" : !CanBuy(s, Aurelia.HomePrice[k]) ? "Needs $" + Aurelia.HomePrice[k].ToString("N0") : null, OnDone = l => l.BuyItalyHome(k) });
+                t.Add(new Act { Name = "Buy " + name + " · $" + Aurelia.HomePrice[i].ToString("N0"), Minutes = 5, Line = "Lo compro! I'll take it.", Blocked = s => s.italyHomes[k] > 0 ? "It's yours" : !CanBuy(s, Aurelia.HomePrice[k]) ? ShortBy(s, Aurelia.HomePrice[k]) : null, OnDone = l => l.BuyItalyHome(k) });
                 t.Add(new Act { Name = "Sleep here tonight", Minutes = 480, Main = Need.Energy, Gain = 14, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "Buonanotte...", Done = "Buongiorno! Coffee on the terrace.", Blocked = s => ItalyHomeUse(s, k) });
                 t.Add(new Act { Name = "Cook dinner on the terrace", Minutes = 60, Main = Need.Hunger, Gain = 60, Also = new[] { (Need.Fun, 15f) }, Trains = Skill.Cooking, Xp = 50, Anim = "pickup", Line = "Fresh pasta, a little basil, done.", Blocked = s => ItalyHomeUse(s, k) });
                 t.Add(new Act { Name = "Host friends for a long lunch · $300", Minutes = 150, Cost = 300, Main = Need.Social, Gain = 75, Also = new[] { (Need.Fun, 45f), (Need.Hunger, 40f) }, Trains = Skill.Charisma, Xp = 40, Anim = "victory", Line = "Salute! To long lunches.", Blocked = s => ItalyHomeUse(s, k) });
@@ -217,7 +217,7 @@ namespace PocketPet
                 bool ok = st > 0 || CanBuy(Save, Aurelia.HomePrice[i]);
                 var b = Hud.Pill(card.transform, label, ok ? Hud.Mint : new Color(1, 1, 1, 0.1f), ok ? Hud.Ink : Hud.Muted, 19, () =>
                 {
-                    if (Save.italyHomes[k] == 0) { if (CanBuy(Save, Aurelia.HomePrice[k])) BuyItalyHome(k); else { Toast("Not enough money.", true); return; } }
+                    if (Save.italyHomes[k] == 0) { if (CanBuy(Save, Aurelia.HomePrice[k])) BuyItalyHome(k); else { Toast(ShortBy(Save, Aurelia.HomePrice[k]), true); return; } }
                     else Save.italyHomes[k] = Save.italyHomes[k] == 1 ? 2 : 1;
                     OpenRealtyApp(4);
                 });
