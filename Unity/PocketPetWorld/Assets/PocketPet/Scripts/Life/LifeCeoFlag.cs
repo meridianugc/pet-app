@@ -119,36 +119,78 @@ namespace PocketPet
         void BankTab(RectTransform a, BizState b, BizDef d)
         {
             int out_ = 0; foreach (var l in b.loans) out_ += l.amount;
-            Line(a, "Capital to lend $" + b.capital.ToString("N0") + "  ·  out on loan $" + out_.ToString("N0") + " (" + b.loans.Count + " loans)", 0, 0, 1240, 22, Hud.Gold, true);
-            Line(a, "Loan rate " + b.loanRate + "% a month", 0, 40, 300, 20, Color.white);
-            Btn(a, "-1%", 300, 30, 80, b.loanRate > 4, () => { b.loanRate--; E.loanAppsDay = -1; Refresh(); });
-            Btn(a, "+1%", 390, 30, 80, b.loanRate < 30, () => { b.loanRate++; E.loanAppsDay = -1; Refresh(); });
-            Line(a, "Savings rate " + b.savings + "% a year (higher brings more deposits)", 500, 40, 520, 20, Color.white);
-            Btn(a, "-1%", 1040, 30, 80, b.savings > 0, () => { b.savings--; Refresh(); });
-            Btn(a, "+1%", 1130, 30, 80, b.savings < 6, () => { b.savings++; Refresh(); });
-            var content = ScrollArea(a, 96, 0, 900);
-            float y = 0;
-            Line(content, "Loan applications today (" + (b.loanRate > 16 ? "fewer people apply at high rates" : "rates are friendly") + ")", 0, y, 1000, 21, Hud.Gold, true); y += 34;
-            foreach (var app in LoanApps(b))
+            PicStat(a, new Vector2(0, 0), new Vector2(170, TopH), "bank", "$" + b.capital.ToString("N0"), "To lend", Hud.Gold);
+            PicStat(a, new Vector2(178, 0), new Vector2(170, TopH), "handshake", "$" + out_.ToString("N0"), b.loans.Count + (b.loans.Count == 1 ? " loan out" : " loans out"));
+            StepTile(a, 356, 0, 270, "chart-increasing", b.loanRate + "%", b.loanRate > 16 ? "Loan rate, scares some off" : "Loan rate a month", b.loanRate > 4, () => { b.loanRate--; E.loanAppsDay = -1; Refresh(); }, b.loanRate < 30, () => { b.loanRate++; E.loanAppsDay = -1; Refresh(); });
+            StepTile(a, 634, 0, 270, "locked", b.savings + "%", "Savings rate, brings deposits", b.savings > 0, () => { b.savings--; Refresh(); }, b.savings < 6, () => { b.savings++; Refresh(); });
+            PicButton(a, 912, 0, 156, TopH, "money-bag", "Put in $100,000", Save.money >= 100000, () => { Spend(100000, "Bank capital"); b.capital += 100000; Refresh(); });
+            PicButton(a, 1076, 0, 156, TopH, "money-with-wings", "Take out $100,000", b.capital >= 100000, () => { b.capital -= 100000; Save.money += 100000; Refresh(); });
+
+            var apps = LoanApps(b).FindAll(l => l.quiet || b.loanRate <= 16 || (l.amount / 1000 + l.risk) % 3 != 0);   // the rest are priced out
+            float cards = Mathf.Max(1, (apps.Count + 3) / 4) * 288;
+            var content = ScrollArea(a, TopH + 10, 0, 34 + cards + 40 + (b.loans.Count + 3) / 4 * 92);
+            Line(content, "Loan applications today", 0, 0, 600, 21, Hud.Gold, true);
+            if (apps.Count == 0) Line(content, "Nobody else is asking today.", 0, 40, 900, 19, Hud.Muted);
+            for (int i = 0; i < apps.Count; i++)
             {
-                var l = app;
-                if (!l.quiet && b.loanRate > 16 && (l.amount / 1000 + l.risk) % 3 == 0) continue;   // priced out
-                var row = Hud.Card("L", content, l.quiet ? new Color(0.56f, 0.42f, 0.87f, 0.18f) : new Color(1, 1, 1, 0.06f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(1224, 72));
-                Line((RectTransform)row.transform, l.who + " wants $" + l.amount.ToString("N0") + " for " + l.why, 14, 8, 800, 21, Color.white, true);
-                int earn = Mathf.RoundToInt(l.amount * l.rate / 100f / 30f * l.days);
-                Line((RectTransform)row.transform, (l.quiet ? "Quiet loan · your crew collects · " : "") + l.days + " days at " + l.rate + "%/mo  ·  earns $" + earn.ToString("N0") + "  ·  risk of default " + l.risk + "%", 14, 38, 860, 17, l.risk > 30 ? Hud.Coral : Hud.Muted);
-                Btn(row.transform, "Approve", 900, 10, 150, b.capital >= l.amount, () => { b.capital -= l.amount; l.rate = l.quiet ? l.rate : b.loanRate; b.loans.Add(l); E.loanApps.Remove(l); if (l.quiet) Save.heat = Mathf.Min(100, Save.heat + 2); Toast("Approved. " + l.who + " thanks you."); Refresh(); }, true);
-                Btn(row.transform, "Deny", 1060, 10, 150, true, () => { E.loanApps.Remove(l); Refresh(); });
-                y += 80;
+                var l = apps[i];
+                int rate = l.quiet ? l.rate : b.loanRate, earn = Mathf.RoundToInt(l.amount * rate / 100f / 30f * l.days);
+                var c = JobCard(content, i % 4 * 308, 34 + i / 4 * 288, 300, 280, LoanArt(l.who), l.who, "for " + l.why, "$" + l.amount.ToString("N0"), l.quiet);
+                var info = Line(c, "earns $" + earn.ToString("N0") + " in " + l.days + " days", 14, 172, 272, 16, l.quiet ? Hud.Gold : Hud.Mint, true, 24); Hud.Fit(info, 11);
+                MiniBar(c, 14, 196, 272, (100 - l.risk) + "% likely to pay it back", 1 - l.risk / 60f);
+                Btn(c, "Approve", 12, 232, 160, b.capital >= l.amount, () => { b.capital -= l.amount; l.rate = l.quiet ? l.rate : b.loanRate; b.loans.Add(l); E.loanApps.Remove(l); if (l.quiet) Save.heat = Mathf.Min(100, Save.heat + 2); Toast("Approved. " + l.who + " thanks you."); Refresh(); }, true, 42);
+                Btn(c, "Deny", 180, 232, 108, true, () => { E.loanApps.Remove(l); Refresh(); }, false, 42);
             }
-            y += 10;
-            Line(content, "On the books", 0, y, 600, 21, Hud.Gold, true); y += 34;
-            foreach (var l in b.loans) { Line(content, l.who + " · $" + l.amount.ToString("N0") + " · " + l.days + " days left · " + l.rate + "%" + (l.quiet ? " · quiet" : ""), 0, y, 1200, 18, Hud.Muted); y += 28; }
-            y += 10;
-            Btn(content, "Add $100,000 of your cash to the bank's capital", 0, y, 600, Save.money >= 100000, () => { Spend(100000, "Bank capital"); b.capital += 100000; Refresh(); });
-            Btn(content, "Take $100,000 out", 620, y, 400, b.capital >= 100000, () => { b.capital -= 100000; Save.money += 100000; Refresh(); });
+            float y = 34 + cards + 4;
+            if (b.loans.Count > 0) Line(content, "On the books", 0, y, 600, 21, Hud.Gold, true);
+            for (int i = 0; i < b.loans.Count; i++)
+            {
+                var l = b.loans[i];
+                SmallCard(content, i % 4 * 308, y + 34 + i / 4 * 92, 300, LoanArt(l.who), l.who, "$" + l.amount.ToString("N0") + " at " + l.rate + "%", l.days + (l.days == 1 ? " day left" : " days left"), l.quiet ? Hud.Gold : Hud.Muted);
+            }
         }
+
+        const float TopH = 118;
+
+        /// A picture tile with a number you turn up or down.
+        void StepTile(Transform p, float x, float y, float w, string icon, string value, string label, bool less, Action down, bool more, Action up)
+        {
+            PicStat(p, new Vector2(x, -y), new Vector2(w, TopH), icon, value, label, Hud.Gold);
+            Btn(p, "–", x + 10, y + 20, 56, less, down);
+            Btn(p, "+", x + w - 66, y + 20, 56, more, up);
+        }
+
+        /// The top of an offer card: a picture, who it is, what they want and the money.
+        RectTransform JobCard(Transform p, float x, float y, float w, float h, Sprite art, string title, string sub, string money, bool shady = false)
+        {
+            var card = Hud.Card("Offer", p, shady ? new Color(0.56f, 0.42f, 0.87f, 0.28f) : new Color(1, 1, 1, 0.08f));
+            Ui.Place(card.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, h));
+            ArtTile(card.transform, new Vector2(12, -12), 96, new Color(1, 1, 1, 0.1f), art, 78);
+            var m = Line(card.rectTransform, money, 120, 22, w - 130, 28, Hud.Gold, true, 40); Hud.Fit(m, 15);
+            if (shady) { var q = Line(card.rectTransform, "Quiet, your crew collects", 120, 62, w - 130, 15, Hud.Muted, true, 40); Hud.Fit(q, 10); }
+            var t = Line(card.rectTransform, title, 14, 114, w - 28, 20, Color.white, true); Hud.Fit(t, 12);
+            var s = Line(card.rectTransform, sub, 14, 142, w - 28, 16, Hud.Muted, false, 26); Hud.Fit(s, 11);
+            return card.rectTransform;
+        }
+
+        /// Something already under way: a small picture with two short lines.
+        void SmallCard(Transform p, float x, float y, float w, Sprite art, string title, string line, string left, Color color)
+        {
+            var card = Hud.Card("Running", p, new Color(1, 1, 1, 0.06f));
+            Ui.Place(card.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, 84));
+            ArtTile(card.transform, new Vector2(10, -10), 64, new Color(1, 1, 1, 0.1f), art, 50);
+            var t = Line(card.rectTransform, title, 84, 8, w - 92, 18, Color.white, true, 26); Hud.Fit(t, 11);
+            var l = Line(card.rectTransform, line, 84, 33, w - 92, 15, Hud.Gold, true, 22); Hud.Fit(l, 10);
+            var r = Line(card.rectTransform, left, 84, 56, w - 92, 14, color, true, 22); Hud.Fit(r, 10);
+        }
+
+        static readonly Dictionary<string, string> FlagPics = new Dictionary<string, string>
+        {
+            { "Rosa's Tacos", "taco" }, { "A young couple", "red-heart" }, { "Dr. Patel", "stethoscope" }, { "Vince the contractor", "hammer" }, { "A nail salon", "nail-polish" }, { "A food truck", "hot-dog" }, { "A tech founder", "laptop" }, { "A car dealer", "automobile" }, { "A retired teacher", "graduation-cap" }, { "A bakery", "croissant" }, { "A landlord", "key" }, { "A barber", "barber-pole" }, { "A guy from the Flats", "detective" },
+            { "grocery run", "shopping-cart" }, { "freight haul", "package" }, { "rush delivery", "high-voltage" }, { "cross-country load", "motorway" }, { "port pickup", "ship" },
+            { "Repave Copper Ave", "motorway" }, { "New fire station", "fire" }, { "School gym", "basketball" }, { "Port warehouse", "factory" }, { "Library remodel", "open-book" }, { "City park pavilion", "national-park" }, { "Bridge repairs", "bridge-at-night" }, { "Parking garage", "automobile" }, { "Apartment block", "office-building" }, { "Water main", "droplet" },
+        };
+        static Sprite LoanArt(string who) => ActIcons.Art(FlagPics.TryGetValue(who, out var n) ? n : "briefcase");
 
         // ---------- Brightline Logistics ----------
 
@@ -201,27 +243,34 @@ namespace PocketPet
 
         void ShipTab(RectTransform a, BizState b, BizDef d)
         {
-            int drivers = b.staff.FindAll(w => w.role == 0).Count;
-            Line(a, b.trucks + " trucks (" + TrucksBusy(b) + " on the road)  ·  " + drivers + " drivers  ·  diesel " + (b.fuel / 100f).ToString("0.00") + "/gal  ·  " + b.done + " jobs done" + (b.compartments > 0 ? "  ·  hidden compartments" : ""), 0, 0, 1240, 21, Hud.Gold, true);
-            Btn(a, "Buy a truck · $45,000", 0, 36, 340, CanBuy(Save, 45000), () => { PayBusiness(45000, "Box truck"); b.trucks++; Toast("A new Brightline truck rolls into the Port yard."); Refresh(); }, true);
-            if (drivers < b.trucks) Line(a, "You have more trucks than drivers. Hire drivers on the Staff tab or jobs run late.", 360, 48, 860, 18, Hud.Coral);
-            var content = ScrollArea(a, 104, 0, 900);
-            float y = 0;
-            Line(content, "Contract offers today", 0, y, 600, 21, Hud.Gold, true); y += 34;
-            foreach (var o in ShipOffers(b))
+            int drivers = b.staff.FindAll(w => w.role == 0).Count, busy = TrucksBusy(b);
+            void Stat(int k, string icon, string value, string label, Color? c = null) => PicStat(a, new Vector2(k * 200, 0), new Vector2(192, TopH), icon, value, label, c);
+            Stat(0, "delivery-truck", b.trucks - busy + " of " + b.trucks, b.compartments > 0 ? "Trucks free, hidden bays" : "Trucks free", Hud.Gold);
+            Stat(1, "beaming-face-with-smiling-eyes", drivers.ToString(), drivers < b.trucks ? "Drivers, hire more" : "Drivers", drivers < b.trucks ? Hud.Coral : (Color?)null);
+            Stat(2, "fuel-pump", "$" + (b.fuel / 100f).ToString("0.00"), "Diesel a gallon");
+            Stat(3, "trophy", b.done.ToString(), "Jobs done");
+            PicButton(a, 800, 0, 424, TopH, "delivery-truck", "Buy a truck · $45,000", CanBuy(Save, 45000), () => { PayBusiness(45000, "Box truck"); b.trucks++; Toast("A new Brightline truck rolls into the Port yard."); Refresh(); });
+            var offers = ShipOffers(b);
+            float cards = Mathf.Max(1, (offers.Count + 3) / 4) * 258;
+            var content = ScrollArea(a, TopH + 10, 0, 34 + cards + 40 + (b.jobs.Count + 3) / 4 * 92);
+            Line(content, "Contract offers today", 0, 0, 600, 21, Hud.Gold, true);
+            if (offers.Count == 0) Line(content, "All taken. New offers come every morning.", 0, 40, 900, 19, Hud.Muted);
+            for (int i = 0; i < offers.Count; i++)
             {
-                var job = o;
-                var row = Hud.Card("J", content, new Color(1, 1, 1, 0.06f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(1224, 72));
-                Line((RectTransform)row.transform, job.client + " · " + job.what, 14, 8, 700, 21, Color.white, true);
-                Line((RectTransform)row.transform, job.trucks + " trucks for " + job.days + " days  ·  pays $" + job.pay.ToString("N0") + "  ·  fuel about $" + job.cost.ToString("N0") + "  ·  profit $" + (job.pay - job.cost).ToString("N0"), 14, 38, 880, 17, Hud.Muted);
-                Btn(row.transform, "Take it", 1000, 10, 210, b.trucks - TrucksBusy(b) >= job.trucks, () => { b.offers.Remove(job); b.jobs.Add(job); Toast("Brightline took the " + job.client + " contract."); Refresh(); }, true);
-                y += 80;
+                var job = offers[i];
+                bool can = b.trucks - busy >= job.trucks;
+                var c = JobCard(content, i % 4 * 308, 34 + i / 4 * 258, 300, 250, LoanArt(job.what), job.client, char.ToUpper(job.what[0]) + job.what.Substring(1) + ", " + job.days + (job.days == 1 ? " day" : " days"), "+$" + (job.pay - job.cost).ToString("N0"));
+                for (int t = 0; t < job.trucks; t++) Hud.Art(c, ActIcons.Art("delivery-truck"), new Vector2(-150 + 138 + t * 36, 125 - 86), 34);
+                var info = Line(c, "pays $" + job.pay.ToString("N0") + ", fuel $" + job.cost.ToString("N0"), 14, 168, 272, 15, Hud.Muted, false, 24); Hud.Fit(info, 11);
+                Btn(c, can ? "Take it" : "Needs " + job.trucks + (job.trucks == 1 ? " free truck" : " free trucks"), 12, 198, 276, can, () => { b.offers.Remove(job); b.jobs.Add(job); Toast("Brightline took the " + job.client + " contract."); Refresh(); }, true, 42);
             }
-            y += 10;
-            Line(content, "On the road", 0, y, 600, 21, Hud.Gold, true); y += 34;
-            if (b.jobs.Count == 0) { Line(content, "No trucks out.", 0, y, 600, 18, Hud.Muted); y += 28; }
-            foreach (var j in b.jobs) { Line(content, j.client + " · " + j.what + " · " + j.trucks + " trucks · " + j.days + " days left" + (j.late ? " · running late" : ""), 0, y, 1200, 18, j.late ? Hud.Coral : Hud.Muted); y += 28; }
+            float y = 34 + cards + 4;
+            if (b.jobs.Count > 0) Line(content, "On the road", 0, y, 600, 21, Hud.Gold, true);
+            for (int i = 0; i < b.jobs.Count; i++)
+            {
+                var j = b.jobs[i];
+                SmallCard(content, i % 4 * 308, y + 34 + i / 4 * 92, 300, LoanArt(j.what), j.client, j.trucks + (j.trucks == 1 ? " truck" : " trucks") + ", $" + j.pay.ToString("N0"), j.late ? "Running late" : j.days + (j.days == 1 ? " day left" : " days left"), j.late ? Hud.Coral : Hud.Muted);
+            }
         }
 
         // ---------- Lumen Labs ----------
@@ -246,31 +295,39 @@ namespace PocketPet
 
         void LumenTab(RectTransform a, BizState b, BizDef d)
         {
-            Line(a, Mathf.RoundToInt(b.users).ToString("N0") + " users  ·  app rating " + b.rating.ToString("0.0") + "  ·  " + Mathf.RoundToInt(b.bugs) + " bugs  ·  hype " + Mathf.RoundToInt(b.hype) + "  ·  valuation $" + b.valuation.ToString("N0") + "  ·  you own " + b.equity + "%" + (b.ipo > 0 ? "  ·  public (LMN)" : ""), 0, 0, 1240, 21, Hud.Gold, true);
-            Line(a, "Engineers fix bugs, designers lift the rating, marketers build hype. Hire them on the Staff tab.", 0, 32, 1240, 18, Hud.Muted);
-            Line(a, "Subscription: $" + b.arpu.ToString("0") + "/user a month (higher earns more per user but slows growth)", 0, 70, 900, 20, Color.white);
-            Btn(a, "-$1", 920, 60, 140, b.arpu > 1, () => { b.arpu -= 1; b.rating = Mathf.Min(5, b.rating + 0.05f); Refresh(); });
-            Btn(a, "+$1", 1070, 60, 140, b.arpu < 15, () => { b.arpu += 1; b.rating = Mathf.Max(1, b.rating - 0.08f); Refresh(); });
+            void Stat(int k, string icon, string value, string label, Color? c = null) => PicStat(a, new Vector2(k * 206, 0), new Vector2(198, TopH), icon, value, label, c);
+            Stat(0, "mobile-phone", Mathf.RoundToInt(b.users).ToString("N0"), "Users", Hud.Gold);
+            Stat(1, "glowing-star", b.rating.ToString("0.0"), "App rating, designers lift it");
+            Stat(2, "bug", Mathf.RoundToInt(b.bugs).ToString(), "Bugs, engineers fix them", b.bugs > 60 ? Hud.Coral : (Color?)null);
+            Stat(3, "megaphone", Mathf.RoundToInt(b.hype).ToString(), "Hype, marketers build it");
+            Stat(4, "chart-increasing", "$" + b.valuation.ToString("N0"), b.ipo > 0 ? "Valuation, public (LMN)" : "Valuation");
+            Stat(5, "crown", b.equity + "%", "You own");
+
+            // One sprint a day, and what people pay for the app.
+            const float y2 = TopH + 8, y3 = TopH + 8 + 186, ch = 180;
+            StepTile(a, 0, y2 + 31, 300, "credit-card", "$" + b.arpu.ToString("0"), "Per user a month, more slows growth", b.arpu > 1, () => { b.arpu -= 1; b.rating = Mathf.Min(5, b.rating + 0.05f); Refresh(); }, b.arpu < 15, () => { b.arpu += 1; b.rating = Mathf.Max(1, b.rating - 0.08f); Refresh(); });
             bool sprint = b.sprintDay != Save.day;
-            Line(a, "Today's sprint" + (sprint ? "" : " (done, next one tomorrow)"), 0, 130, 600, 22, Hud.Gold, true);
-            Btn(a, "Ship a big feature · +hype, +bugs", 0, 166, 400, sprint, () => { b.sprintDay = Save.day; b.hype += 25; b.bugs += 20; b.users *= 1.04f; Toast("Shipped. Users love it. QA is crying."); Refresh(); }, true);
-            Btn(a, "Bug bash · -60% bugs", 412, 166, 400, sprint, () => { b.sprintDay = Save.day; b.bugs *= 0.4f; b.rating = Mathf.Min(5, b.rating + 0.1f); Toast("Crushed the bug list."); Refresh(); });
-            Btn(a, "Launch campaign · $5,000", 824, 166, 400, sprint && Save.money >= 5000, () => { Spend(5000, "Launch campaign"); b.sprintDay = Save.day; b.hype += 60; Toast("Lumen is trending."); Refresh(); });
-            Line(a, "Investors", 0, 240, 600, 22, Hud.Gold, true);
+            string wait = sprint ? null : "Tomorrow";
+            PicCard(a, 308, y2, 302, ch, ActIcons.Art("sparkles"), "Ship a big feature", "+25 hype, +20 bugs", wait ?? "Free", sprint, false, () => { b.sprintDay = Save.day; b.hype += 25; b.bugs += 20; b.users *= 1.04f; Toast("Shipped. Users love it. QA is crying."); Refresh(); });
+            PicCard(a, 618, y2, 302, ch, ActIcons.Art("bug"), "Bug bash", "-60% bugs", wait ?? "Free", sprint, false, () => { b.sprintDay = Save.day; b.bugs *= 0.4f; b.rating = Mathf.Min(5, b.rating + 0.1f); Toast("Crushed the bug list."); Refresh(); });
+            PicCard(a, 928, y2, 302, ch, ActIcons.Art("megaphone"), "Launch campaign", "+60 hype", wait ?? "$5,000", sprint && Save.money >= 5000, false, () => { Spend(5000, "Launch campaign"); b.sprintDay = Save.day; b.hype += 60; Toast("Lumen is trending."); Refresh(); });
+
+            // Investors, and the back room if you built one.
+            var deals = new List<(string art, string title, string sub, string tag, bool on, Action act)>();
             string[] rounds = { "Seed", "Series A", "Series B", "Series C" };
             if (b.round < rounds.Length && b.ipo == 0)
             {
                 int give = 15;
                 int cash = Mathf.RoundToInt(b.valuation * give / 100f);
-                Btn(a, rounds[b.round] + ": sell " + give + "% for $" + cash.ToString("N0"), 0, 276, 600, b.equity > 40 && b.valuation > 50000, () =>
+                deals.Add(("handshake", rounds[b.round] + " round", "sell " + give + "% of Lumen", "+$" + cash.ToString("N0"), b.equity > 40 && b.valuation > 50000, () =>
                 {
                     b.equity -= give; b.round++; Save.money += cash; b.hype += 20;
                     Toast("Closed the " + rounds[b.round - 1] + ". $" + cash.ToString("N0") + " in the bank and the press loves it.");
                     Refresh();
-                }, true);
+                }));
             }
             if (b.ipo == 0)
-                Btn(a, b.valuation >= 3000000 ? "Ring the bell: go public (IPO)" : "IPO at a $3,000,000 valuation", 620, 276, 600, b.valuation >= 3000000, () =>
+                deals.Add(("bell", "Go public (IPO)", b.valuation >= 3000000 ? "Ring the bell" : "Needs a $3,000,000 valuation", b.valuation >= 3000000 ? "Ready" : null, b.valuation >= 3000000, () =>
                 {
                     b.ipo = Save.day;
                     int cash = Mathf.RoundToInt(b.valuation * b.equity / 100f * 0.3f);
@@ -278,14 +335,20 @@ namespace PocketPet
                     Sfx("jingle_skill", 0.8f);
                     Toast("Lumen Labs is public! You sold part of your shares for $" + cash.ToString("N0") + " and the company earns 20% more.");
                     Refresh();
-                }, true);
+                }));
             if (Has(b, 2) && Save.dealOn)
             {
-                Line(a, "The black-hat floor", 0, 350, 600, 22, Hud.Coral, true);
                 bool ready = b.blackhat != Save.day;
-                Btn(a, "Wipe your police records · heat -25", 0, 386, 400, ready, () => { b.blackhat = Save.day; Save.heat = Mathf.Max(0, Save.heat - 25); Toast("Records scrubbed. Heat -25."); Refresh(); }, true);
-                Btn(a, "Steal a rival's code · +hype", 412, 386, 400, ready, () => { b.blackhat = Save.day; b.hype += 40; b.users *= 1.05f; if (UnityEngine.Random.value < 0.2f) { Save.heat = Mathf.Min(100, Save.heat + 15); Toast("Got the code, but they traced the hack. Heat +15.", true); } else Toast("Their whole roadmap, copied. Ship it."); Refresh(); });
-                Btn(a, "Drain a crypto wallet", 824, 386, 400, ready, () => { b.blackhat = Save.day; int take = UnityEngine.Random.Range(4000, 15000); Save.dirty += take; Save.heat = Mathf.Min(100, Save.heat + 6); Toast("+$" + take.ToString("N0") + " dirty. Heat +6."); Refresh(); });
+                string when = ready ? "Black hat" : "Tomorrow";
+                deals.Add(("police-car-light", "Wipe your records", "Heat -25", when, ready, () => { b.blackhat = Save.day; Save.heat = Mathf.Max(0, Save.heat - 25); Toast("Records scrubbed. Heat -25."); Refresh(); }));
+                deals.Add(("detective", "Steal a rival's code", "+40 hype, could be traced", when, ready, () => { b.blackhat = Save.day; b.hype += 40; b.users *= 1.05f; if (UnityEngine.Random.value < 0.2f) { Save.heat = Mathf.Min(100, Save.heat + 15); Toast("Got the code, but they traced the hack. Heat +15.", true); } else Toast("Their whole roadmap, copied. Ship it."); Refresh(); }));
+                deals.Add(("coin", "Drain a crypto wallet", "Dirty cash, heat +6", when, ready, () => { b.blackhat = Save.day; int take = UnityEngine.Random.Range(4000, 15000); Save.dirty += take; Save.heat = Mathf.Min(100, Save.heat + 6); Toast("+$" + take.ToString("N0") + " dirty. Heat +6."); Refresh(); }));
+            }
+            float dw = Mathf.Min(302, 1230f / Mathf.Max(1, deals.Count) - 8);
+            for (int i = 0; i < deals.Count; i++)
+            {
+                var (art, title, sub, tag, on, act) = deals[i];
+                PicCard(a, i * (dw + 8), y3, dw, ch, ActIcons.Art(art), title, sub, tag, on, false, act);
             }
         }
 
@@ -351,33 +414,49 @@ namespace PocketPet
         void HawksTab(RectTransform a, BizState b, BizDef d)
         {
             int pay = 0; foreach (var p in b.roster) pay += p.salary;
-            Line(a, "Season " + b.season + ": " + b.wins + "-" + b.losses + "  ·  team rating " + TeamRating(b) + "  ·  payroll $" + pay.ToString("N0") + "/day  ·  titles " + b.titles + (b.lastScore != "" ? "  ·  last game " + b.lastScore : ""), 0, 0, 1240, 21, Hud.Gold, true);
-            Line(a, "Games every other night at 7 PM. 20 games a season; 11 wins makes the playoffs. Tickets $" + b.ticket, 0, 32, 900, 18, Hud.Muted);
-            Btn(a, "Tickets -$5", 920, 22, 150, b.ticket > 15, () => { b.ticket -= 5; Refresh(); });
-            Btn(a, "Tickets +$5", 1080, 22, 150, b.ticket < 200, () => { b.ticket += 5; Refresh(); });
-            Btn(a, "Hire a better coach · $40,000 (coach " + b.coach + ")", 0, 70, 520, b.coach < 95 && CanBuy(Save, 40000), () => { PayBusiness(40000, "Hawks coach"); b.coach += 8; Toast("A new coaching staff is in. Team rating up."); Refresh(); });
-            var content = ScrollArea(a, 134, 0, (b.roster.Count + 6) * 62 + 80);
-            float y = 0;
-            Line(content, "Roster (" + b.roster.Count + "/13)", 0, y, 600, 21, Hud.Gold, true); y += 32;
+            void Stat(int k, string icon, string value, string label, Color? c = null) => PicStat(a, new Vector2(k * 172, 0), new Vector2(164, TopH), icon, value, label, c);
+            Stat(0, "basketball", b.wins + "-" + b.losses, "Season " + b.season + ", 11 wins in", Hud.Gold);
+            Stat(1, "glowing-star", TeamRating(b).ToString(), "Team rating");
+            Stat(2, "money-with-wings", "$" + pay.ToString("N0"), "Payroll a day");
+            Stat(3, "trophy", b.titles.ToString(), b.lastScore != "" ? b.lastScore : "Titles");
+            StepTile(a, 688, 0, 270, "admission-tickets", "$" + b.ticket, "Ticket price", b.ticket > 15, () => { b.ticket -= 5; Refresh(); }, b.ticket < 200, () => { b.ticket += 5; Refresh(); });
+            PicButton(a, 966, 0, 264, TopH, "clipboard", "Better coach (now " + b.coach + ") · $40,000", b.coach < 95 && CanBuy(Save, 40000), () => { PayBusiness(40000, "Hawks coach"); b.coach += 8; Toast("A new coaching staff is in. Team rating up."); Refresh(); });
             var roster = new List<HawksPlayer>(b.roster);
             roster.Sort((x, z) => z.rating.CompareTo(x.rating));
-            foreach (var p in roster)
+            var agents = FreeAgents(b);
+            const float ph = 176;
+            float rows = (roster.Count + 3) / 4 * (ph + 8);
+            var content = ScrollArea(a, TopH + 10, 0, 34 + rows + 40 + (agents.Count + 3) / 4 * (ph + 8));
+            Line(content, "Roster  " + b.roster.Count + "/13", 0, 0, 600, 21, Hud.Gold, true);
+            for (int i = 0; i < roster.Count; i++)
             {
-                var pl = p;
-                Line(content, pl.pos + "  " + pl.name + "  ·  rating " + pl.rating + "  ·  age " + pl.age + "  ·  $" + pl.salary.ToString("N0") + "/day", 0, y + 12, 840, 19, Color.white);
-                Btn(content, "Trade away", 900, y, 200, b.roster.Count > 8, () => { b.roster.Remove(pl); Save.money += pl.salary * 10; Toast(pl.name + " was traded. +$" + (pl.salary * 10).ToString("N0") + " in the deal."); Refresh(); });
-                y += 58;
+                var pl = roster[i];
+                var c = PlayerCard(content, i % 4 * 308, 34 + i / 4 * (ph + 8), 300, ph, pl, new Color(1, 1, 1, 0.08f));
+                Btn(c, "Trade for $" + (pl.salary * 10).ToString("N0"), 12, 126, 276, b.roster.Count > 8, () => { b.roster.Remove(pl); Save.money += pl.salary * 10; Toast(pl.name + " was traded. +$" + (pl.salary * 10).ToString("N0") + " in the deal."); Refresh(); }, false, 42);
             }
-            y += 10;
-            Line(content, "Free agents today", 0, y, 600, 21, Hud.Gold, true); y += 32;
-            foreach (var p in FreeAgents(b))
+            float y = 34 + rows + 4;
+            Line(content, "Free agents today", 0, y, 600, 21, Hud.Gold, true);
+            for (int i = 0; i < agents.Count; i++)
             {
-                var pl = p;
+                var pl = agents[i];
                 int bonus = pl.salary * 12;
-                Line(content, pl.pos + "  " + pl.name + "  ·  rating " + pl.rating + "  ·  age " + pl.age + "  ·  $" + pl.salary.ToString("N0") + "/day", 0, y + 12, 840, 19, pl.rating >= 85 ? Hud.Gold : Color.white);
-                Btn(content, "Sign · $" + bonus.ToString("N0"), 900, y, 300, b.roster.Count < 13 && CanBuy(Save, bonus), () => { PayBusiness(bonus, "Signing bonus"); b.agents.Remove(pl); b.roster.Add(pl); Toast(pl.name + " signed with the Hawks!"); Refresh(); }, true);
-                y += 58;
+                var c = PlayerCard(content, i % 4 * 308, y + 34 + i / 4 * (ph + 8), 300, ph, pl, new Color(1, 0.82f, 0.4f, 0.14f));
+                Btn(c, "Sign · $" + bonus.ToString("N0"), 12, 126, 276, b.roster.Count < 13 && CanBuy(Save, bonus), () => { PayBusiness(bonus, "Signing bonus"); b.agents.Remove(pl); b.roster.Add(pl); Toast(pl.name + " signed with the Hawks!"); Refresh(); }, true, 42);
             }
+        }
+
+        /// A player's trading card: face, position and rating.
+        RectTransform PlayerCard(Transform p, float x, float y, float w, float h, HawksPlayer pl, Color color)
+        {
+            var card = Hud.Card("Player", p, color);
+            Ui.Place(card.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, h));
+            NameFace(card.transform, new Vector2(12, -12), 100, pl.name, pl.name.Length * 13 + pl.name[pl.name.Length - 1] * 5, "#8E2B34");
+            var n = Line(card.rectTransform, pl.name, 124, 10, w - 132, 19, Color.white, true); Hud.Fit(n, 11);
+            Line(card.rectTransform, pl.rating.ToString(), 124, 38, 70, 36, pl.rating >= 85 ? Hud.Gold : pl.rating >= 70 ? Hud.Mint : Color.white, true, 46);
+            Line(card.rectTransform, pl.pos, 196, 40, 90, 20, Hud.Gold, true, 26);
+            Line(card.rectTransform, "age " + pl.age, 196, 64, 90, 15, Hud.Muted, true, 22);
+            var s = Line(card.rectTransform, "$" + pl.salary.ToString("N0") + " a day", 124, 92, w - 132, 15, Hud.Muted, true, 22); Hud.Fit(s, 10);
+            return card.rectTransform;
         }
 
         void WatchHawks()
@@ -393,18 +472,21 @@ namespace PocketPet
 
         void FranchiseTab(RectTransform a, BizState b, BizDef d)
         {
-            Line(a, b.locations + " company locations  ·  " + b.franchises + " franchises paying you $700 a day each", 0, 0, 1240, 22, Hud.Gold, true);
-            Line(a, "Franchising sells the Bolt Burger name to an outside owner for a fee plus a daily royalty. Bad franchise owners can hurt your stars, so keep your own stores great first (4+ stars).", 0, 36, 1240, 18, Hud.Muted, false, 60);
             int fee = 40000;
-            Btn(a, "Sell a franchise · +$" + fee.ToString("N0") + " now", 0, 110, 520, b.locations >= 2 && b.stars >= 4f && b.franchises < 12, () =>
+            bool ready = b.locations >= 2 && b.stars >= 4f;
+            void Stat(int k, string icon, string value, string label, Color? c = null) => PicStat(a, new Vector2(k * 310, 0), new Vector2(300, 160), icon, value, label, c);
+            Stat(0, "convenience-store", b.locations.ToString(), b.locations < 2 ? "Your stores, needs 2" : "Your stores", b.locations < 2 ? Hud.Coral : (Color?)null);
+            Stat(1, "glowing-star", b.stars.ToString("0.0"), b.stars < 4f ? "Stars, needs 4" : "Stars", b.stars < 4f ? Hud.Coral : Hud.Gold);
+            Stat(2, "hamburger", b.franchises + " of 12", "Franchises");
+            Stat(3, "money-bag", "$" + (b.franchises * 700).ToString("N0"), "Royalties a day", Hud.Mint);
+            PicCard(a, 0, 172, 610, 326, ActIcons.Art("handshake"), "Sell a franchise", "$700 a day from each. A bad owner can cost you stars.", ready ? "+$" + fee.ToString("N0") : "Needs 2 stores and 4 stars", ready && b.franchises < 12, false, () =>
             {
                 b.franchises++; Save.money += fee;
                 if (UnityEngine.Random.value < 0.25f) { b.stars = Mathf.Max(0.5f, b.stars - 0.3f); Toast("The new franchise in Palm Shores got a bad health grade. Your stars dipped.", true); }
                 else Toast("Bolt Burger #" + (b.locations + b.franchises) + " opens next week.");
                 Refresh();
-            }, true);
-            if (b.locations < 2 || b.stars < 4f) Line(a, "You need 2 locations and 4 stars to franchise.", 540, 124, 700, 18, Hud.Coral);
-            Btn(a, "Buy back a franchise · $60,000", 0, 176, 520, b.franchises > 0 && CanBuy(Save, 60000), () => { PayBusiness(60000, "Franchise buyback"); b.franchises--; b.stars = Mathf.Min(5, b.stars + 0.1f); Refresh(); });
+            });
+            PicCard(a, 620, 172, 610, 326, ActIcons.Art("key"), "Buy one back", "Lifts your stars a little", "$60,000", b.franchises > 0 && CanBuy(Save, 60000), false, () => { PayBusiness(60000, "Franchise buyback"); b.franchises--; b.stars = Mathf.Min(5, b.stars + 0.1f); Refresh(); });
         }
 
         // ---------- Keystone Construction ----------
@@ -446,31 +528,38 @@ namespace PocketPet
         void BidsTab(RectTransform a, BizState b, BizDef d)
         {
             int max = Has(b, 0) ? 3 : 2;
-            Line(a, b.jobs.Count + " of " + max + " projects running  ·  " + b.done + " finished  ·  " + b.staff.Count + " workers", 0, 0, 1240, 22, Hud.Gold, true);
-            Line(a, "Pick a markup for each bid. A low markup wins more often but earns less. Granite Build Co. bids too.", 0, 34, 1240, 18, Hud.Muted);
-            var content = ScrollArea(a, 70, 0, 900);
-            float y = 0;
-            foreach (var o in Bids(b))
+            void Stat(int k, string icon, string value, string label, Color? c = null) => PicStat(a, new Vector2(k * 310, 0), new Vector2(300, TopH), icon, value, label, c);
+            Stat(0, "building-construction", b.jobs.Count + " of " + max, "Projects running", Hud.Gold);
+            Stat(1, "trophy", b.done.ToString(), "Finished");
+            Stat(2, "mechanic", b.staff.Count.ToString(), b.staff.Count < 3 ? "Workers, too few" : "Workers", b.staff.Count < 3 ? Hud.Coral : (Color?)null);
+            Stat(3, "crossed-swords", Mathf.RoundToInt(b.rival * 100) + "%", "Granite Build Co. bids too");
+            var bids = Bids(b);
+            const float bh = 338;
+            float rows = Mathf.Max(1, (bids.Count + 2) / 3) * (bh + 8);
+            var content = ScrollArea(a, TopH + 10, 0, rows + 40 + (b.jobs.Count + 3) / 4 * 92);
+            if (bids.Count == 0) Line(content, "No bids left. The city posts new ones every morning.", 0, 10, 900, 19, Hud.Muted);
+            int[] marks = { 10, 25, 45 };
+            for (int i = 0; i < bids.Count; i++)
             {
-                var job = o;
-                var row = Hud.Card("B", content, new Color(1, 1, 1, 0.06f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(1224, 120));
-                Line((RectTransform)row.transform, job.what + "  ·  costs $" + job.cost.ToString("N0") + " to build  ·  " + job.days + " days", 14, 8, 1000, 21, Color.white, true);
-                int[] marks = { 10, 25, 45 };
+                var job = bids[i];
+                var c = JobCard(content, i % 3 * 412, i / 3 * (bh + 8), 402, bh, LoanArt(job.what), job.what, "City of Silver Bay, " + job.days + " days", "costs $" + job.cost.ToString("N0"));
+                Line(c, "Your profit if you win", 14, 172, 300, 15, Hud.Muted, true, 22);
                 for (int m = 0; m < 3; m++)
                 {
                     int mk = marks[m];
                     int win = Mathf.Clamp(85 - mk * 1 - Mathf.RoundToInt(b.rival * 20) + (Has(b, 2) ? 10 : 0) + Mathf.RoundToInt((b.stars - 3) * 6), 5, 95);
-                    Btn(row.transform, "+" + mk + "% · $" + Mathf.RoundToInt(job.cost * mk / 100f).ToString("N0") + " · " + win + "% win", 14 + m * 300, 50, 290, b.jobs.Count < max, () =>
+                    float x = 12 + m * 127;
+                    Btn(c, "$" + Mathf.RoundToInt(job.cost * mk / 100f).ToString("N0"), x, 196, 122, b.jobs.Count < max, () =>
                     {
                         b.offers.Remove(job);
                         if (UnityEngine.Random.Range(0, 100) < win) { job.pay = Mathf.RoundToInt(job.cost * (1 + mk / 100f)); b.jobs.Add(job); Toast("Keystone won the " + job.what + " bid!"); }
                         else Toast("Granite Build Co. underbid you on the " + job.what + ".");
                         Refresh();
-                    }, m == 1);
+                    }, m == 1, 48);
+                    MiniBar(c, x + 8, 248, 106, win + "% to win", win / 100f);
                 }
                 if (Save.dealOn)
-                    Btn(row.transform, "Pay off the council · $5,000", 914, 50, 300, b.jobs.Count < max && Save.money >= 5000, () =>
+                    Btn(c, "Pay off the council · $5,000", 12, 288, 378, b.jobs.Count < max && Save.money >= 5000, () =>
                     {
                         Spend(5000, "Council envelope");
                         b.offers.Remove(job);
@@ -478,12 +567,14 @@ namespace PocketPet
                         Save.heat = Mathf.Min(100, Save.heat + 5);
                         Toast("The council loved your bid. +45% markup. Heat +5.");
                         Refresh();
-                    });
-                y += 128;
+                    }, false, 42);
             }
-            y += 10;
-            Line(content, "Projects", 0, y, 600, 21, Hud.Gold, true); y += 34;
-            foreach (var j in b.jobs) { Line(content, j.what + " · $" + j.pay.ToString("N0") + " contract · " + j.days + " days left", 0, y, 1200, 18, Hud.Muted); y += 28; }
+            if (b.jobs.Count > 0) Line(content, "Projects", 0, rows, 600, 21, Hud.Gold, true);
+            for (int i = 0; i < b.jobs.Count; i++)
+            {
+                var j = b.jobs[i];
+                SmallCard(content, i % 4 * 308, rows + 34 + i / 4 * 92, 300, LoanArt(j.what), j.what, "$" + j.pay.ToString("N0") + " contract", j.days + (j.days == 1 ? " day left" : " days left"), Hud.Muted);
+            }
         }
     }
 }
