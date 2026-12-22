@@ -41,7 +41,7 @@ namespace PocketPet
         static readonly string[] WheelArt = { "w_factory", "w_bbs", "w_te37", "w_hre", "w_vossen", "w_work", "w_enkei", "w_forgeline", "w_rays" };
 
         bool ShopOpen => shopRoot != null;
-        static string Money(int v) => "$" + v.ToString("N0");
+        static string Cash(int v) => "$" + v.ToString("N0");
 
         /// The customize screen for the car you're in (or parked here).
         void OpenGarage()
@@ -86,12 +86,12 @@ namespace PocketPet
             shopChips = Ui.Rect("Parts", shopRoot);
             Ui.Place(shopChips, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(1100, 120));
 
-            shopCards = PartCarousel.Open(shopRoot, "", new List<PartCarousel.Card>(), 0, ShopFocus, i => Slot.Button(i), ShopPress);
+            shopCards = PartCarousel.Open(shopRoot, "", new List<PartCarousel.Card>(), 0, ShopFocus, i => CurSlot.Button(i), ShopPress);
             HideBayWalls(true);
             ShopPickGroup(0);
         }
 
-        ShopSlot Slot => shopGroups[shopGroup][Mathf.Clamp(shopSlot, 0, shopGroups[shopGroup].Count - 1)];
+        ShopSlot CurSlot => shopGroups[shopGroup][Mathf.Clamp(shopSlot, 0, shopGroups[shopGroup].Count - 1)];
 
         void ShopPickGroup(int g)
         {
@@ -130,27 +130,27 @@ namespace PocketPet
                 if (img != null) img.color = i == s ? new Color(Hud.Mint.r, Hud.Mint.g, Hud.Mint.b, 0.55f) : Hud.Glass;
                 i++;
             }
-            ShopCam(Slot.View);
-            ShopRefresh(Slot.Current());
+            ShopCam(CurSlot.View);
+            ShopRefresh(CurSlot.Current());
         }
 
         void ShopRefresh(int focus)
         {
             var now = MySpec();
             shopStats.text = Horsepower(now) + " hp   ·   " + Sixty(now) + "   ·   top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph   ·   grip " + now.Grip.ToString("0.00");
-            shopCards.Show(Slot.Cards(), focus, Slot.Name);
+            shopCards.Show(CurSlot.Cards(), focus, CurSlot.Name);
         }
 
         void ShopFocus(int i)
         {
-            if (shopGroups == null || Slot.Preview == null) return;
+            if (shopGroups == null || CurSlot.Preview == null) return;
             ShopUndoPreview();
-            if (i != Slot.Current()) { Slot.Preview(i); ShopApplyLook(); }
+            if (i != CurSlot.Current()) { CurSlot.Preview(i); ShopApplyLook(); }
         }
 
         void ShopPress(int i)
         {
-            Slot.Press(i);
+            CurSlot.Press(i);
             shopKept = PackCurrent();
             MyCar.Spec = MySpec();
             ApplyEngineMods(MyCar);
@@ -257,7 +257,7 @@ namespace PocketPet
                         var l = new List<PartCarousel.Card>();
                         int cur = Array.FindIndex(Glows, x => x.hex == Save.carGlow) + 1, cost = Shop(450);
                         l.Add(Card("None", "Stock", null, null, 0 == cur, "Free"));
-                        for (int i = 0; i < Glows.Length; i++) l.Add(Card(Glows[i].name, "LED underglow", null, Shapes.Hex(Glows[i].hex), i + 1 == cur, Money(cost)));
+                        for (int i = 0; i < Glows.Length; i++) l.Add(Card(Glows[i].name, "LED underglow", null, Shapes.Hex(Glows[i].hex), i + 1 == cur, Cash(cost)));
                         return l;
                     },
                     Button = i => Btn(i, (Array.FindIndex(Glows, x => x.hex == Save.carGlow) + 1), i == 0 ? 0 : Shop(450), "Underglow"),
@@ -273,7 +273,7 @@ namespace PocketPet
                         var l = new List<PartCarousel.Card>();
                         int[] cost = { 0, Shop(250), Shop(300), Shop(350) };
                         for (int i = 0; i < TintNames.Length; i++)
-                            l.Add(Card(TintNames[i], i == 0 ? "Stock" : "Ceramic film", PartArt.Get("tint"), new Color(0.05f, 0.06f, 0.08f, 0.25f + i * 0.25f), i == Save.carTint, i == 0 ? "Free" : Money(cost[i]), true));
+                            l.Add(Card(TintNames[i], i == 0 ? "Stock" : "Ceramic film", PartArt.Get("tint"), new Color(0.05f, 0.06f, 0.08f, 0.25f + i * 0.25f), i == Save.carTint, i == 0 ? "Free" : Cash(cost[i]), true));
                         return l;
                     },
                     Button = i => Btn(i, Save.carTint, new[] { 0, Shop(250), Shop(300), Shop(350) }[i], "Tint"),
@@ -293,7 +293,7 @@ namespace PocketPet
                         for (int i = 0; i < WheelSets.Length; i++)
                         {
                             var parts = WheelSets[i].name.Split('·');
-                            l.Add(Card(parts[0].Trim(), parts.Length > 1 ? parts[1].Trim() : "Stock", PartArt.Get(WheelArt[i]), null, i == Save.carRim, i == 0 ? "Free" : Money(Shop(WheelSets[i].cost))));
+                            l.Add(Card(parts[0].Trim(), parts.Length > 1 ? parts[1].Trim() : "Stock", PartArt.Get(WheelArt[i]), null, i == Save.carRim, i == 0 ? "Free" : Cash(Shop(WheelSets[i].cost))));
                         }
                         return l;
                     },
@@ -310,7 +310,7 @@ namespace PocketPet
                         var l = new List<PartCarousel.Card>();
                         for (int i = 0; i < CaliperColors.Length; i++)
                         {
-                            var c = Card(CaliperColors[i].name, i == 0 ? "Stock" : "Powder coat", PartArt.Get("caliper"), null, i == Save.carCaliper, i == 0 ? "Free" : Money(Shop(650)));
+                            var c = Card(CaliperColors[i].name, i == 0 ? "Stock" : "Powder coat", PartArt.Get("caliper"), null, i == Save.carCaliper, i == 0 ? "Free" : Cash(Shop(650)));
                             c.ArtTint = i == 0 ? new Color(0.55f, 0.56f, 0.6f) : Shapes.Hex(CaliperColors[i].hex);
                             l.Add(c);
                         }
@@ -336,7 +336,7 @@ namespace PocketPet
                     {
                         string hex = KitFinishes[i].hex;
                         Color sw = string.IsNullOrEmpty(hex) ? Shapes.Hex(string.IsNullOrEmpty(Save.carPaint) ? MySpec().Paint ?? "#888888" : Save.carPaint) : Shapes.Hex(hex);
-                        l.Add(Card(KitFinishes[i].name, "Kit color", null, sw, i == Save.kitFinish, Money(Shop(300))));
+                        l.Add(Card(KitFinishes[i].name, "Kit color", null, sw, i == Save.kitFinish, Cash(Shop(300))));
                     }
                     return l;
                 },
@@ -362,7 +362,7 @@ namespace PocketPet
         {
             if (i == cur) return ("Installed", Hud.Mint, false);
             if (cost <= 0) return (i == 0 ? "Back to stock" : "Install  ·  free", Hud.Gold, true);
-            return ("Install  ·  " + Money(cost), Hud.Mint, CanBuy(Save, cost));
+            return ("Install  ·  " + Cash(cost), Hud.Mint, CanBuy(Save, cost));
         }
 
         /// Trading one part for another: you pay for the new one and get half the old one back.
@@ -370,8 +370,8 @@ namespace PocketPet
         {
             if (i == cur) return ("Installed", Hud.Mint, false);
             int net = cost - oldCost / 2;
-            if (net <= 0) return ((i == 0 ? "Back to stock" : "Swap") + "  ·  +" + Money(-net), Hud.Gold, true);
-            return ((cur == 0 ? "Install" : "Swap") + "  ·  " + Money(net), Hud.Mint, CanBuy(Save, net));
+            if (net <= 0) return ((i == 0 ? "Back to stock" : "Swap") + "  ·  +" + Cash(-net), Hud.Gold, true);
+            return ((cur == 0 ? "Install" : "Swap") + "  ·  " + Cash(net), Hud.Mint, CanBuy(Save, net));
         }
 
         void SwapPay(int cost, int oldCost, string what)
@@ -391,7 +391,7 @@ namespace PocketPet
                 int cur = Array.FindIndex(Paints, x => x.hex == Save.carPaint) + 1;
                 string factory = superOut ? SuperSpec.Paint : Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)].Paint;
                 l.Add(Card("Factory", "Stock", null, Shapes.Hex(string.IsNullOrEmpty(factory) ? "#888888" : factory), cur == 0, "Free"));
-                for (int i = 0; i < Paints.Length; i++) l.Add(Card(Paints[i].name, "Gloss", null, Shapes.Hex(Paints[i].hex), i + 1 == cur, Money(Shop(600))));
+                for (int i = 0; i < Paints.Length; i++) l.Add(Card(Paints[i].name, "Gloss", null, Shapes.Hex(Paints[i].hex), i + 1 == cur, Cash(Shop(600))));
                 return l;
             },
             Button = i => Btn(i, Array.FindIndex(Paints, x => x.hex == Save.carPaint) + 1, i == 0 ? 0 : Shop(600), "Paint"),
@@ -413,7 +413,7 @@ namespace PocketPet
                     {
                         string full = KitStyleName(k, s);
                         var bits = full.Split('·');
-                        l.Add(Card(bits[bits.Length - 1].Trim(), bits.Length > 1 ? bits[0].Trim() : "Stock", PartArt.Get(KitArt[k] + s), null, s == Save.kit[k], s == 0 ? "Free" : Money(Shop(p.cost[s]))));
+                        l.Add(Card(bits[bits.Length - 1].Trim(), bits.Length > 1 ? bits[0].Trim() : "Stock", PartArt.Get(KitArt[k] + s), null, s == Save.kit[k], s == 0 ? "Free" : Cash(Shop(p.cost[s]))));
                     }
                     return l;
                 },
@@ -445,7 +445,7 @@ namespace PocketPet
                         string gain = part.accel > 0 || part.top > 0 ? (dhp >= 0 ? "+" : "") + dhp + " hp" : part.grip > 0 ? Mathf.RoundToInt(m.Grip * 100) / 100f + " grip" : Mathf.RoundToInt((m.BrakePower - 1) * 100) + "% braking";
                         string art = p == 0 && s >= 2 ? "twin" : PerfArt[p];
                         var c = Card(s == 0 ? "Stock" : PerfProduct(p, s), s == 0 ? "Factory part" : PerfStage[s] + "  ·  " + (s == cur ? "" : gain), PartArt.Get(art), null, s == cur,
-                            s > cur ? Money(StepCost(cur, s)) : s < cur ? "+" + Money(StepCost(s, cur) / 2) + " back" : "");
+                            s > cur ? Cash(StepCost(cur, s)) : s < cur ? "+" + Cash(StepCost(s, cur) / 2) + " back" : "");
                         c.Pips = s;
                         if (s == 0) c.ArtTint = new Color(0.6f, 0.62f, 0.68f, 0.8f);
                         l.Add(c);
@@ -456,9 +456,9 @@ namespace PocketPet
                 {
                     int cur = PerfLevel(p);
                     if (i == cur) return ("Installed", Hud.Mint, false);
-                    if (i < cur) return ((i == 0 ? "Back to stock" : "Downgrade") + "  ·  +" + Money(StepCost(i, cur) / 2), Hud.Gold, true);
+                    if (i < cur) return ((i == 0 ? "Back to stock" : "Downgrade") + "  ·  +" + Cash(StepCost(i, cur) / 2), Hud.Gold, true);
                     int c = StepCost(cur, i);
-                    return ((cur == 0 ? "Install" : "Upgrade") + "  ·  " + Money(c), Hud.Mint, CanBuy(Save, c));
+                    return ((cur == 0 ? "Install" : "Upgrade") + "  ·  " + Cash(c), Hud.Mint, CanBuy(Save, c));
                 },
                 Press = i =>
                 {
@@ -488,7 +488,7 @@ namespace PocketPet
                     for (int s = 0; s <= 3; s++)
                     {
                         var c = Card(s == 0 ? "Stock" : StageName[s - 1], s == 0 ? "Factory map" : "Dyno tuned", PartArt.Get("engine"), null, s == cur,
-                            s > cur ? Money(StepCost(cur, s)) : s < cur ? "+" + Money(StepCost(s, cur) / 2) + " back" : "");
+                            s > cur ? Cash(StepCost(cur, s)) : s < cur ? "+" + Cash(StepCost(s, cur) / 2) + " back" : "");
                         c.Pips = s;
                         l.Add(c);
                     }
@@ -498,8 +498,8 @@ namespace PocketPet
                 {
                     int cur = Mathf.Clamp(Save.carStage, 0, 3);
                     if (i == cur) return ("Installed", Hud.Mint, false);
-                    if (i < cur) return ((i == 0 ? "Back to stock" : "Downgrade") + "  ·  +" + Money(StepCost(i, cur) / 2), Hud.Gold, true);
-                    return ("Tune  ·  " + Money(StepCost(cur, i)), Hud.Mint, CanBuy(Save, StepCost(cur, i)));
+                    if (i < cur) return ((i == 0 ? "Back to stock" : "Downgrade") + "  ·  +" + Cash(StepCost(i, cur) / 2), Hud.Gold, true);
+                    return ("Tune  ·  " + Cash(StepCost(cur, i)), Hud.Mint, CanBuy(Save, StepCost(cur, i)));
                 },
                 Press = i =>
                 {
@@ -528,7 +528,7 @@ namespace PocketPet
                     int cur = Mathf.Clamp(Save.nitrous, 0, 2);
                     for (int s = 0; s <= 2; s++)
                     {
-                        var c = Card(names[s], subs[s], PartArt.Get("nitrous"), null, s == cur, s > cur ? Money(StepCost(cur, s)) : s < cur ? "+" + Money(StepCost(s, cur) / 2) + " back" : "");
+                        var c = Card(names[s], subs[s], PartArt.Get("nitrous"), null, s == cur, s > cur ? Cash(StepCost(cur, s)) : s < cur ? "+" + Cash(StepCost(s, cur) / 2) + " back" : "");
                         c.Pips = s; c.MaxPips = 2;
                         if (s == 0) c.ArtTint = new Color(0.6f, 0.62f, 0.68f, 0.6f);
                         l.Add(c);
@@ -539,8 +539,8 @@ namespace PocketPet
                 {
                     int cur = Mathf.Clamp(Save.nitrous, 0, 2);
                     if (i == cur) return ("Installed", Hud.Mint, false);
-                    if (i < cur) return ((i == 0 ? "Remove" : "Downgrade") + "  ·  +" + Money(StepCost(i, cur) / 2), Hud.Gold, true);
-                    return ("Install  ·  " + Money(StepCost(cur, i)), Hud.Mint, CanBuy(Save, StepCost(cur, i)));
+                    if (i < cur) return ((i == 0 ? "Remove" : "Downgrade") + "  ·  +" + Cash(StepCost(i, cur) / 2), Hud.Gold, true);
+                    return ("Install  ·  " + Cash(StepCost(cur, i)), Hud.Mint, CanBuy(Save, StepCost(cur, i)));
                 },
                 Press = i =>
                 {

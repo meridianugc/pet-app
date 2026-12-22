@@ -358,7 +358,7 @@ namespace PocketPet
                 yield return snap("345-shop-supercharger", 1.4f);
                 ShopPickGroup(1);
                 yield return snap("346-shop-wheels", 1.8f);
-                shopCards.Show(Slot.Cards(), 2);
+                shopCards.Show(CurSlot.Cards(), 2);
                 ShopFocus(2);
                 yield return snap("347-shop-wheel-preview", 1.4f);
                 ShopPickGroup(2);
