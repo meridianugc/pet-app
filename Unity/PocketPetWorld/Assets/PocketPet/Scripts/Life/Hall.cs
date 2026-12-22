@@ -58,7 +58,8 @@ namespace PocketPet
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
-        public void Steps(Vector3 foot, float run, float rise, bool up)
+        /// Steps climbing 'rise' over 'run' from foot, heading yaw. up: they carry you that way (else back toward foot).
+        public void Steps(Vector3 foot, float run, float rise, bool up, float yaw = 0)
         {
             var k = new Kit();
             var tread = Shapes.Mat(Shapes.Hex("#7D838C"), 0.6f); var edge = Shapes.Mat(Shapes.Hex("#E3B93C"), 0.4f); var riser = Shapes.Mat(Shapes.Hex("#3B4048"), 0.5f);
@@ -72,8 +73,9 @@ namespace PocketPet
                 k.Box(edge, V(0, y + 0.053f, z + 0.02f), V(1.06f, 0.01f, 0.035f), 0, 0.5f);
             }
             var go = k.Build(transform, "Escalator steps", false);
-            go.transform.position = foot;
-            stairs.Add(new Stair { T = go.transform, Home = foot, Slope = V(0, rise / n, pitch), Up = up });
+            var turn = Quaternion.Euler(0, yaw, 0);
+            go.transform.SetPositionAndRotation(foot, turn);
+            stairs.Add(new Stair { T = go.transform, Home = foot, Slope = turn * V(0, rise / n, pitch), Up = up });
         }
 
         public void Carousel(Vector3 at, float hx, float hz, int bags, int seed)

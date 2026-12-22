@@ -47,6 +47,9 @@ namespace PocketPet
             if (id == "airport") { w.W = AirHallW; w.D = AirHallD; }
             if (id == "greathall") { w.W = HallW; w.D = HallD; }
             if (id == "airhotel") { w.W = HotelW; w.D = HotelD; }
+            if (id.StartsWith("concourse")) { w.W = ConW; w.D = ConD; }
+            if (id == "airbridge") { w.W = BridgeW; w.D = BridgeD; }
+            if (id == "airtrain") { w.W = TrainW; w.D = TrainD; }
             if (id == "cabin") { w.W = CabinW; w.D = CabinD; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
@@ -71,6 +74,9 @@ namespace PocketPet
                 case "airport": w.Terminal(); break;
                 case "greathall": w.GreatHall(); break;
                 case "airhotel": w.HotelInside(); break;
+                case "concourse0": case "concourse1": case "concourse2": w.steps = w.ConcourseSteps(); break;
+                case "airbridge": w.steps = w.BridgeSteps(); break;
+                case "airtrain": w.steps = w.TrainSteps(); break;
                 case "cabin": w.Cabin(); break;
             }
             return w;

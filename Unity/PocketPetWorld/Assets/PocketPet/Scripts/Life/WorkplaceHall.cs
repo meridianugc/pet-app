@@ -26,6 +26,10 @@ namespace PocketPet
         public float CeilingAt(Vector3 p, float feet)
         {
             float x = p.x - O.x, z = p.z - O.z;
+            if (feet < -0.3f) return 3;            // on the escalator down to the train
+            if (IsConcourse) return z < 7.4f && x > 20 && x < 34 || z < 7.4f && x > 52 && x < 80 || z < 7.4f && x > 98 && x < 112 || z > 22.6f && (x > 20 && x < 34 || x > 52 && x < 80 || x > 98 && x < 112) ? 3.3f : VaultY(z) - 0.6f;
+            if (Id == "airbridge") return 4.6f;
+            if (Id == "airtrain") return z > 6.8f ? 2.5f : 4.4f + Mathf.Max(0, feet);
             if (Id == "airhotel") return x < 19 ? 4.7f : x < 31 ? 2.9f : 99;
             bool under = z > BalZ0 && z < BalZ1 && (x < BalW || x > HallW - BalW || z < BridgeZ);
             return feet < 3 && under ? UpY - 0.75f : TentLow - 0.5f;
@@ -34,6 +38,8 @@ namespace PocketPet
         /// The room (x, z) is in: the camera stays inside it.
         public Rect RoomAt(Vector3 p)
         {
+            if (Stairs != null && Hall.FootY < -0.3f) { var h = WellHole(Stairs.Top - Stairs.Dir * 3, Stairs.Dir); var e = Stairs.Dir * 3; return Rect.MinMaxRect(h.xMin + Mathf.Min(0, e.x), h.yMin + Mathf.Min(0, e.z), h.xMax + Mathf.Max(0, e.x), h.yMax + Mathf.Max(0, e.z)); }
+            if (Id == "airtrain") return p.z - O.z > 6.9f ? new Rect(O.x + 3, O.z + 6.8f, 28, 3.6f) : new Rect(O.x, O.z, p.x - O.x > 33 ? W : 34, 6.6f);
             if (Id != "airhotel") return new Rect(O.x, O.z, W, D);
             float x = p.x - O.x;
             return x < 19 ? new Rect(O.x, O.z, 18, D) : x < 31 ? new Rect(O.x + 20, O.z, 10, D) : new Rect(O.x + 32, O.z, W - 32, D);
@@ -74,8 +80,7 @@ namespace PocketPet
             float mid = W / 2;
 
             // ----- Floor: pale terrazzo, a dark border, and a mountain range inlaid down the middle.
-            Shapes.Box(root, P(mid, -0.26f, D / 2), V(W + 1.2f, 0.5f, D + 1.2f), dark, "Slab");
-            Look.Ground(root, new Rect(O.x, O.z, W, D), 0f, Look.Tile("#DDD8CD", "#C9C3B6", 0.35f), "Floor");
+            FloorWithHole(new Rect(O.x, O.z, W, D), WellHole(P(38, 0, 74), Vector3.forward), Look.Tile("#DDD8CD", "#C9C3B6", 0.35f), dark);
             var inlay = Shapes.Mat(Shapes.Hex("#4C6A85"), 0.6f); var inlay2 = Shapes.Mat(Shapes.Hex("#8FA9BA"), 0.6f); var snow = Shapes.Mat(Shapes.Hex("#F6F6F2"), 0.6f);
             void Peak(Material m, float x, float z, float w, float h, float y) => k.Tri(m, P(x - w / 2, y, z), P(x, y, z + h), P(x + w / 2, y, z), Vector2.zero, Vector2.up, Vector2.right);
             for (int i = 0; i < 7; i++) { Peak(inlay2, 24.5f + i * 4.5f, 11.2f, 8, 4.5f, 0.012f); }

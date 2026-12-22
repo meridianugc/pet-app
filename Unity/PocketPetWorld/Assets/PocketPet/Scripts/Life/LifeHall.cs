@@ -39,6 +39,7 @@ namespace PocketPet
             }
             hallAway = !Inside && !flying && far > 900 ? hallAway + Time.deltaTime : 0;
             if (hallAway > 15) DropHall();
+            ConcourseTick();
             if (Hall.In == null || garageRide || Hall.In != airHall) return;
             var p = new Vector2(You.transform.position.x, You.transform.position.z);
             foreach (var e in airHall.Escalators)
@@ -47,13 +48,7 @@ namespace PocketPet
 
         void DropHall()
         {
-            foreach (var w in new[] { airHall, summit })
-            {
-                if (w == null || ShopIn == w) continue;
-                foreach (var f in w.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh);
-                Destroy(w.gameObject);
-                if (w == airHall) airHall = null; else summit = null;
-            }
+            TakeDown(ref airHall); TakeDown(ref summit); TakeDown(ref pier); TakeDown(ref airTrain); TakeDown(ref airBridge);
             hallAway = 0;
         }
 
@@ -143,13 +138,13 @@ namespace PocketPet
             {
                 int slot = now / 40 + i, pick = (slot * 5 + Save.day) % cities.Length, at = slot * 40 + 15;
                 int left = at - now;
-                list.Add(new BoardFlight { Minute = at % 1440, City = cities[pick], Code = codes[pick] + " " + (110 + slot * 37 % 800), Gate = "BC"[slot % 2] + ((slot * 7) % 38 + 1).ToString(), Status = left < 0 ? "DEPARTED" : left < 12 ? "LAST CALL" : left < 45 ? "BOARDING" : slot % 6 == 0 ? "DELAYED" : "ON TIME" });
+                list.Add(new BoardFlight { Minute = at % 1440, City = cities[pick], Code = codes[pick] + " " + (110 + slot * 37 % 800), Gate = "ABC"[slot % 3] + ((slot * 7) % 8 + 1).ToString(), Status = left < 0 ? "DEPARTED" : left < 12 ? "LAST CALL" : left < 45 ? "BOARDING" : slot % 6 == 0 ? "DELAYED" : "ON TIME" });
             }
             foreach (var dest in new[] { "", "italy", "sweden" })
             {
                 if (dest == Save.abroad || dest == "sweden" && !SwedenOpen) continue;
                 bool mine = Save.ticketTo == dest && Save.ticketFrom == Save.abroad && Save.ticketClass >= 0;
-                list.Add(new BoardFlight { Dest = dest, Mine = mine, Minute = (now / 30 * 30 + 60) % 1440, City = (dest == "" ? "MAPLE CITY" : CityOf(dest).ToUpper()), Code = mine ? FlightCode : (dest == "italy" ? "AU 204" : dest == "sweden" ? "NV 318" : "MA 101"), Gate = mine && Save.checkedIn ? "A" + (Save.ticketGate + 1) : "A", Status = mine ? (Save.checkedIn ? "BOARDING" : "CHECK IN") : "$" + Fare(Save.abroad, dest, 0) });
+                list.Add(new BoardFlight { Dest = dest, Mine = mine, Minute = (now / 30 * 30 + 60) % 1440, City = (dest == "" ? "MAPLE CITY" : CityOf(dest).ToUpper()), Code = mine ? FlightCode : (dest == "italy" ? "AU 204" : dest == "sweden" ? "NV 318" : "MA 101"), Gate = mine && Save.checkedIn ? MyGate : Save.abroad == "" ? "" : "A", Status = mine ? (Save.checkedIn ? "BOARDING" : "CHECK IN") : "$" + Fare(Save.abroad, dest, 0) });
             }
             list.Sort((a, b) => (b.Dest != null).CompareTo(a.Dest != null));      // yours to pick come first
             return list;
@@ -206,7 +201,7 @@ namespace PocketPet
                 row.gameObject.AddComponent<Button>().onClick.AddListener(() =>
                 {
                     if (flight.Dest == null) { Toast(flight.Status == "DEPARTED" ? "That one just left." : "Sold out. The gold rows have seats."); return; }
-                    if (flight.Mine) { Toast(Save.checkedIn ? "You're on this one. Gate A" + (Save.ticketGate + 1) + ", seat " + MySeat + "." : "You have a seat on this one. Check in at a desk or a machine."); return; }
+                    if (flight.Mine) { Toast(Save.checkedIn ? "You're on this one. Gate " + MyGate + ", seat " + MySeat + "." : "You have a seat on this one. Check in at a desk or a machine."); return; }
                     PickFare(flight.Dest);
                 });
             }
