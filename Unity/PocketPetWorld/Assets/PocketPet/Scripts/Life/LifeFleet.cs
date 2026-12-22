@@ -1,0 +1,196 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Every car you buy is yours to keep. The one you're using lives in the Save.car* fields as
+    /// before; the rest wait in Save.fleet and park in the vault's show bays. "Bring the car up"
+    /// and "Switch cars" let you pick any of them.
+    public partial class Life
+    {
+        readonly List<Car> fleetCars = new List<Car>();
+        readonly List<Vector2Int> fleetBlocked = new List<Vector2Int>();
+
+        /// Spots in the vault for cars that aren't out: Bay 3, Bay 4, then beside the elevator.
+        Vector3 FleetSpot(int i)
+        {
+            float[] xs = { 13.6f, 16.4f, 7.55f };
+            return Vault.O + new Vector3(xs[i], 0, i < 2 ? 6.8f : 6.4f);
+        }
+        const int FleetShown = 3;
+
+        string CarName(int model) => Car.Lineup[Mathf.Clamp(model, 0, Car.Lineup.Length - 1)].Full;
+
+        OwnedCar PackCurrent() => new OwnedCar
+        {
+            model = Save.car, paint = Save.carPaint ?? "", glow = Save.carGlow ?? "", spoiler = Save.carSpoiler, stage = Save.carStage,
+            rim = Save.carRim, caliper = Save.carCaliper, tint = Save.carTint, kitFinish = Save.kitFinish, nitrous = Save.nitrous,
+            parts = (int[])(Save.carParts ?? new int[PerfParts.Length]).Clone(), kit = (int[])(Save.kit ?? new int[10]).Clone(),
+            fuel = MyCar != null && !superOut ? MyCar.Fuel : Save.carFuel,
+        };
+
+        void Unpack(OwnedCar c)
+        {
+            Save.car = c.model; Save.carPaint = c.paint ?? ""; Save.carGlow = c.glow ?? ""; Save.carSpoiler = c.spoiler; Save.carStage = c.stage;
+            Save.carRim = c.rim; Save.carCaliper = c.caliper; Save.carTint = c.tint; Save.kitFinish = c.kitFinish; Save.nitrous = c.nitrous;
+            Save.carParts = c.parts != null && c.parts.Length == PerfParts.Length ? (int[])c.parts.Clone() : new int[PerfParts.Length];
+            Save.kit = c.kit != null && c.kit.Length == 10 ? (int[])c.kit.Clone() : new int[10];
+            Save.carFuel = c.fuel;
+        }
+
+        /// Your current car stays yours when you buy another: it goes down to the vault.
+        void KeepOldCar()
+        {
+            if (!Save.carClaimed || superOut) return;
+            Save.fleet.Add(PackCurrent());
+            Toast("Your " + CarName(Save.car) + " is parked in your " + (Save.garage >= 2 ? "vault" : "garage") + ". You keep every car you buy.");
+        }
+
+        /// The parked cars in the vault bays, rebuilt from the save.
+        void RefreshFleet()
+        {
+            foreach (var c in fleetCars) if (c != null) Destroy(c.gameObject);
+            fleetCars.Clear();
+            if (Vault != null) foreach (var cell in fleetBlocked) Vault.Grid.Block(cell, false);
+            fleetBlocked.Clear();
+            if (Vault == null || Save.fleet == null) return;
+            var mine = PackCurrent();
+            for (int i = 0; i < Save.fleet.Count && i < FleetShown; i++)
+            {
+                int idx = i;
+                var o = Save.fleet[i];
+                var at = FleetSpot(i);
+                var car = Car.Spawn(transform, Car.Lineup[Mathf.Clamp(o.model, 0, Car.Lineup.Length - 1)], at, 0);
+                car.Running = false; car.Player = false; car.Stop();
+                Unpack(o); ApplyMods(car);
+                fleetCars.Add(car);
+                var t = car.gameObject.AddComponent<Thing>();
+                t.Id = "fleetcar"; t.Title = CarName(o.model);
+                t.Stand = at + new Vector3(-1.6f, 0, -0.4f); t.Face = 90;
+                t.Add(new Act { Name = "Drive this one", Minutes = 0.5f, Anim = "idle", Blocked = s => liftBusy ? "The elevator is moving" : testing ? "Finish the test drive first" : null, OnDone = l => l.StartCoroutine(l.DriveFleetCar(idx)) });
+                t.Add(new Act { Name = "Admire it", Minutes = 20, Anim = "idle", Main = Need.Fun, Gain = 26, Line = "Look at that." });
+                for (int x = -1; x <= 1; x++)
+                    for (int z = -3; z <= 3; z++)
+                    {
+                        var c = HouseGrid.ToCell(at + new Vector3(x, 0, z));
+                        var w = HouseGrid.ToWorld(c);
+                        if (Mathf.Abs(w.x - at.x) < 1.0f && Mathf.Abs(w.z - at.z) < 2.3f && !fleetBlocked.Contains(c)) { Vault.Grid.Block(c); fleetBlocked.Add(c); }
+                    }
+            }
+            Unpack(mine);
+        }
+
+        /// Make fleet car i your current car (the current one takes its place in the fleet).
+        /// below: the new car waits on the vault elevator; otherwise it appears at (at, yaw).
+        void SwapTo(int i, bool below, Vector3 at, float yaw)
+        {
+            if (i < 0 || i >= Save.fleet.Count || InCar || superOut) return;
+            SaveCar();
+            var cur = PackCurrent();
+            var pick = Save.fleet[i];
+            Save.fleet[i] = cur;
+            Unpack(pick);
+            UnblockCar();
+            if (bow != null) Destroy(bow);
+            Destroy(MyCar.gameObject);
+            Save.carBelow = below;
+            Save.carX = at.x; Save.carZ = at.z; Save.carYaw = yaw; Save.parkedOnStreetAt = -1;
+            SpawnMyCar(!below);
+            RefreshFleet();
+        }
+
+        /// In the vault: the car rolls onto the elevator (yours rolls off into its bay), and up you go.
+        IEnumerator DriveFleetCar(int i)
+        {
+            if (liftBusy || i >= Save.fleet.Count) yield break;
+            liftBusy = true;
+            You.ResetAll();
+            var parked = i < fleetCars.Count ? fleetCars[i] : null;
+            var spot = FleetSpot(Mathf.Min(i, FleetShown - 1));
+            bool mineOnPlate = Save.carBelow && MyCar != null;
+            Vector3 aFrom = parked != null ? parked.transform.position : spot, bFrom = mineOnPlate ? MyCar.transform.position : Vector3.zero;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.2f)
+            {
+                float k = Mathf.SmoothStep(0, 1, t);
+                if (parked != null) parked.transform.position = Vector3.Lerp(aFrom, Vault.VaultSpot, k);
+                if (mineOnPlate) MyCar.transform.position = Vector3.Lerp(bFrom, spot, k);
+                yield return null;
+            }
+            liftBusy = false;
+            SwapTo(i, true, Vault.VaultSpot, 0);
+            if (ShopIn == Vault) yield return LiftUp(true);
+            else yield return LiftUp(false);
+        }
+
+        /// The list of every car you own. up: bring the chosen one up the elevator to the garage.
+        void OpenCarPicker(bool up)
+        {
+            if (InCar) { Toast("Get out of the car first.", true); return; }
+            if (superOut) { Toast("Park the Phantom first.", true); return; }
+            var items = new List<(string, string, bool, Action)>();
+            if (up)
+            {
+                if (Save.carBelow) items.Add((CarName(Save.car), "On the elevator  ·  bring it up", !liftBusy, () => StartCoroutine(LiftUp(false))));
+                else items.Add((CarName(Save.car), "Out now  ·  in use", false, null));
+            }
+            else items.Add((CarName(Save.car), "The one you're using", false, null));
+            for (int i = 0; i < Save.fleet.Count; i++)
+            {
+                int idx = i;
+                items.Add((CarName(Save.fleet[i].model), up ? "In the vault  ·  bring it up" : "Swap to this one", !liftBusy, () =>
+                {
+                    if (up)
+                    {
+                        // Your car goes back down to its bay; the chosen one rides up.
+                        SwapTo(idx, true, Vault.VaultSpot, 0);
+                        StartCoroutine(LiftUp(false));
+                    }
+                    else
+                    {
+                        var p = MyCar.transform.position; float y = MyCar.transform.eulerAngles.y;
+                        SwapTo(idx, Save.carBelow, p, y);
+                        Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
+                        Toast("Your " + CarName(Save.car) + " is here. The other one went home to your " + (Save.garage >= 2 ? "vault" : "garage") + ".");
+                    }
+                }));
+            }
+            Tiles(up ? "Bring a car up" : "Your cars", items, 3);
+        }
+
+        // ---------- Screenshot tour ----------
+
+        IEnumerator FleetShots(Func<string, float, IEnumerator> snap)
+        {
+            Hud.CloseModal();
+            if (InCar) ExitCar();
+            Save.minute = 11 * 60;
+            Save.gunRoom = true; ApplyGunRoom(); VaultWithHideout(); ApplyTunnel();
+            Save.carClaimed = true;
+            int n = Car.Lineup.Length;
+            Save.fleet.Clear();
+            Save.fleet.Add(new OwnedCar { model = n - 1, paint = "#C8322B" });
+            Save.fleet.Add(new OwnedCar { model = n - 2 });
+            Save.fleet.Add(new OwnedCar { model = n - 3, glow = "#2F7BFF" });
+            Save.fleet.Add(new OwnedCar { model = 1 });
+            RefreshFleet();
+            EnterVault(false);
+            Rig.FollowTarget = null;
+            Rig.Focus = Vault.O + new Vector3(11f, 0.5f, 6.5f); Rig.Yaw = 10; Rig.Pitch = 38; Rig.Distance = 15; Rig.Snap();
+            yield return snap("360-vault-fleet", 2.5f);
+            OpenCarPicker(true);
+            yield return snap("361-pick-a-car", 1.5f);
+            Hud.CloseModal();
+            StartCoroutine(DriveFleetCar(0));
+            yield return snap("362-fleet-rolls-on", 1.4f);
+            float wait = 0;
+            while ((liftBusy || !InCar) && wait < 30) { wait += Time.unscaledDeltaTime; yield return null; }
+            yield return snap("363-fleet-out", 1.0f);
+            if (InCar) { MyCar.Stop(); ExitCar(); }
+            OpenCarPicker(false);
+            yield return snap("364-switch-cars", 1.5f);
+            Hud.CloseModal();
+        }
+    }
+}

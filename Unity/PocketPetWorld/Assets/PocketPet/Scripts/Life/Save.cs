@@ -8,6 +8,18 @@ namespace PocketPet
     public enum Need { Hunger, Energy, Hygiene, Bladder, Fun, Social }
     public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving, Aim }
 
+    /// A car you own that isn't the one you're using right now: its model and every mod on it.
+    [Serializable]
+    public class OwnedCar
+    {
+        public int model;
+        public string paint = "", glow = "";
+        public bool spoiler;
+        public int stage, rim, caliper, tint, kitFinish, nitrous;
+        public int[] parts = new int[12], kit = new int[10];
+        public float fuel = 100;
+    }
+
     /// Everything about your life that is kept between sessions.
     [Serializable]
     public class LifeSave
@@ -148,6 +160,7 @@ namespace PocketPet
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
+        public List<OwnedCar> fleet = new List<OwnedCar>();   // the other cars you own, waiting in your vault
         public bool carBelow;     // your car is parked down in the vault                            // 1 = you own the Willow Circle villa
         public int estate;                           // 0 starter lot, 1 + east lot (pool), 2 + west lot (garage, pool house)
         // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
@@ -205,6 +218,7 @@ namespace PocketPet
                         if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
+                        if (s.fleet == null) s.fleet = new List<OwnedCar>();
                         if (s.safeStock == null || s.safeStock.Length < 9) { var q = new int[9]; if (s.safeStock != null) Array.Copy(s.safeStock, q, s.safeStock.Length); s.safeStock = q; };
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];

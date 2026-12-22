@@ -84,6 +84,7 @@ namespace PocketPet
             SetUpGarage();
             SetUpGunRoom();
             SetUpSuperCar();
+            RefreshFleet();
             SetUpLiftRide();
             SetUpStreetSales();
             SetUpFlats();
@@ -767,6 +768,7 @@ namespace PocketPet
             if (OnlyShots == "highrise2") { yield return HighriseShots2((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "highrise") { yield return HighriseShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "tower") { yield return TowerShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "fleet") { yield return FleetShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "lift") { yield return LiftShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hideout") { yield return SecretShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "overpass") { yield return OverpassShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -881,6 +883,7 @@ namespace PocketPet
             yield return PoliceShots((n, w) => Snap(n, w));
             yield return SecretShots((n, w) => Snap(n, w));
             yield return LiftShots((n, w) => Snap(n, w));
+            yield return FleetShots((n, w) => Snap(n, w));
             yield return ClubShots((n, w) => Snap(n, w));
             yield return DuneShots((n, w) => Snap(n, w));
             yield return CoopShots((n, w) => Snap(n, w));
