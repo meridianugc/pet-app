@@ -109,6 +109,7 @@ namespace PocketPet
             PinecrestRoads();
             AirportRoads();
             StripRoads();
+            LegendsRoads();
             DriftRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
@@ -156,6 +157,7 @@ namespace PocketPet
             Pinecrest();
             Airport();
             DragStrip();
+            Legends();
             DriftPark();
             F1Circuit();
             Lamps();
@@ -771,6 +773,7 @@ namespace PocketPet
             if (garage != null) return garage.Name + "  ·  " + garage.LevelName(garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y));
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
+            if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
             if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
             if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);

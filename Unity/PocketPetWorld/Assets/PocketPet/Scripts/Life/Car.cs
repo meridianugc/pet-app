@@ -254,9 +254,44 @@ namespace PocketPet
         public Color? SmokeTint;                          // colored tire smoke
         Color headTint = Shapes.Hex("#FFF4D2");
 
+        public bool LampsStyled { get; private set; }
+
+        /// Leans the wheels in at the top, and stands them straight ahead right now (a parked car isn't animating).
+        public void SetCamber(float degrees)
+        {
+            Camber = degrees;
+            foreach (var w in Wheels)
+            {
+                if (w == null || !wheelBase.TryGetValue(w, out var turn)) continue;
+                var ahead = w.parent.InverseTransformDirection(Body.forward).normalized;
+                w.localRotation = Quaternion.AngleAxis(Body.InverseTransformPoint(w.position).x > 0 ? degrees : -degrees, ahead) * turn;
+            }
+        }
+
+        float revUntil, revFrom;
+        /// Blips the throttle so you can hear the engine (showroom, engine swaps).
+        public void RevUp(float seconds = 1.8f) { if (engine == null) SetUpSound(); revFrom = Time.time; revUntil = Time.time + seconds; }
+
+        /// The engine on a display car: silent until you rev it.
+        public void ShowroomSound(float dt)
+        {
+            if (engine == null) return;
+            float t = Time.time - revFrom, on = Time.time < revUntil && t > 0.35f && (t < 0.7f || t > 0.95f) && t < 1.45f ? 1 : 0;
+            engine.Tick(dt, on * 0.1f, on, Time.time < revUntil, 1.1f);
+        }
+
+        /// Takes the engine back off a display car.
+        public void QuietDown()
+        {
+            if (engine == null) return;
+            foreach (var a in GetComponents<AudioSource>()) Destroy(a);
+            Destroy(engine); engine = null; horn = null; revUntil = 0;
+        }
+
         /// Headlight color and how dark the tail lamps are when you're off the brakes.
         public void SetLampStyle(Color? head, float tailSmoke)
         {
+            LampsStyled = head.HasValue || tailSmoke > 0;
             headTint = head ?? Shapes.Hex("#FFF4D2");
             foreach (var l in heads) l.color = head.HasValue ? Color.Lerp(Color.white, head.Value, 0.8f) : Shapes.Hex("#FFF1D6");
             brakeOff = Shapes.Mat(Color.Lerp(Shapes.Hex("#5A1414"), Shapes.Hex("#0C0606"), tailSmoke), 0.6f + tailSmoke * 0.3f);
@@ -540,7 +575,9 @@ namespace PocketPet
             if (engine != null)
             {
                 float top = Spec.TopSpeed;
-                engine.Tick(dt, Mathf.Abs(Speed) / top, Mathf.Clamp01(gas), (Player && Running) || Heard > 0.02f, Player ? Spec.Loud : Spec.Loud * Heard);
+                bool blip = Time.time < revUntil;            // two quick blips, then back to idle
+                float t = Time.time - revFrom, on = blip && t > 0.35f && (t < 0.7f || t > 0.95f) && t < 1.45f ? 1 : 0;
+                engine.Tick(dt, Mathf.Max(Mathf.Abs(Speed) / top, on * 0.1f), Mathf.Max(Mathf.Clamp01(gas), on), (Player && Running) || Heard > 0.02f || blip, blip ? 1.1f : Player ? Spec.Loud : Spec.Loud * Heard);
             }
         }
 

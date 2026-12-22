@@ -95,7 +95,7 @@ namespace PocketPet
             public float[] top = new float[N], side = new float[N];
             public float minZ, maxZ, minY, maxY, halfW;
             public readonly List<Vector3> wheels = new List<Vector3>();
-            public float wheelR = 0.33f;
+            public float wheelR = 0.33f, wheelHalf;
             public bool ok;
             int Bin(float z) => Mathf.Clamp(Mathf.FloorToInt((z - minZ) / Mathf.Max(0.01f, maxZ - minZ) * N), 0, N - 1);
             public float Top(float z) { float f = (z - minZ) / Mathf.Max(0.01f, maxZ - minZ) * N - 0.5f; int i = Mathf.Clamp(Mathf.FloorToInt(f), 0, N - 1), j = Mathf.Min(N - 1, i + 1); return Mathf.Lerp(top[i], top[j], Mathf.Clamp01(f - i)); }
@@ -111,12 +111,12 @@ namespace PocketPet
             foreach (var mf in c.Body.GetComponentsInChildren<MeshFilter>())
             {
                 var m = mf.sharedMesh;
-                if (m == null) continue;
+                if (m == null || mf.name.StartsWith("Look ")) continue;   // swapped rims, tire letters, the plate
                 string n = mf.name.ToLowerInvariant();
                 if (n.Contains("wheel"))
                 {
                     var wb = Catalog.LocalBounds(c.transform, mf.transform);
-                    sh.wheels.Add(wb.center); sh.wheelR = Mathf.Max(0.2f, wb.extents.y);
+                    sh.wheels.Add(wb.center); sh.wheelR = Mathf.Max(0.2f, wb.extents.y); sh.wheelHalf = Mathf.Max(sh.wheelHalf, Mathf.Min(0.2f, wb.extents.x));
                     continue;
                 }
                 if (!m.isReadable) continue;

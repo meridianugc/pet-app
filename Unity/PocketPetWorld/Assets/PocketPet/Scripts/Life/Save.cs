@@ -18,6 +18,7 @@ namespace PocketPet
         public int stage, rim, caliper, tint, kitFinish, nitrous;
         public int[] parts = new int[12], kit = new int[10];
         public float fuel = 100;
+        public CarLook look = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
         public int garage, bay;       // parked in a city garage (0 = no), and in which bay
     }
 
@@ -93,6 +94,7 @@ namespace PocketPet
         public bool carSpoiler;
         public int carStage, loanLeft, loanWeekly;
         public int carRim, carCaliper, carTint;   // auto shop looks: wheel finish, caliper color, window tint (0 = factory)
+        public CarLook carLook = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
         public int[] carParts = new int[12];   // performance parts on your car, 0 stock to 3 race
         // Ride share, online shop, garden.
         public bool rideOnline, ridePlus;
