@@ -208,12 +208,17 @@ namespace PocketPet
                 {
                     float sx = Mathf.Sign(wh.x), t = fe == 2 ? 0.11f : 0.06f;
                     float x = Mathf.Max(Mathf.Abs(wh.x) + 0.05f, sh.Side(wh.z)) + t / 2 - 0.02f;
-                    for (int k = 0; k < 5; k++)
+                    // A continuous arch (overlapping segments) plus a top panel that joins it to the body,
+                    // so it reads as one fender, not loose pieces.
+                    float r = sh.wheelR + 0.07f, side = sh.Side(wh.z);
+                    for (int k = 0; k < 13; k++)
                     {
-                        float a = Mathf.Lerp(-70f, 70f, k / 4f) * Mathf.Deg2Rad, r = sh.wheelR + 0.07f;
-                        var seg = Box(new Vector3(sx * x, wh.y + Mathf.Cos(a) * r, wh.z + Mathf.Sin(a) * r), new Vector3(t, 0.07f, r * 0.62f), fe == 2 ? kit : carbon, "Flare", 0.025f);
+                        float a = Mathf.Lerp(-84f, 84f, k / 12f) * Mathf.Deg2Rad;
+                        var seg = Box(new Vector3(sx * x, wh.y + Mathf.Cos(a) * r, wh.z + Mathf.Sin(a) * r), new Vector3(t, fe == 2 ? 0.1f : 0.075f, r * 0.3f), fe == 2 ? kit : carbon, "Flare", 0.02f);
                         seg.transform.localRotation = Quaternion.Euler(-a * Mathf.Rad2Deg, 0, 0);
                     }
+                    float inner = Mathf.Min(side, Mathf.Abs(wh.x)) - 0.04f, span = x + t / 2 - inner;
+                    Box(new Vector3(sx * (inner + span / 2), wh.y + r + (fe == 2 ? 0.02f : 0.01f), wh.z), new Vector3(span, 0.06f, r * 2.05f), fe == 2 ? kit : carbon, "Flare top", 0.03f);
                     if (fe == 2) Box(new Vector3(sx * (x + t / 2), wh.y + sh.wheelR + 0.06f, wh.z), new Vector3(0.01f, 0.018f, 0.018f), chrome, "Rivet", 0.004f);
                 }
             // Hood: scoop or vents lying on the real hood line.
