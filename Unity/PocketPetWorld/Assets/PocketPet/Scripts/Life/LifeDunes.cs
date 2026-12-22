@@ -74,7 +74,7 @@ namespace PocketPet
                 Minutes = 20,
                 Anim = "pickup",
                 Loop = false,
-                Blocked = s => s.dunesOwned ? "You own it" : !CanBuy(s, DunesPrice) ? "Needs $85,000" : null,
+                Blocked = s => s.dunesOwned ? "You own it" : !CanBuy(s, DunesPrice) ? ShortBy(s, DunesPrice) : null,
                 OnDone = l => l.BuyDunes(),
             });
         }

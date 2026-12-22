@@ -134,7 +134,7 @@ namespace PocketPet
             var t = SpotThing(land.Root, "swedenhome" + i, name, d, new Vector3(2.2f, 2.6f, 1.2f));
             var stand = d.Stand;
             t.Add(new Act { Name = "About this home", Minutes = 0, OnDone = l => l.Toast(l.SwedenHomeAbout(k)) });
-            t.Add(new Act { Name = "Buy " + name + " · $" + Norrhamn.HomePrice[i].ToString("N0"), Minutes = 5, Line = "Vi tar det! We'll take it.", Blocked = s => s.swedenHomes[k] > 0 ? "It's yours" : !CanBuy(s, Norrhamn.HomePrice[k]) ? "Needs $" + Norrhamn.HomePrice[k].ToString("N0") : null, OnDone = l => l.BuySwedenHome(k) });
+            t.Add(new Act { Name = "Buy " + name + " · $" + Norrhamn.HomePrice[i].ToString("N0"), Minutes = 5, Line = "Vi tar det! We'll take it.", Blocked = s => s.swedenHomes[k] > 0 ? "It's yours" : !CanBuy(s, Norrhamn.HomePrice[k]) ? ShortBy(s, Norrhamn.HomePrice[k]) : null, OnDone = l => l.BuySwedenHome(k) });
             t.Add(new Act { Name = "Sleep here tonight", Minutes = 480, Main = Need.Energy, Gain = 14, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "God natt...", Done = "God morgon! Coffee and a cardamom bun.", Blocked = s => SwedenHomeUse(s, k) });
             t.Add(new Act { Name = "Cook a Swedish dinner", Minutes = 60, Main = Need.Hunger, Gain = 60, Also = new[] { (Need.Fun, 15f) }, Trains = Skill.Cooking, Xp = 50, Anim = "pickup", Line = "Meatballs, mash and lingonberries.", Blocked = s => SwedenHomeUse(s, k) });
             t.Add(new Act { Name = "Have friends over for fika · $60", Minutes = 90, Cost = 60, Main = Need.Social, Gain = 75, Also = new[] { (Need.Fun, 40f), (Need.Hunger, 25f) }, Trains = Skill.Charisma, Xp = 40, Anim = "victory", Line = "Coffee's on. Who wants a bun?", Blocked = s => SwedenHomeUse(s, k) });
@@ -307,7 +307,7 @@ namespace PocketPet
                 bool ok = st > 0 || CanBuy(Save, Norrhamn.HomePrice[i]);
                 var b = Hud.Pill(card.transform, label, ok ? Hud.Mint : new Color(1, 1, 1, 0.1f), ok ? Hud.Ink : Hud.Muted, 19, () =>
                 {
-                    if (Save.swedenHomes[k] == 0) { if (CanBuy(Save, Norrhamn.HomePrice[k])) BuySwedenHome(k); else { Toast("Not enough money.", true); return; } }
+                    if (Save.swedenHomes[k] == 0) { if (CanBuy(Save, Norrhamn.HomePrice[k])) BuySwedenHome(k); else { Toast(ShortBy(Save, Norrhamn.HomePrice[k]), true); return; } }
                     else Save.swedenHomes[k] = Save.swedenHomes[k] == 1 ? 2 : 1;
                     OpenRealtyApp(5);
                 });

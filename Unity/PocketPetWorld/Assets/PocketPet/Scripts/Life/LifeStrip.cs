@@ -376,7 +376,7 @@ namespace PocketPet
             var bottom = new Vector2(0.5f, 0);
             pitName = Lit(pitsUi, "", 92, Color.white, bottom, new Vector2(0, 132), new Vector2(1100, 110));
             pitName.fontStyle = FontStyle.Italic;
-            pitCar = Lit(pitsUi, "", 30, new Color(1, 1, 1, 0.85f), bottom, new Vector2(0, 100), new Vector2(900, 40));
+            pitCar = Lit(pitsUi, "", 30, new Color(1, 1, 1, 0.85f), bottom, new Vector2(0, 246), new Vector2(1500, 40));
             pitStake = Lit(pitsUi, "", 60, Hud.Gold, bottom, new Vector2(0, 26), new Vector2(700, 76));
             // Three dials for what you're up against: power, top end, quarter mile.
             pitArcs = new[]
@@ -421,7 +421,7 @@ namespace PocketPet
             var spec = solo ? MyCar.Spec : r.Spec;
             pitName.text = solo ? "SOLO RUN" : r.Name;
             pitName.color = solo ? Color.white : Color.Lerp(Shapes.Hex(r.Tint), Color.white, 0.35f);
-            pitCar.text = solo ? ClassName[stripClass] + "   ·   YOUR " + spec.Name.ToUpperInvariant() + "   ·   " + Horsepower(spec).ToString("N0") + " HP   ·   " + Strength(spec) + (Save.stripBest > 0 ? "   ·   BEST " + Save.stripBest.ToString("0.00") : "") : ClassName[stripClass] + "   ·   " + spec.Full.ToUpperInvariant() + "   ·   " + Horsepower(spec).ToString("N0") + " HP" + (r.Et < stripBestCar ? "   ·   YOU NEED MORE CAR" : "");
+            pitCar.text = solo ? ClassName[stripClass] + "   ·   YOUR " + spec.Name.ToUpperInvariant() + "   ·   " + Horsepower(spec).ToString("N0") + " HP   ·   " + Strength(spec) + (Save.stripBest > 0 ? "   ·   BEST " + Save.stripBest.ToString("0.00") : "") : ClassName[stripClass] + "   ·   " + spec.Full.ToUpperInvariant() + "   ·   " + Horsepower(spec).ToString("N0") + " HP" + (r.Et < stripBestCar ? (MyCar.NitroCap <= 0 ? "   ·   YOU'LL NEED NITROUS OR MORE POWER" : "   ·   YOU'LL NEED MORE POWER") : "");
             stripStake = solo || !open || RacedToday(i) ? 0 : StakeOf(i);
             pitStake.text = solo ? "FREE" : !open ? "BEAT " + rivals[i - 1].Name : stripStake == 0 ? "FOR FUN" : "$" + StakeOf(i).ToString("N0") + (i == rivals.Length - 1 && !Beat(i) ? "  +  CROWN" : "");
             pitStake.color = open ? Hud.Gold : Hud.Coral;
@@ -674,7 +674,7 @@ namespace PocketPet
                     bool staged = dist > -0.05f, foeSet = foe == null || foeX >= 1;
                     Lights(1, dist > -0.95f, staged, 0, false, false);
                     if (foe != null) Lights(0, foeX > 0.92f, foeX >= 1, 0, false, false);
-                    Say2("REVS IN THE GREEN, LAUNCH ON GREEN");
+                    Say2("LAUNCH ON GREEN");
                     if (staged && foeSet) stripWait += dt;
                     if (stripWait > stripHold) { strip = StripPhase.Tree; stripClock = 0; }
                     break;
@@ -832,7 +832,7 @@ namespace PocketPet
             Ui.Stretch(raceUi);
             var top = new Vector2(0.5f, 1);
             raceMsg = Lit(raceUi, "", 44, Color.white, top, new Vector2(0, -150), new Vector2(900, 60));
-            raceBig = Lit(raceUi, "", 120, new Color(1, 1, 1, 0), top, new Vector2(0, -200), new Vector2(1200, 150));
+            raceBig = Lit(raceUi, "", 76, new Color(1, 1, 1, 0), top, new Vector2(0, -200), new Vector2(1200, 150));
             raceBig.fontStyle = FontStyle.Italic;
             // How the race is going: both cars on a little track.
             var track = Ui.Panel("Track", raceUi, new Color(0.05f, 0.06f, 0.1f, 0.6f), false, 5f);
@@ -919,7 +919,7 @@ namespace PocketPet
             }
             Image Pad(string text, Vector2 anchor, Vector2 pos, Vector2 size, bool round)
             {
-                var p = Ui.Panel(text, raceUi, new Color(0.1f, 0.12f, 0.18f, 0.96f), round, round ? 1f : 2.2f);
+                var p = Ui.Panel(text, raceUi, new Color(0.1f, 0.12f, 0.18f, 1), round, round ? 1f : 2.2f);
                 if (round) p.type = Image.Type.Simple;
                 Ui.Place(p.rectTransform, anchor, anchor, pos, size);
                 Lit(p.transform, text, 36, Color.white, mid, Vector2.zero, size);
@@ -942,7 +942,7 @@ namespace PocketPet
             tachNeedle.localRotation = Quaternion.Euler(0, 0, 135 - stripRevs / 1.1f * TachSweep);
             tachGear.text = run ? (stripGear + 1).ToString() : "N";
             bool ready = Mathf.Abs(stripRevs - RevMid) <= RevBand;
-            launchImg.color = line && ready ? Color.Lerp(Hud.Mint, Hud.Ink, 0.35f) : new Color(0.1f, 0.12f, 0.18f, 0.96f);
+            launchImg.color = line && ready ? Color.Lerp(Hud.Mint, Hud.Ink, 0.35f) : new Color(0.1f, 0.12f, 0.18f, 1);
             float left = run && stripGear < GearEnds.Length - 1 ? ToRedline : 9;
             bool now = left <= ShiftWindow;
             for (int i = 0; i < shiftLights.Length; i++)
@@ -951,7 +951,7 @@ namespace PocketPet
                 bool lit = left < ShiftWindow + 0.5f * (1 - i / 5f) || now;
                 shiftLights[i].color = left <= 0 ? Shapes.Hex("#FF2F2F") : now ? Shapes.Hex("#2BF06A") : lit ? Hud.Gold : new Color(1, 1, 1, 0.12f);
             }
-            shiftImg.color = left <= 0 ? Shapes.Hex("#C8322B") : now ? Shapes.Hex("#1FA85A") : new Color(0.1f, 0.12f, 0.18f, 0.96f);
+            shiftImg.color = left <= 0 ? Shapes.Hex("#C8322B") : now ? Shapes.Hex("#1FA85A") : new Color(0.1f, 0.12f, 0.18f, 1);
         }
 
         // ---------- The time slip ----------
