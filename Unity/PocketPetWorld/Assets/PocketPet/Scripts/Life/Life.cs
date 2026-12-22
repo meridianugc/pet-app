@@ -106,6 +106,7 @@ namespace PocketPet
             SetUpAirport();
             SetUpPhoneApps();
             SetUpStrip();
+            SetUpSlide();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
 
             Hud.SpeedPicked += SetSpeed;
@@ -185,6 +186,7 @@ namespace PocketPet
             ClubTick();
             DunesTick();
             StripTick();
+            SlideTick();
             PalmTick();
             PalmLifeTick();
             PinecrestTick();
@@ -712,7 +714,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "strip";
+        static readonly string OnlyShots = "drift";
 
         IEnumerator Shots()
         {
@@ -751,6 +753,7 @@ namespace PocketPet
             Save.minute = 9 * 60;
             SetSpeed(1);
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "drift") { yield return SlideShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "air") { yield return AirShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "walls") { yield return WallShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

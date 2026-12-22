@@ -305,6 +305,7 @@ namespace PocketPet
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
             if (StripOn) StripControls(g, b);
+            if (SlideOn) SlideControls();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
@@ -316,7 +317,7 @@ namespace PocketPet
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
-            else if (StripOn) Dash.SetAction(null, null);
+            else if (StripOn || SlideOn) Dash.SetAction(null, null);
             else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
@@ -325,6 +326,7 @@ namespace PocketPet
             else if (!testing && (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Customize your " + MyCar.Spec.Name, OpenBay);
             else if (Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
             else if (StripAction(out var stripText, out var stripAct)) Dash.SetAction(stripText, stripAct);
+            else if (SlideAction(out var slideText, out var slideAct)) Dash.SetAction(slideText, slideAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);

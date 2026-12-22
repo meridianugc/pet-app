@@ -139,6 +139,8 @@ namespace PocketPet
         public int stripWins, stripRuns, stripBeat, stripDay = -1, stripRaced;   // Redline Dragway (beat / raced: one bit per rival)
         public int stripBeatPro, stripBeatOutlaw;   // the harder ladders, for faster cars
         public float stripBest, stripBestMph;
+        public int driftRuns, driftWins, driftBeat, driftDay = -1, driftRaced;   // Sidewinder Drift Park (beat / raced: one bit per rival)
+        public float driftBest;
         public int dirty, runners, laundered, crewSold;
         public int runnerPacks = 50;  // bags each runner sells a night: more money, more risk
         public int runNight = -1, runBags, runCash, runLost; public bool runReported = true;   // the runners' night so far
