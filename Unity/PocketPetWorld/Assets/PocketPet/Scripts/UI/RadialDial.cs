@@ -42,8 +42,8 @@ namespace PocketPet
 
         const int PerPage = 8;
         const float Outer = 352, Inner = 158;
-        static readonly Color Wedge = new Color(0.07f, 0.085f, 0.14f, 0.88f);
-        static readonly Color WedgeOff = new Color(0.07f, 0.085f, 0.14f, 0.62f);
+        static readonly Color Wedge = new Color(0.07f, 0.085f, 0.14f, 0.95f);
+        static readonly Color WedgeOff = new Color(0.07f, 0.085f, 0.14f, 0.8f);
 
         class Slot { public Item Item; public DialWedge Shape, Edge; public RectTransform Face; public Text Label, Tag; public Image Lock; public float Lit; }
 
@@ -55,6 +55,7 @@ namespace PocketPet
         string title;
         Text head, detail;
         Image middleArt;
+        GameObject middlePhoto;
         Sprite middleDefault;
         int page, hot = -1, armed = -1, finger = -1;
         bool pressed, slid, closing;
@@ -65,7 +66,7 @@ namespace PocketPet
 
         public static RadialDial Open(RectTransform canvas, string title, List<Item> items, Options options = null)
         {
-            var shade = Ui.Panel("Dial", canvas, new Color(0.02f, 0.03f, 0.06f, 0.42f));
+            var shade = Ui.Panel("Dial", canvas, new Color(0.02f, 0.03f, 0.06f, 0.62f));
             shade.sprite = null;
             Ui.Stretch(shade.rectTransform);
             var d = shade.gameObject.AddComponent<RadialDial>();
@@ -184,8 +185,12 @@ namespace PocketPet
             float art = wordy ? 58 : n <= 6 ? 92 : 80;
             float labelH = wordy ? 104 : 46;
             bool tag = !string.IsNullOrEmpty(it.Tag);
+            // The price sits right under the last line of the label.
+            s.Label = Ui.Label("Label", s.Face, it.Label, 21, new Color(1, 1, 1, it.Enabled || it.Current ? 1 : 0.5f), true, TextAnchor.UpperCenter);
+            var lay = s.Label.GetGenerationSettings(new Vector2(width, 0));
+            labelH = Mathf.Min(labelH, s.Label.cachedTextGeneratorForLayout.GetPreferredHeight(it.Label ?? "", lay) / s.Label.pixelsPerUnit + 3);
             float total = art + 4 + labelH + (tag ? 24 : 0), y = total / 2;
-            float dim = it.Enabled ? 1 : 0.35f;
+            float dim = it.Enabled || it.Current ? 1 : 0.35f;
             if (it.Model != null)
             {
                 art = n <= 6 ? 124 : 104;
@@ -204,7 +209,6 @@ namespace PocketPet
             }
             else Picture(s.Face, it.Art != null ? it.Art : ArtOf(it), new Vector2(0, y - art / 2), art).color = new Color(1, 1, 1, dim);
             y -= art + 4;
-            s.Label = Ui.Label("Label", s.Face, it.Label, 21, new Color(1, 1, 1, it.Enabled ? 1 : 0.5f), true, TextAnchor.UpperCenter);
             Fit(s.Label, 13, 21);
             Ui.Place(s.Label.rectTransform, Mid, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(width, labelH));
             y -= labelH;
@@ -214,7 +218,7 @@ namespace PocketPet
                 Fit(s.Tag, 12, 20);
                 Ui.Place(s.Tag.rectTransform, Mid, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(width, 24));
             }
-            if (!it.Enabled) s.Lock = Picture(s.Face, ActIcons.Art("locked"), new Vector2(art * 0.42f, total / 2 - art * 0.78f), 34);
+            if (!it.Enabled && !it.Current) s.Lock = Picture(s.Face, ActIcons.Art("locked"), new Vector2(art * 0.42f, total / 2 - art * 0.78f), 34);
             return s;
         }
 
@@ -230,6 +234,17 @@ namespace PocketPet
             detail.text = sub;
             detail.color = it != null && !it.Enabled ? Hud.Coral : Hud.Gold;
             var s = it == null ? middleDefault : it.Swatch.HasValue ? null : it.Art != null ? it.Art : ArtOf(it);
+            if (middlePhoto != null) Destroy(middlePhoto);
+            if (it != null && it.Model != null)
+            {
+                s = null;
+                var hold = Ui.Rect("Photo", wheel);
+                Ui.Place(hold, Mid, Mid, new Vector2(0, 62), new Vector2(104, 104));
+                Photo.Into(hold, Mid, Vector2.zero, new Vector2(104, 104), it.ModelKey, new Color(0.17f, 0.2f, 0.28f), it.Model, 215, 14);
+                var round = hold.gameObject.AddComponent<Image>(); round.sprite = Ui.Circle; round.raycastTarget = false;
+                hold.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                middlePhoto = hold.gameObject;
+            }
             middleArt.enabled = s != null;
             middleArt.sprite = s;
             middleArt.color = new Color(1, 1, 1, it != null && !it.Enabled ? 0.4f : 1);

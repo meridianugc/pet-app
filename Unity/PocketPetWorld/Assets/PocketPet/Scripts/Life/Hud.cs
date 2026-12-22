@@ -136,7 +136,7 @@ namespace PocketPet
             var band = Ui.Panel("Band", card, color, false, 1.6f);
             Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), pos, size);
             var glow = Ui.Panel("Glow", band.transform, new Color(1, 1, 1, 0.14f), true); glow.type = Image.Type.Simple; glow.raycastTarget = false;
-            Ui.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * Mathf.Min(size.y * 0.98f, artSize * 1.25f));
+            Ui.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * Mathf.Min(Mathf.Min(size.x, size.y) * 0.98f, artSize * 1.25f));
             Art(band.transform, art, Vector2.zero, artSize);
             return band;
         }

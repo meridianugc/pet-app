@@ -166,14 +166,14 @@ namespace PocketPet
 
         void OpenStash()
         {
-            var card = Hud.OpenModal("Stash", new Vector2(560, 850), out var body);
+            var card = Hud.OpenModal("Stash", new Vector2(560, 812), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             float y = 0;
             for (int g = 0; g < Goods.Length; g++)
             {
                 var (name, buy, sell, color) = Goods[g];
                 bool locked = GoodLocked(g);
-                const float cw = 158, ch = 146;
+                const float cw = 158, ch = 134;
                 var shelf = Ui.Panel("Shelf", body, locked ? new Color(1, 1, 1, 0.04f) : new Color(Shapes.Hex(color).r, Shapes.Hex(color).g, Shapes.Hex(color).b, 0.34f), false, 1.8f);
                 Ui.Place(shelf.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(g % 3 * (cw + 9), -(g / 3) * (ch + 9)), new Vector2(cw, ch));
                 Hud.Art(shelf.transform, ActIcons.Card(name, "stash"), new Vector2(0, 18), 84).color = new Color(1, 1, 1, locked ? 0.25f : Save.dealStock[g] > 0 ? 1 : 0.55f);
@@ -190,7 +190,7 @@ namespace PocketPet
                     Ui.Stretch(count.rectTransform);
                 }
             }
-            y = -(Goods.Length + 2) / 3 * 155;
+            y = -(Goods.Length + 2) / 3 * 143;
             y -= 6;
             string heatLine = "Heat " + Mathf.RoundToInt(Save.heat) + "/100   Bust risk " + Mathf.RoundToInt(BustRisk() * 100) + "%   Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
             var heat = Ui.Label("Heat", body, heatLine, 19, Save.heat >= 60 || Save.homeHeat >= 60 ? Hud.Coral : Color.white, true, TextAnchor.UpperLeft);
