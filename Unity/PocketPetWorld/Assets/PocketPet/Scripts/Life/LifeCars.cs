@@ -110,6 +110,7 @@ namespace PocketPet
             BuildKit(c);
             ApplyStyle(c);
             ApplyEngineMods(c);
+            BuildVisibleMods(c);
         }
 
         // ---------- The dealer ----------
