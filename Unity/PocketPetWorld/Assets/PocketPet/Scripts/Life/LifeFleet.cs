@@ -29,7 +29,7 @@ namespace PocketPet
             rim = Save.carRim, caliper = Save.carCaliper, tint = Save.carTint, kitFinish = Save.kitFinish, nitrous = Save.nitrous,
             parts = (int[])(Save.carParts ?? new int[PerfParts.Length]).Clone(), kit = (int[])(Save.kit ?? new int[10]).Clone(),
             fuel = MyCar != null && !superOut ? MyCar.Fuel : Save.carFuel,
-            garage = Save.carGarage, bay = Save.carBay,
+            garage = Save.carGarage, bay = Save.carBay, look = CarLook.Of(Save.carLook),
         };
 
         void Unpack(OwnedCar c)
@@ -39,6 +39,7 @@ namespace PocketPet
             Save.carParts = c.parts != null && c.parts.Length == PerfParts.Length ? (int[])c.parts.Clone() : new int[PerfParts.Length];
             Save.kit = c.kit != null && c.kit.Length == 10 ? (int[])c.kit.Clone() : new int[10];
             Save.carFuel = c.fuel;
+            Save.carLook = CarLook.Of(c.look);
             Save.carGarage = c.garage; Save.carBay = c.bay;
         }
 
@@ -229,7 +230,7 @@ namespace PocketPet
         }
 
         /// A name for exactly this car's looks, so its photo is only taken once.
-        static string CarKey(OwnedCar o) => "car" + JsonUtility.ToJson(new OwnedCar { model = o.model, paint = o.paint, glow = o.glow, spoiler = o.spoiler, stage = o.stage, rim = o.rim, caliper = o.caliper, tint = o.tint, kitFinish = o.kitFinish, kit = o.kit });
+        static string CarKey(OwnedCar o) => "car" + JsonUtility.ToJson(new OwnedCar { model = o.model, paint = o.paint, glow = o.glow, spoiler = o.spoiler, stage = o.stage, rim = o.rim, caliper = o.caliper, tint = o.tint, kitFinish = o.kitFinish, kit = o.kit, parts = o.parts, nitrous = o.nitrous, look = CarLook.Of(o.look) });
 
         GameObject CarForPhoto(Transform parent, OwnedCar o)
         {

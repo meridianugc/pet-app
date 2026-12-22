@@ -15,6 +15,12 @@ namespace PocketPet
         {
             ("Cherry red", "#E0453A"), ("Ocean blue", "#3F7FE0"), ("Mint", "#5FD3A6"), ("Sunflower", "#F4C542"),
             ("Midnight", "#3A3F55"), ("Pearl white", "#F4F1EA"), ("Grape", "#8E6CDE"), ("Bubblegum", "#F28AB2"),
+            // Famous colors from the real cars (Dec 22). Add at the end.
+            ("Bayside Blue", "#1B4FC4"), ("Midnight Purple", "#3A1D5C"), ("Championship White", "#F3EFDD"), ("Imola Yellow", "#F6C915"), ("Rosso Corsa", "#C8101A"), ("Giallo Modena", "#F9C80E"),
+            ("Verde Mantis", "#7DBE1E"), ("Arancio Borealis", "#F26A12"), ("Miami Blue", "#1FA8D8"), ("Python Green", "#4FA83D"), ("Guards Red", "#D3131B"), ("Nardo Grey", "#7E8386"),
+            ("Plum Crazy", "#6B2FA8"), ("Hemi Orange", "#E8491D"), ("Sublime", "#9AD22E"), ("B5 Blue", "#1C6FC9"), ("Go Mango", "#F07A1E"), ("Grabber Blue", "#2387D9"), ("Le Mans Blue", "#1C3F94"),
+            ("World Rally Blue", "#1F4FA8"), ("Laguna Seca Blue", "#3E8FD0"), ("Estoril Blue", "#1D3C8C"), ("Phoenix Yellow", "#E9C413"), ("British Racing Green", "#0F3D2A"), ("Oxblood", "#4E0F16"),
+            ("Titanium Silver", "#A9AEB5"), ("Gunmetal", "#44484F"), ("Jet black", "#0D0E10"), ("Champagne Gold", "#C2A36B"), ("Copper", "#B0612F"), ("Tiffany", "#6FD0C6"), ("Hot pink", "#F2379A"),
         };
         static readonly (string name, string hex)[] Glows = { ("Ice blue", "#5CC8FF"), ("Hot pink", "#FF4FA3"), ("Lime", "#8CFF4F"), ("Violet", "#A66BFF") };
         static readonly int[] StageCost = { 1200, 3000, 6500 };
@@ -32,8 +38,10 @@ namespace PocketPet
             var b = superOut ? SuperSpec : Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             int st = Save.carStage;
             var (top, accel, grip, brake, loud) = PerfGains();
-            return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build, Drag = b.Drag, Drift = b.Drift,
-                Grip = b.Grip + st * 0.06f + grip, TopSpeed = b.TopSpeed * (1 + st * 0.08f + top), Accel = b.Accel * (1 + st * 0.12f + accel), BrakePower = b.BrakePower + brake, Loud = b.Loud + loud };
+            float baseAccel = b.Accel, baseTop = b.TopSpeed;
+            SwapNumbers(ref baseAccel, ref baseTop);
+            return new Car.Model { Width = b.Width, Engine = SwapEngine(b), Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build, Drag = b.Drag, Drift = b.Drift,
+                Grip = b.Grip + st * 0.06f + grip, TopSpeed = baseTop * (1 + st * 0.08f + top), Accel = baseAccel * (1 + st * 0.12f + accel), BrakePower = b.BrakePower + brake, Loud = b.Loud + loud };
         }
 
         /// Which column of the car kit's color atlas each body uses (row 2 is the paint, row 3 its shade).
@@ -94,6 +102,7 @@ namespace PocketPet
             var old = c.transform.Find("Glow"); if (old != null) Destroy(old.gameObject);
             var oldS = c.transform.Find("Spoiler"); if (oldS != null) Destroy(oldS.gameObject);
             var oldL = c.transform.Find("Glow light"); if (oldL != null) Destroy(oldL.gameObject);
+            freshGlow = null;
             if (!string.IsNullOrEmpty(Save.carGlow))
             {
                 var col = Shapes.Hex(Save.carGlow);
@@ -106,9 +115,12 @@ namespace PocketPet
                 l.transform.SetParent(c.transform, false);
                 l.transform.localPosition = new Vector3(0, 0.25f, 0);
                 l.type = LightType.Point; l.range = 4.5f; l.intensity = 2.4f; l.color = col;
+                freshGlow = l;
             }
+            ApplyLookShape(c);
             BuildKit(c);
             ApplyStyle(c);
+            ApplyLookPaint(c);      // an engine swap comes before the turbo sounds go on it
             ApplyEngineMods(c);
             BuildVisibleMods(c);
         }
@@ -136,7 +148,7 @@ namespace PocketPet
             testOld = MyCar;
             testIndex = index;
             var spec = Car.Lineup[index];
-            var car = Car.Spawn(transform, spec, Town.DealerExit, Town.DealerExitYaw);
+            var car = Car.Spawn(transform, spec, LotExit(index), LotYaw(index));
             car.Fuel = 100;
             car.SetUpSound();
             car.Running = false;
@@ -145,7 +157,7 @@ namespace PocketPet
             testing = true; testWarned = false;
             testUntil = Now + 20;
             EnterCar();
-            Toast("Test drive! You have 20 minutes. Bring the " + spec.Name + " back to Row Motors.");
+            Toast("Test drive! You have 20 minutes. Bring the " + spec.Name + " back to " + LotName(index) + ".");
         }
 
         void CarsTick()
@@ -153,7 +165,7 @@ namespace PocketPet
             if (testing && InCar && !testWarned && Now >= testUntil)
             {
                 testWarned = true;
-                Toast("Time's up! Bring the car back to Row Motors.", true);
+                Toast("Time's up! Bring the car back to " + LotName(testIndex) + ".", true);
             }
         }
 
@@ -162,14 +174,14 @@ namespace PocketPet
         {
             if (!testing) return;
             var test = MyCar;
-            bool back = Town.Lot.Contains(new Vector2(test.transform.position.x, test.transform.position.z));
+            bool back = LotOf(testIndex).Contains(new Vector2(test.transform.position.x, test.transform.position.z));
             testing = false;
             MyCar = testOld; testOld = null;
             Destroy(test.gameObject);
             Save.parkedOnStreetAt = -1;
             SaveCar();
             PlaceCarThing();
-            if (!back) { Spend(50, "Car pickup"); Toast("Row Motors had to fetch the car. That's a $50 pickup fee.", true); }
+            if (!back) { Spend(50, "Car pickup"); Toast(LotName(testIndex) + " had to fetch the car. That's a $50 pickup fee.", true); }
             else Toast("Thanks for bringing it back! Tap the car and pick \"Make a deal\" when you're ready.");
         }
 
@@ -190,7 +202,7 @@ namespace PocketPet
             PicStat(body, new Vector2(412, 0), new Vector2(160, 168), "automobile", "$" + Sticker(index).ToString("N0"), "Sticker price");
             PicStat(body, new Vector2(584, 0), new Vector2(160, 168), "handshake", Discount(index) > 0 ? "-$" + Discount(index).ToString("N0") : "$0", "Haggled off", Discount(index) > 0 ? Hud.Mint : (Color?)null);
             PicStat(body, new Vector2(756, 0), new Vector2(160, 168), "money-bag", "$" + total.ToString("N0"), TradeIn() > 0 ? "You pay, trade-in off" : "You pay", Hud.Gold);
-            var note = Ui.Label("Note", body, "Rory: \"" + (haggleDone ? "That's my best price, friend." : haggleOff > 0 ? "You drive a hard bargain." : "Great choice. What do you think?") + "\"", 20, Hud.Muted, false, TextAnchor.UpperLeft);
+            var note = Ui.Label("Note", body, SellerName(index) + ": \"" + (haggleDone ? "That's my best price, friend." : haggleOff > 0 ? "You drive a hard bargain." : "Great choice. What do you think?") + "\"", 20, Hud.Muted, false, TextAnchor.UpperLeft);
             Hud.Fit(note, 13);
             Ui.Place(note.rectTransform, TopLeft, TopLeft, new Vector2(416, -182), new Vector2(500, 34));
 
@@ -236,8 +248,10 @@ namespace PocketPet
             Save.car = index;
             Save.carClaimed = true;
             Save.carFuel = 100;
-            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0;
-            Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
+            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0; Save.carLook = new CarLook();
+            Save.carX = LotExit(index).x; Save.carZ = LotExit(index).z; Save.carYaw = LotYaw(index);
+            if (IsLegend(index) && !string.IsNullOrEmpty(legendPaint)) Save.carPaint = legendPaint;   // the color you left it in
+            legendPaint = null;
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
             haggleCar = -1;

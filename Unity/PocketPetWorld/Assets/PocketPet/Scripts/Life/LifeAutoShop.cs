@@ -228,6 +228,14 @@ namespace PocketPet
             ("Enkei RPF1 · silver", "#B5B9BF", 1800),
             ("Forgeline GS1R · gunmetal", "#3A3C42", 5600),
             ("Rays Gram Lights 57DR · blue", "#2B5BD7", 2600),
+            // Real modeled designs (RimDesigns in LifeCustom, same order). Add at the end.
+            ("Volk CE28 · bronze", "#8C6A3C", 4600),
+            ("Torq Thrust · polished", "#C8CBD0", 1900),
+            ("HRE Turbofan · silver", "#B5B9BF", 8200),
+            ("Dayton wires · chrome", "#E4E6EA", 5200),
+            ("BBS E88 centerlock · gold", "#C9A13B", 9800),
+            ("Porsche phone dials · silver", "#C8CBD0", 2400),
+            ("Advan GT · black", "#1A1B1F", 5400),
         };
         static readonly (string name, string hex)[] CaliperColors =
         {
@@ -243,6 +251,7 @@ namespace PocketPet
             Color? rim = null, cal = null;
             int w = Mathf.Clamp(Save.carRim, 0, WheelSets.Length - 1), k = Mathf.Clamp(Save.carCaliper, 0, CaliperColors.Length - 1);
             if (w > 0) rim = Shapes.Hex(WheelSets[w].hex);
+            if (Look0.wheelColor > 0) rim = Shapes.Hex(Pick(WheelTones, Look0.wheelColor).hex);
             if (k > 0) cal = Shapes.Hex(CaliperColors[k].hex);
             BlenderCar.SetStyle(c.Body.gameObject, rim, cal, Mathf.Clamp(Save.carTint, 0, 3));
         }
