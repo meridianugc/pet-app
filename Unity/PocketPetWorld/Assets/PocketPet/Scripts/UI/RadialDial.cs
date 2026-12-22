@@ -20,6 +20,8 @@ namespace PocketPet
             public string Tag;              // small gold line under the label (a price)
             public string Icon;             // ActIcons picture name; null picks one from the label
             public Sprite Art;              // your own picture instead of an icon
+            public Func<Transform, GameObject> Model;   // or a photo of the real 3D thing: what to build...
+            public string ModelKey;         // ...and a name for exactly that look (see Photo)
             public Color? Swatch;           // a color chip instead of a picture (paint)
             public Color? Tint;             // the thin colored edge of the wedge
             public bool Enabled = true;     // false dims it; tapping shows Sub as the reason
@@ -184,7 +186,16 @@ namespace PocketPet
             bool tag = !string.IsNullOrEmpty(it.Tag);
             float total = art + 4 + labelH + (tag ? 24 : 0), y = total / 2;
             float dim = it.Enabled ? 1 : 0.35f;
-            if (it.Swatch.HasValue)
+            if (it.Model != null)
+            {
+                art = n <= 6 ? 124 : 104;
+                var frame = Ui.Panel("Frame", s.Face, new Color(0.17f, 0.2f, 0.28f, 1), true); frame.type = Image.Type.Simple; frame.raycastTarget = false;
+                Ui.Place(frame.rectTransform, Mid, Mid, new Vector2(0, y - 92 / 2 + 6), Vector2.one * art);
+                frame.gameObject.AddComponent<Mask>();
+                Photo.Into(frame.transform, Mid, Vector2.zero, new Vector2(art, art), it.ModelKey, new Color(0.17f, 0.2f, 0.28f), it.Model, 215, 14);
+                art = 92;
+            }
+            else if (it.Swatch.HasValue)
             {
                 var ring = Ui.Panel("Chip", s.Face, new Color(1, 1, 1, 0.9f * dim), true); ring.type = Image.Type.Simple; ring.raycastTarget = false;
                 Ui.Place(ring.rectTransform, Mid, Mid, new Vector2(0, y - art / 2), Vector2.one * art * 0.9f);

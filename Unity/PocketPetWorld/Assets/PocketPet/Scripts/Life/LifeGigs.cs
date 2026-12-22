@@ -308,8 +308,8 @@ namespace PocketPet
                 Ui.Place(art.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(w - 24, 110));
                 var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
                 ic.transform.SetParent(art.transform, false);
-                ic.sprite = Icons.Get(new[] { "heart", "lights", "shirt", "home" }[i]); ic.raycastTarget = false;
-                Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 60);
+                ic.sprite = ActIcons.Card(c.name, "badge"); ic.raycastTarget = false; ic.preserveAspect = true;
+                Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 96);
                 var name = Ui.Label("Name", card.transform, c.name, 27, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -134), new Vector2(w - 28, 36));
                 var info = Ui.Label("Info", card.transform, "Sells for $" + ShopPrice(i) + "\nIn stock: " + Save.shopStock[i] + "\nCosts $" + c.cost + " · " + c.minutes + " min to make", 20, Hud.Muted, false, TextAnchor.UpperLeft);
@@ -562,32 +562,18 @@ namespace PocketPet
                 ("Crew war", "Roll on rival crews", "run", "#FF6B6B"),
                 ("Smuggling", "Bulk orders, kingpin", "map", "#2BB3A3"),
             };
-            float step = tabs.Length > 8 ? 70 : tabs.Length > 7 ? 78 : tabs.Length > 6 ? 84 : tabs.Length > 5 ? 92 : 104, tall = step - 6;
+            // Pictures, three across, with the open one lit.
+            const float cell = 80, gap = 5;
             for (int i = 0; i < tabs.Length; i++)
             {
                 int page = i;
                 bool on = hustlePage == i;
-                var tab = Hud.Card("Tab", body, on ? new Color(1, 1, 1, 0.16f) : new Color(1, 1, 1, 0.05f));
-                Ui.Place(tab.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -44 - i * step), new Vector2(250, tall));
-                var dot = Ui.Panel("Color", tab.transform, Shapes.Hex(tabs[i].color), false, 1.4f);
-                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, tall < 70 ? -9 : tall < 76 ? -6 : -10), new Vector2(46, 46));
-                var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-                ic.transform.SetParent(dot.transform, false);
-                ic.sprite = Icons.Get(tabs[i].icon); ic.raycastTarget = false;
-                Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 30);
-                var tn = Ui.Label("Name", tab.transform, tabs[i].name, 24, on ? Color.white : new Color(1, 1, 1, 0.8f), true, TextAnchor.MiddleLeft);
-                bool tight = tall < 76;   // eight tabs: tuck the subtitle up a little
-                bool tiny = tall < 70;    // nine tabs: tighter still
-                Ui.Place(tn.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, tiny ? -2 : tight ? -6 : -10), new Vector2(172, tiny ? 40 : 46));
-                var ts = Ui.Label("Sub", tab.transform, tabs[i].sub, tight ? 16 : 17, Hud.Muted, false, TextAnchor.UpperLeft);
-                float sy = tiny ? 40 : tight ? 50 : 56;
-                Ui.Place(ts.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(tiny ? 72 : 16, -sy), new Vector2(tiny ? 172 : 226, Mathf.Max(20, tall - sy)));
-                if (on)
-                {
-                    var bar = Ui.Panel("On", tab.transform, Shapes.Hex(tabs[i].color), false, 1f);
-                    bar.sprite = null;
-                    Ui.Place(bar.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -6), new Vector2(5, tall - 12));
-                }
+                var tab = Hud.Card("Tab", body, on ? Shapes.Hex(tabs[i].color) : new Color(1, 1, 1, 0.07f));
+                Ui.Place(tab.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 3 * (cell + gap), -44 - i / 3 * 170), new Vector2(cell, 160));
+                Hud.Art(tab.transform, ActIcons.Card(tabs[i].name, tabs[i].icon), new Vector2(0, 26), on ? 70 : 60);
+                var tn = Ui.Label("Name", tab.transform, tabs[i].name, 17, on ? Color.white : new Color(1, 1, 1, 0.75f), true, TextAnchor.MiddleCenter);
+                Hud.Fit(tn, 11);
+                Ui.Place(tn.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(cell - 8, 48));
                 var btn = tab.gameObject.AddComponent<Button>();
                 btn.onClick.AddListener(() => { if (hustlePage == page) return; Sfx("ui_select_003", 0.5f); hustlePage = page; Hud.CloseModal(); OpenHustles(); });
             }

@@ -456,21 +456,19 @@ namespace PocketPet
                 float w = (1232 - 16 * (shown - 1)) / (float)shown, h = small ? 220 : 470;
                 var card = Hud.Card(c.Name, body, new Color(1, 1, 1, 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + 16), y), new Vector2(w, h));
-                var band = Ui.Panel("Band", card.transform, Shapes.Hex(c.Color), false, 1.6f);
-                Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(w - 28, small ? 60 : 110));
-                var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-                ic.transform.SetParent(band.transform, false);
-                ic.sprite = Icons.Get(c.Icon); ic.raycastTarget = false;
-                Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (small ? 40 : 64));
-                float ty = small ? -86 : -138;
+                float tall = small ? 74 : 176;
+                Hud.ArtBand(card.transform, new Vector2(14, -14), new Vector2(w - 28, tall), Shapes.Hex(c.Color), ActIcons.Card(c.Name, c.Icon), small ? 66 : 144);
+                float ty = small ? -94 : -200;
                 var name = Ui.Label("Name", card.transform, c.Name, 28, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty), new Vector2(w - 30, 36));
                 var place = Ui.Label("Place", card.transform, c.Place, 17, Hud.Gold, true, TextAnchor.UpperLeft);
-                Ui.Place(place.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 38), new Vector2(w - 30, 48));
+                Ui.Place(place.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 36), new Vector2(w - 30, small ? 26 : 46));
+                Hud.Fit(place, 11); Hud.Fit(name, 16);
                 if (!small)
                 {
                     var blurb = Ui.Label("Blurb", card.transform, c.Blurb + "\n\nStarts at $" + c.Pay[0] + " an hour.", 19, Hud.Muted, false, TextAnchor.UpperLeft);
-                    Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 96), new Vector2(w - 32, 170));
+                    Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 88), new Vector2(w - 32, 96));
+                    Hud.Fit(blurb, 12);
                 }
                 var career = c;
                 bool needsLicense = c.Id == "pharmacy" && !Save.license;
