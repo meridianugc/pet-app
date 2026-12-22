@@ -249,15 +249,17 @@ namespace PocketPet
             UnblockCar();
             if (bow != null) Destroy(bow);
             Destroy(MyCar.gameObject);
+            KeepOldCar();
             Save.car = index;
             Save.carClaimed = true;
             Save.carFuel = 100;
-            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0;
+            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0;
             Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
             haggleCar = -1;
             SpawnMyCar(true);   // the new car waits on the lot, ready to drive off
+            RefreshFleet();
             Sfx("jingle_money", 0.7f);
             Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
             Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in: $" + trade.ToString("N0") + "." : "") + (weekly > 0 ? " $" + weekly + " a week goes on your bills." : ""));

@@ -99,6 +99,7 @@ namespace PocketPet
                 Blocked = s => { int at = CarSpotHere(); return at < 0 ? "Only in your driveway or at your villa" : at == s.carHome ? "It already waits here" : null; },
                 OnDone = l => { int at = l.CarSpotHere(); if (at < 0) return; l.Save.carHome = at; l.Toast("Your car will wait " + (at == 1 ? "at the Willow villa" : "in your driveway") + " every time you come back."); }
             });
+            carThing.Add(new Act { Name = "Switch cars", Minutes = 0, Blocked = s => s.fleet.Count == 0 ? "This is the only car you own" : liftBusy ? "The elevator is moving" : null, OnDone = l => l.OpenCarPicker(false) });
             carThing.Add(new Act { Name = "Honk the horn", Minutes = 1, Anim = "punch", Loop = false, Main = Need.Fun, Gain = 20, OnDone = l => l.MyCar.Honk() });
             carThing.Add(new Act { Name = "Wash the car", Minutes = 40, Anim = "pickup", Main = Need.Fun, Gain = 6, Also = new[] { (Need.Hygiene, -6f) }, Trains = Skill.Mechanic, Xp = 30, Done = "Sparkling clean!" });
             carThing.Add(new Act { Name = "Tinker with the engine", Minutes = 60, Anim = "punch", Also = new[] { (Need.Hygiene, -10f), (Need.Fun, 4f) }, Trains = Skill.Mechanic, Xp = 45, Line = "Let's see what's under here." });
@@ -600,7 +601,7 @@ namespace PocketPet
         }
 
         int NetPrice(int index) => Car.Lineup[index].Price - TradeIn();
-        int TradeIn() => Save.carClaimed ? Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)].Price / 2 : 0;
+        int TradeIn() => 0;   // you keep your old car now (it goes to the vault), so no trade-in
 
         public void BuyCar(int index)
         {
@@ -611,12 +612,15 @@ namespace PocketPet
             UnblockCar();
             if (bow != null) Destroy(bow);
             Destroy(MyCar.gameObject);
+            KeepOldCar();
             Save.car = index;
             Save.carClaimed = true;
             Save.carFuel = 100;
+            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0;
             Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
             Save.parkedOnStreetAt = -1;
             SpawnMyCar(true);   // the new car waits on the lot, ready to drive off
+            RefreshFleet();
             Sfx("jingle_money", 0.7f);
             Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
             Toast("You bought the " + MyCar.Spec.Full + "!" + (trade > 0 ? " Trade-in gave you $" + trade.ToString("N0") + "." : ""));
