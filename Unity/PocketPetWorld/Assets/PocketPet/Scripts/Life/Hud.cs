@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace PocketPet
 {
     /// The interface: your card with mood, the clock with money and game speed, your
-    /// needs, the action queue, the action menu that pops around a tapped object,
+    /// needs, the action queue, the action dial,
     /// speech and thought bubbles, and panels for skills, phone, mail and wardrobe.
     public class Hud : MonoBehaviour
     {
@@ -52,8 +52,6 @@ namespace PocketPet
         RectTransform reply; Text replyText; float replyLeft; Image replyDot; Func<Vector3> replyAt;
         RectTransform toast; Text toastText; Image toastBg; float toastLeft;
         readonly Queue<(string, bool)> toasts = new Queue<(string, bool)>();
-        // Menu
-        RectTransform menu; float menuPop;
         // Panels
         RectTransform modal;
         public Joystick Stick { get; private set; }
@@ -374,7 +372,7 @@ namespace PocketPet
 
         public bool OverUi(Vector2 screen)
         {
-            if (modal != null || menu != null) return true;
+            if (modal != null || MenuUp) return true;
             var es = EventSystem.current;
             if (es == null) return false;
             var data = new PointerEventData(es) { position = screen };
@@ -383,7 +381,8 @@ namespace PocketPet
             return hits.Count > 0;
         }
 
-        public bool Busy => modal != null || menu != null;
+        bool MenuUp => dial != null && !dial.Closing;
+        public bool Busy => modal != null || MenuUp;
 
         // ---------- Every frame ----------
 
@@ -436,7 +435,7 @@ namespace PocketPet
             {
                 bubbleLeft -= Time.unscaledDeltaTime;
                 var p = cam.WorldToScreenPoint(life.You.Head + Vector3.up * 0.15f);
-                bool show = p.z > 0 && bubbleLeft > 0 && menu == null && modal == null;
+                bool show = p.z > 0 && bubbleLeft > 0 && !MenuUp && modal == null;
                 bubble.gameObject.SetActive(show);
                 if (show)
                 {
@@ -454,7 +453,7 @@ namespace PocketPet
             {
                 replyLeft -= Time.unscaledDeltaTime;
                 var p = cam.WorldToScreenPoint(replyAt());
-                bool show = p.z > 0 && replyLeft > 0 && menu == null && modal == null;
+                bool show = p.z > 0 && replyLeft > 0 && !MenuUp && modal == null;
                 reply.gameObject.SetActive(show);
                 if (show)
                 {
@@ -486,13 +485,6 @@ namespace PocketPet
                 toast.gameObject.SetActive(true);
             }
 
-            if (menu != null)
-            {
-                menuPop = Mathf.MoveTowards(menuPop, 1, Time.unscaledDeltaTime * 6);
-                float k = 1 - Mathf.Pow(1 - menuPop, 3);
-                menu.localScale = Vector3.one * Mathf.Lerp(0.6f, 1, k);
-                menuGroup.alpha = k;
-            }
         }
 
         float shownMoney = -1;
@@ -524,70 +516,62 @@ namespace PocketPet
 
         // ---------- Action menu ----------
 
-        CanvasGroup menuGroup;
+        /// One thing on the action dial. Tag is a small price under the label; Icon is an
+        /// ActIcons picture name (left empty, the title picks one).
+        public class Choice { public string Title, Sub, Tag, Icon; public Sprite Art; public bool Enabled = true, Current; public Action Pick; public Color? Tint, Swatch; }
 
-        public class Choice { public string Title, Sub; public bool Enabled = true; public Action Pick; public Color? Tint; }
+        RadialDial dial;
 
-        public void OpenMenu(string title, Vector2 screen, List<Choice> choices)
+        /// Everything you can do with something, on the dial. No list menus anywhere: see RadialDial.
+        public void OpenMenu(string title, Vector2 screen, List<Choice> choices, RadialDial.Options options = null)
         {
+            var items = new List<RadialDial.Item>();
+            foreach (var c in choices)
+            {
+                // "Buy hot cocoa · $4" reads as a picture, a name and a price.
+                string label = c.Title, tag = c.Tag;
+                if (tag == null) (label, tag) = SplitPrice(c.Title);
+                items.Add(new RadialDial.Item
+                {
+                    Label = label, Sub = c.Sub, Tag = tag, Icon = c.Icon ?? (c.Art == null ? ActIcons.Name(c.Title) ?? ActIcons.Name(title) : null), Art = c.Art,
+                    Enabled = c.Enabled, Current = c.Current, Tint = c.Tint, Swatch = c.Swatch, Pick = c.Pick,
+                });
+            }
+            OpenDial(title, items, options);
+        }
+
+        public RadialDial OpenDial(string title, List<RadialDial.Item> items, RadialDial.Options options = null)
+        {
+            CloseModal();
             CloseMenu();
             Life.Sfx("ui_open_002", 0.45f);
-            var shade = Ui.Panel("MenuShade", Root, new Color(0.03f, 0.04f, 0.08f, 0.28f));
-            shade.sprite = null;
-            Ui.Stretch(shade.rectTransform);
-            shade.gameObject.AddComponent<Button>().onClick.AddListener(CloseMenu);
-            menu = Ui.Rect("Menu", shade.transform);
-            menuGroup = menu.gameObject.AddComponent<CanvasGroup>();
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, screen, null, out var local);
-            var half = Root.rect.size / 2;
-            float rx = 300, ry = 175;
-            local.x = Mathf.Clamp(local.x, -half.x + rx + 150, half.x - rx - 150);
-            local.y = Mathf.Clamp(local.y, -half.y + ry + 60, half.y - ry - 60);
-            Ui.Place(menu, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), local, new Vector2(10, 10));
-            menuPop = 0;
+            dial = RadialDial.Open(Root, title, items, options);
+            return dial;
+        }
 
-            var center = Card("Title", menu, Glass);
-            Ui.Place(center.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Mathf.Clamp(title.Length * 15 + 60, 160, 320), 58));
-            var tl = Ui.Label("Text", center.transform, title, 24, Text, true);
-            Ui.Stretch(tl.rectTransform, 10, 10, 4, 4);
+        public RadialDial Dial => dial;
 
-            int n = choices.Count;
-            for (int i = 0; i < n; i++)
+        static (string, string) SplitPrice(string title)
+        {
+            int at = title.LastIndexOf(" · ", StringComparison.Ordinal);
+            if (at > 0)
             {
-                var c = choices[i];
-                // Spread choices around an ellipse, starting at the top.
-                float ang = Mathf.PI / 2 - i * Mathf.PI * 2 / Mathf.Max(n, 1);
-                if (n == 1) ang = Mathf.PI / 2;
-                if (n == 2) ang = i == 0 ? Mathf.PI * 0.75f : Mathf.PI * 0.25f;
-                var pos = new Vector2(Mathf.Cos(ang) * rx, Mathf.Sin(ang) * ry);
-                if (n <= 4) pos *= 0.82f;
-                var bg = Card("Choice", menu, c.Enabled ? GlassLight : new Color(0.85f, 0.86f, 0.9f, 0.85f));
-                Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, new Vector2(268, string.IsNullOrEmpty(c.Sub) ? 60 : 76));
-                if (c.Tint.HasValue)
-                {
-                    var stripe = Ui.Panel("Accent", bg.transform, c.Tint.Value, true);
-                    Ui.Place(stripe.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(14, 14));
-                }
-                var t = Ui.Label("Title", bg.transform, c.Title, 22, c.Enabled ? Ink : new Color(0.3f, 0.3f, 0.36f, 0.7f), true);
-                Ui.Stretch(t.rectTransform, 34, 14, string.IsNullOrEmpty(c.Sub) ? 4 : 8, string.IsNullOrEmpty(c.Sub) ? 4 : 30);
-                if (!string.IsNullOrEmpty(c.Sub))
-                {
-                    var sub = Ui.Label("Sub", bg.transform, c.Sub, 16, c.Enabled ? Shapes.Hex("#5A6378") : new Color(0.4f, 0.4f, 0.45f, 0.7f), false);
-                    Ui.Place(sub.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(34, 8), new Vector2(222, 24));
-                    sub.alignment = TextAnchor.MiddleCenter;
-                }
-                var btn = bg.gameObject.AddComponent<Button>();
-                var pick = c.Pick;
-                bool enabled = c.Enabled;
-                btn.onClick.AddListener(() => { if (enabled) { Life.Sfx("ui_select_003", 0.5f); CloseMenu(); pick?.Invoke(); } else Life.Sfx("ui_error_004", 0.4f); });
+                string tail = title.Substring(at + 3).Trim();
+                if (tail.Length <= 14 && (tail.StartsWith("$") || tail.StartsWith("+$"))) return (title.Substring(0, at).Trim(), tail);
             }
+            if (title.EndsWith(")"))
+            {
+                int open = title.LastIndexOf(" ($", StringComparison.Ordinal);
+                if (open > 0) return (title.Substring(0, open), title.Substring(open + 2, title.Length - open - 3));
+            }
+            return (title, null);
         }
 
         public void CloseMenu()
         {
-            if (menu == null) return;
-            Destroy(menu.parent.gameObject);
-            menu = null;
+            if (dial == null) return;
+            dial.Close();
+            dial = null;
         }
 
         // ---------- Modal panels ----------
@@ -617,6 +601,7 @@ namespace PocketPet
 
         public void CloseModal()
         {
+            CloseMenu();   // pickers are dials now, and callers close them the same way
             if (modal == null) return;
             Life.Sfx("ui_close_002", 0.4f);
             Destroy(modal.gameObject);
