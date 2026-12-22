@@ -103,7 +103,7 @@ namespace PocketPet
             c.Rico.Add(new Act
             {
                 Name = "Buy Club Nova · $" + ClubPrice.ToString("N0"), Minutes = 5, Line = "Name your price. Actually, I know your price.",
-                Blocked = s => s.club ? "It's already yours" : !CanBuy(s, ClubPrice) ? "You need $" + ClubPrice.ToString("N0") : null,
+                Blocked = s => s.club ? "It's already yours" : !CanBuy(s, ClubPrice) ? ShortBy(s, ClubPrice) : null,
                 OnDone = l => l.BuyClub(),
             });
             c.Rico.Add(new Act { Name = "Talk business", Minutes = 0, Blocked = s => !s.club ? "Rico only talks business with the owner" : null, OnDone = l => l.OpenClubOffice() });
@@ -207,7 +207,7 @@ namespace PocketPet
         void BuyClub()
         {
             if (Save.club) return;
-            if (!CanBuy(Save, ClubPrice)) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, ClubPrice)) { Toast(ShortBy(Save, ClubPrice), true); return; }
             PayBusiness(ClubPrice, "Club Nova");
             Save.club = true;
             Save.clubPaidDay = Save.minute >= 4 * 60 ? Save.day : Save.day - 1;
