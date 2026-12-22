@@ -370,7 +370,7 @@ namespace PocketPet
             }
             // Pulled in and stopped: open Customize for this car, once per visit.
             if (InCar && !CarInBay) bayFromOutside = true;
-            if (InCar && CarInBay && !testing)
+            if (InCar && CarInBay && !testing && !superOut)
             {
                 if (!bayPopped && bayFromOutside && Mathf.Abs(MyCar.Speed) < 1.2f && bayDoorOpen > 0.9f)
                 {
@@ -383,12 +383,13 @@ namespace PocketPet
             else if (!CarInBay) bayPopped = false;
         }
 
-        bool CarAtBay => MyCar != null && (InCar ? CarInBay : (MyCar.transform.position - BayAt).magnitude < 16);
+        bool CarAtBay => MyCar != null && !superOut && (InCar ? (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) : (MyCar.transform.position - BayAt).magnitude < 16);
         int Shop(int cost) => Mathf.RoundToInt(cost * (1 - Skills.Level(Save.skills[(int)Skill.Mechanic]) * 0.04f) / 10f) * 10;
 
         void OpenBay()
         {
             var items = new List<(string, string, bool, Action)>();
+            if (superOut) { Toast("The Phantom is a vault car and stays stock. Park it, then bring one of your own cars here.", true); return; }
             string far = CarAtBay ? null : "Drive your car here first";
             int paint = Shop(600), glow = Shop(450), spoiler = Shop(380);
             items.Add(("New paint", far ?? "$" + paint + "  ·  8 colors", far == null && CanBuy(Save, paint), () => PickPaint(paint)));
