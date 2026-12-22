@@ -18,13 +18,13 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]\d)", re.I)
 UA = {"User-Agent": "game-photo-fetch/1.0 (python-urllib)"}
 def get(url):
     """One request at a time, waiting as long as the server asks when it says slow down."""
-    for i in range(8):
+    for i in range(20):
         try: return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
         except urllib.error.HTTPError as e:
             err = e
             if e.code == 404: raise
             print("  wait", e.code, e.headers.get("retry-after"), url[:60], flush=True)
-            time.sleep(int(e.headers.get("retry-after") or 5 + 5 * i) + 1)
+            time.sleep(max(15, int(e.headers.get("retry-after") or 5 + 5 * i) + 2))
         except Exception as e: err = e; time.sleep(3 + 3 * i)
     raise err
 def text(s): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s or ""))).strip()
@@ -40,18 +40,16 @@ def find(work, key):
     d = os.path.join(work, key); os.makedirs(d, exist_ok=True)
     if os.path.exists(os.path.join(d, "info.json")): return
     # The pictures of the gun's encyclopedia article first, then its Commons category.
-    pages = []
+    out = []; seen = set()
     for site, gen in (("en.wikipedia.org", dict(generator="images", titles=ARTICLE[key], redirects=1, gimlimit=60)),
                       ("commons.wikimedia.org", dict(generator="categorymembers", gcmtitle="Category:" + CATEGORY.get(key, ARTICLE[key]), gcmtype="file", gcmlimit=60))):
-        if len(pages) > 14: break
-        got = ask(site, **gen, **INFO).get("query", {}).get("pages", {}).values(); pages += [g for g in got if g.get("imageinfo") and g["title"] not in {x["title"] for x in pages}]
-        time.sleep(1.5)
-    out = []
-    for g in pages:
-        i = g["imageinfo"][0]; g["title"] = g["title"]; m = i.get("extmetadata", {}); lic = text(m.get("LicenseShortName", {}).get("value"))
-        if not OK.match(lic) or i["width"] < 900 or i["width"] / i["height"] < 1.15 or i.get("mime") not in ("image/jpeg", "image/png") or i.get("size", 0) > 6e6: continue
-        out.append(dict(title=g["title"], url=i["url"], page=i["descriptionurl"], width=i["width"], height=i["height"], size=i.get("size", 0), license=lic, author=text(m.get("Artist", {}).get("value"))[:80] or "Unknown"))
-        if len(out) == 30: break
+        for g in ask(site, **gen, **INFO).get("query", {}).get("pages", {}).values():
+            if not g.get("imageinfo") or g["title"] in seen or re.search(r"users|map|logo|diagram|flag", g["title"], re.I): continue
+            seen.add(g["title"]); i = g["imageinfo"][0]; m = i.get("extmetadata", {}); lic = text(m.get("LicenseShortName", {}).get("value"))
+            if not OK.match(lic) or i["width"] < 900 or i["width"] / i["height"] < 1.15 or i.get("mime") not in ("image/jpeg", "image/png") or i.get("size", 0) > 6e6: continue
+            out.append(dict(title=g["title"], url=i["url"], page=i["descriptionurl"], width=i["width"], height=i["height"], size=i.get("size", 0), license=lic, author=text(m.get("Artist", {}).get("value"))[:80] or "Unknown"))
+        time.sleep(8)
+        if len(out) >= 14: break
     json.dump(out, open(os.path.join(d, "info.json"), "w"), indent=1); print(key, len(out), flush=True)
 def fetch(work, picks, gap=45):
     for line in open(picks):
