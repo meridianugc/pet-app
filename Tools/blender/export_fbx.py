@@ -93,6 +93,14 @@ root.rotation_euler = (0, 0, -math.pi / 2)
 sel([root] + [o for o in sc.objects if o.type == 'MESH'])
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
+# empties that mark where shop parts go turn with the car
+for o in list(sc.objects):
+    if o.type == 'EMPTY' and o.name.startswith("Anchor_"):
+        x, y, z = o.location; o.parent = root; o.location = (y, -x, z)
+
+P = [o.matrix_world @ v.co for o in sc.objects if o.type == 'MESH' and not o.name.startswith("Kit_") for v in o.data.vertices]
+print("SIZE", dst.split("/")[-1], *[round(max(p[i] for p in P) - min(p[i] for p in P), 2) for i in range(3)])
+
 tris = 0
 for o in sc.objects:
     if o.type == 'MESH':
