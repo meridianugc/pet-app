@@ -167,6 +167,24 @@ namespace PocketPet
             bolt.staff[6].wage += 10; Refresh();
             yield return snap("680-staff-after-raise", 1.5f);
             Debug.Log("PocketPet staff scroll before " + was + " after " + scrolls["CeoStaff"].content.anchoredPosition.y);
+            // The special tabs of the six flagships.
+            Save.money = 5000000; Save.dealOn = true;
+            foreach (var id in new[] { "bank", "logistics", "lumen", "hawks", "keystone" }) if (E.Get(id) == null) BuyBiz(id);
+            var bk = E.Get("bank");
+            { var l = LoanApps(bk)[0]; bk.loans.Add(l); E.loanApps.Remove(l); }
+            var ship = E.Get("logistics"); ship.trucks = 4;
+            var first = ShipOffers(ship)[0]; ship.offers.Remove(first); ship.jobs.Add(first);
+            var key = E.Get("keystone"); var won = Bids(key)[0]; key.offers.Remove(won); won.pay = won.cost * 5 / 4; key.jobs.Add(won);
+            var lum = E.Get("lumen"); if (!Has(lum, 2)) lum.upgrades |= 4;
+            foreach (var (id, name) in new[] { ("bank", "681-bank-loans"), ("logistics", "682-freight"), ("lumen", "683-lumen"), ("hawks", "684-hawks"), ("bolt", "685-franchise"), ("keystone", "686-bids") })
+            {
+                OpenCeo(id, 6);
+                yield return snap(name, 3f);
+            }
+            OpenCeo("hawks", 6);
+            yield return null;
+            scrolls["HawksTab"].content.anchoredPosition = new Vector2(0, 400);
+            yield return snap("687-hawks-agents", 2f);
             OpenCottageUps();
             yield return snap("675-cottage", 1.2f);
             R.apts = true; if (R.units.Count == 0) SeedUnits();

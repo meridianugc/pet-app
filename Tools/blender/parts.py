@@ -342,6 +342,59 @@ def k_roof(level):
     if level == 1: box((0.45, 0.3, 0.14), CARBON(), (0.1, 0, 0.1), bevel=0.06); box((0.02, 0.25, 0.08), DARK(), (0.33, 0, 0.11), bevel=0)
     if level == 2: box((0.25, 1.0, 0.03), CARBON(), (-0.6, 0, 0.05), (0, 0.3, 0), bevel=0.01)
 
+# ---------- Customize screen pictures (paint finishes, liveries, stance, cabin) ----------
+def text(s, size, m, loc, rot=(math.pi / 2, 0, 0)):
+    cu = bpy.data.curves.new("T", 'FONT'); cu.body = s; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = 0.012; cu.offset = 0.008
+    o = bpy.data.objects.new("T", cu); bpy.context.scene.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; cu.materials.append(m); return o
+def p_finish():
+    sphere(0.42, mat("Gloss", srgb("#C41E1A"), 0.2, 0.12, coat=1), (-0.45, 0, 0.1)); sphere(0.42, mat("Matte", srgb("#2B5BD7"), 0, 0.85), (0.45, 0.1, 0.1)); sphere(0.36, CHROME(), (0, -0.45, -0.3))
+def p_livery():
+    box((1.5, 0.06, 0.9), PAINT(), (0, 0, 0), bevel=0.02)
+    for i, c in enumerate(("#F2F2F2", "#F06A1A", "#F2F2F2")): box((1.5, 0.02, 0.09), mat("S%d" % i, srgb(c), 0, 0.3), (0, -0.035, -0.3 + i * 0.11), bevel=0)
+    cyl(0.3, 0.02, mat("W", (0.95, 0.95, 0.95), 0, 0.3), (0.2, -0.04, 0.12), (math.pi / 2, 0, 0)); text("23", 0.36, DARK(), (0.2, -0.06, 0.12))
+def p_number():
+    cyl(0.6, 0.06, mat("W", (0.95, 0.95, 0.95), 0, 0.3), (0, 0, 0), (math.pi / 2, 0, 0)); torus(0.6, 0.04, DARK(), rot=(math.pi / 2, 0, 0)); text("23", 0.75, DARK(), (0, -0.05, 0))
+def lamp_unit(c, e):
+    box((1.3, 0.3, 0.6), DARK(), (0, 0, 0), bevel=0.12); box((1.16, 0.1, 0.46), mat("Lens", c, 0.1, 0.08), (0, -0.13, 0), bevel=0.05)
+    for x in (-0.3, 0.3): torus(0.17, 0.03, mat("L", e, emit=e), (x, -0.19, 0), (math.pi / 2, 0, 0)); sphere(0.11, CHROME(), (x, -0.15, 0))
+def p_headlight(): lamp_unit((0.6, 0.65, 0.7), (0.75, 0.9, 1))
+def p_taillight(): lamp_unit((0.12, 0.005, 0.005), (1, 0.03, 0.02))
+def p_spacer():
+    cyl(0.6, 0.16, ALU(), (0, 0, 0), (math.pi / 2, 0, 0)); cyl(0.2, 0.18, DARK(), (0, 0, 0), (math.pi / 2, 0, 0))
+    for i in range(5):
+        a = i / 5 * math.tau; cyl(0.05, 0.5, CHROME(), (math.cos(a) * 0.4, -0.15, math.sin(a) * 0.4), (math.pi / 2, 0, 0))
+def p_camber():
+    for s in (-1, 1):
+        o = tire(0.5, 0.3, tread=False); o.rotation_euler = (math.pi / 2, 0, math.pi / 2); o.location = (s * 0.62, 0, 0)
+        o.rotation_mode = 'XYZ'; o.rotation_euler = (0, math.pi / 2 - s * 0.32, 0)
+    cyl(0.05, 1.1, STEEL(), (0, 0, 0), (0, math.pi / 2, 0)); cyl(0.12, 0.2, RED(), (0, 0, 0), (0, math.pi / 2, 0))
+def p_seat():
+    r = mat("Leather", srgb("#B3221E"), 0, 0.5)
+    box((0.75, 0.8, 0.22), r, (0, -0.1, -0.45), bevel=0.09); box((0.7, 0.22, 1.05), r, (0, 0.32, 0.1), (-0.2, 0, 0), bevel=0.1); box((0.4, 0.18, 0.26), r, (0, 0.46, 0.75), (-0.2, 0, 0), bevel=0.08)
+    for s in (-1, 1): box((0.14, 0.75, 0.3), DARK(), (s * 0.38, -0.1, -0.38), bevel=0.06); box((0.14, 0.3, 0.85), DARK(), (s * 0.36, 0.25, 0.1), (-0.2, 0, 0), bevel=0.06)
+def p_plate():
+    box((1.5, 0.05, 0.76), mat("Pl", (0.93, 0.93, 0.95), 0, 0.35), bevel=0.03); text("FAST 1", 0.4, mat("Ink", srgb("#1B3A8F"), 0, 0.4), (0, -0.04, -0.04)); box((1.4, 0.02, 0.1), mat("R", srgb("#C41E1A"), 0, 0.4), (0, -0.03, 0.27), bevel=0)
+def p_smoke():
+    o = tire(0.45, 0.3); o.location = (-0.45, 0, -0.1)
+    for i, (x, z, r) in enumerate(((0.1, -0.25, 0.28), (0.45, -0.1, 0.36), (0.85, 0.1, 0.44), (0.5, 0.35, 0.3), (1.15, -0.2, 0.3))): sphere(r, mat("Sm", srgb("#D66BE0"), 0, 1), (x, 0, z))
+def p_horn():
+    for i in range(3):
+        L = 1.1 - i * 0.22; z = 0.35 - i * 0.35
+        bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.17, radius2=0.04, depth=L); put(bpy.context.active_object, CHROME(), (0.5 - L / 2, 0, z), (0, -math.pi / 2, 0)); sphere(0.09, RED(), (0.5 - L - 0.05 + 0.02, 0, z))
+
+# ---------- The real wheel designs (rims.py saves them to RIMS_BLEND) ----------
+RIM_ART = {"w_bbs": ("bbs", "#C9A13B"), "w_te37": ("te37", "#8C6A3C"), "w_hre": ("ten", "#C8CBD0"), "w_vossen": ("five", "#26272C"), "w_work": ("meister", "#EDEDED"),
+           "w_enkei": ("rpf1", "#B5B9BF"), "w_forgeline": ("split5", "#4A4C52"), "w_rays": ("star", "#2B5BD7"), "w_ce28": ("ce28", "#8C6A3C"), "w_torq": ("torq", "#C8CBD0"),
+           "w_turbine": ("turbine", "#B5B9BF"), "w_wire": ("wire", "#E4E6EA"), "w_centerlock": ("centerlock", "#C9A13B"), "w_phonedial": ("phonedial", "#C8CBD0"), "w_blade": ("blade", "#26272C")}
+def rim_art(design, col):
+    tire(0.66, 0.3, tread=False)
+    with bpy.data.libraries.load(os.environ["RIMS_BLEND"]) as (a, b): b.objects = ["Rim_" + design]
+    o = b.objects[0]; bpy.context.scene.collection.objects.link(o); o.parent = None; o.location = (0, -0.17, 0); o.scale = (0.5, 1, 0.5)
+    m = mat("Rim" + design, srgb(col), 0.6, 0.25, coat=0.6)
+    for i, s in enumerate(o.data.materials):
+        n = s.name.split("#")[0].split(".")[0]; o.data.materials[i] = m if n == "Rim" else CHROME() if n == "Chrome" else DARK()
+    cyl(0.4, 0.02, STEEL(), (0, -0.1, 0), (math.pi / 2, 0, 0)); box((0.14, 0.03, 0.26), RED(), (0.3, -0.115, 0), bevel=0.02)
+
 KIT = [("k_front", k_front, 3), ("k_skirts", k_skirts, 3), ("k_fenders", k_fenders, 3), ("k_hood", k_hood, 3), ("k_spoiler", k_spoiler, 5),
        ("k_exhaust", k_exhaust, 5), ("k_rear", k_rear, 3), ("k_lights", k_lights, 4), ("k_stripes", k_stripes, 4), ("k_roof", k_roof, 3)]
 
@@ -349,7 +402,10 @@ JOBS = {"turbo": p_turbo, "twin": p_twin, "supercharger": p_supercharger, "cam":
         "internals": p_internals, "ecu": p_ecu, "transmission": p_transmission, "suspension": p_suspension, "tires": p_tires,
         "brakes": p_brakes, "caliper": p_caliper, "lightweight": p_lightweight, "nitrous": p_nitrous, "engine": p_engine,
         "paint": p_paint, "underglow": p_underglow, "tint": p_tint}
+JOBS.update({n: globals()["p_" + n] for n in ("finish", "livery", "number", "headlight", "taillight", "spacer", "camber", "seat", "plate", "smoke", "horn")})
 for k, (st, col) in WHEELS.items(): JOBS[k] = (lambda st=st, col=col: wheel(st, col))
+if "RIMS_BLEND" in os.environ:
+    for k, (st, col) in RIM_ART.items(): JOBS[k] = (lambda st=st, col=col: rim_art(st, col))
 for name, fn, n in KIT:
     for lv in range(n): JOBS[f"{name}{lv}"] = (lambda fn=fn, lv=lv: fn(lv))
 
