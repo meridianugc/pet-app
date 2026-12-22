@@ -37,7 +37,7 @@ namespace PocketPet
                 {
                     if (f1 - f0 < 0.5f) continue;
                     Shapes.Box(root, V(HighwayX, 0.4f, (f0 + f1) / 2), V(0.5f, 0.8f, f1 - f0), Jersey, "Divider");
-                    Solids.Add(new Rect(HighwayX - 0.3f, f0, 0.6f, f1 - f0));
+                    AddGroundMedian(exits[i].V, f0, f1, 0.25f, new Rect(HighwayX - 0.3f, f0, 0.6f, f1 - f0));
                 }
             }
             // Big green exit signs on gantries before each exit, both directions.

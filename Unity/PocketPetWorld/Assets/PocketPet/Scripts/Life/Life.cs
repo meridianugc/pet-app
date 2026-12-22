@@ -23,6 +23,7 @@ namespace PocketPet
         float saveClock, thoughtClock = 12, dogNag = 40;
         long pizzaAt = -1;
         static AudioSource sfx;
+        static readonly Dictionary<string, AudioClip[]> takes = new Dictionary<string, AudioClip[]>();
         // Fast forward speeds up the clock and whatever you're doing, never your walking or driving
         // (a 6x world made people and cars zip around and the car physics jumpy).
         static readonly float[] TimeScales = { 0, 1, 1, 1 };
@@ -106,6 +107,10 @@ namespace PocketPet
             SetUpAirport();
             SetUpPhoneApps();
             SetUpStrip();
+            SetUpSlide();
+            SetUpCircuit();
+            SetUpGarages();
+            SetUpLegends();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
 
             Hud.SpeedPicked += SetSpeed;
@@ -129,8 +134,16 @@ namespace PocketPet
         public static void Sfx(string name, float volume = 1)
         {
             if (sfx == null) return;
-            var clip = Resources.Load<AudioClip>("PocketPet/Audio/" + name);
-            if (clip != null) sfx.PlayOneShot(clip, volume);
+            // Every sound is a real recording. Some have several takes (ui_click_002, _b, _c...), so taps never sound copied.
+            if (!takes.TryGetValue(name, out var l))
+            {
+                var got = new List<AudioClip>();
+                var first = Resources.Load<AudioClip>("PocketPet/Audio/" + name);
+                if (first != null) got.Add(first);
+                for (char c = 'b'; c <= 'f'; c++) { var more = Resources.Load<AudioClip>("PocketPet/Audio/" + name + "_" + c); if (more == null) break; got.Add(more); }
+                takes[name] = l = got.ToArray();
+            }
+            if (l.Length > 0) sfx.PlayOneShot(l[UnityEngine.Random.Range(0, l.Length)], volume);
         }
 
         public static string DayName(int day) => ((DayOfWeek)(day % 7)).ToString();
@@ -180,11 +193,14 @@ namespace PocketPet
             MapTick();
             CombatTick();
             MovesTick();
-            WillowTick(); GarageTick(); BayTick(); CottageTick(); HideoutTick(); SuperTick(); HatchTick();
+            WillowTick(); GarageTick(); BayTick(); CottageTick(); HideoutTick(); SuperTick(); HatchTick(); ParkTick();
             ShowerTick();
             ClubTick();
             DunesTick();
             StripTick();
+            LegendsTick();
+            SlideTick();
+            CircuitTick();
             PalmTick();
             PalmLifeTick();
             PinecrestTick();
@@ -200,7 +216,7 @@ namespace PocketPet
             AirportTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
-            if (Hud.Walking && !InCar && !Sniping)
+            if (Hud.Walking && !InCar && !Sniping && !garageRide)
             {
                 var v = Hud.Stick.Value;
                 if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
@@ -299,6 +315,7 @@ namespace PocketPet
 
         void Tap(Vector2 screen, bool full = false)
         {
+            if (garageRide) return;
             var ray = Rig.Cam.ScreenPointToRay(screen);
             var hits = Physics.RaycastAll(ray, 400);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -307,16 +324,20 @@ namespace PocketPet
                 if (h.collider.GetComponentInParent<Sim>() == You) { OpenSelfMenu(screen); return; }
                 var t = h.collider.GetComponentInParent<Thing>();
                 // Indoors, things on the other side of a wall (the next room over) can't be used from here.
+                // Your cars on another level of a parking garage: go up (or down) there first.
+                if (t != null && t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) continue;
                 if (t != null && Inside && !t.Dynamic && !You.Grid.InBounds(HouseGrid.ToCell(t.Stand))) continue;
                 if (t != null && !full && TryPrimary(t)) return;
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
             if (full) return;
-            var ground = new Plane(Vector3.up, Vector3.zero);
+            var ground = new Plane(Vector3.up, Vector3.up * ParkingGarage.FootY);
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
-                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || !Town.Walkable(p))) return;
+                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || (!Town.Walkable(p) && ParkingGarage.At(p) == null))) return;
+                var way = Inside ? null : ParkingGarage.Route(You.transform.position, p, ParkingGarage.FootY);
+                if (way != null && way.Count == 0) return;      // no way there on this level
                 You.WalkTo(p);
                 TapMarker.Show(p);
                 Sfx("ui_pluck_001", 0.35f);
@@ -751,6 +772,10 @@ namespace PocketPet
             Save.minute = 9 * 60;
             SetSpeed(1);
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "drift") { yield return SlideShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "f1") { yield return CircuitShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "air") { yield return AirShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "walls") { yield return WallShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -782,6 +807,7 @@ namespace PocketPet
             if (OnlyShots == "hideout") { yield return SecretShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "overpass") { yield return OverpassShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "downtown") { yield return DowntownShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "parts") { yield return VisibleModsShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "servicebay") { yield return ServiceBayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "tuner") { yield return TunerShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "kit") { yield return KitShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
