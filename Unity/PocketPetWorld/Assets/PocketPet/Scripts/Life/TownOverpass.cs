@@ -160,8 +160,14 @@ namespace PocketPet
             }
             foreach (var o in Spans)
                 if (o.R == r) { if (o.B < c) lo = Mathf.Max(lo, o.Hi + 2); else if (o.A > c) hi = Mathf.Min(hi, o.Lo - 2); else return; }
-            len = Mathf.Min(len, a - lo, hi - b);
-            if (len < 9 || a < lo || b > hi) return;
+            // Squeezed between crossings: shorten the ramps and slide the hill to the middle of the
+            // gap rather than make it a wall (a road joining Loop 1 had left a 6 m hill with 17 m ramps).
+            float room = hi - lo;
+            if (room < top + 2 * 9) return;
+            len = Mathf.Min(len, (room - top) / 2);
+            if (a - len < lo || b + len > hi) { float mid = (lo + hi) / 2; a = mid - top / 2; b = mid + top / 2; }
+            // Never steeper than a real road: about 1 in 4.5 on average.
+            h = Mathf.Min(h, len * 0.22f);
             Spans.Add(new Span { R = r, A = a, B = b, H = h, L = len, E = ease, Hill = true });
         }
 
@@ -322,6 +328,8 @@ namespace PocketPet
                 if (!InRoad(r, s) || s < o.Lo || s > o.Hi) continue;
                 float hh = DeckOn(r, s);
                 if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.9f : 0.05f)) continue;
+                // Coming along the road itself you just drive up it; only its sides are walls.
+                if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return true;   // a hillside / the solid end of a ramp
             }
             if (from.y < 2)

@@ -167,47 +167,54 @@ namespace PocketPet
         {
             int wages = 0; foreach (var w in b.staff) wages += w.wage;
             Line(a, b.staff.Count + " staff  ·  wages $" + wages.ToString("N0") + "/day  ·  a manager keeps things running when you're away", 0, 0, 1240, 19, Hud.Muted);
-            var content = ScrollArea(a, 34, 0, (b.staff.Count + 4) * 80 + 60);
-            float y = 0;
-            foreach (var w in b.staff)
-            {
-                var worker = w;
-                var row = Hud.Card("W", content, new Color(1, 1, 1, 0.06f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(1224, 72));
-                StaffLook(row.transform, w, w.manager ? "Manager" : d.Roles[Mathf.Clamp(w.role, 0, d.Roles.Length - 1)], w.manager, "$" + w.wage + (w.wage < w.ask ? " (wants $" + w.ask + ")" : ""));
-                MiniBar(row.transform, 566, 18, 78, "mood", w.morale / 100f);
-                Btn(row.transform, "-$10", 660, 10, 80, w.wage > 40, () => { worker.wage -= 10; worker.morale = Mathf.Max(0, worker.morale - 4); Refresh(); });
-                Btn(row.transform, "+$10", 748, 10, 80, true, () => { worker.wage += 10; worker.morale = Mathf.Min(100, worker.morale + 3); Refresh(); });
-                Btn(row.transform, w.checkedOut ? "Checked" : "Check $250", 836, 10, 130, !w.checkedOut, () => { if (Save.money < 250) { Toast("You need $250.", true); return; } Spend(250, "Background check"); worker.checkedOut = true; Toast(worker.name + "'s honesty: " + worker.honesty + "/10." + (worker.honesty <= 3 ? " They've been skimming the register." : "")); Refresh(); });
-                Btn(row.transform, w.manager ? "Manager" : "Promote", 974, 10, 120, !w.manager, () => { foreach (var o in b.staff) o.manager = false; worker.manager = true; worker.wage += 60; worker.ask = worker.wage; worker.morale = Mathf.Min(100, worker.morale + 20); Toast(worker.name + " runs " + d.Name + " when you're not there now."); Refresh(); });
-                Btn(row.transform, "Fire", 1102, 10, 108, true, () => { b.staff.Remove(worker); BizMorale(b, -5); Toast(worker.name + " cleared out their locker."); Refresh(); });
-                y += 80;
-            }
-            y += 10;
-            Line(content, "Applicants today", 0, y, 600, 22, Hud.Gold, true); y += 34;
+            // Everyone is a card with their face on it, three across.
+            const float w3 = 402, h3 = 190;
             var apps = Applicants(b, d);
-            if (apps.Count == 0) { Line(content, "Nobody else applied today. New applicants come every morning.", 0, y, 900, 19, Hud.Muted); y += 40; }
-            foreach (var w in apps)
+            int rows = (b.staff.Count + 2) / 3, more = (apps.Count + 2) / 3;
+            var content = ScrollArea(a, 34, 0, rows * (h3 + 10) + 54 + Mathf.Max(1, more) * (h3 + 10));
+            for (int i = 0; i < b.staff.Count; i++)
             {
-                var worker = w;
-                var row = Hud.Card("A", content, new Color(1, 0.82f, 0.4f, 0.08f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(1224, 72));
-                StaffLook(row.transform, w, d.Roles[Mathf.Clamp(w.role, 0, d.Roles.Length - 1)], false, "wants $" + w.ask);
-                Btn(row.transform, "Hire · $" + w.ask + "/day", 960, 10, 250, true, () => { E.applicants.Remove(worker); worker.morale = 75; b.staff.Add(worker); Toast(worker.name + " starts tomorrow."); Refresh(); }, true);
-                y += 80;
+                var worker = b.staff[i];
+                var c = StaffCard(content, i % 3 * (w3 + 10), i / 3 * (h3 + 10), w3, h3, worker, worker.manager ? "Manager" : d.Roles[Mathf.Clamp(worker.role, 0, d.Roles.Length - 1)], new Color(1, 1, 1, 0.07f));
+                Btn(c, "–", 12, 126, 52, worker.wage > 40, () => { worker.wage -= 10; worker.morale = Mathf.Max(0, worker.morale - 4); Refresh(); });
+                var pay = Ui.Label("Pay", c, "$" + worker.wage, 22, worker.wage < worker.ask ? Hud.Coral : Hud.Gold, true);
+                Hud.Fit(pay, 13);
+                Ui.Place(pay.rectTransform, TopLeft, TopLeft, new Vector2(66, worker.wage < worker.ask ? -122 : -136), new Vector2(76, 32));
+                if (worker.wage < worker.ask)
+                {
+                    var ask = Ui.Label("Ask", c, "wants $" + worker.ask, 13, Hud.Muted, true);
+                    Hud.Fit(ask, 9);
+                    Ui.Place(ask.rectTransform, TopLeft, TopLeft, new Vector2(66, -154), new Vector2(76, 22));
+                }
+                Btn(c, "+", 144, 126, 52, true, () => { worker.wage += 10; worker.morale = Mathf.Min(100, worker.morale + 3); Refresh(); });
+                PicButton(c, 206, 116, 60, 66, "detective", worker.checkedOut ? "Checked" : "$250", !worker.checkedOut, () => { if (Save.money < 250) { Toast("You need $250.", true); return; } Spend(250, "Background check"); worker.checkedOut = true; Toast(worker.name + "'s honesty: " + worker.honesty + "/10." + (worker.honesty <= 3 ? " They've been skimming the register." : "")); Refresh(); });
+                PicButton(c, 270, 116, 60, 66, "crown", worker.manager ? "Boss" : "Promote", !worker.manager, () => { foreach (var o in b.staff) o.manager = false; worker.manager = true; worker.wage += 60; worker.ask = worker.wage; worker.morale = Mathf.Min(100, worker.morale + 20); Toast(worker.name + " runs " + d.Name + " when you're not there now."); Refresh(); });
+                PicButton(c, 334, 116, 60, 66, "door", "Fire", true, () => { b.staff.Remove(worker); BizMorale(b, -5); Toast(worker.name + " cleared out their locker."); Refresh(); });
+            }
+            float y = rows * (h3 + 10) + 6;
+            Line(content, "Applicants today", 0, y, 600, 22, Hud.Gold, true); y += 38;
+            if (apps.Count == 0) Line(content, "Nobody else applied today. New applicants come every morning.", 0, y, 900, 19, Hud.Muted);
+            for (int i = 0; i < apps.Count; i++)
+            {
+                var worker = apps[i];
+                var c = StaffCard(content, i % 3 * (w3 + 10), y + i / 3 * (h3 + 10), w3, h3, worker, d.Roles[Mathf.Clamp(worker.role, 0, d.Roles.Length - 1)], new Color(1, 0.82f, 0.4f, 0.12f));
+                Btn(c, "Hire · $" + worker.ask + "/day", 12, 126, w3 - 24, true, () => { E.applicants.Remove(worker); worker.morale = 75; b.staff.Add(worker); Toast(worker.name + " starts tomorrow."); Refresh(); }, true);
             }
         }
 
-        /// Who they are and what they're good at, as a picture and bars.
-        void StaffLook(Transform row, BizWorker w, string role, bool boss, string pay)
+        /// A person's face, name and role, with what they're good at as bars.
+        Transform StaffCard(Transform parent, float x, float y, float w, float h, BizWorker p, string role, Color color)
         {
-            ArtTile(row, new Vector2(8, -8), 56, new Color(1, 1, 1, 0.1f), boss ? ActIcons.Art("crown") : ActIcons.Art(ActIcons.Name(role) ?? "beaming-face-with-smiling-eyes"), 44);
-            var n = Line((RectTransform)row, w.name, 74, 8, 200, 20, Color.white, true); Hud.Fit(n, 12);
-            var r = Line((RectTransform)row, role + "  ·  " + pay, 74, 38, 200, 16, Hud.Muted, false, 26); Hud.Fit(r, 10);
-            MiniBar(row, 286, 18, 60, "skill", w.skill / 10f);
-            MiniBar(row, 356, 18, 60, "speed", w.speed / 10f);
-            MiniBar(row, 426, 18, 60, "charm", w.charm / 10f);
-            if (w.checkedOut) MiniBar(row, 496, 18, 60, "honest", w.honesty / 10f);
+            var card = Hud.Card("Worker", parent, color);
+            Ui.Place(card.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, h));
+            WorkerFace(card.transform, new Vector2(12, -10), 96, p);
+            if (p.manager) Hud.Art(card.transform, ActIcons.Art("crown"), new Vector2(-w / 2 + 96, h / 2 - 22), 34);
+            var n = Line(card.rectTransform, p.name, 120, 8, w - 130, 22, Color.white, true); Hud.Fit(n, 13);
+            var r = Line(card.rectTransform, role, 120, 38, w - 130, 16, Hud.Muted, false, 24); Hud.Fit(r, 11);
+            var bars = new List<(string, float)> { ("skill", p.skill / 10f), ("speed", p.speed / 10f), ("charm", p.charm / 10f), ("mood", p.morale / 100f) };
+            if (p.checkedOut) bars.Add(("honest", p.honesty / 10f));
+            for (int i = 0; i < bars.Count; i++) MiniBar(card.transform, 120 + i * 55, 70, 48, bars[i].Item1, bars[i].Item2);
+            return card.transform;
         }
 
         List<BizWorker> Applicants(BizState b, BizDef d)
@@ -228,22 +235,30 @@ namespace PocketPet
             if (d.Items.Length == 0) { Line(a, d.Id == "lumen" ? "Lumen earns from app users. Set the subscription price and run sprints on the Product tab." : "Nothing to price here.", 0, 0, 1200, 21, Hud.Muted); return; }
             float r = PriceRatio(b, d);
             Line(a, "Higher earns more per sale, lower brings crowds.  Right now: " + Mathf.RoundToInt(r * 100) + "% average, demand x" + Mathf.Clamp(2f - r, 0.15f, 1.35f).ToString("0.00"), 0, 0, 1240, 19, Hud.Muted, false, 56);
-            float y = 70;
+            float w = Mathf.Min(240, 1240f / d.Items.Length - 8);
             for (int i = 0; i < d.Items.Length; i++)
             {
                 int k = i;
                 var it = d.Items[i];
                 int pct = b.prices[i];
-                var row = Hud.Card("P", a, new Color(1, 1, 1, 0.06f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(1240, 72));
+                var card = Hud.Card("P", a, new Color(1, 1, 1, 0.07f));
+                Ui.Place(card.rectTransform, TopLeft, TopLeft, new Vector2(i * (w + 8), -64), new Vector2(w, 400));
                 int price = Mathf.RoundToInt(it.price * pct / 100f);
-                ArtTile(row.transform, new Vector2(8, -8), 56, new Color(1, 1, 1, 0.1f), ActIcons.Name(it.name) != null ? ActIcons.For(it.name) : BizArt(d), 44);
-                Line((RectTransform)row.transform, it.name, 78, 10, 420, 22, Color.white, true);
-                Line((RectTransform)row.transform, "$" + price.ToString("N0") + " (" + pct + "%)  ·  costs you $" + Mathf.RoundToInt(it.cost * Ceo.SupplierCost[b.supplier]).ToString("N0"), 78, 40, 560, 17, pct > 120 ? Hud.Coral : pct < 85 ? Hud.Gold : Hud.Muted);
-                Btn(row.transform, "-10%", 700, 10, 110, pct > 50, () => { b.prices[k] -= 10; Refresh(); });
-                Btn(row.transform, "Fair", 820, 10, 110, pct != 100, () => { b.prices[k] = 100; Refresh(); });
-                Btn(row.transform, "+10%", 940, 10, 110, pct < 200, () => { b.prices[k] += 10; Refresh(); });
-                y += 80;
+                Hud.Art(card.transform, ItemArt(it.name, d), new Vector2(0, 112), 140);
+                Text Mid(string text, float at, int size, Color c, bool bold)
+                {
+                    var t = Ui.Label("T", card.transform, text, size, c, bold);
+                    Hud.Fit(t, 11);
+                    Ui.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -at), new Vector2(w - 16, size + 14));
+                    return t;
+                }
+                Mid(it.name, 168, 20, Color.white, true);
+                Mid("$" + price.ToString("N0"), 204, 34, pct > 120 ? Hud.Coral : pct < 85 ? Hud.Gold : Hud.Mint, true);
+                Mid(pct + "%  ·  costs you $" + Mathf.RoundToInt(it.cost * Ceo.SupplierCost[b.supplier]).ToString("N0"), 254, 15, Hud.Muted, false);
+                float half = (w - 32) / 2;
+                Btn(card.transform, "-10%", 12, 284, half, pct > 50, () => { b.prices[k] -= 10; Refresh(); });
+                Btn(card.transform, "+10%", 20 + half, 284, half, pct < 200, () => { b.prices[k] += 10; Refresh(); });
+                Btn(card.transform, "Fair price", 12, 340, w - 24, pct != 100, () => { b.prices[k] = 100; Refresh(); });
             }
         }
 

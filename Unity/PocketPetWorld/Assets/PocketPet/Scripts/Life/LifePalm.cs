@@ -67,7 +67,7 @@ namespace PocketPet
             // The marina.
             var desk = PalmSpot("marina", "Palm Shores Marina", Town.MarinaDesk + new Vector3(-3.2f, 0, -0.4f), new Vector3(3, 1.4f, 0.6f), Town.MarinaDesk + new Vector3(-3.2f, 0, -1.9f), 0);
             desk.Add(new Act { Name = "Ask about rentals", Minutes = 2, Anim = "idle", Line = "What've you got?", OnDone = l => l.Toast("\"Jet skis $" + MarinaCrafts[0].Price + ", kayaks and paddle boards $" + MarinaCrafts[2].Price + ", all day. Stay past the buoys, the beach is for swimmers. The white Coastline speedboat is for sale: $45,000, and a boat opens the night runs up the coast.\"") });
-            desk.Add(new Act { Name = "Buy the speedboat · $45,000", Minutes = 20, Anim = "pickup", Loop = false, Blocked = s => s.boatOwned ? "She's yours" : !CanBuy(s, SpeedboatPrice) ? "Needs $45,000" : null, OnDone = l => l.BuySpeedboat() });
+            desk.Add(new Act { Name = "Buy the speedboat · $45,000", Minutes = 20, Anim = "pickup", Loop = false, Blocked = s => s.boatOwned ? "She's yours" : !CanBuy(s, SpeedboatPrice) ? ShortBy(s, SpeedboatPrice) : null, OnDone = l => l.BuySpeedboat() });
             float[] zs = { -694, -706, -718, -730, -712 };
             for (int i = 0; i < MarinaCrafts.Length; i++)
             {
