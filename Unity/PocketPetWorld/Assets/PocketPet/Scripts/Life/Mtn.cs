@@ -35,6 +35,10 @@ namespace PocketPet
         public static readonly List<(Rect r, float h)> Pads = new List<(Rect, float)>();
         public static Path Pass => Paths[0];
         public static Path Logging => Paths[1];
+        public static Path MesaRoad => Paths[3];
+        /// The airstrip shelf (Pinecrest part 3) and its height.
+        public static readonly Rect Mesa = Rect.MinMaxRect(-1162, -326, -1028, -294);
+        public const float MesaH = 20;
 
         static Mtn()
         {
@@ -52,6 +56,9 @@ namespace PocketPet
             // Flat pull-outs: the hairpin lookout and the Pinecrest Overlook near the top.
             Pads.Add((Rect.MinMaxRect(-650, 196, -610, 223), RoadY(-640, 222)));
             Pads.Add((Rect.MinMaxRect(-952, 330, -927, 385), RoadY(-926, 357)));
+            // The Mesa Airstrip: a flat shelf cut into the hills south of the valley, and the dirt road up to it.
+            Add("Mesa Road", 3, true, (-1100, -160, 0), (-1100, -212, 3), (-1036, -242, 12), (-1036, -294, MesaH));
+            Paths[Paths.Count - 1].StartInset = 4;
             AddRuns();
         }
 
@@ -181,6 +188,10 @@ namespace PocketPet
             {
                 float d = DistOut(r, x, z);
                 if (d < best) { best = d; bh = h; }
+            }
+            {
+                float d = DistOut(Mesa, x, z);
+                if (d < best) { best = d; bh = MesaH; }
             }
             float w = Mathf.SmoothStep(0, 1, Mathf.Clamp01((best - 1.5f) / 40f));
             float y = Mathf.Lerp(bh, peaks, w);

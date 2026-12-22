@@ -173,7 +173,7 @@ namespace PocketPet
             if (r < 0.85f) t += (0.85f - r) * 1.2f;
             // Star upgrades.
             if ((d.Id == "records" && Has(b, 2)) || (d.Id == "pizza" && Has(b, 0)) || (d.Id == "gym" && Has(b, 2)) || (d.Id == "news" && Has(b, 1)) || (d.Id == "spa" && Has(b, 1)) || (d.Id == "pets" && Has(b, 0)) || (d.Id == "coffee" && Has(b, 2)) || (d.Id == "lumen" && Has(b, 1))
-                || ((d.Id == "pier" || d.Id == "resort" || d.Id == "surf" || d.Id == "tiki" || d.Id == "air" || d.Id == "rideroll") && Has(b, 2))) t += 0.4f;
+                || ((d.Id == "pier" || d.Id == "resort" || d.Id == "surf" || d.Id == "tiki" || d.Id == "air" || d.Id == "rideroll") && Has(b, 2)) || PineStar(b, d)) t += 0.4f;
             if (Save.day - b.visit > 4 && !b.staff.Exists(w => w.manager)) t -= 0.4f;     // nobody's minding the store
             return Mathf.Clamp(t, 0.5f, 5);
         }
@@ -188,6 +188,7 @@ namespace PocketPet
             foreach (var beach in new[] { "pier", "resort", "surf", "tiki", "air", "rideroll" }) { If(beach, 0, 1.15f); If(beach, 1, 1.15f); }
             // The beach is busiest on sunny weekends.
             if (Array.IndexOf(new[] { "pier", "resort", "surf", "tiki", "air", "rideroll" }, d.Id) >= 0 && (Save.day % 7 == 0 || Save.day % 7 == 6)) k *= 1.12f;
+            k *= PineLift(b, d);
             return k;
         }
 
@@ -286,6 +287,7 @@ namespace PocketPet
 
         BizEvent EventOf(BizState b, BizDef d, int k)
         {
+            if (k >= 8 && Array.IndexOf(PineBiz, d.Id) >= 0) return PineEvent(b, d, k);
             switch (k)
             {
                 case 0: return new BizEvent

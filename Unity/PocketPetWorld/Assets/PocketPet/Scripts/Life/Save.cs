@@ -121,6 +121,12 @@ namespace PocketPet
         public bool skiPass, ownSkis, ownBoard, boardOn, sledOwned, photoSetPaid;
         public float[] skiBest = new float[3];
         public float sledBestLap;
+        // Pinecrest part 3: cabins, jobs, events, and the after-dark side in the mountains.
+        public int[] pineCabins = new int[6];      // 0 for sale, 1 yours, 2 rented to skiers
+        public int pineCabinPaidDay = -1, pineCabinTotal, patrolDay = -1, patrolShifts, patrolCalls, rangerDay = -1, rangerShifts, rangerCalls;
+        public int raceDay = -1, raceWins, jackDay = -1, jackWins, carveDay = -1, carveWins;
+        public bool mesaOwned, growOwned, growHired, labOwned;
+        public int mesaGood = -1, mesaQty, mesaNight = -1, mesaCrate = -1, mesaCrateQty, growLights, growWeed, growShrooms, growDay = -1, growBillDay = -1, labDay = -1, labBatches, skiCrowdBumped;
         public int[] beachHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
         public int beachPaidDay = -1, beachTotal, guardDay = -1, guardShifts, guardRescues, volleyDay = -1;
         public int dunesPaidDay = -1, dunesLast, dunesTotal;
@@ -236,6 +242,7 @@ namespace PocketPet
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
                         if (s.italyHomes == null || s.italyHomes.Length < 6) s.italyHomes = new int[6];
                         if (s.swedenHomes == null || s.swedenHomes.Length < 6) s.swedenHomes = new int[6];
+                        if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
