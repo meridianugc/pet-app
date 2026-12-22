@@ -85,6 +85,8 @@ namespace PocketPet
                 ("plane", "Travel", "#2D6CDF", () => OpenTravel(), Save.ticketTo != "" ? 1 : 0),
                 Save.dealOn ? ("stash", "Stash", "#5E4B8B", (Action)(() => OpenStash()), Stock() <= 3 ? 1 : 0) : ("skills", "Skills", "#4F7CC7", (Action)(() => { Hud.CloseModal(); Hud.ShowSkills(); }), 0),
             };
+            // A dealer's phone swaps the grid's Bank (it's in the dock too) for the Market app.
+            if (Save.dealOn) apps[7] = ("up", "Market", "#2FA36B", () => { Hud.CloseModal(); OpenMarket(0); }, Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0);
             for (int i = 0; i < apps.Length; i++)
             {
                 var a = apps[i];
@@ -99,7 +101,7 @@ namespace PocketPet
                 ("phone", "Call", "#3DDC97", () => PhoneDo("Call a friend"), 0),
                 ("mail", "Texts", "#4F7CC7", OpenMessages, Unread),
                 ("heart", "Together", "#FF5C8A", OpenTogether, 0),
-                ("shield", "Bank", "#2E8C5A", OpenBank, 0),
+                ("shield", "Bank", "#2E8C5A", OpenBank, Save.dealOn && Save.billsDue > 0 ? 1 : 0),
             };
             for (int i = 0; i < docked.Length; i++)
                 AppIcon(dock.rectTransform, new Vector2(16 + i * 156, -8), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
