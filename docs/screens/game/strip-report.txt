@@ -1,8 +1,7 @@
-730-earl: rt 0.266 60ft 1.88 eighth 7.66 et 12.421 mph 98.3 heat 1.00 red False won True pay 400 x -305.5 money 60200 beat 1 rival BIG EARL rt 0.327 et 17.679
+730-earl: rt 0.201 60ft 1.89 eighth 7.67 et 12.418 mph 98.3 heat 1.00 red False won True pay 400 x -305.5 money 60200 beat 1 rival BIG EARL rt 0.340 et 17.679
 stopped at z 1089 (turnoff 1164, wall 1211)
-732-penny-red: rt -0.193 60ft 1.93 eighth 7.67 et 12.463 mph 98.3 heat 1.00 red True won False pay -500 x -305.5 money 59700 beat 1 rival PENNY LANE rt 0.338 et 15.731
-735-rita-night: rt 0.146 60ft 1.11 eighth 4.34 et 6.493 mph 204.8 heat 1.00 red False won True pay 85000 x -305.5 money 114700 beat 255 rival REDLINE RITA rt 0.109 et 7.089
+735-rita-night: rt 0.152 60ft 1.11 eighth 4.18 et 6.534 mph 205.0 heat 1.00 red False won True pay 85000 x -305.5 money 115200 beat 255 rival REDLINE RITA rt 0.119 et 7.089
 fast car stopped at z 1156
-after leaving: phase Off mode Chase car (-336.00, 0.00, 452.00)
-regulars stage 1
-regulars back home: False
+after leaving: phase Off mode Chase car (-336.00, 0.00, 428.00)
+regulars stage 2
+regulars back home: True
