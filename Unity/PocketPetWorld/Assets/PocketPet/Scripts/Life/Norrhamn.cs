@@ -94,6 +94,7 @@ namespace PocketPet
                 for (int j = 0; j + 1 < nzs.Count; j++) { Block(nxs, nzs, i, j, 0); if (++n % 40 == 0) yield return null; }
             for (int i = 0; i + 1 < sxs.Count; i++)
                 for (int j = 0; j + 1 < szs.Count; j++) { Block(sxs, szs, i, j, SoderH); if (++n % 40 == 0) yield return null; }
+            yield return Abroad.FlushKits(L, kits, "Norrhamn");
             GamlaOya(); yield return null;
             Slottet(); yield return null;
             Storkyrkan(); yield return null;
@@ -108,18 +109,13 @@ namespace PocketPet
             SoderSights(); yield return null;
             Quays(); yield return null;
             Airport(); yield return null;
+            yield return Abroad.FlushKits(L, kits, "Norrhamn");
             yield return Wilds();
+            yield return Abroad.FlushKits(L, kits, "Norrhamn");
             LifeSpots(); yield return null;
             People(); yield return null;
 
-            n = 0;
-            foreach (var kv in kits)
-            {
-                var c = new Vector3((kv.Key.x + 0.5f) * Abroad.TileSize, 0, (kv.Key.y + 0.5f) * Abroad.TileSize);
-                kv.Value.Build(L.Tile(c), "Norrhamn " + kv.Key, true);
-                if (++n % 6 == 0) yield return null;
-            }
-            kits.Clear();
+            yield return Abroad.FlushKits(L, kits, "Norrhamn");
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 

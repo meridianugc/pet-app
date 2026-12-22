@@ -346,7 +346,6 @@ namespace PocketPet
             Rig.Cam.farClipPlane = 2600;
             RenderSettings.fogStartDistance = 400; RenderSettings.fogEndDistance = 2400;
             bool built = land == null || land.Built;
-            if (!built) StartCoroutine(BuildLand(land, () => built = true));
             ShowFlightUi(true, "Flight " + FlightCode + " · " + AirportName(from) + " to " + AirportName(to) + " · " + HoursText(hours));
             var cam = Rig.Cam.transform;
             var livery = LiveryFrom(from);
@@ -375,7 +374,9 @@ namespace PocketPet
                 yield return null;
             }
 
-            // 2. Cruise over the clouds while the country builds (and the hours go by).
+            // 2. Cruise over the clouds while the country builds (and the hours go by). The build
+            // waits until you're up, so the takeoff stays smooth.
+            if (!built) StartCoroutine(BuildLand(land, () => built = true));
             var cruise = new Vector3(0, 1600, -15000);
             BuildClouds(cruise);
             clouds.gameObject.SetActive(true);
@@ -403,6 +404,7 @@ namespace PocketPet
 
             // 3. Landing: down the glide slope onto the runway at the other end.
             Abroad.Here = land;
+            Abroad.UnloadAllBut(land);
             Runway(to, out var la, out var lb);
             Abroad.Stream(la, true);
             dir = (lb - la).normalized; side = Vector3.Cross(Vector3.up, dir).normalized;
@@ -683,6 +685,7 @@ namespace PocketPet
             {
                 Abroad.Here = null; Save.abroad = ""; vaultReturn = null;
                 if (renting) ReturnRental();
+                Abroad.UnloadAllBut(null);
                 Rig.Bounds = Town.CamBounds;
             }
             if (Abroad.Here != null) Abroad.Stream(mePos);
