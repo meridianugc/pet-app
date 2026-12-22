@@ -248,18 +248,33 @@ namespace PocketPet
             int kind = towerIn;
             if (!TowerOpen(kind)) { Toast(kind == 0 ? "Marcus: \"Key card only past this point, sorry.\"" : "Celeste: \"Residents only, I'm afraid.\"", true); return; }
             Hud.OpenModal(TowerName(kind) + " · elevator", new Vector2(1300, 720), out var body);
+            FloorPad(body, f => f.ToString(), f => FloorLabel(kind, f), f => kind == 0 && System.Array.IndexOf(OfficeFloors, f) >= 0 && LeaseOn(f) == null, f => { if (f != Tower.OnFloor) { Hud.CloseModal(); StartCoroutine(RideTo(f)); } });
+        }
+
+        /// Round brass elevator buttons, each with a picture of what's up there. Yours is lit.
+        void FloorPad(RectTransform body, System.Func<int, string> number, System.Func<int, string> label, System.Func<int, bool> empty, System.Action<int> go)
+        {
             for (int i = 0; i < 25; i++)
             {
                 int f = 25 - i;
-                int col = i % 5, row = i / 5;
-                bool here = f == Tower.OnFloor;
-                string label = f + "  " + FloorLabel(kind, f);
-                Color bg = here ? Hud.Gold : new Color(1, 1, 1, 0.1f);
-                if (!here && kind == 0 && System.Array.IndexOf(OfficeFloors, f) >= 0 && LeaseOn(f) == null) bg = new Color(1, 1, 1, 0.05f);
-                var b = Hud.Pill(body, label, bg, here ? Hud.Ink : Color.white, 18, () => { if (f != Tower.OnFloor) { Hud.CloseModal(); StartCoroutine(RideTo(f)); } });
-                var txt = b.GetComponentInChildren<Text>();
-                if (txt != null) { txt.resizeTextForBestFit = true; txt.resizeTextMinSize = 11; txt.resizeTextMaxSize = 18; txt.horizontalOverflow = HorizontalWrapMode.Wrap; }
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * 246, -row * 112), new Vector2(236, 100));
+                bool here = f == Tower.OnFloor, dark = empty(f);
+                var cell = Ui.Rect("Floor " + f, body);
+                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 5 * 246, -(i / 5) * 118), new Vector2(240, 114));
+                var rim = Ui.Panel("Rim", cell, here ? Hud.Gold : new Color(0.72f, 0.76f, 0.84f, dark ? 0.25f : 0.7f), true); rim.type = Image.Type.Simple;
+                Ui.Place(rim.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(92, 92));
+                var face = Ui.Panel("Face", rim.transform, here ? new Color(0.35f, 0.26f, 0.08f) : new Color(0.1f, 0.12f, 0.19f), true); face.type = Image.Type.Simple; face.raycastTarget = false;
+                Ui.Stretch(face.rectTransform, 5, 5, 5, 5);
+                var n = Ui.Label("N", rim.transform, number(f), 36, here ? Hud.Gold : dark ? Hud.Muted : Color.white, true);
+                Ui.Stretch(n.rectTransform);
+                string what = label(f);
+                var art = Hud.Art(cell, ActIcons.Card(what, "tower"), new Vector2(0, 0), 44);
+                art.rectTransform.anchoredPosition = new Vector2(50, 22);
+                art.color = new Color(1, 1, 1, dark ? 0.3f : 1);
+                var t = Ui.Label("What", cell, what, 16, dark ? Hud.Muted : Color.white, true);
+                Hud.Fit(t, 10);
+                Ui.Place(t.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(100, 10), new Vector2(138, 42));
+                var btn = rim.gameObject.AddComponent<Button>();
+                btn.onClick.AddListener(() => { Sfx("ui_click_002", 0.6f); go(f); });
             }
         }
 

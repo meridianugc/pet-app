@@ -127,6 +127,28 @@ namespace PocketPet
             return false;
         }
 
+        static readonly Dictionary<string, string> Cards = new Dictionary<string, string>
+        {
+            // Phone apps.
+            { "Messages", "speech-balloon" }, { "Texts", "speech-balloon" }, { "People", "beaming-face-with-smiling-eyes" }, { "Jobs", "briefcase" }, { "Hustles", "money-bag" }, { "Home", "house-with-garden" }, { "Garage", "automobile" }, { "Map", "world-map" }, { "Bank", "credit-card" }, { "Social", "camera" }, { "Food", "pizza" }, { "Style", "t-shirt" }, { "Realty", "cityscape" }, { "Empire", "crown" }, { "Travel", "airplane" }, { "Stash", "luggage" }, { "Skills", "graduation-cap" }, { "Call", "telephone-receiver" }, { "Together", "red-heart" },
+            // Hustle pages and cards.
+            { "Around town", "lemon" }, { "Gigs & online", "laptop" }, { "After dark", "night-with-stars" }, { "Nightlife", "mirror-ball" }, { "Network", "parachute" }, { "Hit jobs", "bullseye" }, { "Crew war", "crossed-swords" }, { "Smuggling", "delivery-truck" },
+            { "Lemon Drop", "lemon" }, { "Happy Paws", "dog-face" }, { "Car flips", "wrench" }, { "Hopp rides", "taxi" }, { "Stitchly shop", "yarn" }, { "Garden market", "carrot" }, { "Crew", "smiling-face-with-sunglasses" }, { "Turf", "world-map" }, { "Kingpin", "crown" }, { "Kingpin mode", "crown" }, { "College", "graduation-cap" }, { "Pharmacy", "pill" }, { "Pharmacist", "pill" }, { "Club Nova", "mirror-ball" }, { "Gilded Lounge", "cocktail-glass" },
+            { "Dealers", "handshake" }, { "Cartel drops", "parachute" }, { "On the payroll", "police-officer" }, { "Vic's contracts", "bullseye" }, { "Where to shoot from", "cityscape" }, { "Your rifle", "handgun" }, { "Bulk orders", "package" }, { "On the road", "delivery-truck" },
+            // Careers.
+            { "Business", "briefcase" }, { "Chef", "man-cook" }, { "Mechanic", "mechanic" }, { "Medical", "stethoscope" }, { "Police", "police-officer" }, { "Army", "military-medal" },
+            // Skills.
+            { "Cooking", "cooking" }, { "Charisma", "microphone" }, { "Fitness", "person-lifting-weights" }, { "Creativity", "artist-palette" }, { "Driving", "racing-car" }, { "Aim", "bullseye" },
+            { "Tonight", "party-popper" }, { "Upgrades", "wrench" }, { "The books", "money-bag" }, { "Underground vault", "elevator" }, { "The lot to the east", "person-swimming" }, { "Pool yard (yours)", "person-swimming" }, { "The lot to the west", "hammer" },
+        };
+
+        /// The big picture for a card, app or tab, by its title. Falls back to a rule, then to a plain shape.
+        public static Sprite Card(string title, string shape)
+        {
+            string clean = title.Replace(" ✓", "").Trim();
+            return Art(Cards.TryGetValue(clean, out var n) ? n : Name(clean)) ?? Icons.Get(shape);
+        }
+
         /// The picture for a choice: its name first, then its detail line, then whatever you tapped.
         public static Sprite For(string text, string detail = null, string thing = null) =>
             Art(Name(text) ?? Name(detail) ?? Name(thing) ?? "sparkles") ?? Icons.Get("badge");

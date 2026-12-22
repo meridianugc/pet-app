@@ -123,8 +123,8 @@ namespace PocketPet
             Ui.Place(bg.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(88, 88));
             var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
             ic.transform.SetParent(bg.transform, false);
-            ic.sprite = Icons.Get(icon); ic.color = Color.white; ic.raycastTarget = false;
-            Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 46);
+            ic.sprite = ActIcons.Card(label, icon); ic.color = Color.white; ic.raycastTarget = false; ic.preserveAspect = true;
+            Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 62);
             var l = Ui.Label("Label", holder, label, 18, Color.white, true, TextAnchor.UpperCenter);
             Ui.Place(l.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -94), new Vector2(116, 26));
             if (badge > 0)

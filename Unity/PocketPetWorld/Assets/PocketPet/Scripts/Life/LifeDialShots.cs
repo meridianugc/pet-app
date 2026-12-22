@@ -85,6 +85,20 @@ namespace PocketPet
             OpenPeople();
             yield return snap("650-people", 1.2f);
             Hud.CloseModal();
+
+            // Your cars, photographed, and the floor buttons.
+            Save.fleet.Add(new OwnedCar { model = 1, paint = "#2D6CDF", parts = new int[PerfParts.Length], kit = new int[10] });
+            Save.fleet.Add(new OwnedCar { model = 4, paint = "#E2463A", parts = new int[PerfParts.Length], kit = new int[10] });
+            if (InCar) ExitCar();
+            OpenCarPicker(false);
+            Hud.Dial?.Preview(1);
+            yield return snap("651-your-cars", 3f);
+            Hud.CloseMenu();
+            EnterTower(2, 1);
+            yield return new WaitForSecondsRealtime(3);
+            OpenStairPicker();
+            yield return snap("652-floors", 1.2f);
+            Hud.CloseModal();
         }
     }
 }

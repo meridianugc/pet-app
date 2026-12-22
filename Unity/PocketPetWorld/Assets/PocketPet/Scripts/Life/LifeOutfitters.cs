@@ -199,12 +199,12 @@ namespace PocketPet
             var card = Hud.Card(name, area, new Color(1, 1, 1, 0.07f));
             Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * (w + 14), 0), new Vector2(w, 520));
             var top = Ui.Panel("Band", card.transform, Shapes.Hex(band), false, 1.6f);
-            Ui.Place(top.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(w - 20, 96));
-            var k = Ui.Label("Kind", top.transform, kind.ToUpperInvariant(), 16, new Color(1, 1, 1, 0.8f), true, TextAnchor.UpperLeft);
-            Ui.Place(k.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -10), new Vector2(w - 40, 22));
-            var n = Ui.Label("Name", top.transform, name, 26, Color.white, true, TextAnchor.UpperLeft);
-            n.resizeTextForBestFit = true; n.resizeTextMinSize = 16; n.resizeTextMaxSize = 26;
-            Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -36), new Vector2(w - 40, 52));
+            Ui.Place(top.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(w - 20, 62));
+            var k = Ui.Label("Kind", top.transform, kind.ToUpperInvariant(), 14, new Color(1, 1, 1, 0.8f), true, TextAnchor.UpperLeft);
+            Ui.Place(k.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -6), new Vector2(w - 40, 20));
+            var n = Ui.Label("Name", top.transform, name, 25, Color.white, true, TextAnchor.UpperLeft);
+            Hud.Fit(n, 14);
+            Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -25), new Vector2(w - 40, 34));
             return card.rectTransform;
         }
 
@@ -218,6 +218,23 @@ namespace PocketPet
             var bar = Ui.Panel("Bar", bg.transform, Shapes.Hex("#F2A23A"), false, 4f);
             bar.rectTransform.anchorMin = Vector2.zero; bar.rectTransform.anchorMax = new Vector2(Mathf.Clamp(v, 0.06f, 1), 1);
             bar.rectTransform.offsetMin = bar.rectTransform.offsetMax = Vector2.zero;
+        }
+
+        static readonly Color ShelfBack = new Color(0.2f, 0.225f, 0.3f);
+
+        /// The product itself, photographed, on the shelf part of the card.
+        void Shelf(RectTransform card, float w, string key, Func<Transform, GameObject> build, float yaw = 62, float pitch = 10)
+        {
+            var back = Ui.Panel("Shelf", card, ShelfBack, false, 2f);
+            Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -78), new Vector2(w - 20, 112));
+            Photo.Into(back.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(w - 36, 100), key, ShelfBack, build, yaw, pitch);
+        }
+
+        void Shelf(RectTransform card, float w, string icon)
+        {
+            var back = Ui.Panel("Shelf", card, ShelfBack, false, 2f);
+            Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -78), new Vector2(w - 20, 112));
+            Hud.Art(back.transform, ActIcons.Art(icon), Vector2.zero, 100);
         }
 
         void Blurb(RectTransform card, float w, string text, float y = -114)
@@ -239,7 +256,7 @@ namespace PocketPet
                 int g = list[i];
                 var gun = Arms.Guns[g];
                 var card = ShopCard(area, i, list.Length, gun.Street ? "#6B5444" : "#C2622D", gun.Kind, gun.Name, out float w);
-                Blurb(card, w, gun.Blurb);
+                Shelf(card, w, "gun" + g, p => Arms.Make(p, g));
                 Stat(card, w, 0, "Damage", gun.Damage / 75f);
                 Stat(card, w, 1, "Fire rate", 1 - (gun.Rate - 0.08f) / 0.85f);
                 Stat(card, w, 2, "Range", gun.Range / 28f);
@@ -295,7 +312,7 @@ namespace PocketPet
             // The rifle.
             var g = Arms.Guns[Arms.Hawkeye];
             var card = ShopCard(area, 0, 4, "#3B4034", g.Kind, g.Name, out float w);
-            Blurb(card, w, g.Blurb);
+            Shelf(card, w, "gun" + Arms.Hawkeye, p => Arms.Make(p, Arms.Hawkeye));
             Stat(card, w, 0, "Damage", 1);
             Stat(card, w, 1, "Range", 1);
             Stat(card, w, 2, "Accuracy", g.Accuracy);
@@ -313,7 +330,7 @@ namespace PocketPet
                 int k = s;
                 var sc = Arms.Scopes[s];
                 var c = ShopCard(area, s - 1, 4, s == 3 ? "#1E2A50" : "#355C7D", "Scope", sc.Name, out float cw);
-                Blurb(c, cw, sc.Blurb);
+                Shelf(c, cw, "scope" + k, p => Arms.ScopeModel(p, k), 40, 14);
                 Stat(c, cw, 0, "Zoom", sc.Zooms[sc.Zooms.Length - 1] / 25f);
                 Stat(c, cw, 1, "Steadiness", 1 - sc.Sway / 0.5f);
                 Stat(c, cw, 2, "Breath hold", sc.Breath / 7f);
@@ -327,7 +344,7 @@ namespace PocketPet
             }
             // The suppressor.
             var sup = ShopCard(area, 3, 4, "#2F3542", "Muzzle", "Suppressor", out float sw);
-            Blurb(sup, sw, "Quiet shots. Fewer people scatter, police come slower.");
+            Shelf(sup, sw, "suppressor", p => Arms.SuppressorModel(p), 50, 14);
             Stat(sup, sw, 0, "Quiet", 0.8f);
             var tip = Ui.Label("Tip", sup, "Rifle rounds are on the Ammo tab.", 17, Hud.Muted, false, TextAnchor.MiddleLeft);
             Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -290), new Vector2(sw - 36, 26));
@@ -359,7 +376,7 @@ namespace PocketPet
                 int kind = k;
                 var a = Arms.Armor[k];
                 var card = ShopCard(area, k - 1, 3, a.color == "#2A2D33" ? "#3A3E46" : "#8A7A5A", "Body armor", a.name, out float w);
-                Blurb(card, w, a.blurb);
+                Shelf(card, w, "vest" + k, p => Arms.Vest(p, kind), 200, 6);
                 Stat(card, w, 0, "Protection", a.max / 100f);
                 var note = Ui.Label("Note", card, "Soaks up most of each hit until it's shot through.", 18, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(note.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -262), new Vector2(w - 36, 60));
@@ -369,7 +386,8 @@ namespace PocketPet
                 else CardButton(card, w, "Buy · $" + a.price.ToString("N0"), CanBuy(Save, a.price), () => { Spend(a.price, a.name); Save.armorKind = kind; Save.armor = a.max; Sfx("jingle_money", 0.5f); Burst(You.Head, Shapes.Hex("#4FA3FF")); Toast(a.name + " on. Your armor shows next to your health when it matters."); OpenOutfitters(1); });
             }
             var status = ShopCard(area, 2, 3, "#2F3542", "What you're wearing", Save.armorKind == 0 ? "No armor" : Arms.Armor[Save.armorKind].name, out float sw);
-            Blurb(status, sw, Save.armorKind == 0 ? "Nothing between you and a bad night." : "Armor " + Mathf.RoundToInt(Save.armor) + " of " + Arms.Armor[Save.armorKind].max + ".\nHealth " + Mathf.RoundToInt(Save.hp) + " of 100.");
+            Shelf(status, sw, Save.armorKind == 0 ? "t-shirt" : "shield");
+            Blurb(status, sw, Save.armorKind == 0 ? "Nothing between you and a bad night." : "Armor " + Mathf.RoundToInt(Save.armor) + " of " + Arms.Armor[Save.armorKind].max + ".\nHealth " + Mathf.RoundToInt(Save.hp) + " of 100.", -300);
             if (Save.armorKind > 0) Stat(status, sw, 0, "Armor left", Save.armor / Arms.Armor[Save.armorKind].max);
             Stat(status, sw, 1, "Health", Save.hp / 100f);
         }
@@ -386,7 +404,8 @@ namespace PocketPet
                 var card = ShopCard(area, i, kinds.Length, a.color, "Ammo", a.name, out float w);
                 var uses = new List<string>();
                 foreach (var g in Arms.Guns) if (g.Ammo == k && !g.Street) uses.Add(g.Name);
-                Blurb(card, w, "Box of " + a.box + ".\nFits " + (k == 3 ? "rifles and snipers" : string.Join(", ", uses) + (k <= 1 ? " and street guns" : "")) + ".");
+                Shelf(card, w, "ammo" + k, p => Arms.AmmoModel(p, k), 24, 16);
+                Blurb(card, w, "Box of " + a.box + ".\nFits " + (k == 3 ? "rifles and snipers" : string.Join(", ", uses) + (k <= 1 ? " and street guns" : "")) + ".", -340);
                 var have = Ui.Label("Have", card, Save.ammo[k] + " rounds", 30, Color.white, true, TextAnchor.MiddleLeft);
                 Ui.Place(have.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(w - 36, 44));
                 bool fits = Save.guns.Exists(g => Arms.Guns[g].Ammo == k);
@@ -412,17 +431,20 @@ namespace PocketPet
         void GearCards(RectTransform area)
         {
             var kit = ShopCard(area, 0, 3, "#3FA8A0", "Gear", "Med kit", out float w);
-            Blurb(kit, w, "Heals 60 health in a fight. Tap the plus button next to Fire.");
+            Shelf(kit, w, "hospital");
+            Blurb(kit, w, "Heals 60 health in a fight. Tap the plus button next to Fire.", -300);
             var have = Ui.Label("Have", kit, Save.medkits + " in your bag", 28, Color.white, true, TextAnchor.MiddleLeft);
             Ui.Place(have.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(w - 36, 44));
             CardButton(kit, w, "Buy · $" + Arms.MedkitPrice, CanBuy(Save, Arms.MedkitPrice) && Save.medkits < 9, () => { Spend(Arms.MedkitPrice, "Med kit"); Save.medkits++; OpenOutfitters(3); });
 
             var permit = ShopCard(area, 1, 3, "#5E4B8B", "Paperwork", "Carry permit", out float pw);
-            Blurb(permit, pw, Save.permit ? "On file. You can buy any gun on the wall." : "Needed to buy guns here. Takes 15 minutes at the counter. A long record gets you turned down.");
+            Shelf(permit, pw, "clipboard");
+            Blurb(permit, pw, Save.permit ? "On file. You can buy any gun on the wall." : "Needed to buy guns here. Takes 15 minutes at the counter. A long record gets you turned down.", -210);
             CardButton(permit, pw, Save.permit ? "Approved" : "Apply · $" + Arms.PermitPrice, !Save.permit && CanBuy(Save, Arms.PermitPrice), () => { Hud.CloseModal(); var c = Outfitters.St["counter"]; You.Enqueue(c, c.Acts[1]); });
 
             var range = ShopCard(area, 2, 3, "#E2463A", "Out back", "The range", out float rw);
-            Blurb(range, rw, "Paper targets pop up for 40 seconds. Every hit trains your Aim skill, and Aim makes every gun hit more often.");
+            Shelf(range, rw, "bullseye");
+            Blurb(range, rw, "Paper targets pop up for 40 seconds. Every hit trains your Aim skill, and Aim makes every gun hit more often.", -350);
             var best = Ui.Label("Best", range, "Your best: " + Save.rangeBest + " points", 24, Hud.Gold, true, TextAnchor.MiddleLeft);
             Ui.Place(best.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(rw - 36, 40));
             Stat(range, rw, 2, "Aim skill  ·  level " + AimLevel, AimLevel / 10f);

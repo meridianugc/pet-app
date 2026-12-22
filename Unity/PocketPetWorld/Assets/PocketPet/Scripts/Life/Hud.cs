@@ -130,6 +130,29 @@ namespace PocketPet
             return b;
         }
 
+        /// The picture at the top of a card: a colored panel with a big piece of art on it.
+        public static Image ArtBand(Transform card, Vector2 pos, Vector2 size, Color color, Sprite art, float artSize)
+        {
+            var band = Ui.Panel("Band", card, color, false, 1.6f);
+            Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), pos, size);
+            var glow = Ui.Panel("Glow", band.transform, new Color(1, 1, 1, 0.14f), true); glow.type = Image.Type.Simple; glow.raycastTarget = false;
+            Ui.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * Mathf.Min(size.y * 0.98f, artSize * 1.25f));
+            Art(band.transform, art, Vector2.zero, artSize);
+            return band;
+        }
+
+        /// A picture, centered at an offset from the middle of its parent.
+        public static Image Art(Transform parent, Sprite art, Vector2 at, float size)
+        {
+            var ic = Ui.Rect("Icon", parent).gameObject.AddComponent<Image>();
+            ic.sprite = art; ic.raycastTarget = false; ic.preserveAspect = true;
+            Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at, Vector2.one * size);
+            return ic;
+        }
+
+        /// Lets a label shrink to fit its box instead of spilling out.
+        public static void Fit(Text t, int min) { t.resizeTextForBestFit = true; t.resizeTextMinSize = min; t.resizeTextMaxSize = t.fontSize; t.verticalOverflow = VerticalWrapMode.Truncate; }
+
         public static Button Pill(Transform parent, string text, Color bg, Color fg, int fontSize, Action click)
         {
             var b = Ui.Button(text, parent, text, bg, fg, fontSize, () => { Life.Sfx("ui_click_002", 0.5f); click?.Invoke(); });
@@ -616,25 +639,28 @@ namespace PocketPet
             Ui.Place(dream.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(900, 30));
             for (int i = 0; i < Skills.Names.Length; i++)
             {
-                float y = -50 - i * 62;
                 int level = Skills.Level(s.skills[i]);
-                var name = Ui.Label("Skill", body, Skills.Names[i], 26, Text, true, TextAnchor.MiddleLeft);
-                Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(220, 50));
-                for (int p = 0; p < Skills.Max; p++)
+                float part = (level + (level < Skills.Max ? Skills.Into(s.skills[i]) : 0)) / Skills.Max;
+                var cell = Ui.Rect("Skill", body);
+                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 4 * 228, -46 - i / 4 * 262), new Vector2(220, 256));
+                Image Ring(Color c)
                 {
-                    bool filled = p < level;
-                    var pip = Ui.Panel("Pip", body, filled ? Mint : new Color(1, 1, 1, 0.1f), false, 3f);
-                    Ui.Place(pip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(230 + p * 54, y - 12), new Vector2(46, 26));
-                    if (p == level && level < Skills.Max)
-                    {
-                        var part = Ui.Panel("Part", pip.transform, new Color(0.24f, 0.86f, 0.59f, 0.55f), false, 3f);
-                        part.rectTransform.anchorMin = Vector2.zero;
-                        part.rectTransform.anchorMax = new Vector2(Mathf.Max(0.12f, Skills.Into(s.skills[i])), 1);
-                        part.rectTransform.offsetMin = part.rectTransform.offsetMax = Vector2.zero;
-                    }
+                    var r = Ui.Rect("Ring", cell).gameObject.AddComponent<Image>();
+                    r.sprite = Icons.Ring(0.12f); r.color = c; r.raycastTarget = false;
+                    Ui.Place(r.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(180, 180));
+                    return r;
                 }
-                var lv = Ui.Label("Level", body, "Lv " + level, 22, level > 0 ? Mint : Muted, true, TextAnchor.MiddleRight);
-                Ui.Place(lv.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(790, y), new Vector2(110, 50));
+                Ring(new Color(1, 1, 1, 0.1f));
+                var fill = Ring(level > 0 ? Mint : Gold);
+                fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Radial360; fill.fillOrigin = (int)Image.Origin360.Top; fill.fillClockwise = true;
+                fill.fillAmount = part;
+                Art(cell, ActIcons.Card(Skills.Names[i], "skills"), new Vector2(0, 34), 100);
+                var chip = Ui.Panel("Level", cell, level > 0 ? Mint : new Color(0.25f, 0.28f, 0.38f), true); chip.type = Image.Type.Simple;
+                Ui.Place(chip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(62, -160), new Vector2(50, 50));
+                var lv = Ui.Label("N", chip.transform, level.ToString(), 26, level > 0 ? Ink : Color.white, true);
+                Ui.Stretch(lv.rectTransform);
+                var name = Ui.Label("Name", cell, Skills.Names[i], 23, Text, true);
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(220, 34));
             }
         }
     }

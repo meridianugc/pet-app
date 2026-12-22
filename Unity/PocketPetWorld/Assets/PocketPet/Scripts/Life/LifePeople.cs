@@ -863,8 +863,23 @@ namespace PocketPet
             Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + 16), -40 - row * (h + 12)), new Vector2(w, h));
             var dot = Ui.Panel("Face", card.transform, b.met ? Shapes.Hex(p.Color) : new Color(1, 1, 1, 0.12f), true);
             Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(64, 64));
-            var init = Ui.Label("Initial", dot.transform, b.met ? p.First.Substring(0, 1) : "?", 30, Color.white, true);
-            Ui.Stretch(init.rectTransform);
+            if (b.met)
+            {
+                // Their real face, in a round frame.
+                dot.type = Image.Type.Simple;
+                dot.gameObject.AddComponent<Mask>();
+                Photo.Into(dot.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64, 64), "face" + p.Id, Shapes.Hex(p.Color), r =>
+                {
+                    var a = Avatar.Spawn(r, p.Model, p.Skin, p.Hair, p.Top, p.Bottom, p.Name);
+                    a.Play("idle", true, true);
+                    return a.gameObject;
+                }, 170, 2, true);
+            }
+            else
+            {
+                var init = Ui.Label("Initial", dot.transform, "?", 30, Color.white, true);
+                Ui.Stretch(init.rectTransform);
+            }
             var name = Ui.Label("Name", card.transform, b.met ? p.Name : "Someone new", 24, b.met ? Color.white : Hud.Muted, true, TextAnchor.UpperLeft);
             Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(94, -14), new Vector2(w - 110, 32));
             string tier = People.Tier(b);
