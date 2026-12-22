@@ -20,7 +20,7 @@ namespace PocketPet
         /// More engine than the tires can use: 0 for a stock car, 1 and up for a dragster on drift tires.
         public static float WildOf(Model m) => Mathf.Clamp01((m.Accel / 13f - 1) / 2.2f) / (m.Drift * m.Drift);
         /// Past this many degrees the car starts to come around on you.
-        public static float SpinAngle(Model m) => 42 + 18 * m.Drift;
+        public static float SpinAngle(Model m) => 30 + 27 * m.Drift;
         /// The slick surface only takes so much power, so a big build is a little quicker here, not a rocket.
         float SlickPull => Mathf.Min(Spec.Accel, 10) + Mathf.Max(0, Spec.Accel - 10) * 0.12f;
 
@@ -30,7 +30,22 @@ namespace PocketPet
 
         void Slide(float dt, float gas)
         {
-            float yaw = transform.eulerAngles.y, before = yaw;
+            float before = transform.eulerAngles.y;
+            // Small steps, so a slide feels the same (and spins no easier) when the phone drops frames.
+            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.02f));
+            for (int i = 0; i < steps; i++) SlideStep(dt / steps, gas);
+            Terrain(dt);
+            Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
+            // The front wheels point where the car is going.
+            Animate(dt, Mathf.DeltaAngle(before, transform.eulerAngles.y) / dt, gas, Brake, Mathf.Clamp(-Slip * 0.75f, -38, 38));
+            Smoke(dt);
+            Rubber();
+            Flames();
+        }
+
+        void SlideStep(float dt, float gas)
+        {
+            float yaw = transform.eulerAngles.y;
             if (spinLeft > 0)
             {
                 // All the way round once, scrubbing speed, and you come out pointing down the road again.
@@ -64,13 +79,6 @@ namespace PocketPet
             var next = transform.position + Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Speed * dt;
             if (Blocked(next)) Glance(next, dt);
             else transform.position = next;
-            Terrain(dt);
-            Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
-            // The front wheels point where the car is going.
-            Animate(dt, Mathf.DeltaAngle(before, yaw) / dt, gas, Brake, Mathf.Clamp(-Slip * 0.75f, -38, 38));
-            Smoke(dt);
-            Rubber();
-            Flames();
         }
 
         // ---------- Black lines on the asphalt ----------
