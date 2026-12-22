@@ -70,6 +70,7 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
+            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear();
             t.root = go.transform;
             t.Lay();
             return t;
@@ -686,6 +687,7 @@ namespace PocketPet
                         var at = r.Horizontal ? V(s, 0, r.At + side * off) : V(r.At + side * off, 0, s);
                         // Skip spots next to crossings and the home's driveway.
                         if (Nodes.Exists(n => (n.P - at).magnitude < 7)) continue;
+                        if (ParkingGarage.InKeep(at, 0.6f)) continue;        // a garage driveway
                         if (RawDeck(at.x, at.z, 4) > 0) continue;            // under an overpass
                         if (r.Name == "Maple Lane" && at.x > 13 && at.x < 20) continue;
                         var toRoad = r.Horizontal ? V(0, 0, -side) : V(-side, 0, 0);
@@ -744,13 +746,26 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return true;
+        }
+
+        /// Can you walk from one spot to the next? Like Walkable, but parking garages have their own
+        /// walls on every level.
+        public bool StepOk(Vector3 from, Vector3 to)
+        {
+            bool inside = ParkingGarage.At(to) != null;
+            if (!inside && ParkingGarage.At(from) == null) return Walkable(to);
+            from.y = to.y = ParkingGarage.FootY;
+            return !ParkingGarage.Wall(from, to, false) && (inside || Walkable(to));
         }
 
         public string District(Vector3 p)
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
+            var garage = ParkingGarage.At(p);
+            if (garage != null) return garage.Name + "  ·  " + garage.LevelName(garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y));
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);
