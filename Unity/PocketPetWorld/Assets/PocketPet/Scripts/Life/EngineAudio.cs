@@ -57,7 +57,8 @@ namespace PocketPet
             return a;
         }
 
-        // ---- Recorded banks (Engine Simulator by AngeTheGreat, MIT): seamless loops at set rpm, off/on throttle.
+        // ---- Recorded banks (Engine Simulator by AngeTheGreat, MIT, and real dyno pulls cut by Tools/audio/car_audio.py):
+        // seamless loops at set rpm, off/on throttle.
         [System.Serializable] class BankState { public float rpm, load, measuredRpm, loopScore; public string clip; }
         [System.Serializable] class BankFile { public float minRpm, maxRpm, globalGain = 1; public string startClip; public BankState[] states; }
         class Point { public float rpm, offV, onV; public AudioSource off, on; public AudioClip rawOff, rawOn; }
@@ -171,6 +172,7 @@ namespace PocketPet
         readonly List<AudioClip> made = new List<AudioClip>();
         AudioClip rawLo, rawHi;
         AudioSource camSrc;
+        bool realWhine;
         float lope = 1, lopeAt;
 
         /// Everything the auto shop bolted on that you can hear. A turbo kit (1 single, 2 twin, 3 big twin)
@@ -262,7 +264,11 @@ namespace PocketPet
             p.Flutter = baseFlutter || turboKit >= 2;
             p.BlowOff = baseBlowOff || turboKit >= 1;
             if (p.Turbo > 0 && turbo == null) turbo = Loop(CarSound.Clip("spool") ?? Clip("turbo", () => EngineSynth.TurboWhistle(5)));
-            if (superKit > 0 && whine == null) whine = Loop(CarSound.Clip("blower") ?? Clip("whine", () => EngineSynth.Whine(8)));
+            if (superKit > 0 && whine == null)
+            {
+                realWhine = CarSound.Clip("blower") != null;
+                whine = Loop(realWhine ? CarSound.Clip("blower") : Clip("whine", () => EngineSynth.Whine(8)));
+            }
         }
 
         /// speed01: speed / top speed. gas 0..1. on: you're driving and the engine runs. loud: exhaust upgrade.
@@ -296,7 +302,7 @@ namespace PocketPet
             {
                 float rev = Mathf.Clamp01(model.Rpm / p.Redline);
                 whine.volume = on && superKit > 0 ? (0.035f + 0.02f * superKit) * rev * (0.35f + 0.65f * gas) * loud : 0;
-                whine.pitch = 0.35f + 1.25f * rev;
+                whine.pitch = realWhine ? 0.7f + 1.15f * rev : 0.35f + 1.25f * rev;
             }
             if (!on) return;
             if (model.WantFlutter || model.WantBlowOff) shots.pitch = 1;
