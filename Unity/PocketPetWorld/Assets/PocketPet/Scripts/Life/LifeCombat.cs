@@ -366,7 +366,7 @@ namespace PocketPet
                     return;
                 }
                 reloadUntil = Time.time + Arms.ReloadTime(g);
-                PlayClip(Arms.Sound("reload"), 0.6f);
+                PlayClip(Arms.Sound(Arms.ReloadSound(g)), 0.6f);
                 return;
             }
             nextShot = Time.time + gun.Rate;

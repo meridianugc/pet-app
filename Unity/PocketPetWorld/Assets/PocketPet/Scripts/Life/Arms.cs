@@ -368,18 +368,37 @@ namespace PocketPet
 
         static float Click(float t, float at) => t >= at && t < at + 0.025f ? Mathf.Exp(-(t - at) * 220) : 0;
 
-        /// Which recording a gun fires with.
+        /// Which recording a gun fires with: a real gun of the same round, or the closest one there is
+        /// (Tools/audio/gun_sounds.py says what each one was recorded from).
         public static string ShotSound(int gun)
+        {
+            var g = Guns[gun];
+            if (g.Type == Shotgun) return "shotgun";
+            if (g.Type == Revolver) return "magnum";
+            switch (g.Caliber)
+            {
+                case ".50 AE": return "magnum";
+                case ".45 ACP": return "p45";
+                case ".380 ACP": case ".32 ACP": case "9x18mm": return "p380";
+                case "5.7x28mm": case "4.6x30mm": return "pdw";
+                case "7.62x39mm": return g.Key == "sks" ? "sks" : "ak";
+                case "7.62x54mmR": return "russian";
+                case ".30-30 Win": return "lever";
+                case "7.62x51mm": case ".30-06": return "bigrifle";
+                case ".50 BMG": case ".338 Lapua": return "fifty";
+                case "5.56x45mm": return "rifle";
+            }
+            return g.Type == SniperRifle ? "sniper" : g.Type == Smg ? "smg" : "pistol";
+        }
+
+        /// Magazine, long magazine and bolt, or the pump.
+        public static string ReloadSound(int gun)
         {
             switch (Guns[gun].Type)
             {
-                case Revolver: return "magnum";
-                case Smg: return "smg";
-                case Shotgun: return "shotgun";
-                case Rifle: return "rifle";
-                case SniperRifle: return "sniper";
-                case Lmg: return "lmg";
-                default: return Guns[gun].Damage >= 50 ? "magnum" : "pistol";
+                case Shotgun: return "rack";
+                case Rifle: case SniperRifle: case Lmg: return "riflereload";
+                default: return "reload";
             }
         }
     }

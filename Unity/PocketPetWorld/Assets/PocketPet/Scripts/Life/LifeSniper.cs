@@ -581,7 +581,7 @@ namespace PocketPet
                 reloadAt = -1;
                 inMag = Mathf.Min(Arms.Guns[SniperGun].Mag, Save.ammo[3]);
             }
-            if (firedOnce && boltAt > 0 && Time.time >= boltAt - 0.55f) { firedOnce = false; PlayClip(Arms.Sound("reload"), 0.45f); }
+            if (firedOnce && boltAt > 0 && Time.time >= boltAt - 0.55f) { firedOnce = false; PlayClip(Arms.Sound("rack"), 0.45f); }
 
             BulletsTick(dt);
             CrowdTick(dt);
@@ -727,7 +727,7 @@ namespace PocketPet
             trail.sharedMaterial = trailMat;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             bullets.Add(b);
-            PlayClip(Arms.Sound(Save.suppressor ? "suppressed" : "sniper"), Save.suppressor ? 0.6f : 0.75f);
+            PlayClip(Arms.Sound(Save.suppressor ? "suppressed" : Arms.ShotSound(SniperGun)), Save.suppressor ? 0.6f : 0.75f);
             recoil = Scope >= 3 ? 1.6f : 2.4f;
             flashA = Save.suppressor ? 0.25f : 0.55f;
             TrainAim(1);
