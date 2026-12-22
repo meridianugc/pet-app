@@ -406,11 +406,13 @@ namespace PocketPet
             Save.carParts[0] = 2; Save.carParts[1] = 3; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2; Save.carParts[11] = 1; Save.nitrous = 2;
             MyCar.Spec = MySpec(); ApplyMods(MyCar);
             var at = MyCar.transform.position;
-            Cam(at + new Vector3(1.2f, 0.9f, 0), 270, 38, 4.2f);
+            Dash.Show(false); HideBayWalls(true);
+            Cam(at + MyCar.transform.forward * 1.2f + Vector3.up * 0.9f, MyCar.transform.eulerAngles.y + 180, 50, 3.6f);
             yield return snap("352-visible-twin-turbo-blower", 1.5f);
-            Cam(at + new Vector3(-1.8f, 0.5f, 0), 90 + 20, 14, 4.2f);
+            Cam(at - MyCar.transform.forward * 1.8f + Vector3.up * 0.4f, MyCar.transform.eulerAngles.y + 20, 12, 4f);
             yield return snap("353-visible-exhaust-rear", 1.0f);
             // Driving screen with NOS showing: nothing overlaps.
+            HideBayWalls(false);
             Dash.ShowNitro(true);
             Rig.Mode = CameraRig.View.Chase; Rig.FollowTarget = null; Rig.Walker = MyCar.transform; Rig.Yaw = 0; Rig.LookPitch = 14; Rig.Snap();
             Dash.Show(true);

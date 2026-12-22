@@ -144,13 +144,13 @@ namespace PocketPet
             // Exhaust: big titanium tips out the back (dual, quad at Race).
             if (exh > 0 && (Save.kit == null || Save.kit.Length < 6 || Save.kit[5] == 0))   // a body-kit exhaust already brings its own tips
             {
-                float r = 0.045f + exh * 0.012f;
+                float r = 0.032f + exh * 0.008f;
                 float[] xs = exh == 3 ? new[] { -0.38f, -0.26f, 0.26f, 0.38f } : new[] { -0.32f, 0.32f };
                 foreach (var fx in xs)
                 {
-                    var tip = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.13f, back - 0.03f), new Vector3(r * 2, 0.09f, r * 2), exh == 3 ? ti : chrome, "Tip"));
+                    var tip = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.2f, back - 0.01f), new Vector3(r * 2, 0.06f, r * 2), chrome, "Tip"));
                     tip.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                    var hole = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.13f, back - 0.121f), new Vector3(r * 1.6f, 0.004f, r * 1.6f), black, "Tip hole"));
+                    var hole = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.2f, back - 0.071f), new Vector3(r * 1.6f, 0.004f, r * 1.6f), black, "Tip hole"));
                     hole.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 }
             }
