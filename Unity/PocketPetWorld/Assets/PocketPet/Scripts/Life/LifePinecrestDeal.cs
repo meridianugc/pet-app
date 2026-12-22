@@ -230,7 +230,7 @@ namespace PocketPet
             Save.labDay = Save.day;
             var at = Town.MineAt;
             You.Place(at + new Vector3(2.4f, 0, 1.2f), 270);
-            PalmCam(OnGround(at) + Vector3.up * 1.6f, 120, 14, 8);
+            PalmCam(OnGround(at) + Vector3.up * 1.6f, 250, 14, 8);
             var smoke = Steam(transform);
             smoke.transform.position = at + new Vector3(-2.5f, 8, -1.5f);
             float total = 0, worst = 1;
