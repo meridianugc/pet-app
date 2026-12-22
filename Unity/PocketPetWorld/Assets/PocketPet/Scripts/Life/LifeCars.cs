@@ -29,12 +29,11 @@ namespace PocketPet
         /// Your car's numbers with engine upgrades on top (never changes the showroom model).
         Car.Model MySpec()
         {
-            if (superOut) return SuperSpec;
-            var b = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
+            var b = superOut ? SuperSpec : Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             int st = Save.carStage;
             var (top, accel, grip, brake, loud) = PerfGains();
             return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build,
-                Grip = b.Grip + st * 0.06f + grip, TopSpeed = b.TopSpeed * (1 + st * 0.08f + top), Accel = b.Accel * (1 + st * 0.12f + accel), BrakePower = 1 + brake, Loud = 1 + loud };
+                Grip = b.Grip + st * 0.06f + grip, TopSpeed = b.TopSpeed * (1 + st * 0.08f + top), Accel = b.Accel * (1 + st * 0.12f + accel), BrakePower = b.BrakePower + brake, Loud = b.Loud + loud };
         }
 
         /// Which column of the car kit's color atlas each body uses (row 2 is the paint, row 3 its shade).
@@ -244,6 +243,7 @@ namespace PocketPet
 
         void BuyCarFor(int index, int payNow, int weekly, int owed)
         {
+            if (superOut) { Toast("Park the Phantom first.", true); return; }
             int trade = TradeIn();
             PayBusiness(payNow, "Car");   // dirty cash works (25% extra under the table)
             UnblockCar();
@@ -370,7 +370,7 @@ namespace PocketPet
             }
             // Pulled in and stopped: open Customize for this car, once per visit.
             if (InCar && !CarInBay) bayFromOutside = true;
-            if (InCar && CarInBay && !testing && !superOut)
+            if (InCar && CarInBay && !testing)
             {
                 if (!bayPopped && bayFromOutside && Mathf.Abs(MyCar.Speed) < 1.2f && bayDoorOpen > 0.9f)
                 {
@@ -383,13 +383,12 @@ namespace PocketPet
             else if (!CarInBay) bayPopped = false;
         }
 
-        bool CarAtBay => MyCar != null && !superOut && (InCar ? (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) : (MyCar.transform.position - BayAt).magnitude < 16);
+        bool CarAtBay => MyCar != null && (InCar ? (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) : (MyCar.transform.position - BayAt).magnitude < 16);
         int Shop(int cost) => Mathf.RoundToInt(cost * (1 - Skills.Level(Save.skills[(int)Skill.Mechanic]) * 0.04f) / 10f) * 10;
 
         void OpenBay()
         {
             var items = new List<(string, string, bool, Action)>();
-            if (superOut) { Toast("The Phantom is a vault car and stays stock. Park it, then bring one of your own cars here.", true); return; }
             string far = CarAtBay ? null : "Drive your car here first";
             int paint = Shop(600), glow = Shop(450), spoiler = Shop(380);
             items.Add(("New paint", far ?? "$" + paint + "  ·  8 colors", far == null && CanBuy(Save, paint), () => PickPaint(paint)));
@@ -453,6 +452,15 @@ namespace PocketPet
         /// Respawns your car so paint starts from the factory colors.
         void RebuildCar()
         {
+            if (superOut)
+            {
+                Repaint(superCar.gameObject, SuperSpec.Kit, Shapes.Hex(SuperSpec.Paint));
+                ApplyMods(superCar);
+                superCar.Spec = MySpec();
+                Burst(superCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
+                Sfx("jingle_money", 0.5f);
+                return;
+            }
             SaveCar();
             UnblockCar();
             bool below = Save.carBelow;
