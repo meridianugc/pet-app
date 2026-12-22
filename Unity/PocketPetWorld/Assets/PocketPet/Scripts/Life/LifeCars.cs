@@ -32,7 +32,7 @@ namespace PocketPet
             var b = superOut ? SuperSpec : Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             int st = Save.carStage;
             var (top, accel, grip, brake, loud) = PerfGains();
-            return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build,
+            return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build, Drag = b.Drag, Drift = b.Drift,
                 Grip = b.Grip + st * 0.06f + grip, TopSpeed = b.TopSpeed * (1 + st * 0.08f + top), Accel = b.Accel * (1 + st * 0.12f + accel), BrakePower = b.BrakePower + brake, Loud = b.Loud + loud };
         }
 
