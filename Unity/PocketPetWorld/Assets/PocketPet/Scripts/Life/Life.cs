@@ -84,6 +84,7 @@ namespace PocketPet
             SetUpGarage();
             SetUpGunRoom();
             SetUpSuperCar();
+            RestoreOldCars();
             RefreshFleet();
             SetUpLiftRide();
             SetUpStreetSales();

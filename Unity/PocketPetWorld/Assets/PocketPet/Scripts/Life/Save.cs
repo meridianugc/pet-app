@@ -169,8 +169,9 @@ namespace PocketPet
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
         public List<OwnedCar> fleet = new List<OwnedCar>();
+        public bool carsBack;     // the cars Trenton owned before the fleet existed have been put back
         public OwnedCar phantom = new OwnedCar(), phantomStash = new OwnedCar();   // the vault Phantom's own mods; your car's while you drive it
-        public bool phantomSwapped;   // the other cars you own, waiting in your vault
+        public bool phantomSwapped;
         public bool carBelow;     // your car is parked down in the vault                            // 1 = you own the Willow Circle villa
         public int estate;                           // 0 starter lot, 1 + east lot (pool), 2 + west lot (garage, pool house)
         // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
