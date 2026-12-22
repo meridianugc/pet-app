@@ -39,8 +39,8 @@ namespace PocketPet
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Rig.Bounds = Town.CamBounds;
-            Rig.Cam.farClipPlane = 320;
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            Rig.Cam.farClipPlane = Reach.Far;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             SpawnMyCar();
             SetUpDealer();
         }
@@ -204,7 +204,7 @@ namespace PocketPet
             Hud.CloseMenu();
             Hud.SetDriving(true);
             Dash.Show(true);
-            RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 210;
+            RenderSettings.fogStartDistance = Reach.FogNearCar; RenderSettings.fogEndDistance = Reach.FogFarCar;
             Sfx("ui_open_002", 0.5f);
             if (Save.First("drive")) Toast("Hold GAS to go and BRAKE to stop. Keep holding BRAKE to back up.");
         }
@@ -241,7 +241,7 @@ namespace PocketPet
             Hud.SetDriving(false);
             Dash.Show(false);
             Dash.SetAction(null, null);
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             if (superOut) { AfterExitSuper(); Sfx("ui_close_002", 0.5f); return; }

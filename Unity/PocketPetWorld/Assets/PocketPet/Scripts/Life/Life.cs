@@ -60,6 +60,8 @@ namespace PocketPet
             Rig.Yaw = 30; Rig.Pitch = 52; Rig.Distance = 20;
             Home.SetCamera(Rig.Cam);
             Lighting.Build(transform, Rig.Cam);
+            Perf = PerfLog.Build(transform);
+            Perf.Where = () => (Abroad.Here != null ? Abroad.Here.Id : "home") + (InCar ? " driving " : Inside ? " inside " : " on foot ") + You.transform.position.ToString("0");
             You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f));
             Avatar.Player = You.transform;
             Mochi = Dog.Spawn(transform, Home, You, new Vector3(5.5f, 0, 2.6f));
@@ -107,6 +109,7 @@ namespace PocketPet
             SetUpPhoneApps();
             SetUpStrip();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
+            Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform));
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -241,33 +244,24 @@ namespace PocketPet
 
         // ---------- Day and night ----------
 
+        public PerfLog Perf { get; private set; }
+
         void DayLight()
         {
             float hour = Save.minute / 60f;
             float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.5f, hour)) * Mathf.Clamp01(Mathf.InverseLerp(20.5f, 18.5f, hour));
-            float golden = Mathf.Clamp01(1 - Mathf.Abs(hour - 18.2f) / 1.6f) + Mathf.Clamp01(1 - Mathf.Abs(hour - 7f) / 1.2f) * 0.7f;
-            var sun = Lighting.Sun;
-            if (sun != null)
-            {
-                float elevation = Mathf.Lerp(8, 58, Mathf.Sin(Mathf.Clamp01((hour - 6) / 14f) * Mathf.PI));
-                float azimuth = Mathf.Lerp(110, 260, Mathf.Clamp01((hour - 6) / 14f));
-                sun.transform.rotation = Quaternion.Euler(day > 0.01f ? elevation : 40, azimuth, 0);
-                sun.intensity = Mathf.Lerp(0.12f, 1.55f, day);
-                sun.color = Color.Lerp(Color.Lerp(Shapes.Hex("#8FA6E0"), Shapes.Hex("#FFE7C8"), day), Shapes.Hex("#FFB36B"), golden * day * 0.7f);
-                sun.shadowStrength = Mathf.Lerp(0.3f, 0.75f, day);
-            }
-            RenderSettings.ambientSkyColor = Color.Lerp(Shapes.Hex("#2A3460"), Shapes.Hex("#C9DDF2"), day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(Shapes.Hex("#2E2A48"), Shapes.Hex("#E9D9CC"), day);
-            RenderSettings.ambientGroundColor = Color.Lerp(Shapes.Hex("#1C1A24"), Shapes.Hex("#8A7A66"), day);
-            var sky = Color.Lerp(Shapes.Hex("#182040"), Color.Lerp(Shapes.Hex("#BFE3F5"), Shapes.Hex("#F6C9A0"), golden * 0.6f), day);
-            Rig.Cam.backgroundColor = sky;
-            RenderSettings.fogColor = sky;
+            bool room = Inside || Home.IsInside(Rig.Focus);
+            Sky.CityGlow = Mathf.MoveTowards(Sky.CityGlow, Rig.Focus.x < Mtn.East || Rig.Focus.z < -5000 ? 0.15f : 1, Time.unscaledDeltaTime * 0.3f);
+            Sky.Tick(hour, Save.day, Lighting.Sun, room);
+            int tier = Perf != null ? Perf.Tier : 0;
+            Lighting.SetReach(room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
+            Reach.Apply(Rig.Cam, tier);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
             foreach (var l in Home.Lamps) l.enabled = lamps > 0.05f;
             foreach (var l in Home.Lamps) l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
             foreach (var g in Home.LampGlows) g.enabled = lamps > 0.3f;
             TownLights(lamps);
-            if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.55f, 0.25f, day);
+            if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.95f, 0.35f, day);
         }
 
         // ---------- Input ----------
@@ -712,7 +706,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "detail";
 
         IEnumerator Shots()
         {
@@ -770,6 +764,7 @@ namespace PocketPet
             if (OnlyShots == "gore") { yield return GoreShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "smuggle") { yield return SmuggleShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "raid") { yield return RaidShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "detail") { yield return DetailShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hitzone") { yield return HitZoneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "prone") { yield return ProneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "highrise2") { yield return HighriseShots2((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

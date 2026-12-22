@@ -49,7 +49,7 @@ namespace PocketPet
             rig.Cam = camGo.AddComponent<Camera>();
             rig.Cam.fieldOfView = 42;
             rig.Cam.nearClipPlane = 0.3f;
-            rig.Cam.farClipPlane = 120;
+            rig.Cam.farClipPlane = Reach.Far;
             rig.Cam.clearFlags = CameraClearFlags.SolidColor;
             rig.Cam.backgroundColor = Shapes.Hex("#BFE3F5");
             camGo.AddComponent<AudioListener>();

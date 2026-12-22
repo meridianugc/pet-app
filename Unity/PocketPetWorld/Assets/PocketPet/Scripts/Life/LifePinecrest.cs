@@ -139,9 +139,9 @@ namespace PocketPet
                 }
                 else if (pineView)
                 {
-                    Rig.Cam.farClipPlane = 320;
-                    RenderSettings.fogStartDistance = InCar ? 60 : 34;
-                    RenderSettings.fogEndDistance = InCar ? 210 : 120;
+                    Rig.Cam.farClipPlane = Reach.Far;
+                    RenderSettings.fogStartDistance = InCar ? Reach.FogNearCar : Reach.FogNear;
+                    RenderSettings.fogEndDistance = InCar ? Reach.FogFarCar : Reach.FogFar;
                 }
             }
             pineView = up;

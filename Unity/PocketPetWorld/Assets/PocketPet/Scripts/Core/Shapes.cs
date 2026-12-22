@@ -47,7 +47,18 @@ namespace PocketPet
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
             if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
             cache[key] = material;
+            plain[material] = (color, smoothness);
             return material;
+        }
+
+        static readonly Dictionary<Material, (Color color, float smooth)> plain = new Dictionary<Material, (Color, float)>();
+
+        /// True for an untouched material from Mat (just a color and a shine).
+        public static bool IsPlain(Material m, out Color color, out float smooth)
+        {
+            bool yes = plain.TryGetValue(m, out var v) && (!m.HasProperty("_BaseMap") || m.GetTexture("_BaseMap") == null);
+            color = v.color; smooth = v.smooth;
+            return yes;
         }
 
         /// Ignores lighting, for glowing things like stars, the night light and highlights.
@@ -86,15 +97,15 @@ namespace PocketPet
         public static GameObject Box(Transform parent, Vector3 position, Vector3 size, Material material, string name = null, bool collider = false)
             => RoundedBox(parent, position, size, material, name, collider);
 
-        /// A box with soft, rounded edges so furniture looks like a toy, not a crate.
+        /// A box with its edges just eased, the way real furniture, curbs and trim are.
         public static GameObject RoundedBox(Transform parent, Vector3 position, Vector3 size, Material material, string name = null, bool collider = false, float radius = -1)
         {
-            if (radius < 0) radius = Mathf.Min(size.x, Mathf.Min(size.y, size.z)) * 0.18f;
+            if (radius < 0) radius = Mathf.Min(Mathf.Min(size.x, Mathf.Min(size.y, size.z)) * 0.18f, 0.03f);
             var go = new GameObject(name ?? "Box");
             go.transform.SetParent(parent, false);
             go.transform.localPosition = position;
             go.AddComponent<MeshFilter>().sharedMesh = RoundedBoxMesh(size, radius);
-            go.AddComponent<MeshRenderer>().sharedMaterial = material;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Surf.OnBox(material);
             if (collider) go.AddComponent<BoxCollider>().size = size;
             return go;
         }
@@ -107,67 +118,67 @@ namespace PocketPet
 
         static readonly Dictionary<string, Mesh> meshCache = new Dictionary<string, Mesh>();
 
-        /// Builds a rounded box by pushing the vertices of a subdivided cube out to a rounded shape.
-        public static Mesh RoundedBoxMesh(Vector3 size, float radius, int steps = 6)
+        /// Builds a box with rounded edges: flat faces with a tight curve only at the rim, so light
+        /// catches the edge and the face stays flat. Texture coordinates run at half a repeat per
+        /// meter with u along the ground, except on thin posts and legs, where u runs up them.
+        public static Mesh RoundedBoxMesh(Vector3 size, float radius)
         {
             string key = size.ToString("F3") + radius.ToString("F3");
-            if (meshCache.TryGetValue(key, out var cached)) return cached;
+            if (meshCache.TryGetValue(key, out var cached) && cached != null) return cached;
             Vector3 half = size * 0.5f;
             radius = Mathf.Min(radius, Mathf.Min(half.x, Mathf.Min(half.y, half.z)) * 0.99f);
             Vector3 inner = half - Vector3.one * radius;
-            var vertices = new List<Vector3>();
-            var normals = new List<Vector3>();
-            var triangles = new List<int>();
-            Vector3[] faceNormals = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
-            foreach (var n in faceNormals)
+            float longest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+            // Where the grid lines sit across a rim, from the outer edge in: more of them on bigger curves.
+            float[] rim = radius > 0.06f ? new[] { 1f, 0.66f, 0.41f, 0.2f, 0f } : longest > 0.25f ? new[] { 1f, 0.41f, 0f } : new[] { 1f, 0f };
+            int n = rim.Length * 2;
+            var vertices = new Vector3[6 * n * n];
+            var normals = new Vector3[vertices.Length];
+            var tangents = new Vector4[vertices.Length];
+            var uvs = new Vector2[vertices.Length];
+            var triangles = new int[6 * (n - 1) * (n - 1) * 6];
+            int vi = 0, ti = 0;
+            for (int f = 0; f < 6; f++)
             {
-                Vector3 u = Mathf.Abs(n.y) > 0.5f ? Vector3.right : Vector3.up;
-                Vector3 v = Vector3.Cross(n, u);
-                int start = vertices.Count;
-                for (int i = 0; i <= steps; i++)
-                {
-                    for (int j = 0; j <= steps; j++)
+                Vector3 face = f == 0 ? Vector3.right : f == 1 ? Vector3.left : f == 2 ? Vector3.up : f == 3 ? Vector3.down : f == 4 ? Vector3.forward : Vector3.back;
+                bool flat = f == 2 || f == 3;
+                // a runs to the right seen from outside, b up.
+                Vector3 b = flat ? Vector3.forward : Vector3.up;
+                Vector3 a = Vector3.Cross(face, b);
+                float ha = Mathf.Abs(Vector3.Dot(half, a)), hb = Mathf.Abs(Vector3.Dot(half, b)), hf = Mathf.Abs(Vector3.Dot(half, face));
+                bool turn = flat ? hb > ha * 1.5f : hb > ha * 4 && ha < 0.18f;
+                int start = vi;
+                for (int j = 0; j < n; j++)
+                    for (int i = 0; i < n; i++)
                     {
-                        float a = i / (float)steps * 2 - 1;
-                        float b = j / (float)steps * 2 - 1;
-                        Vector3 point = Vector3.Scale(n + u * a + v * b, half);
-                        Vector3 clamped = new Vector3(
-                            Mathf.Clamp(point.x, -inner.x, inner.x),
-                            Mathf.Clamp(point.y, -inner.y, inner.y),
-                            Mathf.Clamp(point.z, -inner.z, inner.z));
-                        Vector3 normal = (point - clamped);
-                        normal = normal.sqrMagnitude < 1e-8f ? n : normal.normalized;
-                        vertices.Add(clamped + normal * radius);
-                        normals.Add(normal);
+                        float x = Stop(rim, i, ha - radius, radius), y = Stop(rim, j, hb - radius, radius);
+                        Vector3 point = face * hf + a * x + b * y;
+                        var clamped = new Vector3(Mathf.Clamp(point.x, -inner.x, inner.x), Mathf.Clamp(point.y, -inner.y, inner.y), Mathf.Clamp(point.z, -inner.z, inner.z));
+                        Vector3 normal = point - clamped;
+                        normal = normal.sqrMagnitude < 1e-10f ? face : normal.normalized;
+                        vertices[vi] = clamped + normal * radius;
+                        normals[vi] = normal;
+                        uvs[vi] = turn ? new Vector2(y, -x) * 0.5f : new Vector2(x, y) * 0.5f;
+                        Vector3 along = turn ? b : a;
+                        along = (along - normal * Vector3.Dot(along, normal)).normalized;
+                        tangents[vi] = new Vector4(along.x, along.y, along.z, -1);
+                        vi++;
                     }
-                }
-                for (int i = 0; i < steps; i++)
-                {
-                    for (int j = 0; j < steps; j++)
+                for (int j = 0; j < n - 1; j++)
+                    for (int i = 0; i < n - 1; i++)
                     {
-                        int a = start + i * (steps + 1) + j;
-                        int b = a + steps + 1;
-                        triangles.Add(a); triangles.Add(a + 1); triangles.Add(b);
-                        triangles.Add(b); triangles.Add(a + 1); triangles.Add(b + 1);
+                        int p = start + j * n + i;
+                        triangles[ti++] = p; triangles[ti++] = p + n; triangles[ti++] = p + n + 1;
+                        triangles[ti++] = p; triangles[ti++] = p + n + 1; triangles[ti++] = p + 1;
                     }
-                }
             }
-            var mesh = new Mesh { name = "RoundedBox" };
-            mesh.SetVertices(vertices);
-            mesh.SetNormals(normals);
-            mesh.SetTriangles(triangles, 0);
-            // Make sure faces point outward whatever the winding produced.
-            var tris = mesh.triangles;
-            for (int t = 0; t < tris.Length; t += 3)
-            {
-                Vector3 p0 = vertices[tris[t]], p1 = vertices[tris[t + 1]], p2 = vertices[tris[t + 2]];
-                Vector3 face = Vector3.Cross(p1 - p0, p2 - p0);
-                if (Vector3.Dot(face, normals[tris[t]]) < 0) { int swap = tris[t + 1]; tris[t + 1] = tris[t + 2]; tris[t + 2] = swap; }
-            }
-            mesh.triangles = tris;
+            var mesh = new Mesh { name = "RoundedBox", vertices = vertices, normals = normals, tangents = tangents, uv = uvs, triangles = triangles };
             mesh.RecalculateBounds();
             meshCache[key] = mesh;
             return mesh;
         }
+
+        static float Stop(float[] rim, int i, float inner, float radius)
+            => i < rim.Length ? -(inner + rim[i] * radius) : inner + rim[rim.Length * 2 - 1 - i] * radius;
     }
 }
