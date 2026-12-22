@@ -337,6 +337,7 @@ namespace PocketPet
         {
             flying = true; boarded = false; skipFlight = false;
             string from = Save.abroad, to = Save.ticketTo;
+            Abroad.Crumb("takeoff " + (from == "" ? "home" : from) + " to " + (to == "" ? "home" : to));
             var land = LandOf(to);
             float hours = FlightHours(from, to);
             Hud.CloseModal();
@@ -376,7 +377,8 @@ namespace PocketPet
 
             // 2. Cruise over the clouds while the country builds (and the hours go by). The build
             // waits until you're up, so the takeoff stays smooth.
-            if (!built) StartCoroutine(BuildLand(land, () => built = true));
+            Abroad.Crumb("cruise");
+            if (!built) StartCoroutine(BuildLand(land, () => { built = true; Abroad.Crumb("built " + land.Id); }));
             var cruise = new Vector3(0, 1600, -15000);
             BuildClouds(cruise);
             clouds.gameObject.SetActive(true);
@@ -404,6 +406,7 @@ namespace PocketPet
 
             // 3. Landing: down the glide slope onto the runway at the other end.
             Abroad.Here = land;
+            Abroad.Crumb("landing");
             Abroad.UnloadAllBut(land);
             Runway(to, out var la, out var lb);
             Abroad.Stream(la, true);
@@ -451,6 +454,7 @@ namespace PocketPet
             ShowFlightUi(false, "");
             Hud.Safe.gameObject.SetActive(true);
             flying = false;
+            Abroad.Crumb(null);
             arriving = true;
             if (to == "" && renting) ReturnRental();
             var w = TerminalFor(to);
@@ -460,9 +464,22 @@ namespace PocketPet
             Save.Write();
         }
 
-        void InFlightMenu()
+        /// If the game died mid-flight last time, say where (for a screenshot to send us).
+        IEnumerator TellLastFlightCrash()
         {
-            var items = new List<(string, string, bool, Action)>
+            string path = Abroad.CrumbPath, text = null;
+            try { if (System.IO.File.Exists(path)) { var lines = System.IO.File.ReadAllLines(path); text = lines.Length > 0 ? lines[lines.Length - 1] : null; System.IO.File.Delete(path); } }
+            catch { }
+            if (string.IsNullOrEmpty(text)) yield break;
+            yield return new WaitForSecondsRealtime(4f);
+            Toast("The game closed during your last flight. Last step: " + text, true);
+        }
+
+        void InFlightMenu() => Tiles("In flight", InFlightItems(), 2);
+
+        List<(string, string, bool, Action)> InFlightItems()
+        {
+            return new List<(string, string, bool, Action)>
             {
                 ("Sleep", "Recline and nap the hours away", true, () => { Save.needs[(int)Need.Energy] = 100; Toast("You slept like a baby."); }),
                 ("Eat the meal", Save.ticketClass >= 1 ? "Three courses, real plates" : "Chicken or pasta?", true, () => { Save.needs[(int)Need.Hunger] = Mathf.Min(100, Save.needs[(int)Need.Hunger] + 60); Toast(Save.ticketClass >= 1 ? "Steak, a salad and a little cake. Fancy." : "Pasta. Not bad for 35,000 feet."); }),
@@ -470,7 +487,6 @@ namespace PocketPet
                 ("Look out the window", "Clouds all the way down", true, () => { Save.needs[(int)Need.Fun] = Mathf.Min(100, Save.needs[(int)Need.Fun] + 15); }),
                 ("Skip to landing", "We're almost there", true, () => skipFlight = true),
             };
-            Tiles("In flight", items, 2);
         }
 
         void ShowFlightUi(bool on, string text)
