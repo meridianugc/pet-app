@@ -137,11 +137,12 @@ namespace PocketPet
             if (k.Ink != null) { Destroy(k.Ink.gameObject); k.Ink = null; }
             if (k.Cut != null) { Destroy(k.Cut); k.Cut = null; }
             k.Filter.sharedMesh = k.Factory;
-            float rr = Mathf.Min(k.RimR * size, tireR * 0.87f);
+            float rr = Mathf.Min(k.RimR * size, tireR * (string.IsNullOrEmpty(ink) ? 0.87f : 0.8f));   // lettering needs a taller sidewall
+            bool resized = Mathf.Abs(rr - k.RimR) > 0.002f;
             var mats = w.GetComponent<Renderer>().sharedMaterials;
             var center = w.position;
             Vector3 outward = car.Body.right * sx, up = car.Body.up;
-            if (design != null || size > 1.001f)
+            if (design != null || resized)
             {
                 var m = Instantiate(k.Factory);
                 if (design != null)
@@ -172,11 +173,11 @@ namespace PocketPet
                 k.Cut = m;
                 k.Filter.sharedMesh = m;
             }
-            var face = center + outward * (k.Face - 0.008f + (size > 1.001f ? 0.006f : 0));
+            var face = center + outward * (k.Face - 0.008f + (resized && rr > k.RimR ? 0.006f : 0));
             if (design != null) k.Rim = Bolt("Rim_" + design, "Look rim", w, face, outward, up, rr, null);
             if (!string.IsNullOrEmpty(ink))
             {
-                float mid = (rr + tireR) / 2;
+                float mid = (rr + tireR) / 2 - tireR * 0.012f;
                 k.Ink = Bolt("Tire_" + ink, "Look tire ink", w, face + outward * 0.016f, outward, up, mid, Shapes.Mat(inkColor, 0.2f));
             }
         }
@@ -474,9 +475,9 @@ namespace PocketPet
             var rt = (RectTransform)canvas.transform;
             rt.SetParent(plate, false);
             rt.sizeDelta = new Vector2(400, 140); rt.localScale = Vector3.one * 0.001f; rt.localPosition = new Vector3(0, 0, -0.0085f);
-            var l = Ui.Label("Plate", rt, text, 96, Shapes.Hex("#16307A"), true);
+            var l = Ui.Label("Plate", rt, text, Mathf.Min(96, Mathf.RoundToInt(372 / (text.Length * 0.68f))), Shapes.Hex("#16307A"), true);
             Ui.Stretch(l.rectTransform, 14, 14, 8, 8);
-            l.resizeTextForBestFit = true; l.resizeTextMinSize = 20; l.resizeTextMaxSize = 96;
+            l.horizontalOverflow = HorizontalWrapMode.Overflow; l.verticalOverflow = VerticalWrapMode.Overflow;   // always one line
         }
     }
 
@@ -573,13 +574,13 @@ namespace PocketPet
                     if (!side) return a;
                     { float lo = H * 0.46f, w = 0.03f + 0.13f * Smooth((nose - L * 0.45f) / (L * 0.5f)); return Color.Lerp(a, b, Mathf.Max(Band(q, lo, lo + w) * In(0.45f - nose), Band(q, lo - 0.045f, lo - 0.025f) * In(0.45f - nose))); }
                 case 4: return side ? Color.Lerp(Color.Lerp(a, b, In(q - H * 0.44f)), Color.Lerp(b, Color.white, 0.5f), Band(q, H * 0.44f + 0.015f, H * 0.44f + 0.035f)) : a;
-                case 5: return side ? Roundel(a, region, nose, q, L * 0.52f, H * 0.42f, 0.24f) : Roundel(a, region, nose, q, L * 0.17f, 0, 0.27f);
+                case 5: return side ? Roundel(a, region, nose, q, L * 0.52f, H * 0.37f, 0.2f) : Roundel(a, region, nose, q, L * 0.17f, 0, 0.27f);
                 case 6:
                     if (side)
                     {
                         float mid = H * 0.36f + 0.1f * Smooth((nose - 0.3f) / (L * 0.8f)), hw = 0.1f + 0.05f * Smooth(nose / L);
                         c = Color.Lerp(c, Color.Lerp(b, Color.black, 0.65f), Band(q, mid - hw - 0.03f, mid + hw + 0.03f)); c = Color.Lerp(c, b, Band(q, mid - hw, mid + hw));
-                        return Roundel(c, region, nose, q, L * 0.5f, H * 0.42f, 0.23f);
+                        return Roundel(c, region, nose, q, L * 0.5f, H * 0.37f, 0.2f);
                     }
                     c = Color.Lerp(c, Color.Lerp(b, Color.black, 0.65f), Band(x, 0, 0.31f)); c = Color.Lerp(c, b, Band(x, 0, 0.28f));
                     return Roundel(c, region, nose, q, L * 0.16f, 0, 0.24f);

@@ -150,6 +150,7 @@ namespace PocketPet
             if (InCar) return;
             legendRoot = Hud.OpenOverlay("Legend");
             legendRoot.gameObject.AddComponent<UiGone>().Gone = LegendGone;
+            Hud.SetGameUi(true);
             Sfx("ui_maximize_003", 0.45f);
 
             var head = Hud.Card("Head", legendRoot, Hud.Glass);
@@ -258,6 +259,7 @@ namespace PocketPet
         {
             if (this == null || Rig == null) return;
             RestLegend();
+            Hud.SetGameUi(false);
             legendRoot = null; legendNow = -1; legendPaint = null;
             if (InCar) return;
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Pitch = 46; Rig.Distance = 13; Rig.Snap();
@@ -335,37 +337,29 @@ namespace PocketPet
                 yield return snap("88" + name, 1.2f);
             }
             var k = (Func<CarLook>)(() => Look0);
-            yield return Wear(17, "0-supra-wrap", () => { k().livery = 6; k().liveryColor = 3; Save.carPaint = "#57B8F2"; Save.carRim = 5; k().height = 2; k().number = "23"; });
+            Hud.SetGameUi(true);
             yield return Wear(18, "1-r34-chameleon", () => { k().finish = 9; Save.carPaint = "#3A1D5C"; Save.carRim = 2; k().letters = 4; k().height = 3; k().wheelSize = 1; });
-            yield return Wear(19, "2-rx7-sakura", () => { k().livery = 16; Save.carPaint = "#3A1D5C"; Save.carRim = 13; k().camber = 3; k().height = 3; k().spacer = 2; });
-            yield return Wear(20, "3-nsx-carbon-roof", () => { k().roof = 1; k().hood = 1; Save.carPaint = "#F3EFDD"; Save.carRim = 9; });
-            yield return Wear(25, "4-charger-flames", () => { k().livery = 7; Save.carRim = 10; k().letters = 1; Save.carParts[1] = 3; }, 145, 18);
-            yield return Wear(27, "5-camaro-lemans", () => { k().livery = 1; k().liveryColor = 0; Save.carRim = 10; k().letters = 8; Save.carParts[0] = 3; Save.carParts[4] = 3; }, 150, 26);
             yield return Wear(28, "6-demon-matte-rear", () => { k().finish = 6; Save.carParts[4] = 3; k().plate = "NO LIFT"; k().tail = 1; Save.nitrous = 2; Save.kit[4] = 2; }, 28, 12);
-            yield return Wear(38, "7-countach-galaxy", () => { k().livery = 19; Save.carRim = 14; });
-            yield return Wear(37, "8-f40-twin-turbo-rear", () => { Save.carParts[0] = 3; Save.carParts[4] = 3; k().plate = "BOOSTED"; }, 28, 26);
             yield return Wear(33, "9-gt3rs-camo-widebody", () => { k().livery = 9; k().liveryColor = 1; Save.kit[2] = 2; Save.carRim = 14; Save.carParts[10] = 3; k().wheelSize = 2; });
             yield return Wear(21, "a-s15-stance-front", () => { k().camber = 4; k().height = 3; k().spacer = 3; Save.carRim = 5; k().wheelColor = 12; k().finish = 4; Save.kit[2] = 2; k().head = 2; MyCar.SetLights(true); }, 178, 6);
-            yield return Wear(40, "b-chiron-chrome", () => { k().finish = 8; Save.carRim = 15; });
-            yield return Wear(31, "c-fordgt-tristripe", () => { k().livery = 14; Save.carPaint = "#F2F2F2"; Save.carRim = 13; });
             yield return Wear(12, "d-old-rspec-slash", () => { k().livery = 18; k().liveryColor = 3; Save.carRim = 2; k().height = 2; k().letters = 3; });
             yield return Wear(13, "e-old-mustang-wrap", () => { k().livery = 6; k().liveryColor = 2; Save.carRim = 7; Save.carParts[0] = 2; });
-            yield return Wear(23, "f-s2000-seats-wheel", () => { k().seats = 1; Save.carRim = 6; k().letters = 5; }, 120, 30);
             // Wheels close up, one design after another on one car.
             BuyCarFor(17, 0, 0, 0); Save.fleet.Clear();
             for (int w = 0; w < WheelSets.Length; w++)
             {
                 Save.carRim = w; Save.carCaliper = 1; Look0.letters = w % TireLooks.Length; ShopApplyLook();
                 MyCar.transform.SetPositionAndRotation(stage, Quaternion.Euler(0, 180, 0));
-                cam(stage + new Vector3(0.9f, 0.32f, -1.35f), 270, 4, 2.1f);
+                ShopCam(ShopView.Wheel); Rig.Snap();
                 yield return snap("89" + (char)('a' + w) + "-wheel", 0.5f);
             }
+            Hud.SetGameUi(false);
             // The shop itself, every new row.
             SaveCar(); EnterCar();
             MyCar.transform.SetPositionAndRotation(new Vector3(121.3f, 0, -25.3f), Quaternion.Euler(0, 90, 0)); MyCar.Stop();
             yield return snap("8a0-bay", 2.5f);
-            Hud.CloseModal();
-            OpenGarage();
+            if (!ShopOpen) OpenGarage();
+            yield return null;
             for (int g = 0; g < shopGroups.Length; g++)
             {
                 if (g == 2 || g == 3) continue;

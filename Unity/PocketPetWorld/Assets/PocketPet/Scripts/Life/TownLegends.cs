@@ -38,8 +38,8 @@ namespace PocketPet
             LegendsRoof = new GameObject("Legends roof").transform;
             LegendsRoof.SetParent(LegendsRoot, false);
             var holder = LegendsRoot;
-            var floor = Shapes.Mat(Shapes.Hex("#24262C"), 0.9f);
-            var tile = Shapes.Mat(Shapes.Hex("#2C2F36"), 0.93f);
+            var floor = Shapes.Mat(Shapes.Hex("#24262C"), 0.72f);
+            var tile = Shapes.Mat(Shapes.Hex("#2C2F36"), 0.76f);
             var white = Shapes.Mat(Shapes.Hex("#F1F1EE"), 0.4f);
             var black = Shapes.Mat(Shapes.Hex("#101217"), 0.6f);
             var steel = Shapes.Mat(Shapes.Hex("#8E96A3"), 0.8f);
@@ -143,8 +143,12 @@ namespace PocketPet
                 k.Box(neon, V(x, 4.36f, H.yMax - 0.32f), V(6.6f, 0.06f, 0.05f), 0, 0.5f, true, true);
                 Flush("Legends aisle " + name, false);
                 Letters(holder, V(x, 5.04f, H.yMax - 0.34f), 180, name, 1.15f, hex, 8);
-                Letters(LegendsRoof, V(x, 5.3f, H.yMin + 3.2f), 180, name, 0.85f, hex, 7);
-                Letters(LegendsRoof, V(x, 5.3f, H.yMin + 3.24f), 0, name, 0.85f, hex, 7);
+                Letters(LegendsRoof, V(x, 5.3f, H.yMin + 3.17f), 180, name, 0.85f, hex, 7);
+                Letters(LegendsRoof, V(x, 5.3f, H.yMin + 3.27f), 0, name, 0.85f, hex, 7);
+                // The board between the two faces, hung on rods.
+                k.Box(black, V(x, 5.3f, H.yMin + 3.22f), V(5.4f, 1.0f, 0.07f), 0, 0.5f, true, true);
+                foreach (int s in new[] { -1, 1 }) k.Box(steel, V(x + s * 2.4f, 6.15f, H.yMin + 3.22f), V(0.04f, 0.8f, 0.04f), 0, 0.5f, true, true);
+                Flush("Legends sign " + name, false, LegendsRoof);
             }
             for (int i = 0; i < 6; i++)
             {
