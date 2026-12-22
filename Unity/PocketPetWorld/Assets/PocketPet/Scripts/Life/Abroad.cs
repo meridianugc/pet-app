@@ -237,5 +237,47 @@ namespace PocketPet
             return best;
         }
 
+
+        /// Turns the meshes gathered so far into tiles and drops the raw vertex lists, a few
+        /// tiles a frame. Called after each big part of a country so the build never holds the
+        /// whole country twice in memory (that crashed phones on the flight out).
+        public static System.Collections.IEnumerator FlushKits(Land L, Dictionary<Vector2Int, Kit> kits, string prefix)
+        {
+            int n = 0;
+            foreach (var kv in kits)
+            {
+                var c = new Vector3((kv.Key.x + 0.5f) * TileSize, 0, (kv.Key.y + 0.5f) * TileSize);
+                var tile = L.Tile(c);
+                if (Here != L && tile.gameObject.activeSelf) tile.gameObject.SetActive(false);
+                kv.Value.Build(tile, prefix + " " + kv.Key, true, true);
+                if (++n % 6 == 0) yield return null;
+            }
+            kits.Clear();
+            yield return null;
+        }
+
+        /// Frees a country you've left: its meshes, objects and maps. It's built again (while
+        /// you fly) the next time you go. Only one country is kept in memory at a time.
+        public static void Unload(Land l)
+        {
+            if (l == null || !l.Built || l == Here) return;
+            if (l.Root != null)
+            {
+                foreach (var mf in l.Root.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.sharedMesh != null && mf.sharedMesh.name == Kit.KitMesh) UnityEngine.Object.Destroy(mf.sharedMesh);
+                UnityEngine.Object.Destroy(l.Root.gameObject);
+            }
+            l.Root = null; l.Built = false;
+            l.Tiles.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
+            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear();
+        }
+
+        /// Frees every country except keep (null = keep none).
+        public static void UnloadAllBut(Land keep)
+        {
+            bool any = false;
+            foreach (var l in Lands) if (l != keep && l.Built) { Unload(l); any = true; }
+            if (any) { Resources.UnloadUnusedAssets(); System.GC.Collect(); }
+        }
     }
 }

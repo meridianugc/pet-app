@@ -141,7 +141,7 @@ namespace PocketPet
                     Blocked = s => InCar ? "Get out of your car first" : !s.sledOwned && s.sledRentDay != s.day && !CanBuy(s, SledRentPrice) ? "Needs $" + SledRentPrice + " for the day" : null,
                     OnDone = l => l.StartSled(index),
                 });
-                t.Add(new Act { Name = "Buy a snowmobile · $12,500", Minutes = 1, Anim = "pickup", Blocked = s => s.sledOwned ? "You own one" : !CanBuy(s, SledPrice) ? "Needs $12,500" : null, OnDone = l => l.BuySled() });
+                t.Add(new Act { Name = "Buy a snowmobile · $12,500", Minutes = 1, Anim = "pickup", Blocked = s => s.sledOwned ? "You own one" : !CanBuy(s, SledPrice) ? ShortBy(s, SledPrice) : null, OnDone = l => l.BuySled() });
                 t.Add(new Act { Name = "Check it out", Minutes = 2, Anim = "idle", Line = "Look at this thing.", OnDone = l => l.Toast(spec.Full + ": tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph on snow and grips like it's on rails. $" + SledRentPrice + " for the day. Ride the Ridge Run trail for a lap time!") });
                 PlaceSledThing(index);
             }
