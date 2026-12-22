@@ -46,7 +46,7 @@ namespace PocketPet
             t.Add(new Act
             {
                 Name = "Buy " + d.Name + " · $" + d.Price.ToString("N0"), Minutes = 5, Line = "I'd like to make an offer on this place.",
-                Blocked = s => s.empire.Get(id) != null ? "It's yours" : !CanBuy(s, d.Price) ? "You need $" + d.Price.ToString("N0") : null,
+                Blocked = s => s.empire.Get(id) != null ? "It's yours" : !CanBuy(s, d.Price) ? ShortBy(s, d.Price) : null,
                 OnDone = l => l.BuyBiz(id),
             });
             t.Add(new Act { Name = "About this place", Minutes = 0, OnDone = l => l.OpenBizAbout(id) });
@@ -63,7 +63,7 @@ namespace PocketPet
         {
             var d = Ceo.Def(id);
             if (d == null || E.Get(id) != null) return;
-            if (!CanBuy(Save, d.Price)) { Toast("You need $" + d.Price.ToString("N0") + ".", true); return; }
+            if (!CanBuy(Save, d.Price)) { Toast(ShortBy(Save, d.Price), true); return; }
             PayBusiness(d.Price, d.Name);
             var b = new BizState { id = id, bought = Save.day, visit = Save.day, week = Save.day };
             b.prices = new int[d.Items.Length];
