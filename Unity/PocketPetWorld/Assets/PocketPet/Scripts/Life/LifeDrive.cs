@@ -283,6 +283,8 @@ namespace PocketPet
         void DriveTick()
         {
             if (liftBusy) { MyCar.Throttle = MyCar.Brake = MyCar.Steer = 0; return; }
+            // Out in an F1 car: yours stays parked in the paddock.
+            if (GpOn) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = 1; MyCar.Handbrake = MyCar.Nitro = false; MyCar.Running = false; Rig.IgnoreFinger = Dash.Wheel.Finger; You.transform.position = MyCar.transform.position; return; }
             float g = Dash.Gas, b = Dash.Brake;
             if (StripOn) { }
             else if (!reverseGear)
@@ -325,6 +327,7 @@ namespace PocketPet
             else if (!testing && (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Customize your " + MyCar.Spec.Name, OpenBay);
             else if (Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
             else if (StripAction(out var stripText, out var stripAct)) Dash.SetAction(stripText, stripAct);
+            else if (CircuitAction(out var gpText, out var gpAct)) Dash.SetAction(gpText, gpAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
