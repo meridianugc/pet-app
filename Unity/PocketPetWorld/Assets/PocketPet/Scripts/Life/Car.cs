@@ -640,6 +640,7 @@ namespace PocketPet
             var front = p + dir.normalized * Length * 0.45f;
             if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z))) return Abroad.CarBlocked(new Vector2(front.x, front.z), Spec.Boat) || HitsCar(front);
             if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
+            if (ParkingGarage.Wall(transform.position, front, true)) return true;
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
@@ -670,6 +671,7 @@ namespace PocketPet
             var front = p + go * Mathf.Sign(Speed) * Mathf.Lerp(Length * 0.45f, Mathf.Max(Width, Length * 0.3f) * 0.5f, Mathf.Clamp01(Mathf.Abs(Slip) / 60f));
             if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z))) return Abroad.CarBlocked(new Vector2(front.x, front.z), Spec.Boat) || HitsCar(front);
             if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
+            if (ParkingGarage.Wall(transform.position, front, true)) return true;
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
