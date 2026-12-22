@@ -166,25 +166,31 @@ namespace PocketPet
 
         void OpenStash()
         {
-            var card = Hud.OpenModal("Stash", new Vector2(560, 850), out var body);
+            var card = Hud.OpenModal("Stash", new Vector2(560, 812), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             float y = 0;
             for (int g = 0; g < Goods.Length; g++)
             {
                 var (name, buy, sell, color) = Goods[g];
                 bool locked = GoodLocked(g);
-                var row = Ui.Panel("Row", body, new Color(1, 1, 1, locked ? 0.03f : 0.07f), false, 2.2f);
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 46));
-                var sw = Ui.Panel("Color", row.transform, Shapes.Hex(color), false, 2f);
-                Ui.Place(sw.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(32, 32));
-                var n = Ui.Label("Name", row.transform, name, 22, locked ? Hud.Muted : Color.white, true, TextAnchor.MiddleLeft);
-                Ui.Place(n.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(66, 0), new Vector2(160, 40));
-                var info = Ui.Label("Info", row.transform, locked ? LockWhy(g) : "sells ~$" + sell, 17, Hud.Muted, false, TextAnchor.MiddleLeft);
-                Ui.Place(info.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(214, 0), new Vector2(180, 40));
-                var count = Ui.Label("Count", row.transform, locked ? "-" : Save.dealStock[g].ToString(), 30, Save.dealStock[g] > 0 ? Hud.Gold : Hud.Muted, true, TextAnchor.MiddleRight);
-                Ui.Place(count.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(80, 40));
-                y -= 52;
+                const float cw = 158, ch = 134;
+                var shelf = Ui.Panel("Shelf", body, locked ? new Color(1, 1, 1, 0.04f) : new Color(Shapes.Hex(color).r, Shapes.Hex(color).g, Shapes.Hex(color).b, 0.34f), false, 1.8f);
+                Ui.Place(shelf.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(g % 3 * (cw + 9), -(g / 3) * (ch + 9)), new Vector2(cw, ch));
+                Hud.Art(shelf.transform, ActIcons.Card(name, "stash"), new Vector2(0, 18), 84).color = new Color(1, 1, 1, locked ? 0.25f : Save.dealStock[g] > 0 ? 1 : 0.55f);
+                var n = Ui.Label("Name", shelf.transform, name, 18, locked ? Hud.Muted : Color.white, true);
+                Ui.Place(n.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(cw, 24));
+                var info = Ui.Label("Info", shelf.transform, "$" + sell.ToString("N0"), 16, Hud.Gold, true);
+                Ui.Place(info.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(cw, 22));
+                if (locked) Hud.Art(shelf.transform, ActIcons.Art("locked"), new Vector2(0, 18), 50);
+                else
+                {
+                    var chip = Ui.Panel("Count", shelf.transform, Save.dealStock[g] > 0 ? Hud.Gold : new Color(0, 0, 0, 0.35f), false, 2.4f);
+                    Ui.Place(chip.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-6, -6), new Vector2(Save.dealStock[g] > 999 ? 72 : 52, 32));
+                    var count = Ui.Label("N", chip.transform, Save.dealStock[g].ToString("N0"), 20, Save.dealStock[g] > 0 ? Hud.Ink : Hud.Muted, true);
+                    Ui.Stretch(count.rectTransform);
+                }
             }
+            y = -(Goods.Length + 2) / 3 * 143;
             y -= 6;
             string heatLine = "Heat " + Mathf.RoundToInt(Save.heat) + "/100   Bust risk " + Mathf.RoundToInt(BustRisk() * 100) + "%   Home heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
             var heat = Ui.Label("Heat", body, heatLine, 19, Save.heat >= 60 || Save.homeHeat >= 60 ? Hud.Coral : Color.white, true, TextAnchor.UpperLeft);

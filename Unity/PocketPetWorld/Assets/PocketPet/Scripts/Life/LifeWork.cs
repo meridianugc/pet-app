@@ -177,20 +177,17 @@ namespace PocketPet
         {
             if (decisionSpeed < 0) decisionSpeed = Speed;
             SetSpeed(0);
-            var card = Hud.OpenModal(c.Title, new Vector2(1000, 150 + 80 + c.Options.Length * 92), out var body, false);
-            card.parent.GetComponent<Button>()?.onClick.RemoveAllListeners();
-            foreach (var btn in card.GetComponentsInChildren<Button>()) if (btn.transform != card) btn.gameObject.SetActive(false);
-            var text = Ui.Label("Text", body, c.Text, 27, Hud.Ink, false, TextAnchor.UpperLeft);
-            Ui.Place(text.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(930, 76));
             var order = new List<int>();
             for (int i = 0; i < c.Options.Length; i++) order.Add(i);
             if (shuffle) for (int i = order.Count - 1; i > 0; i--) { int j = UnityEngine.Random.Range(0, i + 1); (order[i], order[j]) = (order[j], order[i]); }
+            var items = new List<RadialDial.Item>();
+            string[] plain = { "speech-balloon", "thinking-face", "light-bulb", "eyes" };
             for (int k = 0; k < order.Count; k++)
             {
                 var (option, score) = c.Options[order[k]];
-                var b = Hud.Pill(body, option, new Color(0.92f, 0.94f, 0.98f, 1), Hud.Ink, 25, () => { Hud.CloseModal(); ResumeAfterDecision(); done(score); });
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -92 - k * 90), new Vector2(930, 76));
+                items.Add(new RadialDial.Item { Label = option, Icon = ActIcons.Name(option) ?? plain[k % plain.Length], Pick = () => { ResumeAfterDecision(); done(score); } });
             }
+            Hud.OpenDial(c.Title, items, new RadialDial.Options { Text = c.Text, MustPick = true });
         }
 
         // ---------- Getting to work ----------
@@ -459,21 +456,19 @@ namespace PocketPet
                 float w = (1232 - 16 * (shown - 1)) / (float)shown, h = small ? 220 : 470;
                 var card = Hud.Card(c.Name, body, new Color(1, 1, 1, 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + 16), y), new Vector2(w, h));
-                var band = Ui.Panel("Band", card.transform, Shapes.Hex(c.Color), false, 1.6f);
-                Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(w - 28, small ? 60 : 110));
-                var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-                ic.transform.SetParent(band.transform, false);
-                ic.sprite = Icons.Get(c.Icon); ic.raycastTarget = false;
-                Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (small ? 40 : 64));
-                float ty = small ? -86 : -138;
+                float tall = small ? 74 : 176;
+                Hud.ArtBand(card.transform, new Vector2(14, -14), new Vector2(w - 28, tall), Shapes.Hex(c.Color), ActIcons.Card(c.Name, c.Icon), small ? 66 : 144);
+                float ty = small ? -94 : -200;
                 var name = Ui.Label("Name", card.transform, c.Name, 28, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty), new Vector2(w - 30, 36));
                 var place = Ui.Label("Place", card.transform, c.Place, 17, Hud.Gold, true, TextAnchor.UpperLeft);
-                Ui.Place(place.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 38), new Vector2(w - 30, 48));
+                Ui.Place(place.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 36), new Vector2(w - 30, small ? 26 : 46));
+                Hud.Fit(place, 11); Hud.Fit(name, 16);
                 if (!small)
                 {
                     var blurb = Ui.Label("Blurb", card.transform, c.Blurb + "\n\nStarts at $" + c.Pay[0] + " an hour.", 19, Hud.Muted, false, TextAnchor.UpperLeft);
-                    Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 96), new Vector2(w - 32, 170));
+                    Ui.Place(blurb.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, ty - 88), new Vector2(w - 32, 96));
+                    Hud.Fit(blurb, 12);
                 }
                 var career = c;
                 bool needsLicense = c.Id == "pharmacy" && !Save.license;
