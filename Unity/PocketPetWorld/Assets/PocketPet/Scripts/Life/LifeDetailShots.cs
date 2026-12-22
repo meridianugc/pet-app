@@ -48,7 +48,7 @@ namespace PocketPet
             yield return Shot("903-main-into-sun");
             At(22);
             yield return Shot("904-main-night", 7f);
-            Hold(new Vector3(-20, 1.6f, -58), new Vector3(-20, 14, 40));
+            Hold(new Vector3(-45, 1.6f, -62), new Vector3(30, 26, -62), 70);
             yield return Shot("905-night-sky");
             At(11);
             // Up close: road, curb, sidewalk, wall.
@@ -70,7 +70,7 @@ namespace PocketPet
             yield return Shot("911-car-lot");
             // Water.
             Hold(new Vector3(PocketPet.Town.PierX - 34, 2f, -716), new Vector3(PocketPet.Town.PierX, 1, -800));
-            yield return Shot("912-beach");
+            yield return Shot("912-beach", 5f);
             Hold(new Vector3(-80, 1.8f, -47), new Vector3(-80, 0, -66));
             yield return Shot("913-pond");
             At(18.4f);

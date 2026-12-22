@@ -82,7 +82,7 @@ namespace PocketPet
         void Waves()
         {
             var g = new GameObject("Waves").transform; g.SetParent(root, false);
-            var swellM = Shapes.Mat(Shapes.Hex("#4FA9D6"), 0.9f);
+            var swellM = Surf.Water("#1D7C98", 0f, 1.2f);
             var foamM = Shapes.Mat(new Color(1, 1, 1, 0.85f), 0.35f);
             // Each wave runs in two pieces, either side of Sunset Pier.
             foreach (var (x0, x1) in new[] { (CliffEast - 60, PierX - PierHalf - 0.4f), (PierX + PierHalf + 0.4f, HarborWest - 1) })

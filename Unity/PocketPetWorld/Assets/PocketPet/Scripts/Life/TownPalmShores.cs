@@ -96,10 +96,6 @@ namespace PocketPet
             Look.Ground(root, sea, OceanY, water, "Ocean");
             Look.Ground(root, sea, OceanY - 3, deep, "Sea bed");
             Map.Add((Rect.MinMaxRect(World.xMin, World.yMin, World.xMax, SandEdge), MapWater, 4));
-            // Foam where the waves break.
-            var foam = Shapes.Mat(new Color(1, 1, 1, 0.75f), 0.3f);
-            Shapes.Box(root, V((CliffEast + RiverW) / 2, OceanY + 0.03f, SandEdge - 3), V(RiverW - CliffEast, 0.02f, 1.4f), foam, "Surf foam");
-            Shapes.Box(root, V((CliffEast + RiverW) / 2, OceanY + 0.03f, SandEdge - 11), V(RiverW - CliffEast, 0.02f, 0.6f), foam, "Surf foam");
             // You can't walk or drive into the sea (the pier and the docks are the way out).
             // Main Beach is open for swimming out to the buoy line (Town.SwimOut); cars stay out.
             // The end of Sunset Pier is open to walk around (rides, fishing).
