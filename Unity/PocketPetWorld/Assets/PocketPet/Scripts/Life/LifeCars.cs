@@ -198,7 +198,7 @@ namespace PocketPet
             // The car itself, what Rory wants for it, and three ways to answer.
             var show = Hud.Card("Car", body, new Color(1, 1, 1, 0.1f));
             Ui.Place(show.rectTransform, TopLeft, TopLeft, Vector2.zero, new Vector2(400, 220));
-            Photo.Into(show.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(388, 208), "deal" + index, Shapes.Hex("#2B3350"), r => CarForPhoto(r, new OwnedCar { model = index }));
+            Photo.Into(show.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(388, 208), "deal" + index + (IsLegend(index) ? legendWant : ""), Shapes.Hex("#2B3350"), r => CarForPhoto(r, new OwnedCar { model = index, paint = IsLegend(index) && legendWant != null ? legendWant : "" }));
             PicStat(body, new Vector2(412, 0), new Vector2(160, 168), "automobile", "$" + Sticker(index).ToString("N0"), "Sticker price");
             PicStat(body, new Vector2(584, 0), new Vector2(160, 168), "handshake", Discount(index) > 0 ? "-$" + Discount(index).ToString("N0") : "$0", "Haggled off", Discount(index) > 0 ? Hud.Mint : (Color?)null);
             PicStat(body, new Vector2(756, 0), new Vector2(160, 168), "money-bag", "$" + total.ToString("N0"), TradeIn() > 0 ? "You pay, trade-in off" : "You pay", Hud.Gold);
@@ -250,8 +250,8 @@ namespace PocketPet
             Save.carFuel = 100;
             Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0; Save.carLook = new CarLook();
             Save.carX = LotExit(index).x; Save.carZ = LotExit(index).z; Save.carYaw = LotYaw(index);
-            if (IsLegend(index) && !string.IsNullOrEmpty(legendPaint)) Save.carPaint = legendPaint;   // the color you left it in
-            legendPaint = null;
+            if (IsLegend(index) && !string.IsNullOrEmpty(legendWant)) Save.carPaint = legendWant;   // the color you left it in
+            legendWant = null;
             Save.parkedOnStreetAt = -1;
             Save.loanWeekly = weekly; Save.loanLeft = owed;
             haggleCar = -1;
