@@ -265,9 +265,10 @@ namespace PocketPet
             float y = me.y;
             var start = Flat(me);
             Vector3 last = start;
-            for (int i = 0; i < routeRaw.Count; i++)
+            var lane = InLane(start, routeRaw);
+            for (int i = 0; i < lane.Count; i++)
             {
-                var b = routeRaw[i];
+                var b = lane[i];
                 float len = (b - last).magnitude;
                 int steps = Mathf.Max(1, Mathf.CeilToInt(len / 3f));
                 for (int k = 1; k <= steps; k++)
@@ -280,6 +281,63 @@ namespace PocketPet
             }
             routeLine.positionCount = routePts.Count;
             routeLine.SetPositions(routePts.ToArray());
+        }
+
+        /// The route's corners run down the middle of each road (that is where the graph is). The
+        /// line you follow belongs in your lane: the right-hand side for the way you're going, out
+        /// in the travel lanes on a highway rather than on top of the center barrier.
+        List<Vector3> InLane(Vector3 start, List<Vector3> raw)
+        {
+            var pts = new List<Vector3> { start };
+            foreach (var q in raw) if ((q - pts[pts.Count - 1]).sqrMagnitude > 0.25f) pts.Add(q);
+            if (pts.Count < 2) return pts;
+            int n = pts.Count;
+            var dir = new Vector3[n - 1]; var off = new float[n - 1];
+            for (int i = 0; i + 1 < n; i++)
+            {
+                var d = pts[i + 1] - pts[i]; d.y = 0;
+                dir[i] = d.sqrMagnitude > 1e-4f ? d.normalized : Vector3.forward;
+                off[i] = d.magnitude > 2 ? LaneOffset(pts[i], pts[i + 1]) : 0;
+            }
+            // From where you are across to the middle of the road isn't a leg to drive in a lane.
+            if (n > 2 && Mathf.Abs(Vector3.Dot(dir[0], dir[1])) < 0.2f && (pts[1] - pts[0]).magnitude < 14) off[0] = 0;
+            // The last hop off the road to the place itself, likewise.
+            if (n > 2 && Mathf.Abs(Vector3.Dot(dir[n - 2], dir[n - 3])) < 0.2f && (pts[n - 1] - pts[n - 2]).magnitude < 14) off[n - 2] = 0;
+            var outp = new List<Vector3>();
+            for (int i = 1; i < n; i++)
+            {
+                var p = pts[i];
+                int a = i - 1, b = i;   // segments in and out of this corner
+                if (b >= n - 1) { outp.Add(p + Right(dir[a]) * off[a]); break; }
+                float dot = Vector3.Dot(dir[a], dir[b]);
+                if (off[a] == 0 && off[b] == 0) outp.Add(p);
+                else if (Mathf.Abs(dot) < 0.2f) outp.Add(p + Right(dir[a]) * off[a] + Right(dir[b]) * off[b]);
+                else if (dot > 0.99f && Mathf.Abs(off[a] - off[b]) < 0.05f) outp.Add(p + Right(dir[a]) * off[a]);
+                else { outp.Add(p + Right(dir[a]) * off[a]); outp.Add(p + Right(dir[b]) * off[b]); }
+            }
+            // A first leg that only crosses over to the lane would run backwards: start in the lane instead.
+            if (outp.Count > 1 && off.Length > 1 && off[0] == 0 && Vector3.Dot(outp[0] - start, outp[1] - outp[0]) < 0) outp.RemoveAt(0);
+            return outp;
+        }
+
+        static Vector3 Right(Vector3 d) => new Vector3(d.z, 0, -d.x);
+
+        /// How far right of a road's middle its lane runs, for a straight leg from a to b (0 = not along a road).
+        float LaneOffset(Vector3 a, Vector3 b)
+        {
+            bool horiz = Mathf.Abs(b.z - a.z) < 0.3f, vert = Mathf.Abs(b.x - a.x) < 0.3f;
+            if (horiz == vert) return 0;
+            var mid = (a + b) / 2;
+            foreach (var r in Town.Roads)
+            {
+                if (r.Horizontal != horiz) continue;
+                float s = horiz ? mid.x : mid.z, lat = horiz ? mid.z - r.At : mid.x - r.At;
+                if (Mathf.Abs(lat) > 1 || s < r.From - 1 || s > r.To + 1) continue;
+                if (r.Wide) return r.Width * 0.3f;
+                if (r.Highway) return r.Width * 0.3f;
+                return PocketPet.Town.Lane;
+            }
+            return 0;
         }
 
         static Vector3 Lift(Vector3 p, float ground) { p.y = ground + 0.08f; return p; }

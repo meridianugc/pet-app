@@ -64,7 +64,7 @@ namespace PocketPet
                         if (f1 - f0 < 0.5f) continue;
                         var c = r.Horizontal ? V((f0 + f1) / 2, 0.4f, r.At) : V(r.At, 0.4f, (f0 + f1) / 2);
                         Shapes.Box(root, c, r.Horizontal ? V(f1 - f0, 0.8f, 0.5f) : V(0.5f, 0.8f, f1 - f0), Jersey, "Divider");
-                        Solids.Add(r.Horizontal ? new Rect(f0, r.At - 0.3f, f1 - f0, 0.6f) : new Rect(r.At - 0.3f, f0, 0.6f, f1 - f0));
+                        AddGroundMedian(r, f0, f1, 0.25f, r.Horizontal ? new Rect(f0, r.At - 0.3f, f1 - f0, 0.6f) : new Rect(r.At - 0.3f, f0, 0.6f, f1 - f0));
                     }
                     // White lane lines either side of the divider (on an overpass they follow the deck).
                     for (float s = s0; s < s1 - 3; s += 9)

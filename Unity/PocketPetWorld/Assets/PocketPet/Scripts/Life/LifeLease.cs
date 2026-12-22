@@ -353,26 +353,34 @@ namespace PocketPet
         void OpenTrading()
         {
             if (R.tradesDay != Save.day) { R.tradesDay = Save.day; R.trades = 0; }
-            Hud.OpenModal("Summit Trading · your terminal", new Vector2(1200, 620), out var body);
             bool tip = R.tipDay == Save.day && R.tipCo >= 0;
-            string info = tip
-                ? "INSIDE TIP: " + Companies[R.tipCo].name + " is about to go " + (R.tipUp ? "UP" : "DOWN") + ". Trading on it is a near-sure thing, and very illegal."
-                : "No tips today. Tap the tenants' network on 21, plant bugs, or steal their mail to get some.";
-            var t = Ui.Label("Text", body, info + "\nTrades left today: " + (3 - R.trades) + "  ·  Business skill makes your picks better.", 20, tip ? Hud.Gold : Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1130, 90));
+            int left = 3 - R.trades;
+            string info = (tip
+                ? "INSIDE TIP: " + Companies[R.tipCo].name + " is about to go " + (R.tipUp ? "UP" : "DOWN") + ". Trading it is a near-sure win, and very illegal."
+                : "No inside tip today. Tap the tenants' network on 21, plant bugs or steal their mail to get one.")
+                + "\n\nTrades left today: " + left + " of 3\nBusiness skill makes your market picks better.";
+            var items = new List<RadialDial.Item>();
             int[] stakes = { 1000, 5000, 25000, 100000 };
-            for (int i = 0; i < stakes.Length; i++)
+            foreach (var st in stakes)
             {
-                int stake = stakes[i];
-                bool ok = R.trades < 3 && CanBuy(Save, stake);
-                var b = Hud.Pill(body, "Market trade · $" + stake.ToString("N0"), ok ? new Color(1, 1, 1, 0.14f) : new Color(1, 1, 1, 0.05f), ok ? Color.white : Hud.Muted, 20, () => { if (ok) Trade(stake, false); });
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((i % 2) * 565, -110 - (i / 2) * 74), new Vector2(555, 62));
-                if (tip)
+                int stake = st;
+                string why = left <= 0 ? "That's 3 trades today. The market's closed to you until tomorrow." : !CanBuy(Save, stake) ? "You need $" + stake.ToString("N0") + "." : null;
+                float edge = SkillLevel(Skill.Business) * 0.6f;
+                items.Add(new RadialDial.Item
                 {
-                    var bt = Hud.Pill(body, "Trade the tip · $" + stake.ToString("N0"), ok ? Hud.Gold : new Color(1, 1, 1, 0.05f), ok ? Hud.Ink : Hud.Muted, 20, () => { if (ok) Trade(stake, true); });
-                    Ui.Place((RectTransform)bt.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((i % 2) * 565, -270 - (i / 2) * 74), new Vector2(555, 62));
-                }
+                    Label = "Market trade", Tag = "$" + stake.ToString("N0"), Icon = "chart-increasing",
+                    Sub = why ?? "Put $" + stake.ToString("N0") + " in the market. Usually -9% to +11%" + (edge > 0 ? ", plus " + edge.ToString("0.#") + "% from your Business skill." : "."),
+                    Enabled = why == null, Pick = () => Trade(stake, false),
+                });
+                if (tip)
+                    items.Add(new RadialDial.Item
+                    {
+                        Label = "Trade the tip", Tag = "$" + stake.ToString("N0"), Icon = "detective", Tint = Hud.Gold,
+                        Sub = why ?? "Bet $" + stake.ToString("N0") + " on " + Companies[R.tipCo].name + ". +18% to +42%, heat +6, and the SEC might notice.",
+                        Enabled = why == null, Pick = () => Trade(stake, true),
+                    });
             }
+            Hud.OpenDial("Summit Trading · your desk", items, new RadialDial.Options { Icon = "bar-chart", Text = info, Confirm = true });
         }
 
         void Trade(int stake, bool inside)
