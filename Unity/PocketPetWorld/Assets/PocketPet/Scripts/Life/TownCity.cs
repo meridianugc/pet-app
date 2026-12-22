@@ -135,6 +135,7 @@ namespace PocketPet
 
         void Block(Rect inner, int k, int col, int row)
         {
+            if (col == 3 && row == 4) { AddGarage(2, "Maple City Garage", inner, new Vector2(inner.center.x - ParkingGarage.W / 2, inner.yMin + 1), 4, "#1FA37A"); return; }
             var near = new GameObject("City block " + k);
             near.transform.SetParent(root, false);
             var far = new GameObject("City block far " + k);

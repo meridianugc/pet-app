@@ -9,7 +9,7 @@ namespace PocketPet
     /// drive-report.txt, plus a few pictures of the chase camera.
     public partial class Life
     {
-        IEnumerator DriveShots(System.Func<string, float, IEnumerator> snap, string folder)
+        IEnumerator HandlingShots(System.Func<string, float, IEnumerator> snap, string folder)
         {
             var log = new StringBuilder();
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "drive-report.txt"), log.ToString()); }
@@ -110,6 +110,8 @@ namespace PocketPet
             Destroy(block.gameObject);
             // The drag strip has to run the same times as before.
             yield return StripShots(snap, folder);
+            // And the drift park has to score about the same.
+            yield return SlideShots(snap, folder);
         }
     }
 }

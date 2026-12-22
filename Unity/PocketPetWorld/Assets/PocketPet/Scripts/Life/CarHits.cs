@@ -46,7 +46,7 @@ namespace PocketPet
             foreach (var o in All)
             {
                 // Cars switched off (garages, the vault) and cars on a deck above or below don't count.
-                if (o == this || o == null || !o.isActiveAndEnabled) continue;
+                if (o == this || o == null || !o.isActiveAndEnabled || o.Ghost) continue;
                 var d = o.transform.position - p;
                 if (Mathf.Abs(d.y) > 2.2f) continue;
                 d.y = 0;
@@ -168,6 +168,7 @@ namespace PocketPet
             if (Town.I == null) return Spec.Boat;
             if (Spec.Boat) return !Town.I.BoatWater(front);
             var at = transform.position;
+            if (ParkingGarage.Wall(at, front, true)) return true;
             if (Town.I.DeckWall(at, front)) return true;
             if (!Town.I.UpOnDeck(at)) return false;
             // Up on a deck the front corners stop at the rail too.

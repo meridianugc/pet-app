@@ -1,0 +1,32 @@
+cars out: 24 in 0.0 s
+Toyota Supra RZ: 2.02 x 4.76, wheels 4, plate True, mid False
+Nissan Skyline GT-R R34: 2.06 x 4.92, wheels 4, plate True, mid False
+Mazda RX-7 FD: 1.93 x 4.52, wheels 4, plate True, mid False
+Honda NSX: 2.02 x 4.68, wheels 4, plate True, mid True
+Nissan Silvia S15: 1.96 x 4.72, wheels 4, plate True, mid False
+Mitsubishi Lancer Evolution IX: 2.02 x 4.76, wheels 4, plate True, mid False
+Honda S2000: 1.85 x 4.36, wheels 4, plate True, mid False
+Toyota Sprinter Trueno AE86: 2.01 x 4.53, wheels 4, plate True, mid False
+Dodge Charger R/T 1969: 2.06 x 5.62, wheels 4, plate False, mid False
+Shelby GT500 1967: 2.02 x 5.04, wheels 4, plate False, mid False
+Chevrolet Camaro Z/28 1969: 2.05 x 5.07, wheels 4, plate False, mid False
+Dodge Challenger SRT Demon 170: 2.18 x 5.31, wheels 4, plate True, mid False
+Dodge Viper GTS: 2.09 x 4.71, wheels 4, plate True, mid False
+Chevrolet Corvette Z06: 2.13 x 4.95, wheels 4, plate True, mid True
+Ford GT: 2.08 x 4.95, wheels 4, plate False, mid True
+Shelby Cobra 427: 1.94 x 4.12, wheels 4, plate True, mid False
+Porsche 911 GT3 RS: 2.06 x 4.87, wheels 4, plate True, mid True
+BMW M3 GTR: 2.04 x 4.83, wheels 4, plate True, mid False
+Mercedes-Benz 300 SL Gullwing: 1.90 x 4.84, wheels 4, plate True, mid False
+Audi Sport quattro S1: 2.11 x 4.56, wheels 4, plate False, mid False
+Ferrari F40: 2.17 x 4.68, wheels 4, plate True, mid True
+Lamborghini Countach LP5000 QV: 2.15 x 4.54, wheels 4, plate True, mid True
+Lamborghini Aventador SVJ: 2.22 x 5.31, wheels 4, plate True, mid True
+Bugatti Chiron: 2.16 x 4.86, wheels 4, plate False, mid True
+test drive in Ferrari F40 at (-181.00, 0.00, 421.00)
+back: testing False, car Brook Wagon
+Exception: NullReferenceException: Object reference not set to an instance of an object.
+PocketPet.Life.get_CurSlot () (at <00000000000000000000000000000000>:0)
+PocketPet.Life+<CustomShots>d__1731.MoveNext () (at <00000000000000000000000000000000>:0)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <00000000000000000000000000000000>:0)
+

@@ -259,6 +259,8 @@ namespace PocketPet
         public static float GroundY(float x, float z, float fromY)
         {
             if (z < -5000) return Abroad.H(x, z);
+            var garage = ParkingGarage.At(x, z);
+            if (garage != null) return garage.GroundY(x, z, fromY);
             float g = x < Mtn.East ? Mtn.H(x, z) : Dunes.H(x, z);
             if (I != null && I.Spans.Count > 0) g = Mathf.Max(g, I.DeckY(x, z, fromY));
             return g;
