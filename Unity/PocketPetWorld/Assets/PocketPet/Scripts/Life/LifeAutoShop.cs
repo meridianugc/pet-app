@@ -23,6 +23,10 @@ namespace PocketPet
                 case "bl-720s": return "mclaren";
                 case "bl-v8": case "bl-v8gt": return "muscle";
                 case "bl-comet": case "bl-sprint": case "bl-spyder": case "bl-luxe": case "bl-phantom": case "race": return "euro";
+                case "bl-r34": return "jdm";
+                case "bl-supra": case "bl-rx7": case "bl-nsx": case "bl-s15": case "bl-evo9": case "bl-s2000": case "bl-ae86": return "tuner";
+                case "bl-charger": case "bl-gt500": case "bl-camaro69": case "bl-demon": case "bl-viper": case "bl-c8": case "bl-fordgt": case "bl-cobra": return "muscle";
+                case "bl-gt3rs": case "bl-m3": case "bl-300sl": case "bl-quattro": case "bl-f40": case "bl-countach": case "bl-svj": case "bl-chiron": return "euro";
                 case "bl-hauler": case "bl-trail": case "bl-suv": return "truck";
                 default: return "generic";
             }
@@ -85,6 +89,19 @@ namespace PocketPet
                 new[] { "Yokohama Advan Neova", "Yokohama Advan A052", "Hoosier R7" },
                 new[] { "Endless pads", "Brembo F40 kit", "AP Racing 6-pot" },
                 new[] { "Nismo carbon hood", "Bride Zeta + carbon trunk", "Top Secret full carbon" } } },
+            { "tuner", new[] {
+                new[] { "Garrett G25 single turbo", "GReddy twin-turbo kit", "BorgWarner EFR twins" },
+                new[] { "Rotrex C30 supercharger", "HKS GT supercharger", "Kraftwerks Rotrex C38" },
+                new[] { "Skunk2 cams", "Tomei Poncam", "Kelford race cams" },
+                new[] { "Injen intake", "GReddy Airinx", "Spoon carbon airbox" },
+                new[] { "GReddy Supreme SP", "HKS Hi-Power", "Tomei Expreme Ti" },
+                new[] { "CP forged pistons", "Manley rods + CP pistons", "HKS built bottom end" },
+                new[] { "Hondata / EcuTek tune", "Apexi Power FC", "Haltech Elite pro tune" },
+                new[] { "Short-throw shifter", "OS Giken twin-plate", "Quaife sequential" },
+                new[] { "Tein springs", "HKS Hipermax coilovers", "Ohlins DFV" },
+                new[] { "Yokohama Advan Neova", "Yokohama Advan A052", "Toyo Proxes R888R" },
+                new[] { "Project Mu pads", "Spoon calipers", "AP Racing 6-pot" },
+                new[] { "Seibon carbon hood", "Bride seats + carbon trunk", "Varis full carbon" } } },
             { "mclaren", new[] {
                 new[] { "Pure Turbos Stage 1", "Pure Turbos Stage 2 twins", "Pure Turbos Stage 2+ hybrids" },
                 new[] { "Novitec power kit", "Novitec Stage 2 power kit", "Novitec N-Largo power kit" },
@@ -168,6 +185,7 @@ namespace PocketPet
             { "subaru", new[] { "STI", "Cobb", "Rocket Bunny", "Seibon", "Voltex", "Invidia", "Morimoto", "STI" } },
             { "nissan", new[] { "Nismo", "Stillen", "Rocket Bunny", "Seibon", "Voltex", "Invidia", "Morimoto", "Nismo" } },
             { "jdm", new[] { "Nismo", "Top Secret", "Liberty Walk", "Seibon", "Voltex", "HKS", "Morimoto", "Top Secret" } },
+            { "tuner", new[] { "GReddy", "Varis", "Rocket Bunny", "Seibon", "Voltex", "HKS", "Morimoto", "C-West" } },
             { "mclaren", new[] { "Novitec", "Vorsteiner", "Novitec N-Largo", "Vorsteiner", "1016 Industries", "Akrapovič", "Novitec", "Vorsteiner" } },
             { "muscle", new[] { "APR", "Anderson Composites", "Rocket Bunny", "Anderson Composites", "APR", "Flowmaster", "Morimoto", "APR" } },
             { "euro", new[] { "Vorsteiner", "Novitec", "Liberty Walk", "Vorsteiner", "APR", "Akrapovič", "Morimoto", "Vorsteiner" } },
@@ -210,6 +228,14 @@ namespace PocketPet
             ("Enkei RPF1 · silver", "#B5B9BF", 1800),
             ("Forgeline GS1R · gunmetal", "#3A3C42", 5600),
             ("Rays Gram Lights 57DR · blue", "#2B5BD7", 2600),
+            // Real modeled designs (RimDesigns in LifeCustom, same order). Add at the end.
+            ("Volk CE28 · bronze", "#8C6A3C", 4600),
+            ("Torq Thrust · polished", "#C8CBD0", 1900),
+            ("HRE Turbofan · silver", "#B5B9BF", 8200),
+            ("Dayton wires · chrome", "#E4E6EA", 5200),
+            ("BBS E88 centerlock · gold", "#C9A13B", 9800),
+            ("Porsche phone dials · silver", "#C8CBD0", 2400),
+            ("Advan GT · black", "#1A1B1F", 5400),
         };
         static readonly (string name, string hex)[] CaliperColors =
         {
@@ -225,6 +251,7 @@ namespace PocketPet
             Color? rim = null, cal = null;
             int w = Mathf.Clamp(Save.carRim, 0, WheelSets.Length - 1), k = Mathf.Clamp(Save.carCaliper, 0, CaliperColors.Length - 1);
             if (w > 0) rim = Shapes.Hex(WheelSets[w].hex);
+            if (Look0.wheelColor > 0) rim = Shapes.Hex(Pick(WheelTones, Look0.wheelColor).hex);
             if (k > 0) cal = Shapes.Hex(CaliperColors[k].hex);
             BlenderCar.SetStyle(c.Body.gameObject, rim, cal, Mathf.Clamp(Save.carTint, 0, 3));
         }
@@ -234,7 +261,11 @@ namespace PocketPet
         {
             if (c == null) return;
             EnsurePerf();
-            c.EngineMods(PerfLevel(0), PerfLevel(1));
+            c.EngineMods(new EngineParts
+            {
+                Turbo = PerfLevel(0), Super = PerfLevel(1), Cam = PerfLevel(2), Intake = PerfLevel(3), Exhaust = PerfLevel(4),
+                ExhaustName = PerfProduct(4, PerfLevel(4)), Tips = Save.kit != null && Save.kit.Length > 5 ? Save.kit[5] : 0,
+            });
         }
 
         void OpenStyle()
