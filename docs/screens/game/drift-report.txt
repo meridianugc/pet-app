@@ -1,0 +1,5 @@
+760-z-battle 370Z 489 hp drift 1.35 wild 0.00 | bot 1 want 50 | score 12.8 angle 20 line 33 style 13 chase 1.9 spins 5 touch 5 peak 116 marks 1.0 1.0 1.0 1.0 1.0 0.9 0.7 | SIDEWAYS SAL 73.8 won False pay -5000
+762-z-clumsy 370Z 489 hp drift 1.35 wild 0.00 | bot 0.5 want 44 | score 70.3 angle 22 line 33 style 22 chase 2.5 spins 0 touch 10 peak 74 marks 1.0 1.0 1.0 1.0 1.0 0.7 1.0 | COUSIN DALE 43.8 won True pay 600
+763-built-z 370Z 3202 hp drift 1.35 wild 0.45 | bot 1 want 48 | score 15.5 angle 22 line 29 style 17 chase 3.4 spins 5 touch 5 peak 119 marks 1.0 1.0 0.9 0.1 0.9 0.8 1.0 | SMOKE SHOW 90.0 won False pay -25000
+764-built-mustang-night Mustang Dark Horse 4046 hp drift 0.85 wild 1.35 | bot 1 want 50 | score 0.0 OFF COURSE at 762 angle 7 line 17 style 5 chase 1.4 spins 9 touch 5 peak 120 marks 0.8 0.0 1.0 0.3 1.0 0.3 0.0 | SMOKE SHOW 87.8 won False pay -25000
+766-mustang Mustang Dark Horse 618 hp drift 0.85 wild 0.00 | bot 1 want 50 | score 43.4 angle 18 line 32 style 15 chase 2.9 spins 2 touch 5 peak 116 marks 1.0 1.0 1.0 0.5 0.9 1.0 1.0 | KAIDO KEN 80.4 won False pay -12000
