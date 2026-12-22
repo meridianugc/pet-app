@@ -64,6 +64,7 @@ namespace PocketPet
                 new Act { Name = "Buy trail mix · $6", Minutes = 5, Cost = 6, Main = Need.Hunger, Gain = 240, Line = "Mostly the chocolate bits." },
                 new Act { Name = "Browse the shelves", Minutes = 20, Main = Need.Fun, Gain = 45, Line = "They sell everything here. Even snowshoes." });
             SetUpPinecrestSki();
+            SetUpPineLife();
         }
 
         void Spot(string id, string title, Vector3 stand, float face, params Act[] acts)
@@ -159,6 +160,7 @@ namespace PocketPet
             }
             PlowTick(dt);
             PinecrestSkiTick(dt);
+            PineLifeTick();
         }
 
         void PlowTick(float dt)

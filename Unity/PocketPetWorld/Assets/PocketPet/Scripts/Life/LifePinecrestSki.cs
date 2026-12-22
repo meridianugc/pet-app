@@ -341,6 +341,7 @@ namespace PocketPet
             string msg = r.Name + ": " + time.ToString("0.0") + " s" + (best ? " (new best!)" : "") + "  ·  gates " + k.gatesHit + "/" + k.gatesTotal + (k.tricks > 0 ? "  ·  tricks " + k.tricks : "") + "  ·  score " + score;
             if (ri == 2 && Save.First("widowmaker")) msg += ". You survived the Widowmaker!";
             Toast(msg);
+            if (skiRacing) SkiRaceDone(ri, time, k.gatesHit, k.gatesTotal);
             Sfx(best ? "jingle_skill" : "ui_close_002", 0.5f);
             foreach (var g in k.gates) { Destroy(g.a.gameObject); Destroy(g.b.gameObject); }
             Destroy(k.gear.gameObject);

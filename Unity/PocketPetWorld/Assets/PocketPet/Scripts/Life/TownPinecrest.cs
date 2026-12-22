@@ -176,6 +176,7 @@ namespace PocketPet
             CrystalLake();
             PineTown();
             PinecrestMountain();
+            PinecrestBiz();
             Forest();
             // The map: snow country, the valley and the lake.
             Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#DCE3EA"), 1));
@@ -580,9 +581,9 @@ namespace PocketPet
                     LogBuilding(V(x, 0, PineLakeZ + 4.5f + Sidewalk + 4), 180, 12, 10, 4.2f, PineWalls[k % PineWalls.Length], PineRoofs[k % PineRoofs.Length], 0, null, null);
                 }
                 for (float x = x0 + 12; x < x1 - 8; x += 25, k++)
-                    LogBuilding(V(x, 0, PineNorthZ - 4 - Sidewalk - 4), 0, 12, 10, 4.2f, PineWalls[(k + 3) % PineWalls.Length], PineRoofs[(k + 1) % PineRoofs.Length], 0, null, null);
+                    pineNorthHomes.Add(LogBuilding(V(x, 0, PineNorthZ - 4 - Sidewalk - 4), 0, 12, 10, 4.2f, PineWalls[(k + 3) % PineWalls.Length], PineRoofs[(k + 1) % PineRoofs.Length], 0, null, null));
                 for (float x = x0 + 8; x < x1 - 8; x += 22, k++)
-                    AFrame(V(x, 0, PineNorthZ + 4 + Sidewalk + 4), 180, PineWalls[(k + 5) % PineWalls.Length]);
+                { AFrame(V(x, 0, PineNorthZ + 4 + Sidewalk + 4), 180, PineWalls[(k + 5) % PineWalls.Length]); pineAFrames.Add(V(x, 0, PineNorthZ + 4 + Sidewalk + 4)); }
             }
             // The Timber Lodge on the lake, east of the logging road.
             float lodgeFront = PineLakeZ - 4.5f - Sidewalk - 3.2f;
@@ -624,6 +625,8 @@ namespace PocketPet
                 if (name == "Pine Cone Diner") { PineDinerDoor = door; PineDinerYaw = yaw + 180; }
                 if (name == "Pinecrest General Store") { PineStoreDoor = door; PineStoreYaw = yaw + 180; }
                 if (name == "Pinecrest Fire Dept.") PineFireDoor = door;
+                if (name == "Pinecrest Outfitters") SetSite("outfit", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
+                if (name == "Black Bear Brewing Co.") SetSite("blackbear", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
                 x += w + 3;
                 k++;
             }

@@ -84,6 +84,7 @@ namespace PocketPet
             if (Mtn.Groomed(x, z, 5) || Mtn.OnSled(x, z, 4)) return true;
             var q = new Vector2(x, z);
             if (Campground.Contains(q) || DeerMeadow.Contains(q)) return true;
+            if (BizClear(x, z)) return true;
             if ((q - new Vector2(FallsView.x, FallsView.z)).sqrMagnitude < 26 * 26) return true;
             if ((q - new Vector2(LookoutTop.x, LookoutTop.z)).sqrMagnitude < 14 * 14) return true;
             for (int i = 0; i < HikePath.Count; i += 2)
@@ -256,6 +257,7 @@ namespace PocketPet
             SummitStand = V(-1695, 0, 306);
             // The summit patrol hut and the big trail map board.
             var hut = LogBuilding(V(-1706, y, 290), 90, 8, 6, 3.6f, "#9E3B2F", "#3C434E", 0, "SKI PATROL", "#C8372D");
+            PatrolDoor = hut; PatrolYaw = 270;
             Shapes.Box(g, V(-1693, y + 1.5f, 313.5f), V(0.2f, 3, 0.2f), PineTrim, "Board post");
             Shapes.Box(g, V(-1693, y + 1.5f, 318.5f), V(0.2f, 3, 0.2f), PineTrim, "Board post");
             Sign(V(-1692.8f, y + 2.6f, 316), 90, "SUMMIT  ·  7,412 FT", "#1E2F45", 5.4f, 1.0f, g);
