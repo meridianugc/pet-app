@@ -237,8 +237,8 @@ namespace PocketPet
                 items.Add(new RadialDial.Item
                 {
                     Label = Goods[g].name, Art = ActIcons.Card(Goods[g].name, "stash"), Tint = Shapes.Hex(Goods[g].color),
-                    Tag = why == null ? "$" + Goods[g].sell.ToString("N0") : null,
-                    Sub = why ?? ("You have " + Save.dealStock[g].ToString("N0") + "  ·  sells ~$" + Goods[g].sell.ToString("N0")),
+                    Tag = why == null ? "$" + StreetPrice(g, You.transform.position).ToString("N0") : null,
+                    Sub = why ?? ("You have " + Save.dealStock[g].ToString("N0") + "  ·  sells ~$" + StreetPrice(g, You.transform.position).ToString("N0")),
                     Enabled = why == null, Pick = () => OrderDial(k)
                 });
             }
@@ -280,6 +280,7 @@ namespace PocketPet
                 {
                     PayMixed(cost);
                     Save.dealStock[g] += qty;
+                    AddQuality(g, qty, express ? 3 : 2);
                     Save.heat = Mathf.Min(100, Save.heat + (express ? 1.5f : 0.5f));
                     Sfx("jingle_money", 0.5f);
                     Toast((express ? "Los Halcones' courier" : "Vic's runner") + " dropped " + qty.ToString("N0") + " " + Goods[g].name.ToLower() + " in your stash. You have " + Save.dealStock[g].ToString("N0") + ".");
@@ -368,7 +369,7 @@ namespace PocketPet
                 doorGood = have[UnityEngine.Random.Range(0, have.Count)];
                 doorQty = Mathf.Min(Save.dealStock[doorGood], UnityEngine.Random.Range(1, 3));
                 // People who come to you pay a little extra for the convenience.
-                doorPay = doorQty * Mathf.RoundToInt(Goods[doorGood].sell * UnityEngine.Random.Range(1.05f, 1.25f));
+                doorPay = doorQty * Mathf.RoundToInt(StreetPrice(doorGood, You.transform.position) * UnityEngine.Random.Range(1.05f, 1.25f));
             }
             doorBuyer = Avatar.Spawn(Town.transform, Avatar.Bodies[UnityEngine.Random.Range(0, Avatar.Bodies.Length)].model, UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 8), UnityEngine.Random.Range(0, 12), UnityEngine.Random.Range(0, 8), who);
             doorBuyer.Mirror = true;
