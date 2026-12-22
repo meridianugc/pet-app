@@ -18,6 +18,8 @@ namespace PocketPet
         public int stage, rim, caliper, tint, kitFinish, nitrous;
         public int[] parts = new int[12], kit = new int[10];
         public float fuel = 100;
+        public CarLook look = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
+        public int garage, bay;       // parked in a city garage (0 = no), and in which bay
     }
 
     /// Everything about your life that is kept between sessions.
@@ -61,6 +63,7 @@ namespace PocketPet
         public long parkedOnStreetAt = -1;
         public bool billsOff, powerOff, repo; public int billsSince = -1, credit = 650;   // bills with teeth, and your credit score
         public int carHome;
+        public int carGarage, carBay;   // the car you're using is parked in this city garage (0 = no) and bay
         public int[] kit = new int[10]; public int kitFinish;   // body kit styles per part, and the kit finish
         public float buzz;   // drinks in you; wears off
         public int nitrous;   // 0 none, 1 single bottle, 2 dual bottles   // where your car waits when you open the game: 0 your driveway, 1 the Willow villa
@@ -91,6 +94,7 @@ namespace PocketPet
         public bool carSpoiler;
         public int carStage, loanLeft, loanWeekly;
         public int carRim, carCaliper, carTint;   // auto shop looks: wheel finish, caliper color, window tint (0 = factory)
+        public CarLook carLook = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
         public int[] carParts = new int[12];   // performance parts on your car, 0 stock to 3 race
         // Ride share, online shop, garden.
         public bool rideOnline, ridePlus;
@@ -139,6 +143,11 @@ namespace PocketPet
         public int stripWins, stripRuns, stripBeat, stripDay = -1, stripRaced;   // Redline Dragway (beat / raced: one bit per rival)
         public int stripBeatPro, stripBeatOutlaw;   // the harder ladders, for faster cars
         public float stripBest, stripBestMph;
+        public int driftRuns, driftWins, driftBeat, driftDay = -1, driftRaced;   // Sidewinder Drift Park (beat / raced: one bit per rival)
+        public float driftBest;
+        public int f1Team, f1Podium, f1Won, f1Wins, f1Races, f1Day = -1, f1Raced;   // Silver Bay Circuit (podium / won / raced: one bit per event)
+        public bool f1Licence, f1Champion;
+        public float f1Best;
         public int dirty, runners, laundered, crewSold;
         public int runnerPacks = 50;  // bags each runner sells a night: more money, more risk
         public int runNight = -1, runBags, runCash, runLost; public bool runReported = true;   // the runners' night so far

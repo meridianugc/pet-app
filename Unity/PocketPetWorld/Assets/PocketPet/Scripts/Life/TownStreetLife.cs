@@ -43,6 +43,7 @@ namespace PocketPet
         /// Is there anything solid within pad of p?
         bool Crowded(Vector3 p, float pad)
         {
+            if (ParkingGarage.InKeep(p, pad)) return true;
             var q = new Rect(p.x - pad, p.z - pad, pad * 2, pad * 2);
             for (int x = Mathf.FloorToInt(q.xMin / 10); x <= Mathf.FloorToInt(q.xMax / 10); x++)
                 for (int z = Mathf.FloorToInt(q.yMin / 10); z <= Mathf.FloorToInt(q.yMax / 10); z++)

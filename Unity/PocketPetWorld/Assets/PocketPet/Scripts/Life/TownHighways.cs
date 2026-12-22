@@ -131,6 +131,7 @@ namespace PocketPet
             Ui.Stretch(back.rectTransform, 0, 0, 0, 0);
             var label = Ui.Label("Message", rt, "", Mathf.RoundToInt(h * 34), Shapes.Hex("#FFB12E"), true);
             Ui.Stretch(label.rectTransform, 12, 12, 6, 6);
+            label.font = Ui.SignFont;
             label.lineSpacing = 0.95f;
             label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = Mathf.RoundToInt(h * 34);
@@ -245,13 +246,17 @@ namespace PocketPet
             // ...and at Redline Dragway, whose own fence takes over.
             Side(V(Mtn.East, 0, z1), V(StripArea.xMin, 0, z1));
             Side(V(StripArea.xMax, 0, z1), V(AirW, 0, z1));
-            Side(V(AirE, 0, z1), V(x1, 0, z1));
+            // ...and at the circuit's gate on Exchange Avenue.
+            Side(V(AirE, 0, z1), V(GolfAve - 10.5f, 0, z1));
+            Side(V(GolfAve + 10.5f, 0, z1), V(x1, 0, z1));
             Side(V(x1, 0, z0), V(x1, 0, z1));
             Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, NorthZ + 2));
             Solids.Add(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, StripArea.xMin, World.yMax + 2));
             Solids.Add(Rect.MinMaxRect(StripArea.xMax, NorthZ - 0.6f, AirW, World.yMax + 2));
             Solids.Add(Rect.MinMaxRect(StripArea.xMin, StripArea.yMax, StripArea.xMax, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(AirE, NorthZ - 0.6f, World.xMax + 2, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(AirE, NorthZ - 0.6f, 1086, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(1398, NorthZ - 0.6f, World.xMax + 2, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(1086, Circuit.PaddockN, 1398, World.yMax + 2));
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);
@@ -267,7 +272,7 @@ namespace PocketPet
             void Hump(float x, float z)
             {
                 float rx = 22 + (float)rng.NextDouble() * 26, ry = 9 + (float)rng.NextDouble() * 14, rz = 18 + (float)rng.NextDouble() * 22;
-                if (NearStrip(x, z, 52)) return;
+                if (NearStrip(x, z, 52) || NearCircuit(x, z, 52)) return;
                 var b = Shapes.Ball(root, V(x, -ry * 0.25f, z), 1, greens[rng.Next(greens.Length)], "Far hill");
                 b.transform.localScale = V(rx * 2, ry * 2, rz * 2);
             }
@@ -287,7 +292,7 @@ namespace PocketPet
             {
                 bool gap = x > AirW - 4 && x < AirE + 4;
                 var at = V(x + (float)rng.NextDouble() * 6, 0, (gap ? World.yMax : NorthZ) + 9 + (float)rng.NextDouble() * 8);
-                if (!NearStrip(at.x, at.z, 3)) Tree(at, 3.2f, 7f);
+                if (!NearStrip(at.x, at.z, 3) && !NearCircuit(at.x, at.z, 4)) Tree(at, 3.2f, 7f);
             }
             for (float z = NorthZ + 10; z < World.yMax - 10; z += 17)
             {
