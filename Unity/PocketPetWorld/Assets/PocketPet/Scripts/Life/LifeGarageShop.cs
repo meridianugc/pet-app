@@ -33,12 +33,12 @@ namespace PocketPet
         int shopGroup, shopSlot;
         OwnedCar shopKept;                  // the look you own, so a preview can be undone
         readonly List<Renderer> bayWalls = new List<Renderer>();
-        static readonly string[] ShopGroupNames = { "Paint & lights", "Wheels & brakes", "Body kit", "Performance" };
-        static readonly string[] ShopGroupArt = { "paint", "w_bbs", "k_spoiler2", "turbo" };
+        static readonly string[] ShopGroupNames = { "Paint & lights", "Wheels & brakes", "Body kit", "Performance", "Stance & cabin" };
+        static readonly string[] ShopGroupArt = { "paint", "w_bbs", "k_spoiler2", "turbo", "seat" };
         static readonly string[] PerfArt = { "turbo", "supercharger", "cam", "intake", "exhaust", "internals", "ecu", "transmission", "suspension", "tires", "brakes", "lightweight" };
         static readonly string[] KitArt = { "k_front", "k_skirts", "k_fenders", "k_hood", "k_spoiler", "k_exhaust", "k_rear", "k_lights", "k_stripes", "k_roof" };
         static readonly ShopView[] KitView = { ShopView.Front, ShopView.Side, ShopView.Side, ShopView.Top, ShopView.Rear, ShopView.Rear, ShopView.Rear, ShopView.Front, ShopView.Top, ShopView.Top };
-        static readonly string[] WheelArt = { "w_factory", "w_bbs", "w_te37", "w_hre", "w_vossen", "w_work", "w_enkei", "w_forgeline", "w_rays" };
+        static readonly string[] WheelArt = { "w_factory", "w_bbs", "w_te37", "w_hre", "w_vossen", "w_work", "w_enkei", "w_forgeline", "w_rays", "w_ce28", "w_torq", "w_turbine", "w_wire", "w_centerlock", "w_phonedial", "w_blade" };
 
         bool ShopOpen => shopRoot != null;
         static string Cash(int v) => "$" + v.ToString("N0");
@@ -67,7 +67,7 @@ namespace PocketPet
             Hud.RoundButton(shopRoot, "close", Hud.Glass, Color.white, 84, () => Hud.CloseModal(), out var close);
             Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -36), new Vector2(84, 84));
 
-            // The four groups, down the left side, as pictures.
+            // The groups, down the left side, as pictures.
             shopGroupBtns.Clear();
             for (int g = 0; g < ShopGroupNames.Length; g++)
             {
@@ -122,6 +122,7 @@ namespace PocketPet
         void ShopPickSlot(int s)
         {
             ShopUndoPreview();
+            if (!InCar) MyCar.SetLights(false);
             shopSlot = s;
             int i = 0;
             foreach (Transform c in shopChips)
@@ -175,7 +176,7 @@ namespace PocketPet
             if (shopKept == null || MyCar == null) return;
             var now = PackCurrent();
             bool same = now.paint == shopKept.paint && now.glow == shopKept.glow && now.rim == shopKept.rim && now.caliper == shopKept.caliper
-                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit) && SameInts(now.parts, shopKept.parts) && now.nitrous == shopKept.nitrous;
+                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit) && SameInts(now.parts, shopKept.parts) && now.nitrous == shopKept.nitrous && now.look.Key == shopKept.look.Key;
             if (same) return;
             Unpack(shopKept);
             ShopApplyLook();
@@ -360,7 +361,8 @@ namespace PocketPet
             foreach (int p in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 }) perf.Add(PerfSlot(p, ShopView.Engine));
             perf.Add(TuneSlot());
             perf.Add(NitrousSlot());
-            return new[] { look, wheels, kit, perf };
+            AddPaintSlots(look); AddWheelSlots(wheels);
+            return new[] { look, wheels, kit, perf, StanceSlots() };
         }
 
         static PartCarousel.Card Card(string title, string sub, Sprite art, Color? swatch, bool installed, string price, bool tintArt = false)

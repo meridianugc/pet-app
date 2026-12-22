@@ -67,6 +67,12 @@ namespace PocketPet
                     if (j == 1 && i == 2) { TowerBlock(inner, 2); continue; }   // Aurora Financial Center
                     if (j == 3 && i == 2) { TowerBlock(inner, 3); continue; }   // Kestrel Building
                     if (j == 3 && i == 4) { TowerBlock(inner, 4); continue; }   // Northgate Tower
+                    if (i == 4 && j == 1)
+                    {
+                        // Skyline Garage: a strip of paving out front, trees and lawn behind.
+                        AddGarage(1, "Skyline Garage", inner, new Vector2(inner.center.x - ParkingGarage.W / 2, inner.yMin + 4), 5, "#2F6BFF");
+                        k++; continue;
+                    }
                     Block(inner, k++, 100 + i, 100 + j);
                 }
 
