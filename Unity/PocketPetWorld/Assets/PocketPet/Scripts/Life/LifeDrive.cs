@@ -284,7 +284,8 @@ namespace PocketPet
         {
             if (liftBusy) { MyCar.Throttle = MyCar.Brake = MyCar.Steer = 0; return; }
             float g = Dash.Gas, b = Dash.Brake;
-            if (!reverseGear)
+            if (StripOn) { }
+            else if (!reverseGear)
             {
                 if (b > 0 && MyCar.Speed < 0.3f) { reverseHold += Time.deltaTime; if (reverseHold > 0.45f) { reverseGear = true; reverseHold = 0; } }
                 else reverseHold = 0;
@@ -303,17 +304,19 @@ namespace PocketPet
             MyCar.Nitro = Dash.Nitro;
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
+            if (StripOn) StripControls(g, b);
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
             var p = MyCar.transform.position;
             You.transform.position = p;
             if (Mathf.Abs(MyCar.Speed) > 3) GainXp(Skill.Driving, Time.deltaTime * 0.5f);
-            if (MyCar.OpenRoad && Save.First("open road")) Toast("Open road! Top speed is 25% higher on the highways: Loop 1, Route 9 and the I-5.");
+            if (MyCar.OpenRoad && !StripOn && Save.First("open road")) Toast("Open road! Top speed is 25% higher on the highways: Loop 1, Route 9 and the I-5.");
             Dash.Refresh(MyCar, Town.District(p), p, MyCar.transform.eulerAngles.y);
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
+            else if (StripOn) Dash.SetAction(null, null);
             else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
@@ -321,6 +324,7 @@ namespace PocketPet
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(LiftDown(true)));
             else if (!testing && (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Customize your " + MyCar.Spec.Name, OpenBay);
             else if (Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
+            else if (StripAction(out var stripText, out var stripAct)) Dash.SetAction(stripText, stripAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);

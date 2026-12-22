@@ -136,6 +136,8 @@ namespace PocketPet
         public bool openShop, reload243;
         public int graceNight = -1;
         // The crew: dirty cash waiting to be cleaned, runners, claimed blocks, and a rival move.
+        public int stripWins, stripRuns, stripBeat, stripDay = -1, stripRaced;   // Redline Dragway (beat / raced: one bit per rival)
+        public float stripBest, stripBestMph;
         public int dirty, runners, laundered, crewSold;
         public int runnerPacks = 50;  // bags each runner sells a night: more money, more risk
         public int runNight = -1, runBags, runCash, runLost; public bool runReported = true;   // the runners' night so far

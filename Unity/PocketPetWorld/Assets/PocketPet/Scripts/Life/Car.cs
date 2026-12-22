@@ -259,7 +259,8 @@ namespace PocketPet
             float turn = Mathf.DeltaAngle(transform.eulerAngles.y, rotation.eulerAngles.y) / dt;
             transform.SetPositionAndRotation(position, rotation);
             Speed = speed;
-            Animate(dt, turn, 0, braking ? 1 : 0, 0);
+            Animate(dt, turn, AiGas, braking ? 1 : 0, 0);
+            if (StripRun || smokeL != null) Smoke(dt);
         }
 
         void Update()
@@ -270,7 +271,7 @@ namespace PocketPet
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
             if (Spec.Sled && !Mtn.Snowy(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
-            OpenRoad = Player && Town.I != null && Town.I.OnHighway(transform.position);
+            OpenRoad = Player && (StripRun || (Town.I != null && Town.I.OnHighway(transform.position)));
             if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
             bool empty = Player && Fuel <= 0;
             float gas = empty ? 0 : Throttle;
@@ -278,11 +279,12 @@ namespace PocketPet
             if (Boosting) { top *= 1.3f; NitroLeft = Mathf.Max(0, NitroLeft - dt); }
             else if (NitroCap > 0) NitroLeft = Mathf.Min(NitroCap, NitroLeft + dt * NitroCap / 35f);
             // Engine force, braking and rolling drag.
-            if (!Reverse) Speed += gas * Spec.Accel * (Boosting ? 2.3f : 1f) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
+            if (!Reverse) Speed += gas * Spec.Accel * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * Spec.BrakePower * dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
+            if (Burning) Speed = 0;                     // line lock on: only the back wheels turn
 
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
             steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
@@ -366,6 +368,10 @@ namespace PocketPet
 
         // ---------- Drifting ----------
 
+        // Drag racing: on the strip, tires cold (less than 1) or hot at launch, a standing burnout, and for
+        // the car in the other lane how hard it's on the gas and how loud you hear it.
+        public bool StripRun, Burning; public float LaunchGrip = 1, AiGas, Heard;
+        float burnSpin;
         public bool Handbrake;
         // Nitrous: hold NOS for a burst (seconds in the bottle), refills slowly when you're off it.
         public bool Nitro; public float NitroCap, NitroLeft;
@@ -381,8 +387,10 @@ namespace PocketPet
 
         void Smoke(float dt)
         {
-            if (!Player) return;
+            if (!Player && !StripRun && smokeL == null) return;
             float amount = Mathf.Clamp01((Mathf.Abs(Slip) - 6) / 22f) * Mathf.Clamp01(Mathf.Abs(Speed) / 10f);
+            if (Burning) amount = 1.7f;                 // a burnout in the water box
+            else if (StripRun && (Player ? Throttle : AiGas) > 0.5f && Speed > 0.5f && Speed < 11) amount = Mathf.Max(amount, 0.8f * (1 - Speed / 11));
             if (Airborne) amount = 0;
             if (smokeL == null && amount > 0.01f)
             {
@@ -399,7 +407,7 @@ namespace PocketPet
                 var em = ps.emission; em.rateOverTime = amount * 46;
                 var main = ps.main; main.startColor = tint;
             }
-            skid.volume = Mathf.Lerp(skid.volume, sand ? amount * 0.06f : amount * 0.2f, dt * 10);
+            skid.volume = Mathf.Lerp(skid.volume, (sand ? amount * 0.06f : Mathf.Min(amount, 1) * 0.2f) * (Player ? 1 : Heard), dt * 10);
             skid.pitch = 0.94f + Mathf.Clamp01(Mathf.Abs(Speed) / 40f) * 0.1f;
         }
 
@@ -442,6 +450,7 @@ namespace PocketPet
             pitch = Mathf.Lerp(pitch, -acc * 0.9f, dt * 3);
             Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll);
             wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
+            if (Burning) burnSpin += 2300 * dt;
             if (Ai) steerAngle = Mathf.Clamp(turnRate * 0.25f, -30, 30);
             foreach (var w in Wheels)
             {
@@ -449,7 +458,7 @@ namespace PocketPet
                 // Spin about the car's axle and steer about its up, whatever way the model's parts face.
                 var axle = w.parent.InverseTransformDirection(Body.right).normalized;
                 var up = w.parent.InverseTransformDirection(Body.up).normalized;
-                var spin = Quaternion.AngleAxis(wheelSpin, axle) * wheelBase[w];
+                var spin = Quaternion.AngleAxis(front ? wheelSpin : wheelSpin + burnSpin, axle) * wheelBase[w];
                 w.localRotation = front ? Quaternion.AngleAxis(steerAngle, up) * spin : spin;
             }
             bool braking = brake > 0.05f || (Speed < -0.1f && Throttle > 0);
@@ -457,7 +466,7 @@ namespace PocketPet
             if (engine != null)
             {
                 float top = Spec.TopSpeed;
-                engine.Tick(dt, Mathf.Abs(Speed) / top, Mathf.Clamp01(gas), Player && Running, Spec.Loud);
+                engine.Tick(dt, Mathf.Abs(Speed) / top, Mathf.Clamp01(gas), (Player && Running) || Heard > 0.02f, Player ? Spec.Loud : Spec.Loud * Heard);
             }
         }
 
