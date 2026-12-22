@@ -202,7 +202,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.minute = 13 * 60;
             Save.money = 120000;
-            int n = 355;
+            int n = 720;
             foreach (var kit in new[] { "bl-mustang", "bl-370z", "bl-sti", "bl-720s" })
             {
                 int idx = System.Array.FindIndex(Car.Lineup, m => m.Kit == kit);
