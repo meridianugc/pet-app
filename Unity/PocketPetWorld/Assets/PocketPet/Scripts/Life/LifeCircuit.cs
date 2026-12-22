@@ -194,7 +194,7 @@ namespace PocketPet
             var bottom = new Vector2(0.5f, 0);
             gpName = Lit(gpUi, "", 86, Color.white, bottom, new Vector2(0, 132), new Vector2(1100, 104)); gpName.fontStyle = FontStyle.Italic;
             gpSub = Lit(gpUi, "", 28, new Color(1, 1, 1, 0.85f), bottom, new Vector2(0, 100), new Vector2(900, 38));
-            gpMoney = Lit(gpUi, "", 54, Hud.Gold, bottom, new Vector2(0, 28), new Vector2(800, 70));
+            gpMoney = Lit(gpUi, "", 42, Hud.Gold, bottom, new Vector2(0, 30), new Vector2(800, 70));
             // What this car is good at: straight-line power, cornering grip, how forgiving it is.
             gpArcs = new[]
             {
@@ -575,7 +575,7 @@ namespace PocketPet
             gpWear = Gauge(gpUi, Color.white, b0, new Vector2(-222, 74), 104, "tire");
             gpBatt = Gauge(gpUi, Shapes.Hex("#5AB8FF"), b0, new Vector2(-222, 188), 104, "bolt");
             gpWingHolder = new GameObject("Wing", typeof(RectTransform)); gpWingHolder.transform.SetParent(gpUi, false); Ui.Stretch((RectTransform)gpWingHolder.transform);
-            gpWing = Gauge(gpWingHolder.transform, Hud.Coral, b0, new Vector2(-560, 188), 92, "crosshair"); gpWingHolder.SetActive(false);
+            gpWing = Gauge(gpWingHolder.transform, Hud.Coral, b0, new Vector2(-222, 296), 92, "crosshair"); gpWingHolder.SetActive(false);
             var drs = Ui.Panel("DRS", gpUi, new Color(0.05f, 0.06f, 0.1f, 0.62f), false, 2f); drs.raycastTarget = false; gpDrs = drs;
             Ui.Place(drs.rectTransform, b0, mid, new Vector2(-400, 268), new Vector2(116, 44));
             Lit(drs.transform, "DRS", 26, Color.white, mid, Vector2.zero, new Vector2(110, 40));
@@ -605,8 +605,8 @@ namespace PocketPet
             }
             // The lap from above, where the minimap was.
             var map = Ui.Panel("Track map", gpUi, new Color(0.04f, 0.05f, 0.08f, 0.6f), false, 1.6f); map.raycastTarget = false;
-            Ui.Place(map.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -152), new Vector2(262, 292));
-            Vector2 M(Vector2 p) => (p - Circuit.Area.center - new Vector2(0, 45)) * 0.37f;
+            Ui.Place(map.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -152), new Vector2(222, 246));
+            Vector2 M(Vector2 p) => (p - Circuit.Area.center - new Vector2(0, 45)) * 0.31f;
             for (int i = 0; i < Circuit.N; i += 8)
             {
                 Vector2 a = M(Circuit.C[i]), b = M(Circuit.C[(i + 8) % Circuit.N]); var d = b - a;
@@ -719,7 +719,7 @@ namespace PocketPet
             else if (gp == GpPhase.Done) Say1("");
             Chevrons();
 
-            Vector2 M(Vector2 p) => (p - Circuit.Area.center - new Vector2(0, 45)) * 0.37f;
+            Vector2 M(Vector2 p) => (p - Circuit.Area.center - new Vector2(0, 45)) * 0.31f;
             for (int i = 0; i < gpDots.Length; i++) { var r = race1.Cars[i]; gpDots[i].anchoredPosition = M(Circuit.Point(r.S, r.Off)); }
             Dash.Refresh(mine1.C, "", mine1.C.transform.position, mine1.C.transform.eulerAngles.y);
 
