@@ -615,6 +615,18 @@ namespace PocketPet
             return card.rectTransform;
         }
 
+        /// A full-screen layer with no shade and no card, for screens drawn as graphics over the
+        /// world (the auto shop). It counts as the open modal, so CloseModal closes it.
+        public RectTransform OpenOverlay(string name)
+        {
+            CloseModal();
+            CloseMenu();
+            var r = Ui.Rect(name, Root);
+            Ui.Stretch(r);
+            modal = r;
+            return r;
+        }
+
         public void CloseModal()
         {
             if (modal == null) return;

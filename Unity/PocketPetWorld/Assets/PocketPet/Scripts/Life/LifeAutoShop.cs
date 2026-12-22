@@ -348,15 +348,28 @@ namespace PocketPet
             MyCar.transform.SetPositionAndRotation(new Vector3(121.3f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
             MyCar.Stop();
             Cam(BayAt + new Vector3(0, 1f, 0), 60, 14, 9f);
-            yield return snap("343-bay-drive-in-menu", 1.8f);
+            yield return snap("343-bay-drive-in-menu", 2.2f);
+            // The graphic shop: performance parts with the camera on the engine bay.
+            if (ShopOpen)
+            {
+                ShopPickGroup(3);
+                yield return snap("344-shop-performance", 1.6f);
+                ShopPickSlot(1);
+                yield return snap("345-shop-supercharger", 1.4f);
+                ShopPickGroup(1);
+                yield return snap("346-shop-wheels", 1.8f);
+                shopCards.Show(Slot.Cards(), 2);
+                ShopFocus(2);
+                yield return snap("347-shop-wheel-preview", 1.4f);
+                ShopPickGroup(2);
+                ShopPickSlot(4);
+                yield return snap("348-shop-spoiler", 1.8f);
+                ShopPickGroup(0);
+                ShopFocus(3);
+                yield return snap("349-shop-paint", 1.6f);
+            }
             Hud.CloseModal();
-            Cam(BayAt + new Vector3(0, 0.8f, 0), 90, 10, 8f);
-            yield return snap("344-bay-inside", 1.2f);
-            OpenStyle();
-            yield return snap("345-bay-style", 1.0f);
-            OpenPerf();
-            yield return snap("346-bay-perf-brands", 1.0f);
-            Hud.CloseModal();
+            yield return snap("350-shop-closed", 1.2f);
             ExitCar();
         }
     }
