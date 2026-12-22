@@ -12,7 +12,7 @@ namespace PocketPet
         static Color32 C(Color c) => c;
         static Color Mul(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1);
 
-        static Texture2D Done(Texture2D t, Color32[] px) { t.SetPixels32(px); t.Apply(true); return t; }
+        static Texture2D Done(Texture2D t, Color32[] px) { t.SetPixels32(px); t.Apply(true, true); return t; }
 
         // ---------- Ground ----------
 
