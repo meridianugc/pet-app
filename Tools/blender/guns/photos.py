@@ -11,9 +11,6 @@ ARTICLE = dict(glock17="Glock", m1911="M1911 pistol", mp5="Heckler & Koch MP5", 
     python357="Colt Python", model29="Smith & Wesson Model 29", saa="Colt Single Action Army", model10="Smith & Wesson Model 10", uzi="Uzi", p90="FN P90", ump45="Heckler & Koch UMP", thompson="Thompson submachine gun", mp7="Heckler & Koch MP7", scorpion="Škorpion",
     moss500="Mossberg 500", benelli_m4="Benelli M4", spas12="Franchi SPAS-12", doublebarrel="Sawed-off shotgun", saiga12="Saiga-12", m16a2="M16 rifle", scarh="FN SCAR", ak47="AK-47", galil="IMI Galil", g36="Heckler & Koch G36", aug="Steyr AUG", famas="FAMAS",
     fal="FN FAL", g3="Heckler & Koch G3", m14="M14 rifle", garand="M1 Garand", sks="SKS", win94="Winchester Model 1894", barrett="Barrett M82", awm="Accuracy International Arctic Warfare", svd="Dragunov sniper rifle", m249="M249 light machine gun", m60="M60 machine gun", pkm="PK machine gun", rpk="RPK")
-CATEGORY = dict(glock17="Glock 17", m1911="M1911A1", rem870="Remington 870", m4a1="M4 carbine", makarov="Makarov PM", rem700="Remington 700", mosin="Mosin-Nagant M1891/30", m9="Beretta 92FS", ppk="Walther PPK", luger="Luger P08", saa="Colt Single Action Army", scorpion="Škorpion vz. 61", m16a2="M16A2",
-    scarh="FN SCAR-H", svd="Dragunov SVD", m249="M249", m60="M60 machine gun", pkm="PKM", awm="Accuracy International AWM", thompson="Thompson submachine gun M1928", win94="Winchester Model 1894", garand="M1 Garand", mp5="Heckler & Koch MP5")
-Q = ARTICLE
 OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]\d)", re.I)
 UA = {"User-Agent": "game-photo-fetch/1.0 (python-urllib)"}
 def get(url):
@@ -35,22 +32,39 @@ def ask(site, **p):
         if "error" not in r: return r
         time.sleep(6 + 6 * i)
     raise SystemExit(str(r["error"])[:200])
-INFO = dict(prop="imageinfo", iiprop="url|size|extmetadata|mime", iiurlwidth=960, iiextmetadatafilter="LicenseShortName|Artist")
-def find(work, key):
-    d = os.path.join(work, key); os.makedirs(d, exist_ok=True)
-    if os.path.exists(os.path.join(d, "info.json")): return
-    # The pictures of the gun's encyclopedia article first, then its Commons category.
-    out = []; seen = set()
-    for site, gen in (("en.wikipedia.org", dict(generator="images", titles=ARTICLE[key], redirects=1, gimlimit=60)),
-                      ("commons.wikimedia.org", dict(generator="categorymembers", gcmtitle="Category:" + CATEGORY.get(key, ARTICLE[key]), gcmtype="file", gcmlimit=60))):
-        for g in ask(site, **gen, **INFO).get("query", {}).get("pages", {}).values():
-            if not g.get("imageinfo") or g["title"] in seen or re.search(r"users|map|logo|diagram|flag", g["title"], re.I): continue
-            seen.add(g["title"]); i = g["imageinfo"][0]; m = i.get("extmetadata", {}); lic = text(m.get("LicenseShortName", {}).get("value"))
-            if not OK.match(lic) or i["width"] < 900 or i["width"] / i["height"] < 1.15 or i.get("mime") not in ("image/jpeg", "image/png") or i.get("size", 0) > 6e6: continue
-            out.append(dict(title=g["title"], url=i["url"], page=i["descriptionurl"], width=i["width"], height=i["height"], size=i.get("size", 0), license=lic, author=text(m.get("Artist", {}).get("value"))[:80] or "Unknown"))
-        time.sleep(8)
-        if len(out) >= 14: break
-    json.dump(out, open(os.path.join(d, "info.json"), "w"), indent=1); print(key, len(out), flush=True)
+INFO = dict(prop="imageinfo", iiprop="url|size|extmetadata|mime", iiextmetadatafilter="LicenseShortName|Artist")
+def find(work, keys):
+    """Asks for many articles at once, so the whole list takes a couple of dozen questions."""
+    names = {k: [] for k in keys}; art = {}
+    for k in keys: art.setdefault(ARTICLE[k], []).append(k)
+    titles = list(art)
+    for n in range(0, len(titles), 25):
+        more = {}
+        while True:
+            r = ask("en.wikipedia.org", prop="images", titles="|".join(titles[n:n+25]), redirects=1, imlimit=500, **more); q = r["query"]
+            back = {}
+            for x in q.get("normalized", []) + q.get("redirects", []): back[x["to"]] = back.get(x["from"], x["from"])
+            for pg in q["pages"].values():
+                for k in art.get(back.get(pg["title"], pg["title"]), []) or art.get(pg["title"], []): names[k] += [i["title"] for i in pg.get("images", []) if re.search(r"\.(jpe?g|png)$", i["title"], re.I) and not re.search(r"users|map|logo|diagram|flag|icon", i["title"], re.I)]
+            print("articles", n, sum(map(len, names.values())), flush=True); time.sleep(10)
+            if "continue" not in r: break
+            more = r["continue"]
+    json.dump(names, open(os.path.join(work, "names.json"), "w"), indent=1)
+    files = sorted({t for v in names.values() for t in v}); info = {}
+    for n in range(0, len(files), 50):
+        q = ask("en.wikipedia.org", titles="|".join(files[n:n+50]), **INFO)["query"]; back = {x["to"]: x["from"] for x in q.get("normalized", [])}
+        for g in q["pages"].values():
+            if g.get("imageinfo"): info[back.get(g["title"], g["title"])] = g["imageinfo"][0]
+        print("files", n, len(files), flush=True); time.sleep(10)
+    for k in keys:
+        out = []
+        for t in dict.fromkeys(names[k]):
+            i = info.get(t)
+            if not i: continue
+            m = i.get("extmetadata", {}); lic = text(m.get("LicenseShortName", {}).get("value"))
+            if not OK.match(lic) or i["width"] < 900 or i["width"] / i["height"] < 1.15 or i.get("size", 0) > 6e6: continue
+            out.append(dict(title=t, url=i["url"], page=i["descriptionurl"], width=i["width"], height=i["height"], size=i.get("size", 0), license=lic, author=text(m.get("Artist", {}).get("value"))[:80] or "Unknown"))
+        os.makedirs(os.path.join(work, k), exist_ok=True); json.dump(out, open(os.path.join(work, k, "info.json"), "w"), indent=1); print(k, len(out), flush=True)
 def fetch(work, picks, gap=45):
     for line in open(picks):
         a = line.split()
@@ -96,6 +110,6 @@ def use(work, dest, picks):
     open(os.path.join(dest, "credits.txt"), "w").write("\n".join(rows) + "\n"); print(len(rows), "photos")
 if __name__ == "__main__":
     if sys.argv[1] == "find":
-        with ThreadPoolExecutor(1) as ex: list(ex.map(lambda k: find(sys.argv[2], k), sys.argv[3:] or list(Q)))
+        find(sys.argv[2], sys.argv[3:] or list(ARTICLE))
     elif sys.argv[1] == "fetch": fetch(*sys.argv[2:4])
     else: use(*sys.argv[2:5])
