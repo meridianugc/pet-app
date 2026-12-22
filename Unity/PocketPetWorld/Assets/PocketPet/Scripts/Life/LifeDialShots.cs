@@ -159,7 +159,7 @@ namespace PocketPet
             for (int i = 0; i < shot.Length; i++) { OpenCeo("bolt", i); yield return snap(shot[i], 1.2f); }
             OpenCottageUps();
             yield return snap("675-cottage", 1.2f);
-            R.apts = true;
+            R.apts = true; if (R.units.Count == 0) SeedUnits();
             OpenAptBooks();
             yield return snap("676-units", 1.2f);
             Hud.CloseModal();

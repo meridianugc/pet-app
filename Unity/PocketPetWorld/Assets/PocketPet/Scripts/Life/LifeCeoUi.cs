@@ -9,7 +9,7 @@ namespace PocketPet
     public partial class Life
     {
         static readonly string[] CeoPics = { "bar-chart", "handshake", "money-bag", "delivery-truck", "crossed-swords", "chart-increasing" };
-        static readonly string[] CeoTabs = { "Overview", "Staff", "Prices", "Supply & ads", "Rival", "Growth" };
+        static readonly string[] CeoTabs = { "Overview", "Staff", "Prices", "Supply", "Rival", "Growth" };
         string ceoId;
 
         int EmpireBadge()
@@ -133,7 +133,7 @@ namespace PocketPet
             Stat(1, "beaming-face-with-smiling-eyes", b.lastCustomers.ToString("N0"), b.lastLost > 0 ? b.lastLost + " turned away" : d.Id == "lumen" ? "New users" : "Customers", b.lastLost > 0 ? Hud.Coral : (Color?)null);
             Stat(2, "money-bag", Money(b.lastProfit), "Yesterday", b.lastProfit >= 0 ? Hud.Mint : Hud.Coral);
             Stat(3, "spiral-calendar", Money(b.weekRev), "This week");
-            Stat(4, "man-cook", b.staff.Count.ToString(), "Staff, room for " + Mathf.RoundToInt(cap));
+            Stat(4, "man-cook", b.staff.Count.ToString(), "Staff, can serve " + Mathf.RoundToInt(cap));
             // Profit chart, last 14 days.
             var chart = Ui.Panel("Chart", a, new Color(1, 1, 1, 0.05f), false, 2f);
             Ui.Place(chart.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -190), new Vector2(800, 170));
