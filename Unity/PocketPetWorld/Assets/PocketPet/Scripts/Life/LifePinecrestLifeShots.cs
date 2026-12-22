@@ -24,7 +24,7 @@ namespace PocketPet
             Rig.Cam.farClipPlane = 1600; RenderSettings.fogStartDistance = 400; RenderSettings.fogEndDistance = 1400;
             // The businesses.
             You.Place(Town.Site("skiresort").Stand, 270);
-            Cam(Town.Site("skiresort").Door + new Vector3(0, 2, 0), 110, 14, 16);
+            Cam(Town.Site("skiresort").Door + new Vector3(0, 2, 0), 245, 14, 16);
             yield return snap("610-ski-resort-office", 2.5f);
             You.Place(Town.Site("blackbear").Stand, 180);
             Cam(Town.Site("blackbear").Door + new Vector3(0, 3, 0), 20, 12, 30);
@@ -94,20 +94,20 @@ namespace PocketPet
             Save.dealOn = true; Save.stash = true; Save.cartel = true;
             Save.mesaOwned = true; Save.growOwned = true; Save.labOwned = true;
             Cam(new Vector3(Mtn.Mesa.center.x, Mtn.MesaH + 3, Mtn.Mesa.center.y), 330, 24, 110);
-            yield return snap("625-mesa-airstrip", 3f);
+            yield return snap("625-mesa-airstrip", 3f); yield return new WaitForSecondsRealtime(1.5f);
             Save.mesaCrate = 6; Save.mesaCrateQty = 1000; MakeMesaCrate();
             You.Place(Town.MesaHangar + new Vector3(2, 0, 6), 90);
             Cam(new Vector3(Town.MesaCrateAt.x - 8, Mtn.MesaH + 2, Town.MesaCrateAt.z), 150, 16, 26);
-            yield return snap("626-mesa-drop-crate", 2.5f);
+            yield return snap("626-mesa-drop-crate", 2.5f); yield return new WaitForSecondsRealtime(1.5f);
             UnloadMesa();
             You.Place(Town.GrowDoor, 180);
             Save.minute = 21 * 60;
             Cam(G(Town.GrowCabinAt, 2), 160, 18, 18);
-            yield return snap("627-grow-cabin", 2.5f);
+            yield return snap("627-grow-cabin", 2.5f); yield return new WaitForSecondsRealtime(1.5f);
             Save.minute = 13 * 60;
             You.Place(Town.MineDoor, 270);
-            Cam(G(Town.MineAt, 2.5f), 70, 14, 20);
-            yield return snap("628-silver-queen-mine", 2.5f);
+            Cam(G(Town.MineAt, 2.5f), 255, 14, 20);
+            yield return snap("628-silver-queen-mine", 2.5f); yield return new WaitForSecondsRealtime(1.5f);
             taps = StartCoroutine(ShotTaps(0.5f));
             Save.labDay = -1;
             StartCoroutine(Cook(Crystal));
