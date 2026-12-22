@@ -306,6 +306,7 @@ namespace PocketPet
             if (perch == null) return;
             var p = perch;
             perch = null;
+            ZoneHide();
             Time.timeScale = 1;
             camBullet = null; camHoldUntil = -1;
             foreach (var b in bullets) if (b.Look != null) Destroy(b.Look);
@@ -1104,7 +1105,8 @@ namespace PocketPet
             contractPay = Mathf.RoundToInt((10000 + dist * 20) / 500f) * 500;
             contractUntil = Time.time + 240;
             Sfx("ui_confirmation_002", 0.5f);
-            Toast("Vic: \"" + hitName + ". Somewhere around " + lane.street + ". Photo's on your screen. You've got four minutes.\"");
+            ZoneStart();
+            Toast("Vic: \"" + hitName + ". Somewhere around " + lane.street + ", I marked the area in red. Photo's on your screen. You've got four minutes.\"");
         }
 
         Walker SpawnDressed((Vector3 a, Vector3 b, string street) lane, string model, int skin, int hair, int top, int bottom, int cap, bool bag)
@@ -1181,6 +1183,7 @@ namespace PocketPet
 
         void ContractTick()
         {
+            ZoneTick();
             if (contract == null) return;
             if (contract.Body == null || contract.State == 5) { ContractFailed("They slipped away."); return; }
             if (Time.time > contractUntil) ContractFailed("Too slow. The client walked.");
@@ -1324,6 +1327,7 @@ namespace PocketPet
             hitCardText = Ui.Label("Desc", hitCard, "", 17, Color.white, false, TextAnchor.UpperLeft);
             hitCardText.raycastTarget = false;
             hitCardText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            hitCardText.resizeTextForBestFit = true; hitCardText.resizeTextMinSize = 12; hitCardText.resizeTextMaxSize = 17;
             Ui.Place(hitCardText.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(272, 122));
             hitCard.gameObject.SetActive(false);
             scopeUi.gameObject.SetActive(false);
@@ -1424,7 +1428,7 @@ namespace PocketPet
                 int secs = Mathf.CeilToInt(Mathf.Max(0, contractUntil - Time.time));
                 top = "HIT: " + hitName + "  ·  $" + contractPay.ToString("N0") + "  ·  " + secs / 60 + ":" + (secs % 60).ToString("00");
                 hitPhotoImg.texture = hitPhoto;
-                hitCardText.text = "<b>" + hitName + "</b>\n" + hitDesc + "\nLast seen near " + contract.Street + ".";
+                hitCardText.text = "<b>" + hitName + "</b>\n" + hitDesc + "\nLast seen near " + contract.Street + ". Look inside the red circle.";
             }
             hitCard.gameObject.SetActive(contract != null && !riding);
             if (respondAt > 0) top += (top.Length > 0 ? "\n" : "") + "Police on the way · " + Mathf.CeilToInt(respondAt - Time.time) + "s";
