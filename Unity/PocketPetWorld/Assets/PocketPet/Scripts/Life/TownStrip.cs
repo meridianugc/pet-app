@@ -201,7 +201,7 @@ namespace PocketPet
             k.Block(black, StripDesk + V(0, 0, 1.2f), V(4.6f, 1.05f, 0.5f), 0, 0.5f);
             Sign(StripDesk + V(0, 2.65f, 1.3f), 180, "RACE OFFICE", "#C8322B", 4.2f, 0.6f, holder);
             Solids.Add(Rect.MinMaxRect(StripDesk.x - 3, StripDesk.z + 0.95f, StripDesk.x + 3, StripDesk.z + 5));
-            var food = V(-262, 0, 432);
+            var food = V(-256, 0, 432);
             k.Block(gold, food + V(0, 0.45f, 0), V(7.5f, 2.5f, 2.6f), 0, 0.5f);
             k.Box(black, food + V(0, 1.95f, -1.32f), V(4.6f, 1.0f, 0.05f), 0, 0.5f);
             k.Box(red, food + V(0, 2.62f, -1.95f), new Vector3(5, 0.08f, 1.3f), Quaternion.Euler(-14, 0, 0), Vector2.one * 0.5f, true, true);
@@ -340,14 +340,14 @@ namespace PocketPet
             Solids.Add(new Rect(StripX - 0.5f, StripStart + 8.7f, 1, 0.8f));
         }
 
-        /// Lights one lane's side of the tree: amber 0 none, 1..3 which one is lit.
+        /// Lights one lane's side of the tree: amber 0 none, 1..3 which one is lit, 4 all three (the pro tree).
         public void SetTree(int lane, bool pre, bool stage, int amber, bool green, bool red)
         {
             var t = tree[lane];
             if (t == null) return;
             void Set(Renderer r, bool on, Material m) { var want = on ? m : treeOff; if (r.sharedMaterial != want) r.sharedMaterial = want; }
             Set(t.Pre, pre, treeWhite); Set(t.Stage, stage, treeWhite);
-            for (int i = 0; i < 3; i++) Set(t.Amber[i], amber == i + 1, treeAmber);
+            for (int i = 0; i < 3; i++) Set(t.Amber[i], amber == i + 1 || amber == 4, treeAmber);
             Set(t.Green, green, treeGreen); Set(t.Red, red, treeRed);
         }
 
