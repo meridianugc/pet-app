@@ -31,7 +31,8 @@ namespace PocketPet
         void Airfield(Kit k)
         {
             SideRunway(k, SideW, "35L", "17R"); SideRunway(k, SideE, "35R", "17L");
-            Tower(k, V(560, 0, 1160));
+            Tower(k, TowerAt);
+            AirfieldLights(k);
             // East end: Maple Air's two maintenance bays and the private jets.
             Hangar(k, V(606, 0, 881), "MAPLE AIR  ·  MAINTENANCE", 90); Hangar(k, V(606, 0, 1010), "SKYLINE  ·  HANGAR 2", 90); Hangar(k, V(606, 0, 1138), "SUMMIT PRIVATE AVIATION", 90);
             // West end: cargo, and the fire station.
@@ -73,6 +74,7 @@ namespace PocketPet
         const float Tick = 0.25f, Gap = 60; const int Jets = 4;
         static readonly float[] Lanes = { 826, 937, 1083 };
 
+        readonly float[] lands = new float[3], rolls = new float[3]; readonly AudioSource[] roar = new AudioSource[Jets]; readonly float[] was = new float[Jets];
         readonly List<Mark>[] routes = new List<Mark>[3];
         readonly Transform[] jets = new Transform[Jets]; readonly List<Tug> tugs = new List<Tug>(); Transform radar; float clock = 60; bool shown = true;
 
@@ -80,9 +82,15 @@ namespace PocketPet
 
         public void Begin()
         {
-            for (int i = 0; i < 3; i++) routes[i] = Route(Lanes[i]);
+            for (int i = 0; i < 3; i++)
+            {
+                var r = routes[i] = Route(Lanes[i]);
+                lands[i] = r.FindIndex(m => m.At.y < 0.1f) * Tick;
+                for (int q = r.Count - 2; q > 0; q--) if ((r[q + 1].At - r[q].At).sqrMagnitude < 0.0001f) { rolls[i] = q * Tick; break; }
+            }
             var paints = new[] { Jet.MapleAir, Jet.Skyline, Jet.AureliaAir, Jet.Nordvind };
             for (int i = 0; i < Jets; i++) { var k = new Kit(); Town.FarJet(k, Vector3.zero, 0, paints[i]); k.Box(Shapes.Glow(Shapes.Hex("#FF3B30")), V(0, 6.2f, 0), V(0.3f, 0.3f, 0.3f), 0, 0.5f); foreach (var x in new[] { -1.4f, 1.4f }) k.Box(Shapes.Glow(Shapes.Hex("#FFFBE8")), V(x, 3.0f, 5.4f), V(0.35f, 0.3f, 0.1f), 0, 0.5f); jets[i] = k.Build(transform, "Moving jet", false).transform; }
+            for (int i = 0; i < Jets; i++) { var s = roar[i] = jets[i].gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 1; s.dopplerLevel = 0.4f; s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = 45; s.maxDistance = 750; s.volume = 0.85f; was[i] = -1; }
             var d = new Kit(); var steel = Shapes.Mat(Shapes.Hex("#D9DCE1"), 0.4f); d.Box(steel, V(0, 1.2f, 0), V(7, 2.2f, 0.3f), 0, 0.5f); d.Box(steel, V(0, 0.6f, -0.8f), V(0.5f, 0.5f, 1.6f), 0, 0.5f); radar = d.Build(transform, "Radar", false).transform; radar.position = V(540, 14, 1140);
             for (int i = 0; i < 4; i++)
             {
@@ -135,6 +143,28 @@ namespace PocketPet
             return true;
         }
 
+        int LaneOf(int jet, int visit) => ((visit * Jets + jet) % 3 + 3) % 3;
+
+        /// Seconds until the next wheels touch the west runway.
+        public float NextTouchdown()
+        {
+            float best = 999;
+            for (int i = 0; i < Jets; i++) for (int ahead = 0; ahead < 2; ahead++) { float t = clock - i * Gap; int visit = Mathf.FloorToInt(t / (Jets * Gap)) + ahead; float left = lands[LaneOf(i, visit)] - (t - visit * Jets * Gap); if (left > 0) best = Mathf.Min(best, left); }
+            return best;
+        }
+
+        /// The recording builds for a while before the engines pass you, so it starts a little way in.
+        void Roar(int i, float t, int lane)
+        {
+            float roll = rolls[lane];
+            if (was[i] >= 0 && was[i] < roll && t >= roll && jets[i].gameObject.activeInHierarchy)
+            {
+                if (roar[i].clip == null) roar[i].clip = AirSounds.Clip("takeoff");
+                roar[i].time = 9; roar[i].Play();
+            }
+            was[i] = t;
+        }
+
         void Update()
         {
             var cam = Camera.main; var me = cam != null ? cam.transform.position : Avatar.Player != null ? Avatar.Player.position : Vector3.zero;
@@ -146,9 +176,10 @@ namespace PocketPet
             const float round = Jets * Gap;
             for (int i = 0; i < Jets; i++)
             {
-                float t = clock - i * Gap; int visit = Mathf.FloorToInt(t / round); bool on = Where(((visit * Jets + i) % 3 + 3) % 3, t - visit * round, out var at, out var rot);
+                float t = clock - i * Gap; int visit = Mathf.FloorToInt(t / round); int lane = LaneOf(i, visit); float mine = t - visit * round; bool on = Where(lane, mine, out var at, out var rot);
                 if (jets[i].gameObject.activeSelf != on) jets[i].gameObject.SetActive(on);
                 if (on) jets[i].SetPositionAndRotation(at, rot);
+                Roar(i, on ? mine : -1, lane);
             }
             radar.Rotate(0, Time.deltaTime * 60, 0);
             foreach (var g in tugs)

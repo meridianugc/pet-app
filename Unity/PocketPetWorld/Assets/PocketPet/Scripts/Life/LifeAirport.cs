@@ -69,6 +69,7 @@ namespace PocketPet
             door.transform.SetParent(Town.transform, false);
             door.transform.position = Town.TerminalDoor;
             SetUpSummit();
+            SetUpCityTrain();
             var t = door.AddComponent<Thing>();
             t.Id = "terminaldoor"; t.Title = "Maple International";
             t.Stand = Town.TerminalStand; t.Face = 0;
@@ -397,7 +398,7 @@ namespace PocketPet
             jet.GearDown(true); jet.LandingLight(true);
             float s = 0, v = 0, y = 0, pitch = 0, t = 0;
             var stand = a + dir * 260 + side * 48 + Vector3.up * 3;
-            Sfx("ui_open_002", 0.3f);
+            AirSounds.Takeoff();
             while (t < 16 && !skipFlight)
             {
                 float dt = Time.deltaTime; t += dt;
@@ -420,6 +421,7 @@ namespace PocketPet
             var cruise = new Vector3(0, 1600, -15000);
             BuildClouds(cruise);
             clouds.gameObject.SetActive(true);
+            AirSounds.StopJet(); AirSounds.Cabin(true);
             jet.GearDown(false); jet.LandingLight(false);
             float spent = 0; t = 0;
             bool menuShown = false;
@@ -441,6 +443,7 @@ namespace PocketPet
                 yield return null;
             }
             clouds.gameObject.SetActive(false);
+            AirSounds.Cabin(false);
             AddMinutes(hours * 60);
             Save.needs[(int)Need.Energy] = Mathf.Min(100, Save.needs[(int)Need.Energy] + 10);
 

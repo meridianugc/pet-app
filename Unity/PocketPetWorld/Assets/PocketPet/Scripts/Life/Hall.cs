@@ -188,9 +188,64 @@ namespace PocketPet
             walks.Add(new Walk { Who = who, A = a, B = b, T = at, Speed = 1.15f + (look % 5) * 0.09f, Back = look % 2 == 0 });
         }
 
+        class Mover { public Avatar Who; public float D; public string Doing = ""; }
+        class Flow { public Vector3[] Path; public float[] At; public float Len, Gate, Clock; public List<Mover> People = new List<Mover>(); }
+        readonly List<Flow> flows = new List<Flow>(); readonly List<Transform> still = new List<Transform>(); float look;
+
+        /// People walking a path one behind the other, stopping in line where someone has to let them
+        /// through (at path point "gate"), and starting over out of sight at the end.
+        public void Line(Vector3[] path, int gate, int count, string[] models)
+        {
+            var f = new Flow { Path = path, At = new float[path.Length] };
+            for (int i = 1; i < path.Length; i++) f.At[i] = f.At[i - 1] + (path[i] - path[i - 1]).magnitude;
+            f.Len = f.At[path.Length - 1]; f.Gate = f.At[gate];
+            for (int i = 0; i < count; i++)
+            {
+                var who = Avatar.Spawn(transform, models[i % models.Length], 1 + i % 4, (i * 5) % 6, (i * 3 + 1) % 8, (i * 2) % 5, "Passenger");
+                if (i % 3 != 2) { var c = Shapes.RoundedBox(who.transform, V(0.32f, 0.36f, -0.42f), V(0.34f, 0.56f, 0.22f), Shapes.Mat(Shapes.Hex(new[] { "#1F3E6B", "#2B2B33", "#8A5A2B", "#7A1F24" }[i % 4]), 0.45f), "Roller bag", false, 0.05f); c.transform.localRotation = Quaternion.Euler(-20, 0, 0); }
+                // Half of them in the line, the rest on their way to or from it.
+                f.People.Add(new Mover { Who = who, D = i < 6 ? f.Gate - i * 1.05f : Mathf.Repeat(f.Gate + (i - 5) * (f.Len - 7) / (count - 5), f.Len) });
+            }
+            f.People.Sort((a, b) => b.D.CompareTo(a.D)); flows.Add(f); foreach (var p in f.People) Put(f, p, 1);
+        }
+
+        /// Someone who stays put. They're only drawn while you're near enough to tell.
+        public Avatar Stay(Vector3 at, float yaw, string model, int n, bool sit = false, float seat = 0.5f)
+        {
+            var a = Avatar.Spawn(transform, model, 1 + n % 4, (n * 2) % 6, (n * 3) % 8, n % 5, "Traveler");
+            a.transform.SetPositionAndRotation(sit ? at + Vector3.up * (seat + Sim.SitLift) : at, Quaternion.Euler(0, yaw, 0));
+            if (sit) a.Freeze("sitdown"); else a.Play("idle", false, true);
+            still.Add(a.transform); return a;
+        }
+
+        static void Put(Flow f, Mover p, float turn)
+        {
+            int i = 1; while (i < f.Path.Length - 1 && f.At[i] < p.D) i++;
+            var a = f.Path[i - 1]; var b = f.Path[i]; p.Who.transform.position = Vector3.Lerp(a, b, (p.D - f.At[i - 1]) / Mathf.Max(0.01f, f.At[i] - f.At[i - 1]));
+            var d = V(b.x - a.x, 0, b.z - a.z); if (d.sqrMagnitude > 0.001f) p.Who.transform.rotation = Quaternion.Slerp(p.Who.transform.rotation, Quaternion.LookRotation(d), turn);
+        }
+
+        void Flowing(Flow f, float dt)
+        {
+            f.Clock += dt; bool open = f.Clock > 5; var me = Avatar.Player != null ? Avatar.Player.position : Vector3.one * 9999;
+            for (int i = 0; i < f.People.Count; i++)
+            {
+                var p = f.People[i]; var ahead = f.People[(i + f.People.Count - 1) % f.People.Count]; float gap = Mathf.Repeat(ahead.D - p.D, f.Len), go = 1.25f * dt;
+                if (gap < 1.0f && gap > 0) go = 0;
+                if (p.D <= f.Gate && p.D + go > f.Gate) { if (open) { open = false; f.Clock = 0; } else go = 0; }
+                var to = me - p.Who.transform.position; to.y = 0; if (to.sqrMagnitude < 0.9f && Vector3.Dot(to, p.Who.transform.forward) > 0) go = 0;
+                p.D += go; if (p.D >= f.Len) p.D -= f.Len;
+                string doing = go > 0 ? "walk" : "idle"; if (doing != p.Doing) { p.Doing = doing; p.Who.Play(doing, false, true); }
+                Put(f, p, dt * 7);
+            }
+        }
+
         void Update()
         {
             if (w == null || Hall.In != w) return;         // nobody's here to see it
+            foreach (var f in flows) Flowing(f, Time.deltaTime);
+            look -= Time.deltaTime;
+            if (look <= 0 && Avatar.Player != null) { look = 0.5f; var me = Avatar.Player.position; foreach (var s in still) { bool near = (s.position - me).sqrMagnitude < 42 * 42; if (s.gameObject.activeSelf != near) s.gameObject.SetActive(near); } }
             float t = Time.time, dt = Time.deltaTime;
             foreach (var s in stairs) { float f = Mathf.Repeat(t * 1.6f, 1); s.T.position = s.Home + s.Slope * (s.Up ? f : 1 - f); }
             foreach (var b in belts)

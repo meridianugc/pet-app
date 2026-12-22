@@ -28,6 +28,7 @@ namespace PocketPet
         public static readonly List<(Vector3 at, float yaw, string gate)> Gates = new List<(Vector3, float, string)>();
         public readonly List<Jet> ParkedJets = new List<Jet>();
         public Transform AirRoot { get; private set; }
+        public AirTraffic Jets { get; private set; }
 
         static readonly Material AirGlass = Shapes.Mat(Shapes.Hex("#7FA6C0"), 0.95f);
         static readonly Material Steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.75f);
@@ -128,7 +129,7 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(AirW, TermN + 3.3f, AirE, AirN));
 
             k.Build(AirRoot, "Airport parts");
-            var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); moving.AddComponent<AirTraffic>().Begin();
+            var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); Jets = moving.AddComponent<AirTraffic>(); Jets.Begin();
         }
 
         static Material Stone(string hex) => EuroTex.Stone(hex);
@@ -278,6 +279,7 @@ namespace PocketPet
             k.Box(AirGlass, V(x0, h + 0.6f, cz), V(0.2f, 1.4f, L), 0, 0.05f);
             k.Box(AirGlass, V(x1, h + 0.6f, cz), V(0.2f, 1.4f, L), 0, 0.05f);
             AirHotel(k);
+            AirStation(k);
             Roofs.Add((Rect.MinMaxRect(x0, z0, x1, z1), 37));
             Solids.Add(Rect.MinMaxRect(x0 - 0.2f, z0 - 0.1f, x1 + 0.2f, z1 + 0.5f));
             Map.Add((Rect.MinMaxRect(x0, z0, x1, z1), Shapes.Hex("#E2E6EC"), 3));
