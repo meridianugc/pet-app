@@ -41,6 +41,8 @@ namespace PocketPet
                 Map(m, "_BaseMap", Tex(k.tex)); Map(m, "_BumpMap", Tex(k.tex + "_n"));
                 if (m.HasProperty("_BumpScale")) m.SetFloat("_BumpScale", k.bump);
                 if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", k.smooth);
+                // The game's sun is warm: white walls lean a little blue so they still read as white.
+                if (kind == "Stucco" && Mathf.Min(tint.r, tint.g, tint.b) > 0.86f) tint = new Color(tint.r * 1.02f, tint.g * 1.06f, tint.b * 1.17f, 1);
                 Shapes.SetColor(m, tint);
             }
             else if (kind == "Flat" || kind == "Shine")
@@ -63,6 +65,13 @@ namespace PocketPet
             {
                 m = From("Water", tint, 0.95f);
                 tint.a = kind == "Rail" ? 0.2f : 0.82f; Shapes.SetColor(m, tint);
+            }
+            else if (kind == "Foam")
+            {
+                m = From("Water", tint, 0.1f);
+                Map(m, "_BaseMap", Tex("foam")); m.mainTexture = Tex("foam");
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.1f);
+                Shapes.SetColor(m, tint);
             }
             else m = Shapes.Mat(tint);
             m.name = name;

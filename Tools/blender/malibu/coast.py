@@ -44,7 +44,7 @@ def bluff(b, xa, xb):
         g = l + (4 if i % 2 == 0 else -4)
         for k in range(16):
             z0, z1 = -585.4 + (585.4 - 546.6) * k / 16, -585.4 + (585.4 - 546.6) * (k + 1) / 16; q = lambda x, z, u=.05: W(x, z, H(g, z) + u)
-            b.face("Concrete#D8D2C6", [q(g - 2.7, z0), q(g + 2.7, z0), q(g + 2.7, z1), q(g - 2.7, z1)])
+            b.face("Paver#DDD6C9", [q(g - 2.7, z0), q(g + 2.7, z0), q(g + 2.7, z1), q(g - 2.7, z1)])
             for s in (-1, 1):
                 a0, a1 = g + s * 2.7, g + s * 3.0; lo, hi = min(a0, a1), max(a0, a1); top4 = [q(lo, z0, .4), q(hi, z0, .4), q(hi, z1, .4), q(lo, z1, .4)]; b.face("Stone#C7B08C", top4)
                 b.face("Stone#C7B08C", [q(lo, z1, -.8), q(lo, z0, -.8), q(lo, z0, .4), q(lo, z1, .4)]); b.face("Stone#C7B08C", [q(hi, z0, -.8), q(hi, z1, -.8), q(hi, z1, .4), q(hi, z0, .4)])
