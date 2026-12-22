@@ -375,7 +375,7 @@ namespace PocketPet
 
         void BuySecretRoom()
         {
-            if (!CanBuy(Save, SecretRoomPrice)) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, SecretRoomPrice)) { Toast(ShortBy(Save, SecretRoomPrice), true); return; }
             Spend(SecretRoomPrice, "Oakline Builders");
             Save.gunRoom = true;
             ApplyGunRoom();

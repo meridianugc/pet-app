@@ -11,7 +11,7 @@ namespace PocketPet
     {
         public const float PalmN = -470, SunsetZ = -540, ShoreZ = -640, CoastZ = -560, CoastX = 1250;
         public const float SandEdge = -694, OceanY = RiverY, PierX = 320, PierEnd = -860, PierHalf = 6;
-        public const float FreewayX = 300, CliffEast = -100, HarborWest = 590;
+        public const float FreewayX = 300, CliffEast = -100, HarborWest = 590, PalmWest = -490;
         public static readonly float[] PalmAves = { -460, -100, 60, 200, 320, 440, 580, 720 };
         static readonly string[] PalmAveNames = { "Bluff Road", "Surfside Avenue", "Kelp Street", "Pacific Avenue", "Pier Way", "Neon Avenue", "Marina Avenue", "Harbor Avenue" };
         public Rect PalmArea => Rect.MinMaxRect(-470, SandEdge, 740, LoopS - 14);
@@ -431,8 +431,10 @@ namespace PocketPet
             if (k == 0)
             {
                 // The bluff-top mansions right over the water, south of Shore Boulevard.
-                for (float x = World.xMin + 40; x < CliffEast - 20; x += 34) Mansion(V(x, 0, -668), 0, (int)x, near, far);
-                for (float x = World.xMin + 20; x < CliffEast; x += 9)
+                // Fixed to the old west edge (x -490): the world grew west for Pinecrest, and the
+                // homes for sale in Realty (BeachHomeX) have their doors on these spots.
+                for (float x = PalmWest + 40; x < CliffEast - 20; x += 34) Mansion(V(x, 0, -668), 0, (int)x, near, far);
+                for (float x = PalmWest + 20; x < CliffEast; x += 9)
                 {
                     var b = Shapes.Ball(root, V(x, -0.6f, SandEdge - 1), 1, x % 2 < 1 ? Rock : RockDark, "Bluff rock");
                     b.transform.localScale = V(10, 4 + (x * 7 % 5), 7);

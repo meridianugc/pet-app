@@ -31,7 +31,7 @@ namespace PocketPet
                 var stand = Town.BeachHomeStand(i);
                 var t = PalmSpot("beachhome" + i, BeachHomeNames[i], new Vector3(stand.x, 0, -661.6f), new Vector3(2.4f, 2.6f, 0.6f), stand, 180);
                 t.Add(new Act { Name = "About this house", Minutes = 0, OnDone = l => l.Toast(l.BeachHomeAbout(k)) });
-                t.Add(new Act { Name = "Buy " + BeachHomeNames[i] + " · $" + BeachHomePrice[i].ToString("N0"), Minutes = 5, Line = "We'll take it.", Blocked = s => s.beachHomes[k] > 0 ? "It's yours" : !CanBuy(s, BeachHomePrice[k]) ? "Needs $" + BeachHomePrice[k].ToString("N0") : null, OnDone = l => l.BuyBeachHome(k) });
+                t.Add(new Act { Name = "Buy " + BeachHomeNames[i] + " · $" + BeachHomePrice[i].ToString("N0"), Minutes = 5, Line = "We'll take it.", Blocked = s => s.beachHomes[k] > 0 ? "It's yours" : !CanBuy(s, BeachHomePrice[k]) ? ShortBy(s, BeachHomePrice[k]) : null, OnDone = l => l.BuyBeachHome(k) });
                 t.Add(new Act { Name = "Rent it to vacationers", Minutes = 1, Blocked = s => s.beachHomes[k] == 0 ? "You don't own it" : s.beachHomes[k] == 2 ? "Already rented out" : null, OnDone = l => { l.Save.beachHomes[k] = 2; l.Toast(BeachHomeNames[k] + " is listed: about $" + BeachNightly(k).ToString("N0") + " a night, paid every morning."); } });
                 t.Add(new Act { Name = "Take it off the rental site", Minutes = 1, Blocked = s => s.beachHomes[k] != 2 ? "It isn't rented out" : null, OnDone = l => { l.Save.beachHomes[k] = 1; l.Toast(BeachHomeNames[k] + " is all yours again."); } });
                 t.Add(new Act { Name = "Relax on the ocean deck", Minutes = 60, Main = Need.Fun, Gain = 35, Also = new[] { (Need.Energy, 15f) }, Anim = "idle", Line = "I could live out here.", Blocked = s => BeachHomeUse(s, k) });
@@ -137,7 +137,7 @@ namespace PocketPet
                 bool ok = st > 0 || CanBuy(Save, BeachHomePrice[i]);
                 var b = Hud.Pill(card.transform, label, ok ? Hud.Mint : new Color(1, 1, 1, 0.1f), ok ? Hud.Ink : Hud.Muted, 19, () =>
                 {
-                    if (Save.beachHomes[k] == 0) { if (CanBuy(Save, BeachHomePrice[k])) BuyBeachHome(k); else { Toast("Not enough money.", true); return; } }
+                    if (Save.beachHomes[k] == 0) { if (CanBuy(Save, BeachHomePrice[k])) BuyBeachHome(k); else { Toast(ShortBy(Save, BeachHomePrice[k]), true); return; } }
                     else Save.beachHomes[k] = Save.beachHomes[k] == 1 ? 2 : 1;
                     OpenRealtyApp(3);
                 });
