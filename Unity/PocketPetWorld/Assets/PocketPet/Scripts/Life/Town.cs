@@ -156,6 +156,7 @@ namespace PocketPet
             Airport();
             DragStrip();
             DriftPark();
+            F1Circuit();
             Lamps();
             StreetLife();
         }
@@ -756,6 +757,7 @@ namespace PocketPet
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
+            if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);
             if (p.z < LoopS - 14 && (p.x < RiverW || p.z < CoastZ + 14)) return PalmDistrict(p);
             if (p.x > LoopE + 12) return BayDistrict(p);

@@ -21,6 +21,7 @@ namespace PocketPet
         public bool BlowOff;                             // blow-off valve pssh on lift
         public bool Pops;                                // crackles on overrun
         public float Volume = 1f;
+        public float Scream = 1f;                        // pitches a recorded bank up (an F1 engine revs far past the recording)
         public string Bank;                              // recorded Engine Simulator bank in Resources/PocketPet/EngineBanks (null = synth)
 
         public EngineProfile Clone() => (EngineProfile)MemberwiseClone();
@@ -34,6 +35,7 @@ namespace PocketPet
                 case "bl-sti": return Boxer;
                 case "bl-370z": return VQ;
                 case "bl-720s": return TwinV8;
+                case "bl-f1": return Formula;
                 case "race": case "bl-phantom": return V12;
                 case "bl-v8": case "bl-v8gt": case "police": case "bl-police": return V8;
                 case "bl-hauler": case "bl-trail": case "truck": return V8Truck;
@@ -49,6 +51,7 @@ namespace PocketPet
         public static readonly EngineProfile V6 = new EngineProfile { Name = "v6", Cyl = 6, Idle = 800, Redline = 7200, Gears = 6, H1 = 1.0f, H2 = 2.2f, H2Mix = 0.45f, Decay = 3.0f, Drive = 1.9f, Noise = 0.25f, Uneven = 0.04f, Bright = 1.0f, Volume = 0.95f, Pops = true };
         public static readonly EngineProfile I6Turbo = new EngineProfile { Name = "i6 turbo", Cyl = 6, Idle = 900, Redline = 8000, Gears = 6, H1 = 1.0f, H2 = 3.0f, H2Mix = 0.55f, Decay = 3.6f, Drive = 2.2f, Noise = 0.22f, Uneven = 0.01f, Bright = 1.25f, Turbo = 1f, Flutter = true, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "i6" };
         public static readonly EngineProfile V12 = new EngineProfile { Name = "v12", Cyl = 12, Idle = 1000, Redline = 9200, Gears = 7, H1 = 1.0f, H2 = 2.0f, H2Mix = 0.7f, Decay = 2.4f, Drive = 2.8f, Noise = 0.14f, Uneven = 0.0f, Bright = 1.6f, Pops = true, Volume = 1.0f, Bank = "v10" };
+        public static readonly EngineProfile Formula = new EngineProfile { Name = "f1", Cyl = 10, Idle = 4000, Redline = 15000, Gears = 8, H1 = 1.0f, H2 = 2.0f, H2Mix = 0.75f, Decay = 2.4f, Drive = 2.8f, Noise = 0.12f, Bright = 1.7f, Pops = true, Volume = 1.0f, Scream = 1.42f, Bank = "v10" };
         public static readonly EngineProfile V8 = new EngineProfile { Name = "v8", Cyl = 8, Idle = 750, Redline = 6900, Gears = 5, H1 = 0.9f, H2 = 1.9f, H2Mix = 0.5f, Decay = 2.6f, Drive = 2.4f, Noise = 0.3f, Uneven = 0.16f, Bright = 0.9f, Pops = true, Volume = 1.05f, Bank = "v8" };
         public static readonly EngineProfile V8Truck = new EngineProfile { Name = "v8 truck", Cyl = 8, Idle = 700, Redline = 5600, Gears = 5, H1 = 0.85f, H2 = 1.7f, H2Mix = 0.4f, Decay = 2.4f, Drive = 2.0f, Noise = 0.32f, Uneven = 0.14f, Bright = 0.7f, Volume = 0.95f };
         public static readonly EngineProfile Flat6 = new EngineProfile { Name = "flat6", Cyl = 6, Idle = 900, Redline = 8800, Gears = 6, H1 = 1.0f, H2 = 2.5f, H2Mix = 0.6f, Decay = 3.0f, Drive = 2.4f, Noise = 0.2f, Uneven = 0.07f, Bright = 1.35f, Turbo = 0.35f, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "f136" };
