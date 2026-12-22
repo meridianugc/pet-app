@@ -329,6 +329,7 @@ namespace PocketPet
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
             var next = transform.position + slide * Speed * dt;
+            if (Player && Town.I != null && Town.I.MedianKeep(transform.position, ref next, Width * 0.5f - 0.05f, out var wall)) Barrier(slide, wall, dt);
             if (Player && Blocked(next)) Glance(next, dt);
             else transform.position = next;
             Terrain(dt);
@@ -563,7 +564,30 @@ namespace PocketPet
             Speed *= -0.25f;
         }
 
-        float scrape;
+        float scrape, knock;
+
+        /// Along a center barrier: bleed off the speed that went into it, swing the nose to run
+        /// along it, and a knock you can feel when you hit it hard. Head-on into its end is a crash.
+        void Barrier(Vector3 slide, Vector3 wall, float dt)
+        {
+            var v = slide * Speed;
+            float into = -Vector3.Dot(v, wall);
+            var along = v - wall * Vector3.Dot(v, wall);
+            if (along.sqrMagnitude < 0.25f || Mathf.Abs(Vector3.Dot(wall, transform.forward)) > 0.9f && into > 3)
+            {
+                if (Mathf.Abs(Speed) > 4) Bumped?.Invoke(Mathf.Abs(Speed));
+                Speed *= -0.25f;
+                return;
+            }
+            float cos = along.magnitude / Mathf.Max(v.magnitude, 0.01f);
+            Speed *= Mathf.Lerp(1, cos, Mathf.Clamp01(dt * 10));
+            Speed = Mathf.MoveTowards(Speed, 0, 2.5f * dt);
+            float yaw = Quaternion.LookRotation(along.normalized * Mathf.Sign(Speed == 0 ? 1 : Speed)).eulerAngles.y;
+            moveYaw = Mathf.MoveTowardsAngle(moveYaw, yaw, 240 * dt);
+            transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 90 * dt), 0);
+            knock -= dt;
+            if (into > 5 && knock <= 0) { knock = 0.5f; Bumped?.Invoke(into); }
+        }
 
         bool Probe(Vector3 p, Vector3 dir)
         {
