@@ -1,0 +1,11 @@
+--- driving fleet car 0: Nissan 370Z (current Ford Mustang Dark Horse)
+after ride: InCar=True liftBusy=False car=Nissan 370Z pos=(4.50, 0.00, -10.40) camMode=Chase
+after down: ShopIn vault=True carBelow=True camMode=Overview
+--- driving fleet car 0: Ford Mustang Dark Horse (current Nissan 370Z)
+after ride: InCar=True liftBusy=False car=Ford Mustang Dark Horse pos=(4.50, 0.00, -10.40) camMode=Chase
+after down: ShopIn vault=True carBelow=True camMode=Overview
+--- driving fleet car 0: Nissan 370Z (current Ford Mustang Dark Horse)
+after ride: InCar=True liftBusy=False car=Nissan 370Z pos=(4.50, 0.00, -10.40) camMode=Chase
+after down: ShopIn vault=True carBelow=True camMode=Overview
+--- picker up: Ford Mustang Dark Horse
+after picker: liftBusy=False carBelow=False camMode=Overview

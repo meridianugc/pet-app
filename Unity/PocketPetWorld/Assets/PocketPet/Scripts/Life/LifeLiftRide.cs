@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -147,6 +148,13 @@ namespace PocketPet
             if (hatchBeacons == null) return;
             float k = rideBeacons ? (Mathf.Repeat(Time.time * 2f, 1f) < 0.5f ? 1.8f : 0.15f) : 0;
             foreach (var l in hatchBeacons) l.intensity = k;
+            // A ride that stopped moving (its coroutine was cut off) never leaves you stuck.
+            if (inRide && Time.unscaledTime - rideBeat > 3f)
+            {
+                inRide = false;
+                Debug.LogWarning("Lift ride stalled; recovering");
+                RecoverRide(rideUp);
+            }
         }
 
         void SetHatch(float open)
@@ -189,7 +197,10 @@ namespace PocketPet
 
         /// The whole way up from the vault floor to the lawn, then off down to Maple Lane.
         /// You ride in the car (hidden); at the end you have the wheel.
-        IEnumerator RideUp(Car ride)
+        IEnumerator RideUp(Car ride) => SafeRide(RideUpSteps(ride), true, true);
+        IEnumerator RideDown(Car ride) => SafeRide(RideDownSteps(ride), false, true);
+
+        IEnumerator RideUpSteps(Car ride)
         {
             var car = ride.transform;
             ride.Stop();
@@ -291,7 +302,7 @@ namespace PocketPet
         }
 
         /// Pull onto the hatch and ride it all the way down into the vault.
-        IEnumerator RideDown(Car ride)
+        IEnumerator RideDownSteps(Car ride)
         {
             var car = ride.transform;
             var H = Home.LiftAt;
@@ -344,6 +355,77 @@ namespace PocketPet
             hatchPlate.position = new Vector3(H.x, -0.15f, H.z);
             SetHatch(0);
             Sfx("ui_confirmation_002", 0.4f);
+        }
+
+        /// Runs a ride, and if anything in it throws, puts everything right instead of leaving
+        /// the camera staring down an empty shaft.
+        IEnumerator SafeRide(IEnumerator steps, bool up, bool top = false)
+        {
+            if (top) { inRide = true; rideUp = up; }
+            while (true)
+            {
+                rideBeat = Time.unscaledTime;
+                if (top && !inRide) yield break;   // the watchdog already put things right
+                object cur;
+                try
+                {
+                    if (!steps.MoveNext()) break;
+                    cur = steps.Current;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    inRide = false;
+                    RecoverRide(up);
+                    yield break;
+                }
+                if (cur is IEnumerator inner) yield return SafeRide(inner, up);
+                else yield return cur;
+            }
+            if (top) inRide = false;
+        }
+
+        bool inRide, rideUp;
+        float rideBeat;
+
+        bool rideRecovering;
+
+        void RecoverRide(bool up)
+        {
+            if (rideRecovering) return;
+            rideRecovering = true;
+            rideBeacons = false;
+            if (vaultShaft != null) vaultShaft.SetActive(false);
+            if (homeShaftLights != null) homeShaftLights.SetActive(false);
+            var H = Home.LiftAt;
+            if (hatchPlate != null) hatchPlate.position = new Vector3(H.x, -0.15f, H.z);
+            if (Vault != null && Vault.VaultLift != null) Vault.VaultLift.position = new Vector3(Vault.VaultSpot.x, 0, Vault.VaultSpot.z);
+            SetHatch(0);
+            liftBusy = false;
+            if (MyCar == null) SpawnMyCar(false);
+            if (up)
+            {
+                // Out on Maple Lane, keys in hand.
+                if (ShopIn == Vault) ExitVault(H + new Vector3(-2.6f, 0, -1f));
+                Save.carBelow = false;
+                MyCar.transform.SetPositionAndRotation(new Vector3(H.x - 7.5f, 0, -10.4f), Quaternion.Euler(0, 270, 0));
+                MyCar.Stop();
+                You.gameObject.SetActive(true);
+                if (!InCar) EnterCar(); else { Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap(); }
+            }
+            else
+            {
+                // Parked on the vault elevator, you standing beside it.
+                if (InCar) { MyCar.Stop(); ExitCar(); }
+                MyCar.transform.SetPositionAndRotation(Vault.VaultSpot, Quaternion.identity);
+                MyCar.Stop();
+                Save.carBelow = true;
+                EnterVault(true);
+                You.gameObject.SetActive(true);
+            }
+            SaveCar(); PlaceCarThing();
+            Toast("The elevator hiccuped, so it put you straight " + (up ? "out on the street." : "down in the vault."));
+            rideRecovering = false;
         }
 
         /// Stopped on (or right by) the lawn hatch?
