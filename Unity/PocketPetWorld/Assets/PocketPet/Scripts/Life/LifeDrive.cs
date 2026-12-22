@@ -67,7 +67,7 @@ namespace PocketPet
             MyCar.Fuel = Save.carFuel;
             MyCar.SetUpSound();
             MyCar.Running = false;
-            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
+            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); Rig.Knock(v); };
             carThing = MyCar.gameObject.AddComponent<Thing>();
             carThing.Id = "car";
             carThing.Title = spec.Full;

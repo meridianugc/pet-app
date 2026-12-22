@@ -382,43 +382,72 @@ namespace PocketPet
         }
         Vector3 shoulderPivotLast;
 
-        float chaseYaw, chaseDist = 8;
-        Vector3 lookSmooth;
+        float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, headingLast, jolt, joltV;
+        Vector3 carLast, push;
+
+        /// How far behind an eased value trails its target after the target moved by 'moved' in dt. Exact for
+        /// any frame time, so uneven frames don't make it wobble.
+        static float Trail(float lag, float moved, float rate, float dt)
+        {
+            if (dt < 1e-5f) return lag;
+            float keep = Mathf.Exp(-rate * dt);
+            return lag * keep + moved / (rate * dt) * (1 - keep);
+        }
+
+        /// The car hit something this hard (m/s): the view takes a knock.
+        public void Knock(float hit) { if (Mode == View.Chase && hit > 5) joltV += Mathf.Min(hit * 1.6f, 38); }
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
         void ApplyChase(bool snap)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.deltaTime > 0 ? Time.deltaTime : Time.unscaledDeltaTime;     // the car's own clock
             // Swing back behind the car whenever you're not dragging to look. (On a phone, holding the gas
             // pedal reads as a held mouse button, which used to stop the camera from ever coming back.)
             if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
             float heading = Walker.eulerAngles.y;
             float sp = Mathf.Abs(ChaseSpeed);
-            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 2.6f);
-            chaseDist = snap ? 6f : Mathf.Lerp(chaseDist, 5.8f + sp * 0.09f, dt * 2);
+            var car = Walker.position;
+            if ((car - carLast).sqrMagnitude > 25 * 25) snap = true;       // the car was moved somewhere else
+            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = Vector3.zero; jolt = joltV = 0; }
+            // The camera hangs off the car itself, a set distance back, and only the turn, the height and the
+            // distance ease. (Easing its place in the world made the car shimmer whenever frames came unevenly.)
+            yawLag = Mathf.Clamp(Trail(yawLag, Mathf.DeltaAngle(headingLast, heading), 4.2f, dt), -38, 38);
+            liftLag = Mathf.Clamp(Trail(liftLag, car.y - carLast.y, 9f, dt), -1.2f, 1.2f);
+            headingLast = heading; carLast = car;
+            chaseYaw = heading - yawLag;
+            chaseDist = snap ? 6f : Mathf.Lerp(chaseDist, 6f + sp * 0.11f, 1 - Mathf.Exp(-dt * 2.2f));
+            var at = car - Vector3.up * liftLag;
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
-            var position = Walker.position + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
-            position = KeepOutOfBuildings(Walker.position, position);
+            var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
+            var position = KeepOutOfBuildings(car, ideal);
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
-                float deck = Town.I.DeckAbove(position.x, position.z, Walker.position.y + 2.5f, 1.5f);
-                if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(Walker.position.y + 1.3f, deck - 1.7f);
+                float deck = Town.I.DeckAbove(position.x, position.z, car.y + 2.5f, 1.5f);
+                if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(car.y + 1.3f, deck - 1.7f);
             }
+            // Squeezed in by a wall or a deck: move in quickly, ease back out.
+            var want = AboveMountain(position) - ideal;
+            push = snap ? want : Vector3.Lerp(push, want, 1 - Mathf.Exp(-dt * (want.sqrMagnitude > push.sqrMagnitude ? 12 : 3.5f)));
             float reach = 5.5f + sp * 0.4f;
-            var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
+            // Lean the view into the turn you're making, so you see where the road goes.
+            leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
+            var ahead = at + Quaternion.Euler(0, chaseYaw + leanIn + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
             // Drag down to look up (at the overpasses and towers) while you drive.
             float up = Mathf.Max(0, 4 - LookPitch);
             if (up > 0) ahead += Vector3.up * Mathf.Tan(Mathf.Min(up, 40) * Mathf.Deg2Rad) * (reach + chaseDist) * 1.1f;
-            lookSmooth = snap ? ahead : Vector3.Lerp(lookSmooth, ahead, 1 - Mathf.Exp(-dt * 6));
             Cam.nearClipPlane = 0.2f;
-            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(58 + sp * 0.4f, 58, 72), snap ? 1 : dt * 2);
-            Cam.transform.position = AboveMountain(snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10)));
-            Cam.transform.rotation = Quaternion.LookRotation(lookSmooth - Cam.transform.position);
+            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(58 + sp * 0.4f, 58, 72), snap ? 1 : 1 - Mathf.Exp(-dt * 2));
+            // A knock after a crash, gone in a moment.
+            float left = Mathf.Min(dt, 0.05f);
+            for (; left > 0; left -= 0.01f) { float h = Mathf.Min(left, 0.01f); joltV += (-jolt * 260 - joltV * 13) * h; jolt += joltV * h; }
+            var place = ideal + push;
+            Cam.transform.position = place + Vector3.up * jolt * 0.12f;
+            Cam.transform.rotation = Quaternion.LookRotation(ahead - place) * Quaternion.Euler(jolt, 0, 0);
             Focus = focusSmooth = Walker.position;
         }
 

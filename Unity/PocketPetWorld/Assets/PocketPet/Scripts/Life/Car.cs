@@ -6,7 +6,7 @@ namespace PocketPet
     /// A drivable car: arcade-feel physics with weight (acceleration, braking, grip that
     /// eases off at speed), spinning and steering wheels, body roll, headlights, brake
     /// lights, a horn and a fuel tank. Also used, without a driver, for town traffic.
-    public class Car : MonoBehaviour
+    public partial class Car : MonoBehaviour
     {
         public class Model
         {
@@ -267,8 +267,25 @@ namespace PocketPet
 
         void Update()
         {
-            float dt = Time.deltaTime;
-            if (dt <= 0 || Ai) return;
+            float frame = Time.deltaTime;
+            if (frame <= 0 || Ai) return;
+            float gas = 0, turnRate = 0, steerAngle = 0;
+            // Small steps of a set size, so the car drives the same (and never skips through a wall)
+            // when the phone drops frames.
+            int steps = Mathf.Clamp(Mathf.CeilToInt(frame / StepSize - 0.01f), 1, 40);
+            if (Player) GatherNear(frame);
+            for (int i = 0; i < steps; i++) Step(frame / steps, out gas, out turnRate, out steerAngle);
+            Lean(frame);
+            Settle(frame);
+            Animate(frame, turnRate, gas, Brake, steerAngle);
+            Smoke(frame);
+            Flames();
+        }
+
+        const float StepSize = 1 / 120f;
+
+        void Step(float dt, out float gas, out float turnRate, out float steerAngle)
+        {
             float top = Spec.TopSpeed * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
@@ -276,7 +293,7 @@ namespace PocketPet
             OpenRoad = Player && (StripRun || (Town.I != null && Town.I.OnHighway(transform.position)));
             if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
             bool empty = Player && Fuel <= 0;
-            float gas = empty ? 0 : Throttle;
+            gas = empty ? 0 : Throttle;
             Boosting = Player && Nitro && NitroLeft > 0 && gas > 0.1f && !Reverse && !Airborne;
             if (Boosting) { top *= 1.3f; NitroLeft = Mathf.Max(0, NitroLeft - dt); }
             else if (NitroCap > 0) NitroLeft = Mathf.Min(NitroCap, NitroLeft + dt * NitroCap / 35f);
@@ -290,9 +307,9 @@ namespace PocketPet
 
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
             steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
-            float steerAngle = steerSmooth * Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
+            steerAngle = steerSmooth * Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
             if (!Spec.OffRoad && !Spec.Boat && Mtn.Snowy(transform.position)) steerAngle *= 0.85f;
-            float turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
+            turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
             // Keep the gas on to hold the slide; let go of the drift button to grip up again.
@@ -315,6 +332,7 @@ namespace PocketPet
                 float slipNow = Mathf.DeltaAngle(moveYaw, transform.eulerAngles.y);
                 if (Mathf.Sign(turnRate) == Mathf.Sign(slipNow)) turnRate *= Mathf.Clamp01((MaxSlip - Mathf.Abs(slipNow)) / 22f);
             }
+            if (Player) turnRate = AlongWall(turnRate);
             transform.Rotate(0, turnRate * dt, 0);
             // The car slides where it was heading and only slowly lines back up while drifting.
             float heading = transform.eulerAngles.y;
@@ -325,18 +343,15 @@ namespace PocketPet
             float grip = Drifting ? (Handbrake ? 1.1f : 2.2f) / (Player ? Spec.Drift : 1) : Speed < 0 ? 40 : 16;
             // Snow and ice up in the mountains: the back end wanders unless you've got off-road tires.
             if (!Spec.Boat && !Spec.Sled && Mtn.Snowy(transform.position)) grip *= Spec.OffRoad ? 0.7f : 0.38f;
+            if (touching > 0 && Player) grip = Mathf.Min(grip, 3);          // the wall decides which way you slide
             moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
-            var next = transform.position + slide * Speed * dt;
-            if (Player && Blocked(next)) Glance(next, dt);
+            var next = transform.position + (slide * Speed + recoil) * dt;
+            if (Player) Travel(next, dt);
             else transform.position = next;
             Terrain(dt);
             if (Player) Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
-
-            Animate(dt, turnRate, gas, Brake, steerAngle);
-            Smoke(dt);
-            Flames();
         }
 
         /// Blue nitrous flames out of the exhaust while boosting.
@@ -449,10 +464,10 @@ namespace PocketPet
         void Animate(float dt, float turnRate, float gas, float brake, float steerAngle)
         {
             // Body roll and pitch for weight.
-            roll = Mathf.Lerp(roll, -turnRate * Mathf.Abs(Speed) * 0.0035f, dt * 4);
+            roll = Mathf.Lerp(roll, Mathf.Clamp(turnRate * Speed * 0.0016f, -2.6f, 2.6f), 1 - Mathf.Exp(-dt * 5));   // cars lean out of a turn
             float acc = (gas - brake) * 2.2f;
-            pitch = Mathf.Lerp(pitch, -acc * 0.9f, dt * 3);
-            Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll);
+            pitch = Mathf.Lerp(pitch, -acc * 0.9f, 1 - Mathf.Exp(-dt * 4));
+            Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch + jolt.x, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll + jolt.y);
             wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
             if (Burning) burnSpin += 2300 * dt;
             if (Ai) steerAngle = Mathf.Clamp(turnRate * 0.25f, -30, 30);
@@ -473,8 +488,6 @@ namespace PocketPet
                 engine.Tick(dt, Mathf.Abs(Speed) / top, Mathf.Clamp01(gas), (Player && Running) || Heard > 0.02f, Player ? Spec.Loud : Spec.Loud * Heard);
             }
         }
-
-        public event System.Action<float> Bumped;
 
         // ---------- Hills and jumps (the dunes) ----------
 
@@ -500,7 +513,7 @@ namespace PocketPet
                 return;
             }
             float ground = Town.GroundY(p.x, p.z, p.y);
-            if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { slopePitch = Mathf.Lerp(slopePitch, 0, dt * 6); slopeRoll = Mathf.Lerp(slopeRoll, 0, dt * 6); return; }
+            if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { Vy = 0; return; }
             Vy -= 24f * dt;
             float y = p.y + Vy * dt;
             if (y <= ground)
@@ -516,100 +529,31 @@ namespace PocketPet
                 if (Airborne) AirTime += dt;
             }
             transform.position = new Vector3(p.x, y, p.z);
-            if (!Airborne)
-            {
-                // Lean with the slope under the wheels.
-                float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
-                var f = transform.forward; var r = transform.right;
-                float hf = Town.GroundY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.GroundY(p.x - f.x * half, p.z - f.z * half, y);
-                float hr = Town.GroundY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.GroundY(p.x - r.x * side, p.z - r.z * side, y);
-                float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
-                slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(tp, -32, 32), dt * 10);
-                slopeRoll = Mathf.Lerp(slopeRoll, Mathf.Clamp(tr, -25, 25), dt * 10);
-            }
-            else slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2);
+        }
+
+        /// Lean with the slope under the wheels (once a frame; the height is followed every step).
+        void Lean(float dt)
+        {
+            if (Spec.Boat) return;
+            var p = transform.position; float y = p.y;
+            if (Airborne) { slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2); return; }
+            float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
+            var f = transform.forward; var r = transform.right;
+            float hf = Town.GroundY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.GroundY(p.x - f.x * half, p.z - f.z * half, y);
+            float hr = Town.GroundY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.GroundY(p.x - r.x * side, p.z - r.z * side, y);
+            float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
+            float k = 1 - Mathf.Exp(-dt * 12);
+            slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(tp, -32, 32), k);
+            slopeRoll = Mathf.Lerp(slopeRoll, Mathf.Clamp(tr, -25, 25), k);
         }
 
         /// On a highway (Loop 1, Route 9, the I-5): a higher top speed.
         public bool OpenRoad { get; private set; }
 
-        /// Hitting a wall at an angle scrapes along it and keeps most of your speed; only a
-        /// near head-on hit bounces you back.
-        void Glance(Vector3 next, float dt)
-        {
-            var p0 = transform.position;
-            var move = next - p0; move.y = 0;
-            float len = move.magnitude;
-            if (len < 1e-5f) return;
-            var big = Mathf.Abs(move.x) > Mathf.Abs(move.z) ? new Vector3(move.x, 0, 0) : new Vector3(0, 0, move.z);
-            var small = move - big;
-            Vector3? slid = null;
-            if (big.sqrMagnitude > 1e-8f && !Probe(p0 + big, big)) slid = p0 + big;
-            else if (small.sqrMagnitude > 1e-8f && !Probe(p0 + small, small)) slid = p0 + small;
-            float keep = slid.HasValue ? (slid.Value - p0).magnitude / len : 0;
-            if (keep > 0.35f)
-            {
-                transform.position = new Vector3(slid.Value.x, p0.y, slid.Value.z);
-                Speed = Mathf.MoveTowards(Speed, Speed * keep, 10f * dt);
-                // Turn the nose to run along the wall.
-                var along = (slid.Value - p0).normalized * Mathf.Sign(Speed);
-                float yaw = Quaternion.LookRotation(along).eulerAngles.y;
-                transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 90 * dt), 0);
-                scrape += dt;
-                if (scrape > 0.35f && Mathf.Abs(Speed) > 6) { scrape = 0; Bumped?.Invoke(Mathf.Abs(Speed) * 0.3f); }
-                return;
-            }
-            if (Mathf.Abs(Speed) > 4) Bumped?.Invoke(Mathf.Abs(Speed));
-            Speed *= -0.25f;
-        }
-
-        float scrape;
-
-        bool Probe(Vector3 p, Vector3 dir)
-        {
-            var front = p + dir.normalized * Length * 0.45f;
-            if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z))) return Abroad.CarBlocked(new Vector2(front.x, front.z), Spec.Boat) || HitsCar(front);
-            if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
-            if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
-                foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
-            if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
-            return HitsCar(front);
-        }
-
-        /// Another car right where we're going. Parked-away cars that are switched off (garages, the
-        /// vault, showrooms out of sight) and cars on a deck above or below us don't count: those
-        /// were invisible walls (under every overpass, over the vault).
-        bool HitsCar(Vector3 front)
-        {
-            foreach (var other in All)
-            {
-                if (other == this || other == null || !other.isActiveAndEnabled) continue;
-                var d = other.transform.position - front;
-                if (Mathf.Abs(d.y) > 2.2f) continue;
-                d.y = 0;
-                if (d.sqrMagnitude < 1.6f * 1.6f) return true;
-            }
-            return false;
-        }
-
-        bool Blocked(Vector3 p)
-        {
-            // Probe where the car is going, not where the nose points: mid-drift the nose faces the
-            // curb, and probing there stopped the slide dead against nothing.
-            var go = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
-            var front = p + go * Mathf.Sign(Speed) * Mathf.Lerp(Length * 0.45f, Mathf.Max(Width, Length * 0.3f) * 0.5f, Mathf.Clamp01(Mathf.Abs(Slip) / 60f));
-            if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z))) return Abroad.CarBlocked(new Vector2(front.x, front.z), Spec.Boat) || HitsCar(front);
-            if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
-            if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
-                foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
-            if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
-            return HitsCar(front);
-        }
-
         /// Screenshots: start the car already rolling at this speed.
         public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
 
-        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; moveYaw = transform.eulerAngles.y; }
+        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; moveYaw = transform.eulerAngles.y; }
 
         public float Kmh => Mathf.Abs(Speed) * 3.6f;
     }
