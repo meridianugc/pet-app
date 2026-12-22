@@ -634,6 +634,8 @@ namespace PocketPet
             Toast(done + " Now " + Save.flipCondition + "% shape, worth about $" + Worth(Save.flipModel, Save.flipCondition).ToString("N0") + ".");
         }
 
+        static readonly string[] BuyerPics = { "house-with-garden", "graduation-cap", "fuel-pump", "smiling-face-with-sunglasses", "red-heart", "teacup-without-handle" };
+
         void SellProject()
         {
             int worth = Worth(Save.flipModel, Save.flipCondition);
@@ -641,15 +643,14 @@ namespace PocketPet
             var rng = new System.Random(Save.day * 7 + Save.flipCondition);
             string[] buyers = { "Dana from Oak Street", "a college student", "the Pump & Go owner", "a guy named Rocco", "a young couple", "Ms. Albright" };
             Hud.OpenModal("Offers for your " + UsedCars[Save.flipModel].name, new Vector2(960, 560), out var body);
-            var info = Ui.Label("Info", body, "You paid $" + Save.flipPaid.ToString("N0") + ". It's in " + Save.flipCondition + "% shape. Pick an offer, or keep fixing it up for more.", 23, Hud.Muted, false, TextAnchor.UpperLeft);
+            var info = Ui.Label("Info", body, "You paid $" + Save.flipPaid.ToString("N0") + ". It's in " + Save.flipCondition + "% shape. Fix it up more for better offers.", 23, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(890, 64));
             for (int i = 0; i < 3; i++)
             {
                 int offer = Mathf.RoundToInt(worth * (0.84f + (float)rng.NextDouble() * 0.2f + charisma * 0.012f) / 10f) * 10;
                 string who = buyers[rng.Next(buyers.Length)];
                 int profit = offer - Save.flipPaid;
-                var b = Hud.Pill(body, "$" + offer.ToString("N0") + " from " + who + "   (" + (profit >= 0 ? "+" : "–") + "$" + Mathf.Abs(profit).ToString("N0") + ")", i == 0 ? Hud.Mint : new Color(1, 1, 1, 0.12f), i == 0 ? Hud.Ink : Color.white, 25, () => { Hud.CloseModal(); CompleteSale(offer, who); });
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -90 - i * 92), new Vector2(890, 78));
+                PicCard(body, i * 300, 70, 288, 300, ActIcons.Art(BuyerPics[Array.IndexOf(buyers, who)]), who, profit >= 0 ? "$" + profit.ToString("N0") + " profit" : "$" + (-profit).ToString("N0") + " loss", "$" + offer.ToString("N0"), true, false, () => { Hud.CloseModal(); CompleteSale(offer, who); });
             }
             var keep = Hud.Pill(body, "Keep it for now", new Color(1, 1, 1, 0.06f), Hud.Muted, 22, Hud.CloseModal);
             Ui.Place((RectTransform)keep.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(300, 64));

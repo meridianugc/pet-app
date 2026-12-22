@@ -182,42 +182,24 @@ namespace PocketPet
             var spec = Car.Lineup[index];
             Hud.OpenModal(spec.Full, new Vector2(1000, 640), out var body);
             int total = Total(index);
-            var lines = new List<(string, string, Color)>
-            {
-                ("Sticker price", "$" + Sticker(index).ToString("N0"), Color.white),
-                ("Your trade-in", TradeIn() > 0 ? "-$" + TradeIn().ToString("N0") : "none", Hud.Muted),
-                ("Haggled off", Discount(index) > 0 ? "-$" + Discount(index).ToString("N0") : "$0", Discount(index) > 0 ? Hud.Mint : Hud.Muted),
-                ("You pay", "$" + total.ToString("N0"), Hud.Gold),
-            };
-            for (int i = 0; i < lines.Count; i++)
-            {
-                var (a, b, c) = lines[i];
-                var l = Ui.Label("L", body, a, 26, i == 3 ? Color.white : Hud.Muted, i == 3, TextAnchor.MiddleLeft);
-                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -i * 50), new Vector2(460, 44));
-                var r = Ui.Label("R", body, b, 26, c, true, TextAnchor.MiddleRight);
-                Ui.Place(r.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(460, -i * 50), new Vector2(460, 44));
-            }
-            var rule = Ui.Panel("Rule", body, new Color(1, 1, 1, 0.12f));
-            Ui.Place(rule.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -146), new Vector2(920, 2));
-            var note = Ui.Label("Note", body, "Rory at Row Motors: \"" + (haggleDone ? "That's my best price, friend." : haggleOff > 0 ? "You drive a hard bargain." : "Great choice. What do you think?") + "\"", 21, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(note.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -214), new Vector2(920, 40));
+            // The car itself, what Rory wants for it, and three ways to answer.
+            var show = Hud.Card("Car", body, new Color(1, 1, 1, 0.1f));
+            Ui.Place(show.rectTransform, TopLeft, TopLeft, Vector2.zero, new Vector2(400, 220));
+            Photo.Into(show.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(388, 208), "deal" + index, Shapes.Hex("#2B3350"), r => CarForPhoto(r, new OwnedCar { model = index }));
+            PicStat(body, new Vector2(412, 0), new Vector2(160, 168), "automobile", "$" + Sticker(index).ToString("N0"), "Sticker price");
+            PicStat(body, new Vector2(584, 0), new Vector2(160, 168), "handshake", Discount(index) > 0 ? "-$" + Discount(index).ToString("N0") : "$0", "Haggled off", Discount(index) > 0 ? Hud.Mint : (Color?)null);
+            PicStat(body, new Vector2(756, 0), new Vector2(160, 168), "money-bag", "$" + total.ToString("N0"), TradeIn() > 0 ? "You pay, trade-in off" : "You pay", Hud.Gold);
+            var note = Ui.Label("Note", body, "Rory: \"" + (haggleDone ? "That's my best price, friend." : haggleOff > 0 ? "You drive a hard bargain." : "Great choice. What do you think?") + "\"", 20, Hud.Muted, false, TextAnchor.UpperLeft);
+            Hud.Fit(note, 13);
+            Ui.Place(note.rectTransform, TopLeft, TopLeft, new Vector2(416, -182), new Vector2(500, 34));
 
             int down = Mathf.CeilToInt(total * 0.2f / 10f) * 10;
             int weekly = Mathf.CeilToInt((total - down) * LoanRate / 10f / 10f) * 10;
-            bool owned = Save.car == index && Save.carClaimed;
-            var buttons = new List<(string, bool, Action)>
-            {
-                ("Pay cash · $" + total.ToString("N0"), !owned && CanBuy(Save, total), () => { Hud.CloseModal(); BuyCarFor(index, total, 0, 0); }),
-                ("Finance · $" + down.ToString("N0") + " down, $" + weekly.ToString("N0") + "/week for 10 weeks", !owned && CanBuy(Save, down) && Save.loanLeft <= 0, () => { Hud.CloseModal(); BuyCarFor(index, down, weekly, weekly * 10); }),
-                (haggleDone || haggleTries <= 0 ? "No more haggling" : "Haggle (" + haggleTries + (haggleTries == 1 ? " try left)" : " tries left)"), !haggleDone && haggleTries > 0, () => Haggle(index)),
-            };
-            if (Save.loanLeft > 0) buttons[1] = ("Finish your current car loan first ($" + Save.loanLeft.ToString("N0") + " left)", false, null);
-            for (int i = 0; i < buttons.Count; i++)
-            {
-                var (label, ok, click) = buttons[i];
-                var b = Hud.Pill(body, label, i == 0 && ok ? Hud.Mint : ok ? new Color(1, 1, 1, 0.14f) : new Color(1, 1, 1, 0.05f), i == 0 && ok ? Hud.Ink : ok ? Color.white : Hud.Muted, 22, () => { if (ok) click(); else Sfx("ui_error_004", 0.4f); });
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 8 + (buttons.Count - 1 - i) * 76), new Vector2(920, 64));
-            }
+            bool owned = Save.car == index && Save.carClaimed, loan = Save.loanLeft > 0;
+            PicCard(body, 0, 234, 298, 282, ActIcons.Art("dollar-banknote"), "Pay cash", "All yours today", "$" + total.ToString("N0"), !owned && CanBuy(Save, total), false, () => { Hud.CloseModal(); BuyCarFor(index, total, 0, 0); });
+            PicCard(body, 309, 234, 298, 282, ActIcons.Art("credit-card"), "Finance", loan ? "Finish your loan first, $" + Save.loanLeft.ToString("N0") + " left" : "then $" + weekly.ToString("N0") + " a week for 10 weeks", "$" + down.ToString("N0") + " down", !owned && CanBuy(Save, down) && !loan, false, () => { Hud.CloseModal(); BuyCarFor(index, down, weekly, weekly * 10); });
+            bool talk = !haggleDone && haggleTries > 0;
+            PicCard(body, 618, 234, 298, 282, ActIcons.Art("speech-balloon"), "Haggle", talk ? "Talk the price down" : "He won't go lower", talk ? haggleTries + (haggleTries == 1 ? " try left" : " tries left") : "Done", talk, false, () => Haggle(index));
         }
 
         void Haggle(int index)
