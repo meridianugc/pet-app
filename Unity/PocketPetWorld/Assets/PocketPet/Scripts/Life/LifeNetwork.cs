@@ -320,6 +320,7 @@ namespace PocketPet
             if (Save.dropCrate < 0) return;
             int g = Save.dropCrate, q = Save.dropCrateQty;
             Save.dealStock[g] += q;
+            AddQuality(g, q, 3);   // straight off the plane: better than Vic's
             Save.dropCrate = -1;
             if (crateBlocked) { crateBlocked = false; Home.Grid.Block(HouseGrid.ToCell(DropAt), false); }
             if (crate != null) Destroy(crate);

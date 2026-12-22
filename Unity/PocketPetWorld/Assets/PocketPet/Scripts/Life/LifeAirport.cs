@@ -76,6 +76,20 @@ namespace PocketPet
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.4f, 0.3f); box.size = new Vector3(6, 2.8f, 0.8f);
             t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterTerminal(airHome, airHome.Entry, 0) });
             t.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+            // The doors at the two Arrivals curbs.
+            foreach (var (at, stand, face) in PocketPet.Town.CurbDoors)
+            {
+                var side = new GameObject("Terminal curb door");
+                side.transform.SetParent(Town.transform, false);
+                side.transform.SetPositionAndRotation(at, Quaternion.Euler(0, face, 0));
+                var c = side.AddComponent<Thing>();
+                c.Id = "terminaldoor"; c.Title = "Maple International";
+                c.Stand = stand; c.Face = face;
+                var cb = side.AddComponent<BoxCollider>(); cb.center = new Vector3(0, 1.4f, 0.1f); cb.size = new Vector3(5, 2.8f, 0.8f);
+                var out2 = stand;
+                c.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => { l.EnterTerminal(airHome, airHome.Entry, 0); l.terminalOut = out2; } });
+                c.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+            }
 
             if (!string.IsNullOrEmpty(Save.abroad)) StartCoroutine(ResumeAbroad());
         }
@@ -181,17 +195,39 @@ namespace PocketPet
                 Toast(Save.ticketTo == "" ? "Maple International! Buy a ticket at the desks, check in, then security and your gate." : "Check in at the desks, then security is straight ahead.");
         }
 
+        /// The curb door you came in by, so you come back out there (null: the front doors).
+        Vector3? terminalOut;
+
+        /// Stopped up at the Departures curb: a valet takes the car down to the lower level and you
+        /// walk straight in.
+        bool ValetAtDepartures()
+        {
+            if (!PocketPet.Town.AtDepartures(MyCar.transform.position, out int side)) return false;
+            if (Save.wanted > 0) { Toast("Lose the police first.", true); return true; }
+            var (at, yaw) = PocketPet.Town.ValetSpot(side);
+            MyCar.Stop();
+            MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            ExitCar();
+            if (InCar) return true;
+            EnterTerminal(airHome, airHome.Entry, 0);
+            terminalOut = PocketPet.Town.CurbDoors[side < 0 ? 0 : 1].stand;
+            Toast("The valet takes your car down to Arrivals. It'll be right outside the doors.");
+            return true;
+        }
+
         void LeaveTerminal()
         {
             var land = Abroad.Here;
             airIn = null; ShopIn = null;
             You.ResetAll();
             You.Grid = null;
-            var p = land == null ? Town.TerminalStand : land.DoorStand;
-            You.Place(p, land == null ? 180 : 0);
+            var curb = land == null ? terminalOut : null;
+            terminalOut = null;
+            var p = land == null ? curb ?? PocketPet.Town.TerminalStand : land.DoorStand;
+            You.Place(p, curb != null ? (curb.Value.x < 300 ? 270 : 90) : land == null ? 180 : 0);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Bounds = Town.CamBounds;
-            Rig.Focus = p; Rig.Yaw = land == null ? 0 : 180; Rig.Pitch = 30; Rig.Distance = 20;
+            Rig.Focus = p; Rig.Yaw = land == null ? 0 : 180; Rig.Pitch = curb != null ? 8 : 30; Rig.Distance = curb != null ? 7 : 20;
             Rig.FollowTarget = You.transform;
             Rig.Snap();
             if (land != null) Abroad.Stream(p, true);
@@ -337,6 +373,7 @@ namespace PocketPet
         {
             flying = true; boarded = false; skipFlight = false;
             string from = Save.abroad, to = Save.ticketTo;
+            Abroad.Crumb("takeoff " + (from == "" ? "home" : from) + " to " + (to == "" ? "home" : to));
             var land = LandOf(to);
             float hours = FlightHours(from, to);
             Hud.CloseModal();
@@ -376,7 +413,8 @@ namespace PocketPet
 
             // 2. Cruise over the clouds while the country builds (and the hours go by). The build
             // waits until you're up, so the takeoff stays smooth.
-            if (!built) StartCoroutine(BuildLand(land, () => built = true));
+            Abroad.Crumb("cruise");
+            if (!built) StartCoroutine(BuildLand(land, () => { built = true; Abroad.Crumb("built " + land.Id); }));
             var cruise = new Vector3(0, 1600, -15000);
             BuildClouds(cruise);
             clouds.gameObject.SetActive(true);
@@ -404,6 +442,7 @@ namespace PocketPet
 
             // 3. Landing: down the glide slope onto the runway at the other end.
             Abroad.Here = land;
+            Abroad.Crumb("landing");
             Abroad.UnloadAllBut(land);
             Runway(to, out var la, out var lb);
             Abroad.Stream(la, true);
@@ -451,6 +490,7 @@ namespace PocketPet
             ShowFlightUi(false, "");
             Hud.Safe.gameObject.SetActive(true);
             flying = false;
+            Abroad.Crumb(null);
             arriving = true;
             if (to == "" && renting) ReturnRental();
             var w = TerminalFor(to);
@@ -460,9 +500,22 @@ namespace PocketPet
             Save.Write();
         }
 
-        void InFlightMenu()
+        /// If the game died mid-flight last time, say where (for a screenshot to send us).
+        IEnumerator TellLastFlightCrash()
         {
-            var items = new List<(string, string, bool, Action)>
+            string path = Abroad.CrumbPath, text = null;
+            try { if (System.IO.File.Exists(path)) { var lines = System.IO.File.ReadAllLines(path); text = lines.Length > 0 ? lines[lines.Length - 1] : null; System.IO.File.Delete(path); } }
+            catch { }
+            if (string.IsNullOrEmpty(text)) yield break;
+            yield return new WaitForSecondsRealtime(4f);
+            Toast("The game closed during your last flight. Last step: " + text, true);
+        }
+
+        void InFlightMenu() => Tiles("In flight", InFlightItems(), 2);
+
+        List<(string, string, bool, Action)> InFlightItems()
+        {
+            return new List<(string, string, bool, Action)>
             {
                 ("Sleep", "Recline and nap the hours away", true, () => { Save.needs[(int)Need.Energy] = 100; Toast("You slept like a baby."); }),
                 ("Eat the meal", Save.ticketClass >= 1 ? "Three courses, real plates" : "Chicken or pasta?", true, () => { Save.needs[(int)Need.Hunger] = Mathf.Min(100, Save.needs[(int)Need.Hunger] + 60); Toast(Save.ticketClass >= 1 ? "Steak, a salad and a little cake. Fancy." : "Pasta. Not bad for 35,000 feet."); }),
@@ -470,7 +523,6 @@ namespace PocketPet
                 ("Look out the window", "Clouds all the way down", true, () => { Save.needs[(int)Need.Fun] = Mathf.Min(100, Save.needs[(int)Need.Fun] + 15); }),
                 ("Skip to landing", "We're almost there", true, () => skipFlight = true),
             };
-            Tiles("In flight", items, 2);
         }
 
         void ShowFlightUi(bool on, string text)
