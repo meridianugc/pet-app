@@ -69,8 +69,12 @@ namespace PocketPet
             var material = new Material(GlowTemplate);
             SetColor(material, color);
             cache[key] = material;
+            glows[material] = color;
             return material;
         }
+
+        static readonly Dictionary<Material, Color> glows = new Dictionary<Material, Color>();
+        public static bool IsGlow(Material m, out Color color) => glows.TryGetValue(m, out color);
 
         public static void SetColor(Material material, Color color)
         {

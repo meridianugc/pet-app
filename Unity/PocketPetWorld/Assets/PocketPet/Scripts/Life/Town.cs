@@ -340,45 +340,12 @@ namespace PocketPet
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
         }
 
-        public static readonly (string name, string color)[] ShopSigns =
-        {
-            ("Bean & Bloom", "#7A4E33"), ("Fresh Basket", "#3E9E5C"), ("Pixel Toys", "#8E6CDE"), ("Main St Books", "#1E5F74"),
-            ("Glow Salon", "#E86A9A"), ("Slice Pizza", "#D9443A"), ("Hearth Bakery", "#C98F5E"), ("Wrench & Co.", "#3B4A63"),
-            ("Bloom Florist", "#5BAA6E"), ("Tidy Laundry", "#4F7CC7"), ("Spark Lab", "#F2A23A"), ("Corner Deli", "#B5523B"),
-        };
-
-        /// Shops that became workplaces: Hearth Kitchen, Maple Clinic and Maple Police.
-        static (string, string) Rename(float x, bool north, (string, string) sign)
-        {
-            if (north && x == 78) return ("Hearth Kitchen", "#C9452F");
-            if (north && x == 31) return ("Army Recruiting", "#56663F");
-            if (!north && x == -24) return ("Maple Clinic", "#3FA8A0");
-            if (!north && x == -35) return ("Maple Police", "#2D6CDF");
-            if (!north && x == 62) return ("Willow Pharmacy", "#2FA36B");
-            if (!north && x == 51) return ("Maple Community College", "#7A3B5C");
-            if (!north && x == 84) return ("Maple Outfitters", "#C2622D");
-            return sign;
-        }
-
         void Shops()
         {
             string[] shops = { "building-a", "building-b", "building-c", "building-d", "building-e", "building-f", "building-g", "building-h", "building-i", "building-j", "building-k", "building-l", "building-m", "building-n" };
             string[] towers = { "building-skyscraper-a", "building-skyscraper-b", "building-skyscraper-c", "building-skyscraper-d", "building-skyscraper-e" };
-            int k = 0, s = 0;
-            // Main Street, north side (lot at x 9).
-            foreach (var x in new[] { -35f, -24f, -13f, -2f, 20f, 31f, 78f, 89f, 100f })
-            {
-                var b = Building(new[] { shops[k++ % shops.Length], "building-a" }, V(x, 0, -50.5f), Vector3.back, V(10, 0, 10), "Shop");
-                var (name, color) = Rename(x, true, ShopSigns[s++ % ShopSigns.Length]);
-                Sign(V(x, 3.6f, -55.65f), 180, name, color, 6.4f, 1.0f);
-            }
-            // Main Street, south side.
-            foreach (var x in new[] { -35f, -24f, -13f, -2f, 9f, 20f, 31f, 51f, 62f, 73f, 84f, 95f })
-            {
-                Building(new[] { shops[k++ % shops.Length], "building-b" }, V(x, 0, -73.5f), Vector3.forward, V(10, 0, 10), "Shop");
-                var (name, color) = Rename(x, false, ShopSigns[s++ % ShopSigns.Length]);
-                Sign(V(x, 3.6f, -68.35f), 0, name, color, 6.4f, 1.0f);
-            }
+            int k = 0;
+            MainStreet();
             // Downtown towers, north side and south side.
             int t = 0;
             foreach (var x in new[] { -34f, -16f, 2f, 20f, 58f, 76f, 94f })
@@ -392,7 +359,6 @@ namespace PocketPet
             // Side street shops on Oak Street and the east of Auto Row's south half.
             foreach (var z in new[] { -82f, -93f })
                 Building(new[] { shops[k++ % shops.Length], "building-c" }, V(122f, 0, z), Vector3.left, V(10, 0, 10), "Shop");
-            Pins.Add((new Vector2(-24, -50.5f), Shapes.Hex("#C98F5E"), "Fresh Basket"));
         }
 
         void Awning(Vector3 at, float yaw, string color)

@@ -250,6 +250,7 @@ namespace PocketPet
         /// Street furniture near the camera only.
         void StreetLod(Vector3 cam)
         {
+            MainLod(cam);
             foreach (var (go, c) in nameBlades)
             {
                 bool on = Mathf.Abs(c.x - cam.x) < 90 && Mathf.Abs(c.z - cam.z) < 90;
