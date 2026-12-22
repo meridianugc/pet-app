@@ -1,0 +1,7 @@
+730-earl: rt 0.201 60ft 1.89 eighth 7.67 et 12.418 mph 98.3 heat 1.00 red False won True pay 400 x -305.5 money 60200 beat 1 rival BIG EARL rt 0.340 et 17.679
+stopped at z 1089 (turnoff 1164, wall 1211)
+735-rita-night: rt 0.152 60ft 1.11 eighth 4.18 et 6.534 mph 205.0 heat 1.00 red False won True pay 85000 x -305.5 money 115200 beat 255 rival REDLINE RITA rt 0.119 et 7.089
+fast car stopped at z 1156
+after leaving: phase Off mode Chase car (-336.00, 0.00, 428.00)
+regulars stage 2
+regulars back home: True
