@@ -384,6 +384,7 @@ namespace PocketPet
 
         float chaseYaw, chaseDist = 8;
         Vector3 lookSmooth;
+        public float ChaseSlip;      // degrees sideways: in a slide the camera looks where the car is going, not where it points
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
@@ -393,9 +394,9 @@ namespace PocketPet
             // Swing back behind the car whenever you're not dragging to look. (On a phone, holding the gas
             // pedal reads as a held mouse button, which used to stop the camera from ever coming back.)
             if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
-            float heading = Walker.eulerAngles.y;
+            float heading = Walker.eulerAngles.y - ChaseSlip * 0.75f;
             float sp = Mathf.Abs(ChaseSpeed);
-            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 2.6f);
+            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * (ChaseSlip != 0 ? 4.5f : 2.6f));
             chaseDist = snap ? 6f : Mathf.Lerp(chaseDist, 5.8f + sp * 0.09f, dt * 2);
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.

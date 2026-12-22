@@ -108,6 +108,7 @@ namespace PocketPet
             PinecrestRoads();
             AirportRoads();
             StripRoads();
+            DriftRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -154,6 +155,7 @@ namespace PocketPet
             Pinecrest();
             Airport();
             DragStrip();
+            DriftPark();
             Lamps();
             StreetLife();
         }
@@ -753,6 +755,7 @@ namespace PocketPet
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
+            if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);
             if (p.z < LoopS - 14 && (p.x < RiverW || p.z < CoastZ + 14)) return PalmDistrict(p);
             if (p.x > LoopE + 12) return BayDistrict(p);
