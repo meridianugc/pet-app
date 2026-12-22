@@ -44,6 +44,21 @@ namespace PocketPet
             return d;
         }
 
+        /// Racing an F1 car: the drift pedal becomes the battery boost, and the street things
+        /// (horn, lights, door, fuel, town map, place name) make room for the race display.
+        public bool Racing { get; private set; }
+        readonly List<GameObject> street = new List<GameObject>();
+        Text driftLabel;
+        public void Formula(bool on)
+        {
+            if (Racing == on) return;
+            Racing = on;
+            if (on) ShowNitro(false);
+            foreach (var g in street) if (g != null) g.SetActive(!on);
+            driftLabel.text = on ? "BOOST" : "DRIFT";
+            driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "bolt" : "swap");
+        }
+
         public bool ShotNitro;
         public void ShowNitro(bool on)
         {
@@ -66,7 +81,7 @@ namespace PocketPet
             // Pedals on the right.
             gasImg = Pedal("Gas", new Vector2(-34, 34), new Vector2(132, 232), Hud.Mint, "up", "GAS", out gas, out _);
             brakeImg = Pedal("Brake", new Vector2(-184, 34), new Vector2(176, 132), Hud.Coral, "pause", "BRAKE", out brake, out brakeLabel);
-            driftImg = Pedal("Drift", new Vector2(-184, 176), new Vector2(176, 96), Hud.Gold, "swap", "DRIFT", out drift, out _);
+            driftImg = Pedal("Drift", new Vector2(-184, 176), new Vector2(176, 96), Hud.Gold, "swap", "DRIFT", out drift, out driftLabel);
             nosImg = Pedal("Nitro", new Vector2(-184, 286), new Vector2(176, 84), Shapes.Hex("#5AB8FF"), "up", "NOS", out nos, out _);
             nosBar = Ui.Panel("Fill", nos, Shapes.Hex("#5AB8FF"), false, 1f);
             nosBar.sprite = null;
@@ -205,6 +220,8 @@ namespace PocketPet
             placeText = Ui.Label("Name", pill.transform, "Maple Lane", 26, Color.white, true);
             Ui.Stretch(placeText.rectTransform, 40, 18, 4, 4);
 
+            foreach (var c in new Component[] { hornImg, lightsBtn, doorImg, fuel, frame, ring, mapCap, pill }) street.Add(c.gameObject);
+
             // A context action (fill up, call a tow...).
             action = Hud.Pill(root, "Fill up", Hud.Mint, Hud.Ink, 28, () => actionPick?.Invoke());
             Ui.Place((RectTransform)action.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 268), new Vector2(380, 76));
@@ -325,10 +342,10 @@ namespace PocketPet
         {
             float mph = car.Kmh / 1.609f;
             speedText.text = Mathf.RoundToInt(mph).ToString();
-            float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / 33f);
+            float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / (Racing ? 92f : 33f));
             speedArc.fillAmount = Mathf.Lerp(speedArc.fillAmount, 0.75f * t, Time.unscaledDeltaTime * 10);
             speedArc.color = Color.Lerp(Hud.Mint, Hud.Coral, Mathf.InverseLerp(0.55f, 1f, t));
-            gearText.text = car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";
+            gearText.text = Racing ? (car.Speed < 1 ? "N" : Mathf.Clamp(1 + (int)(Mathf.Pow(car.Speed / 92f, 1.25f) * 8), 1, 8).ToString()) : car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";
             brakeLabel.text = car.Reverse ? "REVERSE" : "BRAKE";
             fuelText.text = Mathf.CeilToInt(car.Fuel) + "%";
             fuelText.color = car.Fuel < 15 ? Hud.Coral : Color.white;

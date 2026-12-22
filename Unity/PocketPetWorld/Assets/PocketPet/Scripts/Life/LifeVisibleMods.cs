@@ -160,9 +160,11 @@ namespace PocketPet
                 foreach (var wh in sh.wheels)
                 {
                     float sx = Mathf.Sign(wh.x), rr = sh.wheelR * (0.5f + brakes * 0.06f);
-                    var rot = Part(Shapes.Cylinder(root, new Vector3(wh.x - sx * 0.07f, wh.y, wh.z), new Vector3(rr * 2, 0.012f, rr * 2), Shapes.Mat(Shapes.Hex("#8C8F96"), 0.7f), "Rotor"));
+                    // Just behind the spokes: swapped rims and the Legends cars have a closed barrel further in.
+                    float deep = c.Spec.Width > 0 || Pick(RimDesigns, Save.carRim) != null ? sh.wheelHalf - 0.066f : -0.07f;
+                    var rot = Part(Shapes.Cylinder(root, new Vector3(wh.x + sx * deep, wh.y, wh.z), new Vector3(rr * 2, 0.012f, rr * 2), Shapes.Mat(Shapes.Hex("#8C8F96"), 0.7f), "Rotor"));
                     rot.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                    var cal = Part(Shapes.RoundedBox(root, new Vector3(wh.x - sx * 0.06f, wh.y + rr * 0.75f, wh.z - rr * 0.35f), new Vector3(0.05f, rr * 0.5f, rr * 0.75f), red, "Big caliper", false, 0.015f));
+                    var cal = Part(Shapes.RoundedBox(root, new Vector3(wh.x + sx * (deep + 0.012f), wh.y + rr * 0.75f, wh.z - rr * 0.35f), new Vector3(0.05f, rr * 0.5f, rr * 0.75f), red, "Big caliper", false, 0.015f));
                     cal.transform.localRotation = Quaternion.Euler(30, 0, 0);
                 }
 

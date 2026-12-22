@@ -6,7 +6,7 @@ namespace PocketPet
     /// A drivable car: arcade-feel physics with weight (acceleration, braking, grip that
     /// eases off at speed), spinning and steering wheels, body roll, headlights, brake
     /// lights, a horn and a fuel tank. Also used, without a driver, for town traffic.
-    public class Car : MonoBehaviour
+    public partial class Car : MonoBehaviour
     {
         public class Model
         {
@@ -17,6 +17,8 @@ namespace PocketPet
             public float Drift = 1f;              // ...and how well it holds a slide (deeper angle, less speed scrubbed)
             public float BrakePower = 1f, Loud = 1f;   // performance parts: big brakes, a free-flowing exhaust
             public string Paint;
+            public float Width;                   // total width in meters (0 = the usual 2.1)
+            public string Engine;                 // which engine you hear (null = decided by the kit)
             public bool OffRoad;                  // keeps its speed and grip on sand
             public bool Boat;                     // floats: drives on open water only
             public bool Sled;                     // a snowmobile: full grip on snow, crawls on bare road
@@ -47,6 +49,31 @@ namespace PocketPet
             new Model { Brand = "Subaru", Name = "WRX STI", Kit = "bl-sti", Drag = 1f, Drift = 1.05f, Price = 38000, TopSpeed = 35, Accel = 12.5f, Grip = 1.22f, Paint = "#1F4FA8" },
             new Model { Brand = "Nissan", Name = "370Z", Kit = "bl-370z", Drag = 0.88f, Drift = 1.35f, Price = 31000, TopSpeed = 34, Accel = 11.5f, Grip = 1.08f, Paint = "#E9E7E1" },
             new Model { Brand = "McLaren", Name = "720S", Kit = "bl-720s", Drag = 1.06f, Drift = 0.95f, Price = 299000, TopSpeed = 43, Accel = 16f, Grip = 1.25f, Paint = "#F06A1A" },
+            // The Legends showroom (Dec 22): 17 onward. Never reorder this list, saves and events use the numbers.
+            new Model { Brand = "Toyota", Name = "Supra RZ", Kit = "bl-supra", Drag = 1.05f, Drift = 1.12f, Price = 128000, TopSpeed = 40f, Accel = 13.6f, Grip = 1.15f, Paint = "#E2571C", Width = 2.02f, Engine = "i6" },
+            new Model { Brand = "Nissan", Name = "Skyline GT-R R34", Kit = "bl-r34", Drag = 1.02f, Drift = 1.08f, Price = 245000, TopSpeed = 40f, Accel = 14.2f, Grip = 1.24f, Paint = "#1B4FC4", Width = 2.06f, Engine = "i6" },
+            new Model { Brand = "Mazda", Name = "RX-7 FD", Kit = "bl-rx7", Drag = 0.94f, Drift = 1.28f, Price = 74000, TopSpeed = 37f, Accel = 12.6f, Grip = 1.18f, Paint = "#C4171C", Width = 1.93f, Engine = "rotary" },
+            new Model { Brand = "Honda", Name = "NSX", Kit = "bl-nsx", Drag = 0.95f, Drift = 1.05f, Price = 112000, TopSpeed = 38f, Accel = 12.4f, Grip = 1.22f, Paint = "#B9121B", Width = 2.02f, Engine = "v6" },
+            new Model { Brand = "Nissan", Name = "Silvia S15", Kit = "bl-s15", Drag = 0.92f, Drift = 1.42f, Price = 46000, TopSpeed = 34f, Accel = 11.6f, Grip = 1.1f, Paint = "#E8E6E0", Width = 1.96f, Engine = "sr20" },
+            new Model { Brand = "Mitsubishi", Name = "Lancer Evolution IX", Kit = "bl-evo9", Drag = 1f, Drift = 1.06f, Price = 52000, TopSpeed = 36f, Accel = 13.2f, Grip = 1.25f, Paint = "#C41A1E", Width = 2.02f, Engine = "4g63" },
+            new Model { Brand = "Honda", Name = "S2000", Kit = "bl-s2000", Drag = 0.9f, Drift = 1.24f, Price = 39000, TopSpeed = 34f, Accel = 11.2f, Grip = 1.17f, Paint = "#F2C21A", Width = 1.85f, Engine = "f20" },
+            new Model { Brand = "Toyota", Name = "Sprinter Trueno AE86", Kit = "bl-ae86", Drag = 0.8f, Drift = 1.4f, Price = 28000, TopSpeed = 29f, Accel = 9.2f, Grip = 1.08f, Paint = "#ECEAE4", Width = 2.01f, Engine = "4age" },
+            new Model { Brand = "Dodge", Name = "Charger R/T 1969", Kit = "bl-charger", Drag = 1.14f, Drift = 0.95f, Price = 118000, TopSpeed = 36f, Accel = 12.4f, Grip = 0.98f, Paint = "#1B1C20", Width = 2.06f, Engine = "v8" },
+            new Model { Brand = "Shelby", Name = "GT500 1967", Kit = "bl-gt500", Drag = 1.12f, Drift = 1f, Price = 265000, TopSpeed = 37f, Accel = 12.8f, Grip = 1.02f, Paint = "#5C6166", Width = 2.02f, Engine = "v8" },
+            new Model { Brand = "Chevrolet", Name = "Camaro Z/28 1969", Kit = "bl-camaro69", Drag = 1.1f, Drift = 1f, Price = 96000, TopSpeed = 35f, Accel = 12.2f, Grip = 1f, Paint = "#E0641A", Width = 2.05f, Engine = "v8" },
+            new Model { Brand = "Dodge", Name = "Challenger SRT Demon 170", Kit = "bl-demon", Drag = 1.26f, Drift = 0.85f, Price = 195000, TopSpeed = 41f, Accel = 16.4f, Grip = 1.06f, Paint = "#6B2FA8", Width = 2.18f, Engine = "hellcat" },
+            new Model { Brand = "Dodge", Name = "Viper GTS", Kit = "bl-viper", Drag = 1.1f, Drift = 0.98f, Price = 105000, TopSpeed = 41f, Accel = 14.4f, Grip = 1.12f, Paint = "#12349C", Width = 2.09f, Engine = "v10" },
+            new Model { Brand = "Chevrolet", Name = "Corvette Z06", Kit = "bl-c8", Drag = 1.08f, Drift = 0.96f, Price = 142000, TopSpeed = 42f, Accel = 15.4f, Grip = 1.26f, Paint = "#F2B705", Width = 2.13f, Engine = "flatv8" },
+            new Model { Brand = "Ford", Name = "GT", Kit = "bl-fordgt", Drag = 1.1f, Drift = 0.92f, Price = 460000, TopSpeed = 43f, Accel = 15.2f, Grip = 1.2f, Paint = "#C9151B", Width = 2.08f, Engine = "coyote" },
+            new Model { Brand = "Shelby", Name = "Cobra 427", Kit = "bl-cobra", Drag = 1.12f, Drift = 1.06f, Price = 1150000, TopSpeed = 38f, Accel = 14.6f, Grip = 1.02f, Paint = "#0F2A6B", Width = 1.94f, Engine = "v8" },
+            new Model { Brand = "Porsche", Name = "911 GT3 RS", Kit = "bl-gt3rs", Drag = 1f, Drift = 1.08f, Price = 285000, TopSpeed = 41f, Accel = 15f, Grip = 1.34f, Paint = "#4FA83D", Width = 2.06f, Engine = "flat6" },
+            new Model { Brand = "BMW", Name = "M3 GTR", Kit = "bl-m3", Drag = 1f, Drift = 1.2f, Price = 165000, TopSpeed = 39f, Accel = 13.6f, Grip = 1.24f, Paint = "#C3C7CD", Width = 2.04f, Engine = "flatv8" },
+            new Model { Brand = "Mercedes-Benz", Name = "300 SL Gullwing", Kit = "bl-300sl", Drag = 0.95f, Drift = 1f, Price = 1450000, TopSpeed = 35f, Accel = 11f, Grip = 1.02f, Paint = "#BFC3C8", Width = 1.9f, Engine = "classic6" },
+            new Model { Brand = "Audi", Name = "Sport quattro S1", Kit = "bl-quattro", Drag = 1.04f, Drift = 1.1f, Price = 520000, TopSpeed = 38f, Accel = 14.6f, Grip = 1.26f, Paint = "#ECEAE4", Width = 2.11f, Engine = "i5" },
+            new Model { Brand = "Ferrari", Name = "F40", Kit = "bl-f40", Drag = 1.06f, Drift = 0.98f, Price = 2400000, TopSpeed = 44f, Accel = 15.4f, Grip = 1.22f, Paint = "#C8101A", Width = 2.17f, Engine = "twinv8" },
+            new Model { Brand = "Lamborghini", Name = "Countach LP5000 QV", Kit = "bl-countach", Drag = 1.02f, Drift = 0.92f, Price = 780000, TopSpeed = 41f, Accel = 13.8f, Grip = 1.12f, Paint = "#F1F0EC", Width = 2.15f, Engine = "v12" },
+            new Model { Brand = "Lamborghini", Name = "Aventador SVJ", Kit = "bl-svj", Drag = 1.08f, Drift = 0.94f, Price = 620000, TopSpeed = 44f, Accel = 16.2f, Grip = 1.3f, Paint = "#7DBE1E", Width = 2.22f, Engine = "v12" },
+            new Model { Brand = "Bugatti", Name = "Chiron", Kit = "bl-chiron", Drag = 1.2f, Drift = 0.86f, Price = 3300000, TopSpeed = 47f, Accel = 17.6f, Grip = 1.26f, Paint = "#1E5FD0", Width = 2.16f, Engine = "w16" },
         };
 
         public Model Spec;
@@ -78,6 +105,7 @@ namespace PocketPet
 
         public static Car Spawn(Transform parent, Model spec, Vector3 at, float yaw, string kit = null, float width = 2.1f)
         {
+            if (spec.Width > 0 && kit == null && width == 2.1f) width = spec.Width;
             var go = new GameObject(spec.Full);
             go.transform.SetParent(parent, false);
             go.transform.position = at;
@@ -198,10 +226,77 @@ namespace PocketPet
         {
             // Each car sounds like its own engine (turbo six, V12, V8, diesel...).
             engine = gameObject.AddComponent<EngineAudio>();
-            engine.Init(Spec.Kit);
+            engineId = Spec.Engine ?? Spec.Kit;
+            engine.Init(engineId);
             horn = gameObject.AddComponent<AudioSource>();
             horn.playOnAwake = false;
             horn.clip = HornTone();
+        }
+
+        string engineId;
+
+        /// An engine swap: the car sounds like the new one from here on.
+        public void SetEngine(string id)
+        {
+            if (engine == null || string.IsNullOrEmpty(id) || id == engineId) return;
+            foreach (var a in GetComponents<AudioSource>()) if (a != horn && a != skid) Destroy(a);
+            Destroy(engine);
+            engineId = id;
+            engine = gameObject.AddComponent<EngineAudio>();
+            engine.Init(id);
+        }
+
+        public void SetHorn(AudioClip clip) { if (horn != null) horn.clip = clip != null ? clip : HornTone(); }
+
+        // ---------- Looks from the customize screen (LifeCustom) ----------
+
+        public float Camber;                              // degrees the wheels lean in at the top
+        public Color? SmokeTint;                          // colored tire smoke
+        Color headTint = Shapes.Hex("#FFF4D2");
+
+        public bool LampsStyled { get; private set; }
+
+        /// Leans the wheels in at the top, and stands them straight ahead right now (a parked car isn't animating).
+        public void SetCamber(float degrees)
+        {
+            Camber = degrees;
+            foreach (var w in Wheels)
+            {
+                if (w == null || !wheelBase.TryGetValue(w, out var turn)) continue;
+                var ahead = w.parent.InverseTransformDirection(Body.forward).normalized;
+                w.localRotation = Quaternion.AngleAxis(Body.InverseTransformPoint(w.position).x > 0 ? degrees : -degrees, ahead) * turn;
+            }
+        }
+
+        float revUntil, revFrom;
+        /// Blips the throttle so you can hear the engine (showroom, engine swaps).
+        public void RevUp(float seconds = 1.8f) { if (engine == null) SetUpSound(); revFrom = Time.time; revUntil = Time.time + seconds; }
+
+        /// The engine on a display car: silent until you rev it.
+        public void ShowroomSound(float dt)
+        {
+            if (engine == null) return;
+            float t = Time.time - revFrom, on = Time.time < revUntil && t > 0.35f && (t < 0.7f || t > 0.95f) && t < 1.45f ? 1 : 0;
+            engine.Tick(dt, on * 0.1f, on, Time.time < revUntil, 1.1f);
+        }
+
+        /// Takes the engine back off a display car.
+        public void QuietDown()
+        {
+            if (engine == null) return;
+            foreach (var a in GetComponents<AudioSource>()) Destroy(a);
+            Destroy(engine); engine = null; horn = null; revUntil = 0;
+        }
+
+        /// Headlight color and how dark the tail lamps are when you're off the brakes.
+        public void SetLampStyle(Color? head, float tailSmoke)
+        {
+            LampsStyled = head.HasValue || tailSmoke > 0;
+            headTint = head ?? Shapes.Hex("#FFF4D2");
+            foreach (var l in heads) l.color = head.HasValue ? Color.Lerp(Color.white, head.Value, 0.8f) : Shapes.Hex("#FFF1D6");
+            brakeOff = Shapes.Mat(Color.Lerp(Shapes.Hex("#5A1414"), Shapes.Hex("#0C0606"), tailSmoke), 0.6f + tailSmoke * 0.3f);
+            foreach (var r in brakeLights) r.sharedMaterial = brakeOff;
+            bool on = Lights; lampsSet = false; SetLights(on);
         }
 
         public void Honk() { if (horn != null) horn.Play(); }
@@ -248,7 +343,7 @@ namespace PocketPet
             if (Lights == on && lampsSet) return;
             Lights = on; lampsSet = true;
             if (Player) foreach (var l in heads) l.enabled = on;
-            var m = on ? Shapes.Glow(Shapes.Hex("#FFF4D2")) : Shapes.Mat(Shapes.Hex("#E8E6DA"), 0.9f);
+            var m = on ? Shapes.Glow(headTint) : Shapes.Mat(Color.Lerp(Shapes.Hex("#E8E6DA"), headTint, 0.35f), 0.9f);
             foreach (var r in lamps) r.sharedMaterial = m;
         }
 
@@ -261,8 +356,9 @@ namespace PocketPet
             float turn = Mathf.DeltaAngle(transform.eulerAngles.y, rotation.eulerAngles.y) / dt;
             transform.SetPositionAndRotation(position, rotation);
             Speed = speed;
+            Slip = AiSlip;
             Animate(dt, turn, AiGas, braking ? 1 : 0, 0);
-            if (StripRun || smokeL != null) Smoke(dt);
+            if (StripRun || AiSlip != 0 || smokeL != null) { Smoke(dt); Rubber(); }
         }
 
         void Update()
@@ -275,17 +371,19 @@ namespace PocketPet
             if (Spec.Sled && !Mtn.Snowy(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
             OpenRoad = Player && (StripRun || (Town.I != null && Town.I.OnHighway(transform.position)));
             if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
+            if (Park) top = Mathf.Max(top, 26);
             bool empty = Player && Fuel <= 0;
             float gas = empty ? 0 : Throttle;
             Boosting = Player && Nitro && NitroLeft > 0 && gas > 0.1f && !Reverse && !Airborne;
             if (Boosting) { top *= 1.3f; NitroLeft = Mathf.Max(0, NitroLeft - dt); }
             else if (NitroCap > 0) NitroLeft = Mathf.Min(NitroCap, NitroLeft + dt * NitroCap / 35f);
             // Engine force, braking and rolling drag.
-            if (!Reverse) Speed += gas * Spec.Accel * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? Spec.Drag * StripPower : 1) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
+            if (!Reverse) Speed += gas * (Park ? SlickPull : Spec.Accel) * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? Spec.Drag * StripPower : 1) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * Spec.BrakePower * dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
+            if (Park && OffTrack && Mathf.Abs(Speed) > 9) Speed = Mathf.MoveTowards(Speed, 9 * Mathf.Sign(Speed), 11 * dt);   // grass
             if (Burning || Held) Speed = 0;                     // line lock on: only the back wheels turn
 
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
@@ -297,6 +395,7 @@ namespace PocketPet
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
             // Keep the gas on to hold the slide; let go of the drift button to grip up again.
             if (Player && !Reverse && Handbrake && Speed > 7 && Mathf.Abs(steerSmooth) > 0.2f && !Airborne) Drifting = true;
+            if (Park && (Drifting || spinLeft > 0) && !Reverse && !Airborne) { Slide(dt, gas); return; }
             if (Drifting && (Speed < 4 || Reverse || (!Handbrake && Mathf.Abs(Slip) < 6))) Drifting = false;
             if (Drifting)
             {
@@ -336,6 +435,7 @@ namespace PocketPet
 
             Animate(dt, turnRate, gas, Brake, steerAngle);
             Smoke(dt);
+            if (rubberL != null) Rubber();
             Flames();
         }
 
@@ -390,7 +490,7 @@ namespace PocketPet
 
         void Smoke(float dt)
         {
-            if (!Player && !StripRun && smokeL == null) return;
+            if (!Player && !StripRun && AiSlip == 0 && smokeL == null) return;
             float amount = Mathf.Clamp01((Mathf.Abs(Slip) - 6) / 22f) * Mathf.Clamp01(Mathf.Abs(Speed) / 10f);
             if (Burning) amount = 1.7f;                 // a burnout in the water box
             else if (StripSpin) amount = 1.2f;
@@ -405,7 +505,7 @@ namespace PocketPet
             }
             if (smokeL == null) return;
             bool sand = Dunes.OnSand(transform.position);
-            var tint = sand ? new Color(0.93f, 0.82f, 0.62f, 0.55f) : new Color(0.92f, 0.92f, 0.94f, 0.5f);
+            var tint = sand ? new Color(0.93f, 0.82f, 0.62f, 0.55f) : (SmokeTint ?? new Color(0.92f, 0.92f, 0.94f, 0.5f));
             foreach (var ps in new[] { smokeL, smokeR })
             {
                 var em = ps.emission; em.rateOverTime = amount * 46;
@@ -455,7 +555,7 @@ namespace PocketPet
             Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll);
             wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
             if (Burning) burnSpin += 2300 * dt;
-            if (Ai) steerAngle = Mathf.Clamp(turnRate * 0.25f, -30, 30);
+            if (Ai) steerAngle = Mathf.Clamp(AiSlip != 0 ? -AiSlip * 0.75f : turnRate * 0.25f, -38, 38);   // sideways, the front wheels point where it's going
             foreach (var w in Wheels)
             {
                 bool front = frontWheels.Contains(w);
@@ -463,6 +563,11 @@ namespace PocketPet
                 var axle = w.parent.InverseTransformDirection(Body.right).normalized;
                 var up = w.parent.InverseTransformDirection(Body.up).normalized;
                 var spin = Quaternion.AngleAxis(front ? wheelSpin : wheelSpin + burnSpin, axle) * wheelBase[w];
+                if (Camber != 0)
+                {
+                    var ahead = w.parent.InverseTransformDirection(Body.forward).normalized;
+                    spin = Quaternion.AngleAxis(Body.InverseTransformPoint(w.position).x > 0 ? Camber : -Camber, ahead) * spin;
+                }
                 w.localRotation = front ? Quaternion.AngleAxis(steerAngle, up) * spin : spin;
             }
             bool braking = brake > 0.05f || (Speed < -0.1f && Throttle > 0);
@@ -470,7 +575,9 @@ namespace PocketPet
             if (engine != null)
             {
                 float top = Spec.TopSpeed;
-                engine.Tick(dt, Mathf.Abs(Speed) / top, Mathf.Clamp01(gas), (Player && Running) || Heard > 0.02f, Player ? Spec.Loud : Spec.Loud * Heard);
+                bool blip = Time.time < revUntil;            // two quick blips, then back to idle
+                float t = Time.time - revFrom, on = blip && t > 0.35f && (t < 0.7f || t > 0.95f) && t < 1.45f ? 1 : 0;
+                engine.Tick(dt, Mathf.Max(Mathf.Abs(Speed) / top, on * 0.1f), Mathf.Max(Mathf.Clamp01(gas), on), (Player && Running) || Heard > 0.02f || blip, blip ? 1.1f : Player ? Spec.Loud : Spec.Loud * Heard);
             }
         }
 
@@ -570,6 +677,7 @@ namespace PocketPet
             var front = p + dir.normalized * Length * 0.45f;
             if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z))) return Abroad.CarBlocked(new Vector2(front.x, front.z), Spec.Boat) || HitsCar(front);
             if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
+            if (ParkingGarage.Wall(transform.position, front, true)) return true;
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
@@ -583,7 +691,7 @@ namespace PocketPet
         {
             foreach (var other in All)
             {
-                if (other == this || other == null || !other.isActiveAndEnabled) continue;
+                if (other == this || other == null || !other.isActiveAndEnabled || other.Ghost) continue;
                 var d = other.transform.position - front;
                 if (Mathf.Abs(d.y) > 2.2f) continue;
                 d.y = 0;
@@ -600,6 +708,7 @@ namespace PocketPet
             var front = p + go * Mathf.Sign(Speed) * Mathf.Lerp(Length * 0.45f, Mathf.Max(Width, Length * 0.3f) * 0.5f, Mathf.Clamp01(Mathf.Abs(Slip) / 60f));
             if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z))) return Abroad.CarBlocked(new Vector2(front.x, front.z), Spec.Boat) || HitsCar(front);
             if (Spec.Boat) return Town.I == null || !Town.I.BoatWater(front) || HitsCar(front);
+            if (ParkingGarage.Wall(transform.position, front, true)) return true;
             if (!(Town.I != null && Town.I.UpOnDeck(transform.position)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids) if (r.Contains(new Vector2(front.x, front.z))) return true;
             if (Town.I != null && Town.I.DeckWall(transform.position, front)) return true;
@@ -609,7 +718,7 @@ namespace PocketPet
         /// Screenshots: start the car already rolling at this speed.
         public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
 
-        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; moveYaw = transform.eulerAngles.y; }
+        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; spinLeft = overHeat = 0; if (rubberL != null) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
 
         public float Kmh => Mathf.Abs(Speed) * 3.6f;
     }
