@@ -146,6 +146,22 @@ namespace PocketPet
             Save.billsDue = 420;
             OpenBank();
             yield return snap("666-bank", 1.2f);
+
+            // Running a business.
+            Save.money = 400000;
+            foreach (var id in new[] { "bolt", "coffee" }) if (E.Get(id) == null) BuyBiz(id);
+            var bolt = E.Get("bolt"); bolt.lastProfit = 3150; bolt.lastCustomers = 214; bolt.lastLost = 18; bolt.weekRev = 17400; bolt.report = 0;
+            OpenEmpire();
+            yield return snap("667-empire", 1.5f);
+            OpenBizAbout("golf");
+            yield return snap("668-business-about", 1.2f);
+            string[] shot = { "669-ceo-overview", "670-ceo-staff", "671-ceo-prices", "672-ceo-supply", "673-ceo-rival", "674-ceo-growth" };
+            for (int i = 0; i < shot.Length; i++) { OpenCeo("bolt", i); yield return snap(shot[i], 1.2f); }
+            OpenCottageUps();
+            yield return snap("675-cottage", 1.2f);
+            R.apts = true;
+            OpenAptBooks();
+            yield return snap("676-units", 1.2f);
             Hud.CloseModal();
         }
     }

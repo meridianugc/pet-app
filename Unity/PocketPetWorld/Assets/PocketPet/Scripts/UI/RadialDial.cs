@@ -181,7 +181,7 @@ namespace PocketPet
             Ui.Place(s.Face, Mid, Mid, dir * r, new Vector2(10, 10));
             // Fewer wedges have more room, so long answers can be read right on the wheel.
             bool wordy = it.Label != null && it.Label.Length > 24;
-            float width = n <= 4 ? 214 : n <= 6 ? 172 : 146;
+            float width = n <= 4 ? 184 : n <= 6 ? 172 : 146;
             float art = wordy ? 58 : n <= 6 ? 92 : 80;
             float labelH = wordy ? 104 : 46;
             bool tag = !string.IsNullOrEmpty(it.Tag);

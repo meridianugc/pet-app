@@ -94,6 +94,50 @@ namespace PocketPet
             Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 7), new Vector2(size.x - 12, 22));
         }
 
+        /// A tappable card that is mostly picture: art on top, a name, a short line and a price.
+        static void PicCard(Transform parent, float x, float y, float w, float h, Sprite art, string title, string sub, string tag, bool on, bool picked, Action click)
+        {
+            var card = Hud.Card(title, parent, picked ? new Color(Hud.Mint.r, Hud.Mint.g, Hud.Mint.b, 0.3f) : new Color(1, 1, 1, on ? 0.1f : 0.04f));
+            Ui.Place(card.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, h));
+            float tagH = string.IsNullOrEmpty(tag) ? 0 : 34, size = Mathf.Min(w - 30, h - 92 - tagH);
+            var pic = Hud.Art(card.transform, art, new Vector2(0, h / 2 - 10 - size / 2), size);
+            if (!on && !picked) pic.color = new Color(1, 1, 1, 0.4f);
+            var t = Ui.Label("Title", card.transform, title, 20, on || picked ? Color.white : Hud.Muted, true);
+            Hud.Fit(t, 12);
+            Ui.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 46 + tagH), new Vector2(w - 14, 30));
+            var s = Ui.Label("Sub", card.transform, sub, 15, Hud.Muted, false);
+            Hud.Fit(s, 10);
+            Ui.Place(s.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 6 + tagH), new Vector2(w - 16, 40));
+            if (tagH > 0)
+            {
+                var g = Ui.Label("Tag", card.transform, tag, 20, picked ? Hud.Mint : on ? Hud.Gold : Hud.Muted, true);
+                Hud.Fit(g, 12);
+                Ui.Place(g.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(w - 14, 28));
+            }
+            card.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (on) { Sfx("ui_click_002", 0.5f); click(); } else if (!picked) Sfx("ui_error_004", 0.4f); });
+        }
+
+        static readonly Dictionary<string, string> BizPics = new Dictionary<string, string>
+        {
+            { "bank", "bank" }, { "logistics", "delivery-truck" }, { "lumen", "mobile-phone" }, { "hawks", "basketball" }, { "bolt", "hamburger" }, { "keystone", "building-construction" }, { "records", "microphone" }, { "greenleaf", "herb" },
+            { "brewery", "beer-mug" }, { "pawn", "gem-stone" }, { "gym", "person-lifting-weights" }, { "pizza", "pizza" }, { "news", "video-camera" }, { "storage", "package" }, { "flowers", "bouquet" }, { "spa", "lotus" }, { "pets", "hamster" }, { "coffee", "hot-beverage" },
+            { "golf", "flag-in-hole" }, { "karts", "racing-car" }, { "pier", "ferris-wheel" }, { "resort", "beach-with-umbrella" }, { "surf", "person-surfing" }, { "tiki", "tropical-drink" }, { "air", "helicopter" }, { "rideroll", "sun" },
+            { "trattoria", "spaghetti" }, { "gelato", "ice-cream" }, { "cantina", "wine-glass" }, { "gondole", "canoe" }, { "hotelf", "hotel" }, { "moda", "shopping-bags" }, { "fika", "croissant" }, { "krogen", "fork-and-knife-with-plate" }, { "skargard", "ferry" },
+            { "nordstjarna", "glowing-star" }, { "norrsken", "chair" }, { "bryggeri", "beer-mug" }, { "skiresort", "skis" }, { "timber", "hot-springs" }, { "outfit", "backpack" }, { "blackbear", "beer-mug" }, { "ridgeline", "wood" }, { "glamp", "camping" },
+        };
+        static Sprite BizArt(BizDef d) => BizPics.TryGetValue(d.Id, out var n) ? ActIcons.Art(n) : ActIcons.For(d.Kind);
+
+        /// A named bar from 0 to 1.
+        static void MiniBar(Transform parent, float x, float y, float w, string label, float v)
+        {
+            var l = Ui.Label("Bar label", parent, label, 14, Hud.Muted, true, TextAnchor.UpperLeft);
+            Ui.Place(l.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, 18));
+            var bg = Ui.Panel("Bar", parent, new Color(1, 1, 1, 0.12f), false, 6f);
+            Ui.Place(bg.rectTransform, TopLeft, TopLeft, new Vector2(x, -y - 21), new Vector2(w, 9));
+            var f = Ui.Panel("Fill", bg.transform, v >= 0.6f ? Hud.Mint : v >= 0.35f ? Hud.Gold : Hud.Coral, false, 6f);
+            Ui.Place(f.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(w * Mathf.Clamp(v, 0.05f, 1), 9));
+        }
+
         /// A small picture and a word on one line.
         static void PicLine(Transform parent, Vector2 at, float width, string icon, string text, int font = 18, Color? color = null)
         {

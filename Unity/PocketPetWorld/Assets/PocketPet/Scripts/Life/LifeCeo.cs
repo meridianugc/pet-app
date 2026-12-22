@@ -596,8 +596,14 @@ namespace PocketPet
             bool own = E.Get(id) != null;
             Hud.OpenModal(d.Name, new Vector2(1000, 580), out var body);
             string tier = d.Tier == 0 ? "Flagship company" : d.Tier == 1 ? "Mid-size business" : "Cozy business";
-            var t = Ui.Label("Text", body, tier + " · " + d.Kind + "\n\n" + d.Pitch + "\n\nPrice $" + d.Price.ToString("N0") + (Save.dealOn ? " (sellers take dirty cash at +25%)" : "") + "\nRival: " + d.Rival + "\nCleans up to $" + d.Clean.ToString("N0") + " a day" + (own ? "\n\nIt's yours." : ""), 23, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(t.rectTransform, 0, 0, 0, 90);
+            var tint = Shapes.Hex(Town.Site(id)?.Color ?? "#FFD166");
+            Hud.ArtBand(body, Vector2.zero, new Vector2(330, 260), new Color(tint.r, tint.g, tint.b, 0.8f), BizArt(d), 200);
+            var t = Ui.Label("Text", body, tier + " · " + d.Kind + (own ? " · yours" : "") + "\n\n" + d.Pitch, 21, Color.white, false, TextAnchor.UpperLeft);
+            Hud.Fit(t, 14);
+            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(350, 0), new Vector2(580, 150));
+            PicStat(body, new Vector2(350, -158), new Vector2(186, 142), "money-bag", "$" + d.Price.ToString("N0"), Save.dealOn ? "Dirty cash +25%" : "Price", Hud.Gold);
+            PicStat(body, new Vector2(546, -158), new Vector2(186, 142), "crossed-swords", d.Rival, "Rival");
+            PicStat(body, new Vector2(742, -158), new Vector2(186, 142), "soap", "$" + d.Clean.ToString("N0"), "Cleans a day");
             if (!own)
             {
                 var buy = Hud.Pill(body, "Buy · $" + d.Price.ToString("N0"), CanBuy(Save, d.Price) ? Hud.Mint : new Color(1, 1, 1, 0.1f), CanBuy(Save, d.Price) ? Hud.Ink : Hud.Muted, 23, () => { if (CanBuy(Save, d.Price)) { Hud.CloseModal(); BuyBiz(id); } else Toast("You need $" + d.Price.ToString("N0") + ".", true); });

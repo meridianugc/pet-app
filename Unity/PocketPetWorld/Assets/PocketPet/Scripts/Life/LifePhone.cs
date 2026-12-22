@@ -258,10 +258,10 @@ namespace PocketPet
             Tile(body, new Vector2(0, 0), "CASH", "$" + Save.money.ToString("N0"), new Color(1, 1, 1, 0.09f), Hud.Gold);
             Tile(body, new Vector2(254, 0), "DIRTY CASH", "$" + Save.dirty.ToString("N0"), new Color(0.56f, 0.42f, 0.87f, 0.28f), Color.white);
             bool late = !Save.billsOff && (Overdue >= 7 || Save.powerOff);
-            PicStat(body, new Vector2(0, -98), new Vector2(238, 208), Save.powerOff ? "high-voltage" : late ? "warning" : "envelope", Save.billsOff ? "Off" : Save.billsDue > 0 ? "$" + Save.billsDue.ToString("N0") : "All paid", Save.powerOff ? "Power is off!" : late ? "Bills " + Overdue + " days late" : "Bills", late ? Hud.Coral : (Color?)null);
-            PicStat(body, new Vector2(254, -98), new Vector2(238, 208), "credit-card", Save.credit.ToString(), "Credit  ·  " + CreditName, Save.credit >= 670 ? Hud.Mint : Save.credit >= 580 ? Hud.Gold : Hud.Coral);
-            PicStat(body, new Vector2(0, -320), new Vector2(238, 208), "automobile", Save.loanLeft > 0 ? "$" + Save.loanLeft.ToString("N0") : "Paid off", Save.loanLeft > 0 ? "Car loan, $" + Save.loanWeekly.ToString("N0") + " a week" : "No car loan");
-            PicStat(body, new Vector2(254, -320), new Vector2(238, 208), "bank", Mathf.RoundToInt((LoanRate - 1) * 100) + "%", "Your loan rate");
+            PicStat(body, new Vector2(0, -98), new Vector2(238, 180), Save.powerOff ? "high-voltage" : late ? "warning" : "envelope", Save.billsOff ? "Off" : Save.billsDue > 0 ? "$" + Save.billsDue.ToString("N0") : "All paid", Save.powerOff ? "Power is off!" : late ? "Bills " + Overdue + " days late" : "Bills", late ? Hud.Coral : (Color?)null);
+            PicStat(body, new Vector2(254, -98), new Vector2(238, 180), "credit-card", Save.credit.ToString(), "Credit  ·  " + CreditName, Save.credit >= 670 ? Hud.Mint : Save.credit >= 580 ? Hud.Gold : Hud.Coral);
+            PicStat(body, new Vector2(0, -290), new Vector2(238, 180), "automobile", Save.loanLeft > 0 ? "$" + Save.loanLeft.ToString("N0") : "Paid off", Save.loanLeft > 0 ? "Car loan, $" + Save.loanWeekly.ToString("N0") + " a week" : "No car loan");
+            PicStat(body, new Vector2(254, -290), new Vector2(238, 180), "bank", Mathf.RoundToInt((LoanRate - 1) * 100) + "%", "Your loan rate");
             if (Save.billsDue > 0)
             {
                 var pay = Hud.Pill(body, "Pay bills · $" + Save.billsDue.ToString("N0"), CanBuy(Save, Save.billsDue) ? Hud.Mint : new Color(1, 1, 1, 0.08f), CanBuy(Save, Save.billsDue) ? Hud.Ink : Hud.Muted, 22, () => PhoneDo("Pay bills online"));

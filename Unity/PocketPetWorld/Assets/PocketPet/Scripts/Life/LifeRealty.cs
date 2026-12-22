@@ -73,6 +73,7 @@ namespace PocketPet
 
         public static readonly string[] Fixes = { "a leaky sink", "a dead heater", "a broken AC", "a dead fridge", "a jammed lock", "a clogged shower" };
         public static readonly string[] UnitKinds = { "Vacant", "Rented", "Grow room", "Stash unit", "Short-stay", "Card room", "Safe house" };
+        static readonly string[] UnitPics = { "door", "key", "herb", "package", "bed", "joker", "detective" };
         public static readonly int[] UnitKindCost = { 0, 0, 8000, 3000, 4000, 12000, 6000 };
         public static readonly string[] AptTierNames = { "Budget", "Market", "Premium", "Luxury" };
         static readonly int[] AptTierRent = { 95, 140, 195, 260 };
@@ -396,12 +397,12 @@ namespace PocketPet
         {
             realtyTab = tab;
             Hud.OpenModal("Realty", new Vector2(1300, 700), out var body);
-            var tabs = new[] { "Towers", "Shops", "My portfolio", "Beach homes", "Italia", "Sverige", "Cabins" };
+            var tabs = new[] { "Towers", "Shops", "Mine", "Beach", "Italia", "Sverige", "Cabins" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int k = i;
                 var b = Hud.Pill(body, tabs[i], i == tab ? Hud.Gold : new Color(1, 1, 1, 0.1f), i == tab ? Hud.Ink : Color.white, 21, () => OpenRealtyApp(k));
-                Ui.Place((RectTransform)b.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-(tabs.Length - 1 - i) * 150, 76), new Vector2(144, 52));
+                Ui.Place((RectTransform)b.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-70 - (tabs.Length - 1 - i) * 142, 76), new Vector2(136, 52));
             }
             var cash = Ui.Label("Cash", body, "Cash $" + Save.money.ToString("N0") + (Save.dealOn ? "  ·  dirty $" + Save.dirty.ToString("N0") + " (sellers take it at +25%)" : "") + "  ·  credit " + Save.credit, 19, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(cash.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(1240, 26));
@@ -587,7 +588,7 @@ namespace PocketPet
             {
                 int f = OfficeFloors[i];
                 var l = LeaseOn(f);
-                var tint = l == null ? new Color(0.13f, 0.17f, 0.25f) : l.front ? Shapes.Hex("#3E2F5E") : Shapes.Hex(Companies[l.co].color);
+                var tint = l == null ? new Color(0.13f, 0.17f, 0.25f) : l.front ? Shapes.Hex("#3E2F5E") : Color.Lerp(Shapes.Hex(Companies[l.co].color), new Color(0.08f, 0.1f, 0.17f), 0.5f);
                 var slab = Ui.Panel("Floor", body, tint, false, 6f);
                 Ui.Place(slab.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -r * fh), new Vector2(TW, fh - 3));
                 var no = Ui.Label("No", slab.transform, f.ToString(), 18, Hud.Gold, true);
@@ -603,7 +604,7 @@ namespace PocketPet
                 Hud.Fit(w, 11);
                 Ui.Place(w.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(292, 0), new Vector2(208, 28));
                 string money = l == null ? "$" + Mathf.RoundToInt(OfficeMarket(f) * Prestige(OfficeOcc)).ToString("N0") + " market" : l.front ? "cleans $2,500" : l.owed > 0 ? "owes $" + l.owed.ToString("N0") : "$" + l.rent.ToString("N0") + "  ·  " + l.days + " days";
-                var m = Ui.Label("Money", slab.transform, money, 16, l != null && l.owed > 0 ? Hud.Coral : l == null ? Hud.Muted : Hud.Gold, true, TextAnchor.MiddleRight);
+                var m = Ui.Label("Money", slab.transform, money, 16, l != null && l.owed > 0 ? Color.white : l == null ? Hud.Muted : Hud.Gold, true, TextAnchor.MiddleRight);
                 Hud.Fit(m, 11);
                 Ui.Place(m.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(180, 28));
                 int floor = f;
@@ -663,7 +664,9 @@ namespace PocketPet
                     string label = f + "ABCD"[s].ToString() + "  " + (u.kind == 0 ? "Vacant" : u.kind == 1 ? TenantName(u.who) + " $" + u.rent + (u.owed > 0 ? " · late" : u.fix >= 0 ? " · repair" : "") : UnitKinds[u.kind]);
                     var lt = Ui.Label("L", chip.transform, label, 17, u.kind == 0 ? Hud.Muted : Color.white, false, TextAnchor.MiddleLeft);
                     lt.resizeTextForBestFit = true; lt.resizeTextMinSize = 12; lt.resizeTextMaxSize = 17;
-                    Ui.Stretch(lt.rectTransform, 12, 8, 4, 4);
+                    Ui.Stretch(lt.rectTransform, 50, 8, 4, 4);
+                    var pic = Hud.Art(chip.transform, ActIcons.Art(u.kind == 1 && u.owed > 0 ? "warning" : u.kind == 1 && u.fix >= 0 ? "wrench" : UnitPics[Mathf.Clamp(u.kind, 0, UnitPics.Length - 1)]), new Vector2(-114, 0), 38);
+                    if (u.kind == 0) pic.color = new Color(1, 1, 1, 0.35f);
                     int floor = f;
                     var btn = chip.gameObject.AddComponent<Button>();
                     btn.onClick.AddListener(() => { Hud.CloseModal(); VisitFloor(1, floor); });
