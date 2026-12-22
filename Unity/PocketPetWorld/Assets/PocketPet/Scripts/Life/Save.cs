@@ -141,6 +141,9 @@ namespace PocketPet
         public float stripBest, stripBestMph;
         public int driftRuns, driftWins, driftBeat, driftDay = -1, driftRaced;   // Sidewinder Drift Park (beat / raced: one bit per rival)
         public float driftBest;
+        public int f1Team, f1Podium, f1Won, f1Wins, f1Races, f1Day = -1, f1Raced;   // Silver Bay Circuit (podium / won / raced: one bit per event)
+        public bool f1Licence, f1Champion;
+        public float f1Best;
         public int dirty, runners, laundered, crewSold;
         public int runnerPacks = 50;  // bags each runner sells a night: more money, more risk
         public int runNight = -1, runBags, runCash, runLost; public bool runReported = true;   // the runners' night so far
