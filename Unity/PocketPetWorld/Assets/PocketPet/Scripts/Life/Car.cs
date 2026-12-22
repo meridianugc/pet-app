@@ -281,12 +281,12 @@ namespace PocketPet
             if (Boosting) { top *= 1.3f; NitroLeft = Mathf.Max(0, NitroLeft - dt); }
             else if (NitroCap > 0) NitroLeft = Mathf.Min(NitroCap, NitroLeft + dt * NitroCap / 35f);
             // Engine force, braking and rolling drag.
-            if (!Reverse) Speed += gas * Spec.Accel * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
+            if (!Reverse) Speed += gas * Spec.Accel * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? Spec.Drag * StripPower : 1) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * Spec.BrakePower * dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
-            if (Burning) Speed = 0;                     // line lock on: only the back wheels turn
+            if (Burning || Held) Speed = 0;                     // line lock on: only the back wheels turn
 
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
             steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
@@ -373,7 +373,7 @@ namespace PocketPet
 
         // Drag racing: on the strip, tires cold (less than 1) or hot at launch, a standing burnout, and for
         // the car in the other lane how hard it's on the gas and how loud you hear it.
-        public bool StripRun, Burning; public float LaunchGrip = 1, AiGas, Heard;
+        public bool StripRun, Burning, StripSpin, Held; public float LaunchGrip = 1, StripPower = 1, AiGas, Heard;   // StripPower: what your launch and shifts leave of the engine's pull
         float burnSpin;
         public bool Handbrake;
         // Nitrous: hold NOS for a burst (seconds in the bottle), refills slowly when you're off it.
@@ -393,6 +393,7 @@ namespace PocketPet
             if (!Player && !StripRun && smokeL == null) return;
             float amount = Mathf.Clamp01((Mathf.Abs(Slip) - 6) / 22f) * Mathf.Clamp01(Mathf.Abs(Speed) / 10f);
             if (Burning) amount = 1.7f;                 // a burnout in the water box
+            else if (StripSpin) amount = 1.2f;
             else if (StripRun && (Player ? Throttle : AiGas) > 0.5f && Speed > 0.5f && Speed < 11) amount = Mathf.Max(amount, 0.8f * (1 - Speed / 11));
             if (Airborne) amount = 0;
             if (smokeL == null && amount > 0.01f)
