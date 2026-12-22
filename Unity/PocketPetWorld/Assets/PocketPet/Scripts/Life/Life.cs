@@ -84,6 +84,7 @@ namespace PocketPet
             SetUpGarage();
             SetUpGunRoom();
             SetUpSuperCar();
+            RestoreOldCars();
             RefreshFleet();
             SetUpLiftRide();
             SetUpStreetSales();
@@ -104,6 +105,7 @@ namespace PocketPet
             SetUpCooking();
             SetUpAirport();
             SetUpPhoneApps();
+            SetUpStrip();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
 
             Hud.SpeedPicked += SetSpeed;
@@ -182,6 +184,7 @@ namespace PocketPet
             ShowerTick();
             ClubTick();
             DunesTick();
+            StripTick();
             PalmTick();
             PalmLifeTick();
             PinecrestTick();
@@ -748,6 +751,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "air") { yield return AirShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "walls") { yield return WallShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "pine3") { yield return PineLifeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
