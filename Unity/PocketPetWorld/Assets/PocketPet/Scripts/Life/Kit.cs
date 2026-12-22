@@ -214,7 +214,9 @@ namespace PocketPet
         }
 
         /// Makes the meshes (one object per material, split under 65k vertices) under parent.
-        public GameObject Build(Transform parent, string name, bool shadows = true)
+        public const string KitMesh = "kit mesh";
+
+        public GameObject Build(Transform parent, string name, bool shadows = true, bool release = false)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -243,6 +245,8 @@ namespace PocketPet
                     var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                     mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                     mesh.RecalculateBounds();
+                    mesh.name = KitMesh;
+                    if (release) mesh.UploadMeshData(true);   // abroad: the GPU copy is all we need, halves the memory
                     var go = new GameObject(m.name);
                     go.transform.SetParent(root.transform, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;

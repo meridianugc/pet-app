@@ -613,7 +613,7 @@ namespace PocketPet
                     Minutes = 15,
                     Anim = "pickup",
                     Loop = false,
-                    Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : !CanBuy(s, NetPrice(index)) ? "Needs $" + NetPrice(index).ToString("N0") + " with your trade-in" : null,
+                    Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : !CanBuy(s, NetPrice(index)) ? ShortBy(s, NetPrice(index)) : null,
                     OnDone = l => l.BuyCar(index)
                 });
             }

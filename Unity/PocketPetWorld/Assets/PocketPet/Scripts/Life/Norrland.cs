@@ -94,6 +94,7 @@ namespace PocketPet
                 }
                 if (++n % 10 == 0) yield return null;
             }
+            yield return Abroad.FlushKits(L, kits, "Norrland");
             // The frozen lake: blue-white ice you can walk on, with snowdrifts.
             for (float x = Lake.xMin; x < Lake.xMax; x += 200)
                 for (float z = Lake.yMin; z < Lake.yMax; z += 200)
@@ -108,20 +109,14 @@ namespace PocketPet
             IceHotelBuild(); yield return null;
             KennelAndSnowmobiles(); yield return null;
             Reindeer(); yield return null;
+            yield return Abroad.FlushKits(L, kits, "Norrland");
             yield return Forest();
             Doors.Clear();
             Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A");
             Doors["cafe"] = Abroad.FrontDoor(L, K, Height, 690, -216, "Kaffe & Bulle", "#F6EBD9", "#8E2A20");
             People(); yield return null;
 
-            n = 0;
-            foreach (var kv in kits)
-            {
-                var c = new Vector3((kv.Key.x + 0.5f) * Abroad.TileSize, 0, (kv.Key.y + 0.5f) * Abroad.TileSize);
-                kv.Value.Build(L.Tile(c), "Norrland " + kv.Key, true);
-                if (++n % 6 == 0) yield return null;
-            }
-            kits.Clear();
+            yield return Abroad.FlushKits(L, kits, "Norrland");
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
 
             // The northern lights hang over everything (not part of any tile).
