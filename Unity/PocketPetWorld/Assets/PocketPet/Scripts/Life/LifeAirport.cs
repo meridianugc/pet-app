@@ -19,7 +19,7 @@ namespace PocketPet
         static readonly string[] FareNames = { "Economy", "Business", "First" };
         public const bool SwedenOpen = true;
 
-        Workplace airHome, cabin;
+        Workplace cabin;
         readonly Dictionary<string, Workplace> airAbroad = new Dictionary<string, Workplace>();
         Workplace airIn;              // the terminal you're standing in
         bool flying, boarded, arriving, renting, skipFlight;
@@ -62,14 +62,13 @@ namespace PocketPet
         void SetUpAirport()
         {
             Workplace.NextAir = null;
-            airHome = Workplace.Build(transform, "airport", new Vector3(5200, 0, 30));
-            WireTerminal(airHome, "");
             cabin = Workplace.Build(transform, "cabin", new Vector3(5700, 0, 30));
             WireCabin();
 
             var door = new GameObject("Terminal door");
             door.transform.SetParent(Town.transform, false);
             door.transform.position = Town.TerminalDoor;
+            SetUpSummit();
             var t = door.AddComponent<Thing>();
             t.Id = "terminaldoor"; t.Title = "Maple International";
             t.Stand = Town.TerminalStand; t.Face = 0;
@@ -128,8 +127,10 @@ namespace PocketPet
         void WireTerminal(Workplace w, string where)
         {
             w.AirExit.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
-            w.ArriveDoor.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
-            foreach (var desk in new[] { w.Kiosk, w.CheckIn })
+            if (w.Upper == null) w.ArriveDoor.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
+            if (w.Upper != null) WireHall(w);
+            var desks = new List<Thing> { w.Kiosk }; if (w.Desks.Count > 0) desks.AddRange(w.Desks); else desks.Add(w.CheckIn);
+            foreach (var desk in desks)
             {
                 desk.Add(new Act { Name = "Check in", Minutes = 2, Line = desk == w.Kiosk ? null : "Here's my passport.",
                     Blocked = s => s.ticketTo == "" ? "Buy a ticket first" : s.ticketFrom != s.abroad ? "That ticket leaves from " + AirportName(s.ticketFrom) : s.checkedIn ? "You're checked in. Gate A" + (s.ticketGate + 1) : null,
@@ -189,9 +190,10 @@ namespace PocketPet
             Rig.FollowTarget = You.transform;
             Rig.Bounds = w.AirBounds;
             Rig.Focus = at; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 15;
+            Hall.In = w.Upper != null ? w : null; Hall.FootY = 0;
             Rig.Snap();
             Sfx("ui_open_002", 0.5f);
-            if (w == airHome && Save.First("airport"))
+            if (w == airHall && Save.First("airport"))
                 Toast(Save.ticketTo == "" ? "Maple International! Buy a ticket at the desks, check in, then security and your gate." : "Check in at the desks, then security is straight ahead.");
         }
 
@@ -209,7 +211,12 @@ namespace PocketPet
             MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             ExitCar();
             if (InCar) return true;
+            // In through the upper doors: you start out on the Departures level.
             EnterTerminal(airHome, airHome.Entry, 0);
+            HallFloor(true);
+            var door = airHome.ValetDoors[side < 0 ? 0 : 1];
+            You.Place(Flat(door.Stand), door.Face + 180);
+            Rig.Snap();
             terminalOut = PocketPet.Town.CurbDoors[side < 0 ? 0 : 1].stand;
             Toast("The valet takes your car down to Arrivals. It'll be right outside the doors.");
             return true;
@@ -218,7 +225,7 @@ namespace PocketPet
         void LeaveTerminal()
         {
             var land = Abroad.Here;
-            airIn = null; ShopIn = null;
+            airIn = null; ShopIn = null; Hall.In = null; Hall.FootY = 0;
             You.ResetAll();
             You.Grid = null;
             var curb = land == null ? terminalOut : null;
@@ -237,17 +244,7 @@ namespace PocketPet
         {
             Hud.CloseModal();
             if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Norrhamn and fly from there."); return; }
-            var items = new List<(string, string, bool, Action)>();
-            if (Save.ticketTo != "")
-                items.Add(("Your ticket", AirportName(Save.ticketFrom) + " to " + CityOf(Save.ticketTo) + " · " + FareNames[Mathf.Clamp(Save.ticketClass, 0, 2)] + (Save.checkedIn ? " · Gate A" + (Save.ticketGate + 1) : " · check in at the airport"), false, () => { }));
-            foreach (var dest in new[] { "", "italy", "sweden" })
-            {
-                if (dest == Save.abroad) continue;
-                bool open = dest != "sweden" || SwedenOpen;
-                string name = dest == "" ? "Home: Maple City" : CityOf(dest) + ", " + CountryOf(dest);
-                items.Add((name, open ? AirportName(dest) + " · " + HoursText(FlightHours(Save.abroad, dest)) + " · from $" + Fare(Save.abroad, dest, 0).ToString("N0") : "Flights start in a coming update", open, () => PickFare(dest)));
-            }
-            Tiles("Fly somewhere", items, 2);
+            OpenFlightBoard();
         }
 
         void PickFare(string dest)
@@ -325,7 +322,7 @@ namespace PocketPet
         void Board()
         {
             boarded = true;
-            airIn = null;
+            airIn = null; Hall.In = null; Hall.FootY = 0;
             ShopIn = cabin;
             You.ResetAll();
             You.Grid = cabin.Grid;
@@ -349,6 +346,7 @@ namespace PocketPet
         void TakeOff()
         {
             if (flying || !boarded) return;
+            if (Save.abroad == "") DropHall();      // free its memory for the country you're flying to
             StartCoroutine(Flight());
         }
 
@@ -714,6 +712,7 @@ namespace PocketPet
 
         void AirportTick()
         {
+            HallTick();
             if (flying) return;
             var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             // Came home another way (the vault's car lift or tunnels from a home abroad).
@@ -729,7 +728,7 @@ namespace PocketPet
             NorrlandTick();
             if (airIn != null && ShopIn == airIn && You.Current == null)
             {
-                float z = You.transform.position.z - airIn.O.z;
+                float z = Hall.FootY > 1 ? Workplace.AirSecZ - 5 : You.transform.position.z - airIn.S.z;      // upstairs is all before security
                 if (!arriving && !Save.cleared && z > Workplace.AirSecZ + 0.8f)
                 {
                     You.ResetAll(); You.Place(airIn.LandsideIn, 180);
