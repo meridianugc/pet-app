@@ -171,7 +171,7 @@ namespace PocketPet
             Save.money = 5000000; Save.dealOn = true;
             foreach (var id in new[] { "bank", "logistics", "lumen", "hawks", "keystone" }) if (E.Get(id) == null) BuyBiz(id);
             var bk = E.Get("bank");
-            for (int i = 0; i < 2; i++) { var l = LoanApps(bk)[0]; bk.loans.Add(l); E.loanApps.Remove(l); }
+            { var l = LoanApps(bk)[0]; bk.loans.Add(l); E.loanApps.Remove(l); }
             var ship = E.Get("logistics"); ship.trucks = 4;
             var first = ShipOffers(ship)[0]; ship.offers.Remove(first); ship.jobs.Add(first);
             var key = E.Get("keystone"); var won = Bids(key)[0]; key.offers.Remove(won); won.pay = won.cost * 5 / 4; key.jobs.Add(won);

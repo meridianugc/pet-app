@@ -127,7 +127,7 @@ namespace PocketPet
             PicButton(a, 1076, 0, 156, TopH, "money-with-wings", "Take out $100,000", b.capital >= 100000, () => { b.capital -= 100000; Save.money += 100000; Refresh(); });
 
             var apps = LoanApps(b).FindAll(l => l.quiet || b.loanRate <= 16 || (l.amount / 1000 + l.risk) % 3 != 0);   // the rest are priced out
-            float cards = Mathf.Max(1, (apps.Count + 3) / 4) * 288;
+            float cards = apps.Count == 0 ? 50 : (apps.Count + 3) / 4 * 288;
             var content = ScrollArea(a, TopH + 10, 0, 34 + cards + 40 + (b.loans.Count + 3) / 4 * 92);
             Line(content, "Loan applications today", 0, 0, 600, 21, Hud.Gold, true);
             if (apps.Count == 0) Line(content, "Nobody else is asking today.", 0, 40, 900, 19, Hud.Muted);
@@ -251,7 +251,7 @@ namespace PocketPet
             Stat(3, "trophy", b.done.ToString(), "Jobs done");
             PicButton(a, 800, 0, 424, TopH, "delivery-truck", "Buy a truck · $45,000", CanBuy(Save, 45000), () => { PayBusiness(45000, "Box truck"); b.trucks++; Toast("A new Brightline truck rolls into the Port yard."); Refresh(); });
             var offers = ShipOffers(b);
-            float cards = Mathf.Max(1, (offers.Count + 3) / 4) * 258;
+            float cards = offers.Count == 0 ? 50 : (offers.Count + 3) / 4 * 258;
             var content = ScrollArea(a, TopH + 10, 0, 34 + cards + 40 + (b.jobs.Count + 3) / 4 * 92);
             Line(content, "Contract offers today", 0, 0, 600, 21, Hud.Gold, true);
             if (offers.Count == 0) Line(content, "All taken. New offers come every morning.", 0, 40, 900, 19, Hud.Muted);
@@ -415,7 +415,7 @@ namespace PocketPet
         {
             int pay = 0; foreach (var p in b.roster) pay += p.salary;
             void Stat(int k, string icon, string value, string label, Color? c = null) => PicStat(a, new Vector2(k * 172, 0), new Vector2(164, TopH), icon, value, label, c);
-            Stat(0, "basketball", b.wins + "-" + b.losses, "Season " + b.season + ", 11 wins in", Hud.Gold);
+            Stat(0, "basketball", b.wins + "-" + b.losses, "Season " + b.season + ", playoffs at 11", Hud.Gold);
             Stat(1, "glowing-star", TeamRating(b).ToString(), "Team rating");
             Stat(2, "money-with-wings", "$" + pay.ToString("N0"), "Payroll a day");
             Stat(3, "trophy", b.titles.ToString(), b.lastScore != "" ? b.lastScore : "Titles");
@@ -535,7 +535,7 @@ namespace PocketPet
             Stat(3, "crossed-swords", Mathf.RoundToInt(b.rival * 100) + "%", "Granite Build Co. bids too");
             var bids = Bids(b);
             const float bh = 338;
-            float rows = Mathf.Max(1, (bids.Count + 2) / 3) * (bh + 8);
+            float rows = bids.Count == 0 ? 50 : (bids.Count + 2) / 3 * (bh + 8);
             var content = ScrollArea(a, TopH + 10, 0, rows + 40 + (b.jobs.Count + 3) / 4 * 92);
             if (bids.Count == 0) Line(content, "No bids left. The city posts new ones every morning.", 0, 10, 900, 19, Hud.Muted);
             int[] marks = { 10, 25, 45 };
