@@ -191,7 +191,7 @@ namespace PocketPet
         /// Runs every frame: now and then a VIP texts for a big, quiet order.
         void ClientsTick()
         {
-            if (!Save.dealOn || PartnerAround) return;
+            if (!Save.dealOn || PartnerAround || Shooting) return;
             if (vipBody != null && Time.time > vipUntil)
             {
                 var c = Save.clients.Find(x => x.vip == vipNow);
@@ -275,7 +275,13 @@ namespace PocketPet
             for (int i = 0; i < 3; i++)
             {
                 int k = i;
-                PicButton(body, i * 212, 0, 200, 84, ActIcons.Art(icons[i]) != null ? icons[i] : "money-bag", tabs[i], tab != i, () => { Hud.CloseModal(); OpenMarket(k); });
+                bool cur = tab == i;
+                var c = Hud.Card(tabs[i], body, cur ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.3f) : new Color(1, 1, 1, 0.07f));
+                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(i * 216, 0), new Vector2(204, 80));
+                Hud.Art(c.transform, ActIcons.Art(icons[i]), new Vector2(-58, 0), 56);
+                var t = Ui.Label("Tab", c.transform, tabs[i], 22, cur ? Color.white : Hud.Muted, true, TextAnchor.MiddleLeft);
+                Ui.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(76, 0), new Vector2(124, 40));
+                if (!cur) c.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); Hud.CloseModal(); OpenMarket(k); });
             }
             if (tab == 0) PricesTab(body);
             else if (tab == 1) ClientsTab(body);
@@ -525,6 +531,9 @@ namespace PocketPet
             Save.clients.Add(new Client { name = "Mags", fav = 0, deals = 4, loyalty = 46, seed = 31 });
             Save.clients.Add(new Client { name = "Celia Voss", fav = 7, deals = 3, loyalty = 64, seed = 7001, vip = 1 });
             Save.clients.Add(new Client { name = "Marcus Reign", fav = 4, deals = 1, loyalty = 30, seed = 7000, vip = 0 });
+            OpenPhone();
+            yield return snap("699-phone-market-app", 1.2f);
+            Hud.CloseModal();
             OpenMarket(0);
             yield return snap("700-market-prices", 1.5f);
             Hud.CloseModal();
