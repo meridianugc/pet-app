@@ -95,7 +95,7 @@ namespace PocketPet
             public float[] top = new float[N], side = new float[N];
             public float minZ, maxZ, minY, maxY, halfW;
             public readonly List<Vector3> wheels = new List<Vector3>();
-            public float wheelR = 0.33f;
+            public float wheelR = 0.33f, wheelHalf;
             public bool ok;
             int Bin(float z) => Mathf.Clamp(Mathf.FloorToInt((z - minZ) / Mathf.Max(0.01f, maxZ - minZ) * N), 0, N - 1);
             public float Top(float z) { float f = (z - minZ) / Mathf.Max(0.01f, maxZ - minZ) * N - 0.5f; int i = Mathf.Clamp(Mathf.FloorToInt(f), 0, N - 1), j = Mathf.Min(N - 1, i + 1); return Mathf.Lerp(top[i], top[j], Mathf.Clamp01(f - i)); }
@@ -111,12 +111,12 @@ namespace PocketPet
             foreach (var mf in c.Body.GetComponentsInChildren<MeshFilter>())
             {
                 var m = mf.sharedMesh;
-                if (m == null) continue;
+                if (m == null || mf.name.StartsWith("Look ")) continue;   // swapped rims, tire letters, the plate
                 string n = mf.name.ToLowerInvariant();
                 if (n.Contains("wheel"))
                 {
                     var wb = Catalog.LocalBounds(c.transform, mf.transform);
-                    sh.wheels.Add(wb.center); sh.wheelR = Mathf.Max(0.2f, wb.extents.y);
+                    sh.wheels.Add(wb.center); sh.wheelR = Mathf.Max(0.2f, wb.extents.y); sh.wheelHalf = Mathf.Max(sh.wheelHalf, Mathf.Min(0.2f, wb.extents.x));
                     continue;
                 }
                 if (!m.isReadable) continue;
@@ -137,6 +137,52 @@ namespace PocketPet
             for (int i = 0; i < CarShape.N; i++) if (sh.side[i] <= 0) sh.side[i] = sh.halfW * 0.95f;
             sh.ok = true;
             return sh;
+        }
+
+        /// One smooth fender swept over a wheel: it grows out of the body, rolls over into a lip and
+        /// tucks back in behind the tire. Widebody ones are held on by a row of bolts.
+        static void FlareArch(Transform root, Vector3 hub, float sx, float side, float outer, float r, float band, float bottom, Material m, Material bolts)
+        {
+            const int N = 40;
+            float reach = Mathf.Acos(Mathf.Clamp((bottom - hub.y) / r, -0.6f, 0.6f));      // down to just above the sills
+            var v = new List<Vector3>(); var tris = new List<int>();
+            Vector3 Point(float a, float radius, float x) => new Vector3(sx * x, hub.y + Mathf.Cos(a) * radius, hub.z + Mathf.Sin(a) * radius);
+            // How wide it stands at this point: full over the top, easing back into the body at both ends.
+            float Out(float a) => Mathf.Lerp(side + 0.012f, outer, Mathf.SmoothStep(0, 1, Mathf.Clamp01((reach - Mathf.Abs(a)) / (reach * 0.45f))));
+            void Strip(Func<float, Vector3>[] line, Func<float, Vector3> facing)
+            {
+                int from = v.Count, w = line.Length;
+                for (int i = 0; i <= N; i++) { float a = Mathf.Lerp(-reach, reach, i / (float)N); foreach (var p in line) v.Add(p(a)); }
+                for (int i = 0; i < N; i++)
+                    for (int j = 0; j + 1 < w; j++)
+                    {
+                        int p = from + i * w + j, q = p + 1, s = p + w, u = s + 1;
+                        bool flip = Vector3.Dot(Vector3.Cross(v[q] - v[p], v[s] - v[p]), facing(Mathf.Lerp(-reach, reach, (i + 0.5f) / N))) < 0;
+                        if (flip) tris.AddRange(new[] { p, s, q, q, s, u }); else tris.AddRange(new[] { p, q, s, q, u, s });
+                    }
+            }
+            Vector3 Up(float a) => new Vector3(0, Mathf.Cos(a), Mathf.Sin(a));
+            Vector3 Away(float a) => new Vector3(sx, 0, 0) + Up(a) * 0.8f;
+            Strip(new Func<float, Vector3>[]
+            {
+                a => Point(a, r + band, side - 0.14f), a => Point(a, r + band * 0.97f, side - 0.01f), a => Point(a, r + band * 0.7f, Mathf.Lerp(side, Out(a), 0.35f)),
+                a => Point(a, r + band * 0.38f, Mathf.Lerp(side, Out(a), 0.78f)), a => Point(a, r + 0.022f, Out(a)),
+            }, Away);
+            Strip(new Func<float, Vector3>[] { a => Point(a, r + 0.022f, Out(a)), a => Point(a, r, Out(a) - 0.004f) }, a => new Vector3(sx, 0, 0));
+            Strip(new Func<float, Vector3>[] { a => Point(a, r, Out(a) - 0.004f), a => Point(a, r, side - 0.12f) }, a => -Up(a));
+            var mesh = new Mesh { name = "Flare" };
+            mesh.SetVertices(v); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Flare", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(root, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterial = m;
+            if (bolts == null) return;
+            for (int i = 0; i < 9; i++)
+            {
+                float a = Mathf.Lerp(-reach, reach, (i + 0.75f) / 9.5f);
+                var b = Shapes.RoundedBox(root, Point(a, r + band * 0.72f, Mathf.Lerp(side, Out(a), 0.35f) + 0.004f), Vector3.one * 0.024f, bolts, "Rivet", false, 0.011f);
+                b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         /// Builds the kit onto a car. Called from ApplyMods.
@@ -206,20 +252,8 @@ namespace PocketPet
             if (fe >= 1)
                 foreach (var wh in sh.wheels)
                 {
-                    float sx = Mathf.Sign(wh.x), t = fe == 2 ? 0.11f : 0.06f;
-                    float x = Mathf.Max(Mathf.Abs(wh.x) + 0.05f, sh.Side(wh.z)) + t / 2 - 0.02f;
-                    // A continuous arch (overlapping segments) plus a top panel that joins it to the body,
-                    // so it reads as one fender, not loose pieces.
-                    float r = sh.wheelR + 0.07f, side = sh.Side(wh.z);
-                    for (int k = 0; k < 13; k++)
-                    {
-                        float a = Mathf.Lerp(-84f, 84f, k / 12f) * Mathf.Deg2Rad;
-                        var seg = Box(new Vector3(sx * x, wh.y + Mathf.Cos(a) * r, wh.z + Mathf.Sin(a) * r), new Vector3(t, fe == 2 ? 0.1f : 0.075f, r * 0.3f), fe == 2 ? kit : carbon, "Flare", 0.02f);
-                        seg.transform.localRotation = Quaternion.Euler(-a * Mathf.Rad2Deg, 0, 0);
-                    }
-                    float inner = Mathf.Min(side, Mathf.Abs(wh.x)) - 0.04f, span = x + t / 2 - inner;
-                    Box(new Vector3(sx * (inner + span / 2), wh.y + r + (fe == 2 ? 0.02f : 0.01f), wh.z), new Vector3(span, 0.06f, r * 2.05f), fe == 2 ? kit : carbon, "Flare top", 0.03f);
-                    if (fe == 2) Box(new Vector3(sx * (x + t / 2), wh.y + sh.wheelR + 0.06f, wh.z), new Vector3(0.01f, 0.018f, 0.018f), chrome, "Rivet", 0.004f);
+                    float sx = Mathf.Sign(wh.x), side = sh.Side(wh.z), t = fe == 2 ? 0.1f : 0.05f;
+                    FlareArch(root, wh, sx, side, Mathf.Max(side, Mathf.Abs(wh.x) + sh.wheelHalf * 0.8f) + t, sh.wheelR + 0.05f, fe == 2 ? 0.17f : 0.08f, y0 + 0.06f, fe == 2 ? kit : carbon, fe == 2 ? chrome : null);
                 }
             // Hood: scoop or vents lying on the real hood line.
             int ho = Save.kit[3];

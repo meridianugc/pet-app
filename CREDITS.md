@@ -13,3 +13,9 @@ Art packs used in the game (all CC0, free for commercial use):
 ## Surfaces
 
 - The surface maps in `Assets/Resources/PocketPet/Surf` (asphalt, brick, concrete, wood, water and the rest) are our own, drawn by `Tools/surfaces/bake.py`.
+
+## Car sounds and taps
+
+- Real recordings from freesound.org, mostly CC0. Full list: `Unity/PocketPetWorld/Assets/Resources/PocketPet/CarAudio/CREDITS.txt`.
+- Exhaust crackles: "car pass by - afterfire crackle-tune" by klankbeeld (https://freesound.org/s/873008/), CC BY 4.0, cut and filtered.
+- Supercharger: "Race Car Jalopy Muscle Car Dragster Hot Rod Supercharger" by fudgealtoid (https://freesound.org/s/750729/), CC BY 4.0, cut and filtered.

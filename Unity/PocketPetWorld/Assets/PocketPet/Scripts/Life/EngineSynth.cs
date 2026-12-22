@@ -21,7 +21,8 @@ namespace PocketPet
         public bool BlowOff;                             // blow-off valve pssh on lift
         public bool Pops;                                // crackles on overrun
         public float Volume = 1f;
-        public string Bank;                              // recorded Engine Simulator bank in Resources/PocketPet/EngineBanks (null = synth)
+        public float Scream = 1f;                        // pitches a recorded bank up (an F1 engine revs far past the recording)
+        public string Bank;                              // recorded bank in Resources/PocketPet/EngineBanks, Engine Simulator or a real dyno pull (*real) (null = synth)
 
         public EngineProfile Clone() => (EngineProfile)MemberwiseClone();
 
@@ -34,6 +35,7 @@ namespace PocketPet
                 case "bl-sti": return Boxer;
                 case "bl-370z": return VQ;
                 case "bl-720s": return TwinV8;
+                case "bl-f1": return Formula;
                 case "race": case "bl-phantom": return V12;
                 case "bl-v8": case "bl-v8gt": case "police": case "bl-police": return V8;
                 case "bl-hauler": case "bl-trail": case "truck": return V8Truck;
@@ -41,21 +43,50 @@ namespace PocketPet
                 case "bl-sprint": case "bl-spyder": case "bl-luxe": case "bl-suv": return V6;
                 case "van": case "bl-van": case "delivery": case "bl-delivery": return Diesel;
                 case "built": return Twin;
+                // Engines named by the car (Legends showroom) or picked as a swap in the shop.
+                case "i6": return I6Dyno;
+                case "rotary": return Rotary;
+                case "v6": return V6;
+                case "vq": return VQ;
+                case "sr20": case "4g63": return Turbo4;
+                case "ej25": return Boxer;
+                case "f20": case "4age": return Vtec;
+                case "v8": return V8;
+                case "hellcat": return Hellcat;
+                case "coyote": return Coyote;
+                case "flatv8": case "twinv8": return TwinV8;
+                case "flat6": return Flat6;
+                case "v10": return V10;
+                case "v12": return V12;
+                case "w16": return W16;
+                case "classic6": return Classic6;
+                case "i5": return Inline5;
                 default: return I4;
             }
         }
 
-        public static readonly EngineProfile I4 = new EngineProfile { Name = "i4", Cyl = 4, Idle = 850, Redline = 6500, Gears = 5, H1 = 1.0f, H2 = 2.6f, H2Mix = 0.35f, Decay = 3.0f, Drive = 1.5f, Noise = 0.3f, Uneven = 0.02f, Bright = 0.8f, Volume = 0.85f };
-        public static readonly EngineProfile V6 = new EngineProfile { Name = "v6", Cyl = 6, Idle = 800, Redline = 7200, Gears = 6, H1 = 1.0f, H2 = 2.2f, H2Mix = 0.45f, Decay = 3.0f, Drive = 1.9f, Noise = 0.25f, Uneven = 0.04f, Bright = 1.0f, Volume = 0.95f, Pops = true };
+        public static readonly EngineProfile I4 = new EngineProfile { Name = "i4", Cyl = 4, Idle = 850, Redline = 6500, Gears = 5, H1 = 1.0f, H2 = 2.6f, H2Mix = 0.35f, Decay = 3.0f, Drive = 1.5f, Noise = 0.3f, Uneven = 0.02f, Bright = 0.8f, Volume = 0.85f, Bank = "fourreal" };
+        public static readonly EngineProfile V6 = new EngineProfile { Name = "v6", Cyl = 6, Idle = 800, Redline = 7200, Gears = 6, H1 = 1.0f, H2 = 2.2f, H2Mix = 0.45f, Decay = 3.0f, Drive = 1.9f, Noise = 0.25f, Uneven = 0.04f, Bright = 1.0f, Volume = 0.95f, Pops = true, Bank = "vq" };
         public static readonly EngineProfile I6Turbo = new EngineProfile { Name = "i6 turbo", Cyl = 6, Idle = 900, Redline = 8000, Gears = 6, H1 = 1.0f, H2 = 3.0f, H2Mix = 0.55f, Decay = 3.6f, Drive = 2.2f, Noise = 0.22f, Uneven = 0.01f, Bright = 1.25f, Turbo = 1f, Flutter = true, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "i6" };
         public static readonly EngineProfile V12 = new EngineProfile { Name = "v12", Cyl = 12, Idle = 1000, Redline = 9200, Gears = 7, H1 = 1.0f, H2 = 2.0f, H2Mix = 0.7f, Decay = 2.4f, Drive = 2.8f, Noise = 0.14f, Uneven = 0.0f, Bright = 1.6f, Pops = true, Volume = 1.0f, Bank = "v10" };
-        public static readonly EngineProfile V8 = new EngineProfile { Name = "v8", Cyl = 8, Idle = 750, Redline = 6900, Gears = 5, H1 = 0.9f, H2 = 1.9f, H2Mix = 0.5f, Decay = 2.6f, Drive = 2.4f, Noise = 0.3f, Uneven = 0.16f, Bright = 0.9f, Pops = true, Volume = 1.05f, Bank = "v8" };
-        public static readonly EngineProfile V8Truck = new EngineProfile { Name = "v8 truck", Cyl = 8, Idle = 700, Redline = 5600, Gears = 5, H1 = 0.85f, H2 = 1.7f, H2Mix = 0.4f, Decay = 2.4f, Drive = 2.0f, Noise = 0.32f, Uneven = 0.14f, Bright = 0.7f, Volume = 0.95f };
+        public static readonly EngineProfile Formula = new EngineProfile { Name = "f1", Cyl = 10, Idle = 4000, Redline = 15000, Gears = 8, H1 = 1.0f, H2 = 2.0f, H2Mix = 0.75f, Decay = 2.4f, Drive = 2.8f, Noise = 0.12f, Bright = 1.7f, Pops = true, Volume = 1.0f, Scream = 1.42f, Bank = "v10" };
+        public static readonly EngineProfile V8 = new EngineProfile { Name = "v8", Cyl = 8, Idle = 750, Redline = 6900, Gears = 5, H1 = 0.9f, H2 = 1.9f, H2Mix = 0.5f, Decay = 2.6f, Drive = 2.4f, Noise = 0.3f, Uneven = 0.16f, Bright = 0.9f, Pops = true, Volume = 1.05f, Bank = "v8real" };
+        public static readonly EngineProfile V8Truck = new EngineProfile { Name = "v8 truck", Cyl = 8, Idle = 700, Redline = 5600, Gears = 5, H1 = 0.85f, H2 = 1.7f, H2Mix = 0.4f, Decay = 2.4f, Drive = 2.0f, Noise = 0.32f, Uneven = 0.14f, Bright = 0.7f, Volume = 0.95f, Bank = "v8" };
         public static readonly EngineProfile Flat6 = new EngineProfile { Name = "flat6", Cyl = 6, Idle = 900, Redline = 8800, Gears = 6, H1 = 1.0f, H2 = 2.5f, H2Mix = 0.6f, Decay = 3.0f, Drive = 2.4f, Noise = 0.2f, Uneven = 0.07f, Bright = 1.35f, Turbo = 0.35f, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "f136" };
         public static readonly EngineProfile Coyote = new EngineProfile { Name = "coyote v8", Cyl = 8, Idle = 750, Redline = 7500, Gears = 6, H1 = 0.9f, H2 = 1.9f, H2Mix = 0.5f, Decay = 2.6f, Drive = 2.4f, Noise = 0.3f, Uneven = 0.16f, Bright = 1.0f, Pops = true, Volume = 1.05f, Bank = "coyote" };
         public static readonly EngineProfile Boxer = new EngineProfile { Name = "boxer turbo", Cyl = 4, Idle = 800, Redline = 6700, Gears = 6, H1 = 1.0f, H2 = 2.4f, H2Mix = 0.5f, Decay = 3.0f, Drive = 2.0f, Noise = 0.3f, Uneven = 0.2f, Bright = 1.0f, Turbo = 0.9f, Flutter = true, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "ej25" };
         public static readonly EngineProfile VQ = new EngineProfile { Name = "vq v6", Cyl = 6, Idle = 700, Redline = 7400, Gears = 6, H1 = 1.0f, H2 = 2.2f, H2Mix = 0.45f, Decay = 3.0f, Drive = 1.9f, Noise = 0.25f, Uneven = 0.04f, Bright = 1.1f, Pops = true, Volume = 1.0f, Bank = "vq" };
         public static readonly EngineProfile TwinV8 = new EngineProfile { Name = "twin turbo v8", Cyl = 8, Idle = 1000, Redline = 8500, Gears = 7, H1 = 1.0f, H2 = 2.5f, H2Mix = 0.6f, Decay = 3.0f, Drive = 2.4f, Noise = 0.2f, Uneven = 0.0f, Bright = 1.35f, Turbo = 0.55f, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "f136" };
+        static EngineProfile From(EngineProfile p, System.Action<EngineProfile> f) { var c = p.Clone(); f(c); return c; }
+        public static readonly EngineProfile I6Dyno = From(I6Turbo, p => { p.Name = "turbo six on the dyno"; p.Bank = "i6real"; });
+        public static readonly EngineProfile Rotary = From(I6Turbo, p => { p.Name = "rotary"; p.Cyl = 6; p.Idle = 950; p.Redline = 8800; p.Bank = null; p.H2 = 2.2f; p.Decay = 2.1f; p.Drive = 2.9f; p.Noise = 0.3f; p.Uneven = 0.1f; p.Bright = 1.5f; });
+        public static readonly EngineProfile Turbo4 = From(I4, p => { p.Name = "turbo four"; p.Idle = 900; p.Redline = 7600; p.Drive = 2.2f; p.Bright = 1.15f; p.Turbo = 0.9f; p.Flutter = p.BlowOff = p.Pops = true; p.Volume = 1f; });
+        public static readonly EngineProfile Vtec = From(I4, p => { p.Name = "high-rev four"; p.Idle = 900; p.Redline = 9000; p.Gears = 6; p.Drive = 2f; p.Bright = 1.4f; p.Pops = true; p.Volume = 1f; });
+        public static readonly EngineProfile Hellcat = From(V8, p => { p.Name = "supercharged hemi"; p.Redline = 6500; p.Gears = 8; p.Volume = 1.15f; });
+        public static readonly EngineProfile V10 = From(V12, p => { p.Name = "v10"; p.Cyl = 10; p.Idle = 800; p.Redline = 7000; p.Gears = 6; p.Scream = 0.78f; p.Volume = 1.05f; });
+        public static readonly EngineProfile W16 = From(TwinV8, p => { p.Name = "quad turbo w16"; p.Redline = 6900; p.Turbo = 1f; p.Scream = 0.84f; p.Volume = 1.1f; });
+        public static readonly EngineProfile Classic6 = From(V6, p => { p.Name = "classic six"; p.Bank = "i6"; p.Scream = 0.9f; p.Redline = 6000; p.Gears = 4; p.Drive = 1.7f; p.Bright = 0.85f; p.Pops = false; });
+        public static readonly EngineProfile Inline5 = From(Turbo4, p => { p.Name = "turbo five"; p.Cyl = 5; p.Bank = "i6real"; p.Scream = 0.87f; p.Uneven = 0.12f; p.Drive = 2.6f; });
         public static readonly EngineProfile Diesel = new EngineProfile { Name = "diesel", Cyl = 4, Idle = 700, Redline = 4300, Gears = 5, H1 = 1.3f, H2 = 4.5f, H2Mix = 0.5f, Decay = 4.5f, Drive = 1.6f, Noise = 0.5f, Uneven = 0.05f, Bright = 0.6f, Turbo = 0.4f, Volume = 0.85f };
         public static readonly EngineProfile Twin = new EngineProfile { Name = "twin", Cyl = 2, Idle = 1100, Redline = 7500, Gears = 4, H1 = 1.0f, H2 = 3.0f, H2Mix = 0.4f, Decay = 2.2f, Drive = 2.2f, Noise = 0.35f, Uneven = 0.25f, Bright = 0.9f, Volume = 0.9f };
     }
@@ -317,6 +348,7 @@ namespace PocketPet
         public float LowRef, HighRef;      // rpm each loop was made at
         public bool WantFlutter, WantBlowOff;
         public int WantPops;               // crackles still to play
+        public float PopScale = 1;         // the exhaust: a straight pipe crackles more
         float popTimer, liftTimer, lastGas, shiftDip;
         readonly Random rng = new Random(3);
 
@@ -365,7 +397,7 @@ namespace PocketPet
             if (lastGas > 0.6f && gas < 0.2f)
             {
                 if (P.Turbo > 0 && Boost > 0.35f) { if (P.Flutter) WantFlutter = true; else if (P.BlowOff) WantBlowOff = true; }
-                if (P.Pops && Rpm > P.Redline * 0.55f) { WantPops += 3 + rng.Next(4); liftTimer = 0.9f; }
+                if (P.Pops && Rpm > P.Redline * 0.55f) { WantPops += (int)Math.Round((3 + rng.Next(4)) * PopScale); liftTimer = 0.9f; }
             }
             if (liftTimer > 0) liftTimer -= dt;
             lastGas = gas;

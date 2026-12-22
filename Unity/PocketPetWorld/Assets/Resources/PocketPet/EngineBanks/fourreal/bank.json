@@ -1,0 +1,123 @@
+{
+ "schemaVersion": 1,
+ "moduleId": "fourreal",
+ "sampleRate": 44100,
+ "minRpm": 900,
+ "maxRpm": 7400,
+ "globalGain": 1,
+ "startClip": "",
+ "states": [
+  {
+   "rpm": 900,
+   "load": 0.0,
+   "clip": "rpm_0900/load_000.wav",
+   "measuredRpm": 900,
+   "loopScore": 0.976
+  },
+  {
+   "rpm": 900,
+   "load": 1.0,
+   "clip": "rpm_0900/load_100.wav",
+   "measuredRpm": 900,
+   "loopScore": 0.976
+  },
+  {
+   "rpm": 2600,
+   "load": 0.0,
+   "clip": "rpm_2600/load_000.wav",
+   "measuredRpm": 2600,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 2600,
+   "load": 1.0,
+   "clip": "rpm_2600/load_100.wav",
+   "measuredRpm": 2600,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 3300,
+   "load": 0.0,
+   "clip": "rpm_3300/load_000.wav",
+   "measuredRpm": 3300,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 3300,
+   "load": 1.0,
+   "clip": "rpm_3300/load_100.wav",
+   "measuredRpm": 3300,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 4100,
+   "load": 0.0,
+   "clip": "rpm_4100/load_000.wav",
+   "measuredRpm": 4100,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 4100,
+   "load": 1.0,
+   "clip": "rpm_4100/load_100.wav",
+   "measuredRpm": 4100,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 5000,
+   "load": 0.0,
+   "clip": "rpm_5000/load_000.wav",
+   "measuredRpm": 5000,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 5000,
+   "load": 1.0,
+   "clip": "rpm_5000/load_100.wav",
+   "measuredRpm": 5000,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 5900,
+   "load": 0.0,
+   "clip": "rpm_5900/load_000.wav",
+   "measuredRpm": 5900,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 5900,
+   "load": 1.0,
+   "clip": "rpm_5900/load_100.wav",
+   "measuredRpm": 5900,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 6700,
+   "load": 0.0,
+   "clip": "rpm_6700/load_000.wav",
+   "measuredRpm": 6700,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 6700,
+   "load": 1.0,
+   "clip": "rpm_6700/load_100.wav",
+   "measuredRpm": 6700,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 7400,
+   "load": 0.0,
+   "clip": "rpm_7400/load_000.wav",
+   "measuredRpm": 7400,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 7400,
+   "load": 1.0,
+   "clip": "rpm_7400/load_100.wav",
+   "measuredRpm": 7400,
+   "loopScore": 0.61
+  }
+ ]
+}
