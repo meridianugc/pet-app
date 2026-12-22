@@ -78,6 +78,7 @@ namespace PocketPet
                     Block(i, j);
                     if (++n % 40 == 0) yield return null;
                 }
+            yield return Abroad.FlushKits(L, kits, "Aurelia");
             Arena(); yield return null;
             Foro(); yield return null;
             Rotonda(); yield return null;
@@ -88,22 +89,19 @@ namespace PocketPet
             Villa(); yield return null;
             Station(); yield return null;
             Airport(); yield return null;
+            yield return Abroad.FlushKits(L, kits, "Aurelia");
             Country(); yield return null;
             yield return Coast();
+            yield return Abroad.FlushKits(L, kits, "Aurelia");
             yield return Hills();
+            yield return Abroad.FlushKits(L, kits, "Aurelia");
             yield return Laguna();
+            yield return Abroad.FlushKits(L, kits, "Aurelia");
             LifeSpots(); yield return null;
             People(); yield return null;
 
             // Meshes, a few tiles a frame.
-            n = 0;
-            foreach (var kv in kits)
-            {
-                var c = new Vector3((kv.Key.x + 0.5f) * Abroad.TileSize, 0, (kv.Key.y + 0.5f) * Abroad.TileSize);
-                kv.Value.Build(L.Tile(c), "Aurelia " + kv.Key, true);
-                if (++n % 6 == 0) yield return null;
-            }
-            kits.Clear();
+            yield return Abroad.FlushKits(L, kits, "Aurelia");
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 

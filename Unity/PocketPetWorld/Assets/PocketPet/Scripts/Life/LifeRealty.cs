@@ -175,7 +175,7 @@ namespace PocketPet
         {
             var s = Array.Find(Shops, x => x.id == id);
             if (s.id == null || OwnsShop(id)) return;
-            if (!CanBuy(Save, s.price)) { Toast("You need $" + s.price.ToString("N0") + ".", true); return; }
+            if (!CanBuy(Save, s.price)) { Toast(ShortBy(Save, s.price), true); return; }
             PayBusiness(s.price, s.name);
             R.biz.Add(id);
             if (R.paidDay < 0) R.paidDay = Save.day;
@@ -190,7 +190,7 @@ namespace PocketPet
             int left = tower == 0 ? R.officeLoan : R.aptsLoan;
             amount = Mathf.Min(amount, left);
             if (amount <= 0) return;
-            if (!CanBuy(Save, amount)) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, amount)) { Toast(ShortBy(Save, amount), true); return; }
             Spend(amount, "Loan payment");
             if (tower == 0) { R.officeLoan -= amount; if (R.officeLoan <= 0) { R.officeLoan = 0; R.officePay = 0; } }
             else { R.aptsLoan -= amount; if (R.aptsLoan <= 0) { R.aptsLoan = 0; R.aptsPay = 0; } }
