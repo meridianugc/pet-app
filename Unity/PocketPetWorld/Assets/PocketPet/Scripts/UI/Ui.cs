@@ -9,6 +9,7 @@ namespace PocketPet
     {
         static Font font;
         static Font boldFont;
+        static Font signFont;
         static Sprite rounded, circle;
 
         public static readonly Color Ink = Shapes.Hex("#2E2440");
@@ -18,6 +19,8 @@ namespace PocketPet
 
         public static Font Font => font ??= Pick(new[] { "AvenirNext-DemiBold", "Avenir Next Demi Bold", "Avenir Next", "Helvetica Neue", "Arial" });
         public static Font Bold => boldFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
+        /// The same letters as Bold on a texture of their own, for signs out in the world, so a street full of them can't push the screen's text off its texture.
+        public static Font SignFont => signFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
 
         static Font Pick(string[] names)
         {
