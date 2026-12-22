@@ -29,6 +29,7 @@ namespace PocketPet
             rim = Save.carRim, caliper = Save.carCaliper, tint = Save.carTint, kitFinish = Save.kitFinish, nitrous = Save.nitrous,
             parts = (int[])(Save.carParts ?? new int[PerfParts.Length]).Clone(), kit = (int[])(Save.kit ?? new int[10]).Clone(),
             fuel = MyCar != null && !superOut ? MyCar.Fuel : Save.carFuel,
+            garage = Save.carGarage, bay = Save.carBay,
         };
 
         void Unpack(OwnedCar c)
@@ -38,6 +39,7 @@ namespace PocketPet
             Save.carParts = c.parts != null && c.parts.Length == PerfParts.Length ? (int[])c.parts.Clone() : new int[PerfParts.Length];
             Save.kit = c.kit != null && c.kit.Length == 10 ? (int[])c.kit.Clone() : new int[10];
             Save.carFuel = c.fuel;
+            Save.carGarage = c.garage; Save.carBay = c.bay;
         }
 
         /// One time: the cars bought before you could keep more than one come back to the vault.
@@ -61,8 +63,10 @@ namespace PocketPet
         void KeepOldCar()
         {
             if (!Save.carClaimed || superOut) return;
-            Save.fleet.Add(PackCurrent());
-            Toast("Your " + CarName(Save.car) + " is parked in your " + (Save.garage >= 2 ? "vault" : "garage") + ". You keep every car you buy.");
+            var old = PackCurrent();
+            Save.fleet.Add(old);
+            Save.carGarage = 0;      // the bay goes with the old car
+            Toast("Your " + CarName(Save.car) + " is parked in " + (old.garage > 0 ? ParkedAt(old.garage, old.bay) : Save.garage >= 2 ? "your vault" : "your garage") + ". You keep every car you buy.");
         }
 
         /// The parked cars in the vault bays, rebuilt from the save.
@@ -72,17 +76,29 @@ namespace PocketPet
             fleetCars.Clear();
             if (Vault != null) foreach (var cell in fleetBlocked) Vault.Grid.Block(cell, false);
             fleetBlocked.Clear();
-            if (Vault == null || Save.fleet == null) return;
+            fleetSlot.Clear();
+            if (Save.fleet == null) return;
             var mine = PackCurrent();
-            for (int i = 0; i < Save.fleet.Count && i < FleetShown; i++)
+            int slot = 0;
+            for (int i = 0; i < Save.fleet.Count; i++)
             {
                 int idx = i;
                 var o = Save.fleet[i];
-                var at = FleetSpot(i);
+                fleetCars.Add(null);         // one entry per car, so the numbers match; not every car stands somewhere
+                var garage = ParkingGarage.ById(o.garage);
+                if (garage != null && garage.Valid(o.bay))
+                {
+                    fleetCars[i] = GarageCar(garage, o, idx);
+                    continue;
+                }
+                o.garage = 0;
+                if (Vault == null || slot >= FleetShown) continue;
+                fleetSlot[i] = slot;
+                var at = FleetSpot(slot++);
                 var car = Car.Spawn(transform, Car.Lineup[Mathf.Clamp(o.model, 0, Car.Lineup.Length - 1)], at, 0);
                 car.Running = false; car.Player = false; car.Stop();
                 Unpack(o); ApplyMods(car);
-                fleetCars.Add(car);
+                fleetCars[i] = car;
                 var t = car.gameObject.AddComponent<Thing>();
                 t.Id = "fleetcar"; t.Title = CarName(o.model);
                 t.Stand = at + new Vector3(-1.6f, 0, -0.4f); t.Face = 90;
@@ -99,6 +115,22 @@ namespace PocketPet
             Unpack(mine);
         }
 
+        readonly Dictionary<int, int> fleetSlot = new Dictionary<int, int>();   // which vault bay a car stands in
+
+        /// One of your cars waiting in a city garage: tap it to get in and drive off.
+        Car GarageCar(ParkingGarage g, OwnedCar o, int idx)
+        {
+            var car = Car.Spawn(transform, Car.Lineup[Mathf.Clamp(o.model, 0, Car.Lineup.Length - 1)], g.BaySpot(o.bay), g.BayYaw(o.bay));
+            car.Running = false; car.Player = false; car.Stop();
+            Unpack(o); ApplyMods(car);
+            var t = car.gameObject.AddComponent<Thing>();
+            t.Id = "garagecar"; t.Title = CarName(o.model);
+            t.Stand = car.DriverDoor; t.Face = car.transform.eulerAngles.y + 90;
+            t.Add(new Act { Name = "Drive", Minutes = 0.5f, Anim = "idle", OnDone = l => l.TakeFromGarage(idx) });
+            t.Add(new Act { Name = "Admire it", Minutes = 20, Anim = "idle", Main = Need.Fun, Gain = 26, Line = "Look at that." });
+            return car;
+        }
+
         /// Make fleet car i your current car (the current one takes its place in the fleet).
         /// below: the new car waits on the vault elevator; otherwise it appears at (at, yaw).
         void SwapTo(int i, bool below, Vector3 at, float yaw)
@@ -108,13 +140,24 @@ namespace PocketPet
             var cur = PackCurrent();
             var pick = Save.fleet[i];
             Save.fleet[i] = cur;
+            // Swapped on the spot in a garage: the new car gets the bay and the old one goes home. Taking
+            // a car out of its own bay leaves yours where it's parked.
+            var bays = ParkingGarage.ById(cur.garage);
+            if (!below && bays != null && (bays.BaySpot(cur.bay) - at).magnitude < 3) { pick.garage = cur.garage; pick.bay = cur.bay; cur.garage = 0; }
+            else
+            {
+                bays = ParkingGarage.ById(pick.garage);
+                if (below || bays == null || (bays.BaySpot(pick.bay) - at).magnitude > 3) pick.garage = 0;
+            }
             Unpack(pick);
             UnblockCar();
             if (bow != null) Destroy(bow);
             Destroy(MyCar.gameObject);
             Save.carBelow = below;
             Save.carX = at.x; Save.carZ = at.z; Save.carYaw = yaw; Save.parkedOnStreetAt = -1;
+            spawnY = at.y;
             SpawnMyCar(!below);
+            spawnY = 0;
             RefreshFleet();
         }
 
@@ -125,7 +168,7 @@ namespace PocketPet
             liftBusy = true;
             You.ResetAll();
             var parked = i < fleetCars.Count ? fleetCars[i] : null;
-            var spot = FleetSpot(Mathf.Min(i, FleetShown - 1));
+            var spot = FleetSpot(fleetSlot.TryGetValue(i, out int slot) ? slot : FleetShown - 1);
             bool mineOnPlate = Save.carBelow && MyCar != null;
             Vector3 aFrom = parked != null ? parked.transform.position : spot, bFrom = mineOnPlate ? MyCar.transform.position : Vector3.zero;
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.2f)
@@ -151,19 +194,21 @@ namespace PocketPet
             void Add(OwnedCar o, string sub, bool ok, Action pick, bool current = false) => items.Add(new RadialDial.Item
             {
                 Label = CarName(o.model), Sub = sub, Enabled = ok, Pick = pick, Current = current,
-                ModelKey = "car" + JsonUtility.ToJson(new OwnedCar { model = o.model, paint = o.paint, glow = o.glow, spoiler = o.spoiler, stage = o.stage, rim = o.rim, caliper = o.caliper, tint = o.tint, kitFinish = o.kitFinish, kit = o.kit }),
+                ModelKey = CarKey(o),
                 Model = r => CarForPhoto(r, o),
             });
             if (up)
             {
                 if (Save.carBelow) Add(PackCurrent(), "On the elevator  ·  bring it up", !liftBusy, () => StartCoroutine(LiftUp(false)), true);
-                else Add(PackCurrent(), "Out now  ·  in use", false, null, true);
+                else Add(PackCurrent(), Save.carGarage > 0 ? ParkedAt(Save.carGarage, Save.carBay) : "Out now  ·  in use", false, null, true);
             }
             else Add(PackCurrent(), "The one you're using", false, null, true);
             for (int i = 0; i < Save.fleet.Count; i++)
             {
                 int idx = i;
-                Add(Save.fleet[i], up ? "In the vault  ·  bring it up" : "Swap to this one", !liftBusy, () =>
+                bool away = Save.fleet[i].garage > 0;        // out in a city garage: go and get it, or swap to it from where you are
+                string where = away ? ParkedAt(Save.fleet[i].garage, Save.fleet[i].bay) : null;
+                Add(Save.fleet[i], up ? where ?? "In the vault  ·  bring it up" : where ?? "Swap to this one", !liftBusy && !(up && away), () =>
                 {
                     if (up)
                     {
@@ -182,6 +227,9 @@ namespace PocketPet
             }
             Hud.OpenDial(up ? "Bring a car up" : "Your cars", items, new RadialDial.Options { Icon = up ? "elevator" : "automobile" });
         }
+
+        /// A name for exactly this car's looks, so its photo is only taken once.
+        static string CarKey(OwnedCar o) => "car" + JsonUtility.ToJson(new OwnedCar { model = o.model, paint = o.paint, glow = o.glow, spoiler = o.spoiler, stage = o.stage, rim = o.rim, caliper = o.caliper, tint = o.tint, kitFinish = o.kitFinish, kit = o.kit });
 
         GameObject CarForPhoto(Transform parent, OwnedCar o)
         {

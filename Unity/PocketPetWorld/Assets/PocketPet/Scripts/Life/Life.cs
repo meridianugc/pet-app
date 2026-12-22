@@ -108,6 +108,8 @@ namespace PocketPet
             SetUpStrip();
             SetUpSlide();
             SetUpCircuit();
+            SetUpGarages();
+            SetUpLegends();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
 
             Hud.SpeedPicked += SetSpeed;
@@ -182,11 +184,12 @@ namespace PocketPet
             MapTick();
             CombatTick();
             MovesTick();
-            WillowTick(); GarageTick(); BayTick(); CottageTick(); HideoutTick(); SuperTick(); HatchTick();
+            WillowTick(); GarageTick(); BayTick(); CottageTick(); HideoutTick(); SuperTick(); HatchTick(); ParkTick();
             ShowerTick();
             ClubTick();
             DunesTick();
             StripTick();
+            LegendsTick();
             SlideTick();
             CircuitTick();
             PalmTick();
@@ -204,7 +207,7 @@ namespace PocketPet
             AirportTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
-            if (Hud.Walking && !InCar && !Sniping)
+            if (Hud.Walking && !InCar && !Sniping && !garageRide)
             {
                 var v = Hud.Stick.Value;
                 if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
@@ -303,6 +306,7 @@ namespace PocketPet
 
         void Tap(Vector2 screen, bool full = false)
         {
+            if (garageRide) return;
             var ray = Rig.Cam.ScreenPointToRay(screen);
             var hits = Physics.RaycastAll(ray, 400);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -311,16 +315,20 @@ namespace PocketPet
                 if (h.collider.GetComponentInParent<Sim>() == You) { OpenSelfMenu(screen); return; }
                 var t = h.collider.GetComponentInParent<Thing>();
                 // Indoors, things on the other side of a wall (the next room over) can't be used from here.
+                // Your cars on another level of a parking garage: go up (or down) there first.
+                if (t != null && t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) continue;
                 if (t != null && Inside && !t.Dynamic && !You.Grid.InBounds(HouseGrid.ToCell(t.Stand))) continue;
                 if (t != null && !full && TryPrimary(t)) return;
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
             if (full) return;
-            var ground = new Plane(Vector3.up, Vector3.zero);
+            var ground = new Plane(Vector3.up, Vector3.up * ParkingGarage.FootY);
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
-                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || !Town.Walkable(p))) return;
+                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || (!Town.Walkable(p) && ParkingGarage.At(p) == null))) return;
+                var way = Inside ? null : ParkingGarage.Route(You.transform.position, p, ParkingGarage.FootY);
+                if (way != null && way.Count == 0) return;      // no way there on this level
                 You.WalkTo(p);
                 TapMarker.Show(p);
                 Sfx("ui_pluck_001", 0.35f);
@@ -757,6 +765,8 @@ namespace PocketPet
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "drift") { yield return SlideShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "f1") { yield return CircuitShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "air") { yield return AirShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "walls") { yield return WallShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
