@@ -64,10 +64,7 @@ namespace PocketPet
         {
             if (nos == null || nos.gameObject.activeSelf == on) return;
             nos.gameObject.SetActive(on);
-            // Horn, lights and Get out sit above the NOS pedal when it's there, so nothing covers it.
-            float y = on ? 392 : 300;
-            for (int i = 0; i < topRow.Length; i++)
-                if (topRow[i] != null) topRow[i].anchoredPosition = new Vector2(topRow[i].anchoredPosition.x, y);
+            // Horn, lights and Get out stand in their own column left of the pedals, so NOS and the minimap never cover them.
         }
         readonly RectTransform[] topRow = new RectTransform[3];
         public void Show(bool on) { root.gameObject.SetActive(on); if (!on) { Gas = Brake = 0; } }
@@ -91,13 +88,13 @@ namespace PocketPet
             Ui.Place(nosBar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(148, 6));
             nos.gameObject.SetActive(false);
 
-            // Horn, lights, get out above the pedals.
+            // Horn, lights, get out in a column left of the pedals (the minimap is above the pedals).
             Hud.RoundButton(root, "horn", Glass, Color.white, 86, () => Honk?.Invoke(), out var hornImg);
-            Ui.Place(hornImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-34, 300), new Vector2(86, 86));
+            Ui.Place(hornImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-382, 40), new Vector2(86, 86));
             Hud.RoundButton(root, "lights", Glass, Color.white, 86, () => { LightsOn = !LightsOn; LightsToggled?.Invoke(); }, out lightsBtn);
-            Ui.Place(lightsBtn.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-134, 300), new Vector2(86, 86));
+            Ui.Place(lightsBtn.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-382, 158), new Vector2(86, 86));
             Hud.RoundButton(root, "door", Glass, Color.white, 86, () => GetOut?.Invoke(), out var doorImg);
-            Ui.Place(doorImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-234, 300), new Vector2(86, 86));
+            Ui.Place(doorImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-382, 276), new Vector2(86, 86));
             Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(lightsBtn.transform, "Lights"); Hud.AddCaption(doorImg.transform, "Get out");
             topRow[0] = hornImg.rectTransform; topRow[1] = lightsBtn.rectTransform; topRow[2] = doorImg.rectTransform;
 
@@ -147,7 +144,7 @@ namespace PocketPet
             var frame = Ui.Panel("Minimap", root, Shapes.Hex("#6E9C66"), true);
             frame.type = Image.Type.Simple;
             Ui.Shadow(frame, 0.3f, 6);
-            Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -152), new Vector2(236, 236));
+            Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -194), new Vector2(184, 184));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             frame.gameObject.AddComponent<Button>().onClick.AddListener(() => MapPressed?.Invoke());
             mapRotor = Ui.Rect("Rotor", frame.transform);
@@ -177,7 +174,7 @@ namespace PocketPet
             var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
             ring.transform.SetParent(root, false);
             ring.sprite = Icons.Ring(0.05f); ring.color = new Color(1, 1, 1, 0.9f); ring.raycastTarget = false;
-            Ui.Place(ring.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -152), new Vector2(236, 236));
+            Ui.Place(ring.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -194), new Vector2(184, 184));
             var me = new GameObject("You", typeof(RectTransform)).AddComponent<Image>();
             me.transform.SetParent(frame.transform, false);
             me.sprite = Icons.Get("play1"); me.color = Color.white; me.raycastTarget = false;
@@ -211,7 +208,7 @@ namespace PocketPet
             targetArrow.gameObject.SetActive(false);
 
             var mapCap = Ui.Label("Map", root, "TAP FOR MAP", 15, new Color(1, 1, 1, 0.85f), true);
-            Ui.Place(mapCap.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30 - 118 + 100, -152 - 236 - 4), new Vector2(200, 22));
+            Ui.Place(mapCap.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30 - 92 + 100, -194 - 184 - 2), new Vector2(200, 22));
             mapCap.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.5f);
 
             // Where you are, top center.
@@ -356,8 +353,8 @@ namespace PocketPet
             fuelFill.color = car.Fuel < 15 ? Hud.Coral : Hud.Gold;
             mapContent.anchoredPosition = -new Vector2(mapAt.x, mapAt.z) * MapScale;
             mapRotor.localRotation = Quaternion.Euler(0, 0, heading);
-            var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 110;
-            northLabel.anchoredPosition = new Vector2(n.x, n.y - 118);
+            var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 84;
+            northLabel.anchoredPosition = new Vector2(n.x, n.y - 92);
             northLabel.anchorMin = northLabel.anchorMax = new Vector2(0.5f, 1);
             wayDot.rectTransform.localRotation = Quaternion.Euler(0, 0, -heading);   // pin stays upright as the map turns
             var goal = target ?? waypoint;
