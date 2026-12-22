@@ -59,7 +59,7 @@ namespace PocketPet
 
             // Car name and numbers, top left.
             var head = Hud.Card("Head", shopRoot, Hud.Glass);
-            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -36), new Vector2(620, 104));
+            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -150), new Vector2(600, 100));
             var name = Ui.Label("Car", head.transform, MyCar.Spec.Full, 30, Color.white, true, TextAnchor.UpperLeft);
             Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -14), new Vector2(580, 40));
             shopStats = Ui.Label("Stats", head.transform, "", 20, Hud.Gold, true, TextAnchor.UpperLeft);
@@ -74,17 +74,17 @@ namespace PocketPet
                 int gg = g;
                 var b = Ui.Panel("Group", shopRoot, Hud.Glass, true);
                 Ui.Shadow(b, 0.35f, 5);
-                Ui.Place(b.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(40, 250 - g * 150), new Vector2(122, 122));
+                Ui.Place(b.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40 - (ShopGroupNames.Length - 1 - g) * 118, -150), new Vector2(100, 100));
                 b.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); ShopPickGroup(gg); });
-                var art = new GameObject("Art", typeof(RectTransform)).AddComponent<Image>();
+                var art = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
                 art.transform.SetParent(b.transform, false);
                 art.sprite = PartArt.Get(ShopGroupArt[g]); art.preserveAspect = true; art.raycastTarget = false;
-                Ui.Place(art.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100));
+                Ui.Place(art.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(78, 78));
                 Hud.AddCaption(b.transform, ShopGroupNames[g]);
                 shopGroupBtns.Add(b);
             }
             shopChips = Ui.Rect("Parts", shopRoot);
-            Ui.Place(shopChips, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(1100, 120));
+            Ui.Place(shopChips, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -292), new Vector2(1300, 96));
 
             shopCards = PartCarousel.Open(shopRoot, "", new List<PartCarousel.Card>(), 0, ShopFocus, i => CurSlot.Button(i), ShopPress);
             HideBayWalls(true);
@@ -102,19 +102,19 @@ namespace PocketPet
             // Part chips: small picture cards along the top.
             foreach (Transform c in shopChips) Destroy(c.gameObject);
             var slots = shopGroups[g];
-            float w = 112, gap = 10, x0 = -(slots.Count * (w + gap) - gap) / 2 + w / 2;
+            float w = 96, gap = 8, x0 = -(slots.Count * (w + gap) - gap) / 2 + w / 2;
             for (int i = 0; i < slots.Count; i++)
             {
                 int ii = i;
                 var chip = Ui.Panel("Chip", shopChips, Hud.Glass, false, 1.6f);
-                Ui.Place(chip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x0 + i * (w + gap), 0), new Vector2(w, 112));
+                Ui.Place(chip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x0 + i * (w + gap), 0), new Vector2(w, 96));
                 chip.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.45f); ShopPickSlot(ii); });
                 var art = new GameObject("Art", typeof(RectTransform)).AddComponent<Image>();
                 art.transform.SetParent(chip.transform, false);
                 art.sprite = PartArt.Get(slots[i].Art); art.preserveAspect = true; art.raycastTarget = false;
-                Ui.Place(art.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(76, 76));
-                var l = Ui.Label("Name", chip.transform, slots[i].Name, 15, Color.white, true, TextAnchor.LowerCenter);
-                Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(w - 6, 34));
+                Ui.Place(art.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(62, 62));
+                var l = Ui.Label("Name", chip.transform, slots[i].Name, 13, Color.white, true, TextAnchor.LowerCenter);
+                Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(w - 4, 30));
             }
             ShopPickSlot(0);
         }
@@ -335,7 +335,7 @@ namespace PocketPet
                     for (int i = 0; i < KitFinishes.Length; i++)
                     {
                         string hex = KitFinishes[i].hex;
-                        Color sw = string.IsNullOrEmpty(hex) ? Shapes.Hex(string.IsNullOrEmpty(Save.carPaint) ? MySpec().Paint ?? "#888888" : Save.carPaint) : Shapes.Hex(hex);
+                        Color sw = string.IsNullOrEmpty(hex) ? Shapes.Hex(string.IsNullOrEmpty(Save.carPaint) ? (string.IsNullOrEmpty(MySpec().Paint) ? "#888888" : MySpec().Paint) : Save.carPaint) : Shapes.Hex(hex);
                         l.Add(Card(KitFinishes[i].name, "Kit color", null, sw, i == Save.kitFinish, Cash(Shop(300))));
                     }
                     return l;

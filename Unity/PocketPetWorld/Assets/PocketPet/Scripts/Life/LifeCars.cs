@@ -456,7 +456,7 @@ namespace PocketPet
         /// Respawns your car so paint starts from the factory colors.
         void RebuildCar()
         {
-            if (MyCar != null && BlenderCar.Is(MyCar.Spec.Kit))
+            if (MyCar != null && BlenderCar.Is(MyCar.Spec.Kit) && (superOut || MyCar.Spec.Kit == Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)].Kit) && (bow == null || !Save.carClaimed))
             {
                 // Blender cars repaint in place, so nothing respawns (you may be sitting in it).
                 ShopApplyLook();

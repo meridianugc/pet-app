@@ -44,7 +44,7 @@ namespace PocketPet
             public bool Dim;                                      // can't be picked right now
         }
 
-        const float Step = 262, CardW = 236, CardH = 300;
+        const float Step = 236, CardW = 214, CardH = 262;
 
         List<Card> cards = new List<Card>();
         readonly List<RectTransform> views = new List<RectTransform>();
@@ -65,7 +65,7 @@ namespace PocketPet
         {
             var root = Ui.Rect("Carousel", parent);
             root.anchorMin = new Vector2(0, 0); root.anchorMax = new Vector2(1, 0); root.pivot = new Vector2(0.5f, 0);
-            root.anchoredPosition = new Vector2(0, 18); root.sizeDelta = new Vector2(0, CardH + 150);
+            root.anchoredPosition = new Vector2(0, 18); root.sizeDelta = new Vector2(0, CardH + 140);
             var hit = root.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);   // catches swipes across the strip
             var c = root.gameObject.AddComponent<PartCarousel>();
             c.heading = Ui.Label("Heading", root, title, 30, Color.white, true, TextAnchor.LowerLeft);
@@ -76,7 +76,7 @@ namespace PocketPet
             // The action button, and arrows for anyone who'd rather tap than swipe.
             c.actionBg = Ui.Panel("Action", root, Hud.Mint, false, 1.4f);
             Ui.Shadow(c.actionBg, 0.35f, 5);
-            Ui.Place(c.actionBg.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(420, 84));
+            Ui.Place(c.actionBg.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(400, 76));
             c.actionBtn = c.actionBg.gameObject.AddComponent<Button>();
             c.actionBtn.onClick.AddListener(() => c.Press());
             c.actionLabel = Ui.Label("Label", c.actionBg.transform, "", 30, Hud.Ink, true);
@@ -113,13 +113,13 @@ namespace PocketPet
             var r = bg.rectTransform;
             Ui.Place(r, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CardW, CardH));
             var glow = Ui.Panel("Glow", r, new Color(1, 1, 1, 0.06f), false, 1.6f);
-            Ui.Place(glow.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(CardW - 16, 168));
+            Ui.Place(glow.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(CardW - 16, 140));
             glow.raycastTarget = false;
             if (c.Swatch.HasValue)
             {
                 var sw = Ui.Panel("Swatch", r, c.Swatch.Value, true);
                 Ui.Shadow(sw, 0.4f, 4);
-                Ui.Place(sw.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -92), new Vector2(122, 122));
+                Ui.Place(sw.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -78), new Vector2(108, 108));
                 var shine = Ui.Panel("Shine", sw.transform, new Color(1, 1, 1, 0.22f), true);
                 Ui.Place(shine.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-18, 22), new Vector2(46, 30));
                 sw.raycastTarget = shine.raycastTarget = false;
@@ -129,12 +129,12 @@ namespace PocketPet
                 var art = new GameObject("Art", typeof(RectTransform)).AddComponent<Image>();
                 art.transform.SetParent(r, false);
                 art.sprite = c.Art; art.preserveAspect = true; art.color = c.ArtTint; art.raycastTarget = false;
-                Ui.Place(art.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -92), new Vector2(176, 176));
+                Ui.Place(art.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -78), new Vector2(148, 148));
             }
-            var t = Ui.Label("Title", r, c.Title, 22, c.Dim ? Hud.Muted : Color.white, true, TextAnchor.UpperCenter);
-            Ui.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -182), new Vector2(CardW - 20, 56));
+            var t = Ui.Label("Title", r, c.Title, 20, c.Dim ? Hud.Muted : Color.white, true, TextAnchor.UpperCenter);
+            Ui.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -154), new Vector2(CardW - 16, 52));
             var s = Ui.Label("Sub", r, c.Sub, 16, Hud.Muted, false, TextAnchor.UpperCenter);
-            Ui.Place(s.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -236), new Vector2(CardW - 20, 24));
+            Ui.Place(s.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -204), new Vector2(CardW - 16, 22));
             if (c.Pips >= 0)
                 for (int p = 0; p < c.MaxPips; p++)
                 {
