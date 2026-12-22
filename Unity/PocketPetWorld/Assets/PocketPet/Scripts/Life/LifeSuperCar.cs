@@ -28,7 +28,7 @@ namespace PocketPet
             superCar.Fuel = 100;
             superCar.SetUpSound();
             superCar.Running = false;
-            superCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
+            superCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); Rig.Knock(v); };
             Repaint(superCar.gameObject, SuperSpec.Kit, Shapes.Hex(SuperSpec.Paint));
             PhantomDress();
             superThing = superCar.gameObject.AddComponent<Thing>();
