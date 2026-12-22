@@ -24,19 +24,8 @@ namespace PocketPet
             yield return null;
             EnterCar();
             Dash.ShotGas = 0; Dash.ShotSteer = 0;
-            // Tour car: a quick one, so the passes mean something.
-            PutCar(new Vector3(-330, 0, 402), 0);
-            yield return snap("720-gate", 5f);
             PutCar(new Vector3(-336, 0, 440), 0);
-            yield return snap("721-paddock", 2.5f);
-            Cam(new Vector3(-310, 0, 640), 0, 34, 230);
-            yield return snap("722-from-above", 3f);
-            Cam(new Vector3(-310, 1.2f, 548), 0, 9, 17);
-            yield return snap("723-start-line", 2f);
-            Cam(new Vector3(-292, 3, 575), 90, 8, 24);
-            yield return snap("724-grandstand", 2f);
-            Cam(new Vector3(-310, 3, 965), 0, 6, 40);
-            yield return snap("725-finish", 2f);
+            yield return new WaitForSecondsRealtime(3);
             Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
             OpenPits();
             yield return snap("726-pits-earl", 2f);
@@ -73,6 +62,14 @@ namespace PocketPet
                     yield return null;
                 }
                 Dash.ShotGas = 0;
+                if (shots && chute != null)
+                {
+                    yield return new WaitForSecondsRealtime(0.25f);
+                    raceUi.gameObject.SetActive(false); Rig.Yaw = 130;
+                    ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + "-e-chute.png" : Path.Combine(folder, name + "-e-chute.png"));
+                    yield return null; yield return null;
+                    raceUi.gameObject.SetActive(true);
+                }
                 while (!stripSlipUp && Time.realtimeSinceStartup < give) yield return null;
                 Note(name + ": rt " + runReact.ToString("0.000") + " 60ft " + runSixty.ToString("0.00") + " eighth " + runEighth.ToString("0.00") + " et " + runEt.ToString("0.000") + " mph " + runMph.ToString("0.0")
                     + " heat " + stripHeat.ToString("0.00") + " red " + stripRed + " won " + stripWon + " pay " + stripPay + " x " + MyCar.transform.position.x.ToString("0.0") + " money " + Save.money + " beat " + Save.stripBeat
@@ -87,11 +84,7 @@ namespace PocketPet
             float slowed = Time.realtimeSinceStartup + 25;
             while (MyCar.Speed > 0.5f && Time.realtimeSinceStartup < slowed) yield return null;
             Note("stopped at z " + MyCar.transform.position.z.ToString("0") + " (turnoff 1164, wall 1211)");
-            // A red light against the next one, then a very fast car for the parachute.
-            OpenPits();
-            stripPick = 2; ShowPit(true); PickRace();
-            yield return Pass("732-penny-red", -0.3f, false);
-            yield return snap("733-slip-red", 0.6f);
+            // A very fast car at night, for the parachute.
             MyCar.Spec = new Car.Model { Brand = was.Brand, Name = was.Name, Kit = was.Kit, Accel = 38, TopSpeed = 78, Paint = was.Paint };
             Save.stripBeat = 127; Save.stripDay = -1; Save.minute = 21 * 60;
             OpenPits();
