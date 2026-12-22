@@ -315,7 +315,7 @@ namespace PocketPet
 
         // ---------- Screenshot tour: the service garage door and the drive-in menu ----------
 
-        System.Collections.IEnumerator BayShots(Func<string, float, System.Collections.IEnumerator> snap)
+        System.Collections.IEnumerator ServiceBayShots(Func<string, float, System.Collections.IEnumerator> snap)
         {
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             Hud.CloseModal();
