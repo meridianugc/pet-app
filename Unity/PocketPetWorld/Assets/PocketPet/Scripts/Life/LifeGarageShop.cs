@@ -234,7 +234,7 @@ namespace PocketPet
                     foreach (var rr in g.GetComponentsInChildren<Renderer>(true))
                     {
                         string n = rr.gameObject.name;
-                        if (n.Contains("wall") || n.Contains("Roof") || n.StartsWith("Door") || n == "Slat" || n == "Handle" || n == "Light" || n.Contains("Sign")) bayWalls.Add(rr);
+                        if (n.Contains("wall") || n.Contains("Roof") || n.StartsWith("Door") || n == "Slat" || n == "Handle" || n == "Light" || n == "Cabinet" || n == "Tire" || n.Contains("Sign")) bayWalls.Add(rr);
                     }
             }
             foreach (var rr in bayWalls)
