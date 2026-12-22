@@ -107,7 +107,7 @@ namespace PocketPet
             {
                 var pt = bank[j];
                 float w = j == i ? Mathf.Cos(x * Mathf.PI / 2) : j == i + 1 ? Mathf.Sin(x * Mathf.PI / 2) : 0;
-                float pitch = Mathf.Clamp(r / pt.rpm, 0.5f, 2f);
+                float pitch = Mathf.Clamp(r / pt.rpm * p.Scream, 0.5f, 2.4f);
                 pt.off.pitch = pitch; pt.on.pitch = pitch;
                 pt.off.volume = Mathf.Lerp(pt.off.volume, master * w * Mathf.Sqrt(1 - load) * 0.8f, k);
                 pt.on.volume = Mathf.Lerp(pt.on.volume, master * w * Mathf.Sqrt(load), k);
