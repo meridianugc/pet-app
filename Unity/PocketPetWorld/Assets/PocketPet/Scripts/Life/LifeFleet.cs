@@ -135,7 +135,7 @@ namespace PocketPet
         /// below: the new car waits on the vault elevator; otherwise it appears at (at, yaw).
         void SwapTo(int i, bool below, Vector3 at, float yaw)
         {
-            if (i < 0 || i >= Save.fleet.Count || InCar || superOut) return;
+            if (i < 0 || i >= Save.fleet.Count || InCar || superOut || inRide) return;
             SaveCar();
             var cur = PackCurrent();
             var pick = Save.fleet[i];
@@ -274,6 +274,69 @@ namespace PocketPet
             OpenCarPicker(false);
             yield return snap("364-switch-cars", 1.5f);
             Hud.CloseModal();
+        }
+
+        // ---------- Ride test: every car through the vault elevator, with errors written down ----------
+
+        IEnumerator RideTestShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var errors = new System.Text.StringBuilder();
+            Application.LogCallback hook = (msg, trace, type) =>
+            {
+                if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+                    errors.AppendLine(Time.realtimeSinceStartup.ToString("0.0") + " " + type + ": " + msg + "\n" + trace);
+            };
+            Application.logMessageReceived += hook;
+            int Find(string name) => Array.FindIndex(Car.Lineup, x => x.Name == name);
+            Hud.CloseModal();
+            if (InCar) ExitCar();
+            Save.minute = 11 * 60;
+            Save.gunRoom = true; ApplyGunRoom(); VaultWithHideout(); ApplyTunnel();
+            Save.carClaimed = true;
+            // You: the Mustang down on the elevator. The vault: 370Z, R-Spec GT, STI.
+            UnblockCar(); Destroy(MyCar.gameObject);
+            Save.car = Mathf.Max(0, Find("Mustang Dark Horse")); Save.carBelow = true;
+            SpawnMyCar(false);
+            Save.fleet.Clear();
+            foreach (var n in new[] { "370Z", "R-Spec GT", "WRX STI" }) { int m = Find(n); if (m >= 0) Save.fleet.Add(new OwnedCar { model = m }); }
+            RefreshFleet();
+            EnterVault(false);
+            Rig.FollowTarget = null;
+            Rig.Focus = Vault.O + new Vector3(11f, 0.5f, 6.5f); Rig.Yaw = 10; Rig.Pitch = 38; Rig.Distance = 15; Rig.Snap();
+            yield return snap("370-ride-test-vault", 2.0f);
+            int k = 0;
+            for (int car = 0; car < 3; car++)
+            {
+                errors.AppendLine("--- driving fleet car 0: " + (Save.fleet.Count > 0 ? CarName(Save.fleet[0].model) : "none") + " (current " + CarName(Save.car) + ")");
+                if (ShopIn != Vault) EnterVault(false);
+                StartCoroutine(DriveFleetCar(0));
+                for (int f = 0; f < 6; f++) yield return snap("37" + (k++ % 10) + "-ride-" + car + "-" + f, 1.4f);
+                float wait = 0;
+                while ((liftBusy || !InCar) && wait < 25) { wait += Time.unscaledDeltaTime; yield return null; }
+                errors.AppendLine("after ride: InCar=" + InCar + " liftBusy=" + liftBusy + " car=" + CarName(Save.car) + " pos=" + (MyCar != null ? MyCar.transform.position.ToString() : "null") + " camMode=" + Rig.Mode);
+                yield return snap("38" + car + "-ride-out-" + car, 0.8f);
+                // Back down through the hatch so the next car can come up.
+                if (InCar)
+                {
+                    MyCar.transform.SetPositionAndRotation(Home.LiftAt + new Vector3(0, 0, -1.5f), Quaternion.Euler(0, 180, 0)); MyCar.Stop();
+                    StartCoroutine(HatchDown());
+                    wait = 0;
+                    while (liftBusy && wait < 25) { wait += Time.unscaledDeltaTime; yield return null; }
+                    errors.AppendLine("after down: ShopIn vault=" + (ShopIn == Vault) + " carBelow=" + Save.carBelow + " camMode=" + Rig.Mode);
+                }
+            }
+            // The garage door picker: bring a car up from outside.
+            if (ShopIn == Vault) ExitVault(Home.GaragePanelStand);
+            errors.AppendLine("--- picker up: " + (Save.fleet.Count > 0 ? CarName(Save.fleet[0].model) : "none"));
+            SwapTo(0, true, Vault.VaultSpot, 0);
+            StartCoroutine(LiftUp(false));
+            yield return snap("385-picker-up", 2.0f);
+            float w2 = 0;
+            while (liftBusy && w2 < 25) { w2 += Time.unscaledDeltaTime; yield return null; }
+            errors.AppendLine("after picker: liftBusy=" + liftBusy + " carBelow=" + Save.carBelow + " camMode=" + Rig.Mode);
+            yield return snap("386-picker-done", 1.0f);
+            Application.logMessageReceived -= hook;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "ride-report.txt"), errors.Length > 0 ? errors.ToString() : "no errors");
         }
     }
 }

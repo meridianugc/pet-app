@@ -24,91 +24,69 @@ namespace PocketPet
             yield return null;
             EnterCar();
             Dash.ShotGas = 0; Dash.ShotSteer = 0;
-            PutCar(new Vector3(-336, 0, 440), 0);
-            yield return new WaitForSecondsRealtime(3);
+            void Shoot(string n) => ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + n + ".png" : Path.Combine(folder, n + ".png"));
+            PutCar(new Vector3(-326, 0, 446), 120);
+            Cam(new Vector3(-290, 1, 426), 160, 14, 30);
+            yield return snap("720-gas-station", 4f);
+            // On the pumps the dash offers to fill up; anywhere else in here it offers a race.
+            var pump = Town.GasZones[0]; foreach (var z in Town.GasZones) if (Town.StripArea.Contains(z.center)) pump = z;
+            MyCar.Fuel = 40;
+            PutCar(new Vector3(pump.xMin + 2.5f, 0, pump.center.y), 0);
             Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+            Note("pump at " + pump + " at pump: " + Town.AtPump(new Vector2(MyCar.transform.position.x, MyCar.transform.position.z)));
+            yield return snap("721-fill-up", 1.5f);
+            MyCar.Fuel = 90;
+            var was = MyCar.Spec;
+            Car.Model Built(int car, float power, float speed) { var b = Car.Lineup[car]; return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Accel = b.Accel * power, TopSpeed = b.TopSpeed * speed, Grip = 1.88f, Drag = b.Drag, Drift = b.Drift, Paint = b.Paint }; }
+
+            IEnumerator Drive(string name, float bot, bool shots)
+            {
+                stripBot = bot;
+                float give = Time.realtimeSinceStartup + 90; bool a = !shots, b = !shots, c = !shots, d = !shots;
+                while (!stripSlipUp && StripOn && Time.realtimeSinceStartup < give)
+                {
+                    if (!a && strip == StripPhase.Burnout && stripHeat > 0.8f) { a = true; Shoot(name + "-a-burnout"); }
+                    if (!b && strip == StripPhase.Tree) { b = true; Shoot(name + "-b-tree"); }
+                    if (!c && strip == StripPhase.Run && stripGear == 1) { c = true; Shoot(name + "-c-gears"); }
+                    if (!d && strip == StripPhase.Run && stripGear >= 3 && ToRedline < ShiftWindow + 0.2f) { d = true; Shoot(name + "-d-shift"); }
+                    yield return null;
+                }
+                stripBot = -1;
+                Note(name + " (" + ClassName[stripClass] + ", bot " + bot + "): rt " + runReact.ToString("0.000") + " et " + runEt.ToString("0.000") + " best possible " + stripBestCar.ToString("0.000") + " mph " + runMph.ToString("0") + " clean " + shiftsPerfect + "/" + shiftsDone
+                    + " heat " + stripHeat.ToString("0.00") + " launch '" + launchSaid + "' red " + stripRed + " crossed " + stripCrossed + " won " + stripWon + " pay " + stripPay + " x " + MyCar.transform.position.x.ToString("0.0")
+                    + (foe != null ? " | " + foe.Name + " rt " + foeReact.ToString("0.000") + " et " + foe.Et.ToString("0.000") : ""));
+            }
+            IEnumerator Race(string name, int who, float bot, bool shots) { OpenPits(); Save.stripDay = -1; stripPick = who; ShowPit(true); PickRace(); yield return Drive(name, bot, shots); }
+
+            // How each kind of car stacks up: what it could run, and who shows up against it.
+            foreach (var (label, spec, nos) in new[] { ("stock Wagon", Car.Lineup[0], 0f), ("stock STI", Car.Lineup[14], 0f), ("stock 370Z", Car.Lineup[15], 0f), ("stock Mustang", Car.Lineup[13], 0f),
+                ("built Mustang", Built(13, 2.2f, 1.53f), 0f), ("full Mustang", Built(13, 3.15f, 2.08f), 0f), ("full Mustang + NOS", Built(13, 3.15f, 2.08f), 7f), ("full 370Z", Built(15, 3.15f, 2.08f), 0f) })
+            {
+                MeetTheCar(spec, nos);
+                var line = new StringBuilder(label + " " + Horsepower(spec) + " hp, best " + stripBestCar.ToString("0.00") + " " + ClassName[stripClass] + ":");
+                foreach (var r in rivals) line.Append("  " + r.Name + " " + r.Spec.Name + " " + r.Et.ToString("0.00") + (r.Et < stripBestCar ? " (needs a faster car)" : ""));
+                Note(line.ToString());
+            }
+            Save.money = 900000;
+            Save.stripBeat = Save.stripBeatPro = Save.stripBeatOutlaw = 127;
+            MyCar.Spec = Built(13, 3.15f, 2.08f);
             OpenPits();
-            yield return snap("726-pits-earl", 2f);
-            stripPick = 5; ShowPit(false);
-            yield return snap("727-pits-locked", 1.6f);
+            stripPick = 6; ShowPit(true);
+            yield return snap("726-pits-ace", 2f);
             stripPick = 0; ShowPit(false);
             yield return snap("728-pits-solo", 1.6f);
-
-            // Drives a pass: burnout, stage, launch on the green.
-            IEnumerator Pass(string name, float launchAt, bool shots)
-            {
-                Dash.ShotGas = 0;
-                yield return new WaitForSecondsRealtime(0.6f);
-                Dash.ShotGas = 1;
-                if (shots) { yield return new WaitForSecondsRealtime(0.6f); ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + "-a-burnout.png" : Path.Combine(folder, name + "-a-burnout.png")); }
-                float give = Time.realtimeSinceStartup + 40;
-                while (strip == StripPhase.Burnout && Time.realtimeSinceStartup < give) yield return null;
-                Dash.ShotGas = 0;
-                while (strip == StripPhase.Stage && Time.realtimeSinceStartup < give) yield return null;
-                bool shot = !shots;
-                while (strip == StripPhase.Tree && stripClock < Green + launchAt && Time.realtimeSinceStartup < give + 20)
-                {
-                    if (!shot && stripClock > 0.55f) { shot = true; ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + "-b-tree.png" : Path.Combine(folder, name + "-b-tree.png")); }
-                    yield return null;
-                }
-                Dash.ShotGas = 1;
-                shot = !shots; bool shot2 = !shots;
-                give = Time.realtimeSinceStartup + 120;
-                while (strip != StripPhase.Done && strip != StripPhase.Off && Time.realtimeSinceStartup < give)
-                {
-                    float run = stripClock - stripMoved;
-                    if (!shot && strip == StripPhase.Run && run > 0.7f) { shot = true; ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + "-c-launch.png" : Path.Combine(folder, name + "-c-launch.png")); }
-                    if (!shot2 && strip == StripPhase.Run && MyCar.transform.position.z > Town.StripStart + 200) { shot2 = true; ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + "-d-run.png" : Path.Combine(folder, name + "-d-run.png")); }
-                    yield return null;
-                }
-                Dash.ShotGas = 0;
-                if (shots && chute != null)
-                {
-                    yield return new WaitForSecondsRealtime(0.25f);
-                    raceUi.gameObject.SetActive(false); Rig.Yaw = 130;
-                    ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + "-e-chute.png" : Path.Combine(folder, name + "-e-chute.png"));
-                    yield return null; yield return null;
-                    raceUi.gameObject.SetActive(true);
-                }
-                while (!stripSlipUp && Time.realtimeSinceStartup < give) yield return null;
-                Note(name + ": rt " + runReact.ToString("0.000") + " 60ft " + runSixty.ToString("0.00") + " eighth " + runEighth.ToString("0.00") + " et " + runEt.ToString("0.000") + " mph " + runMph.ToString("0.0")
-                    + " heat " + stripHeat.ToString("0.00") + " red " + stripRed + " won " + stripWon + " pay " + stripPay + " x " + MyCar.transform.position.x.ToString("0.0") + " money " + Save.money + " beat " + Save.stripBeat
-                    + (foe != null ? " rival " + foe.Name + " rt " + foeReact.ToString("0.000") + " et " + foe.Et.ToString("0.000") : ""));
-            }
-            var was = MyCar.Spec;
-            var quick = Car.Lineup[13];
-            MyCar.Spec = new Car.Model { Brand = was.Brand, Name = was.Name, Kit = was.Kit, Accel = quick.Accel, TopSpeed = quick.TopSpeed, Paint = was.Paint };
-            stripPick = 1; ShowPit(false); PickRace();
-            yield return Pass("730-earl", 0.12f, true);
-            yield return snap("731-slip-win", 0.8f);
-            float slowed = Time.realtimeSinceStartup + 25;
-            while (MyCar.Speed > 0.5f && Time.realtimeSinceStartup < slowed) yield return null;
-            Note("stopped at z " + MyCar.transform.position.z.ToString("0") + " (turnoff 1164, wall 1211)");
-            // A very fast car at night, for the parachute.
-            MyCar.Spec = new Car.Model { Brand = was.Brand, Name = was.Name, Kit = was.Kit, Accel = 38, TopSpeed = 78, Paint = was.Paint };
-            Save.stripBeat = 127; Save.stripDay = -1; Save.minute = 21 * 60;
-            OpenPits();
-            yield return snap("734-pits-rita-night", 2f);
-            PickRace();
-            yield return Pass("735-rita-night", 0.08f, true);
-            yield return snap("736-slip-crown", 0.8f);
-            slowed = Time.realtimeSinceStartup + 25;
-            while (MyCar.Speed > 0.5f && Time.realtimeSinceStartup < slowed) yield return null;
-            Note("fast car stopped at z " + MyCar.transform.position.z.ToString("0"));
+            yield return Race("730-earl-messy", 1, 1, false);
+            yield return Race("731-ghost-messy", 7, 1, false);
+            Save.minute = 21 * 60;
+            yield return Race("735-rita-clean", 8, 0, true);
+            yield return snap("736-slip", 0.8f);
+            Save.minute = 14 * 60;
+            MyCar.Spec = Car.Lineup[14];
+            yield return Race("740-street-kat", 5, 0, true);
+            yield return snap("741-slip-street", 0.8f);
+            // Nobody at the wheel but the gas: the wander should pull it off line, not into a wall straight away.
             StripQuit(true);
             MyCar.Spec = was;
-            Note("after leaving: phase " + strip + " mode " + Rig.Mode + " car " + MyCar.transform.position);
-            // The regulars racing on their own.
-            Save.minute = 14 * 60;
-            float until = Time.realtimeSinceStartup + 60;
-            while (cruiseStage < 2 && Time.realtimeSinceStartup < until) yield return null;
-            Cam(new Vector3(-310, 1, 550), 20, 12, 26);
-            while (cruiseStage == 2 && cruiseClock < 3.2f) yield return null;
-            yield return snap("737-regulars", 0.1f);
-            Note("regulars stage " + cruiseStage);
-            until = Time.realtimeSinceStartup + 110;
-            while (cruiseStage != 0 && Time.realtimeSinceStartup < until) yield return null;
-            Note("regulars back home: " + (cruiseStage == 0));
             Rig.MaxDistanceOverride = 0;
         }
     }

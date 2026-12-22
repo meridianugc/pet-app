@@ -86,7 +86,7 @@ namespace PocketPet
             shopChips = Ui.Rect("Parts", shopRoot);
             Ui.Place(shopChips, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -292), new Vector2(1300, 96));
 
-            shopCards = PartCarousel.Open(shopRoot, "", new List<PartCarousel.Card>(), 0, ShopFocus, i => CurSlot.Button(i), ShopPress);
+            shopCards = PartCarousel.Open(shopRoot, "", new List<PartCarousel.Card>(), 0, ShopFocus, i => Owned(() => CurSlot.Button(i)), ShopPress);
             HideBayWalls(true);
             ShopPickGroup(0);
         }
@@ -138,7 +138,7 @@ namespace PocketPet
         {
             var now = MySpec();
             shopStats.text = Horsepower(now) + " hp   ·   " + Sixty(now) + "   ·   top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph   ·   grip " + now.Grip.ToString("0.00");
-            shopCards.Show(CurSlot.Cards(), focus, CurSlot.Name);
+            shopCards.Show(Owned(() => CurSlot.Cards()), focus, CurSlot.Name);
         }
 
         void ShopFocus(int i)
@@ -148,8 +148,19 @@ namespace PocketPet
             if (i != CurSlot.Current()) { CurSlot.Preview(i); ShopApplyLook(); }
         }
 
+        /// Runs f against what you OWN, not what's being previewed on the car.
+        T Owned<T>(Func<T> f)
+        {
+            if (shopKept == null) return f();
+            var shown = PackCurrent();
+            Unpack(shopKept);
+            try { return f(); }
+            finally { Unpack(shown); }
+        }
+
         void ShopPress(int i)
         {
+            if (shopKept != null) Unpack(shopKept);   // pay from what's really fitted, not the preview
             CurSlot.Press(i);
             shopKept = PackCurrent();
             MyCar.Spec = MySpec();
@@ -164,7 +175,7 @@ namespace PocketPet
             if (shopKept == null || MyCar == null) return;
             var now = PackCurrent();
             bool same = now.paint == shopKept.paint && now.glow == shopKept.glow && now.rim == shopKept.rim && now.caliper == shopKept.caliper
-                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit);
+                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit) && SameInts(now.parts, shopKept.parts) && now.nitrous == shopKept.nitrous;
             if (same) return;
             Unpack(shopKept);
             ShopApplyLook();
@@ -211,7 +222,8 @@ namespace PocketPet
             Vector3 c = t.position, f = t.forward, r = t.right, up = Vector3.up;
             float cy = t.eulerAngles.y;
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
-            void Set(Vector3 focus, float yaw, float pitch, float dist) { Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; }
+            // The cards fill the bottom of the screen, so aim below the part: it sits up in the clear area.
+            void Set(Vector3 focus, float yaw, float pitch, float dist) { Rig.Focus = focus - up * (0.32f * dist / 5f + 0.25f); Rig.Yaw = yaw; Rig.Pitch = pitch + 6; Rig.Distance = dist * 1.12f; }
             switch (v)
             {
                 case ShopView.Front: Set(c + f * 1.6f + up * 0.4f, cy + 150, 12, 5.0f); break;
@@ -433,6 +445,7 @@ namespace PocketPet
             {
                 Name = p == 6 ? "ECU tune" : part.name, Art = PerfArt[p], View = view,
                 Current = () => PerfLevel(p),
+                Preview = i => { EnsurePerf(); Save.carParts[p] = i; },   // swipe to see the turbos, blower, tips or bottles on the car
                 Cards = () =>
                 {
                     var l = new List<PartCarousel.Card>();
@@ -522,6 +535,7 @@ namespace PocketPet
             {
                 Name = "Nitrous", Art = "nitrous", View = ShopView.Rear,
                 Current = () => Mathf.Clamp(Save.nitrous, 0, 2),
+                Preview = i => Save.nitrous = i,
                 Cards = () =>
                 {
                     var l = new List<PartCarousel.Card>();
