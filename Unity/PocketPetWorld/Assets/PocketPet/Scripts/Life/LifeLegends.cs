@@ -20,7 +20,8 @@ namespace PocketPet
         Avatar legendHost;
 
         RectTransform legendRoot;
-        int legendNow = -1; string legendPaint; bool legendLit;
+        int legendNow = -1; string legendPaint, legendWant;   // the color being tried on, and the one taken to the deal
+        bool legendLit;
         Text legendName, legendPrice; RectTransform legendBars, legendDots; Image legendTag; Text legendTagText;
 
         // Where a dealer's cars leave from and come back to.
@@ -132,7 +133,7 @@ namespace PocketPet
             t.Stand = Town.LegendSpot(i) + new Vector3(-1.9f, -0.05f, -0.4f); t.Face = 90;
             t.Add(new Act { Name = "Look it over", Minutes = 0, Line = "Ooh, look at this one.", OnDone = l => l.OpenLegend(i) });
             t.Add(new Act { Name = "Test drive", Minutes = 0, Line = "Mind if I take it for a spin?", Blocked = s => testing ? "Already test driving" : null, OnDone = l => l.StartTestDrive(index) });
-            t.Add(new Act { Name = "Make a deal", Minutes = 0, Line = "Let's talk numbers.", Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : null, OnDone = l => { l.legendPaint = null; l.OpenDeal(index); } });
+            t.Add(new Act { Name = "Make a deal", Minutes = 0, Line = "Let's talk numbers.", Blocked = s => s.car == index && s.carClaimed ? "You already drive one" : null, OnDone = l => { l.legendWant = null; l.OpenDeal(index); } });
         }
 
         void ClearLegends()
@@ -185,7 +186,7 @@ namespace PocketPet
             {
                 int n = LegendFirst + legendNow;
                 if (Save.car == n && Save.carClaimed) { Toast("You already drive one of these.", true); return; }
-                string paint = legendPaint; Hud.CloseModal(); legendPaint = paint; OpenDeal(n);
+                legendWant = legendPaint; Hud.CloseModal(); OpenDeal(n);
             });
             Do(420, "right-arrow", "Next one", Hud.Glass, () => ShowLegend(legendNow + 1), 100);
             legendNow = -1;
