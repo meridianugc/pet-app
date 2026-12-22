@@ -23,7 +23,7 @@ namespace PocketPet
         public readonly List<Job> Queue = new List<Job>();
         public Job Current => Queue.Count > 0 ? Queue[0] : null;
         public bool Driving;               // joystick mode
-        public Vector3 Head => transform.position + Vector3.up * (Lying ? 0.9f : Sitting ? 1.45f : 2.0f);
+        public Vector3 Head => transform.position + Vector3.up * (ParkingGarage.FootY + (Lying ? 0.9f : Sitting ? 1.45f : 2.0f));
         public bool Sitting, Lying;
         public event System.Action<Job> Started, Finished;
         public float IdleTime;
@@ -98,6 +98,9 @@ namespace PocketPet
             PathTo(target);
         }
 
+        /// Straight there, whatever is in between (into and out of an elevator).
+        public void StepTo(Vector3 target) { path.Clear(); path.Add(new Vector3(target.x, 0, target.z)); }
+
         public void Drive(Vector3 dir) => driveInput = dir;
 
         static readonly Vector3[] Gates = { new Vector3(5.5f, 0, -7.8f), new Vector3(18.8f, 0, -7.8f) };
@@ -132,6 +135,9 @@ namespace PocketPet
                 path.Add(flat);
                 return;
             }
+            // In and around a parking garage: round the parked cars, on the level you're on.
+            var way = ParkingGarage.Route(transform.position, flat, ParkingGarage.FootY);
+            if (way != null) { path.AddRange(way); return; }
             path.Add(flat);
         }
 
@@ -420,11 +426,11 @@ namespace PocketPet
             bool inGrid = !InTown(next);
             if (!inGrid && Town.I != null)
             {
-                if (Town.I.Walkable(next + dir * 0.25f)) return step;
+                if (Town.I.StepOk(transform.position, next + dir * 0.25f)) return step;
                 var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
                 var result = Vector3.zero;
-                if (Town.I.Walkable(transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
-                if (Town.I.Walkable(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
+                if (Town.I.StepOk(transform.position, transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
+                if (Town.I.StepOk(transform.position, transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
                 return result;
             }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;

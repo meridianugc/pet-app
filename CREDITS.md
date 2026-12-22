@@ -9,3 +9,9 @@ Art packs used in the game (all CC0, free for commercial use):
 
 - Fluent Emoji by Microsoft, MIT License (https://github.com/microsoft/fluentui-emoji): `Assets/Resources/Packs/Dial`.
 - `handgun.png` in the same folder: "pistol gun" from game-icons.net, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), recolored.
+
+## Car sounds and taps
+
+- Real recordings from freesound.org, mostly CC0. Full list: `Unity/PocketPetWorld/Assets/Resources/PocketPet/CarAudio/CREDITS.txt`.
+- Exhaust crackles: "car pass by - afterfire crackle-tune" by klankbeeld (https://freesound.org/s/873008/), CC BY 4.0, cut and filtered.
+- Supercharger: "Race Car Jalopy Muscle Car Dragster Hot Rod Supercharger" by fudgealtoid (https://freesound.org/s/750729/), CC BY 4.0, cut and filtered.
