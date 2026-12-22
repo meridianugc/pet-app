@@ -64,6 +64,8 @@ namespace PocketPet
 
         public bool Closing => closing;
 
+        static (string title, int page) keep;
+
         public static RadialDial Open(RectTransform canvas, string title, List<Item> items, Options options = null)
         {
             var shade = Ui.Panel("Dial", canvas, new Color(0.02f, 0.03f, 0.06f, 0.62f));
@@ -74,6 +76,7 @@ namespace PocketPet
             d.title = title;
             d.items = items;
             d.opt = options ?? new Options();
+            if (keep.title == title && keep.page < d.Pages) d.page = keep.page;
             d.Build();
             return d;
         }
@@ -343,7 +346,10 @@ namespace PocketPet
             if (opt.Confirm && !sure && armed != i) { armed = i; Describe(); Life.Sfx("ui_click_002", 0.4f); return; }
             Life.Sfx("ui_select_003", 0.5f);
             Close();
+            // If the pick opens this same dial again, it comes back on the page you were on.
+            keep = (title, page);
             it.Pick?.Invoke();
+            keep = (null, 0);
         }
 
         /// Lights a wedge for a screenshot.

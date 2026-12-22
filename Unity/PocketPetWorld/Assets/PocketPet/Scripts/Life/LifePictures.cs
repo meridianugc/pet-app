@@ -68,6 +68,48 @@ namespace PocketPet
             }, 170, 2, true);
         }
 
+        static readonly HashSet<string> HerNames = new HashSet<string> { "Ava", "Lena", "Kira", "Zoe", "Hana", "Rosa", "Nia", "Grace", "Sade", "Lucy", "Bea", "Mei" };
+
+        /// Someone who works for you: the same face every time, from their look seed.
+        void WorkerFace(Transform parent, Vector2 at, float size, BizWorker w)
+        {
+            var dot = Ui.Panel("Face", parent, Shapes.Hex(w.manager ? "#C9962E" : "#3D5A80"), true);
+            dot.raycastTarget = false;
+            Ui.Place(dot.rectTransform, TopLeft, TopLeft, at, new Vector2(size, size));
+            bool her = HerNames.Contains(w.name.Split(' ')[0]);
+            string[] looks = her ? new[] { "Casual2_Female", "Casual3_Female", "Suit_Female", "OldClassy_Female" } : new[] { "Casual2_Male", "Casual3_Male", "Casual_Male", "Suit_Male" };
+            int seed = Mathf.Abs(w.model * 31 + w.name.Length * 7 + w.name[0]);
+            FacePhoto(dot, new People.Person
+            {
+                Id = "worker" + seed + (her ? "f" : "m"), Name = w.name, Color = w.manager ? "#C9962E" : "#3D5A80", Model = looks[seed % looks.Length],
+                Skin = seed / 3 % Avatar.SkinTones.Length, Hair = seed / 7 % Avatar.HairColors.Length, Top = seed / 11 % Avatar.TopColors.Length, Bottom = seed / 13 % Avatar.BottomColors.Length,
+            }, size);
+        }
+
+        /// A square button that is a picture with a tiny caption.
+        static void PicButton(Transform parent, float x, float y, float w, float h, string icon, string caption, bool on, Action click)
+        {
+            var c = Hud.Card(caption, parent, new Color(1, 1, 1, on ? 0.14f : 0.05f));
+            Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, h));
+            var pic = Hud.Art(c.transform, ActIcons.Art(icon), new Vector2(0, 9), h - 28);
+            if (!on) pic.color = new Color(1, 1, 1, 0.35f);
+            var t = Ui.Label("Caption", c.transform, caption, 14, on ? Color.white : Hud.Muted, true);
+            Hud.Fit(t, 10);
+            Ui.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 3), new Vector2(w - 6, 20));
+            c.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (on) { Sfx("ui_click_002", 0.5f); click(); } });
+        }
+
+        static readonly Dictionary<string, string> ItemPics = new Dictionary<string, string>
+        {
+            { "Fries", "french-fries" }, { "Double Bolt", "hamburger" }, { "Elk burgers", "hamburger" }, { "Shakes", "cup-with-straw" }, { "Wings", "poultry-leg" }, { "Large pies", "pizza" }, { "Slices", "pizza" }, { "Fish tacos", "taco" }, { "Coconut shrimp", "shrimp" },
+            { "Jewelry", "ring" }, { "Electronics", "television" }, { "Tools and guitars", "guitar" }, { "Handbags", "handbag" }, { "Couture gowns", "dress" }, { "Ready-to-wear", "coat" }, { "Jackets and boots", "coat" }, { "Jerseys", "t-shirt" }, { "Merch", "t-shirt" },
+            { "Lamps and glassware", "light-bulb" }, { "Furniture pieces", "couch-and-lamp" }, { "Open sandwiches", "sandwich" }, { "Pastries", "croissant" }, { "Cardamom buns", "croissant" }, { "ATM fees", "atm-sign" }, { "Concessions", "popcorn" }, { "Edibles", "cookie" }, { "Pre-rolls", "herb" }, { "Eighths", "herb" },
+            { "Whiskey", "tumbler-glass" }, { "Aquavit", "tumbler-glass" }, { "Growlers", "beer-mug" }, { "Seasonal growlers", "beer-mug" }, { "Kegs to bars", "beer-mug" }, { "Six-packs", "beer-mug" }, { "Geodesic domes", "camping" }, { "Safari tents", "tent" }, { "Camping gear rentals", "tent" }, { "S'mores kits", "chocolate-bar" },
+            { "E-scooters", "kick-scooter" }, { "Beach cruisers", "bicycle" }, { "Pet food", "bone" }, { "Toys and treats", "teddy-bear" }, { "Games and prizes", "teddy-bear" }, { "Saltimbocca", "cut-of-meat" }, { "Reindeer fillet", "cut-of-meat" }, { "Meatballs and lingonberries", "cut-of-meat" }, { "Cacio e pepe", "spaghetti" }, { "Carbonara", "spaghetti" }, { "Lattes", "hot-beverage" }, { "Drip coffee", "hot-beverage" },
+            { "Suites", "bed" }, { "Tower suites", "bed" }, { "Fireplace suites", "bed" }, { "Ocean-view rooms", "bed" }, { "Fountain-view rooms", "bed" }, { "Park-view rooms", "bed" }, { "Lake-view rooms", "bed" }, { "Checking accounts", "credit-card" }, { "Wire transfers", "money-with-wings" }, { "Safe deposit boxes", "locked" },
+        };
+        static Sprite ItemArt(string item, BizDef d) => ItemPics.TryGetValue(item, out var n) ? ActIcons.Art(n) : ActIcons.Name(item) != null ? ActIcons.For(item) : BizArt(d);
+
         /// A picture on a colored tile, placed from the parent's top left.
         static Image ArtTile(Transform parent, Vector2 at, float size, Color color, Sprite art, float artSize)
         {

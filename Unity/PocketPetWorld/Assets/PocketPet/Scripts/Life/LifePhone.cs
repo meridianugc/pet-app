@@ -238,6 +238,7 @@ namespace PocketPet
                 y -= hh + 12;
             }
             Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(492, -y));
+            KeepScroll(scroll, "messages");
             if (inbox.Count > 0)
             {
                 var hint = Ui.Label("Hint", body, "Swipe a text left to delete it", 16, Hud.Muted, false);
