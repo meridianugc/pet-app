@@ -161,11 +161,11 @@ namespace PocketPet
             public string Name, Cat;
             public int Prio;
             public RectTransform Dot, Label, Ring;
+            public GameObject Pic;
             public Vector2 LabelSize;
         }
 
         static readonly string[] MapCats = { "All", "Home", "Work", "Shops", "Fun", "Hustle", "Towers", "Now" };
-        static readonly string[] MapCatIcons = { "map", "home", "badge", "cup", "heart", "stash", "tower", "pin" };
         static readonly HashSet<string> Districts = new HashSet<string> { "Willow Heights", "Maple City", "Skyline Downtown", "The Flats" };
         static readonly HashSet<string> RoadPins = new HashSet<string> { "I-5", "Route 9", "Loop 1" };
         static readonly HashSet<string> WorkPlaces = new HashSet<string> { "Brightside Co.", "Hearth Kitchen", "Wrench & Co.", "Maple Clinic", "Maple Police", "Willow Pharmacy", "Army Recruiting", "Camp Ironwood", "College", "Police HQ", "City Hall" };
@@ -268,10 +268,8 @@ namespace PocketPet
                 var chip = Ui.Panel("Chip", card, new Color(1, 1, 1, 0.08f), false, 1.4f);
                 float w = MapCats[i].Length * 13 + 66;
                 Ui.Place(chip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(cx, -24), new Vector2(w, 52));
-                var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-                ic.transform.SetParent(chip.transform, false);
-                ic.sprite = Icons.Get(MapCatIcons[i]); ic.raycastTarget = false;
-                Ui.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(24, 24));
+                var ic = Hud.Art(chip.transform, ActIcons.Art(CatPic(MapCats[i])), Vector2.zero, 34);
+                Ui.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(9, 0), new Vector2(34, 34));
                 var t = Ui.Label("Text", chip.transform, MapCats[i], 20, Color.white, true, TextAnchor.MiddleLeft);
                 Ui.Stretch(t.rectTransform, 46, 8, 0, 0);
                 var b = chip.gameObject.AddComponent<Button>();
@@ -496,15 +494,11 @@ namespace PocketPet
             Ui.Shadow(dot, 0.3f, 2);
             var fill = Ui.Panel("Fill", dot.transform, p.Color, true);
             fill.type = Image.Type.Simple; fill.raycastTarget = false;
-            Ui.Stretch(fill.rectTransform, 3.5f, 3.5f, 3.5f, 3.5f);
-            if (p.Name == "Your car")
-            {
-                fill.color = DriveHud.WayColor;
-                var ic = new GameObject("Car", typeof(RectTransform)).AddComponent<Image>();
-                ic.transform.SetParent(fill.transform, false);
-                ic.sprite = Icons.Get("car"); ic.raycastTarget = false;
-                Ui.Stretch((RectTransform)ic.transform, 2, 2, 2, 2);
-            }
+            Ui.Stretch(fill.rectTransform, 3, 3, 3, 3);
+            if (p.Name == "Your car") fill.color = DriveHud.WayColor;
+            var pic = Hud.Art(fill.transform, PlaceArt(p.Name, p.Cat), Vector2.zero, 10);
+            Ui.Stretch(pic.rectTransform, 3, 3, 3, 3);
+            p.Pic = pic.gameObject;
             p.Dot = dot.rectTransform;
             var tag = Ui.Panel("Tag", mapOverlay, new Color(0.08f, 0.1f, 0.17f, 0.86f), false, 2.6f);
             tag.raycastTarget = false;
@@ -561,7 +555,7 @@ namespace PocketPet
 
             // Pins, then labels by priority with no overlaps.
             labelBoxes.Clear();
-            float dot = Mathf.Lerp(18, 28, Mathf.InverseLerp(0.8f, 6f, ppm));
+            float dot = Mathf.Lerp(18, 48, Mathf.InverseLerp(0.8f, 4f, ppm));   // colored dots from far away, pictures up close
             var order = new List<MapPlace>();
             foreach (var p in mapPlaces)
             {
@@ -572,6 +566,7 @@ namespace PocketPet
                 if (!on) continue;
                 p.Dot.anchoredPosition = v;
                 p.Dot.sizeDelta = new Vector2(dot, dot);
+                p.Pic.SetActive(dot > 25 || p == mapSel);
                 p.Dot.localScale = Vector3.one * (p == mapSel ? 1.25f : 1f);
                 labelBoxes.Add(new Rect(v - Vector2.one * dot / 2, Vector2.one * dot));
                 order.Add(p);
@@ -716,15 +711,13 @@ namespace PocketPet
                 Ui.Stretch(hint.rectTransform, 22, 18, 10, 10);
                 return;
             }
-            var dot = Ui.Panel("Dot", mapCard, color, true);
-            dot.type = Image.Type.Simple; dot.raycastTarget = false;
-            Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(34, -38), new Vector2(24, 24));
-            var t = Ui.Label("Name", mapCard, title, 27, Color.white, true, TextAnchor.MiddleLeft);
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(58, -38), new Vector2(w - 76, 36));
-            if (t.preferredWidth > w - 76) t.fontSize = Mathf.Max(18, (int)(27 * (w - 76) / t.preferredWidth));
-            var s = Ui.Label("Sub", mapCard, sub, 18, Hud.Muted, false, TextAnchor.MiddleLeft);
-            Ui.Place(s.rectTransform, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(22, -78), new Vector2(w - 40, 26));
+            ArtTile(mapCard, new Vector2(16, -14), 82, new Color(color.r, color.g, color.b, 0.45f), p != null ? PlaceArt(p.Name, p.Cat) : ActIcons.Art("round-pushpin"), 66);
+            var t = Ui.Label("Name", mapCard, title, 26, Color.white, true, TextAnchor.MiddleLeft);
+            Hud.Fit(t, 15);
+            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(112, -12), new Vector2(w - 126, 46));
+            var s = Ui.Label("Sub", mapCard, sub, 17, Hud.Muted, false, TextAnchor.UpperLeft);
+            Hud.Fit(s, 12);
+            Ui.Place(s.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(112, -58), new Vector2(w - 126, 42));
             bool isWay = waypoint != null && go != null && (Flat2(waypoint.Value) - Flat2(go.Value)).sqrMagnitude < 4;
             var target = go.Value; var name = p != null ? p.Name : mapDrop != null ? NearPlace(mapDrop.Value) : waypointName;
             if (isWay)
@@ -764,26 +757,25 @@ namespace PocketPet
                 Ui.Place(none.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(8, 0), new Vector2(w, 40));
                 y = 40;
             }
-            foreach (var p in rows)
+            // A wall of pictures, nearest first: tap one to see it on the map.
+            const int cols = 3;
+            float cw = (w - 10 * (cols - 1)) / cols, ch = 146;
+            for (int i = 0; i < rows.Count; i++)
             {
-                var place = p;
-                var row = Hud.Card("Place", mapList, new Color(1, 1, 1, 0.07f));
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -y), new Vector2(w, 54));
-                var dot = Ui.Panel("Dot", row.transform, p.Color, true);
-                dot.type = Image.Type.Simple; dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(18, 18));
-                var n = Ui.Label("Name", row.transform, p.Name, 20, Color.white, true, TextAnchor.MiddleLeft);
-                Ui.Stretch(n.rectTransform, 42, 170, 2, 2);
-                float dist = (p.At - me2).magnitude;
-                var dl = Ui.Label("Dist", row.transform, dist < 1000 ? Mathf.RoundToInt(dist) + " m" : (dist / 1000).ToString("0.0") + " km", 17, Hud.Muted, false, TextAnchor.MiddleRight);
-                Ui.Place(dl.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-84, 0), new Vector2(80, 30));
-                var b = row.gameObject.AddComponent<Button>();
+                var place = rows[i];
+                var tile = Hud.Card("Place", mapList, new Color(place.Color.r, place.Color.g, place.Color.b, 0.32f));
+                Ui.Place(tile.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % cols * (cw + 10), -(i / cols) * (ch + 10)), new Vector2(cw, ch));
+                Hud.Art(tile.transform, PlaceArt(place.Name, place.Cat), new Vector2(0, 28), 72);
+                var n = Ui.Label("Name", tile.transform, place.Name, 16, Color.white, true);
+                Hud.Fit(n, 11);
+                Ui.Place(n.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 23), new Vector2(cw - 12, 38));
+                float dist = (place.At - me2).magnitude;
+                var dl = Ui.Label("Dist", tile.transform, dist < 1000 ? Mathf.RoundToInt(dist) + " m" : (dist / 1000).ToString("0.0") + " km", 14, Hud.Gold, true);
+                Ui.Place(dl.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 5), new Vector2(cw - 12, 18));
+                var b = tile.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, 4f)); });
-                var go = Hud.Pill(row.transform, "Go", Hud.Mint, Hud.Ink, 18, () => { Hud.CloseModal(); mapPad = null; SetWaypoint(place.Go, place.Name); });
-                go.GetComponent<Shadow>().enabled = false;
-                Ui.Place((RectTransform)go.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(64, 40));
-                y += 60;
+                y = (i / cols + 1) * (ch + 10);
             }
             mapList.sizeDelta = new Vector2(0, y);
             mapList.anchoredPosition = Vector2.zero;

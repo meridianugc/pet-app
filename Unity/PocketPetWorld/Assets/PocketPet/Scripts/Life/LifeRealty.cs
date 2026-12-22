@@ -433,17 +433,22 @@ namespace PocketPet
                 }
                 var name = Ui.Label("Name", card.transform, t == 0 ? "Halden Tower" : "The Vantage", 30, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -134), new Vector2(570, 40));
-                string info;
                 if (!owned)
-                    info = t == 0
-                        ? "25 floors of offices on Summit Street. 14 leasable floors, food court, gym, conference center, security floor, a server room, trading floor and boiler room, your executive floor and a rooftop helipad.\n\nPrice $" + OfficePrice.ToString("N0") + "  ·  or $" + Down(0).ToString("N0") + " down, then $" + Mathf.CeilToInt((OfficePrice - Down(0)) * LoanDaily).ToString("N0") + "/day"
-                        : "25 floors of apartments on Summit Street. 76 units on 19 floors, a pool and spa floor, laundry and storage, a sky lounge, your penthouse and a rooftop pool.\n\nPrice $" + AptsPrice.ToString("N0") + "  ·  or $" + Down(1).ToString("N0") + " down, then $" + Mathf.CeilToInt((AptsPrice - Down(1)) * LoanDaily).ToString("N0") + "/day";
-                else if (t == 0)
-                    info = "Leased " + R.leases.Count + " of " + OfficeFloors.Length + " floors (" + Mathf.RoundToInt(OfficeOcc * 100) + "%).  Tenants pay " + Mathf.RoundToInt((Prestige(OfficeOcc) - 1) * 100) + "% over market for a full building.\nYesterday " + Money(R.lastOffice) + "." + (R.officeLoan > 0 ? "\nLoan $" + R.officeLoan.ToString("N0") + " left, $" + R.officePay.ToString("N0") + "/day." : "\nNo loan.");
+                {
+                    var perks = t == 0
+                        ? new[] { ("briefcase", "14", "Office floors"), ("chart-increasing", "Trading", "Floor"), ("person-lifting-weights", "Gym", "Food court"), ("helicopter", "Helipad", "On the roof") }
+                        : new[] { ("key", "76", "Apartments"), ("person-swimming", "Pools", "And a spa"), ("cocktail-glass", "Lounge", "In the sky"), ("crown", "Penthouse", "All yours") };
+                    for (int i = 0; i < 4; i++) PicStat(card.transform, new Vector2(16 + i * 146, -180), new Vector2(140, 142), perks[i].Item1, perks[i].Item2, perks[i].Item3);
+                    PicLine(card.transform, new Vector2(20, -334), 570, "money-bag", "$" + Price(t).ToString("N0") + "   or $" + Down(t).ToString("N0") + " down, $" + Mathf.CeilToInt((Price(t) - Down(t)) * LoanDaily).ToString("N0") + " a day", 20, Hud.Gold);
+                }
                 else
-                    info = "Rented " + AptRented + " of " + AptRentable + " units (" + Mathf.RoundToInt(AptOcc * 100) + "%). Rent: " + AptTierNames[R.aptTier] + ", about $" + AptMarket(12) + "/day.\nYesterday " + Money(R.lastApts) + "." + (R.aptsLoan > 0 ? "\nLoan $" + R.aptsLoan.ToString("N0") + " left, $" + R.aptsPay.ToString("N0") + "/day." : "\nNo loan.");
-                var t2 = Ui.Label("Info", card.transform, info, 19, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(t2.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -180), new Vector2(574, 190));
+                {
+                    int loan = t == 0 ? R.officeLoan : R.aptsLoan, pay = t == 0 ? R.officePay : R.aptsPay;
+                    PicStat(card.transform, new Vector2(16, -180), new Vector2(140, 142), t == 0 ? "office-building" : "key", t == 0 ? R.leases.Count + "/" + OfficeFloors.Length : AptRented + "/" + AptRentable, t == 0 ? "Floors leased" : "Units rented");
+                    PicStat(card.transform, new Vector2(162, -180), new Vector2(140, 142), "bar-chart", Mathf.RoundToInt((t == 0 ? OfficeOcc : AptOcc) * 100) + "%", "Full");
+                    PicStat(card.transform, new Vector2(308, -180), new Vector2(140, 142), "money-bag", Money(t == 0 ? R.lastOffice : R.lastApts), "Yesterday", Hud.Gold);
+                    PicStat(card.transform, new Vector2(454, -180), new Vector2(140, 142), loan > 0 ? "bank" : "check-mark-button", loan > 0 ? "$" + loan.ToString("N0") : "Paid", loan > 0 ? "Loan, $" + pay.ToString("N0") + "/day" : "No loan");
+                }
                 var buttons = new List<(string, bool, Action)>();
                 if (!owned)
                 {
@@ -484,12 +489,12 @@ namespace PocketPet
                 }
                 var s = Shops[i];
                 bool own = OwnsShop(s.id);
-                var dot = Ui.Panel("Dot", card.transform, Shapes.Hex(s.color), true);
-                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -20), new Vector2(22, 22));
+                ArtTile(card.transform, new Vector2(12, -12), 88, new Color(Shapes.Hex(s.color).r, Shapes.Hex(s.color).g, Shapes.Hex(s.color).b, 0.6f), PlaceArt(s.name, "Shops"), 72);
                 var n = Ui.Label("Name", card.transform, s.name, 22, Color.white, true, TextAnchor.UpperLeft);
-                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(48, -14), new Vector2(350, 30));
-                var d = Ui.Label("Info", card.transform, s.kind + (own ? "  ·  yours" : "  ·  $" + s.price.ToString("N0")) + "\nAbout $" + s.daily + "/day  ·  cleans $" + s.clean.ToString("N0") + "/night", 17, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(d.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -50), new Vector2(380, 50));
+                Hud.Fit(n, 14);
+                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(112, -10), new Vector2(284, 28));
+                PicLine(card.transform, new Vector2(110, -38), 284, "money-bag", own ? "Yours  ·  $" + s.daily + " a day" : "$" + s.price.ToString("N0") + "  ·  $" + s.daily + " a day", 17, Hud.Gold);
+                PicLine(card.transform, new Vector2(110, -70), 284, "soap", "Cleans $" + s.clean.ToString("N0") + " a night", 17);
                 string id = s.id;
                 var buy = Hud.Pill(card.transform, own ? "Owned ✓" : "Buy", own ? new Color(1, 1, 1, 0.08f) : CanBuy(Save, s.price) ? Hud.Mint : new Color(1, 1, 1, 0.1f), own ? Hud.Muted : CanBuy(Save, s.price) ? Hud.Ink : Hud.Muted, 19, () => { if (!own && CanBuy(Save, Array.Find(Shops, x => x.id == id).price)) { BuyShop(id); OpenRealtyApp(1); } else if (!own) Toast("Not enough money.", true); });
                 Ui.Place((RectTransform)buy.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 12), new Vector2(186, 50));
@@ -500,21 +505,42 @@ namespace PocketPet
 
         void PortfolioTab(RectTransform body)
         {
-            var lines = new List<string>();
-            if (!R.office && !R.apts && R.biz.Count == 0) lines.Add("You don't own any property yet. Towers pay the most when they're full: tenants pay a premium to be in a building everyone wants.");
-            if (R.office) lines.Add("Halden Tower: " + R.leases.Count + "/" + OfficeFloors.Length + " floors leased, yesterday " + Money(R.lastOffice) + (R.officeLoan > 0 ? ", loan $" + R.officeLoan.ToString("N0") : ", paid off") + ".");
-            if (R.apts) lines.Add("The Vantage: " + AptRented + "/" + AptRentable + " units rented, yesterday " + Money(R.lastApts) + (R.aptsLoan > 0 ? ", loan $" + R.aptsLoan.ToString("N0") : ", paid off") + ".");
+            if (!R.office && !R.apts && R.biz.Count == 0)
+            {
+                Hud.Art(body, ActIcons.Art("office-building"), new Vector2(0, 40), 220);
+                var none = Ui.Label("None", body, "Nothing here yet. Full towers pay the most.", 24, Hud.Muted, true);
+                Ui.Place(none.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -110), new Vector2(900, 40));
+            }
+            float px = 0;
+            void Block(string icon, string title, string big, string small, string color)
+            {
+                var card = Hud.Card(title, body, new Color(1, 1, 1, 0.07f));
+                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(px, -40), new Vector2(302, 268));
+                Hud.ArtBand(card.transform, new Vector2(10, -10), new Vector2(282, 138), Shapes.Hex(color), ActIcons.Art(icon), 112);
+                var n = Ui.Label("Name", card.transform, title, 21, Color.white, true);
+                Ui.Place(n.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 80), new Vector2(286, 30));
+                var b = Ui.Label("Big", card.transform, big, 28, Hud.Gold, true);
+                Hud.Fit(b, 16);
+                Ui.Place(b.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(286, 38));
+                var s = Ui.Label("Small", card.transform, small, 16, Hud.Muted, true);
+                Hud.Fit(s, 11);
+                Ui.Place(s.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(286, 24));
+                px += 312;
+            }
+            if (R.office) Block("office-building", "Halden Tower", Money(R.lastOffice), R.leases.Count + "/" + OfficeFloors.Length + " floors" + (R.officeLoan > 0 ? "  ·  loan $" + R.officeLoan.ToString("N0") : "  ·  paid off"), "#22324A");
+            if (R.apts) Block("cityscape", "The Vantage", Money(R.lastApts), AptRented + "/" + AptRentable + " units" + (R.aptsLoan > 0 ? "  ·  loan $" + R.aptsLoan.ToString("N0") : "  ·  paid off"), "#A98B3D");
+            if (R.biz.Count > 0) Block("convenience-store", "Shops", Money(R.lastBiz), R.biz.Count + (R.biz.Count == 1 ? " shop" : " shops") + "  ·  yesterday", "#3FA8A0");
+            if (R.paidDay >= 0) Block("money-bag", "All of it", "$" + R.total.ToString("N0"), "Last morning " + Money(R.lastNet), "#2E7D5B");
+            float ly = -326;
             if (R.biz.Count > 0)
             {
-                var names = new List<string>();
-                foreach (var s in Shops) if (OwnsShop(s.id)) names.Add(s.name);
-                lines.Add("Shops: " + string.Join(", ", names) + ". Yesterday " + Money(R.lastBiz) + ".");
+                float sx = 0;
+                foreach (var s in Shops)
+                    if (OwnsShop(s.id)) { ArtTile(body, new Vector2(sx, ly), 76, new Color(Shapes.Hex(s.color).r, Shapes.Hex(s.color).g, Shapes.Hex(s.color).b, 0.6f), PlaceArt(s.name, "Shops"), 60); sx += 86; }
+                ly -= 90;
             }
-            if (R.paidDay >= 0) lines.Add("Last morning: " + Money(R.lastNet) + " after loans. All time: $" + R.total.ToString("N0") + ".");
-            if (RealtyCleanPerNight > 0) lines.Add("Your properties clean up to $" + RealtyCleanPerNight.ToString("N0") + " of dirty cash a night (10% fee)" + (Save.dealOn ? "." : " once you're in the after-dark life."));
-            if (R.missed > 0) lines.Add("Missed loan payments: " + R.missed + " (foreclosure at 10).");
-            var t = Ui.Label("Lines", body, string.Join("\n\n", lines), 21, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -44), new Vector2(1240, 380));
+            if (RealtyCleanPerNight > 0) { PicLine(body, new Vector2(0, ly), 620, "soap", "Cleans up to $" + RealtyCleanPerNight.ToString("N0") + " a night (10% fee)", 20); ly -= 36; }
+            if (R.missed > 0) PicLine(body, new Vector2(0, ly), 620, "warning", R.missed + " missed loan payments (foreclosure at 10)", 20, Hud.Coral);
             int x = 0;
             var homes = Hud.Pill(body, "Your house, lots and villa  ›", new Color(1, 1, 1, 0.12f), Color.white, 20, () => OpenRealty());
             Ui.Place((RectTransform)homes.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(400, 62));
@@ -554,28 +580,39 @@ namespace PocketPet
         void OpenOfficeBooks()
         {
             Hud.OpenModal("Halden Tower · floors", new Vector2(1300, 700), out var body);
-            var sum = Ui.Label("Sum", body, "Leased " + R.leases.Count + "/" + OfficeFloors.Length + "  ·  market about $" + OfficeMarket(10).ToString("N0") + "/day a floor  ·  full-building premium +" + Mathf.RoundToInt((Prestige(OfficeOcc) - 1) * 100) + "%", 20, Hud.Gold, true, TextAnchor.UpperLeft);
-            Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 28));
-            var content = ScrollArea(body, 40, 74, OfficeFloors.Length * 70);
-            float y = 0;
-            for (int i = OfficeFloors.Length - 1; i >= 0; i--)
+            // The building, floor by floor. Lit windows are leased; tap a floor to go up there.
+            const float TW = 700;
+            float fh = 498f / OfficeFloors.Length;
+            for (int i = OfficeFloors.Length - 1, r = 0; i >= 0; i--, r++)
             {
                 int f = OfficeFloors[i];
                 var l = LeaseOn(f);
-                var row = Ui.Panel("Row", content, new Color(1, 1, 1, l != null ? 0.07f : 0.035f), false, 2.5f);
-                Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(1220, 62));
-                var no = Ui.Label("No", row.transform, f.ToString(), 26, Hud.Gold, true);
-                Ui.Place(no.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(60, 50));
-                string what = l == null ? "Vacant" + ((R.staged & (1 << f)) != 0 ? " · staged" : "") + "  ·  market $" + Mathf.RoundToInt(OfficeMarket(f) * Prestige(OfficeOcc)).ToString("N0") + "/day"
-                    : l.front ? FrontName + " (your shell company) · cleans up to $2,500/day"
-                    : Companies[l.co].name + "  ·  $" + l.rent.ToString("N0") + "/day  ·  " + l.days + " days left" + (l.free > 0 ? "  ·  " + l.free + " free days" : "") + (l.owed > 0 ? "  ·  owes $" + l.owed.ToString("N0") : "") + (l.cash > 0 ? "  ·  " + l.cash + "% cash" : "");
-                var w = Ui.Label("What", row.transform, what, 19, l == null ? Hud.Muted : Color.white, l != null, TextAnchor.MiddleLeft);
-                Ui.Place(w.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(80, 0), new Vector2(900, 50));
+                var tint = l == null ? new Color(0.13f, 0.17f, 0.25f) : l.front ? Shapes.Hex("#3E2F5E") : Shapes.Hex(Companies[l.co].color);
+                var slab = Ui.Panel("Floor", body, tint, false, 6f);
+                Ui.Place(slab.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -r * fh), new Vector2(TW, fh - 3));
+                var no = Ui.Label("No", slab.transform, f.ToString(), 18, Hud.Gold, true);
+                Ui.Place(no.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(40, 28));
+                for (int k = 0; k < 9; k++)
+                {
+                    var win = Ui.Panel("Window", slab.transform, l != null ? new Color(1f, 0.87f, 0.55f, 0.9f) : new Color(1, 1, 1, 0.07f), false, 9f);
+                    win.raycastTarget = false;
+                    Ui.Place(win.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(50 + k * 22, 0), new Vector2(16, fh - 15));
+                }
+                if (l != null) { var pic = Hud.Art(slab.transform, l.front ? ActIcons.Art("detective") : FieldArt(Companies[l.co].field), Vector2.zero, fh - 6); pic.rectTransform.anchoredPosition = new Vector2(-TW / 2 + 268, 0); }
+                var w = Ui.Label("Who", slab.transform, l == null ? "Vacant" + ((R.staged & (1 << f)) != 0 ? "  ·  staged" : "") : l.front ? FrontName : Companies[l.co].name, 17, l == null ? Hud.Muted : Color.white, true, TextAnchor.MiddleLeft);
+                Hud.Fit(w, 11);
+                Ui.Place(w.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(292, 0), new Vector2(208, 28));
+                string money = l == null ? "$" + Mathf.RoundToInt(OfficeMarket(f) * Prestige(OfficeOcc)).ToString("N0") + " market" : l.front ? "cleans $2,500" : l.owed > 0 ? "owes $" + l.owed.ToString("N0") : "$" + l.rent.ToString("N0") + "  ·  " + l.days + " days";
+                var m = Ui.Label("Money", slab.transform, money, 16, l != null && l.owed > 0 ? Hud.Coral : l == null ? Hud.Muted : Hud.Gold, true, TextAnchor.MiddleRight);
+                Hud.Fit(m, 11);
+                Ui.Place(m.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(180, 28));
                 int floor = f;
-                var go = Hud.Pill(row.transform, "Visit", new Color(1, 1, 1, 0.12f), Color.white, 18, () => { Hud.CloseModal(); VisitFloor(0, floor); });
-                Ui.Place((RectTransform)go.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(120, 48));
-                y -= 70;
+                slab.gameObject.AddComponent<Button>().onClick.AddListener(() => { Hud.CloseModal(); VisitFloor(0, floor); });
             }
+            PicStat(body, new Vector2(TW + 24, 0), new Vector2(252, 238), "office-building", R.leases.Count + " / " + OfficeFloors.Length, "Floors leased");
+            PicStat(body, new Vector2(TW + 288, 0), new Vector2(252, 238), "money-bag", Money(R.lastOffice), "Yesterday", Hud.Gold);
+            PicStat(body, new Vector2(TW + 24, -250), new Vector2(252, 238), "bar-chart", "$" + OfficeMarket(10).ToString("N0"), "Market rent a floor");
+            PicStat(body, new Vector2(TW + 288, -250), new Vector2(252, 238), "chart-increasing", "+" + Mathf.RoundToInt((Prestige(OfficeOcc) - 1) * 100) + "%", "Full-building bonus", Hud.Mint);
             var p = Hud.Pill(body, "Prospects · " + Prospects().Count + " looking", Hud.Mint, Hud.Ink, 21, () => OpenProspects());
             Ui.Place((RectTransform)p.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(360, 62));
             var back = Hud.Pill(body, "Back", new Color(1, 1, 1, 0.12f), Color.white, 21, () => OpenRealtyApp(0));

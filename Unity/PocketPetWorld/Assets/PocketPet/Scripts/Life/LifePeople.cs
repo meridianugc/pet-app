@@ -865,15 +865,7 @@ namespace PocketPet
             Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(64, 64));
             if (b.met)
             {
-                // Their real face, in a round frame.
-                dot.type = Image.Type.Simple;
-                dot.gameObject.AddComponent<Mask>();
-                Photo.Into(dot.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64, 64), "face" + p.Id, Shapes.Hex(p.Color), r =>
-                {
-                    var a = Avatar.Spawn(r, p.Model, p.Skin, p.Hair, p.Top, p.Bottom, p.Name);
-                    a.Play("idle", true, true);
-                    return a.gameObject;
-                }, 170, 2, true);
+                FacePhoto(dot, p, 64);
             }
             else
             {
