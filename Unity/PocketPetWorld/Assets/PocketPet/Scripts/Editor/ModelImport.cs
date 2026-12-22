@@ -33,7 +33,8 @@ namespace PocketPet.EditorTools
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).
         void OnPreprocessAudio()
         {
-            if (!assetPath.Replace('\\', '/').Contains("/EngineBanks/")) return;
+            string at = assetPath.Replace('\\', '/');
+            if (!at.Contains("/EngineBanks/") && !at.Contains("/CarAudio/")) return;
             var importer = (AudioImporter)assetImporter;
             importer.forceToMono = true;
             importer.loadInBackground = false;

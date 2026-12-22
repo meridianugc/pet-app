@@ -41,15 +41,18 @@ for w in wheels:
     w.name = w.name.split(".")[0]
 INTERIOR = ("Tub", "Dash", "Cluster", "Gauge", "Console", "Shifter", "Steer", "Seat", "Bolster", "RearShelf")
 interior = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(INTERIOR) and o not in kit]
-# siren lenses stay their own objects so the game can flash them
-sirens = [o for o in sc.objects if o.type == 'MESH' and o.name.split(".")[0] in ("SirenR", "SirenB")]
+# siren lenses and the F1 rear flap stay their own objects so the game can flash / move them
+sirens = [o for o in sc.objects if o.type == 'MESH' and o.name.split(".")[0] in ("SirenR", "SirenB", "DrsFlap")]
 for o in sirens: o.name = o.name.split(".")[0]
 rest = [o for o in sc.objects if o.type == 'MESH' and o not in kit and o not in wheels and o not in interior and o not in sirens]
-sel(interior); bpy.ops.object.join(); bpy.context.active_object.name = "Interior"
+if interior:
+    sel(interior); bpy.ops.object.join(); bpy.context.active_object.name = "Interior"
 sel(rest); bpy.ops.object.join(); body = bpy.context.active_object; body.name = "Body"
 
 # split glass and the lamp lenses out of the body: Unity swaps their materials
 def split(matname, newname):
+    if body.data.materials.find(matname) < 0:
+        return
     sel([body])
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='DESELECT')
@@ -89,6 +92,14 @@ for o in sc.objects:
 root.rotation_euler = (0, 0, -math.pi / 2)
 sel([root] + [o for o in sc.objects if o.type == 'MESH'])
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+
+# empties that mark where shop parts go turn with the car
+for o in list(sc.objects):
+    if o.type == 'EMPTY' and o.name.startswith("Anchor_"):
+        x, y, z = o.location; o.parent = root; o.location = (y, -x, z)
+
+P = [o.matrix_world @ v.co for o in sc.objects if o.type == 'MESH' and not o.name.startswith("Kit_") for v in o.data.vertices]
+print("SIZE", dst.split("/")[-1], *[round(max(p[i] for p in P) - min(p[i] for p in P), 2) for i in range(3)])
 
 tris = 0
 for o in sc.objects:

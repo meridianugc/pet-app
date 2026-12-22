@@ -47,6 +47,15 @@ area("Rim", (-6, 3, 4), 4, 900, (0.7, 0.8, 1.0))
 area("Top", (0, 0, 8), 10, 350)
 area("Strip", (2, -7, 2.0), 3, 500)
 
+if os.environ.get("CULL"):      # see it the way the game does: faces pointing away are invisible
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.name == "Floor": continue
+        nt2 = m.node_tree; out_n = next((n for n in nt2.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+        if not out_n or not out_n.inputs[0].links: continue
+        src_s = out_n.inputs[0].links[0].from_socket
+        mix = nt2.nodes.new("ShaderNodeMixShader"); tr = nt2.nodes.new("ShaderNodeBsdfTransparent"); g = nt2.nodes.new("ShaderNodeNewGeometry")
+        nt2.links.new(g.outputs["Backfacing"], mix.inputs[0]); nt2.links.new(src_s, mix.inputs[1]); nt2.links.new(tr.outputs[0], mix.inputs[2]); nt2.links.new(mix.outputs[0], out_n.inputs[0])
+
 if os.environ.get("NIGHT"):
     bg.inputs["Strength"].default_value = 0.004
     for o in sc.objects:

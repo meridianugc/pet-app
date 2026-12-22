@@ -113,7 +113,7 @@ namespace PocketPet
             MyCar.Spec = MySpec();
             ApplyEngineMods(MyCar);
             Burst(MyCar.transform.position + Vector3.up * 1.5f, Hud.Gold);
-            Sfx("jingle_skill", 0.6f);
+            Sfx("shop_wrench", 0.6f);
             var after = MyCar.Spec;
             Toast(PerfProduct(i, Save.carParts[i]) + " installed! " + Horsepower(before) + " → " + Horsepower(after) + " hp, " + Sixty(after) + ", top " + Mathf.RoundToInt(after.TopSpeed * 2.237f) + " mph.");
             OpenPerf();

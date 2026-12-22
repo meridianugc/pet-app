@@ -160,9 +160,11 @@ namespace PocketPet
                 foreach (var wh in sh.wheels)
                 {
                     float sx = Mathf.Sign(wh.x), rr = sh.wheelR * (0.5f + brakes * 0.06f);
-                    var rot = Part(Shapes.Cylinder(root, new Vector3(wh.x - sx * 0.07f, wh.y, wh.z), new Vector3(rr * 2, 0.012f, rr * 2), Shapes.Mat(Shapes.Hex("#8C8F96"), 0.7f), "Rotor"));
+                    // Just behind the spokes: swapped rims and the Legends cars have a closed barrel further in.
+                    float deep = c.Spec.Width > 0 || Pick(RimDesigns, Save.carRim) != null ? sh.wheelHalf - 0.066f : -0.07f;
+                    var rot = Part(Shapes.Cylinder(root, new Vector3(wh.x + sx * deep, wh.y, wh.z), new Vector3(rr * 2, 0.012f, rr * 2), Shapes.Mat(Shapes.Hex("#8C8F96"), 0.7f), "Rotor"));
                     rot.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                    var cal = Part(Shapes.RoundedBox(root, new Vector3(wh.x - sx * 0.06f, wh.y + rr * 0.75f, wh.z - rr * 0.35f), new Vector3(0.05f, rr * 0.5f, rr * 0.75f), red, "Big caliper", false, 0.015f));
+                    var cal = Part(Shapes.RoundedBox(root, new Vector3(wh.x + sx * (deep + 0.012f), wh.y + rr * 0.75f, wh.z - rr * 0.35f), new Vector3(0.05f, rr * 0.5f, rr * 0.75f), red, "Big caliper", false, 0.015f));
                     cal.transform.localRotation = Quaternion.Euler(30, 0, 0);
                 }
 
@@ -190,6 +192,45 @@ namespace PocketPet
                     var bottle = Part(Shapes.Pill(root, new Vector3((nos == 1 ? 0 : (i == 0 ? -0.16f : 0.16f)), ny, nz), new Vector3(0.13f, 0.24f, 0.13f), blue, "NOS bottle"));
                     bottle.transform.localRotation = Quaternion.Euler(0, 0, 90);
                 }
+            }
+        }
+
+        /// Cloud shots (OnlyShots "parts"): the visible parts on several cars, front-engine and mid-engine.
+        System.Collections.IEnumerator VisibleModsShots(System.Func<string, float, System.Collections.IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.minute = 13 * 60;
+            Save.money = 120000;
+            int n = 355;
+            foreach (var kit in new[] { "bl-mustang", "bl-370z", "bl-sti", "bl-720s" })
+            {
+                int idx = System.Array.FindIndex(Car.Lineup, m => m.Kit == kit);
+                if (idx < 0) continue;
+                Save.car = idx; Save.carClaimed = true;
+                Save.carPaint = ""; Save.carGlow = ""; Save.kit = new int[KitParts.Length];
+                Save.carParts = new int[PerfParts.Length];
+                Save.carParts[0] = 2; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2; Save.carParts[11] = 1; Save.nitrous = 2;
+                RebuildCar();
+                if (MyCar == null) continue;
+                MyCar.transform.SetPositionAndRotation(new Vector3(102f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
+                MyCar.Stop(); MyCar.Running = true;
+                MyCar.Spec = MySpec(); ApplyMods(MyCar);
+                var t = MyCar.transform;
+                bool mid = MidEngine(MyCar);
+                float L = MyCar.Length;
+                var bay = t.position + t.forward * (mid ? -L * 0.3f : L * 0.3f) + Vector3.up * 1.0f;
+                string name = kit.Substring(3);
+                Cam(bay, t.eulerAngles.y + (mid ? 0 : 180) + 25, 42, 3.2f);
+                yield return snap(n++ + "-parts-" + name + "-twin-turbo", 1.6f);
+                Cam(t.position - t.forward * L * 0.45f + Vector3.up * 0.5f, t.eulerAngles.y + 25, 12, 4f);
+                yield return snap(n++ + "-parts-" + name + "-rear", 0.8f);
+                Save.carParts[0] = 0; Save.carParts[1] = 3;
+                MyCar.Spec = MySpec(); ApplyMods(MyCar);
+                Cam(bay, t.eulerAngles.y + (mid ? 0 : 180) - 25, 42, 3.2f);
+                yield return snap(n++ + "-parts-" + name + "-supercharger", 1.2f);
             }
         }
     }
