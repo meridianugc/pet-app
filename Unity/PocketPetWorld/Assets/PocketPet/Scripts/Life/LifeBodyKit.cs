@@ -92,7 +92,7 @@ namespace PocketPet
         class CarShape
         {
             public const int N = 24;
-            public float[] top = new float[N], side = new float[N];
+            public float[] top = new float[N], side = new float[N], shoulder = new float[N];   // shoulder: the top of the fender line
             public float minZ, maxZ, minY, maxY, halfW;
             public readonly List<Vector3> wheels = new List<Vector3>();
             public float wheelR = 0.33f, wheelHalf;
@@ -100,6 +100,7 @@ namespace PocketPet
             int Bin(float z) => Mathf.Clamp(Mathf.FloorToInt((z - minZ) / Mathf.Max(0.01f, maxZ - minZ) * N), 0, N - 1);
             public float Top(float z) { float f = (z - minZ) / Mathf.Max(0.01f, maxZ - minZ) * N - 0.5f; int i = Mathf.Clamp(Mathf.FloorToInt(f), 0, N - 1), j = Mathf.Min(N - 1, i + 1); return Mathf.Lerp(top[i], top[j], Mathf.Clamp01(f - i)); }
             public float Side(float z) => side[Bin(z)];
+            public float Shoulder(float z) => shoulder[Bin(z)];
             public float Slope(float z) { float d = (maxZ - minZ) / N; return Mathf.Atan2(Top(z + d) - Top(z - d), 2 * d) * Mathf.Rad2Deg; }
         }
 
@@ -126,12 +127,13 @@ namespace PocketPet
             if (pts.Count < 20) return sh;
             sh.minZ = sh.minY = sh.halfW = float.MaxValue; sh.maxZ = sh.maxY = float.MinValue; sh.halfW = 0;
             foreach (var q in pts) { sh.minZ = Mathf.Min(sh.minZ, q.z); sh.maxZ = Mathf.Max(sh.maxZ, q.z); sh.minY = Mathf.Min(sh.minY, q.y); sh.maxY = Mathf.Max(sh.maxY, q.y); sh.halfW = Mathf.Max(sh.halfW, Mathf.Abs(q.x)); }
-            for (int i = 0; i < CarShape.N; i++) { sh.top[i] = sh.minY; sh.side[i] = 0; }
+            for (int i = 0; i < CarShape.N; i++) { sh.top[i] = sh.shoulder[i] = sh.minY; sh.side[i] = 0; }
             float low = sh.minY + (sh.maxY - sh.minY) * 0.4f;
             foreach (var q in pts)
             {
                 int i = Mathf.Clamp(Mathf.FloorToInt((q.z - sh.minZ) / Mathf.Max(0.01f, sh.maxZ - sh.minZ) * CarShape.N), 0, CarShape.N - 1);
                 if (Mathf.Abs(q.x) < sh.halfW * 0.45f) sh.top[i] = Mathf.Max(sh.top[i], q.y);
+                if (Mathf.Abs(q.x) > sh.halfW * 0.78f && q.y < sh.minY + (sh.maxY - sh.minY) * 0.72f) sh.shoulder[i] = Mathf.Max(sh.shoulder[i], q.y);
                 if (q.y < low) sh.side[i] = Mathf.Max(sh.side[i], Mathf.Abs(q.x));
             }
             for (int i = 0; i < CarShape.N; i++) if (sh.side[i] <= 0) sh.side[i] = sh.halfW * 0.95f;
@@ -253,7 +255,7 @@ namespace PocketPet
                 foreach (var wh in sh.wheels)
                 {
                     float sx = Mathf.Sign(wh.x), side = sh.Side(wh.z), t = fe == 2 ? 0.1f : 0.05f;
-                    FlareArch(root, wh, sx, side, Mathf.Max(side, Mathf.Abs(wh.x) + sh.wheelHalf * 0.8f) + t, sh.wheelR + 0.05f, fe == 2 ? 0.17f : 0.08f, y0 + 0.06f, fe == 2 ? kit : carbon, fe == 2 ? chrome : null);
+                    FlareArch(root, wh, sx, side, Mathf.Max(side, Mathf.Abs(wh.x) + sh.wheelHalf * 0.8f) + t, sh.wheelR + 0.05f, Mathf.Clamp(sh.Shoulder(wh.z) - wh.y - sh.wheelR - 0.05f, 0.07f, fe == 2 ? 0.17f : 0.08f), y0 + 0.06f, fe == 2 ? kit : carbon, fe == 2 ? chrome : null);
                 }
             // Hood: scoop or vents lying on the real hood line.
             int ho = Save.kit[3];
