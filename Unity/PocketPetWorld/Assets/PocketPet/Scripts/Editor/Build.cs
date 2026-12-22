@@ -76,6 +76,7 @@ namespace PocketPet.EditorTools
             SetIf(so, "m_SoftShadowsSupported", true);
             SetIf(so, "m_MainLightShadowmapResolution", 4096);
             SetIf(so, "m_AdditionalLightsRenderingMode", 1);
+            SetIf(so, "m_AdditionalLightsPerObjectLimit", 8);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
 
@@ -178,6 +179,22 @@ namespace PocketPet.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.SetFloat("_Smoothness", 0.96f);
                 m.SetColor("_BaseColor", new Color(0.27f, 0.70f, 0.86f, 0.78f));
+            });
+            Save("Pane", "Universal Render Pipeline/Lit", m =>
+            {
+                // Window glass: you see through it, but what it mirrors stays bright.
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 0);
+                m.SetFloat("_BlendModePreserveSpecular", 1);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                m.SetInt("_SrcBlend", (int)BlendMode.One);
+                m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+                m.SetFloat("_Smoothness", 0.97f);
+                m.SetColor("_BaseColor", new Color(0.62f, 0.70f, 0.72f, 0.13f));
             });
             Save("Particle", "Universal Render Pipeline/Particles/Unlit", m =>
             {

@@ -300,7 +300,9 @@ namespace PocketPet
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => ThirdPerson && Mode == View.Overview && Outdoors && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (ThirdPerson || InRoom) && Mode == View.Overview && Outdoors && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
+        static bool InRoom => Avatar.Player != null && Town.RoomAt(Avatar.Player.position, out _, out _);
         public float ShoulderDistance = 3.1f, ShoulderPitch = 8f;
         const float ShoulderMin = 1.7f, ShoulderMax = 5.2f;
         float lookedAt = -10;
@@ -365,6 +367,7 @@ namespace PocketPet
             // Never inside a wall, a tower or the ground.
             if (Town.I != null) position = OutOfTowers(look, position);
             position = WallClip(look, position);
+            position = StayInRoom(me.position, look, position);
             float floor = Dunes.H(position.x, position.z) + 0.35f;
             if (position.y < floor) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
@@ -420,6 +423,22 @@ namespace PocketPet
             Cam.transform.position = AboveMountain(snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10)));
             Cam.transform.rotation = Quaternion.LookRotation(lookSmooth - Cam.transform.position);
             Focus = focusSmooth = Walker.position;
+        }
+
+        /// In a shop, pull the camera in along its line until it's inside the walls and under the ceiling.
+        static Vector3 StayInRoom(Vector3 me, Vector3 look, Vector3 cam)
+        {
+            if (!Town.RoomAt(me, out var r, out float ceiling)) return cam;
+            float k = 1;
+            void Fit(float from, float to, float lo, float hi)
+            {
+                if (to < lo && from > lo) k = Mathf.Min(k, (from - lo) / (from - to));
+                if (to > hi && from < hi) k = Mathf.Min(k, (hi - from) / (to - from));
+            }
+            Fit(look.x, cam.x, r.xMin + 0.2f, r.xMax - 0.2f);
+            Fit(look.z, cam.z, r.yMin + 0.25f, r.yMax - 0.2f);
+            Fit(look.y, cam.y, 0.3f, ceiling - 0.25f);
+            return Vector3.Lerp(look, cam, Mathf.Max(k, 0.1f));
         }
 
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
