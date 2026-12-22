@@ -62,7 +62,7 @@ namespace PocketPet
             Shapes.Box(root, P(9, -0.26f, 9), V(18.6f, 0.5f, 18.6f), dark, "Slab");
             Look.Ground(root, new Rect(O.x, O.z, 18, 18), 0, Look.Tile("#D9D0C0", "#B7AC99", 0.5f), "Lobby floor");
             Look.Ground(root, new Rect(O.x + 1.2f, O.z + 5, 7.6f, 6), 0.006f, Look.Carpet("#2F4660"), "Lobby rug");
-            k.Box(plaster, P(-0.15f, 2.5f, 9), V(0.3f, 5, 18), 0, 0.5f); k.Box(plaster, P(18.15f, 2.5f, 9), V(0.3f, 5, 18), 0, 0.5f); k.Box(walnut, P(6, 2.5f, 15.2f), V(12.4f, 5, 0.3f), 0, 0.5f); k.Box(walnut, P(9, 3.95f, 15.2f), V(18, 2.1f, 0.3f), 0, 0.5f); k.Box(walnut, P(17.4f, 1.5f, 15.2f), V(1.4f, 3, 0.3f), 0, 0.5f);
+            k.Box(plaster, P(-0.15f, 2.5f, 9), V(0.3f, 5, 18), 0, 0.5f); k.Box(plaster, P(18.15f, 2.5f, 9), V(0.3f, 5, 18), 0, 0.5f); k.Box(walnut, P(6.1f, 2.5f, 15.2f), V(12.6f, 5, 0.3f), 0, 0.5f); k.Box(walnut, P(9, 3.95f, 15.2f), V(18, 2.1f, 0.3f), 0, 0.5f); k.Box(walnut, P(17.4f, 1.5f, 15.2f), V(1.4f, 3, 0.3f), 0, 0.5f);
             k.Box(plaster, P(9, 5, 7.5f), V(18, 0.1f, 15.4f), 0, 0.5f, false, true);
             for (int i = 0; i < 4; i++) k.Box(warm, P(9, 4.93f, 2.5f + i * 3.6f), V(15, 0.05f, 0.16f), 0, 0.5f, false, true);
             // The front: tall windows and the door out.
@@ -129,13 +129,27 @@ namespace PocketPet
             foreach (var dz in new[] { -1.7f, 1.7f }) { k.Block(walnut, P(29.4f, 0, 7 + dz), V(0.6f, 0.55f, 0.55f), 0, 0.5f); k.Cyl(brass, P(29.4f, 0.55f, 7 + dz), 0.05f, 0.35f, 8); k.Cyl(warm, P(29.4f, 0.88f, 7 + dz), 0.2f, 0.28f, 12, true, 0.5f, 0.13f); }
             block(26.5f, 30, 5, 9);
             var bed = Group("Bed", V(28.2f, 0, 7)); var bb = bed.AddComponent<BoxCollider>(); bb.center = V(0, 0.5f, 0); bb.size = V(2.7f, 1.0f, 2.4f);
-            var bt = Station(bed, "bed", "Bed", V(26.0f, 0, 7), 90); bt.Seat = P(28.1f, 0.6f, 7); bt.SeatYaw = 270;
+            var bt = Station(bed, "bed", "Bed", V(25.5f, 0, 7), 90); bt.Seat = P(28.1f, 0.6f, 7); bt.SeatYaw = 270;
             // Desk, screen and an armchair by the glass.
             k.Box(walnut, P(20.5f, 0.75f, 7), V(0.8f, 0.07f, 3), 0, 0.5f); foreach (var dz in new[] { -1.4f, 1.4f }) k.Box(brass, P(20.5f, 0.37f, 7 + dz), V(0.7f, 0.74f, 0.05f), 0, 0.5f);
             k.Box(dark, P(20.08f, 1.65f, 7), V(0.06f, 1.0f, 1.8f), 0, 0.5f); block(20, 21, 5, 9);
             Sofa(k, P(23, 0, 2.6f), 180, navy, walnut); block(21.5f, 24.5f, 2, 3);
             var win = Group("Window", V(27, 0, 0.1f)); var wb = win.AddComponent<BoxCollider>(); wb.center = V(0, 1.7f, 0); wb.size = V(5, 2.7f, 0.3f);
             Station(win, "window", "Runway view", V(27, 0, 1.3f), 180);
+            // A rug, two chairs at a round table, art over the bed, a minibar and a wardrobe of slatted walnut.
+            Look.Ground(root, new Rect(O.x + 22, O.z + 4.6f, 5.4f, 4.8f), 0.006f, Look.Carpet("#C9BBA3"), "Rug");
+            k.Cyl(brass, P(23, 0, 10.6f), 0.06f, 0.7f, 8); k.Cyl(walnut, P(23, 0.7f, 10.6f), 0.55f, 0.05f, 20); k.Cyl(brass, P(23.1f, 0.75f, 10.5f), 0.09f, 0.26f, 10, true, 0.5f, 0.05f);
+            foreach (var dz in new[] { -1.0f, 1.0f }) { k.Box(navy, P(23, 0.42f, 10.6f + dz), V(0.6f, 0.14f, 0.6f), 0, 0.5f); k.Box(navy, P(23, 0.78f, 10.6f + dz * 1.28f), V(0.6f, 0.6f, 0.12f), 0, 0.5f); foreach (var dx in new[] { -0.24f, 0.24f }) foreach (var ez in new[] { -0.24f, 0.24f }) k.Box(brass, P(23 + dx, 0.18f, 10.6f + dz + ez), V(0.04f, 0.36f, 0.04f), 0, 0.5f); }
+            block(22.4f, 23.6f, 9, 12);
+            foreach (var (z, hex, hex2) in new[] { (5.9f, "#D8C6A4", "#C46A45"), (8.1f, "#D8C6A4", "#4F7F8F") })
+            {
+                k.Box(brass, P(29.96f, 2.35f, z), V(0.05f, 1.0f, 1.5f), 0, 0.5f); k.Box(Look.Paint(hex), P(29.92f, 2.35f, z), V(0.04f, 0.9f, 1.4f), 0, 0.5f);
+                for (int i = 0; i < 3; i++) k.Tri(Look.Paint(i == 1 ? hex2 : "#26394F"), P(29.89f - i * 0.004f, 1.92f, z + 0.05f + i * 0.35f), P(29.89f - i * 0.004f, 2.35f + (i % 2) * 0.22f, z - 0.3f + i * 0.35f), P(29.89f - i * 0.004f, 1.92f, z - 0.62f + i * 0.35f), Vector2.zero, Vector2.up, Vector2.right);
+            }
+            k.Block(walnut, P(20.5f, 0, 12.4f), V(0.9f, 2.6f, 3.2f), 0, 0.5f); for (int i = 0; i < 16; i++) k.Box(dark, P(20.97f, 1.3f, 10.95f + i * 0.194f), V(0.03f, 2.4f, 0.03f), 0, 0.5f);
+            k.Block(walnut, P(20.5f, 0, 4.2f), V(0.8f, 0.9f, 1.4f), 0, 0.5f); k.Box(Shapes.Glow(Shapes.Hex("#DDEBFF")), P(20.92f, 0.45f, 4.2f), V(0.03f, 0.6f, 1.1f), 0, 0.5f); for (int i = 0; i < 5; i++) k.Cyl(Shapes.Mat(Shapes.Hex(new[] { "#8A3B2A", "#C49A4A", "#3E6B4F", "#E9E1D3", "#4F6F94" }[i]), 0.8f), P(20.4f, 0.9f, 3.75f + i * 0.22f), 0.05f, 0.28f, 8);
+            for (float x = 21; x < 30; x += 2.2f) foreach (var z in new[] { 3f, 8f, 13f }) k.Cyl(warm, P(x, 3.13f, z), 0.09f, 0.04f, 10);
+            block(20, 21, 3, 5); block(20, 21, 10, 14);
             // The bathroom corner: a glass shower and a stone sink.
             var tile = Look.Tile("#E4E7E6", "#C2C8C8", 2);
             k.Box(tile, P(29.95f, 1.5f, 12.8f), V(0.1f, 3, 3.6f), 0, 0.5f); k.Box(Shapes.Mat(Shapes.Hex("#BFD8E0"), 0.95f), P(28.2f, 1.1f, 11.2f), V(3.4f, 2.2f, 0.05f), 0, 0.5f);
@@ -172,12 +186,17 @@ namespace PocketPet
             }
             Person("sun", "Guest", "Casual3_Female", 2, 4, 3, 2, V(47, 0, 9.4f), 200, false);
             // Glass rails all round, planters, string lights, and the terminal's white peaks beyond.
-            foreach (var (c, s) in new[] { (V(42, 0.6f, 0.1f), V(20, 1.2f, 0.06f)), (V(51.9f, 0.6f, 9), V(0.06f, 1.2f, 18)), (V(32.1f, 0.6f, 7.5f), V(0.06f, 1.2f, 15)) }) { k.Box(glass, O + c, s, 0, 0.5f); k.Box(steel, O + V(c.x, 1.22f, c.z), V(Mathf.Max(s.x, 0.1f), 0.06f, Mathf.Max(s.z, 0.1f)), 0, 0.5f); }
+            foreach (var (c, s) in new[] { (V(42, 0.6f, 0.1f), V(20, 1.2f, 0.06f)), (V(51.9f, 0.6f, 9), V(0.06f, 1.2f, 18)) }) { k.Box(glass, O + c, s, 0, 0.5f); k.Box(steel, O + V(c.x, 1.22f, c.z), V(Mathf.Max(s.x, 0.1f), 0.06f, Mathf.Max(s.z, 0.1f)), 0, 0.5f); }
             k.Box(stone, P(43.6f, 1.5f, 15.2f), V(16.8f, 3, 0.3f), 0, 0.5f);
+            // The west side is a stone wall with climbing plants on cedar slats.
+            k.Box(stone, P(31.9f, 1.75f, 7.5f), V(0.3f, 3.5f, 15), 0, 0.5f);
+            for (int i = 0; i < 9; i++) k.Box(teak, P(32.12f, 0.5f + i * 0.34f, 7), V(0.08f, 0.12f, 12), 0, 0.5f);
+            var rv = new System.Random(9); Material[] vine = { Shapes.Mat(Shapes.Hex("#4B7F46"), 0.1f), Shapes.Mat(Shapes.Hex("#6B9C55"), 0.1f), Shapes.Mat(Shapes.Hex("#C65D7B"), 0.2f) };
+            for (int i = 0; i < 150; i++) { float z = 1.4f + (float)rv.NextDouble() * 11.4f, y = 0.3f + (float)rv.NextDouble() * (1.6f + 1.4f * Mathf.Abs(Mathf.Sin(z * 0.9f))); k.Box(vine[i % 11 == 0 ? 2 : i % 2], P(32.2f, y, z), V(0.12f, 0.2f, 0.24f), Quaternion.Euler(rv.Next(90), rv.Next(40) - 20, 0), Vector2.one, true, true); }
             for (int i = 0; i < 5; i++) { Planter(k, P(37.8f + i * 3.2f, 0, 14.4f), 0.8f); block(37.3f + i * 3.2f, 38.3f + i * 3.2f, 14, 15); }
             for (int i = 0; i < 22; i++) { float t = i / 21f; k.Dome(Shapes.Glow(Shapes.Hex("#FFE0A0")), P(33 + t * 18, 3.3f - Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3)) * 0.5f, 13.2f), 0.07f, 0.1f, 6, 2); }
-            var field = new Rect(O.x + 4, O.z - 150, 76, 100);
-            var masts = TentRoof.Rows(field, new[] { O.x + 22, O.x + 62 }, 5, 4, 0);
+            var field = new Rect(O.x + 38, O.z - 150, 76, 100);
+            var masts = TentRoof.Rows(field, new[] { O.x + 56, O.x + 96 }, 5, 4, 0);
             TentRoof.Cloth(root, "Peaks", field, masts, -14, 17, 2.4f, true, false);
         }
     }

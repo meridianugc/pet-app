@@ -86,17 +86,17 @@ namespace PocketPet
             foreach (int s in new[] { -1, 1 })
             {
                 float x = s < 0 ? -0.15f : W + 0.15f, face = s < 0 ? 0.2f : -0.2f;
-                k.Box(sky, P(x, TentLow / 2 + 0.4f, D / 2), V(0.3f, TentLow + 0.8f, D), 0, 0.05f);
+                k.Box(sky, P(x, 9.5f, D / 2), V(0.3f, 19, D), 0, 0.05f);      // on up past the cloth, so no gap shows
                 k.Box(stone, P(x - face * 0.4f, 0.45f, D / 2), V(0.4f, 0.9f, D), 0, 0.5f);
-                for (float z = 0; z <= D; z += 3) k.Box(white, P(x + face, TentLow / 2 + 0.3f, z), V(0.22f, TentLow + 0.6f, 0.14f), 0, 0.5f);
+                for (float z = 0; z <= D; z += 3) k.Box(white, P(x + face, 9.5f, z), V(0.22f, 19, 0.14f), 0, 0.5f);
                 foreach (var y in new[] { 3.4f, 9.8f, 12.9f }) k.Box(white, P(x + face, y, D / 2), V(0.18f, 0.14f, D), 0, 0.5f);
             }
-            k.Box(sky, P(mid, TentLow / 2 + 0.4f, -0.15f), V(W, TentLow + 0.8f, 0.3f), 0, 0.05f);
-            for (float x = 0; x <= W; x += 3.8f) k.Box(white, P(x, TentLow / 2 + 0.3f, 0.05f), V(0.14f, TentLow + 0.6f, 0.22f), 0, 0.5f);
+            k.Box(sky, P(mid, 9.5f, -0.15f), V(W, 19, 0.3f), 0, 0.05f);
+            for (float x = 0; x <= W; x += 3.8f) k.Box(white, P(x, 9.5f, 0.05f), V(0.14f, 19, 0.22f), 0, 0.5f);
             foreach (var y in new[] { 3.4f, 9.8f }) k.Box(white, P(mid, y, 0.05f), V(W, 0.14f, 0.18f), 0, 0.5f);
             // Above the gate windows at the far end, glass on up to the cloth.
-            k.Box(sky, P(mid, 9.2f, D + 0.2f), V(W, 8.2f, 0.2f), 0, 0.05f);
-            for (float x = 0; x <= W; x += 3.8f) k.Box(white, P(x, 9.2f, D + 0.05f), V(0.16f, 8.2f, 0.2f), 0, 0.5f);
+            k.Box(sky, P(mid, 12.1f, D + 0.2f), V(W, 14, 0.2f), 0, 0.05f);
+            for (float x = 0; x <= W; x += 3.8f) k.Box(white, P(x, 12.1f, D + 0.05f), V(0.16f, 14, 0.2f), 0, 0.5f);
             foreach (var x in new[] { 1f, W - 1f }) { k.Box(white, P(x, 2.6f, D), V(2, 5.2f, 0.3f), 0, 0.5f); k.Box(white, P(x, 1.2f, 66), V(2, 2.4f, 0.2f), 0, 0.5f); }
             WallX(67, 0, 2); WallX(67, 74, 76);
 
@@ -404,10 +404,12 @@ namespace PocketPet
                 var foot = at + Quaternion.Euler(0, i * 120 + 20, 0) * V(0, 0.5f, 0.8f); float h = 4.6f + i * 0.7f; var top = foot + V(R() * 0.7f, h, R() * 0.7f);
                 k.Tube(bark, foot, top, 0.11f, 9, false, 0.05f);
                 for (int b = 0; b < 5; b++) { var q = Vector3.Lerp(foot, top, 0.12f + b * 0.14f); k.Cyl(knot, q - V(0, 0.03f, 0), 0.112f - b * 0.007f, 0.05f, 9, false); }
-                for (int b = 0; b < 11; b++)
+                for (int b = 0; b < 20; b++)
                 {
-                    var c = Vector3.Lerp(foot, top, 0.55f + (float)rng.NextDouble() * 0.5f) + V(R() * 2.3f, R() * 0.6f, R() * 2.3f); float r = 0.45f + (float)rng.NextDouble() * 0.4f;
-                    k.Dome(leaves[rng.Next(3)], c, r, r * 0.75f, 8, 3); k.Cyl(leaves[rng.Next(3)], c - V(0, r * 0.35f, 0), r * 0.5f, r * 0.35f, 8, false, 0.5f, r);
+                    // A tall egg of small round clumps: widest a third of the way up, closing to a point.
+                    float up = (float)rng.NextDouble(), wide = 1.35f * Mathf.Sin(Mathf.PI * Mathf.Pow(0.12f + up * 0.84f, 0.75f)), a = (float)rng.NextDouble() * Mathf.PI * 2;
+                    var c = Vector3.Lerp(foot, top, 0.42f + up * 0.68f) + V(Mathf.Cos(a) * wide, 0, Mathf.Sin(a) * wide) * (0.5f + (float)rng.NextDouble() * 0.5f); float r = 0.3f + (float)rng.NextDouble() * 0.24f;
+                    var leaf = leaves[rng.Next(3)]; k.Dome(leaf, c, r, r * 0.95f, 8, 3); k.Cyl(leaf, c - V(0, r * 0.7f, 0), r * 0.35f, r * 0.7f, 8, false, 0.5f, r);
                 }
             }
             for (int i = 0; i < 10; i++) { var p = at + Quaternion.Euler(0, i * 36, 0) * V(0, 0.52f, 1.35f); k.Dome(leaves[i % 3], p, 0.34f, 0.35f, 8, 3); }
