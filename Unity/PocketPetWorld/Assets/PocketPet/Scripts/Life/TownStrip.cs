@@ -21,6 +21,8 @@ namespace PocketPet
         /// Is this point on one of the two lanes (or the shutdown area)?
         public static bool OnStrip(Vector3 p) => p.z > 495 && p.z < StripEndZ && Mathf.Abs(p.x - StripX) < 9.6f;
 
+        public readonly List<Light> StripLights = new List<Light>();
+
         class TreeSide { public Renderer Pre, Stage, Green, Red; public Renderer[] Amber; }
         readonly TreeSide[] tree = new TreeSide[2];   // 0 left lane, 1 right lane
         readonly Text[] stripBoards = new Text[2];
@@ -250,12 +252,14 @@ namespace PocketPet
                     Solids.Add(new Rect(p.x - 0.2f, p.z - 0.2f, 0.4f, 0.4f));
                 }
             Flush("Light towers");
-            foreach (var at in new[] { V(StripX, 11, 520), V(StripX, 11, 556), V(StripX, 11, 610), V(StripX, 11, StripFinish) })
+            // Floodlights: the pits, the start, the finish. Brighter than street lamps, so night racing reads.
+            foreach (var at in new[] { V(-374, 9, 452), V(-266, 9, 452), V(StripX, 9, 516), V(StripX, 9, 560), V(StripX, 9, 625), V(StripX, 9, StripFinish - 6), V(StripX, 9, StripFinish + 45) })
             {
                 var l = new GameObject("Strip light").AddComponent<Light>();
                 l.transform.SetParent(holder, false); l.transform.position = at;
-                l.type = LightType.Point; l.range = 34; l.intensity = 0; l.color = Shapes.Hex("#FFF1D6"); l.shadows = LightShadows.None;
-                StreetLights.Add(l);
+                l.type = LightType.Point; l.range = 48; l.intensity = 0; l.color = Shapes.Hex("#FFF1D6"); l.shadows = LightShadows.None;
+                l.enabled = false;
+                StripLights.Add(l);
             }
 
             // ----- LED scoreboards past the finish, one for each lane.

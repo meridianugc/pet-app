@@ -99,7 +99,7 @@ namespace PocketPet
 
         readonly List<Vector3>[] cruisePath = new List<Vector3>[2];
         readonly Racer[] cruise = new Racer[2];
-        int cruiseStage; float cruiseClock, cruiseYaw0, cruiseYaw1; int cruiseTurn;
+        int cruiseStage; float cruiseClock, cruiseWait; int cruiseTurn;
 
         void StripTick()
         {
@@ -107,6 +107,8 @@ namespace PocketPet
             var at = InCar ? MyCar.transform.position : You.transform.position;
             bool near = Abroad.Here == null && at.x > Town.StripArea.xMin - 260 && at.x < Town.StripArea.xMax + 260 && at.z > 180 && at.z < Town.StripArea.yMax + 60;
             if (stripRoot.gameObject.activeSelf != near) stripRoot.gameObject.SetActive(near);
+            float flood = near ? Mathf.Clamp01((darkness - 0.05f) / 0.6f) : 0;
+            foreach (var l in Town.StripLights) { bool on = flood > 0.01f; if (l.enabled != on) l.enabled = on; if (on) l.intensity = flood * 22; }
             if (!near) { if (StripOn) StripQuit(false); return; }
             // The regulars show up one per frame, so driving past never hitches.
             for (int i = 0; i < rivals.Length; i++)
@@ -208,9 +210,11 @@ namespace PocketPet
         {
             if (path.Count == 0) { c.Drive(c.transform.position, c.transform.rotation, 0, true); return true; }
             var p = c.transform.position; var to = path[0] - p; to.y = 0;
-            // Wait for you if you're in the way.
+            // Wait for you if you're in the way, but not forever.
             var ahead = MyCar != null && InCar ? MyCar.transform.position - p : Vector3.one * 99;
-            if (ahead.magnitude < 9 && Vector3.Dot(ahead.normalized, c.transform.forward) > 0.7f) { c.Drive(p, c.transform.rotation, 0, true); return false; }
+            bool blocked = ahead.magnitude < 9 && Vector3.Dot(ahead.normalized, c.transform.forward) > 0.7f;
+            if (!blocked) cruiseWait = Mathf.Max(0, cruiseWait - dt * 0.3f); else cruiseWait += dt;
+            if (blocked && cruiseWait < 6) { c.Drive(p, c.transform.rotation, 0, true); return false; }
             float want = path.Count == 1 ? Mathf.Clamp(to.magnitude * 1.2f, 1, speed) : Mathf.Abs(Vector3.SignedAngle(c.transform.forward, to, Vector3.up)) > 12 || to.magnitude < 10 ? Mathf.Min(speed, 7) : speed;
             float v = Mathf.MoveTowards(c.Speed, want, 9 * dt), step = v * dt;
             if (to.magnitude <= Mathf.Max(step, path.Count > 1 ? 1.5f : 0.05f)) { path.RemoveAt(0); return false; }
@@ -300,6 +304,13 @@ namespace PocketPet
             return fillRing;
         }
 
+        /// A picture button that stays a true circle at any size.
+        static void Round(Transform parent, string icon, Color bg, Color fg, float size, System.Action click, out Image image)
+        {
+            Hud.RoundButton(parent, icon, bg, fg, size, click, out image);
+            image.type = Image.Type.Simple;
+        }
+
         void BuildPits()
         {
             pitsUi = Ui.Rect("Pits", Hud.Safe);
@@ -318,14 +329,14 @@ namespace PocketPet
             };
             pitEt = Lit(pitsUi, "", 32, Color.white, Vector2.zero, new Vector2(402, 110), new Vector2(128, 60));
             pitEt.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            Hud.RoundButton(pitsUi, "back", Hud.Glass, Color.white, 110, () => Flip(-1), out var l);
+            Round(pitsUi, "back", Hud.Glass, Color.white, 110, () => Flip(-1), out var l);
             Ui.Place(l.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(26, 20), Vector2.one * 110);
-            Hud.RoundButton(pitsUi, "play1", Hud.Glass, Color.white, 110, () => Flip(1), out var r);
+            Round(pitsUi, "play1", Hud.Glass, Color.white, 110, () => Flip(1), out var r);
             Ui.Place(r.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-26, 20), Vector2.one * 110);
-            Hud.RoundButton(pitsUi, "flag", Hud.Mint, Hud.Ink, 176, PickRace, out pitGo);
+            Round(pitsUi, "flag", Hud.Mint, Hud.Ink, 176, PickRace, out pitGo);
             Ui.Place(pitGo.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-44, 34), Vector2.one * 176);
             pitGoIcon = pitGo.transform.Find("Icon").GetComponent<Image>();
-            Hud.RoundButton(pitsUi, "close", Hud.Glass, Color.white, 86, () => StripQuit(true), out var x);
+            Round(pitsUi, "close", Hud.Glass, Color.white, 86, () => StripQuit(true), out var x);
             Ui.Place(x.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-250, 40), Vector2.one * 86);
             // The ladder: a badge per racer, lit when you've beaten them.
             pitPips = new Image[rivals.Length + 1];
@@ -334,8 +345,8 @@ namespace PocketPet
                 int pick = i;
                 bool open = i == 0 || RacerOpen(i - 1), beaten = i > 0 && Beat(i - 1);
                 var tint = i == 0 ? Color.white : Shapes.Hex(rivals[i - 1].Tint);
-                Hud.RoundButton(pitsUi, i == 0 ? "car" : beaten ? "check" : open ? "flag" : "lock", open ? tint : new Color(0.16f, 0.18f, 0.25f, 0.85f), i == 0 ? Hud.Ink : Color.white, 62, () => { stripPick = pick; ShowPit(false); }, out var pip);
-                Ui.Place(pip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2((i - rivals.Length / 2f) * 80, -62), Vector2.one * 62);
+                Round(pitsUi, i == 0 ? "car" : beaten ? "check" : open ? "flag" : "lock", open ? tint : new Color(0.16f, 0.18f, 0.25f, 0.85f), i == 0 ? Hud.Ink : Color.white, 62, () => { stripPick = pick; ShowPit(false); }, out var pip);
+                Ui.Place(pip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2((i - rivals.Length / 2f) * 80, -178), Vector2.one * 62);
                 pitPips[i] = pip;
             }
         }
@@ -373,7 +384,7 @@ namespace PocketPet
         {
             var c = stripPick == 0 ? MyCar : rivals[stripPick - 1].Ride;
             pitOrbit += Time.unscaledDeltaTime * 5;
-            float yaw = c.transform.eulerAngles.y + 24 + Mathf.Sin(pitOrbit * 0.05f) * 14;
+            float yaw = c.transform.eulerAngles.y + 14 + Mathf.Sin(pitOrbit * 0.05f) * 5;
             var look = c.transform.position + Vector3.up * 0.55f;
             var eye = c.transform.position + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 1.45f, 7.6f);
             float k = snap ? 1 : 1 - Mathf.Exp(-Time.unscaledDeltaTime * 7);
@@ -522,8 +533,8 @@ namespace PocketPet
             }
             if (raceMe != null)
             {
-                raceMe.anchoredPosition = new Vector2(Mathf.Clamp01(dist / Town.StripMile) * 640, 0);
-                if (foe != null) raceFoe.anchoredPosition = new Vector2(Mathf.Clamp01((foe.Ride.transform.position.z + foe.Ride.Length / 2 - Town.StripStart) / Town.StripMile) * 640, 0);
+                raceMe.anchoredPosition = new Vector2(Mathf.Clamp01(dist / Town.StripMile) * 500, 0);
+                if (foe != null) raceFoe.anchoredPosition = new Vector2(Mathf.Clamp01((foe.Ride.transform.position.z + foe.Ride.Length / 2 - Town.StripStart) / Town.StripMile) * 500, 0);
             }
             if (raceBig != null) raceBig.color = new Color(raceBig.color.r, raceBig.color.g, raceBig.color.b, Mathf.MoveTowards(raceBig.color.a, 0, dt * 0.55f));
         }
@@ -665,7 +676,7 @@ namespace PocketPet
             // How the race is going: both cars on a little track.
             var track = Ui.Panel("Track", raceUi, new Color(0.05f, 0.06f, 0.1f, 0.6f), false, 5f);
             track.raycastTarget = false;
-            Ui.Place(track.rectTransform, top, top, new Vector2(0, -96), new Vector2(700, 40));
+            Ui.Place(track.rectTransform, top, top, new Vector2(0, -92), new Vector2(560, 40));
             for (int i = 0; i < 6; i++)
             {
                 var sq = Ui.Panel("Finish", track.transform, i % 2 == 0 ? Color.white : Color.black); sq.sprite = null; sq.raycastTarget = false;
@@ -743,7 +754,7 @@ namespace PocketPet
             // Three big picture buttons: go again, back to the pits, drive off.
             void B(string icon, Color bg, Color fg, float x, float size, System.Action act)
             {
-                Hud.RoundButton(raceUi, icon, bg, fg, size, act, out var img);
+                Round(raceUi, icon, bg, fg, size, act, out var img);
                 Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, -278), Vector2.one * size);
             }
             Dash.Show(false);
@@ -819,7 +830,7 @@ namespace PocketPet
             if (!InCar) return;
             if (tidy)
             {
-                MyCar.transform.SetPositionAndRotation(new Vector3(Town.StripRoadX, 0, 452), Quaternion.Euler(0, 180, 0));
+                MyCar.transform.SetPositionAndRotation(new Vector3(Town.StripRoadX, 0, 428), Quaternion.Euler(0, 180, 0));
                 MyCar.Stop();
             }
             Dash.Show(true);
