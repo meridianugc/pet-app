@@ -74,7 +74,7 @@ namespace PocketPet
             yield return snap("859-check-in-desk", 0.5f); Hud.CloseModal();
             TicketMenu(); yield return snap("860-flip-board-mid-flip", 0.35f); yield return snap("861-flip-board", 2f); Hud.CloseModal();
             BuyTicket("italy", 1); CheckInNow(); Hud.CloseModal();
-            Check("ticket bought and checked in, gate A" + (Save.ticketGate + 1), Save.checkedIn);
+            Check("ticket bought and checked in, gate " + MyGate, Save.checkedIn);
             You.Place(airHome.O + new Vector3(18, 0, 29), 0);
             yield return Ride(false);
             yield return Use(airHome.HallGarden); Mine(20, 6); yield return snap("863-garden", 1f);
