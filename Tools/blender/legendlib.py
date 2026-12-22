@@ -770,11 +770,11 @@ def five(): return [(i * 2 * math.pi / 5, bar(.34, .22)) for i in range(5)], .04
 @rim
 def split5(): return [(i * 2 * math.pi / 5 + e, bar(.09, .10, lean=l)) for i in range(5) for l, e in ((.17, 0), (-.17, 0))], .06, .01
 @rim
-def meister(): return [(i * 2 * math.pi / 3 + e, bar(.11, .11, lean=l, r1=.80)) for i in range(3) for l, e in ((.13, 0), (-.13, 0))], -.10, -.16   # deep dish three
+def meister(): return [(i * 2 * math.pi / 3 + e, bar(.11, .11, lean=l, r1=.96)) for i in range(3) for l, e in ((.13, 0), (-.13, 0))], -.10, -.16   # deep dish three
 @rim
 def star(): return [(i * 2 * math.pi / 5, [(.08, -.16), (.55, -.13), (.97, -.10), (.97, .10), (.55, .13), (.08, .16)]) for i in range(5)], .10, .0
 @rim
-def torq(): return [(i * 2 * math.pi / 5, [(.1, -.20), (.45, -.15), (.80, -.17), (.80, .17), (.45, .15), (.1, .20)]) for i in range(5)], -.06, -.10   # classic mag
+def torq(): return [(i * 2 * math.pi / 5, [(.1, -.20), (.45, -.15), (.95, -.17), (.95, .17), (.45, .15), (.1, .20)]) for i in range(5)], -.06, -.10   # classic mag
 @rim
 def turbine(): return [(i * math.pi / 9, bar(.05, .07, lean=.22)) for i in range(18)], .03, .01
 @rim
@@ -952,6 +952,13 @@ def build(spec, out_blend):
     C.scene.collection.objects.link(a); a.empty_display_size = .1
     ex = s.get("engine_x", c.wx[1] + .12 if s.get("mid") else (c.wx[0] + k["x0"]) / 2 + .06)
     a.location = (ex, 0, c.top(ex))
+    for d in s.get("details", []):      # the license plate: the small dark panel in the middle of the tail
+        if d[0] == "patch" and d[1] == "R" and d[3] == "Trim":
+            ys, zs = [q[0] for q in d[2]], [q[1] for q in d[2]]
+            if .3 < max(ys) - min(ys) < .5 and min(ys) < -.15:
+                zc = (min(zs) + max(zs)) / 2; h = c.surf.hit('R', 0, zc)[0]
+                pl = bpy.data.objects.new("Anchor_Plate", None); C.scene.collection.objects.link(pl)
+                pl.location = (h[0].x - .012, 0, zc); break
     for o in list(C.scene.collection.objects):
         if o.type == 'MESH' and o.name.startswith(("Tub", "Dash", "Seat", "Steer", "Cluster", "Console", "Gauge")):
             smooth_sharp(o, 32)
