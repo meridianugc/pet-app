@@ -46,6 +46,21 @@ namespace PocketPet.EditorTools
 
         void OnPreprocessTexture()
         {
+            var path = assetPath.Replace('\\', '/');
+            if (path.Contains("/Tex/House/"))
+            {
+                // House surfaces: *_n are normal maps; the palette is flat color cells and must stay exact.
+                var house = (TextureImporter)assetImporter;
+                if (path.EndsWith("_n.png")) house.textureType = TextureImporterType.NormalMap;
+                house.wrapMode = TextureWrapMode.Repeat;
+                house.anisoLevel = 4;
+                if (path.EndsWith("/palette.png"))
+                {
+                    house.mipmapEnabled = false; house.filterMode = FilterMode.Point;
+                    house.textureCompression = TextureImporterCompression.Uncompressed;
+                }
+                return;
+            }
             if (!InPacks) return;
             var importer = (TextureImporter)assetImporter;
             importer.alphaIsTransparency = true;

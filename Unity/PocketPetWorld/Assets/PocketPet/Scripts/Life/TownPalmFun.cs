@@ -49,6 +49,7 @@ namespace PocketPet
         public bool BoatWater(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
+            if (p.x > -214 && p.x < -96 && p.z > -778) return false;      // the rocks round Cliffside Manor
             if (p.x < World.xMin + 6 || p.x > World.xMax - 6 || p.z < World.yMin + 6) return false;
             if (p.x > RiverW + 1 && p.x < RiverE - 1 && p.z < CoastZ - 12 && p.z >= SandEdge - 12) return true;
             if (p.z > SandEdge - 12) return p.x > HarborWest + 0.8f && p.x < RiverW && p.z < -681.5f && HarborFree(q);
@@ -85,7 +86,7 @@ namespace PocketPet
             var swellM = Shapes.Mat(Shapes.Hex("#4FA9D6"), 0.9f);
             var foamM = Shapes.Mat(new Color(1, 1, 1, 0.85f), 0.35f);
             // Each wave runs in two pieces, either side of Sunset Pier.
-            foreach (var (x0, x1) in new[] { (CliffEast - 60, PierX - PierHalf - 0.4f), (PierX + PierHalf + 0.4f, HarborWest - 1) })
+            foreach (var (x0, x1) in new[] { (PalmWest + 6, -216f), (CliffEast + 4, PierX - PierHalf - 0.4f), (PierX + PierHalf + 0.4f, HarborWest - 1) })
                 for (int i = 0; i < WaveCount; i++)
                 {
                     var b = Shapes.Box(g, V((x0 + x1) / 2, OceanY, 0), V(x1 - x0, 1, 1), swellM, "Swell").transform;
