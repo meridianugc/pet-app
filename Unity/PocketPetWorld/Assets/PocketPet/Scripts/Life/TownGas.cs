@@ -37,6 +37,9 @@ namespace PocketPet
         {
             var near = new List<int>();
             int built = 0;
+            // Redline Dragway has its own, in the paddock beside the way in (facing the pits).
+            BuildGasStation(new Road { Name = "Paddock", Horizontal = true, At = 438, From = -320, To = -250, Width = 4 }, -290, -1, carSolids);
+            built++;
             const float Step = 340f;
             var cands = new List<(Road r, float s, float d)>();
             for (float ax = World.xMin + Step / 2; ax < World.xMax; ax += Step)
