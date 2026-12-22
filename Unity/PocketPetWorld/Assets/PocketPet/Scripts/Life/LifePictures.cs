@@ -19,7 +19,7 @@ namespace PocketPet
             { "Army Recruiting", "military-medal" }, { "Camp Ironwood", "saluting-face" }, { "College", "graduation-cap" }, { "Police HQ", "police-car-light" }, { "City Hall", "classical-building" },
             { "Maple Park", "national-park" }, { "Pinline Lanes", "bowling" }, { "Club Nova", "mirror-ball" }, { "Gilded Lounge", "cocktail-glass" }, { "Sandline Dunes", "desert" }, { "Skyline Arena", "stadium" }, { "Redline Dragway", "racing-car" }, { "Sidewinder Drift Park", "racing-car" }, { "Fairway CC", "flag-in-hole" },
             { "Old shed", "derelict-house" }, { "Your turf", "crossed-flags" }, { "Sniper nest", "bullseye" }, { "Vipers", "crossed-swords" }, { "Night Owls", "crossed-swords" }, { "Iron Jacks", "crossed-swords" }, { "Vipers on your turf", "warning" }, { "The drop", "parachute" },
-            { "Fresh Basket", "shopping-cart" }, { "Row Motors", "automobile" }, { "Pump & Go", "fuel-pump" }, { "Maple Outfitters", "handgun" }, { "Bean & Bloom", "hot-beverage" },
+            { "Fresh Basket", "shopping-cart" }, { "Row Motors", "automobile" }, { "Skyline Garage", "automobile" }, { "Maple City Garage", "automobile" }, { "Pump & Go", "fuel-pump" }, { "Maple Outfitters", "handgun" }, { "Bean & Bloom", "hot-beverage" },
             { "Sudsy Car Wash", "sponge" }, { "Spin City Laundromat", "soap" }, { "Pressed Dry Cleaners", "necktie" }, { "Ruby Diner", "hamburger" }, { "Sharp Edge Barbers", "barber-pole" }, { "Iron & Ink Tattoo", "artist-palette" },
             { "Airport", "airplane" }, { "The Port", "ship" }, { "The Harbor", "anchor" }, { "Bay Bridge", "bridge-at-night" }, { "Coast Highway", "motorway" }, { "The Stack", "motorway" }, { "Ridge Tunnel", "railway-track" },
             { "Silver Bay", "cityscape" }, { "Silver River", "fishing-pole" }, { "Old Town", "classical-building" }, { "Financial District", "bank" }, { "Arena District", "stadium" }, { "The Hills", "house-with-garden" },
@@ -71,17 +71,19 @@ namespace PocketPet
         static readonly HashSet<string> HerNames = new HashSet<string> { "Ava", "Lena", "Kira", "Zoe", "Hana", "Rosa", "Nia", "Grace", "Sade", "Lucy", "Bea", "Mei" };
 
         /// Someone who works for you: the same face every time, from their look seed.
-        void WorkerFace(Transform parent, Vector2 at, float size, BizWorker w)
+        void WorkerFace(Transform parent, Vector2 at, float size, BizWorker w) => NameFace(parent, at, size, w.name, w.model * 31 + w.name.Length * 7 + w.name[0], w.manager ? "#C9962E" : "#3D5A80");
+
+        void NameFace(Transform parent, Vector2 at, float size, string name, int seed, string color)
         {
-            var dot = Ui.Panel("Face", parent, Shapes.Hex(w.manager ? "#C9962E" : "#3D5A80"), true);
+            var dot = Ui.Panel("Face", parent, Shapes.Hex(color), true);
             dot.raycastTarget = false;
             Ui.Place(dot.rectTransform, TopLeft, TopLeft, at, new Vector2(size, size));
-            bool her = HerNames.Contains(w.name.Split(' ')[0]);
+            bool her = HerNames.Contains(name.Split(' ')[0]);
             string[] looks = her ? new[] { "Casual2_Female", "Casual3_Female", "Suit_Female", "OldClassy_Female" } : new[] { "Casual2_Male", "Casual3_Male", "Casual_Male", "Suit_Male" };
-            int seed = Mathf.Abs(w.model * 31 + w.name.Length * 7 + w.name[0]);
+            seed = Mathf.Abs(seed);
             FacePhoto(dot, new People.Person
             {
-                Id = "worker" + seed + (her ? "f" : "m"), Name = w.name, Color = w.manager ? "#C9962E" : "#3D5A80", Model = looks[seed % looks.Length],
+                Id = "worker" + seed + (her ? "f" : "m"), Name = name, Color = color, Model = looks[seed % looks.Length],
                 Skin = seed / 3 % Avatar.SkinTones.Length, Hair = seed / 7 % Avatar.HairColors.Length, Top = seed / 11 % Avatar.TopColors.Length, Bottom = seed / 13 % Avatar.BottomColors.Length,
             }, size);
         }

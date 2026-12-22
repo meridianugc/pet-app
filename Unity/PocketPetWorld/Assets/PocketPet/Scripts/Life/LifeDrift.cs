@@ -96,6 +96,7 @@ namespace PocketPet
             r.Ride = Car.Spawn(slideRoot, r.Spec, p, 180);
             r.Ride.Ai = true;
             r.Ride.SetUpSound();
+            r.Ride.EngineMods(new EngineParts { Cam = i % 3, Exhaust = 2, ExhaustName = i % 2 == 0 ? "HKS Hi-Power" : "Tomei Expreme Ti", Intake = 1 });
             if (BlenderCar.Is(r.Spec.Kit)) BlenderCar.ApplyKit(r.Ride, i >= 2 ? RaceKit : null, r.Glow);
             r.Who = Avatar.Spawn(slideRoot, r.Body, r.Skin, r.Hair, r.Top, r.Bottom, r.Name);
             r.Who.transform.SetPositionAndRotation(p + new Vector3(2.1f, 0, -2.8f), Quaternion.Euler(0, 200, 0));
