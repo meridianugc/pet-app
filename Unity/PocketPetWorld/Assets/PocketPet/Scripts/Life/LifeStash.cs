@@ -184,6 +184,8 @@ namespace PocketPet
                 if (locked) Hud.Art(shelf.transform, ActIcons.Art("locked"), new Vector2(0, 18), 50);
                 else
                 {
+                    int k = g;
+                    shelf.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_select_003", 0.5f); OrderDial(k); });   // tap a shelf to restock it
                     var chip = Ui.Panel("Count", shelf.transform, Save.dealStock[g] > 0 ? Hud.Gold : new Color(0, 0, 0, 0.35f), false, 2.4f);
                     Ui.Place(chip.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-6, -6), new Vector2(Save.dealStock[g] > 999 ? 72 : 52, 32));
                     var count = Ui.Label("N", chip.transform, Save.dealStock[g].ToString("N0"), 20, Save.dealStock[g] > 0 ? Hud.Ink : Hud.Muted, true);
@@ -214,10 +216,99 @@ namespace PocketPet
                 Hud.CloseModal(); OpenStash();
             });
             Ui.Place((RectTransform)open.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, 62));
-            var vic = Hud.Pill(body, "Find Vic", Hud.Mint, Hud.Ink, 22, () => { Hud.CloseModal(); SetWaypoint(vicThing.Stand, "Vic at the old shed"); });
+            var vic = Hud.Pill(body, "Order stock", Hud.Mint, Hud.Ink, 22, OrderStock);
             Ui.Place((RectTransform)vic.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
             var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);
             Ui.Place((RectTransform)back.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(240, 66));
+        }
+
+        // ---------- Ordering stock from the phone ----------
+
+        /// Restock from anywhere: Vic's runner brings it over right away (his price plus 15%),
+        /// and once you fly with Los Halcones their express courier brings bulk loads, Halo
+        /// included, at a bit over plane price. It lands in your stash the moment you pay.
+        void OrderStock()
+        {
+            var items = new List<RadialDial.Item>();
+            for (int g = 0; g < Goods.Length; g++)
+            {
+                int k = g;
+                string why = LockWhy(g);
+                items.Add(new RadialDial.Item
+                {
+                    Label = Goods[g].name, Art = ActIcons.Card(Goods[g].name, "stash"), Tint = Shapes.Hex(Goods[g].color),
+                    Tag = why == null ? "$" + Goods[g].sell.ToString("N0") : null,
+                    Sub = why ?? ("You have " + Save.dealStock[g].ToString("N0") + "  ·  sells ~$" + Goods[g].sell.ToString("N0")),
+                    Enabled = why == null, Pick = () => OrderDial(k)
+                });
+            }
+            Hud.OpenDial("Order stock  ·  delivered now", items, new RadialDial.Options { Icon = "package", Text = "Pick what to restock. It's in your stash the second you pay, wherever you are.\nDirty cash $" + Save.dirty.ToString("N0") + "  ·  cash $" + Save.money.ToString("N0") });
+        }
+
+        int CourierPrice(int g, int qty) => Mathf.RoundToInt(Goods[g].buy * (Save.stash ? 0.7f : 1f) * 1.15f * qty);
+        int ExpressPrice(int g, int qty) => Mathf.RoundToInt(Goods[g].buy * 0.45f * 1.3f * qty);
+
+        void OrderDial(int g)
+        {
+            if (GoodLocked(g)) return;
+            var items = new List<RadialDial.Item>();
+            var name = Goods[g].name;
+            if (!PlaneOnly(g) && !Save.kingpinMode)
+                foreach (var q in Save.stash ? new[] { 50, 250, 500 } : new[] { 10, 25, 50 })
+                    items.Add(OrderItem(g, q, false));
+            if (Save.cartel)
+                foreach (var q in Save.kingpinMode ? new[] { 500, 1000, 2500, 5000 } : new[] { 250, 500, 1000 })
+                    items.Add(OrderItem(g, q, true));
+            if (items.Count == 0) { Toast("Kingpin mode: you buy from Los Halcones now. Make the connection in Hustles > Network.", true); return; }
+            string text = (PlaneOnly(g) ? "Only Los Halcones carry " + name.ToLower() + "." : Save.kingpinMode ? "Kingpin mode: Los Halcones' express courier only." : "Vic's runner: his price plus 15%." + (Save.cartel ? "\nLos Halcones express: bulk, a little over plane price." : ""))
+                + "\nYou have " + Save.dealStock[g].ToString("N0") + ".  Dirty cash $" + Save.dirty.ToString("N0");
+            Hud.OpenDial("Restock " + name.ToLower(), items, new RadialDial.Options { Text = text, Confirm = true });
+        }
+
+        RadialDial.Item OrderItem(int g, int qty, bool express)
+        {
+            int cost = express ? ExpressPrice(g, qty) : CourierPrice(g, qty);
+            bool ok = Save.money + Save.dirty >= cost;
+            return new RadialDial.Item
+            {
+                Label = qty.ToString("N0") + " " + (express ? "by plane crew" : "from Vic"), Art = ActIcons.Card(Goods[g].name, "stash"),
+                Tint = express ? Shapes.Hex("#C9822B") : Shapes.Hex("#5E4B8B"),
+                Tag = "$" + (cost >= 10000 ? (cost / 1000f).ToString("0.#") + "k" : cost.ToString("N0")),
+                Sub = ok ? (express ? "Los Halcones express" : "Vic's runner") + ": " + qty.ToString("N0") + " " + Goods[g].name.ToLower() + " for $" + cost.ToString("N0") + ", in your stash now" : "Not enough cash: $" + cost.ToString("N0"),
+                Enabled = ok,
+                Pick = () =>
+                {
+                    PayMixed(cost);
+                    Save.dealStock[g] += qty;
+                    Save.heat = Mathf.Min(100, Save.heat + (express ? 1.5f : 0.5f));
+                    Sfx("jingle_money", 0.5f);
+                    Toast((express ? "Los Halcones' courier" : "Vic's runner") + " dropped " + qty.ToString("N0") + " " + Goods[g].name.ToLower() + " in your stash. You have " + Save.dealStock[g].ToString("N0") + ".");
+                    if (!Shooting) Save.Write();
+                    OrderDial(g);   // reopen on the same drug to buy more
+                }
+            };
+        }
+
+        IEnumerator StockShots(Func<string, float, IEnumerator> snap)
+        {
+            Hud.CloseModal();
+            Save.money = 60000; Save.dirty = 300000; Save.dealOn = true; Save.dealSales = 900; Save.stash = true; Save.cartel = true;
+            Save.turf = new[] { 1, 1, 1, 1, 1, 1 };
+            Save.dealStock = new[] { 30, 10, 20, 15, 40, 25, 60, 20, 5 };
+            OpenStash();
+            yield return snap("690-stash-app", 1.2f);
+            Hud.CloseModal();
+            OrderStock();
+            yield return snap("691-order-stock", 1.5f);
+            Hud.CloseModal();
+            OrderDial(Crystal);
+            yield return snap("692-restock-crystal", 1.5f);
+            Hud.CloseModal();
+            Save.kingpinMode = true;
+            OrderDial(Halo);
+            yield return snap("693-restock-halo-kingpin", 1.5f);
+            Hud.CloseModal();
+            Save.kingpinMode = false; Save.dealOn = false; Save.stash = false; Save.cartel = false; Save.dealStock = new int[9]; Save.dirty = 0; Save.turf = new int[6];
         }
 
         // ---------- Buyers at your door ----------
