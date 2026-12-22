@@ -127,19 +127,21 @@ def rocks(b):
         tries += 1; x, y = rng.uniform(-43, 42), rng.uniform(-46, -3); d, _ = drive(x, y)
         if d < HALF + 1.4 or not inside(x, y): continue
         z = terrain(x, y) - .05; t = rng.random(); k += 1
-        if k % 7 == 0:
-            for q in range(3): b.blob(ROCK, (x + rng.uniform(-1.6, 1.6), y + rng.uniform(-1, 1), z + rng.uniform(0, .7)), rng.uniform(1.0, 2.2), k * 5 + q, 1, .28, .7)
+        if k % 15 == 0:
+            for q in range(3):               # half buried, clear of the driveway, low near the top so the house shows
+                u, v, r = x + rng.uniform(-1.6, 1.6), y + rng.uniform(-1, 1), rng.uniform(.8, 1.9) * (.6 if y < -30 else 1)
+                if drive(u, v)[0] > HALF + 1.2 + r * 1.3: b.blob(ROCK, (u, v, terrain(u, v) - r * .15), r, k * 5 + q, 1, .28, .7)
             continue
         if t < .4: b.agave(x, y, z, rng.uniform(.5, 1.0), rng.choice(("Plain#7FA08A", "Plain#8FB09A", "Plain#6F927C")))
         elif t < .7: b.grasses(x, y, z, rng.uniform(.5, .8), rng.choice(("Plain#B9AE6E", "Plain#A9A766")))
         elif t < .95: b.shrub(x, y, z - .1, rng.uniform(.5, 1.0), rng.choice(("#6E8B50", "#5E7D48", "#8A9A5A")), rng.choice((None, "#E9C94F", "#C86FA8", None)))
-        else: b.blob(ROCK, (x, y, z + .2), rng.uniform(.6, 1.3), k, 1, .25, .7)
+        elif d > HALF + 3: b.blob(ROCK, (x, y, z + .1), rng.uniform(.5, 1.0), k, 1, .25, .7)
 
 def driveway(b):
     p = [np.array(q) for q in DRIVE]; n = len(p); L = 0; E = []
     for i in range(n):
         t = p[min(n - 1, i + 1)][:2] - p[max(0, i - 1)][:2]; t /= np.linalg.norm(t); E.append(np.array([t[1], -t[0]]))
-    m = "Concrete#D8D2C6"
+    m = "Paver#DDD6C9"
     for i in range(n - 1):
         d = float(np.linalg.norm(p[i + 1] - p[i])); q = lambda j, s, u=.03: (p[j][0] + E[j][0] * s, p[j][1] + E[j][1] * s, p[j][2] + u)
         if p[i][1] > -53: 

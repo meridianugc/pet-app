@@ -144,7 +144,7 @@ namespace PocketPet
         }
 
         void Drive(float x, float z0, float z1) =>
-            Look.Ground(root, Rect.MinMaxRect(x - 6.5f, Mathf.Min(z0, z1), x + 6.5f, Mathf.Max(z0, z1)), 0.035f, HouseMat.Ground("Concrete#D8D2C6", 2.4f), "Driveway");
+            Look.Ground(root, Rect.MinMaxRect(x - 6.5f, Mathf.Min(z0, z1), x + 6.5f, Mathf.Max(z0, z1)), 0.035f, HouseMat.Ground("Paver#DDD6C9", 2.4f), "Driveway");
 
         void Tree(float x, float z, float y, int k, bool solid)
         {
@@ -188,6 +188,7 @@ namespace PocketPet
             // The garage: two cars on show, and a free bay for yours.
             ShowCar(nearRoot.transform, "bl-720s", "#C8102E", 213);
             ShowCar(nearRoot.transform, "bl-phantom", "#1B1D22", 219.5f);
+            Sign(V(-150 + 28.2f, 1.1f, -650 - 3.6f), 0, "CLIFFSIDE MANOR", "#2B2D31", 4.3f, 0.74f, nearRoot.transform);
             // Warm light inside after dark.
             foreach (var p in new[] { Manor.At(4, -90, 16.4f), Manor.At(-12, -83, 15.6f), Manor.At(20, -83, 15.6f), Manor.At(4, -74, 15.5f) })
             {

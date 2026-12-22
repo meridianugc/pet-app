@@ -95,3 +95,12 @@ save("leaf", T, H, .25)
 # sand
 rip = np.sin((yy / S * 2 * np.pi * 14) + 1.6 * noise(28)); save("sand", .93 + .016 * rip + .03 * noise(1) + .03 * noise(50), rip * .7 + noise(1) * .4, .35)
 print(sorted(os.listdir(OUT)))
+
+# sea foam: a ragged bright front (top of the picture) breaking up into lace behind it; the alpha is the shape
+r = np.random.default_rng(12); H2 = 256
+def fn(sx, sy):
+    n = gf(r.standard_normal((H2, S)), (sy, sx), mode='wrap'); return n / n.std()
+v = 1 - np.mgrid[0:H2, 0:S][0] / H2
+cells = 1 - np.minimum(np.abs(fn(9, 7)), np.abs(fn(6, 5))) * 2.6; edge = .9 + .045 * fn(26, 60) + .02 * fn(6, 30)
+a = np.clip(cells, 0, 1) * np.clip(v * 1.5, 0, 1) + np.clip((v - edge + .3) * 3.2, 0, 1) * (.8 + .15 * fn(3, 3)); a *= np.clip((edge - v) * 22, 0, 1) * np.clip(v * 7, 0, 1)
+Image.fromarray(np.dstack([np.full((H2, S, 3), 255, np.uint8), (np.clip(a, 0, 1) * 255).astype(np.uint8)])).save(f"{OUT}/foam.png")

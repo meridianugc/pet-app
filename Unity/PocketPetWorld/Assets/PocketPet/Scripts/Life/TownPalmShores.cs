@@ -97,9 +97,7 @@ namespace PocketPet
             Look.Ground(root, sea, OceanY - 3, deep, "Sea bed");
             Map.Add((Rect.MinMaxRect(World.xMin, World.yMin, World.xMax, SandEdge), MapWater, 4));
             // Foam where the waves break.
-            var foam = Shapes.Mat(new Color(1, 1, 1, 0.75f), 0.3f);
-            Shapes.Box(root, V((CliffEast + RiverW) / 2, OceanY + 0.03f, SandEdge - 3), V(RiverW - CliffEast, 0.02f, 1.4f), foam, "Surf foam");
-            Shapes.Box(root, V((CliffEast + RiverW) / 2, OceanY + 0.03f, SandEdge - 11), V(RiverW - CliffEast, 0.02f, 0.6f), foam, "Surf foam");
+            ShoreFoam(CliffEast, RiverW);
             // You can't walk or drive into the sea (the pier and the docks are the way out).
             // Main Beach is open for swimming out to the buoy line (Town.SwimOut); cars stay out.
             // The end of Sunset Pier is open to walk around (rides, fishing).
@@ -127,8 +125,7 @@ namespace PocketPet
             Map.Add((Rect.MinMaxRect(PalmWest, SandEdge, -197, -646), Shapes.Hex("#E9D6A8"), 2));
             var wet = Shapes.Box(root, V((PalmWest - 196) / 2, OceanY / 2 - 0.25f, SandEdge - 8), V(-196 - PalmWest, 0.3f, 17), WetSand, "Beach slope");
             wet.transform.localRotation = Quaternion.Euler(-Mathf.Atan2(-OceanY + 0.6f, 17) * Mathf.Rad2Deg, 0, 0);
-            var lace = Shapes.Mat(new Color(1, 1, 1, 0.75f), 0.3f);
-            foreach (var (dz, w) in new[] { (3f, 1.4f), (11f, 0.6f) }) Shapes.Box(root, V((PalmWest - 196) / 2, OceanY + 0.03f, SandEdge - dz), V(-196 - PalmWest, 0.02f, w), lace, "Surf foam");
+            ShoreFoam(PalmWest, -196);
             Look.Ground(root, Rect.MinMaxRect(CliffEast - 4, SandEdge - 1, HarborWest, -646.2f), 0.004f, SandMat, "Main Beach");
             // The sand runs down under the water.
             var slope = Shapes.Box(root, V((CliffEast + HarborWest) / 2 - 2, OceanY / 2 - 0.25f, SandEdge - 8), V(HarborWest - CliffEast + 4, 0.3f, 17), WetSand, "Beach slope");
