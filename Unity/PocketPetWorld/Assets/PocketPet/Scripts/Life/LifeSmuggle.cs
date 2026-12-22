@@ -53,8 +53,9 @@ namespace PocketPet
             ("Business vans", "Hidden under linens, suds and takeout bags in your businesses' vans.", 0.04f, 120, 200, "#2EC5FF"),
             ("Air freight", "Los Halcones fly it to the buyer's spot. Reaches any city.", 0.15f, 90, 150, "#C9822B"),
             ("Boat run", "Down the coast after dark. Huge loads, few patrols.", 0.06f, 160, 260, "#2D6CDF"),
+            ("Snowmobile run", "Over the back side of Pinecrest Pass by snowmobile. Skips the trooper checkpoint. Pinecrest buyers only.", 0.03f, 140, 220, "#F28C28"),
         };
-        const int CompartmentPrice = 25000, CourierCap = 300, BoatCap = 2000, AirCap = 1000;
+        const int CompartmentPrice = 25000, CourierCap = 300, BoatCap = 2000, AirCap = 1000, SledCap = 500;
 
         bool BulkOnly(int g) => g >= Velvet;
         bool BulkOpen => Save.dealOn && Save.stash;
@@ -100,6 +101,11 @@ namespace PocketPet
                     if (!Save.cartel) return "Connect with Los Halcones first";
                     if (o.qty > AirCap) return "A plane holds " + AirCap;
                     return null;
+                case 5:
+                    if (m.City != "Pinecrest") return "Only reaches Pinecrest";
+                    if (!Save.sledOwned) return "Buy a snowmobile at Ridge Run Sleds";
+                    if (o.qty > SledCap) return "A snowmobile sled holds " + SledCap;
+                    return null;
                 default:
                     if (!HasMarina(Save)) return "Needs a marina (comes with the coast cities)";
                     if (!m.Coast) return "No water near " + m.Place;
@@ -108,11 +114,12 @@ namespace PocketPet
             }
         }
 
-        float RunRisk(int r)
+        float RunRisk(int r, BulkOrder o = null)
         {
             float k = r switch
             {
-                0 => (0.05f + Save.heat / 400f) * (Save.compartment ? 0.5f : 1f),
+                0 => (0.05f + Save.heat / 400f) * (Save.compartment ? 0.5f : 1f) + PassCheckpoint(o),
+                5 => 0.03f + Save.probe / 900f,
                 1 => 0.06f + Save.heat / 300f + Save.probe / 500f,
                 2 => 0.025f + Save.probe / 800f,
                 3 => DropRisk * 0.6f,
@@ -201,7 +208,7 @@ namespace PocketPet
             {
                 int k = r;
                 string why = RunWhy(r, o);
-                string sub = why ?? ("You keep $" + Short(RunPay(r, o)) + "  ·  " + Mathf.RoundToInt(RunRisk(r) * 100) + "% " + (r == 0 ? "tail risk" : "lost") + (r == 0 ? "" : "  ·  ~" + Mathf.RoundToInt((RunWays[r].minS + RunWays[r].maxS) / 120f) + " min"));
+                string sub = why ?? ("You keep $" + Short(RunPay(r, o)) + "  ·  " + Mathf.RoundToInt(RunRisk(r, o) * 100) + "% " + (r == 0 ? "tail risk" : "lost") + (r == 0 ? "" : "  ·  ~" + Mathf.RoundToInt((RunWays[r].minS + RunWays[r].maxS) / 120f) + " min"));
                 items.Add((RunWays[r].name, sub, why == null, () => Ship(o, k)));
             }
             Tiles(OrderTitle(o) + " to " + m.Crew + "  ·  how does it get there?", items, 3);
@@ -216,7 +223,7 @@ namespace PocketPet
             if (r == 0)
             {
                 o.route = 0;
-                o.risk = RunRisk(0);
+                o.risk = RunRisk(0, o);
                 tailAt = UnityEngine.Random.value < o.risk ? Time.time + UnityEngine.Random.Range(20f, 50f) : -1;
                 Sfx("impactTin_medium_001", 0.5f);
                 Toast("Loaded " + OrderTitle(o) + (Save.compartment ? " into the hidden compartment" : " into the trunk") + ". Drive it to " + m.Crew + " at " + m.Place + ".");
@@ -226,7 +233,7 @@ namespace PocketPet
             {
                 Save.dealStock[o.good] -= o.qty;
                 o.route = r;
-                o.risk = RunRisk(r);
+                o.risk = RunRisk(r, o);
                 o.left = UnityEngine.Random.Range(RunWays[r].minS, RunWays[r].maxS);
                 Sfx("ui_confirmation_002", 0.5f);
                 Toast(RunWays[r].name + ": " + OrderTitle(o) + " is on the way to " + m.Crew + ". Pays on delivery.");
@@ -383,6 +390,7 @@ namespace PocketPet
                     string story = o.route == 1 ? "Maple Police pulled the courier over on the way. The car's impounded, the load is gone, and your runner kept quiet."
                         : o.route == 2 ? "An inspector opened the back of the van. The load is gone. The business is fine, but the probe went up."
                         : o.route == 3 ? "A patrol plane shadowed the drop. Los Halcones dumped the load over the water."
+                        : o.route == 5 ? "A sheriff's snowcat caught the sled on the back trail. The load went into a snowbank and stayed there."
                         : "The coast guard boarded the boat. The load went over the side.";
                     Notify("bulklost" + o.id, route.name, story + " (" + OrderTitle(o) + " for " + m.Crew + ")", "Smuggling", () => { hustlePage = 8; OpenHustles(); }, 7);
                     if (!Shooting) Save.Write();

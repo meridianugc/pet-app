@@ -75,6 +75,13 @@ namespace PocketPet
             new BizSite { Id = "nordstjarna", Name = "Hotell Nordstjärnan", Color = "#1E2A3A", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "norrsken", Name = "Norrsken Design", Color = "#1C1C22", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "bryggeri", Name = "Bryggeri Söder", Color = "#3A5A3A", Style = "store", Col = -1, Row = -1 },
+            // Pinecrest: doors are set where each place is built.
+            new BizSite { Id = "skiresort", Name = "Summit Ski Resort", Color = "#2D6CDF", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "timber", Name = "Timber Lodge", Color = "#2F4F3E", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "outfit", Name = "Pinecrest Outfitters", Color = "#2F6B4F", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "blackbear", Name = "Black Bear Brewing Co.", Color = "#3A2A1E", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "ridgeline", Name = "Ridgeline Lumber Co.", Color = "#B5653A", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "glamp", Name = "Glamp Hollow", Color = "#3E7A5A", Style = "store", Col = -1, Row = -1 },
         };
 
         public static BizSite Site(string id) => System.Array.Find(BaySites, s => s.Id == id);
