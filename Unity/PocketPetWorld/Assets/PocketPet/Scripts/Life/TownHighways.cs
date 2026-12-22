@@ -242,11 +242,15 @@ namespace PocketPet
             // West of the city the mountains are the edge: no wall, just a line you can't cross.
             // The north edge stays at z 500, except where it opens into the airport grounds.
             z1 = NorthZ - 0.6f;
-            Side(V(Mtn.East, 0, z1), V(AirW, 0, z1));
+            // ...and at Redline Dragway, whose own fence takes over.
+            Side(V(Mtn.East, 0, z1), V(StripArea.xMin, 0, z1));
+            Side(V(StripArea.xMax, 0, z1), V(AirW, 0, z1));
             Side(V(AirE, 0, z1), V(x1, 0, z1));
             Side(V(x1, 0, z0), V(x1, 0, z1));
             Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, NorthZ + 2));
-            Solids.Add(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, AirW, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, StripArea.xMin, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(StripArea.xMax, NorthZ - 0.6f, AirW, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(StripArea.xMin, StripArea.yMax, StripArea.xMax, World.yMax + 2));
             Solids.Add(Rect.MinMaxRect(AirE, NorthZ - 0.6f, World.xMax + 2, World.yMax + 2));
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
@@ -263,6 +267,7 @@ namespace PocketPet
             void Hump(float x, float z)
             {
                 float rx = 22 + (float)rng.NextDouble() * 26, ry = 9 + (float)rng.NextDouble() * 14, rz = 18 + (float)rng.NextDouble() * 22;
+                if (NearStrip(x, z, 52)) return;
                 var b = Shapes.Ball(root, V(x, -ry * 0.25f, z), 1, greens[rng.Next(greens.Length)], "Far hill");
                 b.transform.localScale = V(rx * 2, ry * 2, rz * 2);
             }
@@ -281,7 +286,8 @@ namespace PocketPet
             for (float x = Mtn.East + 10; x < World.xMax - 10; x += 17)
             {
                 bool gap = x > AirW - 4 && x < AirE + 4;
-                Tree(V(x + (float)rng.NextDouble() * 6, 0, (gap ? World.yMax : NorthZ) + 9 + (float)rng.NextDouble() * 8), 3.2f, 7f);
+                var at = V(x + (float)rng.NextDouble() * 6, 0, (gap ? World.yMax : NorthZ) + 9 + (float)rng.NextDouble() * 8);
+                if (!NearStrip(at.x, at.z, 3)) Tree(at, 3.2f, 7f);
             }
             for (float z = NorthZ + 10; z < World.yMax - 10; z += 17)
             {
