@@ -336,6 +336,24 @@ namespace PocketPet
                 }
             // Your terminal: front row, by the window.
             var mine = V(21.3f, 0, 4);
+            // Your own desk: a wide black desk with a wall of glowing quote screens and a gold edge, so you can find it.
+            Shapes.Box(root, O + mine + V(0, 0.73f, 0), V(1.9f, 0.06f, 0.85f), Shapes.Mat(Shapes.Hex("#15181F"), 0.7f), "Your desk top");
+            Shapes.Box(root, O + mine + V(0, 0.36f, 0.3f), V(1.8f, 0.7f, 0.08f), Shapes.Mat(Shapes.Hex("#15181F"), 0.5f), "Your desk front");
+            foreach (var dx in new[] { -0.88f, 0.88f }) Shapes.Box(root, O + mine + V(dx, 0.36f, 0), V(0.06f, 0.72f, 0.8f), Shapes.Mat(Shapes.Hex("#15181F"), 0.5f), "Your desk leg");
+            Shapes.Box(root, O + mine + V(0, 0.765f, -0.42f), V(1.9f, 0.03f, 0.03f), Shapes.Mat(Shapes.Hex("#C9A227"), 0.85f), "Gold edge");
+            for (int i = 0; i < 3; i++)
+            {
+                var sc = Group("Screen", mine + V(-0.62f + i * 0.62f, 0.76f, 0.22f));
+                sc.transform.localRotation = Quaternion.Euler(0, (i - 1) * 14, 0);
+                Shapes.Box(sc.transform, V(0, 0.38f, 0), V(0.6f, 0.38f, 0.04f), Shapes.Mat(Shapes.Hex("#0B0E14"), 0.6f), "Bezel");
+                Shapes.Box(sc.transform, V(0, 0.38f, -0.025f), V(0.54f, 0.32f, 0.01f), Shapes.Glow(Shapes.Hex(i == 1 ? "#1E3A2E" : "#16243A")), "Glow");
+                for (int k = 0; k < 4; k++) Shapes.Box(sc.transform, V(-0.18f + k * 0.12f, 0.3f + ((k + i) % 3) * 0.05f, -0.032f), V(0.08f, 0.03f + ((k * 7 + i) % 4) * 0.03f, 0.005f), Shapes.Glow(Shapes.Hex((k + i) % 3 == 0 ? "#FF5A5A" : "#3DDC97")), "Bar");
+                Shapes.Box(sc.transform, V(0, 0.09f, 0.02f), V(0.05f, 0.18f, 0.05f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Stand");
+            }
+            Put(new[] { "computerKeyboard" }, mine + V(0, 0.77f, -0.15f), 0, V(0.45f, 0.03f, 0.15f), false);
+            Put(new[] { "chairDesk", "chair" }, mine + V(0, 0, -0.75f), 180, V(0.6f, 1.0f, 0.6f), false);
+            Label(V(21.3f, 1.95f, 4.5f), 180, "YOUR DESK · TRADE HERE", "#C9A227", 2.2f, 0.32f);
+            BlockRect(20.3f, 3.6f, 22.3f, 4.45f);
             var term = Spot("terminal", "Your trading terminal", mine, V(1.4f, 1.0f, 0.8f), mine + V(0, 0, -0.75f), 0, mine + V(0, 0.82f, -0.12f));
             term.Seat = P(mine.x, 0, mine.z - 0.75f); term.SeatYaw = 0; term.SeatHeight = 0.48f;
             Label(V(20, 2.6f, 17.3f), 180, "SUMMIT TRADING", "#1F2733", 3.2f, 0.5f);
