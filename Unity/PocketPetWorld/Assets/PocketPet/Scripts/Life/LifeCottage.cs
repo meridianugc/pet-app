@@ -261,7 +261,7 @@ namespace PocketPet
             {
                 int up = i; var u = CottageUps[i];
                 bool have = CottageUp(i);
-                var row = Hud.Pill(body, have ? u.name + "  ·  done" : u.name + "  ·  $" + u.cost.ToString("N0"), have ? new Color(1, 1, 1, 0.1f) : Pink, Color.white, 24, () =>
+                PicCard(body, i * 268, 0, 256, 430, ActIcons.Art(new[] { "light-bulb", "chair", "potted-plant" }[i]), u.name, u.what, have ? "Yours" : "$" + u.cost.ToString("N0"), !have && CanBuy(Save, u.cost), have, () =>
                 {
                     if (CottageUp(up) || !CanBuy(Save, CottageUps[up].cost)) return;
                     Spend(CottageUps[up].cost, CottageUps[up].name);
@@ -271,9 +271,6 @@ namespace PocketPet
                     Toast(CottageUps[up].name + " added at the cottage.");
                     OpenCottageUps();
                 });
-                Ui.Place((RectTransform)row.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -20 - i * 140), new Vector2(0, 74));
-                var note = Ui.Label("Note", body, u.what, 21, new Color(1, 1, 1, 0.7f), false, TextAnchor.UpperLeft);
-                Ui.Place(note.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -100 - i * 140), new Vector2(0, 40));
             }
         }
 
