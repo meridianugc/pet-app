@@ -28,6 +28,7 @@ namespace PocketPet.EditorTools
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.importAnimation = true;
+            if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
         }
 
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).
@@ -46,6 +47,14 @@ namespace PocketPet.EditorTools
 
         void OnPreprocessTexture()
         {
+            // Gun photos keep their own 2:1 shape instead of being squeezed to a power of two.
+            string at = assetPath.Replace('\\', '/');
+            if (at.Contains("/GunPhotos/") || at.Contains("/GunRenders/"))
+            {
+                var photo = (TextureImporter)assetImporter;
+                photo.npotScale = TextureImporterNPOTScale.None; photo.maxTextureSize = 1024; photo.mipmapEnabled = true; photo.wrapMode = TextureWrapMode.Clamp;
+                return;
+            }
             if (!InPacks) return;
             var importer = (TextureImporter)assetImporter;
             importer.alphaIsTransparency = true;
