@@ -423,27 +423,24 @@ namespace PocketPet
             if (b == null || b.evt < 0) { Toast("Nothing needs you there right now."); return; }
             var d = DefOf(b);
             var ev = EventOf(b, d, b.evt);
-            Hud.OpenModal(ev.Title, new Vector2(1000, 600), out var body);
-            var who = Ui.Label("Who", body, d.Name + " · " + d.Boss, 20, Hud.Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(who.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(940, 28));
-            var t = Ui.Label("Text", body, ev.Text, 25, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -36), new Vector2(940, 120));
-            int row = 0;
+            var items = new List<RadialDial.Item>();
             foreach (var (label, odds, result) in ev.Options)
             {
                 if (odds <= 0) continue;
                 var opt = (label, odds, result);
-                var btn = Hud.Pill(body, label + "   ·   " + odds + "% it goes well", row == 0 ? Hud.Mint : new Color(1, 1, 1, 0.14f), row == 0 ? Hud.Ink : Color.white, 21, () =>
+                items.Add(new RadialDial.Item
                 {
-                    Hud.CloseModal();
-                    bool ok = UnityEngine.Random.Range(0, 100) < opt.odds;
-                    b.evt = -1;
-                    opt.result(this, b, ok);
-                    if (!Shooting) Save.Write();
+                    Label = label, Tag = odds + "%", Sub = odds + "% it goes well", Icon = ActIcons.Name(label) ?? "thinking-face",
+                    Pick = () =>
+                    {
+                        bool ok = UnityEngine.Random.Range(0, 100) < opt.odds;
+                        b.evt = -1;
+                        opt.result(this, b, ok);
+                        if (!Shooting) Save.Write();
+                    }
                 });
-                Ui.Place((RectTransform)btn.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -180 - row * 84), new Vector2(940, 70));
-                row++;
             }
+            Hud.OpenDial(ev.Title, items, new RadialDial.Options { Text = d.Name + " · " + d.Boss + "\n\n" + ev.Text });
         }
 
         // ---------- Weekly report ----------

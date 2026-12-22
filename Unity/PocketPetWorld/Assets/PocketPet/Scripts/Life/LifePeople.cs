@@ -915,24 +915,37 @@ namespace PocketPet
             if (Speed == 0) SetSpeed(1);
         }
 
-        /// A grid of choices like the phone's apps.
+        /// A set of choices with a detail line each, on the dial. Choices whose detail matters
+        /// (prices, odds) read out in the middle on the first tap and happen on the second.
         void Tiles(string title, List<(string name, string sub, bool ok, Action pick)> items, int cols)
         {
-            int rows = (items.Count + cols - 1) / cols;
-            Hud.OpenModal(title, new Vector2(cols * 350 + 52, 150 + rows * 136), out var body);
-            for (int i = 0; i < items.Count; i++)
+            string head = title, note = null;
+            int cut = title.IndexOf("  ·  ", StringComparison.Ordinal);
+            if (cut > 0) { head = title.Substring(0, cut); note = title.Substring(cut + 5); }
+            var list = new List<RadialDial.Item>();
+            bool confirm = false;
+            foreach (var (name, sub, ok, pick) in items)
             {
-                var (name, sub, ok, pick) = items[i];
-                var tile = Hud.Card("Tile", body, ok ? new Color(1, 1, 1, 0.1f) : new Color(1, 1, 1, 0.04f));
-                Ui.Place(tile.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((i % cols) * 350, -(i / cols) * 136), new Vector2(334, 120));
-                var n = Ui.Label("Name", tile.transform, name, 25, ok ? Color.white : Hud.Muted, true, TextAnchor.UpperLeft);
-                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -18), new Vector2(300, 36));
+                string label = name, tag = null;
+                int split = name.LastIndexOf(" · ", StringComparison.Ordinal);
+                if (split > 0 && name.Substring(split).Contains("$")) { label = name.Substring(0, split).Trim(); tag = name.Substring(split + 3).Trim(); }
+                else tag = Price(sub);
+                if (ok && (tag != null || sub.Contains("%"))) confirm = true;
                 bool love = sub.EndsWith("loves it");
-                var s = Ui.Label("Sub", tile.transform, sub, 18, love ? Pink : Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(s.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -60), new Vector2(300, 50));
-                var btn = tile.gameObject.AddComponent<Button>();
-                btn.onClick.AddListener(() => { if (!ok) { Sfx("ui_error_004", 0.4f); return; } Sfx("ui_select_003", 0.5f); Hud.CloseModal(); pick(); });
+                list.Add(new RadialDial.Item { Label = label, Sub = sub, Tag = tag, Enabled = ok, Pick = pick, Tint = love ? Pink : (Color?)null, Icon = ActIcons.Name(name) ?? ActIcons.Name(sub) ?? ActIcons.Name(title) });
             }
+            Hud.OpenDial(note == null ? head : head + "\n" + note, list, new RadialDial.Options { Confirm = confirm, Icon = ActIcons.Name(title) });
+        }
+
+        /// The first "$1,200" in a line, or null.
+        static string Price(string text)
+        {
+            int at = text.IndexOf('$');
+            if (at < 0) return null;
+            int end = at + 1;
+            while (end < text.Length && (char.IsDigit(text[end]) || text[end] == ',' || text[end] == '.' || text[end] == 'k' || text[end] == 'M')) end++;
+            string p = text.Substring(at, end - at).TrimEnd('.', ',');
+            return p.Length > 1 ? p : null;
         }
 
         // ---------- Screenshot tour ----------

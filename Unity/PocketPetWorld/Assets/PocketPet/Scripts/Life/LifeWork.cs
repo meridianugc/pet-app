@@ -177,20 +177,17 @@ namespace PocketPet
         {
             if (decisionSpeed < 0) decisionSpeed = Speed;
             SetSpeed(0);
-            var card = Hud.OpenModal(c.Title, new Vector2(1000, 150 + 80 + c.Options.Length * 92), out var body, false);
-            card.parent.GetComponent<Button>()?.onClick.RemoveAllListeners();
-            foreach (var btn in card.GetComponentsInChildren<Button>()) if (btn.transform != card) btn.gameObject.SetActive(false);
-            var text = Ui.Label("Text", body, c.Text, 27, Hud.Ink, false, TextAnchor.UpperLeft);
-            Ui.Place(text.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(930, 76));
             var order = new List<int>();
             for (int i = 0; i < c.Options.Length; i++) order.Add(i);
             if (shuffle) for (int i = order.Count - 1; i > 0; i--) { int j = UnityEngine.Random.Range(0, i + 1); (order[i], order[j]) = (order[j], order[i]); }
+            var items = new List<RadialDial.Item>();
+            string[] plain = { "speech-balloon", "thinking-face", "light-bulb", "eyes" };
             for (int k = 0; k < order.Count; k++)
             {
                 var (option, score) = c.Options[order[k]];
-                var b = Hud.Pill(body, option, new Color(0.92f, 0.94f, 0.98f, 1), Hud.Ink, 25, () => { Hud.CloseModal(); ResumeAfterDecision(); done(score); });
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -92 - k * 90), new Vector2(930, 76));
+                items.Add(new RadialDial.Item { Label = option, Icon = ActIcons.Name(option) ?? plain[k % plain.Length], Pick = () => { ResumeAfterDecision(); done(score); } });
             }
+            Hud.OpenDial(c.Title, items, new RadialDial.Options { Text = c.Text, MustPick = true });
         }
 
         // ---------- Getting to work ----------
