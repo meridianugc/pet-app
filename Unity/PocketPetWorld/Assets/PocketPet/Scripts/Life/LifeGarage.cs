@@ -43,7 +43,7 @@ namespace PocketPet
             if (Save.garage >= 2 && p != null && p.Acts.Count == 0)
             {
                 p.Add(new Act { Name = "Go down to the vault", Minutes = 1, Line = "Going down.", OnDone = l => l.StartCoroutine(l.WalkDown()) });
-                p.Add(new Act { Name = "Bring the car up", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => s.carBelow ? (liftBusy ? "The elevator is moving" : null) : "Your car isn't down there", OnDone = l => l.StartCoroutine(l.LiftUp(false)) });
+                p.Add(new Act { Name = "Bring a car up", Minutes = 0, Blocked = s => liftBusy ? "The elevator is moving" : !s.carBelow && s.fleet.Count == 0 ? "No cars down there" : null, OnDone = l => l.OpenCarPicker(true) });
                 p.Add(new Act { Name = "Send the car down", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => s.carBelow ? "It's already in the vault" : !CarInGarage ? "Park your car in the garage first" : liftBusy ? "The elevator is moving" : null, OnDone = l => l.StartCoroutine(l.LiftDown(false)) });
             }
         }
@@ -310,7 +310,7 @@ namespace PocketPet
             garageDoorThing.Add(new Act { Name = "Open the garage door", Minutes = 0, Blocked = s => garageHeldOpen ? "It's already open" : null, OnDone = l => { l.garageHeldOpen = true; Sfx("ui_open_002", 0.4f); } });
             garageDoorThing.Add(new Act { Name = "Close the garage door", Minutes = 0, Blocked = s => !garageHeldOpen ? "It's already closed" : null, OnDone = l => { l.garageHeldOpen = false; } });
             garageDoorThing.Add(new Act { Name = "Go down to the vault", Minutes = 0, Blocked = s => s.garage < 2 ? "Build the underground vault first (Upgrades)" : liftBusy ? "The elevator is moving" : null, OnDone = l => { l.garageHeldOpen = true; l.StartCoroutine(l.WalkDown()); } });
-            garageDoorThing.Add(new Act { Name = "Bring the car up", Minutes = 0, Blocked = s => !s.carBelow ? "Your car isn't down in the vault" : liftBusy ? "The elevator is moving" : null, OnDone = l => l.StartCoroutine(l.LiftUp(false)) });
+            garageDoorThing.Add(new Act { Name = "Bring a car up", Minutes = 0, Blocked = s => s.garage < 2 ? "Build the underground vault first (Upgrades)" : liftBusy ? "The elevator is moving" : !s.carBelow && s.fleet.Count == 0 ? "No cars down in the vault" : null, OnDone = l => l.OpenCarPicker(true) });
         }
 
         IEnumerator WalkDown()
