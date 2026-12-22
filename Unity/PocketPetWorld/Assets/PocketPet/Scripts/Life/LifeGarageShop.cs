@@ -175,7 +175,7 @@ namespace PocketPet
             if (shopKept == null || MyCar == null) return;
             var now = PackCurrent();
             bool same = now.paint == shopKept.paint && now.glow == shopKept.glow && now.rim == shopKept.rim && now.caliper == shopKept.caliper
-                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit);
+                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit) && SameInts(now.parts, shopKept.parts) && now.nitrous == shopKept.nitrous;
             if (same) return;
             Unpack(shopKept);
             ShopApplyLook();
@@ -445,6 +445,7 @@ namespace PocketPet
             {
                 Name = p == 6 ? "ECU tune" : part.name, Art = PerfArt[p], View = view,
                 Current = () => PerfLevel(p),
+                Preview = i => { EnsurePerf(); Save.carParts[p] = i; },   // swipe to see the turbos, blower, tips or bottles on the car
                 Cards = () =>
                 {
                     var l = new List<PartCarousel.Card>();
@@ -534,6 +535,7 @@ namespace PocketPet
             {
                 Name = "Nitrous", Art = "nitrous", View = ShopView.Rear,
                 Current = () => Mathf.Clamp(Save.nitrous, 0, 2),
+                Preview = i => Save.nitrous = i,
                 Cards = () =>
                 {
                     var l = new List<PartCarousel.Card>();

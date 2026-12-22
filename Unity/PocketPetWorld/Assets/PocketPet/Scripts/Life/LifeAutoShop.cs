@@ -374,6 +374,20 @@ namespace PocketPet
             }
             Hud.CloseModal();
             yield return snap("350-shop-closed", 1.2f);
+            // Every part shows on the car: twin turbos + blower through the hood, quad tips, big brakes, bottles.
+            EnsurePerf();
+            Save.carParts[0] = 2; Save.carParts[1] = 3; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2; Save.carParts[11] = 1; Save.nitrous = 2;
+            MyCar.Spec = MySpec(); ApplyMods(MyCar);
+            var at = MyCar.transform.position;
+            Cam(at + new Vector3(1.2f, 0.9f, 0), 270, 38, 4.2f);
+            yield return snap("352-visible-twin-turbo-blower", 1.5f);
+            Cam(at + new Vector3(-1.8f, 0.5f, 0), 90 + 20, 14, 4.2f);
+            yield return snap("353-visible-exhaust-rear", 1.0f);
+            // Driving screen with NOS showing: nothing overlaps.
+            Dash.ShowNitro(true);
+            Rig.Mode = CameraRig.View.Chase; Rig.FollowTarget = null; Rig.Walker = MyCar.transform; Rig.Yaw = 0; Rig.LookPitch = 14; Rig.Snap();
+            Dash.Show(true);
+            yield return snap("354-drive-hud-nos", 1.5f);
             ExitCar();
         }
     }
