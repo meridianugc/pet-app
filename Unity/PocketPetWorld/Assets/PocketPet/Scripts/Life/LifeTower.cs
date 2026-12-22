@@ -76,7 +76,7 @@ namespace PocketPet
             t.Id = "shop_" + id; t.Title = s.name;
             t.Stand = Town.ShopStand(id); t.Face = 0;
             var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, 0.2f); box.size = new Vector3(2.2f, 2.6f, 1.0f);
-            t.Add(new Act { Name = "Buy " + s.name + " · $" + s.price.ToString("N0"), Minutes = 2, Line = "Who do I talk to about buying this place?", Blocked = sv => sv.realty.biz.Contains(id) ? "It's already yours" : !CanBuy(sv, s.price) ? "You need $" + s.price.ToString("N0") : null, OnDone = l => l.BuyShop(id) });
+            t.Add(new Act { Name = "Buy " + s.name + " · $" + s.price.ToString("N0"), Minutes = 2, Line = "Who do I talk to about buying this place?", Blocked = sv => sv.realty.biz.Contains(id) ? "It's already yours" : !CanBuy(sv, s.price) ? ShortBy(sv, s.price) : null, OnDone = l => l.BuyShop(id) });
             t.Add(new Act
             {
                 Name = "Check on the business", Minutes = 15, Move = "Clipboard", Trains = Skill.Business, Xp = 20, Line = "How are we doing today?",
@@ -1004,7 +1004,7 @@ namespace PocketPet
                         t.Add(new Act
                         {
                             Name = "Turn into a " + UnitKinds[k].ToLower() + " · $" + UnitKindCost[k].ToString("N0"), Minutes = 20, Move = kind == 2 ? "Repair" : "Box",
-                            Blocked = sv => !sv.dealOn ? "That's the after-dark life" : !CanBuy(sv, UnitKindCost[kind]) ? "You need $" + UnitKindCost[kind].ToString("N0") : null,
+                            Blocked = sv => !sv.dealOn ? "That's the after-dark life" : !CanBuy(sv, UnitKindCost[kind]) ? ShortBy(sv, UnitKindCost[kind]) : null,
                             OnDone = l => l.ConvertUnit(f, s, kind),
                         });
                     }

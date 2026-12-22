@@ -48,6 +48,16 @@ namespace PocketPet
         public const float DirtyPremium = 1.25f;
         public bool CanBuy(LifeSave s, int price) => s.money + (s.dealOn ? Mathf.FloorToInt(s.dirty / DirtyPremium) : 0) >= price;
 
+        /// Why you can't afford something yet, with what you're short. Dirty cash only counts at
+        /// 80 cents on the dollar (the seller's 25% on top), so say that when it's in play.
+        public string ShortBy(LifeSave s, int price)
+        {
+            int dirtyBuys = s.dealOn ? Mathf.FloorToInt(s.dirty / DirtyPremium) : 0;
+            int shortBy = Mathf.Max(1, price - s.money - dirtyBuys);
+            if (dirtyBuys <= 0) return "Needs $" + price.ToString("N0") + " · short $" + shortBy.ToString("N0");
+            return "Short $" + shortBy.ToString("N0") + " · dirty cash pays 25% extra, so your $" + s.dirty.ToString("N0") + " dirty covers $" + dirtyBuys.ToString("N0");
+        }
+
         void PayBusiness(int price, string what)
         {
             int dirtyCover = Save.dealOn ? Mathf.Min(price, Mathf.FloorToInt(Save.dirty / DirtyPremium)) : 0;
