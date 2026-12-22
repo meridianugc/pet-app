@@ -1,27 +1,22 @@
 action: True Race place Silver Bay Circuit
-lap s 2982 off 0.0 mph 123 wear 0.00 dmg 0.00 fps 13
-lap s 13 off 0.0 mph 158 wear 0.01 dmg 0.00 fps 7
-lap s 291 off 1.7 mph 100 wear 0.03 dmg 0.00 fps 31
-lap s 410 off -5.1 mph 116 wear 0.04 dmg 0.00 fps 10
-lap s 497 off 3.8 mph 49 wear 0.05 dmg 0.00 fps 11
-lap s 581 off -3.9 mph 64 wear 0.05 dmg 0.00 fps 12
-lap s 687 off 2.9 mph 107 wear 0.06 dmg 0.00 fps 15
-lap s 904 off 4.0 mph 98 wear 0.08 dmg 0.00 fps 12
-lap s 1119 off 2.8 mph 79 wear 0.10 dmg 0.00 fps 21
-lap s 1345 off 2.0 mph 77 wear 0.11 dmg 0.00 fps 13
-lap s 1466 off -1.0 mph 114 wear 0.12 dmg 0.00 fps 21
-lap s 1692 off -4.5 mph 73 wear 0.14 dmg 0.00 fps 12
-lap s 1770 off -4.4 mph 71 wear 0.14 dmg 0.00 fps 7
-lap s 1893 off 1.5 mph 121 wear 0.15 dmg 0.00 fps 14
-lap s 2079 off 0.4 mph 105 wear 0.16 dmg 0.00 fps 11
-lap s 2181 off -4.5 mph 111 wear 0.17 dmg 0.00 fps 9
-lap s 2312 off -0.5 mph 90 wear 0.18 dmg 0.00 fps 25
-lap s 2480 off -1.2 mph 99 wear 0.19 dmg 0.00 fps 10
-lap s 2591 off 4.3 mph 107 wear 0.20 dmg 0.00 fps 13
-lap s 2733 off 4.6 mph 122 wear 0.21 dmg 0.00 fps 10
-lap s 2850 off -3.1 mph 131 wear 0.22 dmg 0.00 fps 7
-lap s 2942 off 1.6 mph 74 wear 0.23 dmg 0.00 fps 10
-licence True last 68.29255 phase Done
-race lap 0 P5 last -1.00 wear 0.02 dmg 0.09 fps 37
-race lap 1 P10 last 84.64 wear 0.00 dmg 0.00 fps 21
-race lap 2 P10 last 76.13 wear 0.23 dmg 0.00 fps 30
+lap s 2982 off 0.0 mph 123 wear 0.00 dmg 0.00 fps 15
+lap s 119 off 0.2 mph 166 wear 0.02 dmg 0.00 fps 32
+lap s 376 off -2.1 mph 89 wear 0.04 dmg 0.00 fps 26
+lap s 515 off 1.5 mph 68 wear 0.05 dmg 0.00 fps 11
+lap s 602 off -5.2 mph 39 wear 0.06 dmg 0.00 fps 17
+lap s 757 off -4.2 mph 128 wear 0.07 dmg 0.00 fps 24
+licence False last -1 phase Lap
+race lap 0 P4 last -1.00 wear 0.02 dmg 0.00 fps 31
+race lap 1 P10 last 86.48 wear 0.00 dmg 0.00 fps 30
+finish P1 pay 250000 money 420000 stops 1 best 76.26
+  JAM done 162.7 +0 best 76.3 stops 1
+  CRU done 137.9 +30 best 67.4 stops 0
+  VAE done 143.3 +30 best 69.9 stops 0
+  NAI done 144.1 +30 best 69.8 stops 0
+  MRI done 145.4 +30 best 69.6 stops 0
+  HOL done 146.3 +30 best 70.4 stops 0
+  ASH done 147.6 +30 best 71.2 stops 0
+  LIN done 148.7 +30 best 71.7 stops 0
+  DUV done 150.3 +30 best 71.9 stops 0
+  OKO done 152.4 +30 best 73.4 stops 0
+after: Off mode Chase fps 43
