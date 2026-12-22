@@ -200,6 +200,13 @@ namespace PocketPet
         public bool kingpinMode, compartment;
         public List<BulkOrder> bulk = new List<BulkOrder>();
         public int bulkDay = -1, bulkDone, bulkLost, bulkTotal, bulkSeq;
+        // Dealer market (LifeMarket.cs): events, stash quality in stars, your brand, regulars + VIPs.
+        public List<MktEvent> mktEvents = new List<MktEvent>();
+        public float[] quality = new float[9];
+        public string brandName = "";
+        public int brandColor;
+        public float brandRep;
+        public List<Client> clients = new List<Client>();
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -242,6 +249,9 @@ namespace PocketPet
                         if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
                         if (s.bulk == null) s.bulk = new List<BulkOrder>();
+                        if (s.mktEvents == null) s.mktEvents = new List<MktEvent>();
+                        if (s.clients == null) s.clients = new List<Client>();
+                        if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
