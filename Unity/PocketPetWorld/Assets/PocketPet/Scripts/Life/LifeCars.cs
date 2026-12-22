@@ -10,7 +10,7 @@ namespace PocketPet
     /// at Row Motors that paints, lights up and tunes your car.
     public partial class Life
     {
-        static readonly Vector3 BayAt = new Vector3(121.2f, 0, -25.2f);
+        static readonly Vector3 BayAt = new Vector3(121.5f, 0, -25.3f);
         static readonly (string name, string hex)[] Paints =
         {
             ("Cherry red", "#E0453A"), ("Ocean blue", "#3F7FE0"), ("Mint", "#5FD3A6"), ("Sunflower", "#F4C542"),
@@ -276,39 +276,112 @@ namespace PocketPet
 
         // ---------- The service bay ----------
 
+        // The service garage: an enclosed shop with a roll-up door facing Auto Row. Drive up and the
+        // door rolls up; pull in and stop, and the Customize menu opens for the car you're in.
+        Transform bayDoor;
+        float bayDoorOpen;
+        bool bayPopped, bayFromOutside;   // the menu pops only after you drive in from outside
+        static readonly Rect BayInside = new Rect(118.2f, -28.4f, 6.6f, 6.2f);   // world x/z inside the walls
+        static readonly Vector3 BayDoorAt = new Vector3(117.9f, 0, -25.3f);
+
         void BuildBay()
         {
             var g = new GameObject("Row Motors Service").transform;
             g.SetParent(Town.transform, false);
             g.position = BayAt;
+            var wall = Shapes.Mat(Shapes.Hex("#E8EBF0"), 0.35f);
             var steel = Shapes.Mat(Shapes.Hex("#3B4A63"), 0.5f);
             var roof = Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.45f);
-            Look.Ground(g, new Rect(-3f, -3.4f, 6f, 6.8f), 0.025f, Shapes.Mat(Shapes.Hex("#565C68"), 0.3f), "Bay floor");
-            foreach (var x in new[] { -2.8f, 2.8f })
-                foreach (var z in new[] { -3.2f, 3.2f })
-                    Shapes.Box(g, new Vector3(x, 1.9f, z), new Vector3(0.16f, 3.8f, 0.16f), steel, "Post");
-            Shapes.RoundedBox(g, new Vector3(0, 3.85f, 0), new Vector3(6.3f, 0.22f, 7.0f), roof, "Roof", false, 0.05f);
-            for (int i = 0; i < 7; i++) Shapes.Box(g, new Vector3(-2.7f + i * 0.9f, 0.04f, -3.1f), new Vector3(0.45f, 0.012f, 0.18f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#F2C14E" : "#1E1F26"), 0.3f), "Stripe");
-            // Tool cabinet and a tire stack.
+            var dark = Shapes.Mat(Shapes.Hex("#1E1F26"), 0.3f);
+            Look.Ground(g, new Rect(-3.6f, -3.5f, 7.2f, 7.0f), 0.025f, Shapes.Mat(Shapes.Hex("#5E6470"), 0.55f), "Bay floor");
+            // Walls: back (east), both sides, and the front around the door opening.
+            Shapes.Box(g, new Vector3(3.6f, 1.8f, 0), new Vector3(0.2f, 3.6f, 7.2f), wall, "Back wall");
+            foreach (var z in new[] { -3.5f, 3.5f }) Shapes.Box(g, new Vector3(0, 1.8f, z), new Vector3(7.4f, 3.6f, 0.2f), wall, "Side wall");
+            foreach (var z in new[] { -3.05f, 3.05f }) Shapes.Box(g, new Vector3(-3.6f, 1.8f, z), new Vector3(0.24f, 3.6f, 0.9f), steel, "Door post");
+            Shapes.Box(g, new Vector3(-3.6f, 3.3f, 0), new Vector3(0.24f, 0.6f, 5.2f), steel, "Door header");
+            Shapes.RoundedBox(g, new Vector3(0, 3.7f, 0), new Vector3(7.8f, 0.22f, 7.6f), roof, "Roof", false, 0.05f);
+            Shapes.Box(g, new Vector3(-3.78f, 3.18f, 0), new Vector3(0.32f, 0.36f, 5.3f), dark, "Door drum");
+            // The roll-up door: slats on a panel that shrinks up into the drum.
+            var door = new GameObject("Bay door").transform;
+            door.SetParent(g, false);
+            door.localPosition = new Vector3(-3.6f, 3.0f, 0);
+            var panel = new GameObject("Panel").transform;
+            panel.SetParent(door, false);
+            panel.localPosition = new Vector3(0, -1.5f, 0);
+            Shapes.Box(panel, Vector3.zero, new Vector3(0.08f, 3.0f, 5.2f), Shapes.Mat(Shapes.Hex("#C9CED6"), 0.6f), "Door");
+            for (int i = 0; i < 10; i++) Shapes.Box(panel, new Vector3(-0.05f, -1.35f + i * 0.3f, 0), new Vector3(0.03f, 0.04f, 5.15f), Shapes.Mat(Shapes.Hex("#8E95A1"), 0.5f), "Slat");
+            Shapes.Box(panel, new Vector3(-0.07f, -1.2f, 0), new Vector3(0.04f, 0.08f, 0.6f), dark, "Handle");
+            bayDoor = door;
+            // Inside: light strips, a lift, the tool cabinet and a tire stack.
+            foreach (var z in new[] { -1.6f, 1.6f }) Shapes.Box(g, new Vector3(0, 3.55f, z), new Vector3(5.6f, 0.05f, 0.25f), Shapes.Glow(Shapes.Hex("#EAF3FF")), "Light");
+            var lamp = new GameObject("Bay light").AddComponent<Light>();
+            lamp.transform.SetParent(g, false); lamp.transform.localPosition = new Vector3(0, 3.2f, 0);
+            lamp.type = LightType.Point; lamp.range = 9f; lamp.intensity = 1.6f; lamp.color = new Color(0.92f, 0.96f, 1f);
+            foreach (var z in new[] { -1.25f, 1.25f }) Shapes.Box(g, new Vector3(0.2f, 0.05f, z), new Vector3(3.6f, 0.06f, 0.5f), Shapes.Mat(Shapes.Hex("#F2C14E"), 0.4f), "Lift arm");
+            for (int i = 0; i < 7; i++) Shapes.Box(g, new Vector3(-3.3f, 0.04f, -2.6f + i * 0.87f), new Vector3(0.18f, 0.012f, 0.45f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#F2C14E" : "#1E1F26"), 0.3f), "Stripe");
             var cab = new GameObject("Service desk").transform;
             cab.SetParent(g, false);
-            cab.position = BayAt + new Vector3(-3.7f, 0, 1.2f);
+            cab.position = BayAt + new Vector3(2.75f, 0, 2.85f);
+            cab.rotation = Quaternion.Euler(0, 90, 0);
             Shapes.RoundedBox(cab, new Vector3(0, 0.55f, 0), new Vector3(0.7f, 1.1f, 1.4f), Shapes.Mat(Shapes.Hex("#D9443A"), 0.5f), "Cabinet", false, 0.04f);
             for (int i = 0; i < 4; i++) Shapes.Box(cab, new Vector3(0.36f, 0.25f + i * 0.24f, 0), new Vector3(0.02f, 0.03f, 1.0f), Shapes.Mat(Shapes.Hex("#C8CDD6"), 0.8f), "Handle");
-            for (int i = 0; i < 3; i++) Shapes.Cylinder(g, new Vector3(-3.6f, 0.14f + i * 0.26f, -2.0f), new Vector3(0.7f, 0.12f, 0.7f), Shapes.Mat(Shapes.Hex("#1E1F26"), 0.2f), "Tire");
-            Town.Sign(BayAt + new Vector3(0, 4.35f, -3.5f), 180, "Row Motors Service", "#2D6CDF", 4.4f, 0.7f, g);
-            Town.Solids.Add(new Rect(cab.position.x - 0.4f, cab.position.z - 0.75f, 0.8f, 1.5f));
+            for (int i = 0; i < 3; i++) Shapes.Cylinder(g, new Vector3(3.0f, 0.14f + i * 0.26f, -2.9f), new Vector3(0.7f, 0.12f, 0.7f), dark, "Tire");
+            Town.Sign(BayAt + new Vector3(-3.85f, 4.25f, 0), 270, "Row Motors Service", "#2D6CDF", 4.4f, 0.7f, g);
+            // Walls you bump into on foot and in a car (the door is open whenever a car is close).
+            var walls = new[]
+            {
+                new Rect(BayAt.x + 3.5f, BayAt.z - 3.6f, 0.3f, 7.2f),
+                new Rect(BayAt.x - 3.7f, BayAt.z - 3.65f, 7.4f, 0.3f),
+                new Rect(BayAt.x - 3.7f, BayAt.z + 3.35f, 7.4f, 0.3f),
+                new Rect(BayAt.x - 3.75f, BayAt.z - 3.55f, 0.3f, 0.95f),
+                new Rect(BayAt.x - 3.75f, BayAt.z + 2.6f, 0.3f, 0.95f),
+            };
+            foreach (var r in walls) { Town.Solids.Add(r); Car.Solids.Add(r); }
             var box = cab.gameObject.AddComponent<BoxCollider>();
             box.center = new Vector3(0, 0.6f, 0); box.size = new Vector3(1.0f, 1.3f, 1.6f);
             bayThing = cab.gameObject.AddComponent<Thing>();
             bayThing.Id = "bay";
             bayThing.Title = "Row Motors Service & Performance";
-            bayThing.Stand = cab.position + new Vector3(0.95f, 0, 0); bayThing.Face = 270;
+            bayThing.Stand = cab.position + new Vector3(0, 0, -0.95f); bayThing.Face = 0;
             bayThing.Add(new Act { Name = "Customize your car", Minutes = 0, Anim = "idle", Line = "What can you do for my ride?", OnDone = l => l.OpenBay() });
             bayThing.Add(new Act { Name = "Learn from the mechanics", Minutes = 60, Anim = "punch", Trains = Skill.Mechanic, Xp = 40, Also = new[] { (Need.Hygiene, -8f), (Need.Fun, 6f) }, Line = "Show me how that works?" });
         }
 
-        bool CarAtBay => MyCar != null && !InCar && (MyCar.transform.position - BayAt).magnitude < 16;
+        bool CarInBay => MyCar != null && BayInside.Contains(new Vector2(MyCar.transform.position.x, MyCar.transform.position.z));
+
+        /// Rolls the door up as you come near (on foot or driving), and pops the Customize menu
+        /// when you pull in and stop.
+        void BayTick()
+        {
+            if (bayDoor == null) return;
+            bool carNear = InCar && MyCar != null && ((MyCar.transform.position - BayDoorAt).magnitude < 13 || CarInBay);
+            bool footNear = !InCar && You != null && ((You.transform.position - BayDoorAt).magnitude < 4.5f
+                || BayInside.Contains(new Vector2(You.transform.position.x, You.transform.position.z)));
+            bool want = carNear || footNear || testing;
+            float before = bayDoorOpen;
+            bayDoorOpen = Mathf.MoveTowards(bayDoorOpen, want ? 1 : 0, Time.unscaledDeltaTime / (want ? 1.3f : 1.8f));
+            if (before != bayDoorOpen)
+            {
+                if ((before == 0 || before == 1) && Time.timeSinceLevelLoad > 2 && (carNear || footNear)) Sfx("ui_open_002", 0.3f);
+                float k = 1 - 0.94f * Mathf.SmoothStep(0, 1, bayDoorOpen);
+                bayDoor.localScale = new Vector3(1, k, 1);   // the panel hangs from the drum, so it rolls up into it
+            }
+            // Pulled in and stopped: open Customize for this car, once per visit.
+            if (InCar && !CarInBay) bayFromOutside = true;
+            if (InCar && CarInBay && !testing)
+            {
+                if (!bayPopped && bayFromOutside && Mathf.Abs(MyCar.Speed) < 1.2f && bayDoorOpen > 0.9f)
+                {
+                    bayPopped = true; bayFromOutside = false;
+                    MyCar.Stop();
+                    Toast("Welcome to Row Motors Service! What are we doing to the " + MyCar.Spec.Name + " today?");
+                    OpenBay();
+                }
+            }
+            else if (!CarInBay) bayPopped = false;
+        }
+
+        bool CarAtBay => MyCar != null && (InCar ? CarInBay : (MyCar.transform.position - BayAt).magnitude < 16);
         int Shop(int cost) => Mathf.RoundToInt(cost * (1 - Skills.Level(Save.skills[(int)Skill.Mechanic]) * 0.04f) / 10f) * 10;
 
         void OpenBay()

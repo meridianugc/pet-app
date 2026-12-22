@@ -177,7 +177,7 @@ namespace PocketPet
             MapTick();
             CombatTick();
             MovesTick();
-            WillowTick(); GarageTick(); CottageTick(); HideoutTick(); SuperTick(); HatchTick();
+            WillowTick(); GarageTick(); BayTick(); CottageTick(); HideoutTick(); SuperTick(); HatchTick();
             ShowerTick();
             ClubTick();
             DunesTick();
@@ -709,7 +709,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "";
+        static readonly string OnlyShots = "bay";
 
         IEnumerator Shots()
         {
@@ -771,6 +771,7 @@ namespace PocketPet
             if (OnlyShots == "hideout") { yield return SecretShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "overpass") { yield return OverpassShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "downtown") { yield return DowntownShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "bay") { yield return BayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "tuner") { yield return TunerShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "kit") { yield return KitShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "network") { yield return NetworkShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

@@ -630,7 +630,7 @@ namespace PocketPet
             // A second row out front for the sports cars, trucks and the side-by-side.
             for (int i = 0; i < 6; i++)
             {
-                float z = -55.5f + i * 5.6f;
+                float z = -55.5f + i * 4.8f;   // tighter, so the last one clears the service garage's wall
                 var spot = new GameObject("Stall " + (6 + i)).transform;
                 spot.SetParent(g, false);
                 spot.position = V(121.4f, 0, z);

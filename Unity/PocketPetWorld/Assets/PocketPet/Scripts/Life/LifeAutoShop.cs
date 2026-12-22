@@ -312,5 +312,52 @@ namespace PocketPet
             }
             Tiles("Window tint", items, 2);
         }
+
+        // ---------- Screenshot tour: the service garage door and the drive-in menu ----------
+
+        System.Collections.IEnumerator BayShots(Func<string, float, System.Collections.IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.minute = 13 * 60;
+            Save.money = 120000;
+            SaveCar();
+            UnblockCar();
+            int idx = Array.FindIndex(Car.Lineup, m => m.Kit == "bl-mustang");
+            if (idx >= 0) Save.car = idx;
+            Save.carClaimed = true;
+            Save.carPaint = ""; Save.carGlow = ""; Save.carRim = 4; Save.carCaliper = 3; Save.carTint = 2;
+            Save.kit = new int[KitParts.Length];
+            RebuildCar();
+            EnterCar();
+            // Coming down Auto Row toward the shop: door shut while you're far off.
+            MyCar.transform.SetPositionAndRotation(new Vector3(102f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
+            MyCar.Stop();
+            Cam(BayDoorAt + new Vector3(-3f, 1.4f, 0), 70, 12, 13f);
+            yield return snap("340-bay-door-shut", 2.5f);
+            // Pulling up: it rolls up.
+            MyCar.transform.SetPositionAndRotation(new Vector3(111.5f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
+            MyCar.Stop();
+            Cam(BayDoorAt + new Vector3(-3f, 1.4f, 0), 70, 12, 13f);
+            yield return snap("341-bay-door-rolling", 0.7f);
+            yield return snap("342-bay-door-up", 2.2f);
+            // Drive in and stop: Customize pops up for this car.
+            bayFromOutside = true; bayPopped = false;
+            MyCar.transform.SetPositionAndRotation(new Vector3(121.3f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
+            MyCar.Stop();
+            Cam(BayAt + new Vector3(0, 1f, 0), 60, 14, 9f);
+            yield return snap("343-bay-drive-in-menu", 1.8f);
+            Hud.CloseModal();
+            Cam(BayAt + new Vector3(0, 0.8f, 0), 90, 10, 8f);
+            yield return snap("344-bay-inside", 1.2f);
+            OpenStyle();
+            yield return snap("345-bay-style", 1.0f);
+            OpenPerf();
+            yield return snap("346-bay-perf-brands", 1.0f);
+            Hud.CloseModal();
+            ExitCar();
+        }
     }
 }
