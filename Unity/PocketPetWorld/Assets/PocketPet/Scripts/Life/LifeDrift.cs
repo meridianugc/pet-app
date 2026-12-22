@@ -18,7 +18,7 @@ namespace PocketPet
             public Car Ride; public Avatar Who; public Car.Model Spec;
         }
 
-        // A clean run in a stock Mustang tops out around 80; a 370Z driven well makes 90.
+        // Best possible with your rival right on the door: stock Mustang 84, 370Z 89, built 370Z 91. A built Mustang just spins.
         static readonly Slider[] sliders =
         {
             new Slider { Name = "COUSIN DALE", Tint = "#12B5A6", Paint = "#7A8C5A", Car = 8, Stake = 300, Score = 44, Pace = 0.82f, Body = "Casual_Bald", Skin = 2, Hair = 0, Top = 4, Bottom = 2 },
@@ -26,7 +26,7 @@ namespace PocketPet
             new Slider { Name = "TOFU TONY", Tint = "#F2C14E", Paint = "#F4F3EF", Car = 7, Stake = 2000, Score = 64, Pace = 0.92f, Body = "Casual2_Male", Skin = 3, Hair = 2, Top = 1, Bottom = 0 },
             new Slider { Name = "SIDEWAYS SAL", Tint = "#E5484D", Paint = "#D9443A", Car = 6, Stake = 5000, Score = 73, Pace = 0.96f, Body = "Worker_Female", Skin = 4, Hair = 3, Top = 8, Bottom = 3 },
             new Slider { Name = "KAIDO KEN", Tint = "#2D6CDF", Paint = "#2A2F6B", Car = 12, Stake = 12000, Score = 81, Pace = 1f, Body = "Casual3_Male", Skin = 1, Hair = 1, Top = 2, Bottom = 4, Glow = "#5AB8FF" },
-            new Slider { Name = "SMOKE SHOW", Tint = "#C04CFF", Paint = "#17131F", Car = 15, Stake = 25000, Score = 89, Pace = 1.04f, Body = "Suit_Female", Skin = 3, Hair = 5, Top = 9, Bottom = 0, Glow = "#C04CFF" },
+            new Slider { Name = "SMOKE SHOW", Tint = "#C04CFF", Paint = "#17131F", Car = 15, Stake = 25000, Score = 87, Pace = 1.04f, Body = "Suit_Female", Skin = 3, Hair = 5, Top = 9, Bottom = 0, Glow = "#C04CFF" },
         };
         const int DriftCrown = 40000;
         const float SlideLine = 38, SlideFoeLead = 11;
@@ -399,8 +399,10 @@ namespace PocketPet
             if (slider == null) return;
             bool past = slideFoeAt > Town.DriftEnd + 25;
             float want = past ? 0 : planPace[(int)slideFoeAt] * slider.Pace;
-            float v0 = slideFoeV;
-            slideFoeV = Mathf.MoveTowards(slideFoeV, want, (want < slideFoeV ? 12 : 9.5f) * dt);
+            float v0 = slideFoeV, room = slideFoeAt - slideI, pull = 9.5f;
+            // They're leading: get on their door and they push harder, so only a real lunge ends in contact.
+            if (!past && room < 10) { want = Mathf.Max(want, MyCar.Speed + (10 - room) * 0.9f); pull = 18; }
+            slideFoeV = Mathf.MoveTowards(slideFoeV, want, (want < slideFoeV ? 12 : pull) * dt);
             slideFoeAt += slideFoeV * dt;
             float gap = (slider.Ride.transform.position - MyCar.transform.position).magnitude;
             PlaceSlider(slider, slideFoeAt, slideFoeV, slideFoeV < v0 - 0.01f, Mathf.Clamp01(1.1f - gap / 60) * 0.6f);
@@ -440,7 +442,7 @@ namespace PocketPet
                     judged++;
                     if (sliding)
                     {
-                        sumAngle += Mathf.Clamp01((c.Slip * turn - 10) / 38);
+                        sumAngle += Mathf.Clamp01((c.Slip * turn - 12) / 46);
                         sumSpeed += Mathf.Clamp01((c.Speed - 8) / 12);
                     }
                     if (slider != null) sumChase += sliding ? Mathf.Clamp01((18 - (slider.Ride.transform.position - c.transform.position).magnitude) / 11) : 0;
@@ -564,13 +566,13 @@ namespace PocketPet
                 Image Bar(Color color, float y)
                 {
                     var back = Ui.Panel("Bar", slideUi, new Color(0.05f, 0.06f, 0.1f, 0.6f), false, 4f); back.raycastTarget = false;
-                    Ui.Place(back.rectTransform, top, new Vector2(1, 1), new Vector2(-180, y), new Vector2(330, 24));
+                    Ui.Place(back.rectTransform, top, new Vector2(1, 1), new Vector2(-190, y), new Vector2(330, 24));
                     var fill = Ui.Panel("Fill", back.transform, color, false, 4f); fill.raycastTarget = false;
                     Ui.Place(fill.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(3, 0), new Vector2(18, 18));
                     return fill;
                 }
-                slideBarMine = Bar(Hud.Mint, -108); slideBarFoe = Bar(Shapes.Hex(slider.Tint), -142);
-                slideTheirs = Lit(slideUi, slider.Name, 24, Color.Lerp(Shapes.Hex(slider.Tint), Color.white, 0.4f), top, new Vector2(-345, -172), new Vector2(330, 32));
+                slideBarMine = Bar(Hud.Mint, -156); slideBarFoe = Bar(Shapes.Hex(slider.Tint), -190);
+                slideTheirs = Lit(slideUi, slider.Name, 24, Color.Lerp(Shapes.Hex(slider.Tint), Color.white, 0.4f), top, new Vector2(-355, -218), new Vector2(330, 32));
             }
             else slideBarMine = null;
             // The seven things the line judge wants: rounds are posts, bars are zones.
@@ -584,7 +586,7 @@ namespace PocketPet
                 slideMarks[i] = m;
             }
             slideBig = Lit(slideUi, "", 76, new Color(1, 1, 1, 0), top, new Vector2(0, -318), new Vector2(1200, 100)); slideBig.fontStyle = FontStyle.Italic;
-            slideHint = Lit(slideUi, "", 38, Color.white, top, new Vector2(0, -420), new Vector2(1100, 50));
+            slideHint = Lit(slideUi, "", 30, Color.white, top, new Vector2(-70, -420), new Vector2(900, 50));
             slideLamps = new Image[3];
             for (int i = 0; i < 3; i++)
             {
