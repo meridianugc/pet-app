@@ -157,6 +157,16 @@ namespace PocketPet
             yield return snap("668-business-about", 1.2f);
             string[] shot = { "669-ceo-overview", "670-ceo-staff", "671-ceo-prices", "672-ceo-supply", "673-ceo-rival", "674-ceo-growth" };
             for (int i = 0; i < shot.Length; i++) { OpenCeo("bolt", i); yield return snap(shot[i], 1.2f); }
+            // Scrolled down the staff list, a redraw has to stay where it was.
+            for (int i = 0; i < 8; i++) bolt.staff.Add(NewWorker(Ceo.Def("bolt"), new System.Random(40 + i), i % 3, 3, 9));
+            OpenCeo("bolt", 1);
+            yield return null;
+            scrolls["CeoStaff"].content.anchoredPosition = new Vector2(0, 260);
+            yield return snap("679-staff-scrolled", 2.5f);
+            float was = scrolls["CeoStaff"].content.anchoredPosition.y;
+            bolt.staff[6].wage += 10; Refresh();
+            yield return snap("680-staff-after-raise", 1.5f);
+            Debug.Log("PocketPet staff scroll before " + was + " after " + scrolls["CeoStaff"].content.anchoredPosition.y);
             OpenCottageUps();
             yield return snap("675-cottage", 1.2f);
             R.apts = true; if (R.units.Count == 0) SeedUnits();
