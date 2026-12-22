@@ -162,7 +162,7 @@ namespace PocketPet
         // ---------- The terminal ----------
 
         /// A long glass hall running north, with a curb down each side: Arrivals on the ground,
-        /// Departures one floor up on a walkway level with the deck. The roof reaches out over both.
+        /// Departures one floor up on a walkway level with the deck. White fabric peaks cover it all.
         void Terminal(Kit k)
         {
             float x0 = TermW, x1 = TermE, z0 = TermS, z1 = TermN, h = 17, mid = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = z1 - z0;
@@ -241,41 +241,51 @@ namespace PocketPet
                 k.Box(Steel, V(mid + dx, 1.4f, z0 - 0.42f), V(0.08f, 2.8f, 0.12f), 0, 0.5f);
             }
             Sign(V(mid, 4.3f, z0 - 0.6f), 180, "CHECK-IN  ·  ALL GATES", "#1C2A44", 9, 0.9f, AirRoot);
-            Jet.Letters(AirRoot, V(mid, 12.1f, z0 - 0.55f), 180, "MAPLE INTERNATIONAL", "#1C2A44", 60, 3.0f);
-            foreach (var x in new[] { x0 + 8, x0 + 20, x1 - 30 }) { k.Block(Stone("#9C8F7A"), V(x, 0, 604), V(5, 0.7f, 2.2f), 0, 0.5f); k.Dome(Shapes.Mat(Shapes.Hex("#5C8A4A"), 0.08f), V(x, 0.7f, 604), 1.1f, 0.8f, 10, 4); Solids.Add(new Rect(x - 2.5f, 602.9f, 5, 2.2f)); }
             k.Box(panel, V(mid, h / 2, z1), V(x1 - x0, h, 0.4f), 0, 0.5f);
 
-            // The roof: one long arc across the hall, reaching out over both Departures curbs.
-            const int n = 16;
-            float r0 = x0 - 17, r1 = x1 + 17, za = z0 - 7, zb = z1 + 3;
-            var under = Shapes.Mat(Shapes.Hex("#EDE8DE"), 0.2f);
-            var white = Shapes.Mat(Shapes.Hex("#F3F4F4"), 0.3f);
-            float Roof(float t) => h - 1.4f + Mathf.Sin(t * Mathf.PI) * 8.5f;
-            for (int i = 0; i < n; i++)
-            {
-                float t0 = i / (float)n, t1 = (i + 1) / (float)n;
-                float xa = Mathf.Lerp(r0, r1, t0), xb = Mathf.Lerp(r0, r1, t1), ya = Roof(t0), yb = Roof(t1);
-                k.Face(white, V(xa, ya + 0.5f, za), V(xa, ya + 0.5f, zb), V(xb, yb + 0.5f, zb), V(xb, yb + 0.5f, za), Vector2.one * 0.1f);
-                k.Face(under, V(xb, yb, za), V(xb, yb, zb), V(xa, ya, zb), V(xa, ya, za), Vector2.one * 0.1f);
-                k.Face(Steel, V(xa, ya, za), V(xa, ya + 0.5f, za), V(xb, yb + 0.5f, za), V(xb, yb, za), Vector2.one * 0.5f);
-                k.Face(Steel, V(xb, yb, zb), V(xb, yb + 0.5f, zb), V(xa, ya + 0.5f, zb), V(xa, ya, zb), Vector2.one * 0.5f);
-            }
+            // The roof: white fabric on two rows of nine masts, and a smaller tent over each Departures curb.
+            var over = Rect.MinMaxRect(x0 - 2.5f, z0 - 5, x1 + 2.5f, z1 + 3);
+            var masts = TentRoof.Rows(Rect.MinMaxRect(x0, z0, x1, z1), new[] { mid - 20f, mid + 20f }, 9, 36, 31);
+            const float low = 18.2f;
+            TentRoof.Cloth(AirRoot, "Tent roof", over, masts, low, 17, 1.9f, true, false);
+            TentRoof.Cloth(AirRoot, "Tent roof inside", over, masts, low - 0.12f, 17, 2.6f, false, true);
+            TentRoof.Tips(k, Steel, masts);
+            // At night the same cloth glows from the lights inside.
+            var glow = TentRoof.Cloth(AirRoot, "Tent roof lit", over, masts, low + 0.1f, 17, 1.9f, true, true);
+            LampGlows.Add(glow.GetComponent<Renderer>());
+            foreach (var x in new[] { over.xMin, over.xMax }) k.Tube(Steel, V(x, low, over.yMin), V(x, low, over.yMax), 0.16f, 8);
+            foreach (var z in new[] { over.yMin, over.yMax }) k.Tube(Steel, V(over.xMin, low, z), V(over.xMax, low, z), 0.16f, 8);
             foreach (int s in new[] { -1, 1 })
             {
-                k.Box(Steel, V(s < 0 ? r0 : r1, Roof(0) + 0.25f, (za + zb) / 2), V(0.25f, 0.7f, zb - za), 0, 0.5f);
-                for (float z = CurbS + 12; z < CurbN + 8; z += 28)       // slim props from the walkway up to the roof's edge
-                    k.Tube(Steel, V(300 + s * 51.5f, F2, z), V(300 + s * 53.5f, Roof(0.03f), z), 0.16f, 8);
-            }
-            // The gables above the glass, front and back.
-            foreach (var (z, front) in new[] { (z0, true), (z1, false) })
-                for (int i = 0; i < 12; i++)
+                float inner = 300 + s * 39f, outer = 300 + s * 55f;
+                var strip = Rect.MinMaxRect(Mathf.Min(inner, outer), CurbS - 3, Mathf.Max(inner, outer), CurbN + 11);
+                var small = TentRoof.Rows(strip, new[] { 300 + s * 47f }, 7, 18.2f, 17.4f);
+                TentRoof.Cloth(AirRoot, "Curb tent", strip, small, 13.2f, 8.5f, 1.3f, true, false);
+                TentRoof.Cloth(AirRoot, "Curb tent inside", strip, small, 13.1f, 8.5f, 1.6f, false, true);
+                TentRoof.Tips(k, Steel, small, 1.6f);
+                foreach (var m in small)
                 {
-                    float xa = Mathf.Lerp(x0, x1, i / 12f), xb = Mathf.Lerp(x0, x1, (i + 1) / 12f);
-                    float ya = Roof((xa - r0) / (r1 - r0)), yb = Roof((xb - r0) / (r1 - r0));
-                    if (front) k.Face(AirGlass, V(xa, h - 0.2f, z), V(xa, ya, z), V(xb, yb, z), V(xb, h - 0.2f, z), Vector2.one * 0.05f);
-                    else k.Face(panel, V(xb, h - 0.2f, z), V(xb, yb, z), V(xa, ya, z), V(xa, h - 0.2f, z), Vector2.one * 0.5f);
+                    // Each peak hangs from a mast at the edge of the walkway, tied back to the wall.
+                    k.Tube(Steel, V(300 + s * 51.5f, F2, m.z), V(300 + s * 51.5f, 14.2f, m.z), 0.17f, 8);
+                    k.Tube(Steel, V(300 + s * 51.5f, 12.8f, m.z), V(m.x, m.y - 0.8f, m.z), 0.1f, 6);
+                    k.Tube(Steel, V(300 + s * 38.3f, 13.4f, m.z), V(m.x, m.y - 0.8f, m.z), 0.08f, 6);
                 }
-            Roofs.Add((Rect.MinMaxRect(x0, z0, x1, z1), h + 7));
+                foreach (var x in new[] { inner, outer }) k.Tube(Steel, V(x, 13.2f, strip.yMin), V(x, 13.2f, strip.yMax), 0.1f, 6);
+            }
+            // Glass from the top of the walls up to the cloth, front, back and sides.
+            const int n = 38;
+            for (int i = 0; i < n; i++)
+            {
+                float xa = Mathf.Lerp(x0, x1, i / (float)n), xb = Mathf.Lerp(x0, x1, (i + 1) / (float)n);
+                float ya = TentRoof.Height(xa, z0, masts, low, 17), yb = TentRoof.Height(xb, z0, masts, low, 17);
+                k.Face(AirGlass, V(xa, h - 0.2f, z0), V(xa, ya, z0), V(xb, yb, z0), V(xb, h - 0.2f, z0), Vector2.one * 0.05f);
+                ya = TentRoof.Height(xa, z1, masts, low, 17); yb = TentRoof.Height(xb, z1, masts, low, 17);
+                k.Face(AirGlass, V(xb, h - 0.2f, z1), V(xb, yb, z1), V(xa, ya, z1), V(xa, h - 0.2f, z1), Vector2.one * 0.05f);
+            }
+            k.Box(AirGlass, V(x0, h + 0.6f, cz), V(0.2f, 1.4f, L), 0, 0.05f);
+            k.Box(AirGlass, V(x1, h + 0.6f, cz), V(0.2f, 1.4f, L), 0, 0.05f);
+            AirHotel(k);
+            Roofs.Add((Rect.MinMaxRect(x0, z0, x1, z1), 37));
             Solids.Add(Rect.MinMaxRect(x0 - 0.2f, z0 - 0.1f, x1 + 0.2f, z1 + 0.5f));
             Map.Add((Rect.MinMaxRect(x0, z0, x1, z1), Shapes.Hex("#E2E6EC"), 3));
         }
