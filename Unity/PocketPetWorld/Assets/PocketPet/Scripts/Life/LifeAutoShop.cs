@@ -261,7 +261,11 @@ namespace PocketPet
         {
             if (c == null) return;
             EnsurePerf();
-            c.EngineMods(PerfLevel(0), PerfLevel(1));
+            c.EngineMods(new EngineParts
+            {
+                Turbo = PerfLevel(0), Super = PerfLevel(1), Cam = PerfLevel(2), Intake = PerfLevel(3), Exhaust = PerfLevel(4),
+                ExhaustName = PerfProduct(4, PerfLevel(4)), Tips = Save.kit != null && Save.kit.Length > 5 ? Save.kit[5] : 0,
+            });
         }
 
         void OpenStyle()

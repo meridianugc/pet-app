@@ -23,6 +23,7 @@ namespace PocketPet
         float saveClock, thoughtClock = 12, dogNag = 40;
         long pizzaAt = -1;
         static AudioSource sfx;
+        static readonly Dictionary<string, AudioClip[]> takes = new Dictionary<string, AudioClip[]>();
         // Fast forward speeds up the clock and whatever you're doing, never your walking or driving
         // (a 6x world made people and cars zip around and the car physics jumpy).
         static readonly float[] TimeScales = { 0, 1, 1, 1 };
@@ -133,8 +134,16 @@ namespace PocketPet
         public static void Sfx(string name, float volume = 1)
         {
             if (sfx == null) return;
-            var clip = Resources.Load<AudioClip>("PocketPet/Audio/" + name);
-            if (clip != null) sfx.PlayOneShot(clip, volume);
+            // Every sound is a real recording. Some have several takes (ui_click_002, _b, _c...), so taps never sound copied.
+            if (!takes.TryGetValue(name, out var l))
+            {
+                var got = new List<AudioClip>();
+                var first = Resources.Load<AudioClip>("PocketPet/Audio/" + name);
+                if (first != null) got.Add(first);
+                for (char c = 'b'; c <= 'f'; c++) { var more = Resources.Load<AudioClip>("PocketPet/Audio/" + name + "_" + c); if (more == null) break; got.Add(more); }
+                takes[name] = l = got.ToArray();
+            }
+            if (l.Length > 0) sfx.PlayOneShot(l[UnityEngine.Random.Range(0, l.Length)], volume);
         }
 
         public static string DayName(int day) => ((DayOfWeek)(day % 7)).ToString();
