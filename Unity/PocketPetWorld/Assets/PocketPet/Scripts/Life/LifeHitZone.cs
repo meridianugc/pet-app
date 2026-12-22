@@ -63,7 +63,7 @@ namespace PocketPet
             Ui.Place(disc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(86, 86));
             var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
             ic.transform.SetParent(disc.transform, false);
-            ic.sprite = Icons.Get("up");
+            ic.sprite = Icons.Get("play1");
             ic.raycastTarget = false;
             Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52, 52));
             zoneArrowText = Ui.Label("Dist", zoneArrow, "", 22, Color.white, true);
@@ -125,7 +125,7 @@ namespace PocketPet
                 var edge = c * s;
                 zoneArrow.anchorMin = zoneArrow.anchorMax = new Vector2(0.5f, 0.5f);
                 zoneArrow.anchoredPosition = edge;
-                float ang = Mathf.Atan2(c.y, c.x) * Mathf.Rad2Deg - 90;
+                float ang = Mathf.Atan2(c.y, c.x) * Mathf.Rad2Deg;
                 zoneArrow.GetChild(0).localRotation = Quaternion.Euler(0, 0, ang);
                 zoneArrowText.text = "Target area\n" + Mathf.RoundToInt(dist) + " m";
             }
