@@ -116,7 +116,7 @@ namespace PocketPet
 
         public static Material Lawn(float tiles)
         {
-            var real = Surf.Ready ? Surf.Get("grass", Shapes.Hex("#7FA04A"), 1, true) : null;
+            var real = Surf.Ready ? Surf.Get("grass", Shapes.Hex("#6B8842"), 1, true) : null;
             if (real != null) return real;
             var tex = Resources.Load<Texture2D>("PocketPet/Tex/Lawn");
             if (tex == null) return Shapes.Mat(Shapes.Hex("#86C060"), 0.1f);
@@ -134,7 +134,7 @@ namespace PocketPet
 
         public static Material Asphalt()
         {
-            var real = Surf.Ready ? Surf.Get("asphalt", (Color?)null, 1, true) : null;
+            var real = Surf.Ready ? Surf.Get("asphalt", Shapes.Hex("#56565A"), 1, true) : null;
             if (real != null) return real;
             string key = "asphalt";
             if (cache.TryGetValue(key, out var found)) return found;

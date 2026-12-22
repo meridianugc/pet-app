@@ -411,7 +411,7 @@ namespace PocketPet
             bool on = lamps > 0.3f;
             Town.MainNight(lamps);
             foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
-            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 1.2f, lamps); }
+            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps); }
             Traffic.Night = lamps > 0.5f;
         }
 

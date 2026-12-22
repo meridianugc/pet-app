@@ -11,24 +11,23 @@ namespace PocketPet
         static readonly Mood Noon = new Mood
         {
             Zenith = C("#2C66B8"), Horizon = C("#B9CFE2"), Ground = C("#7C766C"), Sun = C("#FFF1DC"), CloudLit = C("#FDFDFB"), CloudShade = C("#A9B8CA"),
-            Up = new Color(0.40f, 0.52f, 0.70f), Side = new Color(0.40f, 0.41f, 0.42f), Down = new Color(0.22f, 0.20f, 0.17f), Bright = 2.35f
+            Up = new Color(0.58f, 0.70f, 0.88f), Side = new Color(0.60f, 0.61f, 0.63f), Down = new Color(0.36f, 0.33f, 0.29f), Bright = 2.35f
         };
         static readonly Mood Gold = new Mood
         {
             Zenith = C("#4A6FA8"), Horizon = C("#E9C6A2"), Ground = C("#6E5C4C"), Sun = C("#FFB265"), CloudLit = C("#FFD9B0"), CloudShade = C("#8F8AA0"),
-            Up = new Color(0.34f, 0.40f, 0.55f), Side = new Color(0.44f, 0.36f, 0.31f), Down = new Color(0.20f, 0.16f, 0.12f), Bright = 2.2f
+            Up = new Color(0.48f, 0.53f, 0.68f), Side = new Color(0.60f, 0.50f, 0.44f), Down = new Color(0.31f, 0.25f, 0.20f), Bright = 2.2f
         };
         static readonly Mood Dark = new Mood
         {
             Zenith = C("#070B18"), Horizon = C("#1B2338"), Ground = C("#0C0D12"), Sun = C("#9DB2E8"), CloudLit = C("#2C3550"), CloudShade = C("#121728"),
-            Up = new Color(0.045f, 0.06f, 0.115f), Side = new Color(0.055f, 0.055f, 0.085f), Down = new Color(0.03f, 0.028f, 0.035f), Bright = 0.22f
+            Up = new Color(0.10f, 0.125f, 0.20f), Side = new Color(0.125f, 0.12f, 0.155f), Down = new Color(0.075f, 0.068f, 0.075f), Bright = 0.42f
         };
 
         static Color C(string hex) => Shapes.Hex(hex);
 
         static Material mat;
-        static ReflectionProbe probe;
-        static float probeClock, drift;
+        static float drift;
 
         static readonly int Zenith = Shader.PropertyToID("_Zenith"), Horizon = Shader.PropertyToID("_Horizon"), Ground = Shader.PropertyToID("_Ground"),
             SunColor = Shader.PropertyToID("_SunColor"), Glow = Shader.PropertyToID("_Glow"), Lit = Shader.PropertyToID("_CloudLit"), Shade = Shader.PropertyToID("_CloudShade"),
@@ -46,18 +45,98 @@ namespace PocketPet
             mat.SetTexture("_Clouds", Surf.Map("sky_l"));
             RenderSettings.skybox = mat;
             cam.clearFlags = CameraClearFlags.Skybox;
-            // One big reflection of the sky for everything shiny, redrawn as the light changes.
-            probe = new GameObject("Sky reflection").AddComponent<ReflectionProbe>();
-            probe.transform.SetParent(parent, false);
-            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
-            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
-            probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.IndividualFaces;
-            probe.clearFlags = UnityEngine.Rendering.ReflectionProbeClearFlags.Skybox;
-            probe.cullingMask = 0;
-            probe.resolution = 128;
-            probe.hdr = true;
-            probe.size = Vector3.one * 60000;
-            probeClock = 0;
+            // The sky as everything shiny sees it, painted here again as the light changes.
+            mirror = new Cubemap(MirrorSize, TextureFormat.RGBAHalf, true) { name = "Sky mirror", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
+            RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = mirror;
+            Shader.SetGlobalTexture("_SkyMirror", mirror);
+            mirrorFace = -1; mirrorHour = -100;
+        }
+
+        // ---------- What shiny things mirror ----------
+
+        const int MirrorSize = 64;
+        static Cubemap mirror;
+        static readonly Color[][] faces = new Color[6][];
+        static int mirrorFace = -1;
+        static float mirrorHour = -100;
+        static Color mZenith, mHorizon, mGround, mSun, mGlow, mLit, mShade, mCity;
+        static Vector3 mSunDir;
+        static float mCover, mNight;
+
+        static Vector3 MirrorDir(int face, float u, float v)
+        {
+            switch (face)
+            {
+                case 0: return new Vector3(1, -v, -u);
+                case 1: return new Vector3(-1, -v, u);
+                case 2: return new Vector3(u, 1, v);
+                case 3: return new Vector3(u, -1, -v);
+                case 4: return new Vector3(u, -v, 1);
+                default: return new Vector3(-u, -v, -1);
+            }
+        }
+
+        static float Puff(float x, float y) => Mathf.PerlinNoise(x, y) * 0.62f + Mathf.PerlinNoise(x * 2.7f + 9, y * 2.7f + 5) * 0.38f;
+
+        static Color MirrorColor(Vector3 d)
+        {
+            d.Normalize();
+            float up = Mathf.Max(0, d.y), toSun = Mathf.Max(0, Vector3.Dot(d, mSunDir));
+            var col = Color.Lerp(mHorizon, mZenith, 1 - Mathf.Pow(1 - up, 2.6f));
+            float side = Vector3.Dot(d, mSunDir) * 0.5f + 0.5f; side *= side * side;
+            float low = Mathf.Pow(2, -up * 7);
+            col += mGlow * (mGlow.a * side * low);
+            float s2 = toSun * toSun, s8 = s2 * s2 * s2 * s2, s64 = s8 * s8; s64 *= s64; s64 *= s64;
+            col += mSun * ((s8 * 0.2f + s64 * 1.5f) * (1 - mNight));
+            col += mCity * (low * mNight);
+            if (d.y > 0.02f)
+            {
+                float k = 1 / (d.y + 0.16f), n = Puff(d.x * k * 1.4f + 40, d.z * k * 1.4f + 40), edge = 0.66f - mCover * 0.4f;
+                float thick = Mathf.SmoothStep(0, 1, (n - edge) / 0.2f) * Mathf.Clamp01(d.y / 0.16f);
+                col = Color.Lerp(col, Color.Lerp(mShade, mLit, 0.65f), thick * 0.9f);
+            }
+            else if (d.y < 0) col = Color.Lerp(mHorizon, mGround, Mathf.Clamp01(-d.y * 7));
+            col.a = 1;
+            return col;
+        }
+
+        /// One side of the mirror a frame, then the blurred sizes rough surfaces use.
+        static void TickMirror(float hour)
+        {
+            if (mirror == null) return;
+            bool first = mirrorHour < -50;
+            if (mirrorFace < 0)
+            {
+                if (!first && Mathf.Abs(hour - mirrorHour) < 0.12f) return;
+                mirrorHour = hour; mirrorFace = 0;
+            }
+            do
+            {
+                var c = faces[mirrorFace] ?? (faces[mirrorFace] = new Color[MirrorSize * MirrorSize]);
+                for (int y = 0; y < MirrorSize; y++)
+                    for (int x = 0; x < MirrorSize; x++)
+                        c[y * MirrorSize + x] = MirrorColor(MirrorDir(mirrorFace, (x + 0.5f) * 2 / MirrorSize - 1, (y + 0.5f) * 2 / MirrorSize - 1));
+                mirrorFace++;
+            }
+            while (first && mirrorFace < 6);
+            if (mirrorFace < 6) return;
+            mirrorFace = -1;
+            for (int f = 0; f < 6; f++)
+            {
+                var c = faces[f]; int size = MirrorSize;
+                mirror.SetPixels(c, (CubemapFace)f, 0);
+                for (int mip = 1; mip < mirror.mipmapCount; mip++)
+                {
+                    int half = size / 2; var small = new Color[half * half];
+                    for (int y = 0; y < half; y++)
+                        for (int x = 0; x < half; x++)
+                            small[y * half + x] = (c[y * 2 * size + x * 2] + c[y * 2 * size + x * 2 + 1] + c[(y * 2 + 1) * size + x * 2] + c[(y * 2 + 1) * size + x * 2 + 1]) * 0.25f;
+                    mirror.SetPixels(small, (CubemapFace)f, mip);
+                    c = small; size = half;
+                }
+            }
+            mirror.Apply(false);
         }
 
         static Mood Mix(Mood a, Mood b, float t) => new Mood
@@ -116,11 +195,14 @@ namespace PocketPet
             mat.SetFloat(Night, 1 - day);
             mat.SetVector(SunDir, toSun); mat.SetVector(MoonDir, toMoon);
             mat.SetVector(Drift, new Vector4(drift + dayNumber * 0.37f, drift * 0.35f, 0, 0));
-            if (probe != null)
+            RenderSettings.reflectionIntensity = inside ? 0.45f : 1;
+            if (mirrorFace < 0)
             {
-                probe.intensity = inside ? 0.45f : 1;
-                if ((probeClock -= Time.unscaledDeltaTime) <= 0) { probeClock = 5; probe.RenderProbe(); }
+                mZenith = Color.Lerp(m.Zenith, m.CloudShade, grey * 0.45f).linear; mHorizon = haze.linear; mGround = m.Ground.linear;
+                mSun = m.Sun.linear; mGlow = C("#FF7A33").linear; mGlow.a = glow.a; mLit = m.CloudLit.linear; mShade = m.CloudShade.linear;
+                mCity = (C("#8A5A34") * (0.55f * CityGlow * (1 - day))).linear; mSunDir = toSun; mCover = cover; mNight = 1 - day;
             }
+            TickMirror(hour);
         }
 
         /// The fill colors above are written as light amounts; RenderSettings wants screen colors.

@@ -684,6 +684,35 @@ namespace PocketPet
             }
         }
 
+        int lampsMade;
+        static Material poolGlow; static Mesh poolMesh;
+
+        /// The warm patch a lamp throws on the ground. Drawn, because a phone can't afford a real
+        /// light in every lamp.
+        void LightPool(Vector3 at, Vector3 facing, float deep, float wide)
+        {
+            if (poolGlow == null)
+            {
+                var template = Resources.Load<Material>("PocketPet/Particle");
+                if (template == null) return;
+                poolGlow = new Material(template) { name = "Lamp light on the ground" };
+                Shapes.SetColor(poolGlow, new Color(1f, 0.76f, 0.44f, 0.42f));
+                poolMesh = new Mesh { name = "Lamp pool" };
+                poolMesh.vertices = new[] { V(-0.5f, 0, -0.5f), V(-0.5f, 0, 0.5f), V(0.5f, 0, 0.5f), V(0.5f, 0, -0.5f) };
+                poolMesh.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
+                poolMesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+                poolMesh.RecalculateNormals(); poolMesh.RecalculateBounds();
+            }
+            var go = new GameObject("Lamp pool") { layer = 22 };      // left out past 210 m
+            go.transform.SetParent(root, false);
+            go.transform.position = at; go.transform.rotation = Quaternion.LookRotation(facing);
+            go.transform.localScale = V(wide, 1, deep);
+            go.AddComponent<MeshFilter>().sharedMesh = poolMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = poolGlow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            LampGlows.Add(r);
+        }
+
         void StreetLamp(Vector3 at, Vector3 toRoad, bool mayLight = true)
         {
             var g = new GameObject("Street lamp").transform;
@@ -696,9 +725,10 @@ namespace PocketPet
             Shapes.RoundedBox(g, V(0, 5.5f, 1.55f), V(0.42f, 0.16f, 0.7f), Pole, "Head", false, 0.06f);
             var glow = Shapes.Box(g, V(0, 5.41f, 1.55f), V(0.34f, 0.02f, 0.6f), Shapes.Glow(Shapes.Hex("#FFE2A8")), "Glow");
             LampGlows.Add(glow.GetComponent<Renderer>());
+            LightPool(at + toRoad * 1.9f + V(0, 0.135f, 0), toRoad, 9.5f, 13);
             Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
             // A light only every few lamps, to stay quick on phones.
-            if (mayLight && LampGlows.Count % 4 == 0)
+            if (mayLight && ++lampsMade % 4 == 0)
             {
                 var l = new GameObject("Lamp light").AddComponent<Light>();
                 l.transform.SetParent(g, false);
