@@ -53,7 +53,7 @@ namespace PocketPet
                 int k = i;
                 var t = MtnSpot("cabin" + i, CabinNames[i], Town.CabinStands[i], Town.CabinFaces[i], new Vector3(2.4f, 2.6f, 0.8f));
                 t.Add(new Act { Name = "About this cabin", Minutes = 0, OnDone = l => l.Toast(l.CabinAbout(k)) });
-                t.Add(new Act { Name = "Buy " + CabinNames[i] + " · $" + CabinPrice[i].ToString("N0"), Minutes = 5, Line = "We'll take it.", Blocked = s => s.pineCabins[k] > 0 ? "It's yours" : !CanBuy(s, CabinPrice[k]) ? "Needs $" + CabinPrice[k].ToString("N0") : null, OnDone = l => l.BuyCabin(k) });
+                t.Add(new Act { Name = "Buy " + CabinNames[i] + " · $" + CabinPrice[i].ToString("N0"), Minutes = 5, Line = "We'll take it.", Blocked = s => s.pineCabins[k] > 0 ? "It's yours" : !CanBuy(s, CabinPrice[k]) ? ShortBy(s, CabinPrice[k]) : null, OnDone = l => l.BuyCabin(k) });
                 t.Add(new Act { Name = "Rent it to skiers", Minutes = 1, Blocked = s => s.pineCabins[k] == 0 ? "You don't own it" : s.pineCabins[k] == 2 ? "Already rented out" : null, OnDone = l => { l.Save.pineCabins[k] = 2; l.Toast(CabinNames[k] + " is listed: about $" + CabinNightly(k).ToString("N0") + " a night, more on ski weekends."); } });
                 t.Add(new Act { Name = "Take it off the rental site", Minutes = 1, Blocked = s => s.pineCabins[k] != 2 ? "It isn't rented out" : null, OnDone = l => { l.Save.pineCabins[k] = 1; l.Toast(CabinNames[k] + " is all yours again."); } });
                 t.Add(new Act { Name = "Soak in the hot tub", Minutes = 45, Main = Need.Fun, Gain = 40, Also = new[] { (Need.Hygiene, 20f), (Need.Energy, 15f) }, Anim = "idle", Line = "Snow falling, hot water. Perfect.", Blocked = s => CabinUse(s, k) });
@@ -236,7 +236,7 @@ namespace PocketPet
                 bool ok = st > 0 || CanBuy(Save, CabinPrice[i]);
                 var b = Hud.Pill(card.transform, label, ok ? Hud.Mint : new Color(1, 1, 1, 0.1f), ok ? Hud.Ink : Hud.Muted, 19, () =>
                 {
-                    if (Save.pineCabins[k] == 0) { if (CanBuy(Save, CabinPrice[k])) BuyCabin(k); else { Toast("Not enough money.", true); return; } }
+                    if (Save.pineCabins[k] == 0) { if (CanBuy(Save, CabinPrice[k])) BuyCabin(k); else { Toast(ShortBy(Save, CabinPrice[k]), true); return; } }
                     else Save.pineCabins[k] = Save.pineCabins[k] == 1 ? 2 : 1;
                     OpenRealtyApp(6);
                 });
