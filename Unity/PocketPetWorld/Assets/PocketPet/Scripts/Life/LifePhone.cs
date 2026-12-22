@@ -196,9 +196,12 @@ namespace PocketPet
                 swipe.OnDelete = () => { if (m.Live != null && m.Live()) m.OnDecline?.Invoke(); inbox.Remove(m); Sfx("ui_pluck_001", 0.4f); Hud.CloseModal(); OpenMessages(); };
                 var av = Ui.Panel("Avatar", c.transform, Shapes.Hex(msg.Action != null ? "#E0A32E" : "#4F7CC7"), true);
                 av.type = Image.Type.Simple;
-                Ui.Place(av.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(48, 48));
-                var ini = Ui.Label("I", av.transform, msg.From.Substring(0, 1).ToUpper(), 22, Hud.Ink, true);
-                Ui.Stretch(ini.rectTransform);
+                Ui.Place(av.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -12), new Vector2(56, 56));
+                var friend = townies.Find(x => x.P.Name == msg.From || x.P.First == msg.From);
+                var pic = friend == null ? SenderArt(msg.From) : null;
+                if (friend != null) FacePhoto(av, friend.P, 56);
+                else if (pic != null) { av.color = new Color(1, 1, 1, 0.12f); Hud.Art(av.transform, pic, Vector2.zero, 42); }
+                else { var ini = Ui.Label("I", av.transform, msg.From.Substring(0, 1).ToUpper(), 24, Hud.Ink, true); Ui.Stretch(ini.rectTransform); }
                 var who = Ui.Label("From", c.transform, msg.From, 22, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(who.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(76, -12), new Vector2(300, 30));
                 var when = Ui.Label("Time", c.transform, msg.Time + (msg.Action != null && !live ? " · gone" : ""), 16, Hud.Muted, false, TextAnchor.UpperRight);
@@ -254,15 +257,11 @@ namespace PocketPet
             card.GetComponent<Image>().color = PhoneBg;
             Tile(body, new Vector2(0, 0), "CASH", "$" + Save.money.ToString("N0"), new Color(1, 1, 1, 0.09f), Hud.Gold);
             Tile(body, new Vector2(254, 0), "DIRTY CASH", "$" + Save.dirty.ToString("N0"), new Color(0.56f, 0.42f, 0.87f, 0.28f), Color.white);
-            var lines = new List<string>
-            {
-                Save.billsDue > 0 ? "Bills due: $" + Save.billsDue.ToString("N0") : "No bills due right now.",
-                Save.billsOff ? "Bills are off." : "Credit score " + Save.credit + " (" + CreditName + "). Car loans at " + Mathf.RoundToInt((LoanRate - 1) * 100) + "%." + (Overdue >= 7 ? " Bills are " + Overdue + " days late!" : Save.powerOff ? " Power is off!" : ""),
-                Save.loanLeft > 0 ? "Car loan: $" + Save.loanLeft.ToString("N0") + " left, $" + Save.loanWeekly.ToString("N0") + " a week" : "No loans.",
-                Save.dirty > 0 ? "Dirty cash pays Vic, runners and turf. A business you own cleans some into cash every night." : "Dirty cash comes from the after-dark side hustle.",
-            };
-            var t = Ui.Label("Lines", body, string.Join("\n\n", lines), 22, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -112), new Vector2(492, 360));
+            bool late = !Save.billsOff && (Overdue >= 7 || Save.powerOff);
+            PicStat(body, new Vector2(0, -98), new Vector2(238, 180), Save.powerOff ? "high-voltage" : late ? "warning" : "envelope", Save.billsOff ? "Off" : Save.billsDue > 0 ? "$" + Save.billsDue.ToString("N0") : "All paid", Save.powerOff ? "Power is off!" : late ? "Bills " + Overdue + " days late" : "Bills", late ? Hud.Coral : (Color?)null);
+            PicStat(body, new Vector2(254, -98), new Vector2(238, 180), "credit-card", Save.credit.ToString(), "Credit  ·  " + CreditName, Save.credit >= 670 ? Hud.Mint : Save.credit >= 580 ? Hud.Gold : Hud.Coral);
+            PicStat(body, new Vector2(0, -290), new Vector2(238, 180), "automobile", Save.loanLeft > 0 ? "$" + Save.loanLeft.ToString("N0") : "Paid off", Save.loanLeft > 0 ? "Car loan, $" + Save.loanWeekly.ToString("N0") + " a week" : "No car loan");
+            PicStat(body, new Vector2(254, -290), new Vector2(238, 180), "bank", Mathf.RoundToInt((LoanRate - 1) * 100) + "%", "Your loan rate");
             if (Save.billsDue > 0)
             {
                 var pay = Hud.Pill(body, "Pay bills · $" + Save.billsDue.ToString("N0"), CanBuy(Save, Save.billsDue) ? Hud.Mint : new Color(1, 1, 1, 0.08f), CanBuy(Save, Save.billsDue) ? Hud.Ink : Hud.Muted, 22, () => PhoneDo("Pay bills online"));

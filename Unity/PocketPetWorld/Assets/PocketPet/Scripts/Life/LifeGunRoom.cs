@@ -396,25 +396,33 @@ namespace PocketPet
                 Ui.Stretch(t.rectTransform, 0, 0, 0, 90);
                 return;
             }
-            int row = 0;
-            foreach (var g in Save.guns)
+            // The guns themselves on the pegboard: tap one to carry it.
+            const float w = 246, h = 246;
+            var wall = ScrollArea(body, 0, 0, (Save.guns.Count + 3) / 4 * (h + 14));
+            for (int i = 0; i < Save.guns.Count; i++)
             {
-                int gun = g;
+                int gun = Save.guns[i];
                 var a = Arms.Guns[gun];
-                var card = Hud.Card("Gun", body, new Color(1, 1, 1, Save.gun == gun ? 0.16f : 0.07f));
-                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((row % 2) * 540, -(row / 2) * 128), new Vector2(520, 116));
-                var n = Ui.Label("Name", card.transform, a.Name + "  ·  " + a.Kind, 24, Color.white, true, TextAnchor.UpperLeft);
-                Ui.Stretch(n.rectTransform, 18, 150, 12, 60);
-                var s = Ui.Label("Stats", card.transform, "Damage " + a.Damage + "  ·  Mag " + a.Mag + "  ·  " + Save.ammo[a.Ammo] + " " + Arms.Ammo[a.Ammo].name.ToLower(), 19, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Stretch(s.rectTransform, 18, 150, 56, 12);
-                var pick = Hud.Pill(card.transform, Save.gun == gun ? "Carrying" : "Carry", Save.gun == gun ? new Color(1, 1, 1, 0.14f) : Hud.Mint, Save.gun == gun ? Color.white : Hud.Ink, 21, () =>
+                bool mine = Save.gun == gun;
+                var peg = Hud.Card("Gun", wall, mine ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.3f) : new Color(1, 1, 1, 0.07f));
+                Ui.Place(peg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 4 * (w + 14), -(i / 4) * (h + 14)), new Vector2(w, h));
+                var back = Ui.Panel("Board", peg.transform, ShelfBack, false, 2f);
+                back.raycastTarget = false;
+                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(w - 20, 146));
+                Photo.Into(back.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(w - 36, 134), "wall" + gun, ShelfBack, p => Arms.Make(p, gun), 62, 10);
+                var n = Ui.Label("Name", peg.transform, a.Name, 23, Color.white, true);
+                Hud.Fit(n, 14);
+                Ui.Place(n.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 48), new Vector2(w - 20, 32));
+                var s = Ui.Label("Ammo", peg.transform, mine ? "Carrying  ·  " + Save.ammo[a.Ammo] + " rounds" : Save.ammo[a.Ammo] + " rounds", 18, mine ? Hud.Gold : Hud.Muted, true);
+                Ui.Place(s.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(w - 20, 26));
+                var pick = peg.gameObject.AddComponent<Button>();
+                pick.onClick.AddListener(() =>
                 {
+                    Sfx("ui_select_003", 0.5f);
                     Save.gun = gun;
                     Hud.CloseModal();
                     Toast("You're carrying the " + a.Name + ".");
                 });
-                Ui.Place((RectTransform)pick.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-14, 0), new Vector2(130, 56));
-                row++;
             }
         }
 
@@ -438,7 +446,7 @@ namespace PocketPet
         void OpenSafe()
         {
             Hud.OpenModal("Floor safe", new Vector2(1340, 720), out var body);
-            const float BodyW = 1272;
+            int cell = 0;
             var head = Ui.Label("Text", body, "Raids, door knocks and arrests never find what's in here.", 23, Hud.Muted, false, TextAnchor.MiddleLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(760, 52));
             var all = Hud.Pill(body, "Lock it all up", Hud.Mint, Hud.Ink, 21, () =>
@@ -462,29 +470,24 @@ namespace PocketPet
 
             int unitStep = SafeSteps[Mathf.Clamp(Save.safeStep, 0, SafeSteps.Length - 1)];
             int cashStep = SafeCashSteps[Mathf.Clamp(Save.safeCashStep, 0, SafeCashSteps.Length - 1)];
-            float y = -126;
             // Dirty cash first.
-            SafeRow(body, BodyW, y, "Dirty cash", "#3DDC97", "$" + Save.dirty.ToString("N0"), "$" + Save.safeCash.ToString("N0"),
+            SafeTile(body, cell++, "Dirty cash", "#3DDC97", ActIcons.Art("money-with-wings"), "$" + Save.dirty.ToString("N0"), "$" + Save.safeCash.ToString("N0"),
                 cashStep < 0 ? "All" : "$" + cashStep.ToString("N0"), Save.dirty > 0, Save.safeCash > 0,
                 () => { int n = cashStep < 0 ? Save.dirty : Mathf.Min(cashStep, Save.dirty); Save.dirty -= n; Save.safeCash += n; SafeChanged(true); },
                 () => { int n = cashStep < 0 ? Save.safeCash : Mathf.Min(cashStep, Save.safeCash); Save.safeCash -= n; Save.dirty += n; SafeChanged(false); });
-            y -= 62;
-            int rows = 0;
             for (int g = 0; g < Goods.Length; g++)
             {
                 if (Save.dealStock[g] == 0 && Save.safeStock[g] == 0) continue;
                 int k = g;
-                SafeRow(body, BodyW, y, Goods[g].name, Goods[g].color, Save.dealStock[g].ToString("N0"), Save.safeStock[g].ToString("N0"),
+                SafeTile(body, cell++, Goods[g].name, Goods[g].color, ActIcons.Card(Goods[g].name, "stash"), Save.dealStock[g].ToString("N0"), Save.safeStock[g].ToString("N0"),
                     unitStep < 0 ? "All" : unitStep.ToString(), Save.dealStock[g] > 0, Save.safeStock[g] > 0,
                     () => { int n = unitStep < 0 ? Save.dealStock[k] : Mathf.Min(unitStep, Save.dealStock[k]); Save.dealStock[k] -= n; Save.safeStock[k] += n; SafeChanged(true); },
                     () => { int n = unitStep < 0 ? Save.safeStock[k] : Mathf.Min(unitStep, Save.safeStock[k]); Save.safeStock[k] -= n; Save.dealStock[k] += n; SafeChanged(false); });
-                y -= 62;
-                rows++;
             }
-            if (rows == 0)
+            if (cell == 1)
             {
                 var t = Ui.Label("Empty", body, "No product on you or in the safe.", 22, Hud.Muted, false, TextAnchor.MiddleLeft);
-                Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, y), new Vector2(800, 56));
+                Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(280, -210), new Vector2(800, 56));
             }
         }
 
@@ -501,22 +504,23 @@ namespace PocketPet
             }
         }
 
-        void SafeRow(RectTransform body, float width, float y, string name, string color, string onYou, string inSafe, string step, bool canIn, bool canOut, Action putIn, Action takeOut)
+        /// One shelf of the safe: the thing itself, how much is on you and in the safe, and a button each way.
+        void SafeTile(RectTransform body, int cell, string name, string color, Sprite art, string onYou, string inSafe, string step, bool canIn, bool canOut, Action putIn, Action takeOut)
         {
-            var card = Hud.Card(name, body, new Color(1, 1, 1, 0.06f));
-            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(width, 56));
-            var dot = Ui.Panel("Dot", card.transform, Shapes.Hex(color), true);
-            Ui.Place(dot.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(20, 20));
-            var n = Ui.Label("Name", card.transform, name, 23, Color.white, true, TextAnchor.MiddleLeft);
-            Ui.Place(n.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(220, 50));
-            var a = Ui.Label("On you", card.transform, "On you  " + onYou, 21, Hud.Muted, false, TextAnchor.MiddleLeft);
-            Ui.Place(a.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(280, 0), new Vector2(260, 50));
-            var b = Ui.Label("In safe", card.transform, "In safe  " + inSafe, 21, Hud.Muted, false, TextAnchor.MiddleLeft);
-            Ui.Place(b.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(550, 0), new Vector2(260, 50));
-            var put = Hud.Pill(card.transform, "Put in " + step, canIn ? Hud.Mint : new Color(1, 1, 1, 0.06f), canIn ? Hud.Ink : Hud.Muted, 20, () => { if (canIn) putIn(); else Sfx("ui_error_004", 0.4f); });
-            Ui.Place((RectTransform)put.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-216, 0), new Vector2(200, 44));
-            var take = Hud.Pill(card.transform, "Take out " + step, canOut ? new Color(1, 1, 1, 0.16f) : new Color(1, 1, 1, 0.06f), canOut ? Color.white : Hud.Muted, 20, () => { if (canOut) takeOut(); else Sfx("ui_error_004", 0.4f); });
-            Ui.Place((RectTransform)take.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(200, 44));
+            const float w = 245, h = 232;
+            var c = Shapes.Hex(color);
+            var card = Hud.Card(name, body, new Color(c.r, c.g, c.b, 0.24f));
+            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(cell % 5 * (w + 11), -124 - cell / 5 * (h + 10)), new Vector2(w, h));
+            Hud.Art(card.transform, art, new Vector2(-w / 2 + 62, h / 2 - 58), 92);
+            var n = Ui.Label("Name", card.transform, name, 21, Color.white, true, TextAnchor.MiddleLeft);
+            Hud.Fit(n, 13);
+            Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(118, -14), new Vector2(w - 126, 28));
+            PicLine(card.transform, new Vector2(116, -44), w - 122, "backpack", onYou);
+            PicLine(card.transform, new Vector2(116, -78), w - 122, "locked", inSafe, 18, Hud.Gold);
+            var put = Hud.Pill(card.transform, "In  " + step, canIn ? Hud.Mint : new Color(1, 1, 1, 0.06f), canIn ? Hud.Ink : Hud.Muted, 20, () => { if (canIn) putIn(); else Sfx("ui_error_004", 0.4f); });
+            Ui.Place((RectTransform)put.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 62), new Vector2(w - 20, 46));
+            var take = Hud.Pill(card.transform, "Out  " + step, canOut ? new Color(1, 1, 1, 0.18f) : new Color(1, 1, 1, 0.06f), canOut ? Color.white : Hud.Muted, 20, () => { if (canOut) takeOut(); else Sfx("ui_error_004", 0.4f); });
+            Ui.Place((RectTransform)take.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(w - 20, 46));
         }
 
         void SafeChanged(bool lockedIn)

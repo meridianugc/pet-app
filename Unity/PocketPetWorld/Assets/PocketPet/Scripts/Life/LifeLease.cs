@@ -78,13 +78,13 @@ namespace PocketPet
                 bool gone = Walked(p.co);
                 var card = Hud.Card("Prospect", body, new Color(1, 1, 1, gone ? 0.03f : 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((i % 3) * 414, -44 - (i / 3) * 266), new Vector2(402, 254));
-                var dot = Ui.Panel("Logo", card.transform, Shapes.Hex(c.color), false, 2f);
-                Ui.Place(dot.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(46, 46));
+                ArtTile(card.transform, new Vector2(14, -14), 108, new Color(Shapes.Hex(c.color).r, Shapes.Hex(c.color).g, Shapes.Hex(c.color).b, gone ? 0.3f : 0.85f), FieldArt(c.field), 88);
                 var n = Ui.Label("Name", card.transform, c.name, 22, gone ? Hud.Muted : Color.white, true, TextAnchor.UpperLeft);
-                n.resizeTextForBestFit = true; n.resizeTextMinSize = 14; n.resizeTextMaxSize = 22;
-                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, -14), new Vector2(316, 30));
-                var d = Ui.Label("Info", card.transform, c.field + " · " + (c.big ? "big company" : "small company") + "\nCredit " + CreditNames[c.credit] + " · wants " + p.floors + (p.floors == 1 ? " floor" : " floors") + "\nPrefers " + p.prefTerm + "-day leases" + (p.likesHigh ? ", high floors" : ""), 17, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(d.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -66), new Vector2(370, 100));
+                Hud.Fit(n, 14);
+                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(136, -14), new Vector2(254, 30));
+                PicLine(card.transform, new Vector2(134, -48), 254, "credit-card", "Credit " + CreditNames[c.credit]);
+                PicLine(card.transform, new Vector2(134, -84), 254, "office-building", p.floors + (p.floors == 1 ? " floor" : " floors") + (p.likesHigh ? ", up high" : ""));
+                PicLine(card.transform, new Vector2(134, -120), 254, "spiral-calendar", p.prefTerm + " days");
                 var prospect = p;
                 var b = Hud.Pill(card.transform, gone ? "Walked away today" : "Negotiate", gone ? new Color(1, 1, 1, 0.06f) : Hud.Mint, gone ? Hud.Muted : Hud.Ink, 20, () => { if (!Walked(prospect.co)) OpenDeal(prospect, floor); });
                 Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(374, 56));
@@ -171,10 +171,12 @@ namespace PocketPet
 
             // Left: the terms with steppers.
             float y = 0;
-            void Row(string label, string value, Action less, Action more, string hint = null)
+            void Row(string icon, string label, string value, Action less, Action more, string hint = null)
             {
-                var l = Ui.Label("L", body, label, 20, Hud.Muted, false, TextAnchor.MiddleLeft);
-                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(230, 52));
+                ArtTile(body, new Vector2(0, y), 52, new Color(1, 1, 1, 0.08f), ActIcons.Art(icon), 42);
+                var l = Ui.Label("L", body, label, 18, Hud.Muted, true, TextAnchor.MiddleLeft);
+                Hud.Fit(l, 12);
+                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(62, y), new Vector2(168, 52));
                 var m = Hud.Pill(body, "–", new Color(1, 1, 1, 0.12f), Color.white, 26, () => { less(); o.counter = -1; DrawDeal(); });
                 Ui.Place((RectTransform)m.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(236, y), new Vector2(60, 52));
                 var v = Ui.Label("V", body, value, 21, Color.white, true);
@@ -192,28 +194,27 @@ namespace PocketPet
             var vac = new List<int>(); foreach (var f in OfficeFloors) if (LeaseOn(f) == null) vac.Add(f);
             if (vac.Count == 0) { Hud.CloseModal(); Toast("Every floor is leased now.", true); return; }
             if (!vac.Contains(o.floor)) o.floor = vac[0];
-            Row("Floor" + (p.floors > 1 ? "s" : ""), p.floors > 1 ? o.floor + " + " + (p.floors - 1) + " more" : "Floor " + o.floor,
+            Row("elevator", "Floor" + (p.floors > 1 ? "s" : ""), p.floors > 1 ? o.floor + " + " + (p.floors - 1) + " more" : "Floor " + o.floor,
                 () => { int i = vac.IndexOf(o.floor); o.floor = vac[Mathf.Max(0, i - 1)]; }, () => { int i = vac.IndexOf(o.floor); o.floor = vac[Mathf.Min(vac.Count - 1, i + 1)]; }, p.likesHigh ? "likes high" : null);
-            Row("Rent per floor", "$" + o.rent.ToString("N0") + "/day", () => o.rent = Mathf.Max(300, o.rent - 25), () => o.rent += 25, "market $" + Mathf.RoundToInt(OfficeMarket(o.floor) * Prestige(OfficeOcc)).ToString("N0"));
-            Row("Lease length", o.term + " days", () => o.term = Step(Terms, o.term, -1), () => o.term = Step(Terms, o.term, 1), "they like " + p.prefTerm);
-            Row("Free days up front", o.free == 0 ? "None" : o.free + " days", () => o.free = Step(Frees, o.free, -1), () => o.free = Step(Frees, o.free, 1));
-            Row("Build-out you pay", o.build == 0 ? "As is" : "$" + o.build.ToString("N0"), () => o.build = Step(Builds, o.build, -1), () => o.build = Step(Builds, o.build, 1), "they value it 1.3x");
-            Row("Rent bump every 30 days", o.esc == 0 ? "None" : o.esc + "%", () => o.esc = Step(Escs, o.esc, -1), () => o.esc = Step(Escs, o.esc, 1));
-            Row("Security deposit", o.deposit == 0 ? "None" : o.deposit + " days", () => o.deposit = Step(Deposits, o.deposit, -1), () => o.deposit = Step(Deposits, o.deposit, 1));
-            Row("Utilities", o.net ? "They pay (net)" : "You pay (gross)", () => o.net = false, () => o.net = true, "gross costs you $140/day");
+            Row("money-bag", "Rent", "$" + o.rent.ToString("N0") + "/day", () => o.rent = Mathf.Max(300, o.rent - 25), () => o.rent += 25, "market $" + Mathf.RoundToInt(OfficeMarket(o.floor) * Prestige(OfficeOcc)).ToString("N0"));
+            Row("spiral-calendar", "Length", o.term + " days", () => o.term = Step(Terms, o.term, -1), () => o.term = Step(Terms, o.term, 1), "they like " + p.prefTerm);
+            Row("wrapped-gift", "Free days", o.free == 0 ? "None" : o.free + " days", () => o.free = Step(Frees, o.free, -1), () => o.free = Step(Frees, o.free, 1));
+            Row("building-construction", "Build-out", o.build == 0 ? "As is" : "$" + o.build.ToString("N0"), () => o.build = Step(Builds, o.build, -1), () => o.build = Step(Builds, o.build, 1), "they value it 1.3x");
+            Row("chart-increasing", "Monthly bump", o.esc == 0 ? "None" : o.esc + "%", () => o.esc = Step(Escs, o.esc, -1), () => o.esc = Step(Escs, o.esc, 1));
+            Row("locked", "Deposit", o.deposit == 0 ? "None" : o.deposit + " days", () => o.deposit = Step(Deposits, o.deposit, -1), () => o.deposit = Step(Deposits, o.deposit, 1));
+            Row("high-voltage", "Utilities", o.net ? "They pay (net)" : "You pay (gross)", () => o.net = false, () => o.net = true, "gross costs you $140/day");
             if (Save.dealOn)
-                Row("Paid in cash, off the books", o.cash == 0 ? "None" : o.cash + "%", () => o.cash = Step(Cashes, o.cash, -1), () => o.cash = Step(Cashes, o.cash, 1), "dirty, +heat");
+                Row("money-with-wings", "Off the books", o.cash == 0 ? "None" : o.cash + "%", () => o.cash = Step(Cashes, o.cash, -1), () => o.cash = Step(Cashes, o.cash, 1), "dirty, +heat");
 
             // Right: the company, their mood, the buttons.
             const float X = 800;
             var card = Hud.Card("Them", body, new Color(1, 1, 1, 0.06f));
             Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(X, 0), new Vector2(530, 370));
-            var logo = Ui.Panel("Logo", card.transform, Shapes.Hex(c.color), false, 2f);
-            Ui.Place(logo.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -18), new Vector2(52, 52));
+            ArtTile(card.transform, new Vector2(18, -18), 112, Shapes.Hex(c.color), FieldArt(c.field), 92);
             var nm = Ui.Label("Name", card.transform, c.name, 24, Color.white, true, TextAnchor.UpperLeft);
-            Ui.Place(nm.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(84, -16), new Vector2(430, 30));
+            Ui.Place(nm.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(144, -16), new Vector2(372, 30));
             var info = Ui.Label("Info", card.transform, c.field + " · credit " + CreditNames[c.credit] + " · " + p.floors + (p.floors == 1 ? " floor" : " floors") + "\nPatience left: " + new string('●', Mathf.Max(0, p.patience)) + new string('○', Mathf.Max(0, 6 - p.patience)) + (o.researched ? "\nTheir budget: about $" + p.budget.ToString("N0") + "/day a floor" : ""), 17, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(84, -50), new Vector2(430, 80));
+            Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(144, -50), new Vector2(372, 84));
             var meterBg = Ui.Panel("Meter", card.transform, new Color(1, 1, 1, 0.1f), false, 4f);
             Ui.Place(meterBg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -150), new Vector2(494, 22));
             var meter = Ui.Panel("Fill", meterBg.transform, Color.Lerp(Hud.Coral, Hud.Mint, interest), false, 4f);
@@ -314,23 +315,15 @@ namespace PocketPet
             var l = LeaseOn(f);
             if (l == null || l.front) return;
             var c = Companies[l.co];
-            Hud.OpenModal("Lease · " + c.name, new Vector2(1100, 600), out var body);
             int market = Mathf.RoundToInt(OfficeMarket(f) * Prestige(OfficeOcc));
-            var t = Ui.Label("Text", body, "Floor " + f + " · $" + l.rent.ToString("N0") + "/day (market $" + market.ToString("N0") + ") · " + l.days + " days left of " + l.term + "\nBumps " + l.esc + "% every 30 days · " + (l.net ? "they pay utilities" : "you pay utilities") + (l.cash > 0 ? " · " + l.cash + "% in cash" : "") + "\nHappiness " + l.rel + "/100 · credit " + CreditNames[Companies[l.co].credit], 20, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1030, 120));
-            var opts = new List<(string, Action)>
+            string deal = "Floor " + f + "  ·  $" + l.rent.ToString("N0") + " a day\nMarket $" + market.ToString("N0") + "\n" + l.days + " of " + l.term + " days left\nHappiness " + l.rel + "/100  ·  credit " + CreditNames[c.credit] + "\n" + (l.net ? "They pay utilities" : "You pay utilities") + (l.cash > 0 ? "  ·  " + l.cash + "% in cash" : "");
+            Hud.OpenDial("Lease · " + c.name, new List<RadialDial.Item>
             {
-                ("Ask for 5% more rent", () => AskRaise(f, 5)),
-                ("Ask for 10% more rent", () => AskRaise(f, 10)),
-                ("Offer a 5% discount for a longer lease", () => { l.rent = Mathf.RoundToInt(l.rent * 0.95f); l.days += 60; l.term = Mathf.Max(l.term, 60); l.rel = Mathf.Min(100, l.rel + 12); Toast(c.name + " extended 60 days at $" + l.rent.ToString("N0") + "/day."); Hud.CloseModal(); }),
-                (l.net ? "Take back the utilities (+goodwill)" : "Make them pay utilities", () => { if (!l.net) { bool ok = l.rel > 55; if (ok) { l.net = true; l.rel -= 10; Toast(c.name + " agreed to pay their own utilities."); } else { l.rel -= 6; Toast(c.name + ": \"Not happening.\"", true); } } else { l.net = false; l.rel = Mathf.Min(100, l.rel + 8); Toast("You cover their utilities again. They appreciate it."); } Hud.CloseModal(); }),
-            };
-            for (int i = 0; i < opts.Count; i++)
-            {
-                var (label, act) = opts[i];
-                var b = Hud.Pill(body, label, i == 0 ? Hud.Mint : new Color(1, 1, 1, 0.12f), i == 0 ? Hud.Ink : Color.white, 20, () => act());
-                Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((i % 2) * 520, -150 - (i / 2) * 76), new Vector2(510, 64));
-            }
+                new RadialDial.Item { Label = "Ask for 5% more", Icon = "chart-increasing", Pick = () => AskRaise(f, 5) },
+                new RadialDial.Item { Label = "Ask for 10% more", Icon = "money-bag", Pick = () => AskRaise(f, 10) },
+                new RadialDial.Item { Label = "5% off, stay longer", Icon = "spiral-calendar", Pick = () => { l.rent = Mathf.RoundToInt(l.rent * 0.95f); l.days += 60; l.term = Mathf.Max(l.term, 60); l.rel = Mathf.Min(100, l.rel + 12); Toast(c.name + " extended 60 days at $" + l.rent.ToString("N0") + "/day."); Hud.CloseModal(); } },
+                new RadialDial.Item { Label = l.net ? "Cover their utilities" : "Make them pay utilities", Icon = "high-voltage", Pick = () => { if (!l.net) { bool ok = l.rel > 55; if (ok) { l.net = true; l.rel -= 10; Toast(c.name + " agreed to pay their own utilities."); } else { l.rel -= 6; Toast(c.name + ": \"Not happening.\"", true); } } else { l.net = false; l.rel = Mathf.Min(100, l.rel + 8); Toast("You cover their utilities again. They appreciate it."); } Hud.CloseModal(); } },
+            }, new RadialDial.Options { Text = deal });
         }
 
         void AskRaise(int f, int pct)
