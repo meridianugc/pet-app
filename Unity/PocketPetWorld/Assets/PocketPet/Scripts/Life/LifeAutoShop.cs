@@ -358,18 +358,38 @@ namespace PocketPet
                 yield return snap("345-shop-supercharger", 1.4f);
                 ShopPickGroup(1);
                 yield return snap("346-shop-wheels", 1.8f);
-                shopCards.Show(CurSlot.Cards(), 2);
+                shopCards.Show(Owned(() => CurSlot.Cards()), 2);
                 ShopFocus(2);
                 yield return snap("347-shop-wheel-preview", 1.4f);
                 ShopPickGroup(2);
                 ShopPickSlot(4);
+                shopCards.Show(Owned(() => CurSlot.Cards()), 4); ShopFocus(4); shopCards.RefreshButton();
                 yield return snap("348-shop-spoiler", 1.8f);
+                ShopPickSlot(2);
+                shopCards.Show(Owned(() => CurSlot.Cards()), 2); ShopFocus(2); shopCards.RefreshButton();
+                yield return snap("351-shop-widebody", 1.8f);
                 ShopPickGroup(0);
                 ShopFocus(3);
                 yield return snap("349-shop-paint", 1.6f);
             }
             Hud.CloseModal();
             yield return snap("350-shop-closed", 1.2f);
+            // Every part shows on the car: twin turbos + blower through the hood, quad tips, big brakes, bottles.
+            EnsurePerf();
+            Save.carParts[0] = 2; Save.carParts[1] = 3; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2; Save.carParts[11] = 1; Save.nitrous = 2;
+            MyCar.Spec = MySpec(); ApplyMods(MyCar);
+            var at = MyCar.transform.position;
+            Dash.Show(false); HideBayWalls(true);
+            Cam(at + MyCar.transform.forward * 1.2f + Vector3.up * 0.9f, MyCar.transform.eulerAngles.y + 180, 50, 3.6f);
+            yield return snap("352-visible-twin-turbo-blower", 1.5f);
+            Cam(at - MyCar.transform.forward * 1.8f + Vector3.up * 0.4f, MyCar.transform.eulerAngles.y + 20, 12, 4f);
+            yield return snap("353-visible-exhaust-rear", 1.0f);
+            // Driving screen with NOS showing: nothing overlaps.
+            HideBayWalls(false);
+            Dash.ShowNitro(true);
+            Rig.Mode = CameraRig.View.Chase; Rig.FollowTarget = null; Rig.Walker = MyCar.transform; Rig.Yaw = 0; Rig.LookPitch = 14; Rig.Snap();
+            Dash.Show(true);
+            yield return snap("354-drive-hud-nos", 1.5f);
             ExitCar();
         }
     }
