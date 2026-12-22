@@ -76,6 +76,13 @@ namespace PocketPet
         /// Moves the car, minding walls, rails and other cars.
         void Travel(Vector3 next, float dt)
         {
+            // The highways' center barriers: the side of the car stays clear of them, turned nose included.
+            if (Town.I != null && !Spec.Boat)
+            {
+                float a = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Round(transform.eulerAngles.y / 90) * 90)) * Mathf.Deg2Rad;
+                float half = Width * 0.46f * Mathf.Cos(a) + Length * 0.47f * Mathf.Sin(a);
+                if (Town.I.MedianKeep(transform.position, ref next, half, out var rail)) Contact(rail, Vector3.zero, dt);
+            }
             if (Blocked(next)) Glance(next, dt);
             else transform.position = next;
             touching = Mathf.Max(0, touching - dt);

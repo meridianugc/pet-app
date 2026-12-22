@@ -27,7 +27,7 @@ namespace PocketPet
             // The LED boards over the highways put out an alert while the police are after you.
             PocketPet.Town.AlertText = () => Save.wanted <= 0 ? null : Save.wanted >= 3 ? "POLICE ACTIVITY\nROADBLOCKS AHEAD" : "WANTED VEHICLE\nREPORT SIGHTINGS";
             Car.Solids.Clear();
-            Car.Solids.AddRange(Town.Solids);
+            foreach (var r in Town.Solids) if (!Town.MedianRects.Contains(r)) Car.Solids.Add(r);   // center barriers: Town.MedianKeep
             Car.Solids.AddRange(Town.CarOnly);
             // Our house, yard, the side neighbors and the trees out front.
             Car.Solids.Add(new Rect(-0.6f, -0.6f, 15.2f, 18.4f));
