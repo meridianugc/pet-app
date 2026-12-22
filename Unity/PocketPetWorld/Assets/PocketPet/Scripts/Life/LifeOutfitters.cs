@@ -34,8 +34,9 @@ namespace PocketPet
             w.Exit.Add(new Act { Name = "Leave the shop", Minutes = 1, OnDone = l => l.LeaveShop() });
             for (int i = 0; i < 4; i++)
             {
+                int rackType = i == 0 ? Arms.Pistol : i + 1;
                 string kind = i == 0 ? "pistols" : i == 1 ? "SMGs" : i == 2 ? "shotguns" : "rifles";
-                w.St["rack" + i].Add(new Act { Name = "Look at the " + kind, Minutes = 0, Line = "Let's see what they've got.", OnDone = l => l.OpenOutfitters(0) });
+                w.St["rack" + i].Add(new Act { Name = "Look at the " + kind, Minutes = 0, Line = "Let's see what they've got.", OnDone = l => l.OpenGunRack(rackType) });
             }
             w.St["counter"].Add(new Act { Name = "Shop at the counter", Minutes = 0, OnDone = l => l.OpenOutfitters(0) });
             w.St["counter"].Add(new Act { Name = "Apply for a carry permit · $" + Arms.PermitPrice, Minutes = 15, Line = "I'd like a carry permit.", Blocked = s => s.permit ? "You already have one" : !CanBuy(s, Arms.PermitPrice) ? "Not enough money" : null, OnDone = l => l.ApplyPermit() });
@@ -117,6 +118,7 @@ namespace PocketPet
         void EnterShop()
         {
             if (OutfittersBlocked(Save) != null) { Toast(OutfittersBlocked(Save), true); return; }
+            Outfitters.StockGuns();
             ShopIn = Outfitters;
             You.ResetAll();
             You.Grid = ShopIn.Grid;
@@ -170,6 +172,7 @@ namespace PocketPet
         void OpenOutfitters(int tab)
         {
             shopTab = tab;
+            gunPage = -1;
             Hud.OpenModal("Maple Outfitters", new Vector2(1320, 720), out var body);
             string[] tabs = { "Guns", "Armor", "Ammo", "Gear", "Sniper" };
             for (int i = 0; i < tabs.Length; i++)
@@ -184,7 +187,7 @@ namespace PocketPet
             Ui.Stretch(area, 0, 0, 72, 0);
             switch (tab)
             {
-                case 0: GunCards(area, new[] { 0, 1, 2, 3, 4 }, false); break;
+                case 0: GunCounter(area, false); break;
                 case 1: ArmorCards(area); break;
                 case 2: AmmoCards(area, new[] { 0, 1, 2, 3 }, 1, false); break;
                 case 4: SniperCards(area); break;
@@ -249,29 +252,7 @@ namespace PocketPet
             Ui.Place((RectTransform)b.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14 + y), new Vector2(w - 28, 60));
         }
 
-        void GunCards(RectTransform area, int[] list, bool vic)
-        {
-            for (int i = 0; i < list.Length; i++)
-            {
-                int g = list[i];
-                var gun = Arms.Guns[g];
-                var card = ShopCard(area, i, list.Length, gun.Street ? "#6B5444" : "#C2622D", gun.Kind, gun.Name, out float w);
-                Shelf(card, w, "gun" + g, p => Arms.Make(p, g));
-                Stat(card, w, 0, "Damage", gun.Damage / 75f);
-                Stat(card, w, 1, "Fire rate", 1 - (gun.Rate - 0.08f) / 0.85f);
-                Stat(card, w, 2, "Range", gun.Range / 28f);
-                Stat(card, w, 3, "Accuracy", gun.Accuracy);
-                var holds = Ui.Label("Mag", card, "Holds " + gun.Mag + "  ·  " + Arms.Ammo[gun.Ammo].name.ToLower(), 17, Hud.Muted, false, TextAnchor.MiddleLeft);
-                Ui.Place(holds.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(18, 84), new Vector2(w - 36, 24));
-                bool owned = Save.guns.Contains(g);
-                int price = gun.Price;
-                if (owned) CardButton(card, w, Save.gun == g ? "In your hand" : "Carry this one", Save.gun != g, () => { Save.gun = g; mag = -1; Toast(gun.Name + " in hand."); Refresh(vic); });
-                else if (!vic && !Save.permit) CardButton(card, w, "Needs a permit", false, null);
-                else CardButton(card, w, "Buy · $" + price.ToString("N0"), vic ? Save.money + Save.dirty >= price : CanBuy(Save, price), () => BuyGun(g, vic));
-            }
-        }
-
-        void Refresh(bool vic) { if (vic) OpenVicArms(); else OpenOutfitters(shopTab); }
+        void Refresh(bool vic) { if (gunPage >= 0) OpenGunPage(gunPage, vic); else if (vic) OpenVicArms(); else OpenOutfitters(shopTab); }
 
         void BuyGun(int g, bool vic, bool dirty = false)
         {
@@ -290,7 +271,7 @@ namespace PocketPet
             Burst(You.Head, Shapes.Hex("#C2622D"));
             Toast((vic ? "Vic slides it over. " : "") + gun.Name + " is yours, with a box of " + Arms.Ammo[gun.Ammo].name.ToLower() + (gun.Sniper ? ". Climb to a sniper nest: Main Street, Maple City or Halden Tower (they're on your map)." : ". Hold the Fire button out on the street to use it.") + (vic ? "  Heat +5" : ""));
             if (!Shooting) Save.Write();
-            if (!vic && gun.Sniper) OpenOutfitters(4); else Refresh(vic);
+            Refresh(vic);
         }
 
         /// Straight from the dirty pile, with the 25% under-the-table premium.
@@ -309,21 +290,15 @@ namespace PocketPet
 
         void SniperCards(RectTransform area)
         {
-            // The rifle.
-            var g = Arms.Guns[Arms.Hawkeye];
-            var card = ShopCard(area, 0, 4, "#3B4034", g.Kind, g.Name, out float w);
-            Shelf(card, w, "gun" + Arms.Hawkeye, p => Arms.Make(p, Arms.Hawkeye));
-            Stat(card, w, 0, "Damage", 1);
-            Stat(card, w, 1, "Range", 1);
+            // The rifle the scope goes on, and the way to the whole rack.
+            int mine = SniperGun, shown = mine >= 0 ? mine : Arms.Hawkeye;
+            var g = Arms.Guns[shown];
+            var card = ShopCard(area, 0, 4, "#3B4034", mine >= 0 ? "Your sniper rifle" : g.Kind, g.Name, out float w);
+            GunPicture(card, shown, new Vector2(0.5f, 1), new Vector2(0, -78), new Vector2(w - 20, 112));
+            Stat(card, w, 0, "Damage", g.Damage / 160f);
+            Stat(card, w, 1, "Range", g.Range / 60f);
             Stat(card, w, 2, "Accuracy", g.Accuracy);
-            bool own = Save.guns.Contains(Arms.Hawkeye);
-            if (own) CardButton(card, w, "Yours · " + Save.ammo[3] + " rounds", false, null);
-            else if (!Save.permit) CardButton(card, w, "Needs a permit", false, null);
-            else
-            {
-                CardButton(card, w, "Pay dirty · $" + Mathf.CeilToInt(g.Price * DirtyPremium).ToString("N0"), CanPayDirty(g.Price), () => BuyGun(Arms.Hawkeye, false, true), 72);
-                CardButton(card, w, "Buy · $" + g.Price.ToString("N0"), CanBuy(Save, g.Price), () => BuyGun(Arms.Hawkeye, false));
-            }
+            CardButton(card, w, "All sniper rifles", true, () => OpenGunRack(Arms.SniperRifle));
             // The scopes.
             for (int s = 2; s <= 3; s++)
             {
@@ -403,12 +378,12 @@ namespace PocketPet
                 int price = Mathf.RoundToInt(a.price * markup);
                 var card = ShopCard(area, i, kinds.Length, a.color, "Ammo", a.name, out float w);
                 var uses = new List<string>();
-                foreach (var g in Arms.Guns) if (g.Ammo == k && !g.Street) uses.Add(g.Name);
+                foreach (var g in Arms.Guns) if (g.Ammo == k && !uses.Contains(Arms.Types[g.Type].name.ToLower())) uses.Add(Arms.Types[g.Type].name.ToLower());
                 Shelf(card, w, "ammo" + k, p => Arms.AmmoModel(p, k), 24, 16);
                 var have = Ui.Label("Have", card, Save.ammo[k] + " rounds", 30, Color.white, true, TextAnchor.MiddleLeft);
                 Ui.Place(have.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(w - 36, 44));
                 bool fits = Save.guns.Exists(g => Arms.Guns[g].Ammo == k);
-                var tip = Ui.Label("Tip", card, "Box of " + a.box + ". " + (fits ? "Fits a gun you own." : "For " + (k == 3 ? "rifles and snipers" : string.Join(", ", uses) + (k <= 1 ? " and street guns" : "")) + "."), 18, fits ? Hud.Mint : Hud.Muted, false, TextAnchor.UpperLeft);
+                var tip = Ui.Label("Tip", card, "Box of " + a.box + ". " + (fits ? "Fits a gun you own." : "For " + string.Join(", ", uses) + "."), 18, fits ? Hud.Mint : Hud.Muted, false, TextAnchor.UpperLeft);
                 Hud.Fit(tip, 13);
                 Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -278), new Vector2(w - 36, 92));
                 int kk = k;
@@ -460,12 +435,13 @@ namespace PocketPet
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 54));
             var area = Ui.Rect("Area", body);
             Ui.Stretch(area, 0, 0, 72, 0);
+            gunPage = -1;
             var left = Ui.Rect("Guns", area);
-            Ui.Place(left, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(612, 560));
-            GunCards(left, new[] { 5, 6, Arms.Ghost }, true);
+            Ui.Place(left, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(690, 548));
+            GunCounter(left, true);
             var right = Ui.Rect("Ammo", area);
-            Ui.Place(right, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(612, 560));
-            AmmoCards(right, new[] { 0, 1, 3 }, 1.3f, true);
+            Ui.Place(right, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(540, 548));
+            AmmoCards(right, new[] { 0, 1, 2, 3 }, 1.3f, true);
         }
 
         // ---------- The range ----------
@@ -487,7 +463,7 @@ namespace PocketPet
             Rig.Focus = ShopIn.RangeSpot + new Vector3(0, 1.1f, 3.4f); Rig.Yaw = 0; Rig.Pitch = 22; Rig.Distance = 7.6f;
             Rig.Snap();
             SetSpeed(1);
-            Toast(Save.gun < 0 ? "Dusty lends you a Ranger 9. Hold Fire, targets pop up for 40 seconds!" : "Hold Fire. Targets pop up for 40 seconds!");
+            Toast(Save.gun < 0 ? "Dusty lends you a Glock 17. Hold Fire, targets pop up for 40 seconds!" : "Hold Fire. Targets pop up for 40 seconds!");
         }
 
         void RangeTick(float dt)

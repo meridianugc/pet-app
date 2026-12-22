@@ -97,7 +97,17 @@ namespace PocketPet
         Arms.Scope Glass => Arms.Scopes[Mathf.Max(1, Scope)];
         float Zoom => Glass.Zooms[Mathf.Clamp(zoomIx, 0, Glass.Zooms.Length - 1)];
         float Fov => 36f / Zoom;
-        int SniperGun => Save.guns.Contains(Arms.Hawkeye) ? Arms.Hawkeye : Save.guns.Contains(Arms.Ghost) ? Arms.Ghost : -1;
+        /// The sniper rifle in his hand, or else the best one he owns.
+        int SniperGun
+        {
+            get
+            {
+                if (Save.gun >= 0 && Save.gun < Arms.Guns.Length && Arms.Guns[Save.gun].Sniper && Save.guns.Contains(Save.gun)) return Save.gun;
+                int best = -1;
+                foreach (var g in Save.guns) if (Arms.Guns[g].Sniper && (best < 0 || Arms.Guns[g].Price > Arms.Guns[best].Price)) best = g;
+                return best;
+            }
+        }
         bool HasSniper => SniperGun >= 0;
         // Lying at the parapet, the scope just past the sandbags so nothing of the nest itself is in the glass.
         Vector3 Eye => perch.Roof + Vector3.up * 0.85f + Quaternion.Euler(0, perch.Yaw, 0) * Vector3.forward * 1.2f;
@@ -248,7 +258,7 @@ namespace PocketPet
             t.Stand = p.Stand; t.Face = p.Face;
             var me = p;
             t.Add(new Act { Name = stairs ? "Take the stairs to the roof" : "Climb to the sniper nest", Minutes = 1, Line = "Let's get up there.", Blocked = s => NestBlocked(s), OnDone = l => l.EnterNest(me) });
-            t.Add(new Act { Name = "Look up at the roof", Minutes = 1, Line = "Nice view from up there, I bet.", Blocked = s => HasSniper ? "You've got the rifle. Climb up" : null, OnDone = l => l.Toast("A good spot for a sniper. Maple Outfitters sells the Hawkeye .308, and Vic has one without paperwork.") });
+            t.Add(new Act { Name = "Look up at the roof", Minutes = 1, Line = "Nice view from up there, I bet.", Blocked = s => HasSniper ? "You've got the rifle. Climb up" : null, OnDone = l => l.Toast("A good spot for a sniper. Maple Outfitters sells sniper rifles, and Vic has one without paperwork.") });
         }
 
         string NestBlocked(LifeSave s)
