@@ -12,7 +12,7 @@ namespace PocketPet
     {
         public static readonly Car.Model SuperSpec = new Car.Model
         {
-            Brand = "Solis", Name = "Phantom", Kit = "race", Price = 0,
+            Brand = "Solis", Name = "Phantom", Kit = "bl-phantom", Price = 0,
             TopSpeed = 44, Accel = 16f, Grip = 1.25f, BrakePower = 1.4f, Loud = 1.3f, Paint = "#14161C",
         };
 
@@ -30,6 +30,7 @@ namespace PocketPet
             superCar.Running = false;
             superCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
             Repaint(superCar.gameObject, SuperSpec.Kit, Shapes.Hex(SuperSpec.Paint));
+            PhantomDress();
             superThing = superCar.gameObject.AddComponent<Thing>();
             superThing.Id = "supercar"; superThing.Title = SuperSpec.Full;
             superThing.Add(new Act
@@ -85,7 +86,7 @@ namespace PocketPet
                 Save.carBelow = false;
                 SaveCar(); PlaceCarThing();
             }
-            superOld = MyCar; MyCar = superCar; superOut = true;
+            superOld = MyCar; MyCar = superCar; superOut = true; PhantomLookIn();
             superThing.Stand = SuperBay + new Vector3(-1.6f, 0, -0.4f);
             // The Phantom rolls off Bay 2 onto the elevator plate, then up we go.
             var car = superCar.transform;
@@ -110,7 +111,7 @@ namespace PocketPet
         {
             if (superOut || InCar) return;
             superLoose = false;
-            superOld = MyCar; MyCar = superCar; superOut = true;
+            superOld = MyCar; MyCar = superCar; superOut = true; PhantomLookIn();
             EnterCar();
         }
 
@@ -118,6 +119,7 @@ namespace PocketPet
         /// and the Phantom waits where you left it.
         void AfterExitSuper()
         {
+            PhantomLookOut();
             MyCar = superOld; superOld = null; superOut = false;
             superLoose = true;
             superThing.Stand = superCar.DriverDoor;
@@ -160,6 +162,46 @@ namespace PocketPet
             if (!away) return;
             SuperHome();
             Toast("The Phantom headed back to the vault.");
+        }
+
+        // ---------- The Phantom's own mods ----------
+        // While you drive the Phantom, the Save.car* fields hold ITS paint, parts and kit (so every
+        // shop menu works on it as is); your own car's are kept in Save.phantomStash until you step out.
+
+        void PhantomLookIn()
+        {
+            if (Save.phantomSwapped) return;
+            var mine = PackCurrent();
+            if (superOld != null) mine.fuel = superOld.Fuel;
+            Unpack(Save.phantom ?? new OwnedCar());
+            Save.car = mine.model; Save.carFuel = mine.fuel;
+            Save.phantomStash = mine;
+            Save.phantomSwapped = true;
+            if (superCar != null) superCar.Spec = MySpec();
+        }
+
+        void PhantomLookOut()
+        {
+            if (!Save.phantomSwapped) return;
+            var p = PackCurrent();
+            p.model = 0;
+            Save.phantom = p;
+            Unpack(Save.phantomStash ?? new OwnedCar());
+            Save.phantomSwapped = false;
+        }
+
+        /// Puts the Phantom's saved mods on it (paint, kit, wheels, engine parts).
+        void PhantomDress()
+        {
+            if (superCar == null || Save.phantom == null) return;
+            if (Save.phantomSwapped) { if (superOut) return; PhantomLookOut(); }
+            var mine = PackCurrent();
+            bool was = superOut; superOut = true;
+            Unpack(Save.phantom);
+            ApplyMods(superCar);
+            superCar.Spec = MySpec();
+            superOut = was;
+            Unpack(mine);
         }
     }
 }
