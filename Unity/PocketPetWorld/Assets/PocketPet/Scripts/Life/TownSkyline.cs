@@ -67,6 +67,12 @@ namespace PocketPet
                     if (j == 1 && i == 2) { TowerBlock(inner, 2); continue; }   // Aurora Financial Center
                     if (j == 3 && i == 2) { TowerBlock(inner, 3); continue; }   // Kestrel Building
                     if (j == 3 && i == 4) { TowerBlock(inner, 4); continue; }   // Northgate Tower
+                    if (i == 4 && j == 1)
+                    {
+                        // Skyline Garage: a strip of paving out front, trees and lawn behind.
+                        AddGarage(1, "Skyline Garage", inner, new Vector2(inner.center.x - ParkingGarage.W / 2, inner.yMin + 4), 5, "#2F6BFF");
+                        k++; continue;
+                    }
                     Block(inner, k++, 100 + i, 100 + j);
                 }
 
@@ -169,7 +175,7 @@ namespace PocketPet
                     {
                         if (f1 - f0 < 0.5f) continue;
                         Shapes.Box(root, P(r, (f0 + f1) / 2, 0, 0.45f), Size(r, f1 - f0, 0.6f, 0.9f), Jersey, "Barrier");
-                        Solids.Add(Strip(r, f0, f1, 0, 0.7f));
+                        AddGroundMedian(r, f0, f1, 0.3f, Strip(r, f0, f1, 0, 0.7f));
                     }
                     foreach (int side in new[] { -1, 1 })
                     {

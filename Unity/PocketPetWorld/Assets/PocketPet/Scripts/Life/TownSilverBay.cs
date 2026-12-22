@@ -13,7 +13,7 @@ namespace PocketPet
     {
         public const float RiverW = 758, RiverE = 880, RiverY = -1.3f;
         public const float BayW = 902, BayE = 1546, BayN = 300, BayS = -380, BridgeZ = -295, TunnelZ = 40;
-        public const float GolfAve = 1230, GolfN = 470;
+        public const float GolfAve = 1230, GolfN = 514;
         public static readonly Rect BayArea = Rect.MinMaxRect(BayW - 8, BayS - 8, BayE + 8, BayN + 8);
         static readonly float[] BayAves = { 975, 1060, 1145, 1230, 1315, 1400, 1480 };
         static readonly string[] BayAveNames = { "Wharf Avenue", "Copper Avenue", "Mint Avenue", "Exchange Avenue", "Arena Way", "Seaview Avenue", "Bluff Avenue" };
@@ -598,7 +598,7 @@ namespace PocketPet
 
         void Golf()
         {
-            var area = Rect.MinMaxRect(BayW + 4, BayN + 8 + 4, BayE - 4, World.yMax - 6);
+            var area = Rect.MinMaxRect(BayW + 4, BayN + 8 + 4, BayE - 4, NorthZ - 6);
             var fair = Shapes.Mat(Shapes.Hex("#7CC36B"), 0.1f);
             var rough = Shapes.Mat(Shapes.Hex("#5E9E50"), 0.08f);
             var sand = Surf.Get("sand", "#E8D9A8", 1, true);
