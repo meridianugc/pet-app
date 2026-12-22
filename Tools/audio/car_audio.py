@@ -113,9 +113,10 @@ def ring(fn, y):
     """Runs a filter over a loop as if it had always been going round."""
     return fn(np.tile(y, 3))[len(y):2 * len(y)]
 
-def bank(name, cyl, order, sim, points, idle, core=0.75):
+def bank(name, cyl, order, sim, points, idle, core=0.75, air=1.0):
     """points: (rpm, source id, traced line). The dyno recording gives the tone and the roar; the simulated
-    engine underneath keeps the firing note solid where the room drowns it. core = how much of it."""
+    engine underneath keeps the firing note solid where the room drowns it. core = how much of it.
+    air: how much hiss above 2.5 kHz to keep (dyno fans, induction rush)."""
     global CYL; CYL = cyl; states = []; lines = {}; made = []
     for rpm, i, pts in points:
         key = (i, tuple(pts))
@@ -128,7 +129,9 @@ def bank(name, cyl, order, sim, points, idle, core=0.75):
     # Even out how the microphone heard each stretch, so the car keeps one voice through the revs.
     whole = np.concatenate([np.tile(y, 2) for _, y, _ in made[1:]])
     for n, (rpm, y, c) in enumerate(made):
-        y = ring(lambda t: match(t, whole, 6), y); y /= rms(y)
+        y = ring(lambda t: match(t, whole, 6), y)
+        if air < 1: y = ring(lambda t: t * air + lp(t, 2500, 1) * (1 - air), y)
+        y /= rms(y)
         z = simulated(sim, rpm * order, len(y)); z = ring(lambda t: match(t, whole, 8), z); z /= rms(z)
         mix = y + z * (core if n else core * 0.5)
         for ld in (0, 100):
@@ -150,7 +153,7 @@ def banks():
     bank("v8real", 8, 1 / 15, "v8", [(2600, v8, p2), (3400, v8, p2), (4300, v8, p1), (5200, v8, p1), (6100, v8, p1), (7000, v8, p1)], (850, y, c))
     idle, c = idle_loop("113205", 36, 41, 1.2, 1.95)
     s = "496171"; q = [(11.6, 160), (18, 178), (19.5, 195), (21, 235), (22.5, 285), (24, 365), (25.2, 412)]
-    bank("i6real", 6, 1 / 20, "i6", [(1750, s, [(28.6, 98), (29.3, 90), (31, 84)]), (3900, s, q), (4700, s, q), (5700, s, q), (6800, s, q), (7900, s, q)], (900, idle, c), 0.9)
+    bank("i6real", 6, 1 / 20, "i6", [(1750, s, [(28.6, 98), (29.3, 90), (31, 84)]), (3900, s, q), (4700, s, q), (5700, s, q), (6800, s, q), (7900, s, q)], (900, idle, c), 0.9, 0.3)
     s = "183654"; q = [(6, 80), (12.5, 143), (18, 205), (22.8, 250)]
     bank("fourreal", 4, 1 / 30, "i6", [(2600, s, q), (3300, s, q), (4100, s, q), (5000, s, q), (5900, s, q), (6700, s, q), (7400, s, q)], (900, idle, c), 1.0)
 

@@ -33,7 +33,7 @@ namespace PocketPet
         static Band Cut(float hz) => new Band('c', hz, 0.7f, 0);      // low pass: a muffler
 
         /// The factory system: big mufflers, everything sharp taken off.
-        static ExhaustVoice Factory() => new ExhaustVoice { Bands = new[] { Cut(3200), High(1800, -4), Peak(110, 0.9f, 1.5f) }, Pops = 0.35f, Loud = 0.86f };
+        static ExhaustVoice Factory() => new ExhaustVoice { Bands = new[] { Cut(1100), High(1800, -4), Peak(110, 0.9f, 2f) }, Pops = 0.35f, Loud = 0.86f };
 
         public static ExhaustVoice For(EngineParts p)
         {
@@ -92,6 +92,8 @@ namespace PocketPet
             return v;
         }
 
+        const float Strength = 1.7f;     // over a phone speaker the brands have to differ more than on a test bench
+
         /// Runs a seamless loop through the pipe. The filters go round twice, so the ends still meet.
         public float[] Apply(float[] loop, int rate, float load, int intake = 0)
         {
@@ -104,8 +106,9 @@ namespace PocketPet
             int n = loop.Length;
             var d = (float[])loop.Clone();
             double before = Power(d);
-            foreach (var b in Bands)
+            foreach (var band in Bands)
             {
+                var b = band; b.Db *= Strength;
                 if (b.Hz > rate * 0.45f) continue;
                 var f = new EqBand(b, rate);
                 for (int i = 0; i < n; i++) f.Run(d[i]);
