@@ -162,6 +162,11 @@ namespace PocketPet
             R.apts = true; if (R.units.Count == 0) SeedUnits();
             OpenAptBooks();
             yield return snap("676-units", 1.2f);
+            OpenDeal(2);
+            yield return snap("677-buy-car", 1.5f);
+            Save.flipModel = 1; Save.flipPaid = 4200; Save.flipCondition = 71;
+            SellProject();
+            yield return snap("678-car-offers", 1.2f);
             Hud.CloseModal();
         }
     }

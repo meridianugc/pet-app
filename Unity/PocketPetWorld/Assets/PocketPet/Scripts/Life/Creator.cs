@@ -232,11 +232,14 @@ namespace PocketPet
                 int index = i;
                 var d = Dreams.All[i];
                 var card = Hud.Card("Dream", page1, new Color(1, 1, 1, 0.08f));
-                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -164 - i * 96), new Vector2(700, 84));
-                var n = Ui.Label("Name", card.transform, d.name, 28, Color.white, true, TextAnchor.UpperLeft);
-                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -10), new Vector2(600, 36));
-                var l = Ui.Label("Line", card.transform, d.line, 20, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -48), new Vector2(600, 28));
+                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40 + i % 3 * 238, -164 - i / 3 * 236), new Vector2(226, 224));
+                Hud.Art(card.transform, ActIcons.Art(DreamPics[i]), new Vector2(0, 32), 124);
+                var n = Ui.Label("Name", card.transform, d.name, 23, Color.white, true);
+                Hud.Fit(n, 14);
+                Ui.Place(n.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(210, 32));
+                var l = Ui.Label("Line", card.transform, d.line, 16, Hud.Muted, false);
+                Hud.Fit(l, 11);
+                Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(210, 26));
                 var btn = card.gameObject.AddComponent<Button>();
                 btn.onClick.AddListener(() => { Life.Sfx("ui_select_003", 0.5f); life.Save.dream = Dreams.All[index].id; Repaint(); });
                 dreamCards[i] = card;
@@ -281,6 +284,7 @@ namespace PocketPet
             Swatches(pieceRow, names[piece], colors, now, -622, v => { set(v); Restyle(); }, 40);
         }
         readonly Image[] dreamCards = new Image[5];
+        static readonly string[] DreamPics = { "briefcase", "man-cook", "racing-car", "shield", "stethoscope" };
 
         void Repaint()
         {
