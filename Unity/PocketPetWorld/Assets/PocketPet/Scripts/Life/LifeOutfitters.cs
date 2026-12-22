@@ -405,12 +405,12 @@ namespace PocketPet
                 var uses = new List<string>();
                 foreach (var g in Arms.Guns) if (g.Ammo == k && !g.Street) uses.Add(g.Name);
                 Shelf(card, w, "ammo" + k, p => Arms.AmmoModel(p, k), 24, 16);
-                Blurb(card, w, "Box of " + a.box + ".\nFits " + (k == 3 ? "rifles and snipers" : string.Join(", ", uses) + (k <= 1 ? " and street guns" : "")) + ".", -340);
                 var have = Ui.Label("Have", card, Save.ammo[k] + " rounds", 30, Color.white, true, TextAnchor.MiddleLeft);
                 Ui.Place(have.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(w - 36, 44));
                 bool fits = Save.guns.Exists(g => Arms.Guns[g].Ammo == k);
-                var tip = Ui.Label("Tip", card, fits ? "Fits a gun you own." : "No gun of yours takes these.", 17, fits ? Hud.Mint : Hud.Muted, false, TextAnchor.MiddleLeft);
-                Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -274), new Vector2(w - 36, 26));
+                var tip = Ui.Label("Tip", card, "Box of " + a.box + ". " + (fits ? "Fits a gun you own." : "For " + (k == 3 ? "rifles and snipers" : string.Join(", ", uses) + (k <= 1 ? " and street guns" : "")) + "."), 18, fits ? Hud.Mint : Hud.Muted, false, TextAnchor.UpperLeft);
+                Hud.Fit(tip, 13);
+                Ui.Place(tip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -278), new Vector2(w - 36, 92));
                 int kk = k;
                 bool can1 = vic ? Save.money + Save.dirty >= price : CanBuy(Save, price);
                 bool can5 = vic ? Save.money + Save.dirty >= price * 5 : CanBuy(Save, price * 5);

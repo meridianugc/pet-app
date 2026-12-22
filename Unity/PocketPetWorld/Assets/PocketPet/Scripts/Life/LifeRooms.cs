@@ -30,7 +30,7 @@ namespace PocketPet
         {
             Hud.OpenModal("Oakline Builders", new Vector2(1300, 690), out var body);
             int built = RoomsBuilt;
-            var sum = Ui.Label("Sum", body, built == 0 ? "Add a room to your home. Each new room costs more than the last." : built + " of 4 rooms added  ·  next room $" + NextRoomPrice.ToString("N0"), 22, Hud.Gold, true, TextAnchor.UpperLeft);
+            var sum = Ui.Label("Sum", body, built == 0 ? "Next room $" + NextRoomPrice.ToString("N0") : built + " of 4 rooms  ·  next $" + NextRoomPrice.ToString("N0"), 22, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(680, 30));
             var realty = Hud.Pill(body, "Bigger house  ›", Hud.Gold, Hud.Ink, 20, () => { Hud.CloseModal(); OpenRealty(); });
             Ui.Place((RectTransform)realty.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 6), new Vector2(220, 46));

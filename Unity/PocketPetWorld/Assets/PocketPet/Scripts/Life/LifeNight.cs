@@ -294,7 +294,7 @@ namespace PocketPet
                 {
                     int cost = Mathf.RoundToInt(buy * qty * (Save.stash ? 0.7f : 1f));
                     bool ok = !locked && Save.money + Save.dirty >= cost;
-                    var b = Hud.Pill(card.transform, qty + " · $" + (cost >= 10000 ? (cost / 1000f).ToString("0.#") + "k" : cost.ToString("N0")), ok ? (qty == small ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == small ? Hud.Ink : ok ? Color.white : Hud.Muted, 19, () =>
+                    var b = Hud.Pill(card.transform, qty + "\n$" + (cost >= 10000 ? (cost / 1000f).ToString("0.#") + "k" : cost.ToString("N0")), ok ? (qty == small ? Hud.Mint : new Color(1, 1, 1, 0.14f)) : new Color(1, 1, 1, 0.06f), ok && qty == small ? Hud.Ink : ok ? Color.white : Hud.Muted, 19, () =>
                     {
                         if (!ok) { Sfx("ui_error_004", 0.4f); return; }
                         PayMixed(cost);
@@ -306,8 +306,6 @@ namespace PocketPet
                     i++;
                 }
             }
-            var note = Ui.Label("Note", body, "Buyers text you day and night. Heat drops a little every day. Big orders and smuggling runs are in Hustles > Smuggling.", 20, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(note.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 6), new Vector2(1290, 30));
         }
 
         void NightCard(RectTransform body)

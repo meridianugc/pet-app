@@ -139,6 +139,7 @@ namespace PocketPet
             { "Business", "briefcase" }, { "Chef", "man-cook" }, { "Mechanic", "mechanic" }, { "Medical", "stethoscope" }, { "Police", "police-officer" }, { "Army", "military-medal" },
             // Skills.
             { "Cooking", "cooking" }, { "Charisma", "microphone" }, { "Fitness", "person-lifting-weights" }, { "Creativity", "artist-palette" }, { "Driving", "racing-car" }, { "Aim", "bullseye" },
+            { "Off the kitchen", "cooking" }, { "Off the den", "television" }, { "Off the living room", "house" }, { "Off the bedroom", "bed" },
             { "Tonight", "party-popper" }, { "Upgrades", "wrench" }, { "The books", "money-bag" }, { "Underground vault", "elevator" }, { "The lot to the east", "person-swimming" }, { "Pool yard (yours)", "person-swimming" }, { "The lot to the west", "hammer" },
         };
 
