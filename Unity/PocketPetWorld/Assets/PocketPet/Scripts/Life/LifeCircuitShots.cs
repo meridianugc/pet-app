@@ -57,7 +57,7 @@ namespace PocketPet
             // The World Final under lights, from the middle of the grid, with a stop.
             Save.f1Licence = true; Save.f1Podium = 6; Save.minute = 21 * 60; gpTier = 3; gpTeam = 0; gpTire = 0; gpField = null;
             OpenGarages(); yield return snap("821-garage-night", 1.5f);
-            gpTier = 3; gpTire = 0; gpAuto = -1; GpGrid(5);
+            gpTier = 3; gpTire = 0; gpAuto = -1; GpGrid(5); race1.Laps = 3;   // a short one, so the tour fits its time
             yield return new WaitForSeconds(4.4f); Now("830-lights");
             until = Time.realtimeSinceStartup + 20; while (gp == GpPhase.Grid && Time.realtimeSinceStartup < until) yield return null;
             gpAuto = 0.95f; yield return new WaitForSeconds(1.6f); Now("831-launch");
@@ -67,7 +67,7 @@ namespace PocketPet
             {
                 var me = race1.Me;
                 if (me.Lap != laps) { laps = me.Lap; Note("race lap " + laps + " P" + race1.Place(me) + " last " + me.Last.ToString("0.00") + " wear " + sim1.Wear.ToString("0.00") + " dmg " + sim1.Damage.ToString("0.00") + " fps " + (1 / Time.smoothDeltaTime).ToString("0")); }
-                if (!asked && me.Lap >= 2) { asked = true; PitCall(); }
+                if (!asked && me.Lap >= 0 && race1.Clock > 10) { asked = true; PitCall(); }
                 if (me.Pitting && !lane && Circuit.Point(me.S, 0).x > 1070) { lane = true; Now("835-pit-lane"); }
                 if (me.BoxLeft > 0 && !box) { box = true; Now("836-tires"); }
                 if (wheel < 3 && race1.Clock > 12 && Time.time > wheelAt) foreach (var r in race1.Cars) { float d = Circuit.Ahead(me.S, r.S); if (!r.Me && d > 5 && d < 22) { Now("84" + wheel + "-battle"); wheel++; wheelAt = Time.time + 9; break; } }
