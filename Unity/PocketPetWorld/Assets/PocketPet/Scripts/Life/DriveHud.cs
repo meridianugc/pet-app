@@ -144,7 +144,7 @@ namespace PocketPet
             var frame = Ui.Panel("Minimap", root, Shapes.Hex("#6E9C66"), true);
             frame.type = Image.Type.Simple;
             Ui.Shadow(frame, 0.3f, 6);
-            Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -198), new Vector2(200, 200));
+            Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -194), new Vector2(184, 184));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             frame.gameObject.AddComponent<Button>().onClick.AddListener(() => MapPressed?.Invoke());
             mapRotor = Ui.Rect("Rotor", frame.transform);
@@ -174,7 +174,7 @@ namespace PocketPet
             var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
             ring.transform.SetParent(root, false);
             ring.sprite = Icons.Ring(0.05f); ring.color = new Color(1, 1, 1, 0.9f); ring.raycastTarget = false;
-            Ui.Place(ring.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -198), new Vector2(200, 200));
+            Ui.Place(ring.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -194), new Vector2(184, 184));
             var me = new GameObject("You", typeof(RectTransform)).AddComponent<Image>();
             me.transform.SetParent(frame.transform, false);
             me.sprite = Icons.Get("play1"); me.color = Color.white; me.raycastTarget = false;
@@ -208,7 +208,7 @@ namespace PocketPet
             targetArrow.gameObject.SetActive(false);
 
             var mapCap = Ui.Label("Map", root, "TAP FOR MAP", 15, new Color(1, 1, 1, 0.85f), true);
-            Ui.Place(mapCap.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30 - 100 + 100, -198 - 200 - 4), new Vector2(200, 22));
+            Ui.Place(mapCap.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30 - 92 + 100, -194 - 184 - 2), new Vector2(200, 22));
             mapCap.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.5f);
 
             // Where you are, top center.
@@ -353,8 +353,8 @@ namespace PocketPet
             fuelFill.color = car.Fuel < 15 ? Hud.Coral : Hud.Gold;
             mapContent.anchoredPosition = -new Vector2(mapAt.x, mapAt.z) * MapScale;
             mapRotor.localRotation = Quaternion.Euler(0, 0, heading);
-            var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 92;
-            northLabel.anchoredPosition = new Vector2(n.x, n.y - 100);
+            var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 84;
+            northLabel.anchoredPosition = new Vector2(n.x, n.y - 92);
             northLabel.anchorMin = northLabel.anchorMax = new Vector2(0.5f, 1);
             wayDot.rectTransform.localRotation = Quaternion.Euler(0, 0, -heading);   // pin stays upright as the map turns
             var goal = target ?? waypoint;
