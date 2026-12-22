@@ -103,7 +103,7 @@ namespace PocketPet
         /// below: the new car waits on the vault elevator; otherwise it appears at (at, yaw).
         void SwapTo(int i, bool below, Vector3 at, float yaw)
         {
-            if (i < 0 || i >= Save.fleet.Count || InCar || superOut) return;
+            if (i < 0 || i >= Save.fleet.Count || InCar || superOut || inRide) return;
             SaveCar();
             var cur = PackCurrent();
             var pick = Save.fleet[i];
