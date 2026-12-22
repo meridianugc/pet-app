@@ -40,6 +40,23 @@ namespace PocketPet
             Save.carFuel = c.fuel;
         }
 
+        /// One time: the cars bought before you could keep more than one come back to the vault.
+        void RestoreOldCars()
+        {
+            if (Save.carsBack) return;
+            Save.carsBack = true;
+            if (!Save.carClaimed) return;
+            var back = new List<string>();
+            foreach (var name in new[] { "Mustang Dark Horse", "370Z", "R-Spec GT" })
+            {
+                int m = Array.FindIndex(Car.Lineup, x => x.Name == name);
+                if (m < 0 || m == Save.car || Save.fleet.Exists(f => f.model == m)) continue;
+                Save.fleet.Add(new OwnedCar { model = m });
+                back.Add(CarName(m));
+            }
+            if (back.Count > 0) Toast("Back in your vault: " + string.Join(", ", back) + ". Tap the garage door and Bring a car up to drive any of them.");
+        }
+
         /// Your current car stays yours when you buy another: it goes down to the vault.
         void KeepOldCar()
         {
