@@ -45,7 +45,16 @@ namespace PocketPet
         }
 
         public bool ShotNitro;
-        public void ShowNitro(bool on) { if (nos != null) nos.gameObject.SetActive(on); }
+        public void ShowNitro(bool on)
+        {
+            if (nos == null || nos.gameObject.activeSelf == on) return;
+            nos.gameObject.SetActive(on);
+            // Horn, lights and Get out sit above the NOS pedal when it's there, so nothing covers it.
+            float y = on ? 392 : 300;
+            for (int i = 0; i < topRow.Length; i++)
+                if (topRow[i] != null) topRow[i].anchoredPosition = new Vector2(topRow[i].anchoredPosition.x, y);
+        }
+        readonly RectTransform[] topRow = new RectTransform[3];
         public void Show(bool on) { root.gameObject.SetActive(on); if (!on) { Gas = Brake = 0; } }
 
         void Lay(Town town)
@@ -75,6 +84,7 @@ namespace PocketPet
             Hud.RoundButton(root, "door", Glass, Color.white, 86, () => GetOut?.Invoke(), out var doorImg);
             Ui.Place(doorImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-234, 300), new Vector2(86, 86));
             Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(lightsBtn.transform, "Lights"); Hud.AddCaption(doorImg.transform, "Get out");
+            topRow[0] = hornImg.rectTransform; topRow[1] = lightsBtn.rectTransform; topRow[2] = doorImg.rectTransform;
 
             // Speedometer, bottom center.
             var dial = Hud.Card("Speedometer", root, Glass);
