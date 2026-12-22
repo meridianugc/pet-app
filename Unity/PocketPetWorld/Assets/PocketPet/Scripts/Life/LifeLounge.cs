@@ -51,7 +51,7 @@ namespace PocketPet
             r.Vivian.Add(new Act
             {
                 Name = "Buy the Gilded Lounge · $" + LoungePrice.ToString("N0"), Minutes = 5, Line = "I'd like to make you an offer.",
-                Blocked = s => s.lounge ? "It's already yours" : !CanBuy(s, LoungePrice) ? "You need $" + LoungePrice.ToString("N0") : null,
+                Blocked = s => s.lounge ? "It's already yours" : !CanBuy(s, LoungePrice) ? ShortBy(s, LoungePrice) : null,
                 OnDone = l => l.BuyLounge(),
             });
             r.Vivian.Add(new Act { Name = "Talk business", Minutes = 0, Blocked = s => !s.lounge ? "Vivian only talks business with the owner" : null, OnDone = l => l.OpenLoungeOffice() });

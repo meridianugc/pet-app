@@ -46,7 +46,7 @@ namespace PocketPet
             if (a == null) return;
             string why = a.Blocked?.Invoke(Save);
             if (why != null) { Toast(why, true); return; }
-            if (!CanBuy(Save, a.Cost)) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, a.Cost)) { Toast(ShortBy(Save, a.Cost), true); return; }
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
             You.Enqueue(phone, a);
             if (Speed == 0) SetSpeed(1);
