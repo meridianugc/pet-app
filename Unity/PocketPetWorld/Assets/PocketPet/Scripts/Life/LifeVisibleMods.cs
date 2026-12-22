@@ -192,5 +192,44 @@ namespace PocketPet
                 }
             }
         }
+
+        /// Cloud shots (OnlyShots "parts"): the visible parts on several cars, front-engine and mid-engine.
+        System.Collections.IEnumerator VisibleModsShots(System.Func<string, float, System.Collections.IEnumerator> snap)
+        {
+            void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.minute = 13 * 60;
+            Save.money = 120000;
+            int n = 355;
+            foreach (var kit in new[] { "bl-mustang", "bl-370z", "bl-sti", "bl-720s" })
+            {
+                int idx = System.Array.FindIndex(Car.Lineup, m => m.Kit == kit);
+                if (idx < 0) continue;
+                Save.car = idx; Save.carClaimed = true;
+                Save.carPaint = ""; Save.carGlow = ""; Save.kit = new int[KitParts.Length];
+                Save.carParts = new int[PerfParts.Length];
+                Save.carParts[0] = 2; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2; Save.carParts[11] = 1; Save.nitrous = 2;
+                RebuildCar();
+                if (MyCar == null) continue;
+                MyCar.transform.SetPositionAndRotation(new Vector3(102f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
+                MyCar.Stop(); MyCar.Running = true;
+                MyCar.Spec = MySpec(); ApplyMods(MyCar);
+                var t = MyCar.transform;
+                bool mid = MidEngine(MyCar);
+                float L = MyCar.Length;
+                var bay = t.position + t.forward * (mid ? -L * 0.3f : L * 0.3f) + Vector3.up * 1.0f;
+                string name = kit.Substring(3);
+                Cam(bay, t.eulerAngles.y + (mid ? 0 : 180) + 25, 42, 3.2f);
+                yield return snap(n++ + "-parts-" + name + "-twin-turbo", 1.6f);
+                Cam(t.position - t.forward * L * 0.45f + Vector3.up * 0.5f, t.eulerAngles.y + 25, 12, 4f);
+                yield return snap(n++ + "-parts-" + name + "-rear", 0.8f);
+                Save.carParts[0] = 0; Save.carParts[1] = 3;
+                MyCar.Spec = MySpec(); ApplyMods(MyCar);
+                Cam(bay, t.eulerAngles.y + (mid ? 0 : 180) - 25, 42, 3.2f);
+                yield return snap(n++ + "-parts-" + name + "-supercharger", 1.2f);
+            }
+        }
     }
 }
