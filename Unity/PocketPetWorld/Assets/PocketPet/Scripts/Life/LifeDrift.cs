@@ -563,13 +563,13 @@ namespace PocketPet
                 Image Bar(Color color, float y)
                 {
                     var back = Ui.Panel("Bar", slideUi, new Color(0.05f, 0.06f, 0.1f, 0.6f), false, 4f); back.raycastTarget = false;
-                    Ui.Place(back.rectTransform, top, new Vector2(1, 1), new Vector2(-180, y), new Vector2(330, 24));
+                    Ui.Place(back.rectTransform, top, new Vector2(1, 1), new Vector2(-190, y), new Vector2(330, 24));
                     var fill = Ui.Panel("Fill", back.transform, color, false, 4f); fill.raycastTarget = false;
                     Ui.Place(fill.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(3, 0), new Vector2(18, 18));
                     return fill;
                 }
-                slideBarMine = Bar(Hud.Mint, -108); slideBarFoe = Bar(Shapes.Hex(slider.Tint), -142);
-                slideTheirs = Lit(slideUi, slider.Name, 24, Color.Lerp(Shapes.Hex(slider.Tint), Color.white, 0.4f), top, new Vector2(-345, -172), new Vector2(330, 32));
+                slideBarMine = Bar(Hud.Mint, -156); slideBarFoe = Bar(Shapes.Hex(slider.Tint), -190);
+                slideTheirs = Lit(slideUi, slider.Name, 24, Color.Lerp(Shapes.Hex(slider.Tint), Color.white, 0.4f), top, new Vector2(-355, -218), new Vector2(330, 32));
             }
             else slideBarMine = null;
             // The seven things the line judge wants: rounds are posts, bars are zones.
@@ -583,7 +583,7 @@ namespace PocketPet
                 slideMarks[i] = m;
             }
             slideBig = Lit(slideUi, "", 76, new Color(1, 1, 1, 0), top, new Vector2(0, -318), new Vector2(1200, 100)); slideBig.fontStyle = FontStyle.Italic;
-            slideHint = Lit(slideUi, "", 38, Color.white, top, new Vector2(0, -420), new Vector2(1100, 50));
+            slideHint = Lit(slideUi, "", 30, Color.white, top, new Vector2(-70, -420), new Vector2(900, 50));
             slideLamps = new Image[3];
             for (int i = 0; i < 3; i++)
             {

@@ -46,7 +46,7 @@ namespace PocketPet
             if (a == null) return;
             string why = a.Blocked?.Invoke(Save);
             if (why != null) { Toast(why, true); return; }
-            if (!CanBuy(Save, a.Cost)) { Toast("Not enough money.", true); return; }
+            if (!CanBuy(Save, a.Cost)) { Toast(ShortBy(Save, a.Cost), true); return; }
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
             You.Enqueue(phone, a);
             if (Speed == 0) SetSpeed(1);
@@ -238,6 +238,7 @@ namespace PocketPet
                 y -= hh + 12;
             }
             Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(492, -y));
+            KeepScroll(scroll, "messages");
             if (inbox.Count > 0)
             {
                 var hint = Ui.Label("Hint", body, "Swipe a text left to delete it", 16, Hud.Muted, false);

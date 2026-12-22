@@ -30,7 +30,22 @@ namespace PocketPet
 
         void Slide(float dt, float gas)
         {
-            float yaw = transform.eulerAngles.y, before = yaw;
+            float before = transform.eulerAngles.y;
+            // Small steps, so a slide feels the same (and spins no easier) when the phone drops frames.
+            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.02f));
+            for (int i = 0; i < steps; i++) SlideStep(dt / steps, gas);
+            Terrain(dt);
+            Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
+            // The front wheels point where the car is going.
+            Animate(dt, Mathf.DeltaAngle(before, transform.eulerAngles.y) / dt, gas, Brake, Mathf.Clamp(-Slip * 0.75f, -38, 38));
+            Smoke(dt);
+            Rubber();
+            Flames();
+        }
+
+        void SlideStep(float dt, float gas)
+        {
+            float yaw = transform.eulerAngles.y;
             if (spinLeft > 0)
             {
                 // All the way round once, scrubbing speed, and you come out pointing down the road again.
@@ -64,13 +79,6 @@ namespace PocketPet
             var next = transform.position + Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Speed * dt;
             if (Blocked(next)) Glance(next, dt);
             else transform.position = next;
-            Terrain(dt);
-            Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
-            // The front wheels point where the car is going.
-            Animate(dt, Mathf.DeltaAngle(before, yaw) / dt, gas, Brake, Mathf.Clamp(-Slip * 0.75f, -38, 38));
-            Smoke(dt);
-            Rubber();
-            Flames();
         }
 
         // ---------- Black lines on the asphalt ----------
