@@ -1,0 +1,19 @@
+Every sound here, and the taps, doors and wrenches in ../Audio, is cut from a real recording on freesound.org
+by Tools/audio/car_audio.py. The numbers are Freesound sound ids (https://freesound.org/search/?q=<id>).
+
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), cut, filtered and level-matched:
+  873008  exhaust crackles (pop_0..4): "car pass by - afterfire crackle-tune crackle map ..." by klankbeeld
+  750729  supercharger (blower): "Race Car Jalopy Muscle Car Dragster Hot Rod Supercharger ..." by fudgealtoid
+
+CC0 (public domain):
+  Engines   213665 1700 hp hot rod on a dyno, Ears68 (EngineBanks/v8real); 496171 turbo import on a dyno, editboy23 (i6real);
+            183654 dyno pull, dezoris (fourreal); 535038 muscle car idle, FreeCarSoundsGaming; 113205 Lotus Elise idle, victormalloy.
+            Each is layered over the matching Engine Simulator loop (MIT, see Tools/audio/engine-banks.md).
+  Cam idles 712593 Big Cam C6 Corvette, Angel_soto (camidle_2, camidle_3, chop shape); 157142 idle, cr4sht3st (camidle_1)
+  Boost     496171 (spool, blowoff_1); 659544 (blowoff_0)
+  Crackles  797835, 105351, 675723 (pop_5 and up)
+  Tires     71739 (skid)
+  Horns     118807 Mustang; 371853, 174819, 662553, 388276, 480002 (horn_1..5)
+  Doors     778421, 563934, 424031, 556690      Wrenches  349398, 383887, 458855
+  Taps      870289, 348225, 788643, 504171, 265188, 323746, 323744, 841252, 397602, 142594, 36838, 573159, 622060, 237936
+  Money     209578, 211453                        Bell      532751
