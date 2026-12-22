@@ -1,42 +1,67 @@
 """Real gun photos from Wikimedia Commons, only public domain, CC0, CC BY and CC BY-SA.
-  python photos.py find WORK [keys...]     candidates per gun: WORK/key/N.jpg, WORK/key/info.json, WORK/key.jpg (sheet)
+  python photos.py find WORK [keys...]      candidates per gun, no downloads: WORK/key/info.json
+  python photos.py fetch WORK picks.txt     downloads only the picked ones as WORK/key/N.img, one a minute at most
   python photos.py use WORK DEST picks.txt  picks.txt lines: "key 3 0 5" -> DEST/key_1.jpg.. (2:1, 1024 wide) and credits.txt"""
-import sys, os, json, re, html, time, urllib.parse, urllib.request
+import sys, os, json, re, html, time, urllib.parse, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFilter
 import io
-API = "https://commons.wikimedia.org/w/api.php"
-Q = dict(glock17="Glock 17 pistol", m1911="M1911A1 pistol", mp5="Heckler Koch MP5", rem870="Remington 870 shotgun", m4a1="M4A1 carbine", makarov="Makarov PM pistol", mac10="MAC-10 submachine gun", rem700="Remington 700 rifle", mosin="Mosin-Nagant 91/30 sniper",
-    m9="Beretta 92FS", p226="SIG P226", usp45="HK USP pistol", cz75="CZ 75 pistol", deagle="Desert Eagle pistol", hipower="Browning Hi-Power", ppk="Walther PPK", fiveseven="FN Five-seven pistol", mp9="Smith Wesson M&P pistol", luger="Luger P08 pistol",
-    python357="Colt Python revolver", model29="Smith Wesson Model 29", saa="Colt Single Action Army", model10="Smith Wesson Model 10", uzi="Uzi submachine gun", p90="FN P90", ump45="HK UMP", thompson="Thompson submachine gun M1928", mp7="HK MP7", scorpion="Skorpion vz. 61",
-    moss500="Mossberg 500", benelli_m4="Benelli M4", spas12="Franchi SPAS-12", doublebarrel="sawed-off double barrel shotgun", saiga12="Saiga-12", m16a2="M16A2 rifle", scarh="FN SCAR-H", ak47="AK-47 rifle", galil="IMI Galil", g36="HK G36", aug="Steyr AUG", famas="FAMAS rifle",
-    fal="FN FAL", g3="HK G3 rifle", m14="M14 rifle", garand="M1 Garand", sks="SKS rifle", win94="Winchester Model 1894", barrett="Barrett M82", awm="Accuracy International Arctic Warfare rifle", svd="Dragunov SVD", m249="M249 SAW", m60="M60 machine gun", pkm="PKM machine gun", rpk="RPK machine gun")
+ARTICLE = dict(glock17="Glock", m1911="M1911 pistol", mp5="Heckler & Koch MP5", rem870="Remington Model 870", m4a1="M4 carbine", makarov="Makarov pistol", mac10="MAC-10", rem700="Remington Model 700", mosin="Mosin–Nagant",
+    m9="Beretta 92", p226="SIG Sauer P226", usp45="Heckler & Koch USP", cz75="CZ 75", deagle="Desert Eagle", hipower="Browning Hi-Power", ppk="Walther PP", fiveseven="FN Five-seven", mp9="Smith & Wesson M&P", luger="Luger pistol",
+    python357="Colt Python", model29="Smith & Wesson Model 29", saa="Colt Single Action Army", model10="Smith & Wesson Model 10", uzi="Uzi", p90="FN P90", ump45="Heckler & Koch UMP", thompson="Thompson submachine gun", mp7="Heckler & Koch MP7", scorpion="Škorpion",
+    moss500="Mossberg 500", benelli_m4="Benelli M4", spas12="Franchi SPAS-12", doublebarrel="Sawed-off shotgun", saiga12="Saiga-12", m16a2="M16 rifle", scarh="FN SCAR", ak47="AK-47", galil="IMI Galil", g36="Heckler & Koch G36", aug="Steyr AUG", famas="FAMAS",
+    fal="FN FAL", g3="Heckler & Koch G3", m14="M14 rifle", garand="M1 Garand", sks="SKS", win94="Winchester Model 1894", barrett="Barrett M82", awm="Accuracy International Arctic Warfare", svd="Dragunov sniper rifle", m249="M249 light machine gun", m60="M60 machine gun", pkm="PK machine gun", rpk="RPK")
+CATEGORY = dict(glock17="Glock 17", m1911="M1911A1", rem870="Remington 870", m4a1="M4 carbine", makarov="Makarov PM", rem700="Remington 700", mosin="Mosin-Nagant M1891/30", m9="Beretta 92FS", ppk="Walther PPK", luger="Luger P08", saa="Colt Single Action Army", scorpion="Škorpion vz. 61", m16a2="M16A2",
+    scarh="FN SCAR-H", svd="Dragunov SVD", m249="M249", m60="M60 machine gun", pkm="PKM", awm="Accuracy International AWM", thompson="Thompson submachine gun M1928", win94="Winchester Model 1894", garand="M1 Garand", mp5="Heckler & Koch MP5")
+Q = ARTICLE
 OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]\d)", re.I)
 UA = {"User-Agent": "game-photo-fetch/1.0 (python-urllib)"}
 def get(url):
-    for i in range(5):
+    """One request at a time, waiting as long as the server asks when it says slow down."""
+    for i in range(8):
         try: return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
-        except Exception as e:
-            err = e; time.sleep(2 + 3 * i)
+        except urllib.error.HTTPError as e:
+            err = e
+            if e.code == 404: raise
+            print("  wait", e.code, e.headers.get("retry-after"), url[:60], flush=True)
+            time.sleep(int(e.headers.get("retry-after") or 5 + 5 * i) + 1)
+        except Exception as e: err = e; time.sleep(3 + 3 * i)
     raise err
 def text(s): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s or ""))).strip()
+def ask(site, **p):
+    """An API question, asked again politely while the wiki says it is busy."""
+    for i in range(6):
+        r = json.loads(get(f"https://{site}/w/api.php?" + urllib.parse.urlencode(dict(p, action="query", format="json", maxlag=5))))
+        if "error" not in r: return r
+        time.sleep(6 + 6 * i)
+    raise SystemExit(str(r["error"])[:200])
+INFO = dict(prop="imageinfo", iiprop="url|size|extmetadata|mime", iiurlwidth=960, iiextmetadatafilter="LicenseShortName|Artist")
 def find(work, key):
     d = os.path.join(work, key); os.makedirs(d, exist_ok=True)
-    p = dict(action="query", format="json", generator="search", gsrsearch=Q[key] + " filetype:bitmap", gsrnamespace=6, gsrlimit=40, prop="imageinfo", iiprop="url|size|extmetadata|mime", iiurlwidth=640)
-    pages = sorted(json.loads(get(API + "?" + urllib.parse.urlencode(p))).get("query", {}).get("pages", {}).values(), key=lambda x: x["index"])
+    if os.path.exists(os.path.join(d, "info.json")): return
+    # The pictures of the gun's encyclopedia article first, then its Commons category.
+    pages = []
+    for site, gen in (("en.wikipedia.org", dict(generator="images", titles=ARTICLE[key], redirects=1, gimlimit=60)),
+                      ("commons.wikimedia.org", dict(generator="categorymembers", gcmtitle="Category:" + CATEGORY.get(key, ARTICLE[key]), gcmtype="file", gcmlimit=60))):
+        if len(pages) > 14: break
+        got = ask(site, **gen, **INFO).get("query", {}).get("pages", {}).values(); pages += [g for g in got if g.get("imageinfo") and g["title"] not in {x["title"] for x in pages}]
+        time.sleep(1.5)
     out = []
     for g in pages:
-        i = g["imageinfo"][0]; m = i.get("extmetadata", {}); lic = text(m.get("LicenseShortName", {}).get("value"))
-        if not OK.match(lic) or i["width"] < 900 or i["width"] / i["height"] < 1.15 or i.get("mime") not in ("image/jpeg", "image/png"): continue
-        out.append(dict(title=g["title"], thumb=i["thumburl"], url=i["url"], page=i["descriptionurl"], width=i["width"], height=i["height"], license=lic, author=text(m.get("Artist", {}).get("value"))[:80] or "Unknown"))
-        if len(out) == 12: break
-    s = Image.new("RGB", (4 * 320, 3 * 200), "white"); dr = ImageDraw.Draw(s)
-    for n, c in enumerate(out):
-        try:
-            im = Image.open(io.BytesIO(get(c["thumb"]))); im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg.convert("RGB")
-        except Exception as e: c["bad"] = str(e); continue
-        im.thumbnail((316, 180)); s.paste(im, (n % 4 * 320, n // 4 * 200 + 14)); dr.text((n % 4 * 320 + 3, n // 4 * 200 + 1), f"{key} {n} {c['license'][:14]} {c['title'][5:38]}", fill="red")
-    s.save(os.path.join(work, key + ".jpg"), quality=80); json.dump(out, open(os.path.join(d, "info.json"), "w"), indent=1); print(key, len(out), flush=True)
+        i = g["imageinfo"][0]; g["title"] = g["title"]; m = i.get("extmetadata", {}); lic = text(m.get("LicenseShortName", {}).get("value"))
+        if not OK.match(lic) or i["width"] < 900 or i["width"] / i["height"] < 1.15 or i.get("mime") not in ("image/jpeg", "image/png") or i.get("size", 0) > 6e6: continue
+        out.append(dict(title=g["title"], url=i["url"], page=i["descriptionurl"], width=i["width"], height=i["height"], size=i.get("size", 0), license=lic, author=text(m.get("Artist", {}).get("value"))[:80] or "Unknown"))
+        if len(out) == 30: break
+    json.dump(out, open(os.path.join(d, "info.json"), "w"), indent=1); print(key, len(out), flush=True)
+def fetch(work, picks, gap=45):
+    for line in open(picks):
+        a = line.split()
+        if len(a) < 2: continue
+        info = json.load(open(os.path.join(work, a[0], "info.json")))
+        for k in a[1:]:
+            path = os.path.join(work, a[0], k + ".img")
+            if os.path.exists(path): continue
+            raw = get(info[int(k)]["url"].split("?")[0]); open(path, "wb").write(raw); print(a[0], k, len(raw), flush=True); time.sleep(gap)
 def frame(im):
     """Trims plain margins, then pads to 2:1 with the photo's own edge color or a soft blur of itself."""
     im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg.convert("RGB"); im.thumbnail((2000, 2000))
@@ -64,14 +89,15 @@ def use(work, dest, picks):
         a = line.split()
         if len(a) < 2: continue
         info = json.load(open(os.path.join(work, a[0], "info.json")))
-        for n, k in enumerate(a[1:], 1): jobs.append((f"{a[0]}_{n}", info[int(k)]))
+        for n, k in enumerate(a[1:], 1): jobs.append((f"{a[0]}_{n}", k, info[int(k)]))
     def one(j):
-        name, c = j; url = c["thumb"].replace("/640px-", "/1280px-") if c["width"] > 1280 else c["url"]
-        frame(Image.open(io.BytesIO(get(url)))).save(os.path.join(dest, name + ".jpg"), quality=86)
+        name, k, c = j
+        frame(Image.open(os.path.join(work, name.rsplit("_", 1)[0], f"{k}.img"))).save(os.path.join(dest, name + ".jpg"), quality=86)
         return "|".join((name, c["author"].replace("|", "/"), c["license"], c["page"]))
     with ThreadPoolExecutor(3) as ex: rows = list(ex.map(one, jobs))
     open(os.path.join(dest, "credits.txt"), "w").write("\n".join(rows) + "\n"); print(len(rows), "photos")
 if __name__ == "__main__":
     if sys.argv[1] == "find":
-        with ThreadPoolExecutor(3) as ex: list(ex.map(lambda k: find(sys.argv[2], k), sys.argv[3:] or list(Q)))
+        with ThreadPoolExecutor(1) as ex: list(ex.map(lambda k: find(sys.argv[2], k), sys.argv[3:] or list(Q)))
+    elif sys.argv[1] == "fetch": fetch(*sys.argv[2:4])
     else: use(*sys.argv[2:5])
