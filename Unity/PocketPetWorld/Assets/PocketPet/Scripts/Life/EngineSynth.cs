@@ -43,6 +43,24 @@ namespace PocketPet
                 case "bl-sprint": case "bl-spyder": case "bl-luxe": case "bl-suv": return V6;
                 case "van": case "bl-van": case "delivery": case "bl-delivery": return Diesel;
                 case "built": return Twin;
+                // Engines named by the car (Legends showroom) or picked as a swap in the shop.
+                case "i6": return I6Turbo;
+                case "rotary": return Rotary;
+                case "v6": return V6;
+                case "vq": return VQ;
+                case "sr20": case "4g63": return Turbo4;
+                case "ej25": return Boxer;
+                case "f20": case "4age": return Vtec;
+                case "v8": return V8;
+                case "hellcat": return Hellcat;
+                case "coyote": return Coyote;
+                case "flatv8": case "twinv8": return TwinV8;
+                case "flat6": return Flat6;
+                case "v10": return V10;
+                case "v12": return V12;
+                case "w16": return W16;
+                case "classic6": return Classic6;
+                case "i5": return Inline5;
                 default: return I4;
             }
         }
@@ -59,6 +77,15 @@ namespace PocketPet
         public static readonly EngineProfile Boxer = new EngineProfile { Name = "boxer turbo", Cyl = 4, Idle = 800, Redline = 6700, Gears = 6, H1 = 1.0f, H2 = 2.4f, H2Mix = 0.5f, Decay = 3.0f, Drive = 2.0f, Noise = 0.3f, Uneven = 0.2f, Bright = 1.0f, Turbo = 0.9f, Flutter = true, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "ej25" };
         public static readonly EngineProfile VQ = new EngineProfile { Name = "vq v6", Cyl = 6, Idle = 700, Redline = 7400, Gears = 6, H1 = 1.0f, H2 = 2.2f, H2Mix = 0.45f, Decay = 3.0f, Drive = 1.9f, Noise = 0.25f, Uneven = 0.04f, Bright = 1.1f, Pops = true, Volume = 1.0f, Bank = "vq" };
         public static readonly EngineProfile TwinV8 = new EngineProfile { Name = "twin turbo v8", Cyl = 8, Idle = 1000, Redline = 8500, Gears = 7, H1 = 1.0f, H2 = 2.5f, H2Mix = 0.6f, Decay = 3.0f, Drive = 2.4f, Noise = 0.2f, Uneven = 0.0f, Bright = 1.35f, Turbo = 0.55f, BlowOff = true, Pops = true, Volume = 1.0f, Bank = "f136" };
+        static EngineProfile From(EngineProfile p, System.Action<EngineProfile> f) { var c = p.Clone(); f(c); return c; }
+        public static readonly EngineProfile Rotary = From(I6Turbo, p => { p.Name = "rotary"; p.Cyl = 6; p.Idle = 950; p.Redline = 8800; p.Bank = null; p.H2 = 2.2f; p.Decay = 2.1f; p.Drive = 2.9f; p.Noise = 0.3f; p.Uneven = 0.1f; p.Bright = 1.5f; });
+        public static readonly EngineProfile Turbo4 = From(I4, p => { p.Name = "turbo four"; p.Idle = 900; p.Redline = 7600; p.Drive = 2.2f; p.Bright = 1.15f; p.Turbo = 0.9f; p.Flutter = p.BlowOff = p.Pops = true; p.Volume = 1f; });
+        public static readonly EngineProfile Vtec = From(I4, p => { p.Name = "high-rev four"; p.Idle = 900; p.Redline = 9000; p.Gears = 6; p.Drive = 2f; p.Bright = 1.4f; p.Pops = true; p.Volume = 1f; });
+        public static readonly EngineProfile Hellcat = From(V8, p => { p.Name = "supercharged hemi"; p.Redline = 6500; p.Gears = 8; p.Volume = 1.15f; });
+        public static readonly EngineProfile V10 = From(V12, p => { p.Name = "v10"; p.Cyl = 10; p.Idle = 800; p.Redline = 7000; p.Gears = 6; p.Scream = 0.78f; p.Volume = 1.05f; });
+        public static readonly EngineProfile W16 = From(TwinV8, p => { p.Name = "quad turbo w16"; p.Redline = 6900; p.Turbo = 1f; p.Scream = 0.84f; p.Volume = 1.1f; });
+        public static readonly EngineProfile Classic6 = From(V6, p => { p.Name = "classic six"; p.Redline = 6000; p.Gears = 4; p.Drive = 1.7f; p.Bright = 0.85f; p.Pops = false; });
+        public static readonly EngineProfile Inline5 = From(Turbo4, p => { p.Name = "turbo five"; p.Cyl = 5; p.Uneven = 0.12f; p.Drive = 2.6f; });
         public static readonly EngineProfile Diesel = new EngineProfile { Name = "diesel", Cyl = 4, Idle = 700, Redline = 4300, Gears = 5, H1 = 1.3f, H2 = 4.5f, H2Mix = 0.5f, Decay = 4.5f, Drive = 1.6f, Noise = 0.5f, Uneven = 0.05f, Bright = 0.6f, Turbo = 0.4f, Volume = 0.85f };
         public static readonly EngineProfile Twin = new EngineProfile { Name = "twin", Cyl = 2, Idle = 1100, Redline = 7500, Gears = 4, H1 = 1.0f, H2 = 3.0f, H2Mix = 0.4f, Decay = 2.2f, Drive = 2.2f, Noise = 0.35f, Uneven = 0.25f, Bright = 0.9f, Volume = 0.9f };
     }
