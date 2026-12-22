@@ -555,7 +555,7 @@ namespace PocketPet
 
             // Pins, then labels by priority with no overlaps.
             labelBoxes.Clear();
-            float dot = Mathf.Lerp(18, 48, Mathf.InverseLerp(0.8f, 4f, ppm));   // colored dots from far away, pictures up close
+            float dot = Mathf.Lerp(18, 48, Mathf.InverseLerp(0.8f, 2.6f, ppm));   // colored dots from far away, pictures up close
             var order = new List<MapPlace>();
             foreach (var p in mapPlaces)
             {
@@ -565,7 +565,8 @@ namespace PocketPet
                 p.Label.gameObject.SetActive(false);
                 if (!on) continue;
                 p.Dot.anchoredPosition = v;
-                p.Dot.sizeDelta = new Vector2(dot, dot);
+                float own = p == mapSel ? Mathf.Max(dot, 44) : dot;
+                p.Dot.sizeDelta = new Vector2(own, own);
                 p.Pic.SetActive(dot > 25 || p == mapSel);
                 p.Dot.localScale = Vector3.one * (p == mapSel ? 1.25f : 1f);
                 labelBoxes.Add(new Rect(v - Vector2.one * dot / 2, Vector2.one * dot));
@@ -679,7 +680,7 @@ namespace PocketPet
             {
                 bool on = MapCats[i] == mapFilter;
                 mapChips[i].color = on ? Hud.Mint : new Color(1, 1, 1, 0.08f);
-                foreach (var g in mapChips[i].GetComponentsInChildren<Graphic>()) if (g != mapChips[i]) g.color = on ? Hud.Ink : Color.white;
+                foreach (var g in mapChips[i].GetComponentsInChildren<Graphic>()) if (g != mapChips[i]) g.color = on && g is Text ? Hud.Ink : Color.white;
             }
         }
 

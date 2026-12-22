@@ -242,7 +242,7 @@ namespace PocketPet
         {
             Hud.OpenModal("Set prices", new Vector2(860, Save.standLevel >= 2 ? 470 : 360), out var body);
             int fair = StandFair[Save.standLevel];
-            var hint = Ui.Label("Hint", body, "Fair price for a drink here is about $" + fair + ". Higher prices earn more per cup but fewer people stop, and they remember.", 22, Hud.Muted, false, TextAnchor.UpperLeft);
+            var hint = Ui.Label("Hint", body, "Fair here is about $" + fair + ". Pricier means fewer people stop.", 22, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(hint.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(790, 70));
             PriceRow(body, "Lemonade", -96, () => Save.drinkPrice, v => Save.drinkPrice = v);
             if (Save.standLevel >= 2) PriceRow(body, "Snacks", -196, () => Save.snackPrice, v => Save.snackPrice = v);
@@ -253,7 +253,8 @@ namespace PocketPet
             var row = Hud.Card(label, body, new Color(1, 1, 1, 0.08f));
             Ui.Place(row.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(790, 84));
             var l = Ui.Label("Label", row.transform, label, 28, Color.white, true, TextAnchor.MiddleLeft);
-            Ui.Place(l.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(300, 50));
+            Ui.Place(l.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(100, 0), new Vector2(280, 50));
+            Hud.Art(row.transform, ActIcons.Art(label == "Snacks" ? "cookie" : "cup-with-straw"), new Vector2(-344, 0), 70);
             var v = Ui.Label("Value", row.transform, "$" + get(), 34, Hud.Gold, true, TextAnchor.MiddleCenter);
             Ui.Place(v.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-190, 0), new Vector2(120, 50));
             void Change(int d) { set(Mathf.Clamp(get() + d, 1, 20)); v.text = "$" + get(); Sfx("ui_click_002", 0.5f); BuildStand(); }
