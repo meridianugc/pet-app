@@ -122,6 +122,32 @@ namespace PocketPet
             }
             { var c = V(HarborWest + 14, 0, -663); k.Cyl(Sf("ashlar", "#BDB19C"), c, 1.5f, 0.5f, 18); k.Tube(iron, c + V(-0.6f, 0.6f, 0), c + V(0.55f, 3.3f, 0), 0.13f, 9); k.Tube(iron, c + V(0.05f, 3.0f, -0.8f), c + V(0.75f, 2.75f, 0.8f), 0.08f, 8); Hoop(k, iron, c + V(0.65f, 3.5f, 0), Vector3.forward, 0.24f, 0.05f, 0, 360, 16); Hoop(k, iron, c + V(-0.05f, 1.75f, 0), Vector3.forward, 1.15f, 0.12f, 170, 325, 16); Solids.Add(new Rect(c.x - 1.5f, c.z - 1.5f, 3, 3)); }
             fronts.Details.Add(d => { var n = PenAt(d, V(0, 0, 0)); for (int i = 0; i < 6; i++) { float x = HarborWest + 38 + i * 13 + (i % 2) * 2; Picnic(n, x, -670.5f, i * 37, i); Parasol(n, x + 1.4f, -670.5f, 2.5f, 1.5f, i % 2 == 0 ? "#1F3A5F" : "#B8402E", "#F4F1EA"); } });
+            // Paving with dark bands, a plank walk along the water, a compass rose set in the stone.
+            { var band = Sf("slabs", "#8F8878"); k.Ground(Sf("planks", "#A9845C"), Rect.MinMaxRect(HarborWest, -679.7f, RiverW, -675.2f), 0.028f); k.Box(Sf("timber", "#7A5C42"), V((HarborWest + RiverW) / 2, 0.02f, -675.1f), V(RiverW - HarborWest, 0.05f, 0.18f)); for (float x = HarborWest + 4.3f; x < 722; x += 8.66f) k.Ground(band, new Rect(x, -675, 0.55f, 28.6f), 0.03f); foreach (float z in new[] { -668.4f, -659.8f, -647.6f }) k.Ground(band, new Rect(HarborWest, z, 131, 0.55f), 0.032f); }
+            {
+                var c = V(656, 0.036f, -655); var navy = Pt("#23415F", 0.4f); var brass = Pt("#C9A052", 0.7f); var cream = Pt("#F2EBDA", 0.35f); var o = Vector2.zero; k.Disc(Sf("terrazzo", "#E6DCC6"), c, 4.8f, 48); Vector3 D(float a, float r, float y) => c + V(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r);
+                for (int i = 0; i < 48; i++) foreach (var (r0, r1, m) in new[] { (4.45f, 4.8f, navy), (4.2f, 4.28f, brass), (3.0f, 3.08f, brass) }) { float a = i * Mathf.PI / 24, b = (i + 1) * Mathf.PI / 24; k.Quad(m, D(a, r0, 0.006f), D(a, r1, 0.006f), D(b, r1, 0.006f), D(b, r0, 0.006f), o, o, o, o); }
+                for (int i = 0; i < 16; i++) { int big = i % 4 == 0 ? 2 : i % 2 == 0 ? 1 : 0; float a = i * Mathf.PI / 8, r = big == 2 ? 4.1f : big == 1 ? 2.9f : 1.9f, q = big == 2 ? 0.85f : big == 1 ? 0.7f : 0.55f, y = 0.008f + big * 0.004f; k.Tri(big == 0 ? brass : navy, D(0, 0, y), D(a, r, y), D(a + Mathf.PI / 8, q, y), o, o, o); k.Tri(cream, D(0, 0, y), D(a - Mathf.PI / 8, q, y), D(a, r, y), o, o, o); }
+            }
+            // Long raised flower beds along the street side.
+            for (float x = HarborWest + 6; x < 716; x += 13)
+            {
+                if (Mathf.Abs(x - 672) < 9.5f) continue; var b = V(x, 0, -650.6f); k.Block(Sf("ashlar", "#BDB19C"), b, V(8.4f, 0.5f, 1.5f)); k.Box(Sf("concrete", "#D9D2C4"), b + V(0, 0.53f, 0), V(8.6f, 0.07f, 1.7f), 0, 0.5f, true); k.Box(Sf("dirt", "#6B4E3A"), b + V(0, 0.56f, 0), V(8.1f, 0.04f, 1.2f), 0, 0.5f, true); Solids.Add(new Rect(x - 4.3f, -651.45f, 8.6f, 1.7f)); int seed = (int)x; float mx = x;
+                fronts.Details.Add(d => { var n = PenAt(d, V(0, 0, 0)); for (int i = 0; i < 9; i++) { if (i % 4 == 2) Agave(n, mx - 3.6f + i * 0.9f, -650.6f, 0.5f, i + seed, 0.56f); else Shrub(n, mx - 3.6f + i * 0.9f, -650.6f + (i % 2 - 0.5f) * 0.4f, 0.36f + i % 3 * 0.05f, i % 2 == 0 ? "5F8A4A" : "7FA65A", BoardPaints[(i + seed) % 8], seed + i, 0.55f); } });
+            }
+            // The working corners: fish crates, barrels, coiled rope, net piles with floats, a hand truck.
+            foreach (var (hx, hz, turn) in new[] { (601f, -670.5f, 0f), (633f, -656.5f, 90f), (684f, -671.5f, 180f), (700f, -655.5f, 20f) })
+            {
+                var at = V(hx, 0, hz); Solids.Add(new Rect(hx - 1.9f, hz - 1.5f, 3.8f, 3.0f)); int seed = (int)hx; var w = PenAt(k, at, turn); var net = new[] { "#3F7A6C", "#2F5F8A", "#C9703A", "#6B8F3F" }[seed % 4];
+                for (int i = 0; i < 3; i++) w.K.Dome(Sf("weave", net, 0.5f), w.P(-0.7f + i * 0.55f, 0.02f, 0.5f - i % 2 * 0.45f), 0.8f - i * 0.1f, 0.62f - i * 0.12f, 14, 4);
+                for (int i = 0; i < 2; i++) { var b = w.P(1.3f, 0.02f, -0.6f + i * 0.85f); k.Cyl(Sf("planks", "#8A6242", 2), b, 0.36f, 0.92f, 14); foreach (float y in new[] { 0.16f, 0.72f }) k.Cyl(iron, b + Vector3.up * y, 0.375f, 0.06f, 14, false); }
+                fronts.Details.Add(d =>
+                {
+                    var n = PenAt(d, at, turn); for (int i = 0; i < 9; i++) Orb(d, Pt(i % 3 == 0 ? "#F2C14E" : "#E8642E", 0.4f), n.P(-1.3f + i * 0.23f, 0.35f + 0.28f * Mathf.Sin(i * 1.7f), 0.75f - i % 3 * 0.55f), 0.1f, 10);
+                    for (int i = 0; i < 5; i++) { float x = -1.4f + i % 3 * 0.72f, y = i / 3 * 0.34f; var box = Pt(new[] { "#3F8FBF", "#E9E4D8", "#4FA07A" }[i % 3], 0.35f); Bit(n, box, x, x + 0.64f, y + 0.02f, y + 0.07f, -1.25f, -0.8f); foreach (float z in new[] { -1.25f, -0.83f }) Bit(n, box, x, x + 0.64f, y + 0.05f, y + 0.33f, z, z + 0.03f); foreach (float g in new[] { x, x + 0.61f }) Bit(n, box, g, g + 0.03f, y + 0.05f, y + 0.33f, -1.25f, -0.8f); for (int j = 0; j < 5; j++) Orb(d, Pt("#E3EEF2", 0.7f), n.P(x + 0.1f + j * 0.11f, y + 0.24f, -1.03f + j % 2 * 0.1f), 0.075f, 6); }
+                    for (int i = 0; i < 4; i++) d.Ring(Pt("#D9C59A"), n.P(0.55f, 0.03f + i * 0.045f, -0.5f), 0.3f - i * 0.02f, 0.045f, 16);
+                });
+            }
             // The sign over the way in.
             { var post = Sf("timber", "#7A5C42"); float cx = 672; foreach (int e in new[] { -1, 1 }) { k.Tube(post, V(cx + e * 4.6f, 0, -647.6f), V(cx + e * 4.6f, 4.6f, -647.6f), 0.2f, 9); Solids.Add(new Rect(cx + e * 4.6f - 0.2f, -647.8f, 0.4f, 0.4f)); } k.Box(Pt("#1F3A5F", 0.4f), V(cx, 4.0f, -647.6f), V(8.6f, 1.2f, 0.16f), 0, 0.5f, true, true); foreach (float y in new[] { 3.36f, 4.64f }) k.Box(Pt("#F2E6C8", 0.4f), V(cx, y, -647.6f), V(8.8f, 0.09f, 0.24f), 0, 0.5f, true, true); }
             var go = CloseFronts(fronts, k, "Harbor quay and docks"); LitAfterDark(lit, go.transform, "Harbor lamps");
@@ -202,11 +228,29 @@ namespace PocketPet
 
         void AirTours()
         {
-            var foot = Rect.MinMaxRect(728, -662, 752, -650); var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(700, -680, 756, -648)); var wall = Sf("stucco", "#F4F1EA"); var red = Pt("#D9432E", 0.45f); var white = Pt("#FBF8F0", 0.35f); var frame = Pt("#2B3034", 0.5f);
+            var foot = Rect.MinMaxRect(728, -662, 752, -650); var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(700, -680, 756, -648)); var wall = Sf("stucco", "#6FB7C6"); var red = Pt("#D9432E", 0.45f); var white = Pt("#FBF8F0", 0.35f); var frame = Pt("#2B3034", 0.5f);
             var look = new HouseLook { Wall = wall, Trim = frame, Sash = frame, Door = red, Up = 1 }; Pen W(Kit q, int i) => WallPen(PenAt(q, V(foot.xMin, 0, foot.yMin)), i, 0, foot.width, 0, foot.height); 
             var holes = new[] { new[] { new Hole(5, 6, 0.4f, 3.0f, 3), new Hole(12.5f, 6, 0.4f, 3.0f, 3), new Hole(20, 5, 0.4f, 3.0f, 3) }, new[] { new Hole(1.4f, 4, 1, 2.8f) }, new[] { new Hole(6, 3, 1, 2.8f), new Hole(16, 3, 1, 2.8f) }, new[] { new Hole(2.6f, 3.6f, 0.4f, 3.0f, 3) } };
             for (int i = 0; i < 4; i++) { int side = i; float wide = i % 2 == 0 ? foot.width : foot.height; Pierced(W(k, i), W(fronts.FarKit, i), null, look, wide, 0, 4.4f, 3 + i, holes[i]); fronts.Details.Add(d => Pierced(null, null, W(d, side), look, wide, 0, 4.4f, 3 + side, holes[side])); }
             Belt(k, red, foot, 3.3f, 3.75f, 0.04f); Belt(k, white, foot, 4.3f, 4.6f, 0.7f); var st = new TowerStyle { Set = "plaster", Plain = wall, Stone = Surf.Get("concrete", "#E9E4D8") }; RoofTop(k, st, foot, 4.6f, 0.4f, 3, false); Solid(foot, 5.0f, MapBlock); ShadeFoot(k, foot);
+            // A checkered band round the top like a pylon race marker, portholes, pilasters, a mural of a plane over the sea.
+            for (int i = 0; i < 4; i++)
+            {
+                var e = new Side(foot, i); int n = Mathf.RoundToInt(e.Wide / 0.4f); float cw = e.Wide / n; for (int j = 0; j < n; j++) for (int r = 0; r < 2; r++) e.Box(k, (j + r) % 2 == 0 ? red : white, j * cw, (j + 1) * cw, 3.76f + r * 0.27f, 4.03f + r * 0.27f, 0.05f, 0, false);
+                foreach (float x in new[] { 0.16f, e.Wide - 0.16f }) e.Box(k, white, x - 0.2f, x + 0.2f, 0, 3.3f, 0.09f); e.Box(k, Pt("#1F3A5F", 0.4f), 0, e.Wide, 0, 0.34f, 0.07f);
+            }
+            {
+                var e = new Side(foot, 1); float my = 2.0f; foreach (float mx in new[] { 12f, 21.4f }) { var at = e.P(mx, my, 0.02f); Vector3 O(float a, float r, float by) => at + e.Right * Mathf.Cos(a) * r + Vector3.up * Mathf.Sin(a) * r + e.Out * by; var o = Vector2.zero; const int N = 32; foreach (var (r, by, m) in new[] { (1.12f, 0f, white), (1.0f, 0.015f, Pt("#1F3A5F", 0.4f)), (0.62f, 0.03f, Pt("#F2C14E", 0.4f)) }) for (int i = 0; i < N; i++) k.Tri(m, at + e.Out * by, O((i + 1) * Mathf.PI * 2 / N, r, by), O(i * Mathf.PI * 2 / N, r, by), o, o, o); foreach (int g in new[] { -1, 1 }) { k.Tube(white, at + e.Out * 0.07f, at + e.Out * 0.07f + e.Right * g * 0.92f + Vector3.up * 0.2f, 0.12f, 6, true, 0.03f); k.Tube(white, at + e.Out * 0.07f - Vector3.up * 0.12f, at + e.Out * 0.07f + e.Right * g * 0.66f - Vector3.up * 0.02f, 0.07f, 6, true, 0.02f); } Orb(k, red, at + e.Out * 0.07f, 0.15f, 10); }
+            }
+            // Shade in front: planters by the door, a table under a parasol, a stand-up board with the tour, luggage on a cart.
+            foreach (float z in new[] { -661.2f, -653.2f, -650.8f }) { k.Cyl(Sf("terrazzo", "#E6DCC6"), V(727.1f, 0, z), 0.42f, 0.62f, 16, true, 0.5f, 0.52f); Solids.Add(new Rect(726.6f, z - 0.5f, 1, 1)); }
+            fronts.Details.Add(d =>
+            {
+                var n = PenAt(d, V(0, 0, 0)); int j = 0; foreach (float z in new[] { -661.2f, -653.2f, -650.8f }) { Agave(n, 727.1f, z, 0.62f, j++, 0.6f); for (int i = 0; i < 5; i++) Shrub(n, 727.1f + Mathf.Cos(i * 1.26f) * 0.34f, z + Mathf.Sin(i * 1.26f) * 0.34f, 0.16f, "6FA05A", "#F0567E", i, 0.6f); }
+                foreach (float z in new[] { -665.5f, -670f }) { Picnic(n, 731 + (z + 670) * 0.6f, z, 20, (int)-z); Parasol(n, 732.4f + (z + 670) * 0.6f, z, 2.5f, 1.6f, "#D9432E", "#FBF8F0"); }
+                Bit(n, Pt("#D9A24A", 0.5f), 724.6f, 726.0f, 0.32f, 0.38f, -652.6f, -651.8f); foreach (float x in new[] { 724.75f, 725.85f }) foreach (float z in new[] { -652.6f, -651.8f }) d.Tube(Pt("#23282D", 0.4f), V(x, 0.14f, z - 0.03f), V(x, 0.14f, z + 0.03f), 0.14f, 12); d.Tube(Pt("#D9A24A", 0.5f), V(726.0f, 0.36f, -652.2f), V(726.3f, 1.2f, -652.2f), 0.025f, 6);
+                foreach (var (x, y, w, h, hex) in new[] { (724.7f, 0.38f, 0.62f, 0.42f, "#8A4B2E"), (725.36f, 0.38f, 0.5f, 0.6f, "#2F5F8A"), (724.76f, 0.8f, 0.5f, 0.3f, "#C94F4F") }) { Bit(n, Pt(hex, 0.45f), x, x + w, y, y + h, -652.45f, -651.95f); Bit(n, Pt("#D9B24A", 0.6f), x + 0.08f, x + 0.12f, y, y + h + 0.005f, -652.455f, -651.945f); Bit(n, Pt("#D9B24A", 0.6f), x + w - 0.12f, x + w - 0.08f, y, y + h + 0.005f, -652.455f, -651.945f); }
+            });
             // A little control tower on the corner, a wind sock, fuel drums.
             var tc = V(747.5f, 4.6f, -657.5f); k.Cyl(wall, tc, 1.7f, 2.4f, 8, false); k.Cyl(FarPane, tc + Vector3.up * 2.4f, 1.75f, 1.5f, 8, false, 0.5f, 2.15f); Rim(k, white, tc, 0, 2.5f, 3.9f, 4.1f, 8); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; var d = V(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Tube(frame, tc + d * 1.76f + Vector3.up * 2.4f, tc + d * 2.16f + Vector3.up * 3.9f, 0.05f, 5); } k.Tube(frame, tc + Vector3.up * 4.1f, tc + Vector3.up * 7.2f, 0.05f, 6); k.Tube(red, tc + Vector3.up * 7.2f, tc + Vector3.up * 7.35f, 0.12f, 8); lit.Dome(Shapes.Glow(Shapes.Hex("#FF4A3A")), tc + Vector3.up * 7.3f, 0.18f, 0.2f, 8, 3);
             var sock = V(724, 0, -677); k.Tube(white, sock, sock + Vector3.up * 5.4f, 0.06f, 7); for (int i = 0; i < 5; i++) { float r0 = 0.34f - i * 0.045f; k.Tube(i % 2 == 0 ? Pt("#E8642E", 0.2f) : white, sock + V(-0.1f - i * 0.5f, 5.3f - i * i * 0.03f, 0), sock + V(-0.6f - i * 0.5f, 5.3f - (i + 1) * (i + 1) * 0.03f, 0), r0, 10, false, r0 - 0.045f); }
