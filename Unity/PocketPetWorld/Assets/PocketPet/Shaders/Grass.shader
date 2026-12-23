@@ -1,82 +1,164 @@
-// Grass blades that sway in the wind. Colors come from _Base (set by the season),
-// with each blade's height in vertex alpha, its shade in uv.x and a flower flag in uv.y.
+// Grass around you: blades up close, wider ones farther out, and clumps of tall grass and wildflowers
+// on open land. Meadow.cs lays the blades out and draws a little map of the ground from above
+// (the "Map" pass) that says where the lawn is, how high it lies and what color it has. Blades that
+// would stand on anything else fold away to nothing.
 Shader "PocketPet/Grass"
 {
     Properties
     {
-        _Base ("Base color", Color) = (0.55, 0.8, 0.42, 1)
-        _Wind ("Wind", Float) = 1
+        _BaseMap ("Clumps", 2D) = "white" {}
+        _Kind ("0 near blades, 1 far blades, 2 clumps", Float) = 0
+        _Tint ("Map color, a: 0 no grass, 1 mown, 2 wild", Color) = (0, 0, 0, 0)
     }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+        Tags { "RenderType" = "TransparentCutout" "RenderPipeline" = "UniversalPipeline" "Queue" = "AlphaTest+1" }
+        Cull Off
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _Tint;
+            float _Kind;
+        CBUFFER_END
+        float4 _GrassMapAt;     // x, z of the middle, 1 / width, height of its bottom
+        float4 _GrassAt;        // where you are, w: how much grass (0 to 1)
+        ENDHLSL
+
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
-            Cull Off
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            CBUFFER_START(UnityPerMaterial)
-                half4 _Base;
-                float _Wind;
-            CBUFFER_END
+            TEXTURE2D(_GrassMap); SAMPLER(sampler_GrassMap);
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 
             struct Attributes
             {
-                float4 positionOS : POSITION;
-                half4 color : COLOR;
-                float2 uv : TEXCOORD0;
+                float4 positionOS : POSITION;   // the root
+                half4 color : COLOR;            // four random numbers
+                float2 uv : TEXCOORD0;          // x: left to right, -1 to 1. y: root to tip
             };
-
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                half4 color : COLOR;
+                half4 color : COLOR;            // rgb, a: 1 for clumps
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
-                half fog : TEXCOORD2;
+                half3 more : TEXCOORD2;         // fog, how much light gets in, shine through
             };
 
-            Varyings vert(Attributes input)
+            float Hash(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
+            float Patches(float2 p)
             {
-                Varyings o;
-                float3 ws = TransformObjectToWorld(input.positionOS.xyz);
-                float h = input.color.a;
-                float t = _Time.y;
-                float gust = sin(t * 0.6 + ws.x * 0.05) * 0.5 + 0.5;
-                float sway = sin(t * 1.8 + ws.x * 0.45 + ws.z * 0.3) * 0.65 + sin(t * 3.3 + ws.z * 0.9) * 0.2;
-                float bend = h * h * _Wind * (0.06 + gust * 0.1);
-                ws.x += sway * bend;
-                ws.z += sway * bend * 0.5;
-                ws.y -= abs(sway) * bend * 0.3;
+                float2 i = floor(p), f = p - i; f = f * f * (3 - 2 * f);
+                return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + 1), f.x), f.y);
+            }
+            half4 Ground(float2 xz) { return SAMPLE_TEXTURE2D_LOD(_GrassMap, sampler_GrassMap, (xz - _GrassMapAt.xy) * _GrassMapAt.z + 0.5, 0); }
+
+            Varyings vert(Attributes i)
+            {
+                Varyings o = (Varyings)0;
+                float3 root = TransformObjectToWorld(i.positionOS.xyz);
+                half4 r = i.color; float mine = Hash(floor(root.xz * 50));
+                half4 g = Ground(root.xz);
+                float away = distance(root.xz, _GrassAt.xz);
+                float edge = _Kind < 0.5 ? 1 - smoothstep(6.5, 8.6, away) : _Kind < 1.5 ? smoothstep(6, 8, away) * (1 - smoothstep(17, 23, away)) : 1 - smoothstep(36, 47, away);
+                bool wild = g.a > 11;
+                float land = g.a - (wild ? 12 : 2), show = step(1, g.a) * edge * _GrassAt.w;
+                // Anything but lawn close by: a mown strip along roads and walls.
+                float open = 1;
+                if (wild) open = step(11, Ground(root.xz + float2(2.2, 0)).a) * step(11, Ground(root.xz - float2(2.2, 0)).a) * step(11, Ground(root.xz + float2(0, 2.2)).a) * step(11, Ground(root.xz - float2(0, 2.2)).a);
+                float rough = Patches(root.xz * 0.09) * 0.65 + Patches(root.xz * 0.31) * 0.35;
+                float tall = lerp(0.055, 0.105, r.x) * lerp(0.75, 1.15, mine);
+                if (wild) tall = lerp(tall * 1.15, lerp(0.14, 0.42, r.x) * lerp(0.45, 1.25, rough), open);
+                float wide = _Kind < 0.5 ? lerp(0.006, 0.0105, r.z) : 0.026;
+                half3 col = g.rgb * lerp(0.82, 1.22, mine) * lerp(half3(1, 1, 1), half3(1.28, 1.08, 0.72), saturate(r.z * 1.6 - 0.9) * (wild ? 1 : 0.6));
+                if (_Kind > 1.5)
+                {
+                    // Clumps only out in the open, and gathered in drifts.
+                    show *= (wild ? 1 : 0) * open * step(0.52 + 0.3 * mine, rough + 0.12);
+                    tall = lerp(0.5, 0.85, r.x); wide = tall * 0.55; col = 1;
+                }
+                tall *= show; wide *= show > 0.001 ? (_Kind < 0.5 ? 1 + away * 0.13 : 1) : 0;
+
+                float a = r.y * 6.2832 + mine * 6.2832; float2 dir = float2(cos(a), sin(a));
+                float t = i.uv.y, time = _Time.y;
+                float along = dot(root.xz, float2(0.09, 0.055));
+                float gust = 0.45 + 0.35 * sin(time * 0.55 - along) + 0.2 * sin(time * 1.4 - along * 2.7);
+                float sway = (0.10 + gust * 0.34) + 0.12 * sin(time * 2.6 + r.w * 6.28 + root.x * 1.3);
+                float3 ws = root; ws.y = _GrassMapAt.w + land - 0.004;
+                ws.xz += dir * i.uv.x * wide * (_Kind > 1.5 ? 1 : 1 - t * t);
+                ws.y += t * tall;
+                float2 lean = float2(-dir.y, dir.x) * (_Kind > 1.5 ? 0.1 : lerp(0.15, 0.75, r.w)) + float2(0.86, 0.5) * sway;
+                ws.xz += lean * t * t * tall * 0.8;
+                if (show <= 0.001) ws = float3(0, -9000, 0);
+
                 o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
-                o.color = input.color;
-                o.uv = input.uv;
-                o.fog = ComputeFogFactor(o.positionCS.z);
+                o.color = half4(col, _Kind > 1.5 ? 1 : 0);
+                o.uv = float2(0.75 + (i.uv.x * 0.5 + 0.5) * 0.25, t * 0.25);
+                o.more = half3(ComputeFogFactor(o.positionCS.z), lerp(_Kind < 0.5 ? 0.42 : 0.6, 1.16, t), t);
                 return o;
             }
 
             half4 frag(Varyings i) : SV_Target
             {
-                half h = i.color.a;
-                half3 grass = lerp(_Base.rgb * 0.62, _Base.rgb * 1.06, h) * i.uv.x;
-                half3 albedo = lerp(grass, i.color.rgb, step(0.5, i.uv.y) * step(0.7, h));
-                Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                half3 up = half3(0, 1, 0);
-                half diffuse = saturate(dot(up, light.direction)) * 0.75 + 0.25;
-                half3 lit = albedo * (light.color * diffuse * lerp(0.35, 1.0, light.shadowAttenuation) + SampleSH(up) * 0.9);
-                lit = MixFog(lit, i.fog);
-                return half4(lit, 1);
+                half3 base = i.color.rgb;
+                if (i.color.a > 0.5)
+                {
+                    half4 p = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                    clip(p.a - 0.4);
+                    base = p.rgb * 0.9;
+                }
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                half shadow = lerp(sun.shadowAttenuation, 1, GetMainLightShadowFade(i.positionWS));
+                half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                half through = pow(saturate(dot(view, -sun.direction) * 0.5 + 0.5), 4) * 0.7 * i.more.z;
+                half3 lit = base * (sun.color * shadow * (saturate(sun.direction.y) * 0.85 + 0.12) + SampleSH(half3(0, 1, 0))) * i.more.y;
+                lit += base * half3(1.2, 1.2, 0.5) * through * sun.color * shadow;
+                return half4(MixFog(lit, i.more.x), 1);
             }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Map"
+            Tags { "LightMode" = "GrassMap" }
+            ZWrite On ZTest LEqual
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            struct Varyings { float4 positionCS : SV_POSITION; float high : TEXCOORD0; };
+            #define MapDeep 6.0
+
+            Varyings vert(float4 p : POSITION)
+            {
+                Varyings o;
+                float3 ws = TransformObjectToWorld(p.xyz);
+                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w;
+                float z = o.high / MapDeep;
+                #if UNITY_REVERSED_Z
+                    o.positionCS = float4(at, z, 1);
+                #else
+                    o.positionCS = float4(at, 1 - 2 * z, 1);
+                #endif
+                #if UNITY_UV_STARTS_AT_TOP
+                    o.positionCS.y = -o.positionCS.y;
+                #endif
+                return o;
+            }
+            half4 frag(Varyings i) : SV_Target { return _Tint.a < 0.5 ? 0 : half4(_Tint.rgb, i.high + (_Tint.a > 1.5 ? 12 : 2)); }
             ENDHLSL
         }
     }
