@@ -468,23 +468,11 @@ namespace PocketPet
             k.Ground(tarmac, L.R(-2700, -1212, -1700, -1194), 0.014f, 0.25f);
             for (float x = -2690; x < -1710; x += 8) k.Box(yellowM, P(x, 0.025f, -1203), new Vector3(4, 0.01f, 0.3f), 0, 0.5f, true);
             k.Ground(concrete, L.R(-2380, -1194, -1920, -1086), 0.013f, 0.1f);
-            // The terminal: timber and glass under a long low roof.
-            float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020;
-            var timber = EuroTex.Siding("#B38B5D");
-            k.Block(EuroTex.Stone("#B8B4AE"), P(-2150, 0, (tz0 + tz1) / 2), new Vector3(tx1 - tx0, 1.2f, tz1 - tz0), 0, 0.5f);
-            k.Box(glass, P(-2150, 6.2f, tz1 - 0.2f), new Vector3(tx1 - tx0, 10, 0.2f), 0, 0.2f);
-            k.Box(glass, P(-2150, 6.2f, tz0 + 0.2f), new Vector3(tx1 - tx0, 10, 0.2f), 0, 0.2f);
-            k.Box(timber, P(tx0, 6, (tz0 + tz1) / 2), new Vector3(1, 12, tz1 - tz0), 0, 0.5f);
-            k.Box(timber, P(tx1, 6, (tz0 + tz1) / 2), new Vector3(1, 12, tz1 - tz0), 0, 0.5f);
-            for (float x = tx0; x <= tx1; x += 4) { k.Box(wood, P(x, 6.2f, tz1 - 0.1f), new Vector3(0.3f, 10, 0.4f), 0, 0.5f); k.Box(wood, P(x, 6.2f, tz0 + 0.1f), new Vector3(0.3f, 10, 0.4f), 0, 0.5f); }
-            k.Box(timber, P(-2150, 11.6f, (tz0 + tz1) / 2), new Vector3(tx1 - tx0 + 12, 0.8f, tz1 - tz0 + 14), 0, 0.5f);
-            k.Box(Shapes.Mat(Shapes.Hex("#3A3F46"), 0.4f), P(-2150, 12.1f, (tz0 + tz1) / 2), new Vector3(tx1 - tx0 + 12.2f, 0.2f, tz1 - tz0 + 14.2f), 0, 0.5f);
+            // The terminal, the tower, the hangars and everything round the jets.
+            float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020; Town.EuroAirport(L, K, true);
             Solid(tx0 - 0.5f, tz0, tx1 + 0.5f, tz1);
-            Jet.Letters(L.Root, P(-2150, 14.4f, tz1 + 6.9f), 0, "NORRHAMN AIRPORT", "#1E3A5F", 80, 3.6f);
-            Jet.Letters(L.Root, P(-2150, 9.6f, tz1 + 0.3f), 0, "AVGÅNGAR · ANKOMSTER", "#1E3A5F", 40, 1.6f);
-            k.Box(Shapes.Mat(Shapes.Hex("#2A3542"), 0.95f), P(-2150, 1.6f, tz1 + 0.05f), new Vector3(5, 3, 0.1f), 0, 0.5f);
-            for (float x = tx0 + 15; x < tx1 - 10; x += 22) k.Cyl(wood, P(x, 0, tz1 + 6.5f), 0.3f, 11.2f, 8);
-            k.Box(slabs, P(-2150, 0.05f, -1013), new Vector3(tx1 - tx0 + 60, 0.1f, 14), 0, 0.5f);
+            Jet.Letters(L.Root, P(-2150, 14.6f, tz1 + 8.4f), 0, "NORRHAMN AIRPORT", "#1E3A5F", 80, 3.4f);
+            Jet.Letters(L.Root, P(-2150, 5.95f, tz1 + 2.4f), 0, "AVGÅNGAR · ANKOMSTER", "#1E3A5F", 14, 0.9f);
             k.Ground(tarmac, L.R(-2420, -1006, -1880, -994), 0.014f, 0.25f);
             L.Roads.Add(L.R(-2420, -1006, -1880, -994));
             k.Ground(tarmac, L.R(-2400, -990, -1900, -930), 0.013f, 0.25f);
@@ -495,13 +483,8 @@ namespace PocketPet
             // Taxis at the rank and the car rental kiosk.
             for (int t = 0; t < 3; t++)
             {
-                var at = P(-2100 + t * 7, -1001.5f);
-                var body = Shapes.Mat(Shapes.Hex("#1E1E24"), 0.6f);
-                k.Box(body, at + new Vector3(0, 0.6f, 0), new Vector3(4.6f, 0.7f, 1.8f), 0, 0.5f);
-                k.Box(body, at + new Vector3(-0.2f, 1.2f, 0), new Vector3(2.6f, 0.6f, 1.6f), 0, 0.5f);
-                k.Box(glass, at + new Vector3(-0.2f, 1.2f, 0), new Vector3(2.4f, 0.45f, 1.62f), 0, 0.5f, false);
-                k.Box(Shapes.Glow(Shapes.Hex("#F2C230")), at + new Vector3(-0.2f, 1.6f, 0), new Vector3(0.6f, 0.2f, 0.3f), 0, 0.5f);
-                foreach (var w in new[] { new Vector3(1.5f, 0.32f, 0.85f), new Vector3(1.5f, 0.32f, -0.85f), new Vector3(-1.5f, 0.32f, 0.85f), new Vector3(-1.5f, 0.32f, -0.85f) }) k.Box(dark, at + w, new Vector3(0.64f, 0.64f, 0.24f), 0, 0.5f);
+                var at = P(-2100 + t * 7, -1001.5f); Town.EuroCar(L, at, 90, 1);
+                k.Box(Shapes.Glow(Shapes.Hex("#F2C230")), at + new Vector3(-0.6f, 1.56f, 0), new Vector3(0.24f, 0.16f, 0.6f), 0, 0.5f); k.Box(dark, at + new Vector3(-0.6f, 1.49f, 0), new Vector3(0.3f, 0.05f, 0.7f), 0, 0.5f);
             }
             k.Block(Shapes.Mat(Shapes.Hex("#1E3A5F"), 0.4f), P(-2205, 0.1f, -1014.4f), new Vector3(3, 1.1f, 0.9f), 0, 0.5f);
             k.Box(Shapes.Glow(Shapes.Hex("#F2C230")), P(-2205, 2.4f, -1014.4f), new Vector3(2.8f, 0.6f, 0.2f), 0, 0.5f);
@@ -509,18 +492,7 @@ namespace PocketPet
             Jet.Letters(L.Root, P(-2205, 2.4f, -1014.25f), 0, "BILUTHYRNING · CAR RENTAL", "#1E3A5F", 2.8f, 0.4f);
             Solid(-2420, -1090, tx0, -1086); Solid(tx1, -1090, -1880, -1086);
             for (float x = -2420; x < -1880; x += 3) { if (x > tx0 && x < tx1) continue; k.Box(steel, P(x, 1.2f, -1088), new Vector3(0.08f, 2.4f, 0.08f), 0, 0.5f); }
-            var tw = P(-1880, 0, -1120);
-            k.Cyl(EuroTex.Stone("#D9D6D0"), tw, 4, 34, 16);
-            k.Cyl(glass, tw + Vector3.up * 34, 6.5f, 5, 16, false, 0.5f, 7.2f);
-            k.Cyl(Shapes.Mat(Shapes.Hex("#2B313A"), 0.4f), tw + Vector3.up * 39, 7.4f, 1.2f, 16, true);
-            Solid(-1885, -1125, -1875, -1115);
-            for (int h = 0; h < 2; h++)
-            {
-                float hx = -2560 + h * 90;
-                k.Block(Shapes.Mat(Shapes.Hex("#C9CDD3"), 0.5f), P(hx, 0, -1150), new Vector3(70, 18, 50), 0, 0.5f);
-                k.Box(Shapes.Mat(Shapes.Hex("#5E6670"), 0.5f), P(hx, 8, -1175.1f), new Vector3(60, 16, 0.2f), 0, 0.5f);
-                Solid(hx - 35, -1175, hx + 35, -1125);
-            }
+            for (int h = 0; h < 2; h++) Solid(-2595 + h * 90, -1175, -2525 + h * 90, -1125);
             var lv = new[] { Jet.Nordvind, Jet.MapleAir, Jet.Nordvind, Jet.AureliaAir, Jet.Nordvind };
             for (int g = 0; g < 5; g++) Jet.Build(L.Tile(P(-2270 + g * 60, -1130)), lv[g], P(-2270 + g * 60, -1132), 0).GearDown(true);
         }
