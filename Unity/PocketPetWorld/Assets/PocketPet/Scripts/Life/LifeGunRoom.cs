@@ -299,12 +299,7 @@ namespace PocketPet
 
         void RefreshGunWall()
         {
-            for (int g = 0; g < SecretRoom.GunShown.Count; g++)
-            {
-                bool own = Save.guns.Contains(g);
-                SecretRoom.GunShown[g].SetActive(own);
-                SecretRoom.GunEmpty[g].SetActive(!own);
-            }
+            SecretRoom.HangGuns(Save.guns);
         }
 
         // ---------- In and out ----------
@@ -389,41 +384,14 @@ namespace PocketPet
 
         void OpenGunWall()
         {
-            Hud.OpenModal("Gun wall", new Vector2(1100, 640), out var body);
+            Hud.OpenModal("Gun wall", new Vector2(1320, 720), out var body);
             if (Save.guns.Count == 0)
             {
                 var t = Ui.Label("Text", body, "The wall is empty. Guns you buy at Maple Outfitters (or from Vic) hang here.", 25, Color.white, false, TextAnchor.UpperLeft);
                 Ui.Stretch(t.rectTransform, 0, 0, 0, 90);
                 return;
             }
-            // The guns themselves on the pegboard: tap one to carry it.
-            const float w = 246, h = 246;
-            var wall = ScrollArea(body, 0, 0, (Save.guns.Count + 3) / 4 * (h + 14));
-            for (int i = 0; i < Save.guns.Count; i++)
-            {
-                int gun = Save.guns[i];
-                var a = Arms.Guns[gun];
-                bool mine = Save.gun == gun;
-                var peg = Hud.Card("Gun", wall, mine ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.3f) : new Color(1, 1, 1, 0.07f));
-                Ui.Place(peg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 4 * (w + 14), -(i / 4) * (h + 14)), new Vector2(w, h));
-                var back = Ui.Panel("Board", peg.transform, ShelfBack, false, 2f);
-                back.raycastTarget = false;
-                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(w - 20, 146));
-                Photo.Into(back.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(w - 36, 134), "wall" + gun, ShelfBack, p => Arms.Make(p, gun), 62, 10);
-                var n = Ui.Label("Name", peg.transform, a.Name, 23, Color.white, true);
-                Hud.Fit(n, 14);
-                Ui.Place(n.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 48), new Vector2(w - 20, 32));
-                var s = Ui.Label("Ammo", peg.transform, mine ? "Carrying  ·  " + Save.ammo[a.Ammo] + " rounds" : Save.ammo[a.Ammo] + " rounds", 18, mine ? Hud.Gold : Hud.Muted, true);
-                Ui.Place(s.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(w - 20, 26));
-                var pick = peg.gameObject.AddComponent<Button>();
-                pick.onClick.AddListener(() =>
-                {
-                    Sfx("ui_select_003", 0.5f);
-                    Save.gun = gun;
-                    Hud.CloseModal();
-                    Toast("You're carrying the " + a.Name + ".");
-                });
-            }
+            OwnedGuns(body);
         }
 
         void BenchReload()

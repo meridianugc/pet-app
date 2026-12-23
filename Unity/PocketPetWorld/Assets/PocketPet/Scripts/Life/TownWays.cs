@@ -17,6 +17,7 @@ namespace PocketPet
         public float Half = 6;                    // half the width
         public int Lanes = 2;
         public bool Lines = true;
+        public bool OwnPiers;                     // something else holds it up (I-10's double-deck bents)
         public int Id;
         public readonly List<Vector3> P = new List<Vector3>();   // the middle, about every 3 m (y = height)
         public readonly List<float> S = new List<float>();       // distance along
@@ -354,7 +355,7 @@ namespace PocketPet
                 k.Build(holder, w.Name);
                 k = new Kit();
             }
-            if (w.Raised) WayPiers(holder, w);
+            if (w.Raised && !w.OwnPiers) WayPiers(holder, w);
             // On the map: small overlapping squares.
             float step = Mathf.Max(3, w.Half * 0.8f), size = w.Half * 1.7f;
             for (float s = 0; s <= w.Len; s += step)

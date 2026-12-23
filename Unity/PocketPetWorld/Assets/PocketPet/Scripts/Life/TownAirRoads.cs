@@ -58,8 +58,9 @@ namespace PocketPet
 
         void AirLandside(Kit k)
         {
+            int firstWay = Ways.Count;
             AirportWays();
-            DrawWays(AirRoot);
+            DrawWays(AirRoot, firstWay);
 
             // ----- Open prairie: tall golden grass, with darker mown verges along the boulevard.
             var prairie = Shapes.Mat(Shapes.Hex("#B7A667"), 0.04f);

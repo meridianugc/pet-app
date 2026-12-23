@@ -19,7 +19,7 @@ namespace PocketPet
         string RunnerName(int i)
         {
             int n = -1;
-            foreach (var name in RunnerPool) { if (Save.dealerNames.Contains(name)) continue; if (++n == i) return name; }
+            foreach (var name in RunnerPool) { if (Save.dealerNames.Contains(name) || Save.burnedNames.Contains(name)) continue; if (++n == i) return name; }
             return "Runner " + (i + 1);
         }
         static readonly int[] Blocks = { 0, 1, 2, 4, 6, 7 };   // RideSpots the crew can claim
