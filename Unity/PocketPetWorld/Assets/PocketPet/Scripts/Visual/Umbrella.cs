@@ -64,7 +64,8 @@ namespace PocketPet
             var to = transform.TransformPoint(new Vector3(0.21f, 1.12f, 0.22f) * tall);
             Reach(Vector3.Lerp(hand.position, to, ease));
             shade.gameObject.SetActive(open > 0.25f);
-            shade.position = hand.position;
+            // The bone is the wrist: the handle runs through the palm, a little further on.
+            shade.position = hand.position + (hand.position - lower.position).normalized * (0.085f * tall) - transform.forward * 0.018f;
             // Rested against the shoulder, tipped a little into the rain.
             shade.rotation = transform.rotation * Quaternion.Euler(-5, 0, 7);
             float k = Mathf.SmoothStep(0, 1, (open - 0.25f) / 0.75f); shade.localScale = new Vector3(Mathf.Lerp(0.12f, 1, k), 1, Mathf.Lerp(0.12f, 1, k));
