@@ -17,29 +17,19 @@ namespace PocketPet
             var walnut = Look.Wood("#5C4030", 1);
             var orange = Shapes.Mat(Shapes.Hex("#C2622D"), 0.45f);
             var steel = Shapes.Mat(Shapes.Hex("#8E959F"), 0.8f);
-            var peg = Shapes.Mat(Shapes.Hex("#3E3229"), 0.2f);
 
             // A solid back wall over the window band, then gun walls: pistols, SMGs, shotguns, rifles.
             Shapes.Box(root, P(W / 2, 1.85f, 12.0f), V(W, 1.9f, 0.04f), Look.Paint("#D8CBB4"), "Back panel");
             string[] labels = { "PISTOLS", "SMGs", "SHOTGUNS", "RIFLES" };
-            int[][] onWall = { new[] { 0, 1, 0 }, new[] { 2, 2, 2 }, new[] { 3, 3, 3 }, new[] { 4, 4, 4 } };
             for (int i = 0; i < 4; i++)
             {
                 float x = 2.3f + i * 2.4f;
                 var wall = Group(labels[i] + " wall", V(x, 0, 11.6f));
-                Shapes.RoundedBox(wall.transform, V(0, 1.6f, 0.25f), V(2.2f, 1.3f, 0.06f), peg, "Pegboard", false, 0.02f);
+                Shapes.RoundedBox(wall.transform, V(0, 1.6f, 0.215f), V(2.2f, 1.3f, 0.04f), Look.Paint("#D9CDB6"), "Pegboard", false, 0.02f);
                 Shapes.RoundedBox(wall.transform, V(0, 1.6f, 0.22f), V(2.3f, 1.4f, 0.04f), walnut, "Frame", false, 0.02f);
                 Shapes.RoundedBox(wall.transform, V(0, 0.45f, 0), V(2.2f, 0.9f, 0.7f), walnut, "Cabinet", false, 0.03f);
                 Shapes.RoundedBox(wall.transform, V(0, 0.92f, 0), V(2.24f, 0.05f, 0.74f), orange, "Top", false, 0.02f);
-                for (int k = 0; k < 3; k++)
-                {
-                    float scale = i == 0 ? 2.2f : 1.7f;
-                    var g = Arms.Make(wall.transform, onWall[i][k], scale);
-                    g.transform.localPosition = V(i == 0 ? -0.6f + k * 0.6f : -0.35f, i == 0 ? 1.6f : 1.22f + k * 0.38f, 0.16f);
-                    g.transform.localRotation = Quaternion.Euler(0, i == 0 ? -90 : 90, 0);
-                    // Two little pegs under each gun.
-                    foreach (var dx in new[] { -0.15f, 0.15f }) Shapes.Cylinder(wall.transform, g.transform.localPosition + V(dx, -0.07f, 0.05f), V(0.02f, 0.05f, 0.02f), steel, "Peg").transform.localRotation = Quaternion.Euler(90, 0, 0);
-                }
+                racks.Add(wall.transform);
                 Town.Sign(P(x, 0.6f, 11.22f), 180, labels[i], "#C2622D", 1.4f, 0.28f, root);
                 Block(V(x, 0, 11.6f), 0, V(2.2f, 1, 0.8f));
                 Station(wall, "rack" + i, Rack(i), V(x, 0, 10.5f), 0);
@@ -50,15 +40,7 @@ namespace PocketPet
             Shapes.RoundedBox(counter.transform, V(0, 0.42f, 0), V(5.2f, 0.84f, 0.8f), walnut, "Base", false, 0.03f);
             Shapes.RoundedBox(counter.transform, V(0, 0.88f, 0), V(5.3f, 0.06f, 0.86f), Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f), "Glass top", false, 0.01f);
             Shapes.RoundedBox(counter.transform, V(0, 0.5f, -0.41f), V(5.0f, 0.5f, 0.02f), Shapes.Mat(Shapes.Hex("#2C3440"), 0.9f), "Display", false, 0.01f);
-            for (int k = 0; k < 4; k++)
-            {
-                var g = Arms.Make(counter.transform, k % 2 == 0 ? 0 : 5, 1.6f);
-                g.transform.localPosition = V(-1.9f + k * 0.9f, 0.55f, -0.38f);
-                g.transform.localRotation = Quaternion.Euler(0, 90, 0);
-            }
-            var shown = Arms.Make(counter.transform, 1, 1.5f);
-            shown.transform.localPosition = V(-0.4f, 0.95f, 0.05f);
-            shown.transform.localRotation = Quaternion.Euler(0, 120, 90);
+            gunCounter = counter.transform;
             Put(new[] { "computerScreen" }, V(7.6f, 0.92f, 6.5f), 180, V(0.5f, 0.4f, 0.15f), false);
             Block(V(5.8f, 0, 6.4f), 0, V(5.2f, 1, 0.8f));
             Town.Sign(P(5.8f, 2.7f, 7.4f), 180, "Ask Dusty", "#C2622D", 1.6f, 0.3f, root);
@@ -122,9 +104,7 @@ namespace PocketPet
             Shapes.RoundedBox(lg.transform, V(0, 1.45f, 0), V(0.86f, 1.3f, 2.26f), clear, "Glass", false, 0.02f);
             Shapes.RoundedBox(lg.transform, V(0, 2.13f, 0), V(0.94f, 0.08f, 2.34f), orange, "Top", false, 0.02f);
             var caseLight = Shapes.Box(lg.transform, V(0, 2.07f, 0), V(0.5f, 0.02f, 2.0f), Shapes.Glow(Shapes.Hex("#FFF1D6")), "Case light");
-            var rifle = Arms.Make(lg.transform, Arms.Hawkeye, 1.7f);
-            rifle.transform.localPosition = V(-0.05f, 1.35f, -0.75f);
-            rifle.transform.localRotation = Quaternion.Euler(0, 0, 0);
+            gunCase = lg.transform;
             for (int k = 0; k < 3; k++)
             {
                 var sc = Shapes.Cylinder(lg.transform, V(0.1f, 0.95f, -0.6f + k * 0.6f), V(0.07f + k * 0.012f, 0.16f + k * 0.03f, 0.07f + k * 0.012f), dark, "Scope");

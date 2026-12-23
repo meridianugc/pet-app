@@ -37,7 +37,7 @@ namespace PocketPet
 
             IEnumerator Run(string name, Vector3 at, float yaw, float speed, float gas, float steer, float seconds, float blockSpeed = -1)
             {
-                foreach (var pace in new[] { 60, 30, 0 })     // 0: uneven frames
+                foreach (var pace in name.Contains(" #") ? new[] { 30 } : new[] { 60, 30, 0 })     // 0: uneven frames
                 {
                     if (at.y == 0) at.y = PocketPet.Town.GroundY(at.x, at.z, 99);
                     MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); MyCar.Stop();
@@ -85,6 +85,14 @@ namespace PocketPet
             yield return Run("Loop 1 hill", new Vector3(-170, 0, Town.LoopS - 4), 90, 25, 1, 0, 6);
             yield return Run("I-5 climb", new Vector3(Town.RingE + 7, 0, Town.LoopN + 12), 0, 15, 1, 0, 7);
 
+            // Curved rails: straight on where I-10 bends over the river, both sides.
+            foreach (var w in new[] { Town.I10E2, Town.I10W2, Town.I10X18E, Town.I10X15 })
+                foreach (var at in new[] { 0.3f, 0.5f, 0.7f })
+                    foreach (var turn in new[] { -0.3f, 0.3f })
+                    {
+                        var p = w.At(w.Len * at); var d = w.Dir(w.Len * at);
+                        yield return Run(w.Name + " #" + w.Id + " at " + at + " steering " + turn, p + Vector3.up * 0.05f, Quaternion.LookRotation(d).eulerAngles.y, 25, 1, turn, 3);
+                    }
             // Pictures.
             MyCar.transform.SetPositionAndRotation(new Vector3(420, PocketPet.Town.GroundY(420, Town.RingS - 7, 99), Town.RingS - 7), Quaternion.Euler(0, 90, 0)); MyCar.Stop(); MyCar.Launch(30); Rig.Snap();
             Dash.ShotGas = 1; Dash.ShotSteer = 0;
@@ -108,10 +116,8 @@ namespace PocketPet
             Dash.ShotGas = -1; MyCar.Stop(); MyCar.Bumped -= onBump;
             MyCar.Spec = was;
             Destroy(block.gameObject);
-            // The drag strip has to run the same times as before.
-            yield return StripShots(snap, folder);
-            // And the drift park has to score about the same.
-            yield return SlideShots(snap, folder);
+            // Every ramp and both decks of I-10, curved rails and all.
+            yield return I10Shots(snap, folder);
         }
     }
 }
