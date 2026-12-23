@@ -42,7 +42,7 @@ namespace PocketPet
                 float t = 0, after = -1, mine = -1, most = 0, hitAt = -1, stop = -1; Vector3 from = o.transform.position; float yaw0 = yaw, spun = 0, lastYaw = yaw;
                 while (t < 7)
                 {
-                    if (!o.Upset) o.Drive(o.transform.position + o.transform.forward * its * Time.deltaTime, o.transform.rotation, its, false);
+                    if (hitAt < 0 && !o.Upset) o.Drive(o.transform.position + o.transform.forward * its * Time.deltaTime, o.transform.rotation, its, false);
                     yield return null; t += Time.deltaTime;
                     if (o.Upset && hitAt < 0) { hitAt = t; from = o.transform.position; }
                     if (hitAt < 0) continue;
@@ -97,9 +97,9 @@ namespace PocketPet
             PocketPet.Surf.Wet = 0;
 
             // Marks: a hard stop out of a turn, seen from the side.
-            Rig.Snap(); MyCar.transform.SetPositionAndRotation(new Vector3(x, 0, z0), Quaternion.identity); MyCar.Stop(); MyCar.Launch(24); Rig.Snap();
-            Time.captureDeltaTime = 1 / 30f; Dash.ShotSteer = -0.5f; Dash.ShotBrake = true;
-            for (float t = 0; t < 1.6f; t += Time.deltaTime) yield return null;
+            MyCar.transform.SetPositionAndRotation(new Vector3(420, PocketPet.Town.GroundY(420, Town.RingS - 7, 99), Town.RingS - 7), Quaternion.Euler(0, 90, 0)); MyCar.Stop(); MyCar.Launch(28); Rig.Snap();
+            Time.captureDeltaTime = 1 / 30f; Dash.ShotSteer = -0.2f; Dash.ShotBrake = true;
+            for (float t = 0; t < 2.4f; t += Time.deltaTime) yield return null;
             Dash.ShotSteer = 0; Dash.ShotBrake = false; Time.captureDeltaTime = 0; MyCar.Stop();
             Rig.Yaw = 150; Rig.LookPitch = 24;
             yield return snap("942-tire-marks", 0.1f);
