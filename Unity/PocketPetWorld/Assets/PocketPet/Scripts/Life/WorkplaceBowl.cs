@@ -193,5 +193,39 @@ namespace PocketPet
                 Shapes.Box(root, P(x, 2.75f, BowlD / 2), V(0.04f, 0.04f, BowlD), Shapes.Glow(Shapes.Hex("#FF6F61")), "Neon");
             }
         }
+
+        /// Owner upgrades you can see: 0 = two racing sim pods by the front, 1 = a dance-game
+        /// floor beside the arcade, 2 = cosmic bowling (black-light neon over the lanes).
+        public Thing BowlExtra(int k)
+        {
+            switch (k)
+            {
+                case 0:
+                {
+                    var g = Holder("Sim pods");
+                    for (int i = 0; i < 2; i++) Town.Fit.Make(g.transform, "simPod", P(24.3f, 0, 2.4f + i * 2.1f), 90, V(1.6f, 1.95f, 1.5f), i + 5);
+                    BlockRect(23.4f, 1.5f, 26f, 5.4f);
+                    return MakeThing(g, "simpods", "Racing sims", V(22.8f, 0, 3.4f), 90);
+                }
+                case 1:
+                {
+                    var g = Holder("Dance floor game");
+                    Town.Fit.Make(g.transform, "danceTiles", P(21.8f, 0.01f, 10.6f), 0, V(1.8f, 0.03f, 2.6f), 2);
+                    var screen = Shapes.Box(g.transform, P(21.8f, 1.6f, 12.05f), V(1.6f, 1.0f, 0.08f), Shapes.Glow(Shapes.Hex("#E040FB")), "Dance screen");
+                    Shapes.Box(g.transform, P(21.8f, 0.55f, 12.1f), V(1.7f, 1.1f, 0.3f), Shapes.Mat(Shapes.Hex("#15121C"), 0.4f), "Dance cabinet");
+                    BlockRect(21.0f, 11.9f, 22.6f, 12.3f);
+                    return MakeThing(g, "dance", "Dance game", V(21.8f, 0, 10.4f), 0);
+                }
+                default:
+                {
+                    var g = Holder("Cosmic bowling");
+                    var purple = Shapes.Glow(Shapes.Hex("#7C3AED")); var pink = Shapes.Glow(Shapes.Hex("#FF4FD8")); var lime = Shapes.Glow(Shapes.Hex("#B6FF3B"));
+                    for (int i = 0; i < 6; i++) Shapes.Box(g.transform, P(13, 3.05f, 6.5f + i * 2.3f), V(13.0f, 0.05f, 0.08f), i % 2 == 0 ? purple : pink, "Black light");
+                    var rng = new System.Random(5);
+                    for (int i = 0; i < 40; i++) Shapes.Ball(g.transform, P(6.6f + (float)rng.NextDouble() * 12.8f, 3.1f, 6f + (float)rng.NextDouble() * 13f), 0.06f, i % 3 == 0 ? lime : i % 3 == 1 ? pink : purple, "Glow star");
+                    return null;
+                }
+            }
+        }
     }
 }

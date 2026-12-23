@@ -612,6 +612,7 @@ namespace PocketPet
                 if (name == "Pinecrest Fire Dept.") PineFireDoor = door;
                 if (name == "Pinecrest Outfitters") SetSite("outfit", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
                 if (name == "Black Bear Brewing Co.") SetSite("blackbear", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
+                if (name == "Silver Screen Cinema") SetSite("cinema", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
                 x += w + 3;
             }
         }

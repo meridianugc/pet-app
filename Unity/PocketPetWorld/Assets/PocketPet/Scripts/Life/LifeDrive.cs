@@ -278,6 +278,7 @@ namespace PocketPet
             if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             if (superOut) { AfterExitSuper(); Sfx("car_door", 0.7f); return; }
+            if (boosting) { AfterExitBoost(); Sfx("car_door", 0.7f); return; }
             SaveCar();
             PlaceCarThing();
             Sfx("car_door", 0.7f);
@@ -293,7 +294,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut || boating || renting) return;
+            if (MyCar == null || riding || superOut || boating || renting || boosting) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;

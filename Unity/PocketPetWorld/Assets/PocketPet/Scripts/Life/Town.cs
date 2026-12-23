@@ -115,6 +115,7 @@ namespace PocketPet
             I35Roads();
             DiagonalRoads();
             BeltwayRoads();
+            FieldRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -172,6 +173,7 @@ namespace PocketPet
             Legends();
             DriftPark();
             F1Circuit();
+            EastgateField();
             Lamps();
             StreetLife();
             HideBehind();

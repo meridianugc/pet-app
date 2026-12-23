@@ -37,7 +37,7 @@ namespace PocketPet
             // North side, west to east.
             new MainShop { North = true, X = -35, X0 = -40.3f, X1 = -29.5f, Name = "Bean & Bloom", Color = "#2F4A3C", Kind = "cafe", WallHex = "#8F4B39", Frame = "#22352C", Awning = "#2F5A45", Open = true },
             new MainShop { North = true, X = -24, X0 = -29.5f, X1 = -18.5f, Name = "Fresh Basket", Color = "#2E6B41", Kind = "grocery", Wall = "stucco", WallHex = "#DCCFB4", Trim = "#F3EDDF", Frame = "#2B4A36", Awning = "#3E8A55", Floors = 1, Windows = 5, Open = true },
-            new MainShop { North = true, X = -13, X0 = -18.5f, X1 = -7.6f, Name = "Pixel Toys", Color = "#5B3F9C", Kind = "toys", WallHex = "#B0826A", Trim = "#F0E8DA", Frame = "#F1EADC", Awning = "#8E6CDE", Floors = 3 },
+            new MainShop { North = true, X = -13, X0 = -18.5f, X1 = -7.6f, Name = "Nest & Nook", Color = "#5E7A5A", Kind = "decor", WallHex = "#B0826A", Trim = "#F0E8DA", Frame = "#2F3B2E", Awning = "#7FA574", Floors = 3 },
             new MainShop { North = true, X = -2, X0 = -7.6f, X1 = 3.6f, Name = "Main St Books", Color = "#1B4252", Kind = "books", WallHex = "#6E3A2E", Trim = "#CDBFA5", Frame = "#1B3E4C" },
             new MainShop { North = true, X = 20, X0 = 14.5f, X1 = 25.5f, Name = "Glow Salon", Color = "#C9557F", Kind = "salon", Wall = "ashlar", WallHex = "#CFC6B4", Trim = "#EFE9DC", Frame = "#33292D", Awning = "#E0A0B6", Windows = 3 },
             new MainShop { North = true, X = 31, X0 = 25.5f, X1 = 34.2f, Name = "Army Recruiting", Color = "#4A5636", Kind = "desk", WallHex = "#A4553F", Frame = "#2D3226", Windows = 3, OwnDoor = true },

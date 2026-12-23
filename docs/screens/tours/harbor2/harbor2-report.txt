@@ -1,0 +1,17 @@
+shed HARBOR FISH CO. door (600.13, 0.00, -632.10) face 0
+shed BAIT & TACKLE door (633.38, 0.00, -632.10) face 0
+shed THE GALLEY door (666.63, 0.00, -632.10) face 0
+shed MARINA OFFICE door (699.88, 0.00, -632.10) face 0
+yachts: door (699.88, 0.00, -632.10) stand (699.88, 0.00, -633.50)
+harborfish: door (600.13, 0.00, -632.10) stand (600.13, 0.00, -633.50)
+reeldeal: door (633.38, 0.00, -632.10) stand (633.38, 0.00, -633.50)
+yachts stations: models, yachts, ceo
+moored Coastline 42 Cruiser at (607.94, -1.30, -744.00) length 12.6 width 3.675
+moored Westwind 46 Sailing Yacht at (608.06, -1.30, -744.00) length 14.56 width 3.92
+moored Aurora 65 Motor Yacht at (608.73, -1.30, -744.00) length 19.5 width 5.25
+moored Leviathan 92 Superyacht at (609.60, -1.30, -744.00) length 28 width 7
+cabin stations: helm, sofa, galley, bar, bed, shower
+charter: stage 3 fish 4 kg 135
+after landing: trips 1 earned 1930 stage 0
+fish stations: sell, buy, work, ceo
+charter stations: charter, ceo
