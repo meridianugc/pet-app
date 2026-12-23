@@ -79,6 +79,7 @@ namespace PocketPet
             if (Real) DressReal(m, model, skin, hair, top, bottom, under, socks, shoes);
             else Dress(m, skin, hair, top, bottom, under, socks, shoes);
             Hand = FindHand(m.transform) ?? Body;
+            figure = m.transform; figureAt = figure.localPosition;
             SetUpAnimation(m, model);
         }
 
@@ -406,11 +407,12 @@ namespace PocketPet
             }
             mixer.SetInputWeight(0, 1);
             current = "idle";
-            head = neck = null;
+            head = neck = hipBone = null;
             foreach (var b in model.GetComponentsInChildren<Transform>())
             {
                 if (b.name == "Head") head = b;
                 else if (b.name == "Neck") neck = b;
+                else if (b.name == "Hips") hipBone = b;
             }
             personalRate = UnityEngine.Random.Range(0.9f, 1.1f);
             var first = playables[0];
@@ -524,8 +526,26 @@ namespace PocketPet
         int rateFrame = -10;
         Quaternion lookOffset = Quaternion.identity;
 
+        Transform figure, hipBone;
+        Vector3 figureAt;
+
+        /// The sitting clip keeps the feet at the root and leans the hips back behind it. Everything in the
+        /// game places a sitter by the seat, so slide the figure until the hips rest where the root is.
+        void SettleOnSeat()
+        {
+            if (figure == null) return;
+            float w = !Limp && graph.IsValid() && slots.TryGetValue("sitdown", out var i) ? mixer.GetInputWeight(i) : 0;
+            figure.localPosition = figureAt;
+            if (w <= 0 || hipBone == null) return;
+            var hips = Body.InverseTransformPoint(hipBone.position);
+            figure.localPosition = figureAt + (new Vector3(0, HipsOverSeat, 0) - hips) * w;
+        }
+        /// From the root of a seated person (0.05 under the cushion) up to the hip bone.
+        const float HipsOverSeat = 0.16f;
+
         void LateUpdate()
         {
+            SettleOnSeat();
             if (head == null || Body == null || Limp) return;
             float dt = Time.deltaTime;
             bool upright = Body.localRotation == Quaternion.identity;

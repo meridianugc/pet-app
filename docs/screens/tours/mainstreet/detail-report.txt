@@ -1,0 +1,13 @@
+920-cafe-front: 2 fps, 0.70 GB
+921-grocery-front: 2 fps, 0.70 GB
+922-south-side: 2 fps, 0.71 GB
+923-cafe-inside: 2 fps, 0.71 GB
+924-cafe-tables: 2 fps, 0.71 GB
+925-grocery-inside: 3 fps, 0.71 GB
+926-alley: 2 fps, 0.71 GB
+927-walk-up: 2 fps, 0.71 GB
+928-walk-in-cafe: 2 fps, 0.71 GB
+929-walk-in-grocery: 2 fps, 0.71 GB
+Walk test, sidewalk to cafe counter: clear, to grocery fridges: clear
+930-main-lights: 1 fps, 0.71 GB
+931-cafe-night: 2 fps, 0.71 GB

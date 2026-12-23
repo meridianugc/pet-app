@@ -39,8 +39,8 @@ namespace PocketPet
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Rig.Bounds = Town.CamBounds;
-            Rig.Cam.farClipPlane = 320;
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            Rig.Cam.farClipPlane = Reach.Far;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             SpawnMyCar();
             SetUpDealer();
         }
@@ -214,7 +214,7 @@ namespace PocketPet
             Hud.CloseMenu();
             Hud.SetDriving(true);
             Dash.Show(true);
-            RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 210;
+            RenderSettings.fogStartDistance = Reach.FogNearCar; RenderSettings.fogEndDistance = Reach.FogFarCar;
             Sfx("car_door", 0.7f);
             if (Save.First("drive")) Toast("Hold GAS to go and BRAKE to stop. Keep holding BRAKE to back up.");
         }
@@ -255,7 +255,7 @@ namespace PocketPet
             Hud.SetDriving(false);
             Dash.Show(false);
             Dash.SetAction(null, null);
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             if (superOut) { AfterExitSuper(); Sfx("car_door", 0.7f); return; }
@@ -414,8 +414,9 @@ namespace PocketPet
             darkness = lamps;
             if (Town == null) return;
             bool on = lamps > 0.3f;
+            Town.MainNight(lamps);
             foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
-            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 1.2f, lamps); }
+            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps); }
             Traffic.Night = lamps > 0.5f;
         }
 

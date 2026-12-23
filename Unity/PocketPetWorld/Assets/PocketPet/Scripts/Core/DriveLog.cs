@@ -4,7 +4,7 @@ namespace PocketPet
 {
     /// Watches how smoothly the game runs: frames per second, the worst stretch and where it was, and
     /// memory in use. One log for the whole game; hold the speedometer for two seconds to see it.
-    public class PerfLog : MonoBehaviour
+    public class DriveLog : MonoBehaviour
     {
         public static string Place = "";              // where you are, set by whoever knows
         public static string Summary { get; private set; } = "Measuring...";
@@ -17,7 +17,7 @@ namespace PocketPet
         readonly float[] recent = new float[300], sorted = new float[300];
         int count, frames; float clock, settle = 5;
 
-        public static void Begin(GameObject on) { if (on.GetComponent<PerfLog>() == null) on.AddComponent<PerfLog>(); }
+        public static void Begin(GameObject on) { if (on.GetComponent<DriveLog>() == null) on.AddComponent<DriveLog>(); }
 
         public static void Clear() { WorstFps = 999; WorstPlace = ""; Hitches = 0; }
 

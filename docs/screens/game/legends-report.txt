@@ -1,4 +1,4 @@
-cars out: 24 in 3.1 s
+cars out: 24 in 0.0 s
 Toyota Supra RZ: 2.02 x 4.76, wheels 4, plate True, mid False
 Nissan Skyline GT-R R34: 2.06 x 4.92, wheels 4, plate True, mid False
 Mazda RX-7 FD: 1.93 x 4.52, wheels 4, plate True, mid False
@@ -25,13 +25,8 @@ Lamborghini Aventador SVJ: 2.22 x 5.31, wheels 4, plate True, mid True
 Bugatti Chiron: 2.16 x 4.86, wheels 4, plate False, mid True
 test drive in Ferrari F40 at (-181.00, 0.00, 421.00)
 back: testing False, car Brook Wagon
-slot Wheels: 16 cards
-slot Wheel color: 15 cards
-slot Wheel size: 3 cards
-slot Tire letters: 10 cards
-slot Spacers: 4 cards
-slot Calipers: 8 cards
-slot Brakes: 4 cards
-slot Tires: 4 cards
-preview undone: True True
-done
+Exception: NullReferenceException: Object reference not set to an instance of an object.
+PocketPet.Life.get_CurSlot () (at <00000000000000000000000000000000>:0)
+PocketPet.Life+<CustomShots>d__1731.MoveNext () (at <00000000000000000000000000000000>:0)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <00000000000000000000000000000000>:0)
+
