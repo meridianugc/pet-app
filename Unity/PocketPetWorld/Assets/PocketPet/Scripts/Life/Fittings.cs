@@ -38,6 +38,15 @@ namespace PocketPet
                 ["cardboardBoxClosed"] = Carton, ["bedSingle"] = Bed, ["bedDouble"] = Bed, ["bathtub"] = Tub, ["toilet"] = Toilet, ["toiletSquare"] = Toilet, ["bathroomSink"] = Basin, ["bathroomSinkSquare"] = Basin, ["bathroomMirror"] = Mirror, ["washer"] = WashMachine, ["dryer"] = WashMachine, ["trashcan"] = Bin,
                 ["lampRoundTable"] = TableLamp, ["lampSquareTable"] = TableLamp, ["lampRoundFloor"] = FloorLamp, ["lampSquareFloor"] = FloorLamp, ["lampSquareCeiling"] = DrumLamp,
                 ["cup-coffee"] = Mug, ["mug"] = Mug, ["debris-tire"] = Tire, ["wheel-dark"] = Tire,
+                ["passShelf"] = PassShelf, ["potRack"] = PotRack, ["knifeStrip"] = KnifeStrip, ["chopBoard"] = ChopBoard, ["plateStack"] = PlateStack, ["brickOven"] = BrickOven, ["pizza-box"] = PizzaBox, ["menuBoard"] = MenuBoard, ["fryer"] = Fryer,
+                ["carLift"] = CarLift, ["toolChest"] = ToolChest, ["pegTools"] = PegTools, ["workbench"] = Workbench, ["oilDrum"] = OilDrum, ["floorJack"] = FloorJack, ["drainPan"] = DrainPan, ["compressor"] = Compressor, ["examTable"] = ExamTable,
+                ["wardBed"] = WardBed, ["medCart"] = MedCart, ["vitals"] = Vitals, ["dripPole"] = DripPole, ["labKit"] = LabKit, ["eyeChart"] = EyeChart, ["wardCurtain"] = WardCurtain, ["wheelchair"] = Wheelchair, ["caseBoard"] = CaseBoard,
+                ["locker"] = Locker, ["punchBag"] = PunchBag, ["filing"] = Filing, ["copier"] = Copier, ["waterCooler"] = WaterCooler, ["flagStand"] = FlagStand, ["whiteboard"] = Whiteboard, ["gondola"] = Gondola, ["pillShelf"] = PillShelf,
+                ["pillTray"] = PillTray, ["paperBags"] = PaperBags, ["glassCounter"] = GlassCounter, ["ammoShelf"] = AmmoShelf, ["rangeBooth"] = RangeBooth, ["mannequin"] = Mannequin, ["vaultDoor"] = VaultDoor, ["ropeLine"] = RopeLine, ["mixer"] = Mixer,
+                ["micStand"] = MicStand, ["acoustic"] = Acoustic, ["goldRecord"] = GoldRecord, ["guitar"] = Guitar, ["tvCamera"] = TvCamera, ["videoWall"] = VideoWall, ["anchorDesk"] = AnchorDesk, ["brewTank"] = BrewTank, ["tapRow"] = TapRow,
+                ["barrel"] = Barrel, ["treadmill"] = Treadmill, ["benchPress"] = BenchPress, ["dumbbells"] = Dumbbells, ["mirrorWall"] = MirrorWall, ["yogaMat"] = YogaMat, ["massageTable"] = MassageTable, ["candles"] = Candles, ["rollDoor"] = RollDoor,
+                ["handTruck"] = HandTruck, ["fireplace"] = Fireplace, ["trophy"] = Trophy, ["trophyShelf"] = TrophyShelf, ["golfBag"] = GolfBag, ["helmetRack"] = HelmetRack, ["arcade"] = Arcade, ["clawGame"] = ClawGame, ["shoeWall"] = ShoeWall,
+                ["ballReturn"] = BallReturn, ["petBed"] = PetBed, ["toyBasket"] = ToyBasket, ["bowls"] = Bowls, ["easel"] = Easel, ["turntable"] = Turntable,
             };
 
             static readonly Dictionary<string, GameObject> made = new Dictionary<string, GameObject>();
