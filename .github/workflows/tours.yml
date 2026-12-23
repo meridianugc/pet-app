@@ -106,6 +106,9 @@ jobs:
             sleep 5
             kill -0 $! 2>/dev/null || { echo "The game closed by itself"; break; }
             [ $((i % 24)) = 0 ] && ls "$DATA/shots" 2>/dev/null | tail -1
+            # Stuck: no new picture for 8 minutes. Keep what we have and stop.
+            NEW=$(find "$DATA/shots" -name "*.png" -mmin -8 2>/dev/null | head -1)
+            [ $i -gt 120 ] && [ -z "$NEW" ] && { echo "No new picture for 8 minutes; stopping"; kill $! 2>/dev/null; break; }
           done
           mkdir -p "$RUNNER_TEMP/shots"
           cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
