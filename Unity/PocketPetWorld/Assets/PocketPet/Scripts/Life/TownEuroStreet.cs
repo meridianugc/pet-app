@@ -99,12 +99,11 @@ namespace PocketPet
         /// The real one: a model with leaves, cut and stretched to its kind.
         static void NearTree(Transform holder, EuroTreeSpot t)
         {
-            if (t.Kind == EuroPlant.SnowSpruce || t.Kind == EuroPlant.BareBirch) return;      // drawn in NearTreeParts
+            if (t.Kind == EuroPlant.SnowSpruce || t.Kind == EuroPlant.BareBirch || t.Kind == EuroPlant.Cypress) return;      // drawn in NearTreeParts
             float h = t.High; int s = t.Seed; string name; var size = new Vector3(h * 0.7f, h, h * 0.7f); bool keep = true;
             switch (t.Kind)
             {
                 case EuroPlant.Spruce: case EuroPlant.Pine: name = "Pine_" + (s % 5 + 1); break;
-                case EuroPlant.Cypress: name = "Pine_" + (s % 2 + 4); size = new Vector3(h * 0.17f, h, h * 0.17f); keep = false; break;
                 case EuroPlant.Umbrella: name = "CommonTree_" + (s % 2 + 1); size = new Vector3(h * 0.8f, h * 0.42f, h * 0.8f); keep = false; break;
                 case EuroPlant.Olive: name = s % 2 == 0 ? "TwistedTree_1" : "TwistedTree_3"; size = new Vector3(h, h, h); break;
                 case EuroPlant.Lemon: name = "CommonTree_" + (s % 2 + 4); size = new Vector3(h * 0.95f, h, h * 0.95f); keep = false; break;
@@ -141,6 +140,19 @@ namespace PocketPet
                     }
                 }
                 k.Cyl(w, at + up * h * 0.93f, 0.012f * h, 0.07f * h, 5, false, 0.5f, 0.001f);
+            }
+            else if (t.Kind == EuroPlant.Cypress)
+            {
+                // A tight dark flame: a solid heart, and sprays of needles pressed upward all round it.
+                var heart = Pt("#22381F", 0.05f); var greens = new[] { Pt("#2F4B2A", 0.08f), Pt("#3A5932", 0.08f), Pt("#29422A", 0.08f) }; k.Tube(Pt("#6A5444", 0.12f), at, at + up * 0.12f * h, 0.018f * h, 8, false);
+                float Wide(float f) => (f < 0.22f ? Mathf.Lerp(0.05f, 0.092f, f / 0.22f) : 0.092f * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow((f - 0.22f) / 0.78f, 1.7f)))) * h;
+                for (int i = 0; i < 9; i++) { float f0 = i / 9f, f1 = (i + 1) / 9f; k.Cyl(heart, at + up * (0.06f + f0 * 0.92f) * h, Wide(f0) * 0.86f, 0.92f / 9 * h, 10, false, 0.5f, Mathf.Max(0.004f * h, Wide(f1) * 0.86f)); }
+                for (int i = 0; i < 170; i++)
+                {
+                    float f = i / 170f, a = i * 2.4f + s, w = Wide(f), tall = (0.075f + (i * 7 + s) % 5 * 0.008f) * h; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); var z = V(-o.z, 0, o.x) * h * 0.021f;
+                    var b0 = at + up * (0.05f + f * 0.9f) * h + o * w * 0.8f; var mid = b0 + up * tall * 0.45f + o * h * 0.012f; var tip = b0 + up * tall + o * (Wide(Mathf.Min(1, f + 0.07f)) - w * 0.86f); var m = greens[(i * 5 + s) % 3];
+                    k.Quad(m, b0, mid - z, tip, mid + z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, b0, mid + z, tip, mid - z, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
+                }
             }
             else if (t.Kind == EuroPlant.BareBirch)
             {

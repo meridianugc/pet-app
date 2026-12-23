@@ -242,7 +242,10 @@ namespace PocketPet
             foreach (var b in list) EuroDown(b);
             euroLands.Remove(l); euroOpen = null;
             var gone = new List<(Abroad.Land, Vector2Int)>(); foreach (var k in euroLoose.Keys) if (k.Item1 == l) gone.Add(k); foreach (var k in gone) euroLoose.Remove(k);
-            euroByWall.Clear(); euroCots.Clear(); euroSight.Clear();
+            // Only this country's: another one may be up already.
+            var walls = new List<Rect>(); foreach (var r in euroByWall.Keys) if (l.Area.Overlaps(r)) walls.Add(r); foreach (var r in walls) euroByWall.Remove(r);
+            walls.Clear(); foreach (var r in euroCots.Keys) if (l.Area.Overlaps(r)) walls.Add(r); foreach (var r in walls) euroCots.Remove(r);
+            if (euroRootOf == l) { euroRoot = null; euroRootOf = null; }
             // Its shops go with it.
             if (euroTown == null) return;
             var ids = new List<int>(); foreach (var id in euroTown.unitMade.Keys) if (id >= 600 && id < 800) ids.Add(id);
@@ -258,6 +261,7 @@ namespace PocketPet
 
         static Town euroTown;
         static Transform euroRoot;
+        static Abroad.Land euroRootOf;
         static readonly System.Diagnostics.Stopwatch euroClock = new System.Diagnostics.Stopwatch();
         static float euroNight = -1;
         const float EuroUp = 440, EuroGone = 540, FaceUp = 105, FaceShow = 78, FaceGone = 165;
@@ -273,7 +277,13 @@ namespace PocketPet
         {
             if (l == null || !euroLands.TryGetValue(l, out var list)) return;
             if (euroTown == null) { euroTown = Object.FindFirstObjectByType<Town>(); if (euroTown == null) return; EuroUnits(); }
-            if (euroRoot == null) { euroRoot = new GameObject("Streets of " + l.Name).transform; euroRoot.SetParent(l.Root, false); Shader.SetGlobalVector("_CityShadeAt", Vector4.zero); }
+            if (euroRootOf != l || euroRoot == null)
+            {
+                // Off the train in another country: the streets you left come down, these go under their own country.
+                foreach (var other in euroLands) foreach (var b in other.Value) if (b.Go != null || b.K != null || b.Ready) EuroDown(b);
+                if (euroRoot != null) Object.Destroy(euroRoot.gameObject);
+                euroRoot = new GameObject("Streets of " + l.Name).transform; euroRoot.SetParent(l.Root, false); euroRootOf = l; Shader.SetGlobalVector("_CityShadeAt", Vector4.zero);
+            }
             var cam = Camera.main; var eye = cam != null && !now ? cam.transform.position : me + Vector3.up * 3;
             var at = now ? me : eye.y > 120 ? eye : Vector3.Lerp(me, eye, 0.5f);
             euroClock.Restart();
