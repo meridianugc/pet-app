@@ -23,10 +23,7 @@ namespace PocketPet
             // Walls: a low wall in front of the back rooms (with doorways) and full partitions between them.
             WallX(7, 0, 18, 5, 7, 13, 15);
             WallZ(7, 7, 12); WallZ(11, 7, 12); WallZ(14, 7, 12);
-            foreach (var (x0, x1) in new[] { (0f, 5f), (6f, 7f), (8f, 13f), (14f, 15f), (16f, 18f) })
-                Shapes.Box(root, P((x0 + x1) / 2, 0.55f, 7f), V(x1 - x0, 1.1f, 0.12f), plaster, "Low wall");
-            foreach (var x in new[] { 7f, 11f, 14f })
-                Shapes.Box(root, P(x, 1.3f, 9.5f), V(0.12f, 2.6f, 5f), plaster, "Partition");
+            HouseWalls(7, plaster, Look.Paint("#F6F2E8"), new[] { (0f, 5f), (6f, 7f), (8f, 13f), (14f, 15f), (16f, 18f) }, new[] { 7f, 11f, 14f });
 
             // ----- Living room -----
             Rug(V(4.5f, 0.012f, 3.3f), V(3.8f, 0.01f, 2.8f), "#CFC2AE");

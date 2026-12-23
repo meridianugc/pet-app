@@ -41,7 +41,7 @@ namespace PocketPet
             gunCounter = counter.transform;
             Put(new[] { "computerScreen" }, V(7.6f, 0.92f, 6.5f), 180, V(0.5f, 0.4f, 0.15f), false);
             Block(V(5.8f, 0, 6.4f), 0, V(5.2f, 1, 0.8f));
-            Town.Sign(P(5.8f, 2.7f, 7.4f), 180, "Ask Dusty", "#C2622D", 1.6f, 0.3f, root);
+            Town.Sign(P(4.0f, 1.03f, 6.3f), 180, "Ask Dusty", "#C2622D", 0.72f, 0.17f, root);
             var dusty = Person("dusty", "Dusty", "Casual_Bald", 2, 5, 9, 2, V(5.6f, 0, 7.3f), 180, false);
             Station(counter, "counter", "Counter", V(5.8f, 0, 5.2f), 0);
             Boss = MakeThing(dusty.gameObject, "dusty", "Dusty", V(4.6f, 0, 5.2f), 0);

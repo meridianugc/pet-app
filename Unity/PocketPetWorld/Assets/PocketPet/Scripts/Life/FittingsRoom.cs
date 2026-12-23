@@ -18,6 +18,7 @@ namespace PocketPet
             public string Ceil = "plaster", CeilHex = "#F1ECE0"; public float H = 3.5f;     // plaster, grid, beams, truss
             public string Lamp = "dome", LampHex = "#2E3B34"; public string Glow = "#FFE6BE", Light = "#FFDDAE"; public float Power = 2.4f;
             public string View = "street";                     // street, garden, or null for no windows to the outside
+            public bool BareLeft, BareRight;                   // no prints on that wall
             public bool Shop = true;                           // big shop windows at the front, or sash windows at home
             public float[] FrontAt, RightAt, LeftAt, BackAt;   // window middles; null for the usual ones
             public Decor Decor = new Decor();
@@ -206,15 +207,24 @@ namespace PocketPet
                     int i = (n + seed) % 5; float w = 6.2f + (i * 3 % 5) * 0.8f, h = 7.2f + (i * 2 % 4) * 2.9f, z = 13.4f; var wall = Sf(set[i], hex[i]); var trim = Sf("concrete", "#D8D0BF"); float c = x + w / 2;
                     p.Box(wall, c, h / 2, z + 2, w - 0.02f, h + 0.4f, 4); p.Box(trim, c, h + 0.1f, z - 0.12f, w + 0.1f, 0.3f, 0.3f, true); p.Box(trim, c, 3.5f, z - 0.05f, w, 0.22f, 0.16f, true);
                     // The shop at street level.
-                    var fr = Pt(awn[i], 0.4f); p.Box(fr, c, 1.6f, z - 0.03f, w - 0.7f, 3.3f, 0.1f); foreach (int e in new[] { -1, 1 }) p.Box(sky, c + e * w * 0.23f, 1.6f, z - 0.09f, w * 0.32f, 2.0f, 0.02f); p.Box(Glow("#F2D9A2"), c + w * 0.23f, 1.25f, z - 0.105f, w * 0.26f, 0.9f, 0.01f); for (int g = 0; g < 5; g++) p.Box(InkFor(g + i), c + w * 0.13f + g * w * 0.05f, 0.95f, z - 0.115f, w * 0.035f, 0.4f + (g % 3) * 0.1f, 0.01f);
+                    var fr = Pt(awn[i], 0.4f); p.Box(fr, c, 1.6f, z - 0.03f, w - 0.7f, 3.3f, 0.1f); foreach (int e in new[] { -1, 1 }) ShopWindow(p, c + e * w * 0.23f, z - 0.08f, w * 0.32f, n * 2 + e + seed);
                     p.Box(Pt("#3A2C22", 0.4f), c, 1.15f, z - 0.09f, 0.95f, 2.3f, 0.03f); p.Box(sky, c, 1.45f, z - 0.11f, 0.6f, 1.3f, 0.01f);
                     for (int st = 0; st < 10; st++) { float aw = (w - 0.8f) / 10, ax = c - (w - 0.8f) / 2 + aw * (st + 0.5f); var am = Sf("weave", st % 2 == 0 ? awn[i] : "#EDE6D6"); Face4(p.K, am, p.P(ax - aw / 2, 3.2f, z - 0.1f), p.P(ax + aw / 2, 3.2f, z - 0.1f), p.P(ax + aw / 2, 2.6f, z - 1.2f), p.P(ax - aw / 2, 2.6f, z - 1.2f), p.Turn * V(0, 1, -1)); Face4(p.K, am, p.P(ax - aw / 2, 2.6f, z - 1.2f), p.P(ax + aw / 2, 2.6f, z - 1.2f), p.P(ax + aw / 2, 2.38f, z - 1.2f), p.P(ax - aw / 2, 2.38f, z - 1.2f), p.Turn * Vector3.back); }
                     // Windows upstairs.
                     int cols = Mathf.RoundToInt(w / 1.9f); for (float fy = 4.2f; fy + 1.9f < h; fy += 2.9f) for (int q = 0; q < cols; q++)
-                        { float wx = x + w * (q + 0.5f) / cols; p.Box(trim, wx, fy + 0.85f, z - 0.02f, 1.14f, 1.9f, 0.08f, true); p.Box((q * 3 + n + (int)fy) % 4 == 0 ? LateRoom : sky, wx, fy + 0.85f, z - 0.07f, 0.92f, 1.66f, 0.02f); p.Box(trim, wx, fy + 0.85f, z - 0.085f, 0.92f, 0.05f, 0.02f, true); p.Box(trim, wx, fy + 0.85f, z - 0.085f, 0.04f, 1.66f, 0.02f); p.Box(trim, wx, fy - 0.08f, z - 0.1f, 1.3f, 0.09f, 0.2f, true); }
+                        { float wx = x + w * (q + 0.5f) / cols; p.Box(trim, wx, fy + 0.85f, z - 0.02f, 1.14f, 1.9f, 0.08f, true); p.Box((q * 3 + n + (int)fy) % 4 == 0 ? LateRoom : (q + n) % 3 == 0 ? Pt("#8FA6B2", 0.8f) : Pt("#4E626E", 0.82f), wx, fy + 0.85f, z - 0.07f, 0.92f, 1.66f, 0.02f); p.Box(trim, wx, fy + 0.85f, z - 0.085f, 0.92f, 0.05f, 0.02f, true); p.Box(trim, wx, fy + 0.85f, z - 0.085f, 0.04f, 1.66f, 0.02f); p.Box(trim, wx, fy - 0.08f, z - 0.1f, 1.3f, 0.09f, 0.2f, true); }
                     x += w;
                 }
                 for (float x = x0 + 5; x < x1; x += 8.5f) { Tree(p, x, 11.4f, y, 4.2f, seed + (int)x); p.Tube(Pt("#23272A", 0.5f), V(x + 4, y, 11.1f), V(x + 4, 3.6f, 11.1f), 0.05f, 8); Globe(p.K, LateRoom, p.P(x + 4, 3.75f, 11.1f), 0.17f); }
+            }
+
+            /// A shop window over the road: a dim room, goods on the sill and on a shelf, and a price card.
+            static void ShopWindow(Pen p, float x, float z, float w, int seed)
+            {
+                seed = Mathf.Abs(seed); p.Box(LateRoom, x, 1.6f, z, w, 2.0f, 0.02f); p.Box(Pt("#6E5642", 0.3f), x, 1.72f, z - 0.03f, w - 0.1f, 0.04f, 0.05f, true); p.Box(Pt("#8A6C50", 0.3f), x, 0.66f, z - 0.03f, w, 0.12f, 0.05f, true);
+                string[] c = { "#B5532F", "#D9B24A", "#4F7D8A", "#E4DCCB", "#7A8F5A", "#8E4C6A" }; int m = Mathf.Max(4, Mathf.RoundToInt(w / 0.26f));
+                for (int i = 0; i < m; i++) foreach (var (y, k) in new[] { (0.72f, 3), (1.74f, 5) }) { int j = (i * k + seed) % 6; float h = 0.2f + (i * k + seed) % 4 * 0.13f; if ((i + seed + k) % 5 != 0) p.Box(Pt(c[j], 0.3f), x - w / 2 + (i + 0.5f) * w / m, y + h / 2, z - 0.03f, w / m * 0.7f, h, 0.05f); }
+                p.Box(Pt("#5E7682", 0.8f), x, 2.52f, z - 0.02f, w, 0.16f, 0.03f);
             }
 
             /// A yard: lawn, a hedge, a picket fence, flower beds and trees.
@@ -228,10 +238,22 @@ namespace PocketPet
                 for (float x = x0 + 2; x < x1; x += 6.5f) Tree(p, x, 12.2f, y, 6.2f, seed + (int)x);
             }
 
+            /// A street tree: a trunk that forks, and a crown of leaf clumps with ragged edges.
             static void Tree(Pen p, float x, float z, float y, float h, int seed)
             {
-                seed = Mathf.Abs(seed); p.Cyl(Sf("timber", "#5E4A38"), x, y, z, 0.13f, h * 0.55f, 9, 0.08f); var a = Pt("#4D7A3A", 0.08f); var b = Pt("#6A9648", 0.08f);
-                for (int i = 0; i < 15; i++) { float t = i * 2.4f, r = h * 0.21f * Mathf.Sqrt((i % 8) / 8f), up = h * (0.45f + 0.44f * ((i * 5 + seed) % 15) / 15f); p.K.Dome(i % 2 == 0 ? a : b, p.P(x + Mathf.Cos(t) * r, y + up, z + Mathf.Sin(t) * r), h * (0.14f + (i % 3) * 0.02f), h * 0.16f, 9, 3); }
+                seed = Mathf.Abs(seed); var bark = Sf("bark", "#5E4A38") ?? Sf("timber", "#5E4A38"); Material[] g = { Pt("#3C6331", 0.06f), Pt("#4D7A3A", 0.08f), Pt("#658F45", 0.1f) }; var rng = new System.Random(seed * 31 + 7); float R() => (float)rng.NextDouble();
+                float fork = h * 0.36f, crown = h * 0.3f; var mid = V(x, y + h * 0.68f, z); p.Cyl(bark, x, y, z, h * 0.032f, fork, 10, h * 0.022f);
+                for (int i = 0; i < 5; i++) { float t = i * 1.257f + R(); p.Tube(bark, V(x, y + fork - 0.05f, z), mid + V(Mathf.Cos(t) * crown * 0.6f, R() * crown * 0.4f, Mathf.Sin(t) * crown * 0.6f), h * 0.011f, 6); }
+                for (int i = 0; i < 24; i++)
+                {
+                    float up = 1 - 2 * (i + 0.5f) / 24, t = i * 2.4f, ring = Mathf.Sqrt(1 - up * up), far = 0.62f + R() * 0.26f; var at = mid + V(Mathf.Cos(t) * ring * crown, up * crown * 0.95f, Mathf.Sin(t) * ring * crown) * far; float r = crown * (0.3f + R() * 0.16f);
+                    Globe(p.K, g[up < -0.25f ? 0 : up < 0.4f ? 1 : 2], p.P(at.x, at.y, at.z), r);
+                    for (int q = 0; q < 14; q++)
+                    {
+                        var dir = V(R() - 0.5f, R() - 0.5f, R() - 0.5f).normalized; var c = at + dir * r * 1.03f; var u = Vector3.Cross(dir, V(R() - 0.5f, R() - 0.5f, R() - 0.5f)).normalized * r * 0.3f; var v = (Vector3.Cross(dir, u).normalized + dir * (0.5f + R())).normalized * r * 0.3f; var m = g[Mathf.Clamp((dir.y > 0.2f ? 1 : 0) + (up > 0 ? 1 : 0), 0, 2)];
+                        Vector3 W(Vector3 k) => p.P(k.x, k.y, k.z); foreach (var side in new[] { p.Turn * dir, p.Turn * -dir }) Face4(p.K, m, W(c - u), W(c + v), W(c + u), W(c - v), side);
+                    }
+                }
             }
 
             // ---------- Putting the room together ----------
