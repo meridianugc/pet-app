@@ -86,6 +86,7 @@ namespace PocketPet
             new BizSite { Id = "nestnook", Name = "Nest & Nook Interiors", Color = "#5E7A5A", Style = "store", Col = -1, Row = -1, Door = new Vector3(-13, 0, -55.5f), Stand = new Vector3(-13, 0, -56.7f), Face = 0 },
             // The Golden Ace by Hawks Arena.
             new BizSite { Id = "casino", Name = "Golden Ace Casino", Color = "#C9A24A", Style = "casino", Col = 5, Row = 0 },
+            new BizSite { Id = "eastgate", Name = "Eastgate Field", Color = "#2D6CDF", Style = "store", Col = -1, Row = -1, Door = new Vector3(1640, 0, 672), Stand = new Vector3(1640, 0, 670.6f), Face = 0 },
             // Cars and rooms: the body shop in the port, and the Starlite on the Flats (its door is room 101).
             new BizSite { Id = "autobody", Name = "Ironside Auto & Body", Color = "#2A3C52", Style = "warehouse", Col = 2, Row = 1 },
             new BizSite { Id = "starlite", Name = "Starlite Motel", Color = "#8E2F4A", Style = "store", Col = -1, Row = -1, Door = new Vector3(266.4f, 0, -176.0f), Stand = new Vector3(266.4f, 0, -174.7f), Face = 180 },

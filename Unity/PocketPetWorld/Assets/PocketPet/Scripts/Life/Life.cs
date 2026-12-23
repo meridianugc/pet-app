@@ -125,6 +125,7 @@ namespace PocketPet
             SetUpHarbor2();
             SetUpFun();
             SetUpAuto();
+            SetUpField();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
             Town.Wild();        // trees and bushes on whatever land is still empty
             Town.Bundle();
@@ -266,6 +267,7 @@ namespace PocketPet
             DesignTick();
             Harbor2Tick();
             FunTick();
+            FieldTick();
             SniperTick();
             AirportTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
@@ -310,6 +312,7 @@ namespace PocketPet
             DesignNewDay();
             Harbor2NewDay();
             FunNewDay();
+            FieldNewDay();
             PeopleNewDay();
             CarsNewDay();
             RealtyNewDay();
@@ -554,7 +557,7 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (InCar || towerRide || Sniping || InBootCamp || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
+            if (InCar || towerRide || Sniping || InBootCamp || fieldFlying || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
             if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
@@ -840,6 +843,7 @@ namespace PocketPet
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "field") { yield return FieldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "casino") { yield return CasinoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "auto2") { yield return AutoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "fun2") { yield return FunShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

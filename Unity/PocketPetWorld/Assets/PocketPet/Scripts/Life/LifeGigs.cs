@@ -568,6 +568,7 @@ namespace PocketPet
                 ("Fun you own", "Bowling, cinema, food trucks", "bowling", "#8E2A2A"),
                 ("Cars & rooms", "Body shop, chop, the Starlite", "mechanic", "#2A3C52"),
                 ("Casino", "Tables, the cage, whales", "joker", "#9E1E2A"),
+                ("Airfield", "Your strip to an airport", "airplane", "#2D6CDF"),
             };
             // Pictures, three across, with the open one lit.
             const float cell = 80, gap = 5;

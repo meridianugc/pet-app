@@ -192,6 +192,7 @@ namespace PocketPet
             k *= FunLift(b, d);
             k *= AutoLift(b, d);
             k *= CasinoLift(b, d);
+            k *= FieldLift(b, d);
             return k;
         }
 
@@ -547,6 +548,7 @@ namespace PocketPet
             DressFunRoom(r, d);
             DressAutoRoom(r, d);
             DressCasinoRoom(r, d);
+            DressFieldRoom(r, d);
         }
 
         IEnumerable<Act> CustomerActs(BizDef d)
