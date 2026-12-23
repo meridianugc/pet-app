@@ -26,11 +26,16 @@ namespace PocketPet
             if (walker != null)
             {
                 var t = walker.transform;
-                Hold(t.position + t.forward * 2.6f + t.right * 0.7f + Vector3.up * 1.5f, t.position + Vector3.up * 1.25f, 42);
+                IEnumerator Beside(float ahead, float right)      // people keep walking, so the camera walks along
+                {
+                    while (true) { Hold(t.position + t.forward * ahead + t.right * right + Vector3.up * 1.5f, t.position + Vector3.up * 1.25f, 42); yield return null; }
+                }
+                var follow = StartCoroutine(Beside(2.6f, 0.7f));
                 yield return snap("533-umbrella", 0.1f);
-                yield return null;
-                Hold(t.position + t.forward * 0.6f + t.right * 2.6f + Vector3.up * 1.5f, t.position + Vector3.up * 1.25f, 42);
+                StopCoroutine(follow);
+                follow = StartCoroutine(Beside(0.6f, 2.6f));
                 yield return snap("534-umbrella-side", 0.1f);
+                StopCoroutine(follow);
             }
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = 90; Rig.Snap();
             yield return snap("535-over-shoulder", 2f);
@@ -39,7 +44,8 @@ namespace PocketPet
             yield return snap("536-storm", 4f);
             At(21.5f);
             yield return snap("537-storm-night", 7f);
-            Hold(new Vector3(Town.CityArea.center.x, 1.7f, Town.CityArea.center.y - 40), new Vector3(Town.CityArea.center.x, 6, Town.CityArea.center.y + 60)); You.Place(new Vector3(Town.CityArea.center.x, 0, Town.CityArea.center.y - 60), 0);
+            You.Place(new Vector3(532, 0, 283), 0); Rig.Snap();
+            Hold(new Vector3(530, 1.8f, 285), new Vector3(500, 14, 325), 70);
             yield return snap("538-downtown-night", 8f);
             Hold(new Vector3(0, 40, -170), new Vector3(60, 0, -20)); You.Place(main, 90); At(15);
             yield return snap("539-town-high", 6f);

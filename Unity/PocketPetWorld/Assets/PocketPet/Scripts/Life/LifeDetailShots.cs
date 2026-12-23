@@ -37,7 +37,7 @@ namespace PocketPet
             Save.day = 10; At(13); Save.money = 20000;
             Rig.Bounds = Town.CamBounds;
             CameraRig.ThirdPerson = true;
-            if (OnlyShots == "city" || OnlyShots == "hoods" || OnlyShots == "nature")
+            if (OnlyShots == "city" || OnlyShots == "hoods" || OnlyShots.StartsWith("baycity") || OnlyShots == "nature" || PalmTour)
             {
                 yield return CityShots(Shot, Hold, At, log);
                 Rig.Mode = CameraRig.View.Overview;
@@ -138,7 +138,7 @@ namespace PocketPet
         {
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
             using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
-            var views = new (string name, float hour, Vector3 eye, Vector3 target, float fov, float wait)[]
+            var views = PalmTour ? PalmViews(OnlyShots) : new (string name, float hour, Vector3 eye, Vector3 target, float fov, float wait)[]
             {
                 ("940-first-street", 13, V3(438, 1.7f, -56), V3(520, 7, -61), 62, 14),
                 ("941-corner", 13, V3(462, 1.7f, -52), V3(480, 9, -74), 66, 4),
@@ -162,6 +162,7 @@ namespace PocketPet
                 ("964-arena", 13, V3(646, 2.2f, 204), V3(618, 6, 245), 74, 10),
                 ("969-arena-night", 20.5f, V3(588, 3, 214), V3(618, 7, 245), 74, 10),
             };
+            if (OnlyShots.StartsWith("baycity")) views = BayViews(OnlyShots == "baycity2", log);
             if (OnlyShots == "nature") { views = NatureViews(); log.AppendLine("Groves: " + Town.WildCount); }
             if (OnlyShots == "hoods") { views = HoodViews; HoodWalks(log); }
             foreach (var v in views)

@@ -104,7 +104,7 @@ namespace PocketPet
         {
             var holder = new GameObject("I-35").transform;
             holder.SetParent(root, false);
-            DrawWays(holder, i35First);
+            DrawWays(holder, i35First, i35First + 2);
             I35Bents(holder);
 
             const string Green = "#1F6B45";
