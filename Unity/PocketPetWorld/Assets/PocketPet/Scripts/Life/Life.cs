@@ -45,7 +45,7 @@ namespace PocketPet
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             Input.multiTouchEnabled = true;
-            PerfLog.Begin(gameObject);
+            DriveLog.Begin(gameObject);
             Screen.orientation = ScreenOrientation.AutoRotation;
             Screen.autorotateToPortrait = false;
             Screen.autorotateToPortraitUpsideDown = false;

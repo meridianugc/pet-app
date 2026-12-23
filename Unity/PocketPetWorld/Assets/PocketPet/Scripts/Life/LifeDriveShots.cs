@@ -107,11 +107,11 @@ namespace PocketPet
             Dash.ShotSteer = 0; Dash.ShotGas = 0; MyCar.Stop();
             MyCar.transform.SetPositionAndRotation(new Vector3(-28, 0, -62 - Town.Lane), Quaternion.Euler(0, 90, 0)); Rig.Snap();
             Traffic.Paused = false;
-            PerfLog.Clear();
+            DriveLog.Clear();
             Dash.ShowPerf(true);
             Dash.ShotGas = 1;
             yield return snap("903-street-minimap", 3f);
-            Note("simulator: " + PerfLog.Summary.Replace("\n", " | "));
+            Note("simulator: " + DriveLog.Summary.Replace("\n", " | "));
             Dash.ShowPerf(false);
             Dash.ShotGas = -1; MyCar.Stop(); MyCar.Bumped -= onBump;
             MyCar.Spec = was;
