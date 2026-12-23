@@ -56,7 +56,7 @@ namespace PocketPet
 
             // ----- Westbound, below.
             I10W1 = AddWay(new WayPen("I-10 West", W, 2, EastgateX - 12, I10BayZ + 6, 270).Go(EastgateX - 12 - I10East - 50).Shift(-6, 50)
-                .High(EastgateX - 30, I10BayZ + 6, 0).High(I10East + 38, I10BayZ + 5.5f, L).Done());
+                .High(EastgateX - 30, I10BayZ + 6, 0).High(1680, I10BayZ + 6, L).Done());   // level from x 1680, where the beltway ramps join it
             I10W2 = AddWay(new WayPen("I-10 West", W, 2, I10East, I10BayZ, 270).Go(I10East - 905).Shift(I10Z - I10BayZ, 200).Go(705 - I10West)
                 .High(0, I10Z, L).Done());
             I10W2.OwnPiers = true;
