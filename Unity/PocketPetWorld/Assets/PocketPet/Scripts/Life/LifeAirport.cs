@@ -469,7 +469,7 @@ namespace PocketPet
                 if (t < Approach)
                 {
                     float k = t / Approach;
-                    jp = la - dir * (900 * (1 - k)) + Vector3.up * (48 * (1 - k));
+                    jp = la - dir * (900 * (1 - k)) + Vector3.up * Mathf.Max(48 * (1 - k), to == "" ? 110 * (1 - k) - 12 : 0);   // over the beltway on the way in
                     p = Mathf.Lerp(3, 5, k);
                     if (k > 0.92f) p = Mathf.Lerp(5, 0, (k - 0.92f) / 0.08f);
                 }

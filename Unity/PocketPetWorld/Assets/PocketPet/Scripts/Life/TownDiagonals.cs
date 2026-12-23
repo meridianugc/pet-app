@@ -47,7 +47,7 @@ namespace PocketPet
             float bx = I35X + (I25WestZ + 112) * t30, cx = I35X + (I25MidZ + 112) * t30;
             var m25 = FilletLine(new[] { new Vector2(LoopW + 14, I25WestZ), new Vector2(bx, I25WestZ), new Vector2(cx, I25MidZ), new Vector2(690, I25MidZ), new Vector2(690 + I25EastZ - I25MidZ, I25EastZ), new Vector2(EastgateX - 18, I25EastZ) },
                 new[] { 150f, 150f, 200f, 200f });
-            SmoothHeights(m25, new[] { (LoopW + 14, I25WestZ, 0f), (I35X, -112f, 33f), (205f, -50f, 33f), (420f, I25MidZ, 14f), (1500f, I25EastZ, 14f), (EastgateX - 18, I25EastZ, 0f) });
+            SmoothHeights(m25, new[] { (LoopW + 14, I25WestZ, 0f), (I35X, -112f, 33f), (205f, -50f, 33f), (420f, I25MidZ, 14f), (1620f, I25EastZ, 14f), (EastgateX - 18, I25EastZ, 0f) });
             I25N = AddWay(Carriage("I-25 North", m25, DiagOff, false));
             I25S = AddWay(Carriage("I-25 South", m25, -DiagOff, true));
 

@@ -257,6 +257,7 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(AirE, NorthZ - 0.6f, 1086, World.yMax + 2));
             Solids.Add(Rect.MinMaxRect(1398, NorthZ - 0.6f, World.xMax + 2, World.yMax + 2));
             Solids.Add(Rect.MinMaxRect(1086, Circuit.PaddockN, 1398, World.yMax + 2));
+            Solids.Add(Rect.MinMaxRect(AirW, AirN, AirE, World.yMax + 2));   // the strip north of the airport fence
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);
@@ -271,7 +272,7 @@ namespace PocketPet
             void Hump(float x, float z)
             {
                 float rx = 22 + (float)rng.NextDouble() * 26, ry = 9 + (float)rng.NextDouble() * 14, rz = 18 + (float)rng.NextDouble() * 22;
-                if (NearStrip(x, z, 52) || NearCircuit(x, z, 52)) return;
+                if (NearStrip(x, z, 52) || NearCircuit(x, z, 52) || NearBelt(x, z, rx * 1.25f + 6)) return;
                 Hill(x, z, rx * 1.25f, ry * 0.75f, rz * 1.25f, rng.Next(1000));
             }
             for (float x = Mtn.East + 20; x < World.xMax + 20; x += 38)
@@ -290,12 +291,12 @@ namespace PocketPet
             {
                 bool gap = x > AirW - 4 && x < AirE + 4;
                 var at = V(x + (float)rng.NextDouble() * 6, 0, (gap ? World.yMax : NorthZ) + 9 + (float)rng.NextDouble() * 8);
-                if (!NearStrip(at.x, at.z, 3) && !NearCircuit(at.x, at.z, 4)) Tree(at, 3.2f, 7f);
+                if (!NearStrip(at.x, at.z, 3) && !NearCircuit(at.x, at.z, 4) && !NearBelt(at.x, at.z, 2)) Tree(at, 3.2f, 7f);
             }
             for (float z = NorthZ + 10; z < World.yMax - 10; z += 17)
             {
-                Tree(V(AirW - 10 - (float)rng.NextDouble() * 6, 0, z), 3.2f, 7f);
-                Tree(V(AirE + 10 + (float)rng.NextDouble() * 6, 0, z), 3.2f, 7f);
+                var t0 = V(AirW - 10 - (float)rng.NextDouble() * 6, 0, z); if (!NearBelt(t0.x, t0.z, 2)) Tree(t0, 3.2f, 7f);
+                var t1 = V(AirE + 10 + (float)rng.NextDouble() * 6, 0, z); if (!NearBelt(t1.x, t1.z, 2)) Tree(t1, 3.2f, 7f);
             }
             for (float z = SandEdge + 10; z < NorthZ - 10; z += 17)
             {
