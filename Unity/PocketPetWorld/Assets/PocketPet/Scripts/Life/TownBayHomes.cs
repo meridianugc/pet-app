@@ -102,6 +102,7 @@ namespace PocketPet
             g.Build(root, "Home ground", false, true);
             // The front tree, and what comes out when you're near.
             var tree = b.W(b.X0 + 2.0f, 0, -4.4f); Plant(tree, 3.4f, 6.4f + seed % 3, seed); Solids.Add(new Rect(tree.x - 0.3f, tree.z - 0.3f, 0.6f, 0.6f));
+            for (int i = 0; b.Deep - deep > 13 && i < 3; i++) { var at = b.W(b.X0 + 2.2f + i * (b.X1 - b.X0 - 4.4f) / 2, 0, b.Deep - 2.4f - (i % 2) * 2); Plant(at, 3.8f, 7.5f + (seed + i) % 3, seed + i); Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f)); }
             float fcx = cx, fdx = dx, fgx = gx; b.F.Details.Add(d =>
             {
                 var q = b.Pen(d); var m = Pt("#F3F0E8", 0.3f); var iron = Pt("#2B2E33", 0.4f); Vector3 A(float x, float z) => b.W(x, 0, z); float edge = garage ? fgx - 2.4f : b.X1 - 0.3f, pathL = fcx + fdx - 1.0f, pathR = fcx + fdx + 1.0f;

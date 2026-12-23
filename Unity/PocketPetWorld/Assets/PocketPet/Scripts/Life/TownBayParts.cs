@@ -373,6 +373,7 @@ namespace PocketPet
             for (int q = 0; q < rows.Count; q++)
             {
                 var (z, yaw) = rows[q]; int sd = seed * 13 + q * 7;
+                { int n = 0; for (float x = r.xMin + 3.6f; x < r.xMax - 3; x += 2.8f, n++) if ((sd + n * 29) % 100 < full * 100) Solids.Add(new Rect(x - 0.85f, z - 2.1f, 1.7f, 4.2f)); }
                 f.Details.Add(k => { int n = 0; for (float x = r.xMin + 3.6f; x < r.xMax - 3; x += 2.8f, n++) { int h = (sd + n * 29) % 100; if (h < full * 100) BayCar(k, V(x, 0.03f, z), yaw + (h % 4 == 0 ? 180 : 0) + (h % 5 - 2) * 0.6f, sd + n); } });
             }
         }
