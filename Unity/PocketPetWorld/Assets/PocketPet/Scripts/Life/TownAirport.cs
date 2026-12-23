@@ -6,15 +6,14 @@ namespace PocketPet
     /// Maple International Airport, north of the Stack off Ridge Road. The roads in, the parking and
     /// the prairie are in TownAirRoads. The terminal is a long glass hall between two curbs under an
     /// arched roof. Behind
-    /// the terminal, past the fence: the A concourse pier with six gates and jet bridges,
-    /// airliners parked at them, baggage carts and tugs, the taxiway, an 820 m runway with
+    /// the terminal, past the fence: Concourses A, B and C (TownConcourses), the taxiways between
+    /// them, an 820 m runway with
     /// its markings and approach lights, the control tower, hangars and the fire station.
     public partial class Town
     {
         public const float NorthZ = 500, AirW = -140, AirE = 740, AirN = 1260;
         public const float TermW = 262, TermE = 338, TermS = 620, TermN = 800;
-        public const float PierX0 = 272, PierX1 = 328, PierN = 975;
-        public const float TaxiZ = 1040, RunwayZ = 1150, RunwayW0 = -110, RunwayW1 = 710, RunwayWidth = 45;
+        public const float TaxiZ = 1192, RunwayZ = 1233, RunwayW0 = -110, RunwayW1 = 710, RunwayWidth = 42;
         public static readonly Rect AirportArea = Rect.MinMaxRect(AirW, NorthZ, AirE, AirN);
         public static readonly Vector3 TerminalDoor = new Vector3(300, 0, TermS - 0.2f);
         public static readonly Vector3 TerminalStand = new Vector3(300, 0, TermS - 1.4f);
@@ -29,6 +28,7 @@ namespace PocketPet
         public static readonly List<(Vector3 at, float yaw, string gate)> Gates = new List<(Vector3, float, string)>();
         public readonly List<Jet> ParkedJets = new List<Jet>();
         public Transform AirRoot { get; private set; }
+        public AirTraffic Jets { get; private set; }
 
         static readonly Material AirGlass = Shapes.Mat(Shapes.Hex("#7FA6C0"), 0.95f);
         static readonly Material Steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.75f);
@@ -58,35 +58,46 @@ namespace PocketPet
             Terminal(k);
 
             // ----- Airside: apron, pier, taxiway, runway.
-            k.Ground(apron, Rect.MinMaxRect(AirW + 1, TermN, AirE - 1, TaxiZ - 12), 0.012f, 0.05f);
-            k.Ground(tarmac, Rect.MinMaxRect(AirW + 1, TaxiZ - 12, AirE - 1, TaxiZ + 12), 0.014f, 0.25f);
+            k.Ground(grass, Rect.MinMaxRect(AirW + 1, TermN, AirE - 1, TaxiZ - 12), 0.008f, 0.12f);
+            k.Ground(apron, Rect.MinMaxRect(-38, TermN, 638, TaxiZ - 12), 0.05f, 0.05f);
+            // Taxiways round and between the concourses, and the lane under the footbridge.
+            void Taxi(float xa, float za, float xb, float zb)
+            {
+                bool east = Mathf.Abs(xb - xa) > Mathf.Abs(zb - za); const float w = 10;
+                var r = Rect.MinMaxRect(Mathf.Min(xa, xb) - w, Mathf.Min(za, zb) - w, Mathf.Max(xa, xb) + w, Mathf.Max(za, zb) + w); k.Ground(tarmac, r, east ? 0.08f : 0.1f, 0.25f);
+                k.Box(yellow, V((xa + xb) / 2, 0.13f, (za + zb) / 2), east ? V(xb - xa, 0.01f, 0.35f) : V(0.35f, 0.01f, zb - za), 0, 0.5f);
+                for (float d = 0; d <= (east ? xb - xa : zb - za); d += 25) foreach (int s in new[] { -1, 1 }) k.Box(Shapes.Glow(Shapes.Hex("#3D7BFF")), east ? V(xa + d, 0.2f, za + s * (w + 0.6f)) : V(xa + s * (w + 0.6f), 0.2f, za + d), V(0.2f, 0.3f, 0.2f), 0, 0.5f);
+                Map.Add((r, Shapes.Hex("#7E828A"), 2));
+            }
+            Taxi(-48, 826, 648, 826); Taxi(-48, 937, 648, 937); Taxi(-48, 1083, 648, 1083); Taxi(-48, 826, -48, 1180); Taxi(648, 826, 648, 1180);
+            k.Ground(tarmac, Rect.MinMaxRect(AirW + 1, TaxiZ - 12, AirE - 1, TaxiZ + 12), 0.085f, 0.25f);
             k.Ground(grass, Rect.MinMaxRect(AirW + 1, TaxiZ + 12, AirE - 1, AirN - 1), 0.008f, 0.12f);
-            k.Ground(tarmac, Rect.MinMaxRect(RunwayW0, RunwayZ - RunwayWidth / 2, RunwayW1, RunwayZ + RunwayWidth / 2), 0.016f, 0.25f);
+            k.Ground(tarmac, Rect.MinMaxRect(RunwayW0, RunwayZ - RunwayWidth / 2, RunwayW1, RunwayZ + RunwayWidth / 2), 0.08f, 0.25f);
             Map.Add((Rect.MinMaxRect(AirW + 1, TermN, AirE - 1, TaxiZ + 12), Shapes.Hex("#B7B4AE"), 1));
             Map.Add((Rect.MinMaxRect(RunwayW0, RunwayZ - RunwayWidth / 2, RunwayW1, RunwayZ + RunwayWidth / 2), Shapes.Hex("#555A63"), 2));
             // Connectors from the taxiway onto the runway at both ends and the middle.
             foreach (var x in new[] { RunwayW0 + 20, 300f, RunwayW1 - 20 })
             {
-                k.Ground(tarmac, Rect.MinMaxRect(x - 12, TaxiZ + 12, x + 12, RunwayZ - RunwayWidth / 2), 0.015f, 0.25f);
-                k.Box(yellow, V(x, 0.03f, (TaxiZ + RunwayZ) / 2), V(0.35f, 0.01f, RunwayZ - TaxiZ - RunwayWidth / 2 - 12), 0, 0.5f);
+                k.Ground(tarmac, Rect.MinMaxRect(x - 12, TaxiZ + 12, x + 12, RunwayZ - RunwayWidth / 2), 0.1f, 0.25f);
+                k.Box(yellow, V(x, 0.13f, (TaxiZ + RunwayZ) / 2), V(0.35f, 0.01f, RunwayZ - TaxiZ - RunwayWidth / 2 - 12), 0, 0.5f);
                 // Hold-short bars.
-                for (int i = 0; i < 4; i++) k.Box(yellow, V(x, 0.03f, RunwayZ - RunwayWidth / 2 - 6 - i * 0.6f), V(20, 0.01f, 0.25f), 0, 0.5f);
+                for (int i = 0; i < 4; i++) k.Box(yellow, V(x, 0.13f, RunwayZ - RunwayWidth / 2 - 6 - i * 0.6f), V(20, 0.01f, 0.25f), 0, 0.5f);
             }
-            k.Box(yellow, V(300, 0.03f, TaxiZ), V(RunwayW1 - RunwayW0 + 60, 0.01f, 0.35f), 0, 0.5f);   // taxiway centerline
+            k.Box(yellow, V(300, 0.13f, TaxiZ), V(RunwayW1 - RunwayW0 + 60, 0.01f, 0.35f), 0, 0.5f);   // taxiway centerline
             // Runway markings: threshold piano keys, numbers, centerline dashes, edge lines, aiming points.
-            k.Box(paint, V(300, 0.03f, RunwayZ - RunwayWidth / 2 + 1.2f), V(RunwayW1 - RunwayW0 - 4, 0.01f, 0.9f), 0, 0.5f);
-            k.Box(paint, V(300, 0.03f, RunwayZ + RunwayWidth / 2 - 1.2f), V(RunwayW1 - RunwayW0 - 4, 0.01f, 0.9f), 0, 0.5f);
-            for (float x = RunwayW0 + 70; x < RunwayW1 - 70; x += 50) k.Box(paint, V(x, 0.03f, RunwayZ), V(30, 0.01f, 0.9f), 0, 0.5f);
+            k.Box(paint, V(300, 0.13f, RunwayZ - RunwayWidth / 2 + 1.2f), V(RunwayW1 - RunwayW0 - 4, 0.01f, 0.9f), 0, 0.5f);
+            k.Box(paint, V(300, 0.13f, RunwayZ + RunwayWidth / 2 - 1.2f), V(RunwayW1 - RunwayW0 - 4, 0.01f, 0.9f), 0, 0.5f);
+            for (float x = RunwayW0 + 70; x < RunwayW1 - 70; x += 50) k.Box(paint, V(x, 0.13f, RunwayZ), V(30, 0.01f, 0.9f), 0, 0.5f);
             foreach (var (x0, dir) in new[] { (RunwayW0, 1f), (RunwayW1, -1f) })
             {
                 for (int i = 0; i < 12; i++)
                 {
                     float z = RunwayZ - RunwayWidth / 2 + 3.5f + i * 3.5f;
                     if (i == 5 || i == 6) continue;
-                    k.Box(paint, V(x0 + dir * 16, 0.03f, z), V(28, 0.01f, 1.8f), 0, 0.5f);
+                    k.Box(paint, V(x0 + dir * 16, 0.13f, z), V(28, 0.01f, 1.8f), 0, 0.5f);
                 }
-                k.Box(paint, V(x0 + dir * 150, 0.03f, RunwayZ - 9), V(45, 0.01f, 5), 0, 0.5f);   // aiming point blocks
-                k.Box(paint, V(x0 + dir * 150, 0.03f, RunwayZ + 9), V(45, 0.01f, 5), 0, 0.5f);
+                k.Box(paint, V(x0 + dir * 150, 0.13f, RunwayZ - 9), V(45, 0.01f, 5), 0, 0.5f);   // aiming point blocks
+                k.Box(paint, V(x0 + dir * 150, 0.13f, RunwayZ + 9), V(45, 0.01f, 5), 0, 0.5f);
                 // Approach lights out past the end, on little posts.
                 for (int i = 1; i < 9; i++)
                 {
@@ -96,14 +107,14 @@ namespace PocketPet
                     k.Box(Shapes.Glow(Shapes.Hex("#FFF5D6")), p + V(0, 1.05f, 0), V(0.3f, 0.12f, 6f), 0, 0.5f);
                 }
             }
-            RunwayNumbers(RunwayW0 + 46, 90, "09");
-            RunwayNumbers(RunwayW1 - 46, 270, "27");
+            RunwayNumbers(RunwayW0 + 46, 90, "08");
+            RunwayNumbers(RunwayW1 - 46, 270, "26");
             // Edge lights every 30 m.
             for (float x = RunwayW0; x <= RunwayW1; x += 30)
                 foreach (var s in new[] { -1f, 1f })
                     k.Box(Shapes.Glow(Shapes.Hex("#FFF1C9")), V(x, 0.25f, RunwayZ + s * (RunwayWidth / 2 + 1.2f)), V(0.25f, 0.35f, 0.25f), 0, 0.5f);
             for (float x = AirW + 10; x <= AirE - 10; x += 25)
-                foreach (var s in new[] { -1f, 1f })
+                foreach (var s in new[] { 1f })
                     k.Box(Shapes.Glow(Shapes.Hex("#3D7BFF")), V(x, 0.2f, TaxiZ + s * 12.6f), V(0.2f, 0.3f, 0.2f), 0, 0.5f);
 
             // Airside fence along the back of the landside, either side of the terminal.
@@ -112,33 +123,13 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(AirW, TermN + 2.7f, TermW - 2, TermN + 3.3f));
             Solids.Add(Rect.MinMaxRect(TermE + 2, TermN + 2.7f, AirE, TermN + 3.3f));
 
-            Pier(k);
-            Tower(k, V(590, 0, 880));
-            Hangar(k, V(600, 0, 975), "MAPLE AIR  ·  MAINTENANCE");
-            Hangar(k, V(-30, 0, 975), "SKY CARGO");
-            FireStation(k, V(80, 0, 1005));
-            // Ground crew props on the apron: tugs, baggage carts, a fuel truck, cones.
-            var rng = new System.Random(31);
-            foreach (var (at, yaw, _) in Gates)
-            {
-                var side = Quaternion.Euler(0, yaw, 0);
-                var tug = at + side * V(4.5f, 0, 12f);
-                BagCart(k, tug, yaw + 90, rng);
-                Cone(k, at + side * V(-2.5f, 0, 20.5f));
-                Cone(k, at + side * V(2.5f, 0, 20.5f));
-                Cone(k, at + side * V(0, 0, -19.5f));
-            }
-            FuelTruck(k, V(380, 0, 1010), 90);
-            FuelTruck(k, V(220, 0, 1012), 270);
+            DrawConcourses(k);
+            Airfield(k);
             // Airside is off limits on foot and by car (you get to your plane through the terminal).
             Solids.Add(Rect.MinMaxRect(AirW, TermN + 3.3f, AirE, AirN));
 
             k.Build(AirRoot, "Airport parts");
-
-            // Parked jets at the gates.
-            var liveries = new[] { Jet.MapleAir, Jet.AureliaAir, Jet.MapleAir, Jet.Nordvind, Jet.Skyline, Jet.MapleAir };
-            for (int i = 0; i < Gates.Count; i++)
-                ParkedJets.Add(Jet.Build(AirRoot, liveries[i % liveries.Length], Gates[i].at, Gates[i].yaw));
+            var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); Jets = moving.AddComponent<AirTraffic>(); Jets.Begin();
         }
 
         static Material Stone(string hex) => EuroTex.Stone(hex);
@@ -162,7 +153,7 @@ namespace PocketPet
         // ---------- The terminal ----------
 
         /// A long glass hall running north, with a curb down each side: Arrivals on the ground,
-        /// Departures one floor up on a walkway level with the deck. The roof reaches out over both.
+        /// Departures one floor up on a walkway level with the deck. White fabric peaks cover it all.
         void Terminal(Kit k)
         {
             float x0 = TermW, x1 = TermE, z0 = TermS, z1 = TermN, h = 17, mid = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = z1 - z0;
@@ -241,103 +232,70 @@ namespace PocketPet
                 k.Box(Steel, V(mid + dx, 1.4f, z0 - 0.42f), V(0.08f, 2.8f, 0.12f), 0, 0.5f);
             }
             Sign(V(mid, 4.3f, z0 - 0.6f), 180, "CHECK-IN  ·  ALL GATES", "#1C2A44", 9, 0.9f, AirRoot);
-            Jet.Letters(AirRoot, V(mid, 12.1f, z0 - 0.55f), 180, "MAPLE INTERNATIONAL", "#1C2A44", 60, 3.0f);
-            foreach (var x in new[] { x0 + 8, x0 + 20, x1 - 30 }) { k.Block(Stone("#9C8F7A"), V(x, 0, 604), V(5, 0.7f, 2.2f), 0, 0.5f); k.Dome(Shapes.Mat(Shapes.Hex("#5C8A4A"), 0.08f), V(x, 0.7f, 604), 1.1f, 0.8f, 10, 4); Solids.Add(new Rect(x - 2.5f, 602.9f, 5, 2.2f)); }
-            k.Box(panel, V(mid, h / 2, z1), V(x1 - x0, h, 0.4f), 0, 0.5f);
+            k.Box(panel, V(mid, 2.2f, z1), V(x1 - x0, 4.4f, 0.5f), 0, 0.5f); k.Box(AirGlass, V(mid, (h + 4.4f) / 2, z1), V(x1 - x0, h - 4.4f, 0.4f), 0, 0.05f);
+            for (float x = x0; x <= x1 + 0.1f; x += 4) k.Box(Steel, V(x, h / 2 + 2, z1 + 0.25f), V(0.18f, h - 4, 0.34f), 0, 0.5f);
+            foreach (var y in new[] { 4.6f, 9f, 13.4f }) k.Box(Steel, V(mid, y, z1 + 0.25f), V(x1 - x0, 0.24f, 0.3f), 0, 0.5f);
+            for (float x = x0 + 8; x < x1; x += 12) if (Mathf.Abs(x - BridgeX) > 9) { k.Box(dark, V(x, 1.8f, z1 + 0.3f), V(6, 3.6f, 0.1f), 0, 0.5f); for (int q = 0; q < 5; q++) k.Box(Steel, V(x, 0.5f + q * 0.7f, z1 + 0.36f), V(6, 0.05f, 0.05f), 0, 0.5f); }     // baggage doors
 
-            // The roof: one long arc across the hall, reaching out over both Departures curbs.
-            const int n = 16;
-            float r0 = x0 - 17, r1 = x1 + 17, za = z0 - 7, zb = z1 + 3;
-            var under = Shapes.Mat(Shapes.Hex("#EDE8DE"), 0.2f);
-            var white = Shapes.Mat(Shapes.Hex("#F3F4F4"), 0.3f);
-            float Roof(float t) => h - 1.4f + Mathf.Sin(t * Mathf.PI) * 8.5f;
-            for (int i = 0; i < n; i++)
-            {
-                float t0 = i / (float)n, t1 = (i + 1) / (float)n;
-                float xa = Mathf.Lerp(r0, r1, t0), xb = Mathf.Lerp(r0, r1, t1), ya = Roof(t0), yb = Roof(t1);
-                k.Face(white, V(xa, ya + 0.5f, za), V(xa, ya + 0.5f, zb), V(xb, yb + 0.5f, zb), V(xb, yb + 0.5f, za), Vector2.one * 0.1f);
-                k.Face(under, V(xb, yb, za), V(xb, yb, zb), V(xa, ya, zb), V(xa, ya, za), Vector2.one * 0.1f);
-                k.Face(Steel, V(xa, ya, za), V(xa, ya + 0.5f, za), V(xb, yb + 0.5f, za), V(xb, yb, za), Vector2.one * 0.5f);
-                k.Face(Steel, V(xb, yb, zb), V(xb, yb + 0.5f, zb), V(xa, ya + 0.5f, zb), V(xa, ya, zb), Vector2.one * 0.5f);
-            }
+            // The roof: white fabric on two rows of nine masts, and a smaller tent over each Departures curb.
+            var over = Rect.MinMaxRect(x0 - 2.5f, z0 - 5, x1 + 2.5f, z1 + 3);
+            var masts = TentRoof.Rows(Rect.MinMaxRect(x0, z0, x1, z1), new[] { mid - 20f, mid + 20f }, 9, 36, 31);
+            const float low = 18.2f;
+            TentRoof.Cloth(AirRoot, "Tent roof", over, masts, low, 17, 1.9f, true, false);
+            TentRoof.Cloth(AirRoot, "Tent roof inside", over, masts, low - 0.12f, 17, 2.6f, false, true);
+            TentRoof.Tips(k, Steel, masts);
+            // At night the same cloth glows from the lights inside.
+            var glow = TentRoof.Cloth(AirRoot, "Tent roof lit", over, masts, low + 0.1f, 17, 1.9f, true, true);
+            LampGlows.Add(glow.GetComponent<Renderer>());
+            foreach (var x in new[] { over.xMin, over.xMax }) k.Tube(Steel, V(x, low, over.yMin), V(x, low, over.yMax), 0.16f, 8);
+            foreach (var z in new[] { over.yMin, over.yMax }) k.Tube(Steel, V(over.xMin, low, z), V(over.xMax, low, z), 0.16f, 8);
             foreach (int s in new[] { -1, 1 })
             {
-                k.Box(Steel, V(s < 0 ? r0 : r1, Roof(0) + 0.25f, (za + zb) / 2), V(0.25f, 0.7f, zb - za), 0, 0.5f);
-                for (float z = CurbS + 12; z < CurbN + 8; z += 28)       // slim props from the walkway up to the roof's edge
-                    k.Tube(Steel, V(300 + s * 51.5f, F2, z), V(300 + s * 53.5f, Roof(0.03f), z), 0.16f, 8);
-            }
-            // The gables above the glass, front and back.
-            foreach (var (z, front) in new[] { (z0, true), (z1, false) })
-                for (int i = 0; i < 12; i++)
+                float inner = 300 + s * 39f, outer = 300 + s * 55f;
+                var strip = Rect.MinMaxRect(Mathf.Min(inner, outer), CurbS - 3, Mathf.Max(inner, outer), CurbN + 11);
+                var small = TentRoof.Rows(strip, new[] { 300 + s * 47f }, 7, 18.2f, 17.4f);
+                TentRoof.Cloth(AirRoot, "Curb tent", strip, small, 13.2f, 8.5f, 1.3f, true, false);
+                TentRoof.Cloth(AirRoot, "Curb tent inside", strip, small, 13.1f, 8.5f, 1.6f, false, true);
+                TentRoof.Tips(k, Steel, small, 1.6f);
+                foreach (var m in small)
                 {
-                    float xa = Mathf.Lerp(x0, x1, i / 12f), xb = Mathf.Lerp(x0, x1, (i + 1) / 12f);
-                    float ya = Roof((xa - r0) / (r1 - r0)), yb = Roof((xb - r0) / (r1 - r0));
-                    if (front) k.Face(AirGlass, V(xa, h - 0.2f, z), V(xa, ya, z), V(xb, yb, z), V(xb, h - 0.2f, z), Vector2.one * 0.05f);
-                    else k.Face(panel, V(xb, h - 0.2f, z), V(xb, yb, z), V(xa, ya, z), V(xa, h - 0.2f, z), Vector2.one * 0.5f);
+                    // Each peak hangs from a mast at the edge of the walkway, tied back to the wall.
+                    k.Tube(Steel, V(300 + s * 51.5f, F2, m.z), V(300 + s * 51.5f, 14.2f, m.z), 0.17f, 8);
+                    k.Tube(Steel, V(300 + s * 51.5f, 12.8f, m.z), V(m.x, m.y - 0.8f, m.z), 0.1f, 6);
+                    k.Tube(Steel, V(300 + s * 38.3f, 13.4f, m.z), V(m.x, m.y - 0.8f, m.z), 0.08f, 6);
                 }
-            Roofs.Add((Rect.MinMaxRect(x0, z0, x1, z1), h + 7));
+                foreach (var x in new[] { inner, outer }) k.Tube(Steel, V(x, 13.2f, strip.yMin), V(x, 13.2f, strip.yMax), 0.1f, 6);
+            }
+            // Glass from the top of the walls up to the cloth, front, back and sides.
+            const int n = 38;
+            for (int i = 0; i < n; i++)
+            {
+                float xa = Mathf.Lerp(x0, x1, i / (float)n), xb = Mathf.Lerp(x0, x1, (i + 1) / (float)n);
+                float ya = TentRoof.Height(xa, z0, masts, low, 17), yb = TentRoof.Height(xb, z0, masts, low, 17);
+                k.Face(AirGlass, V(xa, h - 0.2f, z0), V(xa, ya, z0), V(xb, yb, z0), V(xb, h - 0.2f, z0), Vector2.one * 0.05f);
+                ya = TentRoof.Height(xa, z1, masts, low, 17); yb = TentRoof.Height(xb, z1, masts, low, 17);
+                k.Face(AirGlass, V(xb, h - 0.2f, z1), V(xb, yb, z1), V(xa, ya, z1), V(xa, h - 0.2f, z1), Vector2.one * 0.05f);
+            }
+            k.Box(AirGlass, V(x0, h + 0.6f, cz), V(0.2f, 1.4f, L), 0, 0.05f);
+            k.Box(AirGlass, V(x1, h + 0.6f, cz), V(0.2f, 1.4f, L), 0, 0.05f);
+            AirHotel(k);
+            AirStation(k);
+            Roofs.Add((Rect.MinMaxRect(x0, z0, x1, z1), 37));
             Solids.Add(Rect.MinMaxRect(x0 - 0.2f, z0 - 0.1f, x1 + 0.2f, z1 + 0.5f));
             Map.Add((Rect.MinMaxRect(x0, z0, x1, z1), Shapes.Hex("#E2E6EC"), 3));
         }
 
-        void RunwayNumbers(float x, float yaw, string text)
+        void RunwayNumbers(float x, float yaw, string text, float z = RunwayZ)
         {
             var g = new GameObject("Runway " + text, typeof(RectTransform));
             g.transform.SetParent(AirRoot, false);
             var canvas = g.AddComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)g.transform;
             rt.sizeDelta = new Vector2(2600, 1800); rt.localScale = Vector3.one * 0.01f;
-            rt.position = V(x, 0.04f, RunwayZ);
+            rt.position = V(x, 0.14f, z);
             rt.rotation = Quaternion.Euler(90, yaw, 0);
             var label = Ui.Label("N", rt, text, 1500, Color.white, true);
             Ui.Stretch(label.rectTransform);
-        }
-
-        // ---------- The pier and gates ----------
-
-        void Pier(Kit k)
-        {
-            float h = 9, floorY = 4.2f;
-            var panel = Shapes.Mat(Shapes.Hex("#DADDE2"), 0.35f);
-            // The long concourse building out over the apron, raised on its ground floor.
-            k.Block(panel, V((PierX0 + PierX1) / 2, 0, (TermN + PierN) / 2), V(PierX1 - PierX0, floorY, PierN - TermN), 0, 0.5f);
-            k.Box(AirGlass, V((PierX0 + PierX1) / 2, floorY + (h - floorY) / 2, (TermN + PierN) / 2), V(PierX1 - PierX0 + 0.1f, h - floorY - 0.4f, PierN - TermN + 0.1f), 0, 0.05f);
-            for (float z = TermN; z <= PierN; z += 3)
-                foreach (var x in new[] { PierX0, PierX1 }) k.Box(Steel, V(x, floorY + (h - floorY) / 2, z), V(0.3f, h - floorY, 0.18f), 0, 0.5f);
-            k.Box(Steel, V((PierX0 + PierX1) / 2, h + 0.3f, (TermN + PierN) / 2), V(PierX1 - PierX0 + 2, 0.6f, PierN - TermN + 2), 0, 0.5f);
-            k.Hip(Shapes.Mat(Shapes.Hex("#9AA2AE"), 0.5f), V((PierX0 + PierX1) / 2, h + 0.6f, (TermN + PierN) / 2), PierN - TermN, PierX1 - PierX0, 2.2f, 90, 0.6f);
-            Roofs.Add((Rect.MinMaxRect(PierX0, TermN, PierX1, PierN), h + 3));
-            Map.Add((Rect.MinMaxRect(PierX0, TermN, PierX1, PierN), Shapes.Hex("#E2E6EC"), 3));
-            // Six gates: A1, A3, A5 on the west side, A2, A4, A6 on the east.
-            Gates.Clear();
-            float[] zs = { 838, 888, 938 };
-            for (int i = 0; i < 3; i++)
-                foreach (var s in new[] { -1f, 1f })
-                {
-                    int num = i * 2 + (s < 0 ? 1 : 2);
-                    float edge = s < 0 ? PierX0 : PierX1;
-                    float noseX = edge + s * 14f;
-                    var root0 = V(noseX + s * 17.5f, 0, zs[i]);    // jet root: 17.5 m behind its nose
-                    float yaw = s < 0 ? 90 : 270;                  // nose toward the pier
-                    Gates.Add((root0, yaw, "A" + num));
-                    // Jet bridge: a corridor from the pier out to the plane's front door, on legs.
-                    var door = root0 + Quaternion.Euler(0, yaw, 0) * V(-2.2f, 0, 12.6f);
-                    var from = V(edge, 0, zs[i] - 7);
-                    var to = V(door.x - s * 0.2f, 0, door.z);
-                    var mid = (from + to) / 2; var d = to - from; float len = new Vector2(d.x, d.z).magnitude;
-                    float byaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-                    k.Box(panel, mid + V(0, floorY + 1.3f, 0), V(2.8f, 2.7f, len), byaw, 0.5f);
-                    k.Box(AirGlass, mid + V(0, floorY + 1.6f, 0), V(2.86f, 0.8f, len - 1), byaw, 0.05f);
-                    k.Box(DarkSteel, to + V(-s * 0.5f, floorY + 1.3f, 0), V(1.4f, 3.0f, 3.2f), 0, 0.5f);   // the cab at the door
-                    var leg = Vector3.Lerp(from, to, 0.7f);
-                    k.Box(DarkSteel, leg + V(0, (floorY - 0.2f) / 2, 0), V(0.4f, floorY - 0.2f, 0.4f), 0, 0.5f);
-                    k.Box(DarkSteel, leg + V(0, 0.45f, 0), V(2.4f, 0.6f, 1.2f), 0, 0.5f);
-                    foreach (var wx in new[] { -0.9f, 0.9f }) k.Tube(Shapes.Mat(Shapes.Hex("#1A1A1C"), 0.2f), leg + V(wx, 0.4f, -0.3f), leg + V(wx, 0.4f, 0.3f), 0.4f, 10, true);
-                    // Gate number painted on the pier and the stand's lead-in line.
-                    Sign(V(edge + s * 0.3f, h - 1.6f, zs[i] - 7), s < 0 ? 270 : 90, "A" + num, "#1C2A44", 2.4f, 1.2f, AirRoot);
-                    var yl = Shapes.Mat(Shapes.Hex("#F0C531"), 0.3f);
-                    k.Box(yl, V((noseX + edge) / 2 + s * 30, 0.03f, zs[i]), V(Mathf.Abs(noseX - edge) + 60, 0.01f, 0.3f), 0, 0.5f);
-                }
         }
 
         void Tower(Kit k, Vector3 at)
@@ -354,25 +312,38 @@ namespace PocketPet
             k.Block(conc, at + V(10, 0, 0), V(16, 5, 12), 0, 0.5f);
         }
 
-        void Hangar(Kit k, Vector3 at, string name)
+        /// An arched hangar with its doors facing yaw.
+        void Hangar(Kit k, Vector3 at, string name, float yaw)
         {
             var wall = Shapes.Mat(Shapes.Hex("#C7CBD1"), 0.35f);
             var roof = Shapes.Mat(Shapes.Hex("#8C939D"), 0.45f);
-            float w = 70, d = 48, h = 16;
-            k.Block(wall, at, V(w, h, d), 0, 0.25f, false);
-            // Arched roof in segments.
+            const float w = 70, d = 46, h = 16;
+            var q = Quaternion.Euler(0, yaw, 0); Vector3 P(float x, float y, float z) => at + q * V(x, y, -z);
+            k.Block(wall, at, V(w, h, d), yaw, 0.25f, false);
             for (int i = 0; i < 10; i++)
             {
                 float a0 = Mathf.PI * i / 10, a1 = Mathf.PI * (i + 1) / 10;
                 float za = -Mathf.Cos(a0) * d / 2, zb = -Mathf.Cos(a1) * d / 2, ya = h + Mathf.Sin(a0) * 6, yb = h + Mathf.Sin(a1) * 6;
-                k.Face(roof, at + V(-w / 2 - 0.5f, ya, za), at + V(-w / 2 - 0.5f, yb, zb), at + V(w / 2 + 0.5f, yb, zb), at + V(w / 2 + 0.5f, ya, za), Vector2.one * 0.2f);
+                k.Face(roof, P(w / 2 + 0.5f, ya, za), P(w / 2 + 0.5f, yb, zb), P(-w / 2 - 0.5f, yb, zb), P(-w / 2 - 0.5f, ya, za), Vector2.one * 0.2f);
+                k.Face(roof, P(-w / 2 - 0.5f, ya, za), P(-w / 2 - 0.5f, yb, zb), P(w / 2 + 0.5f, yb, zb), P(w / 2 + 0.5f, ya, za), Vector2.one * 0.2f);
+                foreach (var x in new[] { -w / 2, w / 2 }) { k.Tri(wall, P(x, h, 0), P(x, ya, za), P(x, yb, zb), Vector2.zero, Vector2.up, Vector2.one); k.Tri(wall, P(x, h, 0), P(x, yb, zb), P(x, ya, za), Vector2.zero, Vector2.up, Vector2.one); }
             }
-            // Big sliding doors (south side, open a crack), a lettered fascia.
-            k.Box(Shapes.Mat(Shapes.Hex("#5B6573"), 0.4f), at + V(0, h / 2 - 1, -d / 2 - 0.05f), V(w - 6, h - 2, 0.2f), 0, 0.25f);
-            for (float x = -w / 2 + 3; x < w / 2 - 2; x += 8) k.Box(DarkSteel, at + V(x, h / 2 - 1, -d / 2 - 0.15f), V(0.2f, h - 2, 0.1f), 0, 0.5f);
-            Jet.Letters(AirRoot, at + V(0, h - 1.2f, -d / 2 - 0.3f), 180, name, "#1C2A44", w - 10, 1.8f);
-            Solids.Add(Rect.MinMaxRect(at.x - w / 2, at.z - d / 2, at.x + w / 2, at.z + d / 2));
-            Roofs.Add((Rect.MinMaxRect(at.x - w / 2, at.z - d / 2, at.x + w / 2, at.z + d / 2), h + 6));
+            // Big sliding doors, open a crack, and a lettered fascia.
+            k.Box(Shapes.Mat(Shapes.Hex("#5B6573"), 0.4f), P(0, h / 2 - 1, -d / 2 - 0.05f), V(w - 6, h - 2, 0.2f), yaw, 0.25f);
+            for (float x = -w / 2 + 3; x < w / 2 - 2; x += 8) k.Box(DarkSteel, P(x, h / 2 - 1, -d / 2 - 0.15f), V(0.2f, h - 2, 0.1f), yaw, 0.5f);
+            Jet.Letters(AirRoot, P(0, h - 1.2f, -d / 2 - 0.3f), yaw, name, "#1C2A44", w - 10, 1.8f);
+            // The other three sides: a color band, high windows, ribs, truck doors and air units.
+            string hue = name.StartsWith("MAPLE") ? "#C8372D" : name.StartsWith("SUMMIT") ? "#C49A4A" : "#5E3FA8"; var band = Shapes.Mat(Shapes.Hex(hue), 0.4f);
+            k.Box(band, at + V(0, h - 3.2f, 0), V(w + 0.2f, 1.2f, d + 0.12f), yaw, 0.5f); k.Box(AirGlass, at + V(0, h - 5.4f, 0), V(w + 0.16f, 1.6f, d + 0.1f), yaw, 0.1f);
+            for (float x = -w / 2; x <= w / 2 + 0.1f; x += 5) k.Box(Steel, P(x, h / 2, d / 2 + 0.12f), V(0.3f, h, 0.24f), yaw, 0.5f);
+            foreach (int e in new[] { -1, 1 }) for (float z = -d / 2; z <= d / 2 + 0.1f; z += 5.75f) k.Box(Steel, P(e * (w / 2 + 0.12f), h / 2, z), V(0.24f, h, 0.3f), yaw, 0.5f);
+            for (float x = -w / 2 + 12.5f; x < w / 2 - 5; x += 15)
+            {
+                k.Box(DarkSteel, P(x, 2.4f, d / 2 + 0.2f), V(4.2f, 4.8f, 0.12f), yaw, 0.5f); for (int j = 1; j < 6; j++) k.Box(Steel, P(x, j * 0.8f, d / 2 + 0.28f), V(4.2f, 0.06f, 0.05f), yaw, 0.5f);
+                k.Box(band, P(x, 5.3f, d / 2 + 0.8f), V(5, 0.15f, 1.4f), yaw, 0.5f, true, true); k.Block(Steel, P(x + 5, 0, d / 2 + 1.4f), V(2, 1.6f, 1.6f), yaw, 0.5f); k.Tube(Steel, P(x + 5, 1.6f, d / 2 + 0.9f), P(x + 5, 9.5f, d / 2 + 0.5f), 0.22f, 8, false);
+            }
+            bool side = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f; var foot = side ? new Rect(at.x - d / 2, at.z - w / 2, d, w) : new Rect(at.x - w / 2, at.z - d / 2, w, d);
+            Roofs.Add((foot, h + 6)); Map.Add((foot, Shapes.Hex("#C7CBD1"), 3));
         }
 
         void FireStation(Kit k, Vector3 at)
@@ -402,6 +373,9 @@ namespace PocketPet
                     k.Block(Shapes.Mat(Shapes.Hex(bags[rng.Next(bags.Length)]), 0.4f), p + r * V(-0.45f + (b % 2) * 0.9f, 0.5f + (b / 2) * 0.45f, -0.7f + (b % 3) * 0.7f), V(0.7f, 0.42f, 0.5f), yaw + rng.Next(-10, 10), 0.5f);
             }
         }
+
+        /// A tug and three loaded carts, drawn round the origin, nose to +z (for the ones that drive about).
+        internal static void Train(Kit k, int seed) => BagCart(k, Vector3.zero, 0, new System.Random(seed));
 
         static void Cone(Kit k, Vector3 at)
         {

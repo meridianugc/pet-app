@@ -44,6 +44,11 @@ namespace PocketPet
             yield return snap("503-face-close", 1.2f);
             Hold(at + new Vector3(0.43f, H * 0.93f, 0.9f), at + new Vector3(0.43f, H * 0.9f, 0), 35);
             yield return snap("503b-face-close", 1.2f);
+            // From behind at waist height: the pants must stay hidden under every top.
+            Hold(at + new Vector3(-2.55f, H * 0.6f, -3.0f), at + new Vector3(-2.55f, H * 0.55f, 0), 42);
+            yield return snap("503c-backs-left", 1.2f);
+            Hold(at + new Vector3(2.55f, H * 0.6f, -3.0f), at + new Vector3(2.55f, H * 0.55f, 0), 42);
+            yield return snap("503d-backs-right", 1.2f);
             Rig.Mode = CameraRig.View.Overview;
             foreach (var a in crowd) Destroy(a.gameObject);
 
