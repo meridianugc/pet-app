@@ -278,6 +278,8 @@ namespace PocketPet
         void LeaveJet()
         {
             if (jetUi != null) jetUi.gameObject.SetActive(false);
+            if (lockImg != null) lockImg.gameObject.SetActive(false);
+            foreach (var mk in jetMarks) if (mk != null) mk.gameObject.SetActive(false);
             if (myJet != null && myJet.Engine != null) myJet.Engine.Stop();
             ShowPlayer(true);
             myJet = null;
