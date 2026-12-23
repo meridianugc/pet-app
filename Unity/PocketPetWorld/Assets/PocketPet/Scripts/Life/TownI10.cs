@@ -214,7 +214,7 @@ namespace PocketPet
                 foreach (float y in new[] { lowCap, highCap })
                     k.Box(DeckSide, new Vector3(p.x, y, p.z), new Vector3(Lat * 2 + 0.9f, 0.9f, 1.3f), yaw, 0.5f, true, true);
             }
-            k.Build(holder, "Bents");
+            k.Build(holder, "Bents", true, true);
         }
 
         /// Lights under the decks: for the lower deck (hung under the top one) and for the street below.
@@ -260,7 +260,7 @@ namespace PocketPet
             k.Tube(Pole, V(post, 0, z), V(post, 8.4f, z), 0.28f, 10);
             Solids.Add(new Rect(post - 0.4f, z - 0.4f, 0.8f, 0.8f));
             foreach (float y in new[] { 7.0f, 8.0f }) k.Tube(Pole, V(post, y, z), V(tip, y, z), 0.13f, 8);
-            k.Build(holder, "Loop gantry");
+            k.Build(holder, "Loop gantry", true, true);
             Sign(V((post + tip) / 2, 7.3f, z - 0.3f), 180, text, "#1F6B45", 8.6f, 2.2f, holder);
         }
 

@@ -407,11 +407,13 @@ namespace PocketPet
                 if (Mathf.Abs(off) < need + 6 || Mathf.Abs(off) < 30 && rng.NextDouble() < 0.5) continue;
                 Tree(V(p.x, 0, p.y), 3.2f + (float)rng.NextDouble(), 6.5f + (float)rng.NextDouble() * 3.5f); planted++;
             }
-            for (float z = 510; z < 1250; z += 9) Tree(V(A.xMax + 1 + (float)rng.NextDouble() * 5, 0, z), 3.6f, 8.5f);
+            for (float z = 510; z < 1250; z += 9) { var t = V(A.xMax + 1 + (float)rng.NextDouble() * 5, 0, z); if (!NearBeltRoad(t.x, t.z, 2)) Tree(t, 3.6f, 8.5f); }
             var hill = Shapes.Mat(Shapes.Hex("#6E9F58"), 0.05f);
             for (float x = A.xMin; x < A.xMax + 30; x += 44)
             {
-                var b = Shapes.Ball(root, V(x, -4, 1300 + (float)rng.NextDouble() * 24), 1, hill, "Far hill"); b.transform.localScale = V(74, 34 + (float)rng.NextDouble() * 18, 56);
+                float hz = 1300 + (float)rng.NextDouble() * 24, hy = 34 + (float)rng.NextDouble() * 18;
+                if (NearBeltRoad(x, hz, 30) || NearBelt(x, hz, 20)) continue;   // Cargo Road and the beltway's Exit 72 run through here now
+                var b = Shapes.Ball(root, V(x, -4, hz), 1, hill, "Far hill"); b.transform.localScale = V(74, hy, 56);
             }
             for (float x = A.xMin; x < A.xMax; x += 13) Tree(V(x, 0, 1256 + (float)rng.NextDouble() * 6), 3.4f, 8);
         }
