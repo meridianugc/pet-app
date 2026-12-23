@@ -104,6 +104,16 @@ namespace PocketPet
             public float Shoulder(float z) => shoulder[Bin(z)];
             public float Slope(float z) { float d = (maxZ - minZ) / N; return Mathf.Atan2(Top(z + d) - Top(z - d), 2 * d) * Mathf.Rad2Deg; }
 
+            /// The underside of the bumper itself, which sits higher than the car's lowest point (sills, side pipes, a truck's axles).
+            public float Under(bool nose)
+            {
+                float low = float.MaxValue;
+                if (pts != null)
+                    foreach (var q in pts)
+                        if (Mathf.Abs(q.x) < halfW * 0.6f && (nose ? maxZ - q.z : q.z - minZ) < 0.3f) low = Mathf.Min(low, q.y);
+                return low == float.MaxValue ? minY : low;
+            }
+
             /// The outline of the nose (or tail) seen from above, between two heights: where the car ends at each x.
             public CarEdge End(bool nose, float yLo, float yHi)
             {
@@ -331,18 +341,19 @@ namespace PocketPet
 
             // Front: a splitter lip under the bumper, then a race bumper with an intake and canards.
             int fr = Save.kit[0];
-            var nose = sh.End(true, y0, y0 + 0.36f); var tail = sh.End(false, y0, y0 + 0.36f);
+            float fy = sh.Under(true), ry0 = sh.Under(false);
+            var nose = sh.End(true, fy, fy + 0.36f); var tail = sh.End(false, ry0, ry0 + 0.36f);
             float noseW = nose.Reach(frontW * 0.98f), tailW = tail.Reach(backW * 0.9f);
-            if (fr >= 1 && !Modeled("Kit_FrontLip")) Bent(root, nose, noseW, y0 + 0.012f, y0 + 0.047f, 0.07f, 0.2f, carbon, "Splitter");
+            if (fr >= 1) Bent(root, nose, noseW, fy - 0.012f, fy + 0.023f, 0.07f, 0.2f, carbon, "Splitter");
             if (fr == 2)
             {
-                float bh = Mathf.Min(0.24f, (noseTop - y0) * 0.45f);
-                Bent(root, nose, noseW, y0 + 0.05f, y0 + 0.05f + bh, 0.03f, 0.08f, kit, "Bumper");
-                Bent(root, nose, frontW * 0.45f, y0 + 0.05f + bh * 0.22f, y0 + 0.05f + bh * 0.78f, 0.036f, 0.02f, black, "Intake");
+                float bh = Mathf.Min(0.24f, (noseTop - fy) * 0.45f);
+                Bent(root, nose, noseW, fy + 0.02f, fy + 0.02f + bh, 0.03f, 0.08f, kit, "Bumper");
+                Bent(root, nose, frontW * 0.45f, fy + 0.02f + bh * 0.22f, fy + 0.02f + bh * 0.78f, 0.036f, 0.02f, black, "Intake");
                 foreach (var sx in new[] { -1f, 1f })
                 {
                     float cx = noseW * 0.86f;
-                    var cn = Box(new Vector3(sx * cx, y0 + 0.05f + bh * 0.75f, nose.At(cx)) + nose.Out(sx * cx) * 0.05f, new Vector3(0.18f, 0.025f, 0.1f), carbon, "Canard", 0.008f);
+                    var cn = Box(new Vector3(sx * cx, fy + 0.02f + bh * 0.75f, nose.At(cx)) + nose.Out(sx * cx) * 0.05f, new Vector3(0.18f, 0.025f, 0.1f), carbon, "Canard", 0.008f);
                     cn.transform.localRotation = Quaternion.LookRotation(nose.Out(sx * cx)) * Quaternion.Euler(0, 0, sx * -12);
                 }
             }
@@ -403,7 +414,7 @@ namespace PocketPet
             }
             // Exhaust tips poke out under the rear bumper.
             int ex = Save.kit[5];
-            float tipY = y0 + 0.15f;   // up where the rear camera sees them
+            float tipY = Mathf.Max(y0 + 0.15f, ry0 + 0.04f);   // up where the rear camera sees them
             void Tip(float x, float r)
             {
                 var t = Shapes.Cylinder(root, new Vector3(x, tipY, tail.At(x) + 0.01f), new Vector3(r * 1.15f, 0.08f, r * 1.15f), chrome, "Tip"); t.transform.localRotation = Quaternion.Euler(90, 0, 0);
@@ -417,9 +428,9 @@ namespace PocketPet
             int re = Save.kit[6];
             if (re == 2 || (re == 1 && !Modeled("Kit_RearDiffuser")))
             {
-                Bent(root, tail, tailW * 0.9f, y0 + 0.002f, y0 + 0.037f, 0.05f, 0.21f, carbon, "Diffuser");
-                for (int f = -2; f <= 2; f++) { float fx = f * tailW * 0.32f; Box(new Vector3(fx, y0 + 0.06f, tail.At(fx) + 0.04f), new Vector3(0.018f, 0.08f, 0.22f), carbon, "Fin", 0.004f); }
-                if (re == 2) { float hx = tailW * 0.6f; Box(new Vector3(hx, y0 + 0.13f, tail.At(hx) - 0.04f), new Vector3(0.05f, 0.08f, 0.07f), Shapes.Mat(Shapes.Hex("#D9302C"), 0.6f), "Tow hook", 0.01f); }
+                Bent(root, tail, tailW * 0.9f, ry0 - 0.012f, ry0 + 0.023f, 0.05f, 0.21f, carbon, "Diffuser");
+                for (int f = -2; f <= 2; f++) { float fx = f * tailW * 0.32f; Box(new Vector3(fx, ry0 + 0.04f, tail.At(fx) + 0.04f), new Vector3(0.018f, 0.08f, 0.22f), carbon, "Fin", 0.004f); }
+                if (re == 2) { float hx = tailW * 0.6f; Box(new Vector3(hx, ry0 + 0.1f, tail.At(hx) - 0.04f), new Vector3(0.05f, 0.08f, 0.07f), Shapes.Mat(Shapes.Hex("#D9302C"), 0.6f), "Tow hook", 0.01f); }
             }
             // Lights: halo rings on the nose, a light bar on the roof.
             int li = Save.kit[7];
