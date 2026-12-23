@@ -11,7 +11,7 @@ namespace PocketPet
             /// A clad column from floor to ceiling, with a stone foot, brass lines and a lit collar.
             static void Column(Pen p, float w, float h, float d, int seed)
             {
-                var face = Paintish(Look.Wood); var stone = Sf("marble", "#6E6A64"); p.Box(stone, 0, 0.09f, 0, w + 0.06f, 0.18f, d + 0.06f); p.Box(face, 0, h / 2, 0, w, h, d);
+                var face = Sf("marble", Look.Top); var stone = Sf("marble", "#6E6A64"); p.Box(stone, 0, 0.09f, 0, w + 0.06f, 0.18f, d + 0.06f); p.Box(face, 0, h / 2, 0, w, h, d);
                 foreach (var y in new[] { 0.2f, 1.1f, 2.6f }) p.Box(Brass, 0, y, 0, w + 0.012f, 0.018f, d + 0.012f, true); p.Box(Glow("#FFE3B0"), 0, 2.72f, 0, w + 0.05f, 0.05f, d + 0.05f, true); p.Box(stone, 0, 2.79f, 0, w + 0.09f, 0.08f, d + 0.09f, true);
                 foreach (int e in new[] { -1, 1 }) { p.Box(Dark, e * w * 0.25f, h / 2, 0, 0.006f, h, d + 0.004f); p.Box(Dark, 0, h / 2, e * d * 0.25f, w + 0.004f, h, 0.006f); }
             }
