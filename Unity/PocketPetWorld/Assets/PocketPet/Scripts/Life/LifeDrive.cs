@@ -75,7 +75,7 @@ namespace PocketPet
             MyCar.Fuel = Save.carFuel;
             MyCar.SetUpSound();
             MyCar.Running = false;
-            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); Rig.Knock(v); };
+            MyCar.Bumped += v => Crash(MyCar, v);
             carThing = MyCar.gameObject.AddComponent<Thing>();
             carThing.Id = "car";
             carThing.Title = spec.Full;
@@ -87,6 +87,23 @@ namespace PocketPet
         }
 
         float spawnY;       // SpawnMyCar(true) up on a garage deck: how high
+
+        /// You hit something: the crunch, the knock in your hands and the camera.
+        void Crash(Car car, float v)
+        {
+            if (car.OnlyRubbed) return;       // that has its own sound and rumble
+            Car.Crunch(car.transform.position, v);
+            Haptics.Hit(v / 22);
+            Rig.Knock(v);
+        }
+
+        /// What the road tells your thumbs: rubbing along something, and tires at their limit.
+        static void RoadFeel(Car car)
+        {
+            if (car.Rubbing > 0.05f) Haptics.Rumble(0.25f + car.Rubbing * 0.45f, 14);
+            else if (Mathf.Abs(car.Slip) > 10 && Mathf.Abs(car.Speed) > 5) Haptics.Rumble(0.22f, 9);
+            else if (car.GripUse > 1 && car.Speed > 10) Haptics.Rumble(0.14f, 7);
+        }
 
         static void Buzz()
         {
@@ -329,6 +346,7 @@ namespace PocketPet
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
+            RoadFeel(MyCar);
             var p = MyCar.transform.position;
             You.transform.position = p;
             if (Mathf.Abs(MyCar.Speed) > 3) GainXp(Skill.Driving, Time.deltaTime * 0.5f);

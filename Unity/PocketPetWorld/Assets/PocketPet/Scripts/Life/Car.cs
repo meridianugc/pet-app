@@ -361,6 +361,11 @@ namespace PocketPet
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             float turn = Mathf.DeltaAngle(transform.eulerAngles.y, rotation.eulerAngles.y) / dt;
             transform.SetPositionAndRotation(position, rotation);
+            if (Shovable)
+            {
+                if (slopePitch != 0 || slopeRoll != 0) { slopePitch = Mathf.MoveTowards(slopePitch, 0, dt * 30); slopeRoll = Mathf.MoveTowards(slopeRoll, 0, dt * 30); }
+                if (jolt.sqrMagnitude + joltV.sqrMagnitude > 0.001f) Settle(dt);
+            }
             Speed = speed;
             Slip = AiSlip;
             Animate(dt, turn, AiGas, braking ? 1 : 0, 0);
@@ -370,7 +375,8 @@ namespace PocketPet
         void Update()
         {
             float frame = Time.deltaTime;
-            if (frame <= 0 || Ai) return;
+            if (frame <= 0) return;
+            if (Ai) { if (Loose) Skate(frame); return; }
             float gas = 0, turnRate = 0, steerAngle = 0;
             // Small steps of a set size, so the car drives the same (and never skips through a wall)
             // when the phone drops frames.
@@ -385,7 +391,8 @@ namespace PocketPet
             if (Player && !Spec.Boat) Springs(frame);
             Animate(frame, turnRate, gas, Brake, steerAngle);
             Smoke(frame);
-            if (sliding || rubberL != null) Rubber();
+            Rubber();
+            if (Player) RubSound(frame);
             Flames();
         }
 
@@ -411,7 +418,7 @@ namespace PocketPet
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             bool weighty = Weighty;
             float foot = weighty ? EaseBrake(dt) : Brake;
-            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * 14f * Spec.BrakePower * dt);
+            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * 14f * Spec.BrakePower * (weighty ? RoadGrip() : 1) * dt);
             if (weighty) Hill(gas, dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
@@ -540,6 +547,7 @@ namespace PocketPet
             if (Burning) amount = 1.7f;                 // a burnout in the water box
             else if (StripSpin) amount = 1.2f;
             else if (StripRun && (Player ? Throttle : AiGas) > 0.5f && Speed > 0.5f && Speed < 11) amount = Mathf.Max(amount, 0.8f * (1 - Speed / 11));
+            if (HardBraking) amount = Mathf.Max(amount, 0.35f);
             if (Airborne) amount = 0;
             if (smokeL == null && amount > 0.01f)
             {
