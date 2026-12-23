@@ -381,13 +381,15 @@ namespace PocketPet
         int CarKind(Car c)
         {
             if (c == MyCar && !riding) return Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1);
+            if (c.Spec.Bike) return MotoKind;
             int i = Array.IndexOf(Car.Lineup, c.Spec);
             if (i >= 0) return i;
             i = Array.IndexOf(DuneRides, c.Spec);
             return i >= 0 ? 100 + i : 0;
         }
 
-        static Car.Model CarSpec(int kind) => kind >= 100 && kind - 100 < DuneRides.Length ? DuneRides[kind - 100] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
+        const int MotoKind = 200;
+        static Car.Model CarSpec(int kind) => kind == MotoKind ? DirtBike.Spec : kind >= 100 && kind - 100 < DuneRides.Length ? DuneRides[kind - 100] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
 
         void Heard(string line)
         {
@@ -482,6 +484,8 @@ namespace PocketPet
                     var spec = CarSpec(car);
                     mateCar = Car.Spawn(transform, spec, new Vector3(Pf(p[12]), 0, Pf(p[13])), Pf(p[14]), null, spec.Kit == "rgs-monster-truck" ? 2.8f : 2.1f);
                     mateCar.Ai = true;
+                    var theirs = mateCar.GetComponent<DirtBike>();
+                    if (theirs != null) theirs.Seat(mate.Model, mate.Skin, mate.Hair, mate.Top, mate.Bottom, -1, -1, -1);
                     mateCarKind = car;
                 }
                 mateCarWant = new Vector3(Pf(p[12]), 0, Pf(p[13]));

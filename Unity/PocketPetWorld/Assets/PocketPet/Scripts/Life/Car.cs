@@ -22,6 +22,7 @@ namespace PocketPet
             public bool OffRoad;                  // keeps its speed and grip on sand
             public bool Boat;                     // floats: drives on open water only
             public bool Sled;                     // a snowmobile: full grip on snow, crawls on bare road
+            public bool Bike;                     // two wheels: leans into turns, one headlight, the rider in plain sight (DirtBike)
             public System.Action<Car> Build;      // a vehicle built from shapes instead of a kit model
             public string Full => Brand + " " + Name;
         }
@@ -85,7 +86,7 @@ namespace PocketPet
         public bool Lights;
         public bool Running = true;     // engine on
         public Transform Body { get; private set; }
-        public Vector3 DriverDoor => transform.position + transform.right * -1.25f;
+        public Vector3 DriverDoor => transform.position + transform.right * (Spec != null && Spec.Bike ? -0.85f : -1.25f);
         public readonly List<Transform> Wheels = new List<Transform>();
         readonly List<Transform> frontWheels = new List<Transform>();
         readonly List<Light> heads = new List<Light>();
@@ -176,18 +177,19 @@ namespace PocketPet
             col.center = new Vector3(0, 0.8f, 0);
             col.size = new Vector3(c.Width, 1.6f, c.Length);
             // Headlights.
-            foreach (var side in new[] { -0.6f, 0.6f })
+            foreach (var side in spec.Bike ? new[] { 0f } : new[] { -0.6f, 0.6f })
             {
                 var l = new GameObject("Headlight").AddComponent<Light>();
                 l.transform.SetParent(go.transform, false);
-                l.transform.localPosition = new Vector3(side, 0.7f, c.Length / 2);
+                l.transform.localPosition = new Vector3(side, spec.Bike ? 1 : 0.7f, c.Length / 2);
                 l.transform.localRotation = Quaternion.Euler(12, 0, 0);
                 l.type = LightType.Spot; l.spotAngle = 55; l.range = 16; l.intensity = 2.2f;
                 l.color = Shapes.Hex("#FFF1D6");
                 l.enabled = false;
                 c.heads.Add(l);
             }
-            if (c.ownLamps)
+            if (spec.Bike) { }      // its lamps are part of the bike
+            else if (c.ownLamps)
             {
                 // The model brings its own lamp lenses.
                 var hl = BlenderCar.Part(c.Body, "HeadLamps"); if (hl != null && hl.GetComponent<Renderer>() != null) c.lamps.Add(hl.GetComponent<Renderer>());
@@ -199,7 +201,8 @@ namespace PocketPet
             }
             c.brakeOff = Shapes.Mat(Shapes.Hex("#5A1414"), 0.6f);
             c.brakeOn = Shapes.Glow(Shapes.Hex("#FF2A2A"));
-            if (c.ownLamps)
+            if (spec.Bike) { }
+            else if (c.ownLamps)
             {
                 var bl = BlenderCar.Part(c.Body, "BrakeLights"); if (bl != null && bl.GetComponent<Renderer>() != null) { c.brakeLights.Add(bl.GetComponent<Renderer>()); bl.GetComponent<Renderer>().sharedMaterial = c.brakeOff; }
             }
@@ -417,6 +420,9 @@ namespace PocketPet
             // The ramps in a parking garage turn tightly: full lock goes further in there, so any car makes them in one go.
             if (Player && ParkingGarage.At(transform.position) != null) steerAngle = Mathf.Clamp(steerAngle * 1.4f, -47, 47);
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
+
+            // Two wheels can only lean so far, so the faster you go the wider you turn.
+            if (Spec.Bike) { float most = 11.5f * Spec.Grip / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most); }
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
             // Keep the gas on to hold the slide; let go of the drift button to grip up again.
