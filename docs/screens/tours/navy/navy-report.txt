@@ -1,0 +1,28 @@
+map fleet at (6000.00, 0.00, 1600.00), walkable at spawn True, pier walkable True, water walkable False
+harbor: ship True destroyer, model True, ships 8, hold fire True
+destroyer size (11.80, 27.21, 80.03), turret True, gun True
+  destroyer side 0 at (36.40, -1.60, 92.00) fits True
+  patrolboat side 0 at (81.60, -1.60, 78.00) fits True
+  patrolboat side 0 at (66.40, -1.60, 84.00) fits True
+  sub side 0 at (124.00, -5.00, 82.00) fits True
+  fishing side 2 at (-60.00, -1.60, 300.00) fits True
+  fishing side 2 at (180.00, -1.60, 360.00) fits True
+  fishing side 2 at (-260.00, -1.60, 540.00) fits True
+  fishing side 2 at (420.00, -1.60, 640.00) fits True
+under way: moved 2.819946 m, speed 0
+on station: stage 2, skiffs 4
+fight: hold fire False, hull 4003.604
+wave 2: stage 3, talon 4
+cleared: stage 9
+home: stage 0, missions 1
+freighter: hp 2700, gunboats 2, turret yaw 96.93698
+after: stage 2
+recon: sub True, model True, periscope True
+sub size (10.00, 16.25, 59.40)
+periscope depth: y -9.5
+recon stage 2
+photos 2, stage 9
+torpedoes 0, tubes 4
+after torpedo: freighter hp 1200 dead False
+hunted: gunboat alert 2, charges 0, sub hull 1660
+back: in ship False, ships 0, deployed False
