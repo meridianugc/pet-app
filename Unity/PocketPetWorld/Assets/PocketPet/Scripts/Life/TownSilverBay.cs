@@ -154,10 +154,10 @@ namespace PocketPet
 
         public static string BayKind(int col, int row)
         {
-            if (col == 0 && (row == 3 || row == 4)) return "ridge";
+            if (col == 0 && row >= 3 && row <= 5) return "ridge";
             if (col <= 2 && row <= 1 || col == 0 && row == 2) return "port";
             if (col >= 5 && row <= 1) return "arena";
-            if (col >= 1 && col <= 2 && row >= 2 && row <= 5 || col == 0 && row == 5) return "oldtown";
+            if (col >= 1 && col <= 2 && row >= 2 && row <= 5) return "oldtown";
             if (col >= 3 && col <= 5 && row >= 5 || col == 2 && row >= 6) return "fin";
             if (col >= 6 && row >= 2 || col <= 1 && row >= 6) return "hills";
             return "mid";
@@ -233,7 +233,23 @@ namespace PocketPet
             // A little courtyard with trees in the middle.
             var court = Rect.MinMaxRect(inner.xMin + 6, inner.center.y - 8, inner.xMax - 6, inner.center.y + 8);
             Look.Ground(near, court, 0.03f, Look.Lawn(0.5f), "Courtyard");
-            for (float x = court.xMin + 5; x < court.xMax - 3; x += 12) Tree(V(x, 0, court.center.y), 2.6f, 5.5f);
+            int n = 0; for (float x = court.xMin + 5; x < court.xMax - 3; x += 12, n++) { var at = V(x, 0, court.center.y + (n % 2 == 0 ? 2.4f : -2.4f)); Plant(at, 3.2f, 6.5f, k + n); Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f)); }
+            BayCourt(court, k);
+        }
+
+        /// Behind the shops: brick paths, tables under umbrellas, washing on the line, vegetable beds.
+        void BayCourt(Rect r, int seed)
+        {
+            var f = OpenBay(r); var g = new Kit(); var brick = Sf("brick", "#A0664E"); g.Ground(brick, Rect.MinMaxRect(r.xMin, r.center.y - 0.8f, r.xMax, r.center.y + 0.8f), 0.04f); foreach (float x in new[] { r.xMin + r.width * 0.3f, r.xMin + r.width * 0.72f }) g.Ground(Sf("slabs", "#C2BBAC"), Rect.MinMaxRect(x - 3.4f, r.center.y - 4.6f, x + 3.4f, r.center.y + 4.6f), 0.045f); g.Build(root, "Court paths", false, true);
+            f.Details.Add(k =>
+            {
+                var wood = Sf("timber", "#8A6142"); var iron = Pt("#2B2E33", 0.4f); string[] cloth = { "#E9E4DA", "#5E86A8", "#C4574A", "#E0B04A", "#7A9A6A", "#D9A5B4" }; int t = seed;
+                foreach (float x in new[] { r.xMin + r.width * 0.3f, r.xMin + r.width * 0.72f }) foreach (int e in new[] { -1, 1 }) BayTable(k, V(x + e * 1.4f, 0.045f, r.center.y + e * 2.9f), t++ * 23, t % 3 == 0 ? null : t % 2 == 0 ? "#2F6B4A" : "#B8432F", "#8A6A48", t % 2 == 0);
+                for (int l = 0; l < 2; l++) { float x0 = r.xMin + r.width * (l == 0 ? 0.42f : 0.82f), z = r.yMin + 2.2f; foreach (float x in new[] { x0, x0 + 6 }) { k.Cyl(iron, V(x, 0, z), 0.04f, 2.2f, 7); k.Box(iron, V(x, 2.15f, z), V(0.05f, 0.05f, 0.9f)); } foreach (float d in new[] { -0.35f, 0.35f }) { k.Tube(Pt("#E9E6DC"), V(x0, 2.17f, z + d), V(x0 + 6, 2.17f, z + d), 0.01f, 4, false); for (int i = 0; i < 5; i++) { float h = 0.6f + (i * 3 + seed + l) % 4 * 0.2f; k.Box(Sf("weave", cloth[(i * 2 + seed + (d > 0 ? 3 : 0)) % 6]), V(x0 + 0.8f + i * 1.1f, 2.15f - h / 2, z + d), V(0.55f + i % 3 * 0.15f, h, 0.02f)); } } }
+                for (int i = 0; i < 4; i++) { float x = r.xMin + 2.2f + i * 2.6f, z = r.yMax - 2; k.Box(wood, V(x, 0.2f, z), V(2, 0.4f, 1.1f)); k.Box(Pt("#4A3626"), V(x, 0.405f, z), V(1.8f, 0.02f, 0.9f)); for (int j = 0; j < 5; j++) BayShrub(k, V(x - 0.7f + j * 0.35f, 0.38f, z + j % 2 * 0.3f - 0.15f), 0.18f, seed + i * 5 + j); }
+                BayHedge(k, V(r.xMin + 13.5f, 0, r.yMax - 0.6f), V(r.xMax - 1, 0, r.yMax - 0.6f), 0.9f, 0.7f, seed); foreach (float x in new[] { r.xMin + 1, r.xMax - 1 }) BayLamp(k, V(x, 0, r.center.y + 1.6f), 90, false);
+            });
+            CloseFronts(f, new Kit { Chart = true }, "Bay court " + seed);
         }
 
         /// A wall-to-wall row of old brick shops with flats upstairs, facing the street.
