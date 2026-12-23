@@ -538,7 +538,7 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (InCar || towerRide || Sniping || InBootCamp || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
+            if (InCar || towerRide || Sniping || InBootCamp || Deployed || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
             if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
@@ -854,6 +854,7 @@ namespace PocketPet
             if (OnlyShots == "weather") { yield return WeatherShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "freeze") { yield return FreezeShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "map") { yield return MapShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "deploy") { yield return DeployShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "sniper") { yield return SniperShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gore") { yield return GoreShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

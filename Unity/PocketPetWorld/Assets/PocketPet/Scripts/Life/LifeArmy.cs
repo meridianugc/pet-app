@@ -58,6 +58,7 @@ namespace PocketPet
             s["formation"].Add(new Act { Name = "Fall in for formation", Minutes = 2, Blocked = s2 => Open("formation") ? null : "Formation's done for today", OnDone = l => l.StartCoroutine(l.FormationDuty(false)) });
             s["formation"].Add(new Act { Name = "Call the drill", Minutes = 2, Blocked = s2 => Open("lead") ? null : "Sergeants and up lead the drill", OnDone = l => l.StartCoroutine(l.FormationDuty(true)) });
             s["brief"].Add(new Act { Name = "Get today's orders", Minutes = 20, Trains = Skill.Charisma, Xp = 30, Blocked = s2 => Open("orders") ? null : "You have your orders", Ask = () => Pick(ArmyOrders), OnDone = l => l.OrdersDone(l.Asked) });
+            s["brief"].Add(new Act { Name = "Ship out on a mission", Minutes = 0, Line = "Ready to ship out, ma'am.", Blocked = s2 => DeployBlocked(s2), OnDone = l => l.ShipOut() });
             s["brief"].Add(new Act { Name = "Study the maps", Minutes = 30, Trains = Skill.Creativity, Xp = 25, Main = Need.Fun, Gain = 10 });
             s["pt"].Add(new Act { Name = "Do PT", Minutes = 2, Blocked = s2 => Open("pt") ? null : "You've done PT today", OnDone = l => l.StartCoroutine(l.PtDuty()) });
             s["pt"].Add(new Act { Name = "Extra push-ups", Minutes = 20, Anim = "idle", Trains = Skill.Fitness, Xp = 40, Also = new[] { (Need.Energy, -18f), (Need.Hygiene, -20f) } });
