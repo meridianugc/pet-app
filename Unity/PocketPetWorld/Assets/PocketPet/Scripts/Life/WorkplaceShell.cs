@@ -133,6 +133,10 @@ namespace PocketPet
                 float cz = (z + D) / 2, len = D - z; Shapes.Box(root, P(x, mid / 2, cz), V(0.12f, mid, len), m, "Partition"); UpperWall(P(x, (mid + H) / 2, cz), V(0.12f, H - mid, len), m);
                 Shapes.Box(root, P(x, 0.06f, cz), V(0.15f, 0.12f, len), trim, "Baseboard"); UpperWall(P(x, H - 0.05f, cz), V(0.18f, 0.1f, len), trim);
             }
+            // Pictures on both sides, clear of the doorways, the television and the kitchen.
+            string wood = Id == "cottage" ? "#8A6440" : "#2B2622"; int kind = Id == "cottage" ? 2 : 0;
+            foreach (var (x, y, w, h, back) in new[] { (0.95f, 1.75f, 0.95f, 0.7f, false), (6.5f, 1.7f, 0.5f, 0.68f, false), (14.5f, 1.7f, 0.52f, 0.7f, false), (17f, 1.75f, 1.1f, 0.78f, false), (2.1f, 1.7f, 0.6f, 0.8f, true), (3.1f, 1.7f, 0.6f, 0.8f, true), (12.2f, 1.7f, 0.9f, 0.65f, true) })
+                Skin.Tall.Add(Town.Fit.Picture(root, P(x, y, z + (back ? 0.062f : -0.062f)), back ? 180 : 0, w, h, kind++, wood));
             rooms.Clear(); rooms.Add(new Rect(O.x, O.z, W, z)); float from = 0; foreach (var x in between) { rooms.Add(new Rect(O.x + from, O.z + z, x - from, D - z)); from = x; } rooms.Add(new Rect(O.x + from, O.z + z, W - from, D - z));
         }
 
@@ -145,6 +149,9 @@ namespace PocketPet
             Skin = Town.Fit.Room(root, P(x, 0, 0), w, D, look, new List<Town.Gap>(gaps), windows, Id.Length * 7);
             inside = new Rect(O.x + x, O.z, w, D); eyeLevel.RemoveAll(q => q == null); eyeLevel.Add(this);
         }
+
+        /// Which way the camera looks when you walk in.
+        public float EntryYaw = 50;
 
         static Town.Gap Doorway(int side, float at, float w = 1.0f, float h = 2.15f) => new Town.Gap { Side = side, At = at, W = w, Y1 = h };
 

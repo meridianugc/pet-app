@@ -62,6 +62,12 @@ namespace PocketPet
                 p.K.Quad(Pane, p.P(x - w / 2, y - h / 2, z - 0.026f), p.P(x - w / 2, y + h / 2, z - 0.026f), p.P(x + w / 2, y + h / 2, z - 0.026f), p.P(x + w / 2, y - h / 2, z - 0.026f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
             }
 
+            /// One framed picture, for walls inside a home.
+            public static GameObject Picture(Transform parent, Vector3 at, float yaw, float w, float h, int kind, string frame)
+            {
+                var go = Piece(parent, "Picture", Vector3.zero, yaw, p => Print(p, 0, 0, w, h, kind, frame)); go.transform.position = at; return go;
+            }
+
             static void Clock(Pen p, float x, float y, float r, string rim)
             {
                 Disc(p, Pt(rim, 0.5f), x, y, -0.03f, r + 0.022f, 0.03f); Disc(p, Pt("#F7F5EE", 0.3f), x, y, -0.034f, r, 0.004f); var ink = Pt("#1E2024", 0.3f);
