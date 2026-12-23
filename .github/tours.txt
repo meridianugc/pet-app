@@ -1,6 +1,3 @@
-insides1
-insides2
-insides3
 insides4
 insides5
-# insides run 3: fixes, office, camp, towers
+# insides run 4: tower floors, hideout tunnel, lounge
