@@ -29,6 +29,9 @@ namespace PocketPet
         public static Transform Watcher;
         public IEnumerable<Avatar> People { get { foreach (var w in walkers) yield return w.Look; } }
 
+        /// Every car and passer-by, with how far off it stops being drawn.
+        public IEnumerable<(Transform, float)> Everyone() { foreach (var d in drivers) yield return (d.Car.transform, 260); foreach (var w in walkers) yield return (w.Look.transform, 120); }
+
         Town town;
         readonly List<Driver> drivers = new List<Driver>();
         readonly List<Walker> walkers = new List<Walker>();

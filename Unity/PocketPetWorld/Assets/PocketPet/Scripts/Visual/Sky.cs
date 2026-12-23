@@ -59,7 +59,7 @@ namespace PocketPet
         static Cubemap mirror;
         static readonly Color[][] faces = new Color[6][];
         static int mirrorFace = -1;
-        static float mirrorHour = -100;
+        static float mirrorHour = -100, mirrorCover;
         static Color mZenith, mHorizon, mGround, mSun, mGlow, mLit, mShade, mCity;
         static Vector3 mSunDir;
         static float mCover, mNight;
@@ -108,8 +108,8 @@ namespace PocketPet
             bool first = mirrorHour < -50;
             if (mirrorFace < 0)
             {
-                if (!first && Mathf.Abs(hour - mirrorHour) < 0.12f) return;
-                mirrorHour = hour; mirrorFace = 0;
+                if (!first && Mathf.Abs(hour - mirrorHour) < 0.12f && Mathf.Abs(mCover - mirrorCover) < 0.06f) return;
+                mirrorHour = hour; mirrorCover = mCover; mirrorFace = 0;
             }
             do
             {
@@ -162,7 +162,11 @@ namespace PocketPet
             float golden = Mathf.Clamp01(1 - Mathf.InverseLerp(6, 30, height));
             var m = Mix(Dark, Mix(Noon, Gold, golden), day);
             float cover = Mathf.Lerp(CloudsOn(dayNumber), CloudsOn(dayNumber + 1), hour / 24f);
-            float grey = Mathf.InverseLerp(0.55f, 0.85f, cover);
+            // A shower brings its own low, dark clouds.
+            float front = Weather.Front(dayNumber, hour);
+            cover = Mathf.Lerp(cover, 0.98f, Mathf.Clamp01(front * 2.5f));
+            float grey = Mathf.Max(Mathf.InverseLerp(0.55f, 0.85f, cover), Mathf.Clamp01(front * 2.5f));
+            float gloom = Mathf.Clamp01(front * 1.4f);
 
             var toSun = Quaternion.Euler(height, Mathf.Lerp(110, 260, along), 0) * Vector3.back;
             var toMoon = Quaternion.Euler(38, Mathf.Lerp(150, 230, Mathf.Repeat(hour + 5, 24) / 11f), 0) * Vector3.back;
@@ -173,17 +177,20 @@ namespace PocketPet
                 if (!night && from.y < 0.06f) { from.y = 0.06f; from.Normalize(); }
                 sun.transform.rotation = Quaternion.LookRotation(-from);
                 sun.color = m.Sun;
-                sun.intensity = m.Bright * (night ? 1 : Mathf.Lerp(0.12f, 1, day)) * (1 - 0.35f * grey);
-                sun.shadowStrength = Mathf.Lerp(night ? 0.75f : 0.92f, 0.6f, grey) - (inside ? 0.12f : 0);
+                sun.intensity = m.Bright * (night ? 1 : Mathf.Lerp(0.12f, 1, day)) * (1 - 0.35f * grey) * (1 - 0.62f * gloom);
+                sun.shadowStrength = Mathf.Lerp(Mathf.Lerp(night ? 0.75f : 0.92f, 0.6f, grey), 0.3f, gloom) - (inside ? 0.12f : 0);
             }
-            RenderSettings.ambientSkyColor = Lin(m.Up);
-            RenderSettings.ambientEquatorColor = Lin(m.Side);
+            // Under thick clouds the light comes evenly from all over, a little blue.
+            var flat = new Color(0.50f, 0.55f, 0.61f) * Mathf.Lerp(0.16f, 0.95f, day);
+            RenderSettings.ambientSkyColor = Lin(Color.Lerp(m.Up, flat, gloom * 0.8f));
+            RenderSettings.ambientEquatorColor = Lin(Color.Lerp(m.Side, flat * 0.92f, gloom * 0.8f));
             RenderSettings.ambientGroundColor = Lin(m.Down);
-            var haze = Color.Lerp(m.Horizon, m.CloudShade, grey * 0.4f);
+            m.CloudLit = Color.Lerp(m.CloudLit, m.CloudShade * 0.92f, gloom * 0.75f); m.CloudShade = Color.Lerp(m.CloudShade, m.CloudShade * 0.72f, gloom);
+            var haze = Color.Lerp(m.Horizon, m.CloudShade, Mathf.Max(grey * 0.4f, gloom * 0.85f));
             RenderSettings.fogColor = haze;
             if (mat == null) return;
             drift += Time.deltaTime * 0.0016f;
-            mat.SetColor(Zenith, Color.Lerp(m.Zenith, m.CloudShade, grey * 0.45f));
+            mat.SetColor(Zenith, Color.Lerp(m.Zenith, m.CloudShade, Mathf.Max(grey * 0.45f, gloom * 0.9f)));
             mat.SetColor(Horizon, haze);
             mat.SetColor(Ground, m.Ground);
             mat.SetColor(SunColor, m.Sun * (1 - grey * 0.5f));
@@ -198,7 +205,7 @@ namespace PocketPet
             RenderSettings.reflectionIntensity = inside ? 0.45f : 1;
             if (mirrorFace < 0)
             {
-                mZenith = Color.Lerp(m.Zenith, m.CloudShade, grey * 0.45f).linear; mHorizon = haze.linear; mGround = m.Ground.linear;
+                mZenith = Color.Lerp(m.Zenith, m.CloudShade, Mathf.Max(grey * 0.45f, gloom * 0.9f)).linear; mHorizon = haze.linear; mGround = m.Ground.linear;
                 mSun = m.Sun.linear; mGlow = C("#FF7A33").linear; mGlow.a = glow.a; mLit = m.CloudLit.linear; mShade = m.CloudShade.linear;
                 mCity = (C("#8A5A34") * (0.55f * CityGlow * (1 - day))).linear; mSunDir = toSun; mCover = cover; mNight = 1 - day;
             }

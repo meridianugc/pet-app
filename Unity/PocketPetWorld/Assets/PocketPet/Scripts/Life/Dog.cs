@@ -292,8 +292,10 @@ namespace PocketPet
 
         public void Bark()
         {
-            var clip = Resources.Load<AudioClip>("PocketPet/Audio/impactSoft_medium_001");
-            if (clip != null) voice.PlayOneShot(clip, 0.5f);
+            var clip = Resources.Load<AudioClip>("PocketPet/Places/bark_" + "abcdef"[Random.Range(0, 6)]);
+            if (clip == null) return;
+            voice.pitch = Random.Range(1.08f, 1.2f);   // a small dog
+            voice.PlayOneShot(clip, 0.45f);
         }
 
         void PathTo(Vector3 target)
