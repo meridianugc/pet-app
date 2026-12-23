@@ -169,6 +169,7 @@ namespace PocketPet
             if (Spec.Boat) return !Town.I.BoatWater(front);
             var at = transform.position;
             if (ParkingGarage.Wall(at, front, true)) return true;
+            if (Manor.Blocked(new Vector2(front.x, front.z))) return true;
             if (Town.I.DeckWall(at, front)) return true;
             if (!Town.I.UpOnDeck(at)) return false;
             // Up on a deck the front corners stop at the rail too.
