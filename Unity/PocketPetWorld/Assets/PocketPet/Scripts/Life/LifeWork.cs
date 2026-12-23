@@ -50,17 +50,10 @@ namespace PocketPet
         void SetUpWork()
         {
             Office = Office.Build(transform);
-            // The tower's front doors.
+            // The tower's front doors (the lobby itself is part of the building, see TownCityFronts.cs).
             var door = new GameObject("Brightside doors");
             door.transform.SetParent(Town.transform, false);
             door.transform.position = new Vector3(2, 0, -105.45f);
-            var glass = Shapes.Mat(Shapes.Hex("#2B3A55"), 0.9f);
-            var frame = Shapes.Mat(Shapes.Hex("#1B2133"), 0.5f);
-            Shapes.Box(door.transform, new Vector3(-0.62f, 1.3f, 0), new Vector3(1.2f, 2.6f, 0.08f), glass, "Door");
-            Shapes.Box(door.transform, new Vector3(0.62f, 1.3f, 0), new Vector3(1.2f, 2.6f, 0.08f), glass, "Door");
-            Shapes.Box(door.transform, new Vector3(0, 2.68f, 0), new Vector3(2.7f, 0.16f, 0.14f), frame, "Frame");
-            Shapes.RoundedBox(door.transform, new Vector3(0, 3.05f, -0.7f), new Vector3(3.6f, 0.14f, 1.6f), frame, "Canopy", false, 0.04f);
-            foreach (var x in new[] { -0.08f, 0.08f }) Shapes.Box(door.transform, new Vector3(x, 1.3f, -0.06f), new Vector3(0.04f, 0.5f, 0.04f), Shapes.Mat(Shapes.Hex("#C9CED8"), 0.9f), "Handle");
             var t = door.AddComponent<Thing>();
             t.Id = "brightside"; t.Title = "Brightside Co.";
             t.Stand = TowerStand; t.Face = 0;

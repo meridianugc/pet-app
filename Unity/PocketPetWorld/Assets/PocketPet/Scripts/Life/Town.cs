@@ -168,6 +168,7 @@ namespace PocketPet
             F1Circuit();
             Lamps();
             StreetLife();
+            HideBehind();
         }
 
         void DrawRoad(Road r)
@@ -324,23 +325,7 @@ namespace PocketPet
 
         void Houses()
         {
-            string[] types = { "building-type-a", "building-type-b", "building-type-c", "building-type-d", "building-type-f", "building-type-h", "building-type-k", "building-type-o" };
-            int k = 0;
-            // South side of Maple Lane (the six across from home are built by Home).
-            foreach (var x in new[] { -36f, -26f, 50f, 59f, 68f, 77f, 86f, 95f, 103.5f })
-            {
-                Building(new[] { types[k++ % types.Length], "building-type-a" }, V(x, 0, -23f), Vector3.forward, V(7, 8, 7), "House");
-                Tree(V(x + 4.1f, 0, -18.4f), 2.2f, 4.6f);
-            }
-            // North side, beside us.
-            foreach (var x in new[] { -21f, -30f, -39f, 34f, 43f, 52f, 61f, 70f, 79f, 88f, 97f, 105.5f })
-            {
-                Building(new[] { types[k++ % types.Length], "building-type-c" }, V(x, 0, -1.5f), Vector3.back, V(7, 8, 7), "House");
-                Look.Ground(root, new Rect(x - 0.6f, -7f, 1.2f, 2.6f), 0.016f, Look.Concrete(0.5f), "Walk");
-                if (k % 2 == 0) Tree(V(x + 4.3f, 0, -6.2f), 2.4f, 5f);
-            }
-            // The home block's houses also count as solid for cars and walking.
-            foreach (var x in new[] { -14f, -5.5f, 3f, 11.5f, 20f, 28.5f }) { Solids.Add(new Rect(x - 3.2f, -26.2f, 6.4f, 6.4f)); Map.Add((new Rect(x - 3.2f, -26.2f, 6.4f, 6.4f), MapBlock, 3)); }
+            MapleLane();        // TownHoods.cs, with the six across from home
             Map.Add((new Rect(-0.3f, -0.3f, 14.6f, 10.6f), Shapes.Hex("#3DDC97"), 3));
             Pins.Add((new Vector2(7, 5), Shapes.Hex("#3DDC97"), "Home"));
         }
@@ -355,16 +340,24 @@ namespace PocketPet
         void Shops()
         {
             string[] shops = { "building-a", "building-b", "building-c", "building-d", "building-e", "building-f", "building-g", "building-h", "building-i", "building-j", "building-k", "building-l", "building-m", "building-n" };
-            string[] towers = { "building-skyscraper-a", "building-skyscraper-b", "building-skyscraper-c", "building-skyscraper-d", "building-skyscraper-e" };
             int k = 0;
             MainStreet();
-            // Downtown towers, north side and south side.
             int t = 0;
-            foreach (var x in new[] { -34f, -16f, 2f, 20f, 58f, 76f, 94f })
-                Building(new[] { towers[t++ % towers.Length], "building-skyscraper-a" }, V(x, 0, -98.5f), Vector3.back, V(14, 0, 14), "Tower");
-            foreach (var x in new[] { -34f, -16f, 2f, 20f, 58f, 76f, 94f })
-                Building(new[] { towers[t++ % towers.Length], "building-skyscraper-b" }, V(x, 0, -126f), Vector3.forward, V(14, 0, 14), "Tower");
-            Sign(V(2, 4.2f, -105.3f), 180, "Brightside Co.", "#1B2133", 7.5f, 1.2f);
+            // Downtown towers either side of Downtown Avenue. Brightside Co. is the one at x 2.
+            foreach (bool north in new[] { true, false })
+                foreach (var xs in new[] { new[] { -34f, -16f, 2f, 20f }, new[] { 58f, 76f, 94f } })
+                {
+                    var area = Rect.MinMaxRect(xs[0] - 8, north ? -105.5f : -133, xs[xs.Length - 1] + 8, north ? -91.5f : -119);
+                    var kit = new Kit { Chart = true }; var fronts = OpenFronts(area);
+                    foreach (var x in xs)
+                    {
+                        int seed = 40 + t * 3, look = TallLooks[t % TallLooks.Length]; var style = LookOf(look); t++;
+                        var lot = new Rect(x - 8, area.yMin, 16, 14);
+                        CityBuilding(kit, fronts, lot, look, Mathf.Clamp(style.Low + seed * 7 % 5, 6, 16), north ? 1 : 2, 0, seed, false, x == 2 && north ? "Brightside Co." : null);
+                        ShadeFoot(kit, lot);
+                    }
+                    CloseFronts(fronts, kit, "Downtown towers");
+                }
             Pins.Add((new Vector2(2, -98), Shapes.Hex("#7C5CFF"), "Brightside Co."));
             // Parking lot on Main Street.
             ParkingLot(new Rect(4.2f, -55.9f, 9.6f, 10f), true);

@@ -89,7 +89,11 @@ namespace PocketPet
         }
 
         /// 0 day, 1 night.
-        public void MainNight(float dark) => Shapes.SetColor(LateRoom, Color.Lerp(Shapes.Hex("#2A2C30"), Shapes.Hex("#E2A65C"), Mathf.Clamp01(dark)));
+public void MainNight(float dark)
+        {
+            Shapes.SetColor(LateRoom, Color.Lerp(Shapes.Hex("#2A2C30"), Shapes.Hex("#E2A65C"), Mathf.Clamp01(dark)));
+            Shader.SetGlobalFloat("_CityNight", Mathf.Clamp01(dark));
+        }
 
         static Material Sf(string set, string hex, float zoom = 1) => Surf.Get(set, hex, zoom);
         static Material Pt(string hex, float shine = 0.35f) => Shapes.Mat(Shapes.Hex(hex), shine);
