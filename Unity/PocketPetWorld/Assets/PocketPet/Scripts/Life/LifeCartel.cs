@@ -250,7 +250,7 @@ namespace PocketPet
                 for (int p = 0; p < 3; p++)
                 {
                     int q = qty, pp = p, price = Mathf.RoundToInt(Goods[g].sell * CityPremium(city) * PriceMult[p]);
-                    items.Add(new RadialDial.Item { Label = q + " a week · " + PriceNames[p], Art = ActIcons.Card(Goods[g].name, "stash"), Tag = "$" + (q * price / 1000f).ToString("0.#") + "k", Sub = PriceNames[p] + " price $" + price + " a bag. " + (p == 0 ? "Share grows fastest" : p == 1 ? "Steady growth" : "Most money, slow growth"), Pick = () =>
+                    items.Add(new RadialDial.Item { Label = q + " a week · " + PriceNames[p], Art = ActIcons.Card(Goods[g].name, "stash"), Tag = q * price >= 1000000 ? "$" + (q * price / 1000000f).ToString("0.##") + "M" : "$" + (q * price / 1000f).ToString("0.#") + "k", Sub = PriceNames[p] + " price $" + price + " a bag. " + (p == 0 ? "Share grows fastest" : p == 1 ? "Steady growth" : "Most money, slow growth"), Pick = () =>
                     {
                         Save.supply.RemoveAll(d => d.city == city);
                         Save.supply.Add(new SupplyDeal { city = city, good = g, qty = q, price = price, start = Save.day });
