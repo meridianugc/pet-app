@@ -391,7 +391,7 @@ namespace PocketPet
                 k.Box(DeckSide, foot + Vector3.up * (top - 0.45f), new Vector3(w.Half * 1.6f, 0.9f, 1.5f), yaw, 0.5f, true, true);
                 pierRects.Add(new Rect(p.x - 0.95f, p.z - 0.95f, 1.9f, 1.9f));
             }
-            k.Build(holder, "Piers");
+            k.Build(holder, "Piers", true, true);
         }
     }
 }
