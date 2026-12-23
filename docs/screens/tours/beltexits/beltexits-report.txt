@@ -18,56 +18,40 @@ Exit 72 #31: 329 m from (660.00, 12.00, 1332.90) to (988.00, 0.00, 1324.00), ste
 I-410 Inner Loop #32: 306 m from (1012.00, 0.00, 1324.00) to (1317.00, 12.00, 1332.90), steepest 7.2% at 141, tightest 44 m at 243
 Exit 72 #33: 329 m from (1340.00, 12.00, 1347.10) to (1012.00, 0.00, 1356.00), steepest 6.1% at 118, tightest 44 m at 6
 I-410 Outer Loop #34: 306 m from (988.00, 0.00, 1356.00) to (683.00, 12.00, 1347.10), steepest 7.2% at 141, tightest 44 m at 243
-Exit 84 #35: 264 m from (1793.50, 12.00, 1075.00) to (1784.60, 0.00, 812.00), steepest 8.1% at 127, tightest 44 m at 6
-I-410 Inner Loop #36: 242 m from (1784.60, 0.00, 788.00) to (1793.50, 12.00, 548.00), steepest 10.2% at 113, tightest 44 m at 179
-Exit 84 #37: 264 m from (1857.50, 12.00, 525.00) to (1866.40, 0.00, 788.00), steepest 8.1% at 127, tightest 44 m at 6
-I-410 Outer Loop #38: 242 m from (1866.40, 0.00, 812.00) to (1857.50, 12.00, 1052.00), steepest 10.2% at 113, tightest 44 m at 179
-Exit 80 #39: 329 m from (1650.00, 12.00, -592.90) to (1322.00, 0.00, -584.00), steepest 6.1% at 237, tightest 44 m at 6
-I-410 Inner Loop #40: 307 m from (1298.00, 0.00, -584.00) to (993.00, 15.00, -592.90), steepest 9.0% at 141, tightest 44 m at 244
+Exit 84 #35: 264 m from (1857.50, 12.00, 525.00) to (1866.40, 0.00, 788.00), steepest 8.1% at 127, tightest 44 m at 6
+I-410 Outer Loop #36: 242 m from (1866.40, 0.00, 812.00) to (1857.50, 12.00, 1052.00), steepest 10.2% at 113, tightest 44 m at 179
+Exit 80 #37: 329 m from (1650.00, 12.00, -592.90) to (1322.00, 0.00, -584.00), steepest 6.1% at 237, tightest 44 m at 6
+I-410 Inner Loop #38: 307 m from (1298.00, 0.00, -584.00) to (993.00, 15.00, -592.90), steepest 9.0% at 141, tightest 44 m at 244
 exit-72-off-east
   on I-410 Inner Loop #15 at (298.62, 12.05, 1334.40) after 0 s
-  on I-410 Inner Loop #16 at (594.05, 12.00, 1334.40) after 22 s
-  on Exit 72 #31 at (666.20, 12.00, 1334.40) after 26 s
-  done True in 45 s, bumps 0, furthest from the middle 7.3, height gap 0.1, at (1058.43, 0.53, 1324.00)
+  on I-410 Inner Loop #16 at (594.22, 12.00, 1334.40) after 22 s
+  on Exit 72 #31 at (666.37, 12.00, 1334.40) after 26 s
+  done True in 45 s, bumps 0, furthest from the middle 7.2, height gap 0.1, at (1058.58, 0.53, 1324.00)
 exit-72-on-east
   on I-410 Inner Loop #32 at (1014.00, 0.05, 1324.00) after 0 s
-  on I-410 Inner Loop #16 at (1310.54, 12.00, 1333.12) after 23 s
-  done True in 31 s, bumps 0, furthest from the middle 1.8, height gap 0.1, at (1513.22, 12.00, 1334.40)
+  on I-410 Inner Loop #16 at (1310.49, 12.00, 1333.12) after 23 s
+  done True in 31 s, bumps 0, furthest from the middle 1.8, height gap 0.1, at (1515.36, 12.00, 1334.41)
 exit-72-off-west
   on I-410 Outer Loop #17 at (1500.43, 12.05, 1345.60) after 0 s
-  on Exit 72 #33 at (1333.17, 12.00, 1345.60) after 14 s
-  bump 16.4 at (1025.25, 0.00, 1356.00)
-  STUCK on Exit 72 at (1025.29, 0.00, 1356.00) s 317
-  done False in 41 s, bumps 1, furthest from the middle 2.9, height gap 0.1, at (1025.29, 0.00, 1356.00)
+  on Exit 72 #33 at (1333.21, 12.00, 1345.60) after 14 s
+  done True in 33 s, bumps 0, furthest from the middle 2.9, height gap 0.1, at (942.37, 0.50, 1356.00)
 exit-72-on-west
   on I-410 Outer Loop #34 at (986.00, 0.05, 1356.00) after 0 s
-  on I-410 Outer Loop #17 at (689.32, 12.00, 1346.88) after 23 s
-  done True in 25 s, bumps 0, furthest from the middle 1.9, height gap 0.1, at (589.92, 12.00, 1346.14)
-exit-84-off-south
-  on I-410 Inner Loop #16 at (1449.67, 12.05, 1334.40) after 0 s
-  on Exit 84 #35 at (1795.11, 12.00, 1067.49) after 34 s
-  bump 13.0 at (1784.60, 0.00, 779.27)
-  done True in 49 s, bumps 1, furthest from the middle 2.9, height gap 0.1, at (1784.60, 0.00, 779.40)
-exit-84-on-south
-  on I-410 Inner Loop #36 at (1784.60, 0.05, 786.00) after 0 s
-  bump 6.6 at (1784.60, 0.00, 779.24)
-  STUCK on I-410 Inner Loop at (1784.60, 0.00, 779.29) s 9
-  done False in 11 s, bumps 1, furthest from the middle 1.4, height gap 0.1, at (1784.60, 0.00, 779.29)
+  on I-410 Outer Loop #17 at (689.51, 12.00, 1346.89) after 23 s
+  done True in 25 s, bumps 0, furthest from the middle 1.8, height gap 0.1, at (590.13, 12.00, 1346.09)
 exit-84-off-north
   on I-410 Outer Loop #17 at (1856.00, 12.05, 420.84) after 0 s
-  on Exit 84 #37 at (1856.00, 12.00, 531.92) after 10 s
-  bump 13.3 at (1866.41, 0.00, 820.82)
-  done True in 25 s, bumps 1, furthest from the middle 2.7, height gap 0.1, at (1866.41, 0.00, 820.58)
+  on Exit 84 #35 at (1856.00, 12.00, 531.83) after 11 s
+  done True in 25 s, bumps 0, furthest from the middle 2.6, height gap 0.1, at (1866.39, 1.03, 857.93)
 exit-84-on-north
-  on I-410 Outer Loop #38 at (1866.40, 0.05, 814.00) after 0 s
-  bump 6.6 at (1866.40, 0.00, 820.74)
-  STUCK on I-410 Outer Loop at (1866.40, 0.00, 820.71) s 9
-  done False in 11 s, bumps 1, furthest from the middle 1.5, height gap 0.1, at (1866.40, 0.00, 820.71)
+  on I-410 Outer Loop #36 at (1866.40, 0.05, 814.00) after 0 s
+  on I-410 Outer Loop #17 at (1857.30, 12.00, 1045.21) after 19 s
+  done True in 56 s, bumps 0, furthest from the middle 3.0, height gap 0.1, at (1335.85, 12.00, 1345.60)
 exit-80-off-west
   on I-410 Inner Loop #16 at (1795.00, 12.05, -420.02) after 0 s
-  on Exit 80 #39 at (1644.30, 12.00, -594.58) after 20 s
-  done True in 38 s, bumps 0, furthest from the middle 2.7, height gap 0.1, at (1251.84, 0.65, -584.00)
+  on Exit 80 #37 at (1642.20, 12.00, -594.55) after 20 s
+  done True in 38 s, bumps 0, furthest from the middle 2.9, height gap 0.1, at (1253.78, 0.56, -584.00)
 exit-80-on-west
-  on I-410 Inner Loop #40 at (1296.00, 0.05, -584.00) after 0 s
-  on I-410 Inner Loop #16 at (999.17, 15.00, -593.06) after 23 s
-  done True in 44 s, bumps 0, furthest from the middle 2.0, height gap 0.1, at (633.67, 12.00, -435.10)
+  on I-410 Inner Loop #38 at (1296.00, 0.05, -584.00) after 0 s
+  on I-410 Inner Loop #16 at (999.13, 15.00, -593.06) after 23 s
+  done True in 44 s, bumps 0, furthest from the middle 1.9, height gap 0.1, at (633.66, 12.00, -435.10)
