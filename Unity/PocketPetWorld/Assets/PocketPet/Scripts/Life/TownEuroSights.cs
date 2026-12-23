@@ -33,7 +33,7 @@ namespace PocketPet
             Vector3 W(float x, float y, float d) => a + dir * x + Vector3.up * y - o * d;
             void F(Material mm, float x0, float x1, float y0a, float y0b, float y1, float d) => k.Quad(mm, W(x0, y0a, d), W(x0, y1, d), W(x1, y1, d), W(x1, y0b, d), new Vector2(x0, y0a) / 2, new Vector2(x0, y1) / 2, new Vector2(x1, y1) / 2, new Vector2(x1, y0b) / 2);
             void B(Material mm, float x0, float x1, float y0a, float y0b, float y1, float d) => k.Quad(mm, W(x1, y0b, d), W(x1, y1, d), W(x0, y1, d), W(x0, y0a, d), new Vector2(x1, y0b) / 2, new Vector2(x1, y1) / 2, new Vector2(x0, y1) / 2, new Vector2(x0, y0a) / 2);
-            float rise = kind == 2 ? half * 1.65f : half;
+            float rise = Mathf.Max(0.2f, Mathf.Min(kind == 2 ? half * 1.65f : half, high - spring - 0.25f));   // wide low openings get a flat arch
             for (int i = 0; i < n; i++)
             {
                 float x0 = i * bay, mid = x0 + bay / 2, l = mid - half, r = mid + half, x1 = x0 + bay;
