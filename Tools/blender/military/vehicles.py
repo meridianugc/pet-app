@@ -328,9 +328,75 @@ def technical():
     mg("Gun", tx, 0, tz + 1.05, 0, 1.7)
     return "Red Talon technical"
 
+# ------------------------------------------------------------ Ironwood Kite (utility helicopter)
+
+def heli():
+    materials("#4E5440", "#1A1B20")
+    # Fuselage: nose, cabin, tail boom, as hulls so the outline is smooth and real.
+    H("Body", "Nose", sym([(4.1, 0.25, 1.35), (3.9, 0.55, 0.95), (3.9, 0.55, 1.9), (3.0, 0.95, 0.75), (3.0, 0.95, 2.35), (4.2, 0.15, 1.65)]), "Matte")
+    H("Body", "Cabin floor", sym([(3.0, 1.0, 0.7), (-1.6, 1.05, 0.7), (3.0, 1.0, 0.95), (-1.6, 1.05, 0.95)]), "Matte")
+    H("Body", "Cabin roof", sym([(2.6, 0.95, 2.35), (-1.6, 1.05, 2.45), (2.2, 0.8, 2.6), (-1.4, 0.85, 2.7)]), "Matte")
+    H("Body", "Engine deck", sym([(1.6, 0.75, 2.6), (-2.6, 0.7, 2.5), (1.2, 0.6, 3.05), (-2.2, 0.55, 3.0)]), "Matte")
+    H("Body", "Rear fuselage", sym([(-1.6, 1.05, 0.75), (-1.6, 1.05, 2.45), (-3.4, 0.5, 1.3), (-3.4, 0.5, 2.35)]), "Matte")
+    H("Body", "Tail boom", sym([(-3.3, 0.45, 1.45), (-3.3, 0.45, 2.3), (-8.6, 0.16, 1.95), (-8.6, 0.16, 2.3)]), "Matte")
+    H("Body", "Tail fin", [(-8.0, 0.08, 2.1), (-8.9, 0.08, 2.1), (-9.4, 0.08, 3.7), (-8.9, 0.08, 3.75), (-8.0, -0.08, 2.1), (-8.9, -0.08, 2.1), (-9.4, -0.08, 3.7), (-8.9, -0.08, 3.75)], "Matte")
+    H("Body", "Stabilizer", [(-7.4, 1.4, 2.0), (-7.9, 1.4, 2.0), (-7.4, -1.4, 2.0), (-7.9, -1.4, 2.0), (-7.4, 1.4, 2.07), (-7.9, 1.4, 2.07), (-7.4, -1.4, 2.07), (-7.9, -1.4, 2.07)], "Matte")
+    # Cabin posts so the doors read as open, cockpit glass, the windscreen frame.
+    for s in (1, -1):
+        B("Body", "Door post", (0.12, 0.08, 1.6), (0.3, s * 0.98, 1.6), "Matte")
+        B("Body", "Door post", (0.12, 0.08, 1.6), (-1.55, s * 1.02, 1.6), "Matte")
+        B("Body", "Door rail", (2.2, 0.06, 0.06), (-0.6, s * 1.06, 2.4), "Trim")
+        H("Glass", "Cockpit side", [(3.0, s * 0.97, 1.05), (3.0, s * 0.97, 2.25), (1.0, s * 0.99, 1.2), (1.0, s * 0.99, 2.3), (3.0, s * 0.92, 1.05), (3.0, s * 0.92, 2.25), (1.0, s * 0.94, 1.2), (1.0, s * 0.94, 2.3)], "Glass")
+        H("Glass", "Windscreen", [(3.92, s * 0.05, 1.95), (3.92, s * 0.55, 1.9), (3.05, s * 0.05, 2.45), (3.05, s * 0.9, 2.3), (3.88, s * 0.05, 1.95), (3.88, s * 0.52, 1.9), (3.02, s * 0.05, 2.41), (3.02, s * 0.86, 2.27)], "Glass")
+        H("Glass", "Chin window", [(4.0, s * 0.05, 1.3), (3.9, s * 0.5, 1.05), (3.3, s * 0.05, 0.85), (3.3, s * 0.85, 0.85), (3.97, s * 0.05, 1.3), (3.87, s * 0.47, 1.05)], "Glass")
+        # Skids on struts.
+        B("Body", "Skid", (5.2, 0.1, 0.08), (0.6, s * 1.3, 0.06), "Trim")
+        B("Body", "Skid tip", (0.5, 0.1, 0.08), (3.35, s * 1.3, 0.16), "Trim", rot=(0, math.radians(-25), 0))
+        for x in (2.0, -0.8):
+            B("Body", "Strut", (0.1, 0.42, 0.1), (x, s * 1.12, 0.38), "Trim", rot=(math.radians(s * 35), 0, 0))
+        # Engine intakes and exhausts.
+        Cy("Body", "Intake", 0.22, 0.2, (1.25, s * 0.6, 2.85), "Trim", axis='X', verts=16)
+        Cy("Body", "Exhaust", 0.2, 0.5, (-2.4, s * 0.62, 2.75), "Disc", axis='X', verts=14, rot=(0, math.pi / 2, s * 0.35))
+        # Stub wings with rocket pods; navigation lights.
+        B("Body", "Stub wing", (0.6, 1.1, 0.1), (-0.6, s * 1.6, 1.0), "Matte")
+        Cy("Body", "Rocket pod", 0.22, 1.5, (-0.4, s * 2.0, 0.82), "Matte", axis='X', verts=16)
+        for k in range(7):
+            a = k / 7 * math.tau
+            Cy("Body", "Rocket tube", 0.04, 0.04, (0.36, s * 2.0 + math.cos(a) * 0.12, 0.82 + math.sin(a) * 0.12), "Trim", axis='X', verts=8)
+        B("HeadLamps" if s > 0 else "BrakeLights", "Nav light", (0.08, 0.06, 0.06), (-0.6, s * 2.17, 1.0), "HeadLens" if s > 0 else "TailLens")
+    # Inside the cabin: bench seats, the cockpit seats and panel.
+    for s in (1, -1):
+        B("Body", "Bench", (1.6, 0.4, 0.08), (-0.6, s * 0.4, 1.2), "Canvas")
+        B("Body", "Bench back", (1.6, 0.06, 0.6), (-0.6, s * 0.08, 1.5), "Canvas")
+        B("Body", "Pilot seat", (0.5, 0.5, 0.1), (2.2, s * 0.45, 1.25), "Trim")
+        B("Body", "Pilot seat back", (0.1, 0.5, 0.7), (1.95, s * 0.45, 1.6), "Trim")
+    B("Body", "Panel", (0.3, 1.4, 0.4), (3.3, 0, 1.75), "Trim")
+    B("Body", "Hull number", (0.02, 0.6, 0.25), (1.6, 0.99, 2.05), "Accent")
+    # Door gun (left door) on a pintle; the barrels are their own piece so they can spin.
+    PIVOTS["DoorGun"] = (0.0, 1.05, 1.55)
+    B("DoorGun", "Pintle", (0.08, 0.08, 0.6), (0.0, 1.05, 1.25), "Trim")
+    B("DoorGun", "Gun body", (0.5, 0.18, 0.2), (0.15, 1.15, 1.6), "Trim")
+    B("DoorGun", "Ammo chute", (0.08, 0.3, 0.08), (0.0, 1.0, 1.45), "Trim", rot=(0.5, 0, 0))
+    for k in range(6):
+        a = k / 6 * math.tau
+        Cy("DoorGun", "Barrel", 0.018, 0.9, (0.85, 1.15 + math.cos(a) * 0.05, 1.6 + math.sin(a) * 0.05), "Trim", axis='X', verts=6)
+    # Main rotor: hub, mast and four blades. Tail rotor: two blades.
+    PIVOTS["Rotor"] = (0.2, 0, 3.4)
+    Cy("Body", "Mast", 0.12, 0.45, (0.2, 0, 3.15), "Disc", axis='Z', verts=12)
+    Cy("Rotor", "Hub", 0.28, 0.2, (0.2, 0, 3.4), "Disc", axis='Z', verts=14)
+    for k in range(4):
+        a = k / 4 * math.tau + 0.3
+        B("Rotor", "Blade", (7.2, 0.42, 0.05), (0.2 + math.cos(a) * 3.8, math.sin(a) * 3.8, 3.42), "Trim", rot=(0, 0, a))
+    PIVOTS["TailRotor"] = (-9.0, 0.22, 3.1)
+    Cy("TailRotor", "Tail hub", 0.1, 0.12, (-9.0, 0.22, 3.1), "Disc", axis='Y', verts=10)
+    for k in range(2):
+        a = k * math.pi + 0.4
+        B("TailRotor", "Tail blade", (0.18, 0.04, 1.5), (-9.0 + math.cos(a) * 0.0, 0.24, 3.1), "Trim", rot=(0, a, 0))
+    return "Ironwood Kite"
+
 # ------------------------------------------------------------ build + export
 
-BUILDERS = {"bl-tank": tank, "bl-talontank": talontank, "bl-ram": ram, "bl-technical": technical}
+BUILDERS = {"bl-heli": heli, "bl-tank": tank, "bl-talontank": talontank, "bl-ram": ram, "bl-technical": technical}
 
 def finish(out, name):
     sc = bpy.context.scene

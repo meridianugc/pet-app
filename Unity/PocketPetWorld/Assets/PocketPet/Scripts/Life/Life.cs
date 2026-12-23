@@ -260,7 +260,7 @@ namespace PocketPet
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
             RunLockTick();
-            if (Hud.Walking && !InCar && !InTank && !Sniping && !garageRide && !onCoaster)
+            if (Hud.Walking && !InCar && !InTank && !InHeli && !Sniping && !garageRide && !onCoaster)
             {
                 var v = Hud.Stick.Value;
                 if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you

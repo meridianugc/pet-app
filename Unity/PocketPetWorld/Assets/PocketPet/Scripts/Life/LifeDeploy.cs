@@ -36,6 +36,9 @@ namespace PocketPet
             ("convoy", "Escort the convoy", "package", "Two Ram trucks are taking medicine and water to the Saltwell market. Your tank leads. Red Talon wants those trucks. Don't let them have them.", 1, "armor"),
             ("roadblock", "Break the roadblock", "bomb", "Red Talon threw up a roadblock at the east end of the main street with gun trucks behind it. Roll up and break it.", 2, "armor"),
             ("duel", "Tank duel", "bullseye", "Two old Red Talon tanks are crossing the dunes toward the FOB. Meet them in the open and stop them.", 3, "armor"),
+            ("insert", "Troop drop", "helicopter", "Fly Sergeant Cole's squad to a landing zone north of the Red Talon compound, then cover them from the air while they take it.", 1, "aviation"),
+            ("medevac", "Medevac run", "hospital", "A soldier is down in the Saltwell market and Red Talon is shooting at anyone who comes near. Land, load him and get him to the aid station.", 2, "aviation"),
+            ("gunrun", "Gun run", "bomb", "Three Red Talon gun trucks and their fighters are moving on the FOB through the dunes. Hunt them down from the air.", 3, "aviation"),
         };
 
         static readonly string[] SquadNames = { "Sgt. Cole", "Spc. Okafor", "Pvt. Ruiz", "Pfc. Lindqvist" };
@@ -74,7 +77,8 @@ namespace PocketPet
         string DeployBlocked(LifeSave s)
         {
             if (s.army < 2) return "Finish boot camp first";
-            if (RouteGroup != "infantry" && RouteGroup != "armor") return RouteGroup == "" ? "Pick a route first" : "Your route ships out in a later update";
+            if (RouteGroup == "") return "Pick a route first";
+            if (RouteGroup == "navy" || s.armyRoute == "jetpilot") return "Your route ships out in a later update";
             if (s.careerLevel < 1) return "Recruits don't deploy. Make Private first";
             return null;
         }
@@ -246,13 +250,13 @@ namespace PocketPet
 
         void SquadTick(float dt)
         {
-            var me = You.transform.position;
+            var me = squadGoal ?? You.transform.position;
             bool fight = foes.Exists(f => f.Team == 2 && f.Active);
             bool medic = Save.armyRoute == "medic";
             for (int i = 0; i < squad.Count; i++)
             {
                 var a = squad[i];
-                if (a.Body == null) continue;
+                if (a.Body == null || a.Aboard) continue;
                 var p = a.Pos;
                 if (a.Down)
                 {
@@ -440,7 +444,7 @@ namespace PocketPet
 
         void OrdersTick(float dt)
         {
-            if (mission < 0 || missionStage == 0) return;
+            if (mission < 0 || missionStage == 0 || InTank || InHeli) return;
             // Stay with the squad.
             var cole = Cole;
             if (cole != null && cole.Body != null && !cole.Down)
@@ -474,7 +478,7 @@ namespace PocketPet
         }
 
         string RankName(int level) => MyCareer != null ? MyCareer.Titles[Mathf.Clamp(level, 0, MyCareer.Titles.Length - 1)] : "Private";
-        int MissionPay(int k) => new[] { 250, 400, 500, 600, 450, 550, 700 }[k] + Save.careerLevel * 50;
+        int MissionPay(int k) => new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650 }[k] + Save.careerLevel * 50;
 
         void StartMission(int k)
         {
@@ -497,6 +501,7 @@ namespace PocketPet
             Save.hp = 100;
             DeployCamera(0);
             if (Missions[k].group == "armor") { StartArmorMission(Missions[k].id); Sfx("ui_confirmation_002", 0.5f); return; }
+            if (Missions[k].group == "aviation") { StartAirMission(Missions[k].id); Sfx("ui_confirmation_002", 0.5f); return; }
             switch (Missions[k].id)
             {
                 case "patrol":
@@ -563,6 +568,7 @@ namespace PocketPet
         void EndMission()
         {
             if (mission >= 0 && Missions[mission].group == "armor") EndArmorMission();
+            if (mission >= 0 && Missions[mission].group == "aviation") EndAirMission();
             mission = -1; missionStage = 0;
             holdFire = false;
             if (objBeacon != null) objBeacon.SetActive(false);
@@ -602,6 +608,7 @@ namespace PocketPet
             var m = deployMap;
             float since = Time.time - stageAt;
             if (Missions[mission].group == "armor") { ArmorMissionTick(dt); return; }
+            if (Missions[mission].group == "aviation") { AirMissionTick(dt); return; }
             switch (Missions[mission].id)
             {
                 case "patrol":
@@ -866,7 +873,7 @@ namespace PocketPet
             }
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
-            if (InTank) gunOut = false;
+            if (InTank || InHeli) gunOut = false;
             else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
             ArmorTick();
         }
