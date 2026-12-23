@@ -23,6 +23,7 @@ namespace PocketPet
             public readonly List<Renderer> Shades = new List<Renderer>();
             public readonly List<Mesh> Own = new List<Mesh>();
             public int Made;
+            public int[] Pick;      // the shops this block draws from; left out, it's the common two dozen
             public bool Ready => Made >= Shops.Count + Details.Count;
         }
         readonly List<CityFronts> cityFronts = new List<CityFronts>();
@@ -61,6 +62,11 @@ namespace PocketPet
             new MainShop { Name = "Iron & Ink Tattoo", Color = "#1B1B22", Kind = "salon", Frame = "#101114" },
         };
         const int CityPick = 24, RowUnit = 24;
+        /// Shops that belong to one city. A city files its own table under a hundred of its own
+        /// (2 = Palm Shores, 3 = Silver Bay, 4 = neighborhoods, 5 = Pinecrest) before it builds, and
+        /// calls them by number: 200 is the first shop of table 2.
+        static readonly Dictionary<int, MainShop[]> MoreUnits = new Dictionary<int, MainShop[]>();
+        static MainShop ShopOf(int id) => id < LobbyUnit ? CityUnits[id] : MoreUnits[id / 100][id % 100];
         /// Where a shop's door is, measured from the middle of its front.
         static float UnitDoor(int id) => id % 3 == 0 ? 0 : id % 3 == 1 ? 2.2f : -2.2f;
         /// Lobbies come in three looks: marble and brass, dark stone and steel, pale wood.
@@ -84,10 +90,10 @@ namespace PocketPet
             var inside = new GameObject("Inside").transform; inside.SetParent(g, false);
             var k = new Kit { Chart = true }; var glass = new Kit(); var ik = new Kit { Chart = true }; var cases = new Kit();
             const float half = ShopWide / 2;
-            if (id >= LobbyUnit) Lobby(g, inside, k, glass, ik, cases, id - LobbyUnit);
+            if (id >= LobbyUnit && id < LobbyUnit + 100) Lobby(g, inside, k, glass, ik, cases, id - LobbyUnit);
             else
             {
-                var s = CityUnits[id];
+                var s = ShopOf(id);
                 float door = UnitDoor(id);
                 var frame = Pt(s.Frame, 0.55f);
                 StoreFront(s, k, glass, frame, Surf.Get("brushed", "#B8925A"), -half, half, door, id, g);
@@ -232,9 +238,9 @@ namespace PocketPet
                 for (int j = 0; j < spots.Count; j++)
                 {
                     float x = spots[j];
-                    int unit = named != null && i == main && j < named.Length ? named[j] : (seed * 5 + i * 7 + j * 11) % CityPick;
+                    int unit = named != null && i == main && j < named.Length ? named[j] : fronts.Pick != null ? fronts.Pick[(seed * 5 + i * 7 + j * 11) % fronts.Pick.Length] : (seed * 5 + i * 7 + j * 11) % CityPick;
                     bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
-                    string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : CityUnits[unit].Color;
+                    string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : ShopOf(unit).Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);
                     e.Wall(fronts.FarKit, ShopWall, x, x + ShopWide, 0, 3.2f, -0.12f, unit * 9);
                     if (hall)
