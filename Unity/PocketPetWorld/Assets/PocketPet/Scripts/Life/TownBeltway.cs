@@ -28,6 +28,9 @@ namespace PocketPet
         // Exit 72 (north side) comes down onto Cargo Road; Exit 84 (east side) onto Circuit Road, which
         // runs round the back of the F1 circuit to Cargo Road and Eastgate Blvd (now carried on north).
         public const float Exit72X = 1000, CargoZ = 1290, CircuitRdX = 1600, Exit84Z = 800;
+        // Exit 80 (south side, westbound only: the cliff homes are right outside the eastbound side)
+        // comes down onto Seaside Drive, which meets the Coast Highway where I-45 ends.
+        public const float Exit80X = 1310, SeasideZ = -520;
         static readonly float[] NorthWallGaps = { CircuitRdX, 1850 };
         readonly List<Rect> beltRoadAreas = new List<Rect>();
         readonly List<Vector2> beltDots = new List<Vector2>();
@@ -49,6 +52,9 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Eastgate Boulevard", Horizontal = false, At = 1850, From = 380, To = Exit84Z, Width = 12 });
             Roads.Add(new Road { Name = "Exit 84", Horizontal = false, At = BeltSB - 10.4f, From = Exit84Z - 18, To = Exit84Z + 18, Width = 8 });
             Roads.Add(new Road { Name = "Exit 84", Horizontal = false, At = BeltNB + 10.4f, From = Exit84Z - 18, To = Exit84Z + 18, Width = 8 });
+            Roads.Add(new Road { Name = "Seaside Drive", Horizontal = true, At = SeasideZ, From = 1250, To = Exit80X, Width = 9 });
+            Roads.Add(new Road { Name = "Seaside Drive", Horizontal = false, At = Exit80X, From = -600 + DiagOff + 10.4f, To = SeasideZ, Width = 9 });
+            Roads.Add(new Road { Name = "Exit 80", Horizontal = true, At = -600 + DiagOff + 10.4f, From = Exit80X - 18, To = Exit80X + 18, Width = 8 });
             for (int i = first; i < Roads.Count; i++) { var a = Roads[i].Area; beltRoadAreas.Add(new Rect(a.x - 1, a.y - 1, a.width + 2, a.height + 2)); }
         }
 
@@ -78,7 +84,7 @@ namespace PocketPet
         /// One carriageway's half of a diamond exit: an off-ramp that peels right and comes down
         /// beside the beltway to a short street across the crossing road, and an on-ramp from that
         /// street's far end back up. cc = the carriageway's middle at the crossing, a = which way it runs.
-        void HalfDiamond(string exit, string loop, Way parent, Vector2 cc, Vector2 a, float h, float len)
+        void HalfDiamond(string exit, string loop, Way parent, Vector2 cc, Vector2 a, float h, float len, float hOn = -1)
         {
             var r = new Vector2(a.y, -a.x);
             float yaw = Mathf.Atan2(a.x, a.y) * Mathf.Rad2Deg, sh = 10.4f - 1.5f;
@@ -91,7 +97,8 @@ namespace PocketPet
             var s1 = P(12, 10.4f);
             var on = new WayPen(loop, 3.5f, 1, s1.x, s1.y, yaw).Go(len - 40).Shift(-sh, 45).Go(20).Done();
             Vector2 k3 = P(30, 10.4f), k4 = P(len - 28, 10.4f);
-            Prof(on, 0, h, (k3.x, k3.y, 0), (k4.x, k4.y, h));
+            if (hOn < 0) hOn = h;
+            Prof(on, 0, hOn, (k3.x, k3.y, 0), (k4.x, k4.y, hOn));
             Follow(on, parent, 45, true); BeltRamps.Add(AddWay(Refit(on)));
             // Out past the old wall the ground is a no-go area: open it under the low ends of both ramps.
             foreach (var w in new[] { off, on })
@@ -181,6 +188,7 @@ namespace PocketPet
             HalfDiamond("Exit 72", "I-410 Outer Loop", NB, new Vector2(Exit72X, BeltNorthZ + DiagOff), new Vector2(-1, 0), BeltH, 280);
             HalfDiamond("Exit 84", "I-410 Inner Loop", SB, new Vector2(BeltSB, Exit84Z), new Vector2(0, -1), BeltH, 215);
             HalfDiamond("Exit 84", "I-410 Outer Loop", NB, new Vector2(BeltNB, Exit84Z), new Vector2(0, 1), BeltH, 215);
+            HalfDiamond("Exit 80", "I-410 Inner Loop", SB, new Vector2(Exit80X, -600 + DiagOff), new Vector2(-1, 0), BeltH, 280, BeltH + 3);
             foreach (var w in Ways.GetRange(beltFirst, Ways.Count - beltFirst)) w.OwnPiers = true;
             beltLast = Ways.Count;
         }
@@ -344,6 +352,7 @@ namespace PocketPet
             Pins.Add((new Vector2(FreewayX + 14, Exit75N + 8), c, "I-410 Exit 75 (Palm Freeway)"));
             Pins.Add((new Vector2(Exit72X + 14, CargoZ + 8), c, "I-410 Exit 72 (Cargo Road)"));
             Pins.Add((new Vector2(BeltSB - 30, Exit84Z + 8), c, "I-410 Exit 84 (Circuit Road)"));
+            Pins.Add((new Vector2(Exit80X + 14, SeasideZ - 8), c, "I-410 Exit 80 (Seaside Dr, westbound)"));
             Pins.Add((new Vector2(BeltGapX, -140), c, "I-10 / I-410 stack"));
             Pins.Add((new Vector2(BeltGapX, I25EastZ), c, "I-25 / I-410 stack"));
             foreach (var (x, z) in new[] { (-497f, 0f), (-460f, 900f), (300f, BeltNorthZ), (1200f, BeltNorthZ), (BeltNB, 800f), (1300f, -600f), (-100f, BeltSouthZ) })
