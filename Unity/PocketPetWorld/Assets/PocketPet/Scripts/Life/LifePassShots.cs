@@ -40,11 +40,28 @@ namespace PocketPet
                 var c = new Vector2(MyCar.transform.position.x, MyCar.transform.position.z);
                 float best = 1e9f, at = s;
                 for (float k = s; k < s + 12; k += 0.5f) { float d = (LaneAt(lane, k, out _) - c).magnitude; if (d < best) { best = d; at = k; } }
-                var aim = LaneAt(lane, at + 5 + speed * 0.25f, out _) - c;
+                var aim = LaneAt(lane, at + 5 + Mathf.Abs(MyCar.Speed) * 0.8f, out _) - c;
                 float turn = Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, Mathf.Atan2(aim.x, aim.y) * Mathf.Rad2Deg);
                 Dash.ShotSteer = Mathf.Clamp(turn / 22f, -1, 1);
-                Dash.ShotGas = MyCar.Speed < speed ? 1 : 0;
+                float top = Mathf.Min(speed, BendSpeed(lane, at));
+                Dash.ShotGas = MyCar.Speed < top ? 1 : 0; Dash.ShotBrake = MyCar.Speed > top + 0.5f;
                 return at;
+            }
+            // How fast to be going now to make every bend in the next 70 m, braking for it like a person would
+            // and staying slow until the bend is behind the car. Tires hold about half as much on snow.
+            float BendSpeed(System.Collections.Generic.List<Vector2> lane, float s)
+            {
+                float best = 99;
+                for (float a = Mathf.Max(0, s - 12); a < s + 70; a += 3)
+                {
+                    var spot = LaneAt(lane, a, out var d0); LaneAt(lane, a + 10, out var d1);
+                    float bend = Vector2.Angle(d0, d1) * Mathf.Deg2Rad / 10;
+                    if (bend < 0.004f) continue;
+                    float v = Car.CornerSpeed(MyCar.Spec, 1 / bend) * 0.8f;
+                    if (Mtn.Snowy(new Vector3(spot.x, 0, spot.y))) v *= Mathf.Sqrt(MyCar.Spec.OffRoad ? 0.8f : 0.55f);
+                    best = Mathf.Min(best, Mathf.Sqrt(v * v + 2 * 4 * Mathf.Max(0, a - s - 4)));
+                }
+                return best;
             }
 
             // Tours pass1 to pass4 each take two of the eight drives, side by side; plain "pass" does them all.
@@ -87,10 +104,10 @@ namespace PocketPet
             var shots = new[] { ("1000-first-hairpin", 470f), ("1001-second-hairpin", 640f), ("1002-third-hairpin", 780f), ("1003-overlook", 1175f), ("1004-into-the-valley", 1600f) };
             if (part <= 0) foreach (var (name, at) in shots)
             {
-                Start(right, at, 0); Dash.ShotGas = 0; Dash.ShotSteer = 0;
+                Start(right, at, 0); Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false;
                 yield return snap(name, 2f);
             }
-            Dash.ShotGas = -1; MyCar.Stop(); MyCar.Spec = was; Traffic.Paused = false;
+            Dash.ShotGas = -1; Dash.ShotBrake = false; MyCar.Stop(); MyCar.Spec = was; Traffic.Paused = false;
         }
     }
 }
