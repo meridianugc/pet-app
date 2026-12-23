@@ -427,11 +427,27 @@ namespace PocketPet
             rt.sizeDelta = new Vector2(width * 100, height * 100);
             rt.localScale = Vector3.one * 0.01f;
             rt.localPosition = V(0, 0, -0.005f);
-            var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 52), Color.white, true);
-            Ui.Stretch(label.rectTransform, 10, 10, 4, 4);
-            // Long text shrinks to fit the board instead of spilling off it.
-            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
-            label.resizeTextForBestFit = true; label.resizeTextMinSize = 8; label.resizeTextMaxSize = Mathf.RoundToInt(height * 52);
+            // Every sign draws its letters at one of two sizes and scales them to its board: a size per board would fill the font's texture.
+            int px = height < 1.1f ? 40 : 88;
+            var label = Ui.Label("Name", rt, text, px, Color.white, true);
+            label.font = Ui.SignFont;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Ui.Stretch(label.rectTransform, 0, 0, 0, 0);
+            // Long text shrinks to fit the board, or breaks onto a second line where that leaves it bigger.
+            float best = 0; string shown = text;
+            void Try(string lines)
+            {
+                label.text = lines;
+                float fit = Mathf.Min(height * 52 / px, Mathf.Min((width * 100 - 20) / Mathf.Max(1, label.preferredWidth), (height * 100 - 8) / Mathf.Max(1, label.preferredHeight)));
+                if (fit > best * 1.02f) { best = fit; shown = lines; }
+            }
+            Try(text);
+            if (text.IndexOf('\n') < 0)
+                for (int i = text.IndexOf(' '); i > 0; i = text.IndexOf(' ', i + 1)) Try(text.Substring(0, i) + "\n" + text.Substring(i + 1));
+            label.text = shown;
+            best = Mathf.Max(best, 0.02f);
+            rt.sizeDelta = new Vector2(width * 100, height * 100) / best;
+            rt.localScale = Vector3.one * (0.01f * best);
         }
 
         void ParkingLot(Rect r, bool vertical)
@@ -755,6 +771,7 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return !WayStopsWalk(p);
@@ -774,7 +791,7 @@ namespace PocketPet
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
             var garage = ParkingGarage.At(p);
-            if (garage != null) return garage.Name + "  ·  " + garage.LevelName(garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y));
+            if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";

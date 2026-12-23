@@ -402,8 +402,7 @@ namespace PocketPet
             for (int tries = 0; tries < 2600 && planted < 210; tries++)
             {
                 var p = new Vector2(Mathf.Lerp(A.xMin + 2, A.xMax - 2, (float)rng.NextDouble()), Mathf.Lerp(A.yMin + 6, A.yMax - 2, (float)rng.NextDouble()));
-                if (p.y < 607 && p.x > 1076 && p.x < 1408) continue;
-                if (p.y > 636 && p.y < 668 && p.x > 1020 && p.x < 1375) continue;
+                if (p.y < 672 && p.x > 940 && p.x < 1490) continue;   // the straight, pits, stands, paddock and podium
                 var (s, off) = Circuit.Find(p); float need = off > 0 ? Circuit.At(Circuit.WallL, s) : Circuit.At(Circuit.WallR, s);
                 if (Mathf.Abs(off) < need + 6 || Mathf.Abs(off) < 30 && rng.NextDouble() < 0.5) continue;
                 Tree(V(p.x, 0, p.y), 3.2f + (float)rng.NextDouble(), 6.5f + (float)rng.NextDouble() * 3.5f); planted++;

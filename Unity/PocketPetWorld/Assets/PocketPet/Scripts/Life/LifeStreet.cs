@@ -84,7 +84,7 @@ namespace PocketPet
             if (have.Count == 0) { Toast("\"Velvet? Halo? That's way out of my league.\" Sell those in bulk (Hustles > Smuggling).", true); return; }
             int good = have[UnityEngine.Random.Range(0, have.Count)];
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 3));
-            int pay = qty * Mathf.RoundToInt(Goods[good].sell * UnityEngine.Random.Range(0.95f, 1.2f));
+            int pay = qty * Mathf.RoundToInt(StreetPrice(good, You.transform.position) * UnityEngine.Random.Range(0.95f, 1.2f));
             pitchUntil = Time.time + 30;
             Hud.OpenModal("Passer-by", new Vector2(820, 400), out var body);
             string yesLine = Lines.StreetYes();
