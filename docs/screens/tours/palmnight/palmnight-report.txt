@@ -1,36 +1,36 @@
-60-strip-night: 1 fps, 0.94 GB
-    draws 3337, triangles 2293825, blocks hidden 245 of 403
-    2800 pieces: Traffic 619/619, T:palm 543/543, T:Sidewalk 214/214, T:Curb 213/213, T:The Strip 141/7, T:Line 125/125, T:Crosswalk 113/113, T:I 104/104, T:Townsperson 87/87, T:Exit gantry 53/53, T:Harbor block 50/1, T:Block paving 50/50, T:Street life 39/0, T:Warehouse 36/4, T:Coast rocks 35/0, T:Signal 28/28,
-61-strip-sea-night: 1 fps, 0.95 GB
-    draws 4560, triangles 2907366, blocks hidden 274 of 403
-    3843 pieces: Traffic 767/767, T:City shops 606/60, T:palm 576/576, T:Curb 262/262, T:Sidewalk 262/262, T:I 139/139, T:Line 124/124, T:The Strip 104/6, T:Exit gantry 72/72, T:Crosswalk 69/69, T:River wall 56/0, T:Townsperson 53/53, T:Harbor block 50/1, T:Main Beach 43/4, T:Coast rocks 42/0, T:Street life 40/0,
-62-boardwalk-night: 1 fps, 0.95 GB
-    draws 7702, triangles 4391991, blocks hidden 236 of 403
-    7231 pieces: Traffic 1289/1289, T:palm 1119/1119, T:City towers 866/43, T:City shops 507/70, T:Sidewalk 454/454, T:Curb 451/451, T:I 248/248, T:Maple International 247/231, T:The Strip 223/8, T:Townsperson 204/204, T:Line 130/130, T:Main Beach 103/4, T:Crosswalk 93/93, T:Overpass I 88/88, Maple Police 86/86, T:Boardwalk shops 79/3,
-63-resort-night: 1 fps, 0.95 GB
-    draws 8241, triangles 4112111, blocks hidden 259 of 403
-    7369 pieces: Traffic 1555/1555, T:City towers 710/36, T:palm 654/654, T:Sidewalk 548/548, T:Curb 543/543, T:City shops 366/20, T:I 360/360, T:Maple International 244/232, T:The Flats 224/9, T:The Strip 205/7, T:Line 135/135, T:Exit gantry 118/118, Side hustles 113/110, T:Crosswalk 95/95, T:Overpass I 88/88, Maple Police 86/86,
-64-pool-night: 1 fps, 0.95 GB
-    draws 6958, triangles 3499978, blocks hidden 309 of 403
-    6069 pieces: Traffic 1170/1170, T:palm 846/846, T:City shops 813/28, T:Sidewalk 445/445, T:Curb 442/442, T:City towers 421/21, T:I 191/191, T:The Strip 186/8, T:Crosswalk 160/160, T:Line 135/135, T:Maple International 112/103, Maple Police 86/86, T:Exit gantry 79/79, T:Stall 69/69, T:Stop line 66/66, T:Overpass I 58/58,
-65-tiki-night: 1 fps, 0.95 GB
-    draws 1867, triangles 1958331, blocks hidden 246 of 403
-    1373 pieces: T:palm 345/345, T:Sunset Pier 196/191, T:City shops 119/43, T:Main Beach 104/5, T:Townsperson 92/92, T:Coast rocks 57/0, T:The Strip 47/5, T:Crosswalk 45/45, Pier bike 42/30, T:Line 32/32, T:Sidewalk 22/22, T:Curb 22/22, Palm Marina Jet Ski 20/20, T:Harbor block 19/1, T:Harbor quay and docks 17/0, T:Rock tunnel 16/0,
-66-bonfire: 1 fps, 0.95 GB
-    draws 7626, triangles 5056827, blocks hidden 234 of 403
-    6554 pieces: T:palm 819/819, Home 791/780, T:City shops 704/84, Capybaras 390/390, Traffic 351/351, T:Surf Town 240/1, T:I 212/212, T:Pine 156/156, T:Cedar Cottage 149/149, T:Sidewalk 134/134, T:Maple International 131/122, T:Curb 131/131, T:Townsperson 131/131, T:Main Beach 129/4, Side hustles 128/125, Sandline Hornet 120/120,
-67-harbor-night: 1 fps, 0.95 GB
-    draws 3854, triangles 2670052, blocks hidden 303 of 403
-    3150 pieces: Traffic 610/610, T:City shops 354/38, T:City towers 245/13, T:Curb 231/231, T:Sidewalk 231/231, T:palm 219/219, T:I 146/146, T:Townsperson 142/142, T:Line 106/106, T:Exit gantry 70/70, T:Coast rocks 58/0, T:Crosswalk 57/57, T:River wall 56/0, T:Harbor block 48/2, T:Block paving 43/43, T:The Strip 42/2,
-68-surf-night: 1 fps, 0.95 GB
-    draws 8542, triangles 5054880, blocks hidden 111 of 403
-    7670 pieces: T:palm 1467/1467, Traffic 1280/1280, T:City towers 882/44, T:Sidewalk 464/464, T:Curb 461/461, T:City shops 225/27, T:I 222/222, T:The Strip 221/7, T:Surf Town 219/3, T:Maple International 204/189, T:The Flats 182/9, T:Townsperson 172/172, T:Main Beach 159/4, T:Line 124/124, T:Crosswalk 100/100, Maple Police 86/86,
-69-above-night: 1 fps, 0.95 GB
-    draws 10147, triangles 5521604, blocks hidden 0 of 403
-    8968 pieces: Traffic 1389/1389, T:palm 1350/1350, Home 791/780, T:City towers 702/33, T:Sidewalk 446/446, T:Curb 444/444, T:I 327/327, T:The Strip 222/8, T:Townsperson 189/189, T:The Flats 182/9, T:Cedar Cottage 149/149, T:Main Beach 136/7, Side hustles 125/122, T:Surf Town 122/3, Car lift hatch 109/107, T:Maple Lane south 105/4,
-70-tunnel-night: 2 fps, 0.95 GB
-    draws 1178, triangles 542048, blocks hidden 49 of 403
-    1000 pieces: Traffic 206/206, T:I 87/87, T:Hills homes 82/3, T:Curb 72/72, T:Sidewalk 72/72, T:Coast rocks 67/2, T:City towers 63/4, T:Line 46/46, T:Exit gantry 36/36, T:Bay row 34/2, T:Pump & Go station 23/23, T:Block paving 21/21, Workplace tower 18/15, T:Rock tunnel 17/1, T:Home ground 14/0, T:Lookout 13/0,
-71-strip-dusk: 1 fps, 0.95 GB
-    draws 9368, triangles 6212746, blocks hidden 334 of 403
-    7679 pieces: T:palm 1437/1437, Home 791/780, Traffic 722/722, T:City shops 404/81, Capybaras 390/390, T:I 255/255, T:Surf Town 242/0, T:Sidewalk 230/230, T:Curb 228/228, T:Townsperson 224/224, T:Crosswalk 211/211, T:Line 178/178, T:The Strip 158/12, T:Pine 156/156, T:Cedar Cottage 149/149, Side hustles 128/125,
+60-strip-night: 1 fps, 0.97 GB
+    draws 2992, triangles 4216200, blocks hidden 245 of 403
+    2114 pieces: palm 543/543, Traffic 299/299, Street paint 261/0, The Strip 141/7, I 104/104, Townsperson 77/77, Wild 73/1, Exit gantry 53/53, Block paving 50/50, Harbor block 50/1, Street life 39/0, Warehouse 36/4, Coast rocks 35/0, Near grass 32/0, Signal 28/28, River wall 20/0,
+61-strip-sea-night: 1 fps, 0.97 GB
+    draws 4153, triangles 5094581, blocks hidden 274 of 403
+    3037 pieces: City shops 606/60, palm 576/576, Traffic 272/272, Street paint 265/0, I 139/139, The Strip 104/6, Wild 88/0, Townsperson 84/84, Exit gantry 72/72, River wall 56/0, Harbor block 50/1, Hill trees 47/0, Main Beach 43/4, Coast rocks 42/0, Street life 40/0, Overpass I 40/40,
+62-boardwalk-night: 1 fps, 0.98 GB
+    draws 5885, triangles 6638985, blocks hidden 236 of 403
+    5212 pieces: palm 1119/1119, City towers 866/43, City shops 507/70, Street paint 338/0, I 248/248, Maple International 247/231, The Strip 223/8, Townsperson 190/190, Traffic 145/145, Main Beach 103/4, Overpass I 88/88, Wild 80/0, Boardwalk shops 79/3, Exit gantry 68/68, Street life 54/0, Billboard 48/48,
+63-resort-night: 1 fps, 0.98 GB
+    draws 6407, triangles 7452774, blocks hidden 259 of 403
+    5097 pieces: City towers 710/36, palm 654/654, Street paint 449/0, City shops 366/20, I 360/360, Traffic 292/292, Maple International 244/232, The Flats 224/9, The Strip 205/7, Wild 129/0, Exit gantry 118/118, Overpass I 88/88, Coast rocks 62/0, Billboard 57/57, Townsperson 52/52, Harbor block 45/1,
+64-pool-night: 1 fps, 0.98 GB
+    draws 4975, triangles 5545913, blocks hidden 309 of 403
+    4195 pieces: palm 846/846, City shops 813/28, City towers 421/21, Street paint 349/0, Traffic 252/252, I 191/191, The Strip 186/8, Maple International 112/103, Exit gantry 79/79, Wild 79/0, Overpass I 58/58, Townsperson 53/53, Billboard 48/48, In line 44/44, River wall 40/0, Warehouse 36/4,
+65-tiki-night: 1 fps, 0.98 GB
+    draws 1707, triangles 2147455, blocks hidden 246 of 403
+    1270 pieces: palm 345/345, Sunset Pier 196/191, City shops 119/43, Main Beach 104/5, Townsperson 77/77, Coast rocks 57/0, The Strip 47/5, Near grass 39/0, Street paint 36/0, Harbor quay and docks 25/0, Pier bike 24/18, Wild 23/0, Harbor block 19/1, Rock tunnel 16/0, Street life 14/0, Waves 12/0,
+66-bonfire: 1 fps, 0.98 GB
+    draws 5247, triangles 4826453, blocks hidden 234 of 403
+    4331 pieces: palm 819/819, City shops 704/84, Surf Town 240/1, I 212/212, Street paint 176/0, Wild 134/0, Maple International 131/122, Townsperson 131/131, Main Beach 129/4, Cedar Cottage 116/63, Cliffside far 115/115, Pine 99/0, Maple Lane north 87/3, Downtown towers 85/4, People 82/82, Maple Lane south 64/3,
+67-harbor-night: 1 fps, 0.98 GB
+    draws 3566, triangles 4684913, blocks hidden 303 of 403
+    2652 pieces: City shops 398/52, Traffic 330/330, Street paint 256/0, City towers 245/13, palm 219/219, I 146/146, Wild 107/0, Townsperson 83/83, Exit gantry 70/70, Coast rocks 58/0, River wall 56/0, Harbor block 48/2, Block paving 43/43, The Strip 42/2, Hill trees 41/0, Cliff Ridge 37/8,
+68-surf-night: 1 fps, 0.98 GB
+    draws 6322, triangles 6528931, blocks hidden 111 of 403
+    5563 pieces: palm 1467/1467, City towers 882/44, Street paint 353/0, City shops 225/27, I 222/222, The Strip 221/7, Surf Town 219/3, Maple International 204/189, The Flats 182/9, Main Beach 159/4, Traffic 137/137, Townsperson 136/136, Boardwalk shops 71/2, Overpass I 66/66, Exit gantry 60/60, Street life 53/0,
+69-above-night: 1 fps, 0.98 GB
+    draws 6933, triangles 6708798, blocks hidden 0 of 403
+    5934 pieces: palm 1350/1350, City towers 702/33, Street paint 377/0, I 327/327, The Strip 222/8, The Flats 182/9, Wild 143/0, Traffic 142/142, Main Beach 136/7, Townsperson 131/131, Surf Town 122/3, Cedar Cottage 116/63, Maple Lane south 105/4, City shops 90/24, Maple Lane north 87/3, Downtown towers 85/4,
+70-tunnel-night: 1 fps, 0.98 GB
+    draws 1119, triangles 1260084, blocks hidden 48 of 403
+    973 pieces: Wild 161/5, Street paint 102/0, I 87/87, Hills homes 82/3, Coast rocks 67/2, Traffic 63/63, City towers 63/4, Near grass 38/0, Exit gantry 36/36, Bay row 34/2, Pump & Go station 23/23, Block paving 21/21, Workplace tower 18/15, Rock tunnel 17/1, Home ground 14/0, Lookout 13/0,
+71-strip-dusk: 1 fps, 0.98 GB
+    draws 6915, triangles 7053585, blocks hidden 334 of 403
+    4835 pieces: palm 1437/1437, City shops 404/81, I 255/255, Surf Town 242/0, Street paint 227/0, Townsperson 217/217, Traffic 179/179, The Strip 158/12, Wild 129/3, Cedar Cottage 116/63, Cliffside far 112/112, Pine 99/0, People 82/82, Boardwalk shops 71/2, Exit gantry 67/67, Billboard 57/57,
