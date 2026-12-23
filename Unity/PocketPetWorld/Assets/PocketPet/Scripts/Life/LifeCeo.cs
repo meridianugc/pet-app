@@ -496,6 +496,7 @@ namespace PocketPet
             Rig.Bounds = room.Bounds;
             Rig.Focus = room.Center; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 20;
             Rig.Snap();
+            Rig.EnterRoom(50);
             Sfx("ui_open_002", 0.5f);
             var b = E.Get(id);
             if (b != null) b.visit = Save.day;

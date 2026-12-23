@@ -210,6 +210,7 @@ namespace PocketPet
             Rig.Bounds = job != null ? job.Bounds : Office.Bounds;
             Rig.Focus = job != null ? job.Center : Office.Center; Rig.Yaw = 0; Rig.Pitch = 50; Rig.Distance = job != null ? 17 : 21;
             Rig.Snap();
+            Rig.EnterRoom(60);
             Sfx("ui_open_002", 0.5f);
             if (Save.taskDay != Save.day) NewTasks();
             if (Save.lastWorkedDay != Save.day)
