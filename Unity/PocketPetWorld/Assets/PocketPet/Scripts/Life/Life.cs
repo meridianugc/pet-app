@@ -271,7 +271,7 @@ namespace PocketPet
             bool room = Inside || Home.IsInside(Rig.Focus);
             Sky.CityGlow = Mathf.MoveTowards(Sky.CityGlow, Rig.Focus.x < Mtn.East || Rig.Focus.z < -5000 ? 0.15f : 1, Time.unscaledDeltaTime * 0.3f);
             Sky.Tick(hour, Save.day, Lighting.Sun, room);
-            int tier = Perf != null ? Perf.Tier : 0;
+            int tier = Perf != null && !Shooting ? Perf.Tier : 0;
             Lighting.SetReach(room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
             Reach.Apply(Rig.Cam, tier);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
@@ -743,6 +743,8 @@ namespace PocketPet
             IEnumerator Snap(string name, float wait = 2.5f)
             {
                 yield return new WaitForSecondsRealtime(wait);
+                // The Linux screenshot build draws without a graphics chip: give slow frames time to finish the scene.
+                if (Application.platform == RuntimePlatform.LinuxPlayer) for (int i = 0; i < 14; i++) yield return null;
                 ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + ".png" : Path.Combine(folder, name + ".png"));
                 yield return new WaitForSecondsRealtime(0.7f);
             }
