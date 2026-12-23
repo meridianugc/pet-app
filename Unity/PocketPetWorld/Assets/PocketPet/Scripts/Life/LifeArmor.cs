@@ -263,7 +263,7 @@ namespace PocketPet
             ShowPlayer(false);
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = myTank.Root;
-            Rig.Yaw = yaw; Rig.Pitch = 13; Rig.Distance = 14;
+            Rig.Yaw = yaw; Rig.Pitch = 26; Rig.Distance = 13;   // high enough to see over the town walls
             Rig.Snap();
             cannonReadyAt = Time.time + 1;
             BuildTankUi();

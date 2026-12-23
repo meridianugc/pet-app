@@ -136,7 +136,7 @@ namespace PocketPet
                 yield return snap("jets-20-sam-site", 1f);
                 jetCamHold = false;
                 var dir = Flat(sam.Pos - RangeCenter).normalized;
-                j.Root.position = sam.Pos - dir * 1500 + Vector3.up * 600; j.Yaw = Quaternion.LookRotation(dir).eulerAngles.y; j.Pitch = 15; j.Speed = 150;
+                j.Root.position = sam.Pos - dir * 1500 + Vector3.up * 600; j.Yaw = Quaternion.LookRotation(dir).eulerAngles.y; j.Pitch = 0; j.Speed = 150;
                 jetCam = j.Pos - j.Fwd * 24;
                 for (int i = 0; i < 8; i++) yield return new WaitForSeconds(0.2f);
                 Note("ground lock: on " + (lockOn != null) + " ground " + lockGround + " for " + lockFor);
@@ -160,7 +160,7 @@ namespace PocketPet
             jetCamHold = false;
 
             // Into the ground: eject and wake up at camp.
-            j.Root.position = RangeCenter + new Vector3(0, 30, 0); j.Pitch = 60; j.Speed = 200;
+            if (myJet != null) myJet.Root.position = RangeCenter + new Vector3(0, 30, 0); j.Pitch = 60; j.Speed = 200;
             yield return new WaitForSeconds(3.5f);
             Note("crash: deployed " + Deployed + ", in jet " + InJet + ", hp " + Save.hp);
             yield return snap("jets-25-ejected", 1f);
