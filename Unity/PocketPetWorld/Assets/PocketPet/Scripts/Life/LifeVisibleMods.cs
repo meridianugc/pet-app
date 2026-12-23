@@ -56,7 +56,7 @@ namespace PocketPet
             var chrome = Shapes.Mat(Shapes.Hex("#E8EBF0"), 0.97f);
             var hot = Shapes.Mat(Shapes.Hex("#5A4638"), 0.45f);
             var black = Shapes.Mat(Shapes.Hex("#0B0B0E"), 0.25f);
-            var carbon = Shapes.Mat(Shapes.Hex("#17181D"), 0.9f);
+            var carbon = CarbonWeave(true);
             var blue = Shapes.Mat(Shapes.Hex("#2B5BD7"), 0.8f);
             var red = Shapes.Mat(Shapes.Hex("#C41E1A"), 0.7f);
             var ti = Shapes.Mat(Shapes.Hex("#5B5C8C"), 0.92f);
