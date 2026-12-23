@@ -263,6 +263,7 @@ namespace PocketPet
                 yield break;
             }
             Save.dealStock[g] += bags;
+            AddQuality(g, bags, 1 + 4 * total);   // your own cook: 1 to 5 stars
             if (ranger)
             {
                 Save.heat = Mathf.Min(100, Save.heat + 10);

@@ -223,6 +223,7 @@ namespace PocketPet
         {
             if (!InCar) return;
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
+            if (ValetAtDepartures()) return;
             if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
             InCar = false;
             MyCar.Player = false;
@@ -246,6 +247,8 @@ namespace PocketPet
             else if ((raidStage == 3 || raidStage == 4) && (raidAt - t.position).magnitude < 60) UnloadCrew();
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
+            // In a garage: look past the car, not over its roof.
+            if (ParkingGarage.At(t.position) != null) Rig.Yaw += Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28;
             Rig.Focus = door;
             Rig.FollowTarget = You.transform;
             Rig.Snap();
