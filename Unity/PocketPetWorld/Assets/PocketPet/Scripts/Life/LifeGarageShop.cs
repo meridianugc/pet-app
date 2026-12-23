@@ -33,12 +33,12 @@ namespace PocketPet
         int shopGroup, shopSlot;
         OwnedCar shopKept;                  // the look you own, so a preview can be undone
         readonly List<Renderer> bayWalls = new List<Renderer>();
-        static readonly string[] ShopGroupNames = { "Paint & lights", "Wheels & brakes", "Body kit", "Performance" };
-        static readonly string[] ShopGroupArt = { "paint", "w_bbs", "k_spoiler2", "turbo" };
+        static readonly string[] ShopGroupNames = { "Paint & lights", "Wheels & brakes", "Body kit", "Performance", "Stance & cabin" };
+        static readonly string[] ShopGroupArt = { "paint", "w_bbs", "k_spoiler2", "turbo", "seat" };
         static readonly string[] PerfArt = { "turbo", "supercharger", "cam", "intake", "exhaust", "internals", "ecu", "transmission", "suspension", "tires", "brakes", "lightweight" };
         static readonly string[] KitArt = { "k_front", "k_skirts", "k_fenders", "k_hood", "k_spoiler", "k_exhaust", "k_rear", "k_lights", "k_stripes", "k_roof" };
         static readonly ShopView[] KitView = { ShopView.Front, ShopView.Side, ShopView.Side, ShopView.Top, ShopView.Rear, ShopView.Rear, ShopView.Rear, ShopView.Front, ShopView.Top, ShopView.Top };
-        static readonly string[] WheelArt = { "w_factory", "w_bbs", "w_te37", "w_hre", "w_vossen", "w_work", "w_enkei", "w_forgeline", "w_rays" };
+        static readonly string[] WheelArt = { "w_factory", "w_bbs", "w_te37", "w_hre", "w_vossen", "w_work", "w_enkei", "w_forgeline", "w_rays", "w_ce28", "w_torq", "w_turbine", "w_wire", "w_centerlock", "w_phonedial", "w_blade" };
 
         bool ShopOpen => shopRoot != null;
         static string Cash(int v) => "$" + v.ToString("N0");
@@ -67,7 +67,7 @@ namespace PocketPet
             Hud.RoundButton(shopRoot, "close", Hud.Glass, Color.white, 84, () => Hud.CloseModal(), out var close);
             Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -36), new Vector2(84, 84));
 
-            // The four groups, down the left side, as pictures.
+            // The groups, down the left side, as pictures.
             shopGroupBtns.Clear();
             for (int g = 0; g < ShopGroupNames.Length; g++)
             {
@@ -122,6 +122,7 @@ namespace PocketPet
         void ShopPickSlot(int s)
         {
             ShopUndoPreview();
+            if (!InCar) MyCar.SetLights(false);
             shopSlot = s;
             int i = 0;
             foreach (Transform c in shopChips)
@@ -146,6 +147,15 @@ namespace PocketPet
             if (shopGroups == null || CurSlot.Preview == null) return;
             ShopUndoPreview();
             if (i != CurSlot.Current()) { CurSlot.Preview(i); ShopApplyLook(); }
+            ShopRev();
+        }
+
+        /// Swipe to a cam, exhaust, turbo, blower or intake and the car revs with it on, then settles into its idle.
+        void ShopRev()
+        {
+            string n = CurSlot.Name;
+            if (MyCar == null || Shooting || (n != "Turbo" && n != "Supercharger" && n != "Camshaft" && n != "Cold air intake" && n != "Exhaust")) return;
+            MyCar.RevUp(n == "Camshaft" ? 5f : 3.2f);
         }
 
         /// Runs f against what you OWN, not what's being previewed on the car.
@@ -166,6 +176,7 @@ namespace PocketPet
             MyCar.Spec = MySpec();
             ApplyEngineMods(MyCar);
             ShopApplyLook();
+            ShopRev();
             Burst(MyCar.transform.position + Vector3.up * 1.4f, Hud.Gold);
             ShopRefresh(i);
         }
@@ -175,7 +186,7 @@ namespace PocketPet
             if (shopKept == null || MyCar == null) return;
             var now = PackCurrent();
             bool same = now.paint == shopKept.paint && now.glow == shopKept.glow && now.rim == shopKept.rim && now.caliper == shopKept.caliper
-                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit) && SameInts(now.parts, shopKept.parts) && now.nitrous == shopKept.nitrous;
+                && now.tint == shopKept.tint && now.kitFinish == shopKept.kitFinish && SameInts(now.kit, shopKept.kit) && SameInts(now.parts, shopKept.parts) && now.nitrous == shopKept.nitrous && now.look.Key == shopKept.look.Key;
             if (same) return;
             Unpack(shopKept);
             ShopApplyLook();
@@ -360,7 +371,8 @@ namespace PocketPet
             foreach (int p in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 }) perf.Add(PerfSlot(p, ShopView.Engine));
             perf.Add(TuneSlot());
             perf.Add(NitrousSlot());
-            return new[] { look, wheels, kit, perf };
+            AddPaintSlots(look); AddWheelSlots(wheels);
+            return new[] { look, wheels, kit, perf, StanceSlots() };
         }
 
         static PartCarousel.Card Card(string title, string sub, Sprite art, Color? swatch, bool installed, string price, bool tintArt = false)
@@ -430,7 +442,7 @@ namespace PocketPet
                     return l;
                 },
                 Button = i => SwapBtn(i, Save.kit[k], Shop(p.cost[i]), Shop(p.cost[Save.kit[k]])),
-                Press = i => { SwapPay(Shop(p.cost[i]), Shop(p.cost[Save.kit[k]]), p.name); Save.kit[k] = i; Sfx("impactTin_medium_001", 0.5f); },
+                Press = i => { SwapPay(Shop(p.cost[i]), Shop(p.cost[Save.kit[k]]), p.name); Save.kit[k] = i; Sfx("shop_wrench", 0.5f); },
                 Preview = i => Save.kit[k] = i,
             };
         }
@@ -481,7 +493,7 @@ namespace PocketPet
                     else Earn(StepCost(i, cur) / 2, "for the " + PerfProduct(p, cur));
                     Save.carParts[p] = i;
                     var after = MySpec();
-                    Sfx(i > cur ? "jingle_skill" : "impactTin_medium_001", 0.55f);
+                    Sfx("shop_wrench", 0.55f);
                     Toast((i == 0 ? "Back to stock " + part.name.ToLower() : PerfProduct(p, i) + " installed") + ". " + Horsepower(before) + " → " + Horsepower(after) + " hp, " + Sixty(after) + ".");
                 },
             };
@@ -520,7 +532,7 @@ namespace PocketPet
                     if (i > cur) PayBusiness(StepCost(cur, i), "Engine");
                     else Earn(StepCost(i, cur) / 2, "for the old tune");
                     Save.carStage = i;
-                    Sfx("jingle_skill", 0.55f);
+                    Sfx("shop_wrench", 0.55f);
                 },
             };
         }
@@ -563,7 +575,7 @@ namespace PocketPet
                     else Earn(StepCost(i, cur) / 2, "for the nitrous");
                     Save.nitrous = i;
                     MyCar.NitroLeft = i == 2 ? 7f : i == 1 ? 4f : 0;
-                    Sfx("jingle_skill", 0.55f);
+                    Sfx("shop_wrench", 0.55f);
                 },
             };
         }

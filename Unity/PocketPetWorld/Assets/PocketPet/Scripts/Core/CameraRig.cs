@@ -260,7 +260,7 @@ namespace PocketPet
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || p.z < -5000) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
@@ -300,7 +300,7 @@ namespace PocketPet
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => ThirdPerson && Mode == View.Overview && Outdoors && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (ThirdPerson || ParkingGarage.OnFoot) && Mode == View.Overview && Outdoors && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         public float ShoulderDistance = 3.1f, ShoulderPitch = 8f;
         const float ShoulderMin = 1.7f, ShoulderMax = 5.2f;
         float lookedAt = -10;
@@ -373,6 +373,7 @@ namespace PocketPet
                 float deck = Town.I.DeckAbove(position.x, position.z, me.position.y + 2.2f, 1.5f);
                 if (deck < 9999 && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
             }
+            if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
             Cam.nearClipPlane = 0.08f;
             if (Cam.fieldOfView != 55) Cam.fieldOfView = snap ? 55 : Mathf.MoveTowards(Cam.fieldOfView, 55, dt * 40);
             shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * 16));
@@ -384,6 +385,7 @@ namespace PocketPet
 
         float chaseYaw, chaseDist = 8;
         Vector3 lookSmooth;
+        public float ChaseSlip;      // degrees sideways: in a slide the camera looks where the car is going, not where it points
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
@@ -393,9 +395,9 @@ namespace PocketPet
             // Swing back behind the car whenever you're not dragging to look. (On a phone, holding the gas
             // pedal reads as a held mouse button, which used to stop the camera from ever coming back.)
             if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
-            float heading = Walker.eulerAngles.y;
+            float heading = Walker.eulerAngles.y - ChaseSlip * 0.75f;
             float sp = Mathf.Abs(ChaseSpeed);
-            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * 2.6f);
+            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * (ChaseSlip != 0 ? 4.5f : 2.6f));
             chaseDist = snap ? 6f : Mathf.Lerp(chaseDist, 5.8f + sp * 0.09f, dt * 2);
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
@@ -409,6 +411,7 @@ namespace PocketPet
                 float deck = Town.I.DeckAbove(position.x, position.z, Walker.position.y + 2.5f, 1.5f);
                 if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(Walker.position.y + 1.3f, deck - 1.7f);
             }
+            position = ParkingGarage.CameraFit(Walker.position, position);
             float reach = 5.5f + sp * 0.4f;
             var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
             // Drag down to look up (at the overpasses and towers) while you drive.
@@ -425,6 +428,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
+            cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);
             float len = (b - a).magnitude;
