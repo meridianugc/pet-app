@@ -275,7 +275,7 @@ namespace PocketPet
         {
             if (Held(dialRect)) { if (perfHold >= 0) perfHold += Time.unscaledDeltaTime; if (perfHold > 2) { perfHold = -1; perfText.gameObject.SetActive(!perfText.gameObject.activeSelf); } }
             else perfHold = 0;
-            if (perfText.gameObject.activeSelf) { var t = PerfLog.Summary; if (perfText.text != t) perfText.text = t; }
+            if (perfText.gameObject.activeSelf) { var t = DriveLog.Summary; if (perfText.text != t) perfText.text = t; }
         }
 
         RectTransform northLabel;
@@ -420,7 +420,7 @@ namespace PocketPet
             fuelFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp(car.Fuel / 100f, 0.06f, 1), 1);
             fuelFill.color = car.Fuel < 15 ? Hud.Coral : Hud.Gold;
             CullMap(new Vector2(mapAt.x, mapAt.z));
-            PerfLog.Place = place;
+            DriveLog.Place = place;
             mapContent.anchoredPosition = -new Vector2(mapAt.x, mapAt.z) * MapScale;
             mapRotor.localRotation = Quaternion.Euler(0, 0, heading);
             var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 84;
