@@ -106,6 +106,9 @@ jobs:
             sleep 5
             kill -0 $! 2>/dev/null || { echo "The game closed by itself"; break; }
             [ $((i % 24)) = 0 ] && ls "$DATA/shots" 2>/dev/null | tail -1
+            NEWEST=$(ls -t "$DATA/shots" 2>/dev/null | head -1)
+            if [ "$NEWEST" != "$LAST" ]; then LAST="$NEWEST"; SINCE=$i; fi
+            if [ $((i - ${SINCE:-0})) -gt 144 ]; then echo "No new picture for 12 minutes after $LAST: the tour is stuck"; tail -60 "$RUNNER_TEMP/game.log"; break; fi
           done
           mkdir -p "$RUNNER_TEMP/shots"
           cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
