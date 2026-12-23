@@ -17,7 +17,6 @@ namespace PocketPet
             var walnut = Look.Wood("#5C4030", 1);
             var orange = Shapes.Mat(Shapes.Hex("#C2622D"), 0.45f);
             var steel = Shapes.Mat(Shapes.Hex("#8E959F"), 0.8f);
-            var peg = Shapes.Mat(Shapes.Hex("#3E3229"), 0.2f);
 
             // A solid back wall over the window band, then gun walls: pistols, SMGs, shotguns, rifles.
             Shapes.Box(root, P(W / 2, 1.85f, 12.0f), V(W, 1.9f, 0.04f), Look.Paint("#D8CBB4"), "Back panel");
@@ -26,7 +25,7 @@ namespace PocketPet
             {
                 float x = 2.3f + i * 2.4f;
                 var wall = Group(labels[i] + " wall", V(x, 0, 11.6f));
-                Shapes.RoundedBox(wall.transform, V(0, 1.6f, 0.25f), V(2.2f, 1.3f, 0.06f), peg, "Pegboard", false, 0.02f);
+                Shapes.RoundedBox(wall.transform, V(0, 1.6f, 0.215f), V(2.2f, 1.3f, 0.04f), Look.Paint("#D9CDB6"), "Pegboard", false, 0.02f);
                 Shapes.RoundedBox(wall.transform, V(0, 1.6f, 0.22f), V(2.3f, 1.4f, 0.04f), walnut, "Frame", false, 0.02f);
                 Shapes.RoundedBox(wall.transform, V(0, 0.45f, 0), V(2.2f, 0.9f, 0.7f), walnut, "Cabinet", false, 0.03f);
                 Shapes.RoundedBox(wall.transform, V(0, 0.92f, 0), V(2.24f, 0.05f, 0.74f), orange, "Top", false, 0.02f);
