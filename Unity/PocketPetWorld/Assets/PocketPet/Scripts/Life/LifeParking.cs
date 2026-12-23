@@ -97,7 +97,7 @@ namespace PocketPet
             if (g == null) return false;
             int bay = g.BayAt(p);
             if (!g.Valid(bay) || BayTaken(g, bay)) return false;
-            text = "Park here  ·  " + g.BayName(bay);
+            text = "Park in bay " + (bay % ParkingGarage.PerLevel + 1);
             act = () => StartCoroutine(TuckIn(g, bay));
             return true;
         }

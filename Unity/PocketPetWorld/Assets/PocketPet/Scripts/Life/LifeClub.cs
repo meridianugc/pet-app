@@ -381,7 +381,7 @@ namespace PocketPet
             {
                 if (GoodLocked(g) || BulkOnly(g)) continue;
                 int good = g;
-                int price = Mathf.RoundToInt(Goods[g].sell * mult);
+                int price = Mathf.RoundToInt(StreetPrice(g, You.transform.position) * mult);
                 var card = Hud.Card("Good", body, new Color(1, 1, 1, 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2((row % 2) * 540, -44 - (row / 2) * 104), new Vector2(520, 94));
                 var n = Ui.Label("Name", card.transform, Goods[g].name + "  ·  " + Save.dealStock[g] + " on you", 23, Color.white, true, TextAnchor.UpperLeft);
