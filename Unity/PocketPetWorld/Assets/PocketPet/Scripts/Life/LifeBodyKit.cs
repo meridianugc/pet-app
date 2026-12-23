@@ -167,7 +167,7 @@ namespace PocketPet
             Vector3 Away(float a) => new Vector3(sx, 0, 0) + Up(a) * 0.8f;
             Strip(new Func<float, Vector3>[]
             {
-                a => Point(a, r + band, side - 0.14f), a => Point(a, r + band * 0.97f, side - 0.01f), a => Point(a, r + band * 0.7f, Mathf.Lerp(side, Out(a), 0.35f)),
+                a => Point(a, r + band - 0.07f, side - 0.09f), a => Point(a, r + band * 0.97f, side - 0.012f), a => Point(a, r + band * 0.7f, Mathf.Lerp(side, Out(a), 0.35f)),
                 a => Point(a, r + band * 0.38f, Mathf.Lerp(side, Out(a), 0.78f)), a => Point(a, r + 0.022f, Out(a)),
             }, Away);
             Strip(new Func<float, Vector3>[] { a => Point(a, r + 0.022f, Out(a)), a => Point(a, r, Out(a) - 0.004f) }, a => new Vector3(sx, 0, 0));
