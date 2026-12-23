@@ -133,7 +133,9 @@ namespace PocketPet
                         var aim = w.At(Mathf.Min(s + 9 + Mathf.Abs(MyCar.Speed) * 0.45f, w.Len));
                         Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim);
                         float top = Mathf.Abs(Dash.ShotSteer) > 0.6f ? 9 : last && to - s < 40 ? 7 : 22;
-                        Dash.ShotGas = MyCar.Speed < top ? 1 : 0;
+                        top = Mathf.Min(top, BendSpeed(w, s));
+                        if (!last) { var n0 = ways[i + 1].At(0); float gap = w.Near(n0.x, n0.z) - s; if (gap > -20 && gap < 70) top = Mathf.Min(top, BendSpeed(ways[i + 1], -gap)); }
+                        Dash.ShotGas = MyCar.Speed < top ? 1 : 0; Dash.ShotBrake = MyCar.Speed > top + 1.5f;
                         var on = w.At(s); float off = new Vector2(on.x - p.x, on.z - p.z).magnitude;
                         if (off > worst) worst = off;
                         lowGap = Mathf.Max(lowGap, Mathf.Abs(on.y - p.y));
@@ -149,13 +151,26 @@ namespace PocketPet
                         yield return null;
                     }
                 }
-                Dash.ShotGas = 0; Dash.ShotSteer = 0;
+                Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false;
                 float w8 = 0;
                 while (Mathf.Abs(MyCar.Speed) > 0.3f && w8 < 6) { w8 += Time.deltaTime; yield return null; }
                 Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0;
                 MyCar.Stop();
                 MyCar.Bumped -= Bump;
                 Note("  done " + !stuckOut + " in " + clock.ToString("0") + " s, bumps " + bumps + ", furthest from the middle " + worst.ToString("0.0") + ", height gap " + lowGap.ToString("0.0") + ", at " + MyCar.transform.position);
+            }
+            // How fast to be going now to make every bend in the next 70 m, braking gently for it like a person would.
+            float BendSpeed(Way w, float s)
+            {
+                float best = 99;
+                for (float a = Mathf.Max(s, 0); a < Mathf.Min(s + 70, w.Len - 6); a += 3)
+                {
+                    float bend = Vector3.Angle(w.Dir(a), w.Dir(a + 6)) * Mathf.Deg2Rad / 6;
+                    if (bend < 0.004f) continue;
+                    float v = Car.CornerSpeed(MyCar.Spec, 1 / bend) * 0.8f;
+                    best = Mathf.Min(best, Mathf.Sqrt(v * v + 2 * 6 * (a - s)));
+                }
+                return best;
             }
             bool Joined(Way n, Vector3 p, Vector3 dir)
             {
