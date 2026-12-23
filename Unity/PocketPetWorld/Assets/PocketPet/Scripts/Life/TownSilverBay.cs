@@ -124,6 +124,7 @@ namespace PocketPet
 
         void SilverBay()
         {
+            MoreUnits[3] = BayUnits;
             var lawn = Look.Lawn(0.35f);
             Look.Ground(root, Rect.MinMaxRect(RiverE, CoastZ - 6, World.xMax, World.yMax), -0.012f, lawn, "Bay lawn");
             River();
@@ -176,7 +177,7 @@ namespace PocketPet
             Look.Ground(root, inner, 0.02f, paving, "Block paving");
 
             var site = System.Array.Find(BaySites, s => s.Col == col && s.Row == row);
-            if (site != null) { BizBlock(site, inner, near.transform, far.transform, row == 0); far.SetActive(false); return; }
+            if (site != null) { if (!BayPlace(site, inner, row == 0, k)) BizBlock(site, inner, near.transform, far.transform, row == 0); far.SetActive(false); return; }
             switch (kind)
             {
                 case "fin": FinBlock(inner, k, near.transform); break;
@@ -238,7 +239,7 @@ namespace PocketPet
         /// A wall-to-wall row of old brick shops with flats upstairs, facing the street.
         void BrickRow(Transform near, Transform far, Rect inner, bool north, int k)
         {
-            var kit = new Kit { Chart = true }; var fronts = OpenFronts(inner);
+            var kit = new Kit { Chart = true }; var fronts = OpenBay(inner);
             RowOn(kit, fronts, inner, north, k + 17);
             CloseFronts(fronts, kit, "Bay row " + k);
         }
