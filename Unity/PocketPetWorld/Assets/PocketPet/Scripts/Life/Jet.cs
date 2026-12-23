@@ -10,6 +10,9 @@ namespace PocketPet
     /// The nose points +Z; the root sits on the ground under the main wheels.
     public class Jet : MonoBehaviour
     {
+        /// Its shapes are its own: let go of them with it, or every arrival leaves a plane's worth behind.
+        void OnDestroy() { foreach (var f in GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); }
+
         public class Livery
         {
             public string Name, Body = "#F4F5F7", Belly = "#D9DDE3", Tail, Stripe, Engine = "#E8EAEE", Text = "#1C2A44";
