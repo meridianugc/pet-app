@@ -603,7 +603,7 @@ namespace PocketPet
                 if (v.Count == 0) return;
                 var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.SetVertices(v); mesh.SetTriangles(t, 0);
-                mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                mesh.RecalculateNormals(); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
                 var go = new GameObject(name);
                 go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -660,7 +660,7 @@ namespace PocketPet
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            mesh.RecalculateTangents();
+            mesh.RecalculateTangents(); mesh.UploadMeshData(true);   // only the graphics copy is kept
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

@@ -158,7 +158,7 @@ namespace PocketPet
             foreach (var (x, y, z, yaw, n) in new[] { (44.5f, 0f, 9.5f, 200f, 1), (45.6f, 0f, 8.6f, 290f, 4), (46.0f, 0f, 9.9f, 240f, 6), (30.5f, 0f, 47f, 150f, 3), (31.4f, 0f, 46.1f, 330f, 5), (22.6f, UpY, 8f, 0f, 2), (21.9f, UpY, 8.9f, 120f, 7), (12.6f, 0f, 88f, 0f, 8), (26f, 0f, 87.5f, 20f, 9), (63.5f, 0f, 78f, 200f, 10) }) Motion.Stay(P(x, y, z), yaw, folk[n % folk.Length], n);
 
             yield return null;
-            k.Build(root, "Great hall");
+            k.Build(root, "Great hall", true, true);
             foreach (var p in new[] { V(38, 10, 14), V(38, 10, 36), V(38, 9, 58), V(38, 8, 80), V(10, 4.8f, 16), V(10, 4.8f, 42), V(66, 4.8f, 16), V(66, 4.8f, 42), V(10, 11, 28), V(66, 11, 28), V(14, 6, 80), V(62, 6, 80) })
             {
                 var l = new GameObject("Light").AddComponent<Light>();
