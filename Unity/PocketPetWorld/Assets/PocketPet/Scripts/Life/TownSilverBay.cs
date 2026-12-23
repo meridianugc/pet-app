@@ -198,37 +198,31 @@ namespace PocketPet
 
         // ---------- District blocks ----------
 
-        /// Glass towers on a stone podium. Facade towers are one cheap mesh, so they stay up
-        /// from anywhere in the city: that's the skyline you see from the bridge.
+        /// The financial district: the tallest towers in the state, shops and lobbies at their feet.
         void FinBlock(Rect inner, int k, Transform near)
         {
-            var boxes = new List<(Vector3, Vector3)>();
-            int n = 2 + k % 2;
-            float w = inner.width, d = inner.height;
-            var stone = Shapes.Mat(Shapes.Hex("#CFC8BB"), 0.25f);
-            var lobbyGlass = Shapes.Mat(Shapes.Hex("#2E3B4E"), 0.92f);
-            for (int i = 0; i < n; i++)
-            {
-                float tw = n == 2 ? w * 0.42f : w * 0.3f, td = d * (i % 2 == 0 ? 0.55f : 0.46f);
-                float cx = inner.xMin + w * (n == 2 ? 0.26f + i * 0.48f : 0.18f + i * 0.32f), cz = inner.center.y + (i % 2 == 0 ? d * 0.12f : -d * 0.1f);
-                float h = 64 + ((k * 37 + i * 53) % 9) * 13;      // 64 to 168 m, like a real downtown
-                tw = Mathf.Round(tw / Facade.Bay) * Facade.Bay; td = Mathf.Round(td / Facade.Bay) * Facade.Bay;
-                boxes.Add((V(cx, 6 + h / 2, cz), V(tw, h, td)));
-                if (h > 120) boxes.Add((V(cx, 6 + h + 8, cz), V(tw * 0.6f, 16, td * 0.6f)));   // a setback crown
-                // Podium with a glass lobby on the street.
-                Shapes.Box(root, V(cx, 3, cz), V(tw + 3, 6, td + 3), stone, "Podium");
-                Shapes.Box(near, V(cx, 2.4f, cz - (td + 3) / 2 - 0.05f), V(tw * 0.7f, 3.8f, 0.1f), lobbyGlass, "Lobby glass");
-                var foot = new Rect(cx - (tw + 3) / 2, cz - (td + 3) / 2, tw + 3, td + 3);
-                Solid(foot, 6 + h, MapBlock);
-                if ((k + i) % 2 == 0)
+            int kind = k % 3 == 0 ? 2 : 0;
+            TowersOn(inner, k + 31, kind, 1.9f + k * 37 % 5 * 0.16f);
+            if (kind == 2) Plaza(near, Rect.MinMaxRect(inner.center.x + 1.6f, inner.center.y + 1.6f, inner.xMax - 1.5f, inner.yMax - 1.5f), k);
+        }
+
+        /// A paved corner between towers: trees in stone beds you can sit on, and a low round fountain.
+        void Plaza(Transform parent, Rect r, int seed)
+        {
+            var k = new Kit { Chart = true }; var stone = Sf("ashlar", "#CFC8BA"); var pave = Sf("slabs", seed % 2 == 0 ? "#C9C2B4" : "#A9ABAA"); var c = V(r.center.x, 0.05f, r.center.y);
+            k.Box(pave, V(r.center.x, 0.03f, r.center.y), V(r.width, 0.06f, r.height));
+            float rad = Mathf.Min(r.width, r.height) * 0.17f;
+            k.Ring(stone, c, rad, 0.5f, 28); k.Ring(stone, c, rad - 0.35f, 0.5f, 28, 0, 360, true); k.Disc(Shapes.Mat(Shapes.Hex("#3E7F95"), 0.95f), c + Vector3.up * 0.38f, rad - 0.3f, 28);
+            for (int i = 0; i < 28; i++) { float a0 = i * Mathf.PI / 14, a1 = (i + 1) * Mathf.PI / 14; Vector3 O(float a, float d) => c + V(Mathf.Cos(a) * d, 0.5f, Mathf.Sin(a) * d); k.Quad(stone, O(a0, rad), O(a0, rad - 0.35f), O(a1, rad - 0.35f), O(a1, rad), Vector2.zero, Vector2.up * 0.18f, new Vector2(0.4f, 0.18f), new Vector2(0.4f, 0)); }
+            k.Cyl(stone, c, 0.35f, 1.1f, 14, true, 0.5f, 0.22f); k.Cyl(stone, c + Vector3.up * 1.1f, 0.25f, 0.16f, 18, true, 0.5f, 0.8f);
+            foreach (int ex in new[] { -1, 1 })
+                foreach (int ez in new[] { -1, 1 })
                 {
-                    var (name, color) = BaySigns[(k * 3 + i) % BaySigns.Length];
-                    Sign(V(cx, 5.2f, foot.yMin - 0.1f), 180, (name + " TOWER").ToUpper(), color, 7f, 0.9f, near);
+                    var p = c + V(ex * (r.width / 2 - 2.6f), 0, ez * (r.height / 2 - 2.6f));
+                    k.Block(stone, p, V(2.8f, 0.48f, 2.8f)); k.Box(Pt("#4A3A2C"), p + Vector3.up * 0.49f, V(2.2f, 0.03f, 2.2f));
+                    k.Box(Sf("timber", "#8A6142"), p + V(-ex * 1.2f, 0.52f, 0), V(0.42f, 0.06f, 2.4f)); Plant(p + Vector3.up * 0.45f, 3.6f, 7, seed + ex * 2 + ez + 5);
                 }
-            }
-            Facade.Build(root, "Bay towers", boxes);
-            // A strip of trees and benches along the south sidewalk.
-            for (float x = inner.xMin + 6; x < inner.xMax - 4; x += 14) Tree(V(x, 0, inner.yMin + 1.4f), 2.2f, 5f);
+            k.Build(parent, "Plaza", true, true);
         }
 
         void OldTownBlock(Rect inner, int k, Transform near, Transform far)
@@ -241,45 +235,21 @@ namespace PocketPet
             for (float x = court.xMin + 5; x < court.xMax - 3; x += 12) Tree(V(x, 0, court.center.y), 2.6f, 5.5f);
         }
 
-        /// Old brick shops with awnings, two stories, facing the street.
+        /// A wall-to-wall row of old brick shops with flats upstairs, facing the street.
         void BrickRow(Transform near, Transform far, Rect inner, bool north, int k)
         {
-            float z = north ? inner.yMax - 6 : inner.yMin + 6;
-            var front = north ? Vector3.forward : Vector3.back;
-            int count = Mathf.Max(1, Mathf.FloorToInt(inner.width / 11.5f));
-            float step = inner.width / count;
-            string[] bricks = { "#8E4B3A", "#9C5A43", "#7A3F33", "#A8664B", "#6E4B3A", "#B07050" };
-            for (int i = 0; i < count; i++)
-            {
-                var at = V(inner.xMin + step * (i + 0.5f), 0, z);
-                float h = 7 + ((k + i) % 3) * 1.6f;
-                var brick = Shapes.Mat(Shapes.Hex(bricks[(k + i) % bricks.Length]), 0.12f);
-                Shapes.Box(root, at + V(0, h / 2, 0), V(step - 0.6f, h, 11), brick, "Brick shop");
-                Shapes.Box(far, at + V(0, h / 2, 0), V(0.1f, 0.1f, 0.1f), brick, "Far");
-                var glass = Shapes.Mat(Shapes.Hex("#2A3442"), 0.92f);
-                Shapes.Box(near, at + front * 5.52f + V(0, 1.6f, 0), V(step - 3, 2.6f, 0.06f), glass, "Shop window");
-                // Upstairs windows.
-                for (float wx = -step / 2 + 2; wx < step / 2 - 1.5f; wx += 2.6f)
-                    Shapes.Box(near, at + front * 5.52f + V(wx + 0.6f, h - 2.2f, 0), V(1.2f, 1.6f, 0.06f), glass, "Window");
-                Shapes.Box(near, at + front * 5.6f + V(0, h + 0.15f, 0), V(step - 0.4f, 0.3f, 0.5f), Shapes.Mat(Shapes.Hex("#E9E1D0"), 0.2f), "Cornice");
-                var (name, color) = BaySigns[(k + i) % BaySigns.Length];
-                var awning = Shapes.Mat(Shapes.Hex(color), 0.3f);
-                var aw = Shapes.Box(near, at + front * 6.3f + V(0, 3.25f, 0), V(step - 2.2f, 0.12f, 1.6f), awning, "Awning");
-                aw.transform.rotation = Quaternion.Euler(north ? -12 : 12, 0, 0);
-                Sign(at + front * 5.58f + V(0, 3.9f, 0), Quaternion.LookRotation(front).eulerAngles.y, name, color, Mathf.Min(6f, step - 3), 0.8f, near);
-                Solid(new Rect(at.x - step / 2 + 0.3f, at.z - 5.5f, step - 0.6f, 11), h, MapBlock);
-            }
+            var kit = new Kit { Chart = true }; var fronts = OpenFronts(inner);
+            RowOn(kit, fronts, inner, north, k + 17);
+            CloseFronts(fronts, kit, "Bay row " + k);
         }
 
         void PortBlock(Rect inner, int k, Transform near)
         {
             // A big warehouse and a container yard.
-            var tin = Shapes.Mat(Shapes.Hex(k % 2 == 0 ? "#6F7F8C" : "#8A7D6B"), 0.2f);
             var whRect = Rect.MinMaxRect(inner.xMin + 3, inner.center.y + 2, inner.xMax - 3, inner.yMax - 3);
-            Shapes.Box(root, V(whRect.center.x, 6, whRect.center.y), V(whRect.width, 12, whRect.height), tin, "Warehouse");
-            Shapes.Box(root, V(whRect.center.x, 12.3f, whRect.center.y), V(whRect.width + 0.6f, 0.6f, whRect.height + 0.6f), Shapes.Mat(Shapes.Hex("#4A525C"), 0.3f), "Roof");
+            HallBody(root, whRect, 12, "corrugated", k % 2 == 0 ? "#6F7F8C" : "#8A7D6B", "#4A525C", k, "Warehouse");
             for (float x = whRect.xMin + 5; x < whRect.xMax - 4; x += 9)
-                Shapes.Box(near, V(x, 2.4f, whRect.yMin - 0.05f), V(4.2f, 4.6f, 0.12f), Shapes.Mat(Shapes.Hex("#C9CED8"), 0.4f), "Roll-up door");
+                Shapes.Box(near, V(x, 2.4f, whRect.yMin - 0.12f), V(4.2f, 4.6f, 0.3f), Surf.Get("corrugated", "#C9CED8"), "Roll-up door");
             Solid(whRect, 12.6f, MapBlock);
             Containers(near, Rect.MinMaxRect(inner.xMin + 3, inner.yMin + 3, inner.xMax - 3, inner.center.y - 3), k);
         }
@@ -288,16 +258,29 @@ namespace PocketPet
         {
             string[] colors = { "#C2362F", "#2D6CDF", "#E0A32E", "#3E9E5C", "#6B7280", "#E06A2B", "#1E3A5F" };
             Look.Ground(parent, yard, 0.03f, Look.Asphalt(), "Yard");
-            int n = 0;
+            int n = 0; var kit = new Kit { Chart = true }; var bar = Pt("#C9CED2", 0.6f); var frame = Pt("#2B2F33", 0.4f);
             for (float x = yard.xMin + 1.6f; x < yard.xMax - 1.6f; x += 3.2f)
                 for (float z = yard.yMin + 3.6f; z < yard.yMax - 3.4f; z += 7)
                 {
                     if ((n++ + seed) % 5 == 0) continue;     // gaps between stacks
                     int stack = 1 + (n + seed) % 3;
                     for (int s = 0; s < stack; s++)
-                        Shapes.Box(root, V(x, 1.3f + s * 2.62f, z), V(2.44f, 2.6f, 6.06f), Shapes.Mat(Shapes.Hex(colors[(n * 3 + s + seed) % colors.Length]), 0.25f), "Container");
+                    {
+                        // Ribbed steel sides, a frame with corner castings, and locking bars on the doors.
+                        var at = V(x, 1.35f + s * 2.62f, z); string hex = colors[(n * 3 + s + seed) % colors.Length];
+                        kit.Box(Surf.Get("corrugated", hex), at, V(2.36f, 2.5f, 5.98f), 0, 0.5f, true, true);
+                        foreach (int ex in new[] { -1, 1 })
+                            foreach (int ez in new[] { -1, 1 })
+                            {
+                                kit.Box(Pt(hex, 0.3f), at + V(ex * 1.17f, 0, ez * 2.98f), V(0.12f, 2.6f, 0.12f));
+                                foreach (int ey in new[] { -1, 1 }) kit.Box(frame, at + V(ex * 1.15f, ey * 1.24f, ez * 2.96f), V(0.18f, 0.13f, 0.19f), 0, 0.5f, true, true);
+                            }
+                        for (int b = 0; b < 4; b++) kit.Box(bar, at + V(-0.8f + b * 0.53f, 0, -3.02f), V(0.04f, 2.3f, 0.04f));
+                        kit.Box(frame, at + V(0, 0, -3.0f), V(0.03f, 2.4f, 0.02f));
+                    }
                     Solid(new Rect(x - 1.25f, z - 3.05f, 2.5f, 6.1f), stack * 2.62f, Shapes.Hex("#8A6A45"));
                 }
+            Sightline.Add(kit.Build(root, "Containers", true, true));
         }
 
         void HillsBlock(Rect inner, int k, Transform near, Transform far)
@@ -328,30 +311,13 @@ namespace PocketPet
         void MidBlock(Rect inner, int k, Transform near, Transform far)
         {
             // A mix of mid-rise towers, a shop row and parking, like Maple City.
-            float qx = inner.width / 4, qz = inner.height / 4;
-            float big = Mathf.Min(inner.width / 2, inner.height / 2) - 3;
-            var spots = new List<(Vector3, Vector3, float)>();
             if (k % 3 == 0)
             {
-                spots.Add((V(inner.xMin + qx, 0, inner.yMax - qz), Vector3.forward, big));
-                spots.Add((V(inner.xMax - qx, 0, inner.yMax - qz), Vector3.forward, big * 0.85f));
+                TowersOn(inner, k + 47, 5, 1.1f);
                 ParkingBlock(Rect.MinMaxRect(inner.xMin + 2, inner.yMin + 2, inner.xMax - 2, inner.center.y - 2), near, null);
             }
-            else
-            {
-                BrickRow(near, far, inner, false, k);
-                spots.Add((V(inner.center.x, 0, inner.yMax - qz), Vector3.forward, big));
-            }
-            int n = 0;
-            foreach (var (at, front, size) in spots)
-            {
-                float yaw = Quaternion.LookRotation(front).eulerAngles.y + FrontYaw;
-                var b = Catalog.Spawn(near, new[] { Towers[(k + n) % Towers.Length], "building-skyscraper-a" }, at, yaw, V(size, 0, size), true, "Tower");
-                var bounds = Catalog.LocalBounds(root, b.transform);
-                Solid(new Rect(bounds.min.x + 0.3f, bounds.min.z + 0.3f, bounds.size.x - 0.6f, bounds.size.z - 0.6f), bounds.max.y, MapBlock);
-                Catalog.Spawn(far, new[] { LowTowers[(k + n) % LowTowers.Length], "low-detail-building-a" }, at, yaw, V(size, 0, size), true, "Tower far");
-                n++;
-            }
+            else if (k % 3 == 1) TowersOn(inner, k + 47, 0, 1.15f);
+            else { BrickRow(near, far, inner, false, k); BrickRow(near, far, inner, true, k + 9); }
         }
 
         void ParkingBlock(Rect r, Transform parent, string sign)
