@@ -336,9 +336,11 @@ namespace PocketPet
                 Ui.Place(dot.rectTransform, TopLeft, TopLeft, pos - new Vector2(size / 2, -size / 2), new Vector2(size, size));
                 var pct = Ui.Label("Share", dot.transform, share + "%", 20, Color.white, true);
                 Ui.Stretch(pct.rectTransform, 0, 0, 0, 0);
-                var nm = Ui.Label("Name", map.transform, c + (share >= 60 ? "  ★" : ""), 16, share >= 60 ? Hud.Gold : Color.white, true);
+                int held = Save.corners.FindAll(k => Markets.Exists(mk => mk.Crew == k.crew && mk.City == c)).Count;
+                var nm = Ui.Label("Name", map.transform, c + (share >= 60 ? "  ★" : "") + (held > 0 ? "  ·  " + held + " corner" + (held == 1 ? "" : "s") : ""), 16, share >= 60 ? Hud.Gold : Color.white, true);
                 nm.raycastTarget = false;
-                Ui.Place(nm.rectTransform, TopLeft, TopLeft, pos + new Vector2(-80, -size / 2 - 4), new Vector2(160, 22));
+                Hud.Fit(nm, 11);
+                Ui.Place(nm.rectTransform, TopLeft, TopLeft, pos + new Vector2(-90, -size / 2 - 4), new Vector2(180, 22));
                 string cc = c;
                 if (c != "Maple") dot.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_select_003", 0.5f); CityDial(cc); });
             }
