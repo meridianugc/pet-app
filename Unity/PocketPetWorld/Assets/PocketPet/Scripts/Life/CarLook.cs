@@ -32,6 +32,7 @@ namespace PocketPet
         MeshFilter body;
         MeshRenderer bodyR;
         Mesh bodyFactory, bodyCut;
+        MeshFilter wing; Mesh wingFactory, wingCut;   // the factory wing, a separate piece so a new spoiler can replace it
         Material paintMat, plainMat;
         Texture2D wrap;
         string wrapKey = "", cutKey = "";
@@ -52,6 +53,7 @@ namespace PocketPet
         {
             foreach (var w in wheels.Values) if (w.Cut != null) Destroy(w.Cut);
             if (bodyCut != null) Destroy(bodyCut);
+            if (wingCut != null) Destroy(wingCut);
             if (wrap != null) Destroy(wrap);
             if (paintMat != null) Destroy(paintMat);
             if (plainMat != null) Destroy(plainMat);
@@ -234,6 +236,10 @@ namespace PocketPet
             if (body == null) return false;
             bodyR = body.GetComponent<MeshRenderer>();
             bodyFactory = body.sharedMesh;
+            var w = BlenderCar.Part(car.Body, "StockWing");
+            wing = w != null ? w.GetComponent<MeshFilter>() : null;
+            if (wing != null && (wing.sharedMesh == null || !wing.sharedMesh.isReadable)) wing = null;
+            if (wing != null) wingFactory = wing.sharedMesh;
             return true;
         }
 
@@ -284,8 +290,14 @@ namespace PocketPet
             {
                 cutKey = cut;
                 if (bodyCut != null) Destroy(bodyCut);
-                bodyCut = wrapped ? Unfold(j.Livery > 0) : flip ? ByNormal() : null;
+                bodyCut = wrapped ? Unfold(j.Livery > 0) : flip ? ByNormal(body, bodyFactory) : null;
                 body.sharedMesh = bodyCut != null ? bodyCut : bodyFactory;
+                if (wing != null)
+                {
+                    if (wingCut != null) Destroy(wingCut);
+                    wingCut = flip ? ByNormal(wing, wingFactory) : null;
+                    wing.sharedMesh = wingCut != null ? wingCut : wingFactory;
+                }
             }
             string tex = wrapped ? "w" + ColorUtility.ToHtmlStringRGB(j.Paint) + ColorUtility.ToHtmlStringRGB(j.Second) + j.Livery + j.Number + j.RoofOn + j.RoofCarbon + ColorUtility.ToHtmlStringRGB(j.Roof) + j.HoodOn + j.HoodCarbon + ColorUtility.ToHtmlStringRGB(j.Hood)
                 : flip ? "f" + j.Flip + ColorUtility.ToHtmlStringRGB(j.Paint) : "";
@@ -295,7 +307,7 @@ namespace PocketPet
                 if (wrap != null) Destroy(wrap);
                 wrap = wrapped ? DrawWrap(j) : flip ? DrawFlip(j) : null;
             }
-            // Body panels wear the wrap; mirrors, bumper lips and wings wear the same paint without it.
+            // Body panels wear the wrap; mirrors, bumper lips and wings wear the same paint without it (color shift covers the wing too).
             if (paintMat != null) Destroy(paintMat);
             if (plainMat != null) Destroy(plainMat);
             plainMat = Coat(j.Paint, j);
@@ -305,7 +317,7 @@ namespace PocketPet
             {
                 var mats = r.sharedMaterials; bool changed = false;
                 for (int i = 0; i < mats.Length; i++)
-                    if (mats[i] == null || Bare(mats[i]) == "Paint") { mats[i] = r == bodyR ? paintMat : plainMat; changed = true; }
+                    if (mats[i] == null || Bare(mats[i]) == "Paint") { mats[i] = r == bodyR || (flip && wing != null && r.transform == wing.transform) ? paintMat : plainMat; changed = true; }
                 if (changed) r.sharedMaterials = mats;
             }
             shift = flip ? j.Flip : 0;
@@ -330,13 +342,13 @@ namespace PocketPet
         }
 
         /// Texture coordinates from which way each bit of the body faces.
-        Mesh ByNormal()
+        Mesh ByNormal(MeshFilter part, Mesh factory)
         {
-            var m = Instantiate(bodyFactory);
+            var m = Instantiate(factory);
             var n = m.normals; var uv = new Vector2[n.Length];
             for (int i = 0; i < n.Length; i++)
             {
-                var d = car.Body.InverseTransformDirection(body.transform.TransformDirection(n[i])).normalized;
+                var d = car.Body.InverseTransformDirection(part.transform.TransformDirection(n[i])).normalized;
                 uv[i] = new Vector2(d.y * 0.32f + d.z * 0.22f + Mathf.Abs(d.x) * 0.12f, 0.5f);
             }
             m.uv = uv;
