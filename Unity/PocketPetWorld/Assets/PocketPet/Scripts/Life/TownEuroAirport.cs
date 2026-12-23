@@ -181,11 +181,23 @@ namespace PocketPet
                 for (int i = 0; i < 6; i++) { float x = -2600 + i * 160; var q = K(x, -1190); q.Block(dark, P(x, 0, -1190), V(2.6f, 0.9f, 0.3f)); q.Box(yellow, P(x, 0.5f, -1190.17f), V(2.4f, 0.7f, 0.02f)); q.Box(dark, P(x - 0.5f, 0.5f, -1190.19f), V(0.5f, 0.4f, 0.01f)); q.Box(dark, P(x + 0.4f, 0.5f, -1190.19f), V(0.8f, 0.08f, 0.01f)); }
             }
 
+            // The fence between the street and the apron: posts, rails, close wires and barbs on top.
+            foreach (var (f0, f1) in new[] { (-2420f, EatX0), (EatX1, -1880f) })
+                for (float x = f0; x < f1; x += 20)
+                {
+                    float w = Mathf.Min(20, f1 - x); var k = K(x + w / 2, -1088);
+                    foreach (float y in new[] { 0.15f, 1.3f, 2.4f }) k.Box(steel, P(x + w / 2, y, -1088), V(w, 0.06f, 0.06f));
+                    for (int i = 0; i < 7; i++) k.Box(steel, P(x + w / 2, 0.32f + i * 0.31f, -1088), V(w, 0.014f, 0.014f));
+                    for (int i = 0; i < 2; i++) k.Box(steel, P(x + w / 2, 2.6f + i * 0.16f, -1087.9f + i * 0.12f), V(w, 0.014f, 0.014f));
+                    for (float p = 0; p < w; p += 2.5f) { k.Box(steel, P(x + p, 1.25f, -1088), V(0.09f, 2.5f, 0.09f)); k.Tube(steel, P(x + p, 2.45f, -1088), P(x + p, 2.8f, -1087.75f), 0.03f, 4); }
+                }
+
             // ---------- The curb and the car park ----------
             for (int b = 0; b < 12; b++) { float x = -2330 + b * 30; var k = K(x + 15, -1008); k.Ground(paving, l.R(x, EatZ1 + 0.1f, x + 30, -1006.4f), 0.105f, 0.5f); k.Box(stone, P(x + 15, 0.07f, -1006.15f), V(30, 0.16f, 0.4f), 0, 0.5f); for (int i = 0; i < 3; i++) k.Box(yellow, P(x + 5 + i * 10, 0.025f, -1005.4f), V(6, 0.01f, 0.18f)); }
             for (int i = 0; i < 9; i++) for (int s = 0; s < 6; s++) if (i % 3 == 1) K(-2390 + i * 60, -1000).Box(white, P(-2390 + i * 60, 0.03f, -1005 + s * 2), V(4, 0.01f, 1), 0, 0.5f);
             for (float x = -2372; x < -1905; x += 48)
             {
+                if (x > -2184 && x < -2116) continue;   // the road out
                 // Islands with trees and lamps between the rows of cars.
                 var k = K(x, -960); k.Block(stone, P(x, 0, -960), V(30, 0.16f, 4), 0, 0.5f); k.Box(Pt(north ? "#5F7F45" : "#7F8F4A", 0.05f), P(x, 0.17f, -960), V(29.4f, 0.05f, 3.4f)); l.Solid(l.R(x - 15, -962, x + 15, -958));
                 for (int i = 0; i < 3; i++) EuroTree(l, P(x - 10 + i * 10, 0.15f, -960), north ? EuroPlant.Birch : EuroPlant.Umbrella, north ? 8 : 8.5f); for (int i = 0; i < 4; i++) EuroTree(l, P(x - 13 + i * 8.6f, 0.15f, -960), north ? EuroPlant.Bush : EuroPlant.Oleander, 1.3f); EuroLamp(l, P(x + 19, 0, -960), north ? 2 : 1);

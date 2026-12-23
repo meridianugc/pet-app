@@ -491,7 +491,6 @@ namespace PocketPet
             k.Cyl(steel, P(-2205, 0.1f, -1014.4f), 0.06f, 2.1f, 6, false);
             Jet.Letters(L.Root, P(-2205, 2.4f, -1014.25f), 0, "BILUTHYRNING · CAR RENTAL", "#1E3A5F", 2.8f, 0.4f);
             Solid(-2420, -1090, tx0, -1086); Solid(tx1, -1090, -1880, -1086);
-            for (float x = -2420; x < -1880; x += 3) { if (x > tx0 && x < tx1) continue; k.Box(steel, P(x, 1.2f, -1088), new Vector3(0.08f, 2.4f, 0.08f), 0, 0.5f); }
             for (int h = 0; h < 2; h++) Solid(-2595 + h * 90, -1175, -2525 + h * 90, -1125);
             var lv = new[] { Jet.Nordvind, Jet.MapleAir, Jet.Nordvind, Jet.AureliaAir, Jet.Nordvind };
             for (int g = 0; g < 5; g++) Jet.Build(L.Tile(P(-2270 + g * 60, -1130)), lv[g], P(-2270 + g * 60, -1132), 0).GearDown(true);
