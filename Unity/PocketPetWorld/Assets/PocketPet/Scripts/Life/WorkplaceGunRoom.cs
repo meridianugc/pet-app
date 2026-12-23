@@ -132,33 +132,17 @@ namespace PocketPet
             Shapes.Box(TunnelShutter.transform, V(0.1f, 2.4f, 0), V(0.04f, 0.3f, 1.6f), hazard, "Shutter band");
 
             // ================= THE ROOM =================
-            Shapes.Box(root, R(HideW / 2, -0.26f, D / 2), V(HideW + 1.2f, 0.5f, D + 1.2f), Shapes.Mat(Shapes.Hex("#1A1C21"), 0.3f), "Slab");
-            Look.Ground(root, new Rect(O.x + T, O.z, HideW, D), 0.0f, Look.Concrete(3.5f), "Floor");
-            // Polished epoxy panels so it reads as a finished bunker, not a basement.
-            Look.Ground(root, new Rect(O.x + T + 0.6f, O.z + 0.6f, HideW - 1.2f, D - 1.2f), 0.004f, Look.Tile("#25282F", "#1C1E24", 0.45f), "Epoxy");
             // Walls: the left one has the vault door opening at the tunnel.
-            float gap0 = TunnelZ - 1.25f, gap1 = TunnelZ + 1.25f;
-            Shapes.Box(root, R(-0.15f, 1.6f, gap0 / 2 - 0.1f), V(0.3f, 3.2f, gap0 + 0.1f), concrete, "Left wall");
-            Shapes.Box(root, R(-0.15f, 1.6f, (gap1 + D) / 2 + 0.08f), V(0.3f, 3.2f, D - gap1 + 0.15f), concrete, "Left wall");
-            Shapes.Box(root, R(-0.15f, 2.95f, TunnelZ), V(0.3f, 0.5f, 2.6f), concrete, "Door lintel");
-            Shapes.Box(root, R(HideW + 0.15f, 1.6f, D / 2), V(0.3f, 3.2f, D + 0.3f), concrete, "Right wall");
-            Shapes.Box(root, R(HideW / 2, 1.6f, D + 0.15f), V(HideW + 0.6f, 3.2f, 0.3f), concrete, "Back wall");
-            Shapes.Box(root, R(HideW / 2, 0.15f, -0.1f), V(HideW + 0.6f, 0.3f, 0.2f), concrete, "Front curb");
-            // Wall panels: dark acoustic slats behind the work areas.
-            foreach (var (x, w) in new[] { (2.6f, 4.0f), (15.6f, 4.0f) })
-                Shapes.Box(root, R(x, 1.55f, D - 0.04f), V(w, 2.5f, 0.05f), Shapes.Mat(Shapes.Hex("#262A31"), 0.2f), "Panel");
+            Enclose(new Town.RoomLook
+            {
+                Floor = "terrazzo", FloorHex = "#4C4E52", Wall = "concrete", WallHex = "#85827B", Back = "boards", BackHex = "#4A392C", Dado = "paint", DadoHex = "#2B2D32", DadoH = 0.9f, Trim = "#33363C", Frame = "#1A1C20",
+                Ceil = "truss", CeilHex = "#4E5054", H = 3.6f, Lamp = "panel", Glow = "#FFE9CC", Light = "#FFE2BC", View = null, Power = 2.0f, Decor = Furnish("#5A3E2B", "#2B2E34", "#C8322B", "#3A3E46", "#4B5A3A", "#25272B", false, 1)
+            }, T, HideW, Doorway(2, TunnelZ, 2.4f, 2.5f));
+            float gap1 = TunnelZ + 1.25f;
             // Red light strips along the top of the walls, cool white down-lights.
             Shapes.Box(root, R(HideW / 2, 2.95f, D - 0.02f), V(HideW, 0.05f, 0.05f), red, "Strip");
             Shapes.Box(root, R(HideW - 0.02f, 2.95f, D / 2), V(0.05f, 0.05f, D), red, "Strip");
             Shapes.Box(root, R(0.02f, 2.95f, (gap1 + D) / 2), V(0.05f, 0.05f, D - gap1), red, "Strip");
-            foreach (var p in new[] { RL(4.5f, 3.0f, 4.5f), RL(13.5f, 3.0f, 4.5f), RL(4.5f, 3.0f, 11f), RL(13.5f, 3.0f, 11f), RL(9, 3.0f, 8.5f) })
-            {
-                var l = new GameObject("Light").AddComponent<Light>();
-                l.transform.SetParent(root, false);
-                l.transform.position = O + p;
-                l.type = LightType.Point; l.range = 9.5f; l.intensity = 0.95f; l.color = Shapes.Hex("#FFE6C7"); l.shadows = LightShadows.None;
-            }
-
             // ----- The round vault door, swung open against the left wall -----
             var frame = Group("Vault door frame", RL(0.05f, 0, TunnelZ));
             Shapes.Box(frame.transform, V(0.1f, 1.2f, -1.2f), V(0.24f, 2.4f, 0.2f), steel, "Jamb");
@@ -218,16 +202,7 @@ namespace PocketPet
 
             // ----- Armor rack and medkit, back right -----
             var rack = Group("Armor rack", RL(15.4f, 0, D - 0.8f));
-            Shapes.Box(rack.transform, V(0, 0.05f, 0), V(2.2f, 0.1f, 0.7f), gunmetal, "Base");
-            for (int i = 0; i < 2; i++)
-            {
-                float x = -0.55f + i * 1.1f;
-                Shapes.Cylinder(rack.transform, V(x, 0.6f, 0), V(0.06f, 0.5f, 0.06f), steel, "Pole");
-                Shapes.RoundedBox(rack.transform, V(x, 1.35f, 0), V(0.5f, 0.6f, 0.28f), Shapes.Mat(Shapes.Hex("#C9C2B8"), 0.2f), "Torso", false, 0.08f);
-                Shapes.RoundedBox(rack.transform, V(x, 1.32f, -0.03f), V(0.56f, 0.5f, 0.3f), Shapes.Mat(Shapes.Hex(i == 0 ? "#8A7A5A" : "#2A2D33"), 0.3f), "Vest", false, 0.06f);
-                Shapes.Box(rack.transform, V(x, 1.42f, -0.19f), V(0.32f, 0.12f, 0.02f), Shapes.Mat(Shapes.Hex("#1A1C20"), 0.2f), "Pouch");
-                Shapes.Ball(rack.transform, V(x, 1.85f, 0), 0.3f, Shapes.Mat(Shapes.Hex("#2F3430"), 0.3f), "Helmet");
-            }
+            for (int i = 0; i < 2; i++) Town.Fit.Make(rack.transform, "armorStand", V(-0.55f + i * 1.1f, 0, 0), 0, V(0.52f, 2.0f, 0.3f), i);
             Shapes.RoundedBox(root, R(17.4f, 1.35f, D - 0.18f), V(0.7f, 0.6f, 0.22f), Shapes.Mat(Shapes.Hex("#EDEFF3"), 0.4f), "Medkit cabinet", false, 0.05f);
             Shapes.Box(root, R(17.4f, 1.35f, D - 0.3f), V(0.24f, 0.07f, 0.02f), red, "Cross");
             Shapes.Box(root, R(17.4f, 1.35f, D - 0.3f), V(0.07f, 0.24f, 0.02f), red, "Cross");
@@ -236,35 +211,25 @@ namespace PocketPet
 
             // ----- Ammo bench, back left -----
             var bench = Group("Ammo bench", RL(2.6f, 0, D - 0.8f));
-            Shapes.Box(bench.transform, V(0, 0.92f, 0), V(2.8f, 0.08f, 0.8f), wood, "Top");
-            foreach (var x in new[] { -1.3f, 1.3f }) Shapes.Box(bench.transform, V(x, 0.45f, 0), V(0.08f, 0.9f, 0.7f), gunmetal, "Leg");
-            Shapes.Box(bench.transform, V(0, 0.25f, 0), V(2.6f, 0.05f, 0.7f), gunmetal, "Shelf");
-            for (int i = 0; i < 4; i++)
-            {
-                Shapes.Box(bench.transform, V(-1.0f + i * 0.55f, 1.06f, 0.1f), V(0.38f, 0.2f, 0.26f), Shapes.Mat(Shapes.Hex(Arms.Ammo[i].color), 0.3f), "Ammo box");
-                Shapes.Box(bench.transform, V(-1.0f + i * 0.55f, 0.38f, 0), V(0.42f, 0.22f, 0.3f), Shapes.Mat(Shapes.Hex("#4B5A3A"), 0.3f), "Ammo can");
-            }
-            Shapes.Box(bench.transform, V(1.0f, 1.0f, -0.15f), V(0.5f, 0.08f, 0.3f), steel, "Press");
-            Shapes.Box(root, R(2.6f, 1.95f, D - 0.05f), V(2.8f, 1.0f, 0.04f), Shapes.Mat(Shapes.Hex("#3A2F25"), 0.2f), "Pegboard");
-            for (int i = 0; i < 6; i++) Shapes.Box(root, R(1.5f + i * 0.44f, 1.95f, D - 0.09f), V(0.08f, 0.5f, 0.04f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#2F3542" : "#8A7A5A"), 0.5f), "Tool");
+            Put(new[] { "workbench" }, RL(2.6f, 0, D - 0.8f), 180, V(2.8f, 0.94f, 0.8f), false);
+            Put(new[] { "ammoCans" }, RL(1.9f, 0.94f, D - 0.72f), 180, V(1.1f, 0.44f, 0.3f), false); Put(new[] { "ammoCans" }, RL(3.4f, 0.2f, D - 0.75f), 180, V(0.9f, 0.4f, 0.3f), false);
+            Put(new[] { "pegTools" }, RL(2.6f, 1.55f, D - 0.02f), 180, V(2.8f, 1.1f, 0.06f), false);
+            var benchBox = bench.AddComponent<BoxCollider>(); benchBox.center = V(0, 0.7f, 0); benchBox.size = V(2.9f, 1.4f, 0.9f);
             Block(RL(2.6f, 0, D - 0.8f), 0, V(2.8f, 1, 0.8f));
             AmmoBench = MakeThing(bench, "ammobench", "Ammo bench", RL(2.6f, 0, D - 1.9f), 0);
 
             // ----- Command desk: three screens (door camera in the middle) and the scanner -----
             var desk = Group("Desk", RL(4.2f, 0, 9.2f));
-            Shapes.Box(desk.transform, V(0, 0.76f, 0), V(3.2f, 0.06f, 1.0f), Shapes.Mat(Shapes.Hex("#1F2228"), 0.5f), "Top");
-            foreach (var x in new[] { -1.5f, 1.5f }) Shapes.Box(desk.transform, V(x, 0.38f, 0), V(0.06f, 0.76f, 0.9f), steel, "Leg");
+            Put(new[] { "desk" }, RL(4.2f, 0, 9.2f), 180, V(3.2f, 0.79f, 1.0f), false);
             Shapes.Box(desk.transform, V(0, 0.74f, 0.52f), V(3.2f, 0.03f, 0.03f), Shapes.Glow(Shapes.Hex("#5CE1E6")), "Edge light");
             for (int i = 0; i < 3; i++)
             {
-                var screen = Shapes.Box(desk.transform, V(-0.9f + i * 0.9f, 1.32f + (i == 1 ? 0.08f : 0), 0.32f), V(0.82f, 0.5f, 0.04f), Shapes.Glow(Shapes.Hex(i == 1 ? "#5A7FA8" : "#3E5E4E")), "Screen");
-                screen.transform.localRotation = Quaternion.Euler(0, (i - 1) * -14, 0);
-                Shapes.Box(desk.transform, V(-0.9f + i * 0.9f, 0.92f, 0.34f), V(0.06f, 0.3f, 0.06f), gunmetal, "Stand");
+                Town.Fit.Make(desk.transform, "computerScreen", V(-0.9f + i * 0.9f, 0.79f, 0.25f), (i - 1) * 14, V(0.8f, i == 1 ? 0.62f : 0.54f, 0.2f), i);
             }
             Shapes.Box(desk.transform, V(1.2f, 0.88f, -0.15f), V(0.4f, 0.18f, 0.24f), Shapes.Mat(Shapes.Hex("#2B2B2B"), 0.4f), "Scanner");
             Shapes.Cylinder(desk.transform, V(1.33f, 1.12f, -0.1f), V(0.02f, 0.18f, 0.02f), gunmetal, "Antenna");
             Shapes.Box(desk.transform, V(1.13f, 0.9f, -0.28f), V(0.18f, 0.05f, 0.01f), amber, "Readout");
-            Shapes.Box(desk.transform, V(-0.2f, 0.8f, -0.2f), V(0.5f, 0.03f, 0.18f), dark, "Keyboard");
+            Town.Fit.Make(desk.transform, "computerKeyboard", V(-0.2f, 0.79f, -0.2f), 0, V(0.45f, 0.03f, 0.16f));
             Put(new[] { "chairDesk", "chairModernCushion", "chair" }, RL(4.0f, 0, 8.3f), 0, V(0.6f, 1.0f, 0.6f), false);
             Block(RL(4.2f, 0, 9.2f), 0, V(3.2f, 1, 1.0f));
             Monitors = MakeThing(desk, "monitors", "Camera screens", RL(3.8f, 0, 8.0f), 0);
@@ -364,7 +329,7 @@ namespace PocketPet
             var ward = Put(new[] { "bookcaseClosedWide", "bookcaseClosed" }, RL(17.35f, 0, 11.2f), 270, V(0.6f, 2.0f, 1.4f), true);
             foreach (var (z, c) in new[] { (10.8f, "#6B4B3A"), (11.1f, "#2F3B52"), (11.4f, "#5C6B43"), (11.7f, "#8B2E2E") })
                 Shapes.Box(root, R(17.0f, 1.3f, z), V(0.06f, 0.9f, 0.24f), Shapes.Mat(Shapes.Hex(c), 0.15f), "Coat");
-            Shapes.Box(root, R(HideW - 0.05f, 1.2f, 9.9f), V(0.03f, 1.8f, 0.7f), Shapes.Mat(Shapes.Hex("#C9D6E3"), 0.95f), "Mirror");
+            Put(new[] { "mirrorWall" }, RL(HideW - 0.02f, 0.3f, 9.9f), 270, V(0.8f, 1.9f, 0.03f), false);
             Shapes.Box(root, R(HideW - 0.08f, 2.15f, 9.9f), V(0.04f, 0.05f, 0.8f), Shapes.Glow(Shapes.Hex("#FFE6C7")), "Mirror light");
             Wardrobe = MakeThing(ward, "wardrobe", "Disguise wardrobe", RL(16.1f, 0, 11.2f), 90);
 

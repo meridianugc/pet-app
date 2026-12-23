@@ -267,6 +267,7 @@ namespace PocketPet
             /// Real lights, spread over the room. No more than six, so every surface gets all of them.
             public static void Lights(Transform g, float w, float d, RoomLook s)
             {
+                if (s.Power <= 0) return;   // the room brings its own
                 int nx = w > 20 ? 3 : w > 9 ? 3 : 2, nz = 2; float range = Mathf.Max(w / nx, d / nz) * 1.6f;
                 for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++)
                     {
