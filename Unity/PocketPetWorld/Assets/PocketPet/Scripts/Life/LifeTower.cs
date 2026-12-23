@@ -186,6 +186,7 @@ namespace PocketPet
             Rig.Focus = Tower.Center + new Vector3(0, 0, -0.6f);
             Rig.Yaw = 0; Rig.Pitch = 50; Rig.Distance = 25;
             if (snap) Rig.Snap();
+            Rig.EnterRoom(You.transform.eulerAngles.y);   // over your shoulder, unless you like it high
         }
 
         void BuildFloor(int kind, int floor)

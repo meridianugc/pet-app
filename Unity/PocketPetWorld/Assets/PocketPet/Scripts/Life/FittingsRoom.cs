@@ -264,6 +264,14 @@ namespace PocketPet
                 return skin;
             }
 
+            /// Only a ceiling and its lamps, for places that build their own walls. It lifts off when you look from above.
+            public static RoomSkin Overhead(Transform root, Vector3 o, float w, float d, RoomLook s)
+            {
+                var g = new GameObject("Overhead"); g.transform.SetParent(root, false); g.transform.localPosition = o; var skin = g.AddComponent<RoomSkin>(); skin.W = w; skin.D = d; skin.H = s.H;
+                var ck = new Kit { Chart = true }; Ceiling(ck, w, d, s); Lamps(ck, w, d, s); skin.Ceiling = ck.Build(g.transform, "Ceiling", false, true);
+                return skin;
+            }
+
             /// Real lights, spread over the room. No more than six, so every surface gets all of them.
             public static void Lights(Transform g, float w, float d, RoomLook s)
             {

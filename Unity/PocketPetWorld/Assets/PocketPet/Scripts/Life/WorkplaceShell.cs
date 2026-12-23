@@ -15,7 +15,7 @@ namespace PocketPet
         public static bool RoomAt(Vector3 p, out Rect area, out float ceiling)
         {
             foreach (var w in eyeLevel)
-                if (w != null && w.Skin != null && w.inside.Contains(new Vector2(p.x, p.z))) { area = w.inside; ceiling = w.Skin.H; return true; }
+                if (w != null && w.Skin != null && w.Skin.isActiveAndEnabled && w.inside.Contains(new Vector2(p.x, p.z))) { area = w.inside; ceiling = w.Skin.H; return true; }
             area = default; ceiling = 0; return false;
         }
 
