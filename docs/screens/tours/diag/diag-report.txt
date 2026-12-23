@@ -3,13 +3,11 @@ I-25 South #12: 2309 m from (1832.00, 0.00, 385.60) to (-156.00, 0.00, -328.40),
 I-45 South #13: 1737 m from (-155.60, 0.00, 240.00) to (1236.00, 0.00, -425.60), steepest 7.9% at 2, tightest 65 m at 10
 I-45 North #14: 1720 m from (1236.00, 0.00, -414.40) to (-144.40, 0.00, 240.00), steepest 7.9% at 1720, tightest 54 m at 1707
 i25-north
-  bump 10.2 at (1896.42, 0.00, 374.40)
-  done True in 142 s, bumps 1, furthest from the middle 1.5, height gap 0.1, at (1896.10, 0.00, 374.40)
+  bump 9.8 at (1896.39, 0.00, 374.40)
+  done True in 142 s, bumps 1, furthest from the middle 1.5, height gap 0.1, at (1896.22, 0.00, 374.40)
 i25-south
-  done True in 142 s, bumps 0, furthest from the middle 1.5, height gap 0.1, at (-232.14, 0.00, -328.41)
+  done True in 142 s, bumps 0, furthest from the middle 1.5, height gap 0.1, at (-232.69, 0.00, -328.38)
 i45-south
-  STUCK on I-45 South at (276.83, 18.48, -354.60) s 761
-  done False in 72 s, bumps 0, furthest from the middle 1.6, height gap 0.1, at (276.83, 18.48, -354.60)
+  done True in 104 s, bumps 0, furthest from the middle 1.5, height gap 0.1, at (1307.00, 0.00, -425.60)
 i45-north
-  STUCK on I-45 North at (1234.00, 0.08, -414.40) s 3
-  done False in 8 s, bumps 0, furthest from the middle 1.0, height gap 0.0, at (1234.00, 0.08, -414.40)
+  done True in 103 s, bumps 0, furthest from the middle 1.5, height gap 0.1, at (-139.53, 0.00, 316.82)
