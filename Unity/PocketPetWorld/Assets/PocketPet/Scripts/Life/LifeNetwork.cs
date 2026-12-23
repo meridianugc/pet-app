@@ -194,8 +194,8 @@ namespace PocketPet
         GameObject crate, plane;
         bool planeFlying;
 
-        float DropRisk => Mathf.Clamp((0.05f + Save.probe / 400f + Save.heat / 600f) * (Save.cops >= 3 ? 0.5f : 1f), 0.02f, 0.6f);
-        int DropCost(int g, int qty) => Mathf.RoundToInt(Goods[g].buy * 0.45f * qty);
+        float DropRisk => Mathf.Clamp((0.05f + Save.probe / 400f + Save.heat / 600f) * (Save.cops >= 3 ? 0.5f : 1f) * (Save.cartel && Trust >= 75 ? 0.5f : 1f), 0.02f, 0.6f);
+        int DropCost(int g, int qty) => Mathf.RoundToInt(Goods[g].buy * 0.45f * TrustPrice * qty);
         bool DropDue => Save.dropGood >= 0 && (Save.day > Save.dropNight || Save.day == Save.dropNight && Save.minute >= 60);
 
         void MeetCartel()
