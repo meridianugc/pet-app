@@ -82,9 +82,10 @@ namespace PocketPet
 
             // Draw the gun with Fire, let go, and wait for it to go away on its own.
             You.Place(spot, 0); yield return null;
-            PressFire(true); yield return Play(0.4f); PressFire(false);
+            PressFire(true); yield return Play(0.4f);
             Check("Fire draws the gun", gunOut, "gunOut " + gunOut);
             yield return snap("971-gun-out-at-home", 0.5f);
+            PressFire(false);
             yield return Play(11f);
             Check("the gun goes away by itself", !gunOut, "gunOut " + gunOut);
             Check("no aim ring after", !ringUp(), "ring " + ringUp());
