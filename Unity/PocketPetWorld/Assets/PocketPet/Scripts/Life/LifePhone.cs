@@ -102,9 +102,10 @@ namespace PocketPet
                 ("mail", "Texts", "#4F7CC7", OpenMessages, Unread),
                 ("heart", "Together", "#FF5C8A", OpenTogether, 0),
                 ("shield", "Bank", "#2E8C5A", OpenBank, Save.dealOn && Save.billsDue > 0 ? 1 : 0),
+                ("bicycle", "Rides", "#E8562A", OpenRides, 0),
             };
             for (int i = 0; i < docked.Length; i++)
-                AppIcon(dock.rectTransform, new Vector2(16 + i * 156, -8), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
+                AppIcon(dock.rectTransform, new Vector2(10 + i * 125, -8), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
         }
 
         void Tile(RectTransform parent, Vector2 at, string label, string value, Color bg, Color valueColor)

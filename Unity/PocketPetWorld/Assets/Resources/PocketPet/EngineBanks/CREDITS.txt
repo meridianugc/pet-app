@@ -2,3 +2,5 @@ Engine sound banks (i6, v12, v8) were rendered with:
 - Engine Simulator by AngeTheGreat (ange-yaghi/engine-sim), MIT License, Copyright (c) 2022 Ange Yaghi
 - engine-sim-unity-audio bank generator by Vangardo, MIT License
 Presets used (Engine Simulator example engines): 2JZ inline-six (i6), Lexus 1LR-GUE V10 (v10), Ferrari F136 V8 (f136), GM LS V8 (v8, and coyote with a 7500 rpm redline), Subaru EJ25 unequal-header (ej25, 6700 rpm), generic 60-degree V6 (vq, 7400 rpm).
+
+moto (the dirt bike): a real motocross bike recorded on board, Freesound 450020 by kyles, CC0 (https://freesound.org/s/450020/), cut into loops by Tools/audio/moto.py.

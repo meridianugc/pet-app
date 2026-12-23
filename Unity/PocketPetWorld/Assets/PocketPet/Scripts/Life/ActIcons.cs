@@ -33,7 +33,7 @@ namespace PocketPet
             ("thinking-face", "ask about their life|deep talk|sit and think|daydream|what are you"), ("microphone", "practice a speech|write a speech|sing|record a song|talk to kaia|stand-up"),
             ("glowing-star", "celebrity|gear up"),
             // Vehicles and travel. (Named cars show the car itself.)
-            ("snowboarder", "snowboard"), ("bicycle", "ride the bike"), ("roller-coaster", "pacific plunge"), ("skis", "ski|skis|giant slalom|widowmaker|timberline|cub run|season pass|lift ticket|day ticket|slalom|rent it to skiers"),
+            ("snowboarder", "snowboard"), ("bicycle", "ride the bike|rides"), ("racing-car", "ride the dirt bike"), ("roller-coaster", "pacific plunge"), ("skis", "ski|skis|giant slalom|widowmaker|timberline|cub run|season pass|lift ticket|day ticket|slalom|rent it to skiers"),
             ("aerial-tramway", "chairlift|chair lift"), ("ice-skate", "skate|skates|skating"), ("ice-hockey", "hockey"), ("sled", "sled|snowmobile"),
             ("motor-boat", "motorboat|speedboat|boat|boats|deckhand|sea run"), ("canoe", "gondola|gondolier|canoe|kayak"), ("ferry", "ferry"), ("person-surfing", "surf|surfing|paddle"),
             ("racing-car", "kart|race a|r-spec|race"), ("night-with-stars", "night train|stargaze|northern lights"), ("locomotive", "train north|train to|rail"),

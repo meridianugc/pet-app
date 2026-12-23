@@ -1,0 +1,487 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The phone's Rides app. A dial of everything you can ride, each one a photo of the real thing: the
+    /// mountain bike and the dirt bike are under you the moment you pick them, and any car you own drives
+    /// itself over from down the road, pulls up at the curb and honks.
+    public partial class Life
+    {
+        BeachBike myBike;
+        Car moto;
+        bool superCalled;          // you called the Phantom: it waits for you instead of going home
+        const string BikePaint = "#E8562A";
+
+        /// You're on the dirt bike right now.
+        bool OnMoto => InCar && riding && moto != null && MyCar == moto;
+        /// Standing in your own yard or house, where the sidewalk out front is the nearest place to ride from.
+        bool AtHome => You.Grid == Home.Grid && !You.InTown(You.transform.position);
+
+        // ---------- The dial ----------
+
+        void OpenRides()
+        {
+            Hud.CloseModal();
+            var items = new List<RadialDial.Item>();
+            void Add(string label, string sub, string why, string key, Func<Transform, GameObject> model, Action pick) => items.Add(new RadialDial.Item
+            {
+                Label = label, Sub = why ?? sub, Enabled = why == null, ModelKey = key, Model = model, Pick = pick,
+            });
+            string bikes = BikeBlocked(), cars = CarCallBlocked();
+            Add("Mountain bike", "Trails, sidewalks, alleys  ·  free", bikes, "ride-trail", BikePhoto, CallBike);
+            Add("Dirt bike", "Fast, and fits anywhere  ·  free", bikes ?? (Away ? "It can't cross the ocean" : null), "ride-moto", MotoPhoto, CallMoto);
+            var mine = PackCurrent();
+            Add(CarName(Save.car), "Drives over to you", cars ?? (Save.repo ? "Repossessed. Pay your bills to get it back" : Arriving(MyCar) ? "Already on its way" : null), CarKey(mine), r => CarForPhoto(r, mine), () => CallCar(-1));
+            if (superCar != null && Save.garage >= 2)
+            {
+                var ph = Save.phantom ?? new OwnedCar();
+                Add(SuperSpec.Full, "Drives over to you", cars ?? (Arriving(superCar) ? "Already on its way" : null), "ride-phantom" + CarKey(ph), PhantomPhoto, CallPhantom);
+            }
+            for (int i = 0; i < Save.fleet.Count; i++)
+            {
+                int idx = i; var o = Save.fleet[i];
+                Add(CarName(o.model), "Drives over to you", cars, CarKey(o), r => CarForPhoto(r, o), () => CallCar(idx));
+            }
+            Hud.OpenDial("Call a ride", items, new RadialDial.Options { Icon = "bicycle" });
+        }
+
+        static GameObject BikePhoto(Transform parent)
+        {
+            var b = BeachBike.Spawn(parent, parent.position, 100, BikePaint, true);     // side on to the camera
+            b.enabled = false;
+            return b.gameObject;
+        }
+
+        static GameObject MotoPhoto(Transform parent)
+        {
+            var c = Car.Spawn(parent, DirtBike.Spec, parent.position, 100);
+            c.Running = false; c.enabled = false;
+            c.GetComponent<DirtBike>().enabled = false;
+            Car.All.Remove(c);
+            return c.gameObject;
+        }
+
+        GameObject PhantomPhoto(Transform parent)
+        {
+            var o = Instantiate(superCar.gameObject, parent);
+            o.transform.SetPositionAndRotation(parent.position, Quaternion.identity);
+            foreach (var m in o.GetComponentsInChildren<MonoBehaviour>()) m.enabled = false;
+            foreach (var l in o.GetComponentsInChildren<Light>()) l.enabled = false;
+            return o;
+        }
+
+        // ---------- Where you can call from ----------
+
+        bool Away => You.transform.position.z < -5000;
+
+        string IndoorsBlocked()
+        {
+            var me = You.transform.position;
+            if (InCar) return OnMoto ? "Hop off first" : "You're already driving";
+            if (liftBusy || towerRide || garageRide || onCoaster || palmBusy || flying || Sniping || InBootCamp || armyScript) return "Not right now";
+            if (Inside || Hall.At(me) || ParkingGarage.At(me) != null || Town.RoomAt(me, out _, out _) || (!AtHome && !You.InTown(me))) return "Head outside first";
+            return null;
+        }
+
+        string BikeBlocked()
+        {
+            var me = You.transform.position;
+            return IndoorsBlocked() ?? (!AtHome && Town.SeaFloor(me.x, me.z) < -0.12f ? "Get out of the water first" : null);
+        }
+
+        string CarCallBlocked()
+        {
+            string why = IndoorsBlocked();
+            if (why != null) return why;
+            if (!Save.carClaimed) return "Open your gift in the driveway first";
+            if (testing) return "Finish the test drive first";
+            if (Away || renting) return "Your cars are back home";
+            if (superOut) return "Park the Phantom first";
+            return CurbNear(You.transform.position, out _, out _) < 0 ? "No road around here. Take the dirt bike" : null;
+        }
+
+        // ---------- The bikes ----------
+
+        /// Where a bike shows up: right where you stand, or at the curb out front if you're at home. The heading
+        /// is yours, turned only if something is in the way or the camera would have a wall at its back.
+        (Vector3 at, float yaw, bool here) BikeSpot(float half)
+        {
+            if (AtHome) return (new Vector3(7.4f, 0, -9), 90, false);
+            var me = Flat(You.transform.position); float yaw = You.transform.eulerAngles.y;
+            foreach (bool roomy in new[] { true, false })
+                foreach (var turn in new[] { 0f, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 })
+                {
+                    var f = Quaternion.Euler(0, yaw + turn, 0) * Vector3.forward;
+                    if (!Town.Walkable(me + f * half) || !Town.Walkable(me - f * half)) continue;
+                    if (roomy && !(Open(me + f * 2.5f) && Open(me - f * 2.5f) && Open(me - f * 4.5f))) continue;
+                    return (me, yaw + turn, true);
+                }
+            return (me, yaw, true);
+        }
+
+        bool Open(Vector3 p) => Town.Walkable(p) && !Town.RoomAt(p, out _, out _);
+
+        void CallBike()
+        {
+            if (BikeBlocked() != null) return;
+            if (You.Bike != null) You.Bike.Dismount();
+            You.ResetAll();
+            var (at, yaw, here) = BikeSpot(0.8f);
+            if (myBike == null)
+            {
+                myBike = BeachBike.Spawn(transform, at, yaw, BikePaint, true);
+                var t = myBike.gameObject.AddComponent<Thing>();
+                t.Id = "mybike"; t.Title = "Mountain bike";
+                t.Add(new Act { Name = "Ride the bike", Minutes = 0.5f, Anim = "idle", Blocked = s => PalmBlocked(), OnDone = l => l.HopOn(l.myBike) });
+                myBike.Spot = t;
+            }
+            myBike.Home = at; myBike.HomeYaw = yaw; myBike.GoHome();
+            BikeStandSpot(myBike);
+            if (here) HopOn(myBike);
+            else Toast("Your mountain bike is out front, by the gate.");
+            Sfx("ui_pluck_001", 0.4f);
+        }
+
+        void CallMoto()
+        {
+            if (BikeBlocked() != null || Away || riding) return;
+            if (You.Bike != null) You.Bike.Dismount();
+            You.ResetAll();
+            var (at, yaw, here) = BikeSpot(1.05f);
+            at.y = Town.GroundY(at.x, at.z, SandFeet.Ground(at));
+            if (moto == null)
+            {
+                moto = Car.Spawn(transform, DirtBike.Spec, at, yaw);
+                moto.SetUpSound();
+                moto.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); Rig.Knock(v); };
+                moto.Landed += Landed;
+                moto.GetComponent<DirtBike>().Passenger = Mochi;
+                var t = moto.gameObject.AddComponent<Thing>();
+                t.Id = "moto"; t.Title = DirtBike.Spec.Full;
+                t.Add(new Act { Name = "Ride the dirt bike", Minutes = 0.5f, Anim = "idle", Blocked = s => PalmBlocked(), OnDone = l => l.RideMoto() });
+            }
+            moto.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            moto.Stop(); moto.Running = false;
+            PlaceMotoThing();
+            if (here) RideMoto();
+            else { Toast("Your dirt bike is out front, by the gate."); Sfx("ui_pluck_001", 0.4f); }
+        }
+
+        void RideMoto()
+        {
+            if (InCar || riding || moto == null) return;
+            rentOld = MyCar;
+            MyCar = moto;
+            riding = true;
+            moto.Fuel = 100;
+            moto.GetComponent<DirtBike>().Seat(Save.body, Save.skin, Save.hair, Save.top, Save.bottom, Save.under, Save.socks, Save.shoes);
+            EnterCar();
+            moto.RevUp(1.2f);
+        }
+
+        /// Called from EndRide: you stepped off, and it stays right there on its stand.
+        void MotoEnded(Car car)
+        {
+            Rig.CloseChase = false;
+            if (car == null || car != moto) return;
+            moto.GetComponent<DirtBike>().Empty();
+            PlaceMotoThing();
+        }
+
+        void PlaceMotoThing()
+        {
+            var t = moto.GetComponent<Thing>();
+            var at = moto.DriverDoor; at.y = 0;
+            if (!Town.Walkable(at)) { at = moto.transform.position + moto.transform.right * 0.85f; at.y = 0; }
+            t.Stand = at; t.Face = moto.transform.eulerAngles.y + 90;
+        }
+
+        void RidesTick(float dt)
+        {
+            var me = You.transform.position;
+            // Left far behind, a bike goes back in the shed until you call it again.
+            if (myBike != null && You.Bike != myBike)
+            {
+                BikeStandSpot(myBike);
+                if ((Flat(myBike.transform.position) - Flat(me)).sqrMagnitude > 160 * 160) { Destroy(myBike.gameObject); myBike = null; }
+            }
+            if (moto != null && MyCar != moto && (Flat(moto.transform.position) - Flat(me)).sqrMagnitude > 160 * 160) { Destroy(moto.gameObject); moto = null; }
+            ArriveTick(dt);
+        }
+
+        // ---------- A car drives over ----------
+
+        class Arrival
+        {
+            public Car Car;
+            public Thing Spot;
+            public List<Vector3> Path;      // every half meter, from where it starts to the curb
+            public float[] Limit;           // how fast it can take each of those spots
+            public float S, V, Waited, Gas;
+        }
+
+        Arrival coming;
+        const float PathStep = 0.5f;
+        bool Arriving(Car c) => coming != null && c != null && coming.Car == c;
+
+        /// The street closest to you that a car can stop on (an index into the road graph, -1 if there's
+        /// none within 250 m): no highways, ramps or bridges.
+        int CurbNear(Vector3 me, out Vector3 spot, out float away)
+        {
+            if (rNodes == null) BuildRoadGraph();
+            int best = -1; away = 250; spot = me;
+            for (int i = 0; i < rEdges.Count; i++)
+            {
+                var e = rEdges[i];
+                if (!Street(e)) continue;
+                var q = OnSegment(rNodes[e.A].P, rNodes[e.B].P, me, out _);
+                float d = (q - Flat(me)).magnitude;
+                if (d < away) { away = d; best = i; spot = q; }
+            }
+            return best;
+        }
+
+        static bool Street(REdge e) => !e.Road.Highway && !e.Road.Sky && !e.OneWay && e.Len > 4;
+
+        /// Where the car stops: on your side of the street, clear of corners and of cars already standing there.
+        List<Vector3> RouteToYou(Vector3 me, float width, float length, Car self)
+        {
+            int at = CurbNear(me, out var stop, out _);
+            if (at < 0) return null;
+            var edge = rEdges[at];
+            Vector3 a = rNodes[edge.A].P, b = rNodes[edge.B].P, dir = (b - a).normalized;
+            if (Vector3.Dot(Right(dir), Flat(me) - stop) < 0) { dir = -dir; (a, b) = (b, a); }      // traffic keeps right, so this way you're on its curb side
+            float len = (b - a).magnitude, keep = Mathf.Min(12, len * 0.4f);
+            float t = Mathf.Clamp(Vector3.Dot(stop - a, dir), keep, len - keep);
+            float lane = LaneOffset(a, b), curb = Mathf.Max(lane, edge.Road.Width / 2 - width / 2 - 0.35f);
+            bool Taken(float s)
+            {
+                var p = a + dir * s + Right(dir) * curb;
+                foreach (var c in Car.All) if (c != null && c != self && c != MyCar && (Flat(c.transform.position) - p).magnitude < (c.Length + length) / 2 + 0.6f) return true;
+                return false;
+            }
+            for (int k = 1; k <= 6 && Taken(t); k++) t = Mathf.Clamp(t + (k % 2 == 1 ? -1 : 1) * k * 5.5f, keep, len - keep);
+            stop = a + dir * t;
+
+            // Backwards from there along the streets, every way it could have come from.
+            var ways = new List<(List<Vector3> pts, float len)>();
+            void Back(int node, int via, float gone, List<Vector3> pts)
+            {
+                if (ways.Count > 60) return;
+                bool any = false;
+                foreach (var (to, ei) in rNodes[node].Adj)
+                {
+                    var e = rEdges[ei];
+                    if (ei == via || !Street(e) || (rNodes[node].Over && e.Road != rEdges[via].Road)) continue;
+                    any = true;
+                    Vector3 from = rNodes[node].P, far = rNodes[to].P;
+                    float left = Reach0 - gone;
+                    if (e.Len >= left) { ways.Add((new List<Vector3>(pts) { Vector3.MoveTowards(from, far, Mathf.Max(left, 3)) }, Reach0)); continue; }
+                    Back(to, ei, gone + e.Len, new List<Vector3>(pts) { far });
+                }
+                if (!any) ways.Add((pts, gone));
+            }
+            if (t >= Reach0) ways.Add((new List<Vector3> { stop, stop - dir * Reach0 }, Reach0));
+            else Back(edge.A == NodeAt(edge, a) ? edge.A : edge.B, at, t, new List<Vector3> { stop, a });
+
+            // The best start is one you can't see, so it never pops up in front of you.
+            List<Vector3> best = null; float score = float.MinValue;
+            foreach (var (pts, l) in ways)
+            {
+                if (pts.Count < 2) continue;
+                var v = Rig.Cam.WorldToViewportPoint(pts[pts.Count - 1] + Vector3.up);
+                bool seen = v.z > 0 && v.z < 170 && v.x > -0.05f && v.x < 1.05f && v.y > -0.05f && v.y < 1.05f;
+                float sc = l - (seen ? 60 : 0) - pts.Count * 3;
+                if (sc > score) { score = sc; best = pts; }
+            }
+            if (best == null) return null;
+            var raw = new List<Vector3>(best); raw.Reverse();
+            for (int i = raw.Count - 1; i > 0; i--) if ((raw[i] - raw[i - 1]).sqrMagnitude < 0.25f) raw.RemoveAt(i);
+            if (raw.Count < 2) return null;
+            var corners = new List<Vector3> { raw[0] + Right((raw[1] - raw[0]).normalized) * LaneOffset(raw[0], raw[1]) };
+            corners.AddRange(InLane(raw[0], raw.GetRange(1, raw.Count - 1)));
+            var path = Rounded(corners);
+            // Over to the curb at the end.
+            var stopAt = path[path.Count - 1];
+            for (int i = 0; i < path.Count; i++)
+            {
+                float left = Vector3.Dot(stopAt - path[i], dir);
+                if (left > 16 || Mathf.Abs(Vector3.Dot(stopAt - path[i], Right(dir))) > 0.3f || (path.Count - i) * PathStep > 18) continue;
+                path[i] += Right(dir) * (curb - lane) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 4, left));
+            }
+            return path;
+        }
+
+        const float Reach0 = 90;          // meters of road it covers to get to you
+        int NodeAt(REdge e, Vector3 p) => (rNodes[e.A].P - p).sqrMagnitude < (rNodes[e.B].P - p).sqrMagnitude ? e.A : e.B;
+
+        /// The corners rounded off, as a car takes them, with a point every half meter.
+        static List<Vector3> Rounded(List<Vector3> c)
+        {
+            var fine = new List<Vector3> { c[0] };
+            for (int i = 1; i + 1 < c.Count; i++)
+            {
+                Vector3 u = c[i] - c[i - 1], w = c[i + 1] - c[i];
+                float cut = Mathf.Min(6.5f, u.magnitude * 0.48f, w.magnitude * 0.48f);
+                if (Vector3.Angle(u, w) < 3 || cut < 0.2f) { fine.Add(c[i]); continue; }
+                Vector3 p0 = c[i] - u.normalized * cut, p2 = c[i] + w.normalized * cut;
+                for (int k = 0; k <= 12; k++) { float t = k / 12f; fine.Add((1 - t) * (1 - t) * p0 + 2 * t * (1 - t) * c[i] + t * t * p2); }
+            }
+            fine.Add(c[c.Count - 1]);
+            var pts = new List<Vector3> { fine[0] };
+            float carry = 0;
+            for (int i = 1; i < fine.Count; i++)
+            {
+                float l = (fine[i] - fine[i - 1]).magnitude;
+                for (float s = PathStep - carry; s <= l; s += PathStep) pts.Add(Vector3.Lerp(fine[i - 1], fine[i], s / l));
+                carry = Mathf.Repeat(carry + l, PathStep);
+            }
+            return pts;
+        }
+
+        /// i: a car from your fleet, or -1 for the one you're using now.
+        void CallCar(int i)
+        {
+            if (CarCallBlocked() != null || (i < 0 && Save.repo) || i >= Save.fleet.Count) return;
+            var spec = Car.Lineup[Mathf.Clamp(i < 0 ? Save.car : Save.fleet[i].model, 0, Car.Lineup.Length - 1)];
+            var path = RouteToYou(You.transform.position, spec.Width > 0 ? spec.Width : 2.1f, 4.6f, null);
+            if (path == null || path.Count < 4) { Toast("No way for a car to get here.", true); return; }
+            CutArrival(coming?.Car);
+            float yaw = Quaternion.LookRotation(path[2] - path[0]).eulerAngles.y;
+            if (i >= 0) SwapTo(i, false, path[0], yaw);
+            else
+            {
+                UnblockCar();
+                Save.carBelow = false; Save.carGarage = 0; Save.parkedOnStreetAt = -1;
+                MyCar.transform.SetPositionAndRotation(path[0], Quaternion.Euler(0, yaw, 0));
+                MyCar.Stop();
+            }
+            UnblockCar();
+            SendCar(MyCar, carThing, path);
+        }
+
+        void CallPhantom()
+        {
+            if (CarCallBlocked() != null || superCar == null) return;
+            var path = RouteToYou(You.transform.position, superCar.Width, superCar.Length, superCar);
+            if (path == null || path.Count < 4) { Toast("No way for a car to get here.", true); return; }
+            CutArrival(coming?.Car);
+            superLoose = superCalled = true;
+            SendCar(superCar, superThing, path);
+        }
+
+        void SendCar(Car car, Thing spot, List<Vector3> path)
+        {
+            // How fast it can go at every spot: easy round the corners, and braking in time for the next slow one.
+            int n = path.Count;
+            var limit = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                int a = Mathf.Max(0, i - 3), b = Mathf.Min(n - 1, i + 3);
+                float bend = i - a < 1 || b - i < 1 ? 0 : Vector3.Angle(path[i] - path[a], path[b] - path[i]) * Mathf.Deg2Rad / ((b - a) * PathStep / 2);
+                limit[i] = Mathf.Clamp(bend > 1e-3f ? Mathf.Sqrt(4.2f / bend) : 99, 4, 16);
+            }
+            limit[n - 1] = 0;
+            for (int i = n - 2; i >= 0; i--) limit[i] = Mathf.Min(limit[i], Mathf.Sqrt(limit[i + 1] * limit[i + 1] + 2 * 4.2f * PathStep));
+            car.Ai = true; car.Running = true; car.SetLights(true);
+            coming = new Arrival { Car = car, Spot = spot, Path = path, Limit = limit, V = Mathf.Min(11, limit[0]) };
+            Place(coming, 0.001f, false);
+            Toast("Your " + car.Spec.Name + " is on its way.");
+            Sfx("ui_pluck_001", 0.4f);
+        }
+
+        /// Stops an arrival right where the car is (you're getting in, or calling something else).
+        void CutArrival(Car car)
+        {
+            if (car == null || !Arriving(car)) return;
+            var c = coming; coming = null;
+            Settle(c);
+        }
+
+        void Settle(Arrival c)
+        {
+            var car = c.Car;
+            car.Ai = false; car.AiGas = 0; car.Heard = 0;
+            car.Stop(); car.Running = false; car.SetLights(false);
+            if (car == MyCar && !superOut) { SaveCar(); PlaceCarThing(); }
+            else { c.Spot.Stand = car.DriverDoor; c.Spot.Face = car.transform.eulerAngles.y + 90; }
+        }
+
+        void Place(Arrival c, float dt, bool braking)
+        {
+            Vector3 On(float s) { s = Mathf.Clamp(s, 0, c.Path.Count - 1.001f); int i = (int)s; return Vector3.Lerp(c.Path[i], c.Path[i + 1], s - i); }
+            float at = c.S / PathStep;
+            var p = On(at);
+            var dir = On(at + 2.4f) - On(at - 2.8f);
+            var was = c.Car.transform.position;
+            p.y = Town.GroundY(p.x, p.z, dt > 0.002f ? was.y : 0);
+            c.Car.AiGas = c.Gas;
+            c.Car.Heard = Mathf.Clamp01(1.15f - (p - Rig.Cam.transform.position).magnitude / 55) * 0.8f;
+            c.Car.Drive(p, dir.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(Flat(dir)) : c.Car.transform.rotation, c.V, braking);
+            c.Spot.Stand = c.Car.DriverDoor; c.Spot.Face = c.Car.transform.eulerAngles.y + 90;
+        }
+
+        void ArriveTick(float dt)
+        {
+            if (coming == null || dt <= 0) return;
+            var c = coming;
+            if (c.Car == null) { coming = null; return; }
+            float end = (c.Path.Count - 1) * PathStep, left = end - c.S;
+            float want = c.Limit[Mathf.Clamp((int)(c.S / PathStep) + 1, 0, c.Limit.Length - 1)];
+            // Another car in the way: slow down behind it, and after a few seconds find a way round. You in the
+            // way: it never drives at you, it stops there and that's where you get in.
+            float gap = Ahead(c, out bool you);
+            if (gap < 40 && (you || c.Waited < 4)) want = Mathf.Min(want, Mathf.Sqrt(2 * 4.5f * Mathf.Max(gap - 1.5f, 0)));
+            if (c.V < 0.5f && gap < 4) c.Waited += dt;
+            // You're already walking over to it: it stops for you.
+            bool wanted = You.Current != null && You.Current.Thing == c.Spot;
+            if (wanted) want = 0;
+            float before = c.V;
+            bool there = left < 0.5f || (you && c.Waited > 1.2f);
+            c.V = Mathf.MoveTowards(c.V, want, (want < c.V ? 7 : 4) * dt);
+            if (!wanted && left > 0.4f && gap > 3) c.V = Mathf.Max(c.V, 0.6f);
+            c.Gas = Mathf.MoveTowards(c.Gas, c.V > before + 0.001f ? 0.6f : c.V >= before && c.V > 3 ? 0.2f : 0, dt * 3);
+            c.S = Mathf.Min(end, c.S + c.V * dt);
+            Place(c, dt, c.V < before - 0.001f);
+            if (!there && !(wanted && c.V < 0.05f)) return;
+            coming = null;
+            Settle(c);
+            if (wanted) return;
+            c.Car.Honk();
+            StartCoroutine(Flash(c.Car));
+            float far = (Flat(c.Car.transform.position) - Flat(You.transform.position)).magnitude;
+            Toast("Your " + c.Car.Spec.Name + (far > 35 ? " is waiting on the nearest road, " + Mathf.RoundToInt(far * 3.28f / 10) * 10 + " feet away." : " is here."));
+            if (far > 35) SetWaypoint(c.Car.transform.position, "Your " + c.Car.Spec.Name);
+        }
+
+        /// Meters of free road in front of the bumper, and whether it's you standing there.
+        float Ahead(Arrival c, out bool you)
+        {
+            float free = 99; int from = (int)(c.S / PathStep), to = Mathf.Min(c.Path.Count, from + 60);
+            float nose = c.Car.Length / 2;
+            void Check(Vector3 q, float half, float wide)
+            {
+                q = Flat(q);
+                if ((q - Flat(c.Car.transform.position)).sqrMagnitude > 38 * 38) return;
+                for (int i = from + 2; i < to; i++)
+                {
+                    if ((Flat(c.Path[i]) - q).sqrMagnitude > wide * wide) continue;
+                    free = Mathf.Min(free, (i - from) * PathStep - nose - half);
+                    return;
+                }
+            }
+            foreach (var o in Car.All) if (o != null && o != c.Car && o.gameObject.activeInHierarchy && Mathf.Abs(o.transform.position.y - c.Car.transform.position.y) < 2.5f) Check(o.transform.position, o.Length / 2 - 1, 1.7f);
+            float cars = free;
+            if (!InCar) Check(You.transform.position, 0.4f, 1.5f);
+            you = free < cars;
+            return free;
+        }
+
+        System.Collections.IEnumerator Flash(Car car)
+        {
+            for (int i = 0; i < 4 && car != null && !car.Player; i++) { car.SetLights(i % 2 == 0); yield return new WaitForSeconds(0.18f); }
+        }
+    }
+}

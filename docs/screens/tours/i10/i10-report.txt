@@ -1,0 +1,20 @@
+I-10 East #0: 277 m from (-156.00, 0.00, -300.00) to (-41.00, 13.50, -112.00), steepest 7.8% at 166, tightest 37 m at 189
+I-10 East #1: 1595 m from (-41.00, 13.50, -112.00) to (1552.00, 13.50, -140.00), steepest 0.0% at 0, tightest 245 m at 945
+I-10 East #2: 286 m from (1552.00, 13.50, -140.00) to (1838.00, 0.00, -146.00), steepest 7.4% at 161, tightest 79 m at 3
+I-10 West #3: 286 m from (1838.00, 0.00, -134.00) to (1552.00, 7.00, -140.00), steepest 4.1% at 182, tightest 79 m at 239
+I-10 West #4: 1595 m from (1552.00, 7.00, -140.00) to (-41.00, 7.00, -112.00), steepest 0.0% at 0, tightest 245 m at 650
+I-10 West #5: 264 m from (-41.00, 7.00, -112.00) to (-156.00, 0.00, 63.00), steepest 4.0% at 167, tightest 37 m at 129
+Exit 15 #7: 133 m from (839.60, 7.00, -131.45) to (753.00, 0.00, -48.00), steepest 9.9% at 74, tightest 28 m at 8
+Exit 18 #6: 269 m from (719.83, 13.50, -113.94) to (887.00, 0.00, -282.00), steepest 8.3% at 184, tightest 32 m at 8
+Exit 18 #8: 114 m from (966.00, 7.00, -138.50) to (916.00, 0.00, -58.00), steepest 9.0% at 64, tightest 18 m at 6
+e-start-to-exit18
+  done True in 85 s, bumps 0, furthest from the middle 9.5, height gap 0.1, at (886.93, 0.00, -302.65)
+e-to-eastgate
+  done True in 42 s, bumps 0, furthest from the middle 10.3, height gap 0.1, at (1859.06, 0.00, -146.00)
+w-eastgate-to-exit18
+  bump 4.5 at (916.02, 0.00, -45.94)
+  done True in 66 s, bumps 1, furthest from the middle 10.1, height gap 0.5, at (916.02, 0.00, -45.98)
+w-to-exit15
+  done True in 24 s, bumps 0, furthest from the middle 2.4, height gap 0.2, at (751.97, 0.00, -27.24)
+w-to-loop1
+  done True in 41 s, bumps 0, furthest from the middle 10.1, height gap 0.1, at (-156.00, 0.00, 83.24)
