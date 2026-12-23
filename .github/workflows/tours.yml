@@ -89,7 +89,7 @@ jobs:
       - name: Install a software graphics driver
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q xvfb mesa-vulkan-drivers libvulkan1
+          sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libgl1
 
       - name: Run the tour
         env:
@@ -100,8 +100,7 @@ jobs:
           mkdir -p "$DATA" && echo "$TOUR" > "$DATA/shots.flag"
           GAME=$(find "$RUNNER_TEMP/game/StandaloneLinux64" -maxdepth 1 -type f -name "PocketPet*" ! -name "*.so" | head -1)
           chmod +x "$GAME"
-          export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
-          xvfb-run -a -s "-screen 0 1311x603x24" "$GAME" -screen-width 1311 -screen-height 603 -screen-fullscreen 0 -logFile "$RUNNER_TEMP/game.log" &
+          xvfb-run -a -s "-screen 0 1311x603x24 +extension GLX" "$GAME" -force-glcore -screen-width 1311 -screen-height 603 -screen-fullscreen 0 -logFile "$RUNNER_TEMP/game.log" &
           for i in $(seq 1 1560); do
             [ -f "$DATA/shots/done.txt" ] && break
             sleep 5
@@ -110,7 +109,7 @@ jobs:
           done
           mkdir -p "$RUNNER_TEMP/shots"
           cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
-          grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true
+          grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU|OpenGL|renderer" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true
           ls -la "$RUNNER_TEMP/shots"
 
       - name: Save the pictures to the branch
