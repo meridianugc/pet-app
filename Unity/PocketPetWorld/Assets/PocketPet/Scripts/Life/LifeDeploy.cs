@@ -45,6 +45,9 @@ namespace PocketPet
             ("recon", "Silent recon", "camera", "Take Ironwood Deep up to the Red Talon anchorage without being heard, and photograph the freighter and her escort through the periscope. Look, don't shoot.", 1, "sub"),
             ("sink", "Sink the arms freighter", "bullseye", "An arms freighter is running for the Talon coast with two gunboats. Get ahead of her at periscope depth and torpedo her.", 2, "sub"),
             ("wolf", "Convoy hunt", "bomb", "A Red Talon convoy: two freighters and three gunboats hunting for you. Sink both freighters and get home.", 3, "sub"),
+            ("intercept", "Intercept the bombers", "airplane", "Two Red Talon bombers and a fighter escort are coming down from the north to bomb FOB Anvil. Take off, find them and shoot them down before they get there.", 1, "jet"),
+            ("dogfight", "Win the sky", "crossed-swords", "Red Talon is flying fighters over the range. Clear the sky, then deal with whatever they send next.", 2, "jet"),
+            ("strike", "Strike the depot", "bomb", "Red Talon's arms depot sits in the north valley under two SAM sites and a fighter patrol. Knock out the SAMs, then put a guided bomb on the depot.", 3, "jet"),
         };
 
         static readonly string[] SquadNames = { "Sgt. Cole", "Spc. Okafor", "Pvt. Ruiz", "Pfc. Lindqvist" };
@@ -84,7 +87,6 @@ namespace PocketPet
         {
             if (s.army < 2) return "Finish boot camp first";
             if (RouteGroup == "") return "Pick a route first";
-            if (s.armyRoute == "jetpilot") return "Your route ships out in a later update";
             if (s.careerLevel < 1) return "Recruits don't deploy. Make Private first";
             return null;
         }
@@ -100,6 +102,15 @@ namespace PocketPet
                     new RadialDial.Item { Label = "Report aboard", Icon = "ship", Sub = OnSub ? "Fly to Port Ironwood and join Ironwood Deep" : "Fly to Port Ironwood and join the Stalwart", Pick = () => StartCoroutine(FlyOut()) },
                     new RadialDial.Item { Label = "Not today", Icon = "door", Pick = () => { } },
                 }, new RadialDial.Options { Icon = "anchor", Text = "Captain Brooks: \"The Navy's asking for you. Naval Station Port Ironwood is on the coast north of here. Red Talon runs guns by sea to the desert, and the fleet stops them. Commander Reyes has the destroyer Stalwart, XO Park the submarine Ironwood Deep. Report to the operations room.\"" });
+                return;
+            }
+            if (Save.armyRoute == "jetpilot")
+            {
+                Hud.OpenDial("Ship out", new List<RadialDial.Item>
+                {
+                    new RadialDial.Item { Label = "Wheels up", Icon = "airplane", Sub = "Fly to FOB Anvil and the Shrike squadron", Pick = () => StartCoroutine(FlyOut()) },
+                    new RadialDial.Item { Label = "Not today", Icon = "door", Pick = () => { } },
+                }, new RadialDial.Options { Icon = "airplane", Text = "Captain Brooks: \"The Shrikes fly out of the strip south of FOB Anvil. Red Talon has old fighters, bombers and missile sites out there, and you're what keeps them off our people's heads. Your jet's fueled.\"" });
                 return;
             }
             Hud.OpenDial("Ship out", new List<RadialDial.Item>
@@ -205,6 +216,7 @@ namespace PocketPet
         {
             Gore.Clean(You.Look);
             int lost = mission;
+            bool jet = InJet;
             Save.hp = 65; Save.armor = 0;
             Save.perf = Mathf.Clamp(Save.perf - 3, 0, 100);
             FlyBackToCamp();
@@ -212,7 +224,7 @@ namespace PocketPet
             Sfx("ui_error_004", 0.6f);
             bool sea = AtSea;
             Hud.OpenDial("Medevac", new List<RadialDial.Item> { new RadialDial.Item { Label = "Back on my feet", Icon = "hospital", Pick = () => { } } },
-                new RadialDial.Options { Icon = "hospital", MustPick = true, Text = (sea ? "\"Abandon ship!\" Cold water, then a rescue swimmer's arms round you and the rotor wash of a helicopter." : "Everything goes dark. You hear rotors, then Okafor's voice: \"Stay with me!\"") + "\n\nYou wake up in the Camp Ironwood aid station. The Army covers the bill." + (lost >= 0 ? " The squad pulled back and " + Missions[lost].name.ToLower() + " will have to wait." : "") + "\n\nPerformance -3" });
+                new RadialDial.Options { Icon = "hospital", MustPick = true, Text = (jet ? "You pull the handle and the seat fires you out into the sky. The chute snaps open, the desert comes up fast, and a rescue helicopter is there before the dust settles." : sea ? "\"Abandon ship!\" Cold water, then a rescue swimmer's arms round you and the rotor wash of a helicopter." : "Everything goes dark. You hear rotors, then Okafor's voice: \"Stay with me!\"") + "\n\nYou wake up in the Camp Ironwood aid station. The Army covers the bill." + (lost >= 0 ? " The squad pulled back and " + Missions[lost].name.ToLower() + " will have to wait." : "") + "\n\nPerformance -3" });
         }
 
         // ---------- The squad ----------
@@ -474,7 +486,7 @@ namespace PocketPet
 
         void OrdersTick(float dt)
         {
-            if (mission < 0 || missionStage == 0 || InTank || InHeli || InShip) return;
+            if (mission < 0 || missionStage == 0 || InTank || InHeli || InShip || InJet) return;
             // Stay with the squad.
             var cole = Cole;
             if (cole != null && cole.Body != null && !cole.Down)
@@ -517,9 +529,9 @@ namespace PocketPet
         }
 
         string RankName(int level) => MyCareer != null ? MyCareer.Titles[Mathf.Clamp(level, 0, MyCareer.Titles.Length - 1)] : "Private";
-        int MissionPay(int k) => new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850 }[k] + Save.careerLevel * 50;
+        int MissionPay(int k) => new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850, 600, 750, 900 }[k] + Save.careerLevel * 50;
         /// Which missions your route gets: sub crews have their own.
-        string MissionGroup => Save.armyRoute == "subcrew" ? "sub" : RouteGroup;
+        string MissionGroup => Save.armyRoute == "subcrew" ? "sub" : Save.armyRoute == "jetpilot" ? "jet" : RouteGroup;
 
         void StartMission(int k)
         {
@@ -530,6 +542,7 @@ namespace PocketPet
             holdFire = false;
             var m = deployMap;
             if (Missions[k].group == "navy" || Missions[k].group == "sub") { Save.hp = 100; StartNavyMission(Missions[k].id); Sfx("ui_confirmation_002", 0.5f); return; }
+            if (Missions[k].group == "jet") { Save.hp = 100; StartJetMission(Missions[k].id); Sfx("ui_confirmation_002", 0.5f); return; }
             // Back to the gate with the squad.
             You.Place(m.FobGate + new Vector3(0, 0, -1.5f), 0);
             for (int i = 0; i < squad.Count; i++)
@@ -612,6 +625,7 @@ namespace PocketPet
             if (mission >= 0 && Missions[mission].group == "armor") EndArmorMission();
             if (mission >= 0 && Missions[mission].group == "aviation") EndAirMission();
             if (mission >= 0 && (Missions[mission].group == "navy" || Missions[mission].group == "sub")) EndNavyMission();
+            if (mission >= 0 && Missions[mission].group == "jet") EndJetMission();
             mission = -1; missionStage = 0;
             holdFire = false;
             if (objBeacon != null) objBeacon.SetActive(false);
@@ -653,6 +667,7 @@ namespace PocketPet
             if (Missions[mission].group == "armor") { ArmorMissionTick(dt); return; }
             if (Missions[mission].group == "navy" || Missions[mission].group == "sub") { NavyMissionTick(dt); return; }
             if (Missions[mission].group == "aviation") { AirMissionTick(dt); return; }
+            if (Missions[mission].group == "jet") { JetMissionTick(dt); return; }
             switch (Missions[mission].id)
             {
                 case "patrol":
@@ -917,10 +932,11 @@ namespace PocketPet
             }
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
-            if (InTank || InHeli || InShip) gunOut = false;
+            if (InTank || InHeli || InShip || InJet) gunOut = false;
             else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
             ArmorTick();
             NavyTick();
+            JetTick(dt);
         }
     }
 }
