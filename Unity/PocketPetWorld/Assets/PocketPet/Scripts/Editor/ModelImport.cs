@@ -25,7 +25,7 @@ namespace PocketPet.EditorTools
             importer.importCameras = false;
             importer.importLights = false;
             var p = assetPath.Replace('\\', '/');
-            importer.isReadable = p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/");   // outfits split at runtime; body kits read the car shape
+            importer.isReadable = p.EndsWith("/ShibaInu.fbx") || p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/");   // outfits split at runtime; body kits read the car shape, fur the dog's
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.importAnimation = true;
