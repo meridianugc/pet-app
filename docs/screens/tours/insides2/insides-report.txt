@@ -1,0 +1,32 @@
+1101-bolt-in: 1 fps, 0.88 GB
+1102-bolt-out: 1 fps, 0.88 GB
+1103-bolt: 3 fps, 0.88 GB
+   bolt: 265 renderers, 88k triangles
+1106-coffee-in: 1 fps, 0.88 GB
+1107-coffee-out: 1 fps, 0.88 GB
+1108-coffee: 3 fps, 0.88 GB
+   coffee: 285 renderers, 90k triangles
+1111-pizza-in: 1 fps, 0.88 GB
+1112-pizza-out: 1 fps, 0.88 GB
+1113-pizza: 3 fps, 0.88 GB
+   pizza: 281 renderers, 87k triangles
+1116-bank-in: 1 fps, 0.88 GB
+1117-bank-out: 2 fps, 0.88 GB
+1118-bank: 2 fps, 0.88 GB
+   bank: 231 renderers, 81k triangles
+1121-lumen-in: 1 fps, 0.88 GB
+1122-lumen-out: 2 fps, 0.88 GB
+1123-lumen: 2 fps, 0.88 GB
+   lumen: 216 renderers, 87k triangles
+1126-records-in: 1 fps, 0.90 GB
+1127-records-out: 1 fps, 0.90 GB
+1128-records: 2 fps, 0.90 GB
+   records: 202 renderers, 100k triangles
+1131-news-in: 1 fps, 0.90 GB
+1132-news-out: 1 fps, 0.90 GB
+1133-news: 3 fps, 0.90 GB
+   news: 147 renderers, 57k triangles
+1136-hawks-in: 1 fps, 0.90 GB
+1137-hawks-out: 1 fps, 0.90 GB
+1138-hawks: 1 fps, 0.90 GB
+   hawks: 246 renderers, 85k triangles
