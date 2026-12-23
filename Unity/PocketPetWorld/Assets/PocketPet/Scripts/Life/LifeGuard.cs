@@ -91,7 +91,7 @@ namespace PocketPet
                 // app's model files are shared with things built later, which may still need to read them.
                 if (m == null || m.GetInstanceID() >= 0 || !m.isReadable || keep.Contains(m) || !done.Add(m)) continue;
                 bytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m);
-                m.UploadMeshData(true);
+                MeshPack.Finish(m);
                 n++;
             }
             return (n, bytes);

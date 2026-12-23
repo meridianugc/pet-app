@@ -296,7 +296,7 @@ namespace PocketPet
             if (!any) return;
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
-            if (release) mesh.UploadMeshData(true);
+            if (release) MeshPack.Finish(mesh);
             var go = new GameObject("Shade"); go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false;
@@ -337,7 +337,7 @@ namespace PocketPet
                     mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                     mesh.RecalculateBounds();
                     mesh.name = KitMesh;
-                    if (release) mesh.UploadMeshData(true);   // abroad: the GPU copy is all we need, halves the memory
+                    if (release) MeshPack.Finish(mesh);   // abroad: the GPU copy is all we need, halves the memory
                     var go = new GameObject(m.name);
                     go.transform.SetParent(root.transform, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
