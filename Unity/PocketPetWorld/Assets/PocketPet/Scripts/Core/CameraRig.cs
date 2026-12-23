@@ -435,7 +435,7 @@ namespace PocketPet
             position = ParkingGarage.CameraFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
-            push = snap ? want : Vector3.Lerp(push, want, 1 - Mathf.Exp(-dt * (want.sqrMagnitude > push.sqrMagnitude ? 12 : 3.5f)));
+            push = snap ? want : push + Vector3.ClampMagnitude((want - push) * (1 - Mathf.Exp(-dt * (want.sqrMagnitude > push.sqrMagnitude ? 12 : 3.5f))), 13 * dt);
             float reach = 5.5f + sp * 0.4f;
             // Lean the view into the turn you're making, so you see where the road goes.
             leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
@@ -494,9 +494,15 @@ namespace PocketPet
             if (len < 1f) return cam;
             nearSolids.Clear();
             float x0 = Mathf.Min(a.x, b.x) - 1, x1 = Mathf.Max(a.x, b.x) + 1, z0 = Mathf.Min(a.y, b.y) - 1, z1 = Mathf.Max(a.y, b.y) + 1;
-            foreach (var r in Car.Solids)
+            // Up on a highway only the tall buildings count: what stands on the ground is far below.
+            if (car.y > 3 && Town.I != null)
             {
-                if (Mathf.Min(r.width, r.height) < 1.5f) continue;              // posts, signs and thin garage walls
+                foreach (var (foot, top) in Town.I.Roofs)
+                    if (top > car.y + 2 && foot.xMax > x0 && foot.xMin < x1 && foot.yMax > z0 && foot.yMin < z1 && !foot.Contains(a)) nearSolids.Add(new Rect(foot.x - 0.5f, foot.y - 0.5f, foot.width + 1, foot.height + 1));
+            }
+            else foreach (var r in Car.Solids)
+            {
+                if (Mathf.Min(r.width, r.height) < 1.5f || Mathf.Max(r.width, r.height) < 2.6f) continue;    // posts, signs, bridge piers and thin garage walls
                 if (r.xMax < x0 || r.xMin > x1 || r.yMax < z0 || r.yMin > z1) continue;
                 if (r.Contains(a)) continue;                                      // the car is parked inside it
                 nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));

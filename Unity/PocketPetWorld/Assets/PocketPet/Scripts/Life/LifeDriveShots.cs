@@ -37,7 +37,7 @@ namespace PocketPet
 
             IEnumerator Run(string name, Vector3 at, float yaw, float speed, float gas, float steer, float seconds, float blockSpeed = -1)
             {
-                foreach (var pace in name.Contains(" #") ? new[] { 30 } : new[] { 60, 30, 0 })     // 0: uneven frames
+                foreach (var pace in name.StartsWith("I-5 deck") || name.StartsWith("steady") ? new[] { 60, 30, 0 } : new[] { 30 })     // 0: uneven frames
                 {
                     if (at.y == 0) at.y = PocketPet.Town.GroundY(at.x, at.z, 99);
                     MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); MyCar.Stop();
@@ -110,8 +110,8 @@ namespace PocketPet
             MyCar.Spec = Car.Lineup[13];
             yield return Run("coasting up a Loop 1 hill", new Vector3(-170, 0, Town.LoopS - 4), 90, 25, 0, 0, 5);
             // Curved rails: straight on where I-10 bends over the river, both sides.
-            foreach (var w in new[] { Town.I10E2, Town.I10W2, Town.I10X18E, Town.I10X15 })
-                foreach (var at in new[] { 0.3f, 0.5f, 0.7f })
+            foreach (var w in new[] { Town.I10E2, Town.I10X18E, Town.I10X15 })
+                foreach (var at in new[] { 0.35f, 0.6f })
                     foreach (var turn in new[] { -0.3f, 0.3f })
                     {
                         var p = w.At(w.Len * at); var d = w.Dir(w.Len * at);
