@@ -189,11 +189,11 @@ namespace PocketPet
         /// Puts up one building. `streets` has a bit for every side that faces a street, `joined` one
         /// for every side built against a neighbor. Everything the rest of the game asks about a
         /// building (solid, map, roof height) is filed here too.
-        void CityBuilding(Kit k, CityFronts fronts, Rect foot, int look, int floors, int streets, int joined, int seed, bool flat = false, string lobby = null, bool shops = true)
+        void CityBuilding(Kit k, CityFronts fronts, Rect foot, int look, int floors, int streets, int joined, int seed, bool flat = false, string lobby = null, bool shops = true, int[] named = null)
         {
             var s = LookOf(look);
             float fh = s.Cell.y;
-            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby, shops);
+            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby, shops, named);
             float y = ShopTall;
             Solids.Add(new Rect(foot.x + 0.05f, foot.y + 0.05f, foot.width - 0.1f, foot.height - 0.1f));
             Map.Add((foot, MapBlock, 3));
