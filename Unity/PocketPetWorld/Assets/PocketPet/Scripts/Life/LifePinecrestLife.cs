@@ -113,6 +113,8 @@ namespace PocketPet
 
             // Steam over the springs and the hot tubs.
             foreach (var s in Town.PineSteam) pineSteamFx.Add(Steam(s));
+            // Wood smoke from the chimneys nearest you.
+            foreach (var s in Town.PineSmoke()) pineSteamFx.Add(Steam(s, true));
 
             BuildMountainDates();
             SetUpPineDeal();
@@ -129,7 +131,7 @@ namespace PocketPet
             return t;
         }
 
-        ParticleSystem Steam(Transform at)
+        ParticleSystem Steam(Transform at, bool smoke = false)
         {
             var go = new GameObject("Steam fx");
             go.transform.SetParent(at, false);
@@ -140,6 +142,13 @@ namespace PocketPet
             var em = ps.emission; em.rateOverTime = 14;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = 1.6f; sh.rotation = new Vector3(-90, 0, 0);
             var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World; vel.x = new ParticleSystem.MinMaxCurve(0f, 0f); vel.y = new ParticleSystem.MinMaxCurve(0.4f, 0.9f); vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+            if (smoke)
+            {
+                // A thin gray thread that widens as it drifts off.
+                m.startLifetime = 6; m.startSize = new ParticleSystem.MinMaxCurve(0.5f, 0.8f); m.startColor = new Color(0.82f, 0.83f, 0.86f, 0.24f); em.rateOverTime = 7; sh.radius = 0.12f;
+                vel.x = new ParticleSystem.MinMaxCurve(0.35f, 0.6f); vel.y = new ParticleSystem.MinMaxCurve(0.7f, 1.1f); vel.z = new ParticleSystem.MinMaxCurve(0.05f, 0.2f);
+                var grow = ps.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 0.7f, 1, 3.4f));
+            }
             var col = ps.colorOverLifetime; col.enabled = true;
             col.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.25f), new GradientAlphaKey(0, 1) } });
             go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Resources.Load<Material>("PocketPet/Particle");

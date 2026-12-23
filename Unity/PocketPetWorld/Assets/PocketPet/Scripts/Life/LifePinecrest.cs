@@ -118,6 +118,7 @@ namespace PocketPet
             float dt = Time.deltaTime;
             // Snow and the view.
             var cam = Rig.Cam.transform.position;
+            Town.PineLod(cam);
             bool north = Abroad.Here != null && Abroad.Here.Id == "norrland" && !Inside;
             bool up = north || Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
             snowfall.transform.position = cam + Vector3.up * 12 + Rig.Cam.transform.forward * 14;
