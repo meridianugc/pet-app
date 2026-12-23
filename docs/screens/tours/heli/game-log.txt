@@ -1,0 +1,66 @@
+16:Forcing GfxDevice: OpenGL Core
+17:kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+18-GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+19-Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+20-Vendor:   Mesa
+21-Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+22-GLES:     0
+23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+--
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 780527024
+31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+34-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+35-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+36-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+--
+39:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+40-Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+41-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+42-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+43-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+44-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+45-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+--
+49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+51-Begin MonoManager ReloadAssembly
+52-- Loaded All Assemblies, in  0.063 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
+54-[Physics::Module] Selected backend.
+55-[Physics::Module] Name: PhysX
+--
+70:[PocketPet] Catalog has 574 models.
+71-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
+72-Mesh bounds min=(-208.61, -nan, 1457.78), max=(-123.39, -nan, 1534.47). Please make sure the mesh is exported without any errors.
+73-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
+74-Mesh bounds min=(-174.90, -nan, 1453.05), max=(-81.10, -nan, 1502.71). Please make sure the mesh is exported without any errors.
+75-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
+76-Mesh bounds min=(-131.27, -nan, 1460.97), max=(-48.73, -nan, 1534.41). Please make sure the mesh is exported without any errors.
+--
+172:[PocketPet] Groves on open land: 355
+173:[PocketPet] Street paint: 16781 pieces into 841
+174:[PocketPet] Sorted by size: 17553 and 7287
+175:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+176:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+177-[Voice] F3: Door gun's hot. You fly, I'll keep their heads down.
+178-[air] insert: heli True, model True, rotor True, squad aboard 4
+179-[air] heli size (5.66, 1.51, 6.64)
+180:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+181-[air] after climb: alt 22.75778
+182-[Voice] M2: Boots on the ground! Get up there and cover us!
+183-[air] landed: stage 2, landedFor 2.90881, squad out 4, foes 6
+184-[Voice] M2: Compound's ours. Thanks for the cover, Kite. We'll walk home.
+185-[air] cleared: stage 3
+186:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+187-[air] home: stage 0, mission -1
+188-[Voice] M2: I've got the stick. You've got the gun. Hold GUN to fire, swipe to aim.
+189:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+190-[air] gunrun: heli at (59.28, 20.00, 53.58), path 2, technicals 3
+191-[Voice] M2: Gun truck's down!
+192-[Voice] F3: Door gun's hot. You fly, I'll keep their heads down.
+193-[Voice] F3: He's aboard! Go, go, go!
+194-[air] medevac: stage 3, landedFor 15.37729
+195-[air] back: in heli False, rigs 0
+196:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
