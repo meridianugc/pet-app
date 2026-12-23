@@ -68,6 +68,8 @@ namespace PocketPet
                 yield return snap("978-exit-84-above", 3f);
                 Cam(new Vector3(1700, 4, Town.Exit84Z), 60, 14, 220);
                 yield return snap("979-exit-84", 3f);
+                Cam(new Vector3(Town.Exit80X, 4, Town.SeasideZ + 10), 200, 14, 220);
+                yield return snap("980-exit-80", 3f);
                 Far(farWas, fogA, fogB);
                 yield return Drive("exit-72-off-east", N(T.BeltIn1, 300, Town.BeltNorthZ), new[] { T.BeltIn1, T.BeltIn2, R[12] }, R[12].Len, 200);
                 yield return Drive("exit-72-on-east", 2, new[] { R[13], T.BeltIn2 }, N(T.BeltIn2, 1450, Town.BeltNorthZ), 200);
@@ -77,6 +79,8 @@ namespace PocketPet
                 yield return Drive("exit-84-on-south", 2, new[] { R[17], T.BeltIn2 }, N(T.BeltIn2, Town.BeltSB, 300), 200);
                 yield return Drive("exit-84-off-north", N(T.BeltOut1, Town.BeltNB, 420), new[] { T.BeltOut1, R[18] }, R[18].Len, 200);
                 yield return Drive("exit-84-on-north", 2, new[] { R[19], T.BeltOut1 }, N(T.BeltOut1, 1400, Town.BeltNorthZ), 200);
+                yield return Drive("exit-80-off-west", N(T.BeltIn2, Town.BeltSB, -420), new[] { T.BeltIn2, R[20] }, R[20].Len, 200);
+                yield return Drive("exit-80-on-west", 2, new[] { R[21], T.BeltIn2 }, N(T.BeltIn2, 700, -600), 200);
             }
             else if (!loop)
             {
