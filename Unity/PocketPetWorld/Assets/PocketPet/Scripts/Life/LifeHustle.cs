@@ -783,6 +783,14 @@ namespace PocketPet
             if (hustlePage == 6) { HitJobsPage(body); return; }
             if (hustlePage == 7) { CrewWarPage(body); return; }
             if (hustlePage == 8) { SmugglePage(body); return; }
+            if (hustlePage == QuickPage) { QuickCashPage(body); return; }
+            if (hustlePage == FlipsPage) { FlipsCards(body); return; }
+            if (hustlePage == DesignPage) { DesignCards(body); return; }
+            if (hustlePage == HarborPage) { HarborCards(body); return; }
+            if (hustlePage == FunPage) { FunCards(body); return; }
+            if (hustlePage == AutoPage) { AutoCards(body); return; }
+            if (hustlePage == CasinoPage) { CasinoCards(body); return; }
+            if (hustlePage == AirPage) { FieldCards(body); return; }
 
             // Lemon Drop.
             var standLines = Save.standLevel == 0
