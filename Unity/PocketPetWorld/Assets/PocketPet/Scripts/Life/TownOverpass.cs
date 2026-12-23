@@ -181,7 +181,7 @@ namespace PocketPet
             var s = H(LoopS);
             Hill(s, -63, 7, 50, 40); Hill(s, 261, 6, 45, 20); Hill(s, 500, 2.4f, 18);
             Hill(H(LoopN), 66, 7, 50, 40);
-            Hill(Vt(LoopW), -67, 8, 55, 60);
+            // (Loop 1 West's hill made way for I-10's ramps beside it.)
             var e = Vt(LoopE);
             Hill(e, 27, 2.6f, 22); Hill(e, -295, 2.6f, 22);
             Hill(Roads.Find(o => o.Name == "Route 9"), -305, 6, 45, 20);
