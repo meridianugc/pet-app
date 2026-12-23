@@ -25,12 +25,12 @@ namespace PocketPet
             log.AppendLine("casino door " + s?.Door + " stand " + s?.Stand + " face " + s?.Face);
             if (s == null || s.Door == Vector3.zero) { log.AppendLine("casino: NO DOOR"); File.WriteAllText(Path.Combine(folder, "casino-report.txt"), log.ToString()); yield break; }
             You.Place(s.Stand, s.Face);
-            Cam(s.Door + new Vector3(0, 8, 0), s.Face + 180, 14, 64);
+            Cam(s.Door + new Vector3(0, 8, 0), s.Face, 14, 64);
             yield return snap("1250-golden-ace-street", 3.0f);
-            Cam(s.Door + new Vector3(0, 3, 0), s.Face + 160, 10, 26);
+            Cam(s.Door + new Vector3(0, 3, 0), s.Face - 20, 10, 26);
             yield return snap("1251-golden-ace-entrance", 1.8f);
             Save.minute = 21 * 60 + 30;
-            Cam(s.Door + new Vector3(0, 14, 0), s.Face + 200, 12, 80);
+            Cam(s.Door + new Vector3(0, 14, 0), s.Face + 20, 12, 80);
             yield return snap("1252-golden-ace-night", 3.0f);
             Save.minute = 15 * 60;
 

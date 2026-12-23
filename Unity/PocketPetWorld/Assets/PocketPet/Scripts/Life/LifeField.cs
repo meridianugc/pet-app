@@ -587,18 +587,18 @@ namespace PocketPet
             fieldHud = Ui.Label("Flight", Hud.Root, "", 24, Color.white, true, TextAnchor.MiddleCenter);
             Ui.Place(fieldHud.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -96), new Vector2(560, 40));
             var shade = fieldHud.gameObject.AddComponent<Outline>(); shade.effectColor = new Color(0, 0, 0, 0.6f);
-            float score = ride ? 0.85f : 0.5f, camYaw = parkYaw + 180;
+            float score = ride ? 0.85f : 0.5f, camYaw = parkYaw;
             Vector3 lastPos = pl.position; float speedNow = 0;
             void Cam()
             {
                 if (pl == null) return;
                 float dt = Mathf.Max(Time.deltaTime, 0.0001f);
                 speedNow = Mathf.Lerp(speedNow, (pl.position - lastPos).magnitude / dt, dt * 3); lastPos = pl.position;
-                camYaw = Mathf.LerpAngle(camYaw, pl.eulerAngles.y + 180, dt * 1.6f);
+                camYaw = Mathf.LerpAngle(camYaw, pl.eulerAngles.y, dt * 1.6f);
                 Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
                 Rig.Focus = pl.position + Vector3.up * (twin ? 2.2f : 1.6f);
                 Rig.Yaw = camYaw; Rig.Pitch = pl.position.y > 4 ? 13 : 10; Rig.Distance = pl.position.y > 4 ? (twin ? 30 : 22) : (twin ? 20 : 14);
-                if (fieldHud != null) fieldHud.text = (pl.position.y < 0.5f ? "ON THE GROUND" : "ALT " + Mathf.RoundToInt(pl.position.y * 3.28f * 10) + " FT") + "   ·   " + Mathf.RoundToInt(speedNow * 1.94f) + " KT";
+                if (fieldHud != null) fieldHud.text = (pl.position.y < 0.5f ? "ON THE GROUND" : "ALT " + Mathf.RoundToInt(pl.position.y * 3.28f) + " FT") + "   ·   " + Mathf.RoundToInt(speedNow * 1.94f) + " KT";
             }
             Rig.Bounds = Town.CamBounds;
             GameObject boat = null;
@@ -648,7 +648,7 @@ namespace PocketPet
             You.gameObject.SetActive(true);
             var side = Quaternion.Euler(0, parkYaw, 0) * Vector3.left;
             You.Place(park + side * 2.8f, parkYaw + 90);
-            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; Rig.Yaw = parkYaw + 270; Rig.Pitch = 30; Rig.Distance = 16;
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; Rig.Yaw = parkYaw + 90; Rig.Pitch = 30; Rig.Distance = 16;
             fieldFlying = false;
             fieldNextTraffic = Time.time + 20;
             if (!Shooting) Save.Write();

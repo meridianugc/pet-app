@@ -33,7 +33,7 @@ namespace PocketPet
             You.Place(door, 0);
             Cam(new Vector3(1690, 0, 800), 205, 34, 150);
             yield return snap("1270-field-for-sale", 3.2f);
-            Cam(door + new Vector3(0, 3, 0), 180, 12, 30);
+            Cam(door + new Vector3(0, 3, 0), 0, 12, 30);
             yield return snap("1271-field-office", 1.8f);
             log.AppendLine("stage " + FieldTier + " built " + fieldBuilt + ", solids in the field " + Count());
             // The road in, from the I-25 stack.
@@ -63,7 +63,7 @@ namespace PocketPet
             yield return snap("1278-over-silver-bay", 0.2f);
             w = 0; while (fieldFlying && (miniPanel == null || !miniPanel.gameObject.activeInHierarchy) && w < 90) { w += Time.unscaledDeltaTime; yield return null; }
             yield return snap("1279-flare", 0.4f);
-            w = 0; while (fieldFlying && w < 90) { w += Time.unscaledDeltaTime; yield return null; }
+            w = 0; while (fieldFlying && w < 240) { w += Time.unscaledDeltaTime; yield return null; }
             log.AppendLine("scenic flight: done " + !fieldFlying + " in " + w.ToString("F0") + "s after the flare, paid " + (Save.money - m0) + ", flights " + Save.fieldFlights);
             yield return snap("1280-back-at-the-hangar", 1.2f);
 
@@ -73,7 +73,7 @@ namespace PocketPet
             log.AppendLine("regional: built " + fieldBuilt + ", solids " + Count());
             Cam(new Vector3(1680, 0, 860), 215, 36, 170);
             yield return snap("1281-regional", 3.0f);
-            Cam(door + new Vector3(0, 4, 0), 185, 14, 46);
+            Cam(door + new Vector3(0, 4, 0), 5, 14, 46);
             yield return snap("1282-regional-terminal", 1.6f);
             EnterBiz("eastgate");
             yield return snap("1283-regional-inside", 2.2f);
@@ -95,7 +95,7 @@ namespace PocketPet
             log.AppendLine("international: built " + fieldBuilt + ", solids " + Count());
             Cam(new Vector3(1680, 0, 940), 220, 40, 260);
             yield return snap("1286-international", 3.4f);
-            Cam(door + new Vector3(0, 7, 0), 185, 12, 70);
+            Cam(door + new Vector3(0, 7, 0), 5, 12, 70);
             yield return snap("1287-international-front", 1.8f);
             Cam(new Vector3(1630, 4, 860), 120, 22, 70);
             yield return snap("1288-jet-gates", 1.6f);
