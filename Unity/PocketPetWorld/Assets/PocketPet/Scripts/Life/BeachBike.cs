@@ -353,7 +353,7 @@ namespace PocketPet
             if (ua == null || fist == null) return;
             // The wrist stops a palm short of the grip; elbows hang down and a little out.
             var grip = fork.TransformPoint(new Vector3(side * 0.292f, 0.27f, -0.23f)) + frame.up * 0.02f;
-            var wrist = Vector3.MoveTowards(grip, ua.position, 0.08f);
+            var wrist = Vector3.MoveTowards(grip, ua.position, 0.08f) - frame.up * 0.07f + frame.forward * 0.02f;
             Bend(ua, la, fist, wrist, ua.position + frame.right * side * 0.35f - frame.up * 0.6f - frame.forward * 0.2f);
             float miss = (fist.position - wrist).magnitude; if (side < 0) Off.x = miss; else Off.y = miss;
         }
