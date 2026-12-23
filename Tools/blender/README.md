@@ -13,6 +13,16 @@ The FBX goes in `Unity/PocketPetWorld/Assets/Resources/Packs/Vehicles/` with a `
 `BlenderCar.cs` turns its named materials (Paint, Stripe, Glass, Chrome...) into URP materials,
 hides the `Kit_*` parts until they are bought, and uses `HeadLamps` / `BrakeLights` as the car's lamps.
 
+## Cars
+
+`autorow.py` holds the 16 Row Motors cars, `legends.py` the 24 Legends cars; both use `legendlib.py`. `cars.py` + `carlib.py` are the older
+builder, still used for the police car, taxi, vans and the Phantom.
+
+```
+python make.py bl-wagon out && python export_fbx.py out/bl-wagon.blend bl-wagon.fbx
+LITE=1 python make.py bl-wagon out && python export_fbx.py out/bl-wagon-lo.blend bl-wagon-lo.fbx    # traffic and parked cars load NAME-lo when it exists
+```
+
 ## Guns (Tools/blender/guns)
 
 54 real guns, modeled to size. `gunlib.py` has the building blocks and materials, `handguns.py` and `longguns.py` the guns.
