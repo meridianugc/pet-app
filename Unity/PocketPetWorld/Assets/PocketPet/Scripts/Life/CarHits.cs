@@ -15,6 +15,7 @@ namespace PocketPet
         float scrape; bool rubbed;
         /// True while Bumped is only telling you that you're rubbing along something.
         public bool OnlyRubbed => rubbed;
+        public bool Touching => touching > 0;
         float touching; Vector3 touchWall;   // still rubbing along something, and which way is out
 
         /// Rubbing along a wall, steering into it does nothing (the wall holds the nose straight);
