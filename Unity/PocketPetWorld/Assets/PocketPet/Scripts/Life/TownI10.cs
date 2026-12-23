@@ -145,7 +145,7 @@ namespace PocketPet
             UnderSign(holder, I10W2, I10W2.Near(140, I10Z), 0, 9, "EXIT 10  ·  LOOP 1  ·  MAPLE PARK\nI-10 ENDS 1/2 MILE");
             WayGantry(holder, I10W3, I10W3.Near(-140, -95), Pn(0, 9, "LOOP 1 NORTH  ·  MAPLE PARK  ·  SKYLINE", 0));
             // Ground signs where you get on.
-            GroundSign(V(LoopW + 12, 0, I10RampOn - 26), 180, "I-10 EAST\nDOWNTOWN · SILVER BAY");
+            GroundSign(V(LoopW + 12, 0, I10RampOn - 65), 180, "I-10 EAST\nDOWNTOWN · SILVER BAY");
             GroundSign(V(EastgateX - 9, 0, I10BayZ + 30), 0, "I-10 WEST\nTURN RIGHT");
             GroundSign(V(EastgateX + 9, 0, I10BayZ - 30), 180, "I-10 WEST\nTURN LEFT");
 
