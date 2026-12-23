@@ -277,9 +277,9 @@ namespace PocketPet
 
         // ---------- Building them ----------
 
-        public void DrawWays(Transform parent, int first = 0)
+        public void DrawWays(Transform parent, int first = 0, int last = -1)
         {
-            for (int i = first; i < Ways.Count; i++) DrawWay(parent, Ways[i]);
+            for (int i = first; i < (last < 0 ? Ways.Count : last); i++) DrawWay(parent, Ways[i]);
         }
 
         void DrawWay(Transform parent, Way w)
