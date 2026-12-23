@@ -69,7 +69,7 @@ namespace PocketPet
                 Note(g.Name + " foot " + g.Foot + " levels " + g.Levels);
                 You.Place(g.World(22, 0, -5), 0);
                 yield return new WaitForSecondsRealtime(1.5f);
-                Cam(g.World(22, 7, 0), 24, 14, 62);
+                Cam(g.World(22, 7, 0), 12, 9, 30);
                 yield return snap("800-" + tag + "-front", 2.5f);
                 Cam(g.World(22, g.Top, 18), 215, 38, 70);
                 yield return snap("801-" + tag + "-above", 2f);
@@ -90,17 +90,18 @@ namespace PocketPet
                 MyCar.transform.SetPositionAndRotation(start, Quaternion.identity); MyCar.Stop();
                 Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
                 yield return snap("802-" + tag + "-gate", 2.5f);
-                int shot = 0;
-                yield return Follow(g, GarageTour.Up(g.Levels - 1), l => { if (l != shot) { shot = l; Shot("803-" + tag + "-level" + (l + 1)); } });
+                int shot = 0, top = g.Id == 1 ? g.Levels - 1 : 1;   // all the way up in one, a single ramp in the other (same shape)
+                yield return Follow(g, GarageTour.Up(top), l => { if (l != shot) { shot = l; Shot("803-" + tag + "-level" + (l + 1)); } });
                 Note("  up: " + At(g) + " bumps " + bumps);
                 yield return snap("804-" + tag + "-roof", 1f);
-                yield return Follow(g, GarageTour.Down(g.Levels - 1), null);
+                yield return Follow(g, GarageTour.Down(top), null);
                 Note("  down: " + At(g) + " bumps " + bumps);
                 // Into a bay on the second level.
                 int bay = ParkingGarage.PerLevel * 2 + 15; while (!g.Valid(bay)) bay++;
                 var spot = g.BaySpot(bay);
                 MyCar.transform.SetPositionAndRotation(spot + new Vector3(0.4f, 0, 1.0f), Quaternion.Euler(0, 172, 0)); MyCar.Stop(); Rig.Snap();
                 yield return snap("805-" + tag + "-bay", 2f);
+                for (int i = 0; i < 40 && Mathf.Abs(MyCar.Speed) > 0.3f; i++) yield return null;
                 bool ok = ParkAction(out var text, out var act);
                 Note("  bay " + bay + " action: " + ok + " " + text);
                 act?.Invoke();
@@ -134,6 +135,7 @@ namespace PocketPet
                 yield return snap("812-" + tag + "-doorway", 1f);
 
                 // Closing and opening the game: the car is still in its bay.
+                if (InCar) { MyCar.Stop(); ExitCar(); }
                 Destroy(MyCar.gameObject);
                 yield return null;
                 Shooting = false; SpawnMyCar(); Shooting = true;
@@ -148,14 +150,15 @@ namespace PocketPet
             yield return snap("813-take-mustang", 2f);
             ExitCar();
             Save.minute = 21 * 60 + 30;
-            Cam(sky.World(22, 7, 0), -24, 12, 60);
+            Cam(sky.World(22, 7, 0), -12, 9, 30);
             yield return snap("814-night", 3f);
 
             string At(ParkingGarage g) { var p = MyCar.transform.position; return "(" + (p.x - g.Foot.xMin).ToString("0.0") + ", " + p.y.ToString("0.0") + ", " + (p.z - g.Foot.yMin).ToString("0.0") + ")"; }
             void Shot(string name) => ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + name + ".png" : Path.Combine(folder, name + ".png"));
             IEnumerator Follow(ParkingGarage g, List<Vector2> way, System.Action<int> level)
             {
-                float give = 0;
+                float give = 0, began = Time.realtimeSinceStartup; int frames = Time.frameCount;
+                Time.captureDeltaTime = 1 / 12f;      // the cloud Mac draws only a few frames a second; keep the driving steps small
                 foreach (var w in way)
                 {
                     var to = g.World(w.x, 0, w.y);
@@ -168,12 +171,14 @@ namespace PocketPet
                         Dash.ShotGas = MyCar.Speed < (Mathf.Abs(Dash.ShotSteer) > 0.5f ? 3.6f : 6.5f) ? 1 : 0;
                         level?.Invoke(g.LevelAt(p.y));
                         stuck += Time.deltaTime; give += Time.deltaTime;
-                        if (stuck > 15 || give > 200) { Note("  STUCK at " + At(g) + " going to " + w); Dash.ShotGas = 0; yield break; }
+                        if (stuck > 15 || give > 200) { Note("  STUCK at " + At(g) + " going to " + w); Dash.ShotGas = 0; Time.captureDeltaTime = 0; MyCar.Stop(); yield break; }
                         yield return null;
                     }
                 }
-                Dash.ShotGas = 0;
+                Dash.ShotGas = 0; Dash.ShotSteer = 0;
                 while (Mathf.Abs(MyCar.Speed) > 0.3f) yield return null;
+                Time.captureDeltaTime = 0;
+                Note("  " + ((Time.frameCount - frames) / (Time.realtimeSinceStartup - began)).ToString("0.0") + " frames a second");
             }
         }
     }
