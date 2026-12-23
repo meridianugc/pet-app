@@ -69,9 +69,9 @@ namespace PocketPet
             Rug(V(14, 0.01f, 2.2f), V(3.2f, 0.01f, 2.0f), "#3A3F4C");
 
             // Reception with Marcus behind it, and the turnstiles.
-            for (int i = -1; i <= 1; i++) Put(new[] { "kitchenBar" }, V(14 + i * 1.05f, 0, 6.4f), 0, V(1.05f, 1.05f, 0.7f));
+            for (int i = -1; i <= 1; i++) Put(new[] { "kitchenBar" }, V(14 + i * 1.05f, 0, 6.4f), 180, V(1.05f, 1.05f, 0.7f));
             Shapes.Box(root, P(14, 1.08f, 6.4f), V(3.4f, 0.05f, 0.85f), Shapes.Mat(Shapes.Hex("#2E3442"), 0.8f), "Marble top");
-            Put(new[] { "computerScreen" }, V(13.4f, 1.1f, 6.5f), 180, V(0.5f, 0.35f, 0.12f), false);
+            Put(new[] { "computerScreen" }, V(13.4f, 1.1f, 6.5f), 0, V(0.5f, 0.35f, 0.12f), false);
             Label(V(14, 2.4f, 8.6f), 180, "HALDEN TOWER", "#1B2133", 4.4f, 0.6f);
             Shapes.Box(root, P(14, 1.0f, 8.75f), V(6, 2.0f, 0.2f), Look.Wood("#6B4A33", 1), "Feature wall");
             BlockRect(11, 8.6f, 17, 8.9f);
@@ -91,9 +91,9 @@ namespace PocketPet
             for (int i = 0; i < 9; i++) Shapes.Box(dir.transform, V(0, 0.55f + i * 0.17f, -0.07f), V(1.3f, 0.06f, 0.01f), Shapes.Glow(Shapes.Hex(i % 3 == 0 ? "#C9A227" : "#DDE6F2")), "Line");
             BlockRect(20.6f, 13.3f, 22.4f, 13.7f);
 
-            Put(new[] { "kitchenBar" }, V(4.0f, 0, 14.6f), 0, V(1.05f, 1.05f, 0.7f));
-            Put(new[] { "kitchenBar" }, V(5.05f, 0, 14.6f), 0, V(1.05f, 1.05f, 0.7f));
-            Put(new[] { "kitchenCoffeeMachine" }, V(4.2f, 1.05f, 14.75f), 180, V(0.4f, 0.45f, 0.35f), false);
+            Put(new[] { "kitchenBar" }, V(4.0f, 0, 14.6f), 180, V(1.05f, 1.05f, 0.7f));
+            Put(new[] { "kitchenBar" }, V(5.05f, 0, 14.6f), 180, V(1.05f, 1.05f, 0.7f));
+            Put(new[] { "kitchenCoffeeMachine" }, V(4.2f, 1.05f, 14.75f), 0, V(0.4f, 0.45f, 0.35f), false);
             Model(new[] { "cup-coffee" }, V(5.1f, 1.05f, 14.5f), 0, V(0.1f, 0.14f, 0.1f), false);
             Stander("barista", "Casual2_Female", 3, V(4.5f, 0, 15.6f), 180, Gesture.Kind.Pour, P(4.3f, 1.15f, 14.7f));
             Coffee = Spot("coffee", "Summit Coffee", V(4.5f, 0, 14.6f), V(2.2f, 1.2f, 0.8f), V(4.5f, 0, 13.4f), 0, V(4.5f, 1.1f, 14.4f));
@@ -151,8 +151,8 @@ namespace PocketPet
             {
                 float x = 3 + i * 4.2f;
                 var col = Shapes.Mat(Shapes.Hex(Stalls[i].color), 0.4f);
-                Put(new[] { "kitchenBar" }, V(x - 0.55f, 0, 14.6f), 0, V(1.05f, 1.05f, 0.7f));
-                Put(new[] { "kitchenBar" }, V(x + 0.55f, 0, 14.6f), 0, V(1.05f, 1.05f, 0.7f));
+                Put(new[] { "kitchenBar" }, V(x - 0.55f, 0, 14.6f), 180, V(1.05f, 1.05f, 0.7f));
+                Put(new[] { "kitchenBar" }, V(x + 0.55f, 0, 14.6f), 180, V(1.05f, 1.05f, 0.7f));
                 Shapes.Box(root, P(x, 2.6f, 15.3f), V(3.4f, 0.6f, 0.15f), col, "Stall header");
                 Label(V(x, 2.6f, 15.2f), 180, Stalls[i].name, Stalls[i].color, 3.0f, 0.5f);
                 Put(new[] { "kitchenStove" }, V(x, 0, 16.9f), 180, V(1.0f, 0.95f, 0.8f));
@@ -261,10 +261,10 @@ namespace PocketPet
             for (int i = 0; i < 3; i++) Desk(V(6 + i * 3.0f, 0, 14.4f), 0, 30 + i, i != 1, "computerScreen", true);
             Spot("monitors", "Camera wall", V(9, 0, 17.4f), V(10, 2.8f, 0.4f), V(9.0f, 0, 15.9f), 0, V(9, 1.2f, 17.2f));
             // Ops desk with a radio and keys.
-            Put(new[] { "desk" }, V(22, 0, 8), 270, V(1.6f, 0.76f, 0.8f));
-            Put(new[] { "chairDesk" }, V(22.9f, 0, 8), 90, V(0.6f, 1.0f, 0.6f), false);
+            Put(new[] { "desk" }, V(22, 0, 8), 90, V(1.6f, 0.76f, 0.8f));
+            Put(new[] { "chairDesk" }, V(22.9f, 0, 8), 270, V(0.6f, 1.0f, 0.6f), false);
             Model(new[] { "radio" }, V(21.9f, 0.76f, 7.5f), 270, V(0.3f, 0.2f, 0.15f), false);
-            Put(new[] { "computerScreen" }, V(21.7f, 0.76f, 8.3f), 270, V(0.6f, 0.4f, 0.16f), false);
+            Put(new[] { "computerScreen" }, V(21.7f, 0.76f, 8.3f), 90, V(0.6f, 0.4f, 0.16f), false);
             var ops = Spot("ops", "Building ops desk", V(22, 0, 8), V(1.6f, 1.0f, 0.8f), V(23.0f, 0, 8), 270, V(22.2f, 0.85f, 8));
             ops.Seat = P(22.9f, 0, 8); ops.SeatYaw = 270; ops.SeatHeight = 0.48f;
             // Key cabinet and a locked armory cage.
@@ -341,8 +341,8 @@ namespace PocketPet
                 for (int k = 0; k < 4; k++) Shapes.Box(sc.transform, V(-0.18f + k * 0.12f, 0.3f + ((k + i) % 3) * 0.05f, -0.032f), V(0.08f, 0.03f + ((k * 7 + i) % 4) * 0.03f, 0.005f), Shapes.Glow(Shapes.Hex((k + i) % 3 == 0 ? "#FF5A5A" : "#3DDC97")), "Bar");
                 Shapes.Box(sc.transform, V(0, 0.09f, 0.02f), V(0.05f, 0.18f, 0.05f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Stand");
             }
-            Put(new[] { "computerKeyboard" }, mine + V(0, 0.77f, -0.15f), 0, V(0.45f, 0.03f, 0.15f), false);
-            Put(new[] { "chairDesk", "chair" }, mine + V(0, 0, -0.75f), 180, V(0.6f, 1.0f, 0.6f), false);
+            Put(new[] { "computerKeyboard" }, mine + V(0, 0.77f, -0.15f), 180, V(0.45f, 0.03f, 0.15f), false);
+            Put(new[] { "chairDesk", "chair" }, mine + V(0, 0, -0.75f), 0, V(0.6f, 1.0f, 0.6f), false);
             Label(V(21.3f, 1.95f, 4.5f), 180, "YOUR DESK · TRADE HERE", "#C9A227", 2.2f, 0.32f);
             BlockRect(20.3f, 3.6f, 22.3f, 4.45f);
             var term = Spot("terminal", "Your trading terminal", mine, V(1.4f, 1.0f, 0.8f), mine + V(0, 0, -0.75f), 0, mine + V(0, 0.82f, -0.12f));
@@ -387,9 +387,9 @@ namespace PocketPet
             Shapes.Box(root, P(17.0f, 1.3f, 9), V(0.05f, 2.6f, 9), glass, "Office glass");
             BlockRect(16.9f, 4.5f, 17.1f, 13.5f);
             var desk = V(23.5f, 0, 9);
-            Put(new[] { "deskCorner", "desk" }, desk, 270, V(2.2f, 0.78f, 1.1f));
-            Put(new[] { "chairDesk" }, desk + V(1.0f, 0, 0), 90, V(0.7f, 1.15f, 0.7f), false);
-            Put(new[] { "laptop" }, desk + V(-0.1f, 0.78f, 0.2f), 270, V(0.36f, 0.25f, 0.28f), false);
+            Put(new[] { "deskCorner", "desk" }, desk, 90, V(2.2f, 0.78f, 1.1f));
+            Put(new[] { "chairDesk" }, desk + V(1.0f, 0, 0), 270, V(0.7f, 1.15f, 0.7f), false);
+            Put(new[] { "laptop" }, desk + V(-0.1f, 0.78f, 0.2f), 90, V(0.36f, 0.25f, 0.28f), false);
             Model(new[] { "cup-coffee" }, desk + V(-0.2f, 0.78f, -0.6f), 0, V(0.1f, 0.14f, 0.1f), false);
             var ed = Spot("execdesk", "Your desk", desk, V(2.2f, 1.0f, 1.1f), desk + V(1.0f, 0, 0), 270, desk + V(0.1f, 0.85f, 0.15f));
             ed.Seat = P(desk.x + 1.0f, 0, desk.z); ed.SeatYaw = 270; ed.SeatHeight = 0.48f;
@@ -475,8 +475,8 @@ namespace PocketPet
             Shapes.Box(root, P(7, 1.9f, PlateD - 0.25f), V(6.4f, 1.3f, 0.1f), Look.Paint(st.wall), "Logo wall");
             Shapes.Box(root, P(7, 1.9f, PlateD - 0.31f), V(5.8f, 0.9f, 0.02f), accent, "Logo band");
             Label(V(7, 1.9f, PlateD - 0.34f), 180, c.name, c.color, 5.2f, 0.7f);
-            Put(new[] { "kitchenBar" }, V(18.0f, 0, 15.0f), 90, V(1.05f, 1.05f, 0.7f));
-            Put(new[] { "kitchenBar" }, V(18.0f, 0, 16.05f), 90, V(1.05f, 1.05f, 0.7f));
+            Put(new[] { "kitchenBar" }, V(18.0f, 0, 15.0f), 270, V(1.05f, 1.05f, 0.7f));
+            Put(new[] { "kitchenBar" }, V(18.0f, 0, 16.05f), 270, V(1.05f, 1.05f, 0.7f));
             Stander("receptionist", Bodies[(seed + 1) % Bodies.Length], seed, V(19.0f, 0, 15.5f), 270, Gesture.Kind.Type, P(18.1f, 1.1f, 15.5f));
             Spot("tenant", c.name + " reception", V(18.0f, 0, 15.5f), V(0.8f, 1.2f, 2.0f), V(16.9f, 0, 15.5f), 90, V(17.8f, 1.1f, 15.5f));
             Plant(V(10.6f, 0, 16.6f));
@@ -563,7 +563,7 @@ namespace PocketPet
             // One bored employee, empty desks and a cash-counting machine in the back.
             for (int i = 0; i < 4; i++) Desk(V(8 + i * 3.4f, 0, 4.2f), 0, 140 + i, i == 1);
             var counter = Spot("counter", "Back office", V(24, 0, 9), V(1.6f, 1.0f, 0.8f), V(24, 0, 7.8f), 0, V(24, 0.95f, 8.9f));
-            Put(new[] { "desk" }, V(24, 0, 9), 0, V(1.6f, 0.76f, 0.8f));
+            Put(new[] { "desk" }, V(24, 0, 9), 180, V(1.6f, 0.76f, 0.8f));
             Shapes.Box(root, P(24, 0.9f, 9.1f), V(0.45f, 0.28f, 0.35f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Money counter");
             for (int i = 0; i < 5; i++) Shapes.Box(root, P(23.4f + (i % 2) * 0.2f, 0.8f + (i / 2) * 0.06f, 8.8f), V(0.16f, 0.05f, 0.07f), Shapes.Mat(Shapes.Hex("#6FAF6A"), 0.3f), "Cash stack");
             Plant(V(3, 0, 3));
@@ -831,9 +831,9 @@ namespace PocketPet
             Put(new[] { "sideTable" }, V(25.1f, 0, 16.9f), 180, V(0.45f, 0.5f, 0.45f));
             Put(new[] { "lampRoundTable" }, V(25.1f, 0.5f, 16.9f), 0, V(0.3f, 0.5f, 0.3f), false);
             // Living room: a long sofa facing a huge TV.
-            Put(new[] { "loungeSofaLong", "loungeSofa" }, V(7, 0, 5), 0, V(3.2f, 0.85f, 1.0f));
-            Put(new[] { "cabinetTelevision" }, V(7, 0, 1.0f), 180, V(2.0f, 0.5f, 0.45f));
-            Put(new[] { "televisionModern" }, V(7, 0.5f, 1.0f), 180, V(1.8f, 1.05f, 0.15f), false);
+            Put(new[] { "loungeSofaLong", "loungeSofa" }, V(7, 0, 5), 180, V(3.2f, 0.85f, 1.0f));
+            Put(new[] { "cabinetTelevision" }, V(7, 0, 1.0f), 0, V(2.0f, 0.5f, 0.45f));
+            Put(new[] { "televisionModern" }, V(7, 0.5f, 1.0f), 0, V(1.8f, 1.05f, 0.15f), false);
             var tv = Spot("ptv", "Living room", V(7, 0, 5), V(3.2f, 0.9f, 1.0f), V(9.2f, 0, 5.8f), 180);
             tv.Seat = P(7, 0, 5.1f); tv.SeatYaw = 180; tv.SeatHeight = 0.45f;
             Rug(V(7, 0.01f, 3.4f), V(4.4f, 0.01f, 3), "#E6DED0");
@@ -844,9 +844,9 @@ namespace PocketPet
             Spot("pkitchen", "Kitchen", V(4, 0, 13.6f), V(3.2f, 1.2f, 0.8f), V(4, 0, 12.3f), 0, V(4, 1.1f, 13.5f));
             // Desk with a laptop, a safe in the closet.
             var desk = V(23.5f, 0, 5);
-            Put(new[] { "desk" }, desk, 270, V(1.6f, 0.76f, 0.8f));
-            Put(new[] { "chairDesk" }, desk + V(0.85f, 0, 0), 90, V(0.6f, 1.0f, 0.6f), false);
-            Put(new[] { "laptop" }, desk + V(-0.1f, 0.76f, 0), 270, V(0.36f, 0.25f, 0.28f), false);
+            Put(new[] { "desk" }, desk, 90, V(1.6f, 0.76f, 0.8f));
+            Put(new[] { "chairDesk" }, desk + V(0.85f, 0, 0), 270, V(0.6f, 1.0f, 0.6f), false);
+            Put(new[] { "laptop" }, desk + V(-0.1f, 0.76f, 0), 90, V(0.36f, 0.25f, 0.28f), false);
             var pd = Spot("pdesk", "Your desk", desk, V(1.6f, 1.0f, 0.8f), desk + V(0.85f, 0, 0), 270, desk + V(0.1f, 0.85f, 0));
             pd.Seat = P(desk.x + 0.85f, 0, desk.z); pd.SeatYaw = 270; pd.SeatHeight = 0.48f;
             var safe = Spot("psafe", "Closet safe", V(27.5f, 0, 9), V(0.6f, 1.0f, 0.8f), V(26.6f, 0, 9), 90, V(27.3f, 0.7f, 9));

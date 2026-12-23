@@ -83,6 +83,14 @@ namespace PocketPet
             static void SwitchPlate(Pen p, float x) { p.Box(White, x, 1.18f, -0.024f, 0.12f, 0.12f, 0.008f, true); foreach (int e in new[] { -1, 1 }) p.Box(Pt("#FBFBF8", 0.6f), x + e * 0.026f, 1.185f, -0.031f, 0.034f, 0.07f, 0.008f, true); }
 
             /// Everything the plain stretches of wall collect.
+            /// Framed prints along one wall: where along the room, how high, width, height and which picture.
+            public static void Hang(RoomSkin skin, int side, string frame, params (float at, float y, float w, float h, int pic)[] prints)
+            {
+                var k = new Kit { Chart = true }; var p = WallPen(k, side, skin.W, skin.D);
+                foreach (var q in prints) Print(p, Along(side, q.at, skin.W, skin.D), q.y, q.w, q.h, q.pic, frame);
+                k.Build(skin.Walls[side].transform, "Prints", false, true);
+            }
+
             public static void Wares(Transform parent, Vector3 o, float w, float d, RoomLook s, bool staff, int seed)
             {
                 var skin = parent.GetComponentInChildren<RoomSkin>();

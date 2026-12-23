@@ -66,10 +66,10 @@ namespace PocketPet
             Rug(V(14, 0.01f, 2.2f), V(4.0f, 0.01f, 2.0f), "#2E3442");
 
             // Reception with a receptionist and a guard.
-            for (int i = -1; i <= 1; i++) Put(new[] { "kitchenBar" }, V(14 + i * 1.05f, 0, 6.4f), 0, V(1.05f, 1.05f, 0.7f));
+            for (int i = -1; i <= 1; i++) Put(new[] { "kitchenBar" }, V(14 + i * 1.05f, 0, 6.4f), 180, V(1.05f, 1.05f, 0.7f));
             Shapes.Box(root, P(14, 1.08f, 6.4f), V(3.4f, 0.05f, 0.85f), stoneMat, "Counter top");
-            Put(new[] { "computerScreen" }, V(13.4f, 1.1f, 6.5f), 180, V(0.5f, 0.35f, 0.12f), false);
-            Put(new[] { "computerScreen" }, V(14.6f, 1.1f, 6.5f), 180, V(0.5f, 0.35f, 0.12f), false);
+            Put(new[] { "computerScreen" }, V(13.4f, 1.1f, 6.5f), 0, V(0.5f, 0.35f, 0.12f), false);
+            Put(new[] { "computerScreen" }, V(14.6f, 1.1f, 6.5f), 0, V(0.5f, 0.35f, 0.12f), false);
             Shapes.Box(root, P(14, 1.4f, 8.75f), V(7, 2.8f, 0.2f), stoneMat, "Feature wall");
             Label(V(14, 2.2f, 8.6f), 180, name.ToUpperInvariant(), stone, 5.0f, 0.6f);
             BlockRect(10.5f, 8.6f, 17.5f, 8.9f);
@@ -94,9 +94,9 @@ namespace PocketPet
             Lounge(V(23.5f, 0, 6.5f), 270, "loungeSofa");
             Sitter("waiting1", "Suit_Male", kind * 3 + 1, V(4.3f, 0, 6.0f), 90, Gesture.Kind.Text);
             Sitter("waiting2", "Casual2_Female", kind * 3 + 2, V(23.7f, 0, 7.0f), 270, Gesture.Kind.Clipboard);
-            Put(new[] { "kitchenBar" }, V(4.0f, 0, 14.6f), 0, V(1.05f, 1.05f, 0.7f));
-            Put(new[] { "kitchenBar" }, V(5.05f, 0, 14.6f), 0, V(1.05f, 1.05f, 0.7f));
-            Put(new[] { "kitchenCoffeeMachine" }, V(4.2f, 1.05f, 14.75f), 180, V(0.4f, 0.45f, 0.35f), false);
+            Put(new[] { "kitchenBar" }, V(4.0f, 0, 14.6f), 180, V(1.05f, 1.05f, 0.7f));
+            Put(new[] { "kitchenBar" }, V(5.05f, 0, 14.6f), 180, V(1.05f, 1.05f, 0.7f));
+            Put(new[] { "kitchenCoffeeMachine" }, V(4.2f, 1.05f, 14.75f), 0, V(0.4f, 0.45f, 0.35f), false);
             Stander("barista", "Casual2_Female", kind + 6, V(4.5f, 0, 15.6f), 180, Gesture.Kind.Pour, P(4.3f, 1.15f, 14.7f));
             Coffee = Spot("coffee", "Lobby coffee", V(4.5f, 0, 14.6f), V(2.2f, 1.2f, 0.8f), V(4.5f, 0, 13.4f), 0, V(4.5f, 1.1f, 14.4f));
             Stander("visitor", "Worker_Female", kind + 9, V(9.8f, 0, 4.0f), 40, Gesture.Kind.Box);

@@ -84,6 +84,18 @@ namespace PocketPet
             }
             if (part == "" || part == "5")
             {
+                // The Brightside office, where the desk job is.
+                IEnumerator Desk(string name, Vector3 from, Vector3 to)
+                {
+                    Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = Office.O + to; Rig.Cam.fieldOfView = 62; Rig.Cam.nearClipPlane = 0.08f;
+                    Rig.Cam.transform.SetPositionAndRotation(Office.O + from, Quaternion.LookRotation(to - from));
+                    yield return snap(shot + "-office-" + name, 1.2f); shot++;
+                }
+                You.ResetAll(); You.Grid = Office.Grid; You.Place(Office.Entry, 90); Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Office.Bounds; Rig.EnterRoom(60);
+                yield return snap(shot + "-office-walk-in", 2.5f); shot++;
+                yield return Desk("in", V(1.0f, 1.75f, 1.0f), V(12, 1.0f, 10)); yield return Desk("out", V(15.6f, 1.8f, 14.6f), V(6, 0.9f, 3)); yield return Desk("break", V(7.5f, 1.7f, 9), V(1.5f, 0.9f, 15));
+                yield return Desk("morgan", V(17.6f, 1.75f, 9.7f), V(21.5f, 1.0f, 14.5f)); yield return Desk("meeting", V(17.5f, 1.75f, 6.8f), V(21.5f, 0.8f, 2.6f));
+                Rig.Mode = CameraRig.View.Overview; Rig.Focus = Office.Center; Rig.Yaw = 0; Rig.Pitch = 50; Rig.Distance = 21; Rig.Snap(); yield return snap(shot + "-office-above", 1.2f); shot++;
                 // Floors of the towers: as you step out of the elevator, two ways across the floor, and from above.
                 IEnumerator Floor(int kind, int f, string name)
                 {
