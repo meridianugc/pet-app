@@ -44,11 +44,17 @@ namespace PocketPet
         /// when height is given, so it is that tall. The pivot ends up at the bottom center.
         public static GameObject Spawn(Transform parent, string[] names, Vector3 position, float yaw, Vector3 size, bool keepAspect = true, string label = null)
         {
-            var prefab = Find(names);
             var holder = new GameObject(label ?? (names.Length > 0 ? names[0] : "Piece"));
             holder.transform.SetParent(parent, false);
             holder.transform.localPosition = position;
             holder.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            // Trees and bushes are grown in code (Trees.cs), unless a better-fitting model comes first in the list.
+            foreach (var name in names)
+            {
+                if (Trees.Grow(holder.transform, name, size, Mathf.RoundToInt(position.x * 7 + position.z * 13 + yaw))) return holder;
+                if (Find(name) != null) break;
+            }
+            var prefab = Find(names);
             GameObject model;
             if (prefab != null)
             {

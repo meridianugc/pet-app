@@ -100,6 +100,9 @@ namespace PocketPet
             return m;
         }
 
+        /// The average (linear) color of ground made with the grass surface.
+        public static Color GrassColor(Material m) { var c = m.GetColor("_BaseColor").linear; var s = sets["grass"]; return new Color(c.r * s.r, c.g * s.g, c.b * s.b, 1); }
+
         public static Material Get(string set, string hex, float zoom = 1, bool patches = false, float bump = 1, float shine = 1)
             => Get(set, Shapes.Hex(hex), zoom, patches, bump, shine) ?? Shapes.Mat(Shapes.Hex(hex), 0.2f);
 

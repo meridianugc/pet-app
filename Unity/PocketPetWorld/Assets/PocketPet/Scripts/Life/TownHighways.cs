@@ -267,14 +267,12 @@ namespace PocketPet
             Look.Ground(root, Rect.MinMaxRect(World.xMax, SandEdge, World.xMax + 30, NorthZ), -0.02f, lawn, "Far lawn");
 
             // Rolling hills and trees out past the wall.
-            var greens = new[] { Shapes.Mat(Shapes.Hex("#6E9F58"), 0.05f), Shapes.Mat(Shapes.Hex("#5F8F4E"), 0.05f), Shapes.Mat(Shapes.Hex("#7FAE62"), 0.05f) };
             var rng = new System.Random(19);
             void Hump(float x, float z)
             {
                 float rx = 22 + (float)rng.NextDouble() * 26, ry = 9 + (float)rng.NextDouble() * 14, rz = 18 + (float)rng.NextDouble() * 22;
                 if (NearStrip(x, z, 52) || NearCircuit(x, z, 52)) return;
-                var b = Shapes.Ball(root, V(x, -ry * 0.25f, z), 1, greens[rng.Next(greens.Length)], "Far hill");
-                b.transform.localScale = V(rx * 2, ry * 2, rz * 2);
+                Hill(x, z, rx * 1.25f, ry * 0.75f, rz * 1.25f, rng.Next(1000));
             }
             for (float x = Mtn.East + 20; x < World.xMax + 20; x += 38)
             {
