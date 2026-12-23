@@ -191,7 +191,7 @@ namespace PocketPet
         {
             r.Speed = 0; r.Burned = Time.time;
             Blast(r.Pos + Vector3.up * 2);
-            Splash(r.Pos, 3);
+            SeaSplash(r.Pos, 3);
             if (r.Model != null) ArmyKit.Tint(r.Model.gameObject, "#24221F", 0.6f);
             Fire(r.Root, Mathf.Clamp(ShipHalf(r.Kind), 1, 3.5f));
             PlayClip(Resources.Load<AudioClip>("PocketPet/Places/thunder_near"), Mathf.Clamp01(1.2f - Flat(r.Pos - You.transform.position).magnitude / 400f));
@@ -220,7 +220,7 @@ namespace PocketPet
 
         // ---------- Water effects ----------
 
-        void Splash(Vector3 at, float size)
+        void SeaSplash(Vector3 at, float size)
         {
             var go = new GameObject("Splash"); go.transform.position = new Vector3(at.x, Workplace.SeaY + 0.1f, at.z);
             var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -239,7 +239,7 @@ namespace PocketPet
         /// A big shell or torpedo hit: fireball if it's on a hull, a tall white column if it's water.
         void Boom(Vector3 at, bool water)
         {
-            if (water) Splash(at, 4); else Blast(at);
+            if (water) SeaSplash(at, 4); else Blast(at);
             float d = Flat(at - You.transform.position).magnitude;
             PlayClip(Resources.Load<AudioClip>(d > 140 ? "PocketPet/Places/thunder_far" : "PocketPet/Places/thunder_near"), Mathf.Clamp01(1.3f - d / 500f) * 0.9f);
             PlayClip(Arms.Sound("shotgun"), Mathf.Clamp01(1.0f - d / 160f));
@@ -552,7 +552,7 @@ namespace PocketPet
             var end = hit ? aim + Random.insideUnitSphere * 0.4f : new Vector3(aim.x + Random.Range(-4f, 4f), Workplace.SeaY, aim.z + Random.Range(-4f, 4f));
             Shot(muzzle, end, Arms.Guns[GunKey("m60")], mine);
             if (hit) HurtRig(target, dmg, end);
-            else if (Random.value < 0.5f) Splash(end, 0.3f);
+            else if (Random.value < 0.5f) SeaSplash(end, 0.3f);
         }
 
         void FireTorpedo(Rig3 from, float yaw, Rig3 lockOn)
@@ -568,7 +568,7 @@ namespace PocketPet
             tr.time = 7; tr.widthCurve = new AnimationCurve(new Keyframe(0, 0.5f), new Keyframe(1, 2.2f));
             tr.colorGradient = new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(0.7f, 0), new GradientAlphaKey(0, 1) } };
             torps.Add(new Torpedo { T = t, Trail = tr, Dir = f, Born = Time.time, Side = from.Side, Lock = lockOn });
-            Splash(t.position, 1.2f);
+            SeaSplash(t.position, 1.2f);
             PlayClip(Arms.Sound("shotgun"), 0.3f);
             Radio(from == myShip ? "Weapons" : "Sonar", from == myShip ? "Tube " + (5 - tubes) + " fired electrically. Torpedo running." : "Torpedo in the water!", 2.4f);
         }
@@ -620,7 +620,7 @@ namespace PocketPet
         void DropCharge(Vector3 at)
         {
             var go = Shapes.Cylinder(null, new Vector3(at.x, Workplace.SeaY + 0.3f, at.z), new Vector3(0.6f, 0.4f, 0.6f), Shapes.Mat(Shapes.Hex("#2A2C2E"), 0.3f), "Depth charge");
-            Splash(at, 0.6f);
+            SeaSplash(at, 0.6f);
             charges.Add(new Charge { Go = go, At = at, Boom = Time.time + 2.6f });
         }
 
@@ -633,7 +633,7 @@ namespace PocketPet
                 if (Time.time < c.Boom) continue;
                 if (c.Go != null) Destroy(c.Go);
                 charges.RemoveAt(i);
-                Splash(c.At, 5);
+                SeaSplash(c.At, 5);
                 float d = Flat(c.At - You.transform.position).magnitude;
                 PlayClip(Resources.Load<AudioClip>("PocketPet/Places/thunder_near"), Mathf.Clamp01(1.4f - d / 300f));
                 if (myShip != null && myShip.Kind == "sub")
@@ -710,7 +710,7 @@ namespace PocketPet
                     var small = GunTarget(s, mine ? Rig.Yaw : s.Yaw, mine ? 30 : 180, 170, true);
                     var muzzle = s.Pos + Vector3.up * 10 + Quaternion.Euler(0, s.Yaw, 0) * Vector3.forward * -16.5f;
                     if (small != null) { ShipMg(s, small, muzzle, mine ? 0.42f : 0.25f, 24, mine); lastShotAt = Time.time; if (holdFire && mine) DeployFired(muzzle, muzzle, true); }
-                    else if (mine) { var end = muzzle + Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward * 120; end.y = Workplace.SeaY; Shot(muzzle, end, Arms.Guns[GunKey("m60")], true); Splash(end, 0.3f); }
+                    else if (mine) { var end = muzzle + Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward * 120; end.y = Workplace.SeaY; Shot(muzzle, end, Arms.Guns[GunKey("m60")], true); SeaSplash(end, 0.3f); }
                 }
                 if (deckText != null)
                 {
@@ -856,7 +856,7 @@ namespace PocketPet
             if (d < 110 && Time.time >= r.NextShot)
             {
                 r.NextShot = Time.time + Random.Range(9f, 14f);
-                if (r.NextShot > 0 && Random.value < 0.5f) { var at = t.Pos + Vector3.up * 3; bool hit = Random.value < 0.45f; Shot(GunMuzzle(r), hit ? at : at + Random.insideUnitSphere * 6, Arms.Guns[GunKey("pkm")], false); if (hit) { HurtRig(t, 110, at); Blast(at); } else Splash(at + Random.insideUnitSphere * 5, 1); }
+                if (r.NextShot > 0 && Random.value < 0.5f) { var at = t.Pos + Vector3.up * 3; bool hit = Random.value < 0.45f; Shot(GunMuzzle(r), hit ? at : at + Random.insideUnitSphere * 6, Arms.Guns[GunKey("pkm")], false); if (hit) { HurtRig(t, 110, at); Blast(at); } else SeaSplash(at + Random.insideUnitSphere * 5, 1); }
             }
         }
 
