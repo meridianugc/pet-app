@@ -162,11 +162,13 @@ namespace PocketPet
 
     /// A bike you hop on and ride with the walk stick. It leans into turns, the wheels, pedals and bars
     /// move with it, and the rider's feet stay on the pedals and hands on the grips. It goes wherever you
-    /// can walk on the flat, and stays where you leave it.
+    /// can walk (the cruiser only on the flat) and stays where you leave it.
     [DefaultExecutionOrder(70)]
     public class BeachBike : MonoBehaviour
     {
-        public const float Arm = 0.165f, Cruise = 6.4f, Sprint = 9f;
+        public const float Arm = 0.165f;
+        float Cruise => trail ? 8.6f : 6.4f;
+        float Sprint => trail ? 13f : 9f;
         public Vector3 Home;
         public float HomeYaw;
         public Thing Spot;
@@ -177,17 +179,20 @@ namespace PocketPet
 
         Transform frame, fork, front, back, crank, left, right;
         float yaw, turn, lean, steer, spin, pedal;
-        Transform torso, neck, uaL, uaR, laL, laR, fistL, fistR, ulL, ulR, llL, llR, footL, footR;
+        readonly RiderRig bones = new RiderRig();
+        bool trail;                    // the mountain bike: quicker, and it takes hills, sand and snow
+        float slope;
 
-        public static BeachBike Spawn(Transform parent, Vector3 at, float yaw, string paint)
+        public static BeachBike Spawn(Transform parent, Vector3 at, float yaw, string paint, bool trail = false)
         {
-            var go = new GameObject("Pier bike");
+            var go = new GameObject(trail ? "Mountain bike" : "Pier bike");
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             var b = go.AddComponent<BeachBike>();
-            b.Home = at; b.HomeYaw = b.yaw = yaw;
+            b.trail = trail; b.Home = at; b.HomeYaw = b.yaw = yaw;
             b.frame = new GameObject("Bike").transform; b.frame.SetParent(go.transform, false);
-            Town.BuildCruiser(b.frame, paint, out b.fork, out b.front, out b.back, out b.crank, out b.left, out b.right);
+            if (trail) Town.BuildTrailBike(b.frame, paint, out b.fork, out b.front, out b.back, out b.crank, out b.left, out b.right);
+            else Town.BuildCruiser(b.frame, paint, out b.fork, out b.front, out b.back, out b.crank, out b.left, out b.right);
             var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 0.6f, 0); box.size = new Vector3(0.7f, 1.2f, 1.9f);
             b.Pose();
             return b;
@@ -202,7 +207,7 @@ namespace PocketPet
             who.Place(new Vector3(transform.position.x, 0, transform.position.z), yaw);
             who.Bike = this;
             GetComponent<Collider>().enabled = false;
-            Find();
+            bones.Find(who.Look);
             Sit();
         }
 
@@ -222,7 +227,7 @@ namespace PocketPet
             var here = transform.position; here.y = 0;
             var off = here;
             foreach (var side in new[] { -transform.right * 0.7f, transform.right * 0.7f, -transform.forward * 1.2f })
-                if (Ok(who, here, here + side)) { off = here + side; break; }
+                if (Ok(who, here, here + side, trail)) { off = here + side; break; }
             who.Place(off, yaw);
         }
 
@@ -232,12 +237,12 @@ namespace PocketPet
             yaw = HomeYaw; steer = lean = 0;
         }
 
-        /// Flat ground you could walk on: no sea, no dunes or hills, no indoors.
-        static bool Ok(Sim who, Vector3 from, Vector3 to)
+        /// Ground you could walk on: no sea, no indoors, and only the mountain bike takes dunes and hills.
+        public static bool Ok(Sim who, Vector3 from, Vector3 to, bool trail)
         {
             if (Town.I == null || !who.InTown(to) || !Town.I.StepOk(from, to)) return false;
             if (Town.SeaFloor(to.x, to.z) < -0.12f || Town.RoomAt(to, out _, out _)) return false;
-            return !Dunes.OnSand(to) && !Mtn.In(to.x, to.z) && !Manor.In(to) && !Abroad.Hilly(to) && ParkingGarage.At(to) == null;
+            return ParkingGarage.At(to) == null && (trail || !Dunes.OnSand(to) && !Mtn.In(to.x, to.z) && !Manor.In(to) && !Abroad.Hilly(to));
         }
 
         /// One step of riding. drive points where the stick does, 0..1 long.
@@ -248,10 +253,10 @@ namespace PocketPet
             float want = yaw, off = 0;
             if (push > 0.08f) { want = Quaternion.LookRotation(drive).eulerAngles.y; off = Mathf.DeltaAngle(yaw, want); } else push = 0;
             // The faster you go the wider you turn; at a crawl you can swing it round.
-            float most = Mathf.Lerp(190, 85, Speed / 8);
+            float most = Mathf.Lerp(190, trail ? 62 : 85, Speed / (trail ? 12 : 8));
             turn = Mathf.MoveTowards(turn, Mathf.Clamp(off * 4, -most, most), 520 * dt);
-            float top = push * (sprint ? Sprint : Cruise) * Mathf.Lerp(0.3f, 1, Mathf.InverseLerp(120, 25, Mathf.Abs(off)));
-            Speed = Mathf.MoveTowards(Speed, top, (top > Speed ? 3.4f : push > 0 ? 5 : 3.6f) * dt);
+            float top = push * (sprint ? Sprint : Cruise) * Mathf.Clamp(1 + slope * 0.012f, 0.62f, 1.25f) * Mathf.Lerp(0.3f, 1, Mathf.InverseLerp(120, 25, Mathf.Abs(off)));
+            Speed = Mathf.MoveTowards(Speed, top, (top > Speed ? trail ? 5f : 3.4f : push > 0 ? 5 : 3.6f) * dt);
             yaw = Mathf.Repeat(yaw + turn * Mathf.Clamp01(0.4f + Speed * 0.4f) * dt, 360);
             var t = Rider.transform;
             var p = t.position;
@@ -260,12 +265,12 @@ namespace PocketPet
             if (moved > 1e-5f)
             {
                 var step = fwd * moved;
-                if (Ok(Rider, p, p + step + fwd * 0.7f)) p += step;
+                if (Ok(Rider, p, p + step + fwd * 0.7f, trail)) p += step;
                 else
                 {
                     // Along a rail or a wall: roll along it and turn to follow. Head on: stop.
                     var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
-                    Vector3 Feel(Vector3 s) => s.sqrMagnitude < 1e-9f ? Vector3.zero : Ok(Rider, p, p + s + s.normalized * 0.7f) ? s : Vector3.zero;
+                    Vector3 Feel(Vector3 s) => s.sqrMagnitude < 1e-9f ? Vector3.zero : Ok(Rider, p, p + s + s.normalized * 0.7f, trail) ? s : Vector3.zero;
                     bool xMain = Mathf.Abs(step.x) > Mathf.Abs(step.z);
                     var go = Feel(xMain ? sx : sz);
                     // Steering into the rail but also along it: keep rolling along.
@@ -281,32 +286,16 @@ namespace PocketPet
             }
             t.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));
             // Leaning, steering and pedaling.
-            lean = Mathf.Lerp(lean, Mathf.Clamp(Mathf.Atan(Speed * turn * Mathf.Deg2Rad / 9.81f) * Mathf.Rad2Deg, -24, 24), 1 - Mathf.Exp(-dt * 7));
+            lean = Mathf.Lerp(lean, Mathf.Clamp(Mathf.Atan(Speed * turn * Mathf.Deg2Rad / 9.81f) * Mathf.Rad2Deg, trail ? -40 : -24, trail ? 40 : 24), 1 - Mathf.Exp(-dt * 7));
             steer = Mathf.Lerp(steer, Mathf.Clamp(turn * Mathf.Lerp(0.3f, 0.09f, Speed / 6), -38, 38), 1 - Mathf.Exp(-dt * 9));
             spin = Mathf.Repeat(spin + moved / Town.BikeWheel * Mathf.Rad2Deg, 360);
-            if (push > 0) pedal = Mathf.Repeat(pedal + Mathf.Min(moved / 5.2f * 360, 640 * dt), 360);      // coasting: feet still
+            if (push > 0) pedal = Mathf.Repeat(pedal + Mathf.Min(moved / (trail ? 6.6f : 5.2f) * 360, 640 * dt), 360);      // coasting: feet still
             if (Rider.Look.Current != "sitdown") Sit();
-        }
-
-        void Find()
-        {
-            torso = neck = uaL = uaR = laL = laR = fistL = fistR = ulL = ulR = llL = llR = footL = footR = null;
-            foreach (var b in Rider.Look.GetComponentsInChildren<Transform>())
-                switch (b.name)
-                {
-                    case "Torso": torso = b; break; case "Neck": neck = b; break;
-                    case "UpperArm.L": uaL = b; break; case "UpperArm.R": uaR = b; break;
-                    case "LowerArm.L": laL = b; break; case "LowerArm.R": laR = b; break;
-                    case "Fist.L": fistL = b; break; case "Fist.R": fistR = b; break;
-                    case "UpperLeg.L": ulL = b; break; case "UpperLeg.R": ulR = b; break;
-                    case "LowerLeg.L": llL = b; break; case "LowerLeg.R": llR = b; break;
-                    case "Foot.L": footL = b; break; case "Foot.R": footR = b; break;
-                }
         }
 
         void Pose()
         {
-            frame.localRotation = Quaternion.Euler(0, 0, Rider != null ? -lean : 7);      // parked: over on its stand
+            frame.localRotation = Quaternion.Euler(slope, 0, Rider != null ? -lean : 7);      // parked: over on its stand
             if (Rider == null) { steer = Mathf.Lerp(steer, 14, 0.1f); }
             fork.localRotation = Quaternion.Euler(0, steer, 0);
             front.localRotation = back.localRotation = Quaternion.Euler(spin, 0, 0);
@@ -316,63 +305,41 @@ namespace PocketPet
             right.localPosition = Town.BikeCrank + new Vector3(0.14f, -arm.y, -arm.z);
         }
 
+        /// The ground under the bike, and how it tilts front to back (nose down is positive).
+        float Stand()
+        {
+            var p = transform.position; var f = transform.forward * Town.BikeBase;
+            if (!trail) return 0;
+            float ahead = SandFeet.Ground(p + f), behind = SandFeet.Ground(p - f);
+            slope = Mathf.Lerp(slope, Mathf.Clamp(Mathf.Atan2(behind - ahead, Town.BikeBase * 2) * Mathf.Rad2Deg, -35, 35), 1 - Mathf.Exp(-Time.deltaTime * 14));
+            return (ahead + behind) / 2;
+        }
+
         void LateUpdate()
         {
-            if (Rider == null) { Pose(); return; }
+            float ground = Stand();
+            if (Rider == null)
+            {
+                if (trail) transform.position = new Vector3(transform.position.x, ground + 0.02f, transform.position.z);
+                Pose();
+                return;
+            }
             var r = Rider.transform;
-            transform.SetPositionAndRotation(new Vector3(r.position.x, 0.02f, r.position.z), r.rotation);
+            transform.SetPositionAndRotation(new Vector3(r.position.x, ground + 0.02f, r.position.z), r.rotation);
             Pose();
             // The rider: hips on the saddle, leaning with the bike.
             var body = Rider.Look.Body;
             if (body == null) return;
-            if (torso == null || ulL == null) Find();
+            if (!bones.Ready) bones.Find(Rider.Look);
             var tilt = frame.localRotation;
             body.localRotation = tilt;
-            body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, -0.2f) + Vector3.up * 0.02f;
-            var right0 = frame.right;
-            if (torso != null) torso.rotation = Quaternion.AngleAxis(29, right0) * torso.rotation;
-            if (neck != null) neck.rotation = Quaternion.AngleAxis(-24, right0) * neck.rotation;
-            Leg(ulL, llL, footL, left); Leg(ulR, llR, footR, right);
-            Hand(uaL, laL, fistL, -1); Hand(uaR, laR, fistR, 1);
-        }
-
-        /// The ankle rides above and a little behind the pedal, the sole stays level on it.
-        void Leg(Transform thigh, Transform shin, Transform foot, Transform on)
-        {
-            if (thigh == null || shin == null || foot == null) return;
-            var level = foot.rotation;
-            var end = shin.InverseTransformPoint(foot.position);
-            var ankle = on.position + frame.up * 0.08f - frame.forward * 0.09f;
-            Bend(thigh, shin, foot, ankle, thigh.position + frame.forward * 1.2f + frame.up * 0.3f);
-            foot.position = shin.TransformPoint(end);
-            foot.rotation = level;
-        }
-
-        void Hand(Transform ua, Transform la, Transform fist, int side)
-        {
-            if (ua == null || fist == null) return;
-            // The wrist stops a palm short of the grip; elbows hang down and a little out.
-            var grip = fork.TransformPoint(new Vector3(side * 0.292f, 0.27f, -0.23f)) + frame.up * 0.02f;
-            var wrist = Vector3.MoveTowards(grip, ua.position, 0.08f) - frame.up * 0.07f + frame.forward * 0.02f;
-            Bend(ua, la, fist, wrist, ua.position + frame.right * side * 0.35f - frame.up * 0.6f - frame.forward * 0.2f);
-            float miss = (fist.position - wrist).magnitude; if (side < 0) Off.x = miss; else Off.y = miss;
-        }
-
-        /// Two bones to an exact spot, the middle joint pointing at the pole.
-        static void Bend(Transform a, Transform b, Transform c, Vector3 to, Vector3 pole)
-        {
-            if (a == null || b == null || c == null) return;
-            Vector3 at = a.position, dir = to - at;
-            var tip = b.InverseTransformPoint(c.position);      // the foot isn't the shin's child
-            float ab = (b.position - at).magnitude, bc = (c.position - b.position).magnitude;
-            if (ab < 1e-4f || bc < 1e-4f || dir.sqrMagnitude < 1e-6f) return;
-            float far = Mathf.Clamp(dir.magnitude, Mathf.Abs(ab - bc) + 0.002f, ab + bc - 0.002f);
-            dir.Normalize();
-            var side = Vector3.ProjectOnPlane(pole - at, dir).normalized;
-            float cos = Mathf.Clamp((ab * ab + far * far - bc * bc) / (2 * ab * far), -1, 1);
-            var joint = at + dir * (cos * ab) + side * (Mathf.Sqrt(1 - cos * cos) * ab);
-            a.rotation = Quaternion.FromToRotation(b.position - at, joint - at) * a.rotation;
-            b.rotation = Quaternion.FromToRotation(b.TransformPoint(tip) - b.position, at + dir * far - b.position) * b.rotation;
+            body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, trail ? -0.22f : -0.2f) + Vector3.up * (ground + 0.02f);
+            Vector3 Grip(int e) => fork.TransformPoint(trail ? new Vector3(e * Town.TrailGrip.x, Town.TrailGrip.y, Town.TrailGrip.z) : new Vector3(e * 0.292f, 0.27f, -0.23f)) + frame.up * (trail ? 0 : 0.02f);
+            if (trail) bones.Lean(frame, 38, Grip(-1), Grip(1)); else bones.Crouch(frame, 29, 24);
+            // The ankle rides above and a little behind the pedal, the sole stays level on it.
+            foreach (int e in new[] { -1, 1 }) bones.Leg(e, frame, (e < 0 ? left : right).position + frame.up * 0.08f - frame.forward * 0.09f);
+            Off = trail ? new Vector2(bones.Hold(-1, frame, fork, Grip(-1), 0.6f, 0.6f), bones.Hold(1, frame, fork, Grip(1), 0.6f, 0.6f))
+                : new Vector2(bones.Hand(-1, frame, Grip(-1)), bones.Hand(1, frame, Grip(1)));
         }
     }
 }
