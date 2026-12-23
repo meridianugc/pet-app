@@ -57,6 +57,21 @@ namespace PocketPet
             Dash.Show(false);
             Sfx("ui_maximize_003", 0.45f);
 
+            // Drag anywhere off the cards to spin around the car (and tilt up or down) to see the parts.
+            var spin = Ui.Panel("Spin", shopRoot, new Color(0, 0, 0, 0), true);
+            Ui.Stretch(spin.rectTransform);
+            spin.raycastTarget = true;
+            spin.transform.SetAsFirstSibling();
+            spin.gameObject.AddComponent<ShopSpin>().Drag = d =>
+            {
+                if (Rig == null) return;
+                Rig.Yaw += d.x * 0.25f;
+                Rig.Pitch = Mathf.Clamp(Rig.Pitch - d.y * 0.15f, 2, 70);
+            };
+            var hint = Ui.Label("Hint", shopRoot, "Drag to spin around the car", 18, new Color(1, 1, 1, 0.7f), true);
+            Ui.Place(hint.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(500, 26));
+            hint.raycastTarget = false;
+
             // Car name and numbers, top left.
             var head = Hud.Card("Head", shopRoot, Hud.Glass);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -150), new Vector2(600, 100));
@@ -242,7 +257,10 @@ namespace PocketPet
                 case ShopView.Rear: Set(c - f * 1.6f + up * 0.5f, cy + 30, 14, 5.0f); break;
                 case ShopView.Top: Set(c + up * 0.8f, cy + 140, 44, 6.6f); break;
                 case ShopView.Wheel: Set(c + f * 1.35f - r * 0.9f + up * 0.1f, cy + 105, 6, 3.4f); break;
-                case ShopView.Engine: Set(c + f * 1.2f + up * 0.6f, cy + 145, 30, 4.4f); break;
+                case ShopView.Engine:
+                    if (MidEngine(MyCar)) Set(c - f * 1.1f + up * 0.6f, cy + 35, 32, 4.4f);   // engine behind the cabin
+                    else Set(c + f * 1.2f + up * 0.6f, cy + 145, 30, 4.4f);
+                    break;
                 default: Set(c + up * 0.5f, cy + 140, 16, 7.6f); break;
             }
         }
@@ -368,7 +386,9 @@ namespace PocketPet
                 Preview = i => Save.kitFinish = i,
             });
             var perf = new List<ShopSlot>();
-            foreach (int p in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 }) perf.Add(PerfSlot(p, ShopView.Engine));
+            // Each part opens on the view where you can see it: tips from the back, carbon from above, coilovers at the wheel.
+            ShopView PerfView(int p) => p == 4 ? ShopView.Rear : p == 7 ? ShopView.Side : p == 8 ? ShopView.Wheel : p == 11 ? ShopView.Top : ShopView.Engine;
+            foreach (int p in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 }) perf.Add(PerfSlot(p, PerfView(p)));
             perf.Add(TuneSlot());
             perf.Add(NitrousSlot());
             AddPaintSlots(look); AddWheelSlots(wheels);
@@ -467,7 +487,7 @@ namespace PocketPet
                     {
                         int keep = Save.carParts[p]; Save.carParts[p] = s; var m = MySpec(); Save.carParts[p] = keep;
                         int dhp = Horsepower(m) - Horsepower(now);
-                        string gain = part.accel > 0 || part.top > 0 ? (dhp >= 0 ? "+" : "") + dhp + " hp" : part.grip > 0 ? Mathf.RoundToInt(m.Grip * 100) / 100f + " grip" : Mathf.RoundToInt((m.BrakePower - 1) * 100) + "% braking";
+                        string gain = AddsHp(p) ? (dhp >= 0 ? "+" : "") + dhp + " hp" : p == 7 || p == 11 ? "0-60 " + Sixty(m) : part.grip > 0 ? Mathf.RoundToInt(m.Grip * 100) / 100f + " grip" : Mathf.RoundToInt((m.BrakePower - 1) * 100) + "% braking";
                         string art = p == 0 && s >= 2 ? "twin" : PerfArt[p];
                         var c = Card(s == 0 ? "Stock" : PerfProduct(p, s), s == 0 ? "Factory part" : PerfStage[s] + "  ·  " + (s == cur ? "" : gain), PartArt.Get(art), null, s == cur,
                             s > cur ? Cash(StepCost(cur, s)) : s < cur ? "+" + Cash(StepCost(s, cur) / 2) + " back" : "");
@@ -579,5 +599,12 @@ namespace PocketPet
                 },
             };
         }
+    }
+
+    /// Turns drags on the empty part of the shop screen into camera spins.
+    public class ShopSpin : MonoBehaviour, UnityEngine.EventSystems.IDragHandler
+    {
+        public System.Action<Vector2> Drag;
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e) => Drag?.Invoke(e.delta);
     }
 }

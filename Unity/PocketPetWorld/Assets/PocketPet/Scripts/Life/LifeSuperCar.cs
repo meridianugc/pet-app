@@ -55,7 +55,7 @@ namespace PocketPet
         /// Back on Bay 2, parked and quiet.
         void SuperHome()
         {
-            superLoose = false;
+            superLoose = superCalled = false;
             superCar.Player = false; superCar.Running = false; superCar.Stop();
             superCar.SetLights(false);
             superCar.transform.SetPositionAndRotation(SuperBay, Quaternion.identity);
@@ -110,7 +110,8 @@ namespace PocketPet
         void SuperBackIn()
         {
             if (superOut || InCar) return;
-            superLoose = false;
+            CutArrival(superCar);
+            superLoose = superCalled = false;
             superOld = MyCar; MyCar = superCar; superOut = true; PhantomLookIn();
             EnterCar();
         }
@@ -158,8 +159,8 @@ namespace PocketPet
         {
             if (superCar == null || !superLoose || InCar || liftBusy) return;
             bool away = ShopIn != null && ShopIn != Vault || AtWork
-                || (ShopIn == null && (You.transform.position - superCar.transform.position).magnitude > 30);
-            if (!away) return;
+                || (ShopIn == null && (You.transform.position - superCar.transform.position).magnitude > (superCalled ? 260 : 30));
+            if (!away || Arriving(superCar)) return;
             SuperHome();
             Toast("The Phantom headed back to the vault.");
         }
