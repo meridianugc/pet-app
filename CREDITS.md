@@ -20,6 +20,7 @@ Art packs used in the game (all CC0, free for commercial use):
 - Dirt bike engine: a motocross bike recorded on board by kyles (https://freesound.org/s/450020/), CC0, cut into loops by `Tools/audio/moto.py`.
 - Exhaust crackles: "car pass by - afterfire crackle-tune" by klankbeeld (https://freesound.org/s/873008/), CC BY 4.0, cut and filtered.
 - Supercharger: "Race Car Jalopy Muscle Car Dragster Hot Rod Supercharger" by fudgealtoid (https://freesound.org/s/750729/), CC BY 4.0, cut and filtered.
+- Car crash: "Kolari, autokolari / Car crash, head-on collision" by YleArkisto (https://freesound.org/s/270298/), CC BY 4.0, cut and mixed by `Tools/audio/crash_audio.py`.
 
 ## People
 

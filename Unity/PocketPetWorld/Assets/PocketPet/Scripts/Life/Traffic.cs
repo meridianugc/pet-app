@@ -13,7 +13,8 @@ namespace PocketPet
             public int From, To, Next;
             public bool Turning, Fast;
             public float S, Len, T, Speed, Cruise, Stuck, Ghost;
-            public Vector3 A, B, P0, P1, P2, Dir;
+            public Vector3 A, B, P0, P1, P2, Dir, Shift;
+            public float Horn;
         }
 
         class Walker
@@ -129,7 +130,7 @@ namespace PocketPet
                 string kit = Kits[i % Kits.Length];
                 var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : kit == "police" ? "#1E2A50" : kit == "delivery" ? "#E8E4DC" : TrafficPaints[i % TrafficPaints.Length] };
                 d.Car = Car.Spawn(transform, spec, p, Quaternion.LookRotation(d.Dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
-                d.Car.Ai = true;
+                d.Car.Ai = d.Car.Shovable = true;
                 d.Cruise = 9.5f + (float)rng.NextDouble() * 2.5f;
                 d.Speed = d.Cruise * 0.6f;
                 drivers.Add(d);
@@ -183,6 +184,7 @@ namespace PocketPet
         void Step(Driver d, float dt)
         {
             var car = d.Car;
+            if (car.Upset) { Recover(d, dt); return; }
             var pos = car.transform.position;
             var fwd = car.transform.forward;
             float target = d.Fast ? d.Cruise * 2.1f : d.Cruise;   // highway speed on Loop 1, Route 9 and the I-5
@@ -208,20 +210,34 @@ namespace PocketPet
             if (d.Ghost > 0) d.Ghost -= dt;
             else
             {
-                float gap = float.MaxValue;
+                float gap = float.MaxValue; bool behindYou = false;
                 foreach (var o in Car.All)
                 {
                     if (o == car) continue;
                     var rel = o.transform.position - pos;
                     float ahead = Vector3.Dot(rel, fwd);
+                    // You're about to hit them: they stand on the brakes and lean on the horn.
+                    if (o.Player && ahead > 0 && ahead < 40 && Mathf.Abs(rel.y) < 2.5f)
+                    {
+                        var close = o.Vel - car.Vel; close.y = 0; rel.y = 0;
+                        float when = -Vector3.Dot(rel, close) / Mathf.Max(close.sqrMagnitude, 1);
+                        if (close.sqrMagnitude > 49 && when > 0 && when < 1.4f && (rel + close * when).magnitude < 2.4f && Vector3.Dot(o.transform.forward, fwd) < 0.97f)
+                        {
+                            target = 0;
+                            Honk(d, car, 2.5f);
+                        }
+                    }
                     if (ahead <= 0 || ahead > 16) continue;
                     // Only queue behind cars going our way; the lights keep cross traffic apart.
-                    if (Vector3.Dot(o.transform.forward, fwd) < 0.2f && !o.Player) continue;
+                    if (Vector3.Dot(o.transform.forward, fwd) < 0.2f && !o.Player && !o.Upset) continue;
+                    if (Mathf.Abs(rel.y) > 3) continue;
                     float side = Mathf.Abs(Vector3.Dot(rel, car.transform.right));
                     if (side > (d.Turning ? 2.2f : 1.5f)) continue;
-                    gap = Mathf.Min(gap, ahead - (car.Length + o.Length) / 2);
+                    float room = ahead - (car.Length + o.Length) / 2;
+                    if (room < gap) { gap = room; behindYou = o.Player; }
                 }
                 if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(2 * 6f * Mathf.Max(gap - 1.2f, 0)));
+                if (behindYou && d.Stuck > 2.2f) Honk(d, car, 4.5f);       // you're holding them up
             }
             bool braking = target < d.Speed - 0.3f;
             d.Speed = Mathf.MoveTowards(d.Speed, target, (target > d.Speed ? 2.6f : 8f) * dt);
@@ -283,9 +299,35 @@ namespace PocketPet
                     dir = new Vector3(flat.x, Mtn.H(p.x + flat.x, p.z + flat.z) - g, flat.z).normalized;
                 }
             }
+            if (d.Shift.sqrMagnitude > 0) { p += d.Shift; d.Shift = Vector3.MoveTowards(d.Shift, Vector3.zero, dt * Mathf.Min(1, d.Speed * 0.3f)); }
             car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 12)), d.Speed, braking || d.Speed < 0.2f);
             car.SetLights(Night);
         }
+
+        void Honk(Driver d, Car car, float again)
+        {
+            if (Time.time < d.Horn) return;
+            d.Horn = Time.time + again + Random.value * 2;
+            Car.HonkAt(car.transform.position);
+        }
+
+        /// Knocked out of the lane: find the way back and carry on from there.
+        void Recover(Driver d, float dt)
+        {
+            var car = d.Car;
+            d.Speed = 0; d.Stuck = 0;
+            if (car.Loose) return;
+            if (d.Turning) { d.From = d.To; d.To = d.Next; StartRoad(d); }       // carry on along the street it was turning into
+            float at = Mathf.Clamp(Vector3.Dot(car.transform.position - d.A, d.Dir), 0, d.Len);
+            if (!car.SteerBack(d.A + d.Dir * (at + 6), d.Dir, dt)) return;
+            d.S = at;
+            d.Shift = car.transform.position - (d.A + d.Dir * at); d.Shift.y = 0;
+            d.Speed = Mathf.Max(0, car.Speed);
+        }
+
+        /// For the test drives: a car going straight with room ahead, and how far one is from its lane.
+        public Car TestCar(bool highway) { var d = drivers.Find(o => !o.Turning && !o.Car.Upset && o.Fast == highway && o.S > 40 && o.Len - o.S > 40 && o.Speed > 6 && o.Car.transform.position.y < (highway ? 99 : 0.1f)); return d?.Car; }
+        public float OffLane(Car c) { var d = drivers.Find(o => o.Car == c); if (d == null) return -1; var q = c.transform.position - d.A; q.y = 0; return (q - d.Dir * Vector3.Dot(q, d.Dir)).magnitude; }
 
         void Stroll(Walker w, float dt)
         {

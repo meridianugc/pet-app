@@ -81,6 +81,10 @@ namespace PocketPet
         void Rubber()
         {
             bool on = (AiSlip != 0 || Park && !OffTrack) && Mathf.Abs(Slip) > 12 && Mathf.Abs(Speed) > 4;
+            // Out on the road: sliding, standing on the brakes, or knocked sideways. Not on sand, snow or soaked roads.
+            if (!on && (Weighty || Loose))
+                on = (Loose ? Mathf.Abs(Vector3.Dot(knock, transform.right)) > 2 : HardBraking || Mathf.Abs(Slip) > 10 && Mathf.Abs(Speed) > 5)
+                    && !Airborne && Surf.Wet < 0.5f && !Dunes.OnSand(transform.position) && !Mtn.Snowy(transform.position);
             if (rubberL == null)
             {
                 if (!on) return;
@@ -89,10 +93,10 @@ namespace PocketPet
                     var go = new GameObject("Rubber");
                     go.transform.SetParent(transform, false);
                     go.transform.localPosition = new Vector3(x, 0.045f, -Length * 0.32f);
-                    go.transform.localRotation = Quaternion.Euler(-90, 0, 0);     // lies flat
+                    go.transform.localRotation = Quaternion.Euler(90, 0, 0);      // lies flat, seen from above
                     var t = go.AddComponent<TrailRenderer>();
-                    t.alignment = LineAlignment.TransformZ;
-                    t.time = 14; t.minVertexDistance = 0.6f; t.startWidth = t.endWidth = 0.24f;
+                    t.alignment = LineAlignment.TransformZ; t.generateLightingData = true;
+                    t.time = Player ? 25 : 14; t.minVertexDistance = 0.6f; t.startWidth = t.endWidth = 0.24f;
                     t.sharedMaterial = Shapes.Mat(new Color(0.07f, 0.07f, 0.08f), 0.3f);
                     t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     return t;
