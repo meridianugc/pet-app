@@ -45,11 +45,11 @@ namespace PocketPet
 
             if (part == "" || part == "1")
             {
-                yield return Room(Jobs["chef"], "kitchen", (V(9.5f, 1.65f, 8.9f), V(8.6f, 1.1f, 12)), (V(7.2f, 1.6f, 1.0f), V(13, 0.8f, 4)));
-                yield return Room(Jobs["mechanic"], "garage", (V(9, 1.7f, 9), V(7.5f, 1.1f, 12)), (V(2.4f, 1.7f, 4), V(7, 1.2f, 7)));
-                yield return Room(Jobs["medical"], "clinic", (V(12.4f, 1.7f, 7), V(16.4f, 0.9f, 10.4f)), (V(6.6f, 1.65f, 9.4f), V(5.6f, 1.1f, 12)));
-                yield return Room(Jobs["police"], "police", (V(9, 1.7f, 9.2f), V(8, 1.4f, 12)), (V(7.2f, 1.7f, 5), V(5, 0.8f, 7.6f)));
-                yield return Room(Jobs["pharmacy"], "pharmacy", (V(12.6f, 1.7f, 8), V(15.4f, 1.3f, 12)), (V(3.6f, 1.7f, 3.5f), V(10, 0.9f, 3.6f)));
+                yield return Room(JobRoom("chef"), "kitchen", (V(9.5f, 1.65f, 8.9f), V(8.6f, 1.1f, 12)), (V(7.2f, 1.6f, 1.0f), V(13, 0.8f, 4)));
+                yield return Room(JobRoom("mechanic"), "garage", (V(9, 1.7f, 9), V(7.5f, 1.1f, 12)), (V(2.4f, 1.7f, 4), V(7, 1.2f, 7)));
+                yield return Room(JobRoom("medical"), "clinic", (V(12.4f, 1.7f, 7), V(16.4f, 0.9f, 10.4f)), (V(6.6f, 1.65f, 9.4f), V(5.6f, 1.1f, 12)));
+                yield return Room(JobRoom("police"), "police", (V(9, 1.7f, 9.2f), V(8, 1.4f, 12)), (V(7.2f, 1.7f, 5), V(5, 0.8f, 7.6f)));
+                yield return Room(JobRoom("pharmacy"), "pharmacy", (V(12.6f, 1.7f, 8), V(15.4f, 1.3f, 12)), (V(3.6f, 1.7f, 3.5f), V(10, 0.9f, 3.6f)));
                 Outfitters.StockGuns(); yield return Room(Outfitters, "guns", (V(6, 1.7f, 9), V(6, 1.3f, 12)), (V(8.2f, 1.7f, 2), V(14, 1.0f, 8)));
             }
             if (part == "" || part == "2")
@@ -80,7 +80,7 @@ namespace PocketPet
                 yield return Room(Cottage, "cottage", (V(6.6f, 1.7f, 2.4f), V(3, 0.9f, 6.6f)), (V(13.6f, 1.7f, 2.6f), V(11, 1.0f, 6.8f)), (V(6.4f, 1.7f, 7.6f), V(2.6f, 0.7f, 11)), (V(17.4f, 1.7f, 7.6f), V(13, 0.9f, 11)));
                 yield return Room(Bowl, "bowl", (V(8, 1.7f, 2.2f), V(12, 0.8f, 12)), (V(6, 1.7f, 6.4f), V(3, 1.0f, 10)));
                 yield return Room(Club, "club"); yield return Room(LoungeRoom, "lounge"); yield return Room(Vault, "vault"); yield return Room(SecretRoom, "hideout", (V(1, 1.7f, 3), V(14, 1.3f, 3)), (V(36.6f, 1.75f, 1.2f), V(26, 1.0f, 12)), (V(21.5f, 1.75f, 12.8f), V(33, 0.9f, 5)));
-                if (Jobs.TryGetValue("army", out var camp)) yield return Room(camp, "camp", (V(35, 1.8f, 21), V(29, 1.0f, 29)), (V(39.5f, 1.8f, 4.0f), V(39, 0.9f, 11)), (V(30, 1.8f, 12), V(30, 1.0f, 15)), (V(30, 1.8f, 4.0f), V(30, 1.2f, 9)));
+                var camp = Camp; if (camp != null) yield return Room(camp, "camp", (V(35, 1.8f, 21), V(29, 1.0f, 29)), (V(39.5f, 1.8f, 4.0f), V(39, 0.9f, 11)), (V(30, 1.8f, 12), V(30, 1.0f, 15)), (V(30, 1.8f, 4.0f), V(30, 1.2f, 9)));
                 Save.minute = 21 * 60; yield return Room(Villa, "villa-night");
             }
             if (part == "" || part == "5")

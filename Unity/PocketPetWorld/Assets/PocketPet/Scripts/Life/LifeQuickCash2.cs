@@ -459,10 +459,10 @@ namespace PocketPet
         static readonly string[] BarNames = { "Jess", "Marco", "Dee", "Tyler", "Sam", "Imani", "Leo", "Kat", "Omar", "Gia", "Rhys", "Bea" };
         bool barShift;
 
-        void SetUpBartending()
+        void BartendingAct(Workplace club)
         {
-            if (Club == null || Club.Bar == null) return;
-            Club.Bar.Add(new Act
+            if (club.Bar == null) return;
+            club.Bar.Add(new Act
             {
                 Name = "Work a bartending shift", Minutes = 0, Anim = "idle", Line = "Put me behind the bar.",
                 Blocked = s => barShift ? "You're on shift" : !(s.minute >= 21 * 60 || s.minute < 2 * 60) ? "Shifts run 9 PM to 2 AM" : s.barNight == s.day ? "One shift a night" : null,

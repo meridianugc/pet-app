@@ -10,6 +10,7 @@ namespace PocketPet
     {
         const float RoomStays = 20;
         readonly Dictionary<string, float> bizLeft = new Dictionary<string, float>();
+        readonly Dictionary<string, float> jobLeft = new Dictionary<string, float>();
         readonly List<string> bizDone = new List<string>();
 
         void RoomsTick()
@@ -25,9 +26,28 @@ namespace PocketPet
             }
             // One at a time, so no single frame has much to do.
             if (bizDone.Count > 0) { DropBiz(bizDone[0]); return; }
+            foreach (var kv in jobRooms)
+            {
+                bool here = AtWork && kv.Key == Save.career || kv.Key == "army" && (InBootCamp || armyScript);
+                if (kv.Value == null || here) { jobLeft.Remove(kv.Key); continue; }
+                if (!jobLeft.TryGetValue(kv.Key, out float at)) jobLeft[kv.Key] = Time.time;
+                else if (Time.time - at > RoomStays) bizDone.Add(kv.Key);
+            }
+            if (bizDone.Count > 0)
+            {
+                var room = jobRooms[bizDone[0]];
+                jobRooms.Remove(bizDone[0]); jobLeft.Remove(bizDone[0]);
+                TakeDown(ref room);
+                return;
+            }
             Stale(ref yachtRoom, ref yachtLeft); Stale(ref chopRoom, ref chopLeft); Stale(ref sparkLab, ref sparkLeft);
+            if (!barShift) Stale(ref clubRoom, ref clubLeft);
+            Stale(ref loungeBuilt, ref loungeLeft);
+            if (!bowling) Stale(ref bowlRoom, ref bowlLeft);
+            Stale(ref villaRoom, ref villaLeft); Stale(ref cottageRoom, ref cottageLeft);
+            if (!rangeOn) Stale(ref gunShop, ref gunShopLeft);
         }
-        float yachtLeft, chopLeft, sparkLeft;
+        float yachtLeft, chopLeft, sparkLeft, clubLeft, loungeLeft, bowlLeft, villaLeft, cottageLeft, gunShopLeft;
 
         /// The same for a room with a field of its own.
         void Stale(ref Workplace room, ref float left)
