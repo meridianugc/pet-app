@@ -34,7 +34,7 @@ namespace PocketPet
 
             // Downtown to the airport by train.
             float cash = Save.money;
-            You.Place(PocketPet.Town.DownStationStand, 270); Cam(PocketPet.Town.DownStationStand + new Vector3(0, 2, 0), 250, 8, 16); yield return snap("930-downtown-station", 3f);
+            You.Place(PocketPet.Town.DownStationStand, 270); Cam(PocketPet.Town.DownStationStand + new Vector3(0, 2, 0), 250, 8, 7); yield return snap("930-downtown-station", 3f);
             EnterStation(1); Check("down on the downtown platform", Hall.In == cityTrain && cityTrain.City.Station == 1);
             Mine(60, 5); yield return snap("931-downtown-platform", 2f);
             var ride = cityTrain.City;
