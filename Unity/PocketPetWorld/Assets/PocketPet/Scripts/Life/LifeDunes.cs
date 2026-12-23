@@ -142,6 +142,7 @@ namespace PocketPet
             if (i >= 0) PlaceRentalThing(i);
             SledEnded(car);
             MotoEnded(car);
+            JoyrideEnded(car);
             PlaceCarThing();
         }
 

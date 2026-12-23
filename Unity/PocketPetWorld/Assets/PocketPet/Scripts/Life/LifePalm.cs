@@ -106,6 +106,7 @@ namespace PocketPet
 
         void PlaceCraftThing(int i)
         {
+            if (i >= MarinaCrafts.Length || crafts[i] == null) return;   // your yacht and sportfisher keep their own titles
             var t = crafts[i].GetComponent<Thing>();
             var spec = crafts[i].Spec;
             t.Title = spec.Full + (i == 4 ? (Save.boatOwned ? "  ·  yours" : "  ·  for sale, $45,000") : Save.boatRentDay == Save.day ? "  ·  rented today" : "  ·  $" + spec.Price + " a day");
@@ -128,7 +129,7 @@ namespace PocketPet
         {
             if (InCar || boating || palmBusy) return;
             var craft = crafts[i];
-            if (i != 4 && Save.boatRentDay != Save.day)
+            if (i != 4 && i < MarinaCrafts.Length && Save.boatRentDay != Save.day)
             {
                 Spend(craft.Spec.Price, "Palm Shores Marina");
                 Save.boatRentDay = Save.day;
@@ -167,6 +168,7 @@ namespace PocketPet
                 PlaceCraftThing(i);
             }
             if (MyCar != null) PlaceCarThing();
+            CharterLanded(c);
         }
 
         // ---------- Craft models ----------
@@ -263,6 +265,7 @@ namespace PocketPet
             // The wetsuit rider on whatever you're driving from the marina.
             foreach (var c in crafts)
             {
+                if (c == null) continue;
                 var r = c.Body.Find("Rider");
                 if (r != null) r.gameObject.SetActive(boating && InCar && MyCar == c);
             }

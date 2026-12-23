@@ -1,0 +1,6 @@
+casino door (1357.50, 0.00, -319.00) stand (1357.50, 0.00, -317.60) face 180
+casino stations: slots, blackjack, roulette, poker, cashier, bar, vip, ceo size 28x20
+slots won 3750
+roulette won so far 7413
+wash: dirty 80000 -> 60000, money 6007263 -> 6024263
+whale net 70000
