@@ -102,6 +102,7 @@ namespace PocketPet
             reticle.sprite = Icons.Ring(0.09f);
             reticle.raycastTarget = false;
             reticle.rectTransform.sizeDelta = new Vector2(88, 88);
+            reticle.gameObject.SetActive(false);   // only ever shown over a target, never by default
             hurt = Ui.Panel("Hurt", Hud.Root, new Color(0.9f, 0.1f, 0.08f, 0));
             hurt.sprite = null;
             hurt.raycastTarget = false;
