@@ -53,6 +53,8 @@ namespace PocketPet
                 At = V(inner.center.x + (north ? -shift : shift), 0, north ? inner.yMax - setBack : inner.yMin + setBack);
                 X0 = -inner.width / 2 - shift; X1 = inner.width / 2 - shift; Deep = inner.height - setBack;
             }
+            /// A lot facing any way: yaw is the way you look when you stand in front of it.
+            public BayLot(Vector3 at, float yaw, float x0, float x1, float deep) { At = at; Yaw = yaw; X0 = x0; X1 = x1; Deep = deep; }
             public Quaternion Turn => Quaternion.Euler(0, Yaw, 0);
             public Vector3 W(float x, float y, float z) => At + Turn * new Vector3(x, y, z);
             public Rect R(float x0, float x1, float z0, float z1)
@@ -61,7 +63,11 @@ namespace PocketPet
                 return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z));
             }
             /// A side of a footprint counted from where you stand: 0 front, 1 back, 2 left, 3 right.
-            public Side Side(Rect r, int i) => new Side(r, North ? i ^ 1 : i);
+            public Side Side(Rect r, int i)
+            {
+                int turn = Mathf.RoundToInt(Mathf.Repeat(Yaw, 360) / 90) % 4;
+                return new Side(r, turn == 0 ? i : turn == 2 ? i ^ 1 : turn == 1 ? new[] { 2, 3, 1, 0 }[i] : new[] { 3, 2, 0, 1 }[i]);
+            }
             public Pen Pen(Kit k, float x = 0, float z = 0, float yaw = 0, float y = 0) { var p = W(x, y, z); return new Pen(k, p.x, p.z, Yaw + yaw, y); }
         }
 
@@ -321,7 +327,7 @@ namespace PocketPet
         }
 
         static void BayShrub(Kit k, Vector3 at, float r, int seed)
-        {
+        { seed = Mathf.Abs(seed);
             string[] g = { "#3E6A34", "#4B7A3C", "#355C2D", "#5A7F45" }; string[] f = { "#D9455F", "#F2C14E", "#E9E4F0", "#B07CD8" };
             for (int i = 0; i < 4; i++) { float a = i * 1.7f + seed; k.Dome(Pt(g[(i + seed) % 4], 0.1f), at + V(Mathf.Cos(a) * r * 0.45f, 0, Mathf.Sin(a) * r * 0.45f), r * (0.6f + i % 2 * 0.15f), r * (0.9f + i % 3 * 0.15f), 8, 3); }
             if (seed % 3 == 0) for (int i = 0; i < 6; i++) { float a = i * 1.05f; k.Dome(Pt(f[seed / 3 % 4], 0.15f), at + V(Mathf.Cos(a) * r * 0.7f, r * 0.72f, Mathf.Sin(a) * r * 0.7f), r * 0.13f, r * 0.13f, 5, 2); }
