@@ -85,6 +85,30 @@ namespace PocketPet
             yield return Run("Loop 1 hill", new Vector3(-170, 0, Town.LoopS - 4), 90, 25, 1, 0, 6);
             yield return Run("I-5 climb", new Vector3(Town.RingE + 7, 0, Town.LoopN + 12), 0, 15, 1, 0, 7);
 
+            // Weight: how tight each car turns at full stick, how it brakes, leans and climbs.
+            foreach (int k in new[] { 0, 4, 13, 15, 33 })
+            {
+                MyCar.Spec = Car.Lineup[k]; MyCar.Fuel = 100;
+                foreach (var v in new[] { 9f, 20f, 30f })
+                {
+                    MyCar.transform.SetPositionAndRotation(strip, Quaternion.identity); MyCar.Stop(); MyCar.Launch(v);
+                    Dash.ShotGas = 0.4f; Dash.ShotSteer = -1;
+                    float yaw0 = 0, dist = 0, roll = 0, t = 0; bool started = false; var was0 = strip; float vEnd = v, turned = 0, last = 0;
+                    Time.captureDeltaTime = 1 / 60f;
+                    while (t < 1.6f)
+                    {
+                        yield return null; t += Time.deltaTime;
+                        float y = MyCar.transform.eulerAngles.y;
+                        if (t > 0.5f && !started) { started = true; yaw0 = y; was0 = MyCar.transform.position; last = y; }
+                        else if (started) { turned += Mathf.Abs(Mathf.DeltaAngle(last, y)); last = y; dist += (MyCar.transform.position - was0).magnitude; was0 = MyCar.transform.position; }
+                        roll = Mathf.Max(roll, Mathf.Abs(MyCar.Sway.y)); vEnd = MyCar.Speed;
+                    }
+                    Time.captureDeltaTime = 0;
+                    Note("corner " + MyCar.Spec.Name + " at " + v + " m/s: radius " + (dist / Mathf.Max(turned * Mathf.Deg2Rad, 0.01f)).ToString("0") + " m, " + (vEnd * turned * Mathf.Deg2Rad / 1.1f / 9.81f).ToString("0.00") + " g, leaves at " + vEnd.ToString("0.0") + ", leans " + roll.ToString("0.0"));
+                }
+            }
+            MyCar.Spec = Car.Lineup[13];
+            yield return Run("coasting up a Loop 1 hill", new Vector3(-170, 0, Town.LoopS - 4), 90, 25, 0, 0, 5);
             // Curved rails: straight on where I-10 bends over the river, both sides.
             foreach (var w in new[] { Town.I10E2, Town.I10W2, Town.I10X18E, Town.I10X15 })
                 foreach (var at in new[] { 0.3f, 0.5f, 0.7f })
