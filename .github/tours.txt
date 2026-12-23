@@ -1,5 +1,2 @@
 armor
-navy
 jets
-theaters
-veteran
