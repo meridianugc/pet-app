@@ -34,7 +34,11 @@ namespace PocketPet
 
         public static Material Wood(string hex, float tiles = 1)
         {
-            return Textured("wood" + hex + tiles, WoodTex(Shapes.Hex(hex)), Vector2.one * tiles, 0.45f, Color.white);
+            // Look in the cache first: drawing the planks before checking made a new 256 px
+            // texture on every call and leaked it (1.5 GB over the Laguna island's rooftop decks).
+            string key = "wood" + hex + tiles;
+            if (cache.TryGetValue(key, out var found)) return found;
+            return Textured(key, WoodTex(Shapes.Hex(hex)), Vector2.one * tiles, 0.45f, Color.white);
         }
 
         static Texture2D WoodTex(Color baseColor)
@@ -63,7 +67,7 @@ namespace PocketPet
                     tex.SetPixel(x, y, new Color(baseColor.r * k, baseColor.g * k, baseColor.b * k, 1));
                 }
             }
-            tex.Apply(true);
+            tex.Apply(true, true);
             return tex;
         }
 
