@@ -66,7 +66,7 @@ namespace PocketPet
                 towerCab.CabDesk.Add(new Act { Name = "Ask what's coming in", Minutes = 1, OnDone = l => { int s = Town.Jets != null ? Mathf.CeilToInt(Town.Jets.NextTouchdown()) : 60; l.Toast("\"Next one touches down in " + s + " seconds. Watch the west runway.\""); } });
                 towerCab.CabDesk.Add(new Act { Name = "Say something on the radio", Minutes = 2, Main = Need.Fun, Gain = 300, Also = new[] { (Need.Social, 200f) }, Move = "Call", Line = "Maple Tower, good afternoon. You're looking great up there.", Done = "The pilot laughs and waves a wing." });
             }
-            WalkInto(towerCab, towerCab.CabLift);
+            WalkInto(towerCab, towerCab.CabLift); You.Place(Flat(towerCab.S + new Vector3(8, 0, 5)), 180);
             Hall.FootY = ParkingGarage.FootY = Workplace.CabY; Rig.Yaw = 180; Rig.Pitch = 6; Rig.Distance = 4; Rig.Snap();
             if (!cabView) { cabView = true; cabFar = Rig.Cam.farClipPlane; cabFog0 = RenderSettings.fogStartDistance; cabFog1 = RenderSettings.fogEndDistance; }
             Rig.Cam.farClipPlane = 1300; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 1300;

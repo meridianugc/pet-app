@@ -38,7 +38,7 @@ namespace PocketPet
                 if (airHall == null) airHall = Workplace.Build(transform, "greathall", new Vector3(5200, 0, 30));
                 else if (airHall.Unfinished && Time.frameCount % 12 == 0) { airHall.BuildSome(); if (!airHall.Unfinished) WireTerminal(airHall, ""); }
             }
-            hallAway = !Inside && !flying && far > 900 ? hallAway + Time.deltaTime : 0;
+            hallAway = !Inside && !flying && far > 650 ? hallAway + Time.deltaTime : 0;
             if (hallAway > 15) DropHall();
             ConcourseTick();
             if (Hall.In == null || garageRide || Hall.In != airHall) return;

@@ -36,7 +36,7 @@ namespace PocketPet
 
         Workplace w; Transform line, car, scenery, nightLights; readonly Transform[] stops = new Transform[2], tunnels = new Transform[2], next = new Transform[2];
         readonly List<(Transform t, float shut, float open, bool car)> doors = new List<(Transform, float, float, bool)>(); readonly List<(Transform t, float speed, float z)> cars = new List<(Transform, float, float)>();
-        float at, run, dwell, open = 1; bool blocked = true, chimed;
+        float at, run, dwell, open = 1; bool blocked = true, chimed, arrived; Vector3 last;
 
         public int Station { get; private set; }
         public bool Moving => run > 0;
@@ -225,7 +225,7 @@ namespace PocketPet
         public void Night(float dark) { if (nightLights != null) { bool on = dark > 0.3f; if (nightLights.gameObject.activeSelf != on) nightLights.gameObject.SetActive(on); } }
 
         /// Waiting at this stop with its doors open.
-        public void At(int station) { Station = station; run = 0; dwell = 0; open = 1; chimed = false; Place(station * Line); Gates(false); Doors(); }
+        public void At(int station) { Station = station; run = 0; dwell = 0; open = 1; chimed = false; arrived = false; Place(station * Line); Gates(false); Doors(); }
 
         void Place(float s)
         {
@@ -250,7 +250,10 @@ namespace PocketPet
             if (scenery.gameObject.activeSelf) foreach (var (t, speed, _) in cars) { var p = t.localPosition; p.x += speed * dt; float lo = w.O.x + Open0 - 80, hi = w.O.x + Open1 + 80; if (p.x > hi) p.x = lo; if (p.x < lo) p.x = hi; t.localPosition = p; }
             if (run <= 0)
             {
-                dwell = aboard ? dwell + dt : 0; bool go = dwell > 4;
+                // It never leaves on someone who is on their way out, and gives you longer when you've just arrived.
+                bool walking = (me - last).sqrMagnitude > dt * dt * 0.09f; last = me; float wait = arrived ? 14 : 4;
+                if (!aboard) { dwell = 0; arrived = false; } else if (dwell > wait || !walking) dwell += dt;
+                bool go = dwell > wait;
                 if (go && !chimed) { chimed = true; AirSounds.Chime(); }
                 open = Mathf.MoveTowards(open, go ? 0 : 1, dt * 1.4f); Doors(); AirSounds.Train(0);
                 if (go) Gates(true); else if (open > 0.5f) Gates(false);
@@ -263,7 +266,7 @@ namespace PocketPet
             float s = r < A ? Top * r * r / (2 * A) : r < T - A ? Top * (r - A / 2) : Line - Top * (T - r) * (T - r) / (2 * A), v = r < A ? r / A : r < T - A ? 1 : (T - r) / A;
             Place(Station == 0 ? s : Line - s); AirSounds.Train(v); car.localPosition = V(0, Mathf.Sin(run * 8) * 0.006f * v, 0);
             if (chimed && r > T - 9) { chimed = false; AirSounds.Chime(); Arriving?.Invoke(1 - Station); }
-            if (run >= T) { car.localPosition = Vector3.zero; At(1 - Station); open = 0; Gates(true); Doors(); }
+            if (run >= T) { car.localPosition = Vector3.zero; At(1 - Station); open = 0; arrived = true; Gates(true); Doors(); }
         }
     }
 }
