@@ -16,72 +16,72 @@ Exit 75 #29: 329 m from (-40.00, 12.00, -447.10) to (288.00, 0.00, -456.00), ste
 I-410 Outer Loop #30: 306 m from (312.00, 0.00, -456.00) to (617.00, 12.00, -447.10), steepest 7.2% at 141, tightest 44 m at 243
 i10-to-north
   on I-10 East #1 at (1420.20, 13.55, -140.00) after 0 s
-  on I-10 East #2 at (1541.63, 13.50, -140.00) after 11 s
-  on I-10 to I-410 North #19 at (1563.41, 13.50, -141.06) after 13 s
-  bump 6.7 at (1578.80, 13.50, -146.09)
-  bump 4.9 at (1582.76, 13.48, -147.65)
-  bump 7.8 at (1785.84, 0.73, -142.80)
-  bump 11.7 at (1813.22, 0.00, -111.97)
-  STUCK on I-10 to I-410 North at (1813.20, 0.00, -111.96) s 279
-  done False in 51 s, bumps 4, furthest from the middle 14.0, height gap 21.0, at (1813.20, 0.00, -111.96)
+  on I-10 East #2 at (1546.81, 13.50, -140.00) after 12 s
+  on I-10 to I-410 North #19 at (1563.25, 13.50, -140.78) after 13 s
+  bump 6.8 at (1578.32, 13.50, -145.97)
+  bump 8.1 at (1785.66, 0.98, -142.83)
+  bump 8.2 at (1810.45, 0.09, -130.64)
+  STUCK on I-10 to I-410 North at (1810.42, 0.09, -130.61) s 261
+  done False in 49 s, bumps 3, furthest from the middle 14.0, height gap 21.0, at (1810.42, 0.09, -130.61)
 i10-to-south
   on I-10 East #1 at (1420.20, 13.55, -140.00) after 0 s
-  on I-10 East #2 at (1545.65, 13.50, -140.00) after 11 s
-  on I-10 to I-410 North #19 at (1562.06, 13.50, -140.73) after 12 s
-  bump 6.7 at (1577.17, 13.50, -145.81)
-  bump 7.9 at (1785.85, 0.73, -142.82)
-  bump 11.6 at (1813.23, 0.00, -112.01)
-  STUCK on I-10 to I-410 North at (1813.23, 0.00, -111.97) s 279
-  done False in 50 s, bumps 3, furthest from the middle 14.0, height gap 21.0, at (1813.23, 0.00, -111.97)
+  on I-10 East #2 at (1545.71, 13.50, -140.00) after 11 s
+  on I-10 to I-410 North #19 at (1562.12, 13.50, -140.74) after 12 s
+  bump 6.8 at (1577.23, 13.50, -145.82)
+  bump 7.7 at (1785.67, 0.98, -142.77)
+  bump 7.7 at (1810.36, 0.09, -130.55)
+  STUCK on I-10 to I-410 North at (1810.34, 0.09, -130.62) s 261
+  done False in 49 s, bumps 3, furthest from the middle 14.0, height gap 21.0, at (1810.34, 0.09, -130.62)
 north-to-i10
   on I-410 Outer Loop #17 at (1835.64, 12.05, -489.21) after 0 s
-  on I-410 to I-10 West #21 at (1856.00, 12.00, -361.30) after 11 s
-  on I-10 West #3 at (1590.50, 7.00, -134.20) after 38 s
-  on I-10 West #4 at (1557.26, 7.00, -139.80) after 40 s
-  done True in 49 s, bumps 0, furthest from the middle 5.3, height gap 0.8, at (1337.14, 7.00, -140.00)
+  on I-410 to I-10 West #21 at (1856.00, 12.00, -361.40) after 11 s
+  on I-10 West #3 at (1590.53, 7.00, -134.19) after 38 s
+  on I-10 West #4 at (1557.29, 7.00, -139.80) after 40 s
+  done True in 49 s, bumps 0, furthest from the middle 5.3, height gap 0.8, at (1337.17, 7.00, -140.00)
 south-to-i10
   on I-410 Inner Loop #16 at (1795.00, 10.03, 299.51) after 0 s
-  on I-410 to I-10 West #22 at (1795.00, 12.00, 11.67) after 22 s
-  on I-410 to I-10 West #21 at (1652.32, 7.31, -120.54) after 35 s
-  on I-10 West #3 at (1591.92, 7.00, -134.01) after 39 s
-  on I-10 West #4 at (1558.83, 7.00, -139.71) after 41 s
-  done True in 50 s, bumps 0, furthest from the middle 6.8, height gap 1.6, at (1336.15, 7.00, -140.00)
+  on I-410 to I-10 West #22 at (1795.00, 12.00, 11.63) after 22 s
+  on I-410 to I-10 West #21 at (1652.23, 7.30, -120.50) after 35 s
+  on I-10 West #3 at (1591.78, 7.00, -134.04) after 39 s
+  on I-10 West #4 at (1558.67, 7.00, -139.74) after 41 s
+  done True in 50 s, bumps 0, furthest from the middle 6.7, height gap 1.6, at (1335.97, 7.00, -140.00)
 i25-to-north
   on I-25 North #11 at (1419.49, 14.05, 374.40) after 0 s
-  on I-25 to I-410 North #23 at (1560.93, 14.00, 374.40) after 12 s
+  on I-25 to I-410 North #23 at (1560.95, 14.00, 374.40) after 12 s
   on I-410 Outer Loop #17 at (1853.55, 12.00, 657.09) after 44 s
-  bump 2.9 at (1638.38, 12.00, 1330.69)
-  done True in 88 s, bumps 1, furthest from the middle 2.6, height gap 0.1, at (1624.37, 12.00, 1335.52)
+  bump 2.9 at (1638.58, 12.00, 1330.62)
+  done True in 87 s, bumps 1, furthest from the middle 2.7, height gap 0.1, at (1624.57, 12.00, 1335.46)
 i25-to-south
   on I-25 North #11 at (1419.49, 14.05, 374.40) after 0 s
-  on I-25 to I-410 North #23 at (1560.62, 14.00, 374.40) after 12 s
-  on I-25 to I-410 South #24 at (1619.95, 14.00, 356.69) after 16 s
-  on I-410 Inner Loop #16 at (1793.88, 12.00, 170.82) after 34 s
-  done True in 66 s, bumps 0, furthest from the middle 2.6, height gap 0.9, at (1795.00, 12.00, -420.80)
+  on I-25 to I-410 North #23 at (1560.58, 14.00, 374.40) after 12 s
+  on I-25 to I-410 South #24 at (1619.94, 14.00, 356.68) after 16 s
+  on I-410 Inner Loop #16 at (1793.88, 12.00, 170.74) after 34 s
+  done True in 66 s, bumps 0, furthest from the middle 2.6, height gap 0.9, at (1795.00, 12.00, -420.87)
 north-to-i25
   on I-410 Outer Loop #17 at (1856.00, 12.05, 1.43) after 0 s
-  on I-410 to I-25 West #25 at (1856.00, 12.00, 158.37) after 13 s
-  on I-25 South #12 at (1567.68, 14.00, 386.98) after 41 s
-  done True in 51 s, bumps 0, furthest from the middle 2.2, height gap 0.1, at (1334.49, 14.00, 385.60)
+  on I-410 to I-25 West #25 at (1856.00, 12.00, 158.34) after 13 s
+  on I-25 South #12 at (1567.69, 14.00, 386.98) after 41 s
+  done True in 51 s, bumps 0, furthest from the middle 2.2, height gap 0.1, at (1334.51, 14.00, 385.60)
 south-to-i25
   on I-410 Inner Loop #16 at (1795.00, 12.05, 899.11) after 0 s
-  on I-410 to I-25 West #26 at (1795.00, 12.00, 532.25) after 26 s
-  on I-410 to I-25 West #25 at (1653.10, 14.02, 399.33) after 40 s
-  on I-25 South #12 at (1566.02, 14.00, 386.98) after 45 s
-  done True in 55 s, bumps 0, furthest from the middle 2.1, height gap 0.1, at (1335.84, 14.00, 385.60)
+  on I-410 to I-25 West #26 at (1795.00, 12.00, 532.47) after 26 s
+  on I-410 to I-25 West #25 at (1653.32, 14.02, 399.25) after 40 s
+  on I-25 South #12 at (1566.22, 14.00, 386.98) after 45 s
+  done True in 55 s, bumps 0, furthest from the middle 2.2, height gap 0.1, at (1336.05, 14.00, 385.60)
 exit-75-off-west
   on I-410 Inner Loop #16 at (1001.06, 15.05, -594.40) after 0 s
-  on Exit 75 #27 at (635.39, 12.00, -434.40) after 29 s
-  done True in 48 s, bumps 0, furthest from the middle 2.3, height gap 0.1, at (241.69, 0.52, -424.00)
+  on Exit 75 #27 at (629.76, 12.00, -434.40) after 30 s
+  bump 14.7 at (611.05, 12.00, -430.16)
+  done True in 52 s, bumps 1, furthest from the middle 3.6, height gap 0.1, at (242.09, 0.51, -424.00)
 exit-75-on-west
   on I-410 Inner Loop #28 at (286.00, 0.05, -424.00) after 0 s
-  on I-410 Inner Loop #16 at (-11.89, 12.00, -433.08) after 23 s
-  done True in 40 s, bumps 0, furthest from the middle 1.7, height gap 0.1, at (-360.52, 12.00, -434.40)
+  on I-410 Inner Loop #16 at (-11.68, 12.00, -433.09) after 23 s
+  done True in 40 s, bumps 0, furthest from the middle 1.7, height gap 0.1, at (-360.32, 12.00, -434.40)
 exit-75-off-east
   on I-410 Outer Loop #17 at (-502.60, 12.05, -200.00) after 0 s
-  on Exit 75 #29 at (-32.48, 12.00, -445.60) after 44 s
-  done True in 62 s, bumps 0, furthest from the middle 2.9, height gap 0.1, at (358.91, 0.54, -456.00)
+  on Exit 75 #29 at (-32.30, 12.00, -445.60) after 44 s
+  done True in 62 s, bumps 0, furthest from the middle 2.9, height gap 0.1, at (358.98, 0.55, -456.00)
 exit-75-on-east
   on I-410 Outer Loop #30 at (314.00, 0.05, -456.00) after 0 s
-  on I-410 Outer Loop #17 at (611.44, 12.00, -446.92) after 23 s
-  done True in 56 s, bumps 0, furthest from the middle 1.6, height gap 0.1, at (1161.09, 15.00, -605.60)
+  on I-410 Outer Loop #17 at (611.67, 12.00, -446.91) after 23 s
+  done True in 56 s, bumps 0, furthest from the middle 1.5, height gap 0.1, at (1161.25, 15.00, -605.60)
