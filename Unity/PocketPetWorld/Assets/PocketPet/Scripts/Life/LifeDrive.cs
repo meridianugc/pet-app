@@ -194,6 +194,7 @@ namespace PocketPet
         public void EnterCar()
         {
             if (InCar || MyCar == null) return;
+            CutArrival(MyCar);
             InCar = true;
             SetSpeed(1);
             You.ResetAll();
@@ -207,7 +208,8 @@ namespace PocketPet
             Rig.FollowTarget = null;
             Rig.Walker = MyCar.transform;
             Rig.Mode = CameraRig.View.Chase;
-            Mochi.Ride(MyCar.transform);   // Mochi hops in the passenger side and rides along
+            Rig.CloseChase = MyCar.Spec.Bike;
+            Mochi.Ride(MyCar.transform, OnMoto ? moto.GetComponent<DirtBike>().Perch : null);   // Mochi hops in the passenger side and rides along
             CrewBoardOnEnter();            // and the crew, on a hit
             Rig.Yaw = 0; Rig.LookPitch = 14;
             Rig.Snap();
@@ -215,7 +217,7 @@ namespace PocketPet
             Hud.SetDriving(true);
             Dash.Show(true);
             RenderSettings.fogStartDistance = Reach.FogNearCar; RenderSettings.fogEndDistance = Reach.FogFarCar;
-            Sfx("car_door", 0.7f);
+            if (!MyCar.Spec.Bike) Sfx("car_door", 0.7f);
             if (Save.First("drive")) Toast("Hold GAS to go and BRAKE to stop. Keep holding BRAKE to back up.");
         }
 
@@ -317,6 +319,7 @@ namespace PocketPet
             MyCar.Handbrake = Dash.Drift;
             MyCar.NitroCap = Save.nitrous == 2 ? 7f : Save.nitrous == 1 ? 4f : 0;
             if (MyCar.NitroLeft > MyCar.NitroCap) MyCar.NitroLeft = MyCar.NitroCap;
+            if (OnMoto) { MyCar.NitroCap = MyCar.NitroLeft = 0; MyCar.Fuel = 100; }      // no bottle on a dirt bike, and it never runs dry
             Dash.ShowNitro(MyCar.NitroCap > 0);
             MyCar.Nitro = Dash.Nitro;
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
@@ -335,6 +338,7 @@ namespace PocketPet
             var q = new Vector2(p.x, p.z);
             if (filling) { }
             else if (StripOn || SlideOn) Dash.SetAction(null, null);
+            else if (OnMoto) Dash.SetAction(FavorAction(out var text, out var act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
             else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));

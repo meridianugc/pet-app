@@ -405,6 +405,9 @@ namespace PocketPet
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
+        /// On a dirt bike: a smaller thing to follow, so the camera sits closer.
+        public bool CloseChase;
+
         void ApplyChase(bool snap)
         {
             float dt = Time.deltaTime > 0 ? Time.deltaTime : Time.unscaledDeltaTime;     // the car's own clock
@@ -422,7 +425,8 @@ namespace PocketPet
             liftLag = Mathf.Clamp(Trail(liftLag, car.y - carLast.y, 9f, dt), -1.2f, 1.2f);
             headingLast = heading; carLast = car;
             chaseYaw = heading - yawLag;
-            chaseDist = snap ? 6f + sp * 0.11f : Mathf.Lerp(chaseDist, 6f + sp * 0.11f, 1 - Mathf.Exp(-dt * 2.2f));
+            float back = CloseChase ? 4.1f + sp * 0.07f : 6f + sp * 0.11f;
+            chaseDist = snap ? back : Mathf.Lerp(chaseDist, back, 1 - Mathf.Exp(-dt * 2.2f));
             var at = car - Vector3.up * liftLag;
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
