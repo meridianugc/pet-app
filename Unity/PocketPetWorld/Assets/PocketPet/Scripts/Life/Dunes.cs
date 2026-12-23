@@ -17,6 +17,7 @@ namespace PocketPet
 
         public static float H(float x, float z)
         {
+            if (z < -646) return Manor.H(x, z);
             if (x <= Area.xMin || x >= Area.xMax || z <= Area.yMin || z >= Area.yMax) return 0;
             float edge = Mathf.Min(Mathf.Min(x - Area.xMin, Area.xMax - x), Mathf.Min(z - Area.yMin, Area.yMax - z));
             float fall = Mathf.SmoothStep(0, 1, Mathf.Clamp01((edge - 3) / 32f));

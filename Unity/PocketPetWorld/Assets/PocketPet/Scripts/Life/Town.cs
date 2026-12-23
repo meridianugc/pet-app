@@ -70,6 +70,7 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
+            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear();
             t.root = go.transform;
             t.Lay();
             return t;
@@ -108,6 +109,8 @@ namespace PocketPet
             PinecrestRoads();
             AirportRoads();
             StripRoads();
+            LegendsRoads();
+            DriftRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -154,6 +157,9 @@ namespace PocketPet
             Pinecrest();
             Airport();
             DragStrip();
+            Legends();
+            DriftPark();
+            F1Circuit();
             Lamps();
             StreetLife();
         }
@@ -418,11 +424,27 @@ namespace PocketPet
             rt.sizeDelta = new Vector2(width * 100, height * 100);
             rt.localScale = Vector3.one * 0.01f;
             rt.localPosition = V(0, 0, -0.005f);
-            var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 52), Color.white, true);
-            Ui.Stretch(label.rectTransform, 10, 10, 4, 4);
-            // Long text shrinks to fit the board instead of spilling off it.
-            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
-            label.resizeTextForBestFit = true; label.resizeTextMinSize = 8; label.resizeTextMaxSize = Mathf.RoundToInt(height * 52);
+            // Every sign draws its letters at one of two sizes and scales them to its board: a size per board would fill the font's texture.
+            int px = height < 1.1f ? 40 : 88;
+            var label = Ui.Label("Name", rt, text, px, Color.white, true);
+            label.font = Ui.SignFont;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Ui.Stretch(label.rectTransform, 0, 0, 0, 0);
+            // Long text shrinks to fit the board, or breaks onto a second line where that leaves it bigger.
+            float best = 0; string shown = text;
+            void Try(string lines)
+            {
+                label.text = lines;
+                float fit = Mathf.Min(height * 52 / px, Mathf.Min((width * 100 - 20) / Mathf.Max(1, label.preferredWidth), (height * 100 - 8) / Mathf.Max(1, label.preferredHeight)));
+                if (fit > best * 1.02f) { best = fit; shown = lines; }
+            }
+            Try(text);
+            if (text.IndexOf('\n') < 0)
+                for (int i = text.IndexOf(' '); i > 0; i = text.IndexOf(' ', i + 1)) Try(text.Substring(0, i) + "\n" + text.Substring(i + 1));
+            label.text = shown;
+            best = Mathf.Max(best, 0.02f);
+            rt.sizeDelta = new Vector2(width * 100, height * 100) / best;
+            rt.localScale = Vector3.one * (0.01f * best);
         }
 
         void ParkingLot(Rect r, bool vertical)
@@ -686,6 +708,7 @@ namespace PocketPet
                         var at = r.Horizontal ? V(s, 0, r.At + side * off) : V(r.At + side * off, 0, s);
                         // Skip spots next to crossings and the home's driveway.
                         if (Nodes.Exists(n => (n.P - at).magnitude < 7)) continue;
+                        if (ParkingGarage.InKeep(at, 0.6f)) continue;        // a garage driveway
                         if (RawDeck(at.x, at.z, 4) > 0) continue;            // under an overpass
                         if (r.Name == "Maple Lane" && at.x > 13 && at.x < 20) continue;
                         var toRoad = r.Horizontal ? V(0, 0, -side) : V(-side, 0, 0);
@@ -726,7 +749,7 @@ namespace PocketPet
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) { var l = Abroad.At(q); return l != null && l.OnRoad(q); }
             foreach (var r in Roads) if (r.Area.Contains(q)) return true;
-            return false;
+            return WaysAt(p.x, p.z, 0, hitsA).Count > 0;
         }
 
         public bool Parked(Vector3 p)
@@ -744,15 +767,32 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (Manor.In(p)) return !Manor.Blocked(q);
+            if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
-            return true;
+            return !WayStopsWalk(p);
+        }
+
+        /// Can you walk from one spot to the next? Like Walkable, but parking garages have their own
+        /// walls on every level.
+        public bool StepOk(Vector3 from, Vector3 to)
+        {
+            bool inside = ParkingGarage.At(to) != null;
+            if (!inside && ParkingGarage.At(from) == null) return Walkable(to);
+            from.y = to.y = ParkingGarage.FootY;
+            return !ParkingGarage.Wall(from, to, false) && (inside || Walkable(to));
         }
 
         public string District(Vector3 p)
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
+            var garage = ParkingGarage.At(p);
+            if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
+            if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
+            if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
+            if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);
             if (p.z < LoopS - 14 && (p.x < RiverW || p.z < CoastZ + 14)) return PalmDistrict(p);
             if (p.x > LoopE + 12) return BayDistrict(p);

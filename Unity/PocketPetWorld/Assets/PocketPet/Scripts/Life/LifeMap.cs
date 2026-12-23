@@ -169,7 +169,7 @@ namespace PocketPet
         static readonly HashSet<string> Districts = new HashSet<string> { "Willow Heights", "Maple City", "Skyline Downtown", "The Flats" };
         static readonly HashSet<string> RoadPins = new HashSet<string> { "I-5", "Route 9", "Loop 1" };
         static readonly HashSet<string> WorkPlaces = new HashSet<string> { "Brightside Co.", "Hearth Kitchen", "Wrench & Co.", "Maple Clinic", "Maple Police", "Willow Pharmacy", "Army Recruiting", "Camp Ironwood", "College", "Police HQ", "City Hall" };
-        static readonly HashSet<string> FunPlaces = new HashSet<string> { "Maple Park", "Pinline Lanes", "Club Nova", "Gilded Lounge", "Sandline Dunes", "Skyline Arena", "Redline Dragway" };
+        static readonly HashSet<string> FunPlaces = new HashSet<string> { "Maple Park", "Pinline Lanes", "Club Nova", "Gilded Lounge", "Sandline Dunes", "Skyline Arena", "Redline Dragway", "Sidewinder Drift Park" };
         static readonly HashSet<string> HustlePlaces = new HashSet<string> { "Old shed", "Your turf", "Sniper nest", "Vipers", "The drop" };
 
         static string MapCat(string n)

@@ -179,6 +179,7 @@ namespace PocketPet
             r.Ride = Car.Spawn(stripRoot, r.Spec, p, 180);
             r.Ride.Ai = true;
             r.Ride.SetUpSound();
+            r.Ride.EngineMods(new EngineParts { Cam = 1 + i % 3, Exhaust = 3, ExhaustName = i % 2 == 0 ? "Kooks" : "Borla ATAK", Intake = 2 });   // race cars: open pipes, choppy idles
             if (BlenderCar.Is(r.Spec.Kit)) BlenderCar.ApplyKit(r.Ride, stripClass > 0 || i >= 4 ? RaceKit : null, r.Glow);
             r.Showing = r.Cars[stripClass];
             if (r.Who != null) return;
