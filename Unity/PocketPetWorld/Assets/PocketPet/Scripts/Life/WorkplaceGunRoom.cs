@@ -18,8 +18,7 @@ namespace PocketPet
         public const float TunnelZ = 3.0f;
 
         /// One model per gun on the wall; Life shows the ones you own.
-        public readonly List<GameObject> GunShown = new List<GameObject>();
-        public readonly List<GameObject> GunEmpty = new List<GameObject>();
+        Transform gunBoard;
         /// Cash bricks and product bricks on the pallet by the safe (Life shows how many).
         public readonly List<GameObject> CashBricks = new List<GameObject>();
         public readonly List<GameObject> ProductBricks = new List<GameObject>();
@@ -197,10 +196,10 @@ namespace PocketPet
             SetRoundDoor(0);
 
             // ----- The armory wall on the back wall -----
-            Shapes.Box(root, R(9, 1.65f, D - 0.06f), V(7.8f, 2.6f, 0.06f), dark, "Gun wall");
+            Shapes.Box(root, R(9, 1.65f, D - 0.06f), V(7.8f, 2.6f, 0.06f), Shapes.Mat(Shapes.Hex("#CDBFA6"), 0.15f), "Gun wall");   // pale, so black guns stand out
             Shapes.Box(root, R(9, 0.3f, D - 0.35f), V(7.8f, 0.6f, 0.6f), Shapes.Mat(Shapes.Hex("#1F2228"), 0.5f), "Cabinet base");
             for (int i = 0; i < 6; i++) Shapes.Box(root, R(6.0f + i * 1.2f, 0.3f, D - 0.66f), V(0.5f, 0.03f, 0.02f), steel, "Drawer pull");
-            for (int i = 0; i < 8; i++) Shapes.Box(root, R(9, 0.85f + i * 0.27f, D - 0.1f), V(7.6f, 0.04f, 0.03f), slat, "Slat");
+            for (int i = 0; i < 8; i++) Shapes.Box(root, R(9, 0.85f + i * 0.27f, D - 0.1f), V(7.6f, 0.02f, 0.03f), Shapes.Mat(Shapes.Hex("#A8977A"), 0.15f), "Slat");
             foreach (var x in new[] { 5.05f, 12.95f }) Shapes.Box(root, R(x, 1.65f, D - 0.2f), V(0.1f, 2.7f, 0.3f), gunmetal, "Case side");
             Shapes.Box(root, R(9, 2.98f, D - 0.2f), V(8.0f, 0.1f, 0.34f), gunmetal, "Case top");
             Shapes.Box(root, R(9, 2.9f, D - 0.12f), V(7.6f, 0.04f, 0.05f), amber, "Wall light");
@@ -210,23 +209,7 @@ namespace PocketPet
             wallLight.transform.position = R(9, 2.6f, D - 1.3f);
             wallLight.type = LightType.Spot; wallLight.spotAngle = 115; wallLight.range = 6; wallLight.intensity = 2.4f; wallLight.color = Shapes.Hex("#FFD9A0");
             wallLight.transform.rotation = Quaternion.LookRotation(Vector3.forward * 0.4f + Vector3.down);
-            for (int g = 0; g < Arms.Guns.Length; g++)
-            {
-                int col = g % 4, row = g / 4;
-                bool longGun = Arms.Guns[g].Sniper;   // the sniper rifles lie along the bottom row
-                var at = longGun ? RL(7.4f + (g - Arms.Hawkeye) * 3.3f, 0.98f, D - 0.2f) : RL(6.2f + col * 1.8f + row * 0.9f, row == 0 ? 2.35f : 1.35f, D - 0.2f);
-                var peg = Group("Peg " + g, at);
-                Shapes.Box(peg.transform, V(-0.25f, 0.18f, 0.05f), V(0.06f, 0.06f, 0.12f), steel, "Hook");
-                Shapes.Box(peg.transform, V(0.25f, 0.18f, 0.05f), V(0.06f, 0.06f, 0.12f), steel, "Hook");
-                var shown = new GameObject("Shown");
-                shown.transform.SetParent(peg.transform, false);
-                var model = Arms.Make(shown.transform, g, longGun ? 1.6f : 2.3f);
-                model.transform.localRotation = Quaternion.Euler(0, 90, 0);
-                model.transform.localPosition = longGun ? V(-0.7f, -0.05f, -0.02f) : V(-0.5f, -0.05f, -0.02f);
-                GunShown.Add(shown);
-                var empty = Shapes.Box(peg.transform, V(0, 0.02f, 0.02f), V(longGun ? 1.5f : 0.9f, 0.3f, 0.01f), Shapes.Mat(Shapes.Hex("#2D3038"), 0.2f), "Outline");
-                GunEmpty.Add(empty);
-            }
+            gunBoard = Group("Hung guns", RL(9, 0, D - 0.2f)).transform;   // filled by HangGuns
             Town.Sign(R(9, 3.3f, D - 0.03f), 180, "THE ARMORY", "#E5484D", 2.8f, 0.5f, root);
             var gw = Group("Gun wall thing", RL(9, 0, D - 0.35f));
             var gwBox = gw.AddComponent<BoxCollider>(); gwBox.center = V(0, 1.6f, 0); gwBox.size = V(7.8f, 2.6f, 0.6f);

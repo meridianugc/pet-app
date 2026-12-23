@@ -199,6 +199,28 @@ namespace PocketPet
             return true;
         }
 
+        /// You're on a bike: Mochi gallops along beside the back wheel.
+        bool RunAlong()
+        {
+            if (owner == null || owner.Bike == null || indoor != null) return false;
+            path.Clear(); fetchTo = null; eatAt = null; Busy = false;
+            var o = owner.transform;
+            var to = o.position - o.right * 1.1f - o.forward * 0.9f; to.y = 0;
+            if (Town.I != null && !Town.I.Walkable(to)) { to = o.position - o.forward * 1.6f; to.y = 0; }
+            var d = to - transform.position; d.y = 0;
+            float far = d.magnitude;
+            if (far > 30) { transform.position = to; return true; }
+            float pace = Mathf.Min(far * 3f, 11);
+            if (far > 0.15f)
+            {
+                transform.position += d.normalized * Mathf.Min(far, pace * Time.deltaTime);
+                var face = far > 1.5f ? d : o.forward;
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), Time.deltaTime * 8);
+            }
+            Play(owner.Bike.Speed > 2.4f || pace > 3 ? "gallop" : owner.Bike.Speed > 0.3f || pace > 0.5f ? "walk" : "idle");
+            return true;
+        }
+
         // ---------- Orders from interactions ----------
 
         public void HoldStill(float seconds, Vector3 face)
@@ -261,6 +283,7 @@ namespace PocketPet
                 }
             Spot.Refresh();
             if (RideTick()) return;
+            if (RunAlong()) return;
 
             if (Busy)
             {

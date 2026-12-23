@@ -1,0 +1,36 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace PocketPet.EditorTools
+{
+    /// Import rules for the baked surfaces (Tools/surfaces/bake.py): _c is color, _n is bumps,
+    /// _m is metal / shading / shine, _l is plain data. All squeezed with ASTC so the whole set
+    /// stays around 50 MB on the phone.
+    public class SurfImport : AssetPostprocessor
+    {
+        public override uint GetVersion() => 2;
+
+        void OnPreprocessTexture()
+        {
+            var p = assetPath.Replace('\\', '/');
+            if (!p.Contains("/Resources/PocketPet/Surf/")) return;
+            var t = (TextureImporter)assetImporter;
+            bool bump = p.EndsWith("_n.jpg"), color = p.EndsWith("_c.jpg");
+            t.textureType = bump ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            t.sRGBTexture = color;
+            t.wrapMode = TextureWrapMode.Repeat;
+            t.filterMode = FilterMode.Trilinear;
+            t.anisoLevel = 8;
+            t.mipmapEnabled = true;
+            t.isReadable = false;
+            t.maxTextureSize = 1024;
+            t.alphaSource = p.EndsWith("_m.png") ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            t.alphaIsTransparency = false;
+            var ios = t.GetPlatformTextureSettings("iPhone");
+            ios.overridden = true;
+            ios.maxTextureSize = 1024;
+            ios.format = bump ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
+            t.SetPlatformTextureSettings(ios);
+        }
+    }
+}

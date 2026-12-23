@@ -73,7 +73,7 @@ namespace PocketPet
             rnd = new System.Random(1252);
             kits.Clear(); reserved.Clear();
             cobble = EuroTex.Cobble("#7A746E"); slabs = EuroTex.Slabs("#C9C4BA"); asphalt = Look.Asphalt();
-            grass = Shapes.Mat(Shapes.Hex("#6F9A4E"), 0.05f); lawn = Look.Lawn(1);
+            grass = Surf.Get("grass", "#6F9A4E", 1, true); lawn = Look.Lawn(1);
             stone = EuroTex.Stone("#A9A49A"); granite = EuroTex.Stone("#8E8A86"); brick = EuroTex.Brick("#9A4A34");
             copper = Shapes.Mat(Shapes.Hex("#6E9C8A"), 0.35f); tin = Shapes.Mat(Shapes.Hex("#4A5058"), 0.45f);
             water = EuroTex.Water("#2F5F74");
@@ -81,7 +81,7 @@ namespace PocketPet
             glass = Shapes.Mat(Shapes.Hex("#8FB4C8"), 0.92f); steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.7f);
             lamp = Shapes.Glow(Shapes.Hex("#FFE0A8")); bark = Shapes.Mat(Shapes.Hex("#5E4B3C"), 0.1f);
             birch = Shapes.Mat(Shapes.Hex("#E8E4DA"), 0.15f); spruce = Shapes.Mat(Shapes.Hex("#2F4A33"), 0.08f); leaf = Shapes.Mat(Shapes.Hex("#6E9440"), 0.08f);
-            sand = Shapes.Mat(Shapes.Hex("#D8CBA8"), 0.05f); concrete = Look.Concrete(1); gold = Shapes.Mat(Shapes.Hex("#D9B24A"), 0.85f);
+            sand = Surf.Get("sand", "#D8CBA8", 1, true); concrete = Look.Concrete(1); gold = Shapes.Mat(Shapes.Hex("#D9B24A"), 0.85f);
             falu = EuroTex.Siding("#8E2A20"); wood = Shapes.Mat(Shapes.Hex("#8A6A4A"), 0.2f);
             yield return null;
 

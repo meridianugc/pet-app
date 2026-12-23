@@ -39,8 +39,8 @@ namespace PocketPet
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Rig.Bounds = Town.CamBounds;
-            Rig.Cam.farClipPlane = 320;
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            Rig.Cam.farClipPlane = Reach.Far;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             SpawnMyCar();
             SetUpDealer();
         }
@@ -75,7 +75,7 @@ namespace PocketPet
             MyCar.Fuel = Save.carFuel;
             MyCar.SetUpSound();
             MyCar.Running = false;
-            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
+            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); Rig.Knock(v); };
             carThing = MyCar.gameObject.AddComponent<Thing>();
             carThing.Id = "car";
             carThing.Title = spec.Full;
@@ -214,7 +214,7 @@ namespace PocketPet
             Hud.CloseMenu();
             Hud.SetDriving(true);
             Dash.Show(true);
-            RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 210;
+            RenderSettings.fogStartDistance = Reach.FogNearCar; RenderSettings.fogEndDistance = Reach.FogFarCar;
             Sfx("car_door", 0.7f);
             if (Save.First("drive")) Toast("Hold GAS to go and BRAKE to stop. Keep holding BRAKE to back up.");
         }
@@ -247,15 +247,15 @@ namespace PocketPet
             else if ((raidStage == 3 || raidStage == 4) && (raidAt - t.position).magnitude < 60) UnloadCrew();
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
-            // In a garage: look past the car, not over its roof.
-            if (ParkingGarage.At(t.position) != null) Rig.Yaw += Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28;
             Rig.Focus = door;
             Rig.FollowTarget = You.transform;
+            // In a garage: start beside the car and look past it, not over its roof.
+            if (ParkingGarage.At(t.position) != null) { ParkingGarage.OnFoot = true; Rig.ShoulderFrom(t.eulerAngles.y + (Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28)); }
             Rig.Snap();
             Hud.SetDriving(false);
             Dash.Show(false);
             Dash.SetAction(null, null);
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             if (superOut) { AfterExitSuper(); Sfx("car_door", 0.7f); return; }
@@ -346,6 +346,8 @@ namespace PocketPet
             else if (StripAction(out var stripText, out var stripAct)) Dash.SetAction(stripText, stripAct);
             else if (SlideAction(out var slideText, out var slideAct)) Dash.SetAction(slideText, slideAct);
             else if (CircuitAction(out var gpText, out var gpAct)) Dash.SetAction(gpText, gpAct);
+            else if (FavorAction(out var favText, out var favAct)) Dash.SetAction(favText, favAct);
+            else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
@@ -412,8 +414,9 @@ namespace PocketPet
             darkness = lamps;
             if (Town == null) return;
             bool on = lamps > 0.3f;
+            Town.MainNight(lamps);
             foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
-            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 1.2f, lamps); }
+            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps); }
             Traffic.Night = lamps > 0.5f;
         }
 

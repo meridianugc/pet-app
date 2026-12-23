@@ -105,7 +105,7 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Bay Bridge", Horizontal = true, At = BridgeZ, From = LoopE, To = BayE, Width = 12, City = true });
             Roads.Add(new Road { Name = "Tunnel Road", Horizontal = true, At = TunnelZ, From = LoopE, To = BayE, Width = 10, City = true });
             for (int i = 0; i < BayStreetZ.Length; i++)
-                Roads.Add(new Road { Name = BayStreetNames[i], Horizontal = true, At = BayStreetZ[i], From = BayW, To = BayE, Width = 9, City = true });
+                Roads.Add(new Road { Name = BayStreetNames[i], Horizontal = true, At = BayStreetZ[i], From = BayW, To = i == 0 || i == 4 ? EastgateX : BayE, Width = 9, City = true });   // Dock Street and Summit Heights run on out to Eastgate Boulevard
             for (int i = 0; i < BayAves.Length; i++)
                 Roads.Add(new Road { Name = BayAveNames[i], Horizontal = false, At = BayAves[i], From = BayS, To = BayAves[i] == GolfAve ? GolfN : BayN, Width = 10, City = true });
             Roads.Add(new Road { Name = "Bay Loop", Horizontal = true, At = BayN, From = BayW, To = BayE, Width = 16, Highway = true });
@@ -371,7 +371,7 @@ namespace PocketPet
 
         void River()
         {
-            var water = Shapes.Mat(Shapes.Hex("#3E86B5"), 0.92f);
+            var water = Surf.Water("#2B6478", 0.35f);
             var deep = Shapes.Mat(Shapes.Hex("#2B5F84"), 0.2f);
             Look.Ground(root, Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax + 140), RiverY, water, "River");
             Look.Ground(root, Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax + 140), RiverY - 1.2f, deep, "River bed");
@@ -424,7 +424,7 @@ namespace PocketPet
             Shapes.Box(g, V(-24, 7.4f, 0), V(2.5f, 0.6f, 6), Pole, "Spreader");
         }
 
-        static readonly Material BridgeConcrete = Shapes.Mat(Shapes.Hex("#A9A49A"), 0.2f);
+        static readonly Material BridgeConcrete = Surf.Get("concrete", "#A9A49A");
 
         void Deck(float z, float half, Transform parent)
         {
@@ -601,9 +601,9 @@ namespace PocketPet
             var area = Rect.MinMaxRect(BayW + 4, BayN + 8 + 4, BayE - 4, NorthZ - 6);
             var fair = Shapes.Mat(Shapes.Hex("#7CC36B"), 0.1f);
             var rough = Shapes.Mat(Shapes.Hex("#5E9E50"), 0.08f);
-            var sand = Shapes.Mat(Shapes.Hex("#E8D9A8"), 0.05f);
+            var sand = Surf.Get("sand", "#E8D9A8", 1, true);
             var green = Shapes.Mat(Shapes.Hex("#9BE07F"), 0.12f);
-            var water = Shapes.Mat(Shapes.Hex("#4FA3D6"), 0.9f);
+            var water = Surf.Water("#2C7C96", 0.4f);
             Look.Ground(root, area, 0.01f, Look.Lawn(0.25f), "Club rough");
             Map.Add((area, MapPark, 2));
             var rng = new System.Random(5);

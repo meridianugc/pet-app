@@ -50,7 +50,7 @@ namespace PocketPet
         {
             side = p.x < 300 ? -1 : 1;
             float x = side < 0 ? DepartWestX : DepartEastX;
-            return p.y > DeckLevel - 1.5f && Mathf.Abs(p.x - x) < 6.5f && p.z > CurbS - 4 && p.z < CurbN + 4;
+            return p.y > DeckLevel - 1.5f && Mathf.Abs(p.x - x) < 6.5f && p.z > CurbS - 4 && p.z < CurbN + 22;
         }
 
         /// Where the valet leaves it: against the Arrivals curb right below, facing the way traffic runs.
@@ -58,8 +58,9 @@ namespace PocketPet
 
         void AirLandside(Kit k)
         {
+            int firstWay = Ways.Count;
             AirportWays();
-            DrawWays(AirRoot);
+            DrawWays(AirRoot, firstWay);
 
             // ----- Open prairie: tall golden grass, with darker mown verges along the boulevard.
             var prairie = Shapes.Mat(Shapes.Hex("#B7A667"), 0.04f);

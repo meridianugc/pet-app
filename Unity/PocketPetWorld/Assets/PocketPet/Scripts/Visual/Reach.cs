@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// How far you can see. Big things show all the way out; the smaller something is, the sooner
+    /// it's left out, so the street can be full of small things without slowing the phone down.
+    public static class Reach
+    {
+        public const float Far = 900, FogNear = 90, FogFar = 700, FogNearCar = 120, FogFarCar = 860;
+
+        // Unity layers used only for this, smallest things first.
+        const int First = 20;
+        static readonly float[] Sizes = { 0.7f, 1.8f, 4.5f, 11f };
+        static readonly float[] Seen = { 42, 95, 210, 420 };
+        static readonly float[] Shade = { 14, 34, 75, 130 };
+        static readonly float[] near = new float[32];
+
+        public static readonly float[] Shadows = MakeShadows();
+        static float[] MakeShadows()
+        {
+            var d = new float[32];
+            for (int i = 0; i < Shade.Length; i++) d[First + i] = Shade[i];
+            return d;
+        }
+
+        /// Files everything under root by size.
+        public static int Sort(Transform root)
+        {
+            int n = 0;
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.gameObject.layer != 0) continue;
+                float size = r.bounds.size.magnitude;
+                for (int i = 0; i < Sizes.Length; i++)
+                    if (size < Sizes[i]) { r.gameObject.layer = First + i; n++; break; }
+            }
+            return n;
+        }
+
+        /// Called every frame: zoomed in (a scope), small things show from farther away.
+        public static void Apply(Camera cam, int tier)
+        {
+            float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f);
+            if (Mathf.Abs(near[First] - Seen[0] * k) < 0.5f && cam.layerCullSpherical) return;
+            for (int i = 0; i < Seen.Length; i++) near[First + i] = Seen[i] * k;
+            cam.layerCullDistances = near;
+            cam.layerCullSpherical = true;
+        }
+    }
+}
