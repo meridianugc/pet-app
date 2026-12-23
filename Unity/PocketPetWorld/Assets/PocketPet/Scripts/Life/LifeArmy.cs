@@ -14,7 +14,7 @@ namespace PocketPet
     /// training for your route. Following orders is what gets you promoted, Recruit to General.
     public partial class Life
     {
-        Workplace Camp => Jobs.TryGetValue("army", out var w) ? w : null;
+        Workplace Camp => JobRoom("army");
         bool Soldier => Save.career == "army";
         public bool InBootCamp { get; private set; }
 
@@ -48,13 +48,16 @@ namespace PocketPet
 
         // ---------- Setting up the base and the recruiter ----------
 
-        void SetUpArmy(Workplace w, Thing door)
+        void RecruiterDoor(Thing door)
         {
-            var s = w.St;
             door.Title = "Army Recruiting";
             door.Add(new Act { Name = "Talk to the recruiter", Minutes = 0, Line = "I want to serve.", Blocked = s2 => s2.career == "army" && s2.army == 2 ? "You're already in. Report to Camp Ironwood" : null, OnDone = l => l.OpenEnlist() });
             door.Add(new Act { Name = "Ride to Camp Ironwood", Minutes = 1, Blocked = s2 => s2.career != "army" ? "Enlist first" : s2.army < 2 ? "Boot camp comes first" : null, OnDone = l => l.EnterOffice() });
+        }
 
+        void ArmyActs(Workplace w)
+        {
+            var s = w.St;
             s["formation"].Add(new Act { Name = "Fall in for formation", Minutes = 2, Blocked = s2 => Open("formation") ? null : "Formation's done for today", OnDone = l => l.StartCoroutine(l.FormationDuty(false)) });
             s["formation"].Add(new Act { Name = "Call the drill", Minutes = 2, Blocked = s2 => Open("lead") ? null : "Sergeants and up lead the drill", OnDone = l => l.StartCoroutine(l.FormationDuty(true)) });
             s["brief"].Add(new Act { Name = "Get today's orders", Minutes = 20, Trains = Skill.Charisma, Xp = 30, Blocked = s2 => Open("orders") ? null : "You have your orders", Ask = () => Pick(ArmyOrders), OnDone = l => l.OrdersDone(l.Asked) });

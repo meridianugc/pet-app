@@ -72,17 +72,16 @@ namespace PocketPet
 
         void SetUpRanks()
         {
-            var places = new List<(Thing boss, Thing team)>();
-            places.Add((Office.Boss, Office.Coworkers.Values.FirstOrDefault() ?? Office.Boss));
-            foreach (var w in Jobs.Values) places.Add((w.Boss, w.Crew.Count > 0 ? w.Crew[0] : w.Boss));
-            foreach (var (boss, team) in places)
-            {
-                if (boss == null) continue;
-                team.Add(new Act { Name = "Coach a teammate", Minutes = 20, Trains = Skill.Charisma, Xp = 34, Also = new[] { (Need.Social, 10f) }, Line = "Got a minute? Let me show you.", Blocked = s => Open("coach") ? null : "Not today", Ask = () => Pick(Coaching), OnDone = l => l.Finish("coach", l.Asked) });
-                boss.Add(new Act { Name = "Lead the team huddle", Minutes = 20, Trains = Skill.Charisma, Xp = 34, Also = new[] { (Need.Social, 12f) }, Line = "Okay team, gather round.", Blocked = s => Open("huddle") ? null : "Not today", Ask = () => Pick(Huddles), OnDone = l => l.Finish("huddle", l.Asked) });
-                boss.Add(new Act { Name = "Set the budget", Minutes = 25, Pose = Pose.Stand, Anim = "idle", Prop = "book", Trains = Skill.Business, Xp = 36, Blocked = s => Open("budget") ? null : "Not today", Ask = () => Pick(Budgets()), OnDone = l => l.Finish("budget", l.Asked) });
-                boss.Add(new Act { Name = "Make the big call", Minutes = 30, Trains = Skill.Business, Xp = 40, Line = "Here's what we're going to do.", Blocked = s => Open("bigcall") ? null : "Not today", Ask = () => Pick(BigCalls()), OnDone = l => l.BigCallDone() });
-            }
+            RankDuties(Office.Boss, Office.Coworkers.Values.FirstOrDefault() ?? Office.Boss);
+        }
+
+        void RankDuties(Thing boss, Thing team)
+        {
+            if (boss == null) return;
+            team.Add(new Act { Name = "Coach a teammate", Minutes = 20, Trains = Skill.Charisma, Xp = 34, Also = new[] { (Need.Social, 10f) }, Line = "Got a minute? Let me show you.", Blocked = s => Open("coach") ? null : "Not today", Ask = () => Pick(Coaching), OnDone = l => l.Finish("coach", l.Asked) });
+            boss.Add(new Act { Name = "Lead the team huddle", Minutes = 20, Trains = Skill.Charisma, Xp = 34, Also = new[] { (Need.Social, 12f) }, Line = "Okay team, gather round.", Blocked = s => Open("huddle") ? null : "Not today", Ask = () => Pick(Huddles), OnDone = l => l.Finish("huddle", l.Asked) });
+            boss.Add(new Act { Name = "Set the budget", Minutes = 25, Pose = Pose.Stand, Anim = "idle", Prop = "book", Trains = Skill.Business, Xp = 36, Blocked = s => Open("budget") ? null : "Not today", Ask = () => Pick(Budgets()), OnDone = l => l.Finish("budget", l.Asked) });
+            boss.Add(new Act { Name = "Make the big call", Minutes = 30, Trains = Skill.Business, Xp = 40, Line = "Here's what we're going to do.", Blocked = s => Open("bigcall") ? null : "Not today", Ask = () => Pick(BigCalls()), OnDone = l => l.BigCallDone() });
         }
 
         void BigCallDone()

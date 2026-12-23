@@ -25,7 +25,10 @@ namespace PocketPet
             ("Greenhouse", 1500, "A glass greenhouse for orchids and herbs, all year"),
         };
 
-        Workplace Cottage;
+        static readonly Vector3 CottageAt = new Vector3(800, 0, 30);
+        Workplace cottageRoom;
+        Workplace Cottage => cottageRoom != null ? cottageRoom : BuildCottage();
+        bool InCottage => cottageRoom != null && ShopIn == cottageRoom;
         readonly GameObject[] cropShows = new GameObject[4];
         int cropShown = -2;
         bool cottagePinned;
@@ -34,11 +37,15 @@ namespace PocketPet
         public bool OwnsCottage => Save.cottage > 0;
         bool CottageUp(int i) => (Save.cottageUp & (1 << i)) != 0;
 
+        Workplace BuildCottage()
+        {
+            cottageRoom = Workplace.Build(transform, "cottage", CottageAt);
+            cottageRoom.Exit.Add(new Act { Name = "Go outside", Minutes = 1, OnDone = l => l.LeaveCottage() });
+            return cottageRoom;
+        }
+
         void SetUpCottage()
         {
-            Cottage = Workplace.Build(transform, "cottage", new Vector3(800, 0, 30));
-            Cottage.Exit.Add(new Act { Name = "Go outside", Minutes = 1, OnDone = l => l.LeaveCottage() });
-
             // The Dutch door.
             var door = new GameObject("Cottage door");
             door.transform.SetParent(Town.transform, false);
@@ -104,7 +111,7 @@ namespace PocketPet
             tg.Add(new Act { Name = "Sell a potted orchid", Minutes = 30, Anim = "pickup", Line = "Someone's going to love this.", Blocked = green, OnDone = l => l.Earn(45 + 6 * Skills.Level(l.Save.skills[(int)Skill.Creativity]), "orchid sold") });
 
             // Plans together inside the cottage.
-            var o = Cottage.O;
+            var o = CottageAt + new Vector3(0, 0, Workplace.Lift);   // the room itself is only there while you are
             CottageSeat("dinner", 0, o + new Vector3(16f, 0, 2.78f), 0, o + new Vector3(16.9f, 0, 2.1f), 0, 0.45f, Pose.Sit,
                 new Act { Name = "Dinner together", Minutes = 40, Main = Need.Hunger, Gain = 150, Also = new[] { (Need.Social, 40f), (Need.Fun, 10f) }, Pose = Pose.Sit, Prop = "plate", Line = "Candlelight at the cottage.", Sound = "impactPlate_light_000" });
             CottageSeat("dinner", 1, o + new Vector3(16f, 0, 4.42f), 180, o + new Vector3(16.9f, 0, 5.1f), 180, 0.45f, Pose.Sit, null);
@@ -317,7 +324,7 @@ namespace PocketPet
         void CottagePlan(string kind, int seat, bool hostIsMate)
         {
             string whose = hostIsMate ? MateName + "'s cottage" : "your cottage";
-            if (ShopIn == Cottage)
+            if (InCottage)
             {
                 cottagePlan = kind; cottagePlanSeat = seat;
                 EnterCottage(false);
@@ -353,8 +360,8 @@ namespace PocketPet
             var b = Hud.Pill(page, label, Shapes.Hex("#E98BB0"), Color.white, 21, () =>
             {
                 Hud.CloseModal();
-                if (ShopIn == Cottage) return;
-                if (ShopIn != null) { if (ShopIn == Bowl) LeaveBowl(); else LeaveShop(); }
+                if (InCottage) return;
+                if (ShopIn != null) { if (InBowl) LeaveBowl(); else LeaveShop(); }
                 Hop(Town.CottageStand, 0);
                 if (mine || theirs) EnterCottage(false);
                 else Toast("Cedar Cottage, on Cedar Lane north of Loop 1. Tap the pink door and pick \"Make it my home\". It's free.");

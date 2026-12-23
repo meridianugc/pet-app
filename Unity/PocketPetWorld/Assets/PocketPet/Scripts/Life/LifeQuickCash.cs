@@ -23,7 +23,6 @@ namespace PocketPet
             SetUpPetCare();
             SetUpNails();
             SetUpThrift();
-            SetUpBartending();
             LoadTp();
         }
 
