@@ -260,7 +260,7 @@ namespace PocketPet
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p)) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p)) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
@@ -429,6 +429,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
+            cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);
             float len = (b - a).magnitude;

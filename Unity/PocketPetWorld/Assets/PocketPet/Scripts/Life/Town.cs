@@ -769,6 +769,7 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return !WayStopsWalk(p);
@@ -788,7 +789,7 @@ namespace PocketPet
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
             var garage = ParkingGarage.At(p);
-            if (garage != null) return garage.Name + "  ·  " + garage.LevelName(garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y));
+            if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
