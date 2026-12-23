@@ -82,6 +82,9 @@ namespace PocketPet
             new BizSite { Id = "blackbear", Name = "Black Bear Brewing Co.", Color = "#3A2A1E", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "ridgeline", Name = "Ridgeline Lumber Co.", Color = "#B5653A", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "glamp", Name = "Glamp Hollow", Color = "#3E7A5A", Style = "store", Col = -1, Row = -1 },
+            // Main Street: shop fronts that open into a room of their own.
+            new BizSite { Id = "nestnook", Name = "Nest & Nook Interiors", Color = "#5E7A5A", Style = "store", Col = -1, Row = -1, Door = new Vector3(-13, 0, -55.5f), Stand = new Vector3(-13, 0, -56.7f), Face = 0 },
+            new BizSite { Id = "threadhem", Name = "Thread & Hem", Color = "#365A6E", Style = "store", Col = -1, Row = -1, Door = new Vector3(95, 0, -68.5f), Stand = new Vector3(95, 0, -67.3f), Face = 180 },
         };
 
         public static BizSite Site(string id) => System.Array.Find(BaySites, s => s.Id == id);

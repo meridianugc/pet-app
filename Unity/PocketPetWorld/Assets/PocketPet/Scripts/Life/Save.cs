@@ -188,6 +188,9 @@ namespace PocketPet
         public List<int> glimGear = new List<int>(), glimDealsDone = new List<int>();
         public List<string> glimFeed = new List<string>();
         public string glimHandle = "", glimFit = "";
+        public bool designOn;
+        public int designJobs, designStarsX2, designEarned, designEvents, designEventEarned, designEvent = -1, designEventDay, designEventVenue, designEventTheme, designEventDecor, designEventFood, designEventMusic, designEventFee, designEventWish;
+        public List<string> designBook = new List<string>();
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
@@ -290,6 +293,7 @@ namespace PocketPet
                         if (s.glimFeed == null) s.glimFeed = new List<string>();
                         if (s.glimHandle == null) s.glimHandle = "";
                         if (s.glimFit == null) s.glimFit = "";
+                        if (s.designBook == null) s.designBook = new List<string>();
                         if (s.bulk == null) s.bulk = new List<BulkOrder>();
                         if (s.mktEvents == null) s.mktEvents = new List<MktEvent>();
                         if (s.clients == null) s.clients = new List<Client>();

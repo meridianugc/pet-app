@@ -405,6 +405,19 @@ namespace PocketPet
                 Pitch = "Clear domes and canvas tents in the meadow by the deer, each with a wood stove and a fire pit. Set the prices for holiday weekends and keep the reviews five stars.",
                 Shift = "Turn over the domes", ShiftMove = "Wipe",
                 Ups = new[] { ("Stargazing domes", 25000, "+15% guests"), ("Wood-fired hot tubs", 30000, "+15% guests"), ("Five-star reviews push", 20000, "+0.4 stars") } },
+            // ---------- Design life (Main Street) ----------
+            new BizDef { Id = "nestnook", Name = "Nest & Nook Interiors", Kind = "Interior design studio", Room = "designshop", Tier = 2, Price = 140000, Base = 22, Clean = 4000, Upkeep = 320, PerStaff = 6, StartStaff = 3,
+                Items = new[] { ("Design packages", 900, 260f), ("Furniture sales", 420, 250f), ("Paint and decor", 60, 24f), ("Event planning", 1800, 700f) },
+                Roles = new[] { "Designer", "Sales associate", "Event planner", "Studio director" }, Rival = "Casa Moderna", Boss = "Margot Vale",
+                Pitch = "A Main Street showroom with a living room, a bedroom and a dining set, a paint-chip wall and a design desk. Clients walk in and order online, and the events team throws weddings and parties.",
+                Shift = "Help a client pick a sofa", ShiftMove = "Point",
+                Ups = new[] { ("Online design studio", 30000, "+20% clients"), ("Event warehouse", 40000, "Twice the events"), ("Celebrity client list", 50000, "+0.5 stars") } },
+            new BizDef { Id = "threadhem", Name = "Thread & Hem", Kind = "Clothing boutique", Room = "boutique", Tier = 2, Price = 95000, Base = 40, Clean = 3000, Upkeep = 240, PerStaff = 14, StartStaff = 2,
+                Items = new[] { ("Dresses and suits", 140, 52f), ("Jeans and tees", 55, 18f), ("Shoes", 110, 44f), ("Alterations", 35, 6f) },
+                Roles = new[] { "Stylist", "Sales associate", "Tailor", "Boutique manager" }, Rival = "Fast Fashion Co.", Boss = "Celeste Moreau",
+                Pitch = "A Main Street boutique with rails of clothes, a shoe wall, fitting rooms and a tailor. Pick the season's line and dress the window.",
+                Shift = "Style a customer", ShiftMove = "Point", MaxLocations = 2, LocationCost = 60000,
+                Ups = new[] { ("Own label", 35000, "Cost of goods -20%"), ("Personal shopping", 20000, "+15% customers"), ("Glimmer collab", 15000, "+0.4 stars and new followers") } },
         };
 
         public static BizDef Def(string id) => Array.Find(Defs, d => d.Id == id);

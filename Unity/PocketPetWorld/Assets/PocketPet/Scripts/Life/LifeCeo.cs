@@ -539,6 +539,7 @@ namespace PocketPet
                 r.Boss.Add(new Act { Name = "Talk to " + d.Boss.Split(' ')[0], Minutes = 3, Main = Need.Social, Gain = 30, OnDone = l => l.NpcLine(r.People["boss"], l.BossLine(id), 4.5f) });
                 r.Boss.Add(new Act { Name = "Ask about buying the place", Minutes = 0, Blocked = s => s.empire.Get(id) != null ? "It's yours" : null, OnDone = l => l.OpenBizAbout(id) });
             }
+            DressDesignRoom(r, d);
         }
 
         IEnumerable<Act> CustomerActs(BizDef d)

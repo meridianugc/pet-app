@@ -563,6 +563,7 @@ namespace PocketPet
                 ("Smuggling", "Bulk orders, kingpin", "map", "#2BB3A3"),
                 ("Quick cash", "Deliveries, pets, nails", "heart", "#FF8A3D"),
                 ("Flips & shifts", "Thrift, bartending, pranks", "heart", "#E86FA6"),
+                ("Design & events", "Rooms, parties, weddings", "couch-and-lamp", "#5E7A5A"),
             };
             // Pictures, three across, with the open one lit.
             const float cell = 80, gap = 5;
