@@ -457,6 +457,13 @@ namespace PocketPet
             for (int s = 0; s < 60; s++) { float t = -1 + (s + 0.5f) / 30; kw.Box(s % 4 == 0 ? beam : deckW, P(2450, Up(t), -540 + t * 23), new Vector3(6, 0.1f, 0.72f), 0, 0.5f, true, true); }
             foreach (int e in new[] { -1, 1 }) for (int s = 0; s < 12; s++) { float t0 = -1 + s / 6f, t1 = -1 + (s + 1) / 6f; Vector3 V3(float t, float y) => P(2450 + e * 2.85f, Up(t) + y, -540 + t * 23); foreach (float y in new[] { -0.3f, 0.55f, 1.1f }) kw.Tube(y < 0 ? beam : deckW, V3(t0, y), V3(t1, y), y < 0 ? 0.2f : 0.06f, 6, false); kw.Tube(beam, V3(t0, -0.3f), V3(t0, 1.2f), 0.09f, 6); kw.Tube(beam, V3(t0, 0), V3(t1, 1.05f), 0.04f, 5); if (s % 3 == 0 && s > 0) kw.Cyl(beam, P(2450 + e * 2.6f, -3, -540 + t0 * 23), 0.22f, 3 + Up(t0), 8); }
             L.Dry.Add(L.R(2446, GrandS - 2, 2454, GrandN + 2));
+            // On each landing: an old stone well with an iron lid, a bench, a lemon tree in a pot.
+            foreach (var q in landings)
+            {
+                bool south = q.center.y < -540; float x = q.xMax - 1.6f, z = south ? q.yMin + 2.2f : q.yMax - 2.2f; var kq = K(x, z); var w = P(x, 0.05f, z);
+                kq.Cyl(travertine, w, 1.5f, 0.16f, 8); kq.Cyl(travertine, w + Vector3.up * 0.16f, 0.72f, 0.85f, 8, false, 0.5f, 0.86f); kq.Cyl(marble, w + Vector3.up * 1.01f, 1, 0.16f, 8); kq.Cyl(dark, w + Vector3.up * 1.17f, 0.74f, 0.05f, 16); Solid(x - 1, z - 1, x + 1, z + 1);
+                Town.EuroBenchAt(L, P(x - 4.6f, 0.05f, z), south ? 0 : 180, false); Town.EuroTree(L, P(x - 7, 0.05f, z), Town.EuroPlant.Lemon, 2.8f);
+            }
             // Mooring poles striped like candy along the grand canal.
             for (float x = IsW + 20; x < IsE; x += 26) { Pole(x, GrandN - 2.2f, (int)x); Pole(x + 9, GrandS + 2.2f, (int)x + 1); if ((int)x % 3 == 0) { float bx = x + 4; bool gon = (int)x % 2 == 0; Town.EuroThing(L, P(bx, Town.OceanY + 0.25f, gon ? GrandN - 3.4f : GrandS + 3.4f), 6, 2, (kk, p) => { if (gon) Town.EuroGondola(kk, p, 90); else Town.EuroRowboat(kk, p, 90, "#2F6B7A", 6); }); } }
             foreach (var rx in rii) for (float z = IsS + 40; z < IsN - 20; z += 62) { if (piazza.Contains(new Vector2(rx, z)) || z > GrandS - 8 && z < GrandN + 8) continue; int i = (int)(rx + z); Town.EuroThing(L, P(rx - 2.6f, Town.OceanY + 0.15f, z), 3, 1, (kk, p) => Town.EuroRowboat(kk, p, 0, new[] { "#3E6F86", "#A8322A", "#4C6B45", "#D9A441", "#E8E4DC" }[i % 5], 5)); }
@@ -468,7 +475,7 @@ namespace PocketPet
             for (float x = 2730; x < 2900; x += 12) for (float z = -690; z < -545; z += 18) Cypress(K(x, z), P(x, 0, z));
             yield return null;
             L.Spots.Add(("Piazza del Leone", P(2480, 0, -1000), 0));
-            L.Spots.Add(("Laguna Serena: the Arch Bridge", P(2200, 0, -505), 180));
+            L.Spots.Add(("Laguna Serena: the Arch Bridge", P(2203, 0, -512), 180));
             L.Districts.Insert(0, (L.R(1400, -1500, 3000, 400), "Laguna Serena"));
         }
 
@@ -482,9 +489,14 @@ namespace PocketPet
                 var r = alongX ? Rect.MinMaxRect(s, z0, s + w, z1) : Rect.MinMaxRect(x0, s, x1, s + w);
                 s += w;
                 if (skip.width > 0 && skip.Overlaps(r)) continue;
-                Town.EuroBuilding(r, "laguna", RI(3, 5), RI(0, 100000));
+                int floors = RI(3, 5), seed = RI(0, 100000);
+                if (System.Array.Exists(landings, q => q.Overlaps(r))) continue;
+                Town.EuroBuilding(r, "laguna", floors, seed);
             }
         }
+
+        /// Little squares left open where the two big bridges come down.
+        static readonly Rect[] landings = { Rect.MinMaxRect(2198.5f, -520, 2209, -508), Rect.MinMaxRect(2198.5f, -572, 2209, -560), Rect.MinMaxRect(2446, -520, 2454, -508), Rect.MinMaxRect(2446, -572, 2454, -560) };
 
         static void PiazzaLeone(Rect pz)
         {

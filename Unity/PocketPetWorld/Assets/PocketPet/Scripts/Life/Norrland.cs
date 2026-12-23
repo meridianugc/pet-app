@@ -74,7 +74,7 @@ namespace PocketPet
             L.Districts.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), "Kiruvik"));
             L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Norrland"));
             L.Spots.Add(("Kiruvik station", P(600, -322), 0));
-            L.Spots.Add(("Kiruvik church", P(600, 60), 0));
+            L.Spots.Add(("Kiruvik church", P(610, 45), 0));
             L.Spots.Add(("Ishotellet", P(-200, -300), 180));
             L.Spots.Add(("The frozen lake", P(-580, -100), 180));
             L.Spots.Add(("Husky kennel", P(1100, -150), 0));

@@ -116,7 +116,7 @@ namespace PocketPet
             {
                 if (land == null || land.Id != v.land)
                 {
-                    if (land != null) { land.Root.gameObject.SetActive(false); Abroad.Unload(land); }
+                    if (land != null) { land.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(land); }
                     land = Abroad.Lands.Find(l => l.Id == v.land);
                     float began = Time.realtimeSinceStartup;
                     yield return BuildLand(land, null);
@@ -134,7 +134,7 @@ namespace PocketPet
                 if (v.name.Contains("aurora") && Norrland.Sky != null) Norrland.Sky.Strength = 1;
                 var back = eye - (target - eye).normalized * 3;
                 You.ResetAll(); You.Grid = null; You.Place(new Vector3(back.x, Abroad.H(back.x, back.z), back.z), 0);
-                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = target; Rig.Cam.fieldOfView = v.fov; Rig.Cam.nearClipPlane = 0.08f;
+                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = target; Rig.Cam.fieldOfView = v.fov; Rig.Cam.nearClipPlane = v.name.Contains("close") ? 0.3f : 1;   // far from the middle of the world, a near plane this far out keeps OpenGL's depth steady; the phone doesn't need it
                 Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
                 // Put the streets up in one go: at these frame rates the usual few milliseconds a frame would take all day.
                 yield return null;
