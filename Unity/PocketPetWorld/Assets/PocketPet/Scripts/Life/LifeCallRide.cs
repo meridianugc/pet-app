@@ -49,14 +49,14 @@ namespace PocketPet
 
         static GameObject BikePhoto(Transform parent)
         {
-            var b = BeachBike.Spawn(parent, parent.position, 0, BikePaint, true);
+            var b = BeachBike.Spawn(parent, parent.position, 100, BikePaint, true);     // side on to the camera
             b.enabled = false;
             return b.gameObject;
         }
 
         static GameObject MotoPhoto(Transform parent)
         {
-            var c = Car.Spawn(parent, DirtBike.Spec, parent.position, 0);
+            var c = Car.Spawn(parent, DirtBike.Spec, parent.position, 100);
             c.Running = false; c.enabled = false;
             c.GetComponent<DirtBike>().enabled = false;
             Car.All.Remove(c);
@@ -104,11 +104,11 @@ namespace PocketPet
 
         // ---------- The bikes ----------
 
-        /// Where a bike shows up: right where you stand, or on the sidewalk if you're at home. The heading
+        /// Where a bike shows up: right where you stand, or at the curb out front if you're at home. The heading
         /// is yours, turned only if something is in the way.
         (Vector3 at, float yaw, bool here) BikeSpot(float half)
         {
-            if (AtHome) return (new Vector3(7.4f, 0, -9.7f), 90, false);
+            if (AtHome) return (new Vector3(7.4f, 0, -9), 90, false);
             var me = Flat(You.transform.position); float yaw = You.transform.eulerAngles.y;
             foreach (var turn in new[] { 0f, 30, -30, 60, -60, 90, -90, 180 })
             {
@@ -248,7 +248,7 @@ namespace PocketPet
             var edge = rEdges[at];
             Vector3 a = rNodes[edge.A].P, b = rNodes[edge.B].P, dir = (b - a).normalized;
             if (Vector3.Dot(Right(dir), Flat(me) - stop) < 0) { dir = -dir; (a, b) = (b, a); }      // traffic keeps right, so this way you're on its curb side
-            float len = (b - a).magnitude, keep = Mathf.Min(10, len * 0.4f);
+            float len = (b - a).magnitude, keep = Mathf.Min(12, len * 0.4f);
             float t = Mathf.Clamp(Vector3.Dot(stop - a, dir), keep, len - keep);
             float lane = LaneOffset(a, b), curb = Mathf.Max(lane, edge.Road.Width / 2 - width / 2 - 0.35f);
             bool Taken(float s)
@@ -425,20 +425,22 @@ namespace PocketPet
             if (c.Car == null) { coming = null; return; }
             float end = (c.Path.Count - 1) * PathStep, left = end - c.S;
             float want = c.Limit[Mathf.Clamp((int)(c.S / PathStep) + 1, 0, c.Limit.Length - 1)];
-            // Someone in the way: slow down behind them. After a few seconds it finds its way round.
-            float gap = Ahead(c);
-            if (gap < 40 && c.Waited < 4) want = Mathf.Min(want, Mathf.Sqrt(2 * 4.5f * Mathf.Max(gap - 1.5f, 0)));
+            // Another car in the way: slow down behind it, and after a few seconds find a way round. You in the
+            // way: it never drives at you, it stops there and that's where you get in.
+            float gap = Ahead(c, out bool you);
+            if (gap < 40 && (you || c.Waited < 4)) want = Mathf.Min(want, Mathf.Sqrt(2 * 4.5f * Mathf.Max(gap - 1.5f, 0)));
             if (c.V < 0.5f && gap < 4) c.Waited += dt;
             // You're already walking over to it: it stops for you.
             bool wanted = You.Current != null && You.Current.Thing == c.Spot;
             if (wanted) want = 0;
             float before = c.V;
+            bool there = left < 0.5f || (you && c.Waited > 1.2f);
             c.V = Mathf.MoveTowards(c.V, want, (want < c.V ? 7 : 4) * dt);
             if (!wanted && left > 0.4f && gap > 3) c.V = Mathf.Max(c.V, 0.6f);
             c.Gas = Mathf.MoveTowards(c.Gas, c.V > before + 0.001f ? 0.6f : c.V >= before && c.V > 3 ? 0.2f : 0, dt * 3);
             c.S = Mathf.Min(end, c.S + c.V * dt);
             Place(c, dt, c.V < before - 0.001f);
-            if (end - c.S > 0.05f && !(wanted && c.V < 0.05f)) return;
+            if (!there && !(wanted && c.V < 0.05f)) return;
             coming = null;
             Settle(c);
             if (wanted) return;
@@ -449,8 +451,8 @@ namespace PocketPet
             if (far > 35) SetWaypoint(c.Car.transform.position, "Your " + c.Car.Spec.Name);
         }
 
-        /// Meters of free road in front of the bumper.
-        float Ahead(Arrival c)
+        /// Meters of free road in front of the bumper, and whether it's you standing there.
+        float Ahead(Arrival c, out bool you)
         {
             float free = 99; int from = (int)(c.S / PathStep), to = Mathf.Min(c.Path.Count, from + 60);
             float nose = c.Car.Length / 2;
@@ -466,7 +468,9 @@ namespace PocketPet
                 }
             }
             foreach (var o in Car.All) if (o != null && o != c.Car && o.gameObject.activeInHierarchy && Mathf.Abs(o.transform.position.y - c.Car.transform.position.y) < 2.5f) Check(o.transform.position, o.Length / 2 - 1, 1.7f);
+            float cars = free;
             if (!InCar) Check(You.transform.position, 0.4f, 1.5f);
+            you = free < cars;
             return free;
         }
 

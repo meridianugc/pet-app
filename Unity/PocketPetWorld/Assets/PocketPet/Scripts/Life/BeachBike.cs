@@ -97,12 +97,12 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
             {
                 p.Tube(c, V(e * 0.045f, -0.12f, 0.05f), hub + V(e * 0.055f, 0, 0), 0.012f, 8);
-                p.Tube(chrome, V(0, 0.12f, -0.03f), V(e * 0.16f, 0.21f, 0.03f), 0.011f, 8); p.Tube(chrome, V(e * 0.16f, 0.21f, 0.03f), V(e * 0.29f, 0.22f, -0.08f), 0.011f, 8);
-                p.Tube(tan, V(e * 0.29f, 0.22f, -0.08f), V(e * 0.315f, 0.205f, -0.24f), 0.017f, 10);
+                p.Tube(chrome, V(0, 0.12f, -0.03f), V(e * 0.16f, 0.24f, 0.01f), 0.011f, 8); p.Tube(chrome, V(e * 0.16f, 0.24f, 0.01f), V(e * 0.28f, 0.26f, -0.13f), 0.011f, 8);
+                p.Tube(tan, V(e * 0.28f, 0.26f, -0.13f), V(e * 0.3f, 0.245f, -0.29f), 0.017f, 10);
             }
             p.Tube(c, V(-0.05f, -0.12f, 0.05f), V(0.05f, -0.12f, 0.05f), 0.018f, 8); p.Tube(chrome, V(0, 0, 0), V(0, 0.13f, -0.03f), 0.013f, 8);
             Fender(p, hub, cream, 20, 150);
-            p.Ball(chrome, 0.13f, 0.215f, 0.02f, 0.03f);
+            p.Ball(chrome, 0.13f, 0.235f, 0.005f, 0.03f);
             p.Tube(chrome, V(0, 0.0f, 0.03f), V(0, 0.0f, 0.1f), 0.045f, 12); p.Tube(Shapes.Glow(Shapes.Hex("#FFF1C4")), V(0, 0, 0.1f), V(0, 0, 0.104f), 0.038f, 12);
             // The basket.
             for (int r = 0; r < 6; r++)
@@ -174,6 +174,7 @@ namespace PocketPet
         public Thing Spot;
         public Sim Rider { get; private set; }
         public float Speed { get; private set; }
+        public Vector2 Off;            // test report: how far each wrist is from its grip
         public bool Held;              // test pictures: frozen mid-turn
 
         Transform frame, fork, front, back, crank, left, right;
@@ -332,15 +333,12 @@ namespace PocketPet
             if (!bones.Ready) bones.Find(Rider.Look);
             var tilt = frame.localRotation;
             body.localRotation = tilt;
-            body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, -0.22f) + Vector3.up * (ground + 0.02f);
-            bones.Crouch(frame, trail ? 33 : 17, trail ? 27 : 13);
+            body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, trail ? -0.22f : -0.2f) + Vector3.up * (ground + 0.02f);
+            Vector3 Grip(int e) => fork.TransformPoint(trail ? new Vector3(e * Town.TrailGrip.x, Town.TrailGrip.y, Town.TrailGrip.z) : new Vector3(e * 0.292f, 0.27f, -0.23f)) + frame.up * 0.02f;
+            if (trail) bones.Lean(frame, 38, Grip(-1), Grip(1)); else bones.Crouch(frame, 29, 24);
             // The ankle rides above and a little behind the pedal, the sole stays level on it.
-            foreach (int e in new[] { -1, 1 })
-            {
-                bones.Leg(e, frame, (e < 0 ? left : right).position + frame.up * 0.1f - frame.forward * 0.1f);
-                var grip = trail ? new Vector3(e * Town.TrailGrip.x, Town.TrailGrip.y, Town.TrailGrip.z) : new Vector3(e * 0.305f, 0.235f, -0.17f);
-                bones.Hand(e, frame, fork.TransformPoint(grip) + frame.up * 0.02f, trail ? 0.6f : 0.35f);
-            }
+            foreach (int e in new[] { -1, 1 }) bones.Leg(e, frame, (e < 0 ? left : right).position + frame.up * 0.08f - frame.forward * 0.09f);
+            Off = new Vector2(bones.Hand(-1, frame, Grip(-1), trail ? 0.6f : 0.35f), bones.Hand(1, frame, Grip(1), trail ? 0.6f : 0.35f));
         }
     }
 }

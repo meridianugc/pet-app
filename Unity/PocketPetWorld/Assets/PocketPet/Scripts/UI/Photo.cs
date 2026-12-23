@@ -13,6 +13,7 @@ namespace PocketPet
         class Job { public string Key; public Func<Transform, GameObject> Build; public Color Back; public float Yaw, Pitch, Aspect; public bool Face; public readonly List<RawImage> For = new List<RawImage>(); }
 
         static Photo booth;
+        public static bool Busy => booth != null && (booth.now != null || booth.waiting.Count > 0);
         static readonly Dictionary<string, RenderTexture> album = new Dictionary<string, RenderTexture>();
         readonly Queue<Job> waiting = new Queue<Job>();
         Job now;

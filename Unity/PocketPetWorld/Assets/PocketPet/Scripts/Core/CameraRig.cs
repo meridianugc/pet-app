@@ -338,6 +338,9 @@ namespace PocketPet
             Pitch = Mathf.Clamp(Pitch + d, MinPitch, 75);
         }
 
+        /// Start the over-the-shoulder view looking this way, instead of the way you happen to face.
+        public void ShoulderFrom(float yaw) { Yaw = yaw; wasShoulder = true; lookedAt = Time.unscaledTime + 0.6f; shoulderPivotLast = Avatar.Player.position; }
+
         void ApplyShoulder(bool snap)
         {
             float dt = Time.unscaledDeltaTime;
@@ -432,7 +435,7 @@ namespace PocketPet
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
             var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
-            var position = KeepOutOfBuildings(car, ideal);
+            var position = KeepOutOfBuildings(car, ideal, CloseChase ? 1.2f : 3);
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
@@ -510,7 +513,7 @@ namespace PocketPet
 
         /// If a building stands between the car and the chase camera, slide the camera in to just
         /// in front of the wall (and up a little) so it never ends up buried inside a building.
-        static Vector3 KeepOutOfBuildings(Vector3 car, Vector3 cam)
+        static Vector3 KeepOutOfBuildings(Vector3 car, Vector3 cam, float nearest)
         {
             var a = new Vector2(car.x, car.z);
             var b = new Vector2(cam.x, cam.z);
@@ -525,6 +528,9 @@ namespace PocketPet
                 if (r.Contains(a)) continue;                                      // the car is parked inside it
                 nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));
             }
+            // Shops you can walk into have no footprint to bump into, but the camera stays out in the street too.
+            foreach (var (r, _) in Town.Rooms)
+                if (r.xMax >= x0 && r.xMin <= x1 && r.yMax >= z0 && r.yMin <= z1 && !r.Contains(a)) nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));
             if (nearSolids.Count == 0) return cam;
             const int steps = 24;
             for (int i = 1; i <= steps; i++)
@@ -533,7 +539,7 @@ namespace PocketPet
                 foreach (var r in nearSolids)
                 {
                     if (!r.Contains(p)) continue;
-                    float k = Mathf.Max((i - 1) / (float)steps, Mathf.Min(1, 3f / len));
+                    float k = Mathf.Max((i - 1) / (float)steps, Mathf.Min(1, nearest / len));
                     var flat = Vector2.Lerp(a, b, k);
                     return new Vector3(flat.x, cam.y + (1 - k) * 2.5f, flat.y);
                 }
