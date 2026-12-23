@@ -118,7 +118,9 @@ namespace PocketPet
             for (int i = 0; i < spots.Length; i++)
             {
                 float s = 1.4f + (i % 3) * 0.5f;
-                Catalog.Spawn(root, new[] { rocks[i % 3] }, O + spots[i], i * 47, V(s * 1.6f, s, s * 1.4f), true, "Boulder");
+                var boulder = Catalog.Spawn(root, new[] { rocks[i % 3] }, O + spots[i], i * 47, V(s * 1.6f, s, s * 1.4f), true, "Boulder");
+                // The kit's rocks are mossy green: sun-bleached sandstone here, grey granite in the snow.
+                if (boulder != null && Theme != 2) ArmyKit.Tint(boulder, Theme == 1 ? "#8E9095" : "#B39468", 0.75f);
                 Solid(spots[i].x - s * 0.6f, spots[i].z - s * 0.5f, spots[i].x + s * 0.6f, spots[i].z + s * 0.5f);
             }
             for (int i = 0; i < 26; i++)
@@ -532,7 +534,7 @@ namespace PocketPet
             // Gable ends: steps of wall up to the ridge.
             for (int i = 0; i < 4; i++)
             {
-                float t = (i + 0.5f) / 4, yy = h + rise * t - rise / 8, wd = d * (1 - t) + 0.05f;
+                float t = (i + 0.5f) / 4, yy = h + rise * t, wd = d * (1 - t) + 0.05f;
                 foreach (var gx in new[] { 0.2f, w - 0.2f }) Shapes.Box(g, V(gx, yy, d / 2), V(0.4f, rise / 4 + 0.02f, wd), wall, "Gable");
             }
             if (snow)

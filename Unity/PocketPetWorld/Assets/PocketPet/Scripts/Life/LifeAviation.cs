@@ -33,7 +33,7 @@ namespace PocketPet
             ShowPlayer(false);
             Rig.Mode = CameraRig.View.Overview;
             Rig.FollowTarget = myHeli.Root;
-            Rig.Yaw = yaw; Rig.Pitch = 16; Rig.Distance = 20;
+            Rig.Yaw = yaw; Rig.Pitch = 16; Rig.Distance = 28;
             Rig.Snap();
             rocketsReadyAt = Time.time + 1;
             BuildHeliUi();
@@ -81,7 +81,7 @@ namespace PocketPet
             Hud.AddCaption(gunImg.transform, "Gun");
             gun.gameObject.AddComponent<HoldButton>().Changed = d => gunDown = d;
             var card = Hud.Card("Heli", heliUi, Hud.Glass);
-            Ui.Place(card.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(470, 70));
+            Ui.Place(card.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(600, 70));
             altText = Ui.Label("Alt", card.transform, "", 20, Color.white, true, TextAnchor.MiddleLeft);
             Ui.Stretch(altText.rectTransform, 20, 20, 0, 0);
             RefreshHeliButtons();
