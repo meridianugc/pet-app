@@ -105,7 +105,7 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Bay Bridge", Horizontal = true, At = BridgeZ, From = LoopE, To = BayE, Width = 12, City = true });
             Roads.Add(new Road { Name = "Tunnel Road", Horizontal = true, At = TunnelZ, From = LoopE, To = BayE, Width = 10, City = true });
             for (int i = 0; i < BayStreetZ.Length; i++)
-                Roads.Add(new Road { Name = BayStreetNames[i], Horizontal = true, At = BayStreetZ[i], From = BayW, To = BayE, Width = 9, City = true });
+                Roads.Add(new Road { Name = BayStreetNames[i], Horizontal = true, At = BayStreetZ[i], From = BayW, To = i == 0 || i == 4 ? EastgateX : BayE, Width = 9, City = true });   // Dock Street and Summit Heights run on out to Eastgate Boulevard
             for (int i = 0; i < BayAves.Length; i++)
                 Roads.Add(new Road { Name = BayAveNames[i], Horizontal = false, At = BayAves[i], From = BayS, To = BayAves[i] == GolfAve ? GolfN : BayN, Width = 10, City = true });
             Roads.Add(new Road { Name = "Bay Loop", Horizontal = true, At = BayN, From = BayW, To = BayE, Width = 16, Highway = true });
