@@ -300,7 +300,7 @@ namespace PocketPet
             yield return snap("865-legends-night", 3f);
             Save.minute = 13 * 60;
             // Every car up close.
-            for (int i = 0; i < 24; i += 8)
+            for (int i = 0; i < 24; i++)
             {
                 if (i == 0) OpenLegend(0); else ShowLegend(i);
                 legendLit = true;
@@ -364,7 +364,7 @@ namespace PocketPet
             yield return null;
             for (int g = 0; g < shopGroups.Length; g++)
             {
-                if (g != 1) continue;
+                if (g == 2 || g == 3) continue;
                 ShopPickGroup(g);
                 for (int s = 0; s < shopGroups[g].Count; s++)
                 {
