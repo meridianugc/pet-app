@@ -183,29 +183,26 @@ namespace PocketPet
 
         void PoliceHQ(Transform parent, Rect inner)
         {
-            var wall = Shapes.Mat(Shapes.Hex("#D9DDE4"), 0.3f);
-            var navy = Shapes.Mat(Shapes.Hex("#1E2A50"), 0.45f);
-            var glass = Shapes.Mat(Shapes.Hex("#6F93C4"), 0.9f);
-            var stone = Shapes.Mat(Shapes.Hex("#B9B4AA"), 0.2f);
             float bx = inner.center.x, bz = inner.yMin + 10;
-            // The station: three stories, glass bands, a navy roof line, facing the lot to the north.
-            Shapes.Box(parent, V(bx, 6, bz), V(40, 12, 18), wall, "Police HQ");
-            Shapes.Box(parent, V(bx, 12.2f, bz), V(40.6f, 0.5f, 18.6f), navy, "Roof line");
-            for (int f = 0; f < 3; f++)
-                Shapes.Box(parent, V(bx, 2.2f + f * 3.7f, bz + 9.02f), V(37, 1.6f, 0.06f), glass, "Windows");
-            Shapes.Box(parent, V(bx, 1.5f, bz + 9.3f), V(5, 3, 0.4f), glass, "Doors");
-            Shapes.Box(parent, V(bx, 3.3f, bz + 10.4f), V(7, 0.3f, 2.8f), navy, "Canopy");
-            Shapes.Box(parent, V(bx, 0.12f, bz + 10.5f), V(9, 0.24f, 3), stone, "Steps");
-            Sign(V(bx, 8.6f, bz + 9.2f), 0, "MAPLE POLICE", "#1E2A50", 10, 1.5f, parent);
+            var foot = new Rect(bx - 20, bz - 9, 40, 18);
+            var kit = new Kit { Chart = true }; var fronts = OpenFronts(inner);
+            CityBuilding(kit, fronts, foot, CivicLook, 3, 2, 0, 4, false, "Maple Police", false);
+            Belt(kit, Pt("#1E2A50", 0.45f), foot, 4.62f, 4.85f, 0.1f);
+            // Blue lamps either side of the doors.
+            foreach (int e in new[] { -1, 1 })
+            {
+                var at = V(bx + e * 5.4f, 0, bz + 10.2f);
+                kit.Cyl(Pt("#20242C", 0.5f), at, 0.14f, 0.3f, 10); kit.Cyl(Pt("#20242C", 0.5f), at, 0.06f, 2.5f, 8); kit.Dome(Shapes.Glow(Shapes.Hex("#5B8CFF")), at + V(0, 2.65f, 0), 0.22f, 0.24f, 12, 4); kit.Dome(Shapes.Glow(Shapes.Hex("#5B8CFF")), at + V(0, 2.65f, 0), 0.22f, -0.2f, 12, 3);
+            }
+            ShadeFoot(kit, foot);
+            CloseFronts(fronts, kit, "Police HQ");
+            Sign(V(bx, 10.3f, bz + 9.12f), 0, "MAPLE POLICE", "#1E2A50", 9, 1.3f, parent);
             // Badge over the door.
-            var badge = Shapes.Cylinder(parent, V(bx, 5.2f, bz + 9.25f), V(1.4f, 0.05f, 1.4f), Shapes.Mat(Shapes.Hex("#E3B341"), 0.8f), "Badge");
+            var badge = Shapes.Cylinder(parent, V(bx, 12.3f, bz + 9.14f), V(1.7f, 0.06f, 1.7f), Shapes.Mat(Shapes.Hex("#E3B341"), 0.8f), "Badge");
             badge.transform.rotation = Quaternion.Euler(90, 0, 0);
             // Flag pole.
             Shapes.Cylinder(parent, V(bx + 16, 5, bz + 11.5f), V(0.15f, 5, 0.15f), Pole, "Flag pole");
             Shapes.Box(parent, V(bx + 16.9f, 9.1f, bz + 11.5f), V(1.8f, 1.1f, 0.04f), Shapes.Mat(Shapes.Hex("#2D4C8F"), 0.2f), "Flag");
-            var foot = new Rect(bx - 20.2f, bz - 9.2f, 40.4f, 18.4f);
-            Solids.Add(foot);
-            Roofs.Add((foot, 12.5f));
             Map.Add((foot, Shapes.Hex("#2D4C8F"), 3));
             HQDoor = V(bx, 0, bz + 10.8f);
             // The lot between the station and 1st Street, with nose-in bays.
@@ -248,21 +245,81 @@ namespace PocketPet
             }
             if (cityHall)
             {
-                // City Hall: a wide classic building with columns at the north edge of the plaza.
-                var hall = new GameObject("City Hall").transform;
-                hall.SetParent(parent, false);
-                hall.position = V(c.x, 0, r.yMax - 7);
-                var wall = Shapes.Mat(Shapes.Hex("#EDE6D6"), 0.25f);
-                Shapes.Box(hall, V(0, 0.4f, 0), V(30, 0.8f, 12), stone, "Steps");
-                Shapes.Box(hall, V(0, 5.2f, 1.5f), V(28, 9, 9), wall, "Hall");
-                for (int i = 0; i < 8; i++) Shapes.Cylinder(hall, V(-12.25f + i * 3.5f, 4.8f, -3.6f), V(0.9f, 4, 0.9f), wall, "Column");
-                Shapes.Box(hall, V(0, 9.4f, -1.5f), V(29, 0.8f, 6), stone, "Roof");
-                var dome = Shapes.Ball(hall, V(0, 11.8f, 1.5f), 7f, Shapes.Mat(Shapes.Hex("#6F9C8A"), 0.5f), "Dome");
-                dome.transform.localScale = V(7, 5, 7);
-                Sign(hall.position + V(0, 8.6f, -4.9f), 0, "CITY HALL", "#6B4E2E", 6.4f, 1.0f, parent);
-                Solids.Add(new Rect(c.x - 14.5f, r.yMax - 13, 29, 12));
-                Map.Add((new Rect(c.x - 14.5f, r.yMax - 13, 29, 12), MapBlock, 3));
+                CityHall(c.x, r.yMax - 7, parent);
             }
+        }
+
+        /// City Hall: steps up to a row of columns under a pediment, two wings of tall windows, and a
+        /// green copper dome on a ring of smaller columns.
+        void CityHall(float cx, float cz, Transform parent)
+        {
+            var k = new Kit { Chart = true }; var s = LookOf(CivicLook);
+            var stone = Sf("ashlar", "#E9E3D5"); var smooth = Sf("concrete", "#E6E0D2"); var copper = Sf("brushed", "#6F9C8A"); var gold = Pt("#D8B04A", 0.65f); var bronze = Pt("#4A3A26", 0.55f);
+            Vector3 P(float x, float y, float z) => V(cx + x, y, cz + z);
+            const float ground = 1.2f, high = 8.0f;     // the main floor, and the height of the columns
+            // Body and wings, up on a stone base.
+            var body = new Rect(cx - 14, cz - 2.5f, 28, 8.5f);
+            Belt(k, stone, body, 0, ground, 0.3f); Belt(k, smooth, body, ground, ground + 0.18f, 0.4f);
+            Shaft(k, s, body, ground + 0.18f, 2, 5);
+            float roof = ground + 0.18f + 2 * s.Cell.y;
+            Belt(k, smooth, body, roof, roof + 0.35f, 0.15f); Belt(k, smooth, body, roof + 0.35f, roof + 0.6f, 0.55f);
+            RoofTop(k, s, body, roof + 0.58f, 0.7f, 3, false);
+            for (int i = 0; i < 4; i++) { var e = new Side(body, i); for (float x = 0.2f; x < e.Wide - 0.2f; x += 0.7f) e.Box(k, smooth, x, x + 0.3f, roof + 0.12f, roof + 0.35f, 0.45f); }
+            // The steps, with a cheek wall and a lamp at each end.
+            const int treads = 8;
+            for (int t = 0; t < treads; t++) k.Box(smooth, P(0, ground * (t + 1) / treads / 2, -5.9f + t * 0.17f - 0.1f + 1.0f), V(17, ground * (t + 1) / treads, 2.2f), 0, 0.5f);
+            k.Box(stone, P(0, ground / 2, -3.4f), V(18, ground, 2.6f));
+            foreach (int e in new[] { -1, 1 })
+            {
+                k.Block(stone, P(e * 9.0f, 0, -5.0f), V(1.0f, ground + 0.25f, 3.6f)); k.Cyl(bronze, P(e * 9, ground + 0.25f, -6.2f), 0.2f, 0.3f, 10); k.Cyl(bronze, P(e * 9, ground + 0.5f, -6.2f), 0.06f, 2.1f, 8);
+                foreach (var (dx, dy) in new[] { (0f, 2.75f), (-0.35f, 2.45f), (0.35f, 2.45f) }) { var at = P(e * 9 + dx, ground + dy, -6.2f); k.Dome(Shapes.Glow(Shapes.Hex("#FFE9C4")), at, 0.17f, 0.19f, 10, 4); k.Dome(Shapes.Glow(Shapes.Hex("#FFE9C4")), at, 0.17f, -0.14f, 10, 3); if (dx != 0) k.Tube(bronze, P(e * 9, ground + 2.2f, -6.2f), at + V(0, -0.12f, 0), 0.03f, 6); }
+            }
+            // Fluted columns: a square foot, a rounded base, a shaft that narrows, a carved head.
+            for (int i = 0; i < 6; i++)
+            {
+                var at = P(-7.5f + i * 3f, ground, -4.0f); float shaft = high - ground - 1.35f;
+                k.Block(smooth, at, V(1.2f, 0.2f, 1.2f)); k.Cyl(smooth, at + V(0, 0.2f, 0), 0.56f, 0.12f, 20); k.Cyl(smooth, at + V(0, 0.32f, 0), 0.5f, 0.12f, 20);
+                k.Cyl(smooth, at + V(0, 0.44f, 0), 0.42f, shaft, 20, false, 0.5f, 0.35f);
+                for (int f = 0; f < 16; f++) { float a = (f + 0.5f) * Mathf.PI / 8; var d = V(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Tube(smooth, at + V(0, 0.5f, 0) + d * 0.425f, at + V(0, 0.4f + shaft, 0) + d * 0.355f, 0.035f, 4, false); }
+                k.Cyl(smooth, at + V(0, 0.44f + shaft, 0), 0.36f, 0.55f, 16, false, 0.5f, 0.58f); for (int f = 0; f < 8; f++) { float a = f * Mathf.PI / 4; var d = V(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Dome(smooth, at + V(0, 0.6f + shaft, 0) + d * 0.42f, 0.13f, 0.32f, 6, 3); }
+                k.Block(smooth, at + V(0, 0.99f + shaft, 0), V(1.15f, 0.16f, 1.15f));
+            }
+            // What they carry: beam, frieze with the name, pediment.
+            float top = high - 0.2f;
+            k.Box(smooth, P(0, top + 0.3f, -3.35f), V(17.4f, 0.6f, 2.6f), 0, 0.5f, true, true); k.Box(stone, P(0, top + 0.95f, -3.35f), V(17.2f, 0.7f, 2.5f)); k.Box(smooth, P(0, top + 1.4f, -3.5f), V(18.4f, 0.22f, 3.3f), 0, 0.5f, true, true);
+            Vector3 L = P(-9.2f, top + 1.5f, -5.1f), R = P(9.2f, top + 1.5f, -5.1f), M = P(0, top + 4.2f, -5.1f); var back = V(0, 0, 4.6f); var set = V(0, 0, 0.35f);
+            k.Tri(stone, L + set, M + set, R + set, Vector2.zero, new Vector2(4.6f, 1.3f), new Vector2(9.2f, 0));
+            foreach (var (a, b) in new[] { (L, M), (M, R) }) { k.Face(copper, a + V(0, 0.3f, 0), a + back + V(0, 0.3f, 0), b + back + V(0, 0.3f, 0), b + V(0, 0.3f, 0), Vector2.one * 0.5f); k.Face(smooth, a, a + V(0, 0.3f, 0), b + V(0, 0.3f, 0), b, Vector2.one * 0.5f); k.Face(smooth, a, b, b + set, a + set, Vector2.one * 0.5f); }
+            k.Cyl(gold, P(0, top + 2.6f, -4.72f), 0.02f, 0.01f, 6); k.Tube(gold, P(0, top + 2.55f, -4.85f), P(0, top + 2.55f, -4.72f), 0.75f, 24); k.Tube(Pt("#1E3A5F", 0.4f), P(0, top + 2.55f, -4.88f), P(0, top + 2.55f, -4.84f), 0.6f, 24); k.Tube(gold, P(0, top + 2.55f, -4.9f), P(0, top + 2.55f, -4.87f), 0.32f, 5);
+            // Three bronze doors behind the columns, with light over them.
+            for (int i = -1; i <= 1; i++)
+            {
+                float x = i * 3f;
+                k.Box(smooth, P(x, ground + 1.75f, -2.56f), V(2.3f, 3.5f, 0.2f)); foreach (int e in new[] { -1, 1 }) { k.Box(bronze, P(x + e * 0.45f, ground + 1.4f, -2.68f), V(0.86f, 2.8f, 0.08f)); for (int q = 0; q < 3; q++) k.Box(Pt("#5E4A30", 0.6f), P(x + e * 0.45f, ground + 0.55f + q * 0.85f, -2.73f), V(0.6f, 0.62f, 0.04f)); k.Tube(gold, P(x + e * 0.1f, ground + 1.1f, -2.76f), P(x + e * 0.1f, ground + 1.7f, -2.76f), 0.02f, 6); }
+                k.Box(Shapes.Glow(Shapes.Hex("#FFDFA8")), P(x, ground + 3.1f, -2.69f), V(1.7f, 0.4f, 0.04f));
+            }
+            // The drum, its ring of columns, the ribbed dome, the lantern and the flag.
+            var mid = P(0, roof + 0.6f, 1.6f);
+            k.Block(stone, mid, V(8.2f, 1.2f, 8.0f)); mid.y += 1.2f;
+            k.Cyl(stone, mid, 3.0f, 3.2f, 28);
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8, b = a + Mathf.PI / 16; var d = V(Mathf.Cos(a), 0, Mathf.Sin(a));
+                k.Cyl(smooth, mid + d * 3.55f, 0.19f, 2.9f, 9, false, 0.5f, 0.16f); k.Box(smooth, mid + d * 3.55f + V(0, 2.95f, 0), V(0.5f, 0.12f, 0.5f), -i * 22.5f);
+                var w = V(Mathf.Cos(b), 0, Mathf.Sin(b)); k.Box(Shapes.Glow(Shapes.Hex("#6E5A3C")), mid + w * 2.99f + V(0, 1.5f, 0), V(0.06f, 1.7f, 0.6f), -(i + 0.5f) * 22.5f);
+            }
+            k.Cyl(smooth, mid + V(0, 3.0f, 0), 3.9f, 0.3f, 32); k.Ring(smooth, mid, 3.85f, 0.2f, 32); mid.y += 3.3f; k.Cyl(smooth, mid, 3.4f, 0.5f, 32); mid.y += 0.5f;
+            k.Dome(copper, mid, 3.3f, 3.6f, 32, 9);
+            for (int i = 0; i < 16; i++) for (int q = 0; q < 8; q++) { float a = i * Mathf.PI / 8, p0 = q * Mathf.PI / 18, p1 = (q + 1) * Mathf.PI / 18; var d = V(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Tube(copper, mid + d * (3.32f * Mathf.Cos(p0)) + V(0, 3.62f * Mathf.Sin(p0), 0), mid + d * (3.32f * Mathf.Cos(p1)) + V(0, 3.62f * Mathf.Sin(p1), 0), 0.07f, 4, false); }
+            mid.y += 3.45f; k.Cyl(smooth, mid, 0.85f, 0.2f, 14); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; k.Cyl(smooth, mid + V(Mathf.Cos(a) * 0.62f, 0.2f, Mathf.Sin(a) * 0.62f), 0.07f, 1.2f, 6); }
+            k.Cyl(Shapes.Glow(Shapes.Hex("#FFE2A8")), mid + V(0, 0.2f, 0), 0.35f, 1.2f, 10); k.Cyl(smooth, mid + V(0, 1.4f, 0), 0.85f, 0.14f, 14); k.Dome(gold, mid + V(0, 1.54f, 0), 0.75f, 0.8f, 14, 5); k.Tube(gold, mid + V(0, 2.3f, 0), mid + V(0, 5.2f, 0), 0.05f, 6, true, 0.03f);
+            k.Box(Pt("#2D4C8F", 0.2f), mid + V(0.85f, 4.6f, 0), V(1.6f, 0.95f, 0.03f), 0, 0.5f, true, true);
+            var foot = new Rect(cx - 14.5f, cz - 6, 29, 12.2f);
+            ShadeFoot(k, new Rect(cx - 14.3f, cz - 2.8f, 28.6f, 9.1f));
+            var go = k.Build(parent, "City Hall", true, true);
+            var name = new GameObject("City Hall name").transform; name.SetParent(go.transform, false); name.position = P(0, top + 0.95f, -4.62f);
+            Letters(name, Vector3.zero, "MAPLE CITY HALL", Shapes.Hex("#5B4A2E"), 9, 0.52f);
+            Solids.Add(foot); Map.Add((foot, MapBlock, 3)); Roofs.Add((new Rect(cx - 14, cz - 2.5f, 28, 8.5f), roof + 0.6f));
         }
 
         void ParkingLotIn(Transform parent, Rect r)

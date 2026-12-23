@@ -41,7 +41,10 @@ namespace PocketPet
             new TowerStyle { Set = "stucco", Hex = "#D9B99A", Trim = "#F3E8D6", Frame = "#F3ECDD", Glass = "#C6D4D4", Cell = new Vector4(2.8f, 3.3f, 1, 5), Win = new Vector4(0.6f, 0.55f, 2.6f, 0.2f), Bars = new Vector4(2, 1, 0.05f, 0.1f), Life = new Vector4(0.5f, 0.8f, 0.06f, 0), Low = 8, High = 13 },
             new TowerStyle { Set = "brick", Hex = "#6E3E33", Zoom = 1.6f, Trim = "#A8917A", Frame = "#1F2A2E", Glass = "#C6D2D2", Cell = new Vector4(2.1f, 3.4f, 1, 4), Win = new Vector4(0.5f, 0.65f, 2.75f, 0.24f), Bars = new Vector4(2, 3, 0.04f, 0.14f), Life = new Vector4(0.5f, 0.7f, 0.06f, 0), Low = 2, High = 4 },
             new TowerStyle { Set = "brick", Hex = "#D5CDBD", Zoom = 1.6f, Trim = "#8C8676", Frame = "#33383A", Glass = "#C6D2D2", Cell = new Vector4(2.5f, 3.5f, 1, 4), Win = new Vector4(0.55f, 0.7f, 2.8f, 0.22f), Bars = new Vector4(1, 2, 0.05f, 0.16f), Life = new Vector4(0.5f, 0.65f, 0.06f, 0), Low = 2, High = 5 },
+            // City Hall and the police: pale stone, tall windows.
+            new TowerStyle { Set = "ashlar", Hex = "#DDD5C4", Trim = "#EEE8DA", Frame = "#2B3036", Glass = "#BCD0D8", Cell = new Vector4(3.1f, 3.9f, 2, 7), Win = new Vector4(0.75f, 0.7f, 3.2f, 0.32f), Bars = new Vector4(2, 3, 0.05f, 0), Life = new Vector4(0.5f, 0.5f, 0.08f, 1), Low = 3, High = 3 },
         };
+        const int CivicLook = 12;
 
         static Material towerBase, shopWall;
 
@@ -186,11 +189,11 @@ namespace PocketPet
         /// Puts up one building. `streets` has a bit for every side that faces a street, `joined` one
         /// for every side built against a neighbor. Everything the rest of the game asks about a
         /// building (solid, map, roof height) is filed here too.
-        void CityBuilding(Kit k, CityFronts fronts, Rect foot, int look, int floors, int streets, int joined, int seed, bool flat = false, string lobby = null)
+        void CityBuilding(Kit k, CityFronts fronts, Rect foot, int look, int floors, int streets, int joined, int seed, bool flat = false, string lobby = null, bool shops = true)
         {
             var s = LookOf(look);
             float fh = s.Cell.y;
-            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby);
+            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby, shops);
             float y = ShopTall;
             Solids.Add(new Rect(foot.x + 0.05f, foot.y + 0.05f, foot.width - 0.1f, foot.height - 0.1f));
             Map.Add((foot, MapBlock, 3));
@@ -277,5 +280,45 @@ namespace PocketPet
             }
             Roofs.Add((foot, top));
         }
+    
+        /// A low hall with no windows of its own (clubs, bowling): textured walls between uprights, a
+        /// stone foot, a cornice and a working roof. The front (north) is left flat for its signs.
+        void HallBody(Transform parent, Rect foot, float high, string set, string hex, string trim, int seed, string name)
+        {
+            var k = new Kit { Chart = true };
+            var s = new TowerStyle { Set = set, Hex = hex, Zoom = set == "brick" ? 1.6f : 1, Trim = trim }; s.Plain = Surf.Get(set, hex, s.Zoom); s.Stone = Surf.Get("concrete", trim);
+            for (int i = 0; i < 4; i++)
+            {
+                var e = new Side(foot, i);
+                e.Wall(k, s.Plain, 0, e.Wide, 0, high);
+                e.Box(k, s.Stone, -0.05f, e.Wide + 0.05f, 0, 0.5f, 0.05f);
+                if (i == 1) continue;
+                int n = Mathf.Max(1, Mathf.RoundToInt(e.Wide / 4)); float step = e.Wide / n;
+                for (int b = 0; b <= n; b++) { float x = Mathf.Clamp(b * step, 0.3f, e.Wide - 0.3f); e.Box(k, s.Plain, x - 0.3f, x + 0.3f, 0.5f, high - 0.6f, 0.16f); }
+                e.Box(k, s.Stone, 0, e.Wide, high - 0.6f, high - 0.35f, 0.2f);
+                AlleyParts(k, e, seed + i);
+            }
+            Belt(k, s.Stone, foot, high - 0.02f, high + 0.2f, 0.22f);
+            RoofTop(k, s, foot, high + 0.18f, 0.55f, seed, true); ShadeFoot(k, foot);
+            k.Build(parent, name, true, true);
+        }
+
+        /// One of the looks with its own colors and floor height, for buildings with a name.
+        static TowerStyle Tailored(int look, string hex, string trim, string glass, float floor)
+        {
+            var o = TowerLooks[look];
+            var s = new TowerStyle { Set = o.Set, Hex = hex, Zoom = o.Zoom, Trim = trim, Frame = o.Frame, Glass = glass, Cell = o.Cell, Win = o.Win, Bars = o.Bars, Life = o.Life, Top = o.Top, Low = o.Low, High = o.High, Fin = o.Fin, FinHex = o.FinHex == null ? null : trim };
+            float grow = floor / o.Cell.y; s.Cell.y = floor; s.Win.z *= grow;
+            s.Wall = TowerWall(hex + trim, s.Set, s.Hex, s.Zoom, s.Trim, s.Frame, s.Glass, s.Cell, s.Win, s.Bars, s.Life);
+            s.Plain = Surf.Get(s.Set, s.Hex, s.Zoom); s.Stone = Surf.Get(s.Top == Crown.Glass ? "concrete" : "ashlar", trim);
+            return s;
+        }
+
+        static Rect Around(float x, float z, float w, float d) => new Rect(x - w / 2, z - d / 2, w, d);
+
+        static Material hallGlass;
+        /// Two-storey lobby glass with the hall behind it.
+        static Material HallGlass => hallGlass != null ? hallGlass : hallGlass = TowerWall("hall", "concrete", "#C9C4BA", 1, "#C9C4BA", "#8F959B", "#D5E2E8",
+            new Vector4(3, 7, 9, 10), new Vector4(0.03f, 0.05f, 6.5f, 0.06f), new Vector4(2, 2, 0.06f, 0), new Vector4(1, 0, 0.1f, 1));
     }
 }
