@@ -50,6 +50,10 @@ namespace PocketPet.EditorTools
             plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetString("CFBundleDisplayName", "Pocket Pet");
+            // The game folder shows in the Files app (On My iPhone > Pocket Pet), so the save and
+            // errors.txt can be shared when something goes wrong.
+            plist.root.SetBoolean("UIFileSharingEnabled", true);
+            plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
             plist.WriteToFile(plistPath);
             Debug.Log("[PocketPet] Xcode project prepared.");
         }
