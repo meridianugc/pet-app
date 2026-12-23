@@ -1,1 +1,2 @@
-townmap
+belt
+beltloop
