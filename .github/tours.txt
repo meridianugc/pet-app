@@ -1,5 +1,3 @@
 viewsday
-viewssunset
 viewsnight
-viewsrain
 memory
