@@ -40,24 +40,26 @@ namespace PocketPet
                 var c = new Vector2(MyCar.transform.position.x, MyCar.transform.position.z);
                 float best = 1e9f, at = s;
                 for (float k = s; k < s + 12; k += 0.5f) { float d = (LaneAt(lane, k, out _) - c).magnitude; if (d < best) { best = d; at = k; } }
-                var aim = LaneAt(lane, at + 5 + speed * 0.25f, out _) - c;
+                var aim = LaneAt(lane, at + 5 + Mathf.Abs(MyCar.Speed) * 0.8f, out _) - c;
                 float turn = Mathf.DeltaAngle(MyCar.transform.eulerAngles.y, Mathf.Atan2(aim.x, aim.y) * Mathf.Rad2Deg);
                 Dash.ShotSteer = Mathf.Clamp(turn / 22f, -1, 1);
                 float top = Mathf.Min(speed, BendSpeed(lane, at));
-                Dash.ShotGas = MyCar.Speed < top ? 1 : 0; Dash.ShotBrake = MyCar.Speed > top + 1.5f;
+                Dash.ShotGas = MyCar.Speed < top ? 1 : 0; Dash.ShotBrake = MyCar.Speed > top + 0.5f;
                 return at;
             }
-            // How fast to be going now to make every bend in the next 70 m, braking for it like a person would.
+            // How fast to be going now to make every bend in the next 70 m, braking for it like a person would
+            // and staying slow until the bend is behind the car. Tires hold about half as much on snow.
             float BendSpeed(System.Collections.Generic.List<Vector2> lane, float s)
             {
                 float best = 99;
-                for (float a = s; a < s + 70; a += 3)
+                for (float a = Mathf.Max(0, s - 12); a < s + 70; a += 3)
                 {
-                    LaneAt(lane, a, out var d0); LaneAt(lane, a + 10, out var d1);
+                    var spot = LaneAt(lane, a, out var d0); LaneAt(lane, a + 10, out var d1);
                     float bend = Vector2.Angle(d0, d1) * Mathf.Deg2Rad / 10;
                     if (bend < 0.004f) continue;
                     float v = Car.CornerSpeed(MyCar.Spec, 1 / bend) * 0.8f;
-                    best = Mathf.Min(best, Mathf.Sqrt(v * v + 2 * 5 * (a - s)));
+                    if (Mtn.Snowy(new Vector3(spot.x, 0, spot.y))) v *= Mathf.Sqrt(MyCar.Spec.OffRoad ? 0.8f : 0.55f);
+                    best = Mathf.Min(best, Mathf.Sqrt(v * v + 2 * 4 * Mathf.Max(0, a - s - 4)));
                 }
                 return best;
             }
