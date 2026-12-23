@@ -19,7 +19,6 @@ namespace PocketPet
             var steel = Shapes.Mat(Shapes.Hex("#8E959F"), 0.8f);
 
             // A solid back wall over the window band, then gun walls: pistols, SMGs, shotguns, rifles.
-            Shapes.Box(root, P(W / 2, 1.85f, 12.0f), V(W, 1.9f, 0.04f), Look.Paint("#D8CBB4"), "Back panel");
             string[] labels = { "PISTOLS", "SMGs", "SHOTGUNS", "RIFLES" };
             for (int i = 0; i < 4; i++)
             {
@@ -37,9 +36,8 @@ namespace PocketPet
 
             // The glass counter with Dusty behind it, a register and a couple of pistols on show.
             var counter = Group("Counter", V(5.8f, 0, 6.4f));
-            Shapes.RoundedBox(counter.transform, V(0, 0.42f, 0), V(5.2f, 0.84f, 0.8f), walnut, "Base", false, 0.03f);
-            Shapes.RoundedBox(counter.transform, V(0, 0.88f, 0), V(5.3f, 0.06f, 0.86f), Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f), "Glass top", false, 0.01f);
-            Shapes.RoundedBox(counter.transform, V(0, 0.5f, -0.41f), V(5.0f, 0.5f, 0.02f), Shapes.Mat(Shapes.Hex("#2C3440"), 0.9f), "Display", false, 0.01f);
+            Put(new[] { "glassCounter" }, V(5.8f, 0, 6.4f), 0, V(5.2f, 0.9f, 0.8f), false);
+            var counterBox = counter.AddComponent<BoxCollider>(); counterBox.center = V(0, 0.45f, 0); counterBox.size = V(5.2f, 0.9f, 0.8f);
             gunCounter = counter.transform;
             Put(new[] { "computerScreen" }, V(7.6f, 0.92f, 6.5f), 180, V(0.5f, 0.4f, 0.15f), false);
             Block(V(5.8f, 0, 6.4f), 0, V(5.2f, 1, 0.8f));
@@ -53,10 +51,7 @@ namespace PocketPet
             {
                 var m = Group("Mannequin", V(1.3f, 0, 8.2f + k * 1.7f));
                 m.transform.rotation = Quaternion.Euler(0, 90, 0);
-                Shapes.Cylinder(m.transform, V(0, 0.02f, 0), V(0.5f, 0.02f, 0.5f), Shapes.Mat(Shapes.Hex("#2B2D33"), 0.5f), "Base");
-                Shapes.Cylinder(m.transform, V(0, 0.6f, 0), V(0.05f, 0.6f, 0.05f), steel, "Pole");
-                Shapes.RoundedBox(m.transform, V(0, 1.35f, 0), V(0.4f, 0.55f, 0.24f), Shapes.Mat(Shapes.Hex("#E9E2D6"), 0.3f), "Torso", false, 0.09f);
-                Shapes.Ball(m.transform, V(0, 1.82f, 0), 0.24f, Shapes.Mat(Shapes.Hex("#E9E2D6"), 0.3f), "Head");
+                Town.Fit.Make(m.transform, "mannequin", Vector3.zero, 180, V(0.45f, 1.78f, 0.3f), k);
                 var vest = Arms.Vest(m.transform, k + 1);
                 vest.transform.localPosition = V(0, 1.36f, 0);
                 Block(V(1.3f, 0, 8.2f + k * 1.7f), 0, V(0.6f, 1, 0.6f));
@@ -68,13 +63,8 @@ namespace PocketPet
 
             // The ammo shelf by the range glass, color-coded by kind.
             var shelf = Group("Ammo shelf", V(10.9f, 0, 4.6f));
-            Shapes.RoundedBox(shelf.transform, V(0, 0.9f, 0), V(0.5f, 1.8f, 2.4f), walnut, "Shelf", false, 0.03f);
-            for (int row = 0; row < 3; row++)
-                for (int k = 0; k < 6; k++)
-                {
-                    var c = Arms.Ammo[(k + row) % 4].color;
-                    Shapes.RoundedBox(shelf.transform, V(-0.28f, 0.5f + row * 0.5f, -0.95f + k * 0.38f), V(0.12f, 0.18f, 0.3f), Shapes.Mat(Shapes.Hex(c), 0.3f), "Ammo box", false, 0.02f);
-                }
+            Put(new[] { "ammoShelf" }, V(10.9f, 0, 4.6f), 270, V(2.4f, 1.8f, 0.45f), false);
+            var shelfBox = shelf.AddComponent<BoxCollider>(); shelfBox.center = V(0, 0.9f, 0); shelfBox.size = V(0.6f, 1.8f, 2.4f);
             Block(V(10.9f, 0, 4.6f), 0, V(0.6f, 1, 2.4f));
             Station(shelf, "ammo", "Ammo shelf", V(9.8f, 0, 4.6f), 90);
             Town.Sign(P(10.9f, 2.35f, 4.6f), 270, "AMMO", "#C2622D", 1.0f, 0.3f, root);
@@ -121,13 +111,8 @@ namespace PocketPet
             Look.Ground(root, new Rect(O.x + 12, O.z + 10.2f, 6, 1.8f), 0.008f, Look.Tile("#C9A878", "#BF9E6E", 0.6f), "Sand");
             Shapes.Box(root, P(15, 1.4f, 11.75f), V(6.0f, 2.8f, 0.4f), Shapes.Mat(Shapes.Hex("#3A3530"), 0.1f), "Berm");
             var bench = Group("Range bench", V(15, 0, 3.4f));
-            foreach (var x in new[] { -1.8f, 0f, 1.8f })
-            {
-                Shapes.RoundedBox(bench.transform, V(x, 0.5f, 0), V(1.5f, 1.0f, 0.45f), Shapes.Mat(Shapes.Hex("#4A4F57"), 0.4f), "Booth", false, 0.03f);
-                Shapes.RoundedBox(bench.transform, V(x, 1.02f, 0), V(1.56f, 0.05f, 0.5f), orange, "Booth top", false, 0.01f);
-            }
-            foreach (var x in new[] { -2.7f, -0.9f, 0.9f, 2.7f })
-                Shapes.RoundedBox(bench.transform, V(x, 1.1f, -0.25f), V(0.06f, 2.2f, 1.1f), Shapes.Mat(Shapes.Hex("#6B717C"), 0.5f), "Divider", false, 0.01f);
+            foreach (var x in new[] { -1.85f, 0f, 1.85f }) Put(new[] { "rangeBooth" }, V(15 + x, 0, 3.4f), 0, V(1.85f, 2.3f, 1.0f), false);
+            var benchBox = bench.AddComponent<BoxCollider>(); benchBox.center = V(0, 1.1f, 0); benchBox.size = V(5.6f, 2.2f, 1.0f);
             Block(V(15, 0, 3.4f), 0, V(5.6f, 1, 0.5f));
             for (int x = 12; x < 18; x++) for (int z = 4; z < 12; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
             Station(bench, "range", "Shooting range", V(15, 0, 2.5f), 0);
