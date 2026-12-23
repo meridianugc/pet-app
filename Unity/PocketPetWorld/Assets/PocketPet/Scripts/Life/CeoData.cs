@@ -425,6 +425,12 @@ namespace PocketPet
                 Pitch = "The Golden Ace by Hawks Arena: slots, blackjack, roulette, a high-limit room and a hotel tower with a giant ace on the roof. The house always wins, and it washes more cash than anything in the state.",
                 Shift = "Walk the floor", ShiftMove = "Clipboard",
                 Ups = new[] { ("Headliner shows", 250000, "+20% customers on weekends"), ("Whale suites", 400000, "+0.5 stars"), ("Sportsbook", 300000, "+15% customers") } },
+            new BizDef { Id = "eastgate", Name = "Eastgate Field", Kind = "Airfield", Room = "field", Tier = 1, Price = 450000, Base = 26, Clean = 15000, Upkeep = 900, PerStaff = 30, StartStaff = 2,
+                Items = new[] { ("Hangar rent", 450, 60f), ("Fuel", 120, 70f), ("Scenic flights", 180, 40f) },
+                Roles = new[] { "Line tech", "Flight instructor", "Ramp agent", "Airport manager" }, Rival = "Maple International", Boss = "Hank Delaney",
+                Pitch = "A grass strip out past Eastgate Boulevard: a rusty hangar, a trailer for an office and a windsock. Fix it up and fly your own plane, then pave it into Eastgate Regional, then build Eastgate International with jets at seven gates.",
+                Shift = "Fuel the planes", ShiftMove = "Point",
+                Ups = new[] { ("Fuel truck", 40000, "+15% customers"), ("Runway lights", 60000, "Night flights: +20% customers"), ("Flight school", 90000, "+0.4 stars") } },
             // ---------- Cars and rooms ----------
             new BizDef { Id = "autobody", Name = "Ironside Auto & Body", Kind = "Auto repair and body shop", Room = "autobody", Tier = 2, Price = 210000, Base = 70, Clean = 7000, Upkeep = 420, PerStaff = 30, StartStaff = 3,
                 Items = new[] { ("Oil changes", 69, 25f), ("Repairs", 420, 160f), ("Body and paint", 1200, 420f) },
