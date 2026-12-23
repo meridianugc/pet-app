@@ -6,24 +6,25 @@ ok    got out in the yard
 ok    you can walk in the yard
 ok    not into the ramp
 ok    not out onto the taxiway
-  bump 5.8 at (744.76, -6.70, 1054.73)
-  bump 2.3 at (747.19, -6.70, 1055.74)
-FAILED out: 35 s, bumps 2, height gap 0.16, widest 2.6, camera past a wall by 0.0
+  bump 4.5 at (772.60, -6.70, 1180.87)
+FAILED out: 43 s, bumps 1, height gap 0.16, widest 4.9, camera past a wall by 0.0
 ok    came out on Cargo Road
-ok    in, along the right wall: 35 s, bumps 0, height gap 0.16, widest 4.2, camera past a wall by 0.0
+  bump 3.9 at (761.02, -6.70, 1073.54)
+ok    in, along the right wall: 34 s, bumps 1, height gap 0.17, widest 4.2, camera past a wall by 0.0
   bump 4.4 at (773.52, -2.95, 1241.49)
-  bump 17.2 at (774.21, -6.70, 1198.24)
-  bump 1.9 at (774.56, -6.70, 1186.72)
-  bump 16.5 at (650.61, -6.70, 1051.79)
-ok    in, along the left wall: 67 s, bumps 4, height gap 0.16, widest 5.3, camera past a wall by 0.0
+  bump 15.7 at (774.21, -6.70, 1198.24)
+  bump 17.9 at (747.81, -6.70, 1053.65)
+  bump 3.2 at (724.46, -6.70, 1051.97)
+  bump 2.8 at (579.65, -1.53, 1055.85)
+ok    in, along the left wall: 72 s, bumps 5, height gap 0.16, widest 5.4, camera past a wall by 0.0
 ok    six trucks
-  truck 0 drove 1104 m, lowest 0.0, now at (780.97, 0.00, 1292.24)
-  truck 1 drove 936 m, lowest -6.7, now at (556.10, 0.00, 1052.33)
-  truck 2 drove 1008 m, lowest -6.7, now at (1087.67, 0.00, 1287.75)
-  truck 3 drove 920 m, lowest -6.7, now at (1183.09, 0.00, 1287.75)
-  truck 4 drove 1156 m, lowest -6.7, now at (1336.84, 0.00, 1292.25)
-  truck 5 drove 1101 m, lowest 0.0, now at (797.44, 0.00, 1292.25)
-  biggest jump 0.1 m, closest two trucks 4.2 m
+  truck 0 drove 1054 m, lowest -6.7, now at (715.59, -6.70, 1058.60)
+  truck 1 drove 921 m, lowest -6.7, now at (670.36, -6.70, 1053.40)
+  truck 2 drove 1048 m, lowest -6.7, now at (1235.37, 0.00, 1287.75)
+  truck 3 drove 1048 m, lowest -6.7, now at (1354.99, 0.00, 1287.75)
+  truck 4 drove 1165 m, lowest -6.7, now at (1280.61, 0.00, 1292.25)
+  truck 5 drove 1237 m, lowest -6.7, now at (748.91, -6.70, 1061.58)
+  biggest jump 0.1 m, closest two trucks 4.5 m
 ok    a truck came to the docks
 ok    a truck in the tunnel
 done
