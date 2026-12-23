@@ -13,10 +13,10 @@ namespace PocketPet
         static Material Hewn => Surf.Get("timber", "#7A5236", 0.7f);
 
         /// Builds one place from three kits: shapes, snow, and lights that are on at night.
-        PineBlock Place(Vector3 at, float reach, string name, Action<Kit, Soft, Kit> shell, Action<Kit> near = null) { var b = StreetPart(at, reach, name, shell); if (near != null) b.Parts.Add(near); Sightline.Add(b.G.gameObject); return b; }
+        PineBlock Place(Vector3 at, float reach, string name, Action<Kit, SnowPile, Kit> shell, Action<Kit> near = null) { var b = StreetPart(at, reach, name, shell); if (near != null) b.Parts.Add(near); Sightline.Add(b.G.gameObject); return b; }
 
         /// A lump of rock: smooth-lit, uneven, sunk a little in the ground.
-        static void Crag(Soft s, Vector3 at, float r, float h, int seed, int sides = 11, int rings = 6)
+        static void Crag(SnowPile s, Vector3 at, float r, float h, int seed, int sides = 11, int rings = 6)
         {
             s.Sheet(sides + 1, rings, (i, j) =>
             {
@@ -31,7 +31,7 @@ namespace PocketPet
         {
             var c = V(Mtn.LakeC.x, 0, Mtn.LakeC.y); var rr = Mtn.LakeR;
             Vector3 E(float a, float k, float y) => V(Mathf.Cos(a) * rr.x * k, y, Mathf.Sin(a) * rr.y * k);
-            var rocks = new Soft();
+            var rocks = new SnowPile();
             Place(c, 72, "Lake shore", (k, snow, lit) =>
             {
                 // Ice shelves breaking up toward open water, a lip of snow over the bank, rocks here and there.
@@ -119,7 +119,7 @@ namespace PocketPet
 
         void SpringsLook(Transform hs)
         {
-            var rocks = new Soft(); var mid = (SpringPools[0] + SpringPools[1]) / 2;
+            var rocks = new SnowPile(); var mid = (SpringPools[0] + SpringPools[1]) / 2;
             var b = Place(mid, 13, "Hot springs", (k, snow, lit) =>
             {
                 for (int p = 0; p < SpringPools.Length; p++)
@@ -225,7 +225,7 @@ namespace PocketPet
         /// Four pieces carved in clear ice on snow plinths, lit from below at night, under a log arch.
         void IceArt(Transform g, Vector3 at)
         {
-            var ice = Shapes.Mat(new Color(0.72f, 0.87f, 0.96f, 1), 0.92f); var k = new Kit { Chart = true }; var s = new Soft(); var body = new Soft();
+            var ice = Shapes.Mat(new Color(0.72f, 0.87f, 0.96f, 1), 0.92f); var k = new Kit { Chart = true }; var s = new SnowPile(); var body = new SnowPile();
             void Egg(Vector3 c, float r, float h, float kz = 1) { body.Sheet(15, 9, (i, j) => { float a = (i % 14) * Mathf.PI / 7, t = (j / 8f - 0.5f) * Mathf.PI, f = i % 2 == 0 ? 1 : 0.985f; return c + V(Mathf.Cos(a) * Mathf.Cos(t) * r * f, h / 2 * (1 + Mathf.Sin(t)), Mathf.Sin(a) * Mathf.Cos(t) * r * kz * f); }, Vector3.right); }
             for (int i = 0; i < 4; i++) { var p = V(new[] { -12f, -4f, 4f, 12f }[i], 0, 0); s.Sheet(17, 5, (a, j) => { float an = (a % 16) * Mathf.PI / 8, sq = 1 / Mathf.Max(Mathf.Abs(Mathf.Cos(an)), Mathf.Abs(Mathf.Sin(an))), r = new[] { 1.45f, 1.35f, 1.3f, 1.15f, 0 }[j] * Mathf.Min(sq, 1.25f); return p + V(Mathf.Cos(an) * r, new[] { 0, 0.3f, 0.52f, 0.6f, 0.61f }[j], Mathf.Sin(an) * r); }, Vector3.up); foreach (int e in new[] { -1, 1 }) k.Dome(Shapes.Glow(Shapes.Hex("#9FD4FF")), p + V(e * 0.9f, 0.6f, -0.9f), 0.07f, 0.05f, 8, 2); }
             // The bear.
@@ -287,7 +287,7 @@ namespace PocketPet
         /// The falls: a hollow worn in the rock, half frozen, with water still running down the middle.
         void FallsLook(Transform f, float hgt)
         {
-            var rocks = new Soft(); var ice = Shapes.Mat(Shapes.Hex("#BFDDEA"), 0.92f);
+            var rocks = new SnowPile(); var ice = Shapes.Mat(Shapes.Hex("#BFDDEA"), 0.92f);
             Vector3 Wall(float u, float v)
             {
                 // Up the inside, over the lip, down the back.
@@ -329,7 +329,7 @@ namespace PocketPet
         /// The old mine: a rock face, a timbered mouth, rails and a full ore cart.
         void MineLook(Vector3 a)
         {
-            var rocks = new Soft();
+            var rocks = new SnowPile();
             var b = Place(a, 24, "Silver Queen mine", (k, snow, lit) =>
             {
                 // The face: a rough wall of rock bulging toward you round the opening.

@@ -49,11 +49,21 @@ namespace PocketPet
             Speed += pull * dt;
         }
 
+        /// What the road leaves you: 1 dry, less in the wet, a lot less on snow. Off-road tires cope better.
+        float RoadGrip()
+        {
+            if (Mtn.Snowy(transform.position)) return Spec.OffRoad ? 0.8f : 0.55f;
+            return 1 - Surf.Wet * (Spec.OffRoad ? 0.2f : 0.3f);
+        }
+
+        /// Standing on the brakes: the tires squeal and leave marks.
+        bool HardBraking => Weighty && brakeFoot > 0.9f && Speed > 9 && !Airborne;
+
         /// The steering the tires can use at this speed. Full stick asks for a little more than they have.
         float TireSteer(float angle, float wheelbase)
         {
             hold = CornerForce(Spec);
-            if (Mtn.Snowy(transform.position)) hold *= Spec.OffRoad ? 0.8f : 0.55f;
+            hold *= RoadGrip();
             hold *= 1 - 0.25f * brakeFoot;                                         // braking uses some of it up
             if (Airborne) return 0;
             float v2 = Mathf.Max(Speed * Speed, 1);

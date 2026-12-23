@@ -4,6 +4,7 @@ by Tools/audio/car_audio.py. The numbers are Freesound sound ids (https://freeso
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), cut, filtered and level-matched:
   873008  exhaust crackles (pop_0..4): "car pass by - afterfire crackle-tune crackle map ..." by klankbeeld
   750729  supercharger (blower): "Race Car Jalopy Muscle Car Dragster Hot Rod Supercharger ..." by fudgealtoid
+  270298  hard crash (crash_0): "Kolari, autokolari / Car crash, head-on collision ..." by YleArkisto
 
 CC0 (public domain):
   Engines   213665 1700 hp hot rod on a dyno, Ears68 (EngineBanks/v8real); 496171 turbo import on a dyno, editboy23 (i6real);
@@ -17,3 +18,4 @@ CC0 (public domain):
   Doors     778421, 563934, 424031, 556690      Wrenches  349398, 383887, 458855
   Taps      870289, 348225, 788643, 504171, 265188, 323746, 323744, 841252, 397602, 142594, 36838, 573159, 622060, 237936
   Money     209578, 211453                        Bell      532751
+  Crashes   40158 moxobna, 592388 magnuswaker, 587443 SamsterBirdies (crash, thud)    Scraping  656207 shpira (scrape), cut by crash_audio.py

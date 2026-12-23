@@ -16,7 +16,7 @@ namespace PocketPet
         // ---------- Soft shapes (snow) ----------
 
         /// Smoothly rounded sheets, for snow. Each is a grid of points with soft light across it.
-        class Soft
+        class SnowPile
         {
             public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>();
             public readonly List<Vector2> U = new List<Vector2>();
@@ -247,7 +247,7 @@ namespace PocketPet
 
         /// A window in an opening: casing, sash bars, glass, a lit or dark room behind, and the small
         /// things (curtains, shutters, a candle, snow on the sill) in the near kit.
-        static void PineWindow(Kit k, Kit glass, Soft snow, List<Action<Kit>> near, PineFace f, PineWall w, Gap g, PineTrimSet t, int seed)
+        static void PineWindow(Kit k, Kit glass, SnowPile snow, List<Action<Kit>> near, PineFace f, PineWall w, Gap g, PineTrimSet t, int seed)
         {
             float o = -w.Proud, x = g.X; int h = Mathf.Abs(seed * 13 + (int)(g.X0 * 7)) % 12;
             // The room: five dark sides and a back that's warm at night.
@@ -386,7 +386,7 @@ namespace PocketPet
         // ---------- Snow, ice ----------
 
         /// A ridge of snow along a sill, a rail or the top of a wall.
-        static void SnowLine(Soft s, PineFace f, float x0, float x1, float y, float z0, float z1, float tall, int seed)
+        static void SnowLine(SnowPile s, PineFace f, float x0, float x1, float y, float z0, float z1, float tall, int seed)
         {
             int n = Mathf.Clamp(Mathf.CeilToInt((x1 - x0) / 0.5f), 2, 40) + 3; float zm = (z0 + z1) / 2, hz = (z1 - z0) / 2 + 0.015f;
             s.Sheet(n, 5, (i, j) =>
@@ -421,7 +421,7 @@ namespace PocketPet
 
         /// A pitched roof: ridge along the frame's x, center at eave height. Boards and rafter tails below,
         /// a snow blanket above that thins and hangs over at the eaves.
-        static void PineGable(Kit k, Soft snow, List<Action<Kit>> near, Vector3 at, float yaw, float len, float deep, float rise, float over, float endOver, PineRoof look, int seed)
+        static void PineGable(Kit k, SnowPile snow, List<Action<Kit>> near, Vector3 at, float yaw, float len, float deep, float rise, float over, float endOver, PineRoof look, int seed)
         {
             var q = Quaternion.Euler(0, yaw, 0); float hz = deep / 2, ang = Mathf.Atan2(rise, hz), sl = Mathf.Tan(ang), hx = len / 2 + endOver, run = hz + over;
             const float t = 0.16f; float c = Mathf.Cos(ang), s = Mathf.Sin(ang), slant = run / c;
@@ -467,7 +467,7 @@ namespace PocketPet
         }
 
         /// A lean-to roof off a wall: from high (at the wall) down to low (reach out).
-        static void PineLean(Kit k, Soft snow, List<Action<Kit>> near, PineFace f, float x0, float x1, float high, float low, float reach, PineRoof look, int seed)
+        static void PineLean(Kit k, SnowPile snow, List<Action<Kit>> near, PineFace f, float x0, float x1, float high, float low, float reach, PineRoof look, int seed)
         {
             float ang = Mathf.Atan2(high - low, reach), slant = Mathf.Sqrt(reach * reach + (high - low) * (high - low)), c = Mathf.Cos(ang), s = Mathf.Sin(ang), hx = (x1 - x0) / 2, mx = (x0 + x1) / 2; const float t = 0.12f;
             Vector3 S(float x, float d, float u) => f.P(x, high - d * s + u * c, -(d * c + u * s));
@@ -490,14 +490,14 @@ namespace PocketPet
         }
 
         /// A flat roof behind a parapet, under a smooth drift.
-        static void PineFlat(Soft snow, float x0, float x1, float y, float z0, float z1, float tall, int seed)
+        static void PineFlat(SnowPile snow, float x0, float x1, float y, float z0, float z1, float tall, int seed)
         {
             int nu = Mathf.CeilToInt((x1 - x0) / 1.2f) + 2, nv = Mathf.CeilToInt((z1 - z0) / 1.2f) + 2;
             snow.Sheet(nu, nv, (i, j) => { float x = Mathf.Lerp(x0, x1, i / (nu - 1f)), z = Mathf.Lerp(z0, z1, j / (nv - 1f)); return V(x, y + tall * (0.6f + 0.8f * Mathf.PerlinNoise(x * 0.35f + seed, z * 0.35f)), z); }, Vector3.up);
         }
 
         /// A stone chimney with a stepped cap, pots and snow on its shoulders.
-        static void PineChimney(Kit k, Soft snow, Vector3 foot, float w, float d, float top, bool shoulders, Material stone = null)
+        static void PineChimney(Kit k, SnowPile snow, Vector3 foot, float w, float d, float top, bool shoulders, Material stone = null)
         {
             stone = stone ?? PineRubble; float y = foot.y;
             if (shoulders)
@@ -514,7 +514,7 @@ namespace PocketPet
         // ---------- Porches and balconies ----------
 
         /// A rail of flat boards with cut edges, the way alpine balconies have, snow along the top.
-        static void PineRailing(Kit k, Soft snow, List<Action<Kit>> near, PineFace f, float x0, float x1, float y, float z, Material wood, Material boards, bool carved, int seed)
+        static void PineRailing(Kit k, SnowPile snow, List<Action<Kit>> near, PineFace f, float x0, float x1, float y, float z, Material wood, Material boards, bool carved, int seed)
         {
             f.Slab(k, wood, x0, x1, y + 0.92f, y + 1.0f, z - 0.07f, z + 0.07f); f.Slab(k, wood, x0, x1, y + 0.08f, y + 0.15f, z - 0.04f, z + 0.04f);
             SnowLine(snow, f, x0, x1, y + 1.0f, z - 0.07f, z + 0.07f, 0.09f, seed);
@@ -532,7 +532,7 @@ namespace PocketPet
             if (carved) Bars(k); else near.Add(Bars);
         }
 
-        static void PineBalcony(Kit k, Soft snow, List<Action<Kit>> near, PineFace f, float x0, float x1, float y, float reach, Material wood, Material boards, int seed)
+        static void PineBalcony(Kit k, SnowPile snow, List<Action<Kit>> near, PineFace f, float x0, float x1, float y, float reach, Material wood, Material boards, int seed)
         {
             float o = -reach;
             f.Slab(k, wood, x0, x1, y - 0.14f, y, o, 0); f.Slab(k, wood, x0 - 0.04f, x1 + 0.04f, y - 0.24f, y - 0.04f, o - 0.06f, o);

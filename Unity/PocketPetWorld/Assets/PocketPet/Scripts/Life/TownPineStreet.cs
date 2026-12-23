@@ -12,11 +12,11 @@ namespace PocketPet
         public static readonly Rect PineSquare = Rect.MinMaxRect(-1160, 263, PineAveX - 7.6f, PineMainZ - PineMainW / 2 - Sidewalk);
 
         /// The parts of a stretch of street: always there, near only, and lit at night.
-        PineBlock StreetPart(Vector3 at, float reach, string name, Action<Kit, Soft, Kit> shell)
+        PineBlock StreetPart(Vector3 at, float reach, string name, Action<Kit, SnowPile, Kit> shell)
         {
             var g = new GameObject(name).transform; g.SetParent(pineRoot, false); g.position = at;
             var b = new PineBlock { G = g, At = at, Reach = reach }; pineBlocks.Add(b);
-            var k = new Kit { Chart = true }; var s = new Soft(); var lit = new Kit(); shell(k, s, lit);
+            var k = new Kit { Chart = true }; var s = new SnowPile(); var lit = new Kit(); shell(k, s, lit);
             k.Build(g, "Street", true, true); s.Build(g, PineSnow, "Snow");
             var l = lit.Build(g, "Lamplight", false, true); if (l != null) foreach (var r in l.GetComponentsInChildren<Renderer>()) LampGlows.Add(r);
             return b;
@@ -89,7 +89,7 @@ namespace PocketPet
         readonly List<Vector2> pinePaths = new List<Vector2>();
 
         /// The bank a plow leaves: steep and broken toward the road, soft away from it.
-        static void Bank(Soft snow, float u0, float u1, float world, List<(float a, float b)> open, Func<float, Vector3> at, Vector3 away, float tall, float wide, int seed)
+        static void Bank(SnowPile snow, float u0, float u1, float world, List<(float a, float b)> open, Func<float, Vector3> at, Vector3 away, float tall, float wide, int seed)
         {
             const float step = 0.55f; float start = float.NaN;
             void Run(float a, float b)
@@ -111,7 +111,7 @@ namespace PocketPet
         }
 
         /// An iron lamp with two lanterns on scrolled arms, a cap of snow on each.
-        static void PineLamp(Kit k, Soft snow, Kit lit, Vector3 c, Vector3 toRoad)
+        static void PineLamp(Kit k, SnowPile snow, Kit lit, Vector3 c, Vector3 toRoad)
         {
             var up = Vector3.up; var side = Vector3.Cross(up, toRoad); var glass = Shapes.Glow(Shapes.Hex("#FFDCA0"));
             k.Cyl(PineIron, c, 0.2f, 0.18f, 10); k.Cyl(PineIron, c + up * 0.18f, 0.14f, 0.55f, 10, true, 0.5f, 0.09f); k.Cyl(PineIron, c + up * 0.73f, 0.11f, 0.05f, 10); k.Cyl(PineIron, c + up * 0.78f, 0.075f, 4.9f, 8, true, 0.5f, 0.05f); k.Dome(PineIron, c + up * 5.68f, 0.09f, 0.16f, 8, 3);
@@ -257,7 +257,7 @@ namespace PocketPet
             b.Signs.Add(t => { foreach (int e in new[] { -1, 1 }) Letters(t, V(e * 9, 0.32f, hz - 0.11f), e < 0 ? "TOWN SQUARE" : "PINECREST · 1889", Shapes.Hex("#2B2621"), 4, 0.34f, 180); Letters(t, V(18.5f, 2.62f, 6.75f), "HOT COCOA", Shapes.Hex("#FBF0D8"), 2.6f, 0.4f, 180); });
         }
 
-        static void Bandstand(Kit k, Soft snow, Vector3 c)
+        static void Bandstand(Kit k, SnowPile snow, Vector3 c)
         {
             var white = Surf.Get("timber", "#EFE8D8", 0.6f); var deck = Surf.Get("planks", "#8A6A4C"); const float R = 3.0f, D = 0.7f;
             Vector3 P(int i, float r, float y) { float a = (i + 0.5f) * Mathf.PI / 4; return c + V(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r); }
@@ -278,7 +278,7 @@ namespace PocketPet
         static Vector2 V2(float x, float y) => new Vector2(x, y);
 
         /// A little log hut that sells cocoa over a counter; it faces the street.
-        static void CocoaHut(Kit k, Soft snow, Vector3 c)
+        static void CocoaHut(Kit k, SnowPile snow, Vector3 c)
         {
             var log = Surf.Get("timber", "#8C5E3C", 0.5f); var wood = Surf.Get("timber", "#6B4830", 0.8f); var red = Sf("weave", "#B3202A"); var cream = Sf("weave", "#F1E8D4");
             for (int i = 0; i < 4; i++) { float y = 0.17f + i * 0.28f; k.Tube(log, c + V(-1.6f, y, 1.1f), c + V(1.6f, y, 1.1f), 0.15f, 8); foreach (int e in new[] { -1, 1 }) k.Tube(log, c + V(e * 1.5f, y + 0.1f, -1.2f), c + V(e * 1.5f, y + 0.1f, 1.2f), 0.15f, 8); }
