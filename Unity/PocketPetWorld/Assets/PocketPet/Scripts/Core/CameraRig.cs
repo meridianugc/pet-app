@@ -418,7 +418,7 @@ namespace PocketPet
             liftLag = Mathf.Clamp(Trail(liftLag, car.y - carLast.y, 9f, dt), -1.2f, 1.2f);
             headingLast = heading; carLast = car;
             chaseYaw = heading - yawLag;
-            chaseDist = snap ? 6f : Mathf.Lerp(chaseDist, 6f + sp * 0.11f, 1 - Mathf.Exp(-dt * 2.2f));
+            chaseDist = snap ? 6f + sp * 0.11f : Mathf.Lerp(chaseDist, 6f + sp * 0.11f, 1 - Mathf.Exp(-dt * 2.2f));
             var at = car - Vector3.up * liftLag;
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.

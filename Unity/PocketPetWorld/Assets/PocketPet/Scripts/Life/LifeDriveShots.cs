@@ -53,7 +53,7 @@ namespace PocketPet
                         t += Time.deltaTime;
                         // How far the car sits from the camera, along the view: this is what you see shimmer.
                         float d = Vector3.Dot(MyCar.transform.position - Rig.Cam.transform.position, Rig.Cam.transform.forward);
-                        if (last > 0) { float step = d - last; wobble = Mathf.Max(wobble, Mathf.Abs(step - jerk)); jerk = step; }
+                        if (last > 0) { float step = d - last; if (t > 0.25f) wobble = Mathf.Max(wobble, Mathf.Abs(step - jerk)); jerk = step; }
                         last = d; lo = Mathf.Min(lo, d); hi = Mathf.Max(hi, d);
                         if (MyCar.Airborne && !flew) air++; flew = MyCar.Airborne;
                         lastV = MyCar.Speed;
@@ -81,9 +81,9 @@ namespace PocketPet
             // The highways: rails, the center barrier, ramps and hills.
             yield return Run("I-5 deck into the outer rail", new Vector3(420, 0, Town.RingS - 7), 90, 30, 1, 0.25f, 4);
             yield return Run("I-5 deck into the center barrier", new Vector3(420, 0, Town.RingS - 7), 90, 30, 1, -0.25f, 4);
-            yield return Run("Loop 1 along the center barrier", new Vector3(290, 0, Town.LoopS - 4), 90, 30, 1, -0.2f, 4);
+            yield return Run("Loop 1 along the center barrier", new Vector3(520, 0, Town.LoopS - 4), 90, 30, 1, -0.2f, 4);
             yield return Run("Loop 1 hill", new Vector3(-170, 0, Town.LoopS - 4), 90, 25, 1, 0, 6);
-            yield return Run("I-5 climb", new Vector3(Town.RingE + 7, 0, Town.LoopS + 12), 0, 15, 1, 0, 7);
+            yield return Run("I-5 climb", new Vector3(Town.RingE + 7, 0, Town.LoopN + 12), 0, 15, 1, 0, 7);
 
             // Pictures.
             MyCar.transform.SetPositionAndRotation(new Vector3(420, PocketPet.Town.GroundY(420, Town.RingS - 7, 99), Town.RingS - 7), Quaternion.Euler(0, 90, 0)); MyCar.Stop(); MyCar.Launch(30); Rig.Snap();
