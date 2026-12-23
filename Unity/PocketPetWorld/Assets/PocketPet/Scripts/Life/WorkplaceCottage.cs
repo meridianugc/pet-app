@@ -35,9 +35,7 @@ namespace PocketPet
             // ----- Living room: fireplace, sofa, reading nook -----
             Rug(V(3.5f, 0.012f, 3.4f), V(4.0f, 0.01f, 3.0f), "#D9C2A8");
             var fire = Holder("Fireplace");
-            Shapes.Box(fire.transform, P(3.5f, 1.3f, 6.7f), V(2.4f, 2.6f, 0.6f), stone, "Hearth stones");
-            Shapes.Box(fire.transform, P(3.5f, 0.55f, 6.38f), V(1.2f, 0.9f, 0.1f), Shapes.Mat(Shapes.Hex("#1C1512"), 0.2f), "Firebox");
-            Shapes.Box(fire.transform, P(3.5f, 1.4f, 6.32f), V(2.6f, 0.12f, 0.32f), beam, "Mantel");
+            Put(new[] { "fireplace" }, V(3.5f, 0, 6.62f), 180, V(2.4f, 3.2f, 0.62f), false);
             var flame = Shapes.Ball(fire.transform, P(3.5f, 0.35f, 6.34f), 0.45f, Shapes.Glow(Shapes.Hex("#FF9A3C")), "Fire glow");
             flame.transform.localScale = new Vector3(0.7f, 0.4f, 0.2f);
             var fl = new GameObject("Fire light").AddComponent<Light>();
@@ -56,8 +54,8 @@ namespace PocketPet
             tSofa.Add(new Act { Name = "Watch a cozy show", Minutes = 60, Main = Need.Fun, Gain = 26, Pose = Pose.Sit, Line = "One more episode." });
             tSofa.Add(new Act { Name = "Knit a scarf", Minutes = 60, Main = Need.Fun, Gain = 18, Trains = Skill.Creativity, Xp = 40, Pose = Pose.Sit, Line = "Knit one, purl two.", Done = "It's coming along nicely." });
             tSofa.Add(new Act { Name = "Nap under a blanket", Minutes = 90, Main = Need.Energy, Gain = 18, Pose = Pose.Sit, Asleep = true });
-            Shapes.Box(root, P(2.6f, 0.75f, 1.2f), V(0.5f, 0.15f, 0.45f), Shapes.Mat(rose, 0.1f), "Throw pillow");
-            Shapes.Box(root, P(4.4f, 0.75f, 1.2f), V(0.5f, 0.15f, 0.45f), Shapes.Mat(cream, 0.1f), "Throw pillow");
+            Shapes.RoundedBox(root, P(2.6f, 0.68f, 1.05f), V(0.42f, 0.36f, 0.15f), Surf.Get("weave", "#D98CA0"), "Throw pillow", false, 0.06f);
+            Shapes.RoundedBox(root, P(4.4f, 0.68f, 1.05f), V(0.42f, 0.36f, 0.15f), Surf.Get("weave", "#E9DFCB"), "Throw pillow", false, 0.06f);
             Put(new[] { "tableCoffee" }, V(3.5f, 0, 3.0f), 0, V(1.2f, 0.42f, 0.6f));
             var tv = Put(new[] { "cabinetTelevision" }, V(6.3f, 0, 3.4f), 270, V(1.4f, 0.5f, 0.45f));
             Catalog.Spawn(tv.transform, new[] { "televisionModern" }, V(0, 0.5f, 0), 0, V(1.2f, 0.75f, 0.2f), true, "TV").transform.localRotation = Quaternion.identity;
@@ -75,8 +73,7 @@ namespace PocketPet
             Put(new[] { "bookcaseOpenLow", "bookcaseOpen" }, V(0.35f, 0, 2.6f), 90, V(1.4f, 1.1f, 0.4f));
             // Record player.
             var rec = Put(new[] { "sideTableDrawers", "sideTable" }, V(6.4f, 0, 0.6f), 0, V(0.6f, 0.6f, 0.5f));
-            Shapes.Box(root, P(6.4f, 0.66f, 0.6f), V(0.45f, 0.08f, 0.38f), Shapes.Mat(Shapes.Hex("#7A5A3C"), 0.6f), "Record player");
-            Shapes.Cylinder(root, P(6.4f, 0.71f, 0.6f), V(0.3f, 0.01f, 0.3f), Shapes.Mat(Shapes.Hex("#111111"), 0.9f), "Record");
+            Put(new[] { "turntable" }, V(6.4f, 0.62f, 0.6f), 0, V(0.46f, 0.4f, 0.36f), false);
             var tRec = MakeThing(rec, "records", "Record player", V(6.4f, 0, 1.5f), 180);
             tRec.Add(new Act { Name = "Dance in the kitchen", Minutes = 30, Main = Need.Fun, Gain = 36, Also = new[] { (Need.Energy, -4f) }, Trains = Skill.Fitness, Xp = 15, Anim = "victory", Line = "This song!" });
             tRec.Add(new Act { Name = "Play some vinyl", Minutes = 45, Main = Need.Fun, Gain = 24, Line = "Crackly and perfect." });
@@ -181,15 +178,11 @@ namespace PocketPet
 
             // ----- Craft and sun corner: easel, yoga mat, plants -----
             var easel = Holder("Easel");
-            Shapes.Box(easel.transform, P(12.5f, 0.9f, 10.7f), V(0.06f, 1.8f, 0.06f), beam, "Leg");
-            foreach (var sx in new[] { -0.35f, 0.35f }) { var lg = Shapes.Box(easel.transform, P(12.5f + sx, 0.85f, 10.55f), V(0.05f, 1.75f, 0.05f), beam, "Leg"); lg.transform.rotation = Quaternion.Euler(-8, 0, sx * 25); }
-            Shapes.Box(easel.transform, P(12.5f, 1.25f, 10.5f), V(0.9f, 0.7f, 0.04f), Shapes.Mat(Shapes.Hex("#FBF7EF"), 0.1f), "Canvas");
-            Shapes.Ball(easel.transform, P(12.35f, 1.35f, 10.47f), 0.18f, Shapes.Mat(Shapes.Hex("#8FB4E8"), 0.2f), "Paint");
-            Shapes.Ball(easel.transform, P(12.65f, 1.15f, 10.47f), 0.14f, Shapes.Mat(Shapes.Hex("#E7A9B9"), 0.2f), "Paint");
+            Put(new[] { "easel" }, V(12.5f, 0, 10.7f), 180, V(0.95f, 1.85f, 0.8f), false);
             var tEasel = MakeThing(easel, "easel", "Easel", V(12.5f, 0, 9.6f), 0);
             tEasel.Add(new Act { Name = "Paint watercolors", Minutes = 60, Main = Need.Fun, Gain = 24, Trains = Skill.Creativity, Xp = 60, Anim = "pickup", Line = "Happy little firs.", Done = "Frame-worthy." });
             var mat = Holder("Yoga mat");
-            Shapes.Box(mat.transform, P(15.5f, 0.02f, 10.2f), V(0.7f, 0.02f, 1.8f), Shapes.Mat(Shapes.Hex("#B9A0E0"), 0.2f), "Mat");
+            Put(new[] { "yogaMat" }, V(15.5f, 0, 10.2f), 0, V(0.75f, 0, 1.85f), false);
             var tMat = MakeThing(mat, "yoga", "Yoga mat", V(15.5f, 0, 9.0f), 0);
             tMat.Add(new Act { Name = "Morning yoga", Minutes = 30, Main = Need.Energy, Gain = 20, Also = new[] { (Need.Fun, 14f) }, Trains = Skill.Fitness, Xp = 40, Anim = "victory", Line = "Breathe in... and out." });
             tMat.Add(new Act { Name = "Pilates", Minutes = 40, Trains = Skill.Fitness, Xp = 70, Also = new[] { (Need.Energy, -6f), (Need.Hygiene, -6f) }, Anim = "victory", Line = "Feel the burn." });
