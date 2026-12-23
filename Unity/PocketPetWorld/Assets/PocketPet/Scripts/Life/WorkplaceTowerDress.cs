@@ -50,6 +50,28 @@ namespace PocketPet
         /// One piece of furniture, if there's room for it.
         GameObject Fill(string name, float x, float z, float facing, Vector3 size)
         {
+            GameObject made = null;
+            // Against a wall it only slides along it; out on the floor it may move any way.
+            bool sideWall = x < 1.3f || x > TowerW - 1.3f, endWall = z < 1.3f || z > PlateD - 1.3f;
+            Near(x, z, sideWall ? 0 : 1, endWall ? 0 : 1, (a, b) => (made = FillAt(name, a, b, facing, size)) != null);
+            return made;
+        }
+
+        /// Tries a spot, then the ones around it, up to three meters off.
+        static bool Near(float x, float z, float alongX, float alongZ, System.Func<float, float, bool> put)
+        {
+            if (put(x, z)) return true;
+            for (float r = 0.5f; r <= 3f; r += 0.5f)
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * Mathf.PI / 4, dx = Mathf.Cos(a) * r * alongX, dz = Mathf.Sin(a) * r * alongZ;
+                    if (Mathf.Abs(dx) + Mathf.Abs(dz) > 0.1f && put(x + dx, z + dz)) return true;
+                }
+            return false;
+        }
+
+        GameObject FillAt(string name, float x, float z, float facing, Vector3 size)
+        {
             bool side = Mathf.Abs(Mathf.Sin(facing * Mathf.Deg2Rad)) > 0.7f; float hw = (side ? size.z : size.x) / 2, hd = (side ? size.x : size.z) / 2;
             return Claim(x - hw, z - hd, x + hw, z + hd) ? Put(new[] { name }, V(x, 0, z), facing, size, false) : null;
         }
@@ -62,7 +84,9 @@ namespace PocketPet
         }
 
         /// A sofa, two chairs, a table and a lamp on a rug.
-        bool Pod(float x, float z, float yaw, string rug, bool lamp = true)
+        bool Pod(float x, float z, float yaw, string rug, bool lamp = true) => Near(x, z, 1, 1, (a, b) => PodAt(a, b, yaw, rug, lamp));
+
+        bool PodAt(float x, float z, float yaw, string rug, bool lamp)
         {
             bool side = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.7f; float hw = side ? 1.35f : 1.5f, hd = side ? 1.5f : 1.35f;
             if (!Claim(x - hw, z - hd, x + hw, z + hd)) return false;
@@ -75,7 +99,9 @@ namespace PocketPet
         }
 
         /// A table with chairs around it.
-        bool Tables(float x, float z, string table, string chair, int seats, float r = 0.55f, string on = null)
+        bool Tables(float x, float z, string table, string chair, int seats, float r = 0.55f, string on = null) => Near(x, z, 1, 1, (a, b) => TablesAt(a, b, table, chair, seats, r, on));
+
+        bool TablesAt(float x, float z, string table, string chair, int seats, float r, string on)
         {
             if (!Claim(x - r - 0.55f, z - r - 0.55f, x + r + 0.55f, z + r + 0.55f)) return false;
             Put(new[] { table }, V(x, 0, z), 0, V(r * 2, 0.75f, r * 2), false);
@@ -107,7 +133,7 @@ namespace PocketPet
             Ledges(kind);
             if (vacant) { DressVacant(f); return; }
             bool homes = kind == 1 && f > 3 && f < 23;
-            if (homes) return;
+            if (homes) { DressHallway(); return; }
             foreach (var (x, z) in new[] { (8f, 9.5f), (20f, 9.5f), (8f, 4.6f), (20f, 4.6f) }) FillTall("column", x, z, V(0.6f, Skin.H, 0.6f));
 
             if (f == 1) DressLobby(kind);
@@ -152,13 +178,31 @@ namespace PocketPet
             if (Skin != null) foreach (var x in kind == 1 ? new[] { 7f, 14f, 21f } : new[] { 14f }) Skin.Tall.Add(Put(new[] { "chandelier" }, V(x, 2.35f, 3.9f), 0, V(1.5f, Skin.H - 2.35f, 1.5f), false));
         }
 
+        /// The hallway between the apartments: pictures, wall lights and a rail along the walls.
+        void DressHallway()
+        {
+            var rail = Look.Paint("#CDBE9F"); var brass = Shapes.Mat(Shapes.Hex("#B8924A"), 0.8f); var glow = Shapes.Glow(Shapes.Hex("#FFE3B5")); int n = 0;
+            foreach (var (z, x0, x1) in new[] { (7.58f, 0.2f, 6.4f), (7.58f, 7.8f, 20.4f), (7.58f, 21.8f, 27.8f), (11.42f, 0.2f, 5.4f), (11.42f, 6.8f, 11.4f), (11.42f, 16.6f, 21.4f), (11.42f, 22.8f, 27.8f) })
+            {
+                bool far = z > 9; float s = far ? -1 : 1, mid = (x0 + x1) / 2, len = x1 - x0;
+                UpperWall(P(mid, 1.0f, z + s * 0.01f), V(len, 0.09f, 0.05f), rail); UpperWall(P(mid, 0.1f, z + s * 0.01f), V(len, 0.2f, 0.05f), rail);
+                int count = Mathf.Max(1, Mathf.RoundToInt(len / 3.2f));
+                for (int i = 0; i < count; i++)
+                {
+                    float x = x0 + len * (i + 0.5f) / count;
+                    Skin.Tall.Add(Town.Fit.Picture(root, P(x, 1.72f, z), far ? 0 : 180, 0.85f, 0.62f, n++, "#6B4F2E"));
+                    if (x + 1.1f < x1) { UpperWall(P(x + 1.1f, 1.85f, z + s * 0.05f), V(0.09f, 0.26f, 0.08f), brass); UpperWall(P(x + 1.1f, 2.04f, z + s * 0.08f), V(0.17f, 0.2f, 0.15f), glow); }
+                }
+            }
+        }
+
         void DressFood()
         {
             // The kitchens get walls: tile behind the stoves, a menu, a hood, shelves and a fridge.
             var tile = Surf.Get("tile", "#ECE7DC"); var post = Shapes.Mat(Shapes.Hex("#2B2F34"), 0.45f);
             for (int i = 0; i < Stalls.Length; i++)
             {
-                float x = 3 + i * 4.2f; Shapes.Box(root, P(x, 1.45f, 17.72f), V(3.9f, 2.9f, 0.12f), tile, "Stall back"); foreach (int e in new[] { -1, 1 }) Shapes.Box(root, P(x + e * 1.95f, 1.45f, 16.55f), V(0.1f, 2.9f, 2.45f), post, "Stall side");
+                float x = 3 + i * 4.2f; Shapes.Box(root, P(x, 1.45f, 17.72f), V(3.9f, 2.9f, 0.12f), tile, "Stall back"); foreach (int e in new[] { -1, 1 }) Shapes.Box(root, P(x + e * 1.95f, 1.45f, 17.1f), V(0.1f, 2.9f, 1.3f), tile, "Stall side");
                 Shapes.Box(root, P(x, 2.95f, 16.5f), V(4.0f, 0.1f, 2.6f), post, "Stall top"); Put(new[] { "hoodModern" }, V(x, 1.95f, 17.66f), 180, V(1.2f, 0.6f, 0.6f), false); Put(new[] { "menuBoard" }, V(x - 1.2f, 1.75f, 17.65f), 180, V(0.95f, 0.8f, 0.05f), false); Put(new[] { "menuBoard" }, V(x + 1.2f, 1.75f, 17.65f), 180, V(0.95f, 0.8f, 0.05f), false);
                 Put(new[] { "kitchenFridge" }, V(x + 1.45f, 0, 17.25f), 180, V(0.75f, 1.7f, 0.7f), false); Put(new[] { "kitchenSink" }, V(x - 1.3f, 0, 17.25f), 180, V(1.0f, 0.9f, 0.7f), false); Put(new[] { "plateStack" }, V(x - 0.8f, 1.06f, 14.7f), 180, V(0.26f, 0.2f, 0.26f), false); Put(new[] { "paperBags" }, V(x + 0.85f, 1.06f, 14.7f), 180, V(0.36f, 0.32f, 0.25f), false);
                 BlockRect(x - 2.0f, 16.8f, x + 2.0f, 17.9f);

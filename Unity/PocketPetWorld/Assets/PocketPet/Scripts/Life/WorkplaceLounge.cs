@@ -81,7 +81,7 @@ namespace PocketPet
             Shapes.Box(root, P(12, 3.55f, D - 0.07f), V(9.0f, 0.12f, 0.08f), gold, "Frame");
             foreach (var x in new[] { 7.3f, 16.7f })
                 Put(new[] { "drape" }, V(x, 0, D - 0.25f), 180, V(1.0f, 3.7f, 0.2f), false);
-            Town.Sign(P(12, 3.2f, D - 0.1f), 180, "THE GILDED LOUNGE", "#2A0E18", 4.4f, 0.55f, root);
+            Town.Sign(P(12, 3.2f, D - 0.2f), 180, "THE GILDED LOUNGE", "#2A0E18", 4.4f, 0.55f, root);
             // Stage lights from the front truss.
             Put(new[] { "boxTruss" }, V(12, 3.62f, 5.0f), 0, V(10.0f, 0.26f, 0.26f), false);
             string[] tint = { "#FF6FAE", "#FFC27A", "#B57BFF", "#FFC27A" };

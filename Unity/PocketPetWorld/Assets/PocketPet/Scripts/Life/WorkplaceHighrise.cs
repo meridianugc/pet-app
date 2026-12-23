@@ -55,7 +55,7 @@ namespace PocketPet
 
         void HighriseLobby(int kind, string name, string stone)
         {
-            FloorMat(Surf.Get("marble", "#B9B2A5"));
+            FloorMat(Surf.Get("marble", "#9A9387"));
             var stoneMat = Shapes.Mat(Shapes.Hex(stone), 0.6f);
             var steel = Shapes.Mat(Shapes.Hex("#C9CED8"), 0.8f);
             // Glass front doors (two pairs) in the middle of the front.

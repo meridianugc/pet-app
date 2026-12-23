@@ -52,7 +52,7 @@ namespace PocketPet
 
         void HaldenLobby(RealtySave r)
         {
-            FloorMat(Surf.Get("marble", "#C2B9AA"));
+            FloorMat(Surf.Get("marble", "#A0978A"));
             var brass = Shapes.Mat(Shapes.Hex("#C9A227"), 0.8f);
             // Front doors: a revolving door in the glass front.
             var doors = Group("Front doors", V(14, 0, 0.1f));
@@ -145,7 +145,7 @@ namespace PocketPet
 
         void FoodCourt(RealtySave r)
         {
-            FloorMat(Surf.Get("terrazzo", "#BDB4A4"));
+            FloorMat(Surf.Get("terrazzo", "#A69D8E"));
             for (int i = 0; i < Stalls.Length; i++)
             {
                 float x = 3 + i * 4.2f;
@@ -581,7 +581,7 @@ namespace PocketPet
 
         void VantageLobby()
         {
-            FloorMat(Surf.Get("marble", "#CBBEA8"));
+            FloorMat(Surf.Get("marble", "#AC9E88"));
             var gold = Shapes.Mat(Shapes.Hex("#C9A227"), 0.85f);
             var doors = Group("Front doors", V(14, 0, 0.1f));
             foreach (var x in new[] { -0.7f, 0.7f }) Shapes.Box(doors.transform, V(x, 1.35f, 0), V(1.3f, 2.7f, 0.06f), TowerGlass(), "Door");
