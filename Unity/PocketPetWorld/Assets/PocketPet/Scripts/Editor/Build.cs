@@ -101,8 +101,9 @@ namespace PocketPet.EditorTools
             ssao.name = "SSAO";
             AssetDatabase.AddObjectToAsset(ssao, data);
             var settings = new SerializedObject(ssao);
-            SetFloat(settings, "m_Settings.Intensity", 0.8f);
-            SetFloat(settings, "m_Settings.Radius", 0.35f);
+            SetFloat(settings, "m_Settings.Intensity", 0.28f);
+            SetFloat(settings, "m_Settings.Radius", 0.28f);
+            // Kept light: it is laid over the finished picture, sunlit skin and sleeves included, and turns them black when strong.
             // Read from the depth the frame already has, instead of drawing the whole town a second time for it.
             var after = settings.FindProperty("m_Settings.AfterOpaque"); if (after != null) after.boolValue = true;
             var source = settings.FindProperty("m_Settings.Source"); if (source != null) source.intValue = 0;
@@ -165,6 +166,7 @@ namespace PocketPet.EditorTools
                 if (msaa) m.EnableKeyword("_SMOOTH_EDGES"); else m.DisableKeyword("_SMOOTH_EDGES");
             });
             Save("Rain", "PocketPet/Rain", null);
+            Save("Pool", "PocketPet/Pool", null);
             Save("Fur", "PocketPet/Fur", null);
             // People: one template for each kind of surface, so every variant ships (Avatar.cs).
             foreach (var kind in new[] { "Cloth", "Skin", "Hair", "Eye", "Lash" })

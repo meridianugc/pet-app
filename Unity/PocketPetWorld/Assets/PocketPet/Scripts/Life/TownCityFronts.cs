@@ -269,9 +269,9 @@ namespace PocketPet
             get
             {
                 if (poolSoft != null) return poolSoft;
-                var t = Resources.Load<Material>("PocketPet/Particle");
+                var t = Resources.Load<Material>("PocketPet/Pool");
                 if (t == null) return poolSoft = Shapes.Glow(Shapes.Hex("#6E6250"));
-                poolSoft = new Material(t) { name = "Window light on the ground" }; Shapes.SetColor(poolSoft, new Color(1f, 0.78f, 0.48f, 0.40f));
+                poolSoft = new Material(t) { name = "Window light on the ground" }; Shapes.SetColor(poolSoft, new Color(1f, 0.78f, 0.48f, 0.9f));
                 return poolSoft;
             }
         }

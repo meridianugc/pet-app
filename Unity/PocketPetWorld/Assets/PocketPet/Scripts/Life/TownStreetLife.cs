@@ -60,8 +60,8 @@ namespace PocketPet
             get
             {
                 if (lampPool != null) return lampPool;
-                lampPool = new Material(Resources.Load<Material>("PocketPet/Particle")) { name = "City lamp light" };
-                Shapes.SetColor(lampPool, new Color(1f, 0.78f, 0.48f, 0.5f));
+                lampPool = new Material(Resources.Load<Material>("PocketPet/Pool")) { name = "City lamp light" };
+                Shapes.SetColor(lampPool, new Color(1f, 0.78f, 0.48f, 1));
                 return lampPool;
             }
         }
