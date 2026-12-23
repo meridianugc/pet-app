@@ -123,7 +123,8 @@ namespace PocketPet
         void FlatsTick(bool night)
         {
             if (Town == null) return;
-            if ((lodClock -= Time.unscaledDeltaTime) <= 0) { lodClock = 0.5f; Town.CityLod(Rig.Cam.transform.position); }
+            Town.SeeFrom(Rig.Cam.transform.position);
+            if ((lodClock -= Time.unscaledDeltaTime) <= 0) { lodClock = 0.25f; Town.CityLod(Rig.Cam.transform.position); }
             if (!flatsPinned && Save.dealOn)
             {
                 flatsPinned = true;

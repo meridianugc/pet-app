@@ -281,7 +281,7 @@ namespace PocketPet
             bool Inside(Vector3 p)
             {
                 foreach (var (foot, top) in Town.I.Roofs)
-                    if (top > 12 && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
+                    if (top > 9 && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
                 return false;
             }
             if (!Inside(cam)) return cam;
