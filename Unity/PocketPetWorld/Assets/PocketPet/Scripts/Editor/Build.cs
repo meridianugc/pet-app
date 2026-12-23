@@ -157,6 +157,13 @@ namespace PocketPet.EditorTools
             Save("Sky", "PocketPet/Sky", null);
             Save("Sea", "PocketPet/Sea", null);
             Save("Tower", "PocketPet/Tower", null);
+            Save("Tree", "PocketPet/Tree", m =>
+            {
+                // Soft leaf edges come free with MSAA; without it (Linux pictures) they're cut hard.
+                bool msaa = ((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline)?.msaaSampleCount > 1;
+                m.SetFloat("_SmoothEdges", msaa ? 1 : 0); m.SetFloat("_AlphaToMask", msaa ? 1 : 0);
+                if (msaa) m.EnableKeyword("_SMOOTH_EDGES"); else m.DisableKeyword("_SMOOTH_EDGES");
+            });
             Save("Leaf", "Universal Render Pipeline/Lit", m =>
             {
                 // Leaf and flower cards: cut out of their texture and seen from both sides.
