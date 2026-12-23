@@ -22,6 +22,10 @@ import carlib as C
 from carlib import box, cyl, hull, slab, mesh_obj, join, set_active, MATS, mat, hex3
 
 
+# LITE=1 builds the same car with a coarser mesh, for traffic and parked cars
+LITE = bool(os.environ.get("LITE"))
+
+
 # ---------------------------------------------------------------- curves
 def curve(pts):
     """Monotone cubic through points: smooth, never overshoots."""
@@ -155,8 +159,9 @@ def build_body(c):
     r = s.get("nose_r", .09), s.get("tail_r", .07)
     xs = []
     L = c.fx - c.rx
-    for i in range(1, 64):
-        xs.append(c.rx + L * i / 64)
+    nx = 24 if LITE else 64
+    for i in range(1, nx):
+        xs.append(c.rx + L * i / nx)
     rings = []
     def ring(x, shrink=0, at=None):
         h = c.half(x)
@@ -182,9 +187,9 @@ def build_body(c):
     def cap(rg, sg):
         W = max(abs(p[1]) for p in rg); x0 = max(p[0] * sg for p in rg) * sg
         zc = (min(p[2] for p in rg) + max(p[2] for p in rg)) / 2
-        nb = s.get("nose_bow", .16) if sg > 0 else s.get("tail_bow", .08)
+        nb = max(abs(p[0] - x0) for p in rg)       # the bow this last ring really has, so the cap meets it without a fold
         out = []
-        for q in (.90, .72, .5, .25, 0):
+        for q in ((.90, .72, .5, .25, 0) if LITE else (.96, .91, .85, .78, .70, .60, .48, .34, .18, 0)):
             out.append([(x0 - sg * nb * (abs(y) * q / W) ** 2.5, y * q, zc + (z - zc) * q) for _, y, z in rg])
         return out
     rings = list(reversed(cap(rings[0], -1))) + rings + cap(rings[-1], 1)
@@ -258,7 +263,7 @@ def build_cabin(c):
         return b + (hr - b) * u ** 1.12
     def rings(inset):
         out = []
-        N = 44
+        N = 15 if LITE else 44
         xa, xb = x0, x3
         if inset:       # the inner shells stop short of the ends and hang lower, so no faces touch
             while zr(xa) - inset - belt(xa) < .035 and xa > xb: xa -= .004
@@ -452,6 +457,7 @@ def project(c, name, bm, plane, side, m, lift, depth):
 
 def patch(c, plane, poly, m, mirror=True, lift=.004, depth=.02, grid=.05, name="Patch"):
     out = []
+    if LITE: grid *= 2
     for side in ((1, -1) if mirror else (1,)):
         bm = bmesh.new()
         pts = poly if (side == 1 or plane == 'S') else ([(-a, b) for a, b in poly] if plane in 'FR' else [(a, -b) for a, b in poly])
@@ -471,6 +477,7 @@ def patch(c, plane, poly, m, mirror=True, lift=.004, depth=.02, grid=.05, name="
 
 def ribbon(c, plane, path, w, m="Trim", mirror=True, lift=.003, depth=.012, step=.05, name="Ribbon", closed=False):
     """A strip of width w along a 2D path."""
+    if LITE: step *= 2
     P = [Vector((a, b)) for a, b in path]
     Q = [P[0]]
     for a, b in zip(P, P[1:]):
@@ -505,15 +512,21 @@ def circle(y, z, r, n=20):
 
 
 def lamp(c, plane, y, z, r, m="HeadLens", ring="Chrome", out=.012, deep=.05, mirror=True, inner=None):
-    """A round lamp set square to the front or rear."""
+    """A round lamp that lies in the slope of the bodywork, so no edge of it sinks in."""
     d = 1 if plane == 'F' else -1
     for side in ((1, -1) if mirror else (1,)):
         h, _ = c.surf.hit(plane, side * y, z)
         if h is None: continue
-        x = h[0].x + d * out
-        if ring: cyl(f"LampRing_{side}", r * 1.17, deep, (x - d * (deep / 2 + .004), side * y, z), ring, axis='X', verts=28)
-        cyl(f"Lamp_{side}", r, deep, (x - d * deep / 2, side * y, z), m, axis='X', verts=28)
-        if inner: cyl(f"LampIn_{side}", r * .42, deep, (x - d * (deep / 2 - .003), side * y, z), inner, axis='X', verts=16)
+        ax = (h[1].normalized() * .8 + Vector((d, 0, 0)) * .2).normalized()
+        def disc(name, rad, back, front, mt, n):
+            bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=rad, radius2=rad, depth=front - back)
+            o = mesh_obj(name, bm, [mt]); smooth_sharp(o, 40)
+            o.matrix_world = Matrix.Translation(h[0] + ax * (front + back) / 2) @ ax.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        f = out + .010
+        n = 18 if LITE else 28
+        if ring: disc(f"LampRing_{side}", r * 1.17, -deep * .6, f - .004, ring, n)
+        disc(f"Lamp_{side}", r, -deep * .6, f, m, n)
+        if inner: disc(f"LampIn_{side}", r * .42, 0, f + .003, inner, 16)
 
 
 def mesh_fill(c, plane, poly, m="Carbon", dz=.03, dy=None, mirror=True, lift=.010):
@@ -719,7 +732,7 @@ def seams(c):
         for i in range(25):
             a = math.radians(-14 + 208 * i / 24)
             z = zc + math.sin(a) * (ar + lw / 2)
-            if z > c.bot(wx) + .02: path.append((wx + math.cos(a) * (ar + lw / 2), z))
+            if z > c.bot(wx) + .02: path.append((wx + math.cos(a) * (ar + lw / 2 - .006), z))
         ribbon(c, 'S', path, lw, s.get("lip_m", "Paint"), lift=s.get("lip_out", .007), depth=.03, step=.2, name="ArchLip")
     # dark floor of the cabin, seen through the glass
     F = []
@@ -728,7 +741,7 @@ def seams(c):
         F.append((x, k["hb"] - .07))
     F += [(x, -y) for x, y in reversed(F)]
     keep = c.surf; c.surf = c.body_surf
-    patch(c, 'T', F, "Interior", mirror=False, lift=.004, name="CabinFloor", grid=.12)
+    if not s.get("tub"): patch(c, 'T', F, "Interior", mirror=False, lift=.004, name="CabinFloor", grid=.12)
     c.surf = keep
     for i, yy in enumerate((.22, -.30)):
         h = c.surf.hit('T', k["x0"] - .05, yy)[0]
@@ -842,7 +855,7 @@ def tire(WR, rr, width, letters=None):
     """Tire with a rounded shoulder and an open middle where the rim sits."""
     prof = [(rr * .985, width / 2 - .012), (rr + (WR - rr) * .25, width / 2 + .003), (rr + (WR - rr) * .62, width / 2 + .004), (WR - .016, width / 2 - .012), (WR, width / 2 - .036)]
     prof = prof + [(r, -z) for r, z in reversed(prof)]
-    n = 36
+    n = 18 if LITE else 36
     bm = bmesh.new()
     R = [[bm.verts.new((math.cos(2 * math.pi * i / n) * r, math.sin(2 * math.pi * i / n) * r, z)) for r, z in prof] for i in range(n)]
     for i in range(n):
@@ -862,11 +875,13 @@ def wheel(c, name, wx, side):
     front = wx > 0
     r = w["r"]; width = w.get("width", .25) if front else w.get("width2", w.get("width", .25))
     rr = r * w.get("rim_size", .74)
-    parts = [tire(r, rr, width, w.get("letters"))] + rim_parts(w.get("rim", "split5"), rr, width, detail=36)
+    parts = [tire(r, rr, width, w.get("letters"))] + rim_parts(w.get("rim", "split5"), rr, width, detail=16 if LITE else 36)
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=rr * .74, radius2=rr * .74, depth=.02)
     bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, width / 2 - .075)); parts.append(mesh_obj("disc", bm, ["Disc"]))
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(rr * .28, rr * .55, .04), verts=bm.verts)
     bmesh.ops.translate(bm, verts=bm.verts, vec=(-rr * .62 if front else rr * .62, 0, width / 2 - .068)); parts.append(mesh_obj("cal", bm, ["Caliper"]))
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=rr * .70, radius2=rr * .99, depth=.05)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, -width / 2 + .055)); parts.append(mesh_obj("inner", bm, ["Trim"]))
     o = join(name, parts); o.name = name
     o.rotation_euler = (-side * math.pi / 2, 0, 0)
     y = c.width(wx) - c.s.get("tuck_w", .025) - width / 2 - w.get("in", .0)
@@ -890,6 +905,7 @@ def build(spec, out_blend):
     mat("Badge", (.9, .9, .92), metal=1, rough=.1)
     c = Car(spec); s = spec; k = s["cab"]
     body, whole = build_body(c)
+    c.body = body
     c.body_surf = Surface([whole])
     def top_at(x, y):
         h = c.body_surf.hit('T', x, y)[0]
@@ -909,6 +925,7 @@ def build(spec, out_blend):
     cs["cabin"] = [(k["x0"] - .02, k["hb"], c.top(k["x0"]), k["hb"], c.top(k["x0"])), (k["x3"] + .12, k["hb"], c.top(k["x3"]), k["hb"], c.top(k["x3"]))]
     cs["interior_x"] = s.get("interior_x", (k["x0"] - .12, k["x3"] + .1))
     C.interior(cs)
+    if s.get("cockpit") and not LITE: cockpit(c, cs)
     for o in C.scene.objects:      # the dash has to stay under the curved windshield
         if o.name.startswith("Dash"):
             for v in o.data.vertices:
@@ -943,7 +960,8 @@ def build(spec, out_blend):
                 bpy.context.view_layer.update(); M = o.matrix_world; I = M.inverted()
                 for v in o.data.vertices:
                     q = M @ v.co
-                    if q.z > c.top(q.x) + .13: q.z = c.top(q.x) + .13; v.co = I @ q
+                    lid = c.top(q.x) + (.24 if s.get("tub") else .13)
+                    if q.z > lid: q.z = lid; v.co = I @ q
     for name, wx, side in (("Wheel_FL", c.wx[0], 1), ("Wheel_FR", c.wx[0], -1), ("Wheel_RL", c.wx[1], 1), ("Wheel_RR", c.wx[1], -1)):
         wheel(c, name, wx, side)
     kit = C.kit_parts(cs)
@@ -1142,3 +1160,306 @@ def rally_lamps(c, z):
     x = c.fx + .03
     for y in (.17, .42):
         lamp(c, 'F', y, z - .04, .085, "HeadLens", "Trim", .12, .10)
+
+
+# ---------------------------------------------------------------- everyday-car pieces (Row Motors)
+def cockpit(c, cs):
+    """Headrests, side bolsters, a centre screen, steering spokes, a shifter and door cards."""
+    x0 = cs["interior_x"][0]
+    zf = cs["body"][0][2] + .2
+    belt = C.interp(cs["body"], x0 - .2, 4)
+    dy = -.38 if c.s.get("rhd") else .38
+    box("DashScreen", (.012, .26, .12), (x0 - .385, 0, belt - .02), "Trim", bevel=.004)
+    box("GaugeScreen", (.006, .235, .10), (x0 - .394, 0, belt - .02), "Gauge")
+    for y in (.58, .20, -.20, -.58): cyl("DashVent", .032, .012, (x0 - .366, y, belt - .035), "Chrome", axis='X', verts=16)
+    for a in (90, 210, 330):
+        r = math.radians(a)
+        box("SteerSpoke", (.012, .035, .15), (x0 - .615 - math.sin(r) * .035, dy + math.cos(r) * .085, belt - .04 + math.sin(r) * .075), "Trim", rot=(math.radians(90 - a), 0, 0))
+    cyl("ConsoleShift", .012, .12, (x0 - .62, 0, zf + .35), "Chrome", axis='Z', verts=10)
+    box("ConsoleKnob", (.045, .045, .05), (x0 - .62, 0, zf + .42), "Seat", bevel=.014)
+    for y in (.045, -.045): cyl("ConsoleCup", .036, .01, (x0 - .82, y, zf + .302), "Trim", axis='Z', verts=16)
+    for o in [o for o in C.scene.objects if o.name.startswith("SeatBase")]:
+        bpy.context.view_layer.update()
+        P = [o.matrix_world @ v.co for v in o.data.vertices]
+        xa, xb = min(p.x for p in P), max(p.x for p in P); yc = sum(p.y for p in P) / len(P)
+        box("SeatHead", (.08, .24, .15), (xa - .235, yc, zf + .84), "Seat", rot=(0, math.radians(-10), 0), bevel=.03)
+        for d in (-.235, .235):
+            hull("SeatBolster", [(x, yc + d + e, z) for x, z in ((xa + .04, zf + .12), (xb - .04, zf + .12), (xb - .10, zf + .245), (xa + .02, zf + .255)) for e in (-.035, .035)], "Seat")
+            hull("SeatWing", [(xa + .04, yc + d + e, zf + .20) for e in (-.03, .03)] + [(xa - .13, yc + d * .85 + e, zf + .70) for e in (-.03, .03)] + [(xa - .06, yc + d + e, zf + .20) for e in (-.03, .03)] + [(xa - .20, yc + d * .85 + e, zf + .70) for e in (-.03, .03)], "Seat")
+
+
+def tube(name, P, r, m, n=8):
+    """A round bar through 3D points."""
+    P = [Vector(p) for p in P]; R = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        u = t.cross(Vector((0, 0, 1)) if abs(t.z) < .9 else Vector((1, 0, 0))).normalized(); v = t.cross(u)
+        R.append([p + (u * math.cos(2 * math.pi * k / n) + v * math.sin(2 * math.pi * k / n)) * r for k in range(n)])
+    o = loft(name, R, [m]); smooth_sharp(o, 50)
+    return o
+
+
+def roof_rails(c, xa, xb, y, m="Trim", bars=(), lift=.055):
+    for side in (1, -1):
+        P = [(xa - (xa - xb) * i / 10, side * y) for i in range(11)]
+        Z = [c.surf.hit('T', x, yy)[0] for x, yy in P]
+        tube("RoofRail", [(x, yy, (h[0].z if h else c.zr(x)) + (lift if 0 < i < 10 else .0)) for i, ((x, yy), h) in enumerate(zip(P, Z))], .014, m)
+        for i in (3, 7):
+            x = P[i][0]; box("RailFoot", (.09, .03, lift), (x, side * y, Z[i][0].z + lift / 2 - .004), m, bevel=.006)
+    for x in bars:
+        h = c.surf.hit('T', x, y)[0]
+        box("CrossBar", (.055, y * 2 + .10, .022), (x, 0, h[0].z + lift + .024), m, bevel=.008)
+
+
+def cladding(c, z, m="Trim", arch=.05):
+    """Dark plastic along the sills and round the wheel openings."""
+    ar = c.s["wheels"].get("arch", c.WR + .055)
+    for a, b in ((c.rx + .05, c.wx[1] - ar - .01), (c.wx[1] + ar + .01, c.wx[0] - ar - .01), (c.wx[0] + ar + .01, c.fx - .05)):
+        zb = max(c.bot(a), c.bot(b), c.bot((a + b) / 2)) + .04
+        if b - a > .12: patch(c, 'S', [(a, zb), (b, zb), (b, z), (a, z)], m, True, .010, .02, .08, "Cladding")
+    for wx in c.wx:
+        P = [(wx + math.cos(math.radians(a)) * (ar + arch / 2), c.WR + .01 + math.sin(math.radians(a)) * (ar + arch / 2)) for a in np.linspace(-8, 188, 25)]
+        ribbon(c, 'S', [p for p in P if p[1] > c.bot(wx) + .05], arch, m, True, .016, .035, .2, "CladArch")
+
+
+def steps(c, x0, x1, z, m="Trim", out=.07):
+    for side in (1, -1):
+        y = c.width((x0 + x1) / 2) - .03
+        box("Step", (x0 - x1, .15, .035), ((x0 + x1) / 2, side * (y + out - .04), z), m, bevel=.012)
+        for i in range(5): box("StepGrip", ((x0 - x1) * .16, .085, .004), (x1 + (x0 - x1) * (i + .5) / 5, side * (y + out - .035), z + .019), "Rim")
+
+
+def truck_bed(c, x0, x1, w, floor, wall=.05):
+    """Hollow out the body behind the cab: a real open bed with a liner, ribs and rails."""
+    k = slab("bedcut", x1, x0, -w, w, floor, 3, "Trim")
+    boolean(c.body, k, 'DIFFERENCE'); bpy.data.objects.remove(k)
+    n = 9
+    for i in range(n):
+        y = -w + .08 + (2 * w - .16) * i / (n - 1)
+        box("BedRib", (x0 - x1 - .06, .05, .016), ((x0 + x1) / 2, y, floor + .008), "Trim", bevel=.004)
+    for side in (1, -1):
+        wx = c.wx[1]
+        a = c.WR + .12
+        hull("BedTub", [(wx + dx * a, side * (w - e), z) for dx in (-1, 1) for e in (0, .20) for z in (floor,)] + [(wx + dx * a * .72, side * (w - e), max(floor + .10, c.WR * 2 + .10)) for dx in (-1, 1) for e in (0, .19)], "Trim")
+        P = [(x0 - (x0 - x1) * i / 6, side * (w + wall * .55)) for i in range(7)]
+        ribbon(c, 'T', [(x, w + wall * .55) for x, _ in P], .075, "Trim", True, .008, .02, .15, "BedCap") if side == 1 else None
+    ribbon(c, 'T', [(x1 - .035, w), (x1 - .035, -w)], .06, "Trim", False, .008, .02, .12, "GateCap")
+
+
+def tailgate(c, z0, z1, w, handle=True, m="HeadBezel"):
+    ribbon(c, 'R', [(w, z1), (w, z0 + .03), (w - .03, z0), (-w + .03, z0), (-w, z0 + .03), (-w, z1)], .009, m, False, .002, .01, .05, "GateSeam")
+    if handle:
+        patch(c, 'R', rrect(-.13, .13, z1 - .10, z1 - .045, .02), "Trim", False, .010, .02, .06, "GateHandle")
+
+
+def bull_bar(c, z0, z1, w, out=.10, m="Trim", lights=True):
+    x = c.fx + out
+    for y in (w * .55, -w * .55): tube("BullPost", [(c.fx - .10, y, z0), (x, y, z0 + .02), (x + .01, y, z1 - .05), (x - .04, y * .92, z1)], .028, m, 10)
+    tube("BullTop", [(x - .04, w * .55 * .92, z1), (x - .03, 0, z1 + .01), (x - .04, -w * .55 * .92, z1)], .028, m, 10)
+    tube("BullMid", [(c.fx - .22, w, z0 + .06), (x - .01, w * .72, z0 + .09), (x, 0, z0 + .09), (x - .01, -w * .72, z0 + .09), (c.fx - .22, -w, z0 + .06)], .030, m, 10)
+    if lights:
+        for y in (w * .26, -w * .26):
+            cyl("BullLamp", .085, .07, (x + .01, y, z1 - .13), "Trim", axis='X', verts=24)
+            cyl("BullLens", .072, .072, (x + .014, y, z1 - .13), "HeadLens", axis='X', verts=24)
+
+
+def light_bar(c, x, w, z=None):
+    """A row of LED lamps on the roof edge."""
+    h = c.surf.hit('T', x, 0)[0]; z = z if z is not None else h[0].z + .065
+    box("RoofBar", (.075, w * 2, .075), (x, 0, z), "Trim", bevel=.014)
+    n = 10
+    for i in range(n): box("RoofLed", (.012, w * 2 / n * .8, .048), (x + .036, -w + w * 2 * (i + .5) / n, z), "HeadLens", bevel=.004)
+    for y in (w * .8, -w * .8): box("RoofBarFoot", (.05, .03, .07), (x - .01, y, z - .055), "Trim")
+
+
+def snorkel(c, x, y):
+    zt = c.s["cab"]["z"] + .04
+    h = c.surf.hit('S', x, c.sh(x) - .06, 1 if y > 0 else -1)[0]
+    s = 1 if y > 0 else -1; yo = h[0].y + s * .035
+    xr = c.s["cab"]["x1"] + .06; yr = s * (c.s["cab"]["hr"] + .055)
+    tube("Snorkel", [(x + .16, yo - s * .03, h[0].z), (x, yo, h[0].z + .03), (c.s["cab"]["x0"] - .08, s * (c.s["cab"]["hb"] + .07), c.top(x) + .10), (xr, yr, zt - .08), (xr + .01, yr, zt + .06)], .036, "Trim", 12)
+    box("SnorkelHead", (.12, .10, .12), (xr + .035, yr, zt + .09), "Trim", bevel=.02)
+
+
+def tow_hooks(c, y, z, m="Caliper"):
+    for side in (1, -1): tube("TowHook", [(c.fx - .06, side * (y - .035), z), (c.fx + .045, side * (y - .03), z), (c.fx + .06, side * y, z), (c.fx + .045, side * (y + .03), z), (c.fx - .06, side * (y + .035), z)], .014, m)
+
+
+def antenna(c, x):
+    h = c.surf.hit('T', x, 0)[0]
+    hull("Fin", [(x + .09, .004, h[0].z), (x + .09, -.004, h[0].z), (x - .07, .024, h[0].z), (x - .07, -.024, h[0].z), (x - .065, .004, h[0].z + .062), (x - .065, -.004, h[0].z + .062)], "Paint")
+
+
+def rear_wiper(c, z, y=.0, L=.34):
+    ribbon(c, 'R', [(y, z), (y + L * .5, z + .05), (y + L, z + .07)], .014, "Trim", False, .014, .012, .06, "RearWiper")
+
+
+def roof_spoiler(c, x, w, chord=.24, m="Paint"):
+    """The lip over a hatchback's rear glass."""
+    R = []
+    for i in range(13):
+        y = -w + 2 * w * i / 12
+        h = c.surf.hit('T', x + .05, y)[0]; z = h[0].z if h else c.zr(x)
+        d = .05 * (y / w) ** 2
+        R.append([(x + .06 - d, y, z - .012), (x - chord * .5 - d * .4, y, z + .012), (x - chord + d, y, z - .012), (x - chord + d, y, z - .034), (x - .02 - d, y, z - .05)])
+    smooth_sharp(loft("RoofSpoiler", R, [m]), 40)
+    zz = c.surf.hit('T', x + .05, 0)[0][0].z
+    box("TailLensTop", (.012, .26, .014), (x - chord - .002, 0, zz - .024), "TailLens")
+
+
+def side_line(c, z0, z1, xa, xb, m="HeadBezel", w=.010):
+    """A crease or trim line along the flank, broken at the wheel openings."""
+    ar = c.s["wheels"].get("arch", c.WR + .055) + .012
+    run = []; runs = []
+    for i in range(61):
+        t = i / 60; x = xa + (xb - xa) * t; z = z0 + (z1 - z0) * t + .01 * math.sin(math.pi * t)
+        if any((x - wx) ** 2 + (z - c.WR - .01) ** 2 < (ar + w / 2) ** 2 for wx in c.wx):
+            if len(run) > 1: runs.append(run)
+            run = []
+        else: run.append((x, z))
+    if len(run) > 1: runs.append(run)
+    for q in runs: ribbon(c, 'S', q[::3] + ([q[-1]] if (len(q) - 1) % 3 else []), w, m, True, .003 + min(.006, w * .1), .012, .08, "SideLine")
+
+
+def window_trim(c, m="Chrome"):
+    """Bright strip along the bottom of the side windows."""
+    k = c.s["cab"]; w = k["win"]; xa = k["x0"] - w.get("a", .13) - k.get("bow", .14) * .8; xb = w["end"][1]
+    ribbon(c, 'S', [(xa - (xa - xb) * i / 8, c.top(xa - (xa - xb) * i / 8) + w.get("lift", .015) - .008) for i in range(9)], .013, m, True, .004, .01, .1, "WinTrim")
+
+
+def plate(c, front, z, hw=.17, hh=.075):
+    pl = 'F' if front else 'R'
+    patch(c, pl, rrect(-hw - .012, hw + .012, z - hh - .012, z + hh + .012, .012), "Trim", False, .008, .02, .06, "PlateFrame")
+    patch(c, pl, rrect(-hw, hw, z - hh, z + hh, .008), "Badge", False, .014, .012, .06, "Plate")
+
+
+def spare(c, x, z):
+    """A full-size spare strapped down in the bed."""
+    w = c.s["wheels"]; r = w["r"] * .92; wd = w["width"] * .85
+    o = join("SpareWheel", [tire(r, r * .62, wd)] + rim_parts(w["rim"], r * .62, wd, detail=20 if LITE else 28))
+    o.name = "BedSpare"; o.location = (x - r + .10, 0, z + wd / 2 + .02); smooth_sharp(o, 40)
+    box("SpareStrap", (.05, r * 2.1, .012), (x - r + .10, 0, z + wd + .045), "Caliper")
+
+
+def roll_bar(c, x, w, m="Trim"):
+    z0 = c.top(x) - .30; zt = c.s["cab"]["z"] - .06
+    for dx in (0, -.11):
+        tube("RollBar", [(x + dx, w, z0), (x + dx, w * .97, zt - .16), (x + dx, w * .88, zt - .03), (x + dx, w * .74, zt), (x + dx, -w * .74, zt), (x + dx, -w * .88, zt - .03), (x + dx, -w * .97, zt - .16), (x + dx, -w, z0)], .026, m, 10)
+    for s in (1, -1): tube("RollStay", [(x - .11, s * w * .9, zt - .08), (x - .85, s * w * .98, c.top(x) + .0)], .022, m, 10)
+    for y in (.45, .15, -.15, -.45): cyl("RollLamp", .062, .06, (x + .05, y, zt + .085), "Trim", axis='X', verts=20); cyl("RollLens", .052, .062, (x + .054, y, zt + .085), "HeadLens", axis='X', verts=20)
+
+
+def rear_louvres(c, n):
+    """Slats over the fastback glass."""
+    k = c.s["cab"]
+    for i in range(n):
+        x = k["x2"] - .10 + (k["x3"] - k["x2"] + .16) * i / (n - 1)
+        ribbon(c, 'T', [(x, k["hr"] * .84), (x, -k["hr"] * .84)], .075, "Trim", False, .028, .012, .1, "RearLouvre")
+    for y in (.30,): ribbon(c, 'T', [(k["x2"] - .08, y), (k["x3"] + .08, y)], .025, "Trim", True, .018, .012, .06, "LouvreRail")
+
+
+def pony(c, z, h):
+    """The running horse in the grille, as a flat silhouette."""
+    S = [(-.98, .28), (-.93, .20), (-.80, .24), (-.70, .22), (-.62, .10), (-.60, -.02), (-.78, -.08), (-.98, -.02), (-1.02, -.08), (-.80, -.17), (-.58, -.14), (-.62, -.26), (-.84, -.30), (-.84, -.36), (-.56, -.34), (-.42, -.14), (-.05, -.10), (.25, -.08), (.42, -.18), (.62, -.22), (.86, -.38), (.92, -.32), (.72, -.14), (.62, -.04), (.80, -.06), (1.02, -.16), (1.06, -.09), (.86, .04), (.68, .10), (.62, .20), (.80, .26), (1.05, .20), (1.10, .26), (.84, .36), (.60, .32), (.30, .28), (-.10, .24), (-.32, .30), (-.42, .46), (-.60, .56), (-.66, .66), (-.72, .54), (-.84, .42)]
+    patch(c, 'F', [(y * h, z + q * h) for y, q in S], "Chrome", False, .026, .014, .2, "Pony")
+
+
+def flat(c, plane, at, polys, side=1, name="Badge"):
+    """Small flat pieces (badges) on one plate square to the bodywork. polys: [(outline, material, height)]."""
+    h, _ = c.surf.hit(plane, at[0], at[1], side)
+    if h is None: return
+    n = h[1]
+    right = {'R': Vector((0, -1, 0)), 'F': Vector((0, 1, 0)), 'S': Vector((-side, 0, 0))}[plane]
+    up = n.cross(right).normalized(); right = up.cross(n).normalized()
+    M = Matrix((right, up, n)).transposed().to_4x4(); M.translation = h[0]
+    for P, m, z in polys:
+        bm = bmesh.new()
+        T = [bm.verts.new((a, b, z)) for a, b in P]; K = [bm.verts.new((a, b, -.012)) for a, b in P]
+        bm.faces.new(T); L = len(P)
+        for i in range(L): bm.faces.new((T[i], K[i], K[(i + 1) % L], T[(i + 1) % L]))
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if sum(f.normal.z * f.calc_area() for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        o = mesh_obj(name + "Plate", bm, [m]); o.matrix_world = M
+
+
+def stars(c, plane, z, r):
+    """Oval badge with six stars."""
+    E = lambda k: [(math.cos(2 * math.pi * i / 28) * r * 1.7 * k, math.sin(2 * math.pi * i / 28) * r * .85 * k) for i in range(28)]
+    L = [(E(1.0), "Chrome", .024), (E(.88), "Paint", .028)]
+    for y, q, k in ((-.8, .12, .30), (-.1, .36, .17), (.40, .34, .17), (.85, .05, .17), (.42, -.34, .17), (-.08, -.32, .17)):
+        P = []
+        for i in range(10):
+            a = math.pi / 2 + i * math.pi / 5; q_ = r * k * (1 if i % 2 == 0 else .42)
+            P.append((y * r + math.cos(a) * q_, q * r + math.sin(a) * q_))
+        L.append((P, "Badge", .032))
+    flat(c, plane, (0, z), L)
+
+
+def circle_badge(c, plane, at, r, s):
+    a, z = at if isinstance(at, tuple) else (0, at)
+    k = r
+    Z = [(-.45, .55), (.55, .55), (.55, .30), (-.10, -.30), (.55, -.30), (.55, -.55), (-.55, -.55), (-.55, -.30), (.10, .30), (-.45, .30)]
+    for side in ((1, -1) if plane == 'S' else (1,)):
+        flat(c, plane, (a, z), [(circle(0, 0, r, 28), "Chrome", .010), (circle(0, 0, r * .84, 28), "Trim", .012), ([(y * k, q * k) for y, q in Z], "Chrome", .017)], side)
+
+
+def bumper(c, front, z, h=.18, out=.045, m="Trim", wrap=.42, bulge=.014):
+    """A full bumper that turns the corner and runs back along the side to the wheel opening."""
+    d = 1 if front else -1; end = c.fx if front else c.rx; pl = 'F' if front else 'R'
+    side = []
+    n = 6
+    for i in range(n):
+        x = end - d * (wrap - (wrap - .16) * i / (n - 1))
+        q = c.surf.hit('S', x, z, 1)[0]
+        side.append(Vector((x, q[0].y if q else c.width(x))))
+    W = side[-1].y - .07; face = []
+    for i in range(9):
+        y = W * (1 - i / 8)
+        q = c.surf.hit(pl, y, z)[0]; x = q[0].x if q else end - d * .12
+        face.append(Vector((x, y)))
+    half = side + face
+    P = half + [Vector((p.x, -p.y)) for p in reversed(half[:-1])]
+    for _ in range(3): P = [P[0]] + [(a + b * 2 + e) / 4 for a, b, e in zip(P, P[1:], P[2:])] + [P[-1]]
+    rows = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        nn = Vector((t.y, -t.x))
+        if nn.dot(p - Vector((end - d * .8, 0))) < 0: nn = -nn
+        e = min(1, min(i, len(P) - 1 - i) / 1.5)       # thin where it meets the wheel opening
+        o = out * (.35 + .65 * e)
+        prof = [(-.03, -h / 2), (o * .75, -h / 2), (o, -h * .42), (o + bulge, -h * .1), (o + bulge, h * .2), (o, h * .42), (o * .7, h / 2), (-.03, h / 2)]
+        rows.append([(p.x + nn.x * a, p.y + nn.y * a, z + b) for a, b in prof])
+    b = loft("Bumper", rows, [m]); smooth_sharp(b, 45)
+
+
+def tailpipe(c, y, z, r, m="Chrome"):
+    """One pipe, on one side."""
+    h, _ = c.surf.hit('R', y, max(z, c.bot(c.rx) + .03)); X = h[0].x if h else c.rx
+    cyl("Tip", r, .22, (X + .06, y, z), m, axis='X', verts=22); cyl("TipIn", r * .8, .224, (X + .06, y, z), "Trim", axis='X', verts=22)
+
+
+def cabin_tub(c, xa, xb):
+    """An open car's cockpit, hollowed out of the body with door cards and a padded edge."""
+    w = c.s["cab"]["hb"] - .065; z = c.bot(c.fx) + .24
+    r_ = .14
+    P = [(xa, w - r_), (xa - r_, w), (xb + r_, w), (xb, w - r_), (xb, -w + r_), (xb + r_, -w), (xa - r_, -w), (xa, -w + r_)]
+    bm = bmesh.new()
+    A = [bm.verts.new((x, y, z)) for x, y in P]; T = [bm.verts.new((x, y, 3)) for x, y in P]
+    bm.faces.new(A); bm.faces.new(T)
+    for i in range(8): bm.faces.new((A[i], A[(i + 1) % 8], T[(i + 1) % 8], T[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    k = mesh_obj("tubcut", bm, ["Interior"])
+    boolean(c.body, k, 'DIFFERENCE'); bpy.data.objects.remove(k)
+    e = .006                                                  # a padded roll around the opening
+    R = [(xa - r_, w + e), (xb + r_, w + e), (xb + r_ * .3, w - r_ * .3 + e), (xb - e, w - r_), (xb - e, 0)]
+    R += [(x, -y) for x, y in R[-2::-1]]
+    P = []
+    for (x0, y0), (x1, y1) in zip(R, R[1:]):
+        n = max(1, int(math.dist((x0, y0), (x1, y1)) / .12))
+        P += [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n)]
+    P.append(R[-1])
+    tube("TubEdge", [(x, y, c.body_surf.hit('T', x, y)[0][0].z + .002) for x, y in P], .019, "Seat", 6 if LITE else 10)
+    for side in (1, -1):
+        slab("DoorCard", xb + .28, xa - .16, side * w - .028, side * w + .0, z + .16, c.top((xa + xb) / 2) - .10, "Seat")
+        box("DoorPull", (.30, .05, .04), ((xa + xb) / 2 + .05, side * (w - .045), c.top(0) - .20), "SeatAccent", bevel=.012)
