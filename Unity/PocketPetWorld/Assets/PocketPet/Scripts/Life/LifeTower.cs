@@ -165,6 +165,7 @@ namespace PocketPet
             raidNext = -1;
             ShopIn = null;
             towerIn = -1;
+            Tower.TowerAway();
             You.ResetAll();
             You.Grid = null;
             var stand = Town.HighRises[kind] != null ? Town.HighRises[kind].Stand : Town.HaldenStand;

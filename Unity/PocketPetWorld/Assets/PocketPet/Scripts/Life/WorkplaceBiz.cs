@@ -155,7 +155,7 @@ namespace PocketPet
             if (BizId == "pets") { Glass(V(2.2f, 1.2f, 9), V(0.6f, 0.8f, 2.4f)); Put(new[] { "bench" }, V(3.4f, 0, 4.8f), 90, V(1.6f, 0.5f, 0.5f)); }
             if (BizId == "pets") { Put(new[] { "petBed" }, V(5.4f, 0, 4.2f), 0, V(0.9f, 0.22f, 0.7f), false); Put(new[] { "petBed" }, V(6.6f, 0, 4.1f), 20, V(0.7f, 0.2f, 0.6f), false); Put(new[] { "toyBasket" }, V(7.6f, 0, 4.2f), 0, V(0.5f, 0.45f, 0.5f), false); Put(new[] { "bowls" }, V(8.5f, 0, 4.2f), 0, V(0.6f, 0.14f, 0.3f), false); }
             if (BizId == "pawn") { Put(new[] { "televisionVintage", "televisionModern" }, V(13.5f, 1.0f, 11.4f), 180, V(0.8f, 0.6f, 0.4f), false); for (int i = 0; i < 5; i++) Put(new[] { "guitar" }, V(3.0f + i * 0.75f, 2.12f, 11.98f), 180, V(0.36f, 1.05f, 0.1f), false);
-                for (int i = 0; i < 3; i++) Put(new[] { "goldRecord" }, V(8.0f + i * 0.9f, 2.2f, 11.98f), 180, V(0.7f, 0.85f, 0.05f), false); }
+                for (int i = 0; i < 3; i++) Put(new[] { "goldRecord" }, V(11.6f + i * 0.85f, 2.2f, 11.98f), 180, V(0.7f, 0.85f, 0.05f), false); }
             // The counter and register at the front right.
             for (float x = 12.5f; x <= 15.5f; x += 1.0f) Put(new[] { "kitchenBar" }, V(x, 0, 4.6f), 0, V(1.0f, 1.0f, 0.7f));
             Put(new[] { "paperBags" }, V(15.0f, 1.02f, 4.7f), 0, V(0.7f, 0.26f, 0.22f), false);
@@ -187,7 +187,7 @@ namespace PocketPet
                         Sitter("worker" + k, k % 2 == 0 ? "Suit_Female" : "Casual2_Male", seed + k, V(x, 0, z - 0.75f), 0, k % 3 == 0 ? Gesture.Kind.Call : Gesture.Kind.Type, P(x, 0.85f, z - 0.1f));
                 }
             // A big wall screen: the dispatch map, the app's numbers or the job board.
-            Put(new[] { "videoWall" }, V(7.6f, 1.15f, 11.98f), 180, V(6.0f, 1.9f, 0.08f), false);
+            Put(new[] { "videoWall" }, V(7.6f, 0.9f, 11.98f), 180, V(6.0f, 1.8f, 0.08f), false);
             var board = Group("Planning table", V(10.5f, 0, 9.8f));
             Put(new[] { "table" }, V(10.5f, 0, 9.8f), 0, V(2.2f, 0.78f, 1.1f));
             Put(new[] { "copier" }, V(17.4f, 0, 6.6f), 270, V(1.0f, 1.1f, 0.65f));
@@ -272,15 +272,14 @@ namespace PocketPet
             // The anchor desk under lights, cameras pointed at it.
             Put(new[] { "anchorDesk" }, V(9, 0, 9.6f), 180, V(4.2f, 0.85f, 1.1f));
             Shapes.Box(root, P(9, 0.02f, 10.2f), V(6.4f, 0.04f, 3.2f), Look.Wood("#3A4A66", 2), "Riser");
-            Put(new[] { "videoWall" }, V(9, 0.9f, 11.98f), 180, V(7.0f, 2.3f, 0.08f), false);
-            Town.Sign(P(9, 3.5f, 11.9f), 180, "CHANNEL 9 NEWS", color, 4.0f, 0.5f, root);
+            Put(new[] { "videoWall" }, V(9, 1.0f, 11.98f), 180, V(7.0f, 2.3f, 0.08f), false);
             Sitter("anchor1", "Suit_Female", seed, V(8.1f, 0, 10.2f), 180, Gesture.Kind.Talk);
             Sitter("anchor2", "Suit_Male", seed + 1, V(9.9f, 0, 10.2f), 180, Gesture.Kind.Write, P(9.9f, 0.9f, 9.6f));
             foreach (var x in new[] { 6.5f, 11.5f }) Put(new[] { "tvCamera" }, V(x, 0, 5.6f), 0, V(0.7f, 1.75f, 0.9f), false);
             Stander("cameraop", "Casual_Bald", seed + 3, V(6.5f, 0, 4.7f), 0, Gesture.Kind.Point, P(6.5f, 1.5f, 5.4f));
             var cam = Group("Camera 2", V(11.5f, 0, 5.6f));
             Station(cam, "work", "Studio floor", V(11.5f, 0, 4.6f), 0);
-            for (int i = 0; i < 3; i++) { Put(new[] { "desk" }, V(2.6f, 0, 3.5f + i * 2.2f), 270, V(1.4f, 0.78f, 0.8f)); Sitter("reporter" + i, i % 2 == 0 ? "Casual2_Male" : "Casual3_Female", seed + 5 + i, V(1.8f, 0, 3.5f + i * 2.2f), 90, Gesture.Kind.Type, P(2.6f, 0.85f, 3.5f + i * 2.2f)); }
+            for (int i = 0; i < 3; i++) { Put(new[] { "desk" }, V(2.6f, 0, 3.5f + i * 2.2f), 270, V(1.4f, 0.78f, 0.8f)); Sitter("reporter" + i, i % 2 == 0 ? "Casual2_Male" : "Casual3_Female", seed + 5 + i, V(1.8f, 0, 3.5f + i * 2.2f), 90, Gesture.Kind.Type, P(2.3f, 0.82f, 3.5f + i * 2.2f)); Put(new[] { "chairDesk" }, V(1.8f, 0, 3.5f + i * 2.2f), 90, V(0.6f, 1.0f, 0.6f), false); }
             for (int i = 0; i < 3; i++) Put(new[] { "computerScreen" }, V(2.75f, 0.78f, 3.5f + i * 2.2f), 270, V(0.5f, 0.42f, 0.18f), false);
             Rug(V(14.5f, 0.012f, 3.4f), V(3.2f, 0.01f, 2.4f), "#3F5E54");
             Put(new[] { "tableCoffee" }, V(16.6f, 0, 2.7f), 90, V(0.9f, 0.42f, 0.5f));
@@ -494,7 +493,7 @@ namespace PocketPet
             Put(new[] { "bench" }, V(4, 0, 4.4f), 0, V(2.4f, 0.5f, 0.5f));
             Sitter("kid1", "Casual2_Female", seed + 2, V(3.4f, 0, 4.4f), 0, Gesture.Kind.Text);
             Sitter("kid2", "Casual3_Male", seed + 3, V(4.6f, 0, 4.4f), 0);
-            Catalog.Spawn(root, new[] { "kart-oozi" }, O + V(8, 0, 9.6f), 90, V(1.3f, 0, 2.2f), true, "Kart");
+            for (int i = 0; i < 3; i++) Put(new[] { "goKart" }, V(8 - i * 2.35f, 0, 9.6f + i % 2 * 0.25f), 90, V(1.3f, 0.6f, 1.9f));
             var kart = Group("Kart", V(8, 0, 9.6f));
             Station(kart, "work", "Pit kart", V(8, 0, 8.3f), 0);
             var desk = Group("Ticket counter", V(13, 0, 6));

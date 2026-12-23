@@ -86,6 +86,7 @@ namespace PocketPet
             // The tower below you, wrapped in its own windows.
             below = Facade.Build(root, "Tower below", new List<(Vector3, Vector3)> { (P(14, -50.4f, 9.1f), V(TowerW + 0.4f, 100, PlateD + 0.4f)) }).transform;
             Backdrop();
+            TowerAway();
             Grid = TowerGrid();
         }
 
@@ -182,12 +183,20 @@ namespace PocketPet
         public void TowerLevel(float level)
         {
             if (backdrop == null) return;
+            backdrop.gameObject.SetActive(true);
             float drop = (level - 1) * Facade.Storey;
             backdrop.localPosition = V(0, -drop - 0.12f, 0);   // a hair under the floor so the plaza never shows through it
             // The tower under you: its window rows slide by a storey per floor.
             float frac = drop - Mathf.Floor(drop / Facade.Storey) * Facade.Storey;
             below.localPosition = V(0, -frac, 0);
             below.gameObject.SetActive(level > 1.02f);
+        }
+
+        /// The city outside is only there while you're in a tower; other rooms would see it through their windows.
+        public void TowerAway()
+        {
+            if (backdrop != null) backdrop.gameObject.SetActive(false);
+            if (below != null) below.gameObject.SetActive(false);
         }
 
         /// The ride: hide the floor, show the floor slabs gliding past.

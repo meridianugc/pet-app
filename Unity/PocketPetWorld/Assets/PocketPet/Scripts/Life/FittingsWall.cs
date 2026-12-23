@@ -104,12 +104,12 @@ namespace PocketPet
                     SwitchPlate(p, 2.95f);
                     if (!s.Shop) { Print(p, 3.3f, 1.65f, 0.5f, 0.64f, seed, frame); return; }
                     Extinguisher(p, 1.35f); Clock(p, 3.4f, 2.45f, 0.17f, s.Frame);
-                    Print(p, 4.35f, eye, 0.72f, 0.52f, seed, frame); if (!staff) { Print(p, 5.6f, eye, 0.5f, 0.66f, seed + 1, frame); Print(p, 6.35f, eye, 0.5f, 0.66f, seed + 2, frame); }
+                    Print(p, 4.35f, eye, 0.72f, 0.52f, seed, frame); if (!staff && !s.BareLeft) { Print(p, 5.6f, eye, 0.5f, 0.66f, seed + 1, frame); Print(p, 6.35f, eye, 0.5f, 0.66f, seed + 2, frame); }
                     p.Box(White, 3.4f, 1.45f, -0.03f, 0.11f, 0.085f, 0.025f, true); p.Box(Glow("#9FE0C8"), 3.4f, 1.457f, -0.0435f, 0.055f, 0.03f, 0.002f);
                 });
                 On(3, p =>
                 {
-                    float X(float z) => d - z;
+                    float X(float z) => d - z; if (s.BareRight) return;
                     if (!s.Shop) { Print(p, X(6.2f), 1.65f, 0.6f, 0.46f, seed + 3, frame); return; }
                     Print(p, X(2.5f), eye, 0.95f, 0.66f, seed + 3, frame); Print(p, X(4.3f), eye, 0.62f, 0.8f, seed + 4, frame); if (Mathf.Abs(d - 12) < 0.1f) Print(p, X(6.6f), eye, 0.95f, 0.66f, seed + 5, frame); SwitchPlate(p, X(1.1f));
                 });

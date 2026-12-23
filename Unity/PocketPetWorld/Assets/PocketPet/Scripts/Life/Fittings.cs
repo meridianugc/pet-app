@@ -48,7 +48,7 @@ namespace PocketPet
                 ["handTruck"] = HandTruck, ["fireplace"] = Fireplace, ["trophy"] = Trophy, ["trophyShelf"] = TrophyShelf, ["golfBag"] = GolfBag, ["helmetRack"] = HelmetRack, ["arcade"] = Arcade, ["clawGame"] = ClawGame, ["shoeWall"] = ShoeWall,
                 ["ballReturn"] = BallReturn, ["petBed"] = PetBed, ["toyBasket"] = ToyBasket, ["bowls"] = Bowls, ["easel"] = Easel, ["armyBunk"] = ArmyBunk, ["footlocker"] = Footlocker, ["messTable"] = MessTable, ["barberChair"] = BarberChair, ["simPod"] = SimPod, ["liftDoors"] = LiftDoors, ["serverRack"] = ServerRack, ["turntable"] = Turntable,
                 ["backBar"] = BackBar, ["longBar"] = LongBar, ["djDesk"] = DjDesk, ["speakerStack"] = SpeakerStack, ["chandelier"] = Chandelier, ["highTable"] = HighTable, ["bottleService"] = BottleService, ["drape"] = Drape, ["boxTruss"] = BoxTruss,
-                ["trussPost"] = TrussPost, ["carDisc"] = CarDisc, ["hoseReel"] = HoseReel, ["detailCart"] = DetailCart, ["ammoCans"] = AmmoCans, ["armorStand"] = ArmorStand,
+                ["goKart"] = GoKart, ["hangingPlant"] = HangingPlant, ["trussPost"] = TrussPost, ["carDisc"] = CarDisc, ["hoseReel"] = HoseReel, ["detailCart"] = DetailCart, ["ammoCans"] = AmmoCans, ["armorStand"] = ArmorStand,
             };
 
             static readonly Dictionary<string, GameObject> made = new Dictionary<string, GameObject>();
@@ -79,6 +79,17 @@ namespace PocketPet
 
             // ---------- Making parts ----------
 
+            static Material roomPane;
+            /// The shop glass, a little softer, so the lamps close to it don't burn white spots into it.
+            static Material Pane
+            {
+                get
+                {
+                    if (roomPane != null) return roomPane;
+                    roomPane = new Material(Town.Pane) { name = "Room glass" }; roomPane.SetFloat("_Smoothness", 0.86f); return roomPane;
+                }
+            }
+            static Material Copper => Surf.Get("brushed", "#C8794A") ?? Pt("#C8794A", 0.7f);
             static Material Dark => Pt("#1E2024", 0.5f);
             static Material White => Pt("#EEF0EE", 0.6f);
             static Material Steel => Surf.Get("brushed", "#BFC4C8") ?? Pt("#BFC4C8", 0.8f);

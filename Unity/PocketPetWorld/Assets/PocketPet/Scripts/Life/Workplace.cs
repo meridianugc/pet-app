@@ -99,6 +99,14 @@ namespace PocketPet
         }
 
         /// Models from the car and food packs face +Z, so no flip.
+        /// One of the cars you can drive, parked in here in this color. facing 0 looks at the back wall.
+        void RoadCar(string kit, Vector3 local, float facing, string paint, float width)
+        {
+            var prefab = Catalog.Find(kit); if (prefab == null) { Model(new[] { "sedan", "suv" }, local, facing, V(width, 1.5f, 4.3f), false); return; }
+            var h = new GameObject("Car").transform; h.SetParent(root, false); h.localPosition = O + local; h.localRotation = Quaternion.Euler(0, facing, 0);
+            var m = Object.Instantiate(prefab, h, false); BlenderCar.Dress(m, Shapes.Hex(paint)); Catalog.Fit(h, m.transform, V(width, 0, 20f), true);
+        }
+
         GameObject Model(string[] names, Vector3 local, float facing, Vector3 size, bool block = true)
         {
             var go = Fitted(names, local, facing + 180, size) ?? Loose(names, local, facing, size);
@@ -286,14 +294,14 @@ namespace PocketPet
             var lift = Group("Lift", V(6, 0, 6.2f));
             Put(new[] { "carLift" }, V(6, 0, 6.2f), 0, V(3.5f, 3.9f, 2.2f), false);
             var liftBox = lift.AddComponent<BoxCollider>(); liftBox.center = V(0, 1.4f, 0); liftBox.size = V(3.5f, 2.8f, 4.3f);
-            Model(new[] { "sedan", "suv" }, V(6, 1.1f, 6.2f), 0, V(2.0f, 1.5f, 4.3f), false);
+            RoadCar("bl-wagon", V(6, 1.1f, 6.2f), 0, "#3E5E7A", 1.95f);
             Block(V(6, 0, 6.2f), 0, V(3.4f, 1, 4.4f));
             Model(new[] { "debris-tire" }, V(4.2f, 0, 8.6f), 0, V(0.7f, 0.25f, 0.7f), false); Put(new[] { "drainPan" }, V(6, 0, 4.9f), 0, V(0.6f, 0.13f, 0.6f), false);
             Station(lift, "lift", "Lift 1", V(3.6f, 0, 5.2f), 90);
 
             // Bay 2: a car on the floor with a jack and a tire off.
             var bay = Group("Bay 2", V(12, 0, 6.2f));
-            Model(new[] { "hatchback-sports", "sedan" }, V(12, 0, 6.2f), 0, V(2.0f, 1.4f, 4.1f), false);
+            RoadCar("bl-hatch", V(12, 0, 6.2f), 0, "#B23A2E", 1.95f);
             Block(V(12, 0, 6.2f), 0, V(2.2f, 1, 4.3f));
             Model(new[] { "wheel-default", "debris-tire" }, V(13.7f, 0.33f, 7.6f), 90, V(0.25f, 0.66f, 0.66f), false);
             Put(new[] { "floorJack" }, V(12.2f, 0, 3.6f), 180, V(0.42f, 0.24f, 0.95f), false);

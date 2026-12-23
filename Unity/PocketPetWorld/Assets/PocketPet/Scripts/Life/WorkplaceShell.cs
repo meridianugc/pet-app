@@ -9,13 +9,19 @@ namespace PocketPet
     {
         public RoomSkin Skin { get; private set; }
         Rect inside;   // the part of this place that Skin closes in
+        readonly List<Rect> rooms = new List<Rect>();   // its separate rooms, when it has any
         static readonly List<Workplace> eyeLevel = new List<Workplace>();
 
         /// The room this spot is in, when it's one made to be seen from inside at eye level.
         public static bool RoomAt(Vector3 p, out Rect area, out float ceiling)
         {
             foreach (var w in eyeLevel)
-                if (w != null && w.Skin != null && w.Skin.isActiveAndEnabled && w.inside.Contains(new Vector2(p.x, p.z))) { area = w.inside; ceiling = w.Skin.H; return true; }
+                if (w != null && w.Skin != null && w.Skin.isActiveAndEnabled && w.inside.Contains(new Vector2(p.x, p.z)))
+                {
+                    area = w.inside; ceiling = w.Skin.H;
+                    foreach (var r in w.rooms) if (r.Contains(new Vector2(p.x, p.z))) area = r;
+                    return true;
+                }
             var office = PocketPet.Office.Main;
             if (office != null && office.Skin.isActiveAndEnabled && office.Inside.Contains(new Vector2(p.x, p.z))) { area = office.Inside; ceiling = office.Skin.H; return true; }
             area = default; ceiling = 0; return false;
@@ -91,7 +97,13 @@ namespace PocketPet
             }
             Skin = Town.Fit.Room(root, O, W, D, look, gaps, windows, Mathf.Abs((Id + BizId).Length * 7));
             inside = new Rect(O.x, O.z, W, D); eyeLevel.RemoveAll(w => w == null); eyeLevel.Add(this);
-            if (name != null) Town.Sign(P(W / 2, Skin.H - 0.4f, D - 0.03f), 180, name, signColor, 3.4f, 0.5f, root);
+            if (name != null)
+            {
+                // Over the counter on two rods where the back wall is full of equipment, else on the back wall.
+                float hang = Id != "biz" ? 0 : NextBizRoom == "food" ? 7.0f : NextBizRoom == "taproom" ? 7.4f : 0, y = Skin.H - (hang > 0 ? 0.62f : 0.4f);
+                Town.Sign(P(W / 2, y, hang > 0 ? hang : D - 0.03f), 180, name, signColor, 3.4f, 0.5f, root);
+                if (hang > 0) foreach (var x in new[] { -1.4f, 1.4f }) Shapes.Cylinder(root, P(W / 2 + x, Skin.H - 0.18f, hang), V(0.025f, 0.2f, 0.025f), Shapes.Mat(Shapes.Hex("#26282C"), 0.5f), "Sign rod");
+            }
 
             var door = Group("Exit door", V(0, 0, 2.2f));
             Town.Fit.Door(door.transform, Vector3.zero, 270, look.Shop ? look.Frame : "#6B4A33", look.Shop, look.Shop ? "EXIT" : null, "#1F9D5C");
@@ -99,6 +111,29 @@ namespace PocketPet
             Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#5A4A3C");
             if (staff) StaffCorner();
             WallThings(look, staff);
+        }
+
+        /// The wall between the front of a house and the rooms along its back, with a doorway at each gap,
+        /// and the walls between those rooms. Seen from above they are cut low; inside they reach the ceiling.
+        void HouseWalls(float z, Material m, Material trim, (float x0, float x1)[] solid, float[] between)
+        {
+            float H = Skin.H; const float low = 1.1f, mid = 2.6f, door = 2.12f;
+            for (int i = 0; i < solid.Length; i++)
+            {
+                var (x0, x1) = solid[i];
+                Shapes.Box(root, P((x0 + x1) / 2, low / 2, z), V(x1 - x0, low, 0.12f), m, "Low wall"); UpperWall(P((x0 + x1) / 2, (low + H) / 2, z), V(x1 - x0, H - low, 0.12f), m);
+                Shapes.Box(root, P((x0 + x1) / 2, 0.06f, z), V(x1 - x0, 0.12f, 0.15f), trim, "Baseboard"); UpperWall(P((x0 + x1) / 2, H - 0.05f, z), V(x1 - x0, 0.1f, 0.18f), trim);
+                if (i + 1 == solid.Length) continue;
+                float a = x1, b = solid[i + 1].x0, c = (a + b) / 2;
+                UpperWall(P(c, (door + H) / 2, z), V(b - a, H - door, 0.12f), m); UpperWall(P(c, H - 0.05f, z), V(b - a, 0.1f, 0.18f), trim); UpperWall(P(c, door + 0.02f, z), V(b - a + 0.2f, 0.12f, 0.17f), trim);
+                foreach (var x in new[] { a, b }) UpperWall(P(x, door / 2, z), V(0.1f, door, 0.165f), trim);
+            }
+            foreach (var x in between)
+            {
+                float cz = (z + D) / 2, len = D - z; Shapes.Box(root, P(x, mid / 2, cz), V(0.12f, mid, len), m, "Partition"); UpperWall(P(x, (mid + H) / 2, cz), V(0.12f, H - mid, len), m);
+                Shapes.Box(root, P(x, 0.06f, cz), V(0.15f, 0.12f, len), trim, "Baseboard"); UpperWall(P(x, H - 0.05f, cz), V(0.18f, 0.1f, len), trim);
+            }
+            rooms.Clear(); rooms.Add(new Rect(O.x, O.z, W, z)); float from = 0; foreach (var x in between) { rooms.Add(new Rect(O.x + from, O.z + z, x - from, D - z)); from = x; } rooms.Add(new Rect(O.x + from, O.z + z, W - from, D - z));
         }
 
         /// Closes a room in with real walls and a ceiling, for places that set out their own doors and
@@ -131,6 +166,9 @@ namespace PocketPet
         /// What every wall collects: a clock, framed prints, light switches, a thermostat, a fire extinguisher.
         void WallThings(Town.RoomLook look, bool staff)
         {
+            // Rooms with something of their own on a side wall don't get prints there too.
+            string r = Id == "biz" ? NextBizRoom : null;
+            look.BareRight = r == "office" || r == "studio" || r == "gym" || r == "arena" || r == "track" || r == "spa"; look.BareLeft = r == "arena" || r == "taproom";
             Town.Fit.Wares(root, O, W, D, look, staff, Mathf.Abs((Id + BizId).GetHashCode()) % 50);
         }
 

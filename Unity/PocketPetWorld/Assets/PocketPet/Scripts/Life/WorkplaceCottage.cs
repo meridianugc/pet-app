@@ -26,18 +26,13 @@ namespace PocketPet
             // Low walls in front of the back rooms, partitions between them.
             WallX(7, 0, 18, 5, 8, 13, 15);
             WallZ(7, 7, 12); WallZ(11, 7, 12);
-            foreach (var (x0, x1) in new[] { (0f, 5f), (6f, 8f), (9f, 13f), (14f, 15f), (16f, 18f) })
-                Shapes.Box(root, P((x0 + x1) / 2, 0.55f, 7f), V(x1 - x0, 1.1f, 0.12f), plaster, "Low wall");
-            foreach (var x in new[] { 7f, 11f })
-                Shapes.Box(root, P(x, 1.3f, 9.5f), V(0.12f, 2.6f, 5f), plaster, "Partition");
+            HouseWalls(7, plaster, Look.Paint("#F6F2E8"), new[] { (0f, 5f), (6f, 8f), (9f, 13f), (14f, 15f), (16f, 18f) }, new[] { 7f, 11f });
             // Exposed ceiling beams.
 
             // ----- Living room: fireplace, sofa, reading nook -----
             Rug(V(3.5f, 0.012f, 3.4f), V(4.0f, 0.01f, 3.0f), "#D9C2A8");
             var fire = Holder("Fireplace");
             Put(new[] { "fireplace" }, V(3.5f, 0, 6.62f), 180, V(2.4f, 3.2f, 0.62f), false);
-            var flame = Shapes.Ball(fire.transform, P(3.5f, 0.35f, 6.34f), 0.45f, Shapes.Glow(Shapes.Hex("#FF9A3C")), "Fire glow");
-            flame.transform.localScale = new Vector3(0.7f, 0.4f, 0.2f);
             var fl = new GameObject("Fire light").AddComponent<Light>();
             fl.transform.SetParent(fire.transform, false); fl.transform.position = P(3.5f, 0.7f, 5.6f);
             fl.type = LightType.Point; fl.range = 6; fl.intensity = 1.6f; fl.color = Shapes.Hex("#FFA552");
@@ -193,8 +188,7 @@ namespace PocketPet
             tDesk.Add(new Act { Name = "Call the garden club", Minutes = 30, Main = Need.Social, Gain = 60, Prop = "phone", Line = "My dahlias are blooming!" });
             foreach (var (x, z, s) in new[] { (11.6f, 11.5f, 1.2f), (17.5f, 11.5f, 1.3f), (14f, 11.6f, 0.9f), (17.5f, 7.6f, 0.8f) })
                 Put(new[] { "pottedPlant", "plantSmall1" }, V(x, 0, z), x * 10, V(0.6f * s, 1.2f * s, 0.6f * s));
-            for (int i = 0; i < 5; i++) Shapes.Cylinder(root, P(12.2f + i * 1.2f, 2.45f, 11.6f), V(0.25f, 0.12f, 0.25f), Shapes.Mat(Shapes.Hex("#B5654A"), 0.2f), "Hanging pot");
-            for (int i = 0; i < 5; i++) Shapes.Ball(root, P(12.2f + i * 1.2f, 2.3f, 11.6f), 0.3f, Shapes.Mat(Shapes.Hex("#4E8A4A"), 0.2f), "Trailing pothos");
+            for (int i = 0; i < 4; i++) Put(new[] { "hangingPlant" }, V(12.6f + i * 1.45f, Skin.H - 1.35f, 11.45f), 180 + i * 50, V(0.62f, 1.3f - i % 2 * 0.2f, 0.62f), false);
         }
     }
 }
