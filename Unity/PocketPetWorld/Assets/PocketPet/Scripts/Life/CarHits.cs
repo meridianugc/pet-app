@@ -13,6 +13,7 @@ namespace PocketPet
         Vector3 recoil;            // the little roll back after a crash, fading out
         Vector2 jolt, joltV;       // the body rocking on its springs: x nose down, y roll
         float scrape;
+        public bool Rubbing => touching > 0;
         float touching; Vector3 touchWall;   // still rubbing along something, and which way is out
 
         /// Rubbing along a wall, steering into it does nothing (the wall holds the nose straight);
