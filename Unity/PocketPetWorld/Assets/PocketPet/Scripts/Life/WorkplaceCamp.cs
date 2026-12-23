@@ -57,30 +57,34 @@ namespace PocketPet
             Look.Ground(root, new Rect(O.x + 26, O.z + 17.2f, 18, 1.6f), 0.006f, Look.Concrete(0.3f), "Barracks walk");
 
             // ---------- The fence: posts, wire strands and a barbed coil on top ----------
-            void FenceRun(Vector3 a, Vector3 b, float gapFrom = -1, float gapTo = -1)
+            var fence = new Kit { Chart = true };
+            void FenceRun(Vector3 a, Vector3 b)
             {
-                var d = b - a; float len = d.magnitude; var dir = d / len;
-                for (float s = 0; s <= len + 0.01f; s += 3)
+                var d = b - a; float len = d.magnitude; var dir = d / len; int bays = Mathf.RoundToInt(len / 3); float bay = len / bays; const float top = 1.97f;
+                for (int n = 0; n <= bays; n++)
                 {
-                    if (s > gapFrom && s < gapTo) continue;
-                    var p = a + dir * s;
-                    Shapes.Box(root, O + p + Vector3.up * 1.2f, V(0.08f, 2.4f, 0.08f), darkSteel, "Fence post");
-                    if (s + 3 > len + 0.01f) break;
-                    if (s + 1.5f > gapFrom && s + 1.5f < gapTo) continue;
-                    var mid = O + p + dir * 1.5f;
-                    var rot = Quaternion.LookRotation(dir);
-                    foreach (var h in new[] { 0.35f, 0.9f, 1.45f, 2.0f, 2.35f })
+                    var p = O + a + dir * (n * bay);
+                    fence.Tube(darkSteel, p, p + Vector3.up * 2.4f, 0.035f, 8);
+                    if (n == bays) break;
+                    Vector3 At(float along, float up) => p + dir * along + Vector3.up * up;
+                    foreach (var h in new[] { 0.08f, 2.05f }) fence.Tube(steel, At(0, h), At(bay, h), 0.018f, 6);
+                    // Chain link: two sets of slanting wires.
+                    for (float s = -1.95f; s < bay; s += 0.15f)
                     {
-                        var w = Shapes.Box(root, mid + Vector3.up * h, V(0.02f, 0.02f, 3), steel, "Wire");
-                        w.transform.rotation = rot;
+                        float from = Mathf.Max(0, -s), to = Mathf.Min(top, bay - s); if (to - from < 0.05f) continue;
+                        fence.Tube(steel, At(s + from, 0.08f + from), At(s + to, 0.08f + to), 0.004f, 3);
+                        fence.Tube(steel, At(bay - s - from, 0.08f + from), At(bay - s - to, 0.08f + to), 0.004f, 3);
                     }
-                    for (int i = 0; i < 6; i++)
-                        Shapes.Ball(root, O + p + dir * (0.25f + i * 0.5f) + Vector3.up * 2.55f, 0.32f, darkSteel, "Barbed coil");
+                    // The barbed coil on top.
+                    var side = Vector3.Cross(Vector3.up, dir);
+                    Vector3 Coil(float t) => At(t * bay, 2.52f + 0.17f * Mathf.Sin(t * Mathf.PI * 16)) + side * (0.17f * Mathf.Cos(t * Mathf.PI * 16));
+                    for (int i = 0; i < 80; i++) fence.Tube(steel, Coil(i / 80f), Coil((i + 1) / 80f), 0.006f, 3);
                 }
             }
             FenceRun(V(0, 0, 4.2f), V(0, 0, D));          // left side, gate gap at the front
             FenceRun(V(0, 0, D), V(W, 0, D));             // back
             FenceRun(V(W, 0, D), V(W, 0, 0));             // right side
+            fence.Build(root, "Fence", true, true);
             BlockRect(-1, 33.4f, W + 1, D + 1);
 
             // ---------- Main gate and guard shack (the way out) ----------
@@ -181,9 +185,7 @@ namespace PocketPet
             for (int t = 0; t < 2; t++)
             {
                 float z = 5.6f + t * 2.6f;
-                Shapes.Box(root, P(39.5f, 0.74f, z), V(5.4f, 0.06f, 1.0f), wood, "Mess table");
-                foreach (var dz in new[] { -0.7f, 0.7f }) Shapes.Box(root, P(39.5f, 0.44f, z + dz), V(5.4f, 0.06f, 0.32f), wood, "Bench");
-                foreach (var dx in new[] { -2.4f, 2.4f }) Shapes.Box(root, P(39.5f + dx, 0.36f, z), V(0.1f, 0.72f, 0.8f), darkSteel, "Leg");
+                for (int i = 0; i < 2; i++) Put(new[] { "messTable" }, V(38.1f + i * 2.72f, 0, z), 0, V(2.66f, 0.77f, 1.72f), false);
                 BlockRect(36.6f, z - 0.9f, 42.4f, z + 0.9f);
                 for (int i = 0; i < 4; i++) Shapes.Box(root, P(37.6f + i * 1.3f, 0.79f, z + 0.25f), V(0.42f, 0.03f, 0.3f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Tray");
             }
@@ -200,10 +202,7 @@ namespace PocketPet
             var sim = Group("Simulators", V(28.2f, 0, 14.8f));
             for (int i = 0; i < 3; i++)
             {
-                var px = V(-0.6f + i * 2.0f, 0, 0);
-                Shapes.RoundedBox(sim.transform, px + V(0, 0.9f, 0), V(1.5f, 1.8f, 1.2f), Shapes.Mat(Shapes.Hex("#2B2F36"), 0.7f), "Sim pod", false, 0.25f);
-                Shapes.Box(sim.transform, px + V(0, 1.25f, -0.61f), V(1.1f, 0.55f, 0.02f), Shapes.Glow(Shapes.Hex(i == 0 ? "#7FD06B" : i == 1 ? "#6FB6FF" : "#5FD0E0")), "Sim screen");
-                Shapes.Box(sim.transform, px + V(0, 0.45f, -0.75f), V(0.6f, 0.06f, 0.4f), Shapes.Mat(Shapes.Hex("#3A3F46"), 0.5f), "Seat");
+                Town.Fit.Make(sim.transform, "simPod", V(-0.6f + i * 2.0f, 0, 0), 0, V(1.6f, 1.95f, 1.5f), i);
             }
             BlockRect(26.9f, 14.1f, 33.4f, 15.5f);
             Station(sim, "train", "Simulators", V(28.4f, 0, 13.4f), 0);
@@ -215,13 +214,8 @@ namespace PocketPet
                 float x = 28.6f + i * 2.45f;
                 foreach (var (z, yaw) in new[] { (23.0f, 0f), (29.6f, 180f) })
                 {
-                    Put(new[] { "bedBunk", "bedSingle" }, V(x, 0, z), yaw, V(1.05f, 1.8f, 2.1f));
-                    // Green wool blankets with a white top fold, and a footlocker.
-                    float dz = z < 26 ? 0.05f : -0.05f;
-                    Shapes.Box(root, P(x, 0.56f, z + dz), V(0.95f, 0.06f, 1.7f), Shapes.Mat(Shapes.Hex("#4E5B3A"), 0.1f), "Blanket");
-                    Shapes.Box(root, P(x, 0.6f, z + (z < 26 ? -0.7f : 0.7f)), V(0.96f, 0.05f, 0.3f), white, "Fold");
-                    Shapes.Box(root, P(x, 1.46f, z + dz), V(0.95f, 0.06f, 1.7f), Shapes.Mat(Shapes.Hex("#4E5B3A"), 0.1f), "Blanket top");
-                    Shapes.Box(root, P(x, 0.25f, z + (z < 26 ? 1.45f : -1.45f)), V(0.8f, 0.5f, 0.45f), Shapes.Mat(Shapes.Hex("#3E4A2E"), 0.3f), "Footlocker");
+                    Put(new[] { "armyBunk" }, V(x, 0, z), z < 26 ? 0 : 180, V(1.05f, 1.8f, 2.1f));
+                    Put(new[] { "footlocker" }, V(x, 0, z + (z < 26 ? 1.42f : -1.42f)), yaw, V(0.8f, 0.48f, 0.45f), false);
                 }
             }
             MyBunk = P(28.6f + 2 * 2.45f, 0, 23.0f);
@@ -230,9 +224,7 @@ namespace PocketPet
             Station(bunkT, "bunk", "Your bunk", MyBunk - O + V(0, 0, 1.9f), 180);
             // The barber chair just inside the door, where heads get shaved on day one.
             var chairAt = V(41.4f, 0, 21.0f);
-            Shapes.Cylinder(root, P(chairAt.x, 0.25f, chairAt.z), V(0.5f, 0.25f, 0.5f), steel, "Chair base");
-            Shapes.RoundedBox(root, P(chairAt.x, 0.55f, chairAt.z), V(0.7f, 0.14f, 0.7f), Shapes.Mat(Shapes.Hex("#B23A2E"), 0.5f), "Chair seat", false, 0.06f);
-            Shapes.RoundedBox(root, P(chairAt.x, 1.0f, chairAt.z + 0.36f), V(0.7f, 0.9f, 0.14f), Shapes.Mat(Shapes.Hex("#B23A2E"), 0.5f), "Chair back", false, 0.06f);
+            Put(new[] { "barberChair" }, chairAt, 180, V(0.7f, 1.4f, 0.8f), false);
             Shapes.Box(root, P(chairAt.x, 1.6f, chairAt.z + 1.3f), V(1.2f, 0.9f, 0.04f), Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f), "Mirror");
             Block(chairAt, 0, V(0.8f, 1, 0.8f));
             BarberSeat = P(chairAt.x, 0.62f, chairAt.z);
@@ -378,22 +370,27 @@ namespace PocketPet
             entryAt = P(2.2f, 0, 2.2f);
         }
 
-        /// A cut-away building: slab, floor, low front wall with a door gap, full side and back
-        /// walls, a sign along the back and a roof edge (no roof, so the camera sees in).
+        /// A camp building: painted walls with windows, a door in the front, roof trusses and lamps.
+        /// The roof and the nearest walls step aside when you look from above or outside.
+        static readonly Town.Decor CampDecor = new Town.Decor { Wood = "#8A6A45", Front = "#4E5B3A", Accent = "#C9A227", Top = "#C9CBC4", Seat = "#4E5B3A", Leg = "#33383C", Steel = true };
+
         void Building(Vector3 corner, float w, float d, Material wall, Material trim, string sign, out Rect inside)
         {
             Look.Ground(root, new Rect(O.x + corner.x, O.z + corner.z, w, d), 0.03f, Look.Tile("#C9C3B0", "#B5AE98", 0.9f), sign + " floor");
             var c = O + corner;
-            Shapes.Box(root, c + V(w / 2, 1.5f, d), V(w + 0.2f, 3.0f, 0.2f), wall, "Back wall");
-            Shapes.Box(root, c + V(0, 1.5f, d / 2), V(0.2f, 3.0f, d), wall, "Side wall");
-            Shapes.Box(root, c + V(w, 1.5f, d / 2), V(0.2f, 3.0f, d), wall, "Side wall");
             float door = w / 2;
-            Shapes.Box(root, c + V((door - 0.8f) / 2, 0.45f, 0), V(door - 0.8f, 0.9f, 0.2f), wall, "Front wall");
-            Shapes.Box(root, c + V(door + 0.8f + (w - door - 0.8f) / 2, 0.45f, 0), V(w - door - 0.8f, 0.9f, 0.2f), wall, "Front wall");
-            Shapes.Box(root, c + V(w / 2, 3.05f, d), V(w + 0.4f, 0.14f, 0.4f), trim, "Roof edge");
-            Shapes.Box(root, c + V(0, 3.05f, d / 2), V(0.4f, 0.14f, d), trim, "Roof edge");
-            Shapes.Box(root, c + V(w, 3.05f, d / 2), V(0.4f, 0.14f, d), trim, "Roof edge");
-            Town.Sign(c + V(w / 2, 2.4f, d - 0.12f), 180, sign, "#3E4A2E", Mathf.Min(w - 1, 5.6f), 0.55f, root);
+            Town.Fit.Look = CampDecor;
+            var look = new Town.RoomLook
+            {
+                Floor = sign == "MESS HALL" ? "tile" : sign.StartsWith("BARRACKS") ? "planks" : "terrazzo", FloorHex = sign == "MESS HALL" ? "#B9B7A4" : sign.StartsWith("BARRACKS") ? "#8E7250" : "#A9AB9C",
+                Wall = "plaster", WallHex = "#E6DFCC", Dado = "paint", DadoHex = "#5C6B47", DadoH = 1.15f, Trim = "#3E4A2E", Frame = "#3E4A2E", Ceil = "truss", CeilHex = "#C9CBBE", H = 3.2f, Lamp = "panel", Glow = "#FFF6E2", Power = 0, View = null, Decor = CampDecor,
+            };
+            var gaps = new List<Town.Gap> { new Town.Gap { Side = 1, At = door, W = 1.6f, Y1 = 2.4f } };
+            void Window(int side, float at) => gaps.Add(new Town.Gap { Side = side, At = at, W = 1.3f, Y0 = 1.25f, Y1 = 2.45f, Window = true });
+            foreach (var x in new[] { w * 0.2f, w * 0.8f }) Window(1, x);
+            for (float z = 1.5f; z < d - 1; z += 2.4f) { Window(2, z); Window(3, z); }
+            var skin = Town.Fit.Room(root, c, w, d, look, gaps, Shapes.Glow(Shapes.Hex("#CFE6F2")), Mathf.RoundToInt(corner.x + corner.z));
+            Town.Sign(c + V(w / 2, 2.75f, d - 0.05f), 180, sign, "#3E4A2E", Mathf.Min(w - 1, 5.6f), 0.5f, root);
             // Walls on the walking grid, with the door gap in the front.
             int x0 = Mathf.RoundToInt(corner.x), x1 = Mathf.RoundToInt(corner.x + w), z0 = Mathf.RoundToInt(corner.z), z1 = Mathf.RoundToInt(corner.z + d);
             int gap = Mathf.RoundToInt(corner.x + door);
