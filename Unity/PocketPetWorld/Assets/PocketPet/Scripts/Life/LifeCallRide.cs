@@ -105,18 +105,23 @@ namespace PocketPet
         // ---------- The bikes ----------
 
         /// Where a bike shows up: right where you stand, or at the curb out front if you're at home. The heading
-        /// is yours, turned only if something is in the way.
+        /// is yours, turned only if something is in the way or the camera would have a wall at its back.
         (Vector3 at, float yaw, bool here) BikeSpot(float half)
         {
             if (AtHome) return (new Vector3(7.4f, 0, -9), 90, false);
             var me = Flat(You.transform.position); float yaw = You.transform.eulerAngles.y;
-            foreach (var turn in new[] { 0f, 30, -30, 60, -60, 90, -90, 180 })
-            {
-                var f = Quaternion.Euler(0, yaw + turn, 0) * Vector3.forward;
-                if (Town.Walkable(me + f * half) && Town.Walkable(me - f * half)) return (me, yaw + turn, true);
-            }
+            foreach (bool roomy in new[] { true, false })
+                foreach (var turn in new[] { 0f, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 })
+                {
+                    var f = Quaternion.Euler(0, yaw + turn, 0) * Vector3.forward;
+                    if (!Town.Walkable(me + f * half) || !Town.Walkable(me - f * half)) continue;
+                    if (roomy && !(Open(me + f * 2.5f) && Open(me - f * 2.5f) && Open(me - f * 4.5f))) continue;
+                    return (me, yaw + turn, true);
+                }
             return (me, yaw, true);
         }
+
+        bool Open(Vector3 p) => Town.Walkable(p) && !Town.RoomAt(p, out _, out _);
 
         void CallBike()
         {

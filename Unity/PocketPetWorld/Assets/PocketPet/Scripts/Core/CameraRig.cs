@@ -391,7 +391,7 @@ namespace PocketPet
         Vector3 shoulderPivotLast;
 
         float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, headingLast, jolt, joltV;
-        Vector3 carLast, push;
+        Vector3 carLast, push, pushV;
 
         /// How far behind an eased value trails its target after the target moved by 'moved' in dt. Exact for
         /// any frame time, so uneven frames don't make it wobble.
@@ -421,7 +421,7 @@ namespace PocketPet
             float sp = Mathf.Abs(ChaseSpeed);
             var car = Walker.position;
             if ((car - carLast).sqrMagnitude > 25 * 25) snap = true;       // the car was moved somewhere else
-            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = Vector3.zero; jolt = joltV = 0; }
+            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = pushV = Vector3.zero; jolt = joltV = 0; }
             // The camera hangs off the car itself, a set distance back, and only the turn, the height and the
             // distance ease. (Easing its place in the world made the car shimmer whenever frames came unevenly.)
             yawLag = Mathf.Clamp(Trail(yawLag, Mathf.DeltaAngle(headingLast, heading), 4.2f, dt), -38, 38);
@@ -446,11 +446,17 @@ namespace PocketPet
             position = ParkingGarage.CameraFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
-            push = snap ? want : Vector3.Lerp(push, want, 1 - Mathf.Exp(-dt * (want.sqrMagnitude > push.sqrMagnitude ? 12 : 3.5f)));
+            push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);
             float reach = 5.5f + sp * 0.4f;
             // Lean the view into the turn you're making, so you see where the road goes.
             leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
             var ahead = at + Quaternion.Euler(0, chaseYaw + leanIn + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
+            // On a bike with a wall right behind: the camera is almost on top of you, so it looks at the bike.
+            if (CloseChase)
+            {
+                var now = ideal + push - car; now.y = 0;
+                ahead = Vector3.Lerp(car + Vector3.up * 0.9f, ahead, Mathf.InverseLerp(0.3f, 0.85f, now.magnitude / Mathf.Max(chaseDist, 1)));
+            }
             // Drag down to look up (at the overpasses and towers) while you drive.
             float up = Mathf.Max(0, 4 - LookPitch);
             if (up > 0) ahead += Vector3.up * Mathf.Tan(Mathf.Min(up, 40) * Mathf.Deg2Rad) * (reach + chaseDist) * 1.1f;
@@ -521,9 +527,15 @@ namespace PocketPet
             if (len < 1f) return cam;
             nearSolids.Clear();
             float x0 = Mathf.Min(a.x, b.x) - 1, x1 = Mathf.Max(a.x, b.x) + 1, z0 = Mathf.Min(a.y, b.y) - 1, z1 = Mathf.Max(a.y, b.y) + 1;
-            foreach (var r in Car.Solids)
+            // Up on a highway only the tall buildings count: what stands on the ground is far below.
+            if (car.y > 3 && Town.I != null)
             {
-                if (Mathf.Min(r.width, r.height) < 1.5f) continue;              // posts, signs and thin garage walls
+                foreach (var (foot, top) in Town.I.Roofs)
+                    if (top > car.y + 2 && foot.xMax > x0 && foot.xMin < x1 && foot.yMax > z0 && foot.yMin < z1 && !foot.Contains(a)) nearSolids.Add(new Rect(foot.x - 0.5f, foot.y - 0.5f, foot.width + 1, foot.height + 1));
+            }
+            else foreach (var r in Car.Solids)
+            {
+                if (Mathf.Min(r.width, r.height) < 1.5f || Mathf.Max(r.width, r.height) < 2.6f) continue;    // posts, signs, bridge piers and thin garage walls
                 if (r.xMax < x0 || r.xMin > x1 || r.yMax < z0 || r.yMin > z1) continue;
                 if (r.Contains(a)) continue;                                      // the car is parked inside it
                 nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));

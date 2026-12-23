@@ -92,6 +92,22 @@ namespace PocketPet
             return (fist.position - wrist).magnitude;
         }
 
+        /// Takes hold of a straight bar: palm on top of it, fingers curling over the front. bars: the part that
+        /// turns, so the hand turns with it.
+        public float Hold(int side, Transform bike, Transform bars, Vector3 grip, float outward, float down)
+        {
+            Transform ua = side < 0 ? uaL : uaR, la = side < 0 ? laL : laR, fist = side < 0 ? fistL : fistR;
+            if (ua == null || fist == null) return 0;
+            var across = bars.right;
+            // Along the hand, a little nose down, and out of its back. (In the hand bone: +Y and +Z.)
+            var fingers = Quaternion.AngleAxis(16, across) * Vector3.ProjectOnPlane(bike.forward, across).normalized;
+            var back = Vector3.Cross(fingers, across);
+            var wrist = grip - fingers * 0.068f + back * 0.03f;
+            Bend(ua, la, fist, wrist, ua.position + bike.right * side * outward - bike.up * down - bike.forward * 0.2f);
+            fist.rotation = Quaternion.LookRotation(back, fingers);
+            return (fist.position - wrist).magnitude;
+        }
+
         /// Two bones to an exact spot, the middle joint pointing at the pole.
         static void Bend(Transform a, Transform b, Transform c, Vector3 to, Vector3 pole)
         {

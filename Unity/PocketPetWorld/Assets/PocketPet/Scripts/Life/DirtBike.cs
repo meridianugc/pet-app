@@ -100,17 +100,17 @@ namespace PocketPet
             // Your weight goes forward as the front lifts and as you get going.
             b.localPosition = Town.MotoSeat + new Vector3(0, -0.02f, 0.03f * crouch);
             b.localRotation = Quaternion.identity;
-            Vector3 Grip(int e) => fork.TransformPoint(new Vector3(e * Town.MotoGrip.x, Town.MotoGrip.y + 0.02f, Town.MotoGrip.z));
+            Vector3 Grip(int e) => fork.TransformPoint(new Vector3(e * Town.MotoGrip.x, Town.MotoGrip.y, Town.MotoGrip.z));
             bones.Lean(bike, 22 + crouch * 16, Grip(-1), Grip(1));
             foreach (int e in new[] { -1, 1 })
             {
                 bones.Leg(e, bike, bike.TransformPoint(new Vector3(e * Town.MotoPeg.x, Town.MotoPeg.y + 0.1f, Town.MotoPeg.z - 0.09f)), 0.35f);
-                float miss = bones.Hand(e, bike, Grip(e), 0.9f, 0.25f);
+                float miss = bones.Hold(e, bike, fork, Grip(e), 0.9f, 0.25f);
                 if (e < 0) Off.x = miss; else Off.y = miss;
             }
             if (helmet == null || bones.Head == null) return;
             var look = Quaternion.LookRotation(bike.forward, Vector3.Slerp(bike.up, Vector3.up, 0.45f)) * Quaternion.Euler(6, steer * 0.5f, 0);
-            helmet.SetPositionAndRotation(bones.Head.position + look * new Vector3(0, 0.1f, 0.02f), look);
+            helmet.SetPositionAndRotation(bones.Head.position + look * new Vector3(0, 0.018f, 0.01f), look);
         }
     }
 }
