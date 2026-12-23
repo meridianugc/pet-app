@@ -163,7 +163,7 @@ namespace PocketPet
             var bar = Shapes.Box(root, P(60, 1.1f, 22.2f), V(5.4f, 0.12f, 0.12f), Shapes.Mat(Shapes.Hex("#C9362B"), 0.4f), "Gate bar");
             bar.transform.localRotation = Quaternion.Euler(0, 0, 62);
             bar.transform.position = P(57.6f, 3.2f, 22.2f);
-            Town.Sign(P(60, 3.6f, 22.0f), 180, "FOB ANVIL", "#3E4A2E", 4.4f, 0.7f, root);
+            Town.Sign(P(60, 3.6f, 22.0f), 180, BaseName.ToUpper(), "#3E4A2E", 4.4f, 0.7f, root);
             Sandbags(V(54.6f, 0, 24.6f), 4, 0);
             Sandbags(V(65.4f, 0, 24.6f), 4, 0);
 
