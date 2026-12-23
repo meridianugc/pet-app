@@ -1,0 +1,60 @@
+30-boardwalk: 2 fps, 0.90 GB
+    draws 4582, triangles 2999594, blocks hidden 220 of 403
+    4062 pieces: T:palm 1014/1014, Traffic 662/662, T:City towers 311/17, T:Sidewalk 237/237, T:Curb 232/232, T:The Strip 174/7, T:Sunset Pier 152/147, T:I 117/117, T:Main Beach 104/4, T:Crosswalk 98/98, T:Townsperson 85/85, T:Line 85/85, T:Boardwalk shops 61/3, T:Exit gantry 53/53, T:City shops 51/12, T:Harbor block 41/1,
+31-camps: 2 fps, 0.94 GB
+    draws 5294, triangles 3146214, blocks hidden 221 of 403
+    4849 pieces: T:palm 1008/1008, Traffic 941/941, T:City towers 448/24, T:City shops 349/57, T:Sidewalk 275/275, T:Curb 273/273, T:The Strip 174/7, T:I 119/119, T:Main Beach 103/3, T:Line 84/84, T:Townsperson 82/82, T:Sunset Pier 73/68, T:Crosswalk 69/69, T:Exit gantry 62/62, T:Boardwalk shops 58/3, T:River wall 48/0,
+32-tower: 2 fps, 0.94 GB
+    draws 8953, triangles 5340057, blocks hidden 230 of 403
+    8016 pieces: T:palm 810/810, Home 787/776, T:City shops 661/77, Traffic 636/636, T:City towers 506/26, Capybaras 390/390, T:Sidewalk 291/291, T:Curb 290/290, T:I 244/244, T:Surf Town 240/1, T:Townsperson 215/215, T:Pine 156/156, T:Cedar Cottage 145/145, T:Line 144/144, T:Crosswalk 138/138, Side hustles 128/125,
+33-surf-shack: 3 fps, 0.94 GB
+    draws 560, triangles 459711, blocks hidden 119 of 403
+    383 pieces: T:City shops 119/26, T:Sunset Pier 78/73, T:palm 66/66, T:Main Beach 54/5, T:Waves 14/0, Coaster car 13/13, You 9/9, Traffic 8/8, Sunset bench 4/4, T:Harbor quay and docks 4/0, T:Sidewalk 2/2, T:Curb 2/2, T:Surf foam 2/0, T:Buoy line 2/0, T:Sea bed 1/1, T:Ocean 1/1,
+34-tiki: 3 fps, 0.95 GB
+    draws 1669, triangles 1708959, blocks hidden 246 of 403
+    1283 pieces: T:palm 309/309, T:Sunset Pier 196/191, T:City shops 103/27, T:Main Beach 90/5, T:Townsperson 70/70, T:Coast rocks 57/0, T:Crosswalk 45/45, Traffic 43/43, Pier bike 42/30, T:The Strip 38/4, T:Line 27/27, T:Sidewalk 20/20, T:Curb 20/20, Palm Marina Jet Ski 20/20, T:Harbor block 19/1, T:Rock tunnel 16/0,
+35-ride-and-roll: 2 fps, 0.95 GB
+    draws 2021, triangles 1746244, blocks hidden 158 of 403
+    1630 pieces: T:palm 474/474, T:City shops 189/42, T:Sunset Pier 133/128, T:Main Beach 112/5, Traffic 78/78, T:The Strip 59/4, T:Crosswalk 58/58, T:Townsperson 55/55, T:Line 41/41, T:Harbor block 41/1, T:Coast rocks 40/0, Pier bike 39/27, T:Sidewalk 30/30, T:Curb 28/28, T:Boardwalk shops 22/3, Palm Marina Jet Ski 20/20,
+36-volleyball: 2 fps, 0.95 GB
+    draws 8112, triangles 4465962, blocks hidden 159 of 403
+    7487 pieces: T:palm 1290/1290, Traffic 1243/1243, T:City towers 856/43, T:Sidewalk 447/447, T:Curb 445/445, T:City shops 417/55, T:I 287/287, T:Townsperson 185/185, T:The Flats 182/9, T:The Strip 174/7, T:Maple International 154/154, T:Main Beach 117/4, T:Surf Town 114/2, Side hustles 113/110, T:Line 102/102, Maple Police 86/86,
+37-quay: 3 fps, 0.95 GB
+    draws 4970, triangles 3591482, blocks hidden 184 of 403
+    4468 pieces: T:palm 1293/1293, Capybaras 390/390, Traffic 264/264, T:Pine 152/152, T:City shops 145/46, T:I 134/134, T:The Strip 133/7, T:Main Beach 132/1, T:Surf Town 128/0, T:Curb 122/122, T:Sidewalk 122/122, Sandline Hornet 120/120, People 117/117, T:Townsperson 109/109, T:Sidewinder Drift Park 91/53, T:Sunset Pier 78/73,
+38-dock: 4 fps, 0.95 GB
+    draws 395, triangles 503987, blocks hidden 242 of 403
+    162 pieces: T:City shops 77/77, T:Harbor quay and docks 14/1, Coastline Speedboat 13/13, Palm Marina Jet Ski 11/11, T:Coast rocks 10/0, You 9/9, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, T:Waves 4/0, T:Coastal Air Tours 2/2, T:Surf foam 2/0, T:Buoy line 2/0, T:River 1/1, T:River bed 1/1, T:Sea bed 1/1, T:Ocean 1/1,
+39-boats: 4 fps, 0.95 GB
+    draws 451, triangles 578097, blocks hidden 185 of 403
+    233 pieces: T:Sunset Pier 89/85, T:City shops 46/44, Palm Marina Jet Ski 20/20, T:Harbor quay and docks 14/1, Coastline Speedboat 13/13, Coaster car 13/13, T:Waves 7/0, You 7/7, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Sunset bench 4/4, T:Surf foam 2/0, T:Buoy line 2/0, T:Beach slope 1/1, T:Main Beach 1/1, T:Sea bed 1/1,
+40-helicopter: 4 fps, 0.95 GB
+    draws 348, triangles 465074, blocks hidden 183 of 403
+    185 pieces: T:Coast rocks 67/0, T:City shops 53/40, T:Coastal Air Tours 15/5, T:Harbor quay and docks 14/1, You 7/7, T:Coastal Air Tours door 7/7, T:River wall 5/1, T:Sidewalk 2/2, T:Surf foam 2/0, T:Curb 2/2, T:River bed 1/1, T:Bay lawn 1/1, T:Coast Highway 1/1, T:Far lawn 1/1, T:Sea bed 1/1, T:Ocean 1/1,
+41-air-tours: 4 fps, 0.95 GB
+    draws 815, triangles 594932, blocks hidden 176 of 403
+    611 pieces: Traffic 74/74, T:I 63/63, T:Coast rocks 59/0, T:City shops 51/31, T:Sidewalk 40/40, T:Curb 38/38, T:Hills homes 36/2, T:Bay row 34/2, T:Pump & Go station 27/27, T:Rock tunnel 16/0, T:Exit gantry 16/16, T:Harbor quay and docks 13/1, T:Coastal Air Tours 13/4, T:Lookout 11/0, T:Hawks Arena 10/1, T:Block paving 10/10,
+42-coast-bridge: 4 fps, 0.95 GB
+    draws 2190, triangles 1059285, blocks hidden 166 of 403
+    2007 pieces: Traffic 428/428, T:City towers 197/12, T:Sidewalk 162/162, T:Curb 162/162, T:Bay row 146/9, T:Hills homes 115/4, T:I 101/101, T:Coast rocks 58/0, T:Line 47/47, T:Block paving 46/46, T:Exit gantry 43/43, T:Warehouse 29/3, T:Pump & Go station 28/28, T:Containers 27/0, T:Two Barrels Brewery 26/1, T:Ironworks Gym 23/1,
+43-tunnel: 3 fps, 0.95 GB
+    draws 1162, triangles 504883, blocks hidden 60 of 403
+    989 pieces: Traffic 138/138, T:I 94/94, T:Curb 90/90, T:Sidewalk 90/90, T:Hills homes 82/3, T:Coast rocks 67/2, T:City towers 65/4, T:Line 46/46, T:Exit gantry 40/40, T:Bay row 34/2, T:Block paving 25/25, Workplace tower 21/18, T:Pump & Go station 19/19, T:Rock tunnel 17/1, T:Home ground 16/0, T:Divider 13/13,
+44-in-tunnel: 3 fps, 0.95 GB
+    draws 1237, triangles 593358, blocks hidden 49 of 403
+    1059 pieces: Traffic 180/180, T:Curb 102/102, T:Sidewalk 102/102, T:I 101/101, T:City towers 79/5, T:Coast rocks 66/2, T:Line 46/46, T:Exit gantry 42/42, T:Bay row 34/2, T:Hills homes 33/1, T:Block paving 29/29, Workplace tower 22/19, T:Pump & Go station 19/19, T:City shops 17/2, T:Rock tunnel 17/1, T:Home ground 16/0,
+45-lookout: 4 fps, 0.95 GB
+    draws 351, triangles 391933, blocks hidden 36 of 403
+    213 pieces: T:Coast rocks 68/3, T:Line 51/51, T:Pump & Go station 22/22, T:City shops 18/3, T:Lookout 15/1, T:Rock tunnel 9/1, You 7/7, T:Sidewalk 4/4, T:Curb 4/4, T:Bay Loop 2/2, T:Coast Highway 2/2, T:Station apron 1/1, T:Dock Street 1/1, T:Far lawn 1/1, T:Bay lawn 1/1, T:Station pad 1/1,
+46-cliffs: 3 fps, 0.95 GB
+    draws 4016, triangles 1904005, blocks hidden 3 of 403
+    3827 pieces: Traffic 870/870, T:City towers 590/33, T:Sidewalk 329/329, T:Curb 328/328, T:I 217/217, T:Bay row 204/12, T:Hills homes 186/7, T:Exit gantry 68/68, T:Overpass I 58/58, T:Coast rocks 51/4, T:Block paving 47/47, T:Warehouse 36/4, T:Containers 36/0, T:Pump & Go station 32/32, T:River wall 32/0, T:Cliff Ridge 29/19,
+47-sea-view: 1 fps, 0.95 GB
+    draws 9570, triangles 4733642, blocks hidden 0 of 403
+    9020 pieces: Traffic 1284/1284, T:palm 1254/1254, Home 787/776, T:City towers 714/35, T:Sidewalk 439/439, T:Curb 437/437, Capybaras 390/390, T:I 292/292, T:Surf Town 243/0, T:The Flats 182/9, T:Pine 156/156, T:The Strip 132/7, Side hustles 128/125, T:Hills homes 123/4, Sandline Hornet 120/120, T:Main Beach 119/8,
+48-beach-golden: 2 fps, 0.95 GB
+    draws 5888, triangles 4119816, blocks hidden 176 of 403
+    5112 pieces: T:palm 1089/1089, Traffic 745/745, T:City towers 584/30, T:City shops 483/67, T:Sidewalk 300/300, T:Curb 296/296, T:The Strip 176/9, T:I 137/137, T:Townsperson 113/113, T:Main Beach 110/6, T:Line 78/78, T:Sunset Pier 77/72, T:Boardwalk shops 66/3, T:Exit gantry 59/59, T:Crosswalk 58/58, T:River wall 48/0,
+49-harbor-golden: 4 fps, 0.95 GB
+    draws 1404, triangles 1285794, blocks hidden 274 of 403
+    825 pieces: T:City shops 177/86, T:I 64/64, T:palm 63/63, T:Coast rocks 53/0, T:Townsperson 51/51, T:Curb 49/49, T:Sidewalk 49/49, Traffic 42/42, T:City towers 25/2, T:Line 24/24, T:Exit gantry 19/19, T:Pump & Go station 19/19, T:Harbor quay and docks 19/1, T:Rock tunnel 16/0, T:Coastal Air Tours 15/4, T:Block paving 15/15,
