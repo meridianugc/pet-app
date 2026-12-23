@@ -243,7 +243,7 @@ namespace PocketPet
             Hud.Say("Sirens. Sixty seconds. Move!", Hud.Coral, 3);
             // A big countdown under the clock.
             raidTimer = Ui.Rect("Raid timer", Hud.Safe);
-            Ui.Place(raidTimer, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(340, 74));
+            Ui.Place(raidTimer, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(340, 74));
             var bg = Ui.Panel("Bg", raidTimer, new Color(0.55f, 0.08f, 0.1f, 0.9f), false, 2f);
             bg.raycastTarget = false;
             Ui.Stretch(bg.rectTransform, 0, 0, 0, 0);
@@ -323,7 +323,7 @@ namespace PocketPet
             if (van != null)
             {
                 for (int i = 0; i < 40; i++) DriveVan(0.1f);
-                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = van.transform.position + Vector3.up; Rig.Yaw = van.transform.eulerAngles.y + 150; Rig.Pitch = 14; Rig.Distance = 9;
+                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = van.transform.position + Vector3.up; Rig.Yaw = van.transform.eulerAngles.y + 200; Rig.Pitch = 16; Rig.Distance = 11;
                 yield return snap("720-armored-van", 2.5f);
                 RamVan();
                 You.Place(van.transform.position + van.transform.rotation * new Vector3(0, 0, -9), van.transform.eulerAngles.y);
@@ -331,7 +331,7 @@ namespace PocketPet
                 yield return snap("721-van-guards", 2.5f);
                 foreach (var g in vanGuards.ToArray()) if (g.Active) KnockDown(g);
                 You.Place(vanCrates.Stand, vanCrates.Face);
-                Rig.Focus = vanCrates.transform.position + Vector3.up * 0.5f; Rig.Distance = 5; Rig.Pitch = 18;
+                Rig.Focus = vanCrates.transform.position + Vector3.up * 0.5f; Rig.Yaw = van.transform.eulerAngles.y; Rig.Distance = 6; Rig.Pitch = 22;
                 yield return snap("722-van-crates", 2.0f);
                 EndHeist(null);
                 ClearFoes();
