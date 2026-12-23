@@ -88,7 +88,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : SwedenUnits.Length, likes = s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {
@@ -96,7 +96,7 @@ namespace PocketPet
                 while (b - a > 0.01f)
                 {
                     float w = b - a; int dice = (h * 13 + step++ * 29 + Mathf.RoundToInt(a * 3)) % 10;
-                    if (w >= ShopWide && a >= lo && a + ShopWide <= hi && (dice < likes || w > 17 && dice < 8)) { list.Add(('S', a, a + ShopWide, table + (h * 5 + step * 7 + Mathf.RoundToInt(a)) % many)); a += ShopWide; }
+                    if (w >= ShopWide && a >= lo && a + ShopWide <= hi && (dice < likes || w > 17 && dice < 8 && !l.Closed)) { list.Add(('S', a, a + ShopWide, table + (h * 5 + step * 7 + Mathf.RoundToInt(a)) % many)); a += ShopWide; }
                     else if (!gate && w >= 3) { list.Add(('G', a, a + 3, 0)); a += 3; gate = true; }
                     else if (w >= s.Cell.x + 0.05f) { float e = Mathf.Max(s.Cell.x + 0.05f, Mathf.Min(3, w)); if (w - e < 0.5f) e = w; list.Add(('W', a, a + e, 0)); a += e; }
                     else { list.Add(('P', a, b, 0)); a = b; }

@@ -8,7 +8,7 @@ namespace PocketPet
     /// one that takes its place as you come near (TownEuro.cs puts them up and takes them down).
     public partial class Town
     {
-        public enum EuroPlant { Plane, Linden, Birch, Umbrella, Cypress, Spruce, Pine, Olive, Lemon, Bush, Flowers, Oleander }
+        public enum EuroPlant { Plane, Linden, Birch, Umbrella, Cypress, Spruce, Pine, Olive, Lemon, Bush, Flowers, Oleander, SnowSpruce, BareBirch }
 
         class EuroTreeSpot { public Vector3 At; public EuroPlant Kind; public float High; public int Seed; public bool Real; }
         const int RealTrees = 16;      // in one block; a forest keeps its light shapes for the rest
@@ -64,6 +64,17 @@ namespace PocketPet
                     for (int i = 0; i < tiers; i++) { float f = i / (float)tiers, r = (1 - f * 0.82f) * 0.2f * h; k.Cyl(i % 2 == 0 ? g : g2, at + up * (0.12f + f * 0.72f) * h, r, 0.3f * h * (1 - f * 0.4f), sides, false, 0.5f, 0.012f * h); }
                     break;
                 }
+                case EuroPlant.SnowSpruce:
+                {
+                    var g = G("#2C4431", "#34503A"); var w = Pt("#EDF3F8", 0.2f); k.Cyl(bark, at, 0.018f * h, 0.2f * h, 5, false); const int tiers = 5;
+                    for (int i = 0; i < tiers; i++) { float f = i / (float)tiers, r = (1 - f * 0.82f) * 0.2f * h, y = (0.1f + f * 0.74f) * h, high = 0.28f * h * (1 - f * 0.4f); k.Cyl(g, at + up * y, r, high, 8, false, 0.5f, 0.012f * h); k.Cyl(w, at + up * (y + high * 0.2f), r * 0.86f, high * 0.7f, 8, false, 0.5f, r * 0.14f); }
+                    break;
+                }
+                case EuroPlant.BareBirch:
+                {
+                    k.Tube(Pt("#E6E1D6", 0.12f), at, at + up * h, 0.02f * h, 6, false, 0.006f * h); for (int i = 0; i < 6; i++) { float a = i * 2.4f + s, y = (0.4f + i * 0.09f) * h; k.Tube(Pt("#5E4F44", 0.1f), at + up * y, at + V(Mathf.Cos(a) * 0.17f * h, y + 0.2f * h, Mathf.Sin(a) * 0.17f * h), 0.008f * h, 4, false, 0.003f * h); }
+                    break;
+                }
                 case EuroPlant.Umbrella:
                 {
                     var g = G("#4C6A38", "#425F35"); k.Tube(bark, at, at + up * 0.72f * h + V(0.02f * h, 0, 0), 0.028f * h, 6, false, 0.018f * h);
@@ -88,6 +99,7 @@ namespace PocketPet
         /// The real one: a model with leaves, cut and stretched to its kind.
         static void NearTree(Transform holder, EuroTreeSpot t)
         {
+            if (t.Kind == EuroPlant.SnowSpruce || t.Kind == EuroPlant.BareBirch) return;      // drawn in NearTreeParts
             float h = t.High; int s = t.Seed; string name; var size = new Vector3(h * 0.7f, h, h * 0.7f); bool keep = true;
             switch (t.Kind)
             {
@@ -114,6 +126,32 @@ namespace PocketPet
                 var bark = Pt("#7A5A48", 0.1f); var a0 = at; for (int i = 1; i <= 5; i++) { var a1 = at + V(Mathf.Sin(s + i * 0.7f) * 0.012f * h, 0.13f * h * i, Mathf.Cos(s + i * 0.9f) * 0.012f * h); k.Tube(bark, a0, a1, (0.032f - i * 0.0022f) * h, 9, false, (0.032f - (i + 1) * 0.0022f) * h); a0 = a1; }
             }
             else if (t.Kind == EuroPlant.Lemon) for (int i = 0; i < 12; i++) { float a = i * 2.4f + s, r = h * (0.24f + i % 3 * 0.05f); var c = at + V(Mathf.Cos(a) * r, h * (0.5f + i % 5 * 0.07f), Mathf.Sin(a) * r); var m = Pt("#F2D13A", 0.35f); k.Dome(m, c, 0.05f, 0.07f, 7, 3); k.Dome(m, c, 0.05f, -0.07f, 7, 3); }
+            else if (t.Kind == EuroPlant.SnowSpruce)
+            {
+                // Branches in whorls, hanging under their load of snow.
+                var g = Pt("#2A4230", 0.08f); var g2 = Pt("#365440", 0.08f); var w = Pt("#F0F5F9", 0.25f); k.Tube(Pt("#5A483A", 0.1f), at, at + up * h * 0.96f, 0.017f * h, 7, false, 0.003f * h); const int rows = 11;
+                for (int i = 0; i < rows; i++)
+                {
+                    float f = i / (float)rows, y = (0.12f + f * 0.82f) * h, len = (1 - f * 0.88f) * 0.23f * h; int many = 9 - i / 2;
+                    for (int j = 0; j < many; j++)
+                    {
+                        float a = (j + i * 0.43f) * Mathf.PI * 2 / many + s, r = len * (0.85f + (i * 5 + j * 3 + s) % 5 * 0.07f); var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); var z = V(-o.z, 0, o.x) * r * 0.36f; var b0 = at + up * y; var b1 = b0 + o * r * 0.55f - up * r * 0.22f; var b2 = b0 + o * r - up * r * 0.52f; var m = (i + j) % 2 == 0 ? g : g2;
+                        k.Quad(m, b0 + o * 0.02f, b1 - z, b2, b1 + z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, b0 + o * 0.02f, b1 + z, b2, b1 - z, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
+                        var lift = up * 0.018f * h; k.Quad(w, b0 + lift, b1 + z * 0.72f + lift * 0.6f, Vector3.Lerp(b1, b2, 0.8f) + lift * 0.5f, b1 - z * 0.72f + lift * 0.6f, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(w, b0 + lift, b1 - z * 0.72f + lift * 0.6f, Vector3.Lerp(b1, b2, 0.8f) + lift * 0.5f, b1 + z * 0.72f + lift * 0.6f, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                    }
+                }
+                k.Cyl(w, at + up * h * 0.93f, 0.012f * h, 0.07f * h, 5, false, 0.5f, 0.001f);
+            }
+            else if (t.Kind == EuroPlant.BareBirch)
+            {
+                var pale = Pt("#E9E5DB", 0.15f); var mark = Pt("#3A3430", 0.1f); var twig = Pt("#54443A", 0.1f); var top = at + V(0.03f * h, h, 0.02f * h); k.Tube(pale, at, top, 0.019f * h, 8, false, 0.004f * h);
+                for (int i = 0; i < 10; i++) { float a = i * 1.9f + s, y = 0.06f + i * 0.07f; k.Box(mark, Vector3.Lerp(at, top, y) + V(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.016f * h * (1 - y * 0.7f), V(0.02f, 0.03f, 0.09f), -a * Mathf.Rad2Deg); }
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i * 2.4f + s, y = 0.34f + i * 0.052f, r = (1.1f - y) * 0.26f * h; var b0 = Vector3.Lerp(at, top, y); var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); var b1 = b0 + o * r + up * r * 0.9f; k.Tube(twig, b0, b1, 0.0065f * h, 5, false, 0.003f * h);
+                    for (int j = 0; j < 4; j++) { var c = Vector3.Lerp(b0, b1, 0.4f + j * 0.19f); float g = a + (j % 2 == 0 ? 0.9f : -0.9f); k.Tube(twig, c, c + V(Mathf.Cos(g), 0.45f - j * 0.16f, Mathf.Sin(g)) * r * 0.45f, 0.0025f * h, 3, false, 0.001f * h); }
+                }
+            }
         }
 
         // ---------- Lamps ----------
