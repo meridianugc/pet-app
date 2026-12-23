@@ -1,0 +1,76 @@
+Bay Bridge: clear
+bridge walk: clear
+tunnel: clear
+tunnel walk: clear
+truss bridge: clear
+riverwalk: clear
+fairway 1: clear
+770-bay-bridge: 2 fps, 0.88 GB
+    draws 2194, triangles 1159108, blocks hidden 164 of 351
+    1988 pieces: Town 1677/903, Traffic 305/305, Workplace tower 6/3,
+771-on-the-bridge: 2 fps, 0.88 GB
+    draws 2991, triangles 1682800, blocks hidden 151 of 351
+    2760 pieces: Town 2174/1132, Traffic 586/586,
+772-port-ship: 3 fps, 0.88 GB
+    draws 1225, triangles 724042, blocks hidden 130 of 351
+    1050 pieces: Town 906/673, Traffic 144/144,
+773-port-street: 1 fps, 0.88 GB
+    draws 4292, triangles 3094780, blocks hidden 122 of 351
+    3769 pieces: Town 3090/1948, Traffic 679/679,
+774-truss: 2 fps, 0.88 GB
+    draws 3429, triangles 1990910, blocks hidden 161 of 351
+    3199 pieces: Town 2535/1311, Traffic 640/640, Workplace tower 24/21,
+775-ridge: 1 fps, 0.88 GB
+    draws 4068, triangles 2899962, blocks hidden 162 of 351
+    3553 pieces: Town 3034/1763, Traffic 519/519,
+776-in-the-tunnel: 1 fps, 0.88 GB
+    draws 4455, triangles 3410271, blocks hidden 160 of 351
+    3720 pieces: Town 3168/1852, Traffic 552/552,
+777-riverwalk: 2 fps, 0.88 GB
+    draws 2572, triangles 2028933, blocks hidden 165 of 351
+    2018 pieces: Town 1933/1261, Traffic 61/61, Workplace tower 24/21,
+778-hills-street: 1 fps, 0.88 GB
+    draws 2127, triangles 1934421, blocks hidden 257 of 351
+    1492 pieces: Town 1425/828, Traffic 57/57, Workplace tower 10/7,
+779-hills-row: 1 fps, 0.91 GB
+    draws 1621, triangles 1678601, blocks hidden 265 of 351
+    959 pieces: Town 959/626,
+780-hills-front: 1 fps, 0.94 GB
+    draws 1887, triangles 1724839, blocks hidden 254 of 351
+    1383 pieces: Town 1338/895, Traffic 36/36, Workplace tower 7/4, You 2/2,
+781-clubhouse: 1 fps, 0.94 GB
+    draws 1319, triangles 1129381, blocks hidden 253 of 351
+    1052 pieces: Town 892/523, Traffic 78/78, Formula cars 66/66, Workplace tower 16/13,
+782-club-terrace: 1 fps, 0.94 GB
+    draws 5445, triangles 3415255, blocks hidden 259 of 351
+    4954 pieces: Town 3626/2564, Traffic 1322/1322, You 6/6,
+783-golf: 2 fps, 0.94 GB
+    draws 1624, triangles 1091614, blocks hidden 72 of 351
+    1357 pieces: Town 1138/746, Formula cars 198/198, Workplace tower 21/18,
+784-old-town: 1 fps, 0.96 GB
+    draws 3302, triangles 2519125, blocks hidden 229 of 351
+    2871 pieces: Town 2497/1588, Traffic 372/372, Workplace tower 2/2,
+785-old-town-north: 1 fps, 0.96 GB
+    draws 3162, triangles 2749205, blocks hidden 251 of 351
+    2636 pieces: Town 2326/1503, Traffic 303/303, Workplace tower 7/4,
+786-downtown: 1 fps, 0.96 GB
+    draws 2687, triangles 2039850, blocks hidden 261 of 351
+    2135 pieces: Town 1974/1136, Traffic 154/154, Workplace tower 6/3, Snowfall 1/0,
+787-downtown-avenue: 1 fps, 0.96 GB
+    draws 3419, triangles 2638833, blocks hidden 278 of 351
+    2778 pieces: Town 2483/1480, Traffic 272/272, Workplace tower 23/20,
+788-arena-side: 1 fps, 0.96 GB
+    draws 1415, triangles 1442565, blocks hidden 247 of 351
+    745 pieces: Town 738/633, You 7/7,
+789-skyline: 2 fps, 0.96 GB
+    draws 3847, triangles 2047613, blocks hidden 134 of 351
+    3538 pieces: Town 2776/1271, Traffic 762/762,
+790-skyline-golden: 1 fps, 0.96 GB
+    draws 3990, triangles 2350807, blocks hidden 134 of 351
+    3523 pieces: Town 2795/1290, Traffic 728/728,
+791-street-night: 1 fps, 0.96 GB
+    draws 3564, triangles 2813844, blocks hidden 229 of 351
+    2906 pieces: Town 2503/1577, Traffic 401/401, Workplace tower 2/2,
+792-downtown-night: 1 fps, 0.96 GB
+    draws 2839, triangles 2416915, blocks hidden 261 of 351
+    2225 pieces: Town 2059/1206, Traffic 159/159, Workplace tower 6/3, Snowfall 1/0,
