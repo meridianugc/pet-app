@@ -92,7 +92,7 @@ namespace PocketPet
         class PineWall
         {
             public string Kind = "log", Hex = "#9A6A40";
-            public Material Main, Alt, Gap;
+            public Material Main, Alt, PineGap;
             public float Proud;     // how far it stands out from the plane of the wall
             public PineWall(string kind, string hex)
             {
@@ -100,7 +100,7 @@ namespace PocketPet
                 var c = Shapes.Hex(hex); var d = c * 0.86f; d.a = 1;
                 switch (kind)
                 {
-                    case "log": Main = Surf.Get("timber", c, 0.5f) ?? Shapes.Mat(c, 0.2f); Alt = Surf.Get("timber", d, 0.5f) ?? Shapes.Mat(d, 0.2f); Gap = Surf.Get("plaster", "#B9AD98"); Proud = 0.17f; break;
+                    case "log": Main = Surf.Get("timber", c, 0.5f) ?? Shapes.Mat(c, 0.2f); Alt = Surf.Get("timber", d, 0.5f) ?? Shapes.Mat(d, 0.2f); PineGap = Surf.Get("plaster", "#B9AD98"); Proud = 0.17f; break;
                     case "board": Main = Surf.Get("boards", c) ?? Shapes.Mat(c, 0.2f); break;
                     case "siding": Main = Surf.Get("siding", c) ?? Shapes.Mat(c, 0.2f); break;
                     case "shake": Main = Surf.Get("shingle", c, 1.2f) ?? Shapes.Mat(c, 0.2f); break;
@@ -112,7 +112,7 @@ namespace PocketPet
             }
         }
 
-        struct Gap { public float X0, X1, Y0, Y1; public Gap(float x0, float x1, float y0, float y1) { X0 = x0; X1 = x1; Y0 = y0; Y1 = y1; } public float W => X1 - X0; public float H => Y1 - Y0; public float X => (X0 + X1) / 2; }
+        struct PineGap { public float X0, X1, Y0, Y1; public PineGap(float x0, float x1, float y0, float y1) { X0 = x0; X1 = x1; Y0 = y0; Y1 = y1; } public float W => X1 - X0; public float H => Y1 - Y0; public float X => (X0 + X1) / 2; }
 
         /// One side of a building: x runs along it, y up, -z out of it.
         class PineFace
@@ -155,7 +155,7 @@ namespace PocketPet
         // ---------- Walls ----------
 
         /// A wall from y0 to y1, rising to a point by rise if it's a gable end, with openings left in it.
-        static void PineWallOn(Kit k, PineFace f, PineWall w, float y0, float y1, float rise, List<Gap> gaps, float x0 = float.NaN, float x1 = float.NaN)
+        static void PineWallOn(Kit k, PineFace f, PineWall w, float y0, float y1, float rise, List<PineGap> gaps, float x0 = float.NaN, float x1 = float.NaN)
         {
             if (float.IsNaN(x0)) x0 = -f.Half;
             if (float.IsNaN(x1)) x1 = f.Half;
@@ -164,7 +164,7 @@ namespace PocketPet
             var cuts = new List<float> { x0, x1 }; if (rise > 0) cuts.Add(mid);
             foreach (var g in gaps) { if (g.Y1 <= y0 || g.Y0 >= y1 + rise) continue; cuts.Add(Mathf.Clamp(g.X0, x0, x1)); cuts.Add(Mathf.Clamp(g.X1, x0, x1)); }
             cuts.Sort();
-            var face = w.Kind == "log" ? w.Gap : w.Main;
+            var face = w.Kind == "log" ? w.PineGap : w.Main;
             for (int i = 0; i + 1 < cuts.Count; i++)
             {
                 float a = cuts[i], b = cuts[i + 1], c = (a + b) / 2;
@@ -194,7 +194,7 @@ namespace PocketPet
         const float LogTall = 0.34f;
 
         /// Courses of round logs. Each is five flats of a half circle, enough for the light to roll round it.
-        static void Logs(Kit k, PineFace f, PineWall w, float y0, float y1, float rise, List<Gap> gaps, float x0, float x1)
+        static void Logs(Kit k, PineFace f, PineWall w, float y0, float y1, float rise, List<PineGap> gaps, float x0, float x1)
         {
             float mid = (x0 + x1) / 2, half = (x1 - x0) / 2; int row = 0;
             for (float y = y0; y < y1 + rise - 0.1f; y += LogTall, row++)
@@ -247,7 +247,7 @@ namespace PocketPet
 
         /// A window in an opening: casing, sash bars, glass, a lit or dark room behind, and the small
         /// things (curtains, shutters, a candle, snow on the sill) in the near kit.
-        static void PineWindow(Kit k, Kit glass, SnowPile snow, List<Action<Kit>> near, PineFace f, PineWall w, Gap g, PineTrimSet t, int seed)
+        static void PineWindow(Kit k, Kit glass, SnowPile snow, List<Action<Kit>> near, PineFace f, PineWall w, PineGap g, PineTrimSet t, int seed)
         {
             float o = -w.Proud, x = g.X; int h = Mathf.Abs(seed * 13 + (int)(g.X0 * 7)) % 12;
             // The room: five dark sides and a back that's warm at night.
@@ -310,7 +310,7 @@ namespace PocketPet
         }
 
         /// A window box of fir, berries and a dusting of snow.
-        static void WindowBox(Kit n, PineFace f, Gap g, float o, int seed)
+        static void WindowBox(Kit n, PineFace f, PineGap g, float o, int seed)
         {
             var wood = Surf.Get("timber", "#6B4428"); float y = g.Y0 - 0.32f;
             f.Slab(n, wood, g.X0 - 0.05f, g.X1 + 0.05f, y, y + 0.22f, o - 0.34f, o - 0.06f);
@@ -340,7 +340,7 @@ namespace PocketPet
         }
 
         /// A plank or paneled front door with glass, its frame, a mat and a lantern each side.
-        static void PineDoor(Kit k, Kit glass, List<Action<Kit>> near, PineFace f, PineWall w, Gap g, PineTrimSet t, string hex, bool twin)
+        static void PineDoor(Kit k, Kit glass, List<Action<Kit>> near, PineFace f, PineWall w, PineGap g, PineTrimSet t, string hex, bool twin)
         {
             float o = -w.Proud; var m = Surf.Get("timber", hex, 1);
             const float c = 0.16f;

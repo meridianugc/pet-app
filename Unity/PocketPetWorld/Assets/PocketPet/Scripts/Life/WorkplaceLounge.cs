@@ -22,27 +22,20 @@ namespace PocketPet
 
         void Lounge()
         {
-            var wall = Shapes.Mat(Shapes.Hex("#3A0F1C"), 0.3f);
             var gold = Shapes.Mat(Shapes.Hex("#C9A227"), 0.9f);
             var black = Shapes.Mat(Shapes.Hex("#121014"), 0.5f);
             var velvet = Shapes.Mat(Shapes.Hex("#6E1426"), 0.15f);
             StageEdge = new Material(Shapes.Glow(Shapes.Hex("#FF6FAE")));
 
-            Shapes.Box(root, P(W / 2, -0.26f, D / 2), V(W + 1.2f, 0.5f, D + 1.2f), Shapes.Mat(Shapes.Hex("#140E12"), 0.3f), "Slab");
-            Look.Ground(root, new Rect(O.x, O.z, W, D), 0.0f, Look.Wood("#3B2418", 1), "Floor");
+            Enclose(new Town.RoomLook
+            {
+                Floor = "planks", FloorHex = "#4E3222", Wall = "weave", WallHex = "#64192C", Back = "boards", BackHex = "#3E2418", Dado = "panel", DadoHex = "#33201A", DadoH = 1.1f, Trim = "#A8813E", Frame = "#1F1512",
+                Ceil = "beams", CeilHex = "#4A2A2A", H = 4.3f, Lamp = "none", View = null, Power = 0, Decor = Furnish("#3E2418", "#33201A", "#FF6FAE", "#3A2E36", "#7A1F34", "#B8924A", false, 0)
+            }, 0, W, Doorway(2, 2.2f), Doorway(0, W - 2.4f));
             Look.Ground(root, new Rect(O.x + 6.5f, O.z + 2.0f, 11, 9), 0.006f, Look.Carpet("#4A1424"), "Carpet");
-            Shapes.Box(root, P(-0.15f, 1.9f, D / 2), V(0.3f, 3.8f, D + 0.3f), wall, "Left wall");
-            Shapes.Box(root, P(W + 0.15f, 1.9f, D / 2), V(0.3f, 3.8f, D + 0.3f), wall, "Right wall");
-            Shapes.Box(root, P(W / 2, 1.9f, D + 0.15f), V(W + 0.6f, 3.8f, 0.3f), wall, "Back wall");
-            Shapes.Box(root, P(W / 2, 0.15f, -0.1f), V(W + 0.6f, 0.3f, 0.2f), black, "Front curb");
-            foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 3.6f, D / 2), V(0.06f, 0.08f, D), gold, "Crown");
-            Shapes.Box(root, P(W / 2, 3.6f, D - 0.02f), V(W, 0.08f, 0.06f), gold, "Crown");
-            foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 1.0f, D / 2), V(0.05f, 0.05f, D), gold, "Chair rail");
 
             var door = Group("Exit door", V(0.05f, 0, 2.2f));
-            Shapes.Box(door.transform, V(0, 1.1f, 0), V(0.08f, 2.2f, 1.2f), Look.Wood("#2A1A12", 1), "Door");
-            Shapes.Box(door.transform, V(0.02f, 2.3f, 0), V(0.1f, 0.12f, 1.4f), gold, "Frame");
-            Shapes.RoundedBox(door.transform, V(0.08f, 2.62f, 0), V(0.04f, 0.2f, 0.6f), Shapes.Glow(Shapes.Hex("#3DDC97")), "Exit sign", false, 0.02f);
+            Town.Fit.Door(door.transform, V(-0.05f, 0, 0), 270, "#2A1A12", false, "EXIT", "#1F9D5C"); Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#7A1F34");
             Exit = MakeThing(door, "exit", "Way out", V(1.1f, 0, 2.2f), 270);
 
             LoungeStage(gold, black);
@@ -53,13 +46,7 @@ namespace PocketPet
             // Gold chandeliers with warm light.
             foreach (var p in new[] { V(5, 3.2f, 8), V(12, 3.3f, 4.5f), V(19, 3.2f, 8) })
             {
-                Shapes.Cylinder(root, O + p + Vector3.up * 0.35f, V(0.02f, 0.3f, 0.02f), gold, "Chain");
-                Shapes.Cylinder(root, O + p, V(0.9f, 0.05f, 0.9f), gold, "Ring");
-                for (int i = 0; i < 8; i++)
-                {
-                    var a = i * Mathf.PI / 4;
-                    Shapes.Ball(root, O + p + new Vector3(Mathf.Cos(a) * 0.42f, 0.1f, Mathf.Sin(a) * 0.42f), 0.1f, Shapes.Glow(Shapes.Hex("#FFE2A8")), "Candle");
-                }
+                Put(new[] { "chandelier" }, p, 0, V(1.3f, Skin.H - 0.2f - p.y, 1.3f), false);
                 var l = new GameObject("Chandelier").AddComponent<Light>();
                 l.transform.SetParent(root, false); l.transform.position = O + p - Vector3.up * 0.3f;
                 l.type = LightType.Point; l.range = 8; l.intensity = 0.9f; l.color = Shapes.Hex("#FFC98A"); l.shadows = LightShadows.None;
@@ -84,13 +71,19 @@ namespace PocketPet
             Block(V(12, 0, 8.9f), 0, V(2.1f, 1, 4.4f));
             Block(V(12, 0, 6.9f), 0, V(2.8f, 1, 2.8f));
             // Mirror wall with gold frame and curtains at the sides.
-            Shapes.Box(root, P(12, 2.0f, D - 0.05f), V(8.6f, 3.0f, 0.04f), Shapes.Mat(Shapes.Hex("#B8C2D6"), 1f), "Mirror");
+            Shapes.Box(root, P(12, 2.0f, D - 0.05f), V(8.6f, 3.0f, 0.04f), Shapes.Mat(Shapes.Hex("#2E1B26"), 0.6f), "Mirror back");
+            var bulb = Shapes.Glow(Shapes.Hex("#FFD9A0")); string[] smoke = { "#5B4450", "#4B3844", "#6A505C" };
+            var wall = new Kit { Chart = true };
+            for (int c = 0; c < 8; c++) for (int r = 0; r < 3; r++) wall.Box(Shapes.Mat(Shapes.Hex(smoke[(c * 2 + r) % 3]), 0.92f), P(12 - 3.76f + c * 1.075f, 1.0f + r * 1.0f, D - 0.08f), V(1.03f, 0.95f, 0.03f));
+            for (int c = 0; c <= 8; c++) wall.Box(gold, P(12 - 4.3f + c * 1.075f, 2.0f, D - 0.09f), V(0.035f, 3.0f, 0.05f));
+            for (int c = 0; c < 22; c++) wall.Box(bulb, P(12 - 4.2f + c * 0.4f, 3.55f, D - 0.13f), V(0.07f, 0.07f, 0.05f));
+            wall.Build(root, "Mirror wall", false, true);
             Shapes.Box(root, P(12, 3.55f, D - 0.07f), V(9.0f, 0.12f, 0.08f), gold, "Frame");
             foreach (var x in new[] { 7.3f, 16.7f })
-                Shapes.Box(root, P(x, 1.9f, D - 0.25f), V(0.9f, 3.7f, 0.25f), Shapes.Mat(Shapes.Hex("#7A1530"), 0.15f), "Curtain");
-            Town.Sign(P(12, 3.2f, D - 0.1f), 180, "THE GILDED LOUNGE", "#2A0E18", 4.4f, 0.55f, root);
+                Put(new[] { "drape" }, V(x, 0, D - 0.25f), 180, V(1.0f, 3.7f, 0.2f), false);
+            Town.Sign(P(12, 3.2f, D - 0.2f), 180, "THE GILDED LOUNGE", "#2A0E18", 4.4f, 0.55f, root);
             // Stage lights from the front truss.
-            Shapes.Box(root, P(12, 3.7f, 5.0f), V(10, 0.15f, 0.15f), black, "Truss");
+            Put(new[] { "boxTruss" }, V(12, 3.62f, 5.0f), 0, V(10.0f, 0.26f, 0.26f), false);
             string[] tint = { "#FF6FAE", "#FFC27A", "#B57BFF", "#FFC27A" };
             int i = 0;
             foreach (var x in new[] { 8.5f, 10.8f, 13.2f, 15.5f })
@@ -123,19 +116,8 @@ namespace PocketPet
 
         void LoungeBarArea(Material gold, Material black)
         {
-            Shapes.Box(root, P(0.3f, 1.7f, 8.5f), V(0.4f, 2.6f, 6.6f), Look.Wood("#2A1A12", 1), "Back bar");
-            Shapes.Box(root, P(0.52f, 1.75f, 8.5f), V(0.04f, 2.2f, 6.2f), Shapes.Glow(Shapes.Hex("#FFB35C")), "Back glow");
-            string[] glass = { "#C9A227", "#8E1B2E", "#E8E1D5", "#3E9E5C", "#B5523B" };
-            int g = 0;
-            foreach (var y in new[] { 1.0f, 1.7f })
-                for (float z = 5.6f; z < 11.4f; z += 0.45f)
-                {
-                    var c = Shapes.Hex(glass[g++ % glass.Length]);
-                    Shapes.Cylinder(root, P(0.64f, y + 0.14f, z), V(0.09f, 0.14f, 0.09f), Shapes.Mat(c, 0.95f), "Bottle");
-                }
-            Shapes.Box(root, P(2.8f, 0.52f, 8.5f), V(0.8f, 1.04f, 6.4f), Look.Wood("#3B2418", 1), "Bar");
-            Shapes.Box(root, P(2.8f, 1.08f, 8.5f), V(1.05f, 0.08f, 6.7f), Shapes.Mat(Shapes.Hex("#1B1418"), 0.9f), "Bar top");
-            Shapes.Box(root, P(3.22f, 0.2f, 8.5f), V(0.03f, 0.04f, 6.4f), gold, "Foot rail");
+            Put(new[] { "backBar" }, V(0.35f, 0, 8.5f), 90, V(6.4f, 2.9f, 0.66f), false);
+            Put(new[] { "longBar" }, V(2.8f, 0, 8.5f), 90, V(6.5f, 1.12f, 0.8f), false);
             Block(V(2.8f, 0, 8.5f), 0, V(1.0f, 1, 6.7f));
             Block(V(1.2f, 0, 8.5f), 0, V(2.0f, 1, 6.8f));
             for (float z = 6.2f; z < 11.2f; z += 1.2f) Put(new[] { "stoolBar", "stoolBarSquare" }, V(3.65f, 0, z), 90, V(0.45f, 0.78f, 0.45f));
@@ -146,15 +128,15 @@ namespace PocketPet
 
         void LoungeBooths(Material gold, Material velvet)
         {
+            Town.Fit.Look.Accent = "#7A1530";
             foreach (var z in new[] { 4.0f, 8.0f, 12.0f })
             {
                 Put(new[] { "loungeSofa", "loungeSofaLong", "loungeDesignSofa" }, V(23.2f, 0, z), 270, V(1.0f, 0.85f, 2.2f));
                 Put(new[] { "tableCoffee", "tableCoffeeGlass" }, V(21.6f, 0, z), 90, V(0.6f, 0.42f, 1.0f));
-                Shapes.Cylinder(root, P(21.6f, 0.5f, z + 0.2f), V(0.05f, 0.07f, 0.05f), Shapes.Mat(Shapes.Hex("#FFC86B"), 0.95f), "Glass");
+                Put(new[] { "bottleService" }, V(21.6f, 0.42f, z), 0, V(0.42f, 0.5f, 0.5f), false);
                 // Curtains between booths.
-                foreach (var dz in new[] { -1.7f, 1.7f })
-                    Shapes.Box(root, P(22.4f, 1.6f, z + dz), V(3.0f, 3.2f, 0.12f), velvet, "Curtain");
-                Shapes.Box(root, P(22.4f, 3.25f, z), V(3.1f, 0.08f, 3.5f), gold, "Rod");
+                foreach (var dz in new[] { -1.7f, 1.7f }) Put(new[] { "drape" }, V(22.5f, 0, z + dz), 0, V(2.8f, 3.1f, 0.2f), false);
+                Tint(Put(new[] { "drape" }, V(20.9f, 0, z + 1.45f), 270, V(0.7f, 3.1f, 0.2f), false), Shapes.Hex("#6E1426"));
                 var l = new GameObject("Booth light").AddComponent<Light>();
                 l.transform.SetParent(root, false); l.transform.position = P(22.4f, 2.4f, z);
                 l.type = LightType.Point; l.range = 3.2f; l.intensity = 0.9f; l.color = Shapes.Hex("#FF8FB8"); l.shadows = LightShadows.None;
@@ -167,8 +149,7 @@ namespace PocketPet
             Booth = MakeThing(b, "booth", "VIP booth", V(22.4f, 0, 8.6f), 90);
             Booth.Seat = P(22.65f, 0, 8.0f); Booth.SeatYaw = 270; Booth.SeatHeight = 0.26f;
             var of = Group("Office door", V(W - 2.4f, 0, D - 0.06f));
-            Shapes.Box(of.transform, V(0, 1.05f, 0), V(1.0f, 2.1f, 0.08f), Look.Wood("#2A1A12", 1), "Door");
-            Town.Sign(of.transform.position + V(0, 2.35f, -0.08f), 180, "PRIVATE", "#2A0E18", 0.9f, 0.22f, root);
+            Town.Fit.Door(of.transform, V(0, 0, 0.06f), 0, "#2A1A12", false, "PRIVATE", "#8A6A24");
             LoungeOffice = MakeThing(of, "office", "Office", V(W - 2.4f, 0, D - 1.1f), 0);
         }
 
@@ -176,9 +157,7 @@ namespace PocketPet
         {
             foreach (var (x, z) in new[] { (7.6f, 4.2f), (16.4f, 4.2f), (7.4f, 10.6f), (16.6f, 10.6f) })
             {
-                Shapes.Cylinder(root, P(x, 0.36f, z), V(0.07f, 0.36f, 0.07f), gold, "Table post");
-                Shapes.Cylinder(root, P(x, 0.73f, z), V(0.8f, 0.03f, 0.8f), Shapes.Mat(Shapes.Hex("#1B1418"), 0.9f), "Table top");
-                Shapes.Ball(root, P(x, 0.82f, z), 0.12f, Shapes.Glow(Shapes.Hex("#FFC27A")), "Candle");
+                Put(new[] { "tableRound" }, V(x, 0, z), 0, V(0.8f, 0.74f, 0.8f), false); Put(new[] { "candles" }, V(x, 0.75f, z), 0, V(0.24f, 0.16f, 0.14f), false);
                 Put(new[] { "loungeChair", "chairCushion" }, V(x - 0.85f, 0, z), 90, V(0.8f, 0.8f, 0.8f));
                 Put(new[] { "loungeChair", "chairCushion" }, V(x + 0.85f, 0, z), 270, V(0.8f, 0.8f, 0.8f));
                 Block(V(x, 0, z), 0, V(0.8f, 1, 0.8f));

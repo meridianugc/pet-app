@@ -100,6 +100,7 @@ namespace PocketPet
             Rig.Bounds = LoungeRoom.Bounds;
             Rig.Focus = LoungeRoom.Center; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 20;
             Rig.Snap();
+            Rig.EnterRoom(45);
             Sfx("ui_open_002", 0.5f);
             loungeShown = -1;
             if (Save.First("gildedlounge")) Toast("The Gilded Lounge. Stage in the back, bar on the left, VIP booths on the right. Vivian runs the place.");
