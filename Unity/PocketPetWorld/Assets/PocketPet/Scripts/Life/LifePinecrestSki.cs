@@ -547,7 +547,7 @@ namespace PocketPet
         void ShowSteer(bool on, bool arrows = true)
         {
             steerL = steerR = false;
-            if (!on) { if (steerPad != null) Destroy(steerPad.gameObject); steerPad = null; return; }
+            if (!on) { if (steerPad != null) { Destroy(steerPad.gameObject); Hud.ShowCorner(true); } steerPad = null; return; }
             if (steerPad != null) return;
             var shield = Ui.Panel("Steer", Hud.Root, new Color(1, 1, 1, 0.004f));
             shield.sprite = null;
@@ -556,6 +556,7 @@ namespace PocketPet
             steerPad.Pressed = () => shieldTapped = true;
             steerPad.Changed = (l, r) => { steerL = l; steerR = r; };
             if (!arrows) return;
+            Hud.ShowCorner(false);
             var safe = Hud.SafeArea(shield.rectTransform);
             for (int side = 0; side < 2; side++)
             {
