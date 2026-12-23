@@ -13,7 +13,7 @@ namespace PocketPet
     public partial class Life
     {
         const float AwayCapHours = 12f, AwayMinMinutes = 10f;
-        long awayFrom = -1;
+        long awayFrom = -1, awayCounted;
 
         static long UnixNow => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -23,7 +23,8 @@ namespace PocketPet
             yield return new WaitForSecondsRealtime(delay);
             long from = awayFrom > 0 ? awayFrom : Save.lastSeen;
             awayFrom = -1;
-            if (from <= 0 || Shooting) yield break;
+            if (from <= 0 || Shooting || from <= awayCounted) yield break;
+            awayCounted = UnixNow;   // never count the same time away twice
             float hours = (UnixNow - from) / 3600f;
             if (hours * 60 < AwayMinMinutes) yield break;
             AwayCatchUp(Mathf.Min(hours, AwayCapHours), hours > AwayCapHours);
