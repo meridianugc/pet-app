@@ -56,14 +56,14 @@ namespace PocketPet
             var brass = Shapes.Mat(Shapes.Hex("#C9A227"), 0.8f);
             // Front doors: a revolving door in the glass front.
             var doors = Group("Front doors", V(14, 0, 0.1f));
-            for (int i = 0; i < 16; i++) if (i % 8 > 1) { float a = i * 22.5f * Mathf.Deg2Rad; Shapes.Box(doors.transform, V(Mathf.Cos(a) * 1.2f, 1.3f, Mathf.Sin(a) * 1.2f), V(0.02f, 2.5f, 0.47f), TowerGlass(), "Drum").transform.localRotation = Quaternion.Euler(0, -i * 22.5f, 0); }
+            for (int i = 0; i < 16; i++) if (i % 8 > 1) { float a = i * 22.5f * Mathf.Deg2Rad; Shapes.Box(doors.transform, V(Mathf.Cos(a) * 1.2f, 1.3f, Mathf.Sin(a) * 1.2f), V(0.02f, 2.5f, 0.47f), DoorGlass(), "Drum").transform.localRotation = Quaternion.Euler(0, -i * 22.5f, 0); }
             // A brass ring on top (open, so you can still see who's in the door from above).
             for (int i = 0; i < 12; i++)
             {
                 float an = i * 30 * Mathf.Deg2Rad;
                 Shapes.Box(doors.transform, V(Mathf.Cos(an) * 1.22f, 2.62f, Mathf.Sin(an) * 1.22f), V(0.16f, 0.1f, 0.66f), brass, "Ring").transform.localRotation = Quaternion.Euler(0, -i * 30, 0);
             }
-            for (int i = 0; i < 4; i++) Shapes.Box(doors.transform, V(0, 1.3f, 0), V(2.3f, 2.5f, 0.04f), TowerGlass(), "Wing").transform.rotation = Quaternion.Euler(0, 45 + i * 90, 0);
+            for (int i = 0; i < 2; i++) Shapes.Box(doors.transform, V(0, 1.3f, 0), V(2.3f, 2.5f, 0.04f), DoorGlass(), "Wing").transform.rotation = Quaternion.Euler(0, 45 + i * 90, 0);
             foreach (var x in new[] { -6f, -3.2f, 3.2f, 6f }) Shapes.Box(root, P(14 + x, 1.6f, 0.02f), V(0.12f, 3.2f, 0.12f), brass, "Mullion");
             Exit = MakeThing(doors, "exit", "Front doors to Summit Street", V(14, 0, 1.5f), 180);
             Rug(V(14, 0.01f, 2.2f), V(3.2f, 0.01f, 2.0f), "#3A3F4C");
