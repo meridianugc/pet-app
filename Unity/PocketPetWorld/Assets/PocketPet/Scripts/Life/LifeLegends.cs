@@ -151,6 +151,7 @@ namespace PocketPet
             legendRoot = Hud.OpenOverlay("Legend");
             legendRoot.gameObject.AddComponent<UiGone>().Gone = LegendGone;
             Hud.SetGameUi(true);
+            if (legendHost != null) legendHost.gameObject.SetActive(false);   // Marco steps out of the picture
             Sfx("ui_maximize_003", 0.45f);
 
             var head = Hud.Card("Head", legendRoot, Hud.Glass);
@@ -260,6 +261,7 @@ namespace PocketPet
             if (this == null || Rig == null) return;
             RestLegend();
             Hud.SetGameUi(false);
+            if (legendHost != null) legendHost.gameObject.SetActive(true);
             legendRoot = null; legendNow = -1; legendPaint = null;
             if (InCar) return;
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Pitch = 46; Rig.Distance = 13; Rig.Snap();
@@ -341,7 +343,7 @@ namespace PocketPet
             yield return Wear(18, "1-r34-chameleon", () => { k().finish = 9; Save.carPaint = "#3A1D5C"; Save.carRim = 2; k().letters = 4; k().height = 3; k().wheelSize = 1; });
             yield return Wear(28, "6-demon-matte-rear", () => { k().finish = 6; Save.carParts[4] = 3; k().plate = "NO LIFT"; k().tail = 1; Save.nitrous = 2; Save.kit[4] = 2; }, 28, 12);
             yield return Wear(33, "9-gt3rs-camo-widebody", () => { k().livery = 9; k().liveryColor = 1; Save.kit[2] = 2; Save.carRim = 14; Save.carParts[10] = 3; k().wheelSize = 2; });
-            yield return Wear(21, "a-s15-stance-front", () => { k().camber = 4; k().height = 3; k().spacer = 3; Save.carRim = 5; k().wheelColor = 12; k().finish = 4; Save.kit[2] = 2; k().head = 2; MyCar.SetLights(true); }, 178, 6);
+            yield return Wear(21, "a-s15-stance-front", () => { k().camber = 4; k().height = 3; k().spacer = 3; Save.carRim = 5; k().wheelColor = 12; k().finish = 4; Save.kit[2] = 2; k().head = 2; Save.kitFinish = 1; MyCar.SetLights(true); }, 178, 6);
             yield return Wear(12, "d-old-rspec-slash", () => { k().livery = 18; k().liveryColor = 3; Save.carRim = 2; k().height = 2; k().letters = 3; });
             yield return Wear(13, "e-old-mustang-wrap", () => { k().livery = 6; k().liveryColor = 2; Save.carRim = 7; Save.carParts[0] = 2; });
             // Wheels close up, one design after another on one car.
