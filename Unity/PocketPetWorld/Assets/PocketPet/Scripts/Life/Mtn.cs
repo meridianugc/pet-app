@@ -12,7 +12,10 @@ namespace PocketPet
     {
         public const float East = -490, West = -1700, North = 500, South = -694;
         /// The whole height field, including the backdrop peaks past the world's edge.
-        public static readonly Rect Field = Rect.MinMaxRect(-2050, -694, East, 860);
+        public static readonly Rect Field = Rect.MinMaxRect(-2050, -694, East, NorthEnd);
+        /// Where the range runs down to the plain, a little past the airport's end of the world. The heights
+        /// have to reach at least as far as the ground does, or the last row gets stretched into a wall.
+        public const float NorthEnd = 1560;
         /// The flat valley floor where the town is.
         public static readonly Rect Valley = Rect.MinMaxRect(-1500, -200, -1080, 470);
         public static readonly Vector2 LakeC = new Vector2(-1365, 66), LakeR = new Vector2(70, 50);
@@ -170,7 +173,8 @@ namespace PocketPet
             float east = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(East, East - 120, x));
             float coast = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-610, -470, z));
             float valley = Mathf.SmoothStep(0, 1, Mathf.Clamp01(DistOut(Valley, x, z) / 95f));
-            float env = east * coast * valley;
+            float north = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(NorthEnd - 10, NorthEnd - 190, z));
+            float env = east * coast * valley * north;
             if (env <= 0) return 0;
             float n1 = Mathf.PerlinNoise(x / 260f + 11.3f, z / 260f + 7.1f);
             float n2 = Ridged(x / 110f + 3.7f, z / 110f + 9.2f);
