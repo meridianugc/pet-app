@@ -57,6 +57,12 @@ namespace PocketPet
                 a.transform.position = at + Vector3.up * 0.02f;
                 // Face away from the wall, toward the street.
                 a.transform.rotation = Quaternion.LookRotation(Flat(NearestBeatDir(at)) + Vector3.forward * 1e-4f);
+                if (i % 3 != 0)
+                {
+                    // The ones sitting up have an old crate under them.
+                    Shapes.Box(Town.transform, at + Vector3.up * 0.21f, new Vector3(0.44f, 0.42f, 0.4f), Look.Wood("#7A5A3E", 1), "Crate").transform.rotation = a.transform.rotation;
+                    a.transform.position = at + Vector3.up * (0.42f + Sim.SitLift);
+                }
                 a.Play(i % 3 == 0 ? "defeat" : "sitdown");
                 flatsGuys.Add(new FlatsGuy { Body = a, Sits = true, NextLine = Time.time + UnityEngine.Random.Range(6f, 20f) });
                 StartCoroutine(FreezeLater(a, i % 3 == 0 ? "defeat" : "sitdown", 2.5f));

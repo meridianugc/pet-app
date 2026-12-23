@@ -242,6 +242,7 @@ namespace PocketPet
             // Strings of bulbs zigzag from cornice to cornice down the first block.
             float[] xs = { -39, -32, -25, -18, -11, -4, 3 };
             for (int i = 0; i + 1 < xs.Length; i++) Hang(V(xs[i], 4.7f, i % 2 == 0 ? MainN - 0.1f : MainS + 0.1f), V(xs[i + 1], 4.7f, i % 2 == 0 ? MainS + 0.1f : MainN - 0.1f), 0.45f, 0.009f, 16, true);
+            NightLight(xs);
             // Power poles behind the shops with their crossarms, cans and a drop to each roof.
             var timber = Sf("timber", "#5C4632");
             float[] poles = { -41.5f, -14.5f, 13.9f, 35.2f };
@@ -263,6 +264,25 @@ namespace PocketPet
             }
             k.Build(g, "Wires", false, true);
             foreach (var r in bulbs.Build(g, "Bulbs", false).GetComponentsInChildren<Renderer>()) LampGlows.Add(r);
+        }
+
+        /// After dark: warm light under the bulb strings, and every shop window spilling onto its sidewalk.
+        void NightLight(float[] strings)
+        {
+            for (int i = 0; i + 1 < strings.Length; i++) LightPool(V((strings[i] + strings[i + 1]) / 2, 0.135f, -62), Vector3.forward, 11, 9.5f);
+            foreach (var s in MainShops)
+            {
+                var toRoad = s.North ? Vector3.back : Vector3.forward;
+                LightPool(V(s.X, 0.14f, s.Front) + toRoad * 1.7f, toRoad, 5.2f, (s.X1 - s.X0) * 0.95f);
+            }
+            foreach (float x in new[] { -30f, -12f, 24f, 62f, 92f })
+            {
+                var l = new GameObject("Main Street light").AddComponent<Light>();
+                l.transform.SetParent(root, false);
+                l.transform.position = V(x, 4.6f, -62);
+                l.type = LightType.Point; l.range = 15; l.color = Shapes.Hex("#FFD9A0"); l.shadows = LightShadows.None;
+                StreetLights.Add(l);
+            }
         }
 
         /// The gap between the bakery and the laundry: bins, a dumpster, boxes and posters on the brick.
