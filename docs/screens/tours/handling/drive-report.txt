@@ -1,0 +1,47 @@
+straight flat out @30: moved 0.0, 0.0, 93.9  speed 30.2  yaw 0  bumps 0 (hardest 0.0)  air 0  camera 6.19-9.22 wobble 0.2 cm
+steady 45 m/s @60: moved 0.0, 0.0, 114.1  speed 37.7  yaw 0  bumps 0 (hardest 0.0)  air 0  camera 9.38-10.18 wobble 0.1 cm
+steady 45 m/s @30: moved 0.0, 0.0, 114.7  speed 37.7  yaw 0  bumps 0 (hardest 0.0)  air 0  camera 10.18-10.23 wobble 0.0 cm
+steady 45 m/s @uneven: moved 0.0, 0.0, 115.0  speed 37.7  yaw 0  bumps 0 (hardest 0.0)  air 0  camera 10.18-10.25 wobble 0.1 cm
+wall head on @30: moved 0.0, 0.0, 117.5  speed 0.0  yaw 0  bumps 1 (hardest 36.6)  air 0  camera 6.48-10.16 wobble 17.6 cm
+along a wall, steering into it @30: moved 2.2, 0.0, 130.7  speed 34.5  yaw 0  bumps 1 (hardest 5.1)  air 0  camera 6.27-9.79 wobble 1.5 cm
+wall at 15 degrees @30: moved 2.2, 0.0, 127.8  speed 34.6  yaw -15  bumps 1 (hardest 8.0)  air 0  camera 9.33-9.81 wobble 2.0 cm
+behind a slower car @30: moved 0.0, 0.0, 112.8  speed 18.0  yaw 0  bumps 1 (hardest 18.3)  air 0  camera 8.13-10.05 wobble 11.1 cm
+into a parked car @30: moved 0.0, 0.0, 37.5  speed 0.0  yaw 0  bumps 7 (hardest 25.9)  air 0  camera 6.27-8.23 wobble 22.6 cm
+I-5 deck into the outer rail @60: moved 138.4, 0.0, -7.1  speed 38.1  yaw 1  bumps 1 (hardest 8.1)  air 0  camera 6.16-10.12 wobble 1.0 cm
+I-5 deck into the outer rail @30: moved 139.5, 0.0, -7.1  speed 38.2  yaw 1  bumps 1 (hardest 8.1)  air 0  camera 9.67-10.18 wobble 2.2 cm
+I-5 deck into the outer rail @uneven: moved 138.8, 0.0, -7.1  speed 38.2  yaw 1  bumps 1 (hardest 8.1)  air 0  camera 9.68-10.18 wobble 2.6 cm
+I-5 deck into the center barrier @60: moved 140.3, 0.0, 5.7  speed 38.7  yaw 0  bumps 1 (hardest 7.1)  air 0  camera 9.68-10.22 wobble 0.9 cm
+I-5 deck into the center barrier @30: moved 140.9, 0.0, 5.7  speed 38.8  yaw 0  bumps 1 (hardest 7.2)  air 0  camera 9.68-10.24 wobble 1.9 cm
+I-5 deck into the center barrier @uneven: moved 140.2, 0.0, 5.7  speed 38.8  yaw 0  bumps 1 (hardest 7.2)  air 0  camera 9.69-10.24 wobble 2.8 cm
+Loop 1 along the center barrier @30: moved 77.3, 0.0, 3.6  speed 0.0  yaw -8  bumps 3 (hardest 36.2)  air 0  camera 6.29-10.25 wobble 17.6 cm
+Loop 1 hill @30: moved 211.6, 0.0, 0.3  speed 41.7  yaw 0  bumps 0 (hardest 0.0)  air 2  camera 6.25-10.54 wobble 0.8 cm
+I-5 climb @30: moved 0.0, 14.0, 217.1  speed 39.8  yaw 0  bumps 0 (hardest 0.0)  air 0  camera 8.45-10.50 wobble 1.7 cm
+corner Wagon at 9 m/s: radius 5 m, 0.60 g, leaves at 4.9, leans 2.7
+corner Wagon at 20 m/s: radius 22 m, 0.99 g, leaves at 13.8, leans 3.0
+corner Wagon at 30 m/s: radius 22 m, 0.99 g, leaves at 13.8, leans 3.0
+corner Hauler at 9 m/s: radius 6 m, 0.78 g, leaves at 6.3, leans 3.3
+corner Hauler at 20 m/s: radius 27 m, 0.91 g, leaves at 14.7, leans 3.5
+corner Hauler at 30 m/s: radius 31 m, 0.92 g, leaves at 15.7, leans 3.5
+corner Mustang Dark Horse at 9 m/s: radius 6 m, 0.91 g, leaves at 7.1, leans 2.1
+corner Mustang Dark Horse at 20 m/s: radius 19 m, 0.00 g, leaves at 0.0, leans 2.6
+corner Mustang Dark Horse at 30 m/s: radius 49 m, 0.82 g, leaves at 15.4, leans 2.6
+corner 370Z at 9 m/s: radius 6 m, 0.89 g, leaves at 7.1, leans 2.1
+corner 370Z at 20 m/s: radius 20 m, 0.00 g, leaves at 0.0, leans 2.6
+corner 370Z at 30 m/s: radius 49 m, 0.83 g, leaves at 15.5, leans 2.6
+corner 911 GT3 RS at 9 m/s: radius 6 m, 1.03 g, leaves at 7.5, leans 1.9
+corner 911 GT3 RS at 20 m/s: radius 15 m, 0.00 g, leaves at 0.0, leans 2.7
+corner 911 GT3 RS at 30 m/s: radius 37 m, 0.87 g, leaves at 13.5, leans 2.7
+coasting up a Loop 1 hill @30: moved 100.7, 7.0, 2.7  speed 15.4  yaw 0  bumps 0 (hardest 0.0)  air 0  camera 7.60-8.60 wobble 0.4 cm
+I-10 East #1 at 0.35 steering -0.3 @30: moved 85.5, -0.1, 3.6  speed 31.2  yaw 0  bumps 1 (hardest 6.0)  air 0  camera 7.83-9.37 wobble 1.6 cm
+I-10 East #1 at 0.35 steering 0.3 @30: moved 86.3, -0.1, -3.6  speed 31.3  yaw 1  bumps 1 (hardest 6.1)  air 0  camera 9.09-9.45 wobble 1.5 cm
+I-10 East #1 at 0.6 steering -0.3 @30: moved 86.3, -0.1, 3.6  speed 31.3  yaw -1  bumps 1 (hardest 6.1)  air 0  camera 9.09-9.46 wobble 1.5 cm
+I-10 East #1 at 0.6 steering 0.3 @30: moved 86.3, -0.1, -3.6  speed 31.3  yaw 1  bumps 1 (hardest 6.1)  air 0  camera 9.09-9.46 wobble 1.5 cm
+Exit 18 #6 at 0.35 steering -0.3 @30: moved 63.2, -7.1, -56.4  speed 32.0  yaw 34  bumps 1 (hardest 6.4)  air 1  camera 9.06-9.48 wobble 1.6 cm
+Exit 18 #6 at 0.35 steering 0.3 @30: moved 64.5, -7.4, -59.0  speed 32.4  yaw 40  bumps 0 (hardest 0.0)  air 0  camera 9.15-9.55 wobble 0.3 cm
+Exit 18 #6 at 0.6 steering -0.3 @30: moved 29.4, -6.1, -79.7  speed 31.1  yaw 23  bumps 2 (hardest 6.4)  air 1  camera 6.49-9.58 wobble 38.7 cm
+Exit 18 #6 at 0.6 steering 0.3 @30: moved 28.4, -6.1, -83.7  speed 32.9  yaw 35  bumps 0 (hardest 0.0)  air 0  camera 6.97-9.56 wobble 38.8 cm
+Exit 15 #7 at 0.35 steering -0.3 @30: moved -48.7, -6.6, 59.7  speed 29.3  yaw 54  bumps 2 (hardest 7.8)  air 0  camera 6.05-9.63 wobble 38.5 cm
+Exit 15 #7 at 0.35 steering 0.3 @30: moved -49.1, -6.6, 61.4  speed 31.1  yaw 62  bumps 1 (hardest 6.3)  air 1  camera 6.17-9.25 wobble 38.8 cm
+Exit 15 #7 at 0.6 steering -0.3 @30: moved -27.2, -3.9, 72.2  speed 26.8  yaw 32  bumps 2 (hardest 14.7)  air 2  camera 5.42-9.43 wobble 38.4 cm
+Exit 15 #7 at 0.6 steering 0.3 @30: moved -27.8, -3.9, 79.7  speed 33.3  yaw 39  bumps 1 (hardest 6.5)  air 2  camera 5.43-9.51 wobble 38.4 cm
+simulator: 2 fps, slow frames 2 fps | Worst 2 fps at Main Street | Hitches 19, memory 612 MB
