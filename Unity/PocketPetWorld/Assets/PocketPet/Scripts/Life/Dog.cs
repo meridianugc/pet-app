@@ -98,7 +98,7 @@ namespace PocketPet
 
         // ---------- Riding along in the passenger seat ----------
 
-        Transform rideOn;
+        Transform rideOn, ridePerch;
         Transform bodyT;
         void ShowBody(bool on)
         {
@@ -140,9 +140,10 @@ namespace PocketPet
 
         /// Hops in through the passenger door and rides along inside the car, out of sight
         /// (he used to ride on the roof, which looked like a glitch).
-        public void Ride(Transform car)
+        /// On a dirt bike there is no inside: perch is the back of the seat, and he sits there in plain sight.
+        public void Ride(Transform car, Transform perch = null)
         {
-            rideOn = car;
+            rideOn = car; ridePerch = perch;
             rideY = 0.45f;
             hopFrom = transform.position;
             hop = 0;
@@ -153,6 +154,13 @@ namespace PocketPet
             if (Ball != null) Ball.SetActive(false);
             Play("jump_toidle", true);
             Bark();
+        }
+
+        /// Called once the bike under him has moved and leaned this frame.
+        public void HoldOn()
+        {
+            if (rideOn == null || ridePerch == null || hop < 1) return;
+            transform.SetPositionAndRotation(ridePerch.position, ridePerch.rotation);
         }
 
         /// Hops out of the passenger side and trots over next to you.
@@ -182,6 +190,15 @@ namespace PocketPet
                 // First half: hop to the passenger door. Then he is inside, so hide him and keep him on the seat.
                 var door = rideOn.position + rideOn.right * 1.2f; door.y = 0;
                 var seat = rideOn.position + rideOn.rotation * new Vector3(0.4f, rideY, 0.1f);
+                if (ridePerch != null)
+                {
+                    // Up onto the seat behind you, then he holds on back there.
+                    bool up = hop >= 1;
+                    transform.position = up ? ridePerch.position : Vector3.Lerp(hopFrom, ridePerch.position, hop) + Vector3.up * arc;
+                    transform.rotation = Quaternion.Slerp(transform.rotation, ridePerch.rotation, up ? 1 : hop);
+                    if (up) Play("idle");
+                    return true;
+                }
                 if (hop < 1)
                 {
                     transform.position = Vector3.Lerp(hopFrom, door, hop) + Vector3.up * arc;
@@ -210,7 +227,7 @@ namespace PocketPet
             var d = to - transform.position; d.y = 0;
             float far = d.magnitude;
             if (far > 30) { transform.position = to; return true; }
-            float pace = Mathf.Min(far * 3f, 11);
+            float pace = Mathf.Min(far * 3f, 16);
             if (far > 0.15f)
             {
                 transform.position += d.normalized * Mathf.Min(far, pace * Time.deltaTime);
