@@ -164,6 +164,20 @@ namespace PocketPet.EditorTools
                 m.SetFloat("_SmoothEdges", msaa ? 1 : 0); m.SetFloat("_AlphaToMask", msaa ? 1 : 0);
                 if (msaa) m.EnableKeyword("_SMOOTH_EDGES"); else m.DisableKeyword("_SMOOTH_EDGES");
             });
+            // People: one template for each kind of surface, so every variant ships (Avatar.cs).
+            foreach (var kind in new[] { "Cloth", "Skin", "Hair", "Eye", "Lash" })
+                Save("Person" + kind, "PocketPet/Person", m =>
+                {
+                    bool strands = kind == "Hair" || kind == "Lash", msaa = ((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline)?.msaaSampleCount > 1 && kind == "Hair";
+                    foreach (var k in new[] { "CLOTH", "SKIN", "HAIR", "EYE" }) m.DisableKeyword("_KIND_" + k);
+                    m.EnableKeyword(strands ? "_KIND_HAIR" : "_KIND_" + kind.ToUpperInvariant());
+                    m.SetTexture("_Fine", SurfMap("micro_n.jpg"));
+                    m.SetFloat("_Cull", strands || kind == "Cloth" ? 0 : 2);
+                    if (msaa) m.EnableKeyword("_SMOOTH_EDGES"); else m.DisableKeyword("_SMOOTH_EDGES");
+                    m.SetFloat("_SmoothEdges", msaa ? 1 : 0); m.SetFloat("_AlphaToMask", msaa ? 1 : 0);
+                    m.renderQueue = kind == "Hair" ? (int)RenderQueue.AlphaTest : kind == "Lash" ? (int)RenderQueue.Transparent - 10 : (int)RenderQueue.Geometry;
+                    if (kind == "Lash") { m.SetFloat("_Soft", 1); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); }
+                });
             Save("Leaf", "Universal Render Pipeline/Lit", m =>
             {
                 // Leaf and flower cards: cut out of their texture and seen from both sides.

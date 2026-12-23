@@ -44,6 +44,14 @@ namespace PocketPet
             yield return snap("503-face-close", 1.2f);
             Hold(at + new Vector3(0.43f, H * 0.93f, 0.9f), at + new Vector3(0.43f, H * 0.9f, 0), 35);
             yield return snap("503b-face-close", 1.2f);
+            // Every face up close, talking to the one beside them.
+            for (int i = 0; i < crowd.Count; i++)
+            {
+                float x = (i - 5.5f) * 0.85f;
+                crowd[i].LookAt = at + new Vector3(x + 0.5f, H * 0.88f, 2.5f);
+                Hold(at + new Vector3(x + 0.12f, H * 0.93f, 1.0f), at + new Vector3(x, H * 0.88f, 0), 34);
+                yield return snap("51" + (char)('a' + i) + "-face", 0.8f);
+            }
             // From behind at waist height: the pants must stay hidden under every top.
             Hold(at + new Vector3(-2.55f, H * 0.6f, -3.0f), at + new Vector3(-2.55f, H * 0.55f, 0), 42);
             yield return snap("503c-backs-left", 1.2f);

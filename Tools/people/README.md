@@ -1,4 +1,20 @@
-# Real-proportion people
+# People
+
+The people in the game now come from `real/` (below). The older scripts next to it made their skeletons and clips
+and are kept for that.
+
+## real/
+
+Photo skin, real hair and real clothes on the same skeletons and clips (`pip install bpy`, Python 3.11).
+
+- Source: `makehuman-data_1.1.1-1.2_all.deb` from old-releases.ubuntu.com, unpacked; point `MH_DATA` at its `usr/share/makehuman/data`.
+- `looks.py`: who wears what. The body numbers must stay as they are, the clips fit those skeletons.
+- `tex.py <out> [clothes|hair|lashes|eyes|skins]`: photos turned gray so the game can tint them, plus bumps, into `Resources/Packs/People/Tex`.
+- `build.py <name> <folder with the current fbx files> <out>`: one person, three levels (`Person_LOD0-2`), with Blink, Talk and Smile shapes.
+- `shot.py` and `sheet.sh` draw quick previews.
+- In the game: `Avatar.DressReal` (materials by name), `Shaders/Person.shader`, `ModelImport.cs`.
+
+# Real-proportion people (older)
 
 Headless Blender (`pip install bpy`, Python 3.11) builds the 12 people in `Unity/PocketPetWorld/Assets/Resources/Packs/People`.
 
