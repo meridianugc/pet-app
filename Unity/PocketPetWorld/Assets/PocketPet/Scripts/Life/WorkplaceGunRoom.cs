@@ -196,10 +196,10 @@ namespace PocketPet
             SetRoundDoor(0);
 
             // ----- The armory wall on the back wall -----
-            Shapes.Box(root, R(9, 1.65f, D - 0.06f), V(7.8f, 2.6f, 0.06f), dark, "Gun wall");
+            Shapes.Box(root, R(9, 1.65f, D - 0.06f), V(7.8f, 2.6f, 0.06f), Shapes.Mat(Shapes.Hex("#CDBFA6"), 0.15f), "Gun wall");   // pale, so black guns stand out
             Shapes.Box(root, R(9, 0.3f, D - 0.35f), V(7.8f, 0.6f, 0.6f), Shapes.Mat(Shapes.Hex("#1F2228"), 0.5f), "Cabinet base");
             for (int i = 0; i < 6; i++) Shapes.Box(root, R(6.0f + i * 1.2f, 0.3f, D - 0.66f), V(0.5f, 0.03f, 0.02f), steel, "Drawer pull");
-            for (int i = 0; i < 8; i++) Shapes.Box(root, R(9, 0.85f + i * 0.27f, D - 0.1f), V(7.6f, 0.04f, 0.03f), slat, "Slat");
+            for (int i = 0; i < 8; i++) Shapes.Box(root, R(9, 0.85f + i * 0.27f, D - 0.1f), V(7.6f, 0.02f, 0.03f), Shapes.Mat(Shapes.Hex("#A8977A"), 0.15f), "Slat");
             foreach (var x in new[] { 5.05f, 12.95f }) Shapes.Box(root, R(x, 1.65f, D - 0.2f), V(0.1f, 2.7f, 0.3f), gunmetal, "Case side");
             Shapes.Box(root, R(9, 2.98f, D - 0.2f), V(8.0f, 0.1f, 0.34f), gunmetal, "Case top");
             Shapes.Box(root, R(9, 2.9f, D - 0.12f), V(7.6f, 0.04f, 0.05f), amber, "Wall light");

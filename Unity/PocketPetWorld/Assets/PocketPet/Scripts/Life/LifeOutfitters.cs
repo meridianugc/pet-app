@@ -377,10 +377,11 @@ namespace PocketPet
                 var a = Arms.Ammo[k];
                 int price = Mathf.RoundToInt(a.price * markup);
                 var card = ShopCard(area, i, kinds.Length, a.color, "Ammo", a.name, out float w);
+                bool slim = w < 180;    // four across at Vic's: shorter words so nothing wraps
                 var uses = new List<string>();
                 foreach (var g in Arms.Guns) if (g.Ammo == k && !uses.Contains(Arms.Types[g.Type].name.ToLower())) uses.Add(Arms.Types[g.Type].name.ToLower());
                 Shelf(card, w, "ammo" + k, p => Arms.AmmoModel(p, k), 24, 16);
-                var have = Ui.Label("Have", card, Save.ammo[k] + " rounds", 30, Color.white, true, TextAnchor.MiddleLeft);
+                var have = Ui.Label("Have", card, Save.ammo[k] + (slim ? "" : " rounds"), 30, Color.white, true, TextAnchor.MiddleLeft);
                 Ui.Place(have.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(w - 36, 44));
                 bool fits = Save.guns.Exists(g => Arms.Guns[g].Ammo == k);
                 var tip = Ui.Label("Tip", card, "Box of " + a.box + ". " + (fits ? "Fits a gun you own." : "For " + string.Join(", ", uses) + "."), 18, fits ? Hud.Mint : Hud.Muted, false, TextAnchor.UpperLeft);
@@ -389,8 +390,8 @@ namespace PocketPet
                 int kk = k;
                 bool can1 = vic ? Save.money + Save.dirty >= price : CanBuy(Save, price);
                 bool can5 = vic ? Save.money + Save.dirty >= price * 5 : CanBuy(Save, price * 5);
-                CardButton(card, w, "5 boxes · $" + (price * 5), can5, () => BuyAmmo(kk, 5, price, vic), 72);
-                CardButton(card, w, "1 box · $" + price, can1, () => BuyAmmo(kk, 1, price, vic));
+                CardButton(card, w, (slim ? "5x  $" : "5 boxes · $") + (price * 5), can5, () => BuyAmmo(kk, 5, price, vic), 72);
+                CardButton(card, w, (slim ? "1x  $" : "1 box · $") + price, can1, () => BuyAmmo(kk, 1, price, vic));
             }
         }
 
