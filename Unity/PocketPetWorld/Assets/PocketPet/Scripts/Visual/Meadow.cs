@@ -69,7 +69,7 @@ namespace PocketPet
             blades = new Material(template) { name = "Blades" }; blades.SetFloat("_Kind", 0);
             far = new Material(template) { name = "Far blades" }; far.SetFloat("_Kind", 1);
             clumps = new Material(template) { name = "Clumps" }; clumps.SetFloat("_Kind", 2); clumps.SetTexture("_BaseMap", Resources.Load<Texture2D>("PocketPet/Nature/tree_c"));
-            nearSheet = Sheet("Near grass", blades, 3, 1, 3, 52, 5);
+            nearSheet = Sheet("Near grass", blades, 3, 1, 3, 95, 5);
             farSheet = Sheet("Far grass", far, 6, 3, 1, 9, 3);
             clumpSheet = Sheet("Clumps", clumps, 12, 3, 1, 0.16f, 4);
         }
