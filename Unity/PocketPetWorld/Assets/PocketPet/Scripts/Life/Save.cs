@@ -204,6 +204,12 @@ namespace PocketPet
         public string armyRoute = "";
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
         public List<string> armyMedals = new List<string>();
+        // Veterans: the tier earned on discharge (0 none, 1 enlisted, 2 NCO, 3 officer, 4 Colonel, 5 General), the rank held, the day.
+        public int vetTier, vetRank = -1, vetDay = -1, generalOpDay = -1;
+        // Ironwood Security, the company a Colonel or General can found: guards on the payroll and the contracts running.
+        public bool ironwood;
+        public int ironwoodGuards, ironwoodEarned, ironwoodDay = -1, ironwoodRep;
+        public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
         public bool gunRoom;
         public int[] safeStock = new int[9];
