@@ -119,6 +119,7 @@ namespace PocketPet
             SetUpGarages();
             SetUpLegends();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
+            Town.Wild();        // trees and bushes on whatever land is still empty
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform));
             StartCoroutine(TellLastFlightCrash());
 
@@ -311,6 +312,9 @@ namespace PocketPet
             int tier = Perf != null && !Shooting ? Perf.Tier : 0;
             Lighting.SetReach(room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
             Reach.Apply(Rig.Cam, tier);
+            var eye = Rig.Cam.transform; var grassAt = Rig.Focus;
+            if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = You.transform.position.y; }
+            Meadow.Tick(grassAt, room ? 0 : tier == 0 ? 1 : tier == 1 ? 0.5f : 0);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
             foreach (var l in Home.Lamps) l.enabled = lamps > 0.05f;
             foreach (var l in Home.Lamps) l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
@@ -850,7 +854,7 @@ namespace PocketPet
             if (OnlyShots == "stock") { yield return StockShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "smuggle") { yield return SmuggleShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "raid") { yield return RaidShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "detail" || OnlyShots == "mainstreet" || OnlyShots == "city" || OnlyShots == "hoods") { yield return DetailShots((n, w) => Snap(n, w), folder, OnlyShots == "detail"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "detail" || OnlyShots == "mainstreet" || OnlyShots == "city" || OnlyShots == "hoods" || OnlyShots == "nature") { yield return DetailShots((n, w) => Snap(n, w), folder, OnlyShots == "detail"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "guns") { yield return GunShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hitzone") { yield return HitZoneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "prone") { yield return ProneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

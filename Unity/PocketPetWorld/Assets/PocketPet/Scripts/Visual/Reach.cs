@@ -27,6 +27,7 @@ namespace PocketPet
         public static int Sort(Transform root)
         {
             int n = 0;
+            Meadow.Learn(root);
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.gameObject.layer != 0) continue;
