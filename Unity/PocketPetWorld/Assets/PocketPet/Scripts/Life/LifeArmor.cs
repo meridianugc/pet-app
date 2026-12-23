@@ -350,15 +350,34 @@ namespace PocketPet
         }
 
         /// In Saltwell's narrow streets the chase camera would end up inside a house: it comes in
-        /// toward the tank until nothing on the map stands between them, then eases back out.
+        /// toward the tank until no wall stands between them, then eases back out.
+        readonly List<Bounds> camWalls = new List<Bounds>();
+        Workplace camWallsOf; int camWallsMission = -2;
         void TankCameraClear(Rig3 t, float dt)
         {
-            if (deployMap == null || deployMap.Grid == null || Rig.FollowTarget != t.Root) return;
+            if (deployMap == null || Rig.FollowTarget != t.Root) return;
+            if (camWallsOf != deployMap || camWallsMission != mission)
+            {
+                camWallsOf = deployMap; camWallsMission = mission; camWalls.Clear();
+                foreach (var r in deployMap.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (armor.Exists(a => a.Root != null && r.transform.IsChildOf(a.Root))) continue;   // the vehicles themselves
+                    var b = r.bounds;
+                    if (b.size.y > 2.4f && b.size.x + b.size.z > 1.5f && b.size.x < 60 && b.size.z < 60 && b.min.y < 1) camWalls.Add(b);
+                }
+            }
             const float want = 13;
-            var back = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.back;
+            var focus = t.Pos + Vector3.up * 2;
+            var dir = Quaternion.Euler(Rig.Pitch, Rig.Yaw, 0) * Vector3.back;
             float clear = want;
-            for (float d = 4; d <= want; d += 0.5f)
-                if (deployMap.Grid.IsBlocked(HouseGrid.ToCell(t.Pos + back * d))) { clear = Mathf.Max(5, d - 1.5f); break; }
+            for (float d = 2.5f; d <= want + 1; d += 0.5f)
+            {
+                var p = focus + dir * d;
+                bool hit = false;
+                foreach (var b in camWalls)
+                    if (p.x > b.min.x - 0.6f && p.x < b.max.x + 0.6f && p.z > b.min.z - 0.6f && p.z < b.max.z + 0.6f && p.y < b.max.y + 0.6f) { hit = true; break; }
+                if (hit) { clear = Mathf.Max(3.5f, d - 1.2f); break; }
+            }
             Rig.Distance = clear < Rig.Distance ? clear : Mathf.MoveTowards(Rig.Distance, clear, 6 * dt);
         }
 
