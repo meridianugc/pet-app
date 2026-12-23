@@ -209,10 +209,12 @@ namespace PocketPet
 
         static Material LeafMat(string hex) => HouseMat.For("Leaf#" + hex);
 
-        static void Agave(Pen p, float x, float z, float size, int seed)
+        static void Orb(Kit k, Material m, Vector3 c, float r, int sides) { k.Dome(m, c, r, r, sides, 3); k.Dome(m, c, r, -r, sides, 3); }
+
+        static void Agave(Pen p, float x, float z, float size, int seed, float y = 0)
         {
             if (p == null) return;
-            var m = Pt(seed % 2 == 0 ? "#7FA08C" : "#6E9A6A", 0.3f); var c = p.P(x, 0.02f, z);
+            var m = Pt(seed % 2 == 0 ? "#7FA08C" : "#6E9A6A", 0.3f); var c = p.P(x, y + 0.02f, z);
             for (int ring = 0; ring < 3; ring++)
                 for (int i = 0; i < 8; i++)
                 {
