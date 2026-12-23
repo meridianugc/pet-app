@@ -93,5 +93,52 @@ namespace PocketPet
             Destroy(row);
             Rig.Mode = CameraRig.View.Overview;
         }
+
+        /// Screenshot tour "legendkit": every Legends car from behind as delivered, then with a new spoiler and a body kit on.
+        IEnumerator LegendKitShots(Func<string, float, IEnumerator> snap)
+        {
+            void Hold(Vector3 eye, Vector3 target, float fov) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye)); }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.minute = 13 * 60; Save.money = 500000;
+            You.transform.position = BayAt + new Vector3(-30, 0, 12);
+            HideBayWalls(true);
+            EnsurePerf();
+            for (int idx = 17; idx <= 40 && idx < Car.Lineup.Length; idx++)
+            {
+                var spec = Car.Lineup[idx];
+                string name = spec.Kit.Substring(3), num = "99" + (char)('a' + idx - 17);
+                Save.car = idx; Save.carClaimed = true; Save.carPaint = ""; Save.carGlow = ""; Save.kitFinish = 0; Save.nitrous = 0; Save.carLook = new CarLook();
+                Save.kit = new int[KitParts.Length]; Save.carParts = new int[PerfParts.Length];
+                RebuildCar();
+                if (MyCar == null) continue;
+                var t = MyCar.transform;
+                t.SetPositionAndRotation(new Vector3(BayAt.x, 0, BayAt.z), Quaternion.Euler(0, 90, 0));
+                MyCar.Stop();
+                float L = MyCar.Length;
+                Vector3 At(float x, float y, float z) => t.position + t.right * x + Vector3.up * y + t.forward * z;
+                bool wing = BlenderCar.Part(MyCar.Body, "StockWing") != null;
+                // Every third winged car wears color-shift paint, which has to run on across the wing.
+                Save.carLook.finish = wing && idx % 3 == 0 ? 9 : 0;
+                MyCar.Spec = MySpec(); ApplyMods(MyCar);
+                Hold(At(-2.9f, 1.45f, -L * 0.5f - 2.6f), At(0, 0.6f, -0.1f), 42);
+                if (wing) yield return snap(num + "1-" + name + "-factory-wing", 1f);
+                Save.kit[0] = 1 + idx % 2; Save.kit[4] = 1 + idx % 4; Save.kit[6] = 1 + idx % 2; Save.carParts[0] = 2;
+                MyCar.Spec = MySpec(); ApplyMods(MyCar);
+                yield return snap(num + "2-" + name + "-new-spoiler", 1f);
+                Hold(At(2.9f, 1.35f, L * 0.5f + 2.6f), At(0, 0.55f, 0.1f), 42);
+                yield return snap(num + "3-" + name + "-kit-front", 0.6f);
+                // Back to stock: the factory wing has to come back.
+                if (wing && idx % 5 == 0)
+                {
+                    Save.kit = new int[KitParts.Length]; MyCar.Spec = MySpec(); ApplyMods(MyCar);
+                    Hold(At(-2.9f, 1.45f, -L * 0.5f - 2.6f), At(0, 0.6f, -0.1f), 42);
+                    yield return snap(num + "4-" + name + "-back-to-stock", 1f);
+                }
+            }
+            HideBayWalls(false);
+            Rig.Mode = CameraRig.View.Overview;
+        }
     }
 }
