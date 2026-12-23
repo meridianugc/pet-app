@@ -1,0 +1,19 @@
+ok    visitor pass gets you past security
+in the terminal: 533 MB in use, 0 MB graphics
+ok    escalator down from greathall to airtrain
+ok    on the train, doors shut and moving
+ok    stopped at A, longest pause on the way 1234 ms
+ok    escalator up from airtrain to concourse1
+ok    moving walkway carried you 6.2 m
+concourse1: 561 MB in use, 0 MB graphics
+ok    escalator down from concourse1 to airtrain
+ok    on the train, doors shut and moving
+FAIL  stopped at C, longest pause on the way 3596 ms
+ok    escalator up from airtrain to concourse1
+ok    moving walkway carried you 6.2 m
+concourse1: 565 MB in use, 0 MB graphics
+ok    escalator down from concourse1 to airtrain
+ok    on the train, doors shut and moving
+FAIL  stopped at A, longest pause on the way 3576 ms
+ok    escalator up from airtrain to greathall
+not in a concourse, stopping here
