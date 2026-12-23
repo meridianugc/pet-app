@@ -61,18 +61,25 @@ namespace PocketPet
         /// Out past the old north wall the land is a no-go area for cars: open it up along the new roads.
         void OpenBeltRoads()
         {
+            // Only the big no-go areas are cut, but every piece left of one is cut by the next road too.
+            var pieces = new List<Rect>();
+            for (int i = Solids.Count - 1; i >= 0; i--)
+                if (Solids[i].width * Solids[i].height >= 6000 && beltRoadAreas.Exists(h => h.Overlaps(Solids[i]))) { pieces.Add(Solids[i]); Solids.RemoveAt(i); }
             foreach (var h in beltRoadAreas)
-                for (int i = Solids.Count - 1; i >= 0; i--)
+            {
+                var next = new List<Rect>();
+                foreach (var s in pieces)
                 {
-                    var s = Solids[i];
-                    if (s.width * s.height < 6000 || !s.Overlaps(h)) continue;
-                    Solids.RemoveAt(i);
+                    if (!s.Overlaps(h)) { next.Add(s); continue; }
                     float x0 = Mathf.Max(s.xMin, h.xMin), x1 = Mathf.Min(s.xMax, h.xMax);
-                    if (h.xMin > s.xMin) Solids.Add(Rect.MinMaxRect(s.xMin, s.yMin, h.xMin, s.yMax));
-                    if (h.xMax < s.xMax) Solids.Add(Rect.MinMaxRect(h.xMax, s.yMin, s.xMax, s.yMax));
-                    if (h.yMin > s.yMin) Solids.Add(Rect.MinMaxRect(x0, s.yMin, x1, h.yMin));
-                    if (h.yMax < s.yMax) Solids.Add(Rect.MinMaxRect(x0, h.yMax, x1, s.yMax));
+                    if (h.xMin > s.xMin) next.Add(Rect.MinMaxRect(s.xMin, s.yMin, h.xMin, s.yMax));
+                    if (h.xMax < s.xMax) next.Add(Rect.MinMaxRect(h.xMax, s.yMin, s.xMax, s.yMax));
+                    if (h.yMin > s.yMin) next.Add(Rect.MinMaxRect(x0, s.yMin, x1, h.yMin));
+                    if (h.yMax < s.yMax) next.Add(Rect.MinMaxRect(x0, h.yMax, x1, s.yMax));
                 }
+                pieces = next;
+            }
+            Solids.AddRange(pieces);
         }
 
         public bool NearBeltRoad(float x, float z, float pad)
