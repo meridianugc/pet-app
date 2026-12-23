@@ -30,7 +30,7 @@ namespace PocketPet
         // Travel: the country you're in ("" = home), your ticket, passport stamps, your parked car.
         public string abroad = "";
         public string ticketTo = "", ticketFrom = "";
-        public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1;
+        public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1, summitDay = -9;
         public long ticketDep = -1;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
@@ -123,7 +123,7 @@ namespace PocketPet
         // Pinecrest: the ski hill, sleds, the trail, the campground, wildlife photos.
         public int skiDay = -1, skiGearDay = -1, skiRuns, skiTricks, skiGates, sledRentDay = -1, hikes, lookouts, smokeCalls, campDay = -1, campNights, wildPhotos, wildPhotoCount;
         public bool skiPass, ownSkis, ownBoard, boardOn, sledOwned, photoSetPaid;
-        public float[] skiBest = new float[3];
+        public float[] skiBest = new float[3]; public int skiCourse;
         public float sledBestLap;
         // Pinecrest part 3: cabins, jobs, events, and the after-dark side in the mountains.
         public int[] pineCabins = new int[6];      // 0 for sale, 1 yours, 2 rented to skiers

@@ -43,7 +43,7 @@ namespace PocketPet
             const float Step = 340f;
             var cands = new List<(Road r, float s, float d)>();
             for (float ax = World.xMin + Step / 2; ax < World.xMax; ax += Step)
-                for (float az = World.yMin + Step / 2; az < World.yMax; az += Step)
+                for (float az = -880 + Step / 2; az < World.yMax; az += Step)
                 {
                     var anchor = new Vector2(ax, az);
                     cands.Clear();
@@ -207,7 +207,7 @@ namespace PocketPet
             Sign(g.TransformPoint(new Vector3(11.5f, 6.8f, -PadDeep / 2 + 1.2f)), yaw + 180, "Pump & Go  $" + price.ToString("0.00"), "#E2463A", 4.2f, 1.1f, g);
             Solid(new Vector3(11.5f, 0, -PadDeep / 2 + 1.2f), 0.6f, 0.6f);
 
-            foreach (var x in solidsHere) { Solids.Add(x); carSolids.Add(x); }
+            foreach (var x in solidsHere) if (!Small(x) && Mathf.Min(x.width, x.height) > 0.7f) { Solids.Add(x); carSolids.Add(x); }   // props are pass-through; only the shop stops you
             // Where you can fill up: the lanes under the canopy.
             var z0 = g.TransformPoint(new Vector3(-9.5f, 0, cz - 4.5f)); var z1 = g.TransformPoint(new Vector3(9.5f, 0, cz + 4.5f));
             GasZones.Add(Rect.MinMaxRect(Mathf.Min(z0.x, z1.x), Mathf.Min(z0.z, z1.z), Mathf.Max(z0.x, z1.x), Mathf.Max(z0.z, z1.z)));

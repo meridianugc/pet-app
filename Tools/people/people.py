@@ -32,7 +32,7 @@ if __name__ == '__main__':
     run(argv[0], argv[1] if len(argv) > 1 and argv[1] != 'export' else None)
 
 TEXMAP = {'knit.png': 'knit', 'denim.png': 'denim', 'wool.png': 'wool', 'canvas.png': 'canvas', 'leather.png': 'leather'}
-DEST = '/home/user/pet-app/Unity/PocketPetWorld/Assets/Resources/Packs/People/'
+DEST = os.environ.get('PEOPLE_DEST', '/home/user/pet-app/Unity/PocketPetWorld/Assets/Resources/Packs/People/')
 
 def export(name):
     import shutil, os

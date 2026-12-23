@@ -260,7 +260,7 @@ namespace PocketPet
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p)) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
@@ -300,7 +300,7 @@ namespace PocketPet
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => (ThirdPerson || InRoom || ParkingGarage.OnFoot) && Mode == View.Overview && Outdoors && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && Mode == View.Overview && (Outdoors || Hall.In != null) && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
         static bool InRoom => Avatar.Player != null && Town.RoomAt(Avatar.Player.position, out _, out _);
         public float ShoulderDistance = 3.1f, ShoulderPitch = 8f;
@@ -337,6 +337,9 @@ namespace PocketPet
             if (Shoulder) { ShoulderPitch = Mathf.Clamp(ShoulderPitch + d, -35, 62); return; }
             Pitch = Mathf.Clamp(Pitch + d, MinPitch, 75);
         }
+
+        /// Start the over-the-shoulder view looking this way, instead of the way you happen to face.
+        public void ShoulderFrom(float yaw) { Yaw = yaw; wasShoulder = true; lookedAt = Time.unscaledTime + 0.6f; shoulderPivotLast = Avatar.Player.position; }
 
         void ApplyShoulder(bool snap)
         {
@@ -377,6 +380,7 @@ namespace PocketPet
                 if (deck < 9999 && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
             }
             if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
+            if (Hall.At(me.position)) position = Hall.CameraFit(look, position);
             Cam.nearClipPlane = 0.08f;
             if (Cam.fieldOfView != 55) Cam.fieldOfView = snap ? 55 : Mathf.MoveTowards(Cam.fieldOfView, 55, dt * 40);
             shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * 16));

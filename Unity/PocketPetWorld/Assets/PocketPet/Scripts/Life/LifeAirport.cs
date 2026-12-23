@@ -19,7 +19,7 @@ namespace PocketPet
         static readonly string[] FareNames = { "Economy", "Business", "First" };
         public const bool SwedenOpen = true;
 
-        Workplace airHome, cabin;
+        Workplace cabin;
         readonly Dictionary<string, Workplace> airAbroad = new Dictionary<string, Workplace>();
         Workplace airIn;              // the terminal you're standing in
         bool flying, boarded, arriving, renting, skipFlight;
@@ -62,14 +62,14 @@ namespace PocketPet
         void SetUpAirport()
         {
             Workplace.NextAir = null;
-            airHome = Workplace.Build(transform, "airport", new Vector3(5200, 0, 30));
-            WireTerminal(airHome, "");
             cabin = Workplace.Build(transform, "cabin", new Vector3(5700, 0, 30));
             WireCabin();
 
             var door = new GameObject("Terminal door");
             door.transform.SetParent(Town.transform, false);
             door.transform.position = Town.TerminalDoor;
+            SetUpSummit();
+            SetUpCityTrain();
             var t = door.AddComponent<Thing>();
             t.Id = "terminaldoor"; t.Title = "Maple International";
             t.Stand = Town.TerminalStand; t.Face = 0;
@@ -128,28 +128,26 @@ namespace PocketPet
         void WireTerminal(Workplace w, string where)
         {
             w.AirExit.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
-            w.ArriveDoor.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
-            foreach (var desk in new[] { w.Kiosk, w.CheckIn })
+            if (w.Upper == null) w.ArriveDoor.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
+            if (w.Upper != null) WireHall(w);
+            var desks = new List<Thing> { w.Kiosk }; if (w.Desks.Count > 0) desks.AddRange(w.Desks); else desks.Add(w.CheckIn);
+            foreach (var desk in desks)
             {
                 desk.Add(new Act { Name = "Check in", Minutes = 2, Line = desk == w.Kiosk ? null : "Here's my passport.",
-                    Blocked = s => s.ticketTo == "" ? "Buy a ticket first" : s.ticketFrom != s.abroad ? "That ticket leaves from " + AirportName(s.ticketFrom) : s.checkedIn ? "You're checked in. Gate A" + (s.ticketGate + 1) : null,
+                    Blocked = s => s.ticketTo == "" ? "Buy a ticket first" : s.ticketFrom != s.abroad ? "That ticket leaves from " + AirportName(s.ticketFrom) : s.checkedIn ? "You're checked in. Gate " + MyGate : null,
                     OnDone = l => l.CheckInNow() });
                 desk.Add(new Act { Name = "Buy a ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
             }
             w.Security.Add(new Act { Name = "Go through security", Minutes = 3, Line = "Shoes off, laptop out.", Anim = "pickup", Loop = false,
-                Blocked = s => arriving ? "Head to passport control" : !s.checkedIn ? "Check in at the desks first" : gunOut ? "Holster your gun first. Your guns go in your checked bag." : null,
+                Blocked = s => arriving ? "Head to passport control" : !s.checkedIn && where != "" ? "Check in at the desks first" : gunOut ? "Holster your gun first. Your guns go in your checked bag." : null,
                 OnDone = l => l.ScreenBags(w) });
             w.BackToCheckIn.Add(new Act { Name = "Leave", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.Save.cleared = false; l.You.ResetAll(); l.You.Place(w.LandsideIn, 180); } });
             w.Passport.Add(new Act { Name = "Show your passport", Minutes = 1, Line = "Here you go.", Blocked = s => arriving ? null : "This line is for arriving passengers", OnDone = l => l.PassportDone(w, where) });
             w.BagClaim.Add(new Act { Name = "Grab your bag", Minutes = 2, Anim = "pickup", Loop = false, Line = "That's mine!", Done = "Got your bag. The exit's on your left." });
-            for (int i = 0; i < w.GatePods.Count; i++)
-            {
-                int g = i;
-                w.GatePods[i].Add(new Act { Name = "Board the flight", Minutes = 1, Line = "Boarding pass? Here.",
-                    Blocked = s => arriving ? "You just landed. Passport control is that way" : !s.checkedIn ? "Check in first" : !s.cleared ? "Go through security first" : s.ticketGate != g ? "Your flight boards at Gate A" + (s.ticketGate + 1) : null,
-                    OnDone = l => l.Board() });
-                w.GatePods[i].Add(new Act { Name = "Ask about the flight", Minutes = 0, OnDone = l => l.Toast(l.Save.ticketTo == "" ? "No ticket yet. The desks out front sell them." : "Flight " + l.FlightCode + " to " + CityOf(l.Save.ticketTo) + " boards at Gate A" + (l.Save.ticketGate + 1) + ". Seat " + l.MySeat + ".") });
-            }
+            WireShops(w);
+            if (w.BridgeDoorA != null) w.BridgeDoorA.Add(new Act { Name = "Walk over the bridge to Gates A", Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorA) });
+            if (w == airHall) return;      // home's gates and shops are out in the concourses
+            WireGates(w, where, 0);
             w.GateFood.Add(new Act { Name = "Burger and fries · $16", Minutes = 15, Cost = 16, Main = Need.Hunger, Gain = 180, Prop = "plate", Line = "Airport prices..." });
             w.GateFood.Add(new Act { Name = "Pasta to go · $14", Minutes = 15, Cost = 14, Main = Need.Hunger, Gain = 160, Prop = "plate" });
             w.CoffeeBar.Add(new Act { Name = "Coffee · $6", Minutes = 8, Cost = 6, Main = Need.Energy, Gain = 120, Prop = "mug", Line = "Big one, please." });
@@ -189,9 +187,11 @@ namespace PocketPet
             Rig.FollowTarget = You.transform;
             Rig.Bounds = w.AirBounds;
             Rig.Focus = at; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 15;
+            Hall.In = w.EyeLevel ? w : null; Hall.FootY = ParkingGarage.FootY = 0;
+            if (w.EyeLevel) { Rig.Yaw = yaw; Rig.Pitch = 10; Rig.Distance = 5; }
             Rig.Snap();
             Sfx("ui_open_002", 0.5f);
-            if (w == airHome && Save.First("airport"))
+            if (w == airHall && Save.First("airport"))
                 Toast(Save.ticketTo == "" ? "Maple International! Buy a ticket at the desks, check in, then security and your gate." : "Check in at the desks, then security is straight ahead.");
         }
 
@@ -209,7 +209,12 @@ namespace PocketPet
             MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             ExitCar();
             if (InCar) return true;
+            // In through the upper doors: you start out on the Departures level.
             EnterTerminal(airHome, airHome.Entry, 0);
+            HallFloor(true);
+            var door = airHome.ValetDoors[side < 0 ? 0 : 1];
+            You.Place(Flat(door.Stand), door.Face + 180);
+            Rig.Snap();
             terminalOut = PocketPet.Town.CurbDoors[side < 0 ? 0 : 1].stand;
             Toast("The valet takes your car down to Arrivals. It'll be right outside the doors.");
             return true;
@@ -218,7 +223,7 @@ namespace PocketPet
         void LeaveTerminal()
         {
             var land = Abroad.Here;
-            airIn = null; ShopIn = null;
+            airIn = null; ShopIn = null; Hall.In = null; Hall.FootY = 0;
             You.ResetAll();
             You.Grid = null;
             var curb = land == null ? terminalOut : null;
@@ -237,17 +242,7 @@ namespace PocketPet
         {
             Hud.CloseModal();
             if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Norrhamn and fly from there."); return; }
-            var items = new List<(string, string, bool, Action)>();
-            if (Save.ticketTo != "")
-                items.Add(("Your ticket", AirportName(Save.ticketFrom) + " to " + CityOf(Save.ticketTo) + " · " + FareNames[Mathf.Clamp(Save.ticketClass, 0, 2)] + (Save.checkedIn ? " · Gate A" + (Save.ticketGate + 1) : " · check in at the airport"), false, () => { }));
-            foreach (var dest in new[] { "", "italy", "sweden" })
-            {
-                if (dest == Save.abroad) continue;
-                bool open = dest != "sweden" || SwedenOpen;
-                string name = dest == "" ? "Home: Maple City" : CityOf(dest) + ", " + CountryOf(dest);
-                items.Add((name, open ? AirportName(dest) + " · " + HoursText(FlightHours(Save.abroad, dest)) + " · from $" + Fare(Save.abroad, dest, 0).ToString("N0") : "Flights start in a coming update", open, () => PickFare(dest)));
-            }
-            Tiles("Fly somewhere", items, 2);
+            OpenFlightBoard();
         }
 
         void PickFare(string dest)
@@ -268,7 +263,7 @@ namespace PocketPet
             Spend(fare, "Flight to " + CityOf(dest));
             Save.ticketTo = dest; Save.ticketFrom = Save.abroad; Save.ticketClass = cls;
             Save.ticketFlight = UnityEngine.Random.Range(100, 990);
-            Save.checkedIn = false; Save.cleared = false; Save.ticketGate = -1;
+            Save.checkedIn = false; Save.cleared &= airIn != null && ShopIn == airIn; Save.ticketGate = -1;
             Sfx("ui_select_003", 0.6f);
             Toast("Booked! Flight " + FlightCode + " to " + CityOf(dest) + ", " + FareNames[cls] + ". Check in at " + AirportName(Save.abroad) + ".");
             Save.Write();
@@ -283,10 +278,10 @@ namespace PocketPet
         void CheckInNow()
         {
             Save.checkedIn = true;
-            Save.ticketGate = UnityEngine.Random.Range(0, 6);
+            Save.ticketGate = UnityEngine.Random.Range(0, Save.abroad == "" ? 24 : 6);
             Sfx("ui_select_003", 0.5f);
             gunOut = false;
-            Toast("Checked in! " + FareNames[Save.ticketClass] + ", seat " + MySeat + ", Gate A" + (Save.ticketGate + 1) + ". Security is straight ahead."
+            Toast("Checked in! " + FareNames[Save.ticketClass] + ", seat " + MySeat + ", Gate " + MyGate + ". Security is straight ahead."
                 + (Save.guns.Count > 0 ? " Your guns are declared and locked in your checked bag; you'll have them when you land." : ""));
         }
 
@@ -303,7 +298,7 @@ namespace PocketPet
                 Buzz();
             }
             else if (stash > 0) Toast("The x-ray guy yawned. Your bag slid right through.");
-            else Toast("All clear. Have a nice flight!");
+            else Toast(Save.checkedIn ? "All clear. Have a nice flight!" + (Save.abroad == "" ? " Gate " + MyGate + ": follow the signs to the train." : "") : "Visitor pass clipped on. Look around all you like.");
             Save.cleared = true;
             You.ResetAll();
             You.Place(w.AirsideIn, 0);
@@ -325,7 +320,7 @@ namespace PocketPet
         void Board()
         {
             boarded = true;
-            airIn = null;
+            airIn = null; Hall.In = null; Hall.FootY = 0;
             ShopIn = cabin;
             You.ResetAll();
             You.Grid = cabin.Grid;
@@ -339,16 +334,24 @@ namespace PocketPet
             Toast("Welcome aboard! You're in seat " + MySeat + ". Find it and sit down.");
         }
 
+        /// Standing at a gate, just off the plane (or just turned back from it).
+        void AtGate(string airport, int gate)
+        {
+            var w = airport == "" ? Concourse(gate / 8 % 3) : TerminalFor(airport);
+            var (at, yaw) = w.GateStand(airport == "" ? gate : gate % 6);
+            EnterTerminal(w, at, yaw);
+        }
+
         void GetOff()
         {
             boarded = false;
-            var w = TerminalFor(Save.abroad);
-            EnterTerminal(w, w.GateDoor(Mathf.Max(0, Save.ticketGate)) + new Vector3(0, 0, -1.5f), 180);
+            AtGate(Save.abroad, Mathf.Max(0, Save.ticketGate));
         }
 
         void TakeOff()
         {
             if (flying || !boarded) return;
+            if (Save.abroad == "") DropHall();      // free its memory for the country you're flying to
             StartCoroutine(Flight());
         }
 
@@ -395,7 +398,7 @@ namespace PocketPet
             jet.GearDown(true); jet.LandingLight(true);
             float s = 0, v = 0, y = 0, pitch = 0, t = 0;
             var stand = a + dir * 260 + side * 48 + Vector3.up * 3;
-            Sfx("ui_open_002", 0.3f);
+            AirSounds.Takeoff();
             while (t < 16 && !skipFlight)
             {
                 float dt = Time.deltaTime; t += dt;
@@ -418,9 +421,12 @@ namespace PocketPet
             var cruise = new Vector3(0, 1600, -15000);
             BuildClouds(cruise);
             clouds.gameObject.SetActive(true);
+            AirSounds.StopJet(); AirSounds.Cabin(true);
             jet.GearDown(false); jet.LandingLight(false);
             float spent = 0; t = 0;
             bool menuShown = false;
+            int homeGate = UnityEngine.Random.Range(0, 24);
+            if (to == "") PlanConcourse(homeGate / 8);
             while ((t < 14 && !skipFlight) || !built || Hud.Busy)
             {
                 float dt = Time.deltaTime; t += dt;
@@ -437,6 +443,7 @@ namespace PocketPet
                 yield return null;
             }
             clouds.gameObject.SetActive(false);
+            AirSounds.Cabin(false);
             AddMinutes(hours * 60);
             Save.needs[(int)Need.Energy] = Mathf.Min(100, Save.needs[(int)Need.Energy] + 10);
 
@@ -483,7 +490,7 @@ namespace PocketPet
             // 4. Off the plane at the gate.
             Save.flights++;
             Save.abroad = to;
-            int gate = Mathf.Max(0, Save.ticketGate);
+            int gate = to == "" ? homeGate : UnityEngine.Random.Range(0, 6);
             Save.ticketTo = ""; Save.ticketFrom = ""; Save.checkedIn = false; Save.cleared = false; Save.ticketGate = -1;
             Rig.Cam.farClipPlane = far0;
             RenderSettings.fogStartDistance = fs0; RenderSettings.fogEndDistance = fe0;
@@ -493,9 +500,8 @@ namespace PocketPet
             Abroad.Crumb(null);
             arriving = true;
             if (to == "" && renting) ReturnRental();
-            var w = TerminalFor(to);
-            EnterTerminal(w, w.GateDoor(gate) + new Vector3(0, 0, -1.5f), 180);
-            Toast(to == "" ? "Welcome back to Maple International! Passport control is beside security." : (land.Hello + " Welcome to " + land.Airport + ". Passport control is beside security, on the right."));
+            AtGate(to, gate);
+            Toast(to == "" ? "Welcome back to Maple International! Take the train to the terminal for passport control." : (land.Hello + " Welcome to " + land.Airport + ". Passport control is beside security, on the right."));
             MochiAway = true;
             Save.Write();
         }
@@ -730,6 +736,7 @@ namespace PocketPet
 
         void AirportTick()
         {
+            HallTick();
             if (flying) return;
             var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             // Came home another way (the vault's car lift or tunnels from a home abroad).
@@ -743,13 +750,13 @@ namespace PocketPet
             if (Abroad.Here != null) Abroad.Stream(mePos);
             ItalyTick();
             NorrlandTick();
-            if (airIn != null && ShopIn == airIn && You.Current == null)
+            if (airIn != null && ShopIn == airIn && airIn.Security != null && !garageRide && You.Current == null)
             {
-                float z = You.transform.position.z - airIn.O.z;
+                float z = Hall.FootY > 1 ? Workplace.AirSecZ - 5 : You.transform.position.z - airIn.S.z;      // upstairs is all before security
                 if (!arriving && !Save.cleared && z > Workplace.AirSecZ + 0.8f)
                 {
                     You.ResetAll(); You.Place(airIn.LandsideIn, 180);
-                    Toast(Save.checkedIn ? "Go through security first." : "Check in at the desks first, then security.");
+                    Toast(Save.checkedIn || airIn == airHall ? "Go through security first." : "Check in at the desks first, then security.");
                 }
                 else if (arriving && z < Workplace.AirSecZ - 0.8f)
                 {

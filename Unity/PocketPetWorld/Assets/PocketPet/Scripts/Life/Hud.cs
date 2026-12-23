@@ -67,6 +67,9 @@ namespace PocketPet
         public event Action<int> SpeedPicked;
         public event Action PhonePressed, SkillsPressed, FindPressed, MapPressed;
         public event Action<bool> RunToggled;
+        public event Action BikePressed;
+        Image bikeButton;
+        public void ShowBike(bool on) { if (bikeButton.gameObject.activeSelf != on) bikeButton.gameObject.SetActive(on); }
         public event Action<int> CancelPressed;
 
         public static Hud Build(Transform parent, Life life, Camera cam)
@@ -196,6 +199,13 @@ namespace PocketPet
             DrivingUi = on;
             foreach (var g in homeUi) g.SetActive(!on);
             walkUi.gameObject.SetActive(!on);
+        }
+
+        /// Clears the corner buttons (phone, map and so on) away while big steering arrows are up.
+        public void ShowCorner(bool on)
+        {
+            if (DrivingUi) return;
+            foreach (var g in homeUi) if (g != needsPanel.gameObject) g.SetActive(on);
         }
 
         /// Hides the needs card and walking controls while a hands-on game is up.
@@ -359,6 +369,13 @@ namespace PocketPet
             RoundButton(walkUi, "run", Glass, Color.white, 96, () => { running = !running; runButton.color = running ? Mint : Glass; RunToggled?.Invoke(running); }, out runButton);
             Ui.Place(runButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 136), new Vector2(96, 96));
             AddCaption(runButton.transform, "Run");
+            // Riding a bike: the picture of it gets you off.
+            RoundButton(walkUi, "run", Glass, Color.white, 96, () => BikePressed?.Invoke(), out bikeButton);
+            Ui.Place(bikeButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 248), new Vector2(96, 96));
+            var bikeArt = bikeButton.transform.Find("Icon").GetComponent<Image>();
+            if (ActIcons.Art("bicycle") != null) { bikeArt.sprite = ActIcons.Art("bicycle"); bikeArt.preserveAspect = true; bikeArt.rectTransform.sizeDelta = new Vector2(62, 62); }
+            AddCaption(bikeButton.transform, "Hop off");
+            bikeButton.gameObject.SetActive(false);
 
             // Bubble.
             var bub = Ui.Panel("Bubble", Root, GlassLight, false, 1.2f);

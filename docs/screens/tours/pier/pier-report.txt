@@ -1,0 +1,12 @@
+stuck at (317.80, 0.00, -646.00)
+pier walk: 0 wet spots, 1 blocked spots
+swimming beside the pier still works: depth 3.0, place name at the end: Sunset Pier
+walking at (321.00, 0.00, -732.77), swim depth 0, body height 0
+bike: from the stand to (320.00, 0.00, -890.10) in 37.2 s, top speed 6.4 m/s
+bike: turned back, now at (316.52, 0.00, -848.98) speed 6.4
+bike: pushed along the rail to (325.71, 0.00, -800.29) speed 0.0
+946-rider-side: hands off their mark by 0.000 and 0.000 m
+947-rider-front: hands off their mark by 0.000 and 0.000 m
+coaster: finished in 59 s of game time, you're at (314.30, 0.00, -877.18), rides 1
+tapping the bike: riding
+after hopping off: you're at (323.60, 0.00, -658.60), body (0.00, 0.00, 0.00), bike at (322.90, 0.02, -658.60)
