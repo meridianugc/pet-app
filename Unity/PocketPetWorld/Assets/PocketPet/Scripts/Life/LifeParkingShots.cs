@@ -63,7 +63,7 @@ namespace PocketPet
             RefreshFleet();
             int FirstBay(int id, int level) { var gg = ParkingGarage.ById(id); int b = level * ParkingGarage.PerLevel + 8; while (!gg.Valid(b)) b++; return b; }
 
-            foreach (var g in ParkingGarage.All)
+            foreach (var g in ParkingGarage.All.FindAll(x => x.Id <= 2))
             {
                 string tag = g.Id == 1 ? "sky" : "maple";
                 Note(g.Name + " foot " + g.Foot + " levels " + g.Levels);
@@ -76,7 +76,7 @@ namespace PocketPet
             }
 
             // Drive it: in off the street, up every ramp, park on the roof.
-            foreach (var g in ParkingGarage.All)
+            foreach (var g in ParkingGarage.All.FindAll(x => x.Id <= 2))
             {
                 string tag = g.Id == 1 ? "sky" : "maple";
                 if (InCar) { MyCar.Stop(); ExitCar(); }

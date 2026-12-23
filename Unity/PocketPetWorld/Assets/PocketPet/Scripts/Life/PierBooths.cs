@@ -7,10 +7,11 @@ namespace PocketPet
     {
         // ---------- The stands along Sunset Pier ----------
 
-        /// Name, main color, second color. The first is the ring toss you can play (LifePalm).
+        /// Name, main color, second color. The first is the ring toss you can play (LifePalm); the third is
+        /// the pier's office, closed in, with the walk-in door from PalmBizSites on its front.
         static readonly (string name, string a, string b)[] PierBooths =
         {
-            ("RING TOSS", "#D8433B", "#FBF3E2"), ("LEMONADE", "#F2B91D", "#FFFBEA"), ("CHURROS", "#2FA56F", "#FBF3E2"), ("POPCORN", "#3A6FC4", "#FBF3E2"),
+            ("RING TOSS", "#D8433B", "#FBF3E2"), ("LEMONADE", "#F2B91D", "#FFFBEA"), ("PIER OFFICE", "#2FA56F", "#FBF3E2"), ("POPCORN", "#3A6FC4", "#FBF3E2"),
             ("ICE CREAM", "#E27299", "#FFF6EE"), ("TAFFY", "#D8433B", "#FFF1D6"), ("BEACH HATS", "#F2B91D", "#FBF3E2"), ("SHAVED ICE", "#1FA3A8", "#F4FBFA"),
         };
 
@@ -51,7 +52,8 @@ namespace PocketPet
             Boards(0, -D + 0.04f, W * 2 - 0.1f, true, 0.1f, Top, -1);
             Boards(-W + 0.04f, 0, D * 2 - 0.1f, false, 0.1f, Top, -1);
             Boards(W - 0.04f, 0, D * 2 - 0.1f, false, 0.1f, Top, 1);
-            Boards(0, D - 0.12f, W * 2 - 0.1f, true, 0.1f, Sill, 1);
+            bool office = kind == 2;
+            Boards(0, D - (office ? 0.04f : 0.12f), W * 2 - 0.1f, true, 0.1f, office ? Top : Sill, 1);
             p.Box(b, 0, 2.42f, D - 0.1f, W * 2 - 0.1f, 0.36f, 0.06f, true);
             p.Box(dark, 0, 0.05f, 0, W * 2 + 0.04f, 0.1f, D * 2 + 0.04f);
             p.Box(wood, 0, 0.12f, 0, W * 2 - 0.12f, 0.04f, D * 2 - 0.12f);
@@ -73,8 +75,8 @@ namespace PocketPet
                 }
             }
             // The counter, with brackets under it.
-            p.Box(wood, 0, Sill + 0.03f, D + 0.02f, W * 2 + 0.06f, 0.06f, 0.52f, true);
-            foreach (var x in new[] { -1.3f, 0, 1.3f }) p.Tube(trim, V(x, 0.72f, D - 0.08f), V(x, Sill, D + 0.22f), 0.022f);
+            if (!office) p.Box(wood, 0, Sill + 0.03f, D + 0.02f, W * 2 + 0.06f, 0.06f, 0.52f, true);
+            if (!office) foreach (var x in new[] { -1.3f, 0, 1.3f }) p.Tube(trim, V(x, 0.72f, D - 0.08f), V(x, Sill, D + 0.22f), 0.022f);
             // Roof: a pitched cap, and a striped awning with a scalloped edge over the counter.
             p.Box(a, 0, Top + 0.06f, 0, W * 2 + 0.36f, 0.12f, D * 2 + 0.3f, true); p.Box(trim, 0, Top + 0.14f, 0, W * 2 + 0.24f, 0.05f, D * 2 + 0.18f);
             p.Box(gap, 0, Top + 0.2f, 0, W * 2, 0.08f, D * 2 - 0.1f);
@@ -94,13 +96,14 @@ namespace PocketPet
             // Inside: a colored back wall with two shelves.
             p.Box(b, 0, 1.4f, -D + 0.09f, W * 2 - 0.2f, 2.3f, 0.02f);
             foreach (var y in new[] { 1.3f, 1.8f }) p.Box(wood, 0, y, -D + 0.25f, W * 2 - 0.3f, 0.035f, 0.32f, true);
+            if (!office) p.Box(dark, 1.36f, Sill + 0.13f, D - 0.05f, 0.26f, 0.14f, 0.24f);
             // Till, menu board on an easel, bin.
-            p.Box(dark, 1.36f, Sill + 0.13f, D - 0.05f, 0.26f, 0.14f, 0.24f); p.Box(Pt("#8FD3E8", 0.8f), 1.36f, Sill + 0.26f, D - 0.12f, 0.22f, 0.13f, 0.02f);
+            if (!office) p.Box(Pt("#8FD3E8", 0.8f), 1.36f, Sill + 0.26f, D - 0.12f, 0.22f, 0.13f, 0.02f);
             p.Tube(wood, V(-1.95f, 0, D + 0.45f), V(-1.95f, 1.1f, D + 0.3f), 0.02f); p.Tube(wood, V(-1.5f, 0, D + 0.45f), V(-1.5f, 1.1f, D + 0.3f), 0.02f); p.Tube(wood, V(-1.72f, 0, D + 0.05f), V(-1.72f, 1.05f, D + 0.3f), 0.02f);
             p.Box(dark, -1.725f, 0.72f, D + 0.375f, 0.5f, 0.62f, 0.02f);
             for (int i = 0; i < 5; i++) { p.Box(i == 0 ? a : b, -1.78f + (i == 0 ? 0.05f : 0), 0.95f - i * 0.1f, D + 0.39f, i == 0 ? 0.36f : 0.26f, i == 0 ? 0.045f : 0.022f, 0.006f); if (i > 0) p.Box(b, -1.55f, 0.95f - i * 0.1f, D + 0.39f, 0.07f, 0.022f, 0.006f); }
             p.Cyl(Pt("#2F5E4E", 0.4f), 2.02f, 0, D - 0.3f, 0.23f, 0.8f, 14, 0.26f); p.Cyl(steel, 2.02f, 0.8f, D - 0.3f, 0.27f, 0.05f, 14); p.Cyl(dark, 2.02f, 0.851f, D - 0.3f, 0.15f, 0.004f, 14);
-            Stock(p, kind, Sill + 0.06f, D, a, b, steel, dark, wood);
+            if (!office) Stock(p, kind, Sill + 0.06f, D, a, b, steel, dark, wood);
         }
 
         static void Stock(Pen p, int kind, float y, float d, Material a, Material b, Material steel, Material dark, Material wood)
@@ -122,12 +125,6 @@ namespace PocketPet
                     for (int i = 0; i < 4; i++) p.Cyl(b, 0.25f + i * 0.13f, y, d + 0.05f, 0.035f, 0.12f + i % 2 * 0.08f, 10, 0.05f);
                     p.Cyl(wood, 0.95f, y, d, 0.12f, 0.08f, 14, 0.17f); for (int i = 0; i < 9; i++) p.Ball(Pt("#F5C518", 0.4f), 0.95f + Mathf.Cos(i * 0.8f) * 0.09f * (i < 8 ? 1 : 0), y + (i < 8 ? 0.07f : 0.12f), d + Mathf.Sin(i * 0.8f) * 0.09f, 0.045f, 6);
                     Shelf((x, h, i) => { if (i % 2 == 0) p.Cyl(b, x, h, back, 0.05f, 0.3f, 10, 0.06f); else for (int q = 0; q < 3; q++) p.Ball(Pt("#F5C518", 0.4f), x + (q - 1) * 0.08f, h, back, 0.05f, 6); }, 9);
-                    break;
-                case 2:      // churros standing in a warmer, dips
-                    p.Box(steel, -0.4f, y + 0.03f, d, 0.9f, 0.06f, 0.34f); p.Box(steel, -0.4f, y + 0.55f, d, 0.92f, 0.05f, 0.36f, true); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) p.Tube(steel, V(-0.4f + e * 0.43f, y, d + f * 0.15f), V(-0.4f + e * 0.43f, y + 0.55f, d + f * 0.15f), 0.012f);
-                    for (int i = 0; i < 12; i++) p.Tube(Pt("#C5813B", 0.2f), V(-0.76f + i * 0.066f, y + 0.06f, d - 0.05f + i % 3 * 0.05f), V(-0.74f + i * 0.064f, y + 0.42f, d - 0.09f + i % 3 * 0.05f), 0.019f, 6);
-                    for (int i = 0; i < 3; i++) { p.Cyl(b, 0.35f + i * 0.2f, y, d + 0.05f, 0.06f, 0.08f, 12, 0.07f); p.Cyl(Pt(new[] { "#4A2A18", "#C98A3C", "#F4E7CC" }[i], 0.7f), 0.35f + i * 0.2f, y + 0.081f, d + 0.05f, 0.06f, 0.004f, 12); }
-                    Shelf((x, h, i) => p.Cyl(i % 2 == 0 ? a : b, x, h, back, 0.055f, 0.24f + i % 3 * 0.04f, 10, 0.075f), 10);
                     break;
                 case 3:      // the popcorn cart glass box and striped boxes
                     var corn = Pt("#FBE9A8", 0.2f);
