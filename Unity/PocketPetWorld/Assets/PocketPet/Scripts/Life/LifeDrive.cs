@@ -247,10 +247,10 @@ namespace PocketPet
             else if ((raidStage == 3 || raidStage == 4) && (raidAt - t.position).magnitude < 60) UnloadCrew();
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
-            // In a garage: look past the car, not over its roof.
-            if (ParkingGarage.At(t.position) != null) Rig.Yaw += Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28;
             Rig.Focus = door;
             Rig.FollowTarget = You.transform;
+            // In a garage: start beside the car and look past it, not over its roof.
+            if (ParkingGarage.At(t.position) != null) { ParkingGarage.OnFoot = true; Rig.ShoulderFrom(t.eulerAngles.y + (Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28)); }
             Rig.Snap();
             Hud.SetDriving(false);
             Dash.Show(false);

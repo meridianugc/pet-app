@@ -229,6 +229,8 @@ namespace PocketPet
         public List<SupplyDeal> supply = new List<SupplyDeal>();
         public List<string> shareCities = new List<string>();
         public List<int> shareValues = new List<int>();
+        public List<CityCorner> corners = new List<CityCorner>();   // LifeCorners.cs
+        public long lastSeen;                                         // real time of the last save (LifeAway.cs)
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -278,6 +280,7 @@ namespace PocketPet
                         if (s.burnedNames == null) s.burnedNames = new List<string>();
                         if (s.ratName == null) s.ratName = "";
                         if (s.supply == null) s.supply = new List<SupplyDeal>();
+                        if (s.corners == null) s.corners = new List<CityCorner>();
                         if (s.shareCities == null || s.shareValues == null || s.shareCities.Count != s.shareValues.Count) { s.shareCities = new List<string>(); s.shareValues = new List<int>(); }
                         s.favorKind = -1;
                         if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
@@ -302,6 +305,7 @@ namespace PocketPet
 
         public void Write()
         {
+            lastSeen = DateTimeOffset.UtcNow.ToUnixTimeSeconds();   // for the while-you-were-away recap
             try { File.WriteAllText(PathOf, JsonUtility.ToJson(this)); }
             catch (Exception e) { Debug.LogWarning("[PocketLife] Could not save: " + e.Message); }
         }
