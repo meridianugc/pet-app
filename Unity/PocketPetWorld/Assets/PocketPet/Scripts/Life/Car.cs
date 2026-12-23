@@ -665,7 +665,7 @@ namespace PocketPet
                 return;
             }
             float ground = Town.GroundY(p.x, p.z, p.y);
-            if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { Vy = 0; return; }
+            if (ground <= 0.001f && ground > -0.001f && p.y <= 0.001f && p.y > -0.001f && !Airborne) { Vy = 0; return; }
             Vy -= 24f * dt;
             float y = p.y + Vy * dt;
             if (y <= ground)
