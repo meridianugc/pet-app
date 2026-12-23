@@ -167,6 +167,18 @@ namespace PocketPet
             {
                 var gaps = new List<Gap>(); var f = j.F[i]; var m = ridgeOut || s.Arch != "chalet" ? wall : up;
                 if (s.Floors > 1) WindowRow(j, f, up, set, gaps, -f.Half + 1, f.Half - 1, i == 1 ? 4 : 2, low + 0.7f, low + 2.2f, 1.0f);
+                if (i > 1)
+                {
+                    // Side walls: a pair of windows, or the shop's name painted on the brick long ago; a rain pipe.
+                    if (s.Arch == "block" || s.Arch == "hall")
+                    {
+                        var face = f; float turn = f.Q.eulerAngles.y; string old = s.Name.ToUpper(); var faded = Color.Lerp(Shapes.Hex(s.WallHex), Shapes.Hex("#F2EAD6"), 0.62f);
+                        j.B.Signs.Add(t => { Letters(t, face.P(0, low - 0.95f, -wall.Proud - 0.02f), old, faded, face.Half * 1.5f, 0.85f, turn); Letters(t, face.P(0, low - 1.75f, -wall.Proud - 0.02f), "PINECREST  ·  SINCE " + (1889 + seed % 23), faded, face.Half * 1.0f, 0.4f, turn); });
+                        foreach (var (a, b) in new[] { (low - 0.42f, low - 0.34f), (low - 2.12f, low - 2.04f) }) f.Slab(k, Shapes.Mat(faded, 0.1f), -f.Half * 0.8f, f.Half * 0.8f, a, b, -wall.Proud - 0.012f, 0);
+                    }
+                    else WindowRow(j, f, wall, set, gaps, -f.Half + 1, f.Half - 1, 2, 0.9f, 2.3f, 1.05f);
+                    float px = (i == 2 ? 1 : -1) * (f.Half - 0.55f); k.Tube(PineIron, f.P(px, 0.25f, -wall.Proud - 0.13f), f.P(px, side - 0.2f, -wall.Proud - 0.13f), 0.05f, 8); k.Tube(PineIron, f.P(px, 0.25f, -wall.Proud - 0.13f), f.P(px, 0.12f, -wall.Proud - 0.45f), 0.05f, 8); for (float y = 1; y < side - 0.5f; y += 1.7f) f.Slab(k, PineIron, px - 0.09f, px + 0.09f, y, y + 0.05f, -wall.Proud - 0.19f, 0);
+                }
                 if (i == 1)
                 {
                     var door = new Gap(-0.55f, 0.55f, -0.1f, 2.1f); gaps.Add(door); PineDoor(k, j.Glass, near, f, wall, door, set, "#5A4030", false);

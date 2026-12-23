@@ -17,7 +17,7 @@ namespace PocketPet
         public readonly List<Renderer> ChainLights = new List<Renderer>();
         public static readonly Vector3 PineDock = new Vector3(-1360, 0, 104);
 
-        static readonly Material PineSnow = Surf.Get("snow", "#F3F6FA", 1, true);
+        static readonly Material PineSnow = Surf.Get("snow", "#D8DFE9", 1, true);
         static readonly Material PineStone = Surf.Get("ashlar", "#8A8580");
         static readonly Material PineConcrete = Surf.Get("concrete", "#B8B4AC");
         static readonly Material PineTrim = Surf.Get("timber", "#3A2A1E");
@@ -194,11 +194,13 @@ namespace PocketPet
 
         Material MountainMat()
         {
-            const int W = 1024, H = 768; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
+            const int W = 1536, H = 1536; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var px = new Color32[W * H];
             var f = Mtn.Field;
-            for (int j = 0; j < H; j++)
+            Mtn.Grid(0, 0);   // makes the height grid first; every row below only reads it
+            System.Threading.Tasks.Parallel.For(0, H, j =>
+            {
                 for (int i = 0; i < W; i++)
                 {
                     float x = f.xMin + (i + 0.5f) / W * f.width, z = f.yMin + (j + 0.5f) / H * f.height;
@@ -206,7 +208,11 @@ namespace PocketPet
                     float n = Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 0.05f + Mathf.PerlinNoise(x * 0.3f, z * 0.3f) * 0.03f;
                     var snow = new Color(0.90f + n, 0.92f + n, 0.955f + n * 0.5f);
                     var shade = new Color(0.80f + n, 0.84f + n, 0.88f + n);
-                    var rock = new Color(0.44f + n * 1.5f, 0.43f + n * 1.5f, 0.43f + n);
+                    // Rock lies in tilted beds: bands that follow the height, bent a little, with snow on the ledges.
+                    float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 3.7f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
+                    var rock = Color.Lerp(new Color(0.27f, 0.27f, 0.295f), new Color(0.55f, 0.525f, 0.49f), Mathf.Clamp01((band - 0.22f) * 1.9f)) * (0.84f + 0.32f * crack);
+                    float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.56f, 0.68f, Mathf.PerlinNoise(bed * 1.7f + 40, crack * 1.2f))) * Mathf.InverseLerp(3.4f, 1.6f, s);
+                    rock = Color.Lerp(rock, snow, ledge * 0.85f);
                     var c = Woods(x, z, h, s) && !Mtn.Valley.Contains(new Vector2(x, z)) ? shade : snow;
                     c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
                     // Wind-scoured rock bands up high.
@@ -217,8 +223,9 @@ namespace PocketPet
                     else if (Mtn.OnSled(x, z, 0.8f)) c = new Color(0.86f + n, 0.87f + n, 0.89f + n);
                     // Grass where the foothills run down to the coast.
                     c = Color.Lerp(c, new Color(0.43f + n, 0.6f + n, 0.36f), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-560, -640, z)));
-                    var l = c.linear; px[j * W + i] = real ? new Color(l.r / (2 * SnowR), l.g / (2 * SnowG), l.b / (2 * SnowB)) : l;
+                    var l = c.linear * SnowDay; px[j * W + i] = real ? new Color(l.r / (2 * SnowR), l.g / (2 * SnowG), l.b / (2 * SnowB)) : l;
                 }
+            });
             tex.SetPixels32(px);
             tex.Apply(true);
             if (real) { var ground = SnowGround(tex, f); if (ground != null) return ground; }
@@ -625,6 +632,7 @@ namespace PocketPet
                     var a = new MB(); var b = new MB(); var snow = new MB(); var trunk = new MB();
                     bool inside = cx + Chunk > World.xMin && cz < World.yMax;
                     float step = inside ? 11 : 18;
+                    var patch = new FirPatch[9]; FirPatch At(Vector3 p) { int k = Mathf.Clamp((int)((p.x - cx) * 3 / Chunk), 0, 2) * 3 + Mathf.Clamp((int)((p.z - cz) * 3 / Chunk), 0, 2); return patch[k] ??= new FirPatch(); }
                     for (float x = cx; x < Mathf.Min(cx + Chunk, Mtn.East - 25); x += step)
                         for (float z = cz; z < Mathf.Min(cz + Chunk, Mtn.Field.yMax); z += step)
                         {
@@ -644,7 +652,7 @@ namespace PocketPet
                             trunk.Cone(at, 0.35f, 0, th * 0.35f, 5, tw);
                             if (inside)
                             {
-                                FarFir(rng.Next(2) == 0 ? a : b, snow, at, th, r, tw); KnowFir(at, th, r, tw);
+                                rng.Next(2); PlantFir(At(at), at, th, r, tw);
                                 if (Mtn.Valley.Contains(v2)) Solids.Add(new Rect(px - 0.5f, pz - 0.5f, 1, 1));
                                 continue;
                             }
@@ -657,8 +665,9 @@ namespace PocketPet
                     foreach (var (at, tall) in pineTown)
                     {
                         if (at.x < cx || at.x >= cx + Chunk || at.z < cz || at.z >= cz + Chunk) continue;
-                        float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); FarFir((int)Mathf.Abs(at.x) % 2 == 0 ? a : b, snow, at, tall, r, tw); KnowFir(at, tall, r, tw);
+                        float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); PlantFir(At(at), at, tall, r, tw);
                     }
+                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines")?.GetComponent<MeshFilter>().sharedMesh; }
                     Emit(a, green, "Pines", inside);
                     Emit(b, dark, "Pines", inside);
                     Emit(snow, PineSnow, "Snow on the pines");

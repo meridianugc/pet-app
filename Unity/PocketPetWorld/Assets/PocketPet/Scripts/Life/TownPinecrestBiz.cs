@@ -142,6 +142,7 @@ namespace PocketPet
             RinkBench = c + V(-6, 0, RinkHZ + 2.4f);
             BenchAt(g, RinkBench, 180);
             Sign(c + V(0, 2.4f, RinkHZ + 0.2f), 0, "PINECREST ICE RINK", "#2D6CDF", 6, 0.8f, g);
+            Sign(c + V(0, 2.4f, RinkHZ + 0.05f), 180, "PINECREST ICE RINK", "#2D6CDF", 6, 0.8f, g);
             Solids.Add(Rect.MinMaxRect(c.x - RinkHX - 0.2f, c.z - RinkHZ - 0.2f, c.x + RinkHX + 0.2f, c.z - RinkHZ + 0.2f));
 
             // The hot springs: two steaming pools in a ring of rocks.

@@ -23,6 +23,30 @@ namespace PocketPet
             pineTown.Add((at, tall)); Solids.Add(new Rect(at.x - 0.4f, at.z - 0.4f, 0.8f, 0.8f));
         }
 
+        /// The far trees of one patch of forest, kept so a tree can step aside for its full model.
+        class FirPatch { public readonly MB G = new MB(), S = new MB(); public Mesh Green, Snow; }
+        readonly List<(FirPatch p, int g0, int g1, int s0, int s1)> firFar = new List<(FirPatch, int, int, int, int)>();
+
+        void PlantFir(FirPatch p, Vector3 at, float tall, float wide, float turn)
+        {
+            int g = p.G.V.Count, s = p.S.V.Count; FarFir(p.G, p.S, at, tall, wide, turn);
+            firFar.Add((p, g, p.G.V.Count, s, p.S.V.Count)); KnowFir(at, tall, wide, turn);
+        }
+
+        /// Sinks a far tree out of sight, or brings it back.
+        void FarFirShown(int tree, bool shown, HashSet<FirPatch> changed)
+        {
+            var (p, g0, g1, s0, s1) = firFar[tree]; float by = shown ? 1024 : -1024; changed.Add(p);
+            for (int i = g0; i < g1; i++) { var v = p.G.V[i]; v.y += by; p.G.V[i] = v; }
+            for (int i = s0; i < s1; i++) { var v = p.S.V[i]; v.y += by; p.S.V[i] = v; }
+        }
+
+        static void Redraw(HashSet<FirPatch> changed)
+        {
+            const UnityEngine.Rendering.MeshUpdateFlags Quick = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds | UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices;
+            foreach (var p in changed) { if (p.Green != null) p.Green.SetVertices(p.G.V, 0, p.G.V.Count, Quick); if (p.Snow != null) p.Snow.SetVertices(p.S.V, 0, p.S.V.Count, Quick); }
+        }
+
         void KnowFir(Vector3 at, float tall, float wide, float turn)
         {
             var c = new Vector2Int(Mathf.FloorToInt(at.x / FirCell), Mathf.FloorToInt(at.z / FirCell));
@@ -78,11 +102,11 @@ namespace PocketPet
         {
             if ((firClock -= Time.unscaledDeltaTime) > 0) return;
             firClock = 0.15f;
-            if (cam.x > Mtn.East + 60 || cam.z < -5000) { if (firOut.Count > 0) { foreach (var p in firOut) { firPool[p.Value].gameObject.SetActive(false); firFree.Add(p.Value); } firOut.Clear(); } return; }
+            if (cam.x > Mtn.East + 60 || cam.z < -5000) { if (firOut.Count > 0) { var all = new HashSet<FirPatch>(); foreach (var p in firOut) { firPool[p.Value].gameObject.SetActive(false); firFree.Add(p.Value); FarFirShown(p.Key, true, all); } firOut.Clear(); Redraw(all); } return; }
             if (firModels == null || firPool.Count == 0) FirModels();
-            var drop = new List<int>();
+            var drop = new List<int>(); var changed = new HashSet<FirPatch>();
             foreach (var p in firOut) { var q = firs[p.Key].at; if (new Vector2(q.x - cam.x, q.z - cam.z).sqrMagnitude > (FirNear + 8) * (FirNear + 8) || cam.y > q.y + 70) drop.Add(p.Key); }
-            foreach (int i in drop) { int m = firOut[i]; firPool[m].gameObject.SetActive(false); firFree.Add(m); firOut.Remove(i); }
+            foreach (int i in drop) { int m = firOut[i]; firPool[m].gameObject.SetActive(false); firFree.Add(m); firOut.Remove(i); FarFirShown(i, true, changed); }
             var c = new Vector2Int(Mathf.FloorToInt(cam.x / FirCell), Mathf.FloorToInt(cam.z / FirCell)); var want = new List<(float d, int i)>();
             for (int x = -3; x <= 3; x++)
                 for (int z = -3; z <= 3; z++)
@@ -96,9 +120,10 @@ namespace PocketPet
             foreach (var (_, i) in want)
             {
                 if (firFree.Count == 0 || ++put > 8) break;
-                int m = firFree[firFree.Count - 1]; firFree.RemoveAt(firFree.Count - 1); firOut[i] = m; var t = firPool[m]; var (at, tall, wide, turn) = firs[i];
+                int m = firFree[firFree.Count - 1]; firFree.RemoveAt(firFree.Count - 1); firOut[i] = m; FarFirShown(i, false, changed); var t = firPool[m]; var (at, tall, wide, turn) = firs[i];
                 t.SetPositionAndRotation(at, Quaternion.Euler(0, turn * Mathf.Rad2Deg, 0)); t.localScale = new Vector3(wide * 0.6f, tall * 0.106f, wide * 0.6f); t.gameObject.SetActive(true); Reach.Sort(t);
             }
+            Redraw(changed);
         }
 
         // ---------- Chimney smoke ----------
@@ -142,6 +167,7 @@ namespace PocketPet
             m.SetTextureOffset("_DetailAlbedoMap", new Vector2(-field.xMin / field.width, -field.yMin / field.height));
             return m;
         }
+        const float SnowDay = 0.76f;   // keeps sunlit snow below pure white, so its drifts and footprints show
         const float SnowR = 0.746f, SnowG = 0.783f, SnowB = 0.828f;   // the snow map's own average (linear)
     }
 }
