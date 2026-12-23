@@ -8,72 +8,72 @@ tunnel walk: clear
 truss bridge: clear
 riverwalk: clear
 fairway 1: clear
-770-bay-bridge: 1 fps, 0.90 GB
-    draws 2173, triangles 1114164, blocks hidden 184 of 370
-    1967 pieces: Traffic 300/300, T:Bay row 166/10, T:I 154/154, T:Curb 141/141, T:Sidewalk 141/141, T:City towers 129/8, T:Hills homes 115/4, T:Exit gantry 51/51, T:Line 48/48, T:Headland 46/46, T:Warehouse 42/4, T:Block paving 39/39, T:Containers 36/0, T:Lane 36/36, T:Coast bridge 33/30, T:Two Barrels Brewery 28/1,
-771-on-the-bridge: 1 fps, 0.90 GB
-    draws 2943, triangles 1626887, blocks hidden 173 of 370
-    2712 pieces: Traffic 552/552, T:City towers 331/18, T:Sidewalk 214/214, T:Curb 214/214, T:Bay row 190/11, T:I 155/155, T:Exit gantry 69/69, T:Block paving 57/57, T:Lane 51/51, T:Line 50/50, T:Headland 44/44, T:Warehouse 42/4, T:Containers 36/0, T:Hole 29/0, T:Two Barrels Brewery 28/1, T:Stop line 28/28,
-772-port-ship: 2 fps, 0.90 GB
-    draws 1220, triangles 726190, blocks hidden 152 of 370
-    1045 pieces: Traffic 139/139, T:Sidewalk 70/70, T:Curb 68/68, T:Coast bridge 65/62, T:Headland 61/61, T:City towers 52/3, T:Crosswalk 48/48, T:Street life 47/40, T:Line 46/46, T:Exit gantry 38/38, T:Bay row 34/2, T:Lane 32/32, T:Warehouse 29/4, T:Containers 27/0, T:Block paving 19/19, T:Pump & Go station 19/19,
-773-port-street: 1 fps, 0.90 GB
-    draws 4252, triangles 3107391, blocks hidden 143 of 370
-    3648 pieces: Traffic 606/606, T:City towers 328/17, T:Townsperson 288/288, T:Curb 234/234, T:Sidewalk 234/234, T:Crosswalk 228/228, T:Street life 222/202, T:Bay row 170/10, T:I 150/150, T:Line 147/147, T:Hills homes 141/4, T:Exit gantry 67/67, T:Block paving 61/61, T:Hole 53/0, T:Stop line 49/49, T:Warehouse 44/7,
-774-truss: 1 fps, 0.90 GB
-    draws 3353, triangles 1912815, blocks hidden 174 of 370
-    3123 pieces: Traffic 606/606, T:City towers 341/18, T:Curb 232/232, T:Sidewalk 232/232, T:Bay row 204/12, T:I 176/176, T:Hills homes 104/3, T:Cliff Ridge 94/84, T:Exit gantry 75/75, T:Street life 72/64, T:Home ground 68/0, T:Block paving 60/60, T:Line 51/51, T:Lane 44/44, T:Warehouse 38/4, T:Stop line 36/36,
-775-ridge: 1 fps, 0.90 GB
-    draws 3669, triangles 2812640, blocks hidden 174 of 370
-    3223 pieces: Traffic 419/419, T:Street life 384/368, T:City towers 309/16, T:Crosswalk 189/189, T:Sidewalk 186/186, T:Curb 186/186, T:Hills homes 166/5, T:Line 156/156, T:Bay row 119/7, T:Home ground 116/0, T:I 115/115, T:Cliff Ridge 91/81, T:Townsperson 77/77, T:Tree 66/66, T:Hole 54/0, T:Exit gantry 51/51,
-776-in-the-tunnel: 1 fps, 0.90 GB
-    draws 4278, triangles 3405496, blocks hidden 166 of 370
-    3616 pieces: Traffic 479/479, T:Street life 466/438, T:City shops 456/40, T:City towers 345/18, T:Sidewalk 190/190, T:Curb 190/190, T:Line 180/180, T:Crosswalk 174/174, T:Townsperson 165/165, T:I 126/126, T:Bay row 85/7, T:Hills homes 59/3, T:Stop line 56/56, T:Block paving 52/52, T:Cliff Ridge 41/31, T:Exit gantry 41/41,
-777-riverwalk: 1 fps, 0.93 GB
-    draws 2563, triangles 2155486, blocks hidden 176 of 370
-    2043 pieces: T:Maple International 307/292, T:Street life 236/228, T:City towers 179/12, T:Hills homes 176/6, Traffic 103/103, T:Home ground 101/0, T:Tree 98/98, T:Crosswalk 84/84, T:Stall 72/72, T:Curb 61/61, T:Sidewalk 61/61, T:Line 59/59, T:Hole 52/0, T:Townsperson 46/46, T:Overpass I 40/40, T:Lane 36/36,
-778-hills-street: 1 fps, 0.93 GB
-    draws 2139, triangles 2057252, blocks hidden 269 of 370
-    1494 pieces: T:City shops 298/41, T:Street life 162/150, T:Hills homes 154/7, T:Townsperson 115/115, T:Crosswalk 110/110, T:Line 108/108, T:Home ground 97/0, T:I 52/52, T:Lane 42/42, T:Sidewalk 36/36, T:Curb 35/35, T:Exit gantry 35/35, T:Tree 28/28, T:Paws & Claws 22/2, T:Bloom & Co 21/2, T:Serenity Spa & Salon 21/2,
-779-hills-row: 1 fps, 0.96 GB
-    draws 1753, triangles 1913475, blocks hidden 282 of 370
-    1007 pieces: T:Street life 191/170, T:Townsperson 144/144, T:Hills homes 120/8, T:City shops 115/14, T:Crosswalk 84/84, T:Line 83/83, T:Home ground 55/0, T:Lane 55/55, T:City towers 34/6, T:Signal 24/24, T:Exit gantry 22/22, T:Curb 19/19, T:Sidewalk 19/19, T:Stop line 8/8, T:Block paving 7/7, T:Divider 6/6,
-780-hills-front: 1 fps, 0.96 GB
-    draws 2051, triangles 2110987, blocks hidden 266 of 370
-    1489 pieces: T:Street life 324/304, T:Hills homes 152/7, T:City shops 142/19, T:Crosswalk 126/126, T:Line 116/116, T:Townsperson 97/97, T:I 82/82, T:Home ground 71/0, T:Lane 44/44, T:Curb 37/37, T:Sidewalk 37/37, Traffic 34/34, T:Exit gantry 33/33, T:Signal 29/29, T:Headland 28/28, T:Stop line 16/16,
-781-clubhouse: 1 fps, 0.96 GB
-    draws 1221, triangles 1075159, blocks hidden 272 of 370
-    964 pieces: T:Silver Bay International Circuit 210/80, T:Tree 138/138, T:Street life 76/60, T:Hills homes 71/2, Formula cars 66/66, T:Home ground 55/0, T:City shops 34/5, T:City towers 29/5, T:Exit gantry 29/29, T:Hole 25/0, T:Lane 25/25, T:Crosswalk 21/21, T:Sidewalk 20/20, T:Curb 20/20, T:Line 17/17, Workplace tower 16/13,
-782-club-terrace: 1 fps, 0.96 GB
-    draws 5272, triangles 3315112, blocks hidden 278 of 370
-    4811 pieces: Traffic 1046/1046, T:City towers 517/27, T:Sidewalk 419/419, T:Curb 417/417, T:Street life 259/240, T:I 255/255, T:Townsperson 222/222, T:City shops 192/6, T:Crosswalk 102/102, T:Home ground 100/0, T:Overpass I 88/88, T:Line 87/87, T:Exit gantry 84/84, T:Maple International 76/76, T:Tree 64/64, T:Block paving 45/45,
-783-golf: 1 fps, 0.96 GB
-    draws 1625, triangles 1091614, blocks hidden 66 of 370
-    1358 pieces: T:Silver Bay International Circuit 490/182, T:Maple International 252/235, Formula cars 198/198, T:Tree 150/150, T:Stall 69/69, T:River wall 34/2, T:Far hill 32/32, T:Hole 25/0, T:Overpass I 22/22, Workplace tower 21/18, T:Pilaster 18/18, T:Redline Dragway 18/13, T:City shops 4/1, T:Parking lot 3/3, T:Far lawn 2/2, T:Airport wall 2/2,
-784-old-town: 1 fps, 0.96 GB
-    draws 3163, triangles 2350280, blocks hidden 242 of 370
-    2597 pieces: Traffic 318/318, T:Street life 265/246, T:Crosswalk 226/226, T:City shops 205/34, T:Line 186/186, T:City towers 180/13, T:Curb 144/144, T:Sidewalk 144/144, T:Townsperson 134/134, T:I 118/118, T:Hills homes 66/2, T:Bay row 60/6, T:Stop line 57/57, T:Home ground 53/0, T:Block paving 40/40, T:Signal 37/37,
-785-old-town-north: 1 fps, 0.96 GB
-    draws 2828, triangles 2437120, blocks hidden 258 of 370
-    2340 pieces: T:Street life 323/296, T:Crosswalk 256/256, T:City towers 227/17, Traffic 195/195, T:City shops 184/27, T:Line 183/183, T:Sidewalk 131/131, T:Curb 130/130, T:I 97/97, T:Townsperson 55/55, T:Home ground 53/0, T:Stop line 53/53, T:Block paving 36/36, T:Exit gantry 35/35, T:Tree 34/34, T:Signal 33/33,
-786-downtown: 1 fps, 0.96 GB
-    draws 2663, triangles 2073250, blocks hidden 273 of 370
-    2116 pieces: T:City shops 378/38, T:Street life 222/206, T:Crosswalk 189/189, T:Line 171/171, T:Home ground 124/0, T:City towers 117/11, Traffic 94/94, T:I 79/79, T:Sidewalk 77/77, T:Curb 77/77, T:Hills homes 74/2, T:Townsperson 61/61, T:Bay row 52/5, T:Exit gantry 48/48, T:Signal 43/43, T:Stop line 39/39,
-787-downtown-avenue: 1 fps, 0.96 GB
-    draws 3396, triangles 2658811, blocks hidden 297 of 370
-    2735 pieces: T:City shops 448/26, Traffic 280/280, T:Crosswalk 195/195, T:Maple International 191/182, T:City towers 182/15, T:Street life 178/158, T:Line 148/148, T:Home ground 141/0, T:Sidewalk 114/114, T:Curb 114/114, T:Townsperson 87/87, T:Stall 69/69, T:Hole 57/0, T:Signal 54/54, T:Tree 52/52, T:Exit gantry 47/47,
-788-arena-side: 1 fps, 0.96 GB
-    draws 1447, triangles 1342992, blocks hidden 261 of 370
-    754 pieces: T:Crosswalk 112/112, T:Street life 111/74, T:Line 99/99, T:Townsperson 63/63, T:City shops 40/12, T:Headland 39/39, Traffic 39/39, T:Lane 32/32, T:Exit gantry 24/24, T:Sidewalk 24/24, T:Curb 24/24, T:I 23/23, T:Signal 21/21, T:Bay row 15/3, T:Thunder Alley 12/2, T:Hawks Arena 11/2,
-789-skyline: 1 fps, 0.96 GB
-    draws 3601, triangles 1890816, blocks hidden 156 of 370
-    3279 pieces: Traffic 572/572, T:Hills homes 378/13, T:City towers 339/18, T:Sidewalk 232/232, T:Curb 232/232, T:Bay row 204/12, T:I 183/183, T:Cliff Ridge 90/80, T:Exit gantry 73/73, T:Block paving 61/61, T:Home ground 52/0, T:Lane 50/50, T:Street life 46/38, T:Stop line 43/43, T:Hole 43/0, T:Warehouse 41/4,
-790-skyline-golden: 1 fps, 0.96 GB
-    draws 3833, triangles 2216255, blocks hidden 156 of 370
-    3336 pieces: Traffic 611/611, T:Hills homes 378/13, T:City towers 346/25, T:Sidewalk 232/232, T:Curb 232/232, T:Bay row 207/15, T:I 183/183, T:Cliff Ridge 91/81, T:Exit gantry 73/73, T:Block paving 61/61, T:Home ground 52/0, T:Lane 50/50, T:Street life 46/38, T:Hole 43/0, T:Stop line 43/43, T:Warehouse 42/5,
-791-street-night: 1 fps, 0.96 GB
-    draws 3184, triangles 2336458, blocks hidden 242 of 370
-    2621 pieces: Traffic 323/323, T:Street life 281/252, T:Crosswalk 226/226, T:City shops 205/34, T:Line 186/186, T:City towers 184/14, T:Sidewalk 147/147, T:Curb 146/146, T:I 118/118, T:Townsperson 114/114, T:Hills homes 66/2, T:Bay row 61/6, T:Stop line 57/57, T:Home ground 53/0, T:Block paving 42/42, T:Signal 42/42,
-792-downtown-night: 0 fps, 0.96 GB
-    draws 2882, triangles 2463721, blocks hidden 273 of 370
-    2283 pieces: T:City shops 378/38, T:Street life 234/210, T:Crosswalk 189/189, Traffic 189/189, T:Line 171/171, T:Home ground 124/0, T:City towers 123/14, T:Townsperson 109/109, T:I 79/79, T:Sidewalk 77/77, T:Curb 77/77, T:Hills homes 74/2, T:Bay row 56/6, T:Exit gantry 48/48, T:Signal 43/43, T:Stop line 40/40,
+770-bay-bridge: 3 fps, 0.92 GB
+    draws 1996, triangles 2174029, blocks hidden 201 of 403
+    1818 pieces: Traffic 182/182, Street paint 170/0, Wild 167/0, Bay row 166/10, I 154/154, City towers 129/8, Hills homes 115/4, Coast rocks 52/0, Exit gantry 51/51, Warehouse 42/4, Block paving 39/39, Containers 36/0, Near grass 29/0, Two Barrels Brewery 28/1, River wall 24/4, Ironworks Gym 23/1,
+771-on-the-bridge: 2 fps, 0.92 GB
+    draws 2595, triangles 3042958, blocks hidden 185 of 403
+    2407 pieces: Traffic 357/357, City towers 331/18, Street paint 235/0, Bay row 190/11, Wild 172/0, I 155/155, Exit gantry 69/69, Block paving 57/57, Coast rocks 53/0, Warehouse 42/4, Containers 36/0, Near grass 34/0, Hole 28/0, Two Barrels Brewery 28/1, Divider 25/25, Neon Records 24/1,
+772-port-ship: 3 fps, 0.92 GB
+    draws 1038, triangles 1282539, blocks hidden 164 of 403
+    883 pieces: Wild 133/0, Street paint 99/0, Coast rocks 68/0, City towers 52/3, Exit gantry 38/38, Near grass 35/0, Traffic 35/35, Bay row 34/2, Street life 29/0, Warehouse 29/4, Containers 27/0, Harbor quay and docks 19/0, River wall 19/3, Block paving 19/19, Pump & Go station 19/19, Rock tunnel 16/0,
+773-port-street: 1 fps, 0.95 GB
+    draws 3307, triangles 4042822, blocks hidden 155 of 403
+    2860 pieces: Traffic 406/406, City towers 328/17, Townsperson 278/278, Street paint 249/0, Bay row 170/10, I 150/150, Hills homes 141/4, Wild 130/0, Street life 121/10, Exit gantry 67/67, Tree 62/0, Block paving 61/61, Hole 53/0, Warehouse 44/7, Cliff Ridge 38/14, Near grass 33/0,
+774-truss: 2 fps, 0.95 GB
+    draws 2944, triangles 3225397, blocks hidden 194 of 403
+    2753 pieces: Traffic 370/370, City towers 341/18, Street paint 254/0, Bay row 204/12, I 176/176, Wild 153/0, Hills homes 104/3, Exit gantry 75/75, Home ground 68/0, Cliff Ridge 64/24, Block paving 60/60, Tree 52/0, Street life 42/0, Warehouse 38/4, Near grass 37/0, Hole 29/0,
+775-ridge: 2 fps, 0.97 GB
+    draws 2968, triangles 3171407, blocks hidden 196 of 403
+    2588 pieces: City towers 309/16, Traffic 295/295, Street paint 208/0, Street life 201/0, Hills homes 166/5, Tree 141/0, Townsperson 134/134, Bay row 119/7, Home ground 116/0, I 115/115, Wild 101/0, Cliff Ridge 63/43, Hole 54/0, Exit gantry 51/51, Block paving 50/50, Near grass 38/0,
+776-in-the-tunnel: 1 fps, 0.97 GB
+    draws 3550, triangles 4047656, blocks hidden 188 of 403
+    2947 pieces: City shops 456/40, City towers 345/18, Traffic 342/342, Street life 251/13, Street paint 206/0, Townsperson 192/192, Wild 145/0, I 126/126, Tree 94/0, Bay row 85/7, Hills homes 59/3, Block paving 52/52, Home ground 41/0, Exit gantry 41/41, Hole 37/0, Near grass 35/0,
+777-riverwalk: 1 fps, 0.97 GB
+    draws 2221, triangles 2017000, blocks hidden 197 of 403
+    1805 pieces: Maple International 300/292, Tree 249/0, City towers 179/12, Hills homes 176/6, Street life 123/4, Home ground 101/0, Street paint 70/0, Townsperson 68/68, Hill trees 62/0, Hole 53/0, Overpass I 40/40, Traffic 35/35, River wall 34/2, Exit gantry 33/33, Near grass 33/0, City shops 28/4,
+778-hills-street: 1 fps, 0.97 GB
+    draws 2023, triangles 2360913, blocks hidden 295 of 403
+    1362 pieces: City shops 298/41, Hills homes 154/7, Tree 122/0, Townsperson 100/100, Home ground 97/0, Street life 91/23, Wild 75/0, Street paint 56/0, I 52/52, Near grass 39/0, Exit gantry 35/35, Hill trees 32/0, Paws & Claws 22/2, Serenity Spa & Salon 21/2, Bloom & Co 21/2, Traffic 18/18,
+779-hills-row: 1 fps, 0.97 GB
+    draws 1480, triangles 1755445, blocks hidden 304 of 403
+    706 pieces: Townsperson 136/136, Hills homes 120/8, City shops 115/14, Street life 104/51, Home ground 55/0, City towers 34/6, Near grass 28/0, Signal 24/24, Exit gantry 22/22, Street paint 19/0, Block paving 7/7, Clumps 6/0, Divider 6/6, Far grass 6/0, Wild 3/0, Sign post 2/2,
+780-hills-front: 1 fps, 0.97 GB
+    draws 1845, triangles 2156455, blocks hidden 294 of 403
+    1137 pieces: Street life 174/40, Hills homes 152/7, City shops 142/19, Wild 95/0, I 82/82, Home ground 71/0, Street paint 51/0, Townsperson 46/46, Tree 45/0, Exit gantry 33/33, Traffic 31/31, Near grass 30/0, Signal 29/29, Coast rocks 24/0, Bloom & Co 12/2, Serenity Spa & Salon 11/2,
+781-clubhouse: 1 fps, 0.97 GB
+    draws 1430, triangles 1212935, blocks hidden 305 of 403
+    1102 pieces: Tree 223/2, Silver Bay International Circuit 210/80, Hills homes 71/2, Formula cars 66/66, Home ground 55/0, Wild 52/0, Street life 48/15, Near grass 39/0, City shops 34/5, Street paint 34/0, Hill trees 32/0, City towers 29/5, Exit gantry 29/29, Townsperson 28/28, Hole 25/0, Workplace tower 16/13,
+782-club-terrace: 1 fps, 0.97 GB
+    draws 3703, triangles 4777019, blocks hidden 311 of 403
+    3306 pieces: City towers 517/27, Street paint 377/0, Traffic 376/376, I 255/255, Townsperson 209/209, City shops 190/4, Street life 142/19, Home ground 100/0, Wild 94/0, Overpass I 88/88, Exit gantry 84/84, Maple International 76/76, Block paving 45/45, Cliff Ridge 37/8, Warehouse 36/4, River wall 36/0,
+783-golf: 2 fps, 0.97 GB
+    draws 1966, triangles 1234422, blocks hidden 76 of 403
+    1545 pieces: Silver Bay International Circuit 490/182, Tree 286/9, Maple International 258/235, Formula cars 198/198, Hill trees 84/0, River wall 34/2, Near grass 33/0, Hole 25/0, Overpass I 22/22, Workplace tower 21/18, Pilaster 18/18, Redline Dragway 18/13, Far hill 11/11, Far grass 6/0, Clumps 6/0, Street paint 4/0,
+784-old-town: 1 fps, 0.97 GB
+    draws 2717, triangles 3215427, blocks hidden 272 of 403
+    2007 pieces: Traffic 215/215, City shops 205/34, City towers 180/13, Street paint 168/0, Street life 146/22, Wild 128/0, I 118/118, Townsperson 104/104, Tree 82/0, Hills homes 66/2, Bay row 60/6, Home ground 53/0, Block paving 40/40, Near grass 38/0, Signal 37/37, Exit gantry 28/28,
+785-old-town-north: 1 fps, 0.97 GB
+    draws 2618, triangles 3444400, blocks hidden 288 of 403
+    1952 pieces: City shops 362/53, City towers 227/17, Street life 177/12, Traffic 151/151, Street paint 149/0, Wild 108/0, Tree 107/0, I 97/97, Home ground 53/0, Near grass 37/0, Block paving 36/36, Exit gantry 35/35, Signal 33/33, Townsperson 33/33, Hill trees 31/0, Hole 31/0,
+786-downtown: 1 fps, 0.98 GB
+    draws 2400, triangles 2739427, blocks hidden 304 of 403
+    1819 pieces: City shops 378/38, Home ground 124/0, Street life 121/16, Tree 117/0, City towers 117/11, Street paint 104/0, Townsperson 84/84, Wild 80/0, Traffic 80/80, I 79/79, Hills homes 74/2, Bay row 52/5, Exit gantry 48/48, Signal 43/43, Near grass 40/0, Hill trees 32/0,
+787-downtown-avenue: 1 fps, 0.99 GB
+    draws 2992, triangles 3563294, blocks hidden 328 of 403
+    2351 pieces: City shops 526/37, Tree 208/0, Maple International 191/182, City towers 182/15, Traffic 168/168, Home ground 141/0, Street paint 135/0, Street life 102/13, Hill trees 76/0, Townsperson 71/71, Hole 57/0, Signal 54/54, Exit gantry 47/47, Wild 39/0, Near grass 38/0, Overpass I 36/36,
+788-arena-side: 2 fps, 0.99 GB
+    draws 1266, triangles 1980186, blocks hidden 285 of 403
+    613 pieces: Wild 92/0, Street life 77/8, Townsperson 63/63, Coast rocks 47/0, City shops 40/12, Street paint 39/0, Near grass 37/0, Tree 34/0, Exit gantry 24/24, I 23/23, Signal 21/21, Bay row 15/3, Traffic 12/12, Thunder Alley 12/2, Hawks Arena 11/2, Block paving 7/7,
+789-skyline: 2 fps, 0.99 GB
+    draws 3362, triangles 3351154, blocks hidden 170 of 403
+    2859 pieces: Hills homes 378/13, Traffic 363/363, City towers 339/18, Street paint 244/0, Bay row 204/12, I 183/183, Wild 125/0, Tree 75/0, Exit gantry 73/73, Block paving 61/61, Cliff Ridge 60/20, Home ground 52/0, Hole 43/0, Warehouse 41/4, Coast rocks 31/0, Two Barrels Brewery 28/1,
+790-skyline-golden: 2 fps, 0.99 GB
+    draws 3315, triangles 3346862, blocks hidden 170 of 403
+    2887 pieces: Hills homes 378/13, Traffic 373/373, City towers 346/25, Street paint 244/0, Bay row 207/15, I 183/183, Wild 125/0, Tree 75/0, Exit gantry 73/73, Block paving 61/61, Cliff Ridge 61/21, Home ground 52/0, Hole 43/0, Warehouse 42/5, Coast rocks 31/0, Two Barrels Brewery 29/2,
+791-street-night: 1 fps, 0.99 GB
+    draws 2749, triangles 3208109, blocks hidden 272 of 403
+    2234 pieces: City shops 396/67, Traffic 203/203, City towers 184/14, Street paint 168/0, Street life 158/24, Wild 128/0, Townsperson 123/123, I 118/118, Tree 82/0, Hills homes 66/2, Bay row 61/6, Home ground 53/0, Block paving 42/42, Signal 42/42, Near grass 38/0, Exit gantry 28/28,
+792-downtown-night: 1 fps, 0.99 GB
+    draws 2413, triangles 2825000, blocks hidden 304 of 403
+    1789 pieces: City shops 378/38, Street life 129/16, Home ground 124/0, City towers 123/14, Tree 117/0, Street paint 104/0, Wild 80/0, I 79/79, Hills homes 74/2, Townsperson 65/65, Bay row 56/6, Traffic 50/50, Exit gantry 48/48, Signal 43/43, Near grass 40/0, Hill trees 32/0,
