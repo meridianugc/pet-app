@@ -166,6 +166,7 @@ namespace PocketPet
         /// Switch on the tiles near you, off the rest. Cheap: runs twice a second.
         public static void Stream(Vector3 me, bool force = false)
         {
+            Town.EuroTick(Here, me, force);
             streamClock -= Time.unscaledDeltaTime;
             if (streamClock > 0 && !force) return;
             streamClock = 0.5f;
@@ -189,10 +190,10 @@ namespace PocketPet
 
         /// The front door of the building nearest local (x, z), on the side that faces the
         /// point, with a sign over it. Picks a wall you can actually stand in front of.
-        public static Aurelia.DoorSpot FrontDoor(Land L, Func<float, float, Kit> K, Func<float, float, float> Height, float x, float z, string sign, string signHex, string boardHex)
+        public static Aurelia.DoorSpot FrontDoor(Land L, Func<float, float, Kit> K, Func<float, float, float> Height, float x, float z, string sign, string signHex, string boardHex, bool home = false)
         {
             var q = new Vector2(L.Origin.x + x, L.Origin.y + z);
-            Aurelia.DoorSpot best = default; float bestD = 60;
+            Aurelia.DoorSpot best = default; float bestD = 60; Rect bestR = default; int bestSide = 0;
             foreach (var r in L.Solids)
             {
                 if (r.width < 5 || r.height < 5 || r.width > 140 || r.height > 140) continue;
@@ -208,7 +209,7 @@ namespace PocketPet
                     if (d >= bestD) continue;
                     var st = e + n * 1.3f;
                     if (L.Hit(st) || L.OnWater(st) || L.Hit(e + n * 0.6f)) continue;
-                    bestD = d;
+                    bestD = d; bestR = r; bestSide = side;
                     float lx = e.x - L.Origin.x, lz = e.y - L.Origin.y;
                     float h = Height(lx + n.x * 1.3f, lz + n.y * 1.3f);
                     best = new Aurelia.DoorSpot
@@ -223,6 +224,13 @@ namespace PocketPet
             if (!best.Ok) { float h0 = Height(x, z); var at = L.W(x, h0, z); return new Aurelia.DoorSpot { Door = at, Stand = at, Face = 0, Ok = true }; }
             // The door, a sign board and the name over it (on the tile the door is in).
             var nn = new Vector3(-Mathf.Sin(best.Face * Mathf.Deg2Rad), 0, -Mathf.Cos(best.Face * Mathf.Deg2Rad));
+            // Buildings with real fronts get the door built into them: a shop of its own, or the house's gate.
+            if (Town.EuroDoor(bestR, bestSide, bestSide < 2 ? best.Door.z : best.Door.x, sign, signHex, boardHex, home, out float along))
+            {
+                var move = bestSide < 2 ? new Vector3(0, 0, along - best.Door.z) : new Vector3(along - best.Door.x, 0, 0);
+                best.Door += move; best.Stand += move;
+                return best;
+            }
             var k = K(best.Door.x - L.Origin.x, best.Door.z - L.Origin.y);
             var side3 = Vector3.Cross(Vector3.up, nn);
             var c = best.Door;
@@ -268,6 +276,7 @@ namespace PocketPet
                     if (mf.sharedMesh != null && mf.sharedMesh.name == Kit.KitMesh) UnityEngine.Object.Destroy(mf.sharedMesh);
                 UnityEngine.Object.Destroy(l.Root.gameObject);
             }
+            Town.EuroClear(l);
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
             l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear();
