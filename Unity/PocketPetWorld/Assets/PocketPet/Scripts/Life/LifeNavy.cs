@@ -88,6 +88,10 @@ namespace PocketPet
                     var house = Shapes.Box(r.Model, new Vector3(0, 2.0f, -1.6f), new Vector3(1.4f, 1.3f, 1.4f), Shapes.Mat(Shapes.Hex("#ECEBE6"), 0.3f), "Wheelhouse");
                     Shapes.Box(r.Model, new Vector3(0, 1.4f, 2.4f), new Vector3(1.6f, 0.5f, 1.2f), Shapes.Mat(Shapes.Hex("#C9A227"), 0.1f), "Nets");
                 }
+                // Haze grey warships, a dark grey boat, a weathered gunboat: lifted so they read in the sun.
+                if (side == 0 && (kind == "destroyer" || kind == "patrolboat")) ArmyKit.Tint(r.Model.gameObject, "#9AA3AB", 0.5f);
+                if (kind == "sub") ArmyKit.Tint(r.Model.gameObject, "#46525C", 0.45f);
+                if (kind == "gunboat" || kind == "skiff") ArmyKit.Tint(r.Model.gameObject, "#8A8676", 0.45f);
                 if (side == 0 && kind == "freighter") ArmyKit.Tint(r.Model.Find("Body") != null ? r.Model.Find("Body").gameObject : r.Model.gameObject, "#3A4E66", 0.25f);
             }
             // A white wake behind every hull.
