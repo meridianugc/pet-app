@@ -1,0 +1,14 @@
+MEM   at home                             unity 934 MB, reserved 1093 MB, scripts 140 MB, textures 179 MB | meshes 21749, materials 8267, textures 330, objects 86587
+MEM   out in town                         unity 940 MB, reserved 1093 MB, scripts 156 MB, textures 179 MB | meshes 22417, materials 8392, textures 330, objects 88442
+MEM   in the gun shop                     unity 940 MB, reserved 1093 MB, scripts 158 MB, textures 179 MB | meshes 22417, materials 8392, textures 330, objects 88442
+MEM   after every gun page                unity 943 MB, reserved 1093 MB, scripts 174 MB, textures 274 MB | meshes 22417, materials 8395, textures 385, objects 88504
+MEM   left the gun shop                   unity 941 MB, reserved 1113 MB, scripts 137 MB, textures 274 MB | meshes 22555, materials 8425, textures 385, objects 88947
+MEM   gun room visit 1                    unity 940 MB, reserved 1113 MB, scripts 144 MB, textures 274 MB | meshes 21801, materials 8451, textures 386, objects 86983
+MEM   gun room visit 2                    unity 940 MB, reserved 1113 MB, scripts 143 MB, textures 274 MB | meshes 21796, materials 8451, textures 386, objects 86977
+MEM   gun room visit 3                    unity 940 MB, reserved 1113 MB, scripts 144 MB, textures 274 MB | meshes 21801, materials 8451, textures 386, objects 86983
+MEM   gun room visit 4                    unity 940 MB, reserved 1113 MB, scripts 146 MB, textures 274 MB | meshes 21796, materials 8451, textures 386, objects 86977
+MEM   gun room visit 5                    unity 940 MB, reserved 1113 MB, scripts 146 MB, textures 274 MB | meshes 21796, materials 8451, textures 386, objects 86977
+PASS  gun room visits don't keep adding memory  (0 MB more after 4 more visits)
+PASS  whole tour stays under 1.4 GB in Unity  (940 MB)
+Growth from home to the end: 6 MB
+ALL PASSED
