@@ -225,7 +225,7 @@ namespace PocketPet
             int good = have[UnityEngine.Random.Range(0, have.Count)];
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 4));
             // Flats buyers pay a bit more: they want it now.
-            int pay = qty * Mathf.RoundToInt(Goods[good].sell * UnityEngine.Random.Range(1.05f, 1.3f));
+            int pay = qty * Mathf.RoundToInt(StreetPrice(good, You.transform.position) * UnityEngine.Random.Range(1.05f, 1.3f));
 
             // Come from somewhere just out of view on the sidewalk.
             var ang = UnityEngine.Random.Range(0f, 360f);
