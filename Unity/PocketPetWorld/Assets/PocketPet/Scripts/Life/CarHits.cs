@@ -81,15 +81,13 @@ namespace PocketPet
             {
                 float a = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Round(transform.eulerAngles.y / 90) * 90)) * Mathf.Deg2Rad;
                 float half = Width * 0.46f * Mathf.Cos(a) + Length * 0.47f * Mathf.Sin(a);
-                if (Town.I.MedianKeep(transform.position, ref next, half, out var rail)) Contact(rail, Vector3.zero, dt);
-                // The blunt end of one stops the nose, not the middle of the car.
-                var nose = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * (Speed < 0 ? -1 : 1) * Length * 0.47f;
-                var tip = next + nose;
-                if (Town.I.MedianKeep(transform.position + nose, ref tip, Width * 0.35f, out rail) && Vector3.Dot(rail, nose) < -0.7f * nose.magnitude)
+                var asked = next;
+                if (Town.I.MedianKeep(transform.position, ref next, half, out var rail))
                 {
-                    Contact(rail, Vector3.zero, dt);
-                    next = transform.position + recoil * dt;
+                    if ((next - transform.position).sqrMagnitude < 1e-10f) next = asked;      // the blunt end is the nose's job
+                    else Contact(rail, Vector3.zero, dt);
                 }
+                Nose(ref next, dt);
             }
             if (Blocked(next)) Glance(next, dt);
             else transform.position = next;
@@ -110,6 +108,35 @@ namespace PocketPet
                 transform.position += n * Mathf.Min(depth, Mathf.Max(3 * dt, into * dt + 0.02f));
             }
         }
+
+        /// The front of the car against the center barriers. Square into the blunt end is a crash; catching
+        /// it with a corner knocks you aside, and the side of the nose slides along.
+        void Nose(ref Vector3 next, float dt)
+        {
+            var go = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * (Speed < 0 ? -1 : 1);
+            var here = transform.position + go * Length * 0.47f; var side = new Vector3(go.z, 0, -go.x);
+            bool Hit(Vector3 off, float half, out Vector3 n, out bool blunt, out Vector3 shift)
+            {
+                var from = here + off; var to = from + (nextStep - transform.position); var asked = to;
+                bool hit = Town.I.MedianKeep(from, ref to, half, out n);
+                shift = to - asked; blunt = hit && (to - from).sqrMagnitude < 1e-10f;
+                return hit;
+            }
+            nextStep = next;
+            if ((next - transform.position).sqrMagnitude < 1e-10f || !Hit(Vector3.zero, Width * 0.46f, out var rail, out bool end, out var push)) return;
+            if (!end) { Contact(rail, Vector3.zero, dt); next += push; return; }
+            if (!Hit(Vector3.zero, Width * 0.22f, out _, out _, out _))
+            {
+                bool right = Hit(side * Width * 0.35f, 0.1f, out _, out _, out _);
+                var away = (rail + side * (right ? -1.6f : 1.6f)).normalized;
+                Contact(away, Vector3.zero, dt);
+                next = transform.position + away * Mathf.Min(0.03f, (nextStep - transform.position).magnitude);
+                return;
+            }
+            Contact(rail, Vector3.zero, dt);
+            next = transform.position + recoil * dt;
+        }
+        Vector3 nextStep;
 
         /// Touching something whose way out is n: takes away the speed going into it, keeps the rest.
         /// Returns how fast you went in.
@@ -203,6 +230,13 @@ namespace PocketPet
             transform.position = here + n * 1.5f * dt;
             Speed = Mathf.MoveTowards(Speed, 0, dt);
             touching = 0.2f; touchWall = n;
+            // Still nosing into it: come round to run alongside.
+            float nose = Vector3.Dot(transform.forward * (Speed < 0 ? -1 : 1), n);
+            if (nose < -0.02f)
+            {
+                float turn = (right ? -1 : 1) * Mathf.Min(60 * dt, -nose * Mathf.Rad2Deg);
+                transform.Rotate(0, turn, 0); moveYaw += turn;
+            }
         }
 
         /// Is there an edge between here and there?

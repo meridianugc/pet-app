@@ -120,6 +120,7 @@ namespace PocketPet
             HeistTick();
             RaidSceneTick();
             FavorTick();
+            CornersTick();
             EmpireTick();
             StashTick();
             DoorTick(minutes, true);   // buyers come any time of day
@@ -273,6 +274,7 @@ namespace PocketPet
             CaseNewDay();
             HeistNewDay();
             CartelNewDay();
+            CornersNewDay();
         }
 
         void OpenVic()

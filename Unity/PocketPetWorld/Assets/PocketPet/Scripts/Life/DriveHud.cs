@@ -23,7 +23,36 @@ namespace PocketPet
         public float Steer => Wheel != null ? Wheel.Value.x : 0;
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
+        public bool ShotBrake;     // the test driver's foot on the brake
         public event Action Honk, GetOut, LightsToggled, MapPressed;
+
+        Hud hud;
+        public Vector2? ShotPress;                // screenshot tour: a pretend finger, in screen points
+        // Fingers that came down while a card covered the dashboard. They stay dead until lifted,
+        // so a finger left over from the map can't land on a pedal when it closes.
+        readonly HashSet<int> stale = new HashSet<int>();
+        bool staleMouse;
+
+        /// True while the big map (or any other card) is over the dashboard: the pedals and wheel are off.
+        bool CoveredTick()
+        {
+            bool covered = hud.Covered;
+            if (covered)
+            {
+                for (int i = 0; i < Input.touchCount; i++) stale.Add(Input.GetTouch(i).fingerId);
+                staleMouse = true;
+                gasFinger = -1;
+                return true;
+            }
+            if (stale.Count > 0)
+                stale.RemoveWhere(id =>
+                {
+                    for (int i = 0; i < Input.touchCount; i++) { var t = Input.GetTouch(i); if (t.fingerId == id) return t.phase == TouchPhase.Began; }
+                    return true;
+                });
+            if (!Input.GetMouseButton(0) || Input.GetMouseButtonDown(0)) staleMouse = false;
+            return false;
+        }
 
         RectTransform root, gas, brake;
         Image gasImg, brakeImg, speedArc, fuelFill, lightsBtn;
@@ -40,6 +69,7 @@ namespace PocketPet
             Ui.Stretch(r);
             var d = r.gameObject.AddComponent<DriveHud>();
             d.root = r;
+            d.hud = hud;
             d.Lay(town);
             r.gameObject.SetActive(false);
             return d;
@@ -77,6 +107,7 @@ namespace PocketPet
             // Steering on the left.
             Wheel = Joystick.Build(root);
             Wheel.SteerOnly = true;
+            Wheel.Covered = () => hud.Covered;
             Ui.Place((RectTransform)Wheel.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(60, 50), new Vector2(230, 230));
             var steerCap = Ui.Label("Steer", Wheel.transform, "STEER", 18, new Color(0.1f, 0.12f, 0.2f, 0.55f), true);
             Ui.Place(steerCap.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(160, 24));
@@ -366,18 +397,25 @@ namespace PocketPet
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
-                if (t.fingerId == Wheel.Finger) continue;
+                if (t.fingerId == Wheel.Finger || stale.Contains(t.fingerId)) continue;
                 if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
                 if (RectTransformUtility.RectangleContainsScreenPoint(r, t.position, null)) return true;
             }
-            if (Input.touchCount == 0 && Input.GetMouseButton(0) && RectTransformUtility.RectangleContainsScreenPoint(r, Input.mousePosition, null)) return true;
+            if (ShotPress != null && RectTransformUtility.RectangleContainsScreenPoint(r, ShotPress.Value, null)) return true;
+            if (Input.touchCount == 0 && !staleMouse && Input.GetMouseButton(0) && RectTransformUtility.RectangleContainsScreenPoint(r, Input.mousePosition, null)) return true;
             return false;
         }
 
         void Update()
         {
+            if (CoveredTick())
+            {
+                Gas = Brake = 0; Drift = Nitro = false; nosWasHeld = false; perfHold = 0;
+                Press(gasImg, false); Press(brakeImg, false); Press(driftImg, false); Press(nosImg, false);
+                return;
+            }
             bool g = Held(gas) || GasFingerDown(), b = Held(brake);
-            if (ShotGas >= 0) { g = ShotGas > 0.5f; b = false; }
+            if (ShotGas >= 0) { g = ShotGas > 0.5f; b = ShotBrake; }
             Gas = Mathf.MoveTowards(Gas, g ? 1 : 0, Time.unscaledDeltaTime * 5);
             Brake = b ? 1 : 0;
             Press(gasImg, g);
