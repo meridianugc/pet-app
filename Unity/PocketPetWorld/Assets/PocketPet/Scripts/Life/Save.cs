@@ -223,6 +223,12 @@ namespace PocketPet
         public List<string> ratClues = new List<string>();
         public List<string> burnedNames = new List<string>();
         public int heistTipDay = -1, heists;
+        // True kingpin (LifeCartel.cs): Los Halcones trust and favors, wholesale to other cities.
+        public float cartelTrust = -1;
+        public int favorKind = -1, favorDay = -10, favorsDone;
+        public List<SupplyDeal> supply = new List<SupplyDeal>();
+        public List<string> shareCities = new List<string>();
+        public List<int> shareValues = new List<int>();
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -271,6 +277,9 @@ namespace PocketPet
                         if (s.ratClues == null) s.ratClues = new List<string>();
                         if (s.burnedNames == null) s.burnedNames = new List<string>();
                         if (s.ratName == null) s.ratName = "";
+                        if (s.supply == null) s.supply = new List<SupplyDeal>();
+                        if (s.shareCities == null || s.shareValues == null || s.shareCities.Count != s.shareValues.Count) { s.shareCities = new List<string>(); s.shareValues = new List<int>(); }
+                        s.favorKind = -1;
                         if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
