@@ -28,19 +28,13 @@ namespace PocketPet
         public static float SlideGrip(Model m, float gas) => 0.95f / m.Drift * (1.3f - 0.42f * gas);
         public static float SlidePace(float speed) => Mathf.Min(1, 17.5f / Mathf.Max(speed, 8));
 
+        /// One small step of a slide (Car.Update cuts the frame into them, so a slide feels the same
+        /// and spins no easier when the phone drops frames).
         void Slide(float dt, float gas)
         {
-            float before = transform.eulerAngles.y;
-            // Small steps, so a slide feels the same (and spins no easier) when the phone drops frames.
-            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.02f));
-            for (int i = 0; i < steps; i++) SlideStep(dt / steps, gas);
+            SlideStep(dt, gas);
             Terrain(dt);
             Fuel = Mathf.Max(0, Fuel - Mathf.Abs(Speed) * dt * 0.012f);
-            // The front wheels point where the car is going.
-            Animate(dt, Mathf.DeltaAngle(before, transform.eulerAngles.y) / dt, gas, Brake, Mathf.Clamp(-Slip * 0.75f, -38, 38));
-            Smoke(dt);
-            Rubber();
-            Flames();
         }
 
         void SlideStep(float dt, float gas)
@@ -77,8 +71,7 @@ namespace PocketPet
             }
             transform.rotation = Quaternion.Euler(0, yaw, 0);
             var next = transform.position + Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Speed * dt;
-            if (Blocked(next)) Glance(next, dt);
-            else transform.position = next;
+            Travel(next, dt);
         }
 
         // ---------- Black lines on the asphalt ----------
