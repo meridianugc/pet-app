@@ -1,32 +1,32 @@
-1201-brewery-in: 1 fps, 0.88 GB
-1202-brewery-out: 1 fps, 0.88 GB
-1203-brewery: 1 fps, 0.88 GB
-   brewery: 275 renderers, 103k triangles
-1206-gym-in: 2 fps, 0.88 GB
-1207-gym-out: 2 fps, 0.88 GB
-1208-gym: 3 fps, 0.88 GB
-   gym: 157 renderers, 58k triangles
-1211-spa-in: 1 fps, 0.88 GB
-1212-spa-out: 1 fps, 0.88 GB
-1213-spa: 1 fps, 0.88 GB
-   spa: 195 renderers, 79k triangles
-1216-storage-in: 1 fps, 0.88 GB
-1217-storage-out: 1 fps, 0.88 GB
-1218-storage: 2 fps, 0.88 GB
-   storage: 212 renderers, 57k triangles
-1221-golf-in: 1 fps, 0.88 GB
-1222-golf-out: 1 fps, 0.88 GB
-1223-golf: 2 fps, 0.88 GB
-   golf: 204 renderers, 118k triangles
-1226-karts-in: 1 fps, 0.88 GB
-1227-karts-out: 1 fps, 0.88 GB
-1228-karts: 2 fps, 0.88 GB
-   karts: 179 renderers, 73k triangles
-1231-pawn-in: 1 fps, 0.90 GB
-1232-pawn-out: 1 fps, 0.90 GB
-1233-pawn: 3 fps, 0.90 GB
-   pawn: 298 renderers, 102k triangles
-1236-flowers-in: 1 fps, 0.90 GB
-1237-flowers-out: 1 fps, 0.90 GB
-1238-flowers: 2 fps, 0.90 GB
-   flowers: 201 renderers, 133k triangles
+1201-brewery-in: 3 fps, 0.90 GB
+1202-brewery-out: 3 fps, 0.90 GB
+1203-brewery: 3 fps, 0.90 GB
+   brewery: 281 renderers, 141k triangles
+1206-gym-in: 3 fps, 0.91 GB
+1207-gym-out: 3 fps, 0.91 GB
+1208-gym: 4 fps, 0.91 GB
+   gym: 153 renderers, 96k triangles
+1211-spa-in: 3 fps, 0.91 GB
+1212-spa-out: 3 fps, 0.91 GB
+1213-spa: 3 fps, 0.91 GB
+   spa: 191 renderers, 117k triangles
+1216-storage-in: 3 fps, 0.91 GB
+1217-storage-out: 3 fps, 0.91 GB
+1218-storage: 4 fps, 0.91 GB
+   storage: 212 renderers, 96k triangles
+1221-golf-in: 3 fps, 0.92 GB
+1222-golf-out: 2 fps, 0.92 GB
+1223-golf: 3 fps, 0.92 GB
+   golf: 205 renderers, 170k triangles
+1226-karts-in: 2 fps, 0.92 GB
+1227-karts-out: 3 fps, 0.92 GB
+1228-karts: 3 fps, 0.92 GB
+   karts: 184 renderers, 137k triangles
+1231-pawn-in: 3 fps, 0.92 GB
+1232-pawn-out: 2 fps, 0.92 GB
+1233-pawn: 4 fps, 0.92 GB
+   pawn: 298 renderers, 140k triangles
+1236-flowers-in: 3 fps, 0.93 GB
+1237-flowers-out: 2 fps, 0.93 GB
+1238-flowers: 3 fps, 0.93 GB
+   flowers: 201 renderers, 172k triangles
