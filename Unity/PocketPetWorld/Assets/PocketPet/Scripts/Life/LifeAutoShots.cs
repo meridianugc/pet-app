@@ -28,9 +28,9 @@ namespace PocketPet
             if (site != null && site.Door != Vector3.zero)
             {
                 You.Place(site.Stand, site.Face);
-                Cam(site.Door + new Vector3(0, 4, 0), site.Face + 180, 16, 34);
+                Cam(site.Door + new Vector3(0, 4, 0), site.Face, 16, 34);
                 yield return snap("1230-ironside-street", 2.6f);
-                Cam(Town.ChopDrop + new Vector3(0, 2, 0), site.Face + 140, 30, 26);
+                Cam(Town.ChopDrop + new Vector3(0, 2, 0), site.Face - 40, 30, 26);
                 yield return snap("1231-ironside-yard", 1.6f);
                 BuyBiz("autobody"); Hud.CloseModal();
                 EnterBiz("autobody");

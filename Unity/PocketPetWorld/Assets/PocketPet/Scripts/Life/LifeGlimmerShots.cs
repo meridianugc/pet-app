@@ -55,7 +55,7 @@ namespace PocketPet
             Hud.Dial?.Close();
             float bw = 0; while (Hud.Busy && bw < 3) { bw += Time.unscaledDeltaTime; yield return null; }
             yield return new WaitForSecondsRealtime(0.6f);
-            log.AppendLine("busy before shutter " + Hud.Busy);
+            log.AppendLine("busy before shutter " + Hud.Busy + ", shooting " + shooting);
             Shutter();
             yield return new WaitForSecondsRealtime(2.0f);
             yield return snap("1136-review", 1.0f);

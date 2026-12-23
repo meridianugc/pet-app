@@ -47,7 +47,7 @@ namespace PocketPet
             if (cin != null && cin.Door != Vector3.zero)
             {
                 You.Place(cin.Stand, cin.Face);
-                Cam(cin.Door + Vector3.up * 4, cin.Face + 180, 14, 22);
+                Cam(cin.Door + Vector3.up * 4, cin.Face, 14, 22);
                 yield return snap("1214-cinema-street", 2.4f);
                 EnterBiz("cinema");
                 var room = bizRooms["cinema"];

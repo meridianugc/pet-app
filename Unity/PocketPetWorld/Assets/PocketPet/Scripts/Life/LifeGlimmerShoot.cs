@@ -264,9 +264,11 @@ namespace PocketPet
             var rt = new RenderTexture(432, 540, 24) { antiAliasing = 2, name = "Glimmer shot" };
             shootUi.gameObject.SetActive(false);
             yield return null;
+            // Draw one frame straight into the picture (no waiting for the end of the frame, which some players never reach).
+            var was = Rig.Cam.targetTexture;
             Rig.Cam.targetTexture = rt;
-            yield return new WaitForEndOfFrame();
-            Rig.Cam.targetTexture = null;
+            Rig.Cam.Render();
+            Rig.Cam.targetTexture = was;
             shootUi.gameObject.SetActive(true);
             if (shotTex != null) Destroy(shotTex);
             shotTex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
