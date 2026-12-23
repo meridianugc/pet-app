@@ -50,8 +50,8 @@ namespace PocketPet
             You.Place(airHome.AirsideIn, 0);
             Cam(airHome.O + new Vector3(36, 0, 36), 0, 30, 28);
             yield return snap("627-airside-shops", 2.5f);
-            You.Place(airHome.GateDoor(Save.ticketGate) + new Vector3(0, 0, -3), 0);
-            Cam(airHome.GateDoor(Save.ticketGate) + new Vector3(0, 1, -2), 0, 14, 12);
+            AtGate("", Mathf.Max(0, Save.ticketGate));
+            Cam(You.transform.position + new Vector3(0, 1, 0), 0, 14, 12);
             yield return snap("628-gate-and-jet", 2.5f);
 
             // On board, then the flight.
