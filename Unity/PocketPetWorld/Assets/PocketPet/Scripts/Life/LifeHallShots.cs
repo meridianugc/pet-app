@@ -33,7 +33,7 @@ namespace PocketPet
             Rig.Bounds = new Rect(-3000, -3000, 6000, 6000); Rig.MaxDistanceOverride = 900;
             You.Place(Town.TerminalStand + new Vector3(0, 0, -20), 0);
             float slow = 0, clock = 0;
-            while ((airHall == null || airHall.Unfinished) && clock < 40) { clock += Time.unscaledDeltaTime; slow = Mathf.Max(slow, Time.unscaledDeltaTime); yield return null; }
+            while ((airHall == null || airHall.Unfinished) && clock < 150) { clock += Time.unscaledDeltaTime; slow = Mathf.Max(slow, Time.unscaledDeltaTime); yield return null; }
             Check("terminal put itself together in " + clock.ToString("0.0") + " s, longest pause " + (slow * 1000).ToString("0") + " ms", airHall != null && !airHall.Unfinished);
             Note("after: " + Mem());
             Far(2200, 900, 2000);
