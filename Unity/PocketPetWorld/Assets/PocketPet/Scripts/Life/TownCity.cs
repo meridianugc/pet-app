@@ -225,17 +225,49 @@ namespace PocketPet
             Pins.Add((new Vector2(bx, bz), Shapes.Hex("#2D4C8F"), "Police HQ"));
         }
 
+        /// A three-tier stone fountain in a paved ring, with paths out to the four sidewalks and benches round it.
+        void Fountain(Transform parent, Vector3 c, float rad, Rect lawn)
+        {
+            var k = new Kit { Chart = true }; var stone = Sf("ashlar", "#D3CABA"); var smooth = Sf("marble", "#DCD5C8"); var pave = Sf("slabs", "#C2BAAB"); var up = Vector3.up; const int n = 36;
+            var water = Surf.Water("#2C7C96", 0.7f); var fall = Shapes.Mat(new Color(0.85f, 0.94f, 0.98f, 0.45f), 0.9f);
+            k.Disc(pave, c + up * 0.03f, rad + 3.2f, n);
+            foreach (var (x, z, w, d) in new[] { (lawn.center.x, (lawn.yMin + c.z - rad) / 2, 2.6f, c.z - rad - lawn.yMin), ((lawn.xMin + c.x - rad) / 2, c.z, c.x - rad - lawn.xMin, 2.6f), ((lawn.xMax + c.x + rad) / 2, c.z, lawn.xMax - c.x - rad, 2.6f) })
+                k.Box(pave, V(x, c.y + 0.005f, z), V(w, 0.03f, d));
+            void Bowl(Vector3 at, float r, float high, float lip, float foot)
+            {
+                k.Cyl(smooth, at, foot, high, n, false, 0.5f, r); k.Ring(smooth, at + up * high, r, lip, n); k.Ring(smooth, at + up * high, r - 0.12f, lip, n, 0, 360, true);
+                for (int i = 0; i < n; i++) { float a0 = i * Mathf.PI * 2 / n, a1 = (i + 1) * Mathf.PI * 2 / n; Vector3 O(float a, float g) => at + V(Mathf.Cos(a) * g, high + lip, Mathf.Sin(a) * g); k.Quad(smooth, O(a0, r), O(a0, r - 0.12f), O(a1, r - 0.12f), O(a1, r), Vector2.zero, Vector2.up * 0.1f, Vector2.one * 0.1f, Vector2.right * 0.1f); }
+                k.Disc(water, at + up * (high + lip * 0.75f), r - 0.1f, n);
+            }
+            // The basin, with a step round it, then two bowls and a finial.
+            k.Cyl(stone, c, rad + 0.35f, 0.14f, n); k.Ring(stone, c, rad, 0.62f, n); k.Ring(stone, c, rad - 0.4f, 0.62f, n, 0, 360, true);
+            k.Ring(smooth, c + up * 0.55f, rad + 0.06f, 0.12f, n);
+            for (int i = 0; i < n; i++) { float a0 = i * Mathf.PI * 2 / n, a1 = (i + 1) * Mathf.PI * 2 / n; Vector3 O(float a, float g) => c + V(Mathf.Cos(a) * g, 0.67f, Mathf.Sin(a) * g); k.Quad(smooth, O(a0, rad + 0.06f), O(a0, rad - 0.42f), O(a1, rad - 0.42f), O(a1, rad + 0.06f), Vector2.zero, Vector2.up * 0.24f, new Vector2(0.3f, 0.24f), new Vector2(0.3f, 0)); }
+            k.Disc(water, c + up * 0.5f, rad - 0.38f, n);
+            k.Cyl(stone, c, 0.6f, 1.0f, 8, true, 0.5f, 0.45f); k.Cyl(smooth, c + up, 0.3f, 0.5f, 14, true, 0.5f, 0.2f);
+            Bowl(c + up * 1.45f, rad * 0.5f, 0.3f, 0.14f, 0.22f); k.Cyl(smooth, c + up * 1.75f, 0.24f, 0.85f, 14, true, 0.5f, 0.14f);
+            Bowl(c + up * 2.55f, rad * 0.27f, 0.22f, 0.1f, 0.15f); k.Cyl(smooth, c + up * 2.75f, 0.13f, 0.35f, 12, true, 0.5f, 0.07f); k.Dome(smooth, c + up * 3.1f, 0.13f, 0.24f, 12, 4);
+            // Water running over the lips.
+            var wet = new Kit(); wet.Ring(fall, c + up * 0.5f, rad * 0.5f + 0.03f, 1.38f, n); wet.Ring(fall, c + up * 1.85f, rad * 0.27f + 0.03f, 1.0f, n);
+            // Benches looking in.
+            var wood = Sf("timber", "#8A6142"); var iron = Pt("#25292C", 0.5f);
+            for (int i = 0; i < 4; i++)
+            {
+                var turn = Quaternion.Euler(0, 45 + i * 90, 0); var at = c + turn * V(0, 0.03f, rad + 2.5f);
+                for (int s = 0; s < 4; s++) k.Box(wood, at + turn * V(0, 0.45f, -0.2f + s * 0.13f), V(1.9f, 0.035f, 0.1f), turn, Vector2.one * 0.5f, true, true);
+                for (int s = 0; s < 3; s++) k.Box(wood, at + turn * V(0, 0.6f + s * 0.14f, 0.3f + s * 0.03f), V(1.9f, 0.1f, 0.03f), turn, Vector2.one * 0.5f, true, true);
+                foreach (int e in new[] { -1, 1 }) { k.Box(iron, at + turn * V(e * 0.8f, 0.22f, 0), V(0.05f, 0.44f, 0.5f), turn, Vector2.one * 0.5f); k.Box(iron, at + turn * V(e * 0.8f, 0.68f, 0.35f), V(0.05f, 0.5f, 0.05f), turn, Vector2.one * 0.5f); }
+            }
+            k.Build(parent, "Fountain", true, true); wet.Build(parent, "Fountain water", false, true);
+        }
+
         void Plaza(Transform parent, Rect r, bool cityHall)
         {
             Look.Ground(parent, r, 0.03f, Look.Lawn(0.4f), "Plaza lawn");
             Map.Add((r, MapPark, 2));
-            var stone = Shapes.Mat(Shapes.Hex("#D9D4CA"), 0.3f);
-            var water = Surf.Water("#2C7C96", 0.7f);
             var c = r.center;
             float rad = Mathf.Min(r.width, r.height) * (cityHall ? 0.16f : 0.2f);
-            Shapes.Cylinder(parent, V(c.x, 0.3f, c.y), V(rad, 0.3f, rad), stone, "Fountain rim");
-            Shapes.Cylinder(parent, V(c.x, 0.5f, c.y), V(rad * 0.86f, 0.05f, rad * 0.86f), water, "Water");
-            Shapes.Cylinder(parent, V(c.x, 1.4f, c.y), V(0.5f, 1.4f, 0.5f), stone, "Spout");
+            Fountain(parent, V(c.x, 0.03f, c.y), rad / 2, r);
             Solids.Add(new Rect(c.x - rad / 2, c.y - rad / 2, rad, rad));
             foreach (var (dx, dz) in new[] { (-0.38f, -0.38f), (0.38f, -0.38f), (-0.38f, 0.38f), (0.38f, 0.38f) })
             {
