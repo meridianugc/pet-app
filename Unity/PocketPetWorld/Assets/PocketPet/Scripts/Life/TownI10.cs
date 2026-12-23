@@ -23,7 +23,7 @@ namespace PocketPet
         public const float EastgateX = 1850;
         const float I10West = -41, I10East = 1552, I10RampOn = -300, I10OnStubZ = -290;
         public Way I10E1, I10E2, I10E3, I10W1, I10W2, I10W3, I10X15, I10X18E, I10X18W;
-        int i10First;
+        int i10First, i10Last;
 
         static Vector3 YawDir(float yaw) => new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0, Mathf.Cos(yaw * Mathf.Deg2Rad));
         static float YawOf(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
@@ -99,6 +99,7 @@ namespace PocketPet
                 I10X18W = AddWay(new WayPen("Exit 18", 3.5f, 1, st.x, st.z, 270).Go(3).Shift(8, 25).Turn(r, 90).Go(Mathf.Max(1, footZ - end.z))
                     .High(st.x, st.z, L).High(x0 - 14, st.z + 3, L - 0.5f).High(end.x, footZ - 3, 0).Done());
             }
+            i10Last = Ways.Count;
         }
 
         /// The radius of a turn from 'at' heading 'yaw' by 'deg' (right +) that ends at x = target (or z).
@@ -122,7 +123,7 @@ namespace PocketPet
         {
             var holder = new GameObject("I-10").transform;
             holder.SetParent(root, false);
-            DrawWays(holder, i10First);
+            DrawWays(holder, i10First, i10Last);
             // Only I-10's own Ways (the airport adds more after).
             Bents(holder);
             UnderLights(holder);

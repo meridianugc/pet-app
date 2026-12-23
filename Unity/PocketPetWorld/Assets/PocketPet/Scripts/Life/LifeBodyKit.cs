@@ -104,6 +104,28 @@ namespace PocketPet
             public float Slope(float z) { float d = (maxZ - minZ) / N; return Mathf.Atan2(Top(z + d) - Top(z - d), 2 * d) * Mathf.Rad2Deg; }
         }
 
+        static readonly Material[] carbonCache = new Material[2];
+        /// Carbon fibre: a twill weave texture, so carbon parts read as carbon (not black paint) even on a black car.
+        public static Material CarbonWeave(bool light)
+        {
+            int k = light ? 1 : 0;
+            if (carbonCache[k] != null) return carbonCache[k];
+            var a = Shapes.Hex(light ? "#3A3E48" : "#17181D"); var b = Shapes.Hex(light ? "#6A707E" : "#3A3D47");
+            var tex = new Texture2D(16, 16, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++)
+                {
+                    bool warp = ((x / 4) + (y / 4)) % 2 == 0;
+                    float shade = warp ? (x % 4) / 3f : (y % 4) / 3f;
+                    tex.SetPixel(x, y, Color.Lerp(a, b, warp ? 0.35f + shade * 0.65f : shade * 0.5f));
+                }
+            tex.Apply();
+            var m = new Material(Shapes.Mat(Color.white, 0.9f));
+            if (m.HasProperty("_BaseMap")) { m.SetTexture("_BaseMap", tex); m.SetTextureScale("_BaseMap", new Vector2(6, 6)); }
+            m.mainTexture = tex; m.mainTextureScale = new Vector2(6, 6);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+            return carbonCache[k] = m;
+        }
+
         static CarShape ReadShape(Car c)
         {
             var sh = new CarShape();
@@ -214,19 +236,25 @@ namespace PocketPet
             float L = sh.maxZ - sh.minZ, front = sh.maxZ, back = sh.minZ, cz = (front + back) / 2, y0 = sh.minY, roof = sh.maxY, w = sh.halfW * 2;
             string fin = KitFinishes[Mathf.Clamp(Save.kitFinish, 0, KitFinishes.Length - 1)].hex;
             Color kc = string.IsNullOrEmpty(fin) ? (string.IsNullOrEmpty(Save.carPaint) ? Shapes.Hex(c.Spec.Paint) : Shapes.Hex(Save.carPaint)) : Shapes.Hex(fin);
-            var kit = Shapes.Mat(kc, 0.75f);
-            var carbon = Shapes.Mat(Shapes.Hex("#16171B"), 0.8f);
+            var kit = Save.kitFinish == 0 ? null : Shapes.Mat(kc, 0.75f);
+            Color paintC = string.IsNullOrEmpty(Save.carPaint) ? Shapes.Hex(c.Spec.Paint ?? "#808080") : Shapes.Hex(Save.carPaint);
+            bool darkCar = paintC.r * 0.3f + paintC.g * 0.59f + paintC.b * 0.11f < 0.22f;
+            var carbon = CarbonWeave(darkCar);   // a visible twill weave, lighter on dark paint so the parts never vanish into it
+            if (kit == null) kit = carbon;
             var chrome = Shapes.Mat(Shapes.Hex("#C9CDD4"), 0.95f);
             var black = Shapes.Mat(Shapes.Hex("#0B0B0E"), 0.2f);
             var accent = Shapes.Glow(Save.kitFinish >= 2 ? kc : Shapes.Hex("#E8B84A"));
             GameObject Box(Vector3 at, Vector3 size, Material m, string n, float r = 0.02f) { var g = Shapes.RoundedBox(root, at, size, m, n, false, r); g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return g; }
             float frontW = sh.Side(front - 0.15f), backW = sh.Side(back + 0.15f);
+            // A Blender car's own modeled part covers only the first style of its category, and only if the model has it.
+            // Bigger styles, and cars without that part, get the built parts, so every step looks different on the car.
+            bool Modeled(string n) => own && BlenderCar.Part(c.Body, n) != null;
             float noseTop = sh.Top(front - 0.12f), tailTop = sh.Top(back + 0.12f);
 
             // Front: a splitter lip under the bumper, then a race bumper with an intake and canards.
             int fr = Save.kit[0];
-            if (fr >= 1 && !own) Box(new Vector3(0, y0 + 0.03f, front - 0.08f), new Vector3(frontW * 1.95f, 0.035f, 0.3f), carbon, "Splitter", 0.012f);
-            if (fr == 2 && !own)
+            if (fr >= 1 && !Modeled("Kit_FrontLip")) Box(new Vector3(0, y0 + 0.03f, front - 0.08f), new Vector3(frontW * 1.95f, 0.035f, 0.3f), carbon, "Splitter", 0.012f);
+            if (fr == 2)
             {
                 float bh = Mathf.Min(0.24f, (noseTop - y0) * 0.45f);
                 Box(new Vector3(0, y0 + 0.05f + bh / 2, front - 0.03f), new Vector3(frontW * 1.98f, bh, 0.1f), kit, "Bumper", 0.04f);
@@ -242,7 +270,7 @@ namespace PocketPet
             float wf = sh.wheels.Count > 0 ? -999 : front - L * 0.2f, wr = sh.wheels.Count > 0 ? 999 : back + L * 0.2f;
             foreach (var wh in sh.wheels) { wf = Mathf.Max(wf, wh.z); wr = Mathf.Min(wr, wh.z); }
             float gap = sh.wheelR + 0.06f, skirtLen = Mathf.Max(0.4f, (wf - gap) - (wr + gap)), skirtZ = ((wf - gap) + (wr + gap)) / 2;
-            if (sk >= 1 && !own)
+            if (sk == 2 || (sk == 1 && !Modeled("Kit_SideSkirts")))
                 foreach (var sx in new[] { -1f, 1f })
                 {
                     float x = sh.Side(skirtZ) + (sk == 2 ? 0.035f : 0.02f);
@@ -271,14 +299,14 @@ namespace PocketPet
                 for (int v = 0; v < 4; v++) foreach (var sx in new[] { -1f, 1f })
                     {
                         float z = hoodZ - 0.12f + v * 0.08f;
-                        var vt = Box(new Vector3(sx * w * 0.17f, sh.Top(z) + 0.006f, z), new Vector3(w * 0.15f, 0.012f, 0.03f), black, "Vent", 0.004f);
+                        var vt = Box(new Vector3(sx * w * 0.17f, sh.Top(z) + 0.006f, z), new Vector3(w * 0.15f, 0.016f, 0.035f), carbon, "Vent", 0.004f);
                         vt.transform.localRotation = Quaternion.Euler(-sh.Slope(z), 0, 0);
                     }
             // Spoiler on the trunk lid (or the roof's trailing edge on hatchbacks and wagons).
             int sp = Save.kit[4];
             float deckZ = back + 0.18f, deck = sh.Top(deckZ);
-            if (sp == 1 && !own) { var d = Box(new Vector3(0, deck + 0.025f, back + 0.06f), new Vector3(backW * 1.7f, 0.04f, 0.16f), kit, "Ducktail", 0.015f); d.transform.localRotation = Quaternion.Euler(-14, 0, 0); }
-            if (sp >= 2 && !own)
+            if (sp == 1 && !Modeled("Kit_Spoiler_Ducktail")) { var d = Box(new Vector3(0, deck + 0.025f, back + 0.06f), new Vector3(backW * 1.7f, 0.04f, 0.16f), kit, "Ducktail", 0.015f); d.transform.localRotation = Quaternion.Euler(-14, 0, 0); }
+            if (sp >= 3 || (sp == 2 && !Modeled("Kit_Spoiler_GTWing")))
             {
                 float wh = sp == 2 ? 0.2f : sp == 3 ? 0.32f : 0.4f, ww = sp == 4 ? backW * 2.05f : backW * 1.8f, wd = sp == 4 ? 0.42f : 0.32f;
                 float wz = back + 0.2f;
@@ -294,19 +322,19 @@ namespace PocketPet
             }
             // Exhaust tips poke out under the rear bumper.
             int ex = Save.kit[5];
-            float tipY = y0 + 0.08f;
+            float tipY = y0 + 0.15f;   // up where the rear camera sees them
             void Tip(float x, float r)
             {
-                var t = Shapes.Cylinder(root, new Vector3(x, tipY, back - 0.02f), new Vector3(r, 0.07f, r), chrome, "Tip"); t.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                var hole = Shapes.Cylinder(root, new Vector3(x, tipY, back - 0.09f), new Vector3(r * 0.72f, 0.006f, r * 0.72f), black, "Hole"); hole.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                var t = Shapes.Cylinder(root, new Vector3(x, tipY, back + 0.01f), new Vector3(r * 1.15f, 0.08f, r * 1.15f), chrome, "Tip"); t.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                var hole = Shapes.Cylinder(root, new Vector3(x, tipY, back - 0.072f), new Vector3(r * 0.85f, 0.006f, r * 0.85f), black, "Hole"); hole.transform.localRotation = Quaternion.Euler(90, 0, 0);
             }
             if (ex == 1) { Tip(-backW * 0.62f, 0.09f); Tip(backW * 0.62f, 0.09f); }
             if (ex == 2) foreach (var x in new[] { -0.72f, -0.52f, 0.52f, 0.72f }) Tip(x * backW, 0.075f);
             if (ex == 3) { Tip(-0.07f, 0.1f); Tip(0.07f, 0.1f); }
-            if (ex == 4) foreach (var sx in new[] { -1f, 1f }) { var pz = Shapes.Cylinder(root, new Vector3(sx * (sh.Side(skirtZ) + 0.07f), y0 + 0.07f, skirtZ), new Vector3(0.06f, skirtLen * 0.42f, 0.06f), chrome, "Side pipe"); pz.transform.localRotation = Quaternion.Euler(90, 0, 0); }
+            if (ex == 4) foreach (var sx in new[] { -1f, 1f }) { var pz = Shapes.Cylinder(root, new Vector3(sx * (sh.Side(skirtZ) + 0.1f), y0 + 0.1f, skirtZ), new Vector3(0.09f, skirtLen * 0.45f, 0.09f), chrome, "Side pipe"); pz.transform.localRotation = Quaternion.Euler(90, 0, 0); }
             // Rear diffuser with fins.
             int re = Save.kit[6];
-            if (re >= 1 && !own)
+            if (re == 2 || (re == 1 && !Modeled("Kit_RearDiffuser")))
             {
                 Box(new Vector3(0, y0 + 0.02f, back + 0.08f), new Vector3(backW * 1.6f, 0.035f, 0.26f), carbon, "Diffuser", 0.01f);
                 for (int f = -2; f <= 2; f++) Box(new Vector3(f * backW * 0.28f, y0 + 0.06f, back + 0.04f), new Vector3(0.018f, 0.08f, 0.22f), carbon, "Fin", 0.004f);

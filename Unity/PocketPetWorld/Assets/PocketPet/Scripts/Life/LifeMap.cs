@@ -459,7 +459,8 @@ namespace PocketPet
                 foreach (var w in Town.Ways)
                 {
                     bool inter = w.Name.StartsWith("I-");
-                    var col = edge ? (inter ? Shapes.Hex("#8E2A22") : Shapes.Hex("#AEB6C4")) : inter ? Shapes.Hex("#E2513F") : w.Raised ? Shapes.Hex("#F6C964") : Shapes.Hex("#FFFFFF");
+                    bool blue = w.Name.StartsWith("I-35");
+                    var col = edge ? (inter ? Shapes.Hex(blue ? "#1E3F86" : "#8E2A22") : Shapes.Hex("#AEB6C4")) : inter ? Shapes.Hex(blue ? "#3D7BE0" : "#E2513F") : w.Raised ? Shapes.Hex("#F6C964") : Shapes.Hex("#FFFFFF");
                     float width = (inter ? Mathf.Max(w.Half * 2, 14) : w.Half * 2) * mapBase + (edge ? 2.4f : 0);
                     int step = Mathf.Max(1, Mathf.RoundToInt(12 / 3f));
                     for (int i = 0; i + step < w.P.Count; i += step)
@@ -503,7 +504,7 @@ namespace PocketPet
                 var t = Ui.Label("Road", mapOverlay, name, 16, Color.white, true);
                 t.horizontalOverflow = HorizontalWrapMode.Overflow;
                 float tw = t.preferredWidth + 16;
-                var bg = Ui.Panel("Tag", mapOverlay, Shapes.Hex("#C23A2C"), false, 4f);
+                var bg = Ui.Panel("Tag", mapOverlay, Shapes.Hex(name.StartsWith("I-35") ? "#2C5FB8" : "#C23A2C"), false, 4f);
                 bg.raycastTarget = false;
                 Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 24));
                 t.transform.SetParent(bg.transform, false);
