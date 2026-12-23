@@ -438,8 +438,18 @@ namespace PocketPet
             if (Town == null) return;
             bool on = lamps > 0.3f;
             Town.MainNight(lamps);
-            foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
-            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps); }
+            for (int i = Town.LampGlows.Count - 1; i >= 0; i--)
+            {
+                var g = Town.LampGlows[i];
+                if (g == null) { Town.LampGlows.RemoveAt(i); continue; }
+                if (g.enabled != on) g.enabled = on;
+            }
+            for (int i = Town.StreetLights.Count - 1; i >= 0; i--)
+            {
+                var l = Town.StreetLights[i];
+                if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
+                l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
+            }
             Traffic.Night = lamps > 0.5f;
         }
 
