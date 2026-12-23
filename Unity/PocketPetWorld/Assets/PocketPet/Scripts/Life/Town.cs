@@ -745,7 +745,7 @@ namespace PocketPet
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) { var l = Abroad.At(q); return l != null && l.OnRoad(q); }
             foreach (var r in Roads) if (r.Area.Contains(q)) return true;
-            return false;
+            return WaysAt(p.x, p.z, 0, hitsA).Count > 0;
         }
 
         public bool Parked(Vector3 p)
@@ -763,9 +763,10 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
-            return true;
+            return !WayStopsWalk(p);
         }
 
         /// Can you walk from one spot to the next? Like Walkable, but parking garages have their own

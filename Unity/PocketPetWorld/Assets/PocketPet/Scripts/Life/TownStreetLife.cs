@@ -105,6 +105,16 @@ namespace PocketPet
                             if (Nodes.Exists(nd => (nd.P - c).magnitude < 10)) continue;
                             var k = StreetKit(c);
                             int h = (int)(Mathf.Abs(c.x * 7 + c.z * 13)) + slot;
+                            if (c.x < CliffEast && c.z < -455 && c.z > -660)
+                            {
+                                // Cliffside keeps its views: a tall palm now and then, none in front of the manor.
+                                if (slot % 4 == 0 && !(c.z < -640 && c.x > -200) && !Crowded(c, 0.9f))
+                                {
+                                    k.Box(grate, c + Vector3.up * 0.02f, new Vector3(1.5f, 0.04f, 1.5f), 0, 0.5f);
+                                    Tree(c.x, c.z, 0, h, false);
+                                }
+                                continue;
+                            }
                             if (slot % 2 == 0)
                             {
                                 // A street tree in an iron grate.

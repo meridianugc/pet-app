@@ -30,7 +30,7 @@ namespace PocketPet
             }
         }
 
-        const float CurbN = -57.5f, CurbS = -66.5f;
+        const float MainCurbN = -57.5f, MainCurbS = -66.5f;
 
         void StreetGround(Kit k, float x0, float x1)
         {
@@ -39,7 +39,7 @@ namespace PocketPet
             var patch = Surf.Get("asphalt", "#26262A", 1.2f) ?? tar;
             foreach (int side in new[] { -1, 1 })
             {
-                float curb = side > 0 ? CurbN : CurbS;
+                float curb = side > 0 ? MainCurbN : MainCurbS;
                 // The gutter, and paving right up to the shop fronts.
                 k.Ground(gutter, Rect.MinMaxRect(x0, Mathf.Min(curb, curb - side * 0.42f), x1, Mathf.Max(curb, curb - side * 0.42f)), 0.0165f);
                 float a = curb + side * Sidewalk, b = side > 0 ? MainN + 0.05f : MainS - 0.05f;
@@ -95,7 +95,7 @@ namespace PocketPet
             foreach (var s in MainShops)
             {
                 if (s.X < x0 || s.X >= x1) continue;
-                int side = s.North ? 1 : -1; float curb = (s.North ? CurbN : CurbS) + side * 0.42f, wall = s.Front - side * 0.32f;
+                int side = s.North ? 1 : -1; float curb = (s.North ? MainCurbN : MainCurbS) + side * 0.42f, wall = s.Front - side * 0.32f;
                 float party = s.X1;   // where this shop meets the next one
                 // A street tree at every other party wall, in an iron grate.
                 int i = System.Array.IndexOf(MainShops, s);

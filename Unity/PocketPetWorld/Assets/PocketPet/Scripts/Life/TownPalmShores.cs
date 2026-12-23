@@ -96,11 +96,15 @@ namespace PocketPet
             Look.Ground(root, sea, OceanY, water, "Ocean");
             Look.Ground(root, sea, OceanY - 3, deep, "Sea bed");
             Map.Add((Rect.MinMaxRect(World.xMin, World.yMin, World.xMax, SandEdge), MapWater, 4));
+            // Foam where the waves break.
+            ShoreFoam(CliffEast, RiverW);
             // You can't walk or drive into the sea (the pier and the docks are the way out).
             // Main Beach is open for swimming out to the buoy line (Town.SwimOut); cars stay out.
             // The end of Sunset Pier is open to walk around (rides, fishing).
             float ew = PierEndHalf + 0.3f;
-            Solids.Add(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, SwimArea.xMin, SandEdge + 0.5f));
+            Solids.Add(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, -198, SandEdge + 0.5f));
+            Solids.Add(Rect.MinMaxRect(-198, SandEdge - 900, -103, -764));      // Cliffside Manor's point (Manor.cs) has its own edges
+            Solids.Add(Rect.MinMaxRect(-103, SandEdge - 900, SwimArea.xMin, SandEdge + 0.5f));
             Solids.Add(Rect.MinMaxRect(SwimArea.xMin, SandEdge - 900, PierX - ew, SwimOut));
             Solids.Add(Rect.MinMaxRect(PierX - ew, PierEnd, PierX - PierHalf - 0.2f, SwimOut));
             Solids.Add(Rect.MinMaxRect(PierX + PierHalf + 0.2f, PierEnd, PierX + ew, SwimOut));
@@ -116,7 +120,12 @@ namespace PocketPet
         void Beach()
         {
             // Lawn on the cliff tops in the west, sand from Surfside Avenue to the river.
-            Look.Ground(root, Rect.MinMaxRect(Mtn.East, SandEdge + 2, CliffEast - 4, ShoreZ), -0.012f, Look.Lawn(0.35f), "Cliff lawn");
+            Look.Ground(root, Rect.MinMaxRect(Mtn.East, SandEdge - 1, -196, ShoreZ - 6), 0.004f, HouseMat.Ground("Sand#EBD9B2", 3), "Malibu sand");
+            Look.Ground(root, Rect.MinMaxRect(-197, -648.5f, CliffEast - 4, ShoreZ - 6), 0.004f, HouseMat.Ground("Paver#D8D2C6", 2.4f), "Manor verge");
+            Map.Add((Rect.MinMaxRect(PalmWest, SandEdge, -197, -646), Shapes.Hex("#E9D6A8"), 2));
+            var wet = Shapes.Box(root, V((PalmWest - 196) / 2, OceanY / 2 - 0.25f, SandEdge - 8), V(-196 - PalmWest, 0.3f, 17), WetSand, "Beach slope");
+            wet.transform.localRotation = Quaternion.Euler(-Mathf.Atan2(-OceanY + 0.6f, 17) * Mathf.Rad2Deg, 0, 0);
+            ShoreFoam(PalmWest, -196);
             Look.Ground(root, Rect.MinMaxRect(CliffEast - 4, SandEdge - 1, HarborWest, -646.2f), 0.004f, SandMat, "Main Beach");
             // The sand runs down under the water.
             var slope = Shapes.Box(root, V((CliffEast + HarborWest) / 2 - 2, OceanY / 2 - 0.25f, SandEdge - 8), V(HarborWest - CliffEast + 4, 0.3f, 17), WetSand, "Beach slope");
@@ -178,21 +187,12 @@ namespace PocketPet
             Solids.Add(new Rect(at.x - 1.5f, at.z - 1.5f, 3, 3));
         }
 
+        /// A real palm: curved trunk, arching feathered fronds.
         void Palm(Vector3 at, float h)
         {
-            var g = new GameObject("Palm").transform; g.SetParent(root, false);
-            g.position = at;
-            float lean = (at.x * 7 % 9) - 4;
-            var trunk = new GameObject("Trunk").transform; trunk.SetParent(g, false);
-            trunk.localRotation = Quaternion.Euler(lean, at.x * 3 % 360, 0);
-            for (int i = 0; i < 6; i++) Shapes.Cylinder(trunk, V(0, h / 12 + i * h / 6, 0), V(0.32f - i * 0.025f, h / 12, 0.32f - i * 0.025f), PalmTrunk, "Trunk ring");
-            for (int i = 0; i < 7; i++)
-            {
-                var leaf = Shapes.Box(trunk, V(0, h, 0), V(0.5f, 0.06f, 3.4f), PalmLeaf, "Frond");
-                leaf.transform.localRotation = Quaternion.Euler(28 + (i % 2) * 10, i * 360f / 7, 0);
-                leaf.transform.localPosition = V(0, h, 0) + leaf.transform.localRotation * V(0, 0, 1.5f);
-            }
-            Shapes.Ball(trunk, V(0, h, 0), 0.6f, PalmTrunk, "Coconuts");
+            int kind = Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 3;
+            var g = Malibu("palm" + kind, root, at, at.x * 53 % 360);
+            if (g != null) g.transform.localScale = Vector3.one * (h / (7.5f + kind));
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
         }
 
@@ -383,58 +383,13 @@ namespace PocketPet
             Look.Ground(root, inner, 0.02f, paving, "Block paving");
             switch (kind)
             {
-                case "cliff": Mansions(inner, k, near.transform, far.transform); break;
+                case "cliff": if (k == 0) MalibuCoast(); break;
                 case "surf":
                 case "bungalow": Bungalows(inner, k, near.transform, far.transform, kind == "surf"); break;
                 case "boardwalk": BoardwalkShops(inner, k, near.transform, far.transform); break;
                 case "resort": Resort(inner, k, near.transform); break;
                 case "harbor": HarborBlock(inner, k, near.transform, far.transform); break;
                 default: StripBlock(inner, k, near.transform, far.transform, row == 0); break;
-            }
-        }
-
-        /// White stucco and glass boxes with infinity pools: Malibu on the cliffs.
-        void Mansion(Vector3 at, float yaw, int k, Transform near, Transform far)
-        {
-            var g = new GameObject("Mansion").transform; g.SetParent(near, false);
-            g.position = at; g.rotation = Quaternion.Euler(0, yaw, 0);
-            float w = 16 + k % 3 * 3, d = 12;
-            Shapes.Box(g, V(0, 2, 0), V(w, 4, d), Stucco, "Lower floor");
-            Shapes.Box(g, V(-w * 0.12f, 6, -1), V(w * 0.7f, 4, d * 0.8f), Stucco, "Upper floor");
-            Shapes.Box(g, V(0, 2, -d / 2 - 0.05f), V(w * 0.8f, 3.2f, 0.1f), SeaGlass, "Glass wall");
-            Shapes.Box(g, V(-w * 0.12f, 6, -d * 0.4f - 1.05f), V(w * 0.6f, 3.0f, 0.1f), SeaGlass, "Glass wall");
-            Shapes.Box(g, V(-w * 0.12f, 8.1f, -1), V(w * 0.75f, 0.25f, d * 0.88f), Shapes.Mat(Shapes.Hex("#D9D4CA"), 0.2f), "Roof slab");
-            Shapes.Box(g, V(w * 0.3f, 4.15f, -d / 2 - 1.5f), V(w * 0.3f, 0.2f, 3), Shapes.Mat(Shapes.Hex("#D9D4CA"), 0.2f), "Deck");
-            // Pool on the ocean side.
-            Shapes.Box(g, V(0, 0.08f, -d / 2 - 5), V(w * 0.75f, 0.16f, 5), Shapes.Mat(Shapes.Hex("#E9E4DA"), 0.2f), "Pool deck");
-            Shapes.Box(g, V(0, 0.18f, -d / 2 - 5), V(w * 0.6f, 0.04f, 3.4f), PoolWater, "Infinity pool");
-            var c = g.TransformPoint(V(0, 0, -2.5f));
-            var foot = new Rect(c.x - (Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f ? d / 2 + 3 : w / 2), c.z - (Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f ? w / 2 : d / 2 + 3), Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f ? d + 6 : w, Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f ? w : d + 6);
-            Solid(foot, 8.2f, Shapes.Hex("#F4F1EA"));
-            Shapes.Box(far, at + V(0, 3.5f, 0), V(w, 7, d), Stucco, "Far mansion");
-        }
-
-        void Mansions(Rect inner, int k, Transform near, Transform far)
-        {
-            int per = Mathf.Max(2, Mathf.FloorToInt(inner.width / 28));
-            float step = inner.width / per;
-            for (int i = 0; i < per; i++)
-            {
-                Mansion(V(inner.xMin + step * (i + 0.5f), 0, inner.yMin + 12), 0, k + i, near, far);
-                if (inner.height > 40) Mansion(V(inner.xMin + step * (i + 0.5f), 0, inner.yMax - 12), 180, k + i + 1, near, far);
-                Palm(V(inner.xMin + step * i + 3, 0, inner.center.y), 8);
-            }
-            if (k == 0)
-            {
-                // The bluff-top mansions right over the water, south of Shore Boulevard.
-                // Fixed to the old west edge (x -490): the world grew west for Pinecrest, and the
-                // homes for sale in Realty (BeachHomeX) have their doors on these spots.
-                for (float x = PalmWest + 40; x < CliffEast - 20; x += 34) Mansion(V(x, 0, -668), 0, (int)x, near, far);
-                for (float x = PalmWest + 20; x < CliffEast; x += 9)
-                {
-                    var b = Shapes.Ball(root, V(x, -0.6f, SandEdge - 1), 1, x % 2 < 1 ? Rock : RockDark, "Bluff rock");
-                    b.transform.localScale = V(10, 4 + (x * 7 % 5), 7);
-                }
             }
         }
 
@@ -588,7 +543,11 @@ namespace PocketPet
             Pins.Add((new Vector2(670, -700), Shapes.Hex("#1F3A5F"), "The Harbor"));
             Pins.Add((new Vector2(1080, CoastZ), Shapes.Hex("#2F6E4F"), "Coast Highway"));
             for (float z = PalmN + 10; z < LoopS - 10; z += 20) { Palm(V(FreewayX - 12, 0, z), 9); Palm(V(FreewayX + 12, 0, z), 9); }
-            for (float x = PalmAves[0] + 10; x < PalmAves[PalmAves.Length - 1]; x += 24) Palm(V(x, 0, ShoreZ - 6.5f), 8.5f);
+            for (float x = PalmAves[0] + 10; x < PalmAves[PalmAves.Length - 1]; x += 24)
+            {
+                if (x > -123 && x < -105) continue;      // the gate to Cliffside Manor
+                Palm(V(x, 0, ShoreZ - 6.5f), 8.5f);
+            }
             Billboard(V(FreewayX - 20, 0, -440), 90, 7);
         }
 

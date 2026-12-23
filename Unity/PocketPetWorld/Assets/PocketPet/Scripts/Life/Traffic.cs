@@ -36,8 +36,8 @@ namespace PocketPet
         public bool Paused;
         public int Count => drivers.Count;
 
-        static readonly string[] Kits = { "bl-wagon", "taxi", "bl-suv", "van", "bl-hatch", "bl-sprint", "bl-luxe", "police", "delivery", "bl-hauler", "bl-wagon", "bl-suv", "taxi", "bl-hatch", "bl-v8", "bl-trail" };
-        static readonly string[] TrafficPaints = { "#8A9BB0", "#B8A88E", "#2F4F6F", "#D9443A", "#E8E4DC", "#1E1E24", "#3E6E4C", "#C8CBD0", "#6B3A5A", "#D98A3A" };
+        public static readonly string[] Kits = { "bl-wagon", "taxi", "bl-suv", "van", "bl-hatch", "bl-sprint", "bl-luxe", "police", "delivery", "bl-hauler", "bl-wagon", "bl-suv", "taxi", "bl-hatch", "bl-v8", "bl-trail" };
+        public static readonly string[] TrafficPaints = { "#8A9BB0", "#B8A88E", "#2F4F6F", "#D9443A", "#E8E4DC", "#1E1E24", "#3E6E4C", "#C8CBD0", "#6B3A5A", "#D98A3A" };
 
         public static Traffic Build(Transform parent, Town town, int cars = 14, int people = 14)
         {

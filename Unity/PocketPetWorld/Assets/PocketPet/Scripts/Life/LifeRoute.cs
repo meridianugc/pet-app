@@ -19,7 +19,7 @@ namespace PocketPet
         // ---------- Road graph (built once) ----------
 
         class RNode { public Vector3 P; public bool Over; public readonly List<(int to, int edge)> Adj = new List<(int, int)>(); }
-        class REdge { public int A, B; public Town.Road Road; public float Len; }
+        class REdge { public int A, B; public Town.Road Road; public float Len, Y; public bool OneWay; }
         List<RNode> rNodes;
         List<REdge> rEdges;
 
@@ -53,6 +53,56 @@ namespace PocketPet
                     rNodes[b].Adj.Add((a, rEdges.Count - 1));
                 }
             }
+            AddWays();
+        }
+
+        /// The curved one-way roads (Town.Ways): a corner every 15 m or so, joined to whichever way
+        /// they start from and end on, or to the street end next to them.
+        void AddWays()
+        {
+            int streets = rNodes.Count;
+            var ids = new List<List<(float s, int id)>>();
+            void Link(int a, int b, PocketPet.Way w, float y)
+            {
+                if (a == b) return;
+                var e = new REdge { A = a, B = b, Road = w.Gps, OneWay = true, Y = y, Len = (rNodes[a].P - rNodes[b].P).magnitude };
+                rEdges.Add(e);
+                rNodes[a].Adj.Add((b, rEdges.Count - 1));
+            }
+            foreach (var w in Town.Ways)
+            {
+                var l = new List<(float s, int id)>();
+                int n = Mathf.Max(1, Mathf.CeilToInt(w.Len / 15));
+                for (int i = 0; i <= n; i++)
+                {
+                    float s = w.Len * i / n;
+                    rNodes.Add(new RNode { P = Flat(w.At(s)) });
+                    l.Add((s, rNodes.Count - 1));
+                    if (i > 0) Link(l[i - 1].id, l[i].id, w, w.At(s - w.Len / n / 2).y);
+                }
+                ids.Add(l);
+            }
+            var hits = new List<PocketPet.Town.WayHit>();
+            foreach (var w in Town.Ways)
+            {
+                foreach (bool start in new[] { true, false })
+                {
+                    var p = w.At(start ? 0 : w.Len);
+                    int mine = start ? ids[w.Id][0].id : ids[w.Id][ids[w.Id].Count - 1].id;
+                    bool joined = false;
+                    foreach (var h in Town.WaysAt(p.x, p.z, 0, hits))
+                    {
+                        if (h.W == w || Mathf.Abs(h.H - p.y) > 1) continue;
+                        var l = ids[h.W.Id];
+                        if (start) { for (int i = l.Count - 1; i >= 0; i--) if (l[i].s <= h.S + 0.5f) { Link(l[i].id, mine, w, p.y); joined = true; break; } }
+                        else { for (int i = 0; i < l.Count; i++) if (l[i].s >= h.S - 0.5f) { Link(mine, l[i].id, w, p.y); joined = true; break; } }
+                    }
+                    if (joined || p.y > 1) continue;
+                    int best = -1; float bd = 20;
+                    for (int i = 0; i < streets; i++) { float d = (rNodes[i].P - Flat(p)).magnitude; if (d < bd) { bd = d; best = i; } }
+                    if (best >= 0) { if (start) Link(best, mine, w, 0); else Link(mine, best, w, 0); }
+                }
+            }
         }
 
 
@@ -76,6 +126,7 @@ namespace PocketPet
                 float d = (q - Flat(p)).magnitude;
                 if (high && !e.Road.Highway) d += 12;
                 if (forPlace && e.Road.Highway) d += 10;
+                if (e.OneWay && !forPlace && Mathf.Abs(e.Y - p.y) > 2.5f) d += 14;    // the ramp over or under you
                 if (d < bd) { bd = d; best = i; spot = q; }
             }
             return best;
@@ -114,7 +165,7 @@ namespace PocketPet
             int e0 = SnapToRoad(from, false, out var s0), e1 = SnapToRoad(to, true, out var s1);
             if (e0 < 0 || e1 < 0) { pts.Add(Flat(to)); return pts; }
             if ((s0 - Flat(from)).magnitude > 1.5f) pts.Add(s0);
-            if (e0 == e1)
+            if (e0 == e1 && !(rEdges[e0].OneWay && Vector3.Dot(s1 - s0, rNodes[rEdges[e0].B].P - rNodes[rEdges[e0].A].P) < 0))
             {
                 pts.Add(s1);
             }
@@ -127,7 +178,7 @@ namespace PocketPet
                 heap.Clear();
                 var E0 = rEdges[e0];
                 int sa = e0 * 2, sb = e0 * 2 + 1;
-                dist[sa] = (rNodes[E0.A].P - s0).magnitude; HPush(dist[sa], sa);
+                if (!E0.OneWay) { dist[sa] = (rNodes[E0.A].P - s0).magnitude; HPush(dist[sa], sa); }
                 dist[sb] = (rNodes[E0.B].P - s0).magnitude; HPush(dist[sb], sb);
                 var E1 = rEdges[e1];
                 float bestTotal = float.MaxValue; int bestState = -1;
@@ -138,7 +189,7 @@ namespace PocketPet
                     if (k >= bestTotal) break;
                     var e = rEdges[st / 2]; int at = (st & 1) == 1 ? e.B : e.A;
                     // Reached the goal edge?
-                    if ((at == E1.A || at == E1.B) && !(rNodes[at].Over && E1.Road != e.Road))
+                    if ((at == E1.A || (at == E1.B && !E1.OneWay)) && !(rNodes[at].Over && E1.Road != e.Road))
                     {
                         float tot = k + (rNodes[at].P - s1).magnitude;
                         if (tot < bestTotal) { bestTotal = tot; bestState = st; }
