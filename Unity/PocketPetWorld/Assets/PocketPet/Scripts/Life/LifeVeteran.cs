@@ -15,6 +15,8 @@ namespace PocketPet
         static readonly string[] TierMedal = { "", "Army Service Ribbon", "Good Conduct Medal", "Meritorious Service Medal", "Legion of Merit", "Distinguished Service Medal" };
         static readonly float[] VetBonus = { 0, 0.05f, 0.10f, 0.15f, 0.20f, 0.25f };
 
+        string VetRankName { get { var c = Careers.Find("army"); return c == null || Save.vetRank < 0 ? "soldier" : c.Titles[Mathf.Clamp(Save.vetRank, 0, c.Titles.Length - 1)]; } }
+
         static int TierFor(int level) => level >= 10 ? 5 : level >= 9 ? 4 : level >= 6 ? 3 : level >= 4 ? 2 : level >= 1 ? 1 : 0;
 
         /// What an act really costs you: school is free on veterans' college benefits.
@@ -50,11 +52,11 @@ namespace PocketPet
         List<string> BenefitLines(int tier)
         {
             var l = new List<string>();
-            if (tier >= 1) { l.Add("Free college: tuition and exam fees paid by your veterans' benefits"); l.Add("+" + Mathf.RoundToInt(VetBonus[tier] * 100) + "% pay at every job, for good"); }
-            if (tier >= 2) l.Add("Zero-down loans: buy a tower with nothing down, whatever your credit");
+            if (tier >= 1) { l.Add("Free college"); l.Add("+" + Mathf.RoundToInt(VetBonus[tier] * 100) + "% pay at every job"); }
+            if (tier >= 2) l.Add("Zero-down loans, any credit");
             if (tier >= 1) l.Add("The " + TierMedal[tier]);
-            if (tier >= 4) l.Add("Found Ironwood Security, your own private security company");
-            if (tier >= 5) l.Add("Ironwood starts with 4 guards, free, and the big clients take your calls");
+            if (tier >= 4) l.Add("Found Ironwood Security");
+            if (tier >= 5) l.Add("Ironwood free, with 4 guards");
             return l;
         }
 
@@ -87,10 +89,9 @@ namespace PocketPet
             if (tier > 0 && !Save.armyMedals.Contains(TierMedal[tier])) Save.armyMedals.Add(TierMedal[tier]);
             var items = new List<RadialDial.Item> { new RadialDial.Item { Label = "Thank you, ma'am", Icon = "military-medal", Pick = () => { } } };
             if (Save.vetTier >= 4 && !Save.ironwood) items.Add(new RadialDial.Item { Label = "Ironwood Security", Icon = "shield", Sub = "Found your security company at Army Recruiting on Main Street", Pick = OpenIronwood });
-            int served = Mathf.Max(1, Save.day - Save.hiredDay);
             string text = tier == 0
                 ? "Captain Brooks signs your papers. \"Not everyone's cut out for it. No shame in that.\"\n\nYou hand in your gear and walk out the gate a civilian."
-                : "The company stands in formation. Captain Brooks pins the " + TierMedal[tier] + " on your chest and hands you your discharge papers.\n\n\"" + rank + ", " + served + " day" + (served == 1 ? "" : "s") + " and " + Save.armyMissions + " mission" + (Save.armyMissions == 1 ? "" : "s") + ". The Army thanks you. Go do something good with it.\"\n\nYou keep, for good:\n· " + string.Join("\n· ", BenefitLines(Save.vetTier)) + (better ? "" : "\n\n(You'd already earned these before.)");
+                : "Captain Brooks pins the " + TierMedal[tier] + " on your chest. \"" + rank + ", " + Save.armyMissions + " mission" + (Save.armyMissions == 1 ? "" : "s") + ". The Army thanks you.\"\n\nYou keep, for good:\n· " + string.Join("\n· ", BenefitLines(Save.vetTier)) + (better ? "" : "\n\n(You'd already earned these before.)");
             Hud.OpenDial("Honorable discharge", items, new RadialDial.Options { Icon = tier > 0 ? "military-medal" : "door", MustPick = true, Text = text });
             if (tier > 0) { Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold); }
             if (!Shooting) Save.Write();
@@ -158,7 +159,7 @@ namespace PocketPet
                 {
                     new RadialDial.Item { Label = "Found the company", Icon = "shield", Tag = price == 0 ? "Free" : "$" + price.ToString("N0"), Enabled = CanBuy(Save, price), Sub = CanBuy(Save, price) ? "Sign the papers. Ironwood Security is yours" : "You need $" + price.ToString("N0"), Pick = () => FoundIronwood(price) },
                     new RadialDial.Item { Label = "Not yet", Icon = "door", Pick = () => { } },
-                }, new RadialDial.Options { Icon = "shield", Confirm = true, Text = "Staff Sergeant Carter slides a folder across the desk. \"Word gets around, " + RankName(Save.vetRank) + ". Half the soldiers you served with want work, and half the city wants protecting. The back office here is empty. Put your name on the door.\"\n\n" + (general ? "A General's name opens doors: you start with 4 guards on the payroll and the big clients already calling." : "You start with 2 guards. Take contracts, hire more guards and the clients get bigger.") });
+                }, new RadialDial.Options { Icon = "shield", Confirm = true, Text = "Staff Sergeant Carter slides a folder across the desk. \"Word gets around, " + VetRankName + ". Half the soldiers you served with want work, and half the city wants protecting. The back office here is empty. Put your name on the door.\"\n\n" + (general ? "A General's name opens doors: you start with 4 guards on the payroll and the big clients already calling." : "You start with 2 guards. Take contracts, hire more guards and the clients get bigger.") });
                 return;
             }
             int free = Save.ironwoodGuards - GuardsBusy;
