@@ -33,12 +33,17 @@ namespace PocketPet
         /// Height of the sand under the water on Main Beach (0 on dry land).
         public static float SeaFloor(float x, float z)
         {
-            if (!SwimArea.Contains(new Vector2(x, z))) return 0;
+            if (!SwimArea.Contains(new Vector2(x, z)) || OnPier(x, z)) return 0;
             float d = SandEdge - z;
             if (d <= -0.5f) return 0;
             if (d < 17) return Mathf.Lerp(0, OceanY - 0.6f, (d + 0.5f) / 17.5f);
             return OceanY - 3;
         }
+
+        /// Up on Sunset Pier: planks underfoot, whatever the sea does below. (The swim area runs right
+        /// across under the pier, and without this you sank through the deck and swam to the rides.)
+        public static bool OnPier(float x, float z) => z > PierEnd - PierEndDepth - 0.5f && z < -654
+            && Mathf.Abs(x - PierX) < (z < PierEnd ? PierEndHalf : PierHalf) + 0.1f;
 
         /// How deep the water is where you stand (0 on dry sand or anywhere but Main Beach).
         public static float SwimDepth(Vector3 p) => Mathf.Max(0, OceanY - SeaFloor(p.x, p.z));
@@ -55,7 +60,7 @@ namespace PocketPet
             if (p.z > SandEdge - 12) return p.x > HarborWest + 0.8f && p.x < RiverW && p.z < -681.5f && HarborFree(q);
             if (p.x > SwimArea.xMin - 3 && p.x < HarborWest + 0.8f && p.z > SwimOut - 3) return false;   // swimmers
             if (Mathf.Abs(p.x - PierX) < PierEndHalf + 2 && p.z > PierEnd - PierEndDepth - 2) return false;
-            if (p.x > PierX - 64 && p.x < PierX && p.z > PierEnd - 39 && p.z < PierEnd - 1) return false;   // the coaster
+            if (CoasterTrack.Area.Contains(q)) return false;
             if (p.x >= HarborWest && p.x < RiverW && p.z > -681.5f) return false;
             if (p.x >= HarborWest - 1 && p.x < RiverW) return HarborFree(q);
             return true;
@@ -206,99 +211,64 @@ namespace PocketPet
 
         // ---------- The Pacific Plunge ----------
 
-        public readonly List<Vector3> CoasterPath = new List<Vector3>();
-        public const int CoasterStation = 6;
-
-        static readonly (float t, float h)[] CoasterKeys =
-        {
-            (0, 1.2f), (0.06f, 1.2f), (0.30f, 18f), (0.335f, 18.4f), (0.42f, 2.4f), (0.52f, 11f), (0.60f, 3f),
-            (0.68f, 8.5f), (0.76f, 2.2f), (0.86f, 5.2f), (0.94f, 1.2f), (1, 1.2f),
-        };
-
-        static Vector3 CoasterAt(float t)
-        {
-            float a = t * Mathf.PI * 2;
-            float cx = PierX - 34, cz = PierEnd - 20;
-            float h = 1.2f;
-            for (int k = 0; k + 1 < CoasterKeys.Length; k++)
-                if (t >= CoasterKeys[k].t && t <= CoasterKeys[k + 1].t)
-                {
-                    float u = Mathf.InverseLerp(CoasterKeys[k].t, CoasterKeys[k + 1].t, t);
-                    h = Mathf.Lerp(CoasterKeys[k].h, CoasterKeys[k + 1].h, u * u * (3 - 2 * u));
-                    break;
-                }
-            return new Vector3(cx + 24 * Mathf.Cos(a) + 3 * Mathf.Sin(2 * a), h, cz + 15 * Mathf.Sin(a));
-        }
+        /// Where the front car waits, on the rails beside the platform.
+        public static Vector3 CoasterStop => CoasterTrack.At(0);
 
         void Coaster(Transform g)
         {
             var c = new GameObject("Pacific Plunge").transform; c.SetParent(g, false);
             var rail = Shapes.Mat(Shapes.Hex("#E2463F"), 0.45f);
             var post = Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.3f);
-            const int n = 200;
-            CoasterPath.Clear();
-            for (int i = 0; i < n; i++) CoasterPath.Add(CoasterAt(i / (float)n));
-            for (int i = 0; i < n; i++)
+            var dark = Shapes.Mat(Shapes.Hex("#2A2D35"), 0.5f);
+            var bulb = Shapes.Glow(Shapes.Hex("#FFD98A"));
+            // Steel track: two running rails, a fat spine below them and ties between, all in a few big meshes.
+            var k = new Kit();
+            var spots = new List<(float s, Vector3 p, Vector3 f, Vector3 u)>(CoasterTrack.Every(1f));
+            Vector3 Off((float s, Vector3 p, Vector3 f, Vector3 u) q, float side, float up) => q.p + Vector3.Cross(q.u, q.f) * side + q.u * up;
+            for (int i = 0; i < spots.Count; i++)
             {
-                var p = CoasterPath[i]; var q = CoasterPath[(i + 1) % n];
-                var d = q - p; var right = Vector3.Cross(Vector3.up, d).normalized;
-                Seg(c, p + right * 0.55f, q + right * 0.55f, 0.16f, rail, "Coaster rail");
-                Seg(c, p - right * 0.55f, q - right * 0.55f, 0.16f, rail, "Coaster rail");
-                if (i % 2 == 0) Seg(c, p - right * 0.6f - V(0, 0.12f, 0), p + right * 0.6f - V(0, 0.12f, 0), 0.1f, post, "Coaster tie");
-                if (i % 5 == 0 && p.y > 1.6f)
+                var a = spots[i]; var b = spots[(i + 1) % spots.Count];
+                foreach (int e in new[] { -1, 1 }) k.Tube(rail, Off(a, e * 0.5f, 0), Off(b, e * 0.5f, 0), 0.055f, 6, false);
+                k.Tube(rail, Off(a, 0, -0.42f), Off(b, 0, -0.42f), 0.15f, 8, false);
+                foreach (int e in new[] { -1, 1 }) k.Tube(rail, Off(a, e * 0.5f, -0.02f), Off(a, 0, -0.4f), 0.035f, 4, false);
+                k.Tube(rail, Off(a, -0.5f, -0.03f), Off(a, 0.5f, -0.03f), 0.03f, 4, false);
+                if (a.s < CoasterTrack.Lift + 3) k.Tube(dark, Off(a, 0, 0.03f), Off(b, 0, 0.03f), 0.04f, 4, false);     // the chain
+                if (i % 4 == 0 && a.p.y > 2.2f) foreach (int e in new[] { -1, 1 }) k.Box(bulb, Off(a, e * 0.62f, -0.06f), V(0.09f, 0.09f, 0.09f));
+            }
+            // Columns down to the deck or the sea bed, never through a stretch of track below.
+            for (int i = 0; i < spots.Count; i += 9)
+            {
+                var a = spots[i];
+                var top = Off(a, 0, -0.5f);
+                if (CoasterTrack.TrackBelow(a.p, a.s, 1.7f)) continue;
+                bool Deck(float x, float z) => OnPier(x, z);
+                float Foot(float x, float z) => Deck(x, z) ? 0.02f : OceanY - 1.6f;
+                k.Tube(post, V(top.x, Foot(top.x, top.z), top.z), top, a.p.y > 12 ? 0.24f : 0.17f, 10, false);
+                if (a.p.y < 7) continue;
+                // The tall ones get a brace leaning in from the side.
+                var side = Vector3.Cross(Vector3.up, a.f).normalized;
+                foreach (int e in new[] { 1, -1 })
                 {
-                    bool overDeck = p.x > PierX - PierEndHalf && p.z > PierEnd - PierEndDepth;
-                    float baseY = overDeck ? 0.06f : OceanY - 1.2f;
-                    Seg(c, V(p.x, baseY, p.z), p - V(0, 0.15f, 0), 0.32f, post, "Coaster post");
+                    var foot = top + side * e * a.p.y * 0.26f;
+                    if (foot.x > PierX - PierHalf - 0.6f || Deck(foot.x, foot.z) || CoasterTrack.TrackBelow(foot, a.s, 1.8f) || CoasterTrack.TrackBelow((foot + top) / 2, a.s, 1.8f)) continue;
+                    k.Tube(post, V(foot.x, Foot(foot.x, foot.z), foot.z), top - V(0, 0.8f, 0), 0.13f, 8, false);
+                    break;
                 }
             }
+            k.Build(c, "Coaster track");
             // The station: a covered platform where the train waits.
-            var st = CoasterPath[CoasterStation];
-            Shapes.Box(c, V(st.x + 1.6f, 0.5f, st.z), V(1.6f, 1.0f, 9), Plank, "Station platform");
-            foreach (var dz in new[] { -4f, 4f }) Shapes.Box(c, V(st.x + 2.2f, 2.0f, st.z + dz), V(0.18f, 4, 0.18f), post, "Station post");
-            Shapes.Box(c, V(st.x + 0.8f, 4.1f, st.z), V(4, 0.25f, 10), rail, "Station roof");
-            Sign(V(st.x + 2.4f, 4.9f, st.z), 90, "PACIFIC PLUNGE", "#E2463F", 6, 0.9f, c);
+            var st = CoasterStop;
+            Shapes.Box(c, V(st.x + 1.65f, 0.5f, st.z - 2), V(1.6f, 1.0f, 9), Plank, "Station platform");
+            foreach (var dz in new[] { -6f, 2f }) Shapes.Box(c, V(st.x + 2.2f, 2.0f, st.z + dz), V(0.18f, 4, 0.18f), post, "Station post");
+            Shapes.Box(c, V(st.x + 0.8f, 4.45f, st.z - 2), V(4, 0.25f, 10), rail, "Station roof");
+            foreach (var dz in new[] { -6f, 2f }) Shapes.Box(c, V(st.x + 2.2f, 4.2f, st.z + dz), V(0.18f, 0.5f, 0.18f), post, "Station post");
+            Sign(V(st.x + 2.4f, 5.2f, st.z - 2), 90, "PACIFIC PLUNGE", "#E2463F", 6, 0.9f, c);
             Solids.Add(Rect.MinMaxRect(PierX - PierEndHalf, PierEnd - PierEndDepth + 2, st.x + 2.5f, PierEnd - 2));
             // Rails round the end of the pier.
             foreach (var side in new[] { -1, 1 })
                 Shapes.Box(g, V(PierX + side * (PierEndHalf - 0.2f), 1.0f, PierEnd - PierEndDepth / 2), V(0.12f, 0.1f, PierEndDepth), Stucco, "Pier rail");
             Shapes.Box(g, V(PierX, 1.0f, PierEnd - PierEndDepth + 0.2f), V(PierEndHalf * 2, 0.1f, 0.12f), Stucco, "Pier rail");
             for (float x = PierX - PierEndHalf; x <= PierX + PierEndHalf; x += 4) Shapes.Box(g, V(x, 0.5f, PierEnd - PierEndDepth + 0.2f), V(0.1f, 1.0f, 0.1f), Stucco, "Rail post");
-        }
-
-        /// Where the coaster train is after s meters, and which way it points.
-        public (Vector3 at, Vector3 fwd) CoasterPose(float s)
-        {
-            int n = CoasterPath.Count;
-            float total = CoasterLength;
-            s = Mathf.Repeat(s, total);
-            for (int i = 0; i < n; i++)
-            {
-                var a = CoasterPath[i]; var b = CoasterPath[(i + 1) % n];
-                float len = (b - a).magnitude;
-                if (s <= len) return (Vector3.Lerp(a, b, len > 0 ? s / len : 0), (b - a).normalized);
-                s -= len;
-            }
-            return (CoasterPath[0], (CoasterPath[1] - CoasterPath[0]).normalized);
-        }
-
-        float coasterLength = -1;
-        public float CoasterLength
-        {
-            get
-            {
-                if (coasterLength < 0)
-                {
-                    coasterLength = 0;
-                    for (int i = 0; i < CoasterPath.Count; i++) coasterLength += (CoasterPath[(i + 1) % CoasterPath.Count] - CoasterPath[i]).magnitude;
-                }
-                return coasterLength;
-            }
-        }
-
-        public float CoasterStationS
-        {
-            get { float s = 0; for (int i = 0; i < CoasterStation; i++) s += (CoasterPath[i + 1] - CoasterPath[i]).magnitude; return s; }
         }
     }
 
