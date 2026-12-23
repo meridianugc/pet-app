@@ -17,11 +17,16 @@ namespace PocketPet
         readonly List<Track> tracks = new List<Track>();
         Town town; bool shown = true; Life life;
 
+        /// The cargo trucks instead: Cargo Road, the tunnel and the docks (Town.CargoLoop).
+        public bool Cargo;
+        public IEnumerable<Car> Trucks { get { foreach (var r in riders) yield return r.Car; } }
+
         public void Begin(Town t) { town = t; }
 
         void Start()
         {
             life = FindFirstObjectByType<Life>();
+            if (Cargo) { Haul(); return; }
             var T = town;
             float InX(float x) => T.AirIn.Near(x, Town.BlvdInZ);
             float OutX(float x) => T.AirOut.Near(x, Town.BlvdOutZ);
@@ -49,14 +54,36 @@ namespace PocketPet
                 var track = tracks[i % tracks.Count];
                 string kit = i % 4 == 1 ? "taxi" : kits[(i * 5 + 2) % kits.Length];
                 if (kit == "police") kit = "taxi";
-                var r = new Rider { On = track, S = track.Len * ((i * 0.37f + 0.1f) % 1f), Cruise = 13.5f + i % 5, Lane = i % 2 == 0 ? 1 : -1, NextStop = i % 3 };
-                r.Speed = r.Cruise * 0.6f;
-                Place(r, 0, out var p, out var dir);
-                r.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : paints[i % paints.Length] }, p, Quaternion.LookRotation(dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
-                r.Car.Ai = r.Car.Shovable = true;
-                riders.Add(r);
+                Ride(track, i, track.Len * ((i * 0.37f + 0.1f) % 1f), kit, kit == "taxi" ? "#F2C14E" : paints[i % paints.Length], 13.5f + i % 5, i % 2 == 0 ? 1 : -1);
             }
             Show(false);
+        }
+
+        void Haul()
+        {
+            var t = new Track();
+            foreach (var (p, dock) in town.CargoLoop())
+            {
+                if (t.P.Count > 0 && (t.P[t.P.Count - 1] - p).sqrMagnitude < 2.2f) continue;
+                t.P.Add(p); t.Half.Add(dock ? 3.6f : 3); t.Curb.Add(dock);
+            }
+            Close(t, 3);
+            // Under the ground between the two ends of the tunnel, so the floor is looked up from down there.
+            for (int i = 0; i < t.P.Count; i++) { var p = t.P[i]; if (CargoTunnel.GroundY(p.x, p.z, -5, out float y)) { p.y = y; t.P[i] = p; } }
+            tracks.Add(t);
+            string[] kits = { "truck", "delivery", "bl-hauler", "delivery", "truck", "bl-hauler" }, paints = { "#5E3FA8", "#F2F2EE", "#5E3FA8", "#D9A441", "#C7CCD3", "#7A1F24" };
+            for (int i = 0; i < kits.Length; i++) Ride(t, i, t.Len * ((i + 0.35f) / kits.Length), kits[i], paints[i], 12 + i % 3, 0);
+            Show(false);
+        }
+
+        void Ride(Track track, int i, float s, string kit, string paint, float cruise, float lane)
+        {
+            var r = new Rider { On = track, S = s, Cruise = cruise, Lane = lane, NextStop = i % 3 };
+            r.Speed = r.Cruise * 0.6f;
+            Place(r, 0, out var p, out var dir);
+            r.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = paint }, p, Quaternion.LookRotation(dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
+            r.Car.Ai = r.Car.Shovable = true;
+            riders.Add(r);
         }
 
         /// One smooth closed line out of stretches of Ways.
@@ -75,8 +102,15 @@ namespace PocketPet
             }
             if (ridge) for (int i = 1; i < 8; i++) { float a = i / 8f * Mathf.PI; Add(new Vector3(Town.BlvdX - Mathf.Cos(a) * 7, 0, 490 - Mathf.Sin(a) * 9), 5, false); }
             // Round off the little sideways steps where one way hands over to the next.
+            Close(t, 8);
+            return t;
+        }
+
+        /// Smooths the line, joins its ends and works out how fast each spot can be taken.
+        static void Close(Track t, int smooth)
+        {
             int n = t.P.Count;
-            for (int pass = 0; pass < 8; pass++)
+            for (int pass = 0; pass < smooth; pass++)
             {
                 var q = new List<Vector3>(t.P);
                 for (int i = 0; i < n; i++) t.P[i] = (q[(i + n - 1) % n] + q[i] * 2 + q[(i + 1) % n]) / 4;
@@ -91,7 +125,6 @@ namespace PocketPet
                 float turn = Vector3.Angle(b - a, c - b) * Mathf.Deg2Rad, run = ((b - a).magnitude + (c - b).magnitude) / 2;
                 t.Fast.Add(turn < 0.01f ? 40 : Mathf.Max(5, Mathf.Sqrt(3.2f * run / turn)));
             }
-            return t;
         }
 
         static int Seg(Track t, float s)
@@ -125,7 +158,7 @@ namespace PocketPet
             if (dt <= 0 || riders.Count == 0) return;
             var cam = Camera.main;
             var at = cam != null ? cam.transform.position : Vector3.zero;
-            Show(Mathf.Abs(at.x - 220) < Reach && Mathf.Abs(at.z - 640) < Reach);
+            Show(Cargo ? at.x > 330 && at.x < 1780 && at.z > 780 && at.z < 1560 : Mathf.Abs(at.x - 220) < Reach && Mathf.Abs(at.z - 640) < Reach);
             if (!shown || (life != null && life.Traffic != null && life.Traffic.Paused)) return;
             bool night = life != null && life.Traffic != null && life.Traffic.Night;
             foreach (var r in riders) Step(r, dt, night);

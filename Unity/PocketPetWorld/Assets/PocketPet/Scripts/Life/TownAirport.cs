@@ -58,8 +58,9 @@ namespace PocketPet
             Terminal(k);
 
             // ----- Airside: apron, pier, taxiway, runway.
-            k.Ground(grass, Rect.MinMaxRect(AirW + 1, TermN, AirE - 1, TaxiZ - 12), 0.008f, 0.12f);
-            k.Ground(apron, Rect.MinMaxRect(-38, TermN, 638, TaxiZ - 12), 0.05f, 0.05f);
+            // (with a hole where the cargo ramp comes up)
+            foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(AirW + 1, TermN, AirE - 1, TaxiZ - 12))) k.Ground(grass, r, 0.008f, 0.12f);
+            foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(-38, TermN, 638, TaxiZ - 12))) k.Ground(apron, r, 0.05f, 0.05f);
             // Taxiways round and between the concourses, and the lane under the footbridge.
             void Taxi(float xa, float za, float xb, float zb)
             {
@@ -127,6 +128,8 @@ namespace PocketPet
             Airfield(k);
             // Airside is off limits on foot and by car (you get to your plane through the terminal).
             Solids.Add(Rect.MinMaxRect(AirW, TermN + 3.3f, AirE, AirN));
+
+            Cargo();
 
             k.Build(AirRoot, "Airport parts");
             var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); Jets = moving.AddComponent<AirTraffic>(); Jets.Begin();

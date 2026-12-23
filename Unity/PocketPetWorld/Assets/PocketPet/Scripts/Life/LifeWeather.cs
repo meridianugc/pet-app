@@ -45,7 +45,7 @@ namespace PocketPet
         }
 
         /// Under a tunnel's roof there's no rain either.
-        bool Indoors(Vector3 cam) => cam.y < 7 && Town != null && Town.TunnelBox.Contains(new Vector2(cam.x, cam.z));
+        bool Indoors(Vector3 cam) => cam.y < 7 && Town != null && (Town.TunnelBox.Contains(new Vector2(cam.x, cam.z)) || CargoTunnel.Under(cam));
 
         void PlaceSounds(float hour, bool room)
         {
