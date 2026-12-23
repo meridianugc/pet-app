@@ -1,0 +1,60 @@
+30-boardwalk: 1 fps, 0.87 GB
+    draws 4724, triangles 2849104, blocks hidden 191 of 354
+    4193 pieces: Town 3202/2509, Traffic 889/889, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 3/3, Log seat 2/2,
+31-camps: 1 fps, 0.89 GB
+    draws 5076, triangles 2810581, blocks hidden 199 of 354
+    4637 pieces: Town 3764/2599, Traffic 787/787, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Log seat 2/2,
+32-tower: 1 fps, 0.89 GB
+    draws 8639, triangles 5080211, blocks hidden 202 of 354
+    7723 pieces: Town 5090/3292, Home 788/788, Traffic 749/749, Capybaras 390/390, Side hustles 128/125, Sandline Hornet 120/120, People 117/117, Car lift hatch 109/107, Maple Police 86/86, Sandline Rattler 77/77, Brook Wagon 44/44, Brute Monster Truck 18/18, Mochi 6/6, Ski spray 1/0,
+33-surf-shack: 2 fps, 0.89 GB
+    draws 562, triangles 460311, blocks hidden 111 of 354
+    384 pieces: Town 350/181, Coaster car 13/13, You 9/9, Traffic 8/8, Sunset bench 4/4,
+34-tiki: 1 fps, 0.92 GB
+    draws 1573, triangles 1530956, blocks hidden 212 of 354
+    1209 pieces: Town 1088/745, Pier bike 42/30, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, Traffic 8/8, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
+35-ride-and-roll: 1 fps, 0.92 GB
+    draws 1931, triangles 1634565, blocks hidden 143 of 354
+    1531 pieces: Town 1411/930, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 9/9, Traffic 8/8, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
+36-volleyball: 1 fps, 0.92 GB
+    draws 7804, triangles 4295334, blocks hidden 144 of 354
+    7181 pieces: Town 5575/3697, Traffic 1321/1321, Side hustles 113/110, Maple Police 86/86, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Log seat 2/2,
+37-quay: 1 fps, 0.92 GB
+    draws 4750, triangles 3426388, blocks hidden 161 of 354
+    4294 pieces: Town 3284/2443, Capybaras 390/390, Traffic 124/124, Sandline Hornet 120/120, People 117/117, Sandline Rattler 77/77, Maple Police 43/43, Pier bike 39/27, Palm Marina Jet Ski 20/20, Brute Monster Truck 18/18, Coaster car 13/13, Coastline Speedboat 13/13, Home 9/9, Side hustles 9/9, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6,
+38-dock: 3 fps, 0.92 GB
+    draws 413, triangles 509387, blocks hidden 206 of 354
+    169 pieces: Town 124/92, Coastline Speedboat 13/13, Palm Marina Jet Ski 11/11, You 9/9, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6,
+39-boats: 2 fps, 0.92 GB
+    draws 452, triangles 580289, blocks hidden 156 of 354
+    234 pieces: Town 165/134, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4,
+40-helicopter: 3 fps, 0.92 GB
+    draws 382, triangles 457322, blocks hidden 160 of 354
+    199 pieces: Town 192/87, You 7/7,
+41-air-tours: 3 fps, 0.92 GB
+    draws 740, triangles 546165, blocks hidden 154 of 354
+    515 pieces: Town 468/333, Traffic 47/47,
+42-coast-bridge: 2 fps, 0.92 GB
+    draws 1684, triangles 701309, blocks hidden 149 of 354
+    1487 pieces: Town 1083/982, Traffic 404/404,
+43-tunnel: 2 fps, 0.92 GB
+    draws 1054, triangles 484669, blocks hidden 50 of 354
+    884 pieces: Town 642/537, Traffic 221/221, Workplace tower 21/18,
+44-in-tunnel: 2 fps, 0.92 GB
+    draws 1152, triangles 590482, blocks hidden 27 of 354
+    971 pieces: Town 717/603, Traffic 232/232, Workplace tower 22/19,
+45-lookout: 2 fps, 0.92 GB
+    draws 351, triangles 391933, blocks hidden 28 of 354
+    213 pieces: Town 206/104, You 7/7,
+46-cliffs: 2 fps, 0.92 GB
+    draws 3491, triangles 1517052, blocks hidden 0 of 354
+    3302 pieces: Town 2284/1741, Traffic 975/975, Maple Police 43/43,
+47-sea-view: 1 fps, 0.92 GB
+    draws 8501, triangles 4374742, blocks hidden 0 of 354
+    7959 pieces: Town 4986/3481, Traffic 1045/1045, Home 788/788, Capybaras 390/390, Side hustles 128/125, Sandline Hornet 120/120, People 117/117, Car lift hatch 109/107, Maple Police 86/86, Sandline Rattler 77/77, Brook Wagon 44/44, Pier bike 42/30, Brute Monster Truck 18/18, Mochi 6/6, Log seat 2/2, Ski spray 1/0,
+48-beach-golden: 1 fps, 0.92 GB
+    draws 5882, triangles 3765140, blocks hidden 158 of 354
+    4890 pieces: Town 3895/2719, Traffic 863/863, Maple Police 43/43, Pier bike 42/30, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Log seat 2/2,
+49-harbor-golden: 1 fps, 0.92 GB
+    draws 1610, triangles 1379297, blocks hidden 235 of 354
+    967 pieces: Town 774/542, Traffic 193/193,
