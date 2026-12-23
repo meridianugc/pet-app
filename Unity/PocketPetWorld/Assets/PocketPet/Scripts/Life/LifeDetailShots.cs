@@ -180,7 +180,7 @@ namespace PocketPet
                 foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                 {
                     if (!r.isVisible || r.forceRenderingOff) continue;
-                    var t = r.transform; string path = t.name; while (t.parent != null && t.parent.parent != null) { t = t.parent; path = t.name; }
+                    var t = r.transform; string path = t.name; string sub = path; while (t.parent != null && t.parent.parent != null) { sub = t.name; t = t.parent; path = t.name; } if (path == "Town") path = "T:" + sub;
                     path = System.Text.RegularExpressions.Regex.Replace(path, "[0-9(),. -]+", " ").Trim();
                     owners.TryGetValue(path, out var o); int m = r.sharedMaterials.Length; all += m; owners[path] = (o.n + m, o.shade + (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off ? m : 0));
                 }

@@ -14,12 +14,14 @@ namespace PocketPet
                 var list = new List<(string, float, Vector3, Vector3, float, float)>(); int n = 800;
                 foreach (var s in Town.BaySites)
                 {
+                    if (n >= 820) break;   // the rest are in other places
                     var ahead = Quaternion.Euler(0, s.Face, 0) * Vector3.forward; var side = Vector3.Cross(Vector3.up, ahead);
                     log.AppendLine($"{s.Id}: door {s.Door:0.0} stand {s.Stand:0.0} face {s.Face:0}, 5 m to the door: {WalkProbe(s.Stand - ahead * 5, s.Stand)}");
                     list.Add(($"{n++}-{s.Id}", n % 6 == 0 ? 21f : 13f, s.Door - ahead * 13 + side * 6 + Vector3.up * 1.8f, s.Door + ahead * 3 - side * 1.5f + Vector3.up * 4, 68, 7));
                 }
                 return list.ToArray();
             }
+            foreach (var m in Markets) if (m.City == "Silver Bay") log.AppendLine($"buyers, {m.Crew}: {(Town.Walkable(m.At) ? "clear" : "blocked")}, from 4 m each way: {WalkProbe(m.At + V3(4, 0, 0), m.At)} / {WalkProbe(m.At - V3(4, 0, 0), m.At)}");
             foreach (var (what, a, b) in new[] { ("Bay Bridge", V3(740, 0, -295), V3(890, 0, -295)), ("bridge walk", V3(752, 0, -302), V3(886, 0, -302)), ("tunnel", V3(890, 0, 40), V3(975, 0, 40)), ("tunnel walk", V3(906, 0, 46), V3(972, 0, 46)), ("truss bridge", V3(745, 0, 40), V3(890, 0, 40)), ("riverwalk", V3(883, 0, 60), V3(883, 0, 280)), ("fairway 1", V3(936, 0, 330), V3(936, 0, 460)) }) log.AppendLine($"{what}: {WalkProbe(a, b)}");
             return new (string, float, Vector3, Vector3, float, float)[]
             {
