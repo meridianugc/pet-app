@@ -1,0 +1,16 @@
+west-departures
+  done True in 38 s, bumps 0, furthest from the middle 3.5, height gap 0.2, at (239.79, 6.70, 750.99)
+  at the departures curb: False y 6.7
+  valet: inCar True inside False car at (239.79, 6.70, 750.99)
+  out at (238.69, 6.55, 755.16), car 0.8 m away
+west-out
+  done True in 46 s, bumps 0, furthest from the middle 5.7, height gap 0.1, at (182.46, 0.00, 518.00)
+east-departures
+  bump 5.6 at (-136.89, 0.00, 536.58)
+  done True in 87 s, bumps 1, furthest from the middle 2.3, height gap 0.2, at (-136.74, 0.00, 536.58)
+east-arrivals
+  done True in 51 s, bumps 0, furthest from the middle 101.7, height gap 7.0, at (41.69, 0.00, 562.00)
+cell-lot
+  done True in 36 s, bumps 0, furthest from the middle 5.9, height gap 0.0, at (453.00, 0.00, 739.67)
+garage-exit
+  done True in 29 s, bumps 0, furthest from the middle 93.2, height gap 7.0, at (43.98, 0.00, 562.00)
