@@ -230,6 +230,7 @@ namespace PocketPet
         public List<string> shareCities = new List<string>();
         public List<int> shareValues = new List<int>();
         public List<CityCorner> corners = new List<CityCorner>();   // LifeCorners.cs
+        public long lastSeen;                                         // real time of the last save (LifeAway.cs)
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -304,6 +305,7 @@ namespace PocketPet
 
         public void Write()
         {
+            lastSeen = DateTimeOffset.UtcNow.ToUnixTimeSeconds();   // for the while-you-were-away recap
             try { File.WriteAllText(PathOf, JsonUtility.ToJson(this)); }
             catch (Exception e) { Debug.LogWarning("[PocketLife] Could not save: " + e.Message); }
         }

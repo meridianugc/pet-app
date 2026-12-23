@@ -58,6 +58,8 @@ namespace PocketPet
             sfx.playOnAwake = false;
 
             Save = Shooting ? new LifeSave() : LifeSave.Load();
+            awayFrom = Save.lastSeen;
+            if (!Shooting) StartCoroutine(AwayCheck(4f));
             Home = Home.Build(transform);
             Rig = CameraRig.Build(transform, Home.Center);
             Rig.Bounds = new Rect(-8, -14, 30, 32);
@@ -240,7 +242,8 @@ namespace PocketPet
         float pausedAt = -1;
         void OnApplicationPause(bool paused)
         {
-            if (paused) { pausedAt = Time.realtimeSinceStartup; if (!Shooting) Save.Write(); return; }
+            if (paused) { pausedAt = Time.realtimeSinceStartup; awayFrom = UnixNow; if (!Shooting) Save.Write(); return; }
+            if (!Shooting && awayFrom > 0) StartCoroutine(AwayCheck(0.5f));
             if (pausedAt >= 0 && Time.realtimeSinceStartup - pausedAt > 4f) CoopResumed();
             pausedAt = -1;
         }
@@ -799,7 +802,7 @@ namespace PocketPet
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "sniper") { yield return SniperShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gore") { yield return GoreShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "corners") { yield return CornerShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "corners") { yield return CornerShots((n, w) => Snap(n, w)); yield return AwayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "cartel") { yield return MarketShots((n, w) => Snap(n, w)); yield return CaseShots((n, w) => Snap(n, w)); yield return HeistShots((n, w) => Snap(n, w)); yield return CartelShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "heist") { yield return CaseShots((n, w) => Snap(n, w)); yield return HeistShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "market") { yield return StockShots((n, w) => Snap(n, w)); yield return MarketShots((n, w) => Snap(n, w)); yield return CaseShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
