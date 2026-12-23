@@ -93,6 +93,13 @@ namespace PocketPet
             Vector2 k3 = P(30, 10.4f), k4 = P(len - 28, 10.4f);
             Prof(on, 0, h, (k3.x, k3.y, 0), (k4.x, k4.y, h));
             Follow(on, parent, 45, true); BeltRamps.Add(AddWay(Refit(on)));
+            // Out past the old wall the ground is a no-go area: open it under the low ends of both ramps.
+            foreach (var w in new[] { off, on })
+            {
+                float x0 = 1e9f, z0 = 1e9f, x1 = -1e9f, z1 = -1e9f;
+                foreach (var q in w.P) if (q.y < 7) { x0 = Mathf.Min(x0, q.x); z0 = Mathf.Min(z0, q.z); x1 = Mathf.Max(x1, q.x); z1 = Mathf.Max(z1, q.z); }
+                if (x1 > x0 || z1 > z0) beltRoadAreas.Add(Rect.MinMaxRect(x0 - 6, z0 - 6, x1 + 6, z1 + 6));
+            }
         }
 
         /// The ring's middle line, clockwise from the west side at z -200; e = its east side's x.
