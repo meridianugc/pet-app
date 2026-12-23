@@ -111,6 +111,14 @@ namespace PocketPet
             return towerGlass;
         }
 
+        /// Clearer than the windows, because you look through several panes of it at once.
+        static Material doorGlass;
+        static Material DoorGlass()
+        {
+            if (doorGlass == null) { doorGlass = new Material(TowerGlass()); Shapes.SetColor(doorGlass, new Color(0.78f, 0.9f, 0.97f, 0.035f)); if (doorGlass.HasProperty("_Smoothness")) doorGlass.SetFloat("_Smoothness", 0.6f); }
+            return doorGlass;
+        }
+
         static Material towerWater;
         static Material TowerWater()
         {
