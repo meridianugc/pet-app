@@ -137,6 +137,8 @@ namespace PocketPet
                     if (float.IsNaN(o.Z[i]) || (o.Z[i] - last) * o.Dir > 0) o.Z[i] = last;
                     last = o.Z[i];
                 }
+                // Chrome bumpers and open noses leave the middle standing far out: don't let the parts dive in behind it.
+                for (int i = 0; i <= M * 0.72f; i++) if ((o.Z[0] - o.Z[i]) * o.Dir > 0.25f) o.Z[i] = o.Z[0] - 0.25f * o.Dir;
                 var soft = new float[M + 1];
                 for (int i = 0; i <= M; i++) soft[i] = (o.Z[Mathf.Max(0, i - 1)] + 2 * o.Z[i] + o.Z[Mathf.Min(M, i + 1)]) / 4;
                 o.Z = soft;
