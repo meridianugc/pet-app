@@ -410,6 +410,8 @@ namespace PocketPet
                 case "E": if (p.Length >= 13) MirrorSeen(p); break;
                 case "B": if (p.Length >= 2) MateBowl(p); break;
                 case "K": if (p.Length >= 2) MateCook(p); break;
+                case "R": PrankHeard(p); break;
+                case "C": MateParkedHeard(p); break;
                 case "M": if (p.Length >= 2) { var txt = string.Join("|", p, 1, p.Length - 1); ChatHeard(txt); } break;
             }
         }
@@ -451,6 +453,7 @@ namespace PocketPet
         void DropMate()
         {
             ClearExtras();
+            PranksEnd();
             if (mate != null) Destroy(mate.gameObject);
             mate = null; mateThing = null; mateHello = ""; matePlace = "off"; mateShown = false;
             if (mateCar != null) Destroy(mateCar.gameObject);
@@ -614,6 +617,7 @@ namespace PocketPet
             list.Add(new Hud.Choice { Title = "Hug", Sub = close ? "A big one" : "Get a little closer", Enabled = close, Pick = () => StartCoroutine(Gesture("hug")) });
             list.Add(new Hud.Choice { Title = "Kiss on the cheek", Enabled = close, Pick = () => StartCoroutine(Gesture("kiss")) });
             list.Add(new Hud.Choice { Title = holdHands ? "Let go of their hand" : "Hold hands", Sub = holdHands ? null : "Walk side by side", Enabled = close || holdHands, Pick = () => { holdHands = !holdHands; link?.Send("G|" + (holdHands ? "hand" : "nohand"), true); if (holdHands) Burst(You.Head, Pink); } });
+            list.Add(new Hud.Choice { Title = "Prank them", Icon = "face-with-tears-of-joy", Sub = "Water balloon, scare, TP, steal their car", Pick = OpenPranks });
             list.Add(new Hud.Choice { Title = "Plan something together", Pick = OpenTogether });
             return list;
         }

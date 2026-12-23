@@ -175,6 +175,13 @@ namespace PocketPet
         public int villa;
         public bool voiceOff;                     // you switched co-op voice chat off
         public int bowlBest;                      // best bowling score
+        // Co-op part 2: quick cash and pranks.
+        public bool dashOn, petOn, nailsOn;
+        public int dashRuns, dashTips, petGrooms, petSits, petGroomAsk = -1, petSitAsk = -1, nailKit, nailClients, nailStarSum;
+        public List<int> thriftKind = new List<int>(), thriftPaid = new List<int>(), thriftWorth = new List<int>(), thriftListed = new List<int>();
+        public List<string> thriftGone = new List<string>();
+        public int thriftFlips, thriftProfit, barShifts, barTips, barNight = -1, pranks;
+        public string tpAt = "", tpBy = "";
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
