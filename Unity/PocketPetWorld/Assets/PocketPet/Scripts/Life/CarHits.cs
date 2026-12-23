@@ -82,6 +82,14 @@ namespace PocketPet
                 float a = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Round(transform.eulerAngles.y / 90) * 90)) * Mathf.Deg2Rad;
                 float half = Width * 0.46f * Mathf.Cos(a) + Length * 0.47f * Mathf.Sin(a);
                 if (Town.I.MedianKeep(transform.position, ref next, half, out var rail)) Contact(rail, Vector3.zero, dt);
+                // The blunt end of one stops the nose, not the middle of the car.
+                var nose = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * (Speed < 0 ? -1 : 1) * Length * 0.47f;
+                var tip = next + nose;
+                if (Town.I.MedianKeep(transform.position + nose, ref tip, Width * 0.35f, out rail) && Vector3.Dot(rail, nose) < -0.7f * nose.magnitude)
+                {
+                    Contact(rail, Vector3.zero, dt);
+                    next = transform.position + recoil * dt;
+                }
             }
             if (Blocked(next)) Glance(next, dt);
             else transform.position = next;
