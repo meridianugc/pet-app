@@ -55,7 +55,7 @@ namespace PocketPet
                     float n = 0.93f + ripple + (float)rng.NextDouble() * 0.05f + Mathf.PerlinNoise(x * 0.03f, y * 0.03f) * 0.05f;
                     tex.SetPixel(x, y, new Color(n * 0.9f, n * 0.76f, n * 0.56f, 1));
                 }
-            tex.Apply(true);
+            tex.Apply(true, true);
             var m = Shapes.Mat(Shapes.Hex("#FFF4E6"), 0.05f);
             m.mainTexture = tex;
             if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);

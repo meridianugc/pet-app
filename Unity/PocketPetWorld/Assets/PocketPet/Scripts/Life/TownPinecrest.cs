@@ -227,7 +227,7 @@ namespace PocketPet
                 }
             });
             tex.SetPixels32(px);
-            tex.Apply(true);
+            tex.Apply(true, true);
             if (real) { var ground = SnowGround(tex, f); if (ground != null) return ground; }
             var m = Shapes.Mat(Color.white, 0.12f);
             m.mainTexture = tex;

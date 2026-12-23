@@ -55,7 +55,7 @@ namespace PocketPet
                         }
                 }
             tex.SetPixels(px);
-            tex.Apply(true);
+            tex.Apply(true, true);
             return tex;
         }
 
