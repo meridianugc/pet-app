@@ -298,6 +298,7 @@ namespace PocketPet
             CarsNewDay();
             RealtyNewDay();
             CeoNewDay();
+            IronwoodNewDay();
         }
 
         // ---------- Day and night ----------
@@ -395,7 +396,7 @@ namespace PocketPet
                 if (a.Hidden) continue;
                 var act = a;
                 string why = a.Blocked?.Invoke(Save) ?? PowerBlock(t);
-                bool afford = CanBuy(Save, a.Cost);
+                bool afford = CanBuy(Save, CostOf(a));
                 list.Add(new Hud.Choice
                 {
                     Title = a.Name,
@@ -412,7 +413,7 @@ namespace PocketPet
         {
             if (a.App) return "Opens right away";
             var parts = new List<string>();
-            if (a.Cost > 0) parts.Add("-$" + a.Cost);
+            if (CostOf(a) > 0) parts.Add("-$" + CostOf(a)); else if (a.Cost > 0) parts.Add("Free (veteran)");
             if (a.Pay > 0) parts.Add("+$" + ActPay(a).ToString("N0"));
             if (a.Main.HasValue) parts.Add(Needs.Names[(int)a.Main.Value]);
             if (a.Trains.HasValue) parts.Add(Skills.Names[(int)a.Trains.Value] + " skill");
@@ -854,6 +855,7 @@ namespace PocketPet
             if (OnlyShots == "weather") { yield return WeatherShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "freeze") { yield return FreezeShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "map") { yield return MapShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "veteran") { yield return VeteranShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "theaters") { yield return TheaterShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "jets") { yield return JetShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "navy") { yield return NavyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

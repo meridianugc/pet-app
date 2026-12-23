@@ -39,7 +39,7 @@ namespace PocketPet
 
         Careers.Career MyCareer => Careers.Find(Save.career);
         string JobTitle => MyCareer == null ? "" : MyCareer.Titles[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Titles.Length - 1)];
-        int PayRate => MyCareer == null ? 0 : Mathf.RoundToInt(MyCareer.Pay[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Pay.Length - 1)] * (Soldier ? MedalPay : 1));
+        int PayRate => MyCareer == null ? 0 : Mathf.RoundToInt(MyCareer.Pay[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Pay.Length - 1)] * (Soldier ? MedalPay : VetPay));
         bool Biz => Save.career == "business";
         Workplace Job => Jobs.TryGetValue(Save.career, out var w) ? w : null;
         List<Thing> WorkThings => Biz || Job == null ? Office.Things : Job.Things;
@@ -273,7 +273,7 @@ namespace PocketPet
             int tierBefore = Tier;
             Save.perf = Mathf.Clamp(Save.perf + delta, 0, 100);
             Save.daysAtLevel++;
-            bool promoted = Save.perf >= 80 && Save.daysAtLevel >= 2 && Save.careerLevel < MyCareer.Titles.Length - 1;
+            bool promoted = Save.perf >= 80 && Save.daysAtLevel >= 2 && Save.careerLevel < MyCareer.Titles.Length - 1 && OfficerReady();
             string oldTitle = JobTitle;
             if (promoted) { Save.careerLevel++; Save.daysAtLevel = 0; Save.perf = 60; }
             LeaveOffice();
