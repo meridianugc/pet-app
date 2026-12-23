@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 311407344
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 624141984
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,13 +26,13 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.092 seconds
-53-- Finished resetting the current domain, in  0.003 seconds
+52-- Loaded All Assemblies, in  0.071 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
 70:[PocketPet] Catalog has 560 models.
-71-PocketPet Gas stations added: 11 (132 ms), index+audit 513 ms | Solids audit: 4856 checked, 0 ghosts removed, 1 shrunk, 31 tied to hidden things, 22792 meshes, 148877 upright cells
+71-PocketPet Gas stations added: 11 (108 ms), index+audit 445 ms | Solids audit: 4856 checked, 0 ghosts removed, 1 shrunk, 31 tied to hidden things, 22792 meshes, 148877 upright cells
 72:[PocketPet] Sorted by size: 39809
 73:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
 74:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
