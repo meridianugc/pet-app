@@ -68,9 +68,7 @@ namespace PocketPet
         {
             if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
             var p = Of(m);
-            var n = Vector3.Cross(b - a, d - a);
-            if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - b, a - b);
-            n = n.normalized;
+            var n = Facing(Vector3.Cross(b - a, d - a), Vector3.Cross(c - b, a - b), Vector3.Cross(d - c, b - c));
             int i = p.V.Count;
             p.V.Add(a); p.V.Add(b); p.V.Add(c); p.V.Add(d);
             p.N.Add(n); p.N.Add(n); p.N.Add(n); p.N.Add(n);
@@ -79,11 +77,23 @@ namespace PocketPet
             p.T.Add(i); p.T.Add(i + 2); p.T.Add(i + 3);
         }
 
+        /// Which way a face points, from the crosses at its corners (one can be empty where two corners meet).
+        /// Not Vector3.normalized: that gives zero for faces under a few millimeters, such as the end of a
+        /// spoke, and a face pointing nowhere lights up as a blinding white spot.
+        static Vector3 Facing(Vector3 a, Vector3 b, Vector3 c)
+        {
+            var n = a.sqrMagnitude > b.sqrMagnitude ? a : b;
+            if (c.sqrMagnitude > n.sqrMagnitude) n = c;
+            n *= 1e4f;
+            float len = n.magnitude;
+            return len > 1e-6f ? n / len : Vector3.up;
+        }
+
         public void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
         {
             if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
             var p = Of(m);
-            var n = Vector3.Cross(b - a, c - a).normalized;
+            var n = Facing(Vector3.Cross(b - a, c - a), Vector3.zero, Vector3.zero);
             int i = p.V.Count;
             p.V.Add(a); p.V.Add(b); p.V.Add(c);
             p.N.Add(n); p.N.Add(n); p.N.Add(n);

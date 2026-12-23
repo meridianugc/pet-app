@@ -74,14 +74,14 @@ namespace PocketPet
             int n = Save.dealerNames.Count;
             if (n == 0 || minutes <= 0) return;
             int packs = Mathf.Clamp(Save.dealerPacks, 50, 600);
-            dlrAcc += minutes * RunPace((int)Save.minute) * n * packs / 1440f;   // around the clock
+            int lanes = Mathf.Max(1, StreetLanes().Count);   // each product has its own buyers
+            dlrAcc += minutes * RunPace((int)Save.minute) * n * packs * lanes / 1440f;   // around the clock
             float perBag = DealerRisk(packs) / packs;
             while (dlrAcc >= 1 && Save.dealerNames.Count > 0)
             {
                 dlrAcc -= 1;
-                if (Save.dlrBags >= (Save.dealerNames.Count + Save.dlrLost) * packs) break;
-                int g = -1;
-                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { g = k; break; }
+                if (Save.dlrBags >= (Save.dealerNames.Count + Save.dlrLost) * packs * lanes) break;
+                int g = NextLane(ref dlrLane);
                 if (g < 0)
                 {
                     if (!dlrEmptyTold) { dlrEmptyTold = true; Notify("dlrempty" + Save.day, "Dealers", "We're dry, boss. Get product in: Vic sells bulk at the stash house, or order a plane drop.", "Network", () => { hustlePage = 5; OpenHustles(); }, 5); }
@@ -114,7 +114,7 @@ namespace PocketPet
             {
                 int p = p_;
                 int best = 0;
-                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { best = Goods[k].sell; break; }
+                foreach (var k in StreetLanes()) best += Goods[k].sell;
                 int risk = Mathf.RoundToInt(DealerRisk(p) * 100);
                 string sub = (Save.dealerPacks == p ? "Current  ·  " : "") + "~$" + Mathf.RoundToInt(best * DealerShare * p * Save.dealerNames.Count).ToString("N0") + " a day  ·  " + risk + "% raid risk each";
                 items.Add((p + " bags each", sub, true, () =>
