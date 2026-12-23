@@ -120,6 +120,8 @@ namespace PocketPet
                 MyCar.Bumped += Bump;
                 Note(name);
                 bool stuckOut = false;
+                // An even 30 frames a second however slow this machine draws, and it only draws the frames we keep.
+                int mask = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0; Time.captureDeltaTime = 1 / 30f;
                 for (int i = 0; i < ways.Length && !stuckOut; i++)
                 {
                     var w = ways[i]; bool last = i == ways.Length - 1;
@@ -140,7 +142,9 @@ namespace PocketPet
                         if (clock > nextShot && shot < 4)
                         {
                             nextShot = clock + 9; shot++;
+                            Rig.Cam.cullingMask = mask; yield return null; yield return null;
                             ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/875-" + name + "-" + shot + ".png" : Path.Combine(folder, "875-" + name + "-" + shot + ".png"));
+                            yield return null; yield return null; Rig.Cam.cullingMask = 0;
                         }
                         yield return null;
                     }
@@ -148,6 +152,7 @@ namespace PocketPet
                 Dash.ShotGas = 0; Dash.ShotSteer = 0;
                 float w8 = 0;
                 while (Mathf.Abs(MyCar.Speed) > 0.3f && w8 < 6) { w8 += Time.deltaTime; yield return null; }
+                Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0;
                 MyCar.Stop();
                 MyCar.Bumped -= Bump;
                 Note("  done " + !stuckOut + " in " + clock.ToString("0") + " s, bumps " + bumps + ", furthest from the middle " + worst.ToString("0.0") + ", height gap " + lowGap.ToString("0.0") + ", at " + MyCar.transform.position);

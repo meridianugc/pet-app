@@ -72,7 +72,7 @@ namespace PocketPet
             if (turbo > 0)
             {
                 int n = turbo >= 2 ? 2 : 1;
-                float s = turbo == 3 ? 1.3f : 1f;
+                float s = turbo == 3 ? 1.55f : 1.3f;   // big enough to read from the chase camera
                 for (int i = 0; i < n; i++)
                 {
                     float sx = n == 1 ? (sc > 0 ? 1 : 0) : (i == 0 ? -1 : 1);
@@ -204,7 +204,8 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.minute = 13 * 60;
             Save.money = 120000;
-            int n = 355;
+            You.transform.position = BayAt + new Vector3(-30, 0, 12);   // out of the pictures
+            int n = 720;
             foreach (var kit in new[] { "bl-mustang", "bl-370z", "bl-sti", "bl-720s" })
             {
                 int idx = System.Array.FindIndex(Car.Lineup, m => m.Kit == kit);
@@ -215,7 +216,8 @@ namespace PocketPet
                 Save.carParts[0] = 2; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2; Save.carParts[11] = 1; Save.nitrous = 2;
                 RebuildCar();
                 if (MyCar == null) continue;
-                MyCar.transform.SetPositionAndRotation(new Vector3(102f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
+                MyCar.transform.SetPositionAndRotation(new Vector3(BayAt.x, 0, BayAt.z), Quaternion.Euler(0, 90, 0));   // in the Row Motors bay, walls hidden
+                HideBayWalls(true);
                 MyCar.Stop(); MyCar.Running = true;
                 MyCar.Spec = MySpec(); ApplyMods(MyCar);
                 var t = MyCar.transform;

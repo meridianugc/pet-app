@@ -145,8 +145,8 @@ namespace PocketPet
             WayGantry(holder, I10W3, I10W3.Near(-140, -95), Pn(0, 9, "LOOP 1 NORTH  ·  MAPLE PARK  ·  SKYLINE", 0));
             // Ground signs where you get on.
             GroundSign(V(LoopW + 12, 0, I10RampOn - 26), 180, "I-10 EAST\nDOWNTOWN · SILVER BAY");
-            GroundSign(V(EastgateX - 9, 0, I10BayZ + 30), 0, "I-10 WEST  →\nMAPLE CITY");
-            GroundSign(V(EastgateX + 9, 0, I10BayZ - 30), 180, "←  I-10 WEST\nMAPLE CITY");
+            GroundSign(V(EastgateX - 9, 0, I10BayZ + 30), 0, "I-10 WEST\nTURN RIGHT");
+            GroundSign(V(EastgateX + 9, 0, I10BayZ - 30), 180, "I-10 WEST\nTURN LEFT");
 
             // Lamps on the open-air decks and ramps.
             WayLamps(holder, I10E2, 20, I10E2.Len - 10, 48, 1);
@@ -158,8 +158,13 @@ namespace PocketPet
             WayLamps(holder, I10X15, 40, I10X15.Len - 10, 40, 1);
 
             // Eastgate's place on the map.
-            Pins.Add((new Vector2(EastgateX, I10BayZ), Shapes.Hex(Green), "I-10 · Eastgate"));
-            Pins.Add((new Vector2(745, I10Z - 14), Shapes.Hex(Green), "I-10 river bridge"));
+            Pins.Add((new Vector2(EastgateX - 20, I10BayZ - 14), Shapes.Hex("#C23A2C"), "I-10 West on-ramp (Eastgate)"));
+            Pins.Add((new Vector2(LoopW + 14, I10RampOn), Shapes.Hex("#C23A2C"), "I-10 East on-ramp (Loop 1 West)"));
+            foreach (var x in new[] { 60f, 470f, 1000f, 1400f }) WayShields.Add(("I-10", new Vector2(x, x < 800 ? I10Z : I10BayZ)));
+            WayShields.Add(("I-10", new Vector2(-156, -230)));
+            // A big sign over Loop 1 West before the on-ramp, so it's easy to find.
+            LoopGantry(holder, I10RampOn - 70, "I-10 EAST  ·  DOWNTOWN  ·  SILVER BAY\nNEXT RIGHT");
+            LoopGantry(holder, I10RampOn - 22, "I-10 EAST\nEXIT HERE, KEEP RIGHT");
         }
 
         /// The double-deck bents: a column on each sidewalk all the way up to the top deck, with a
@@ -243,6 +248,19 @@ namespace PocketPet
                 var h = c + r * e * (width / 2 - 0.4f) + Vector3.up * (High / 2 + 0.3f);
                 Shapes.Box(holder, h, new Vector3(0.08f, 0.6f, 0.08f), Pole, "Hanger").transform.rotation = Quaternion.Euler(0, yaw, 0);
             }
+        }
+
+        /// A green sign on a gantry over Loop 1 West's northbound lanes at z.
+        void LoopGantry(Transform holder, float z, string text)
+        {
+            // One post off the east edge with an arm out over the northbound lanes.
+            var k = new Kit();
+            float post = LoopW + 9.6f, tip = LoopW - 0.5f;
+            k.Tube(Pole, V(post, 0, z), V(post, 8.4f, z), 0.28f, 10);
+            Solids.Add(new Rect(post - 0.4f, z - 0.4f, 0.8f, 0.8f));
+            foreach (float y in new[] { 7.0f, 8.0f }) k.Tube(Pole, V(post, y, z), V(tip, y, z), 0.13f, 8);
+            k.Build(holder, "Loop gantry");
+            Sign(V((post + tip) / 2, 7.3f, z - 0.3f), 180, text, "#1F6B45", 8.6f, 2.2f, holder);
         }
 
         void GroundSign(Vector3 at, float yaw, string text)

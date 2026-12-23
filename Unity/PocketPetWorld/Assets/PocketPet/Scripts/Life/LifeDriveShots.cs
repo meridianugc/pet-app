@@ -66,6 +66,7 @@ namespace PocketPet
             }
 
             var strip = new Vector3(x, 0, z0);
+            int mask = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0;      // the runs are only measured, not drawn
             yield return Run("straight flat out", strip, 0, 0, 1, 0, 5);
             yield return Run("steady 45 m/s", strip, 0, 45, 1, 0, 3);
             Car.Solids.Add(wall);
@@ -117,6 +118,7 @@ namespace PocketPet
                         var p = w.At(w.Len * at); var d = w.Dir(w.Len * at);
                         yield return Run(w.Name + " #" + w.Id + " at " + at + " steering " + turn, p + Vector3.up * 0.05f, Quaternion.LookRotation(d).eulerAngles.y, 25, 1, turn, 3);
                     }
+            Rig.Cam.cullingMask = mask;
             // Pictures.
             MyCar.transform.SetPositionAndRotation(new Vector3(420, PocketPet.Town.GroundY(420, Town.RingS - 7, 99), Town.RingS - 7), Quaternion.Euler(0, 90, 0)); MyCar.Stop(); MyCar.Launch(30); Rig.Snap();
             Dash.ShotGas = 1; Dash.ShotSteer = 0;
@@ -131,17 +133,15 @@ namespace PocketPet
             Dash.ShotSteer = 0; Dash.ShotGas = 0; MyCar.Stop();
             MyCar.transform.SetPositionAndRotation(new Vector3(-28, 0, -62 - Town.Lane), Quaternion.Euler(0, 90, 0)); Rig.Snap();
             Traffic.Paused = false;
-            PerfLog.Clear();
+            DriveLog.Clear();
             Dash.ShowPerf(true);
             Dash.ShotGas = 1;
             yield return snap("903-street-minimap", 3f);
-            Note("simulator: " + PerfLog.Summary.Replace("\n", " | "));
+            Note("simulator: " + DriveLog.Summary.Replace("\n", " | "));
             Dash.ShowPerf(false);
             Dash.ShotGas = -1; MyCar.Stop(); MyCar.Bumped -= onBump;
             MyCar.Spec = was;
             Destroy(block.gameObject);
-            // Every ramp and both decks of I-10, curved rails and all.
-            yield return I10Shots(snap, folder);
         }
     }
 }

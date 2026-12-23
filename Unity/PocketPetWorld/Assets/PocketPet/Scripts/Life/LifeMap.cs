@@ -414,6 +414,7 @@ namespace PocketPet
             {
                 if (layer == 0) continue;
                 if (layer >= 3 && !roadsDrawn) { DrawRoads(content); roadsDrawn = true; }
+                if (Town.IsWayMapMark(area, color, layer)) continue;   // curved roads are drawn as lines (DrawWayLines)
                 if (layer == 2 && Mathf.Abs(color.r - roadColor.r) < 0.01f && Mathf.Abs(color.g - roadColor.g) < 0.01f && Mathf.Abs(color.b - roadColor.b) < 0.01f) continue;   // roads are drawn on their own
                 var img = Ui.Panel("Shape", content, color, false, 6f);
                 if (layer >= 2) img.sprite = null;
@@ -441,6 +442,32 @@ namespace PocketPet
                 img.sprite = null; img.raycastTarget = false;
                 Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), C(a.center), a.size * mapBase);
             }
+            DrawWayLines(content);
+        }
+
+        /// The curved roads (Town.Ways): an edge and a fill along each one. Interstates in red, so
+        /// I-10 stands out from Loop 1's gold; other raised ways gold, ground ones white.
+        void DrawWayLines(RectTransform content)
+        {
+            Vector2 C(Vector2 w) => (w - mapWorld.center) * mapBase;
+            foreach (bool edge in new[] { true, false })
+                foreach (var w in Town.Ways)
+                {
+                    bool inter = w.Name.StartsWith("I-");
+                    var col = edge ? (inter ? Shapes.Hex("#8E2A22") : Shapes.Hex("#AEB6C4")) : inter ? Shapes.Hex("#E2513F") : w.Raised ? Shapes.Hex("#F6C964") : Shapes.Hex("#FFFFFF");
+                    float width = (inter ? Mathf.Max(w.Half * 2, 14) : w.Half * 2) * mapBase + (edge ? 2.4f : 0);
+                    int step = Mathf.Max(1, Mathf.RoundToInt(12 / 3f));
+                    for (int i = 0; i + step < w.P.Count; i += step)
+                    {
+                        int j = Mathf.Min(i + step, w.P.Count - 1);
+                        var a = C(new Vector2(w.P[i].x, w.P[i].z)); var b = C(new Vector2(w.P[j].x, w.P[j].z));
+                        float len = (b - a).magnitude;
+                        if (len < 0.01f) continue;
+                        var img = Ui.Panel("Way", content, col, false, 6f); img.sprite = null; img.raycastTarget = false;
+                        Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), (a + b) / 2, new Vector2(len + width * 0.5f, width));
+                        img.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
+                    }
+                }
         }
 
         void BuildRoadLabels()
@@ -464,6 +491,19 @@ namespace PocketPet
                     if (!r.Horizontal) bg.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
                     mapRoads.Add((t, bg.rectTransform, w, !r.Horizontal, r.Highway, new Vector2(tw, 22)));
                 }
+            }
+            // Interstate shields along the curved highways (I-10).
+            foreach (var (name, at) in Town.WayShields)
+            {
+                var t = Ui.Label("Road", mapOverlay, name, 16, Color.white, true);
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                float tw = t.preferredWidth + 16;
+                var bg = Ui.Panel("Tag", mapOverlay, Shapes.Hex("#C23A2C"), false, 4f);
+                bg.raycastTarget = false;
+                Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 24));
+                t.transform.SetParent(bg.transform, false);
+                Ui.Stretch(t.rectTransform);
+                mapRoads.Add((t, bg.rectTransform, at, false, true, new Vector2(tw, 24)));
             }
         }
 
