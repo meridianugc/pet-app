@@ -452,6 +452,10 @@ namespace PocketPet
 
         /// The curved roads (Town.Ways): an edge and a fill along each one. Interstates in red, so
         /// I-10 stands out from Loop 1's gold; other raised ways gold, ground ones white.
+        /// Each interstate's own color on the map: I-10 red, I-35 blue, I-25 orange, I-45 teal.
+        static string Interstate(string name, bool dark) =>
+            name.StartsWith("I-35") ? (dark ? "#1E3F86" : "#3D7BE0") : name.StartsWith("I-25") ? (dark ? "#8A4A10" : "#F08A24") : name.StartsWith("I-45") ? (dark ? "#0E5A55" : "#1FA39A") : (dark ? "#8E2A22" : "#E2513F");
+
         void DrawWayLines(RectTransform content)
         {
             Vector2 C(Vector2 w) => (w - mapWorld.center) * mapBase;
@@ -459,8 +463,7 @@ namespace PocketPet
                 foreach (var w in Town.Ways)
                 {
                     bool inter = w.Name.StartsWith("I-");
-                    bool blue = w.Name.StartsWith("I-35");
-                    var col = edge ? (inter ? Shapes.Hex(blue ? "#1E3F86" : "#8E2A22") : Shapes.Hex("#AEB6C4")) : inter ? Shapes.Hex(blue ? "#3D7BE0" : "#E2513F") : w.Raised ? Shapes.Hex("#F6C964") : Shapes.Hex("#FFFFFF");
+                    var col = edge ? (inter ? Shapes.Hex(Interstate(w.Name, true)) : Shapes.Hex("#AEB6C4")) : inter ? Shapes.Hex(Interstate(w.Name, false)) : w.Raised ? Shapes.Hex("#F6C964") : Shapes.Hex("#FFFFFF");
                     float width = (inter ? Mathf.Max(w.Half * 2, 14) : w.Half * 2) * mapBase + (edge ? 2.4f : 0);
                     int step = Mathf.Max(1, Mathf.RoundToInt(12 / 3f));
                     for (int i = 0; i + step < w.P.Count; i += step)
@@ -504,7 +507,7 @@ namespace PocketPet
                 var t = Ui.Label("Road", mapOverlay, name, 16, Color.white, true);
                 t.horizontalOverflow = HorizontalWrapMode.Overflow;
                 float tw = t.preferredWidth + 16;
-                var bg = Ui.Panel("Tag", mapOverlay, Shapes.Hex(name.StartsWith("I-35") ? "#2C5FB8" : "#C23A2C"), false, 4f);
+                var bg = Ui.Panel("Tag", mapOverlay, Shapes.Hex(Interstate(name, true)), false, 4f);
                 bg.raycastTarget = false;
                 Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 24));
                 t.transform.SetParent(bg.transform, false);

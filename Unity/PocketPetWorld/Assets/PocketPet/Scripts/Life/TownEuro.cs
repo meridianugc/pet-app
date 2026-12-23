@@ -1,0 +1,505 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The streets of the countries you fly to, at Main Street's level of detail. While a country is
+    /// being built it only files what stands where: footprints, floors, looks. The buildings
+    /// themselves are put up a few milliseconds at a time as you come near and taken down behind
+    /// you, so a whole country costs the memory of the few blocks round you.
+    /// Bodies (walls, roofs, cornices) are here; shops, shutters, balconies are in TownEuroFront.cs.
+    public partial class Town
+    {
+        enum EuroTop { Tiles, Terrace, Mansard, GableOut, Gable, Low }
+
+        class EuroLook
+        {
+            public string Name, Set = "stucco", Trim, Frame, Glass = "#C6D2D2", Foot, RoofSet = "rooftile", RoofHex = "#B4643F", Iron = "#23262A";
+            public string[] Walls, Shutters = { "#3F5A45", "#5B4632", "#4E6470", "#2F4A3A" };
+            public float Zoom = 1, Floor = 3.5f;
+            public Vector4 Cell, Win, Bars, Life = new Vector4(0.5f, 0.6f, 0.06f, 0), Shut;
+            public bool Rustic, Noble, Quiet;           // cut stone at the foot; pediments over the best windows
+            public float Balconies = 0.1f, Flowers = 0.12f, Wash;
+            public EuroTop[] Tops = { EuroTop.Tiles };
+            public int Shops = 6;                // which table of shops
+            public Material Wall, Stone, Roof;
+            Material[] paint, shutter;
+            public Material Paint(int id) { paint ??= new Material[8]; id %= 8; return paint[id] != null ? paint[id] : paint[id] = Surf.Get(Set, Walls[id % Walls.Length], Zoom); }
+            public Material Shutter(int id) { shutter ??= new Material[4]; id = id / 8 % 4; return shutter[id] != null ? shutter[id] : shutter[id] = Pt(Shutters[id % Shutters.Length], 0.3f); }
+        }
+
+        static readonly Dictionary<string, EuroLook> euroLooks = new Dictionary<string, EuroLook>
+        {
+            // Aurelia: warm plaster, louvered shutters, tiled roofs and terraces.
+            ["roman"] = new EuroLook { Walls = new[] { "#D9A066", "#E3B57E", "#C9714A", "#E8C99A", "#D88C5A", "#E9D6B0", "#B9583C", "#D8B083" }, Trim = "#E6DCC8", Frame = "#EDE6D6", Foot = "#CDBFA5",
+                Cell = new Vector4(3, 3.5f, 1, 4.5f), Win = new Vector4(0.95f, 0.75f, 2.65f, 0.22f), Bars = new Vector4(2, 3, 0.05f, 0), Shut = new Vector4(0.52f, 4, 0, 0.14f), Tops = new[] { EuroTop.Tiles, EuroTop.Tiles, EuroTop.Terrace, EuroTop.Gable }, Wash = 0.05f },
+            ["noble"] = new EuroLook { Walls = new[] { "#E2D3B4", "#D9BC8E", "#CFA377", "#E9DEC6", "#C98F6A", "#D8C7A2", "#DDB88A", "#C7B08A" }, Trim = "#EFE7D6", Frame = "#3A3128", Foot = "#C9BB9E", Rustic = true, Noble = true, Floor = 4,
+                Cell = new Vector4(3, 4, 1, 5.5f), Win = new Vector4(0.86f, 0.7f, 2.95f, 0.3f), Bars = new Vector4(2, 3, 0.055f, 0.16f), Shut = new Vector4(0, 0, 0, 0.2f), Tops = new[] { EuroTop.Tiles, EuroTop.Terrace, EuroTop.Low }, Balconies = 0.14f, Flowers = 0.03f },
+            // Positina: sherbet colors, arched windows, white terraces.
+            ["riviera"] = new EuroLook { Quiet = true, Walls = new[] { "#F2C9A8", "#F4E3B8", "#EFA58C", "#F6F0E2", "#F3D27E", "#E9B7B0", "#DDE3D2", "#F0B878" }, Trim = "#FAF6EC", Frame = "#F7F2E6", Foot = "#EFE6D4", Shutters = new[] { "#3E7F86", "#4C6B45", "#7A4A32", "#2F5F8A" }, RoofHex = "#C0704A",
+                Cell = new Vector4(3, 3.4f, 1, 4), Win = new Vector4(0.95f, 0.5f, 2.55f, 0.24f), Bars = new Vector4(2, 2, 0.05f, 0), Shut = new Vector4(0.52f, 3, 1, 0.13f), Tops = new[] { EuroTop.Terrace, EuroTop.Terrace, EuroTop.Tiles }, Balconies = 0.34f, Flowers = 0.3f, Wash = 0.04f },
+            // Laguna Serena: brick reds and pinks, pointed windows in white stone.
+            ["laguna"] = new EuroLook { Quiet = true, Walls = new[] { "#B9583F", "#D98E6A", "#E3B98C", "#C9705A", "#E8CFA8", "#A84A38", "#D9A58A", "#E2B06E" }, Trim = "#F1ECE2", Frame = "#EFE9DC", Foot = "#E4DCCB", Shutters = new[] { "#3E5E3A", "#5C4632", "#2F4A3A", "#6A4A3A" }, Rustic = true,
+                Cell = new Vector4(3, 3.5f, 1, 5), Win = new Vector4(0.95f, 0.5f, 2.95f, 0.26f), Bars = new Vector4(2, 3, 0.05f, 0.1f), Shut = new Vector4(0.42f, 3, 2, 0.17f), Tops = new[] { EuroTop.Tiles, EuroTop.Tiles, EuroTop.Terrace }, Balconies = 0.2f, Flowers = 0.16f, Wash = 0.06f },
+            // Hill towns and farms: rough stone, brown shutters.
+            ["tuscan"] = new EuroLook { Quiet = true, Set = "ashlar", Zoom = 1.5f, Walls = new[] { "#C9AE82", "#BFA27A", "#D3BD94", "#B5986E", "#CBB48E", "#C2A580", "#D8C5A0", "#B9A07C" }, Trim = "#DCCBA8", Frame = "#E3D8C2", Foot = "#B49C76", Shutters = new[] { "#6B4A30", "#5A6B45", "#7A5A3C", "#4C5A48" }, RoofHex = "#B06A45",
+                Cell = new Vector4(3.1f, 3.3f, 1, 4.5f), Win = new Vector4(1.02f, 0.85f, 2.45f, 0.3f), Bars = new Vector4(2, 2, 0.055f, 0), Shut = new Vector4(0.48f, 4, 0, 0.13f), Tops = new[] { EuroTop.Tiles, EuroTop.Gable }, Balconies = 0.05f, Flowers = 0.2f },
+            // Norrhamn: stone apartment houses in ochre and rust under copper and black tin.
+            ["stone town"] = new EuroLook { Walls = new[] { "#D9AE62", "#B9654A", "#E3C689", "#E4D8BE", "#C7906A", "#9FAE94", "#D8B895", "#A8503F" }, Trim = "#EBE4D6", Frame = "#F4F1EA", Glass = "#BFD0D8", Foot = "#9C958B", Rustic = true, Floor = 3.4f, RoofSet = "copper", RoofHex = "#6E9C8A", Shops = 7,
+                Cell = new Vector4(2.5f, 3.4f, 1, 4.5f), Win = new Vector4(0.62f, 0.65f, 2.7f, 0.18f), Bars = new Vector4(2, 3, 0.055f, 0.12f), Life = new Vector4(0.6f, 0.55f, 0.07f, 0), Shut = new Vector4(0, 0, 0, 0.16f), Tops = new[] { EuroTop.Mansard, EuroTop.Mansard, EuroTop.Low }, Balconies = 0.09f, Flowers = 0.05f },
+            // Gamla Öya: tall narrow houses, gables to the lane, iron anchors.
+            ["old town"] = new EuroLook { Walls = new[] { "#D9A552", "#B9593F", "#E8C678", "#C8745A", "#8FA686", "#E7D9BC", "#D8925F", "#A64B39" }, Trim = "#EFE8DA", Frame = "#F4F1EA", Glass = "#BFD0D8", Foot = "#A79F93", Floor = 3.1f, RoofHex = "#8E4A36", Shops = 7,
+                Cell = new Vector4(1.75f, 3.1f, 2, 4), Win = new Vector4(0.36f, 0.7f, 2.45f, 0.14f), Bars = new Vector4(2, 3, 0.05f, 0), Life = new Vector4(0.6f, 0.55f, 0.07f, 0), Shut = new Vector4(0, 0, 0, 0.09f), Tops = new[] { EuroTop.GableOut }, Balconies = 0, Flowers = 0.1f },
+            // The palaces and museums of the north.
+            ["palace"] = new EuroLook { Set = "ashlar", Walls = new[] { "#D5C4A4", "#E2CDA0", "#E3C77E", "#CDB690", "#C9A98A", "#DCD2BC", "#D8B27C", "#C9BC9F" }, Trim = "#E9E1D0", Frame = "#F1ECE0", Glass = "#BFD0D8", Foot = "#A59C8D", Rustic = true, Noble = true, Floor = 4.3f, RoofSet = "copper", RoofHex = "#6E9C8A", Shops = 7,
+                Cell = new Vector4(3.3f, 4.3f, 2, 7), Win = new Vector4(0.85f, 0.7f, 3.3f, 0.3f), Bars = new Vector4(2, 4, 0.06f, 0.18f), Shut = new Vector4(0, 0, 0, 0.22f), Tops = new[] { EuroTop.Low }, Balconies = 0.04f, Flowers = 0 },
+        };
+
+        static Shader palazzo; static bool palazzoLooked;
+
+        static EuroLook EuroLookOf(string name)
+        {
+            var s = euroLooks[name];
+            if (s.Wall != null) return s;
+            s.Stone = Surf.Get("concrete", s.Trim); s.Roof = EuroRoofing(s.RoofSet, s.RoofHex);
+            var flat = s.Paint(0);
+            if (!palazzoLooked) { palazzoLooked = true; palazzo = Resources.Load<Shader>("PocketPet/Palazzo"); }
+            if (palazzo == null || flat == null || !flat.HasProperty("_BumpMap")) return SetWall(s, flat);
+            var m = new Material(palazzo) { name = "Palazzo " + name };
+            m.SetTexture("_BaseMap", flat.GetTexture("_BaseMap")); m.SetTextureScale("_BaseMap", flat.GetTextureScale("_BaseMap"));
+            m.SetTexture("_BumpMap", flat.GetTexture("_BumpMap")); m.SetTexture("_MetallicGlossMap", flat.GetTexture("_MetallicGlossMap"));
+            for (int i = 0; i < 8; i++) m.SetColor("_Wall" + i, s.Paint(i).GetColor("_BaseColor"));
+            for (int i = 0; i < 4; i++) m.SetColor("_Shutter" + i, Shapes.Hex(s.Shutters[i % s.Shutters.Length]));
+            m.SetColor("_Trim", Shapes.Hex(s.Trim)); m.SetColor("_Frame", Shapes.Hex(s.Frame)); m.SetColor("_Glass", Shapes.Hex(s.Glass)); m.SetColor("_Foot", Shapes.Hex(s.Foot));
+            m.SetVector("_Cell", s.Cell); m.SetVector("_Win", s.Win); m.SetVector("_Bars", s.Bars); m.SetVector("_Life", s.Life); m.SetVector("_Shut", s.Shut);
+            return SetWall(s, m);
+        }
+        static EuroLook SetWall(EuroLook s, Material m) { s.Wall = m; return s; }
+
+        static Material EuroRoofing(string set, string hex) => set == "copper" ? Surf.Get("brushed", hex, 0.5f) : Surf.Get(set, hex);
+
+        /// One building of a block. R is measured from the middle of its block.
+        class EuroLot
+        {
+            public Rect R; public float Y, Deep; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof; public bool Closed;     // Closed: no shops in it
+            public string Sign, SignInk, SignBoard; public int SignSide = -1; public float SignAt; public bool Home;     // somebody's own front door
+            public readonly float[] Next = new float[4];                                         // how high the neighbor stands on each side
+            public float Tall => EuroFoot + (Floors - 1) * L.Floor;
+            public bool On(int side) => (Streets & (1 << side)) != 0;
+        }
+        const float EuroFoot = 4.6f;      // the street floor, shops and all
+
+        /// A house of its own, described once and built twice (see Plot in TownHouses.cs).
+        class EuroHouse { public Vector3 At; public Quaternion Turn; public HousePaint C; public int Seed; public System.Action<Plot> Make; }
+
+        /// One side of a block: what's only there when you're close.
+        class EuroFace
+        {
+            public Bounds Area; public int Side;
+            public readonly List<EuroLot> Lots = new List<EuroLot>();
+            public readonly List<(int unit, Vector3 at, Quaternion turn)> Shops = new List<(int, Vector3, Quaternion)>();
+            public GameObject Far, Near; public Kit K;      // Side 9: the houses and things of the block, measured in the world
+            public int Made; public bool Ready, Seen;
+            public readonly List<GameObject> Insides = new List<GameObject>(); public readonly List<Light> Lamps = new List<Light>(); public readonly List<Mesh> Own = new List<Mesh>();
+            public readonly List<Renderer> Glows = new List<Renderer>(), Shades = new List<Renderer>();
+        }
+
+        class EuroBlock
+        {
+            public Vector3 At; public Bounds Area; public Rect Land;      // Land: the ring of streets, from the middle of the block
+            public readonly List<EuroLot> Lots = new List<EuroLot>();
+            public readonly List<EuroHouse> Houses = new List<EuroHouse>();
+            public readonly List<System.Action<Kit>> Body = new List<System.Action<Kit>>(), Props = new List<System.Action<Kit>>();
+            public readonly List<System.Action<Kit>> Far = new List<System.Action<Kit>>();                // only until its near shape is there
+            public readonly List<EuroTreeSpot> Trees = new List<EuroTreeSpot>();
+            public readonly List<(Vector3 at, int kind, float yaw)> Posts = new List<(Vector3, int, float)>();
+            public readonly List<EuroFace> Faces = new List<EuroFace>();
+            public GameObject Go; public Kit K, Glow; public Kit[] Shades; public int Made; public bool Ready;
+            public readonly List<Mesh> Own = new List<Mesh>(); public readonly List<Renderer> Glows = new List<Renderer>();
+        }
+
+        static readonly Dictionary<Abroad.Land, List<EuroBlock>> euroLands = new Dictionary<Abroad.Land, List<EuroBlock>>();
+        static readonly Dictionary<Rect, (EuroBlock b, EuroLot l)> euroByWall = new Dictionary<Rect, (EuroBlock, EuroLot)>();
+        static readonly Dictionary<(Abroad.Land, Vector2Int), EuroBlock> euroLoose = new Dictionary<(Abroad.Land, Vector2Int), EuroBlock>();
+        static EuroBlock euroOpen; static Abroad.Land euroLand;
+
+        // ---------- Filing what stands where (called while a country is built) ----------
+
+        /// Starts a block. `land` (measured from the country's middle) is what its buildings fill: sides of
+        /// a building on its edge look at a street.
+        public static void EuroBegin(Abroad.Land l, Rect land, float y = 0)
+        {
+            euroLand = l;
+            var at = l.W(land.center.x, y, land.center.y);
+            euroOpen = new EuroBlock { At = at, Land = new Rect(-land.width / 2, -land.height / 2, land.width, land.height) };
+            Grow(euroOpen, at, true); EuroBlocks(l).Add(euroOpen);
+        }
+        static List<EuroBlock> EuroBlocks(Abroad.Land l) { if (!euroLands.TryGetValue(l, out var list)) euroLands[l] = list = new List<EuroBlock>(); return list; }
+        static void Grow(EuroBlock b, Vector3 p, bool first = false) { if (first) b.Area = new Bounds(p, Vector3.zero); else b.Area.Encapsulate(p); }
+
+        /// The block for things that stand on their own: one for every 80 m of countryside.
+        static EuroBlock Loose(Abroad.Land l, Vector3 at)
+        {
+            var key = (l, new Vector2Int(Mathf.FloorToInt(at.x / 80), Mathf.FloorToInt(at.z / 80)));
+            if (euroLoose.TryGetValue(key, out var b)) return b;
+            b = new EuroBlock { At = new Vector3((key.Item2.x + 0.5f) * 80, 0, (key.Item2.y + 0.5f) * 80), Land = new Rect(0, 0, 0, 0) };
+            Grow(b, at, true); EuroBlocks(l).Add(b); euroLoose[key] = b;
+            return b;
+        }
+
+        /// Puts a building in the open block. r is measured from the country's middle.
+        public static void EuroBuilding(Rect r, string look, int floors, int seed, int paint = -1, int top = -1, string roof = null)
+            => EuroAdd(euroOpen, euroLand, r, euroOpen.At.y, look, floors, seed, 0, paint, top, roof);
+
+        /// A building on its own, windows and doors all round (streets: the sides with a front, 1 S 2 N 4 W 8 E).
+        public static void EuroAlone(Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets = 15, int paint = -1, int top = -1, string roof = null, float deep = 0.6f, bool shops = true)
+            => EuroAdd(Loose(l, l.W(r.center.x, 0, r.center.y)), l, r, y, look, floors, seed, streets, paint, top, roof, deep, shops);
+
+        static void EuroAdd(EuroBlock b, Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets, int paint, int top, string roof, float deep = 0.6f, bool shops = true)
+        {
+            var world = l.R(r.xMin, r.yMin, r.xMax, r.yMax);
+            var s = euroLooks[look]; int h = Mathf.Abs(seed * 7919 + 13);
+            var lot = new EuroLot
+            {
+                R = new Rect(world.x - b.At.x, world.y - b.At.z, r.width, r.height), Y = y - b.At.y, L = s, Floors = Mathf.Max(1, floors), Seed = h, Deep = deep, Closed = !shops,
+                Id = paint >= 0 ? paint : h % 32, Streets = streets, Top = top >= 0 ? (EuroTop)top : s.Tops[h / 7 % s.Tops.Length],
+            };
+            if (roof != null) lot.Roof = EuroRoofing(roof.Split('|')[0], roof.Split('|')[1]);
+            lot.L.Name = look;
+            if (b.Land.width > 0)
+            {
+                const float e = 0.3f; var a = b.Land;
+                if (Mathf.Abs(lot.R.yMin - a.yMin) < e) lot.Streets |= 1; if (Mathf.Abs(lot.R.yMax - a.yMax) < e) lot.Streets |= 2;
+                if (Mathf.Abs(lot.R.xMin - a.xMin) < e) lot.Streets |= 4; if (Mathf.Abs(lot.R.xMax - a.xMax) < e) lot.Streets |= 8;
+            }
+            foreach (var o in b.Lots)
+            {
+                Meet(lot, o); Meet(o, lot);
+            }
+            b.Lots.Add(lot);
+            var lo = new Vector3(world.xMin, y, world.yMin); Grow(b, lo); Grow(b, lo + new Vector3(r.width, lot.Tall + 5, r.height));
+            l.Solid(world); euroByWall[world] = (b, lot);
+        }
+
+        /// Does o stand against a side of a?
+        static void Meet(EuroLot a, EuroLot o)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                float gap = i == 0 ? a.R.yMin - o.R.yMax : i == 1 ? o.R.yMin - a.R.yMax : i == 2 ? a.R.xMin - o.R.xMax : o.R.xMin - a.R.xMax;
+                if (Mathf.Abs(gap) > 0.05f) continue;
+                float lap = i < 2 ? Mathf.Min(a.R.xMax, o.R.xMax) - Mathf.Max(a.R.xMin, o.R.xMin) : Mathf.Min(a.R.yMax, o.R.yMax) - Mathf.Max(a.R.yMin, o.R.yMin);
+                if (lap < 0.7f * (i < 2 ? a.R.width : a.R.height)) continue;
+                a.Joined |= 1 << i; a.Next[i] = Mathf.Max(a.Next[i], o.Y + o.Tall - a.Y);
+            }
+        }
+
+        /// A cottage or villa made of house parts: at is the middle of its front wall (world), yaw 0 looks south.
+        static void EuroHome(Abroad.Land l, Vector3 at, float yaw, HousePaint paint, int seed, float reach, float high, System.Action<Plot> make)
+        {
+            var b = Loose(l, at);
+            b.Houses.Add(new EuroHouse { At = at - b.At, Turn = Quaternion.Euler(0, yaw, 0), C = paint, Seed = seed, Make = make });
+            Grow(b, at - new Vector3(reach, 0, reach)); Grow(b, at + new Vector3(reach, high, reach));
+        }
+
+        /// Anything else that belongs to a place: body shows from afar, near only close up. Both are
+        /// handed the point to build at.
+        public static void EuroThing(Abroad.Land l, Vector3 at, float reach, float high, System.Action<Kit, Vector3> body, System.Action<Kit, Vector3> near = null)
+        {
+            var b = Loose(l, at); var from = at - b.At;
+            if (body != null) b.Body.Add(k => body(k, from));
+            if (near != null) b.Props.Add(k => near(k, at));
+            Grow(b, at - new Vector3(reach, 0, reach)); Grow(b, at + new Vector3(reach, high, reach));
+        }
+
+        /// Is the wall `r` one of ours? Then its front door goes where the shopfront or gate can stand, and
+        /// the front is built round it. Gives back how far along the wall (world x or z) the door is.
+        public static bool EuroDoor(Rect r, int side, float along, string sign, string ink, string board, bool home, out float at)
+        {
+            at = along;
+            // Abroad counts its sides west, east, south, north.
+            int i = side == 0 ? 2 : side == 1 ? 3 : side == 2 ? 0 : 1;
+            if (euroCots.TryGetValue(r, out var cot))
+            {
+                if (cot.Front != i || cot.Sign != null) return false;
+                cot.Sign = sign; cot.Ink = ink; cot.Board = board; at = cot.Along;
+                return true;
+            }
+            if (!euroByWall.TryGetValue(r, out var hit)) return false;
+            var l = hit.l;
+            if (!l.On(i) || l.Sign != null) return false;
+            float lo = i < 2 ? r.xMin : r.yMin, wide = i < 2 ? r.width : r.height, half = home ? 1.7f : wide >= ShopWide + 0.2f ? ShopWide / 2 + 0.1f : 1.7f;
+            at = Mathf.Clamp(along, lo + half, lo + wide - half);
+            // Along the wall as you see it from outside: north and west fronts run the other way.
+            l.SignAt = i == 0 || i == 3 ? at - lo : wide - (at - lo);
+            l.Sign = sign; l.SignInk = ink; l.SignBoard = board; l.SignSide = i; l.Home = home || wide < ShopWide + 0.2f;
+            return true;
+        }
+
+        public static void EuroClear(Abroad.Land l)
+        {
+            if (!euroLands.TryGetValue(l, out var list)) return;
+            foreach (var b in list) EuroDown(b);
+            euroLands.Remove(l); euroOpen = null;
+            var gone = new List<(Abroad.Land, Vector2Int)>(); foreach (var k in euroLoose.Keys) if (k.Item1 == l) gone.Add(k); foreach (var k in gone) euroLoose.Remove(k);
+            // Only this country's: another one may be up already.
+            var walls = new List<Rect>(); foreach (var r in euroByWall.Keys) if (l.Area.Overlaps(r)) walls.Add(r); foreach (var r in walls) euroByWall.Remove(r);
+            walls.Clear(); foreach (var r in euroCots.Keys) if (l.Area.Overlaps(r)) walls.Add(r); foreach (var r in walls) euroCots.Remove(r);
+            if (euroRootOf == l) { euroRoot = null; euroRootOf = null; }
+            // Its shops go with it.
+            if (euroTown == null) return;
+            var ids = new List<int>(); foreach (var id in euroTown.unitMade.Keys) if (id >= 600 && id < 800) ids.Add(id);
+            foreach (var id in ids)
+            {
+                var go = euroTown.unitMade[id]; if (go == null) continue;
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && mf.sharedMesh.name == Kit.KitMesh) Object.Destroy(mf.sharedMesh);
+                Object.Destroy(go); euroTown.unitMade.Remove(id);
+            }
+        }
+
+        // ---------- Putting blocks up and taking them down ----------
+
+        static Town euroTown;
+        static Transform euroRoot;
+        static Abroad.Land euroRootOf;
+        static readonly System.Diagnostics.Stopwatch euroClock = new System.Diagnostics.Stopwatch();
+        static float euroNight = -1;
+        const float EuroUp = 440, EuroGone = 540, FaceUp = 105, FaceShow = 78, FaceGone = 165;
+        /// For the test tours: blocks up, sides up, hidden behind others, the longest a frame spent building.
+        public static int EuroBlocksUp, EuroFacesUp; public static int EuroHidden => euroSight.Hidden; public static float EuroWorst;
+        /// Test tours only: Rush puts everything in reach up without minding the frame rate; Busy is true while there's more to do.
+        public static bool EuroRush, EuroBusy;
+
+        static float Off(Bounds b, Vector3 p) => Mathf.Sqrt(b.SqrDistance(p));
+
+        /// Every frame while you're abroad. `now` puts up what's round you at once (you just got there).
+        public static void EuroTick(Abroad.Land l, Vector3 me, bool now)
+        {
+            if (l == null || !euroLands.TryGetValue(l, out var list)) return;
+            if (euroTown == null) { euroTown = Object.FindFirstObjectByType<Town>(); if (euroTown == null) return; EuroUnits(); }
+            if (euroRootOf != l || euroRoot == null)
+            {
+                // Off the train in another country: the streets you left come down, these go under their own country.
+                foreach (var other in euroLands) foreach (var b in other.Value) if (b.Go != null || b.K != null || b.Ready) EuroDown(b);
+                if (euroRoot != null) Object.Destroy(euroRoot.gameObject);
+                euroRoot = new GameObject("Streets of " + l.Name).transform; euroRoot.SetParent(l.Root, false); euroRootOf = l; Shader.SetGlobalVector("_CityShadeAt", Vector4.zero);
+            }
+            var cam = Camera.main; var eye = cam != null && !now ? cam.transform.position : me + Vector3.up * 3;
+            var at = now ? me : eye.y > 120 ? eye : Vector3.Lerp(me, eye, 0.5f);
+            euroClock.Restart();
+            // Which is next? The closest thing that isn't up yet; the sides of a block come after its body.
+            float budget = now || EuroRush ? 900 : 4; EuroBusy = false;
+            for (int guard = 0; guard < 4000; guard++)
+            {
+                EuroBlock next = null; EuroFace nf = null; float best = 1e9f;
+                foreach (var b in list)
+                {
+                    float d = Off(b.Area, at);
+                    if (d > EuroGone) { if (b.Go != null || b.K != null) EuroDown(b); continue; }
+                    if (!b.Ready) { if (d < (now ? 260 : EuroUp) && d * 0.6f < best) { best = d * 0.6f; next = b; nf = null; } continue; }
+                    if (d > FaceGone) { foreach (var f in b.Faces) if (f.Near != null || f.K != null) FaceDown(f); continue; }
+                    foreach (var f in b.Faces)
+                    {
+                        float fd = Off(f.Area, at);
+                        if (!f.Ready && fd < (now ? 60 : FaceUp) && fd < best) { best = fd; next = b; nf = f; }
+                    }
+                }
+                if (next == null) break;
+                EuroBusy = true;
+                if (nf != null) FaceStep(next, nf, l); else BlockStep(next);
+                if (euroClock.Elapsed.TotalMilliseconds > (best < 30 && budget < 7 ? 7 : budget)) break;
+            }
+            EuroWorst = Mathf.Max(EuroWorst, now ? 0 : (float)euroClock.Elapsed.TotalMilliseconds);
+            float night = Shader.GetGlobalFloat("_CityNight"); bool dark = night > 0.3f;
+            EuroBlocksUp = EuroFacesUp = 0;
+            foreach (var b in list)
+            {
+                if (!b.Ready) continue;
+                EuroBlocksUp++;
+                foreach (var g in b.Glows) if (g.enabled != dark) g.enabled = dark;
+                foreach (var f in b.Faces)
+                {
+                    if (!f.Ready) continue;
+                    EuroFacesUp++;
+                    bool show = Off(f.Area, eye) < FaceShow;
+                    if (f.Near.activeSelf != show) { f.Near.SetActive(show); if (f.Far != null) f.Far.SetActive(!show); }
+                    if (Off(f.Area, at) > FaceGone) { FaceDown(f); continue; }
+                    if (!show) continue;
+                    foreach (var g in f.Glows) if (g.enabled != dark) g.enabled = dark;
+                    foreach (var i in f.Insides) { bool on = (i.transform.position - eye).sqrMagnitude < 40 * 40; if (i.activeSelf != on) i.SetActive(on); }
+                    foreach (var r in f.Shades) { bool on = (r.transform.position - eye).sqrMagnitude < 36 * 36; if (r.enabled != on) r.enabled = on; }
+                    foreach (var p in f.Lamps) { bool on = (p.transform.position - eye).sqrMagnitude < 24 * 24; if (p.enabled != on) p.enabled = on; }
+                }
+            }
+            euroNight = night;
+            euroSight.Look(eye, now);
+        }
+
+        static void Made(GameObject go, List<Mesh> own) { foreach (var m in go.GetComponentsInChildren<MeshFilter>(true)) if (m.sharedMesh != null) own.Add(m.sharedMesh); Reach.Sort(go.transform); }
+
+        /// The next piece of a block's body: a few buildings, then the meshes.
+        static void BlockStep(EuroBlock b)
+        {
+            if (b.K == null)
+            {
+                b.K = new Kit { Chart = true }; b.Glow = new Kit(); b.Shades = new[] { new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true } };
+                b.Made = 0; b.Faces.Clear();
+            }
+            int i = b.Made++;
+            if (i < b.Lots.Count) { EuroBody(b, b.Lots[i]); return; }
+            i -= b.Lots.Count;
+            if (i < b.Houses.Count) { var h = b.Houses[i]; h.Make(new Plot { K = b.K, Glow = b.Glow, O = h.At, R = h.Turn, M = h.Seed % 2 == 0 ? 1 : -1, C = h.C, Seed = h.Seed }); return; }
+            i -= b.Houses.Count;
+            if (i < b.Body.Count) { b.Body[i](b.K); return; }
+            i -= b.Body.Count;
+            if (i == 0)
+            {
+                foreach (var a in b.Far) a(b.Shades[4]);
+                foreach (var t in b.Trees) FarTree(t.Real ? b.Shades[4] : b.K, t.At - b.At, t);
+                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glow, at, kind, yaw);
+                return;
+            }
+            b.Go = new GameObject("Block"); b.Go.transform.SetParent(euroRoot, false); b.Go.transform.position = b.At;
+            Made(b.K.Build(b.Go.transform, "Buildings", true, true), b.Own);
+            var glow = b.Glow.Build(b.Go.transform, "Window light", false, true); Made(glow, b.Own);
+            foreach (var r in glow.GetComponentsInChildren<Renderer>(true)) { r.receiveShadows = false; r.enabled = false; b.Glows.Add(r); }
+            euroSight.Add(b, b.Go, null);
+            foreach (var l in b.Lots) if (l.R.width > 5 && l.R.height > 5) euroSight.Wall(b, new Rect(l.R.x + b.At.x, l.R.y + b.At.z, l.R.width, l.R.height), b.At.y + l.Y + l.Tall);
+            foreach (var f in b.Faces)
+            {
+                f.Far = b.Shades[f.Side].Build(b.Go.transform, "Shop windows from afar", false, true); Made(f.Far, b.Own);
+            }
+            if (b.Houses.Count + b.Props.Count + b.Trees.Count > 0)
+            {
+                var f = new EuroFace { Side = 9, Area = b.Area }; b.Faces.Add(f);
+                f.Far = b.Shades[4].Build(b.Go.transform, "Trees and cars from afar", true, true); Made(f.Far, b.Own);
+            }
+            b.K = b.Glow = null; b.Shades = null; b.Ready = true;
+        }
+
+        static void EuroDown(EuroBlock b)
+        {
+            foreach (var f in b.Faces) FaceDown(f);
+            foreach (var m in b.Own) Object.Destroy(m);
+            if (b.Go != null) Object.Destroy(b.Go);
+            b.Go = null; b.K = b.Glow = null; b.Shades = null; b.Own.Clear(); b.Glows.Clear(); b.Faces.Clear(); b.Ready = false; b.Made = 0;
+            euroSight.Drop(b);
+        }
+
+        static void FaceDown(EuroFace f)
+        {
+            foreach (var m in f.Own) Object.Destroy(m);
+            if (f.Near != null) Object.Destroy(f.Near);
+            f.Near = null; f.K = null; f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Glows.Clear(); f.Shades.Clear(); f.Ready = false; f.Made = 0;
+            if (f.Far != null) f.Far.SetActive(true);
+        }
+
+        /// The next piece of one side of a block: a building's small parts, then the shops one by one.
+        static void FaceStep(EuroBlock b, EuroFace f, Abroad.Land land)
+        {
+            if (f.K == null) { f.K = new Kit { Chart = true }; f.Made = 0; f.Near = new GameObject("Close up"); f.Near.transform.SetParent(b.Go.transform, false); if (f.Side == 9) f.Near.transform.position = Vector3.zero; f.Near.SetActive(false); }
+            int i = f.Made++;
+            if (f.Side == 9)
+            {
+                if (i < b.Houses.Count) { var h = b.Houses[i]; h.Make(new Plot { K = f.K, Holder = f.Near.transform, O = b.At + h.At, R = h.Turn, M = h.Seed % 2 == 0 ? 1 : -1, C = h.C, Seed = h.Seed, Near = true }); return; }
+                i -= b.Houses.Count;
+                if (i < b.Props.Count) { b.Props[i](f.K); return; }
+                i -= b.Props.Count;
+                if (i < b.Trees.Count) { if (b.Trees[i].Real) { NearTree(f.Near.transform, b.Trees[i]); NearTreeParts(f.K, b.Trees[i]); } return; }
+            }
+            else
+            {
+                if (i < f.Lots.Count) { FrontParts(b, f, f.Lots[i]); return; }
+                i -= f.Lots.Count;
+                if (i < f.Shops.Count)
+                {
+                    var (unit, at, turn) = f.Shops[i];
+                    var go = Object.Instantiate(euroTown.Unit(unit), f.Near.transform);
+                    go.transform.localPosition = at; go.transform.localRotation = turn;
+                    var shade = go.transform.Find("Front/Shade"); if (shade != null) f.Shades.Add(shade.GetComponent<Renderer>());
+                    var inside = go.transform.Find("Inside");
+                    if (inside != null) { f.Insides.Add(inside.gameObject); f.Lamps.AddRange(inside.GetComponentsInChildren<Light>(true)); inside.gameObject.SetActive(false); }
+                    return;
+                }
+            }
+            var made = f.K.Build(f.Near.transform, "Parts", true, true);
+            Made(made, f.Own); Reach.Sort(f.Near.transform); f.K = null; f.Ready = true;
+            euroSight.Add(b, f.Near, f.Far);
+        }
+
+        // ---------- What roofs hide ----------
+
+        static readonly EuroSight euroSight = new EuroSight();
+
+        /// Horizon.cs for streets that come and go: blocks wholly below the line of the roofs in front
+        /// of them aren't drawn.
+        class EuroSight
+        {
+            const int Turns = 720; const float Near = 45, Slack = 4;
+            class Item { public EuroBlock Of; public Bounds B; public Renderer[] R; public bool Hidden; }
+            readonly List<Item> items = new List<Item>();
+            readonly List<(EuroBlock of, Rect foot, float top)> walls = new List<(EuroBlock, Rect, float)>();
+            readonly float[] rise = new float[Turns];
+            readonly List<(float d, int i)> near = new List<(float, int)>(), order = new List<(float, int)>();
+            Vector3 last = new Vector3(1e6f, 0, 0); bool fresh;
+            public int Hidden;
+
+            public void Clear() { items.Clear(); walls.Clear(); fresh = true; }
+            public void Wall(EuroBlock b, Rect foot, float top) => walls.Add((b, foot, top));
+            public void Add(EuroBlock b, GameObject a, GameObject _) { items.RemoveAll(i => i.R.Length > 0 && i.R[0] == null); items.Add(new Item { Of = b, B = b.Area, R = a.GetComponentsInChildren<MeshRenderer>(true) }); fresh = true; }
+            public void Drop(EuroBlock b) { items.RemoveAll(i => i.Of == b); walls.RemoveAll(w => w.of == b); fresh = true; }
+
+            static float Gap(float x0, float z0, float x1, float z1, Vector3 p) { float dx = Mathf.Max(x0 - p.x, p.x - x1, 0), dz = Mathf.Max(z0 - p.z, p.z - z1, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+            static void Span(float x0, float z0, float x1, float z1, Vector3 p, out float mid, out float half)
+            {
+                mid = Mathf.Atan2((x0 + x1) / 2 - p.x, (z0 + z1) / 2 - p.z); half = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = Mathf.Atan2(((i & 1) == 0 ? x0 : x1) - p.x, ((i & 2) == 0 ? z0 : z1) - p.z) - mid;
+                    if (a > Mathf.PI) a -= 2 * Mathf.PI; else if (a < -Mathf.PI) a += 2 * Mathf.PI;
+                    half = Mathf.Max(half, Mathf.Abs(a));
+                }
+            }
+            static readonly System.Comparison<(float d, int i)> Closest = (a, b) => a.d.CompareTo(b.d);
+
+            public void Look(Vector3 eye, bool force)
+            {
+                if (!force && !fresh && (eye - last).sqrMagnitude < 1.4f) return;
+                last = eye; fresh = false; near.Clear(); order.Clear(); Hidden = 0;
+                for (int i = 0; i < Turns; i++) rise[i] = -10;
+                for (int i = 0; i < walls.Count; i++)
+                {
+                    var (_, w, top) = walls[i];
+                    float cx = Mathf.Max(Mathf.Abs(w.xMin - eye.x), Mathf.Abs(w.xMax - eye.x)), cz = Mathf.Max(Mathf.Abs(w.yMin - eye.z), Mathf.Abs(w.yMax - eye.z)), far = Mathf.Sqrt(cx * cx + cz * cz);
+                    if (far > 300 || top < eye.y + 1 || Gap(w.xMin, w.yMin, w.xMax, w.yMax, eye) < 1) continue;
+                    near.Add((far, i));
+                }
+                for (int i = 0; i < items.Count; i++) { var b = items[i].B; order.Add((Gap(b.min.x, b.min.z, b.max.x, b.max.z, eye), i)); }
+                near.Sort(Closest); order.Sort(Closest);
+                int next = 0;
+                foreach (var (d, i) in order)
+                {
+                    while (next < near.Count && near[next].d <= d)
+                    {
+                        var (_, w, top) = walls[near[next].i]; float far = near[next++].d, up = (top - eye.y - 0.5f) / (far + Slack);
+                        Span(w.xMin, w.yMin, w.xMax, w.yMax, eye, out float m, out float h); h -= Slack * 0.5f / Mathf.Max(Gap(w.xMin, w.yMin, w.xMax, w.yMax, eye), 2);
+                        if (h <= 0) continue;
+                        int a = Mathf.CeilToInt((m - h) / (2 * Mathf.PI) * Turns), z = Mathf.FloorToInt((m + h) / (2 * Mathf.PI) * Turns);
+                        for (int t = a; t <= z; t++) { int q = (t % Turns + Turns) % Turns; if (rise[q] < up) rise[q] = up; }
+                    }
+                    var it = items[i]; bool hide = false;
+                    if (d > Near && eye.y < 90)
+                    {
+                        float up = (it.B.max.y - eye.y + 1) / Mathf.Max(d - Slack, 1); hide = true;
+                        Span(it.B.min.x, it.B.min.z, it.B.max.x, it.B.max.z, eye, out float m, out float h); h += Slack / d;
+                        int a = Mathf.FloorToInt((m - h) / (2 * Mathf.PI) * Turns), z = Mathf.CeilToInt((m + h) / (2 * Mathf.PI) * Turns);
+                        for (int t = a; t <= z; t++) if (rise[(t % Turns + Turns) % Turns] < up) { hide = false; break; }
+                    }
+                    if (hide) Hidden++;
+                    if (hide == it.Hidden) continue;
+                    it.Hidden = hide; foreach (var r in it.R) if (r != null) r.forceRenderingOff = hide;
+                }
+            }
+        }
+    }
+}

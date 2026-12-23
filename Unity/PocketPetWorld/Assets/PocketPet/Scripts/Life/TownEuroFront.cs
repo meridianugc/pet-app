@@ -1,0 +1,563 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The fronts of the streets abroad (TownEuro.cs says when they're put up): the body of a building
+    /// from its cut-stone foot to its chimneys, and close up its shops, gates, shutters, balconies,
+    /// flower boxes, washing and pipes.
+    public partial class Town
+    {
+        static readonly MainShop[] ItalyUnits =
+        {
+            new MainShop { Name = "Bar Aurora", Color = "#5B2A24", Kind = "bakery", Frame = "#3A2417", Awning = "#8E2F2A" },
+            new MainShop { Name = "Trattoria al Pozzo", Color = "#3E5A38", Kind = "diner", Frame = "#2A1C14", Awning = "#3F6A45" },
+            new MainShop { Name = "Forno Antico", Color = "#8E6B33", Kind = "bakery", Frame = "#4B3417", Awning = "#C98F4E" },
+            new MainShop { Name = "Alimentari Bruni", Color = "#A8322A", Kind = "deli", Frame = "#2F3B2C", Awning = "#A8322A" },
+            new MainShop { Name = "Libreria Minerva", Color = "#27405A", Kind = "books", Frame = "#1D2B3A" },
+            new MainShop { Name = "Fiori di Lia", Color = "#4C6B45", Kind = "flowers", Frame = "#EFE8DA", Awning = "#7FA574" },
+            new MainShop { Name = "Farmacia Centrale", Color = "#1F7A4E", Kind = "pharmacy", Frame = "#DDE5E1" },
+            new MainShop { Name = "Pelletteria Corsi", Color = "#6A3E22", Kind = "clothes", Frame = "#2A1A10" },
+            new MainShop { Name = "Osteria della Luna", Color = "#20242F", Kind = "diner", Frame = "#4A2F1C", Awning = "#2B3550" },
+            new MainShop { Name = "Sartoria Vitale", Color = "#2E2B29", Kind = "clothes", Frame = "#141312" },
+            new MainShop { Name = "Giocattoli Nino", Color = "#C4761A", Kind = "toys", Frame = "#F1EADC", Awning = "#E3A13C" },
+            new MainShop { Name = "Gelateria Neve", Color = "#C9708A", Kind = "bakery", Frame = "#F4ECE0", Awning = "#E9A9BC" },
+            new MainShop { Name = "Pizzeria Fuoco", Color = "#9E2B20", Kind = "diner", Frame = "#28160F", Awning = "#B9382B" },
+            new MainShop { Name = "Barbiere Tonio", Color = "#2F3542", Kind = "salon", Frame = "#EDE9E0", Awning = "#A33232" },
+            new MainShop { Name = "Enoteca Rossi", Color = "#5A1F2C", Kind = "books", Frame = "#2B1512", Awning = "#6E2A3A" },
+            new MainShop { Name = "Moda Celeste", Color = "#3E6F86", Kind = "clothes", Frame = "#EFE9DC" },
+            new MainShop { Name = "Ceramiche Sole", Color = "#1F5F8A", Kind = "toys", Frame = "#F3ECDD" },
+            new MainShop { Name = "Biciclette Falco", Color = "#C9502A", Kind = "parts", Frame = "#26282B" },
+            new MainShop { Name = "Banco Aurelio", Color = "#1E3A5F", Kind = "desk", Frame = "#1A2636" },
+            new MainShop { Name = "Pasticceria Dolce", Color = "#8A5A6E", Kind = "bakery", Frame = "#F1E8E0", Awning = "#C98FA5" },
+            new MainShop { Name = "Lavanderia Blu", Color = "#2F6FA8", Kind = "laundry", Frame = "#D5DDE4" },
+            new MainShop { Name = "Ottica Bellini", Color = "#1F6E73", Kind = "clinic", Frame = "#1D3B3E" },
+        };
+        static readonly MainShop[] SwedenUnits =
+        {
+            new MainShop { Name = "Kaffe Linnéa", Color = "#2F4A3C", Kind = "bakery", Frame = "#22352C", Awning = "#3F6A55" },
+            new MainShop { Name = "Bokhandeln", Color = "#1F3F5A", Kind = "books", Frame = "#1B2E3E" },
+            new MainShop { Name = "Bageri Svala", Color = "#8E6B33", Kind = "bakery", Frame = "#F1EADC", Awning = "#D9B36A" },
+            new MainShop { Name = "Blomsterboden", Color = "#5A7A50", Kind = "flowers", Frame = "#EFE8DA", Awning = "#8FB483" },
+            new MainShop { Name = "Restaurang Eken", Color = "#33291F", Kind = "diner", Frame = "#5A3B22" },
+            new MainShop { Name = "Apotek Kronan", Color = "#237F53", Kind = "pharmacy", Frame = "#E4EAE4" },
+            new MainShop { Name = "Ullboden", Color = "#8A3A34", Kind = "clothes", Frame = "#F1ECE0", Awning = "#A8524A" },
+            new MainShop { Name = "Livs & Delikatess", Color = "#1E5A7A", Kind = "deli", Frame = "#E9E4DA", Awning = "#2F7FA8" },
+            new MainShop { Name = "Nordform", Color = "#24272C", Kind = "tech", Frame = "#15181D" },
+            new MainShop { Name = "Frisör Alva", Color = "#6E4A5E", Kind = "salon", Frame = "#EFE8E4" },
+            new MainShop { Name = "Leksaksladan", Color = "#C9902A", Kind = "toys", Frame = "#F3ECDD", Awning = "#E3B34C" },
+            new MainShop { Name = "Sillkällaren", Color = "#2B4A66", Kind = "diner", Frame = "#1D2B38", Awning = "#3A5F82" },
+            new MainShop { Name = "Cykelverkstan", Color = "#B5472E", Kind = "parts", Frame = "#26282B" },
+            new MainShop { Name = "Norrbanken", Color = "#2A3F5C", Kind = "desk", Frame = "#1C2A3C" },
+            new MainShop { Name = "Glas & Trä", Color = "#4E6E78", Kind = "toys", Frame = "#D9CBB0" },
+            new MainShop { Name = "Friluft", Color = "#3E5A34", Kind = "clothes", Frame = "#2A3322" },
+            new MainShop { Name = "Konditori Rosen", Color = "#A85A6E", Kind = "bakery", Frame = "#F4ECE4", Awning = "#D090A0" },
+            new MainShop { Name = "Tvättstugan", Color = "#3F7FA0", Kind = "laundry", Frame = "#E1E8EC" },
+            new MainShop { Name = "Optik Norr", Color = "#2C6E78", Kind = "clinic", Frame = "#E3EAEC" },
+            new MainShop { Name = "Vinylhuset", Color = "#33244F", Kind = "books", Frame = "#20182F" },
+        };
+        const int OwnUnit = 42;       // from here up the table holds shops somebody runs; every third one, so the door is in the middle
+        static readonly int[] euroOwn = new int[8];
+
+        static void EuroUnits()
+        {
+            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits) })
+            {
+                if (MoreUnits.ContainsKey(n)) continue;
+                var all = new MainShop[100]; table.CopyTo(all, 0); MoreUnits[n] = all; euroOwn[n] = 0;
+            }
+        }
+
+        /// The shop table's number for somebody's own shop.
+        static int OwnShop(EuroLot l)
+        {
+            EuroUnits(); int n = l.L.Shops; var all = MoreUnits[n];
+            for (int i = OwnUnit; i < 99; i += 3) if (all[i] != null && all[i].Name == l.Sign) return n * 100 + i;
+            int at = OwnUnit + euroOwn[n]++ % 19 * 3; var low = l.Sign.ToLowerInvariant();
+            bool Has(params string[] w) { foreach (var x in w) if (low.Contains(x)) return true; return false; }
+            string kind = Has("gelat", "bar ", "caff", "kaffe", "fika", "konditori", "limon", "bulle") ? "bakery" : Has("hotel", "hotell") ? "desk" : Has("moda", "design") ? "clothes" : Has("cantina", "enoteca", "bryggeri") ? "books" : "diner";
+            all[at] = new MainShop { Name = l.Sign, Color = l.SignBoard, Kind = kind, Frame = n == 6 ? "#2E2018" : "#22282C", Awning = kind == "desk" ? null : l.SignBoard };
+            return n * 100 + at;
+        }
+
+        // ---------- What stands along a street floor ----------
+
+        /// S a shop, N somebody's own shop, G the gate of the house, H somebody's own gate, W a window, P plain wall.
+        static List<(char what, float x0, float x1, int unit)> Street(EuroLot l, int side)
+        {
+            var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
+            // Round a corner leave room for the corner shop's own depth.
+            float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            bool gate = l.SignSide == side && l.Home;
+            void Fill(float a, float b)
+            {
+                int step = 0;
+                while (b - a > 0.01f)
+                {
+                    float w = b - a; int dice = (h * 13 + step++ * 29 + Mathf.RoundToInt(a * 3)) % 10;
+                    if (w >= ShopWide && a >= lo && a + ShopWide <= hi && (dice < likes || w > 17 && dice < 8 && !l.Closed)) { list.Add(('S', a, a + ShopWide, table + (h * 5 + step * 7 + Mathf.RoundToInt(a)) % many)); a += ShopWide; }
+                    else if (!gate && w >= 3) { list.Add(('G', a, a + 3, 0)); a += 3; gate = true; }
+                    else if (w >= s.Cell.x + 0.05f) { float e = Mathf.Max(s.Cell.x + 0.05f, Mathf.Min(3, w)); if (w - e < 0.5f) e = w; list.Add(('W', a, a + e, 0)); a += e; }
+                    else { list.Add(('P', a, b, 0)); a = b; }
+                }
+            }
+            if (l.SignSide != side) { Fill(0, wide); return list; }
+            float half = l.Home ? 1.5f : ShopWide / 2;
+            Fill(0, l.SignAt - half); list.Add((l.Home ? 'H' : 'N', l.SignAt - half, l.SignAt + half, l.Home ? 0 : OwnShop(l))); Fill(l.SignAt + half, wide);
+            return list;
+        }
+
+        /// How the windows of a side are laid out, and where in the endless row of rooms it starts.
+        static void EuroBays(EuroLot l, int side, float wide, out int n, out float pier, out int c0, out int f0)
+        {
+            var c = l.L.Cell; n = Mathf.Max(0, Mathf.FloorToInt((wide - 0.7f) / c.x)); pier = (wide - n * c.x) / 2;
+            int room = Mathf.Max(1, Mathf.FloorToInt((126 - wide) / c.x)); c0 = (l.Seed / 5 + side * 11) % room; f0 = (l.Seed / 11 + side * 3) % 24;
+        }
+
+        static void EuroWall(Kit k, EuroLot l, Side e, float x0, float x1, float y0, float y1, int zone, float u, float v, float o = 0) => e.Wall(k, l.L.Wall, x0, x1, y0, y1, o, l.Id * 128 + u, zone * 256 + v);
+        static void EuroPlain(Kit k, EuroLot l, Side e, float x0, float x1, float y0, float y1, float o = 0) => EuroWall(k, l, e, x0, x1, y0, y1, 1, x0 + 1, y0 - l.Y + 2, o);
+
+        static Side EuroSide(EuroLot l, int i) => new Side(l.R, i);
+
+        /// A flat piece at any slant, its pattern running level along it and true up it.
+        static void Lay(Kit k, Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            var n = Vector3.Cross(b - a, d - a); if (n.sqrMagnitude < 1e-8f) n = Vector3.Cross(c - b, a - b); n.Normalize();
+            var u = Mathf.Abs(n.y) > 0.98f ? Vector3.right : Vector3.Cross(n, Vector3.up).normalized; var v = Vector3.Cross(u, n);
+            Vector2 T(Vector3 p) => new Vector2(Vector3.Dot(p, u), Vector3.Dot(p, v)) / 2;
+            k.Quad(m, a, b, c, d, T(a), T(b), T(c), T(d));
+        }
+
+        /// Four slopes to a ridge, over a footprint of either shape, with the underside of its eaves.
+        static void EuroHip(Kit k, Material m, Rect r, float y, float rise, float over)
+        {
+            float x0 = r.xMin - over, x1 = r.xMax + over, z0 = r.yMin - over, z1 = r.yMax + over, w = x1 - x0, d = z1 - z0; bool along = w >= d;
+            var a = V(x0, y, z0); var b = V(x1, y, z0); var c = V(x1, y, z1); var e = V(x0, y, z1);
+            var t0 = along ? V(x0 + d / 2, y + rise, r.center.y) : V(r.center.x, y + rise, z0 + w / 2); var t1 = along ? V(x1 - d / 2, y + rise, r.center.y) : V(r.center.x, y + rise, z1 - w / 2);
+            if (along) { Lay(k, m, a, t0, t1, b); Lay(k, m, c, t1, t0, e); Lay(k, m, e, t0, t0, a); Lay(k, m, b, t1, t1, c); }
+            else { Lay(k, m, e, t1, t0, a); Lay(k, m, b, t0, t1, c); Lay(k, m, a, t0, t0, b); Lay(k, m, c, t1, t1, e); }
+            k.Quad(m, a, b, c, e, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
+        }
+
+        static void EuroBelt(Kit k, Material m, Rect r, float y0, float y1, float reach) => Belt(k, m, r, y0, y1, reach);
+
+        // ---------- The body ----------
+
+        static void EuroBody(EuroBlock b, EuroLot l)
+        {
+            var s = EuroLookOf(l.L.Name); var k = b.K; float y0 = l.Y, foot = y0 + EuroFoot, top = y0 + l.Tall; var roof = l.Roof ?? s.Roof;
+            for (int i = 0; i < 4; i++)
+            {
+                var e = EuroSide(l, i);
+                if (!l.On(i) && (l.Joined & (1 << i)) != 0) { EuroPlain(k, l, e, 0, e.Wide, Mathf.Clamp(y0 + l.Next[i] - 0.4f, y0, top), top); continue; }
+                EuroBays(l, i, e.Wide, out int n, out float pier, out int c0, out int f0);
+                if (l.Floors > 1)
+                {
+                    if (n > 0) EuroWall(k, l, e, pier, e.Wide - pier, foot, top, 0, c0 * s.Cell.x, f0 * s.Cell.y);
+                    EuroPlain(k, l, e, 0, n > 0 ? pier : e.Wide, foot, top); if (n > 0) EuroPlain(k, l, e, e.Wide - pier, e.Wide, foot, top);
+                }
+                if (!l.On(i)) { EuroPlain(k, l, e, 0, e.Wide, y0 - l.Deep, foot); continue; }
+                var f = b.Faces.Find(q => q.Side == i);
+                var lo = b.At + e.P(0, y0); var hi = b.At + e.P(e.Wide, top);
+                if (f == null) { f = new EuroFace { Side = i, Area = new Bounds(lo, Vector3.zero) }; b.Faces.Add(f); }
+                f.Area.Encapsulate(lo); f.Area.Encapsulate(hi); f.Lots.Add(l);
+                StreetFloor(b, f, l, s, e, i);
+            }
+            // The ledge over the street floor and the cornice under the roof.
+            if (l.Floors > 1) { EuroBelt(k, s.Stone, l.R, foot - 0.26f, foot - 0.06f, 0.1f); EuroBelt(k, s.Stone, l.R, foot - 0.06f, foot, 0.17f); }
+            if (l.Top != EuroTop.GableOut) { EuroBelt(k, s.Stone, l.R, top - 0.5f, top - 0.3f, 0.09f); EuroBelt(k, s.Stone, l.R, top - 0.3f, top - 0.08f, 0.24f); EuroBelt(k, s.Stone, l.R, top - 0.08f, top + 0.04f, 0.4f); }
+            else EuroBelt(k, s.Stone, l.R, top - 0.16f, top, 0.12f);
+            EuroRoof(k, l, s, roof, top);
+            var r0 = l.R; if (Mathf.Abs(l.Y) < 0.5f) ShadeFoot(k, r0);
+        }
+
+        static void EuroChimney(Kit k, EuroLot l, Vector3 at, float high, bool north)
+        {
+            var body = l.L.Set == "stucco" && !north ? l.L.Paint(l.Id) : Sf("brick", "#94553F", 1.6f); var cap = Sf("concrete", "#B9AE9C"); var clay = Pt("#B0603E", 0.15f);
+            k.Block(body, at, V(0.62f, high, 0.95f)); k.Box(cap, at + V(0, high + 0.05f, 0), V(0.78f, 0.1f, 1.1f), 0, 0.5f, true, true);
+            foreach (float z in new[] { -0.24f, 0.24f }) k.Cyl(clay, at + V(0, high + 0.1f, z), 0.12f, 0.36f, 7, true, 0.5f, 0.09f);
+            if (!north) { k.Box(clay, at + V(0, high + 0.62f, 0), V(0.8f, 0.05f, 1.05f), Quaternion.Euler(0, 0, 8), Vector2.one * 0.5f, true, true); }
+        }
+
+        static void EuroRoof(Kit k, EuroLot l, EuroLook s, Material roof, float y)
+        {
+            var r = l.R; int h = l.Seed; float w = r.width, d = r.height, small = Mathf.Min(w, d); bool north = s.Shops == 7; var c = r.center; var iron = Pt("#3A3E42", 0.4f);
+            switch (l.Top)
+            {
+                case EuroTop.Tiles:
+                {
+                    float rise = small * 0.2f; EuroHip(k, roof, r, y + 0.04f, rise, 0.55f);
+                    float t = 0.28f; bool along = w >= d;
+                    EuroChimney(k, l, V(c.x + (along ? w * t : 0.8f), y + rise * 0.45f, c.y + (along ? 0.8f : d * t)), 1.5f, north);
+                    if (h % 2 == 0) EuroChimney(k, l, V(c.x - (along ? w * t : -0.8f), y + rise * 0.4f, c.y - (along ? 1.1f : d * t)), 1.4f, north);
+                    if (h % 3 == 0 && small > 9)
+                    {
+                        // A little rooftop room with its own roof.
+                        var a = new Rect(c.x - 2.1f, c.y - 1.7f, 4.2f, 3.4f); for (int i = 0; i < 4; i++) { var e = new Side(a, i); EuroPlain(k, l, e, 0, e.Wide, y + rise * 0.3f, y + rise + 2.0f); if (e.Wide > 3.5f) EuroWall(k, l, e, 0.6f, 0.6f + s.Cell.x, y + rise + 0.1f - s.Win.y, y + rise + 1.95f, 0, (h % 9) * s.Cell.x, (h % 7) * s.Floor, 0.02f); }
+                        EuroHip(k, roof, a, y + rise + 2.0f, 0.7f, 0.35f);
+                    }
+                    Aerial(k, V(c.x - (along ? w * 0.12f : 0.2f), y + rise * 0.8f, c.y - (along ? 0.2f : d * 0.12f)), h);
+                    break;
+                }
+                case EuroTop.Gable:
+                {
+                    bool along = w >= d; float rise = small * 0.24f; EuroGable(k, l, roof, r, y + 0.04f, rise, along, 0.45f);
+                    EuroChimney(k, l, V(c.x + (along ? w * 0.3f : 0.6f), y + rise * 0.6f, c.y + (along ? 0.6f : d * 0.3f)), 1.5f, north);
+                    break;
+                }
+                case EuroTop.Terrace:
+                {
+                    k.Ground(Sf("tile", north ? "#9A9A96" : "#C08A66"), Inset(r, 0.2f), y + 0.06f);
+                    for (int i = 0; i < 4; i++) { var e = new Side(r, i); e.Box(k, s.Paint(l.Id), 0, e.Wide, y, y + 0.95f, 0, 0.24f); e.Box(k, s.Stone, -0.04f, e.Wide + 0.04f, y + 0.95f, y + 1.05f, 0.06f, 0.3f); }
+                    // Stairs up, a pergola with vines, lemon pots, a table.
+                    var hut = new Rect(c.x - w * 0.3f - 1.3f, c.y - 1.3f, 2.6f, 2.6f); for (int i = 0; i < 4; i++) { var e = new Side(hut, i); EuroPlain(k, l, e, 0, e.Wide, y, y + 2.5f); } EuroHip(k, roof, hut, y + 2.5f, 0.6f, 0.3f);
+                    k.Box(Pt("#4B3A2A", 0.3f), V(hut.xMax + 0.02f, y + 1.05f, c.y), V(0.06f, 2.0f, 0.9f));
+                    var wood = Sf("timber", "#7A5A3C"); var leaf = Pt("#4F7A3A", 0.1f); var leaf2 = Pt("#6A9447", 0.1f); var p = V(c.x + w * 0.14f, y + 0.06f, c.y);
+                    foreach (int e in new[] { -1, 1 }) { foreach (int f in new[] { -1, 1 }) k.Block(wood, p + V(e * 1.7f, 0, f * 1.4f), V(0.12f, 2.35f, 0.12f)); k.Box(wood, p + V(0, 2.4f, e * 1.4f), V(4.0f, 0.12f, 0.1f), 0, 0.5f, true, true); }
+                    for (int i = 0; i < 8; i++) k.Box(wood, p + V(-1.75f + i * 0.5f, 2.49f, 0), V(0.06f, 0.08f, 3.4f), 0, 0.5f, true, true);
+                    for (int i = 0; i < 9; i++) k.Dome(i % 2 == 0 ? leaf : leaf2, p + V(-1.6f + i % 5 * 0.8f, 2.46f, -1.1f + i / 3 * 0.9f), 0.62f, 0.3f, 7, 2);
+                    k.Cyl(Pt("#EDE6D8"), p + V(0, 0, 0), 0.05f, 0.72f, 6); k.Cyl(wood, p + V(0, 0.72f, 0), 0.6f, 0.05f, 12);
+                    for (int i = 0; i < 5; i++) { float x = Mathf.Lerp(r.xMin + 0.8f, r.xMax - 0.8f, i / 4f); LemonPot(k, V(x, y + 0.06f, (i % 2 == 0 ? r.yMin + 0.75f : r.yMax - 0.75f)), (h + i) % 3 != 0); }
+                    Aerial(k, V(hut.center.x, y + 2.9f, c.y), h);
+                    break;
+                }
+                case EuroTop.Mansard:
+                {
+                    // Steep tin, dormers over the bays, a flat top.
+                    const float tall = 3.1f; float inset = Mathf.Min(1.5f, small * 0.18f); var up = Inset(r, inset); var lo = Inset(r, -0.18f); float yy = y + 0.04f;
+                    Vector3 A(Rect q, int i, float h1) => V(i == 0 || i == 3 ? q.xMin : q.xMax, h1, i < 2 ? q.yMin : q.yMax);
+                    for (int i = 0; i < 4; i++) Lay(k, roof, A(lo, i, yy), A(up, i, yy + tall), A(up, (i + 1) % 4, yy + tall), A(lo, (i + 1) % 4, yy));
+                    EuroHip(k, roof, up, yy + tall, small * 0.06f, 0.12f);
+                    var trim = s.Paint(l.Id);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (!l.On(i)) continue;
+                        var e = EuroSide(l, i); EuroBays(l, i, e.Wide, out int n, out float pier, out _, out int f0);
+                        for (int j = n > 4 ? 1 : 0; j < n; j += 2)
+                        {
+                            float x0 = pier + j * s.Cell.x + 0.42f, x1 = pier + (j + 1) * s.Cell.x - 0.42f, dy = yy + 0.25f, dh = 2.15f, into = 0.32f, back = inset + 0.1f;
+                            // The window is a piece of the same wall, cut to one bay.
+                            EuroWall(k, l, e, x0, x1, dy, dy + dh, 0, (j + i * 3) * s.Cell.x + 0.42f, (f0 + 5) * s.Cell.y + 0.55f, -into);
+                            Vector3 p0 = e.P(x0, dy, -into), p1 = e.P(x0, dy + dh, -into), q0 = e.P(x0, dy + dh, -back), q1 = e.P(x0, dy, -back);
+                            var side = e.Right * (x1 - x0); Lay(k, trim, q1, q0, p1, p0); Lay(k, trim, p0 + side, p1 + side, q0 + side, q1 + side);
+                            var ridge = e.P((x0 + x1) / 2, dy + dh + 0.42f, -into + 0.12f); var rb = e.P((x0 + x1) / 2, dy + dh + 0.42f, -back - 0.5f); var o = e.Out * 0.12f; var l0 = p1 + o - e.Right * 0.12f; var l1 = p1 + side + o + e.Right * 0.12f;
+                            k.Tri(s.Stone, l0, ridge, l1, Vector2.zero, Vector2.up, Vector2.right);
+                            Lay(k, roof, q0 - e.Right * 0.12f, rb, ridge, l0); Lay(k, roof, l1, ridge, rb, q0 + side + e.Right * 0.12f);
+                            e.Box(k, s.Stone, x0 - 0.05f, x1 + 0.05f, dy - 0.1f, dy, -into + 0.12f, into + 0.02f);
+                        }
+                    }
+                    for (int i = 0; i < 2; i++) EuroChimney(k, l, V(c.x + (i == 0 ? -1 : 1) * w * 0.27f, yy + tall - 0.1f, c.y + (i == 0 ? 0.7f : -0.7f)), 1.6f, true);
+                    // A round corner turret under a copper dome on some corners.
+                    if (h % 3 == 0) for (int q = 0; q < 4; q++)
+                    {
+                        int sx = q % 2 == 0 ? 2 : 3, sz = q < 2 ? 0 : 1; if (!l.On(sx) || !l.On(sz)) continue;
+                        var at = V(sx == 2 ? r.xMin + 0.5f : r.xMax - 0.5f, 0, sz == 0 ? r.yMin + 0.5f : r.yMax - 0.5f); float t0 = l.Y + EuroFoot + 0.3f, rad = 1.75f; const int sides = 12;
+                        for (int a = 0; a < sides; a++)
+                        {
+                            float a0 = a * Mathf.PI * 2 / sides, a1 = (a + 1) * Mathf.PI * 2 / sides; Vector3 d0 = V(Mathf.Cos(a0), 0, Mathf.Sin(a0)) * rad, d1 = V(Mathf.Cos(a1), 0, Mathf.Sin(a1)) * rad; float len = (d1 - d0).magnitude;
+                            // Every other panel shows one narrow slice of a window bay.
+                            float u0 = a % 2 == 0 ? l.Id * 128 + (a + 2) * s.Cell.x + (s.Cell.x - len) / 2 : l.Id * 128 + a, v0 = a % 2 == 0 ? (l.Seed / 11 % 24) * s.Cell.y + 0.3f : 256 + t0 - l.Y;
+                            k.Quad(s.Wall, at + d0 + Vector3.up * t0, at + d0 + Vector3.up * (y + 0.9f), at + d1 + Vector3.up * (y + 0.9f), at + d1 + Vector3.up * t0, new Vector2(u0, v0) / 2, new Vector2(u0, v0 + y + 0.9f - t0) / 2, new Vector2(u0 + len, v0 + y + 0.9f - t0) / 2, new Vector2(u0 + len, v0) / 2);
+                        }
+                        k.Cyl(s.Stone, at + Vector3.up * (t0 - 1.1f), 0.25f, 1.1f, sides, false, 0.5f, rad); k.Cyl(s.Stone, at + Vector3.up * (y + 0.9f), rad + 0.2f, 0.25f, sides); k.Dome(roof, at + Vector3.up * (y + 1.15f), rad + 0.08f, 2.3f, sides, 4);
+                        k.Cyl(roof, at + Vector3.up * (y + 3.35f), 0.3f, 0.7f, 8); k.Cyl(iron, at + Vector3.up * (y + 4.05f), 0.05f, 1.6f, 5, true, 0.5f, 0.015f); k.Dome(Pt("#D9B24A", 0.8f), at + Vector3.up * (y + 5.6f), 0.12f, 0.2f, 7, 2);
+                        break;
+                    }
+                    break;
+                }
+                case EuroTop.GableOut:
+                {
+                    // Ridge running back from the lane; the front carries its own shaped gable.
+                    int front = l.On(0) ? 0 : l.On(1) ? 1 : l.On(2) ? 2 : 3; for (int i = 0; i < 4; i++) if (l.On(i) && EuroSide(l, i).Wide < EuroSide(l, front).Wide - 1) front = i;
+                    var e = EuroSide(l, front); float half = e.Wide / 2, rise = Mathf.Min(half * 1.15f, 4.6f); int kind = h % 4; bool ridgeX = front >= 2;
+                    EuroGable(k, l, roof, r, y, rise, ridgeX, 0.1f);
+                    // How high the gable stands at t (0 the edge, 1 the middle).
+                    float G(float t) => kind == 0 ? rise * t : kind == 1 ? rise * Mathf.Min(1, (Mathf.Floor(t * 4) + 1) / 4f) + 0.25f : kind == 2 ? rise * (t < 0.3f ? 0.25f + t : t < 0.75f ? 0.55f + 0.35f * Mathf.Sin((t - 0.3f) / 0.45f * Mathf.PI / 2) : 1.05f) : rise * (t < 0.2f ? 0.3f : 0.3f + 0.75f * Mathf.Sin((t - 0.2f) / 0.8f * Mathf.PI / 2));
+                    int cuts = kind == 0 ? 2 : kind == 1 ? 8 : 16; const float thick = 0.32f; float proud = 0.04f;
+                    for (int j = 0; j < cuts; j++)
+                    {
+                        float x0 = e.Wide * j / cuts, x1 = e.Wide * (j + 1) / cuts, inside = 0.001f; float T(float x) => 1 - Mathf.Abs(x - half) / half;
+                        float g0 = G(T(x0 + (kind == 1 ? inside : 0))), g1 = G(T(x1 - (kind == 1 ? inside : 0))); if (kind == 1) { g0 = g1 = G(Mathf.Min(0.999f, T((x0 + x1) / 2))); }
+                        Vector2 U(float x, float g) => new Vector2(l.Id * 128 + 1 + x, 256 + 40 + g) / 2;
+                        k.Quad(s.Wall, e.P(x0, y, proud), e.P(x0, y + g0, proud), e.P(x1, y + g1, proud), e.P(x1, y, proud), U(x0, 0), U(x0, g0), U(x1, g1), U(x1, 0));
+                        k.Quad(s.Paint(l.Id), e.P(x1, y, -thick), e.P(x1, y + g1, -thick), e.P(x0, y + g0, -thick), e.P(x0, y, -thick), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                        // The stone edge along the top, and the risers of the steps.
+                        Vector3 m0 = e.P(x0, y + g0 + 0.04f, (proud - thick) / 2), m1 = e.P(x1, y + g1 + 0.04f, (proud - thick) / 2); var dir = m1 - m0;
+                        k.Box(s.Stone, (m0 + m1) / 2, V(dir.magnitude + 0.06f, 0.1f, thick + 0.16f), Quaternion.LookRotation(-e.Out, Vector3.Cross(-e.Out, dir.normalized)), Vector2.one * 0.5f, true, true);
+                        if (kind == 1 && j + 1 < cuts) { float g2 = G(Mathf.Min(0.999f, T(x1 + (x1 - x0) / 2))); float a = Mathf.Min(g1, g2), z = Mathf.Max(g1, g2); if (z - a > 0.05f) k.Box(s.Paint(l.Id), e.P(x1, y + (a + z) / 2, (proud - thick) / 2), V(0.02f, z - a, thick), e.Turn, Vector2.one * 0.5f); }
+                    }
+                    // Loft windows and the hoist beam.
+                    float gx = half - s.Cell.x / 2; EuroWall(k, l, e, gx + 0.2f, gx + s.Cell.x - 0.2f, y + 0.15f, y + 2.2f, 0, (h % 9 + 3) * s.Cell.x + 0.2f, (h % 13) * s.Floor + 0.55f, proud + 0.015f);
+                    if (h % 3 == 0 && kind != 1) k.Box(Sf("timber", "#4E3A2A"), e.P(half, y + rise * 0.86f, 0.5f), V(0.16f, 0.2f, 1.1f), e.Turn, Vector2.one * 0.5f, true, true);
+                    var back = ridgeX ? V(r.center.x, 0, r.center.y + (h % 2 == 0 ? 0.5f : -0.5f)) : V(r.center.x + (h % 2 == 0 ? 0.5f : -0.5f), 0, r.center.y); EuroChimney(k, l, back + Vector3.up * (y + rise * 0.7f), 1.7f, true);
+                    break;
+                }
+                case EuroTop.Low:
+                {
+                    // A stone balustrade with the roof just showing behind it.
+                    EuroHip(k, roof, Inset(r, 0.9f), y, small * 0.13f, 0.1f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var e = new Side(r, i); e.Box(k, s.Stone, 0, e.Wide, y, y + 0.22f, 0.06f, 0.4f); e.Box(k, s.Stone, -0.05f, e.Wide + 0.05f, y + 0.92f, y + 1.06f, 0.1f, 0.42f);
+                        if (!l.On(i)) { e.Box(k, s.Stone, 0, e.Wide, y + 0.22f, y + 0.92f, 0, 0.3f); continue; }
+                        int posts = Mathf.Max(1, Mathf.RoundToInt(e.Wide / 3));
+                        for (int j = 0; j <= posts; j++) { float x = Mathf.Lerp(0.3f, e.Wide - 0.3f, j / (float)posts); e.Box(k, s.Stone, x - 0.24f, x + 0.24f, y + 0.22f, y + 0.92f, 0.08f, 0.4f, false); }
+                        int balls = Mathf.RoundToInt(e.Wide / 0.42f); for (int j = 1; j < balls; j++) k.Cyl(s.Stone, e.P(e.Wide * j / balls, y + 0.22f, -0.14f), 0.1f, 0.7f, 5, false, 0.5f, 0.07f);
+                    }
+                    EuroChimney(k, l, V(c.x + w * 0.22f, y + small * 0.06f, c.y + 0.5f), 1.7f, north); if (w > 14) EuroChimney(k, l, V(c.x - w * 0.24f, y + small * 0.06f, c.y - 0.5f), 1.7f, north);
+                    break;
+                }
+            }
+        }
+
+        static void EuroGable(Kit k, EuroLot l, Material roof, Rect r, float y, float rise, bool ridgeX, float over)
+        {
+            float half = (ridgeX ? r.height : r.width) / 2, drop = over * rise / half; var c = r.center;
+            float a0 = (ridgeX ? r.xMin : r.yMin) - over * 0.6f, a1 = (ridgeX ? r.xMax : r.yMax) + over * 0.6f, m = ridgeX ? c.y : c.x;
+            Vector3 A(float along, float across, float h) => ridgeX ? V(along, h, across) : V(across, h, along);
+            foreach (int e in new[] { -1, 1 })
+            {
+                var p0 = A(a0, m + e * (half + over), y - drop); var p1 = A(a0, m, y + rise); var p2 = A(a1, m, y + rise); var p3 = A(a1, m + e * (half + over), y - drop);
+                if (Vector3.Cross(p1 - p0, p3 - p0).y > 0) { Lay(k, roof, p0, p1, p2, p3); Lay(k, roof, p3 - Vector3.up * 0.12f, p2 - Vector3.up * 0.12f, p1 - Vector3.up * 0.12f, p0 - Vector3.up * 0.12f); }
+                else { Lay(k, roof, p3, p2, p1, p0); Lay(k, roof, p0 - Vector3.up * 0.12f, p1 - Vector3.up * 0.12f, p2 - Vector3.up * 0.12f, p3 - Vector3.up * 0.12f); }
+            }
+            // Ridge tiles, and the wall under each end.
+            var r0 = A(a0, m, y + rise + 0.03f); var r1 = A(a1, m, y + rise + 0.03f); k.Tube(roof, r0, r1, 0.13f, 6, true);
+            foreach (int side in ridgeX ? new[] { 2, 3 } : new[] { 0, 1 })
+            {
+                var e = new Side(r, side); Vector2 U(float x, float g) => new Vector2(l.Id * 128 + 1 + x, 256 + 40 + g) / 2;
+                k.Tri(l.L.Wall, e.P(0, y), e.P(e.Wide / 2, y + rise), e.P(e.Wide, y), U(0, 0), U(e.Wide / 2, rise), U(e.Wide, 0));
+            }
+        }
+
+        static void Aerial(Kit k, Vector3 at, int h)
+        {
+            var m = Pt("#8E9296", 0.6f); var turn = Quaternion.Euler(0, h % 180, 0);
+            k.Tube(m, at, at + V(0, 2.1f, 0), 0.02f, 4, false); k.Tube(m, at + V(0, 2.0f, 0) - turn * V(0.6f, 0, 0), at + V(0, 2.0f, 0) + turn * V(0.6f, 0, 0), 0.012f, 3, false);
+            for (int i = 0; i < 6; i++) { var c = at + V(0, 2.0f, 0) + turn * V(-0.55f + i * 0.22f, 0, 0); k.Box(m, c, V(0.012f, 0.012f, 0.62f - i * 0.05f), turn, Vector2.one * 0.5f); }
+        }
+
+        static void LemonPot(Kit k, Vector3 at, bool lemons)
+        {
+            k.Cyl(Pt("#B4623F", 0.15f), at, 0.19f, 0.4f, 9, true, 0.5f, 0.27f); k.Cyl(Pt("#6B4A33"), at + V(0, 0.38f, 0), 0.03f, 0.6f, 5, false);
+            var g = Pt(lemons ? "#3F6E34" : "#55713F", 0.12f); k.Dome(g, at + V(0, 0.95f, 0), 0.42f, 0.5f, 8, 3); k.Dome(g, at + V(0, 0.97f, 0), 0.42f, -0.3f, 8, 2);
+            if (lemons) for (int i = 0; i < 5; i++) { float a = i * 1.26f; k.Dome(Pt("#F2D13A", 0.3f), at + V(Mathf.Cos(a) * 0.38f, 1.0f + (i % 3) * 0.12f, Mathf.Sin(a) * 0.38f), 0.05f, 0.08f, 5, 2); }
+        }
+
+        /// The street floor from afar: cut stone or plaster, gates, windows, and holes where the shops go.
+        static void StreetFloor(EuroBlock b, EuroFace f, EuroLot l, EuroLook s, Side e, int side)
+        {
+            var k = b.K; float y0 = l.Y, foot = y0 + EuroFoot; int plain = s.Rustic ? 2 : 1;
+            void Skin(float x0, float x1, float a, float z, float o = 0) => EuroWall(k, l, e, x0, x1, a, z, plain, x0 + 1, a - y0 + 2, o);
+            foreach (var (what, x0, x1, unit) in Street(l, side))
+            {
+                float mid = (x0 + x1) / 2;
+                if (what == 'S' || what == 'N')
+                {
+                    var shop = ShopOf(unit); e.Box(k, Pt(shop.Color, 0.45f), x0 + 0.02f, x1 - 0.02f, y0 + 3.2f, y0 + 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x0, x1, y0 + 4.02f, foot - 0.2f, 0.12f);
+                    foreach (float x in new[] { x0, x1 }) e.Box(k, s.Stone, x - 0.16f, x + 0.16f, y0, y0 + 4.02f, 0.1f, 0.2f);
+                    e.Wall(b.Shades[side], ShopWall, x0, x1, y0, y0 + 3.2f, -0.12f, unit % 100 * 9);
+                    f.Shops.Add((unit, e.P(mid, y0 + 0.03f), e.Turn));
+                    var c0 = e.P(x0 + 0.2f, y0 + 0.1f, 0.05f); var c1 = e.P(x1 - 0.2f, y0 + 0.1f, 0.05f); var o = e.Out * 4f;
+                    b.Glow.Quad(PoolSoft, c0 + o, c0 - e.Out * 1.2f, c1 - e.Out * 1.2f, c1 + o, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                }
+                else if (what == 'W')
+                {
+                    float a = mid - s.Cell.x / 2, z = mid + s.Cell.x / 2, lift = 0.35f; EuroBays(l, side, e.Wide, out _, out _, out int c0, out int f0);
+                    Skin(x0, a, y0 - l.Deep, foot); Skin(z, x1, y0 - l.Deep, foot); Skin(a, z, y0 - l.Deep, y0 + lift); Skin(a, z, y0 + lift + s.Win.z + 0.32f, foot);
+                    // Only the opening and its stone come from the window wall; round it the foot runs on.
+                    float m = Mathf.Max(0, s.Win.x - s.Shut.w - 0.02f); Skin(a, a + m, y0 + lift, y0 + lift + s.Win.z + 0.32f); Skin(z - m, z, y0 + lift, y0 + lift + s.Win.z + 0.32f);
+                    EuroWall(k, l, e, a + m, z - m, y0 + lift, y0 + lift + s.Win.z + 0.32f, 0, ((c0 + Mathf.RoundToInt(x0 / 3)) % 20) * s.Cell.x + m, f0 * s.Cell.y);
+                }
+                else if (what == 'G' || what == 'H')
+                {
+                    // The gate: tall double doors in a stone arch, the light over them.
+                    float w = 0.86f, tall = 2.75f; bool round = l.Seed % 3 != 0; Skin(x0, mid - w, y0 - l.Deep, foot); Skin(mid + w, x1, y0 - l.Deep, foot); Skin(mid - w, mid + w, y0 + tall + (round ? w : 0.5f), foot);
+                    string[] doors = { "#5A3A24", "#2F4A3A", "#3A2A20", "#6B2F28", "#2B3F54" }; var leaf = Pt(what == 'H' ? l.SignBoard == "#F6F2EA" ? "#2E5E7E" : l.SignBoard : doors[l.Seed / 13 % 5], 0.45f);
+                    foreach (int q in new[] { -1, 1 })
+                    {
+                        float h0 = q < 0 ? mid - w : mid, h1 = q < 0 ? mid : mid + w; k.Quad(leaf, e.P(h0, y0, -0.24f), e.P(h0, y0 + tall, -0.24f), e.P(h1, y0 + tall, -0.24f), e.P(h1, y0, -0.24f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                        e.Box(k, s.Stone, q < 0 ? mid - w - 0.26f : mid + w - 0.02f, q < 0 ? mid - w + 0.02f : mid + w + 0.26f, y0, y0 + tall, 0.1f, 0.26f);
+                    }
+                    if (round)
+                    {
+                        var glow = Pt("#4A5A60", 0.85f); const int cut = 8;
+                        for (int j = 0; j < cut; j++)
+                        {
+                            float a0 = Mathf.PI * j / cut, a1 = Mathf.PI * (j + 1) / cut; Vector3 A(float a, float r, float o) => e.P(mid - Mathf.Cos(a) * r, y0 + tall + Mathf.Sin(a) * r, o);
+                            k.Tri(glow, A(0, 0, -0.2f), A(a0, w, -0.2f), A(a1, w, -0.2f), Vector2.zero, Vector2.up, Vector2.right);
+                            k.Quad(s.Stone, A(a0, w - 0.02f, 0.1f), A(a0, w + 0.26f, 0.1f), A(a1, w + 0.26f, 0.1f), A(a1, w - 0.02f, 0.1f), Vector2.zero, Vector2.up / 8, new Vector2(0.15f, 0.12f), new Vector2(0.15f, 0));
+                            k.Quad(s.Stone, A(a1, w - 0.02f, -0.24f), A(a0, w - 0.02f, -0.24f), A(a0, w - 0.02f, 0.1f), A(a1, w - 0.02f, 0.1f), Vector2.zero, Vector2.up / 8, new Vector2(0.15f, 0.12f), new Vector2(0.15f, 0));
+                            k.Quad(s.Stone, A(a0, w + 0.26f, -0.02f), A(a1, w + 0.26f, -0.02f), A(a1, w + 0.26f, 0.1f), A(a0, w + 0.26f, 0.1f), Vector2.zero, Vector2.up / 8, new Vector2(0.15f, 0.12f), new Vector2(0.15f, 0));
+                            // The wall between the arch and the square hole it's set in.
+                            float cx = Mathf.Cos((a0 + a1) / 2); Vector3 Rim(float a) => e.P(mid - Mathf.Cos(a) * w, y0 + tall + w, 0);
+                            Vector2 U(float a, float y) => new Vector2(l.Id * 128 + 1 + mid - Mathf.Cos(a) * w, plain * 256 + 2 + y) / 2;
+                            k.Quad(s.Wall, A(a0, w, 0), Rim(a0), Rim(a1), A(a1, w, 0), U(a0, tall + Mathf.Sin(a0) * w), U(a0, tall + w), U(a1, tall + w), U(a1, tall + Mathf.Sin(a1) * w));
+                        }
+                    }
+                    else { e.Box(k, Pt("#4A5A60", 0.85f), mid - w, mid + w, y0 + tall, y0 + tall + 0.5f, -0.18f, 0.24f); e.Box(k, s.Stone, mid - w - 0.3f, mid + w + 0.3f, y0 + tall + 0.45f, y0 + tall + 0.75f, 0.2f); e.Box(k, s.Stone, mid - w, mid + w, y0 + tall - 0.05f, y0 + tall + 0.05f, 0.02f, 0.24f); }
+                    e.Box(k, Sf("slabs", "#A39A8C"), mid - w - 0.3f, mid + w + 0.3f, y0, y0 + 0.13f, 0.34f, 0.25f);
+                    var lampAt = e.P(mid + w + 0.55f, y0 + 2.5f, 0.24f); b.Glow.Box(Shapes.Glow(Shapes.Hex("#FFDCA0")), lampAt, V(0.17f, 0.26f, 0.17f), e.Turn, Vector2.one * 0.5f, true, true);
+                }
+                else Skin(x0, x1, y0 - l.Deep, foot);
+            }
+            // A plinth of harder stone where the wall meets the street, broken by doors and shops.
+            foreach (var (what, x0, x1, _) in Street(l, side)) if (what == 'W' || what == 'P') e.Box(k, Sf("slabs", s.Foot), x0 - 0.02f, x1 + 0.02f, y0 - l.Deep, y0 + 0.42f, 0.07f, 0.02f, false);
+        }
+
+        // ---------- Close up ----------
+
+        static readonly string[] ViaNames = { "Via della Luna", "Via dei Mulini", "Vicolo Stretto", "Via Aurelia", "Via dell'Orso", "Via dei Fiori", "Via del Corso Vecchio", "Vicolo del Gallo", "Via San Tomaso", "Via delle Botteghe" };
+        static readonly string[] GataNames = { "Storgatan", "Köpmangränd", "Drottningvägen", "Skeppargatan", "Björkgatan", "Kvarngatan", "Smedjegränd", "Prästgatan", "Lindvägen", "Hamngatan" };
+
+        static void FrontParts(EuroBlock b, EuroFace f, EuroLot l)
+        {
+            var k = f.K; var s = EuroLookOf(l.L.Name); int side = f.Side; var e = EuroSide(l, side); float y0 = l.Y, foot = y0 + EuroFoot; int h = l.Seed + side * 31; bool north = s.Shops == 7;
+            var iron = Pt(s.Iron, 0.45f); var earth = Pt("#B4623F", 0.15f);
+            EuroBays(l, side, e.Wide, out int n, out float pier, out int c0, out int f0);
+            float sill = s.Win.y, head = s.Win.z, m0 = s.Win.x, sw = s.Shut.x, ring = s.Shut.w; int rows = Mathf.Min(l.Floors - 1, 6);
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < n; c++)
+                {
+                    float x = pier + c * s.Cell.x, a = x + m0, z = x + s.Cell.x - m0, y = foot + r * s.Cell.y, mid = (a + z) / 2; int dice = Mathf.Abs(h * 13 + r * 7 + c * 5 + r * c * 3) % 100;
+                    float cx = c0 + c, cy = f0 + r; bool shut = sw > 0.01f && (cx * 7 + cy * 13 + l.Id * 5) % 17 < s.Shut.y;
+                    bool balcony = r > 0 || s.Noble ? dice < s.Balconies * 100 || (s.Noble && r == 0 && c == n / 2) : dice < s.Balconies * 50;
+                    e.Box(k, s.Stone, a - ring - 0.06f, z + ring + 0.06f, y + sill - 0.14f, y + sill, 0.13f, 0.01f);
+                    if (s.Shut.z < 0.5f && r < 5) e.Box(k, s.Stone, a - ring - 0.04f, z + ring + 0.04f, y + head + ring, y + head + ring + 0.1f, 0.15f, 0.01f);
+                    if (s.Noble && r == 0) Pediment(k, s.Stone, e, a - ring - 0.1f, z + ring + 0.1f, y + head + ring + 0.1f, c % 2 == 0);
+                    if (sw > 0.01f && r < 5)
+                    {
+                        // Real slats would be thousands of faces: the slab shows the piece of painted wall behind it.
+                        float top = s.Shut.z > 0.5f ? head - (z - a) * 0.45f : head;
+                        void Leaf(float p, float q)
+                        {
+                            EuroWall(k, l, e, p, q, y + sill, y + top, 0, cx * s.Cell.x + (p - x), cy * s.Cell.y + sill, 0.055f);
+                            var m = s.Shutter(l.Id); Vector3 A(float xx, float yy, float o) => e.P(xx, y + yy, o);
+                            k.Quad(m, A(p, sill, 0), A(p, top, 0), A(p, top, 0.055f), A(p, sill, 0.055f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, A(q, sill, 0.055f), A(q, top, 0.055f), A(q, top, 0), A(q, sill, 0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                            k.Quad(m, A(p, top, 0.055f), A(p, top, 0), A(q, top, 0), A(q, top, 0.055f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                        }
+                        if (shut) { Leaf(a, mid - 0.008f); Leaf(mid + 0.008f, z); }
+                        else { Leaf(a - ring - sw, a - ring); Leaf(z + ring, z + ring + sw); }
+                    }
+                    if (balcony) { Balcony(k, s, iron, e, a - ring - 0.35f, z + ring + 0.35f, y + 0.1f, dice); continue; }
+                    dice = (dice * 37 + 11) % 100;
+                    if (dice < s.Flowers * 100) FlowerBox(k, e, a, z, y + sill, dice, north ? "#4A3A2C" : "#B4623F");
+                    else if (dice < s.Flowers * 100 + s.Wash * 100 && r > 0) Washing(k, e, a - 0.35f, z + 0.35f, y + sill - 0.3f, dice);
+                    else if (dice > 95 && !north) { k.Box(Pt("#D2D3CE", 0.35f), e.P(mid, y + sill - 0.5f, 0.2f), V(0.8f, 0.55f, 0.32f), e.Turn, Vector2.one * 0.5f, true, true); k.Cyl(Pt("#5E6468", 0.4f), e.P(mid - 0.12f, y + sill - 0.5f, 0.362f), 0.01f, 0.01f, 4); k.Ring(Pt("#70767A", 0.4f), e.P(mid - 0.14f, y + sill - 0.66f, 0.2f), 0.21f, 0.3f, 10); }
+                    // Iron anchors holding the old beams, between the floors.
+                    if (s.Tops[0] == EuroTop.GableOut && c < n && r % 2 == 0 && c % 2 == 0) { float ax = x, ay = y - 0.05f; k.Tube(iron, e.P(ax - 0.14f, ay - 0.28f, 0.04f), e.P(ax + 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); k.Tube(iron, e.P(ax + 0.14f, ay - 0.28f, 0.04f), e.P(ax - 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); }
+                }
+            // Brackets under the cornice.
+            float yTop = y0 + l.Tall; if (l.Top != EuroTop.GableOut) { int many = Mathf.RoundToInt(e.Wide / (north ? 0.6f : 0.75f)); for (int i = 0; i <= many; i++) { float x = Mathf.Lerp(0.12f, e.Wide - 0.12f, i / (float)many); e.Box(k, s.Stone, x - 0.07f, x + 0.07f, yTop - 0.32f, yTop - 0.1f, 0.34f, 0); } }
+            // Rain pipes at the ends, green or copper, with their collars.
+            foreach (float x in e.Wide > 14 ? new[] { 0.16f, e.Wide - 0.16f } : new[] { 0.16f })
+            {
+                if (l.Floors < 2) continue; var pipe = Pt(north ? "#7FA596" : "#8A7A5E", 0.45f); k.Tube(pipe, e.P(x, y0 + (north ? 0.25f : 2.1f), 0.12f), e.P(x, yTop - 0.35f, 0.12f), 0.055f, 6, false); if (!north) k.Tube(Pt("#3A3D40", 0.5f), e.P(x, y0 + 0.05f, 0.12f), e.P(x, y0 + 2.1f, 0.12f), 0.065f, 6, false);
+                for (float y = y0 + 2; y < yTop; y += 2.6f) k.Box(iron, e.P(x, y, 0.09f), V(0.16f, 0.05f, 0.16f), e.Turn, Vector2.one * 0.5f, true, true); k.Tube(pipe, e.P(x, y0 + 0.28f, 0.12f), e.P(x, y0 + 0.1f, 0.3f), 0.055f, 6, false);
+            }
+            foreach (var (what, x0, x1, unit) in Street(l, side))
+            {
+                float mid = (x0 + x1) / 2;
+                if (what == 'G' || what == 'H') Gate(k, f, l, s, e, mid, y0, what == 'H', h, north);
+                else if (what == 'W')
+                {
+                    // Bars over the street-floor windows, bowed out at the foot.
+                    float a = mid - s.Cell.x / 2 + s.Win.x, z = mid + s.Cell.x / 2 - s.Win.x, lo = y0 + 0.35f + sill, hi = y0 + 0.35f + head; e.Box(k, s.Stone, a - ring - 0.08f, z + ring + 0.08f, lo - 0.16f, lo, 0.17f, 0.01f);
+                    if (!north && h % 4 != 0) { for (float x = a + 0.05f; x < z; x += 0.16f) k.Tube(iron, e.P(x, lo, 0.1f), e.P(x, hi - 0.05f, 0.1f), 0.012f, 4, false); foreach (float t in new[] { 0.12f, 0.5f, 0.88f }) k.Box(iron, e.P(mid, Mathf.Lerp(lo, hi, t), 0.1f), V(z - a + 0.1f, 0.03f, 0.02f), e.Turn, Vector2.one * 0.5f, true, true); }
+                    else if ((h + (int)x0) % 3 == 0) FlowerBox(k, e, a, z, lo, h + (int)x0, north ? "#4A3A2C" : "#B4623F");
+                }
+                else
+                {
+                    if (what != 'S' && what != 'N') continue;
+                    var shop = ShopOf(unit); float door = UnitDoor(unit);
+                    if (shop.Kind == "diner" || shop.Kind == "bakery")
+                    {
+                        // Two tables on the sidewalk, clear of the door.
+                        foreach (float t in new[] { -3.4f, -1.4f, 1.4f, 3.4f })
+                        {
+                            if (Mathf.Abs(t - door) < 1.7f) continue; var at = e.P(mid + t, y0 + 0.05f, 0.95f); float yaw = Mathf.Atan2(e.Out.x, e.Out.z) * Mathf.Rad2Deg; var p = new Pen(k, at.x, at.z, yaw, at.y);
+                            RoundTable(p, north ? "#C9B08A" : "#8A5A3A", 0.33f); foreach (int q in new[] { -1, 1 }) { var cAt = at + e.Right * (q * 0.62f); Chair(new Pen(k, cAt.x, cAt.z, yaw + (q > 0 ? 90 : -90) * -1, at.y), north ? "#D9C6A0" : "#6E4A2E", iron); }
+                            Cup(p, 0.1f, 0.76f, 0.08f); k.Cyl(Pt("#F2EDE2"), p.P(-0.1f, 0.755f, -0.05f), 0.08f, 0.012f, 10);
+                        }
+                    }
+                    else if (shop.Kind == "flowers" || h % 2 == 0) foreach (int q in new[] { -1, 1 }) LemonPot(k, e.P(mid + door + q * 1.55f, y0 + 0.05f, 0.42f), !north && shop.Kind != "flowers");
+                }
+            }
+            // The street's name on the corner, and what leans on walls.
+            if (h % 3 == 0 || l.Streets != (1 << side))
+            {
+                var at = e.P(e.Wide > 4 ? 0.9f : e.Wide / 2, foot - 0.62f, 0.05f); e.Box(k, north ? Pt("#1E3F6E", 0.5f) : Sf("marble", "#EDE8DC"), 0.25f, 1.65f, foot - 0.86f, foot - 0.38f, 0.045f);
+                var t = new GameObject("Street name").transform; t.SetParent(f.Near.transform, false); t.localPosition = e.P(0.95f, foot - 0.62f, 0.052f); t.localRotation = e.Turn;
+                Letters(t, Vector3.zero, north ? GataNames[(b.Lots[0].Seed + side * 3) % 10] : ViaNames[(b.Lots[0].Seed + side * 3) % 10].ToUpperInvariant(), Shapes.Hex(north ? "#F4F1EA" : "#2E2A26"), 1.3f, 0.3f);
+            }
+        }
+
+        static void Pediment(Kit k, Material m, Side e, float a, float z, float y, bool pointed)
+        {
+            float mid = (a + z) / 2, half = (z - a) / 2, rise = half * 0.42f; const float o = 0.2f;
+            if (pointed) { k.Tri(m, e.P(a, y, o - 0.06f), e.P(mid, y + rise, o - 0.06f), e.P(z, y, o - 0.06f), Vector2.zero, Vector2.up / 4, Vector2.right / 2); foreach (int q in new[] { -1, 1 }) { Vector3 p = e.P(mid + q * half, y + 0.03f, o / 2), t = e.P(mid, y + rise + 0.03f, o / 2); var d = t - p; k.Box(m, (p + t) / 2, V(o, 0.1f, d.magnitude + 0.04f), Quaternion.LookRotation(d), Vector2.one * 0.5f, true, true); } return; }
+            const int cut = 5; for (int i = 0; i < cut; i++)
+            {
+                float t0 = i / (float)cut, t1 = (i + 1) / (float)cut; float Y(float t) => y + rise * 0.8f * Mathf.Sin(Mathf.PI * (0.12f + 0.76f * t)); Vector3 p = e.P(Mathf.Lerp(a, z, t0), Y(t0), o / 2), q = e.P(Mathf.Lerp(a, z, t1), Y(t1), o / 2); var d = q - p;
+                k.Box(m, (p + q) / 2, V(o, 0.1f, d.magnitude + 0.03f), Quaternion.LookRotation(d), Vector2.one * 0.5f, true, true); k.Quad(m, e.P(Mathf.Lerp(a, z, t0), y, o - 0.08f), e.P(Mathf.Lerp(a, z, t0), Y(t0), o - 0.08f), e.P(Mathf.Lerp(a, z, t1), Y(t1), o - 0.08f), e.P(Mathf.Lerp(a, z, t1), y, o - 0.08f), Vector2.zero, Vector2.up / 4, Vector2.one / 4, Vector2.right / 4);
+            }
+        }
+
+        static void Balcony(Kit k, EuroLook s, Material iron, Side e, float a, float z, float y, int dice)
+        {
+            const float deep = 0.95f, rail = 1.0f; float mid = (a + z) / 2;
+            k.Box(s.Stone, e.P(mid, y - 0.07f, deep / 2), V(z - a, 0.14f, deep), e.Turn, Vector2.one * 0.5f, true, true); k.Box(s.Stone, e.P(mid, y - 0.17f, deep / 2 - 0.05f), V(z - a - 0.14f, 0.08f, deep - 0.1f), e.Turn, Vector2.one * 0.5f, false, true);
+            foreach (float x in new[] { a + 0.25f, z - 0.25f }) { k.Box(s.Stone, e.P(x, y - 0.32f, 0.27f), V(0.16f, 0.24f, 0.54f), e.Turn, Vector2.one * 0.5f, false, true); k.Box(s.Stone, e.P(x, y - 0.5f, 0.13f), V(0.14f, 0.2f, 0.26f), e.Turn, Vector2.one * 0.5f, false, true); }
+            void Bar(float x, float o) => k.Tube(iron, e.P(x, y, o), e.P(x, y + rail, o), 0.011f, 3, false);
+            for (float x = a + 0.05f; x < z; x += 0.13f) Bar(x, deep - 0.05f); foreach (float x in new[] { a + 0.05f, z - 0.05f }) for (float o = 0.1f; o < deep - 0.1f; o += 0.14f) Bar(x, o);
+            foreach (float t in new[] { 0.06f, rail }) { k.Box(iron, e.P(mid, y + t, deep - 0.05f), V(z - a - 0.06f, 0.035f, 0.04f), e.Turn, Vector2.one * 0.5f, true, true); foreach (float x in new[] { a + 0.05f, z - 0.05f }) k.Box(iron, e.P(x, y + t, deep / 2), V(0.04f, 0.035f, deep - 0.06f), e.Turn, Vector2.one * 0.5f, true, true); }
+            if (dice % 3 != 0) { int many = Mathf.RoundToInt((z - a) / 0.34f); for (int i = 0; i < many; i++) Blooms(k, e.P(a + 0.2f + i * (z - a - 0.4f) / Mathf.Max(1, many - 1), y + 0.72f, deep + 0.03f), dice + i); k.Box(Pt("#B4623F", 0.15f), e.P(mid, y + 0.66f, deep + 0.03f), V(z - a - 0.2f, 0.16f, 0.18f), e.Turn, Vector2.one * 0.5f, true, true); }
+            if (dice % 2 == 0) LemonPot(k, e.P(a + 0.35f, y, 0.4f), s.Shops == 6);
+        }
+
+        static readonly string[] EuroPetals = { "#D9364F", "#E8607A", "#F2C14E", "#F1ECE4", "#B05CC0", "#E2543C" };
+        static void Blooms(Kit k, Vector3 at, int i)
+        {
+            k.Dome(Pt("#477534", 0.1f), at, 0.17f, 0.17f, 6, 2); var p = Pt(EuroPetals[Mathf.Abs(i / 2 + i % 3) % 6], 0.15f);
+            for (int j = 0; j < 3; j++) { float a = (i + j) * 2.1f; k.Dome(p, at + V(Mathf.Cos(a) * 0.1f, 0.09f + j * 0.025f, Mathf.Sin(a) * 0.1f), 0.05f, 0.055f, 5, 1); }
+            k.Tri(Pt("#588A40", 0.1f), at + V(-0.07f, 0.02f, 0), at + V(0.07f, 0.02f, 0), at + V(0.02f, -0.3f, 0.02f), Vector2.zero, Vector2.up, Vector2.right); k.Tri(Pt("#588A40", 0.1f), at + V(0.07f, 0.02f, 0), at + V(-0.07f, 0.02f, 0), at + V(0.02f, -0.3f, 0.02f), Vector2.zero, Vector2.up, Vector2.right);
+        }
+
+        static void FlowerBox(Kit k, Side e, float a, float z, float y, int dice, string hex)
+        {
+            k.Box(Pt(hex, 0.2f), e.P((a + z) / 2, y + 0.1f, 0.2f), V(z - a, 0.2f, 0.2f), e.Turn, Vector2.one * 0.5f, true, true); int n = Mathf.Max(2, Mathf.RoundToInt((z - a) / 0.26f));
+            for (int i = 0; i < n; i++) Blooms(k, e.P(a + (i + 0.5f) * (z - a) / n, y + 0.18f, 0.22f), dice + i * (dice % 2));
+        }
+
+        static void Washing(Kit k, Side e, float a, float z, float y, int dice)
+        {
+            var arm = Pt("#8E9296", 0.6f); foreach (float x in new[] { a, z }) k.Tube(arm, e.P(x, y, 0), e.P(x, y, 0.55f), 0.014f, 4, false); foreach (float o in new[] { 0.3f, 0.5f }) k.Tube(arm, e.P(a, y, o), e.P(z, y, o), 0.006f, 3, false);
+            string[] cloth = { "#F1EDE4", "#C94A3C", "#4A78A8", "#E3C25A", "#F1EDE4", "#6E9A74", "#D98AA0" }; float at = a + 0.08f; int i = 0;
+            while (at < z - 0.25f) { float w = 0.24f + (dice + i * 5) % 4 * 0.09f, d = 0.35f + (dice + i * 3) % 5 * 0.1f; w = Mathf.Min(w, z - at - 0.03f); var m = Sf("weave", cloth[(dice + i * 2) % 7]); float o = i % 2 == 0 ? 0.5f : 0.3f; k.Box(m, e.P(at + w / 2, y - d / 2, o), V(w, d, 0.012f), e.Turn * Quaternion.Euler(i % 3 * 3 - 3, 0, 0), Vector2.one * 0.5f, false); at += w + 0.05f; i++; }
+        }
+
+        /// Panels, ring handles, bells, a lantern on its arm, two pots.
+        static void Gate(Kit k, EuroFace f, EuroLot l, EuroLook s, Side e, float mid, float y0, bool own, int h, bool north)
+        {
+            const float w = 0.86f, tall = 2.75f, o = -0.24f; var brass = Surf.Get("brushed", "#B8925A") ?? Pt("#B8925A", 0.7f); var iron = Pt("#1F2123", 0.45f);
+            string[] doors = { "#5A3A24", "#2F4A3A", "#3A2A20", "#6B2F28", "#2B3F54" }; string hex = own ? l.SignBoard == "#F6F2EA" ? "#2E5E7E" : l.SignBoard : doors[l.Seed / 13 % 5]; var leaf = Pt(hex, 0.45f); var deep = Pt(hex, 0.2f);
+            void B(Material m, float x0, float x1, float a, float z, float to) => k.Box(m, e.P((x0 + x1) / 2, y0 + (a + z) / 2, o + to / 2), V(x1 - x0, z - a, to), e.Turn, Vector2.one * 0.5f, true, true);
+            foreach (int q in new[] { -1, 1 })
+            {
+                float c = mid + q * w / 2; foreach (var (a, z) in new[] { (0.22f, 0.8f), (0.95f, 1.85f), (2.0f, 2.55f) }) { B(leaf, c - 0.33f, c + 0.33f, a, z, 0.03f); B(deep, c - 0.25f, c + 0.25f, a + 0.08f, z - 0.08f, 0.045f); }
+                k.Dome(brass, e.P(mid + q * 0.13f, y0 + 1.12f, o + 0.03f), 0.045f, 0.05f, 7, 2); k.Tube(brass, e.P(mid + q * 0.13f - 0.05f, y0 + 1.42f, o + 0.05f), e.P(mid + q * 0.13f + 0.05f, y0 + 1.42f, o + 0.05f), 0.055f, 9);
+            }
+            B(leaf, mid - 0.035f, mid + 0.035f, 0.05f, tall, 0.05f); if (l.Seed % 3 != 0) for (int j = 1; j < 5; j++) { float a = Mathf.PI * j / 5; k.Tube(iron, e.P(mid, y0 + tall, -0.19f), e.P(mid - Mathf.Cos(a) * w, y0 + tall + Mathf.Sin(a) * w, -0.19f), 0.014f, 4, false); }
+            // Bells, the lantern, the number.
+            e.Box(k, brass, mid - w - 0.62f, mid - w - 0.42f, y0 + 1.15f, y0 + 1.6f, 0.02f); for (int j = 0; j < 4; j++) k.Dome(iron, e.P(mid - w - 0.56f, y0 + 1.24f + j * 0.09f, 0.02f), 0.012f, 0.012f, 5, 1);
+            var lamp = e.P(mid + w + 0.55f, y0 + 2.5f, 0.24f); k.Tube(iron, e.P(mid + w + 0.55f, y0 + 2.85f, 0), lamp + V(0, 0.32f, 0), 0.02f, 5, false); k.Cyl(iron, lamp + V(0, 0.15f, 0), 0.15f, 0.13f, 6, true, 0.5f, 0.03f); k.Box(Pt("#EADDBE", 0.7f), lamp, V(0.15f, 0.25f, 0.15f), e.Turn, Vector2.one * 0.5f, false); k.Cyl(iron, lamp - V(0, 0.17f, 0), 0.08f, 0.04f, 6, true, 0.5f, 0.11f);
+            foreach (int a in new[] { -1, 1 }) foreach (int c in new[] { -1, 1 }) k.Box(iron, lamp + e.Turn * V(a * 0.085f, 0, c * 0.085f), V(0.016f, 0.28f, 0.016f), e.Turn, Vector2.one * 0.5f, false);
+            e.Box(k, Pt(north ? "#1E3F6E" : "#F2EDE0", 0.5f), mid + w + 0.36f, mid + w + 0.62f, y0 + 1.75f, y0 + 2.01f, 0.02f);
+            if (h % 2 == 0 || own) foreach (int q in new[] { -1, 1 }) LemonPot(k, e.P(mid + q * (w + 0.62f), y0 + 0.05f, 0.4f), !north);
+            if (!own || l.Sign == null) return;
+            e.Box(k, Pt(l.SignBoard, 0.4f), mid - 1.5f, mid + 1.5f, y0 + 3.68f, y0 + 4.18f, 0.12f); e.Box(k, brass, mid - 1.54f, mid + 1.54f, y0 + 3.64f, y0 + 4.22f, 0.09f);
+            var t = new GameObject("House name").transform; t.SetParent(f.Near.transform, false); t.localPosition = e.P(mid, y0 + 3.93f, 0.13f); t.localRotation = e.Turn; Letters(t, Vector3.zero, l.Sign, Shapes.Hex(l.SignInk), 2.8f, 0.4f);
+        }
+    }
+}
