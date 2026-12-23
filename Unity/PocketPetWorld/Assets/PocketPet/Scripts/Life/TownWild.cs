@@ -116,7 +116,7 @@ namespace PocketPet
             foreach (var kv in piles)
             {
                 var mesh = new Mesh { name = "Street paint", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                mesh.CombineMeshes(kv.Value.ToArray(), true, true); mesh.UploadMeshData(true);
+                mesh.CombineMeshes(kv.Value.ToArray(), true, true); MeshPack.Finish(mesh);
                 var go = new GameObject("Paint"); go.transform.SetParent(holder, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = kv.Key.Item1; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
