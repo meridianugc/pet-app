@@ -500,7 +500,7 @@ namespace PocketPet
             var k = K(-250, 450);
             k.Ground(slabs, L.R(-297, 403, -203, 497), 0.012f, 0.5f);
             // The palazzo the fountain is carved into.
-            foreach (var (x0, x1) in new[] { (-297f, -265f), (-235f, -203f) }) Town.EuroAlone(L, Rect.MinMaxRect(x0, 455, x1, 497), 0, "noble", 5, 41, 1 | (x0 < -270 ? 4 : 8) | 2, 9, 5);
+            foreach (var (x0, x1) in new[] { (-297f, -265f), (-235f, -203f) }) Town.EuroAlone(L, Rect.MinMaxRect(x0, 455, x1, 497), 0, "noble", 5, 41, 1 | (x0 < -270 ? 4 : 8) | 2, 9, 5, null, 0.6f, false);
             Town.EuroAlone(L, Rect.MinMaxRect(-265, 456.5f, -235, 497), 0, "noble", 6, 41, 2, 9, 5);
             // The center: a triumphal-arch front with columns, the god in his shell, rocks and pools.
             Vector3 A(float x, float y, float o) => P(-250 + x, y, 455 - o);

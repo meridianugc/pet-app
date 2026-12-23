@@ -81,7 +81,7 @@ namespace PocketPet
         /// One building of a block. R is measured from the middle of its block.
         class EuroLot
         {
-            public Rect R; public float Y, Deep; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof;
+            public Rect R; public float Y, Deep; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof; public bool Closed;     // Closed: no shops in it
             public string Sign, SignInk, SignBoard; public int SignSide = -1; public float SignAt; public bool Home;     // somebody's own front door
             public readonly float[] Next = new float[4];                                         // how high the neighbor stands on each side
             public float Tall => EuroFoot + (Floors - 1) * L.Floor;
@@ -152,16 +152,16 @@ namespace PocketPet
             => EuroAdd(euroOpen, euroLand, r, euroOpen.At.y, look, floors, seed, 0, paint, top, roof);
 
         /// A building on its own, windows and doors all round (streets: the sides with a front, 1 S 2 N 4 W 8 E).
-        public static void EuroAlone(Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets = 15, int paint = -1, int top = -1, string roof = null, float deep = 0.6f)
-            => EuroAdd(Loose(l, l.W(r.center.x, 0, r.center.y)), l, r, y, look, floors, seed, streets, paint, top, roof, deep);
+        public static void EuroAlone(Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets = 15, int paint = -1, int top = -1, string roof = null, float deep = 0.6f, bool shops = true)
+            => EuroAdd(Loose(l, l.W(r.center.x, 0, r.center.y)), l, r, y, look, floors, seed, streets, paint, top, roof, deep, shops);
 
-        static void EuroAdd(EuroBlock b, Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets, int paint, int top, string roof, float deep = 0.6f)
+        static void EuroAdd(EuroBlock b, Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets, int paint, int top, string roof, float deep = 0.6f, bool shops = true)
         {
             var world = l.R(r.xMin, r.yMin, r.xMax, r.yMax);
             var s = euroLooks[look]; int h = Mathf.Abs(seed * 7919 + 13);
             var lot = new EuroLot
             {
-                R = new Rect(world.x - b.At.x, world.y - b.At.z, r.width, r.height), Y = y - b.At.y, L = s, Floors = Mathf.Max(1, floors), Seed = h, Deep = deep,
+                R = new Rect(world.x - b.At.x, world.y - b.At.z, r.width, r.height), Y = y - b.At.y, L = s, Floors = Mathf.Max(1, floors), Seed = h, Deep = deep, Closed = !shops,
                 Id = paint >= 0 ? paint : h % 32, Streets = streets, Top = top >= 0 ? (EuroTop)top : s.Tops[h / 7 % s.Tops.Length],
             };
             if (roof != null) lot.Roof = EuroRoofing(roof.Split('|')[0], roof.Split('|')[1]);
@@ -217,9 +217,16 @@ namespace PocketPet
         public static bool EuroDoor(Rect r, int side, float along, string sign, string ink, string board, bool home, out float at)
         {
             at = along;
-            if (!euroByWall.TryGetValue(r, out var hit)) return false;
             // Abroad counts its sides west, east, south, north.
-            int i = side == 0 ? 2 : side == 1 ? 3 : side == 2 ? 0 : 1; var l = hit.l;
+            int i = side == 0 ? 2 : side == 1 ? 3 : side == 2 ? 0 : 1;
+            if (euroCots.TryGetValue(r, out var cot))
+            {
+                if (cot.Front != i || cot.Sign != null) return false;
+                cot.Sign = sign; cot.Ink = ink; cot.Board = board; at = cot.Along;
+                return true;
+            }
+            if (!euroByWall.TryGetValue(r, out var hit)) return false;
+            var l = hit.l;
             if (!l.On(i) || l.Sign != null) return false;
             float lo = i < 2 ? r.xMin : r.yMin, wide = i < 2 ? r.width : r.height, half = home ? 1.7f : wide >= ShopWide + 0.2f ? ShopWide / 2 + 0.1f : 1.7f;
             at = Mathf.Clamp(along, lo + half, lo + wide - half);
@@ -235,7 +242,7 @@ namespace PocketPet
             foreach (var b in list) EuroDown(b);
             euroLands.Remove(l); euroOpen = null;
             var gone = new List<(Abroad.Land, Vector2Int)>(); foreach (var k in euroLoose.Keys) if (k.Item1 == l) gone.Add(k); foreach (var k in gone) euroLoose.Remove(k);
-            euroByWall.Clear(); euroSight.Clear();
+            euroByWall.Clear(); euroCots.Clear(); euroSight.Clear();
             // Its shops go with it.
             if (euroTown == null) return;
             var ids = new List<int>(); foreach (var id in euroTown.unitMade.Keys) if (id >= 600 && id < 800) ids.Add(id);
