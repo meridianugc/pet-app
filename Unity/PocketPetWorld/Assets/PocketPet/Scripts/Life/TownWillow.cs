@@ -17,33 +17,10 @@ namespace PocketPet
 
         void Willow()
         {
-            string[] types = { "building-type-d", "building-type-h", "building-type-k", "building-type-o", "building-type-b", "building-type-f" };
-            int k = 0;
             Gateway();
-
-            // Hillcrest Road: five houses on each side.
-            foreach (var x in new[] { 52f, 64f, 76f, 88f, 100f })
-            {
-                Building(new[] { types[k++ % types.Length], "building-type-a" }, V(x, 0, -149.5f), Vector3.back, V(8, 9, 8), "House");
-                Look.Ground(root, new Rect(x - 0.6f, -154.9f, 1.2f, 1.2f), 0.016f, Look.Concrete(0.5f), "Walk");
-                Hedge(V(x + 5.2f, 0, -150f), 0, 6f);
-                if (k % 2 == 0) Tree(V(x - 4.7f, 0, -154.2f), 2.6f, 5.4f);
-                Building(new[] { types[k++ % types.Length], "building-type-a" }, V(x, 0, -170.5f), Vector3.forward, V(8, 9, 8), "House");
-                Look.Ground(root, new Rect(x - 0.6f, -166.5f, 1.2f, 1.4f), 0.016f, Look.Concrete(0.5f), "Walk");
-                if (k % 3 != 0) Tree(V(x + 4.7f, 0, -165.9f), 2.4f, 5f);
-            }
-            // Willow Circle, north side, with Willow Green in the middle.
-            foreach (var x in new[] { 52f, 62f, 96f })
-            {
-                Building(new[] { types[k++ % types.Length], "building-type-a" }, V(x, 0, -196f), Vector3.back, V(8, 9, 8), "House");
-                Look.Ground(root, new Rect(x - 0.6f, -200.9f, 1.2f, 1.0f), 0.016f, Look.Concrete(0.5f), "Walk");
-                Tree(V(x + 4.6f, 0, -200.2f), 2.4f, 5f);
-            }
+            WillowHouses();     // TownHoods.cs
             WillowGreen();
-            // Willow Circle, south side: two big houses and the villa between them.
-            Building(new[] { "building-type-o", "building-type-k" }, V(52, 0, -219f), Vector3.forward, V(11, 11, 11), "Big house");
-            Building(new[] { "building-type-k", "building-type-o" }, V(98, 0, -219f), Vector3.forward, V(11, 11, 11), "Big house");
-            foreach (var x in new[] { 45.6f, 58.4f, 91.6f, 104.4f }) Tree(V(x, 0, -212.6f), 2.6f, 5.6f);
+            foreach (var x in new[] { 45.2f, 58.9f, 91.1f, 104.8f }) Tree(V(x, 0, -212.6f), 2.6f, 5.6f);
             Villa();
 
             // Pine woods on the open land west of Oak Street and east of Auto Row.
@@ -79,32 +56,46 @@ namespace PocketPet
 
         void Hedge(Vector3 at, float yaw, float length)
         {
-            var g = new GameObject("Hedge").transform;
-            g.SetParent(root, false);
-            g.position = at;
-            g.rotation = Quaternion.Euler(0, yaw, 0);
-            Shapes.RoundedBox(g, V(0, 0.5f, 0), V(0.9f, 1.0f, length), Shapes.Mat(Shapes.Hex("#3F7A3E"), 0.15f), "Hedge", false, 0.3f);
+            // Clipped, but never quite flat: a block of leaves with tufts along it.
+            var kit = new Kit(); var leaf = Surf.Get("grass", "#3E6B35", 2); var turn = Quaternion.Euler(0, yaw, 0);
+            kit.Box(leaf, at + Vector3.up * 0.5f, V(0.8f, 1.0f, length), turn, Vector2.one * 0.9f);
+            for (float s = -length / 2 + 0.2f; s < length / 2; s += 0.34f)
+                foreach (var (x, y) in new[] { (-0.2f, 0.86f), (0.2f, 0.88f), (-0.34f, 0.5f), (0.34f, 0.46f) })
+                {
+                    float r = 0.24f + Mathf.Abs(Mathf.Sin(s * 7.3f + x * 11 + at.x)) * 0.09f;
+                    kit.Dome(leaf, at + turn * V(x, y, s + x * 0.4f), r, r * 0.8f, 7, 2);
+                }
+            kit.Build(root, "Hedge", true, true);
         }
 
         /// Stone pillars and a beam over Oak Street where it leaves downtown.
         void Gateway()
         {
-            var stone = Shapes.Mat(Shapes.Hex("#B8AE9C"), 0.2f);
-            var cap = Shapes.Mat(Shapes.Hex("#6E665A"), 0.3f);
+            var kit = new Kit { Chart = true }; var stone = Surf.Get("ashlar", "#B8A98E"); var cap = Surf.Get("concrete", "#CFC6B4"); var iron = Pt("#23262A", 0.5f);
+            void Block(Material m, float x, float y, float sx, float sy, float sz) => kit.Box(m, V(x, y, -121f), V(sx, sy, sz), Quaternion.identity, Vector2.one * 0.5f, true, true);
             foreach (var x in new[] { 33f, 47f })
             {
-                Shapes.RoundedBox(root, V(x, 3.0f, -121f), V(1.3f, 6.0f, 1.3f), stone, "Gate pillar", false, 0.08f);
-                Shapes.RoundedBox(root, V(x, 6.15f, -121f), V(1.6f, 0.3f, 1.6f), cap, "Pillar cap", false, 0.06f);
-                var lamp = Shapes.Ball(root, V(x, 6.55f, -121f), 0.45f, Shapes.Glow(Shapes.Hex("#FFE3A8")), "Gate lamp");
+                Block(stone, x, 0.45f, 1.7f, 0.9f, 1.7f); Block(cap, x, 0.95f, 1.8f, 0.1f, 1.8f); Block(stone, x, 3.4f, 1.3f, 4.9f, 1.3f);
+                Block(cap, x, 5.9f, 1.6f, 0.14f, 1.6f); Block(cap, x, 6.05f, 1.85f, 0.16f, 1.85f);
+                Block(iron, x, 6.2f, 0.4f, 0.12f, 0.4f); foreach (var dx in new[] { -0.17f, 0.17f }) foreach (var dz in new[] { -0.17f, 0.17f }) kit.Box(iron, V(x + dx, 6.55f, -121 + dz), V(0.03f, 0.6f, 0.03f), Quaternion.identity, Vector2.one, true, true);
+                kit.Cyl(iron, V(x, 6.85f, -121), 0.34f, 0.24f, 4, true, 0.5f, 0.05f);
+                var lamp = Shapes.Ball(root, V(x, 6.52f, -121f), 0.3f, Shapes.Glow(Shapes.Hex("#FFE3A8")), "Gate lamp");
                 LampGlows.Add(lamp.GetComponent<Renderer>());
-                Solids.Add(new Rect(x - 0.7f, -121.7f, 1.4f, 1.4f));
+                Solids.Add(new Rect(x - 0.85f, -121.85f, 1.7f, 1.7f));
+                // The wall that runs off to the side, with a coping and ivy at its foot.
+                float wx = x < 40 ? x - 2.95f : x + 2.95f; Block(stone, wx, 0.5f, 4.2f, 1.0f, 0.5f); Block(cap, wx, 1.05f, 4.3f, 0.1f, 0.66f);
+                for (int i = 0; i < 4; i++) Catalog.Spawn(root, new[] { i % 2 == 0 ? "Bush_Common_Flowers" : "Fern_1", "Bush_Common" }, V(wx - 1.6f + i * 1.05f, 0, -120.35f), i * 70, V(1.0f, 0.75f, 0.9f), true, "Flowers");
             }
-            Shapes.RoundedBox(root, V(40, 5.6f, -121f), V(14.6f, 0.5f, 0.7f), cap, "Gate beam", false, 0.06f);
+            // Iron arch between the pillars with scrolls under it.
+            for (int i = 0; i < 24; i++)
+            {
+                float t = i / 24f, u = (i + 1) / 24f; Vector3 At(float s, float rise) => V(Mathf.Lerp(33.6f, 46.4f, s), 5.45f + rise * Mathf.Sin(s * Mathf.PI), -121f);
+                kit.Tube(iron, At(t, 1.1f), At(u, 1.1f), 0.06f, 7, true); kit.Tube(iron, At(t, 0.55f), At(u, 0.55f), 0.04f, 6, true); if (i > 0) kit.Tube(iron, At(t, 0.55f), At(i % 2 == 0 ? u : t - 1 / 24f, 1.1f), 0.022f, 5, true);
+            }
+            Block(iron, 40, 5.45f, 13.4f, 0.09f, 0.09f); foreach (var x in new[] { 37.2f, 42.8f }) kit.Box(iron, V(x, 5.4f, -121), V(0.04f, 0.3f, 0.04f), Quaternion.identity, Vector2.one);
+            kit.Build(root, "Willow gate", true, true);
             Sign(V(40, 4.8f, -120.6f), 0, "Willow Heights", "#4F6B4A", 7.5f, 1.1f);
             Sign(V(40, 4.8f, -121.4f), 180, "Downtown", "#4F6B4A", 5.5f, 0.9f);
-            // Low stone walls running off each side.
-            Shapes.RoundedBox(root, V(30.5f, 0.45f, -121f), V(4.2f, 0.9f, 0.6f), stone, "Gate wall", false, 0.05f);
-            Shapes.RoundedBox(root, V(49.5f, 0.45f, -121f), V(4.2f, 0.9f, 0.6f), stone, "Gate wall", false, 0.05f);
             Solids.Add(new Rect(28.4f, -121.3f, 4.2f, 0.6f));
             Solids.Add(new Rect(47.4f, -121.3f, 4.2f, 0.6f));
         }
@@ -118,14 +109,21 @@ namespace PocketPet
             var c = new Vector2(78, -189);
             Ring(c, new Vector2(6.2f, 6.2f), 1.8f, 0.014f, Look.Concrete(0.5f), "Path");
             Look.Ground(root, new Rect(77.1f, -199.5f, 1.8f, 4.5f), 0.014f, Look.Concrete(0.5f), "Path");
-            var stone = Shapes.Mat(Shapes.Hex("#C8C0B2"), 0.3f);
-            var water = Surf.Water("#3FA0BC", 0.85f);
-            Shapes.Cylinder(root, V(c.x, 0.3f, c.y), V(5.4f, 0.3f, 5.4f), stone, "Fountain rim");
-            Shapes.Cylinder(root, V(c.x, 0.56f, c.y), V(4.9f, 0.04f, 4.9f), water, "Fountain water");
-            Shapes.Cylinder(root, V(c.x, 1.1f, c.y), V(0.5f, 1.1f, 0.5f), stone, "Column");
-            Shapes.Cylinder(root, V(c.x, 2.2f, c.y), V(2.0f, 0.12f, 2.0f), stone, "Bowl");
-            Shapes.Cylinder(root, V(c.x, 2.3f, c.y), V(1.8f, 0.03f, 1.8f), water, "Bowl water");
-            Shapes.Ball(root, V(c.x, 2.75f, c.y), 0.55f, Shapes.Mat(Shapes.Hex("#BFE6F7"), 0.9f), "Spout");
+            var kit = new Kit { Chart = true }; var stone = Surf.Get("concrete", "#CFC6B6"); var block = Surf.Get("ashlar", "#BDB19C"); var water = Surf.Water("#3FA0BC", 0.85f); var at = V(c.x, 0, c.y);
+            // Three tiers of stone, water standing in each and falling between them.
+            kit.Ring(block, at, 2.6f, 0.55f, 32); kit.Ring(block, at, 2.3f, 0.6f, 32, 0, 360, true); kit.Cyl(stone, at + Vector3.up * 0.55f, 2.7f, 0.1f, 32); kit.Cyl(water, at + Vector3.up * 0.6f, 2.28f, 0.07f, 32);
+            kit.Cyl(stone, at, 0.5f, 0.8f, 16, true, 0.5f, 0.3f); kit.Cyl(stone, at + Vector3.up * 0.8f, 0.24f, 0.75f, 16, true, 0.5f, 0.2f); kit.Cyl(stone, at + Vector3.up * 1.5f, 0.25f, 0.28f, 28, true, 0.5f, 1.15f); kit.Cyl(stone, at + Vector3.up * 1.78f, 1.2f, 0.07f, 28); kit.Cyl(water, at + Vector3.up * 1.8f, 1.06f, 0.06f, 28);
+            kit.Cyl(stone, at + Vector3.up * 1.8f, 0.15f, 0.65f, 14); kit.Cyl(stone, at + Vector3.up * 2.4f, 0.15f, 0.18f, 22, true, 0.5f, 0.6f); kit.Cyl(stone, at + Vector3.up * 2.58f, 0.64f, 0.05f, 22); kit.Cyl(water, at + Vector3.up * 2.6f, 0.54f, 0.04f, 22); kit.Cyl(stone, at + Vector3.up * 2.6f, 0.08f, 0.3f, 10); kit.Dome(stone, at + Vector3.up * 2.9f, 0.13f, 0.2f, 10, 4);
+            var spray = SeeThrough(new Color(0.86f, 0.95f, 0.98f, 0.45f));
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a));
+                foreach (var (r, top, drop, reach) in new[] { (1.2f, 1.82f, 1.15f, 0.35f), (0.64f, 2.62f, 0.8f, 0.22f) })
+                    for (int j = 0; j < 4; j++) { float t = j / 4f, u = (j + 1) / 4f; kit.Tube(spray, at + o * (r + reach * t) + Vector3.up * (top - drop * t * t), at + o * (r + reach * u) + Vector3.up * (top - drop * u * u), 0.022f, 5, false); }
+            }
+            // A low clipped ring of box round it, open at the paths.
+            for (int i = 0; i < 40; i++) { float a = i * Mathf.PI / 20; if (Mathf.Abs(Mathf.Sin(a)) > 0.93f || Mathf.Abs(Mathf.Cos(a)) > 0.93f) continue; kit.Dome(Surf.Get("grass", "#3E6B35", 2), at + V(Mathf.Cos(a) * 4.35f, 0, Mathf.Sin(a) * 4.35f), 0.42f, 0.55f, 8, 3); }
+            kit.Build(root, "Willow fountain", true, true);
             Solids.Add(new Rect(c.x - 2.7f, c.y - 2.7f, 5.4f, 5.4f));
             var wood = Look.Wood("#8C6646", 1);
             var iron = Shapes.Mat(Shapes.Hex("#2F333B"), 0.5f);
@@ -144,75 +142,18 @@ namespace PocketPet
             foreach (var (dx, dz) in new[] { (-6.5f, 9.6f), (6.5f, 9.6f) }) Tree(V(c.x + dx, 0, c.y + dz - 0.4f), 3f, 6.4f);
         }
 
-        /// A modern two-story villa: white plaster, dark flat roofs, glass all along the front,
-        /// cedar slats by the door, a garage, and an infinity pool on a deck out back.
+        /// What stands round the villa; the house itself is VillaHouse in TownHoods.cs.
         void Villa()
         {
             var g = new GameObject("Willow villa").transform;
             g.SetParent(root, false);
             VillaRoot = g;
-            var plaster = Shapes.Mat(Shapes.Hex("#F3F1EC"), 0.2f);
-            var roof = Shapes.Mat(Shapes.Hex("#2B2F36"), 0.4f);
-            var cedar = Look.Wood("#B07A4E", 1);
-            var frame = Shapes.Mat(Shapes.Hex("#24272D"), 0.6f);
-            var f = VillaFoot;
-            float cx = f.center.x, cz = f.center.y;
-            // Plinth and ground floor.
-            Shapes.RoundedBox(g, V(cx, 0.1f, cz), V(f.width + 0.6f, 0.2f, f.height + 0.6f), Shapes.Mat(Shapes.Hex("#9C968C"), 0.2f), "Plinth", false, 0.04f);
-            Shapes.Box(g, V(cx, 1.8f, cz), V(f.width, 3.4f, f.height), plaster, "Ground floor");
-            Shapes.RoundedBox(g, V(cx, 3.6f, cz), V(f.width + 1.0f, 0.24f, f.height + 1.0f), roof, "Ground roof", false, 0.05f);
-            // Upper floor set back, with its own overhanging roof.
-            Shapes.Box(g, V(cx + 1.2f, 5.2f, cz - 0.8f), V(10.5f, 3.0f, 7.4f), plaster, "Upper floor");
-            Shapes.RoundedBox(g, V(cx + 1.2f, 6.8f, cz - 0.6f), V(11.6f, 0.26f, 8.6f), roof, "Upper roof", false, 0.05f);
-            // Glass: a long band on the ground floor and a full-height wall upstairs.
-            float front = f.yMax + 0.02f;
-            var glass = new Material(Shapes.Glow(Shapes.Hex("#BFDDEE")));
-            var lowGlass = Shapes.Box(g, V(cx + 2.4f, 1.75f, front), V(8.2f, 2.6f, 0.06f), glass, "Glass");
-            var upGlass = Shapes.Box(g, V(cx + 1.6f, 5.2f, cz - 0.8f + 3.72f), V(8.4f, 2.4f, 0.06f), glass, "Upper glass");
-            VillaWindows.Add(lowGlass.GetComponent<Renderer>());
-            VillaWindows.Add(upGlass.GetComponent<Renderer>());
-            for (float x = cx - 1.7f; x <= cx + 6.6f; x += 2.05f) Shapes.Box(g, V(x, 1.75f, front + 0.03f), V(0.1f, 2.6f, 0.08f), frame, "Mullion");
-            for (float x = cx - 2.6f; x <= cx + 5.9f; x += 2.1f) Shapes.Box(g, V(x, 5.2f, cz - 0.8f + 3.75f), V(0.1f, 2.4f, 0.08f), frame, "Mullion");
-            // Glass balcony rail on the ground floor roof.
-            Shapes.Box(g, V(cx + 0.6f, 4.25f, f.yMax + 0.3f), V(f.width - 1.6f, 1.0f, 0.05f), Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f), "Balcony rail");
-            // Garage on the left with a dark door, and the driveway out to Willow Circle.
-            Shapes.Box(g, V(f.xMin + 2.0f, 1.3f, front), V(3.4f, 2.5f, 0.08f), Shapes.Mat(Shapes.Hex("#3A3F48"), 0.5f), "Garage door");
-            for (float y = 0.4f; y < 2.5f; y += 0.42f) Shapes.Box(g, V(f.xMin + 2.0f, y, front + 0.05f), V(3.4f, 0.04f, 0.03f), frame, "Groove");
-            Look.Ground(g, new Rect(f.xMin + 0.2f, f.yMax, 3.6f, -f.yMax - 209.5f), 0.02f, Look.Concrete(0.6f), "Driveway");
-            // Front door with cedar slats beside it, and a path to the sidewalk.
-            float dx = VillaDoor.x;
-            Shapes.Box(g, V(dx, 1.25f, front + 0.01f), V(1.3f, 2.5f, 0.08f), Look.Wood("#4A3426", 1), "Front door");
-            Shapes.Box(g, V(dx + 0.45f, 1.2f, front + 0.08f), V(0.05f, 0.9f, 0.05f), Shapes.Mat(Shapes.Hex("#C9CED8"), 0.9f), "Handle");
-            for (int i = 0; i < 9; i++) Shapes.Box(g, V(dx - 2.4f + i * 0.2f, 1.7f, front + 0.04f), V(0.11f, 3.3f, 0.08f), cedar, "Slat");
-            Look.Ground(g, new Rect(dx - 0.8f, f.yMax, 1.6f, -f.yMax - 211.1f), 0.022f, Look.Concrete(0.5f), "Front path");
-            Shapes.Box(g, V(dx, 3.0f, front + 0.4f), V(2.2f, 0.12f, 0.9f), roof, "Door canopy");
+            var f = VillaFoot; float cx = f.center.x;
             var porch = new GameObject("Porch light").AddComponent<Light>();
             porch.transform.SetParent(g, false);
-            porch.transform.position = V(dx, 2.8f, front + 0.6f);
+            porch.transform.position = V(VillaDoor.x, 2.9f, f.yMax + 0.8f);
             porch.type = LightType.Point; porch.range = 6; porch.intensity = 0.9f; porch.color = Shapes.Hex("#FFD39A"); porch.shadows = LightShadows.None;
             StreetLights.Add(porch);
-            // Planters along the front.
-            foreach (var x in new[] { f.xMin + 4.6f, f.xMax - 0.8f })
-                Catalog.Spawn(g, new[] { "Bush_Common", "planter" }, V(x, 0, f.yMax + 0.9f), x * 13, V(1.4f, 1.0f, 1.4f), true, "Shrub");
-            Solids.Add(f);
-            Map.Add((f, MapBlock, 3));
-
-            // Deck and infinity pool out back, with hedges around the yard.
-            var deck = Look.Wood("#9B6B45", 2);
-            Look.Ground(g, new Rect(f.xMin - 2f, -233.6f, f.width + 4f, 10.6f), 0.03f, deck, "Deck");
-            Shapes.RoundedBox(g, V(VillaPool.x, 0.12f, VillaPool.z), V(10.4f, 0.25f, 4.4f), Shapes.Mat(Shapes.Hex("#E8E4DC"), 0.3f), "Pool edge", false, 0.05f);
-            Shapes.Box(g, V(VillaPool.x, 0.2f, VillaPool.z), V(10f, 0.12f, 4f), Surf.Water("#2FA8C4", 0.9f), "Pool water");
-            Solids.Add(new Rect(VillaPool.x - 5.2f, VillaPool.z - 2.2f, 10.4f, 4.4f));
-            Map.Add((new Rect(VillaPool.x - 5f, VillaPool.z - 2f, 10f, 4f), MapWater, 3));
-            foreach (var (x, z) in new[] { (71.2f, -224.6f), (73.4f, -224.6f) })
-            {
-                var l = new GameObject("Lounger").transform;
-                l.SetParent(g, false);
-                l.position = V(x, 0, z);
-                Shapes.RoundedBox(l, V(0, 0.28f, 0), V(0.75f, 0.12f, 1.9f), Shapes.Mat(Shapes.Hex("#F2EEE6"), 0.2f), "Pad", false, 0.04f);
-                var back = Shapes.RoundedBox(l, V(0, 0.5f, 0.75f), V(0.75f, 0.1f, 0.6f), Shapes.Mat(Shapes.Hex("#F2EEE6"), 0.2f), "Back", false, 0.04f);
-                back.transform.localRotation = Quaternion.Euler(-35, 0, 0);
-            }
             // Hedges around the back yard, leaving a walk down each side of the house.
             Hedge(V(f.xMin - 2.6f, 0, -229.5f), 0, 9f);
             Hedge(V(f.xMax + 2.6f, 0, -229.5f), 0, 9f);
