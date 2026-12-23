@@ -1,0 +1,16 @@
+wagon: length 4.87, width 2.01, wheels 4, wheel bottom 0.000, triangles 39130, mid-engine False
+hatch: length 4.18, width 1.95, wheels 4, wheel bottom 0.000, triangles 36363, mid-engine False
+suv: length 4.73, width 2.06, wheels 4, wheel bottom 0.000, triangles 41242, mid-engine False
+luxe: length 5.00, width 2.09, wheels 4, wheel bottom 0.000, triangles 41651, mid-engine False
+hauler: length 5.61, width 2.23, wheels 4, wheel bottom 0.000, triangles 38464, mid-engine False
+comet: length 4.50, width 1.99, wheels 4, wheel bottom 0.000, triangles 37356, mid-engine True
+sprint: length 4.56, width 1.98, wheels 4, wheel bottom 0.000, triangles 36003, mid-engine False
+spyder: length 4.21, width 1.88, wheels 4, wheel bottom 0.000, triangles 27065, mid-engine False
+v8: length 4.96, width 1.98, wheels 4, wheel bottom 0.000, triangles 36844, mid-engine False
+v8gt: length 4.95, width 1.99, wheels 4, wheel bottom 0.000, triangles 39392, mid-engine False
+trail: length 5.19, width 2.14, wheels 4, wheel bottom 0.000, triangles 40518, mid-engine False
+tuner-r: length 4.73, width 1.96, wheels 4, wheel bottom 0.000, triangles 41136, mid-engine False
+mustang: length 4.89, width 2.01, wheels 4, wheel bottom 0.000, triangles 40500, mid-engine False
+sti: length 4.62, width 1.95, wheels 4, wheel bottom 0.000, triangles 40837, mid-engine False
+370z: length 4.29, width 1.99, wheels 4, wheel bottom 0.000, triangles 35286, mid-engine False
+720s: length 4.63, width 2.04, wheels 4, wheel bottom 0.000, triangles 38506, mid-engine True
