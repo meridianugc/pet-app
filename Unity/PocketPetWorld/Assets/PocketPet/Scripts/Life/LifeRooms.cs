@@ -83,7 +83,7 @@ namespace PocketPet
                 if (where == lot) buttons.Add(("You have this", false, () => { }));
                 else if (where >= 0) buttons.Add(("Already built", false, () => { }));
                 else buttons.Add(("Build · $" + price.ToString("N0"), CanBuy(Save, price), () => { Hud.CloseModal(); BuildRoom(lot, kind, price); }));
-                RoomCard(body, i, 5, k.Name, k.Icon, k.Color, k.Blurb, buttons);
+                RoomCard(body, i, Home.Kinds.Length, k.Name, k.Icon, k.Color, k.Blurb, buttons);
             }
         }
 

@@ -19,6 +19,19 @@ namespace PocketPet
             int seed = Mathf.Abs(BizId.GetHashCode()) % 97;
             switch (room)
             {
+                case "sparklab": SparkLab(name, color, seed); break;
+                case "designshop": DesignShop(name, color, seed); break;
+                case "boutique": Boutique(name, color, seed); break;
+                case "yachts": YachtsRoom(name, color, seed); break;
+                case "seafood": SeafoodRoom(name, color, seed); break;
+                case "charter": CharterRoom(name, color, seed); break;
+                case "yachtcabin": YachtCabin(name, color, seed); break;
+                case "cinema": CinemaRoom(name, color, seed); break;
+                case "autobody": AutoBodyRoom(name, color, seed); break;
+                case "motel": MotelRoom(name, color, seed); break;
+                case "chop": ChopRoom(name, color, seed); break;
+                case "casino": CasinoFloor(name, color, seed); break;
+                case "field": FieldRoom(name, color, seed); break;
                 case "food": FoodRoom(name, color, seed); break;
                 case "bank": BankRoom(name, color, seed); break;
                 case "studio": StudioRoom(name, color, seed); break;

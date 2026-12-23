@@ -67,7 +67,13 @@ namespace PocketPet
             if (s.Id == "golf") return "the Hills";
             if (Array.IndexOf(ItalyBiz, s.Id) >= 0) return "Italia";
             if (Array.IndexOf(SwedenBiz, s.Id) >= 0) return "Sverige";
-            if (Array.IndexOf(PineBiz, s.Id) >= 0) return "Pinecrest";
+            if (Array.IndexOf(PineBiz, s.Id) >= 0 || s.Id == "cinema") return "Pinecrest";
+            if (s.Id == "pinline") return "Maple City";
+            if (s.Id == "starlite") return "the Flats";
+            if (s.Id == "casino") return "Silver Bay";
+            if (s.Id == "eastgate") return "Eastgate";
+            if (s.Id == "nestnook" || s.Id == "threadhem") return "Main Street";
+            if (s.Id == "yachts" || s.Id == "harborfish" || s.Id == "reeldeal") return "Palm Shores Harbor";
             return Town.BayDistrict(s.Stand) ?? "Silver Bay";
         }
 

@@ -272,7 +272,7 @@ namespace PocketPet
                     bool see = false; foreach (var q in gaps) see |= q.Side == i && q.Window; if (!see || s.View == null) continue;
                     int at = i; skin.Later.Add(() =>
                     {
-                        var b = new Kit { Chart = true }; var p = WallPen(b, at, w, d); if (s.View == "garden") Garden(p, at < 2 ? w : d, seed + at); else Street(p, at < 2 ? w : d, sky, seed + at);
+                        var b = new Kit { Chart = true }; var p = WallPen(b, at, w, d); if (s.View == "garden") Garden(p, at < 2 ? w : d, seed + at); else if (s.View == "sea") Sea(p, at < 2 ? w : d, seed + at); else Street(p, at < 2 ? w : d, sky, seed + at);
                         skin.Outside.Add(b.Build(g.transform, "Outside " + Sides[at], false, true));
                     });
                 }
