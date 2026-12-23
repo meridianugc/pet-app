@@ -234,7 +234,7 @@ namespace PocketPet
                     k.Box(travertine, P(x + s * 0.12f, -0.3f, (za + zb) / 2), new Vector3(0.3f, 0.34f, zb - za), 0, 0.5f, true, true);
                     k.Box(stone, P(x + s * 1.2f, -2.95f, (za + zb) / 2), new Vector3(2.4f, 0.7f, zb - za), 0, 0.5f);
                     for (float z = za + 5; z < zb; z += 11) k.Box(travertine, P(x + s * 0.1f, -1.7f, z), new Vector3(0.35f, 3.0f, 1.1f), 0, 0.5f);
-                    Town.EuroBalusters(k, travertine, P(x - s * 0.4f, za + 0.2f), P(x - s * 0.4f, zb - 0.2f), 1.0f);
+                    Town.EuroRailing(L, travertine, P(x - s * 0.4f, za + 0.2f), P(x - s * 0.4f, zb - 0.2f), 1.0f);
                 }
                 for (float z = za + 8; z < zb - 4; z += 16) { Plane(K(347.7f, z), P(347.7f, z)); Plane(K(452.3f, z), P(452.3f, z)); }
                 for (float z = za + 16; z < zb - 4; z += 32) { Town.EuroBenchAt(L, P(349.6f, z), 90, false); Town.EuroBenchAt(L, P(450.4f, z), 270, false); }
@@ -252,7 +252,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 })
                 {
                     Town.EuroLedge(k, travertine, e < 0 ? P(RiverW, -0.18f, z - w / 2) : P(RiverE, -0.18f, z + w / 2), e < 0 ? P(RiverE, -0.18f, z - w / 2) : P(RiverW, -0.18f, z + w / 2), 0.2f, 0.25f);
-                    Town.EuroBalusters(k, travertine, P(RiverW - 1, z + e * (w / 2 - 0.3f)), P(RiverE + 1, z + e * (w / 2 - 0.3f)), 1.05f);
+                    Town.EuroRailing(L, travertine, P(RiverW - 1, z + e * (w / 2 - 0.3f)), P(RiverE + 1, z + e * (w / 2 - 0.3f)), 1.05f);
                 }
                 for (int s = 0; s < 6; s++) { float lx = RiverW + 6 + s * 13; Lamp(k, P(lx, z - w / 2 + 0.3f)); }
                 // Statues guard the wide bridges.
@@ -454,7 +454,7 @@ namespace PocketPet
         {
             float cx = -150, cz = 42;
             var k = K(cx, cz);
-            k.Ground(slabs, L.R(-197, 3, -103, 197), 0.01f, 0.5f);
+            Piazza(k, Rect.MinMaxRect(-197, 3, -103, 197), 9.4f);
             var drum = EuroTex.Brick("#A98468"); var gray = EuroTex.Stone("#B9B2A6"); var shade = Shapes.Mat(Shapes.Hex("#2A2420"), 0.1f);
             // The drum: old brick with blind arches in two rows and three stone belts.
             for (int i = 0; i < 24; i++) { float a0 = i * Mathf.PI / 12, a1 = (i + 1) * Mathf.PI / 12; Vector3 E(float a, float y) => P(cx + Mathf.Cos(a) * 21, y, cz + Mathf.Sin(a) * 21); foreach (float y in new[] { 0f, 11f }) Town.EuroArches(k, drum, E(a0, y), E(a1, y), y == 0 ? 11 : 10.6f, 1, 0.55f, 5.4f, 1, 0.45f, drum, brick); }
@@ -479,7 +479,7 @@ namespace PocketPet
         static void PiazzaLunga()
         {
             var k = K(-50, -250);
-            k.Ground(slabs, L.R(-97, -397, -3, -103), 0.015f, 0.5f);
+            Piazza(k, Rect.MinMaxRect(-97, -397, -3, -103), 11.75f);
             var path = EuroTex.Slabs("#EFE8D8"); foreach (float x in new[] { -72f, -28f }) k.Ground(path, L.R(x - 0.6f, -390, x + 0.6f, -110), 0.022f, 0.5f); for (float z = -380; z < -110; z += 20) k.Ground(path, L.R(-72, z - 0.4f, -28, z + 0.4f), 0.02f, 0.5f);
             Fountain(K(-50, -170), P(-50, -170), 7, false);
             Fountain(K(-50, -250), P(-50, -250), 10, true);
@@ -493,12 +493,21 @@ namespace PocketPet
             k.Cyl(travertine, P(-120, 29, -250), 7, 0.6f, 24); Town.EuroDome(k, lead, travertine, P(-120, 29.6f, -250), 6.6f, 7, 12, 1.1f, 24, 6);
         }
 
+        /// Roman paving: dark cobbles in panels between bands of pale stone, a gutter round the edge.
+        static void Piazza(Kit k, Rect r, float panel)
+        {
+            var band = EuroTex.Slabs("#E9DFCB"); k.Ground(EuroTex.Cobble("#857D73"), L.R(r.xMin, r.yMin, r.xMax, r.yMax), 0.012f, 0.5f);
+            for (float x = r.xMin; x <= r.xMax + 0.1f; x += panel) { float c = Mathf.Clamp(x, r.xMin + 0.45f, r.xMax - 0.45f); k.Ground(band, L.R(c - 0.45f, r.yMin, c + 0.45f, r.yMax), 0.018f, 0.5f); }
+            for (float z = r.yMin; z <= r.yMax + 0.1f; z += panel) { float c = Mathf.Clamp(z, r.yMin + 0.45f, r.yMax - 0.45f); k.Ground(band, L.R(r.xMin, c - 0.45f, r.xMax, c + 0.45f), 0.02f, 0.5f); }
+            for (float x = r.xMin + panel; x < r.xMax - 1; x += panel) for (float z = r.yMin + panel; z < r.yMax - 1; z += panel) k.Disc(band, P(x, 0.024f, z), 1.25f, 12);
+        }
+
         static Material drum2 => EuroTex.Stucco("#D9C6A5");
 
         static void Fontana()
         {
             var k = K(-250, 450);
-            k.Ground(slabs, L.R(-297, 403, -203, 497), 0.012f, 0.5f);
+            Piazza(k, Rect.MinMaxRect(-297, 403, -203, 497), 9.4f);
             // The palazzo the fountain is carved into.
             foreach (var (x0, x1) in new[] { (-297f, -265f), (-235f, -203f) }) Town.EuroAlone(L, Rect.MinMaxRect(x0, 455, x1, 497), 0, "noble", 5, 41, 1 | (x0 < -270 ? 4 : 8) | 2, 9, 5, null, 0.6f, false);
             Town.EuroAlone(L, Rect.MinMaxRect(-265, 456.5f, -235, 497), 0, "noble", 6, 41, 2, 9, 5);
@@ -510,8 +519,8 @@ namespace PocketPet
             // The god on his shell, two horses' men beside him.
             var rock = EuroTex.Stone("#CEC3AC", 0.7f); for (int i = 0; i < 11; i++) { float a = i * Mathf.PI / 10; k.Tube(marble, A(0, 4.3f, 2), A(Mathf.Cos(a) * 3.4f, 4.4f + Mathf.Sin(a) * 1.5f, 3.6f), 0.32f, 6, true, 0.5f); }
             Town.EuroStatue(k, marble, A(0, 5, 2.2f), 6.2f, 180, 0); foreach (int e in new[] { -1, 1 }) { Town.EuroStatue(k, marble, A(e * 7.5f, 2.6f, 5), 3.8f, 180 + e * 30, e + 2); Town.EuroStatue(k, marble, A(e * 9.6f, 7, 0.8f), 4, 180, e + 1); }
-            for (int r2 = 0; r2 < 46; r2++) { float x = -18 + r2 * 0.8f; float near = R(1.5f, 8.5f); k.Box(r2 % 4 == 0 ? marble : rock, A(x, R(0.2f, 1.0f) + (8.5f - near) * 0.28f, near), new Vector3(R(1.4f, 3.0f), R(0.8f, 2.2f), R(1.2f, 2.6f)), Quaternion.Euler(R(-14, 14), R(0, 90), R(-12, 12)), Vector2.one * 0.5f, true, true); }
-            var foam = Shapes.Mat(Shapes.Hex("#E6F1F4"), 0.8f); foreach (var (x, y) in new[] { (0f, 4.2f), (-5f, 3.1f), (5f, 3.1f), (-9f, 2.4f), (9f, 2.4f), (-2.4f, 3.7f), (2.4f, 3.7f) }) for (int j = 0; j < 5; j++) { Vector3 J(float t) => A(x, Mathf.Lerp(y, 0.4f, t * t), 5.2f + t * 2.6f); k.Box(foam, (J(j / 5f) + J((j + 1) / 5f)) / 2, new Vector3(x == 0 ? 2.6f : 1.1f, 0.05f, (J((j + 1) / 5f) - J(j / 5f)).magnitude + 0.05f), Quaternion.LookRotation(J((j + 1) / 5f) - J(j / 5f)), Vector2.one * 0.5f, true, true); }
+            for (int r2 = 0; r2 < 46; r2++) { float x = -18 + r2 * 0.8f; float near = R(1.5f, 8.5f); k.Box(r2 % 4 == 0 ? travertine : rock, A(x, R(0.2f, 1.0f) + (8.5f - near) * 0.28f, near), new Vector3(R(1.4f, 3.0f), R(0.8f, 2.2f), R(1.2f, 2.6f)), Quaternion.Euler(R(-14, 14), R(0, 90), R(-12, 12)), Vector2.one * 0.5f, true, true); }
+            var foam = Shapes.Mat(Shapes.Hex("#E6F1F4"), 0.8f); foreach (var (x, y) in new[] { (0f, 4.2f), (-5f, 3.1f), (5f, 3.1f), (-9f, 2.4f), (9f, 2.4f), (-2.4f, 3.7f), (2.4f, 3.7f) }) for (int w = 0; w < (x == 0 ? 15 : 7); w++) { float o = (w - (x == 0 ? 7 : 3)) * 0.17f, late = (w * 5 % 7) * 0.04f; Vector3 J(float t) => A(x + o * (1 + t * 0.3f), Mathf.Lerp(y, 0.4f, t * t), 5.2f + late * 3 + t * (2.4f + late * 4)); for (int j = 0; j < 6; j++) k.Tube(foam, J(j / 6f), J((j + 1) / 6f), 0.035f + j * 0.008f, 4, false, 0.043f + j * 0.008f); }
             // The pool, half round, with its low rim. Coins on the bottom, people at the edge.
             const int N = 24; var basin = Shapes.Mat(Shapes.Hex("#8CC4CE"), 0.92f);
             for (int i = 0; i < N; i++)
@@ -563,6 +572,15 @@ namespace PocketPet
             float cx = 650, cz = 245;
             var k = K(cx, cz);
             k.Ground(slabs, L.R(503, 103, 797, 497), 0.012f, 0.5f);
+            var way = EuroTex.Cobble("#9A9186"); for (float x = 515; x < 790; x += 24) if (Mathf.Abs(x - cx) > 4) k.Ground(way, L.R(x - 9, 106, x + 9, 164), 0.0135f, 0.5f);
+            // An oval of dark cobbles, ringed twice in pale stone.
+            var cob = EuroTex.Cobble("#857D73"); Vector3 E(float a, float m, float y) => P(cx + Mathf.Cos(a) * 100 * m, y, cz + Mathf.Sin(a) * 76 * m); Vector2 U(Vector3 p) => new Vector2(p.x, p.z) * 0.5f;
+            for (int i = 0; i < 48; i++)
+            {
+                float a = i * Mathf.PI / 24, b = a + Mathf.PI / 24;
+                void Wedge(Material m, float r0, float r1, float y) { var p = E(b, r0, y); var q = E(b, r1, y); var r = E(a, r1, y); var s = E(a, r0, y); k.Quad(m, p, q, r, s, U(p), U(q), U(r), U(s)); }
+                Wedge(cob, 0.05f, 1, 0.014f); Wedge(EuroTex.Slabs("#F0E9DA"), 0.98f, 1.012f, 0.018f); Wedge(EuroTex.Slabs("#F0E9DA"), 0.5f, 0.525f, 0.018f);
+            }
             // Pale lines of stone run in from the arms to the obelisk.
             var line = EuroTex.Slabs("#F0E9DA"); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; var d = new Vector3(Mathf.Cos(a) * 104, 0, Mathf.Sin(a) * 80); k.Box(line, P(cx, 0.02f, cz) + d * 0.52f, new Vector3(d.magnitude * 0.92f, 0.014f, 1.2f), Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 90, 0.5f); }
             // The oval piazza's two arms of columns, three deep, open to the south.
