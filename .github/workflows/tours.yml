@@ -1,0 +1,132 @@
+name: Test tours
+
+# Builds the game once as a Linux program, then runs several test tours side by side on ordinary
+# Linux machines, so no Mac is needed. Name the tours (Life.OnlyShots words) in .github/tours.txt,
+# one per line, and push. Pictures and reports land in docs/screens/tours/<tour> on the branch.
+
+on:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - ".github/tours.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tours-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build for Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      tours: ${{ steps.list.outputs.tours }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: list
+        run: echo "tours=$(grep -oE '^[a-z0-9]+' .github/tours.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/cache@v4
+        with:
+          path: Unity/PocketPetWorld/Library
+          key: unity-library-linux-${{ hashFiles('Unity/PocketPetWorld/Packages/manifest.json', 'Unity/PocketPetWorld/ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            unity-library-linux-
+            unity-library-
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: Unity/PocketPetWorld
+          targetPlatform: StandaloneLinux64
+          buildName: PocketPet
+          buildMethod: PocketPet.EditorTools.Build.LinuxShots
+          allowDirtyBuild: true
+          customImage: unityci/editor:ubuntu-6000.3.30f1-ios-4
+
+      - name: Pack the game
+        run: |
+          sudo chown -R "$(id -u)" build
+          tar -czf game.tgz -C build StandaloneLinux64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-game
+          path: game.tgz
+          retention-days: 3
+
+  tour:
+    name: Tour ${{ matrix.tour }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        tour: ${{ fromJSON(needs.build.outputs.tours) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-game
+
+      - name: Install a software graphics driver
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb mesa-vulkan-drivers libvulkan1
+
+      - name: Run the tour
+        env:
+          TOUR: ${{ matrix.tour }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/game" && tar -xzf game.tgz -C "$RUNNER_TEMP/game"
+          DATA="$HOME/.config/unity3d/Meridian UGC/Pocket Pet"
+          mkdir -p "$DATA" && echo "$TOUR" > "$DATA/shots.flag"
+          GAME=$(find "$RUNNER_TEMP/game/StandaloneLinux64" -maxdepth 1 -type f -name "PocketPet*" ! -name "*.so" | head -1)
+          chmod +x "$GAME"
+          export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
+          xvfb-run -a -s "-screen 0 1311x603x24" "$GAME" -screen-width 1311 -screen-height 603 -screen-fullscreen 0 -logFile "$RUNNER_TEMP/game.log" &
+          for i in $(seq 1 1560); do
+            [ -f "$DATA/shots/done.txt" ] && break
+            sleep 5
+            kill -0 $! 2>/dev/null || { echo "The game closed by itself"; break; }
+            [ $((i % 24)) = 0 ] && ls "$DATA/shots" 2>/dev/null | tail -1
+          done
+          mkdir -p "$RUNNER_TEMP/shots"
+          cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true
+          ls -la "$RUNNER_TEMP/shots"
+
+      - name: Save the pictures to the branch
+        env:
+          TOUR: ${{ matrix.tour }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3 4 5; do
+            git fetch --depth 1 origin "${GITHUB_REF_NAME}"
+            git reset -q --hard FETCH_HEAD
+            rm -rf "docs/screens/tours/$TOUR" && mkdir -p "docs/screens/tours/$TOUR"
+            cp "$RUNNER_TEMP/shots/"* "docs/screens/tours/$TOUR/"
+            git add -A docs/screens/tours
+            git commit -q -m "Pictures from the $TOUR tour [skip ci]" || exit 0
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1

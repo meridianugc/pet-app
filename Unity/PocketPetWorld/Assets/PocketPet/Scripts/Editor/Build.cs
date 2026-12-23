@@ -338,6 +338,25 @@ namespace PocketPet.EditorTools
                 EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
+        /// Called by CI: the same game as a Linux program, for screenshots when no Mac is free.
+        public static void LinuxShots()
+        {
+            SetUp();
+            string output = Arg("-customBuildPath") ?? "Builds/Linux/PocketPet";
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64);
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneLinux64, new[] { GraphicsDeviceType.Vulkan });
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.runInBackground = true;
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath }, locationPathName = output, target = BuildTarget.StandaloneLinux64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.None
+            });
+            Debug.Log($"[PocketPet] Linux build {report.summary.result}: {report.summary.totalErrors} errors, {report.summary.totalSize / 1e6:0.0} MB, output {output}");
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
         static string Arg(string name)
         {
             var args = Environment.GetCommandLineArgs();
