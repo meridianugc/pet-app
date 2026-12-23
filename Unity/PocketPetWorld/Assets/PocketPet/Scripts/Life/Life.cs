@@ -160,7 +160,32 @@ namespace PocketPet
         public void SetSpeed(int speed)
         {
             Speed = Mathf.Clamp(speed, 0, 3);
-            Time.timeScale = TimeScales[Speed];
+            Time.timeScale = Frozen ? 0 : TimeScales[Speed];
+        }
+
+        /// The big map stops the whole game while it's up: cars, people, police and the clock, with the
+        /// sound off. It sits on top of the game speed instead of changing it, so closing the map goes
+        /// back to exactly where you were, and in two-player it never pauses your partner's phone.
+        public bool Frozen { get; private set; }
+
+        void Freeze(bool on)
+        {
+            if (Frozen == on) return;
+            Frozen = on;
+            Time.timeScale = on ? 0 : TimeScales[Speed];
+            if (sfx != null) sfx.ignoreListenerVolume = true;      // the map's own taps still click
+            AudioListener.volume = on ? 0 : 1;
+        }
+
+        Vector3 lockAt; bool lockInside;
+
+        /// Hands-free running stops when you go through a door, pick something to do or leave your feet.
+        void RunLockTick()
+        {
+            if (!Hud.Stick.Locked) { lockAt = You.transform.position; lockInside = Inside; return; }
+            var at = You.transform.position;
+            if (InCar || Sniping || garageRide || onCoaster || towerRide || Hud.Busy || You.Current != null || Inside != lockInside || (at - lockAt).sqrMagnitude > 64) Hud.Stick.Unlock();
+            lockAt = at; lockInside = Inside;
         }
 
         long Now => (long)Save.day * 1440 + (long)Save.minute;
@@ -169,6 +194,11 @@ namespace PocketPet
         {
             HandleInput();
             if (creator != null) return;
+            if (Frozen)
+            {
+                if (MapUp) { CoopTick(); VoiceTick(); return; }      // your partner stays connected
+                Freeze(false);
+            }
 
             bool asleep = You.Current != null && You.Current.Act.Asleep && You.Current.Step == Sim.Job.Phase.Do;
             // The clock: at normal speed a game minute takes 30 real seconds, so the day barely moves
@@ -224,6 +254,7 @@ namespace PocketPet
             AirportTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
+            RunLockTick();
             if (Hud.Walking && !InCar && !Sniping && !garageRide && !onCoaster)
             {
                 var v = Hud.Stick.Value;
@@ -338,6 +369,7 @@ namespace PocketPet
                 if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || (!Town.Walkable(p) && ParkingGarage.At(p) == null))) return;
                 var way = Inside ? null : ParkingGarage.Route(You.transform.position, p, ParkingGarage.FootY);
                 if (way != null && way.Count == 0) return;      // no way there on this level
+                Hud.Stick.Unlock();
                 You.WalkTo(p);
                 TapMarker.Show(p);
                 Sfx("ui_pluck_001", 0.35f);
@@ -802,6 +834,7 @@ namespace PocketPet
             if (OnlyShots == "bay") { yield return BayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "cottage") { yield return CottageShots((n, w) => Snap(n, w)); yield return BowlShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "real") { yield return RealShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "freeze") { yield return FreezeShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "map") { yield return MapShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "sniper") { yield return SniperShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
