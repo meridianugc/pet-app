@@ -117,6 +117,8 @@ namespace PocketPet
             Town.SolidSwitchTick();
             SmuggleTick();
             ClientsTick();
+            HeistTick();
+            RaidSceneTick();
             EmpireTick();
             StashTick();
             DoorTick(minutes, true);   // buyers come any time of day
@@ -268,6 +270,7 @@ namespace PocketPet
             SmuggleNewDay();
             MarketNewDay();
             CaseNewDay();
+            HeistNewDay();
         }
 
         void OpenVic()
