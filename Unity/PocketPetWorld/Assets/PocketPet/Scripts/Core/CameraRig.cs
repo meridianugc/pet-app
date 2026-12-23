@@ -338,6 +338,9 @@ namespace PocketPet
             Pitch = Mathf.Clamp(Pitch + d, MinPitch, 75);
         }
 
+        /// Start the over-the-shoulder view looking this way, instead of the way you happen to face.
+        public void ShoulderFrom(float yaw) { Yaw = yaw; wasShoulder = true; lookedAt = Time.unscaledTime + 0.6f; shoulderPivotLast = Avatar.Player.position; }
+
         void ApplyShoulder(bool snap)
         {
             float dt = Time.unscaledDeltaTime;

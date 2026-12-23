@@ -341,6 +341,10 @@ def hair_long(Vb, arm, body, color=(0.2, 0.15, 0.1), length=1.0):
     if length < 1.0:
         top = max(v.co.z for v in ob.data.vertices)
         keep_faces(ob, lambda c: c.z > top - (top - fr.spine3.z) * length)
+    # lie on top of the shoulders and back, never inside them
+    for v in ob.data.vertices:
+        drop = fr.neck.z + 0.03 - v.co.z
+        if drop > 0: v.co.y += min(0.045, drop * 0.5); v.co.z += min(0.015, drop * 0.2) if abs(v.co.x) > 0.08 else 0
     # a second, slightly smaller and turned layer underneath fills the gaps between the cards
     o = (fr.eyeL + fr.eyeR) / 2 + Vector((0, 0.075, 0.0))
     bm = bmesh.new(); bm.from_mesh(ob.data)

@@ -1,0 +1,8 @@
+up and over, lane 4.3, 31 mph: finished in 121 s, left the ground 2 times (-781, 437) (-927, 432), sharpest change 2.18 m/s in a frame at (-927, 432), up to 5.7 m off the lane
+up and over, lane 4.3, 45 mph: finished in 108 s, left the ground 3 times (-651, 396) (-779, 437) (-931, 424), sharpest change 6.60 m/s in a frame at (-647, 381), up to 7.1 m off the lane
+up and over, lane 1.8, 31 mph: finished in 118 s, left the ground 0 times, sharpest change 0.06 m/s in a frame at (-778, 406), up to 4.4 m off the lane
+up and over, lane 1.8, 45 mph: finished in 84 s, left the ground 1 times (-785, 438), sharpest change 2.77 m/s in a frame at (-785, 437), up to 7.0 m off the lane
+back to the city, lane 4.3, 31 mph: finished in 119 s, left the ground 1 times (-780, 223), sharpest change 4.40 m/s in a frame at (-780, 223), up to 4.4 m off the lane
+back to the city, lane 4.3, 45 mph: finished in 84 s, left the ground 3 times (-909, -55) (-781, 223) (-629, 236), sharpest change 8.52 m/s in a frame at (-913, -40), up to 7.1 m off the lane
+back to the city, lane 1.8, 31 mph: finished in 118 s, left the ground 0 times, sharpest change 0.06 m/s in a frame at (-918, -37), up to 4.5 m off the lane
+back to the city, lane 1.8, 45 mph: finished in 84 s, left the ground 1 times (-776, 222), sharpest change 6.36 m/s in a frame at (-776, 222), up to 7.1 m off the lane
