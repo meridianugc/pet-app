@@ -453,6 +453,7 @@ namespace PocketPet
                 if (p.x > -60 && p.y > -68 && p.y < -60) continue;
                 if (park.xMax - p.x < 2.5f) continue;
                 if (p.x > -66 && p.y > -44 && p.y < -24) continue;    // parking lot
+                if (DownStation.Contains(p)) continue;
                 float s = 0.8f + (float)rng.NextDouble() * 0.5f;
                 if (NearWay(p.x, p.y, 3)) continue;     // under I-10
                 if (i % 4 == 0) Catalog.Spawn(root, new[] { "Pine_2", "Pine_1", "tree-large" }, V(p.x, 0, p.y), i * 47, V(2.6f * s, 6.5f * s, 2.6f * s), true, "Pine");
@@ -469,6 +470,7 @@ namespace PocketPet
             }
             Sign(V(-52.4f, 1.4f, -60f), 90, "Maple Park", "#3E7B4F", 4.2f, 1.0f);
             ParkingLot(new Rect(-64f, -42f, 11.6f, 15.5f), false);
+            DowntownStation();
             Solids.Add(new Rect(PondCenter.x - PondSize.x * 0.9f, PondCenter.y - PondSize.y * 0.9f, PondSize.x * 1.8f, PondSize.y * 1.8f));
         }
 
