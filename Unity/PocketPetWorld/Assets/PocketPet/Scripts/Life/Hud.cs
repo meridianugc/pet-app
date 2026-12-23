@@ -201,6 +201,13 @@ namespace PocketPet
             walkUi.gameObject.SetActive(!on);
         }
 
+        /// Clears the corner buttons (phone, map and so on) away while big steering arrows are up.
+        public void ShowCorner(bool on)
+        {
+            if (DrivingUi) return;
+            foreach (var g in homeUi) if (g != needsPanel.gameObject) g.SetActive(on);
+        }
+
         /// Hides the needs card and walking controls while a hands-on game is up.
         public void SetGameUi(bool on)
         {
