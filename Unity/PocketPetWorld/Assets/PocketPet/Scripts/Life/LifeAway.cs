@@ -95,7 +95,7 @@ namespace PocketPet
         {
             Hud.CloseModal();
             int h = Mathf.FloorToInt(hours), mins = Mathf.RoundToInt((hours - h) * 60);
-            var card = Hud.OpenModal("While you were away", new Vector2(1240, 720), out var body);
+            var card = Hud.OpenModal("While you were away", new Vector2(1240, 800), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             // Totals across the top.
             string away = (h > 0 ? h + " h " : "") + mins + " min" + (capped ? " (12 h max)" : "");
@@ -128,23 +128,25 @@ namespace PocketPet
 
             // Stock: product cards with how far each one went down.
             float sy = 400;
-            int shown = 0;
+            int shown = 0, count = 0;
+            for (int g = 0; g < Goods.Length; g++) if (before[g] > 0 || Save.dealStock[g] > 0) count++;
+            float step = Mathf.Min(136, 1180f / Mathf.Max(1, count));
             for (int g = 0; g < Goods.Length; g++)
             {
                 if (before[g] == 0 && Save.dealStock[g] == 0) continue;
-                float x = shown * 136;
-                if (x > 1100) break;
+                float x = shown * step;
                 var c = Hud.Card(Goods[g].name, body, new Color(1, 1, 1, Save.dealStock[g] == 0 ? 0.04f : 0.08f));
-                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(x, -sy), new Vector2(128, 196));
+                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(x, -sy), new Vector2(step - 8, 196));
                 Hud.Art(c.transform, ActIcons.Card(Goods[g].name, "stash"), new Vector2(0, 50), 70);
                 var nm = Ui.Label("Name", c.transform, Goods[g].name, 15, Color.white, true);
+                Hud.Fit(nm, 11);
                 Ui.Place(nm.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(120, 20));
                 int lost = before[g] - Save.dealStock[g];
                 var d = Ui.Label("Delta", c.transform, lost > 0 ? "-" + lost : "0", 22, lost > 0 ? Hud.Coral : Hud.Muted, true);
                 Ui.Place(d.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -26), new Vector2(120, 28));
                 // A bar of what's left out of what you had.
                 var track = Ui.Panel("Track", c.transform, new Color(1, 1, 1, 0.12f), false, 0f);
-                Ui.Place(track.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(104, 10));
+                Ui.Place(track.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(step - 30, 10));
                 var fill = Ui.Panel("Fill", track.transform, Save.dealStock[g] == 0 ? Hud.Coral : Hud.Mint, false, 0f);
                 fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = new Vector2(before[g] == 0 ? 0 : Mathf.Clamp01(Save.dealStock[g] / (float)before[g]), 1);
                 fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
@@ -183,7 +185,7 @@ namespace PocketPet
             Save.corners.Clear();
             foreach (var m in Markets) if (m.City != "Maple" && Save.corners.Count < 4) Save.corners.Add(new CityCorner { crew = m.Crew, dealer = CornerDealerPool[Save.corners.Count] });
             AwayCatchUp(9.5f, false);
-            yield return snap("744-while-away", 2.0f);
+            yield return snap("744-while-away", 4.0f);
             Hud.CloseModal();
             Save.corners.Clear(); Save.dealerNames.Clear(); Save.runners = 0;
             Save.dealOn = false; Save.stash = false; Save.cartel = false; Save.dealStock = new int[9]; Save.dirty = 0; Save.turf = new int[6];
