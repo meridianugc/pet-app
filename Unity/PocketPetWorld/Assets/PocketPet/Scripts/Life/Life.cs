@@ -120,7 +120,8 @@ namespace PocketPet
             SetUpLegends();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
             Town.Wild();        // trees and bushes on whatever land is still empty
-            Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform));
+            Town.Bundle();
+            Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
             StartCoroutine(TellLastFlightCrash());
 
             Hud.SpeedPicked += SetSpeed;
