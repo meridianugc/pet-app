@@ -733,7 +733,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static string OnlyShots = "parking";
+        static string OnlyShots = "";
 
         IEnumerator Shots()
         {
@@ -781,6 +781,7 @@ namespace PocketPet
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "townmap") { yield return TownMapShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "i10") { yield return I10Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "airroads") { yield return AirRoadShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hall") { yield return HallShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
