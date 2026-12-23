@@ -1,25 +1,30 @@
 Maple City Garage foot (x:538.00, y:-252.50, width:44.00, height:40.00) levels 4
 Skyline Garage foot (x:538.00, y:231.00, width:44.00, height:40.00) levels 5
-  STUCK at (29.9, 4.0, 27.6) going to (36.50, 27.40)
-  up: (29.9, 4.0, 27.6) bumps 0
-  bump 6.0 at (8.5, 4.0, 21.2)
-  STUCK at (13.4, 0.0, 27.6) going to (7.50, 27.40)
-  down: (13.4, 0.0, 27.6) bumps 1
-  bay 63 action: False 
-  parked: garage 0 bay 0 inCar True feet 8.00 me (549.51, 8.00, -232.95) body y 8.00
-  walked to the elevator in 40.0 s, (549.51, 8.00, -232.95)
-  ride done True feet 8.00
-  outside: (549.51, 8.00, -232.95) feet 8
-  after a restart: (16.60, 0.00, -3.50) bay spot (548.40, 0.00, -249.50)
-  bump 4.1 at (30.1, 4.0, 27.4)
-  STUCK at (30.1, 4.0, 27.6) going to (36.50, 27.40)
-  up: (30.1, 4.0, 27.6) bumps 1
-  STUCK at (27.6, 4.0, 29.1) going to (12.00, 26.80)
-  down: (27.6, 4.0, 29.1) bumps 1
-  bay 63 action: True Park here  ·  Level 3, bay 16
+Terminal West Garage foot (x:178.00, y:652.00, width:44.00, height:40.00) levels 5
+Terminal East Garage foot (x:378.00, y:652.00, width:44.00, height:40.00) levels 5
+  bump 5.7 at (3.7, 4.0, 29.1)
+  10.5 frames a second
+  up: (3.8, 4.0, 29.0) bumps 1
+  13.1 frames a second
+  down: (39.4, 0.0, -33.0) bumps 1
+  bay 63 action: True Park in bay 16
+  parked: garage 2 bay 63 inCar False feet 8.00 me (549.65, 0.00, -232.10) body y 8.00
+  walked to the elevator in 11.9 s, (560.00, 0.00, -248.00)
+  ride done True feet 12.00
+  outside: (557.00, 0.00, -255.50) feet 0
+  after a restart: (548.40, 8.00, -232.10) bay spot (548.40, 8.00, -232.10)
+  bump 6.0 at (3.6, 16.0, 29.1)
+  10.7 frames a second
+  up: (3.7, 16.0, 29.1) bumps 1
+  bump 5.0 at (39.4, 0.0, -18.3)
+  15.6 frames a second
+  down: (39.4, 0.0, -18.1) bumps 2
+  bay 63 action: True Park in bay 16
   parked: garage 1 bay 63 inCar False feet 8.00 me (549.65, 0.00, 251.40) body y 8.00
-  walked to the elevator in 11.8 s, (560.00, 0.00, 235.50)
+  walked to the elevator in 11.9 s, (560.00, 0.00, 235.50)
   ride done True feet 16.00
   outside: (557.00, 0.00, 228.00) feet 0
   after a restart: (548.40, 8.00, 251.40) bay spot (548.40, 8.00, 251.40)
-take: now Ford Mustang Dark Horse at (554.20, 4.00, 246.20), other in garage 1 (was 1)
+  bump 6.1 at (3.9, 4.0, 29.0)
+  24.6 frames a second
+  up: (4.1, 4.0, 29.0) bumps 1
