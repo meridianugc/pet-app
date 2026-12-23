@@ -42,17 +42,17 @@ namespace PocketPet
             BoatAt = P(850, Town.OceanY + 0.1f, 136); BoatYaw = 90;
 
             // The homes (home 5 is in Kiruvik).
-            Doors["home0"] = FrontDoor(150, -60, HomeNames[0], "#F2F0EA", "#5B3A2A");
-            Doors["home1"] = FrontDoor(-250, -616, HomeNames[1], "#F2F0EA", "#2B2F36");
+            Doors["home0"] = FrontDoor(150, -60, HomeNames[0], "#F2F0EA", "#5B3A2A", true);
+            Doors["home1"] = FrontDoor(-250, -616, HomeNames[1], "#F2F0EA", "#2B2F36", true);
             Villa(Rect.MinMaxRect(660, 72, 682, 88));
-            Doors["home2"] = FrontDoor(671, 68, HomeNames[2], "#F2F0EA", "#3A5A3A");
+            Doors["home2"] = FrontDoor(671, 68, HomeNames[2], "#F2F0EA", "#3A5A3A", true);
             var lake = Lakes[0];
-            Doors["home3"] = FrontDoor(lake.center.x - 9, lake.yMin - 13, HomeNames[3], "#F2F0EA", "#8E2A20");
+            Doors["home3"] = FrontDoor(lake.center.x - 9, lake.yMin - 13, HomeNames[3], "#F2F0EA", "#8E2A20", true);
             foreach (var r in Islets)
             {
                 int i = Islets.IndexOf(r);
                 if (i % 3 != 0 || r.width <= 50 || r.height <= 40) continue;
-                Doors["home4"] = FrontDoor(r.center.x - 2, r.center.y - 5.5f, HomeNames[4], "#F2F0EA", "#2D5DA8");
+                Doors["home4"] = FrontDoor(r.center.x - 2, r.center.y - 5.5f, HomeNames[4], "#F2F0EA", "#2D5DA8", true);
                 break;
             }
 
@@ -69,7 +69,7 @@ namespace PocketPet
             if (SaunaDoor != Vector3.zero) Jobs["sauna"] = new Aurelia.DoorSpot { Door = SaunaDoor, Stand = SaunaDoor, Face = 180, Ok = true };
         }
 
-        static Aurelia.DoorSpot FrontDoor(float x, float z, string sign, string signHex, string boardHex) => Abroad.FrontDoor(L, K, Height, x, z, sign, signHex, boardHex);
+        static Aurelia.DoorSpot FrontDoor(float x, float z, string sign, string signHex, string boardHex, bool home = false) => Abroad.FrontDoor(L, K, Height, x, z, sign, signHex, boardHex, home);
 
         static Aurelia.DoorSpot Spot(float x, float z, float face)
         {
