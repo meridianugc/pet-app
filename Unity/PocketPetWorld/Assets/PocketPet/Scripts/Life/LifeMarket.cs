@@ -359,11 +359,11 @@ namespace PocketPet
                 items.Add(new RadialDial.Item
                 {
                     Label = m.Place, Tag = "$" + price.ToString("N0"), Icon = m.FarCity ? "airplane" : Crackdown(m.At) ? "police-car-light" : "round-pushpin",
-                    Sub = m.Crew + (m.FarCity ? " in " + m.City : "") + (Crackdown(m.At) ? ". Crackdown: high prices, more busts" : ""),
+                    Sub = m.Crew + (m.FarCity ? " in " + m.City : "") + (CornerOf(m) != null ? ". Your corner" + (CornerOf(m).dealer != "" ? ", " + CornerOf(m).dealer + " working it" : "") : ". Buyers hang out here") + (Crackdown(m.At) ? ". Crackdown: high prices, more busts" : ""),
                     Pick = () => { Hud.CloseModal(); SetWaypoint(Markets[dd].At, m.Place); }
                 });
             }
-            Hud.OpenDial(Goods[g].name + " · where it sells best", items, new RadialDial.Options { Text = "Today's street price for " + Goods[g].name.ToLower() + " in every district, best first. Pick one to set a waypoint." });
+            Hud.OpenDial(Goods[g].name + " · where it sells best", items, new RadialDial.Options { Text = "Today's street price for " + Goods[g].name.ToLower() + " in every district, best first. Pick one to set a waypoint: buyers hang out at every spot, and you can claim it as your corner." });
         }
 
         void ClientsTab(RectTransform body)
