@@ -34,7 +34,7 @@ namespace PocketPet
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.sharedMaterial == trees && trees != null || !known.Add(r)) continue;
-                var b = r.bounds;
+                var b = Reach.Bounds(r);
                 if (b.size.x < 0.35f && b.size.z < 0.35f) continue;
                 var p = new Piece { R = r, B = b };
                 if (b.size.x > Cell * 3 || b.size.z > Cell * 3) { wide.Add(p); continue; }
@@ -69,8 +69,8 @@ namespace PocketPet
             blades = new Material(template) { name = "Blades" }; blades.SetFloat("_Kind", 0);
             far = new Material(template) { name = "Far blades" }; far.SetFloat("_Kind", 1);
             clumps = new Material(template) { name = "Clumps" }; clumps.SetFloat("_Kind", 2); clumps.SetTexture("_BaseMap", Resources.Load<Texture2D>("PocketPet/Nature/tree_c"));
-            nearSheet = Sheet("Near grass", blades, 3, 1, 3, 34, 5);
-            farSheet = Sheet("Far grass", far, 6, 3, 1, 7, 3);
+            nearSheet = Sheet("Near grass", blades, 3, 1, 3, 52, 5);
+            farSheet = Sheet("Far grass", far, 6, 3, 1, 9, 3);
             clumpSheet = Sheet("Clumps", clumps, 12, 3, 1, 0.16f, 4);
         }
 

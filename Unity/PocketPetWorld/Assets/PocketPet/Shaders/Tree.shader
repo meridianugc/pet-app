@@ -138,8 +138,8 @@ Shader "PocketPet/Tree"
                 half through = pow(saturate(dot(view, -normalize(sun.direction + n * 0.35))), 3) * 0.9 + 0.16;
                 half3 glow = base * half3(1.15, 1.25, 0.5) * through * leaf;
                 half shine = pow(saturate(dot(n, normalize(sun.direction + view))), 24) * 0.10 * leaf;
-                half3 lit = base * SampleSH(n) * lerp(0.55, 1.0, open)
-                    + (base * direct + glow + shine) * sun.color * shadow * lerp(0.45, 1.0, open);
+                half3 lit = base * SampleSH(n) * lerp(0.75, 1.2, open)
+                    + (base * direct + glow + shine) * sun.color * shadow * lerp(0.6, 1.05, open);
                 return half4(MixFog(lit, i.tint.a), alpha);
             }
             ENDHLSL

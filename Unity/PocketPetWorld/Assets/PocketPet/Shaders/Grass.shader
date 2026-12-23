@@ -8,7 +8,7 @@ Shader "PocketPet/Grass"
     {
         _BaseMap ("Clumps", 2D) = "white" {}
         _Kind ("0 near blades, 1 far blades, 2 clumps", Float) = 0
-        _Tint ("Map color, a: 0 no grass, 1 mown, 2 wild", Color) = (0, 0, 0, 0)
+        _Tint ("Map color (linear), a: 0 no grass, 1 mown, 2 wild", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -81,7 +81,7 @@ Shader "PocketPet/Grass"
                 float rough = Patches(root.xz * 0.09) * 0.65 + Patches(root.xz * 0.31) * 0.35;
                 float tall = lerp(0.055, 0.105, r.x) * lerp(0.75, 1.15, mine);
                 if (wild) tall = lerp(tall * 1.15, lerp(0.14, 0.42, r.x) * lerp(0.45, 1.25, rough), open);
-                float wide = _Kind < 0.5 ? lerp(0.006, 0.0105, r.z) : 0.026;
+                float wide = _Kind < 0.5 ? lerp(0.007, 0.0125, r.z) : 0.026;
                 half3 col = g.rgb * lerp(0.82, 1.22, mine) * lerp(half3(1, 1, 1), half3(1.28, 1.08, 0.72), saturate(r.z * 1.6 - 0.9) * (wild ? 1 : 0.6));
                 if (_Kind > 1.5)
                 {

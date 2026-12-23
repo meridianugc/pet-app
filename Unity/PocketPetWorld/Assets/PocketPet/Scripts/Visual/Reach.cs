@@ -23,15 +23,24 @@ namespace PocketPet
             return d;
         }
 
+        /// Where something is, worked out from its mesh: what is switched off doesn't know yet.
+        public static Bounds Bounds(MeshRenderer r)
+        {
+            if (r.gameObject.activeInHierarchy || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) return r.bounds;
+            var m = f.sharedMesh.bounds; var t = r.transform.localToWorldMatrix; var b = new Bounds(t.MultiplyPoint3x4(m.center), Vector3.zero);
+            for (int i = 0; i < 8; i++) b.Encapsulate(t.MultiplyPoint3x4(m.center + Vector3.Scale(m.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+            return b;
+        }
+
         /// Files everything under root by size.
-        public static int Sort(Transform root)
+        public static int Sort(Transform root, bool ground = true)
         {
             int n = 0;
-            Meadow.Learn(root);
+            if (ground) Meadow.Learn(root);
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.gameObject.layer != 0) continue;
-                float size = r.bounds.size.magnitude;
+                float size = Bounds(r).size.magnitude;
                 for (int i = 0; i < Sizes.Length; i++)
                     if (size < Sizes[i]) { r.gameObject.layer = First + i; n++; break; }
             }
