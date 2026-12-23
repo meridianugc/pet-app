@@ -1,2 +1,2 @@
-back to the city, lane 1.8, 31 mph: finished in 128 s, left the ground 2 times (-902, -19) (-913, 3), sharpest change 12.59 m/s in a frame at (-908, -5), up to 18.9 m off the lane
-back to the city, lane 1.8, 45 mph: finished in 106 s, left the ground 24 times (-879, -26) (-877, -16) (-873, 37) (-889, 80) (-732, 209) (-622, 233) (-589, 261) (-579, 324) (-592, 354) (-604, 381) (-619, 451) (-593, 487) (-588, 491) (-583, 494) (-578, 497) (-575, 498) (-570, 498) (-565, 498) (-561, 498) (-542, 498) (-537, 497) (-529, 496) (-520, 495) (-512, 494), sharpest change 30.95 m/s in a frame at (-604, 381), up to 100.1 m off the lane
+back to the city, lane 1.8, 31 mph: finished in 137 s, left the ground 0 times, sharpest change 0.09 m/s in a frame at (-503, 398), up to 2.4 m off the lane
+back to the city, lane 1.8, 45 mph: finished in 113 s, left the ground 0 times, sharpest change 0.08 m/s in a frame at (-918, -33), up to 2.3 m off the lane
