@@ -184,7 +184,7 @@ namespace PocketPet
                 case "oldtown": OldTownBlock(inner, k, near.transform, far.transform); break;
                 case "port": PortBlock(inner, k, near.transform); break;
                 case "hills": HillsBlock(inner, k, near.transform, far.transform); break;
-                case "arena": ParkingBlock(inner, near.transform, "ARENA PARKING"); break;
+                case "arena": BayArenaLot(inner, k); break;
                 default: MidBlock(inner, k, near.transform, far.transform); break;
             }
             far.SetActive(false);
@@ -204,11 +204,11 @@ namespace PocketPet
         {
             int kind = k % 3 == 0 ? 2 : 0;
             TowersOn(inner, k + 31, kind, 1.9f + k * 37 % 5 * 0.16f);
-            if (kind == 2) Plaza(near, Rect.MinMaxRect(inner.center.x + 1.6f, inner.center.y + 1.6f, inner.xMax - 1.5f, inner.yMax - 1.5f), k);
+            if (kind == 2) BayPlaza(near, Rect.MinMaxRect(inner.center.x + 1.6f, inner.center.y + 1.6f, inner.xMax - 1.5f, inner.yMax - 1.5f), k);
         }
 
         /// A paved corner between towers: trees in stone beds you can sit on, and a low round fountain.
-        void Plaza(Transform parent, Rect r, int seed)
+        void BayPlaza(Transform parent, Rect r, int seed)
         {
             var k = new Kit { Chart = true }; var stone = Sf("ashlar", "#CFC8BA"); var pave = Sf("slabs", seed % 2 == 0 ? "#C9C2B4" : "#A9ABAA"); var c = V(r.center.x, 0.05f, r.center.y);
             k.Box(pave, V(r.center.x, 0.03f, r.center.y), V(r.width, 0.06f, r.height));
@@ -242,17 +242,6 @@ namespace PocketPet
             var kit = new Kit { Chart = true }; var fronts = OpenBay(inner);
             RowOn(kit, fronts, inner, north, k + 17);
             CloseFronts(fronts, kit, "Bay row " + k);
-        }
-
-        void PortBlock(Rect inner, int k, Transform near)
-        {
-            // A big warehouse and a container yard.
-            var whRect = Rect.MinMaxRect(inner.xMin + 3, inner.center.y + 2, inner.xMax - 3, inner.yMax - 3);
-            HallBody(root, whRect, 12, "corrugated", k % 2 == 0 ? "#6F7F8C" : "#8A7D6B", "#4A525C", k, "Warehouse");
-            for (float x = whRect.xMin + 5; x < whRect.xMax - 4; x += 9)
-                Shapes.Box(near, V(x, 2.4f, whRect.yMin - 0.12f), V(4.2f, 4.6f, 0.3f), Surf.Get("corrugated", "#C9CED8"), "Roll-up door");
-            Solid(whRect, 12.6f, MapBlock);
-            Containers(near, Rect.MinMaxRect(inner.xMin + 3, inner.yMin + 3, inner.xMax - 3, inner.center.y - 3), k);
         }
 
         void Containers(Transform parent, Rect yard, int seed)
@@ -290,7 +279,7 @@ namespace PocketPet
             if (k % 3 == 0)
             {
                 TowersOn(inner, k + 47, 5, 1.1f);
-                ParkingBlock(Rect.MinMaxRect(inner.xMin + 2, inner.yMin + 2, inner.xMax - 2, inner.center.y - 2), near, null);
+                var lot = OpenBay(inner); BayParking(lot, Rect.MinMaxRect(inner.xMin + 2, inner.yMin + 2, inner.xMax - 2, inner.center.y - 2), k); CloseFronts(lot, new Kit { Chart = true }, "Bay lot " + k);
             }
             else if (k % 3 == 1) TowersOn(inner, k + 47, 0, 1.15f);
             else { BrickRow(near, far, inner, false, k); BrickRow(near, far, inner, true, k + 9); }
@@ -309,76 +298,23 @@ namespace PocketPet
             if (sign != null) Sign(V(r.xMin + 4, 2.4f, r.yMin + 0.4f), 180, sign, "#2D6CDF", 4.2f, 0.8f, parent);
         }
 
-        // ---------- The river and its crossings ----------
-
-        void River()
-        {
-            var water = Surf.Water("#2B6478", 0.35f);
-            var deep = Shapes.Mat(Shapes.Hex("#2B5F84"), 0.2f);
-            Look.Ground(root, Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax + 140), RiverY, water, "River");
-            Look.Ground(root, Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax + 140), RiverY - 1.2f, deep, "River bed");
-            Map.Add((Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax), MapWater, 2));
-            var wall = Shapes.Mat(Shapes.Hex("#B7B0A2"), 0.15f);
-            var cap = Shapes.Mat(Shapes.Hex("#D9D4CA"), 0.2f);
-            foreach (var x in new[] { RiverW, RiverE })
-            {
-                float len = World.yMax + 140 - SandEdge, mid = (World.yMax + 140 + SandEdge) / 2;
-                Shapes.Box(root, V(x, (RiverY - 1.4f) / 2, mid), V(0.8f, -RiverY + 1.4f, len), wall, "River wall");
-                Shapes.Box(root, V(x, 0.08f, mid), V(1.1f, 0.16f, len), cap, "River wall cap");
-                // A railing along the riverwalk.
-                float rx = x + (x == RiverW ? -0.3f : 0.3f);
-                Shapes.Box(root, V(rx, 1.0f, mid), V(0.07f, 0.07f, len), Pole, "Rail");
-                for (float z = SandEdge + 2; z < World.yMax; z += 3)
-                {
-                    if (Mathf.Abs(z - BridgeZ) < 9 || Mathf.Abs(z - TunnelZ) < 8 || Mathf.Abs(z - CoastZ) < 8) continue;
-                    Shapes.Box(root, V(rx, 0.5f, z), V(0.06f, 1.0f, 0.06f), Pole, "Rail post");
-                }
-            }
-            // The water itself can't be walked or driven on, except over the bridges.
-            float bh = 6 + Sidewalk + 0.3f, th = 5 + Sidewalk + 0.3f;
-            float ch = 4.5f + Sidewalk + 0.3f;
-            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, SandEdge - 900, RiverE + 0.5f, CoastZ - ch));
-            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, CoastZ + ch, RiverE + 0.5f, BridgeZ - bh));
-            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, BridgeZ + bh, RiverE + 0.5f, TunnelZ - th));
-            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, TunnelZ + th, RiverE + 0.5f, World.yMax));
-            // Piers and cranes of the port on the east bank, south of the bridge.
-            var pierMat = Shapes.Mat(Shapes.Hex("#8C857A"), 0.15f);
-            for (float z = BayS + 6; z < BridgeZ - 22; z += 30)
-            {
-                Shapes.Box(root, V(RiverE - 14, -0.35f, z), V(26, 0.9f, 12), pierMat, "Pier");
-                for (float px = RiverE - 25; px < RiverE; px += 6) Shapes.Cylinder(root, V(px, RiverY - 0.5f, z + 5), V(0.5f, 1.4f, 0.5f), pierMat, "Piling");
-                Crane(V(RiverE - 16, 0.1f, z), (int)z);
-            }
-            Pins.Add((new Vector2((RiverW + RiverE) / 2, 160), MapWater, "Silver River"));
-        }
-
-        void Crane(Vector3 at, int seed)
-        {
-            var steel = Shapes.Mat(Shapes.Hex(seed % 2 == 0 ? "#D9443A" : "#E0A32E"), 0.3f);
-            var g = new GameObject("Port crane").transform;
-            g.SetParent(root, false);
-            g.position = at;
-            foreach (var (x, z) in new[] { (-4f, -4f), (4f, -4f), (-4f, 4f), (4f, 4f) }) Shapes.Box(g, V(x, 11, z), V(0.9f, 22, 0.9f), steel, "Leg");
-            Shapes.Box(g, V(0, 22.4f, 0), V(9.5f, 1.4f, 9.5f), steel, "Frame");
-            Shapes.Box(g, V(-10, 25, 0), V(46, 1.6f, 2.2f), steel, "Boom");
-            Shapes.Box(g, V(6, 24.4f, 0), V(5, 3.6f, 4), Shapes.Mat(Shapes.Hex("#E9ECF2"), 0.3f), "Cab");
-            Shapes.Cylinder(g, V(-24, 16, 0), V(0.05f, 8.4f, 0.05f), Pole, "Cable");
-            Shapes.Box(g, V(-24, 7.4f, 0), V(2.5f, 0.6f, 6), Pole, "Spreader");
-        }
-
         static readonly Material BridgeConcrete = Surf.Get("concrete", "#A9A49A");
 
         void Deck(float z, float half, Transform parent)
         {
-            float x0 = RiverW - 1, x1 = RiverE + 1;
-            Shapes.Box(parent, V((x0 + x1) / 2, -0.6f, z), V(x1 - x0, 1.2f, half * 2 + 0.8f), BridgeConcrete, "Deck");
+            float x0 = RiverW - 1, x1 = RiverE + 1; var k = new Kit { Chart = true }; var iron = Pt("#2F353B", 0.5f); var steel = Pt("#59626A", 0.45f);
+            k.Box(BridgeConcrete, V((x0 + x1) / 2, -0.35f, z), V(x1 - x0, 0.7f, half * 2 + 0.8f), 0, 0.5f, true, true);
+            // Girders and cross beams under the road, seen from the water.
+            for (float g = -half + 1; g <= half - 0.9f; g += (half * 2 - 2) / 4) k.Box(steel, V((x0 + x1) / 2, -1.0f, z + g), V(x1 - x0, 0.7f, 0.3f), 0, 0.5f, true, true);
             foreach (int side in new[] { -1, 1 })
             {
                 float zz = z + side * (half + 0.25f);
-                Shapes.Box(parent, V((x0 + x1) / 2, 0.45f, zz), V(x1 - x0, 0.9f, 0.3f), BridgeConcrete, "Parapet");
-                Shapes.Box(parent, V((x0 + x1) / 2, 1.1f, zz), V(x1 - x0, 0.08f, 0.12f), Pole, "Top rail");
+                k.Box(BridgeConcrete, V((x0 + x1) / 2, 0.22f, zz), V(x1 - x0, 0.44f, 0.4f), 0, 0.5f, true, true); foreach (float y in new[] { 0.62f, 0.86f, 1.12f }) k.Tube(iron, V(x0, y, zz), V(x1, y, zz), y > 1 ? 0.05f : 0.025f, 6, false);
+                for (float x = x0 + 0.5f; x < x1; x += 2.2f) k.Box(iron, V(x, 0.78f, zz), V(0.08f, 0.72f, 0.12f));
+                for (float x = x0 + 12; x < x1 - 6; x += 24) { k.Box(BridgeConcrete, V(x, 0.7f, zz), V(0.7f, 1.4f, 0.55f)); k.Cyl(iron, V(x, 1.4f, zz), 0.09f, 5.2f, 8, true, 0.5f, 0.06f); k.Tube(iron, V(x, 6.5f, zz), V(x, 6.9f, zz - side * 1.5f), 0.045f, 6); k.Cyl(iron, V(x, 6.62f, zz - side * 1.6f), 0.26f, 0.22f, 12, true, 0.5f, 0.08f); k.Dome(Shapes.Glow(Shapes.Hex("#FFE9BE")), V(x, 6.62f, zz - side * 1.6f), 0.2f, -0.14f, 10, 3); }
                 Solids.Add(Rect.MinMaxRect(x0, zz - 0.2f, x1, zz + 0.2f));
             }
+            k.Build(parent, "Deck", true, true);
         }
 
         void Seg(Transform parent, Vector3 a, Vector3 b, float thick, Material m, string name)
@@ -387,141 +323,6 @@ namespace PocketPet
             if (d.sqrMagnitude < 0.0001f) return;
             var s = Shapes.Box(parent, (a + b) / 2, V(thick, thick, d.magnitude), m, name);
             s.transform.rotation = Quaternion.LookRotation(d);
-        }
-
-        /// The Bay Bridge: a real suspension bridge with two towers, main cables and hangers.
-        void BayBridge()
-        {
-            var g = new GameObject("Bay Bridge").transform;
-            g.SetParent(root, false);
-            float half = 6 + Sidewalk, z = BridgeZ;
-            Deck(z, half, g);
-            var tower = Shapes.Mat(Shapes.Hex("#C0392B"), 0.35f);       // a classic red bridge
-            var cable = Shapes.Mat(Shapes.Hex("#9E2F24"), 0.4f);
-            float tw = RiverW + 30, te = RiverE - 30, top = 46, mid = (tw + te) / 2, sag = 9;
-            foreach (var tx in new[] { tw, te })
-            {
-                foreach (int side in new[] { -1, 1 })
-                {
-                    float zz = z + side * (half + 1.3f);
-                    Shapes.Box(g, V(tx, (top + RiverY) / 2, zz), V(2.0f, top - RiverY, 2.4f), tower, "Tower leg");
-                }
-                foreach (var y in new[] { 12f, 30f, top - 1 })
-                    Shapes.Box(g, V(tx, y, z), V(1.8f, 1.8f, (half + 1.3f) * 2 + 2.4f), tower, "Tower beam");
-                Shapes.Box(g, V(tx, RiverY + 0.2f, z), V(7, 2.2f, half * 2 + 8), BridgeConcrete, "Tower base");
-                foreach (int side in new[] { -1, 1 }) Shapes.Ball(g, V(tx, top + 0.4f, z + side * (half + 1.3f)), 0.5f, Shapes.Glow(Shapes.Hex("#FF3B30")), "Air light");
-            }
-            float CableY(float x)
-            {
-                if (x >= tw && x <= te) { float t = (x - mid) / (te - tw) * 2; return sag + (top - sag) * t * t; }
-                if (x < tw) return Mathf.Lerp(1.4f, top, (x - (RiverW - 5)) / (tw - (RiverW - 5)));
-                return Mathf.Lerp(top, 1.4f, (x - te) / ((RiverE + 5) - te));
-            }
-            foreach (int side in new[] { -1, 1 })
-            {
-                float zz = z + side * (half + 0.9f);
-                Vector3 last = V(RiverW - 5, CableY(RiverW - 5), zz);
-                for (float x = RiverW - 2; x <= RiverE + 5.01f; x += 3)
-                {
-                    var p = V(x, CableY(x), zz);
-                    Seg(g, last, p, 0.45f, cable, "Main cable");
-                    last = p;
-                    if (x > RiverW + 1 && x < RiverE - 1 && Mathf.Abs(x - tw) > 1.5f && Mathf.Abs(x - te) > 1.5f && p.y > 1.6f)
-                        Shapes.Cylinder(g, V(x, (p.y + 1.1f) / 2, zz), V(0.08f, (p.y - 1.1f) / 2, 0.08f), cable, "Hanger");
-                }
-                // Anchors on both banks.
-                foreach (var ax in new[] { RiverW - 5, RiverE + 5 })
-                    Shapes.Box(g, V(ax, 0.9f, zz + side * 0.6f), V(3.4f, 1.8f, 2.2f), BridgeConcrete, "Anchor");
-            }
-            Sign(V(RiverW - 4, 3.2f, z - half - 2.6f), 270, "BAY BRIDGE", "#9E2F24", 4.6f, 1.0f);
-            Sign(V(RiverE + 12, 3.2f, z + half + 2.6f), 90, "WELCOME TO SILVER BAY", "#1F5F8F", 6.4f, 1.0f);
-            Map.Add((Rect.MinMaxRect(RiverW, z - half, RiverE, z + half), Shapes.Hex("#C0392B"), 3));
-            Pins.Add((new Vector2(mid, z - 14), Shapes.Hex("#C0392B"), "Bay Bridge"));
-        }
-
-        /// Tunnel Road's crossing: a green steel truss bridge.
-        void TunnelBridge()
-        {
-            var g = new GameObject("Truss bridge").transform;
-            g.SetParent(root, false);
-            float half = 5 + Sidewalk, z = TunnelZ;
-            Deck(z, half, g);
-            var steel = Shapes.Mat(Shapes.Hex("#3F6E5A"), 0.35f);
-            float x0 = RiverW + 1, x1 = RiverE - 1, h = 6.2f;
-            foreach (int side in new[] { -1, 1 })
-            {
-                float zz = z + side * (half + 0.6f);
-                Shapes.Box(g, V((x0 + x1) / 2, h, zz), V(x1 - x0 - 6, 0.5f, 0.5f), steel, "Top chord");
-                Shapes.Box(g, V((x0 + x1) / 2, 0.3f, zz), V(x1 - x0, 0.5f, 0.5f), steel, "Bottom chord");
-                int bays = Mathf.RoundToInt((x1 - x0) / 7.5f);
-                float step = (x1 - x0) / bays;
-                for (int i = 0; i <= bays; i++)
-                {
-                    float x = x0 + i * step;
-                    float yTop = i == 0 || i == bays ? 0.3f : h;
-                    if (i > 0 && i < bays) Shapes.Box(g, V(x, (h + 0.3f) / 2, zz), V(0.4f, h, 0.4f), steel, "Vertical");
-                    if (i < bays)
-                    {
-                        float xn = x + step;
-                        float yn = i + 1 == bays ? 0.3f : h;
-                        Seg(g, V(x, i == 0 ? 0.3f : 0.3f, zz), V(xn, yn, zz), 0.35f, steel, "Diagonal");
-                        if (i > 0) Seg(g, V(x, yTop, zz), V(xn, 0.3f, zz), 0.35f, steel, "Diagonal");
-                    }
-                }
-            }
-            for (float x = x0 + 9; x < x1 - 6; x += 12) Shapes.Box(g, V(x, h + 0.1f, z), V(0.4f, 0.4f, half * 2 + 1.2f), steel, "Top brace");
-            Shapes.Box(g, V((RiverW + RiverE) / 2, RiverY - 0.4f, z), V(5, 2.4f, half * 2 + 4), BridgeConcrete, "Pier");
-            Map.Add((Rect.MinMaxRect(RiverW, z - half, RiverE, z + half), Shapes.Hex("#3F6E5A"), 3));
-        }
-
-        /// Cliff Ridge, the rocky hill east of the river, and the Ridge Tunnel through it.
-        /// The roof and the rock over the road hide while you're inside, so you can see your car.
-        void CliffRidge()
-        {
-            var rock = Shapes.Mat(Shapes.Hex("#857A69"), 0.08f);
-            var rock2 = Shapes.Mat(Shapes.Hex("#6F6657"), 0.08f);
-            var green = Shapes.Mat(Shapes.Hex("#5F8F4E"), 0.05f);
-            float x0 = BayW + 8.5f, x1 = BayAves[0] - 5 - Sidewalk - 0.4f;
-            float zS = BayStreetZ[2] + 4.5f + Sidewalk + 0.4f, zN = BayStreetZ[3] - 4.5f - Sidewalk - 0.4f;
-            float roadHalf = 5 + Sidewalk + 0.4f;
-            var g = new GameObject("Cliff Ridge").transform;
-            g.SetParent(root, false);
-            // Two big rock masses either side of the road, with grass on their shoulders.
-            foreach (var (zc, rz) in new[] { ((zS + TunnelZ - roadHalf) / 2, (TunnelZ - roadHalf - zS) / 2), ((TunnelZ + roadHalf + zN) / 2, (zN - TunnelZ - roadHalf) / 2) })
-            {
-                var b = Shapes.Ball(g, V((x0 + x1) / 2, 0, zc), 1, rock, "Ridge");
-                b.transform.localScale = V(x1 - x0, 48, rz * 2);
-                var t = Shapes.Ball(g, V((x0 + x1) / 2 + 3, 10, zc), 1, green, "Ridge top");
-                t.transform.localScale = V((x1 - x0) * 0.8f, 30, rz * 1.6f);
-                Solids.Add(Rect.MinMaxRect(x0, zc - rz, x1, zc + rz));
-                Map.Add((Rect.MinMaxRect(x0, zc - rz, x1, zc + rz), Shapes.Hex("#7A8F5E"), 3));
-                for (int i = 0; i < 5; i++)
-                    Catalog.Spawn(g, new[] { "Rock_Medium_" + (1 + i % 3), "Rock_Medium_1" }, V(x0 + 6 + i * 11, 0, zc + (i % 2 == 0 ? rz - 2 : -rz + 2)), i * 70, V(5, 4, 5), true, "Boulder");
-                for (int i = 0; i < 4; i++)
-                    Catalog.Spawn(g, new[] { "Pine_" + (1 + i % 5), "Pine_1" }, V(x0 + 10 + i * 13, 17, zc + (i % 2 == 0 ? 3 : -4)), i * 40, V(4, 9, 4), true, "Pine");
-            }
-            // The tunnel: walls with lights, a roof, and portals at both ends.
-            var wall = Shapes.Mat(Shapes.Hex("#C9C3B6"), 0.2f);
-            float tx0 = TunnelBox.xMin, tx1 = TunnelBox.xMax, wallZ = 5 + Sidewalk + 0.15f;
-            foreach (int side in new[] { -1, 1 })
-            {
-                Shapes.Box(g, V((tx0 + tx1) / 2, 3.2f, TunnelZ + side * wallZ), V(tx1 - tx0, 6.4f, 0.3f), wall, "Tunnel wall");
-                Shapes.Box(g, V((tx0 + tx1) / 2, 5.4f, TunnelZ + side * (wallZ - 0.2f)), V(tx1 - tx0, 0.12f, 0.1f), Shapes.Glow(Shapes.Hex("#FFD9A0")), "Tunnel light");
-                Solids.Add(Rect.MinMaxRect(tx0, TunnelZ + side * wallZ - 0.2f, tx1, TunnelZ + side * wallZ + 0.2f));
-            }
-            var cap = new GameObject("Tunnel roof").transform;
-            cap.SetParent(g, false);
-            Shapes.Box(cap, V((tx0 + tx1) / 2, 6.7f, TunnelZ), V(tx1 - tx0, 0.6f, wallZ * 2 + 0.6f), wall, "Roof");
-            var over = Shapes.Ball(cap, V((tx0 + tx1) / 2, 7.0f, TunnelZ), 1, rock2, "Rock over the tunnel");
-            over.transform.localScale = V(tx1 - tx0 + 6, 26, (roadHalf + 6) * 2);
-            tunnelCap = cap.gameObject;
-            foreach (var px in new[] { tx0, tx1 })
-            {
-                Shapes.Box(g, V(px, 7.6f, TunnelZ), V(1.4f, 2.4f, wallZ * 2 + 3), BridgeConcrete, "Portal");
-                foreach (int side in new[] { -1, 1 }) Shapes.Box(g, V(px, 3.2f, TunnelZ + side * (wallZ + 0.9f)), V(1.4f, 6.4f, 1.6f), BridgeConcrete, "Portal side");
-                Sign(V(px + (px == tx0 ? -0.75f : 0.75f), 7.6f, TunnelZ), px == tx0 ? 270 : 90, "RIDGE TUNNEL", "#3A3F4C", 5.4f, 0.9f, g);
-            }
-            Pins.Add((new Vector2((x0 + x1) / 2, TunnelZ), Shapes.Hex("#857A69"), "Ridge Tunnel"));
         }
 
         /// Called every frame: the rock over the tunnel hides while the camera is in or near it.
@@ -534,59 +335,6 @@ namespace PocketPet
             var big = Rect.MinMaxRect(TunnelBox.xMin - 22, TunnelBox.yMin - 14, TunnelBox.xMax + 22, TunnelBox.yMax + 14);
             bool inside = big.Contains(new Vector2(p.x, p.z)) && p.y < 40;
             if (tunnelCap.activeSelf == inside) tunnelCap.SetActive(!inside);
-        }
-
-        // ---------- Fairway Country Club ----------
-
-        void Golf()
-        {
-            var area = Rect.MinMaxRect(BayW + 4, BayN + 8 + 4, BayE - 4, NorthZ - 6);
-            var fair = Shapes.Mat(Shapes.Hex("#7CC36B"), 0.1f);
-            var rough = Shapes.Mat(Shapes.Hex("#5E9E50"), 0.08f);
-            var sand = Surf.Get("sand", "#E8D9A8", 1, true);
-            var green = Shapes.Mat(Shapes.Hex("#9BE07F"), 0.12f);
-            var water = Surf.Water("#2C7C96", 0.4f);
-            Look.Ground(root, area, 0.01f, Look.Lawn(0.25f), "Club rough");
-            Map.Add((area, MapPark, 2));
-            var rng = new System.Random(5);
-            // Nine holes in a row on both sides of Exchange Avenue.
-            for (int h = 0; h < 9; h++)
-            {
-                bool west = h < 5;
-                float x = west ? area.xMin + 30 + h * 62 : GolfAve + 40 + (h - 5) * 70;
-                if (!west && x > area.xMax - 25) continue;
-                var fw = Shapes.Ball(root, V(x, 0.0f, area.center.y), 1, fair, "Fairway");
-                fw.transform.localScale = V(26, 0.1f, area.height * 0.78f);
-                var gr = Shapes.Ball(root, V(x + 4, 0.03f, area.yMax - 22), 1, green, "Green");
-                gr.transform.localScale = V(18, 0.1f, 14);
-                Shapes.Cylinder(root, V(x + 4, 1.4f, area.yMax - 22), V(0.04f, 1.4f, 0.04f), Pole, "Flag pole");
-                Shapes.Box(root, V(x + 4.45f, 2.5f, area.yMax - 22), V(0.8f, 0.5f, 0.03f), Shapes.Mat(Shapes.Hex(h % 2 == 0 ? "#E5484D" : "#F2C14E"), 0.2f), "Flag");
-                var bunker = Shapes.Ball(root, V(x - 10, 0.02f, area.yMax - 34 - (float)rng.NextDouble() * 10), 1, sand, "Bunker");
-                bunker.transform.localScale = V(9, 0.1f, 6);
-                if (h % 3 == 1)
-                {
-                    var pond = Shapes.Ball(root, V(x + 14, 0.03f, area.center.y - 8), 1, water, "Pond");
-                    pond.transform.localScale = V(16, 0.1f, 22);
-                }
-                Shapes.Box(root, V(x, 0.05f, area.yMin + 14), V(5, 0.1f, 4), rough, "Tee box");
-                for (int t = 0; t < 3; t++) Tree(V(x + (t % 2 == 0 ? -20 : 20), 0, area.yMin + 30 + t * 45 + (float)rng.NextDouble() * 10), 3.2f, 7.5f);
-            }
-            // The clubhouse on Exchange Avenue.
-            var site = Site("golf");
-            var cream = Shapes.Mat(Shapes.Hex("#F1EADB"), 0.2f);
-            var roof = Shapes.Mat(Shapes.Hex("#2F4A3A"), 0.25f);
-            var foot = Rect.MinMaxRect(GolfAve + 5 + Sidewalk + 0.6f, BayN + 30, GolfAve + 50, BayN + 62);
-            Shapes.Box(root, V(foot.center.x, 3.6f, foot.center.y), V(foot.width, 7.2f, foot.height), cream, "Clubhouse");
-            var rf = Shapes.Box(root, V(foot.center.x, 8.4f, foot.center.y), V(foot.width + 1.6f, 2.4f, foot.height + 1.6f), roof, "Clubhouse roof");
-            for (float z = foot.yMin + 3; z < foot.yMax - 2; z += 4)
-                Shapes.Box(root, V(foot.xMin - 0.05f, 3.2f, z), V(0.1f, 2.6f, 2.2f), Shapes.Mat(Shapes.Hex("#2A3442"), 0.9f), "Window");
-            Solid(foot, 9.6f, MapBlock);
-            FrontDoor(site, V(foot.xMin, 0, foot.center.y), 90, Shapes.Mat(Shapes.Hex("#2F4A3A"), 0.4f));
-            Sign(V(foot.xMin - 0.1f, 6.2f, foot.center.y), 270, "FAIRWAY COUNTRY CLUB", site.Color, 9, 1.1f);
-            site.Foot = foot;
-            ParkingBlock(Rect.MinMaxRect(foot.xMin, foot.yMax + 4, foot.xMax, foot.yMax + 28), root, null);
-            for (int i = 0; i < 4; i++) Catalog.Spawn(root, new[] { "kart-oobi", "sedan" }, V(foot.xMax - 6 - i * 3, 0, foot.yMin - 3), 0, V(1.4f, 0, 2.4f), true, "Golf cart");
-            Pins.Add((new Vector2(GolfAve + 120, area.center.y), MapPark, "Fairway CC"));
         }
 
         // ---------- The businesses' buildings ----------
