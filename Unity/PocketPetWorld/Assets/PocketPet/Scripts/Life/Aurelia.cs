@@ -735,8 +735,6 @@ namespace PocketPet
             Jet.Letters(L.Root, P(-2205, 2.4f, -1014.25f), 0, "AUTONOLEGGIO · CAR RENTAL", "#1C2A44", 2.8f, 0.4f);
             // Airside fence, control tower, hangars, the jets at the gates.
             Solid(-2420, -1090, tx0, -1086); Solid(tx1, -1090, -1880, -1086);
-            for (float x = -2420; x < -1880; x += 3) { if (x > tx0 && x < tx1) continue; k.Box(steel, P(x, 1.2f, -1088), new Vector3(0.08f, 2.4f, 0.08f), 0, 0.5f); }
-            k.Box(Shapes.Mat(Shapes.Hex("#AAB3BC"), 0.4f), P(-2420 + 270, 1.2f, -1088), new Vector3(540, 2.2f, 0.03f), 0, 0.5f);
             for (int h = 0; h < 2; h++) Solid(-2595 + h * 90, -1175, -2525 + h * 90, -1125);
             var lv = new[] { Jet.AureliaAir, Jet.MapleAir, Jet.AureliaAir, Jet.Nordvind, Jet.Skyline };
             for (int g = 0; g < 5; g++)
