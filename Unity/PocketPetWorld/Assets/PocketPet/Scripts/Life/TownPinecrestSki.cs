@@ -83,6 +83,7 @@ namespace PocketPet
         {
             if (Mtn.Groomed(x, z, 5) || Mtn.OnSled(x, z, 4)) return true;
             var q = new Vector2(x, z);
+            if ((q - new Vector2(-1474, 380)).sqrMagnitude < 81) return true;   // where the snowcat parks
             if (Campground.Contains(q) || DeerMeadow.Contains(q)) return true;
             if (BizClear(x, z)) return true;
             if ((q - new Vector2(FallsView.x, FallsView.z)).sqrMagnitude < 26 * 26) return true;
@@ -414,33 +415,8 @@ namespace PocketPet
             center.y = G(center.x, center.z) - 0.4f;
             var f = new GameObject("Bridal Veil Falls").transform; f.SetParent(g, false);
             f.position = center; f.rotation = Quaternion.LookRotation(-up);   // local +z looks back toward the viewpoint
-            var rock = Shapes.Mat(Shapes.Hex("#6E6A66"), 0.15f);
-            var dark = Shapes.Mat(Shapes.Hex("#57534F"), 0.15f);
-            float hgt = 15;
-            // A horseshoe of rock round a plunge pool.
-            for (int k = -4; k <= 4; k++)
-            {
-                float a = k * 22 * Mathf.Deg2Rad;
-                var at = new Vector3(Mathf.Sin(a) * 8, 0, -Mathf.Cos(a) * 8);
-                float h = hgt * (1 - Mathf.Abs(k) * 0.08f);
-                var b = Shapes.Box(f, at + V(0, h / 2 - 1, 0), V(5.2f, h + 2, 3.5f), k % 2 == 0 ? rock : dark, "Cliff");
-                b.transform.localRotation = Quaternion.Euler(0, -k * 22, (k * 7) % 5);
-                Shapes.Box(f, at + V(0, h + 1.1f, 0), V(5.4f, 0.35f, 3.7f), PineSnow, "Snow on the rocks").transform.localRotation = Quaternion.Euler(0, -k * 22, 0);
-            }
-            foreach (var (x, z, s) in new[] { (-4.5f, 3.5f, 2.2f), (5, 2.5f, 1.8f), (3, 5.5f, 1.2f), (-2.5f, 6.5f, 1.4f) })
-                Shapes.Ball(f, V(x, s * 0.3f, z), s, rock, "Boulder");
-            // The pool and the falling water (Life scrolls it).
-            var pool = Shapes.Cylinder(f, V(0, 0.25f, 0.5f), V(10, 0.05f, 7), Shapes.Mat(new Color(0.24f, 0.52f, 0.62f, 0.85f), 0.9f), "Plunge pool");
-            var water = Shapes.Box(f, V(0, hgt / 2, -6.2f), V(2.6f, hgt, 0.2f), Shapes.Mat(new Color(0.86f, 0.93f, 0.98f, 0.82f), 0.85f), "Falling water");
-            FallsWater = water.transform;
-            Shapes.Box(f, V(0, hgt / 2, -6.05f), V(1.4f, hgt, 0.12f), Shapes.Glow(new Color(0.9f, 0.96f, 1f)), "Water sheen");
-            // Icicles down the sides.
-            for (int k = 0; k < 10; k++)
-            {
-                float x = (k < 5 ? -1 : 1) * (1.8f + (k % 5) * 0.45f);
-                float l = 1.2f + (k * 37 % 10) * 0.25f;
-                Shapes.Cylinder(f, V(x, hgt - l / 2, -6.0f), V(0.18f, l / 2, 0.18f), Shapes.Mat(new Color(0.85f, 0.94f, 1f, 0.9f), 0.9f), "Icicle");
-            }
+            const float hgt = 15;
+            FallsLook(f, hgt);
             FallsTop = f.TransformPoint(V(0, hgt, -6.2f));
             // A railing at the viewpoint and a bench.
             var vr = Quaternion.LookRotation(up);

@@ -284,6 +284,48 @@ namespace PocketPet
             });
         }
 
+        /// The falls: a hollow worn in the rock, half frozen, with water still running down the middle.
+        void FallsLook(Transform f, float hgt)
+        {
+            var rocks = new Soft(); var ice = Shapes.Mat(Shapes.Hex("#BFDDEA"), 0.92f);
+            Vector3 Wall(float u, float v)
+            {
+                // Up the inside, over the lip, down the back.
+                float a = Mathf.Lerp(-108, 108, u) * Mathf.Deg2Rad, top = hgt * (1 - 0.34f * Mathf.Pow(Mathf.Abs(u * 2 - 1), 1.6f)) + 1.6f * Mathf.PerlinNoise(u * 9, 2) - (Mathf.Abs(a) < 0.17f ? 0.9f : 0);
+                float up = v < 0.6f ? v / 0.6f : v < 0.75f ? 1 : 1 - (v - 0.75f) / 0.25f, outBy = v < 0.6f ? 0 : v < 0.75f ? (v - 0.6f) / 0.15f * 3.4f : 3.4f + (v - 0.75f) / 0.25f * 5; outBy *= 1 - Mathf.Pow(Mathf.Abs(u * 2 - 1), 3);
+                float y = up * top - (v > 0.75f ? (v - 0.75f) * 8 : 0.4f), r = 7.0f + outBy + Mathf.PerlinNoise(u * 13, y * 0.35f) * 1.9f + Mathf.PerlinNoise(u * 31 + 7, y * 0.8f) * 0.8f - up * 0.9f;
+                return V(Mathf.Sin(a) * r, y, -Mathf.Cos(a) * r);
+            }
+            var b = Place(f.position, 14, "Bridal Veil Falls rock", (k, snow, lit) =>
+            {
+                rocks.Sheet(46, 26, (i, j) => Wall(i / 45f, j / 25f), Vector3.up);
+                foreach (int e in new[] { -1, 1 }) snow.Sheet(20, 5, (i, j) => { float u = 0.5f + e * Mathf.Lerp(0.055f, 0.49f, i / 19f); var p = Wall(u, Mathf.Lerp(0.585f, 0.82f, j / 4f)); return p + V(0, 0.05f + 0.55f * Mathf.Sqrt(Mathf.Max(0, Mathf.Sin(j / 4f * Mathf.PI))) * (0.6f + Mathf.PerlinNoise(i * 0.5f, e)), 0); }, Vector3.up);
+                for (int i = 0; i < 16; i++) { float a = (i * 24 - 60) * Mathf.Deg2Rad, r = 0.7f + i * 7 % 5 * 0.24f, w = 5.6f + i % 3 * 0.5f; if (Mathf.Sin(a) < -0.55f) continue; var p = V(Mathf.Cos(a) * w, 0, 0.8f + Mathf.Sin(a) * 4.6f); Crag(rocks, p, r, r, i + 200, 9, 5); snow.Heap(p + V(0, r * 0.8f, 0), r * 0.6f, r * 0.25f, 1, 0, 9, 4); }
+                // The pool: dark water with a rim of ice.
+                const int N = 36; var deep = Shapes.Mat(Shapes.Hex("#2C6474"), 0.95f); Vector3 E(float t, float r) => V(Mathf.Cos(t) * 5.2f * r, 0.27f, 0.4f + Mathf.Sin(t) * 4.2f * r - 1.2f * (1 - r));
+                for (int i = 0; i < N; i++) { float t = i * Mathf.PI * 2 / N, q = t + Mathf.PI * 2 / N; float R(int n) => 0.72f + 0.16f * Mathf.PerlinNoise(n % N * 0.5f, 5); k.Tri(deep, V(0, 0.25f, -0.8f), E(q, 1) + V(0, -0.02f, 0), E(t, 1) + V(0, -0.02f, 0), Vector2.zero, Vector2.up, Vector2.one); k.Face(ice, E(t, R(i)), E(t, 1.06f), E(q, 1.06f), E(q, R(i + 1)), Vector2.one * 0.5f); }
+                // Frozen curtains either side: columns that hang, swell and break up.
+                for (int i = 0; i < 34; i++)
+                {
+                    int e = i % 2 == 0 ? -1 : 1; float u = 0.5f + e * (0.045f + i / 34f * 0.24f + i * 13 % 7 * 0.004f), len = (i % 5 == 0 ? 0.92f : 0.25f + i * 29 % 11 * 0.05f) * hgt * 0.8f, w = 0.2f + i * 11 % 6 * 0.05f; var top = Wall(u, 0.57f) * 0.965f; top.y = Wall(u, 0.6f).y - 0.1f; var last = top;
+                    for (int n = 1; n <= 5; n++) { float t = n / 5f; var p = V(top.x * (1 - 0.03f * t), top.y - len * t, top.z * (1 - 0.05f * t)); float w0 = w * (1.15f - (t - 0.2f) * 0.9f), w1 = n == 5 ? 0.02f : w * (1.15f - t * 0.9f); k.Tube(ice, last, p, w0, 7, false, w1); last = p; }
+                    if (i % 5 == 0) k.Cyl(ice, V(top.x * 0.93f, 0.1f, top.z * 0.93f), w * 2.2f, 1.1f, 8, true, 0.5f, 0.12f);
+                }
+            });
+            b.G.rotation = f.rotation; rocks.Build(b.G, PineRock, "Cliff", true);
+            // The water: strands that part and join on the way down, in front of a soft sheet.
+            FallsWater = new GameObject("Falling water").transform; FallsWater.SetParent(f, false); FallsWater.localPosition = V(0, hgt / 2, -6.2f);
+            var sheet = new Kit(); var foam = new Kit(); var veil = Shapes.Mat(new Color(0.80f, 0.90f, 0.96f, 0.72f), 0.85f); var white = Shapes.Mat(Shapes.Hex("#F4FAFD"), 0.6f);
+            for (int n = 0; n < 12; n++) { float y1 = hgt * (0.5f - n / 12f), y0 = y1 - hgt / 12f; float W(float y) => 0.85f + (0.5f - y / hgt) * 0.75f; float Z(float y) => 0.2f + 0.75f * Mathf.Sqrt(Mathf.Max(0, 0.5f - y / hgt)); sheet.Quad(veil, V(W(y0), y0, Z(y0)), V(W(y1), y1, Z(y1)), V(-W(y1), y1, Z(y1)), V(-W(y0), y0, Z(y0)), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
+            for (int i = 0; i < 26; i++)
+            {
+                float at = Mathf.Lerp(-0.95f, 0.95f, (i * 7 % 26 + 0.5f) / 26), from = 0.5f - i * 5 % 9 * 0.06f, len = 0.3f + i * 3 % 7 * 0.09f; var last = Vector3.zero;
+                for (int n = 0; n <= 7; n++) { float y = Mathf.Max(-0.49f, from - len * n / 7f); var p = V(at * (0.85f + (0.5f - y) * 0.75f) + 0.07f * Mathf.Sin(y * 17 + i), y * hgt, 0.27f + 0.75f * Mathf.Sqrt(Mathf.Max(0, 0.5f - y)) + i % 3 * 0.05f); if (n > 0 && (p - last).sqrMagnitude > 0.0001f) foam.Tube(white, last, p, 0.02f + 0.05f * Mathf.Sin((n - 0.5f) / 7f * Mathf.PI), 5, false); last = p; }
+            }
+            for (int i = 0; i < 14; i++) { float a = i * 0.449f; foam.Dome(white, V(Mathf.Cos(a) * (0.5f + i % 3 * 0.5f), -hgt / 2 + 0.24f, 1.0f + Mathf.Sin(a) * (0.4f + i % 2 * 0.4f)), 0.28f + i % 3 * 0.1f, 0.14f, 9, 3); }
+            sheet.Build(FallsWater, "Veil", false, true); foam.Build(FallsWater, "Strands", false, true);
+        }
+
         /// The old mine: a rock face, a timbered mouth, rails and a full ore cart.
         void MineLook(Vector3 a)
         {

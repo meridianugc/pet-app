@@ -34,7 +34,7 @@ namespace PocketPet
                         var a = p[Mathf.Min(i + 1, nu - 1), j] - p[Mathf.Max(i - 1, 0), j];
                         var b = p[i, Mathf.Min(j + 1, nv - 1)] - p[i, Mathf.Max(j - 1, 0)];
                         var n = Vector3.Cross(b, a);
-                        n = n.sqrMagnitude < 1e-12f ? up : n.normalized;
+                        n = n.sqrMagnitude < 1e-8f ? up : n.normalized;
                         V.Add(p[i, j]); N.Add(n); U.Add(new Vector2(p[i, j].x + p[i, j].y * 0.3f, p[i, j].z + p[i, j].y * 0.3f) / 2f);
                     }
                 // Which way round it was laid: ask the middle of the sheet.
@@ -609,7 +609,7 @@ namespace PocketPet
         /// Puts out what's near and takes in what's far, one building at a time.
         public void PineLod(Vector3 cam)
         {
-            FirLod(cam); SmokeLod(cam);
+            FirLod(cam); SmokeLod(cam); if (pineMade != null) MakePine();
             if ((pineLodClock -= Time.unscaledDeltaTime) > 0) return;
             pineLodClock = 0.05f;
             if (cam.x > Mtn.East + 100 || cam.z < -5000) { if (pineOut) foreach (var b in pineBlocks) TakeInPine(b); pineOut = false; return; }
@@ -631,19 +631,33 @@ namespace PocketPet
                     foreach (var l in b.Inside.Lamps) if (l.enabled != d < 24) l.enabled = d < 24;
                 }
             }
-            if (next == null) return;
+            if (next == null || pineMade != null) return;
             if (room)
             {
                 next.Inside = new MainRoom(); next.Room = new GameObject("Inside"); next.Room.transform.SetParent(next.G, false);
                 next.Fit(next.Room.transform, next.Inside); PineSort(next.Room.transform); if (next.Far != null) next.Far.SetActive(false);
                 return;
             }
-            var near = new GameObject("Near"); near.transform.SetParent(next.G, false); next.Near = near;
-            var k = new Kit { Chart = true };
-            foreach (var p in next.Parts) p(k);
-            k.Build(near.transform, "Parts", true, true);
-            foreach (var s in next.Signs) s(near.transform);
-            PineSort(near.transform);
+            pineMade = next; pineMadeAt = 0; pineMadeKit = null;
+            next.Near = new GameObject("Near"); next.Near.transform.SetParent(next.G, false);
+        }
+
+        // The close-up parts being put together: a little each frame, so walking up to a lodge never stutters.
+        PineBlock pineMade; int pineMadeAt; Kit pineMadeKit;
+
+        void MakePine()
+        {
+            var b = pineMade; if (b.Near == null) { pineMade = null; pineMadeKit = null; return; }
+            float until = Time.realtimeSinceStartup + 0.003f;
+            pineMadeKit ??= new Kit { Chart = true };
+            while (pineMadeAt < b.Parts.Count && pineMadeKit.Verts < 30000)
+            {
+                b.Parts[pineMadeAt++](pineMadeKit);
+                if (Time.realtimeSinceStartup > until && pineMadeAt < b.Parts.Count) return;
+            }
+            if (pineMadeKit.Verts > 0) { pineMadeKit.Build(b.Near.transform, "Parts", true, true); pineMadeKit = null; if (pineMadeAt < b.Parts.Count) return; }
+            foreach (var s in b.Signs) s(b.Near.transform);
+            PineSort(b.Near.transform); pineMade = null; pineMadeKit = null;
         }
         bool pineOut;
 
