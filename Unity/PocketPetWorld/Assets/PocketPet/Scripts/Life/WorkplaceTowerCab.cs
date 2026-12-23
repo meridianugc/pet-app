@@ -14,6 +14,19 @@ namespace PocketPet
         /// Where to build it so its middle lands on the tower (interiors are lifted north, this one isn't).
         public static readonly Vector3 CabOrigin = new Vector3(Town.TowerAt.x - CabW / 2, 0, Town.TowerAt.z - CabW / 2 - Lift);
 
+        /// Whether a camera there would be out through the glass, or have the elevator in its view of you.
+        public bool CabHides(Vector3 look, Vector3 cam)
+        {
+            float x = cam.x - O.x - 8, z = cam.z - O.z - 8;
+            if (x * x + z * z > 6.7f * 6.7f) return true;
+            for (int i = 1; i <= 10; i++)
+            {
+                var p = Vector3.Lerp(look, cam, i / 10f); x = p.x - O.x; z = p.z - O.z;
+                if (x > 6.4f && x < 9.6f && z > 7.95f && z < 11.2f) return true;
+            }
+            return false;
+        }
+
         void TowerCab()
         {
             Air = new AirStyle(); S = O; entryAt = O + V(8, 0, 5.6f); centerAt = O + V(8, 0, 8);

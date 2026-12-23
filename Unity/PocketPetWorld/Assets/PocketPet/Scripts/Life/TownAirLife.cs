@@ -53,6 +53,12 @@ namespace PocketPet
         void AirfieldLights(Kit k)
         {
             var lit = new Kit(); var blue = Shapes.Glow(Shapes.Hex("#3F7BFF")); var green = Shapes.Glow(Shapes.Hex("#3DDC97")); var red = Shapes.Glow(Shapes.Hex("#FF4A3D")); var white = Shapes.Glow(Shapes.Hex("#FFF6DC"));
+            // Soft pools of light on the ground, under the floodlights and around every taxiway lamp.
+            var soft = new Kit(); Material Shine(string hex, float strength) { var m = new Material(Resources.Load<Material>("PocketPet/Particle")); var c = Shapes.Hex(hex); c.a = strength; Shapes.SetColor(m, c); return m; }
+            var flood = Shine("#FFE2B0", 0.42f); var blueShine = Shine("#3F7BFF", 0.75f); var greenShine = Shine("#3DDC97", 0.5f);
+            void Pool(Material m, Vector3 p, float r) => soft.Quad(m, p + V(-r, 0, -r), p + V(-r, 0, r), p + V(r, 0, r), p + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            foreach (var z in new[] { 826f, 937, 1083, 1192 }) for (float x = -40; x <= 640; x += 20) { foreach (var e in new[] { -11.6f, 11.6f }) Pool(blueShine, V(x, 0.13f, z + e), 1.7f); Pool(greenShine, V(x + 10, 0.13f, z), 1.2f); }
+            foreach (var x in new[] { -48f, 648 }) for (float z = 846; z <= 1176; z += 20) foreach (var e in new[] { -11.6f, 11.6f }) Pool(blueShine, V(x + e, 0.13f, z), 1.7f);
             // Blue down both edges of every taxiway, green down the middle.
             foreach (var z in new[] { 826f, 937, 1083, 1192 }) for (float x = -40; x <= 640; x += 20) { foreach (var e in new[] { -11.6f, 11.6f }) lit.Box(blue, V(x, 0.28f, z + e), V(0.28f, 0.3f, 0.28f), 0, 0.5f); lit.Box(green, V(x + 10, 0.15f, z), V(0.3f, 0.04f, 0.3f), 0, 0.5f); }
             foreach (var x in new[] { -48f, 648 }) for (float z = 846; z <= 1176; z += 20) foreach (var e in new[] { -11.6f, 11.6f }) lit.Box(blue, V(x + e, 0.28f, z), V(0.28f, 0.3f, 0.28f), 0, 0.5f);
@@ -65,10 +71,12 @@ namespace PocketPet
             {
                 float f = z == 908 || z == 1054 ? -1 : 1; k.Cyl(mast, V(x, 0, z), 0.28f, 20, 8, true, 0.5f, 0.14f); k.Box(DarkSteel, V(x, 20, z), V(4.4f, 0.5f, 0.5f), 0, 0.5f); for (int i = -2; i <= 2; i++) { k.Box(DarkSteel, V(x + i, 19.7f, z + f * 0.35f), V(0.7f, 0.6f, 0.3f), Quaternion.Euler(f * 35, 0, 0), Vector2.one); lit.Box(white, V(x + i, 19.6f, z + f * 0.55f), V(0.6f, 0.45f, 0.06f), Quaternion.Euler(f * 35, 0, 0), Vector2.one); }
                 Solids.Add(new Rect(x - 0.4f, z - 0.4f, 0.8f, 0.8f));
+                Pool(flood, V(x, 0.12f, z + f * 9), 27);
             }
             // The concourses glow from inside.
             var warm = Shapes.Glow(Shapes.Hex("#F6D9A4")); var amber = Shapes.Glow(Shapes.Hex("#E9C48A"));
             foreach (var (z, x0, x1, _) in Concourses) foreach (int s in new[] { -1, 1 }) for (float x = x0 + 2.5f; x < x1; x += 5) lit.Box((int)(x / 5) % 3 == 0 ? amber : warm, V(x, 7.4f, z + s * (ConHalf + 0.04f)), V(4.5f, 4.6f, 0.05f), 0, 0.5f);
+            foreach (var r in soft.Build(AirRoot, "Airfield light pools", false).GetComponentsInChildren<Renderer>()) { r.enabled = false; LampGlows.Add(r); }
             foreach (var r in lit.Build(AirRoot, "Airfield lights", false).GetComponentsInChildren<Renderer>()) { r.enabled = false; LampGlows.Add(r); }
         }
     }

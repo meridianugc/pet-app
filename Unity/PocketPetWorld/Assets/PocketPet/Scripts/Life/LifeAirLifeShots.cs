@@ -70,7 +70,7 @@ namespace PocketPet
                 Check("up in the tower", towerCab != null && Hall.In == towerCab && Mathf.Abs(Hall.FootY - Workplace.CabY) < 0.1f);
                 if (towerCab != null)
                 {
-                    Rig.Yaw = 200; Rig.Pitch = 10; Rig.Snap(); yield return snap("936-tower-day", 3f);
+                    Rig.Yaw = 190; Rig.Pitch = 10; Rig.Snap(); yield return snap("936-tower-day", 3f);
                     Note("tower: " + Mem() + ", next touchdown in " + (Town.Jets != null ? Town.Jets.NextTouchdown().ToString("0") : "?") + " s");
                     yield return Use(towerCab.CabGlass); Save.minute = 22 * 60;
                     Rig.Yaw = 200; Rig.Pitch = 10; Rig.Snap(); yield return snap("938-tower-night", 4f);
@@ -85,7 +85,7 @@ namespace PocketPet
                 Rig.Bounds = new Rect(-3000, -3000, 6000, 6000); Rig.MaxDistanceOverride = 900; Rig.Cam.farClipPlane = 2200; RenderSettings.fogStartDistance = 900; RenderSettings.fogEndDistance = 2000;
                 Cam(new Vector3(300, 0, 1000), 30, 24, 380); yield return snap("940-airfield-night", 4f);
                 Cam(new Vector3(300, 10, 690), 25, 18, 200); yield return snap("941-tent-roof-night", 2.5f);
-                Cam(new Vector3(240, 4, 900), 60, 8, 60); yield return snap("942-gates-night", 2.5f);
+                Cam(new Vector3(300, 2, 915), 60, 20, 95); yield return snap("942-gates-night", 2.5f);
                 Rig.Cam.farClipPlane = farWas; RenderSettings.fogStartDistance = fogA; RenderSettings.fogEndDistance = fogB; Rig.MaxDistanceOverride = 0;
                 You.Place(PocketPet.Town.AirStationStand, 270);
                 EnterStation(0); ride = cityTrain.City; Check("back on the airport platform", Hall.In == cityTrain && ride.Station == 0);

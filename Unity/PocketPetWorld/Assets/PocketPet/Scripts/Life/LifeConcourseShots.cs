@@ -47,7 +47,7 @@ namespace PocketPet
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             Cam(new Vector3(300, 0, 960), 30, 30, 380); yield return snap("877-concourses-from-the-air", 4f);
             Cam(new Vector3(274, 12, 826), 90, 3, 90); yield return snap("878-bridge-over-the-taxiway", 2.5f);
-            Cam(new Vector3(240, 4, 900), 60, 8, 60); yield return snap("879-jets-at-the-gates", 2.5f);
+            Cam(new Vector3(300, 2, 915), 60, 20, 95); yield return snap("879-jets-at-the-gates", 2.5f);
             Rig.Cam.farClipPlane = farWas; RenderSettings.fogStartDistance = fogA; RenderSettings.fogEndDistance = fogB; Rig.MaxDistanceOverride = 0;
 
             // Past security as a visitor, then the train to each concourse.

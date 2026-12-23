@@ -28,7 +28,9 @@ namespace PocketPet
             Limit(look.x, cam.x, r.xMin + pad, r.xMax - pad);
             Limit(look.z, cam.z, r.yMin + pad, r.yMax - pad);
             Limit(look.y, cam.y, FootY + 0.35f, Mathf.Min(In.CeilingAt(look, FootY), In.CeilingAt(cam, FootY)));
-            return Vector3.Lerp(look, cam, t);
+            // Up in the tower the walls are round, and the elevator stands in the middle.
+            if (In.Id == "towercab") while (t > 0 && In.CabHides(look, Vector3.Lerp(look, cam, t))) t -= 0.04f;
+            return Vector3.Lerp(look, cam, Mathf.Max(t, 0));
         }
     }
 

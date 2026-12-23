@@ -572,7 +572,7 @@ namespace PocketPet
         public bool Riding(Vector3 p) => p.z - w.O.z > CarZ0;
         /// Called as it pulls out, with where it's going.
         public System.Action<int> Leaving;
-        int to, dir = 1; float dwell, open, run; bool blocked = true;
+        int to, dir = 1; float dwell, open, run; bool blocked = true, arrived; Vector3 last;
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
         static Material M(string hex, float s = 0.4f) => Shapes.Mat(Shapes.Hex(hex), s);
@@ -691,8 +691,10 @@ namespace PocketPet
             if (run <= 0)
             {
                 AirSounds.Train(0);
-                dwell = aboard ? dwell + dt : 0;
-                bool go = dwell > 3.2f;
+                // It never leaves on someone who is on their way out, and gives you longer when you've just arrived.
+                bool walking = (me - last).sqrMagnitude > dt * dt * 0.09f; last = me; float wait = arrived ? 9 : 3.2f;
+                if (!aboard) { dwell = 0; arrived = false; } else if (dwell > wait || !walking) dwell += dt;
+                bool go = dwell > wait;
                 open = Mathf.MoveTowards(open, go ? 0 : 1, dt * 1.6f); Doors();
                 if (go) Gates(true); else if (open > 0.5f) Gates(false);
                 if (between) dwell = Mathf.Min(dwell, 1);
@@ -707,7 +709,7 @@ namespace PocketPet
             foreach (var h in wheels) h.Rotate(0, 0, v * dt * 40);
             AirSounds.Train(v / top); if (run - dt < T - 4 && run >= T - 4) AirSounds.Chime();
             car.localPosition = V(0, Mathf.Sin(run * 9) * 0.006f * v / top, 0);
-            if (run >= T) { platform.localPosition = Vector3.zero; run = 0; dwell = 0; to = -1; }
+            if (run >= T) { platform.localPosition = Vector3.zero; run = 0; dwell = 0; to = -1; arrived = true; }
         }
     }
 }
