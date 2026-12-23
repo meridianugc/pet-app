@@ -60,6 +60,18 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview;
             foreach (var a in crowd) Destroy(a.gameObject);
 
+            // Mochi: her coat from the side, her face, and from as far as you usually see her.
+            Mochi.GoOutside(at); Mochi.HoldStill(30, at + Vector3.forward * 4);
+            Mochi.transform.SetPositionAndRotation(at, Quaternion.identity);
+            Hold(at + new Vector3(1.5f, 0.75f, 0.35f), at + new Vector3(0, 0.36f, 0.05f), 38);
+            yield return snap("520-mochi-side", 0.8f);
+            Hold(at + new Vector3(0.28f, 0.68f, 1.25f), at + new Vector3(0, 0.46f, 0.25f), 34);
+            yield return snap("521-mochi-face", 0.8f);
+            Hold(at + new Vector3(-0.9f, 0.9f, -1.0f), at + new Vector3(0, 0.38f, 0), 38);
+            yield return snap("522-mochi-back", 0.8f);
+            Hold(at + new Vector3(2.4f, 1.6f, 3.6f), at + new Vector3(0, 0.4f, 0), 45);
+            yield return snap("523-mochi-far", 0.8f);
+
             // You, over the shoulder.
             CameraRig.ThirdPerson = true;
             You.Place(at, 0);
