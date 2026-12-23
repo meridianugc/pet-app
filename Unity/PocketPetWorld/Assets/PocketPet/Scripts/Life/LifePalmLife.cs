@@ -11,7 +11,7 @@ namespace PocketPet
     /// dates, and buyers for big loads at the Boardwalk, the Strip and the cliffside parties.
     public partial class Life
     {
-        public static readonly string[] BeachHomeNames = { "Bluff House", "Sea Glass Villa", "Sunset Point", "The Overlook", "Casa Marea", "Cliff Edge Modern" };
+        public static readonly string[] BeachHomeNames = { "Bluff House", "Sea Glass Villa", "Sunset Point", "The Overlook", "Casa Marea", "Cliffside Manor" };
         public static readonly int[] BeachHomePrice = { 450000, 620000, 780000, 950000, 1150000, 1400000 };
         static int BeachNightly(int i) => BeachHomePrice[i] / 200;
         public const int GuardPay = 140, GuardPerRescue = 80, VolleyEntry = 25, VolleyPrize = 400;
@@ -22,22 +22,25 @@ namespace PocketPet
             // Buyers for big loads (Palm Shores is on the road network, so vans and cars reach it too).
             AddMarket(new Market { Crew = "The Boardwalk crowd", Place = "the Boardwalk", City = "Palm Shores", At = new Vector3(200, 0, -650), Premium = 0.9f, Likes = Velvet, Coast = true });
             AddMarket(new Market { Crew = "Strip bar promoters", Place = "the Strip", City = "Palm Shores", At = new Vector3(520, 0, -546), Premium = 0.95f, Likes = Crystal });
-            AddMarket(new Market { Crew = "Cliffside party hosts", Place = "the Cliffside mansions", City = "Palm Shores", At = new Vector3(-300, 0, -660), Premium = 1.0f, Likes = Halo, Coast = true });
+            AddMarket(new Market { Crew = "Cliffside party hosts", Place = "the Cliffside mansions", City = "Palm Shores", At = new Vector3(-300, 0, -648), Premium = 1.0f, Likes = Halo, Coast = true });
 
             // The cliffside homes.
             for (int i = 0; i < Town.BeachHomeX.Length; i++)
             {
                 int k = i;
                 var stand = Town.BeachHomeStand(i);
-                var t = PalmSpot("beachhome" + i, BeachHomeNames[i], new Vector3(stand.x, 0, -661.6f), new Vector3(2.4f, 2.6f, 0.6f), stand, 180);
+                var t = PalmSpot("beachhome" + i, BeachHomeNames[i], new Vector3(stand.x, i == 5 ? Manor.Top : 0, i == 5 ? -730.1f : -651.9f), new Vector3(i == 5 ? 2.6f : 5f, 3f, 0.6f), stand, 180);
                 t.Add(new Act { Name = "About this house", Minutes = 0, OnDone = l => l.Toast(l.BeachHomeAbout(k)) });
                 t.Add(new Act { Name = "Buy " + BeachHomeNames[i] + " · $" + BeachHomePrice[i].ToString("N0"), Minutes = 5, Line = "We'll take it.", Blocked = s => s.beachHomes[k] > 0 ? "It's yours" : !CanBuy(s, BeachHomePrice[k]) ? ShortBy(s, BeachHomePrice[k]) : null, OnDone = l => l.BuyBeachHome(k) });
                 t.Add(new Act { Name = "Rent it to vacationers", Minutes = 1, Blocked = s => s.beachHomes[k] == 0 ? "You don't own it" : s.beachHomes[k] == 2 ? "Already rented out" : null, OnDone = l => { l.Save.beachHomes[k] = 2; l.Toast(BeachHomeNames[k] + " is listed: about $" + BeachNightly(k).ToString("N0") + " a night, paid every morning."); } });
                 t.Add(new Act { Name = "Take it off the rental site", Minutes = 1, Blocked = s => s.beachHomes[k] != 2 ? "It isn't rented out" : null, OnDone = l => { l.Save.beachHomes[k] = 1; l.Toast(BeachHomeNames[k] + " is all yours again."); } });
+                if (i == 5) continue;      // Cliffside Manor: walk in and use the real rooms
                 t.Add(new Act { Name = "Relax on the ocean deck", Minutes = 60, Main = Need.Fun, Gain = 35, Also = new[] { (Need.Energy, 15f) }, Anim = "idle", Line = "I could live out here.", Blocked = s => BeachHomeUse(s, k) });
                 t.Add(new Act { Name = "Swim in the infinity pool", Minutes = 45, Main = Need.Fun, Gain = 30, Also = new[] { (Need.Hygiene, 25f), (Need.Energy, -5f) }, Trains = Skill.Fitness, Xp = 40, Anim = "run", Line = "Best pool on the coast.", Blocked = s => BeachHomeUse(s, k) });
                 t.Add(new Act { Name = "Throw a pool party · $600", Minutes = 180, Cost = 600, Main = Need.Social, Gain = 80, Also = new[] { (Need.Fun, 60f) }, Trains = Skill.Charisma, Xp = 40, Anim = "victory", Line = "Everybody in the pool!", Blocked = s => BeachHomeUse(s, k) });
             }
+
+            SetUpManor();
 
             // Lifeguard shifts at the three towers.
             for (int i = 0; i < Town.LifeguardX.Length; i++)
@@ -74,10 +77,20 @@ namespace PocketPet
 
         string BeachHomeUse(LifeSave s, int k) => s.beachHomes[k] == 0 ? "You don't own it" : s.beachHomes[k] == 2 ? "Vacationers are staying here (take it off the rental site first)" : null;
 
+        static readonly string[] BeachHomeLooks =
+        {
+            "a grey-shingled Malibu beach house with white decks, stacked right over the sand.",
+            "three white floors of glass and rooftop lounge, steps from the surf.",
+            "board-formed concrete and cedar with a floating top floor that catches every sunset.",
+            "four curved floors of glass with a tower stair and a roof pergola.",
+            "a Spanish villa with clay tiles, arches, a turret and bougainvillea over the garage.",
+            "a mansion of sweeping white curves on its own rock point: a round glass living room over the Pacific, an infinity pool, a car gallery and a workshop hung off the cliff.",
+        };
+
         string BeachHomeAbout(int k)
         {
             int st = Save.beachHomes[k];
-            return BeachHomeNames[k] + ": a white stucco and glass house on the bluff with an infinity pool over the ocean. "
+            return BeachHomeNames[k] + ": " + BeachHomeLooks[k] + " "
                 + (st == 0 ? "$" + BeachHomePrice[k].ToString("N0") + ". Live in it, or rent it out for about $" + BeachNightly(k).ToString("N0") + " a night."
                 : st == 1 ? "Yours. Rent it out for about $" + BeachNightly(k).ToString("N0") + " a night."
                 : "Yours, rented to vacationers: about $" + BeachNightly(k).ToString("N0") + " a night.");
@@ -122,17 +135,17 @@ namespace PocketPet
                 var card = Hud.Card("Home", body, new Color(1, 1, 1, 0.07f));
                 Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * 418, -40 - row * 262), new Vector2(406, 250));
                 var band = Ui.Panel("Band", card.transform, Shapes.Hex("#5FA9C9"), false, 1.6f);
-                Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(382, 56));
-                var house = Ui.Panel("House", band.transform, Shapes.Hex("#F4F1EA"), false, 1f);
-                Ui.Place(house.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(150, 8), new Vector2(110, 34));
-                var top = Ui.Panel("Upper", band.transform, Shapes.Hex("#F4F1EA"), false, 1f);
-                Ui.Place(top.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(160, 40), new Vector2(70, 14));
+                Ui.Place(band.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(382, 84));
+                var photo = new GameObject("Photo", typeof(RectTransform)).AddComponent<UnityEngine.UI.RawImage>();
+                photo.transform.SetParent(band.transform, false);
+                photo.texture = Resources.Load<Texture2D>("PocketPet/Homes/beach" + i); photo.raycastTarget = false;
+                Ui.Place(photo.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(382, 84));
                 var n = Ui.Label("Name", card.transform, BeachHomeNames[i], 23, Color.white, true, TextAnchor.UpperLeft);
-                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -76), new Vector2(380, 30));
+                Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -100), new Vector2(380, 30));
                 string info = (st == 0 ? "$" + BeachHomePrice[i].ToString("N0") : st == 1 ? "Yours  ·  you live here" : "Yours  ·  rented to vacationers")
                     + "\nAbout $" + BeachNightly(i).ToString("N0") + " a night as a vacation rental";
                 var d = Ui.Label("Info", card.transform, info, 17, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(d.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -110), new Vector2(380, 56));
+                Ui.Place(d.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -132), new Vector2(380, 52));
                 string label = st == 0 ? "Buy" : st == 1 ? "Rent it out" : "Stop renting";
                 bool ok = st > 0 || CanBuy(Save, BeachHomePrice[i]);
                 var b = Hud.Pill(card.transform, label, ok ? Hud.Mint : new Color(1, 1, 1, 0.1f), ok ? Hud.Ink : Hud.Muted, 19, () =>

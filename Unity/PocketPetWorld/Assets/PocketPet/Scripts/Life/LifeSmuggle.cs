@@ -168,7 +168,7 @@ namespace PocketPet
                 else if (g == Velvet) qty = Mathf.Max(25, qty / 2 / 25 * 25);
                 float dist = Flat(m.At - home).magnitude;
                 float per = m.Premium + Mathf.Clamp01(dist / 700f) * 0.1f + (Save.kingpinMode ? 0.08f : 0) + (g == m.Likes ? 0.06f : 0) + (m.FarCity ? 0.12f : 0) + UnityEngine.Random.Range(-0.03f, 0.05f);
-                Save.bulk.Add(new BulkOrder { id = ++Save.bulkSeq, market = mi, good = g, qty = qty, pay = Mathf.RoundToInt(qty * Goods[g].sell * per), until = Save.day + 2 });
+                Save.bulk.Add(new BulkOrder { id = ++Save.bulkSeq, market = mi, good = g, qty = qty, pay = Mathf.RoundToInt(qty * StreetPrice(g, Markets[mi].At) * per), until = Save.day + 2 });
                 made++;
             }
             if (made > 0 && !Shooting)

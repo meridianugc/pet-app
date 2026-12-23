@@ -20,6 +20,11 @@ namespace PocketPet
             Rig.Bounds = Town.CamBounds;
             You.Place(MyCar.DriverDoor, 0);
             yield return null;
+            // Signs in town: long and short ones, near and far.
+            var rigMode = Rig.Mode; Rig.Mode = CameraRig.View.Scope;
+            Eye(new Vector3(8, 3, -12), new Vector3(30, 3.5f, -30), 62); yield return snap("798-main-street", 1.5f);
+            Eye(new Vector3(1230, 4, 330), new Vector3(1230, 7, 380), 66); yield return snap("799-silver-bay", 2f);
+            Rig.Mode = rigMode;
             EnterCar();
             Dash.ShotGas = 0; Dash.ShotSteer = 0;
             MyCar.transform.SetPositionAndRotation(new Vector3(1230, 0, 486), Quaternion.identity); MyCar.Stop(); Rig.Snap();
@@ -44,20 +49,21 @@ namespace PocketPet
             gpTier = 0; gpTeam = 0; GpEnter(); gpAuto = 0.93f;
             float until = Time.realtimeSinceStartup + 150; float next = 0; int shot = 0;
             float[] marks = { 60, 420, 900, 1500, 2300, 2700 };
-            while (gp == GpPhase.Lap && Time.realtimeSinceStartup < until)
+            while (gp == GpPhase.Lap && Time.realtimeSinceStartup < until && shot < 3)   // the first corners; the whole lap was checked before
             {
                 if (shot < marks.Length && race1.Me.Lap == 0 && sim1.S > marks[shot]) { if (shot == 3) gpTcam = true; Now("81" + shot + "-lap"); shot++; if (shot == 5) gpTcam = false; }
                 if (Time.realtimeSinceStartup > next) { next = Time.realtimeSinceStartup + 5; Note("lap s " + sim1.S.ToString("0") + " off " + sim1.Off.ToString("0.0") + " mph " + (sim1.V * 2.237f).ToString("0") + " wear " + sim1.Wear.ToString("0.00") + " dmg " + sim1.Damage.ToString("0.00") + " fps " + (1 / Time.smoothDeltaTime).ToString("0")); }
                 yield return null;
             }
+            if (gp == GpPhase.Lap) GpClean();
             Note("licence " + Save.f1Licence + " last " + (race1 != null ? race1.Me.Last : 0) + " phase " + gp);
             until = Time.realtimeSinceStartup + 15; while (gp == GpPhase.Done && Time.realtimeSinceStartup < until) yield return null;
-            yield return snap("820-licence", 1.5f);
+            
 
             // The World Final under lights, from the middle of the grid, with a stop.
             Save.f1Licence = true; Save.f1Podium = 6; Save.minute = 21 * 60; gpTier = 3; gpTeam = 0; gpTire = 0; gpField = null;
             OpenGarages(); yield return snap("821-garage-night", 1.5f);
-            gpTier = 3; gpTire = 0; gpAuto = -1; GpGrid(5); race1.Laps = 3;   // a short one, so the tour fits its time
+            gpTier = 3; gpTire = 0; gpAuto = -1; GpGrid(5); race1.Laps = 2;   // a short one, so the tour fits its time
             yield return new WaitForSeconds(4.4f); Now("830-lights");
             until = Time.realtimeSinceStartup + 20; while (gp == GpPhase.Grid && Time.realtimeSinceStartup < until) yield return null;
             gpAuto = 0.95f; yield return new WaitForSeconds(1.6f); Now("831-launch");
