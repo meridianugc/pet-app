@@ -182,7 +182,7 @@ namespace PocketPet
         {
             if (yachtCar == null || Save.yachtSlip < 0) return;
             var y = Yachts[Save.yachtSlip];
-            if (yachtRoom != null) { Destroy(yachtRoom.gameObject); yachtRoom = null; }
+            TakeDown(ref yachtRoom);
             string keep = Workplace.NextBizRoom;
             Workplace.NextBizId = "yacht"; Workplace.NextBizRoom = "yachtcabin"; Workplace.NextBizName = y.Name; Workplace.NextBizColor = y.Hull;
             yachtRoom = Workplace.Build(transform, "biz", new Vector3(5200, 0, 30));

@@ -762,7 +762,7 @@ namespace PocketPet
                         PayBusiness(m.price, m.name);
                         Save.fieldTier = k;
                         bool inside = bizIn == "eastgate";
-                        if (bizRooms.TryGetValue("eastgate", out var room)) { if (inside) LeaveBiz(); bizRooms.Remove("eastgate"); Destroy(room.gameObject); }
+                        if (bizRooms.TryGetValue("eastgate", out var room)) { if (inside) LeaveBiz(); DropBiz("eastgate"); }
                         var b = E.Get("eastgate"); if (b != null) b.stars = Mathf.Min(5, b.stars + 0.6f);
                         ApplyField();
                         Sfx("jingle_skill", 0.6f);

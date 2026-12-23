@@ -423,7 +423,7 @@ namespace PocketPet
             Workplace.MotelTier = k;
             ApplyStarlite();
             bool inside = bizIn == "starlite";
-            if (bizRooms.TryGetValue("starlite", out var room)) { if (inside) LeaveBiz(); bizRooms.Remove("starlite"); Destroy(room.gameObject); }
+            if (bizRooms.TryGetValue("starlite", out var room)) { if (inside) LeaveBiz(); DropBiz("starlite"); }
             var b = E.Get("starlite"); if (b != null) b.stars = Mathf.Min(5, b.stars + 0.5f);
             Sfx("jingle_skill", 0.7f);
             Toast("The contractors are done. Welcome to the " + MotelTiers[k].name + ".");

@@ -204,7 +204,7 @@ namespace PocketPet
 
         void Update()
         {
-            try { HandleInput(); } catch (Exception e) { Broke("HandleInput", e); }
+            try { PerfLog.At("HandleInput"); HandleInput(); } catch (Exception e) { Broke("HandleInput", e); }
             if (creator != null) return;
             if (Frozen)
             {
@@ -225,62 +225,63 @@ namespace PocketPet
             Save.minute += minutes;
             while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; }
             if (Save.day != dayBefore) { try { NewDay(); } catch (Exception e) { Broke("NewDay", e); } }
-            try { Needs.Tick(Save, minutes / 60f, asleep); } catch (Exception e) { Broke("Needs", e); }
+            try { PerfLog.At("Needs"); Needs.Tick(Save, minutes / 60f, asleep); } catch (Exception e) { Broke("Needs", e); }
             Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 1.0f, 0, 100);
             Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 1.1f, 0, 100);
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 0.5f, 0, 100);
             try { if (!InCar && !InBootCamp && !armyScript) You.Tick(doing, this); } catch (Exception e) { Broke("You.Tick", e); }
-            try { TownTick(); } catch (Exception e) { Broke("TownTick", e); }
-            try { DoorsTick(); } catch (Exception e) { Broke("DoorsTick", e); }
-            try { WorkTick(minutes, minuteBefore); } catch (Exception e) { Broke("WorkTick", e); }
+            try { PerfLog.At("TownTick"); TownTick(); } catch (Exception e) { Broke("TownTick", e); }
+            try { PerfLog.At("DoorsTick"); DoorsTick(); } catch (Exception e) { Broke("DoorsTick", e); }
+            try { PerfLog.At("WorkTick"); WorkTick(minutes, minuteBefore); } catch (Exception e) { Broke("WorkTick", e); }
             // Stands, shops and gigs keep busy at the working pace.
-            try { HustleTick(doing); } catch (Exception e) { Broke("HustleTick", e); }
-            try { PeopleTick(minutes); } catch (Exception e) { Broke("PeopleTick", e); }
-            try { CarsTick(); } catch (Exception e) { Broke("CarsTick", e); }
-            try { DayLight(); } catch (Exception e) { Broke("DayLight", e); }
-            try { Autonomy(); } catch (Exception e) { Broke("Autonomy", e); }
-            try { if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives(); } catch (Exception e) { Broke("PizzaArrives", e); }
-            try { MapTick(); } catch (Exception e) { Broke("MapTick", e); }
-            try { CombatTick(); } catch (Exception e) { Broke("CombatTick", e); CombatFailSafe(); }
-            try { MovesTick(); } catch (Exception e) { Broke("MovesTick", e); }
-            try { WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
-            try { GarageTick(); } catch (Exception e) { Broke("GarageTick", e); }
-            try { BayTick(); } catch (Exception e) { Broke("BayTick", e); }
-            try { CottageTick(); } catch (Exception e) { Broke("CottageTick", e); }
-            try { HideoutTick(); } catch (Exception e) { Broke("HideoutTick", e); }
-            try { SuperTick(); } catch (Exception e) { Broke("SuperTick", e); }
-            try { HatchTick(); } catch (Exception e) { Broke("HatchTick", e); }
-            try { ParkTick(); } catch (Exception e) { Broke("ParkTick", e); }
-            try { ShowerTick(); } catch (Exception e) { Broke("ShowerTick", e); }
-            try { ClubTick(); } catch (Exception e) { Broke("ClubTick", e); }
-            try { DunesTick(); } catch (Exception e) { Broke("DunesTick", e); }
-            try { StripTick(); } catch (Exception e) { Broke("StripTick", e); }
-            try { LegendsTick(); } catch (Exception e) { Broke("LegendsTick", e); }
-            try { SlideTick(); } catch (Exception e) { Broke("SlideTick", e); }
-            try { CircuitTick(); } catch (Exception e) { Broke("CircuitTick", e); }
-            try { PalmTick(); } catch (Exception e) { Broke("PalmTick", e); }
-            try { PalmLifeTick(); } catch (Exception e) { Broke("PalmLifeTick", e); }
-            try { ManorTick(); } catch (Exception e) { Broke("ManorTick", e); }
-            try { PinecrestTick(); } catch (Exception e) { Broke("PinecrestTick", e); }
-            try { CoopTick(); } catch (Exception e) { Broke("CoopTick", e); }
-            try { VoiceTick(); } catch (Exception e) { Broke("VoiceTick", e); }
-            try { RunnerTick(minutes); } catch (Exception e) { Broke("RunnerTick", e); }
-            try { NetworkTick(minutes); } catch (Exception e) { Broke("NetworkTick", e); }
-            try { LoungeTick(); } catch (Exception e) { Broke("LoungeTick", e); }
-            try { TowerTick(); } catch (Exception e) { Broke("TowerTick", e); }
-            try { NoticeTick(); } catch (Exception e) { Broke("NoticeTick", e); }
-            try { TipsyTick(); } catch (Exception e) { Broke("TipsyTick", e); }
-            try { QuickTick(minutes); } catch (Exception e) { Broke("QuickTick", e); }
-            try { GlimTick(); } catch (Exception e) { Broke("GlimTick", e); }
-            try { DesignTick(); } catch (Exception e) { Broke("DesignTick", e); }
-            try { Harbor2Tick(); } catch (Exception e) { Broke("Harbor2Tick", e); }
-            try { FunTick(); } catch (Exception e) { Broke("FunTick", e); }
-            try { FieldTick(); } catch (Exception e) { Broke("FieldTick", e); }
-            try { SniperTick(); } catch (Exception e) { Broke("SniperTick", e); }
-            try { AirportTick(); } catch (Exception e) { Broke("AirportTick", e); }
-            try { if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision(); } catch (Exception e) { Broke("ResumeAfterDecision", e); }
+            try { PerfLog.At("HustleTick"); HustleTick(doing); } catch (Exception e) { Broke("HustleTick", e); }
+            try { PerfLog.At("PeopleTick"); PeopleTick(minutes); } catch (Exception e) { Broke("PeopleTick", e); }
+            try { PerfLog.At("CarsTick"); CarsTick(); } catch (Exception e) { Broke("CarsTick", e); }
+            try { PerfLog.At("DayLight"); DayLight(); } catch (Exception e) { Broke("DayLight", e); }
+            try { PerfLog.At("Autonomy"); Autonomy(); } catch (Exception e) { Broke("Autonomy", e); }
+            try { PerfLog.At("PizzaArrives"); if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives(); } catch (Exception e) { Broke("PizzaArrives", e); }
+            try { PerfLog.At("MapTick"); MapTick(); } catch (Exception e) { Broke("MapTick", e); }
+            try { PerfLog.At("CombatTick"); CombatTick(); } catch (Exception e) { Broke("CombatTick", e); CombatFailSafe(); }
+            try { PerfLog.At("MovesTick"); MovesTick(); } catch (Exception e) { Broke("MovesTick", e); }
+            try { PerfLog.At("WillowTick"); WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
+            try { PerfLog.At("RoomsTick"); RoomsTick(); } catch (Exception e) { Broke("RoomsTick", e); }
+            try { PerfLog.At("GarageTick"); GarageTick(); } catch (Exception e) { Broke("GarageTick", e); }
+            try { PerfLog.At("BayTick"); BayTick(); } catch (Exception e) { Broke("BayTick", e); }
+            try { PerfLog.At("CottageTick"); CottageTick(); } catch (Exception e) { Broke("CottageTick", e); }
+            try { PerfLog.At("HideoutTick"); HideoutTick(); } catch (Exception e) { Broke("HideoutTick", e); }
+            try { PerfLog.At("SuperTick"); SuperTick(); } catch (Exception e) { Broke("SuperTick", e); }
+            try { PerfLog.At("HatchTick"); HatchTick(); } catch (Exception e) { Broke("HatchTick", e); }
+            try { PerfLog.At("ParkTick"); ParkTick(); } catch (Exception e) { Broke("ParkTick", e); }
+            try { PerfLog.At("ShowerTick"); ShowerTick(); } catch (Exception e) { Broke("ShowerTick", e); }
+            try { PerfLog.At("ClubTick"); ClubTick(); } catch (Exception e) { Broke("ClubTick", e); }
+            try { PerfLog.At("DunesTick"); DunesTick(); } catch (Exception e) { Broke("DunesTick", e); }
+            try { PerfLog.At("StripTick"); StripTick(); } catch (Exception e) { Broke("StripTick", e); }
+            try { PerfLog.At("LegendsTick"); LegendsTick(); } catch (Exception e) { Broke("LegendsTick", e); }
+            try { PerfLog.At("SlideTick"); SlideTick(); } catch (Exception e) { Broke("SlideTick", e); }
+            try { PerfLog.At("CircuitTick"); CircuitTick(); } catch (Exception e) { Broke("CircuitTick", e); }
+            try { PerfLog.At("PalmTick"); PalmTick(); } catch (Exception e) { Broke("PalmTick", e); }
+            try { PerfLog.At("PalmLifeTick"); PalmLifeTick(); } catch (Exception e) { Broke("PalmLifeTick", e); }
+            try { PerfLog.At("ManorTick"); ManorTick(); } catch (Exception e) { Broke("ManorTick", e); }
+            try { PerfLog.At("PinecrestTick"); PinecrestTick(); } catch (Exception e) { Broke("PinecrestTick", e); }
+            try { PerfLog.At("CoopTick"); CoopTick(); } catch (Exception e) { Broke("CoopTick", e); }
+            try { PerfLog.At("VoiceTick"); VoiceTick(); } catch (Exception e) { Broke("VoiceTick", e); }
+            try { PerfLog.At("RunnerTick"); RunnerTick(minutes); } catch (Exception e) { Broke("RunnerTick", e); }
+            try { PerfLog.At("NetworkTick"); NetworkTick(minutes); } catch (Exception e) { Broke("NetworkTick", e); }
+            try { PerfLog.At("LoungeTick"); LoungeTick(); } catch (Exception e) { Broke("LoungeTick", e); }
+            try { PerfLog.At("TowerTick"); TowerTick(); } catch (Exception e) { Broke("TowerTick", e); }
+            try { PerfLog.At("NoticeTick"); NoticeTick(); } catch (Exception e) { Broke("NoticeTick", e); }
+            try { PerfLog.At("TipsyTick"); TipsyTick(); } catch (Exception e) { Broke("TipsyTick", e); }
+            try { PerfLog.At("QuickTick"); QuickTick(minutes); } catch (Exception e) { Broke("QuickTick", e); }
+            try { PerfLog.At("GlimTick"); GlimTick(); } catch (Exception e) { Broke("GlimTick", e); }
+            try { PerfLog.At("DesignTick"); DesignTick(); } catch (Exception e) { Broke("DesignTick", e); }
+            try { PerfLog.At("Harbor2Tick"); Harbor2Tick(); } catch (Exception e) { Broke("Harbor2Tick", e); }
+            try { PerfLog.At("FunTick"); FunTick(); } catch (Exception e) { Broke("FunTick", e); }
+            try { PerfLog.At("FieldTick"); FieldTick(); } catch (Exception e) { Broke("FieldTick", e); }
+            try { PerfLog.At("SniperTick"); SniperTick(); } catch (Exception e) { Broke("SniperTick", e); }
+            try { PerfLog.At("AirportTick"); AirportTick(); } catch (Exception e) { Broke("AirportTick", e); }
+            try { PerfLog.At("ResumeAfterDecision"); if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision(); } catch (Exception e) { Broke("ResumeAfterDecision", e); }
 
-            try { RunLockTick(); } catch (Exception e) { Broke("RunLockTick", e); }
+            try { PerfLog.At("RunLockTick"); RunLockTick(); } catch (Exception e) { Broke("RunLockTick", e); }
             try
             {
                 if (Hud.Walking && !InCar && !Sniping && !garageRide && !onCoaster)
@@ -293,6 +294,7 @@ namespace PocketPet
                 }
             }
             catch (Exception e) { Broke("walk", e); }
+            PerfLog.At("");      // the rest of the frame is drawing, loading and coroutines
 
             saveClock += Time.unscaledDeltaTime;
             if (saveClock > 10 && !Shooting) { saveClock = 0; Save.Write(); }
