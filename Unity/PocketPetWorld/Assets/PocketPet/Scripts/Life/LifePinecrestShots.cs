@@ -41,7 +41,7 @@ namespace PocketPet
                 ("555-lodge-deck", new Vector3(-1475, 1.2f, 344), 70, 8, 17),
                 ("556-campground", new Vector3(-1422, 0.8f, -56), 20, 10, 16),
                 ("557-lookout", Town.LookoutTop, 250, 2, 24),
-                ("558-falls", Vector3.Lerp(Town.FallsView + Vector3.up * 2, Town.FallsTop - Vector3.up * 6, 0.7f), Town.FallsWater.eulerAngles.y + 180, 8, 21),
+                ("558-falls", Vector3.Lerp(Town.FallsView + Vector3.up * 2, Town.FallsTop - Vector3.up * 6, 0.7f), Town.FallsWater.eulerAngles.y + 200, 24, 30),
                 ("561-side-walls", new Vector3(-1162, 4, 284), 290, 4, 16),
                 ("559-mesa", new Vector3(Mtn.Mesa.xMin + 30, Mtn.MesaH + 1.5f, Mtn.Mesa.center.y + 7), 300, 8, 18),
             };

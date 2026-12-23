@@ -209,10 +209,10 @@ namespace PocketPet
                     var snow = new Color(0.90f + n, 0.92f + n, 0.955f + n * 0.5f);
                     var shade = new Color(0.80f + n, 0.84f + n, 0.88f + n);
                     // Rock lies in tilted beds: bands that follow the height, bent a little, with snow on the ledges.
-                    float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 3.7f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
+                    float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 2.3f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
                     var rock = Color.Lerp(new Color(0.27f, 0.27f, 0.295f), new Color(0.55f, 0.525f, 0.49f), Mathf.Clamp01((band - 0.22f) * 1.9f)) * (0.84f + 0.32f * crack);
-                    float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.56f, 0.68f, Mathf.PerlinNoise(bed * 1.7f + 40, crack * 1.2f))) * Mathf.InverseLerp(3.4f, 1.6f, s);
-                    rock = Color.Lerp(rock, snow, ledge * 0.85f);
+                    float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 0.72f, Mathf.PerlinNoise(bed * 0.95f + 40, crack * 0.7f))) * Mathf.InverseLerp(2.4f, 1.1f, s);
+                    rock = Color.Lerp(rock, snow, ledge * 0.72f);
                     var c = Woods(x, z, h, s) && !Mtn.Valley.Contains(new Vector2(x, z)) ? shade : snow;
                     c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
                     // Wind-scoured rock bands up high.
