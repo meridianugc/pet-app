@@ -124,7 +124,13 @@ namespace PocketPet
             {
                 var d = CargoTunnel.Dir(s); float yaw = YawOf(d);
                 foreach (float l in new[] { -0.75f, 0.75f }) { var c = P(s, l, C - 0.62f); k.Tube(pipe, c - d * 1.5f, c + d * 1.5f, 0.42f, 14); k.Tube(dark, c - d * 1.54f, c + d * 1.54f, 0.33f, 12); k.Box(dark, P(s, l, C - 0.12f), V(0.25f, 0.25f, 0.6f), yaw, 0.5f); }
-                foreach (int e in new[] { -1, 1 }) { float q = s + 8 * e; float y2 = YawOf(CargoTunnel.Dir(q)); k.Box(Shapes.Mat(Shapes.Hex("#2F7F4E"), 0.4f), P(q, e * (W - 0.05f), 1.4f), V(0.1f, 2.3f, 1.2f), y2, 0.5f); k.Box(green, P(q, e * (W - 0.07f), 2.85f), V(0.1f, 0.34f, 0.95f), y2, 0.5f, true, true); }
+                foreach (int e in new[] { -1, 1 })
+                {
+                    float q = s + 8 * e, y2 = YawOf(CargoTunnel.Dir(q)); void Bit(Material m, float along, float y, float proud, float tall, float wide) => k.Box(m, P(q + along, e * (W - proud / 2), y), V(proud, tall, wide), y2, 0.5f, true, true);
+                    var frame = Shapes.Mat(Shapes.Hex("#C9CDCB"), 0.3f); var door = Shapes.Mat(Shapes.Hex("#24583B"), 0.35f);
+                    Bit(frame, 0, 1.32f, 0.03f, 2.2f, 1.2f); Bit(door, 0, 1.27f, 0.045f, 2.04f, 1.0f); Bit(pipe, 0, 1.2f, 0.11f, 0.06f, 0.82f); Bit(frame, 0, 0.45f, 0.052f, 0.24f, 0.9f); Bit(lamp, 0.24f, 1.85f, 0.055f, 0.42f, 0.18f);
+                    Bit(dark, 0, 2.62f, 0.14f, 0.3f, 0.78f); Bit(green, 0, 2.62f, 0.15f, 0.22f, 0.7f); Bit(lamp, -0.2f, 2.62f, 0.155f, 0.14f, 0.12f); Bit(lamp, 0.1f, 2.62f, 0.155f, 0.04f, 0.3f);
+                }
             }
             for (float s = 20; s < CargoTunnel.End - 8; s += 8) foreach (int e in new[] { -1, 1 }) k.Box(e > 0 ? lamp : red, P(s, e * (W - 0.06f), 0.95f), V(0.1f, 0.16f, 0.22f), YawOf(CargoTunnel.Dir(s)), 0.5f, true, true);
             // The two mouths: a deep stone beam with the name on it, lamps, and flashing-amber clearance bars.

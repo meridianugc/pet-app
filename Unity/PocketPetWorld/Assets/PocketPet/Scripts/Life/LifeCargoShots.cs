@@ -30,6 +30,7 @@ namespace PocketPet
             Cam(new Vector3(660, 0, 1130), 200, 50, 300); yield return snap("944-tunnel-from-above", 4f);
             Cam(new Vector3(770, 0, 1240), 195, 22, 60); yield return snap("945-ramp-off-cargo-road", 2f);
             Cam(new Vector3(566, 1, 1015), 40, 24, 62); yield return snap("946-cargo-yard", 2f);
+            Cam(new Vector3(819, -1, Town.NorthZ - 4), 0, 14, 70); yield return snap("943-river-goes-under", 2f);
             Far(false); Rig.MaxDistanceOverride = 0;
 
             // GPS from Cargo Road.
@@ -70,7 +71,7 @@ namespace PocketPet
                     {
                         var p = trucks[i].transform.position; float d = (p - last[i]).magnitude; gone[i] += d; jump = Mathf.Max(jump, d - Mathf.Abs(trucks[i].Speed) * Time.deltaTime); last[i] = p; low[i] = Mathf.Min(low[i], p.y);
                         for (int j = 0; j < i; j++) clash = Mathf.Min(clash, (p - trucks[j].transform.position).magnitude);
-                        if (!shot && T != null && CargoTunnel.Yard.Contains(new Vector2(p.x, p.z)) && p.x > 560) { shot = true; Rig.Mode = CameraRig.View.Overview; Rig.Focus = p; Rig.Yaw = 40; Rig.Pitch = 16; Rig.Distance = 24; Rig.Snap(); yield return snap("954-truck-at-the-docks", 0.6f); }
+                        if (!shot && T != null && CargoTunnel.Yard.Contains(new Vector2(p.x, p.z)) && p.x > 560) { shot = true; Rig.Mode = CameraRig.View.Overview; Rig.Focus = p; Rig.Yaw = 40; Rig.Pitch = 16; Rig.Distance = 24; Rig.Snap(); yield return snap("954-truck-at-the-docks", 0.6f); for (int n = 0; n < trucks.Count; n++) last[n] = trucks[n].transform.position; }
                     }
                     yield return null;
                 }
@@ -110,7 +111,7 @@ namespace PocketPet
                     var p = MyCar.transform.position; float s = w.Near(p.x, p.z); if (s > w.Len - 9) break;
                     float a = Mathf.Min(s + 9 + Mathf.Abs(MyCar.Speed) * 0.45f, w.Len); var aim = w.At(a) + Way.Right(w.Dir(a)) * (s > 30 && s < w.Len - 60 ? lean : 0);
                     Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim);
-                    Dash.ShotGas = MyCar.Speed < (Mathf.Abs(Dash.ShotSteer) > 0.6f ? 9 : 15) ? 1 : 0;
+                    Dash.ShotGas = MyCar.Speed < (s > w.Len - 60 ? 5 : Mathf.Abs(Dash.ShotSteer) > 0.6f ? 9 : 15) ? 1 : 0;
                     var on = w.At(s); gap = Mathf.Max(gap, Mathf.Abs(on.y - p.y)); if (CargoTunnel.Find(p.x, p.z, out _, out float lat)) off = Mathf.Max(off, Mathf.Abs(lat));
                     var c = Rig.Cam.transform.position; if (CargoTunnel.In(p) && CargoTunnel.Find(c.x, c.z, out float cs, out float cl)) camOut = Mathf.Max(camOut, Mathf.Max(Mathf.Abs(cl) - CargoTunnel.Wall, CargoTunnel.Roofed(cs) ? c.y - CargoTunnel.Floor(cs) - CargoTunnel.Clear : -1));
                     still = Mathf.Abs(MyCar.Speed) < 0.5f ? still + Time.deltaTime : 0; clock += Time.deltaTime;
@@ -123,7 +124,7 @@ namespace PocketPet
                     }
                     yield return null;
                 }
-                Dash.ShotGas = 0; Dash.ShotSteer = 0; float w8 = 0; while (Mathf.Abs(MyCar.Speed) > 0.3f && w8 < 5) { w8 += Time.deltaTime; yield return null; }
+                Dash.ShotGas = 0; Dash.ShotSteer = 0; MyCar.Stop(); float w8 = 0; while (Mathf.Abs(MyCar.Speed) > 0.3f && w8 < 5) { w8 += Time.deltaTime; yield return null; }
                 Dash.ShotGas = -1; MyCar.Bumped -= Bump;
                 Check(name + ": " + clock.ToString("0") + " s, bumps " + bumps + ", height gap " + gap.ToString("0.00") + ", widest " + off.ToString("0.0") + ", camera past a wall by " + camOut.ToString("0.0"), !stuck && gap < 0.8f && off < CargoTunnel.Half && camOut <= 0.05f && (lean != 0 || bumps == 0));
             }
