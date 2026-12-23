@@ -1,3 +1,5 @@
 impact
 drift
-# driving 3, tire marks
+ramps1
+ramps2
+# driving 3, tire marks and garage ramps
