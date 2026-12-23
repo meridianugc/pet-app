@@ -1,0 +1,17 @@
+before the terminal is built: 807 MB in use, 0 MB graphics
+ok    terminal put itself together in 90.2 s, longest pause 15204 ms
+after: 827 MB in use, 0 MB graphics
+ok    escalator up, feet at 6.5
+ok    ticket bought and checked in, gate C7
+ok    escalator down, feet at 0.0
+ok    past security and still there
+ok    escalator up, feet at 6.5
+ok    valet brought the car, at (243.40, 7.00, 684.00)
+ok    getting out on the deck goes to the Departures level
+ok    room booked, paid $240
+ok    elevator to the room
+ok    elevator to the pool
+ok    back outside by the hotel door
+everything loaded: 838 MB in use, 0 MB graphics
+ok    terminal and hotel cleared away after driving off
+after: 832 MB in use, 0 MB graphics
