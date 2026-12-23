@@ -27,12 +27,15 @@ namespace PocketPet
             }
         }
 
-        static readonly (string id, string name, string icon, string blurb, int level)[] Missions =
+        static readonly (string id, string name, string icon, string blurb, int level, string group)[] Missions =
         {
-            ("patrol", "Patrol the market", "eyes", "Walk the Saltwell market with the squad and show the town we're here. Rules of engagement: you do not fire first. Weapons free only on the sergeant's call.", 1),
-            ("compound", "Clear the compound", "bomb", "Red Talon is storing rifles in a walled compound in the north-east of town. Push in, clear it and put a charge on the weapons cache.", 1),
-            ("rescue", "Rescue the aid worker", "handshake", "An aid worker from the clinic was taken last night. Intel says she's held in a house at the west end of the main street. Bring her back to the FOB alive.", 2),
-            ("hold", "Hold the line", "shield", "Scouts see Red Talon trucks massing in the dunes. Dig in outside the gate and hold until the helicopters arrive.", 3),
+            ("patrol", "Patrol the market", "eyes", "Walk the Saltwell market with the squad and show the town we're here. Rules of engagement: you do not fire first. Weapons free only on the sergeant's call.", 1, "infantry"),
+            ("compound", "Clear the compound", "bomb", "Red Talon is storing rifles in a walled compound in the north-east of town. Push in, clear it and put a charge on the weapons cache.", 1, "infantry"),
+            ("rescue", "Rescue the aid worker", "handshake", "An aid worker from the clinic was taken last night. Intel says she's held in a house at the west end of the main street. Bring her back to the FOB alive.", 2, "infantry"),
+            ("hold", "Hold the line", "shield", "Scouts see Red Talon trucks massing in the dunes. Dig in outside the gate and hold until the helicopters arrive.", 3, "infantry"),
+            ("convoy", "Escort the convoy", "package", "Two Ram trucks are taking medicine and water to the Saltwell market. Your tank leads. Red Talon wants those trucks. Don't let them have them.", 1, "armor"),
+            ("roadblock", "Break the roadblock", "bomb", "Red Talon threw up a roadblock at the east end of the main street with gun trucks behind it. Roll up and break it.", 2, "armor"),
+            ("duel", "Tank duel", "bullseye", "Two old Red Talon tanks are crossing the dunes toward the FOB. Meet them in the open and stop them.", 3, "armor"),
         };
 
         static readonly string[] SquadNames = { "Sgt. Cole", "Spc. Okafor", "Pvt. Ruiz", "Pfc. Lindqvist" };
@@ -71,7 +74,7 @@ namespace PocketPet
         string DeployBlocked(LifeSave s)
         {
             if (s.army < 2) return "Finish boot camp first";
-            if (RouteGroup != "infantry") return RouteGroup == "" ? "Pick a route first" : "Your route ships out in a later update";
+            if (RouteGroup != "infantry" && RouteGroup != "armor") return RouteGroup == "" ? "Pick a route first" : "Your route ships out in a later update";
             if (s.careerLevel < 1) return "Recruits don't deploy. Make Private first";
             return null;
         }
@@ -104,7 +107,7 @@ namespace PocketPet
             Save.gun = issuedGun; mag = -1; magGun = -1;
             You.Grid = map.Grid;
             You.Place(map.FobSpawn, 0);
-            SpawnSquad();
+            if (RouteGroup == "infantry") SpawnSquad();
             DeployCamera(0);
             Sfx("ui_open_002", 0.5f);
             yield return null;
@@ -456,7 +459,8 @@ namespace PocketPet
             for (int i = 0; i < Missions.Length; i++)
             {
                 int k = i;
-                var (id, name, icon, blurb, level) = Missions[i];
+                var (id, name, icon, blurb, level, group) = Missions[i];
+                if (group != RouteGroup) continue;
                 bool open = Save.careerLevel >= level;
                 items.Add(new RadialDial.Item { Label = name, Icon = icon, Sub = open ? blurb : "Opens at rank " + RankName(level), Enabled = open, Tag = "+$" + MissionPay(k), Pick = () => StartMission(k) });
             }
@@ -470,7 +474,7 @@ namespace PocketPet
         }
 
         string RankName(int level) => MyCareer != null ? MyCareer.Titles[Mathf.Clamp(level, 0, MyCareer.Titles.Length - 1)] : "Private";
-        int MissionPay(int k) => new[] { 250, 400, 500, 600 }[k] + Save.careerLevel * 50;
+        int MissionPay(int k) => new[] { 250, 400, 500, 600, 450, 550, 700 }[k] + Save.careerLevel * 50;
 
         void StartMission(int k)
         {
@@ -492,6 +496,7 @@ namespace PocketPet
             }
             Save.hp = 100;
             DeployCamera(0);
+            if (Missions[k].group == "armor") { StartArmorMission(Missions[k].id); Sfx("ui_confirmation_002", 0.5f); return; }
             switch (Missions[k].id)
             {
                 case "patrol":
@@ -557,6 +562,7 @@ namespace PocketPet
 
         void EndMission()
         {
+            if (mission >= 0 && Missions[mission].group == "armor") EndArmorMission();
             mission = -1; missionStage = 0;
             holdFire = false;
             if (objBeacon != null) objBeacon.SetActive(false);
@@ -595,6 +601,7 @@ namespace PocketPet
             if (mission < 0) return;
             var m = deployMap;
             float since = Time.time - stageAt;
+            if (Missions[mission].group == "armor") { ArmorMissionTick(dt); return; }
             switch (Missions[mission].id)
             {
                 case "patrol":
@@ -796,7 +803,7 @@ namespace PocketPet
         {
             int k = mission;
             if (k < 0) return;
-            var (id, name, icon, blurb, level) = Missions[k];
+            var (id, name, icon, blurb, level, group) = Missions[k];
             int broken = civHits + firedEarly + straggles;
             int score = !won ? -1 : broken == 0 ? 2 : broken <= 1 && civHits == 0 ? 1 : civHits > 0 ? -1 : 0;
             int pay = won ? Mathf.RoundToInt(MissionPay(k) * (broken == 0 ? 1.25f : civHits > 0 ? 0.5f : 1f)) : 0;
@@ -859,7 +866,9 @@ namespace PocketPet
             }
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
-            if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
+            if (InTank) gunOut = false;
+            else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
+            ArmorTick();
         }
     }
 }

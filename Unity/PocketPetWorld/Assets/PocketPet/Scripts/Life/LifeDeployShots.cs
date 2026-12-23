@@ -134,5 +134,94 @@ namespace PocketPet
             File.WriteAllText(Path.Combine(folder, "deploy-report.txt"), log.ToString());
             LeaveOffice();
         }
+
+        /// Test tour "armor": the tank, the Ram trucks and both Red Talon vehicles up close, then
+        /// each armor mission with a shot or two of the fighting. Writes armor-report.txt.
+        IEnumerator ArmorShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder();
+            void Note(string s) { log.AppendLine(s); Debug.Log("[armor] " + s); }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.career = "army"; Save.army = 2; Save.armyRoute = "tankdriver"; Save.careerLevel = 3; Save.perf = 70;
+            Save.day = 8; Save.minute = 10 * 60; Save.endedDay = -1; Save.taskDay = -1; Save.lastWorkedDay = -1; Save.hiredDay = 1;
+            You.Place(new Vector3(31, 0, -56.7f), 0);
+            EnterOffice();
+            Hud.CloseModal();
+            yield return FlyOut();
+            yield return snap("armor-01-missions", 2.5f);
+            Hud.CloseModal();
+            var m = deployMap;
+
+            // Convoy: the tank and both Rams at the gate.
+            StartMission(4);
+            Note("convoy: rigs " + armor.Count + ", tank " + (myTank != null) + ", model " + (myTank != null && myTank.Model != null) + ", turret " + (myTank != null && myTank.Turret != null) + ", gun " + (myTank != null && myTank.Gun != null));
+            if (myTank != null && myTank.Model != null) { var b = Catalog.LocalBounds(myTank.Root, myTank.Model); Note("tank size " + b.size); }
+            yield return snap("armor-02-tank-chase", 2.5f);
+            Rig.FollowTarget = null; Rig.Focus = myTank.Pos + Vector3.up * 1.5f; Rig.Yaw = 220; Rig.Pitch = 14; Rig.Distance = 13; Rig.Snap();
+            yield return snap("armor-03-tank-front", 1.5f);
+            var ram = armor.Find(r => r.Kind == "ram");
+            Rig.Focus = ram.Pos + Vector3.up * 1.4f; Rig.Yaw = 140; Rig.Pitch = 12; Rig.Distance = 10; Rig.Snap();
+            yield return snap("armor-04-ram", 1.5f);
+            // Drive the route a while (the tank follows its path for the shot).
+            Save.armyRoute = "tankgunner";
+            Rig.FollowTarget = myTank.Root; Rig.Yaw = 0; Rig.Pitch = 13; Rig.Distance = 14;
+            for (int i = 0; i < 40; i++) yield return new WaitForSeconds(0.25f);
+            Note("convoy after drive: stage " + missionStage + ", tank at " + (myTank.Pos - m.O) + ", rams at " + string.Join(" ", armor.FindAll(r => r.Kind == "ram").ConvertAll(r => (r.Pos - m.O).ToString())));
+            yield return snap("armor-05-convoy-road", 2f);
+            // Ambush: move everyone to the market and start it.
+            myTank.Root.position = MP(61, 58); myTank.PathAt = 3;
+            foreach (var r in armor.FindAll(r => r.Kind == "ram")) { r.Root.position = MP(60, 48 - armor.IndexOf(r) * 3); r.PathAt = 2; }
+            yield return new WaitForSeconds(1f);
+            Note("ambush: stage " + missionStage + ", technicals " + armor.FindAll(r => r.Kind == "technical").Count + ", foes " + foes.FindAll(f => f.Team == 2 && f.Active).Count);
+            var tech = armor.Find(r => r.Kind == "technical");
+            if (tech != null) { tech.Root.position = MP(76, 63); Rig.FollowTarget = null; Rig.Focus = tech.Pos + Vector3.up * 1.2f; Rig.Yaw = 300; Rig.Pitch = 12; Rig.Distance = 9; Rig.Snap(); }
+            yield return snap("armor-06-technical", 2f);
+            Rig.FollowTarget = myTank.Root; Rig.Yaw = 80; Rig.Pitch = 12; Rig.Distance = 14; Rig.Snap();
+            for (int i = 0; i < 12; i++) yield return null;
+            playerCannon = true;
+            yield return null;
+            yield return snap("armor-07-main-gun", 0.2f);
+            foreach (var r in armor.FindAll(r => r.Side == 1)) HurtRig(r, 9999, r.Pos + Vector3.up);
+            foreach (var f in foes.FindAll(f => f.Team == 2 && f.Active)) HitFoe(f, 500, f.Pos + Vector3.up);
+            yield return new WaitForSeconds(1.5f);
+            if (tech != null) { Rig.FollowTarget = null; Rig.Focus = tech.Pos + Vector3.up; Rig.Yaw = 300; Rig.Pitch = 18; Rig.Distance = 11; Rig.Snap(); }
+            yield return snap("armor-08-wreck", 2f);
+            Hud.CloseModal();
+
+            // Roadblock.
+            StartMission(5);
+            myTank.Root.position = MP(76, 69); myTank.Yaw = 90; Rig.FollowTarget = myTank.Root; Rig.Yaw = 90; Rig.Pitch = 12; Rig.Distance = 15; Rig.Snap();
+            yield return new WaitForSeconds(1f);
+            Note("roadblock: stage " + missionStage + ", rigs " + armor.Count + ", foes " + foes.FindAll(f => f.Team == 2 && f.Active).Count + ", hull " + myTank.Hp);
+            yield return snap("armor-09-roadblock", 2.5f);
+            Hud.CloseModal();
+
+            // Tank duel.
+            StartMission(6);
+            yield return new WaitForSeconds(0.5f);
+            var enemy = armor.Find(r => r.Kind == "talontank");
+            if (enemy != null) { enemy.Root.position = MP(86, 36); Rig.FollowTarget = null; Rig.Focus = enemy.Pos + Vector3.up * 1.5f; Rig.Yaw = 300; Rig.Pitch = 12; Rig.Distance = 13; Rig.Snap(); }
+            yield return snap("armor-10-talon-tank", 2f);
+            myTank.Root.position = MP(66, 32); myTank.Yaw = 80;
+            Rig.FollowTarget = myTank.Root; Rig.Yaw = 80; Rig.Pitch = 12; Rig.Distance = 15; Rig.Snap();
+            for (int i = 0; i < 16; i++) yield return new WaitForSeconds(0.2f);
+            Note("duel: stage " + missionStage + ", hull " + myTank.Hp + ", talon tanks " + armor.FindAll(r => r.Kind == "talontank" && !r.Dead).Count);
+            yield return snap("armor-11-duel", 2f);
+            foreach (var r in armor.FindAll(r => r.Side == 1)) HurtRig(r, 9999, r.Pos + Vector3.up);
+            yield return new WaitForSeconds(1.5f);
+            if (enemy != null) { Rig.FollowTarget = null; Rig.Focus = enemy.Pos + Vector3.up; Rig.Yaw = 250; Rig.Pitch = 16; Rig.Distance = 14; Rig.Snap(); }
+            yield return snap("armor-12-burning", 2f);
+            myTank.Root.position = m.FobGate + new Vector3(4, 0, 8);
+            yield return new WaitForSeconds(0.5f);
+            Note("duel end: stage " + missionStage + ", missions " + Save.armyMissions);
+            yield return snap("armor-13-debrief", 1.5f);
+            Hud.CloseModal();
+            FlyBackToCamp();
+            Note("home: in tank " + InTank + ", rigs " + armor.Count);
+            File.WriteAllText(Path.Combine(folder, "armor-report.txt"), log.ToString());
+            LeaveOffice();
+        }
     }
 }
