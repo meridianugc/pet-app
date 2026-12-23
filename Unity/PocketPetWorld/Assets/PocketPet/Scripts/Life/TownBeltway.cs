@@ -125,7 +125,7 @@ namespace PocketPet
                 .Go(40).Shift(1853.5f - gx, 140).Go(30).Done();
             float zN = zr + 100;
             Prof(m2, yE, BeltH, (xdiv + 63, zr, yE), (1784, ze + 7, BeltL4), (1800, zr + 30, BeltL4), (gx + 5, zN + 125, BeltH));
-            Follow(m2, EB, 50, false); Follow(m2, NB, 40, true);
+            Follow(m2, EB, 65, false); Follow(m2, NB, 40, true);
             // Eastbound to southbound: splits off it to the right and swings down onto the southbound beltway.
             int si = NearIndex(m2, xdiv + 63, zr); var a = m2.P[si];
             float ya = a.y, yb = m2.At(m2.Near(a.x + 42, zr)).y;
