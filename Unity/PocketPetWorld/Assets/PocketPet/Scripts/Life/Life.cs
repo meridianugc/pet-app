@@ -260,7 +260,7 @@ namespace PocketPet
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
             RunLockTick();
-            if (Hud.Walking && !InCar && !Sniping && !garageRide && !onCoaster)
+            if (Hud.Walking && !InCar && !InTank && !Sniping && !garageRide && !onCoaster)
             {
                 var v = Hud.Stick.Value;
                 if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
@@ -854,6 +854,7 @@ namespace PocketPet
             if (OnlyShots == "weather") { yield return WeatherShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "freeze") { yield return FreezeShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "map") { yield return MapShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "armor") { yield return ArmorShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "deploy") { yield return DeployShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "sniper") { yield return SniperShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

@@ -70,6 +70,10 @@ namespace PocketPet
                 case "Seat": return Lit("seat" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.15f);
                 case "SeatAccent": return Lit("seataccent" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.25f);
                 case "Gauge": return Shapes.Glow(Shapes.Hex("#6FB6FF"));
+                // Military: flat camo paint (the paint color, no gloss), canvas and wood stowage.
+                case "Matte": return Lit("matte" + ColorUtility.ToHtmlStringRGB(paint), paint, 0.18f, 0.05f);
+                case "Canvas": return Lit("canvas" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.05f);
+                case "Wood": return Lit("wood" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.12f);
             }
             return null;
         }

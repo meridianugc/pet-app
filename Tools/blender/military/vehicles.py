@@ -1,0 +1,373 @@
+"""Military vehicles for the Army career, built from Python (front faces +X, Z up, meters, ground z=0).
+
+    python vehicles.py OUT NAME          # NAME: bl-tank, bl-talontank, bl-ram, bl-technical
+    -> OUT/NAME.blend and OUT/NAME.fbx (Unity: faces +Z, Y up)
+
+Original designs (no real vehicle copied). Materials use the names BlenderCar.cs knows:
+Matte (camo paint, recolored in game), Accent (markings), Trim, Tire, Rim, Disc (bare steel),
+Glass, HeadLens, TailLens. Game pieces: Body, Turret (pivot = turret ring), Gun (pivot = trunnion),
+Wheel_* (pivot = hub), Glass, HeadLamps, BrakeLights.
+"""
+import bpy, bmesh, math, os, sys
+from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import carlib as C
+from carlib import box, cyl, hull, slab, mat, hex3
+
+GROUPS = {}          # game piece name -> list of objects
+PIVOTS = {}
+
+def put(group, o):
+    GROUPS.setdefault(group, []).append(o)
+    return o
+
+def B(group, name, size, loc, m, rot=(0, 0, 0), bevel=0.0):
+    return put(group, box(name, size, loc, m, rot, bevel))
+
+def Cy(group, name, r, depth, loc, m, axis='Y', verts=20, r2=None, rot=None):
+    o = cyl(name, r, depth, loc, m, axis, verts, r2)
+    if rot: o.rotation_euler = rot
+    return put(group, o)
+
+def H(group, name, pts, m):
+    return put(group, hull(name, pts, m))
+
+def sym(pts):
+    """Points given for +Y side; adds the mirror."""
+    return pts + [(x, -y, z) for x, y, z in pts]
+
+def materials(paint, accent="#1A1B20"):
+    C.reset()
+    mat("Matte", hex3(paint), metal=0.05, rough=0.82)
+    mat("Accent", hex3(accent), rough=0.6)
+    mat("Trim", (0.018, 0.018, 0.020), rough=0.6)
+    mat("Tire", (0.014, 0.014, 0.015), rough=0.85)
+    mat("Rim", hex3(paint), metal=0.1, rough=0.7)
+    mat("Disc", (0.28, 0.28, 0.27), metal=0.9, rough=0.55)
+    mat("Glass", (0.03, 0.05, 0.06), rough=0.05, alpha=0.8)
+    mat("HeadLens", (0.85, 0.9, 1.0), rough=0.05, emit=(0.85, 0.92, 1.0), emit_strength=2.0)
+    mat("TailLens", (0.5, 0.0, 0.0), rough=0.1, emit=(1.0, 0.0, 0.0), emit_strength=1.2)
+    mat("Wood", hex3("#6E5236"), rough=0.8)
+    mat("Canvas", hex3("#6B6A4A"), rough=0.95)
+
+# ------------------------------------------------------------ shared parts
+
+def track_side(side, x0, x1, wheels, wr, zc, width, y, sprocket_rear=True, return_rollers=3, skirt=True):
+    """One track run: belt loop, grousers, road wheels, sprocket, idler, return rollers."""
+    s = 1 if side > 0 else -1
+    yc = s * y
+    top = zc + wr + 0.32
+    # The belt: a stadium hull made of two end discs and the flat runs.
+    pts = []
+    for cx, r in ((x0 + 0.35, 0.42), (x1 - 0.35, 0.42)):
+        for i in range(16):
+            a = i / 16 * math.tau
+            for dy in (-width / 2, width / 2):
+                pts.append((cx + math.cos(a) * r, yc + dy, 0.62 + math.sin(a) * r))
+    for x in (x0 + 0.8, x1 - 0.8):
+        for dy in (-width / 2, width / 2):
+            pts.append((x, yc + dy, 0.0)); pts.append((x, yc + dy, top))
+    H("Body", "Track", pts, "Tire")
+    # Grousers: steel shoe edges along the bottom and over the top.
+    n = int((x1 - x0) / 0.22)
+    for i in range(n):
+        x = x0 + 0.7 + i * ((x1 - x0 - 1.4) / max(1, n - 1))
+        B("Body", "Shoe", (0.07, width + 0.04, 0.05), (x, yc, 0.02), "Disc")
+        if not skirt: B("Body", "Shoe", (0.07, width + 0.04, 0.05), (x, yc, top + 0.01), "Disc")
+    # Road wheels with hubs, sprocket with teeth, front idler.
+    for i in range(wheels):
+        x = x0 + 0.85 + i * ((x1 - x0 - 1.7) / max(1, wheels - 1))
+        for dy in (-0.16, 0.16):
+            Cy("Body", "Road wheel", wr, 0.2, (x, yc + dy, zc), "Rim", verts=22)
+        Cy("Body", "Hub", wr * 0.36, width + 0.05, (x, yc, zc), "Disc", verts=12)
+        Cy("Body", "Tyre band", wr * 1.02, 0.06, (x, yc + s * 0.27, zc), "Tire", verts=22)
+    sx = x0 + 0.38 if sprocket_rear else x1 - 0.38
+    ix = x1 - 0.38 if sprocket_rear else x0 + 0.38
+    Cy("Body", "Sprocket", 0.4, 0.3, (sx, yc, 0.66), "Disc", verts=14)
+    for k in range(12):
+        a = k / 12 * math.tau
+        B("Body", "Tooth", (0.1, 0.32, 0.1), (sx + math.cos(a) * 0.43, yc, 0.66 + math.sin(a) * 0.43), "Disc", rot=(0, -a, 0))
+    Cy("Body", "Idler", 0.36, 0.34, (ix, yc, 0.62), "Rim", verts=20)
+    if not skirt:
+        for i in range(return_rollers):
+            x = x0 + 1.6 + i * ((x1 - x0 - 3.2) / max(1, return_rollers - 1))
+            Cy("Body", "Return roller", 0.12, 0.3, (x, yc, top - 0.14), "Disc", verts=12)
+
+def headlamp(group, x, y, z, guard=True):
+    Cy("HeadLamps", "Head lamp", 0.11, 0.08, (x, y, z), "HeadLens", axis='X', verts=16)
+    Cy(group, "Lamp can", 0.13, 0.16, (x - 0.08, y, z), "Trim", axis='X', verts=16)
+    if guard:
+        for dz in (-0.12, 0.0, 0.12):
+            B(group, "Lamp guard", (0.04, 0.3, 0.025), (x + 0.1, y, z + dz), "Disc")
+
+def jerrycan(group, x, y, z, rot=0):
+    B(group, "Jerry can", (0.17, 0.35, 0.46), (x, y, z + 0.23), "Accent", rot=(0, 0, rot), bevel=0.02)
+
+def mg(group, x, y, z, yaw=0, length=1.6):
+    """A roof machine gun: receiver, barrel with jacket, ammo can, spade grips."""
+    ca, sa = math.cos(yaw), math.sin(yaw)
+    def at(dx, dy=0, dz=0): return (x + dx * ca - dy * sa, y + dx * sa + dy * ca, z + dz)
+    B(group, "MG body", (0.62, 0.14, 0.16), at(0), "Trim", rot=(0, 0, yaw))
+    Cy(group, "MG jacket", 0.035, length * 0.55, at(0.31 + length * 0.27), "Trim", axis='X', verts=10, rot=(0, math.pi / 2, yaw))
+    Cy(group, "MG barrel", 0.022, length, at(0.31 + length / 2), "Trim", axis='X', verts=8, rot=(0, math.pi / 2, yaw))
+    B(group, "Ammo can", (0.28, 0.14, 0.2), at(0, -0.16, -0.04), "Accent", rot=(0, 0, yaw))
+    B(group, "Grips", (0.08, 0.2, 0.05), at(-0.36, 0, 0.02), "Trim", rot=(0, 0, yaw))
+
+# ------------------------------------------------------------ M9 Bulwark (our main battle tank)
+
+def tank():
+    materials("#B49A6C", "#4E5B3A")
+    L, W = 7.6, 3.5
+    # Lower hull between the tracks, upper hull over them, sloped glacis.
+    H("Body", "Lower hull", sym([(3.5, 1.05, 0.45), (3.75, 1.05, 1.0), (-3.6, 1.05, 0.5), (-3.75, 1.05, 1.15)]), "Matte")
+    H("Body", "Upper hull", sym([(3.9, 1.72, 1.08), (2.1, 1.72, 1.6), (-3.8, 1.72, 1.6), (-3.85, 1.72, 1.1), (3.6, 1.0, 1.02)]), "Matte")
+    H("Body", "Glacis", sym([(3.95, 1.55, 1.04), (2.0, 1.55, 1.62), (3.7, 1.55, 0.78)]), "Matte")
+    for side in (1, -1):
+        track_side(side, -3.75, 3.65, 7, 0.36, 0.42, 0.64, 1.38)
+        # Side skirts with armor block seams and bolts.
+        s = side
+        H("Body", "Skirt", [(3.65, s * 1.74, 0.62), (3.65, s * 1.8, 1.5), (-3.7, s * 1.74, 0.66), (-3.7, s * 1.8, 1.5), (3.6, s * 1.7, 0.62), (-3.65, s * 1.7, 0.66), (3.6, s * 1.7, 1.5), (-3.65, s * 1.7, 1.5)], "Matte")
+        for i in range(8):
+            x = 3.3 - i * 0.9
+            B("Body", "Skirt seam", (0.03, 0.02, 0.84), (x, s * 1.815, 1.08), "Trim")
+            for dz in (0.75, 1.42):
+                Cy("Body", "Bolt", 0.025, 0.03, (x + 0.35, s * 1.82, dz), "Disc", verts=6)
+        # Fender tool racks and stowage.
+        B("Body", "Tool box", (1.1, 0.34, 0.32), (-1.4, s * 1.5, 1.76), "Matte", bevel=0.02)
+        B("Body", "Tow cable", (2.4, 0.06, 0.06), (0.8, s * 1.62, 1.66), "Trim")
+        jerrycan("Body", -3.5, s * 1.45, 1.6, 0)
+    # Driver hatch, periscopes and headlights.
+    Cy("Body", "Driver hatch", 0.34, 0.06, (2.75, 0, 1.66), "Matte", axis='Z', verts=18)
+    for dy in (-0.26, 0, 0.26):
+        B("Glass", "Periscope", (0.08, 0.16, 0.07), (2.95, dy, 1.67), "Glass")
+    for s in (1, -1):
+        headlamp("Body", 3.8, s * 1.35, 1.3)
+        B("Body", "Tow hook", (0.12, 0.08, 0.2), (3.82, s * 0.7, 0.75), "Disc")
+    # Rear: engine deck grilles, exhaust, tail lights, tow pintle.
+    for i in range(7):
+        B("Body", "Grille slat", (0.06, 2.6, 0.03), (-1.7 - i * 0.28, 0, 1.62), "Trim")
+    B("Body", "Exhaust", (0.08, 2.4, 0.55), (-3.88, 0, 1.25), "Trim")
+    for s in (1, -1):
+        B("BrakeLights", "Tail lamp", (0.04, 0.16, 0.1), (-3.9, s * 1.45, 1.42), "TailLens")
+    B("Body", "Pintle", (0.2, 0.18, 0.18), (-3.92, 0, 0.8), "Disc")
+    # ---- Turret (pivot at the ring centre)
+    tx, tz = -0.35, 1.6
+    PIVOTS["Turret"] = (tx, 0, tz)
+    H("Turret", "Turret", sym([(tx + 2.15, 0.7, tz + 0.12), (tx + 2.0, 0.86, tz + 0.78), (tx + 1.2, 1.68, tz + 0.08), (tx + 1.0, 1.68, tz + 0.88),
+                               (tx - 2.1, 1.65, tz + 0.08), (tx - 2.1, 1.6, tz + 0.88), (tx - 2.85, 1.45, tz + 0.2), (tx - 2.85, 1.4, tz + 0.82)]), "Matte")
+    B("Turret", "Turret ring", (2.6, 2.6, 0.1), (tx, 0, tz + 0.04), "Trim")
+    # Commander's cupola with vision blocks and a roof MG; loader's hatch.
+    Cy("Turret", "Cupola", 0.42, 0.28, (tx - 0.6, 0.6, tz + 1.02), "Matte", axis='Z', verts=20)
+    for k in range(6):
+        a = k / 6 * math.tau
+        B("Glass", "Vision block", (0.1, 0.16, 0.08), (tx - 0.6 + math.cos(a) * 0.42, 0.6 + math.sin(a) * 0.42, tz + 1.05), "Glass", rot=(0, 0, a))
+    Cy("Turret", "Hatch", 0.36, 0.06, (tx - 0.6, 0.6, tz + 1.18), "Matte", axis='Z', verts=20)
+    mg("Turret", tx - 0.3, 0.6, tz + 1.4, 0, 1.4)
+    Cy("Turret", "Loader hatch", 0.34, 0.06, (tx - 0.5, -0.65, tz + 0.92), "Matte", axis='Z', verts=18)
+    # Gunner's sight box, the wind sensor mast, antennas.
+    B("Turret", "Sight box", (0.6, 0.42, 0.36), (tx + 0.9, 0.95, tz + 1.04), "Matte", bevel=0.02)
+    B("Glass", "Sight glass", (0.03, 0.34, 0.22), (tx + 1.21, 0.95, tz + 1.05), "Glass")
+    Cy("Turret", "Sensor mast", 0.02, 0.5, (tx - 2.2, 0.0, tz + 1.12), "Trim", axis='Z', verts=6)
+    for s in (1, -1):
+        Cy("Turret", "Antenna", 0.012, 2.4, (tx - 2.4, s * 1.0, tz + 2.0), "Trim", axis='Z', verts=6)
+        # Smoke launcher banks.
+        for k in range(4):
+            Cy("Turret", "Smoke tube", 0.06, 0.32, (tx + 1.25, s * (1.15 + k * 0.13), tz + 0.75), "Matte", axis='X', verts=10, rot=(0, math.radians(70), s * 0.35))
+    # Rear bustle basket with gear in it.
+    for s in (1, -1):
+        B("Turret", "Basket rail", (1.2, 0.04, 0.04), (tx - 3.4, s * 1.3, tz + 0.75), "Trim")
+        B("Turret", "Basket post", (0.04, 0.04, 0.55), (tx - 4.0, s * 1.3, tz + 0.5), "Trim")
+    B("Turret", "Basket rail", (0.04, 2.6, 0.04), (tx - 4.0, 0, tz + 0.75), "Trim")
+    B("Turret", "Basket floor", (1.2, 2.6, 0.04), (tx - 3.4, 0, tz + 0.25), "Trim")
+    B("Turret", "Bedroll", (0.5, 1.1, 0.4), (tx - 3.5, 0.6, tz + 0.48), "Canvas", bevel=0.12)
+    B("Turret", "Crate", (0.6, 0.6, 0.38), (tx - 3.5, -0.7, tz + 0.46), "Wood", bevel=0.02)
+    jerrycan("Turret", -3.6 + tx + 0.0, 0.05, tz + 0.27, 0)
+    # ---- Gun (pivot at the trunnion; points +X)
+    gx, gz = tx + 1.55, tz + 0.48
+    PIVOTS["Gun"] = (gx, 0, gz)
+    B("Gun", "Mantlet", (0.62, 0.92, 0.6), (gx + 0.3, 0, gz), "Matte", bevel=0.04)
+    Cy("Gun", "Barrel", 0.1, 5.3, (gx + 3.1, 0, gz), "Matte", axis='X', verts=18, r2=0.085)
+    Cy("Gun", "Thermal sleeve", 0.125, 1.5, (gx + 1.4, 0, gz), "Matte", axis='X', verts=18)
+    Cy("Gun", "Evacuator", 0.15, 0.6, (gx + 3.2, 0, gz), "Matte", axis='X', verts=18)
+    Cy("Gun", "Muzzle", 0.11, 0.2, (gx + 5.7, 0, gz), "Trim", axis='X', verts=18)
+    B("Gun", "Coax", (0.4, 0.06, 0.06), (gx + 0.72, 0.3, gz - 0.12), "Trim")
+    return "Ironwood M9 Bulwark"
+
+# ------------------------------------------------------------ Red Talon's old tank
+
+def talontank():
+    materials("#7C7458", "#8C1F1A")
+    H("Body", "Lower hull", sym([(3.0, 1.0, 0.45), (3.25, 1.0, 1.0), (-3.0, 1.0, 0.5), (-3.2, 1.0, 1.1)]), "Matte")
+    H("Body", "Upper hull", sym([(3.4, 1.62, 1.0), (2.2, 1.62, 1.42), (-3.2, 1.62, 1.42), (-3.3, 1.62, 1.0)]), "Matte")
+    for side in (1, -1):
+        track_side(side, -3.2, 3.15, 5, 0.42, 0.48, 0.58, 1.33, skirt=False, return_rollers=0)
+        s = side
+        B("Body", "Fender", (6.4, 0.6, 0.04), (0.0, s * 1.36, 1.4), "Matte")
+        for i in range(2):
+            Cy("Body", "Fuel drum", 0.3, 0.9, (-2.6 + i * 0.7, s * 1.35, 1.75), "Accent", axis='Y', verts=16)
+        B("Body", "Stowage box", (0.9, 0.5, 0.35), (0.9, s * 1.35, 1.6), "Matte", bevel=0.03)
+    headlamp("Body", 3.35, 1.25, 1.22, guard=False)
+    headlamp("Body", 3.35, -1.25, 1.22, guard=False)
+    for i in range(5):
+        B("Body", "Deck slat", (0.06, 2.2, 0.03), (-1.6 - i * 0.3, 0, 1.44), "Trim")
+    B("BrakeLights", "Tail lamp", (0.04, 0.14, 0.1), (-3.33, 1.3, 1.25), "TailLens")
+    # Round cast turret (a squashed dome).
+    tx, tz = 0.4, 1.42
+    PIVOTS["Turret"] = (tx, 0, tz)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.05], context='VERTS')
+    bmesh.ops.scale(bm, vec=Vector((1.45, 1.3, 0.78)), verts=bm.verts)
+    o = C.mesh_obj("Dome", bm, ["Matte"]); o.location = (tx - 0.2, 0, tz); put("Turret", o)
+    Cy("Turret", "Cupola", 0.34, 0.22, (tx - 0.4, 0.5, tz + 0.82), "Matte", axis='Z', verts=16)
+    mg("Turret", tx - 0.2, -0.5, tz + 0.98, 0, 1.3)
+    Cy("Turret", "Searchlight", 0.15, 0.2, (tx + 0.9, 0.7, tz + 0.85), "HeadLens", axis='X', verts=14)
+    B("Turret", "Talon mark", (0.02, 0.5, 0.36), (tx + 0.6, 1.24, tz + 0.38), "Accent", rot=(0, 0, 0.5))
+    B("Turret", "Talon mark", (0.02, 0.5, 0.36), (tx + 0.6, -1.24, tz + 0.38), "Accent", rot=(0, 0, -0.5))
+    gx, gz = tx + 1.15, tz + 0.42
+    PIVOTS["Gun"] = (gx, 0, gz)
+    Cy("Gun", "Mantlet", 0.36, 0.5, (gx + 0.1, 0, gz), "Matte", axis='X', verts=16)
+    Cy("Gun", "Barrel", 0.085, 4.4, (gx + 2.4, 0, gz), "Matte", axis='X', verts=16, r2=0.075)
+    Cy("Gun", "Fume extractor", 0.13, 0.4, (gx + 4.0, 0, gz), "Matte", axis='X', verts=16)
+    Cy("Gun", "Muzzle", 0.09, 0.12, (gx + 4.6, 0, gz), "Trim", axis='X', verts=16)
+    return "Red Talon tank"
+
+# ------------------------------------------------------------ Ironwood Ram (armored truck)
+
+def wheel4(prefix, x, y, r, w, rim="Rim"):
+    Cy("Wheel_" + prefix, "Tyre", r, w, (x, y, r), "Tire", verts=28)
+    PIVOTS["Wheel_" + prefix] = (x, y, r)
+    s = 1 if y > 0 else -1
+    Cy("Wheel_" + prefix, "Rim", r * 0.58, w + 0.02, (x, y + s * 0.01, r), rim, verts=16)
+    Cy("Wheel_" + prefix, "Hub", r * 0.2, w + 0.08, (x, y + s * 0.03, r), "Disc", verts=10)
+    for k in range(8):
+        a = k / 8 * math.tau
+        Cy("Wheel_" + prefix, "Lug", 0.025, w + 0.06, (x + math.cos(a) * r * 0.36, y + s * 0.02, r + math.sin(a) * r * 0.36), "Disc", verts=6)
+    # Chunky tread blocks round the tyre.
+    for k in range(22):
+        a = k / 22 * math.tau
+        B("Wheel_" + prefix, "Tread", (0.1, w * 0.9, 0.05), (x + math.cos(a) * r, y, r + math.sin(a) * r), "Tire", rot=(0, -a + math.pi / 2, 0))
+
+def ram():
+    materials("#B49A6C", "#4E5B3A")
+    r = 0.6
+    for (n, x, y) in (("FL", 2.05, 1.12), ("FR", 2.05, -1.12), ("RL", -1.75, 1.12), ("RR", -1.75, -1.12)):
+        wheel4(n, x, y, r, 0.42)
+    # V-shaped belly, armored body with a sloped nose, separate cab.
+    H("Body", "Belly", sym([(2.8, 0.25, 0.42), (-2.9, 0.25, 0.42), (2.9, 1.25, 0.95), (-3.0, 1.25, 0.95)]), "Matte")
+    H("Body", "Hood", sym([(3.3, 1.2, 0.95), (3.32, 1.12, 1.62), (2.1, 1.22, 1.82), (2.1, 1.25, 0.95)]), "Matte")
+    H("Body", "Cab", sym([(2.16, 1.25, 0.95), (2.16, 1.22, 1.8), (1.72, 1.18, 2.66), (-3.05, 1.3, 0.95), (-3.05, 1.3, 2.7)]), "Matte")
+    for s in (1, -1):
+        B("Body", "Pillar", (0.1, 0.1, 0.95), (1.95, s * 1.17, 2.23), "Matte", rot=(0, math.radians(-27), 0))
+    B("Body", "Pillar", (0.1, 0.1, 0.95), (1.97, 0, 2.23), "Matte", rot=(0, math.radians(-27), 0))
+    # Wheel arches/fenders and steps.
+    for (x, s) in ((2.05, 1), (2.05, -1), (-1.75, 1), (-1.75, -1)):
+        H("Body", "Fender", [(x + 0.8, s * 1.28, 1.35), (x - 0.8, s * 1.28, 1.35), (x + 0.75, s * 1.38, 1.3), (x - 0.75, s * 1.38, 1.3), (x + 0.9, s * 1.28, 1.15), (x - 0.9, s * 1.28, 1.15)], "Matte")
+    for s in (1, -1):
+        B("Body", "Step", (0.5, 0.18, 0.05), (0.3, s * 1.35, 0.7), "Disc")
+        # Thick armored windows: windshield halves and door glass in deep frames.
+        B("Glass", "Windshield", (0.04, 1.0, 0.62), (1.985, s * 0.58, 2.23), "Glass", rot=(0, math.radians(-27), 0))
+        B("Glass", "Door glass", (0.9, 0.04, 0.5), (1.2, s * 1.31, 2.1), "Glass")
+        B("Glass", "Rear door glass", (0.6, 0.04, 0.45), (-0.4, s * 1.31, 2.1), "Glass")
+        B("Body", "Door seam", (0.02, 0.02, 1.3), (0.55, s * 1.31, 1.75), "Trim")
+        B("Body", "Door seam", (0.02, 0.02, 1.3), (-1.0, s * 1.31, 1.75), "Trim")
+        B("Body", "Handle", (0.2, 0.05, 0.04), (0.9, s * 1.33, 1.75), "Disc")
+        B("Body", "Mirror arm", (0.3, 0.04, 0.04), (2.1, s * 1.42, 2.25), "Trim")
+        B("Body", "Mirror", (0.06, 0.24, 0.34), (2.2, s * 1.58, 2.25), "Trim")
+        headlamp("Body", 3.32, s * 0.95, 1.38)
+        B("BrakeLights", "Tail lamp", (0.04, 0.15, 0.15), (-3.08, s * 1.1, 1.3), "TailLens")
+        jerrycan("Body", -2.7, s * 1.42, 1.15, 0)
+    # Grille, bull bar, rear door and ladder, roof hatch with a gun shield and heavy MG.
+    for i in range(6):
+        B("Body", "Grille slat", (0.03, 1.6, 0.04), (3.31, 0, 1.0 + i * 0.09), "Trim")
+    B("Body", "Bull bar", (0.08, 2.0, 0.08), (3.45, 0, 0.95), "Disc")
+    for s in (1, -1): B("Body", "Bull bar post", (0.08, 0.08, 0.6), (3.42, s * 0.85, 0.75), "Disc")
+    B("Body", "Rear door", (0.05, 1.1, 1.5), (-3.08, 0.3, 1.7), "Matte")
+    for i in range(5): B("Body", "Ladder rung", (0.04, 0.4, 0.03), (-3.12, -0.75, 0.9 + i * 0.3), "Disc")
+    B("Body", "Roof rack", (1.6, 2.2, 0.05), (-2.0, 0, 2.78), "Trim")
+    B("Body", "Gear", (1.1, 1.4, 0.3), (-2.0, 0.2, 2.96), "Canvas", bevel=0.08)
+    Cy("Body", "Antenna", 0.012, 2.2, (-2.8, 1.1, 3.8), "Trim", axis='Z', verts=6)
+    tx, tz = -0.2, 2.7
+    PIVOTS["Turret"] = (tx, 0, tz)
+    Cy("Turret", "Ring", 0.7, 0.16, (tx, 0, tz + 0.08), "Matte", axis='Z', verts=24)
+    H("Turret", "Gun shield", [(tx + 0.55, 0.65, tz + 0.15), (tx + 0.55, -0.65, tz + 0.15), (tx + 0.6, 0.6, tz + 0.95), (tx + 0.6, -0.6, tz + 0.95), (tx + 0.5, 0.65, tz + 0.15), (tx + 0.5, -0.65, tz + 0.15), (tx + 0.55, 0.6, tz + 0.95), (tx + 0.55, -0.6, tz + 0.95)], "Matte")
+    for s in (1, -1):
+        H("Turret", "Side shield", [(tx + 0.5, s * 0.66, tz + 0.15), (tx - 0.1, s * 0.75, tz + 0.15), (tx + 0.5, s * 0.66, tz + 0.75), (tx - 0.1, s * 0.75, tz + 0.6), (tx + 0.5, s * 0.62, tz + 0.15), (tx - 0.1, s * 0.71, tz + 0.15), (tx + 0.5, s * 0.62, tz + 0.75), (tx - 0.1, s * 0.71, tz + 0.6)], "Matte")
+    B("Glass", "Shield window", (0.03, 0.3, 0.16), (tx + 0.62, 0, tz + 0.82), "Glass")
+    PIVOTS["Gun"] = (tx + 0.3, 0, tz + 0.55)
+    mg("Gun", tx + 0.3, 0, tz + 0.55, 0, 1.65)
+    return "Ironwood Ram"
+
+# ------------------------------------------------------------ Red Talon technical (pickup with a gun)
+
+def technical():
+    materials("#D9D3C4", "#8C1F1A")
+    r = 0.38
+    for (n, x, y) in (("FL", 1.6, 0.8), ("FR", 1.6, -0.8), ("RL", -1.45, 0.8), ("RR", -1.45, -0.8)):
+        wheel4(n, x, y, r, 0.28, "Disc")
+    H("Body", "Chassis", sym([(2.55, 0.9, 0.45), (-2.65, 0.9, 0.45), (2.6, 0.9, 0.95), (-2.65, 0.9, 1.05)]), "Matte")
+    H("Body", "Hood", sym([(2.6, 0.86, 0.95), (2.55, 0.8, 1.15), (0.9, 0.9, 1.25), (0.9, 0.9, 0.95)]), "Matte")
+    H("Body", "Cab", sym([(0.9, 0.9, 1.25), (0.35, 0.8, 1.85), (-0.55, 0.82, 1.85), (-0.7, 0.9, 1.25), (-0.7, 0.9, 1.05)]), "Matte")
+    for s in (1, -1):
+        B("Glass", "Side window", (0.75, 0.03, 0.42), (-0.05, s * 0.89, 1.55), "Glass")
+        H("Body", "Bed side", [(-0.75, s * 0.9, 1.05), (-2.65, s * 0.9, 1.05), (-0.75, s * 0.9, 1.45), (-2.65, s * 0.9, 1.45), (-0.75, s * 0.84, 1.05), (-2.65, s * 0.84, 1.05), (-0.75, s * 0.84, 1.45), (-2.65, s * 0.84, 1.45)], "Matte")
+        headlamp("Body", 2.6, s * 0.65, 1.02, guard=False)
+        B("BrakeLights", "Tail lamp", (0.04, 0.12, 0.2), (-2.67, s * 0.78, 1.2), "TailLens")
+        B("Body", "Rust", (0.6, 0.02, 0.25), (1.6, s * 0.91, 1.0), "Wood")
+    B("Glass", "Windshield", (0.03, 1.5, 0.5), (0.62, 0, 1.55), "Glass", rot=(0, math.radians(-40), 0))
+    B("Body", "Tailgate", (0.04, 1.75, 0.4), (-2.66, 0, 1.25), "Matte")
+    B("Body", "Bumper", (0.12, 1.85, 0.16), (2.62, 0, 0.7), "Disc")
+    B("Body", "Talon flag", (0.02, 0.5, 0.32), (-0.75, 0.6, 2.4), "Accent")
+    Cy("Body", "Flag pole", 0.012, 1.3, (-0.75, 0.86, 2.0), "Trim", axis='Z', verts=6)
+    # Gun on a pedestal in the bed.
+    tx, tz = -1.75, 1.05
+    PIVOTS["Turret"] = (tx, 0, tz)
+    Cy("Turret", "Pedestal", 0.08, 1.0, (tx, 0, tz + 0.5), "Disc", axis='Z', verts=12)
+    B("Turret", "Small shield", (0.04, 0.7, 0.42), (tx + 0.35, 0, tz + 1.12), "Disc")
+    PIVOTS["Gun"] = (tx, 0, tz + 1.05)
+    mg("Gun", tx, 0, tz + 1.05, 0, 1.7)
+    return "Red Talon technical"
+
+# ------------------------------------------------------------ build + export
+
+BUILDERS = {"bl-tank": tank, "bl-talontank": talontank, "bl-ram": ram, "bl-technical": technical}
+
+def finish(out, name):
+    sc = bpy.context.scene
+    root = bpy.data.objects.new(name, None); sc.collection.objects.link(root)
+    pieces = []
+    for g, objs in GROUPS.items():
+        objs = [o for o in objs if o.name in sc.objects]
+        if not objs: continue
+        o = C.join(g, objs) if len(objs) > 1 else objs[0]
+        o.name = g
+        C.set_active(o)
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        piv = Vector(PIVOTS.get(g, (0, 0, 0)))
+        o.data.transform(Matrix.Translation(-piv)); o.location = piv
+        bpy.ops.object.material_slot_remove_unused()
+        pieces.append(o)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))
+    for o in pieces: o.parent = root
+    root.rotation_euler = (0, 0, -math.pi / 2)
+    C.set_active(root)
+    for o in pieces: o.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    tris = 0
+    for o in pieces:
+        o.data.calc_loop_triangles(); tris += len(o.data.loop_triangles)
+        print("OBJ", o.name, len(o.data.loop_triangles), [m.name for m in o.data.materials], tuple(round(v, 2) for v in o.location))
+    print("TRIS", name, tris)
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out, name + ".fbx"), use_selection=False, object_types={'EMPTY', 'MESH'},
+                             apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True,
+                             axis_forward='-Z', axis_up='Y', mesh_smooth_type='FACE', add_leaf_bones=False, path_mode='STRIP')
+
+if __name__ == "__main__":
+    out, name = sys.argv[1], sys.argv[2]
+    os.makedirs(out, exist_ok=True)
+    GROUPS.clear(); PIVOTS.clear()
+    BUILDERS[name]()
+    # Kit collection so render.py works on these too.
+    if "Kit" not in bpy.data.collections:
+        bpy.context.scene.collection.children.link(bpy.data.collections.new("Kit"))
+    finish(out, name)

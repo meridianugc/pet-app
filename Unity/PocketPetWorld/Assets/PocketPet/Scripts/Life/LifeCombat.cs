@@ -143,7 +143,7 @@ namespace PocketPet
             if (ShopIn != null) ShopIn.Daylight(darkness);
             OutfittersTick();
 
-            bool onFoot = !InCar && Hud.Walking && creator == null && !Sniping;
+            bool onFoot = !InCar && !InTank && Hud.Walking && creator == null && !Sniping;
             bool show = (CanFight || Deployed) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
@@ -231,7 +231,7 @@ namespace PocketPet
                     reticle.rectTransform.localScale = Vector3.one * pulse;
                 }
             }
-            if (reticle.gameObject.activeSelf != ring) reticle.gameObject.SetActive(ring);
+            if (!InTank && reticle.gameObject.activeSelf != ring) reticle.gameObject.SetActive(ring);
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
@@ -771,6 +771,7 @@ namespace PocketPet
 
         void Hurt(float dmg, Vector3 at)
         {
+            if (InTank) { HurtRig(myTank, dmg * 1.5f, at); return; }
             if (dying) return;
             lastHurtAt = Time.time;
             bool vestHit = Save.armor > dmg * 0.5f;
