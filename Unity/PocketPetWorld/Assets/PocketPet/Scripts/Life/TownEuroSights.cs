@@ -75,15 +75,27 @@ namespace PocketPet
         }
 
         /// A stone railing from a to b: posts, turned balusters, a rail.
-        public static void EuroBalusters(Kit k, Material m, Vector3 a, Vector3 b, float high = 1)
+        public static void EuroBalusters(Kit k, Material m, Vector3 a, Vector3 b, float high = 1, bool plain = false)
         {
             var d = b - a; float len = d.magnitude; var q = Quaternion.LookRotation(d); int posts = Mathf.Max(1, Mathf.RoundToInt(len / 3.2f)); var mid = (a + b) / 2;
             k.Box(m, mid + Vector3.up * 0.09f, new Vector3(0.42f, 0.18f, len), q, Vector2.one * 0.5f); k.Box(m, mid + Vector3.up * (high - 0.07f), new Vector3(0.4f, 0.14f, len + 0.1f), q, Vector2.one * 0.5f, true, true);
+            if (plain) k.Box(m, mid + Vector3.up * high / 2, new Vector3(0.12f, high - 0.2f, len), q, Vector2.one * 0.5f);
             for (int i = 0; i <= posts; i++)
             {
                 var p = Vector3.Lerp(a, b, i / (float)posts); k.Box(m, p + Vector3.up * high / 2, new Vector3(0.44f, high + 0.06f, 0.44f), q, Vector2.one * 0.5f);
-                if (i == posts) break; var e = Vector3.Lerp(a, b, (i + 1f) / posts); int balls = Mathf.Max(1, Mathf.RoundToInt((e - p).magnitude / 0.36f));
+                if (i == posts || plain) continue; var e = Vector3.Lerp(a, b, (i + 1f) / posts); int balls = Mathf.Max(1, Mathf.RoundToInt((e - p).magnitude / 0.36f));
                 for (int j = 1; j < balls; j++) { var c = Vector3.Lerp(p, e, j / (float)balls) + Vector3.up * 0.18f; float h = high - 0.32f; k.Cyl(m, c, 0.05f, h * 0.35f, 6, false, 0.5f, 0.1f); k.Cyl(m, c + Vector3.up * h * 0.35f, 0.1f, h * 0.65f, 6, false, 0.5f, 0.045f); }
+            }
+        }
+
+        /// A long balustrade out of doors: turned balusters close up, plain panels from afar.
+        public static void EuroRailing(Abroad.Land l, Material m, Vector3 a, Vector3 b, float high = 1)
+        {
+            int parts = Mathf.Max(1, Mathf.RoundToInt((b - a).magnitude / 19));
+            for (int i = 0; i < parts; i++)
+            {
+                var h = (b - a) / parts / 2; var c = a + h * (i * 2 + 1);
+                EuroSwap(l, c, h.magnitude, high, (k, p) => EuroBalusters(k, m, p - h, p + h, high, true), (k, p) => EuroBalusters(k, m, p - h, p + h, high));
             }
         }
 

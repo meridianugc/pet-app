@@ -36,14 +36,14 @@ namespace PocketPet
             },
             "italycoast" => new[]
             {
-                ("1020-positina-from-beach", "italy", 13f, V3(-2590, 1.8f, 640), V3(-2480, 6, 580), 74f),
-                ("1021-positina-lane", "italy", 13f, V3(-2388, 1.8f, 316), V3(-2470, 0, 420), 74f),
-                ("1022-costa-limone", "italy", 13f, V3(-2585, 1.8f, 720), V3(-2620, 0.8f, 640), 66f),
+                ("1020-positina-from-beach", "italy", 13f, V3(-2658, 2, 650), V3(-2500, 10, 600), 74f),
+                ("1021-positina-lane", "italy", 13f, V3(-2424, 2, 383), V3(-2520, 3, 383), 74f),
+                ("1022-costa-limone", "italy", 13f, V3(-2632, 1.8f, 745), V3(-2652, 0.8f, 660), 66f),
                 ("1023-hill-farm", "italy", 13f, V3(1900, 2.4f, 620), V3(2000, 3, 700), 66f),
                 ("1024-montecielo-gate", "italy", 13f, V3(2300, 2, 905), V3(2300, 12, 960), 74f),
                 ("1025-montecielo-square", "italy", 13f, V3(2300, 1.8f, 1000), V3(2318, 10, 1050), 78f),
                 ("1026-montecielo-far", "italy", 17.6f, V3(2160, 22, 760), V3(2300, 14, 1020), 55f),
-                ("1027-piazza-leone", "italy", 13f, V3(2498, 1.8f, -1095), V3(2498, 14, -1010), 78f),
+                ("1027-piazza-leone", "italy", 13f, V3(2520, 1.8f, -1050), V3(2440, 10, -1075), 70f),
                 ("1028-grand-canal", "italy", 13f, V3(2150, 3.4f, -546), V3(2260, 4, -536), 70f),
                 ("1029-little-canal", "italy", 13f, V3(2100, 1.8f, -640), V3(2104, 4, -720), 72f),
                 ("1030-laguna-air", "italy", 17.6f, V3(2050, 70, -760), V3(2360, 0, -640), 60f),
@@ -55,15 +55,15 @@ namespace PocketPet
                 ("1040-norrmalm-street", "sweden", 13f, V3(-398, 1.7f, 410), V3(-402, 7, 500), 66f),
                 ("1041-shop-close", "sweden", 13f, V3(-398.4f, 1.7f, 420), V3(-407, 2.6f, 427), 70f),
                 ("1042-corner", "sweden", 13f, V3(-293, 1.7f, 556), V3(-316, 9, 534), 72f),
-                ("1043-stortorget", "sweden", 13f, V3(-30, 1.8f, -46), V3(-30, 6, -108), 78f),
+                ("1043-stortorget", "sweden", 13f, V3(-30, 1.8f, -50), V3(-24, 6, -108), 78f),
                 ("1044-old-lane", "sweden", 13f, V3(-130, 1.7f, -106), V3(-130, 5, -50), 72f),
                 ("1045-old-lane-shop", "sweden", 13f, V3(-90, 1.7f, -110), V3(-130, 3, -110.5f), 72f),
-                ("1046-slottet", "sweden", 13f, V3(-100, 1.8f, 4), V3(-100, 12, 40), 82f),
-                ("1047-storkyrkan", "sweden", 13f, V3(8, 1.8f, -62), V3(30, 26, -10), 80f),
+                ("1046-slottet", "sweden", 13f, V3(-92, 1.8f, -34), V3(-101, 9, 33), 74f),
+                ("1047-storkyrkan", "sweden", 13f, V3(-6, 1.8f, -47), V3(30, 24, -18), 84f),
                 ("1048-riddaro", "sweden", 13f, V3(-306, 1.8f, -106), V3(-340, 22, -50), 78f),
-                ("1049-stadshuset", "sweden", 13f, V3(-610, 1.8f, 180), V3(-690, 30, 110), 76f),
+                ("1049-stadshuset", "sweden", 13f, V3(-604, 1.8f, 63.5f), V3(-700, 28, 86), 78f),
                 ("1050-centralen", "sweden", 13f, V3(100, 1.8f, 246), V3(104, 9, 268), 84f),
-                ("1051-kungsparken", "sweden", 13f, V3(250, 1.8f, 152), V3(250, 5, 240), 66f),
+                ("1051-kungsparken", "sweden", 13f, V3(246, 1.8f, 168), V3(252, 4, 250), 70f),
                 ("1052-konserthuset", "sweden", 13f, V3(-150, 1.8f, 362), V3(-150, 8, 430), 74f),
                 ("1053-glastorget", "sweden", 13f, V3(150, 1.8f, 460), V3(150, 14, 510), 78f),
                 ("1054-tall-ship", "sweden", 13f, V3(320, 2, -68), V3(290, 12, -36), 80f),
@@ -82,18 +82,18 @@ namespace PocketPet
                 ("1065-nordic-museum", "sweden", 13f, V3(560, 1.8f, -28), V3(572, 18, 20), 80f),
                 ("1066-villa-djuro", "sweden", 13f, V3(662, 1.8f, 54), V3(672, 3.4f, 74), 74f),
                 ("1067-utsikten", "sweden", 17.6f, V3(-330, 2, -436), V3(-250, -4, -300), 66f),
-                ("1068-arenan", "sweden", 13f, V3(500, 1.8f, -808), V3(500, 22, -880), 84f),
+                ("1068-arenan", "sweden", 13f, V3(500, 1.8f, -796), V3(500, 16, -880), 74f),
                 ("1069-lake-cabin", "sweden", 13f, V3(-2696, 2.4f, -826), V3(-2694, 2, -850), 78f),
                 ("1070-islet", "sweden", 13f, V3(2080, 9, -640), V3(2160, 1, -600), 66f),
                 ("1071-lighthouse", "sweden", 17.6f, Vector3.zero, Vector3.zero, 66f),
-                ("1072-kiruvik-street", "norrland", 11f, V3(505, 1.8f, -214), V3(560, 4, -206), 70f),
-                ("1073-kiruvik-house", "norrland", 11f, V3(512, 1.8f, -209), V3(520, 3, -198), 74f),
+                ("1072-kiruvik-street", "norrland", 11f, V3(476, 1.8f, -221), V3(540, 4, -214), 70f),
+                ("1073-kiruvik-house", "norrland", 11f, V3(497, 1.8f, -221), V3(508, 3, -209), 72f),
                 ("1074-kiruvik-church", "norrland", 11f, V3(588, 1.8f, 26), V3(612, 14, 66), 80f),
                 ("1075-station-train", "norrland", 11f, V3(566, 3, -333), V3(600, 3.4f, -342), 74f),
                 ("1076-ice-hotel", "norrland", 11f, V3(-216, 1.8f, -288), V3(-200, 4, -314), 78f),
                 ("1077-huskies", "norrland", 11f, V3(1106, 1.5f, -134), V3(1098, 0.6f, -146), 70f),
                 ("1078-reindeer", "norrland", 11f, V3(1050, 1.7f, 226), V3(1062, 1.2f, 256), 60f),
-                ("1079-kiruvik-aurora", "norrland", 23f, V3(505, 1.8f, -214), V3(560, 9, -196), 76f),
+                ("1079-kiruvik-aurora", "norrland", 23f, V3(476, 1.8f, -221), V3(540, 14, -200), 78f),
             },
         };
 
@@ -124,6 +124,7 @@ namespace PocketPet
                 }
                 Vector3 W(Vector3 p) => land.W(p.x, Abroad.H(land.Origin.x + p.x, land.Origin.y + p.z) + p.y, p.z);
                 Vector3 eye = W(v.eye), target = W(v.target);
+                if (v.name.Contains("islet") && Norrhamn.Doors.TryGetValue("home4", out var cabin)) { target = cabin.Door + Vector3.up * 2; eye = cabin.Door + V3(-11, 3, -17); }
                 if (v.name.Contains("lighthouse")) { target = Norrhamn.Lighthouse + Vector3.up * 11; eye = Norrhamn.Lighthouse + V3(-24, 5, -20); }
                 Save.minute = v.hour * 60;
                 if (v.name.Contains("aurora") && Norrland.Sky != null) Norrland.Sky.Strength = 1;
