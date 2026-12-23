@@ -34,6 +34,7 @@ namespace PocketPet
             // The real car, body and all, optionally with an engine build.
             void Take(int car, Car.Model spec)
             {
+                MyCar.Stop();        // still rolling from the last run, it would refuse to let you out
                 if (InCar) ExitCar();
                 UnblockCar(); Destroy(MyCar.gameObject);
                 Save.car = car; Save.carBelow = false; SpawnMyCar(false);
