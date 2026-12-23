@@ -375,7 +375,7 @@ namespace PocketPet
                     foreach (float z in new[] { d * 0.3f, d * 0.7f }) foreach (float y in new[] { deck + 0.8f, deck + 3.9f }) q.Window(1, d, 0, y, 1.0f, 1.5f, Trimmed.Stone, 1, 2);
                 }
                 foreach (int side in new[] { 2, 3 }) { float c = side == 2 ? -h : h; Window(side, c, d * 0.62f, deck + 3.9f, 0.9f, 1.4f, Trimmed.Stone, 1, 2); Window(side, c, d * 0.3f, deck + 3.9f, 0.9f, 1.4f, Trimmed.Stone, 1, 2); }
-                Tag(Pick(3) == 0 ? 0 : 2 + Pick(2, 5), Pick(3) == 0 ? 0 : Pick(2, 5) == 0 ? -h : h, Pick(3) == 0 ? h * 0.72f : d * 0.42f, 1.55f);
+                Tag(2 + Pick(2, 5), Pick(2, 5) == 0 ? -h : h, d * 0.42f, 1.55f);
                 if (Near) { Dish(-h * 0.5f, top + 0.3f, 0.6f); Stains(0, 0, -h, h, top - 0.35f); Service(h, d * 0.55f, 3); }
                 if (!Near) { Chimney(h * 0.1f, d * 0.6f, 0.9f, 0.6f, top - 0.3f, top + 1.3f, C.WallHex); }
                 return 0;
@@ -428,8 +428,8 @@ namespace PocketPet
                 if (!Near || Holder == null) return;
                 var at = On(side, c, u, y, 0.02f); var look = Quaternion.LookRotation(-D(OutOf(side).x, 0, OutOf(side).z)); string t = Tags[Pick(Tags.Length, 3)]; float turn = Pick(9, 4) - 4;
                 var g = new GameObject("Spray paint").transform; g.SetParent(Holder, false); g.SetPositionAndRotation(P(at.x, at.y, at.z), look * Quaternion.Euler(0, 0, turn));
-                var ink = Shapes.Hex("#1B1A1E"); foreach (var o in new[] { new Vector3(-0.05f, 0, 0), new Vector3(0.05f, 0, 0), new Vector3(0, 0.05f, 0), new Vector3(0.05f, -0.06f, 0) }) Letters(g, o, t, ink, 2.5f, 0.95f);
-                Letters(g, new Vector3(0, 0, -0.006f), t, Shapes.Hex(TagColors[Pick(TagColors.Length, 8)]), 2.5f, 0.95f);
+                var edge = Letters(g, Vector3.zero, t, Shapes.Hex(TagColors[Pick(TagColors.Length, 8)]), 2.5f, 0.95f).gameObject.AddComponent<UnityEngine.UI.Outline>();
+                edge.effectColor = Shapes.Hex("#1B1A1E"); edge.effectDistance = Vector2.one * 8; edge.useGraphicAlpha = false;
             }
 
             void Dish(float x, float y, float z)

@@ -71,11 +71,12 @@ namespace PocketPet
         {
             // Patchy dirt and dead grass instead of lawn.
             Look.Ground(root, FlatsArea, -0.006f, Look.Dirt(0.4f), "Flats ground");
+            Look.Ground(root, new Rect(FlatsArea.xMin, FlatsArea.yMax, FlatsArea.width, 17.5f), -0.006f, Look.Dirt(0.4f), "Flats ground");     // the yards north of Downtown Avenue
             Map.Add((FlatsArea, Shapes.Hex("#8B7D63"), 1));
             FlatsHouses();      // TownHoods.cs
             Motel(V(258, 0, -176));
             // Burned-out cars by the curb.
-            foreach (var (at, yaw) in new[] { (V(196, 0, -117.6f), 90f), (V(252, 0, -106.4f), 270f), (V(214, 0, -164.3f), 92f), (V(276, 0, -155.6f), 268f), (V(236.2f, 0, -140), 4f) })
+            foreach (var (at, yaw) in new[] { (V(196, 0, -117.6f), 90f), (V(246.5f, 0, -106.4f), 270f), (V(214, 0, -164.3f), 92f), (V(276, 0, -155.6f), 268f), (V(236.2f, 0, -140), 4f) })
                 BurnedCar(at, yaw);
             // Sidewalk beats for the people who pace.
             FlatsBeats.Add((V(186, 0, -106.6f), V(222, 0, -106.6f)));
@@ -183,8 +184,8 @@ namespace PocketPet
             g.SetParent(root, false);
             g.position = at;
             MotelRooms(at);     // TownHoods.cs
-            Sign(at + V(9.67f, 7.9f, 7.55f), 0, "STARL TE MOTEL", "#8E2F4A", 4.2f, 1.2f);
-            Sign(at + V(9.67f, 7.9f, 7.45f), 180, "STARL TE MOTEL", "#8E2F4A", 4.2f, 1.2f);
+            Sign(at + V(9.67f, 7.9f, 7.64f), 0, "STARL TE MOTEL", "#8E2F4A", 4.2f, 1.2f);
+            Sign(at + V(9.67f, 7.9f, 7.40f), 180, "STARL TE MOTEL", "#8E2F4A", 4.2f, 1.2f);
             var neon = new GameObject("Neon").AddComponent<Light>();
             neon.transform.SetParent(g, false);
             neon.transform.localPosition = V(9.6f, 6.9f, 8.4f);
