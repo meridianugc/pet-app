@@ -1,0 +1,36 @@
+940-first-street: 1 fps, 0.85 GB
+    draws 6021, triangles 3297469, blocks hidden 219 of 312
+941-corner: 1 fps, 0.85 GB
+    draws 7458, triangles 3704372, blocks hidden 207 of 312
+942-shop-close: 1 fps, 0.85 GB
+    draws 6391, triangles 3271690, blocks hidden 255 of 312
+943-lobby: 1 fps, 0.85 GB
+    draws 6621, triangles 2872659, blocks hidden 255 of 312
+944-look-up: 1 fps, 0.85 GB
+    draws 1401, triangles 738244, blocks hidden 203 of 312
+945-avenue: 1 fps, 0.87 GB
+    draws 6833, triangles 3272359, blocks hidden 161 of 312
+946-row: 1 fps, 0.87 GB
+    draws 9448, triangles 4772656, blocks hidden 175 of 312
+947-alley: 1 fps, 0.87 GB
+    draws 5776, triangles 2822068, blocks hidden 230 of 312
+948-from-main: 1 fps, 0.87 GB
+    draws 4041, triangles 2136337, blocks hidden 181 of 312
+949-skyline-day: 1 fps, 0.87 GB
+    draws 6796, triangles 3640257, blocks hidden 0 of 312
+950-downtown-west: 1 fps, 0.87 GB
+    draws 7680, triangles 3096598, blocks hidden 201 of 312
+951-golden: 1 fps, 0.87 GB
+    draws 7504, triangles 3820524, blocks hidden 228 of 312
+952-golden-far: 1 fps, 0.87 GB
+    draws 7977, triangles 3642725, blocks hidden 83 of 312
+953-night-street: 1 fps, 0.87 GB
+    draws 6965, triangles 3363478, blocks hidden 219 of 312
+954-night-corner: 1 fps, 0.87 GB
+    draws 7991, triangles 3756046, blocks hidden 207 of 312
+955-night-skyline: 1 fps, 0.87 GB
+    draws 7059, triangles 4033921, blocks hidden 0 of 312
+956-skyline-downtown: 1 fps, 0.87 GB
+    draws 5187, triangles 3131896, blocks hidden 71 of 312
+957-roof: 1 fps, 0.87 GB
+    draws 7318, triangles 3662061, blocks hidden 154 of 312
