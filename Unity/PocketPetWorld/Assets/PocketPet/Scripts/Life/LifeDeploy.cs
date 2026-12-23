@@ -217,9 +217,13 @@ namespace PocketPet
             ReturnIssuedGun();
             // The theaters, the naval station and the jet range are big: drop them once you're home
             // so they don't sit in the phone's memory. They're built again next time you ship out.
-            foreach (var map in new[] { desertMap, snowMap, jungleMap, fleetMap }) if (map != null) Destroy(map.gameObject);
-            desertMap = snowMap = jungleMap = fleetMap = deployMap = null;
-            if (jetRange != null) { Destroy(jetRange); jetRange = null; }
+            TakeDown(ref desertMap); TakeDown(ref snowMap); TakeDown(ref jungleMap); TakeDown(ref fleetMap);
+            deployMap = null;
+            if (jetRange != null)
+            {
+                foreach (var f in jetRange.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh);
+                Destroy(jetRange); jetRange = null;
+            }
             var w = Camp;
             ArmyDress(true);
             You.Grid = w.Grid;
