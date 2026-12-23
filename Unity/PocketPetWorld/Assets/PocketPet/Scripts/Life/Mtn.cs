@@ -5,7 +5,7 @@ namespace PocketPet
 {
     /// The mountains west of Maple City around Pinecrest. One height field, shared by the
     /// roads, cars, people, trees and the camera. Pinecrest Pass climbs out of the city on
-    /// the Stack Parkway line at about 6%, switches back up the face, crosses the summit
+    /// the Stack Parkway line at about 8%, switches back up the face, crosses the summit
     /// through a snow shed at about 42 m and drops down into the valley where the town sits
     /// beside Crystal Lake. The Old Logging Road is the dirt back way from the dunes.
     public static partial class Mtn
@@ -44,8 +44,8 @@ namespace PocketPet
         {
             // Pinecrest Pass (12 m wide, two lanes each way).
             Add("Pinecrest Pass", 6, false,
-                (-150, 400, 0), (-500, 400, 0), (-640, 400, 8), (-640, 230, 18), (-780, 230, 26.5f), (-780, 430, 38.5f),
-                (-920, 430, 42), (-920, -60, 13), (-1060, -60, 5), (-1060, 150, 0));
+                (-150, 400, 0), (-508, 400, 0), (-640, 400, 8), (-640, 230, 17.5f), (-780, 230, 25), (-780, 430, 37.5f),
+                (-920, 430, 42), (-920, 312, 42), (-920, -60, 13), (-1060, -60, 6), (-1060, 150, 0));   // level past the overlook
             // The Old Logging Road (dirt, one lane each way) from the west edge of the dunes.
             Add("Old Logging Road", 3.5f, true,
                 (-490, -160, 0), (-640, -160, 9), (-820, -160, 15), (-960, -160, 9), (-1080, -160, 0), (-1250, -160, 0), (-1250, 150, 0));
@@ -57,7 +57,7 @@ namespace PocketPet
             Pads.Add((Rect.MinMaxRect(-650, 196, -610, 223), RoadY(-640, 222)));
             Pads.Add((Rect.MinMaxRect(-952, 330, -927, 385), RoadY(-926, 357)));
             // The Mesa Airstrip: a flat shelf cut into the hills south of the valley, and the dirt road up to it.
-            Add("Mesa Road", 3, true, (-1100, -160, 0), (-1100, -212, 3), (-1036, -242, 12), (-1036, -294, MesaH));
+            Add("Mesa Road", 3, true, (-1100, -160, 0), (-1100, -212, 5.3f), (-1036, -242, 14.2f), (-1036, -294, MesaH));
             Paths[Paths.Count - 1].StartInset = 4;
             AddRuns();
         }
@@ -71,7 +71,18 @@ namespace PocketPet
                 if (i > 0) p.Len[i] = p.Len[i - 1] + (p.P[i] - p.P[i - 1]).magnitude;
             }
             p.Total = p.Len[pts.Length - 1];
-            // Height every metre, then smoothed twice so the grade eases in and out at each corner.
+            // Height every metre, then smoothed twice so the grade eases in and out. The road is dead level
+            // through every bend and at both ends: the nearest leg changes as you cross a bend, so any slope
+            // left there is a step across the lanes that throws the car.
+            int r = p.Total < 200 ? 3 : 8;
+            var level = new float[pts.Length];
+            for (int i = 0; i < pts.Length; i++)
+            {
+                if (i == 0 || i == pts.Length - 1) { level[i] = half + 2.5f + r * 2; continue; }
+                var d0 = (p.P[i] - p.P[i - 1]).normalized; var d1 = (p.P[i + 1] - p.P[i]).normalized;
+                float cos = Vector2.Dot(d0, d1);
+                if (cos < 0.99f) level[i] = (half + 1.4f) * Mathf.Sqrt((1 - cos) / (1 + cos)) + r * 2;   // tan of half the turn
+            }
             int n = Mathf.CeilToInt(p.Total) + 1;
             var raw = new float[n];
             int seg = 0;
@@ -79,11 +90,10 @@ namespace PocketPet
             {
                 float s = Mathf.Min(i, p.Total);
                 while (seg < pts.Length - 2 && s > p.Len[seg + 1]) seg++;
-                float t = Mathf.InverseLerp(p.Len[seg], p.Len[seg + 1], s);
+                float t = Mathf.InverseLerp(p.Len[seg] + level[seg], p.Len[seg + 1] - level[seg + 1], s);
                 raw[i] = Mathf.Lerp(p.H[seg], p.H[seg + 1], t);
             }
-            p.Prof = Smooth(Smooth(raw, 14), 14);
-            p.Prof[0] = raw[0]; p.Prof[n - 1] = raw[n - 1];
+            p.Prof = Smooth(Smooth(raw, r), r);
             Paths.Add(p);
         }
 
@@ -284,6 +294,7 @@ namespace PocketPet
             if (p.z < -5000) return Abroad.H(p.x, p.z);
             if (Manor.In(p)) return Manor.H(p.x, p.z);
             if (ParkingGarage.At(p) != null) return ParkingGarage.FeetAt(p);
+            if (Hall.At(p)) return Hall.FootY;
             if (Dunes.OnSand(p)) return Dunes.H(p.x, p.z);
             if (Mtn.In(p.x, p.z)) return Mtn.H(p.x, p.z);
             return 0;
@@ -292,7 +303,7 @@ namespace PocketPet
         void LateUpdate()
         {
             var p = transform.position;
-            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
+            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p)) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
             if (!on && !lifted) return;
             float h = on ? Ground(p) : 0;
             for (int i = 0; i < transform.childCount; i++)

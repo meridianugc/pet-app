@@ -134,7 +134,7 @@ namespace PocketPet
         }
 
         static readonly Material Trim = Shapes.Mat(Shapes.Hex("#FFFFFF"), 0.5f);
-        static readonly Material Siding = Shapes.Mat(Shapes.Hex("#F3E7D3"), 0.15f);
+        static readonly Material Siding = Surf.Get("siding", "#F3E7D3");
         static readonly Material Glass = Shapes.Mat(new Color(0.72f, 0.86f, 0.95f), 0.95f);
         static readonly Material DoorWood = Shapes.Mat(Shapes.Hex("#7A5236"), 0.45f);
 
