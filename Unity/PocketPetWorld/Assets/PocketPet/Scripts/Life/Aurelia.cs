@@ -53,13 +53,13 @@ namespace PocketPet
             rnd = new System.Random(1953);
             kits.Clear(); reserved.Clear();
             cobble = EuroTex.Cobble(); slabs = EuroTex.Slabs(); asphalt = Look.Asphalt(); lawn = Look.Lawn(1);
-            grass = Shapes.Mat(Shapes.Hex("#9FA05A"), 0.05f);
+            grass = Surf.Get("grass", "#9FA05A", 1, true);
             stone = EuroTex.Stone(); travertine = EuroTex.Stone("#DCCFB4"); brick = EuroTex.Brick(); roof = EuroTex.RoofTile(); water = EuroTex.Water("#3F7E7C");
             white = Shapes.Mat(Shapes.Hex("#F2F0EA"), 0.3f); dark = Shapes.Mat(Shapes.Hex("#2B2723"), 0.3f);
             glass = Shapes.Mat(Shapes.Hex("#8FB4C8"), 0.92f); steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.7f);
             lamp = Shapes.Glow(Shapes.Hex("#FFD99A")); bark = Shapes.Mat(Shapes.Hex("#6B5443"), 0.1f);
             pine = Shapes.Mat(Shapes.Hex("#4E6B3A"), 0.08f); cypress = Shapes.Mat(Shapes.Hex("#2F4A2C"), 0.08f); vine = Shapes.Mat(Shapes.Hex("#5F7F3A"), 0.08f);
-            sand = Shapes.Mat(Shapes.Hex("#D9C29A"), 0.05f); concrete = Look.Concrete(1); marble = Shapes.Mat(Shapes.Hex("#EEEAE2"), 0.45f);
+            sand = Surf.Get("sand", "#D9C29A", 1, true); concrete = Look.Concrete(1); marble = Surf.Get("marble", "#EEEAE2", 1, false);
             lead = Shapes.Mat(Shapes.Hex("#7F8C93"), 0.35f); gravel = Look.Dirt(1);
             yield return null;
 

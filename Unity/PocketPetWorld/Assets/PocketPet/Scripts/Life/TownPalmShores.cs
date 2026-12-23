@@ -16,14 +16,14 @@ namespace PocketPet
         static readonly string[] PalmAveNames = { "Bluff Road", "Surfside Avenue", "Kelp Street", "Pacific Avenue", "Pier Way", "Neon Avenue", "Marina Avenue", "Harbor Avenue" };
         public Rect PalmArea => Rect.MinMaxRect(-470, SandEdge, 740, LoopS - 14);
 
-        static readonly Material Stucco = Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.25f);
+        static readonly Material Stucco = Surf.Get("stucco", "#F4F1EA");
         static readonly Material SeaGlass = Shapes.Mat(Shapes.Hex("#5FA9C9"), 0.92f);
-        static readonly Material PoolWater = Shapes.Mat(Shapes.Hex("#47C6E0"), 0.95f);
-        static readonly Material SandMat = Shapes.Mat(Shapes.Hex("#E9D6A8"), 0.05f);
-        static readonly Material WetSand = Shapes.Mat(Shapes.Hex("#CDB580"), 0.25f);
-        static readonly Material Rock = Shapes.Mat(Shapes.Hex("#8E8478"), 0.08f);
-        static readonly Material RockDark = Shapes.Mat(Shapes.Hex("#6F675E"), 0.08f);
-        static readonly Material Plank = Shapes.Mat(Shapes.Hex("#A8835A"), 0.15f);
+        static readonly Material PoolWater = Surf.Water("#2FA8C4", 0.9f);
+        static readonly Material SandMat = Surf.Get("sand", "#E9D6A8", 1, true);
+        static readonly Material WetSand = Surf.Get("sand", "#CDB580", 1, true, 0.6f, 3f);
+        static readonly Material Rock = Surf.Get("ashlar", "#8E8478", 0.4f);
+        static readonly Material RockDark = Surf.Get("ashlar", "#6F675E", 0.4f);
+        static readonly Material Plank = Surf.Get("timber", "#A8835A");
         static readonly Material PalmTrunk = Shapes.Mat(Shapes.Hex("#8A6A48"), 0.1f);
         static readonly Material PalmLeaf = Shapes.Mat(Shapes.Hex("#3F9B4E"), 0.2f);
 
@@ -90,7 +90,7 @@ namespace PocketPet
 
         void Ocean()
         {
-            var water = Shapes.Mat(Shapes.Hex("#2F8FC2"), 0.92f);
+            var water = Surf.Water("#14607F", 0f);
             var deep = Shapes.Mat(Shapes.Hex("#1F5F84"), 0.2f);
             var sea = Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, World.xMax + 300, SandEdge + 4);
             Look.Ground(root, sea, OceanY, water, "Ocean");
