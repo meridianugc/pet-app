@@ -23,6 +23,7 @@ namespace PocketPet
         public float Steer => Wheel != null ? Wheel.Value.x : 0;
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
+        public bool ShotBrake;     // the test driver's foot on the brake
         public event Action Honk, GetOut, LightsToggled, MapPressed;
 
         RectTransform root, gas, brake;
@@ -377,7 +378,7 @@ namespace PocketPet
         void Update()
         {
             bool g = Held(gas) || GasFingerDown(), b = Held(brake);
-            if (ShotGas >= 0) { g = ShotGas > 0.5f; b = false; }
+            if (ShotGas >= 0) { g = ShotGas > 0.5f; b = ShotBrake; }
             Gas = Mathf.MoveTowards(Gas, g ? 1 : 0, Time.unscaledDeltaTime * 5);
             Brake = b ? 1 : 0;
             Press(gasImg, g);

@@ -388,7 +388,7 @@ namespace PocketPet
         Vector3 shoulderPivotLast;
 
         float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, headingLast, jolt, joltV;
-        Vector3 carLast, push;
+        Vector3 carLast, push, pushV;
 
         /// How far behind an eased value trails its target after the target moved by 'moved' in dt. Exact for
         /// any frame time, so uneven frames don't make it wobble.
@@ -415,7 +415,7 @@ namespace PocketPet
             float sp = Mathf.Abs(ChaseSpeed);
             var car = Walker.position;
             if ((car - carLast).sqrMagnitude > 25 * 25) snap = true;       // the car was moved somewhere else
-            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = Vector3.zero; jolt = joltV = 0; }
+            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = pushV = Vector3.zero; jolt = joltV = 0; }
             // The camera hangs off the car itself, a set distance back, and only the turn, the height and the
             // distance ease. (Easing its place in the world made the car shimmer whenever frames came unevenly.)
             yawLag = Mathf.Clamp(Trail(yawLag, Mathf.DeltaAngle(headingLast, heading), 4.2f, dt), -38, 38);
@@ -439,7 +439,7 @@ namespace PocketPet
             position = ParkingGarage.CameraFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
-            push = snap ? want : push + Vector3.ClampMagnitude((want - push) * (1 - Mathf.Exp(-dt * (want.sqrMagnitude > push.sqrMagnitude ? 12 : 3.5f))), 13 * dt);
+            push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);
             float reach = 5.5f + sp * 0.4f;
             // Lean the view into the turn you're making, so you see where the road goes.
             leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
