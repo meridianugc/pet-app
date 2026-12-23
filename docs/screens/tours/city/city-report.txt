@@ -1,78 +1,63 @@
-940-first-street: 1 fps, 0.88 GB
-    draws 5727, triangles 3370604, blocks hidden 221 of 321
-    4812 pieces: Town 3872/3110, Traffic 940/940,
-941-corner: 1 fps, 0.88 GB
-    draws 6769, triangles 3637342, blocks hidden 208 of 321
-    5623 pieces: Town 4708/3596, Traffic 807/807, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4,
-939-main-street: 1 fps, 0.90 GB
-    draws 8699, triangles 4107706, blocks hidden 158 of 321
-    7209 pieces: Town 5032/3535, Traffic 1117/1117, Home 604/604, Side hustles 123/120, Car lift hatch 109/107, Maple Police 86/86, Brook Wagon 44/44, People 43/43, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Mochi 6/6,
-942-shop-close: 2 fps, 0.90 GB
-    draws 5319, triangles 3143798, blocks hidden 261 of 321
-    4514 pieces: Town 3837/3190, Traffic 524/524, Maple Police 43/43, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-943-lobby: 1 fps, 0.90 GB
-    draws 5642, triangles 2790575, blocks hidden 261 of 321
-    4761 pieces: Town 3870/3025, Traffic 781/781, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-944-look-up: 2 fps, 0.90 GB
-    draws 1025, triangles 798599, blocks hidden 203 of 321
-    621 pieces: Town 620/276, Snowfall 1/0,
-945-avenue: 1 fps, 0.90 GB
-    draws 6013, triangles 3435784, blocks hidden 160 of 321
-    5129 pieces: Town 4393/3478, Traffic 583/583, Maple Police 43/43, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-946-row: 1 fps, 0.90 GB
-    draws 8981, triangles 4813122, blocks hidden 183 of 321
-    8015 pieces: Town 5468/3846, Home 788/788, Traffic 605/605, Capybaras 390/390, Side hustles 128/125, Sandline Hornet 120/120, People 117/117, Car lift hatch 109/107, Maple Police 86/86, Sandline Rattler 77/77, Brook Wagon 44/44, Pier bike 39/27, Brute Monster Truck 18/18, Coaster car 13/13, Mochi 6/6, Sunset bench 4/4,
-947-alley: 2 fps, 0.90 GB
-    draws 4993, triangles 2819378, blocks hidden 232 of 321
-    4158 pieces: Town 3571/2758, Traffic 475/475, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 9/9, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-948-from-main: 2 fps, 0.90 GB
-    draws 3705, triangles 2233725, blocks hidden 183 of 321
-    3165 pieces: Town 2668/2187, Traffic 379/379, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, People 8/8, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-949-skyline-day: 2 fps, 0.90 GB
-    draws 6215, triangles 3496424, blocks hidden 0 of 321
-    5102 pieces: Town 3859/3192, Traffic 1054/1054, Maple Police 86/86, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-950-downtown-west: 1 fps, 0.90 GB
-    draws 7081, triangles 3070634, blocks hidden 208 of 321
-    6174 pieces: Town 4746/3656, Traffic 1151/1151, Side hustles 117/114, Maple Police 86/86, Palm Marina Jet Ski 20/20, People 17/17, Coastline Speedboat 13/13, Home 12/12, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6,
-951-golden: 1 fps, 0.90 GB
-    draws 6626, triangles 4180653, blocks hidden 229 of 321
-    4982 pieces: Town 4303/3443, Traffic 483/483, Maple Police 86/86, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-952-golden-far: 2 fps, 0.90 GB
-    draws 6811, triangles 3872782, blocks hidden 82 of 321
-    5117 pieces: Town 4104/3082, Traffic 927/927, Maple Police 86/86,
-953-night-street: 1 fps, 0.90 GB
-    draws 5799, triangles 3259251, blocks hidden 221 of 321
-    4753 pieces: Town 3926/3086, Traffic 784/784, Maple Police 43/43,
-954-night-corner: 1 fps, 0.90 GB
-    draws 7127, triangles 3735974, blocks hidden 208 of 321
-    5874 pieces: Town 4798/3663, Traffic 925/925, Maple Police 43/43, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4,
-955-night-skyline: 2 fps, 0.90 GB
-    draws 6378, triangles 3709242, blocks hidden 0 of 321
-    5069 pieces: Town 3864/3187, Traffic 1016/1016, Maple Police 86/86, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-956-skyline-downtown: 2 fps, 0.90 GB
-    draws 4590, triangles 3079870, blocks hidden 73 of 321
-    3768 pieces: Town 3415/2605, Traffic 331/331, Workplace tower 22/19,
-958-city-hall: 1 fps, 0.90 GB
-    draws 5564, triangles 3072893, blocks hidden 201 of 321
-    4540 pieces: Town 3833/2998, Traffic 707/707,
-959-police: 1 fps, 0.90 GB
-    draws 5495, triangles 2742386, blocks hidden 227 of 321
-    4351 pieces: Town 3586/3096, Traffic 569/569, Maple Police 86/86, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4, Log seat 2/2,
-960-skyline-tower: 2 fps, 0.90 GB
-    draws 1408, triangles 1793940, blocks hidden 162 of 321
-    1064 pieces: Town 1024/732, Traffic 36/36, Workplace tower 3/0, Snowfall 1/0,
-961-club: 2 fps, 0.90 GB
-    draws 6160, triangles 3679011, blocks hidden 205 of 321
-    5011 pieces: Town 4125/3150, Traffic 736/736, Maple Police 43/43, Pier bike 38/26, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, You 7/7, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4,
-962-service-row: 1 fps, 0.90 GB
-    draws 5690, triangles 3936679, blocks hidden 278 of 321
-    4728 pieces: Town 3323/2690, Traffic 519/519, Workplace club 402/402, Workplace lounge 210/210, Workplace villa 190/190, Workplace guns 84/84,
-963-car-wash: 1 fps, 0.91 GB
-    draws 8180, triangles 4163137, blocks hidden 246 of 321
-    7264 pieces: Town 4196/3185, Traffic 1052/1052, Home 788/788, Capybaras 390/390, Side hustles 128/125, Workplace greathall 123/123, Sandline Hornet 120/120, People 117/117, Car lift hatch 109/107, Maple Police 86/86, Sandline Rattler 77/77, Brook Wagon 44/44, Brute Monster Truck 18/18, You 9/9, Mochi 6/6, Ski spray 1/0,
-964-arena: 1 fps, 0.92 GB
-    draws 5691, triangles 3666023, blocks hidden 172 of 321
-    4244 pieces: Town 4035/2959, Traffic 184/184, Workplace tower 25/22,
-957-roof: 2 fps, 0.92 GB
-    draws 6383, triangles 3851196, blocks hidden 153 of 321
-    5223 pieces: Town 4134/3502, Traffic 1027/1027, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Coaster car 13/13, Palm Marina Kayak 6/6, Palm Marina Paddle Board 6/6, Sunset bench 4/4,
+940-first-street: 1 fps, 0.90 GB
+    draws 6546, triangles 3222877, blocks hidden 231 of 343
+    5010 pieces: Traffic 1117/1117, City shops 554/44, Crosswalk 416/416, Curb 313/313, Sidewalk 313/313, Line 234/234, City towers 222/16, I 175/175, Townsperson 165/165, Street life 162/21, Exit gantry 104/104, Bay Bridge 101/101, Sniper nest city 89/89, Signal 85/85, Truss bridge 85/85, Stop line 83/83,
+941-corner: 1 fps, 0.90 GB
+    draws 7467, triangles 3624348, blocks hidden 222 of 343
+    5612 pieces: Traffic 869/869, City shops 635/55, Crosswalk 584/584, Sidewalk 353/353, Curb 351/351, City towers 346/26, Line 261/261, I 245/245, City block 241/196, Street life 127/22, Townsperson 127/127, Stop line 117/117, Signal 114/114, Bay Bridge 113/113, Exit gantry 112/112, Wild 93/0,
+939-main-street: 1 fps, 0.91 GB
+    draws 10314, triangles 4791525, blocks hidden 172 of 343
+    8040 pieces: Traffic 1298/1298, City towers 757/38, Home 595/567, Sidewalk 487/487, Curb 481/481, City shops 378/124, Crosswalk 281/281, Maple Lane south 178/5, Line 173/173, I 154/154, Side hustles 123/120, Maple Lane north 119/3, Maple Police 110/87, Car lift hatch 109/107, Townsperson 96/96, Overpass I 87/87,
+943-lobby: 1 fps, 0.91 GB
+    draws 6385, triangles 2863887, blocks hidden 269 of 343
+    4683 pieces: Traffic 765/765, City shops 552/46, Crosswalk 539/539, Sidewalk 312/312, Curb 308/308, Line 262/262, City towers 182/19, palm 180/180, I 126/126, Stop line 123/123, Wild 105/0, Bay Bridge 98/98, Exit gantry 98/98, Signal 79/79, Street life 76/22, Palm block far 72/72,
+945-avenue: 1 fps, 0.92 GB
+    draws 5979, triangles 2934912, blocks hidden 179 of 343
+    5265 pieces: Traffic 743/743, City shops 691/73, Crosswalk 545/545, palm 291/291, Sidewalk 274/274, Curb 270/270, Line 264/264, City block 249/203, City towers 241/18, Palm block far 144/144, Stop line 119/119, Sniper nest city 116/116, Street life 106/27, Townsperson 88/88, Signal 84/84, Wild 74/0,
+946-row: 1 fps, 0.94 GB
+    draws 10053, triangles 4339415, blocks hidden 191 of 343
+    8159 pieces: Home 755/741, Traffic 633/633, Crosswalk 562/562, Maple City Garage 560/54, Capybaras 390/390, City block 355/287, City shops 344/22, Sidewalk 268/268, City towers 264/18, Curb 264/264, Line 251/251, palm 222/222, The Flats 216/8, Street life 149/16, Townsperson 138/138, Wild 132/0,
+949-skyline-day: 1 fps, 0.94 GB
+    draws 6580, triangles 3489378, blocks hidden 0 of 343
+    5480 pieces: Traffic 1372/1372, City towers 637/35, Sidewalk 447/447, Curb 443/443, Crosswalk 313/313, Townsperson 254/254, I 199/199, Line 154/154, palm 147/147, Stop line 101/101, Maple Police 86/86, City block 85/81, Bay Bridge 82/82, Street life 74/3, Exit gantry 62/62, Palm block far 62/62,
+952-golden-far: 1 fps, 0.94 GB
+    draws 7068, triangles 3379557, blocks hidden 82 of 343
+    4975 pieces: Traffic 1058/1058, City towers 620/56, Crosswalk 423/423, Sidewalk 352/352, Curb 350/350, City shops 248/20, City block 226/182, Line 207/207, I 165/165, Stop line 119/119, Street life 112/11, Bay Bridge 82/82, Exit gantry 75/75, Townsperson 69/69, Wild 64/0, Signal 57/57,
+953-night-street: 1 fps, 0.94 GB
+    draws 6074, triangles 2747269, blocks hidden 231 of 343
+    4969 pieces: Traffic 1002/1002, City shops 629/55, Crosswalk 434/434, Sidewalk 316/316, Curb 316/316, Line 237/237, City towers 231/17, I 180/180, Street life 170/23, Exit gantry 105/105, Bay Bridge 101/101, Sniper nest city 89/89, Signal 87/87, Stop line 85/85, Truss bridge 85/85, Brick shop 70/70,
+954-night-corner: 1 fps, 0.94 GB
+    draws 6930, triangles 3197864, blocks hidden 222 of 343
+    5800 pieces: Traffic 878/878, City shops 804/80, Crosswalk 584/584, City towers 359/26, Sidewalk 355/355, Curb 353/353, Line 265/265, I 264/264, City block 241/196, Street life 139/24, Stop line 117/117, Signal 114/114, Bay Bridge 113/113, Exit gantry 112/112, Wild 93/0, palm 90/90,
+958-city-hall: 1 fps, 0.96 GB
+    draws 6320, triangles 2882886, blocks hidden 215 of 343
+    4641 pieces: City shops 626/47, Traffic 604/604, Crosswalk 460/460, City towers 337/28, Maple International 277/274, Sidewalk 238/238, Curb 237/237, Line 232/232, Street life 154/15, Truss bridge 111/111, Townsperson 106/106, Stall 102/102, Overpass I 99/99, Tree 85/0, Signal 81/81, Stop line 68/68,
+960-skyline-tower: 1 fps, 0.96 GB
+    draws 1464, triangles 1112303, blocks hidden 176 of 343
+    736 pieces: City towers 243/8, Pinecrest 61/11, Street life 61/18, City shops 48/14, Overpass I 42/42, Near grass 38/0, Signal 26/26, Northgate Tower 22/17, Skyway I 19/19, Kestrel Building 19/16, Halden Tower 18/13, Skyway US 16/16, Aurora Financial Center 14/12, Maple International 14/13, Billboard 13/13, Service Row 12/1,
+965-halden: 1 fps, 0.96 GB
+    draws 6940, triangles 3229160, blocks hidden 218 of 343
+    5599 pieces: Maple International 934/917, Workplace club 402/402, Crosswalk 363/363, Traffic 275/275, City shops 244/24, Brightside office 228/228, Workplace cottage 226/226, Workplace chef 226/226, City towers 211/17, Workplace lounge 210/210, Line 193/193, Workplace villa 190/190, Workplace guns 183/183, Pinecrest 183/128, Street life 140/22, Workplace mechanic 132/132,
+966-vantage: 1 fps, 0.96 GB
+    draws 6998, triangles 3343154, blocks hidden 175 of 343
+    5903 pieces: Maple International 924/907, Workplace bowl 590/590, Crosswalk 451/451, Workplace club 402/402, Traffic 326/326, Workplace cottage 226/226, Line 214/214, Workplace lounge 210/210, City shops 198/39, Workplace villa 190/190, City towers 184/12, Townsperson 176/176, Street life 170/24, Workplace guns 167/167, Redline Dragway 105/80, Stall 102/102,
+967-skyline-air: 1 fps, 0.96 GB
+    draws 5676, triangles 3485071, blocks hidden 0 of 343
+    4593 pieces: Traffic 605/605, City towers 373/35, Crosswalk 255/255, Sidewalk 232/232, Curb 232/232, Brightside office 228/228, Workplace chef 226/226, Maple International 221/205, Townsperson 201/201, Workplace guns 168/168, Street life 160/2, Workplace medical 159/159, Workplace mechanic 132/132, Tree 126/0, Line 117/117, City shops 112/12,
+968-plaza: 1 fps, 0.96 GB
+    draws 6201, triangles 2922279, blocks hidden 206 of 343
+    4672 pieces: Traffic 854/854, Crosswalk 440/440, City shops 432/33, Curb 309/309, Sidewalk 309/309, City towers 244/20, I 240/240, Line 227/227, Street life 125/12, Truss bridge 111/111, Maple International 101/101, Exit gantry 78/78, Tree 77/0, Stall 69/69, Bay block far 68/68, Townsperson 66/66,
+961-club: 1 fps, 0.96 GB
+    draws 7248, triangles 3755990, blocks hidden 218 of 343
+    4985 pieces: Traffic 678/678, Maple City Garage 560/54, Crosswalk 545/545, City block 353/290, Line 265/265, City towers 254/25, Sidewalk 226/226, Curb 222/222, City shops 193/34, Townsperson 178/178, Street life 169/14, Bay Bridge 160/160, Wild 109/0, Exit gantry 91/91, Stop line 86/86, palm 81/81,
+962-service-row: 1 fps, 0.96 GB
+    draws 6082, triangles 3532136, blocks hidden 297 of 343
+    4756 pieces: Traffic 520/520, Crosswalk 410/410, Workplace club 402/402, City shops 382/32, Townsperson 235/235, Sidewalk 230/230, Curb 228/228, Workplace lounge 210/210, Line 205/205, City towers 193/15, Workplace villa 190/190, Street life 168/24, Tree 136/0, Maple International 125/118, Hill trees 120/0, Workplace guns 84/84,
+963-car-wash: 1 fps, 0.96 GB
+    draws 8628, triangles 3645650, blocks hidden 268 of 343
+    7228 pieces: Traffic 1070/1070, Home 761/741, City shops 630/31, Sidewalk 431/431, Curb 427/427, Capybaras 390/390, Crosswalk 267/267, I 189/189, Wild 170/0, Line 155/155, City towers 143/11, Side hustles 128/125, Sandline Hornet 120/120, People 117/117, Car lift hatch 109/107, Cedar Cottage 108/63,
+964-arena: 1 fps, 0.96 GB
+    draws 4282, triangles 2277014, blocks hidden 142 of 343
+    3512 pieces: Maple International 567/553, Silver Bay International Circuit 438/198, Crosswalk 362/362, Formula cars 330/330, City shops 188/34, Street life 161/18, Line 160/160, City towers 136/8, Townsperson 133/133, Tree 122/0, Hill trees 120/0, Traffic 110/110, Stall 82/82, Curb 59/59, Sidewalk 57/57, Overpass I 56/56,
+969-arena-night: 1 fps, 0.96 GB
+    draws 4203, triangles 2693741, blocks hidden 140 of 343
+    3165 pieces: Silver Bay International Circuit 393/197, Formula cars 330/330, Crosswalk 299/299, Maple International 282/254, Skyline Garage 203/28, Tree 170/0, Townsperson 167/167, Street life 167/20, Hill trees 148/0, Line 146/146, City towers 143/14, Traffic 86/86, Stall 69/69, Signal 64/64, Overpass I 58/58, Sidewalk 57/57,

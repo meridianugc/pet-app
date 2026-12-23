@@ -1,0 +1,61 @@
+Groves: 420
+970-park: 1 fps, 0.88 GB
+    draws 2688, triangles 1712198, blocks hidden 215 of 343
+    1397 pieces: Capybaras 390/390, Pinecrest 157/50, Sidewinder Drift Park 118/68, Redline Dragway 107/80, Sandline Dunes 91/77, People 74/74, Lane 59/59, I 42/42, Near grass 39/0, Wild 39/3, Traffic 36/36, Tree 28/16, Bank stone 25/25, Pump & Go station 19/19, Bench 14/14, Skyway I 13/13,
+971-pond: 1 fps, 0.90 GB
+    draws 2969, triangles 1650620, blocks hidden 144 of 343
+    1966 pieces: Pinecrest 486/381, Capybaras 390/390, Sandline Hornet 120/120, Cliffside far 99/99, Sandline Dunes 90/74, Sandline Rattler 77/77, Wild 66/3, I 53/53, Lane 50/50, Traffic 44/44, bluff 35/35, palm 33/33, Near grass 33/0, Sidewalk 28/28, Curb 28/28, Pine 27/8,
+972-pond-edge: 1 fps, 0.90 GB
+    draws 2956, triangles 1654002, blocks hidden 131 of 343
+    1939 pieces: Pinecrest 368/282, Capybaras 342/342, Sandline Hornet 120/120, Cliffside far 115/115, Sandline Dunes 93/76, Sandline Rattler 77/77, Wild 62/3, palm 60/60, Traffic 54/54, I 53/53, Arctic Ridgeback 52/52, Pine 46/17, Lane 42/42, bluff 42/42, Curb 33/33, Sidewalk 33/33,
+973-grass-close: 1 fps, 0.90 GB
+    draws 2457, triangles 1369694, blocks hidden 193 of 343
+    1515 pieces: Capybaras 390/390, Pinecrest 165/55, Traffic 148/148, Redline Dragway 142/102, Sidewinder Drift Park 118/68, Sandline Dunes 68/55, People 61/61, Lane 56/56, Wild 42/4, I 37/37, Near grass 32/0, Tree 31/20, Skyway I 26/26, Bank stone 25/25, Pump & Go station 19/19, Divider 12/12,
+974-tree-close: 1 fps, 0.90 GB
+    draws 7594, triangles 3702543, blocks hidden 102 of 343
+    6314 pieces: Traffic 1052/1052, Sidewalk 438/438, Curb 432/432, City towers 413/20, Capybaras 390/390, palm 285/285, I 281/281, Palm block far 144/144, Pine 132/6, Crosswalk 129/129, Side hustles 116/113, People 108/108, Maple Police 107/87, Line 97/97, Bean & Bloom 91/41, Wild 91/1,
+975-park-golden: 1 fps, 0.90 GB
+    draws 3264, triangles 2544552, blocks hidden 215 of 343
+    1820 pieces: Capybaras 390/390, Pinecrest 166/62, Sandline Hornet 120/120, Sidewinder Drift Park 110/62, Sandline Dunes 96/80, People 81/81, Sandline Rattler 77/77, I 65/65, Lane 57/57, City shops 52/52, Wild 46/3, Bean & Bloom 41/41, Near grass 38/0, Tree 33/23, Crosswalk 28/28, Fresh Basket 27/27,
+976-home-yard: 1 fps, 0.91 GB
+    draws 10377, triangles 3762504, blocks hidden 37 of 343
+    8210 pieces: Traffic 1273/1273, Home 795/756, City towers 617/31, Sidewalk 488/488, Curb 486/486, City shops 436/161, Crosswalk 257/257, palm 222/222, The Flats 220/8, I 188/188, Line 183/183, Maple Lane south 178/5, Maple Lane north 128/4, Palm block far 125/125, Side hustles 123/120, Car lift hatch 109/107,
+977-open-land: 3 fps, 0.91 GB
+    draws 1268, triangles 707122, blocks hidden 15 of 343
+    1056 pieces: Pinecrest 333/208, Drift regulars 294/286, Sidewinder Drift Park 124/74, Redline Dragway 122/92, Traffic 42/42, Near grass 31/0, Pump & Go station 13/13, Wild 12/1, Exit gantry 10/10, Pinecrest Snowplow 10/10, Divider 10/10, Sidewalk 7/7, Curb 6/6, Clumps 5/0, Far grass 5/0, Tree 5/0,
+978-open-land-air: 2 fps, 0.91 GB
+    draws 2169, triangles 1062336, blocks hidden 10 of 343
+    1793 pieces: Pinecrest 648/558, Drift regulars 294/286, Traffic 178/178, Redline Dragway 158/119, Sidewinder Drift Park 124/74, Tree 47/0, Maple International 40/40, Sidewalk 34/34, Curb 33/33, Exit gantry 28/28, Pump & Go station 27/27, Skyway I 26/26, Line 26/26, Hill trees 25/0, Wild 25/4, Pine 15/0,
+979-meadow: 2 fps, 0.92 GB
+    draws 2100, triangles 931906, blocks hidden 1 of 343
+    1733 pieces: Pinecrest 624/501, Dragway regulars 320/320, Drift regulars 216/212, Traffic 160/160, Redline Dragway 121/92, Sidewinder Drift Park 71/40, Near grass 36/0, Lane 29/29, Pump & Go station 28/28, Sidewalk 18/18, Curb 18/18, Pine 15/0, Pinecrest Snowplow 11/11, Exit gantry 10/10, Divider 10/10, Tree 5/0,
+980-far-edge: 3 fps, 0.92 GB
+    draws 1593, triangles 1090196, blocks hidden 0 of 343
+    1228 pieces: Legends 395/3, Dragway regulars 234/234, Redline Dragway 168/127, Maple International 127/114, Hill trees 102/0, Tree 61/0, Pinecrest 43/0, Near grass 38/0, Stall 29/29, Clumps 6/0, Far grass 6/0, Pilaster 4/4, Far lawn 3/3, Airport wall 2/2, Parking lot 1/1, Sound wall 1/1,
+981-highway-side: 1 fps, 0.92 GB
+    draws 7667, triangles 3566791, blocks hidden 162 of 343
+    6614 pieces: Traffic 1843/1843, Sidewalk 553/553, Curb 552/552, Crosswalk 504/504, City towers 428/24, Maple International 284/281, Line 225/225, I 213/213, Townsperson 204/204, Street life 175/19, City shops 140/6, Stop line 129/129, Signal 101/101, The Flats 90/4, Overpass I 88/88, Maple Police 86/86,
+982-willow: 1 fps, 0.92 GB
+    draws 9168, triangles 3538403, blocks hidden 65 of 343
+    7658 pieces: Traffic 1021/1021, Home 780/741, City towers 647/33, Crosswalk 404/404, Sidewalk 377/377, Curb 375/375, City shops 312/99, Maple International 251/248, Line 210/210, The Flats 189/9, Cedar Cottage 161/108, Maple Lane south 131/3, Redline Dragway 125/91, Side hustles 125/122, Car lift hatch 109/107, Maple Lane north 100/2,
+983-city-tree: 1 fps, 0.92 GB
+    draws 6472, triangles 3108593, blocks hidden 222 of 343
+    4935 pieces: Traffic 911/911, Crosswalk 532/532, City shops 384/31, Sidewalk 355/355, Curb 352/352, City towers 263/19, Line 247/247, I 170/170, Street life 145/22, Bay Bridge 113/113, Exit gantry 109/109, Truss bridge 106/106, Signal 99/99, Townsperson 94/94, Stop line 93/93, Brick shop 74/74,
+984-pinecrest: 2 fps, 0.92 GB
+    draws 3050, triangles 886601, blocks hidden 0 of 343
+    2115 pieces: Pinecrest 1621/1537, Traffic 109/109, Line 104/104, Crosswalk 67/67, Arctic Ridgeback 52/52, Arctic Polar Viper 52/52, Pine 27/5, Sidewalk 18/18, Curb 18/18, Pump & Go station 13/13, Signal 11/11, Stop line 8/8, Race tent 7/7, Station apron 1/1, Pinecrest Main St 1/1, North Road 1/1,
+985-ski-woods: 4 fps, 0.92 GB
+    draws 1630, triangles 572251, blocks hidden 0 of 343
+    1224 pieces: Pinecrest 797/690, Crosswalk 58/58, Traffic 54/54, Arctic Ridgeback 52/52, Arctic Polar Viper 52/52, Line 49/49, Mule deer 34/34, Signal 24/24, Mule deer buck 21/21, Red fox 18/18, Black bear 17/17, Pine 13/4, Sidewalk 11/11, Curb 10/10, Stop line 7/7, Ocean 1/1,
+986-lake: 5 fps, 0.92 GB
+    draws 829, triangles 359162, blocks hidden 0 of 343
+    577 pieces: Pinecrest 486/375, Mule deer 34/34, Mule deer buck 21/21, Black bear 17/17, You 7/7, Waves 3/0, Divider 2/2, Sea bed 1/1, Ocean 1/1, Curb 1/1, Lakeshore Drive 1/1, Sidewalk 1/1, Snowfall 1/0, Falls mist 1/0,
+987-beach: 2 fps, 0.92 GB
+    draws 988, triangles 712386, blocks hidden 109 of 343
+    748 pieces: Sunset Pier 162/157, palm 111/111, Headland 44/44, Pier bike 42/30, Near grass 36/0, Townsperson 26/26, Hull 25/25, Palm Marina Jet Ski 20/20, Sidewalk 16/16, Tiki Tide 15/15, Umbrella 15/15, Umbrella pole 15/15, Curb 15/15, Towel 14/14, Waves 14/0, Coaster car 13/13,
+988-cliffs: 3 fps, 0.92 GB
+    draws 1346, triangles 1458383, blocks hidden 0 of 343
+    843 pieces: Cliffside 324/324, Pinecrest 76/24, Cliffside far 73/73, Line 59/59, bluff 42/42, palm 39/39, Cliffside Manor near 25/25, Beach path plank 24/24, Wild 23/0, Path rope 18/18, Near grass 17/0, Driveway 15/15, Street life 14/0, Sidewalk 12/12, Curb 12/12, Sandline Dunes 10/0,
+989-park-night: 1 fps, 0.92 GB
+    draws 2851, triangles 1822224, blocks hidden 215 of 343
+    1362 pieces: Capybaras 390/390, Pinecrest 157/50, Sidewinder Drift Park 118/68, Redline Dragway 107/80, Sandline Dunes 91/77, People 74/74, Lane 59/59, I 45/45, Near grass 39/0, Wild 39/3, Tree 28/16, Bank stone 25/25, Pump & Go station 23/23, Bench 14/14, Skyway I 13/13, Bush 11/1,
