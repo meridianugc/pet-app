@@ -97,12 +97,12 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
             {
                 p.Tube(c, V(e * 0.045f, -0.12f, 0.05f), hub + V(e * 0.055f, 0, 0), 0.012f, 8);
-                p.Tube(chrome, V(0, 0.12f, -0.03f), V(e * 0.16f, 0.21f, 0.03f), 0.011f, 8); p.Tube(chrome, V(e * 0.16f, 0.21f, 0.03f), V(e * 0.29f, 0.22f, -0.08f), 0.011f, 8);
-                p.Tube(tan, V(e * 0.29f, 0.22f, -0.08f), V(e * 0.315f, 0.205f, -0.24f), 0.017f, 10);
+                p.Tube(chrome, V(0, 0.12f, -0.03f), V(e * 0.16f, 0.24f, 0.01f), 0.011f, 8); p.Tube(chrome, V(e * 0.16f, 0.24f, 0.01f), V(e * 0.28f, 0.26f, -0.13f), 0.011f, 8);
+                p.Tube(tan, V(e * 0.28f, 0.26f, -0.13f), V(e * 0.3f, 0.245f, -0.29f), 0.017f, 10);
             }
             p.Tube(c, V(-0.05f, -0.12f, 0.05f), V(0.05f, -0.12f, 0.05f), 0.018f, 8); p.Tube(chrome, V(0, 0, 0), V(0, 0.13f, -0.03f), 0.013f, 8);
             Fender(p, hub, cream, 20, 150);
-            p.Ball(chrome, 0.13f, 0.215f, 0.02f, 0.03f);
+            p.Ball(chrome, 0.13f, 0.235f, 0.005f, 0.03f);
             p.Tube(chrome, V(0, 0.0f, 0.03f), V(0, 0.0f, 0.1f), 0.045f, 12); p.Tube(Shapes.Glow(Shapes.Hex("#FFF1C4")), V(0, 0, 0.1f), V(0, 0, 0.104f), 0.038f, 12);
             // The basket.
             for (int r = 0; r < 6; r++)
@@ -172,6 +172,7 @@ namespace PocketPet
         public Thing Spot;
         public Sim Rider { get; private set; }
         public float Speed { get; private set; }
+        public Vector2 Off;            // test report: how far each wrist is from its grip
         public bool Held;              // test pictures: frozen mid-turn
 
         Transform frame, fork, front, back, crank, left, right;
@@ -327,10 +328,10 @@ namespace PocketPet
             if (torso == null || ulL == null) Find();
             var tilt = frame.localRotation;
             body.localRotation = tilt;
-            body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, -0.22f) + Vector3.up * 0.02f;
+            body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, -0.2f) + Vector3.up * 0.02f;
             var right0 = frame.right;
-            if (torso != null) torso.rotation = Quaternion.AngleAxis(17, right0) * torso.rotation;
-            if (neck != null) neck.rotation = Quaternion.AngleAxis(-13, right0) * neck.rotation;
+            if (torso != null) torso.rotation = Quaternion.AngleAxis(29, right0) * torso.rotation;
+            if (neck != null) neck.rotation = Quaternion.AngleAxis(-24, right0) * neck.rotation;
             Leg(ulL, llL, footL, left); Leg(ulR, llR, footR, right);
             Hand(uaL, laL, fistL, -1); Hand(uaR, laR, fistR, 1);
         }
@@ -341,7 +342,7 @@ namespace PocketPet
             if (thigh == null || shin == null || foot == null) return;
             var level = foot.rotation;
             var end = shin.InverseTransformPoint(foot.position);
-            var ankle = on.position + frame.up * 0.1f - frame.forward * 0.1f;
+            var ankle = on.position + frame.up * 0.08f - frame.forward * 0.09f;
             Bend(thigh, shin, foot, ankle, thigh.position + frame.forward * 1.2f + frame.up * 0.3f);
             foot.position = shin.TransformPoint(end);
             foot.rotation = level;
@@ -349,11 +350,12 @@ namespace PocketPet
 
         void Hand(Transform ua, Transform la, Transform fist, int side)
         {
-            if (ua == null) return;
+            if (ua == null || fist == null) return;
             // The wrist stops a palm short of the grip; elbows hang down and a little out.
-            var grip = fork.TransformPoint(new Vector3(side * 0.305f, 0.235f, -0.17f)) + frame.up * 0.02f;
-            var wrist = Vector3.MoveTowards(grip, ua.position, 0.07f);
+            var grip = fork.TransformPoint(new Vector3(side * 0.292f, 0.27f, -0.23f)) + frame.up * 0.02f;
+            var wrist = Vector3.MoveTowards(grip, ua.position, 0.08f);
             Bend(ua, la, fist, wrist, ua.position + frame.right * side * 0.35f - frame.up * 0.6f - frame.forward * 0.2f);
+            float miss = (fist.position - wrist).magnitude; if (side < 0) Off.x = miss; else Off.y = miss;
         }
 
         /// Two bones to an exact spot, the middle joint pointing at the pole.
