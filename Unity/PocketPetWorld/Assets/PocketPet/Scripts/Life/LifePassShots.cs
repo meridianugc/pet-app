@@ -47,10 +47,13 @@ namespace PocketPet
                 return at;
             }
 
+            // Tours pass1 to pass4 each take two of the eight drives, side by side; plain "pass" does them all.
+            int part = OnlyShots.Length > 4 ? OnlyShots[4] - '1' : -1, run = 0;
             foreach (var up in new[] { true, false })
                 foreach (var off in new[] { 4.3f, 1.8f })
                     foreach (var speed in new[] { 14f, 20f })
                     {
+                        if (part >= 0 && run++ / 2 != part) continue;
                         var lane = Lane(up ? Mtn.Pass.P : back, 0, off);
                         float total = LaneLength(lane) - 12, s = 300, t = 0, jolt = 0, lastVy = 0, last = 0, wide = 0;
                         if (!up) s = 5;
@@ -82,7 +85,7 @@ namespace PocketPet
             // Pictures: into each hairpin, and past the overlook.
             var right = Lane(Mtn.Pass.P, 0, 4.3f);
             var shots = new[] { ("1000-first-hairpin", 470f), ("1001-second-hairpin", 640f), ("1002-third-hairpin", 780f), ("1003-overlook", 1175f), ("1004-into-the-valley", 1600f) };
-            foreach (var (name, at) in shots)
+            if (part <= 0) foreach (var (name, at) in shots)
             {
                 Start(right, at, 0); Dash.ShotGas = 0; Dash.ShotSteer = 0;
                 yield return snap(name, 2f);
