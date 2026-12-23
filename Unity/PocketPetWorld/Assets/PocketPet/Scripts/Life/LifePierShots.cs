@@ -60,6 +60,16 @@ namespace PocketPet
             Cam(b.Home + new Vector3(-2.1f, 0.9f, 0.1f), b.Home + new Vector3(0, 0.55f, 0), 45);
             yield return snap("944-bike-close", 1.5f);
 
+            // The stands: all of them from the deck, then up close, then one from behind.
+            for (int i = 0; i < 8; i++)
+            {
+                float bz = -672 - i * 18, face = i % 2 == 0 ? 1 : -1, bx = x - face * 4.6f;
+                Cam(new Vector3(bx + face * 5.2f, 1.7f, bz + 1.6f), new Vector3(bx, 1.75f, bz), 48);
+                yield return snap("97" + i + "-stand", 1f);
+            }
+            Cam(new Vector3(x + 1.5f, 1.8f, -683), new Vector3(x + 5, 1.6f, -690.5f), 55);
+            yield return snap("978-stand-end", 1f);
+
             // Ride the length of the pier at a steady 60 steps a second.
             HopOn(b);
             float t = 0, top = 0;

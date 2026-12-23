@@ -265,7 +265,10 @@ namespace PocketPet
                     // Along a rail or a wall: roll along it and turn to follow. Head on: stop.
                     var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
                     Vector3 Feel(Vector3 s) => s.sqrMagnitude < 1e-9f ? Vector3.zero : Ok(Rider, p, p + s + s.normalized * 0.7f) ? s : Vector3.zero;
-                    var go = Feel(Mathf.Abs(step.x) > Mathf.Abs(step.z) ? sx : sz);
+                    bool xMain = Mathf.Abs(step.x) > Mathf.Abs(step.z);
+                    var go = Feel(xMain ? sx : sz);
+                    // Steering into the rail but also along it: keep rolling along.
+                    if (go == Vector3.zero && Mathf.Min(Mathf.Abs(step.x), Mathf.Abs(step.z)) > moved * 0.2f) go = Feel(xMain ? sz : sx);
                     if (go == Vector3.zero) { Speed = Mathf.MoveTowards(Speed, 0, 30 * dt); moved = 0; }
                     else
                     {
@@ -326,8 +329,8 @@ namespace PocketPet
             body.localRotation = tilt;
             body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, -0.22f) + Vector3.up * 0.02f;
             var right0 = frame.right;
-            if (torso != null) torso.rotation = Quaternion.AngleAxis(12, right0) * torso.rotation;
-            if (neck != null) neck.rotation = Quaternion.AngleAxis(-9, right0) * neck.rotation;
+            if (torso != null) torso.rotation = Quaternion.AngleAxis(17, right0) * torso.rotation;
+            if (neck != null) neck.rotation = Quaternion.AngleAxis(-13, right0) * neck.rotation;
             Leg(ulL, llL, footL, left); Leg(ulR, llR, footR, right);
             Hand(uaL, laL, fistL, -1); Hand(uaR, laR, fistR, 1);
         }
@@ -339,7 +342,7 @@ namespace PocketPet
             var level = foot.rotation;
             var end = shin.InverseTransformPoint(foot.position);
             var ankle = on.position + frame.up * 0.1f - frame.forward * 0.1f;
-            Gesture.Reach(thigh, shin, foot, ankle, thigh.position + frame.forward * 1.2f + frame.up * 0.2f, 1);
+            Bend(thigh, shin, foot, ankle, thigh.position + frame.forward * 1.2f + frame.up * 0.3f);
             foot.position = shin.TransformPoint(end);
             foot.rotation = level;
         }
@@ -347,8 +350,27 @@ namespace PocketPet
         void Hand(Transform ua, Transform la, Transform fist, int side)
         {
             if (ua == null) return;
-            var grip = fork.TransformPoint(new Vector3(side * 0.305f, 0.235f, -0.17f));
-            Gesture.Reach(ua, la, fist, grip, ua.position + frame.right * side * 0.5f - frame.up * 0.6f, 1);
+            // The wrist stops a palm short of the grip; elbows hang down and a little out.
+            var grip = fork.TransformPoint(new Vector3(side * 0.305f, 0.235f, -0.17f)) + frame.up * 0.02f;
+            var wrist = Vector3.MoveTowards(grip, ua.position, 0.07f);
+            Bend(ua, la, fist, wrist, ua.position + frame.right * side * 0.35f - frame.up * 0.6f - frame.forward * 0.2f);
+        }
+
+        /// Two bones to an exact spot, the middle joint pointing at the pole.
+        static void Bend(Transform a, Transform b, Transform c, Vector3 to, Vector3 pole)
+        {
+            if (a == null || b == null || c == null) return;
+            Vector3 at = a.position, dir = to - at;
+            var tip = b.InverseTransformPoint(c.position);      // the foot isn't the shin's child
+            float ab = (b.position - at).magnitude, bc = (c.position - b.position).magnitude;
+            if (ab < 1e-4f || bc < 1e-4f || dir.sqrMagnitude < 1e-6f) return;
+            float far = Mathf.Clamp(dir.magnitude, Mathf.Abs(ab - bc) + 0.002f, ab + bc - 0.002f);
+            dir.Normalize();
+            var side = Vector3.ProjectOnPlane(pole - at, dir).normalized;
+            float cos = Mathf.Clamp((ab * ab + far * far - bc * bc) / (2 * ab * far), -1, 1);
+            var joint = at + dir * (cos * ab) + side * (Mathf.Sqrt(1 - cos * cos) * ab);
+            a.rotation = Quaternion.FromToRotation(b.position - at, joint - at) * a.rotation;
+            b.rotation = Quaternion.FromToRotation(b.TransformPoint(tip) - b.position, at + dir * far - b.position) * b.rotation;
         }
     }
 }
