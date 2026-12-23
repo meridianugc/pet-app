@@ -83,14 +83,14 @@ namespace PocketPet
             var SB = BeltIn2; var NB = BeltOut1;
 
             // ----- The two stacks.
-            BeltStack("I-10", I10E3, I10W1, -146, -134, 1556, 1560, SB, NB);
-            BeltStack("I-25", I25N, I25S, I25EastZ - DiagOff, I25EastZ + DiagOff, 1556, 1560, SB, NB);
+            BeltStack("I-10", I10E3, I10W1, -146, -134, 1556, 1560, 1, SB, NB);   // ends before I-10 West slides in under the top deck
+            BeltStack("I-25", I25N, I25S, I25EastZ - DiagOff, I25EastZ + DiagOff, 1556, 1560, 25, SB, NB);
 
             // ----- Exit 75, Palm Freeway: off and on both ways, beside the beltway.
             float zi = BeltSouthZ + DiagOff, zo = BeltSouthZ - DiagOff;
             {
                 var w = new WayPen("Exit 75", 3.5f, 1, 640, zi + 1.5f, 270).Go(3).Shift(Exit75N - (zi + 1.5f), 45).Go(280).Done();
-                Prof(w, BeltH, BeltH, (592, Exit75N, BeltH), (330, Exit75N, 0));
+                Prof(w, BeltH, 0, (592, Exit75N, BeltH), (330, Exit75N, 0));
                 Follow(w, SB, 45, false); BeltRamps.Add(AddWay(Refit(w)));
             }
             {
@@ -100,7 +100,7 @@ namespace PocketPet
             }
             {
                 var w = new WayPen("Exit 75", 3.5f, 1, -40, zo - 1.5f, 90).Go(3).Shift(-(Exit75S - (zo - 1.5f)), 45).Go(280).Done();
-                Prof(w, BeltH, BeltH, (8, Exit75S, BeltH), (270, Exit75S, 0));
+                Prof(w, BeltH, 0, (8, Exit75S, BeltH), (270, Exit75S, 0));
                 Follow(w, NB, 45, false); BeltRamps.Add(AddWay(Refit(w)));
             }
             {
@@ -114,7 +114,7 @@ namespace PocketPet
 
         /// A four-level stack where an interstate from the west (eastbound at ze, westbound at zw)
         /// meets the east side of the beltway. xdiv: where the ramps leave it; xm: where they rejoin it.
-        void BeltStack(string I, Way EB, Way WB, float ze, float zw, float xdiv, float xm, Way SB, Way NB)
+        void BeltStack(string I, Way EB, Way WB, float ze, float zw, float xdiv, float xm, float goEnd, Way SB, Way NB)
         {
             float gx = BeltGapX;
             float yE = EB.At(EB.Near(xdiv, ze)).y;
@@ -137,9 +137,9 @@ namespace PocketPet
             float zt = zw + 14 - 100;
             float wz = WB.At(WB.Near(xm + 25, zw)).z + 1.5f;
             var m4 = new WayPen("I-410 to " + I + " West", 3.5f, 1, 1854.5f, zt - 150, 0).Go(5).Shift(-(1854.5f - gx), 110).Go(35).Turn(100, -90)
-                .Go(gx - 100 - (xm + 85)).Shift(-(zw + 14 - wz), 60).Go(25).Done();
+                .Go(gx - 100 - (xm + 85)).Shift(-(zw + 14 - wz), 60).Go(goEnd).Done();
             float yW = WB.At(WB.Near(xm, zw)).y;
-            Prof(m4, BeltH, yW, (1854, zt - 125, BeltH), (gx, zt, BeltL3), (1790, zw - 12, BeltL3), (xm + 20, zw, yW));
+            Prof(m4, BeltH, yW, (1854, zt - 125, BeltH), (gx, zt, BeltL3), (1790, zw - 12, BeltL3), (xm + 75, zw, yW));
             Follow(m4, NB, 40, false); Follow(m4, WB, 60, true);
             // Southbound to westbound: off to the right, round to the west, and into that ramp from the right.
             float zs = zw + 101;

@@ -189,7 +189,7 @@ namespace PocketPet
             bool Joined(Way n, Vector3 p, Vector3 dir)
             {
                 float s = n.Near(p.x, p.z); var q = n.At(s);
-                return s > 3 && s < 60 && Mathf.Abs(q.y - p.y) < 0.6f && new Vector2(q.x - p.x, q.z - p.z).magnitude < 6 && Vector3.Dot(n.Dir(s), dir) > 0.9f;
+                return s > 3 && s < 60 && Mathf.Abs(q.y - p.y) < 0.6f && new Vector2(q.x - p.x, q.z - p.z).magnitude < 9 && Vector3.Dot(n.Dir(s), dir) > 0.9f;
             }
         }
     }
