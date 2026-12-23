@@ -112,6 +112,7 @@ namespace PocketPet
             StripRoads();
             LegendsRoads();
             DriftRoads();
+            I35Roads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -136,6 +137,7 @@ namespace PocketPet
             foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = n.Index * 3.7f; }
             PlanOverpasses();
             PlanI10();
+            PlanI35();
 
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
@@ -156,6 +158,7 @@ namespace PocketPet
             CottageLand();
             SilverBay();
             I10Dressing();
+            I35Dressing();
             PalmShores();
             Pinecrest();
             Airport();
