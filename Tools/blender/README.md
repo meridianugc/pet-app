@@ -12,3 +12,17 @@ bvenv/bin/python export_fbx.py out/tuner_car.blend bl-tuner-r.fbx   # FBX for Un
 The FBX goes in `Unity/PocketPetWorld/Assets/Resources/Packs/Vehicles/` with a `bl-` name.
 `BlenderCar.cs` turns its named materials (Paint, Stripe, Glass, Chrome...) into URP materials,
 hides the `Kit_*` parts until they are bought, and uses `HeadLamps` / `BrakeLights` as the car's lamps.
+
+## Guns (Tools/blender/guns)
+
+54 real guns, modeled to size. `gunlib.py` has the building blocks and materials, `handguns.py` and `longguns.py` the guns.
+
+```
+python textures.py                                  # wood, steel and polymer detail maps (copy tex/ to Resources/Packs/Guns/tex)
+PY=bvenv/bin/python bash all.sh OUT --fbx DIR       # every gun as FBX -> Assets/Resources/Packs/Guns
+PY=bvenv/bin/python bash all.sh OUT --render        # studio pictures -> Assets/Resources/PocketPet/GunRenders
+python photos.py find WORK                          # licensed photo candidates from Wikimedia Commons
+python photos.py use WORK DEST picks.txt            # chosen photos + credits.txt -> Assets/Resources/PocketPet/GunPhotos
+```
+
+`Arms.cs` lists the guns; its `Key` is the file name used by the model, the render and the photos.

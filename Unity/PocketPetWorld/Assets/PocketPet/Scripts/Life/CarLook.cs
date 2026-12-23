@@ -100,6 +100,19 @@ namespace PocketPet
             car.SetCamber(camber);
         }
 
+        /// How far the outer face of the rim stands from the hub, for the wheel nearest a point in the car's space.
+        public float RimFace(Vector3 at)
+        {
+            float best = 9, face = 0.12f;
+            foreach (var p in wheels)
+            {
+                if (p.Key == null) continue;
+                float d = (car.transform.InverseTransformPoint(p.Key.position) - at).sqrMagnitude;
+                if (d < best) { best = d; face = p.Value.Face; }
+            }
+            return face;
+        }
+
         bool InWheel(Transform t)
         {
             for (; t != null && t != car.Body; t = t.parent) if (car.Wheels.Contains(t)) return true;

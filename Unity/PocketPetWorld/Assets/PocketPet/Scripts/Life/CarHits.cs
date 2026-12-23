@@ -93,6 +93,7 @@ namespace PocketPet
             }
             if (Blocked(next)) Glance(next, dt);
             else transform.position = next;
+            if (!Spec.Boat && Town.I != null && Town.I.UpOnDeck(transform.position)) KeepSide(dt);
             touching = Mathf.Max(0, touching - dt);
             recoil = Vector3.Lerp(recoil, Vector3.zero, 1 - Mathf.Exp(-dt * 5));
             foreach (var b in near)
@@ -170,39 +171,101 @@ namespace PocketPet
             return Edge(p + tip, p, go);
         }
 
-        bool Edge(Vector3 front, Vector3 p, Vector3 go)
+        bool Edge(Vector3 front, Vector3 p, Vector3 go) => EdgeAt(front, p, go, out _);
+
+        /// 'at' is the point that ran into something: the nose, or a front corner up on a deck.
+        bool EdgeAt(Vector3 front, Vector3 p, Vector3 go, out Vector3 at)
         {
-            if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z))) return Abroad.CarBlocked(new Vector2(front.x, front.z), Spec.Boat);
-            if (Town.I == null) return Spec.Boat;
-            if (Spec.Boat) return !Town.I.BoatWater(front);
-            var at = transform.position;
-            if (ParkingGarage.Wall(at, front, true)) return true;
-            if (Manor.Blocked(new Vector2(front.x, front.z))) return true;
-            if (Town.I.DeckWall(at, front)) return true;
-            if (!Town.I.UpOnDeck(at)) return false;
+            at = front;
+            var here = transform.position;
+            if (Solid(here, front)) return true;
+            if (Spec.Boat || Town.I == null || !Town.I.UpOnDeck(here) || Abroad.Here != null) return false;
             // Up on a deck the front corners stop at the rail too.
             var side = new Vector3(go.z, 0, -go.x) * Width * 0.42f; var tip = front - p;
             for (int i = -1; i <= 1; i += 2)
             {
-                var was = at + tip + side * i;
-                if (Town.I.UpOnDeck(was) && !Town.I.DeckWall(was, was) && Town.I.DeckWall(was, front + side * i)) return true;
+                var was = here + tip + side * i;
+                at = front + side * i;
+                if (Town.I.UpOnDeck(was) && !Town.I.DeckWall(was, was) && Town.I.DeckWall(was, at)) return true;
             }
             return false;
         }
 
-        /// Hits an edge: the roads and rails run straight along x or z, so slide along whichever is free.
+        /// Up on a deck, the car's side stays inside the rail too. Alongside it the nose is clear, and
+        /// without this the car slowly sank halfway into the parapet.
+        void KeepSide(float dt)
+        {
+            var here = transform.position;
+            var side = Quaternion.Euler(0, moveYaw, 0) * Vector3.right * Width * 0.44f;
+            bool right = Solid(here, here + side), left = Solid(here, here - side);
+            if (right == left) return;
+            var n = (right ? -side : side).normalized;
+            transform.position = here + n * 1.5f * dt;
+            Speed = Mathf.MoveTowards(Speed, 0, dt);
+            touching = 0.2f; touchWall = n;
+        }
+
+        /// Is there an edge between here and there?
+        bool Solid(Vector3 here, Vector3 there)
+        {
+            if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(here.x, here.z))) return Abroad.CarBlocked(new Vector2(there.x, there.z), Spec.Boat);
+            if (Town.I == null) return Spec.Boat;
+            if (Spec.Boat) return !Town.I.BoatWater(there);
+            return ParkingGarage.Wall(here, there, true) || Manor.Blocked(new Vector2(there.x, there.z)) || Town.I.DeckWall(here, there);
+        }
+
+        /// Which way an edge faces, from which spots around the point that hit it are clear. Works on
+        /// curved ramps and slanted walls as well as straight ones.
+        bool Facing(Vector3 hit, out Vector3 n)
+        {
+            const int around = 24; const float r = 0.9f;
+            n = Vector3.zero;
+            var here = transform.position;
+            Vector3 Dir(float deg) => new Vector3(Mathf.Sin(deg * Mathf.Deg2Rad), 0, Mathf.Cos(deg * Mathf.Deg2Rad));
+            bool Clear(float deg) => !Solid(here, hit + Dir(deg) * r);
+            int clear = 0, start = -1; bool prev = Clear(-360f / around);
+            for (int i = 0; i < around; i++)
+            {
+                bool c = Clear(i * 360f / around);
+                if (c) clear++;
+                if (c && !prev) start = i;
+                prev = c;
+            }
+            if (start < 0 || clear < 4) return false;
+            int run = 0; while (run < around && Clear((start + run) * 360f / around)) run++;
+            // Close in on both ends of the clear part; the edge faces straight out of its middle.
+            float step = 360f / around, a0 = (start - 1) * step, a1 = start * step, b0 = (start + run - 1) * step, b1 = (start + run) * step;
+            for (int i = 0; i < 5; i++)
+            {
+                float m = (a0 + a1) / 2; if (Clear(m)) a1 = m; else a0 = m;
+                m = (b0 + b1) / 2; if (Clear(m)) b0 = m; else b1 = m;
+            }
+            n = Dir((a1 + b0) / 2);
+            return true;
+        }
+
+        /// Hits an edge: slide along it, or stop when there's no way along.
         void Glance(Vector3 next, float dt)
         {
             var p0 = transform.position;
             var move = next - p0; move.y = 0;
             if (move.sqrMagnitude < 1e-10f) return;
-            var mx = new Vector3(move.x, 0, 0); var mz = new Vector3(0, 0, move.z);
-            bool xFirst = Mathf.Abs(move.x) > Mathf.Abs(move.z);
-            var big = xFirst ? mx : mz; var small = xFirst ? mz : mx;
-            bool Free(Vector3 m) => m.sqrMagnitude > 1e-9f && !Edge(p0 + m + m.normalized * Length * 0.45f, p0 + m, m.normalized);
-            if (Free(big)) { transform.position = p0 + big; Contact(-small.normalized, Vector3.zero, dt); }
-            else if (Free(small)) { transform.position = p0 + small; Contact(-big.normalized, Vector3.zero, dt); }
-            else { recoil = Vector3.zero; Contact(-(Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Mathf.Sign(Speed)), Vector3.zero, dt); }
+            var go = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Mathf.Sign(Speed);
+            var reach = go * Mathf.Lerp(Length * 0.45f, Mathf.Max(Width, Length * 0.3f) * 0.5f, Mathf.Clamp01(Mathf.Abs(Slip) / 60f));
+            EdgeAt(next + reach, next, go, out var hit);
+            if (Facing(hit, out var n) && Vector3.Dot(move, n) < 0)
+            {
+                var along = move - n * Vector3.Dot(move, n);
+                // A little away from it as well, so a rail that curves toward you doesn't catch the nose.
+                var to = p0 + along + n * Mathf.Min(0.02f, move.magnitude);
+                var look = (along.sqrMagnitude > 1e-9f ? along.normalized + n * 0.18f : n).normalized;
+                if (!Edge(to + look * Length * 0.45f, to, look)) transform.position = new Vector3(to.x, transform.position.y, to.z);
+                else { n = -go; recoil = Vector3.zero; }
+                Contact(n, Vector3.zero, dt);
+                return;
+            }
+            recoil = Vector3.zero;
+            Contact(-go, Vector3.zero, dt);
         }
     }
 }
