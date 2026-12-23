@@ -166,7 +166,7 @@ namespace PocketPet
             yield return snap("armor-04-ram", 1.5f);
             // Drive the route a while (the tank follows its path for the shot).
             Save.armyRoute = "tankgunner";
-            Rig.FollowTarget = myTank.Root; Rig.Yaw = 0; Rig.Pitch = 13; Rig.Distance = 14;
+            Rig.FollowTarget = myTank.Root; Rig.Yaw = 0; Rig.Pitch = 26; Rig.Distance = 13;
             for (int i = 0; i < 40; i++) yield return new WaitForSeconds(0.25f);
             Note("convoy after drive: stage " + missionStage + ", tank at " + (myTank.Pos - m.O) + ", rams at " + string.Join(" ", armor.FindAll(r => r.Kind == "ram").ConvertAll(r => (r.Pos - m.O).ToString())));
             yield return snap("armor-05-convoy-road", 2f);
@@ -178,7 +178,7 @@ namespace PocketPet
             var tech = armor.Find(r => r.Kind == "technical");
             if (tech != null) { tech.Root.position = MP(76, 63); Rig.FollowTarget = null; Rig.Focus = tech.Pos + Vector3.up * 1.2f; Rig.Yaw = 300; Rig.Pitch = 12; Rig.Distance = 9; Rig.Snap(); }
             yield return snap("armor-06-technical", 2f);
-            Rig.FollowTarget = myTank.Root; Rig.Yaw = 80; Rig.Pitch = 12; Rig.Distance = 14; Rig.Snap();
+            Rig.FollowTarget = myTank.Root; Rig.Yaw = 80; Rig.Pitch = 26; Rig.Distance = 13; Rig.Snap();
             for (int i = 0; i < 12; i++) yield return null;
             playerCannon = true;
             yield return null;
@@ -192,7 +192,7 @@ namespace PocketPet
 
             // Roadblock.
             StartMission(5);
-            myTank.Root.position = MP(76, 69); myTank.Yaw = 90; Rig.FollowTarget = myTank.Root; Rig.Yaw = 90; Rig.Pitch = 12; Rig.Distance = 15; Rig.Snap();
+            myTank.Root.position = MP(76, 69); myTank.Yaw = 90; Rig.FollowTarget = myTank.Root; Rig.Yaw = 90; Rig.Pitch = 26; Rig.Distance = 13; Rig.Snap();
             yield return new WaitForSeconds(1f);
             Note("roadblock: stage " + missionStage + ", rigs " + armor.Count + ", foes " + foes.FindAll(f => f.Team == 2 && f.Active).Count + ", hull " + myTank.Hp);
             yield return snap("armor-09-roadblock", 2.5f);
@@ -205,15 +205,15 @@ namespace PocketPet
             if (enemy != null) { enemy.Root.position = MP(86, 36); Rig.FollowTarget = null; Rig.Focus = enemy.Pos + Vector3.up * 1.5f; Rig.Yaw = 300; Rig.Pitch = 12; Rig.Distance = 13; Rig.Snap(); }
             yield return snap("armor-10-talon-tank", 2f);
             myTank.Root.position = MP(66, 32); myTank.Yaw = 80;
-            Rig.FollowTarget = myTank.Root; Rig.Yaw = 80; Rig.Pitch = 12; Rig.Distance = 15; Rig.Snap();
+            Rig.FollowTarget = myTank.Root; Rig.Yaw = 80; Rig.Pitch = 26; Rig.Distance = 13; Rig.Snap();
             for (int i = 0; i < 16; i++) yield return new WaitForSeconds(0.2f);
             Note("duel: stage " + missionStage + ", hull " + myTank.Hp + ", talon tanks " + armor.FindAll(r => r.Kind == "talontank" && !r.Dead).Count);
             yield return snap("armor-11-duel", 2f);
             foreach (var r in armor.FindAll(r => r.Side == 1)) HurtRig(r, 9999, r.Pos + Vector3.up);
             yield return new WaitForSeconds(1.5f);
-            if (enemy != null) { Rig.FollowTarget = null; Rig.Focus = enemy.Pos + Vector3.up; Rig.Yaw = 250; Rig.Pitch = 16; Rig.Distance = 14; Rig.Snap(); }
+            if (enemy != null && enemy.Root != null) { Rig.FollowTarget = null; Rig.Focus = enemy.Pos + Vector3.up; Rig.Yaw = 250; Rig.Pitch = 16; Rig.Distance = 14; Rig.Snap(); }
             yield return snap("armor-12-burning", 2f);
-            myTank.Root.position = m.FobGate + new Vector3(4, 0, 8);
+            if (myTank != null && myTank.Root != null) myTank.Root.position = m.FobGate + new Vector3(4, 0, 8);
             yield return new WaitForSeconds(0.5f);
             Note("duel end: stage " + missionStage + ", missions " + Save.armyMissions);
             yield return snap("armor-13-debrief", 1.5f);
