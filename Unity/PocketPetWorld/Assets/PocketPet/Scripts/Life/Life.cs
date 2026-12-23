@@ -350,9 +350,20 @@ namespace PocketPet
             if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = You.transform.position.y; }
             Meadow.Tick(grassAt, room ? 0 : tier == 0 ? 1 : tier == 1 ? 0.5f : 0);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
-            foreach (var l in Home.Lamps) l.enabled = lamps > 0.05f;
-            foreach (var l in Home.Lamps) l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
-            foreach (var g in Home.LampGlows) g.enabled = lamps > 0.3f;
+            // Anything destroyed since (a neighbor house torn down for a new lot) drops off the lists.
+            for (int i = Home.Lamps.Count - 1; i >= 0; i--)
+            {
+                var l = Home.Lamps[i];
+                if (l == null) { Home.Lamps.RemoveAt(i); continue; }
+                l.enabled = lamps > 0.05f;
+                l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
+            }
+            for (int i = Home.LampGlows.Count - 1; i >= 0; i--)
+            {
+                var g = Home.LampGlows[i];
+                if (g == null) { Home.LampGlows.RemoveAt(i); continue; }
+                g.enabled = lamps > 0.3f;
+            }
             TownLights(lamps);
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.95f, 0.35f, day);
         }

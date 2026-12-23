@@ -68,6 +68,8 @@ namespace PocketPet
             yield return snap("981-gun-page", 0.5f);
             Hud.CloseModal(); gunPage = -1;
             yield return Mem("after every gun page");
+            for (int k = 0; k < 5; k++) { OpenVicArms(); yield return null; yield return null; Hud.CloseModal(); yield return null; }
+            yield return Mem("Vic's back room five times");
             LeaveShop(); yield return Play(2f);
             yield return Mem("left the gun shop", true);
 
