@@ -174,6 +174,7 @@ namespace PocketPet
                 void Piece(float ya, float ybA, float ybB)
                 {
                     if (Mathf.Max(ybA, ybB) - ya < 0.002f) return;
+                    if (ybA <= ya + 0.001f) { k.Tri(face, f.P(a, ya, 0), f.P(b, ybB, 0), f.P(b, ya, 0), new Vector2(a, ya) / 2, new Vector2(b, ybB) / 2, new Vector2(b, ya) / 2); return; }
                     k.Quad(face, f.P(a, ya, 0), f.P(a, Mathf.Max(ya, ybA), 0), f.P(b, Mathf.Max(ya, ybB), 0), f.P(b, ya, 0), new Vector2(a, ya) / 2, new Vector2(a, ybA) / 2, new Vector2(b, ybB) / 2, new Vector2(b, ya) / 2);
                 }
                 foreach (var g in here) { Piece(y, g.Y0, g.Y0); y = Mathf.Max(y, g.Y1); }
@@ -430,12 +431,13 @@ namespace PocketPet
                 // Points on the slope: x along the ridge, d down from it, u out of it.
                 Vector3 S(float x, float d, float u) => P(x, rise - d * s + u * c, e * (d * c + u * s));
                 void Q(Material m, Vector3 a, Vector3 b, Vector3 cc, Vector3 d) { if (e < 0) k.Face(m, a, b, cc, d, Vector2.one * 0.5f); else k.Face(m, d, cc, b, a, Vector2.one * 0.5f); }
-                Q(look.Skin, S(-hx, slant, t), S(-hx, 0, t), S(hx, 0, t), S(hx, slant, t));
+                float top = -t * s / c;   // where the two slopes meet on the outside
+                Q(look.Skin, S(-hx, slant, t), S(-hx, top, t), S(hx, top, t), S(hx, slant, t));
                 Q(look.Under, S(hx, slant, 0), S(hx, 0, 0), S(-hx, 0, 0), S(-hx, slant, 0));
                 Q(look.Trim, S(-hx, slant, -0.05f), S(-hx, slant, t), S(hx, slant, t), S(hx, slant, -0.05f));
                 // Boards up the two gable edges.
                 var turn = q * Quaternion.Euler(e * ang * Mathf.Rad2Deg, 0, 0);
-                foreach (int g in new[] { -1, 1 }) k.Box(look.Trim, S(g * (hx + 0.03f), slant / 2, t / 2 - 0.06f), V(0.07f, 0.34f, slant), turn, Vector2.one * 0.5f, true, true);
+                foreach (int g in new[] { -1, 1 }) k.Box(look.Trim, S(g * (hx + 0.03f), slant / 2 - 0.08f, t / 2 - 0.06f), V(0.07f, 0.34f, slant + 0.16f), turn, Vector2.one * 0.5f, true, true);
                 // The blanket.
                 float bare = look.Bare; int nu = Mathf.Clamp(Mathf.CeilToInt(len / 0.7f), 4, 60) + 4;
                 float[] vs = { 0, 0.12f, 0.35f, 0.6f, 0.8f, 0.92f, 0.98f, 1.0f };
@@ -443,9 +445,9 @@ namespace PocketPet
                 {
                     int m = i < nu / 2 ? i : nu - 1 - i; float edge = m == 0 ? 0 : m == 1 ? 0.03f : m == 2 ? 0.16f : -1;
                     float x = edge >= 0 ? (i < nu / 2 ? -hx + edge : hx - edge) : Mathf.Lerp(-hx + 0.16f, hx - 0.16f, (i - 2f) / (nu - 5f));
-                    float wav = Mathf.PerlinNoise(x * 0.45f + seed * 7.7f, e * 3 + seed), end = slant + 0.1f - bare * Mathf.Max(0, wav * 2.2f - 0.55f), d = vs[j] * end;
+                    float wav = Mathf.PerlinNoise(x * 0.45f + seed * 7.7f, e * 3 + seed), end = slant + 0.1f - bare * Mathf.Max(0, wav * 2.2f - 0.55f), d = Mathf.Lerp(top, end, vs[j]);
                     float thick = look.Deep * (0.75f + 0.5f * Mathf.PerlinNoise(x * 0.5f + seed, d * 0.5f + e * 9)) * (m == 0 ? 0.02f : m == 1 ? 0.55f : m == 2 ? 0.9f : 1) * (j == 7 ? 0.0f : j == 6 ? 0.62f : j == 5 ? 0.9f : 1);
-                    float soft = Mathf.Clamp01(d / 0.7f); var p = S(x, d, t + 0.01f); var n = Vector3.Lerp(Vector3.up, q * new Vector3(0, c, e * s), soft).normalized;
+                    float soft = Mathf.Clamp01((d - top) / 0.7f); var p = S(x, d, t + (j == 0 ? 0 : 0.01f)); var n = Vector3.Lerp(Vector3.up, q * new Vector3(0, c, e * s), soft).normalized;
                     if (j == 7) p += Vector3.down * 0.02f;
                     return p + n * thick;
                 }, Vector3.up);
