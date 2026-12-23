@@ -1,63 +1,63 @@
-940-first-street: 0 fps, 0.99 GB
-    draws 3576, triangles 4097077, blocks hidden 383 of 527
-    2588 pieces: Street paint 300/0, City towers 259/18, I and I 222/222, City shops 204/19, I 176/176, Street life 155/21, Exit gantry 104/104, Townsperson 93/93, Sniper nest city 89/89, Signal 85/85, Traffic 66/66, Tree 49/0, Wild 49/2, Bay row 48/3, Block paving 45/45, Overpass I 43/43,
-941-corner: 0 fps, 1.01 GB
-    draws 4753, triangles 5129479, blocks hidden 392 of 527
-    3931 pieces: palm 660/660, City shops 576/44, City towers 364/27, Street paint 309/0, City block 249/204, I 246/246, I and I 135/135, Street life 127/22, Signal 114/114, Exit gantry 112/112, Wild 90/0, Traffic 80/80, The Strip 73/3, Townsperson 63/63, Sunset Pier 58/53, Hills homes 58/2,
-939-main-street: 0 fps, 1.04 GB
-    draws 7260, triangles 6971319, blocks hidden 220 of 527
-    5666 pieces: City towers 757/38, palm 651/651, Street paint 338/0, City shops 303/93, I and I 290/290, I 272/272, Home 229/201, Maple Lane south 178/5, Maple Lane north 119/3, Car lift hatch 89/89, Overpass I 87/87, Exit gantry 82/82, Downtown towers 78/6, Main Street things 67/8, Townsperson 67/67, Hill trees 66/0,
-943-lobby: 1 fps, 1.04 GB
-    draws 4062, triangles 4385693, blocks hidden 407 of 527
-    3087 pieces: palm 957/957, City shops 425/36, Street paint 273/0, City towers 183/19, I and I 149/149, I 147/147, Wild 102/0, Exit gantry 98/98, Signal 79/79, Street life 76/22, Traffic 63/63, Sunset Pier 58/53, Townsperson 38/38, Billboard 36/36, Warehouse 36/4, Block paving 33/33,
-945-avenue: 0 fps, 1.04 GB
-    draws 4989, triangles 4978738, blocks hidden 256 of 527
-    4217 pieces: palm 1347/1347, City shops 691/73, Street paint 259/0, City block 255/209, City towers 241/18, I and I 162/162, The Strip 138/6, Sniper nest city 116/116, Street life 106/27, I 95/95, Signal 84/84, Exit gantry 63/63, Townsperson 62/62, Sunset Pier 58/53, Cliffside far 56/56, Wild 53/0,
-946-row: 1 fps, 1.04 GB
-    draws 6535, triangles 5481715, blocks hidden 332 of 527
-    5372 pieces: palm 981/981, Maple City Garage 633/54, City block 373/305, City towers 265/18, Street paint 251/0, I and I 233/233, I 223/223, The Flats 216/8, City shops 198/16, Street life 133/16, Cedar Cottage 116/63, Sidewinder Drift Park 115/65, Pine 99/0, Wild 96/0, Signal 96/96, Traffic 85/85,
-949-skyline-day: 1 fps, 1.04 GB
-    draws 5292, triangles 5138192, blocks hidden 0 of 527
-    4484 pieces: palm 831/831, City towers 800/45, Street paint 373/0, I 229/229, I and I 182/182, Townsperson 174/174, The Strip 174/7, Bay row 159/10, City block 85/81, Street life 74/3, Main Beach 70/1, Exit gantry 62/62, The Flats 60/7, Hills homes 58/3, Sunset Pier 58/53, Boardwalk shops 51/2,
-952-golden-far: 1 fps, 1.04 GB
-    draws 4107, triangles 4463717, blocks hidden 188 of 527
-    3211 pieces: City towers 766/64, Street paint 294/0, I and I 234/234, City block 225/181, I 165/165, palm 153/153, City shops 138/12, Street life 112/11, Exit gantry 75/75, Signal 57/57, Bay row 51/3, The Strip 49/2, Townsperson 49/49, Wild 46/0, River wall 40/0, Overpass I 40/40,
-953-night-street: 0 fps, 1.04 GB
-    draws 4105, triangles 4241779, blocks hidden 383 of 527
-    2931 pieces: City shops 629/55, Street paint 300/0, City towers 266/19, I and I 222/222, I 181/181, Street life 163/23, Exit gantry 105/105, Sniper nest city 89/89, Signal 87/87, Tree 49/0, Wild 49/2, Bay row 48/3, Block paving 45/45, Overpass I 44/44, Cliff Ridge 42/13, Hole 42/0,
-954-night-corner: 0 fps, 1.04 GB
-    draws 5021, triangles 4935824, blocks hidden 392 of 527
-    4232 pieces: City shops 804/80, palm 660/660, City towers 375/27, Street paint 309/0, I 265/265, City block 249/204, Street life 139/24, I and I 135/135, The Strip 120/3, Signal 114/114, Exit gantry 112/112, Wild 90/0, Sniper nest city 77/77, Hills homes 58/2, Sunset Pier 58/53, Bay row 51/3,
-958-city-hall: 0 fps, 1.06 GB
-    draws 4193, triangles 3963205, blocks hidden 399 of 527
-    3104 pieces: City shops 626/47, City towers 359/29, Maple International 277/274, Street paint 208/0, I and I 189/189, Street life 135/15, I 130/130, Overpass I 99/99, Tree 97/0, Townsperson 84/84, Signal 81/81, Hill trees 68/0, Hole 57/0, Exit gantry 52/52, Redline Dragway 42/29, Overpass Loop 38/38,
-960-skyline-tower: 1 fps, 1.06 GB
-    draws 1261, triangles 1406306, blocks hidden 296 of 527
-    790 pieces: City towers 243/8, Pinecrest 72/14, Street life 61/18, City shops 48/14, Overpass I 42/42, Near grass 38/0, I 37/37, Signal 26/26, Northgate Tower 22/17, Kestrel Building 19/16, Skyway I 19/19, Halden Tower 18/13, Skyway US 16/16, Aurora Financial Center 14/12, Maple International 14/13, Billboard 13/13,
-965-halden: 0 fps, 1.06 GB
-    draws 3938, triangles 3217567, blocks hidden 343 of 527
-    3074 pieces: Maple International 973/950, City shops 244/24, City towers 211/17, Pinecrest 175/73, Street life 140/22, Redline Dragway 119/90, Street paint 104/0, I 96/96, Sidewinder Drift Park 93/53, Hill trees 66/0, Townsperson 65/65, Signal 63/63, Overpass I 59/59, Traffic 50/50, Skyway I 41/41, Near grass 40/0,
-966-vantage: 0 fps, 1.06 GB
-    draws 3929, triangles 3113252, blocks hidden 302 of 527
-    3156 pieces: Maple International 962/940, City shops 198/39, City towers 184/12, Street life 170/24, Townsperson 130/130, Street paint 108/0, Pinecrest 108/39, Redline Dragway 105/80, Sidewinder Drift Park 97/57, I 96/96, Hill trees 92/0, Signal 75/75, Overpass I 75/75, Tree 60/2, Traffic 42/42, Near grass 40/0,
-967-skyline-air: 1 fps, 1.06 GB
-    draws 3741, triangles 3536306, blocks hidden 0 of 527
-    2977 pieces: City towers 667/48, Maple International 229/220, Hills homes 224/8, Street paint 221/0, I and I 146/146, Tree 121/0, Street life 108/0, Townsperson 104/104, City shops 90/10, Bay row 85/5, Overpass I 83/83, Hill trees 83/0, Cliff Ridge 38/13, River wall 36/0, Hole 35/0, City block 34/34,
-968-plaza: 0 fps, 1.06 GB
-    draws 3995, triangles 4396400, blocks hidden 380 of 527
-    2967 pieces: City shops 432/33, City towers 312/24, Street paint 297/0, I 240/240, I and I 132/132, Traffic 120/120, Street life 114/12, Maple International 101/101, Tree 81/0, Exit gantry 78/78, Overpass I 64/64, Hills homes 57/2, City block 57/21, Signal 56/56, Hill trees 51/0, Block paving 49/49,
-961-club: 1 fps, 1.06 GB
-    draws 5379, triangles 5281176, blocks hidden 389 of 527
-    3932 pieces: palm 711/711, Maple City Garage 633/54, City block 382/319, City towers 266/26, Street paint 224/0, City shops 193/34, Street life 169/14, I and I 128/128, Townsperson 113/113, Wild 112/0, Traffic 102/102, Exit gantry 91/91, The Strip 81/1, Signal 79/79, Sunset Pier 58/53, Hills homes 56/2,
-962-service-row: 0 fps, 1.06 GB
-    draws 3230, triangles 3693319, blocks hidden 405 of 527
-    2329 pieces: City shops 273/20, Street paint 213/0, City towers 194/15, Street life 168/24, Tree 147/0, Townsperson 143/143, Maple International 132/118, Hill trees 120/0, I and I 110/110, I 74/74, Overpass I 67/67, Signal 53/53, River wall 47/0, Hole 40/0, Block paving 38/38, Near grass 35/0,
-963-car-wash: 1 fps, 1.06 GB
-    draws 5173, triangles 5115838, blocks hidden 363 of 527
-    4158 pieces: City shops 630/31, palm 627/627, Street paint 335/0, I and I 330/330, I 313/313, City towers 143/11, Wild 119/0, Cedar Cottage 108/63, Street life 104/26, Pine 99/0, Workplace greathall 96/96, Townsperson 90/90, Exit gantry 79/79, Pinecrest 76/22, Overpass I 62/62, Signal 51/51,
-964-arena: 1 fps, 1.06 GB
-    draws 4037, triangles 3166343, blocks hidden 291 of 527
-    3235 pieces: Maple International 385/364, City towers 330/22, Street life 269/17, City shops 268/30, Townsperson 205/205, Street paint 118/0, Silver Bay International Circuit 108/18, Sidewinder Drift Park 104/60, Hill trees 97/0, Cedar Cottage 97/63, I 90/90, Signal 85/85, Tree 83/0, Pinecrest 83/28, Overpass I 83/83, Redline Dragway 83/66,
-969-arena-night: 1 fps, 1.06 GB
-    draws 4289, triangles 3570246, blocks hidden 299 of 527
-    3379 pieces: Silver Bay International Circuit 351/197, Formula cars 330/330, Hills homes 306/9, City towers 299/19, City shops 219/38, Tree 159/0, I and I 152/152, Street paint 139/0, Hill trees 137/0, Townsperson 126/126, Street life 122/20, Maple International 99/83, Home ground 74/0, Signal 59/59, Hole 57/0, Overpass I 56/56,
+940-first-street: 1 fps, 1.01 GB
+    draws 4042, triangles 4239191, blocks hidden 383 of 527
+    2924 pieces: City shops 554/44, Street paint 300/0, City towers 257/18, I and I 222/222, I 176/176, Street life 155/21, Exit gantry 104/104, Townsperson 96/96, Sniper nest city 89/89, Signal 85/85, Traffic 51/51, Tree 49/0, Wild 49/2, Bay row 48/3, Block paving 45/45, Overpass I 43/43,
+941-corner: 1 fps, 1.01 GB
+    draws 4408, triangles 4944886, blocks hidden 392 of 527
+    3592 pieces: City shops 785/61, City towers 362/27, Street paint 309/0, City block 249/204, I 246/246, Traffic 152/152, I and I 135/135, Street life 127/22, Signal 114/114, Exit gantry 112/112, Wild 90/0, Townsperson 79/79, The Strip 73/3, Sunset Pier 58/53, Hills homes 58/2, Bay row 51/3,
+939-main-street: 1 fps, 1.05 GB
+    draws 6705, triangles 6773272, blocks hidden 220 of 527
+    5088 pieces: City towers 757/38, City shops 378/124, Street paint 338/0, I and I 290/290, I 272/272, Home 229/201, Maple Lane south 178/5, Maple Lane north 119/3, Car lift hatch 89/89, Overpass I 87/87, Exit gantry 82/82, Downtown towers 78/6, Main Street things 67/8, Hill trees 66/0, River wall 64/0, Townsperson 62/62,
+943-lobby: 1 fps, 1.05 GB
+    draws 3215, triangles 3958033, blocks hidden 407 of 527
+    2366 pieces: City shops 552/46, Street paint 273/0, City towers 182/19, I and I 149/149, I 147/147, Wild 102/0, Exit gantry 98/98, Signal 79/79, Street life 76/22, palm 72/72, Townsperson 70/70, Traffic 69/69, Sunset Pier 58/53, Billboard 36/36, Warehouse 36/4, Block paving 33/33,
+945-avenue: 1 fps, 1.05 GB
+    draws 3600, triangles 4072794, blocks hidden 256 of 527
+    3057 pieces: City shops 691/73, Street paint 259/0, City block 255/209, City towers 241/18, I and I 162/162, The Strip 138/6, Traffic 133/133, Sniper nest city 116/116, Street life 106/27, I 95/95, Signal 84/84, Townsperson 76/76, Exit gantry 63/63, Maple Police 59/59, Sunset Pier 58/53, Cliffside far 56/56,
+946-row: 1 fps, 1.06 GB
+    draws 6188, triangles 5289371, blocks hidden 332 of 527
+    4992 pieces: Maple City Garage 633/54, City shops 473/22, City block 373/305, City towers 263/18, palm 258/258, Street paint 251/0, I and I 233/233, I 223/223, The Flats 216/8, Street life 133/16, Cedar Cottage 116/63, Sidewinder Drift Park 115/65, Traffic 109/109, Pine 99/0, Wild 96/0, Signal 96/96,
+949-skyline-day: 2 fps, 1.07 GB
+    draws 4501, triangles 4799427, blocks hidden 0 of 527
+    3673 pieces: City towers 800/45, Street paint 373/0, I 229/229, I and I 182/182, Townsperson 180/180, The Strip 174/7, Bay row 159/10, City block 85/81, Street life 74/3, Main Beach 70/1, Exit gantry 62/62, The Flats 60/7, Sunset Pier 58/53, Hills homes 58/3, Boardwalk shops 51/2, Traffic 49/49,
+952-golden-far: 1 fps, 1.07 GB
+    draws 4574, triangles 4712671, blocks hidden 188 of 527
+    3450 pieces: City towers 765/64, City shops 412/34, Street paint 294/0, I and I 234/234, City block 225/181, I 165/165, Street life 112/11, Traffic 100/100, Exit gantry 75/75, Townsperson 63/63, Signal 57/57, Bay row 51/3, The Strip 49/2, Wild 46/0, Overpass I 40/40, Tree 40/0,
+953-night-street: 1 fps, 1.07 GB
+    draws 3769, triangles 3813369, blocks hidden 383 of 527
+    2999 pieces: City shops 629/55, Street paint 300/0, City towers 266/19, I and I 222/222, I 181/181, Street life 163/23, Exit gantry 105/105, Sniper nest city 89/89, Signal 87/87, Traffic 78/78, Tree 49/0, Wild 49/2, Bay row 48/3, Block paving 45/45, Overpass I 44/44, Cliff Ridge 42/13,
+954-night-corner: 1 fps, 1.07 GB
+    draws 4456, triangles 4711804, blocks hidden 392 of 527
+    3662 pieces: City shops 804/80, City towers 375/27, Street paint 309/0, I 265/265, City block 249/204, Street life 139/24, I and I 135/135, The Strip 120/3, Signal 114/114, Exit gantry 112/112, Traffic 100/100, Wild 90/0, Sniper nest city 77/77, Hills homes 58/2, Sunset Pier 58/53, Bay row 51/3,
+958-city-hall: 1 fps, 1.07 GB
+    draws 4259, triangles 4016137, blocks hidden 399 of 527
+    3142 pieces: City shops 626/47, City towers 359/29, Maple International 277/274, Street paint 208/0, I and I 189/189, Street life 135/15, I 130/130, Overpass I 99/99, Tree 97/0, Townsperson 95/95, Signal 81/81, Hill trees 68/0, Hole 57/0, Traffic 52/52, Exit gantry 52/52, Redline Dragway 42/29,
+960-skyline-tower: 2 fps, 1.07 GB
+    draws 1113, triangles 1065613, blocks hidden 296 of 527
+    782 pieces: City towers 243/8, Pinecrest 72/14, Street life 61/18, City shops 48/14, Overpass I 42/42, Near grass 38/0, I 37/37, Signal 26/26, Northgate Tower 22/17, Skyway I 19/19, Skyway US 16/16, Kestrel Building 15/12, Aurora Financial Center 14/12, Maple International 14/13, Halden Tower 14/9, Billboard 13/13,
+965-halden: 1 fps, 1.07 GB
+    draws 3814, triangles 2942163, blocks hidden 343 of 527
+    3082 pieces: Maple International 973/950, City shops 244/24, City towers 211/17, Pinecrest 175/73, Street life 140/22, Redline Dragway 119/90, Street paint 104/0, I 96/96, Sidewinder Drift Park 93/53, Townsperson 68/68, Hill trees 66/0, Signal 63/63, Overpass I 59/59, Traffic 53/53, Skyway I 41/41, Near grass 40/0,
+966-vantage: 1 fps, 1.07 GB
+    draws 4112, triangles 3171691, blocks hidden 302 of 527
+    3298 pieces: Maple International 963/940, Traffic 199/199, City shops 198/39, City towers 184/12, Street life 170/24, Townsperson 110/110, Pinecrest 108/39, Street paint 108/0, Redline Dragway 105/80, Sidewinder Drift Park 97/57, I 96/96, Hill trees 92/0, Signal 75/75, Overpass I 75/75, Tree 60/2, Near grass 40/0,
+967-skyline-air: 2 fps, 1.07 GB
+    draws 3807, triangles 3579568, blocks hidden 0 of 527
+    3003 pieces: City towers 667/48, Hills homes 224/8, Maple International 222/220, Street paint 221/0, I and I 146/146, Townsperson 132/132, Tree 121/0, Street life 108/0, City shops 90/10, Bay row 85/5, Overpass I 83/83, Hill trees 83/0, Cliff Ridge 38/13, River wall 36/0, Hole 35/0, City block 34/34,
+968-plaza: 1 fps, 1.07 GB
+    draws 3826, triangles 4319551, blocks hidden 380 of 527
+    2850 pieces: City shops 432/33, City towers 312/24, Street paint 297/0, I 240/240, I and I 132/132, Street life 114/12, Maple International 101/101, Tree 81/0, Exit gantry 78/78, Overpass I 64/64, Hills homes 57/2, City block 57/21, Signal 56/56, Hill trees 51/0, Block paving 49/49, Cliff Ridge 45/11,
+961-club: 2 fps, 1.07 GB
+    draws 4978, triangles 5095568, blocks hidden 389 of 527
+    3551 pieces: Maple City Garage 633/54, palm 399/399, City block 382/319, City towers 266/26, Street paint 224/0, City shops 193/34, Street life 169/14, I and I 128/128, Townsperson 118/118, Wild 112/0, Exit gantry 91/91, The Strip 81/1, Signal 79/79, Sunset Pier 58/53, Hills homes 56/2, Near grass 37/0,
+962-service-row: 1 fps, 1.07 GB
+    draws 3229, triangles 3723760, blocks hidden 405 of 527
+    2395 pieces: City shops 382/32, Street paint 213/0, City towers 193/15, Street life 168/24, Tree 147/0, Maple International 125/118, Hill trees 120/0, I and I 110/110, Townsperson 90/90, I 74/74, Overpass I 67/67, Signal 53/53, River wall 47/0, Hole 40/0, Block paving 38/38, Traffic 35/35,
+963-car-wash: 1 fps, 1.07 GB
+    draws 4405, triangles 4460698, blocks hidden 363 of 527
+    3644 pieces: City shops 630/31, Street paint 335/0, I and I 330/330, I 313/313, City towers 143/11, Workplace greathall 123/123, Wild 119/0, Cedar Cottage 108/63, Street life 104/26, Traffic 103/103, Pine 99/0, Townsperson 98/98, Exit gantry 79/79, Pinecrest 76/22, Overpass I 62/62, Signal 51/51,
+964-arena: 1 fps, 1.07 GB
+    draws 4170, triangles 3307081, blocks hidden 291 of 527
+    3345 pieces: Maple International 373/364, City towers 330/22, Street life 269/17, City shops 268/30, Townsperson 212/212, Traffic 127/127, Street paint 118/0, Silver Bay International Circuit 108/18, Sidewinder Drift Park 104/60, Cedar Cottage 97/63, Hill trees 97/0, I 90/90, Signal 85/85, Overpass I 83/83, Pinecrest 83/28, Redline Dragway 83/66,
+969-arena-night: 1 fps, 1.07 GB
+    draws 4338, triangles 3619905, blocks hidden 299 of 527
+    3413 pieces: Silver Bay International Circuit 351/197, Formula cars 330/330, Hills homes 306/9, City towers 299/19, City shops 219/38, Tree 159/0, Townsperson 155/155, I and I 152/152, Street paint 139/0, Hill trees 137/0, Street life 122/20, Maple International 98/83, Home ground 74/0, Signal 59/59, Hole 57/0, Overpass I 56/56,
