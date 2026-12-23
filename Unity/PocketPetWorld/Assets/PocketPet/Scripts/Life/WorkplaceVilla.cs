@@ -138,20 +138,16 @@ namespace PocketPet
 
             // ----- Mochi's room -----
             var cushion = Group("Dog bed", V(12.5f, 0, 10.9f));
-            Shapes.Cylinder(cushion.transform, V(0, 0.12f, 0), V(1.5f, 0.12f, 1.1f), Shapes.Mat(Shapes.Hex("#B5523B"), 0.2f), "Bed rim");
-            Shapes.Cylinder(cushion.transform, V(0, 0.16f, 0), V(1.25f, 0.06f, 0.88f), Shapes.Mat(Shapes.Hex("#F2E3C9"), 0.1f), "Cushion");
+            Town.Fit.Look.Accent = "#B5523B"; Put(new[] { "petBed" }, V(12.5f, 0, 10.9f), 180, V(1.5f, 0.3f, 1.1f), false);
             Block(V(12.5f, 0, 10.9f), 0, V(1.5f, 0.3f, 1.1f));
             var tDogBed = MakeThing(cushion, "dogbed", "Mochi's bed", V(12.5f, 0, 9.7f), 0);
             tDogBed.Add(new Act { Name = "Cuddle with Mochi", Minutes = 30, Main = Need.Social, Gain = 80, Also = new[] { (Need.Fun, 20f) }, Anim = "pickup", Line = "Who's the best girl?", Blocked = s => Life.MochiAway ? "Mochi is at the Maple Lane house" : null, OnDone = l => l.PetMochiHere() });
             var basket = Group("Toy basket", V(13.5f, 0, 8.0f));
-            Shapes.Cylinder(basket.transform, V(0, 0.2f, 0), V(0.6f, 0.2f, 0.6f), Look.Wood("#C49A6C", 1), "Basket");
-            Shapes.Ball(basket.transform, V(-0.1f, 0.45f, 0.05f), 0.16f, Shapes.Mat(Shapes.Hex("#C8E04A"), 0.2f), "Ball");
-            Shapes.Pill(basket.transform, V(0.12f, 0.45f, -0.05f), V(0.1f, 0.18f, 0.1f), Shapes.Mat(Shapes.Hex("#E86A9A"), 0.3f), "Rope toy");
+            Put(new[] { "toyBasket" }, V(13.5f, 0, 8.0f), 180, V(0.6f, 0.5f, 0.6f), false);
             Block(V(13.5f, 0, 8.0f), 0, V(0.6f, 0.4f, 0.6f));
             var tToys = MakeThing(basket, "toys", "Toy basket", V(12.6f, 0, 8.0f), 90);
             tToys.Add(new Act { Name = "Play tug with Mochi", Minutes = 30, Main = Need.Fun, Gain = 50, Also = new[] { (Need.Social, 20f) }, Anim = "punch", Line = "Tug of war!", Blocked = s => Life.MochiAway ? "Mochi is at the Maple Lane house" : null, OnDone = l => l.PetMochiHere() });
-            foreach (var (dx, c) in new[] { (-0.25f, "#2E8C9A"), (0.25f, "#E59A3A") })
-                Shapes.Cylinder(root, P(11.6f + dx, 0.06f, 11.5f), V(0.32f, 0.06f, 0.32f), Shapes.Mat(Shapes.Hex(c), 0.4f), "Bowl");
+            Put(new[] { "bowls" }, V(11.6f, 0, 11.5f), 180, V(0.72f, 0.16f, 0.36f), false);
             Rug(V(12.5f, 0.012f, 8.8f), V(2.2f, 0.01f, 1.4f), "#E8A24A");
             Town.Sign(P(12.5f, 2.15f, 11.9f), 180, "Mochi's room", "#E8A24A", 2.0f, 0.38f, root);
 
@@ -165,10 +161,11 @@ namespace PocketPet
             tDesk.Add(new Act { Name = "Do a freelance gig", Minutes = 120, Pay = 60, PayBySkill = true, Trains = Skill.Business, Xp = 25, Also = new[] { (Need.Fun, -4f) }, Pose = Pose.Sit, Line = "Client wants it by tonight." });
             tDesk.Add(new Act { Name = "Chat online", Minutes = 30, Main = Need.Social, Gain = 40, Trains = Skill.Charisma, Xp = 12, Pose = Pose.Sit, Line = "lol" });
             tDesk.Add(new Act { Name = "Play computer games", Minutes = 60, Main = Need.Fun, Gain = 32, Pose = Pose.Sit });
-            Rug(V(15.6f, 0.012f, 8.4f), V(1.0f, 0.01f, 1.9f), "#4F7CC7");
             var bag = Group("Punching bag", V(17.3f, 0, 8.3f));
-            Shapes.Box(bag.transform, V(0, 2.5f, 0), V(0.06f, 0.5f, 0.06f), Shapes.Mat(Shapes.Hex("#2F333B"), 0.5f), "Chain");
-            Shapes.Cylinder(bag.transform, V(0, 1.5f, 0), V(0.45f, 0.6f, 0.45f), Shapes.Mat(Shapes.Hex("#B83A2E"), 0.35f), "Bag");
+            Put(new[] { "punchBag" }, V(17.3f, 0, 8.3f), 180, V(0.42f, 3.5f, 0.42f), false);
+            Put(new[] { "yogaMat" }, V(15.6f, 0, 8.4f), 0, V(0.8f, 0, 1.8f), false);
+            Put(new[] { "dumbbells" }, V(15.4f, 0, 7.35f), 0, V(1.1f, 0.8f, 0.45f), false);
+            Put(new[] { "mirrorWall" }, V(17.98f, 0.4f, 9.4f), 270, V(1.6f, 1.9f, 0.03f), false);
             Block(V(17.3f, 0, 8.3f), 0, V(0.5f, 1, 0.5f));
             var tGym = MakeThing(bag, "gym", "Home gym", V(15.6f, 0, 8.4f), 90);
             tGym.Add(new Act { Name = "Work out", Minutes = 45, Main = Need.Fun, Gain = 8, Also = new[] { (Need.Energy, -8f), (Need.Hygiene, -12f) }, Trains = Skill.Fitness, Xp = 70, Anim = "punch", Line = "Feel the burn!" });

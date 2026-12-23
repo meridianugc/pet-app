@@ -73,6 +73,7 @@ namespace PocketPet
             var gaps = new List<Town.Gap> { new Town.Gap { Side = 2, At = 2.2f, W = 1.0f, Y1 = 2.15f } };
             if (staff) gaps.Add(new Town.Gap { Side = 2, At = 6.6f, W = 0.92f, Y1 = 2.1f });
             if (Id == "pharmacy") gaps.Add(new Town.Gap { Side = 3, At = 9.4f, W = 1.0f, Y1 = 2.15f });
+            if (NextBizRoom == "arena" && Id == "biz") foreach (var a in new[] { 7.8f, 11.4f }) gaps.Add(new Town.Gap { Side = 0, At = a, W = 3.3f, Y0 = 0.75f, Y1 = 2.75f, Window = true });   // over the court
             void Row(int side, float[] at, float w, float y0, float y1) { if (at != null) foreach (var a in at) gaps.Add(new Town.Gap { Side = side, At = a, W = w, Y0 = y0, Y1 = y1, Window = true }); }
             if (look.View != null && look.Shop)
             {
@@ -87,7 +88,7 @@ namespace PocketPet
             }
             Skin = Town.Fit.Room(root, O, W, D, look, gaps, windows, Mathf.Abs((Id + BizId).Length * 7));
             eyeLevel.RemoveAll(w => w == null); eyeLevel.Add(this);
-            if (name != null) Town.Sign(P(W / 2, 2.6f, D - 0.03f), 180, name, signColor, 3.6f, 0.6f, root);
+            if (name != null) Town.Sign(P(W / 2, Skin.H - 0.4f, D - 0.03f), 180, name, signColor, 3.4f, 0.5f, root);
 
             var door = Group("Exit door", V(0, 0, 2.2f));
             Town.Fit.Door(door.transform, Vector3.zero, 270, look.Shop ? look.Frame : "#6B4A33", look.Shop, look.Shop ? "EXIT" : null, "#1F9D5C");

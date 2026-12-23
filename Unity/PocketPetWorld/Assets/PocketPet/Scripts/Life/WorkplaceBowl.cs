@@ -119,9 +119,7 @@ namespace PocketPet
             // Ball returns between lane pairs and racks of house balls.
             foreach (var x in new[] { 9.7f, 16.3f })
             {
-                Shapes.Box(root, P(x, 0.35f, 4.6f), V(0.7f, 0.7f, 1.8f), teal, "Ball return");
-                Shapes.Box(root, P(x, 0.72f, 4.6f), V(0.5f, 0.06f, 1.6f), chrome, "Return rails");
-                for (int b = 0; b < 3; b++) Shapes.Ball(root, P(x, 0.86f, 4.0f + b * 0.5f), 0.22f, Shapes.Mat(Shapes.Hex(new[] { "#7C5CFF", "#FF6F61", "#3FD0C9" }[b]), 0.95f), "Ball");
+                Put(new[] { "ballReturn" }, V(x, 0, 4.6f), 180, V(0.9f, 0.75f, 1.9f), false);
                 BlockRect(x - 0.4f, 3.6f, x + 0.4f, 5.6f);
             }
             // Curved settees behind each pair.
@@ -129,21 +127,17 @@ namespace PocketPet
             {
                 for (int s = -2; s <= 2; s++)
                 {
-                    var seg = Shapes.Box(root, P(x + s * 0.62f, 0.24f, 1.6f + Mathf.Abs(s) * 0.18f), V(0.62f, 0.48f, 0.7f), coral, "Settee");
-                    seg.transform.rotation = Quaternion.Euler(0, s * 10, 0);
-                    var back = Shapes.Box(root, P(x + s * 0.62f, 0.6f, 1.25f + Mathf.Abs(s) * 0.18f), V(0.62f, 0.7f, 0.16f), teal, "Settee back");
-                    back.transform.rotation = Quaternion.Euler(0, s * 10, 0);
+                    var at = V(x + s * 0.62f, 0, 1.5f + Mathf.Abs(s) * 0.18f);
+                    Tint(Put(new[] { "loungeSofaCorner", "loungeSofa" }, at, s * 10, V(0.66f, 0.85f, 0.85f), false), s % 2 == 0 ? Shapes.Hex("#D9604F") : Shapes.Hex("#1F7A7A"));
                 }
-                Shapes.Cylinder(root, P(x, 0.25f, 2.6f), V(0.7f, 0.25f, 0.7f), chrome, "Table");
+                Put(new[] { "tableRound" }, V(x, 0, 2.6f), 0, V(0.8f, 0.55f, 0.8f), false);
                 BlockRect(x - 1.6f, 1.0f, x + 1.6f, 2.2f);
             }
 
             // ----- Shoe counter and snack bar (left) -----
-            Shapes.Box(root, P(3.2f, 0.55f, 8.5f), V(4.0f, 1.1f, 0.7f), teal, "Shoe counter");
-            Shapes.Box(root, P(3.2f, 1.12f, 8.5f), V(4.2f, 0.06f, 0.85f), chrome, "Counter top");
-            for (int r = 0; r < 4; r++) for (int c = 0; c < 8; c++)
-                    Shapes.Box(root, P(1.4f + c * 0.48f, 0.4f + r * 0.5f, 10.5f), V(0.36f, 0.14f, 0.3f), Shapes.Mat(Shapes.Hex((r + c) % 3 == 0 ? "#D9473B" : (r + c) % 3 == 1 ? "#2B2B33" : "#E8E2D0"), 0.4f), "Bowling shoes");
-            Shapes.Box(root, P(3.2f, 1.1f, 10.75f), V(4.2f, 2.2f, 0.1f), dark, "Shoe shelf back");
+            for (int i = 0; i < 4; i++) Put(new[] { "kitchenBar" }, V(1.7f + i, 0, 8.5f), 0, V(1.0f, 1.12f, 0.75f), false);
+            Put(new[] { "shoeWall" }, V(3.2f, 0, 10.6f), 180, V(4.2f, 2.2f, 0.36f), false);
+            Put(new[] { "computerScreen" }, V(2.2f, 1.12f, 8.5f), 0, V(0.42f, 0.38f, 0.18f), false);
             BlockRect(1.0f, 8.0f, 5.4f, 11.0f);
             Town.Sign(P(3.2f, 2.6f, 10.6f), 180, "SHOES", "#FF6F61", 1.6f, 0.4f, root);
             var shoeDesk = Group("Shoe desk", V(3.2f, 0, 8.5f));
@@ -151,10 +145,12 @@ namespace PocketPet
             ShoeDesk = MakeThing(shoeDesk, "shoes", "Shoe counter", V(3.2f, 0, 7.4f), 0);
             Person("deskclerk", "Dot", "Casual2_Female", 2, 4, 2, 1, V(3.2f, 0, 9.3f), 180, false);
             // Snack bar with a pizza oven glow.
-            Shapes.Box(root, P(3.2f, 0.55f, 15.2f), V(4.6f, 1.1f, 0.7f), coral, "Snack bar");
-            Shapes.Box(root, P(3.2f, 1.12f, 15.2f), V(4.8f, 0.06f, 0.85f), chrome, "Bar top");
-            Shapes.Box(root, P(3.2f, 1.6f, 17.6f), V(1.6f, 1.2f, 0.9f), Shapes.Mat(Shapes.Hex("#7A3B2A"), 0.2f), "Pizza oven");
-            Shapes.Box(root, P(3.2f, 1.45f, 17.13f), V(0.8f, 0.4f, 0.04f), Shapes.Glow(Shapes.Hex("#FF8A3C")), "Oven fire");
+            for (int i = 0; i < 5; i++) Put(new[] { "kitchenBar" }, V(1.2f + i, 0, 15.2f), 0, V(1.0f, 1.12f, 0.75f), false);
+            Put(new[] { "brickOven" }, V(3.2f, 0, 17.6f), 180, V(2.0f, 2.3f, 1.1f), false);
+            Put(new[] { "fryer" }, V(5.0f, 0, 17.8f), 180, V(0.8f, 1.05f, 0.7f), false);
+            Put(new[] { "kitchenFridge" }, V(1.3f, 0, 17.8f), 180, V(0.8f, 1.9f, 0.7f), false);
+            for (int i = 0; i < 3; i++) Put(new[] { "pizza-box" }, V(4.9f, 1.12f + i * 0.05f, 15.2f), i * 5, V(0.42f, 0.05f, 0.42f), false);
+            Put(new[] { "tapRow" }, V(2.0f, 1.12f, 15.35f), 0, V(0.9f, 0.5f, 0.3f), false);
             Town.Sign(P(3.2f, 2.7f, 18.0f), 180, "PIN PIZZA", "#1F8A8A", 2.2f, 0.45f, root);
             for (int i = 0; i < 3; i++) Put(new[] { "stoolBar", "stoolBarSquare" }, V(1.8f + i * 1.4f, 0, 14.4f), 0, V(0.45f, 0.75f, 0.45f));
             BlockRect(0.8f, 14.8f, 5.6f, 18.4f);
@@ -164,8 +160,7 @@ namespace PocketPet
             Person("cook", "Benny", "Casual_Male", 1, 2, 3, 0, V(3.2f, 0, 16.2f), 180, false);
             for (int i = 0; i < 2; i++)
             {
-                Shapes.Cylinder(root, P(2.0f + i * 2.4f, 0.37f, 12.0f), V(0.7f, 0.37f, 0.7f), chrome, "Cafe table");
-                Shapes.Cylinder(root, P(2.0f + i * 2.4f, 0.75f, 12.0f), V(0.9f, 0.02f, 0.9f), Shapes.Mat(Shapes.Hex("#FFD23F"), 0.4f), "Table top");
+                Put(new[] { "tableRound" }, V(2.0f + i * 2.4f, 0, 12.0f), 0, V(0.9f, 0.76f, 0.9f), false);
                 BlockRect(1.5f + i * 2.4f, 11.5f, 2.5f + i * 2.4f, 12.5f);
             }
 
@@ -175,18 +170,12 @@ namespace PocketPet
             {
                 float z = 8.0f + i * 1.6f;
                 var cab = Holder("Arcade " + i);
-                Shapes.Box(cab.transform, P(24.9f, 0.9f, z), V(0.9f, 1.8f, 0.9f), Shapes.Mat(Shapes.Hex(cabColors[i]), 0.4f), "Cabinet");
-                var scr = Shapes.Box(cab.transform, P(24.44f, 1.3f, z), V(0.04f, 0.5f, 0.6f), Shapes.Glow(Shapes.Hex(i % 2 == 0 ? "#9AF0FF" : "#FFB0E0")), "Screen");
-                Shapes.Box(cab.transform, P(24.4f, 0.95f, z), V(0.2f, 0.08f, 0.7f), dark, "Controls");
-                Shapes.Box(cab.transform, P(24.9f, 1.88f, z), V(0.92f, 0.2f, 0.92f), Shapes.Glow(Shapes.Hex(cabColors[(i + 2) % 5])), "Marquee");
+                Town.Fit.Make(cab.transform, "arcade", P(24.95f, 0, z), 90, V(0.8f, 1.95f, 0.95f), i);
                 if (i == 2) Arcade = MakeThing(cab, "arcade", "Arcade games", V(23.8f, 0, z), 90);
             }
             BlockRect(24.4f, 7.4f, 26f, 15.4f);
             var claw = Holder("Claw machine");
-            Shapes.Box(claw.transform, P(22.6f, 0.45f, 17.6f), V(1.2f, 0.9f, 1.2f), coral, "Claw base");
-            Shapes.Box(claw.transform, P(22.6f, 1.45f, 17.6f), V(1.15f, 1.1f, 1.15f), Shapes.Mat(Shapes.Hex("#DDF2FF"), 0.95f), "Claw glass");
-            for (int i = 0; i < 9; i++) Shapes.Ball(claw.transform, P(22.25f + (i % 3) * 0.35f, 1.05f, 17.25f + (i / 3) * 0.35f), 0.3f, Shapes.Mat(Shapes.Hex(cabColors[i % 5]), 0.1f), "Plush");
-            Shapes.Box(claw.transform, P(22.6f, 2.1f, 17.6f), V(1.2f, 0.2f, 1.2f), Shapes.Glow(Shapes.Hex("#FFD23F")), "Claw top");
+            Town.Fit.Make(claw.transform, "clawGame", P(22.6f, 0, 17.6f), 0, V(1.2f, 2.2f, 1.2f), 3);
             BlockRect(21.9f, 16.9f, 23.3f, 18.3f);
             Claw = MakeThing(claw, "claw", "Claw machine", V(22.6f, 0, 16.4f), 0);
 
