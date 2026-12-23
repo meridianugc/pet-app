@@ -6,8 +6,8 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Watches how fast the game runs and how much memory it uses on the phone. Writes a line
-    /// every 15 seconds to perf.txt, turns the prettiest things down a notch if the phone can't keep
-    /// up, and remembers what was going on if the phone closed the game. Tap the clock three times
+    /// every 15 seconds to perf.txt, with what held up every long frame, turns the prettiest things down
+    /// a notch if the phone can't keep up (and back up once it can), and remembers what was going on if the phone closed the game. Tap the clock three times
     /// to see the numbers live.
     public class PerfLog : MonoBehaviour
     {
@@ -29,12 +29,17 @@ namespace PocketPet
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern long PocketPetMemoryUsed();
         [DllImport("__Internal")] static extern long PocketPetMemoryLeft();
+        [DllImport("__Internal")] static extern int PocketPetHeat();
 #else
+        static int PocketPetHeat() => 0;
         static long PocketPetMemoryUsed() => UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
         static long PocketPetMemoryLeft() => 0;
 #endif
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;
+        /// 0 cool, 1 warm, 2 hot (the phone slows itself down), 3 critical.
+        public static int Heat => PocketPetHeat();
+        static readonly string[] HeatWords = { "cool", "warm", "hot", "critical" };
         public static float LeftGb => PocketPetMemoryLeft() / 1073741824f;
 
         public static PerfLog Build(Transform parent)
@@ -63,7 +68,7 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left, look {Tier}, {(Where != null ? Where() : "")}";
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left, {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
 
         void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
 
@@ -73,6 +78,7 @@ namespace PocketPet
             since += dt;
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
+            Held(dt);
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
             if ((clock += dt) < 15) return;
             clock = 0;
@@ -81,14 +87,58 @@ namespace PocketPet
             worst = 0;
         }
 
-        /// Ten slow seconds in a row drop the look one notch for the rest of the session.
+        // ---------- What held up a frame ----------
+
+        static string part = "", longestPart = "";
+        static long partFrom, longest;
+        static readonly System.Text.StringBuilder built = new System.Text.StringBuilder();
+        int collections = -1; float nextHeld;
+
+        /// Which part of the game runs from here on. Costs next to nothing, so every tick calls it.
+        public static void At(string name)
+        {
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (now - partFrom > longest) { longest = now - partFrom; longestPart = part; }
+            part = name; partFrom = now;
+        }
+
+        /// Something big was just built or taken down: worth naming if this frame turns out long.
+        public static void Did(string what) { if (built.Length < 160) built.Append(built.Length > 0 ? ", " : "").Append(what); }
+
+        /// A frame over a tenth of a second: writes down the likely cause.
+        void Held(float dt)
+        {
+            At("");
+            int gc = GC.CollectionCount(0);
+            if (dt > 0.1f && since > 8 && Time.unscaledTime > nextHeld)
+            {
+                nextHeld = Time.unscaledTime + 2;
+                double ms = longest * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                Write($"{DateTime.Now:HH:mm:ss} HELD {dt * 1000:0} ms, most of it in {(longestPart == "" ? "drawing or loading" : longestPart)} ({ms:0} ms)"
+                    + (built.Length > 0 ? ", just did: " + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
+            }
+            collections = gc; built.Clear(); longest = 0; longestPart = "";
+        }
+
+        float good, patience = 60, turnedUp = -1000;
+
+        /// Ten slow seconds in a row drop the look one notch. A good minute brings it back; if that
+        /// turns out too much for the phone, it waits twice as long before trying again.
         void Judge()
         {
             slow = Fps < 46 ? slow + 1 : Mathf.Max(0, slow - 2);
-            if (slow < 10 || Tier >= 2) return;
-            slow = 0;
-            Tier++;
-            Write("too slow, look turned down to " + Tier);
+            good = Fps > 56 && Heat < 2 ? good + 1 : 0;
+            if (slow >= 10 && Tier < 2)
+            {
+                if (Time.unscaledTime - turnedUp < 90) patience = Mathf.Min(patience * 2, 960);
+                slow = 0; good = 0; Tier++;
+                Write("too slow, look turned down to " + Tier);
+            }
+            else if (good >= patience && Tier > 0)
+            {
+                good = 0; Tier--; turnedUp = Time.unscaledTime;
+                Write("running well, look back up to " + Tier);
+            }
         }
 
         /// Leaving the game the normal way isn't a crash.
@@ -101,7 +151,7 @@ namespace PocketPet
             if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(18, Screen.height / 34), normal = { textColor = Color.white } };
             var r = new Rect(Screen.width * 0.36f, 12, Screen.width * 0.3f, Screen.height * 0.12f);
             GUI.Box(r, GUIContent.none);
-            GUI.Label(new Rect(r.x + 14, r.y + 6, r.width - 20, r.height), $"{Fps:0} fps   {UsedGb:0.0} GB   {LeftGb:0.0} left   look {Tier}", style);
+            GUI.Label(new Rect(r.x + 14, r.y + 6, r.width - 20, r.height), $"{Fps:0} fps   {UsedGb:0.0} GB   {LeftGb:0.0} left   {HeatWords[Mathf.Clamp(Heat, 0, 3)]}   look {Tier}", style);
         }
     }
 }

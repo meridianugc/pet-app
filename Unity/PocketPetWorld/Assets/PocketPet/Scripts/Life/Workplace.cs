@@ -33,6 +33,7 @@ namespace PocketPet
 
         public static Workplace Build(Transform parent, string id, Vector3 origin)
         {
+            PerfLog.Did("built " + (id == "biz" ? NextBizId : id));
             var go = new GameObject("Workplace " + id);
             go.transform.SetParent(parent, false);
             var w = go.AddComponent<Workplace>();
