@@ -43,7 +43,8 @@ namespace PocketPet
             foreach (var (a, c) in new[] { (-118f, TunnelZ - 9), (TunnelZ + 9, 296f) })
             {
                 var area = Rect.MinMaxRect(RiverE + 0.8f, a, RiverE + 11, c); var g = new Kit(); g.Ground(Sf("slabs", "#C6BEAE"), Rect.MinMaxRect(RiverE + 0.6f, a, RiverE + 5.4f, c), 0.03f); g.Build(root, "Riverwalk", false, true); var f = OpenBay(area); int n = 0;
-                for (float z = a + 5; z < c - 3; z += 13, n++) { var at = V(RiverE + 8.2f, 0, z); Plant(at, 3.6f, 7 + n % 2, n); Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f)); }
+                for (float z = a + 5; z < c - 3; z += 13, n++) { if (z < -99) continue;   // I-10 passes over here
+                    var at = V(RiverE + 8.2f, 0, z); Plant(at, 3.6f, 7 + n % 2, n); Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f)); }
                 for (float z0 = a; z0 < c; z0 += 40)
                 {
                     float from = z0, to = Mathf.Min(z0 + 40, c); f.Details.Add(k =>
