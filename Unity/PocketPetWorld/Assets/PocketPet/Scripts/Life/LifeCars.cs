@@ -38,10 +38,11 @@ namespace PocketPet
             var b = superOut ? SuperSpec : Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
             int st = Save.carStage;
             var (top, accel, grip, brake, loud) = PerfGains();
+            var pm = PerfMults();   // realistic horsepower: boost is the big gain, bolt-ons a few percent
             float baseAccel = b.Accel, baseTop = b.TopSpeed;
             SwapNumbers(ref baseAccel, ref baseTop);
             return new Car.Model { Width = b.Width, Engine = SwapEngine(b), Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build, Drag = b.Drag, Drift = b.Drift,
-                Grip = b.Grip + st * 0.06f + grip, TopSpeed = baseTop * (1 + st * 0.08f + top), Accel = baseAccel * (1 + st * 0.12f + accel), BrakePower = b.BrakePower + brake, Loud = b.Loud + loud };
+                Grip = b.Grip + st * 0.06f + grip, TopSpeed = baseTop * pm.top, Accel = baseAccel * pm.accel, Chassis = pm.chassis, BrakePower = b.BrakePower + brake, Loud = b.Loud + loud };
         }
 
         /// Which column of the car kit's color atlas each body uses (row 2 is the paint, row 3 its shade).

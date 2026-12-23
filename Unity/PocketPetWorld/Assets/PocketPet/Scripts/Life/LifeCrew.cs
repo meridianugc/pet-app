@@ -340,14 +340,15 @@ namespace PocketPet
             DealerNight(minutes);
             if (Save.runners <= 0 || minutes <= 0) return;
             int packs = Mathf.Clamp(Save.runnerPacks, 1, 300);
-            runAcc += minutes * RunPace(m) * Save.runners * packs / 1440f;   // spread over the whole day
+            // Every product has its own buyers: each one you hold moves at the full pace at the same time.
+            int lanes = Mathf.Max(1, StreetLanes().Count);
+            runAcc += minutes * RunPace(m) * Save.runners * packs * lanes / 1440f;   // spread over the whole day
             float perBagRisk = RunnerRisk(packs) / packs;
             while (runAcc >= 1 && Save.runners > 0)
             {
                 runAcc -= 1;
-                if (Save.runBags >= Save.runners * packs + Save.runLost * packs) break;
-                int g = -1;
-                for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { g = k; break; }
+                if (Save.runBags >= (Save.runners * packs + Save.runLost * packs) * lanes) break;
+                int g = NextLane(ref runLane);
                 if (g < 0)
                 {
                     if (!runEmptyTold) { runEmptyTold = true; Notify("runempty" + Save.day, "Crew", "We're out of product. Hit up Vic so we can keep moving bags.", "Stash", OpenStash, 5); }
@@ -384,12 +385,31 @@ namespace PocketPet
 
         string RunnerTonight => !Save.dealOn || Save.runners == 0 && Save.runBags == 0 && Save.dealerNames.Count == 0 ? "" : "Runners today: " + Save.runBags + " bags, +$" + Save.runCash.ToString("N0") + (Save.dealerNames.Count > 0 || Save.dlrBags > 0 ? "  ·  dealers: " + Save.dlrBags + " bags, +$" + Save.dlrCash.ToString("N0") : "");
 
+        int runLane, dlrLane;
+
+        /// Street products you're holding (not bulk-only, unlocked): each has its own buyers.
+        List<int> StreetLanes()
+        {
+            var l = new List<int>();
+            for (int k = 0; k < Goods.Length; k++) if (Save.dealStock[k] > 0 && !BulkOnly(k) && !GoodLocked(k)) l.Add(k);
+            return l;
+        }
+
+        /// The next product in the rotation, so every product sells side by side.
+        int NextLane(ref int lane)
+        {
+            var l = StreetLanes();
+            if (l.Count == 0) return -1;
+            lane = (lane + 1) % 1000;
+            return l[lane % l.Count];
+        }
+
         int RunnerTake(int packs)
         {
             // Rough nightly take per runner, from what's in your stash right now.
-            int best = 0;
-            for (int k = Goods.Length - 1; k >= 0; k--) if (Save.dealStock[k] > 0 && !BulkOnly(k)) { best = Goods[k].sell; break; }
-            return Mathf.RoundToInt(best * 0.75f * packs);
+            int sum = 0;
+            foreach (var k in StreetLanes()) sum += Goods[k].sell;
+            return Mathf.RoundToInt(sum * 0.75f * packs);
         }
 
         void OpenRunnerPacks()
