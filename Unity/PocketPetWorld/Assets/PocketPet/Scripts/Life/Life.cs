@@ -583,7 +583,7 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (InCar || towerRide || Sniping || InBootCamp || fieldFlying || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
+            if (gunOut || firing || InCar || towerRide || Sniping || InBootCamp || fieldFlying || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
             if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
