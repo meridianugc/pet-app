@@ -93,6 +93,7 @@ namespace PocketPet
                 b.Held = true;
                 Cam(You.transform.position + off, You.transform.position + Vector3.up * 0.85f, 42);
                 yield return snap(name, 0.6f);
+                log.AppendLine(name + ": hands off their mark by " + b.Off.x.ToString("0.000") + " and " + b.Off.y.ToString("0.000") + " m");
                 b.Held = false;
             }
             b.Dismount(); b.GoHome();

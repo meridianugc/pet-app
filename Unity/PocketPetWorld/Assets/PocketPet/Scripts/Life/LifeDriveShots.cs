@@ -37,7 +37,7 @@ namespace PocketPet
 
             IEnumerator Run(string name, Vector3 at, float yaw, float speed, float gas, float steer, float seconds, float blockSpeed = -1)
             {
-                foreach (var pace in name.Contains(" #") ? new[] { 30 } : new[] { 60, 30, 0 })     // 0: uneven frames
+                foreach (var pace in name.StartsWith("I-5 deck") || name.StartsWith("steady") ? new[] { 60, 30, 0 } : new[] { 30 })     // 0: uneven frames
                 {
                     if (at.y == 0) at.y = PocketPet.Town.GroundY(at.x, at.z, 99);
                     MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); MyCar.Stop();
@@ -66,6 +66,7 @@ namespace PocketPet
             }
 
             var strip = new Vector3(x, 0, z0);
+            int mask = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0;      // the runs are only measured, not drawn
             yield return Run("straight flat out", strip, 0, 0, 1, 0, 5);
             yield return Run("steady 45 m/s", strip, 0, 45, 1, 0, 3);
             Car.Solids.Add(wall);
@@ -85,14 +86,43 @@ namespace PocketPet
             yield return Run("Loop 1 hill", new Vector3(-170, 0, Town.LoopS - 4), 90, 25, 1, 0, 6);
             yield return Run("I-5 climb", new Vector3(Town.RingE + 7, 0, Town.LoopN + 12), 0, 15, 1, 0, 7);
 
+            // Weight: how tight each car turns at full stick, how it brakes, leans and climbs.
+            // The strip's own walls are taken away for this, so only the tires hold the car.
+            var near = Car.Solids.FindAll(r => new Vector2(r.center.x - x, 0).magnitude < 120 && r.yMax > z0 - 60 && r.yMin < z0 + 160);
+            Car.Solids.RemoveAll(r => near.Contains(r));
+            foreach (int k in new[] { 0, 4, 13, 15, 33 })
+            {
+                MyCar.Spec = Car.Lineup[k]; MyCar.Fuel = 100;
+                foreach (var v in new[] { 9f, 20f, 30f })
+                {
+                    MyCar.transform.SetPositionAndRotation(strip, Quaternion.identity); MyCar.Stop(); MyCar.Launch(v);
+                    Dash.ShotGas = 0.4f; Dash.ShotSteer = -1; bumps = 0;
+                    float yaw0 = 0, dist = 0, roll = 0, t = 0; bool started = false; var was0 = strip; float vEnd = v, turned = 0, last = 0;
+                    Time.captureDeltaTime = 1 / 60f;
+                    while (t < 1.6f)
+                    {
+                        yield return null; t += Time.deltaTime;
+                        float y = MyCar.transform.eulerAngles.y;
+                        if (t > 0.5f && !started) { started = true; yaw0 = y; was0 = MyCar.transform.position; last = y; }
+                        else if (started) { turned += Mathf.Abs(Mathf.DeltaAngle(last, y)); last = y; dist += (MyCar.transform.position - was0).magnitude; was0 = MyCar.transform.position; }
+                        roll = Mathf.Max(roll, Mathf.Abs(MyCar.Sway.y)); vEnd = MyCar.Speed;
+                    }
+                    Time.captureDeltaTime = 0;
+                    Note("corner " + MyCar.Spec.Name + " at " + v + " m/s: radius " + (dist / Mathf.Max(turned * Mathf.Deg2Rad, 0.01f)).ToString("0") + " m, " + (dist / 1.1f * turned * Mathf.Deg2Rad / 1.1f / 9.81f).ToString("0.00") + " g, leaves at " + vEnd.ToString("0.0") + ", leans " + roll.ToString("0.0") + (bumps > 0 ? "  HIT SOMETHING" : ""));
+                }
+            }
+            Car.Solids.AddRange(near);
+            MyCar.Spec = Car.Lineup[13];
+            yield return Run("coasting up a Loop 1 hill", new Vector3(-170, 0, Town.LoopS - 4), 90, 25, 0, 0, 5);
             // Curved rails: straight on where I-10 bends over the river, both sides.
-            foreach (var w in new[] { Town.I10E2, Town.I10W2, Town.I10X18E, Town.I10X15 })
-                foreach (var at in new[] { 0.3f, 0.5f, 0.7f })
+            foreach (var w in new[] { Town.I10E2, Town.I10X18E, Town.I10X15 })
+                foreach (var at in new[] { 0.35f, 0.6f })
                     foreach (var turn in new[] { -0.3f, 0.3f })
                     {
                         var p = w.At(w.Len * at); var d = w.Dir(w.Len * at);
                         yield return Run(w.Name + " #" + w.Id + " at " + at + " steering " + turn, p + Vector3.up * 0.05f, Quaternion.LookRotation(d).eulerAngles.y, 25, 1, turn, 3);
                     }
+            Rig.Cam.cullingMask = mask;
             // Pictures.
             MyCar.transform.SetPositionAndRotation(new Vector3(420, PocketPet.Town.GroundY(420, Town.RingS - 7, 99), Town.RingS - 7), Quaternion.Euler(0, 90, 0)); MyCar.Stop(); MyCar.Launch(30); Rig.Snap();
             Dash.ShotGas = 1; Dash.ShotSteer = 0;
@@ -116,8 +146,6 @@ namespace PocketPet
             Dash.ShotGas = -1; MyCar.Stop(); MyCar.Bumped -= onBump;
             MyCar.Spec = was;
             Destroy(block.gameObject);
-            // Every ramp and both decks of I-10, curved rails and all.
-            yield return I10Shots(snap, folder);
         }
     }
 }
