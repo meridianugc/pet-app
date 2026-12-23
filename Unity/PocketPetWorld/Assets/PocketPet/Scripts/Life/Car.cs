@@ -15,6 +15,7 @@ namespace PocketPet
             public float TopSpeed = 22, Accel = 6.5f, Grip = 1f;
             public float Drag = 1f;               // what it's built for: how hard it pulls in a straight line at the strip...
             public float Drift = 1f;              // ...and how well it holds a slide (deeper angle, less speed scrubbed)
+            public float Chassis = 1f;            // how much quicker gearing, tires and weight make it (not horsepower)
             public float BrakePower = 1f, Loud = 1f;   // performance parts: big brakes, a free-flowing exhaust
             public string Paint;
             public float Width;                   // total width in meters (0 = the usual 2.1)
