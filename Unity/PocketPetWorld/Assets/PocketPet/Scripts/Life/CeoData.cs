@@ -418,6 +418,13 @@ namespace PocketPet
                 Pitch = "A Main Street boutique with rails of clothes, a shoe wall, fitting rooms and a tailor. Pick the season's line and dress the window.",
                 Shift = "Style a customer", ShiftMove = "Point", MaxLocations = 2, LocationCost = 60000,
                 Ups = new[] { ("Own label", 35000, "Cost of goods -20%"), ("Personal shopping", 20000, "+15% customers"), ("Glimmer collab", 15000, "+0.4 stars and new followers") } },
+            // ---------- The casino ----------
+            new BizDef { Id = "casino", Name = "Golden Ace Casino", Kind = "Casino and resort", Room = "casino", Tier = 2, Price = 3500000, Base = 900, Clean = 60000, Upkeep = 4200, PerStaff = 45, StartStaff = 12,
+                Items = new[] { ("Slots", 40, 8f), ("Table games", 180, 30f), ("Hotel rooms", 240, 60f), ("Steakhouse and bar", 85, 30f) },
+                Roles = new[] { "Dealer", "Cocktail server", "Security", "Pit boss" }, Rival = "The Emerald Palace", Boss = "Vivian Sterling",
+                Pitch = "The Golden Ace by Hawks Arena: slots, blackjack, roulette, a high-limit room and a hotel tower with a giant ace on the roof. The house always wins, and it washes more cash than anything in the state.",
+                Shift = "Walk the floor", ShiftMove = "Clipboard",
+                Ups = new[] { ("Headliner shows", 250000, "+20% customers on weekends"), ("Whale suites", 400000, "+0.5 stars"), ("Sportsbook", 300000, "+15% customers") } },
             // ---------- Cars and rooms ----------
             new BizDef { Id = "autobody", Name = "Ironside Auto & Body", Kind = "Auto repair and body shop", Room = "autobody", Tier = 2, Price = 210000, Base = 70, Clean = 7000, Upkeep = 420, PerStaff = 30, StartStaff = 3,
                 Items = new[] { ("Oil changes", 69, 25f), ("Repairs", 420, 160f), ("Body and paint", 1200, 420f) },

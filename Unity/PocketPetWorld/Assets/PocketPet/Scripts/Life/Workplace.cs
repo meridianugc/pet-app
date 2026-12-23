@@ -41,6 +41,7 @@ namespace PocketPet
             if (id == "club") { w.W = ClubW; w.D = ClubD; }
             if (id == "lounge") { w.W = LoungeW; w.D = LoungeD; }
             if (id == "bowl") { w.W = BowlW; w.D = BowlD; }
+            if (id == "biz" && NextBizRoom == "casino") { w.W = CasinoW; w.D = CasinoD; }
             if (id == "gunroom") { w.W = HideTunnel + HideW; w.D = HideD; }
             if (id == "tower") { w.W = TowerW; w.D = TowerD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
