@@ -30,6 +30,7 @@ namespace PocketPet
                 case "autobody": AutoBodyRoom(name, color, seed); break;
                 case "motel": MotelRoom(name, color, seed); break;
                 case "chop": ChopRoom(name, color, seed); break;
+                case "casino": CasinoFloor(name, color, seed); break;
                 case "food": FoodRoom(name, color, seed); break;
                 case "bank": BankRoom(name, color, seed); break;
                 case "studio": StudioRoom(name, color, seed); break;

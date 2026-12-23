@@ -567,6 +567,7 @@ namespace PocketPet
                 ("Harbor life", "Yachts, charters, seafood", "anchor", "#1F3A5F"),
                 ("Fun you own", "Bowling, cinema, food trucks", "bowling", "#8E2A2A"),
                 ("Cars & rooms", "Body shop, chop, the Starlite", "mechanic", "#2A3C52"),
+                ("Casino", "Tables, the cage, whales", "joker", "#9E1E2A"),
             };
             // Pictures, three across, with the open one lit.
             const float cell = 80, gap = 5;
@@ -575,12 +576,14 @@ namespace PocketPet
                 int page = i;
                 bool on = hustlePage == i;
                 var tab = Hud.Card("Tab", body, on ? Shapes.Hex(tabs[i].color) : new Color(1, 1, 1, 0.07f));
-                float rowH = tabs.Length > 9 ? 162 : 170, tabH = rowH - 10;
+                // Six rows of tabs have to fit the page, so the more tabs there are the shorter each one gets.
+                float rowH = Mathf.Min(tabs.Length > 9 ? 162 : 170, 590f / Mathf.Ceil(tabs.Length / 3f)), tabH = rowH - 8;
                 Ui.Place(tab.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 3 * (cell + gap), -44 - i / 3 * rowH), new Vector2(cell, tabH));
-                Hud.Art(tab.transform, ActIcons.Card(tabs[i].name, tabs[i].icon), new Vector2(0, 24), on ? 66 : 56);
-                var tn = Ui.Label("Name", tab.transform, tabs[i].name, 17, on ? Color.white : new Color(1, 1, 1, 0.75f), true, TextAnchor.MiddleCenter);
-                Hud.Fit(tn, 11);
-                Ui.Place(tn.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(cell - 8, 48));
+                float art = Mathf.Min(on ? 66 : 56, tabH * (on ? 0.56f : 0.5f));
+                Hud.Art(tab.transform, ActIcons.Card(tabs[i].name, tabs[i].icon), new Vector2(0, tabH * 0.16f), art);
+                var tn = Ui.Label("Name", tab.transform, tabs[i].name, tabH < 120 ? 14 : 17, on ? Color.white : new Color(1, 1, 1, 0.75f), true, TextAnchor.MiddleCenter);
+                Hud.Fit(tn, 10);
+                Ui.Place(tn.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 3), new Vector2(cell - 6, Mathf.Min(48, tabH * 0.34f)));
                 var btn = tab.gameObject.AddComponent<Button>();
                 btn.onClick.AddListener(() => { if (hustlePage == page) return; Sfx("ui_select_003", 0.5f); hustlePage = page; Hud.CloseModal(); OpenHustles(); });
             }
