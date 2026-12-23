@@ -223,5 +223,98 @@ namespace PocketPet
             File.WriteAllText(Path.Combine(folder, "armor-report.txt"), log.ToString());
             LeaveOffice();
         }
+
+        /// Test tour "heli": the Kite on the pad, flying as pilot, landing at the LZ, the drop, the
+        /// door gunner's view, the medevac and the gun run. Writes air-report.txt.
+        IEnumerator HeliShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder();
+            void Note(string s) { log.AppendLine(s); Debug.Log("[air] " + s); }
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.career = "army"; Save.army = 2; Save.armyRoute = "helipilot"; Save.careerLevel = 3; Save.perf = 70;
+            Save.day = 8; Save.minute = 10 * 60; Save.endedDay = -1; Save.taskDay = -1; Save.lastWorkedDay = -1; Save.hiredDay = 1;
+            You.Place(new Vector3(31, 0, -56.7f), 0);
+            EnterOffice();
+            Hud.CloseModal();
+            yield return FlyOut();
+            yield return snap("air-01-missions", 2.5f);
+            Hud.CloseModal();
+            var m = deployMap;
+            StartMission(7);
+            Note("insert: heli " + (myHeli != null) + ", model " + (myHeli != null && myHeli.Model != null) + ", rotor " + (myHeli != null && myHeli.Model != null && myHeli.Model.Find("Rotor") != null) + ", squad aboard " + squad.FindAll(a => a.Aboard).Count);
+            if (myHeli != null && myHeli.Model != null) Note("heli size " + Catalog.LocalBounds(myHeli.Root, myHeli.Model).size);
+            yield return snap("air-02-on-the-pad", 2f);
+            // Take off and fly north (as the pilot would, by holding Up and pushing the stick).
+            upDown = true;
+            for (int i = 0; i < 12; i++) yield return new WaitForSeconds(0.2f);
+            upDown = false;
+            Note("after climb: alt " + heliAlt);
+            myHeli.Root.position = MP(64, 60) + Vector3.up * heliAlt; heliVel = new Vector3(0, 0, 14);
+            Rig.Yaw = 0; Rig.Pitch = 14; Rig.Distance = 22; Rig.Snap();
+            yield return snap("air-03-flying", 1.5f);
+            Rig.FollowTarget = null; Rig.Focus = myHeli.Pos; Rig.Yaw = 120; Rig.Pitch = 8; Rig.Distance = 16; Rig.Snap();
+            yield return snap("air-04-kite-close", 1f);
+            Rig.FollowTarget = myHeli.Root; Rig.Yaw = 0; Rig.Pitch = 16; Rig.Distance = 20;
+            // Land at the LZ.
+            heliVel = Vector3.zero; heliAlt = 0.5f; myHeli.Root.position = lz + Vector3.up * 0.5f;
+            downDown = true;
+            for (int i = 0; i < 12; i++) yield return new WaitForSeconds(0.2f);
+            downDown = false;
+            Note("landed: stage " + missionStage + ", landedFor " + landedFor + ", squad out " + squad.FindAll(a => !a.Aboard && a.Body != null && a.Body.gameObject.activeSelf).Count + ", foes " + foes.FindAll(f => f.Team == 2 && f.Active).Count);
+            yield return snap("air-05-drop", 2f);
+            // Climb back up to cover them.
+            heliAlt = 20; myHeli.Root.position = MP(82, 78) + Vector3.up * 20;
+            Rig.Yaw = 40; Rig.Pitch = 22; Rig.Distance = 22; Rig.Snap();
+            for (int i = 0; i < 10; i++) yield return new WaitForSeconds(0.2f);
+            yield return snap("air-06-cover", 1.5f);
+            playerRockets = true; yield return null; yield return null;
+            yield return snap("air-07-rockets", 0.3f);
+            foreach (var f in foes.FindAll(f => f.Team == 2 && f.Active)) HitFoe(f, 500, f.Pos + Vector3.up);
+            yield return new WaitForSeconds(3.5f);
+            Note("cleared: stage " + missionStage);
+            heliAlt = 0; myHeli.Root.position = Helipad; heliVel = Vector3.zero;
+            for (int i = 0; i < 8; i++) yield return new WaitForSeconds(0.2f);
+            Note("home: stage " + missionStage + ", mission " + mission);
+            yield return snap("air-08-debrief", 1.5f);
+            Hud.CloseModal();
+
+            // Door gunner on the gun run.
+            Save.armyRoute = "doorgunner";
+            StartMission(9);
+            RefreshHeliButtons();
+            heliAlt = 20; myHeli.Root.position = MP(40, 40) + Vector3.up * 20;
+            for (int i = 0; i < 15; i++) yield return new WaitForSeconds(0.2f);
+            Note("gunrun: heli at " + (myHeli.Pos - m.O) + ", path " + myHeli.PathAt + ", technicals " + armor.FindAll(r => r.Kind == "technical" && !r.Dead).Count);
+            var tech = armor.Find(r => r.Kind == "technical");
+            Rig.FollowTarget = myHeli.Root; if (tech != null) Rig.Yaw = Quaternion.LookRotation(Flat(tech.Pos - myHeli.Pos)).eulerAngles.y; Rig.Pitch = 24; Rig.Distance = 12; Rig.Snap();
+            gunDown = true;
+            for (int i = 0; i < 6; i++) yield return null;
+            yield return snap("air-09-door-gun", 0.3f);
+            gunDown = false;
+            foreach (var r in armor.FindAll(r => r.Side == 1)) HurtRig(r, 9999, r.Pos + Vector3.up);
+            yield return new WaitForSeconds(1.5f);
+            if (tech != null) { Rig.FollowTarget = null; Rig.Focus = tech.Pos; Rig.Yaw = 200; Rig.Pitch = 30; Rig.Distance = 18; Rig.Snap(); }
+            yield return snap("air-10-gun-trucks-burning", 2f);
+            Hud.CloseModal();
+
+            // Medevac as the pilot: the wounded man at the market.
+            Save.armyRoute = "helipilot";
+            StartMission(8);
+            RefreshHeliButtons();
+            if (wounded != null) { Rig.FollowTarget = null; Rig.Focus = wounded.transform.position + Vector3.up; Rig.Yaw = 160; Rig.Pitch = 20; Rig.Distance = 6; Rig.Snap(); }
+            yield return snap("air-11-wounded", 2f);
+            heliAlt = 0.4f; myHeli.Root.position = lz + Vector3.up * 0.4f; heliVel = Vector3.zero;
+            Rig.FollowTarget = myHeli.Root; Rig.Yaw = 300; Rig.Pitch = 18; Rig.Distance = 22; Rig.Snap();
+            for (int i = 0; i < 25; i++) yield return new WaitForSeconds(0.2f);
+            Note("medevac: stage " + missionStage + ", landedFor " + landedFor);
+            yield return snap("air-12-market-lz", 1f);
+            Hud.CloseModal();
+            FlyBackToCamp();
+            Note("back: in heli " + InHeli + ", rigs " + armor.Count);
+            File.WriteAllText(Path.Combine(folder, "air-report.txt"), log.ToString());
+            LeaveOffice();
+        }
     }
 }
