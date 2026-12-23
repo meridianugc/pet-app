@@ -52,11 +52,11 @@ namespace PocketPet
 
         void HaldenLobby(RealtySave r)
         {
-            FloorMat(Look.Tile("#E9E6E1", "#D4CFC6", 0.35f));
+            FloorMat(Surf.Get("marble", "#C2B9AA"));
             var brass = Shapes.Mat(Shapes.Hex("#C9A227"), 0.8f);
             // Front doors: a revolving door in the glass front.
             var doors = Group("Front doors", V(14, 0, 0.1f));
-            Shapes.Cylinder(doors.transform, V(0, 1.3f, 0), V(2.4f, 1.3f, 2.4f), TowerGlass(), "Revolving door");
+            for (int i = 0; i < 16; i++) if (i % 8 > 1) { float a = i * 22.5f * Mathf.Deg2Rad; Shapes.Box(doors.transform, V(Mathf.Cos(a) * 1.2f, 1.3f, Mathf.Sin(a) * 1.2f), V(0.02f, 2.5f, 0.47f), TowerGlass(), "Drum").transform.localRotation = Quaternion.Euler(0, -i * 22.5f, 0); }
             // A brass ring on top (open, so you can still see who's in the door from above).
             for (int i = 0; i < 12; i++)
             {
@@ -81,8 +81,7 @@ namespace PocketPet
             MakeThing(marcus.gameObject, "guard", "Marcus · security", V(14.6f, 0, 5.4f), 0);
             foreach (var x in new[] { 9.0f, 10.4f, 17.6f, 19.0f })
             {
-                Shapes.Box(root, P(x, 0.5f, 10.2f), V(0.25f, 1.0f, 1.0f), Shapes.Mat(Shapes.Hex("#C9CED8"), 0.8f), "Turnstile");
-                Shapes.Box(root, P(x, 1.02f, 10.2f), V(0.27f, 0.04f, 0.6f), Shapes.Glow(Shapes.Hex("#3DDC97")), "Turnstile light");
+                Put(new[] { "turnstile" }, V(x, 0, 10.2f), 180, V(0.26f, 1.0f, 1.2f), false);
             }
 
             // Directory, coffee bar, lounges.
@@ -146,7 +145,7 @@ namespace PocketPet
 
         void FoodCourt(RealtySave r)
         {
-            FloorMat(Look.Tile("#EDE6DA", "#D9CFC2", 0.5f));
+            FloorMat(Surf.Get("terrazzo", "#BDB4A4"));
             for (int i = 0; i < Stalls.Length; i++)
             {
                 float x = 3 + i * 4.2f;
@@ -208,7 +207,7 @@ namespace PocketPet
             Put(new[] { "punchBag" }, V(11.4f, 0, 4.4f), 180, V(0.42f, 3.6f, 0.42f), false);
             Put(new[] { "waterCooler" }, V(11.0f, 0, 16.9f), 180, V(0.34f, 1.25f, 0.34f));
             Stander("lifter", "Casual3_Male", 3, V(3.0f, 0, 8.6f), 270, Gesture.Kind.Lift);
-            Rug(V(20, 0.01f, 6), V(9, 0.01f, 6), "#3E6B5E");
+            Look.Ground(root, new Rect(O.x + 15.4f, O.z + 2.8f, 9.2f, 6.4f), 0.012f, Surf.Get("planks", "#A98058"), "Class floor");
             Stander("trainer", "Casual2_Female", 5, V(19.0f, 0, 6.4f), 200, Gesture.Kind.Talk);
             Stander("client", "Casual2_Male", 8, V(19.4f, 0, 5.2f), 20, Gesture.Kind.Arms);
             Spot("trainer", "Trainer", V(19.0f, 0, 6.4f), V(0.8f, 1.8f, 0.8f), V(18.0f, 0, 6.0f), 80);
@@ -251,15 +250,11 @@ namespace PocketPet
         {
             FloorMat(Look.Carpet("#22262F"));
             // The monitor wall.
-            Shapes.Box(root, P(9, 1.7f, 17.6f), V(10, 2.8f, 0.2f), Shapes.Mat(Shapes.Hex("#15181F"), 0.5f), "Monitor wall");
-            for (int y = 0; y < 3; y++)
-                for (int x = 0; x < 6; x++)
-                {
-                    var s = Shapes.Box(root, P(4.8f + x * 1.65f, 0.75f + y * 0.88f, 17.48f), V(1.5f, 0.78f, 0.03f), Shapes.Glow(Shapes.Hex(((x + y) % 4) switch { 0 => "#5C7FA6", 1 => "#4E6E5C", 2 => "#6B6E80", _ => "#3F5F80" })), "Feed");
-                }
-            BlockRect(3.8f, 17.3f, 14.2f, 18);
-            for (int i = 0; i < 3; i++) Desk(V(6 + i * 3.0f, 0, 14.4f), 0, 30 + i, i != 1, "computerScreen", true);
-            Spot("monitors", "Camera wall", V(9, 0, 17.4f), V(10, 2.8f, 0.4f), V(9.0f, 0, 15.9f), 0, V(9, 1.2f, 17.2f));
+            Shapes.Box(root, P(7.6f, 1.6f, 17.7f), V(8.6f, 3.2f, 0.2f), Shapes.Mat(Shapes.Hex("#15181F"), 0.5f), "Monitor wall");
+            Put(new[] { "cctvWall" }, V(7.6f, 0.5f, 17.6f), 180, V(8.2f, 2.5f, 0.06f), false);
+            BlockRect(3.2f, 17.3f, 12, 18);
+            for (int i = 0; i < 3; i++) Desk(V(4.6f + i * 3.0f, 0, 14.4f), 0, 30 + i, i != 1, "computerScreen", true);
+            Spot("monitors", "Camera wall", V(7.6f, 0, 17.4f), V(8.6f, 2.8f, 0.4f), V(9.0f, 0, 15.9f), 0, V(9, 1.2f, 17.2f));
             // Ops desk with a radio and keys.
             Put(new[] { "desk" }, V(22, 0, 8), 90, V(1.6f, 0.76f, 0.8f));
             Put(new[] { "chairDesk" }, V(22.9f, 0, 8), 270, V(0.6f, 1.0f, 0.6f), false);
@@ -383,8 +378,7 @@ namespace PocketPet
         {
             FloorMat(Look.Wood("#7A5A3E", 2));
             // Your corner office (right half), Dana's desk outside it.
-            var glass = TowerGlass();
-            Shapes.Box(root, P(17.0f, 1.3f, 9), V(0.05f, 2.6f, 9), glass, "Office glass");
+            Glass(V(17.0f, 1.3f, 9), V(0.05f, 2.6f, 9));
             BlockRect(16.9f, 4.5f, 17.1f, 13.5f);
             var desk = V(23.5f, 0, 9);
             Put(new[] { "deskCorner", "desk" }, desk, 90, V(2.2f, 0.78f, 1.1f));
@@ -442,7 +436,7 @@ namespace PocketPet
             var ht = MakeThing(heli, "heli", "Helicopter", V(12.2f, 0, 6.2f), 300);
             ht.Touch = P(10, 1.4f, 7.6f);
             // Rooftop plant and a viewing spot at the front edge.
-            for (int i = 0; i < 3; i++) Shapes.Box(root, P(20 + i * 2.6f, 0.8f, 14.6f), V(2.2f, 1.6f, 2.2f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.5f), "HVAC unit");
+            for (int i = 0; i < 3; i++) Put(new[] { "acUnit" }, V(20 + i * 2.6f, 0, 14.6f), 180, V(2.2f, 1.6f, 2.0f), false);
             BlockRect(18.8f, 13.4f, 27, 15.8f);
             Spot("view", "Roof edge", V(21, 0, 0.4f), V(6, 1.2f, 0.5f), V(21, 0, 1.3f), 180);
             Stander("pilot", "Suit_Male", 13, V(12.6f, 0, 9.6f), 240, Gesture.Kind.Clipboard);
@@ -587,7 +581,7 @@ namespace PocketPet
 
         void VantageLobby()
         {
-            FloorMat(Look.Tile("#F2EEE6", "#DCD3C3", 0.3f));
+            FloorMat(Surf.Get("marble", "#CBBEA8"));
             var gold = Shapes.Mat(Shapes.Hex("#C9A227"), 0.85f);
             var doors = Group("Front doors", V(14, 0, 0.1f));
             foreach (var x in new[] { -0.7f, 0.7f }) Shapes.Box(doors.transform, V(x, 1.35f, 0), V(1.3f, 2.7f, 0.06f), TowerGlass(), "Door");
@@ -607,19 +601,14 @@ namespace PocketPet
             Label(V(21, 2.4f, 10.4f), 180, "CONCIERGE", "#7A5C2E", 2.2f, 0.4f);
             // The mailroom wall.
             var mail = Spot("mailboxes", "Mailboxes", V(3.5f, 0, 17.4f), V(5, 2.2f, 0.4f), V(3.5f, 0, 16.0f), 0, V(3.5f, 1.3f, 17.2f));
-            for (int i = 0; i < 40; i++) Shapes.Box(mail.transform, V(-2.2f + (i % 10) * 0.48f, 0.5f + (i / 10) * 0.42f, 0), V(0.44f, 0.38f, 0.3f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#C9A227" : "#B8932A"), 0.8f), "Box");
+            Town.Fit.Make(mail.transform, "mailWall", V(0, 0, 0.45f), 0, V(5, 2.1f, 0.4f));
             BlockRect(1, 17.2f, 6, 18);
             Lounge(V(5, 0, 7), 90, "loungeDesignSofa");
             Sitter("resident1", "OldClassy_Female", 3, V(4.8f, 0, 6.6f), 90, Gesture.Kind.Text);
             Stander("resident2", "Casual2_Male", 6, V(9.4f, 0, 12.2f), 200, Gesture.Kind.Carry);
             // A round marble centerpiece with a big arrangement of flowers.
             Shapes.Cylinder(root, P(14, 0.4f, 9.4f), V(1.8f, 0.4f, 1.8f), Shapes.Mat(Shapes.Hex("#F3EFE8"), 0.5f), "Centerpiece table");
-            Shapes.Cylinder(root, P(14, 0.95f, 9.4f), V(0.45f, 0.15f, 0.45f), gold, "Vase");
-            for (int i = 0; i < 7; i++)
-            {
-                float an = i * 51 * Mathf.Deg2Rad;
-                Shapes.Pill(root, P(14 + Mathf.Cos(an) * 0.28f, 1.25f + (i % 2) * 0.12f, 9.4f + Mathf.Sin(an) * 0.28f), V(0.34f, 0.17f, 0.34f), Shapes.Mat(Shapes.Hex(i % 3 == 0 ? "#F2F0EA" : i % 3 == 1 ? "#E7A1B0" : "#6E8F4E"), 0.3f), "Bloom");
-            }
+            Put(new[] { "bouquet" }, V(14, 0.8f, 9.4f), 180, V(1.2f, 1.25f, 1.2f), false);
             BlockRect(13.1f, 8.5f, 14.9f, 10.3f);
             foreach (var at in new[] { V(1.2f, 0, 1.2f), V(26.8f, 0, 1.2f), V(26.8f, 0, 16.6f) }) Plant(at, 1.6f);
         }
@@ -695,9 +684,18 @@ namespace PocketPet
             Wall(16.4f, 11.45f, 21.6f, 11.55f, wall, h); Wall(22.6f, 11.45f, 27.9f, 11.55f, wall, h);
             Wall(11.45f, 11.5f, 11.55f, 17.6f, wall, h); Wall(16.45f, 11.5f, 16.55f, 17.6f, wall, h);
             Wall(14.45f, 0.1f, 14.55f, 7.5f, wall, h);
+            // Inside they go up to the ceiling, with a header and casing round each door.
+            var trim = Look.Paint("#F6F1E6"); float H = Skin.H;
+            void Up(float x0, float z0, float x1, float z1) => UpperWall(P((x0 + x1) / 2, (h + H) / 2, (z0 + z1) / 2), V(Mathf.Max(0.12f, x1 - x0), H - h, Mathf.Max(0.12f, z1 - z0)), wall);
+            Up(0.1f, 7.5f, 6.6f, 7.5f); Up(7.6f, 7.5f, 20.6f, 7.5f); Up(21.6f, 7.5f, 27.9f, 7.5f); Up(0.1f, 11.5f, 5.6f, 11.5f); Up(6.6f, 11.5f, 11.6f, 11.5f); Up(16.4f, 11.5f, 21.6f, 11.5f); Up(22.6f, 11.5f, 27.9f, 11.5f); Up(11.5f, 11.5f, 11.5f, 17.9f); Up(16.5f, 11.5f, 16.5f, 17.9f); Up(14.5f, 0.1f, 14.5f, 7.5f);
+            foreach (var (x, z) in new[] { (6.1f, 11.5f), (22.1f, 11.5f), (7.1f, 7.5f), (21.1f, 7.5f) })
+            {
+                UpperWall(P(x, (2.15f + H) / 2, z), V(1.0f, H - 2.15f, 0.12f), wall); UpperWall(P(x, 2.17f, z), V(1.2f, 0.12f, 0.18f), trim); foreach (int e in new[] { -1, 1 }) UpperWall(P(x + e * 0.5f, 1.08f, z), V(0.1f, 2.15f, 0.18f), trim);
+            }
+            foreach (var r0 in new[] { new Rect(0, 0, 14.5f, 7.5f), new Rect(14.5f, 0, 13.5f, 7.5f), new Rect(0, 7.5f, 28, 4), new Rect(0, 11.5f, 11.5f, 6.5f), new Rect(11.5f, 11.5f, 5, 6.5f), new Rect(16.5f, 11.5f, 11.5f, 6.5f) }) rooms.Add(new Rect(O.x + r0.x, O.z + r0.y, r0.width, r0.height));
             // Door frames.
             foreach (var (x, z) in new[] { (6.1f, 11.5f), (22.1f, 11.5f), (7.1f, 7.5f), (21.1f, 7.5f) })
-                Shapes.Box(root, P(x, h + 0.05f, z), V(1.1f, 0.1f, 0.2f), Look.Wood("#6B4A33", 1), "Door frame");
+                Shapes.Box(root, P(x, 0.012f, z), V(1.0f, 0.02f, 0.2f), Look.Wood("#6B4A33", 1), "Threshold");
             for (int s = 0; s < 4; s++)
             {
                 var u = r.units.Find(x => x.floor == f && x.slot == s);
@@ -794,7 +792,6 @@ namespace PocketPet
             for (int i = 0; i < 5; i++) Put(new[] { "kitchenBar" }, V(2.2f, 0, 4 + i * 1.05f), 90, V(1.05f, 1.05f, 0.7f));
             BlockRect(1.7f, 3.4f, 2.7f, 9.0f);
             Put(new[] { "backBar" }, V(0.45f, 0, 6.1f), 90, V(5.4f, 2.9f, 0.6f), false);
-            for (int i = 0; i < 12; i++) Model(new[] { "soda-bottle" }, V(0.45f, 1.3f + (i / 6) * 0.55f, 4 + (i % 6) * 0.42f), 0, V(0.08f, 0.3f, 0.08f), false);
             Stander("bartender", "Casual3_Male", 4, V(1.2f, 0, 6.2f), 90, Gesture.Kind.Pour, P(2.2f, 1.15f, 6.2f));
             Spot("skybar", "Sky bar", V(2.2f, 0, 6.2f), V(0.8f, 1.2f, 5.2f), V(3.4f, 0, 6.2f), 270, V(2.3f, 1.1f, 6.2f));
             for (int i = 0; i < 4; i++) Put(new[] { "stoolBar" }, V(3.1f, 0, 4.2f + i * 1.2f), 270, V(0.45f, 0.8f, 0.45f), false);
@@ -802,7 +799,7 @@ namespace PocketPet
             Put(new[] { "djDesk" }, V(14, 0, 2.2f), 0, V(3.0f, 1.05f, 0.9f), false);
             BlockRect(12.4f, 1.6f, 15.6f, 2.8f);
             Spot("djbooth", "DJ booth", V(14, 0, 2.2f), V(3, 1.1f, 1), V(14, 0, 1.1f), 0, V(14, 1.1f, 2.2f));
-            Shapes.Box(root, P(14, 0.015f, 5.6f), V(6, 0.02f, 4), Shapes.Glow(Shapes.Hex("#3B2A5C")), "Dance floor");
+            Put(new[] { "danceTiles" }, V(14, 0, 5.6f), 0, V(6, 0.03f, 4), false);
             // Lounges, with a crowd on party nights.
             Lounge(V(22, 0, 4), 270, "loungeDesignSofa");
             Lounge(V(22, 0, 11), 270, "loungeDesignSofa");
