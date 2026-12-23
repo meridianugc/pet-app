@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The weight of a car. The tires only hold so much, so you slow down for a corner; the body sits on
+    /// springs over the wheels and leans, dives and squats; hills pull at you. It stays easy with two
+    /// thumbs: full stick is always the tightest turn the tires can make at that speed.
+    /// The drag strip, the drift park, boats and snowmobiles keep their own handling.
+    public partial class Car
+    {
+        /// The hardest a car with this grip can corner, in m/s2 (a stock one about 1.4 g: more than real, less than cartoon).
+        public static float CornerForce(Model m) => 14f * Mathf.Pow(Mathf.Max(m.Grip, 0.5f), 1.2f);
+        public static float CornerSpeed(Model m, float radius) => Mathf.Sqrt(CornerForce(m) * radius);
+
+        /// How soft it rides: trucks wallow, old muscle rolls, sports cars and better suspension stay flat.
+        public static float Softness(Model m)
+        {
+            float s = 1;
+            switch (m.Kit)
+            {
+                case "bl-hauler": case "bl-trail": case "bl-suv": case "truck": case "rgs-monster-truck": s = 1.55f; break;
+                case "bl-wagon": case "bl-luxe": case "bl-charger": case "bl-gt500": case "bl-camaro69": case "bl-300sl": s = 1.25f; break;
+            }
+            return s * Mathf.Clamp(1.75f - 0.75f * m.Grip, 0.5f, 1.15f);
+        }
+
+        bool Weighty => Player && !StripRun && !Park && !Spec.Boat && !Spec.Sled;
+
+        float brakeFoot, yawLag, slopeForce;
+        float hold = 14;                       // what the tires can do right now
+        /// How much of the grip you're using, 0 to 1 and a little over when you're asking for too much.
+        public float GripUse { get; private set; }
+
+        /// Brakes come on over a moment instead of all at once, and let go right away.
+        float EaseBrake(float dt)
+        {
+            if (Brake <= 0) return brakeFoot = 0;
+            return brakeFoot = Mathf.MoveTowards(Mathf.Max(brakeFoot, 0.4f * Brake), Brake, 2.2f * dt);
+        }
+
+        /// Up a hill you lose speed, down it you gain some. Never so much that a car can't pull away.
+        void Hill(float gas, float dt)
+        {
+            if (Airborne || slopeForce == 0) return;
+            if (Mathf.Abs(Speed) < 1 && gas < 0.05f) return;                       // it holds itself when you stop
+            float pull = slopeForce;
+            if (Speed < 6 && gas > 0.3f) pull = Reverse ? Mathf.Min(pull, 0.5f) : Mathf.Max(pull, -Mathf.Max(0, Spec.Accel * 0.35f - 0.7f));
+            Speed += pull * dt;
+        }
+
+        /// The steering the tires can use at this speed. Full stick asks for a little more than they have.
+        float TireSteer(float angle, float wheelbase)
+        {
+            hold = CornerForce(Spec);
+            if (Mtn.Snowy(transform.position)) hold *= Spec.OffRoad ? 0.8f : 0.55f;
+            hold *= 1 - 0.25f * brakeFoot;                                         // braking uses some of it up
+            if (Airborne) return 0;
+            float v2 = Mathf.Max(Speed * Speed, 1);
+            return Mathf.Min(1, Mathf.Atan(1.15f * hold * wheelbase / v2) * Mathf.Rad2Deg / Mathf.Max(FullLock, 1)) * angle;
+        }
+
+        float FullLock;
+
+        /// Eases a turn into what the tires hold; past it the nose pushes wide and scrubs off speed.
+        float Bite(float turnRate, float dt)
+        {
+            float v = Mathf.Max(Mathf.Abs(Speed), 0.5f);
+            float ask = turnRate * Mathf.Deg2Rad * v / Mathf.Max(hold, 0.1f), a = Mathf.Abs(ask);
+            GripUse = a;
+            if (Airborne) return yawLag = 0;
+            float got = ask / Mathf.Pow(1 + a * a * a * a, 0.25f);
+            if (a > 0.85f && Speed > 5) Speed = Mathf.MoveTowards(Speed, 0, Mathf.Min(1, (a - 0.85f) * 3) * 2.2f * dt);
+            float want = got * hold / v * Mathf.Rad2Deg;
+            // It takes a moment for the weight to shift over; heavy, soft cars take longer.
+            yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 / Softness(Spec)));
+            return yawLag;
+        }
+
+        /// The path can only bend as fast as the tires pull it round.
+        float PathTurn(float degrees, float dt)
+        {
+            float most = hold * (Drifting ? 1f : 1.15f) / Mathf.Max(Mathf.Abs(Speed), 3) * Mathf.Rad2Deg * dt;
+            return Mathf.Clamp(degrees, -most, most);
+        }
+
+        // ---------- The body on its springs ----------
+
+        Vector3 sway, swayV;                   // x nose down, y roll, z how far the body has risen
+        float speedWas, vyWas, courseWas, pushA, sideA;
+
+        void Springs(float frame)
+        {
+            float v = Speed, along = (v - speedWas) / frame, side = v * Mathf.DeltaAngle(courseWas, moveYaw) * Mathf.Deg2Rad / frame;
+            float drop = Vy - vyWas;
+            speedWas = v; courseWas = moveYaw; vyWas = Vy;
+            if (Mathf.Abs(along) > 35) along = 0;                                  // a crash or a teleport: the knock does that one
+            if (Mathf.Abs(side) > 60) side = 0;
+            float k = 1 - Mathf.Exp(-frame * 14);
+            pushA = Mathf.Lerp(pushA, along, k); sideA = Mathf.Lerp(sideA, side, k);
+            float soft = Softness(Spec);
+            var rest = new Vector3(Mathf.Clamp(-pushA * 0.17f, -2.2f, 2.8f), Mathf.Clamp(sideA * 0.2f, -3.4f, 3.4f), 0) * soft;
+            swayV.z += Mathf.Clamp(-drop, -5, 5) * 0.14f * soft;
+            float t = Mathf.Min(frame, 0.05f); int n = Mathf.Max(1, Mathf.CeilToInt(t / 0.01f)); float h = t / n;
+            float w = 11 / Mathf.Sqrt(soft);
+            for (int i = 0; i < n; i++) { swayV += ((rest - sway) * w * w - swayV * (2 * 0.5f * w)) * h; sway += swayV * h; }
+            sway.z = Mathf.Clamp(sway.z, -0.1f, 0.08f);
+        }
+
+        /// For the test drives: how far it leans (x nose down, y roll, z up).
+        public Vector3 Sway => sway;
+
+        void Unspring() { sway = swayV = Vector3.zero; speedWas = vyWas = pushA = sideA = yawLag = brakeFoot = GripUse = slopeForce = 0; courseWas = transform.eulerAngles.y; }
+
+        struct Seat { public Vector3 Rest, Set; }
+        readonly Dictionary<Transform, Seat> seats = new Dictionary<Transform, Seat>();
+
+        /// Keeps a wheel planted on the road while the body above it leans and bobs.
+        void Plant(Transform w, Quaternion slope, Quaternion body, float up)
+        {
+            if (!seats.TryGetValue(w, out var s) || (w.localPosition - s.Set).sqrMagnitude > 1e-8f) s.Rest = w.localPosition;   // new, or the shop moved it
+            var at = Body.InverseTransformPoint(w.parent.TransformPoint(s.Rest));
+            var planted = Quaternion.Inverse(body) * (slope * at - Vector3.up * up);
+            w.localPosition = s.Rest + w.parent.InverseTransformVector(Body.TransformVector(planted - at));
+            s.Set = w.localPosition;
+            seats[w] = s;
+        }
+    }
+}
