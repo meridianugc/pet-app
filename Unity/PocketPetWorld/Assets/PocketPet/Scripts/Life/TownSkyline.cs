@@ -175,7 +175,7 @@ namespace PocketPet
                     {
                         if (f1 - f0 < 0.5f) continue;
                         Shapes.Box(root, P(r, (f0 + f1) / 2, 0, 0.45f), Size(r, f1 - f0, 0.6f, 0.9f), Jersey, "Barrier");
-                        Solids.Add(Strip(r, f0, f1, 0, 0.7f));
+                        AddGroundMedian(r, f0, f1, 0.3f, Strip(r, f0, f1, 0, 0.7f));
                     }
                     foreach (int side in new[] { -1, 1 })
                     {

@@ -23,6 +23,7 @@ namespace PocketPet
         float saveClock, thoughtClock = 12, dogNag = 40;
         long pizzaAt = -1;
         static AudioSource sfx;
+        static readonly Dictionary<string, AudioClip[]> takes = new Dictionary<string, AudioClip[]>();
         // Fast forward speeds up the clock and whatever you're doing, never your walking or driving
         // (a 6x world made people and cars zip around and the car physics jumpy).
         static readonly float[] TimeScales = { 0, 1, 1, 1 };
@@ -106,8 +107,12 @@ namespace PocketPet
             SetUpAirport();
             SetUpPhoneApps();
             SetUpStrip();
+            SetUpSlide();
+            SetUpCircuit();
             SetUpGarages();
+            SetUpLegends();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
+            StartCoroutine(TellLastFlightCrash());
 
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
@@ -130,8 +135,16 @@ namespace PocketPet
         public static void Sfx(string name, float volume = 1)
         {
             if (sfx == null) return;
-            var clip = Resources.Load<AudioClip>("PocketPet/Audio/" + name);
-            if (clip != null) sfx.PlayOneShot(clip, volume);
+            // Every sound is a real recording. Some have several takes (ui_click_002, _b, _c...), so taps never sound copied.
+            if (!takes.TryGetValue(name, out var l))
+            {
+                var got = new List<AudioClip>();
+                var first = Resources.Load<AudioClip>("PocketPet/Audio/" + name);
+                if (first != null) got.Add(first);
+                for (char c = 'b'; c <= 'f'; c++) { var more = Resources.Load<AudioClip>("PocketPet/Audio/" + name + "_" + c); if (more == null) break; got.Add(more); }
+                takes[name] = l = got.ToArray();
+            }
+            if (l.Length > 0) sfx.PlayOneShot(l[UnityEngine.Random.Range(0, l.Length)], volume);
         }
 
         public static string DayName(int day) => ((DayOfWeek)(day % 7)).ToString();
@@ -186,8 +199,12 @@ namespace PocketPet
             ClubTick();
             DunesTick();
             StripTick();
+            LegendsTick();
+            SlideTick();
+            CircuitTick();
             PalmTick();
             PalmLifeTick();
+            ManorTick();
             PinecrestTick();
             CoopTick();
             VoiceTick();
@@ -718,7 +735,7 @@ namespace PocketPet
         // ---------- Cloud screenshots ----------
 
         /// Set to a section name to take only those screenshots (quicker checks on a branch).
-        static readonly string OnlyShots = "parking";
+        static readonly string OnlyShots = "";
 
         IEnumerator Shots()
         {
@@ -757,10 +774,16 @@ namespace PocketPet
             Save.minute = 9 * 60;
             SetSpeed(1);
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "drift") { yield return SlideShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "f1") { yield return CircuitShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "airroads") { yield return AirRoadShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "fly") { yield return FlyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "air") { yield return AirShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "walls") { yield return WallShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "malibu") { yield return MalibuShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "homes") { yield return PalmHomesShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "pine3") { yield return PineLifeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "pine2") { yield return PineSkiShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -775,6 +798,8 @@ namespace PocketPet
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "sniper") { yield return SniperShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gore") { yield return GoreShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "market") { yield return StockShots((n, w) => Snap(n, w)); yield return MarketShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "stock") { yield return StockShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "smuggle") { yield return SmuggleShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "raid") { yield return RaidShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hitzone") { yield return HitZoneShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -788,6 +813,7 @@ namespace PocketPet
             if (OnlyShots == "hideout") { yield return SecretShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "overpass") { yield return OverpassShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "downtown") { yield return DowntownShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "parts") { yield return VisibleModsShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "servicebay") { yield return ServiceBayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "tuner") { yield return TunerShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "kit") { yield return KitShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

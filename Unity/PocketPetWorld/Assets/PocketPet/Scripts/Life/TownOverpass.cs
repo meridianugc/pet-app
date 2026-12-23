@@ -221,7 +221,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > best && h <= limit) best = h;
             }
-            return best;
+            return Mathf.Max(best, WayBelow(x, z, limit, pad));
         }
 
         /// The deck under a road marking at (x, z), counting only roads running the same way as it.
@@ -249,6 +249,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > y && h < best) best = h;
             }
+            foreach (var h in WaysAt(x, z, pad, hitsA)) if (h.H > y && h.H < best) best = h.H;
             return best;
         }
 
@@ -276,7 +277,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > 0.05f && p.y >= h - 0.6f && p.y <= h + 5f) return true;
             }
-            return false;
+            return OnWayDeck(p);
         }
 
         /// Up on a deck, clear of everything on the ground (trees, signs and lamps below don't count).
@@ -301,6 +302,7 @@ namespace PocketPet
                     if (h < 0.05f || Mathf.Abs(h - from.y) > 1.6f) continue;
                     count++; only = r;
                 }
+                if (WayRail(from, to, count > 0)) return true;
                 if (count == 0)
                 {
                     // Off the end of a ramp onto the road is fine; over the side is the rail.
@@ -315,13 +317,7 @@ namespace PocketPet
                     }
                     return false;
                 }
-                // One road only (not a junction): the center barrier.
-                if (count == 1 && HasBarrier(only) && !Cut(only, S(only, to)))
-                {
-                    float lf = Lat(only, from), lt = Lat(only, to);
-                    if (Mathf.Abs(lf) >= 0.6f && (Mathf.Abs(lt) < 0.6f || Mathf.Sign(lt) != Mathf.Sign(lf))) return true;
-                }
-                return false;
+                return false;   // the center barrier is MedianKeep's job (TownMedian.cs)
             }
             foreach (var o in Spans)
             {
@@ -334,6 +330,7 @@ namespace PocketPet
                 if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return true;   // a hillside / the solid end of a ramp
             }
+            if (WaySide(from, to)) return true;
             if (from.y < 2)
                 foreach (var p in pierRects) if (p.Contains(new Vector2(to.x, to.z))) return true;
             return false;
@@ -473,6 +470,7 @@ namespace PocketPet
             foreach (var (a, b) in barrier)
             {
                 Extrude(g, r, a, b, -0.35f, 0.35f, s => h(s) + 0.85f, s => h(s), Jersey, "Center barrier");
+                AddMedian(r, a, b, 0.35f, true);
                 for (float s = a + 14; s < b - 8; s += 44) if (h(s) > 2) OverpassLight(g, r, s);
             }
             small.Build(g, Joint, "Expansion joints");
@@ -551,7 +549,7 @@ namespace PocketPet
             Extrude(g, r, e0, e1, -w - 0.05f, w + 0.05f, s => h(s) + 0.01f, s => -0.02f, Look.Lawn(0.35f), "Hill", false, s => h(s) * 0.9f);
             Extrude(g, r, e0, e1, w - 0.3f, w - 0.1f, s => h(s) + 0.8f, s => h(s) + 0.45f, Rail, "Guardrail");
             Extrude(g, r, e0, e1, -w + 0.1f, -w + 0.3f, s => h(s) + 0.8f, s => h(s) + 0.45f, Rail, "Guardrail");
-            if (HasBarrier(r)) Extrude(g, r, e0, e1, -0.3f, 0.3f, s => h(s) + 0.8f, s => h(s), Jersey, "Center barrier");
+            if (HasBarrier(r)) { Extrude(g, r, e0, e1, -0.3f, 0.3f, s => h(s) + 0.8f, s => h(s), Jersey, "Center barrier"); AddMedian(r, e0, e1, 0.3f, true); }
             var posts = new Batch();
             for (float s = e0 + 2; s < e1 - 1; s += 4)
                 foreach (int side in new[] { -1, 1 })

@@ -33,7 +33,8 @@ namespace PocketPet.EditorTools
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).
         void OnPreprocessAudio()
         {
-            if (!assetPath.Replace('\\', '/').Contains("/EngineBanks/")) return;
+            string at = assetPath.Replace('\\', '/');
+            if (!at.Contains("/EngineBanks/") && !at.Contains("/CarAudio/")) return;
             var importer = (AudioImporter)assetImporter;
             importer.forceToMono = true;
             importer.loadInBackground = false;
@@ -46,6 +47,21 @@ namespace PocketPet.EditorTools
 
         void OnPreprocessTexture()
         {
+            var path = assetPath.Replace('\\', '/');
+            if (path.Contains("/Tex/House/"))
+            {
+                // House surfaces: *_n are normal maps; the palette is flat color cells and must stay exact.
+                var house = (TextureImporter)assetImporter;
+                if (path.EndsWith("_n.png")) house.textureType = TextureImporterType.NormalMap;
+                house.wrapMode = TextureWrapMode.Repeat;
+                house.anisoLevel = 4;
+                if (path.EndsWith("/palette.png"))
+                {
+                    house.mipmapEnabled = false; house.filterMode = FilterMode.Point;
+                    house.textureCompression = TextureImporterCompression.Uncompressed;
+                }
+                return;
+            }
             if (!InPacks) return;
             var importer = (TextureImporter)assetImporter;
             importer.alphaIsTransparency = true;
