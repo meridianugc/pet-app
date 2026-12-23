@@ -1,0 +1,25 @@
+14:[Vulkan init] extensions: count=20
+15:[Vulkan init] extensions: name=VK_EXT_debug_report [enabled=0, external=0]
+16:[Vulkan init] extensions: name=VK_EXT_debug_utils [enabled=0, external=0]
+17:[Vulkan init] extensions: name=VK_EXT_headless_surface [enabled=0, external=0]
+18:[Vulkan init] extensions: name=VK_EXT_layer_settings [enabled=0, external=0]
+19:[Vulkan init] extensions: name=VK_EXT_surface_maintenance1 [enabled=0, external=0]
+20:[Vulkan init] extensions: name=VK_EXT_swapchain_colorspace [enabled=1, external=0]
+21:[Vulkan init] extensions: name=VK_KHR_device_group_creation [enabled=0, external=0]
+22:[Vulkan init] extensions: name=VK_KHR_external_fence_capabilities [enabled=1, external=0]
+23:[Vulkan init] extensions: name=VK_KHR_external_memory_capabilities [enabled=1, external=0]
+24:[Vulkan init] extensions: name=VK_KHR_external_semaphore_capabilities [enabled=1, external=0]
+25:[Vulkan init] extensions: name=VK_KHR_get_physical_device_properties2 [enabled=1, external=0]
+26:[Vulkan init] extensions: name=VK_KHR_get_surface_capabilities2 [enabled=0, external=0]
+27:[Vulkan init] extensions: name=VK_KHR_portability_enumeration [enabled=0, external=0]
+28:[Vulkan init] extensions: name=VK_KHR_surface [enabled=1, external=0]
+29:[Vulkan init] extensions: name=VK_KHR_surface_maintenance1 [enabled=0, external=0]
+30:[Vulkan init] extensions: name=VK_KHR_surface_protected_capabilities [enabled=0, external=0]
+31:[Vulkan init] extensions: name=VK_KHR_wayland_surface [enabled=1, external=0]
+32:[Vulkan init] extensions: name=VK_KHR_xcb_surface [enabled=0, external=0]
+33:[Vulkan init] extensions: name=VK_KHR_xlib_surface [enabled=1, external=0]
+34:[Vulkan init] extensions: name=VK_LUNARG_direct_driver_loading [enabled=0, external=0]
+35:[Vulkan init] SelectPhysicalDevice requestedDeviceIndex=-1 xrDevice=(nil)
+36:[Vulkan init] Physical Device 0x31fd1370 [0]: "llvmpipe (LLVM 22.1.2, 256 bits)" deviceType=4 vendorID=10005 deviceID=0
+37:Vulkan detection: 0
+38-No supported renderers found, exiting
