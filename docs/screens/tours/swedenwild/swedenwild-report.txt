@@ -1,0 +1,25 @@
+Sverige built in 89 s, 0.92 GB used, 937 MB reserved
+    28 of 28 doors, counters and map spots can be reached
+1060-tivoli-gate: draws 450, triangles 474169, 0.92 GB, blocks 83, sides 9, hidden 0
+1061-carousel: draws 460, triangles 377592, 0.92 GB, blocks 90, sides 10, hidden 0
+1062-gamlegard: draws 902, triangles 1072914, 0.92 GB, blocks 98, sides 9, hidden 0
+1063-windmill: draws 815, triangles 674343, 0.92 GB, blocks 103, sides 14, hidden 1
+1064-regalskeppet: draws 391, triangles 340137, 0.92 GB, blocks 119, sides 8, hidden 19
+1065-nordic-museum: draws 591, triangles 657465, 0.92 GB, blocks 119, sides 8, hidden 26
+1066-villa-djuro: draws 845, triangles 866607, 0.92 GB, blocks 119, sides 15, hidden 55
+1067-utsikten: draws 693, triangles 788546, 1.03 GB, blocks 78, sides 17, hidden 21
+1068-arenan: draws 847, triangles 1937110, 0.99 GB, blocks 72, sides 17, hidden 23
+1069-lake-cabin: draws 355, triangles 490262, 0.98 GB, blocks 62, sides 5, hidden 0
+1070-islet: draws 139, triangles 62366, 0.98 GB, blocks 43, sides 2, hidden 0, nobody could stand here
+1071-lighthouse: draws 178, triangles 157346, 0.98 GB, blocks 44, sides 6, hidden 0, nobody could stand here
+Norrland built in 16 s, 0.98 GB used, 1002 MB reserved
+    can't stand at spot Kiruvik church 600.0,60.0
+    7 of 8 doors, counters and map spots can be reached
+1072-kiruvik-street: draws 182, triangles 904242, 0.98 GB, blocks 116, sides 12, hidden 0
+1073-kiruvik-house: draws 173, triangles 1050056, 0.98 GB, blocks 117, sides 12, hidden 0
+1074-kiruvik-church: draws 147, triangles 825994, 0.98 GB, blocks 130, sides 15, hidden 0
+1075-station-train: draws 133, triangles 512868, 0.98 GB, blocks 136, sides 14, hidden 0
+1076-ice-hotel: draws 176, triangles 219622, 0.98 GB, blocks 109, sides 12, hidden 0
+1077-huskies: draws 115, triangles 250665, 0.98 GB, blocks 108, sides 7, hidden 0
+1078-reindeer: draws 65, triangles 6652, 0.98 GB, blocks 128, sides 7, hidden 0
+1079-kiruvik-aurora: draws 227, triangles 1205270, 0.98 GB, blocks 127, sides 12, hidden 0
