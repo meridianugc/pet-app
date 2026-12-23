@@ -171,7 +171,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Pull " + corner.dealer, Icon = "cross-mark", Sub = "Nobody works this corner until you hire again", Pick = () => { corner.dealer = ""; RebuildCrowd(m); } });
             }
             if (corner != null) items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Walk away from " + m.Place, Pick = () => { Save.corners.Remove(corner); RebuildCrowd(m); } });
-            Hud.OpenDial(m.Place, items, new RadialDial.Options { Icon = "triangular-flag", Text = m.City + ". " + m.Crew + " buy here. Street price for " + Goods[Mathf.Max(0, CornerGood(m))].name.ToLower() + ": $" + StreetPrice(Mathf.Max(0, CornerGood(m)), m.At) + ". You hold " + Save.corners.Count + " corner" + (Save.corners.Count == 1 ? "" : "s") + "." });
+            Hud.OpenDial(m.Place, items, new RadialDial.Options { Icon = "triangular-flag", Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". Street price for " + Goods[Mathf.Max(0, CornerGood(m))].name.ToLower() + ": $" + StreetPrice(Mathf.Max(0, CornerGood(m)), m.At) + ". You hold " + Save.corners.Count + " corner" + (Save.corners.Count == 1 ? "" : "s") + "." });
         }
 
         string NewCornerDealer()
