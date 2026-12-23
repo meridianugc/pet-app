@@ -65,7 +65,7 @@ namespace PocketPet.EditorTools
             // Pretty but phone-friendly: soft shadows, HDR glow, 4x MSAA.
             asset.supportsHDR = true;
             // The iOS Simulator can't do MSAA render passes; real phones get 4x.
-            asset.msaaSampleCount = Environment.GetCommandLineArgs().Contains("-simulator") ? 1 : 4;
+            asset.msaaSampleCount = Environment.GetCommandLineArgs().Any(a => a == "-simulator" || a.EndsWith("LinuxShots")) ? 1 : 4;
             // Four shadow slices: crisp at your feet, still there at the end of the street.
             asset.shadowDistance = 90;
             asset.shadowCascadeCount = 4;
@@ -401,7 +401,7 @@ namespace PocketPet.EditorTools
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64);
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64, false);
-            PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneLinux64, new[] { GraphicsDeviceType.Vulkan });
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneLinux64, new[] { GraphicsDeviceType.OpenGLCore, GraphicsDeviceType.Vulkan });
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.runInBackground = true;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
