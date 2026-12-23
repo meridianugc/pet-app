@@ -46,7 +46,7 @@ namespace PocketPet
                 ["micStand"] = MicStand, ["acoustic"] = Acoustic, ["goldRecord"] = GoldRecord, ["guitar"] = Guitar, ["tvCamera"] = TvCamera, ["videoWall"] = VideoWall, ["anchorDesk"] = AnchorDesk, ["brewTank"] = BrewTank, ["tapRow"] = TapRow,
                 ["barrel"] = Barrel, ["treadmill"] = Treadmill, ["benchPress"] = BenchPress, ["dumbbells"] = Dumbbells, ["mirrorWall"] = MirrorWall, ["yogaMat"] = YogaMat, ["massageTable"] = MassageTable, ["candles"] = Candles, ["rollDoor"] = RollDoor,
                 ["handTruck"] = HandTruck, ["fireplace"] = Fireplace, ["trophy"] = Trophy, ["trophyShelf"] = TrophyShelf, ["golfBag"] = GolfBag, ["helmetRack"] = HelmetRack, ["arcade"] = Arcade, ["clawGame"] = ClawGame, ["shoeWall"] = ShoeWall,
-                ["ballReturn"] = BallReturn, ["petBed"] = PetBed, ["toyBasket"] = ToyBasket, ["bowls"] = Bowls, ["easel"] = Easel, ["serverRack"] = ServerRack, ["turntable"] = Turntable,
+                ["ballReturn"] = BallReturn, ["petBed"] = PetBed, ["toyBasket"] = ToyBasket, ["bowls"] = Bowls, ["easel"] = Easel, ["liftDoors"] = LiftDoors, ["serverRack"] = ServerRack, ["turntable"] = Turntable,
                 ["backBar"] = BackBar, ["longBar"] = LongBar, ["djDesk"] = DjDesk, ["speakerStack"] = SpeakerStack, ["chandelier"] = Chandelier, ["highTable"] = HighTable, ["bottleService"] = BottleService, ["drape"] = Drape, ["boxTruss"] = BoxTruss,
                 ["trussPost"] = TrussPost, ["carDisc"] = CarDisc, ["hoseReel"] = HoseReel, ["detailCart"] = DetailCart, ["ammoCans"] = AmmoCans, ["armorStand"] = ArmorStand,
             };

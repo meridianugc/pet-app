@@ -353,15 +353,15 @@ namespace PocketPet
         Avatar Desk(Vector3 at, float yaw, int seed, bool sitter, string screens = "computerScreen", bool two = false)
         {
             var rot = Quaternion.Euler(0, yaw, 0);
-            Put(new[] { "desk", "table" }, at, yaw, V(1.4f, 0.76f, 0.75f));
+            Put(new[] { "desk", "table" }, at, yaw + 180, V(1.4f, 0.76f, 0.75f));
             var back = rot * V(0, 0, 0.2f);
-            Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + (two ? rot * V(-0.3f, 0, 0) : Vector3.zero), yaw, V(0.6f, 0.4f, 0.16f), false);
-            if (two) Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + rot * V(0.32f, 0, 0), yaw - 12, V(0.6f, 0.4f, 0.16f), false);
+            Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + (two ? rot * V(-0.3f, 0, 0) : Vector3.zero), yaw + 180, V(0.6f, 0.4f, 0.16f), false);
+            if (two) Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + rot * V(0.32f, 0, 0), yaw + 192, V(0.6f, 0.4f, 0.16f), false);
             var kb = at + rot * V(0, 0, -0.12f) + V(0, 0.77f, 0);
             Put(new[] { "computerKeyboard" }, kb, yaw, V(0.45f, 0.03f, 0.15f), false);
             Put(new[] { "computerMouse" }, at + rot * V(0.35f, 0, -0.12f) + V(0, 0.77f, 0), yaw, V(0.06f, 0.03f, 0.1f), false);
             var chair = at + rot * V(0, 0, -0.75f);
-            Put(new[] { "chairDesk", "chair" }, chair, yaw + 180, V(0.6f, 1.0f, 0.6f), false);
+            Put(new[] { "chairDesk", "chair" }, chair, yaw, V(0.6f, 1.0f, 0.6f), false);
             Grid.Block(HouseGrid.ToCell(O + chair));
             if (!sitter) return null;
             string[] models = { "Suit_Male", "Suit_Female", "Casual2_Female", "Casual3_Male", "Casual_Male", "Casual2_Male", "Casual3_Female", "Worker_Female", "Casual_Bald" };
@@ -396,7 +396,7 @@ namespace PocketPet
         void Lounge(Vector3 at, float yaw, string sofa = "loungeSofa")
         {
             var rot = Quaternion.Euler(0, yaw, 0);
-            Put(new[] { sofa, "loungeSofa" }, at, yaw, V(2.0f, 0.85f, 0.9f));
+            Put(new[] { sofa, "loungeSofa" }, at, yaw + 180, V(2.0f, 0.85f, 0.9f));
             Put(new[] { "tableCoffeeGlass", "tableCoffee" }, at + rot * V(0, 0, -1.1f), yaw, V(1.1f, 0.4f, 0.6f));
             Rug(at + rot * V(0, 0.01f, -0.9f), V(2.6f, 0.01f, 2.2f), "#6E6A7A");
         }

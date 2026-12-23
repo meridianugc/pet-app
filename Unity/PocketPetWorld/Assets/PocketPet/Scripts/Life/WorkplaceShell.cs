@@ -16,6 +16,8 @@ namespace PocketPet
         {
             foreach (var w in eyeLevel)
                 if (w != null && w.Skin != null && w.Skin.isActiveAndEnabled && w.inside.Contains(new Vector2(p.x, p.z))) { area = w.inside; ceiling = w.Skin.H; return true; }
+            var office = PocketPet.Office.Main;
+            if (office != null && office.Skin.isActiveAndEnabled && office.Inside.Contains(new Vector2(p.x, p.z))) { area = office.Inside; ceiling = office.Skin.H; return true; }
             area = default; ceiling = 0; return false;
         }
 

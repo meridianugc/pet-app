@@ -10,6 +10,21 @@ namespace PocketPet
         {
             static readonly string[] Spirits = { "#C98A2B", "#2F6B4A", "#8FC4D8", "#7A2433", "#E8E1D0", "#5A3A78", "#A8551F", "#1E3F66" };
 
+            /// Elevator doors in a steel frame, with the call buttons beside them and the floor light above.
+            static void LiftDoors(Pen p, float w, float h, float d, int seed)
+            {
+                float dw = w / 2 - 0.12f;
+                foreach (int e in new[] { -1, 1 })
+                {
+                    p.Box(Steel, e * (dw / 2 + 0.003f), h / 2, -0.02f, dw, h, 0.03f, true);
+                    for (int i = 1; i < 4; i++) p.Box(Dark, e * dw * i / 4, h / 2, -0.036f, 0.004f, h - 0.1f, 0.002f);
+                    p.Box(Dark, e * (w / 2 - 0.06f), h / 2, -0.035f, 0.12f, h, 0.07f, true); p.Box(Steel, e * (w / 2 - 0.115f), h / 2, -0.072f, 0.01f, h, 0.004f);
+                }
+                p.Box(Dark, 0, h + 0.09f, -0.035f, w, 0.18f, 0.07f, true); p.Box(Dark, 0, 0.004f, -0.06f, w - 0.2f, 0.008f, 0.12f);
+                p.Box(Glow("#FFB25A"), 0, h + 0.09f, -0.072f, 0.1f, 0.08f, 0.003f); foreach (int e in new[] { -1, 1 }) p.Box(Glow("#DDE6F2"), e * 0.13f, h + 0.09f, -0.072f, 0.05f, 0.03f, 0.003f);
+                float x = w / 2 + 0.2f; p.Box(Steel, x, 1.12f, -0.012f, 0.12f, 0.3f, 0.02f, true); foreach (int e in new[] { -1, 1 }) Disc(p, Glow(e > 0 ? "#FFB25A" : "#DDE6F2"), x, 1.12f + e * 0.06f, -0.028f, 0.024f, 0.012f, 16);
+            }
+
             /// One bottle: body, shoulder, neck, cap and label.
             static void Spirit(Pen p, float x, float y, float z, float h, int i)
             {
