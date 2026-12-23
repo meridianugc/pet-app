@@ -27,9 +27,8 @@ namespace PocketPet
             Look.Ground(parent, Rect.MinMaxRect(inner.xMin, front - 0.2f, inner.xMax, inner.yMax), 0.03f, Look.Concrete(0.5f), "Club apron");
 
             // The building, with a slightly taller center bay.
-            Shapes.Box(parent, V(cx, 4.5f, cz), V(width, 9, depth), black, "Club Nova");
+            HallBody(parent, Around(cx, cz, width, depth), 9, "brick", "#26222C", "#3A3344", 2, "Club Nova");
             Shapes.Box(parent, V(cx, 5.5f, cz + 0.4f), V(12, 11, depth - 0.6f), black, "Club tower");
-            Shapes.Box(parent, V(cx, 9.1f, cz), V(width + 0.4f, 0.3f, depth + 0.4f), trim, "Roof line");
             Shapes.Box(parent, V(cx, 11.1f, cz + 0.4f), V(12.4f, 0.3f, depth - 0.2f), trim, "Tower roof");
             // Neon fins down the front.
             for (int i = 0; i < 8; i++)
@@ -121,8 +120,7 @@ namespace PocketPet
             float cx = inner.center.x, front = inner.yMax - 2.2f, depth = 14, width = 24;
             float cz = front - depth / 2;
             Look.Ground(parent, Rect.MinMaxRect(inner.xMin, front - 0.2f, inner.xMax, inner.yMax), 0.03f, Look.Concrete(0.5f), "Lounge apron");
-            Shapes.Box(parent, V(cx, 4.0f, cz), V(width, 8, depth), wine, "Gilded Lounge");
-            Shapes.Box(parent, V(cx, 8.1f, cz), V(width + 0.4f, 0.3f, depth + 0.4f), gold, "Cornice");
+            HallBody(parent, Around(cx, cz, width, depth), 8, "brick", "#5A1C2A", "#B79A5E", 4, "Gilded Lounge");
             Shapes.Box(parent, V(cx, 0.4f, front + 0.05f), V(width, 0.8f, 0.1f), black, "Base");
             // Warm frosted windows either side of the door.
             foreach (var x in new[] { -8f, -4.5f, 4.5f, 8f })

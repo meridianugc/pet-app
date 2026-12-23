@@ -71,15 +71,31 @@ namespace PocketPet
             t.position = V(c.x, 0, tz);
 
             // The tower: a two-storey glass lobby, then the shaft, a mechanical crown on top.
-            var boxes = new List<(Vector3, Vector3)> { (V(0, 4 + (TowerHeight - 8) / 2, 0), V(w, TowerHeight - 8, d)) };
-            if (!office) boxes.Add((V(0, TowerHeight - 6, 0), V(w - 4, 12, d - 4)));   // the penthouse set back
-            Facade.Build(t, "Facade", boxes);
+            var looks = kind == 0 ? Tailored(4, "#2E3B4E", "#93A3B5", "#9CC4E6", 4) : kind == 1 ? Tailored(8, "#E6DED0", "#F4EFE4", "#C2D8DE", 4) : kind == 2 ? Tailored(5, "#23413A", "#7FA396", "#9AD8C2", 4) : kind == 3 ? Tailored(3, "#6A4A38", "#A88A6C", "#D8C4A4", 4) : Tailored(6, "#3B3F5C", "#7E84A8", "#B4B8E8", 4);
+            var shell = new Kit { Chart = true }; var plan = Around(0, 0, w, d);
+            int shaft = office ? 23 : 21;
+            Shaft(shell, looks, plan, 8, shaft, 11 + kind * 7);
+            if (!office) { Belt(shell, looks.Stone, plan, 8 + shaft * 4, 8.3f + shaft * 4, 0.3f); Shaft(shell, looks, Around(0, 0, w - 4, d - 4), 8 + shaft * 4, 2, 5); }   // the penthouse set back
+            var hall = Around(0, 0, w, d); var stoneWall = Surf.Get(kind == 1 ? "ashlar" : "marble", style.stone);
+            for (int i = 0; i < 4; i++)
+            {
+                var e = new Side(hall, i);
+                e.Box(shell, stoneWall, 0, e.Wide, 7.1f, 8, 0.12f); e.Box(shell, stoneWall, 0, 1.6f, 0, 7.1f, 0.12f); e.Box(shell, stoneWall, e.Wide - 1.6f, e.Wide, 0, 7.1f, 0.12f);
+                float glassWide = e.Wide - 3.2f; int panes = Mathf.Max(1, Mathf.RoundToInt(glassWide / 3));
+                shell.Quad(HallGlass, e.P(1.6f, 0), e.P(1.6f, 7.1f), e.P(e.Wide - 1.6f, 7.1f), e.P(e.Wide - 1.6f, 0), Vector2.zero, new Vector2(0, 7.1f) / 2, new Vector2(panes * 3, 7.1f) / 2, new Vector2(panes * 3, 0) / 2);
+            }
+            ShadeFoot(shell, hall);
+            Sightline.Add(shell.Build(t, "Tower body", true, true));
             var stone = Shapes.Mat(Shapes.Hex(style.stone), 0.45f);
             var metal = Shapes.Mat(Shapes.Hex("#C9CED8"), 0.7f);
-            var lobby = Shapes.Mat(Shapes.Hex("#8FB6D6"), 0.95f);
-            Shapes.Box(t, V(0, 4, 0), V(w, 8, d), stone, "Lobby block");
-            Shapes.Box(t, V(0, 3.6f, -d / 2 - 0.05f), V(w - 6, 6.4f, 0.12f), lobby, "Lobby glass");
-            for (float x = -w / 2 + 3; x <= w / 2 - 3 + 0.01f; x += 3) Shapes.Box(t, V(x, 3.6f, -d / 2 - 0.1f), V(0.18f, 6.4f, 0.12f), metal, "Mullion");
+            // Doors in the middle of the glass.
+            foreach (int e in new[] { -1, 1 })
+            {
+                Shapes.Box(t, V(e * 0.62f, 1.3f, -d / 2 - 0.08f), V(1.18f, 2.6f, 0.06f), Shapes.Mat(Shapes.Hex("#22303C"), 0.95f), "Door");
+                Shapes.Box(t, V(e * 0.12f, 1.3f, -d / 2 - 0.16f), V(0.04f, 1.2f, 0.05f), metal, "Handle");
+                Shapes.Box(t, V(e * 1.27f, 1.35f, -d / 2 - 0.09f), V(0.1f, 2.7f, 0.12f), metal, "Door post");
+            }
+            Shapes.Box(t, V(0, 2.68f, -d / 2 - 0.09f), V(2.64f, 0.12f, 0.12f), metal, "Door head");
             Shapes.Box(t, V(0, 7.3f, -d / 2 - 1.6f), V(w - 4, 0.35f, 3.2f), stone, "Canopy");
             var glow = Shapes.Box(t, V(0, 7.1f, -d / 2 - 1.6f), V(w - 5, 0.03f, 2.8f), Shapes.Glow(Shapes.Hex("#FFE9C4")), "Canopy lights");
             LampGlows.Add(glow.GetComponent<Renderer>());

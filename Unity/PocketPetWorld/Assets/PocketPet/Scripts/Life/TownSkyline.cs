@@ -97,22 +97,30 @@ namespace PocketPet
             var t = new GameObject("Skyline Tower").transform;
             t.SetParent(root, false);
             t.position = V(c.x, 0, c.y);
-            var glass = Shapes.Mat(Shapes.Hex("#2B4A6F"), 0.92f);
             var frame = Shapes.Mat(Shapes.Hex("#C9CED8"), 0.5f);
-            Shapes.Box(t, V(0, 4, 0), V(24, 8, 24), frame, "Base");
-            Shapes.Box(t, V(0, 4, 12.1f), V(10, 6, 0.2f), Shapes.Mat(Shapes.Hex("#9CC3E6"), 0.95f), "Lobby glass");
-            float y = 8;
-            foreach (var (w, h) in new[] { (20f, 60f), (16f, 40f), (12f, 26f) })
+            var k = new Kit { Chart = true }; var look = Tailored(4, "#2B4A6F", "#A9BCCB", "#A6CDF0", 4);
+            var foot0 = Around(0, 0, 24, 24); var white = Sf("marble", "#D8D6D0");
+            for (int i = 0; i < 4; i++)
             {
-                Shapes.Box(t, V(0, y + h / 2, 0), V(w, h, w), glass, "Shaft");
-                for (float b = y + 10; b < y + h - 2; b += 12)
+                var e = new Side(foot0, i);
+                e.Box(k, white, 0, 24, 7.1f, 8, 0.15f); e.Box(k, white, 0, 1.5f, 0, 7.1f, 0.15f); e.Box(k, white, 22.5f, 24, 0, 7.1f, 0.15f);
+                k.Quad(HallGlass, e.P(1.5f, 0), e.P(1.5f, 7.1f), e.P(22.5f, 7.1f), e.P(22.5f, 0), Vector2.zero, new Vector2(0, 7.1f) / 2, new Vector2(21, 7.1f) / 2, new Vector2(21, 0) / 2);
+            }
+            RoofTop(k, look, foot0, 8, 0.8f, 3, false); ShadeFoot(k, foot0);
+            float y = 8;
+            foreach (var (w, floors) in new[] { (20f, 15), (16f, 10), (12f, 6) })
+            {
+                var plan = Around(0, 0, w, w); float h = floors * 4;
+                Shaft(k, look, plan, y, floors, (int)w);
+                for (float b = y + 20; b < y + h - 2; b += 20)
                 {
-                    var band = Shapes.Box(t, V(0, b, 0), V(w + 0.3f, 0.5f, w + 0.3f), Shapes.Glow(Shapes.Hex("#9FD4FF")), "Light band");
+                    var band = Shapes.Box(t, V(0, b, 0), V(w + 0.4f, 0.3f, w + 0.4f), Shapes.Glow(Shapes.Hex("#9FD4FF")), "Light band");
                     LampGlows.Add(band.GetComponent<Renderer>());
                 }
-                Shapes.Box(t, V(0, y + h, 0), V(w + 1, 0.8f, w + 1), frame, "Setback");
+                Belt(k, Pt("#A9BCCB", 0.6f), plan, y + h, y + h + 0.5f, 0.35f); RoofTop(k, look, plan, y + h + 0.45f, 0.9f, 2, false);
                 y += h;
             }
+            Sightline.Add(k.Build(t, "Tower body", true, true));
             Shapes.Cylinder(t, V(0, y + 11, 0), V(0.7f, 11, 0.7f), frame, "Spire");
             var beacon = Shapes.Ball(t, V(0, y + 22.5f, 0), 1.4f, Shapes.Glow(Shapes.Hex("#FF3B30")), "Beacon");
             LampGlows.Add(beacon.GetComponent<Renderer>());

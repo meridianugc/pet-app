@@ -169,7 +169,7 @@ namespace PocketPet
 
         /// The ground floor of a building: shops along the streets, a lobby in the bigger ones, plain
         /// wall with a service door on the alleys.
-        void StreetLevel(Kit k, CityFronts fronts, TowerStyle s, Rect foot, int streets, int seed, int floors, string lobby)
+        void StreetLevel(Kit k, CityFronts fronts, TowerStyle s, Rect foot, int streets, int seed, int floors, string lobby, bool shops = true)
         {
             bool south = (streets & 1) != 0, north = (streets & 2) != 0;
             int main = south ? 0 : north ? 1 : (streets & 4) != 0 ? 2 : 3;
@@ -198,6 +198,7 @@ namespace PocketPet
                     n = Mathf.Max(0, Mathf.FloorToInt((b - a) / ShopWide));
                     for (int j = 0; j < n; j++) spots.Add(frontAtStart ? b - ShopWide * (n - j) : a + ShopWide * j);
                 }
+                if (!shops) { spots.Clear(); if (i == main) spots.Add((e.Wide - ShopWide) / 2); }
                 // Stone between and over the openings; wide stretches without a shop get display windows.
                 float at = 0;
                 for (int j = 0; j <= spots.Count; j++)
@@ -222,7 +223,7 @@ namespace PocketPet
                 {
                     float x = spots[j];
                     int unit = (seed * 5 + i * 7 + j * 11) % CityUnits.Length;
-                    bool hall = i == main && floors >= 6 && j == (spots.Count - 1) / 2;
+                    bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
                     string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : CityUnits[unit].Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);
                     e.Wall(fronts.FarKit, ShopWall, x, x + ShopWide, 0, 3.2f, -0.12f, unit * 9);
