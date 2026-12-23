@@ -45,7 +45,7 @@ interior = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(INTE
 sirens = [o for o in sc.objects if o.type == 'MESH' and o.name.split(".")[0] in ("SirenR", "SirenB", "DrsFlap")]
 for o in sirens: o.name = o.name.split(".")[0]
 # a factory wing stays its own object, so the shop can take it off when a new one goes on
-wing = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(("WingBlade", "WingEnd", "WingPost")) and o not in kit]
+wing = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(("WingBlade", "WingEnd", "WingPost", "SideFin")) and o not in kit]
 rest = [o for o in sc.objects if o.type == 'MESH' and o not in kit and o not in wheels and o not in interior and o not in sirens and o not in wing]
 if wing:
     sel(wing); bpy.ops.object.join(); bpy.context.active_object.name = "StockWing"

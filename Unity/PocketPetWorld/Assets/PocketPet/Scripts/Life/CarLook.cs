@@ -53,6 +53,7 @@ namespace PocketPet
         {
             foreach (var w in wheels.Values) if (w.Cut != null) Destroy(w.Cut);
             if (bodyCut != null) Destroy(bodyCut);
+            if (wingCut != null) Destroy(wingCut);
             if (wrap != null) Destroy(wrap);
             if (paintMat != null) Destroy(paintMat);
             if (plainMat != null) Destroy(plainMat);
