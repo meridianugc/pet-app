@@ -197,7 +197,7 @@ namespace PocketPet
 
         void Update()
         {
-            HandleInput();
+            try { HandleInput(); } catch (Exception e) { Broke("HandleInput", e); }
             if (creator != null) return;
             if (Frozen)
             {
@@ -218,7 +218,7 @@ namespace PocketPet
             Save.minute += minutes;
             while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; }
             if (Save.day != dayBefore) { try { NewDay(); } catch (Exception e) { Broke("NewDay", e); } }
-            Needs.Tick(Save, minutes / 60f, asleep);
+            try { Needs.Tick(Save, minutes / 60f, asleep); } catch (Exception e) { Broke("Needs", e); }
             Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 1.0f, 0, 100);
             Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 1.1f, 0, 100);
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 0.5f, 0, 100);
