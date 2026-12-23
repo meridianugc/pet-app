@@ -57,6 +57,12 @@ namespace PocketPet
                 a.transform.position = at + Vector3.up * 0.02f;
                 // Face away from the wall, toward the street.
                 a.transform.rotation = Quaternion.LookRotation(Flat(NearestBeatDir(at)) + Vector3.forward * 1e-4f);
+                if (i % 3 != 0)
+                {
+                    // The ones sitting up have an old crate under them.
+                    Shapes.Box(Town.transform, at + Vector3.up * 0.21f, new Vector3(0.44f, 0.42f, 0.4f), Look.Wood("#7A5A3E", 1), "Crate").transform.rotation = a.transform.rotation;
+                    a.transform.position = at + Vector3.up * (0.42f + Sim.SitLift);
+                }
                 a.Play(i % 3 == 0 ? "defeat" : "sitdown");
                 flatsGuys.Add(new FlatsGuy { Body = a, Sits = true, NextLine = Time.time + UnityEngine.Random.Range(6f, 20f) });
                 StartCoroutine(FreezeLater(a, i % 3 == 0 ? "defeat" : "sitdown", 2.5f));
@@ -225,7 +231,7 @@ namespace PocketPet
             int good = have[UnityEngine.Random.Range(0, have.Count)];
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 4));
             // Flats buyers pay a bit more: they want it now.
-            int pay = qty * Mathf.RoundToInt(Goods[good].sell * UnityEngine.Random.Range(1.05f, 1.3f));
+            int pay = qty * Mathf.RoundToInt(StreetPrice(good, You.transform.position) * UnityEngine.Random.Range(1.05f, 1.3f));
 
             // Come from somewhere just out of view on the sidewalk.
             var ang = UnityEngine.Random.Range(0f, 360f);

@@ -6,10 +6,11 @@ namespace PocketPet
     /// the cliffside homes you can buy in Realty, bonfires and weekend fireworks.
     public partial class Town
     {
-        /// The bluff-top mansions sold in the Realty app (x along Shore Boulevard; they sit at z -668).
-        public static readonly float[] BeachHomeX = { -450, -382, -314, -246, -178, -144 };
+        /// The Cliffside homes sold in the Realty app (x along Shore Boulevard). The last is Cliffside
+        /// Manor, up on its own point: its front door is on the motor court.
+        public static readonly float[] BeachHomeX = { -435.5f, -396.5f, -338, -299, -240.5f, -146 };
         public const float BeachHomeZ = -668;
-        public static Vector3 BeachHomeStand(int i) => new Vector3(BeachHomeX[i], 0, -660.1f);
+        public static Vector3 BeachHomeStand(int i) => new Vector3(BeachHomeX[i], 0, i == 5 ? -727.4f : -650.1f);
         public static readonly Vector3 TikiAt = new Vector3(255, 0, -664);
         public static readonly Vector3 HeliPad = new Vector3(712, 0, -667);
         public static readonly Vector3 RideRollAt = new Vector3(140, 0, -659);
@@ -146,14 +147,6 @@ namespace PocketPet
                 }
                 Solids.Add(new Rect(a.x - 2.1f, a.z - 1.9f, 8.6f, 2.8f));
                 SetSite("rideroll", a + V(0, 0, 0.9f), 180);
-            }
-
-            // Doors on the cliffside homes for sale in Realty.
-            var glassDoor = Shapes.Mat(Shapes.Hex("#24303E"), 0.92f);
-            foreach (var x in BeachHomeX)
-            {
-                Shapes.Box(root, V(x, 1.2f, -661.95f), V(1.9f, 2.4f, 0.08f), glassDoor, "Front door");
-                Shapes.Box(root, V(x, 0.05f, -661.0f), V(2.6f, 0.1f, 1.2f), Shapes.Mat(Shapes.Hex("#CFC9BF"), 0.2f), "Step");
             }
 
             // Bonfires in the fire pits after dark.

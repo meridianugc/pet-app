@@ -72,7 +72,7 @@ namespace PocketPet
             if (turbo > 0)
             {
                 int n = turbo >= 2 ? 2 : 1;
-                float s = turbo == 3 ? 1.3f : 1f;
+                float s = turbo == 3 ? 1.55f : 1.3f;   // big enough to read from the chase camera
                 for (int i = 0; i < n; i++)
                 {
                     float sx = n == 1 ? (sc > 0 ? 1 : 0) : (i == 0 ? -1 : 1);
@@ -160,9 +160,11 @@ namespace PocketPet
                 foreach (var wh in sh.wheels)
                 {
                     float sx = Mathf.Sign(wh.x), rr = sh.wheelR * (0.5f + brakes * 0.06f);
-                    var rot = Part(Shapes.Cylinder(root, new Vector3(wh.x - sx * 0.07f, wh.y, wh.z), new Vector3(rr * 2, 0.012f, rr * 2), Shapes.Mat(Shapes.Hex("#8C8F96"), 0.7f), "Rotor"));
+                    // Just behind the spokes: swapped rims and the Legends cars have a closed barrel further in.
+                    float deep = c.Spec.Width > 0 || Pick(RimDesigns, Save.carRim) != null ? CarDress.On(c).RimFace(wh) - 0.098f : -0.07f;
+                    var rot = Part(Shapes.Cylinder(root, new Vector3(wh.x + sx * deep, wh.y, wh.z), new Vector3(rr * 2, 0.012f, rr * 2), Shapes.Mat(Shapes.Hex("#8C8F96"), 0.7f), "Rotor"));
                     rot.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                    var cal = Part(Shapes.RoundedBox(root, new Vector3(wh.x - sx * 0.06f, wh.y + rr * 0.75f, wh.z - rr * 0.35f), new Vector3(0.05f, rr * 0.5f, rr * 0.75f), red, "Big caliper", false, 0.015f));
+                    var cal = Part(Shapes.RoundedBox(root, new Vector3(wh.x + sx * (deep + 0.01f), wh.y + rr * 0.62f, wh.z - rr * 0.3f), new Vector3(0.034f, rr * 0.45f, rr * 0.75f), red, "Big caliper", false, 0.015f));
                     cal.transform.localRotation = Quaternion.Euler(30, 0, 0);
                 }
 
@@ -202,6 +204,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             Save.minute = 13 * 60;
             Save.money = 120000;
+            You.transform.position = BayAt + new Vector3(-30, 0, 12);   // out of the pictures
             int n = 720;
             foreach (var kit in new[] { "bl-mustang", "bl-370z", "bl-sti", "bl-720s" })
             {
@@ -213,7 +216,8 @@ namespace PocketPet
                 Save.carParts[0] = 2; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2; Save.carParts[11] = 1; Save.nitrous = 2;
                 RebuildCar();
                 if (MyCar == null) continue;
-                MyCar.transform.SetPositionAndRotation(new Vector3(102f, 0, -25.3f), Quaternion.Euler(0, 90, 0));
+                MyCar.transform.SetPositionAndRotation(new Vector3(BayAt.x, 0, BayAt.z), Quaternion.Euler(0, 90, 0));   // in the Row Motors bay, walls hidden
+                HideBayWalls(true);
                 MyCar.Stop(); MyCar.Running = true;
                 MyCar.Spec = MySpec(); ApplyMods(MyCar);
                 var t = MyCar.transform;

@@ -39,8 +39,8 @@ namespace PocketPet
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Rig.Bounds = Town.CamBounds;
-            Rig.Cam.farClipPlane = 320;
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            Rig.Cam.farClipPlane = Reach.Far;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             SpawnMyCar();
             SetUpDealer();
         }
@@ -54,8 +54,16 @@ namespace PocketPet
             if (!superOut) PhantomLookOut();
             // Every time you come back to the game, your car is home in the driveway
             // (unless it's parked down in your vault).
+            // Parked in a city garage, it's still in its bay.
             if (keepSpot) Save.carBelow = false;
-            if (!Save.carBelow && !Shooting && !keepSpot)
+            var garage = Save.carBelow ? null : ParkingGarage.ById(Save.carGarage);
+            if (garage == null || !garage.Valid(Save.carBay)) { garage = null; Save.carGarage = 0; }
+            if (garage != null && !keepSpot)
+            {
+                var bay = garage.BaySpot(Save.carBay);
+                Save.carX = bay.x; Save.carZ = bay.z; Save.carYaw = garage.BayYaw(Save.carBay); Save.parkedOnStreetAt = -1;
+            }
+            else if (!Save.carBelow && !Shooting && !keepSpot)
             {
                 if (Save.carHome == 1 && Save.villa == 0) Save.carHome = 0;
                 var (spot, yaw) = CarHomeSpot(Save.carHome);
@@ -63,11 +71,11 @@ namespace PocketPet
             }
             if (Save.carBelow && Vault != null) { Save.carX = Vault.VaultSpot.x; Save.carZ = Vault.VaultSpot.z; Save.carYaw = 0; }
             var spec = Car.Lineup[Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1)];
-            MyCar = Car.Spawn(transform, spec, new Vector3(Save.carX, 0, Save.carZ), Save.carYaw);
+            MyCar = Car.Spawn(transform, spec, new Vector3(Save.carX, garage != null ? garage.BaySpot(Save.carBay).y : keepSpot ? spawnY : 0, Save.carZ), Save.carYaw);
             MyCar.Fuel = Save.carFuel;
             MyCar.SetUpSound();
             MyCar.Running = false;
-            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); };
+            MyCar.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); Rig.Knock(v); };
             carThing = MyCar.gameObject.AddComponent<Thing>();
             carThing.Id = "car";
             carThing.Title = spec.Full;
@@ -77,6 +85,8 @@ namespace PocketPet
             ApplyMods(MyCar);
             MyCar.Spec = MySpec();
         }
+
+        float spawnY;       // SpawnMyCar(true) up on a garage deck: how high
 
         static void Buzz()
         {
@@ -204,8 +214,8 @@ namespace PocketPet
             Hud.CloseMenu();
             Hud.SetDriving(true);
             Dash.Show(true);
-            RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 210;
-            Sfx("ui_open_002", 0.5f);
+            RenderSettings.fogStartDistance = Reach.FogNearCar; RenderSettings.fogEndDistance = Reach.FogFarCar;
+            Sfx("car_door", 0.7f);
             if (Save.First("drive")) Toast("Hold GAS to go and BRAKE to stop. Keep holding BRAKE to back up.");
         }
 
@@ -213,6 +223,7 @@ namespace PocketPet
         {
             if (!InCar) return;
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
+            if (ValetAtDepartures()) return;
             if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
             InCar = false;
             MyCar.Player = false;
@@ -224,6 +235,7 @@ namespace PocketPet
             var t = MyCar.transform;
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
+            if (ParkingGarage.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
             if (boating) door = BoatLanding();
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
@@ -235,20 +247,23 @@ namespace PocketPet
             else if ((raidStage == 3 || raidStage == 4) && (raidAt - t.position).magnitude < 60) UnloadCrew();
             Rig.Mode = CameraRig.View.Overview;
             Rig.Yaw = t.eulerAngles.y; Rig.Pitch = 46; Rig.Distance = 13;
+            // In a garage: look past the car, not over its roof.
+            if (ParkingGarage.At(t.position) != null) Rig.Yaw += Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28;
             Rig.Focus = door;
             Rig.FollowTarget = You.transform;
             Rig.Snap();
             Hud.SetDriving(false);
             Dash.Show(false);
             Dash.SetAction(null, null);
-            RenderSettings.fogStartDistance = 34; RenderSettings.fogEndDistance = 120;
+            RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
             if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
-            if (superOut) { AfterExitSuper(); Sfx("ui_close_002", 0.5f); return; }
+            if (superOut) { AfterExitSuper(); Sfx("car_door", 0.7f); return; }
             SaveCar();
             PlaceCarThing();
-            Sfx("ui_close_002", 0.5f);
+            Sfx("car_door", 0.7f);
             if (testing) { AfterExitCar(); return; }
+            if (OwnCar && ParkedInGarage()) return;
             var p = t.position;
             if (Town.OnRoad(p) && !Town.Parked(p) && raidStage == 0)
             {
@@ -282,7 +297,9 @@ namespace PocketPet
 
         void DriveTick()
         {
-            if (liftBusy) { MyCar.Throttle = MyCar.Brake = MyCar.Steer = 0; return; }
+            if (liftBusy || tucking) { MyCar.Throttle = MyCar.Brake = MyCar.Steer = 0; return; }
+            // Out in an F1 car: yours stays parked in the paddock.
+            if (GpOn) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = 1; MyCar.Handbrake = MyCar.Nitro = false; MyCar.Running = false; Rig.IgnoreFinger = Dash.Wheel.Finger; You.transform.position = MyCar.transform.position; return; }
             float g = Dash.Gas, b = Dash.Brake;
             if (StripOn) { }
             else if (!reverseGear)
@@ -305,6 +322,7 @@ namespace PocketPet
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
             if (StripOn) StripControls(g, b);
+            if (SlideOn) SlideControls();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
@@ -316,7 +334,7 @@ namespace PocketPet
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
-            else if (StripOn) Dash.SetAction(null, null);
+            else if (StripOn || SlideOn) Dash.SetAction(null, null);
             else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
@@ -324,7 +342,11 @@ namespace PocketPet
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(LiftDown(true)));
             else if (!testing && (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Customize your " + MyCar.Spec.Name, OpenBay);
             else if (Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
+            else if (ParkAction(out var parkText, out var parkAct)) Dash.SetAction(parkText, parkAct);
             else if (StripAction(out var stripText, out var stripAct)) Dash.SetAction(stripText, stripAct);
+            else if (SlideAction(out var slideText, out var slideAct)) Dash.SetAction(slideText, slideAct);
+            else if (CircuitAction(out var gpText, out var gpAct)) Dash.SetAction(gpText, gpAct);
+            else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
@@ -391,8 +413,9 @@ namespace PocketPet
             darkness = lamps;
             if (Town == null) return;
             bool on = lamps > 0.3f;
+            Town.MainNight(lamps);
             foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
-            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 1.2f, lamps); }
+            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps); }
             Traffic.Night = lamps > 0.5f;
         }
 
@@ -623,7 +646,7 @@ namespace PocketPet
             Save.car = index;
             Save.carClaimed = true;
             Save.carFuel = 100;
-            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0;
+            Save.carPaint = ""; Save.carGlow = ""; Save.carSpoiler = false; Save.carStage = 0; Save.carParts = new int[PerfParts.Length]; Save.carRim = Save.carCaliper = Save.carTint = 0; Save.kit = new int[10]; Save.kitFinish = 0; Save.nitrous = 0; Save.carLook = new CarLook();
             Save.carX = Town.DealerExit.x; Save.carZ = Town.DealerExit.z; Save.carYaw = Town.DealerExitYaw;
             Save.parkedOnStreetAt = -1;
             SpawnMyCar(true);   // the new car waits on the lot, ready to drive off

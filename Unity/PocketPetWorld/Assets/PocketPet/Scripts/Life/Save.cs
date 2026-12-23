@@ -18,6 +18,8 @@ namespace PocketPet
         public int stage, rim, caliper, tint, kitFinish, nitrous;
         public int[] parts = new int[12], kit = new int[10];
         public float fuel = 100;
+        public CarLook look = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
+        public int garage, bay;       // parked in a city garage (0 = no), and in which bay
     }
 
     /// Everything about your life that is kept between sessions.
@@ -61,6 +63,7 @@ namespace PocketPet
         public long parkedOnStreetAt = -1;
         public bool billsOff, powerOff, repo; public int billsSince = -1, credit = 650;   // bills with teeth, and your credit score
         public int carHome;
+        public int carGarage, carBay;   // the car you're using is parked in this city garage (0 = no) and bay
         public int[] kit = new int[10]; public int kitFinish;   // body kit styles per part, and the kit finish
         public float buzz;   // drinks in you; wears off
         public int nitrous;   // 0 none, 1 single bottle, 2 dual bottles   // where your car waits when you open the game: 0 your driveway, 1 the Willow villa
@@ -91,6 +94,7 @@ namespace PocketPet
         public bool carSpoiler;
         public int carStage, loanLeft, loanWeekly;
         public int carRim, carCaliper, carTint;   // auto shop looks: wheel finish, caliper color, window tint (0 = factory)
+        public CarLook carLook = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
         public int[] carParts = new int[12];   // performance parts on your car, 0 stock to 3 race
         // Ride share, online shop, garden.
         public bool rideOnline, ridePlus;
@@ -139,6 +143,11 @@ namespace PocketPet
         public int stripWins, stripRuns, stripBeat, stripDay = -1, stripRaced;   // Redline Dragway (beat / raced: one bit per rival)
         public int stripBeatPro, stripBeatOutlaw;   // the harder ladders, for faster cars
         public float stripBest, stripBestMph;
+        public int driftRuns, driftWins, driftBeat, driftDay = -1, driftRaced;   // Sidewinder Drift Park (beat / raced: one bit per rival)
+        public float driftBest;
+        public int f1Team, f1Podium, f1Won, f1Wins, f1Races, f1Day = -1, f1Raced;   // Silver Bay Circuit (podium / won / raced: one bit per event)
+        public bool f1Licence, f1Champion;
+        public float f1Best;
         public int dirty, runners, laundered, crewSold;
         public int runnerPacks = 50;  // bags each runner sells a night: more money, more risk
         public int runNight = -1, runBags, runCash, runLost; public bool runReported = true;   // the runners' night so far
@@ -200,6 +209,20 @@ namespace PocketPet
         public bool kingpinMode, compartment;
         public List<BulkOrder> bulk = new List<BulkOrder>();
         public int bulkDay = -1, bulkDone, bulkLost, bulkTotal, bulkSeq;
+        // Dealer market (LifeMarket.cs): events, stash quality in stars, your brand, regulars + VIPs.
+        public List<MktEvent> mktEvents = new List<MktEvent>();
+        public float[] quality = new float[9];
+        public string brandName = "";
+        public int brandColor;
+        public float brandRep;
+        public List<Client> clients = new List<Client>();
+        // The law fights back (LifeCase.cs): evidence board, the rat, stings.
+        public List<Evidence> evidence = new List<Evidence>();
+        public string ratName = "";
+        public int ratDay = -1, burnerUntil = -1, stings, stingsDodged, ratsCaught;
+        public List<string> ratClues = new List<string>();
+        public List<string> burnedNames = new List<string>();
+        public int heistTipDay = -1, heists;
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -242,6 +265,13 @@ namespace PocketPet
                         if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
                         if (s.bulk == null) s.bulk = new List<BulkOrder>();
+                        if (s.mktEvents == null) s.mktEvents = new List<MktEvent>();
+                        if (s.clients == null) s.clients = new List<Client>();
+                        if (s.evidence == null) s.evidence = new List<Evidence>();
+                        if (s.ratClues == null) s.ratClues = new List<string>();
+                        if (s.burnedNames == null) s.burnedNames = new List<string>();
+                        if (s.ratName == null) s.ratName = "";
+                        if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();

@@ -17,10 +17,10 @@ namespace PocketPet
         public readonly List<Renderer> ChainLights = new List<Renderer>();
         public static readonly Vector3 PineDock = new Vector3(-1360, 0, 104);
 
-        static readonly Material PineSnow = Shapes.Mat(Shapes.Hex("#F3F6FA"), 0.45f);
-        static readonly Material PineStone = Shapes.Mat(Shapes.Hex("#8A8580"), 0.1f);
-        static readonly Material PineConcrete = Shapes.Mat(Shapes.Hex("#B8B4AC"), 0.15f);
-        static readonly Material PineTrim = Shapes.Mat(Shapes.Hex("#3A2A1E"), 0.2f);
+        static readonly Material PineSnow = Surf.Get("snow", "#F3F6FA", 1, true);
+        static readonly Material PineStone = Surf.Get("ashlar", "#8A8580");
+        static readonly Material PineConcrete = Surf.Get("concrete", "#B8B4AC");
+        static readonly Material PineTrim = Surf.Get("timber", "#3A2A1E");
         static readonly Material PineGlass = Shapes.Mat(Shapes.Hex("#2B3440"), 0.9f);
         static readonly Material PineRail = Shapes.Mat(Shapes.Hex("#9AA1A8"), 0.6f);
         Transform pineRoot;
@@ -326,6 +326,7 @@ namespace PocketPet
                         if (NearPad(c0 + right * side * (half + 2)) || NearPad(c1 + right * side * (half + 2))) continue;
                         if (p.Name == "Pinecrest Pass" && Mathf.Abs(c0.y - 430) < 1 && c0.x < -795 && c0.x > -905) continue;   // in the snow shed
                         if (p.Name == "Pinecrest Pass" && side > 0 == (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - StripRoadX) < 9) continue;   // the dragway gate
+                        if (p.Name == "Pinecrest Pass" && side > 0 != (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - DriftGateX) < 9) continue;   // the drift park gate
                         float n0 = Mathf.PerlinNoise(c0.x * 0.2f, c0.y * 0.2f) * 0.35f, n1 = Mathf.PerlinNoise(c1.x * 0.2f, c1.y * 0.2f) * 0.35f;
                         var in0 = OnRoad(c0 + right * side * (half + 0.1f), 0.05f); var in1 = OnRoad(c1 + right * side * (half + 0.1f), 0.05f);
                         var top0 = OnRoad(c0 + right * side * (half + 0.9f), 0.35f + n0); var top1 = OnRoad(c1 + right * side * (half + 0.9f), 0.35f + n1);
@@ -496,7 +497,7 @@ namespace PocketPet
                 water.Quad(E(a0, 0, Mtn.LakeY), E(a0, 0.86f, Mtn.LakeY), E(a1, 0.86f, Mtn.LakeY), E(a1, 0, Mtn.LakeY));
                 ice.Quad(E(a0, 0.84f, Mtn.LakeY + 0.02f), E(a0, 0.97f, Mtn.LakeY + 0.02f), E(a1, 0.97f, Mtn.LakeY + 0.02f), E(a1, 0.84f, Mtn.LakeY + 0.02f));
             }
-            Emit(water, Shapes.Mat(Shapes.Hex("#3E7FA8"), 0.92f), "Lake water", false, g);
+            Emit(water, Surf.Water("#1F5468", 0.5f), "Lake water", false, g);
             Emit(ice, Shapes.Mat(Shapes.Hex("#DDEBF3"), 0.7f), "Shore ice", false, g);
             // You can't walk out onto the water, except along the dock.
             float dx0 = PineDock.x - 1.4f, dx1 = PineDock.x + 1.4f, dockEnd = Mtn.LakeC.y + 30;

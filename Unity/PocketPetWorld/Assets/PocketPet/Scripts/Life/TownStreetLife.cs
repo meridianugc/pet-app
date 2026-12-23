@@ -43,6 +43,7 @@ namespace PocketPet
         /// Is there anything solid within pad of p?
         bool Crowded(Vector3 p, float pad)
         {
+            if (ParkingGarage.InKeep(p, pad)) return true;
             var q = new Rect(p.x - pad, p.z - pad, pad * 2, pad * 2);
             for (int x = Mathf.FloorToInt(q.xMin / 10); x <= Mathf.FloorToInt(q.xMax / 10); x++)
                 for (int z = Mathf.FloorToInt(q.yMin / 10); z <= Mathf.FloorToInt(q.yMax / 10); z++)
@@ -104,6 +105,16 @@ namespace PocketPet
                             if (Nodes.Exists(nd => (nd.P - c).magnitude < 10)) continue;
                             var k = StreetKit(c);
                             int h = (int)(Mathf.Abs(c.x * 7 + c.z * 13)) + slot;
+                            if (c.x < CliffEast && c.z < -455 && c.z > -660)
+                            {
+                                // Cliffside keeps its views: a tall palm now and then, none in front of the manor.
+                                if (slot % 4 == 0 && !(c.z < -640 && c.x > -200) && !Crowded(c, 0.9f))
+                                {
+                                    k.Box(grate, c + Vector3.up * 0.02f, new Vector3(1.5f, 0.04f, 1.5f), 0, 0.5f);
+                                    Tree(c.x, c.z, 0, h, false);
+                                }
+                                continue;
+                            }
                             if (slot % 2 == 0)
                             {
                                 // A street tree in an iron grate.
@@ -250,6 +261,7 @@ namespace PocketPet
         /// Street furniture near the camera only.
         void StreetLod(Vector3 cam)
         {
+            MainLod(cam);
             foreach (var (go, c) in nameBlades)
             {
                 bool on = Mathf.Abs(c.x - cam.x) < 90 && Mathf.Abs(c.z - cam.z) < 90;

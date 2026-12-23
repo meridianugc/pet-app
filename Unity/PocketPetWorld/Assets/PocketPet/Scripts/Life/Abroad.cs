@@ -253,6 +253,7 @@ namespace PocketPet
                 if (++n % 6 == 0) yield return null;
             }
             kits.Clear();
+            Crumb("built " + prefix + " part, " + n + " tiles");
             yield return null;
         }
 
@@ -278,6 +279,31 @@ namespace PocketPet
             bool any = false;
             foreach (var l in Lands) if (l != keep && l.Built) { Unload(l); any = true; }
             if (any) { Resources.UnloadUnusedAssets(); System.GC.Collect(); }
+        }
+
+        // ---------- Crash breadcrumbs ----------
+
+        /// The last thing the flight or a country build was doing, with memory in use, kept in a
+        /// file until the flight lands. If the game dies mid-flight it's still there next launch.
+        public static string CrumbPath => System.IO.Path.Combine(Application.persistentDataPath, "flight-crumb.txt");
+        public static string LastCrumb;
+        public static readonly System.Text.StringBuilder CrumbLog = new System.Text.StringBuilder();
+
+        public static long MemMB => UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / (1024 * 1024);
+
+        public static void Crumb(string stage)
+        {
+            try
+            {
+                if (stage == null) { if (System.IO.File.Exists(CrumbPath)) System.IO.File.Delete(CrumbPath); return; }
+                long alloc = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024);
+                long mono = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / (1024 * 1024);
+                string line = System.DateTime.Now.ToString("HH:mm:ss") + " " + stage + " · " + alloc + " MB used, " + MemMB + " MB reserved, " + mono + " MB scripts, phone " + SystemInfo.systemMemorySize + " MB";
+                LastCrumb = line;
+                CrumbLog.AppendLine(line);
+                System.IO.File.AppendAllText(CrumbPath, line + "\n");
+            }
+            catch { }
         }
     }
 }

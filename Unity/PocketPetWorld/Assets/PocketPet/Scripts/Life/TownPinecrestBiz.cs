@@ -242,7 +242,7 @@ namespace PocketPet
             // The hot springs: two steaming pools in a ring of rocks.
             var hs = new GameObject("Hot springs").transform; hs.SetParent(root0, false);
             var rock = Shapes.Mat(Shapes.Hex("#6E6A66"), 0.15f);
-            var water = Shapes.Mat(Shapes.Hex("#5FB8C0"), 0.95f);
+            var water = Surf.Water("#4FA8B0", 0.8f);
             for (int p = 0; p < SpringPools.Length; p++)
             {
                 var at = SpringPools[p];
@@ -296,7 +296,7 @@ namespace PocketPet
             for (int i = 0; i < pineAFrames.Count && picks.Count < 4; i += 2) picks.Add((pineAFrames[i], 180, true));
             for (int i = 1; i < pineNorthHomes.Count && picks.Count < 6; i += 3) picks.Add((pineNorthHomes[i], 0, false));
             var tub = Shapes.Mat(Shapes.Hex("#7A5236"), 0.2f);
-            var tubWater = Shapes.Mat(Shapes.Hex("#6CC3D0"), 0.95f);
+            var tubWater = Surf.Water("#4FA8B8", 0.6f);
             foreach (var (front, yaw, aframe) in picks)
             {
                 var rot = Quaternion.Euler(0, yaw, 0);

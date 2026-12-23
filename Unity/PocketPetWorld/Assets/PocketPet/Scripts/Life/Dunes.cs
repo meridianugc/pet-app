@@ -17,6 +17,7 @@ namespace PocketPet
 
         public static float H(float x, float z)
         {
+            if (z < -646) return Manor.H(x, z);
             if (x <= Area.xMin || x >= Area.xMax || z <= Area.yMin || z >= Area.yMax) return 0;
             float edge = Mathf.Min(Mathf.Min(x - Area.xMin, Area.xMax - x), Mathf.Min(z - Area.yMin, Area.yMax - z));
             float fall = Mathf.SmoothStep(0, 1, Mathf.Clamp01((edge - 3) / 32f));
@@ -40,6 +41,9 @@ namespace PocketPet
 
         public static Material Sand()
         {
+            // The dunes' texture coordinates run at a sixth of a repeat per meter, not a half.
+            var real = Surf.Ready ? Surf.Get("sand", Shapes.Hex("#DDBF8E"), 3, true) : null;
+            if (real != null) return real;
             const int S = 256;
             var tex = new Texture2D(S, S, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var rng = new System.Random(5);
@@ -89,7 +93,7 @@ namespace PocketPet
                         }
                     var mesh = new Mesh { name = "Dunes" };
                     mesh.vertices = verts; mesh.uv = uv; mesh.SetTriangles(tris, 0);
-                    mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                    mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
                     var go = new GameObject("Sand");
                     go.transform.SetParent(parent, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;

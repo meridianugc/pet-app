@@ -44,10 +44,10 @@ namespace PocketPet
         class Join { public float A, B; public bool Neg, Pos; }
         readonly Dictionary<Road, List<Join>> joins = new Dictionary<Road, List<Join>>();
 
-        static readonly Material DeckSide = Shapes.Mat(Shapes.Hex("#C9C4BA"), 0.18f);
-        static readonly Material DeckUnder = Shapes.Mat(Shapes.Hex("#9A958C"), 0.1f);
-        static readonly Material Fascia = Shapes.Mat(Shapes.Hex("#DDD8CE"), 0.22f);
-        static readonly Material Footing = Shapes.Mat(Shapes.Hex("#8A867E"), 0.08f);
+        static readonly Material DeckSide = Surf.Get("concrete", "#C9C4BA");
+        static readonly Material DeckUnder = Surf.Get("concrete", "#9A958C");
+        static readonly Material Fascia = Surf.Get("concrete", "#DDD8CE");
+        static readonly Material Footing = Surf.Get("concrete", "#8A867E");
         static readonly Material Joint = Shapes.Mat(Shapes.Hex("#3A3D44"), 0.5f);
 
         static float Lat(Road r, Vector3 p) => r.Horizontal ? p.z - r.At : p.x - r.At;
@@ -181,7 +181,7 @@ namespace PocketPet
             var s = H(LoopS);
             Hill(s, -63, 7, 50, 40); Hill(s, 261, 6, 45, 20); Hill(s, 500, 2.4f, 18);
             Hill(H(LoopN), 66, 7, 50, 40);
-            Hill(Vt(LoopW), -67, 8, 55, 60);
+            // (Loop 1 West's hill made way for I-10's ramps beside it.)
             var e = Vt(LoopE);
             Hill(e, 27, 2.6f, 22); Hill(e, -295, 2.6f, 22);
             Hill(Roads.Find(o => o.Name == "Route 9"), -305, 6, 45, 20);
@@ -221,7 +221,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > best && h <= limit) best = h;
             }
-            return best;
+            return Mathf.Max(best, WayBelow(x, z, limit, pad));
         }
 
         /// The deck under a road marking at (x, z), counting only roads running the same way as it.
@@ -249,6 +249,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > y && h < best) best = h;
             }
+            foreach (var h in WaysAt(x, z, pad, hitsA)) if (h.H > y && h.H < best) best = h.H;
             return best;
         }
 
@@ -259,6 +260,8 @@ namespace PocketPet
         public static float GroundY(float x, float z, float fromY)
         {
             if (z < -5000) return Abroad.H(x, z);
+            var garage = ParkingGarage.At(x, z);
+            if (garage != null) return garage.GroundY(x, z, fromY);
             float g = x < Mtn.East ? Mtn.H(x, z) : Dunes.H(x, z);
             if (I != null && I.Spans.Count > 0) g = Mathf.Max(g, I.DeckY(x, z, fromY));
             return g;
@@ -274,7 +277,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > 0.05f && p.y >= h - 0.6f && p.y <= h + 5f) return true;
             }
-            return false;
+            return OnWayDeck(p);
         }
 
         /// Up on a deck, clear of everything on the ground (trees, signs and lamps below don't count).
@@ -299,6 +302,7 @@ namespace PocketPet
                     if (h < 0.05f || Mathf.Abs(h - from.y) > 1.6f) continue;
                     count++; only = r;
                 }
+                if (WayRail(from, to, count > 0)) return true;
                 if (count == 0)
                 {
                     // Off the end of a ramp onto the road is fine; over the side is the rail.
@@ -326,6 +330,7 @@ namespace PocketPet
                 if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return true;   // a hillside / the solid end of a ramp
             }
+            if (WaySide(from, to)) return true;
             if (from.y < 2)
                 foreach (var p in pierRects) if (p.Contains(new Vector2(to.x, to.z))) return true;
             return false;

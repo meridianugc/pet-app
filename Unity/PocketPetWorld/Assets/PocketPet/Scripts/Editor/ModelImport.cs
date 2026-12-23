@@ -28,12 +28,14 @@ namespace PocketPet.EditorTools
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.importAnimation = true;
+            if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
         }
 
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).
         void OnPreprocessAudio()
         {
-            if (!assetPath.Replace('\\', '/').Contains("/EngineBanks/")) return;
+            string at = assetPath.Replace('\\', '/');
+            if (!at.Contains("/EngineBanks/") && !at.Contains("/CarAudio/")) return;
             var importer = (AudioImporter)assetImporter;
             importer.forceToMono = true;
             importer.loadInBackground = false;
@@ -46,6 +48,28 @@ namespace PocketPet.EditorTools
 
         void OnPreprocessTexture()
         {
+            // Gun photos keep their own 2:1 shape instead of being squeezed to a power of two.
+            var path = assetPath.Replace('\\', '/');
+            if (path.Contains("/GunPhotos/") || path.Contains("/GunRenders/"))
+            {
+                var photo = (TextureImporter)assetImporter;
+                photo.npotScale = TextureImporterNPOTScale.None; photo.maxTextureSize = 1024; photo.mipmapEnabled = true; photo.wrapMode = TextureWrapMode.Clamp;
+                return;
+            }
+            if (path.Contains("/Tex/House/"))
+            {
+                // House surfaces: *_n are normal maps; the palette is flat color cells and must stay exact.
+                var house = (TextureImporter)assetImporter;
+                if (path.EndsWith("_n.png")) house.textureType = TextureImporterType.NormalMap;
+                house.wrapMode = TextureWrapMode.Repeat;
+                house.anisoLevel = 4;
+                if (path.EndsWith("/palette.png"))
+                {
+                    house.mipmapEnabled = false; house.filterMode = FilterMode.Point;
+                    house.textureCompression = TextureImporterCompression.Uncompressed;
+                }
+                return;
+            }
             if (!InPacks) return;
             var importer = (TextureImporter)assetImporter;
             importer.alphaIsTransparency = true;

@@ -49,6 +49,7 @@ namespace PocketPet
         public bool BoatWater(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
+            if (p.x > -214 && p.x < -96 && p.z > -778) return false;      // the rocks round Cliffside Manor
             if (p.x < World.xMin + 6 || p.x > World.xMax - 6 || p.z < World.yMin + 6) return false;
             if (p.x > RiverW + 1 && p.x < RiverE - 1 && p.z < CoastZ - 12 && p.z >= SandEdge - 12) return true;
             if (p.z > SandEdge - 12) return p.x > HarborWest + 0.8f && p.x < RiverW && p.z < -681.5f && HarborFree(q);
@@ -82,17 +83,61 @@ namespace PocketPet
         void Waves()
         {
             var g = new GameObject("Waves").transform; g.SetParent(root, false);
-            var swellM = Shapes.Mat(Shapes.Hex("#4FA9D6"), 0.9f);
-            var foamM = Shapes.Mat(new Color(1, 1, 1, 0.85f), 0.35f);
+            var swellM = Surf.Water("#1D7C98", 0f, 1.2f);
+            var foamM = HouseMat.For("Foam#FFFFFF");
             // Each wave runs in two pieces, either side of Sunset Pier.
-            foreach (var (x0, x1) in new[] { (CliffEast - 60, PierX - PierHalf - 0.4f), (PierX + PierHalf + 0.4f, HarborWest - 1) })
+            foreach (var (x0, x1) in new[] { (PalmWest + 6, -216f), (CliffEast + 4, PierX - PierHalf - 0.4f), (PierX + PierHalf + 0.4f, HarborWest - 1) })
                 for (int i = 0; i < WaveCount; i++)
                 {
-                    var b = Shapes.Box(g, V((x0 + x1) / 2, OceanY, 0), V(x1 - x0, 1, 1), swellM, "Swell").transform;
-                    b.localRotation = Quaternion.Euler(-18, 0, 0);
-                    var f = Shapes.Box(g, V((x0 + x1) / 2, OceanY, 0), V(x1 - x0, 1, 1), foamM, "Whitewater").transform;
+                    var b = Strip(g, "Swell", x0, x1, i * 31 + x0, true, swellM);
+                    var f = Strip(g, "Whitewater", x0, x1, i * 31 + x0, false, foamM);
                     swells.Add(new Swell { body = b, foam = f, x0 = x0, x1 = x1 });
                 }
+        }
+
+        /// Lacy foam where the water meets the sand.
+        void ShoreFoam(float x0, float x1)
+        {
+            var m = HouseMat.For("Foam#FFFFFF");
+            foreach (var (dz, w) in new[] { (3.2f, 4.2f), (10.5f, 3f) })
+            {
+                var t = Strip(root, "Surf foam", x0, x1, x0 + dz * 9, false, m);
+                t.position = V((x0 + x1) / 2, OceanY + 0.03f, SandEdge - dz); t.localScale = V(1, 1, w);
+            }
+        }
+
+        /// A long strip along the shore that wanders in and out, so no wave is a ruler-straight line.
+        /// raised: a rounded swell one unit high whose height comes and goes; otherwise a flat ribbon of foam.
+        static Transform Strip(Transform parent, string name, float x0, float x1, float seed, bool raised, Material mat)
+        {
+            int nx = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 3)), nz = raised ? 8 : 1;
+            float mid = (x0 + x1) / 2;
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            for (int i = 0; i <= nx; i++)
+            {
+                float x = Mathf.Lerp(x0, x1, i / (float)nx), s = x + seed;
+                float bend = (Mathf.PerlinNoise(s * 0.035f + 200, 3.7f) - 0.5f) * 1.1f + (Mathf.PerlinNoise(s * 0.16f + 200, 9.1f) - 0.5f) * 0.3f;
+                float tall = Mathf.Clamp01(0.2f + 1.3f * Mathf.PerlinNoise(s * 0.028f + 200, 5.3f));
+                for (int j = 0; j <= nz; j++)
+                {
+                    float w = j / (float)nz, c = Mathf.Sin(w * Mathf.PI);
+                    // The face toward the shore (w near 1) is the steeper one.
+                    v.Add(new Vector3(x - mid, raised ? c * c * tall : 0, (raised ? Mathf.Pow(w, 0.75f) : w) - 0.5f + bend));
+                    uv.Add(new Vector2(s / 9f, Mathf.Lerp(0.02f, 0.98f, w)));
+                    if (i == nx || j == nz) continue;
+                    int a = i * (nz + 1) + j, b = a + nz + 1;
+                    tri.Add(a); tri.Add(a + 1); tri.Add(b); tri.Add(b); tri.Add(a + 1); tri.Add(b + 1);
+                }
+            }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(mid, 0, 0);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return go.transform;
         }
 
         void TickWaves()
@@ -104,15 +149,15 @@ namespace PocketPet
                 float u = WaveU(k % WaveCount, t), z = WaveZ(u);
                 // Builds as it comes in, stands up, then breaks into whitewater and runs up the sand.
                 float h = u < 0.72f ? Mathf.Lerp(0.15f, 1.0f, u / 0.72f) : Mathf.Lerp(1.0f, 0.04f, (u - 0.72f) / 0.28f);
-                w.body.position = V(w.body.position.x, OceanY - 0.35f + h * 0.4f, z);
-                w.body.localScale = V(w.x1 - w.x0, h, 2.5f + u * 3);
+                w.body.position = V(w.body.position.x, OceanY - 0.04f, z);
+                w.body.localScale = V(1, h * 0.95f, 5f + u * 3);
                 bool breaking = u > 0.62f;
                 w.foam.gameObject.SetActive(breaking);
                 if (breaking)
                 {
                     float b = (u - 0.62f) / 0.38f;
-                    w.foam.position = V(w.foam.position.x, OceanY + 0.05f + h * 0.55f, z + 0.8f + b * 1.5f);
-                    w.foam.localScale = V(w.x1 - w.x0, Mathf.Lerp(0.18f, 0.03f, b), Mathf.Lerp(0.6f, 5f, b));
+                    w.foam.position = V(w.foam.position.x, OceanY + 0.06f + h * 0.62f, z + 0.6f + b * 1.5f);
+                    w.foam.localScale = V(1, 1, Mathf.Lerp(1.6f, 6.5f, b));
                 }
             }
         }
