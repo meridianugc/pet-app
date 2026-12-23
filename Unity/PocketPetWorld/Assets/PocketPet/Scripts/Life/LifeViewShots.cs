@@ -30,7 +30,7 @@ namespace PocketPet
             Add("main-street-west", V3(30, 1.7f, -60.6f), V3(-600, 45, -61));
             Add("main-street-east", V3(-40, 1.7f, -60.6f), V3(520, 30, -62));
             Add("park-to-mountains", V3(-104, 1.7f, -30), V3(-700, 90, 60));
-            Add("willow-heights", V3(72, 1.7f, -186), V3(-600, 70, -60));
+            Add("willow-heights", V3(20, 1.7f, -160), V3(-600, 70, -60));
             Facing("stack-i10-i410-west", V3(1784, 22.5f, -139), 260);
             Facing("stack-i25-i410-southwest", V3(1784, 22.5f, 381), 235);
             Facing("beltway-northwest", V3(-400, 13.5f, 1300), 160);
@@ -40,7 +40,7 @@ namespace PocketPet
             Add("silver-bay-skyline", V3(300, 60, 60), V3(500, 20, -160), 55, Sight.Foot, true);
             Add("tower-window-west", V3(430, 84, 270), V3(-600, 40, 0), 62, Sight.Tower, true);
             Add("tower-window-south", V3(430, 84, 270), V3(330, 0, -700), 62, Sight.Tower, true);
-            Add("scope-to-silver-bay", V3(20, 14, -50), V3(500, 34, -70), 9, Sight.Scope, true);
+            Add("scope-to-silver-bay", V3(240, 60, 60), V3(500, 34, -160), 9, Sight.Scope, true);
             Add("scope-to-mountains", V3(20, 14, -50), V3(-620, 90, 60), 9, Sight.Scope, true);
             Add("pier-to-shore", V3(Town.PierX, 3.2f, -850), V3(120, 30, 0));
             Add("palm-shores-cliffs", V3(-140, 12, -690), V3(-600, 60, -560), 58, Sight.Foot, true);
@@ -48,11 +48,11 @@ namespace PocketPet
             Add("pinecrest-main-street", V3(-1190, 1.7f, 299), V3(-1700, 110, 306));
             Add("pinecrest-lookout", Town.LookoutTop + Vector3.up * 1.7f, V3(-1100, 10, 200), 62, Sight.Foot, true);
             Add("ski-summit-east", V3(-1695, 1.8f, 306), V3(-1100, 20, 260), 62);
-            Add("pass-summit-to-city", V3(-850, 1.8f, 430), V3(200, 10, 100), 62);
+            Add("pass-summit-to-city", V3(-615, 1.8f, 210), V3(200, 10, 100), 62);
             Add("pass-over-pinecrest", V3(-940, 1.8f, 357), V3(-1300, 0, 280), 62);
             Add("airport-tower-city", V3(560, Workplace.CabY + 1.7f, 1160), V3(300, 0, 0), 62, Sight.Cab, true);
             Add("airport-tower-mountains", V3(560, Workplace.CabY + 1.7f, 1160), V3(-900, 60, 500), 62, Sight.Cab, true);
-            Add("airport-road-south", V3(300, 1.7f, 640), V3(300, 20, 0));
+            Add("airport-road-south", V3(300, 1.7f, 480), V3(300, 20, 0));
             Add("eastgate-to-silver-bay", V3(1600, 1.7f, 640), V3(600, 40, 0));
             Add("plane-over-airport", V3(700, 240, 1500), V3(-500, 40, 200), 62, Sight.Plane, true);
             Add("plane-over-coast", V3(700, 200, -1100), V3(100, 20, 0), 62, Sight.Plane, true);

@@ -194,7 +194,7 @@ namespace PocketPet
 
         Material MountainMat()
         {
-            const int W = 1536, H = 1536; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
+            const int W = 1536, H = 2228; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var px = new Color32[W * H];
             var f = Mtn.Field;
@@ -241,7 +241,7 @@ namespace PocketPet
             // A fine mesh inside the world, a coarse one for the backdrop peaks past its edge.
             Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, World.yMax), 5, 121, mat, true);
             Chunks(Rect.MinMaxRect(Mtn.Field.xMin, Mtn.Field.yMin, World.xMin + 5, Mtn.Field.yMax), 12, 180, mat, false);
-            Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
+            if (World.yMax < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
         }
 
         void Chunks(Rect area, float step, float size, Material mat, bool roads)
@@ -631,7 +631,7 @@ namespace PocketPet
                 for (float cz = Mtn.Field.yMin; cz < Mtn.Field.yMax; cz += Chunk)
                 {
                     var a = new MB(); var b = new MB(); var snow = new MB(); var trunk = new MB();
-                    bool inside = cx + Chunk > World.xMin && cz < World.yMax;
+                    bool inside = cx + Chunk > World.xMin && cz < 860;   // beyond that nobody gets close: the lighter trees
                     float step = inside ? 11 : 18;
                     var patch = new FirPatch[9]; FirPatch At(Vector3 p) { int k = Mathf.Clamp((int)((p.x - cx) * 3 / Chunk), 0, 2) * 3 + Mathf.Clamp((int)((p.z - cz) * 3 / Chunk), 0, 2); return patch[k] ??= new FirPatch(); }
                     for (float x = cx; x < Mathf.Min(cx + Chunk, Mtn.East - 25); x += step)
