@@ -566,6 +566,7 @@ namespace PocketPet
                 ("Design & events", "Rooms, parties, weddings", "couch-and-lamp", "#5E7A5A"),
                 ("Harbor life", "Yachts, charters, seafood", "anchor", "#1F3A5F"),
                 ("Fun you own", "Bowling, cinema, food trucks", "bowling", "#8E2A2A"),
+                ("Cars & rooms", "Body shop, chop, the Starlite", "mechanic", "#2A3C52"),
             };
             // Pictures, three across, with the open one lit.
             const float cell = 80, gap = 5;

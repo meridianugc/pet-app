@@ -190,6 +190,7 @@ namespace PocketPet
             if (Array.IndexOf(new[] { "pier", "resort", "surf", "tiki", "air", "rideroll" }, d.Id) >= 0 && (Save.day % 7 == 0 || Save.day % 7 == 6)) k *= 1.12f;
             k *= PineLift(b, d);
             k *= FunLift(b, d);
+            k *= AutoLift(b, d);
             return k;
         }
 
@@ -543,6 +544,7 @@ namespace PocketPet
             DressDesignRoom(r, d);
             DressHarborRoom(r, d);
             DressFunRoom(r, d);
+            DressAutoRoom(r, d);
         }
 
         IEnumerable<Act> CustomerActs(BizDef d)

@@ -84,6 +84,9 @@ namespace PocketPet
             new BizSite { Id = "glamp", Name = "Glamp Hollow", Color = "#3E7A5A", Style = "store", Col = -1, Row = -1 },
             // Main Street: shop fronts that open into a room of their own.
             new BizSite { Id = "nestnook", Name = "Nest & Nook Interiors", Color = "#5E7A5A", Style = "store", Col = -1, Row = -1, Door = new Vector3(-13, 0, -55.5f), Stand = new Vector3(-13, 0, -56.7f), Face = 0 },
+            // Cars and rooms: the body shop in the port, and the Starlite on the Flats (its door is room 101).
+            new BizSite { Id = "autobody", Name = "Ironside Auto & Body", Color = "#2A3C52", Style = "warehouse", Col = 2, Row = 1 },
+            new BizSite { Id = "starlite", Name = "Starlite Motel", Color = "#8E2F4A", Style = "store", Col = -1, Row = -1, Door = new Vector3(266.4f, 0, -176.0f), Stand = new Vector3(266.4f, 0, -174.7f), Face = 180 },
             // Entertainment you own: Pinline Lanes keeps its own door; the cinema is on Pinecrest's Main Street.
             new BizSite { Id = "pinline", Name = "Pinline Lanes", Color = "#1F8A8A", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "cinema", Name = "Silver Screen Cinema", Color = "#8E2A2A", Style = "store", Col = -1, Row = -1 },
