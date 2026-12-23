@@ -270,22 +270,24 @@ namespace PocketPet
             marketTab = tab;
             var card = Hud.OpenModal("Market", new Vector2(700, 812), out var body);
             card.GetComponent<Image>().color = PhoneBg;
-            string[] tabs = { "Prices", "Clients", "Brand" };
-            string[] icons = { "chart-increasing", "busts-in-silhouette", "label" };
-            for (int i = 0; i < 3; i++)
+            string[] tabs = { "Prices", "Clients", "Brand", "Case" };
+            string[] icons = { "chart-increasing", "busts-in-silhouette", "label", "detective" };
+            for (int i = 0; i < 4; i++)
             {
                 int k = i;
                 bool cur = tab == i;
                 var c = Hud.Card(tabs[i], body, cur ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.3f) : new Color(1, 1, 1, 0.07f));
-                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(i * 216, 0), new Vector2(204, 80));
-                Hud.Art(c.transform, ActIcons.Art(icons[i]), new Vector2(-58, 0), 56);
+                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(i * 162, 0), new Vector2(152, 80));
+                Hud.Art(c.transform, ActIcons.Art(icons[i]), new Vector2(-46, 0), 50);
                 var t = Ui.Label("Tab", c.transform, tabs[i], 22, cur ? Color.white : Hud.Muted, true, TextAnchor.MiddleLeft);
-                Ui.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(76, 0), new Vector2(124, 40));
+                Hud.Fit(t, 14);
+                Ui.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(60, 0), new Vector2(88, 40));
                 if (!cur) c.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); Hud.CloseModal(); OpenMarket(k); });
             }
             if (tab == 0) PricesTab(body);
             else if (tab == 1) ClientsTab(body);
-            else BrandTab(body);
+            else if (tab == 2) BrandTab(body);
+            else CaseTab(body);
         }
 
         void PricesTab(RectTransform body)
