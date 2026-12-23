@@ -492,17 +492,9 @@ namespace PocketPet
             Look.Ground(outside, new Rect(15.0f, -7.0f, 3.2f, 7.0f), 0.015f, Look.Concrete(0.25f), "Driveway");
             // The street, sidewalks and the rest of town are built by Town.
 
-            // Neighbors across the street.
-            string[] houses = { "building-type-a", "building-type-c", "building-type-f", "building-type-k", "building-type-b", "building-type-h" };
-            for (int i = 0; i < houses.Length; i++)
-            {
-                float x = -14 + i * 8.5f;
-                Catalog.Spawn(outside, new[] { houses[i], "building-type-a" }, V(x, 0, -23.0f), 0, V(7f, 8f, 7f), true, "Neighbor house").transform.localRotation = Quaternion.Euler(0, 0, 0);
-                Catalog.Spawn(outside, new[] { "tree-large", "CommonTree_1" }, V(x + 4.2f, 0, -18.6f), i * 40, V(2.2f, 4.5f, 2.2f), true, "Street tree");
-            }
-            // Street trees and a neighbor on each side of us.
-            westHouse = Catalog.Spawn(outside, new[] { "building-type-d", "building-type-a" }, V(-9.5f, 0, 4f), 90, V(7f, 8f, 7f), true, "Neighbor house");
-            eastHouse = Catalog.Spawn(outside, new[] { "building-type-o", "building-type-c" }, V(24.5f, 0, 4f), 270, V(7f, 8f, 7f), true, "Neighbor house");
+            // A neighbor on each side of us (the ones across the street are Town's), and street trees.
+            westHouse = Town.LoneHouse(outside, V(-9.7f, 0, -4.0f), Vector3.back, false, LampGlows);
+            eastHouse = Town.LoneHouse(outside, V(24.6f, 0, -4.0f), Vector3.back, true, LampGlows);
             foreach (var x in new[] { 1.5f, 8.8f, 20.5f })
             {
                 Catalog.Spawn(outside, new[] { "CommonTree_2", "tree-large" }, V(x, 0, -7.6f), x * 20, V(2.4f, 5f, 2.4f), true, "Tree");
