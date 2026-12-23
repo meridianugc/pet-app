@@ -152,49 +152,25 @@ namespace PocketPet
             if (col == 3 && row == 3) { LoungeBlock(near.transform, far.transform, inner); far.SetActive(false); return; }
             if (col == 1 && row == 3) { BowlBlock(near.transform, far.transform, inner); far.SetActive(false); return; }
             if (hall) { Plaza(near.transform, inner, true); Pins.Add((inner.center, Shapes.Hex("#C9A227"), "City Hall")); far.SetActive(false); return; }
-            var spots = new List<(Vector3 at, Vector3 front, float size)>();
-            float qx = inner.width / 4, qz = inner.height / 4;
-            var tl = V(inner.xMin + qx, 0, inner.yMax - qz); var tr = V(inner.xMax - qx, 0, inner.yMax - qz);
-            var bl = V(inner.xMin + qx, 0, inner.yMin + qz); var br = V(inner.xMax - qx, 0, inner.yMin + qz);
-            float big = Mathf.Min(inner.width / 2, inner.height / 2) - 2.5f;
+            float tall = col >= 100 ? 1.45f : 1;      // Skyline Downtown goes higher
             switch (kind)
             {
-                case 0: case 1: case 4:   // four towers
-                    spots.Add((tl, Vector3.forward, big)); spots.Add((tr, Vector3.forward, big * 0.9f));
-                    spots.Add((bl, Vector3.back, big * 0.85f)); spots.Add((br, Vector3.back, big));
-                    break;
-                case 2:   // two towers and a pocket park
-                    spots.Add((tl, Vector3.forward, big)); spots.Add((br, Vector3.back, big));
+                case 2:   // towers round a pocket park
+                    TowersOn(inner, k, kind, tall);
                     Plaza(near.transform, Rect.MinMaxRect(inner.center.x + 2, inner.center.y + 2, inner.xMax - 2, inner.yMax - 2), false);
                     break;
                 case 3:   // shop rows on both streets
-                    ShopRow(near.transform, inner, true, k);
-                    ShopRow(near.transform, inner, false, k + 3);
+                    var shell = new Kit { Chart = true }; var fronts = OpenFronts(inner);
+                    RowOn(shell, fronts, inner, true, k); RowOn(shell, fronts, inner, false, k + 3);
+                    CloseFronts(fronts, shell, "City row " + k);
                     break;
-                case 5:   // a tower and a parking lot
-                    spots.Add((tl, Vector3.forward, big)); spots.Add((tr, Vector3.forward, big * 0.85f));
+                case 5:   // towers and a parking lot
+                    TowersOn(inner, k, kind, tall);
                     ParkingLotIn(near.transform, Rect.MinMaxRect(inner.xMin + 2, inner.yMin + 2, inner.xMax - 2, inner.center.y - 2));
                     break;
-            }
-            int n = 0;
-            foreach (var (at, front, size) in spots)
-            {
-                float yaw = Quaternion.LookRotation(front).eulerAngles.y + FrontYaw;
-                var s = V(size, 0, size);
-                var b = Catalog.Spawn(near.transform, new[] { Towers[(k + n) % Towers.Length], "building-skyscraper-a" }, at, yaw, s, true, "Tower");
-                var bounds = Catalog.LocalBounds(root, b.transform);
-                var rr = new Rect(bounds.min.x + 0.3f, bounds.min.z + 0.3f, bounds.size.x - 0.6f, bounds.size.z - 0.6f);
-                Solids.Add(rr);
-                Map.Add((rr, MapBlock, 3));
-                Roofs.Add((new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z), bounds.max.y));
-                Catalog.Spawn(far.transform, new[] { LowTowers[(k + n) % LowTowers.Length], "low-detail-building-a" }, at, yaw, s, true, "Tower far");
-                // Street-level name on some towers.
-                if ((k + n) % 3 == 0)
-                {
-                    var (name, color) = CitySigns[(k * 2 + n) % CitySigns.Length];
-                    Sign(at + front * (size / 2 + 0.15f) + Vector3.up * 4.2f, Quaternion.LookRotation(front).eulerAngles.y, name, color, 6.0f, 1.0f, near.transform);
-                }
-                n++;
+                default:
+                    TowersOn(inner, k, kind, tall);
+                    break;
             }
             far.SetActive(false);
         }
@@ -250,32 +226,6 @@ namespace PocketPet
             HQGate = V(inner.center.x, 0, inner.yMax + 1);
             Town.Sign(V(inner.xMax - 3, 2.2f, inner.yMax - 1), 0, "POLICE ONLY", "#1E2A50", 2.6f, 0.6f, parent);
             Pins.Add((new Vector2(bx, bz), Shapes.Hex("#2D4C8F"), "Police HQ"));
-        }
-
-        void ShopRow(Transform parent, Rect inner, bool north, int k)
-        {
-            float z = north ? inner.yMax - 5.5f : inner.yMin + 5.5f;
-            var front = north ? Vector3.forward : Vector3.back;
-            int count = Mathf.Max(1, Mathf.FloorToInt(inner.width / 11.5f));
-            float step = inner.width / count;
-            for (int i = 0; i < count; i++)
-            {
-                var at = V(inner.xMin + step * (i + 0.5f), 0, z);
-                float yaw = Quaternion.LookRotation(front).eulerAngles.y + FrontYaw;
-                var b = Catalog.Spawn(parent, new[] { CityShops[(k + i) % CityShops.Length], "building-a" }, at, yaw, V(10, 0, 10), true, "City shop");
-                var bounds = Catalog.LocalBounds(root, b.transform);
-                var rr = new Rect(bounds.min.x + 0.3f, bounds.min.z + 0.3f, bounds.size.x - 0.6f, bounds.size.z - 0.6f);
-                Solids.Add(rr);
-                Map.Add((rr, MapBlock, 3));
-                Roofs.Add((new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z), bounds.max.y));
-                var (name, color) = CitySigns[(k + i) % CitySigns.Length];
-                Sign(at + front * 5.15f + Vector3.up * 3.6f, Quaternion.LookRotation(front).eulerAngles.y, name, color, 6.2f, 1.0f, parent);
-                // A canvas awning over the shop window, in the shop's color with a cream stripe.
-                var aw = Shapes.Mat(Shapes.Hex(color), 0.15f);
-                var awning = Shapes.Box(parent, at + front * 5.85f + Vector3.up * 2.85f, V(8.2f, 0.08f, 1.4f), aw, "Awning");
-                awning.transform.rotation = Quaternion.Euler(north ? 14 : -14, 0, 0);
-                Shapes.Box(parent, at + front * 6.55f + Vector3.up * 2.55f, V(8.2f, 0.3f, 0.04f), Shapes.Mat(Shapes.Hex("#F1E9D8"), 0.15f), "Awning valance");
-            }
         }
 
         void Plaza(Transform parent, Rect r, bool cityHall)
