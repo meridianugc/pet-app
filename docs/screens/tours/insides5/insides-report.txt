@@ -1,26 +1,76 @@
-1408-halden-lobby-left: 4 fps, 0.91 GB
-1409-halden-lobby-right: 4 fps, 0.91 GB
-1412-tenant-left: 4 fps, 0.91 GB
-1413-tenant-right: 3 fps, 0.91 GB
-1416-food-court-left: 4 fps, 0.91 GB
-1417-food-court-right: 5 fps, 0.91 GB
-1420-tower-gym-left: 5 fps, 0.91 GB
-1421-tower-gym-right: 3 fps, 0.91 GB
-1424-security-left: 5 fps, 0.91 GB
-1425-security-right: 5 fps, 0.91 GB
-1428-executive-left: 4 fps, 0.91 GB
-1429-executive-right: 4 fps, 0.91 GB
-1432-vantage-lobby-left: 3 fps, 0.91 GB
-1433-vantage-lobby-right: 4 fps, 0.91 GB
-1436-apartments-left: 3 fps, 0.91 GB
-1437-apartments-right: 3 fps, 0.91 GB
-1440-sky-lounge-left: 4 fps, 0.91 GB
-1441-sky-lounge-right: 5 fps, 0.91 GB
-1444-penthouse-left: 4 fps, 0.91 GB
-1445-penthouse-right: 4 fps, 0.91 GB
-1448-open-office-left: 3 fps, 0.91 GB
-1449-open-office-right: 4 fps, 0.91 GB
-1452-call-center-left: 3 fps, 0.91 GB
-1453-call-center-right: 4 fps, 0.91 GB
-1456-roof-left: 6 fps, 0.91 GB
-1457-roof-right: 6 fps, 0.91 GB
+   halden-lobby: 6 of 6 things in reach
+1408-halden-lobby-left: 2 fps, 0.95 GB
+1409-halden-lobby-right: 2 fps, 0.95 GB
+   tenant: 14 of 14 things in reach
+1412-tenant-left: 1 fps, 0.95 GB
+1413-tenant-right: 2 fps, 0.95 GB
+   food-court: 17 of 17 things in reach
+1416-food-court-left: 2 fps, 0.95 GB
+1417-food-court-right: 2 fps, 0.95 GB
+   OUT OF REACH tower-gym: window_w0 at (1.10, 0.00, 3.00)
+   OUT OF REACH tower-gym: window_w1 at (1.10, 0.00, 6.50)
+   tower-gym: 14 of 16 things in reach
+1420-tower-gym-left: 2 fps, 0.95 GB
+1421-tower-gym-right: 2 fps, 0.95 GB
+   security: 15 of 15 things in reach
+1424-security-left: 2 fps, 0.95 GB
+1425-security-right: 3 fps, 0.95 GB
+   OUT OF REACH executive: barcart at (26.00, 0.00, 3.00)
+   OUT OF REACH executive: window_e0 at (26.90, 0.00, 3.00)
+   executive: 15 of 17 things in reach
+1428-executive-left: 2 fps, 0.95 GB
+1429-executive-right: 3 fps, 0.95 GB
+   vantage-lobby: 5 of 5 things in reach
+1432-vantage-lobby-left: 1 fps, 0.96 GB
+1433-vantage-lobby-right: 2 fps, 0.96 GB
+   OUT OF REACH apartments: stairs at (17.90, 0.00, 16.70)
+   OUT OF REACH apartments: window_f0 at (2.80, 0.00, 1.10)
+   OUT OF REACH apartments: window_f1 at (8.40, 0.00, 1.10)
+   OUT OF REACH apartments: window_f2 at (14.00, 0.00, 1.10)
+   OUT OF REACH apartments: window_f3 at (19.60, 0.00, 1.10)
+   OUT OF REACH apartments: window_f4 at (25.20, 0.00, 1.10)
+   OUT OF REACH apartments: window_w0 at (1.10, 0.00, 3.00)
+   OUT OF REACH apartments: window_e0 at (26.90, 0.00, 3.00)
+   OUT OF REACH apartments: window_w1 at (1.10, 0.00, 6.50)
+   OUT OF REACH apartments: window_e1 at (26.90, 0.00, 6.50)
+   apartments: 7 of 17 things in reach
+1436-apartments-left: 1 fps, 0.96 GB
+1437-apartments-right: 2 fps, 0.96 GB
+   OUT OF REACH sky-lounge: djbooth at (14.00, 0.00, 1.10)
+   OUT OF REACH sky-lounge: window_f2 at (14.00, 0.00, 1.10)
+   OUT OF REACH sky-lounge: window_w0 at (1.10, 0.00, 3.00)
+   OUT OF REACH sky-lounge: window_w1 at (1.10, 0.00, 6.50)
+   sky-lounge: 11 of 15 things in reach
+1440-sky-lounge-left: 3 fps, 0.96 GB
+1441-sky-lounge-right: 2 fps, 0.96 GB
+   OUT OF REACH penthouse: window_e2 at (26.90, 0.00, 10.00)
+   penthouse: 17 of 18 things in reach
+1444-penthouse-left: 2 fps, 0.96 GB
+1445-penthouse-right: 3 fps, 0.96 GB
+   halden-roof: 6 of 6 things in reach
+1448-halden-roof-left: 2 fps, 0.96 GB
+1449-halden-roof-right: 2 fps, 0.96 GB
+   mail-room: 5 of 5 things in reach
+1452-mail-room-left: 1 fps, 0.96 GB
+1453-mail-room-right: 2 fps, 0.96 GB
+   vantage-roof: 17 of 17 things in reach
+1456-vantage-roof-left: 2 fps, 0.96 GB
+1457-vantage-roof-right: 2 fps, 0.96 GB
+   highrise-lobby: 7 of 7 things in reach
+1460-highrise-lobby-left: 3 fps, 0.96 GB
+1461-highrise-lobby-right: 2 fps, 0.96 GB
+   OUT OF REACH open-office: closet at (1.35, 0.00, 12.90)
+   OUT OF REACH open-office: restroom at (3.80, 0.00, 12.90)
+   OUT OF REACH open-office: coffee at (9.10, 0.00, 16.00)
+   open-office: 13 of 16 things in reach
+1464-open-office-left: 1 fps, 0.96 GB
+1465-open-office-right: 2 fps, 0.96 GB
+   OUT OF REACH call-center: closet at (1.35, 0.00, 12.90)
+   OUT OF REACH call-center: restroom at (3.80, 0.00, 12.90)
+   OUT OF REACH call-center: coffee at (9.10, 0.00, 16.00)
+   call-center: 13 of 16 things in reach
+1468-call-center-left: 1 fps, 0.96 GB
+1469-call-center-right: 2 fps, 0.96 GB
+   roof: 13 of 13 things in reach
+1472-roof-left: 2 fps, 0.96 GB
+1473-roof-right: 2 fps, 0.96 GB
