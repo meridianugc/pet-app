@@ -1,3 +1,2 @@
-insides4
 insides5
-# insides run 4: tower floors, hideout tunnel, lounge
+# insides run 5: fuller tower floors, on top of TestFlight 358
