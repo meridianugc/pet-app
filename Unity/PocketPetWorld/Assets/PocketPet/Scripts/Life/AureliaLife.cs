@@ -46,15 +46,15 @@ namespace PocketPet
             Doors["gondole"] = GondolaOffice();
 
             // The homes.
-            Doors["home0"] = FrontDoor(-150, -92, HomeNames[0], "#F2F0EA", "#3E5E3A");
-            Doors["home1"] = FrontDoor(650, -292, HomeNames[1], "#F2F0EA", "#6B4A32");
-            House(Rect.MinMaxRect(-2392, 950, -2368, 966), EuroTex.Stucco("#F6F2EA"), 2, roof, true);
-            Doors["home2"] = FrontDoor(-2380, 946, HomeNames[2], "#2E5E7E", "#F6F2EA");
-            Doors["home3"] = FrontDoor(2322, 1010, HomeNames[3], "#F2F0EA", "#5B4A3A");
-            House(Rect.MinMaxRect(2040, 728, 2062, 740), EuroTex.Stone("#C9B08A"), 2, roof, false);
-            House(Rect.MinMaxRect(2062, 730, 2070, 738), EuroTex.Stone("#C9B08A"), 1, roof, false);
-            Doors["home4"] = FrontDoor(2050, 724, HomeNames[4], "#F2F0EA", "#5B4A3A");
-            Doors["home5"] = FrontDoor(2240, -572, HomeNames[5], "#E9C46A", "#3A2A1A");
+            Doors["home0"] = FrontDoor(-150, -92, HomeNames[0], "#F2F0EA", "#3E5E3A", true);
+            Doors["home1"] = FrontDoor(650, -292, HomeNames[1], "#F2F0EA", "#6B4A32", true);
+            House(Rect.MinMaxRect(-2392, 950, -2368, 966), "riviera", 2, 11, true, 3);
+            Doors["home2"] = FrontDoor(-2380, 946, HomeNames[2], "#2E5E7E", "#F6F2EA", true);
+            Doors["home3"] = FrontDoor(2322, 1010, HomeNames[3], "#F2F0EA", "#5B4A3A", true);
+            House(Rect.MinMaxRect(2040, 728, 2062, 740), "tuscan", 2, 5, false);
+            House(Rect.MinMaxRect(2062, 730, 2070, 738), "tuscan", 3, 5, false);
+            Doors["home4"] = FrontDoor(2050, 724, HomeNames[4], "#F2F0EA", "#5B4A3A", true);
+            Doors["home5"] = FrontDoor(2240, -572, HomeNames[5], "#E9C46A", "#3A2A1A", true);
 
             // Counters: an espresso bar, gelato, pizza al taglio and a spritz bar around town.
             Counters.Add(("espresso", FrontDoor(-40, -96, "Bar Centrale", "#F2F0EA", "#2B2723")));
@@ -87,14 +87,13 @@ namespace PocketPet
         }
 
         /// The front door of the building nearest local (x, z), with a sign over it.
-        static DoorSpot FrontDoor(float x, float z, string sign, string signHex, string boardHex) => Abroad.FrontDoor(L, K, Height, x, z, sign, signHex, boardHex);
+        static DoorSpot FrontDoor(float x, float z, string sign, string signHex, string boardHex, bool home = false) => Abroad.FrontDoor(L, K, Height, x, z, sign, signHex, boardHex, home);
 
         /// Cantina Val d'Oro: a long stone winery with a loggia, barrels and a tasting terrace.
         static void Winery(float x, float z)
         {
-            var wallM = EuroTex.Stone("#C8AE86");
-            House(Rect.MinMaxRect(x - 14, z - 8, x + 14, z + 8), wallM, 2, roof, false);
-            House(Rect.MinMaxRect(x + 14, z - 6, x + 24, z + 4), wallM, 1, roof, false);
+            House(Rect.MinMaxRect(x - 14, z - 8, x + 14, z + 8), "tuscan", 2, 9, false);
+            House(Rect.MinMaxRect(x + 14, z - 6, x + 24, z + 4), "tuscan", 1, 9, false);
             var k = K(x, z);
             float h = Height(x, z - 10);
             var oak = Shapes.Mat(Shapes.Hex("#7A4E2D"), 0.3f); var hoop = Shapes.Mat(Shapes.Hex("#3A3A3A"), 0.6f);

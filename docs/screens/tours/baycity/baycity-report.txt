@@ -1,0 +1,79 @@
+buyers, Port dockworkers: clear, from 4 m each way: clear / clear
+buyers, Exchange Ave traders: clear, from 4 m each way: clear / clear
+buyers, Arena District promoters: clear, from 4 m each way: clear / clear
+Bay Bridge: clear
+bridge walk: clear
+tunnel: clear
+tunnel walk: clear
+truss bridge: clear
+riverwalk: clear
+fairway 1: clear
+770-bay-bridge: 1 fps, 0.90 GB
+    draws 2173, triangles 1114164, blocks hidden 184 of 370
+    1967 pieces: Traffic 300/300, T:Bay row 166/10, T:I 154/154, T:Curb 141/141, T:Sidewalk 141/141, T:City towers 129/8, T:Hills homes 115/4, T:Exit gantry 51/51, T:Line 48/48, T:Headland 46/46, T:Warehouse 42/4, T:Block paving 39/39, T:Containers 36/0, T:Lane 36/36, T:Coast bridge 33/30, T:Two Barrels Brewery 28/1,
+771-on-the-bridge: 1 fps, 0.90 GB
+    draws 2943, triangles 1626887, blocks hidden 173 of 370
+    2712 pieces: Traffic 552/552, T:City towers 331/18, T:Sidewalk 214/214, T:Curb 214/214, T:Bay row 190/11, T:I 155/155, T:Exit gantry 69/69, T:Block paving 57/57, T:Lane 51/51, T:Line 50/50, T:Headland 44/44, T:Warehouse 42/4, T:Containers 36/0, T:Hole 29/0, T:Two Barrels Brewery 28/1, T:Stop line 28/28,
+772-port-ship: 2 fps, 0.90 GB
+    draws 1220, triangles 726190, blocks hidden 152 of 370
+    1045 pieces: Traffic 139/139, T:Sidewalk 70/70, T:Curb 68/68, T:Coast bridge 65/62, T:Headland 61/61, T:City towers 52/3, T:Crosswalk 48/48, T:Street life 47/40, T:Line 46/46, T:Exit gantry 38/38, T:Bay row 34/2, T:Lane 32/32, T:Warehouse 29/4, T:Containers 27/0, T:Block paving 19/19, T:Pump & Go station 19/19,
+773-port-street: 1 fps, 0.90 GB
+    draws 4252, triangles 3107391, blocks hidden 143 of 370
+    3648 pieces: Traffic 606/606, T:City towers 328/17, T:Townsperson 288/288, T:Curb 234/234, T:Sidewalk 234/234, T:Crosswalk 228/228, T:Street life 222/202, T:Bay row 170/10, T:I 150/150, T:Line 147/147, T:Hills homes 141/4, T:Exit gantry 67/67, T:Block paving 61/61, T:Hole 53/0, T:Stop line 49/49, T:Warehouse 44/7,
+774-truss: 1 fps, 0.90 GB
+    draws 3353, triangles 1912815, blocks hidden 174 of 370
+    3123 pieces: Traffic 606/606, T:City towers 341/18, T:Curb 232/232, T:Sidewalk 232/232, T:Bay row 204/12, T:I 176/176, T:Hills homes 104/3, T:Cliff Ridge 94/84, T:Exit gantry 75/75, T:Street life 72/64, T:Home ground 68/0, T:Block paving 60/60, T:Line 51/51, T:Lane 44/44, T:Warehouse 38/4, T:Stop line 36/36,
+775-ridge: 1 fps, 0.90 GB
+    draws 3669, triangles 2812640, blocks hidden 174 of 370
+    3223 pieces: Traffic 419/419, T:Street life 384/368, T:City towers 309/16, T:Crosswalk 189/189, T:Sidewalk 186/186, T:Curb 186/186, T:Hills homes 166/5, T:Line 156/156, T:Bay row 119/7, T:Home ground 116/0, T:I 115/115, T:Cliff Ridge 91/81, T:Townsperson 77/77, T:Tree 66/66, T:Hole 54/0, T:Exit gantry 51/51,
+776-in-the-tunnel: 1 fps, 0.90 GB
+    draws 4278, triangles 3405496, blocks hidden 166 of 370
+    3616 pieces: Traffic 479/479, T:Street life 466/438, T:City shops 456/40, T:City towers 345/18, T:Sidewalk 190/190, T:Curb 190/190, T:Line 180/180, T:Crosswalk 174/174, T:Townsperson 165/165, T:I 126/126, T:Bay row 85/7, T:Hills homes 59/3, T:Stop line 56/56, T:Block paving 52/52, T:Cliff Ridge 41/31, T:Exit gantry 41/41,
+777-riverwalk: 1 fps, 0.93 GB
+    draws 2563, triangles 2155486, blocks hidden 176 of 370
+    2043 pieces: T:Maple International 307/292, T:Street life 236/228, T:City towers 179/12, T:Hills homes 176/6, Traffic 103/103, T:Home ground 101/0, T:Tree 98/98, T:Crosswalk 84/84, T:Stall 72/72, T:Curb 61/61, T:Sidewalk 61/61, T:Line 59/59, T:Hole 52/0, T:Townsperson 46/46, T:Overpass I 40/40, T:Lane 36/36,
+778-hills-street: 1 fps, 0.93 GB
+    draws 2139, triangles 2057252, blocks hidden 269 of 370
+    1494 pieces: T:City shops 298/41, T:Street life 162/150, T:Hills homes 154/7, T:Townsperson 115/115, T:Crosswalk 110/110, T:Line 108/108, T:Home ground 97/0, T:I 52/52, T:Lane 42/42, T:Sidewalk 36/36, T:Curb 35/35, T:Exit gantry 35/35, T:Tree 28/28, T:Paws & Claws 22/2, T:Bloom & Co 21/2, T:Serenity Spa & Salon 21/2,
+779-hills-row: 1 fps, 0.96 GB
+    draws 1753, triangles 1913475, blocks hidden 282 of 370
+    1007 pieces: T:Street life 191/170, T:Townsperson 144/144, T:Hills homes 120/8, T:City shops 115/14, T:Crosswalk 84/84, T:Line 83/83, T:Home ground 55/0, T:Lane 55/55, T:City towers 34/6, T:Signal 24/24, T:Exit gantry 22/22, T:Curb 19/19, T:Sidewalk 19/19, T:Stop line 8/8, T:Block paving 7/7, T:Divider 6/6,
+780-hills-front: 1 fps, 0.96 GB
+    draws 2051, triangles 2110987, blocks hidden 266 of 370
+    1489 pieces: T:Street life 324/304, T:Hills homes 152/7, T:City shops 142/19, T:Crosswalk 126/126, T:Line 116/116, T:Townsperson 97/97, T:I 82/82, T:Home ground 71/0, T:Lane 44/44, T:Curb 37/37, T:Sidewalk 37/37, Traffic 34/34, T:Exit gantry 33/33, T:Signal 29/29, T:Headland 28/28, T:Stop line 16/16,
+781-clubhouse: 1 fps, 0.96 GB
+    draws 1221, triangles 1075159, blocks hidden 272 of 370
+    964 pieces: T:Silver Bay International Circuit 210/80, T:Tree 138/138, T:Street life 76/60, T:Hills homes 71/2, Formula cars 66/66, T:Home ground 55/0, T:City shops 34/5, T:City towers 29/5, T:Exit gantry 29/29, T:Hole 25/0, T:Lane 25/25, T:Crosswalk 21/21, T:Sidewalk 20/20, T:Curb 20/20, T:Line 17/17, Workplace tower 16/13,
+782-club-terrace: 1 fps, 0.96 GB
+    draws 5272, triangles 3315112, blocks hidden 278 of 370
+    4811 pieces: Traffic 1046/1046, T:City towers 517/27, T:Sidewalk 419/419, T:Curb 417/417, T:Street life 259/240, T:I 255/255, T:Townsperson 222/222, T:City shops 192/6, T:Crosswalk 102/102, T:Home ground 100/0, T:Overpass I 88/88, T:Line 87/87, T:Exit gantry 84/84, T:Maple International 76/76, T:Tree 64/64, T:Block paving 45/45,
+783-golf: 1 fps, 0.96 GB
+    draws 1625, triangles 1091614, blocks hidden 66 of 370
+    1358 pieces: T:Silver Bay International Circuit 490/182, T:Maple International 252/235, Formula cars 198/198, T:Tree 150/150, T:Stall 69/69, T:River wall 34/2, T:Far hill 32/32, T:Hole 25/0, T:Overpass I 22/22, Workplace tower 21/18, T:Pilaster 18/18, T:Redline Dragway 18/13, T:City shops 4/1, T:Parking lot 3/3, T:Far lawn 2/2, T:Airport wall 2/2,
+784-old-town: 1 fps, 0.96 GB
+    draws 3163, triangles 2350280, blocks hidden 242 of 370
+    2597 pieces: Traffic 318/318, T:Street life 265/246, T:Crosswalk 226/226, T:City shops 205/34, T:Line 186/186, T:City towers 180/13, T:Curb 144/144, T:Sidewalk 144/144, T:Townsperson 134/134, T:I 118/118, T:Hills homes 66/2, T:Bay row 60/6, T:Stop line 57/57, T:Home ground 53/0, T:Block paving 40/40, T:Signal 37/37,
+785-old-town-north: 1 fps, 0.96 GB
+    draws 2828, triangles 2437120, blocks hidden 258 of 370
+    2340 pieces: T:Street life 323/296, T:Crosswalk 256/256, T:City towers 227/17, Traffic 195/195, T:City shops 184/27, T:Line 183/183, T:Sidewalk 131/131, T:Curb 130/130, T:I 97/97, T:Townsperson 55/55, T:Home ground 53/0, T:Stop line 53/53, T:Block paving 36/36, T:Exit gantry 35/35, T:Tree 34/34, T:Signal 33/33,
+786-downtown: 1 fps, 0.96 GB
+    draws 2663, triangles 2073250, blocks hidden 273 of 370
+    2116 pieces: T:City shops 378/38, T:Street life 222/206, T:Crosswalk 189/189, T:Line 171/171, T:Home ground 124/0, T:City towers 117/11, Traffic 94/94, T:I 79/79, T:Sidewalk 77/77, T:Curb 77/77, T:Hills homes 74/2, T:Townsperson 61/61, T:Bay row 52/5, T:Exit gantry 48/48, T:Signal 43/43, T:Stop line 39/39,
+787-downtown-avenue: 1 fps, 0.96 GB
+    draws 3396, triangles 2658811, blocks hidden 297 of 370
+    2735 pieces: T:City shops 448/26, Traffic 280/280, T:Crosswalk 195/195, T:Maple International 191/182, T:City towers 182/15, T:Street life 178/158, T:Line 148/148, T:Home ground 141/0, T:Sidewalk 114/114, T:Curb 114/114, T:Townsperson 87/87, T:Stall 69/69, T:Hole 57/0, T:Signal 54/54, T:Tree 52/52, T:Exit gantry 47/47,
+788-arena-side: 1 fps, 0.96 GB
+    draws 1447, triangles 1342992, blocks hidden 261 of 370
+    754 pieces: T:Crosswalk 112/112, T:Street life 111/74, T:Line 99/99, T:Townsperson 63/63, T:City shops 40/12, T:Headland 39/39, Traffic 39/39, T:Lane 32/32, T:Exit gantry 24/24, T:Sidewalk 24/24, T:Curb 24/24, T:I 23/23, T:Signal 21/21, T:Bay row 15/3, T:Thunder Alley 12/2, T:Hawks Arena 11/2,
+789-skyline: 1 fps, 0.96 GB
+    draws 3601, triangles 1890816, blocks hidden 156 of 370
+    3279 pieces: Traffic 572/572, T:Hills homes 378/13, T:City towers 339/18, T:Sidewalk 232/232, T:Curb 232/232, T:Bay row 204/12, T:I 183/183, T:Cliff Ridge 90/80, T:Exit gantry 73/73, T:Block paving 61/61, T:Home ground 52/0, T:Lane 50/50, T:Street life 46/38, T:Stop line 43/43, T:Hole 43/0, T:Warehouse 41/4,
+790-skyline-golden: 1 fps, 0.96 GB
+    draws 3833, triangles 2216255, blocks hidden 156 of 370
+    3336 pieces: Traffic 611/611, T:Hills homes 378/13, T:City towers 346/25, T:Sidewalk 232/232, T:Curb 232/232, T:Bay row 207/15, T:I 183/183, T:Cliff Ridge 91/81, T:Exit gantry 73/73, T:Block paving 61/61, T:Home ground 52/0, T:Lane 50/50, T:Street life 46/38, T:Hole 43/0, T:Stop line 43/43, T:Warehouse 42/5,
+791-street-night: 1 fps, 0.96 GB
+    draws 3184, triangles 2336458, blocks hidden 242 of 370
+    2621 pieces: Traffic 323/323, T:Street life 281/252, T:Crosswalk 226/226, T:City shops 205/34, T:Line 186/186, T:City towers 184/14, T:Sidewalk 147/147, T:Curb 146/146, T:I 118/118, T:Townsperson 114/114, T:Hills homes 66/2, T:Bay row 61/6, T:Stop line 57/57, T:Home ground 53/0, T:Block paving 42/42, T:Signal 42/42,
+792-downtown-night: 0 fps, 0.96 GB
+    draws 2882, triangles 2463721, blocks hidden 273 of 370
+    2283 pieces: T:City shops 378/38, T:Street life 234/210, T:Crosswalk 189/189, Traffic 189/189, T:Line 171/171, T:Home ground 124/0, T:City towers 123/14, T:Townsperson 109/109, T:I 79/79, T:Sidewalk 77/77, T:Curb 77/77, T:Hills homes 74/2, T:Bay row 56/6, T:Exit gantry 48/48, T:Signal 43/43, T:Stop line 40/40,

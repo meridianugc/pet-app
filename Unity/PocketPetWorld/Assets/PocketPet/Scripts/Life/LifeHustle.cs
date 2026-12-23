@@ -18,8 +18,8 @@ namespace PocketPet
         const float StandYaw = 180;                                   // the counter faces the park path
         static readonly Vector3 FlipAt = new Vector3(23.2f, 0, -3.6f);
         static readonly Vector3 SalonAt = new Vector3(-62f, 0, -49.5f);
-        static readonly float[] UsedZ = { -55.2f, -49.6f, -44.0f };
-        const float UsedX = 121.4f;
+        static readonly float[] UsedX = { 138.4f, 141.9f, 145.4f };   // beside the showroom, facing the cross street
+        const float UsedZ = -56.2f;
 
         static readonly int[] StandCost = { 60, 450, 3200 };
         static readonly int[] StandFair = { 0, 3, 4, 6 };
@@ -86,7 +86,7 @@ namespace PocketPet
             hustleRoot.SetParent(transform, false);
             ClearTrees(StandAt, 6.5f);
             ClearTrees(SalonAt, 6f);
-            foreach (var z in UsedZ) Car.Solids.Add(new Rect(UsedX - 2.2f, z - 1.1f, 4.4f, 2.2f));
+            foreach (var x in UsedX) Car.Solids.Add(new Rect(x - 1.1f, UsedZ - 2.2f, 2.2f, 4.4f));
             BuildStand();
             BuildSalon();
             BuildFlipCar();
@@ -528,30 +528,30 @@ namespace PocketPet
             var sign = new GameObject("Used sign");
             sign.transform.SetParent(hustleRoot, false);
             usedCars.Add(sign);
-            Town.Sign(new Vector3(UsedX - 3.0f, 1.3f, -59.0f), 270, Save.lotOwned ? Save.name + "'s Used Cars" : "Fixer-uppers: sold as is", Save.lotOwned ? "#E0A21A" : "#8A5A2E", 3.6f, 0.6f, sign.transform);
-            Shapes.Cylinder(sign.transform, new Vector3(UsedX - 3.0f, 0.5f, -60.3f), new Vector3(0.07f, 0.5f, 0.07f), Shapes.Mat(Shapes.Hex("#3A3F4B"), 0.4f), "Post");
-            Shapes.Cylinder(sign.transform, new Vector3(UsedX - 3.0f, 0.5f, -57.7f), new Vector3(0.07f, 0.5f, 0.07f), Shapes.Mat(Shapes.Hex("#3A3F4B"), 0.4f), "Post");
+            Town.Sign(new Vector3(UsedX[1], 2.75f, -53.2f), 180, Save.lotOwned ? Save.name + "'s Used Cars" : "Fixer-uppers: sold as is", Save.lotOwned ? "#E0A21A" : "#8A5A2E", 3.6f, 0.6f, sign.transform);
+            Shapes.Cylinder(sign.transform, new Vector3(UsedX[1] - 1.5f, 1.25f, -53.15f), new Vector3(0.07f, 1.25f, 0.07f), Shapes.Mat(Shapes.Hex("#3A3F4B"), 0.4f), "Post");
+            Shapes.Cylinder(sign.transform, new Vector3(UsedX[1] + 1.5f, 1.25f, -53.15f), new Vector3(0.07f, 1.25f, 0.07f), Shapes.Mat(Shapes.Hex("#3A3F4B"), 0.4f), "Post");
             if (Save.lotOwned && lotSeller == null)
             {
                 lotSeller = Avatar.Spawn(hustleRoot, "Suit_Male", 3, 0, 1, 0, "Salesperson");
-                lotSeller.transform.SetPositionAndRotation(new Vector3(UsedX - 2.2f, 0, -46.8f), Quaternion.Euler(0, 270, 0));
+                lotSeller.transform.SetPositionAndRotation(new Vector3(136.4f, 0, -57.6f), Quaternion.Euler(0, 180, 0));
             }
-            for (int slot = 0; slot < UsedZ.Length; slot++)
+            for (int slot = 0; slot < UsedX.Length; slot++)
             {
                 int s = slot;
                 int model = UsedPick(slot, out int cond);
                 var u = UsedCars[model];
-                var holder = Catalog.Spawn(hustleRoot, new[] { u.kit, "sedan" }, new Vector3(UsedX, 0, UsedZ[slot]), 90, new Vector3(2.0f, 1.9f, 4.3f), true, "Used " + u.name);
+                var holder = Catalog.Spawn(hustleRoot, new[] { u.kit + "-lo", u.kit, "sedan" }, new Vector3(UsedX[slot], 0, UsedZ), 180, new Vector3(2.0f, 1.9f, 4.3f), true, "Used " + u.name);
                 Wear(holder, cond);
                 var col = holder.AddComponent<BoxCollider>();
                 col.center = new Vector3(0, 0.9f, 0); col.size = new Vector3(2.1f, 1.8f, 4.4f);
                 int price = BuyPrice(model, cond);
-                Town.Sign(new Vector3(UsedX - 2.7f, 0.75f, UsedZ[slot] - 1.0f), 270, "$" + price.ToString("N0"), "#1B2133", 1.3f, 0.42f, holder.transform);
+                Town.Sign(new Vector3(UsedX[slot], 0.55f, UsedZ - 3.0f), 180, "$" + price.ToString("N0"), "#1B2133", 1.3f, 0.42f, holder.transform);
                 var t = holder.AddComponent<Thing>();
                 t.Id = "used" + slot;
                 t.Title = u.name + "  ·  " + cond + "% shape";
-                t.Stand = new Vector3(UsedX - 1.5f, 0, UsedZ[slot] + 1.3f);
-                t.Face = 90;
+                t.Stand = new Vector3(UsedX[slot] - 1.5f, 0, UsedZ - 1.6f);
+                t.Face = 60;
                 t.Add(new Act { Name = "Look it over", Minutes = 8, Anim = "idle", Line = "Hmm, let's see...",
                     OnDone = l => l.Toast(u.name + " in " + cond + "% shape. Fixed up, it could sell for about $" + Worth(model, Mathf.Min(100, cond + 55)).ToString("N0") + ".") });
                 t.Add(new Act { Name = "Buy it as a project", Minutes = 10, Cost = price, Anim = "pickup", Loop = false, Trains = Skill.Business, Xp = 20,
@@ -891,7 +891,7 @@ namespace PocketPet
             yield return snap("39-dog-walk", 4f);
             HustleNewDay();
             // A fixer-upper at Row Motors and the project at home.
-            Cam(new Vector3(UsedX, 0, -49.6f), 300, 38, 15f);
+            Cam(new Vector3(UsedX[1], 0, UsedZ), 20, 30, 12f);
             yield return snap("40-fixer-uppers", 2f);
             int model = UsedPick(1, out int cond);
             BuyProject(1, model, cond, BuyPrice(model, cond));

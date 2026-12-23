@@ -31,26 +31,26 @@ namespace PocketPet
         /// Made-up brands, plus a few real cars Trenton asked for (private TestFlight app).
         public static readonly Model[] Lineup =
         {
-            new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Grip = 0.9f, Drag = 0.94f, Drift = 0.85f, Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
-            new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Grip = 1.04f, Drag = 0.96f, Drift = 0.95f, Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A" },
-            new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "bl-suv", Grip = 0.88f, Drag = 0.94f, Drift = 0.75f, Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F" },
-            new Model { Brand = "Arden", Name = "Luxe", Kit = "bl-luxe", Grip = 1.02f, Drag = 1f, Drift = 0.95f, Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
-            new Model { Brand = "Torro", Name = "Hauler", Kit = "bl-hauler", Grip = 0.84f, Drag = 1f, Drift = 0.8f, Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
-            new Model { Brand = "Solis", Name = "Comet", Kit = "bl-comet", Grip = 1.16f, Drag = 1.03f, Drift = 1.05f, Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
+            new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Width = 2.01f, Grip = 0.9f, Drag = 0.94f, Drift = 0.85f, Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
+            new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Width = 1.95f, Grip = 1.04f, Drag = 0.96f, Drift = 0.95f, Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A" },
+            new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "bl-suv", Width = 2.06f, Grip = 0.88f, Drag = 0.94f, Drift = 0.75f, Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F" },
+            new Model { Brand = "Arden", Name = "Luxe", Kit = "bl-luxe", Width = 2.09f, Grip = 1.02f, Drag = 1f, Drift = 0.95f, Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
+            new Model { Brand = "Torro", Name = "Hauler", Kit = "bl-hauler", Width = 2.23f, Grip = 0.84f, Drag = 1f, Drift = 0.8f, Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
+            new Model { Brand = "Solis", Name = "Comet", Kit = "bl-comet", Width = 1.99f, Grip = 1.16f, Drag = 1.03f, Drift = 1.05f, Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
             // Added with the dunes: sports cars, muscle, a trail truck and a side-by-side.
-            new Model { Brand = "Vela", Name = "Sprint", Kit = "bl-sprint", Grip = 1.14f, Drag = 0.98f, Drift = 1.1f, Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
-            new Model { Brand = "Corsa", Name = "Spyder", Kit = "bl-spyder", Grip = 1.17f, Drag = 0.95f, Drift = 1.12f, Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
-            new Model { Brand = "Hammer", Name = "V8", Kit = "bl-v8", Grip = 0.95f, Drag = 1.06f, Drift = 1f, Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
-            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "bl-v8gt", Grip = 0.98f, Drag = 1.07f, Drift = 1f, Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
-            new Model { Brand = "Torro", Name = "Trail", Kit = "bl-trail", Grip = 0.88f, Drag = 0.92f, Drift = 0.75f, Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
+            new Model { Brand = "Vela", Name = "Sprint", Kit = "bl-sprint", Width = 1.98f, Grip = 1.14f, Drag = 0.98f, Drift = 1.1f, Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
+            new Model { Brand = "Corsa", Name = "Spyder", Kit = "bl-spyder", Width = 1.88f, Grip = 1.17f, Drag = 0.95f, Drift = 1.12f, Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
+            new Model { Brand = "Hammer", Name = "V8", Kit = "bl-v8", Width = 1.98f, Grip = 0.95f, Drag = 1.06f, Drift = 1f, Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
+            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "bl-v8gt", Width = 1.99f, Grip = 0.98f, Drag = 1.07f, Drift = 1f, Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
+            new Model { Brand = "Torro", Name = "Trail", Kit = "bl-trail", Width = 2.14f, Grip = 0.88f, Drag = 0.92f, Drift = 0.75f, Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
             new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
             // Modeled in Blender: a late-90s twin-turbo coupe, silver with blue stripes.
-            new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Drag = 1f, Drift = 1.18f, Price = 58000, TopSpeed = 39, Accel = 13.5f, Grip = 1.15f, Paint = "#B9BEC6" },
+            new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Width = 1.96f, Drag = 1f, Drift = 1.18f, Price = 58000, TopSpeed = 39, Accel = 13.5f, Grip = 1.15f, Paint = "#B9BEC6" },
             // Real cars, modeled in Blender (Dec 21): they sit on the premium row by the showroom glass.
-            new Model { Brand = "Ford", Name = "Mustang Dark Horse", Kit = "bl-mustang", Drag = 1.12f, Drift = 0.85f, Price = 62000, TopSpeed = 38, Accel = 13f, Grip = 1.1f, Paint = "#0E0F12" },
-            new Model { Brand = "Subaru", Name = "WRX STI", Kit = "bl-sti", Drag = 1f, Drift = 1.05f, Price = 38000, TopSpeed = 35, Accel = 12.5f, Grip = 1.22f, Paint = "#1F4FA8" },
-            new Model { Brand = "Nissan", Name = "370Z", Kit = "bl-370z", Drag = 0.88f, Drift = 1.35f, Price = 31000, TopSpeed = 34, Accel = 11.5f, Grip = 1.08f, Paint = "#E9E7E1" },
-            new Model { Brand = "McLaren", Name = "720S", Kit = "bl-720s", Drag = 1.06f, Drift = 0.95f, Price = 299000, TopSpeed = 43, Accel = 16f, Grip = 1.25f, Paint = "#F06A1A" },
+            new Model { Brand = "Ford", Name = "Mustang Dark Horse", Kit = "bl-mustang", Width = 2.01f, Drag = 1.12f, Drift = 0.85f, Price = 62000, TopSpeed = 38, Accel = 13f, Grip = 1.1f, Paint = "#0E0F12" },
+            new Model { Brand = "Subaru", Name = "WRX STI", Kit = "bl-sti", Width = 1.95f, Drag = 1f, Drift = 1.05f, Price = 38000, TopSpeed = 35, Accel = 12.5f, Grip = 1.22f, Paint = "#1F4FA8" },
+            new Model { Brand = "Nissan", Name = "370Z", Kit = "bl-370z", Width = 1.99f, Drag = 0.88f, Drift = 1.35f, Price = 31000, TopSpeed = 34, Accel = 11.5f, Grip = 1.08f, Paint = "#E9E7E1" },
+            new Model { Brand = "McLaren", Name = "720S", Kit = "bl-720s", Width = 2.04f, Drag = 1.06f, Drift = 0.95f, Price = 299000, TopSpeed = 43, Accel = 16f, Grip = 1.25f, Paint = "#F06A1A" },
             // The Legends showroom (Dec 22): 17 onward. Never reorder this list, saves and events use the numbers.
             new Model { Brand = "Toyota", Name = "Supra RZ", Kit = "bl-supra", Drag = 1.05f, Drift = 1.12f, Price = 128000, TopSpeed = 40f, Accel = 13.6f, Grip = 1.15f, Paint = "#E2571C", Width = 2.02f, Engine = "i6" },
             new Model { Brand = "Nissan", Name = "Skyline GT-R R34", Kit = "bl-r34", Drag = 1.02f, Drift = 1.08f, Price = 245000, TopSpeed = 40f, Accel = 14.2f, Grip = 1.24f, Paint = "#1B4FC4", Width = 2.06f, Engine = "i6" },
@@ -116,7 +116,7 @@ namespace PocketPet
             c.Spec = spec;
             c.Body = new GameObject("Body").transform;
             c.Body.SetParent(go.transform, false);
-            var prefab = spec.Build != null ? null : Catalog.Find(kit ?? spec.Kit, "sedan", "suv");
+            var prefab = spec.Build != null ? null : Catalog.Find(kit != null ? new[] { kit + "-lo", kit, "sedan", "suv" } : new[] { spec.Kit, "sedan", "suv" });   // traffic and parked cars use the lighter copy
             if (spec.Build != null) spec.Build(c);
             else if (prefab != null)
             {
@@ -361,6 +361,11 @@ namespace PocketPet
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             float turn = Mathf.DeltaAngle(transform.eulerAngles.y, rotation.eulerAngles.y) / dt;
             transform.SetPositionAndRotation(position, rotation);
+            if (Shovable)
+            {
+                if (slopePitch != 0 || slopeRoll != 0) { slopePitch = Mathf.MoveTowards(slopePitch, 0, dt * 30); slopeRoll = Mathf.MoveTowards(slopeRoll, 0, dt * 30); }
+                if (jolt.sqrMagnitude + joltV.sqrMagnitude > 0.001f) Settle(dt);
+            }
             Speed = speed;
             Slip = AiSlip;
             Animate(dt, turn, AiGas, braking ? 1 : 0, 0);
@@ -370,7 +375,8 @@ namespace PocketPet
         void Update()
         {
             float frame = Time.deltaTime;
-            if (frame <= 0 || Ai) return;
+            if (frame <= 0) return;
+            if (Ai) { if (Loose) Skate(frame); return; }
             float gas = 0, turnRate = 0, steerAngle = 0;
             // Small steps of a set size, so the car drives the same (and never skips through a wall)
             // when the phone drops frames.
@@ -385,7 +391,8 @@ namespace PocketPet
             if (Player && !Spec.Boat) Springs(frame);
             Animate(frame, turnRate, gas, Brake, steerAngle);
             Smoke(frame);
-            if (sliding || rubberL != null) Rubber();
+            Rubber();
+            if (Player) RubSound(frame);
             Flames();
         }
 
@@ -411,7 +418,7 @@ namespace PocketPet
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             bool weighty = Weighty;
             float foot = weighty ? EaseBrake(dt) : Brake;
-            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * 14f * Spec.BrakePower * dt);
+            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * 14f * Spec.BrakePower * (weighty ? RoadGrip() : 1) * dt);
             if (weighty) Hill(gas, dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
@@ -540,6 +547,7 @@ namespace PocketPet
             if (Burning) amount = 1.7f;                 // a burnout in the water box
             else if (StripSpin) amount = 1.2f;
             else if (StripRun && (Player ? Throttle : AiGas) > 0.5f && Speed > 0.5f && Speed < 11) amount = Mathf.Max(amount, 0.8f * (1 - Speed / 11));
+            if (HardBraking) amount = Mathf.Max(amount, 0.35f);
             if (Airborne) amount = 0;
             if (smokeL == null && amount > 0.01f)
             {

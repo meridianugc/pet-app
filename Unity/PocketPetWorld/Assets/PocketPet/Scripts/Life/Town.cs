@@ -439,6 +439,7 @@ namespace PocketPet
             Disc(PondCenter, PondSize + Vector2.one * 1.4f, 0.006f, Look.Dirt(0.5f), "Pond rim");
             Disc(PondCenter, PondSize, 0.02f, Surf.Water("#35685F", 0.85f), "Pond");
             Map.Add((new Rect(PondCenter - PondSize, PondSize * 2), MapWater, 3));
+            PondEdge();         // TownWild.cs
             // Paths: a loop around the pond and a path in from Park Road.
             Ring(PondCenter, PondSize + Vector2.one * 4.2f, 2.4f, 0.014f, Look.Concrete(0.5f), "Path");
             Look.Ground(root, new Rect(-58f, -65.2f, 8f, 2.4f), 0.014f, Look.Concrete(0.5f), "Path in");
