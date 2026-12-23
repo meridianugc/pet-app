@@ -502,6 +502,7 @@ namespace PocketPet
 
         void BikesTick(float dt)
         {
+            RidesTick(dt);
             bool riding = You.Bike != null;
             Hud.ShowBike(riding);
             if (riding)

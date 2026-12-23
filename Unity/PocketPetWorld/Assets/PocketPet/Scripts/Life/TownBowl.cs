@@ -21,10 +21,9 @@ namespace PocketPet
             float cz = front - depth / 2;
             Look.Ground(parent, Rect.MinMaxRect(inner.xMin, front - 0.2f, inner.xMax, inner.yMax), 0.03f, Look.Concrete(0.5f), "Bowl apron");
 
-            Shapes.Box(parent, V(cx, 3.5f, cz), V(width, 7, depth), cream, "Pinline Lanes");
+            HallBody(parent, Around(cx, cz, width, depth), 7, "stucco", "#EFE2C6", "#1F8A8A", 6, "Pinline Lanes");
             Shapes.Box(parent, V(cx, 0.6f, front + 0.06f), V(width, 1.2f, 0.12f), teal, "Base stripe");
             Shapes.Box(parent, V(cx, 6.6f, front + 0.06f), V(width, 0.8f, 0.12f), teal, "Top stripe");
-            Shapes.Box(parent, V(cx, 7.1f, cz), V(width + 0.4f, 0.25f, depth + 0.4f), red, "Roof edge");
             // A swooping canopy over the doors.
             var canopy = Shapes.Box(parent, V(cx, 3.6f, front + 1.6f), V(8, 0.25f, 3.2f), teal, "Canopy");
             canopy.transform.rotation = Quaternion.Euler(-6, 0, 0);
@@ -90,7 +89,7 @@ namespace PocketPet
                 Map.Add((lot, MapLot, 2));
                 string[] cars = { "bl-wagon", "bl-suv", "bl-hatch", "bl-v8" };
                 for (int i = 0; i < 4; i++)
-                    Catalog.Spawn(parent, new[] { cars[i], "sedan" }, V(lot.xMin + 4.0f + i * 7f, 0, lot.center.y), i % 2 == 0 ? 0 : 180, V(2.0f, 0, 4.3f), true, "Parked car");
+                    Catalog.Spawn(parent, new[] { cars[i] + "-lo", cars[i], "sedan" }, V(lot.xMin + 4.0f + i * 7f, 0, lot.center.y), i % 2 == 0 ? 0 : 180, V(2.0f, 0, 4.3f), true, "Parked car");
             }
             Shapes.Box(far, V(cx, 3.5f, cz), V(width, 7, depth), cream, "Bowl far");
         }

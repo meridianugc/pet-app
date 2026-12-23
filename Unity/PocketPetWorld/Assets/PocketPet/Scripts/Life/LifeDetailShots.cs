@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -36,6 +37,13 @@ namespace PocketPet
             Save.day = 10; At(13); Save.money = 20000;
             Rig.Bounds = Town.CamBounds;
             CameraRig.ThirdPerson = true;
+            if (OnlyShots == "city" || OnlyShots == "hoods")
+            {
+                yield return CityShots(Shot, Hold, At, log);
+                Rig.Mode = CameraRig.View.Overview;
+                File.WriteAllText(Path.Combine(folder, OnlyShots + "-report.txt"), log.ToString());
+                yield break;
+            }
             if (everywhere)
             {
                 // Main Street at eye level through the day.
@@ -125,5 +133,62 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview;
             File.WriteAllText(Path.Combine(folder, "detail-report.txt"), log.ToString());
         }
+    
+        IEnumerator CityShots(Func<string, float, IEnumerator> shot, Action<Vector3, Vector3, float> hold, Action<float> at, System.Text.StringBuilder log)
+        {
+            using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+            using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            var views = new (string name, float hour, Vector3 eye, Vector3 target, float fov, float wait)[]
+            {
+                ("940-first-street", 13, V3(438, 1.7f, -56), V3(520, 7, -61), 62, 14),
+                ("941-corner", 13, V3(462, 1.7f, -52), V3(480, 9, -74), 66, 4),
+                ("939-main-street", 13, V3(-40, 1.7f, -60.6f), V3(10, 4, -61), 62, 10),
+                ("942-shop-close", 13, V3(447, 1.65f, -61), V3(444, 2.4f, -68), 62, 4),
+                ("943-lobby", 13, V3(430, 1.65f, -60), V3(434, 2.8f, -68), 66, 4),
+                ("944-look-up", 13, V3(410, 1.7f, -40), V3(424, 34, -70), 76, 5),
+                ("945-avenue", 13, V3(471, 1.7f, -20), V3(469, 12, -130), 62, 5),
+                ("946-row", 13, V3(590, 1.7f, -205), V3(560, 5, -214), 66, 10),
+                ("947-alley", 13, V3(440, 1.7f, -60.5f), V3(440.2f, 3, -90), 60, 6),
+                ("948-from-main", 13, V3(8, 1.7f, -62), V3(14, 14, -110), 62, 8),
+                ("949-skyline-day", 13, V3(300, 60, 60), V3(500, 20, -160), 55, 8),
+                ("950-downtown-west", 13, V3(-36, 1.7f, -112), V3(30, 9, -108), 66, 10),
+                ("951-golden", 18.4f, V3(412, 1.7f, -30), V3(409, 14, -160), 62, 14),
+                ("952-golden-far", 18.4f, V3(290, 40, -170), V3(480, 25, -170), 55, 5),
+                ("953-night-street", 21.5f, V3(438, 1.7f, -56), V3(520, 7, -61), 62, 12),
+                ("954-night-corner", 21.5f, V3(462, 1.7f, -52), V3(480, 9, -74), 66, 4),
+                ("955-night-skyline", 21.5f, V3(300, 60, 60), V3(500, 20, -160), 55, 8),
+                ("956-skyline-downtown", 13, V3(471, 1.7f, 120), V3(470, 30, 260), 66, 14),
+                ("958-city-hall", 13, V3(557, 1.8f, -148), V3(561, 9, -118), 66, 8),
+                ("959-police", 13, V3(388, 1.8f, -62), V3(378, 5, -100), 62, 8),
+                ("960-skyline-tower", 13, V3(500, 1.8f, 215), V3(500, 45, 270), 74, 10),
+                ("961-club", 21.5f, V3(492, 1.8f, -158), V3(502, 5, -172), 66, 8),
+                ("962-service-row", 13, V3(362, 1.8f, 288), V3(388, 5, 303), 66, 8),
+                ("963-car-wash", 13, V3(372, 1.8f, 362), V3(366, 2.5f, 340), 66, 8),
+                ("964-arena", 20, V3(560, 1.8f, 222), V3(560, 6, 255), 74, 10),
+                ("957-roof", 13, V3(462, 42, -74), V3(520, 20, -140), 62, 6),
+            };
+            if (OnlyShots == "hoods") { views = HoodViews; HoodWalks(log); }
+            foreach (var v in views)
+            {
+                at(v.hour); hold(v.eye, v.target, v.fov);
+                You.Place(new Vector3(v.eye.x, 0, v.eye.z - 3), 0);
+                Rig.Mode = CameraRig.View.Scope;
+                yield return shot(v.name, v.wait);
+                log.AppendLine($"    draws {draws.LastValue}, triangles {tris.LastValue}, blocks hidden {Town.Sightline.Hidden} of {Town.Sightline.Count}");
+                // Who is asking for the drawing: visible pieces x materials, by what they belong to.
+                var owners = new Dictionary<string, (int n, int shade)>(); int all = 0;
+                foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.isVisible || r.forceRenderingOff) continue;
+                    var t = r.transform; string path = t.name; while (t.parent != null && t.parent.parent != null) { t = t.parent; path = t.name; }
+                    path = System.Text.RegularExpressions.Regex.Replace(path, "[0-9(),. -]+", " ").Trim();
+                    owners.TryGetValue(path, out var o); int m = r.sharedMaterials.Length; all += m; owners[path] = (o.n + m, o.shade + (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off ? m : 0));
+                }
+                var top = new List<KeyValuePair<string, (int n, int shade)>>(owners); top.Sort((a, b) => b.Value.n - a.Value.n);
+                log.Append($"    {all} pieces:"); for (int i = 0; i < Mathf.Min(16, top.Count); i++) log.Append($" {top[i].Key} {top[i].Value.n}/{top[i].Value.shade},"); log.AppendLine();
+            }
+        }
+
+        static Vector3 V3(float x, float y, float z) => new Vector3(x, y, z);
     }
 }

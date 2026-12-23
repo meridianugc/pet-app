@@ -150,11 +150,12 @@ namespace PocketPet
         {
             void Show(string n, bool on) { var p = Part(c.Body, n); if (p != null) p.gameObject.SetActive(on); }
             int K(int i) => kit != null && kit.Length > i ? kit[i] : 0;
-            Show("Kit_FrontLip", K(0) >= 1);
-            Show("Kit_SideSkirts", K(1) >= 1);
+            Show("Kit_FrontLip", false);             // the body kit builds a splitter that follows the nose
+            Show("Kit_SideSkirts", K(1) == 1);
             Show("Kit_Spoiler_Ducktail", K(4) == 1);
-            Show("Kit_Spoiler_GTWing", K(4) >= 2);
-            Show("Kit_RearDiffuser", K(6) >= 1);
+            Show("Kit_Spoiler_GTWing", K(4) == 2);   // swan-neck and drag wings are built by the body kit
+            Show("Kit_RearDiffuser", false);         // and a diffuser that follows the tail
+            Show("StockWing", K(4) == 0);            // a new spoiler replaces the factory wing
             bool neon = !string.IsNullOrEmpty(glowHex);
             Show("Kit_Neon", neon);
             if (neon)

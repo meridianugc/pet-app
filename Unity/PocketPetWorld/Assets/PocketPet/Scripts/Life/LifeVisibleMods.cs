@@ -56,7 +56,7 @@ namespace PocketPet
             var chrome = Shapes.Mat(Shapes.Hex("#E8EBF0"), 0.97f);
             var hot = Shapes.Mat(Shapes.Hex("#5A4638"), 0.45f);
             var black = Shapes.Mat(Shapes.Hex("#0B0B0E"), 0.25f);
-            var carbon = Shapes.Mat(Shapes.Hex("#17181D"), 0.9f);
+            var carbon = CarbonWeave(true);
             var blue = Shapes.Mat(Shapes.Hex("#2B5BD7"), 0.8f);
             var red = Shapes.Mat(Shapes.Hex("#C41E1A"), 0.7f);
             var ti = Shapes.Mat(Shapes.Hex("#5B5C8C"), 0.92f);
@@ -126,8 +126,12 @@ namespace PocketPet
             // Intercooler in the grille (any boost at Sport or up).
             if (!mid && (turbo >= 2 || sc >= 2))
             {
-                Part(Shapes.Box(root, new Vector3(0, y0 + 0.24f, front + 0.005f), new Vector3(w * 0.62f, 0.17f, 0.03f), alu, "Intercooler"));
-                for (int i = 0; i < 7; i++) Part(Shapes.Box(root, new Vector3(0, y0 + 0.17f + i * 0.022f, front + 0.022f), new Vector3(w * 0.6f, 0.006f, 0.006f), black, "Fin"));
+                // It follows the curve of the nose, standing just proud of the bumper.
+                float fy = Mathf.Max(y0, sh.Under(true) - 0.03f);
+                var nose = sh.End(true, fy + 0.1f, fy + 0.36f);
+                float half = nose.Reach(w * 0.31f), proud = Save.kit != null && Save.kit.Length > 0 && Save.kit[0] == 2 ? 0.045f : 0.02f;
+                Part(Bent(root, nose, half, fy + 0.155f, fy + 0.325f, proud, 0.05f, alu, "Intercooler"));
+                for (int i = 0; i < 7; i++) Part(Bent(root, nose, half * 0.97f, fy + 0.167f + i * 0.022f, fy + 0.173f + i * 0.022f, proud + 0.004f, 0.01f, black, "Fin"));
             }
 
             // Intake: a carbon ram-air scoop (or, with an open bay, a red pod filter inside it).
@@ -144,13 +148,15 @@ namespace PocketPet
             // Exhaust: big titanium tips out the back (dual, quad at Race).
             if (exh > 0 && (Save.kit == null || Save.kit.Length < 6 || Save.kit[5] == 0))   // a body-kit exhaust already brings its own tips
             {
+                var tail = sh.End(false, y0 + 0.08f, y0 + 0.36f);
+                float ty = Mathf.Max(y0 + 0.2f, sh.Under(false) + 0.05f);
                 float r = 0.032f + exh * 0.008f;
                 float[] xs = exh == 3 ? new[] { -0.38f, -0.26f, 0.26f, 0.38f } : new[] { -0.32f, 0.32f };
                 foreach (var fx in xs)
                 {
-                    var tip = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.2f, back - 0.01f), new Vector3(r * 2, 0.06f, r * 2), chrome, "Tip"));
+                    var tip = Part(Shapes.Cylinder(root, new Vector3(fx * w, ty, tail.At(fx * w) - 0.01f), new Vector3(r * 2, 0.06f, r * 2), chrome, "Tip"));
                     tip.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                    var hole = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.2f, back - 0.071f), new Vector3(r * 1.6f, 0.004f, r * 1.6f), black, "Tip hole"));
+                    var hole = Part(Shapes.Cylinder(root, new Vector3(fx * w, ty, tail.At(fx * w) - 0.071f), new Vector3(r * 1.6f, 0.004f, r * 1.6f), black, "Tip hole"));
                     hole.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 }
             }
@@ -234,6 +240,49 @@ namespace PocketPet
                 Cam(bay, t.eulerAngles.y + (mid ? 0 : 180) - 25, 42, 3.2f);
                 yield return snap(n++ + "-parts-" + name + "-supercharger", 1.2f);
             }
+        }
+
+        /// Cloud shots (tour "kitall"): every body kit category at its top style, on the shop camera, on four kinds of car.
+        System.Collections.IEnumerator KitAllShots(System.Func<string, float, System.Collections.IEnumerator> snap)
+        {
+            Hud.CloseModal();
+            You.ResetAll();
+            if (InCar) ExitCar();
+            Save.minute = 13 * 60;
+            You.transform.position = BayAt + new Vector3(-30, 0, 12);
+            HideBayWalls(true);
+            int n = 740;
+            foreach (var kit in new[] { "bl-mustang", "bl-supra", "bl-c8" })
+            {
+                int idx = System.Array.FindIndex(Car.Lineup, m => m.Kit == kit);
+                if (idx < 0) continue;
+                Save.car = idx; Save.carClaimed = true; Save.carPaint = ""; Save.carGlow = ""; Save.kitFinish = 0; Save.nitrous = 0;
+                Save.carParts = new int[PerfParts.Length];
+                Save.kit = new int[KitParts.Length];
+                RebuildCar();
+                if (MyCar == null) continue;
+                MyCar.transform.SetPositionAndRotation(new Vector3(BayAt.x, 0, BayAt.z), Quaternion.Euler(0, 90, 0));
+                MyCar.Stop();
+                string name = kit.Substring(3);
+                for (int cat = 0; cat < KitParts.Length; cat++)
+                {
+                    Save.kit = new int[KitParts.Length];
+                    Save.kit[cat] = KitParts[cat].styles.Length - 1;
+                    ApplyMods(MyCar);
+                    ShopCam(KitView[cat]); Rig.Snap();
+                    yield return snap(n++ + "-kit-" + name + "-" + KitParts[cat].name.ToLower().Replace(' ', '-'), 0.8f);
+                }
+                // A middle style too, where the modeled part and the built part meet: GT wing vs swan-neck.
+                Save.kit = new int[KitParts.Length]; Save.kit[4] = 3; Save.kit[0] = 1; Save.kit[1] = 2; Save.kit[6] = 1;
+                ApplyMods(MyCar); ShopCam(ShopView.Whole); Rig.Snap();
+                yield return snap(n++ + "-kit-" + name + "-mix", 0.8f);
+                // The performance exhaust on the shop's rear view.
+                Save.kit = new int[KitParts.Length]; EnsurePerf(); Save.carParts[4] = 3; MyCar.Spec = MySpec();
+                ApplyMods(MyCar); ShopCam(ShopView.Rear); Rig.Snap();
+                yield return snap(n++ + "-kit-" + name + "-perf-exhaust", 0.8f);
+                n = (n / 20 + 1) * 20;
+            }
+            HideBayWalls(false);
         }
     }
 }

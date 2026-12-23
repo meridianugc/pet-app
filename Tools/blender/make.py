@@ -1,6 +1,12 @@
-import sys, importlib
-sys.path.insert(0, "/home/user/car")
-import carlib, cars
-name = sys.argv[1]
-carlib.build(cars.CARS[name], f"/home/user/car/out/{name}/{name}.blend")
-print("BUILT", name)
+"""Build one car: python make.py NAME OUTDIR   (LITE=1 for the lighter copy traffic uses, saved as NAME-lo.blend)"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import autorow, legends, cars
+name, out = sys.argv[1], sys.argv[2]
+if name in autorow.CARS or name in legends.CARS:
+    import legendlib as lib
+    spec = autorow.CARS.get(name) or legends.CARS[name]
+else:
+    import carlib as lib
+    spec = cars.CARS[name]
+print("BUILT", lib.build(spec, os.path.join(out, name + ("-lo" if os.environ.get("LITE") else "") + ".blend")))

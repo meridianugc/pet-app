@@ -156,6 +156,7 @@ namespace PocketPet.EditorTools
             Save("SurfMicro", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
             Save("Sky", "PocketPet/Sky", null);
             Save("Sea", "PocketPet/Sea", null);
+            Save("Tower", "PocketPet/Tower", null);
             Save("Leaf", "Universal Render Pipeline/Lit", m =>
             {
                 // Leaf and flower cards: cut out of their texture and seen from both sides.

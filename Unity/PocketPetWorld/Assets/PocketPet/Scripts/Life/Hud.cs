@@ -365,8 +365,11 @@ namespace PocketPet
             Ui.Stretch(walkUi);
             Stick = Joystick.Build(walkUi);
             Stick.Blocked = OverUi;
+            Stick.Covered = () => Covered;
+            Stick.CanLock = true;
+            Stick.LockChanged += _ => RunToggled?.Invoke(running || Stick.Locked);     // locked is always the fast run
             Ui.Place((RectTransform)Stick.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 30), new Vector2(196, 196));
-            RoundButton(walkUi, "run", Glass, Color.white, 96, () => { running = !running; runButton.color = running ? Mint : Glass; RunToggled?.Invoke(running); }, out runButton);
+            RoundButton(walkUi, "run", Glass, Color.white, 96, () => { running = !running; runButton.color = running ? Mint : Glass; RunToggled?.Invoke(running || Stick.Locked); }, out runButton);
             Ui.Place(runButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 136), new Vector2(96, 96));
             AddCaption(runButton.transform, "Run");
             // Riding a bike: the picture of it gets you off.
@@ -445,6 +448,8 @@ namespace PocketPet
 
         bool MenuUp => dial != null && !dial.Closing;
         public bool Busy => modal != null || MenuUp;
+        /// A card like the big map is up. Everything under it is out of reach.
+        public bool Covered => modal != null;
 
         // ---------- Every frame ----------
 
