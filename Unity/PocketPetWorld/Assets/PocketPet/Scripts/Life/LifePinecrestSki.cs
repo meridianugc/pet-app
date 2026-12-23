@@ -9,7 +9,7 @@ namespace PocketPet
 {
     /// Pinecrest part 2, the things you do on the mountain: lift tickets and rentals at
     /// Summit Ski Resort, the Summit Express chairlift, skiing or snowboarding three runs
-    /// (steer with your thumbs, hit the gates, launch the Bear Den kickers and rail),
+    /// (hold an arrow to steer, hit the gates, launch the Bear Den kickers and rail),
     /// snowmobiles to rent or buy with a timed trail lap, the hike to Bridal Veil Falls and
     /// the Eagle Peak fire lookout, a night at Pine Hollow Campground, and wildlife photos.
     public partial class Life
@@ -38,8 +38,8 @@ namespace PocketPet
 
         SkiRun ski;
         float liftT;
-        GameObject steerShield;
-        bool steerL, steerR, shieldTapped;
+        SteerPad steerPad;
+        bool steerL, steerR, shieldTapped, shotHands;   // shotHands: a test tour is pressing the real arrows
         ParticleSystem skiSpray, fallsMist;
         readonly List<Car> sleds = new List<Car>();
         int sledLapCp = -1; float sledLapT;
@@ -237,7 +237,7 @@ namespace PocketPet
             EndPalmGame(Town.SummitStand, 90);
             Rig.Yaw = 90; Rig.Pitch = 30; Rig.Distance = 16;
             Rig.Snap();
-            if (Save.First("summit")) Toast("The summit, 7,412 feet. Green Cub Run winds down gently, blue Timberline runs through the Bear Den terrain park, and the Widowmaker goes straight down.");
+            if (Save.First("summit")) Toast("The summit, 7,412 feet. Green Cub Run winds down gently, blue Timberline runs through the Bear Den terrain park, and the Widowmaker drops the steepest.");
             if (scenic) Toast("Tap the summit sign to ride back down.");
             else SummitMenu();
         }
@@ -249,7 +249,7 @@ namespace PocketPet
             {
                 int ri = i;
                 var r = Mtn.Runs[i];
-                float best = Save.skiBest != null && ri < Save.skiBest.Length ? Save.skiBest[ri] : 0;
+                float best = Save.skiCourse >= 2 && Save.skiBest != null && ri < Save.skiBest.Length ? Save.skiBest[ri] : 0;
                 list.Add(new Hud.Choice
                 {
                     Title = Gear(Save) + " " + r.Name,
@@ -324,7 +324,7 @@ namespace PocketPet
                 }
             if (k.board) Shapes.Box(k.gear, new Vector3(0, 0.07f, 0), new Vector3(0.26f, 0.05f, 1.3f), Shapes.Mat(Shapes.Hex("#F2C230"), 0.4f), "Topsheet stripe");
             ShowSteer(true);
-            Hud.Say("Hold the left or right side to carve. Hit the gates!", Hud.Gold, 3);
+            Hud.Say("Hold an arrow to carve. Gates give you speed!", Hud.Gold, 3);
             Sfx("ui_open_002", 0.4f);
             while (!k.done) yield return null;
             // Results.
@@ -332,7 +332,8 @@ namespace PocketPet
             float time = k.time;
             int score = Mathf.Clamp(Mathf.RoundToInt(k.score), 0, 999);
             Save.skiRuns++; Save.skiGates += k.gatesHit; Save.skiTricks += k.tricks;
-            if (Save.skiBest == null || Save.skiBest.Length < 3) Save.skiBest = new float[3];
+            // The Widowmaker was reshaped, so times from the old course don't count.
+            if (Save.skiBest == null || Save.skiBest.Length < 3 || Save.skiCourse < 2) { Save.skiBest = new float[3]; Save.skiCourse = 2; }
             bool best = Save.skiBest[ri] <= 0 || time < Save.skiBest[ri];
             if (best) Save.skiBest[ri] = time;
             Save[Need.Fun] += 25 + score * 0.25f;
@@ -360,7 +361,7 @@ namespace PocketPet
             float steer = (steerL ? -1 : 0) + (steerR ? 1 : 0);
             if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) steer -= 1;
             if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) steer += 1;
-            if (Shooting) steer = AutoSteer(k);
+            if (Shooting && !shotHands) steer = AutoSteer(k);
             k.steer = Mathf.Clamp(steer, -1, 1);
             if (!k.paused)
             {
@@ -380,6 +381,9 @@ namespace PocketPet
                 {
                     float grade = (Mtn.ProfAt(r, k.s) - Mtn.ProfAt(r, k.s + 3)) / 3f;
                     float a = 9.8f * grade * 0.82f - 0.016f * k.v * k.v - 0.35f - Mathf.Abs(k.steer) * 1.1f;
+                    bool powder = Mathf.Abs(k.lat) > r.Half - 1.2f;
+                    // Keep gliding through the flat stretches, so a run lasts 20 to 30 seconds.
+                    if (k.v < r.Glide * (powder ? 0.6f : 1)) a = Mathf.Max(a, 4);
                     if (k.airT > 0) a = 0;
                     k.v = Mathf.Clamp(k.v + a * dt, 2.6f, r.Cap);
                     k.latV = Mathf.Lerp(k.latV, k.steer * (k.board ? 6f : 6.6f), dt * 5);
@@ -387,7 +391,7 @@ namespace PocketPet
                     float edge = Mathf.Abs(k.lat) - (r.Half - 1.2f);
                     if (edge > 0)
                     {
-                        k.v -= k.v * 1.6f * dt;
+                        if (k.v > r.Glide * 0.6f) k.v -= k.v * 0.8f * dt;
                         if (!k.powderSaid) { k.powderSaid = true; Hud.Say("Deep powder! Steer back on the groomer.", Hud.Coral, 1.8f); }
                     }
                     k.lat = Mathf.Clamp(k.lat, -(r.Half + 0.6f), r.Half + 0.6f);
@@ -399,7 +403,7 @@ namespace PocketPet
                     var g = k.gates[k.nextGate++];
                     if (Mathf.Abs(k.lat - g.lat) < 2.4f && !k.crashed)
                     {
-                        k.gatesHit++; k.score += 6; k.v = Mathf.Min(r.Cap, k.v + 0.4f);
+                        k.gatesHit++; k.score += 6; k.v = Mathf.Min(r.Cap, k.v + 1.2f);
                         Sfx("ui_select_003", 0.35f);
                         Hud.Say("Gate " + k.gatesHit + "/" + k.gatesTotal, Hud.Mint, 0.8f);
                     }
@@ -498,7 +502,9 @@ namespace PocketPet
             float y = ground + 0.05f;
             if (k.airT > 0) y += Mathf.Sin(Mathf.Clamp01(k.airT / k.airDur) * Mathf.PI) * k.airH;
             if (k.railLeft > 0) y += 0.8f;
-            float heading = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
+            // Face along the bend, not the short straight piece underfoot, so the turn is smooth.
+            var bend = Mtn.PointAt(r, k.s + 4, out _) - Mtn.PointAt(r, k.s - 4, out _);
+            float heading = Mathf.Atan2(bend.x, bend.y) * Mathf.Rad2Deg;
             float carve = Mathf.Clamp(k.latV * 5, -40, 40);
             float yaw = heading + carve;
             float spin = k.airT > 0 ? k.spin * Mathf.Clamp01(k.airT / k.airDur) : 0;
@@ -536,30 +542,33 @@ namespace PocketPet
             PalmCam(at + Vector3.up * 1.2f, heading, 14 + grade * 26, 8.5f + k.v * 0.12f);
         }
 
-        /// Two halves of the screen to hold for left and right (they also stop taps reaching the world).
+        /// Hold the left or right half of the screen to steer (it also stops taps reaching the world).
+        /// The two arrow buttons show where your thumbs go and light up while you hold them.
         void ShowSteer(bool on, bool arrows = true)
         {
             steerL = steerR = false;
-            if (!on) { if (steerShield != null) Destroy(steerShield); steerShield = null; return; }
-            if (steerShield != null) return;
-            var root = Ui.Rect("Steer", Hud.Root);
-            Ui.Stretch(root);
-            steerShield = root.gameObject;
+            if (!on) { if (steerPad != null) Destroy(steerPad.gameObject); steerPad = null; return; }
+            if (steerPad != null) return;
+            var shield = Ui.Panel("Steer", Hud.Root, new Color(1, 1, 1, 0.004f));
+            shield.sprite = null;
+            Ui.Stretch(shield.rectTransform);
+            steerPad = shield.gameObject.AddComponent<SteerPad>();
+            steerPad.Pressed = () => shieldTapped = true;
+            steerPad.Changed = (l, r) => { steerL = l; steerR = r; };
+            if (!arrows) return;
+            var safe = Hud.SafeArea(shield.rectTransform);
             for (int side = 0; side < 2; side++)
             {
                 bool left = side == 0;
-                var half = Ui.Panel(left ? "Steer left" : "Steer right", root, new Color(1, 1, 1, 0.001f));
-                half.sprite = null;
-                Ui.Place(half.rectTransform, new Vector2(left ? 0 : 0.5f, 0), new Vector2(left ? 0.5f : 1, 1), Vector2.zero, Vector2.zero);
-                var trig = half.gameObject.AddComponent<EventTrigger>();
-                void On(EventTriggerType type, Action a) { var e = new EventTrigger.Entry { eventID = type }; e.callback.AddListener(_ => a()); trig.triggers.Add(e); }
-                On(EventTriggerType.PointerDown, () => { if (left) steerL = true; else steerR = true; shieldTapped = true; });
-                On(EventTriggerType.PointerUp, () => { if (left) steerL = false; else steerR = false; });
-                On(EventTriggerType.PointerExit, () => { if (left) steerL = false; else steerR = false; });
-                var arrow = Ui.Label("Arrow", half.rectTransform, left ? "◀" : "▶", 64, new Color(1, 1, 1, 0.35f), true);
-                Ui.Place(arrow.rectTransform, new Vector2(left ? 0 : 1, 0), new Vector2(left ? 0 : 1, 0), new Vector2(left ? 90 : -90, 120), new Vector2(120, 120));
-                arrow.raycastTarget = false;
-                arrow.gameObject.SetActive(arrows);
+                var disc = Ui.Panel(left ? "Left" : "Right", safe, SteerPad.Idle, true);
+                disc.type = Image.Type.Simple; disc.raycastTarget = false;
+                Ui.Shadow(disc, 0.25f, 5);
+                Ui.Place(disc.rectTransform, new Vector2(side, 0), new Vector2(0.5f, 0.5f), new Vector2(left ? 150 : -150, 170), new Vector2(190, 190));
+                var arrow = Ui.Rect("Arrow", disc.transform).gameObject.AddComponent<Image>();
+                arrow.sprite = Icons.Get("play1"); arrow.color = Color.white; arrow.raycastTarget = false;
+                Ui.Place(arrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(left ? -6 : 6, 0), new Vector2(110, 110));
+                if (left) arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
+                if (left) steerPad.Left = disc; else steerPad.Right = disc;
             }
         }
 
@@ -981,6 +990,40 @@ namespace PocketPet
                 Toast("The Bridal Veil Falls trailhead. Tap the kiosk to hike up to the falls or all the way to the fire lookout.");
             if (!palmBusy && !InCar && Town.Campground.Contains(new Vector2(me.x, me.z)) && Save.First("campground"))
                 Toast("Pine Hollow Campground. Site 1 is open: pitch a tent for $25 and stay the night.");
+        }
+    }
+
+    /// The whole screen as two steering buttons: a thumb on the left half steers left, on the
+    /// right half steers right. Slide across the middle to switch without lifting.
+    public class SteerPad : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IInitializePotentialDragHandler, IDragHandler
+    {
+        public static readonly Color Idle = new Color(0.07f, 0.085f, 0.14f, 0.55f);
+        public Image Left, Right;
+        public Action Pressed;
+        public Action<bool, bool> Changed;
+        readonly Dictionary<int, bool> thumbs = new Dictionary<int, bool>();   // finger -> on the left half?
+
+        public void OnPointerDown(PointerEventData e) { Set(e); Pressed?.Invoke(); }
+        public void OnInitializePotentialDrag(PointerEventData e) => e.useDragThreshold = false;
+        public void OnDrag(PointerEventData e) { if (thumbs.ContainsKey(e.pointerId)) Set(e); }
+        public void OnPointerUp(PointerEventData e) { thumbs.Remove(e.pointerId); Tell(); }
+        void OnApplicationFocus(bool focus) { if (!focus) { thumbs.Clear(); Tell(); } }
+
+        void Set(PointerEventData e) { thumbs[e.pointerId] = e.position.x < Screen.width * 0.5f; Tell(); }
+
+        void Tell()
+        {
+            bool l = false, r = false;
+            foreach (bool left in thumbs.Values) if (left) l = true; else r = true;
+            Changed?.Invoke(l, r);
+            Show(Left, l); Show(Right, r);
+        }
+
+        static void Show(Image disc, bool on)
+        {
+            if (disc == null) return;
+            disc.color = on ? Hud.Mint : Idle;
+            disc.rectTransform.localScale = Vector3.one * (on ? 1.1f : 1);
         }
     }
 }

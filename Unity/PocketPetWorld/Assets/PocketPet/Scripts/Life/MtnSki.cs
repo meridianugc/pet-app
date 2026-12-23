@@ -18,7 +18,7 @@ namespace PocketPet
         public class Run
         {
             public string Name, Grade, Color;
-            public float Half, Cap;           // half the width, top speed in m/s
+            public float Half, Cap, Glide;    // half the width, top speed in m/s, the pace it never lets you drop far below
             public Vector2[] P; public float[] Len, Prof;
             public float Total;
             public Rect Box;                   // bounds, padded, for quick rejects
@@ -30,12 +30,14 @@ namespace PocketPet
 
         static void AddRuns()
         {
-            Runs.Add(MakeRun("Cub Run", "Green", "#2E9E5B", 10, 12, true,
+            Runs.Add(MakeRun("Cub Run", "Green", "#2E9E5B", 10, 16, true,
                 (-1680, 312), (-1665, 368), (-1645, 426), (-1615, 446), (-1591, 416), (-1572, 376), (-1549, 362), (-1528, 396), (-1511, 408), (-1497, 378), (-1487, 348)));
-            Runs.Add(MakeRun("Timberline", "Blue", "#2D6CDF", 11, 16, true,
+            Runs.Add(MakeRun("Timberline", "Blue", "#2D6CDF", 11, 19, true,
                 (-1680, 288), (-1657, 250), (-1632, 207), (-1603, 187), (-1577, 212), (-1556, 251), (-1531, 243), (-1512, 210), (-1496, 228), (-1487, 262)));
+            // The Widowmaker snakes down the fall line beside the lift, so the steepest run still lasts.
             Runs.Add(MakeRun("Widowmaker", "Black", "#1C1D22", 9, 21, true,
-                (-1682, 323), (-1640, 327), (-1590, 323), (-1540, 327), (-1487, 322)));
+                (-1682, 323), (-1652, 348), (-1620, 319), (-1588, 347), (-1556, 319), (-1524, 336), (-1487, 322)));
+            Runs[0].Glide = 14; Runs[1].Glide = 14; Runs[2].Glide = 10;
             Sled = MakeRun("Ridge Run Sled Trail", "Sled", "#F28C28", 3.5f, 30, false,
                 (-1478, 222), (-1478, 160), (-1522, 112), (-1552, 46), (-1538, -28), (-1494, -58), (-1466, -2), (-1468, 96), (-1478, 160), (-1478, 222));
         }
