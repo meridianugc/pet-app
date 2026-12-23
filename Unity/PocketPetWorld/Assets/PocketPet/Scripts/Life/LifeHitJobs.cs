@@ -35,7 +35,7 @@ namespace PocketPet
 
             string gear = HasSniper
                 ? Arms.Guns[SniperGun].Name + "\nScope: " + (Save.scope > 0 ? Arms.Scopes[Save.scope].Name : "none") + (Save.suppressor ? "\nSuppressor on" : "") + "\n" + Save.ammo[3] + " rifle rounds"
-                : "No rifle yet. Maple Outfitters sells the Hawkeye .308 (Sniper tab), and Vic sells the Ghost with no paperwork.";
+                : "No rifle yet. Maple Outfitters sells them (Snipers), and Vic has a Mosin-Nagant with no paperwork.";
             var gearButtons = new List<(string, bool, Action)> { ("Map: Maple Outfitters", true, () => { Hud.CloseModal(); SetWaypoint(OutfittersStand, "Maple Outfitters"); }) };
             HustleCard(body, 2, "Your rifle", "lights", "#5E4B8B", gear, gearButtons);
         }
