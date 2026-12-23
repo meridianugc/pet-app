@@ -540,6 +540,7 @@ namespace PocketPet
                 r.Boss.Add(new Act { Name = "Ask about buying the place", Minutes = 0, Blocked = s => s.empire.Get(id) != null ? "It's yours" : null, OnDone = l => l.OpenBizAbout(id) });
             }
             DressDesignRoom(r, d);
+            DressHarborRoom(r, d);
         }
 
         IEnumerable<Act> CustomerActs(BizDef d)

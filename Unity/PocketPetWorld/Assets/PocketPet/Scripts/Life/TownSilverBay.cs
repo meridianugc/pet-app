@@ -84,6 +84,10 @@ namespace PocketPet
             new BizSite { Id = "glamp", Name = "Glamp Hollow", Color = "#3E7A5A", Style = "store", Col = -1, Row = -1 },
             // Main Street: shop fronts that open into a room of their own.
             new BizSite { Id = "nestnook", Name = "Nest & Nook Interiors", Color = "#5E7A5A", Style = "store", Col = -1, Row = -1, Door = new Vector3(-13, 0, -55.5f), Stand = new Vector3(-13, 0, -56.7f), Face = 0 },
+            // The Harbor in Palm Shores: doors are set when its sheds are built.
+            new BizSite { Id = "yachts", Name = "Bayside Yachts", Color = "#1F3A5F", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "harborfish", Name = "Harbor Fish Co.", Color = "#B8564A", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "reeldeal", Name = "Reel Deal Charters", Color = "#2F4A5F", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "threadhem", Name = "Thread & Hem", Color = "#365A6E", Style = "store", Col = -1, Row = -1, Door = new Vector3(95, 0, -68.5f), Stand = new Vector3(95, 0, -67.3f), Face = 180 },
         };
 

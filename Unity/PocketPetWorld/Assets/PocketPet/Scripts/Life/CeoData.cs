@@ -418,6 +418,25 @@ namespace PocketPet
                 Pitch = "A Main Street boutique with rails of clothes, a shoe wall, fitting rooms and a tailor. Pick the season's line and dress the window.",
                 Shift = "Style a customer", ShiftMove = "Point", MaxLocations = 2, LocationCost = 60000,
                 Ups = new[] { ("Own label", 35000, "Cost of goods -20%"), ("Personal shopping", 20000, "+15% customers"), ("Glimmer collab", 15000, "+0.4 stars and new followers") } },
+            // ---------- The Harbor (Palm Shores) ----------
+            new BizDef { Id = "yachts", Name = "Bayside Yachts", Kind = "Yacht brokerage", Room = "yachts", Tier = 1, Price = 1200000, Base = 3, Clean = 40000, Upkeep = 2400, PerStaff = 1, StartStaff = 3,
+                Items = new[] { ("Yacht sales", 18000, 11000f), ("Charter bookings", 2400, 900f), ("Slip rentals", 600, 120f) },
+                Roles = new[] { "Yacht broker", "Charter agent", "Dock hand", "Sales director" }, Rival = "Gold Coast Marine", Boss = "Sterling Hayes",
+                Pitch = "The Harbor's yacht brokerage in the old Marina Office. Sell cruisers, sailing yachts and superyachts to the rich, book charters and rent out slips. A yacht deal can clean a lot of money in one go.",
+                Shift = "Show a yacht to a buyer", ShiftMove = "Point",
+                Ups = new[] { ("Superyacht listings", 150000, "+30% sales"), ("Boat show stand", 60000, "+15% customers"), ("Offshore paperwork", 80000, "Cleans up to $120,000 a day") } },
+            new BizDef { Id = "harborfish", Name = "Harbor Fish Co.", Kind = "Seafood shack and fish market", Room = "seafood", Tier = 2, Price = 160000, Base = 160, Clean = 4000, Upkeep = 300, PerStaff = 45, StartStaff = 3,
+                Items = new[] { ("Fish and chips", 14, 4f), ("Lobster rolls", 28, 11f), ("Fresh fish by the pound", 22, 12f), ("Clam chowder", 9, 2f) },
+                Roles = new[] { "Fry cook", "Fishmonger", "Cashier", "Shack manager" }, Rival = "The Crab Pot", Boss = "Gus Moreno",
+                Pitch = "A red fish shed on the Harbor: an iced fish case, a lobster tank, fryers and picnic tables. Buy the boats' catch every morning, including yours, and serve the beach crowd.",
+                Shift = "Fry a basket of fish", ShiftMove = "Pour",
+                Ups = new[] { ("Your own boat's catch", 20000, "Cost of goods -20%"), ("Raw bar", 30000, "+15% customers"), ("Deck seating on the water", 25000, "+0.4 stars") } },
+            new BizDef { Id = "reeldeal", Name = "Reel Deal Charters", Kind = "Sport fishing charters", Room = "charter", Tier = 2, Price = 220000, Base = 6, Clean = 5000, Upkeep = 420, PerStaff = 3, StartStaff = 2,
+                Items = new[] { ("Half-day trips", 650, 160f), ("Full-day trips", 1300, 340f), ("Sunset cruises", 420, 90f) },
+                Roles = new[] { "Captain", "Deckhand", "Booking agent", "Fleet manager" }, Rival = "Blue Water Charters", Boss = "Captain Rhea Lund",
+                Pitch = "Charter boats out of the Harbor's Bait & Tackle shed. Take groups out to the fishing grounds for yellowtail and seabass, and keep the reviews and the tips coming.",
+                Shift = "Rig the rods", ShiftMove = "Repair",
+                Ups = new[] { ("Second sportfisher", 95000, "+40% trips"), ("Fish finder sonar", 20000, "Bigger catches, +0.3 stars"), ("Sunset party cruises", 30000, "+20% trips") } },
         };
 
         public static BizDef Def(string id) => Array.Find(Defs, d => d.Id == id);
