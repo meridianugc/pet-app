@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Cloud screenshots of the rooms you can walk into (OnlyShots "insides", or one part of them:
-    /// "insides1" workplaces and shops, "insides2" and "insides3" businesses, "insides4" homes and nights out).
+    /// "insides1" workplaces and shops, "insides2" and "insides3" businesses, "insides4" homes and nights out, "insides5" the towers).
     public partial class Life
     {
         IEnumerator InsideShots(Func<string, float, IEnumerator> snap, string folder)
@@ -81,6 +81,23 @@ namespace PocketPet
                 yield return Room(Bowl, "bowl", (V(8, 1.7f, 2.2f), V(12, 0.8f, 12)), (V(6, 1.7f, 6.4f), V(3, 1.0f, 10)));
                 yield return Room(Club, "club"); yield return Room(LoungeRoom, "lounge"); yield return Room(Vault, "vault"); yield return Room(SecretRoom, "hideout");
                 Save.minute = 21 * 60; yield return Room(Villa, "villa-night");
+            }
+            if (part == "" || part == "5")
+            {
+                // Floors of the towers: as you step out of the elevator, two ways across the floor, and from above.
+                IEnumerator Floor(int kind, int f, string name)
+                {
+                    if (!InTower || towerIn != kind) { if (InTower) LeaveTower(); EnterTower(kind, f); } else BuildFloor(kind, f);
+                    You.ResetAll(); You.Grid = Tower.Grid; You.Place(f == 1 ? Tower.O + V(14, 0, 2.4f) : Tower.CabOutside, f == 1 ? 0 : 180); TowerCamera(true);
+                    yield return snap(shot + "-" + name + "-walk-in", 2.5f); shot++;
+                    yield return Eye(Tower, name + "-left", V(13, 1.75f, 9.4f), V(2, 0.9f, 4)); yield return Eye(Tower, name + "-right", V(13, 1.75f, 9.4f), V(25, 0.9f, 14));
+                    CameraRig.CloseInside = false; TowerCamera(true); yield return snap(shot + "-" + name + "-above", 1.2f); shot++; CameraRig.CloseInside = true;
+                }
+                BuyTower(0, true); BuyTower(1, false); Hud.CloseModal();
+                yield return Floor(0, 1, "halden-lobby"); yield return Floor(0, 3, "tenant"); yield return Floor(0, 8, "food-court"); yield return Floor(0, 12, "tower-gym"); yield return Floor(0, 18, "security"); yield return Floor(0, 24, "executive");
+                yield return Floor(1, 1, "vantage-lobby"); yield return Floor(1, 6, "apartments"); yield return Floor(1, 23, "sky-lounge"); yield return Floor(1, 24, "penthouse");
+                yield return Floor(2, 2, "open-office"); yield return Floor(2, 3, "call-center"); yield return Floor(2, 25, "roof");
+                LeaveTower();
             }
             CameraRig.ThirdPerson = true; ShopIn = null; You.Grid = null; You.Place(new Vector3(0, 0, -57), 0); Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds;
             File.WriteAllText(Path.Combine(folder, "insides-report.txt"), log.ToString());

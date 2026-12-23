@@ -159,7 +159,7 @@ namespace PocketPet
                     Put(new[] { "toilet", "bathroomToilet" }, V(sx, 0, 17.4f), 180, V(0.45f, 0.8f, 0.65f));
                 }
                 Shapes.Box(root, P(x0 + 1.2f, 0.85f, 12.5f), V(1.8f, 0.1f, 0.5f), tile, "Vanity");
-                Shapes.Box(root, P(x0 + 1.2f, 1.6f, 12.1f), V(1.6f, 0.8f, 0.03f), Shapes.Mat(Shapes.Hex("#DCEBF5"), 0.95f), "Mirror");
+                Put(new[] { "mirrorWall" }, V(x0 + 1.2f, 1.2f, 12.1f), 0, V(1.6f, 0.85f, 0.03f), false);
             }
             Restroom = Spot("restroom", "Restrooms", V(5.0f, 0, 14.5f), V(4.6f, 2.4f, 1.0f), V(3.8f, 0, 12.9f), 0, V(3.8f, 1.0f, 13.4f));
             Label(V(3.8f, 2.35f, 11.92f), 180, "MEN", "#2D6CDF", 1.0f, 0.3f);
@@ -187,9 +187,8 @@ namespace PocketPet
             Wall(19.4f, Z, 20.2f, Z, wallMat); Wall(21.4f, Z, 22.4f, Z, wallMat);
             if (!bare)
             {
-                Shapes.Box(root, P(20.9f, 0.55f, 17.1f), V(1.2f, 1.1f, 0.7f), Shapes.Mat(Shapes.Hex("#E8E4DC"), 0.4f), "Copier");
-                Shapes.Box(root, P(20.9f, 1.12f, 17.1f), V(1.0f, 0.06f, 0.5f), Shapes.Mat(Shapes.Hex("#3B3F48"), 0.6f), "Copier lid");
-                for (int r = 0; r < 2; r++) Shapes.Box(root, P(19.9f, 0.9f, 14.4f + r * 1.2f), V(0.6f, 1.8f, 1.0f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.5f), "Server rack");
+                Put(new[] { "copier" }, V(20.9f, 0, 17.1f), 180, V(1.2f, 1.12f, 0.7f), false);
+                for (int r = 0; r < 2; r++) Put(new[] { "serverRack" }, V(19.9f, 0, 14.4f + r * 1.2f), 90, V(1.0f, 1.9f, 0.7f), false);
                 BlockRect(19.5f, 13.8f, 20.3f, 16.3f); BlockRect(20.2f, 16.7f, 21.6f, 17.6f);
             }
             Label(V(20.8f, 2.35f, 11.92f), 180, "COPY", "#3A3F4C", 1.1f, 0.3f);
@@ -273,8 +272,7 @@ namespace PocketPet
                     Desk(V(x, 0, z), row % 2 == 0 ? 180 : 0, seed + row * 7 + i, ((seed + i + row) % 5) != 0, two: true);
                 }
             Stander("supervisor" + f, "Suit_Female", f + 1, V(14, 0, 10.9f), 180, Gesture.Kind.Clipboard);
-            var board = Shapes.Box(root, P(14, 2.3f, 11.85f), V(5.0f, 1.0f, 0.06f), Shapes.Mat(Shapes.Hex("#15181F"), 0.9f), "Stats board");
-            for (int i = 0; i < 4; i++) Shapes.Box(root, P(12.2f + i * 1.2f, 2.3f, 11.8f), V(0.9f, 0.5f, 0.02f), Shapes.Glow(Shapes.Hex(i % 2 == 0 ? "#3DDC97" : "#F2C14E")), "Stat");
+            Put(new[] { "videoWall" }, V(14, 1.8f, 11.9f), 180, V(5.0f, 1.3f, 0.08f), false);
         }
 
         void FitOut(int f)
