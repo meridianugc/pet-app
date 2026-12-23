@@ -37,11 +37,11 @@ namespace PocketPet
             Save.day = 10; At(13); Save.money = 20000;
             Rig.Bounds = Town.CamBounds;
             CameraRig.ThirdPerson = true;
-            if (OnlyShots == "city")
+            if (OnlyShots == "city" || OnlyShots == "hoods")
             {
                 yield return CityShots(Shot, Hold, At, log);
                 Rig.Mode = CameraRig.View.Overview;
-                File.WriteAllText(Path.Combine(folder, "city-report.txt"), log.ToString());
+                File.WriteAllText(Path.Combine(folder, OnlyShots + "-report.txt"), log.ToString());
                 yield break;
             }
             if (everywhere)
@@ -162,6 +162,7 @@ namespace PocketPet
                 ("964-arena", 13, V3(612, 1.8f, 221), V3(620, 7, 255), 78, 10),
                 ("969-arena-night", 20.5f, V3(600, 14, 200), V3(620, 6, 255), 66, 10),
             };
+            if (OnlyShots == "hoods") { views = HoodViews; HoodWalks(log); }
             foreach (var v in views)
             {
                 at(v.hour); hold(v.eye, v.target, v.fov);

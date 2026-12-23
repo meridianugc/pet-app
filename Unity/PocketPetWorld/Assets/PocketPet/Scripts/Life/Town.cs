@@ -322,23 +322,7 @@ namespace PocketPet
 
         void Houses()
         {
-            string[] types = { "building-type-a", "building-type-b", "building-type-c", "building-type-d", "building-type-f", "building-type-h", "building-type-k", "building-type-o" };
-            int k = 0;
-            // South side of Maple Lane (the six across from home are built by Home).
-            foreach (var x in new[] { -36f, -26f, 50f, 59f, 68f, 77f, 86f, 95f, 103.5f })
-            {
-                Building(new[] { types[k++ % types.Length], "building-type-a" }, V(x, 0, -23f), Vector3.forward, V(7, 8, 7), "House");
-                Tree(V(x + 4.1f, 0, -18.4f), 2.2f, 4.6f);
-            }
-            // North side, beside us.
-            foreach (var x in new[] { -21f, -30f, -39f, 34f, 43f, 52f, 61f, 70f, 79f, 88f, 97f, 105.5f })
-            {
-                Building(new[] { types[k++ % types.Length], "building-type-c" }, V(x, 0, -1.5f), Vector3.back, V(7, 8, 7), "House");
-                Look.Ground(root, new Rect(x - 0.6f, -7f, 1.2f, 2.6f), 0.016f, Look.Concrete(0.5f), "Walk");
-                if (k % 2 == 0) Tree(V(x + 4.3f, 0, -6.2f), 2.4f, 5f);
-            }
-            // The home block's houses also count as solid for cars and walking.
-            foreach (var x in new[] { -14f, -5.5f, 3f, 11.5f, 20f, 28.5f }) { Solids.Add(new Rect(x - 3.2f, -26.2f, 6.4f, 6.4f)); Map.Add((new Rect(x - 3.2f, -26.2f, 6.4f, 6.4f), MapBlock, 3)); }
+            MapleLane();        // TownHoods.cs, with the six across from home
             Map.Add((new Rect(-0.3f, -0.3f, 14.6f, 10.6f), Shapes.Hex("#3DDC97"), 3));
             Pins.Add((new Vector2(7, 5), Shapes.Hex("#3DDC97"), "Home"));
         }
