@@ -59,7 +59,7 @@ namespace PocketPet
         /// The working set for one building.
         class PineJob
         {
-            public Transform G; public Kit K = new Kit { Chart = true }, Glass = new Kit(); public Soft Snow = new Soft(); public PineBlock B; public PineFace[] F; public float W, D; public int Seed;
+            public Transform G; public Kit K = new Kit { Chart = true }, Glass = new Kit(); public SnowPile Snow = new SnowPile(); public PineBlock B; public PineFace[] F; public float W, D; public int Seed;
             public List<Action<Kit>> Near => B.Parts;
         }
 
@@ -120,7 +120,7 @@ namespace PocketPet
         }
 
         /// Snow blown up against the foot of a wall.
-        static void Drift(Soft s, PineFace f, float x0, float x1, float tall, float reach, int seed)
+        static void Drift(SnowPile s, PineFace f, float x0, float x1, float tall, float reach, int seed)
         {
             int n = Mathf.CeilToInt((x1 - x0) / 0.8f) + 2;
             s.Sheet(n, 5, (i, j) =>
@@ -709,7 +709,7 @@ namespace PocketPet
             PineGable(j.K, j.Snow, j.Near, V(x, y0 + h, (z0 + back) / 2), 90, back - z0, wide, r, 0.25f, 0.3f, new PineRoof { Skin = roof.Skin, Trim = roof.Trim, Deep = 0.24f, Bare = 0.2f, Tails = false }, seed);
         }
 
-        static void WoodPile(Kit n, Soft s, Vector3 at, float wide, float tall, float deep, int seed)
+        static void WoodPile(Kit n, SnowPile s, Vector3 at, float wide, float tall, float deep, int seed)
         {
             var bark = Surf.Get("timber", "#6B4C34", 1); var cut = Surf.Get("timber", "#D9B588", 2); int row = 0;
             for (float y = 0.09f; y < tall; y += 0.15f, row++)

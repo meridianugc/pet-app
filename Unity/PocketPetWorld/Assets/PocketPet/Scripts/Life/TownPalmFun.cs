@@ -173,40 +173,15 @@ namespace PocketPet
         {
             Waves();
             // The buoy line: as far out as the lifeguards let you swim.
-            var buoy = Shapes.Mat(Shapes.Hex("#F2803A"), 0.5f);
-            var rope = Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.2f);
+            var k = new Kit { Chart = true }; var orange = Pt("#F2803A", 0.5f); var white = Pt("#F4F1EA", 0.5f); var rope = Pt("#E8DDB8", 0.2f); float z = SwimOut + 0.6f;
             for (float x = SwimArea.xMin + 2; x < SwimArea.xMax; x += 9)
             {
                 if (Mathf.Abs(x - PierX) < PierHalf + 2) continue;
-                Shapes.Ball(root, V(x, OceanY + 0.1f, SwimOut + 0.6f), 0.55f, buoy, "Buoy");
+                var c = V(x, OceanY - 0.1f, z); k.Cyl(orange, c, 0.34f, 0.42f, 12, false, 0.5f, 0.3f); k.Cyl(white, c + Vector3.up * 0.42f, 0.305f, 0.13f, 12, false, 0.5f, 0.27f); k.Dome(orange, c + Vector3.up * 0.55f, 0.27f, 0.24f, 12, 4); k.Tube(white, c + Vector3.up * 0.75f, c + Vector3.up * 1.0f, 0.03f, 6);
+                if (x + 9 < SwimArea.xMax && Mathf.Abs(x + 9 - PierX) >= PierHalf + 2) for (int i = 1; i < 6; i++) { k.Tube(rope, V(x + (i - 1) * 1.8f, OceanY + 0.05f, z), V(x + i * 1.8f, OceanY + 0.05f, z), 0.03f, 4, false); if (i < 5) k.Tube(i % 2 == 0 ? orange : white, V(x + i * 1.8f - 0.13f, OceanY + 0.06f, z), V(x + i * 1.8f + 0.13f, OceanY + 0.06f, z), 0.09f, 7); }
             }
-            Shapes.Box(root, V((SwimArea.xMin + PierX - PierHalf) / 2, OceanY + 0.08f, SwimOut + 0.6f), V(PierX - PierHalf - SwimArea.xMin, 0.05f, 0.05f), rope, "Buoy rope");
-            Shapes.Box(root, V((PierX + PierHalf + SwimArea.xMax) / 2, OceanY + 0.08f, SwimOut + 0.6f), V(SwimArea.xMax - PierX - PierHalf, 0.05f, 0.05f), rope, "Buoy rope");
-
-            // Swell Surf: the board shack on the sand below Surf Town.
-            var s = Shapes.Mat(Shapes.Hex("#2EC4B6"), 0.35f);
-            var a = SurfShack;
-            Shapes.Box(root, a + V(0, 1.4f, -1.6f), V(7, 2.8f, 3.2f), Plank, "Surf shack");
-            Shapes.Box(root, a + V(0, 2.95f, -1.6f), V(7.8f, 0.3f, 4.2f), s, "Surf shack roof");
-            Shapes.Box(root, a + V(0, 1.05f, 0.05f), V(6.2f, 0.12f, 0.6f), Stucco, "Counter");
-            Sign(a + V(0, 3.6f, 0.2f), 180, "SWELL SURF", "#2EC4B6", 5, 0.9f);
-            string[] boards = { "#FF6B6B", "#FFD166", "#3DDC97", "#4F7CC7", "#E86A9A", "#F4F1EA" };
-            for (int i = 0; i < 6; i++)
-            {
-                var b = Shapes.Box(root, a + V(-4.6f + (i % 2) * 0.1f, 1.2f, -2.8f + i * 0.5f), V(0.5f, 2.3f, 0.08f), Shapes.Mat(Shapes.Hex(boards[i]), 0.6f), "Board rack");
-                b.transform.localRotation = Quaternion.Euler(0, 90, 8);
-            }
-            Solids.Add(new Rect(a.x - 3.9f, a.z - 3.3f, 7.8f, 3.1f));
-            Solids.Add(new Rect(a.x - 5f, a.z - 3.3f, 0.8f, 3.1f));
-
-            // The marina dock: a kiosk at the head of the first dock, rentals tied up along it.
-            var m = MarinaDesk;
-            Shapes.Box(root, m + V(-3.2f, 1.3f, 0.2f), V(3, 2.6f, 2.4f), Stucco, "Marina kiosk");
-            Shapes.Box(root, m + V(-3.2f, 2.75f, 0.2f), V(3.6f, 0.3f, 3), Shapes.Mat(Shapes.Hex("#1F6FB2"), 0.4f), "Kiosk roof");
-            Sign(m + V(-3.2f, 3.4f, -1.1f), 180, "MARINA RENTALS", "#1F6FB2", 3.4f, 0.7f);
-            Solids.Add(new Rect(m.x - 4.7f, m.z - 1, 3, 2.4f));
-            foreach (var z in new[] { -700f, -720f, -740f })
-                foreach (var side in new[] { -1f, 1f }) Shapes.Cylinder(root, V(MarinaDockX + side * 1.4f, 0.3f, z), V(0.2f, 0.3f, 0.2f), Pole, "Cleat post");
+            k.Build(root, "Buoy line", false, true);
+            MarinaHut();
         }
 
         // ---------- The Pacific Plunge ----------

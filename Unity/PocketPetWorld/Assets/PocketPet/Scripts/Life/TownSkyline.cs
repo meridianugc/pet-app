@@ -173,7 +173,7 @@ namespace PocketPet
                     var p = V(c.x + e * (9 + i * 4.5f), 0, inner.yMin + 1.8f); k.Block(stone, p, V(2.6f, 0.5f, 1.1f)); k.Box(Pt("#4A3A2C"), p + V(0, 0.5f, 0), V(2.3f, 0.04f, 0.8f));
                     for (int n = 0; n < 3; n++) k.Dome(Pt("#3E6A34", 0.12f), p + V(-0.75f + n * 0.75f, 0.5f, 0), 0.4f, 0.45f, 10, 4);
                 }
-            Sightline.Add(k.Build(a, "Arena body", true, true));
+            Sightline.Add(k.Build(root, "Arena body", true, true));     // laid out in world places, so not under a
             foreach (var (dx, dz) in new[] { (-0.45f, -0.45f), (0.45f, -0.45f), (-0.45f, 0.45f), (0.45f, 0.45f) })
             {
                 var at = V(dx * sx, 0, dz * sz);

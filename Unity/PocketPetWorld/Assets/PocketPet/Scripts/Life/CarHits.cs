@@ -12,7 +12,9 @@ namespace PocketPet
 
         Vector3 recoil;            // the little roll back after a crash, fading out
         Vector2 jolt, joltV;       // the body rocking on its springs: x nose down, y roll
-        float scrape;
+        float scrape; bool rubbed;
+        /// True while Bumped is only telling you that you're rubbing along something.
+        public bool OnlyRubbed => rubbed;
         float touching; Vector3 touchWall;   // still rubbing along something, and which way is out
 
         /// Rubbing along a wall, steering into it does nothing (the wall holds the nose straight);
@@ -27,13 +29,14 @@ namespace PocketPet
 
         struct Block { public Vector2 C, U; public float Hw, Hl; public Car Other; }
         readonly List<Block> near = new List<Block>();
+        float sinceGather;
 
         const float LetGo = 0.9f;  // sunk in deeper than this, the car was put there: let it drive out
 
         /// The solid things close enough to touch this frame.
         void GatherNear(float dt)
         {
-            near.Clear();
+            near.Clear(); sinceGather = 0;
             var p = transform.position;
             float reach = Length * 0.6f + (Mathf.Abs(Speed) + 6) * dt + 1;
             bool abroad = Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(p.x, p.z));
@@ -94,16 +97,19 @@ namespace PocketPet
             if (!Spec.Boat && Town.I != null && Town.I.UpOnDeck(transform.position)) KeepSide(dt);
             touching = Mathf.Max(0, touching - dt);
             recoil = Vector3.Lerp(recoil, Vector3.zero, 1 - Mathf.Exp(-dt * 5));
+            sinceGather += dt;
             foreach (var b in near)
             {
+                var centre = b.C;
+                if (b.Other != null && b.Other.Loose) centre += new Vector2(b.Other.knock.x, b.Other.knock.z) * sinceGather;     // it's already on its way
                 var f = transform.forward; var p = transform.position;
                 var u = new Vector2(f.x, f.z).normalized;
                 // A lone post or sign only counts near the middle of the car, so street furniture doesn't snag you.
                 bool post = b.Other == null && Mathf.Max(b.Hw, b.Hl) < 0.4f;
-                if (!Overlap(new Vector2(p.x, p.z), u, Width * (post ? 0.28f : 0.46f), Length * 0.47f, b.C, b.U, b.Hw, b.Hl, out var way, out float depth) || depth > LetGo) continue;
+                if (!Overlap(new Vector2(p.x, p.z), u, Width * (post ? 0.28f : 0.46f), Length * 0.47f, centre, b.U, b.Hw, b.Hl, out var way, out float depth) || depth > LetGo) continue;
                 var n = new Vector3(way.x, 0, way.y);
-                var theirs = b.Other == null ? Vector3.zero : b.Other.transform.forward * b.Other.Speed;
-                float into = Contact(n, theirs, dt);
+                var theirs = b.Other == null ? Vector3.zero : b.Other.Vel;
+                float into = Contact(n, theirs, dt, b.Other);
                 // Out of the wall only as fast as you went in, so nothing ever pops sideways.
                 transform.position += n * Mathf.Min(depth, Mathf.Max(3 * dt, into * dt + 0.02f));
             }
@@ -140,7 +146,7 @@ namespace PocketPet
 
         /// Touching something whose way out is n: takes away the speed going into it, keeps the rest.
         /// Returns how fast you went in.
-        float Contact(Vector3 n, Vector3 theirs, float dt)
+        float Contact(Vector3 n, Vector3 theirs, float dt, Car other = null)
         {
             float sign = Speed < 0 ? -1 : 1;
             var vel = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Speed;
@@ -149,10 +155,20 @@ namespace PocketPet
             float before = Mathf.Abs(Speed);
             bool fresh = touching <= 0;
             touching = 0.2f; touchWall = n;
-            vel += n * into;                                                        // what's left runs along it
-            vel = Vector3.MoveTowards(vel, Vector3.zero, Mathf.Min(into, 3 * dt + (fresh ? into * 0.18f : 0)));   // and rubs
+            // Another car gives: each of you takes your share of the hit by weight.
+            // (Leaning on one that's stopped pushes it along.)
+            bool gives = other != null && other.Shovable && (into > 0.4f || other.Upset || Mathf.Abs(other.Speed) < 0.3f);
+            float took = into;
+            if (gives)
+            {
+                float mine = Heft(Spec), its = Heft(other.Spec), hit = 1.12f * into / (1 / mine + 1 / its);
+                other.Shove(-n * (hit / its), Meet(this, other));
+                took = hit / mine;
+            }
+            vel += n * took;                                                        // what's left runs along it
+            vel = Vector3.MoveTowards(vel, Vector3.zero, Mathf.Min(took, 3 * dt + (fresh && !gives ? into * 0.18f : 0)));   // and rubs
             float after = vel.magnitude;
-            bool square = into > before * 0.82f && theirs.sqrMagnitude < 0.25f;
+            bool square = !gives && into > before * 0.82f && theirs.sqrMagnitude < 0.25f;
             if (square) { Speed = 0; Drifting = false; }
             else if (after > 0.2f)
             {
@@ -164,17 +180,17 @@ namespace PocketPet
                 if (Mathf.Abs(turn) < 70) transform.Rotate(0, Mathf.Clamp(turn, -170 * dt, 170 * dt), 0);
             }
             else Speed = 0;
-            if (into > 2.5f && (fresh || square))
+            if (took > 2 && (fresh || square || took > 6))
             {
-                if (square) recoil += n * Mathf.Min(into * 0.16f, 3f);
+                if (square) recoil += n * Mathf.Min(took * 0.16f, 3f);
                 float ahead = Vector3.Dot(n, transform.forward), side = Vector3.Dot(n, transform.right);
-                joltV += new Vector2(-ahead, -side) * Mathf.Min(into * 5f, 75f);
-                if (into > 4) { scrape = 0; Bumped?.Invoke(into); }
+                joltV += new Vector2(-ahead, -side) * Mathf.Min(took * 5f, 75f);
+                if (took > (gives ? 2 : 4)) { scrape = 0; Bumped?.Invoke(took); }
             }
             else
             {
                 scrape += dt;
-                if (scrape > 0.35f && before > 6 && theirs.sqrMagnitude < 0.25f) { scrape = 0; Bumped?.Invoke(before * 0.3f); }
+                if (scrape > 0.35f && before > 6 && theirs.sqrMagnitude < 0.25f) { scrape = 0; rubbed = true; Bumped?.Invoke(before * 0.3f); rubbed = false; }
             }
             return into;
         }
