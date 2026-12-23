@@ -17,7 +17,8 @@ namespace PocketPet
         {
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             var log = new StringBuilder();
-            string report = loop ? "beltloop-report.txt" : "belt-report.txt";
+            bool exitsOnly = OnlyShots == "beltexits";
+            string report = loop ? "beltloop-report.txt" : exitsOnly ? "beltexits-report.txt" : "belt-report.txt";
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, report), log.ToString()); }
             Hud.CloseModal();
             You.ResetAll();
@@ -55,7 +56,29 @@ namespace PocketPet
             You.Place(new Vector3(20, 0, -60), 0);
             float N(Way w, float x, float z) => w.Near(x, z);
 
-            if (!loop)
+            if (exitsOnly)
+            {
+                // Exits 72 (Cargo Road, north side) and 84 (Circuit Road, east side): 976-979, then all eight ramps.
+                Far(1600, 700, 1500);
+                Cam(new Vector3(Town.Exit72X, 0, Town.BeltNorthZ - 10), 0, 84, 420);
+                yield return snap("976-exit-72-above", 3f);
+                Cam(new Vector3(Town.Exit72X, 4, Town.CargoZ + 20), 150, 14, 200);
+                yield return snap("977-exit-72", 3f);
+                Cam(new Vector3(Town.BeltGapX, 0, Town.Exit84Z), 0, 84, 420);
+                yield return snap("978-exit-84-above", 3f);
+                Cam(new Vector3(1700, 4, Town.Exit84Z), 60, 14, 220);
+                yield return snap("979-exit-84", 3f);
+                Far(farWas, fogA, fogB);
+                yield return Drive("exit-72-off-east", N(T.BeltIn1, 300, Town.BeltNorthZ), new[] { T.BeltIn1, T.BeltIn2, R[12] }, R[12].Len, 200);
+                yield return Drive("exit-72-on-east", 2, new[] { R[13], T.BeltIn2 }, N(T.BeltIn2, 1450, Town.BeltNorthZ), 200);
+                yield return Drive("exit-72-off-west", N(T.BeltOut1, 1500, Town.BeltNorthZ), new[] { T.BeltOut1, R[14] }, R[14].Len, 200);
+                yield return Drive("exit-72-on-west", 2, new[] { R[15], T.BeltOut1 }, N(T.BeltOut1, 650, Town.BeltNorthZ), 200);
+                yield return Drive("exit-84-off-south", N(T.BeltIn2, 1450, Town.BeltNorthZ), new[] { T.BeltIn2, R[16] }, R[16].Len, 200);
+                yield return Drive("exit-84-on-south", 2, new[] { R[17], T.BeltIn2 }, N(T.BeltIn2, Town.BeltSB, 300), 200);
+                yield return Drive("exit-84-off-north", N(T.BeltOut1, Town.BeltNB, 420), new[] { T.BeltOut1, R[18] }, R[18].Len, 200);
+                yield return Drive("exit-84-on-north", 2, new[] { R[19], T.BeltOut1 }, N(T.BeltOut1, 1400, Town.BeltNorthZ), 200);
+            }
+            else if (!loop)
             {
                 Far(4200, 2000, 4000);
                 Cam(new Vector3(100, 0, 240), 0, 82, 2500);
