@@ -1,25 +1,25 @@
-Sverige built in 89 s, 0.92 GB used, 937 MB reserved
+Sverige built in 114 s, 0.92 GB used, 937 MB reserved
     28 of 28 doors, counters and map spots can be reached
-1060-tivoli-gate: draws 450, triangles 474169, 0.92 GB, blocks 83, sides 9, hidden 0
-1061-carousel: draws 460, triangles 377592, 0.92 GB, blocks 90, sides 10, hidden 0
-1062-gamlegard: draws 902, triangles 1072914, 0.92 GB, blocks 98, sides 9, hidden 0
-1063-windmill: draws 815, triangles 674343, 0.92 GB, blocks 103, sides 14, hidden 1
-1064-regalskeppet: draws 391, triangles 340137, 0.92 GB, blocks 119, sides 8, hidden 19
-1065-nordic-museum: draws 591, triangles 657465, 0.92 GB, blocks 119, sides 8, hidden 26
-1066-villa-djuro: draws 845, triangles 866607, 0.92 GB, blocks 119, sides 15, hidden 55
-1067-utsikten: draws 693, triangles 788546, 1.03 GB, blocks 78, sides 17, hidden 21
-1068-arenan: draws 847, triangles 1937110, 0.99 GB, blocks 72, sides 17, hidden 23
-1069-lake-cabin: draws 355, triangles 490262, 0.98 GB, blocks 62, sides 5, hidden 0
-1070-islet: draws 139, triangles 62366, 0.98 GB, blocks 43, sides 2, hidden 0, nobody could stand here
-1071-lighthouse: draws 178, triangles 157346, 0.98 GB, blocks 44, sides 6, hidden 0, nobody could stand here
-Norrland built in 16 s, 0.98 GB used, 1002 MB reserved
-    can't stand at spot Kiruvik church 600.0,60.0
-    7 of 8 doors, counters and map spots can be reached
-1072-kiruvik-street: draws 182, triangles 904242, 0.98 GB, blocks 116, sides 12, hidden 0
-1073-kiruvik-house: draws 173, triangles 1050056, 0.98 GB, blocks 117, sides 12, hidden 0
-1074-kiruvik-church: draws 147, triangles 825994, 0.98 GB, blocks 130, sides 15, hidden 0
-1075-station-train: draws 133, triangles 512868, 0.98 GB, blocks 136, sides 14, hidden 0
-1076-ice-hotel: draws 176, triangles 219622, 0.98 GB, blocks 109, sides 12, hidden 0
-1077-huskies: draws 115, triangles 250665, 0.98 GB, blocks 108, sides 7, hidden 0
-1078-reindeer: draws 65, triangles 6652, 0.98 GB, blocks 128, sides 7, hidden 0
-1079-kiruvik-aurora: draws 227, triangles 1205270, 0.98 GB, blocks 127, sides 12, hidden 0
+1060-tivoli-gate: draws 492, triangles 589814, 0.93 GB, blocks 87, sides 11, hidden 0
+1061-carousel: draws 535, triangles 561822, 0.93 GB, blocks 92, sides 11, hidden 0
+1062-gamlegard: draws 886, triangles 959558, 0.93 GB, blocks 103, sides 9, hidden 0
+1063-windmill: draws 813, triangles 702037, 0.93 GB, blocks 109, sides 13, hidden 1
+1064-regalskeppet: draws 406, triangles 360008, 0.93 GB, blocks 123, sides 11, hidden 19
+1065-nordic-museum: draws 678, triangles 760285, 0.93 GB, blocks 123, sides 12, hidden 26
+1066-villa-djuro: draws 880, triangles 922334, 0.93 GB, blocks 123, sides 19, hidden 55
+1067-utsikten: draws 754, triangles 866682, 1.03 GB, blocks 78, sides 17, hidden 21
+1068-arenan: draws 963, triangles 2155628, 1.01 GB, blocks 73, sides 17, hidden 34
+1069-lake-cabin: draws 362, triangles 513234, 0.99 GB, blocks 62, sides 6, hidden 0
+1070-islet: draws 191, triangles 178931, 0.99 GB, blocks 29, sides 4, hidden 0
+1080-airport-north: draws 416, triangles 614231, 0.99 GB, blocks 78, sides 10, hidden 0
+1071-lighthouse: draws 180, triangles 171565, 0.99 GB, blocks 45, sides 6, hidden 0, nobody could stand here
+Norrland built in 19 s, 0.99 GB used, 1018 MB reserved
+    8 of 8 doors, counters and map spots can be reached
+1072-kiruvik-street: draws 847, triangles 3391844, 0.99 GB, blocks 117, sides 13, hidden 0
+1073-kiruvik-house: draws 1124, triangles 3566250, 0.99 GB, blocks 119, sides 14, hidden 0
+1074-kiruvik-church: draws 768, triangles 2083631, 0.99 GB, blocks 132, sides 16, hidden 0
+1075-station-train: draws 467, triangles 1169083, 0.99 GB, blocks 136, sides 14, hidden 0
+1076-ice-hotel: draws 300, triangles 438118, 0.99 GB, blocks 109, sides 12, hidden 0
+1077-huskies: draws 354, triangles 467167, 0.99 GB, blocks 109, sides 7, hidden 0
+1078-reindeer: draws 149, triangles 274604, 0.99 GB, blocks 128, sides 9, hidden 0
+1079-kiruvik-aurora: draws 1331, triangles 3911322, 0.99 GB, blocks 129, sides 13, hidden 0
