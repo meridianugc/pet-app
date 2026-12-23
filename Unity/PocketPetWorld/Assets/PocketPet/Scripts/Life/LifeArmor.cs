@@ -349,11 +349,25 @@ namespace PocketPet
             return Clear(a + dir * 4.2f, b - dir * 4.2f);
         }
 
+        /// In Saltwell's narrow streets the chase camera would end up inside a house: it comes in
+        /// toward the tank until nothing on the map stands between them, then eases back out.
+        void TankCameraClear(Rig3 t, float dt)
+        {
+            if (deployMap == null || deployMap.Grid == null || Rig.FollowTarget != t.Root) return;
+            const float want = 13;
+            var back = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.back;
+            float clear = want;
+            for (float d = 4; d <= want; d += 0.5f)
+                if (deployMap.Grid.IsBlocked(HouseGrid.ToCell(t.Pos + back * d))) { clear = Mathf.Max(5, d - 1.5f); break; }
+            Rig.Distance = clear < Rig.Distance ? clear : Mathf.MoveTowards(Rig.Distance, clear, 6 * dt);
+        }
+
         void TankTick(float dt)
         {
             var t = myTank;
             if (t == null) return;
             if (t.Dead) return;
+            TankCameraClear(t, dt);
             // Driving: the stick for drivers, the route for gunners.
             if (tankDriver)
             {
