@@ -32,30 +32,25 @@ namespace PocketPet
 
         void Club()
         {
-            var wall = Shapes.Mat(Shapes.Hex("#1E1829"), 0.25f);
             var dark = Shapes.Mat(Shapes.Hex("#0F0D14"), 0.3f);
             var gold = Shapes.Mat(Shapes.Hex("#D4AF37"), 0.85f);
             var chrome = Shapes.Mat(Shapes.Hex("#C9CED8"), 0.95f);
             StripGlow = new Material(Shapes.Glow(Shapes.Hex("#C13BFF")));
 
-            Shapes.Box(root, P(W / 2, -0.26f, D / 2), V(W + 1.2f, 0.5f, D + 1.2f), Shapes.Mat(Shapes.Hex("#121016"), 0.3f), "Slab");
-            Look.Ground(root, new Rect(O.x, O.z, W, D), 0.0f, Look.Tile("#1A1622", "#15121C", 0.5f), "Floor");
-            Shapes.Box(root, P(-0.15f, 1.9f, D / 2), V(0.3f, 3.8f, D + 0.3f), wall, "Left wall");
-            Shapes.Box(root, P(W + 0.15f, 1.9f, D / 2), V(0.3f, 3.8f, D + 0.3f), wall, "Right wall");
-            Shapes.Box(root, P(W / 2, 1.9f, D + 0.15f), V(W + 0.6f, 3.8f, 0.3f), wall, "Back wall");
-            Shapes.Box(root, P(W / 2, 0.15f, -0.1f), V(W + 0.6f, 0.3f, 0.2f), dark, "Front curb");
-            // Neon strips along the tops of the walls.
+            Enclose(new Town.RoomLook
+            {
+                Floor = "terrazzo", FloorHex = "#2A2434", Wall = "plaster", WallHex = "#3A2C4E", Back = "slabs", BackHex = "#2A2338", Dado = "panel", DadoHex = "#1E1829", DadoH = 1.2f, Trim = "#54406E", Frame = "#141218",
+                Ceil = "truss", CeilHex = "#26222E", H = 4.7f, Lamp = "none", View = null, Power = 0, Decor = Furnish("#4A3226", "#2A2236", "#C13BFF", "#C9C2D6", "#4B2F6B", "#B8924A", false, 0)
+            }, 0, W, Doorway(2, 2.2f), Doorway(3, 3.0f), Doorway(0, 3.2f));
             Shapes.Box(root, P(W / 2, 3.7f, D - 0.02f), V(W, 0.06f, 0.06f), StripGlow, "Strip");
             foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 3.7f, D / 2), V(0.06f, 0.06f, D), StripGlow, "Strip");
             foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 0.08f, D / 2), V(0.05f, 0.05f, D), Shapes.Glow(Shapes.Hex("#2EC5FF")), "Floor strip");
 
             // The way out, on the left wall by the entrance.
             var door = Group("Exit door", V(0.05f, 0, 2.2f));
-            Shapes.Box(door.transform, V(0, 1.1f, 0), V(0.08f, 2.2f, 1.2f), Shapes.Mat(Shapes.Hex("#0B0A0E"), 0.8f), "Door");
-            Shapes.Box(door.transform, V(0.02f, 2.3f, 0), V(0.1f, 0.12f, 1.4f), Shapes.Glow(Shapes.Hex("#2EC5FF")), "Frame");
-            Shapes.RoundedBox(door.transform, V(0.08f, 2.62f, 0), V(0.04f, 0.2f, 0.6f), Shapes.Glow(Shapes.Hex("#3DDC97")), "Exit sign", false, 0.02f);
+            Town.Fit.Door(door.transform, V(-0.05f, 0, 0), 270, "#17141D", true, "EXIT", "#1F9D5C");
             Exit = MakeThing(door, "exit", "Way out", V(1.1f, 0, 2.2f), 270);
-            Shapes.RoundedBox(root, P(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), Shapes.Mat(Shapes.Hex("#6B1D2E"), 0.1f), "Mat", false, 0.02f);
+            Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#6B1D2E");
 
             ClubBar(dark, chrome);
             ClubFloor(dark, chrome);
@@ -82,32 +77,11 @@ namespace PocketPet
 
         void ClubBar(Material dark, Material chrome)
         {
-            var wood = Look.Wood("#3A2A22", 1);
-            var marble = Shapes.Mat(Shapes.Hex("#E4DEEA"), 0.6f);
             // The bottle wall against the left wall, lit from behind.
-            Shapes.Box(root, P(0.3f, 1.7f, 10.5f), V(0.4f, 2.6f, 9.4f), wood, "Back bar");
-            Shapes.Box(root, P(0.52f, 1.75f, 10.5f), V(0.04f, 2.3f, 9.0f), Shapes.Glow(Shapes.Hex("#FFB35C")), "Back glow");
-            string[] glass = { "#3E9E5C", "#C9A227", "#8FD3FF", "#B5523B", "#E8E1D5", "#6A3FA0", "#2E7D6B" };
-            int g = 0;
-            foreach (var y in new[] { 0.95f, 1.6f, 2.25f })
-            {
-                Shapes.Box(root, P(0.62f, y - 0.03f, 10.5f), V(0.32f, 0.04f, 9.0f), Shapes.Mat(Shapes.Hex("#CFD6E0"), 0.9f), "Shelf");
-                for (float z = 6.3f; z < 14.8f; z += 0.42f)
-                {
-                    var c = Shapes.Hex(glass[g++ % glass.Length]);
-                    float h = 0.26f + (g % 3) * 0.04f;
-                    Shapes.Cylinder(root, P(0.64f, y + h / 2, z), V(0.09f, h / 2, 0.09f), Shapes.Mat(c, 0.95f), "Bottle");
-                    Shapes.Cylinder(root, P(0.64f, y + h + 0.05f, z), V(0.035f, 0.06f, 0.035f), Shapes.Mat(c * 0.7f, 0.95f), "Neck");
-                }
-            }
+            Put(new[] { "backBar" }, V(0.35f, 0, 10.5f), 90, V(9.2f, 2.95f, 0.66f), false);
             Town.Sign(P(0.56f, 3.25f, 10.5f), 90, "NOVA BAR", "#C13BFF", 2.6f, 0.45f, root);
             // The counter.
-            Shapes.Box(root, P(3.2f, 0.52f, 10.5f), V(0.8f, 1.04f, 9.0f), dark, "Bar");
-            Shapes.Box(root, P(3.2f, 1.08f, 10.5f), V(1.05f, 0.08f, 9.3f), marble, "Bar top");
-            Shapes.Box(root, P(3.62f, 0.12f, 10.5f), V(0.03f, 0.05f, 9.0f), Shapes.Glow(Shapes.Hex("#C13BFF")), "Bar glow");
-            Shapes.Box(root, P(3.62f, 0.98f, 10.5f), V(0.03f, 0.03f, 9.0f), Shapes.Glow(Shapes.Hex("#2EC5FF")), "Bar glow");
-            for (float z = 6.6f; z < 14.6f; z += 1.3f)
-                Shapes.Cylinder(root, P(3.1f, 1.18f, z), V(0.05f, 0.06f, 0.05f), Shapes.Mat(Shapes.Hex("#FFC86B"), 0.95f), "Glass");
+            Put(new[] { "longBar" }, V(3.2f, 0, 10.5f), 90, V(9.1f, 1.12f, 0.8f), false);
             Block(V(3.2f, 0, 10.5f), 0, V(1.0f, 1, 9.3f));
             Block(V(1.4f, 0, 10.5f), 0, V(2.4f, 1, 9.4f));   // staff only behind the bar
             // Warm pendant lights over the bar.
@@ -146,10 +120,9 @@ namespace PocketPet
             Floor = MakeThing(floor, "floor", "Dance floor", V(13, 0, 5.2f), 0);
 
             // Truss with moving heads, a mirror ball in the middle.
-            var truss = Shapes.Mat(Shapes.Hex("#2A2A30"), 0.8f);
-            foreach (var z in new[] { 4f, 12f }) Shapes.Box(root, P(13, 3.9f, z), V(12, 0.18f, 0.18f), truss, "Truss");
-            foreach (var x in new[] { 7f, 19f }) Shapes.Box(root, P(x, 3.9f, 8), V(0.18f, 0.18f, 8.2f), truss, "Truss");
-            foreach (var x in new[] { 7f, 19f }) foreach (var z in new[] { 4f, 12f }) Shapes.Box(root, P(x, 1.95f, z), V(0.14f, 3.9f, 0.14f), truss, "Truss leg");
+            foreach (var z in new[] { 4f, 12f }) Put(new[] { "boxTruss" }, V(13, 3.76f, z), 0, V(12.3f, 0.28f, 0.28f), false);
+            foreach (var x in new[] { 7f, 19f }) Put(new[] { "boxTruss" }, V(x, 3.76f, 8), 90, V(8.0f, 0.28f, 0.28f), false);
+            foreach (var x in new[] { 7f, 19f }) foreach (var z in new[] { 4f, 12f }) Put(new[] { "trussPost" }, V(x, 0, z), 0, V(0.26f, 3.8f, 0.26f), false);
             string[] beam = { "#FF2E88", "#2EC5FF", "#7B2CFF", "#16E0A0" };
             int i = 0;
             foreach (var p in new[] { V(9, 3.75f, 4), V(17, 3.75f, 4), V(9, 3.75f, 12), V(17, 3.75f, 12) })
@@ -172,10 +145,7 @@ namespace PocketPet
             // High tables between the bar and the floor.
             foreach (var z in new[] { 13.2f, 15.8f })
             {
-                Shapes.Cylinder(root, P(6.2f, 0.52f, z), V(0.06f, 0.52f, 0.06f), chrome, "Table post");
-                Shapes.Cylinder(root, P(6.2f, 1.06f, z), V(0.36f, 0.02f, 0.36f), Shapes.Mat(Shapes.Hex("#2A2433"), 0.7f), "Table top");
-                Shapes.Cylinder(root, P(6.2f, 1.02f, z), V(0.37f, 0.01f, 0.37f), Shapes.Glow(Shapes.Hex("#C13BFF")), "Table glow");
-                Shapes.Cylinder(root, P(6.1f, 1.14f, z + 0.1f), V(0.04f, 0.07f, 0.04f), Shapes.Mat(Shapes.Hex("#FFC86B"), 0.95f), "Glass");
+                Put(new[] { "highTable" }, V(6.2f, 0, z), 0, V(0.75f, 1.08f, 0.75f), false);
                 Block(V(6.2f, 0, z), 0, V(0.7f, 1, 0.7f));
             }
         }
@@ -189,30 +159,16 @@ namespace PocketPet
             Shapes.Box(root, P(13, 0.03f, 14.2f), V(7, 0.02f, 0.06f), Shapes.Glow(Shapes.Hex("#2EC5FF")), "Edge");
             DeckGlow = new Material(Shapes.Glow(Shapes.Hex("#7B2CFF")));
             var booth = Group("DJ booth", V(13, 0, 14.7f));
-            Shapes.Box(booth.transform, V(0, 0.55f, 0), V(3.6f, 1.1f, 0.9f), dark, "Booth");
+            Put(new[] { "djDesk" }, V(13, 0, 14.7f), 180, V(3.6f, 1.1f, 0.9f), false);
             Shapes.Box(booth.transform, V(0, 0.55f, -0.46f), V(3.4f, 0.8f, 0.02f), DeckGlow, "Booth front");
             Town.Sign(booth.transform.position + V(0, 0.6f, -0.49f), 180, "NOVA", "#120E1A", 1.6f, 0.42f, root);
-            Shapes.Box(booth.transform, V(0, 1.12f, 0), V(3.7f, 0.05f, 1.0f), Shapes.Mat(Shapes.Hex("#2A2433"), 0.7f), "Booth top");
-            foreach (var x in new[] { -0.9f, 0.9f })
-            {
-                Shapes.Cylinder(booth.transform, V(x, 1.17f, 0.05f), V(0.26f, 0.02f, 0.26f), Shapes.Mat(Shapes.Hex("#141418"), 0.5f), "Deck");
-                Shapes.Cylinder(booth.transform, V(x, 1.19f, 0.05f), V(0.06f, 0.01f, 0.06f), Shapes.Glow(Shapes.Hex("#FF2E88")), "Label");
-            }
-            Shapes.Box(booth.transform, V(0, 1.18f, 0.05f), V(0.6f, 0.06f, 0.5f), Shapes.Mat(Shapes.Hex("#1C1C22"), 0.6f), "Mixer");
-            Shapes.Box(booth.transform, V(0.55f, 1.42f, 0.35f), V(0.45f, 0.3f, 0.02f), Shapes.Glow(Shapes.Hex("#8FD3FF")), "Laptop screen").transform.localRotation = Quaternion.Euler(-15, 0, 0);
             Block(V(13, 0, 14.7f), 0, V(3.7f, 1, 1.0f));
             var bx = booth.AddComponent<BoxCollider>(); bx.center = V(0, 0.7f, 0); bx.size = V(3.7f, 1.4f, 1.0f);
             Decks = MakeThing(booth, "decks", "DJ booth", V(13, 0, 13.6f), 0);
             // Speaker stacks.
             foreach (var x in new[] { 9.2f, 16.8f })
             {
-                Shapes.Box(root, P(x, 1.25f, 15.4f), V(1.3f, 2.5f, 1.0f), Shapes.Mat(Shapes.Hex("#121215"), 0.4f), "Speaker");
-                foreach (var y in new[] { 0.6f, 1.55f })
-                {
-                    var cone = Shapes.Cylinder(root, P(x, y, 14.88f), V(0.42f, 0.02f, 0.42f), Shapes.Mat(Shapes.Hex("#2A2A30"), 0.7f), "Woofer");
-                    cone.transform.rotation = Quaternion.Euler(90, 0, 0);
-                }
-                Shapes.Box(root, P(x, 2.2f, 14.89f), V(0.8f, 0.2f, 0.02f), Shapes.Mat(Shapes.Hex("#3A3A44"), 0.8f), "Tweeter");
+                Put(new[] { "speakerStack" }, V(x, 0, 15.4f), 180, V(1.3f, 2.7f, 1.0f), false);
                 Block(V(x, 0, 15.4f), 0, V(1.3f, 1, 1.0f));
             }
             // LED wall: ten panels that ripple with the music.
@@ -239,18 +195,14 @@ namespace PocketPet
 
         void ClubVip(Material gold, Material dark)
         {
-            Shapes.Box(root, P(23.1f, 0.01f, 11.6f), V(5.8f, 0.02f, 11.6f), Shapes.Mat(Shapes.Hex("#2B1F3E"), 0.15f), "VIP carpet");
+            Look.Ground(root, new Rect(O.x + 20.2f, O.z + 5.8f, 5.8f, 11.6f), 0.012f, Look.Carpet("#4A2F6B"), "VIP carpet");
             Town.Sign(P(W - 0.05f, 3.1f, 11.6f), 270, "VIP", "#D4AF37", 1.6f, 0.5f, root);
             // Rope line with a gap to walk in.
-            var rope = Shapes.Mat(Shapes.Hex("#8E1B2E"), 0.4f);
             float[] posts = { 6.2f, 8.4f, 10.6f, 13.2f, 15.4f, 17.4f };
-            foreach (var z in posts) { Shapes.Cylinder(root, P(19.9f, 0.5f, z), V(0.06f, 0.5f, 0.06f), gold, "Post"); Shapes.Ball(root, P(19.9f, 1.03f, z), 0.08f, gold, "Post top"); }
             for (int i = 0; i + 1 < posts.Length; i++)
             {
                 if (i == 2) continue;   // the way in
-                var a = P(19.9f, 0.86f, posts[i]); var b = P(19.9f, 0.86f, posts[i + 1]);
-                var r = Shapes.Cylinder(root, (a + b) / 2, V(0.03f, (posts[i + 1] - posts[i]) / 2, 0.03f), rope, "Rope");
-                r.transform.rotation = Quaternion.Euler(90, 0, 0);
+                Put(new[] { "ropeLine" }, V(19.9f, 0, (posts[i] + posts[i + 1]) / 2), 90, V(posts[i + 1] - posts[i], 1.0f, 0.3f), false);
                 for (float z = posts[i]; z < posts[i + 1]; z += 0.5f) Grid.Block(HouseGrid.ToCell(P(19.9f, 0, z)));
             }
             // Three booths on the right wall with low tables, bottles on ice.
@@ -258,10 +210,7 @@ namespace PocketPet
             {
                 Put(new[] { "loungeSofaLong", "loungeSofa", "loungeDesignSofa" }, V(25.2f, 0, z), 270, V(1.0f, 0.85f, 2.6f));
                 Put(new[] { "tableCoffeeGlass", "tableCoffee" }, V(23.4f, 0, z), 90, V(0.7f, 0.42f, 1.3f));
-                Shapes.Cylinder(root, P(23.4f, 0.55f, z + 0.25f), V(0.13f, 0.11f, 0.13f), Shapes.Mat(Shapes.Hex("#C9CED8"), 0.95f), "Ice bucket");
-                Shapes.Cylinder(root, P(23.4f, 0.75f, z + 0.25f), V(0.05f, 0.16f, 0.05f), Shapes.Mat(Shapes.Hex("#1F5A3A"), 0.95f), "Bottle");
-                Shapes.Cylinder(root, P(23.4f, 0.95f, z + 0.25f), V(0.06f, 0.03f, 0.06f), Shapes.Glow(Shapes.Hex("#FFE27A")), "Sparkler");
-                Shapes.Cylinder(root, P(23.3f, 0.5f, z - 0.3f), V(0.04f, 0.07f, 0.04f), Shapes.Mat(Shapes.Hex("#FFC86B"), 0.95f), "Glass");
+                Put(new[] { "bottleService" }, V(23.4f, 0.42f, z), 0, V(0.5f, 0.5f, 0.6f), false);
                 var lamp = new GameObject("VIP light").AddComponent<Light>();
                 lamp.transform.SetParent(root, false); lamp.transform.position = P(24, 2.2f, z);
                 lamp.type = LightType.Point; lamp.range = 3.5f; lamp.intensity = 1.0f; lamp.color = Shapes.Hex("#E8B85C"); lamp.shadows = LightShadows.None;
@@ -277,13 +226,11 @@ namespace PocketPet
         void ClubBack(Material dark)
         {
             var rr = Group("Restrooms", V(W - 0.06f, 0, 3.0f));
-            Shapes.Box(rr.transform, V(0, 1.05f, 0), V(0.08f, 2.1f, 1.0f), Shapes.Mat(Shapes.Hex("#2A2433"), 0.6f), "Door");
-            Shapes.Box(rr.transform, V(-0.06f, 2.35f, 0), V(0.03f, 0.2f, 0.8f), Shapes.Glow(Shapes.Hex("#2EC5FF")), "Sign");
+            Town.Fit.Door(rr.transform, V(0.06f, 0, 0), 90, "#2A2433", false, "RESTROOMS", "#2D5BA8");
             Restroom2 = MakeThing(rr, "restroom", "Restrooms", V(W - 1.0f, 0, 3.0f), 90);
             var of = Group("Office door", V(3.2f, 0, D - 0.06f));
-            Shapes.Box(of.transform, V(0, 1.05f, 0), V(1.0f, 2.1f, 0.08f), Shapes.Mat(Shapes.Hex("#2A2433"), 0.6f), "Door");
+            Town.Fit.Door(of.transform, V(0, 0, 0.06f), 0, "#2A2433", false, "OFFICE", "#8A6A24");
             Shapes.Box(of.transform, V(0, 2.35f, -0.06f), V(0.9f, 0.18f, 0.03f), Shapes.Glow(Shapes.Hex("#FFB020")), "Sign");
-            Town.Sign(of.transform.position + V(0, 1.6f, -0.08f), 180, "OFFICE", "#2A2433", 0.8f, 0.22f, root);
             Office = MakeThing(of, "office", "Club office", V(3.2f, 0, D - 1.1f), 0);
         }
 

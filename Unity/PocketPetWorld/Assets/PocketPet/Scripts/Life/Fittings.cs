@@ -47,6 +47,8 @@ namespace PocketPet
                 ["barrel"] = Barrel, ["treadmill"] = Treadmill, ["benchPress"] = BenchPress, ["dumbbells"] = Dumbbells, ["mirrorWall"] = MirrorWall, ["yogaMat"] = YogaMat, ["massageTable"] = MassageTable, ["candles"] = Candles, ["rollDoor"] = RollDoor,
                 ["handTruck"] = HandTruck, ["fireplace"] = Fireplace, ["trophy"] = Trophy, ["trophyShelf"] = TrophyShelf, ["golfBag"] = GolfBag, ["helmetRack"] = HelmetRack, ["arcade"] = Arcade, ["clawGame"] = ClawGame, ["shoeWall"] = ShoeWall,
                 ["ballReturn"] = BallReturn, ["petBed"] = PetBed, ["toyBasket"] = ToyBasket, ["bowls"] = Bowls, ["easel"] = Easel, ["turntable"] = Turntable,
+                ["backBar"] = BackBar, ["longBar"] = LongBar, ["djDesk"] = DjDesk, ["speakerStack"] = SpeakerStack, ["chandelier"] = Chandelier, ["highTable"] = HighTable, ["bottleService"] = BottleService, ["drape"] = Drape, ["boxTruss"] = BoxTruss,
+                ["trussPost"] = TrussPost, ["carDisc"] = CarDisc, ["hoseReel"] = HoseReel, ["detailCart"] = DetailCart, ["ammoCans"] = AmmoCans, ["armorStand"] = ArmorStand,
             };
 
             static readonly Dictionary<string, GameObject> made = new Dictionary<string, GameObject>();

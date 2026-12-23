@@ -8,13 +8,14 @@ namespace PocketPet
     public partial class Workplace
     {
         public RoomSkin Skin { get; private set; }
+        Rect inside;   // the part of this place that Skin closes in
         static readonly List<Workplace> eyeLevel = new List<Workplace>();
 
         /// The room this spot is in, when it's one made to be seen from inside at eye level.
         public static bool RoomAt(Vector3 p, out Rect area, out float ceiling)
         {
             foreach (var w in eyeLevel)
-                if (w != null && w.Skin != null && p.x > w.O.x && p.x < w.O.x + w.W && p.z > w.O.z && p.z < w.O.z + w.D) { area = new Rect(w.O.x, w.O.z, w.W, w.D); ceiling = w.Skin.H; return true; }
+                if (w != null && w.Skin != null && w.inside.Contains(new Vector2(p.x, p.z))) { area = w.inside; ceiling = w.Skin.H; return true; }
             area = default; ceiling = 0; return false;
         }
 
@@ -87,7 +88,7 @@ namespace PocketPet
                 Row(1, look.FrontAt, 1.7f, 0.85f, 2.45f); Row(3, look.RightAt, 1.5f, 0.95f, 2.45f); Row(2, look.LeftAt, 1.3f, 0.95f, 2.45f); Row(0, look.BackAt, 1.3f, 1.0f, 2.45f);
             }
             Skin = Town.Fit.Room(root, O, W, D, look, gaps, windows, Mathf.Abs((Id + BizId).Length * 7));
-            eyeLevel.RemoveAll(w => w == null); eyeLevel.Add(this);
+            inside = new Rect(O.x, O.z, W, D); eyeLevel.RemoveAll(w => w == null); eyeLevel.Add(this);
             if (name != null) Town.Sign(P(W / 2, Skin.H - 0.4f, D - 0.03f), 180, name, signColor, 3.4f, 0.5f, root);
 
             var door = Group("Exit door", V(0, 0, 2.2f));
@@ -97,6 +98,18 @@ namespace PocketPet
             if (staff) StaffCorner();
             WallThings(look, staff);
         }
+
+        /// Closes a room in with real walls and a ceiling, for places that set out their own doors and
+        /// lights. The room starts x meters into the place and is w wide.
+        void Enclose(Town.RoomLook look, float x, float w, params Town.Gap[] gaps)
+        {
+            Town.Fit.Look = look.Decor;
+            if (windows == null) windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
+            Skin = Town.Fit.Room(root, P(x, 0, 0), w, D, look, new List<Town.Gap>(gaps), windows, Id.Length * 7);
+            inside = new Rect(O.x + x, O.z, w, D); eyeLevel.RemoveAll(q => q == null); eyeLevel.Add(this);
+        }
+
+        static Town.Gap Doorway(int side, float at, float w = 1.0f, float h = 2.15f) => new Town.Gap { Side = side, At = at, W = w, Y1 = h };
 
         void StaffCorner()
         {
