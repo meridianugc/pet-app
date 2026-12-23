@@ -362,20 +362,23 @@ namespace PocketPet
             float wf = sh.wheels.Count > 0 ? -999 : front - L * 0.2f, wr = sh.wheels.Count > 0 ? 999 : back + L * 0.2f;
             foreach (var wh in sh.wheels) { wf = Mathf.Max(wf, wh.z); wr = Mathf.Min(wr, wh.z); }
             float gap = sh.wheelR + 0.06f, skirtLen = Mathf.Max(0.4f, (wf - gap) - (wr + gap)), skirtZ = ((wf - gap) + (wr + gap)) / 2;
-            if (sk == 2 || (sk == 1 && !Modeled("Kit_SideSkirts")))
+            // Always built (a modeled skirt alone was too slim to notice), standing proud of the sill with a bright trim
+            // line along the top, so you can see them from the side even on dark paint.
+            if (sk >= 1)
                 foreach (var sx in new[] { -1f, 1f })
                 {
-                    float x = sh.Side(skirtZ) + (sk == 2 ? 0.035f : 0.02f);
-                    Box(new Vector3(sx * x, y0 + 0.06f, skirtZ), new Vector3(sk == 2 ? 0.08f : 0.05f, 0.1f, skirtLen), kit, "Skirt", 0.03f);
-                    if (sk == 2) Box(new Vector3(sx * (x + 0.04f), y0 + 0.04f, skirtZ), new Vector3(0.008f, 0.018f, skirtLen * 0.96f), accent, "Accent", 0.004f);
+                    float x = sh.Side(skirtZ) + (sk == 2 ? 0.05f : 0.035f), hgt = sk == 2 ? 0.16f : 0.13f, d = sk == 2 ? 0.1f : 0.07f;
+                    Box(new Vector3(sx * x, y0 + 0.02f + hgt / 2, skirtZ), new Vector3(d, hgt, skirtLen), kit, "Skirt", 0.03f);
+                    Box(new Vector3(sx * (x + d / 2 + 0.002f), y0 + 0.02f + hgt - 0.012f, skirtZ), new Vector3(0.008f, 0.012f, skirtLen * 0.97f), chrome, "Skirt trim", 0.004f);
+                    if (sk == 2) Box(new Vector3(sx * (x + d / 2 + 0.004f), y0 + 0.05f, skirtZ), new Vector3(0.008f, 0.02f, skirtLen * 0.96f), accent, "Accent", 0.004f);
                 }
             // Fender flares arch over each real wheel.
             int fe = Save.kit[2];
             if (fe >= 1)
                 foreach (var wh in sh.wheels)
                 {
-                    float sx = Mathf.Sign(wh.x), side = sh.Side(wh.z), t = fe == 2 ? 0.1f : 0.05f;
-                    FlareArch(root, wh, sx, side, Mathf.Max(side, Mathf.Abs(wh.x) + sh.wheelHalf * 0.8f) + t, sh.wheelR + 0.05f, Mathf.Clamp(sh.Shoulder(wh.z) - wh.y - sh.wheelR - 0.05f, 0.07f, fe == 2 ? 0.17f : 0.08f), y0 + 0.06f, fe == 2 ? kit : carbon, fe == 2 ? chrome : null);
+                    float sx = Mathf.Sign(wh.x), side = sh.Side(wh.z), t = fe == 2 ? 0.12f : 0.07f;
+                    FlareArch(root, wh, sx, side, Mathf.Max(side, Mathf.Abs(wh.x) + sh.wheelHalf * 0.8f) + t, sh.wheelR + 0.05f, Mathf.Clamp(sh.Shoulder(wh.z) - wh.y - sh.wheelR - 0.05f, 0.07f, fe == 2 ? 0.17f : 0.08f), y0 + 0.06f, fe == 2 ? kit : carbon, chrome);   // chrome bolts on both, so flares read against any paint
                 }
             // Hood: scoop or vents lying on the real hood line.
             int ho = Save.kit[3];
