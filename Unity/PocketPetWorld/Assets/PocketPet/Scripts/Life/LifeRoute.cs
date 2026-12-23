@@ -19,7 +19,7 @@ namespace PocketPet
         // ---------- Road graph (built once) ----------
 
         class RNode { public Vector3 P; public bool Over; public readonly List<(int to, int edge)> Adj = new List<(int, int)>(); }
-        class REdge { public int A, B; public Town.Road Road; public float Len; }
+        class REdge { public int A, B; public Town.Road Road; public float Len, Y; public bool OneWay; }
         List<RNode> rNodes;
         List<REdge> rEdges;
 
@@ -53,6 +53,56 @@ namespace PocketPet
                     rNodes[b].Adj.Add((a, rEdges.Count - 1));
                 }
             }
+            AddWays();
+        }
+
+        /// The curved one-way roads (Town.Ways): a corner every 15 m or so, joined to whichever way
+        /// they start from and end on, or to the street end next to them.
+        void AddWays()
+        {
+            int streets = rNodes.Count;
+            var ids = new List<List<(float s, int id)>>();
+            void Link(int a, int b, PocketPet.Way w, float y)
+            {
+                if (a == b) return;
+                var e = new REdge { A = a, B = b, Road = w.Gps, OneWay = true, Y = y, Len = (rNodes[a].P - rNodes[b].P).magnitude };
+                rEdges.Add(e);
+                rNodes[a].Adj.Add((b, rEdges.Count - 1));
+            }
+            foreach (var w in Town.Ways)
+            {
+                var l = new List<(float s, int id)>();
+                int n = Mathf.Max(1, Mathf.CeilToInt(w.Len / 15));
+                for (int i = 0; i <= n; i++)
+                {
+                    float s = w.Len * i / n;
+                    rNodes.Add(new RNode { P = Flat(w.At(s)) });
+                    l.Add((s, rNodes.Count - 1));
+                    if (i > 0) Link(l[i - 1].id, l[i].id, w, w.At(s - w.Len / n / 2).y);
+                }
+                ids.Add(l);
+            }
+            var hits = new List<PocketPet.Town.WayHit>();
+            foreach (var w in Town.Ways)
+            {
+                foreach (bool start in new[] { true, false })
+                {
+                    var p = w.At(start ? 0 : w.Len);
+                    int mine = start ? ids[w.Id][0].id : ids[w.Id][ids[w.Id].Count - 1].id;
+                    bool joined = false;
+                    foreach (var h in Town.WaysAt(p.x, p.z, 0, hits))
+                    {
+                        if (h.W == w || Mathf.Abs(h.H - p.y) > 1) continue;
+                        var l = ids[h.W.Id];
+                        if (start) { for (int i = l.Count - 1; i >= 0; i--) if (l[i].s <= h.S + 0.5f) { Link(l[i].id, mine, w, p.y); joined = true; break; } }
+                        else { for (int i = 0; i < l.Count; i++) if (l[i].s >= h.S - 0.5f) { Link(mine, l[i].id, w, p.y); joined = true; break; } }
+                    }
+                    if (joined || p.y > 1) continue;
+                    int best = -1; float bd = 20;
+                    for (int i = 0; i < streets; i++) { float d = (rNodes[i].P - Flat(p)).magnitude; if (d < bd) { bd = d; best = i; } }
+                    if (best >= 0) { if (start) Link(best, mine, w, 0); else Link(mine, best, w, 0); }
+                }
+            }
         }
 
 
@@ -76,6 +126,7 @@ namespace PocketPet
                 float d = (q - Flat(p)).magnitude;
                 if (high && !e.Road.Highway) d += 12;
                 if (forPlace && e.Road.Highway) d += 10;
+                if (e.OneWay && !forPlace && Mathf.Abs(e.Y - p.y) > 2.5f) d += 14;    // the ramp over or under you
                 if (d < bd) { bd = d; best = i; spot = q; }
             }
             return best;
@@ -114,7 +165,7 @@ namespace PocketPet
             int e0 = SnapToRoad(from, false, out var s0), e1 = SnapToRoad(to, true, out var s1);
             if (e0 < 0 || e1 < 0) { pts.Add(Flat(to)); return pts; }
             if ((s0 - Flat(from)).magnitude > 1.5f) pts.Add(s0);
-            if (e0 == e1)
+            if (e0 == e1 && !(rEdges[e0].OneWay && Vector3.Dot(s1 - s0, rNodes[rEdges[e0].B].P - rNodes[rEdges[e0].A].P) < 0))
             {
                 pts.Add(s1);
             }
@@ -127,7 +178,7 @@ namespace PocketPet
                 heap.Clear();
                 var E0 = rEdges[e0];
                 int sa = e0 * 2, sb = e0 * 2 + 1;
-                dist[sa] = (rNodes[E0.A].P - s0).magnitude; HPush(dist[sa], sa);
+                if (!E0.OneWay) { dist[sa] = (rNodes[E0.A].P - s0).magnitude; HPush(dist[sa], sa); }
                 dist[sb] = (rNodes[E0.B].P - s0).magnitude; HPush(dist[sb], sb);
                 var E1 = rEdges[e1];
                 float bestTotal = float.MaxValue; int bestState = -1;
@@ -138,7 +189,7 @@ namespace PocketPet
                     if (k >= bestTotal) break;
                     var e = rEdges[st / 2]; int at = (st & 1) == 1 ? e.B : e.A;
                     // Reached the goal edge?
-                    if ((at == E1.A || at == E1.B) && !(rNodes[at].Over && E1.Road != e.Road))
+                    if ((at == E1.A || (at == E1.B && !E1.OneWay)) && !(rNodes[at].Over && E1.Road != e.Road))
                     {
                         float tot = k + (rNodes[at].P - s1).magnitude;
                         if (tot < bestTotal) { bestTotal = tot; bestState = st; }
@@ -265,9 +316,10 @@ namespace PocketPet
             float y = me.y;
             var start = Flat(me);
             Vector3 last = start;
-            for (int i = 0; i < routeRaw.Count; i++)
+            var lane = InLane(start, routeRaw);
+            for (int i = 0; i < lane.Count; i++)
             {
-                var b = routeRaw[i];
+                var b = lane[i];
                 float len = (b - last).magnitude;
                 int steps = Mathf.Max(1, Mathf.CeilToInt(len / 3f));
                 for (int k = 1; k <= steps; k++)
@@ -280,6 +332,63 @@ namespace PocketPet
             }
             routeLine.positionCount = routePts.Count;
             routeLine.SetPositions(routePts.ToArray());
+        }
+
+        /// The route's corners run down the middle of each road (that is where the graph is). The
+        /// line you follow belongs in your lane: the right-hand side for the way you're going, out
+        /// in the travel lanes on a highway rather than on top of the center barrier.
+        List<Vector3> InLane(Vector3 start, List<Vector3> raw)
+        {
+            var pts = new List<Vector3> { start };
+            foreach (var q in raw) if ((q - pts[pts.Count - 1]).sqrMagnitude > 0.25f) pts.Add(q);
+            if (pts.Count < 2) return pts;
+            int n = pts.Count;
+            var dir = new Vector3[n - 1]; var off = new float[n - 1];
+            for (int i = 0; i + 1 < n; i++)
+            {
+                var d = pts[i + 1] - pts[i]; d.y = 0;
+                dir[i] = d.sqrMagnitude > 1e-4f ? d.normalized : Vector3.forward;
+                off[i] = d.magnitude > 2 ? LaneOffset(pts[i], pts[i + 1]) : 0;
+            }
+            // From where you are across to the middle of the road isn't a leg to drive in a lane.
+            if (n > 2 && Mathf.Abs(Vector3.Dot(dir[0], dir[1])) < 0.2f && (pts[1] - pts[0]).magnitude < 14) off[0] = 0;
+            // The last hop off the road to the place itself, likewise.
+            if (n > 2 && Mathf.Abs(Vector3.Dot(dir[n - 2], dir[n - 3])) < 0.2f && (pts[n - 1] - pts[n - 2]).magnitude < 14) off[n - 2] = 0;
+            var outp = new List<Vector3>();
+            for (int i = 1; i < n; i++)
+            {
+                var p = pts[i];
+                int a = i - 1, b = i;   // segments in and out of this corner
+                if (b >= n - 1) { outp.Add(p + Right(dir[a]) * off[a]); break; }
+                float dot = Vector3.Dot(dir[a], dir[b]);
+                if (off[a] == 0 && off[b] == 0) outp.Add(p);
+                else if (Mathf.Abs(dot) < 0.2f) outp.Add(p + Right(dir[a]) * off[a] + Right(dir[b]) * off[b]);
+                else if (dot > 0.99f && Mathf.Abs(off[a] - off[b]) < 0.05f) outp.Add(p + Right(dir[a]) * off[a]);
+                else { outp.Add(p + Right(dir[a]) * off[a]); outp.Add(p + Right(dir[b]) * off[b]); }
+            }
+            // A first leg that only crosses over to the lane would run backwards: start in the lane instead.
+            if (outp.Count > 1 && off.Length > 1 && off[0] == 0 && Vector3.Dot(outp[0] - start, outp[1] - outp[0]) < 0) outp.RemoveAt(0);
+            return outp;
+        }
+
+        static Vector3 Right(Vector3 d) => new Vector3(d.z, 0, -d.x);
+
+        /// How far right of a road's middle its lane runs, for a straight leg from a to b (0 = not along a road).
+        float LaneOffset(Vector3 a, Vector3 b)
+        {
+            bool horiz = Mathf.Abs(b.z - a.z) < 0.3f, vert = Mathf.Abs(b.x - a.x) < 0.3f;
+            if (horiz == vert) return 0;
+            var mid = (a + b) / 2;
+            foreach (var r in Town.Roads)
+            {
+                if (r.Horizontal != horiz) continue;
+                float s = horiz ? mid.x : mid.z, lat = horiz ? mid.z - r.At : mid.x - r.At;
+                if (Mathf.Abs(lat) > 1 || s < r.From - 1 || s > r.To + 1) continue;
+                if (r.Wide) return r.Width * 0.3f;
+                if (r.Highway) return r.Width * 0.3f;
+                return PocketPet.Town.Lane;
+            }
+            return 0;
         }
 
         static Vector3 Lift(Vector3 p, float ground) { p.y = ground + 0.08f; return p; }
