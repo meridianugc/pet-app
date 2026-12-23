@@ -70,7 +70,8 @@ namespace PocketPet
             var p = Of(m);
             var n = Vector3.Cross(b - a, d - a);
             if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - b, a - b);
-            n = n.normalized;
+            if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - a, d - a);     // a and b are the same point: a fan
+            n = n.sqrMagnitude < 1e-16f ? Vector3.up : n.normalized;          // no direction at all turns into a glaring white spot
             int i = p.V.Count;
             p.V.Add(a); p.V.Add(b); p.V.Add(c); p.V.Add(d);
             p.N.Add(n); p.N.Add(n); p.N.Add(n); p.N.Add(n);
@@ -84,6 +85,7 @@ namespace PocketPet
             if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
             var p = Of(m);
             var n = Vector3.Cross(b - a, c - a).normalized;
+            if (n == Vector3.zero) n = Vector3.up;
             int i = p.V.Count;
             p.V.Add(a); p.V.Add(b); p.V.Add(c);
             p.N.Add(n); p.N.Add(n); p.N.Add(n);
