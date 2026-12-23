@@ -139,7 +139,8 @@ namespace PocketPet
 
         void CornerSale(Avatar who, Market m)
         {
-            int g = CornerGood(m);
+            var lanes = StreetLanes();
+            int g = lanes.Count == 0 ? -1 : lanes.Contains(m.Likes) && UnityEngine.Random.value < 0.4f ? m.Likes : lanes[UnityEngine.Random.Range(0, lanes.Count)];
             if (g < 0) { Toast("You're out of anything they buy.", true); return; }
             int qty = Mathf.Min(Save.dealStock[g], UnityEngine.Random.Range(1, 4) + (m.Premium >= 0.95f ? 2 : 0));
             if (UnityEngine.Random.value < BustRisk() * 0.8f) { Busted(); return; }
@@ -163,7 +164,7 @@ namespace PocketPet
             if (corner == null)
                 items.Add(new RadialDial.Item { Label = "Claim this corner", Icon = "triangular-flag", Tag = "$" + CornerClaim.ToString("N0"), Sub = "Pay off the locals. Then you can put a dealer here", Enabled = Save.money + Save.dirty >= CornerClaim && DealRank >= 1, Pick = () => { PayMixed(CornerClaim); Save.corners.Add(new CityCorner { crew = m.Crew, day = Save.day }); Sfx("jingle_skill", 0.5f); Toast(m.Place + " is your corner now. Put a dealer on it."); RebuildCrowd(m); if (!Shooting) Save.Write(); } });
             else if (corner.dealer == "")
-                items.Add(new RadialDial.Item { Label = "Put a dealer here", Icon = "man-standing", Tag = "$" + CornerDealerFee.ToString("N0"), Sub = "Sells about " + CornerQty(m) + " bags a day from your stash, you keep 60%", Enabled = Save.money + Save.dirty >= CornerDealerFee, Pick = () => { PayMixed(CornerDealerFee); corner.dealer = NewCornerDealer(); Sfx("jingle_skill", 0.5f); Toast(corner.dealer + " is working " + m.Place + ". Keep your stash full."); RebuildCrowd(m); if (!Shooting) Save.Write(); } });
+                items.Add(new RadialDial.Item { Label = "Put a dealer here", Icon = "man-standing", Tag = "$" + CornerDealerFee.ToString("N0"), Sub = "Sells about " + CornerQty(m) + " bags of each product a day from your stash, you keep 60%", Enabled = Save.money + Save.dirty >= CornerDealerFee, Pick = () => { PayMixed(CornerDealerFee); corner.dealer = NewCornerDealer(); Sfx("jingle_skill", 0.5f); Toast(corner.dealer + " is working " + m.Place + ". Keep your stash full."); RebuildCrowd(m); if (!Shooting) Save.Write(); } });
             else
             {
                 items.Add(new RadialDial.Item { Label = corner.dealer, Icon = "man-standing", Tag = corner.sold > 0 ? "+$" + corner.pay.ToString("N0") : null, Sub = corner.sold > 0 ? "Moved " + corner.sold + " bags last day" : "Working the corner", Enabled = false });
@@ -194,16 +195,15 @@ namespace PocketPet
                 if (c.dealer == "") continue;
                 var m = Markets.Find(x => x.Crew == c.crew);
                 if (m == null) continue;
-                int want = CornerQty(m);
                 if (UnityEngine.Random.value < 0.05f) { robbed++; c.dealer = ""; continue; }
-                while (want > 0)
+                var lanes = StreetLanes();
+                if (lanes.Count == 0) { dry++; continue; }
+                // Every product sells side by side; what this crowd likes sells half again as much.
+                foreach (int g in lanes)
                 {
-                    int g = CornerGood(m);
-                    if (g < 0) { dry++; break; }
-                    int n = Mathf.Min(want, Save.dealStock[g]);
-                    Save.dealStock[g] -= n; used[g] += n; want -= n;
-                    int pay = Mathf.RoundToInt(n * StreetPrice(g, m.At) * DealerShare);
-                    c.sold += n; c.pay += pay;
+                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt(CornerQty(m) * (g == m.Likes ? 1.5f : 1f)));
+                    Save.dealStock[g] -= n; used[g] += n;
+                    c.sold += n; c.pay += Mathf.RoundToInt(n * StreetPrice(g, m.At) * DealerShare);
                 }
                 bags += c.sold; cash += c.pay;
             }

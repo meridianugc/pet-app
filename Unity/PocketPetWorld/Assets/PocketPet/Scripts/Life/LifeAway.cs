@@ -46,13 +46,11 @@ namespace PocketPet
                 if (c.dealer == "") continue;
                 var m = Markets.Find(x => x.Crew == c.crew);
                 if (m == null) continue;
-                int want = Mathf.RoundToInt(CornerQty(m) * days), bags = 0, cash = 0;
-                while (want > 0)
+                int bags = 0, cash = 0;
+                foreach (int g in StreetLanes())
                 {
-                    int g = CornerGood(m);
-                    if (g < 0) break;
-                    int n = Mathf.Min(want, Save.dealStock[g]);
-                    Save.dealStock[g] -= n; want -= n; bags += n;
+                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt(CornerQty(m) * (g == m.Likes ? 1.5f : 1f) * days));
+                    Save.dealStock[g] -= n; bags += n;
                     cash += Mathf.RoundToInt(n * StreetPrice(g, m.At) * DealerShare);
                 }
                 if (bags > 0) sellers.Add(new AwaySeller { Name = c.dealer, Where = m.Place, Bags = bags, Cash = cash, Seed = c.dealer.Length * 13 + c.dealer[0] });
@@ -64,14 +62,11 @@ namespace PocketPet
             foreach (var who in maple)
             {
                 bool dealer = Save.dealerNames.Contains(who);
-                int want = Mathf.RoundToInt((dealer ? 24 : 10) * days), bags = 0, cash = 0;
-                while (want > 0)
+                int bags = 0, cash = 0;
+                foreach (int g in StreetLanes())
                 {
-                    int g = -1;
-                    for (int k = Crystal; k >= 0; k--) if (Save.dealStock[k] > 0 && !GoodLocked(k)) { g = k; break; }
-                    if (g < 0) break;
-                    int n = Mathf.Min(want, Save.dealStock[g]);
-                    Save.dealStock[g] -= n; want -= n; bags += n;
+                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt((dealer ? 24 : 10) * days));
+                    Save.dealStock[g] -= n; bags += n;
                     cash += Mathf.RoundToInt(n * Goods[g].sell * (dealer ? DealerShare : 0.5f));
                 }
                 if (bags > 0) sellers.Add(new AwaySeller { Name = who, Where = dealer ? "Maple block" : "Runner", Bags = bags, Cash = cash, Seed = who.Length * 13 + who[0] });
