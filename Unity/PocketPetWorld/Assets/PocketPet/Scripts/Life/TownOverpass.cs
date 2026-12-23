@@ -221,7 +221,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > best && h <= limit) best = h;
             }
-            return best;
+            return Mathf.Max(best, WayBelow(x, z, limit, pad));
         }
 
         /// The deck under a road marking at (x, z), counting only roads running the same way as it.
@@ -249,6 +249,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > y && h < best) best = h;
             }
+            foreach (var h in WaysAt(x, z, pad, hitsA)) if (h.H > y && h.H < best) best = h.H;
             return best;
         }
 
@@ -276,7 +277,7 @@ namespace PocketPet
                 float h = DeckOn(r, s);
                 if (h > 0.05f && p.y >= h - 0.6f && p.y <= h + 5f) return true;
             }
-            return false;
+            return OnWayDeck(p);
         }
 
         /// Up on a deck, clear of everything on the ground (trees, signs and lamps below don't count).
@@ -301,6 +302,7 @@ namespace PocketPet
                     if (h < 0.05f || Mathf.Abs(h - from.y) > 1.6f) continue;
                     count++; only = r;
                 }
+                if (WayRail(from, to, count > 0)) return true;
                 if (count == 0)
                 {
                     // Off the end of a ramp onto the road is fine; over the side is the rail.
@@ -328,6 +330,7 @@ namespace PocketPet
                 if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return true;   // a hillside / the solid end of a ramp
             }
+            if (WaySide(from, to)) return true;
             if (from.y < 2)
                 foreach (var p in pierRects) if (p.Contains(new Vector2(to.x, to.z))) return true;
             return false;

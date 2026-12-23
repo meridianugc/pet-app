@@ -116,6 +116,7 @@ namespace PocketPet
             CrewTick(out_);
             Town.SolidSwitchTick();
             SmuggleTick();
+            ClientsTick();
             EmpireTick();
             StashTick();
             DoorTick(minutes, true);   // buyers come any time of day
@@ -140,6 +141,7 @@ namespace PocketPet
         }
 
         bool buyerGreeted;
+        string buyerWho;
 
         int Stock() { int n = 0; foreach (var s in Save.dealStock) n += s; return n; }
 
@@ -149,12 +151,17 @@ namespace PocketPet
             var have = new List<int>();
             for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0 && !BulkOnly(g)) have.Add(g);
             if (have.Count == 0) return;   // only bulk product left: no corner sale
-            buyerGood = have[UnityEngine.Random.Range(0, have.Count)];
-            buyerQty = Mathf.Min(Save.dealStock[buyerGood], UnityEngine.Random.Range(1, 4));
-            buyerPay = buyerQty * Mathf.RoundToInt(Goods[buyerGood].sell * UnityEngine.Random.Range(0.9f, 1.15f));
+            // Half the texts come from regulars, who want their usual and tip by loyalty.
+            buyerClient = forcedClient >= 0 ? forcedClient : PickClient();
+            if (buyerClient >= 0 && (Save.dealStock[Save.clients[buyerClient].fav] <= 0 || BulkOnly(Save.clients[buyerClient].fav))) buyerClient = forcedClient >= 0 ? -1 : -1;
+            if (forcedClient >= 0 && buyerClient < 0) return;
+            buyerGood = buyerClient >= 0 ? Save.clients[buyerClient].fav : have[UnityEngine.Random.Range(0, have.Count)];
+            buyerQty = Mathf.Min(Save.dealStock[buyerGood], UnityEngine.Random.Range(1, 4) + (buyerClient >= 0 && Save.clients[buyerClient].loyalty >= 70 ? 2 : 0));
             buyerSpot = UnityEngine.Random.Range(0, RideSpots.Length);
-            string who = BuyerNames[UnityEngine.Random.Range(0, BuyerNames.Length)];
+            string who = buyerClient >= 0 ? Save.clients[buyerClient].name : BuyerNames[UnityEngine.Random.Range(0, BuyerNames.Length)];
             var at = RideSpots[buyerSpot].at;
+            buyerPay = buyerQty * Mathf.RoundToInt(StreetPrice(buyerGood, at) * UnityEngine.Random.Range(0.9f, 1.15f) * ClientTip(buyerClient));
+            buyerWho = who;
             buyer = Avatar.Spawn(Town.transform, Avatar.Bodies[UnityEngine.Random.Range(0, Avatar.Bodies.Length)].model, UnityEngine.Random.Range(0, 6), UnityEngine.Random.Range(0, 8), 1, 0, who);
             buyer.Mirror = true;
             buyer.transform.position = at;
@@ -165,7 +172,7 @@ namespace PocketPet
             buyerThing.Id = "buyer"; buyerThing.Title = who;
             buyerThing.Stand = at + new Vector3(1.0f, 0, 0); buyerThing.Face = 270;
             buyerThing.Add(new Act { Name = "Make the deal · $" + buyerPay + " · " + Mathf.RoundToInt(BustRisk() * 100) + "% risk", Minutes = 3, Anim = "pickup", Loop = false, Line = "Here you go.", Blocked = s => s.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.MakeDeal() });
-            buyerThing.Add(new Act { Name = "Walk away", Minutes = 1, OnDone = l => { l.Toast(who + ": \"Whatever.\""); l.ClearBuyer(); } });
+            buyerThing.Add(new Act { Name = "Walk away", Minutes = 1, OnDone = l => { l.Toast(who + ": \"Whatever.\""); l.ClientSnubbed(); l.ClearBuyer(); } });
             buyerUntil = Now + 90;
             ShowNightGoal(at);
             Buzz();
@@ -203,6 +210,7 @@ namespace PocketPet
             Save.dealSales += buyerQty;
             Save.lastDealDay = Save.day;
             DirtyEarn(buyerPay);
+            AfterStreetDeal(buyerGood, buyerQty, buyerWho);
             NpcLine(buyer, Lines.BuyerThanks());
             Toast("Deal done. +$" + buyerPay + " dirty cash   Heat " + Mathf.RoundToInt(Save.heat) + "/100", Save.heat >= 60);
             if (Save.heat >= 60) Hud.Say("I should lay low for a while...", Hud.Coral, 4);
@@ -217,7 +225,7 @@ namespace PocketPet
         bool Grace => Save.graceNight == NightId;
 
         /// The chance a street deal turns into a bust right now. Shown before every deal.
-        float BustRisk() => Grace ? 0 : GearRisk((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0) + (InFlats ? 0.08f : 0));
+        float BustRisk() => Grace ? 0 : GearRisk((Save.heat - 25) / 120f + (Save.career == "police" ? 0.05f : 0) + (InFlats ? 0.08f : 0) + (Save.dealOn && You != null && Crackdown(You.transform.position) ? 0.08f : 0));
 
         void Busted()
         {
@@ -253,6 +261,7 @@ namespace PocketPet
             EmpireNewDay();
             NetworkNewDay();
             SmuggleNewDay();
+            MarketNewDay();
         }
 
         void OpenVic()
@@ -299,6 +308,7 @@ namespace PocketPet
                         if (!ok) { Sfx("ui_error_004", 0.4f); return; }
                         PayMixed(cost);
                         Save.dealStock[k] += qty;
+                        AddQuality(k, qty, 2);
                         Hud.CloseModal(); OpenVic();
                     });
                     float bw = (w - 30) / 2f;

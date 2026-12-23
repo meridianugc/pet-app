@@ -414,6 +414,8 @@ namespace PocketPet
             steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
             steerAngle = steerSmooth * Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
             if (!Spec.OffRoad && !Spec.Boat && Mtn.Snowy(transform.position)) steerAngle *= 0.85f;
+            // The ramps in a parking garage turn tightly: full lock goes further in there, so any car makes them in one go.
+            if (Player && ParkingGarage.At(transform.position) != null) steerAngle = Mathf.Clamp(steerAngle * 1.4f, -47, 47);
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
