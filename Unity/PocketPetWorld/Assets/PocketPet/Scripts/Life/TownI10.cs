@@ -52,7 +52,7 @@ namespace PocketPet
             I10E2.OwnPiers = true;
             // Past Bay Loop East it slides out from over the westbound deck and comes down to Eastgate.
             I10E3 = AddWay(new WayPen("I-10 East", W, 2, I10East, I10BayZ, 90).Shift(6, 50).Go(EastgateX - 12 - I10East - 50)
-                .High(I10East + 26, I10BayZ - 3, H).High(EastgateX - 30, I10BayZ - 6, 0).Done());
+                .High(1610, I10BayZ - 6, H).High(EastgateX - 30, I10BayZ - 6, 0).Done());   // level to x 1610 so the beltway ramp can peel off before it drops
 
             // ----- Westbound, below.
             I10W1 = AddWay(new WayPen("I-10 West", W, 2, EastgateX - 12, I10BayZ + 6, 270).Go(EastgateX - 12 - I10East - 50).Shift(-6, 50)
