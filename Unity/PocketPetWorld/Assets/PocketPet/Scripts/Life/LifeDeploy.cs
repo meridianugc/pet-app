@@ -17,7 +17,22 @@ namespace PocketPet
     public partial class Life
     {
         public bool Deployed { get; private set; }
-        Workplace deployMap, desertMap;   // deployMap is wherever you're deployed now: the desert or the naval station
+        Workplace deployMap, desertMap, snowMap, jungleMap;   // deployMap is wherever you're deployed now: a theater or the naval station
+        int theater;   // 0 Saltwell in the desert, 1 Kessel in the snow, 2 Tamaru in the jungle
+        static readonly int[] TheaterLevel = { 1, 2, 3 };
+        Workplace TheaterMap
+        {
+            get
+            {
+                if (theater == 1) { if (snowMap == null) snowMap = Workplace.Build(transform, "deploysnow", new Vector3(4400, 0, 1400)); return snowMap; }
+                if (theater == 2) { if (jungleMap == null) jungleMap = Workplace.Build(transform, "deployjungle", new Vector3(4400, 0, 2600)); return jungleMap; }
+                return Deploy;
+            }
+        }
+        int Camo => deployMap != null && deployMap.Theme == 1 ? 105 : deployMap != null && deployMap.Theme == 2 ? 103 : 101;
+        string CamoHex => Avatar.Uniforms[Camo - 100];
+        /// Mission words name the town and base you're at.
+        string Here(string s) => deployMap == null || deployMap.Theme == 0 ? s : s.Replace("Saltwell", deployMap.TownName).Replace("FOB Anvil", deployMap.BaseName);
         Workplace Deploy
         {
             get
@@ -45,7 +60,7 @@ namespace PocketPet
             ("recon", "Silent recon", "camera", "Take Ironwood Deep up to the Red Talon anchorage without being heard, and photograph the freighter and her escort through the periscope. Look, don't shoot.", 1, "sub"),
             ("sink", "Sink the arms freighter", "bullseye", "An arms freighter is running for the Talon coast with two gunboats. Get ahead of her at periscope depth and torpedo her.", 2, "sub"),
             ("wolf", "Convoy hunt", "bomb", "A Red Talon convoy: two freighters and three gunboats hunting for you. Sink both freighters and get home.", 3, "sub"),
-            ("intercept", "Intercept the bombers", "airplane", "Two Red Talon bombers and a fighter escort are coming down from the north to bomb FOB Anvil. Take off, find them and shoot them down before they get there.", 1, "jet"),
+            ("intercept", "Intercept the bombers", "airplane", "Two Red Talon bombers and a fighter escort are coming down from the north to bomb Anvil Strip. Take off, find them and shoot them down before they get there.", 1, "jet"),
             ("dogfight", "Win the sky", "crossed-swords", "Red Talon is flying fighters over the range. Clear the sky, then deal with whatever they send next.", 2, "jet"),
             ("strike", "Strike the depot", "bomb", "Red Talon's arms depot sits in the north valley under two SAM sites and a fighter patrol. Knock out the SAMs, then put a guided bomb on the depot.", 3, "jet"),
         };
@@ -113,16 +128,22 @@ namespace PocketPet
                 }, new RadialDial.Options { Icon = "airplane", Text = "Captain Brooks: \"The Shrikes fly out of the strip south of FOB Anvil. Red Talon has old fighters, bombers and missile sites out there, and you're what keeps them off our people's heads. Your jet's fueled.\"" });
                 return;
             }
-            Hud.OpenDial("Ship out", new List<RadialDial.Item>
+            // Three theaters: the desert first, the mountains and the jungle as you rise.
+            var go = new List<RadialDial.Item>();
+            string[] names = { "Saltwell", "Kessel", "Tamaru" }, icons = { "desert", "snow-capped-mountain", "evergreen-tree" };
+            string[] subs = { "Desert market town. Fly to FOB Anvil with your squad", "Mountain village in deep snow. Fly to FOB Glacier", "River village in the jungle. Fly to FOB Viper" };
+            for (int t = 0; t < 3; t++)
             {
-                new RadialDial.Item { Label = "Wheels up", Icon = "airplane", Sub = "Fly to FOB Anvil with your squad", Pick = () => StartCoroutine(FlyOut()) },
-                new RadialDial.Item { Label = "Not today", Icon = "door", Pick = () => { } },
-            }, new RadialDial.Options { Icon = "airplane", Text = "Captain Brooks: \"Saltwell is a market town out in the desert. Most people there just want to sell their fruit in peace. Red Talon doesn't let them. You'll fly out to FOB Anvil with Sergeant Cole's squad and I'll give you the mission on the ground.\"" });
+                int k = t; bool open = Save.careerLevel >= TheaterLevel[t];
+                go.Add(new RadialDial.Item { Label = names[t], Icon = icons[t], Sub = open ? subs[t] : "Opens at rank " + RankName(TheaterLevel[t]), Enabled = open, Pick = () => { theater = k; StartCoroutine(FlyOut()); } });
+            }
+            go.Add(new RadialDial.Item { Label = "Not today", Icon = "door", Pick = () => { } });
+            Hud.OpenDial("Ship out", go, new RadialDial.Options { Icon = "airplane", Text = "Captain Brooks: \"Red Talon is in three places now. Saltwell, a market town in the desert. Kessel, up in the snow in the mountains. And Tamaru, a river village in the jungle. Most people in all three just want to live in peace. Pick where you go, and I'll give you the mission on the ground.\"" });
         }
 
         IEnumerator FlyOut()
         {
-            var map = AtSea ? Fleet : Deploy;
+            var map = AtSea ? Fleet : Save.armyRoute == "jetpilot" ? Deploy : TheaterMap;
             deployMap = map;
             Deployed = true;
             deployMap.gameObject.SetActive(true);
@@ -140,7 +161,9 @@ namespace PocketPet
             }
             else
             {
-                You.Look.Rebuild(Save.body, Save.skin, Save.hair, 101, 101, 100, 1, 0);
+                // Tan in the desert, winter white in the snow, dark green in the jungle.
+                int camo = Camo;
+                You.Look.Rebuild(Save.body, Save.skin, Save.hair, camo, camo, 100, 1, 0);
                 You.Hands?.Restart();
                 ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             }
@@ -175,7 +198,7 @@ namespace PocketPet
             if (chest == null) return;
             deployVest = Arms.Vest(transform, 2);
             deployVest.transform.localScale = new Vector3(0.95f, 0.95f, 0.85f);
-            ArmyKit.Tint(deployVest, "#B49A6C", 0.7f);
+            ArmyKit.Tint(deployVest, CamoHex, 0.7f);
             var h = deployVest.AddComponent<GunHold>();
             h.Hand = chest; h.Owner = You.transform; h.Offset = new Vector3(0, 0.02f, 0.02f);
         }
@@ -235,7 +258,7 @@ namespace PocketPet
             var map = deployMap;
             for (int i = 0; i < SquadNames.Length; i++)
             {
-                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, 101, 101, SquadNames[i]);
+                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, Camo, Camo, SquadNames[i]);
                 body.transform.position = map.FobSpawn + new Vector3(-2.4f + i * 1.6f, 0, -1.6f - (i % 2));
                 body.transform.rotation = Quaternion.identity;
                 body.Play("idle", false, true);
@@ -248,7 +271,7 @@ namespace PocketPet
                 if (chest != null)
                 {
                     var vest = Arms.Vest(map.transform, 2);
-                    ArmyKit.Tint(vest, "#B49A6C", 0.7f);
+                    ArmyKit.Tint(vest, CamoHex, 0.7f);
                     vest.transform.localScale = new Vector3(0.95f, 0.95f, 0.85f);
                     var vh = vest.AddComponent<GunHold>(); vh.Hand = chest; vh.Owner = body.transform; vh.Offset = new Vector3(0, 0.02f, 0.02f);
                     a.Stars = vest;   // kept so it goes away with them
@@ -270,6 +293,7 @@ namespace PocketPet
 
         void Radio(string who, string line, float secs = 3f)
         {
+            line = Here(line);
             Hud.Say(who + ": " + line, RadioColor, secs);
             int idx = System.Array.IndexOf(SquadNames, who);
             Voice.Say(line, idx == 1 || idx == 3, Mathf.Max(0, idx) + 2, idx == 0 ? 0.85f : 1f);
@@ -508,7 +532,7 @@ namespace PocketPet
                 var (id, name, icon, blurb, level, group) = Missions[i];
                 if (group != MissionGroup) continue;
                 bool open = Save.careerLevel >= level;
-                items.Add(new RadialDial.Item { Label = name, Icon = icon, Sub = open ? blurb : "Opens at rank " + RankName(level), Enabled = open, Tag = "+$" + MissionPay(k), Pick = () => StartMission(k) });
+                items.Add(new RadialDial.Item { Label = name, Icon = icon, Sub = open ? Here(blurb) : "Opens at rank " + RankName(level), Enabled = open, Tag = "+$" + MissionPay(k), Pick = () => StartMission(k) });
             }
             items.Add(new RadialDial.Item { Label = "Fly back to camp", Icon = "airplane", Sub = AtSea ? "Fly back to Camp Ironwood" : "Ride the C-17 back to Camp Ironwood", Pick = FlyBackToCamp });
             string done = Save.armyMissions > 0 ? "  You've done " + Save.armyMissions + " mission" + (Save.armyMissions == 1 ? "" : "s") + "." : "";
@@ -521,10 +545,10 @@ namespace PocketPet
                 });
                 return;
             }
-            Hud.OpenDial("FOB Anvil", items, new RadialDial.Options
+            Hud.OpenDial(Here("FOB Anvil"), items, new RadialDial.Options
             {
                 Icon = "shield", MustPick = true, Confirm = true,
-                Text = (first ? "The ramp drops and the heat hits you like an oven. Captain Brooks meets you at the map table.\n\n" : "") + "\"Pick your mission, " + JobTitle + ". Sergeant Cole has the squad. You follow his orders out there, understood?\"" + done,
+                Text = (first ? (deployMap.Theme == 1 ? "The ramp drops into a wall of cold. Snow squeaks under your boots and your breath hangs in the air. Captain Brooks meets you at the map table.\n\n" : deployMap.Theme == 2 ? "The ramp drops and the air is hot and wet as soup. Birds scream in the trees. Captain Brooks meets you at the map table.\n\n" : "The ramp drops and the heat hits you like an oven. Captain Brooks meets you at the map table.\n\n") : "") + "\"Pick your mission, " + JobTitle + ". Sergeant Cole has the squad. You follow his orders out there, understood?\"" + done,
             });
         }
 
@@ -584,7 +608,7 @@ namespace PocketPet
 
         void SetObjective(Vector3 at, string text)
         {
-            objective = at; objectiveText = text;
+            objective = at; objectiveText = Here(text);
             if (objBeacon == null)
             {
                 objBeacon = new GameObject("Objective");
@@ -913,6 +937,7 @@ namespace PocketPet
 
         void DeployTick()
         {
+            TheaterTick();
             if (!Deployed)
             {
                 if (Save.armyIssued >= 0) ReturnIssuedGun();   // a save made while out there

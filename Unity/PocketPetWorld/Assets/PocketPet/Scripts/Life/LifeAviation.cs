@@ -285,7 +285,7 @@ namespace PocketPet
                     break;
                 case "medevac":
                     lz = MP(46, 69); lzOn = true;
-                    wounded = Avatar.Spawn(deployMap.transform, "Casual3_Male", 2, 3, 101, 101, "Pvt. Mendez");
+                    wounded = Avatar.Spawn(deployMap.transform, "Casual3_Male", 2, 3, Camo, Camo, "Pvt. Mendez");
                     wounded.transform.position = MP(44, 67.5f);
                     wounded.Play("defeat", false, true);
                     ArmyKit.Hat(wounded, ArmyKit.Helmet);

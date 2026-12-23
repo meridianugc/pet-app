@@ -44,9 +44,12 @@ namespace PocketPet
         readonly List<Image> jetMarks = new List<Image>();
         Button landBtn, bombBtn;
 
-        Vector3 RunwayStart => MP(60, -120);
-        Vector3 RunwayEnd => MP(60, -560);
-        Vector3 RangeCenter => MP(60, 900);
+        /// The range is its own place, far out east of everything, so a jet at 3 km up sees only desert.
+        static readonly Vector3 JetO = new Vector3(14000, 0, 14000);
+        static Vector3 JP(float x, float z) => JetO + new Vector3(x, 0, z);
+        Vector3 RunwayStart => JP(60, -120);
+        Vector3 RunwayEnd => JP(60, -560);
+        Vector3 RangeCenter => JP(60, 900);
         const float RangeRadius = 3600;
 
         // ---------- The range: a big desert, mesas, the strip ----------
@@ -54,9 +57,8 @@ namespace PocketPet
         void BuildJetRange()
         {
             if (jetRange != null) { jetRange.SetActive(true); return; }
-            var m = deployMap;
             jetRange = new GameObject("Jet range");
-            jetRange.transform.SetParent(m.transform, false);
+            jetRange.transform.SetParent(transform, false);
             var root = jetRange.transform;
             var sand = PocketPet.Surf.Get("sand", "#D3B98C", 0.5f);
             var sand2 = PocketPet.Surf.Get("sand", "#C9AA7A", 0.5f);
@@ -118,7 +120,7 @@ namespace PocketPet
             for (int i = 0; i < 40; i++)
             {
                 var at = c + new Vector3((float)(rng.NextDouble() * 2 - 1) * 3400, 0, (float)(rng.NextDouble() * 2 - 1) * 3400);
-                if (Flat(at - m.O - new Vector3(60, 0, 50)).magnitude < 420) continue;          // not on the town
+                if (Flat(at - JP(60, 50)).magnitude < 420) continue;          // not on the bombers' run
                 if (Mathf.Abs(at.x - a.x) < 320 && at.z < a.z + 300 && at.z > b.z - 1400) continue;   // nor the strip and its approach
                 float r = 60 + (float)rng.NextDouble() * 160, h = 50 + (float)rng.NextDouble() * 170;
                 var mat = i % 2 == 0 ? rock : rock2;
@@ -373,7 +375,7 @@ namespace PocketPet
                 j.Speed = Mathf.Min(150, j.Speed + dt * 34);
                 if (jetTakeoff > 3.2f) j.Pitch = Mathf.MoveTowards(j.Pitch, -14, dt * 12);
                 j.Root.position += j.Fwd * j.Speed * dt;
-                if (jetTakeoff < 3.2f) j.Root.position = new Vector3(j.Pos.x, deployMap.O.y + 1.7f, j.Pos.z);
+                if (jetTakeoff < 3.2f) j.Root.position = new Vector3(j.Pos.x, 0 + 1.7f, j.Pos.z);
                 if (jetTakeoff > 4.6f) SetGear(j, false);
                 j.Root.rotation = Quaternion.Euler(j.Pitch, j.Yaw, 0);
             }
@@ -389,7 +391,7 @@ namespace PocketPet
                     if (Time.time > nextBeep) { Toast("Leaving the range. Turning back."); nextBeep = Time.time + 4; }
                 }
                 float floor = RangeFloor(j.Pos + j.Fwd * 60);
-                float alt = j.Pos.y - deployMap.O.y;
+                float alt = j.Pos.y - 0;
                 if (alt - floor < 40 && j.Pitch > -5) climb = Mathf.Max(climb, 0.6f);     // ground warning pulls up
                 j.Yaw += turn * 62 * dt * Mathf.Lerp(0.8f, 1.1f, Mathf.InverseLerp(220, 120, j.Speed));
                 j.Pitch = Mathf.Clamp(j.Pitch - climb * 48 * dt, -70, 70);
@@ -400,9 +402,9 @@ namespace PocketPet
                 j.Speed = Mathf.MoveTowards(j.Speed, Mathf.Clamp(target, 95, 260), dt * (jetBoost ? 40 : 24));
                 j.Root.rotation = Quaternion.Euler(j.Pitch, j.Yaw, j.Roll);
                 var next = j.Pos + Quaternion.Euler(j.Pitch, j.Yaw, 0) * Vector3.forward * j.Speed * dt;
-                next.y = Mathf.Min(next.y, deployMap.O.y + 2600);
+                next.y = Mathf.Min(next.y, 0 + 2600);
                 j.Root.position = next;
-                if (next.y - deployMap.O.y < RangeFloor(next) + 1.5f) { Toast("You flew into the ground!", true); PlaneDown(j, next); return; }
+                if (next.y - 0 < RangeFloor(next) + 1.5f) { Toast("You flew into the ground!", true); PlaneDown(j, next); return; }
                 if (j.Flame != null) { j.Flame.gameObject.SetActive(jetBoost); j.Flame.localScale = new Vector3(0.9f, 1.1f + Mathf.Sin(Time.time * 40) * 0.15f, 0.9f); }
                 if (j.Engine != null) j.Engine.pitch = Mathf.Lerp(0.85f, 1.2f, Mathf.InverseLerp(100, 240, j.Speed));
                 JetWeapons(dt);
@@ -614,7 +616,7 @@ namespace PocketPet
                     else if (s.Target is Ground hg) HurtGround(hg, 999, next);
                     done = true;
                 }
-                if (next.y - deployMap.O.y < RangeFloor(next) + 0.5f)
+                if (next.y - 0 < RangeFloor(next) + 0.5f)
                 {
                     done = true;
                     // A bomb on the ground still wrecks anything close.
@@ -623,7 +625,7 @@ namespace PocketPet
                 if (done)
                 {
                     Boom(next, false);
-                    if (s.Bomb || next.y - deployMap.O.y < 30) ShellHit(new Vector3(next.x, deployMap.O.y + RangeFloor(next), next.z), 1);
+                    if (s.Bomb || next.y - 0 < 30) ShellHit(new Vector3(next.x, 0 + RangeFloor(next), next.z), 1);
                     Destroy(s.T.gameObject);
                     shots3.RemoveAt(i);
                 }
@@ -665,7 +667,7 @@ namespace PocketPet
             {
                 if (p.Dead || p == me) continue;
                 Vector3 want;
-                float alt = p.Pos.y - deployMap.O.y;
+                float alt = p.Pos.y - 0;
                 if (p.Kind == "bomber")
                 {
                     // Bombers fly straight at their target and drop when they get there.
@@ -728,7 +730,7 @@ namespace PocketPet
             bombersHome++;
             for (int i = 0; i < 5; i++) ShellHit(p.Goal + new Vector3(Random.Range(-30f, 30f), 0, Random.Range(-30f, 30f)), 1);
             Boom(p.Goal, false);
-            Radio("Capt. Brooks", "Bombs on the FOB! We've got wounded!", 3);
+            Radio("Capt. Brooks", "Bombs on the strip! We've got wounded!", 3);
             p.Root.gameObject.SetActive(false);
         }
 
@@ -737,7 +739,7 @@ namespace PocketPet
             var j = myJet;
             bool show = !Hud.Busy;
             if (jetUi.gameObject.activeSelf != show) jetUi.gameObject.SetActive(show);
-            float alt = j.Pos.y - deployMap.O.y;
+            float alt = j.Pos.y - 0;
             int enemies = planes.FindAll(p => p.Side == 1 && !p.Dead).Count + grounds.FindAll(g => !g.Dead).Count;
             jetText.text = Mathf.RoundToInt(j.Speed * 1.94f) + " kn    ALT " + Mathf.RoundToInt(alt * 3.28f) + " ft    HULL " + Mathf.RoundToInt(Mathf.Max(0, 100 * j.Hp / j.MaxHp)) + "%    " + enemies + " hostile";
             missileText.text = jetMissiles.ToString();
@@ -908,12 +910,12 @@ namespace PocketPet
                     // Two bombers and an escort coming down from the north at the FOB.
                     for (int i = 0; i < 2; i++)
                     {
-                        var b = SpawnPlane("bomber", 1, MP(-600 + i * 120, 4100 + i * 80) + Vector3.up * 520, 170, 62);
-                        b.Goal = MP(60, 40);
+                        var b = SpawnPlane("bomber", 1, JP(-600 + i * 120, 4100 + i * 80) + Vector3.up * 520, 170, 62);
+                        b.Goal = RunwayStart + new Vector3(80, 0, -110);
                     }
-                    var e = SpawnPlane("talonjet", 1, MP(-520, 3900) + Vector3.up * 650, 170, 120); e.Goal = MP(60, 400) + Vector3.up * 500; e.NextMissile = Time.time + 30;
-                    SetObjective(MP(-500, 3600), "Stop the bombers before they reach FOB Anvil");
-                    Radio("Capt. Brooks", "Two Talon bombers and an escort, inbound from the north. Don't let them reach the FOB.", 4);
+                    var e = SpawnPlane("talonjet", 1, JP(-520, 3900) + Vector3.up * 650, 170, 120); e.Goal = JP(60, 400) + Vector3.up * 500; e.NextMissile = Time.time + 30;
+                    SetObjective(JP(-500, 3600), "Stop the bombers before they reach Anvil Strip");
+                    Radio("Capt. Brooks", "Two Talon bombers and an escort, inbound from the north for the strip. Don't let them get there.", 4);
                     break;
                 case "dogfight":
                     for (int i = 0; i < 3; i++) { var f = SpawnPlane("talonjet", 1, c + new Vector3(-400 + i * 300, 700, 1800), 180, 130); f.Goal = c + Vector3.up * 600; f.NextMissile = Time.time + 20 + i * 5; }
@@ -954,7 +956,7 @@ namespace PocketPet
                     if (missionStage == 1 && !talonAir && since > 2)
                     {
                         missionStage = 3; stageAt = Time.time;
-                        Radio("Capt. Brooks", bombersHome == 0 ? "All bandits down and the FOB's untouched. Nice flying. Come home." : "Sky's clear, but they hit the FOB. Bring it in.", 3.5f);
+                        Radio("Capt. Brooks", bombersHome == 0 ? "All bandits down and the strip's untouched. Nice flying. Come home." : "Sky's clear, but they hit the strip. Bring it in.", 3.5f);
                         SetObjective(RunwayStart, "Fly back to Anvil Strip and land");
                         if (objBeacon != null) objBeacon.transform.localScale = new Vector3(14, 40, 14);
                     }

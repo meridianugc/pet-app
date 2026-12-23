@@ -36,7 +36,7 @@ namespace PocketPet
             var j = myJet;
             Note("intercept: jet " + (j != null) + ", model " + (j != null && j.Model != null) + ", gear " + (j != null && j.Model != null && j.Model.Find("Gear") != null) + ", planes " + planes.Count + ", mesas " + mesas.Count);
             if (j != null && j.Model != null) Note("jet size " + Catalog.LocalBounds(j.Root, j.Model).size);
-            foreach (var p in planes) Note("  " + p.Kind + " side " + p.Side + " at " + (p.Pos - deployMap.O) + " model " + (p.Model != null) + (p.Model != null ? " size " + Catalog.LocalBounds(p.Root, p.Model).size : ""));
+            foreach (var p in planes) Note("  " + p.Kind + " side " + p.Side + " at " + (p.Pos - JetO) + " model " + (p.Model != null) + (p.Model != null ? " size " + Catalog.LocalBounds(p.Root, p.Model).size : ""));
             yield return snap("jets-03-on-the-strip", 1.5f);
             Look(j.Pos + new Vector3(-26, 6, -30), j.Pos);
             yield return snap("jets-04-strip-side", 1f);
@@ -44,7 +44,7 @@ namespace PocketPet
             yield return new WaitForSeconds(2.5f);
             yield return snap("jets-05-takeoff-roll", 0.3f);
             yield return new WaitForSeconds(3.5f);
-            Note("airborne: alt " + (j.Pos.y - deployMap.O.y) + ", speed " + j.Speed + ", gear up " + (j.Model == null || j.Model.Find("Gear") == null || !j.Model.Find("Gear").gameObject.activeSelf));
+            Note("airborne: alt " + (j.Pos.y - JetO.y) + ", speed " + j.Speed + ", gear up " + (j.Model == null || j.Model.Find("Gear") == null || !j.Model.Find("Gear").gameObject.activeSelf));
             yield return snap("jets-06-climb-out", 0.5f);
 
             // The planes up close.

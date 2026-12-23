@@ -50,7 +50,7 @@ namespace PocketPet
             {
                 var m = Object.Instantiate(prefab, root, false);
                 m.name = "Model";
-                BlenderCar.Dress(m, kind == "tank" || kind == "ram" ? Shapes.Hex("#B49A6C") : (Color?)null);
+                BlenderCar.Dress(m, kind == "tank" || kind == "ram" ? Shapes.Hex(map.Theme == 1 ? "#C9CCC6" : map.Theme == 2 ? "#56663F" : "#B49A6C") : (Color?)null);
                 // Built in meters; if the import came in at another scale, fit the hull to its real length.
                 var body = m.transform.Find("Body");
                 if (body != null)
