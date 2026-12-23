@@ -1,0 +1,32 @@
+ok    the GPS goes through the tunnel (29 corners in it)
+ok    no getting out in the tunnel
+  bump 9.7 at (542.32, 0.00, 1050.29)
+FAILED in: 35 s, bumps 1, height gap 0.16, widest 3.9, camera past a wall by 0.0
+ok    came up into the yard
+ok    got out in the yard
+ok    you can walk in the yard
+ok    not into the ramp
+ok    not out onto the taxiway
+  bump 14.3 at (772.60, 0.00, 1293.22)
+FAILED out: 32 s, bumps 1, height gap 0.16, widest 2.8, camera past a wall by 0.0
+ok    came out on Cargo Road
+  bump 7.0 at (542.15, 0.00, 1047.98)
+  bump 5.2 at (541.84, 0.00, 1042.52)
+ok    in, along the right wall: 34 s, bumps 2, height gap 0.16, widest 4.2, camera past a wall by 0.0
+  bump 4.4 at (773.52, -2.95, 1241.49)
+  bump 16.2 at (774.21, -5.18, 1221.50)
+  bump 4.3 at (635.13, -6.70, 1051.54)
+  bump 4.9 at (542.02, 0.00, 1044.05)
+  bump 6.2 at (541.93, 0.00, 1042.50)
+ok    in, along the left wall: 47 s, bumps 5, height gap 0.16, widest 5.2, camera past a wall by 0.0
+ok    six trucks
+  truck 0 drove 1172 m, lowest 0.0, now at (911.48, 0.00, 1292.25)
+  truck 1 drove 1065 m, lowest -6.7, now at (564.00, 0.00, 1018.57)
+  truck 2 drove 1126 m, lowest -6.7, now at (947.01, 0.00, 1287.75)
+  truck 3 drove 912 m, lowest -6.7, now at (1013.49, 0.00, 1287.75)
+  truck 4 drove 1227 m, lowest -6.7, now at (1436.22, 0.00, 1292.25)
+  truck 5 drove 1172 m, lowest 0.0, now at (928.53, 0.00, 1292.25)
+  biggest jump 79.4 m, closest two trucks 4.1 m
+ok    a truck came to the docks
+ok    a truck in the tunnel
+done
