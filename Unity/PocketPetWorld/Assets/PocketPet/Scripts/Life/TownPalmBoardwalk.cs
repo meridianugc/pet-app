@@ -56,6 +56,41 @@ namespace PocketPet
             for (float x = 0.4f; x < foot.width; x += 0.55f) { var p = f.P(x, high + 0.05f, 0.1f); k.Cyl(Pt("#FFF3DC", 0.6f), p, 0.05f, 0.1f, 6); lit.Cyl(Shapes.Glow(Shapes.Hex(x % 1.1f < 0.55f ? "#FFE2A0" : trim == "#FFFFFF" ? "#FF9EC4" : "#9EF0E4")), p - Vector3.up * 0.01f, 0.062f, 0.12f, 6); }
             var up = f.P(mid, face - 0.15f, -1.0f); var iron = Pt("#4A5056", 0.5f); foreach (int g in new[] { -1, 1 }) { k.Tube(iron, up + V(g * 1.1f, high - face, 0), up + V(g * 1.1f, 0.1f, 0), 0.07f, 6); k.Tube(iron, up + V(g * 1.1f, high - face, 2.2f), up + V(g * 1.1f, 0.05f, 0), 0.05f, 6); } k.Box(iron, up, V(2.6f, 0.12f, 1.0f));
             Topper(k, lit, up, i);
+            if (i == 0) Mural(k, new Side(foot, 2), high, 0); if (i == WalkShops.Length - 1) Mural(k, new Side(foot, 3), high, 1);
+            // The back: a painted band and wave, high windows, a fan and a duct up to the roof.
+            var bk = new Side(foot, 1); float bw = bk.Wide; bk.Box(k, t, 0, bw, 0, 0.55f, 0.03f); bk.Box(k, t, 0, bw, high - 0.28f, high, 0.1f);
+            for (int j = 0; j < 26; j++) { float xa = bw * j / 26, xb = bw * (j + 1) / 26, ya = 0.95f + 0.16f * Mathf.Sin(xa * 2.4f), yb = 0.95f + 0.16f * Mathf.Sin(xb * 2.4f); var o = Vector2.zero; k.Quad(t, bk.P(xa, 0.55f, 0.025f), bk.P(xa, ya, 0.025f), bk.P(xb, yb, 0.025f), bk.P(xb, 0.55f, 0.025f), o, o, o, o); }
+            for (int j = 0; j < 3; j++) { float x = 1.0f + j * 1.75f; bk.Box(k, Pt("#FBF8F0", 0.35f), x - 0.08f, x + 1.28f, 2.72f, 3.52f, 0.06f); bk.Box(k, Pt("#33454F", 0.85f), x, x + 1.2f, 2.8f, 3.44f, 0.075f); bk.Box(k, Pt("#FBF8F0", 0.35f), x + 0.57f, x + 0.63f, 2.8f, 3.44f, 0.09f); bk.Box(k, t, x - 0.14f, x + 1.34f, 2.62f, 2.72f, 0.16f); }
+            bk.Box(k, iron, bw - 1.9f, bw - 1.1f, 2.6f, 3.4f, 0.14f); for (int j = 0; j < 6; j++) bk.Box(k, Pt("#23282D", 0.4f), bw - 1.84f, bw - 1.16f, 2.68f + j * 0.12f, 2.72f + j * 0.12f, 0.17f); bk.Box(k, Pt("#A9B0B5", 0.6f), bw - 0.85f, bw - 0.4f, 1.9f, high + 0.5f, 0.45f, 0);
+        }
+
+        /// A painted wall: a low sun with rays over rolling waves, palms, gulls, and a whale (0) or a surfer's board and a hibiscus (1).
+        void Mural(Kit k, Side e, float high, int kind)
+        {
+            float w = e.Wide, y0 = 0.5f, top = high - 0.35f, sx = w * (kind == 0 ? 0.62f : 0.36f), sy = Mathf.Lerp(y0, top, 0.45f); var o = Vector2.zero; const int N = 28; e.Box(k, Pt("#FBF8F0", 0.3f), 0, w, y0 - 0.1f, y0, 0.08f); e.Box(k, Pt("#FBF8F0", 0.3f), 0, w, top, top + 0.1f, 0.08f);
+            void Q(Material m, Vector2 a, Vector2 b, Vector2 c, Vector2 d, float by) => k.Quad(m, e.P(a.x, a.y, by), e.P(b.x, b.y, by), e.P(c.x, c.y, by), e.P(d.x, d.y, by), o, o, o, o);
+            void Blob(Material m, float x, float y, float rx, float ry, float by, int n = 20) { for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2 / n, b = (i + 1) * Mathf.PI * 2 / n; k.Tri(m, e.P(x, y, by), e.P(x + Mathf.Cos(b) * rx, y + Mathf.Sin(b) * ry, by), e.P(x + Mathf.Cos(a) * rx, y + Mathf.Sin(a) * ry, by), o, o, o); } }
+            var sky = kind == 0 ? new[] { "#FFD58A", "#FFB37C", "#FF8F86", "#E8739B", "#9A62A8" } : new[] { "#FFF0B8", "#FFD7A0", "#A8E0D8", "#6CC6D4", "#3F9FC4" };
+            for (int i = 0; i < 5; i++) { float a = Mathf.Lerp(sy - 0.4f, top, i / 5f), b = Mathf.Lerp(sy - 0.4f, top, (i + 1) / 5f); e.Wall(k, Pt(sky[i], 0.2f), 0, w, a, b, 0.02f); }
+            // Rays, clipped to the wall by keeping them short, then the sun itself.
+            var ray = Pt(kind == 0 ? "#FFE9B0" : "#FFF8DC", 0.2f); float far = Mathf.Min(top - sy - 0.05f, Mathf.Min(sx, w - sx) - 0.1f);
+            for (int i = 0; i < 9; i++) { float a = Mathf.PI * (i + 0.5f) / 9, h = 0.075f; k.Tri(ray, e.P(sx, sy, 0.035f), e.P(sx + Mathf.Cos(a - h) * far, sy + Mathf.Sin(a - h) * far, 0.035f), e.P(sx + Mathf.Cos(a + h) * far, sy + Mathf.Sin(a + h) * far, 0.035f), o, o, o); k.Tri(ray, e.P(sx, sy, 0.035f), e.P(sx + Mathf.Cos(a + h) * far, sy + Mathf.Sin(a + h) * far, 0.035f), e.P(sx + Mathf.Cos(a - h) * far, sy + Mathf.Sin(a - h) * far, 0.035f), o, o, o); }
+            Blob(Pt("#FFF3C4", 0.2f), sx, sy, 1.0f, 1.0f, 0.05f, 28); Blob(Pt(kind == 0 ? "#FF7A5C" : "#FFC24A", 0.2f), sx, sy, 0.84f, 0.84f, 0.065f, 28);
+            var sea = new[] { "#5FC3CF", "#2F9FB8", "#1F7796", "#174F74" };
+            for (int l = 0; l < 4; l++)
+            {
+                float Y(float x) => Mathf.Lerp(sy - 0.15f, y0 + 0.35f, l / 3.4f) + 0.13f * Mathf.Sin(x * (1.7f + l * 0.35f) + l * 2.1f + kind); var foam = Pt("#F4FBF9", 0.25f);
+                for (int i = 0; i < N; i++) { float a = w * i / N, b = w * (i + 1) / N; Q(Pt(sea[l], 0.3f), new Vector2(a, y0), new Vector2(a, Y(a)), new Vector2(b, Y(b)), new Vector2(b, y0), 0.08f + l * 0.015f); Q(foam, new Vector2(a, Y(a) - 0.05f), new Vector2(a, Y(a) + 0.02f), new Vector2(b, Y(b) + 0.02f), new Vector2(b, Y(b) - 0.05f), 0.086f + l * 0.015f); }
+            }
+            // Palms leaning in from the edge.
+            var dark = Pt("#1F4A4F", 0.25f); foreach (var (px, tall, lean) in new[] { (kind == 0 ? 0.9f : w - 0.9f, 2.9f, kind == 0 ? 0.7f : -0.7f), (kind == 0 ? 1.9f : w - 1.9f, 2.1f, kind == 0 ? 0.5f : -0.5f) })
+            {
+                Vector2 T(float t) => new Vector2(px + lean * t * t, y0 + tall * t); for (int i = 0; i < 6; i++) k.Tube(dark, e.P(T(i / 6f).x, T(i / 6f).y, 0.15f), e.P(T((i + 1) / 6f).x, T((i + 1) / 6f).y, 0.15f), 0.07f - i * 0.006f, 5, false);
+                var c = T(1); for (int f = 0; f < 8; f++) { float a = f * Mathf.PI * 2 / 8 + 0.2f; Vector2 F(float t) => c + new Vector2(Mathf.Cos(a) * 0.85f * t, Mathf.Sin(a) * 0.5f * t - 0.55f * t * t + 0.12f * t); for (int i = 0; i < 4; i++) { float ta = i / 4f, tb = (i + 1) / 4f, wa = 0.09f * Mathf.Sin(Mathf.Clamp01(ta * 0.85f + 0.15f) * Mathf.PI), wb = 0.09f * Mathf.Sin(Mathf.Clamp01(tb * 0.85f + 0.15f) * Mathf.PI); k.Tube(dark, e.P(F(ta).x, F(ta).y, 0.16f), e.P(F(tb).x, F(tb).y, 0.16f), wa, 4, false, wb); } }
+            }
+            for (int i = 0; i < 4; i++) { float x = w * (0.4f + i * 0.13f), y = top - 0.5f - i % 2 * 0.35f; foreach (int g in new[] { -1, 1 }) k.Tube(Pt("#FBF8F0", 0.2f), e.P(x, y, 0.06f), e.P(x + g * 0.24f, y + 0.12f, 0.06f), 0.025f, 4, false, 0.008f); }
+            if (kind == 0) { var skin = Pt("#2B4C6B", 0.3f); Blob(skin, w * 0.45f, y0 + 0.75f, 1.35f, 0.42f, 0.15f, 26); Blob(Pt("#D8E6EA", 0.3f), w * 0.45f - 0.15f, y0 + 0.6f, 1.0f, 0.2f, 0.165f, 22); Blob(Pt("#FFFFFF", 0.3f), w * 0.45f - 0.95f, y0 + 0.86f, 0.05f, 0.05f, 0.175f, 10); foreach (int g in new[] { -1, 1 }) k.Tube(skin, e.P(w * 0.45f + 1.25f, y0 + 0.85f, 0.15f), e.P(w * 0.45f + 1.8f + g * 0.12f, y0 + 1.25f + g * 0.16f, 0.15f), 0.12f, 6, true, 0.04f); }
+            else { foreach (var (x, y, r) in new[] { (w * 0.62f, y0 + 1.0f, 0.55f), (w * 0.74f, y0 + 0.5f, 0.38f), (w * 0.16f, y0 + 0.6f, 0.45f) }) { for (int i = 0; i < 5; i++) { float a = i * Mathf.PI * 2 / 5 + 0.3f; Blob(Pt(i % 2 == 0 ? "#F0567E" : "#F4789A", 0.25f), x + Mathf.Cos(a) * r * 0.55f, y + Mathf.Sin(a) * r * 0.55f, r * 0.5f, r * 0.5f, 0.15f + i * 0.006f, 16); } Blob(Pt("#B8284E", 0.25f), x, y, r * 0.24f, r * 0.24f, 0.19f, 12); k.Tube(Pt("#FFD24A", 0.3f), e.P(x, y, 0.19f), e.P(x + r * 0.45f, y + r * 0.45f, 0.21f), 0.03f, 5); } }
         }
 
         /// The ground floor of a one- or two-storey shop: no tall drainpipes round the back, just meters and bins.
@@ -189,7 +224,7 @@ namespace PocketPet
         /// Castaway Mini Golf: greens round a volcano, a windmill, a ship and a lighthouse.
         void MiniGolf(Kit k, Kit lit, CityFronts fronts, Rect r)
         {
-            var c = V(r.center.x, 0, r.center.y); var s = PenAt(k, c); float hw = r.width / 2, hd = r.height / 2; k.Ground(Sf("sand", "#E3CD9C"), r, 0.032f); Map.Add((r, Shapes.Hex("#6FBF73"), 3)); var green = Sf("carpet", "#3FA05A"); var brick = Sf("brick", "#B5654A", 2); var white = Pt("#FBF8F0", 0.3f);
+            var c = V(r.center.x, 0, r.center.y); var s = PenAt(k, c); float hw = r.width / 2, hd = r.height / 2; k.Ground(Sf("grass", "#86A852"), r, 0.032f); Map.Add((r, Shapes.Hex("#6FBF73"), 3)); var green = Sf("carpet", "#3FA05A"); var brick = Sf("brick", "#B5654A", 2); var white = Pt("#FBF8F0", 0.3f);
             int n = Mathf.Max(3, Mathf.FloorToInt((r.width - 6) / 9.2f)); float pitch = (r.width - 4) / n;
             for (int i = 0; i < n * 2; i++)
             {
@@ -202,6 +237,38 @@ namespace PocketPet
             var path = Sf("slabs", "#CFC2A6"); foreach (int e in new[] { -1, 1 }) Bit(s, path, -hw + 1, hw - 1, 0.03f, 0.045f, e * (hd - 5.7f) - 0.8f, e * (hd - 5.7f) + 0.8f); k.Cyl(Sf("ashlar", "#A99A82"), s.P(0, 0.03f, 0), 5.2f, 0.12f, 30); k.Disc(PoolWater, s.P(0, 0.16f, 0), 4.9f, 30);
             foreach (int e in new[] { -1, 1 }) { float lag = e * hw * 0.31f; k.Cyl(Sf("grass", "#6FA24A"), s.P(lag, 0.03f, 0), 2.4f, 0.1f, 22); Palm(s.P(lag, 0, 0.4f), 7.5f); Palm(s.P(lag + e * 1.2f, 0, -1.0f), 6.2f); Palm(s.P(e * (hw - 3.2f), 0, 1.6f), 7); }
             var boulder = Sf("ashlar", "#8E7F6E", 0.6f); for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8 + 0.2f; k.Dome(boulder, s.P(Mathf.Cos(a) * 5.05f, 0.05f, Mathf.Sin(a) * 5.05f), 0.38f + i * 7 % 4 * 0.09f, 0.32f + i * 5 % 3 * 0.12f, 6, 2); }
+            // A stream winds from a waterfall at one end, past everything, to a stranded pirate ship.
+            {
+                float Bend(float x) => 3.1f * Mathf.Sin(x * 0.17f); float Wide(float x) => 1.7f + 0.5f * Mathf.Sin(x * 0.41f); float a0 = -hw * 0.84f, a1 = hw * 0.84f; const int M = 48; var shore = Sf("sand", "#E3CD9C"); var o = Vector2.zero;
+                for (int i = 0; i < M; i++)
+                {
+                    float xa = Mathf.Lerp(a0, a1, i / (float)M), xb = Mathf.Lerp(a0, a1, (i + 1) / (float)M), za = Bend(xa), zb = Bend(xb), wa = Wide(xa), wb = Wide(xb); Vector2 U(float x, float z) => new Vector2(x, z) / 2;
+                    k.Quad(shore, s.P(xa, 0.04f, za - wa - 1.1f), s.P(xa, 0.04f, za + wa + 1.1f), s.P(xb, 0.04f, zb + wb + 1.1f), s.P(xb, 0.04f, zb - wb - 1.1f), U(xa, za - wa - 1.1f), U(xa, za + wa + 1.1f), U(xb, zb + wb + 1.1f), U(xb, zb - wb - 1.1f));
+                    k.Quad(PoolWater, s.P(xa, 0.055f, za - wa), s.P(xa, 0.055f, za + wa), s.P(xb, 0.055f, zb + wb), s.P(xb, 0.055f, zb - wb), U(xa, za - wa), U(xa, za + wa), U(xb, zb + wb), U(xb, zb - wb));
+                    if (Mathf.Abs(xa) > 6) foreach (int e in new[] { -1, 1 }) if ((i * 5 + e) % 3 != 0) Boulder(k, s.P(xa, 0.02f, za + e * (wa + 0.15f)), 0.3f + i % 4 * 0.08f, 0.26f + i % 3 * 0.1f, i * 3 + e, "#A99A82");
+                }
+                for (int i = 0; i < 9; i++) Boulder(k, s.P(a0 - 1.2f + i % 3 * 1.0f - i / 3 * 0.5f, i / 3 * 1.0f - 0.1f, Bend(a0) - 2.2f + i % 3 * 2.1f), 1.7f - i / 3 * 0.35f, 1.5f, i + 40, i % 2 == 0 ? "#8E7F6E" : "#A08E76");
+                for (int i = 0; i < 4; i++) { float x = a0 + 0.5f + i * 0.32f, y = 2.9f - i * i * 0.31f, y1 = i == 3 ? 0.06f : 2.9f - (i + 1) * (i + 1) * 0.31f; float z = Bend(a0); k.Quad(Pt("#DDF1F5", 0.8f), s.P(x + 0.32f, y1, z - 0.8f), s.P(x, y, z - 0.7f), s.P(x, y, z + 0.7f), s.P(x + 0.32f, y1, z + 0.8f), o, o, o, o); }
+                // Little arched bridges over the stream.
+                foreach (float x in new[] { -hw * 0.46f, hw * 0.46f }) { float z = Bend(x), w = Wide(x) + 0.9f; var wood2 = Sf("timber", "#A5713F"); for (int i = 0; i < 12; i++) { float t = (i + 0.5f) / 12, y = 0.1f + 0.55f * Mathf.Sin(t * Mathf.PI); k.Box(wood2, s.P(x, y, z - w + 2 * w * t), V(1.5f, 0.07f, 2 * w / 12 - 0.03f), Quaternion.Euler(-Mathf.Cos(t * Mathf.PI) * 24, 0, 0), Vector2.one * 0.5f, true, true); } foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 6; i++) { float t = i / 6f, u = (i + 1) / 6f; Vector3 H(float q) => V(x + e * 0.72f, 0.95f + 0.55f * Mathf.Sin(q * Mathf.PI), z - w + 2 * w * q); s.Tube(wood2, H(t), H(u), 0.04f, 6); s.Tube(wood2, H(t), H(t) - Vector3.up * 0.88f, 0.035f, 6); } }
+                // The ship, heeled over in the sand, with patched sails.
+                float px = hw * 0.8f; k.Cyl(shore, s.P(px, 0.03f, Bend(a1)), 5.6f, 0.05f, 26); var ship = PenAt(k, s.P(px, 0.55f, Bend(a1)), 90); Boat(ship, 3, 10.5f, "#6B4A30", 3); var spar = Sf("timber", "#7A5434"); var cloth = Sf("weave", "#EFE6D0"); Bit(ship, Sf("timber", "#7A4E2C"), -1.4f, 1.4f, 0.7f, 1.6f, -5.1f, -3.2f); Bit(ship, Pt("#D9B24A", 0.6f), -1.45f, 1.45f, 1.55f, 1.68f, -5.15f, -3.15f);
+                foreach (var (mz, tall) in new[] { (-1.6f, 6.2f), (1.7f, 5.2f) })
+                {
+                    ship.Tube(spar, V(0, 0.4f, mz), V(0, tall, mz), 0.12f, 8); foreach (float y in new[] { tall * 0.42f, tall * 0.88f }) ship.Tube(spar, V(-1.9f, y, mz), V(1.9f, y, mz), 0.06f, 7);
+                    for (int i = 0; i < 6; i++) { float ya = Mathf.Lerp(tall * 0.42f, tall * 0.88f, i / 6f), yb = Mathf.Lerp(tall * 0.42f, tall * 0.88f, (i + 1) / 6f), ba = 0.5f * Mathf.Sin(i / 6f * Mathf.PI), bb = 0.5f * Mathf.Sin((i + 1) / 6f * Mathf.PI); Vector3 A = ship.P(-1.75f, ya, mz + ba), B = ship.P(-1.75f, yb, mz + bb), C = ship.P(1.75f, yb, mz + bb), D = ship.P(1.75f, ya, mz + ba); var u0 = new Vector2(0, ya); var u1 = new Vector2(0, yb); var u2 = new Vector2(3.5f, yb); var u3 = new Vector2(3.5f, ya); k.Quad(cloth, A, B, C, D, u0, u1, u2, u3); k.Quad(cloth, D, C, B, A, u3, u2, u1, u0); }
+                    FlagOn(k, ship.P(0, tall, mz), Vector3.right, "#23272C");
+                }
+                Solids.Add(new Rect(c.x + px - 5.2f, c.z + Bend(a1) - 1.8f, 10.4f, 3.6f)); Solids.Add(new Rect(c.x + a0 - 2.8f, c.z + Bend(a0) - 3, 3.6f, 6));
+                fronts.Details.Add(d => { var q = PenAt(d, c); for (int i = 0; i < 34; i++) { float x = -hw + 3 + i * (hw * 2 - 6) / 34, z = Bend(x) + (i % 2 == 0 ? 1 : -1) * (Wide(x) + 1.6f + i % 3 * 0.5f); if (Mathf.Abs(x) < 6.5f || Mathf.Abs(z) > hd - 7) continue; if (i % 4 == 3) Agave(q, x, z, 0.7f, i); else Shrub(q, x, z, 0.4f + i % 3 * 0.12f, i % 2 == 0 ? "4F8A3C" : "6A9A4A", BoardPaints[i % 8], i); } });
+                // Palms, boulders and flower beds on the lawns between the stream and the paths.
+                for (int i = 0; i < 10; i++)
+                {
+                    float x = -hw + 6 + (i + 0.5f) * (hw * 2 - 12) / 10; int e = i % 2 == 0 ? 1 : -1; float z = e * (hd - 9.2f + i % 3 * 0.8f); if (Mathf.Abs(z - Bend(x)) < Wide(x) + 2.6f) z = -z; if (Mathf.Abs(z - Bend(x)) < Wide(x) + 2.6f) continue;
+                    k.Cyl(Sf("dirt", "#7A5A42"), s.P(x, 0.03f, z), 2.0f, 0.07f, 20); Rim(k, Sf("cobble", "#C9BDA4"), s.P(x, 0, z), 1.95f, 2.15f, 0.03f, 0.2f, 22); if (i % 3 != 2) Palm(s.P(x, 0, z), 6.4f + i % 3); else Boulder(k, s.P(x, 0.02f, z), 0.8f, 0.9f, i + 70, "#A99A82"); float bx = x, bz = z; int n0 = i;
+                    fronts.Details.Add(d => { var q = PenAt(d, c); for (int j = 0; j < 9; j++) { float a = j * Mathf.PI * 2 / 9; Shrub(q, bx + Mathf.Cos(a) * 1.35f, bz + Mathf.Sin(a) * 1.35f, 0.26f + j % 3 * 0.05f, j % 2 == 0 ? "4F8A3C" : "6A9A4A", BoardPaints[(n0 + j % 2 * 3) % 8], j + n0); } });
+                }
+            }
             void Block(float x, float z, float half) => Solids.Add(new Rect(c.x + x - half, c.z + z - half, half * 2, half * 2));
             // The volcano in the middle, glowing at the top.
             var rock = Sf("ashlar", "#7B6A5C", 0.5f); float vx = 0; k.Cyl(rock, s.P(vx, 0, 0), 3.0f, 2.2f, 11, false, 0.5f, 1.9f); k.Cyl(rock, s.P(vx, 2.2f, 0), 1.9f, 2.6f, 11, false, 0.5f, 0.85f); k.Disc(Pt("#E8642E", 0.4f), s.P(vx, 4.72f, 0), 0.82f, 11); lit.Disc(Shapes.Glow(Shapes.Hex("#FF7A2A")), s.P(vx, 4.75f, 0), 0.82f, 11); Block(vx, 0, 4.4f);
