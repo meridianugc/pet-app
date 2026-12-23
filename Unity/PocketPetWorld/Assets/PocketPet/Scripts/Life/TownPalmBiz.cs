@@ -131,20 +131,9 @@ namespace PocketPet
                 Shapes.Box(g, a + V(0, 2.75f, 0.2f), V(4.6f, 0.2f, 3.8f), Shapes.Mat(Shapes.Hex("#F2B705"), 0.4f), "Awning");
                 Sign(a + V(0, 3.3f, 0.9f), 0, "RIDE AND ROLL", "#F2B705", 3.8f, 0.6f, g);
                 string[] paint = { "#4F9BD9", "#E86A9A", "#3DDC97", "#F2803A", "#9B6BD9" };
-                for (int i = 0; i < 6; i++)
-                {
-                    var b = new GameObject("Bike").transform; b.SetParent(g, false);
-                    b.position = a + V(3.4f + i * 0.75f, 0, -0.5f);
-                    var m = Shapes.Mat(Shapes.Hex(paint[i % paint.Length]), 0.5f);
-                    foreach (var dz in new[] { -0.55f, 0.55f })
-                    {
-                        var w = Shapes.Cylinder(b, V(0, 0.35f, dz), V(0.7f, 0.03f, 0.7f), Shapes.Mat(Shapes.Hex("#1C1D22"), 0.3f), "Wheel");
-                        w.transform.localPosition = V(0, 0.35f, dz); w.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                    }
-                    var fr = Shapes.Box(b, V(0, 0.62f, 0), V(0.06f, 0.08f, 1.1f), m, "Frame"); fr.transform.localPosition = V(0, 0.62f, 0);
-                    var bar = Shapes.Box(b, V(0, 1.0f, 0.5f), V(0.55f, 0.05f, 0.05f), Pole, "Bars"); bar.transform.localPosition = V(0, 1.0f, 0.5f);
-                    var seat = Shapes.Box(b, V(0, 0.92f, -0.3f), V(0.18f, 0.06f, 0.26f), Shapes.Mat(Shapes.Hex("#3A2A20"), 0.3f), "Seat"); seat.transform.localPosition = V(0, 0.92f, -0.3f);
-                }
+                var rack = new Kit { Chart = true };
+                for (int i = 0; i < 6; i++) ParkedCruiser(rack, a + V(3.4f + i * 0.75f, 0, -0.5f), 0, paint[i % paint.Length]);
+                rack.Build(g, "Rental cruisers");
                 Solids.Add(new Rect(a.x - 2.1f, a.z - 1.9f, 8.6f, 2.8f));
                 SetSite("rideroll", a + V(0, 0, 0.9f), 180);
             }

@@ -46,7 +46,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3600, 1380 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge
+        public Rect GasZone, Lot, World = new Rect(-1700, -936, 3600, 1436 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge; down past the end of Sunset Pier
         /// Where the camera may roam outdoors.
         public Rect CamBounds => Abroad.Here != null ? Abroad.Here.Area : new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);

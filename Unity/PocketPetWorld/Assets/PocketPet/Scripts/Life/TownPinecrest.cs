@@ -464,7 +464,7 @@ namespace PocketPet
                 var b = Shapes.Ball(g, chains + V(0.3f, 3.6f, s * 2.6f), 0.36f, Shapes.Glow(Shapes.Hex("#FFB020")), "Beacon");
                 ChainLights.Add(b.GetComponent<Renderer>());
             }
-            Post(OnRoad(new Vector2(-600, 400 - 8.5f), 0), 90, "STEEP GRADE  ·  6%  ·  NEXT 4 MILES", "#D9A21B", 5, 1.2f);
+            Post(OnRoad(new Vector2(-600, 400 - 8.5f), 0), 90, "STEEP GRADE  ·  8%  ·  NEXT 4 MILES", "#D9A21B", 5, 1.2f);
             Post(OnRoad(new Vector2(-640 + 8.5f, 262), 0), 0, "SHARP CURVE  ·  15 MPH", "#D9A21B", 4, 1.1f);
             Post(OnRoad(new Vector2(-780 - 8.5f, 395), 0), 180, "SHARP CURVE  ·  15 MPH", "#D9A21B", 4, 1.1f);
             Post(OnRoad(new Vector2(-920 + 8.5f, 85), 0), 0, "RUNAWAY TRUCK RAMP  ·  RIGHT", "#D9A21B", 5, 1.2f);

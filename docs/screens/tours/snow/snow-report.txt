@@ -1,0 +1,13 @@
+left arrow for 1 s: -5.0 m, right arrow for 2 s: 10.0 m
+Cub Run (arrows): 28.8 s, 397 m, speed 13.9-15.3, gates 10/10, tricks 0, crashes 0, powder 0.0 s
+  ended at (-1483.00, 0.00, 348.00), busy False
+Cub Run (hands off): 29.0 s, 397 m, speed 13.9-14.2, gates 0/10, tricks 0, crashes 0, powder 0.0 s
+  ended at (-1483.00, 0.00, 348.00), busy False
+Timberline (arrows): 31.1 s, 340 m, speed 0.0-15.3, gates 3/4, tricks 1, crashes 3, powder 0.0 s
+  ended at (-1483.00, 0.00, 262.00), busy False
+Timberline (hands off): 26.7 s, 340 m, speed 0.0-14.3, gates 0/4, tricks 2, crashes 1, powder 0.0 s
+  ended at (-1483.00, 0.00, 262.00), busy False
+Widowmaker (arrows): 20.2 s, 248 m, speed 9.9-15.3, gates 7/7, tricks 0, crashes 0, powder 0.0 s
+  ended at (-1483.00, 0.00, 322.00), busy False
+Widowmaker (hands off): 20.3 s, 248 m, speed 9.9-14.4, gates 0/7, tricks 0, crashes 0, powder 0.0 s
+  ended at (-1483.00, 0.00, 322.00), busy False

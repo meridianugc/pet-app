@@ -63,6 +63,7 @@ namespace PocketPet
 
         public void Enqueue(Thing t, Act a, bool front = false)
         {
+            HopOff();
             var job = new Job { Thing = t, Act = a };
             if (front && Queue.Count > 0) Queue.Insert(1, job);
             else if (front) Queue.Insert(0, job);
@@ -87,12 +88,13 @@ namespace PocketPet
         static Act Stopped(Act a) => new Act { Name = a.Name, Pose = a.Pose, Minutes = 0 };
 
         /// Drops everything at once (used by the screenshot tour).
-        public void ResetAll() { Queue.Clear(); path.Clear(); StandUp(); }
+        public void ResetAll() { HopOff(); Queue.Clear(); path.Clear(); StandUp(); }
 
         public void CancelAll() { while (Queue.Count > 1) Queue.RemoveAt(1); if (Queue.Count == 1) Cancel(0); }
 
         public void WalkTo(Vector3 target)
         {
+            HopOff();
             CancelAll();
             if (Sitting || Lying) { StandUp(); }
             PathTo(target);
@@ -191,7 +193,7 @@ namespace PocketPet
             return true;
         }
 
-        public void Place(Vector3 at, float yaw) { path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
+        public void Place(Vector3 at, float yaw) { HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
         public bool Moving => path.Count > 0 || driveInput.sqrMagnitude > 0.01f;
 
@@ -448,6 +450,7 @@ namespace PocketPet
         void MoveAlong()
         {
             float dt = Time.deltaTime;
+            if (Bike != null) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; if (!Bike.Held) Bike.Ride(Driving ? driveInput : Vector3.zero, Run, dt); return; }
             Vector3 step = Vector3.zero;
             bool stick = Driving && driveInput.sqrMagnitude > 0.0004f;
             if (stick || (Driving && path.Count == 0 && velocity.sqrMagnitude > 0.0004f))
@@ -527,6 +530,9 @@ namespace PocketPet
         }
 
         public bool Run;
+        /// The bike you're riding. Doing anything else gets you off it first.
+        public BeachBike Bike;
+        void HopOff() { if (Bike != null) Bike.Dismount(); }
         /// Set by Palm Shores: wading and swimming at Main Beach.
         public SwimFeet Swim;
         /// While a gun is out and locked on, you face the target and strafe instead of turning to walk.
