@@ -1,0 +1,2 @@
+up and over, lane 1.8, 31 mph: finished in 118 s, left the ground 0 times, sharpest change 0.07 m/s in a frame at (-778, 406), up to 4.4 m off the lane
+up and over, lane 1.8, 45 mph: finished in 84 s, left the ground 0 times, sharpest change 0.09 m/s in a frame at (-778, 407), up to 7.1 m off the lane
