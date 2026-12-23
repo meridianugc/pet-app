@@ -81,7 +81,7 @@ Shader "PocketPet/Grass"
                 float rough = Patches(root.xz * 0.09) * 0.65 + Patches(root.xz * 0.31) * 0.35;
                 float tall = lerp(0.055, 0.105, r.x) * lerp(0.75, 1.15, mine);
                 if (wild) tall = lerp(tall * 1.15, lerp(0.14, 0.42, r.x) * lerp(0.45, 1.25, rough), open);
-                float wide = _Kind < 0.5 ? lerp(0.007, 0.0125, r.z) : 0.026;
+                float wide = _Kind < 0.5 ? lerp(0.0042, 0.0075, r.z) : 0.026;
                 half3 col = g.rgb * lerp(0.82, 1.22, mine) * lerp(half3(1, 1, 1), half3(1.28, 1.08, 0.72), saturate(r.z * 1.6 - 0.9) * (wild ? 1 : 0.6));
                 if (_Kind > 1.5)
                 {
@@ -107,7 +107,7 @@ Shader "PocketPet/Grass"
                 o.positionCS = TransformWorldToHClip(ws);
                 o.color = half4(col, _Kind > 1.5 ? 1 : 0);
                 o.uv = float2(0.75 + (i.uv.x * 0.5 + 0.5) * 0.25, t * 0.25);
-                o.more = half3(ComputeFogFactor(o.positionCS.z), lerp(_Kind < 0.5 ? 0.42 : 0.6, 1.16, t), t);
+                o.more = half3(ComputeFogFactor(o.positionCS.z), lerp(0.74, 1.14, t), t);
                 return o;
             }
 
@@ -120,7 +120,8 @@ Shader "PocketPet/Grass"
                     clip(p.a - 0.4);
                     base = p.rgb * 0.9;
                 }
-                Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                // Shadows are looked up a little higher, or the lawn itself would darken every root.
+            Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS + float3(0, 0.07, 0)));
                 half shadow = lerp(sun.shadowAttenuation, 1, GetMainLightShadowFade(i.positionWS));
                 half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half through = pow(saturate(dot(view, -sun.direction) * 0.5 + 0.5), 4) * 0.7 * i.more.z;
