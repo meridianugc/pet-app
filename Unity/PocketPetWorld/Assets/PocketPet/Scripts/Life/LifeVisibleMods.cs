@@ -127,10 +127,11 @@ namespace PocketPet
             if (!mid && (turbo >= 2 || sc >= 2))
             {
                 // It follows the curve of the nose, standing just proud of the bumper.
-                var nose = sh.End(true, y0 + 0.1f, y0 + 0.36f);
+                float fy = Mathf.Max(y0, sh.Under(true) - 0.03f);
+                var nose = sh.End(true, fy + 0.1f, fy + 0.36f);
                 float half = nose.Reach(w * 0.31f), proud = Save.kit != null && Save.kit.Length > 0 && Save.kit[0] == 2 ? 0.045f : 0.02f;
-                Part(Bent(root, nose, half, y0 + 0.155f, y0 + 0.325f, proud, 0.05f, alu, "Intercooler"));
-                for (int i = 0; i < 7; i++) Part(Bent(root, nose, half * 0.97f, y0 + 0.167f + i * 0.022f, y0 + 0.173f + i * 0.022f, proud + 0.004f, 0.01f, black, "Fin"));
+                Part(Bent(root, nose, half, fy + 0.155f, fy + 0.325f, proud, 0.05f, alu, "Intercooler"));
+                for (int i = 0; i < 7; i++) Part(Bent(root, nose, half * 0.97f, fy + 0.167f + i * 0.022f, fy + 0.173f + i * 0.022f, proud + 0.004f, 0.01f, black, "Fin"));
             }
 
             // Intake: a carbon ram-air scoop (or, with an open bay, a red pod filter inside it).
@@ -148,13 +149,14 @@ namespace PocketPet
             if (exh > 0 && (Save.kit == null || Save.kit.Length < 6 || Save.kit[5] == 0))   // a body-kit exhaust already brings its own tips
             {
                 var tail = sh.End(false, y0 + 0.08f, y0 + 0.36f);
+                float ty = Mathf.Max(y0 + 0.2f, sh.Under(false) + 0.05f);
                 float r = 0.032f + exh * 0.008f;
                 float[] xs = exh == 3 ? new[] { -0.38f, -0.26f, 0.26f, 0.38f } : new[] { -0.32f, 0.32f };
                 foreach (var fx in xs)
                 {
-                    var tip = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.2f, tail.At(fx * w) - 0.01f), new Vector3(r * 2, 0.06f, r * 2), chrome, "Tip"));
+                    var tip = Part(Shapes.Cylinder(root, new Vector3(fx * w, ty, tail.At(fx * w) - 0.01f), new Vector3(r * 2, 0.06f, r * 2), chrome, "Tip"));
                     tip.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                    var hole = Part(Shapes.Cylinder(root, new Vector3(fx * w, y0 + 0.2f, tail.At(fx * w) - 0.071f), new Vector3(r * 1.6f, 0.004f, r * 1.6f), black, "Tip hole"));
+                    var hole = Part(Shapes.Cylinder(root, new Vector3(fx * w, ty, tail.At(fx * w) - 0.071f), new Vector3(r * 1.6f, 0.004f, r * 1.6f), black, "Tip hole"));
                     hole.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 }
             }
