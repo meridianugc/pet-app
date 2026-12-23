@@ -788,6 +788,7 @@ namespace PocketPet
             if (hustlePage == DesignPage) { DesignCards(body); return; }
             if (hustlePage == HarborPage) { HarborCards(body); return; }
             if (hustlePage == FunPage) { FunCards(body); return; }
+            if (hustlePage == AutoPage) { AutoCards(body); return; }
 
             // Lemon Drop.
             var standLines = Save.standLevel == 0

@@ -30,6 +30,7 @@ namespace PocketPet
                 case "bolt": BayBurger(s, inner, north, k); return true;
                 case "gym": BayGym(s, inner, north, k); return true;
                 case "brewery": BayBrewery(s, inner, north, k); return true;
+                case "autobody": BayAutoBody(s, inner, north, k); return true;
                 default: if (s.Style != "store") return false; BayStore(s, inner, north, k); return true;
             }
         }
