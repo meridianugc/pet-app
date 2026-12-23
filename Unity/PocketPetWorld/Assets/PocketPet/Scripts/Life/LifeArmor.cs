@@ -153,11 +153,12 @@ namespace PocketPet
             if (r.Dead) return;
             r.Hp -= dmg;
             Spark(at, true);
+            if (r == myHeli && dmg > 20 && Time.time - tankHurtAt > 5) { tankHurtAt = Time.time; Radio(heliPilot ? "Spc. Okafor" : "Capt. Hale", r.Hp < r.MaxHp * 0.35f ? "We're losing hydraulics! Get us home!" : "Taking fire! Taking fire!"); }
             if (r == myTank)
             {
                 tankHurtAt = Time.time;
                 var c = hurt.color; c.a = Mathf.Min(0.3f, c.a + dmg / 900f); hurt.color = c;
-                if (dmg > 100) Radio("Sgt. Vance", r.Hp < r.MaxHp * 0.35f ? "Armor's cracking! We can't take many more!" : "We're hit! Still in the fight!");
+                if (dmg > 100 && r == myTank) Radio("Sgt. Vance", r.Hp < r.MaxHp * 0.35f ? "Armor's cracking! We can't take many more!" : "We're hit! Still in the fight!");
             }
             if (r.Hp > 0) return;
             // Brewed up: fireball, black hull, burning wreck that stays.
@@ -168,7 +169,7 @@ namespace PocketPet
             Fire(r.Root, 1.6f);
             r.Speed = 0;
             if (r.Side == 1) { missionKills++; Radio(r == myTank ? "Sgt. Vance" : tankDriver ? "Sgt. Vance" : "Cpl. Diaz", r.Kind == "talontank" ? "Target destroyed! Their tank is burning!" : "Gun truck's down!"); }
-            if (r == myTank) { Save.hp = 0; Medevac(); }
+            if (r == myTank || r == myHeli) { Save.hp = 0; Medevac(); }
         }
 
         int missionKills;
@@ -340,7 +341,7 @@ namespace PocketPet
         {
             var d = Flat(b - a);
             float len = d.magnitude;
-            if (len < 8) return true;
+            if (len < 8 || a.y > deployMap.O.y + 5 || b.y > deployMap.O.y + 5) return true;   // up in the air: nothing in the way
             var dir = d / len;
             return Clear(a + dir * 4.2f, b - dir * 4.2f);
         }
@@ -423,7 +424,7 @@ namespace PocketPet
         {
             foreach (var r in armor)
             {
-                if (r == myTank || r.Dead || r.Root == null) continue;
+                if (r == myTank || r.Kind == "heli" || r.Dead || r.Root == null) continue;
                 // Pick the closest enemy in sight: vehicles first, then people.
                 object target = null; Vector3 aim = Vector3.zero; float best = r.Side == 1 ? 80 : 60;
                 foreach (var o in armor)
@@ -600,6 +601,7 @@ namespace PocketPet
             if (!Deployed || armor.Count == 0) return;
             float dt = Time.deltaTime;
             TankTick(dt);
+            HeliTick(dt);
             RigsTick(dt);
         }
     }
