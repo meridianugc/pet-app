@@ -32,6 +32,8 @@ namespace PocketPet
                 Blurb = "A second bed, a reading chair and a vanity. Cozy naps and quiet reading." },
             new RoomKind { Name = "Library", Icon = "mail", Color = "#7B5238", Paint = "#EFE2CF", Floor = Look.Wood("#6E4A30"),
                 Blurb = "Tall shelves and a study desk. Trains Business and Charisma, and you can write a novel." },
+            new RoomKind { Name = "Creator studio", Icon = "up", Color = "#E05A8A", Paint = "#ECEEF0", Floor = Look.Wood("#8C6A4E"),
+                Blurb = "A photo set and a streaming desk for Glimmer. Gear you buy at Spark Lab is set up here and makes your posts better." },
         };
 
         class Wing { public int Kind; public int Room; public Transform Root; public List<Thing> Things = new List<Thing>(); public List<Light> Lights = new List<Light>(); public List<Renderer> Glows = new List<Renderer>(); public List<Vector2Int> Blocked = new List<Vector2Int>(); }
@@ -87,6 +89,7 @@ namespace PocketPet
                 case 1: GameRoom(); break;
                 case 2: Studio(); break;
                 case 3: GuestRoom(); break;
+                case CreatorKind: CreatorRoom(); break;
                 default: Library(); break;
             }
             stuff = keep;
