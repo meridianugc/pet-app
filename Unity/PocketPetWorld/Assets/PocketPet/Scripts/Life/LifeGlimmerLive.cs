@@ -48,7 +48,7 @@ namespace PocketPet
             liveHype = Mathf.Clamp01(0.35f + liveQuality * 0.1f);
             liveViewers = 3;
             // Stay seated for the whole stream.
-            You.Enqueue(at, new Act { Name = "Live on Glimmer", Minutes = 900, Pose = Pose.Sit, Move = "Type", Hidden = true }, true);
+            You.Enqueue(at, new Act { Name = "Live on Glimmer", Minutes = 900, Pose = Pose.Sit, Move = "Type", Hidden = true, Hold = true }, true);
             modeKeep = Rig.Mode; boundsKeep = Rig.Bounds; focusKeep = Rig.Focus; followKeep = Rig.FollowTarget; yawKeep = Rig.Yaw; pitchKeep = Rig.Pitch; distKeep = Rig.Distance;
             fovKeep = Rig.Cam.fieldOfView; nearKeep = Rig.Cam.nearClipPlane;
             BuildLiveUi();

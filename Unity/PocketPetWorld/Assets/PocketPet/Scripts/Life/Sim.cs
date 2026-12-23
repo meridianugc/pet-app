@@ -304,7 +304,7 @@ namespace PocketPet
         /// second or three; the whole action's worth of needs, skill and pay lands in that time.
         public static float Boost(Act a)
         {
-            if (a == null || a.Minutes <= 0) return 1;
+            if (a == null || a.Minutes <= 0 || a.Hold) return 1;
             float secs = Mathf.Clamp(0.9f + a.Minutes / 45f, 1.2f, 3.5f);
             return Mathf.Max(1, a.Minutes / (secs * 0.6f));
         }
