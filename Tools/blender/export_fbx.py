@@ -44,7 +44,11 @@ interior = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(INTE
 # siren lenses and the F1 rear flap stay their own objects so the game can flash / move them
 sirens = [o for o in sc.objects if o.type == 'MESH' and o.name.split(".")[0] in ("SirenR", "SirenB", "DrsFlap")]
 for o in sirens: o.name = o.name.split(".")[0]
-rest = [o for o in sc.objects if o.type == 'MESH' and o not in kit and o not in wheels and o not in interior and o not in sirens]
+# a factory wing stays its own object, so the shop can take it off when a new one goes on
+wing = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(("WingBlade", "WingEnd", "WingPost")) and o not in kit]
+rest = [o for o in sc.objects if o.type == 'MESH' and o not in kit and o not in wheels and o not in interior and o not in sirens and o not in wing]
+if wing:
+    sel(wing); bpy.ops.object.join(); bpy.context.active_object.name = "StockWing"
 if interior:
     sel(interior); bpy.ops.object.join(); bpy.context.active_object.name = "Interior"
 sel(rest); bpy.ops.object.join(); body = bpy.context.active_object; body.name = "Body"

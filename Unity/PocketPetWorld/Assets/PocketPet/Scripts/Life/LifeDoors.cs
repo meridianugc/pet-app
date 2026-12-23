@@ -14,10 +14,10 @@ namespace PocketPet
             "Go inside", "Go to work", "Go bowling", "Go up to your floor",
             "Go outside", "Leave the club", "Leave the shop", "Leave work", "Leave",
             "Go out to the street", "Go out to Summit Street", "Take the stairs up", "Go back to the house",
-            "Drive", "Drive the Phantom", "Take the elevator", "Ride the bike",
+            "Drive", "Drive the Phantom", "Take the elevator", "Ride the bike", "Ride the dirt bike",
         };
 
-        static bool IsDoorAct(Act a) => a != null && !a.Hidden && PrimaryActs.Contains(a.Name) && !a.Name.StartsWith("Drive") && a.Name != "Ride the bike";
+        static bool IsDoorAct(Act a) => a != null && !a.Hidden && PrimaryActs.Contains(a.Name) && !a.Name.StartsWith("Drive") && !a.Name.StartsWith("Ride the ");
 
         readonly List<Thing> doors = new List<Thing>();
         readonly Dictionary<Thing, bool> doorArmed = new Dictionary<Thing, bool>();

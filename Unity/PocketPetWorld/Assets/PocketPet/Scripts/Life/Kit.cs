@@ -68,9 +68,7 @@ namespace PocketPet
         {
             if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
             var p = Of(m);
-            var n = Vector3.Cross(b - a, d - a);
-            if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - b, a - b);
-            n = n.normalized;
+            var n = Facing(Vector3.Cross(b - a, d - a), Vector3.Cross(c - b, a - b), Vector3.Cross(d - c, b - c));
             int i = p.V.Count;
             p.V.Add(a); p.V.Add(b); p.V.Add(c); p.V.Add(d);
             p.N.Add(n); p.N.Add(n); p.N.Add(n); p.N.Add(n);
@@ -79,11 +77,23 @@ namespace PocketPet
             p.T.Add(i); p.T.Add(i + 2); p.T.Add(i + 3);
         }
 
+        /// Which way a face points, from the crosses at its corners (one can be empty where two corners meet).
+        /// Not Vector3.normalized: that gives zero for faces under a few millimeters, such as the end of a
+        /// spoke, and a face pointing nowhere lights up as a blinding white spot.
+        static Vector3 Facing(Vector3 a, Vector3 b, Vector3 c)
+        {
+            var n = a.sqrMagnitude > b.sqrMagnitude ? a : b;
+            if (c.sqrMagnitude > n.sqrMagnitude) n = c;
+            n *= 1e4f;
+            float len = n.magnitude;
+            return len > 1e-6f ? n / len : Vector3.up;
+        }
+
         public void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
         {
             if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
             var p = Of(m);
-            var n = Vector3.Cross(b - a, c - a).normalized;
+            var n = Facing(Vector3.Cross(b - a, c - a), Vector3.zero, Vector3.zero);
             int i = p.V.Count;
             p.V.Add(a); p.V.Add(b); p.V.Add(c);
             p.N.Add(n); p.N.Add(n); p.N.Add(n);
@@ -271,11 +281,36 @@ namespace PocketPet
         /// Makes the meshes (one object per material, split under 65k vertices) under parent.
         public const string KitMesh = "kit mesh";
 
+        /// Everything in the kit as a single shape that is never seen and only casts the shadow. The sun
+        /// draws its shadows up to four times over, so one shape instead of a dozen saves a lot.
+        void Shade(Transform root, bool release)
+        {
+            bool any = false; var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            foreach (var m in order)
+            {
+                if (m.renderQueue > 2500) continue;
+                var p = parts[m]; int at = v.Count; if (p.V.Count == 0) continue;
+                any = true;
+                v.AddRange(p.V); n.AddRange(p.N); foreach (int i in p.T) t.Add(at + i);
+            }
+            if (!any) return;
+            var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
+            if (release) mesh.UploadMeshData(true);
+            var go = new GameObject("Shade"); go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false;
+            r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
+        }
+        static Material shadeOnly;
+
         public GameObject Build(Transform parent, string name, bool shadows = true, bool release = false)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
+            bool one = Chart && shadows && order.Count > 2;
+            if (one) Shade(root.transform, release);
             foreach (var m in order)
             {
                 var p = parts[m];
@@ -308,7 +343,7 @@ namespace PocketPet
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mr = go.AddComponent<MeshRenderer>();
                     mr.sharedMaterial = m;
-                    mr.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                    mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
             }
             parts.Clear(); order.Clear();
