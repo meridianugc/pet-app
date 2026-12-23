@@ -165,7 +165,7 @@ namespace PocketPet
                                 k.Box(grate, c + Vector3.up * 0.02f, new Vector3(1.5f, 0.04f, 1.5f), 0, 0.5f);
                                 for (int bar = -5; bar <= 5; bar++) k.Box(gap, c + sideOf * (bar * 0.13f) + Vector3.up * 0.042f, new Vector3(0.045f, 0.006f, 1.3f), yawToRoad, 0.5f);
                                 foreach (int e in new[] { -1, 1 }) k.Tube(iron, c + sideOf * (e * 0.42f), c + sideOf * (e * 0.42f) + Vector3.up * 1.5f, 0.025f, 5);
-                                if (CityTree == null || !CityTree(c, h)) Plant(c, 3.3f + h % 3 * 0.35f, 6.6f + h % 4 * 0.6f, h);
+                                if (CityTree == null || !CityTree(c, h)) Plant(c, 2.8f + h % 3 * 0.25f, 6.6f + h % 4 * 0.6f, h);
                                 n++;
                             }
                             else if (slot % 6 == 1)
