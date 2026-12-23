@@ -246,7 +246,7 @@ namespace PocketPet
         }
 
         int CourierPrice(int g, int qty) => Mathf.RoundToInt(Goods[g].buy * (Save.stash ? 0.7f : 1f) * 1.15f * qty);
-        int ExpressPrice(int g, int qty) => Mathf.RoundToInt(Goods[g].buy * 0.45f * 1.3f * qty);
+        int ExpressPrice(int g, int qty) => Mathf.RoundToInt(Goods[g].buy * 0.45f * 1.3f * TrustPrice * qty);
 
         void OrderDial(int g)
         {
