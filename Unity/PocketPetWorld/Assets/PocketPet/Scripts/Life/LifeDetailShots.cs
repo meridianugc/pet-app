@@ -37,7 +37,7 @@ namespace PocketPet
             Save.day = 10; At(13); Save.money = 20000;
             Rig.Bounds = Town.CamBounds;
             CameraRig.ThirdPerson = true;
-            if (OnlyShots == "city" || OnlyShots == "hoods")
+            if (OnlyShots == "city" || OnlyShots == "hoods" || OnlyShots.StartsWith("baycity") || OnlyShots == "nature" || PalmTour)
             {
                 yield return CityShots(Shot, Hold, At, log);
                 Rig.Mode = CameraRig.View.Overview;
@@ -138,35 +138,32 @@ namespace PocketPet
         {
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
             using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
-            var views = new (string name, float hour, Vector3 eye, Vector3 target, float fov, float wait)[]
+            var views = PalmTour ? PalmViews(OnlyShots) : new (string name, float hour, Vector3 eye, Vector3 target, float fov, float wait)[]
             {
                 ("940-first-street", 13, V3(438, 1.7f, -56), V3(520, 7, -61), 62, 14),
                 ("941-corner", 13, V3(462, 1.7f, -52), V3(480, 9, -74), 66, 4),
                 ("939-main-street", 13, V3(-40, 1.7f, -60.6f), V3(10, 4, -61), 62, 10),
-                ("942-shop-close", 13, V3(447, 1.65f, -61), V3(444, 2.4f, -68), 62, 4),
                 ("943-lobby", 13, V3(430, 1.65f, -60), V3(434, 2.8f, -68), 66, 4),
-                ("944-look-up", 13, V3(410, 1.7f, -40), V3(424, 34, -70), 76, 5),
                 ("945-avenue", 13, V3(471, 1.7f, -20), V3(469, 12, -130), 62, 5),
                 ("946-row", 13, V3(590, 1.7f, -205), V3(560, 5, -214), 66, 10),
-                ("947-alley", 13, V3(440, 1.7f, -60.5f), V3(440.2f, 3, -90), 60, 6),
-                ("948-from-main", 13, V3(8, 1.7f, -62), V3(14, 14, -110), 62, 8),
                 ("949-skyline-day", 13, V3(300, 60, 60), V3(500, 20, -160), 55, 8),
-                ("950-downtown-west", 13, V3(-36, 1.7f, -112), V3(30, 9, -108), 66, 10),
-                ("951-golden", 18.4f, V3(412, 1.7f, -30), V3(409, 14, -160), 62, 14),
                 ("952-golden-far", 18.4f, V3(290, 40, -170), V3(480, 25, -170), 55, 5),
                 ("953-night-street", 21.5f, V3(438, 1.7f, -56), V3(520, 7, -61), 62, 12),
                 ("954-night-corner", 21.5f, V3(462, 1.7f, -52), V3(480, 9, -74), 66, 4),
-                ("955-night-skyline", 21.5f, V3(300, 60, 60), V3(500, 20, -160), 55, 8),
-                ("956-skyline-downtown", 13, V3(471, 1.7f, 120), V3(470, 30, 260), 66, 14),
                 ("958-city-hall", 13, V3(557, 1.8f, -148), V3(561, 9, -118), 66, 8),
-                ("959-police", 13, V3(388, 1.8f, -62), V3(378, 5, -100), 62, 8),
-                ("960-skyline-tower", 13, V3(500, 1.8f, 215), V3(500, 45, 270), 74, 10),
+                ("960-skyline-tower", 13, V3(530, 1.8f, 285), V3(500, 48, 325), 78, 10),
+                ("965-halden", 13, V3(470, 1.8f, 289), V3(440, 20, 325), 74, 8),
+                ("966-vantage", 17.5f, V3(590, 1.8f, 289), V3(560, 20, 325), 74, 8),
+                ("967-skyline-air", 16, V3(300, 95, 130), V3(520, 30, 320), 60, 10),
+                ("968-plaza", 13, V3(548, 1.8f, -150), V3(560, 2, -138), 62, 8),
                 ("961-club", 21.5f, V3(492, 1.8f, -158), V3(502, 5, -172), 66, 8),
                 ("962-service-row", 13, V3(362, 1.8f, 288), V3(388, 5, 303), 66, 8),
                 ("963-car-wash", 13, V3(372, 1.8f, 362), V3(366, 2.5f, 340), 66, 8),
-                ("964-arena", 20, V3(560, 1.8f, 222), V3(560, 6, 255), 74, 10),
-                ("957-roof", 13, V3(462, 42, -74), V3(520, 20, -140), 62, 6),
+                ("964-arena", 13, V3(646, 2.2f, 204), V3(618, 6, 245), 74, 10),
+                ("969-arena-night", 20.5f, V3(588, 3, 214), V3(618, 7, 245), 74, 10),
             };
+            if (OnlyShots.StartsWith("baycity")) views = BayViews(OnlyShots == "baycity2", log);
+            if (OnlyShots == "nature") { views = NatureViews(); log.AppendLine("Groves: " + Town.WildCount); }
             if (OnlyShots == "hoods") { views = HoodViews; HoodWalks(log); }
             foreach (var v in views)
             {
@@ -180,7 +177,7 @@ namespace PocketPet
                 foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                 {
                     if (!r.isVisible || r.forceRenderingOff) continue;
-                    var t = r.transform; string path = t.name; while (t.parent != null && t.parent.parent != null) { t = t.parent; path = t.name; }
+                    var t = r.transform; string path = t.name; while (t.parent != null && t.parent.parent != null && t.parent.name != "Town") { t = t.parent; path = t.name; }
                     path = System.Text.RegularExpressions.Regex.Replace(path, "[0-9(),. -]+", " ").Trim();
                     owners.TryGetValue(path, out var o); int m = r.sharedMaterials.Length; all += m; owners[path] = (o.n + m, o.shade + (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off ? m : 0));
                 }
@@ -188,6 +185,30 @@ namespace PocketPet
                 log.Append($"    {all} pieces:"); for (int i = 0; i < Mathf.Min(16, top.Count); i++) log.Append($" {top[i].Key} {top[i].Value.n}/{top[i].Value.shade},"); log.AppendLine();
             }
         }
+
+        static (string, float, Vector3, Vector3, float, float)[] NatureViews() => new (string, float, Vector3, Vector3, float, float)[]
+        {
+            ("970-park", 13, V3(-70, 1.7f, -98), V3(-90, 2.2f, -80), 62, 12),
+            ("971-pond", 10, V3(-62, 1.7f, -56), V3(-84, 0.6f, -66), 62, 5),
+            ("972-pond-edge", 10, V3(-66, 1.2f, -55), V3(-72, 0, -60), 60, 4),
+            ("973-grass-close", 13, V3(-90, 0.7f, -90), V3(-94, 0.1f, -88), 60, 4),
+            ("974-tree-close", 15, V3(-104, 1.7f, -30), V3(-98, 4, -40), 70, 4),
+            ("975-park-golden", 18.4f, V3(-70, 1.7f, -98), V3(-90, 3, -80), 62, 6),
+            ("976-home-yard", 13, V3(-6, 1.7f, 22), V3(6, 1, 12), 62, 8),
+            ("977-open-land", 13, V3(-190, 1.7f, 40), V3(-250, 2, 10), 62, 10),
+            ("978-open-land-air", 13, V3(-160, 40, 60), V3(-300, 0, 220), 60, 5),
+            ("979-meadow", 9, V3(-220, 1.5f, 300), V3(-260, 0.5f, 320), 62, 8),
+            ("980-far-edge", 13, V3(-250, 4, 420), V3(-260, 12, 560), 62, 8),
+            ("981-highway-side", 13, V3(330, 1.7f, -380), V3(360, 3, -340), 62, 8),
+            ("982-willow", 13, V3(72, 1.7f, -186), V3(80, 2, -170), 66, 8),
+            ("983-city-tree", 13, V3(462, 1.7f, -52), V3(480, 5, -58), 62, 10),
+            ("984-pinecrest", 13, V3(-1180, 1.7f, 300), V3(-1260, 6, 302), 62, 12),
+            ("985-ski-woods", 13, V3(-1100, 14, 180), V3(-1240, 30, 40), 62, 6),
+            ("986-lake", 10, V3(-1200, 2.5f, 140), V3(-1220, 0, 60), 62, 6),
+            ("987-beach", 13, V3(200, 1.7f, -668), V3(230, 0, -700), 62, 10),
+            ("988-cliffs", 17, V3(-140, 12, -690), V3(-280, 8, -660), 62, 8),
+            ("989-park-night", 22, V3(-70, 1.7f, -98), V3(-90, 2.2f, -80), 62, 6),
+        };
 
         static Vector3 V3(float x, float y, float z) => new Vector3(x, y, z);
     }
