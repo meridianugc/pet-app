@@ -52,7 +52,16 @@ namespace PocketPet
             new MainShop { Name = "City Dental", Color = "#3C87A8", Kind = "clinic", Frame = "#E3EAEC" },
             new MainShop { Name = "Kobo Ramen", Color = "#20242B", Kind = "diner", Frame = "#5A3B22", Awning = "#1F2C45" },
             new MainShop { Name = "Corner Pantry", Color = "#A8322A", Kind = "deli", Frame = "#2A2D2A", Awning = "#C8452F" },
+            // Service Row's own shops, never picked for an ordinary block.
+            new MainShop { Name = "Spin City Laundromat", Color = "#6A4DB8", Kind = "laundry", Frame = "#E8E4F2", Awning = "#8E6CDE" },
+            new MainShop { Name = "Pressed Dry Cleaners", Color = "#2C857E", Kind = "laundry", Frame = "#E4EFED", Awning = "#3FA8A0" },
+            new MainShop { Name = "Ruby Diner", Color = "#B23A48", Kind = "diner", Frame = "#B9BEC3" },
+            new MainShop { Name = "Sharp Edge Barbers", Color = "#2F3542", Kind = "salon", Frame = "#EDE9E0", Awning = "#A33232" },
+            new MainShop { Name = "Iron & Ink Tattoo", Color = "#1B1B22", Kind = "salon", Frame = "#101114" },
         };
+        const int CityPick = 24, RowUnit = 24;
+        /// Where a shop's door is, measured from the middle of its front.
+        static float UnitDoor(int id) => id % 3 == 0 ? 0 : id % 3 == 1 ? 2.2f : -2.2f;
         /// Lobbies come in three looks: marble and brass, dark stone and steel, pale wood.
         static readonly (string stone, string wood, string metal, string rug)[] LobbyLooks =
         {
@@ -78,7 +87,7 @@ namespace PocketPet
             else
             {
                 var s = CityUnits[id];
-                float door = id % 3 == 0 ? 0 : id % 3 == 1 ? 2.2f : -2.2f;
+                float door = UnitDoor(id);
                 var frame = Pt(s.Frame, 0.55f);
                 StoreFront(s, k, glass, frame, Surf.Get("brushed", "#B8925A"), -half, half, door, id, g);
                 Letters(g, V(0, 3.61f, -0.075f), s.Name, Shapes.Hex("#FBF3E0"), 7.4f, 0.56f);
@@ -169,7 +178,7 @@ namespace PocketPet
 
         /// The ground floor of a building: shops along the streets, a lobby in the bigger ones, plain
         /// wall with a service door on the alleys.
-        void StreetLevel(Kit k, CityFronts fronts, TowerStyle s, Rect foot, int streets, int seed, int floors, string lobby, bool shops = true)
+        void StreetLevel(Kit k, CityFronts fronts, TowerStyle s, Rect foot, int streets, int seed, int floors, string lobby, bool shops = true, int[] named = null)
         {
             bool south = (streets & 1) != 0, north = (streets & 2) != 0;
             int main = south ? 0 : north ? 1 : (streets & 4) != 0 ? 2 : 3;
@@ -222,7 +231,7 @@ namespace PocketPet
                 for (int j = 0; j < spots.Count; j++)
                 {
                     float x = spots[j];
-                    int unit = (seed * 5 + i * 7 + j * 11) % CityUnits.Length;
+                    int unit = named != null && i == main && j < named.Length ? named[j] : (seed * 5 + i * 7 + j * 11) % CityPick;
                     bool hall = i == main && (floors >= 6 || !shops) && j == (spots.Count - 1) / 2;
                     string color = hall ? (s.Top == Crown.Glass ? "#23272C" : s.Trim) : CityUnits[unit].Color;
                     e.Box(k, Pt(color, 0.45f), x, x + ShopWide, 3.2f, 4.02f, 0.06f, 0.25f); e.Box(k, s.Stone, x, x + ShopWide, 4.02f, 4.2f, 0.12f);

@@ -140,10 +140,40 @@ namespace PocketPet
             a.SetParent(root, false);
             a.position = V(c.x, 0, c.y);
             float sx = inner.width - 8, sz = inner.height - 10;
-            var shell = Shapes.Mat(Shapes.Hex("#E8E6E1"), 0.4f);
-            Shapes.Cylinder(a, V(0, 6, 0), V(sx, 6, sz), shell, "Bowl");
-            Shapes.Cylinder(a, V(0, 12.05f, 0), V(sx * 0.78f, 0.06f, sz * 0.78f), Look.Lawn(0.5f), "Field");
-            Shapes.Cylinder(a, V(0, 9.5f, 0), V(sx + 0.6f, 0.6f, sz + 0.6f), Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.5f), "Ring stripe");
+            // An oval hall: tall glass behind steel fins, a white shell leaning out over it, a lit band, a ribbed roof.
+            var k = new Kit { Chart = true }; const int Seg = 60;
+            var white = Surf.Get("brushed", "#E4E6E8"); var roofing = Sf("corrugated", "#C9CED2"); var steel = Surf.Get("brushed", "#8E969D"); var team = Shapes.Glow(Shapes.Hex("#2D6CDF")); var stone = Sf("ashlar", "#CFC8BA");
+            Vector3 O(float turn, float grow, float y) { float r = turn * Mathf.PI * 2; return V(c.x + Mathf.Cos(r) * (sx / 2 + grow), y, c.y + Mathf.Sin(r) * (sz / 2 + grow)); }
+            float round = Mathf.PI * (sx + sz) / 2;
+            void Loop(Material m, float g0, float y0, float g1, float y1, float v0, float v1)
+            {
+                for (int i = 0; i < Seg; i++)
+                {
+                    float t0 = i / (float)Seg, t1 = (i + 1f) / Seg, u0 = t0 * Mathf.Round(round / 3) * 1.5f, u1 = t1 * Mathf.Round(round / 3) * 1.5f;
+                    k.Quad(m, O(t0, g0, y0), O(t0, g1, y1), O(t1, g1, y1), O(t1, g0, y0), new Vector2(u0, v0), new Vector2(u0, v1), new Vector2(u1, v1), new Vector2(u1, v0));
+                }
+            }
+            Loop(stone, -1.2f, 0, -1.2f, 0.5f, 0, 0.25f); Loop(HallGlass, -1.3f, 0.5f, -1.3f, 7, 0.25f, 3.5f);
+            Loop(steel, -1.3f, 6.8f, 0, 7, 0, 0.7f); Loop(white, 0, 7, 0.9f, 10.4f, 0, 1.7f); Loop(team, 0.95f, 10.4f, 0.95f, 11, 0, 0.3f); Loop(white, 0.9f, 11, 0.2f, 12.2f, 0, 0.7f);
+            float half = Mathf.Min(sx, sz) / 2;
+            for (int i = 0; i < 5; i++) { float g0 = 0.2f - half * i / 5f, g1 = 0.2f - half * (i + 1) / 5f; Loop(roofing, g0, 12.2f + 2.6f * Mathf.Sin(i * Mathf.PI / 10), g1, 12.2f + 2.6f * Mathf.Sin((i + 1) * Mathf.PI / 10), i * 2, i * 2 + 2); }
+            for (int i = 0; i < Seg; i++)
+            {
+                float t = i / (float)Seg; k.Tube(steel, O(t, -0.9f, 0), O(t, 0.1f, 7.1f), 0.11f, 6, false);
+                if (i % 3 == 0) for (int n = 0; n < 4; n++) k.Tube(white, O(t, 0.2f - half * n / 5f, 12.3f + 2.6f * Mathf.Sin(n * Mathf.PI / 10)), O(t, 0.2f - half * (n + 1) / 5f, 12.3f + 2.6f * Mathf.Sin((n + 1) * Mathf.PI / 10)), 0.12f, 5, false);
+            }
+            // The way in: a deep canopy on two legs, a row of doors, ticket posts and planters on the plaza.
+            float south = c.y - sz / 2;
+            k.Box(white, V(c.x, 5, south - 0.6f), V(13, 0.4f, 4.4f), 0, 0.5f, true, true); k.Box(Shapes.Glow(Shapes.Hex("#EAF2FF")), V(c.x, 4.79f, south - 0.6f), V(11, 0.02f, 3)); k.Box(team, V(c.x, 5, south - 2.82f), V(13, 0.12f, 0.04f));
+            foreach (int e in new[] { -1, 1 }) k.Tube(steel, V(c.x + e * 5.8f, 0, south - 2.4f), V(c.x + e * 5.8f, 4.8f, south - 2.4f), 0.16f, 12);
+            for (int i = 0; i < 6; i++) { float x = c.x - 3.75f + i * 1.5f; k.Box(Shapes.Mat(Shapes.Hex("#22303C"), 0.95f), V(x, 1.3f, south + 0.75f), V(1.36f, 2.6f, 0.08f)); k.Box(steel, V(x + 0.75f, 1.35f, south + 0.72f), V(0.1f, 2.7f, 0.14f)); k.Tube(steel, V(x + 0.5f, 0.8f, south + 0.62f), V(x + 0.5f, 1.7f, south + 0.62f), 0.02f, 6); }
+            foreach (int e in new[] { -1, 1 })
+                for (int i = 0; i < 2; i++)
+                {
+                    var p = V(c.x + e * (9 + i * 4.5f), 0, inner.yMin + 1.8f); k.Block(stone, p, V(2.6f, 0.5f, 1.1f)); k.Box(Pt("#4A3A2C"), p + V(0, 0.5f, 0), V(2.3f, 0.04f, 0.8f));
+                    for (int n = 0; n < 3; n++) k.Dome(Pt("#3E6A34", 0.12f), p + V(-0.75f + n * 0.75f, 0.5f, 0), 0.4f, 0.45f, 10, 4);
+                }
+            Sightline.Add(k.Build(a, "Arena body", true, true));
             foreach (var (dx, dz) in new[] { (-0.45f, -0.45f), (0.45f, -0.45f), (-0.45f, 0.45f), (0.45f, 0.45f) })
             {
                 var at = V(dx * sx, 0, dz * sz);
@@ -152,7 +182,7 @@ namespace PocketPet
                 head.transform.localRotation = Quaternion.LookRotation(-at.normalized);
                 LampGlows.Add(head.GetComponent<Renderer>());
             }
-            Sign(V(c.x, 7.5f, c.y - sz / 2 - 0.6f), 180, "SKYLINE ARENA", "#2D6CDF", 10, 1.5f);
+            Sign(V(c.x, 6.1f, c.y - sz / 2 - 2.85f), 180, "SKYLINE ARENA", "#2D6CDF", 10, 1.5f);
             var foot = new Rect(c.x - sx / 2, c.y - sz / 2, sx, sz);
             Solids.Add(foot);
             Roofs.Add((new Rect(c.x - sx * 0.35f, c.y - sz * 0.35f, sx * 0.7f, sz * 0.7f), 12));

@@ -165,75 +165,75 @@ namespace PocketPet
             Pins.Add((new Vector2(c.x, tz), Shapes.Hex(kind == 0 ? "#3A4A6B" : kind == 1 ? "#A07C45" : style.light), style.name));
         }
 
-        static readonly (string id, string name, string color, string accent)[] RowShops =
-        {
-            ("carwash", "Sudsy Car Wash", "#2EC5FF", "#FFFFFF"),
-            ("laundromat", "Spin City Laundromat", "#8E6CDE", "#F4F0FF"),
-            ("drycleaners", "Pressed Dry Cleaners", "#3FA8A0", "#EFFAF8"),
-            ("diner", "Ruby Diner", "#B23A48", "#F7F1E6"),
-            ("barber", "Sharp Edge Barbers", "#2F3542", "#E8E8EC"),
-            ("tattoo", "Iron & Ink Tattoo", "#1B1B22", "#C9A227"),
-        };
+        static readonly string[] RowShops = { "laundromat", "drycleaners", "diner", "barber", "tattoo" };
 
-        /// Six storefronts in a row on Summit Street; the car wash gets a drive-through bay.
+        /// Service Row: five shops under brick flats on Summit Street, the car wash round the back.
         void ServiceRow(Rect inner)
         {
-            float front = inner.yMin;
             Look.Ground(root, inner, 0.03f, Look.Concrete(0.35f), "Service Row");
             Map.Add((inner, MapLot, 2));
-            RowCenter = V(inner.center.x, 0, front - 1.2f);
-            float width = inner.width / 6, depth = 14;
-            var roofMat = Shapes.Mat(Shapes.Hex("#4A4F5C"), 0.3f);
+            var kit = new Kit { Chart = true }; var fronts = OpenFronts(inner);
+            float front = inner.yMin + 1;
+            RowCenter = V(inner.center.x, 0, front - 1.5f);
+            var foot = new Rect(inner.xMin, front, inner.width, 13);
+            var named = new int[RowShops.Length]; for (int i = 0; i < named.Length; i++) named[i] = RowUnit + i;
+            CityBuilding(kit, fronts, foot, RowLooks[1], 3, 1, 0, 41, named: named); ShadeFoot(kit, foot);
+            float gap = (foot.width - RowShops.Length * ShopWide) / (RowShops.Length + 1);
             for (int i = 0; i < RowShops.Length; i++)
             {
-                var (id, name, color, accent) = RowShops[i];
-                float x0 = inner.xMin + i * width, cx = x0 + width / 2;
-                var body = Shapes.Mat(Shapes.Hex(accent), 0.35f);
-                var trim = Shapes.Mat(Shapes.Hex(color), 0.4f);
-                bool wash = id == "carwash";
-                float h = wash ? 6 : 5 + (i % 2) * 1.2f;
-                float bz = front + 1.0f + depth / 2;
-                Shapes.Box(root, V(cx, h / 2, bz), V(width - 0.4f, h, depth), body, name);
-                Shapes.Box(root, V(cx, h + 0.15f, bz), V(width - 0.2f, 0.3f, depth + 0.2f), roofMat, "Roof");
-                Shapes.Box(root, V(cx, h - 0.6f, front + 0.95f), V(width - 0.4f, 1.2f, 0.12f), trim, "Fascia");
-                Sign(V(cx, h - 0.6f, front + 0.85f), 180, name, color, Mathf.Min(width - 1, 8.5f), 0.9f);
-                if (wash)
-                {
-                    // An open bay with brushes inside and an arch of blue lights.
-                    Shapes.Box(root, V(cx, 2.1f, front + 0.98f), V(4.6f, 4.2f, 0.1f), Shapes.Mat(Shapes.Hex("#1A1F2B"), 0.2f), "Bay mouth");
-                    foreach (var dx in new[] { -1.4f, 1.4f })
-                    {
-                        var brush = Shapes.Cylinder(root, V(cx + dx, 1.6f, front + 2.6f), V(0.9f, 1.4f, 0.9f), Shapes.Mat(Shapes.Hex("#3A7BD5"), 0.2f), "Brush");
-                    }
-                    var arch = Shapes.Box(root, V(cx, 4.35f, front + 1.0f), V(4.8f, 0.12f, 0.12f), Shapes.Glow(Shapes.Hex("#2EC5FF")), "Bay lights");
-                    LampGlows.Add(arch.GetComponent<Renderer>());
-                    Shapes.Box(root, V(cx + width / 2 - 1.4f, 1.2f, front + 0.9f), V(1.2f, 2.4f, 0.1f), Shapes.Mat(Shapes.Hex("#2E4A5C"), 0.9f), "Office door");
-                }
-                else
-                {
-                    var glass = Shapes.Mat(Shapes.Hex("#9CC3E6"), 0.92f);
-                    Shapes.Box(root, V(cx - 1.1f, 1.5f, front + 0.96f), V(width - 3.6f, 2.4f, 0.08f), glass, "Shop window");
-                    Shapes.Box(root, V(cx + width / 2 - 1.5f, 1.2f, front + 0.95f), V(1.2f, 2.4f, 0.1f), Shapes.Mat(Shapes.Hex("#2E4A5C"), 0.9f), "Door");
-                    var inside = Shapes.Box(root, V(cx - 1.1f, 2.6f, front + 0.98f), V(width - 3.8f, 0.08f, 0.06f), Shapes.Glow(Shapes.Hex("#FFE9C4")), "Window light");
-                    LampGlows.Add(inside.GetComponent<Renderer>());
-                    // Awning in the shop's color.
-                    var aw = Shapes.Box(root, V(cx, 3.2f, front + 0.35f), V(width - 0.8f, 0.12f, 1.3f), trim, "Awning");
-                    aw.transform.rotation = Quaternion.Euler(-14, 0, 0);
-                    if (id == "barber")
-                        for (int s = 0; s < 3; s++)
-                            Shapes.Box(root, V(cx + width / 2 - 0.4f, 1.3f + s * 0.35f, front + 0.85f), V(0.16f, 0.16f, 0.16f), Shapes.Mat(Shapes.Hex(s % 2 == 0 ? "#D9443A" : "#2D6CDF"), 0.4f), "Pole stripe");
-                    if (id == "diner")
-                        LampGlows.Add(Shapes.Box(root, V(cx, h + 0.75f, front + 1.2f), V(width - 3, 0.9f, 0.1f), Shapes.Glow(Shapes.Hex("#FF4D5E")), "Neon").GetComponent<Renderer>());
-                    if (id == "tattoo")
-                        LampGlows.Add(Shapes.Box(root, V(cx - 1.1f, 2.0f, front + 0.9f), V(1.6f, 0.3f, 0.04f), Shapes.Glow(Shapes.Hex("#C9A227")), "OPEN").GetComponent<Renderer>());
-                }
-                var foot = new Rect(x0 + 0.2f, front + 1.0f, width - 0.4f, depth);
-                Solids.Add(foot);
-                Map.Add((foot, Shapes.Hex(color), 3));
-                float doorX = wash ? cx + width / 2 - 1.4f : cx + width / 2 - 1.5f;
-                shopDoors[id] = (V(doorX, 0, front + 0.9f), V(doorX, 0, front - 0.4f));
+                float x = foot.xMin + gap + (ShopWide + gap) * i + ShopWide / 2 + UnitDoor(RowUnit + i);
+                shopDoors[RowShops[i]] = (V(x, 0, front), V(x, 0, front - 1.3f));
             }
+            var wash = new Rect(inner.xMin + 1, inner.yMax - 13, 21, 12); CarWash(kit, wash); ShadeFoot(kit, wash);
+            var flats = new Rect(inner.xMin + 24, inner.yMax - 14, inner.width - 25, 13);
+            CityBuilding(kit, fronts, flats, RowLooks[3], 4, 2 | 8, 0, 44); ShadeFoot(kit, flats);
+            CloseFronts(fronts, kit, "Service Row");
             Pins.Add((new Vector2(inner.center.x, front + 7), Shapes.Hex("#2EC5FF"), "Service Row"));
+        }
+
+        /// A tiled wash tunnel with brushes and soap arches, a glass office beside it. Faces north.
+        void CarWash(Kit k, Rect r)
+        {
+            var e = new Side(r, 1); var tile = Sf("tile", "#F2F6F7"); var blue = Pt("#1D8FC4", 0.6f); var steel = Surf.Get("brushed", "#B9BEC3"); var dark = Pt("#20262B", 0.4f);
+            var glow = Shapes.Glow(Shapes.Hex("#2EC5FF")); const float high = 5.4f, a = 8.2f, b = 14.2f, mouth = 4;
+            for (int i = 0; i < 4; i++)
+            {
+                var w = new Side(r, i);
+                if (i == 1) { w.Wall(k, tile, 7, a, 0, high); w.Wall(k, tile, b, w.Wide, 0, high); w.Wall(k, tile, a, b, mouth, high); w.Wall(k, tile, 0, 7, 3, high); }
+                else w.Wall(k, tile, 0, w.Wide, 0, high);
+                w.Box(k, blue, 0, w.Wide, high - 0.9f, high, 0.12f); w.Box(k, steel, 0, w.Wide, high, high + 0.12f, 0.18f); w.Box(k, blue, 0, w.Wide, 0, 0.35f, 0.04f);
+            }
+            // The tunnel: tiled sides, a wet floor, a track, two pairs of brushes and three lit arches.
+            float mid = (a + b) / 2; const float deep = 10.5f;
+            k.Quad(tile, e.P(a, 0), e.P(a, mouth), e.P(a, mouth, -deep), e.P(a, 0, -deep), Vector2.zero, new Vector2(0, 2), new Vector2(5, 2), new Vector2(5, 0));
+            k.Quad(tile, e.P(b, 0, -deep), e.P(b, mouth, -deep), e.P(b, mouth), e.P(b, 0), Vector2.zero, new Vector2(0, 2), new Vector2(5, 2), new Vector2(5, 0));
+            k.Quad(dark, e.P(a, 0, -deep), e.P(a, mouth, -deep), e.P(b, mouth, -deep), e.P(b, 0, -deep), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            k.Quad(steel, e.P(a, mouth), e.P(b, mouth), e.P(b, mouth, -deep), e.P(a, mouth, -deep), Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
+            k.Box(Pt("#5D666C", 0.85f), e.P(mid, 0.05f, -deep / 2), V(b - a, 0.02f, deep));
+            foreach (float t in new[] { -0.9f, 0.9f }) k.Box(steel, e.P(mid + t, 0.1f, -deep / 2), V(0.12f, 0.1f, deep));
+            for (int i = 0; i < 3; i++)
+            {
+                float z = -0.4f - i * 3.2f; var light = i == 1 ? Shapes.Glow(Shapes.Hex("#FF5FB0")) : glow;
+                k.Box(light, e.P(a + 0.2f, mouth / 2, z), V(0.1f, mouth, 0.1f)); k.Box(light, e.P(b - 0.2f, mouth / 2, z), V(0.1f, mouth, 0.1f)); k.Box(light, e.P(mid, mouth - 0.2f, z), V(b - a - 0.4f, 0.1f, 0.1f));
+                if (i == 2) continue;
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var foot = e.P(mid + side * 1.95f, 0.25f, z - 1.6f); k.Tube(steel, foot, foot + Vector3.up * 3.4f, 0.05f, 8);
+                    for (int n = 0; n < 8; n++) k.Cyl(Pt(n % 2 == 0 ? "#2A6FD0" : "#E23B46", 0.15f), foot + Vector3.up * (0.1f + n * 0.4f), 0.5f, 0.36f, 14, true, 0.5f, 0.44f);
+                }
+            }
+            // The office, the sign, vacuums and a price board.
+            k.Quad(ShopWall, e.P(0.2f, 0, -0.02f), e.P(0.2f, 3, -0.02f), e.P(7, 3, -0.02f), e.P(7, 0, -0.02f), new Vector2(18, 0) / 2, new Vector2(18, 3) / 2, new Vector2(24.8f, 3) / 2, new Vector2(24.8f, 0) / 2);
+            const float door = 5.6f; e.Box(k, steel, door - 0.6f, door - 0.52f, 0, 2.4f, 0.05f); e.Box(k, steel, door + 0.52f, door + 0.6f, 0, 2.4f, 0.05f); e.Box(k, steel, door - 0.6f, door + 0.6f, 2.4f, 2.5f, 0.05f); e.Box(k, Shapes.Mat(Shapes.Hex("#22303C"), 0.95f), door - 0.52f, door + 0.52f, 0.05f, 2.4f, 0.02f);
+            for (int i = 0; i < 2; i++)
+            {
+                var p = e.P(16 + i * 2.6f, 0, 0.45f); k.Cyl(Pt("#E8B021", 0.5f), p, 0.24f, 1.25f, 14); k.Dome(steel, p + Vector3.up * 1.25f, 0.24f, 0.2f, 14, 4);
+                k.Tube(dark, p + V(0.2f, 1.1f, 0), p + V(0.5f, 1.7f, 0), 0.04f, 6); k.Tube(dark, p + V(0.5f, 1.7f, 0), p + V(0.55f, 0.4f, 0.1f), 0.04f, 6);
+            }
+            Sign(e.P(mid, high - 0.45f, 0.2f), 0, "SUDSY CAR WASH", "#1D8FC4", 8.5f, 0.8f);
+            RoofTop(k, LookOf(RowLooks[0]), r, high + 0.1f, 0.4f, 6, false);
+            Solids.Add(r); Map.Add((r, Shapes.Hex("#2EC5FF"), 3)); Roofs.Add((r, high));
+            shopDoors["carwash"] = (e.P(door, 0), e.P(door, 0, 0.95f));
         }
     }
 }
