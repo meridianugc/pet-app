@@ -1,0 +1,16 @@
+Italia built in 96 s, 0.92 GB used, 937 MB reserved
+    can't stand at spot Laguna Serena: the Arch Bridge 2200.0,-505.0
+    33 of 34 doors, counters and map spots can be reached
+1020-positina-from-beach: draws 1121, triangles 3024425, 0.92 GB, blocks 58, sides 20, hidden 21
+1021-positina-lane: draws 1008, triangles 2357306, 0.93 GB, blocks 86, sides 25, hidden 42
+1022-costa-limone: draws 571, triangles 1886200, 0.93 GB, blocks 69, sides 18, hidden 54
+1023-hill-farm: draws 447, triangles 748340, 0.93 GB, blocks 82, sides 18, hidden 0, nobody could stand here
+1024-montecielo-gate: draws 522, triangles 992715, 0.93 GB, blocks 120, sides 20, hidden 2
+1025-montecielo-square: draws 503, triangles 574162, 0.93 GB, blocks 132, sides 43, hidden 9
+1026-montecielo-far: draws 393, triangles 574637, 0.93 GB, blocks 120, sides 18, hidden 0
+1027-piazza-leone: draws 592, triangles 944901, 0.93 GB, blocks 71, sides 0, hidden 18
+1028-grand-canal: draws 1135, triangles 1740086, 0.95 GB, blocks 199, sides 34, hidden 154, nobody could stand here
+1029-little-canal: draws 809, triangles 1461951, 0.96 GB, blocks 206, sides 44, hidden 197, nobody could stand here
+1030-laguna-air: draws 1581, triangles 2728825, 0.96 GB, blocks 186, sides 40, hidden 0
+1031-canal-night: draws 1185, triangles 1840524, 0.96 GB, blocks 206, sides 42, hidden 196, nobody could stand here
+1032-airport-curb: draws 290, triangles 381126, 0.96 GB, blocks 24, sides 6, hidden 0
