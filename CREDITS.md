@@ -21,3 +21,12 @@ Art packs used in the game (all CC0, free for commercial use):
 - Exhaust crackles: "car pass by - afterfire crackle-tune" by klankbeeld (https://freesound.org/s/873008/), CC BY 4.0, cut and filtered.
 - Supercharger: "Race Car Jalopy Muscle Car Dragster Hot Rod Supercharger" by fudgealtoid (https://freesound.org/s/750729/), CC BY 4.0, cut and filtered.
 - Car crash: "Kolari, autokolari / Car crash, head-on collision" by YleArkisto (https://freesound.org/s/270298/), CC BY 4.0, cut and mixed by `Tools/audio/crash_audio.py`.
+
+## People
+
+Bodies, skin photos, hair, clothes, shoes, brows and lashes: the MakeHuman project's bundled assets, which the project
+released under CC0 1.0 (MakeHuman LICENSE.md, section C). Built by `Tools/people/real`.
+
+## Places, weather and Mochi's bark
+
+- Real recordings from freesound.org, all CC0. Full list: `Unity/PocketPetWorld/Assets/Resources/PocketPet/Places/CREDITS.txt`.

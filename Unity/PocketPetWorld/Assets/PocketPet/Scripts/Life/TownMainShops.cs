@@ -44,7 +44,7 @@ namespace PocketPet
                 case "clinic": case "pharmacy": floor = "terrazzo"; floorHex = "#D3D6D2"; wallHex = "#EEF2F0"; backHex = "#9CC9C2"; break;
                 case "deli": case "bakery": floor = "tile"; floorHex = "#D7C6A4"; wallHex = "#EFE4CE"; backHex = "#A9713F"; break;
                 case "laundry": floor = "tile"; floorHex = "#BFD0DA"; wallHex = "#E6EDF1"; backHex = "#7FA3C4"; break;
-                case "tech": floor = "concrete"; floorHex = "#6A6C70"; wallHex = "#2E3138"; backHex = "#1E2127"; break;
+                case "tech": floor = "concrete"; floorHex = "#A9ABAE"; wallHex = "#DDE0E4"; backHex = "#4A5568"; break;
                 case "clothes": floorHex = "#A98256"; wallHex = "#E7DFD0"; backHex = "#5A4636"; break;
             }
             Material fm = Sf(floor, floorHex, floorZoom), wm = Sf("plaster", wallHex), bm = Sf("plaster", backHex), base1 = Pt("#EFE8DA", 0.4f);

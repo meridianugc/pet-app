@@ -85,56 +85,15 @@ namespace PocketPet
         {
             var g = new GameObject("Ridgeline Lumber Co.").transform; g.SetParent(root0, false);
             var y = LumberYard;
-            Look.Ground(g, y, 0.03f, Shapes.Mat(Shapes.Hex("#8A7A66"), 0.05f), "Mill yard");
+            Look.Ground(g, y, 0.03f, Surf.Get("dirt", "#9A8C7A", 1, true), "Mill yard");
             // The office faces the logging road.
             LogBuilding(V(-1266, 0, -46), 90, 10, 8, 4.2f, "#8C5E3C", "#8B2E2A", 0, "RIDGELINE LUMBER CO.", "#B5653A");
             SetSite("ridgeline", V(-1265.9f, 0, -46), 270);
-            // The sawmill: an open-sided shed with the head saw and a conveyor.
             var shed = V(-1300, 0, -72);
-            var steel = Shapes.Mat(Shapes.Hex("#6E747B"), 0.5f);
-            var roof = Shapes.Mat(Shapes.Hex("#8B2E2A"), 0.35f);
-            foreach (var dx in new[] { -14f, -4.7f, 4.7f, 14f })
-                foreach (var dz in new[] { -6f, 6f })
-                    Shapes.Box(g, shed + V(dx, 3, dz), V(0.4f, 6, 0.4f), steel, "Shed post");
-            for (int s = -1; s <= 1; s += 2)
-            {
-                var r = Shapes.Box(g, shed + V(0, 6.6f, s * 3.3f), V(30, 0.25f, 7.2f), roof, "Shed roof");
-                r.transform.localRotation = Quaternion.Euler(s * -12, 0, 0);
-                var sn = Shapes.Box(g, shed + V(0, 6.85f, s * 3.3f), V(29.6f, 0.12f, 6.8f), PineSnow, "Snow");
-                sn.transform.localRotation = Quaternion.Euler(s * -12, 0, 0);
-            }
-            Shapes.Box(g, shed + V(0, 0.6f, 0), V(24, 1.2f, 1.6f), steel, "Conveyor");
-            for (float x = -11; x <= 11; x += 2.2f) Shapes.Cylinder(g, shed + V(x, 1.25f, 0), V(0.5f, 0.75f, 0.5f), Shapes.Mat(Shapes.Hex("#2A2D33"), 0.5f), "Roller").transform.localRotation = Quaternion.Euler(90, 0, 0);
-            var blade = Shapes.Cylinder(g, shed + V(2, 1.8f, 0), V(2.6f, 0.04f, 2.6f), Shapes.Mat(Shapes.Hex("#C9CDD2"), 0.85f), "Head saw");
-            blade.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            Shapes.Box(g, shed + V(2, 2.9f, 0), V(1.4f, 1.2f, 2.2f), Shapes.Mat(Shapes.Hex("#F2B705"), 0.4f), "Saw guard");
-            var log = Look.Wood("#7A5236", 0.5f);
-            var cut = Shapes.Mat(Shapes.Hex("#D9B48A"), 0.1f);
-            var onSaw = Shapes.Cylinder(g, shed + V(-6, 1.85f, 0), V(1.1f, 5, 1.1f), log, "Log on the saw");
-            onSaw.transform.localRotation = Quaternion.Euler(0, 0, 90);
-            // Log decks: big stacks waiting for the saw.
-            for (int pile = 0; pile < 2; pile++)
-            {
-                var at = V(-1322 + pile * 16, 0, -86);
-                for (int row = 0; row < 3; row++)
-                    for (int i = 0; i < 5 - row; i++)
-                    {
-                        var c = Shapes.Cylinder(g, at + V(0, 0.55f + row * 0.95f, (i - (4 - row) / 2f) * 1.05f), V(1.05f, 5.5f, 1.05f), log, "Log");
-                        c.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                        Shapes.Cylinder(g, at + V(5.52f, 0.55f + row * 0.95f, (i - (4 - row) / 2f) * 1.05f), V(0.9f, 0.02f, 0.9f), cut, "Log end").transform.localRotation = Quaternion.Euler(0, 0, 90);
-                    }
-                Shapes.Box(g, at + V(0, 2.95f, 0), V(11, 0.12f, 4.4f), PineSnow, "Snow on the logs");
-                Solids.Add(Rect.MinMaxRect(at.x - 5.8f, at.z - 2.8f, at.x + 5.8f, at.z + 2.8f));
-            }
-            // Fresh lumber stacks under tarps.
-            var board = Look.Wood("#D9B48A", 1.2f);
-            for (int i = 0; i < 4; i++)
-            {
-                var at = V(-1324 + i * 9, 0, -52);
-                for (int k = 0; k < 6; k++) Shapes.Box(g, at + V(0, 0.2f + k * 0.32f, 0), V(6, 0.26f, 2.2f), board, "Lumber");
-                Shapes.Box(g, at + V(0, 2.1f, 0), V(6.2f, 0.06f, 2.4f), PineSnow, "Snow");
-                Solids.Add(Rect.MinMaxRect(at.x - 3.2f, at.z - 1.3f, at.x + 3.2f, at.z + 1.3f));
-            }
+            var log = Hewn; var cut = Surf.Get("timber", "#D9B588", 0.7f);
+            MillLook();
+            for (int pile = 0; pile < 2; pile++) { var at = V(-1322 + pile * 16, 0, -86); Solids.Add(Rect.MinMaxRect(at.x - 5.8f, at.z - 2.8f, at.x + 5.8f, at.z + 2.8f)); }
+            for (int i = 0; i < 4; i++) { var at = V(-1324 + i * 9, 0, -52); Solids.Add(Rect.MinMaxRect(at.x - 3.2f, at.z - 1.3f, at.x + 3.2f, at.z + 1.3f)); }
             Solids.Add(Rect.MinMaxRect(shed.x - 12, shed.z - 1.2f, shed.x + 12, shed.z + 1.2f));
             // The lumberjack games pitch: chopping stumps and an axe target.
             var lj = LumberjackAt;
@@ -162,53 +121,15 @@ namespace PocketPet
             var a = GlampArea;
             LogBuilding(V(-1238, 0, 64), 270, 9, 7, 4, "#6B4A33", "#2F4F3E", 0, "GLAMP HOLLOW", "#3E7A5A");
             SetSite("glamp", V(-1238.1f, 0, 64), 90);
-            var dome = Shapes.Mat(Shapes.Hex("#EEF1F3"), 0.75f);
-            var rib = Shapes.Mat(Shapes.Hex("#8E969E"), 0.6f);
-            var warm = Shapes.Glow(Shapes.Hex("#FFD9A0"));
-            var deck = Look.Wood("#8C6A48", 0.6f);
-            foreach (var c in new[] { V(-1218, 0, 44), V(-1196, 0, 50), V(-1174, 0, 42), V(-1208, 0, 80), V(-1182, 0, 86) })
-            {
-                Shapes.Cylinder(g, c + V(0, 0.15f, 0), V(8.2f, 0.15f, 8.2f), deck, "Dome deck");
-                Shapes.Ball(g, c + V(0, 0.3f, 0), 7, dome, "Dome");
-                for (int i = 0; i < 3; i++)
-                {
-                    var r = Shapes.Cylinder(g, c + V(0, 0.3f, 0), V(7.08f, 0.03f, 7.08f), rib, "Dome rib");
-                    r.transform.localRotation = Quaternion.Euler(90, i * 60, 0);
-                }
-                var door = Shapes.Cylinder(g, c + V(0, 1.2f, -3.35f), V(1.4f, 0.03f, 1.9f), warm, "Dome door");
-                door.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                LampGlows.Add(door.GetComponent<Renderer>());
-                Shapes.Cylinder(g, c + V(1.6f, 0.9f, 2.6f), V(0.3f, 0.9f, 0.3f), Shapes.Mat(Shapes.Hex("#2A2D33"), 0.4f), "Stove pipe");
-                // A fire ring out front.
-                for (int i = 0; i < 8; i++)
-                {
-                    float an = i * Mathf.PI / 4;
-                    Shapes.Ball(g, c + V(Mathf.Cos(an) * 0.9f, 0.15f, -6.2f + Mathf.Sin(an) * 0.9f), 0.45f, PineStone, "Fire ring stone");
-                }
-                Solids.Add(Rect.MinMaxRect(c.x - 3.4f, c.z - 3.4f, c.x + 3.4f, c.z + 3.4f));
-            }
-            var canvas = Shapes.Mat(Shapes.Hex("#D8CBB0"), 0.1f);
-            foreach (var c in new[] { V(-1222, 0, 94), V(-1160, 0, 66), V(-1165, 0, 92) })
-            {
-                Shapes.Box(g, c + V(0, 0.2f, 0), V(5.4f, 0.4f, 6.6f), deck, "Tent platform");
-                Shapes.Box(g, c + V(0, 1.4f, 0), V(4.4f, 2.0f, 5.8f), canvas, "Tent walls");
-                foreach (int s in new[] { -1, 1 })
-                {
-                    var r = Shapes.Box(g, c + V(s * 1.25f, 3.0f, 0), V(2.9f, 0.1f, 6.2f), canvas, "Tent roof");
-                    r.transform.localRotation = Quaternion.Euler(0, 0, -s * 32);
-                }
-                var glow = Shapes.Box(g, c + V(0, 1.4f, -2.93f), V(1.6f, 1.8f, 0.04f), warm, "Tent flap");
-                LampGlows.Add(glow.GetComponent<Renderer>());
-                Solids.Add(Rect.MinMaxRect(c.x - 2.7f, c.z - 3.3f, c.x + 2.7f, c.z + 3.3f));
-            }
+            int k = 0;
+            foreach (var c in new[] { V(-1218, 0, 44), V(-1196, 0, 50), V(-1174, 0, 42), V(-1208, 0, 80), V(-1182, 0, 86) }) { GlampDome(c, k++); Solids.Add(Rect.MinMaxRect(c.x - 3.4f, c.z - 3.4f, c.x + 3.4f, c.z + 3.4f)); }
+            foreach (var c in new[] { V(-1222, 0, 94), V(-1160, 0, 66), V(-1165, 0, 92) }) { SafariTent(c, k++); Solids.Add(Rect.MinMaxRect(c.x - 2.7f, c.z - 3.3f, c.x + 2.7f, c.z + 3.3f)); }
             // String lights along the path between the domes.
-            for (float x = a.xMin + 14; x < a.xMax - 6; x += 7)
-                Shapes.Cylinder(g, V(x, 1.5f, 64), V(0.12f, 1.5f, 0.12f), PineTrim, "Light post");
-            for (float x = a.xMin + 14; x < a.xMax - 10; x += 1.4f)
+            Place(V(a.center.x, 0, 64), 36, "Glamp path", (q, snow, lit) =>
             {
-                var b = Shapes.Ball(g, V(x, 2.8f - 0.25f * Mathf.Sin((x - a.xMin) / 7 * Mathf.PI), 64), 0.18f, Shapes.Glow(Shapes.Hex("#FFE2A8")), "Bulb");
-                LampGlows.Add(b.GetComponent<Renderer>());
-            }
+                q.Ground(Surf.Get("gravel", "#B5AC9C"), Rect.MinMaxRect(a.xMin + 8 - a.center.x, -1.1f, a.xMax - 8 - a.center.x, 1.1f), 0.03f); var last = Vector3.zero; int i = 0;
+                for (float x = a.xMin + 14; x < a.xMax - 6; x += 7, i++) { var p = V(x - a.center.x, 0, i % 2 == 0 ? -1.5f : 1.5f); q.Tube(Hewn, p, p + V(0, 3.1f, 0), 0.07f, 7); snow.Heap(p + V(0, 3.08f, 0), 0.1f, 0.09f, 1, 0, 7, 3, 0); if (i > 0) Bulbs(q, last + V(0, 3, 0), p + V(0, 3, 0), 0.4f, i); last = p; }
+            });
         }
 
         // ---------- The rink and the hot springs ----------
@@ -217,47 +138,25 @@ namespace PocketPet
         {
             var g = new GameObject("Ice rink").transform; g.SetParent(root0, false);
             var c = RinkC;
-            Shapes.Box(g, c + V(0, 0.06f, 0), V(RinkHX * 2, 0.12f, RinkHZ * 2), Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.92f), "Ice");
-            var boards = Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.4f);
-            var cap = Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.4f);
-            foreach (int s in new[] { -1, 1 })
-            {
-                Shapes.Box(g, c + V(0, 0.5f, s * RinkHZ), V(RinkHX * 2, 1.0f, 0.2f), boards, "Boards");
-                Shapes.Box(g, c + V(0, 1.02f, s * RinkHZ), V(RinkHX * 2, 0.08f, 0.28f), cap, "Board cap");
-                // The end boards leave a gate on the north side.
-                Shapes.Box(g, c + V(s * RinkHX, 0.5f, -2), V(0.2f, 1.0f, RinkHZ * 2 - 4), boards, "End boards");
-                Shapes.Box(g, c + V(s * RinkHX, 1.02f, -2), V(0.28f, 0.08f, RinkHZ * 2 - 4), cap, "Board cap");
-            }
-            for (float x = -RinkHX + 3; x < RinkHX; x += 8)
-            {
-                Shapes.Cylinder(g, c + V(x, 2.5f, RinkHZ + 1.5f), V(0.16f, 2.5f, 0.16f), PineTrim, "Lamp post");
-                var lamp = Shapes.Ball(g, c + V(x, 5.1f, RinkHZ + 1.5f), 0.5f, Shapes.Glow(Shapes.Hex("#FFE2A8")), "Rink lamp");
-                LampGlows.Add(lamp.GetComponent<Renderer>());
-            }
+            RinkLook(root0);
             RinkBench = c + V(-6, 0, RinkHZ + 2.4f);
             BenchAt(g, RinkBench, 180);
             Sign(c + V(0, 2.4f, RinkHZ + 0.2f), 0, "PINECREST ICE RINK", "#2D6CDF", 6, 0.8f, g);
+            Sign(c + V(0, 2.4f, RinkHZ + 0.05f), 180, "PINECREST ICE RINK", "#2D6CDF", 6, 0.8f, g);
             Solids.Add(Rect.MinMaxRect(c.x - RinkHX - 0.2f, c.z - RinkHZ - 0.2f, c.x + RinkHX + 0.2f, c.z - RinkHZ + 0.2f));
 
             // The hot springs: two steaming pools in a ring of rocks.
             var hs = new GameObject("Hot springs").transform; hs.SetParent(root0, false);
-            var rock = Shapes.Mat(Shapes.Hex("#6E6A66"), 0.15f);
             var water = Surf.Water("#4FA8B0", 0.8f);
             for (int p = 0; p < SpringPools.Length; p++)
             {
                 var at = SpringPools[p];
                 float r = p == 0 ? 4.2f : 3.2f;
                 Shapes.Cylinder(hs, at + V(0, 0.12f, 0), V(r * 2, 0.06f, r * 2), water, "Spring water");
-                int n = Mathf.RoundToInt(r * 4.2f);
-                for (int i = 0; i < n; i++)
-                {
-                    float an = i * Mathf.PI * 2 / n;
-                    var b = Shapes.Ball(hs, at + V(Mathf.Cos(an) * r, 0.25f, Mathf.Sin(an) * r), 1.0f + (i * 37 % 5) * 0.12f, rock, "Spring rock");
-                    b.transform.localScale = V(1.3f, 0.75f, 1.1f) * (0.9f + (i * 13 % 4) * 0.08f);
-                }
                 var steam = new GameObject("Steam").transform; steam.SetParent(hs, false); steam.position = at + V(0, 0.3f, 0);
                 pineSteam.Add(steam);
             }
+            SpringsLook(hs);
             SpringsBench = SpringPools[0] + V(0, 0, 5.6f);
             BenchAt(hs, SpringsBench, 180);
             Sign(SpringPools[0] + V(-5.6f, 1.6f, 4), 0, "HOT SPRINGS", "#5A3E2B", 3.6f, 0.6f, hs);
@@ -269,10 +168,7 @@ namespace PocketPet
         {
             var b = new GameObject("Bench").transform; b.SetParent(g, false);
             b.position = at; b.rotation = Quaternion.Euler(0, yaw, 0);
-            var wood = Look.Wood("#8C6A48", 0.6f);
-            Shapes.Box(b, V(0, 0.45f, 0), V(2.4f, 0.1f, 0.6f), wood, "Seat").transform.localPosition = V(0, 0.45f, 0);
-            Shapes.Box(b, V(0, 0.8f, -0.3f), V(2.4f, 0.6f, 0.08f), wood, "Back").transform.localPosition = V(0, 0.8f, -0.3f);
-            foreach (var dx in new[] { -1.05f, 1.05f }) Shapes.Box(b, V(dx, 0.22f, 0), V(0.08f, 0.45f, 0.5f), PineTrim, "Leg").transform.localPosition = V(dx, 0.22f, 0);
+            var k = new Kit { Chart = true }; LogBench(new Pen(k, 0, 0, 180)); k.Build(b, "Log bench", true, true); b.localScale = V(1.25f, 1, 1);
         }
 
         // ---------- The ranger station and the patrol hut ----------
@@ -295,8 +191,6 @@ namespace PocketPet
             var picks = new List<(Vector3 front, float yaw, bool aframe)>();
             for (int i = 0; i < pineAFrames.Count && picks.Count < 4; i += 2) picks.Add((pineAFrames[i], 180, true));
             for (int i = 1; i < pineNorthHomes.Count && picks.Count < 6; i += 3) picks.Add((pineNorthHomes[i], 0, false));
-            var tub = Shapes.Mat(Shapes.Hex("#7A5236"), 0.2f);
-            var tubWater = Surf.Water("#4FA8B8", 0.6f);
             foreach (var (front, yaw, aframe) in picks)
             {
                 var rot = Quaternion.Euler(0, yaw, 0);
@@ -307,8 +201,7 @@ namespace PocketPet
                 var wallFront = aframe ? front : front - rot * V(0, 0, 3.4f);
                 // A hot tub on the deck side and a FOR SALE sign by the road.
                 var tubAt = wallFront + rot * V(aframe ? 5.6f : 7.4f, 0, 1.6f);
-                Shapes.Cylinder(g, tubAt + V(0, 0.45f, 0), V(2.4f, 0.45f, 2.4f), tub, "Hot tub");
-                Shapes.Cylinder(g, tubAt + V(0, 0.92f, 0), V(2.1f, 0.02f, 2.1f), tubWater, "Hot tub water");
+                HotTub(tubAt, yaw);
                 var steam = new GameObject("Steam").transform; steam.SetParent(g, false); steam.position = tubAt + V(0, 1.0f, 0);
                 pineSteam.Add(steam);
                 var post = stand + rot * V(-2.4f, 0, 1.6f);
@@ -324,36 +217,8 @@ namespace PocketPet
         {
             var g = new GameObject("Winter Festival").transform; g.SetParent(root0, false);
             PineFestival = g.gameObject;
-            var ice = Shapes.Mat(new Color(0.78f, 0.9f, 0.98f, 1), 0.95f);
             var baseAt = RinkC + V(0, 0, RinkHZ + 9);
-            // A bear standing up.
-            var b = baseAt + V(-12, 0, 0);
-            Shapes.Box(g, b + V(0, 0.3f, 0), V(2, 0.6f, 2), ice, "Plinth");
-            Shapes.Ball(g, b + V(0, 1.6f, 0), 1.8f, ice, "Bear body").transform.localScale = V(1.5f, 2.0f, 1.3f);
-            Shapes.Ball(g, b + V(0, 3.0f, 0), 1.0f, ice, "Bear head");
-            foreach (int s in new[] { -1, 1 }) Shapes.Ball(g, b + V(s * 0.38f, 3.45f, 0), 0.35f, ice, "Bear ear");
-            // A snowflake.
-            var f = baseAt + V(-4, 0, 0);
-            Shapes.Box(g, f + V(0, 0.3f, 0), V(1.4f, 0.6f, 1.4f), ice, "Plinth");
-            for (int i = 0; i < 3; i++) Shapes.Box(g, f + V(0, 2.4f, 0), V(0.3f, 3.2f, 0.3f), ice, "Flake arm").transform.localRotation = Quaternion.Euler(0, 0, i * 60);
-            // A castle.
-            var k = baseAt + V(4, 0, 0);
-            Shapes.Box(g, k + V(0, 1.0f, 0), V(3, 2.0f, 2.4f), ice, "Castle");
-            foreach (int s in new[] { -1, 1 })
-            {
-                Shapes.Cylinder(g, k + V(s * 1.6f, 1.6f, 0), V(0.9f, 1.6f, 0.9f), ice, "Tower");
-                var cone = new MB(); cone.Cone(k + V(s * 1.6f, 0, 0), 0.6f, 3.2f, 4.4f, 8, 0);
-                Emit(cone, ice, "Spire", false, g);
-            }
-            // A swan.
-            var w = baseAt + V(12, 0, 0);
-            Shapes.Box(g, w + V(0, 0.3f, 0), V(2, 0.6f, 1.4f), ice, "Plinth");
-            Shapes.Ball(g, w + V(0, 1.1f, 0), 1.4f, ice, "Swan body").transform.localScale = V(1.9f, 1.0f, 1.2f);
-            Shapes.Pill(g, w + V(0.6f, 1.9f, 0), V(0.25f, 0.6f, 0.25f), ice, "Swan neck").transform.localRotation = Quaternion.Euler(0, 0, -12);
-            Shapes.Ball(g, w + V(0.75f, 2.5f, 0), 0.42f, ice, "Swan head");
-            // The banner arch.
-            foreach (int s in new[] { -1, 1 }) Shapes.Box(g, baseAt + V(s * 17, 2.6f, 2), V(0.4f, 5.2f, 0.4f), PineTrim, "Arch post");
-            Shapes.Box(g, baseAt + V(0, 5.0f, 2), V(34.4f, 0.4f, 0.4f), PineTrim, "Arch beam");
+            IceArt(g, baseAt);
             Sign(baseAt + V(0, 5.9f, 2.25f), 0, "PINECREST WINTER FESTIVAL", "#2D6CDF", 11, 1.1f, g);
             Sign(baseAt + V(0, 5.9f, 1.75f), 180, "PINECREST WINTER FESTIVAL", "#2D6CDF", 11, 1.1f, g);
             g.gameObject.SetActive(false);
@@ -366,7 +231,7 @@ namespace PocketPet
             var g = new GameObject("Mesa Airstrip").transform; g.SetParent(root0, false);
             var m = Mtn.Mesa; float h = Mtn.MesaH;
             float zc = m.center.y;
-            Shapes.Box(g, V(m.center.x, h + 0.04f, zc - 2), V(m.width - 14, 0.08f, 12), Shapes.Mat(Shapes.Hex("#5B5650"), 0.1f), "Gravel runway");
+            Shapes.Box(g, V(m.center.x, h + 0.04f, zc - 2), V(m.width - 14, 0.08f, 12), Surf.Get("gravel", "#7A736A"), "Gravel runway");
             for (float x = m.xMin + 10; x < m.xMax - 10; x += 9)
                 Shapes.Box(g, V(x, h + 0.1f, zc - 2), V(4, 0.02f, 0.4f), Shapes.Mat(Shapes.Hex("#E9E4DA"), 0.2f), "Center line");
             for (float x = m.xMin + 8; x <= m.xMax - 8; x += 12)
@@ -377,28 +242,14 @@ namespace PocketPet
                 }
             // A rusty Quonset hangar at the west end.
             var hg = V(m.xMin + 12, h, m.yMax - 4);
-            var tin = Shapes.Mat(Shapes.Hex("#8C7B6A"), 0.4f);
-            var q = Shapes.Cylinder(g, hg + V(0, 0, 0), V(9, 6, 9), tin, "Hangar");
-            q.transform.localRotation = Quaternion.Euler(0, 0, 90);
-            q.transform.position = hg + V(0, 0, 0);
-            Shapes.Box(g, hg + V(6.05f, 2.0f, 0), V(0.1f, 4.0f, 5.4f), Shapes.Mat(Shapes.Hex("#2A2D33"), 0.3f), "Hangar door");
-            Shapes.Box(g, hg + V(0, -1.0f, 0), V(12, 2, 9.4f), PineStone, "Hangar footing");
+            TinHangar(hg);
             MesaHangar = new Vector3(hg.x + 7.6f, 0, hg.z - 2);
             MesaCrateAt = new Vector3(m.center.x + 20, h, zc + 8);
             Solids.Add(Rect.MinMaxRect(hg.x - 6, hg.z - 4.6f, hg.x + 6, hg.z + 4.6f));
             // A small high-wing plane parked by the hangar.
             var plane = new GameObject("Bush plane").transform; plane.SetParent(g, false);
             plane.position = V(m.xMin + 34, h, zc + 8); plane.rotation = Quaternion.Euler(0, 90, 0);
-            var paint = Shapes.Mat(Shapes.Hex("#E9E4DA"), 0.5f); var stripe = Shapes.Mat(Shapes.Hex("#C8372D"), 0.5f);
-            void P(Vector3 at, Vector3 size, Material mat, string n) { var o = Shapes.Box(plane, at, size, mat, n); o.transform.localPosition = at; }
-            P(V(0, 1.4f, 0), V(1.3f, 1.3f, 7.4f), paint, "Fuselage");
-            P(V(0, 1.4f, 0.4f), V(1.34f, 0.25f, 6.0f), stripe, "Stripe");
-            P(V(0, 2.25f, 0.8f), V(11, 0.14f, 1.5f), paint, "Wing");
-            P(V(0, 2.0f, -3.3f), V(0.12f, 1.4f, 1.0f), stripe, "Tail fin");
-            P(V(0, 1.55f, -3.5f), V(3.4f, 0.1f, 0.9f), paint, "Tail plane");
-            P(V(0, 1.7f, 2.2f), V(1.2f, 0.6f, 1.0f), Shapes.Mat(new Color(0.4f, 0.6f, 0.75f, 1), 0.95f), "Windshield");
-            P(V(0, 1.4f, 3.8f), V(0.2f, 1.8f, 0.08f), PineTrim, "Propeller");
-            foreach (int s in new[] { -1, 1 }) P(V(s * 0.9f, 0.35f, 1.4f), V(0.25f, 0.7f, 0.25f), PineTrim, "Wheel");
+            BushPlaneLook(plane);
             Solids.Add(Rect.MinMaxRect(plane.position.x - 3.8f, plane.position.z - 1.0f, plane.position.x + 3.8f, plane.position.z + 1.0f));
             // A windsock and fuel drums.
             var ws = V(m.xMax - 10, h, m.yMax - 3);
@@ -432,23 +283,8 @@ namespace PocketPet
         {
             var g = new GameObject("Silver Queen mine").transform; g.SetParent(root0, false);
             var a = MineAt;
-            var rock = Shapes.Mat(Shapes.Hex("#6E6A66"), 0.12f);
-            // The hillside the adit is cut into.
-            var hill = Shapes.Ball(g, a + V(-9, 0, 0), 22, rock, "Rock face");
-            hill.transform.localScale = V(18, 13, 24);
-            foreach (var (o, s) in new[] { (V(-6, 0, 9), 9f), (V(-7, 0, -10), 10f), (V(-14, 2, 2), 12f) })
-                Shapes.Ball(g, a + o, s, rock, "Boulder").transform.localScale = V(s, s * 0.7f, s);
-            Shapes.Ball(g, a + V(-10, 5.4f, 0), 16, PineSnow, "Snow cap").transform.localScale = V(14, 3, 19);
-            // The timber portal and the black mouth.
-            var timber = Look.Wood("#5A3E2B", 0.6f);
-            Shapes.Box(g, a + V(-0.6f, 1.6f, 0), V(0.6f, 3.2f, 3.6f), Shapes.Mat(Shapes.Hex("#0E0F12"), 0.0f), "Adit");
-            foreach (int s in new[] { -1, 1 }) Shapes.Box(g, a + V(0, 1.7f, s * 1.9f), V(0.4f, 3.4f, 0.4f), timber, "Portal post");
-            Shapes.Box(g, a + V(0, 3.5f, 0), V(0.5f, 0.45f, 4.6f), timber, "Portal beam");
-            Sign(a + V(0.3f, 4.2f, 0), 90, "SILVER QUEEN MINE  ·  1887", "#5A3E2B", 4.6f, 0.6f, g);
-            // Rails out of the mine and an ore cart.
-            foreach (int s in new[] { -1, 1 }) Shapes.Box(g, a + V(4, 0.06f, s * 0.55f), V(9, 0.08f, 0.1f), PineRail, "Rail");
-            for (float x = 0.5f; x < 8.5f; x += 0.9f) Shapes.Box(g, a + V(x, 0.03f, 0), V(0.3f, 0.06f, 1.6f), timber, "Tie");
-            Shapes.Box(g, a + V(5, 0.75f, 0), V(1.6f, 0.9f, 1.2f), Shapes.Mat(Shapes.Hex("#5B4A3A"), 0.4f), "Ore cart");
+            MineLook(a);
+            Sign(a + V(0.62f, 4.5f, 0), 90, "SILVER QUEEN MINE  ·  1887", "#5A3E2B", 4.6f, 0.6f, g);
             // Blue barrels and a vent pipe: someone's been busy in here.
             for (int i = 0; i < 3; i++) Shapes.Cylinder(g, a + V(2.4f, 0.55f, 2.6f + i * 0.9f), V(0.8f, 0.55f, 0.8f), Shapes.Mat(Shapes.Hex("#2E6FB2"), 0.4f), "Barrel");
             Shapes.Cylinder(g, a + V(-2.5f, 6.5f, -1.5f), V(0.4f, 1.4f, 0.4f), PineRail, "Vent pipe");
