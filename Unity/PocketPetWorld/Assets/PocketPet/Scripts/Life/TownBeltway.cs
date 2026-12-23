@@ -121,7 +121,9 @@ namespace PocketPet
             // Eastbound to northbound: off to the right, up to 21 m, left over the southbound beltway
             // into the gap, down, and into the northbound beltway from the left.
             float zr = ze - 1.5f - 16;
-            var m2 = new WayPen(I + " to I-410 North", 3.5f, 1, xdiv, ze - 1.5f, 90).Go(2).Shift(16, 60).Go(gx - 100 - (xdiv + 62)).Turn(100, -90)
+            // Start in the right lane of the interstate where it really is at xdiv (I-10 East is still sliding 6 m south there).
+            float z0 = Mathf.Max(ze - 1.5f, EB.At(EB.Near(xdiv, ze)).z - 2.5f);
+            var m2 = new WayPen(I + " to I-410 North", 3.5f, 1, xdiv, z0, 90).Go(2).Shift(16 + z0 - (ze - 1.5f), 60).Go(gx - 100 - (xdiv + 62)).Turn(100, -90)
                 .Go(40).Shift(1853.5f - gx, 140).Go(30).Done();
             float zN = zr + 100;
             Prof(m2, yE, BeltH, (xdiv + 63, zr, yE), (1784, ze + 7, BeltL4), (1800, zr + 30, BeltL4), (gx + 5, zN + 125, BeltH));
