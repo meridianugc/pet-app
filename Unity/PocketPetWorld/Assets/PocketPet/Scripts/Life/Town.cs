@@ -46,7 +46,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3270, 1380 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge
+        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3600, 1380 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge
         /// Where the camera may roam outdoors.
         public Rect CamBounds => Abroad.Here != null ? Abroad.Here.Area : new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -105,6 +105,7 @@ namespace PocketPet
             ServiceRoads();
             StackRoads();
             SilverBayRoads();
+            I10Roads();
             PalmShoresRoads();
             PinecrestRoads();
             AirportRoads();
@@ -134,6 +135,7 @@ namespace PocketPet
             // Loop 1 has no stoplights: traffic flows through its exits.
             foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = n.Index * 3.7f; }
             PlanOverpasses();
+            PlanI10();
 
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
@@ -153,6 +155,7 @@ namespace PocketPet
             DuneLand();
             CottageLand();
             SilverBay();
+            I10Dressing();
             PalmShores();
             Pinecrest();
             Airport();
@@ -486,6 +489,7 @@ namespace PocketPet
                 if (p.x > -66 && p.y > -44 && p.y < -24) continue;    // parking lot
                 if (DownStation.Contains(p)) continue;
                 float s = 0.8f + (float)rng.NextDouble() * 0.5f;
+                if (NearWay(p.x, p.y, 3)) continue;     // under I-10
                 if (i % 4 == 0) Catalog.Spawn(root, new[] { "Pine_2", "Pine_1", "tree-large" }, V(p.x, 0, p.y), i * 47, V(2.6f * s, 6.5f * s, 2.6f * s), true, "Pine");
                 else Tree(V(p.x, 0, p.y), 2.8f * s, 6f * s);
                 if (i % 3 == 0) Catalog.Spawn(root, new[] { "Bush_Common", "Bush_Common_Flowers" }, V(p.x + 1.6f, 0, p.y + 0.8f), i * 31, V(1.2f, 0.9f, 1.2f), true, "Bush");

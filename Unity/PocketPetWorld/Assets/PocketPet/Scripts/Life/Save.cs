@@ -216,6 +216,12 @@ namespace PocketPet
         public int brandColor;
         public float brandRep;
         public List<Client> clients = new List<Client>();
+        // The law fights back (LifeCase.cs): evidence board, the rat, stings.
+        public List<Evidence> evidence = new List<Evidence>();
+        public string ratName = "";
+        public int ratDay = -1, burnerUntil = -1, stings, stingsDodged, ratsCaught;
+        public List<string> ratClues = new List<string>();
+        public List<string> burnedNames = new List<string>();
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
@@ -260,6 +266,10 @@ namespace PocketPet
                         if (s.bulk == null) s.bulk = new List<BulkOrder>();
                         if (s.mktEvents == null) s.mktEvents = new List<MktEvent>();
                         if (s.clients == null) s.clients = new List<Client>();
+                        if (s.evidence == null) s.evidence = new List<Evidence>();
+                        if (s.ratClues == null) s.ratClues = new List<string>();
+                        if (s.burnedNames == null) s.burnedNames = new List<string>();
+                        if (s.ratName == null) s.ratName = "";
                         if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
