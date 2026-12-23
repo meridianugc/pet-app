@@ -103,6 +103,7 @@ namespace PocketPet
                 if (!InCar) { You.ResetAll(); EnterCar(); }
                 Hud.CloseModal();
                 var a = ways[0].At(from); var d0 = ways[0].Dir(from);
+                MyCar.Fuel = 100;
                 MyCar.Stop();
                 MyCar.transform.SetPositionAndRotation(a + Vector3.up * 0.05f, Quaternion.LookRotation(d0));
                 Rig.Bounds = Town.CamBounds;
