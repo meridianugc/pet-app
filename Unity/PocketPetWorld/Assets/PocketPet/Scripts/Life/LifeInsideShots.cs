@@ -29,7 +29,7 @@ namespace PocketPet
             {
                 if (w == null) { log.AppendLine(name + ": no room"); yield break; }
                 ShopIn = w; You.ResetAll(); You.Grid = w.Grid; You.Place(w.Entry, 90); MochiAway = true;
-                Rig.Mode = CameraRig.View.Overview; Rig.Bounds = w.Bounds; Rig.EnterRoom(55);
+                Rig.Mode = CameraRig.View.Overview; Rig.Bounds = w.Bounds; Rig.EnterRoom(w.EntryYaw + 5);
                 yield return snap(shot + "-" + name + "-walk-in", 2.5f); shot++;
                 float W = w.W, D = w.D;
                 yield return Eye(w, name + "-in", new Vector3(1.0f, 1.75f, 1.0f), new Vector3(W * 0.62f, 1.1f, D * 0.78f));
@@ -79,7 +79,7 @@ namespace PocketPet
                 yield return Room(Villa, "villa", (V(8.2f, 1.7f, 5.6f), V(3, 0.8f, 2)), (V(13.6f, 1.7f, 2.2f), V(10, 1.0f, 6.6f)), (V(6.4f, 1.7f, 7.6f), V(2.6f, 0.7f, 11)), (V(17.4f, 1.7f, 7.6f), V(15, 0.9f, 11)));
                 yield return Room(Cottage, "cottage", (V(6.6f, 1.7f, 2.4f), V(3, 0.9f, 6.6f)), (V(13.6f, 1.7f, 2.6f), V(11, 1.0f, 6.8f)), (V(6.4f, 1.7f, 7.6f), V(2.6f, 0.7f, 11)), (V(17.4f, 1.7f, 7.6f), V(13, 0.9f, 11)));
                 yield return Room(Bowl, "bowl", (V(8, 1.7f, 2.2f), V(12, 0.8f, 12)), (V(6, 1.7f, 6.4f), V(3, 1.0f, 10)));
-                yield return Room(Club, "club"); yield return Room(LoungeRoom, "lounge"); yield return Room(Vault, "vault"); yield return Room(SecretRoom, "hideout");
+                yield return Room(Club, "club"); yield return Room(LoungeRoom, "lounge"); yield return Room(Vault, "vault"); yield return Room(SecretRoom, "hideout", (V(1, 1.7f, 3), V(14, 1.3f, 3)), (V(36.6f, 1.75f, 1.2f), V(26, 1.0f, 12)), (V(21.5f, 1.75f, 12.8f), V(33, 0.9f, 5)));
                 if (Jobs.TryGetValue("army", out var camp)) yield return Room(camp, "camp", (V(35, 1.8f, 21), V(29, 1.0f, 29)), (V(39.5f, 1.8f, 4.0f), V(39, 0.9f, 11)), (V(30, 1.8f, 12), V(30, 1.0f, 15)), (V(30, 1.8f, 4.0f), V(30, 1.2f, 9)));
                 Save.minute = 21 * 60; yield return Room(Villa, "villa-night");
             }
@@ -102,6 +102,14 @@ namespace PocketPet
                 {
                     if (!InTower || towerIn != kind) { if (InTower) LeaveTower(); EnterTower(kind, f); } else BuildFloor(kind, f);
                     You.ResetAll(); You.Grid = Tower.Grid; You.Place(f == 1 ? Tower.O + V(14, 0, 2.4f) : Tower.CabOutside, f == 1 ? 0 : 180); TowerCamera(true);
+                    // Everything you can use has to be within reach on foot.
+                    var from = HouseGrid.ToCell(You.transform.position); int ok = 0;
+                    foreach (var t in Tower.Things)
+                    {
+                        if (t == null) continue; var to = HouseGrid.ToCell(t.Stand); var path = from == to ? null : Tower.Grid.FindPath(from, to);
+                        if (from == to || (path != null && path.Count > 0 && path[path.Count - 1] == to)) ok++; else log.AppendLine($"   OUT OF REACH {name}: {t.Id} at {t.Stand - Tower.O}");
+                    }
+                    log.AppendLine($"   {name}: {ok} of {Tower.Things.Count} things in reach");
                     yield return snap(shot + "-" + name + "-walk-in", 2.5f); shot++;
                     yield return Eye(Tower, name + "-left", V(13, 1.75f, 9.4f), V(2, 0.9f, 4)); yield return Eye(Tower, name + "-right", V(13, 1.75f, 9.4f), V(25, 0.9f, 14));
                     CameraRig.CloseInside = false; TowerCamera(true); yield return snap(shot + "-" + name + "-above", 1.2f); shot++; CameraRig.CloseInside = true;
@@ -109,7 +117,7 @@ namespace PocketPet
                 BuyTower(0, true); BuyTower(1, false); Hud.CloseModal();
                 yield return Floor(0, 1, "halden-lobby"); yield return Floor(0, 3, "tenant"); yield return Floor(0, 8, "food-court"); yield return Floor(0, 12, "tower-gym"); yield return Floor(0, 18, "security"); yield return Floor(0, 24, "executive");
                 yield return Floor(1, 1, "vantage-lobby"); yield return Floor(1, 6, "apartments"); yield return Floor(1, 23, "sky-lounge"); yield return Floor(1, 24, "penthouse");
-                yield return Floor(2, 2, "open-office"); yield return Floor(2, 3, "call-center"); yield return Floor(2, 25, "roof");
+                yield return Floor(0, 25, "halden-roof"); yield return Floor(1, 2, "mail-room"); yield return Floor(1, 25, "vantage-roof"); yield return Floor(2, 1, "highrise-lobby"); yield return Floor(2, 2, "open-office"); yield return Floor(2, 3, "call-center"); yield return Floor(2, 25, "roof");
                 LeaveTower();
             }
             CameraRig.ThirdPerson = true; ShopIn = null; You.Grid = null; You.Place(new Vector3(0, 0, -57), 0); Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds;

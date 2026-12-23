@@ -139,6 +139,13 @@ namespace PocketPet
                 Ceil = "truss", CeilHex = "#4E5054", H = 3.6f, Lamp = "panel", Glow = "#FFE9CC", Light = "#FFE2BC", View = null, Power = 2.0f, Decor = Furnish("#5A3E2B", "#2B2E34", "#C8322B", "#3A3E46", "#4B5A3A", "#25272B", false, 1)
             }, T, HideW, Doorway(2, TunnelZ, 2.4f, 2.5f));
             float gap1 = TunnelZ + 1.25f;
+            EntryYaw = 305;
+            // The tunnel's near wall and its roof. They're there at eye level and gone from above, like the room's own.
+            inside = new Rect(O.x - 1.2f, O.z, T + HideW + 1.2f, D); rooms.Clear();
+            rooms.Add(new Rect(O.x - 1.2f, O.z + TunnelZ - 1.4f, T + 1.2f, 2.8f)); rooms.Add(new Rect(O.x + T, O.z, HideW, D));
+            UpperWall(P(T / 2 - 0.6f, 1.75f, TunnelZ - 1.55f), V(T + 1.2f, 2.5f, 0.3f), concrete); UpperWall(P(T / 2 - 0.6f, 3.08f, TunnelZ), V(T + 1.2f, 0.16f, 3.4f), concrete);
+            for (int i = 0; i < 9; i++) { float x = -0.4f + i * 2.5f; UpperWall(P(x, 1.75f, TunnelZ - 1.36f), V(0.22f, 2.5f, 0.1f), gunmetal); UpperWall(P(x, 2.94f, TunnelZ), V(0.22f, 0.12f, 2.8f), gunmetal); }
+            UpperWall(P(T - 0.3f, 2.75f, TunnelZ), V(0.3f, 0.6f, 2.8f), concrete); UpperWall(P(T / 2, 2.86f, TunnelZ - 0.7f), V(T, 0.26f, 0.42f), steel);
             // Red light strips along the top of the walls, cool white down-lights.
             Shapes.Box(root, R(HideW / 2, 2.95f, D - 0.02f), V(HideW, 0.05f, 0.05f), red, "Strip");
             Shapes.Box(root, R(HideW - 0.02f, 2.95f, D / 2), V(0.05f, 0.05f, D), red, "Strip");

@@ -71,7 +71,13 @@ namespace PocketPet
             Block(V(12, 0, 8.9f), 0, V(2.1f, 1, 4.4f));
             Block(V(12, 0, 6.9f), 0, V(2.8f, 1, 2.8f));
             // Mirror wall with gold frame and curtains at the sides.
-            Shapes.Box(root, P(12, 2.0f, D - 0.05f), V(8.6f, 3.0f, 0.04f), Shapes.Mat(Shapes.Hex("#B8C2D6"), 1f), "Mirror");
+            Shapes.Box(root, P(12, 2.0f, D - 0.05f), V(8.6f, 3.0f, 0.04f), Shapes.Mat(Shapes.Hex("#2E1B26"), 0.6f), "Mirror back");
+            var bulb = Shapes.Glow(Shapes.Hex("#FFD9A0")); string[] smoke = { "#5B4450", "#4B3844", "#6A505C" };
+            var wall = new Kit { Chart = true };
+            for (int c = 0; c < 8; c++) for (int r = 0; r < 3; r++) wall.Box(Shapes.Mat(Shapes.Hex(smoke[(c * 2 + r) % 3]), 0.92f), P(12 - 3.76f + c * 1.075f, 1.0f + r * 1.0f, D - 0.08f), V(1.03f, 0.95f, 0.03f));
+            for (int c = 0; c <= 8; c++) wall.Box(gold, P(12 - 4.3f + c * 1.075f, 2.0f, D - 0.09f), V(0.035f, 3.0f, 0.05f));
+            for (int c = 0; c < 22; c++) wall.Box(bulb, P(12 - 4.2f + c * 0.4f, 3.55f, D - 0.13f), V(0.07f, 0.07f, 0.05f));
+            wall.Build(root, "Mirror wall", false, true);
             Shapes.Box(root, P(12, 3.55f, D - 0.07f), V(9.0f, 0.12f, 0.08f), gold, "Frame");
             foreach (var x in new[] { 7.3f, 16.7f })
                 Put(new[] { "drape" }, V(x, 0, D - 0.25f), 180, V(1.0f, 3.7f, 0.2f), false);
