@@ -48,7 +48,9 @@ namespace PocketPet
                 ("1029-little-canal", "italy", 13f, V3(2100, 1.8f, -640), V3(2104, 4, -720), 72f),
                 ("1030-laguna-air", "italy", 17.6f, V3(2050, 70, -760), V3(2360, 0, -640), 60f),
                 ("1031-canal-night", "italy", 21.5f, V3(2150, 3.4f, -546), V3(2260, 4, -536), 70f),
-                ("1032-airport-curb", "italy", 13f, V3(-2130, 2, -985), V3(-2160, 6, -1020), 74f),
+                ("1032-airport-curb", "italy", 13f, V3(-2118, 2, -999), V3(-2160, 5, -1020), 78f),
+                ("1033-airport-gate", "italy", 13f, V3(-2132, 3, -1094), V3(-2164, 4, -1122), 76f),
+                ("1034-airport-air", "italy", 17.6f, V3(-2350, 40, -930), V3(-2150, 6, -1070), 60f),
             },
             "sweden" => new[]
             {
@@ -85,6 +87,7 @@ namespace PocketPet
                 ("1068-arenan", "sweden", 13f, V3(500, 1.8f, -796), V3(500, 16, -880), 74f),
                 ("1069-lake-cabin", "sweden", 13f, V3(-2696, 2.4f, -826), V3(-2694, 2, -850), 78f),
                 ("1070-islet", "sweden", 13f, V3(2080, 9, -640), V3(2160, 1, -600), 66f),
+                ("1080-airport-north", "sweden", 13f, V3(-2118, 2, -999), V3(-2160, 5, -1020), 78f),
                 ("1071-lighthouse", "sweden", 17.6f, Vector3.zero, Vector3.zero, 66f),
                 ("1072-kiruvik-street", "norrland", 11f, V3(476, 1.8f, -221), V3(540, 4, -214), 70f),
                 ("1073-kiruvik-house", "norrland", 11f, V3(497, 1.8f, -221), V3(508, 3, -209), 72f),

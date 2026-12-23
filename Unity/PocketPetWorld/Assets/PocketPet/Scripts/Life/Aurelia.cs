@@ -572,7 +572,7 @@ namespace PocketPet
             float cx = 650, cz = 245;
             var k = K(cx, cz);
             k.Ground(slabs, L.R(503, 103, 797, 497), 0.012f, 0.5f);
-            var way = EuroTex.Cobble("#9A9186"); for (float x = 515; x < 790; x += 24) if (Mathf.Abs(x - cx) > 4) k.Ground(way, L.R(x - 9, 106, x + 9, 164), 0.0135f, 0.5f);
+            var way = EuroTex.Cobble("#9A9186"); for (int i = 0; i < 6; i++) foreach (int e in new[] { -1, 1 }) { float x = cx + e * (14 + i * 24); k.Ground(way, L.R(x - 10, 106, x + 10, 164), 0.0135f, 0.5f); }
             // An oval of dark cobbles, ringed twice in pale stone.
             var cob = EuroTex.Cobble("#857D73"); Vector3 E(float a, float m, float y) => P(cx + Mathf.Cos(a) * 100 * m, y, cz + Mathf.Sin(a) * 76 * m); Vector2 U(Vector3 p) => new Vector2(p.x, p.z) * 0.5f;
             for (int i = 0; i < 48; i++)
@@ -715,29 +715,11 @@ namespace PocketPet
             k.Ground(tarmac, L.R(-2700, -1212, -1700, -1194), 0.014f, 0.25f);
             for (float x = -2690; x < -1710; x += 8) k.Box(Shapes.Mat(Shapes.Hex("#E8C23A"), 0.3f), P(x, 0.025f, -1203), new Vector3(4, 0.01f, 0.3f), 0, 0.5f, true);
             k.Ground(concrete, L.R(-2380, -1194, -1920, -1086), 0.013f, 0.1f);
-            // The terminal: a long glass hall under a wave roof, gates on the airside.
-            float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020;
-            k.Block(EuroTex.Stone("#E6DCCB"), P(-2150, 0, (tz0 + tz1) / 2), new Vector3(tx1 - tx0, 1.2f, tz1 - tz0), 0, 0.5f);
-            k.Box(glass, P(-2150, 7.2f, tz1 - 0.2f), new Vector3(tx1 - tx0, 12, 0.2f), 0, 0.2f);
-            k.Box(glass, P(-2150, 7.2f, tz0 + 0.2f), new Vector3(tx1 - tx0, 12, 0.2f), 0, 0.2f);
-            k.Box(EuroTex.Stone("#E6DCCB"), P(tx0, 7, (tz0 + tz1) / 2), new Vector3(1, 14, tz1 - tz0), 0, 0.5f);
-            k.Box(EuroTex.Stone("#E6DCCB"), P(tx1, 7, (tz0 + tz1) / 2), new Vector3(1, 14, tz1 - tz0), 0, 0.5f);
-            for (float x = tx0; x <= tx1; x += 5) { k.Box(steel, P(x, 7.2f, tz1 - 0.1f), new Vector3(0.22f, 12, 0.3f), 0, 0.5f); k.Box(steel, P(x, 7.2f, tz0 + 0.1f), new Vector3(0.22f, 12, 0.3f), 0, 0.5f); }
-            for (int seg = 0; seg < 10; seg++)
-            {
-                float x = tx0 + 15 + seg * 30;
-                k.Gable(Shapes.Mat(Shapes.Hex("#E9EBEE"), 0.5f), null, P(x, 13.2f, (tz0 + tz1) / 2), 30, tz1 - tz0 + 8, 2.4f, 0, 1.2f, 0.2f);
-            }
-            k.Box(Shapes.Mat(Shapes.Hex("#E9EBEE"), 0.5f), P(-2150, 13.2f, (tz0 + tz1) / 2), new Vector3(tx1 - tx0, 0.4f, tz1 - tz0), 0, 0.5f);
+            // The terminal, the tower, the hangars and everything round the jets.
+            float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020; Town.EuroAirport(L, K, false);
             Solid(tx0 - 0.5f, tz0, tx1 + 0.5f, tz1);
-            Jet.Letters(L.Root, P(-2150, 15.6f, tz1 + 0.6f), 0, "AURELIA INTERNATIONAL", "#0F6E66", 90, 4);
-            Jet.Letters(L.Root, P(-2150, 10.6f, tz1 + 0.3f), 0, "PARTENZE · ARRIVI", "#1C2A44", 40, 1.6f);
-            // The doors and the canopy over the curb.
-            k.Box(Shapes.Mat(Shapes.Hex("#2A3542"), 0.95f), P(-2150, 1.6f, tz1 + 0.05f), new Vector3(5, 3, 0.1f), 0, 0.5f);
-            k.Box(steel, P(-2150, 5.6f, tz1 + 5), new Vector3(tx1 - tx0 - 20, 0.35f, 10), 0, 0.5f);
-            for (float x = tx0 + 15; x < tx1 - 10; x += 22) k.Cyl(steel, P(x, 0, tz1 + 9.4f), 0.22f, 5.6f, 8);
-            // Sidewalk, curb road, parking.
-            k.Box(slabs, P(-2150, 0.05f, -1013), new Vector3(tx1 - tx0 + 60, 0.1f, 14), 0, 0.5f);
+            Jet.Letters(L.Root, P(-2150, 18.6f, tz1 + 11.2f), 0, "AURELIA INTERNATIONAL", "#0F6E66", 90, 3.6f);
+            Jet.Letters(L.Root, P(-2150, 5.95f, tz1 + 2.4f), 0, "PARTENZE · ARRIVI", "#0F6E66", 14, 0.9f);
             k.Ground(tarmac, L.R(-2420, -1006, -1880, -994), 0.014f, 0.25f);
             L.Roads.Add(L.R(-2420, -1006, -1880, -994));
             k.Ground(tarmac, L.R(-2400, -990, -1900, -930), 0.013f, 0.25f);
@@ -755,17 +737,7 @@ namespace PocketPet
             Solid(-2420, -1090, tx0, -1086); Solid(tx1, -1090, -1880, -1086);
             for (float x = -2420; x < -1880; x += 3) { if (x > tx0 && x < tx1) continue; k.Box(steel, P(x, 1.2f, -1088), new Vector3(0.08f, 2.4f, 0.08f), 0, 0.5f); }
             k.Box(Shapes.Mat(Shapes.Hex("#AAB3BC"), 0.4f), P(-2420 + 270, 1.2f, -1088), new Vector3(540, 2.2f, 0.03f), 0, 0.5f);
-            var tw = P(-1880, 0, -1120);
-            k.Cyl(EuroTex.Stone("#E6DCCB"), tw, 4, 34, 16);
-            k.Cyl(glass, tw + Vector3.up * 34, 6.5f, 5, 16, false, 0.5f, 7.2f);
-            k.Cyl(Shapes.Mat(Shapes.Hex("#2B313A"), 0.4f), tw + Vector3.up * 39, 7.4f, 1.2f, 16, true);
-            Solid(-1885, -1125, -1875, -1115);
-            for (int h = 0; h < 2; h++)
-            {
-                float hx = -2560 + h * 90;
-                k.Block(Shapes.Mat(Shapes.Hex("#C9CDD3"), 0.5f), P(hx, 0, -1150), new Vector3(70, 18, 50), 0, 0.5f);
-                k.Box(Shapes.Mat(Shapes.Hex("#5E6670"), 0.5f), P(hx, 8, -1175.1f), new Vector3(60, 16, 0.2f), 0, 0.5f);
-            }
+            for (int h = 0; h < 2; h++) Solid(-2595 + h * 90, -1175, -2525 + h * 90, -1125);
             var lv = new[] { Jet.AureliaAir, Jet.MapleAir, Jet.AureliaAir, Jet.Nordvind, Jet.Skyline };
             for (int g = 0; g < 5; g++)
             {
