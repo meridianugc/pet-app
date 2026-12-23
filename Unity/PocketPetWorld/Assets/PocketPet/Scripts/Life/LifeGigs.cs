@@ -564,6 +564,7 @@ namespace PocketPet
                 ("Quick cash", "Deliveries, pets, nails", "heart", "#FF8A3D"),
                 ("Flips & shifts", "Thrift, bartending, pranks", "heart", "#E86FA6"),
                 ("Design & events", "Rooms, parties, weddings", "couch-and-lamp", "#5E7A5A"),
+                ("Harbor life", "Yachts, charters, seafood", "anchor", "#1F3A5F"),
             };
             // Pictures, three across, with the open one lit.
             const float cell = 80, gap = 5;

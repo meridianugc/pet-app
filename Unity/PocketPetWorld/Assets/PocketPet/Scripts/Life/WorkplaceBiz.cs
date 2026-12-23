@@ -22,6 +22,10 @@ namespace PocketPet
                 case "sparklab": SparkLab(name, color, seed); break;
                 case "designshop": DesignShop(name, color, seed); break;
                 case "boutique": Boutique(name, color, seed); break;
+                case "yachts": YachtsRoom(name, color, seed); break;
+                case "seafood": SeafoodRoom(name, color, seed); break;
+                case "charter": CharterRoom(name, color, seed); break;
+                case "yachtcabin": YachtCabin(name, color, seed); break;
                 case "food": FoodRoom(name, color, seed); break;
                 case "bank": BankRoom(name, color, seed); break;
                 case "studio": StudioRoom(name, color, seed); break;
