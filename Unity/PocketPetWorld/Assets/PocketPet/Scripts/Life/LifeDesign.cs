@@ -30,7 +30,7 @@ namespace PocketPet
         static readonly (string name, string hex)[] DzPaints =
         {
             ("Gallery white", "#EDEDEA"), ("Charcoal", "#3A3D42"), ("Fog", "#C9CCD1"), ("Sand", "#E8D3B9"), ("Terracotta", "#C9774E"), ("Seafoam", "#9CC3D5"),
-            ("Linen", "#F3EBDD"), ("Sage", "#8FA88C"), ("Forest", "#2F5D50"), ("Mustard", "#E9B44C"), ("Blush", "#E8C5C1"), ("Ink", "#1E1E1F"),
+            ("Linen", "#F3EBDD"), ("Sage", "#8FA88C"), ("Forest", "#2F5D50"), ("Mustard", "#E9B44C"), ("Blush", "#E8C5C1"), ("Ink", "#1E1E1F"), ("Camel", "#D9B48F"), ("Sea mist", "#EAF2F4"), ("Cream", "#F1ECE3"), ("Oat", "#D8C7A9"), ("Ivory", "#EFE6D6"), ("Shell pink", "#F3E9E6"),
         };
 
         static readonly (string name, string hex)[] DzRugs =

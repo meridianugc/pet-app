@@ -33,12 +33,14 @@ namespace PocketPet
                 var dict = f.gameObject.activeInHierarchy ? byPlace : byPlaceOff;
                 dict.TryGetValue(place, out long had); dict[place] = had + size;
             }
-            long all = 0, orphans = 0; int orphanCount = 0;
+            long all = 0, orphans = 0, readable = 0, built = 0; int orphanCount = 0, readCount = 0;
             foreach (var m in Resources.FindObjectsOfTypeAll<Mesh>())
             {
                 long size = Profiler.GetRuntimeMemorySizeLong(m); all += size;
                 if (!seen.Contains(m)) { orphans += size; orphanCount++; }
+                if (m.isReadable) { readable += size; readCount++; if (m.GetInstanceID() < 0) built += size; }
             }
+            log.AppendLine("READABLE " + MBf(readable) + " MB in " + readCount + " meshes still keep a spare copy (" + MBf(built) + " MB of them built in code)");
             log.AppendLine("MESHES " + MBf(all) + " MB in all; " + MBf(orphans) + " MB in " + orphanCount + " meshes no renderer in the scene uses");
             void Top(string title, Dictionary<string, long> d)
             {

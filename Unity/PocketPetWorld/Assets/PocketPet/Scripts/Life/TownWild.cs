@@ -110,7 +110,7 @@ namespace PocketPet
                 if (!ours) continue;
                 var at = r.bounds.center; var key = (r.sharedMaterial, Mathf.FloorToInt(at.x / Patch), Mathf.FloorToInt(at.z / Patch));
                 if (!piles.TryGetValue(key, out var pile)) piles[key] = pile = new List<CombineInstance>();
-                pile.Add(new CombineInstance { mesh = f.sharedMesh, transform = r.localToWorldMatrix }); done.Add(r.gameObject);
+                pile.Add(new CombineInstance { mesh = r.transform.up.y > 0.999f ? Shapes.Bottomless(f.sharedMesh) : f.sharedMesh, transform = r.localToWorldMatrix }); done.Add(r.gameObject);
             }
             var holder = new GameObject("Street paint").transform; holder.SetParent(root, false);
             foreach (var kv in piles)

@@ -55,3 +55,46 @@ namespace PocketPet
         }
     }
 }
+
+namespace PocketPet
+{
+    /// Memory diet for the built world. Every mesh the game builds in code keeps a spare copy in main
+    /// memory unless told not to, and on iPhone (where the graphics card shares the same memory) that
+    /// spare copy is pure waste once the shape is on screen: nothing looks different without it. After
+    /// the world is built, this hands every finished, still-readable world mesh to the graphics card
+    /// only. It leaves alone anything code reads or reshapes later: cars (paint and body kits), people
+    /// and animals (outfits are cut from their meshes), skinned meshes and collider meshes.
+    public static class MeshDiet
+    {
+        public static bool Off;   // the wall-audit tour reads meshes back
+
+        public static (int count, long bytes) Release(UnityEngine.Transform root)
+        {
+            if (Off) return (0, 0);
+            var keep = new System.Collections.Generic.HashSet<UnityEngine.Mesh>();
+            foreach (var c in root.GetComponentsInChildren<UnityEngine.MeshCollider>(true)) if (c.sharedMesh != null) keep.Add(c.sharedMesh);
+            foreach (var s in root.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true)) if (s.sharedMesh != null) keep.Add(s.sharedMesh);
+            foreach (var a in root.GetComponentsInChildren<Avatar>(true))
+                foreach (var f in a.GetComponentsInChildren<UnityEngine.MeshFilter>(true)) if (f.sharedMesh != null) keep.Add(f.sharedMesh);
+            foreach (var car in root.GetComponentsInChildren<Car>(true))
+                foreach (var f in car.GetComponentsInChildren<UnityEngine.MeshFilter>(true)) if (f.sharedMesh != null) keep.Add(f.sharedMesh);
+            foreach (var cd in root.GetComponentsInChildren<CarDress>(true))
+                foreach (var f in cd.GetComponentsInChildren<UnityEngine.MeshFilter>(true)) if (f.sharedMesh != null) keep.Add(f.sharedMesh);
+            foreach (var an in root.GetComponentsInChildren<UnityEngine.Animator>(true))
+                foreach (var f in an.GetComponentsInChildren<UnityEngine.MeshFilter>(true)) if (f.sharedMesh != null) keep.Add(f.sharedMesh);
+            int n = 0; long bytes = 0;
+            var done = new System.Collections.Generic.HashSet<UnityEngine.Mesh>();
+            foreach (var f in root.GetComponentsInChildren<UnityEngine.MeshFilter>(true))
+            {
+                var m = f.sharedMesh;
+                // Only shapes the game built itself this run (their ids are negative). Shapes loaded from the
+                // app's model files are shared with things built later, which may still need to read them.
+                if (m == null || m.GetInstanceID() >= 0 || !m.isReadable || keep.Contains(m) || !done.Add(m)) continue;
+                bytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m);
+                m.UploadMeshData(true);
+                n++;
+            }
+            return (n, bytes);
+        }
+    }
+}
