@@ -168,7 +168,18 @@ namespace PocketPet
                     if (city.Overlaps(r))
                     {
                         var inner = Rect.MinMaxRect(Mathf.Max(r.xMin, city.xMin), Mathf.Max(r.yMin, city.yMin), Mathf.Min(r.xMax, city.xMax), Mathf.Min(r.yMax, city.yMax));
-                        k.Ground(cobble, inner, 0, 0.5f);
+                        // The river is left open; it runs well below the streets.
+                        var bed = L.R(RiverW, zs[0], RiverE, zs[zs.Count - 1]);
+                        if (!bed.Overlaps(inner)) k.Ground(cobble, inner, 0, 0.5f);
+                        else
+                        {
+                            float b0 = Mathf.Max(inner.yMin, bed.yMin), b1 = Mathf.Min(inner.yMax, bed.yMax);
+                            if (inner.xMin < bed.xMin) k.Ground(cobble, Rect.MinMaxRect(inner.xMin, inner.yMin, bed.xMin, inner.yMax), 0, 0.5f);
+                            if (inner.xMax > bed.xMax) k.Ground(cobble, Rect.MinMaxRect(bed.xMax, inner.yMin, inner.xMax, inner.yMax), 0, 0.5f);
+                            float m0 = Mathf.Max(inner.xMin, bed.xMin), m1 = Mathf.Min(inner.xMax, bed.xMax);
+                            if (b0 > inner.yMin) k.Ground(cobble, Rect.MinMaxRect(m0, inner.yMin, m1, b0), 0, 0.5f);
+                            if (b1 < inner.yMax) k.Ground(cobble, Rect.MinMaxRect(m0, b1, m1, inner.yMax), 0, 0.5f);
+                        }
                         // The grass around the city's edge in the same tile.
                         if (inner.xMin > r.xMin) k.Ground(grass, Rect.MinMaxRect(r.xMin, r.yMin, inner.xMin, r.yMax), 0, 0.1f);
                         if (inner.xMax < r.xMax) k.Ground(grass, Rect.MinMaxRect(inner.xMax, r.yMin, r.xMax, r.yMax), 0, 0.1f);
@@ -221,12 +232,13 @@ namespace PocketPet
         static void River()
         {
             // Water below the stone embankments, cut by a bridge at every street.
+            foreach (var (z, e) in new[] { (zs[0], -1), (zs[zs.Count - 1], 1) }) K(400, z).Box(stone, P(400, -1.65f, z + e * 0.6f), new Vector3(RiverE - RiverW, 3.3f, 1.2f), 0, 0.5f);
             for (int j = 0; j + 1 < zs.Count; j++)
             {
                 float za = zs[j] + StreetW(zs[j]) / 2, zb = zs[j + 1] - StreetW(zs[j + 1]) / 2;
                 L.Water.Add(L.R(RiverW, za, RiverE, zb));
                 var k = K(400, (za + zb) / 2);
-                k.Ground(water, L.R(RiverW, za, RiverE, zb), -3.2f, 0.25f);
+                k.Ground(water, L.R(RiverW, zs[j], RiverE, zs[j + 1]), -3.2f, 0.25f);   // on under the bridges
                 foreach (var (x, s) in new[] { (RiverW, 1), (RiverE, -1) })
                 {
                     // The embankment leans back, with a towpath at its foot, a band of stone and a balustrade.
@@ -671,14 +683,14 @@ namespace PocketPet
             }
             // The lake with its little temple.
             L.Water.Add(L.R(240, 980, 330, 1060));
-            k.Ground(water, L.R(240, 980, 330, 1060), -0.4f, 0.25f);
-            foreach (var (a, b) in new[] { (P(239.6f, 979.6f), P(330.4f, 979.6f)), (P(330.4f, 979.6f), P(330.4f, 1060.4f)), (P(330.4f, 1060.4f), P(239.6f, 1060.4f)), (P(239.6f, 1060.4f), P(239.6f, 979.6f)) }) Town.EuroLedge(k, travertine, a - Vector3.up * 0.4f, b - Vector3.up * 0.4f, 0.6f, 0.4f);
+            k.Ground(water, L.R(240, 980, 330, 1060), 0.05f, 0.25f);
+            foreach (var (a, b) in new[] { (P(239.6f, 979.6f), P(330.4f, 979.6f)), (P(330.4f, 979.6f), P(330.4f, 1060.4f)), (P(330.4f, 1060.4f), P(239.6f, 1060.4f)), (P(239.6f, 1060.4f), P(239.6f, 979.6f)) }) Town.EuroLedge(k, travertine, a, b, 0.24f, 0.4f);
             var tp = P(285, 0.2f, 1020); var rock = EuroTex.Stone("#A79A84", 0.8f);
             for (int i = 0; i < 26; i++) { float a = i * 0.2417f; k.Box(rock, tp + new Vector3(Mathf.Cos(a) * 8.4f, -0.5f, Mathf.Sin(a) * 8.4f), new Vector3(2 + i % 3 * 0.5f, 1.2f + i % 4 * 0.2f, 1.6f), Quaternion.Euler(i * 7 % 16 - 8, i * 41, i * 5 % 14 - 7), Vector2.one * 0.5f, true, true); }
             for (int s = 0; s < 4; s++) k.Cyl(travertine, tp + Vector3.up * (-0.5f + s * 0.22f), 8 - s * 0.35f, 0.22f, 24);
             for (int c = 0; c < 10; c++) { float a = Mathf.PI * 2 * c / 10; Town.EuroColumn(k, marble, tp + new Vector3(Mathf.Cos(a) * 5.9f, 0.38f, Mathf.Sin(a) * 5.9f), 0.36f, 6); }
             k.Cyl(marble, tp + Vector3.up * 6.4f, 6.5f, 0.6f, 24); k.Cyl(marble, tp + Vector3.up * 7.0f, 6.9f, 0.3f, 24); Town.EuroDome(k, lead, lead, tp + Vector3.up * 7.3f, 6.4f, 3.8f, 10, 0.5f, 24, 5); Town.EuroStatue(k, marble, tp + Vector3.up * 0.38f, 3.2f, 180, 1);
-            for (int b = 0; b < 4; b++) Town.EuroRowboat(k, P(250 + b * 6, -0.35f, 984 + b % 2 * 2), 90 + b * 12, new[] { "#E8E4DC", "#3E6F86", "#A8322A", "#4C6B45" }[b], 4);
+            for (int b = 0; b < 4; b++) Town.EuroRowboat(k, P(250 + b * 6, 0.1f, 984 + b % 2 * 2), 90 + b * 12, new[] { "#E8E4DC", "#3E6F86", "#A8322A", "#4C6B45" }[b], 4);
             for (int t = 0; t < 70; t++)
             {
                 float x = R(10, 345), z = R(810, 1090);
