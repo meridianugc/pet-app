@@ -224,6 +224,8 @@ namespace PocketPet
             }
             else if (cruiseStage == 2)
             {
+                // Nobody launches while you're out on the track.
+                if (cruiseClock < 2.5f && InCar && Mathf.Abs(MyCar.transform.position.x - Town.StripX) < 9.4f && MyCar.transform.position.z > Town.StripBoxZ - 8 && MyCar.transform.position.z < Town.StripEndZ) cruiseClock = 0;
                 float t = cruiseClock - 1;
                 bool go = t >= 1.5f;
                 for (int i = 0; i < 2; i++)
