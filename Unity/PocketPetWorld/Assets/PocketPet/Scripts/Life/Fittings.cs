@@ -48,7 +48,8 @@ namespace PocketPet
                 ["handTruck"] = HandTruck, ["fireplace"] = Fireplace, ["trophy"] = Trophy, ["trophyShelf"] = TrophyShelf, ["golfBag"] = GolfBag, ["helmetRack"] = HelmetRack, ["arcade"] = Arcade, ["clawGame"] = ClawGame, ["shoeWall"] = ShoeWall,
                 ["ballReturn"] = BallReturn, ["petBed"] = PetBed, ["toyBasket"] = ToyBasket, ["bowls"] = Bowls, ["easel"] = Easel, ["armyBunk"] = ArmyBunk, ["footlocker"] = Footlocker, ["messTable"] = MessTable, ["barberChair"] = BarberChair, ["simPod"] = SimPod, ["liftDoors"] = LiftDoors, ["serverRack"] = ServerRack, ["turntable"] = Turntable,
                 ["backBar"] = BackBar, ["longBar"] = LongBar, ["djDesk"] = DjDesk, ["speakerStack"] = SpeakerStack, ["chandelier"] = Chandelier, ["highTable"] = HighTable, ["bottleService"] = BottleService, ["drape"] = Drape, ["boxTruss"] = BoxTruss,
-                ["goKart"] = GoKart, ["hangingPlant"] = HangingPlant, ["trussPost"] = TrussPost, ["carDisc"] = CarDisc, ["hoseReel"] = HoseReel, ["detailCart"] = DetailCart, ["ammoCans"] = AmmoCans, ["armorStand"] = ArmorStand,
+                ["goKart"] = GoKart, ["column"] = Column, ["planterBox"] = PlanterBox, ["turnstile"] = Turnstile, ["mailWall"] = MailWall, ["cctvWall"] = CctvWall, ["bouquet"] = Bouquet, ["grandPiano"] = GrandPiano, ["cableTower"] = CableTower,
+                ["spinBike"] = SpinBike, ["acUnit"] = AcUnit, ["vending"] = Vending, ["binStation"] = BinStation, ["sculpture"] = Sculpture, ["buildStack"] = BuildStack, ["danceTiles"] = DanceTiles, ["hangingPlant"] = HangingPlant, ["trussPost"] = TrussPost, ["carDisc"] = CarDisc, ["hoseReel"] = HoseReel, ["detailCart"] = DetailCart, ["ammoCans"] = AmmoCans, ["armorStand"] = ArmorStand,
             };
 
             static readonly Dictionary<string, GameObject> made = new Dictionary<string, GameObject>();

@@ -39,7 +39,7 @@ namespace PocketPet
             if (f == 1) { HighriseLobby(kind, style.name, style.stone); return; }
             if (f >= 25) { HighriseRoof(); return; }
             int type = HighriseType(kind, f);
-            FloorMat(type == 3 ? Look.Concrete(0.5f) : type == 2 ? Look.Tile("#5C6270", "#545A68", 0.9f) : Look.Tile("#B9BEC8", "#AEB3BE", 0.9f));
+            FloorMat(type == 3 ? Look.Concrete(0.5f) : type == 2 ? Surf.Get("carpet", "#4C5463") : Surf.Get("carpet", "#78808C"));
             BackOfHouse(kind, f, type == 3);
             switch (type)
             {
@@ -55,7 +55,7 @@ namespace PocketPet
 
         void HighriseLobby(int kind, string name, string stone)
         {
-            FloorMat(Look.Tile("#E3E0DA", "#CFCAC1", 0.35f));
+            FloorMat(Surf.Get("marble", "#B9B2A5"));
             var stoneMat = Shapes.Mat(Shapes.Hex(stone), 0.6f);
             var steel = Shapes.Mat(Shapes.Hex("#C9CED8"), 0.8f);
             // Glass front doors (two pairs) in the middle of the front.
@@ -79,8 +79,7 @@ namespace PocketPet
             MakeThing(guard.gameObject, "guard", "Building security", V(15.2f, 0, 5.4f), 0);
             foreach (var x in new[] { 9.0f, 10.4f, 17.6f, 19.0f })
             {
-                Shapes.Box(root, P(x, 0.5f, 10.2f), V(0.25f, 1.0f, 1.0f), steel, "Turnstile");
-                Shapes.Box(root, P(x, 1.02f, 10.2f), V(0.27f, 0.04f, 0.6f), Shapes.Glow(Shapes.Hex("#3DDC97")), "Turnstile light");
+                Put(new[] { "turnstile" }, V(x, 0, 10.2f), 180, V(0.26f, 1.0f, 1.2f), false);
             }
 
             // The directory: every floor and who's on it.
@@ -116,8 +115,7 @@ namespace PocketPet
             BlockRect(0.9f, 11.9f, 7.1f, 17.2f);
             foreach (var x in new[] { 21f, 24.5f })
             {
-                Shapes.Box(root, P(x, 0.8f, 14), V(2.6f, 1.6f, 2.2f), plant, "AC unit");
-                Shapes.Cylinder(root, P(x, 1.62f, 14), V(1.6f, 0.04f, 1.6f), Shapes.Mat(Shapes.Hex("#30333B"), 0.4f), "Fan");
+                Put(new[] { "acUnit" }, V(x, 0, 14), 180, V(2.6f, 1.6f, 2.2f), false);
                 BlockRect(x - 1.4f, 12.8f, x + 1.4f, 15.2f);
             }
             Shapes.Box(root, P(14, 0.5f, 6), V(10, 0.4f, 0.6f), duct, "Duct");
@@ -193,8 +191,8 @@ namespace PocketPet
             }
             Label(V(20.8f, 2.35f, 11.92f), 180, "COPY", "#3A3F4C", 1.1f, 0.3f);
             // The meeting room: glass on the corridor side.
-            Shapes.Box(root, P(23.4f, 1.3f, Z), V(2.0f, 2.6f, 0.05f), TowerGlass(), "Meeting glass");
-            Shapes.Box(root, P(26.6f, 1.3f, Z), V(2.8f, 2.6f, 0.05f), TowerGlass(), "Meeting glass");
+            Glass(V(23.4f, 1.3f, Z), V(2.0f, 2.6f, 0.05f));
+            Glass(V(26.6f, 1.3f, Z), V(2.8f, 2.6f, 0.05f));
             BlockRect(22.4f, Z - 0.1f, 24.4f, Z + 0.1f); BlockRect(25.2f, Z - 0.1f, 28, Z + 0.1f);
             if (!bare)
             {
@@ -236,7 +234,6 @@ namespace PocketPet
 
         void PrivateOffices(int kind, int f)
         {
-            var glassWall = TowerGlass();
             var wallMat = Look.Paint("#E0E2E6");
             // Five offices along the front glass, each with a door onto the hallway.
             for (int i = 0; i < 5; i++)
@@ -244,7 +241,7 @@ namespace PocketPet
                 float x0 = i * 5.6f, x1 = x0 + 5.6f, cx = (x0 + x1) / 2;
                 if (i > 0) Wall(x0, 0.3f, x0, 6.2f, wallMat);
                 // The hallway side is glass with a door gap.
-                Shapes.Box(root, P(x0 + 1.6f, 1.3f, 6.2f), V(3.2f, 2.6f, 0.05f), glassWall, "Office glass");
+                Glass(V(x0 + 1.6f, 1.3f, 6.2f), V(3.2f, 2.6f, 0.05f));
                 BlockRect(x0, 6.1f, x0 + 3.2f, 6.3f);
                 BlockRect(x0 + 4.4f, 6.1f, x1, 6.3f);
                 Shapes.Box(root, P(x0 + 4.4f, 1.3f, 6.2f), V(0.08f, 2.6f, 0.1f), Shapes.Mat(Shapes.Hex("#3B3F48"), 0.6f), "Door frame");
