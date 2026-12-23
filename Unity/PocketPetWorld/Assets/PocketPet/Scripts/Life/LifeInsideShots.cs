@@ -80,6 +80,7 @@ namespace PocketPet
                 yield return Room(Cottage, "cottage", (V(6.6f, 1.7f, 2.4f), V(3, 0.9f, 6.6f)), (V(13.6f, 1.7f, 2.6f), V(11, 1.0f, 6.8f)), (V(6.4f, 1.7f, 7.6f), V(2.6f, 0.7f, 11)), (V(17.4f, 1.7f, 7.6f), V(13, 0.9f, 11)));
                 yield return Room(Bowl, "bowl", (V(8, 1.7f, 2.2f), V(12, 0.8f, 12)), (V(6, 1.7f, 6.4f), V(3, 1.0f, 10)));
                 yield return Room(Club, "club"); yield return Room(LoungeRoom, "lounge"); yield return Room(Vault, "vault"); yield return Room(SecretRoom, "hideout");
+                if (Jobs.TryGetValue("army", out var camp)) yield return Room(camp, "camp", (V(35, 1.8f, 21), V(29, 1.0f, 29)), (V(39.5f, 1.8f, 4.0f), V(39, 0.9f, 11)), (V(30, 1.8f, 12), V(30, 1.0f, 15)), (V(30, 1.8f, 4.0f), V(30, 1.2f, 9)));
                 Save.minute = 21 * 60; yield return Room(Villa, "villa-night");
             }
             if (part == "" || part == "5")
