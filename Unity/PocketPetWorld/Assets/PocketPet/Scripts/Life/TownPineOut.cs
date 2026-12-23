@@ -175,7 +175,7 @@ namespace PocketPet
             Place(c, 6, "Canvas tent", (k, snow, lit) =>
             {
                 k.Box(Surf.Get("planks", "#8A6A4C"), V(0, 0.2f, 0), V(5.4f, 0.4f, 6.6f)); var F = PineFaces(4.4f, 5.8f); foreach (var f in F) f.O += V(0, 0.4f, -2.9f);
-                for (int i = 0; i < 4; i++) { var w = new PineWall("board", "#D9CBAA") { Main = canvas }; var g = new List<Gap>(); if (i == 0) g.Add(new Gap(-0.75f, 0.75f, 0, 2.0f)); PineWallOn(k, F[i], w, 0, 1.9f, i < 2 ? 1.5f : 0, g); }
+                for (int i = 0; i < 4; i++) { var w = new PineWall("board", "#D9CBAA") { Main = canvas }; var g = new List<PineGap>(); if (i == 0) g.Add(new PineGap(-0.75f, 0.75f, 0, 2.0f)); PineWallOn(k, F[i], w, 0, 1.9f, i < 2 ? 1.5f : 0, g); }
                 k.Quad(LateRoom, V(-0.8f, 0.4f, -2.6f), V(-0.8f, 2.4f, -2.6f), V(0.8f, 2.4f, -2.6f), V(0.8f, 0.4f, -2.6f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
                 PineGable(k, snow, new List<Action<Kit>>(), V(0, 2.3f, 0), 90, 5.8f, 4.4f, 1.5f, 0.45f, 0.7f, new PineRoof { Skin = canvas, Under = canvas, Trim = Hewn, Deep = 0.16f, Bare = 0.9f, Tails = false, Ice = false }, seed);
                 foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) k.Tube(Sf("weave", "#E3D8BC", 3), V(e * 2.6f, 2.2f, f * 2.7f), V(e * 3.5f, 0, f * 3.2f), 0.012f, 4, false);
@@ -275,7 +275,7 @@ namespace PocketPet
                 k.Box(Surf.Get("planks", "#8A6A4C"), V(0, h, 0), V(6.6f, 0.16f, 6.6f), 0, 0.5f, true, true); var F = PineFaces(4.4f, 4.4f); foreach (var f in F) f.O += V(0, 0, -2.2f); var board = new PineWall("siding", "#E9E2D0"); var trim = Pt("#2F4F3E", 0.4f); var near = new List<Action<Kit>>();
                 for (int i = 0; i < 4; i++)
                 {
-                    PineWallOn(k, F[i], board, h + 0.08f, h + 1.0f, 0, new List<Gap>()); for (int p = 0; p <= 5; p++) { float x = -2.2f + p * 0.88f; F[i].Slab(k, trim, x - 0.05f, x + 0.05f, h + 1.0f, h + 2.45f, -0.05f, 0.05f, true); } F[i].Slab(k, trim, -2.25f, 2.25f, h + 0.98f, h + 1.06f, -0.09f, 0.06f); F[i].Slab(k, trim, -2.25f, 2.25f, h + 2.4f, h + 2.55f, -0.07f, 0.06f);
+                    PineWallOn(k, F[i], board, h + 0.08f, h + 1.0f, 0, new List<PineGap>()); for (int p = 0; p <= 5; p++) { float x = -2.2f + p * 0.88f; F[i].Slab(k, trim, x - 0.05f, x + 0.05f, h + 1.0f, h + 2.45f, -0.05f, 0.05f, true); } F[i].Slab(k, trim, -2.25f, 2.25f, h + 0.98f, h + 1.06f, -0.09f, 0.06f); F[i].Slab(k, trim, -2.25f, 2.25f, h + 2.4f, h + 2.55f, -0.07f, 0.06f);
                     var r = new PineFace { O = Quaternion.Euler(0, i * 90, 0) * V(0, 0, -3.2f), Q = Quaternion.Euler(0, i * 90, 0), Half = 3.25f }; if (i != 3) PineRailing(k, snow, near, r, -3.25f, 3.25f, h + 0.08f, 0, beam, beam, false, i); else { PineRailing(k, snow, near, r, -3.25f, 1.6f, h + 0.08f, 0, beam, beam, false, i); }
                 }
                 foreach (var p in near) p(k); k.Hip(Surf.Get("shingle", "#3F5E4C"), V(0, h + 2.55f, 0), 4.6f, 4.6f, 1.35f, 0, 0.8f); k.Tube(PineIron, V(0, h + 3.8f, 0), V(0, h + 5.2f, 0), 0.03f, 5);

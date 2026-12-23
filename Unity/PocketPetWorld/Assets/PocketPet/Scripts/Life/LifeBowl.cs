@@ -59,6 +59,7 @@ namespace PocketPet
             Rig.Bounds = Bowl.Bounds;
             Rig.Focus = Bowl.Center; Rig.Yaw = 0; Rig.Pitch = 44; Rig.Distance = 22;
             Rig.Snap();
+            Rig.EnterRoom(50);
             Sfx("ui_open_002", 0.5f);
             if (Save.First("bowl")) Toast("Pinline Lanes! Tap a lane to bowl. Pizza in the back, arcade on the right.");
         }

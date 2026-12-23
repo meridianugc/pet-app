@@ -20,27 +20,16 @@ namespace PocketPet
             var cyan = Shapes.Glow(Shapes.Hex("#5CE1E6"));
             var white = Shapes.Mat(Shapes.Hex("#EDEFF3"), 0.3f);
 
-            Shapes.Box(root, P(W / 2, -0.26f, D / 2), V(W + 1.2f, 0.5f, D + 1.2f), Shapes.Mat(Shapes.Hex("#1C1F26"), 0.3f), "Slab");
-            Look.Ground(root, new Rect(O.x, O.z, W, D), 0.0f, Look.Tile("#2A2E37", "#23262E", 0.5f), "Floor");
-            Shapes.Box(root, P(-0.15f, 1.6f, D / 2), V(0.3f, 3.2f, D + 0.3f), concrete, "Left wall");
             // The right wall opens onto the tunnel to the hideout.
-            float g0 = TunnelZ - 1.35f, g1 = TunnelZ + 1.35f;
-            Shapes.Box(root, P(W + 0.15f, 1.6f, g0 / 2 - 0.075f), V(0.3f, 3.2f, g0 + 0.15f), concrete, "Right wall");
-            Shapes.Box(root, P(W + 0.15f, 1.6f, (g1 + D) / 2 + 0.075f), V(0.3f, 3.2f, D - g1 + 0.15f), concrete, "Right wall");
-            Shapes.Box(root, P(W + 0.15f, 2.95f, TunnelZ), V(0.3f, 0.5f, 2.8f), concrete, "Door lintel");
-            Shapes.Box(root, P(W / 2, 1.6f, D + 0.15f), V(W + 0.6f, 3.2f, 0.3f), concrete, "Back wall");
-            Shapes.Box(root, P(W / 2, 0.15f, -0.1f), V(W + 0.6f, 0.3f, 0.2f), concrete, "Front curb");
+            Enclose(new Town.RoomLook
+            {
+                Floor = "terrazzo", FloorHex = "#4A4E56", Wall = "concrete", WallHex = "#8E9196", Back = "slabs", BackHex = "#6A6F78", Dado = "paint", DadoHex = "#2B3038", DadoH = 0.5f, Trim = "#3A3F48", Frame = "#1A1C20",
+                Ceil = "truss", CeilHex = "#5A5F68", H = 3.7f, Lamp = "panel", Glow = "#F2F8FF", Light = "#EAF4FF", View = null, Power = 2.2f, Decor = Furnish("#5A4232", "#2B3038", "#C8322B", "#C9CED2", "#2F3542", "#25272B", true, 1)
+            }, 0, W, Doorway(2, 2.2f), Doorway(3, TunnelZ, 2.7f, 2.7f));
             // Glowing strips along the top of the walls and the floor edge.
             Shapes.Box(root, P(W / 2, 2.9f, D - 0.02f), V(W, 0.06f, 0.06f), cyan, "Strip");
             Shapes.Box(root, P(W / 2, 0.05f, D - 0.04f), V(W, 0.04f, 0.04f), cyan, "Strip");
             foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 2.9f, D / 2), V(0.06f, 0.06f, D), cyan, "Strip");
-            foreach (var p in new[] { V(4.5f, 3.0f, 4), V(13.5f, 3.0f, 4), V(4.5f, 3.0f, 9.5f), V(13.5f, 3.0f, 9.5f), V(9, 3.0f, 7) })
-            {
-                var l = new GameObject("Light").AddComponent<Light>();
-                l.transform.SetParent(root, false);
-                l.transform.position = O + p;
-                l.type = LightType.Point; l.range = 10; l.intensity = 1.05f; l.color = Shapes.Hex("#EAF4FF"); l.shadows = LightShadows.None;
-            }
             Town.Sign(P(5.4f, 2.3f, D - 0.03f), 180, "THE VAULT", "#5CE1E6", 3.2f, 0.62f, root);
             VaultTunnelDoor(concrete, steel);
             Dugout(-0.3f, W + 0.3f, true, false);
@@ -59,28 +48,24 @@ namespace PocketPet
 
             // ----- Stairs up, on the left wall by the entrance -----
             var door = Group("Stairs door", V(0.05f, 0, 2.2f));
-            Shapes.Box(door.transform, V(0, 1.1f, 0), V(0.08f, 2.2f, 1.1f), Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.6f), "Door");
-            Shapes.Box(door.transform, V(0.02f, 2.3f, 0), V(0.1f, 0.18f, 1.4f), steel, "Frame");
-            Shapes.RoundedBox(door.transform, V(0.08f, 2.62f, 0), V(0.04f, 0.2f, 0.6f), Shapes.Glow(Shapes.Hex("#3DDC97")), "Exit sign", false, 0.02f);
+            Town.Fit.Door(door.transform, V(-0.05f, 0, 0), 270, "#3A3F4C", false, "EXIT", "#1F9D5C");
             Exit = MakeThing(door, "exit", "Stairs up to the garage", V(1.1f, 0, 2.2f), 270);
 
             // ----- Detailing station and tool wall along the back -----
             var cart = Group("Detail cart", V(7.4f, 0, 10.9f));
-            Shapes.RoundedBox(cart.transform, V(0, 0.45f, 0), V(1.0f, 0.9f, 0.55f), Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.5f), "Cart", false, 0.04f);
-            string[] bottles = { "#F2C14E", "#3DDC97", "#E5484D", "#F4F2EC" };
-            for (int i = 0; i < 4; i++) Shapes.Cylinder(cart.transform, V(-0.33f + i * 0.22f, 1.03f, 0), V(0.09f, 0.13f, 0.09f), Shapes.Mat(Shapes.Hex(bottles[i]), 0.6f), "Bottle");
-            Shapes.Cylinder(root, P(8.4f, 1.2f, 11.88f), V(0.5f, 0.06f, 0.5f), Shapes.Mat(Shapes.Hex("#1F1F24"), 0.5f), "Hose reel").transform.localRotation = Quaternion.Euler(90, 0, 0);
+            Put(new[] { "detailCart" }, V(7.4f, 0, 10.9f), 180, V(1.0f, 0.95f, 0.5f), false);
+            Put(new[] { "hoseReel" }, V(8.5f, 0.95f, 11.98f), 180, V(0.5f, 0.5f, 0.25f), false);
+            var cartBox = cart.AddComponent<BoxCollider>(); cartBox.center = V(0, 0.6f, 0); cartBox.size = V(1.1f, 1.2f, 0.7f);
             Block(V(7.4f, 0, 10.9f), 0, V(1.0f, 0.9f, 0.55f));
             var detail = MakeThing(cart, "detail", "Detailing station", V(7.4f, 0, 9.9f), 0);
             detail.Add(new Act { Name = "Detail the car", Minutes = 45, Main = Need.Fun, Gain = 22, Trains = Skill.Mechanic, Xp = 30, Anim = "pickup", Line = "Wax on, buff off.", Done = "Showroom shine!" });
             detail.Add(new Act { Name = "Ceramic coat the paint", Minutes = 90, Cost = 60, Main = Need.Fun, Gain = 30, Trains = Skill.Mechanic, Xp = 55, Anim = "pickup", Line = "Mirror finish, coming up.", Done = "You can see your face in it." });
 
-            Shapes.Box(root, P(13.0f, 1.5f, D - 0.02f), V(2.6f, 1.3f, 0.04f), Shapes.Mat(Shapes.Hex("#C4A27A"), 0.2f), "Pegboard");
-            foreach (var (x, y, c) in new[] { (12.1f, 1.7f, "#D9534F"), (12.5f, 1.4f, "#2F3542"), (12.9f, 1.75f, "#F2C14E"), (13.4f, 1.45f, "#4F7CC7"), (13.8f, 1.7f, "#2F3542") })
-                Shapes.Box(root, P(x, y, D - 0.06f), V(0.08f, 0.42f, 0.04f), Shapes.Mat(Shapes.Hex(c), 0.5f), "Tool");
+            Put(new[] { "pegTools" }, V(13.0f, 1.3f, 11.98f), 180, V(2.6f, 1.15f, 0.06f), false);
             var chest = Group("Tool chest", V(13.0f, 0, 11.45f));
-            Shapes.RoundedBox(chest.transform, V(0, 0.55f, 0), V(1.6f, 1.1f, 0.65f), Shapes.Mat(Shapes.Hex("#C8322B"), 0.6f), "Chest", false, 0.04f);
-            for (int i = 0; i < 4; i++) Shapes.Box(chest.transform, V(0, 0.3f + i * 0.22f, -0.34f), V(1.3f, 0.025f, 0.02f), steel, "Drawer");
+            Put(new[] { "toolChest" }, V(13.0f, 0, 11.5f), 180, V(1.6f, 1.15f, 0.65f), false);
+            Put(new[] { "workbench" }, V(15.4f, 0, 11.5f), 180, V(2.2f, 0.92f, 0.7f));
+            var chestBox = chest.AddComponent<BoxCollider>(); chestBox.center = V(0, 0.6f, 0); chestBox.size = V(1.7f, 1.2f, 0.75f);
             Block(V(13.0f, 0, 11.45f), 0, V(1.6f, 1.1f, 0.65f));
             var tools = MakeThing(chest, "toolchest", "Tool chest", V(13.0f, 0, 10.4f), 0);
             tools.Add(new Act { Name = "Tune the engine", Minutes = 60, Main = Need.Fun, Gain = 14, Also = new[] { (Need.Hygiene, -8f) }, Trains = Skill.Mechanic, Xp = 55, Anim = "punch", Line = "Let's find a little more power." });
@@ -92,11 +77,11 @@ namespace PocketPet
             for (int i = 0; i < 3; i++)
             {
                 Town.Sign(P(10.8f + i * 2.8f, 2.5f, D - 0.03f), 180, "BAY " + (i + 2), "#3A3F4C", 1.3f, 0.4f, root);
-                Shapes.Cylinder(root, P(10.8f + i * 2.8f, 0.04f, 8.6f), V(0.9f, 0.04f, 0.9f), Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.7f), "Turntable");
+                Put(new[] { "carDisc" }, V(10.8f + i * 2.8f, 0, 6.6f), 0, V(2.5f, 0.05f, 2.5f), false);
             }
             // Tire stacks between the bays.
             foreach (var x in new[] { 9.0f, 17.3f })
-                for (int k = 0; k < 3; k++) Shapes.Cylinder(root, P(x, 0.13f + k * 0.26f, 10.6f), V(0.62f, 0.12f, 0.62f), Shapes.Mat(Shapes.Hex("#1C1C20"), 0.3f), "Tire");
+                for (int k = 0; k < 4; k++) Put(new[] { "debris-tire" }, V(x, k * 0.23f, 10.6f), k * 25, V(0.66f, 0.23f, 0.66f), false);
 
             // ----- Lounge in the front right -----
             var couch = Put(new[] { "loungeSofaLong", "loungeSofa" }, V(14.2f, 0, 1.0f), 0, V(2.6f, 1.0f, 0.95f));
@@ -105,7 +90,7 @@ namespace PocketPet
             tSofa.Seat = P(14.2f, 0, 1.08f); tSofa.SeatYaw = 0; tSofa.SeatHeight = 0.45f;
             tSofa.Add(new Act { Name = "Admire the ride", Minutes = 30, Main = Need.Fun, Gain = 26, Pose = Pose.Sit, Line = "Look at her shine." });
             tSofa.Add(new Act { Name = "Chill in the vault", Minutes = 60, Main = Need.Fun, Gain = 20, Also = new[] { (Need.Energy, 4f) }, Pose = Pose.Sit, Line = "Best room in the house." });
-            Put(new[] { "tableCoffeeGlass", "tableCoffee" }, V(14.2f, 0, 2.6f), 0, V(1.3f, 0.45f, 0.6f));
+            Put(new[] { "tableCoffeeGlass", "tableCoffee" }, V(14.2f, 0, 2.6f), 0, V(1.3f, 0.45f, 0.6f)); Rug(V(14.2f, 0.012f, 2.0f), V(4.0f, 0.01f, 2.6f), "#3E4654");
             var fridge = Put(new[] { "kitchenFridgeSmall", "kitchenFridge" }, V(17.3f, 0, 1.0f), 0, V(0.8f, 1.1f, 0.75f));
             var tFridge = MakeThing(fridge, "vaultfridge", "Drinks fridge", V(17.3f, 0, 2.0f), 180);
             tFridge.Add(new Act { Name = "Grab a soda", Minutes = 5, Main = Need.Hunger, Gain = 60, Also = new[] { (Need.Fun, 8f) }, Anim = "pickup", Loop = false, Line = "Ice cold." });
