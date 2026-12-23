@@ -22,8 +22,8 @@ namespace PocketPet
             public bool Dead => Hp <= 0;
             public Vector3 Pos => Root.position;
             public TrailRenderer Wake; public float Spot; public Vector3 Goal;   // ships: wake, how alert, last known enemy spot
-            public float Half => ShipHalf(Kind) > 0 ? ShipHalf(Kind) : Kind == "tank" || Kind == "talontank" ? 1.8f : Kind == "ram" ? 1.35f : 1.0f;
-            public float Len => ShipLen(Kind) > 0 ? ShipLen(Kind) : Kind == "tank" ? 3.9f : Kind == "talontank" ? 3.4f : Kind == "ram" ? 3.1f : 2.7f;
+            public float Half => ShipHalf(Kind) > 0 ? ShipHalf(Kind) : Kind == "tank" || Kind == "talontank" ? 1.8f : Kind == "ram" ? 1.35f : Kind == "heli" ? 1.4f : 1.0f;
+            public float Len => ShipLen(Kind) > 0 ? ShipLen(Kind) : Kind == "tank" ? 3.9f : Kind == "talontank" ? 3.4f : Kind == "ram" ? 3.1f : Kind == "heli" ? 6.8f : 2.7f;
         }
 
         readonly List<Rig3> armor = new List<Rig3>();
