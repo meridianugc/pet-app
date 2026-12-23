@@ -28,6 +28,7 @@ namespace PocketPet
         {
             myHeli = SpawnRig("heli", 0, at, yaw);
             myHeli.MaxHp = myHeli.Hp = 900;
+            if (myHeli.Model != null) ArmyKit.Tint(myHeli.Model.gameObject, "#6E7656", 0.45f);   // olive drab that reads in the sun
             heliAlt = 0; heliVel = Vector3.zero; heliClimb = 0;
             You.ResetAll();
             ShowPlayer(false);
