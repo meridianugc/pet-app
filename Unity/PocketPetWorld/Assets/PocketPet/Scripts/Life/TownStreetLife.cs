@@ -61,7 +61,7 @@ namespace PocketPet
             {
                 if (lampPool != null) return lampPool;
                 lampPool = new Material(Resources.Load<Material>("PocketPet/Pool")) { name = "City lamp light" };
-                Shapes.SetColor(lampPool, new Color(1f, 0.78f, 0.48f, 1));
+                Shapes.SetColor(lampPool, new Color(1f, 0.82f, 0.56f, 1)); lampPool.SetFloat("_Strength", 10);
                 return lampPool;
             }
         }
