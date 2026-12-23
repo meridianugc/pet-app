@@ -376,7 +376,7 @@ namespace PocketPet
                 buyerSting = true; buyerTells = 2 | 8;
                 DressSting(buyer);
                 You.Place(buyerThing.Stand + new Vector3(0.6f, 0, 0.4f), 270);
-                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = buyer.transform.position + Vector3.up * 1.2f; Rig.Yaw = 90; Rig.Pitch = 6; Rig.Distance = 3.2f;
+                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = buyer.transform.position + Vector3.up * 1.2f; Rig.Yaw = 270; Rig.Pitch = 8; Rig.Distance = 4.5f; beacon.SetActive(false);
                 yield return snap("713-sting-buyer", 2.5f);
                 SizeUp();
                 yield return snap("714-size-up", 1.0f);
