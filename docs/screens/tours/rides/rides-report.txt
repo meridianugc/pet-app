@@ -1,13 +1,16 @@
 standing at (35.00, 0.00, -53.50), Main Street, walkable True
-mountain bike: riding True
+mountain bike: riding True, faces pointing nowhere 0
+mountain bike: hands off their mark by 0.032 and 0.032 m
 mountain bike: 6 s flat out covers 37 m, top speed 13.0 m/s
 986-bike-mountain: at (-550.00, 0.00, 31.57) moved 31.6 m, ground 37.27, bike height 37.29
-987-bike-dunes: at (-357.50, 0.00, -174.73) moved 25.3 m, ground 5.68, bike height 5.70
-dirt bike: riding True, width 0.72, Mochi on it True
-dirt bike on the dunes: at (-352.37, 8.31, -274.52), fastest 21.7 m/s, tilt -23 degrees
+987-bike-dunes: at (-357.50, 0.00, -174.78) moved 25.2 m, ground 5.66, bike height 5.68
+dirt bike: riding True, width 0.72, Mochi on it True, faces pointing nowhere 0
+camera in a shop: False
+dirt bike: hands off their mark by 0.030 and 0.030 m
+dirt bike on the dunes: at (-340.22, 8.15, -286.53), fastest 23.7 m/s, tilt -19 degrees
 stepped off: in car False, your own car back True, riding False
-car to main: McLaren 720S, 84 m of road (0 m off it), start in front of the camera True, took 60.0 s, fastest 16.0 m/s, stopped 3.1 m from you, on the road True, finished False
+car to main: McLaren 720S, 91 m of road (0 m off it), start in view False, took 9.8 s, fastest 16.0 m/s, stopped 4.9 m from you, on the road True, finished True
 got in: True, car drives itself False
-car to home: Solis Phantom, 90 m of road (0 m off it), start in front of the camera True, took 60.0 s, fastest 16.0 m/s, stopped 0.3 m from you, on the road True, finished False
-car to park: McLaren 720S, 93 m of road (0 m off it), start in front of the camera False, took 60.0 s, fastest 14.7 m/s, stopped 13.4 m from you, on the road True, finished False
-car to palm: Nissan Skyline GT-R R34, 90 m of road (0 m off it), start in front of the camera False, took 60.0 s, fastest 16.0 m/s, stopped 18.9 m from you, on the road True, finished False
+car to home: Solis Phantom, 90 m of road (0 m off it), start in view False, took 13.9 s, fastest 16.0 m/s, stopped 3.5 m from you, on the road True, finished True
+car to park: McLaren 720S, 93 m of road (0 m off it), start in view False, took 11.5 s, fastest 14.7 m/s, stopped 13.4 m from you, on the road True, finished True
+car to palm: Nissan Skyline GT-R R34, 90 m of road (0 m off it), start in view False, took 7.4 s, fastest 16.0 m/s, stopped 18.9 m from you, on the road True, finished True
