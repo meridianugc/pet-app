@@ -25,3 +25,7 @@ Art packs used in the game (all CC0, free for commercial use):
 
 Bodies, skin photos, hair, clothes, shoes, brows and lashes: the MakeHuman project's bundled assets, which the project
 released under CC0 1.0 (MakeHuman LICENSE.md, section C). Built by `Tools/people/real`.
+
+## Places, weather and Mochi's bark
+
+- Real recordings from freesound.org, all CC0. Full list: `Unity/PocketPetWorld/Assets/Resources/PocketPet/Places/CREDITS.txt`.

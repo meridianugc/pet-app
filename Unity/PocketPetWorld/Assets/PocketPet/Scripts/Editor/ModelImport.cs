@@ -36,6 +36,16 @@ namespace PocketPet.EditorTools
         void OnPreprocessAudio()
         {
             string at = assetPath.Replace('\\', '/');
+            if (at.Contains("/PocketPet/Places/"))
+            {
+                // Minutes of stereo: kept packed in memory and unpacked as they play.
+                var place = (AudioImporter)assetImporter; bool brief = at.Contains("/bark_");
+                place.forceToMono = brief; place.loadInBackground = !brief;
+                var p = place.defaultSampleSettings;
+                p.loadType = brief ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.CompressedInMemory; p.compressionFormat = AudioCompressionFormat.Vorbis; p.quality = 0.6f; p.preloadAudioData = brief;
+                place.defaultSampleSettings = p;
+                return;
+            }
             if (!at.Contains("/EngineBanks/") && !at.Contains("/CarAudio/")) return;
             var importer = (AudioImporter)assetImporter;
             importer.forceToMono = true;

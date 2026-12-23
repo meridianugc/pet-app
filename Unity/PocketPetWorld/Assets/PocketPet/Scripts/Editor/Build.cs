@@ -164,6 +164,7 @@ namespace PocketPet.EditorTools
                 m.SetFloat("_SmoothEdges", msaa ? 1 : 0); m.SetFloat("_AlphaToMask", msaa ? 1 : 0);
                 if (msaa) m.EnableKeyword("_SMOOTH_EDGES"); else m.DisableKeyword("_SMOOTH_EDGES");
             });
+            Save("Rain", "PocketPet/Rain", null);
             Save("Fur", "PocketPet/Fur", null);
             // People: one template for each kind of surface, so every variant ships (Avatar.cs).
             foreach (var kind in new[] { "Cloth", "Skin", "Hair", "Eye", "Lash" })
