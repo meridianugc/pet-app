@@ -38,9 +38,9 @@ Shader "PocketPet/Rain"
                     // As long as it moves in a blink, seen from a camera that may be moving too.
                     float3 streak = (_RainWind.xyz * float3(1, speed, 1) - _RainSelf.xyz) * 0.030;
                     float3 view = p - cam; float d = length(view);
-                    float3 side = normalize(cross(streak, view) + 1e-5) * max(0.0035, d * 0.00055);
+                    float3 side = normalize(cross(streak, view) + 1e-5) * max(0.0040, d * 0.00075);
                     p += streak * (c.y - 0.5) + side * c.x;
-                    a = saturate((d - 0.7) * 0.8) * saturate((12.5 - d) * 0.35) * 0.34;
+                    a = saturate((d - 0.7) * 0.8) * saturate((12.5 - d) * 0.35) * 0.58;
                     a *= saturate((p.y - _RainSelf.w + 0.1) * 20);
                 }
                 else

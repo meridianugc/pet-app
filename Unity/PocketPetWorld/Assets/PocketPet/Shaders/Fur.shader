@@ -65,7 +65,7 @@ Shader "PocketPet/Fur"
                     float blur = saturate(length(fwidth(p)) - 0.6);
                     clip(lerp(thick - d, (reach - h) * 0.4, blur));
                 }
-                half3 n = normalize(i.normalWS), view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                half3 n = SafeNormalize(i.normalWS), view = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half nv = saturate(dot(n, view));
                 // Pale at the root, deep in the middle, light at the tips; no two hairs alike.
                 float patch = 0.5 + 0.25 * sin(p.x * 0.045 + 2 * sin(p.y * 0.03)) + 0.25 * sin(p.z * 0.05 + p.y * 0.04);

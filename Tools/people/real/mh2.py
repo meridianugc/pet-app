@@ -123,6 +123,9 @@ def pose(V, want, curl=1.0):
                 ang = 8 if n[0] == 't' else {1: 12, 2: 18, 3: 14}[seg] + (4 if n[0] in 'rp' else 0)
                 ax = J('index_01_' + s) - J('pinky_01_' + s)
                 Q = about(R @ ax, ang * curl * (1 if s == 'l' else -1))
+                if seg == 1:     # resting fingers lie side by side, the thumb near them
+                    d = R @ (J(n, 'tail') - h); m = R @ (J('middle_01_' + s, 'tail') - J('middle_01_' + s)); d /= np.linalg.norm(d); m /= np.linalg.norm(m)
+                    Q = Q @ rot(d, d + (m - d) * (.3 if n[0] == 't' else .8))
                 hw = R @ h + t; R = Q @ R; t = hw - R @ h
             M[n] = (R, t)
         up(n)

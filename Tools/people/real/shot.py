@@ -8,6 +8,7 @@ def make(m):
     n = m.name; z, _, t = n.partition('_'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']; col = [1, 1, 1, 1]; rough = .8; nm = None; mul = 1.35; alpha = False
     if z == 'Skin': t = 'skin_' + ('old' if name.startswith('Old') else 'male' if 'Female' not in name else 'female') + ('_dark' if skin in ('#7A4E33', '#5A3826', '#A8714B') else ''); col = lin(skin); rough = .5; nm = t + '_n'; mul = 1.6; p.inputs['Subsurface Weight'].default_value = .12; p.inputs['Subsurface Radius'].default_value = (.01, .004, .002)
     elif z == 'Eyes': t = 'eye_brownlight'; rough = .05; mul = 1
+    elif z == 'Teeth': t = 'teeth'; rough = .25; mul = 1
     elif z == 'Lashes': t = 'lashes'; col = [c * .3 for c in lin(hair)]; alpha = True
     elif z == 'HairCards': col = lin(hair); alpha = True; rough = .45; mul = 1.8
     elif z == 'Top': col = lin(top); nm = t + '_n'
@@ -31,7 +32,7 @@ for o in bpy.data.objects:
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; arm.animation_data.action = bpy.data.actions[clip]
 sc = bpy.context.scene; sc.frame_set(int(fr))
 hd = arm.matrix_world @ arm.pose.bones['Head'].head
-cams = {'face': (hd + Vector((.18, -.75, .12)), hd + Vector((0, 0, .06)), 50), 'side': (hd + Vector((.75, .05, .1)), hd + Vector((0, 0, .03)), 50), 'back': (hd + Vector((.3, 1.6, .1)), hd + Vector((0, 0, -.25)), 45), 'body': (Vector((.9, -3.2, 1.25)), Vector((0, 0, .85)), 45), 'bodyb': (Vector((-1.2, 3.1, 1.25)), Vector((0, 0, .85)), 45), 'half': (hd + Vector((.4, -1.5, 0)), hd + Vector((0, 0, -.25)), 45)}
+cams = {'face': (hd + Vector((.18, -.75, .12)), hd + Vector((0, 0, .06)), 50), 'side': (hd + Vector((.75, .05, .1)), hd + Vector((0, 0, .03)), 50), 'back': (hd + Vector((.3, 1.6, .1)), hd + Vector((0, 0, -.25)), 45), 'body': (Vector((.9, -3.2, 1.25)), Vector((0, 0, .85)), 45), 'bodyb': (Vector((-1.2, 3.1, 1.25)), Vector((0, 0, .85)), 45), 'hand': (arm.matrix_world @ arm.pose.bones['Fist.L'].head + Vector((.35, -.6, .1)), arm.matrix_world @ arm.pose.bones['Fist.L'].head + Vector((-.1, 0, -.05)), 45), 'half': (hd + Vector((.4, -1.5, 0)), hd + Vector((0, 0, -.25)), 45)}
 at, to, lens = cams[view]
 c = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', c); sc.collection.objects.link(co); co.location = at; co.rotation_euler = (to - at).to_track_quat('-Z', 'Y').to_euler(); c.lens = lens; c.sensor_width = 36; c.sensor_fit = 'VERTICAL'; c.sensor_height = 24; c.clip_start = .01; sc.camera = co
 s = bpy.data.lights.new('s', 'SUN'); s.energy = 3.2; s.angle = .05; s.color = (1, .95, .87); so = bpy.data.objects.new('s', s); so.rotation_euler = (math.radians(48), 0, math.radians(35)); sc.collection.objects.link(so)

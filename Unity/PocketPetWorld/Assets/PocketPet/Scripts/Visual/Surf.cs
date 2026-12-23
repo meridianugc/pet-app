@@ -156,7 +156,7 @@ namespace PocketPet
                 foreach (var (m, dry) in roads)
                 {
                     if (m == null) continue;
-                    Shapes.SetColor(m, Color.Lerp(dry, new Color(dry.r * 0.62f, dry.g * 0.62f, dry.b * 0.64f, 1), value));
+                    Shapes.SetColor(m, Color.Lerp(dry, new Color(dry.r * 0.5f, dry.g * 0.5f, dry.b * 0.52f, 1), value));
                     m.SetFloat("_Smoothness", 1 + value * 3.2f);
                     m.SetFloat("_BumpScale", Mathf.Lerp(1, 0.35f, value));
                 }
