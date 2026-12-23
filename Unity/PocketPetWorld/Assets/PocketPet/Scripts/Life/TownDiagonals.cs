@@ -219,7 +219,7 @@ namespace PocketPet
                 }
                 k.Box(DeckSide, new Vector3(p.x, cap, p.z), new Vector3(Lat * 2 + 1.1f, 1.0f, 1.6f), yaw, 0.5f, true, true);
             }
-            k.Build(holder, "I-45 bents");
+            k.Build(holder, "I-45 bents", true, true);
         }
     }
 }

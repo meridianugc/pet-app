@@ -361,7 +361,7 @@ namespace PocketPet
                         }
                     }
                 }
-                k.Build(holder, w.Name);
+                k.Build(holder, w.Name, true, true);   // GPU copy only: nothing reads road meshes back
                 k = new Kit();
             }
             if (w.Raised && !w.OwnPiers) WayPiers(holder, w);
@@ -400,7 +400,7 @@ namespace PocketPet
                 k.Box(DeckSide, foot + Vector3.up * (top - 0.45f), new Vector3(w.Half * 1.6f, 0.9f, 1.5f), yaw, 0.5f, true, true);
                 pierRects.Add(new Rect(p.x - 0.95f, p.z - 0.95f, 1.9f, 1.9f));
             }
-            k.Build(holder, "Piers");
+            k.Build(holder, "Piers", true, true);
         }
 
         /// A sign panel for a gantry: how far right of the road's middle, its size, what it says and
@@ -445,7 +445,7 @@ namespace PocketPet
                 Bar(new Vector3(-0.25f, 0.33f, 0), 0.8f, -45);
                 Bar(new Vector3(0.25f, 0.33f, 0), 0.8f, 45);
             }
-            k.Build(holder, "Gantry");
+            k.Build(holder, "Gantry", true, true);
         }
 
         /// Tall lamps along one side of a Way (1 right, -1 left), lit at night.
@@ -465,7 +465,7 @@ namespace PocketPet
                 LampGlows.Add(glow.GetComponent<Renderer>());
                 if (p.y < 1) Solids.Add(new Rect(foot.x - 0.2f, foot.z - 0.2f, 0.4f, 0.4f));
             }
-            k.Build(holder, "Lamps");
+            k.Build(holder, "Lamps", true, true);
         }
     }
 }
