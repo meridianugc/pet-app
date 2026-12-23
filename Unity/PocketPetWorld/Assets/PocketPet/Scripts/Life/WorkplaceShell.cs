@@ -54,6 +54,7 @@ namespace PocketPet
                 case "seafood": return SeafoodLook(accent);
                 case "charter": return CharterLook(accent);
                 case "yachtcabin": return CabinLook(accent);
+                case "cinema": return CinemaLook(accent);
                 case "food":
                     if (BizId == "coffee") return new Town.RoomLook { Floor = "planks", FloorHex = "#7C5438", Wall = "plaster", WallHex = "#EBDFC8", Back = "brick", BackHex = "#A2543C", Dado = "boards", DadoHex = "#2F4A42", Trim = "#E9DFCB", Frame = "#23302C", Ceil = "beams", CeilHex = "#F1E8D6", Lamp = "globe", Decor = Furnish("#8A5A36", "#2F4A42", accent, "#E5DED0", "#8A4B34", "#25272B", false, 2) };
                     if (BizId == "pizza") return new Town.RoomLook { Floor = "tile", FloorHex = "#C0A48A", Wall = "plaster", WallHex = "#F2E3C4", Back = "brick", BackHex = "#9C4F3A", Dado = "boards", DadoHex = "#7A2A20", Trim = "#EFE3CA", Frame = "#2A1D18", Ceil = "beams", CeilHex = "#F3E8D2", Lamp = "dome", LampHex = "#A33226", Decor = Furnish("#7A4B2C", "#7A2A20", accent, "#E8E0D0", "#A33226", "#25272B", true, 2) };

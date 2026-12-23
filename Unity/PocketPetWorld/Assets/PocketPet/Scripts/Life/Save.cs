@@ -194,6 +194,8 @@ namespace PocketPet
         public List<int> yachtsOwned = new List<int>();
         public int yachtSlip = -1, yachtParties, yachtNights, yachtRentEarned, charterTrips, charterFish, charterEarned;
         public bool yachtRentOut, sportOwned;
+        public int bowlUps, bowlUpEarned, cinemaFilm = -1, cinemaSince, cinemaWatched, truckEarned;
+        public List<string> trucks = new List<string>();   // "spot,menu,wrap" per food truck you own
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
@@ -298,6 +300,7 @@ namespace PocketPet
                         if (s.glimFit == null) s.glimFit = "";
                         if (s.designBook == null) s.designBook = new List<string>();
                         if (s.yachtsOwned == null) s.yachtsOwned = new List<int>();
+                        if (s.trucks == null) s.trucks = new List<string>();
                         if (s.bulk == null) s.bulk = new List<BulkOrder>();
                         if (s.mktEvents == null) s.mktEvents = new List<MktEvent>();
                         if (s.clients == null) s.clients = new List<Client>();

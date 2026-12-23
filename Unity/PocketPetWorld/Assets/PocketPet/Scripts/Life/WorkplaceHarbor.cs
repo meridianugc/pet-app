@@ -90,7 +90,7 @@ namespace PocketPet
             Station(Group("Kitchen", V(13.7f, 0, 9.0f)), "work", "The kitchen", V(13.7f, 0, 8.4f), 180);
             // The kitchen line behind: fryers, a menu board, the lobster tank.
             foreach (var x in new[] { 12.4f, 13.4f }) Put(new[] { "fryer" }, V(x, 0, 11.4f), 180, V(0.9f, 1.0f, 0.75f));
-            Put(new[] { "kitchenCabinet" }, V(14.6f, 0, 11.4f), 180, V(1.4f, 0.9f, 0.65f));
+            Put(new[] { "kitchenCabinet" }, V(11.2f, 0, 11.4f), 180, V(1.2f, 0.9f, 0.65f));
             Put(new[] { "menuBoard" }, V(9.0f, 2.2f, 11.95f), 180, V(3.0f, 1.1f, 0.06f), false);
             Put(new[] { "lobsterTank" }, V(16.9f, 0, 7.4f), 270, V(1.6f, 1.5f, 0.75f));
             Stander("cook", "Casual3_Male", seed, V(12.9f, 0, 10.6f), 180, PocketPet.Gesture.Kind.Pour, P(12.9f, 1.0f, 11.3f));
@@ -141,7 +141,7 @@ namespace PocketPet
             for (int i = 0; i < 5; i++) Shapes.RoundedBox(root, P(17.85f, 1.4f, 3.4f + i * 0.55f), V(0.12f, 0.6f, 0.45f), Shapes.Mat(Shapes.Hex("#E8642E"), 0.3f), "Life jacket", false, 0.05f);
             Stander("client", "Casual_Male", seed + 2, V(9.6f, 0, 5.6f), 20, PocketPet.Gesture.Kind.Point, P(9.0f, 0.9f, 6.6f));
             Stander("client2", "Casual2_Male", seed + 3, V(8.2f, 0, 5.7f), 350, PocketPet.Gesture.Kind.Arms);
-            BizBoss("Casual3_Male", V(16.6f, 0, 9.4f), 250, PocketPet.Gesture.Kind.Clipboard);
+            BizBoss("Casual3_Male", V(16.8f, 0, 7.4f), 250, PocketPet.Gesture.Kind.Clipboard);
             CeoDesk(color);
         }
 
