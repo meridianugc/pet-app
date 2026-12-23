@@ -594,9 +594,98 @@ def sub():
     Cy("Body", "Snorkel", 0.16, 2.0, (8.5, 0, 9.0), "Trim", axis='Z', verts=10)
     return "Submarine Ironwood Deep"
 
+# ------------------------------------------------------------ jets
+
+def fuselage(group, secs, m, sides=14, squash=1.0):
+    """A round body lofted along x from (x, radius, centerZ) sections, nose first."""
+    for (a, b) in zip(secs, secs[1:]):
+        pts = []
+        for (x, r, zc) in (a, b):
+            for i in range(sides):
+                t = i / sides * math.tau
+                pts.append((x, math.cos(t) * r, zc + math.sin(t) * r * squash))
+        H(group, "Fuselage", pts, m)
+
+def wing(group, name, root_x0, root_x1, tip_x0, tip_x1, span, z, thick, m, dihedral=0.0, y0=0.0):
+    pts = []
+    for s in (1, -1):
+        for (x, y, zz) in ((root_x0, y0, z), (root_x1, y0, z), (tip_x0, span, z + dihedral), (tip_x1, span, z + dihedral)):
+            pts.append((x, s * y, zz + thick / 2)); pts.append((x, s * y, zz - thick / 2))
+    # Two halves so the hull of each stays a real wing outline.
+    H(group, name, [p for p in pts if p[1] >= 0], m)
+    H(group, name, [p for p in pts if p[1] <= 0], m)
+
+def jet():
+    materials("#7E8790", "#1A1B20")
+    # The Ironwood Shrike: a single-seat fighter, twin tails, intakes under the cockpit.
+    fuselage("Body", [(8.6, 0.05, 1.9), (7.6, 0.38, 1.85), (5.6, 0.72, 1.85), (3.2, 0.95, 1.8), (0.0, 1.05, 1.7), (-3.5, 1.05, 1.65), (-6.0, 0.9, 1.6), (-7.2, 0.62, 1.6)], "Matte", squash=0.85)
+    Cy("Body", "Nozzle", 0.62, 0.9, (-7.5, 0, 1.6), "Disc", axis='X', verts=18, r2=0.55)
+    Cy("Body", "Nozzle inside", 0.5, 0.2, (-7.95, 0, 1.6), "Trim", axis='X', verts=18)
+    # Canopy and the pilot's seat back.
+    H("Glass", "Canopy", sym([(5.8, 0.05, 2.45), (5.0, 0.5, 2.4), (3.0, 0.55, 2.45), (2.0, 0.3, 2.4), (4.4, 0.05, 2.95), (3.0, 0.05, 2.9)]), "Glass")
+    B("Body", "Seat", (0.3, 0.5, 0.7), (3.0, 0, 2.5), "Trim")
+    # Intakes on both sides.
+    for s in (1, -1):
+        H("Body", "Intake", [(3.0, s * 0.9, 1.1), (3.0, s * 1.55, 1.1), (3.0, s * 0.9, 1.9), (3.0, s * 1.5, 1.9), (-1.5, s * 0.95, 1.2), (-1.5, s * 1.3, 1.2), (-1.5, s * 0.95, 1.85), (-1.5, s * 1.25, 1.85)], "Matte")
+        B("Body", "Intake mouth", (0.05, 0.55, 0.7), (3.02, s * 1.22, 1.5), "Trim")
+    wing("Body", "Wing", 1.0, -4.8, -4.2, -5.9, 5.4, 1.55, 0.18, "Matte")
+    wing("Body", "Tailplane", -5.6, -7.6, -7.3, -8.2, 3.0, 1.55, 0.12, "Matte")
+    for s in (1, -1):
+        H("Body", "Tail fin", [(-4.6, s * 0.7, 2.2), (-7.3, s * 0.7, 2.2), (-6.8, s * 1.05, 4.4), (-7.7, s * 1.05, 4.4), (-4.6, s * 0.62, 2.2), (-7.3, s * 0.62, 2.2), (-6.8, s * 0.97, 4.4), (-7.7, s * 0.97, 4.4)], "Matte")
+        B("Body", "Fin flash", (0.6, 0.02, 0.4), (-7.1, s * 1.02, 4.0), "Accent")
+        # Missiles under the wings and a fuel tank.
+        for k, y in enumerate((2.6, 4.0)):
+            Cy("Body", "Missile", 0.11, 3.0, (-2.0, s * y, 1.25), "HeadLens" if k else "Disc", axis='X', verts=10)
+            B("Body", "Missile fin", (0.4, 0.5, 0.02), (-3.3, s * y, 1.25), "Trim")
+            B("Body", "Pylon", (1.2, 0.06, 0.25), (-2.0, s * y, 1.42), "Trim")
+        B("Body", "Wing light", (0.15, 0.05, 0.06), (-4.5, s * 5.42, 1.55), "HeadLens" if s > 0 else "TailLens")
+        # Landing gear.
+        B("Gear", "Main gear", (0.1, 0.1, 1.2), (-1.2, s * 1.4, 0.75), "Trim")
+        Cy("Gear", "Main wheel", 0.38, 0.25, (-1.2, s * 1.45, 0.38), "Tire", axis='Y', verts=14)
+    B("Gear", "Nose gear", (0.1, 0.1, 1.2), (5.2, 0, 0.8), "Trim")
+    Cy("Gear", "Nose wheel", 0.3, 0.2, (5.2, 0, 0.3), "Tire", axis='Y', verts=12)
+    B("Body", "Gun port", (0.4, 0.05, 0.1), (4.8, 0.72, 2.0), "Trim")
+    B("Body", "Roundel", (0.8, 0.02, 0.5), (-3.0, 1.02, 1.85), "Accent")
+    return "Ironwood Shrike"
+
+def talonjet():
+    materials("#9C8A66", "#8C1F1A")
+    # An old Red Talon fighter: a nose intake, a delta wing, one tall tail, desert paint.
+    fuselage("Body", [(7.4, 0.55, 1.7), (6.6, 0.72, 1.7), (4.0, 0.85, 1.7), (0.0, 0.9, 1.7), (-4.4, 0.85, 1.7), (-6.4, 0.6, 1.7)], "Matte")
+    Cy("Body", "Intake ring", 0.56, 0.2, (7.45, 0, 1.7), "Trim", axis='X', verts=16)
+    Cy("Body", "Shock cone", 0.22, 0.8, (7.6, 0, 1.7), "Disc", axis='X', verts=12, r2=0.02)
+    Cy("Body", "Nozzle", 0.55, 0.6, (-6.6, 0, 1.7), "Disc", axis='X', verts=16)
+    H("Glass", "Canopy", sym([(4.8, 0.05, 2.4), (4.2, 0.4, 2.35), (2.4, 0.42, 2.4), (1.6, 0.2, 2.4), (3.6, 0.05, 2.85), (2.4, 0.05, 2.8)]), "Glass")
+    wing("Body", "Wing", 1.5, -4.8, -4.3, -5.0, 3.9, 1.55, 0.16, "Matte")
+    wing("Body", "Tailplane", -4.8, -6.4, -6.1, -6.7, 1.9, 1.7, 0.1, "Matte")
+    H("Body", "Tail fin", [(-3.4, 0.08, 2.3), (-6.4, 0.08, 2.3), (-5.9, 0.08, 4.8), (-6.8, 0.08, 4.8), (-3.4, -0.08, 2.3), (-6.4, -0.08, 2.3), (-5.9, -0.08, 4.8), (-6.8, -0.08, 4.8)], "Matte")
+    B("Body", "Talon mark", (0.9, 0.18, 0.7), (-5.8, 0, 3.8), "Accent")
+    for s in (1, -1):
+        Cy("Body", "Rocket pod", 0.18, 1.6, (-1.8, s * 2.6, 1.3), "Accent", axis='X', verts=10)
+        Cy("Body", "Drop tank", 0.26, 2.6, (-1.0, s * 1.6, 1.2), "Matte", axis='X', verts=12)
+    return "Red Talon fighter"
+
+def bomber():
+    materials("#7A7A6A", "#8C1F1A")
+    # A Red Talon twin-engine bomber: high straight wing, glazed nose, two props.
+    fuselage("Body", [(10.5, 0.4, 2.4), (9.6, 1.1, 2.4), (7.0, 1.4, 2.4), (-4.0, 1.4, 2.5), (-9.0, 0.7, 2.9), (-10.5, 0.3, 3.0)], "Matte")
+    H("Glass", "Nose glazing", sym([(10.6, 0.05, 2.4), (10.0, 0.8, 2.2), (10.0, 0.8, 2.9), (9.0, 1.0, 3.1), (9.0, 0.05, 3.5)]), "Glass")
+    wing("Body", "Wing", 3.0, -0.6, 2.0, 0.4, 11.0, 3.6, 0.3, "Matte")
+    wing("Body", "Tailplane", -8.0, -10.2, -9.0, -10.3, 3.6, 3.0, 0.15, "Matte")
+    H("Body", "Tail fin", [(-7.8, 0.1, 3.2), (-10.4, 0.1, 3.2), (-9.6, 0.1, 6.0), (-10.6, 0.1, 6.0), (-7.8, -0.1, 3.2), (-10.4, -0.1, 3.2), (-9.6, -0.1, 6.0), (-10.6, -0.1, 6.0)], "Matte")
+    B("Body", "Talon mark", (1.0, 0.22, 0.8), (-9.8, 0, 5.2), "Accent")
+    for s in (1, -1):
+        Cy("Body", "Engine", 0.75, 4.2, (2.6, s * 3.8, 3.3), "Matte", axis='X', verts=14)
+        Cy("Body", "Spinner", 0.3, 0.6, (4.9, s * 3.8, 3.3), "Disc", axis='X', verts=10, r2=0.05)
+        for k in range(3):
+            a = k / 3 * math.tau
+            B("Body", "Prop blade", (0.05, 0.25, 1.6), (4.7, s * 3.8 + math.cos(a) * 0.8, 3.3 + math.sin(a) * 0.8), "Trim", rot=(a, 0, 0))
+    B("Body", "Bomb bay", (4.0, 1.6, 0.05), (1.0, 0, 1.0), "Trim")
+    return "Red Talon bomber"
+
 # ------------------------------------------------------------ build + export
 
-BUILDERS = {"bl-destroyer": destroyer, "bl-patrolboat": patrolboat, "bl-skiff": skiff, "bl-gunboat": gunboat, "bl-freighter": freighter, "bl-sub": sub, "bl-heli": heli, "bl-tank": tank, "bl-talontank": talontank, "bl-ram": ram, "bl-technical": technical}
+BUILDERS = {"bl-jet": jet, "bl-talonjet": talonjet, "bl-bomber": bomber, "bl-destroyer": destroyer, "bl-patrolboat": patrolboat, "bl-skiff": skiff, "bl-gunboat": gunboat, "bl-freighter": freighter, "bl-sub": sub, "bl-heli": heli, "bl-tank": tank, "bl-talontank": talontank, "bl-ram": ram, "bl-technical": technical}
 
 def finish(out, name):
     sc = bpy.context.scene
