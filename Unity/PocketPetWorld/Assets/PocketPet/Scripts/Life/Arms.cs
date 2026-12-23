@@ -3,33 +3,114 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// Guns, armor and ammo for the after-dark life: made-up models, stats, toy-like models
-    /// built from shapes, and gunshot sounds made on the fly. Action-movie style: no blood.
+    /// Guns, armor and ammo for the after-dark life: real guns by type with their stats,
+    /// models (Resources/Packs/Guns), and gunshot recordings (Resources/PocketPet/Audio/guns).
     public static class Arms
     {
         public class Gun
         {
-            public string Name, Kind, Blurb;
+            public string Key, Name, Kind, Caliber, From, Blurb;   // Key names the model, the photos and the render
+            public int Type;                          // index into Types
             public int Price, Damage, Mag, Ammo;      // Ammo: 0 pistol, 1 SMG, 2 shells, 3 rifle
             public float Rate, Range, Accuracy;       // seconds between shots, meters, 0..1
             public bool Auto, Street, Sniper;
-            public string Color;
+            public bool Long => Type >= Smg;          // held in two hands
         }
 
+        public const int Pistol = 0, Revolver = 1, Smg = 2, Shotgun = 3, Rifle = 4, SniperRifle = 5, Lmg = 6;
+        /// The kinds of guns, each with the gun whose picture stands for it.
+        public static readonly (string name, string one, string face)[] Types =
+        {
+            ("Pistols", "Pistol", "glock17"), ("Revolvers", "Revolver", "python357"), ("SMGs", "SMG", "mp5"), ("Shotguns", "Shotgun", "rem870"),
+            ("Rifles", "Rifle", "ak47"), ("Snipers", "Sniper rifle", "awm"), ("Machine guns", "Machine gun", "m249"),
+        };
+
+        static Gun G(string key, string name, int type, string caliber, string from, int price, int damage, int mag, float rate, float range, float accuracy, string blurb, bool auto = false, bool street = false) => new Gun
+        {
+            Key = key, Name = name, Type = type, Kind = (street ? "Street " + Types[type].one.ToLowerInvariant() : Types[type].one), Caliber = caliber, From = from, Price = price, Damage = damage, Mag = mag,
+            Rate = rate, Range = range, Accuracy = accuracy, Blurb = blurb, Auto = auto, Street = street, Sniper = type == SniperRifle, Ammo = type <= Revolver ? 0 : type == Smg ? 1 : type == Shotgun ? 2 : 3,
+        };
+
+        /// Saves remember guns by their place in this list, so only ever add to the end.
         public static readonly Gun[] Guns =
         {
-            new Gun { Name = "Ranger 9", Kind = "Pistol", Blurb = "Light, reliable, holds 12.", Price = 450, Damage = 22, Mag = 12, Ammo = 0, Rate = 0.26f, Range = 16, Accuracy = 0.74f, Color = "#2B2D33" },
-            new Gun { Name = "Brute .45", Kind = "Pistol", Blurb = "Heavy hitter. Kicks hard.", Price = 780, Damage = 34, Mag = 8, Ammo = 0, Rate = 0.38f, Range = 17, Accuracy = 0.7f, Color = "#5A5F68" },
-            new Gun { Name = "Hornet SMG", Kind = "SMG", Blurb = "Sprays fast up close.", Price = 1850, Damage = 13, Mag = 30, Ammo = 1, Rate = 0.085f, Range = 14, Accuracy = 0.56f, Auto = true, Color = "#23262C" },
-            new Gun { Name = "Thunder Pump", Kind = "Shotgun", Blurb = "Ends arguments at short range.", Price = 1250, Damage = 72, Mag = 6, Ammo = 2, Rate = 0.85f, Range = 9, Accuracy = 0.86f, Color = "#3A2E26" },
-            new Gun { Name = "Longhaul Rifle", Kind = "Rifle", Blurb = "Reaches across the street.", Price = 2700, Damage = 38, Mag = 20, Ammo = 3, Rate = 0.15f, Range = 27, Accuracy = 0.8f, Auto = true, Color = "#3E4535" },
-            new Gun { Name = "Alley Special", Kind = "Street pistol", Blurb = "No paperwork. No questions.", Price = 300, Damage = 20, Mag = 10, Ammo = 0, Rate = 0.3f, Range = 14, Accuracy = 0.62f, Street = true, Color = "#6B5444" },
-            new Gun { Name = "Back-room SMG", Kind = "Street SMG", Blurb = "Taped grip, filed numbers.", Price = 1200, Damage = 12, Mag = 25, Ammo = 1, Rate = 0.095f, Range = 13, Accuracy = 0.5f, Auto = true, Street = true, Color = "#4A4038" },
-            new Gun { Name = "Hawkeye .308", Kind = "Sniper rifle", Blurb = "Bolt action, five rounds, a Scout 3-8x scope in the box.", Price = 4200, Damage = 95, Mag = 5, Ammo = 3, Rate = 1.25f, Range = 40, Accuracy = 0.9f, Sniper = true, Color = "#3B4034" },
-            new Gun { Name = "Ghost .308", Kind = "Street sniper", Blurb = "Filed serials, Scout 3-8x scope, no paperwork.", Price = 3400, Damage = 92, Mag = 5, Ammo = 3, Rate = 1.35f, Range = 38, Accuracy = 0.86f, Sniper = true, Street = true, Color = "#4A4038" },
+            G("glock17", "Glock 17", Pistol, "9x19mm", "Austria", 450, 22, 17, 0.26f, 16, 0.74f, "Light, reliable, holds 17."),
+            G("m1911", "Colt M1911A1", Pistol, ".45 ACP", "USA", 780, 34, 7, 0.38f, 17, 0.7f, "The old .45. Hits heavy, kicks hard."),
+            G("mp5", "H&K MP5", Smg, "9x19mm", "Germany", 1850, 14, 30, 0.085f, 15, 0.6f, "Smooth, quick and easy to keep on target.", true),
+            G("rem870", "Remington 870", Shotgun, "12 gauge", "USA", 1250, 72, 6, 0.85f, 9, 0.86f, "Pump action. Ends arguments at short range."),
+            G("m4a1", "Colt M4A1", Rifle, "5.56x45mm", "USA", 2700, 38, 30, 0.15f, 27, 0.8f, "Red dot, rails and a foregrip. Reaches across the street.", true),
+            G("makarov", "Makarov PM", Pistol, "9x18mm", "Soviet Union", 300, 20, 8, 0.3f, 14, 0.64f, "Small, old and everywhere. No paperwork.", false, true),
+            G("mac10", "MAC-10", Smg, ".45 ACP", "USA", 1200, 12, 32, 0.07f, 12, 0.46f, "Empties itself in a blink. Filed numbers.", true, true),
+            G("rem700", "Remington 700", SniperRifle, ".308 Win", "USA", 4200, 95, 5, 1.25f, 40, 0.9f, "Bolt action, five rounds, a Scout 3-8x scope in the box."),
+            G("mosin", "Mosin-Nagant 91/30", SniperRifle, "7.62x54mmR", "Soviet Union", 3400, 92, 5, 1.35f, 38, 0.86f, "Wartime sniper with a Scout 3-8x scope and no paperwork.", false, true),
+
+            G("m9", "Beretta 92FS", Pistol, "9x19mm", "Italy", 650, 23, 15, 0.25f, 17, 0.77f, "Open slide, soft recoil, movie star."),
+            G("p226", "SIG Sauer P226", Pistol, "9x19mm", "Switzerland / Germany", 950, 24, 15, 0.25f, 18, 0.81f, "The accurate one. Built like a safe."),
+            G("usp45", "H&K USP .45", Pistol, ".45 ACP", "Germany", 1000, 33, 12, 0.33f, 17, 0.76f, "Twelve rounds of .45 in a tough frame."),
+            G("cz75", "CZ 75", Pistol, "9x19mm", "Czechoslovakia", 700, 23, 15, 0.24f, 17, 0.79f, "Sits low in the hand and points itself."),
+            G("deagle", "Desert Eagle .50", Pistol, ".50 AE", "USA / Israel", 2100, 58, 7, 0.52f, 19, 0.66f, "Huge, chrome and very loud."),
+            G("hipower", "Browning Hi-Power", Pistol, "9x19mm", "Belgium", 800, 22, 13, 0.26f, 16, 0.76f, "A 1930s classic that still works."),
+            G("ppk", "Walther PPK", Pistol, ".380 ACP", "Germany", 620, 18, 6, 0.24f, 13, 0.75f, "Slips under a dinner jacket."),
+            G("fiveseven", "FN Five-seveN", Pistol, "5.7x28mm", "Belgium", 1350, 25, 20, 0.22f, 20, 0.82f, "Twenty small, very fast rounds."),
+            G("mp9", "S&W M&P9", Pistol, "9x19mm", "USA", 560, 22, 17, 0.25f, 16, 0.77f, "Everyday carry with a good trigger."),
+            G("luger", "Luger P08", Pistol, "9x19mm", "Germany", 1900, 22, 8, 0.28f, 16, 0.78f, "Toggle action. A collector's piece that shoots."),
+
+            G("python357", "Colt Python", Revolver, ".357 Magnum", "USA", 1700, 46, 6, 0.46f, 19, 0.82f, "Royal blue steel and the smoothest trigger made."),
+            G("model29", "S&W Model 29", Revolver, ".44 Magnum", "USA", 1500, 56, 6, 0.55f, 20, 0.77f, "Do you feel lucky?"),
+            G("saa", "Colt Single Action Army", Revolver, ".45 Colt", "USA", 1650, 40, 6, 0.6f, 17, 0.75f, "The cowboy gun. Cock it, fire it, spin it."),
+            G("model10", "S&W Model 10", Revolver, ".38 Special", "USA", 420, 26, 6, 0.4f, 15, 0.77f, "The old police revolver. Never jams."),
+
+            G("uzi", "Uzi", Smg, "9x19mm", "Israel", 1500, 14, 32, 0.1f, 14, 0.58f, "Heavy, steady and simple.", true),
+            G("p90", "FN P90", Smg, "5.7x28mm", "Belgium", 3300, 15, 50, 0.067f, 18, 0.66f, "Fifty rounds lying on top. Barely moves.", true),
+            G("ump45", "H&K UMP45", Smg, ".45 ACP", "Germany", 2100, 20, 25, 0.105f, 16, 0.63f, "Slow and hard-hitting.", true),
+            G("thompson", "Thompson M1928", Smg, ".45 ACP", "USA", 3800, 18, 50, 0.086f, 15, 0.57f, "The drum. The violin case. The Chicago typewriter.", true),
+            G("mp7", "H&K MP7", Smg, "4.6x30mm", "Germany", 2900, 14, 40, 0.063f, 17, 0.67f, "Tiny, fast, forty rounds.", true),
+            G("scorpion", "Skorpion vz. 61", Smg, ".32 ACP", "Czechoslovakia", 950, 11, 20, 0.07f, 12, 0.55f, "Fits under a coat. Vic knows a guy.", true, true),
+
+            G("moss500", "Mossberg 500", Shotgun, "12 gauge", "USA", 1050, 70, 6, 0.8f, 9, 0.85f, "All black, no nonsense pump."),
+            G("benelli_m4", "Benelli M4", Shotgun, "12 gauge", "Italy", 2600, 70, 7, 0.36f, 11, 0.86f, "Semi-auto. As fast as you can pull."),
+            G("spas12", "Franchi SPAS-12", Shotgun, "12 gauge", "Italy", 2900, 74, 8, 0.42f, 10, 0.84f, "The scary one from every action movie."),
+            G("doublebarrel", "Sawn-off double barrel", Shotgun, "12 gauge", "Belgium", 700, 92, 2, 0.35f, 6, 0.88f, "Two shots, very close, no questions.", false, true),
+            G("saiga12", "Saiga-12", Shotgun, "12 gauge", "Russia", 2300, 66, 8, 0.3f, 10, 0.8f, "An AK that eats shotgun shells."),
+
+            G("m16a2", "Colt M16A2", Rifle, "5.56x45mm", "USA", 2500, 39, 30, 0.16f, 30, 0.84f, "Long barrel, carry handle, very accurate.", true),
+            G("scarh", "FN SCAR-H", Rifle, "7.62x51mm", "Belgium / USA", 4600, 50, 20, 0.17f, 31, 0.82f, "Desert tan and full power.", true),
+            G("ak47", "AK-47", Rifle, "7.62x39mm", "Soviet Union", 1900, 43, 30, 0.16f, 25, 0.7f, "Wood, steel and it never stops.", true, true),
+            G("galil", "IMI Galil", Rifle, "5.56x45mm", "Israel", 2400, 38, 35, 0.15f, 26, 0.77f, "AK insides, folding stock, bottle opener.", true),
+            G("g36", "H&K G36", Rifle, "5.56x45mm", "Germany", 3100, 38, 30, 0.14f, 28, 0.82f, "Light, with an optic in the carry handle.", true),
+            G("aug", "Steyr AUG", Rifle, "5.56x45mm", "Austria", 3200, 38, 30, 0.145f, 29, 0.84f, "Green bullpup with its own scope.", true),
+            G("famas", "FAMAS F1", Rifle, "5.56x45mm", "France", 2800, 36, 25, 0.11f, 26, 0.77f, "The French bugle. Fires very fast.", true),
+            G("fal", "FN FAL", Rifle, "7.62x51mm", "Belgium", 3000, 52, 20, 0.2f, 31, 0.8f, "The right arm of the free world.", true),
+            G("g3", "H&K G3", Rifle, "7.62x51mm", "Germany", 2900, 50, 20, 0.19f, 30, 0.79f, "Big rounds, big kick.", true),
+            G("m14", "M14", Rifle, "7.62x51mm", "USA", 2700, 52, 20, 0.22f, 32, 0.83f, "Walnut stock, full-size rounds.", true),
+            G("garand", "M1 Garand", Rifle, ".30-06", "USA", 2200, 56, 8, 0.32f, 32, 0.85f, "Eight rounds, then the ping."),
+            G("sks", "SKS", Rifle, "7.62x39mm", "Soviet Union", 900, 42, 10, 0.3f, 26, 0.78f, "Cheap, wooden and dependable."),
+            G("win94", "Winchester 1894", Rifle, ".30-30 Win", "USA", 1200, 58, 7, 0.75f, 25, 0.8f, "Lever action, straight out of a western."),
+
+            G("barrett", "Barrett M82", SniperRifle, ".50 BMG", "USA", 14500, 160, 10, 1.0f, 60, 0.88f, "Semi-auto fifty. Nothing hits harder."),
+            G("awm", "Accuracy International AWM", SniperRifle, ".338 Lapua", "UK", 9800, 130, 5, 1.3f, 55, 0.95f, "Record-setting long shots. The finest bolt gun here."),
+            G("svd", "Dragunov SVD", SniperRifle, "7.62x54mmR", "Soviet Union", 5600, 88, 10, 0.7f, 44, 0.87f, "Semi-auto, ten rounds, skeleton stock."),
+
+            G("m249", "FN M249 SAW", Lmg, "5.56x45mm", "Belgium / USA", 7800, 36, 200, 0.085f, 30, 0.62f, "Two hundred rounds in the box.", true),
+            G("m60", "M60", Lmg, "7.62x51mm", "USA", 8600, 48, 100, 0.11f, 32, 0.6f, "Belt over the arm, no shirt required.", true),
+            G("pkm", "PKM", Lmg, "7.62x54mmR", "Soviet Union", 7200, 47, 100, 0.095f, 31, 0.6f, "A hundred-round box and no paperwork.", true, true),
+            G("rpk", "RPK", Lmg, "7.62x39mm", "Soviet Union", 3900, 43, 40, 0.1f, 29, 0.68f, "A longer, heavier AK on legs.", true, true),
         };
 
         public const int Hawkeye = 7, Ghost = 8;
+
+        public static List<int> OfType(int type, bool street)
+        {
+            var list = new List<int>();
+            for (int i = 0; i < Guns.Length; i++) if (Guns[i].Type == type && Guns[i].Street == street) list.Add(i);
+            list.Sort((x, y) => Guns[x].Price.CompareTo(Guns[y].Price));
+            return list;
+        }
+
+        public static float ReloadTime(int gun)
+        {
+            switch (Guns[gun].Type) { case Shotgun: return 1.6f; case Rifle: return 1.4f; case SniperRifle: return 1.8f; case Lmg: return 2.6f; case Revolver: return 1.5f; default: return 1.1f; }
+        }
 
         /// Scopes for the sniper rifles. Zoom steps, how much the view sways, how long you can
         /// hold your breath, and what the glass shows you.
@@ -71,84 +152,74 @@ namespace PocketPet
 
         // ---------- Models ----------
 
-        /// A toy-like gun built from rounded shapes, barrel along +Z, grip at the origin.
-        /// Its "Muzzle" child marks where the flash comes out.
+        static readonly Dictionary<string, Material> skins = new Dictionary<string, Material>();
+
+        /// The real surface for each material name in the gun models (Tools/blender/guns/gunlib.py has the same list).
+        static Material Skin(string name)
+        {
+            name = name.Replace(" (Instance)", "").Split('.')[0];
+            if (skins.TryGetValue(name, out var m) && m != null) return m;
+            string color = "#3A3B3E", map = "metal"; float metal = 0.55f, smooth = 0.5f;
+            void Set(string c, float mt, float sm, string mp) { color = c; metal = mt; smooth = sm; map = mp; }
+            switch (name)
+            {
+                case "Blued": Set("#2F3238", 0.8f, 0.7f, "metal"); break;
+                case "Stainless": Set("#B9BBBE", 0.9f, 0.72f, "metal"); break;
+                case "Nickel": Set("#D5D3CC", 0.9f, 0.86f, null); break;
+                case "Worn": Set("#5E5F64", 0.75f, 0.58f, "metal"); break;
+                case "Polymer": Set("#232427", 0, 0.4f, "polymer"); break;
+                case "Olive": Set("#4A4F38", 0, 0.38f, "polymer"); break;
+                case "Tan": Set("#9A8260", 0, 0.38f, "polymer"); break;
+                case "TanMetal": Set("#8F7A5B", 0.3f, 0.48f, "metal"); break;
+                case "Wood": Set("#5C361E", 0, 0.58f, "wood"); break;
+                case "WoodRed": Set("#64301A", 0, 0.64f, "wood"); break;
+                case "WoodPale": Set("#A9713E", 0, 0.55f, "wood"); break;
+                case "Bakelite": Set("#47200F", 0, 0.7f, null); break;
+                case "Smoke": Set("#33302C", 0, 0.82f, null); break;
+                case "Rubber": Set("#121213", 0, 0.18f, "polymer"); break;
+                case "Dark": Set("#050506", 0, 0.1f, null); break;
+                case "Brass": Set("#C79A45", 0.9f, 0.75f, null); break;
+                case "Lens": Set("#22406A", 0.5f, 0.95f, null); break;
+                case "White": Set("#E9E9E4", 0, 0.5f, null); break;
+                case "RedDot": Set("#C4261D", 0, 0.6f, null); break;
+            }
+            m = new Material(Shapes.Mat(Shapes.Hex(color), smooth)) { name = name };
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
+            var tex = map != null ? Resources.Load<Texture2D>("Packs/Guns/tex/" + map) : null;
+            if (tex != null && m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+            skins[name] = m;
+            return m;
+        }
+
+        /// The real gun, modeled in Blender (Tools/blender/guns): barrel along +Z, the grip at the origin,
+        /// true to size in meters. Its "Muzzle" child marks where the flash comes out.
         public static GameObject Make(Transform parent, int gun, float scale = 1)
         {
-            var g = Guns[Mathf.Clamp(gun, 0, Guns.Length - 1)];
+            gun = Mathf.Clamp(gun, 0, Guns.Length - 1);
+            var g = Guns[gun];
             var go = new GameObject("Gun " + g.Name);
             go.transform.SetParent(parent, false);
-            var t = go.transform;
-            var metal = Shapes.Mat(Shapes.Hex(g.Color), 0.55f);
-            var dark = Shapes.Mat(Shapes.Hex("#17181C"), 0.4f);
-            var wood = Shapes.Mat(Shapes.Hex("#8A5A34"), 0.35f);
-            var tape = Shapes.Mat(Shapes.Hex("#C9B27A"), 0.15f);
-            Vector3 muzzle;
-            switch (gun)
+            go.AddComponent<GunTag>().Gun = gun;
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(go.transform, false);
+            muzzle.localPosition = new Vector3(0, 0.07f, g.Long ? 0.4f : 0.16f);
+            var prefab = Resources.Load<GameObject>("Packs/Guns/" + g.Key);
+            if (prefab != null)
             {
-                case 2: case 6:   // SMG
-                    Shapes.RoundedBox(t, new Vector3(0, 0.05f, 0.09f), new Vector3(0.05f, 0.075f, 0.27f), metal, "Body", false, 0.012f);
-                    Shapes.RoundedBox(t, new Vector3(0, -0.04f, 0.13f), new Vector3(0.032f, 0.15f, 0.045f), dark, "Mag", false, 0.008f);
-                    Shapes.RoundedBox(t, new Vector3(0, -0.03f, 0.0f), new Vector3(0.035f, 0.1f, 0.045f), gun == 6 ? tape : dark, "Grip", false, 0.01f);
-                    Bar(t, new Vector3(0, 0.06f, 0.27f), 0.018f, 0.1f, dark);
-                    Shapes.RoundedBox(t, new Vector3(0, 0.05f, -0.1f), new Vector3(0.02f, 0.035f, 0.12f), dark, "Stock", false, 0.008f);
-                    muzzle = new Vector3(0, 0.06f, 0.33f);
-                    break;
-                case 3:           // shotgun
-                    Bar(t, new Vector3(0, 0.07f, 0.24f), 0.03f, 0.5f, metal);
-                    Bar(t, new Vector3(0, 0.035f, 0.2f), 0.026f, 0.36f, dark);
-                    Shapes.RoundedBox(t, new Vector3(0, 0.035f, 0.26f), new Vector3(0.05f, 0.05f, 0.14f), wood, "Pump", false, 0.015f);
-                    Shapes.RoundedBox(t, new Vector3(0, 0.05f, 0.0f), new Vector3(0.05f, 0.07f, 0.12f), metal, "Receiver", false, 0.012f);
-                    Shapes.RoundedBox(t, new Vector3(0, 0.0f, -0.17f), new Vector3(0.045f, 0.1f, 0.26f), wood, "Stock", false, 0.02f);
-                    muzzle = new Vector3(0, 0.07f, 0.5f);
-                    break;
-                case 7: case 8:   // sniper rifle: long barrel, scope on top, bolt handle, bipod
-                    {
-                        var stock = gun == 8 ? tape : wood;
-                        Shapes.RoundedBox(t, new Vector3(0, 0.05f, 0.1f), new Vector3(0.05f, 0.075f, 0.36f), metal, "Receiver", false, 0.012f);
-                        Bar(t, new Vector3(0, 0.065f, 0.55f), 0.022f, 0.6f, dark);
-                        Bar(t, new Vector3(0, 0.065f, 0.86f), 0.03f, 0.06f, dark);   // muzzle brake
-                        Shapes.RoundedBox(t, new Vector3(0, 0.02f, -0.2f), new Vector3(0.05f, 0.11f, 0.32f), stock, "Stock", false, 0.025f);
-                        Shapes.RoundedBox(t, new Vector3(0, 0.08f, -0.08f), new Vector3(0.045f, 0.035f, 0.14f), stock, "Cheek rest", false, 0.012f);
-                        Shapes.RoundedBox(t, new Vector3(0, -0.03f, 0.02f), new Vector3(0.035f, 0.1f, 0.045f), dark, "Grip", false, 0.01f);
-                        Shapes.RoundedBox(t, new Vector3(0, -0.02f, 0.12f), new Vector3(0.032f, 0.07f, 0.06f), dark, "Mag", false, 0.008f);
-                        Bar(t, new Vector3(0, 0.15f, 0.12f), 0.035f, 0.3f, dark);       // scope tube
-                        Bar(t, new Vector3(0, 0.15f, 0.29f), 0.048f, 0.05f, dark);      // objective bell
-                        Bar(t, new Vector3(0, 0.15f, -0.04f), 0.042f, 0.04f, dark);     // eyepiece
-                        foreach (var z in new[] { 0.05f, 0.19f }) Shapes.Box(t, new Vector3(0, 0.11f, z), new Vector3(0.03f, 0.04f, 0.02f), metal, "Ring");
-                        var bolt = Shapes.Cylinder(t, new Vector3(0.045f, 0.07f, 0.0f), new Vector3(0.012f, 0.03f, 0.012f), metal, "Bolt");
-                        bolt.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                        foreach (var sx in new[] { -1f, 1f })
-                        {
-                            var leg = Shapes.Cylinder(t, new Vector3(sx * 0.03f, -0.03f, 0.62f), new Vector3(0.008f, 0.08f, 0.008f), dark, "Bipod");
-                            leg.transform.localRotation = Quaternion.Euler(-20, 0, sx * 12);
-                        }
-                        muzzle = new Vector3(0, 0.065f, 0.9f);
-                        break;
-                    }
-                case 4:           // rifle
-                    Shapes.RoundedBox(t, new Vector3(0, 0.05f, 0.08f), new Vector3(0.05f, 0.08f, 0.32f), metal, "Body", false, 0.012f);
-                    Bar(t, new Vector3(0, 0.06f, 0.36f), 0.02f, 0.26f, dark);
-                    Bar(t, new Vector3(0, 0.13f, 0.08f), 0.035f, 0.16f, dark);
-                    Shapes.RoundedBox(t, new Vector3(0, -0.05f, 0.13f), new Vector3(0.032f, 0.14f, 0.05f), dark, "Mag", false, 0.008f);
-                    Shapes.RoundedBox(t, new Vector3(0, -0.03f, 0.0f), new Vector3(0.035f, 0.1f, 0.045f), dark, "Grip", false, 0.01f);
-                    Shapes.RoundedBox(t, new Vector3(0, 0.03f, -0.17f), new Vector3(0.045f, 0.09f, 0.2f), metal, "Stock", false, 0.015f);
-                    muzzle = new Vector3(0, 0.06f, 0.5f);
-                    break;
-                default:          // pistols
-                    bool heavy = gun == 1;
-                    Shapes.RoundedBox(t, new Vector3(0, 0.055f, 0.07f), new Vector3(0.034f, heavy ? 0.048f : 0.042f, heavy ? 0.22f : 0.19f), metal, "Slide", false, 0.01f);
-                    var grip = Shapes.RoundedBox(t, new Vector3(0, -0.01f, 0.0f), new Vector3(0.032f, 0.115f, 0.048f), gun == 5 ? tape : dark, "Grip", false, 0.01f);
-                    grip.transform.localRotation = Quaternion.Euler(-14, 0, 0);
-                    Shapes.RoundedBox(t, new Vector3(0, 0.01f, 0.055f), new Vector3(0.012f, 0.03f, 0.05f), dark, "Guard", false, 0.005f);
-                    muzzle = new Vector3(0, 0.06f, heavy ? 0.19f : 0.17f);
-                    break;
+                var model = Object.Instantiate(prefab, go.transform, false);
+                model.name = "Model";
+                foreach (var r in model.GetComponentsInChildren<Renderer>())
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) if (mats[i] != null) mats[i] = Skin(mats[i].name);
+                    r.sharedMaterials = mats;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                }
+                foreach (var t in model.GetComponentsInChildren<Transform>())
+                    if (t.name == "Muzzle") { muzzle.localPosition = go.transform.InverseTransformPoint(t.position); break; }
             }
-            var m = new GameObject("Muzzle").transform;
-            m.SetParent(t, false);
-            m.localPosition = muzzle;
-            t.localScale = Vector3.one * scale;
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            else Debug.LogWarning("PocketPet: no model for " + g.Key);
+            go.transform.localScale = Vector3.one * scale;
             return go;
         }
 
@@ -225,11 +296,20 @@ namespace PocketPet
 
         // ---------- Sounds ----------
 
+        static readonly Dictionary<string, List<AudioClip>> takes = new Dictionary<string, List<AudioClip>>();
         static readonly Dictionary<string, AudioClip> sounds = new Dictionary<string, AudioClip>();
 
         /// Gunshots, shells and clicks made from noise and a low thump, so no sound files are needed.
         public static AudioClip Sound(string kind)
         {
+            // Real recordings, a few takes of each so repeats never sound identical.
+            if (!takes.TryGetValue(kind, out var set))
+            {
+                set = new List<AudioClip>();
+                for (int i = 1; i <= 6; i++) { var c = Resources.Load<AudioClip>("PocketPet/Audio/guns/" + kind + "_" + i); if (c == null) break; set.Add(c); }
+                takes[kind] = set;
+            }
+            if (set.Count > 0) return set[Random.Range(0, set.Count)];
             if (sounds.TryGetValue(kind, out var found)) return found;
             const int rate = 44100;
             float len = kind == "sniper" ? 1.6f : kind == "suppressed" ? 0.3f : kind == "shotgun" ? 0.55f : kind == "rifle" ? 0.42f : kind == "reload" ? 0.32f : kind == "ricochet" ? 0.3f : kind == "empty" ? 0.08f : 0.34f;
@@ -268,7 +348,8 @@ namespace PocketPet
                         v = Mathf.Sin(2 * Mathf.PI * Mathf.Lerp(2600, 900, t / len) * t) * Mathf.Exp(-t * 9) * 0.35f + noise * Mathf.Exp(-t * 60) * 0.3f;
                         break;
                     default:
-                        float body = kind == "shotgun" ? 9 : kind == "smg" ? 26 : kind == "rifle" ? 14 : 18;
+                        if (kind == "lmg") kind = "rifle";
+                        float body = kind == "shotgun" || kind == "magnum" ? 9 : kind == "smg" ? 26 : kind == "rifle" ? 14 : 18;
                         float thumpHz = kind == "shotgun" ? 52 : kind == "rifle" ? 70 : 85;
                         lp += (noise - lp) * (kind == "rifle" ? 0.55f : 0.32f);     // soften the hiss
                         float crack = noise * Mathf.Exp(-t * 140) * 0.9f;
@@ -287,21 +368,104 @@ namespace PocketPet
 
         static float Click(float t, float at) => t >= at && t < at + 0.025f ? Mathf.Exp(-(t - at) * 220) : 0;
 
-        public static string ShotSound(int gun) => Guns[gun].Sniper ? "sniper" : gun == 3 ? "shotgun" : gun == 4 ? "rifle" : Guns[gun].Auto ? "smg" : "pistol";
+        /// Which recording a gun fires with: a real gun of the same round, or the closest one there is
+        /// (Tools/audio/gun_sounds.py says what each one was recorded from).
+        public static string ShotSound(int gun)
+        {
+            var g = Guns[gun];
+            if (g.Type == Shotgun) return "shotgun";
+            if (g.Type == Revolver) return "magnum";
+            switch (g.Caliber)
+            {
+                case ".50 AE": return "magnum";
+                case ".45 ACP": return "p45";
+                case ".380 ACP": case ".32 ACP": case "9x18mm": return "p380";
+                case "5.7x28mm": case "4.6x30mm": return "pdw";
+                case "7.62x39mm": return g.Key == "sks" ? "sks" : "ak";
+                case "7.62x54mmR": return "russian";
+                case ".30-30 Win": return "lever";
+                case "7.62x51mm": case ".30-06": return "bigrifle";
+                case ".50 BMG": case ".338 Lapua": return "fifty";
+                case "5.56x45mm": return "rifle";
+            }
+            return g.Type == SniperRifle ? "sniper" : g.Type == Smg ? "smg" : "pistol";
+        }
+
+        /// Magazine, long magazine and bolt, or the pump.
+        public static string ReloadSound(int gun)
+        {
+            switch (Guns[gun].Type)
+            {
+                case Shotgun: return "rack";
+                case Rifle: case SniperRifle: case Lmg: return "riflereload";
+                default: return "reload";
+            }
+        }
     }
 
+    /// Which gun a model is.
+    public class GunTag : MonoBehaviour { public int Gun; }
+
     /// Keeps a held gun in someone's hand, pointing the way they face, whatever the arm is doing.
+    /// Long guns are shouldered: the stock at the right shoulder, right hand on the grip and
+    /// left hand out on the fore-end.
     public class GunHold : MonoBehaviour
     {
         public Transform Hand, Owner;
         public float Pitch;
         public Vector3 Offset = new Vector3(0, -0.02f, 0.04f);
 
+        bool looked;
+        Avatar body;
+        Transform leftHand;
+        float fore;
+
+        void Look()
+        {
+            looked = true;
+            var tag = GetComponent<GunTag>();
+            if (tag == null || !Arms.Guns[tag.Gun].Long) return;
+            body = Hand.GetComponentInParent<Avatar>();
+            if (body == null || Hand == body.Body || Hand.parent == null || Hand.parent.parent == null) { body = null; return; }
+            // The same bone on the other side.
+            string left = Hand.name.EndsWith(".R") ? Hand.name.Substring(0, Hand.name.Length - 2) + ".L" : Hand.name.EndsWith("_r") ? Hand.name.Substring(0, Hand.name.Length - 2) + "_l"
+                : Hand.name.EndsWith("_R") ? Hand.name.Substring(0, Hand.name.Length - 2) + "_L" : Hand.name.Replace("Right", "Left").Replace("right", "left");
+            foreach (var t in body.Body.GetComponentsInChildren<Transform>()) if (t.name == left && t != Hand) { leftHand = t; break; }
+            if (leftHand == null || leftHand.parent == null || leftHand.parent.parent == null) { body = null; return; }
+            int type = Arms.Guns[tag.Gun].Type;
+            fore = type == Arms.Smg ? 0.17f : 0.27f;
+        }
+
         void LateUpdate()
         {
             if (Hand == null || Owner == null) return;
+            if (!looked) Look();
             var yaw = Quaternion.Euler(Pitch, Owner.eulerAngles.y, 0);
+            if (body != null && body.Real && !body.Limp && body.Body.localRotation == Quaternion.identity)
+            {
+                var upper = Hand.parent.parent;
+                var grip = upper.position + yaw * new Vector3(-0.05f, -0.09f, 0.3f);
+                transform.SetPositionAndRotation(grip, yaw);
+                Reach(upper, Hand.parent, Hand, grip + yaw * new Vector3(0.01f, -0.03f, -0.05f), yaw * new Vector3(0.7f, -1, -0.2f));
+                Reach(leftHand.parent.parent, leftHand.parent, leftHand, grip + yaw * new Vector3(-0.02f, 0.01f, fore), yaw * new Vector3(-0.5f, -1, 0));
+                return;
+            }
             transform.SetPositionAndRotation(Hand.position + yaw * Offset, yaw);
+        }
+
+        /// Bends an arm so the hand lands on a point, elbow toward the hint.
+        static void Reach(Transform upper, Transform lower, Transform hand, Vector3 to, Vector3 hint)
+        {
+            float a = (lower.position - upper.position).magnitude, b = (hand.position - lower.position).magnitude;
+            var d = to - upper.position;
+            float len = Mathf.Clamp(d.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.005f);
+            if (a < 0.01f || b < 0.01f || d.sqrMagnitude < 1e-5f) return;
+            var dir = d.normalized;
+            var side = Vector3.ProjectOnPlane(hint, dir).normalized;
+            float along = (a * a - b * b + len * len) / (2 * len);
+            var elbow = upper.position + dir * along + side * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
+            upper.rotation = Quaternion.FromToRotation(lower.position - upper.position, elbow - upper.position) * upper.rotation;
+            lower.rotation = Quaternion.FromToRotation(hand.position - lower.position, upper.position + dir * len - lower.position) * lower.rotation;
         }
     }
 }

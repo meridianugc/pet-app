@@ -1,0 +1,12 @@
+Every gun sound here is cut from a real recording. All sources are CC0 (public domain).
+Shots: "The Free Firearm Sound Library" by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney
+  https://opengameart.org/content/the-free-firearm-sound-library
+  pistol = Walther PPQ 9 mm, p45 = 1911 .45, p380 = Bersa .380, smg = Carl Gustav M45 9 mm, pdw = PPSh,
+  shotgun = Benelli Nova, Winchester Model 12, Mossberg (12 gauge), rifle = AR-15, ak = AK-47, sks = Norinco SKS,
+  lever = Winchester 1894 and Marlin 336, bigrifle = Tikka T3 and Arisaka .30-06, russian = Mosin-Nagant,
+  sniper = Springfield 1917 and Tikka T3 .30-06
+  magnum = S&W 642 .38 Special slowed 16%, fifty = Springfield 1917 slowed 26% (no recording of the bigger rounds)
+  suppressed = the Walther PPQ with the top cut off (no suppressed recording)
+Reload, riflereload, rack, empty: "Gun reload sounds" on opengameart.org
+  https://opengameart.org/content/gun-reload-sounds
+How to cut them again: Tools/audio/gun_sounds.py
