@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -141,6 +142,7 @@ namespace PocketPet
             {
                 ("940-first-street", 13, V3(438, 1.7f, -56), V3(520, 7, -61), 62, 14),
                 ("941-corner", 13, V3(462, 1.7f, -52), V3(480, 9, -74), 66, 4),
+                ("939-main-street", 13, V3(-40, 1.7f, -60.6f), V3(10, 4, -61), 62, 10),
                 ("942-shop-close", 13, V3(447, 1.65f, -61), V3(444, 2.4f, -68), 62, 4),
                 ("943-lobby", 13, V3(430, 1.65f, -60), V3(434, 2.8f, -68), 66, 4),
                 ("944-look-up", 13, V3(410, 1.7f, -40), V3(424, 34, -70), 76, 5),
@@ -172,6 +174,17 @@ namespace PocketPet
                 Rig.Mode = CameraRig.View.Scope;
                 yield return shot(v.name, v.wait);
                 log.AppendLine($"    draws {draws.LastValue}, triangles {tris.LastValue}, blocks hidden {Town.Sightline.Hidden} of {Town.Sightline.Count}");
+                // Who is asking for the drawing: visible pieces x materials, by what they belong to.
+                var owners = new Dictionary<string, (int n, int shade)>(); int all = 0;
+                foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.isVisible || r.forceRenderingOff) continue;
+                    var t = r.transform; string path = t.name; while (t.parent != null && t.parent.parent != null) { t = t.parent; path = t.name; }
+                    path = System.Text.RegularExpressions.Regex.Replace(path, "[0-9(),. -]+", " ").Trim();
+                    owners.TryGetValue(path, out var o); int m = r.sharedMaterials.Length; all += m; owners[path] = (o.n + m, o.shade + (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off ? m : 0));
+                }
+                var top = new List<KeyValuePair<string, (int n, int shade)>>(owners); top.Sort((a, b) => b.Value.n - a.Value.n);
+                log.Append($"    {all} pieces:"); for (int i = 0; i < Mathf.Min(16, top.Count); i++) log.Append($" {top[i].Key} {top[i].Value.n}/{top[i].Value.shade},"); log.AppendLine();
             }
         }
 

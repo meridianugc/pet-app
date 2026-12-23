@@ -20,6 +20,7 @@ namespace PocketPet
             public readonly List<System.Action<Kit>> Details = new List<System.Action<Kit>>();
             public readonly List<GameObject> Insides = new List<GameObject>();
             public readonly List<Light> Lamps = new List<Light>();
+            public readonly List<Renderer> Shades = new List<Renderer>();
             public readonly List<Mesh> Own = new List<Mesh>();
             public int Made;
             public bool Ready => Made >= Shops.Count + Details.Count;
@@ -240,11 +241,11 @@ namespace PocketPet
                     {
                         // The canopy over the door shows from down the block.
                         var metal = Pt("#8E9296", 0.6f);
-                        e.Box(k, Pt(s.Top == Crown.Glass ? "#2B2F34" : "#3A2E24", 0.5f), x + 2.3f, x + ShopWide - 2.3f, 3.0f, 3.24f, 1.9f, 0);
+                        e.Box(k, Pt(s.Top == Crown.Glass ? "#2B2F34" : "#3A2E24", 0.5f), x + 2.3f, x + ShopWide - 2.3f, 3.0f, 3.62f, 1.9f, 0);
                         k.Box(Shapes.Glow(Shapes.Hex("#FFE6BE")), e.P(x + ShopWide / 2, 2.99f, 0.95f), V(3.6f, 0.02f, 1.3f), e.Turn, Vector2.one * 0.5f, true, true);
-                        foreach (float t in new[] { 2.5f, ShopWide - 2.5f }) k.Tube(metal, e.P(x + t, 3.2f, 1.7f), e.P(x + t, 4.5f, 0.05f), 0.025f, 5, false);
+                        foreach (float t in new[] { 2.5f, ShopWide - 2.5f }) k.Tube(metal, e.P(x + t, 3.6f, 1.7f), e.P(x + t, 4.7f, 0.05f), 0.025f, 5, false);
                         string name = lobby ?? TowerNames[(seed * 3 + i) % TowerNames.Length]; bool light = s.Top != Crown.Glass;
-                        var signAt = e.P(x + ShopWide / 2, 3.61f, 0.075f); var turn = e.Turn;
+                        var signAt = e.P(x + ShopWide / 2, 3.31f, 1.915f); var turn = e.Turn;
                         fronts.Details.Add(d => { var t = new GameObject("Tower name").transform; t.SetParent(fronts.Near.transform, false); t.SetPositionAndRotation(signAt, turn); Letters(t, Vector3.zero, name.ToUpperInvariant(), Shapes.Hex(light ? "#2B2620" : "#E9EDF0"), 6.8f, 0.5f); });
                         unit = LobbyUnit + seed % LobbyLooks.Length;
                     }
@@ -386,14 +387,15 @@ namespace PocketPet
             {
                 float dx = Mathf.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
                 float d = Mathf.Sqrt(dx * dx + dz * dz + Mathf.Max(0, cam.y - 30) * Mathf.Max(0, cam.y - 30));
-                if (!f.Ready && d < 170 && d < best) { best = d; next = f; }
+                if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
                 if (f.Near == null) continue;
-                bool show = f.Ready && d < 135;
+                bool show = f.Ready && d < 95;
                 if (f.Near.activeSelf != show) f.Near.SetActive(show);
                 if (f.Far.activeSelf == show) f.Far.SetActive(!show);
-                if (d > 260) { TakeIn(f); continue; }
+                if (d > 210) { TakeIn(f); continue; }
                 if (!show) continue;
                 foreach (var i in f.Insides) { bool on = (i.transform.position - cam).sqrMagnitude < 46 * 46; if (i.activeSelf != on) i.SetActive(on); }
+                foreach (var r in f.Shades) { bool on = (r.transform.position - cam).sqrMagnitude < 40 * 40; if (r.enabled != on) r.enabled = on; }
                 foreach (var l in f.Lamps) { bool on = (l.transform.position - cam).sqrMagnitude < 26 * 26; if (l.enabled != on) l.enabled = on; }
             }
             if (next == null) return;
@@ -410,6 +412,7 @@ namespace PocketPet
                 var (unit, at, turn) = f.Shops[i];
                 var go = Object.Instantiate(Unit(unit), f.Near.transform);
                 go.transform.SetPositionAndRotation(at, turn);
+                var shade = go.transform.Find("Front/Shade"); if (shade != null) f.Shades.Add(shade.GetComponent<Renderer>());
                 var inside = go.transform.Find("Inside");
                 if (inside != null) { f.Insides.Add(inside.gameObject); f.Lamps.AddRange(inside.GetComponentsInChildren<Light>(true)); inside.gameObject.SetActive(false); }
                 return;
@@ -425,7 +428,7 @@ namespace PocketPet
         {
             foreach (var m in f.Own) Object.Destroy(m);     // the shops' meshes are shared, these aren't
             Object.Destroy(f.Near);
-            f.Near = null; f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Made = 0;
+            f.Near = null; f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
             if (!f.Far.activeSelf) f.Far.SetActive(true);
         }
 

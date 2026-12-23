@@ -24,6 +24,48 @@ namespace PocketPet
             return k;
         }
 
+        readonly Dictionary<Vector2Int, Kit> lampKits = new Dictionary<Vector2Int, Kit>();
+        /// What only shows after dark: the bright lamp glass and the light it throws on the ground.
+        Kit LampKit(Vector3 p)
+        {
+            var key = new Vector2Int(Mathf.FloorToInt(p.x / StreetCell), Mathf.FloorToInt(p.z / StreetCell));
+            if (!lampKits.TryGetValue(key, out var k)) { k = new Kit(); lampKits[key] = k; }
+            return k;
+        }
+
+        /// A cast-iron post: stepped foot, fluted shaft, an arm over the road and a lantern over the sidewalk.
+        static void CityLamp(Kit k, Kit lit, Vector3 c, Vector3 toRoad, Vector3 along)
+        {
+            var iron = Pt("#20262A", 0.5f); var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex("#FFE2A8")); var dim = Pt("#E9E2CF", 0.6f);
+            k.Cyl(iron, c, 0.2f, 0.22f, 10); k.Cyl(iron, c + up * 0.22f, 0.15f, 0.5f, 10, true, 0.5f, 0.1f); k.Cyl(iron, c + up * 0.72f, 0.12f, 0.06f, 10);
+            k.Cyl(iron, c + up * 0.78f, 0.085f, 6.4f, 8, true, 0.5f, 0.055f); k.Dome(iron, c + up * 7.18f, 0.08f, 0.12f, 8, 2);
+            // Out over the road in a curve.
+            Vector3 A(float f) => c + up * (6.5f + 0.75f * Mathf.Sin(f * Mathf.PI / 2)) + toRoad * (1.9f * f);
+            for (int i = 0; i < 4; i++) k.Tube(iron, A(i / 4f), A((i + 1) / 4f), 0.04f, 6, false);
+            k.Tube(iron, c + up * 6.0f, A(0.35f), 0.02f, 5, false);
+            var head = A(1); var face = Quaternion.LookRotation(toRoad);
+            k.Box(iron, head + toRoad * 0.25f, V(0.26f, 0.12f, 0.72f), face, Vector2.one * 0.5f, true, true);
+            k.Box(dim, head + toRoad * 0.25f - up * 0.065f, V(0.2f, 0.02f, 0.6f), face, Vector2.one * 0.5f, false, true); lit.Box(glass, head + toRoad * 0.25f - up * 0.075f, V(0.21f, 0.025f, 0.61f), face, Vector2.one * 0.5f, false, true);
+            // The lantern on the sidewalk side.
+            var hang = c + up * 3.55f - toRoad * 0.55f;
+            k.Tube(iron, c + up * 3.9f, hang + up * 0.35f, 0.025f, 5, false); k.Tube(iron, c + up * 3.45f, hang + up * 0.32f + toRoad * 0.1f, 0.016f, 5, false);
+            k.Cyl(iron, hang + up * 0.18f, 0.17f, 0.16f, 8, true, 0.5f, 0.05f); k.Cyl(dim, hang - up * 0.16f, 0.09f, 0.34f, 8, true, 0.5f, 0.14f); lit.Cyl(glass, hang - up * 0.165f, 0.095f, 0.345f, 8, false, 0.5f, 0.145f);
+            // Light on the ground.
+            void Pool(Vector3 at, float wide, float deep) { var a = along * wide; var b = toRoad * deep; Vector3 p0 = at - a - b, p1 = at - a + b, p2 = at + a + b, p3 = at + a - b; if (Vector3.Cross(p1 - p0, p3 - p0).y < 0) { var t = p1; p1 = p3; p3 = t; } lit.Quad(LampPool, p0, p1, p2, p3, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
+            Pool(c + toRoad * 2.6f + up * 0.05f, 7.5f, 5.2f); Pool(c - toRoad * 0.9f + up * 0.15f, 3.2f, 1.9f);
+        }
+        static Material lampPool;
+        static Material LampPool
+        {
+            get
+            {
+                if (lampPool != null) return lampPool;
+                lampPool = new Material(Resources.Load<Material>("PocketPet/Particle")) { name = "City lamp light" };
+                Shapes.SetColor(lampPool, new Color(1f, 0.78f, 0.48f, 0.5f));
+                return lampPool;
+            }
+        }
+
         void IndexSolids()
         {
             solidGrid.Clear();
@@ -119,7 +161,7 @@ namespace PocketPet
                                 k.Box(grate, c + Vector3.up * 0.02f, new Vector3(1.5f, 0.04f, 1.5f), 0, 0.5f);
                                 for (int bar = -5; bar <= 5; bar++) k.Box(gap, c + sideOf * (bar * 0.13f) + Vector3.up * 0.042f, new Vector3(0.045f, 0.006f, 1.3f), yawToRoad, 0.5f);
                                 foreach (int e in new[] { -1, 1 }) k.Tube(iron, c + sideOf * (e * 0.42f), c + sideOf * (e * 0.42f) + Vector3.up * 1.5f, 0.025f, 5);
-                                Plant(c, 2.5f + h % 3 * 0.3f, 5.2f + h % 4 * 0.5f, h);
+                                Plant(c, 3.3f + h % 3 * 0.35f, 6.6f + h % 4 * 0.6f, h);
                                 n++;
                             }
                             else if (slot % 6 == 1)
@@ -150,6 +192,13 @@ namespace PocketPet
                                     Bike(k, c + sideV * 0.12f, yawToRoad + 4, h % 3 == 0 ? "#2F6F6A" : h % 3 == 1 ? "#C2452D" : "#33507A");
                                 }
                             }
+                        }
+                        // Street lamps, staggered from one side to the other.
+                        for (float s = s0 + (side > 0 ? 7 : 19); s < s1; s += 24)
+                        {
+                            var c = At(s, curb);
+                            if (RawDeck(c.x, c.z, 3) > 0 || Crowded(c, 0.35f)) continue;
+                            CityLamp(StreetKit(c), LampKit(c), c, toRoad, sideOf);
                         }
                         // Benches, trash cans and planters on the building side.
                         for (float s = s0 + 7; s < s1 - 2; s += 22)
@@ -207,10 +256,12 @@ namespace PocketPet
                 var c = new Vector3((kv.Key.x + 0.5f) * StreetCell, 0, (kv.Key.y + 0.5f) * StreetCell);
                 var go = kv.Value.Build(root, "Street life " + kv.Key, false);
                 if (go == null) continue;
+                if (lampKits.TryGetValue(kv.Key, out var lit))
+                    foreach (var r in lit.Build(go.transform, "Lamp light", false, true).GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; LampGlows.Add(r); }
                 streetPatches.Add((go, c));
                 go.SetActive(false);
             }
-            streetKits.Clear();
+            streetKits.Clear(); lampKits.Clear();
             solidGrid.Clear();
         }
 
