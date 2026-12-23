@@ -1,0 +1,2 @@
+back to the city, lane 4.3, 31 mph: finished in 119 s, left the ground 0 times, sharpest change 0.06 m/s in a frame at (-784, 254), up to 4.4 m off the lane
+back to the city, lane 4.3, 45 mph: finished in 84 s, left the ground 0 times, sharpest change 0.12 m/s in a frame at (-761, 223), up to 7.1 m off the lane
