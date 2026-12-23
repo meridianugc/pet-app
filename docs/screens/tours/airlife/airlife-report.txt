@@ -1,0 +1,23 @@
+ok    sound pa_final is in the game
+ok    sound pa_luggage is in the game
+ok    sound pa_french is in the game
+ok    sound chime is in the game
+ok    sound takeoff is in the game
+ok    sound cabin is in the game
+ok    down on the downtown platform
+ok    on board and moving
+ok    stopped at the airport, longest pause 274 ms
+train: 569 MB in use, 0 MB graphics
+ok    out on the street by the airport station
+ok    the hall hums
+ok    the loudspeaker talks
+ok    up in the tower
+tower: 623 MB in use, 0 MB graphics, next touchdown in 47 s
+ok    back down in Concourse C
+ok    back on the airport platform
+ok    on board and moving
+ok    stopped at downtown, longest pause 287 ms
+train: 620 MB in use, 0 MB graphics
+ok    out on the street by the downtown station
+spent on fares and the tower: $15
+done: 627 MB in use, 0 MB graphics
