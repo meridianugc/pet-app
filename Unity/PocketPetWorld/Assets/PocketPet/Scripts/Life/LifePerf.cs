@@ -41,7 +41,36 @@ namespace PocketPet
             return (top, accel, grip, brake, loud);
         }
 
-        static int Horsepower(Car.Model m) => Mathf.RoundToInt(m.Accel * m.TopSpeed * 1.25f);
+        /// Horsepower shown in the shop. Gearing, tires and weight make the car quicker without adding horsepower,
+        /// so their share (Model.Chassis) is taken back out.
+        static int Horsepower(Car.Model m) => Mathf.RoundToInt(m.Accel * m.TopSpeed * 1.25f / Mathf.Max(0.5f, m.Chassis));
+
+        /// Realistic power gains: the share of the car's stock horsepower each stage adds (Street, Sport, Race).
+        /// Boost is the big one (a Race turbo kit is twin turbos, about +55%); bolt-ons add a few percent each.
+        /// Turbo and supercharger together (twin-charging) don't simply stack: the smaller one counts 40%.
+        static readonly float[][] PerfHp =
+        {
+            new[] { 0f, 0.20f, 0.36f, 0.55f },   // turbo
+            new[] { 0f, 0.16f, 0.30f, 0.45f },   // supercharger
+            new[] { 0f, 0.03f, 0.06f, 0.09f },   // cam
+            new[] { 0f, 0.02f, 0.03f, 0.04f },   // intake
+            new[] { 0f, 0.02f, 0.04f, 0.06f },   // exhaust
+            new[] { 0f, 0.02f, 0.04f, 0.06f },   // internals (forged, holds more boost)
+            new[] { 0f, 0.04f, 0.07f, 0.10f },   // ECU tune
+        };
+        static bool AddsHp(int part) => part < PerfHp.Length;
+
+        /// What the parts do to the car: engine power (hp), and how much quicker gearing, tires and weight make it.
+        (float hp, float accel, float top, float chassis) PerfMults()
+        {
+            float t = PerfHp[0][PerfLevel(0)], sc = PerfHp[1][PerfLevel(1)];
+            float boost = Mathf.Max(t, sc) + 0.4f * Mathf.Min(t, sc);
+            float na = 0; for (int i = 2; i < PerfHp.Length; i++) na += PerfHp[i][PerfLevel(i)];
+            float hp = 1 + boost + na + Save.carStage * 0.04f;
+            float chassis = 1 + PerfLevel(7) * 0.035f + PerfLevel(9) * 0.015f + PerfLevel(11) * 0.03f;   // transmission, tires, lightweight
+            // Power splits between pull (accel) and top speed; together they make the horsepower.
+            return (hp, Mathf.Pow(hp, 0.65f) * chassis, Mathf.Pow(hp, 0.35f), chassis);
+        }
 
         /// Seconds from 0 to 60 mph, worked out with the same engine math the car drives with.
         static float ZeroToSixty(Car.Model m, float target = 26.8f)
@@ -89,7 +118,7 @@ namespace PocketPet
                 string name = p.name + "  ·  " + PerfProduct(idx, l);
                 if (l >= 3) { items.Add((name, "Maxed out", false, null)); continue; }
                 int cost = Shop(p.cost[l]);
-                string gain = p.accel > 0 || p.top > 0 ? "+" + Mathf.RoundToInt(Horsepower(WithPart(idx)) - Horsepower(now)) + " hp" : p.grip > 0 ? "+" + Mathf.RoundToInt(p.grip * 100) + "% grip" : "+" + Mathf.RoundToInt(p.brake * 100) + "% braking";
+                string gain = AddsHp(idx) ? "+" + Mathf.RoundToInt(Horsepower(WithPart(idx)) - Horsepower(now)) + " hp" : p.grip > 0 ? "+" + Mathf.RoundToInt(p.grip * 100) + "% grip" : "+" + Mathf.RoundToInt(p.brake * 100) + "% braking";
                 items.Add((name, far ?? PerfProduct(idx, l + 1) + " · $" + cost.ToString("N0") + " · " + gain, far == null && CanBuy(Save, cost), () => BuyPart(idx, cost)));
             }
             Tiles("Performance  ·  " + head, items, 4);
