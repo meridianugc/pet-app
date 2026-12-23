@@ -33,6 +33,7 @@ namespace PocketPet
         public string ThenThing, ThenAct;      // chain to another action (cook -> eat)
         public bool Hidden;                   // only reachable through a chain
         public Func<Careers.Choice> Ask;      // a question card shown as soon as you start (the answer is Life.Asked)
+        public bool Hold;                     // runs in real game time (a live stream, a seat you stay in) instead of the quick play-out
         public bool App;                      // a phone app: opens right away instead of being a task
         public string Move;                   // what the hands do (a Gesture.Kind name): "Type", "Call", "Count"...
     }

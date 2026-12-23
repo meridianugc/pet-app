@@ -119,6 +119,13 @@ namespace PocketPet
             SetUpGarages();
             SetUpLegends();
             SetUpWeather();
+            SetUpQuickCash();
+            SetUpGlimmer();
+            SetUpDesign();
+            SetUpHarbor2();
+            SetUpFun();
+            SetUpAuto();
+            SetUpField();
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
             Town.Wild();        // trees and bushes on whatever land is still empty
             Town.Bundle();
@@ -263,6 +270,12 @@ namespace PocketPet
             try { TowerTick(); } catch (Exception e) { Broke("TowerTick", e); }
             try { NoticeTick(); } catch (Exception e) { Broke("NoticeTick", e); }
             try { TipsyTick(); } catch (Exception e) { Broke("TipsyTick", e); }
+            try { QuickTick(minutes); } catch (Exception e) { Broke("QuickTick", e); }
+            try { GlimTick(); } catch (Exception e) { Broke("GlimTick", e); }
+            try { DesignTick(); } catch (Exception e) { Broke("DesignTick", e); }
+            try { Harbor2Tick(); } catch (Exception e) { Broke("Harbor2Tick", e); }
+            try { FunTick(); } catch (Exception e) { Broke("FunTick", e); }
+            try { FieldTick(); } catch (Exception e) { Broke("FieldTick", e); }
             try { SniperTick(); } catch (Exception e) { Broke("SniperTick", e); }
             try { AirportTick(); } catch (Exception e) { Broke("AirportTick", e); }
             try { if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision(); } catch (Exception e) { Broke("ResumeAfterDecision", e); }
@@ -306,6 +319,12 @@ namespace PocketPet
             WorkNewDay();
             CottageNewDay();
             HustleNewDay();
+            QuickNewDay();
+            GlimNewDay();
+            DesignNewDay();
+            Harbor2NewDay();
+            FunNewDay();
+            FieldNewDay();
             PeopleNewDay();
             CarsNewDay();
             RealtyNewDay();
@@ -550,7 +569,7 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (InCar || towerRide || Sniping || InBootCamp || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
+            if (InCar || towerRide || Sniping || InBootCamp || fieldFlying || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
             if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
@@ -836,6 +855,14 @@ namespace PocketPet
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "field") { yield return FieldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "casino") { yield return CasinoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "auto2") { yield return AutoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "fun2") { yield return FunShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "harbor2") { yield return Harbor2Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "design") { yield return DesignShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "glimmer") { yield return GlimmerShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "quick") { yield return QuickShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gunstuck") { yield return GunStuckShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "townmap") { yield return TownMapShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "i35") { yield return I35Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

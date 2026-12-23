@@ -183,6 +183,7 @@ namespace PocketPet
         /// A timber shed with its gable to the street: shops below, a sail loft above, a cupola on the ridge.
         void HarborShed(Kit k, CityFronts fronts, Rect foot, bool north, string wall, string trim, string roof, int[] units, string name, int seed)
         {
+            HarborShedDoor(foot, north, name);
             var w = Sf(seed % 2 == 0 ? "boards" : "siding", wall); var t = Pt(trim, 0.35f); var s = new TowerStyle { Set = "plaster", Hex = wall, Trim = trim, Plain = w, Stone = Surf.Get("boards", trim) }; int main = north ? 1 : 0; LowStreet(k, fronts, s, foot, 1 << main, seed, units);
             const float wallTop = 6.6f; float rise = foot.width * 0.24f; var c = foot.center; for (int i = 0; i < 4; i++) { var e = new Side(foot, i); e.Wall(k, w, 0, e.Wide, ShopTall, wallTop); foreach (float x in new[] { 0.1f, e.Wide - 0.1f }) e.Box(k, t, x - 0.12f, x + 0.12f, 0, wallTop, 0.05f); }
             k.Gable(Sf("corrugated", roof), w, V(c.x, wallTop, c.y), foot.height, foot.width, rise, 90, 0.6f); Solid(foot, wallTop + rise * 0.45f, MapBlock); ShadeFoot(k, foot);
