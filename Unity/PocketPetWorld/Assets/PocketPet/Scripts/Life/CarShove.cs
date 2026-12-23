@@ -126,7 +126,7 @@ namespace PocketPet
                 var d = q - c.transform.position; var f = c.transform.forward; var r = c.transform.right;
                 return c.transform.position + f * Mathf.Clamp(Vector3.Dot(d, f), -c.Length * 0.47f, c.Length * 0.47f) + r * Mathf.Clamp(Vector3.Dot(d, r), -c.Width * 0.46f, c.Width * 0.46f);
             }
-            return In(b, In(a, b.transform.position));
+            return (In(b, a.transform.position) + In(a, b.transform.position)) / 2;
         }
 
         /// The driver, once it has stopped: a moment to get over it, then back to 'spot', heading 'dir'.
