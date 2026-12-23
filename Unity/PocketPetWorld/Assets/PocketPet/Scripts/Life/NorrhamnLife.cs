@@ -42,17 +42,17 @@ namespace PocketPet
             BoatAt = P(850, Town.OceanY + 0.1f, 136); BoatYaw = 90;
 
             // The homes (home 5 is in Kiruvik).
-            Doors["home0"] = FrontDoor(150, -60, HomeNames[0], "#F2F0EA", "#5B3A2A");
-            Doors["home1"] = FrontDoor(-250, -616, HomeNames[1], "#F2F0EA", "#2B2F36");
+            Doors["home0"] = FrontDoor(150, -60, HomeNames[0], "#F2F0EA", "#5B3A2A", true);
+            Doors["home1"] = FrontDoor(-250, -616, HomeNames[1], "#F2F0EA", "#2B2F36", true);
             Villa(Rect.MinMaxRect(660, 72, 682, 88));
-            Doors["home2"] = FrontDoor(671, 68, HomeNames[2], "#F2F0EA", "#3A5A3A");
+            Doors["home2"] = FrontDoor(671, 68, HomeNames[2], "#F2F0EA", "#3A5A3A", true);
             var lake = Lakes[0];
-            Doors["home3"] = FrontDoor(lake.center.x - 9, lake.yMin - 13, HomeNames[3], "#F2F0EA", "#8E2A20");
+            Doors["home3"] = FrontDoor(lake.center.x - 9, lake.yMin - 13, HomeNames[3], "#F2F0EA", "#8E2A20", true);
             foreach (var r in Islets)
             {
                 int i = Islets.IndexOf(r);
                 if (i % 3 != 0 || r.width <= 50 || r.height <= 40) continue;
-                Doors["home4"] = FrontDoor(r.center.x - 2, r.center.y - 5.5f, HomeNames[4], "#F2F0EA", "#2D5DA8");
+                Doors["home4"] = FrontDoor(r.center.x - 2, r.center.y - 5.5f, HomeNames[4], "#F2F0EA", "#2D5DA8", true);
                 break;
             }
 
@@ -69,7 +69,7 @@ namespace PocketPet
             if (SaunaDoor != Vector3.zero) Jobs["sauna"] = new Aurelia.DoorSpot { Door = SaunaDoor, Stand = SaunaDoor, Face = 180, Ok = true };
         }
 
-        static Aurelia.DoorSpot FrontDoor(float x, float z, string sign, string signHex, string boardHex) => Abroad.FrontDoor(L, K, Height, x, z, sign, signHex, boardHex);
+        static Aurelia.DoorSpot FrontDoor(float x, float z, string sign, string signHex, string boardHex, bool home = false) => Abroad.FrontDoor(L, K, Height, x, z, sign, signHex, boardHex, home);
 
         static Aurelia.DoorSpot Spot(float x, float z, float face)
         {
@@ -84,42 +84,27 @@ namespace PocketPet
             var c = P(x, h, z + 2.4f);
             var k = K(x, z + 2.4f);
             var board = Shapes.Mat(Shapes.Hex(boardHex), 0.35f);
-            k.Box(board, c + Vector3.up * 1.3f, new Vector3(3.2f, 2.6f, 2.2f), 0, 0.5f);
-            k.Box(white, c + Vector3.up * 2.75f, new Vector3(3.6f, 0.3f, 2.6f), 0, 0.5f);
-            k.Box(Shapes.Mat(Shapes.Hex("#D9B24A"), 0.6f), c + new Vector3(0, 1.1f, -1.12f), new Vector3(2.4f, 0.08f, 0.04f), 0, 0.5f);
+            // Boarded walls, a hatch over a counter, a striped awning, jars and a menu, a tin roof with a ball on top.
+            var up = Vector3.up; void B(Material m, float cx, float y, float cz, float sx, float sy, float sz) => k.Box(m, c + new Vector3(cx, y, cz), new Vector3(sx, sy, sz), 0, 0.5f, true, true); var skin = Surf.Get("boards", boardHex) ?? board; var brass = Shapes.Mat(Shapes.Hex("#D9B24A"), 0.7f);
+            B(granite, 0, 0.08f, 0, 3.4f, 0.16f, 2.4f); foreach (int e in new[] { -1, 1 }) { B(skin, e * 1.55f, 1.4f, 0, 0.1f, 2.6f, 2.2f); foreach (int f in new[] { -1, 1 }) B(white, e * 1.55f, 1.4f, f * 1.05f, 0.16f, 2.6f, 0.16f); } B(skin, 0, 1.4f, 1.05f, 3.1f, 2.6f, 0.1f); B(skin, 0, 0.62f, -1.05f, 3.1f, 1.0f, 0.1f); B(skin, 0, 2.5f, -1.05f, 3.1f, 0.42f, 0.1f); B(white, 0, 1.14f, -1.16f, 3.2f, 0.07f, 0.5f); B(dark, 0, 1.4f, 0.98f, 3, 2.4f, 0.03f);
+            foreach (float y in new[] { 1.5f, 1.95f }) { B(wood, 0, y, 0.85f, 2.8f, 0.04f, 0.26f); for (int i = 0; i < 13; i++) k.Cyl(Shapes.Mat(Shapes.Hex(new[] { "#C8322E", "#E0B330", "#F1ECE4", "#6E9A3E", "#7A4A2A" }[(i * 3 + (int)(y * 10)) % 5]), 0.5f), c + new Vector3(-1.3f + i * 0.215f, y + 0.02f, 0.85f), 0.07f, 0.2f, 8); }
+            for (int i = 0; i < 12; i++) { float ax = -1.8f + i * 0.3f; var m = i % 2 == 0 ? board : white; k.Quad(m, c + new Vector3(ax, 2.35f, -2.0f), c + new Vector3(ax, 2.75f, -1.05f), c + new Vector3(ax + 0.3f, 2.75f, -1.05f), c + new Vector3(ax + 0.3f, 2.35f, -2.0f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, c + new Vector3(ax + 0.3f, 2.34f, -2.0f), c + new Vector3(ax + 0.3f, 2.74f, -1.05f), c + new Vector3(ax, 2.74f, -1.05f), c + new Vector3(ax, 2.34f, -2.0f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); B(m, ax + 0.15f, 2.26f, -2.0f, 0.3f, 0.2f, 0.02f); }
+            B(white, 0, 2.78f, 0, 3.6f, 0.16f, 2.6f); k.Hip(tin, c + up * 2.86f, 3.5f, 2.5f, 0.7f, 0, 0.12f, 0.5f); k.Dome(brass, c + up * 3.55f, 0.14f, 0.26f, 8, 3); foreach (int e in new[] { -1, 1 }) k.Box(Shapes.Glow(Shapes.Hex("#FFE3A8")), c + new Vector3(e * 1.1f, 2.6f, -0.2f), new Vector3(0.2f, 0.12f, 0.2f)); B(dark, 1.95f, 0.55f, -1.5f, 0.6f, 1.0f, 0.05f); B(brass, -1.0f, 1.24f, -1.2f, 0.3f, 0.16f, 0.2f);
             Solid(x - 1.6f, z + 1.3f, x + 1.6f, z + 3.5f);
             var holder = new GameObject("Sign " + sign).transform;
             holder.SetParent(L.Tile(c), false);
-            holder.position = c + new Vector3(0, 2.2f, -1.14f);
+            holder.position = c + new Vector3(0, 2.98f, -1.42f);
             Jet.Letters(holder, Vector3.zero, 180, sign, signHex, Mathf.Clamp(sign.Length * 0.24f, 1.6f, 3.1f), 0.34f);
             return new Aurelia.DoorSpot { Door = c + new Vector3(0, 0, -1.15f), Stand = c + new Vector3(0, 0, -2.4f), Face = 0, Ok = true };
         }
 
-        /// Villa Djurö: a yellow wooden villa with white trim, a veranda and a black roof.
+        /// Villa Djurö: a yellow wooden villa with white trim, a glassed veranda, a garden and a jetty.
         static void Villa(Rect r)
         {
-            var k = K(r.center.x, r.center.y);
-            var wall = EuroTex.Siding("#E6C566");
-            const float H = 6.4f;
-            var c = new[] { new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax) };
-            for (int i = 0; i < 4; i++) Wall(k, wall, c[i], c[(i + 1) % 4], 0, H, new Vector2(1 / 2f, 1 / 3.2f));
-            k.Gable(dark, wall, P(r.center.x, H, r.center.y), r.width, r.height, r.height * 0.45f, 0, 0.4f, 1f);
-            var win = Shapes.Mat(Shapes.Hex("#3A4656"), 0.8f);
-            for (float x = r.xMin + 2.5f; x < r.xMax - 1.5f; x += 3.2f)
-                foreach (float y in new[] { 1.6f, 4.6f })
-                    foreach (var (z, o) in new[] { (r.yMin, -1f), (r.yMax, 1f) })
-                    {
-                        k.Box(white, P(x, y, z + o * 0.04f), new Vector3(1.2f, 1.5f, 0.05f), 0, 0.5f);
-                        k.Box(win, P(x, y, z + o * 0.07f), new Vector3(0.95f, 1.25f, 0.04f), 0, 0.5f);
-                    }
-            foreach (var cx in new[] { r.xMin, r.xMax }) foreach (var cz in new[] { r.yMin, r.yMax }) k.Box(white, P(cx, H / 2, cz), new Vector3(0.25f, H, 0.25f), 0, 0.5f);
-            // The glassed-in veranda on the east end.
-            k.Box(white, P(r.xMax + 2, 0.25f, r.center.y), new Vector3(4, 0.5f, 8), 0, 0.5f);
-            k.Box(glass, P(r.xMax + 2, 1.8f, r.center.y), new Vector3(3.8f, 2.6f, 7.8f), 0, 0.5f, false);
-            k.Box(white, P(r.xMax + 2, 3.2f, r.center.y), new Vector3(4.2f, 0.2f, 8.2f), 0, 0.5f);
-            Solid(r.xMin, r.yMin, r.xMax + 4, r.yMax);
-            // A jetty out over the water to the north.
-            k.Box(wood, P(r.center.x, 0.35f, 100 + 9), new Vector3(2.4f, 0.12f, 18), 0, 0.5f);
+            Town.EuroCottage(L, r, 0, 0, "#E6C566", 2, 2, 4, false);
+            for (int i = 0; i < 6; i++) { float x = r.xMin - 6 + i * 6.8f; if (Mathf.Abs(x - r.center.x) > 4) Town.EuroTree(L, P(x, r.yMin - 4.2f), i % 2 == 0 ? Town.EuroPlant.Flowers : Town.EuroPlant.Bush, 1.1f); }
+            foreach (int e in new[] { -1, 1 }) { Town.EuroFence(L, P(r.center.x + e * 1.3f, r.yMin - 5.4f), P(r.center.x + e * 8, r.yMin - 5.4f), "#F2F0EA", false); Town.EuroTree(L, P(r.center.x + e * 16, r.center.y), Town.EuroPlant.Birch, 11); } Town.EuroCafe(L, P(r.xMin - 4, r.center.y - 2), 0, "#F2EEE6", true);
+            Jetty(P(r.center.x, 100), 18, false);
             L.Dry.Add(L.R(r.center.x - 1.2f, 99, r.center.x + 1.2f, 118));
         }
     }

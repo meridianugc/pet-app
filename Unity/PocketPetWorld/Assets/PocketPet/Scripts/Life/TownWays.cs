@@ -140,6 +140,8 @@ namespace PocketPet
     public partial class Town
     {
         public readonly List<Way> Ways = new List<Way>();
+        /// Spots no highway pier may stand on (pools, fountains, places people meet), besides Solids and roads.
+        public readonly List<Rect> PierKeepOut = new List<Rect>();
         /// A Way under or over a spot: its height there, how far right of its middle, how far along.
         public struct WayHit { public Way W; public float H, Lat, S; }
 
@@ -388,6 +390,7 @@ namespace PocketPet
                 var q = new Vector2(p.x, p.z);
                 foreach (var r in Roads) if (new Rect(r.Area.x - 1.4f, r.Area.y - 1.4f, r.Area.width + 2.8f, r.Area.height + 2.8f).Contains(q) && DeckOn(r, S(r, p)) < p.y - 1) { busy = true; break; }
                 if (!busy) foreach (var r in Solids) if (r.Contains(q)) { busy = true; break; }
+                if (!busy) foreach (var r in PierKeepOut) if (r.Contains(q)) { busy = true; break; }
                 if (busy) continue;
                 last = s;
                 var foot = new Vector3(p.x, 0, p.z);
