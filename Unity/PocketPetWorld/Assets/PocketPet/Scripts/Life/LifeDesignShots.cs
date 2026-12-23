@@ -57,7 +57,7 @@ namespace PocketPet
             DzPaintDial();
             yield return snap("1167-paint-dial", 1.6f);
             Hud.Dial?.Close();
-            dzPlan.Paint = Array.FindIndex(DzPaints, x => x.hex == DzStyles[g.Wish].Paints[0]); dzPlan.Spent += 180;
+            dzPlan.Paint = Mathf.Max(0, Array.FindIndex(DzPaints, x => x.hex == DzStyles[g.Wish].Paints[0])); dzPlan.Spent += 180;
             DzPieceDial();
             yield return snap("1168-piece-dial", 3.2f);
             Hud.Dial?.Close();
