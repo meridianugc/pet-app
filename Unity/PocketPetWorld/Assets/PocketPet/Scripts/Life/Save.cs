@@ -222,6 +222,7 @@ namespace PocketPet
         public int ratDay = -1, burnerUntil = -1, stings, stingsDodged, ratsCaught;
         public List<string> ratClues = new List<string>();
         public List<string> burnedNames = new List<string>();
+        public int heistTipDay = -1, heists;
         public int safeCash, disguiseDay = -1, armorDay = -1, scoutNight = -1, planDay = -1;
         public int safeStep = 1, safeCashStep = 1;   // the floor safe amount pickers
         // Club Nova: owned or not, tonight's setup, upgrades and the books.
