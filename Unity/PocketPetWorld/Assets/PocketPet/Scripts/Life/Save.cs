@@ -202,6 +202,8 @@ namespace PocketPet
         public int army, armyDrill, armyPt, armyCourse, armyRange, armyBunk, armyBadge, armyOrders, armyReprimands, armyGradDay = -1;
         public bool armyHonor;
         public string armyRoute = "";
+        public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
+        public List<string> armyMedals = new List<string>();
         // The secret room behind the bookcase.
         public bool gunRoom;
         public int[] safeStock = new int[9];
