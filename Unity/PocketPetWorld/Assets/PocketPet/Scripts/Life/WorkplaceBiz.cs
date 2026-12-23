@@ -19,6 +19,7 @@ namespace PocketPet
             int seed = Mathf.Abs(BizId.GetHashCode()) % 97;
             switch (room)
             {
+                case "sparklab": SparkLab(name, color, seed); break;
                 case "food": FoodRoom(name, color, seed); break;
                 case "bank": BankRoom(name, color, seed); break;
                 case "studio": StudioRoom(name, color, seed); break;

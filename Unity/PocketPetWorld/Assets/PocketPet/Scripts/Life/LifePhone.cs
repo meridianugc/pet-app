@@ -77,7 +77,7 @@ namespace PocketPet
                 ("car", "Garage", "#5B6478", () => { Hud.CloseModal(); OpenGarageShop(); }, 0),
                 ("map", "Map", "#3FA8A0", () => { Hud.CloseModal(); OpenMap(); }, 0),
                 ("shield", "Bank", "#2E8C5A", OpenBank, Save.billsDue > 0 ? 1 : 0),
-                ("up", "Social", "#E05A8A", () => PhoneDo("Scroll social media"), 0),
+                ("up", "Glimmer", "#E05A8A", () => { Hud.CloseModal(); OpenGlimmer(); }, Save.glimDeal >= 0 ? 1 : 0),
                 ("cup", "Food", "#E5484D", () => PhoneDo("Order pizza"), 0),
                 ("shirt", "Style", "#B05CC8", () => { Hud.CloseModal(); EditCharacter(); }, 0),
                 ("tower", "Realty", "#C9A227", () => OpenRealtyApp(0), R.missed > 0 ? 1 : 0),
