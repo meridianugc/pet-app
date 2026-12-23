@@ -76,7 +76,7 @@ namespace PocketPet
                     for (int t = 0; t < fine.Zone.Count; t++) if (fine.Zone[t] == z) { tris.Add(fine.T[t * 3]); tris.Add(fine.T[t * 3 + 1]); tris.Add(fine.T[t * 3 + 2]); }
                     body.SetTriangles(tris, z);
                 }
-                body.RecalculateNormals(); body.RecalculateBounds(); body.UploadMeshData(true);
+                body.SetNormals(Normals(fine)); body.RecalculateBounds(); body.UploadMeshData(true);
 
                 // The coat: the once-rounded shape again and again, a little farther out each time.
                 var normals = Normals(round); var paint = Paint(round); var weights = Weights(round); int count = round.P.Count;
@@ -209,10 +209,11 @@ namespace PocketPet
 
         static Vector3[] Normals(Skin s)
         {
-            var n = new Vector3[s.P.Count];
+            // The model can be tiny in its own units: work at a size where its small faces still have a direction.
+            var n = new Vector3[s.P.Count]; float big = 0; foreach (var p in s.P) big = Mathf.Max(big, p.magnitude); big = 100 / Mathf.Max(big, 1e-9f);
             for (int t = 0; t < s.T.Count; t += 3)
             {
-                int a = s.T[t], b = s.T[t + 1], c = s.T[t + 2]; var f = Vector3.Cross(s.P[b] - s.P[a], s.P[c] - s.P[a]);
+                int a = s.T[t], b = s.T[t + 1], c = s.T[t + 2]; var f = Vector3.Cross((s.P[b] - s.P[a]) * big, (s.P[c] - s.P[a]) * big);
                 n[a] += f; n[b] += f; n[c] += f;
             }
             for (int i = 0; i < n.Length; i++) n[i] = n[i].normalized;

@@ -150,8 +150,9 @@ namespace PocketPet
                     int dot = tex.IndexOf('.'); if (dot >= 0) tex = tex.Substring(0, dot);
                     switch (zone)
                     {
-                        case "Skin": mats[i] = RealMat("Skin", face, skinC, 1.6f, 0.42f, 1, 60, 0.5f); break;
+                        case "Skin": mats[i] = RealMat("Skin", face, skinC, skin >= 3 ? 1.45f : 1.12f, 0.42f, 1, 60, 0.5f); break;
                         case "Eyes": mats[i] = RealMat("Eye", iris, Color.white, 1, 0.93f, 0); break;
+                        case "Teeth": mats[i] = RealMat("Eye", "teeth", Color.white, 0.8f, 0.7f, 0); break;
                         case "Lashes": mats[i] = RealMat("Lash", "lashes", Color.Lerp(hairC, Color.black, 0.65f), 1.2f, 0.1f, 0); break;
                         case "HairCards": mats[i] = RealMat("Hair", tex, Color.Lerp(hairC, Color.white, 0.04f), 2f, 0.3f, 0); break;
                         case "Top": mats[i] = RealMat("Cloth", tex, topC, 1.6f, 0.16f, 1, 42, 0.8f); break;
@@ -222,7 +223,7 @@ namespace PocketPet
             bool glad = !Limp && (current == "victory" || talking && Mathf.PerlinNoise(Time.time * 0.15f, GetInstanceID() % 53) > 0.5f);
             smile = Mathf.MoveTowards(smile, glad ? 0.8f : 0.12f, dt * 1.6f);
             if (blinkAt >= 0) faceSkin.SetBlendShapeWeight(blinkAt, lids * 100);
-            if (talkAt >= 0) faceSkin.SetBlendShapeWeight(talkAt, mouth * 75);
+            if (talkAt >= 0) faceSkin.SetBlendShapeWeight(talkAt, mouth * 55);
             if (smileAt >= 0) faceSkin.SetBlendShapeWeight(smileAt, smile * 100);
         }
 

@@ -181,7 +181,7 @@ namespace PocketPet
                 sun.shadowStrength = Mathf.Lerp(Mathf.Lerp(night ? 0.75f : 0.92f, 0.6f, grey), 0.3f, gloom) - (inside ? 0.12f : 0);
             }
             // Under thick clouds the light comes evenly from all over, a little blue.
-            var flat = new Color(0.50f, 0.55f, 0.61f) * Mathf.Lerp(0.16f, 0.95f, day);
+            var flat = new Color(0.50f, 0.55f, 0.61f) * Mathf.Lerp(0.16f, 0.74f, day);
             RenderSettings.ambientSkyColor = Lin(Color.Lerp(m.Up, flat, gloom * 0.8f));
             RenderSettings.ambientEquatorColor = Lin(Color.Lerp(m.Side, flat * 0.92f, gloom * 0.8f));
             RenderSettings.ambientGroundColor = Lin(m.Down);

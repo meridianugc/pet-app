@@ -100,6 +100,7 @@ e = mh2.Proxy('eyes/high-poly/high-poly'); uv = e.uv[e.fuv]; k = ~((uv[..., 0].m
 b = mh2.Proxy('eyebrows/eyebrow%s/eyebrow%s' % (L['brow'], L['brow'])); i = BROWS.index(L['brow'])
 add(b, b.f, b.fuv, np.stack([(b.uv[:, 0] + i % 4) / 4, 1 - (1 - b.uv[:, 1] + i // 4) / 4], 1), ['Lashes'] * len(b.f), True)
 s = mh2.Proxy('eyelashes/eyelashes02/eyelashes02'); add(s, s.f, s.fuv, s.uv * .5, ['Lashes'] * len(s.f), True)
+t = mh2.Proxy('teeth/teeth_base/teeth_base'); add(t, t.f, t.fuv, t.uv, ['Teeth'] * len(t.f), True)
 
 def mat(n):
     m = bpy.data.materials.get(n) or bpy.data.materials.new(n); return m
@@ -136,6 +137,37 @@ lods += [low(1, .34, .5), low(2, .1, .3)]
 for o in lods:
     m = o.modifiers.new('arm', 'ARMATURE'); m.object = arm; o.parent = arm; o.matrix_parent_inverse = arm.matrix_world.inverted()
     o.data.calc_loop_triangles(); print(name, o.name, 'verts', len(o.data.vertices), 'tris', len(o.data.loop_triangles), [m.name for m in o.data.materials])
+
+# ---- standing still: the old clip half crouches with the hands turned back; stand up straight, palms to the thighs ----
+from mathutils import Matrix, Quaternion
+def stand(act, legs=True):
+    sc = bpy.context.scene; arm.animation_data.action = act; pb = arm.pose.bones; keys = []
+    aw = arm.matrix_world; up = (aw.inverted().to_3x3() @ Vector((0, 0, 1))).normalized(); fwd = (aw.inverted().to_3x3() @ Vector((0, -1, 0))).normalized()
+    def swing(b, a, c):      # turns a bone about its head so that direction a becomes c
+        m = pb[b].matrix.copy(); h = m.to_translation(); q = a.rotation_difference(c).to_matrix().to_4x4()
+        pb[b].matrix = Matrix.Translation(h) @ q @ Matrix.Translation(-h) @ m; bpy.context.view_layer.update()
+    for fr in range(int(act.frame_range[0]), int(act.frame_range[1]) + 1):
+        sc.frame_set(fr); feet = {s: pb['Foot.' + s].matrix.copy() for s in 'LR'}; body = pb['Body'].matrix.copy(); rise = 9
+        for s in 'LR' if legs else '':
+            h, k, a = pb['UpperLeg.' + s].head, pb['LowerLeg.' + s].head, pb['Foot.' + s].head; full = ((k - h).length + (a - k).length) * .9925; d = a - h; v = d.dot(up); flat = (d - up * v).length
+            rise = min(rise, (max(full * full - flat * flat, 0)) ** .5 + v)
+        if legs: pb['Body'].matrix = Matrix.Translation(up * rise) @ body; bpy.context.view_layer.update()
+        for s in 'LR' if legs else '':
+            u, l, f = 'UpperLeg.' + s, 'LowerLeg.' + s, 'Foot.' + s; h, k, a = pb[u].head.copy(), pb[l].head.copy(), pb[f].head.copy(); to = feet[s].to_translation()
+            L1, L2 = (k - h).length, (a - k).length; d = to - h; n = min(d.length, (L1 + L2) * .9999); d.normalize(); x = (L1 * L1 - L2 * L2 + n * n) / (2 * n); y = max(L1 * L1 - x * x, 0) ** .5
+            pole = (fwd - d * fwd.dot(d)).normalized(); knee = h + d * x + pole * y
+            swing(u, k - h, knee - h); swing(l, pb[f].head - pb[l].head, to - pb[l].head); pb[f].matrix = feet[s]; bpy.context.view_layer.update()
+        for s in 'LR':
+            side = 1 if s == 'L' else -1; out = (aw.inverted().to_3x3() @ Vector((side, 0, 0))).normalized()
+            for b, tw in (('LowerArm.' + s, 38), ('Fist.' + s, 30)):        # thumbs forward
+                m = pb[b].matrix.copy(); p0 = m.to_translation(); ax = m.to_3x3().col[1].normalized()
+                pb[b].matrix = Matrix.Translation(p0) @ Quaternion(ax, np.radians(tw * side * TWIST)).to_matrix().to_4x4() @ Matrix.Translation(-p0) @ m; bpy.context.view_layer.update()
+        keys.append((fr, {b.name: (b.location.copy(), b.rotation_quaternion.copy()) for b in pb if b.name.split('.')[0] in (('Body', 'UpperLeg', 'LowerLeg', 'Foot', 'LowerArm', 'Fist') if legs else ('LowerArm', 'Fist'))}))
+    for fr, ps in keys:
+        for n, (lo, q) in ps.items():
+            pb[n].location = lo; pb[n].rotation_quaternion = q; pb[n].keyframe_insert('location', frame=fr); pb[n].keyframe_insert('rotation_quaternion', frame=fr)
+TWIST = float(os.environ.get('TWIST', '1')); stand(bpy.data.actions['idle'])
+for a in ('walk', 'run'): stand(bpy.data.actions[a], False)
 arm.animation_data.action = bpy.data.actions.get('idle')
 bpy.ops.wm.save_as_mainfile(filepath=OUT + '/' + name + '.blend')
 bpy.ops.object.select_all(action='SELECT'); bpy.context.view_layer.objects.active = arm

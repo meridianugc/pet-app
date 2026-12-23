@@ -61,7 +61,7 @@ namespace PocketPet
             if (open <= 0 && !Up) { if (shade != null) shade.gameObject.SetActive(false); enabled = false; return; }
             if (upper == null || lower == null || hand == null || shade == null) return;
             float ease = Mathf.SmoothStep(0, 1, open), tall = Avatar.RealHeight / 1.72f;
-            var to = transform.TransformPoint(new Vector3(0.13f, 1.14f, 0.20f) * tall);
+            var to = transform.TransformPoint(new Vector3(0.21f, 1.12f, 0.22f) * tall);
             Reach(Vector3.Lerp(hand.position, to, ease));
             shade.gameObject.SetActive(open > 0.25f);
             shade.position = hand.position;

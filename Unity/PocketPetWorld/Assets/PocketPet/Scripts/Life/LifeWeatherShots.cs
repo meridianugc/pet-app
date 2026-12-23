@@ -14,7 +14,7 @@ namespace PocketPet
             void At(float hour) { Save.minute = hour * 60; }
             void Hold(Vector3 eye, Vector3 to, float fov = 58) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); }
             var main = new Vector3(-20, 0, -57.2f);
-            At(14); You.Place(main, 90); Weather.Force = 0;
+            At(14); You.Place(main, 90); Weather.Force = 0; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Snap(); yield return new WaitForSeconds(1);
             Hold(new Vector3(-40, 1.65f, -60.6f), new Vector3(10, 2.2f, -62));
             yield return snap("530-dry", 4f);
             Weather.Force = 0.6f;
@@ -28,6 +28,7 @@ namespace PocketPet
                 var t = walker.transform;
                 Hold(t.position + t.forward * 2.6f + t.right * 0.7f + Vector3.up * 1.5f, t.position + Vector3.up * 1.25f, 42);
                 yield return snap("533-umbrella", 0.1f);
+                yield return null;
                 Hold(t.position + t.forward * 0.6f + t.right * 2.6f + Vector3.up * 1.5f, t.position + Vector3.up * 1.25f, 42);
                 yield return snap("534-umbrella-side", 0.1f);
             }
@@ -38,7 +39,7 @@ namespace PocketPet
             yield return snap("536-storm", 4f);
             At(21.5f);
             yield return snap("537-storm-night", 7f);
-            Hold(new Vector3(975, 1.7f, 930), new Vector3(975, 8, 1010)); You.Place(new Vector3(975, 0, 930), 0);
+            Hold(new Vector3(Town.CityArea.center.x, 1.7f, Town.CityArea.center.y - 40), new Vector3(Town.CityArea.center.x, 6, Town.CityArea.center.y + 60)); You.Place(new Vector3(Town.CityArea.center.x, 0, Town.CityArea.center.y - 60), 0);
             yield return snap("538-downtown-night", 8f);
             Hold(new Vector3(0, 40, -170), new Vector3(60, 0, -20)); You.Place(main, 90); At(15);
             yield return snap("539-town-high", 6f);
