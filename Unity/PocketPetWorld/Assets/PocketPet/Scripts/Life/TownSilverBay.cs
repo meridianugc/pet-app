@@ -387,7 +387,6 @@ namespace PocketPet
             Pins.Add((new Vector2(1440, 120), Shapes.Hex("#5FAE6A"), "The Hills"));
             // Welcome billboards on the Bay Loop.
             Billboard(V(BayW - 8 - 5, 0, -200), 90, 3);
-            Billboard(V(BayE + 8 + 5, 0, 100), 270, 5);
         }
 
         public string BayDistrict(Vector3 p)

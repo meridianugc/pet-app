@@ -454,7 +454,7 @@ namespace PocketPet
         /// I-10 stands out from Loop 1's gold; other raised ways gold, ground ones white.
         /// Each interstate's own color on the map: I-10 red, I-35 blue, I-25 orange, I-45 teal.
         static string Interstate(string name, bool dark) =>
-            name.StartsWith("I-35") ? (dark ? "#1E3F86" : "#3D7BE0") : name.StartsWith("I-25") ? (dark ? "#8A4A10" : "#F08A24") : name.StartsWith("I-45") ? (dark ? "#0E5A55" : "#1FA39A") : (dark ? "#8E2A22" : "#E2513F");
+            name.StartsWith("I-35") ? (dark ? "#1E3F86" : "#3D7BE0") : name.StartsWith("I-25") ? (dark ? "#8A4A10" : "#F08A24") : name.StartsWith("I-45") ? (dark ? "#0E5A55" : "#1FA39A") : name.StartsWith("I-410") || name.StartsWith("Exit 75") ? (dark ? "#4A2A80" : "#8E5CE0") : (dark ? "#8E2A22" : "#E2513F");
 
         void DrawWayLines(RectTransform content)
         {
