@@ -26,22 +26,31 @@ namespace PocketPet
         readonly List<Light> deployLights = new List<Light>();
 
         Material sandM, dirtM, roadM;
+        /// 0 the desert (Saltwell), 1 snow (Kessel, a mountain village), 2 jungle (Tamaru, a river village).
+        /// Same streets and spots in all three, so every mission plays in each.
+        public int Theme;
+        public string BaseName = "FOB Anvil", TownName = "Saltwell";
         Material[] mudM;
         Material woodM, darkWoodM, steelM, canvasM, tanCanvasM, hescoM, sackM, dGlassM, rugM1, rugM2, rugM3;
 
         void Deploy()
         {
-            sandM = Surf.Get("sand", "#D8C095", 0.5f);
-            dirtM = Surf.Get("dirt", "#B39A72", 0.6f);
-            roadM = Surf.Get("gravel", "#A98F6A", 0.6f);
-            mudM = new[] { Surf.Get("stucco", "#C9A97A"), Surf.Get("stucco", "#BFA27C"), Surf.Get("plaster", "#D6BE96"), Surf.Get("stucco", "#B8946A"), Surf.Get("plaster", "#CDB38A") };
+            Theme = Id == "deploysnow" ? 1 : Id == "deployjungle" ? 2 : 0;
+            if (Theme == 1) { BaseName = "FOB Glacier"; TownName = "Kessel"; }
+            if (Theme == 2) { BaseName = "FOB Viper"; TownName = "Tamaru"; }
+            sandM = Theme == 1 ? Surf.Get("snow", "#EEF2F5", 0.4f) : Theme == 2 ? Surf.Get("grass", "#557A35", 0.5f) : Surf.Get("sand", "#D8C095", 0.5f);
+            dirtM = Theme == 1 ? Surf.Get("dirt", "#6E6458", 0.6f) : Theme == 2 ? Surf.Get("dirt", "#6B5236", 0.6f) : Surf.Get("dirt", "#B39A72", 0.6f);
+            roadM = Theme == 1 ? Surf.Get("gravel", "#7E7A72", 0.6f) : Theme == 2 ? Surf.Get("dirt", "#7A5E3E", 0.6f) : Surf.Get("gravel", "#A98F6A", 0.6f);
+            mudM = Theme == 1 ? new[] { Surf.Get("timber", "#6E5236"), Surf.Get("plaster", "#DCD6C8"), Surf.Get("siding", "#7A3A2E"), Surf.Get("plaster", "#CFC8B6"), Surf.Get("timber", "#5A4430") }
+                : Theme == 2 ? new[] { Surf.Get("planks", "#7A5A3A"), Surf.Get("boards", "#8E6E48"), Surf.Get("weave", "#A08A5A"), Surf.Get("planks", "#6A4E32"), Surf.Get("boards", "#9A7A52") }
+                : new[] { Surf.Get("stucco", "#C9A97A"), Surf.Get("stucco", "#BFA27C"), Surf.Get("plaster", "#D6BE96"), Surf.Get("stucco", "#B8946A"), Surf.Get("plaster", "#CDB38A") };
             woodM = Look.Wood("#7A5636", 0.6f);
             darkWoodM = Look.Wood("#4E3522", 0.6f);
             steelM = Shapes.Mat(Shapes.Hex("#5A5D60"), 0.55f);
             canvasM = Surf.Get("weave", "#5E6447", 0.8f);
-            tanCanvasM = Surf.Get("weave", "#A8936A", 0.8f);
-            hescoM = Surf.Get("weave", "#B7A27A", 1.2f);
-            sackM = Surf.Get("weave", "#B49C72", 1.6f);
+            tanCanvasM = Surf.Get("weave", Theme == 1 ? "#C9CCC4" : Theme == 2 ? "#4E5638" : "#A8936A", 0.8f);
+            hescoM = Surf.Get("weave", Theme == 1 ? "#A9AAA2" : Theme == 2 ? "#6E6A4A" : "#B7A27A", 1.2f);
+            sackM = Surf.Get("weave", Theme == 1 ? "#B5B2A6" : Theme == 2 ? "#7E7250" : "#B49C72", 1.6f);
             dGlassM = Shapes.Mat(Shapes.Hex("#2A2E33"), 0.85f);
             rugM1 = Surf.Get("weave", "#8E2F2A", 1.5f); rugM2 = Surf.Get("weave", "#2F4E7A", 1.5f); rugM3 = Surf.Get("weave", "#6E5A2A", 1.5f);
 
@@ -50,7 +59,7 @@ namespace PocketPet
             Look.Ground(root, new Rect(O.x + 57, O.z + 22, 6, 24), 0.01f, roadM, "Road to town");
             Look.Ground(root, new Rect(O.x + 12, O.z + 65, 98, 8), 0.012f, dirtM, "Main street");
             Look.Ground(root, new Rect(O.x + 56, O.z + 44, 8, 52), 0.011f, dirtM, "Market lane");
-            Look.Ground(root, new Rect(O.x + 40, O.z + 4, 40, 18), 0.008f, Surf.Get("gravel", "#9E8D70", 0.8f), "FOB yard");
+            Look.Ground(root, new Rect(O.x + 40, O.z + 4, 40, 18), 0.008f, Surf.Get("gravel", Theme == 1 ? "#8E8C86" : Theme == 2 ? "#7A6A50" : "#9E8D70", 0.8f), "FOB yard");
 
             // The walls of the map: rocky ridges and dunes. Nothing gets past them.
             for (int x = 0; x < W; x++) { Grid.Block(Cell(x, 0)); Grid.Block(Cell(x, (int)D - 1)); }
@@ -79,8 +88,9 @@ namespace PocketPet
         void Ridges()
         {
             var rng = new System.Random(77);
-            var rock = Surf.Get("ashlar", "#A68A64", 0.25f) ?? Shapes.Mat(Shapes.Hex("#A68A64"), 0.1f);
-            var rock2 = Surf.Get("slabs", "#9A7D58", 0.25f) ?? Shapes.Mat(Shapes.Hex("#9A7D58"), 0.1f);
+            string r1 = Theme == 1 ? "#8E9095" : Theme == 2 ? "#4A6A30" : "#A68A64", r2 = Theme == 1 ? "#7A7C80" : Theme == 2 ? "#3E5E2A" : "#9A7D58";
+            var rock = Theme == 2 ? Surf.Get("grass", r1, 0.25f) : Surf.Get("ashlar", r1, 0.25f) ?? Shapes.Mat(Shapes.Hex(r1), 0.1f);
+            var rock2 = Theme == 1 ? Surf.Get("snow", "#E8ECEF", 0.25f) : Theme == 2 ? Surf.Get("grass", r2, 0.25f) : Surf.Get("slabs", r2, 0.25f) ?? Shapes.Mat(Shapes.Hex(r2), 0.1f);
             // Big ridges just outside the edges, low dunes further out, mountains on the horizon.
             for (int i = 0; i < 46; i++)
             {
@@ -99,7 +109,7 @@ namespace PocketPet
             }
             for (int i = 0; i < 8; i++)
             {
-                var m = Shapes.Ball(root, P(-150 + i * 60, -20, D + 170 + (i % 3) * 20), 1, Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#B89A72" : "#A98C66"), 0.05f), "Mountain");
+                var m = Shapes.Ball(root, P(-150 + i * 60, -20, D + 170 + (i % 3) * 20), 1, Shapes.Mat(Shapes.Hex(Theme == 1 ? (i % 2 == 0 ? "#E4E8EC" : "#B9BEC4") : Theme == 2 ? (i % 2 == 0 ? "#3E5A2E" : "#4A6636") : (i % 2 == 0 ? "#B89A72" : "#A98C66")), 0.05f), "Mountain");
                 m.transform.localScale = V(120, 70 + (i % 3) * 18, 60);
             }
             // Boulders and scrub inside the map: cover on the way in.
@@ -115,8 +125,19 @@ namespace PocketPet
             {
                 var at = V(4 + (float)rng.NextDouble() * (W - 8), 0, 24 + (float)rng.NextDouble() * 20);
                 if (Mathf.Abs(at.x - 60) < 5) continue;
-                Catalog.Spawn(root, new[] { i % 2 == 0 ? "Bush_Common" : "Plant_7" }, O + at, i * 33, V(0.9f, 0.5f, 0.9f), true, "Scrub");
+                if (Theme == 1) Catalog.Spawn(root, new[] { "Pine_" + (1 + i % 5) }, O + at, i * 33, Vector3.one * (0.5f + (i % 3) * 0.15f), true, "Young spruce");
+                else if (Theme == 2) Catalog.Spawn(root, new[] { i % 3 == 0 ? "Fern_1" : i % 3 == 1 ? "Plant_1" : "Bush_Common" }, O + at, i * 33, Vector3.one * (1.1f + (i % 3) * 0.3f), true, "Undergrowth");
+                else Catalog.Spawn(root, new[] { i % 2 == 0 ? "Bush_Common" : "Plant_7" }, O + at, i * 33, V(0.9f, 0.5f, 0.9f), true, "Scrub");
             }
+            // Snow and jungle: a forest all round outside the edges, so the ridges read as hills.
+            if (Theme != 0)
+                for (int i = 0; i < 90; i++)
+                {
+                    float t = i / 90f * Mathf.PI * 2, ring = 12 + (float)rng.NextDouble() * 40;
+                    var at = V(W / 2 + Mathf.Cos(t) * (W / 2 + ring), 0, D / 2 + Mathf.Sin(t) * (D / 2 + ring));
+                    string name = Theme == 1 ? "Pine_" + (1 + i % 5) : i % 3 == 0 ? "CommonTree_" + (1 + i % 5) : i % 3 == 1 ? "TwistedTree_" + (i % 2 == 0 ? 1 : 3) : "CommonTree_" + (1 + (i + 2) % 5);
+                    Catalog.Spawn(root, new[] { name }, O + at, i * 61, Vector3.one * (Theme == 1 ? 2.2f : 2.6f) * (0.8f + (float)rng.NextDouble() * 0.5f), true, Theme == 1 ? "Spruce" : "Jungle tree");
+                }
         }
 
         // ---------- FOB Anvil ----------
@@ -349,7 +370,9 @@ namespace PocketPet
 
             // Red Talon ambush spots round the market, and roofs they shoot from.
             TalonSpots.AddRange(new[] { P(48, 0, 72.6f), P(56, 0, 66), P(38, 0, 72), P(63, 0, 71), P(46, 0, 47), P(70, 0, 66.2f), P(31, 0, 66) });
-            RoofSpots.AddRange(new[] { P(43, 6.4f, 57), P(81, 6.4f, 56), P(35, 6.4f, 79), P(71, 6.4f, 79) });
+            // Pitched roofs in the snow and the jungle: the shooters stay in the alleys instead.
+            if (Theme == 0) RoofSpots.AddRange(new[] { P(43, 6.4f, 57), P(81, 6.4f, 56), P(35, 6.4f, 79), P(71, 6.4f, 79) });
+            else RoofSpots.AddRange(new[] { P(46, 0, 47), P(70, 0, 66.2f), P(31, 0, 66), P(63, 0, 71) });
 
             // The patrol: out of the gate, up the road, along the market and back.
             PatrolPath.AddRange(new[] { P(60, 0, 30), P(60, 0, 44), P(60, 0, 62), P(46, 0, 69), P(30, 0, 69), P(60, 0, 69), P(84, 0, 69) });
@@ -418,6 +441,7 @@ namespace PocketPet
                 }
                 if (d > 7) { MudWindow(g, V(-0.02f, wy, d / 2), 90, tint + f); MudWindow(g, V(w + 0.02f, wy, d / 2), 270, tint + f + 1); }
             }
+            if (Theme != 0) { PitchedRoof(g, w, d, h, wall, x, z); goto Street; }
             // The roof: slab, parapet, drain spouts and clutter.
             Shapes.Box(g, V(w / 2, h + 0.06f, d / 2), V(w, 0.12f, d), trim, "Roof");
             foreach (var p in new[] { (V(w / 2, h + 0.4f, 0.12f), V(w, 0.7f, 0.24f)), (V(w / 2, h + 0.4f, d - 0.12f), V(w, 0.7f, 0.24f)), (V(0.12f, h + 0.4f, d / 2), V(0.24f, 0.7f, d)), (V(w - 0.12f, h + 0.4f, d / 2), V(0.24f, 0.7f, d)) })
@@ -443,10 +467,13 @@ namespace PocketPet
                 for (int i = 0; i < 5; i++) Shapes.Box(g, V(1.6f + i * (w - 3) / 5, h + 1.05f, d * 0.75f), V(0.6f, 0.7f, 0.02f), Shapes.Mat(Shapes.Hex(cloth[(i + clutter) % 5]), 0.1f), "Laundry");
                 foreach (var lx in new[] { 1f, w - 1 }) Shapes.Box(g, V(lx, h + 0.75f, d * 0.75f), V(0.05f, 1.3f, 0.05f), steelM, "Line post");
             }
+            Street:
             // An awning and a bench by the door on the street side, an AC box, a hanging lamp.
             var awn = Shapes.Box(g, V(doorX, dh + 0.55f, doorSide == 0 ? -0.6f : d + 0.6f), V(2.6f, 0.05f, 1.2f), tint % 2 == 0 ? rugM2 : rugM3, "Awning");
             awn.transform.localRotation = Quaternion.Euler(doorSide == 0 ? -14 : 14, 0, 0);
-            Shapes.RoundedBox(g, V(w - 1.4f, 2.2f, doorSide == 0 ? -0.3f : d + 0.3f), V(0.8f, 0.5f, 0.5f), Shapes.Mat(Shapes.Hex("#D8D6CF"), 0.3f), "AC unit", false, 0.04f);
+            if (Theme == 0) Shapes.RoundedBox(g, V(w - 1.4f, 2.2f, doorSide == 0 ? -0.3f : d + 0.3f), V(0.8f, 0.5f, 0.5f), Shapes.Mat(Shapes.Hex("#D8D6CF"), 0.3f), "AC unit", false, 0.04f);
+            else if (Theme == 1) { Shapes.Box(g, V(w - 1.2f, 0.5f, doorSide == 0 ? -0.5f : d + 0.5f), V(1.6f, 1.0f, 0.5f), woodM, "Woodpile"); for (int i = 0; i < 4; i++) Shapes.Cylinder(g, V(w - 1.8f + i * 0.4f, 1.1f, doorSide == 0 ? -0.5f : d + 0.5f), V(0.18f, 0.25f, 0.18f), darkWoodM, "Log"); }
+            else { Shapes.Cylinder(g, V(w - 1.2f, 0.5f, doorSide == 0 ? -0.6f : d + 0.6f), V(0.9f, 0.5f, 0.9f), Shapes.Mat(Shapes.Hex("#3E5A6E"), 0.4f), "Rain barrel"); }
             var lamp = Shapes.Ball(g, V(doorX + 1.0f, dh + 0.1f, doorSide == 0 ? -0.3f : d + 0.3f), 0.22f, Shapes.Glow(Shapes.Hex("#FFD58A")), "Door lamp");
             deployLamps.Add(lamp.GetComponent<Renderer>());
 
@@ -480,6 +507,42 @@ namespace PocketPet
         }
 
         readonly List<Renderer> deployLamps = new List<Renderer>();
+
+        /// Snow and jungle houses: a steep gable roof with deep eaves, gable ends in the wall
+        /// material, and a chimney with snow on it, or a thick thatch with a ridge cap.
+        void PitchedRoof(Transform g, float w, float d, float h, Material wall, float x, float z)
+        {
+            bool snow = Theme == 1;
+            float a = snow ? 32 : 40, over = snow ? 0.6f : 1.0f;
+            float hd = d / 2 + over, len = hd / Mathf.Cos(a * Mathf.Deg2Rad), rise = Mathf.Tan(a * Mathf.Deg2Rad) * (d / 2);
+            var roofM = snow ? Surf.Get("shingle", (int)(x + z) % 2 == 0 ? "#4A3A30" : "#3A3E44", 0.8f) : Surf.Get("weave", (int)(x + z) % 2 == 0 ? "#9C8350" : "#8A7444", 0.6f);
+            var snowM = Surf.Get("snow", "#F2F5F7", 0.5f);
+            Shapes.Box(g, V(w / 2, h + 0.06f, d / 2), V(w, 0.12f, d), wall, "Ceiling");
+            foreach (int s in new[] { -1, 1 })
+            {
+                var panel = Shapes.Box(g, V(w / 2, h + rise / 2 - over * Mathf.Tan(a * Mathf.Deg2Rad) / 2 + 0.1f, d / 2 + s * (hd - over) / 2 + s * over / 2), V(w + over * 1.4f, snow ? 0.18f : 0.45f, len), roofM, "Roof");
+                panel.transform.localRotation = Quaternion.Euler(s * a, 0, 0);
+                if (snow)
+                {
+                    var cap = Shapes.Box(panel.transform, V(0, 0.75f, 0), V(0.98f, 0.9f, 0.96f), snowM, "Snow on the roof");
+                    cap.transform.localScale = new Vector3(0.98f, 0.9f, 0.96f);
+                }
+            }
+            if (!snow) Shapes.Box(g, V(w / 2, h + rise + 0.15f, d / 2), V(w + over * 1.4f, 0.35f, 0.7f), roofM, "Ridge cap");
+            // Gable ends: steps of wall up to the ridge.
+            for (int i = 0; i < 4; i++)
+            {
+                float t = (i + 0.5f) / 4, yy = h + rise * t - rise / 8, wd = d * (1 - t) + 0.05f;
+                foreach (var gx in new[] { 0.2f, w - 0.2f }) Shapes.Box(g, V(gx, yy, d / 2), V(0.4f, rise / 4 + 0.02f, wd), wall, "Gable");
+            }
+            if (snow)
+            {
+                Shapes.Box(g, V(w * 0.72f, h + rise * 0.8f, d * 0.62f), V(0.8f, rise * 0.9f + 1, 0.8f), Surf.Get("brick", "#7A5A4A", 0.8f), "Chimney");
+                Shapes.Box(g, V(w * 0.72f, h + rise * 1.27f + 0.5f, d * 0.62f), V(0.9f, 0.14f, 0.9f), snowM, "Chimney snow");
+                // Icicles along the eaves on the street side.
+                for (float ix = 0.6f; ix < w; ix += 0.7f) Shapes.Box(g, V(ix, h - 0.25f - (ix * 7 % 3) * 0.08f, -over + 0.1f), V(0.05f, 0.35f + (ix * 7 % 3) * 0.1f, 0.05f), Shapes.Mat(Shapes.Hex("#DDEFFA"), 0.9f), "Icicle");
+            }
+        }
 
         void MudWindow(Transform g, Vector3 at, float yaw, int seed)
         {
@@ -545,6 +608,12 @@ namespace PocketPet
 
         void Palm(Vector3 at)
         {
+            if (Theme == 1 || (Theme == 2 && (int)(at.x + at.z) % 2 == 0))
+            {
+                Catalog.Spawn(root, new[] { Theme == 1 ? "Pine_" + (1 + (int)(at.x + at.z) % 5) : "CommonTree_" + (1 + (int)at.x % 5) }, O + at, at.x * 41 % 360, Vector3.one * (Theme == 1 ? 1.6f : 1.8f), true, Theme == 1 ? "Spruce" : "Tree");
+                Grid.Block(HouseGrid.ToCell(O + at));
+                return;
+            }
             var prefab = Resources.Load<GameObject>("Packs/Malibu/palm" + ((int)(at.x + at.z) % 3));
             if (prefab != null)
             {
