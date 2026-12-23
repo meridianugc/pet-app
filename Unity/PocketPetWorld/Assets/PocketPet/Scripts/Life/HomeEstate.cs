@@ -45,10 +45,7 @@ namespace PocketPet
         static Material Water()
         {
             if (water != null) return water;
-            var template = Resources.Load<Material>("PocketPet/Water");
-            water = template != null ? new Material(template) : new Material(Shapes.Mat(Shapes.Hex("#4FB8DC"), 0.95f));
-            Shapes.SetColor(water, new Color(0.27f, 0.70f, 0.86f, template != null ? 0.78f : 1f));
-            if (water.HasProperty("_Smoothness")) water.SetFloat("_Smoothness", 0.96f);
+            water = Surf.Water("#2FA8C4", 0.9f);
             return water;
         }
 

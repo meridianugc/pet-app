@@ -16,14 +16,14 @@ namespace PocketPet
         static readonly string[] PalmAveNames = { "Bluff Road", "Surfside Avenue", "Kelp Street", "Pacific Avenue", "Pier Way", "Neon Avenue", "Marina Avenue", "Harbor Avenue" };
         public Rect PalmArea => Rect.MinMaxRect(-470, SandEdge, 740, LoopS - 14);
 
-        static readonly Material Stucco = Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.25f);
+        static readonly Material Stucco = Surf.Get("stucco", "#F4F1EA");
         static readonly Material SeaGlass = Shapes.Mat(Shapes.Hex("#5FA9C9"), 0.92f);
-        static readonly Material PoolWater = Shapes.Mat(Shapes.Hex("#47C6E0"), 0.95f);
-        static readonly Material SandMat = Shapes.Mat(Shapes.Hex("#E9D6A8"), 0.05f);
-        static readonly Material WetSand = Shapes.Mat(Shapes.Hex("#CDB580"), 0.25f);
-        static readonly Material Rock = Shapes.Mat(Shapes.Hex("#8E8478"), 0.08f);
-        static readonly Material RockDark = Shapes.Mat(Shapes.Hex("#6F675E"), 0.08f);
-        static readonly Material Plank = Shapes.Mat(Shapes.Hex("#A8835A"), 0.15f);
+        static readonly Material PoolWater = Surf.Water("#2FA8C4", 0.9f);
+        static readonly Material SandMat = Surf.Get("sand", "#E9D6A8", 1, true);
+        static readonly Material WetSand = Surf.Get("sand", "#CDB580", 1, true, 0.6f, 3f);
+        static readonly Material Rock = Surf.Get("ashlar", "#8E8478", 0.4f);
+        static readonly Material RockDark = Surf.Get("ashlar", "#6F675E", 0.4f);
+        static readonly Material Plank = Surf.Get("timber", "#A8835A");
         static readonly Material PalmTrunk = Shapes.Mat(Shapes.Hex("#8A6A48"), 0.1f);
         static readonly Material PalmLeaf = Shapes.Mat(Shapes.Hex("#3F9B4E"), 0.2f);
 
@@ -90,7 +90,7 @@ namespace PocketPet
 
         void Ocean()
         {
-            var water = Shapes.Mat(Shapes.Hex("#2F8FC2"), 0.92f);
+            var water = Surf.Water("#14607F", 0f);
             var deep = Shapes.Mat(Shapes.Hex("#1F5F84"), 0.2f);
             var sea = Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, World.xMax + 300, SandEdge + 4);
             Look.Ground(root, sea, OceanY, water, "Ocean");
@@ -263,12 +263,12 @@ namespace PocketPet
         {
             var g = new GameObject("Sunset Pier").transform; g.SetParent(root, false);
             var deck = Look.Wood("#9C7A52", 0.5f);
-            Look.Ground(g, Rect.MinMaxRect(PierX - PierHalf, PierEnd, PierX + PierHalf, -654), 0.06f, deck, "Pier deck");
-            Look.Ground(g, Rect.MinMaxRect(PierX - 24, PierEnd - 40, PierX + 24, PierEnd), 0.06f, deck, "Pier end deck");
+            Look.Ground(g, Rect.MinMaxRect(PierX - PierHalf, PierEnd, PierX + PierHalf, -654.5f), 0.02f, deck, "Pier deck");
+            Look.Ground(g, Rect.MinMaxRect(PierX - 24, PierEnd - 40, PierX + 24, PierEnd), 0.02f, deck, "Pier end deck");
             Map.Add((Rect.MinMaxRect(PierX - PierHalf, PierEnd, PierX + PierHalf, -654), Shapes.Hex("#9C7A52"), 4));
             Map.Add((Rect.MinMaxRect(PierX - 24, PierEnd - 40, PierX + 24, PierEnd), Shapes.Hex("#9C7A52"), 4));
-            Shapes.Box(g, V(PierX, -0.3f, (PierEnd - 654) / 2), V(PierHalf * 2, 0.6f, -654 - PierEnd), Plank, "Pier beam");
-            Shapes.Box(g, V(PierX, -0.3f, PierEnd - 20), V(48, 0.6f, 40), Plank, "Pier end beam");
+            Shapes.Box(g, V(PierX, -0.38f, (PierEnd - 654) / 2), V(PierHalf * 2, 0.6f, -654 - PierEnd), Plank, "Pier beam");
+            Shapes.Box(g, V(PierX, -0.38f, PierEnd - 20), V(48, 0.6f, 40), Plank, "Pier end beam");
             for (float z = -660; z > PierEnd - 40; z -= 8)
                 foreach (var dx in z < PierEnd ? new[] { -22f, -8f, 8f, 22f } : new[] { -PierHalf + 0.5f, PierHalf - 0.5f })
                     Shapes.Cylinder(g, V(PierX + dx, OceanY - 1, z), V(0.35f, 1.6f, 0.35f), Plank, "Piling");
@@ -283,15 +283,11 @@ namespace PocketPet
             foreach (int side in new[] { -1, 1 }) Shapes.Box(g, V(PierX + side * (PierHalf + 0.4f), 3.5f, -652), V(0.8f, 7, 0.8f), Stucco, "Arch post");
             Shapes.Box(g, V(PierX, 7.4f, -652), V(PierHalf * 2 + 2.4f, 1.6f, 0.8f), Shapes.Mat(Shapes.Hex("#1F6FB2"), 0.4f), "Arch board");
             Sign(V(PierX, 7.4f, -652.5f), 180, "SUNSET PIER", "#1F6FB2", PierHalf * 2, 1.2f, g);
+            Sign(V(PierX, 7.4f, -651.5f), 0, "SUNSET PIER", "#1F6FB2", PierHalf * 2, 1.2f, g);
+            BikeStand(g);
             // Booths along the pier.
             string[] booths = { "#E2463F", "#FFD166", "#3DDC97", "#4F7CC7", "#E86A9A" };
-            for (int i = 0; i < 8; i++)
-            {
-                float z = -672 - i * 18, x = PierX + (i % 2 == 0 ? -PierHalf + 1.4f : PierHalf - 1.4f);
-                Shapes.Box(g, V(x, 1.3f, z), V(2.2f, 2.6f, 3.4f), Stucco, "Booth");
-                Shapes.Box(g, V(x, 2.75f, z), V(2.6f, 0.3f, 3.8f), Shapes.Mat(Shapes.Hex(booths[i % booths.Length]), 0.3f), "Booth awning");
-                Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f));
-            }
+            PierBoothRow(g);
             // The Ferris wheel at the end of the pier.
             float wx = PierX + 12, wz = PierEnd - 22, r = 14;
             foreach (int side in new[] { -1, 1 })

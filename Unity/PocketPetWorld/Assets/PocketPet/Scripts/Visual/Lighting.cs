@@ -4,8 +4,8 @@ using UnityEngine.Rendering.Universal;
 
 namespace PocketPet
 {
-    /// Golden-afternoon lighting: a warm sun with soft shadows, a cool sky fill,
-    /// warm lamps in each room, and gentle color grading so the house glows.
+    /// The sun with its shadows, how far they reach, and the camera's finish (exposure, contrast,
+    /// glow). The colors of each hour come from Sky.
     public static class Lighting
     {
         public static Light Sun { get; private set; }
@@ -22,20 +22,18 @@ namespace PocketPet
             sun.intensity = 1.6f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.75f;
-            sun.shadowBias = 0.04f;
-            sun.shadowNormalBias = 0.3f;
+            sun.shadowBias = 0.05f;
+            sun.shadowNormalBias = 0.5f;
+            sun.layerShadowCullDistances = Reach.Shadows;
             Sun = sun;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Shapes.Hex("#C9DDF2");
-            RenderSettings.ambientEquatorColor = Shapes.Hex("#E9D9CC");
-            RenderSettings.ambientGroundColor = Shapes.Hex("#8A7A66");
             RenderSettings.ambientIntensity = 1.0f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = Shapes.Hex("#CFE6F2");
-            RenderSettings.fogStartDistance = 28;
-            RenderSettings.fogEndDistance = 70;
+            RenderSettings.fogStartDistance = Reach.FogNear;
+            RenderSettings.fogEndDistance = Reach.FogFar;
+            Sky.Build(parent, cam);
 
             var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
@@ -48,17 +46,17 @@ namespace PocketPet
             volume.isGlobal = true;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var tone = profile.Add<Tonemapping>(true);
-            tone.mode.Override(TonemappingMode.Neutral);
+            tone.mode.Override(TonemappingMode.ACES);
             var grade = profile.Add<ColorAdjustments>(true);
             Grade = grade;
             grade.postExposure.Override(0.25f);
-            grade.contrast.Override(12f);
-            grade.saturation.Override(14f);
+            grade.contrast.Override(4f);
+            grade.saturation.Override(6f);
             var white = profile.Add<WhiteBalance>(true);
-            white.temperature.Override(8f);
+            white.temperature.Override(3f);
             var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.Override(0.35f);
-            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.28f);
+            bloom.threshold.Override(1.15f);
             bloom.scatter.Override(0.6f);
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.18f);
@@ -77,6 +75,22 @@ namespace PocketPet
             Dof.active = false;
             grade.hueShift.Override(0f);
             volume.sharedProfile = profile;
+        }
+
+        static float shadowNow = -1; static int tierNow = -1;
+
+        /// How far shadows reach (short and sharp in a room, down the whole street outside), and
+        /// the lighter settings a slower phone gets.
+        public static void SetReach(float meters, int tier)
+        {
+            var asset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (asset == null) return;
+            if (tier >= 1) meters = Mathf.Min(meters, 60);
+            if (Mathf.Abs(meters - shadowNow) > 1) { shadowNow = meters; asset.shadowDistance = meters; }
+            if (tier == tierNow) return;
+            tierNow = tier;
+            asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
+            asset.renderScale = tier >= 2 ? 0.82f : 1f;
         }
 
         static Vignette Vig;

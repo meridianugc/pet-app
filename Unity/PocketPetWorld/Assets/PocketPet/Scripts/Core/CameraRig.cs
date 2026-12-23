@@ -49,7 +49,7 @@ namespace PocketPet
             rig.Cam = camGo.AddComponent<Camera>();
             rig.Cam.fieldOfView = 42;
             rig.Cam.nearClipPlane = 0.3f;
-            rig.Cam.farClipPlane = 120;
+            rig.Cam.farClipPlane = Reach.Far;
             rig.Cam.clearFlags = CameraClearFlags.SolidColor;
             rig.Cam.backgroundColor = Shapes.Hex("#BFE3F5");
             camGo.AddComponent<AudioListener>();
@@ -260,7 +260,7 @@ namespace PocketPet
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p)) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
@@ -300,7 +300,9 @@ namespace PocketPet
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => (ThirdPerson || ParkingGarage.OnFoot) && Mode == View.Overview && Outdoors && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && Mode == View.Overview && (Outdoors || Hall.In != null) && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
+        static bool InRoom => Avatar.Player != null && Town.RoomAt(Avatar.Player.position, out _, out _);
         public float ShoulderDistance = 3.1f, ShoulderPitch = 8f;
         const float ShoulderMin = 1.7f, ShoulderMax = 5.2f;
         float lookedAt = -10;
@@ -336,6 +338,9 @@ namespace PocketPet
             Pitch = Mathf.Clamp(Pitch + d, MinPitch, 75);
         }
 
+        /// Start the over-the-shoulder view looking this way, instead of the way you happen to face.
+        public void ShoulderFrom(float yaw) { Yaw = yaw; wasShoulder = true; lookedAt = Time.unscaledTime + 0.6f; shoulderPivotLast = Avatar.Player.position; }
+
         void ApplyShoulder(bool snap)
         {
             float dt = Time.unscaledDeltaTime;
@@ -365,6 +370,7 @@ namespace PocketPet
             // Never inside a wall, a tower or the ground.
             if (Town.I != null) position = OutOfTowers(look, position);
             position = WallClip(look, position);
+            position = StayInRoom(me.position, look, position);
             float floor = Dunes.H(position.x, position.z) + 0.35f;
             if (position.y < floor) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
@@ -374,6 +380,7 @@ namespace PocketPet
                 if (deck < 9999 && position.y > deck - 0.8f) position.y = Mathf.Max(me.position.y + 1.0f, deck - 0.8f);
             }
             if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
+            if (Hall.At(me.position)) position = Hall.CameraFit(look, position);
             Cam.nearClipPlane = 0.08f;
             if (Cam.fieldOfView != 55) Cam.fieldOfView = snap ? 55 : Mathf.MoveTowards(Cam.fieldOfView, 55, dt * 40);
             shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * 16));
@@ -383,46 +390,91 @@ namespace PocketPet
         }
         Vector3 shoulderPivotLast;
 
-        float chaseYaw, chaseDist = 8;
-        Vector3 lookSmooth;
+        float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, headingLast, jolt, joltV;
+        Vector3 carLast, push;
+
+        /// How far behind an eased value trails its target after the target moved by 'moved' in dt. Exact for
+        /// any frame time, so uneven frames don't make it wobble.
+        static float Trail(float lag, float moved, float rate, float dt)
+        {
+            if (dt < 1e-5f) return lag;
+            float keep = Mathf.Exp(-rate * dt);
+            return lag * keep + moved / (rate * dt) * (1 - keep);
+        }
+
+        /// The car hit something this hard (m/s): the view takes a knock.
+        public void Knock(float hit) { if (Mode == View.Chase && hit > 5) joltV += Mathf.Min(hit * 1.6f, 38); }
         public float ChaseSlip;      // degrees sideways: in a slide the camera looks where the car is going, not where it points
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
         void ApplyChase(bool snap)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.deltaTime > 0 ? Time.deltaTime : Time.unscaledDeltaTime;     // the car's own clock
             // Swing back behind the car whenever you're not dragging to look. (On a phone, holding the gas
             // pedal reads as a held mouse button, which used to stop the camera from ever coming back.)
             if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
             float heading = Walker.eulerAngles.y - ChaseSlip * 0.75f;
             float sp = Mathf.Abs(ChaseSpeed);
-            chaseYaw = snap ? heading : Mathf.LerpAngle(chaseYaw, heading, dt * (ChaseSlip != 0 ? 4.5f : 2.6f));
-            chaseDist = snap ? 6f : Mathf.Lerp(chaseDist, 5.8f + sp * 0.09f, dt * 2);
+            var car = Walker.position;
+            if ((car - carLast).sqrMagnitude > 25 * 25) snap = true;       // the car was moved somewhere else
+            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = Vector3.zero; jolt = joltV = 0; }
+            // The camera hangs off the car itself, a set distance back, and only the turn, the height and the
+            // distance ease. (Easing its place in the world made the car shimmer whenever frames came unevenly.)
+            yawLag = Mathf.Clamp(Trail(yawLag, Mathf.DeltaAngle(headingLast, heading), 4.2f, dt), -38, 38);
+            liftLag = Mathf.Clamp(Trail(liftLag, car.y - carLast.y, 9f, dt), -1.2f, 1.2f);
+            headingLast = heading; carLast = car;
+            chaseYaw = heading - yawLag;
+            chaseDist = snap ? 6f + sp * 0.11f : Mathf.Lerp(chaseDist, 6f + sp * 0.11f, 1 - Mathf.Exp(-dt * 2.2f));
+            var at = car - Vector3.up * liftLag;
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
-            var position = Walker.position + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
-            position = KeepOutOfBuildings(Walker.position, position);
+            var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
+            var position = KeepOutOfBuildings(car, ideal);
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
-                float deck = Town.I.DeckAbove(position.x, position.z, Walker.position.y + 2.5f, 1.5f);
-                if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(Walker.position.y + 1.3f, deck - 1.7f);
+                float deck = Town.I.DeckAbove(position.x, position.z, car.y + 2.5f, 1.5f);
+                if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(car.y + 1.3f, deck - 1.7f);
             }
-            position = ParkingGarage.CameraFit(Walker.position, position);
+            position = ParkingGarage.CameraFit(car, position);
+            // Squeezed in by a wall or a deck: move in quickly, ease back out.
+            var want = AboveMountain(position) - ideal;
+            push = snap ? want : Vector3.Lerp(push, want, 1 - Mathf.Exp(-dt * (want.sqrMagnitude > push.sqrMagnitude ? 12 : 3.5f)));
             float reach = 5.5f + sp * 0.4f;
-            var ahead = Walker.position + Quaternion.Euler(0, chaseYaw + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
+            // Lean the view into the turn you're making, so you see where the road goes.
+            leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
+            var ahead = at + Quaternion.Euler(0, chaseYaw + leanIn + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
             // Drag down to look up (at the overpasses and towers) while you drive.
             float up = Mathf.Max(0, 4 - LookPitch);
             if (up > 0) ahead += Vector3.up * Mathf.Tan(Mathf.Min(up, 40) * Mathf.Deg2Rad) * (reach + chaseDist) * 1.1f;
-            lookSmooth = snap ? ahead : Vector3.Lerp(lookSmooth, ahead, 1 - Mathf.Exp(-dt * 6));
             Cam.nearClipPlane = 0.2f;
-            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(58 + sp * 0.4f, 58, 72), snap ? 1 : dt * 2);
-            Cam.transform.position = AboveMountain(snap ? position : Vector3.Lerp(Cam.transform.position, position, 1 - Mathf.Exp(-dt * 10)));
-            Cam.transform.rotation = Quaternion.LookRotation(lookSmooth - Cam.transform.position);
+            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, Mathf.Clamp(58 + sp * 0.4f, 58, 72), snap ? 1 : 1 - Mathf.Exp(-dt * 2));
+            // A knock after a crash, gone in a moment.
+            float left = Mathf.Min(dt, 0.05f);
+            for (; left > 0; left -= 0.01f) { float h = Mathf.Min(left, 0.01f); joltV += (-jolt * 260 - joltV * 13) * h; jolt += joltV * h; }
+            var place = ideal + push;
+            Cam.transform.position = place + Vector3.up * jolt * 0.12f;
+            Cam.transform.rotation = Quaternion.LookRotation(ahead - place) * Quaternion.Euler(jolt, 0, 0);
             Focus = focusSmooth = Walker.position;
+        }
+
+        /// In a shop, pull the camera in along its line until it's inside the walls and under the ceiling.
+        static Vector3 StayInRoom(Vector3 me, Vector3 look, Vector3 cam)
+        {
+            if (!Town.RoomAt(me, out var r, out float ceiling)) return cam;
+            float k = 1;
+            void Fit(float from, float to, float lo, float hi)
+            {
+                if (to < lo && from > lo) k = Mathf.Min(k, (from - lo) / (from - to));
+                if (to > hi && from < hi) k = Mathf.Min(k, (hi - from) / (to - from));
+            }
+            Fit(look.x, cam.x, r.xMin + 0.2f, r.xMax - 0.2f);
+            Fit(look.z, cam.z, r.yMin + 0.25f, r.yMax - 0.2f);
+            Fit(look.y, cam.y, 0.3f, ceiling - 0.25f);
+            return Vector3.Lerp(look, cam, Mathf.Max(k, 0.1f));
         }
 
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.

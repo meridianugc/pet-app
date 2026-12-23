@@ -113,10 +113,7 @@ namespace PocketPet
         static Material TowerWater()
         {
             if (towerWater != null) return towerWater;
-            var template = Resources.Load<Material>("PocketPet/Water");
-            towerWater = template != null ? new Material(template) : new Material(Shapes.Mat(Shapes.Hex("#4FB8DC"), 0.95f));
-            Shapes.SetColor(towerWater, new Color(0.27f, 0.70f, 0.86f, template != null ? 0.8f : 1f));
-            if (towerWater.HasProperty("_Smoothness")) towerWater.SetFloat("_Smoothness", 0.96f);
+            towerWater = Surf.Water("#2FA8C4", 0.9f);
             return towerWater;
         }
 

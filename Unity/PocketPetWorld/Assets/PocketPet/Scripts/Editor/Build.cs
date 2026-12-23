@@ -65,14 +65,18 @@ namespace PocketPet.EditorTools
             // Pretty but phone-friendly: soft shadows, HDR glow, 4x MSAA.
             asset.supportsHDR = true;
             // The iOS Simulator can't do MSAA render passes; real phones get 4x.
-            asset.msaaSampleCount = Environment.GetCommandLineArgs().Contains("-simulator") ? 1 : 4;
-            asset.shadowDistance = 18;
-            asset.shadowCascadeCount = 1;
+            asset.msaaSampleCount = Environment.GetCommandLineArgs().Any(a => a == "-simulator" || a.EndsWith("LinuxShots")) ? 1 : 4;
+            // Four shadow slices: crisp at your feet, still there at the end of the street.
+            asset.shadowDistance = 90;
+            asset.shadowCascadeCount = 4;
+            asset.cascade4Split = new Vector3(0.07f, 0.2f, 0.48f);
+            asset.supportsCameraDepthTexture = true;   // water reads how deep it is
             asset.renderScale = 1f;
             var so = new SerializedObject(asset);
             SetIf(so, "m_SoftShadowsSupported", true);
-            SetIf(so, "m_MainLightShadowmapResolution", 2048);
+            SetIf(so, "m_MainLightShadowmapResolution", 4096);
             SetIf(so, "m_AdditionalLightsRenderingMode", 1);
+            SetIf(so, "m_AdditionalLightsPerObjectLimit", 8);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
 
@@ -97,8 +101,11 @@ namespace PocketPet.EditorTools
             ssao.name = "SSAO";
             AssetDatabase.AddObjectToAsset(ssao, data);
             var settings = new SerializedObject(ssao);
-            SetFloat(settings, "m_Settings.Intensity", 1.1f);
-            SetFloat(settings, "m_Settings.Radius", 0.25f);
+            SetFloat(settings, "m_Settings.Intensity", 0.8f);
+            SetFloat(settings, "m_Settings.Radius", 0.35f);
+            // Read from the depth the frame already has, instead of drawing the whole town a second time for it.
+            var after = settings.FindProperty("m_Settings.AfterOpaque"); if (after != null) after.boolValue = true;
+            var source = settings.FindProperty("m_Settings.Source"); if (source != null) source.intValue = 0;
             SetFloat(settings, "m_Settings.DirectLightingStrength", 0.3f);
             settings.ApplyModifiedPropertiesWithoutUndo();
             var so = new SerializedObject(data);
@@ -136,6 +143,19 @@ namespace PocketPet.EditorTools
             Save("Lit", "Universal Render Pipeline/Lit", m => { m.SetFloat("_Smoothness", 0.4f); });
             Save("Glow", "Universal Render Pipeline/Unlit", null);
             Save("Grass", "PocketPet/Grass", null);
+            // Real surfaces (Surf.cs): color, bumps, shine; the same with big soft patches for wide
+            // ground; and faint bumps only, for plain painted things.
+            Save("Surf", "Universal Render Pipeline/Lit", Surface);
+            Save("SurfMacro", "Universal Render Pipeline/Lit", m =>
+            {
+                Surface(m);
+                m.SetTexture("_DetailAlbedoMap", SurfMap("macro_l.jpg"));
+                m.SetFloat("_DetailAlbedoMapScale", 1);
+                m.EnableKeyword("_DETAIL_MULX2");
+            });
+            Save("SurfMicro", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
+            Save("Sky", "PocketPet/Sky", null);
+            Save("Sea", "PocketPet/Sea", null);
             Save("Leaf", "Universal Render Pipeline/Lit", m =>
             {
                 // Leaf and flower cards: cut out of their texture and seen from both sides.
@@ -159,6 +179,22 @@ namespace PocketPet.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.SetFloat("_Smoothness", 0.96f);
                 m.SetColor("_BaseColor", new Color(0.27f, 0.70f, 0.86f, 0.78f));
+            });
+            Save("Pane", "Universal Render Pipeline/Lit", m =>
+            {
+                // Window glass: you see through it, but what it mirrors stays bright.
+                m.SetFloat("_Surface", 1);
+                m.SetFloat("_Blend", 0);
+                m.SetFloat("_BlendModePreserveSpecular", 1);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                m.SetInt("_SrcBlend", (int)BlendMode.One);
+                m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+                m.SetFloat("_Smoothness", 0.97f);
+                m.SetColor("_BaseColor", new Color(0.62f, 0.70f, 0.72f, 0.13f));
             });
             // Houses with surface detail: a normal map from the start, so the shader variant ships.
             Save("Bump", "Universal Render Pipeline/Lit", m =>
@@ -209,6 +245,25 @@ namespace PocketPet.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.SetTexture("_BaseMap", SoftDot());
             });
+        }
+
+        static Texture2D SurfMap(string file)
+        {
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/PocketPet/Surf/" + file);
+            if (t == null) Debug.LogError("[PocketPet] Missing surface map " + file);
+            return t;
+        }
+
+        static void Surface(Material m)
+        {
+            m.SetTexture("_BaseMap", SurfMap("asphalt_c.jpg"));
+            m.SetTexture("_BumpMap", SurfMap("asphalt_n.jpg"));
+            m.SetTexture("_MetallicGlossMap", SurfMap("asphalt_m.png"));
+            m.SetTexture("_OcclusionMap", SurfMap("asphalt_m.png"));
+            m.SetFloat("_Smoothness", 1);
+            m.EnableKeyword("_NORMALMAP");
+            m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            m.EnableKeyword("_OCCLUSIONMAP");
         }
 
         static void Save(string name, string shaderName, Action<Material> configure)
@@ -336,6 +391,25 @@ namespace PocketPet.EditorTools
             Debug.Log($"[PocketPet] Build {report.summary.result}: {report.summary.totalErrors} errors, {report.summary.totalSize / 1e6:0.0} MB, output {output}");
             if (Application.isBatchMode)
                 EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        /// Called by CI: the same game as a Linux program, for screenshots when no Mac is free.
+        public static void LinuxShots()
+        {
+            SetUp();
+            string output = Arg("-customBuildPath") ?? "Builds/Linux/PocketPet";
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64);
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneLinux64, new[] { GraphicsDeviceType.OpenGLCore, GraphicsDeviceType.Vulkan });
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.runInBackground = true;
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath }, locationPathName = output, target = BuildTarget.StandaloneLinux64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.None
+            });
+            Debug.Log($"[PocketPet] Linux build {report.summary.result}: {report.summary.totalErrors} errors, {report.summary.totalSize / 1e6:0.0} MB, output {output}");
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
         static string Arg(string name)

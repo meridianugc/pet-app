@@ -46,7 +46,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-1700, -880, 3270, 1380 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge
+        public Rect GasZone, Lot, World = new Rect(-1700, -936, 3600, 1436 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge; down past the end of Sunset Pier
         /// Where the camera may roam outdoors.
         public Rect CamBounds => Abroad.Here != null ? Abroad.Here.Area : new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -58,9 +58,9 @@ namespace PocketPet
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center
 
-        static readonly Material Curb = Shapes.Mat(Shapes.Hex("#CFC9BF"), 0.2f);
-        static readonly Material White = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f);
-        static readonly Material Yellow = Shapes.Mat(Shapes.Hex("#F2D45C"), 0.3f);
+        static readonly Material Curb = Surf.Get("concrete", "#CFC9BF", 2);
+        static readonly Material White = Surf.Get("marks", "#F4F4F0");
+        static readonly Material Yellow = Surf.Get("marks", "#F2D45C");
         static readonly Material Pole = Shapes.Mat(Shapes.Hex("#3A3F4A"), 0.55f);
         static readonly Color MapRoad = Shapes.Hex("#E9ECF2"), MapBlock = Shapes.Hex("#5B6478"), MapPark = Shapes.Hex("#5FAE6A"), MapWater = Shapes.Hex("#58A6D6"), MapLot = Shapes.Hex("#8892A6");
 
@@ -105,6 +105,7 @@ namespace PocketPet
             ServiceRoads();
             StackRoads();
             SilverBayRoads();
+            I10Roads();
             PalmShoresRoads();
             PinecrestRoads();
             AirportRoads();
@@ -134,6 +135,7 @@ namespace PocketPet
             // Loop 1 has no stoplights: traffic flows through its exits.
             foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = n.Index * 3.7f; }
             PlanOverpasses();
+            PlanI10();
 
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
@@ -153,6 +155,7 @@ namespace PocketPet
             DuneLand();
             CottageLand();
             SilverBay();
+            I10Dressing();
             PalmShores();
             Pinecrest();
             Airport();
@@ -346,45 +349,12 @@ namespace PocketPet
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
         }
 
-        public static readonly (string name, string color)[] ShopSigns =
-        {
-            ("Bean & Bloom", "#7A4E33"), ("Fresh Basket", "#3E9E5C"), ("Pixel Toys", "#8E6CDE"), ("Main St Books", "#1E5F74"),
-            ("Glow Salon", "#E86A9A"), ("Slice Pizza", "#D9443A"), ("Hearth Bakery", "#C98F5E"), ("Wrench & Co.", "#3B4A63"),
-            ("Bloom Florist", "#5BAA6E"), ("Tidy Laundry", "#4F7CC7"), ("Spark Lab", "#F2A23A"), ("Corner Deli", "#B5523B"),
-        };
-
-        /// Shops that became workplaces: Hearth Kitchen, Maple Clinic and Maple Police.
-        static (string, string) Rename(float x, bool north, (string, string) sign)
-        {
-            if (north && x == 78) return ("Hearth Kitchen", "#C9452F");
-            if (north && x == 31) return ("Army Recruiting", "#56663F");
-            if (!north && x == -24) return ("Maple Clinic", "#3FA8A0");
-            if (!north && x == -35) return ("Maple Police", "#2D6CDF");
-            if (!north && x == 62) return ("Willow Pharmacy", "#2FA36B");
-            if (!north && x == 51) return ("Maple Community College", "#7A3B5C");
-            if (!north && x == 84) return ("Maple Outfitters", "#C2622D");
-            return sign;
-        }
-
         void Shops()
         {
             string[] shops = { "building-a", "building-b", "building-c", "building-d", "building-e", "building-f", "building-g", "building-h", "building-i", "building-j", "building-k", "building-l", "building-m", "building-n" };
             string[] towers = { "building-skyscraper-a", "building-skyscraper-b", "building-skyscraper-c", "building-skyscraper-d", "building-skyscraper-e" };
-            int k = 0, s = 0;
-            // Main Street, north side (lot at x 9).
-            foreach (var x in new[] { -35f, -24f, -13f, -2f, 20f, 31f, 78f, 89f, 100f })
-            {
-                var b = Building(new[] { shops[k++ % shops.Length], "building-a" }, V(x, 0, -50.5f), Vector3.back, V(10, 0, 10), "Shop");
-                var (name, color) = Rename(x, true, ShopSigns[s++ % ShopSigns.Length]);
-                Sign(V(x, 3.6f, -55.65f), 180, name, color, 6.4f, 1.0f);
-            }
-            // Main Street, south side.
-            foreach (var x in new[] { -35f, -24f, -13f, -2f, 9f, 20f, 31f, 51f, 62f, 73f, 84f, 95f })
-            {
-                Building(new[] { shops[k++ % shops.Length], "building-b" }, V(x, 0, -73.5f), Vector3.forward, V(10, 0, 10), "Shop");
-                var (name, color) = Rename(x, false, ShopSigns[s++ % ShopSigns.Length]);
-                Sign(V(x, 3.6f, -68.35f), 0, name, color, 6.4f, 1.0f);
-            }
+            int k = 0;
+            MainStreet();
             // Downtown towers, north side and south side.
             int t = 0;
             foreach (var x in new[] { -34f, -16f, 2f, 20f, 58f, 76f, 94f })
@@ -398,7 +368,6 @@ namespace PocketPet
             // Side street shops on Oak Street and the east of Auto Row's south half.
             foreach (var z in new[] { -82f, -93f })
                 Building(new[] { shops[k++ % shops.Length], "building-c" }, V(122f, 0, z), Vector3.left, V(10, 0, 10), "Shop");
-            Pins.Add((new Vector2(-24, -50.5f), Shapes.Hex("#C98F5E"), "Fresh Basket"));
         }
 
         void Awning(Vector3 at, float yaw, string color)
@@ -469,7 +438,7 @@ namespace PocketPet
             Pins.Add((new Vector2(-80, -40), MapPark, "Maple Park"));
             // Pond with a stone rim.
             Disc(PondCenter, PondSize + Vector2.one * 1.4f, 0.006f, Look.Dirt(0.5f), "Pond rim");
-            Disc(PondCenter, PondSize, 0.02f, Shapes.Mat(Shapes.Hex("#4E9CC2"), 0.72f), "Pond");
+            Disc(PondCenter, PondSize, 0.02f, Surf.Water("#35685F", 0.85f), "Pond");
             Map.Add((new Rect(PondCenter - PondSize, PondSize * 2), MapWater, 3));
             // Paths: a loop around the pond and a path in from Park Road.
             Ring(PondCenter, PondSize + Vector2.one * 4.2f, 2.4f, 0.014f, Look.Concrete(0.5f), "Path");
@@ -484,7 +453,9 @@ namespace PocketPet
                 if (p.x > -60 && p.y > -68 && p.y < -60) continue;
                 if (park.xMax - p.x < 2.5f) continue;
                 if (p.x > -66 && p.y > -44 && p.y < -24) continue;    // parking lot
+                if (DownStation.Contains(p)) continue;
                 float s = 0.8f + (float)rng.NextDouble() * 0.5f;
+                if (NearWay(p.x, p.y, 3)) continue;     // under I-10
                 if (i % 4 == 0) Catalog.Spawn(root, new[] { "Pine_2", "Pine_1", "tree-large" }, V(p.x, 0, p.y), i * 47, V(2.6f * s, 6.5f * s, 2.6f * s), true, "Pine");
                 else Tree(V(p.x, 0, p.y), 2.8f * s, 6f * s);
                 if (i % 3 == 0) Catalog.Spawn(root, new[] { "Bush_Common", "Bush_Common_Flowers" }, V(p.x + 1.6f, 0, p.y + 0.8f), i * 31, V(1.2f, 0.9f, 1.2f), true, "Bush");
@@ -499,6 +470,7 @@ namespace PocketPet
             }
             Sign(V(-52.4f, 1.4f, -60f), 90, "Maple Park", "#3E7B4F", 4.2f, 1.0f);
             ParkingLot(new Rect(-64f, -42f, 11.6f, 15.5f), false);
+            DowntownStation();
             Solids.Add(new Rect(PondCenter.x - PondSize.x * 0.9f, PondCenter.y - PondSize.y * 0.9f, PondSize.x * 1.8f, PondSize.y * 1.8f));
         }
 
@@ -718,6 +690,35 @@ namespace PocketPet
             }
         }
 
+        int lampsMade;
+        static Material poolGlow; static Mesh poolMesh;
+
+        /// The warm patch a lamp throws on the ground. Drawn, because a phone can't afford a real
+        /// light in every lamp.
+        void LightPool(Vector3 at, Vector3 facing, float deep, float wide)
+        {
+            if (poolGlow == null)
+            {
+                var template = Resources.Load<Material>("PocketPet/Particle");
+                if (template == null) return;
+                poolGlow = new Material(template) { name = "Lamp light on the ground" };
+                Shapes.SetColor(poolGlow, new Color(1f, 0.76f, 0.44f, 0.42f));
+                poolMesh = new Mesh { name = "Lamp pool" };
+                poolMesh.vertices = new[] { V(-0.5f, 0, -0.5f), V(-0.5f, 0, 0.5f), V(0.5f, 0, 0.5f), V(0.5f, 0, -0.5f) };
+                poolMesh.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
+                poolMesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+                poolMesh.RecalculateNormals(); poolMesh.RecalculateBounds();
+            }
+            var go = new GameObject("Lamp pool") { layer = 22 };      // left out past 210 m
+            go.transform.SetParent(root, false);
+            go.transform.position = at; go.transform.rotation = Quaternion.LookRotation(facing);
+            go.transform.localScale = V(wide, 1, deep);
+            go.AddComponent<MeshFilter>().sharedMesh = poolMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = poolGlow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            LampGlows.Add(r);
+        }
+
         void StreetLamp(Vector3 at, Vector3 toRoad, bool mayLight = true)
         {
             var g = new GameObject("Street lamp").transform;
@@ -730,9 +731,10 @@ namespace PocketPet
             Shapes.RoundedBox(g, V(0, 5.5f, 1.55f), V(0.42f, 0.16f, 0.7f), Pole, "Head", false, 0.06f);
             var glow = Shapes.Box(g, V(0, 5.41f, 1.55f), V(0.34f, 0.02f, 0.6f), Shapes.Glow(Shapes.Hex("#FFE2A8")), "Glow");
             LampGlows.Add(glow.GetComponent<Renderer>());
+            LightPool(at + toRoad * 1.9f + V(0, 0.135f, 0), toRoad, 9.5f, 13);
             Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
             // A light only every few lamps, to stay quick on phones.
-            if (mayLight && LampGlows.Count % 4 == 0)
+            if (mayLight && ++lampsMade % 4 == 0)
             {
                 var l = new GameObject("Lamp light").AddComponent<Light>();
                 l.transform.SetParent(g, false);

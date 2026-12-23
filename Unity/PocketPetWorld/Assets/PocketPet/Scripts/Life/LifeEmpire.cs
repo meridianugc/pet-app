@@ -365,7 +365,7 @@ namespace PocketPet
             if (Save.probe >= 50 && !probeWarned50) { probeWarned50 = true; Toast("Vic: \"Word is Maple Police opened a case on you.\"", true); }
             if (Save.probe >= 80 && !probeWarned80) { probeWarned80 = true; Toast("Vic: \"They're close. Lie low or get a lawyer.\"", true); }
             if (Save.probe < 45) { probeWarned50 = false; probeWarned80 = false; }
-            if (Save.probe >= 100) Raid();
+            if (Save.probe >= 100) { if (Save.stash && !Save.lawyer && Save.cops < 3) RaidWarning(); else Raid(); }
         }
 
         // ---------- Phone cards ----------

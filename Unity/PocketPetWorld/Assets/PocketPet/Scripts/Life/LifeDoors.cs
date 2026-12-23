@@ -14,10 +14,10 @@ namespace PocketPet
             "Go inside", "Go to work", "Go bowling", "Go up to your floor",
             "Go outside", "Leave the club", "Leave the shop", "Leave work", "Leave",
             "Go out to the street", "Go out to Summit Street", "Take the stairs up", "Go back to the house",
-            "Drive", "Drive the Phantom", "Take the elevator",
+            "Drive", "Drive the Phantom", "Take the elevator", "Ride the bike",
         };
 
-        static bool IsDoorAct(Act a) => a != null && !a.Hidden && PrimaryActs.Contains(a.Name) && !a.Name.StartsWith("Drive");
+        static bool IsDoorAct(Act a) => a != null && !a.Hidden && PrimaryActs.Contains(a.Name) && !a.Name.StartsWith("Drive") && a.Name != "Ride the bike";
 
         readonly List<Thing> doors = new List<Thing>();
         readonly Dictionary<Thing, bool> doorArmed = new Dictionary<Thing, bool>();
@@ -41,7 +41,7 @@ namespace PocketPet
 
         void DoorsTick()
         {
-            if (You == null || InCar || towerRide || Sniping || InBootCamp || armyScript || creator != null) { if (You != null) doorLastPos = You.transform.position; return; }
+            if (You == null || InCar || You.Bike != null || towerRide || Sniping || InBootCamp || armyScript || creator != null) { if (You != null) doorLastPos = You.transform.position; return; }
             var me = You.transform.position;
 
             doorScan -= Time.unscaledDeltaTime;

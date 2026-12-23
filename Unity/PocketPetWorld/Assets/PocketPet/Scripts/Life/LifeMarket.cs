@@ -270,22 +270,25 @@ namespace PocketPet
             marketTab = tab;
             var card = Hud.OpenModal("Market", new Vector2(700, 812), out var body);
             card.GetComponent<Image>().color = PhoneBg;
-            string[] tabs = { "Prices", "Clients", "Brand" };
-            string[] icons = { "chart-increasing", "busts-in-silhouette", "label" };
-            for (int i = 0; i < 3; i++)
+            string[] tabs = { "Prices", "Clients", "Brand", "Case", "Kingpin" };
+            string[] icons = { "chart-increasing", "busts-in-silhouette", "label", "detective", "crown" };
+            for (int i = 0; i < 5; i++)
             {
                 int k = i;
                 bool cur = tab == i;
                 var c = Hud.Card(tabs[i], body, cur ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.3f) : new Color(1, 1, 1, 0.07f));
-                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(i * 216, 0), new Vector2(204, 80));
-                Hud.Art(c.transform, ActIcons.Art(icons[i]), new Vector2(-58, 0), 56);
-                var t = Ui.Label("Tab", c.transform, tabs[i], 22, cur ? Color.white : Hud.Muted, true, TextAnchor.MiddleLeft);
-                Ui.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(76, 0), new Vector2(124, 40));
+                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(i * 130, 0), new Vector2(122, 84));
+                Hud.Art(c.transform, ActIcons.Art(icons[i]), new Vector2(0, 12), 46);
+                var t = Ui.Label("Tab", c.transform, tabs[i], 17, cur ? Color.white : Hud.Muted, true);
+                Hud.Fit(t, 12);
+                Ui.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(116, 22));
                 if (!cur) c.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); Hud.CloseModal(); OpenMarket(k); });
             }
             if (tab == 0) PricesTab(body);
             else if (tab == 1) ClientsTab(body);
-            else BrandTab(body);
+            else if (tab == 2) BrandTab(body);
+            else if (tab == 3) CaseTab(body);
+            else EmpireTab(body);
         }
 
         void PricesTab(RectTransform body)
@@ -319,8 +322,8 @@ namespace PocketPet
                     for (int i = 0; i < 7; i++)
                     {
                         float m = DayMult(g, d, Save.day - 6 + i);
-                        float h = Mathf.Clamp((m - 0.55f) / 1.0f, 0.06f, 1) * 44;
-                        var bar = Ui.Panel("Day", c.transform, i == 6 ? Hud.Gold : new Color(1, 1, 1, 0.35f), false, 1f);
+                        float h = Mathf.Clamp((m - 0.7f) / 0.6f, 0.12f, 1) * 46;
+                        var bar = Ui.Panel("Day", c.transform, i == 6 ? Hud.Gold : new Color(1, 1, 1, 0.35f), false, 0f);
                         bar.raycastTarget = false;
                         Ui.Place(bar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14 + i * 26, 12), new Vector2(18, h));
                     }

@@ -57,7 +57,7 @@ namespace PocketPet
 
             // ----- Ribbons that follow the lap.
             Vector3 At(int i, float off, float y) { i = (i % N + N) % N; var t = Circuit.T[i]; return new Vector3(Circuit.C[i].x - t.y * off, y, Circuit.C[i].y + t.x * off); }
-            void Strip(Material m, int i, int n, float l0, float r0, float l1, float r1, float y, float uv = 0.25f)
+            void Strip(Material m, int i, int n, float l0, float r0, float l1, float r1, float y, float uv = 0.5f)
             {
                 Vector3 a = At(i, l0, y), b = At(i + n, l1, y), c = At(i + n, r1, y), d = At(i, r0, y);
                 k.Quad(m, a, b, c, d, new Vector2(a.x, a.z) * uv, new Vector2(b.x, b.z) * uv, new Vector2(c.x, c.z) * uv, new Vector2(d.x, d.z) * uv);
@@ -183,7 +183,7 @@ namespace PocketPet
 
             // ----- The pit lane, and the wall south of it.
             float zPit = Circuit.StraightZ + Circuit.PitOff, zEdge = Circuit.PaddockN;
-            k.Ground(tar, Rect.MinMaxRect(958, zEdge, 1477, Circuit.StraightZ - 11), 0.016f, 0.25f);
+            k.Ground(tar, Rect.MinMaxRect(958, zEdge, 1477, Circuit.StraightZ - 11), 0.016f, 0.5f);
             for (float x = 1030; x < 1400; x += 1) if ((int)x % 3 != 0) k.Box(white, V(x, 0.036f, zPit + 4.6f), V(0.9f, 0.01f, 0.13f), 0, 0.5f);
             foreach (float x in new[] { 1044f, 1384f }) k.Box(red, V(x, 0.037f, zPit + 0.5f), V(0.5f, 0.01f, 8.4f), 0, 0.5f);
             for (int i = 0; i < 11; i++) foreach (float x0 in new[] { 990f, 1408f }) k.Box(gold, V(x0 + i * 3.4f, 0.037f, Circuit.StraightZ - 13 - (x0 < 1200 ? i : 10 - i) * 0.35f), V(2.6f, 0.01f, 0.3f), x0 < 1200 ? 35 : -35, 0.5f);
@@ -271,8 +271,8 @@ namespace PocketPet
             }
 
             // ----- The paddock: a big apron, motorhomes, trucks, and the gate on Exchange Avenue.
-            k.Ground(Look.Asphalt(), Rect.MinMaxRect(1086, 512, 1398, Deep), 0.014f, 0.25f);
-            k.Ground(Look.Asphalt(), Rect.MinMaxRect(GolfAve - 8, 498, GolfAve + 8, 514), 0.015f, 0.25f);
+            k.Ground(Look.Asphalt(), Rect.MinMaxRect(1086, 512, 1398, Deep), 0.014f, 0.5f);
+            k.Ground(Look.Asphalt(), Rect.MinMaxRect(GolfAve - 8, 498, GolfAve + 8, 514), 0.015f, 0.5f);
             for (float x = 1096; x < 1392; x += 3.2f) if (Mathf.Abs(x - 1230) > 14) k.Box(white, V(x, 0.03f, 518), V(0.12f, 0.01f, 5.2f), 0, 0.5f);
             Flush("Paddock ground", false);
             for (int t = 0; t < 5; t++)
