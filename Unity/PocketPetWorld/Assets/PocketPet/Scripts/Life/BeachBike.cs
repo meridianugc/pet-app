@@ -334,11 +334,12 @@ namespace PocketPet
             var tilt = frame.localRotation;
             body.localRotation = tilt;
             body.localPosition = tilt * new Vector3(0, Town.BikeSaddle - 0.03f, trail ? -0.22f : -0.2f) + Vector3.up * (ground + 0.02f);
-            Vector3 Grip(int e) => fork.TransformPoint(trail ? new Vector3(e * Town.TrailGrip.x, Town.TrailGrip.y, Town.TrailGrip.z) : new Vector3(e * 0.292f, 0.27f, -0.23f)) + frame.up * 0.02f;
+            Vector3 Grip(int e) => fork.TransformPoint(trail ? new Vector3(e * Town.TrailGrip.x, Town.TrailGrip.y, Town.TrailGrip.z) : new Vector3(e * 0.292f, 0.27f, -0.23f)) + frame.up * (trail ? 0 : 0.02f);
             if (trail) bones.Lean(frame, 38, Grip(-1), Grip(1)); else bones.Crouch(frame, 29, 24);
             // The ankle rides above and a little behind the pedal, the sole stays level on it.
             foreach (int e in new[] { -1, 1 }) bones.Leg(e, frame, (e < 0 ? left : right).position + frame.up * 0.08f - frame.forward * 0.09f);
-            Off = new Vector2(bones.Hand(-1, frame, Grip(-1), trail ? 0.6f : 0.35f), bones.Hand(1, frame, Grip(1), trail ? 0.6f : 0.35f));
+            Off = trail ? new Vector2(bones.Hold(-1, frame, fork, Grip(-1), 0.6f, 0.6f), bones.Hold(1, frame, fork, Grip(1), 0.6f, 0.6f))
+                : new Vector2(bones.Hand(-1, frame, Grip(-1)), bones.Hand(1, frame, Grip(1)));
         }
     }
 }

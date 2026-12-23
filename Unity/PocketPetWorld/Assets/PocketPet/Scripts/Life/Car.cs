@@ -15,6 +15,7 @@ namespace PocketPet
             public float TopSpeed = 22, Accel = 6.5f, Grip = 1f;
             public float Drag = 1f;               // what it's built for: how hard it pulls in a straight line at the strip...
             public float Drift = 1f;              // ...and how well it holds a slide (deeper angle, less speed scrubbed)
+            public float Chassis = 1f;            // how much quicker gearing, tires and weight make it (not horsepower)
             public float BrakePower = 1f, Loud = 1f;   // performance parts: big brakes, a free-flowing exhaust
             public string Paint;
             public float Width;                   // total width in meters (0 = the usual 2.1)
@@ -30,18 +31,18 @@ namespace PocketPet
         /// Made-up brands, plus a few real cars Trenton asked for (private TestFlight app).
         public static readonly Model[] Lineup =
         {
-            new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Drag = 0.94f, Drift = 0.85f, Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
-            new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Drag = 0.96f, Drift = 0.95f, Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A" },
-            new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "bl-suv", Drag = 0.94f, Drift = 0.75f, Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F" },
-            new Model { Brand = "Arden", Name = "Luxe", Kit = "bl-luxe", Drag = 1f, Drift = 0.95f, Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
-            new Model { Brand = "Torro", Name = "Hauler", Kit = "bl-hauler", Drag = 1f, Drift = 0.8f, Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
-            new Model { Brand = "Solis", Name = "Comet", Kit = "bl-comet", Drag = 1.03f, Drift = 1.05f, Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
+            new Model { Brand = "Brook", Name = "Wagon", Kit = "bl-wagon", Grip = 0.9f, Drag = 0.94f, Drift = 0.85f, Price = 2500, TopSpeed = 19, Accel = 5f, Paint = "#B8A88E" },
+            new Model { Brand = "Vela", Name = "Hatch GT", Kit = "bl-hatch", Grip = 1.04f, Drag = 0.96f, Drift = 0.95f, Price = 14000, TopSpeed = 27, Accel = 8.5f, Paint = "#D9443A" },
+            new Model { Brand = "Kestrel", Name = "Ridge SUV", Kit = "bl-suv", Grip = 0.88f, Drag = 0.94f, Drift = 0.75f, Price = 22000, TopSpeed = 24, Accel = 6.5f, Paint = "#2F4F6F" },
+            new Model { Brand = "Arden", Name = "Luxe", Kit = "bl-luxe", Grip = 1.02f, Drag = 1f, Drift = 0.95f, Price = 41000, TopSpeed = 28, Accel = 8f, Paint = "#1E1E24" },
+            new Model { Brand = "Torro", Name = "Hauler", Kit = "bl-hauler", Grip = 0.84f, Drag = 1f, Drift = 0.8f, Price = 18000, TopSpeed = 21, Accel = 5.5f, Paint = "#E8E4DC" },
+            new Model { Brand = "Solis", Name = "Comet", Kit = "bl-comet", Grip = 1.16f, Drag = 1.03f, Drift = 1.05f, Price = 68000, TopSpeed = 36, Accel = 12f, Paint = "#F2C14E" },
             // Added with the dunes: sports cars, muscle, a trail truck and a side-by-side.
-            new Model { Brand = "Vela", Name = "Sprint", Kit = "bl-sprint", Drag = 0.98f, Drift = 1.1f, Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
-            new Model { Brand = "Corsa", Name = "Spyder", Kit = "bl-spyder", Drag = 0.95f, Drift = 1.12f, Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
-            new Model { Brand = "Hammer", Name = "V8", Kit = "bl-v8", Drag = 1.06f, Drift = 1f, Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
-            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "bl-v8gt", Drag = 1.07f, Drift = 1f, Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
-            new Model { Brand = "Torro", Name = "Trail", Kit = "bl-trail", Drag = 0.92f, Drift = 0.75f, Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
+            new Model { Brand = "Vela", Name = "Sprint", Kit = "bl-sprint", Grip = 1.14f, Drag = 0.98f, Drift = 1.1f, Price = 52000, TopSpeed = 34, Accel = 11f, Paint = "#2D6CDF" },
+            new Model { Brand = "Corsa", Name = "Spyder", Kit = "bl-spyder", Grip = 1.17f, Drag = 0.95f, Drift = 1.12f, Price = 38000, TopSpeed = 31, Accel = 9.5f, Paint = "#D9443A" },
+            new Model { Brand = "Hammer", Name = "V8", Kit = "bl-v8", Grip = 0.95f, Drag = 1.06f, Drift = 1f, Price = 29000, TopSpeed = 31, Accel = 10f, Paint = "#1E1E24" },
+            new Model { Brand = "Hammer", Name = "V8 GT", Kit = "bl-v8gt", Grip = 0.98f, Drag = 1.07f, Drift = 1f, Price = 35000, TopSpeed = 32, Accel = 10.5f, Paint = "#F2C14E" },
+            new Model { Brand = "Torro", Name = "Trail", Kit = "bl-trail", Grip = 0.88f, Drag = 0.92f, Drift = 0.75f, Price = 24000, TopSpeed = 25, Accel = 7f, Paint = "#3E9E5C", OffRoad = true },
             new Model { Brand = "Sandline", Name = "Rattler", Kit = "built", Price = 16000, TopSpeed = 25, Accel = 9f, Paint = "#E8913A", OffRoad = true, Build = Rides.Rattler },
             // Modeled in Blender: a late-90s twin-turbo coupe, silver with blue stripes.
             new Model { Brand = "Kaze", Name = "R-Spec GT", Kit = "bl-tuner-r", Drag = 1f, Drift = 1.18f, Price = 58000, TopSpeed = 39, Accel = 13.5f, Grip = 1.15f, Paint = "#B9BEC6" },
@@ -381,6 +382,7 @@ namespace PocketPet
             Settle(frame);
             // Sideways at the drift park, the front wheels point where the car is going.
             if (sliding) { turnRate = Mathf.DeltaAngle(yawBefore, transform.eulerAngles.y) / frame; steerAngle = Mathf.Clamp(-Slip * 0.75f, -38, 38); }
+            if (Player && !Spec.Boat) Springs(frame);
             Animate(frame, turnRate, gas, Brake, steerAngle);
             Smoke(frame);
             if (sliding || rubberL != null) Rubber();
@@ -407,7 +409,10 @@ namespace PocketPet
             // Engine force, braking and rolling drag.
             if (!Reverse) Speed += gas * (Park ? SlickPull : Spec.Accel) * (Boosting ? 2.3f : 1f) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? Spec.Drag * StripPower : 1) * (1 - Mathf.Clamp01(Speed / top) * 0.85f) * dt;
             else Speed -= gas * Spec.Accel * 0.5f * dt;
-            if (Brake > 0) Speed = Mathf.MoveTowards(Speed, 0, Brake * 14f * Spec.BrakePower * dt);
+            bool weighty = Weighty;
+            float foot = weighty ? EaseBrake(dt) : Brake;
+            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * 14f * Spec.BrakePower * dt);
+            if (weighty) Hill(gas, dt);
             Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, top);
             if (Park && OffTrack && Mathf.Abs(Speed) > 9) Speed = Mathf.MoveTowards(Speed, 9 * Mathf.Sign(Speed), 11 * dt);   // grass
@@ -415,10 +420,12 @@ namespace PocketPet
 
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
             steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
-            steerAngle = steerSmooth * Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
+            FullLock = weighty ? 34 : Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
+            steerAngle = steerSmooth * FullLock;
             if (!Spec.OffRoad && !Spec.Boat && Mtn.Snowy(transform.position)) steerAngle *= 0.85f;
             // The ramps in a parking garage turn tightly: full lock goes further in there, so any car makes them in one go.
             if (Player && ParkingGarage.At(transform.position) != null) steerAngle = Mathf.Clamp(steerAngle * 1.4f, -47, 47);
+            if (weighty) steerAngle = TireSteer(steerAngle, Mathf.Max(Length * 0.62f, 1));
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
             // Two wheels can only lean so far, so the faster you go the wider you turn.
@@ -433,6 +440,7 @@ namespace PocketPet
             {
                 float hold = Player ? Spec.Drift : 1;            // a drift car swings wider and keeps its speed
                 turnRate *= (Handbrake ? 1.85f : 1.45f) * Mathf.Lerp(1, hold, 0.5f);
+                if (weighty) { turnRate *= 1.7f; yawLag = turnRate * 0.3f; }      // the tail comes round quicker than the path does
                 if (Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 2.2f / hold * dt);
                 Speed += gas * Spec.Accel * 0.18f * hold * dt;          // throttle keeps the slide alive
                 // Way sideways the tires scrub off speed smoothly (no sudden stop).
@@ -446,6 +454,7 @@ namespace PocketPet
                 float slipNow = Mathf.DeltaAngle(moveYaw, transform.eulerAngles.y);
                 if (Mathf.Sign(turnRate) == Mathf.Sign(slipNow)) turnRate *= Mathf.Clamp01((MaxSlip - Mathf.Abs(slipNow)) / 22f);
             }
+            else if (weighty) turnRate = Bite(turnRate, dt);
             if (Player) turnRate = AlongWall(turnRate);
             transform.Rotate(0, turnRate * dt, 0);
             // The car slides where it was heading and only slowly lines back up while drifting.
@@ -458,7 +467,14 @@ namespace PocketPet
             // Snow and ice up in the mountains: the back end wanders unless you've got off-road tires.
             if (!Spec.Boat && !Spec.Sled && Mtn.Snowy(transform.position)) grip *= Spec.OffRoad ? 0.7f : 0.38f;
             if (touching > 0 && Player) grip = Mathf.Min(grip, 3);          // the wall decides which way you slide
-            moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
+            if (weighty && touching <= 0)
+            {
+                moveYaw += PathTurn(Mathf.DeltaAngle(moveYaw, heading) * (1 - Mathf.Exp(-grip * dt)), dt);
+                // Coming out of a slide the nose swings back to where you're going, instead of the car snapping round.
+                float left = Mathf.DeltaAngle(moveYaw, heading);
+                if (!Drifting && Speed > 4 && Mathf.Abs(left) > 4) { heading -= left * (1 - Mathf.Exp(-3.5f * dt)); transform.rotation = Quaternion.Euler(0, heading, 0); }
+            }
+            else moveYaw = Mathf.LerpAngle(moveYaw, heading, 1 - Mathf.Exp(-grip * dt));
             Slip = Mathf.DeltaAngle(moveYaw, heading);
             var slide = Quaternion.Euler(0, moveYaw, 0) * Vector3.forward;
             var next = transform.position + (slide * Speed + recoil) * dt;
@@ -583,7 +599,11 @@ namespace PocketPet
             roll = Mathf.Lerp(roll, Mathf.Clamp(turnRate * Speed * 0.0016f, -2.6f, 2.6f), 1 - Mathf.Exp(-dt * 5));   // cars lean out of a turn
             float acc = (gas - brake) * 2.2f;
             pitch = Mathf.Lerp(pitch, -acc * 0.9f, 1 - Mathf.Exp(-dt * 4));
-            Body.localRotation = Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch + jolt.x, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll + jolt.y);
+            bool sprung = Player && !Ai && !Spec.Boat;
+            var slope = Quaternion.Euler(slopePitch, 0, slopeRoll);
+            Body.localRotation = sprung ? slope * Quaternion.Euler(sway.x + jolt.x, 0, sway.y + jolt.y) : Quaternion.Euler(Mathf.Clamp(pitch, -3, 3) + slopePitch + jolt.x, 0, Mathf.Clamp(roll, -4, 4) + slopeRoll + jolt.y);
+            if (sprung) Body.localPosition = Vector3.up * sway.z;
+            else if (seats.Count > 0) Body.localPosition = Vector3.zero;
             wheelSpin += Speed * dt / 0.36f * Mathf.Rad2Deg;
             if (Burning) burnSpin += 2300 * dt;
             if (Ai) steerAngle = Mathf.Clamp(AiSlip != 0 ? -AiSlip * 0.75f : turnRate * 0.25f, -38, 38);   // sideways, the front wheels point where it's going
@@ -600,6 +620,7 @@ namespace PocketPet
                     spin = Quaternion.AngleAxis(Body.InverseTransformPoint(w.position).x > 0 ? Camber : -Camber, ahead) * spin;
                 }
                 w.localRotation = front ? Quaternion.AngleAxis(steerAngle, up) * spin : spin;
+                if (sprung || seats.Count > 0) Plant(w, slope, Body.localRotation, Body.localPosition.y);
             }
             bool braking = brake > 0.05f || (Speed < -0.1f && Throttle > 0);
             foreach (var r in brakeLights) r.sharedMaterial = braking ? brakeOn : brakeOff;
@@ -664,6 +685,7 @@ namespace PocketPet
             var f = transform.forward; var r = transform.right;
             float hf = Town.GroundY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.GroundY(p.x - f.x * half, p.z - f.z * half, y);
             float hr = Town.GroundY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.GroundY(p.x - r.x * side, p.z - r.z * side, y);
+            slopeForce = Mathf.Clamp(-(hf - hb) / (half * 2), -0.6f, 0.6f) * 9.81f * 0.65f;
             float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
             float k = 1 - Mathf.Exp(-dt * 12);
             slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(tp, -32, 32), k);
@@ -676,7 +698,7 @@ namespace PocketPet
         /// Screenshots: start the car already rolling at this speed.
         public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
 
-        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; if (rubberL != null) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
+        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
 
         public float Kmh => Mathf.Abs(Speed) * 3.6f;
     }
