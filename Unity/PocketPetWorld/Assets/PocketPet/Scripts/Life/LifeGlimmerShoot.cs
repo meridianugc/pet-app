@@ -383,6 +383,7 @@ namespace PocketPet
             try
             {
                 Directory.CreateDirectory(GlimDir);
+                if (shotTex == null) throw new Exception("no picture taken");
                 File.WriteAllBytes(Path.Combine(GlimDir, id + ".jpg"), shotTex.EncodeToJPG(84));
                 var keep = new Texture2D(2, 2); keep.LoadImage(shotTex.EncodeToJPG(84)); glimPics[id] = keep;
                 if (id >= 40) { var old = Path.Combine(GlimDir, (id - 40) + ".jpg"); if (File.Exists(old)) File.Delete(old); glimPics.Remove(id - 40); }

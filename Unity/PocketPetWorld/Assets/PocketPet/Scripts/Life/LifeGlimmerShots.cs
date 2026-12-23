@@ -52,7 +52,10 @@ namespace PocketPet
             yield return snap("1135-pose-dial", 1.6f);
             Hud.CloseMenu(); Hud.CloseModal();
             ApplyPose(2);
+            Hud.Dial?.Close();
+            float bw = 0; while (Hud.Busy && bw < 3) { bw += Time.unscaledDeltaTime; yield return null; }
             yield return new WaitForSecondsRealtime(0.6f);
+            log.AppendLine("busy before shutter " + Hud.Busy);
             Shutter();
             yield return new WaitForSecondsRealtime(2.0f);
             yield return snap("1136-review", 1.0f);
