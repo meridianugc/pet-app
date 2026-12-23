@@ -281,7 +281,7 @@ namespace PocketPet
             bool Inside(Vector3 p)
             {
                 foreach (var (foot, top) in Town.I.Roofs)
-                    if (top > 12 && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
+                    if (top > 9 && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
                 return false;
             }
             if (!Inside(cam)) return cam;
@@ -408,6 +408,9 @@ namespace PocketPet
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
         /// Behind the car, swinging round as it turns. Dragging looks around; let go and it settles back.
+        /// On a dirt bike: a smaller thing to follow, so the camera sits closer.
+        public bool CloseChase;
+
         void ApplyChase(bool snap)
         {
             float dt = Time.deltaTime > 0 ? Time.deltaTime : Time.unscaledDeltaTime;     // the car's own clock
@@ -425,13 +428,14 @@ namespace PocketPet
             liftLag = Mathf.Clamp(Trail(liftLag, car.y - carLast.y, 9f, dt), -1.2f, 1.2f);
             headingLast = heading; carLast = car;
             chaseYaw = heading - yawLag;
-            chaseDist = snap ? 6f + sp * 0.11f : Mathf.Lerp(chaseDist, 6f + sp * 0.11f, 1 - Mathf.Exp(-dt * 2.2f));
+            float back = CloseChase ? 4.1f + sp * 0.07f : 6f + sp * 0.11f;
+            chaseDist = snap ? back : Mathf.Lerp(chaseDist, back, 1 - Mathf.Exp(-dt * 2.2f));
             var at = car - Vector3.up * liftLag;
             // High and back, looking down the road ahead of the car (further ahead the faster you go),
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
             var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
-            var position = KeepOutOfBuildings(car, ideal);
+            var position = KeepOutOfBuildings(car, ideal, CloseChase ? 1.2f : 3);
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
@@ -447,6 +451,12 @@ namespace PocketPet
             // Lean the view into the turn you're making, so you see where the road goes.
             leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
             var ahead = at + Quaternion.Euler(0, chaseYaw + leanIn + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
+            // On a bike with a wall right behind: the camera is almost on top of you, so it looks at the bike.
+            if (CloseChase)
+            {
+                var now = ideal + push - car; now.y = 0;
+                ahead = Vector3.Lerp(car + Vector3.up * 0.9f, ahead, Mathf.InverseLerp(0.3f, 0.85f, now.magnitude / Mathf.Max(chaseDist, 1)));
+            }
             // Drag down to look up (at the overpasses and towers) while you drive.
             float up = Mathf.Max(0, 4 - LookPitch);
             if (up > 0) ahead += Vector3.up * Mathf.Tan(Mathf.Min(up, 40) * Mathf.Deg2Rad) * (reach + chaseDist) * 1.1f;
@@ -509,7 +519,7 @@ namespace PocketPet
 
         /// If a building stands between the car and the chase camera, slide the camera in to just
         /// in front of the wall (and up a little) so it never ends up buried inside a building.
-        static Vector3 KeepOutOfBuildings(Vector3 car, Vector3 cam)
+        static Vector3 KeepOutOfBuildings(Vector3 car, Vector3 cam, float nearest)
         {
             var a = new Vector2(car.x, car.z);
             var b = new Vector2(cam.x, cam.z);
@@ -530,6 +540,9 @@ namespace PocketPet
                 if (r.Contains(a)) continue;                                      // the car is parked inside it
                 nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));
             }
+            // Shops you can walk into have no footprint to bump into, but the camera stays out in the street too.
+            foreach (var (r, _) in Town.Rooms)
+                if (r.xMax >= x0 && r.xMin <= x1 && r.yMax >= z0 && r.yMin <= z1 && !r.Contains(a)) nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));
             if (nearSolids.Count == 0) return cam;
             const int steps = 24;
             for (int i = 1; i <= steps; i++)
@@ -538,7 +551,7 @@ namespace PocketPet
                 foreach (var r in nearSolids)
                 {
                     if (!r.Contains(p)) continue;
-                    float k = Mathf.Max((i - 1) / (float)steps, Mathf.Min(1, 3f / len));
+                    float k = Mathf.Max((i - 1) / (float)steps, Mathf.Min(1, nearest / len));
                     var flat = Vector2.Lerp(a, b, k);
                     return new Vector3(flat.x, cam.y + (1 - k) * 2.5f, flat.y);
                 }

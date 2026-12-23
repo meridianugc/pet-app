@@ -426,10 +426,11 @@ namespace PocketPet
             if (ex == 4) foreach (var sx in new[] { -1f, 1f }) { var pz = Shapes.Cylinder(root, new Vector3(sx * (sh.Side(skirtZ) + 0.1f), y0 + 0.1f, skirtZ), new Vector3(0.09f, skirtLen * 0.45f, 0.09f), chrome, "Side pipe"); pz.transform.localRotation = Quaternion.Euler(90, 0, 0); }
             // Rear diffuser with fins.
             int re = Save.kit[6];
-            if (re == 2 || (re == 1 && !Modeled("Kit_RearDiffuser")))
+            if (re >= 1)
             {
                 Bent(root, tail, tailW * 0.9f, ry0 - 0.012f, ry0 + 0.023f, 0.05f, 0.21f, carbon, "Diffuser");
-                for (int f = -2; f <= 2; f++) { float fx = f * tailW * 0.32f; Box(new Vector3(fx, ry0 + 0.04f, tail.At(fx) + 0.04f), new Vector3(0.018f, 0.08f, 0.22f), carbon, "Fin", 0.004f); }
+                int fins = re == 2 ? 3 : 2; float fh = re == 2 ? 0.11f : 0.08f;
+                for (int f = -fins; f <= fins; f++) { float fx = f * tailW * 0.68f / fins; Box(new Vector3(fx, ry0 + 0.04f, tail.At(fx) + 0.04f), new Vector3(0.018f, fh, 0.22f), carbon, "Fin", 0.004f); }
                 if (re == 2) { float hx = tailW * 0.6f; Box(new Vector3(hx, ry0 + 0.1f, tail.At(hx) - 0.04f), new Vector3(0.05f, 0.08f, 0.07f), Shapes.Mat(Shapes.Hex("#D9302C"), 0.6f), "Tow hook", 0.01f); }
             }
             // Lights: halo rings on the nose, a light bar on the roof.
