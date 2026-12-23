@@ -263,6 +263,8 @@ namespace PocketPet
         const float EuroUp = 440, EuroGone = 540, FaceUp = 105, FaceShow = 78, FaceGone = 165;
         /// For the test tours: blocks up, sides up, hidden behind others, the longest a frame spent building.
         public static int EuroBlocksUp, EuroFacesUp; public static int EuroHidden => euroSight.Hidden; public static float EuroWorst;
+        /// Test tours only: Rush puts everything in reach up without minding the frame rate; Busy is true while there's more to do.
+        public static bool EuroRush, EuroBusy;
 
         static float Off(Bounds b, Vector3 p) => Mathf.Sqrt(b.SqrDistance(p));
 
@@ -276,7 +278,7 @@ namespace PocketPet
             var at = now ? me : eye.y > 120 ? eye : Vector3.Lerp(me, eye, 0.5f);
             euroClock.Restart();
             // Which is next? The closest thing that isn't up yet; the sides of a block come after its body.
-            float budget = now ? 900 : 4;
+            float budget = now || EuroRush ? 900 : 4; EuroBusy = false;
             for (int guard = 0; guard < 4000; guard++)
             {
                 EuroBlock next = null; EuroFace nf = null; float best = 1e9f;
@@ -293,8 +295,9 @@ namespace PocketPet
                     }
                 }
                 if (next == null) break;
+                EuroBusy = true;
                 if (nf != null) FaceStep(next, nf, l); else BlockStep(next);
-                if (euroClock.Elapsed.TotalMilliseconds > (best < 30 && !now ? 7 : budget)) break;
+                if (euroClock.Elapsed.TotalMilliseconds > (best < 30 && budget < 7 ? 7 : budget)) break;
             }
             EuroWorst = Mathf.Max(EuroWorst, now ? 0 : (float)euroClock.Elapsed.TotalMilliseconds);
             float night = Shader.GetGlobalFloat("_CityNight"); bool dark = night > 0.3f;
