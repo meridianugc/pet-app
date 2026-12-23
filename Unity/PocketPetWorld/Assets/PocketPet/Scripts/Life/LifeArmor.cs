@@ -21,8 +21,9 @@ namespace PocketPet
             public List<Vector3> Path; public int PathAt; public bool Loop, Stop;
             public bool Dead => Hp <= 0;
             public Vector3 Pos => Root.position;
-            public float Half => Kind == "tank" || Kind == "talontank" ? 1.8f : Kind == "ram" ? 1.35f : 1.0f;
-            public float Len => Kind == "tank" ? 3.9f : Kind == "talontank" ? 3.4f : Kind == "ram" ? 3.1f : 2.7f;
+            public TrailRenderer Wake; public float Spot; public Vector3 Goal;   // ships: wake, how alert, last known enemy spot
+            public float Half => ShipHalf(Kind) > 0 ? ShipHalf(Kind) : Kind == "tank" || Kind == "talontank" ? 1.8f : Kind == "ram" ? 1.35f : 1.0f;
+            public float Len => ShipLen(Kind) > 0 ? ShipLen(Kind) : Kind == "tank" ? 3.9f : Kind == "talontank" ? 3.4f : Kind == "ram" ? 3.1f : 2.7f;
         }
 
         readonly List<Rig3> armor = new List<Rig3>();
@@ -153,6 +154,7 @@ namespace PocketPet
             if (r.Dead) return;
             r.Hp -= dmg;
             Spark(at, true);
+            if (r == myShip && dmg > 15 && Time.time - shipHurtAt > 5) { shipHurtAt = Time.time; var hc = hurt.color; hc.a = Mathf.Min(0.3f, hc.a + dmg / 900f); hurt.color = hc; Radio(OnSub ? "XO Park" : shipHelm ? "Chief Torres" : "Cmdr. Reyes", r.Hp < r.MaxHp * 0.35f ? (OnSub ? "Flooding in the engine room! We can't take another!" : "Fires on two decks! She can't take much more!") : (OnSub ? "Close one! Damage control!" : "We're hit! Damage control, report!")); }
             if (r == myHeli && dmg > 20 && Time.time - tankHurtAt > 5) { tankHurtAt = Time.time; Radio(heliPilot ? "Spc. Okafor" : "Capt. Hale", r.Hp < r.MaxHp * 0.35f ? "We're losing hydraulics! Get us home!" : "Taking fire! Taking fire!"); }
             if (r == myTank)
             {
@@ -161,6 +163,7 @@ namespace PocketPet
                 if (dmg > 100 && r == myTank) Radio("Sgt. Vance", r.Hp < r.MaxHp * 0.35f ? "Armor's cracking! We can't take many more!" : "We're hit! Still in the fight!");
             }
             if (r.Hp > 0) return;
+            if (IsShip(r.Kind)) { ShipDown(r); return; }
             // Brewed up: fireball, black hull, burning wreck that stays.
             Blast(r.Pos + Vector3.up * 1.5f);
             if (r.Model != null) ArmyKit.Tint(r.Model.gameObject, "#1A1714", 0.75f);
@@ -169,7 +172,7 @@ namespace PocketPet
             Fire(r.Root, 1.6f);
             r.Speed = 0;
             if (r.Side == 1) { missionKills++; Radio(r == myTank ? "Sgt. Vance" : tankDriver ? "Sgt. Vance" : "Cpl. Diaz", r.Kind == "talontank" ? "Target destroyed! Their tank is burning!" : "Gun truck's down!"); }
-            if (r == myTank || r == myHeli) { Save.hp = 0; Medevac(); }
+            if (r == myTank || r == myHeli || r == myShip) { Save.hp = 0; Medevac(); }
         }
 
         int missionKills;
