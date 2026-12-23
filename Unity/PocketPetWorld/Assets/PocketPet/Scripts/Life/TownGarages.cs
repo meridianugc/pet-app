@@ -312,7 +312,7 @@ namespace PocketPet
                 Sign(g.World(24.85f, l * H + 1.9f, 0.4f), 0, name, LevelTint(l), 2.3f, 0.7f, parent);
                 // At the ends of the lanes, so you see which level you've reached as you come off a ramp.
                 if (l < g.Levels - 1) Sign(g.World(4.5f, l * H + 2.9f, ParkingGarage.D - 0.35f), 180, "UP TO " + g.LevelName(l + 1).ToUpperInvariant(), LevelTint(l + 1), 4.4f, 0.7f, parent);
-                if (l > 0) Sign(g.World(ParkingGarage.W - 4.5f, l * H + (l == g.Levels - 1 ? 1.75f : 2.9f), ParkingGarage.D - 0.35f), 180, "DOWN  ·  " + name, LevelTint(l), 4.4f, 0.7f, parent);
+                if (l > 0) Sign(g.World(ParkingGarage.W - 4.5f, l * H + (l == g.Levels - 1 ? 1.75f : 2.9f), ParkingGarage.D - 0.35f), 180, "DOWN TO " + (l == 1 ? "STREET" : g.LevelName(l - 1).ToUpperInvariant()), LevelTint(l - 1), 4.4f, 0.7f, parent);
             }
         }
     }

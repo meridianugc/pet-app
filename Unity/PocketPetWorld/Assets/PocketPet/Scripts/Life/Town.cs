@@ -783,7 +783,7 @@ namespace PocketPet
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
             var garage = ParkingGarage.At(p);
-            if (garage != null) return garage.Name + "  ·  " + garage.LevelName(garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y));
+            if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
