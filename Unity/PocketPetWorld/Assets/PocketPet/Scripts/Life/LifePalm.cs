@@ -51,10 +51,11 @@ namespace PocketPet
             // Sunset Pier rides and games.
             var wheelBooth = PalmSpot("ferris", "Ferris wheel · Sunset Pier", Town.WheelStand + new Vector3(0, 0, -1.2f), new Vector3(3, 1.4f, 0.8f), Town.WheelStand, 180);
             wheelBooth.Add(new Act { Name = "Ride the Ferris wheel · $" + WheelPrice, Minutes = 1, Anim = "idle", Blocked = s => PalmBlocked() ?? (!CanBuy(s, WheelPrice) ? "Needs $" + WheelPrice : null), OnDone = l => l.StartCoroutine(l.WheelRide()) });
-            var st = Town.CoasterPath[Town.CoasterStation];
+            var st = Town.CoasterStop;
             var coasterGate = PalmSpot("coaster", "Pacific Plunge", new Vector3(st.x + 2.6f, 0, st.z), new Vector3(0.6f, 1.4f, 3), new Vector3(st.x + 3.6f, 0, st.z), 270);
             coasterGate.Add(new Act { Name = "Ride the Pacific Plunge · $" + CoasterPrice, Minutes = 1, Anim = "idle", Blocked = s => PalmBlocked() ?? (!CanBuy(s, CoasterPrice) ? "Needs $" + CoasterPrice : null), OnDone = l => l.StartCoroutine(l.CoasterRide()) });
             BuildTrain();
+            PierBikes();
             var toss = PalmSpot("ringtoss", "Ring Toss · Sunset Pier", new Vector3(Town.PierX - 3.6f, 0, -672), new Vector3(0.6f, 1.4f, 3.2f), new Vector3(Town.PierX - 2.4f, 0, -672), 270);
             toss.Add(new Act { Name = "Ring toss · $" + TossPrice, Minutes = 1, Anim = "idle", Blocked = s => PalmBlocked() ?? (!CanBuy(s, TossPrice) ? "Needs $" + TossPrice : null), OnDone = l => l.StartCoroutine(l.RingToss()) });
             var tackle = PalmSpot("tackle", "Pier Bait & Tackle", new Vector3(Town.PierX + 3.6f, 0, -690), new Vector3(0.6f, 1.4f, 3.2f), new Vector3(Town.PierX + 2.4f, 0, -690), 90);
@@ -258,6 +259,7 @@ namespace PocketPet
         {
             if (crafts.Count == 0) return;
             float dt = Time.deltaTime;
+            BikesTick(dt);
             // The wetsuit rider on whatever you're driving from the marina.
             foreach (var c in crafts)
             {
@@ -395,57 +397,127 @@ namespace PocketPet
                 if (k == 0) Shapes.RoundedBox(c, new Vector3(0, 0.45f, 1.05f), new Vector3(1.3f, 0.5f, 0.4f), chrome, "Nose", false, 0.18f);
                 train[k] = c;
             }
-            PlaceTrain(Town.CoasterStationS);
+            PlaceTrain(0);
         }
 
         void PlaceTrain(float s)
         {
             for (int k = 0; k < train.Length; k++)
             {
-                var (at, fwd) = Town.CoasterPose(s - k * 2.5f);
-                train[k].SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.LookRotation(fwd));
+                CoasterTrack.Pose(s - k * 2.5f, out var at, out var fwd, out var up);
+                train[k].SetPositionAndRotation(at + up * 0.06f, Quaternion.LookRotation(fwd, up));
             }
+        }
+
+        bool onCoaster;
+
+        /// Everything on the coaster at one spot: the train, you in the front car and the camera
+        /// on the rails behind you. Nothing here trails or eases, so it can't shake.
+        void CoasterFrame(float run)
+        {
+            PlaceTrain(run);
+            var head = train[0];
+            SitHere(head.position + head.up * 0.72f - head.forward * 0.2f, head.rotation);
+            // Hands on the lap bar up the hill, up in the air when it gets fast.
+            if (You.Hands != null)
+            {
+                float air = run > CoasterTrack.Lift ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(10, 15, CoasterTrack.Speed(run))) : 0;
+                You.Hands.At = head.position + head.up * Mathf.Lerp(1.0f, 2.1f, air) + head.forward * Mathf.Lerp(0.22f, 0.12f, air);
+            }
+            CoasterTrack.Eye(run, out var eye, out var look, out var upright);
+            var cam = Rig.Cam;
+            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye, upright));
+            cam.fieldOfView = 58 + Mathf.InverseLerp(5, 22, CoasterTrack.Speed(run)) * 14;
+            Rig.Focus = head.position;
         }
 
         IEnumerator CoasterRide()
         {
             BeginPalmGame();
             Spend(CoasterPrice, "Pacific Plunge");
-            float total = Town.CoasterLength, s0 = Town.CoasterStationS, s = s0, run = 0, v = 0;
-            // Find the top of the lift hill.
-            float crestS = 0, crestY = 0, acc = 0;
-            var path = Town.CoasterPath;
-            for (int i = 0; i < path.Count; i++)
-            {
-                if (path[i].y > crestY) { crestY = path[i].y; crestS = acc; }
-                acc += (path[(i + 1) % path.Count] - path[i]).magnitude;
-            }
-            float lift = Mathf.Repeat(crestS - s0, total);
-            const float chain = 3.4f;
+            onCoaster = true;
+            You.Drive(Vector3.zero);
+            Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null;
+            Rig.Cam.nearClipPlane = 0.1f;
+            if (You.Hands != null) You.Hands.Set(PocketPet.Gesture.Kind.Rail, train[0].position + Vector3.up, false);
+            float run = 0;
             bool screamed = false;
             Hud.Say("Click, click, click...", Hud.Gold, 2.5f);
-            while (run < total)
+            while (run < CoasterTrack.Length - 0.1f)
             {
-                float dt = Time.deltaTime;
-                var (at, fwd) = Town.CoasterPose(s);
-                if (run < lift) v = chain;
-                else v = Mathf.Sqrt(Mathf.Max(9f, chain * chain + 2 * 9.81f * (crestY - at.y))) * 0.97f;
-                if (run > total - 16) v = Mathf.Min(v, Mathf.Lerp(1.2f, 9f, (total - run) / 16f));
-                s += v * dt; run += v * dt;
-                PlaceTrain(s);
-                var head = train[0];
-                SitHere(head.position + head.up * 0.72f - head.forward * 0.2f, head.rotation);
-                float yaw = Quaternion.LookRotation(new Vector3(fwd.x, 0, fwd.z)).eulerAngles.y;
-                PalmCam(head.position + Vector3.up * 1.2f, yaw, 10 + Mathf.Clamp(-fwd.y * 30, -8, 20), 6.5f);
-                if (!screamed && run > lift + 2) { screamed = true; Hud.Say("AAAAHHH!", Hud.Coral, 2); Buzz(); }
+                // A hitch pauses the ride for a moment instead of throwing you down the track.
+                run = CoasterTrack.Advance(run, Mathf.Min(Time.deltaTime, Shooting ? 0.3f : 0.07f));
+                CoasterFrame(run);
+                if (!screamed && run > CoasterTrack.Lift + 14) { screamed = true; Hud.Say("AAAAHHH!", Hud.Coral, 2); Buzz(); }
                 yield return null;
             }
-            PlaceTrain(s0);
+            PlaceTrain(0);
+            onCoaster = false;
+            if (You.Hands != null) You.Hands.Clear();
             Save.coasterRides++;
             Save[Need.Fun] += 45;
-            var st = Town.CoasterPath[Town.CoasterStation];
+            var st = Town.CoasterStop;
             EndPalmGame(new Vector3(st.x + 3.6f, 0, st.z), 90);
+            Rig.Yaw = 90; Rig.Snap();
             Hud.Say(Save.coasterRides == 1 ? "My legs are shaking. Again!" : "Best ride on the coast.", Hud.Gold, 2.5f);
+        }
+
+        // ---------- Pier bikes ----------
+
+        readonly List<BeachBike> bikes = new List<BeachBike>();
+        float shoulderWas = -1;
+
+        /// Three free cruisers at the start of the pier. Tap one and you're riding.
+        void PierBikes()
+        {
+            foreach (var (at, paint) in Town.BikeSpots)
+            {
+                var b = BeachBike.Spawn(transform, at, 180, paint);
+                var t = b.gameObject.AddComponent<Thing>();
+                t.Id = "pierbike" + bikes.Count; t.Title = "Beach cruiser";
+                t.Add(new Act { Name = "Ride the bike", Minutes = 0.5f, Anim = "idle", Blocked = s => PalmBlocked(), OnDone = l => l.HopOn(b) });
+                b.Spot = t;
+                bikes.Add(b);
+                BikeStandSpot(b);
+            }
+            Hud.BikePressed += () => { if (You.Bike != null) { You.Bike.Dismount(); Sfx("ui_close_002", 0.4f); } };
+        }
+
+        static void BikeStandSpot(BeachBike b)
+        {
+            var t = b.transform;
+            b.Spot.Stand = new Vector3(t.position.x, 0, t.position.z) - t.forward * 1.25f;
+            b.Spot.Face = t.eulerAngles.y;
+        }
+
+        void HopOn(BeachBike b)
+        {
+            if (InCar || palmBusy || You.Bike != null) return;
+            b.Mount(You);
+            Rig.FollowTarget = You.transform;
+            if (CameraRig.ThirdPerson) { shoulderWas = Rig.ShoulderDistance; Rig.ShoulderDistance = 4.6f; }
+            Rig.Yaw = b.transform.eulerAngles.y;
+            if (Save.First("pierbike")) Toast("Push the stick to pedal, Run to go faster. Tap the bike picture to hop off.");
+        }
+
+        void BikesTick(float dt)
+        {
+            bool riding = You.Bike != null;
+            Hud.ShowBike(riding);
+            if (riding)
+            {
+                float v = You.Bike.Speed;
+                Save[Need.Fun] += dt * 0.12f * v;
+                Save.skills[(int)Skill.Fitness] += dt * 0.08f * v;
+                return;
+            }
+            if (shoulderWas > 0) { Rig.ShoulderDistance = shoulderWas; shoulderWas = -1; }
+            foreach (var b in bikes)
+            {
+                // Left somewhere far off: it's back on the stand by the time you return.
+                if ((b.transform.position - b.Home).sqrMagnitude > 1 && (You.transform.position - b.transform.position).sqrMagnitude > 140 * 140) b.GoHome();
+                BikeStandSpot(b);
+            }
         }
 
         // ---------- Ring toss ----------

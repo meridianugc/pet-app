@@ -32,12 +32,15 @@ namespace PocketPet
         public Thing CheckIn, Kiosk, Security, BackToCheckIn, Passport, BagClaim, DutyFree, GateFood, CoffeeBar, AirBar, AirLounge, AirExit, ArriveDoor;
         public readonly List<Thing> GatePods = new List<Thing>();
         public readonly List<Text> Boards = new List<Text>();
-        public Vector3 AirsideIn => P(36, 0, AirSecZ + 2.5f);          // just past security
-        public Vector3 LandsideIn => P(36, 0, AirSecZ - 2.5f);         // just before security
-        public Vector3 GateDoor(int i) => P(GateX(i) + 2.4f, 0, AirHallD - 1.4f);
-        public Vector3 BagIn => P(62, 0, 16.5f);                        // through passport control
+        /// Where the security-to-gates part starts from (it sits further back in the great hall).
+        public Vector3 S { get; private set; }
+        public float SecurityZ => S.z + AirSecZ;                        // world
+        public Vector3 AirsideIn => S + V(36, 0, AirSecZ + 2.5f);      // just past security
+        public Vector3 LandsideIn => S + V(36, 0, AirSecZ - 2.5f);     // just before security
+        public Vector3 GateDoor(int i) => S + V(GateX(i) + 2.4f, 0, AirHallD - 1.4f);
+        public Vector3 BagIn => S + V(62, 0, 16.5f);                    // through passport control
         public static float GateX(int i) => 7 + i * 12;
-        public Rect AirBounds => new Rect(O.x - 2, O.z - 2, AirHallW + 4, AirHallD + 4);
+        public Rect AirBounds => new Rect(O.x - 2, O.z - 2, W + 4, D + 4);
 
         void Terminal()
         {
@@ -49,14 +52,12 @@ namespace PocketPet
             var glassM = Shapes.Mat(Shapes.Hex("#9CC3DA"), 0.95f);
             var accent = Shapes.Mat(Shapes.Hex(Air.Accent), 0.4f);
             var accent2 = Shapes.Mat(Shapes.Hex(Air.Accent2), 0.4f);
-            var carpet = Look.Carpet("#3B4A63");
             var belt = Shapes.Mat(Shapes.Hex("#24272D"), 0.3f);
             var k = new Kit();
 
             Shapes.Box(root, P(AirHallW / 2, -0.26f, AirHallD / 2), V(AirHallW + 1.2f, 0.5f, AirHallD + 1.2f), Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.3f), "Slab");
             Look.Ground(root, new Rect(O.x, O.z, AirHallW, AirHallD), 0f, floor, "Floor");
-            // Carpet at the gates; a contrasting stripe that leads you from the doors to security.
-            Look.Ground(root, new Rect(O.x + 1, O.z + 33, AirHallW - 2, 14), 0.004f, carpet, "Gate carpet");
+            // A contrasting stripe that leads you from the doors to security.
             k.Box(accent2, P(36, 0.006f, 10), V(2.2f, 0.01f, 20), 0, 0.5f);
             // Walls: glass front with a stone base, solid sides, a wall of windows at the back.
             k.Box(wall, P(-0.2f, 2.6f, AirHallD / 2), V(0.4f, 5.2f, AirHallD + 0.4f), 0, 0.5f);
@@ -64,16 +65,6 @@ namespace PocketPet
             k.Box(Shapes.Mat(Shapes.Hex("#9A958C"), 0.3f), P(AirHallW / 2, 0.3f, -0.15f), V(AirHallW, 0.6f, 0.3f), 0, 0.5f);
             k.Box(glassM, P(AirHallW / 2, 1.9f, -0.1f), V(AirHallW, 2.6f, 0.06f), 0, 0.05f);
             for (float x = 0; x <= AirHallW; x += 4) k.Box(steel, P(x, 1.9f, -0.12f), V(0.12f, 2.6f, 0.14f), 0, 0.5f);
-            k.Box(wall, P(AirHallW / 2, 0.5f, AirHallD + 0.15f), V(AirHallW + 0.4f, 1.0f, 0.3f), 0, 0.5f);
-            windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
-            k.Box(Shapes.Mat(Shapes.Hex("#B7D5E6"), 0.95f), P(AirHallW / 2, 3.0f, AirHallD + 0.18f), V(AirHallW, 4.0f, 0.05f), 0, 0.05f);
-            for (float x = 0; x <= AirHallW; x += 3) k.Box(steel, P(x, 3.0f, AirHallD + 0.1f), V(0.14f, 4.0f, 0.18f), 0, 0.5f);
-            k.Box(steel, P(AirHallW / 2, 5.05f, AirHallD + 0.1f), V(AirHallW + 0.4f, 0.12f, 0.24f), 0, 0.5f);
-            // Outside the back windows: the apron with two jets nosed in and a baggage tug.
-            Look.Ground(root, new Rect(O.x - 20, O.z + AirHallD + 0.4f, AirHallW + 40, 70), -0.02f, Shapes.Mat(Shapes.Hex("#B9B6AE"), 0.15f), "Apron");
-            Jet.Build(root, Air.OutsideA, P(GateX(1) + 2.4f, 0, AirHallD + 21f), 180);
-            Jet.Build(root, Air.OutsideB, P(GateX(4) + 2.4f, 0, AirHallD + 21f), 180);
-
             // ----- The front: doors in, the way out.
             var door = Group("Front doors", V(36, 0, 0.2f));
             Shapes.Box(door.transform, V(0, 1.3f, 0), V(4.0f, 2.6f, 0.1f), Shapes.Mat(Shapes.Hex("#2A3542"), 0.95f), "Sliding doors");
@@ -130,6 +121,60 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) Bench(k, P(4 + i * 3.2f, 0, 14.5f), 0, dark);
             Plant(k, P(2, 0, 2)); Plant(k, P(70, 0, 2)); Plant(k, P(2, 0, 19)); Plant(k, P(70, 0, 19));
 
+            // Baggage claim carousel on the landside east, past passport control.
+            k.Block(Shapes.Mat(Shapes.Hex("#C9CED6"), 0.5f), P(64, 0, 9), V(9, 0.6f, 4.2f), 0, 0.5f);
+            k.Box(belt, P(64, 0.66f, 9), V(9.6f, 0.06f, 4.8f), 0, 0.5f);
+            var rngBag = new System.Random(5);
+            string[] bagCols = { "#2B2B33", "#7A1F24", "#1F3E6B", "#5E4B8B", "#3B5D3A", "#C98F5E", "#E0A32E" };
+            for (int i = 0; i < 14; i++)
+            {
+                float t = i / 14f * Mathf.PI * 2;
+                k.Block(Shapes.Mat(Shapes.Hex(bagCols[i % bagCols.Length]), 0.4f), P(64 + Mathf.Cos(t) * 4.5f, 0.7f, 9 + Mathf.Sin(t) * 2.2f), V(0.7f, 0.4f, 0.5f), rngBag.Next(0, 90), 0.5f);
+            }
+            for (int x = 59; x < 69; x++) for (int z = 6; z < 12; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
+            var bcG = Group("Baggage claim", V(64, 0, 9));
+            var bcb = bcG.AddComponent<BoxCollider>(); bcb.center = V(0, 0.4f, 0); bcb.size = V(9.6f, 0.8f, 4.8f);
+            BagClaim = MakeThing(bcG, "bagclaim", Air.Baggage, V(64, 0, 5.6f), 0);
+            Sign(P(64, 3.0f, 12.4f), 180, Air.Baggage + "  ·  1", Air.Accent2, 6, 0.7f);
+
+            // A few people in the check-in lines.
+            for (int i = 0; i < 4; i++)
+                Person("liner" + i, "Traveler", new[] { "Casual_Male", "Casual3_Female", "Casual2_Male", "Casual2_Female" }[i], 1 + i % 4, i * 2 % 6, i * 3 % 8, i % 5, V(22 + i * 11.5f, 0, 7.8f), 0, false);
+
+            AirBack(k);
+            k.Build(root, "Terminal parts");
+            // Bright, even light for a big hall.
+            foreach (var p in new[] { V(12, 4.8f, 8), V(36, 4.8f, 8), V(60, 4.8f, 8), V(20, 4.8f, 28), V(52, 4.8f, 28), V(14, 4.8f, 40), V(36, 4.8f, 40), V(58, 4.8f, 40) })
+            {
+                var l = new GameObject("Light").AddComponent<Light>();
+                l.transform.SetParent(root, false); l.transform.position = O + p;
+                l.type = LightType.Point; l.range = 20; l.intensity = 1.0f; l.color = Shapes.Hex("#F4F8FF"); l.shadows = LightShadows.None;
+            }
+        }
+
+        /// Security across the hall, passport control, and everything past them: shops, the lounge, the
+        /// gates and the windows onto the apron. Every terminal has the same one (Maple's is further back).
+        void AirBack(Kit k)
+        {
+            S = O;
+            var wall = Look.Paint(Air.Wall);
+            var steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.75f);
+            var dark = Shapes.Mat(Shapes.Hex("#2B313A"), 0.5f);
+            var glassM = Shapes.Mat(Shapes.Hex("#9CC3DA"), 0.95f);
+            var accent = Shapes.Mat(Shapes.Hex(Air.Accent), 0.4f);
+            var accent2 = Shapes.Mat(Shapes.Hex(Air.Accent2), 0.4f);
+            var carpet = Look.Carpet("#3B4A63");
+            var belt = Shapes.Mat(Shapes.Hex("#24272D"), 0.3f);
+            Look.Ground(root, new Rect(O.x + 1, O.z + 33, AirHallW - 2, 14), 0.004f, carpet, "Gate carpet");
+            k.Box(wall, P(AirHallW / 2, 0.5f, AirHallD + 0.15f), V(AirHallW + 0.4f, 1.0f, 0.3f), 0, 0.5f);
+            windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
+            for (float x = 0; x <= AirHallW; x += 3) k.Box(steel, P(x, 3.0f, AirHallD + 0.1f), V(0.14f, 4.0f, 0.18f), 0, 0.5f);
+            k.Box(steel, P(AirHallW / 2, 5.05f, AirHallD + 0.1f), V(AirHallW + 0.4f, 0.12f, 0.24f), 0, 0.5f);
+            // Outside the back windows: the apron with two jets nosed in and a baggage tug.
+            Look.Ground(root, new Rect(O.x - 20, O.z + AirHallD + 0.4f, AirHallW + 40, 70), -0.02f, Shapes.Mat(Shapes.Hex("#B9B6AE"), 0.15f), "Apron");
+            Jet.Build(root, Air.OutsideA, P(GateX(1) + 2.4f, 0, AirHallD + 21f), 180);
+            Jet.Build(root, Air.OutsideB, P(GateX(4) + 2.4f, 0, AirHallD + 21f), 180);
+
             // ----- Security across the middle: a wall of panels with three lanes through it.
             float sz = AirSecZ;
             k.Box(Shapes.Mat(Shapes.Hex("#CBD0D6"), 0.4f), P(12, 1.2f, sz), V(24, 2.4f, 0.2f), 0, 0.5f);
@@ -158,7 +203,7 @@ namespace PocketPet
             var secG = Group("Security", V(34, 0, sz));
             var sb = secG.AddComponent<BoxCollider>(); sb.center = V(0, 1.1f, 0); sb.size = V(20, 2.2f, 1.2f);
             Security = MakeThing(secG, "security", Air.Security, V(34, 0, sz - 2.2f), 0);
-            Sign(P(34, 3.4f, sz - 0.2f), 180, Air.Security + "  ·  " + Air.Gates + " A1-A6", Air.Accent, 10, 0.8f);
+            Sign(P(34, 3.4f, sz - 0.2f), 180, Air.Security + "  ·  " + Air.Gates + (Id == "greathall" ? "  A  B  C" : " A1-A6"), Air.Accent, 10, 0.8f);
             var backG = Group("Back to check-in", V(20, 0, sz + 0.2f));
             var bb = backG.AddComponent<BoxCollider>(); bb.center = V(0, 1.1f, 0); bb.size = V(3, 2.2f, 0.6f);
             Shapes.Box(backG.transform, V(0, 1.1f, 0.05f), V(2.6f, 2.2f, 0.08f), Shapes.Mat(Shapes.Hex("#2A3542"), 0.9f), "Exit door");
@@ -176,22 +221,34 @@ namespace PocketPet
             var pb = ppG.AddComponent<BoxCollider>(); pb.center = V(0, 1.1f, 0); pb.size = V(13, 2.2f, 1.6f);
             Passport = MakeThing(ppG, "passport", Air.Passport, V(59, 0, sz + 2.2f), 180);
             Sign(P(59, 3.4f, sz + 0.5f), 0, Air.Passport + "  ·  " + Air.Arrivals, Air.Accent2, 10, 0.8f);
-            // Baggage claim carousel on the landside east, past passport control.
-            k.Block(Shapes.Mat(Shapes.Hex("#C9CED6"), 0.5f), P(64, 0, 9), V(9, 0.6f, 4.2f), 0, 0.5f);
-            k.Box(belt, P(64, 0.66f, 9), V(9.6f, 0.06f, 4.8f), 0, 0.5f);
-            var rngBag = new System.Random(5);
-            string[] bagCols = { "#2B2B33", "#7A1F24", "#1F3E6B", "#5E4B8B", "#3B5D3A", "#C98F5E", "#E0A32E" };
-            for (int i = 0; i < 14; i++)
-            {
-                float t = i / 14f * Mathf.PI * 2;
-                k.Block(Shapes.Mat(Shapes.Hex(bagCols[i % bagCols.Length]), 0.4f), P(64 + Mathf.Cos(t) * 4.5f, 0.7f, 9 + Mathf.Sin(t) * 2.2f), V(0.7f, 0.4f, 0.5f), rngBag.Next(0, 90), 0.5f);
-            }
-            for (int x = 59; x < 69; x++) for (int z = 6; z < 12; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
-            var bcG = Group("Baggage claim", V(64, 0, 9));
-            var bcb = bcG.AddComponent<BoxCollider>(); bcb.center = V(0, 0.4f, 0); bcb.size = V(9.6f, 0.8f, 4.8f);
-            BagClaim = MakeThing(bcG, "bagclaim", Air.Baggage, V(64, 0, 5.6f), 0);
-            Sign(P(64, 3.0f, 12.4f), 180, Air.Baggage + "  ·  1", Air.Accent2, 6, 0.7f);
+            if (Id == "greathall") HomeSide(k); else AirGates(k);
+        }
 
+        /// Maple's side past security: no gates here. The train to every concourse goes down through the
+        /// middle of the floor, and the footbridge to Concourse A leaves from the windows.
+        void HomeSide(Kit k)
+        {
+            var steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.75f); var dark = Shapes.Mat(Shapes.Hex("#2B313A"), 0.5f); var green = Shapes.Mat(Shapes.Hex("#1F6B45"), 0.4f); var glow = Shapes.Glow(Shapes.Hex("#FFF3DC")); var wood = Look.Wood("#B98A5E", 1);
+            StairWell(k, P(36, 0, 29), Vector3.forward, "TRAIN  ·  GATES  A  B  C", "#1C2A44");
+            // The bridge doors in a green portal.
+            k.Box(green, P(13, 1.9f, 47.6f), V(6.4f, 3.8f, 0.7f), 0, 0.5f); k.Box(dark, P(13, 1.4f, 47.22f), V(4.4f, 2.8f, 0.1f), 0, 0.5f); k.Box(steel, P(13, 1.4f, 47.15f), V(0.08f, 2.8f, 0.08f), 0, 0.5f); k.Box(glow, P(13, 2.95f, 47.2f), V(4.6f, 0.12f, 0.08f), 0, 0.5f);
+            Sign(P(13, 4.4f, 47.2f), 180, "WALKING BRIDGE  ·  GATES A", "#1F6B45", 7, 0.9f);
+            for (int i = 0; i < 9; i++) k.Box(green, P(13 + Mathf.Sin(i * 0.5f) * 0.4f, 0.008f, 26 + i * 2.3f), V(0.7f, 0.01f, 1.4f), Mathf.Cos(i * 0.5f) * 8, 0.5f);       // follow the green line
+            var g = Group("Bridge doors", V(13, 0, 47.3f)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.5f, 0); b.size = V(5, 3, 0.8f);
+            BridgeDoorA = MakeThing(g, "airbridgeA", "Walking bridge to Concourse A", V(13, 0, 45.8f), 0);
+            Shop(k, "coffee", 46, 58.4f, 40.6f, 1); Shop(k, "maple", 58.8f, 71, 40.6f, 1);
+            // Seats at the windows, and planters round the train.
+            for (int i = 0; i < 3; i++) { float x = 23 + i * 7; if (i == 2) x = 41.5f; k.Block(dark, P(x, 0, 45), V(4, 0.42f, 0.7f), 0, 0.5f); k.Box(wood, P(x, 0.46f, 45), V(4.1f, 0.08f, 0.8f), 0, 0.5f); for (int q = -2; q < 2; q++) Grid.Block(HouseGrid.ToCell(P(x + q + 0.5f, 0, 45))); }
+            foreach (var (x, z) in new[] { (32.2f, 28.5f), (39.8f, 28.5f), (32.2f, 38.5f), (39.8f, 38.5f), (4f, 28f), (4f, 38f), (66f, 28f), (52f, 28f) }) { Planter(k, P(x, 0, z), 0.9f); Grid.Block(HouseGrid.ToCell(P(x, 0, z))); }
+        }
+
+        void AirGates(Kit k)
+        {
+            var steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.75f);
+            var dark = Shapes.Mat(Shapes.Hex("#2B313A"), 0.5f);
+            var glassM = Shapes.Mat(Shapes.Hex("#9CC3DA"), 0.95f);
+            var accent = Shapes.Mat(Shapes.Hex(Air.Accent), 0.4f);
+            var accent2 = Shapes.Mat(Shapes.Hex(Air.Accent2), 0.4f);
             // ----- Airside: shops and food in an island, the lounge behind glass, gates at the back.
             ShopUnit(k, 16, 30, Air.Duty, "#7C3AED", out DutyFree, "dutyfree");
             ShopUnit(k, 34, 46, Air.Food, "#D9443A", out GateFood, "food");
@@ -234,18 +291,6 @@ namespace PocketPet
                         Person("traveler" + g + s, "Traveler", new[] { "Casual2_Female", "Casual_Male", "Casual3_Female", "OldClassy_Female", "Casual2_Male", "Suit_Male" }[(g + s) % 6], 1 + (g + s) % 4, (g * 2 + s) % 6, (g + s * 3) % 8, (g + s) % 5, V(gx - 2.4f + s * 1.3f + (s == 2 ? 1.3f : 0), 0, 36.5f + (s % 2) * 1.8f), 180, true);
             }
             Board(P(36, 4.2f, 34.6f), 0, Air.Departures, 12, 3.4f);
-            // A few people in the check-in lines.
-            for (int i = 0; i < 4; i++)
-                Person("liner" + i, "Traveler", new[] { "Casual_Male", "Casual3_Female", "Casual2_Male", "Casual2_Female" }[i], 1 + i % 4, i * 2 % 6, i * 3 % 8, i % 5, V(22 + i * 11.5f, 0, 7.8f), 0, false);
-
-            k.Build(root, "Terminal parts");
-            // Bright, even light for a big hall.
-            foreach (var p in new[] { V(12, 4.8f, 8), V(36, 4.8f, 8), V(60, 4.8f, 8), V(20, 4.8f, 28), V(52, 4.8f, 28), V(14, 4.8f, 40), V(36, 4.8f, 40), V(58, 4.8f, 40) })
-            {
-                var l = new GameObject("Light").AddComponent<Light>();
-                l.transform.SetParent(root, false); l.transform.position = O + p;
-                l.type = LightType.Point; l.range = 20; l.intensity = 1.0f; l.color = Shapes.Hex("#F4F8FF"); l.shadows = LightShadows.None;
-            }
         }
 
         void Sign(Vector3 at, float yaw, string text, string color, float w, float h) => Town.Sign(at, yaw, text, color, w, h, root);

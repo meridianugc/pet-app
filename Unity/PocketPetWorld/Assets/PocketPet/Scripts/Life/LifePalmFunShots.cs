@@ -67,7 +67,7 @@ namespace PocketPet
             // The Pacific Plunge.
             StartCoroutine(CoasterRide());
             yield return snap("550-coaster-lift", 4.5f);
-            for (float t = 0; t < 30 && palmBusy && Town.CoasterPath.Count > 0; t += Time.deltaTime) { if (train != null && train[0].forward.y < -0.45f) break; yield return null; }
+            for (float t = 0; t < 30 && palmBusy; t += Time.deltaTime) { if (train != null && train[0].forward.y < -0.45f) break; yield return null; }
             yield return snap("551-coaster-drop", 0.15f);
             yield return WaitPalm(40);
             // Fishing off the end of the pier.

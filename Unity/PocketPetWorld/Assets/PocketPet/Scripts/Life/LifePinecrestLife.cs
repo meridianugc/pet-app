@@ -578,7 +578,7 @@ namespace PocketPet
             float yours = time + (total - hit) * 2;
             var r = Mtn.Runs[ri];
             var rng = new System.Random(Save.day * 31 + 7);
-            float par = r.Total / 11.5f;
+            float par = r.Total / 13.6f;
             int place = 1;
             for (int i = 0; i < 11; i++) if (par * (0.92f + (float)rng.NextDouble() * 0.3f) < yours) place++;
             int prize = place == 1 ? 1000 : place == 2 ? 500 : place == 3 ? 250 : 0;

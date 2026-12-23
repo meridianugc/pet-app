@@ -1,0 +1,15 @@
+Airport sounds. All real recordings from freesound.org, cut by Tools/audio/air_audio.py.
+
+CC0 (public domain):
+  Announcement about luggage  412005, triadtravelogues (pa_luggage)
+  Jet takeoff                 433581, Sonicwave32 (takeoff)
+  Inside the plane            334039, BonnyOrbit (cabin, cabin_takeoff)
+  Train                       219233, crashoverride6 (train)
+  Station chime               773343, arthurpizza (chime)
+  Rolling suitcase            423705, Aurelon (roller)
+
+Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0), cut and filtered:
+  "Airport Announcement" 93645 by Benboncan (pa_final)
+  "AIRPORT ANNOUNCER" 77022 by thorvandahl (pa_french)
+  Airport ambience 644516 by AlexMurphy53 (hall)
+  B747 takeoff 346570 by hannagreen (takeoff_far)
