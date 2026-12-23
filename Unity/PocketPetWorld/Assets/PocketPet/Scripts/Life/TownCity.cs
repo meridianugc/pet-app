@@ -229,7 +229,7 @@ namespace PocketPet
         void Fountain(Transform parent, Vector3 c, float rad, Rect lawn)
         {
             var k = new Kit { Chart = true }; var stone = Sf("ashlar", "#D3CABA"); var smooth = Sf("marble", "#DCD5C8"); var pave = Sf("slabs", "#C2BAAB"); var up = Vector3.up; const int n = 36;
-            var water = Surf.Water("#2C7C96", 0.7f); var fall = Shapes.Mat(new Color(0.85f, 0.94f, 0.98f, 0.45f), 0.9f);
+            var water = Surf.Water("#2C7C96", 0.7f); var fall = Shapes.Mat(new Color(0.86f, 0.93f, 0.96f), 0.95f);
             k.Disc(pave, c + up * 0.03f, rad + 3.2f, n);
             foreach (var (x, z, w, d) in new[] { (lawn.center.x, (lawn.yMin + c.z - rad) / 2, 2.6f, c.z - rad - lawn.yMin), ((lawn.xMin + c.x - rad) / 2, c.z, c.x - rad - lawn.xMin, 2.6f), ((lawn.xMax + c.x + rad) / 2, c.z, lawn.xMax - c.x - rad, 2.6f) })
                 k.Box(pave, V(x, c.y + 0.005f, z), V(w, 0.03f, d));
@@ -248,7 +248,17 @@ namespace PocketPet
             Bowl(c + up * 1.45f, rad * 0.5f, 0.3f, 0.14f, 0.22f); k.Cyl(smooth, c + up * 1.75f, 0.24f, 0.85f, 14, true, 0.5f, 0.14f);
             Bowl(c + up * 2.55f, rad * 0.27f, 0.22f, 0.1f, 0.15f); k.Cyl(smooth, c + up * 2.75f, 0.13f, 0.35f, 12, true, 0.5f, 0.07f); k.Dome(smooth, c + up * 3.1f, 0.13f, 0.24f, 12, 4);
             // Water running over the lips.
-            var wet = new Kit(); wet.Ring(fall, c + up * 0.5f, rad * 0.5f + 0.03f, 1.38f, n); wet.Ring(fall, c + up * 1.85f, rad * 0.27f + 0.03f, 1.0f, n);
+            var wet = new Kit();
+            void Spill(float r, float from, float to, int streams)
+            {
+                for (int i = 0; i < streams; i++)
+                {
+                    float a = i * Mathf.PI * 2 / streams; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); Vector3 At(float t) => c + o * (r + 0.16f * t) + up * Mathf.Lerp(from, to, t * t);
+                    for (int s = 0; s < 3; s++) wet.Tube(fall, At(s / 3f), At((s + 1) / 3f), 0.017f - s * 0.004f, 5, false);
+                }
+            }
+            Spill(rad * 0.5f + 0.02f, 1.88f, 0.5f, 30); Spill(rad * 0.27f + 0.02f, 2.86f, 1.85f, 18);
+
             // Benches looking in.
             var wood = Sf("timber", "#8A6142"); var iron = Pt("#25292C", 0.5f);
             for (int i = 0; i < 4; i++)

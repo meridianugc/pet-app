@@ -10,7 +10,7 @@ namespace PocketPet
     public class WayTraffic : MonoBehaviour
     {
         class Track { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> S = new List<float>(), Half = new List<float>(), Fast = new List<float>(); public readonly List<bool> Curb = new List<bool>(); public float Len => S[S.Count - 1]; }
-        class Rider { public Car Car; public Track On; public float S, Speed, Cruise, Lane, Lat, Wait, NextStop, Stuck, Ghost; }
+        class Rider { public Car Car; public Track On; public float S, Speed, Cruise, Lane, Lat, Wait, NextStop, Stuck, Ghost; public Vector3 Shift; }
 
         const float Reach = 420;
         readonly List<Rider> riders = new List<Rider>();
@@ -53,7 +53,7 @@ namespace PocketPet
                 r.Speed = r.Cruise * 0.6f;
                 Place(r, 0, out var p, out var dir);
                 r.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = kit == "taxi" ? "#F2C14E" : paints[i % paints.Length] }, p, Quaternion.LookRotation(dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
-                r.Car.Ai = true;
+                r.Car.Ai = r.Car.Shovable = true;
                 riders.Add(r);
             }
             Show(false);
@@ -131,9 +131,29 @@ namespace PocketPet
             foreach (var r in riders) Step(r, dt, night);
         }
 
+        /// Knocked off its line: back to the nearest bit of it, then on.
+        void Recover(Rider r, float dt)
+        {
+            r.Speed = 0; r.Stuck = 0; r.Wait = 0;
+            if (r.Car.Loose) return;
+            var t = r.On; var c = r.Car.transform.position; float best = float.MaxValue, at = r.S;
+            for (float d = -30; d <= 60; d += 1.5f)
+            {
+                float s = (r.S + d + t.Len) % t.Len; int i = Seg(t, s); var q = t.P[i] - c; q.y *= 3;
+                if (q.sqrMagnitude < best) { best = q.sqrMagnitude; at = s; }
+            }
+            float was = r.S; r.S = (at + 6) % t.Len;
+            Place(r, 0, out var spot, out var dir);
+            if (!r.Car.SteerBack(spot, dir, dt)) { r.S = was; return; }
+            r.S = at; Place(r, 0, out var on, out _);
+            r.Shift = r.Car.transform.position - on; r.Shift.y = 0;
+            r.Speed = Mathf.Max(0, r.Car.Speed);
+        }
+
         void Step(Rider r, float dt, bool night)
         {
             var t = r.On; var car = r.Car;
+            if (car.Upset) { Recover(r, dt); return; }
             float target = r.Cruise;
             // Brake for the curves coming up.
             for (float d = 0; d < 36; d += 6)
@@ -165,7 +185,7 @@ namespace PocketPet
                     if (Mathf.Abs(rel.y) > 3) continue;
                     float ahead = Vector3.Dot(rel, fwd);
                     if (ahead <= 0 || ahead > 22 || Mathf.Abs(Vector3.Dot(rel, right)) > 1.7f) continue;
-                    if (Vector3.Dot(o.transform.forward, fwd) < 0.2f && !o.Player) continue;
+                    if (Vector3.Dot(o.transform.forward, fwd) < 0.2f && !o.Player && !o.Upset) continue;
                     gap = Mathf.Min(gap, ahead - (car.Length + o.Length) / 2);
                 }
                 if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(2 * 5f * Mathf.Max(gap - 1.5f, 0)));
@@ -176,6 +196,7 @@ namespace PocketPet
 
             r.S = (r.S + r.Speed * dt) % t.Len;
             Place(r, dt, out var p, out var dir);
+            if (r.Shift.sqrMagnitude > 0) { p += r.Shift; r.Shift = Vector3.MoveTowards(r.Shift, Vector3.zero, dt * Mathf.Min(1, r.Speed * 0.3f)); }
             car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 10)), r.Speed, braking || r.Speed < 0.2f);
             car.SetLights(night);
         }

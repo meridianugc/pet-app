@@ -37,7 +37,7 @@ namespace PocketPet
             new Market { Crew = "Southside crew", Place = "the Flats", At = new Vector3(250, 0, -150), Premium = 0.84f, Likes = Crystal },
             new Market { Crew = "Route 9 truckers", Place = "the Route 9 rest stop", At = new Vector3(182, 0, -96), Premium = 0.82f, Likes = 4 },
             new Market { Crew = "Willow Heights money", Place = "Willow Green", At = new Vector3(76, 0, -183), Premium = 0.94f, Likes = Velvet },
-            new Market { Crew = "Harbor Avenue boys", Place = "Maple City", At = new Vector3(560, 0, -136), Premium = 0.88f, Likes = 5, Coast = true },
+            new Market { Crew = "Harbor Avenue boys", Place = "Maple City", At = new Vector3(560, 0, -143.5f), Premium = 0.88f, Likes = 5, Coast = true },
             new Market { Crew = "Skyline bankers", Place = "Skyline Downtown", At = new Vector3(470, 0, 330), Premium = 0.98f, Likes = Halo },
             new Market { Crew = "Dune rats", Place = "Sandline Dunes", At = new Vector3(Dunes.Area.center.x, 0, Dunes.Area.center.y), Premium = 0.86f, Likes = 2 },
         };

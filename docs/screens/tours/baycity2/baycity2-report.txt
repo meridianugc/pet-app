@@ -1,0 +1,80 @@
+bank: door (1272.5, 0.0, 165.2) stand (1272.5, 0.0, 157.9) face 0, 5 m to the door: clear
+logistics: door (991.2, 0.0, -270.2) stand (991.2, 0.0, -271.6) face 0, 5 m to the door: clear
+lumen: door (1187.5, 0.0, 164.5) stand (1187.5, 0.0, 163.1) face 0, 5 m to the door: clear
+hawks: door (1440.0, 0.0, -278.3) stand (1440.0, 0.0, -279.7) face 0, 5 m to the door: clear
+bolt: door (1176.6, 0.0, -209.5) stand (1176.6, 0.0, -210.9) face 0, 5 m to the door: clear
+keystone: door (1120.5, 0.0, -309.6) stand (1120.5, 0.0, -308.2) face 180, 5 m to the door: clear
+records: door (1017.5, 0.0, -40.1) stand (1017.5, 0.0, -41.5) face 0, 5 m to the door: clear
+greenleaf: door (1102.5, 0.0, -40.1) stand (1102.5, 0.0, -41.5) face 0, 5 m to the door: clear
+brewery: door (1085.1, 0.0, -205.5) stand (1085.1, 0.0, -206.9) face 0, 5 m to the door: clear
+pawn: door (1017.5, 0.0, -130.1) stand (1017.5, 0.0, -131.5) face 0, 5 m to the door: clear
+gym: door (1357.5, 0.0, -129.5) stand (1357.5, 0.0, -130.9) face 0, 5 m to the door: clear
+pizza: door (1272.5, 0.0, -215.1) stand (1272.5, 0.0, -216.5) face 0, 5 m to the door: clear
+news: door (1364.0, 0.0, 163.5) stand (1364.0, 0.0, 162.1) face 0, 5 m to the door: clear
+storage: door (921.5, 0.0, -283.0) stand (921.5, 0.0, -284.4) face 0, 5 m to the door: clear
+flowers: door (1440.0, 0.0, -40.1) stand (1440.0, 0.0, -41.5) face 0, 5 m to the door: clear
+spa: door (1511.5, 0.0, -40.1) stand (1511.5, 0.0, -41.5) face 0, 5 m to the door: clear
+pets: door (1440.0, 0.0, 50.4) stand (1440.0, 0.0, 49.0) face 0, 5 m to the door: clear
+coffee: door (1102.5, 0.0, 50.4) stand (1102.5, 0.0, 49.0) face 0, 5 m to the door: clear
+golf: door (1244.0, 0.0, 346.0) stand (1242.6, 0.0, 346.0) face 90, 5 m to the door: clear
+karts: door (1511.5, 0.0, -284.5) stand (1511.5, 0.0, -285.9) face 0, 5 m to the door: clear
+800-bank: 1 fps, 0.90 GB
+    draws 3182, triangles 2655015, blocks hidden 318 of 370
+    2639 pieces: Traffic 335/335, T:Maple International 237/234, T:Street life 178/162, T:Tree 168/168, T:City towers 150/14, T:Townsperson 143/143, T:City shops 132/8, T:Crosswalk 126/126, T:Sidewalk 120/120, T:Curb 118/118, T:Line 108/108, T:Home ground 74/0, T:I 72/72, T:Stall 69/69, T:Overpass I 54/54, T:Hills homes 53/2,
+801-logistics: 1 fps, 0.95 GB
+    draws 8039, triangles 4283721, blocks hidden 171 of 370
+    7247 pieces: Traffic 1212/1212, T:City towers 948/48, Home 787/776, T:Sidewalk 411/411, T:Curb 409/409, Capybaras 390/390, T:I 318/318, T:Street life 245/230, T:Cedar Cottage 149/149, T:City shops 147/27, Side hustles 128/125, T:Crosswalk 126/126, People 117/117, T:Line 112/112, Car lift hatch 109/107, T:Exit gantry 97/97,
+802-lumen: 1 fps, 0.97 GB
+    draws 3219, triangles 2713858, blocks hidden 266 of 370
+    2701 pieces: Traffic 332/332, T:Maple International 269/255, T:Street life 264/248, T:Tree 148/148, T:City shops 143/10, T:Crosswalk 126/126, T:Townsperson 122/122, T:Sidewalk 121/121, T:Curb 120/120, T:City towers 108/11, T:Line 108/108, T:Home ground 80/0, T:I 72/72, T:Stall 69/69, T:Overpass I 58/58, T:Hills homes 56/3,
+803-hawks: 1 fps, 0.97 GB
+    draws 6360, triangles 3813466, blocks hidden 242 of 370
+    5524 pieces: Traffic 1102/1102, Home 791/780, T:Sidewalk 369/369, T:Curb 369/369, T:City towers 331/20, T:Street life 274/240, T:I 264/264, T:Crosswalk 243/243, T:Line 180/180, T:Townsperson 132/132, Side hustles 125/122, Car lift hatch 109/107, T:Home ground 82/0, T:Exit gantry 65/65, T:Stop line 60/60, T:Overpass I 58/58,
+804-bolt: 1 fps, 0.97 GB
+    draws 6790, triangles 3810470, blocks hidden 240 of 370
+    6192 pieces: Traffic 1201/1201, Home 787/776, T:City towers 562/30, T:City shops 426/66, T:Sidewalk 344/344, T:Curb 343/343, T:Street life 291/268, T:I 238/238, T:Crosswalk 211/211, T:Line 181/181, T:Cedar Cottage 123/123, T:Bay row 110/12, Car lift hatch 109/107, T:Overpass I 88/88, T:Cliff Ridge 84/74, T:Exit gantry 60/60,
+805-keystone: 1 fps, 0.97 GB
+    draws 1015, triangles 927416, blocks hidden 231 of 370
+    685 pieces: T:City shops 130/13, T:Townsperson 94/94, T:Headland 65/65, T:Street life 51/40, T:Line 47/47, T:Exit gantry 39/39, T:Lane 38/38, Traffic 23/23, T:Sidewalk 19/19, T:Curb 18/18, T:Crosswalk 17/17, T:Keystone Construction 14/2, T:City towers 14/3, T:Pump & Go station 13/13, T:Bay row 11/2, T:Signal 10/10,
+806-records: 1 fps, 0.97 GB
+    draws 4083, triangles 2739412, blocks hidden 220 of 370
+    3725 pieces: Traffic 628/628, T:City towers 333/18, T:City shops 277/36, T:Sidewalk 201/201, T:Curb 197/197, T:Crosswalk 153/153, T:Maple International 152/151, T:Cedar Cottage 137/137, T:Line 129/129, T:Street life 112/104, T:I 102/102, T:Home ground 100/0, T:Cliff Ridge 96/86, T:Overpass I 89/89, T:Townsperson 89/89, T:Sidewinder Drift Park 82/45,
+807-greenleaf: 1 fps, 0.97 GB
+    draws 4829, triangles 3719974, blocks hidden 237 of 370
+    4155 pieces: Traffic 661/661, T:City shops 451/67, T:City towers 408/24, T:Sidewalk 208/208, T:Curb 206/206, T:Crosswalk 197/197, T:Townsperson 179/179, T:Line 159/159, T:Street life 156/140, T:Cedar Cottage 131/131, T:Maple International 116/116, T:Home ground 100/0, T:Overpass I 88/88, T:Cliff Ridge 87/77, T:I 86/86, T:Sidewinder Drift Park 67/41,
+808-brewery: 1 fps, 0.97 GB
+    draws 7299, triangles 3955080, blocks hidden 243 of 370
+    6574 pieces: Traffic 1062/1062, T:City shops 849/119, Home 787/776, T:City towers 581/31, T:Sidewalk 333/333, T:Curb 332/332, T:I 247/247, T:Street life 244/232, T:Crosswalk 207/207, T:Line 175/175, T:Cedar Cottage 149/149, Side hustles 124/121, Car lift hatch 109/107, T:Cliff Ridge 90/80, T:Overpass I 88/88, Maple Police 86/86,
+809-pawn: 1 fps, 0.97 GB
+    draws 5182, triangles 3376554, blocks hidden 205 of 370
+    4401 pieces: Traffic 870/870, T:City towers 482/24, T:City shops 280/42, T:Sidewalk 258/258, T:Curb 257/257, T:Street life 237/208, T:Crosswalk 184/184, T:I 159/159, T:Cedar Cottage 149/149, T:Line 137/137, T:Cliff Ridge 93/83, T:Overpass I 88/88, T:Home ground 84/0, T:Sidewinder Drift Park 76/46, T:Exit gantry 76/76, T:Maple International 62/62,
+810-gym: 1 fps, 0.97 GB
+    draws 4769, triangles 3398872, blocks hidden 233 of 370
+    4176 pieces: Traffic 1014/1014, T:Street life 354/330, T:Sidewalk 280/280, T:Curb 279/279, T:City towers 263/17, T:City shops 250/37, T:Crosswalk 225/225, T:Line 181/181, T:Cedar Cottage 117/117, T:Townsperson 95/95, T:Overpass I 88/88, T:I 84/84, T:Home ground 65/0, T:Stop line 60/60, T:Hole 57/0, T:Bay row 54/6,
+811-pizza: 1 fps, 0.97 GB
+    draws 6618, triangles 3656357, blocks hidden 220 of 370
+    6032 pieces: Traffic 1130/1130, Home 787/776, T:City towers 650/37, T:City shops 467/68, T:Sidewalk 351/351, T:Curb 349/349, T:Street life 241/218, T:I 234/234, T:Crosswalk 222/222, T:Line 183/183, Car lift hatch 109/107, T:Bay row 104/8, T:Overpass I 84/84, T:Stop line 64/64, T:Hole 57/0, T:Cliff Ridge 57/47,
+812-news: 1 fps, 0.97 GB
+    draws 3079, triangles 2496006, blocks hidden 310 of 370
+    2585 pieces: Traffic 263/263, T:Maple International 210/208, T:Tree 186/186, T:Street life 180/168, T:City shops 161/13, T:City towers 161/13, T:Crosswalk 126/126, T:Townsperson 122/122, T:Sidewalk 118/118, T:Curb 116/116, T:Line 111/111, T:Hills homes 76/6, T:I 70/70, T:Stall 69/69, T:Hole 57/0, T:Home ground 56/0,
+813-storage: 1 fps, 0.97 GB
+    draws 7452, triangles 3548200, blocks hidden 130 of 370
+    6815 pieces: Traffic 1185/1185, T:City towers 884/44, Home 787/776, T:Curb 417/417, T:Sidewalk 415/415, Capybaras 390/390, T:I 329/329, T:Cedar Cottage 149/149, Side hustles 128/125, People 117/117, Car lift hatch 109/107, T:City shops 96/9, T:Exit gantry 95/95, T:Cliff Ridge 90/80, T:Overpass I 88/88, T:Bay row 62/7,
+814-flowers: 1 fps, 0.97 GB
+    draws 4147, triangles 2959533, blocks hidden 252 of 370
+    3603 pieces: Traffic 753/753, T:City shops 286/37, T:Sidewalk 238/238, T:Curb 237/237, T:Street life 213/190, T:Crosswalk 198/198, T:City towers 188/12, T:Line 161/161, T:Cedar Cottage 102/102, T:Townsperson 97/97, T:Home ground 91/0, T:Overpass I 84/84, T:Hills homes 63/3, T:Hole 57/0, T:Tree 56/56, T:I 53/53,
+815-spa: 1 fps, 0.97 GB
+    draws 4134, triangles 3013497, blocks hidden 264 of 370
+    3469 pieces: Traffic 665/665, T:City shops 428/64, T:Sidewalk 228/228, T:Curb 228/228, T:City towers 204/11, T:Street life 170/152, T:Townsperson 165/165, T:Crosswalk 132/132, T:Line 132/132, T:Home ground 93/0, T:Overpass I 84/84, T:Hole 57/0, T:Cedar Cottage 49/49, Workplace tower 49/46, T:Tree 48/48, T:Exit gantry 48/48,
+816-pets: 1 fps, 0.97 GB
+    draws 3979, triangles 3037501, blocks hidden 309 of 370
+    3463 pieces: Traffic 525/525, T:City shops 462/50, T:Street life 427/404, T:Crosswalk 222/222, T:Sidewalk 191/191, T:Curb 189/189, T:City towers 188/11, T:Line 173/173, T:Tree 114/114, T:Home ground 80/0, T:Hills homes 77/5, T:Overpass I 67/67, T:Hole 57/0, T:I 52/52, T:Maple International 46/46, Workplace tower 46/43,
+817-coffee: 1 fps, 0.97 GB
+    draws 3895, triangles 3124572, blocks hidden 272 of 370
+    3445 pieces: Traffic 408/408, T:Street life 405/382, T:City towers 385/24, T:Crosswalk 222/222, T:Maple International 217/215, T:Sidewalk 174/174, T:Curb 172/172, T:Line 170/170, T:Tree 116/116, T:Home ground 101/0, T:I 90/90, T:Overpass I 84/84, T:Stall 69/69, T:Townsperson 59/59, T:Sidewinder Drift Park 55/35, T:Exit gantry 44/44,
+818-golf: 1 fps, 0.97 GB
+    draws 1149, triangles 1039797, blocks hidden 258 of 370
+    915 pieces: T:Silver Bay International Circuit 225/87, T:Tree 148/148, Formula cars 99/99, T:Street life 51/36, T:Home ground 49/0, Traffic 39/39, T:City shops 35/5, T:Exit gantry 26/26, T:City towers 25/3, T:Hole 25/0, T:Lane 21/21, T:Townsperson 17/17, T:Sidewalk 15/15, T:Pilaster 15/15, Workplace tower 15/12, T:Curb 15/15,
+819-karts: 1 fps, 0.97 GB
+    draws 5742, triangles 3658615, blocks hidden 198 of 370
+    4991 pieces: Traffic 987/987, T:Sidewalk 352/352, T:Curb 351/351, T:City towers 334/17, T:I 280/280, T:Hills homes 268/10, T:Street life 233/214, T:Townsperson 214/214, T:Crosswalk 195/195, T:Line 147/147, T:City shops 130/13, Side hustles 125/122, Car lift hatch 105/103, T:Home ground 92/0, Maple Police 86/86, T:Exit gantry 72/72,
