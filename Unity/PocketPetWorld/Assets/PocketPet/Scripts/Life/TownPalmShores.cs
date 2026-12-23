@@ -287,13 +287,7 @@ namespace PocketPet
             BikeStand(g);
             // Booths along the pier.
             string[] booths = { "#E2463F", "#FFD166", "#3DDC97", "#4F7CC7", "#E86A9A" };
-            for (int i = 0; i < 8; i++)
-            {
-                float z = -672 - i * 18, x = PierX + (i % 2 == 0 ? -PierHalf + 1.4f : PierHalf - 1.4f);
-                Shapes.Box(g, V(x, 1.3f, z), V(2.2f, 2.6f, 3.4f), Stucco, "Booth");
-                Shapes.Box(g, V(x, 2.75f, z), V(2.6f, 0.3f, 3.8f), Shapes.Mat(Shapes.Hex(booths[i % booths.Length]), 0.3f), "Booth awning");
-                Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f));
-            }
+            PierBoothRow(g);
             // The Ferris wheel at the end of the pier.
             float wx = PierX + 12, wz = PierEnd - 22, r = 14;
             foreach (int side in new[] { -1, 1 })
