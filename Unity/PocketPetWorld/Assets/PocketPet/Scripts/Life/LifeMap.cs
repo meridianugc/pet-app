@@ -25,7 +25,7 @@ namespace PocketPet
         void SetUpMap()
         {
             Hud.MapPressed += OpenMap;
-            Dash.MapPressed += OpenMap;
+            Dash.MapPressed += () => { if (!Hud.Covered) OpenMap(); };
 
             // A tall see-through beam with a bobbing pin, so the spot shows from far away.
             wayBeam = new GameObject("Waypoint beam");
@@ -251,10 +251,15 @@ namespace PocketPet
         readonly List<Image> mapChips = new List<Image>();
         readonly List<Rect> labelBoxes = new List<Rect>();
 
+        GameObject mapUp;
+        bool MapUp => mapUp != null;
+
         public void OpenMap()
         {
             if (OffMap) { Toast("Head outside to use the map."); return; }
             var card = Hud.OpenModal("Map", new Vector2(1740, 796), out var body);
+            mapUp = card.gameObject;
+            Freeze(true);
             mapWorld = Town.World;
             mapSel = null; mapDrop = null;
             mapRoads.Clear(); mapDistricts.Clear(); mapRouteSegs.Clear(); mapChips.Clear();
