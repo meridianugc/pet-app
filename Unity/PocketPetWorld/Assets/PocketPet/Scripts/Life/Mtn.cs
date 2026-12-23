@@ -203,7 +203,8 @@ namespace PocketPet
                 float d = DistOut(Mesa, x, z);
                 if (d < best) { best = d; bh = MesaH; }
             }
-            float w = Mathf.SmoothStep(0, 1, Mathf.Clamp01((best - 1.5f) / 40f));
+            // A level shoulder first: run wide out of a bend and you roll onto flat snow, not up a bank that throws the car.
+            float w = Mathf.SmoothStep(0, 1, Mathf.Clamp01((best - 7f) / 40f));
             float y = Mathf.Lerp(bh, peaks, w);
             float e = Sq((x - LakeC.x) / LakeR.x) + Sq((z - LakeC.y) / LakeR.y);
             if (e < 1) y -= 1.8f * Mathf.SmoothStep(0, 1, (1 - e) / 0.35f);
