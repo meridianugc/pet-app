@@ -20,6 +20,8 @@ namespace PocketPet
             switch (room)
             {
                 case "sparklab": SparkLab(name, color, seed); break;
+                case "designshop": DesignShop(name, color, seed); break;
+                case "boutique": Boutique(name, color, seed); break;
                 case "food": FoodRoom(name, color, seed); break;
                 case "bank": BankRoom(name, color, seed); break;
                 case "studio": StudioRoom(name, color, seed); break;
