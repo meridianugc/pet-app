@@ -30,6 +30,9 @@ namespace PocketPet
             Cam(new Vector3(127, 0, -44), 110, 40, 20f);
             yield return snap("943-lot-above", 1.5f);
 
+            Hold(new Vector3(134f, 1.8f, -63.5f), new Vector3(142f, 0.9f, -55.5f), 55);
+            yield return snap("944-fixer-uppers", 1.5f);
+
             HideBayWalls(true);
             EnsurePerf();
             int n = 0;
@@ -52,18 +55,18 @@ namespace PocketPet
                 report.AppendLine(name + ": length " + MyCar.Length.ToString("0.00") + ", width " + MyCar.Width.ToString("0.00") + ", wheels " + MyCar.Wheels.Count + ", wheel bottom " + low.ToString("0.000") + ", triangles " + tris + ", mid-engine " + MidEngine(MyCar));
                 Vector3 At(float x, float y, float z) => t.position + t.right * x + Vector3.up * y + t.forward * z;
                 float L = MyCar.Length;
-                Hold(At(-2.9f, 1.35f, L * 0.5f + 2.6f), At(0, 0.55f, 0.1f), 42);
+                Hold(At(2.9f, 1.35f, L * 0.5f + 2.6f), At(0, 0.55f, 0.1f), 42);
                 yield return snap(num + "1-" + name + "-front", 1.2f);
-                Hold(At(2.9f, 1.45f, -L * 0.5f - 2.6f), At(0, 0.6f, -0.1f), 42);
+                Hold(At(-2.9f, 1.45f, -L * 0.5f - 2.6f), At(0, 0.6f, -0.1f), 42);
                 yield return snap(num + "2-" + name + "-rear", 0.6f);
 
                 // Shop parts: a full kit, turbo, big brakes, exhaust, glow.
                 for (int c = 0; c < KitParts.Length; c++) Save.kit[c] = (n % 2 == 0 || KitParts[c].styles.Length < 3) ? KitParts[c].styles.Length - 1 : KitParts[c].styles.Length / 2;
                 Save.carParts[0] = 2; Save.carParts[3] = 1; Save.carParts[4] = 3; Save.carParts[10] = 2;
                 MyCar.Spec = MySpec(); ApplyMods(MyCar);
-                Hold(At(-2.9f, 1.35f, L * 0.5f + 2.6f), At(0, 0.55f, 0.1f), 42);
+                Hold(At(2.9f, 1.35f, L * 0.5f + 2.6f), At(0, 0.55f, 0.1f), 42);
                 yield return snap(num + "3-" + name + "-kit-front", 1f);
-                Hold(At(2.9f, 1.45f, -L * 0.5f - 2.6f), At(0, 0.6f, -0.1f), 42);
+                Hold(At(-2.9f, 1.45f, -L * 0.5f - 2.6f), At(0, 0.6f, -0.1f), 42);
                 yield return snap(num + "4-" + name + "-kit-rear", 0.6f);
             }
             File.WriteAllText(Path.Combine(folder, "autorow-report.txt"), report.ToString());

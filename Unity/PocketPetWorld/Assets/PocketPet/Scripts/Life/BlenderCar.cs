@@ -155,6 +155,7 @@ namespace PocketPet
             Show("Kit_Spoiler_Ducktail", K(4) == 1);
             Show("Kit_Spoiler_GTWing", K(4) == 2);   // swan-neck and drag wings are built by the body kit
             Show("Kit_RearDiffuser", K(6) == 1);
+            Show("StockWing", K(4) == 0);            // a new spoiler replaces the factory wing
             bool neon = !string.IsNullOrEmpty(glowHex);
             Show("Kit_Neon", neon);
             if (neon)
