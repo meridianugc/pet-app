@@ -34,6 +34,19 @@ namespace PocketPet
             return way;
         }
 
+        /// From where Up ends (west end of the back aisle) once round the level by the front aisle to the
+        /// top of the ramp, down to the street and out of the east gate. No U-turn, no reversing.
+        public static List<Vector2> RoundAndDown(int level)
+        {
+            var way = new List<Vector2> { new Vector2(4.6f, 23), new Vector2(4.6f, 13), new Vector2(8, 9.2f), new Vector2(33, 9.2f), new Vector2(38.4f, 12), new Vector2(39.4f, 22) };
+            var down = Down(level);
+            if (level > 0) down.RemoveRange(0, 2);     // already on the far side
+            else down.RemoveRange(0, 3);
+            way.AddRange(down);
+            way.RemoveAt(way.Count - 1); way.Add(new Vector2(39.4f, -3));   // stop on the driveway, short of the street
+            return way;
+        }
+
         /// Steering (-1..1) toward a point.
         public static float Steer(Vector3 at, float yaw, Vector3 to)
         {
@@ -180,6 +193,107 @@ namespace PocketPet
                 Time.captureDeltaTime = 0;
                 Note("  " + ((Time.frameCount - frames) / (Time.realtimeSinceStartup - began)).ToString("0.0") + " frames a second");
             }
+        }
+
+        /// Test drive of one garage with very different cars, slow and at a good pace: street to roof, round
+        /// the roof, back down and out, then a nose-first bump into a wall and backing out of it.
+        /// Pictures 820-829 and ramps-report.txt (tours "ramps1" and "ramps2").
+        IEnumerator RampShots(int id, string folder)
+        {
+            var log = new StringBuilder();
+            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "ramps" + id + "-report.txt"), log.ToString()); }
+            Hud.CloseModal(); You.ResetAll();
+            Save.minute = 14 * 60; Save.money = 60000; Save.day = 9;
+            if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
+            Save.fleet.Clear(); RefreshFleet();
+            var g = ParkingGarage.ById(id);
+            int mask = Rig.Cam.cullingMask;
+            Note(g.Name + ", " + g.Levels + " levels");
+            bool first = true;
+            foreach (var name in new[] { "Wagon", "Hauler", "Charger R/T 1969", "Chiron" })
+            {
+                int index = System.Array.FindIndex(Car.Lineup, x => x.Name == name);
+                if (index < 0) { Note("no car " + name); continue; }
+                if (InCar) { MyCar.Stop(); ExitCar(); }
+                Destroy(MyCar.gameObject);
+                Save.car = index; Save.carGarage = 0;
+                yield return null;
+                Shooting = false; SpawnMyCar(); Shooting = true;
+                yield return null;
+                You.ResetAll(); EnterCar();
+                foreach (bool quick in new[] { false, true })
+                {
+                    int bumps = 0; float hardest = 0, rub = 0, air = 0, time = 0, slowest = 99; string where = "";
+                    void Bump(float v) { bumps++; hardest = Mathf.Max(hardest, v); if (bumps < 5) where += "  " + v.ToString("0.0") + " at " + At(); }
+                    MyCar.Bumped += Bump;
+                    Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false;
+                    MyCar.transform.SetPositionAndRotation(g.World(4.6f, 0, -3), Quaternion.identity); MyCar.Stop(); MyCar.Fuel = 100;
+                    Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                    bool up = false, down = false; string stuck = "";
+                    var climb = GarageTour.Up(g.Levels - 1); var back = GarageTour.RoundAndDown(g.Levels - 1);
+                    var pics = first ? new Dictionary<int, string> { { 5, "820-ramp-up" }, { climb.Count - 1, "821-roof" } } : null;
+                    yield return Go(climb, pics, ok => up = ok);
+                    float upTime = time; float topY = MyCar.transform.position.y;
+                    if (up) yield return Go(back, first ? new Dictionary<int, string> { { 3, "822-roof-round" }, { 9, "823-ramp-down" }, { back.Count - 1, "824-out" } } : null, ok => down = ok);
+                    MyCar.Bumped -= Bump;
+                    Note(name + (quick ? ", quick" : ", easy") + ": up " + (up ? "yes " + upTime.ToString("0") + " s, roof height " + topY.ToString("0.0") : "NO") + ", down " + (down ? "yes " + (time - upTime).ToString("0") + " s" : "NO")
+                        + ", bumps " + bumps + " (hardest " + hardest.ToString("0.0") + ")" + where + ", rubbing " + rub.ToString("0.0") + " s, off the ground " + air.ToString("0.0") + " s, slowest uphill " + slowest.ToString("0.0") + stuck);
+                    first = false;
+
+                    IEnumerator Go(List<Vector2> way, Dictionary<int, string> pictures, System.Action<bool> done)
+                    {
+                        Time.captureDeltaTime = 1 / 15f;
+                        Rig.Cam.cullingMask = 0;            // nothing to look at between pictures: much faster on the test machine
+                        for (int i = 0; i < way.Count; i++)
+                        {
+                            var to = g.World(way[i].x, 0, way[i].y); float t = 0;
+                            // How sharp is the bend at this point? Slow down for it before getting there.
+                            float bend = i + 1 < way.Count && i > 0 ? Vector2.Angle(way[i] - way[i - 1], way[i + 1] - way[i]) : 0;
+                            bool snap = pictures != null && pictures.ContainsKey(i), shot = false;
+                            while (true)
+                            {
+                                var p = MyCar.transform.position; var d = to - p; d.y = 0;
+                                if (snap && !shot && d.magnitude < 9)
+                                {
+                                    shot = true; Rig.Cam.cullingMask = mask; yield return null; yield return null;
+                                    ScreenCapture.CaptureScreenshot(Path.Combine(folder, pictures[i] + ".png")); yield return null; yield return null;
+                                    Rig.Cam.cullingMask = 0; continue;
+                                }
+                                if (d.magnitude < 2.2f) break;
+                                Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, to);
+                                float turn = Mathf.Abs(Dash.ShotSteer), fast = quick ? 11 : 6.5f, slow = quick ? 5 : 3.6f;
+                                float want = turn > 0.5f || (bend > 25 && d.magnitude < (quick ? 9 : 5)) || (i == way.Count - 1 && d.magnitude < 8) ? slow : fast;
+                                Dash.ShotGas = MyCar.Speed < want ? 1 : 0; Dash.ShotBrake = MyCar.Speed > want + 1.5f;
+                                float step = Time.deltaTime; t += step; time += step;
+                                if (MyCar.Rubbing) rub += step;
+                                if (MyCar.Airborne) air += step;
+                                if (way[i].y > 35 && i > 3 && way == climb && p.x > g.Foot.xMin + 14 && p.x < g.Foot.xMin + 32) slowest = Mathf.Min(slowest, MyCar.Speed);
+                                if (t > 25) { stuck = "  STUCK at " + At() + " facing " + MyCar.transform.eulerAngles.y.ToString("0") + " going to " + way[i]; Halt(); done(false); yield break; }
+                                yield return null;
+                            }
+                        }
+                        // Brake to a stop, like anyone would before a wall.
+                        for (int i = 0; i < 60 && MyCar.Speed > 0.4f; i++) { Dash.ShotGas = 0; Dash.ShotBrake = true; yield return null; }
+                        Halt(); done(true);
+                    }
+                }
+
+                // Nose into the west wall on level 2, then back out of it with the brake pedal.
+                MyCar.transform.SetPositionAndRotation(g.World(8, ParkingGarage.H, 27), Quaternion.Euler(0, 270, 0)); MyCar.Stop();
+                Time.captureDeltaTime = 1 / 15f; Rig.Cam.cullingMask = 0;
+                for (int i = 0; i < 40; i++) { Dash.ShotGas = 1; Dash.ShotSteer = 0; Dash.ShotBrake = false; yield return null; }
+                float wall = MyCar.transform.position.x - g.Foot.xMin;
+                for (int i = 0; i < 45; i++) { Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = true; yield return null; }
+                float off = MyCar.transform.position.x - g.Foot.xMin;
+                Dash.ShotBrake = false; Dash.ShotGas = 1;
+                for (int i = 0; i < 12; i++) yield return null;
+                Note("  nose to the wall at x " + wall.ToString("0.0") + ", backed out to x " + off.ToString("0.0") + (off > wall + 2 ? "" : "  STUCK ON THE WALL"));
+                Halt(); MyCar.Stop();
+            }
+            Dash.ShotGas = -1; Dash.ShotBrake = false;
+
+            void Halt() { Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false; Time.captureDeltaTime = 0; Rig.Cam.cullingMask = mask; }
+            string At() { var p = MyCar.transform.position; return "(" + (p.x - g.Foot.xMin).ToString("0.0") + ", " + p.y.ToString("0.0") + ", " + (p.z - g.Foot.yMin).ToString("0.0") + ")"; }
         }
     }
 }
