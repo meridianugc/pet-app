@@ -45,6 +45,7 @@ namespace PocketPet
             if (id == "tower") { w.W = TowerW; w.D = TowerD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id == "deploy") { w.W = DeployW; w.D = DeployD; }
+            if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
             if (id == "airport") { w.W = AirHallW; w.D = AirHallD; }
             if (id == "greathall") { w.W = HallW; w.D = HallD; }
             if (id == "airhotel") { w.W = HotelW; w.D = HotelD; }
@@ -74,6 +75,7 @@ namespace PocketPet
                 case "tower": w.TowerBase(); break;
                 case "army": w.Camp(); break;
                 case "deploy": w.Deploy(); break;
+                case "fleet": w.Fleet(); break;
                 case "biz": w.BizRoom(); break;
                 case "airport": w.Terminal(); break;
                 case "greathall": w.GreatHall(); break;
@@ -209,7 +211,7 @@ namespace PocketPet
             for (int z = z0; z < z1; z++) if (System.Array.IndexOf(gaps, z) < 0) Grid.SetWall(new Vector2Int((int)O.x + x - 1, (int)O.z + z), new Vector2Int((int)O.x + x, (int)O.z + z), true);
         }
 
-        public void Daylight(float dark) { if (Id == "army") CampDaylight(dark); if (Id == "deploy") DeployDaylight(dark); if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
+        public void Daylight(float dark) { if (Id == "army") CampDaylight(dark); if (Id == "deploy") DeployDaylight(dark); if (Id == "fleet") FleetDaylight(dark); if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
 
         // ---------- Hearth Kitchen ----------
 

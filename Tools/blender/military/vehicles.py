@@ -394,9 +394,209 @@ def heli():
         B("TailRotor", "Tail blade", (0.18, 0.04, 1.5), (-9.0 + math.cos(a) * 0.0, 0.24, 3.1), "Trim", rot=(0, a, 0))
     return "Ironwood Kite"
 
+# ------------------------------------------------------------ ships
+
+def loft(group, name, stations, m, wl=0.0):
+    """Ship hull from stations (x, halfBeam at deck, halfBeam at waterline, keelZ, deckZ), bow first.
+    Each pair of stations becomes one convex piece, so the hull follows the curve of the bow."""
+    for (a, b) in zip(stations, stations[1:]):
+        pts = []
+        for (x, bd, bw, kz, dz) in (a, b):
+            for y in (bd, -bd): pts.append((x, y, dz))
+            for y in (bw, -bw): pts.append((x, y, wl))
+            for y in (bw * 0.55, -bw * 0.55): pts.append((x, y, kz))
+            pts.append((x, 0, kz - 0.01))
+        H(group, name, pts, m)
+
+def destroyer():
+    materials("#7D8790", "#1A1B20")
+    mat("Hull", hex3("#6F7880"), metal=0.2, rough=0.6)
+    mat("Boot", hex3("#5A2320"), rough=0.7)
+    mat("Deck", hex3("#5B5F63"), rough=0.85)
+    S = [(40, 0.2, 0.05, 1.5, 6.2), (36, 2.4, 1.2, -0.5, 6.0), (30, 4.2, 3.0, -2.5, 5.6), (20, 5.4, 4.6, -3.6, 5.2), (5, 5.8, 5.2, -3.9, 5.0),
+         (-15, 5.8, 5.2, -3.9, 5.0), (-30, 5.4, 4.8, -3.6, 5.0), (-38, 4.8, 4.2, -2.6, 5.0), (-40, 4.4, 3.8, -1.4, 5.0)]
+    loft("Body", "Hull", S, "Hull")
+    loft("Body", "Boot top", [(x, bw * 1.01 + 0.02, bw * 1.01 + 0.02, -0.6, 0.35) for (x, bd, bw, kz, dz) in S[1:]], "Boot")
+    # Deck plates on top of the hull.
+    for (a, b) in zip(S, S[1:]):
+        H("Body", "Deck", [(a[0], a[1] - 0.05, a[4] + 0.02), (a[0], -a[1] + 0.05, a[4] + 0.02), (b[0], b[1] - 0.05, b[4] + 0.02), (b[0], -b[1] + 0.05, b[4] + 0.02),
+                           (a[0], a[1] - 0.05, a[4] - 0.1), (a[0], -a[1] + 0.05, a[4] - 0.1), (b[0], b[1] - 0.05, b[4] - 0.1), (b[0], -b[1] + 0.05, b[4] - 0.1)], "Deck")
+    # Superstructure: forward block with the bridge, mast, funnel, hangar aft.
+    H("Body", "Bridge block", sym([(18, 4.0, 5.0), (18, 3.4, 11.0), (6, 4.6, 5.0), (6, 4.6, 11.4), (16.5, 3.0, 13.2), (8, 3.6, 13.4)]), "Matte")
+    for s_ in (1, -1):
+        B("Glass", "Bridge windows", (0.1, 2.6, 0.9), (17.3, s_ * 1.6, 12.0), "Glass", rot=(0, math.radians(-18), s_ * 0.35))
+        B("Body", "Bridge wing", (2.0, 1.4, 0.15), (13.5, s_ * 4.8, 11.3), "Matte")
+        B("Body", "Lifeboat", (5.5, 1.3, 1.3), (-4, s_ * 4.6, 6.6), "Accent", bevel=0.4)
+        for k in range(4):
+            Cy("Body", "Life raft", 0.5, 1.4, (-12 - k * 1.5, s_ * 5.4, 5.8), "Accent", axis='X', verts=12)
+    H("Body", "Mid block", sym([(6, 4.2, 5.0), (6, 4.2, 8.4), (-18, 4.4, 5.0), (-18, 4.4, 8.0)]), "Matte")
+    H("Body", "Funnel", sym([(-2, 1.6, 8.0), (-2, 1.3, 12.6), (-8.5, 1.9, 8.0), (-8.2, 1.6, 12.6)]), "Matte")
+    B("Body", "Funnel cap", (6.0, 2.6, 0.5), (-5.2, 0, 12.8), "Trim")
+    H("Body", "Hangar", sym([(-18, 4.4, 5.0), (-18, 4.2, 9.2), (-26, 4.4, 5.0), (-26, 4.2, 9.2)]), "Matte")
+    B("Body", "Hangar door", (0.1, 6.0, 3.6), (-26.05, 0, 7.0), "Trim")
+    # Flight deck markings aft.
+    B("Body", "Flight deck line", (12, 0.2, 0.02), (-33, 0, 5.05), "HeadLens")
+    Cy("Body", "Flight deck circle", 3.2, 0.02, (-33, 0, 5.04), "Disc", axis='Z', verts=28)
+    Cy("Body", "Flight deck circle", 3.0, 0.03, (-33, 0, 5.045), "Deck", axis='Z', verts=28)
+    # Mast with yards and the radar (the radar is its own piece so it can turn).
+    H("Body", "Mast", sym([(12.5, 1.2, 13.2), (9.5, 1.4, 13.2), (11.6, 0.4, 22.0), (10.2, 0.45, 22.0)]), "Matte")
+    for z, w in ((16.5, 6.0), (19.5, 4.2)):
+        B("Body", "Yard", (0.2, w, 0.2), (11.0, 0, z), "Trim")
+    PIVOTS["Radar"] = (10.9, 0, 22.6)
+    B("Radar", "Radar", (0.6, 4.4, 1.0), (10.9, 0, 22.8), "Disc")
+    Cy("Radar", "Radar post", 0.2, 0.6, (10.9, 0, 22.3), "Trim", axis='Z', verts=10)
+    # Phased-array panels on the bridge block, missile cells forward, close-in gun aft.
+    for s_ in (1, -1):
+        B("Body", "Array panel", (2.6, 0.12, 2.6), (12.5, s_ * 4.2, 9.6), "Trim", rot=(s_ * 0.2, 0, 0))
+    for i in range(4):
+        for j in range(2):
+            B("Body", "Missile cell", (1.0, 1.0, 0.1), (24.5 - i * 1.1, -0.6 + j * 1.2, 5.32), "Trim")
+    Cy("Body", "CIWS base", 0.9, 1.0, (-16.5, 0, 8.9), "Matte", axis='Z', verts=16)
+    Cy("Body", "CIWS dome", 0.7, 1.4, (-16.5, 0, 10.0), "HeadLens", axis='Z', verts=16, r2=0.5)
+    Cy("Body", "CIWS barrel", 0.12, 1.6, (-15.4, 0, 9.5), "Trim", axis='X', verts=10)
+    # Railings round the deck edge.
+    for (a, b) in zip(S[1:], S[2:]):
+        for s_ in (1, -1):
+            for x in range(int(b[0]), int(a[0]), 2):
+                f = (x - b[0]) / (a[0] - b[0])
+                y = (b[1] + (a[1] - b[1]) * f) - 0.1
+                B("Body", "Stanchion", (0.05, 0.05, 1.0), (x, s_ * y, b[4] + 0.5), "Disc")
+            B("Body", "Rail", (a[0] - b[0], 0.04, 0.04), ((a[0] + b[0]) / 2, s_ * ((a[1] + b[1]) / 2 - 0.1), b[4] + 1.0), "Disc")
+    # Anchor, hull number, bow wave stripe.
+    for s_ in (1, -1):
+        B("Body", "Anchor", (1.0, 0.1, 1.2), (34.5, s_ * 2.0, 4.2), "Trim")
+        for k, ch in enumerate((0, 1)):
+            B("Body", "Hull number", (1.0, 0.05, 2.2), (31.5 - k * 1.4, s_ * 3.85, 3.0), "HeadLens")
+    # Forward deck gun: turret + barrel.
+    PIVOTS["Turret"] = (28.0, 0, 5.4)
+    H("Turret", "Gun house", sym([(29.8, 1.0, 5.3), (29.4, 0.7, 7.1), (26.4, 1.5, 5.3), (26.2, 1.4, 7.4), (24.8, 1.5, 5.3), (24.8, 1.4, 7.2)]), "Matte")
+    PIVOTS["Gun"] = (29.2, 0, 6.3)
+    Cy("Gun", "Barrel", 0.18, 6.5, (32.3, 0, 6.3), "Matte", axis='X', verts=16, r2=0.14)
+    Cy("Gun", "Muzzle", 0.17, 0.4, (35.5, 0, 6.3), "Trim", axis='X', verts=16)
+    return "Destroyer Stalwart"
+
+def patrolboat():
+    materials("#7D8790", "#1A1B20")
+    mat("Hull", hex3("#6F7880"), metal=0.2, rough=0.6)
+    mat("Deck", hex3("#5B5F63"), rough=0.85)
+    S = [(9.5, 0.1, 0.05, 0.9, 2.3), (8, 1.4, 0.7, -0.2, 2.2), (5, 2.4, 1.9, -0.9, 2.0), (0, 2.7, 2.4, -1.0, 1.9), (-8, 2.6, 2.4, -0.9, 1.8), (-9, 2.5, 2.3, -0.6, 1.8)]
+    loft("Body", "Hull", S, "Hull")
+    for (a, b) in zip(S, S[1:]):
+        H("Body", "Deck", [(a[0], a[1] - 0.05, a[4] + 0.02), (a[0], -a[1] + 0.05, a[4] + 0.02), (b[0], b[1] - 0.05, b[4] + 0.02), (b[0], -b[1] + 0.05, b[4] + 0.02), (a[0], 0, a[4] - 0.1), (b[0], 0, b[4] - 0.1)], "Deck")
+    H("Body", "Cabin", sym([(3.5, 1.6, 2.0), (3.0, 1.3, 4.0), (-3.0, 1.8, 1.9), (-3.0, 1.6, 4.1)]), "Matte")
+    for s_ in (1, -1):
+        B("Glass", "Window", (0.08, 1.2, 0.7), (3.2, s_ * 0.7, 3.3), "Glass", rot=(0, math.radians(-20), s_ * 0.3))
+        B("Glass", "Side window", (1.6, 0.06, 0.6), (0.8, s_ * 1.56, 3.3), "Glass")
+        for k in range(6):
+            Cy("Body", "Fender", 0.22, 0.6, (5 - k * 2.4, s_ * 2.55, 1.6), "Tire", axis='Z', verts=10)
+    B("Body", "Mast", (0.2, 0.2, 3.2), (-0.5, 0, 5.6), "Trim")
+    B("Body", "Radar", (0.3, 1.6, 0.25), (-0.5, 0, 6.8), "Disc")
+    PIVOTS["Turret"] = (6.2, 0, 2.2)
+    Cy("Turret", "Gun ring", 0.5, 0.5, (6.2, 0, 2.45), "Matte", axis='Z', verts=14)
+    B("Turret", "Shield", (0.06, 1.2, 0.7), (6.7, 0, 2.9), "Matte")
+    PIVOTS["Gun"] = (6.2, 0, 2.9)
+    mg("Gun", 6.2, 0, 2.9, 0, 1.7)
+    mg("Body", -6.8, 0, 2.6, math.pi, 1.6)
+    return "Patrol boat"
+
+def skiff():
+    materials("#D9D3C4", "#8C1F1A")
+    mat("Hull", hex3("#C8C2B4"), rough=0.6)
+    S = [(5.0, 0.1, 0.05, 0.6, 1.3), (4.0, 0.9, 0.5, -0.1, 1.2), (2.0, 1.3, 1.1, -0.45, 1.05), (-3.5, 1.3, 1.2, -0.4, 1.0), (-4.0, 1.25, 1.15, -0.2, 1.0)]
+    loft("Body", "Hull", S, "Hull")
+    B("Body", "Red stripe", (8.0, 2.7, 0.15), (0.2, 0, 0.85), "Accent")
+    B("Body", "Console", (1.0, 0.9, 1.0), (0.2, 0, 1.5), "Matte")
+    B("Glass", "Screen", (0.05, 0.8, 0.4), (0.75, 0, 2.15), "Glass", rot=(0, math.radians(-25), 0))
+    B("Body", "Outboard", (0.6, 0.5, 1.1), (-4.2, 0.45, 1.0), "Trim")
+    B("Body", "Outboard", (0.6, 0.5, 1.1), (-4.2, -0.45, 1.0), "Trim")
+    PIVOTS["Turret"] = (2.8, 0, 1.2)
+    Cy("Turret", "Post", 0.06, 0.6, (2.8, 0, 1.5), "Disc", axis='Z', verts=8)
+    PIVOTS["Gun"] = (2.8, 0, 1.85)
+    mg("Gun", 2.8, 0, 1.85, 0, 1.5)
+    return "Red Talon skiff"
+
+def gunboat():
+    materials("#6E6A5E", "#8C1F1A")
+    mat("Hull", hex3("#5E5B52"), rough=0.7)
+    mat("Deck", hex3("#4E4A42"), rough=0.85)
+    S = [(15, 0.1, 0.05, 1.0, 3.2), (13, 1.8, 0.9, -0.5, 3.0), (8, 3.4, 2.8, -1.6, 2.8), (0, 3.8, 3.4, -1.8, 2.6), (-12, 3.6, 3.3, -1.6, 2.6), (-14, 3.4, 3.1, -1.0, 2.6)]
+    loft("Body", "Hull", S, "Hull")
+    for (a, b) in zip(S, S[1:]):
+        H("Body", "Deck", [(a[0], a[1] - 0.05, a[4] + 0.02), (a[0], -a[1] + 0.05, a[4] + 0.02), (b[0], b[1] - 0.05, b[4] + 0.02), (b[0], -b[1] + 0.05, b[4] + 0.02), (a[0], 0, a[4] - 0.1), (b[0], 0, b[4] - 0.1)], "Deck")
+    H("Body", "Deckhouse", sym([(3, 2.4, 2.6), (2, 2.0, 6.0), (-6, 2.6, 2.6), (-6, 2.4, 6.0)]), "Matte")
+    B("Glass", "Bridge glass", (0.1, 3.4, 0.8), (2.2, 0, 5.2), "Glass", rot=(0, math.radians(-15), 0))
+    B("Body", "Mast", (0.3, 0.3, 5.0), (-2, 0, 8.4), "Trim")
+    B("Body", "Talon banner", (0.05, 1.4, 0.9), (-2.1, 0, 10.0), "Accent")
+    for s_ in (1, -1):
+        Cy("Body", "Fuel drum", 0.35, 0.9, (-10, s_ * 2.2, 3.1), "Accent", axis='Z', verts=12)
+    PIVOTS["Turret"] = (9.5, 0, 2.9)
+    H("Turret", "Gun house", sym([(10.8, 0.7, 2.9), (10.5, 0.5, 4.1), (8.6, 1.0, 2.9), (8.6, 0.9, 4.2)]), "Matte")
+    PIVOTS["Gun"] = (10.4, 0, 3.6)
+    Cy("Gun", "Barrel", 0.1, 3.4, (12.1, 0, 3.6), "Matte", axis='X', verts=12)
+    return "Red Talon gunboat"
+
+def freighter():
+    materials("#3E5A6E", "#8C1F1A")
+    mat("Hull", hex3("#2E3A44"), rough=0.6)
+    mat("Boot", hex3("#6A2420"), rough=0.7)
+    mat("Deck", hex3("#5E4A3A"), rough=0.85)
+    S = [(34, 0.2, 0.05, 1.5, 7.0), (31, 3.2, 1.6, -0.5, 6.8), (26, 5.6, 4.6, -3.0, 6.4), (10, 6.0, 5.8, -3.6, 6.2), (-24, 6.0, 5.8, -3.6, 6.2), (-32, 5.6, 5.2, -2.6, 6.4), (-35, 5.0, 4.6, -1.0, 6.6)]
+    loft("Body", "Hull", S, "Hull")
+    loft("Body", "Boot top", [(x, bw * 1.01 + 0.02, bw * 1.01 + 0.02, -0.6, 0.4) for (x, bd, bw, kz, dz) in S[1:]], "Boot")
+    for (a, b) in zip(S, S[1:]):
+        H("Body", "Deck", [(a[0], a[1] - 0.05, a[4] + 0.02), (a[0], -a[1] + 0.05, a[4] + 0.02), (b[0], b[1] - 0.05, b[4] + 0.02), (b[0], -b[1] + 0.05, b[4] + 0.02), (a[0], 0, a[4] - 0.1), (b[0], 0, b[4] - 0.1)], "Deck")
+    # Stacked containers in bays, a crane, the accommodation block aft.
+    cols = ["#B5462E", "#2F5E7A", "#C9A227", "#4E6B3A", "#7A3E6E", "#D9D3C4"]
+    k = 0
+    for bay in range(5):
+        x = 22 - bay * 8.5
+        for row in range(3):
+            for tier in range(1 + (bay + row) % 3):
+                c = cols[k % len(cols)]; k += 1
+                mat("Box" + str(k), hex3(c), rough=0.7)
+                B("Body", "Container", (6.0, 2.4, 2.5), (x, -2.6 + row * 2.6, 7.5 + tier * 2.55), "Box" + str(k))
+                B("Body", "Container ribs", (6.05, 2.45, 0.08), (x, -2.6 + row * 2.6, 6.4 + tier * 2.55), "Trim")
+    H("Body", "Accommodation", sym([(-24, 5.5, 6.2), (-24, 5.0, 15.0), (-32, 5.2, 6.4), (-32, 5.0, 15.0)]), "Matte")
+    B("Glass", "Bridge glass", (0.1, 9.0, 1.2), (-23.95, 0, 13.6), "Glass")
+    B("Body", "Bridge roof", (8.6, 11.6, 0.3), (-27.8, 0, 15.2), "Trim")
+    H("Body", "Funnel", sym([(-29, 1.4, 15), (-29, 1.2, 19.5), (-33, 1.6, 15), (-33, 1.4, 19.5)]), "Accent")
+    for s_ in (1, -1):
+        B("Body", "Crane post", (0.6, 0.6, 7.0), (0, s_ * 5.2, 9.7), "Accent")
+        B("Body", "Crane jib", (9.0, 0.4, 0.4), (3.5, s_ * 5.2, 13.0), "Accent", rot=(0, math.radians(-15), 0))
+    return "Arms freighter"
+
+def sub():
+    materials("#1C1E21", "#5A2320")
+    mat("Hull", hex3("#202326"), metal=0.2, rough=0.5)
+    # A long rounded hull: lofted circular sections.
+    secs = [(30, 0.3), (28.5, 2.2), (25, 3.4), (18, 3.9), (-14, 3.9), (-20, 3.4), (-25, 2.3), (-28, 1.0), (-29, 0.3)]
+    for (a, b) in zip(secs, secs[1:]):
+        pts = []
+        for (x, r) in (a, b):
+            for i in range(16):
+                t = i / 16 * math.tau
+                pts.append((x, math.cos(t) * r, math.sin(t) * r))
+        H("Body", "Hull", pts, "Hull")
+    # Sail (fin) with planes, the periscope and masts (the periscope is its own piece).
+    H("Body", "Sail", sym([(14, 0.4, 3.0), (11, 1.2, 3.2), (6, 1.2, 3.2), (13.5, 0.4, 7.8), (11, 1.0, 8.0), (6.8, 1.0, 8.0)]), "Hull")
+    for s_ in (1, -1):
+        B("Body", "Sail plane", (1.8, 2.8, 0.12), (10.0, s_ * 2.6, 6.2), "Hull")
+        B("Body", "Stern plane", (2.4, 3.2, 0.12), (-25.5, s_ * 3.4, 0), "Hull")
+        B("Body", "Draft marks", (0.05, 0.03, 2.0), (26, s_ * 2.8, -0.4), "HeadLens")
+    B("Body", "Rudder", (2.4, 0.12, 6.5), (-25.5, 0, 0), "Hull")
+    Cy("Body", "Propeller", 1.8, 0.4, (-29.2, 0, 0), "Disc", axis='X', verts=7)
+    for i in range(5):
+        B("Body", "Hatch", (1.0, 1.0, 0.06), (20 - i * 7, 0, 3.92), "Trim")
+    PIVOTS["Periscope"] = (11.5, 0, 8.0)
+    Cy("Periscope", "Periscope", 0.13, 4.0, (11.5, 0, 10.0), "Disc", axis='Z', verts=12)
+    B("Periscope", "Periscope head", (0.45, 0.32, 0.5), (11.6, 0, 12.1), "Disc")
+    B("Glass", "Periscope glass", (0.05, 0.22, 0.22), (11.85, 0, 12.15), "Glass")
+    Cy("Body", "Snorkel", 0.16, 2.0, (8.5, 0, 9.0), "Trim", axis='Z', verts=10)
+    return "Submarine Ironwood Deep"
+
 # ------------------------------------------------------------ build + export
 
-BUILDERS = {"bl-heli": heli, "bl-tank": tank, "bl-talontank": talontank, "bl-ram": ram, "bl-technical": technical}
+BUILDERS = {"bl-destroyer": destroyer, "bl-patrolboat": patrolboat, "bl-skiff": skiff, "bl-gunboat": gunboat, "bl-freighter": freighter, "bl-sub": sub, "bl-heli": heli, "bl-tank": tank, "bl-talontank": talontank, "bl-ram": ram, "bl-technical": technical}
 
 def finish(out, name):
     sc = bpy.context.scene
