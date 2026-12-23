@@ -224,7 +224,7 @@ namespace PocketPet
             AirportTick();
             if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision();
 
-            if (Hud.Walking && !InCar && !Sniping && !garageRide)
+            if (Hud.Walking && !InCar && !Sniping && !garageRide && !onCoaster)
             {
                 var v = Hud.Stick.Value;
                 if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
@@ -329,7 +329,7 @@ namespace PocketPet
                 if (t != null && !full && TryPrimary(t)) return;
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
-            if (full) return;
+            if (full || You.Bike != null) return;      // riding: a stray tap doesn't throw you off
             var ground = new Plane(Vector3.up, Vector3.up * ParkingGarage.FootY);
             if (ground.Raycast(ray, out float d))
             {
@@ -791,6 +791,7 @@ namespace PocketPet
             if (OnlyShots == "pine") { yield return PineShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm3") { yield return PalmLifeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm2") { yield return PalmFunShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "pier") { yield return PierShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm") { yield return PalmShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "bay") { yield return BayShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "cottage") { yield return CottageShots((n, w) => Snap(n, w)); yield return BowlShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

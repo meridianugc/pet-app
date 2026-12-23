@@ -43,7 +43,7 @@ namespace PocketPet
             const float Step = 340f;
             var cands = new List<(Road r, float s, float d)>();
             for (float ax = World.xMin + Step / 2; ax < World.xMax; ax += Step)
-                for (float az = World.yMin + Step / 2; az < World.yMax; az += Step)
+                for (float az = -880 + Step / 2; az < World.yMax; az += Step)
                 {
                     var anchor = new Vector2(ax, az);
                     cands.Clear();
