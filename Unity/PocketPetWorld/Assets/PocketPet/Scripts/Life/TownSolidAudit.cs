@@ -157,6 +157,12 @@ namespace PocketPet
         static Rect Shrink(Rect r, float by) => Rect.MinMaxRect(r.xMin + by, r.yMin + by, r.xMax - by, r.yMax - by);
         static Rect Clip(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Max(a.xMin, b.xMin), Mathf.Max(a.yMin, b.yMin), Mathf.Min(a.xMax, b.xMax), Mathf.Min(a.yMax, b.yMax));
 
+        /// Things that keep stopping you even when small or thin: building walls, highway barriers
+        /// and medians, bridge piers, docks, cliffs and anything that keeps you on a deck.
+        static readonly string[] KeepWords = { "wall", "barrier", "divider", "parapet", "tunnel", "jersey", "pier", "pillar", "bridge", "dock", "cliff", "pylon", "deck", "guard" };
+
+        static bool Small(Rect r) => r.width * r.height <= 9f && Mathf.Max(r.width, r.height) <= 4.5f;
+
         /// Hand-tuned spots that must stay exactly as they are: home, its yard and garage.
         static bool AuditSkip(Rect r) =>
             r.width > 80 || r.height > 80 || r.width * r.height < 0.01f
@@ -172,6 +178,20 @@ namespace PocketPet
             var report = new StringBuilder();
             var near = new List<int>();
             var onRoad = new StringBuilder();
+            var passable = new HashSet<Rect>();
+            var propNames = new Dictionary<string, int>();
+            bool Prop(Rect r, List<int> near, bool wet)
+            {
+                if (wet) return false;
+                foreach (int i in near)
+                {
+                    string n = feet[i].Name.ToLowerInvariant();
+                    foreach (var k in KeepWords) if (n.Contains(k)) return false;
+                }
+                if (!Small(r) && Mathf.Min(r.width, r.height) > 0.7f) return false;
+                foreach (int i in near) { propNames.TryGetValue(feet[i].Name, out int c); propNames[feet[i].Name] = c + 1; }
+                return true;
+            }
             void Judge(Rect s)
             {
                 if (verdict.ContainsKey(s)) return;
@@ -186,7 +206,7 @@ namespace PocketPet
                     report.AppendLine("GHOST  " + Fmt(s));
                     return;
                 }
-                if (near.Count == 0) { verdict[s] = s; return; }
+                if (near.Count == 0) { verdict[s] = s; if (Small(s)) passable.Add(s); return; }
                 if (!giant)
                 {
                     bool seen = false;
@@ -223,6 +243,7 @@ namespace PocketPet
                     s = t;
                 }
                 else verdict[s] = s;
+                if (Prop(s, near, wet)) { passable.Add(s); return; }
                 // Anything still standing on a street gets listed so it can be checked by eye.
                 foreach (var r in Roads)
                 {
@@ -249,6 +270,15 @@ namespace PocketPet
             removed = Apply(Solids);
             Apply(carSolids);
             foreach (var kv in verdict) if (kv.Value != null && kv.Value.Value != kv.Key) shrunk++;
+            // Props don't stop anyone anymore: you go right through benches, signs, lamps, trees, fences.
+            int props = 0;
+            for (int i = Solids.Count - 1; i >= 0; i--) if (passable.Contains(Solids[i])) { Solids.RemoveAt(i); props++; }
+            for (int i = carSolids.Count - 1; i >= 0; i--) if (passable.Contains(carSolids[i])) carSolids.RemoveAt(i);
+            var top = new List<KeyValuePair<string, int>>(propNames);
+            top.Sort((a, b) => b.Value.CompareTo(a.Value));
+            report.Append("PROPS made pass-through: " + props + ". Kinds: ");
+            for (int i = 0; i < top.Count && i < 60; i++) report.Append(top[i].Key + " " + top[i].Value + ", ");
+            report.AppendLine();
             // Everything that only belongs to hidden things starts switched off.
             foreach (var x in switchable) { switchOn.Add(false); while (Solids.Remove(x.r)) { } while (carSolids.Remove(x.r)) { } }
             return "Solids audit: " + verdict.Count + " checked, " + removed + " ghosts removed, " + shrunk + " shrunk, " + switchable.Count + " tied to hidden things, " + feet.Count + " meshes, " + upright.Count + " upright cells\n" + report + onRoad;
