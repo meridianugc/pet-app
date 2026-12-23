@@ -191,7 +191,7 @@ namespace PocketPet
             for (int i = 0; i + 1 < c.Length; i++)
             {
                 var a = Ring(c[i]); var b = Ring(c[i + 1]);
-                for (int j = 0; j < 7; j++) Q(j == 0 || j == 6 ? body : body, b[j], b[j + 1], a[j + 1], a[j]);
+                for (int j = 0; j < 7; j++) Q(body, b[j], a[j], a[j + 1], b[j + 1]);
             }
             var n0 = Ring(c[0]); var n1 = Ring(c[c.Length - 1]);
             for (int j = 0; j < 3; j++) { Q(j == 0 ? trim : body, n0[7 - j], n0[6 - j], n0[j + 1], n0[j]); Q(j == 0 ? trim : body, n1[j], n1[j + 1], n1[6 - j], n1[7 - j]); }

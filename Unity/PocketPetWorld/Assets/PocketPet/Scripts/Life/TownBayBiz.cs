@@ -19,6 +19,14 @@ namespace PocketPet
         {
             switch (s.Id)
             {
+                case "bank": BayBank(s, inner, north, k); return true;
+                case "lumen": BayLumen(s, inner, north, k); return true;
+                case "news": BayNews(s, inner, north, k); return true;
+                case "hawks": BayArena(s, inner, north, k); return true;
+                case "karts": BayKarts(s, inner, north, k); return true;
+                case "logistics": BayFreight(s, inner, north, k); return true;
+                case "keystone": BaySite(s, inner, north, k); return true;
+                case "storage": BayStorage(s, inner, north, k); return true;
                 case "bolt": BayBurger(s, inner, north, k); return true;
                 case "gym": BayGym(s, inner, north, k); return true;
                 case "brewery": BayBrewery(s, inner, north, k); return true;
@@ -55,7 +63,7 @@ namespace PocketPet
             }
             float tall = look.Floors * look.Tall; Shaft(k, st, foot, ShopTall, look.Floors, seed); float top = ShopTall + tall;
             BayCornice(b, st, foot, top, seed); ShadeFoot(k, foot); BayFile(foot, top + 1.2f);
-            if (st.Masonry) { var e = b.Side(foot, 0); int fl = look.Floors + 1; b.F.Details.Add(d => WallParts(d, st, e, fl, seed, e.Out)); }
+            if (st.Masonry) { var e = b.Side(foot, 0); int fl = look.Floors; b.F.Details.Add(d => WallParts(d, st, e, fl, seed, e.Out)); }
             // The big sign on the roof, on its own steel legs.
             var roof = b.Pen(k, 0, 1.6f, 0, top + 0.7f); var steel = Pt("#33373C", 0.5f);
             foreach (float x in new[] { -1.6f, 1.6f }) { roof.Tube(steel, V(x, 0, 0.25f), V(x, 3.4f, 0.25f), 0.07f, 6); roof.Tube(steel, V(x, 0.1f, 1.9f), V(x, 2.6f, 0.3f), 0.05f, 5); }
@@ -387,7 +395,7 @@ namespace PocketPet
 
         void BayBrewery(BizSite s, Rect inner, bool north, int seed)
         {
-            var b = new BayLot(inner, north, 13) { F = OpenBay(inner) }; var k = b.K; var p = b.Pen(k); const float half = 24, deep = 20, high = 8.4f; var st = Tailored(0, "#8E4B34", "#C9B79C", "#C8D6DA", 3.8f); var foot = b.R(-half, half, 0, deep); var steel = Nickel; var copper = Pt("#B8703A", 0.85f);
+            var b = new BayLot(inner, north, 13) { F = OpenBay(inner) }; var k = b.K; var p = b.Pen(k); const float half = 24, deep = 20, high = 8.4f; var st = Tailored(0, "#8E4B34", "#C9B79C", "#C8D6DA", 3.8f); var foot = b.R(-half, half, 0, deep); var steel = Nickel; var copper = Sf("brushed", "#A8683C");
             var gaps = new[] { (-17.4f, 5.4f), (-5.6f, 5.4f) }; BayGround(b, st, foot, half * 2, gaps, "#2C1D12"); BayBack(b, st, foot, seed); Shaft(k, st, foot, ShopTall, 1, seed);
             for (int i = 0; i < 2; i++) { int sd = seed + i; bool tap = i == 0; BayShop(b, new MainShop { Name = tap ? "Taproom" : "Bottle Shop", Color = "#8A5A2B", Kind = tap ? "tap" : "deli", Frame = "#2C1D12" }, gaps[i].Item1, 5.4f, 0, sd, 0, (q, glass, inside, w) => BayFit(tap ? "tap" : "none", q, glass, inside, w, sd, s.Color)); BayName(b, gaps[i].Item1, 3.62f, -0.09f, tap ? "THE TAPROOM" : "BOTTLE SHOP", "#F2DDB0", 8, 0.6f); }
             // Two gables with a monitor between, the name painted on the brick.
