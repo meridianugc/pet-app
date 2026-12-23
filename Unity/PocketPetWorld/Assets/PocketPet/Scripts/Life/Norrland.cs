@@ -112,7 +112,7 @@ namespace PocketPet
             yield return Abroad.FlushKits(L, kits, "Norrland");
             yield return Forest();
             Doors.Clear();
-            Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A");
+            Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A", true);
             Doors["cafe"] = Abroad.FrontDoor(L, K, Height, 690, -216, "Kaffe & Bulle", "#F6EBD9", "#8E2A20");
             People(); yield return null;
 

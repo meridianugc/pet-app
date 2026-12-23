@@ -18,7 +18,7 @@ namespace PocketPet
             public string[] Walls, Shutters = { "#3F5A45", "#5B4632", "#4E6470", "#2F4A3A" };
             public float Zoom = 1, Floor = 3.5f;
             public Vector4 Cell, Win, Bars, Life = new Vector4(0.5f, 0.6f, 0.06f, 0), Shut;
-            public bool Rustic, Noble;           // cut stone at the foot; pediments over the best windows
+            public bool Rustic, Noble, Quiet;           // cut stone at the foot; pediments over the best windows
             public float Balconies = 0.1f, Flowers = 0.12f, Wash;
             public EuroTop[] Tops = { EuroTop.Tiles };
             public int Shops = 6;                // which table of shops
@@ -36,13 +36,13 @@ namespace PocketPet
             ["noble"] = new EuroLook { Walls = new[] { "#E2D3B4", "#D9BC8E", "#CFA377", "#E9DEC6", "#C98F6A", "#D8C7A2", "#DDB88A", "#C7B08A" }, Trim = "#EFE7D6", Frame = "#3A3128", Foot = "#C9BB9E", Rustic = true, Noble = true, Floor = 4,
                 Cell = new Vector4(3, 4, 1, 5.5f), Win = new Vector4(0.86f, 0.7f, 2.95f, 0.3f), Bars = new Vector4(2, 3, 0.055f, 0.16f), Shut = new Vector4(0, 0, 0, 0.2f), Tops = new[] { EuroTop.Tiles, EuroTop.Terrace, EuroTop.Low }, Balconies = 0.14f, Flowers = 0.03f },
             // Positina: sherbet colors, arched windows, white terraces.
-            ["riviera"] = new EuroLook { Walls = new[] { "#F2C9A8", "#F4E3B8", "#EFA58C", "#F6F0E2", "#F3D27E", "#E9B7B0", "#DDE3D2", "#F0B878" }, Trim = "#FAF6EC", Frame = "#F7F2E6", Foot = "#EFE6D4", Shutters = new[] { "#3E7F86", "#4C6B45", "#7A4A32", "#2F5F8A" }, RoofHex = "#C0704A",
+            ["riviera"] = new EuroLook { Quiet = true, Walls = new[] { "#F2C9A8", "#F4E3B8", "#EFA58C", "#F6F0E2", "#F3D27E", "#E9B7B0", "#DDE3D2", "#F0B878" }, Trim = "#FAF6EC", Frame = "#F7F2E6", Foot = "#EFE6D4", Shutters = new[] { "#3E7F86", "#4C6B45", "#7A4A32", "#2F5F8A" }, RoofHex = "#C0704A",
                 Cell = new Vector4(3, 3.4f, 1, 4), Win = new Vector4(0.95f, 0.5f, 2.55f, 0.24f), Bars = new Vector4(2, 2, 0.05f, 0), Shut = new Vector4(0.52f, 3, 1, 0.13f), Tops = new[] { EuroTop.Terrace, EuroTop.Terrace, EuroTop.Tiles }, Balconies = 0.34f, Flowers = 0.3f, Wash = 0.04f },
             // Laguna Serena: brick reds and pinks, pointed windows in white stone.
-            ["laguna"] = new EuroLook { Walls = new[] { "#B9583F", "#D98E6A", "#E3B98C", "#C9705A", "#E8CFA8", "#A84A38", "#D9A58A", "#E2B06E" }, Trim = "#F1ECE2", Frame = "#EFE9DC", Foot = "#E4DCCB", Shutters = new[] { "#3E5E3A", "#5C4632", "#2F4A3A", "#6A4A3A" }, Rustic = true,
+            ["laguna"] = new EuroLook { Quiet = true, Walls = new[] { "#B9583F", "#D98E6A", "#E3B98C", "#C9705A", "#E8CFA8", "#A84A38", "#D9A58A", "#E2B06E" }, Trim = "#F1ECE2", Frame = "#EFE9DC", Foot = "#E4DCCB", Shutters = new[] { "#3E5E3A", "#5C4632", "#2F4A3A", "#6A4A3A" }, Rustic = true,
                 Cell = new Vector4(3, 3.5f, 1, 5), Win = new Vector4(0.95f, 0.5f, 2.95f, 0.26f), Bars = new Vector4(2, 3, 0.05f, 0.1f), Shut = new Vector4(0.42f, 3, 2, 0.17f), Tops = new[] { EuroTop.Tiles, EuroTop.Tiles, EuroTop.Terrace }, Balconies = 0.2f, Flowers = 0.16f, Wash = 0.06f },
             // Hill towns and farms: rough stone, brown shutters.
-            ["tuscan"] = new EuroLook { Set = "ashlar", Zoom = 1.5f, Walls = new[] { "#C9AE82", "#BFA27A", "#D3BD94", "#B5986E", "#CBB48E", "#C2A580", "#D8C5A0", "#B9A07C" }, Trim = "#DCCBA8", Frame = "#E3D8C2", Foot = "#B49C76", Shutters = new[] { "#6B4A30", "#5A6B45", "#7A5A3C", "#4C5A48" }, RoofHex = "#B06A45",
+            ["tuscan"] = new EuroLook { Quiet = true, Set = "ashlar", Zoom = 1.5f, Walls = new[] { "#C9AE82", "#BFA27A", "#D3BD94", "#B5986E", "#CBB48E", "#C2A580", "#D8C5A0", "#B9A07C" }, Trim = "#DCCBA8", Frame = "#E3D8C2", Foot = "#B49C76", Shutters = new[] { "#6B4A30", "#5A6B45", "#7A5A3C", "#4C5A48" }, RoofHex = "#B06A45",
                 Cell = new Vector4(3.1f, 3.3f, 1, 4.5f), Win = new Vector4(1.02f, 0.85f, 2.45f, 0.3f), Bars = new Vector4(2, 2, 0.055f, 0), Shut = new Vector4(0.48f, 4, 0, 0.13f), Tops = new[] { EuroTop.Tiles, EuroTop.Gable }, Balconies = 0.05f, Flowers = 0.2f },
             // Norrhamn: stone apartment houses in ochre and rust under copper and black tin.
             ["stone town"] = new EuroLook { Walls = new[] { "#D9AE62", "#B9654A", "#E3C689", "#E4D8BE", "#C7906A", "#9FAE94", "#D8B895", "#A8503F" }, Trim = "#EBE4D6", Frame = "#F4F1EA", Glass = "#BFD0D8", Foot = "#9C958B", Rustic = true, Floor = 3.4f, RoofSet = "copper", RoofHex = "#6E9C8A", Shops = 7,
@@ -81,7 +81,7 @@ namespace PocketPet
         /// One building of a block. R is measured from the middle of its block.
         class EuroLot
         {
-            public Rect R; public float Y; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof;
+            public Rect R; public float Y, Deep; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof;
             public string Sign, SignInk, SignBoard; public int SignSide = -1; public float SignAt; public bool Home;     // somebody's own front door
             public readonly float[] Next = new float[4];                                         // how high the neighbor stands on each side
             public float Tall => EuroFoot + (Floors - 1) * L.Floor;
@@ -110,6 +110,9 @@ namespace PocketPet
             public readonly List<EuroLot> Lots = new List<EuroLot>();
             public readonly List<EuroHouse> Houses = new List<EuroHouse>();
             public readonly List<System.Action<Kit>> Body = new List<System.Action<Kit>>(), Props = new List<System.Action<Kit>>();
+            public readonly List<System.Action<Kit>> Far = new List<System.Action<Kit>>();                // only until its near shape is there
+            public readonly List<EuroTreeSpot> Trees = new List<EuroTreeSpot>();
+            public readonly List<(Vector3 at, int kind, float yaw)> Posts = new List<(Vector3, int, float)>();
             public readonly List<EuroFace> Faces = new List<EuroFace>();
             public GameObject Go; public Kit K, Glow; public Kit[] Shades; public int Made; public bool Ready;
             public readonly List<Mesh> Own = new List<Mesh>(); public readonly List<Renderer> Glows = new List<Renderer>();
@@ -149,16 +152,16 @@ namespace PocketPet
             => EuroAdd(euroOpen, euroLand, r, euroOpen.At.y, look, floors, seed, 0, paint, top, roof);
 
         /// A building on its own, windows and doors all round (streets: the sides with a front, 1 S 2 N 4 W 8 E).
-        public static void EuroAlone(Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets = 15, int paint = -1, int top = -1, string roof = null)
-            => EuroAdd(Loose(l, l.W(r.center.x, 0, r.center.y)), l, r, y, look, floors, seed, streets, paint, top, roof);
+        public static void EuroAlone(Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets = 15, int paint = -1, int top = -1, string roof = null, float deep = 0.6f)
+            => EuroAdd(Loose(l, l.W(r.center.x, 0, r.center.y)), l, r, y, look, floors, seed, streets, paint, top, roof, deep);
 
-        static void EuroAdd(EuroBlock b, Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets, int paint, int top, string roof)
+        static void EuroAdd(EuroBlock b, Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets, int paint, int top, string roof, float deep = 0.6f)
         {
             var world = l.R(r.xMin, r.yMin, r.xMax, r.yMax);
             var s = euroLooks[look]; int h = Mathf.Abs(seed * 7919 + 13);
             var lot = new EuroLot
             {
-                R = new Rect(world.x - b.At.x, world.y - b.At.z, r.width, r.height), Y = y - b.At.y, L = s, Floors = Mathf.Max(1, floors), Seed = h,
+                R = new Rect(world.x - b.At.x, world.y - b.At.z, r.width, r.height), Y = y - b.At.y, L = s, Floors = Mathf.Max(1, floors), Seed = h, Deep = deep,
                 Id = paint >= 0 ? paint : h % 32, Streets = streets, Top = top >= 0 ? (EuroTop)top : s.Tops[h / 7 % s.Tops.Length],
             };
             if (roof != null) lot.Roof = EuroRoofing(roof.Split('|')[0], roof.Split('|')[1]);
@@ -319,7 +322,7 @@ namespace PocketPet
         {
             if (b.K == null)
             {
-                b.K = new Kit { Chart = true }; b.Glow = new Kit(); b.Shades = new[] { new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true } };
+                b.K = new Kit { Chart = true }; b.Glow = new Kit(); b.Shades = new[] { new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true }, new Kit { Chart = true } };
                 b.Made = 0; b.Faces.Clear();
             }
             int i = b.Made++;
@@ -328,6 +331,14 @@ namespace PocketPet
             if (i < b.Houses.Count) { var h = b.Houses[i]; h.Make(new Plot { K = b.K, Glow = b.Glow, O = h.At, R = h.Turn, M = h.Seed % 2 == 0 ? 1 : -1, C = h.C, Seed = h.Seed }); return; }
             i -= b.Houses.Count;
             if (i < b.Body.Count) { b.Body[i](b.K); return; }
+            i -= b.Body.Count;
+            if (i == 0)
+            {
+                foreach (var a in b.Far) a(b.Shades[4]);
+                foreach (var t in b.Trees) FarTree(t.Real ? b.Shades[4] : b.K, t.At - b.At, t);
+                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glow, at, kind, yaw);
+                return;
+            }
             b.Go = new GameObject("Block"); b.Go.transform.SetParent(euroRoot, false); b.Go.transform.position = b.At;
             Made(b.K.Build(b.Go.transform, "Buildings", true, true), b.Own);
             var glow = b.Glow.Build(b.Go.transform, "Window light", false, true); Made(glow, b.Own);
@@ -338,7 +349,11 @@ namespace PocketPet
             {
                 f.Far = b.Shades[f.Side].Build(b.Go.transform, "Shop windows from afar", false, true); Made(f.Far, b.Own);
             }
-            if (b.Houses.Count + b.Props.Count > 0) { var f = new EuroFace { Side = 9, Area = b.Area }; b.Faces.Add(f); }
+            if (b.Houses.Count + b.Props.Count + b.Trees.Count > 0)
+            {
+                var f = new EuroFace { Side = 9, Area = b.Area }; b.Faces.Add(f);
+                f.Far = b.Shades[4].Build(b.Go.transform, "Trees and cars from afar", true, true); Made(f.Far, b.Own);
+            }
             b.K = b.Glow = null; b.Shades = null; b.Ready = true;
         }
 
@@ -369,6 +384,8 @@ namespace PocketPet
                 if (i < b.Houses.Count) { var h = b.Houses[i]; h.Make(new Plot { K = f.K, Holder = f.Near.transform, O = b.At + h.At, R = h.Turn, M = h.Seed % 2 == 0 ? 1 : -1, C = h.C, Seed = h.Seed, Near = true }); return; }
                 i -= b.Houses.Count;
                 if (i < b.Props.Count) { b.Props[i](f.K); return; }
+                i -= b.Props.Count;
+                if (i < b.Trees.Count) { if (b.Trees[i].Real) { NearTree(f.Near.transform, b.Trees[i]); NearTreeParts(f.K, b.Trees[i]); } return; }
             }
             else
             {
@@ -386,7 +403,7 @@ namespace PocketPet
                 }
             }
             var made = f.K.Build(f.Near.transform, "Parts", true, true);
-            Made(made, f.Own); f.K = null; f.Ready = true;
+            Made(made, f.Own); Reach.Sort(f.Near.transform); f.K = null; f.Ready = true;
             euroSight.Add(b, f.Near, f.Far);
         }
 

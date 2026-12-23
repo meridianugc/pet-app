@@ -88,7 +88,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : SwedenUnits.Length, likes = s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : SwedenUnits.Length, likes = s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {
@@ -157,7 +157,7 @@ namespace PocketPet
                     if (n > 0) EuroWall(k, l, e, pier, e.Wide - pier, foot, top, 0, c0 * s.Cell.x, f0 * s.Cell.y);
                     EuroPlain(k, l, e, 0, n > 0 ? pier : e.Wide, foot, top); if (n > 0) EuroPlain(k, l, e, e.Wide - pier, e.Wide, foot, top);
                 }
-                if (!l.On(i)) { EuroPlain(k, l, e, 0, e.Wide, y0 - 0.6f, foot); continue; }
+                if (!l.On(i)) { EuroPlain(k, l, e, 0, e.Wide, y0 - l.Deep, foot); continue; }
                 var f = b.Faces.Find(q => q.Side == i);
                 var lo = b.At + e.P(0, y0); var hi = b.At + e.P(e.Wide, top);
                 if (f == null) { f = new EuroFace { Side = i, Area = new Bounds(lo, Vector3.zero) }; b.Faces.Add(f); }
@@ -365,7 +365,7 @@ namespace PocketPet
                 else if (what == 'W')
                 {
                     float a = mid - s.Cell.x / 2, z = mid + s.Cell.x / 2, lift = 0.35f; EuroBays(l, side, e.Wide, out _, out _, out int c0, out int f0);
-                    Skin(x0, a, y0 - 0.6f, foot); Skin(z, x1, y0 - 0.6f, foot); Skin(a, z, y0 - 0.6f, y0 + lift); Skin(a, z, y0 + lift + s.Win.z + 0.32f, foot);
+                    Skin(x0, a, y0 - l.Deep, foot); Skin(z, x1, y0 - l.Deep, foot); Skin(a, z, y0 - l.Deep, y0 + lift); Skin(a, z, y0 + lift + s.Win.z + 0.32f, foot);
                     // Only the opening and its stone come from the window wall; round it the foot runs on.
                     float m = Mathf.Max(0, s.Win.x - s.Shut.w - 0.02f); Skin(a, a + m, y0 + lift, y0 + lift + s.Win.z + 0.32f); Skin(z - m, z, y0 + lift, y0 + lift + s.Win.z + 0.32f);
                     EuroWall(k, l, e, a + m, z - m, y0 + lift, y0 + lift + s.Win.z + 0.32f, 0, ((c0 + Mathf.RoundToInt(x0 / 3)) % 20) * s.Cell.x + m, f0 * s.Cell.y);
@@ -373,7 +373,7 @@ namespace PocketPet
                 else if (what == 'G' || what == 'H')
                 {
                     // The gate: tall double doors in a stone arch, the light over them.
-                    float w = 0.86f, tall = 2.75f; bool round = l.Seed % 3 != 0; Skin(x0, mid - w, y0 - 0.6f, foot); Skin(mid + w, x1, y0 - 0.6f, foot); Skin(mid - w, mid + w, y0 + tall + (round ? w : 0.5f), foot);
+                    float w = 0.86f, tall = 2.75f; bool round = l.Seed % 3 != 0; Skin(x0, mid - w, y0 - l.Deep, foot); Skin(mid + w, x1, y0 - l.Deep, foot); Skin(mid - w, mid + w, y0 + tall + (round ? w : 0.5f), foot);
                     string[] doors = { "#5A3A24", "#2F4A3A", "#3A2A20", "#6B2F28", "#2B3F54" }; var leaf = Pt(what == 'H' ? l.SignBoard == "#F6F2EA" ? "#2E5E7E" : l.SignBoard : doors[l.Seed / 13 % 5], 0.45f);
                     foreach (int q in new[] { -1, 1 })
                     {
@@ -400,10 +400,10 @@ namespace PocketPet
                     e.Box(k, Sf("slabs", "#A39A8C"), mid - w - 0.3f, mid + w + 0.3f, y0, y0 + 0.13f, 0.34f, 0.25f);
                     var lampAt = e.P(mid + w + 0.55f, y0 + 2.5f, 0.24f); b.Glow.Box(Shapes.Glow(Shapes.Hex("#FFDCA0")), lampAt, V(0.17f, 0.26f, 0.17f), e.Turn, Vector2.one * 0.5f, true, true);
                 }
-                else Skin(x0, x1, y0 - 0.6f, foot);
+                else Skin(x0, x1, y0 - l.Deep, foot);
             }
             // A plinth of harder stone where the wall meets the street, broken by doors and shops.
-            foreach (var (what, x0, x1, _) in Street(l, side)) if (what == 'W' || what == 'P') e.Box(k, Sf("slabs", s.Foot), x0 - 0.02f, x1 + 0.02f, y0 - 0.6f, y0 + 0.42f, 0.07f, 0.02f, false);
+            foreach (var (what, x0, x1, _) in Street(l, side)) if (what == 'W' || what == 'P') e.Box(k, Sf("slabs", s.Foot), x0 - 0.02f, x1 + 0.02f, y0 - l.Deep, y0 + 0.42f, 0.07f, 0.02f, false);
         }
 
         // ---------- Close up ----------
