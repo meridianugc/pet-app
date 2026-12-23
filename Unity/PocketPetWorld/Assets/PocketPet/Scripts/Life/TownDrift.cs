@@ -128,7 +128,7 @@ namespace PocketPet
             var k = new Kit();
             void Flush(string name, bool shadows = true) { k.Build(holder, name, shadows); k = new Kit(); }
             // A piece of road surface between two offsets, following the course.
-            void Band(Material m, float s0, float s1, float l, float r, float y, float uv = 0.25f, float step = 3)
+            void Band(Material m, float s0, float s1, float l, float r, float y, float uv = 0.5f, float step = 3)
             {
                 for (float s = s0; s < s1 - 0.01f; s += step)
                 {
@@ -149,8 +149,8 @@ namespace PocketPet
                 Band(white, s, e, DriftHalf - 0.33f, DriftHalf - 0.15f, 0.036f);
                 Flush("Drift track", false);
             }
-            k.Ground(tar, DriftPits, 0.018f, 0.25f);
-            k.Ground(tar, Rect.MinMaxRect(DriftGateX - 22, 341, DriftGateX + 22, 353), 0.017f, 0.25f);   // the way on and off the track
+            k.Ground(tar, DriftPits, 0.018f, 0.5f);
+            k.Ground(tar, Rect.MinMaxRect(DriftGateX - 22, 341, DriftGateX + 22, 353), 0.017f, 0.5f);   // the way on and off the track
             Flush("Pit lane", false);
 
             foreach (var (from, to, turn) in DriftCorners)

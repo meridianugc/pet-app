@@ -44,10 +44,10 @@ namespace PocketPet
         class Join { public float A, B; public bool Neg, Pos; }
         readonly Dictionary<Road, List<Join>> joins = new Dictionary<Road, List<Join>>();
 
-        static readonly Material DeckSide = Shapes.Mat(Shapes.Hex("#C9C4BA"), 0.18f);
-        static readonly Material DeckUnder = Shapes.Mat(Shapes.Hex("#9A958C"), 0.1f);
-        static readonly Material Fascia = Shapes.Mat(Shapes.Hex("#DDD8CE"), 0.22f);
-        static readonly Material Footing = Shapes.Mat(Shapes.Hex("#8A867E"), 0.08f);
+        static readonly Material DeckSide = Surf.Get("concrete", "#C9C4BA");
+        static readonly Material DeckUnder = Surf.Get("concrete", "#9A958C");
+        static readonly Material Fascia = Surf.Get("concrete", "#DDD8CE");
+        static readonly Material Footing = Surf.Get("concrete", "#8A867E");
         static readonly Material Joint = Shapes.Mat(Shapes.Hex("#3A3D44"), 0.5f);
 
         static float Lat(Road r, Vector3 p) => r.Horizontal ? p.z - r.At : p.x - r.At;

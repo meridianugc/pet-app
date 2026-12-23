@@ -119,7 +119,7 @@ namespace PocketPet
             Ring(c, new Vector2(6.2f, 6.2f), 1.8f, 0.014f, Look.Concrete(0.5f), "Path");
             Look.Ground(root, new Rect(77.1f, -199.5f, 1.8f, 4.5f), 0.014f, Look.Concrete(0.5f), "Path");
             var stone = Shapes.Mat(Shapes.Hex("#C8C0B2"), 0.3f);
-            var water = Shapes.Mat(Shapes.Hex("#5BB0D8"), 0.85f);
+            var water = Surf.Water("#3FA0BC", 0.85f);
             Shapes.Cylinder(root, V(c.x, 0.3f, c.y), V(5.4f, 0.3f, 5.4f), stone, "Fountain rim");
             Shapes.Cylinder(root, V(c.x, 0.56f, c.y), V(4.9f, 0.04f, 4.9f), water, "Fountain water");
             Shapes.Cylinder(root, V(c.x, 1.1f, c.y), V(0.5f, 1.1f, 0.5f), stone, "Column");
@@ -201,7 +201,7 @@ namespace PocketPet
             var deck = Look.Wood("#9B6B45", 2);
             Look.Ground(g, new Rect(f.xMin - 2f, -233.6f, f.width + 4f, 10.6f), 0.03f, deck, "Deck");
             Shapes.RoundedBox(g, V(VillaPool.x, 0.12f, VillaPool.z), V(10.4f, 0.25f, 4.4f), Shapes.Mat(Shapes.Hex("#E8E4DC"), 0.3f), "Pool edge", false, 0.05f);
-            Shapes.Box(g, V(VillaPool.x, 0.2f, VillaPool.z), V(10f, 0.12f, 4f), Shapes.Mat(Shapes.Hex("#3FB0D9"), 0.9f), "Pool water");
+            Shapes.Box(g, V(VillaPool.x, 0.2f, VillaPool.z), V(10f, 0.12f, 4f), Surf.Water("#2FA8C4", 0.9f), "Pool water");
             Solids.Add(new Rect(VillaPool.x - 5.2f, VillaPool.z - 2.2f, 10.4f, 4.4f));
             Map.Add((new Rect(VillaPool.x - 5f, VillaPool.z - 2f, 10f, 4f), MapWater, 3));
             foreach (var (x, z) in new[] { (71.2f, -224.6f), (73.4f, -224.6f) })

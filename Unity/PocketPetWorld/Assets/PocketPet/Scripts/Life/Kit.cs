@@ -22,6 +22,40 @@ namespace PocketPet
 
         public int Verts { get { int n = 0; foreach (var p in parts.Values) n += p.V.Count; return n; } }
 
+        /// Plain colors share one material: each color is a dot on a small chart and its faces point at
+        /// that dot. A shop with thirty colors of goods then costs a few draw calls, not thirty.
+        public bool Chart;
+
+        const int ChartSize = 64;
+        static Texture2D chart;
+        static bool chartDirty;
+        static int chartNext;
+        static readonly Dictionary<string, Material> chartMats = new Dictionary<string, Material>();
+        static readonly Dictionary<Material, (Material m, Vector2 at)> charted = new Dictionary<Material, (Material, Vector2)>();
+
+        static bool OnChart(Material m, out Material shared, out Vector2 at)
+        {
+            if (charted.TryGetValue(m, out var hit)) { shared = hit.m; at = hit.at; return shared != null; }
+            shared = null; at = default;
+            bool glow = Shapes.IsGlow(m, out var color); float smooth = 0;
+            bool fits = glow || (Shapes.IsPlain(m, out color, out smooth) && smooth < 0.9f && color.a > 0.99f);
+            if (!fits || chartNext >= ChartSize * ChartSize) { charted[m] = (null, default); return false; }
+            if (chart == null) chart = new Texture2D(ChartSize, ChartSize, TextureFormat.RGBA32, false) { name = "Color chart", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            float shine = smooth < 0.25f ? 0.15f : smooth < 0.52f ? 0.38f : 0.66f;
+            string key = glow ? "glow" : shine.ToString("0.00");
+            if (!chartMats.TryGetValue(key, out shared) || shared == null)
+            {
+                shared = new Material(glow ? Shapes.Glow(Color.white) : Shapes.Mat(Color.white, shine)) { name = "Chart " + key };
+                shared.SetTexture("_BaseMap", chart);
+                chartMats[key] = shared;
+            }
+            int x = chartNext % ChartSize, y = chartNext / ChartSize; chartNext++;
+            chart.SetPixel(x, y, color); chartDirty = true;
+            at = new Vector2((x + 0.5f) / ChartSize, (y + 0.5f) / ChartSize);
+            charted[m] = (shared, at);
+            return true;
+        }
+
         Part Of(Material m)
         {
             if (!parts.TryGetValue(m, out var p)) { p = new Part(); parts[m] = p; order.Add(m); }
@@ -32,6 +66,7 @@ namespace PocketPet
         /// (so Cross(b - a, d - a) points out of the front).
         public void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
         {
+            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
             var p = Of(m);
             var n = Vector3.Cross(b - a, d - a);
             if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - b, a - b);
@@ -46,6 +81,7 @@ namespace PocketPet
 
         public void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
         {
+            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
             var p = Of(m);
             var n = Vector3.Cross(b - a, c - a).normalized;
             int i = p.V.Count;
@@ -213,6 +249,25 @@ namespace PocketPet
             }
         }
 
+        /// Which way each face's texture runs, so bumps are lit from the right side.
+        static List<Vector4> Tangents(List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)
+        {
+            var list = new List<Vector4>(v.Count);
+            for (int i = 0; i < v.Count; i++) list.Add(new Vector4(1, 0, 0, -1));
+            for (int i = 0; i < t.Count; i += 3)
+            {
+                int a = t[i], b = t[i + 1], c = t[i + 2];
+                Vector3 e1 = v[b] - v[a], e2 = v[c] - v[a]; Vector2 d1 = u[b] - u[a], d2 = u[c] - u[a];
+                float det = d1.x * d2.y - d2.x * d1.y;
+                if (Mathf.Abs(det) < 1e-12f) continue;
+                Vector3 along = ((e1 * d2.y - e2 * d1.y) / det).normalized, up = (e2 * d1.x - e1 * d2.x) / det;
+                float w = Vector3.Dot(Vector3.Cross(n[a], along), up) < 0 ? -1 : 1;
+                var tan = new Vector4(along.x, along.y, along.z, w);
+                list[a] = tan; list[b] = tan; list[c] = tan;
+            }
+            return list;
+        }
+
         /// Makes the meshes (one object per material, split under 65k vertices) under parent.
         public const string KitMesh = "kit mesh";
 
@@ -220,6 +275,7 @@ namespace PocketPet
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
+            if (chartDirty) { chart.Apply(false); chartDirty = false; }
             foreach (var m in order)
             {
                 var p = parts[m];
@@ -243,7 +299,7 @@ namespace PocketPet
                     }
                     start = k;
                     var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                    mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
+                    mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                     mesh.RecalculateBounds();
                     mesh.name = KitMesh;
                     if (release) mesh.UploadMeshData(true);   // abroad: the GPU copy is all we need, halves the memory
