@@ -59,9 +59,9 @@ namespace PocketPet
             L = land;
             rnd = new System.Random(6767);
             kits.Clear();
-            snow = Shapes.Mat(Shapes.Hex("#EEF2F7"), 0.25f); rock = EuroTex.Stone("#7E848C"); ice = Shapes.Mat(Shapes.Hex("#CFE3EE"), 0.85f);
+            snow = Surf.Get("snow", "#EEF2F7", 1, true); rock = EuroTex.Stone("#7E848C"); ice = Shapes.Mat(Shapes.Hex("#CFE3EE"), 0.85f);
             packed = Shapes.Mat(Shapes.Hex("#C9CFD6"), 0.2f); wood = Shapes.Mat(Shapes.Hex("#8A6A4A"), 0.2f); bark = Shapes.Mat(Shapes.Hex("#4E3F33"), 0.1f);
-            spruce = Shapes.Mat(Shapes.Hex("#263F2C"), 0.08f); snowTop = Shapes.Mat(Shapes.Hex("#F4F7FA"), 0.2f); birch = Shapes.Mat(Shapes.Hex("#E8E4DA"), 0.15f);
+            spruce = Shapes.Mat(Shapes.Hex("#263F2C"), 0.08f); snowTop = Surf.Get("snow", "#F4F7FA", 1, false); birch = Shapes.Mat(Shapes.Hex("#E8E4DA"), 0.15f);
             white = Shapes.Mat(Shapes.Hex("#F2F0EA"), 0.3f); dark = Shapes.Mat(Shapes.Hex("#24272C"), 0.3f); glass = Shapes.Mat(Shapes.Hex("#8FB4C8"), 0.92f);
             lamp = Shapes.Glow(Shapes.Hex("#FFD99A")); falu = EuroTex.Siding("#8E2A20"); iceBlue = Shapes.Glow(Shapes.Hex("#7FC8F0")); rail = Shapes.Mat(Shapes.Hex("#6E6E70"), 0.6f);
             yield return null;

@@ -147,6 +147,13 @@ namespace PocketPet
         readonly Dictionary<long, List<(int way, int seg)>> wayGrid = new Dictionary<long, List<(int, int)>>();
         static readonly Material WayPaint = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f), WayYellow = Shapes.Mat(Shapes.Hex("#F2C230"), 0.3f);
 
+        /// Names to put on the map along curved highways (a shield at each spot).
+        public readonly List<(string name, Vector2 at)> WayShields = new List<(string, Vector2)>();
+        static readonly Color WayMapRaised = Shapes.Hex("#E7D9B8");
+        /// The little squares DrawWay leaves on the map: the map draws Ways as lines instead.
+        public bool IsWayMapMark(Rect area, Color c, int layer) => layer == 3 && Mathf.Abs(c.r - WayMapRaised.r) < 0.01f && Mathf.Abs(c.g - WayMapRaised.g) < 0.01f && Mathf.Abs(c.b - WayMapRaised.b) < 0.01f && WaysAt(area.center.x, area.center.y, 1, hitsA).Count > 0
+            || layer == 2 && Mathf.Abs(c.r - MapRoad.r) < 0.01f && Mathf.Abs(c.g - MapRoad.g) < 0.01f && WaysAt(area.center.x, area.center.y, 0, hitsA).Count > 0 && !Roads.Exists(r => r.Area.Contains(area.center));
+
         public static float WayEase(float t) => Ease(t, 0.25f);
         static long WayKey(float x, float z) => ((long)Mathf.FloorToInt(x / WayCell) << 32) ^ (uint)Mathf.FloorToInt(z / WayCell);
 

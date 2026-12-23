@@ -14,10 +14,12 @@ namespace PocketPet
 
         static Texture2D Done(Texture2D t, Color32[] px) { t.SetPixels32(px); t.Apply(true, true); return t; }
 
+        static Material Real(string set, string hex, float zoom = 1, bool patches = false) => Surf.Ready ? Surf.Get(set, Shapes.Hex(hex), zoom, patches) : null;
+
         // ---------- Ground ----------
 
         /// Sampietrini: small dark basalt cubes laid in overlapping fans. 256 px = 2 m.
-        public static Material Cobble(string hex = "#6E6862") => Look.Tex("cobble" + hex, () =>
+        public static Material Cobble(string hex = "#6E6862") => Real("cobble", hex, 1, true) ?? Look.Tex("cobble" + hex, () =>
         {
             const int S = 256; var t = New(S, S); var px = new Color32[S * S];
             var baseC = Shapes.Hex(hex); var joint = Mul(baseC, 0.45f);
@@ -40,7 +42,7 @@ namespace PocketPet
         }, 1, 0.25f);
 
         /// Big pale paving slabs (travertine) for piazzas. 256 px = 2 m.
-        public static Material Slabs(string hex = "#D8CDB8") => Look.Tex("slabs" + hex, () =>
+        public static Material Slabs(string hex = "#D8CDB8") => Real("slabs", hex, 1, true) ?? Look.Tex("slabs" + hex, () =>
         {
             const int S = 256; var t = New(S, S); var px = new Color32[S * S];
             var baseC = Shapes.Hex(hex); var rng = new System.Random(9);
@@ -58,7 +60,7 @@ namespace PocketPet
         }, 1, 0.2f);
 
         /// Worn plaster on a wall, in a color. 128 px = 2 m.
-        public static Material Stucco(string hex) => Look.Tex("stucco" + hex, () =>
+        public static Material Stucco(string hex) => Real("stucco", hex) ?? Look.Tex("stucco" + hex, () =>
         {
             const int S = 128; var t = New(S, S); var px = new Color32[S * S];
             var c = Shapes.Hex(hex);
@@ -74,7 +76,7 @@ namespace PocketPet
         }, 1, 0.08f);
 
         /// Curved terracotta roof tiles (coppi), rows running down the slope. 128 px = 1 m.
-        public static Material RoofTile(string hex = "#B4573A") => Look.Tex("rooftile" + hex, () =>
+        public static Material RoofTile(string hex = "#B4573A") => Real("rooftile", hex) ?? Look.Tex("rooftile" + hex, () =>
         {
             const int S = 128; var t = New(S, S); var px = new Color32[S * S];
             var c = Shapes.Hex(hex); var rng = new System.Random(3);
@@ -94,7 +96,7 @@ namespace PocketPet
         }, 1, 0.12f);
 
         /// Cut stone blocks (travertine, granite). 256 px = 2 m.
-        public static Material Stone(string hex = "#CFC2A8", float tiles = 1) => Look.Tex("stone" + hex + tiles, () =>
+        public static Material Stone(string hex = "#CFC2A8", float tiles = 1) => Real("ashlar", hex, tiles) ?? Look.Tex("stone" + hex + tiles, () =>
         {
             const int S = 256; var t = New(S, S); var px = new Color32[S * S];
             var c = Shapes.Hex(hex); var rng = new System.Random(21);
@@ -111,7 +113,7 @@ namespace PocketPet
         }, tiles, 0.15f);
 
         /// Old red-orange brick (Roman brick for ruins and arches). 128 px = 1 m.
-        public static Material Brick(string hex = "#A65A3E") => Look.Tex("brick" + hex, () =>
+        public static Material Brick(string hex = "#A65A3E") => Real("brick", hex) ?? Look.Tex("brick" + hex, () =>
         {
             const int S = 128; var t = New(S, S); var px = new Color32[S * S];
             var c = Shapes.Hex(hex); var rng = new System.Random(4);
@@ -127,7 +129,7 @@ namespace PocketPet
         }, 1, 0.1f);
 
         /// Painted wood siding (Falu red cottages, ochre town houses). 128 px = 1 m, boards upright.
-        public static Material Siding(string hex) => Look.Tex("siding" + hex, () =>
+        public static Material Siding(string hex) => Real("boards", hex) ?? Look.Tex("siding" + hex, () =>
         {
             const int S = 128; var t = New(S, S); var px = new Color32[S * S];
             var c = Shapes.Hex(hex);
@@ -142,7 +144,7 @@ namespace PocketPet
         }, 1, 0.12f);
 
         /// Water: a deep tint with soft ripples (canals, rivers, the sea). 128 px = 4 m.
-        public static Material Water(string hex = "#3F7E8C") => Look.Tex("water" + hex, () =>
+        public static Material Water(string hex = "#3F7E8C") => (Surf.Ready ? Surf.Water(hex, 0.45f) : null) ?? Look.Tex("water" + hex, () =>
         {
             const int S = 128; var t = New(S, S); var px = new Color32[S * S];
             var c = Shapes.Hex(hex);

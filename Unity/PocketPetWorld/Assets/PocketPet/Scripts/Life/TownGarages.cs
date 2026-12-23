@@ -62,10 +62,10 @@ namespace PocketPet
             Pins.Add((g.Foot.center, Shapes.Hex(accent), name));
         }
 
-        static readonly Material GarageWall = Shapes.Mat(Shapes.Hex("#DAD7CF"), 0.15f);
-        static readonly Material GarageUnder = Shapes.Mat(Shapes.Hex("#C4C1B9"), 0.1f);
-        static readonly Material GarageDeck = Shapes.Mat(Shapes.Hex("#7C7F86"), 0.3f);
-        static readonly Material GarageRamp = Shapes.Mat(Shapes.Hex("#6C6F76"), 0.2f);
+        static readonly Material GarageWall = Surf.Get("concrete", "#DAD7CF");
+        static readonly Material GarageUnder = Surf.Get("concrete", "#C4C1B9");
+        static readonly Material GarageDeck = Surf.Get("concrete", "#7C7F86");
+        static readonly Material GarageRamp = Surf.Get("concrete", "#6C6F76");
         static readonly Material GarageSteel = Shapes.Mat(Shapes.Hex("#8C939E"), 0.6f);
         static readonly Material GarageDark = Shapes.Mat(Shapes.Hex("#2A2E36"), 0.5f);
 
@@ -204,7 +204,7 @@ namespace PocketPet
             var yellow = Shapes.Mat(Shapes.Hex("#F6C531"), 0.35f);
             var glow = Shapes.Glow(Shapes.Hex("#FFF6E2"));
             Vector3 P(float x, float y, float z) => g.World(x, y, z);
-            void Flat(Material m, float x0, float z0, float x1, float z1, float y) => k.Face(m, P(x0, y, z0), P(x0, y, z1), P(x1, y, z1), P(x1, y, z0), Vector2.one);
+            void Flat(Material m, float x0, float z0, float x1, float z1, float y) => k.Face(m, P(x0, y, z0), P(x0, y, z1), P(x1, y, z1), P(x1, y, z0), Vector2.one * 0.5f);
             void Arrow(Material m, float x, float y, float z, Vector2 dir, float rise = 0)
             {
                 // A painted arrow 3 m long, following a slope of 'rise' meters per meter along x.
