@@ -122,6 +122,7 @@ namespace PocketPet
             bool up = north || Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
             snowfall.transform.position = cam + Vector3.up * 12 + Rig.Cam.transform.forward * 14;
             var em = snowfall.emission; em.rateOverTime = up ? (north ? NorthSnow : 420) : 0;
+            bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
             {
                 if (up && north)
@@ -137,14 +138,21 @@ namespace PocketPet
                     RenderSettings.fogStartDistance = InCar ? 150 : 110;
                     RenderSettings.fogEndDistance = InCar ? 760 : 600;
                 }
+                else if (coast)
+                {
+                    // Sea air: see the whole coastline, from the beach houses out to the point.
+                    Rig.Cam.farClipPlane = 700;
+                    RenderSettings.fogStartDistance = 130;
+                    RenderSettings.fogEndDistance = 620;
+                }
                 else if (pineView)
                 {
-                    Rig.Cam.farClipPlane = 320;
-                    RenderSettings.fogStartDistance = InCar ? 60 : 34;
-                    RenderSettings.fogEndDistance = InCar ? 210 : 120;
+                    Rig.Cam.farClipPlane = Reach.Far;
+                    RenderSettings.fogStartDistance = InCar ? Reach.FogNearCar : Reach.FogNear;
+                    RenderSettings.fogEndDistance = InCar ? Reach.FogFarCar : Reach.FogFar;
                 }
             }
-            pineView = up;
+            pineView = up || coast;
             // The chains sign flashes.
             chainBlink += dt;
             bool on = chainBlink % 1f < 0.5f;

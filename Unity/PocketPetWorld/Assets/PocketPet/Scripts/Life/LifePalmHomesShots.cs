@@ -29,7 +29,7 @@ namespace PocketPet
             }
             // The buy dial when the money falls short.
             Save.money = 36186; Save.dirty = 1514102; Save.dealOn = true;
-            var t = GameObject.Find("Cliff Edge Modern")?.GetComponent<Thing>();
+            var t = GameObject.Find("Cliffside Manor")?.GetComponent<Thing>();
             if (t != null) OpenThingMenu(t, new Vector2(Screen.width / 2f, Screen.height / 2f));
             yield return snap("647-cliff-edge-buy-dial", 2.5f);
             yield return new WaitForSecondsRealtime(1f);

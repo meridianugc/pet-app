@@ -45,6 +45,21 @@ namespace PocketPet
             return d;
         }
 
+        /// Racing an F1 car: the drift pedal becomes the battery boost, and the street things
+        /// (horn, lights, door, fuel, town map, place name) make room for the race display.
+        public bool Racing { get; private set; }
+        readonly List<GameObject> street = new List<GameObject>();
+        Text driftLabel;
+        public void Formula(bool on)
+        {
+            if (Racing == on) return;
+            Racing = on;
+            if (on) ShowNitro(false);
+            foreach (var g in street) if (g != null) g.SetActive(!on);
+            driftLabel.text = on ? "BOOST" : "DRIFT";
+            driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "bolt" : "swap");
+        }
+
         public bool ShotNitro;
         public void ShowNitro(bool on)
         {
@@ -69,7 +84,7 @@ namespace PocketPet
             // Pedals on the right.
             gasImg = Pedal("Gas", new Vector2(-34, 34), new Vector2(132, 232), Hud.Mint, "up", "GAS", out gas, out _);
             brakeImg = Pedal("Brake", new Vector2(-184, 34), new Vector2(176, 132), Hud.Coral, "pause", "BRAKE", out brake, out brakeLabel);
-            driftImg = Pedal("Drift", new Vector2(-184, 176), new Vector2(176, 96), Hud.Gold, "swap", "DRIFT", out drift, out _);
+            driftImg = Pedal("Drift", new Vector2(-184, 176), new Vector2(176, 96), Hud.Gold, "swap", "DRIFT", out drift, out driftLabel);
             nosImg = Pedal("Nitro", new Vector2(-184, 286), new Vector2(176, 84), Shapes.Hex("#5AB8FF"), "up", "NOS", out nos, out _);
             nosBar = Ui.Panel("Fill", nos, Shapes.Hex("#5AB8FF"), false, 1f);
             nosBar.sprite = null;
@@ -118,6 +133,12 @@ namespace PocketPet
             gearText = Ui.Label("Letter", gearBg.transform, "P", 24, Color.white, true);
             Ui.Stretch(gearText.rectTransform);
 
+            dialRect = dial.rectTransform;
+            perfText = Ui.Label("Smoothness", root, "", 22, Color.white, true, TextAnchor.UpperLeft);
+            Ui.Place(perfText.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -96), new Vector2(640, 130));
+            perfText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.8f);
+            perfText.gameObject.SetActive(false);
+
             // Fuel gauge beside it.
             var fuel = Hud.Card("Fuel", root, Glass);
             Ui.Place(fuel.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(-268, 30), new Vector2(210, 86));
@@ -141,6 +162,9 @@ namespace PocketPet
             Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -194), new Vector2(184, 184));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             frame.gameObject.AddComponent<Button>().onClick.AddListener(() => MapPressed?.Invoke());
+            // Its own canvas: the map turns every frame, and this keeps the rest of the screen from being redrawn with it.
+            frame.gameObject.AddComponent<Canvas>();
+            frame.gameObject.AddComponent<GraphicRaycaster>();
             mapRotor = Ui.Rect("Rotor", frame.transform);
             Ui.Place(mapRotor, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             mapContent = Ui.Rect("Content", mapRotor);
@@ -153,6 +177,7 @@ namespace PocketPet
                 if (layer >= 2) img.sprite = null;
                 img.raycastTarget = false;
                 Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), area.center * MapScale, area.size * MapScale);
+                mapBits.Add((img.gameObject, area));
             }
             foreach (var (at, color, label) in town.Pins)
             {
@@ -164,6 +189,7 @@ namespace PocketPet
                 rim.type = Image.Type.Simple;
                 Ui.Stretch(rim.rectTransform, 3, 3, 3, 3);
                 rim.raycastTarget = false;
+                mapBits.Add((dot.gameObject, new Rect(at, Vector2.zero)));
             }
             var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
             ring.transform.SetParent(root, false);
@@ -214,12 +240,42 @@ namespace PocketPet
             placeText = Ui.Label("Name", pill.transform, "Maple Lane", 26, Color.white, true);
             Ui.Stretch(placeText.rectTransform, 40, 18, 4, 4);
 
+            foreach (var c in new Component[] { hornImg, lightsBtn, doorImg, fuel, frame, ring, mapCap, pill }) street.Add(c.gameObject);
+
             // A context action (fill up, call a tow...).
             action = Hud.Pill(root, "Fill up", Hud.Mint, Hud.Ink, 28, () => actionPick?.Invoke());
             Ui.Place((RectTransform)action.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-40, 268), new Vector2(380, 76));
             Ui.Shadow((Graphic)action.targetGraphic, 0.3f, 6);
             actionText = action.GetComponentInChildren<Text>();
             action.gameObject.SetActive(false);
+        }
+
+        /// Everything drawn on the minimap and where it is, so only what's near the car is switched on.
+        readonly List<(GameObject go, Rect area)> mapBits = new List<(GameObject, Rect)>();
+        Vector2 mapCulledAt = new Vector2(99999, 0);
+
+        void CullMap(Vector2 at)
+        {
+            if ((at - mapCulledAt).sqrMagnitude < 15 * 15) return;
+            mapCulledAt = at;
+            const float r = 92 / MapScale + 30;     // the circle, and room to drive before the next look
+            foreach (var (go, area) in mapBits)
+            {
+                bool on = area.xMin < at.x + r && area.xMax > at.x - r && area.yMin < at.y + r && area.yMax > at.y - r;
+                if (go.activeSelf != on) go.SetActive(on);
+            }
+        }
+
+        // Hold the speedometer for two seconds to show or hide how smoothly the game is running.
+        RectTransform dialRect; Text perfText; float perfHold;
+
+        public void ShowPerf(bool on) => perfText.gameObject.SetActive(on);
+
+        void PerfTick()
+        {
+            if (Held(dialRect)) { if (perfHold >= 0) perfHold += Time.unscaledDeltaTime; if (perfHold > 2) { perfHold = -1; perfText.gameObject.SetActive(!perfText.gameObject.activeSelf); } }
+            else perfHold = 0;
+            if (perfText.gameObject.activeSelf) { var t = DriveLog.Summary; if (perfText.text != t) perfText.text = t; }
         }
 
         RectTransform northLabel;
@@ -337,6 +393,7 @@ namespace PocketPet
             if (nosLeft != null) nosLeft.color = Nitro ? Shapes.Hex("#5AB8FF") : Shapes.Hex("#2F6FB8");
             nosBar.rectTransform.sizeDelta = new Vector2(148 * Mathf.Clamp01(NitroFill), 6);
             lightsBtn.color = LightsOn ? Hud.Gold : Glass;
+            PerfTick();
         }
 
         static void Press(Image img, bool down)
@@ -353,15 +410,17 @@ namespace PocketPet
         {
             float mph = car.Kmh / 1.609f;
             speedText.text = Mathf.RoundToInt(mph).ToString();
-            float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / 33f);
+            float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / (Racing ? 92f : 33f));
             speedArc.fillAmount = Mathf.Lerp(speedArc.fillAmount, 0.75f * t, Time.unscaledDeltaTime * 10);
             speedArc.color = Color.Lerp(Hud.Mint, Hud.Coral, Mathf.InverseLerp(0.55f, 1f, t));
-            gearText.text = car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";
+            gearText.text = Racing ? (car.Speed < 1 ? "N" : Mathf.Clamp(1 + (int)(Mathf.Pow(car.Speed / 92f, 1.25f) * 8), 1, 8).ToString()) : car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";
             brakeLabel.text = car.Reverse ? "REVERSE" : "BRAKE";
             fuelText.text = Mathf.CeilToInt(car.Fuel) + "%";
             fuelText.color = car.Fuel < 15 ? Hud.Coral : Color.white;
             fuelFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp(car.Fuel / 100f, 0.06f, 1), 1);
             fuelFill.color = car.Fuel < 15 ? Hud.Coral : Hud.Gold;
+            CullMap(new Vector2(mapAt.x, mapAt.z));
+            DriveLog.Place = place;
             mapContent.anchoredPosition = -new Vector2(mapAt.x, mapAt.z) * MapScale;
             mapRotor.localRotation = Quaternion.Euler(0, 0, heading);
             var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 84;

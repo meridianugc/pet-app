@@ -135,6 +135,7 @@ namespace PocketPet
 
         void Block(Rect inner, int k, int col, int row)
         {
+            if (col == 3 && row == 4) { AddGarage(2, "Maple City Garage", inner, new Vector2(inner.center.x - ParkingGarage.W / 2, inner.yMin + 1), 4, "#1FA37A"); return; }
             var near = new GameObject("City block " + k);
             near.transform.SetParent(root, false);
             var far = new GameObject("City block far " + k);
@@ -282,7 +283,7 @@ namespace PocketPet
             Look.Ground(parent, r, 0.03f, Look.Lawn(0.4f), "Plaza lawn");
             Map.Add((r, MapPark, 2));
             var stone = Shapes.Mat(Shapes.Hex("#D9D4CA"), 0.3f);
-            var water = Shapes.Mat(Shapes.Hex("#4FA3D6"), 0.9f);
+            var water = Surf.Water("#2C7C96", 0.7f);
             var c = r.center;
             float rad = Mathf.Min(r.width, r.height) * (cityHall ? 0.16f : 0.2f);
             Shapes.Cylinder(parent, V(c.x, 0.3f, c.y), V(rad, 0.3f, rad), stone, "Fountain rim");

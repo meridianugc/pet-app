@@ -1,3 +1,4 @@
+#if UNITY_IOS || UNITY_ANDROID || UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN
 using System;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
@@ -94,3 +95,21 @@ namespace PocketPet
         }
     }
 }
+#else
+namespace PocketPet
+{
+    /// Voice chat needs Vivox, which doesn't exist for Linux (the cloud screenshot build).
+    public class CoopVoice
+    {
+        public enum State { Off, Starting, On, Failed }
+        public State Now => State.Off;
+        public string Error => "";
+        public bool Muted => false;
+        public bool MateTalking => false;
+        public bool MateHere => false;
+        public void Start(string code, string displayName) { }
+        public void Stop() { }
+        public void SetMuted(bool muted) { }
+    }
+}
+#endif

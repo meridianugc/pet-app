@@ -14,8 +14,8 @@ namespace PocketPet
         public static readonly Rect SkyArea = Rect.MinMaxRect(RingW - RingWidth / 2, RingS - RingWidth / 2, RingE + RingWidth / 2, RingN + RingWidth / 2);
         static readonly float[] SkyStreets = { 220, 290, 360, 420 };
         static readonly string[] SkyStreetNames = { "Skyline Boulevard", "Summit Street", "Crown Street", "Aurora Way" };
-        static readonly Material Stripe = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f);
-        static readonly Material EdgeYellow = Shapes.Mat(Shapes.Hex("#F2C94C"), 0.3f);
+        static readonly Material Stripe = Surf.Get("marks", "#F4F4F0");
+        static readonly Material EdgeYellow = Surf.Get("marks", "#F2C94C");
 
         /// The I-5 ring and the downtown streets. Called before the crossing nodes are built.
         void SkylineRoads()
@@ -67,6 +67,12 @@ namespace PocketPet
                     if (j == 1 && i == 2) { TowerBlock(inner, 2); continue; }   // Aurora Financial Center
                     if (j == 3 && i == 2) { TowerBlock(inner, 3); continue; }   // Kestrel Building
                     if (j == 3 && i == 4) { TowerBlock(inner, 4); continue; }   // Northgate Tower
+                    if (i == 4 && j == 1)
+                    {
+                        // Skyline Garage: a strip of paving out front, trees and lawn behind.
+                        AddGarage(1, "Skyline Garage", inner, new Vector2(inner.center.x - ParkingGarage.W / 2, inner.yMin + 4), 5, "#2F6BFF");
+                        k++; continue;
+                    }
                     Block(inner, k++, 100 + i, 100 + j);
                 }
 

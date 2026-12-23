@@ -255,6 +255,7 @@ namespace PocketPet
         void CycleGun()
         {
             if (rangeOn || Save.guns.Count < 2) { Toast(Save.guns.Count < 2 ? "Buy another gun at Maple Outfitters to switch." : "Use the range gun for now."); return; }
+            if (Save.guns.Count > 2) { OpenWeaponWheel(); return; }
             int i = Save.guns.IndexOf(Save.gun);
             Save.gun = Save.guns[(i + 1) % Save.guns.Count];
             mag = -1; reloadUntil = 0;
@@ -364,8 +365,8 @@ namespace PocketPet
                     if (Time.time - arrestShown > 3) { arrestShown = Time.time; Toast("Out of " + Arms.Ammo[gun.Ammo].name.ToLower() + ". Maple Outfitters sells more.", true); }
                     return;
                 }
-                reloadUntil = Time.time + (g == 3 ? 1.6f : g == 4 ? 1.4f : 1.1f);
-                PlayClip(Arms.Sound("reload"), 0.6f);
+                reloadUntil = Time.time + Arms.ReloadTime(g);
+                PlayClip(Arms.Sound(Arms.ReloadSound(g)), 0.6f);
                 return;
             }
             nextShot = Time.time + gun.Rate;
@@ -384,7 +385,7 @@ namespace PocketPet
             if (!You.Moving && You.Current == null) You.Look.Play("shoot_onehanded", true);
             if (hit && lockFoe != null)
             {
-                float dmg = gun.Damage * (g == 3 ? Mathf.Lerp(1, 0.35f, d / gun.Range) : 1) * (1 + AimLevel * 0.03f);
+                float dmg = gun.Damage * (gun.Type == Arms.Shotgun ? Mathf.Lerp(1, 0.35f, d / gun.Range) : 1) * (1 + AimLevel * 0.03f);
                 HitFoe(lockFoe, dmg, end);
                 TrainAim(3);
             }
@@ -430,13 +431,13 @@ namespace PocketPet
             float dist = (from - You.transform.position).magnitude;
             PlayClip(Arms.Sound(Arms.ShotSound(g)), Mathf.Clamp01(1.1f - dist / 45f) * (mine ? 0.55f : 0.42f));
             // Muzzle flash: a quick glow and a burst of light.
-            var flash = Shapes.Ball(null, from, g == 3 ? 0.3f : 0.2f, Shapes.Glow(Shapes.Hex("#FFD27A")), "Flash");
+            var flash = Shapes.Ball(null, from, gun.Type == Arms.Shotgun || gun.Type == Arms.Lmg ? 0.3f : 0.2f, Shapes.Glow(Shapes.Hex("#FFD27A")), "Flash");
             var l = flash.AddComponent<Light>();
             l.type = LightType.Point; l.range = 5; l.intensity = 3; l.color = Shapes.Hex("#FFB35A"); l.shadows = LightShadows.None;
             Destroy(flash, 0.06f);
             // A bright tracer streak.
             if (tracerMat == null) tracerMat = Shapes.Glow(Shapes.Hex("#FFE7A3"));
-            int lines = g == 3 ? 5 : 1;
+            int lines = gun.Type == Arms.Shotgun ? 5 : 1;
             for (int i = 0; i < lines; i++)
             {
                 var go = new GameObject("Tracer");
