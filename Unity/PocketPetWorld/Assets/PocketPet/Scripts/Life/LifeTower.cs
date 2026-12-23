@@ -688,8 +688,8 @@ namespace PocketPet
         {
             var rng = new System.Random(Save.day * 7 + dayField.Length);
             int want = min + rng.Next(max - min + 1), sold = 0, cash = 0;
-            for (int g = 0; g < Save.dealStock.Length && sold < want; g++)
-                while (Save.dealStock[g] > 0 && !BulkOnly(g) && sold < want) { Save.dealStock[g]--; sold++; cash += Goods[g].sell; }
+            int lane = 0;
+            while (sold < want) { int g = NextLane(ref lane); if (g < 0) break; Save.dealStock[g]--; sold++; cash += Goods[g].sell; }
             DirtyEarn(cash);
             Save.heat = Mathf.Min(100, Save.heat + sold * 0.8f);
             if (dayField == "cookDay") R.cookDay = Save.day; else R.phonesDay = Save.day;

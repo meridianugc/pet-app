@@ -20,13 +20,23 @@ namespace PocketPet
         public const float RunPush = 0.78f;
         /// Steering wheel mode: only left and right count, straight from the thumb's offset.
         public bool SteerOnly;
+        /// True while a card (the big map) covers the screen: the stick lets go and ignores touches.
+        public Func<bool> Covered;
+        /// Slide the thumb up past the rim onto the padlock and hold it there a moment: let go and you
+        /// keep running, straight ahead of the camera. Touch the stick again to take over.
+        public bool Locked { get; private set; }
+        public bool CanLock;
+        public event Action<bool> LockChanged;
+        public Vector2? ShotThumb;                // screenshot tour: a pretend thumb, in screen points
 
         RectTransform ring, knob, zone;
-        Image ringImage, knobImage, arrow;
+        Image ringImage, knobImage, arrow, padlock, padFill, padIcon;
+        bool armed; float lockHold, padShown;
         Vector2 home, center;
         float active;
 
         const float Dead = 0.08f, Full = 0.85f;
+        const float LockSlide = 1.65f, LockTime = 0.35f;     // how far up (in stick radii) and how long
 
         public static Joystick Build(RectTransform parent)
         {
@@ -57,7 +67,33 @@ namespace PocketPet
             Ui.Shadow(j.knobImage, 0.25f, 3);
             j.knob = j.knobImage.rectTransform;
             Ui.Place(j.knob, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(70, 70));
+            // The padlock above the stick, shown while you push up. It fills as you hold on it.
+            j.padlock = Ui.Panel("Run lock", j.ring, new Color(0.09f, 0.11f, 0.18f, 0), true);
+            j.padlock.type = Image.Type.Simple; j.padlock.raycastTarget = false;
+            Ui.Place(j.padlock.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(76, 76));
+            j.padFill = new GameObject("Fill", typeof(RectTransform)).AddComponent<Image>();
+            j.padFill.transform.SetParent(j.padlock.transform, false);
+            j.padFill.sprite = Icons.Ring(0.12f); j.padFill.raycastTarget = false;
+            j.padFill.type = Image.Type.Filled; j.padFill.fillMethod = Image.FillMethod.Radial360; j.padFill.fillOrigin = (int)Image.Origin360.Top; j.padFill.fillAmount = 0;
+            Ui.Stretch(j.padFill.rectTransform, -4, -4, -4, -4);
+            j.padIcon = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+            j.padIcon.transform.SetParent(j.padlock.transform, false);
+            j.padIcon.sprite = Icons.Get("lock"); j.padIcon.raycastTarget = false;
+            Ui.Place(j.padIcon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(42, 42));
+            j.padlock.gameObject.SetActive(false);
             return j;
+        }
+
+        void OnDisable() { Finger = -99; Value = Vector2.zero; Unlock(); }
+
+        public void Unlock() => SetLock(false);
+
+        void SetLock(bool on)
+        {
+            armed = false; lockHold = 0;
+            if (Locked == on) return;
+            Locked = on;
+            LockChanged?.Invoke(on);
         }
 
         void Start() { home = ring.anchoredPosition; center = home; }
@@ -87,12 +123,18 @@ namespace PocketPet
         {
             Vector2? point = null;
             bool released = false;
-            if (Input.touchCount > 0)
+            if (Covered != null && Covered()) released = Finger != -99;
+            else if (ShotThumb != null)
+            {
+                if (Finger == -99) { Finger = -2; SetLock(false); Grab(ShotThumb.Value); }
+                point = ShotThumb;
+            }
+            else if (Input.touchCount > 0)
             {
                 for (int i = 0; i < Input.touchCount; i++)
                 {
                     var t = Input.GetTouch(i);
-                    if (Finger == -99 && t.phase == TouchPhase.Began && InZone(t.position)) { Finger = t.fingerId; Grab(t.position); }
+                    if (Finger == -99 && t.phase == TouchPhase.Began && InZone(t.position)) { Finger = t.fingerId; SetLock(false); Grab(t.position); }
                     if (t.fingerId != Finger) continue;
                     if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) released = true;
                     else point = t.position;
@@ -101,7 +143,7 @@ namespace PocketPet
             }
             else if (Input.GetMouseButton(0))
             {
-                if (Finger == -99 && Input.GetMouseButtonDown(0) && InZone(Input.mousePosition)) { Finger = -1; Grab(Input.mousePosition); }
+                if (Finger == -99 && Input.GetMouseButtonDown(0) && InZone(Input.mousePosition)) { Finger = -1; SetLock(false); Grab(Input.mousePosition); }
                 if (Finger == -1) point = Input.mousePosition;
             }
             else if (Finger != -99) released = true;
@@ -109,20 +151,27 @@ namespace PocketPet
             float dt = Time.unscaledDeltaTime;
             if (released || point == null)
             {
-                if (released) Finger = -99;
-                Value = Vector2.zero;
+                if (released) { Finger = -99; if (armed) SetLock(true); armed = false; lockHold = 0; }
+                Value = Locked ? Vector2.up : Vector2.zero;
                 center = Vector2.Lerp(center, home, dt * 10);
                 ring.anchoredPosition = center;
-                knob.anchoredPosition = Vector2.Lerp(knob.anchoredPosition, Vector2.zero, dt * 22);
-                Visuals(0, dt);
+                knob.anchoredPosition = Vector2.Lerp(knob.anchoredPosition, Locked ? new Vector2(0, ring.rect.width * 0.42f) : Vector2.zero, dt * 22);
+                Visuals(Locked ? 1 : 0, dt);
                 return;
             }
             ring.anchoredPosition = Vector2.Lerp(ring.anchoredPosition, center, dt * 30);
             Local(ring, point.Value, out var p);
             p -= ring.rect.center;
             float radius = ring.rect.width * 0.42f;
+            // Pushed up, the stick stays put so the thumb can reach the padlock above it.
+            bool up = CanLock && !SteerOnly && p.y > radius * 0.9f && p.y < radius * 6f && Mathf.Abs(p.x) < Mathf.Max(radius * 0.55f, p.y * 0.45f);
+            bool onLock = up && p.y > radius * LockSlide;
+            lockHold = onLock ? lockHold + dt : 0;
+            if (onLock && !armed && lockHold >= LockTime) { armed = true; Life.Sfx("ui_click_002", 0.6f); }
+            else if (!onLock) armed = false;       // slid back off it
+            padShown = Mathf.MoveTowards(padShown, up ? 1 : 0, dt * 7);
             // Past the rim the stick follows the thumb, so turning back never feels stuck.
-            if (p.magnitude > radius * 1.35f)
+            if (!up && p.magnitude > radius * 1.35f)
             {
                 var over = p - p.normalized * radius * 1.35f;
                 center += over;
@@ -150,6 +199,18 @@ namespace PocketPet
             var want = run ? Hud.Gold : Hud.Mint;
             knobImage.color = Color.Lerp(knobImage.color, want, dt * 12);
             knob.localScale = Vector3.one * Mathf.Lerp(1f, 1.12f, amount);
+            if (Finger == -99) padShown = Mathf.MoveTowards(padShown, Locked ? 1 : 0, dt * 7);
+            bool pad = padShown > 0.01f;
+            if (padlock.gameObject.activeSelf != pad) padlock.gameObject.SetActive(pad);
+            if (pad)
+            {
+                bool shut = Locked || armed;
+                padlock.color = shut ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, padShown) : new Color(0.09f, 0.11f, 0.18f, 0.8f * padShown);
+                padIcon.color = shut ? new Color(Hud.Ink.r, Hud.Ink.g, Hud.Ink.b, padShown) : new Color(1, 1, 1, padShown);
+                padFill.color = new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, padShown);
+                padFill.fillAmount = shut ? 1 : Mathf.Clamp01(lockHold / LockTime);
+                padlock.rectTransform.localScale = Vector3.one * (shut ? 1.12f : 1);
+            }
             var c = arrow.color;
             c.a = Mathf.MoveTowards(c.a, amount > 0.05f ? 0.95f : 0, dt * 8);
             arrow.color = c;

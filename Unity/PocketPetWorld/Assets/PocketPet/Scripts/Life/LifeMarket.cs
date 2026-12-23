@@ -359,11 +359,11 @@ namespace PocketPet
                 items.Add(new RadialDial.Item
                 {
                     Label = m.Place, Tag = "$" + price.ToString("N0"), Icon = m.FarCity ? "airplane" : Crackdown(m.At) ? "police-car-light" : "round-pushpin",
-                    Sub = m.Crew + (m.FarCity ? " in " + m.City : "") + (Crackdown(m.At) ? ". Crackdown: high prices, more busts" : ""),
+                    Sub = m.Crew + (m.FarCity ? " in " + m.City : "") + (CornerOf(m) != null ? ". Your corner" + (CornerOf(m).dealer != "" ? ", " + CornerOf(m).dealer + " working it" : "") : ". Buyers hang out here") + (Crackdown(m.At) ? ". Crackdown: high prices, more busts" : ""),
                     Pick = () => { Hud.CloseModal(); SetWaypoint(Markets[dd].At, m.Place); }
                 });
             }
-            Hud.OpenDial(Goods[g].name + " · where it sells best", items, new RadialDial.Options { Text = "Today's street price for " + Goods[g].name.ToLower() + " in every district, best first. Pick one to set a waypoint." });
+            Hud.OpenDial(Goods[g].name + " · where it sells best", items, new RadialDial.Options { Text = "Today's street price for " + Goods[g].name.ToLower() + " in every district, best first. Pick one to set a waypoint: buyers hang out at every spot, and you can claim it as your corner." });
         }
 
         void ClientsTab(RectTransform body)
@@ -417,7 +417,15 @@ namespace PocketPet
             bool can = buyer == null && c.vip < 0 && Save.dealStock[c.fav] > 0 && !BulkOnly(c.fav);
             if (c.vip < 0)
                 items.Add(new RadialDial.Item { Label = "Text: come buy", Icon = "mobile-phone", Sub = can ? "They'll meet you for some " + Goods[c.fav].name.ToLower() + " right away" : buyer != null ? "You're already meeting someone" : "You're out of " + Goods[c.fav].name.ToLower(), Enabled = can, Pick = () => { Hud.CloseModal(); CallClient(c); } });
-            else items.Add(new RadialDial.Item { Label = "Their perk", Icon = "crown", Sub = Vips[c.vip].perk + (c.loyalty >= 60 ? " (on)" : " Unlocks at 60% trust."), Enabled = false });
+            else
+            {
+                int vg = c.fav;
+                if (GoodLocked(vg)) for (vg = 4; vg >= 0 && GoodLocked(vg); vg--) { }
+                bool vcan = vg >= 0 && vipBody == null && Save.dealStock[vg] >= 10;
+                var cc0 = c; int vgg = vg;
+                items.Add(new RadialDial.Item { Label = "Offer a deal", Icon = "mobile-phone", Sub = vipBody != null ? "You already have a VIP deal waiting" : vcan ? "They pick a spot and wait for you. Bring " + Goods[vg].name.ToLower() : "Need at least 10 " + (vg >= 0 ? Goods[vg].name.ToLower() : "product") + " in your stash", Enabled = vcan, Pick = () => { Hud.CloseModal(); vipAsked = true; SpawnVip(cc0, vgg, Mathf.Min(Save.dealStock[vgg], UnityEngine.Random.Range(1, 5) * 10)); } });
+                items.Add(new RadialDial.Item { Label = "Their perk", Icon = "crown", Sub = Vips[c.vip].perk + (c.loyalty >= 60 ? " (on)" : " Unlocks at 60% trust."), Enabled = false });
+            }
             items.Add(new RadialDial.Item { Label = "Cut them off", Icon = "cross-mark", Sub = "Delete " + c.name + "'s number", Pick = () => { c.gone = true; Toast("You deleted " + c.name + "'s number."); Hud.CloseModal(); OpenMarket(1); } });
             Hud.OpenDial(c.name, items, new RadialDial.Options { Text = (c.vip >= 0 ? Vips[c.vip].title + ". " : "") + "Loves " + Goods[c.fav].name.ToLower() + ". " + c.deals + " deals, loyalty " + Mathf.RoundToInt(c.loyalty) + "%." });
         }
