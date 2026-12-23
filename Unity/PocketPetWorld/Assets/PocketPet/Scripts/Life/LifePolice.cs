@@ -419,7 +419,7 @@ namespace PocketPet
             // Helicopter at night.
             Save.minute = 22 * 60 + 30;
             Save.wanted = 4;
-            You.Place(new Vector3(560, 0, -136), 90);
+            You.Place(new Vector3(560, 0, -143.5f), 90);
             HeliTick(0.016f, true);
             heli.position = You.transform.position + new Vector3(6, 18, 6);
             Rig.Focus = You.transform.position + Vector3.up * 8; Rig.Yaw = 225; Rig.Pitch = 40; Rig.Distance = 30;
