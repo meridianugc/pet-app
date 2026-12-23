@@ -1,0 +1,121 @@
+MEM   at home  unity 580 MB, reserved 741 MB, scripts 97 MB | meshes 9884, materials 6117, objects 85516
+MESHES 147 MB in all; 70 MB in 903 meshes no renderer in the scene uses
+Meshes shown, by place (57 MB)
+       9 MB  PocketPetWorld/Town/Fresh Basket
+       4 MB  PocketPetWorld/Town/manor
+       3 MB  PocketPetWorld/Town/Main Street things
+       3 MB  PocketPetWorld/Town/Main St Books
+       2 MB  PocketPetWorld/Town/Bean & Bloom
+       2 MB  PocketPetWorld/Town/Maple International
+       1 MB  PocketPetWorld/Town/Pixel Toys
+       1 MB  PocketPetWorld/Town/bluff5
+       1 MB  PocketPetWorld/Town/bluff2
+       1 MB  PocketPetWorld/Town/bluff1
+       1 MB  PocketPetWorld/Town/bluff4
+       1 MB  PocketPetWorld/Town/bluff0
+       1 MB  PocketPetWorld/Town/bluff3
+       0 MB  PocketPetWorld/Workplace army/Tree
+       0 MB  PocketPetWorld/Workplace tower/City backdrop
+       0 MB  PocketPetWorld/Town/Tree
+       0 MB  PocketPetWorld/Town/Glow Salon
+       0 MB  PocketPetWorld/Town/headland
+       0 MB  PocketPetWorld/Town/Army Recruiting
+       0 MB  PocketPetWorld/Town/Corner Deli
+       0 MB  PocketPetWorld/Town/Ford Mustang Dark Horse
+       0 MB  PocketPetWorld/Town/Solis Comet
+       0 MB  PocketPetWorld/Drift regulars/Corsa Spyder
+       0 MB  PocketPetWorld/Drift regulars/Kaze R-Spec GT
+       0 MB  PocketPetWorld/Town/Torro Trail
+       0 MB  PocketPetWorld/Town/Maple Community College
+       0 MB  PocketPetWorld/Drift regulars/Vela Sprint
+       0 MB  PocketPetWorld/Solis Phantom/Body
+       0 MB  PocketPetWorld/Town/McLaren 720S
+       0 MB  PocketPetWorld/Maple Police/Body
+       0 MB  PocketPetWorld/Drift regulars/Nissan 370Z
+       0 MB  PocketPetWorld/Town/Subaru WRX STI
+       0 MB  PocketPetWorld/Town/Hammer V8 GT
+       0 MB  PocketPetWorld/Drift regulars/Vela Hatch GT
+       0 MB  PocketPetWorld/Traffic/ van
+       0 MB  PocketPetWorld/Drift regulars/Hammer V8
+       0 MB  PocketPetWorld/Town/Second Spin Records
+       0 MB  PocketPetWorld/Town/Hearth Bakery
+       0 MB  PocketPetWorld/Town/Slice Pizza
+       0 MB  PocketPetWorld/Town/Bloom Florist
+       0 MB  PocketPetWorld/Town/Hearth Kitchen
+       0 MB  PocketPetWorld/Town/Thread & Hem
+       0 MB  PocketPetWorld/Town/Maple Clinic
+       0 MB  PocketPetWorld/Town/Sniper nest halden
+       0 MB  PocketPetWorld/Town/Willow Pharmacy
+Meshes hidden (inactive), by place (19 MB)
+       3 MB  PocketPetWorld/Town/Cliffside Manor near
+       2 MB  PocketPetWorld/Town/Maple International
+       1 MB  PocketPetWorld/Town/Cliffside 61
+       1 MB  PocketPetWorld/Town/Cliffside 41
+       1 MB  PocketPetWorld/Town/Cliffside 40
+       1 MB  PocketPetWorld/Town/Cliffside 0
+       0 MB  PocketPetWorld/Town/Cliffside 21
+       0 MB  PocketPetWorld/Town/Cliffside 51
+       0 MB  PocketPetWorld/Town/City block 219
+       0 MB  PocketPetWorld/Town/Cliffside 30
+       0 MB  PocketPetWorld/Town/Cliffside 20
+       0 MB  PocketPetWorld/Town/Cliffside 31
+       0 MB  PocketPetWorld/Town/Bay block 57
+       0 MB  PocketPetWorld/Town/Cliffside 10
+       0 MB  PocketPetWorld/Town/Bay block 16
+       0 MB  PocketPetWorld/Town/Bay block 63
+       0 MB  PocketPetWorld/Town/City block 21
+       0 MB  PocketPetWorld/Town/Bay block 42
+       0 MB  PocketPetWorld/Town/Cliffside 60
+       0 MB  PocketPetWorld/Town/Bay block 62
+       0 MB  PocketPetWorld/Town/Bay block 36
+       0 MB  PocketPetWorld/Town/Bay block 59
+       0 MB  PocketPetWorld/Town/Bay block 35
+       0 MB  PocketPetWorld/Town/Bay block 44
+       0 MB  PocketPetWorld/Workplace vault/Vault lift shaft
+       0 MB  PocketPetWorld/Town/Ford Mustang Dark Horse
+       0 MB  PocketPetWorld/Town/Subaru WRX STI
+       0 MB  PocketPetWorld/Drift regulars/Hammer V8
+       0 MB  PocketPetWorld/Drift regulars/Vela Hatch GT
+       0 MB  PocketPetWorld/Solis Phantom/Body
+       0 MB  PocketPetWorld/Town/Torro Trail
+       0 MB  PocketPetWorld/Town/McLaren 720S
+       0 MB  PocketPetWorld/Town/Solis Comet
+       0 MB  PocketPetWorld/Town/Hammer V8 GT
+       0 MB  PocketPetWorld/Black bear
+       0 MB  PocketPetWorld/Town/Bay block 61
+       0 MB  PocketPetWorld/Town/Bay block 52
+       0 MB  PocketPetWorld/Drift regulars/Corsa Spyder
+       0 MB  PocketPetWorld/Drift regulars/Vela Sprint
+       0 MB  PocketPetWorld/Drift regulars/Nissan 370Z
+       0 MB  PocketPetWorld/Drift regulars/Kaze R-Spec GT
+       0 MB  PocketPetWorld/Town/Bay block 24
+       0 MB  PocketPetWorld/Town/Bay block 27
+       0 MB  PocketPetWorld/Town/Bay block 33
+       0 MB  PocketPetWorld/Town/Bay block 34
+TEXTURES 76 MB in 319
+      32 MB  _MainLightShadowmapTexture_4096x4096_Shadowmap 4096x4096
+       6 MB  _CameraDepthAttachment_1311x603_D32_SFloat_S8_UInt_Tex2D 1311x603
+       4 MB  AvenirNext-Bold 2048x2048
+       3 MB  _CameraTargetAttachment_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
+       3 MB  _CameraDepthTexture_1311x603_R32_SFloat_Tex2D 1311x603
+       3 MB  _SSAO_OcclusionTexture0_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  _SSAO_OcclusionTexture1_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  _EdgeTexture_1311x603_D24_UNorm_S8_UInt_Tex2D 1311x603
+       3 MB  _BlendTexture_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  _SMAATarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
+       2 MB   1024x768
+       2 MB  AvenirNext-Bold 1024x2048
+       1 MB   512x512
+       1 MB   512x512
+       0 MB  _BloomMipUp0_655x301_B10G11R11_UFloatPack32_Tex2D 655x301
+       0 MB  _BloomMipDown0_655x301_B10G11R11_UFloatPack32_Tex2D 655x301
+       0 MB   256x256
+       0 MB   256x256
+       0 MB   256x256
+       0 MB   256x256
+       0 MB  Sky mirror 64x64
+       0 MB  _BloomMipDown1_327x150_B10G11R11_UFloatPack32_Tex2D 327x150
+       0 MB  _BloomMipUp1_327x150_B10G11R11_UFloatPack32_Tex2D 327x150
+       0 MB  _InternalGradingLut_1024x32_R8G8B8A8_UNorm_Tex2D 1024x32
+       0 MB   128x128
+AUDIO 0 MB
