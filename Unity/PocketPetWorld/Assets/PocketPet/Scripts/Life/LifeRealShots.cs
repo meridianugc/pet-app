@@ -44,6 +44,14 @@ namespace PocketPet
             yield return snap("503-face-close", 1.2f);
             Hold(at + new Vector3(0.43f, H * 0.93f, 0.9f), at + new Vector3(0.43f, H * 0.9f, 0), 35);
             yield return snap("503b-face-close", 1.2f);
+            // Every face up close, talking to the one beside them.
+            for (int i = 0; i < crowd.Count; i++)
+            {
+                float x = (i - 5.5f) * 0.85f;
+                crowd[i].LookAt = at + new Vector3(x + 0.5f, H * 0.88f, 2.5f);
+                Hold(at + new Vector3(x + 0.12f, H * 0.93f, 1.0f), at + new Vector3(x, H * 0.88f, 0), 34);
+                yield return snap("51" + (char)('a' + i) + "-face", 0.8f);
+            }
             // From behind at waist height: the pants must stay hidden under every top.
             Hold(at + new Vector3(-2.55f, H * 0.6f, -3.0f), at + new Vector3(-2.55f, H * 0.55f, 0), 42);
             yield return snap("503c-backs-left", 1.2f);
@@ -51,6 +59,18 @@ namespace PocketPet
             yield return snap("503d-backs-right", 1.2f);
             Rig.Mode = CameraRig.View.Overview;
             foreach (var a in crowd) Destroy(a.gameObject);
+
+            // Mochi: her coat from the side, her face, and from as far as you usually see her.
+            Mochi.GoOutside(at); Mochi.HoldStill(30, at + Vector3.forward * 4);
+            Mochi.transform.SetPositionAndRotation(at, Quaternion.identity);
+            Hold(at + new Vector3(1.5f, 0.75f, 0.35f), at + new Vector3(0, 0.36f, 0.05f), 38);
+            yield return snap("520-mochi-side", 0.8f);
+            Hold(at + new Vector3(0.28f, 0.68f, 1.25f), at + new Vector3(0, 0.46f, 0.25f), 34);
+            yield return snap("521-mochi-face", 0.8f);
+            Hold(at + new Vector3(-0.9f, 0.9f, -1.0f), at + new Vector3(0, 0.38f, 0), 38);
+            yield return snap("522-mochi-back", 0.8f);
+            Hold(at + new Vector3(2.4f, 1.6f, 3.6f), at + new Vector3(0, 0.4f, 0), 45);
+            yield return snap("523-mochi-far", 0.8f);
 
             // You, over the shoulder.
             CameraRig.ThirdPerson = true;

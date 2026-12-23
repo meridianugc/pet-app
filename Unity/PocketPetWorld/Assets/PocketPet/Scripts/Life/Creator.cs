@@ -95,8 +95,8 @@ namespace PocketPet
             previewTex = new RenderTexture(900, 1040, 24) { antiAliasing = 4, name = "Character preview" };
             previewCam = new GameObject("Preview camera").AddComponent<Camera>();
             previewCam.transform.SetParent(stageRoot, false);
-            previewCam.transform.localPosition = new Vector3(0, 1.25f, 3.3f);
-            previewCam.transform.LookAt(Stage + new Vector3(0, 0.82f, 0));
+            previewCam.transform.localPosition = new Vector3(0, 1.25f, 4.1f);
+            previewCam.transform.LookAt(Stage + new Vector3(0, 0.94f, 0));
             previewCam.fieldOfView = 30;
             previewCam.nearClipPlane = 0.1f; previewCam.farClipPlane = 12;
             previewCam.clearFlags = CameraClearFlags.SolidColor;

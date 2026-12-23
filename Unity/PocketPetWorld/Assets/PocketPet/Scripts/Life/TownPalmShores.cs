@@ -149,7 +149,11 @@ namespace PocketPet
         {
             int kind = Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 3;
             var g = Malibu("palm" + kind, root, at, at.x * 53 % 360);
-            if (g != null) g.transform.localScale = Vector3.one * (h / (7.5f + kind));
+            if (g != null)
+            {
+                g.transform.localScale = Vector3.one * (h / (7.5f + kind));
+                foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.gameObject.layer = 23;      // left out past 420 m: hundreds of them stood in every far view
+            }
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
         }
 

@@ -1,0 +1,14 @@
+Real recordings from freesound.org, all Creative Commons 0. Cut by Tools/audio/places.py.
+
+rain          723703  orb1t
+waves         376795  amholma (Destin, Florida)
+harbor        254125  clif_creates (Marina del Rey, California)
+street        564439  Fester993
+birds         798842  WhisperingEarth
+meadow        456766  WavJunction.com
+pines         288899  petebuchwald (Rocky Mountains)
+suburb        481964  ahriik
+crickets      320145  OwlStorm
+thunder_near  534023  Fission9
+thunder_far   523400  cyoung510
+bark_a to f   191687  UnderlinedDesigns

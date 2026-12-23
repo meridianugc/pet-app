@@ -297,7 +297,7 @@ namespace PocketPet
             if (ParkingGarage.At(p) != null) return ParkingGarage.FeetAt(p);
             if (Hall.At(p)) return Hall.FootY;
             if (Dunes.OnSand(p)) return Dunes.H(p.x, p.z);
-            if (Mtn.In(p.x, p.z)) return Mtn.H(p.x, p.z);
+            if (Mtn.In(p.x, p.z)) return Mtn.H(p.x, p.z) + Town.PorchY(p.x, p.z);
             return 0;
         }
 

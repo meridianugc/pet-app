@@ -300,9 +300,25 @@ namespace PocketPet
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && Mode == View.Overview && (Outdoors || Hall.In != null) && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null)) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
         static bool InRoom => Avatar.Player != null && Town.RoomAt(Avatar.Player.position, out _, out _);
+        /// Inside a workplace, shop or home: over your shoulder at eye level, or pinched all the way out,
+        /// the high view with the ceiling and the near walls off. Remembered between sessions.
+        public static bool CloseInside
+        {
+            get => PlayerPrefs.GetInt("camroom", 1) == 1;
+            set { PlayerPrefs.SetInt("camroom", value ? 1 : 0); }
+        }
+        static bool Indoors => Avatar.Player != null && Workplace.RoomAt(Avatar.Player.position, out _, out _);
+
+        /// Just walked in: stand behind you at the door, looking this way into the room.
+        public void EnterRoom(float yaw)
+        {
+            if (!Indoors || !CloseInside || Mode != View.Overview) return;
+            FollowTarget = Avatar.Player; ShoulderDistance = Mathf.Min(ShoulderDistance, 2.7f); ShoulderPitch = 8;
+            ShoulderFrom(yaw); Snap();
+        }
         public float ShoulderDistance = 3.1f, ShoulderPitch = 8f;
         const float ShoulderMin = 1.7f, ShoulderMax = 5.2f;
         float lookedAt = -10;
@@ -317,6 +333,7 @@ namespace PocketPet
                 if (ShoulderDistance > ShoulderMax + 0.6f)
                 {
                     // Pinched all the way out: back to the high view.
+                    if (Indoors) { CloseInside = false; Distance = 15; Pitch = 46; ShoulderDistance = 2.7f; return; }
                     ThirdPerson = false; Distance = 11; Pitch = 42; ShoulderDistance = ShoulderMax;
                     return;
                 }
@@ -324,6 +341,11 @@ namespace PocketPet
                 return;
             }
             Distance *= factor;
+            if (Indoors && !CloseInside && Distance < MinDistance - 0.8f)
+            {
+                CloseInside = true; ShoulderDistance = 2.7f; ShoulderPitch = 8; FollowTarget = Avatar.Player;
+                Yaw = Avatar.Player.eulerAngles.y;
+            }
             if (Outdoors && FollowTarget != null && FollowTarget == Avatar.Player && Distance < MinDistance - 0.8f && !ThirdPerson)
             {
                 ThirdPerson = true; ShoulderDistance = 3.1f; ShoulderPitch = 8;
@@ -474,7 +496,7 @@ namespace PocketPet
         /// In a shop, pull the camera in along its line until it's inside the walls and under the ceiling.
         static Vector3 StayInRoom(Vector3 me, Vector3 look, Vector3 cam)
         {
-            if (!Town.RoomAt(me, out var r, out float ceiling)) return cam;
+            if (!Town.RoomAt(me, out var r, out float ceiling) && !Workplace.RoomAt(me, out r, out ceiling)) return cam;
             float k = 1;
             void Fit(float from, float to, float lo, float hi)
             {

@@ -702,10 +702,10 @@ namespace PocketPet
         {
             if (poolGlow == null)
             {
-                var template = Resources.Load<Material>("PocketPet/Particle");
+                var template = Resources.Load<Material>("PocketPet/Pool");
                 if (template == null) return;
                 poolGlow = new Material(template) { name = "Lamp light on the ground" };
-                Shapes.SetColor(poolGlow, new Color(1f, 0.76f, 0.44f, 0.42f));
+                Shapes.SetColor(poolGlow, new Color(1f, 0.82f, 0.56f, 1)); poolGlow.SetFloat("_Strength", 6);
                 poolMesh = new Mesh { name = "Lamp pool" };
                 poolMesh.vertices = new[] { V(-0.5f, 0, -0.5f), V(-0.5f, 0, 0.5f), V(0.5f, 0, 0.5f), V(0.5f, 0, -0.5f) };
                 poolMesh.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };

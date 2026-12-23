@@ -80,6 +80,7 @@ namespace PocketPet
             else Dress(m, skin, hair, top, bottom, under, socks, shoes);
             Hand = FindHand(m.transform) ?? Body;
             figure = m.transform; figureAt = figure.localPosition;
+            FindFace(m);
             SetUpAnimation(m, model);
         }
 
@@ -104,37 +105,37 @@ namespace PocketPet
         }
         static readonly Dictionary<string, Material> realMats = new Dictionary<string, Material>();
 
-        /// A lit material with a texture, tinted by a color (skin tone, hair color, outfit color).
-        static Material RealMat(string tex, Color tint, float smooth, bool cutout = false, bool twoSided = false)
+        /// One surface of a person (Shaders/Person.shader): a photo of skin, cloth or hair, tinted by a color.
+        static Material RealMat(string kind, string tex, Color tint, float gain, float smooth, float bump = 1, float fineTile = 0, float fine = 0)
         {
-            string key = tex + ColorUtility.ToHtmlStringRGB(tint) + smooth.ToString("0.00") + cutout + twoSided;
+            string key = kind + tex + ColorUtility.ToHtmlStringRGB(tint) + smooth.ToString("0.00");
             if (realMats.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shapes.Mat(Color.white, smooth));
-            var t = Tex(tex);
-            if (t != null) { m.SetTexture("_BaseMap", t); m.SetTexture("_MainTex", t); }
-            m.SetColor("_BaseColor", tint); m.SetColor("_Color", tint);
-            if (cutout)
-            {
-                m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON");
-                m.renderQueue = 2450;
-            }
-            if (twoSided) { m.SetFloat("_Cull", 0); m.doubleSidedGI = true; }
-            m.name = "Real " + tex;
+            m = new Material(Resources.Load<Material>("PocketPet/Person" + kind)) { name = "Real " + tex };
+            var t = Tex(tex); if (t != null) m.SetTexture("_BaseMap", t);
+            if (bump > 0) { var n = Tex(tex + "_n"); if (n != null) m.SetTexture("_BumpMap", n); }
+            m.SetColor("_BaseColor", tint); m.SetFloat("_Gain", gain); m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_Bump", bump); m.SetFloat("_FineTile", fineTile); m.SetFloat("_FineBump", fine);
             realMats[key] = m;
             return m;
         }
 
+        static readonly string[] EyeColors = { "eye_brown", "eye_brownlight", "eye_blue", "eye_green", "eye_grey" };
+
         /// Dresses a real-proportion person: every material is named for what it is (Skin, Eyes, Lashes,
-        /// Hair, HairCards, Top_knit, Under_canvas, Pants_denim, Shoes_leather, Sole_leather), and gets its
-        /// texture plus the color picked for it.
+        /// HairCards_hair_long01, Top_male_casualsuit01, Under_..., Pants_..., Shoes_shoes05), and gets its
+        /// pictures plus the color picked for it.
         public static void DressReal(GameObject model, string modelName, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {
-            Color skinC = Shapes.Hex(SkinTones[Mathf.Abs(skin) % SkinTones.Length]);
+            int tone = Mathf.Abs(skin) % SkinTones.Length;
+            Color skinC = Shapes.Hex(SkinTones[tone]);
             Color hairC = Shapes.Hex(HairColors[Mathf.Abs(hair) % HairColors.Length]);
             Color topC = Shapes.Hex(TopHex(top));
             Color underC = under >= 0 ? Shapes.Hex(TopHex(under)) : Shapes.Hex("#F2F0EA");
             Color pantsC = Shapes.Hex(BottomHex(bottom));
             Color shoeC = Shapes.Hex(shoes >= 0 ? ShoeColors[shoes % ShoeColors.Length] : ShoeColors[(Mathf.Abs(top) + Mathf.Abs(bottom)) % 3]);
+            // Dark skin comes from its own photos, not a tinted light one. Darker eyes go with it.
+            string face = "skin_" + (modelName.StartsWith("Old") ? "old" : modelName.Contains("Female") ? "female" : "male") + (tone >= 3 ? "_dark" : "");
+            string iris = EyeColors[tone >= 3 ? 0 : (tone * 7 + Mathf.Abs(hair) * 3 + Mathf.Abs(top)) % EyeColors.Length];
             foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -145,24 +146,85 @@ namespace PocketPet
                     string n = mats[i].name.Replace(" (Instance)", "");
                     int cut = n.IndexOf('_');
                     string zone = cut > 0 ? n.Substring(0, cut) : n;
-                    string fabric = cut > 0 ? n.Substring(cut + 1) : "";
-                    int dot = fabric.IndexOf('.'); if (dot >= 0) fabric = fabric.Substring(0, dot);
+                    string tex = cut > 0 ? n.Substring(cut + 1) : "";
+                    int dot = tex.IndexOf('.'); if (dot >= 0) tex = tex.Substring(0, dot);
                     switch (zone)
                     {
-                        case "Skin": mats[i] = RealMat(modelName + "_skin", skinC, 0.38f); break;
-                        case "Eyes": mats[i] = RealMat("eye", Color.white, 0.85f); break;
-                        case "Lashes": mats[i] = Shapes.Mat(Color.Lerp(hairC, Color.black, 0.7f), 0.2f); break;
-                        case "Hair": mats[i] = RealMat("hair_cap", Color.Lerp(hairC, Color.white, 0.12f), 0.32f); break;
-                        case "HairCards": mats[i] = RealMat("hair_cards", Color.Lerp(hairC, Color.white, 0.12f), 0.3f, true, true); break;
-                        case "Top": mats[i] = RealMat(fabric, topC, fabric == "wool" ? 0.2f : 0.12f); break;
-                        case "Under": mats[i] = RealMat(fabric, underC, 0.18f); break;
-                        case "Pants": mats[i] = RealMat(fabric, pantsC, 0.14f); break;
-                        case "Shoes": mats[i] = RealMat(fabric, shoeC, 0.45f); break;
-                        case "Sole": mats[i] = RealMat(fabric, Shapes.Hex("#ECEAE4"), 0.3f); break;
+                        case "Skin": mats[i] = RealMat("Skin", face, skinC, skin >= 3 ? 1.45f : 1.12f, 0.42f, 1, 60, 0.5f); break;
+                        case "Eyes": mats[i] = RealMat("Eye", iris, Color.white, 1, 0.93f, 0); break;
+                        case "Teeth": mats[i] = RealMat("Eye", "teeth", Color.white, 0.8f, 0.7f, 0); break;
+                        case "Lashes": mats[i] = RealMat("Lash", "lashes", Color.Lerp(hairC, Color.black, 0.65f), 1.2f, 0.1f, 0); break;
+                        case "HairCards": mats[i] = RealMat("Hair", tex, Color.Lerp(hairC, Color.white, 0.04f), 2f, 0.3f, 0); break;
+                        case "Top": mats[i] = RealMat("Cloth", tex, topC, 1.6f, 0.16f, 1, 42, 0.8f); break;
+                        case "Under": mats[i] = RealMat("Cloth", tex, underC, 1.35f, 0.2f, 1, 42, 0.5f); break;
+                        case "Pants": mats[i] = RealMat("Cloth", tex, pantsC, 1.6f, 0.15f, 1, 36, 1); break;
+                        case "Shoes": mats[i] = RealMat("Cloth", tex, shoeC, 1.7f, tex == "shoes05" ? 0.3f : 0.55f, 1, 20, 0.3f); break;
                     }
                 }
                 r.sharedMaterials = mats;
             }
+            Levels(model);
+        }
+
+        /// Full detail face to face, a third of it across the street, a tenth down the block (Person_LOD0-2).
+        static void Levels(GameObject model)
+        {
+            var group = model.GetComponentInChildren<LODGroup>();
+            if (group == null) group = model.AddComponent<LODGroup>();
+            var lods = new List<LOD>(); float[] until = { 0.30f, 0.085f, 0.006f };
+            for (int i = 0; i < until.Length; i++)
+                foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    if (r.name.EndsWith("_LOD" + i)) { lods.Add(new LOD(until[i], new Renderer[] { r })); break; }
+            if (lods.Count == until.Length) { group.SetLODs(lods.ToArray()); group.RecalculateBounds(); }
+        }
+
+        // ---------- Faces: blinking, talking, a smile for the player ----------
+
+        SkinnedMeshRenderer faceSkin;
+        int blinkAt = -1, talkAt = -1, smileAt = -1;
+        float blinkClock, blinkT = 1, mouth, smile;
+        Gesture hands;
+
+        void FindFace(GameObject model)
+        {
+            faceSkin = null; blinkAt = talkAt = smileAt = -1; hands = null;
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var mesh = r.sharedMesh; if (mesh == null || mesh.blendShapeCount == 0) continue;
+                faceSkin = r;
+                for (int i = 0; i < mesh.blendShapeCount; i++)
+                {
+                    string n = mesh.GetBlendShapeName(i);
+                    if (n.EndsWith("Blink")) blinkAt = i; else if (n.EndsWith("Talk")) talkAt = i; else if (n.EndsWith("Smile")) smileAt = i;
+                }
+                break;
+            }
+            blinkClock = UnityEngine.Random.Range(0.3f, 4f);
+        }
+
+        void Face(float dt)
+        {
+            if (faceSkin == null || !faceSkin.isVisible) return;
+            blinkClock -= dt;
+            if (blinkClock <= 0) { blinkT = 0; blinkClock = UnityEngine.Random.value < 0.15f ? 0.35f : UnityEngine.Random.Range(1.8f, 5.5f); }
+            blinkT += dt / 0.17f;
+            float lids = Limp ? 1 : blinkT < 1 ? Mathf.Sin(blinkT * Mathf.PI) : 0;
+            if (hands == null) hands = GetComponent<Gesture>();
+            var doing = hands != null ? hands.Now : Gesture.Kind.None;
+            bool talking = !Limp && (LookAt != null || doing == Gesture.Kind.Talk || doing == Gesture.Kind.Call);
+            float open = 0;
+            if (talking)
+            {
+                // Two people facing each other take turns: whole phrases, then listening.
+                float t = Time.time + Mathf.Abs(GetInstanceID() % 97) * 0.37f;
+                if (Mathf.PerlinNoise(t * 0.32f, 3.1f) > 0.45f) open = Mathf.Clamp01(Mathf.PerlinNoise(t * 7.5f, 0.7f) * 1.7f - 0.45f);
+            }
+            mouth = Mathf.Lerp(mouth, open, 1 - Mathf.Exp(-dt * 22));
+            bool glad = !Limp && (current == "victory" || talking && Mathf.PerlinNoise(Time.time * 0.15f, GetInstanceID() % 53) > 0.5f);
+            smile = Mathf.MoveTowards(smile, glad ? 0.8f : 0.12f, dt * 1.6f);
+            if (blinkAt >= 0) faceSkin.SetBlendShapeWeight(blinkAt, lids * 100);
+            if (talkAt >= 0) faceSkin.SetBlendShapeWeight(talkAt, mouth * 55);
+            if (smileAt >= 0) faceSkin.SetBlendShapeWeight(smileAt, smile * 100);
         }
 
         static Transform FindHand(Transform root)
@@ -546,6 +608,7 @@ namespace PocketPet
         void LateUpdate()
         {
             SettleOnSeat();
+            Face(Time.deltaTime);
             if (head == null || Body == null || Limp) return;
             float dt = Time.deltaTime;
             bool upright = Body.localRotation == Quaternion.identity;
