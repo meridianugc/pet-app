@@ -61,6 +61,7 @@ namespace PocketPet
                 case "w16": return W16;
                 case "classic6": return Classic6;
                 case "i5": return Inline5;
+                case "moto": return Single;
                 default: return I4;
             }
         }
@@ -87,6 +88,7 @@ namespace PocketPet
         public static readonly EngineProfile W16 = From(TwinV8, p => { p.Name = "quad turbo w16"; p.Redline = 6900; p.Turbo = 1f; p.Scream = 0.84f; p.Volume = 1.1f; });
         public static readonly EngineProfile Classic6 = From(V6, p => { p.Name = "classic six"; p.Bank = "i6"; p.Scream = 0.9f; p.Redline = 6000; p.Gears = 4; p.Drive = 1.7f; p.Bright = 0.85f; p.Pops = false; });
         public static readonly EngineProfile Inline5 = From(Turbo4, p => { p.Name = "turbo five"; p.Cyl = 5; p.Bank = "i6real"; p.Scream = 0.87f; p.Uneven = 0.12f; p.Drive = 2.6f; });
+        public static readonly EngineProfile Single = From(I4, p => { p.Name = "motocross single"; p.Cyl = 1; p.Idle = 2200; p.Redline = 8300; p.Gears = 5; p.H1 = 1.3f; p.Drive = 2.4f; p.Noise = 0.35f; p.Bright = 1.1f; p.Volume = 0.95f; p.Bank = "moto"; });
         public static readonly EngineProfile Diesel = new EngineProfile { Name = "diesel", Cyl = 4, Idle = 700, Redline = 4300, Gears = 5, H1 = 1.3f, H2 = 4.5f, H2Mix = 0.5f, Decay = 4.5f, Drive = 1.6f, Noise = 0.5f, Uneven = 0.05f, Bright = 0.6f, Turbo = 0.4f, Volume = 0.85f };
         public static readonly EngineProfile Twin = new EngineProfile { Name = "twin", Cyl = 2, Idle = 1100, Redline = 7500, Gears = 4, H1 = 1.0f, H2 = 3.0f, H2Mix = 0.4f, Decay = 2.2f, Drive = 2.2f, Noise = 0.35f, Uneven = 0.25f, Bright = 0.9f, Volume = 0.9f };
     }
