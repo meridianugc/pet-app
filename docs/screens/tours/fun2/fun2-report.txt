@@ -1,0 +1,11 @@
+pinline site door (440.00, 0.00, -167.50) stand (440.00, 0.00, -166.40)
+pinline lift 1.19
+cinema site door (-1148.90, 0.00, 309.20) stand (-1148.90, 0.00, 307.80) face 360
+cinema stations: seats, buy, work, ceo
+cinema lift 1.20
+truck 0 Palm Shores boardwalk near (500.00, 0.00, -660.00) placed (505.76, 0.00, -661.68) dist 6.0
+truck 1 Maple Park near (-70.00, 0.00, -32.00) placed (-64.24, 0.00, -33.68) dist 6.0
+truck 2 Nightlife strip near (440.00, 0.00, -166.40) placed (421.52, 0.00, -167.20) dist 18.5
+truck 3 Main Street near (-13.00, 0.00, -56.70) placed (-9.73, 0.00, -43.60) dist 13.5
+window rush earned 85
+trucks day earned total 1355
