@@ -245,6 +245,13 @@ namespace PocketPet
                 var k = K(400, z);
                 // The deck, its stone rails, and four real arches on both sides.
                 k.Ground(cobble, L.R(RiverW - 1, z - w / 2 + 0.6f, RiverE + 1, z + w / 2 - 0.6f), 0.005f, 0.5f);
+                if (w > 11)
+                {
+                    // Flagstone walks behind a curb on both sides, and the lane line of the street it carries.
+                    foreach (int e in new[] { -1, 1 }) { float o = z + e * (w / 2 - 1.6f); k.Box(slabs, P(400, 0.07f, o), new Vector3(RiverE - RiverW + 2, 0.14f, 2), 0, 0.5f); k.Box(travertine, P(400, 0.075f, o - e * 1.1f), new Vector3(RiverE - RiverW + 2, 0.15f, 0.24f), 0, 0.5f); }
+                    for (float x = RiverW + 3; x < RiverE - 3; x += 7) k.Box(white, P(x + 1.5f, 0.02f, z), new Vector3(3, 0.01f, 0.13f), 0, 0.5f, true);
+                    foreach (float x in new[] { RiverW + 12, 400f, RiverE - 12 }) k.Cyl(dark, P(x, 0.006f, z + 1.9f), 0.34f, 0.012f, 16);
+                }
                 Solid(RiverW - 1, z - w / 2, RiverE + 1, z - w / 2 + 0.6f); Solid(RiverW - 1, z + w / 2 - 0.6f, RiverE + 1, z + w / 2);
                 Vector3 a = P(RiverW, -3.3f, z - w / 2), b = P(RiverE, -3.3f, z - w / 2), c = P(RiverW, -3.3f, z + w / 2), d = P(RiverE, -3.3f, z + w / 2);
                 Town.EuroArches(k, travertine, a, b, 3.35f, 4, 0.86f, -5.4f, 1, w / 2, null, stone); Town.EuroArches(k, travertine, d, c, 3.35f, 4, 0.86f, -5.4f, 1, w / 2, null, stone);
@@ -647,8 +654,21 @@ namespace PocketPet
         {
             var k = K(180, 950);
             k.Ground(lawn, L.R(3, 803, 352, 1097), 0.012f, 0.08f);
-            k.Ground(gravel, L.R(170, 803, 190, 1097), 0.02f, 0.2f);
-            k.Ground(gravel, L.R(3, 940, 352, 956), 0.02f, 0.2f);
+            var fine = Surf.Get("gravel", "#D9C8A6") ?? gravel; k.Ground(fine, L.R(170, 803, 190, 1097), 0.02f, 0.5f); k.Ground(fine, L.R(3, 940, 352, 956), 0.022f, 0.5f);
+            foreach (float x in new[] { 169.9f, 190.1f }) foreach (var (z0, z1) in new[] { (803f, 940f), (956f, 1097f) }) k.Box(travertine, P(x, 0.06f, (z0 + z1) / 2), new Vector3(0.25f, 0.14f, z1 - z0), 0, 0.5f); foreach (float z in new[] { 939.9f, 956.1f }) foreach (var (x0, x1) in new[] { (3f, 170f), (190f, 352f) }) k.Box(travertine, P((x0 + x1) / 2, 0.06f, z), new Vector3(x1 - x0, 0.14f, 0.25f), 0, 0.5f);
+            // A fountain where the walks cross, and clipped beds of flowers down the middle.
+            Town.EuroFountain(k, travertine, marble, water, P(180, 948), 6, 0); Solid(174, 942, 186, 954);
+            var hedge = Shapes.Mat(Shapes.Hex("#3F5F33"), 0.05f);
+            for (int i = 0; i < 10; i++)
+            {
+                float z = (i < 5 ? 822 : 850) + i * 24; Solid(177, z - 8, 183, z + 8);
+                Town.EuroSwap(L, P(180, z), 8.5f, 2, (q, p) => { q.Block(hedge, p, new Vector3(6, 0.45f, 16), 0, 0.5f); }, (q, p) =>
+                {
+                    foreach (int e in new[] { -1, 1 }) { q.Block(hedge, p + new Vector3(e * 2.8f, 0, 0), new Vector3(0.45f, 0.5f, 16), 0, 0.5f); q.Block(hedge, p + new Vector3(0, 0, e * 7.8f), new Vector3(5.2f, 0.5f, 0.45f), 0, 0.5f); foreach (int f in new[] { -1, 1 }) q.Dome(hedge, p + new Vector3(e * 2.8f, 0.45f, f * 7.8f), 0.42f, 0.5f, 10, 4); }
+                    q.Block(hedge, p, new Vector3(0.35f, 0.4f, 8), 34, 0.5f); q.Block(hedge, p, new Vector3(0.35f, 0.38f, 8), -34, 0.5f); q.Block(Shapes.Mat(Shapes.Hex("#5A4331"), 0.05f), p, new Vector3(5.4f, 0.06f, 15.4f), 0, 0.5f);
+                });
+                for (int j = 0; j < 8; j++) Town.EuroTree(L, P(180 + (j % 2 * 2 - 1) * 1.6f, z - 6 + j / 2 * 4), Town.EuroPlant.Flowers, 0.8f);
+            }
             // The lake with its little temple.
             L.Water.Add(L.R(240, 980, 330, 1060));
             k.Ground(water, L.R(240, 980, 330, 1060), -0.4f, 0.25f);
