@@ -93,8 +93,7 @@ namespace PocketPet
 
         GameObject Put(string[] names, Vector3 local, float facing, Vector3 size, bool block = true)
         {
-            var go = Catalog.Spawn(root, names, O + local, facing + 180, size, true, names[0]);
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            var go = Fitted(names, local, facing, size) ?? Loose(names, local, facing + 180, size);
             if (block) Block(local, facing, size);
             return go;
         }
@@ -102,9 +101,23 @@ namespace PocketPet
         /// Models from the car and food packs face +Z, so no flip.
         GameObject Model(string[] names, Vector3 local, float facing, Vector3 size, bool block = true)
         {
-            var go = Catalog.Spawn(root, names, O + local, facing, size, true, names[0]);
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            var go = Fitted(names, local, facing + 180, size) ?? Loose(names, local, facing, size);
             if (block) Block(local, facing, size);
+            return go;
+        }
+
+        /// The detailed piece of that name, in this room's colors. Its front faces the way it's put.
+        GameObject Fitted(string[] names, Vector3 local, float facing, Vector3 size)
+        {
+            foreach (var n in names)
+                if (Town.Fit.Knows(n)) return Town.Fit.Make(root, n, O + local, facing + 180, size, Mathf.RoundToInt(local.x * 3 + local.z * 7));
+            return null;
+        }
+
+        GameObject Loose(string[] names, Vector3 local, float yaw, Vector3 size)
+        {
+            var go = Catalog.Spawn(root, names, O + local, yaw, size, true, names[0]);
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return go;
         }
 
@@ -173,75 +186,6 @@ namespace PocketPet
             var t = MakeThing(a.gameObject, id, name, standLocal, face);
             Crew.Add(t);
             return t;
-        }
-
-        /// Slab, floor, the cut-away walls with a window band at the back, the exit door,
-        /// the staff corner and the lights.
-        void Shell(string floorKind, string floorA, string floorB, string wallColor, string trimColor, string name, string signColor, float lightWarmth, bool staff = true)
-        {
-            var wall = Look.Paint(wallColor);
-            var trim = Shapes.Mat(Shapes.Hex(trimColor), 0.5f);
-            Shapes.Box(root, P(W / 2, -0.26f, D / 2), V(W + 1.2f, 0.5f, D + 1.2f), Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.3f), "Slab");
-            var floor = floorKind == "tile" ? Look.Tile(floorA, floorB, 0.6f) : floorKind == "wood" ? Look.Wood(floorA, 1) : Look.Carpet(floorA);
-            Look.Ground(root, new Rect(O.x, O.z, W, D), 0.0f, floor, "Floor");
-            Shapes.Box(root, P(-0.1f, 1.6f, D / 2), V(0.2f, 3.2f, D + 0.2f), wall, "Left wall");
-            Shapes.Box(root, P(W + 0.1f, 1.6f, D / 2), V(0.2f, 3.2f, D + 0.2f), wall, "Right wall");
-            Shapes.Box(root, P(W / 2, 0.12f, -0.08f), V(W + 0.4f, 0.24f, 0.16f), trim, "Front sill");
-            Shapes.Box(root, P(W / 2, 0.45f, D + 0.1f), V(W + 0.4f, 0.9f, 0.2f), wall, "Back wall low");
-            Shapes.Box(root, P(W / 2, 3.0f, D + 0.1f), V(W + 0.4f, 0.4f, 0.2f), wall, "Back wall top");
-            windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
-            Shapes.Box(root, P(W / 2, 1.85f, D + 0.14f), V(W, 1.9f, 0.06f), windows, "Windows");
-            for (float x = 0; x <= W + 0.01f; x += 3) Shapes.Box(root, P(x, 1.85f, D + 0.06f), V(0.12f, 1.9f, 0.1f), trim, "Mullion");
-            Shapes.Box(root, P(W / 2, 0.92f, D + 0.02f), V(W, 0.06f, 0.18f), trim, "Window sill");
-            if (name != null) Town.Sign(P(W / 2, 2.6f, D - 0.03f), 180, name, signColor, 3.6f, 0.6f, root);
-
-            // The door out, on the left wall by the entrance.
-            var door = Group("Exit door", V(0.05f, 0, 2.2f));
-            Shapes.Box(door.transform, V(0, 1.1f, 0), V(0.08f, 2.2f, 1.1f), Look.Wood("#8C6646", 1), "Door");
-            Shapes.Box(door.transform, V(0.02f, 2.3f, 0), V(0.1f, 0.18f, 1.4f), trim, "Frame");
-            Shapes.Box(door.transform, V(0.07f, 1.05f, 0.4f), V(0.05f, 0.05f, 0.16f), Shapes.Mat(Shapes.Hex("#C9CED8"), 0.9f), "Handle");
-            Shapes.RoundedBox(door.transform, V(0.08f, 2.62f, 0), V(0.04f, 0.2f, 0.6f), Shapes.Glow(Shapes.Hex("#3DDC97")), "Exit sign", false, 0.02f);
-            Exit = MakeThing(door, "exit", "Door to Main Street", V(1.1f, 0, 2.2f), 270);
-            Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#5A4A3C");
-
-            // Staff corner at the back left: coffee, a snack fridge and the restroom door.
-            if (staff) StaffCorner();
-            ShellLights(lightWarmth);
-        }
-
-        void StaffCorner()
-        {
-            Put(new[] { "kitchenCabinet" }, V(0.6f, 0, 11.5f), 180, V(1.0f, 0.9f, 0.8f));
-            Put(new[] { "kitchenCabinet" }, V(1.6f, 0, 11.5f), 180, V(1.0f, 0.9f, 0.8f));
-            var machine = Put(new[] { "kitchenCoffeeMachine" }, V(0.7f, 0.9f, 11.55f), 180, V(0.4f, 0.45f, 0.35f), false);
-            Coffee = MakeThing(machine, "coffee", "Coffee machine", V(0.8f, 0, 10.4f), 0);
-            var fridge = Put(new[] { "kitchenFridgeSmall", "kitchenFridge" }, V(2.8f, 0, 11.45f), 180, V(0.8f, 1.1f, 0.75f));
-            Snacks = MakeThing(fridge, "snacks", "Staff fridge", V(2.8f, 0, 10.4f), 0);
-            var rr = Group("Restroom", V(0.06f, 0, 6.6f));
-            Shapes.Box(rr.transform, V(0, 1.05f, 0), V(0.08f, 2.1f, 0.95f), Look.Wood("#B98A5E", 1), "Door");
-            Shapes.Box(rr.transform, V(0.06f, 1.7f, 0), V(0.03f, 0.22f, 0.22f), Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.4f), "Sign");
-            Restroom = MakeThing(rr, "restroom", "Restroom", V(1.0f, 0, 6.6f), 270);
-        }
-
-        void ShellLights(float lightWarmth)
-        {
-            var tint = Color.Lerp(Shapes.Hex("#F4F8FF"), Shapes.Hex("#FFE8C8"), lightWarmth);
-            foreach (var p in new[] { V(4.5f, 3.1f, 4), V(13.5f, 3.1f, 4), V(4.5f, 3.1f, 9.5f), V(13.5f, 3.1f, 9.5f), V(9, 3.1f, 7) })
-            {
-                var l = new GameObject("Light").AddComponent<Light>();
-                l.transform.SetParent(root, false);
-                l.transform.position = O + p;
-                l.type = LightType.Point; l.range = 10; l.intensity = 0.95f; l.color = tint; l.shadows = LightShadows.None;
-            }
-        }
-
-        void Rug(Vector3 local, Vector3 size, string color) =>
-            Shapes.RoundedBox(root, O + local, size, Shapes.Mat(Shapes.Hex(color), 0.1f), "Mat", false, 0.02f);
-
-        void Glass(Vector3 local, Vector3 size)
-        {
-            Shapes.Box(root, O + local, size, Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f), "Glass");
-            Shapes.Box(root, O + local + Vector3.up * (size.y / 2 + 0.02f), new Vector3(size.x + 0.04f, 0.05f, size.z + 0.04f), Shapes.Mat(Shapes.Hex("#2E3340"), 0.5f), "Frame");
         }
 
         /// A low wall along x (at row z) from x0 to x1, leaving the cells in gaps open.

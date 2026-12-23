@@ -1,0 +1,89 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Cloud screenshots of the rooms you can walk into (OnlyShots "insides", or one part of them:
+    /// "insides1" workplaces and shops, "insides2" and "insides3" businesses, "insides4" homes and nights out).
+    public partial class Life
+    {
+        IEnumerator InsideShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new System.Text.StringBuilder();
+            string part = OnlyShots.Substring("insides".Length); int shot = 1000 + (part.Length > 0 ? (part[0] - '1') * 100 : 0);
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();
+            SetSpeed(1); Save.day = 10; Save.minute = 13 * 60; Save.money = 20000;
+            CameraRig.CloseInside = true;
+
+            IEnumerator Eye(Workplace w, string name, Vector3 from, Vector3 to, float fov = 62)
+            {
+                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = w.O + to; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.08f;
+                Rig.Cam.transform.SetPositionAndRotation(w.O + from, Quaternion.LookRotation(to - from));
+                yield return snap(shot + "-" + name, 1.2f);
+                log.AppendLine($"{shot}-{name}: {(Perf != null ? Perf.Fps : 0):0} fps, {PerfLog.UsedGb:0.00} GB"); shot++;
+            }
+            // Four looks at a room: as you walk in, from the far corner back to the windows, along the back wall, and from above.
+            IEnumerator Room(Workplace w, string name, params (Vector3 from, Vector3 to)[] more)
+            {
+                if (w == null) { log.AppendLine(name + ": no room"); yield break; }
+                ShopIn = w; You.ResetAll(); You.Grid = w.Grid; You.Place(w.Entry, 90); MochiAway = true;
+                Rig.Mode = CameraRig.View.Overview; Rig.Bounds = w.Bounds; Rig.EnterRoom(55);
+                yield return snap(shot + "-" + name + "-walk-in", 2.5f); shot++;
+                float W = w.W, D = w.D;
+                yield return Eye(w, name + "-in", new Vector3(1.0f, 1.75f, 1.0f), new Vector3(W * 0.62f, 1.1f, D * 0.78f));
+                yield return Eye(w, name + "-out", new Vector3(W - 1.2f, 1.9f, D - 1.6f), new Vector3(W * 0.3f, 1.0f, 0.5f));
+                foreach (var (from, to) in more) yield return Eye(w, name, from, to, 52);
+                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = w.Center; Rig.Yaw = 0; Rig.Pitch = 48; Rig.Distance = 18; Rig.Snap();
+                yield return snap(shot + "-" + name + "-above", 1.2f); shot++;
+                int r = 0, tris = 0; foreach (var f in w.GetComponentsInChildren<MeshFilter>(true)) { r++; if (f.sharedMesh != null) for (int i = 0; i < f.sharedMesh.subMeshCount; i++) tris += (int)f.sharedMesh.GetIndexCount(i) / 3; }
+                log.AppendLine($"   {name}: {r} renderers, {tris / 1000}k triangles");
+            }
+            Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+            IEnumerator Biz(string id, params (Vector3, Vector3)[] more) { EnterBiz(id); yield return null; yield return Room(ShopIn, id, more); }
+
+            if (part == "" || part == "1")
+            {
+                yield return Room(Jobs["chef"], "kitchen", (V(9.5f, 1.65f, 8.9f), V(8.6f, 1.1f, 12)), (V(7.2f, 1.6f, 1.0f), V(13, 0.8f, 4)));
+                yield return Room(Jobs["mechanic"], "garage", (V(9, 1.7f, 9), V(7.5f, 1.1f, 12)), (V(2.4f, 1.7f, 4), V(7, 1.2f, 7)));
+                yield return Room(Jobs["medical"], "clinic", (V(12.4f, 1.7f, 7), V(16.4f, 0.9f, 10.4f)), (V(6.6f, 1.65f, 9.4f), V(5.6f, 1.1f, 12)));
+                yield return Room(Jobs["police"], "police", (V(9, 1.7f, 9.2f), V(8, 1.4f, 12)), (V(7.2f, 1.7f, 5), V(5, 0.8f, 7.6f)));
+                yield return Room(Jobs["pharmacy"], "pharmacy", (V(12.6f, 1.7f, 8), V(15.4f, 1.3f, 12)), (V(3.6f, 1.7f, 3.5f), V(10, 0.9f, 3.6f)));
+                Outfitters.StockGuns(); yield return Room(Outfitters, "guns", (V(6, 1.7f, 9), V(6, 1.3f, 12)), (V(8.2f, 1.7f, 2), V(14, 1.0f, 8)));
+            }
+            if (part == "" || part == "2")
+            {
+                yield return Biz("bolt", (V(11, 1.7f, 8.9f), V(9.6f, 1.1f, 12)));
+                yield return Biz("coffee", (V(12.4f, 1.7f, 5.4f), V(12.6f, 1.1f, 7.4f)));
+                yield return Biz("pizza", (V(10.2f, 1.7f, 8.8f), V(10.2f, 1.2f, 12)));
+                yield return Biz("bank", (V(9.5f, 1.7f, 8.9f), V(9.5f, 1.6f, 12)));
+                yield return Biz("lumen", (V(2, 1.7f, 6), V(7, 0.9f, 5.4f)));
+                yield return Biz("records", (V(8, 1.7f, 4.4f), V(8, 1.0f, 8)));
+                yield return Biz("news", (V(7.4f, 1.7f, 4), V(9, 1.2f, 10)));
+                yield return Biz("hawks", (V(4, 1.7f, 6), V(9, 1.0f, 11)));
+            }
+            if (part == "" || part == "3")
+            {
+                yield return Biz("brewery", (V(12.6f, 1.7f, 5), V(8, 1.2f, 9)));
+                yield return Biz("gym", (V(7, 1.7f, 8), V(5, 0.9f, 11)));
+                yield return Biz("spa", (V(9.4f, 1.7f, 8), V(13, 1.1f, 11.4f)));
+                yield return Biz("storage", (V(6, 1.7f, 6), V(7, 1.2f, 12)));
+                yield return Biz("golf", (V(6, 1.7f, 6), V(1.4f, 1.1f, 9.6f)));
+                yield return Biz("karts", (V(6, 1.7f, 6), V(10, 1.0f, 11)));
+                yield return Biz("pawn", (V(9, 1.7f, 8.6f), V(7, 1.1f, 12)));
+                yield return Biz("flowers", (V(5, 1.7f, 5), V(5, 1.0f, 9.6f)));
+            }
+            if (part == "" || part == "4")
+            {
+                yield return Room(Villa, "villa", (V(8.2f, 1.7f, 5.6f), V(3, 0.8f, 2)), (V(13.6f, 1.7f, 2.2f), V(10, 1.0f, 6.6f)), (V(6.4f, 1.7f, 7.6f), V(2.6f, 0.7f, 11)), (V(17.4f, 1.7f, 7.6f), V(15, 0.9f, 11)));
+                yield return Room(Cottage, "cottage", (V(6.6f, 1.7f, 2.4f), V(3, 0.9f, 6.6f)), (V(13.6f, 1.7f, 2.6f), V(11, 1.0f, 6.8f)), (V(6.4f, 1.7f, 7.6f), V(2.6f, 0.7f, 11)), (V(17.4f, 1.7f, 7.6f), V(13, 0.9f, 11)));
+                yield return Room(Bowl, "bowl", (V(8, 1.7f, 2.2f), V(12, 0.8f, 12)), (V(6, 1.7f, 6.4f), V(3, 1.0f, 10)));
+                yield return Room(Club, "club"); yield return Room(LoungeRoom, "lounge"); yield return Room(Vault, "vault"); yield return Room(SecretRoom, "hideout");
+                Save.minute = 21 * 60; yield return Room(Villa, "villa-night");
+            }
+            CameraRig.ThirdPerson = true; ShopIn = null; You.Grid = null; You.Place(new Vector3(0, 0, -57), 0); Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds;
+            File.WriteAllText(Path.Combine(folder, "insides-report.txt"), log.ToString());
+        }
+    }
+}

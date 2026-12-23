@@ -171,6 +171,7 @@ namespace PocketPet
             Rig.Bounds = Club.Bounds;
             Rig.Focus = Club.Center; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 21;
             Rig.Snap();
+            Rig.EnterRoom(45);
             Sfx("ui_open_002", 0.5f);
             clubShown = -1;
             if (Save.First("clubnova"))

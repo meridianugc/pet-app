@@ -135,6 +135,7 @@ namespace PocketPet
             Rig.Bounds = ShopIn.Bounds;
             Rig.Focus = ShopIn.Center; Rig.Yaw = 0; Rig.Pitch = 48; Rig.Distance = 17;
             Rig.Snap();
+            Rig.EnterRoom((You.transform.position - ShopIn.Entry).magnitude < 0.5f ? 50 : You.transform.eulerAngles.y);
         }
 
         void LeaveShop()

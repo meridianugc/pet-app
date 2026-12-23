@@ -184,6 +184,14 @@ namespace PocketPet
                 {
                     if (mats[i] == null) continue;
                     string n = mats[i].name.ToLowerInvariant();
+                    // Our own pieces: the same cloth, leather or wood in the new color.
+                    string kind = n.StartsWith("surf ") ? n.Split(' ')[1] : null;
+                    if (kind != null)
+                    {
+                        if (fabric.HasValue && (kind == "weave" || kind == "carpet" || kind == "leather")) mats[i] = Surf.Get(kind, "#" + ColorUtility.ToHtmlStringRGB(fabric.Value));
+                        else if (wood.HasValue && (kind == "timber" || kind == "planks")) mats[i] = Surf.Get(kind, "#" + ColorUtility.ToHtmlStringRGB(wood.Value));
+                        continue;
+                    }
                     Color? to = null;
                     if (fabric.HasValue && (n.StartsWith("carpet") || n.Contains("fabric") || n.Contains("cushion")) && !n.Contains("white")) to = fabric.Value;
                     else if (wood.HasValue && n.StartsWith("wood")) to = n.Contains("dark") ? wood.Value * 0.78f : wood.Value;
