@@ -119,7 +119,7 @@ namespace PocketPet
             k.Box(red, V(-17.1f, y0 - 1.2f + 17f * Mathf.Tan(5f * Mathf.Deg2Rad) + 0.2f, -4.6f), V(0.18f, 0.18f, 0.3f), 0, 0.5f);
             k.Box(green, V(17.1f, y0 - 1.2f + 17f * Mathf.Tan(5f * Mathf.Deg2Rad) + 0.2f, -4.6f), V(0.18f, 0.18f, 0.3f), 0, 0.5f);
             k.Box(white, V(0, y0 + 1.2f, -19.05f), V(0.2f, 0.2f, 0.1f), 0, 0.5f);
-            k.Build(transform, "Body");
+            k.Build(transform, "Body", true, true);
 
             // Strobes and the red beacon, blinking.
             beaconGlow = Shapes.Box(transform, V(0, y0 + 2.05f, 2f), V(0.3f, 0.18f, 0.4f), Shapes.Glow(Shapes.Hex("#FF3B30")), "Beacon").GetComponent<Renderer>();
@@ -147,7 +147,7 @@ namespace PocketPet
             g.Box(metal, V(0, GearHeight * 0.5f + 0.5f, 14.6f), V(0.26f, GearHeight + 0.3f, 0.26f), 0, 0.5f);
             foreach (var wx in new[] { -0.26f, 0.26f })
                 g.Tube(tire, V(wx - 0.14f, 0.45f, 14.7f), V(wx + 0.14f, 0.45f, 14.7f), 0.45f, 14, true);
-            var gearGo = g.Build(transform, "Gear");
+            var gearGo = g.Build(transform, "Gear", true, true);
             Gear = gearGo.transform;
             // Little landing lights under the wing roots (bright, for night approaches).
             beacon = new GameObject("Landing light").AddComponent<Light>();

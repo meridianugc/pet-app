@@ -131,7 +131,7 @@ namespace PocketPet
 
             Cargo();
 
-            k.Build(AirRoot, "Airport parts");
+            k.Build(AirRoot, "Airport parts", true, true);
             var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); Jets = moving.AddComponent<AirTraffic>(); Jets.Begin();
         }
 

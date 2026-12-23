@@ -143,7 +143,7 @@ namespace PocketPet
                 Sign(c + d * 0.56f + V(0, 0.35f, 0), yaw, way < 0 ? "SKY CARGO  ·  CLEARANCE 15 FT" : "CARGO RD  ·  I-410", "#5E3FA8", 8.4f, 0.95f, g);
             }
             foreach (var (s, text) in new[] { (190f, "RUNWAY 35R  ABOVE"), (CargoTunnel.RoofB - 30, "TAXIWAY  ABOVE") }) { var d = CargoTunnel.Dir(s); Sign(P(s, W - 0.12f, 3.2f), YawOf(-Way.Right(d)), text, "#1C2A44", 4.6f, 0.8f, g); }
-            k.Build(g, "Tunnel"); soft.Build(g, "Tunnel light", false);
+            k.Build(g, "Tunnel", true, true); soft.Build(g, "Tunnel light", false);
 
             // The turn off Cargo Road: the ground at the top of the ramp, a blue sign and a gatehouse.
             var t = new Kit(); float north = CargoTunnel.RoadZ - 4.5f;
@@ -152,7 +152,7 @@ namespace PocketPet
             {
                 var at = V(x, 0, CargoTunnel.RoadZ - 8.5f); foreach (float dz in new[] { -1.8f, 1.8f }) t.Cyl(Pole, at + V(0, 0, dz), 0.1f, 4.6f, 8); Sign(at + V(0.12f, 3.6f, 0), face, "SKY CARGO\nTRUCKS LEFT", "#5E3FA8", 4.8f, 1.9f, g);
             }
-            t.Build(g, "Cargo Road turn");
+            t.Build(g, "Cargo Road turn", true, true);
             Map.Add((Rect.MinMaxRect(CargoTunnel.CutN.xMin, CargoTunnel.CutN.yMin, CargoTunnel.CutN.xMax, CargoTunnel.RoadZ), MapRoad, 2)); Map.Add((CargoTunnel.CutW, MapRoad, 2));
         }
 
@@ -198,7 +198,7 @@ namespace PocketPet
                 var p = V(556, 0.1f, z); const float r = 19; lit.Quad(flood, p + V(-r, 0, -r), p + V(-r, 0, r), p + V(r, 0, r), p + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
             }
             foreach (var r in lit.Build(g, "Yard lights", false).GetComponentsInChildren<Renderer>()) { r.enabled = false; LampGlows.Add(r); }
-            k.Build(g, "Cargo yard");
+            k.Build(g, "Cargo yard", true, true);
         }
 
         /// A parked box trailer (back end at yaw 90 is east), standing on its legs. You can bump into it.
