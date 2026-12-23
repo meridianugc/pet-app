@@ -649,6 +649,8 @@ namespace PocketPet
                             float th = 7 + (float)rng.NextDouble() * 8, r = th * (0.28f + (float)rng.NextDouble() * 0.06f);
                             var at = new Vector3(px, h - 0.2f, pz);
                             float tw = (float)rng.NextDouble() * 6;
+                            // The beltway's deck runs along the foot of the mountains here, 12 m up: no crowns through it.
+                            if (px > Mtn.East - 28 && pz > -480 && pz < 490) { rng.Next(2); continue; }
                             trunk.Cone(at, 0.35f, 0, th * 0.35f, 5, tw);
                             if (inside)
                             {
