@@ -169,16 +169,11 @@ namespace PocketPet
             Mtn.Build();
             pineRoot = new GameObject("Pinecrest").transform;
             pineRoot.SetParent(root, false);
-            MountainGround();
+            Launch.Did("Pinecrest heights");
+            Launch.Run(MountainGround);
             foreach (var p in Mtn.Paths) MountainRoad(p);
-            SnowShed();
-            Lookouts();
-            PassSigns();
-            CrystalLake();
-            PineTown();
-            PinecrestMountain();
-            PinecrestBiz();
-            Forest();
+            Launch.Did("mountain roads");
+            Launch.Run(SnowShed, Lookouts, PassSigns, CrystalLake, PineTown, PinecrestMountain, PinecrestBiz, Forest);
             // The map: snow country, the valley and the lake.
             Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#DCE3EA"), 1));
             Map.Add((Rect.MinMaxRect(Mtn.Valley.xMin + 10, Mtn.Valley.yMin + 10, Mtn.Valley.xMax, Mtn.Valley.yMax - 10), Shapes.Hex("#EEF2F5"), 1));
