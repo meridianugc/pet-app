@@ -32,7 +32,7 @@ namespace PocketPet
             if (t == null || t.Menu != null) return false;
             var a = t.Acts.Find(x => !x.Hidden && PrimaryActs.Contains(x.Name));
             if (a == null) return false;
-            if ((a.Blocked?.Invoke(Save) ?? PowerBlock(t)) != null || !CanBuy(Save, a.Cost)) return false;
+            if ((a.Blocked?.Invoke(Save) ?? PowerBlock(t)) != null || !CanBuy(Save, CostOf(a))) return false;
             You.Enqueue(t, a);
             if (Speed == 0) SetSpeed(1);
             Sfx("ui_pluck_001", 0.35f);
@@ -77,13 +77,13 @@ namespace PocketPet
             var a = d.Acts.Find(IsDoorAct);
             if (a == null) return;
             string why = a.Blocked?.Invoke(Save) ?? PowerBlock(d);
-            if (why == null && !CanBuy(Save, a.Cost)) why = "Not enough money (needs $" + a.Cost + ").";
+            if (why == null && !CanBuy(Save, CostOf(a))) why = "Not enough money (needs $" + CostOf(a) + ").";
             if (why != null)
             {
                 if (Time.unscaledTime - doorToastAt > 2) { Toast(why, true); doorToastAt = Time.unscaledTime; }
                 return;
             }
-            if (a.Cost > 0) Spend(a.Cost, a.Name);
+            if (CostOf(a) > 0) Spend(CostOf(a), a.Name);
             if (!string.IsNullOrEmpty(a.Line)) Say(a.Line);
             Sfx("ui_click_002", 0.45f);
             Complete(new Sim.Job { Thing = d, Act = a, Step = Sim.Job.Phase.Leave });

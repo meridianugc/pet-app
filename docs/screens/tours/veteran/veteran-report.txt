@@ -1,0 +1,9 @@
+Lieutenant with 1 mission ready for Captain: False
+Lieutenant with 4 missions ready for Captain: True
+General: command act True, blocked '', pay rate 144
+operation: +$6600, again blocked 'One operation a day'
+discharged: career '', tier 5, rank 10, medals Combat Infantry Badge, Bronze Star, Army Commendation Medal, Silver Star, Distinguished Service Medal, at work False
+veteran pay x1.35, tower down payment 0 of 950000
+tuition 0 (was 2500)
+ironwood: guards 4, busy 5, rep 2, jobs bodyguard,exec
+morning pay 2380, earned 2380

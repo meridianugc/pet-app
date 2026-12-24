@@ -18,6 +18,7 @@ namespace PocketPet
         public Skill? Trains;
         public float Xp;                      // per game hour
         public int Cost, Pay;
+        public bool School;   // tuition: free for veterans (GI benefits)
         public bool PayBySkill;               // pay grows with the trained skill
         public Pose Pose;
         public string Anim = "idle";

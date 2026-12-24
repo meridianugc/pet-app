@@ -110,14 +110,14 @@ namespace PocketPet
         // ---------- Buying ----------
 
         int Price(int tower) => tower == 0 ? OfficePrice : AptsPrice;
-        int Down(int tower) => Mathf.RoundToInt(Price(tower) * DownShare);
+        int Down(int tower) => Save.vetTier >= 2 ? 0 : Mathf.RoundToInt(Price(tower) * DownShare);   // veterans' zero-down loans
 
         void BuyTower(int tower, bool finance)
         {
             bool owned = tower == 0 ? R.office : R.apts;
             if (owned) return;
             int pay = finance ? Down(tower) : Price(tower);
-            if (finance && Save.credit < 600) { Toast("The bank wants a 600+ credit score to finance a tower. Yours is " + Save.credit + ".", true); return; }
+            if (finance && Save.credit < 600 && Save.vetTier < 2) { Toast("The bank wants a 600+ credit score to finance a tower. Yours is " + Save.credit + ".", true); return; }
             if (!CanBuy(Save, pay)) { Toast("You need $" + pay.ToString("N0") + (finance ? " for the down payment." : "."), true); return; }
             PayBusiness(pay, tower == 0 ? "Halden Tower" : "The Vantage");
             int loan = finance ? Price(tower) - pay : 0;
@@ -454,7 +454,7 @@ namespace PocketPet
                 if (!owned)
                 {
                     buttons.Add(("Buy · $" + Price(t).ToString("N0"), CanBuy(Save, Price(t)), () => { Hud.CloseModal(); BuyTower(tower, false); }));
-                    buttons.Add(("Finance · $" + Down(t).ToString("N0") + " down", CanBuy(Save, Down(t)) && Save.credit >= 600, () => { Hud.CloseModal(); BuyTower(tower, true); }));
+                    buttons.Add(("Finance · $" + Down(t).ToString("N0") + " down", CanBuy(Save, Down(t)) && (Save.credit >= 600 || Save.vetTier >= 2), () => { Hud.CloseModal(); BuyTower(tower, true); }));
                 }
                 else
                 {

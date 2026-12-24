@@ -1,0 +1,8 @@
+convoy: rigs 3, tank True, model True, turret True, gun True
+tank size (3.67, 4.81, 11.37)
+convoy after drive: stage 2, tank at (75.18, 0.00, 70.08), rams at (56.71, 0.00, 64.64) (56.64, 0.00, 67.07)
+ambush: stage 2, technicals 2, foes 0
+roadblock: stage 1, rigs 3, foes 4, hull 1500
+duel: stage 1, hull 1207, talon tanks 2
+duel end: stage 0, missions 1
+home: in tank False, rigs 0

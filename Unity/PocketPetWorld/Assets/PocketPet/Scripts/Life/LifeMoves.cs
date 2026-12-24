@@ -24,7 +24,7 @@ namespace PocketPet
             proneImg.gameObject.SetActive(false);
         }
 
-        bool OnFootFree => Hud.Walking && !InCar && !Sniping && creator == null && !Hud.Busy && !InBootCamp && !armyScript && !palmBusy;
+        bool OnFootFree => Hud.Walking && !InCar && !Sniping && creator == null && !Hud.Busy && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet;
 
         void MovesTick()
         {
