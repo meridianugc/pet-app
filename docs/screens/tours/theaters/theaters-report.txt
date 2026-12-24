@@ -1,8 +1,8 @@
-snow: map deploysnow theme 1 FOB Glacier/Kessel at (4400.00, 0.00, 2800.00), squad 4, walkable spawn True, camo 105, sound pines, snow True
+snow: map deploysnow theme 1 FOB Glacier/Kessel at (4400.00, 0.00, 4100.00), squad 4, walkable spawn True, camo 105, sound pines, snow True
   patrol stage 2, civilians 10, objective 'Walk the market'
   night sound pines
   back: deployed False, sound pines
-jungle: map deployjungle theme 2 FOB Viper/Tamaru at (4400.00, 0.00, 4000.00), squad 4, walkable spawn True, camo 103, sound birds, snow False
+jungle: map deployjungle theme 2 FOB Viper/Tamaru at (4400.00, 0.00, 5300.00), squad 4, walkable spawn True, camo 103, sound birds, snow False
   patrol stage 2, civilians 10, objective 'Walk the market'
   night sound crickets
   back: deployed False, sound crickets
