@@ -56,11 +56,10 @@ namespace PocketPet
         public static void Apply(Camera cam, int tier)
         {
             float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f);
-            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && cam.layerCullSpherical) return;
+            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f) return;
             Zoom = Mathf.Max(k, 1);
             for (int i = 0; i < SeenFrom.Length; i++) near[First + i] = SeenFrom[i] * k;
             cam.layerCullDistances = near;
-            cam.layerCullSpherical = true;
         }
     }
 }

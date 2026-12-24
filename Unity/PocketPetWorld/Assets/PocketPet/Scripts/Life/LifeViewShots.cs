@@ -10,6 +10,8 @@ namespace PocketPet
     /// mountains and the other cities have to look the same after a change as before it.
     /// OnlyShots "viewsday", "viewssunset", "viewsnight" and "viewsrain" (shots 1500-1530),
     /// and "viewsolder": the day views the way an older iPhone draws them (PerfLog.OlderPhone).
+    /// "viewsall" takes every day view twice at the same moment: with the shapes ShapeShelf holds there, and with all of
+    /// them (same name plus "-all"). The two have to be the same picture.
     /// Cars, people and the buttons are left out, because they're never in the same place twice.
     public partial class Life
     {
@@ -96,7 +98,22 @@ namespace PocketPet
                 yield return new WaitForSecondsRealtime(2.5f);
                 foreach (var r in FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)) r.forceRenderingOff = true;
                 string name = shot++ + "-" + v.Name + "-" + look;
-                yield return snap(name, 1.5f);
+                if (look == "all")
+                {
+                    // Let it put away all it wants to from here. Nothing gets drawn meanwhile, which is quicker.
+                    int mask = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0;
+                    for (int i = 0; i < 90; i++) yield return null;
+                    Rig.Cam.cullingMask = mask; Time.timeScale = 0;
+                    string held = ShapeShelf.Word;
+                    yield return snap(name, 1.5f);
+                    ShapeShelf.Everything = true; Rig.Cam.cullingMask = 0;
+                    for (int i = 0; i < 600 && ShapeShelf.Held < ShapeShelf.Total; i++) yield return null;
+                    Rig.Cam.cullingMask = mask;
+                    log.Append(held.TrimStart(',', ' ')).Append(" there, ").Append(ShapeShelf.Held >> 20).Append(" for the second.  ");
+                    yield return snap(name + "-all", 1.5f);
+                    ShapeShelf.Everything = false; Time.timeScale = 1;
+                }
+                else yield return snap(name, 1.5f);
                 log.AppendLine($"{name}: eye {eye:0.0}, view {Rig.Cam.farClipPlane:0} m, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k, {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB");
                 File.WriteAllText(Path.Combine(folder, "views-report.txt"), log.ToString());
             }
