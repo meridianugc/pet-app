@@ -32,9 +32,9 @@ namespace PocketPet
         void US287Roads()
         {
             ValleyClear.Clear();
-            Mtn.AddBasin("Prairie Ranch", PrairieBasin, 0, 95);
-            Mtn.AddBasin("Pine Lake", PineLakeBasin, 0, 95);
-            Mtn.AddBasin("Willow Creek", WillowBasin, 0, 90);
+            Mtn.AddBasin("Prairie Ranch", PrairieBasin, 0, 140);
+            Mtn.AddBasin("Pine Lake", PineLakeBasin, 0, 140);
+            Mtn.AddBasin("Willow Creek", WillowBasin, 0, 135);
             // Elk Street carries on north between the A-frames to where the divided highway starts.
             Roads.Add(new Road { Name = "US 287", Horizontal = false, At = US287X, From = PineNorthZ, To = 486, Width = 10 });
             // The three junctions: a short full-width piece of US 287 as a town road, with a light.
