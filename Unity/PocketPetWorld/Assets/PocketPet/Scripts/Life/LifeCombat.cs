@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// Shooting, GTA style: blood, ragdoll falls, bodies stay down. Hold Fire and you lock onto whoever is nearest the middle
-    /// of the screen; drag a second finger to swing the camera and pick someone else. Health
-    /// and armor, cover behind buildings, ammo and reloads, Vipers who shoot back, and Maple
+    /// Shooting, GTA style: blood, ragdoll falls, bodies stay down. You aim with the crosshair (LifeAim.cs), crouch
+    /// and use cover (LifeCover.cs), and so do they (LifeFoeCover.cs). Health
+    /// and armor, ammo and reloads, Vipers who shoot back, and Maple
     /// Police who come after you when shots ring out. Hits bleed (Gore.cs): spray, wounds,
     /// splatter and pools, and the people you drop fall as ragdolls and stay down.
     /// It all unlocks with the after-dark life (Vic's number).
@@ -25,6 +25,12 @@ namespace PocketPet
             public GameObject Held, Stars;
             public Vector3 HitAt, HitDir, Post;    // where the last bullet hit them, and which way it was going
             public float HitPower = 1;
+            // Cover: what they're behind, where they keep down and where they lean out from, and how they get there.
+            public FightMap.Face Hide; public bool HasHide, Rush, Closer, LeanEnd, Saw;
+            public Vector3 HideAt, PeekAt, StuckAt;
+            public readonly List<Vector3> Way = new List<Vector3>();
+            public int WayAt, Burst, Phase;         // 0 in the open or running, 1 keeping down, 2 leaning out
+            public float HurtAt = -9, Until, Think, NoSight, StuckFor, CrouchNow, Seen = -9, Pinned = -9;
             public Vector3 Pos => Body.transform.position;
             public bool Active => Body != null && !Down && !Leaving;
         }
@@ -65,7 +71,7 @@ namespace PocketPet
             var fire = Hud.RoundButton(combatUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 124, null, out fireImg);
             Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
             Hud.AddCaption(fireImg.transform, "Fire");
-            fire.gameObject.AddComponent<HoldButton>().Changed = PressFire;
+            var hold = fire.gameObject.AddComponent<HoldButton>(); hold.Changed = PressFire; hold.Dragged = d => { if (gunOut) Rig.LookBy(d); };
 
             var chip = Hud.Pill(combatUi, "Gun", Hud.Glass, Color.white, 20, CycleGun);
             gunChip = chip.gameObject;
@@ -109,6 +115,7 @@ namespace PocketPet
             Ui.Stretch(hurt.rectTransform);
             hurt.transform.SetAsFirstSibling();
 
+            SetUpFightHud();
             SetUpOutfitters();
         }
 
@@ -148,7 +155,7 @@ namespace PocketPet
             bool show = (CanFight || Deployed) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
-            bool status = (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (gunOut || Save.hp < 99.5f || Save.wanted > 0 || foes.Count > 0 || rangeOn || (Save.armor > 0 && show));
+            bool status = (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Count > 0 || rangeOn || (Save.armor > 0 && show)));
             if (statusCard.gameObject.activeSelf != status) statusCard.gameObject.SetActive(status);
             rangeText.gameObject.SetActive(rangeOn && !Hud.Busy);
 
@@ -173,13 +180,12 @@ namespace PocketPet
             wasOutside = outside;
 
             // Holster when you start doing something else, get in the car or go quiet for a while.
-            if (gunOut && (InCar || !Deployed && ((You.Current != null && !InFight && !rangeOn) || (!rangeOn && !InFight && Time.time - lastShotAt > 9 && !firing)))) gunOut = false;
+            if (gunOut && (InCar || !Deployed && ((You.Current != null && !InFight && !rangeOn) || (!rangeOn && !InFight && Time.time - lastShotAt > 9 && !firing && !Aiming)))) gunOut = false;
             int inHand = !gunOut ? (You.Current != null && You.Current.Act.Anim == "shoot_onehanded" ? Mathf.Max(0, Save.gun) : -1) : rangeOn ? rangeGun : Save.gun;
             HoldGun(inHand);
             WearVest();
 
-            PickTarget();
-            You.AimYaw = gunOut && !InCar && (lockFoe != null || lockTarget >= 0) ? Quaternion.LookRotation(Flat(LockPoint() - You.transform.position) + Vector3.forward * 1e-4f).eulerAngles.y : (float?)null;
+            AimTick(dt, show);
             if (firing && show && Speed > 0) TryFire();
             if (reloadUntil > 0 && Time.time >= reloadUntil) FinishReload();
 
@@ -213,26 +219,13 @@ namespace PocketPet
                     int inMag = magGun == g && mag >= 0 ? mag : Mathf.Min(gun.Mag, left);
                     gunText.text = gun.Name + "   " + (reloadUntil > 0 ? "reloading" : rangeOn || Deployed ? inMag + " / range" : inMag + " / " + Mathf.Max(0, left - inMag));
                 }
-                gunChip.SetActive(g >= 0);
                 medImg.gameObject.SetActive(Save.medkits > 0 && !rangeOn && !Deployed);
                 medCount.text = Save.medkits + " left";
                 fireImg.color = reloadUntil > 0 ? Shapes.Hex("#8C3A33") : firing ? Shapes.Hex("#FF6B5E") : Shapes.Hex("#E2463A");
             }
-            // The lock-on ring sits over whoever you're aiming at.
-            bool ring = gunOut && show && (lockFoe != null || lockTarget >= 0);
-            if (ring)
-            {
-                var sp = Rig.Cam.WorldToScreenPoint(LockPoint());
-                ring = sp.z > 0;
-                if (ring && RectTransformUtility.ScreenPointToLocalPointInRectangle(Hud.Root, sp, null, out var local))
-                {
-                    reticle.rectTransform.anchoredPosition = local + Hud.Root.rect.size * (Hud.Root.pivot - new Vector2(0.5f, 0.5f));
-                    reticle.rectTransform.anchorMin = reticle.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-                    float pulse = 1 + Mathf.Sin(Time.unscaledTime * 10) * 0.05f;
-                    reticle.rectTransform.localScale = Vector3.one * pulse;
-                }
-            }
-            if (!InTank && !InHeli && !InShip && !InJet && reticle.gameObject.activeSelf != ring) reticle.gameObject.SetActive(ring);
+            FightHudTick(show);
+            // The ring is for tanks, boats and aircraft, which show it themselves.
+            if (!InTank && !InHeli && !InShip && !InJet && reticle.gameObject.activeSelf) reticle.gameObject.SetActive(false);
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
@@ -247,10 +240,7 @@ namespace PocketPet
             if (!gunOut)
             {
                 if (!rangeOn && Save.gun < 0) return;
-                You.CancelAll();
-                gunOut = true;
-                nextShot = Mathf.Max(nextShot, Time.time + 0.15f);
-                Life.PlayClip(Arms.Sound("reload"), 0.35f);
+                DrawGun();
             }
         }
 
@@ -313,48 +303,10 @@ namespace PocketPet
             return best;
         }
 
-        void PickTarget()
-        {
-            lockFoe = null; lockTarget = -1;
-            if (!gunOut) return;
-            int g = rangeOn ? rangeGun : Save.gun;
-            if (g < 0) return;
-            float reach = Arms.Guns[g].Range * 1.15f;
-            var me = You.transform.position;
-            var look = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward;
-            float best = float.MaxValue;
-            if (rangeOn && ShopIn != null)
-            {
-                for (int i = 0; i < ShopIn.Targets.Count; i++)
-                {
-                    if (targetUp[i] < 0.8f || targetLeft[i] <= 0) continue;
-                    var to = Flat(ShopIn.Targets[i].position - me);
-                    float score = Vector3.Angle(look, to) + to.magnitude * 2;
-                    if (score < best) { best = score; lockTarget = i; }
-                }
-                return;
-            }
-            foreach (var f in foes)
-            {
-                if (!f.Active) continue;
-                var to = Flat(f.Pos - me);
-                if (to.magnitude > reach || !Clear(me, f.Pos)) continue;
-                float score = Vector3.Angle(look, to) * 0.6f + to.magnitude * 3 - (f.Fight || f.Team == 0 || f.Team == 2 ? 8 : 0);
-                if (score < best) { best = score; lockFoe = f; }
-            }
-        }
-
-        Vector3 LockPoint()
-        {
-            if (lockFoe != null) return lockFoe.Pos + Vector3.up * 1.15f;
-            if (lockTarget >= 0 && ShopIn != null) return ShopIn.Targets[lockTarget].TransformPoint(new Vector3(0, 1.15f, -0.06f));
-            return You.transform.position + You.transform.forward * 10 + Vector3.up * 1.2f;
-        }
-
         void TryFire()
         {
             int g = rangeOn ? rangeGun : Save.gun;
-            if (g < 0 || !gunOut || Time.time < nextShot || reloadUntil > 0) return;
+            if (g < 0 || !gunOut || Time.time < nextShot || reloadUntil > 0 || rollLeft > 0 || vaultAt >= 0 || dying) return;
             var gun = Arms.Guns[g];
             int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo];
             if (magGun != g || mag < 0) { magGun = g; mag = Mathf.Min(gun.Mag, left); }
@@ -367,8 +319,7 @@ namespace PocketPet
                     if (Time.time - arrestShown > 3) { arrestShown = Time.time; Toast("Out of " + Arms.Ammo[gun.Ammo].name.ToLower() + ". Maple Outfitters sells more.", true); }
                     return;
                 }
-                reloadUntil = Time.time + Arms.ReloadTime(g);
-                PlayClip(Arms.Sound(Arms.ReloadSound(g)), 0.6f);
+                StartReload(g);
                 return;
             }
             nextShot = Time.time + gun.Rate;
@@ -376,24 +327,7 @@ namespace PocketPet
             if (!rangeOn && !Deployed) Save.ammo[gun.Ammo] = Mathf.Max(0, Save.ammo[gun.Ammo] - 1);
             lastShotAt = Time.time;
 
-            var from = Muzzle(heldGun, You.transform.position + Vector3.up * 1.3f + You.transform.forward * 0.4f);
-            var at = LockPoint();
-            float d = Flat(at - You.transform.position).magnitude;
-            float chance = gun.Accuracy + AimLevel * 0.025f + (Deployed && Save.armyMedals != null && Save.armyMedals.Contains("Silver Star") ? 0.1f : 0) - d / gun.Range * 0.3f - (You.Moving ? 0.08f : 0);
-            bool locked = lockFoe != null || lockTarget >= 0;
-            bool hit = locked && d <= gun.Range * 1.15f && Random.value < Mathf.Clamp(chance, 0.12f, 0.96f);
-            Vector3 end = hit ? at + Random.insideUnitSphere * 0.12f : at + new Vector3(Random.Range(-0.8f, 0.8f), Random.Range(-0.5f, 0.6f), Random.Range(-0.8f, 0.8f));
-            Shot(from, end, gun, true);
-            if (!You.Moving && You.Current == null) You.Look.Play("shoot_onehanded", true);
-            if (hit && lockFoe != null)
-            {
-                float dmg = gun.Damage * (gun.Type == Arms.Shotgun ? Mathf.Lerp(1, 0.35f, d / gun.Range) : 1) * (1 + AimLevel * 0.03f);
-                HitFoe(lockFoe, dmg, end);
-                TrainAim(3);
-            }
-            else if (hit && lockTarget >= 0) HitTarget(lockTarget, end);
-            else if (!hit) Spark(end, false);
-            if (Deployed) DeployFired(from, end, hit && lockFoe != null);
+            FireShot(gun, g);
             if (rangeOn) rangeShots++;
             else if (You.InTown(You.transform.position)) ShotsFired();
         }
@@ -425,7 +359,7 @@ namespace PocketPet
 
         // ---------- Effects ----------
 
-        static Material tracerMat;
+        static Material tracerMat;      // the big guns (tanks, ships, jets) draw their own streaks
 
         void Shot(Vector3 from, Vector3 to, Arms.Gun gun, bool mine)
         {
@@ -433,45 +367,11 @@ namespace PocketPet
             lastShotFrom = from; lastShotPower = GorePower(gun);
             float dist = (from - You.transform.position).magnitude;
             PlayClip(Arms.Sound(Arms.ShotSound(g)), Mathf.Clamp01(1.1f - dist / 45f) * (mine ? 0.55f : 0.42f));
-            // Muzzle flash: a quick glow and a burst of light.
-            var flash = Shapes.Ball(null, from, gun.Type == Arms.Shotgun || gun.Type == Arms.Lmg ? 0.3f : 0.2f, Shapes.Glow(Shapes.Hex("#FFD27A")), "Flash");
-            var l = flash.AddComponent<Light>();
-            l.type = LightType.Point; l.range = 5; l.intensity = 3; l.color = Shapes.Hex("#FFB35A"); l.shadows = LightShadows.None;
-            Destroy(flash, 0.06f);
-            // A bright tracer streak.
-            if (tracerMat == null) tracerMat = Shapes.Glow(Shapes.Hex("#FFE7A3"));
-            int lines = gun.Type == Arms.Shotgun ? 5 : 1;
-            for (int i = 0; i < lines; i++)
-            {
-                var go = new GameObject("Tracer");
-                var lr = go.AddComponent<LineRenderer>();
-                lr.sharedMaterial = tracerMat;
-                lr.positionCount = 2;
-                var end = to + (i == 0 ? Vector3.zero : Random.insideUnitSphere * 0.5f);
-                lr.SetPosition(0, from); lr.SetPosition(1, Vector3.Lerp(from, end, 0.92f));
-                lr.startWidth = 0.05f; lr.endWidth = 0.015f;
-                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                Destroy(go, Shooting ? 0.14f : 0.07f);
-            }
+            Bullets.Fired(from, to, FlashSize(gun), false, gun.Type == Arms.Shotgun ? 4 : 1, 0.05f);
         }
 
-        static void Spark(Vector3 at, bool hit)
-        {
-            var go = new GameObject("Spark");
-            go.transform.position = at;
-            var ps = go.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main;
-            main.duration = 0.2f; main.loop = false; main.startLifetime = 0.35f; main.startSpeed = hit ? 3.2f : 4.5f; main.startSize = hit ? 0.09f : 0.06f;
-            main.startColor = hit ? Shapes.Hex("#FFFFFF") : Shapes.Hex("#FFC35A"); main.gravityModifier = 0.8f;
-            var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0, hit ? 14 : 9) });
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.05f;
-            var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = Resources.Load<Material>("PocketPet/Particle");
-            ps.Play();
-            Destroy(go, 1f);
-            if (!hit && Random.value < 0.25f) PlayClip(Arms.Sound("ricochet"), 0.25f);
-        }
+        /// Sparks off something hard (a vest plate, a hull) or a puff where a round lands.
+        static void Spark(Vector3 at, bool hit) => Bullets.Burst(at, Vector3.up, Vector3.down, hit ? Bullets.Kind.Metal : Bullets.Kind.Stone, hit ? 0.8f : 1);
 
         public static void PlayClip(AudioClip clip, float volume)
         {
@@ -546,7 +446,10 @@ namespace PocketPet
 
                 // Vipers don't chase you forever. If you get away (inside, home, the hideout, a car,
                 // or just out of their sight for a while) they give up and walk off, so the fight ends.
-                if (!hidden && d <= gun.Range * 1.2f && Clear(p, me)) f.Engaged = Time.time;
+                bool sees = !hidden && Clear(p, me);
+                if (sees && !f.Saw) f.Seen = Time.time;
+                f.Saw = sees;
+                if (sees && d <= gun.Range * 1.2f) f.Engaged = Time.time;
                 if (f.Raid)
                 {
                     // A rival crew holds its spot: only over if you leave the hit for good.
@@ -570,8 +473,10 @@ namespace PocketPet
                     if (job && !hidden && lost > 14f) Flank(f, me);
                 }
                 float lo = arresting ? 0 : 5, hi = arresting ? 1.2f : gun.Range * 0.75f;
-                Vector3 move = Vector3.zero; float speed = 0;
-                if (!hidden)
+                Vector3 move = Vector3.zero, face = to; float speed = 0; bool mayFire = true;
+                bool covering = shooter && !hidden && FoeCover(f, me, d, gun, dt, sees, out move, out speed, out face, out mayFire);
+                if (covering) { }
+                else if (!hidden)
                 {
                     if (Time.time > f.StrafeFlip) { f.Strafe = -f.Strafe; f.StrafeFlip = Time.time + Random.Range(1.4f, 3.2f); }
                     if (d > hi) { move = to.normalized; speed = d > 12 ? 3.3f : 2.4f; }
@@ -586,16 +491,16 @@ namespace PocketPet
                     var goal = home ? new Vector3(Home.FrontDoor.x + ((i % 3) - 1) * 1.8f, 0, -10.6f - (i / 3) * 1.5f) : me;
                     var tg = Flat(goal - p);
                     if (tg.magnitude > (home ? 0.5f : 4f)) { move = tg.normalized; speed = 2.4f; }
-                    if (home) to = Flat(Home.FrontDoor - p);
+                    if (home) to = face = Flat(Home.FrontDoor - p);
                 }
                 // A guard holds near their post unless you're right on top of them.
-                if (f.Posted && speed > 0 && d > 14 && Flat(p + move - f.Post).magnitude > 5 && Vector3.Dot(move, f.Post - p) <= 0) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = Flat(p - f.Post).magnitude > 6 ? 0 : 1.2f; }
+                if (!covering && f.Posted && speed > 0 && d > 14 && Flat(p + move - f.Post).magnitude > 5 && Vector3.Dot(move, f.Post - p) <= 0) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = Flat(p - f.Post).magnitude > 6 ? 0 : 1.2f; }
                 var was = p;
-                if (speed > 0) Step(f, move, speed, dt, false);
-                if (speed > 0 && Flat(f.Pos - was).sqrMagnitude < 1e-6f) speed = 0;   // blocked: stand still instead of walking in place
-                if (d > 0.05f) f.Body.transform.rotation = Quaternion.Slerp(f.Body.transform.rotation, Quaternion.LookRotation(to + Vector3.forward * 1e-4f), dt * 8);
-                bool shotRecently = Time.time - f.LastShot < 0.35f;
-                f.Body.Play(speed > 2.5f ? "run" : speed > 0 ? "walk" : shotRecently ? "shoot_onehanded" : "idle", false, true);
+                if (speed > 0 && f.Phase == 0) Step(f, move, speed, dt, false);
+                if (speed > 0 && f.Phase == 0 && Flat(f.Pos - was).sqrMagnitude < 1e-6f) speed = 0;   // blocked: stand still instead of walking in place
+                if (face.sqrMagnitude > 0.002f) f.Body.transform.rotation = Quaternion.Slerp(f.Body.transform.rotation, Quaternion.LookRotation(face), dt * 9);
+                if (f.Body.Current != "recievehit" || speed > 0 || Time.time - f.HurtAt > 0.5f) f.Body.Play(speed > 2.5f ? "run" : speed > 0 ? "walk" : "idle", false, true);
+                PoseFoe(f, me + Vector3.up * 1.2f, shooter && !hidden, speed > 0, dt);
 
                 // Cuffs at wanted level one.
                 if (arresting && !hidden)
@@ -606,19 +511,20 @@ namespace PocketPet
                 }
 
                 // Shooting back.
-                if (shooter && !hidden && Time.time >= f.NextShot && d <= gun.Range && Clear(p, me))
+                if (shooter && sees && mayFire && Time.time >= f.NextShot && d <= gun.Range * 1.1f)
                 {
                     f.NextShot = Time.time + Random.Range(0.7f, 1.5f) * (gun.Auto ? 0.8f : 1);
                     f.LastShot = Time.time;
+                    if (gun.Auto && f.Burst-- > 0) f.NextShot = Time.time + Mathf.Max(0.09f, gun.Rate); else f.Burst = gun.Auto ? Random.Range(2, 5) : 0;      // short bursts
+                    if (!InCar) { FoeShot(f, gun, ally, d); if (dying) return; continue; }
                     var from = Muzzle(f.Held, p + Vector3.up * 1.3f);
-                    float chance = 0.48f - d / gun.Range * 0.25f - (You.Moving ? 0.16f : 0) - AimLevel * 0.01f;
+                    float chance = 0.48f - d / gun.Range * 0.25f - AimLevel * 0.01f;
                     bool hit = Random.value < Mathf.Clamp(chance, 0.08f, 0.7f);
-                    var target = (ally != null ? ally.Pos : InCar ? me : You.transform.position) + Vector3.up * 1.1f;
+                    var target = (ally != null ? ally.Pos : me) + Vector3.up * 1.1f;
                     var end = hit ? target : target + new Vector3(Random.Range(-1f, 1f), Random.Range(-0.6f, 0.8f), Random.Range(-1f, 1f));
                     Shot(from, end, gun, false);
                     if (hit && ally != null) HurtAlly(ally, gun.Damage * 0.45f, end);
-                    else if (hit && InCar) HurtInCar(gun.Damage * 0.45f, end);
-                    else if (hit) Hurt(gun.Damage * (f.Team == 1 ? 0.5f : f.Team == 2 ? 0.3f : 0.45f), end);
+                    else if (hit) HurtInCar(gun.Damage * 0.45f, end);
                     else Spark(end, false);
                 }
             }
@@ -647,6 +553,9 @@ namespace PocketPet
 
         void Flank(Foe f, Vector3 me)
         {
+            if (RushIn(f, me)) { f.Engaged = Time.time - 6; return; }
+            var seen = Rig.Cam.WorldToViewportPoint(f.Pos + Vector3.up);
+            if (seen.z > 0 && seen.x > -0.1f && seen.x < 1.1f) { f.Engaged = Time.time - 11; return; }      // never while you're looking at them
             for (int tries = 0; tries < 16; tries++)
             {
                 var spot = me + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(9f, 14f);
@@ -671,7 +580,7 @@ namespace PocketPet
         {
             var p = f.Pos;
             var step = dir * speed * dt;
-            bool ok(Vector3 q) => WalkableHere(q) || (loose && !InTower);
+            bool ok(Vector3 q) => (WalkableHere(q) || (loose && !InTower)) && (!FightMap.On || !FightMap.InCar(q, 0.15f) || FightMap.InCar(p, 0.15f));
             if (ok(p + step + dir * 0.3f)) f.Body.transform.position = p + step;
             else
             {
@@ -685,6 +594,8 @@ namespace PocketPet
         bool Clear(Vector3 a, Vector3 b)
         {
             if (Town == null) return true;
+            // In a fight, heights count: a planter hides you crouched, not standing, and you can see through car windows.
+            if (FightMap.On && !InCar && FightMap.Inside(a) && FightMap.Inside(b)) return FightMap.Clear(EyeOf(a), EyeOf(b));
             if (InTower) return true;   // open-plan floors: they see you across the room (lose them on another floor)
             var d = Flat(b - a);
             int n = Mathf.CeilToInt(d.magnitude / 0.7f);
@@ -694,6 +605,14 @@ namespace PocketPet
                 if (!WalkableHere(q)) return false;
             }
             return true;
+        }
+
+        /// Eye height for whoever is standing here.
+        Vector3 EyeOf(Vector3 p)
+        {
+            float h = 1.55f;
+            if ((p - You.transform.position).sqrMagnitude < 0.02f) h -= crouchNow * 0.55f;
+            return new Vector3(p.x, FightMap.Ground + h, p.z);
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
@@ -707,7 +626,7 @@ namespace PocketPet
             Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.5f);
             if (f.Armor > 0) { float soak = Mathf.Min(f.Armor, dmg * 0.7f); f.Armor -= soak; dmg -= soak; }
             f.Hp -= dmg;
-            f.Engaged = Time.time;
+            f.Engaged = f.HurtAt = Time.time;
             // Blood: a vest catches most of it (sparks off the plate), skin doesn't.
             if (vest) { Spark(at, true); Gore.Hit(at, dir, f.Pos.y, lastShotPower * 0.45f); }
             else { Gore.Hit(at, dir, f.Pos.y, lastShotPower); Gore.Wound(f.Body, at); }
@@ -792,12 +711,12 @@ namespace PocketPet
                 Gore.ScreenHit(Hud.Root, Mathf.Clamp01(dmg / 25f));
             }
             Sfx("impactSoft_medium_000", 0.6f);
-            if (!You.Moving && You.Current == null) You.Look.Play("recievehit", true);
+            if (!You.Moving && You.Current == null && !inCover && crouchNow < 0.3f) You.Look.Play("recievehit", true);
             if (Save.hp <= 0)
             {
                 if (InCar || Shooting) { KnockedOut(); return; }
                 // You go down in a heap first, then everything goes dark.
-                dying = true;
+                dying = true; firing = false; aimHeld = aimOn = false; LeaveCover(); crouched = false;
                 Gore.Ragdoll(You.Look, at, dir, lastShotPower);
                 Gore.Pool(You.Look, 0.8f);
                 StartCoroutine(GoDark());
@@ -836,7 +755,7 @@ namespace PocketPet
             SetSpeed(1);
             Sfx("ui_error_004", 0.5f);
             Hud.Say("They're pulling guns!", Hud.Coral, 2.5f);
-            Toast("Shootout on " + BlockName(b) + "! Hold Fire. Drag another finger to aim, keep moving and use buildings for cover.", true);
+            Toast("Shootout on " + BlockName(b) + "! Tap Aim to line them up, and Cover to get behind something.", true);
         }
 
         void WonShootout()
@@ -1000,9 +919,12 @@ namespace PocketPet
     }
 
     /// A button you hold down (Fire): reports press and release.
-    public class HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+    public class HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IInitializePotentialDragHandler, IDragHandler
     {
         public System.Action<bool> Changed;
+        public System.Action<Vector2> Dragged;       // the finger slid while holding, in pixels: turns the view
+        public void OnInitializePotentialDrag(PointerEventData e) => e.useDragThreshold = false;
+        public void OnDrag(PointerEventData e) => Dragged?.Invoke(e.delta);
         public void OnPointerDown(PointerEventData e) => Changed?.Invoke(true);
         public void OnPointerUp(PointerEventData e) => Changed?.Invoke(false);
         void OnDisable() => Changed?.Invoke(false);

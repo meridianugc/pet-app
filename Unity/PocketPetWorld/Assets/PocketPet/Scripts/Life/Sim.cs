@@ -405,6 +405,7 @@ namespace PocketPet
         float StickSpeed(float push)
         {
             if (push <= 0.001f) return 0;
+            if (Cap < 50) return Mathf.Min(Cap, StickSpeedDry(push));
             float water = Swim != null && Swim.Swimming ? 0.5f : Swim != null && Swim.Depth > 0.3f ? 0.75f : 1f;
             return StickSpeedDry(push) * water;
         }
@@ -418,9 +419,21 @@ namespace PocketPet
         }
 
         /// Moves by a step, sliding along walls and buildings instead of stopping dead.
-        Vector3 Slide(Vector3 step)
+        public Vector3 Slide(Vector3 step)
         {
             if (step.sqrMagnitude < 1e-10f) return Vector3.zero;
+            step = SlideIn(step);
+            // In a fight a parked car is something to get behind, not to walk through.
+            if (FightMap.On && FightMap.InCar(transform.position + step, 0.2f) && !FightMap.InCar(transform.position, 0.2f))
+            {
+                var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
+                return !FightMap.InCar(transform.position + sx, 0.2f) ? sx : !FightMap.InCar(transform.position + sz, 0.2f) ? sz : Vector3.zero;
+            }
+            return step;
+        }
+
+        Vector3 SlideIn(Vector3 step)
+        {
             var dir = step.normalized;
             var next = transform.position + step;
             var from = HouseGrid.ToCell(transform.position);
@@ -447,9 +460,15 @@ namespace PocketPet
             }
         }
 
+        /// Somebody else is moving you for now (behind cover, diving, climbing over a wall). True while it is.
+        public System.Func<Vector3, bool, float, bool> Mover;
+        /// No faster than this, in meters a second (aiming or crouched).
+        public float Cap = 99;
+
         void MoveAlong()
         {
             float dt = Time.deltaTime;
+            if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; return; }
             if (Bike != null) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; if (!Bike.Held) Bike.Ride(Driving ? driveInput : Vector3.zero, Run, dt); return; }
             Vector3 step = Vector3.zero;
             bool stick = Driving && driveInput.sqrMagnitude > 0.0004f;

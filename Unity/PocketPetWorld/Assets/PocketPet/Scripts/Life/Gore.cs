@@ -181,7 +181,35 @@ namespace PocketPet
 
         // ---------- Wounds ----------
 
-        /// A dark wound on the body where the bullet went in, dripping for a few seconds.
+        const int MaxStains = 36;
+        static readonly List<GameObject> stains = new List<GameObject>();
+        static Material stain;
+        static Mesh stainBox;
+
+        static Material Stain
+        {
+            get
+            {
+                if (stain != null) return stain;
+                stain = new Material(Resources.Load<Shader>("PocketPet/BloodStain")) { name = "Blood stain" };
+                stain.SetTexture("_BaseMap", Resources.Load<Texture2D>("PocketPet/Tex/bloodpool"));
+                return stain;
+            }
+        }
+
+        static Mesh StainBox
+        {
+            get
+            {
+                if (stainBox != null) return stainBox;
+                var v = new Vector3[8]; for (int i = 0; i < 8; i++) v[i] = new Vector3((i & 1) - 0.5f, (i >> 1 & 1) - 0.5f, (i >> 2) - 0.5f);
+                stainBox = new Mesh { name = "Stain box", vertices = v, triangles = new[] { 0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5 } };
+                stainBox.RecalculateBounds();
+                return stainBox;
+            }
+        }
+
+        /// Blood soaking into whatever they're wearing where the bullet went in, dripping for a few seconds.
         public static void Wound(Avatar body, Vector3 at)
         {
             if (body == null) return;
@@ -190,10 +218,18 @@ namespace PocketPet
             int had = 0;
             foreach (Transform c in bone) if (c.name == "Wound") had++;
             if (had >= 3) return;
-            var w = Shapes.Ball(null, at, 0.075f, Wet, "Wound");
-            w.transform.localScale = new Vector3(0.075f, 0.075f, 0.04f);
-            w.transform.rotation = Quaternion.LookRotation((at - bone.position).sqrMagnitude > 1e-5f ? at - bone.position : Vector3.forward);
+            stains.RemoveAll(s => s == null);
+            if (stains.Count >= MaxStains) { Object.Destroy(stains[0]); stains.RemoveAt(0); }
+            // Out from the middle of the limb, so the stain lies on the skin or the shirt.
+            var next = bone.childCount > 0 ? bone.GetChild(0).position - bone.position : body.transform.up;
+            var outward = Vector3.ProjectOnPlane(at - bone.position, next);
+            if (outward.sqrMagnitude < 1e-4f) outward = body.transform.forward;
+            var w = new GameObject("Wound"); stains.Add(w);
+            w.transform.SetPositionAndRotation(at, Quaternion.LookRotation(outward) * Quaternion.Euler(0, 0, Random.Range(0f, 360f)));
+            w.AddComponent<MeshFilter>().sharedMesh = StainBox;
+            var paint = w.AddComponent<MeshRenderer>(); paint.sharedMaterial = Stain; paint.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             w.transform.SetParent(bone, true);
+            w.AddComponent<BloodSoak>().Wide = Random.Range(0.15f, 0.23f);
             Object.Destroy(w, 120);
             var drip = new GameObject("Drip");
             drip.transform.SetParent(w.transform, false);
@@ -320,6 +356,24 @@ namespace PocketPet
         }
     }
 
+    /// A stain spreading through the cloth for a few seconds.
+    public class BloodSoak : MonoBehaviour
+    {
+        public float Wide = 0.2f;
+        float age;
+
+        void Start() => Spread();
+        void Update() { age += Time.deltaTime; Spread(); if (age > 7) enabled = false; }
+
+        void Spread()
+        {
+            float k = Mathf.Clamp01(age / 7), w = Wide * Mathf.Lerp(0.45f, 1, 1 - (1 - k) * (1 - k));
+            var up = transform.parent != null ? transform.parent.lossyScale : Vector3.one;
+            float s = Mathf.Max(1e-4f, Mathf.Abs(up.x));
+            transform.localScale = new Vector3(w, w, 0.16f) / s;
+        }
+    }
+
     /// Fades a screen blood fleck out over a couple of seconds, with a slow drip down.
     public class ScreenBlood : MonoBehaviour
     {
@@ -347,17 +401,24 @@ namespace PocketPet
         }
     }
 
-    /// A pool of blood spreading under a body: starts small and grows for several seconds.
+    /// A pool of blood creeping out from under a body, in lobes and fingers like it does on a street, dark and wet.
+    /// One flat square each; the oldest one goes when there are too many.
     public class BloodPool : MonoBehaviour
     {
         public float Size = 1;
+        const int Most = 12;
+        static readonly List<GameObject> pools = new List<GameObject>();
+        static Material pattern;
+        static Mesh square;
+        static readonly int Grow = Shader.PropertyToID("_Grow");
         float age, ground;
-        Transform pool, hips;
-        static Material mat;
+        Transform hips;
+        GameObject pool;
+        Material mine;
 
         void Start()
         {
-            ground = transform.position.y;
+            ground = transform.position.y < 0.05f ? SandFeet.Ground(transform.position) : transform.position.y;
             foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "Torso") { hips = t; break; }
             if (hips == null) foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "Hips") { hips = t; break; }
         }
@@ -368,17 +429,38 @@ namespace PocketPet
             if (age < 0.9f) return;          // wait until they've hit the ground
             if (pool == null)
             {
-                var at = hips != null ? hips.position : transform.position;
-                if (mat == null) mat = Shapes.Mat(Shapes.Hex("#4E0507"), 0.95f);
-                var go = Gore.Splat(new Vector3(at.x, ground, at.z), 0.1f, transform.forward, mat);
-                go.name = "Blood pool";
-                pool = go.transform;
+                if (mine != null || !Lay()) { enabled = false; return; }
             }
-            float t = Mathf.Clamp01((age - 0.9f) / 9f);
-            float r = Mathf.Lerp(0.1f, 1.25f * Size, 1 - (1 - t) * (1 - t));
-            pool.localScale = new Vector3(r, 1, r * 1.3f);
+            float t = Mathf.Clamp01((age - 0.9f) / 14f);
+            mine.SetFloat(Grow, Mathf.Lerp(0.05f, 0.94f, 1 - (1 - t) * (1 - t)));
             if (t >= 1) enabled = false;
         }
+
+        bool Lay()
+        {
+            if (pattern == null)
+            {
+                var shader = Resources.Load<Shader>("PocketPet/BloodPool");
+                if (shader == null) return false;
+                pattern = new Material(shader) { name = "Blood pool" };
+                pattern.SetTexture("_BaseMap", Resources.Load<Texture2D>("PocketPet/Tex/bloodpool"));
+                square = new Mesh { name = "Blood pool square", vertices = new[] { new Vector3(-1, 0, -1), new Vector3(1, 0, -1), new Vector3(1, 0, 1), new Vector3(-1, 0, 1) }, uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up }, triangles = new[] { 0, 2, 1, 0, 3, 2 } };
+                square.RecalculateNormals(); square.RecalculateBounds();
+            }
+            pools.RemoveAll(p => p == null);
+            if (pools.Count >= Most) { Destroy(pools[0]); pools.RemoveAt(0); }
+            var at = hips != null ? hips.position : transform.position;
+            pool = new GameObject("Blood pool"); pools.Add(pool);
+            pool.transform.SetPositionAndRotation(new Vector3(at.x, ground + 0.013f + pools.Count * 0.0006f, at.z), Quaternion.Euler(0, Random.Range(0f, 360f), 0));
+            pool.transform.localScale = new Vector3(1.15f, 1, 0.95f) * Size;
+            pool.AddComponent<MeshFilter>().sharedMesh = square;
+            mine = new Material(pattern);
+            var r = pool.AddComponent<MeshRenderer>(); r.sharedMaterial = mine; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Destroy(pool, 140);
+            return true;
+        }
+
+        void OnDestroy() { if (mine != null) Destroy(mine, pool != null ? 140 : 0); }
     }
 
     /// A physics ragdoll for the character pack's skeleton (11 bodies, joints, a floor).

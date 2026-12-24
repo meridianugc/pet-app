@@ -83,6 +83,14 @@ namespace PocketPet
             volume.sharedProfile = profile;
         }
 
+        /// A camera that only measures (GunProbe): no shadows, no finish, nothing extra.
+        public static void Plain(Camera cam)
+        {
+            var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            data.renderShadows = false; data.renderPostProcessing = false; data.antialiasing = AntialiasingMode.None; data.stopNaN = false;
+            data.requiresDepthTexture = false; data.requiresColorTexture = false;
+        }
+
         /// Corner shading from four looks around each point instead of eight, and shadow edges softened with four looks at
         /// the shadow map instead of nine: the two dearest parts of the picture on the phone (380's CHIP TEST: 11 and 8 ms
         /// of 25). Half-size corner shading would be cheaper still, but it speckles hair with dark dots and a plainer blur
