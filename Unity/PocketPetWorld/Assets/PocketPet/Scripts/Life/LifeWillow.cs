@@ -23,7 +23,7 @@ namespace PocketPet
 
         Workplace BuildVilla()
         {
-            villaRoom = Workplace.Build(transform, "villa", new Vector3(520, 0, 30));
+            villaRoom = Ready("villa");
             villaRoom.Exit.Add(new Act { Name = "Go outside", Minutes = 1, OnDone = l => l.LeaveVilla() });
             return villaRoom;
         }

@@ -229,7 +229,7 @@ namespace PocketPet
         {
             if (summit == null)
             {
-                summit = Workplace.Build(transform, "airhotel", new Vector3(5290, 0, 30));
+                summit = Ready("summit");
                 WireSummit(summit);
             }
             Hud.CloseModal();

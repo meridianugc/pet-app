@@ -25,7 +25,7 @@ namespace PocketPet
 
         Workplace BuildLounge()
         {
-            var r = loungeBuilt = Workplace.Build(transform, "lounge", new Vector3(520, 0, 0));
+            var r = loungeBuilt = Ready("lounge");
             loungeShown = -1;
             r.Exit.Add(new Act { Name = "Leave", Minutes = 0, OnDone = l => l.LeaveLounge() });
             r.StageSeat.Add(new Act

@@ -53,6 +53,8 @@ namespace PocketPet
                 if (ShopIn == null && Hall.In == null && !AtWork) { if (round == 1) Note("  never got into " + name); }
                 Hud.CloseModal();
                 Step(name, held);
+                var here = ShopIn != null ? ShopIn : AtWork ? Job : null;
+                if (round == 1 && here != null) Note($"           longest single piece {here.LongestPiece:0} ms");
                 try { leave(); } catch (Exception e) { UnityEngine.Debug.LogException(e); }
                 yield return Play(0.5f);
             }
@@ -125,6 +127,24 @@ namespace PocketPet
                 Note($"ROUND {round} done, home again: {Unity()} MB game, {Card()} MB graphics, {Resources.FindObjectsOfTypeAll<Mesh>().Length} meshes, {Resources.FindObjectsOfTypeAll<Texture2D>().Length} textures, {Resources.FindObjectsOfTypeAll<Material>().Length} materials, {Resources.FindObjectsOfTypeAll<GameObject>().Length} objects");
             }
             round = 0;
+            // Walking up to a door: the room should be waiting by the time you're there.
+            Save.minute = 22 * 60;
+            foreach (var (name, key, stand, enter, leave) in new (string, string, Vector3, Action, Action)[]
+            {
+                ("nightclub", "club", Town.ClubStand, EnterClub, LeaveClub), ("gun shop", "guns", OutfittersStand, EnterShop, LeaveShop),
+                ("bowling alley", "bowl", Town.BowlStand, EnterBowl, LeaveBowl), ("coffee shop", "biz:coffee", Town.Site("coffee").Stand, () => EnterBiz("coffee"), LeaveBiz),
+            })
+            {
+                You.ResetAll(); You.Grid = null; You.Place(stand + new Vector3(0, 0, 3), 180);
+                yield return Play(1.5f);
+                float from = Time.unscaledTime;
+                while ((warm == null || warmKey != key || warm.Unfinished) && Time.unscaledTime - from < 60) yield return null;
+                bool waiting = warm != null && warmKey == key && !warm.Unfinished; double piece = waiting ? warm.LongestPiece : 0;
+                var clock = Stopwatch.StartNew(); enter(); double held = clock.Elapsed.TotalMilliseconds;
+                yield return Play(1f);
+                Check("the " + name + " is ready at the door", waiting && ShopIn != null, $"longest piece {piece:0} ms, held the game {held:0} ms going in");
+                leave(); yield return Play(0.5f);
+            }
             Application.logMessageReceived -= Heard;
             Breakdown(log);
             var list = new List<KeyValuePair<string, long>>(peaks); list.Sort((a, b) => b.Value.CompareTo(a.Value));

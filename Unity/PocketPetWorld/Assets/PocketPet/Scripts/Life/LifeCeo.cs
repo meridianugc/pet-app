@@ -483,9 +483,7 @@ namespace PocketPet
             if (d == null || site == null) return;
             if (!bizRooms.TryGetValue(id, out var room))
             {
-                Workplace.NextBizId = id; Workplace.NextBizRoom = d.Room; Workplace.NextBizName = d.Name; Workplace.NextBizColor = site.Color;
-                int i = Array.FindIndex(Ceo.Defs, x => x.Id == id);
-                room = Workplace.Build(transform, "biz", new Vector3(3000 + i * 40, 0, 30));
+                room = Ready("biz:" + id);
                 bizRooms[id] = room;
                 DressBizRoom(room, d);
             }

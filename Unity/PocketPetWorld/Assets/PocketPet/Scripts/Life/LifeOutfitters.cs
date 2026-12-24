@@ -29,7 +29,7 @@ namespace PocketPet
 
         Workplace BuildOutfitters()
         {
-            var w = gunShop = Workplace.Build(transform, "guns", new Vector3(460, 0, 30));
+            var w = gunShop = Ready("guns");
             targetUp = new float[w.Targets.Count];
             targetLeft = new float[w.Targets.Count];
             w.Exit.Add(new Act { Name = "Leave the shop", Minutes = 1, OnDone = l => l.LeaveShop() });

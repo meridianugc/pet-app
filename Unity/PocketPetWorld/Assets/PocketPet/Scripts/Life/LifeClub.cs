@@ -53,7 +53,7 @@ namespace PocketPet
 
         Workplace BuildClub()
         {
-            var c = clubRoom = Workplace.Build(transform, "club", new Vector3(700, 0, 30));
+            var c = clubRoom = Ready("club");
             clubShown = clubBeatShown = -1;
 
             c.Exit.Add(new Act { Name = "Leave the club", Minutes = 0, OnDone = l => l.LeaveClub() });
