@@ -1,0 +1,28 @@
+US 287 #47: 352 m from (-1264.40, 0.00, 486.00) to (-1264.40, 0.00, 838.21), steepest 0.0% at 0, tightest 9999 m at 0
+US 287 #48: 207 m from (-1264.40, 0.00, 862.09) to (-1141.03, 0.00, 994.40), steepest 0.0% at 0, tightest 114 m at 72
+US 287 #49: 206 m from (-1117.11, 0.00, 994.40) to (-910.82, 0.00, 994.40), steepest 0.0% at 0, tightest 9999 m at 0
+US 287 #50: 441 m from (-886.91, 0.00, 994.40) to (-499.40, 0.00, 814.40), steepest 0.0% at 0, tightest 193 m at 85
+US 287 #51: 441 m from (-499.40, 0.00, 825.60) to (-886.91, 0.00, 1005.60), steepest 0.0% at 0, tightest 193 m at 58
+US 287 #52: 206 m from (-910.82, 0.00, 1005.60) to (-1117.11, 0.00, 1005.60), steepest 0.0% at 0, tightest 9999 m at 0
+US 287 #53: 224 m from (-1141.03, 0.00, 1005.60) to (-1275.60, 0.00, 862.09), steepest 0.0% at 0, tightest 125 m at 175
+US 287 #54: 352 m from (-1275.60, 0.00, 838.21) to (-1275.60, 0.00, 486.00), steepest 0.0% at 0, tightest 9999 m at 0
+Exit 74 #55: 200 m from (-467.10, 12.00, 1030.00) to (-476.00, 0.00, 832.00), steepest 12.1% at 124, tightest 44 m at 46
+I-410 Outer Loop #56: 177 m from (-476.00, 0.00, 808.00) to (-467.10, 12.00, 633.00), steepest 17.4% at 69, tightest 44 m at 154
+pinecrest-to-belt
+  on US 287 #47 at (-1264.40, 0.05, 488.00) after 0 s
+  bump 7.4 at (-1264.40, 0.00, 497.15)
+  STUCK on US 287 at (-1264.40, 0.00, 497.11) s 12
+  done False in 11 s, bumps 1, furthest from the middle 1.4, height gap 0.1, at (-1264.40, 0.00, 497.11)
+belt-to-pinecrest
+  on US 287 #51 at (-501.40, 0.05, 825.61) after 0 s
+  STUCK on US 287 at (-501.69, 0.00, 825.03) s 3
+  done False in 8 s, bumps 0, furthest from the middle 1.5, height gap 0.1, at (-501.69, 0.00, 825.03)
+exit-74-off
+  on I-410 Outer Loop #18 at (-447.29, 12.05, 1144.20) after 0 s
+  on Exit 74 #55 at (-465.60, 12.00, 1021.37) after 11 s
+  done True in 22 s, bumps 0, furthest from the middle 3.0, height gap 0.1, at (-476.00, 3.44, 758.82)
+exit-74-on
+  on I-410 Outer Loop #56 at (-476.00, 0.05, 806.00) after 0 s
+  on I-410 Outer Loop #18 at (-467.02, 12.00, 638.74) after 15 s
+  done True in 20 s, bumps 0, furthest from the middle 1.9, height gap 0.2, at (-465.54, 12.00, 500.58)
+949-gps-exit-74: sign EXIT 74  ·  US 287  ·  PINE LAKE  ·  WILLOW CREEK, route corners 87
