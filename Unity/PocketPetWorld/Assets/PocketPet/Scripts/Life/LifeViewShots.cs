@@ -12,6 +12,7 @@ namespace PocketPet
     /// and "viewsolder": the day views the way an older iPhone draws them (PerfLog.OlderPhone).
     /// "viewsall" (and "viewsallnight") takes every view twice at the same moment: with the shapes ShapeShelf holds there, and with all of
     /// them (same name plus "-all"). The two have to be the same picture.
+    /// "viewsshade" takes every view with today's shading and with 380's (name plus "-was").
     /// Cars, people and the buttons are left out, because they're never in the same place twice.
     public partial class Life
     {
@@ -112,6 +113,13 @@ namespace PocketPet
                     log.Append(held.TrimStart(',', ' ')).Append(" there, ").Append(ShapeShelf.Held >> 20).Append(" for the second.  ");
                     yield return snap(name + "-all", 1.5f);
                     ShapeShelf.Everything = Reach.FineAlways = false; Reach.Apply(Rig.Cam, 0); Time.timeScale = 1;
+                }
+                else if (look == "shade")
+                {
+                    // The same moment with the corner shading and shadow edges as they were in 380.
+                    Time.timeScale = 0; yield return snap(name, 1.5f);
+                    Lighting.FastShade(false); yield return snap(name + "-was", 1.5f);
+                    Lighting.FastShade(true); Time.timeScale = 1;
                 }
                 else yield return snap(name, 1.5f);
                 log.AppendLine($"{name}: eye {eye:0.0}, view {Rig.Cam.farClipPlane:0} m, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k, {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB");

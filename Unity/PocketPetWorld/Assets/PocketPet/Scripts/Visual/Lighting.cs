@@ -27,6 +27,7 @@ namespace PocketPet
             sun.shadowNormalBias = 0.5f;
             sun.layerShadowCullDistances = Reach.Shadows;
             Sun = sun;
+            FastShade(true);
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientIntensity = 1.0f;
@@ -90,6 +91,34 @@ namespace PocketPet
             data.requiresDepthTexture = false; data.requiresColorTexture = false;
         }
 
+        /// Corner shading worked out at half size and spread back along the edges, and shadow edges softened with four
+        /// looks at the shadow map instead of nine: the two dearest parts of the picture on the phone (380's CHIP TEST: 11
+        /// and 8 ms of 25). Off is how it was drawn up to 380, for laying the two side by side.
+        public static void FastShade(bool on)
+        {
+            if (!Sun.TryGetComponent<UniversalAdditionalLightData>(out var data)) data = Sun.gameObject.AddComponent<UniversalAdditionalLightData>();
+            data.softShadowQuality = on ? SoftShadowQuality.Low : SoftShadowQuality.Medium;
+            Corners("Downsample", on);
+        }
+
+        /// The corner shading's own settings aren't open to code, so they're reached by name. Returns what it was.
+        static object Corners(string name, object to)
+        {
+            object was = null;
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)) return null;
+            const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            foreach (var renderer in asset.rendererDataList)
+                foreach (var f in renderer.rendererFeatures)
+                {
+                    if (!(f is ScreenSpaceAmbientOcclusion)) continue;
+                    var settings = f.GetType().GetField("m_Settings", Any)?.GetValue(f); var field = settings?.GetType().GetField(name, Any);
+                    if (field == null) { Debug.LogWarning("[PocketPet] Corner shading has no " + name); continue; }
+                    was = field.GetValue(settings);
+                    field.SetValue(settings, field.FieldType.IsEnum ? System.Enum.ToObject(field.FieldType, System.Convert.ToInt32(to)) : to);
+                }
+            return was;
+        }
+
         static float shadowNow = -1; static int tierNow = -1;
 
         /// How far shadows reach (short and sharp in a room, down the whole street outside), and
@@ -117,6 +146,7 @@ namespace PocketPet
         {
             "edge pass low", "edge pass off", "no bad-pixel check", "no glow", "no corner shading", "shadow map 2048",
             "two shadow slices", "hard shadows", "no shadows", "2x edges", "picture 82%", "picture 50%",
+            "both shadings as in 380", "corner shading as in 380", "simpler corner blur",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -142,6 +172,9 @@ namespace PocketPet
                 case 8: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
                 case 9: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
                 case 10: { float was = asset.renderScale; asset.renderScale = 0.82f; undo = () => asset.renderScale = was; break; }
+                case 12: FastShade(false); undo = () => FastShade(true); break;
+                case 13: { var was = Corners("Downsample", false); undo = () => Corners("Downsample", was ?? true); break; }
+                case 14: { var was = Corners("BlurQuality", 2); undo = () => { if (was != null) Corners("BlurQuality", was); }; break; }
                 case 11: { float was = asset.renderScale; asset.renderScale = 0.5f; undo = () => asset.renderScale = was; break; }
             }
         }

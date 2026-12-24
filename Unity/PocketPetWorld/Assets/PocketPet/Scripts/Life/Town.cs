@@ -141,51 +141,14 @@ namespace PocketPet
                 }
             // Loop 1 has no stoplights: traffic flows through its exits.
             foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = n.Index * 3.7f; }
-            PlanOverpasses();
-            PlanI10();
-            PlanI35();
-            PlanDiagonals();
-            PlanBeltway();
-            PlanI10West();
-            I10WestBeltCuts();
-            PlanUS287();
-            PlanCargo();
-
+            Launch.Did("road plan");
+            Launch.Run(PlanOverpasses, PlanI10, PlanI35, PlanDiagonals, PlanBeltway, PlanI10West, I10WestBeltCuts, PlanUS287, PlanCargo);
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
-            Houses();
-            Shops();
-            Park();
-            GasStation();
-            Dealer();
-            Willow();
-            Highway();
-            Flats();
-            LoopHighway();
-            City();
-            Skyline();
-            Overpasses();
-            HighwayExtras();
-            DuneLand();
-            CottageLand();
-            SilverBay();
-            I10Dressing();
-            I35Dressing();
-            DiagonalDressing();
-            BeltwayDressing();
-            I10WestDressing();
-            US287Dressing();
-            PalmShores();
-            Pinecrest();
-            Airport();
-            DragStrip();
-            Legends();
-            DriftPark();
-            F1Circuit();
-            EastgateField();
-            FarPlaces();
-            Lamps();
-            StreetLife();
+            Launch.Did("roads");
+            Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
+                SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, DragStrip,
+                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, Lamps, StreetLife);
             HideBehind();
         }
 
