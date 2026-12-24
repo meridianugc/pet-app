@@ -486,7 +486,7 @@ namespace PocketPet
             runSixty = runEighth = runEt = runMph = runReact = 0;
             stripRed = foeRed = stripCrossed = stripChute = stripSlipUp = stripWon = false;
             stripMoved = -1;
-            stripRevs = 0; stripGear = 0; stripCut = 0; stripCutPower = 1; shiftsPerfect = shiftsDone = 0; stripWaver = Random.value * 50;
+            stripRevs = 0; stripGear = 0; stripCut = stripLimit = 0; stripCutPower = 1; shiftsPerfect = shiftsDone = 0; stripWaver = Random.value * 50;
             MyCar.StripPower = 1; MyCar.StripSpin = false;
             stripPaid = stripStake > 0;
             if (stripPaid)
@@ -580,14 +580,16 @@ namespace PocketPet
         static float TireGrip(float heat) => heat < 0.75f ? Mathf.Lerp(0.6f, 1, heat / 0.75f) : Mathf.Lerp(1, 0.68f, (heat - 1) / 0.35f);
 
         const float RevMid = 0.7f;
-        float RevBand => Mathf.Lerp(0.1f, 0.055f, Mathf.Clamp01(MyCar.Spec.Accel / 42f)) + 0.002f * Skills.Level(Save.skills[(int)Skill.Driving]);
-        float ShiftWindow => 0.13f + 0.006f * Skills.Level(Save.skills[(int)Skill.Driving]);
+        float RevBand => Mathf.Lerp(0.13f, 0.09f, Mathf.Clamp01(MyCar.Spec.Accel / 42f)) + 0.002f * Skills.Level(Save.skills[(int)Skill.Driving]);
+        float ShiftWindow => 0.16f + 0.006f * Skills.Level(Save.skills[(int)Skill.Driving]);
 
-        /// On the line, gas works the revs against the brakes. Keep the needle in the green.
+        /// On the line, gas works the revs against the brakes. Keep the needle in the green: it moves slower
+        /// in there, so feathering the pedal holds it. Flat on the floor still runs out the top.
         void HoldRevs(float g)
         {
             if (stripBot >= 0) g = stripRevs < RevMid ? 1 : 0;
-            stripRevs = Mathf.Clamp(stripRevs + (g > 0.3f ? 0.95f : -0.55f) * Time.deltaTime, 0.12f, 1.1f);
+            bool near = Mathf.Abs(stripRevs - RevMid) < RevBand + 0.03f;
+            stripRevs = Mathf.Clamp(stripRevs + (g > 0.3f ? (near ? 0.42f : 0.95f) : (near ? -0.3f : -0.55f)) * Time.deltaTime, 0.12f, 1.1f);
             if (MyCar.Speed < 0.05f) { MyCar.Held = true; MyCar.Throttle = g; }   // heard, not felt, until you launch
         }
 
@@ -608,18 +610,19 @@ namespace PocketPet
             float power = 1;
             c.StripSpin = false;
             if (stripCut > 0) { stripCut -= dt; power = stripCutPower; c.StripSpin = stripSpinning; }
-            if (c.Nitro && c.NitroLeft > 0 && stripGear == 0) { power *= 0.3f; c.StripSpin = true; }   // nitrous in first just lights up the tires
+            if (c.Nitro && c.NitroLeft > 0 && stripGear == 0) { power *= 0.38f; c.StripSpin = true; }   // nitrous in first just lights up the tires
             if (stripGear < GearEnds.Length - 1)
             {
                 float left = ToRedline;
                 bool tap = stripBot >= 0 ? left < (stripBot > 0 ? 0.3f : 0.07f) : Tapped(shiftPad);
-                if (tap)
+                stripLimit = left <= 0.05f ? stripLimit + dt : 0;      // bouncing on the limiter counts, not just touching it
+                if (tap || stripLimit > 0.7f)          // miss it completely and the box grabs the next gear for you
                 {
-                    shiftsDone++; stripSpinning = false;
+                    shiftsDone++; stripSpinning = false; stripLimit = 0;
                     if (left <= 0.001f) { Flash("TOO LATE", Hud.Coral); Cut(0.16f, 0); }
                     else if (left <= ShiftWindow) { shiftsPerfect++; Flash("PERFECT", Hud.Mint); }
                     else if (left <= ShiftWindow + 0.22f) { Flash("GOOD", Hud.Gold); Cut(0.1f, 0); }
-                    else { Flash("EARLY", Hud.Coral); Cut(0.45f, 0.3f); }
+                    else { Flash("EARLY", Hud.Coral); Cut(0.38f, 0.4f); }
                     Sfx("ui_click_005", 0.6f);
                     stripGear++;
                 }
@@ -629,7 +632,7 @@ namespace PocketPet
             stripRevs = Mathf.Clamp(c.Speed / Mathf.Max(1, stripGear == GearEnds.Length - 1 ? stripTrap * 1.1f : GearTop), 0.12f, 1.02f);
         }
 
-        bool stripSpinning;
+        bool stripSpinning; float stripLimit;
         void Cut(float seconds, float power) { stripCut = seconds; stripCutPower = power; }
 
         /// Drops the hammer: in the green it hooks, under it the engine bogs, over it the tires go up in smoke.
@@ -637,17 +640,19 @@ namespace PocketPet
         {
             float off = stripRevs - RevMid;
             stripSpinning = false; stripCut = 0;
-            if (off < -RevBand) { Cut(0.55f, 0.5f); launchSaid = "BOGGED"; }
-            else if (off > RevBand) { Cut(0.7f, 0.45f); stripSpinning = true; launchSaid = "WHEELSPIN"; }
+            if (off < -RevBand) { Cut(0.45f, 0.6f); launchSaid = "BOGGED"; }
+            else if (off > RevBand) { Cut(0.55f, 0.55f); stripSpinning = true; launchSaid = "WHEELSPIN"; }
             else launchSaid = "";
             stripGear = 0;
         }
         string launchSaid = "";
 
-        RectTransform launchPad, shiftPad;
+        RectTransform launchPad, shiftPad; Text launchText;
+        static Vector2? stripTap;            // the screenshot tour's finger
         static bool Tapped(RectTransform r)
         {
             if (r == null || !r.gameObject.activeInHierarchy) return false;
+            if (stripTap != null) return RectTransformUtility.RectangleContainsScreenPoint(r, stripTap.Value, null);
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
@@ -677,7 +682,8 @@ namespace PocketPet
                     bool staged = dist > -0.05f, foeSet = foe == null || foeX >= 1;
                     Lights(1, dist > -0.95f, staged, 0, false, false);
                     if (foe != null) Lights(0, foeX > 0.92f, foeX >= 1, 0, false, false);
-                    Say2("LAUNCH ON GREEN");
+                    Say2(stripRevs < RevMid - RevBand ? "HOLD GAS" : stripRevs > RevMid + RevBand ? "EASE OFF" : "HOLD IT THERE");
+                    if (stripBot < 0 && Tapped(launchPad)) { Flash("WAIT FOR THE LIGHTS", Hud.Gold); Sfx("ui_click_002", 0.4f); }
                     if (staged && foeSet) stripWait += dt;
                     if (stripWait > stripHold) { strip = StripPhase.Tree; stripClock = 0; }
                     break;
@@ -720,16 +726,18 @@ namespace PocketPet
             }
             if (strip == StripPhase.Tree)
             {
-                Say2("");
-                if (stripBot >= 0 ? t >= Green + 0.03f + stripBot * 0.25f : Tapped(launchPad))
+                Say2(!green ? "WAIT FOR GREEN" : t > Green + 0.7f ? "TAP LAUNCH" : "GO");
+                // Nobody sits at a green light forever: after a few seconds the car goes by itself, with a time to match.
+                if (t > Green + 3 || (stripBot >= 0 ? t >= Green + 0.03f + stripBot * 0.25f : Tapped(launchPad)))
                 {
                     strip = StripPhase.Run;
+                    Say2("");
                     LaunchNow();
                     stripMoved = t; runReact = t - Green;
+                    if (runReact < 0 && runReact > -0.05f) runReact = 0;       // a hair early is a perfect light
                     if (runReact < 0) { stripRed = true; Flash("RED LIGHT", Shapes.Hex("#FF2F2F")); Sfx("ui_error_004", 0.7f); }
                     else Flash(runReact.ToString("0.000") + (launchSaid != "" ? "  " + launchSaid : ""), launchSaid != "" ? Hud.Coral : runReact < 0.12f ? Hud.Mint : runReact < 0.3f ? Hud.Gold : Color.white);
                 }
-                else if (t > Green + 8) { StripOver(false, 0); return; }
                 return;
             }
             float run = t - stripMoved, v = Mathf.Max(1, c.Speed);
@@ -925,7 +933,8 @@ namespace PocketPet
                 var p = Ui.Panel(text, raceUi, new Color(0.1f, 0.12f, 0.18f, 1), round, round ? 1f : 2.2f);
                 if (round) p.type = Image.Type.Simple;
                 Ui.Place(p.rectTransform, anchor, anchor, pos, size);
-                Lit(p.transform, text, 36, Color.white, mid, Vector2.zero, size);
+                var label = Lit(p.transform, text, 36, Color.white, mid, Vector2.zero, size);
+                if (round) launchText = label;
                 return p;
             }
             launchImg = Pad("LAUNCH", Vector2.zero, new Vector2(50, 40), new Vector2(250, 250), true); launchPad = launchImg.rectTransform;
@@ -944,8 +953,12 @@ namespace PocketPet
             tachZone.enabled = line;
             tachNeedle.localRotation = Quaternion.Euler(0, 0, 135 - stripRevs / 1.1f * TachSweep);
             tachGear.text = run ? (stripGear + 1).ToString() : "N";
-            bool ready = Mathf.Abs(stripRevs - RevMid) <= RevBand;
-            launchImg.color = line && ready ? Color.Lerp(Hud.Mint, Hud.Ink, 0.35f) : new Color(0.1f, 0.12f, 0.18f, 1);
+            bool ready = Mathf.Abs(stripRevs - RevMid) <= RevBand, go = strip == StripPhase.Tree && stripClock >= Green;
+            tachZone.color = ready ? Color.Lerp(Hud.Mint, Color.white, 0.45f) : Hud.Mint;
+            // The pad only turns green when the light does. Until then a tap does nothing (or, once the ambers start, fouls).
+            launchImg.color = go ? Shapes.Hex("#1FA85A") : new Color(0.1f, 0.12f, 0.18f, 1);
+            launchText.color = strip == StripPhase.Stage ? new Color(1, 1, 1, 0.35f) : Color.white;
+            launchPad.localScale = Vector3.one * (go ? 1.06f : 1);
             float left = run && stripGear < GearEnds.Length - 1 ? ToRedline : 9;
             bool now = left <= ShiftWindow;
             for (int i = 0; i < shiftLights.Length; i++)
