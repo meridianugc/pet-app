@@ -244,6 +244,7 @@ namespace PocketPet
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
             if (ValetAtDepartures()) return;
             if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
+            if (CargoTunnel.In(MyCar.transform.position)) { Toast("No getting out in the tunnel. Drive on to the yard first.", true); return; }
             InCar = false;
             MyCar.Player = false;
             MyCar.Running = false;
@@ -278,6 +279,7 @@ namespace PocketPet
             if (boating) { EndBoat(); Sfx("ui_close_002", 0.5f); return; }
             if (riding) { EndRide(); Sfx("ui_close_002", 0.5f); return; }
             if (superOut) { AfterExitSuper(); Sfx("car_door", 0.7f); return; }
+            if (boosting) { AfterExitBoost(); Sfx("car_door", 0.7f); return; }
             SaveCar();
             PlaceCarThing();
             Sfx("car_door", 0.7f);
@@ -293,7 +295,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut || boating || renting) return;
+            if (MyCar == null || riding || superOut || boating || renting || boosting) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;
@@ -437,8 +439,18 @@ namespace PocketPet
             if (Town == null) return;
             bool on = lamps > 0.3f;
             Town.MainNight(lamps);
-            foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
-            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps); }
+            for (int i = Town.LampGlows.Count - 1; i >= 0; i--)
+            {
+                var g = Town.LampGlows[i];
+                if (g == null) { Town.LampGlows.RemoveAt(i); continue; }
+                if (g.enabled != on) g.enabled = on;
+            }
+            for (int i = Town.StreetLights.Count - 1; i >= 0; i--)
+            {
+                var l = Town.StreetLights[i];
+                if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
+                l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
+            }
             Traffic.Night = lamps > 0.5f;
         }
 

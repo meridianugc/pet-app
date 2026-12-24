@@ -1,0 +1,11 @@
+autobody door (1090.90, 0.00, -276.00) stand (1090.90, 0.00, -277.40) face 0 chop drop (1122.20, 0.00, -279.50)
+autobody stations: lift, work, paint, chop, buy, ceo
+repair earned 598
+chop stations: chop
+mark Torro Hauler at (1357.50, 0.00, -89.00) dist to yard 303
+after lock: boosting True in car True heat 6
+dropped: chopCar 4 pay 2500 boosts 1 my car back True
+strip dirty +2100 chopCar now -1
+starlite tier 0 stations: buy, bed, tv, ice, work, ceo
+starlite tier 1 stations: buy, bed, tv, ice, work, ceo
+starlite tier 2 stations: buy, bed, tv, ice, work, ceo

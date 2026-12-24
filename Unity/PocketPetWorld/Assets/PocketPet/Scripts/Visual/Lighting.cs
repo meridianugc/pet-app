@@ -37,6 +37,7 @@ namespace PocketPet
 
             var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
+            data.stopNaN = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.High;
 
@@ -58,6 +59,7 @@ namespace PocketPet
             bloom.intensity.Override(0.28f);
             bloom.threshold.Override(1.15f);
             bloom.scatter.Override(0.6f);
+            bloom.clamp.Override(6f);   // a lamp mirrored in glass is a glint, not a flare
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.18f);
             vignette.smoothness.Override(0.45f);
@@ -91,6 +93,7 @@ namespace PocketPet
             tierNow = tier;
             asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
             asset.renderScale = tier >= 2 ? 0.82f : 1f;
+            if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
         }
 
         static Vignette Vig;

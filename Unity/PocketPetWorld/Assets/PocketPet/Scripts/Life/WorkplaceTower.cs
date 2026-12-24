@@ -22,6 +22,7 @@ namespace PocketPet
         public readonly List<Thing> Units = new List<Thing>();   // apartment doors, A-D
         public readonly List<Avatar> Folk = new List<Avatar>();   // people on this floor
         Transform backdrop, below, shaft;
+        Vector4 townShade;
         readonly List<Transform> slabs = new List<Transform>();
         readonly List<Renderer> cityGlow = new List<Renderer>();
 
@@ -86,6 +87,7 @@ namespace PocketPet
             // The tower below you, wrapped in its own windows.
             below = Facade.Build(root, "Tower below", new List<(Vector3, Vector3)> { (P(14, -50.4f, 9.1f), V(TowerW + 0.4f, 100, PlateD + 0.4f)) }).transform;
             Backdrop();
+            TowerAway();
             Grid = TowerGrid();
         }
 
@@ -104,9 +106,17 @@ namespace PocketPet
             if (towerGlass != null) return towerGlass;
             var template = Resources.Load<Material>("PocketPet/Water");
             towerGlass = template != null ? new Material(template) : new Material(Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f));
-            Shapes.SetColor(towerGlass, new Color(0.78f, 0.9f, 0.97f, template != null ? 0.22f : 1f));
-            if (towerGlass.HasProperty("_Smoothness")) towerGlass.SetFloat("_Smoothness", 0.98f);
+            Shapes.SetColor(towerGlass, new Color(0.78f, 0.9f, 0.97f, template != null ? 0.11f : 1f));
+            if (towerGlass.HasProperty("_Smoothness")) towerGlass.SetFloat("_Smoothness", 0.88f);
             return towerGlass;
+        }
+
+        /// Clearer than the windows, because you look through several panes of it at once.
+        static Material doorGlass;
+        static Material DoorGlass()
+        {
+            if (doorGlass == null) { doorGlass = new Material(TowerGlass()); Shapes.SetColor(doorGlass, new Color(0.78f, 0.9f, 0.97f, 0.035f)); if (doorGlass.HasProperty("_Smoothness")) doorGlass.SetFloat("_Smoothness", 0.6f); }
+            return doorGlass;
         }
 
         static Material towerWater;
@@ -124,8 +134,8 @@ namespace PocketPet
             backdrop.SetParent(root, false);
             var c = P(14, 0, 9);
             const float R = 640, Step = 72;
-            var ground = Shapes.Mat(Shapes.Hex("#6D7380"), 0.15f);
-            var street = Shapes.Mat(Shapes.Hex("#3B3F48"), 0.2f);
+            var ground = Surf.Get("paving", "#8E8C86");
+            var street = Surf.Get("asphalt", "#4A4B4E");
             Look.Ground(backdrop, new Rect(c.x - R, c.z - R, R * 2, R * 2), -0.05f, ground, "City ground");
             var lines = new List<Rect>();
             for (float a = -R; a <= R; a += Step)
@@ -163,7 +173,7 @@ namespace PocketPet
                         }
                     }
                 }
-            Facade.Build(backdrop, "City towers", boxes);
+            Town.TowerView(backdrop, "City towers", boxes);
             // Street lights along the avenues near the tower (they glow at night).
             for (float a = -R / 2; a <= R / 2; a += Step)
                 for (float s = -R / 2; s <= R / 2; s += 24)
@@ -182,12 +192,23 @@ namespace PocketPet
         public void TowerLevel(float level)
         {
             if (backdrop == null) return;
+            backdrop.gameObject.SetActive(true);
+            // The town's shadow map ends long before this city, so leave it out while you're up here.
+            var shade = Shader.GetGlobalVector("_CityShadeAt"); if (shade.w > 0) { townShade = shade; shade.w = 0; Shader.SetGlobalVector("_CityShadeAt", shade); }
             float drop = (level - 1) * Facade.Storey;
             backdrop.localPosition = V(0, -drop - 0.12f, 0);   // a hair under the floor so the plaza never shows through it
             // The tower under you: its window rows slide by a storey per floor.
             float frac = drop - Mathf.Floor(drop / Facade.Storey) * Facade.Storey;
             below.localPosition = V(0, -frac, 0);
             below.gameObject.SetActive(level > 1.02f);
+        }
+
+        /// The city outside is only there while you're in a tower; other rooms would see it through their windows.
+        public void TowerAway()
+        {
+            if (backdrop != null) backdrop.gameObject.SetActive(false);
+            if (townShade.w > 0) { Shader.SetGlobalVector("_CityShadeAt", townShade); townShade = Vector4.zero; }
+            if (below != null) below.gameObject.SetActive(false);
         }
 
         /// The ride: hide the floor, show the floor slabs gliding past.
@@ -240,12 +261,15 @@ namespace PocketPet
             FloorRoot = new GameObject("Floor " + floor).transform;
             FloorRoot.SetParent(keep, false);
             root = FloorRoot;
+            rooms.Clear();
+            Town.Fit.Look = TowerDecor(kind, floor);
             try
             {
                 Plate(kind, floor);
                 if (kind == 0) HaldenFloor(floor, r); else if (kind == 1) VantageFloor(floor, r); else HighriseFloor(kind, floor);
                 ElevatorLobby(kind, floor);
                 StairsAndWindows(kind, floor);
+                DressTower(kind, floor);
             }
             finally { root = keep; }
             TowerLevel(floor);
@@ -276,9 +300,26 @@ namespace PocketPet
                 Shapes.Box(root, P(14, 3.05f, PlateD + 0.1f), V(TowerW + 0.4f, 0.3f, 0.22f), frame, "Back head");
                 for (float x = 0; x <= TowerW + 0.01f; x += 3) if (x < 12 || x > 16) Shapes.Box(root, P(x, 1.6f, PlateD + 0.1f), V(0.14f, 3.2f, 0.14f), frame, "Mullion");
                 Shapes.Box(root, P(14, 0.12f, -0.08f), V(TowerW + 0.4f, 0.24f, 0.16f), frame, "Front sill");
+
+                // The ceiling, and the glass along the front, both out of the way when you look down from above.
+                const float H = 3.7f;
+                Skin = Town.Fit.Overhead(root, O, TowerW, PlateD, new Town.RoomLook
+                {
+                    Ceil = kind == 1 ? "plaster" : "grid", CeilHex = kind == 1 ? "#F3ECDF" : "#EEF0EF", H = H, Lamp = kind == 1 ? "globe" : "panel", LampHex = "#B8924A", Glow = kind == 1 ? "#FFE6BE" : "#F4F8FF", Power = 0
+                });
+                inside = new Rect(O.x, O.z, TowerW, PlateD); if (!eyeLevel.Contains(this)) eyeLevel.Add(this);
+                var front = new GameObject("Front glass").transform; front.SetParent(Skin.transform, false); front.position = Vector3.zero; Skin.Walls[1] = front.gameObject;
+                if (floor > 1) Shapes.Box(front, P(14, 0.45f, -0.08f), V(TowerW + 0.4f, 0.9f, 0.16f), frame, "Sill");
+                Shapes.Box(front, P(14, 1.95f, -0.08f), V(TowerW, floor > 1 ? 2.0f : 3.0f, 0.03f), TowerGlass(), "Glass");
+                Shapes.Box(front, P(14, 3.33f, -0.08f), V(TowerW + 0.4f, 0.85f, 0.2f), frame, "Head");
+                for (float x = 0; x <= TowerW + 0.01f; x += 2.8f) if (floor > 1 || Mathf.Abs(x - 14) > 1.5f) Shapes.Box(front, P(x, 1.6f, -0.08f), V(0.12f, 3.2f, 0.16f), frame, "Mullion");
+                // Close the walls up to the ceiling.
+                foreach (var x in new[] { -0.1f, TowerW + 0.1f }) UpperWall(P(x, 3.45f, 9), V(0.22f, 0.5f, PlateD), frame);
+                UpperWall(P(14, 3.45f, PlateD + 0.1f), V(TowerW + 0.4f, 0.5f, 0.22f), frame);
             }
             else
             {
+                Skin = null;
                 // A glass parapet all the way round.
                 foreach (var (p, s) in new[] { (P(14, 0.55f, -0.05f), V(TowerW, 1.1f, 0.05f)), (P(-0.05f, 0.55f, 9), V(0.05f, 1.1f, PlateD)), (P(TowerW + 0.05f, 0.55f, 9), V(0.05f, 1.1f, PlateD)), (P(6.2f, 0.55f, PlateD + 0.05f), V(12.4f, 1.1f, 0.05f)), (P(21.8f, 0.55f, PlateD + 0.05f), V(12.4f, 1.1f, 0.05f)) })
                 {
@@ -293,6 +334,13 @@ namespace PocketPet
             BlockRect(11.9f, PlateD - 0.4f, 13, PlateD);
             BlockRect(15, PlateD - 0.4f, 16.1f, PlateD);
             if (!roof) TowerLights(kind == 1 ? 0.7f : 0.25f);
+        }
+
+        /// The top of a wall, shown only from inside; from above it would hide the room.
+        void UpperWall(Vector3 at, Vector3 size, Material m)
+        {
+            if (Skin == null) return;
+            Skin.Tall.Add(Shapes.Box(root, at, size, m, "Upper wall"));
         }
 
         void TowerLights(float warmth)
@@ -310,6 +358,8 @@ namespace PocketPet
         /// The landing in front of the cab: the call button, the floor number and a bench.
         void ElevatorLobby(int kind, int floor)
         {
+            foreach (var x in new[] { 12.2f, 15.8f }) UpperWall(P(x, 3.45f, PlateD - 0.1f), V(0.6f, 0.5f, 0.4f), Look.Paint("#D9DCE1"));
+            UpperWall(P(14, 3.45f, PlateD - 0.1f), V(3.0f, 0.5f, 0.4f), Look.Paint("#D9DCE1"));
             var panel = Group("Call panel", V(16.05f, 1.15f, PlateD - 0.33f));
             Shapes.Box(panel.transform, V(0, 0, 0), V(0.22f, 0.36f, 0.04f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Plate");
             Shapes.Cylinder(panel.transform, V(0, 0.07f, -0.03f), V(0.07f, 0.01f, 0.07f), Shapes.Glow(Shapes.Hex("#DDE6F2")), "Up").transform.rotation = Quaternion.Euler(90, 0, 0);
@@ -318,7 +368,7 @@ namespace PocketPet
             var box = panel.GetComponent<BoxCollider>(); box.size = V(4.4f, 2.8f, 0.8f); box.center = V(-2.05f, 0.2f, 0);
             t.Touch = CallButton;
             CallPanel = t;
-            Town.Sign(P(14, 3.45f, PlateD - 0.32f), 180, floor == 1 ? "LOBBY" : floor.ToString(), kind == 1 ? "#7A5C2E" : kind == 0 ? "#1B2133" : Town.TowerStyles[kind].stone, 1.1f, 0.42f, root);
+            Town.Sign(P(14, 2.95f, PlateD - 0.32f), 180, floor == 1 ? "LOBBY" : floor.ToString(), kind == 1 ? "#7A5C2E" : kind == 0 ? "#1B2133" : Town.TowerStyles[kind].stone, 1.1f, 0.42f, root);
         }
 
         // ---------- Furniture helpers ----------
@@ -327,15 +377,15 @@ namespace PocketPet
         Avatar Desk(Vector3 at, float yaw, int seed, bool sitter, string screens = "computerScreen", bool two = false)
         {
             var rot = Quaternion.Euler(0, yaw, 0);
-            Put(new[] { "desk", "table" }, at, yaw, V(1.4f, 0.76f, 0.75f));
+            Put(new[] { "desk", "table" }, at, yaw + 180, V(1.4f, 0.76f, 0.75f));
             var back = rot * V(0, 0, 0.2f);
-            Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + (two ? rot * V(-0.3f, 0, 0) : Vector3.zero), yaw, V(0.6f, 0.4f, 0.16f), false);
-            if (two) Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + rot * V(0.32f, 0, 0), yaw - 12, V(0.6f, 0.4f, 0.16f), false);
+            Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + (two ? rot * V(-0.3f, 0, 0) : Vector3.zero), yaw + 180, V(0.6f, 0.4f, 0.16f), false);
+            if (two) Put(new[] { screens, "computerScreen" }, at + back + V(0, 0.76f, 0) + rot * V(0.32f, 0, 0), yaw + 192, V(0.6f, 0.4f, 0.16f), false);
             var kb = at + rot * V(0, 0, -0.12f) + V(0, 0.77f, 0);
             Put(new[] { "computerKeyboard" }, kb, yaw, V(0.45f, 0.03f, 0.15f), false);
             Put(new[] { "computerMouse" }, at + rot * V(0.35f, 0, -0.12f) + V(0, 0.77f, 0), yaw, V(0.06f, 0.03f, 0.1f), false);
             var chair = at + rot * V(0, 0, -0.75f);
-            Put(new[] { "chairDesk", "chair" }, chair, yaw + 180, V(0.6f, 1.0f, 0.6f), false);
+            Put(new[] { "chairDesk", "chair" }, chair, yaw, V(0.6f, 1.0f, 0.6f), false);
             Grid.Block(HouseGrid.ToCell(O + chair));
             if (!sitter) return null;
             string[] models = { "Suit_Male", "Suit_Female", "Casual2_Female", "Casual3_Male", "Casual_Male", "Casual2_Male", "Casual3_Female", "Worker_Female", "Casual_Bald" };
@@ -370,7 +420,7 @@ namespace PocketPet
         void Lounge(Vector3 at, float yaw, string sofa = "loungeSofa")
         {
             var rot = Quaternion.Euler(0, yaw, 0);
-            Put(new[] { sofa, "loungeSofa" }, at, yaw, V(2.0f, 0.85f, 0.9f));
+            Put(new[] { sofa, "loungeSofa" }, at, yaw + 180, V(2.0f, 0.85f, 0.9f));
             Put(new[] { "tableCoffeeGlass", "tableCoffee" }, at + rot * V(0, 0, -1.1f), yaw, V(1.1f, 0.4f, 0.6f));
             Rug(at + rot * V(0, 0.01f, -0.9f), V(2.6f, 0.01f, 2.2f), "#6E6A7A");
         }
@@ -387,7 +437,9 @@ namespace PocketPet
         void Wall(float x0, float z0, float x1, float z1, Material m, float h = 2.6f)
         {
             var c = V((x0 + x1) / 2, h / 2, (z0 + z1) / 2);
-            Shapes.Box(root, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)), m, "Partition");
+            if (m == towerGlass) Glass(c, V(x1 - x0, h, z1 - z0));
+            else Shapes.Box(root, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)), m, "Partition");
+            if (Id == "tower" && h >= 2.2f && Skin != null && m != towerGlass) UpperWall(O + V(c.x, (h + Skin.H) / 2, c.z), V(Mathf.Max(0.12f, x1 - x0), Skin.H - h, Mathf.Max(0.12f, z1 - z0)), m);
             BlockRect(Mathf.Min(x0, x1) - 0.05f, Mathf.Min(z0, z1) - 0.05f, Mathf.Max(x0, x1) + 0.05f, Mathf.Max(z0, z1) + 0.05f);
         }
 

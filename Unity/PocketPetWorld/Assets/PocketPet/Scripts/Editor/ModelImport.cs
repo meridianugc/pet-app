@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// import animations as looping generic clips, and generate smooth normals.
     public class ModelImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 4;   // bump to reimport the packs after a rule change
+        public override uint GetVersion() => 5;   // bump to reimport the packs after a rule change
 
         bool InPacks => assetPath.Replace('\\', '/').Contains("/Resources/Packs/");
 
@@ -20,11 +20,12 @@ namespace PocketPet.EditorTools
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
             importer.importNormals = ModelImporterNormals.Import;
-            importer.importBlendShapes = false;
+            importer.importBlendShapes = assetPath.Contains("/Packs/People/");   // blinking, talking, smiling
+            importer.importBlendShapeNormals = ModelImporterNormals.None;
             importer.importCameras = false;
             importer.importLights = false;
             var p = assetPath.Replace('\\', '/');
-            importer.isReadable = p.Contains("/Packs/People/") || p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/");   // outfits split at runtime; body kits read the car shape
+            importer.isReadable = p.EndsWith("/ShibaInu.fbx") || p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/");   // outfits split at runtime; body kits read the car shape, fur the dog's
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.importAnimation = true;
@@ -35,6 +36,16 @@ namespace PocketPet.EditorTools
         void OnPreprocessAudio()
         {
             string at = assetPath.Replace('\\', '/');
+            if (at.Contains("/PocketPet/Places/"))
+            {
+                // Minutes of stereo: kept packed in memory and unpacked as they play.
+                var place = (AudioImporter)assetImporter; bool brief = at.Contains("/bark_");
+                place.forceToMono = brief; place.loadInBackground = !brief;
+                var p = place.defaultSampleSettings;
+                p.loadType = brief ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.CompressedInMemory; p.compressionFormat = AudioCompressionFormat.Vorbis; p.quality = 0.6f; p.preloadAudioData = brief;
+                place.defaultSampleSettings = p;
+                return;
+            }
             if (!at.Contains("/EngineBanks/") && !at.Contains("/CarAudio/")) return;
             var importer = (AudioImporter)assetImporter;
             importer.forceToMono = true;
@@ -74,8 +85,18 @@ namespace PocketPet.EditorTools
             var importer = (TextureImporter)assetImporter;
             importer.alphaIsTransparency = true;
             importer.maxTextureSize = 1024;
-            // Real-proportion people: the face is a small part of the skin map, so keep it sharp up close.
-            if (assetPath.Replace('\\', '/').EndsWith("_skin.png")) { importer.maxTextureSize = 2048; importer.mipmapEnabled = true; }
+            if (!path.Contains("/Packs/People/Tex/")) return;
+            // People: photo skin, cloth, hair (Tools/people/real/tex.py). *_n are bumps; only the face needs 2048.
+            bool bump = path.EndsWith("_n.png"), face = path.Contains("/skin_") && !bump, strands = path.Contains("/hair_") || path.EndsWith("/lashes.png");
+            if (bump) { importer.textureType = TextureImporterType.NormalMap; importer.alphaIsTransparency = false; }
+            importer.maxTextureSize = face ? 2048 : 1024;
+            importer.mipmapEnabled = true; importer.filterMode = FilterMode.Trilinear; importer.anisoLevel = 4;
+            importer.wrapMode = path.Contains("/hair_") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            if (strands) { importer.mipMapsPreserveCoverage = path.Contains("/hair_"); importer.alphaTestReferenceValue = 0.4f; }
+            var ios = importer.GetPlatformTextureSettings("iPhone");
+            ios.overridden = true; ios.maxTextureSize = importer.maxTextureSize;
+            ios.format = face || bump ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
+            importer.SetPlatformTextureSettings(ios);
         }
 
         void OnPreprocessAnimation()

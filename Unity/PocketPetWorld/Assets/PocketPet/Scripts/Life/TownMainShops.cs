@@ -44,8 +44,9 @@ namespace PocketPet
                 case "clinic": case "pharmacy": floor = "terrazzo"; floorHex = "#D3D6D2"; wallHex = "#EEF2F0"; backHex = "#9CC9C2"; break;
                 case "deli": case "bakery": floor = "tile"; floorHex = "#D7C6A4"; wallHex = "#EFE4CE"; backHex = "#A9713F"; break;
                 case "laundry": floor = "tile"; floorHex = "#BFD0DA"; wallHex = "#E6EDF1"; backHex = "#7FA3C4"; break;
-                case "tech": floor = "concrete"; floorHex = "#6A6C70"; wallHex = "#2E3138"; backHex = "#1E2127"; break;
+                case "tech": floor = "concrete"; floorHex = "#A9ABAE"; wallHex = "#DDE0E4"; backHex = "#4A5568"; break;
                 case "clothes": floorHex = "#A98256"; wallHex = "#E7DFD0"; backHex = "#5A4636"; break;
+                case "decor": floor = "planks"; floorHex = "#B89470"; wallHex = "#F1ECE3"; backHex = "#8FA88C"; break;
             }
             Material fm = Sf(floor, floorHex, floorZoom), wm = Sf("plaster", wallHex), bm = Sf("plaster", backHex), base1 = Pt("#EFE8DA", 0.4f);
             Slab(k, fm, -w, w, 0, 0.035f, 0.16f, deep);
@@ -102,6 +103,7 @@ namespace PocketPet
                     // A train going round on its own little shelf, and a pile of bears.
                     for (int i = 0; i < 6; i++) Bear(new Pen(k, -2.6f + (i % 3) * 0.42f, 2.3f + (i / 3) * 0.4f, i * 40, i / 3 * 0.05f), i % 2 == 0 ? "#8A5A32" : "#D3B58A", 0.9f + (i % 3) * 0.2f);
                     break;
+                case "decor": DecorWindow(inside, w, deep, seed); break;
                 case "books":
                     for (int i = 0; i < 4; i++) Shelf(new Pen(k, -w + 1.4f + i * (2 * w - 2.8f) / 3, bz), 2.1f, 2.6f, Spines, seed + i, 1, "#5E3F28");
                     foreach (int e in new[] { -1, 1 }) Shelf(new Pen(k, e * (w - 0.3f), 2.3f, e * 90), 2.6f, 2.6f, Spines, seed + 5 + e, 1, "#5E3F28");

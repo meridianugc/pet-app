@@ -14,7 +14,7 @@ namespace PocketPet
     /// training for your route. Following orders is what gets you promoted, Recruit to General.
     public partial class Life
     {
-        Workplace Camp => Jobs.TryGetValue("army", out var w) ? w : null;
+        Workplace Camp => JobRoom("army");
         bool Soldier => Save.career == "army";
         public bool InBootCamp { get; private set; }
 
@@ -48,16 +48,22 @@ namespace PocketPet
 
         // ---------- Setting up the base and the recruiter ----------
 
-        void SetUpArmy(Workplace w, Thing door)
+        void RecruiterDoor(Thing door)
         {
-            var s = w.St;
             door.Title = "Army Recruiting";
             door.Add(new Act { Name = "Talk to the recruiter", Minutes = 0, Line = "I want to serve.", Blocked = s2 => s2.career == "army" && s2.army == 2 ? "You're already in. Report to Camp Ironwood" : null, OnDone = l => l.OpenEnlist() });
+            door.Add(new Act { Name = "Ironwood Security", Minutes = 0, Line = "I'm here about the company.", Blocked = s2 => s2.vetTier >= 4 ? null : "For Colonels and Generals who've left the Army", OnDone = l => l.OpenIronwood() });
             door.Add(new Act { Name = "Ride to Camp Ironwood", Minutes = 1, Blocked = s2 => s2.career != "army" ? "Enlist first" : s2.army < 2 ? "Boot camp comes first" : null, OnDone = l => l.EnterOffice() });
+        }
 
+        void ArmyActs(Workplace w)
+        {
+            var s = w.St;
             s["formation"].Add(new Act { Name = "Fall in for formation", Minutes = 2, Blocked = s2 => Open("formation") ? null : "Formation's done for today", OnDone = l => l.StartCoroutine(l.FormationDuty(false)) });
             s["formation"].Add(new Act { Name = "Call the drill", Minutes = 2, Blocked = s2 => Open("lead") ? null : "Sergeants and up lead the drill", OnDone = l => l.StartCoroutine(l.FormationDuty(true)) });
             s["brief"].Add(new Act { Name = "Get today's orders", Minutes = 20, Trains = Skill.Charisma, Xp = 30, Blocked = s2 => Open("orders") ? null : "You have your orders", Ask = () => Pick(ArmyOrders), OnDone = l => l.OrdersDone(l.Asked) });
+            s["brief"].Add(new Act { Name = "Ship out on a mission", Minutes = 0, Line = "Ready to ship out, ma'am.", Blocked = s2 => DeployBlocked(s2), OnDone = l => l.ShipOut() });
+            s["brief"].Add(new Act { Name = "Command an operation", Minutes = 0, Line = "Gentlemen. Ladies. Let's begin.", Blocked = s2 => s2.careerLevel < 10 ? "Generals only" : s2.generalOpDay == s2.day ? "One operation a day" : null, OnDone = l => l.OpenOperation() });
             s["brief"].Add(new Act { Name = "Study the maps", Minutes = 30, Trains = Skill.Creativity, Xp = 25, Main = Need.Fun, Gain = 10 });
             s["pt"].Add(new Act { Name = "Do PT", Minutes = 2, Blocked = s2 => Open("pt") ? null : "You've done PT today", OnDone = l => l.StartCoroutine(l.PtDuty()) });
             s["pt"].Add(new Act { Name = "Extra push-ups", Minutes = 20, Anim = "idle", Trains = Skill.Fitness, Xp = 40, Also = new[] { (Need.Energy, -18f), (Need.Hygiene, -20f) } });
@@ -69,6 +75,7 @@ namespace PocketPet
             s["train"].Add(new Act { Name = "Train for your route", Minutes = 45, Pose = Pose.Sit, Trains = Skill.Driving, Xp = 30, Blocked = s2 => Open("train") ? null : "You've trained today", Ask = () => Pick(RouteDrills()), OnDone = l => l.Finish("train", l.Asked, l.Says(l.Asked, "The instructor nods: \"That's how it's done.\"", "\"Not bad. Run it again tomorrow.\"", "\"You'd have lost the crew. Again!\"")) });
             s["train"].Add(new Act { Name = "Run a free sim", Minutes = 30, Pose = Pose.Sit, Main = Need.Fun, Gain = 40, Trains = Skill.Driving, Xp = 20 });
             w.Boss.Add(new Act { Name = "Ask to change routes", Minutes = 5, Line = "Ma'am, I'd like to retrain.", Blocked = s2 => s2.army == 2 ? null : "Finish boot camp first", OnDone = l => l.OpenRoutes(false) });
+            w.Boss.Add(new Act { Name = "Request discharge", Minutes = 0, Line = "Ma'am, I'd like to talk about getting out.", Blocked = s2 => s2.army == 2 && s2.career == "army" ? null : "Finish boot camp first", OnDone = l => l.OpenDischarge() });
             w.Boss.Add(new Act { Name = "Salute the captain", Minutes = 1, Main = Need.Social, Gain = 30, Line = "Good morning, ma'am!", OnDone = l => l.You.Hands.Set(PocketPet.Gesture.Kind.Salute) });
             if (w.Sergeant != null)
             {

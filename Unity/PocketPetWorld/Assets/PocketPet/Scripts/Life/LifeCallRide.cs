@@ -33,7 +33,7 @@ namespace PocketPet
             Add("Mountain bike", "Trails, sidewalks, alleys  ·  free", bikes, "ride-trail", BikePhoto, CallBike);
             Add("Dirt bike", "Fast, and fits anywhere  ·  free", bikes ?? (Away ? "It can't cross the ocean" : null), "ride-moto", MotoPhoto, CallMoto);
             var mine = PackCurrent();
-            Add(CarName(Save.car), "Drives over to you", cars ?? (Save.repo ? "Repossessed. Pay your bills to get it back" : Arriving(MyCar) ? "Already on its way" : null), CarKey(mine), r => CarForPhoto(r, mine), () => CallCar(-1));
+            Add(CarName(Save.car), "Drives over to you", cars ?? (carStolen ? MateName + " has it right now" : Save.repo ? "Repossessed. Pay your bills to get it back" : Arriving(MyCar) ? "Already on its way" : null), CarKey(mine), r => CarForPhoto(r, mine), () => CallCar(-1));
             if (superCar != null && Save.garage >= 2)
             {
                 var ph = Save.phantom ?? new OwnedCar();
@@ -344,7 +344,7 @@ namespace PocketPet
         /// i: a car from your fleet, or -1 for the one you're using now.
         void CallCar(int i)
         {
-            if (CarCallBlocked() != null || (i < 0 && Save.repo) || i >= Save.fleet.Count) return;
+            if (CarCallBlocked() != null || (i < 0 && (Save.repo || carStolen)) || i >= Save.fleet.Count) return;
             var spec = Car.Lineup[Mathf.Clamp(i < 0 ? Save.car : Save.fleet[i].model, 0, Car.Lineup.Length - 1)];
             var path = RouteToYou(You.transform.position, spec.Width > 0 ? spec.Width : 2.1f, 4.6f, null);
             if (path == null || path.Count < 4) { Toast("No way for a car to get here.", true); return; }

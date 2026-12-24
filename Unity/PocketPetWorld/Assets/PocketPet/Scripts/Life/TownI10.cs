@@ -52,11 +52,11 @@ namespace PocketPet
             I10E2.OwnPiers = true;
             // Past Bay Loop East it slides out from over the westbound deck and comes down to Eastgate.
             I10E3 = AddWay(new WayPen("I-10 East", W, 2, I10East, I10BayZ, 90).Shift(6, 50).Go(EastgateX - 12 - I10East - 50)
-                .High(I10East + 26, I10BayZ - 3, H).High(EastgateX - 30, I10BayZ - 6, 0).Done());
+                .High(1610, I10BayZ - 6, H).High(EastgateX - 30, I10BayZ - 6, 0).Done());   // level to x 1610 so the beltway ramp can peel off before it drops
 
             // ----- Westbound, below.
             I10W1 = AddWay(new WayPen("I-10 West", W, 2, EastgateX - 12, I10BayZ + 6, 270).Go(EastgateX - 12 - I10East - 50).Shift(-6, 50)
-                .High(EastgateX - 30, I10BayZ + 6, 0).High(I10East + 38, I10BayZ + 5.5f, L).Done());
+                .High(EastgateX - 30, I10BayZ + 6, 0).High(1680, I10BayZ + 6, L).Done());   // level from x 1680, where the beltway ramps join it
             I10W2 = AddWay(new WayPen("I-10 West", W, 2, I10East, I10BayZ, 270).Go(I10East - 905).Shift(I10Z - I10BayZ, 200).Go(705 - I10West)
                 .High(0, I10Z, L).Done());
             I10W2.OwnPiers = true;
@@ -145,7 +145,7 @@ namespace PocketPet
             UnderSign(holder, I10W2, I10W2.Near(140, I10Z), 0, 9, "EXIT 10  ·  LOOP 1  ·  MAPLE PARK\nI-10 ENDS 1/2 MILE");
             WayGantry(holder, I10W3, I10W3.Near(-140, -95), Pn(0, 9, "LOOP 1 NORTH  ·  MAPLE PARK  ·  SKYLINE", 0));
             // Ground signs where you get on.
-            GroundSign(V(LoopW + 12, 0, I10RampOn - 26), 180, "I-10 EAST\nDOWNTOWN · SILVER BAY");
+            GroundSign(V(LoopW + 12, 0, I10RampOn - 65), 180, "I-10 EAST\nDOWNTOWN · SILVER BAY");
             GroundSign(V(EastgateX - 9, 0, I10BayZ + 30), 0, "I-10 WEST\nTURN RIGHT");
             GroundSign(V(EastgateX + 9, 0, I10BayZ - 30), 180, "I-10 WEST\nTURN LEFT");
 
@@ -214,7 +214,7 @@ namespace PocketPet
                 foreach (float y in new[] { lowCap, highCap })
                     k.Box(DeckSide, new Vector3(p.x, y, p.z), new Vector3(Lat * 2 + 0.9f, 0.9f, 1.3f), yaw, 0.5f, true, true);
             }
-            k.Build(holder, "Bents");
+            k.Build(holder, "Bents", true, true);
         }
 
         /// Lights under the decks: for the lower deck (hung under the top one) and for the street below.
@@ -260,7 +260,7 @@ namespace PocketPet
             k.Tube(Pole, V(post, 0, z), V(post, 8.4f, z), 0.28f, 10);
             Solids.Add(new Rect(post - 0.4f, z - 0.4f, 0.8f, 0.8f));
             foreach (float y in new[] { 7.0f, 8.0f }) k.Tube(Pole, V(post, y, z), V(tip, y, z), 0.13f, 8);
-            k.Build(holder, "Loop gantry");
+            k.Build(holder, "Loop gantry", true, true);
             Sign(V((post + tip) / 2, 7.3f, z - 0.3f), 180, text, "#1F6B45", 8.6f, 2.2f, holder);
         }
 

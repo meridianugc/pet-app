@@ -227,9 +227,9 @@ namespace PocketPet
                         }
                         triedPath = false;
                         var block = job.Act.Blocked?.Invoke(life.Save);
-                        if (block == null && !life.CanBuy(life.Save, job.Act.Cost)) block = "Not enough money (needs $" + job.Act.Cost + ").";
+                        if (block == null && !life.CanBuy(life.Save, life.CostOf(job.Act))) block = "Not enough money (needs $" + life.CostOf(job.Act) + ").";
                         if (block != null) { life.Toast(block, true); Queue.RemoveAt(0); return; }
-                        if (job.Act.Cost > 0) life.Spend(job.Act.Cost, job.Act.Name);
+                        if (life.CostOf(job.Act) > 0) life.Spend(life.CostOf(job.Act), job.Act.Name);
                         job.Step = Job.Phase.Settle;
                         settle = 0;
                         settleFrom = transform.position;
@@ -304,7 +304,7 @@ namespace PocketPet
         /// second or three; the whole action's worth of needs, skill and pay lands in that time.
         public static float Boost(Act a)
         {
-            if (a == null || a.Minutes <= 0) return 1;
+            if (a == null || a.Minutes <= 0 || a.Hold) return 1;
             float secs = Mathf.Clamp(0.9f + a.Minutes / 45f, 1.2f, 3.5f);
             return Mathf.Max(1, a.Minutes / (secs * 0.6f));
         }

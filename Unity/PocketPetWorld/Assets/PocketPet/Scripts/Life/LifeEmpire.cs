@@ -139,9 +139,9 @@ namespace PocketPet
             t.Id = "college"; t.Title = "Maple Community College";
             t.Stand = new Vector3(51, 0, -67.3f); t.Face = 180;
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, -0.3f); box.size = new Vector3(2.4f, 2.7f, 1.2f);
-            t.Add(new Act { Name = "Enroll in pharmacy school", Minutes = 20, Cost = TuitionPrice, Line = "I'd like to sign up for the pharmacy program.", Blocked = s => s.enrolled || s.license ? "You're already enrolled" : null, OnDone = l => l.Enroll() });
+            t.Add(new Act { Name = "Enroll in pharmacy school", Minutes = 20, Cost = TuitionPrice, School = true, Line = "I'd like to sign up for the pharmacy program.", Blocked = s => s.enrolled || s.license ? "You're already enrolled" : null, OnDone = l => l.Enroll() });
             t.Add(new Act { Name = "Attend a night class", Minutes = 5, Line = "Off to class.", Blocked = ClassBlocked, OnDone = l => l.AttendClass() });
-            t.Add(new Act { Name = "Take the licensing exam · $" + ExamPrice, Minutes = 10, Cost = ExamPrice, Line = "Here goes nothing.", Blocked = s => s.license ? "You're licensed" : !s.enrolled ? "Enroll first" : s.classes < ClassesNeeded ? "Finish all " + ClassesNeeded + " classes first" : s.examDay == s.day ? "You can retake it tomorrow" : null, OnDone = l => l.TakeExam() });
+            t.Add(new Act { Name = "Take the licensing exam · $" + ExamPrice, Minutes = 10, Cost = ExamPrice, School = true, Line = "Here goes nothing.", Blocked = s => s.license ? "You're licensed" : !s.enrolled ? "Enroll first" : s.classes < ClassesNeeded ? "Finish all " + ClassesNeeded + " classes first" : s.examDay == s.day ? "You can retake it tomorrow" : null, OnDone = l => l.TakeExam() });
             t.Add(new Act { Name = "Study in the library", Minutes = 60, Also = new[] { (Need.Fun, -4f) }, Trains = Skill.Business, Xp = 50, Line = "Quiet in here." });
             Town.Pins.Add((new Vector2(CollegeDoor.x, -73.5f), Shapes.Hex("#7A3B5C"), "College"));
         }
@@ -264,8 +264,9 @@ namespace PocketPet
         void EmpireTick()
         {
             bool want = Save.inspectDay == Save.day && AtWork && Save.career == "pharmacy";
-            if (want && inspector == null && Jobs.TryGetValue("pharmacy", out var w))
+            if (want && inspector == null)
             {
+                var w = JobRoom("pharmacy");
                 inspector = Avatar.Spawn(w.transform, "Suit_Female", 2, 3, 2, 0, "Inspector");
                 var at = w.O + new Vector3(10.6f, 0, 6.2f);
                 inspector.transform.position = at;
@@ -281,7 +282,7 @@ namespace PocketPet
             }
             if (!want && inspector != null)
             {
-                if (Jobs.TryGetValue("pharmacy", out var w2)) w2.Things.RemoveAll(t => t != null && t.Id == "inspector");
+                if (jobRooms.TryGetValue("pharmacy", out var w2) && w2 != null) w2.Things.RemoveAll(t => t != null && t.Id == "inspector");
                 Destroy(inspector.gameObject); inspector = null;
             }
         }
@@ -398,7 +399,7 @@ namespace PocketPet
             var buttons = new List<(string, bool, Action)>();
             string lines;
             if (Save.license) lines = "Licensed pharmacist. You passed the exam at Maple Community College.";
-            else if (!Save.enrolled) lines = "Go legit. The pharmacy program at Maple Community College on Main Street: " + ClassesNeeded + " night classes (6 to 9 PM), then the licensing exam. Tuition $" + TuitionPrice.ToString("N0") + ".";
+            else if (!Save.enrolled) lines = "Go legit. The pharmacy program at Maple Community College on Main Street: " + ClassesNeeded + " night classes (6 to 9 PM), then the licensing exam. " + (Save.vetTier >= 1 ? "Tuition is free for you: veterans' college benefits." : "Tuition $" + TuitionPrice.ToString("N0") + ".");
             else lines = "Class " + Mathf.Min(Save.classes, ClassesNeeded) + " of " + ClassesNeeded + " done. " + (Save.classes >= ClassesNeeded ? "Take the licensing exam at the college." : "One class a night, 6 to 9 PM.") + "\nGoing to school cools off the police probe.";
             if (!Save.license) buttons.Add(("Mark the college", true, () => { Hud.CloseModal(); SetWaypoint(new Vector3(51, 0, -67.3f), "College"); }));
             HustleCard(body, 1, "College", "mail", "#7A3B5C", lines, buttons);
@@ -462,7 +463,7 @@ namespace PocketPet
             Save.day = 8; Save.minute = 9 * 60 + 30; Save.endedDay = -1; Save.perf = 70; Save.taskDay = -1;
             EnterOffice();
             yield return snap("110-pharmacy", 3f);
-            var w = Jobs["pharmacy"];
+            var w = JobRoom("pharmacy");
             var fill = w.St["fill"];
             You.Enqueue(fill, fill.Get("Fill a prescription"));
             Rig.Focus = fill.Stand + Vector3.up * 0.6f; Rig.Distance = 8; Rig.Pitch = 34; Rig.Yaw = 20;

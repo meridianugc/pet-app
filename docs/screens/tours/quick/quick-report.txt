@@ -1,0 +1,20 @@
+porchlight pickups: 2
+  Fresh Basket at (-24.00, 0.00, -50.50) step ok True
+  Hearth Kitchen at (78.00, 0.00, -50.50) step ok False
+  drop Parks at (-15.20, 0.00, -18.60)
+  drop Okafors at (-6.70, 0.00, -18.60)
+  drop Riveras at (1.80, 0.00, -18.60)
+  drop Lindqvists at (10.30, 0.00, -18.60)
+  drop Mehtas at (18.80, 0.00, -18.60)
+  drop Novaks at (27.30, 0.00, -18.60)
+flea tables built: 2
+  table (-57.50, 0.00, -76.60) stand ok True
+  table (-57.50, 0.00, -82.00) stand ok False
+groom dog waiting: Maple
+nail tech sitting: True
+their parked car: Brook Wagon at (-22.00, 0.00, -10.40)
+joyride: in car True, MyCar is theirs True, state line S|town|-30|0|-12.1|101.31|0|idle|0|0|1|0|-22|-10.4|90
+after: in car False, their car cleared True, own car back True
+my car stolen: hidden True
+my car back at (-20.00, 0.00, -10.40) active True
+pranks pulled 1

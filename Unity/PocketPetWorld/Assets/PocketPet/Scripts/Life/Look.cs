@@ -92,7 +92,7 @@ namespace PocketPet
                     float n = 0.95f + Noise(x * 0.08f, y * 0.08f) * 0.08f;
                     tex.SetPixel(x, y, line ? g : new Color(c.r * n, c.g * n, c.b * n, 1));
                 }
-            tex.Apply(true);
+            tex.Apply(true, true);
             return Textured(key, tex, Vector2.one * tiles, 0.75f, Color.white);
         }
 
@@ -112,7 +112,7 @@ namespace PocketPet
                     float n = 0.9f + Noise(x * 0.3f, y * 0.3f) * 0.12f + (float)rng.NextDouble() * 0.05f;
                     tex.SetPixel(x, y, new Color(c.r * n, c.g * n, c.b * n, 1));
                 }
-            tex.Apply(true);
+            tex.Apply(true, true);
             return Textured(key, tex, Vector2.one * 2, 0.02f, Color.white);
         }
 
@@ -151,7 +151,7 @@ namespace PocketPet
                     float n = 0.32f + Noise(x * 0.2f, y * 0.2f) * 0.05f + (float)rng.NextDouble() * 0.06f;
                     tex.SetPixel(x, y, new Color(n, n, n * 1.05f, 1));
                 }
-            tex.Apply(true);
+            tex.Apply(true, true);
             return Textured(key, tex, Vector2.one * 6, 0.25f, Color.white);
         }
 
@@ -171,7 +171,7 @@ namespace PocketPet
                     if (joint) n *= 0.75f;
                     tex.SetPixel(x, y, new Color(n, n * 0.98f, n * 0.95f, 1));
                 }
-            tex.Apply(true);
+            tex.Apply(true, true);
             return Textured(key, tex, Vector2.one * tiles, 0.2f, Color.white);
         }
 
@@ -201,7 +201,7 @@ namespace PocketPet
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
             mesh.RecalculateBounds();
-            mesh.RecalculateTangents();
+            mesh.RecalculateTangents(); MeshPack.Early(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
             return go;

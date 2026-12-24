@@ -262,6 +262,7 @@ namespace PocketPet
             if (z < -5000) return Abroad.H(x, z);
             var garage = ParkingGarage.At(x, z);
             if (garage != null) return garage.GroundY(x, z, fromY);
+            if (CargoTunnel.GroundY(x, z, fromY, out float below)) return below;
             float g = x < Mtn.East ? Mtn.H(x, z) : Dunes.H(x, z);
             if (I != null && I.Spans.Count > 0) g = Mathf.Max(g, I.DeckY(x, z, fromY));
             return g;
@@ -280,8 +281,8 @@ namespace PocketPet
             return OnWayDeck(p);
         }
 
-        /// Up on a deck, clear of everything on the ground (trees, signs and lamps below don't count).
-        public bool UpOnDeck(Vector3 p) => p.y > 1.1f && Spans.Count > 0 && OnDeck(p);   // low on a ramp, the barriers and rails below were invisible walls
+        /// Up on a deck (or down in the cargo tunnel), clear of everything on the ground (trees, signs and lamps below don't count).
+        public bool UpOnDeck(Vector3 p) => p.y > 1.1f && Spans.Count > 0 && OnDeck(p) || CargoTunnel.In(p);   // low on a ramp, the barriers and rails below were invisible walls
 
         static bool HasBarrier(Road r) => r.Highway || r.Width >= 12;
 
@@ -289,7 +290,8 @@ namespace PocketPet
         /// solid sides of the ramps and the piers underneath all stop you.
         public bool DeckWall(Vector3 from, Vector3 to)
         {
-            if (Spans.Count == 0) return false;
+            if (CargoTunnel.Blocks(from, to)) return true;
+            if (Spans.Count == 0 || CargoTunnel.In(from)) return false;
             if (OnDeck(from))
             {
                 // Which decks would carry the car at 'to', at about the height it's at now?
@@ -601,7 +603,7 @@ namespace PocketPet
                 if (v.Count == 0) return;
                 var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.SetVertices(v); mesh.SetTriangles(t, 0);
-                mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                mesh.RecalculateNormals(); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
                 var go = new GameObject(name);
                 go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -658,7 +660,7 @@ namespace PocketPet
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            mesh.RecalculateTangents();
+            mesh.RecalculateTangents(); mesh.UploadMeshData(true);   // only the graphics copy is kept
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

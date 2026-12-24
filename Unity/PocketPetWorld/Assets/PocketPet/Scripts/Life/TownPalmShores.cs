@@ -149,7 +149,11 @@ namespace PocketPet
         {
             int kind = Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 3;
             var g = Malibu("palm" + kind, root, at, at.x * 53 % 360);
-            if (g != null) g.transform.localScale = Vector3.one * (h / (7.5f + kind));
+            if (g != null)
+            {
+                g.transform.localScale = Vector3.one * (h / (7.5f + kind));
+                foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.gameObject.layer = 23;      // left out past 420 m: hundreds of them stood in every far view
+            }
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
         }
 
@@ -261,13 +265,12 @@ namespace PocketPet
             Pins.Add((new Vector2(580, -540), Shapes.Hex("#FF3DA5"), "The Strip"));
             Pins.Add((new Vector2(670, -700), Shapes.Hex("#1F3A5F"), "The Harbor"));
             Pins.Add((new Vector2(1080, CoastZ), Shapes.Hex("#2F6E4F"), "Coast Highway"));
-            for (float z = PalmN + 10; z < LoopS - 10; z += 20) { Palm(V(FreewayX - 12, 0, z), 9); Palm(V(FreewayX + 12, 0, z), 9); }
+            for (float z = -400; z < LoopS - 10; z += 20) { Palm(V(FreewayX - 12, 0, z), 9); Palm(V(FreewayX + 12, 0, z), 9); }   // none under the beltway and Exit 75
             for (float x = PalmAves[0] + 10; x < PalmAves[PalmAves.Length - 1]; x += 24)
             {
                 if (x > -123 && x < -105) continue;      // the gate to Cliffside Manor
                 Palm(V(x, 0, ShoreZ - 6.5f), 8.5f);
             }
-            Billboard(V(FreewayX - 20, 0, -440), 90, 7);
         }
 
         void TickPalm()

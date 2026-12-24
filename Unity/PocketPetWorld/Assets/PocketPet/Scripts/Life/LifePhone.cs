@@ -46,7 +46,7 @@ namespace PocketPet
             if (a == null) return;
             string why = a.Blocked?.Invoke(Save);
             if (why != null) { Toast(why, true); return; }
-            if (!CanBuy(Save, a.Cost)) { Toast(ShortBy(Save, a.Cost), true); return; }
+            if (!CanBuy(Save, CostOf(a))) { Toast(ShortBy(Save, CostOf(a)), true); return; }
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
             You.Enqueue(phone, a);
             if (Speed == 0) SetSpeed(1);
@@ -77,7 +77,7 @@ namespace PocketPet
                 ("car", "Garage", "#5B6478", () => { Hud.CloseModal(); OpenGarageShop(); }, 0),
                 ("map", "Map", "#3FA8A0", () => { Hud.CloseModal(); OpenMap(); }, 0),
                 ("shield", "Bank", "#2E8C5A", OpenBank, Save.billsDue > 0 ? 1 : 0),
-                ("up", "Social", "#E05A8A", () => PhoneDo("Scroll social media"), 0),
+                ("up", "Glimmer", "#E05A8A", () => { Hud.CloseModal(); OpenGlimmer(); }, Save.glimDeal >= 0 ? 1 : 0),
                 ("cup", "Food", "#E5484D", () => PhoneDo("Order pizza"), 0),
                 ("shirt", "Style", "#B05CC8", () => { Hud.CloseModal(); EditCharacter(); }, 0),
                 ("tower", "Realty", "#C9A227", () => OpenRealtyApp(0), R.missed > 0 ? 1 : 0),
@@ -282,7 +282,7 @@ namespace PocketPet
         IEnumerator PhoneShots(Func<string, float, IEnumerator> snap)
         {
             Hud.CloseModal();
-            if (ShopIn != null) { if (ShopIn == Vault) ExitVault(Home.GaragePanelStand); else if (ShopIn == Villa) LeaveVilla(); }
+            if (ShopIn != null) { if (ShopIn == Vault) ExitVault(Home.GaragePanelStand); else if (InVilla) LeaveVilla(); }
             if (InCar) ExitCar();
             Save.minute = 21 * 60 + 38;
             Notify("shot", "Jess", "\"2 molly? Meet me by the pond in Maple Park.\"  $208", "Take me there", () => { }, 6, () => true, () => { });

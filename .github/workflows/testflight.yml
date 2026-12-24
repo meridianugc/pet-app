@@ -14,12 +14,26 @@ on:
         description: "What to test (shown to testers)"
         required: false
         default: ""
+      from_run:
+        description: "Sign and upload the game an earlier run already built (its run id), without building again"
+        required: false
+        default: ""
+      upload:
+        description: "Upload to TestFlight (false only checks the signing)"
+        type: boolean
+        default: true
+      sign_test:
+        description: "Only sign a tiny stand-in app, to see whether Apple grants the higher memory limit"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   unity:
+    if: inputs.from_run == '' && !inputs.sign_test
     uses: ./.github/workflows/unity.yml
     with:
       target: device
@@ -27,6 +41,7 @@ jobs:
 
   upload:
     needs: unity
+    if: ${{ !cancelled() && !inputs.sign_test && (needs.unity.result == 'success' || (inputs.from_run != '' && needs.unity.result == 'skipped')) }}
     runs-on: macos-15-intel
     timeout-minutes: 75
     steps:
@@ -48,6 +63,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: unity-ios-device
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Select Xcode
         run: |
@@ -104,7 +121,31 @@ jobs:
           # Apple's cloud-managed distribution certificate, so CI never creates a new
           # development certificate (the account allows only a few).
 
+      # An unsigned archive carries no entitlements, so a stand-in signature puts them in and the export keeps them.
+      # With the widget turned off the Xcode project has none at all: that is why no build up to 369 asked for
+      # the higher memory limit.
+      - name: Put the entitlements in the archive
+        run: |
+          set -euo pipefail
+          APP=$(ls -d "$RUNNER_TEMP"/PocketPet.xcarchive/Products/Applications/*.app | head -1)
+          ASKS=Config/MemoryLimit.entitlements
+          if [ -f "$GAME/PocketPet.entitlements" ]; then ASKS="$GAME/PocketPet.entitlements"; fi
+          find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign --force --sign - {} \;
+          for X in "$APP"/PlugIns/*.appex; do
+            if [ -d "$X" ]; then codesign --force --sign - --generate-entitlement-der --entitlements "$GAME/PocketPetWidget/PocketPetWidget.entitlements" "$X"; fi
+          done
+          codesign --force --sign - --generate-entitlement-der --entitlements "$ASKS" "$APP"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o - -
+
+      - name: Sign, and check the phone will raise the memory limit
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: bash Config/sign_and_check.sh "$RUNNER_TEMP/PocketPet.xcarchive"
+
       - name: Upload to App Store Connect
+        if: inputs.upload
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
@@ -125,3 +166,44 @@ jobs:
       - name: Clean up the key
         if: always()
         run: rm -f "$ASC_KEY_PATH"
+
+  signtest:
+    if: inputs.sign_test
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Config
+
+      - name: Make a tiny app with the game's identifier
+        run: |
+          set -euo pipefail
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "${XC:-/Applications/Xcode.app}"
+          AR="$RUNNER_TEMP/Tiny.xcarchive"; APP="$AR/Products/Applications/Tiny.app"; mkdir -p "$APP"
+          echo 'int main(){return 0;}' > "$RUNNER_TEMP/tiny.c"
+          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=17.0 "$RUNNER_TEMP/tiny.c" -o "$APP/Tiny"
+          P=/usr/libexec/PlistBuddy; ID=com.meridianugc.pocketpet
+          $P -c "Add :CFBundleIdentifier string $ID" -c "Add :CFBundleExecutable string Tiny" -c "Add :CFBundleName string Tiny" \
+             -c "Add :CFBundlePackageType string APPL" -c "Add :CFBundleVersion string 1" -c "Add :CFBundleShortVersionString string 2.0.0" \
+             -c "Add :MinimumOSVersion string 17.0" -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string iPhoneOS" \
+             -c "Add :DTPlatformName string iphoneos" -c "Add :UIDeviceFamily array" -c "Add :UIDeviceFamily:0 integer 1" "$APP/Info.plist"
+          $P -c "Add :ArchiveVersion integer 2" -c "Add :Name string Tiny" -c "Add :SchemeName string Tiny" -c "Add :CreationDate date $(date -u)" \
+             -c "Add :ApplicationProperties dict" -c "Add :ApplicationProperties:ApplicationPath string Applications/Tiny.app" \
+             -c "Add :ApplicationProperties:CFBundleIdentifier string $ID" -c "Add :ApplicationProperties:CFBundleVersion string 1" \
+             -c "Add :ApplicationProperties:CFBundleShortVersionString string 2.0.0" -c "Add :ApplicationProperties:Architectures array" \
+             -c "Add :ApplicationProperties:Architectures:0 string arm64" "$AR/Info.plist"
+          codesign --force --sign - --generate-entitlement-der --entitlements Config/MemoryLimit.entitlements "$APP"
+
+      - name: Sign it the way TestFlight does
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          export ASC_KEY_PATH="$RUNNER_TEMP/asc_key.p8"
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          printf '%s\n' "$P8" > "$ASC_KEY_PATH"
+          bash Config/sign_and_check.sh "$RUNNER_TEMP/Tiny.xcarchive"

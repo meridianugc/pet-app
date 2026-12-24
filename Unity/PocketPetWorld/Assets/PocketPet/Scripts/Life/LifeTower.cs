@@ -165,6 +165,7 @@ namespace PocketPet
             raidNext = -1;
             ShopIn = null;
             towerIn = -1;
+            Tower.TowerAway();
             You.ResetAll();
             You.Grid = null;
             var stand = Town.HighRises[kind] != null ? Town.HighRises[kind].Stand : Town.HaldenStand;
@@ -186,6 +187,7 @@ namespace PocketPet
             Rig.Focus = Tower.Center + new Vector3(0, 0, -0.6f);
             Rig.Yaw = 0; Rig.Pitch = 50; Rig.Distance = 25;
             if (snap) Rig.Snap();
+            Rig.EnterRoom(You.transform.eulerAngles.y);   // over your shoulder, unless you like it high
         }
 
         void BuildFloor(int kind, int floor)

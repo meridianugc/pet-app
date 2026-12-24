@@ -104,7 +104,7 @@ namespace PocketPet
         {
             var holder = new GameObject("I-35").transform;
             holder.SetParent(root, false);
-            DrawWays(holder, i35First);
+            DrawWays(holder, i35First, i35First + 2);
             I35Bents(holder);
 
             const string Green = "#1F6B45";
@@ -175,7 +175,7 @@ namespace PocketPet
                 }
                 k.Box(DeckSide, new Vector3(p.x, cap, p.z), new Vector3(Lat * 2 + 1.1f, 1.0f, 1.6f), yaw, 0.5f, true, true);
             }
-            k.Build(holder, "I-35 bents");
+            k.Build(holder, "I-35 bents", true, true);
         }
     }
 }

@@ -44,6 +44,8 @@ namespace PocketPet
                 var m = Instantiate(prefab, body);
                 Catalog.Fit(body, m.transform, new Vector3(0.45f, 0.62f, 0.95f), true);
                 foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                m.name = "ShibaInu";
+                Fur.Grow(m, 0.026f, zone => Shapes.Hex(zone == "Main" ? "#C98A4B" : "#F1E6D3"), CoatLength);
                 d.SetUpAnimation(m);
             }
             else Shapes.Ball(body, new Vector3(0, 0.3f, 0), 0.5f, Shapes.Mat(Shapes.Hex("#E0A060")), "Stand-in");
@@ -60,6 +62,18 @@ namespace PocketPet
             d.Ball = Shapes.Ball(parent, Vector3.zero, 0.16f, Shapes.Mat(Shapes.Hex("#C8E04A"), 0.2f), "Tennis ball");
             d.Ball.SetActive(false);
             return d;
+        }
+
+        /// A Shiba's coat: a thick ruff and tail, short on the legs, velvet on the ears.
+        static float CoatLength(string bone)
+        {
+            if (bone.StartsWith("Ear")) return 0.28f;
+            if (bone.StartsWith("Tail")) return 1.9f;
+            if (bone.StartsWith("Neck") || bone == "Torso3") return 1.35f;
+            if (bone.StartsWith("Head")) return 0.75f;
+            if (bone.StartsWith("FF") || bone.StartsWith("IK") || bone.Contains("LowerLeg")) return 0.35f;
+            if (bone.Contains("UpperLeg")) return 0.7f;
+            return 1;
         }
 
         void SetUpAnimation(GameObject model)
@@ -278,8 +292,10 @@ namespace PocketPet
 
         public void Bark()
         {
-            var clip = Resources.Load<AudioClip>("PocketPet/Audio/impactSoft_medium_001");
-            if (clip != null) voice.PlayOneShot(clip, 0.5f);
+            var clip = Resources.Load<AudioClip>("PocketPet/Places/bark_" + "abcdef"[Random.Range(0, 6)]);
+            if (clip == null) return;
+            voice.pitch = Random.Range(1.08f, 1.2f);   // a small dog
+            voice.PlayOneShot(clip, 0.45f);
         }
 
         void PathTo(Vector3 target)

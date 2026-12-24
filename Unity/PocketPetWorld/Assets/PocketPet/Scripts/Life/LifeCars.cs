@@ -87,7 +87,7 @@ namespace PocketPet
                             tex.SetPixels(col * cell, h - (row + 1) * cell, cell, cell, block);
                         }
                         tex.filterMode = src.filterMode;
-                        tex.Apply(false);
+                        tex.Apply(false, true);
                         paintCache[key] = tex;
                     }
                     m.SetTexture("_BaseMap", tex);
