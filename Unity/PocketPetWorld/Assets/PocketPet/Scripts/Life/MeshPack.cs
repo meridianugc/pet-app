@@ -15,6 +15,20 @@ namespace PocketPet
         /// Packs the shape and drops the copy the processor keeps, so only the graphics copy stays.
         public static void Finish(Mesh m) { Pack(m); m.UploadMeshData(true); }
 
+        /// Finish, for a shape made while the world is being built, right after it's made. Dropping the copies
+        /// all at once at the end leaves the game as big as it was: the space they took stays set aside for it.
+        /// Giant shapes keep theirs until the invisible-wall check has read them (MeshDiet.Release takes them then).
+        public static void Early(Mesh m)
+        {
+            if (MeshDiet.Off || Keep) return;
+            var s = m.bounds.size;
+            if (s.x > 140 && s.z > 140) return;
+            Finish(m);
+        }
+
+        /// On while something is built whose shape gets read afterwards (a car made in code).
+        public static bool Keep;
+
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;

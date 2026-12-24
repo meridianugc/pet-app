@@ -93,7 +93,7 @@ namespace PocketPet
                         }
                     var mesh = new Mesh { name = "Dunes" };
                     mesh.vertices = verts; mesh.uv = uv; mesh.SetTriangles(tris, 0);
-                    mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+                    mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
                     var go = new GameObject("Sand");
                     go.transform.SetParent(parent, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;

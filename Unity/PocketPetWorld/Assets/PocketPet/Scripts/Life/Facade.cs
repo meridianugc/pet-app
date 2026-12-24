@@ -122,7 +122,7 @@ namespace PocketPet
             mesh.SetVertices(v); mesh.SetUVs(0, uv);
             mesh.subMeshCount = 3;
             mesh.SetTriangles(zf, 0); mesh.SetTriangles(xf, 1); mesh.SetTriangles(top, 2);
-            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            mesh.RecalculateNormals(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
