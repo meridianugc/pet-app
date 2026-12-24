@@ -62,7 +62,7 @@ namespace PocketPet
             I10W2.OwnPiers = true;
             // West of downtown it slides out north, then curves up beside Loop 1 to its corner with Loop 1 North.
             I10W3 = AddWay(new WayPen("I-10 West", W, 2, I10West, I10Z, 270).Go(5).Shift(11, 60).Go(13).Turn(37, 90).Go(LoopN - 7 + 64)
-                .High(-62, -110.5f, L).High(-156, LoopN - 15, 0).Done());
+                .High(-62, -110.5f, L).High(-125, -100, L).High(-156, LoopN - 15, 0).Done());   // level to x -125, where I-10 West carries straight on
 
             // ----- Exit 18 eastbound: off the top deck, a long sweep over the river down to Bay Loop West.
             {

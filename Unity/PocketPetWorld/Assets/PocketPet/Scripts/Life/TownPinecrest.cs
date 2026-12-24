@@ -267,15 +267,16 @@ namespace PocketPet
                             float dx = Mtn.Grid(x + 2, z) - Mtn.Grid(x - 2, z), dz = Mtn.Grid(x, z + 2) - Mtn.Grid(x, z - 2);
                             nr[i * nz + j] = new Vector3(-dx / 4, 1, -dz / 4).normalized;
                         }
-                    var tris = new int[(nx - 1) * (nz - 1) * 6];
-                    int t = 0;
+                    var tris = new List<int>((nx - 1) * (nz - 1) * 6);
                     for (int i = 0; i + 1 < nx; i++)
                         for (int j = 0; j + 1 < nz; j++)
                         {
                             int a = i * nz + j, b = (i + 1) * nz + j, c = (i + 1) * nz + j + 1, d = i * nz + j + 1;
-                            tris[t++] = a; tris[t++] = d; tris[t++] = c; tris[t++] = a; tris[t++] = c; tris[t++] = b;
+                            // A tunnel mouth opens here: leave a hole (the portal's face covers its edges).
+                            if (roads && Mtn.PortalHole((v[a].x + v[c].x) / 2, (v[a].z + v[c].z) / 2)) continue;
+                            tris.Add(a); tris.Add(d); tris.Add(c); tris.Add(a); tris.Add(c); tris.Add(b);
                         }
-                    var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris };
+                    var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris.ToArray() };
                     mesh.RecalculateBounds();
                     var go = new GameObject("Mountains");
                     go.transform.SetParent(pineRoot, false);
