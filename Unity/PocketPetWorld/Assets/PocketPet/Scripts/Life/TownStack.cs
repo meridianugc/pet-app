@@ -17,7 +17,9 @@ namespace PocketPet
         void StackRoads()
         {
             // Ground streets around the stack.
-            Roads.Add(new Road { Name = "Stack Road", Horizontal = false, At = StackRoadX, From = LoopN, To = RidgeZ, Width = 9 });
+            // Stack Road starts where I-45 ends (z 240): south of there I-45's carriageways curve away over its line,
+            // and a street under them ran straight into the ramp's side.
+            Roads.Add(new Road { Name = "Stack Road", Horizontal = false, At = StackRoadX, From = 232, To = RidgeZ, Width = 9 });
             Roads.Add(new Road { Name = "Summit Road", Horizontal = false, At = SummitX, From = LoopN, To = RidgeZ, Width = 9 });
             Roads.Add(new Road { Name = "Ridge Road", Horizontal = true, At = RidgeZ, From = StackRoadX, To = SummitX, Width = 9 });
             Roads.Add(new Road { Name = "Stack Parkway", Horizontal = true, At = ParkwayZ, From = StackRoadX, To = SummitX, Width = 9 });

@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 410010384
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 64821104
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,175 +26,175 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.093 seconds
-53-- Finished resetting the current domain, in  0.003 seconds
+52-- Loaded All Assemblies, in  0.064 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
 72:[PocketPet] Catalog has 583 models.
 73-Look rotation viewing vector is zero
 74-Look rotation viewing vector is zero
-75-PocketPet Gas stations added: 9 (305 ms), index+audit 731 ms | Solids audit: 8225 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28546 meshes, 157458 upright cells
-76:[PocketPet] Groves on open land: 311
-77:[PocketPet] Street paint: 16768 pieces into 701
-78:[PocketPet] Sorted by size: 18555 and 3796
+75-PocketPet Gas stations added: 9 (191 ms), index+audit 586 ms | Solids audit: 8224 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28552 meshes, 157465 upright cells
+76:[PocketPet] Groves on open land: 317
+77:[PocketPet] Street paint: 16733 pieces into 698
+78:[PocketPet] Sorted by size: 18562 and 3796
 79:[PocketPet] Spare mesh copies freed: 183 meshes, 0 MB
-80:[PocketPet] Town shapes: 10375 shapes, 682 MB, can come and go; 1548k of 2234k kit triangles are fine; file 688 MB, 10433 written so far. Staying put, off: Winter Festival 1 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+80:[PocketPet] Town shapes: 10370 shapes, 682 MB, can come and go; 1548k of 2234k kit triangles are fine; file 688 MB, 10427 written so far. Staying put, off: Winter Festival 1 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
 81-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-82-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 317358.
-83-Total: 169.491936 ms (FindLiveObjects: 25.194353 ms CreateObjectMapping: 8.421666 ms MarkObjects: 128.329459 ms  DeleteObjects: 7.545745 ms)
+82-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 317467.
+83-Total: 127.961425 ms (FindLiveObjects: 24.709596 ms CreateObjectMapping: 6.396641 ms MarkObjects: 90.103850 ms  DeleteObjects: 6.750590 ms)
 84-
-85:[PocketPet] World built, holding 2.36 GB (engine 434 of 583 MB, scripts 239 of 440 MB, graphics 0 MB, town shapes 680 of 682 MB)
-86:[PocketPet] 144 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-87:[PocketPet] 227 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-88:[PocketPet] 190 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-89:[PocketPet] 106 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+85:[PocketPet] World built, holding 2.25 GB (engine 437 of 585 MB, scripts 240 of 270 MB, graphics 0 MB, town shapes 680 of 682 MB)
+86:[PocketPet] 143 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+87:[PocketPet] 226 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+88:[PocketPet] 192 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+89:[PocketPet] 105 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 90:[PocketPet] 130 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-91:[PocketPet] 114 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-92:[PocketPet] 243 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-93:[PocketPet] 158 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-94:[PocketPet] 307 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-95:[PocketPet] 520 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-96:[PocketPet] 47 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+91:[PocketPet] 113 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+92:[PocketPet] 245 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+93:[PocketPet] 156 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+94:[PocketPet] 306 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+95:[PocketPet] 523 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+96:[PocketPet] 48 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 97:[PocketPet] 206 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 98:[PocketPet] 92 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 99:[PocketPet] 92 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 100:[PocketPet] 45 town shapes late at (-4.00, 1.70, -16.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-101:[PocketPet] 45 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-102:[PocketPet] 195 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-103:[PocketPet] 94 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-104:[PocketPet] 91 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-105:[PocketPet] 37 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-106:[PocketPet] 144 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-107:[PocketPet] 208 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-108:[PocketPet] 185 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-109:[PocketPet] 103 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-110:[PocketPet] 136 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-111:[PocketPet] 114 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-112:[PocketPet] 256 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-113:[PocketPet] 158 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-114:[PocketPet] 285 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-115:[PocketPet] 420 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-116:[PocketPet] 151 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-117:[PocketPet] 227 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-118:[PocketPet] 213 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-119:[PocketPet] 106 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-120:[PocketPet] 127 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-121:[PocketPet] 114 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-122:[PocketPet] 244 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-123:[PocketPet] 174 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-124:[PocketPet] 352 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-125:[PocketPet] 420 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-126:[PocketPet] 47 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-127:[PocketPet] 208 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-128:[PocketPet] 97 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-129:[PocketPet] 93 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-130:[PocketPet] 59 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-131:[PocketPet] 80 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-132:[PocketPet] 153 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-133:[PocketPet] 239 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-134:[PocketPet] 223 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-135:[PocketPet] 115 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-136:[PocketPet] 114 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-137:[PocketPet] 114 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-138:[PocketPet] 232 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-139:[PocketPet] 184 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-140:[PocketPet] 357 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-141:[PocketPet] 420 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-142:[PocketPet] 58 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-143:[PocketPet] 216 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-144:[PocketPet] 97 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-145:[PocketPet] 99 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-146:[PocketPet] 43 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-147:[PocketPet] 158 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-148:[PocketPet] 221 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-149:[PocketPet] 220 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-150:[PocketPet] 90 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-151:[PocketPet] 142 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-152:[PocketPet] 114 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-153:[PocketPet] 261 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-154:[PocketPet] 203 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-155:[PocketPet] 337 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-156:[PocketPet] 420 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-157:[PocketPet] 45 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-158:[PocketPet] 190 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-159:[PocketPet] 119 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-160:[PocketPet] 92 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-161:[PocketPet] 360 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-162:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-163:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-164:[PocketPet] 290 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+101:[PocketPet] 207 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+102:[PocketPet] 187 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+103:[PocketPet] 102 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+104:[PocketPet] 136 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+105:[PocketPet] 113 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+106:[PocketPet] 258 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+107:[PocketPet] 156 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+108:[PocketPet] 284 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+109:[PocketPet] 420 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+110:[PocketPet] 46 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+111:[PocketPet] 195 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+112:[PocketPet] 94 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+113:[PocketPet] 91 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+114:[PocketPet] 37 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+115:[PocketPet] 143 town shapes late at (30.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+116:[PocketPet] 113 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+117:[PocketPet] 246 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+118:[PocketPet] 172 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+119:[PocketPet] 351 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+120:[PocketPet] 420 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+121:[PocketPet] 48 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+122:[PocketPet] 208 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+123:[PocketPet] 97 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+124:[PocketPet] 93 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+125:[PocketPet] 59 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+126:[PocketPet] 150 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+127:[PocketPet] 226 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+128:[PocketPet] 215 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+129:[PocketPet] 105 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+130:[PocketPet] 127 town shapes late at (-40.00, 1.70, -60.60), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+131:[PocketPet] 114 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+132:[PocketPet] 114 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+133:[PocketPet] 113 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+134:[PocketPet] 233 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+135:[PocketPet] 182 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+136:[PocketPet] 356 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+137:[PocketPet] 420 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+138:[PocketPet] 59 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+139:[PocketPet] 216 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+140:[PocketPet] 97 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+141:[PocketPet] 99 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+142:[PocketPet] 79 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+143:[PocketPet] 153 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+144:[PocketPet] 238 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+145:[PocketPet] 225 town shapes late at (-104.00, 1.70, -30.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+146:[PocketPet] 222 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+147:[PocketPet] 90 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+148:[PocketPet] 141 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+149:[PocketPet] 113 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+150:[PocketPet] 262 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+151:[PocketPet] 201 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+152:[PocketPet] 336 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+153:[PocketPet] 420 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+154:[PocketPet] 45 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+155:[PocketPet] 190 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+156:[PocketPet] 119 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+157:[PocketPet] 92 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+158:[PocketPet] 43 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+159:[PocketPet] 157 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+160:[PocketPet] 220 town shapes late at (20.00, 1.70, -160.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+161:[PocketPet] 244 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+162:[PocketPet] 258 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+163:[PocketPet] 342 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+164:[PocketPet] 351 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 165:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 166:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-167:[PocketPet] 172 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-168:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-169:[PocketPet] 251 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-170:[PocketPet] 226 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-171:[PocketPet] 31 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-172:[PocketPet] 131 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-173:[PocketPet] 244 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-174:[PocketPet] 258 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-175:[PocketPet] 343 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-176:[PocketPet] 351 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-177:[PocketPet] 251 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-178:[PocketPet] 233 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-179:[PocketPet] 44 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-180:[PocketPet] 182 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-181:[PocketPet] 234 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-182:[PocketPet] 235 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-183:[PocketPet] 314 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-184:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-185:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-186:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+167:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+168:[PocketPet] 290 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+169:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+170:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+171:[PocketPet] 169 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+172:[PocketPet] 420 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+173:[PocketPet] 250 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+174:[PocketPet] 226 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+175:[PocketPet] 31 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+176:[PocketPet] 131 town shapes late at (1784.00, 22.50, -139.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+177:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+178:[PocketPet] 197 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+179:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+180:[PocketPet] 250 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+181:[PocketPet] 233 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+182:[PocketPet] 44 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+183:[PocketPet] 182 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+184:[PocketPet] 234 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+185:[PocketPet] 235 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+186:[PocketPet] 313 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 187:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-188:[PocketPet] 231 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+188:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 189:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 190:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-191:[PocketPet] 200 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-192:[PocketPet] 420 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-193:[PocketPet] 377 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-194:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-195:[PocketPet] 335 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-196:[PocketPet] 296 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+191:[PocketPet] 231 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+192:[PocketPet] 480 town shapes late at (1784.00, 22.50, 381.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+193:[PocketPet] 272 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+194:[PocketPet] 274 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+195:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+196:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 197:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-198:[PocketPet] 292 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+198:[PocketPet] 302 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 199:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-200:[PocketPet] 270 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-201:[PocketPet] 114 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-202:[PocketPet] 270 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-203:[PocketPet] 274 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+200:[PocketPet] 377 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+201:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+202:[PocketPet] 334 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+203:[PocketPet] 296 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 204:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-205:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+205:[PocketPet] 294 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 206:[PocketPet] 420 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-207:[PocketPet] 303 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-208:[PocketPet] 480 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-209:[PocketPet] 127 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-210:[PocketPet] 157 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-211:[PocketPet] 132 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-212:[PocketPet] 89 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-213:[PocketPet] 184 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-214:[PocketPet] 162 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-215:[PocketPet] 318 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-216:[PocketPet] 172 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-217:[PocketPet] 203 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-218:[PocketPet] 420 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-219:[PocketPet] 44 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-220:[PocketPet] 80 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-221:[PocketPet] 109 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-222:[PocketPet] 90 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+207:[PocketPet] 270 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+208:[PocketPet] 113 town shapes late at (-400.00, 13.50, 1300.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+209:[PocketPet] 161 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+210:[PocketPet] 319 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+211:[PocketPet] 170 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+212:[PocketPet] 202 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+213:[PocketPet] 420 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+214:[PocketPet] 44 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+215:[PocketPet] 80 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+216:[PocketPet] 109 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+217:[PocketPet] 90 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+218:[PocketPet] 126 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+219:[PocketPet] 158 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+220:[PocketPet] 131 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+221:[PocketPet] 90 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+222:[PocketPet] 183 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 223:[PocketPet] 80 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 224:[PocketPet] 109 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 225:[PocketPet] 90 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-226:[PocketPet] 127 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-227:[PocketPet] 157 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-228:[PocketPet] 132 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-229:[PocketPet] 89 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-230:[PocketPet] 184 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-231:[PocketPet] 162 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-232:[PocketPet] 318 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-233:[PocketPet] 172 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-234:[PocketPet] 203 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-235:[PocketPet] 420 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+226:[PocketPet] 126 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+227:[PocketPet] 158 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+228:[PocketPet] 131 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+229:[PocketPet] 90 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+230:[PocketPet] 183 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+231:[PocketPet] 161 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+232:[PocketPet] 319 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+233:[PocketPet] 170 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+234:[PocketPet] 202 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+235:[PocketPet] 448 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
 236:[PocketPet] 44 town shapes late at (170.00, 15.10, -112.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-237:[PocketPet] 48 town shapes late at (438.00, 1.70, -56.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
-238:[PocketPet] 41 town shapes late at (438.00, 1.70, -56.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+237:[PocketPet] 420 town shapes late at (438.00, 1.70, -56.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
+238:[PocketPet] 402 town shapes late at (438.00, 1.70, -56.00), moved 0.0 m, view ends at 900, lens 58, zoom 1.00, nearest 0 m inside
