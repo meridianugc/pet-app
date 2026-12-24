@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 390070880
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 63086336
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,44 +26,130 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.073 seconds
-53-- Finished resetting the current domain, in  0.002 seconds
+52-- Loaded All Assemblies, in  0.096 seconds
+53-- Finished resetting the current domain, in  0.003 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
-70:[PocketPet] Catalog has 560 models.
-71-PocketPet Gas stations added: 11 (128 ms), index+audit 542 ms | Solids audit: 5092 checked, 0 ghosts removed, 1 shrunk, 31 tied to hidden things, 26567 meshes, 148879 upright cells
-72:[PocketPet] Sorted by size: 39777
-73:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-74:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-75:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-76:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-77:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-78:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-79:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-80:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-81:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-82:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-83:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-84:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-85:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-86:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-87:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-88:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-89:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-90:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-91:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-92:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-93:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-94:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-95:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-96:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-97:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-98:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-99:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-100:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-101:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-102:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-103:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-104:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-105:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+72:[PocketPet] Catalog has 583 models.
+73-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+74-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+75-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+76-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+77-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+78-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+--
+24682:[PocketPet] Groves on open land: 363
+24683-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+24684-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+24685-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+24686-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+24687-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+24688-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+26441:[PocketPet] Street paint: 17233 pieces into 879
+26442:[PocketPet] Sorted by size: 17683 and 3793
+26443-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+26444-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+26445-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+26446-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+26447-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+26448-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+33355:[PocketPet] Spare mesh copies freed: 3748 meshes, 0 MB
+33356-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+33357-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+33358-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+33359-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+33360-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+33361-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+33492:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+33493-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+33494-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+33495-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+33496-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+33497-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+33498-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+34000:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34001:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34002:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34003:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34004-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34005-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+34006-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34007-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+34008-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34009-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+34411:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34412:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34413:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34414:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34415-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34416-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+34417-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34418-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+34419-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34420-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+34826:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34827:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34828:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34829:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+34830-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34831-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+34832-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34833-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+34834-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+34835-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+35165:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35166:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35167:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35168:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35169-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35170-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+35171-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35172-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+35173-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35174-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+35453:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35454:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35455:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35456:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35457-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35458-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+35459-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35460-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+35461-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35462-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+35792:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35793:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35794:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35795:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+35796-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35797-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+35798-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35799-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+35800-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+35801-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+36050:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+36051:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+36052:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+36053:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+36054-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+36055-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+36056-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+36057-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+36058-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+36059-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+--
+36371:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+36372:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+36373:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+36374:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
