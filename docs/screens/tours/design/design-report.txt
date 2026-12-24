@@ -1,0 +1,5 @@
+nest door (-13.00, 0.00, -55.50) stand (-13.00, 0.00, -56.70), thread door (95.00, 0.00, -68.50) stand (95.00, 0.00, -67.30)
+nest stations: swatches, design, work, buy, ceo
+job 1: room Bedroom wish Coastal paid $402, stars x2 8
+thread stations: buy, work, ceo
+party paid $3000, events 1, still running False
