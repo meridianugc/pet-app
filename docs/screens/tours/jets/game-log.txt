@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 375222192
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 929648384
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,67 +26,67 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.096 seconds
+52-- Loaded All Assemblies, in  0.093 seconds
 53-- Finished resetting the current domain, in  0.003 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
-70:[PocketPet] Catalog has 583 models.
-71-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-72-Mesh bounds min=(-208.61, -nan, 1457.78), max=(-123.39, -nan, 1534.47). Please make sure the mesh is exported without any errors.
-73-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-74-Mesh bounds min=(-174.90, -nan, 1453.05), max=(-81.10, -nan, 1502.71). Please make sure the mesh is exported without any errors.
-75-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-76-Mesh bounds min=(-131.27, -nan, 1460.97), max=(-48.73, -nan, 1534.41). Please make sure the mesh is exported without any errors.
+72:[PocketPet] Catalog has 583 models.
+73-PocketPet Gas stations added: 8 (324 ms), index+audit 703 ms | Solids audit: 7648 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 26379 meshes, 157804 upright cells
+74:[PocketPet] Groves on open land: 342
+75:[PocketPet] Street paint: 16383 pieces into 679
+76:[PocketPet] Sorted by size: 17697 and 3793
+77:[PocketPet] Spare mesh copies freed: 180 meshes, 0 MB
+78:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+79-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+80-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 300389.
+81-Total: 246.275552 ms (FindLiveObjects: 23.470368 ms CreateObjectMapping: 6.412111 ms MarkObjects: 188.970566 ms  DeleteObjects: 27.421836 ms)
+82-
+83:[PocketPet] World built, holding 2.18 GB (engine 420 of 567 MB, scripts 221 of 253 MB, graphics 0 MB)
+84:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+85-[Voice] M2: Shrike, Anvil. You're cleared for takeoff, runway one-eight. Good hunting.
+86-[jets] intercept: jet True, model True, gear True, planes 4, mesas 39
+87-[jets] jet size (10.89, 4.40, 16.80)
+88-[jets]   jet side 0 at (60.00, 1.70, -120.00) model True size (10.89, 4.40, 16.80)
+89-[jets]   bomber side 1 at (-600.00, 520.00, 4100.00) model True size (22.00, 5.03, 21.20)
+90-[jets]   bomber side 1 at (-480.00, 520.00, 4180.00) model True size (22.00, 5.03, 21.20)
 --
-166:[PocketPet] Groves on open land: 361
-167:[PocketPet] Street paint: 16840 pieces into 846
-168:[PocketPet] Sorted by size: 17618 and 7287
-169:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-170:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-171-[Voice] M2: Shrike, Anvil. You're cleared for takeoff, runway one-eight. Good hunting.
-172-[jets] intercept: jet True, model True, gear True, planes 4, mesas 39
-173-[jets] jet size (10.89, 4.40, 16.80)
-174-[jets]   jet side 0 at (60.00, 1.70, -120.00) model True size (10.89, 4.40, 16.80)
-175-[jets]   bomber side 1 at (-600.00, 520.00, 4100.00) model True size (22.00, 5.03, 21.20)
-176-[jets]   bomber side 1 at (-480.00, 520.00, 4180.00) model True size (22.00, 5.03, 21.20)
+92:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+93:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+94:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+95-[jets] airborne: alt 99.33663, speed 150, gear up True
+96:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+97:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+98-[jets] lock: on True for 2.019882 ground False
+99-[jets] bomber after missile: hp 260 dead False, missiles left 5
+100-[Voice] M2: Bombs on the strip! We've got wounded!
+101-[Voice] M2: Bombs on the strip! We've got wounded!
+102-[Voice] M2: Sky's clear, but they hit the strip. Bring it in.
+103-[jets] after kills: stage 3, bombers home 2
 --
-178:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-179:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-180:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-181-[jets] airborne: alt 99.60331, speed 150, gear up True
-182:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-183:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-184:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-185-[jets] lock: on True for 2.30749 ground False
-186-[jets] bomber after missile: hp 260 dead False, missiles left 5
-187-[Voice] M2: Bombs on the strip! We've got wounded!
-188-[Voice] M2: Bombs on the strip! We've got wounded!
-189-[Voice] M2: Sky's clear, but they hit the strip. Bring it in.
-190-[jets] after kills: stage 3, bombers home 2
---
-193:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-194-[jets] landed: in jet False, mission -1, missions done 0
-195-[Voice] M2: Shrike, Anvil. You're cleared for takeoff, runway one-eight. Good hunting.
-196:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-197-[jets] guns: fighter hp -2 dead True
-198:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-199:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-200:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-201-[jets] flares: hull 189.4001/240, flares left 11, missiles in air 0
-202-[Voice] M2: Shrike, Anvil. You're cleared for takeoff, runway one-eight. Good hunting.
-203-[jets] strike: grounds 3, bombs 4
-204:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-205-[Voice] M2: SAM launch! Flares, flares!
-206:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-207-[jets] ground lock: on True ground True for 2.187918
-208-[Voice] M2: Shrike, you're trailing smoke! Bring it home!
-209-[Voice] M2: SAM launch! Flares, flares!
-210-[Voice] M2: Shrike is down, Shrike is down! I see a chute!
-211-[jets] sam after bomb: dead False, bombs left 3
-212:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-213:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-214-[jets] strike done: stage 0
-215-[jets] crash: deployed False, in jet False, hp 100
-216-[jets] back: in jet False, planes 0, deployed False, cam mode Overview, far 900
-217:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+106:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+107-[jets] landed: in jet False, mission -1, missions done 0
+108-[Voice] M2: Shrike, Anvil. You're cleared for takeoff, runway one-eight. Good hunting.
+109:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+110-[jets] guns: fighter hp -2 dead True
+111:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+112:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+113:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+114-[jets] flares: hull 196.0001/240, flares left 11, missiles in air 0
+115-[Voice] M2: Shrike, Anvil. You're cleared for takeoff, runway one-eight. Good hunting.
+116-[jets] strike: grounds 3, bombs 4
+117:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+118-[Voice] M2: SAM launch! Flares, flares!
+119:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+120-[jets] ground lock: on True ground True for 2.179198
+121-[Voice] M2: SAM launch! Flares, flares!
+122-[Voice] M2: SAM launch! Flares, flares!
+123-[Voice] M2: Shrike, you're trailing smoke! Bring it home!
+124-[jets] sam after bomb: dead False, bombs left 3
+125:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+126-[Voice] M2: Shrike is down, Shrike is down! I see a chute!
+127:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+128-[jets] strike done: stage 0
+129-[jets] crash: deployed False, in jet False, hp 100
+130-[jets] back: in jet False, planes 0, deployed False, cam mode Overview, far 900
+131:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.

@@ -4,16 +4,16 @@ jet size (10.89, 4.40, 16.80)
   bomber side 1 at (-600.00, 520.00, 4100.00) model True size (22.00, 5.03, 21.20)
   bomber side 1 at (-480.00, 520.00, 4180.00) model True size (22.00, 5.03, 21.20)
   talonjet side 1 at (-520.00, 650.00, 3900.00) model True size (7.80, 3.98, 14.90)
-airborne: alt 99.60331, speed 150, gear up True
-lock: on True for 2.30749 ground False
+airborne: alt 99.33663, speed 150, gear up True
+lock: on True for 2.019882 ground False
 bomber after missile: hp 260 dead False, missiles left 5
 after kills: stage 3, bombers home 2
 land button True
 landed: in jet False, mission -1, missions done 0
 guns: fighter hp -2 dead True
-flares: hull 189.4001/240, flares left 11, missiles in air 0
+flares: hull 196.0001/240, flares left 11, missiles in air 0
 strike: grounds 3, bombs 4
-ground lock: on True ground True for 2.187918
+ground lock: on True ground True for 2.179198
 sam after bomb: dead False, bombs left 3
 strike done: stage 0
 crash: deployed False, in jet False, hp 100
