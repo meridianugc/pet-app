@@ -128,6 +128,7 @@ namespace PocketPet
                 fieldPlaneThing.Add(new Act { Name = "Look her over", Minutes = 30, Anim = "pickup", Trains = Skill.Mechanic, Xp = 30, Line = "Oil, tires, control surfaces.", Blocked = s => !OwnField ? "Not your plane" : null, Done = "Ready to fly." });
             }
             else fieldPlane = null;
+            Reach.Sort(root);     // it goes up while you play: without this, grass grows up through the floors and runways
         }
 
         void FieldSolid(Rect r) { Town.Solids.Add(r); Car.Solids.Add(r); fieldSolids.Add(r); }   // cars bump into it too, also when it goes up while you play

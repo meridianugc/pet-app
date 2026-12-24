@@ -26,7 +26,7 @@ namespace PocketPet
                 float from = -1; Rect by = default; Vector3 a = default, b = default;
                 for (float s = 0; s <= len; s += 1)
                 {
-                    var p = at(s); var hit = p.y > 0.6f ? default : Hit(p.x, p.z);
+                    var p = at(s); var hit = p.y > 0.6f || p.y < -1 ? default : Hit(p.x, p.z);
                     if (hit.width > 0 && from < 0) { from = s; by = hit; a = p; }
                     if (hit.width > 0) b = p;
                     if (from >= 0 && (hit.width <= 0 || s + 1 > len)) { found.Add(name + ": " + a.ToString("0") + " to " + b.ToString("0") + ", by x " + by.xMin.ToString("0.0") + ".." + by.xMax.ToString("0.0") + " z " + by.yMin.ToString("0.0") + ".." + by.yMax.ToString("0.0")); from = -1; }
@@ -42,6 +42,19 @@ namespace PocketPet
             return found;
         }
 
+        /// Roads the GPS can't get to from Main Street, whichever way round.
+        List<string> CutOffRoads()
+        {
+            if (rNodes == null) BuildRoadGraph();
+            var next = new List<int>[rNodes.Count]; for (int i = 0; i < next.Length; i++) next[i] = new List<int>();
+            foreach (var e in rEdges) { next[e.A].Add(e.B); next[e.B].Add(e.A); }
+            var seen = new HashSet<int>(); var todo = new Stack<int>(); int first = rEdges.Find(e => e.Road.Name == "Main Street").A; seen.Add(first); todo.Push(first);
+            while (todo.Count > 0) foreach (int n in next[todo.Pop()]) if (seen.Add(n)) todo.Push(n);
+            var cut = new List<string>();
+            foreach (var e in rEdges) if (!seen.Contains(e.A)) { string name = e.Road.Name + " at " + rNodes[e.A].P.ToString("0"); if (!cut.Exists(c => c.StartsWith(e.Road.Name + " at "))) cut.Add(name); }
+            return cut;
+        }
+
         IEnumerator RoadCheckShots(Func<string, float, IEnumerator> snap, string folder)
         {
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
@@ -52,6 +65,7 @@ namespace PocketPet
             SetSpeed(1); Save.minute = 15 * 60; Save.money = Mathf.Max(Save.money, 12000000);
             if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
             var bad = BlockedRoads(); Note(bad.Count + " blocked stretches on " + Town.Roads.Count + " roads and " + Town.Ways.Count + " curved ones"); foreach (var b in bad) Note("  " + b);
+            var cut = CutOffRoads(); Check("the GPS can reach every road" + (cut.Count > 0 ? ", but not: " + string.Join(", ", cut) : ""), cut.Count == 0);
             yield return null;
 
             var door = Town.FieldStand;
@@ -71,6 +85,7 @@ namespace PocketPet
             Cam(new Vector3(1700, 1, 660), 0, 10, 18); yield return snap("963-name-wall", 2f);
             Cam(new Vector3(1622, 2.5f, 712), 270, 10, 26); yield return snap("964-hangar", 2f);
             Cam(new Vector3(1606, 1.6f, 712), 270, 12, 11); yield return snap("965-hangar-bench", 2f);
+            Cam(new Vector3(1592, 1, 664), 215, 30, 60); yield return snap("974-circuit-corner", 2f); Cam(new Vector3(1850, 1, 656), 215, 32, 70); yield return snap("975-boulevard-corner", 2f);
             Cam(new Vector3(Town.FieldGasX, 1, 636), 180, 18, 34); yield return snap("966-gas-station", 2f);
 
             SetWaypoint(door, "Eastgate Field");
