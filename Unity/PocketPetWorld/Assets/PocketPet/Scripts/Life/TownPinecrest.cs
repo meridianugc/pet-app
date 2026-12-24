@@ -246,6 +246,7 @@ namespace PocketPet
             // A fine mesh inside the world, a coarse one for the backdrop peaks past its edge.
             Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, World.yMax), 5, 121, mat, true);
             Chunks(Rect.MinMaxRect(Mtn.Field.xMin, Mtn.Field.yMin, World.xMin + 5, Mtn.Field.yMax), 12, 180, mat, false);
+            RockOverMouths(mat);
             if (World.yMax < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
         }
 
