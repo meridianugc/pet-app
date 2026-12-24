@@ -146,7 +146,8 @@ namespace PocketPet
         public static bool TubeFloor(float x, float z, float fromY, out float floor)
         {
             floor = 0;
-            if (!InBore(x, z, out float y, out _) || fromY > y + TubeClear - 0.5f) return false;
+            // A little past each mouth too: the hill over the portal starts in the same grid cell.
+            if (!InBore(x, z, out float y, out _, 8) || fromY > y + TubeClear - 0.5f) return false;
             floor = y - 0.3f;
             return true;
         }

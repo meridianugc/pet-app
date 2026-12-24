@@ -73,20 +73,20 @@ namespace PocketPet
             var e0 = new List<Vector3>(I10E0b.P); e0.AddRange(I10E0a.P.GetRange(1, I10E0a.P.Count - 1));
             float zn = I10WZ + DiagOff + 10.4f, zs = I10WZ - DiagOff - 10.4f;
             {
-                var p = Offset(w4, -190, Exit7X + 12, s => 1.5f + 8.9f * Ease(s / 45, 0.25f));
+                var p = Offset(w4, -165, Exit7X + 12, s => 1.5f + 8.9f * Ease(s / 45, 0.25f));
                 var w = new Way { Name = "Exit 7", Half = 3.5f, Lanes = 1 }; w.P.AddRange(p);
                 Prof(w, w.P[0].y, 0, (-330, zn, 0));
-                Refit(w); Follow(w, I10W4a, 45, false);
+                Refit(w); Follow(w, I10W4a, 30, false);
                 I10WRamps.Add(AddWay(Refit(w)));
             }
             {
-                var lineE = Offset(e0, Exit7X + 12, -195, null);
+                var lineE = Offset(e0, Exit7X + 12, -170, null);
                 float total = 0; for (int i = 1; i < lineE.Count; i++) total += FlatLen(lineE[i] - lineE[i - 1]);
-                var p = Offset(e0, Exit7X + 12, -195, s => 10.4f - 8.9f * Ease((s - (total - 65)) / 45, 0.25f));
+                var p = Offset(e0, Exit7X + 12, -170, s => 10.4f - 8.9f * Ease((s - (total - 65)) / 45, 0.25f));
                 var w = new Way { Name = "I-10 East", Half = 3.5f, Lanes = 1 }; w.P.AddRange(p);
                 // Offset() measured the right of the way it follows, and eastbound's right is south: that's where this goes.
-                Prof(w, 0, w.P[w.P.Count - 1].y, (Exit7X + 40, zs, 0));
-                Refit(w); Follow(w, I10E0a, 45, true);
+                Prof(w, 0, w.P[w.P.Count - 1].y, (Exit7X + 16, zs, 0));
+                Refit(w); Follow(w, I10E0a, 30, true);
                 I10WRamps.Add(AddWay(Refit(w)));
             }
 
@@ -102,7 +102,7 @@ namespace PocketPet
                 Mtn.AddCut("Exit 76 north", a.P, 5);
             }
             {
-                var c = new WayPen("I-10 to I-410 South", 3.5f, 1, -640, I10WZ - DiagOff - 1.5f, 90).Go(3).Shift(7.4f, 45).Go(20.5f).Turn(60, 90).Go(10).Shift(-7.4f, 45).Go(20).Done();
+                var c = new WayPen("I-10 to I-410 South", 3.5f, 1, -640, I10WZ - DiagOff - 1.5f, 90).Go(3).Shift(7.4f, 65).Go(0.5f).Turn(60, 90).Go(10).Shift(-7.4f, 45).Go(20).Done();
                 float y1 = SB.At(SB.Near(-497 - DiagOff, -180)).y;
                 Prof(c, 16, y1);
                 Follow(c, I10E0b, 45, false); Follow(c, SB, 40, true);
