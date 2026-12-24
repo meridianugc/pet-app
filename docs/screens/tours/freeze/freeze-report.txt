@@ -1,6 +1,6 @@
 PASS  gas works before the map  (gas 1, speed 4.949209)
 PASS  car is frozen under the map  (moved 0 m)
-PASS  clock is frozen  (600.0928 to 600.0928)
+PASS  clock is frozen  (600.0889 to 600.0889)
 PASS  gas under the map does nothing  (gas 0)
 PASS  brake under the map does nothing  (brake 0)
 PASS  drift under the map does nothing  (drift False)
