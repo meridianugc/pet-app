@@ -136,7 +136,7 @@ namespace PocketPet
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
-            ShapeShelf.Open(Town.transform);
+            ShapeShelf.Open(Town.transform, Town.ShownWithin());
             gameObject.AddComponent<ShapeShelfKeeper>().Rig = Rig;
             StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());

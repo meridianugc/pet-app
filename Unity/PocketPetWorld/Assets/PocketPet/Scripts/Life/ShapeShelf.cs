@@ -39,7 +39,7 @@ namespace PocketPet
             public bool Saved => Written || Twin != null && Twin.Written;
         }
 
-        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; public float Shadow; }
+        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; public float Shadow, Within; }
 
         static readonly Dictionary<Mesh, Shape> taken = new Dictionary<Mesh, Shape>();
         static readonly List<Shape> shapes = new List<Shape>();
@@ -169,7 +169,7 @@ namespace PocketPet
         }
 
         /// The town stands and is sorted by size: find everything that draws each shape.
-        public static void Open(Transform root)
+        public static void Open(Transform root, Dictionary<Transform, float> within)
         {
             Taking = false;
             if (Off || !started) return;
@@ -183,10 +183,10 @@ namespace PocketPet
                 var m = f.sharedMesh;
                 if (m == null || !taken.TryGetValue(m, out var s)) continue;
                 if (!of.TryGetValue(s, out var l)) of[s] = l = new List<User>();
-                var r = f.GetComponent<MeshRenderer>(); string no = r == null ? "not drawn" : m.name != s.Name ? "used for copies" : Hidden(f.transform, root);
+                var r = f.GetComponent<MeshRenderer>(); string no = r == null ? "not drawn" : m.name != s.Name ? "used for copies" : Hidden(f.transform, root, within);
                 if (no != null) { if (!s.Fixed) { s.Fixed = true; why.TryGetValue(no, out long w); why[no] = w + s.Bytes; } continue; }
                 var b = Reach.Bounds(r);
-                l.Add(new User { F = f, R = r, T = f.transform, At = f.transform.position, Mid = b.center, Half = b.extents, Layer = f.gameObject.layer, Shadow = r.shadowCastingMode == ShadowCastingMode.ShadowsOnly ? ShadowSeen(f.gameObject.layer, b.size.y) : 0 });
+                l.Add(new User { F = f, R = r, T = f.transform, At = f.transform.position, Mid = b.center, Half = b.extents, Layer = f.gameObject.layer, Shadow = r.shadowCastingMode == ShadowCastingMode.ShadowsOnly ? ShadowSeen(f.gameObject.layer, b.size.y) : 0, Within = Limit(f.transform, root, within) });
             }
             var flat = new List<User>(); long all = 0;
             foreach (var kv in of)
@@ -200,6 +200,12 @@ namespace PocketPet
             Debug.Log("[PocketPet] Town shapes: " + shapes.Count + " shapes, " + (all >> 20) + " MB, can come and go; " + Kit.FineTriangles / 1000 + "k of " + Kit.AllTriangles / 1000 + "k kit triangles are fine; file " + (end >> 20) + " MB, " + written + " written so far. Staying put" + text);
         }
 
+        static float Limit(Transform t, Transform root, Dictionary<Transform, float> within)
+        {
+            for (; t != null && t != root; t = t.parent) if (within.TryGetValue(t, out float d)) return d;
+            return 0;
+        }
+
         /// Something that only casts a shadow matters no farther off than shadows are drawn (Lighting.SetReach, 190 m at
         /// most), plus how far its own can fall with the sun low.
         static float ShadowSeen(int layer, float tall) => (Reach.Shadows[layer] > 0 ? Reach.Shadows[layer] : 190) + tall * 6;
@@ -208,11 +214,12 @@ namespace PocketPet
 
         /// Switched-off things can be patterns that get copied later, which must keep their shape. Only the parts
         /// of the town known to switch on and off by distance count as places.
-        static string Hidden(Transform t, Transform root)
+        static string Hidden(Transform t, Transform root, Dictionary<Transform, float> within)
         {
             for (; t != null && t != root; t = t.parent)
                 if (!t.gameObject.activeSelf)
                 {
+                    if (within.ContainsKey(t)) return null;
                     foreach (var w in Swapped) if (t.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) return null;
                     return "off: " + t.name;
                 }
@@ -310,11 +317,12 @@ namespace PocketPet
                     if (eye.Sizes) { float size = Reach.Seen(w.Layer) * eye.Wide; seen = Mathf.Min(seen, size); plain = Mathf.Min(plain, size / eye.Zoom); }
                     if (w.Shadow > 0) seen = plain = w.Shadow;
                     float past = d - seen;
+                    if (w.Within > 0) past = Mathf.Max(past, Mathf.Sqrt(x * x + z * z) - w.Within);
                     // Through a scope small things show from far off, but only the ones it's pointed at.
                     if (eye.Zoom > 1.3f && past < best && d > plain)
                     {
                         float wide = w.Half.magnitude, along = Vector3.Dot(to, eye.Ahead), len = to.magnitude;
-                        if (len > wide && along < len * eye.Cone - wide) past = d - plain;
+                        if (len > wide && along < len * eye.Cone - wide) past = Mathf.Max(past, d - plain);
                     }
                     if (past < best) best = past;
                 }

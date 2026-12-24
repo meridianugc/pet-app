@@ -41,8 +41,9 @@ namespace PocketPet
         /// Where something is, worked out from its mesh: what is switched off doesn't know yet.
         public static Bounds Bounds(MeshRenderer r)
         {
-            if (r.gameObject.activeInHierarchy || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) return r.bounds;
-            var m = f.sharedMesh.bounds; var t = r.transform.localToWorldMatrix; var b = new Bounds(t.MultiplyPoint3x4(m.center), Vector3.zero);
+            if (r.gameObject.activeInHierarchy || !r.TryGetComponent<MeshFilter>(out var f)) return r.bounds;
+            // Put away on the ShapeShelf, it still knows its own size.
+            var m = f.sharedMesh != null ? f.sharedMesh.bounds : r.localBounds; var t = r.transform.localToWorldMatrix; var b = new Bounds(t.MultiplyPoint3x4(m.center), Vector3.zero);
             for (int i = 0; i < 8; i++) b.Encapsulate(t.MultiplyPoint3x4(m.center + Vector3.Scale(m.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
             return b;
         }

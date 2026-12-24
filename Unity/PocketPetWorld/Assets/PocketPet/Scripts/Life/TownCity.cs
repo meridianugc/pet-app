@@ -376,6 +376,8 @@ namespace PocketPet
                 Shapes.Box(parent, V(x, 0.045f, r.center.y), V(0.12f, 0.01f, r.height - 4), White, "Bay");
         }
 
+        const float BlockShown = 190;
+
         /// Shows close blocks in full and far ones as simple shapes.
         public void CityLod(Vector3 cam)
         {
@@ -384,7 +386,7 @@ namespace PocketPet
             foreach (var b in CityBlocks)
             {
                 float d = (new Vector2(b.Center.x - cam.x, b.Center.z - cam.z)).magnitude;
-                bool close = d < 190;
+                bool close = d < BlockShown;
                 if (b.Near.activeSelf != close) b.Near.SetActive(close);
                 if (b.Far.transform.childCount > 0 && b.Far.activeSelf == close) b.Far.SetActive(!close);
             }
