@@ -158,7 +158,14 @@ namespace PocketPet
             t.Id = id; t.Title = title;
             t.Stand = O + standLocal; t.Face = face;
             t.Seat = t.Stand;
-            if (go.GetComponent<Collider>() == null)
+            if (go.GetComponent<Collider>() == null && go.GetComponentInChildren<Renderer>(true) == null)
+            {
+                // Just a spot, with the furniture standing beside it in the room: once that's all there
+                // (FitSpots), the part you can tap grows to cover it.
+                var spot = go.AddComponent<BoxCollider>(); spot.center = V(0, 0.25f, 0); spot.size = V(1.6f, 0.5f, 1.6f);
+                spots.Add(spot);
+            }
+            else if (go.GetComponent<Collider>() == null)
             {
                 var box = go.AddComponent<BoxCollider>();
                 var b = Catalog.LocalBounds(go.transform, go.transform);
@@ -169,12 +176,49 @@ namespace PocketPet
             return t;
         }
 
+        readonly List<BoxCollider> spots = new List<BoxCollider>();
+
+        /// Grows every spot over the desk, counter or shelf it stands for, so a tap on what you see works.
+        void FitSpots()
+        {
+            if (spots.Count == 0) return;
+            var pieces = new List<Bounds>();
+            foreach (Transform c in root)
+            {
+                if (c.GetComponent<Thing>() != null || c.GetComponentInChildren<Avatar>(true) != null) continue;
+                Bounds b = default; bool any = false;
+                foreach (var r in c.GetComponentsInChildren<MeshRenderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                // Furniture: not rugs, walls, ceilings, or things hung up high.
+                if (any && b.max.y > O.y + 0.2f && b.min.y < O.y + 1.5f && b.size.x < 6 && b.size.z < 6 && b.size.y < 3) pieces.Add(b);
+            }
+            foreach (var box in spots)
+            {
+                if (box == null) continue;
+                var at = box.transform.position; Bounds all = default; bool any = false;
+                foreach (var p in pieces)
+                {
+                    if (at.x < p.min.x - 0.35f || at.x > p.max.x + 0.35f || at.z < p.min.z - 0.35f || at.z > p.max.z + 0.35f) continue;
+                    if (!any) { all = p; any = true; } else all.Encapsulate(p);
+                }
+                if (!any) continue;
+                var lo = Vector3.Max(all.min, at - V(3, 0, 3)); var hi = Vector3.Min(all.max, at + V(3, 0, 3));
+                lo.y = O.y; hi.y = Mathf.Clamp(hi.y, O.y + 1.1f, O.y + 2.4f);
+                var size = hi - lo; size.x = Mathf.Max(size.x, 0.9f); size.z = Mathf.Max(size.z, 0.9f);
+                box.center = box.transform.InverseTransformPoint((lo + hi) / 2); box.size = size + Vector3.one * 0.1f;
+            }
+            spots.Clear();
+        }
+
         Thing Station(GameObject go, string id, string title, Vector3 standLocal, float face)
         {
             var t = MakeThing(go, id, title, standLocal, face);
             St[id] = t;
             return t;
         }
+
+        /// A place in the room as a group's own children need it. P is the place itself: under a group that has
+        /// already been moved there, it lands the piece kilometres outside the room.
+        Vector3 In(GameObject group, float x, float y, float z) => P(x, y, z) - group.transform.position;
 
         GameObject Group(string name, Vector3 local)
         {

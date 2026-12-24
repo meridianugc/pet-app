@@ -55,10 +55,14 @@ namespace PocketPet
             return a;
         }
 
+        /// Bodies rooms ask for that were never made: who comes instead (or a plain pill would stand there).
+        static readonly Dictionary<string, string> NoBody = new Dictionary<string, string> { ["Worker_Male"] = "Casual_Male", ["OldClassy_Male"] = "Suit_Male" };
+
         public void Rebuild(string model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {
             if (graph.IsValid()) graph.Destroy();
             slots.Clear(); playables.Clear(); current = "";
+            if (NoBody.TryGetValue(model, out var other)) model = other;
             Model = model; Skin = skin; Hair = hair; Top = top; Bottom = bottom;
             if (Body != null) Destroy(Body.gameObject);
             Body = new GameObject("Body").transform;

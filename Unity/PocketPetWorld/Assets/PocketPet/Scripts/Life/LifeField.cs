@@ -587,7 +587,7 @@ namespace PocketPet
                 new RadialDial.Item { Label = "Sunset charter", Sub = t >= 2 ? "The twin, six guests and champagne, down the coast and back." : "Needs the twin: pave it into Eastgate Regional first.", Icon = "airplane-departure", Tag = t >= 2 ? "+$" + (t >= 3 ? 4200 : 2600) : "Regional", Enabled = t >= 2, Pick = () => StartCoroutine(FieldFlight(2, false)) },
                 new RadialDial.Item { Label = "Los Halcones run", Sub = !Save.dealOn || !Save.cartel ? "Los Halcones fly with you once you know them." : !night ? "They only meet you after dark (8 PM to 5 AM)." : g < 0 ? "Nothing open to you to carry." : "Out over the ocean to meet their boat, " + q + " " + Goods[g].name.ToLower() + " for your stash. The coast guard is out there.", Icon = "package", Tag = g >= 0 ? "$" + cost.ToString("N0") : "Locked", Enabled = Save.dealOn && Save.cartel && night && g >= 0 && Save.money + Save.dirty >= cost, Pick = () => StartCoroutine(FieldFlight(3, false)) },
             };
-            Hud.OpenDial("Fly", items, new RadialDial.Options { Icon = "airplane", Text = "Pick a flight. You take off, fly the route and flare the landing yourself." });
+            Hud.OpenDial("Fly", items, new RadialDial.Options { Icon = "airplane", Text = "Pick a flight. The plane flies its route, and you tap to flare the landing." });
         }
 
         int HalconesGood()
@@ -833,13 +833,18 @@ namespace PocketPet
         {
             if (d.Id != "eastgate") return;
             int t = FieldTier;
+            // Growing it: from flight ops, from your own desk, at the counter, or by asking Hank.
+            Act Grow(string name) => new Act { Name = name, Minutes = 0, Blocked = s => !OwnField ? "It's not your airfield" : FieldTier >= 3 ? "It's an international airport now" : null, OnDone = l => l.FieldGrowDial() };
+            string grow = t >= 2 ? "Build Eastgate International" : "Build Eastgate Regional";
+            if (r.St.TryGetValue("ceo", out var mine)) mine.Add(Grow(grow));
+            if (r.Boss != null) r.Boss.Add(Grow(grow));
             if (r.St.TryGetValue("ops", out var ops))
             {
                 ops.Add(new Act { Name = "Fly", Minutes = 0, Blocked = s => !OwnField ? "Pilots only" : null, OnDone = l => l.FlyDial() });
-                ops.Add(new Act { Name = "Grow the airfield", Minutes = 0, Blocked = s => !OwnField ? "Pilots only" : FieldTier >= 3 ? "It's an international airport now" : null, OnDone = l => l.FieldGrowDial() });
+                ops.Add(Grow(grow));
             }
-            if (r.St.TryGetValue("buy", out var desk))
-                desk.Add(new Act { Name = "Book a scenic flight · $180", Minutes = 0, Cost = 180, Line = "One seat, window please.", Blocked = s => OwnField ? "It's your airfield: fly yourself from flight ops" : null, OnDone = l => l.StartCoroutine(l.FieldFlight(0, true)) });
+            if (r.St.TryGetValue("buy", out var desk)) { desk.Add(Grow(grow));
+                desk.Add(new Act { Name = "Book a scenic flight · $180", Minutes = 0, Cost = 180, Line = "One seat, window please.", Blocked = s => OwnField ? "It's your airfield: fly yourself from flight ops" : null, OnDone = l => l.StartCoroutine(l.FieldFlight(0, true)) }); }
             if (r.St.TryGetValue("seat", out var seat))
                 seat.Add(new Act { Name = "Sit and watch the planes", Minutes = 40, Main = Need.Fun, Gain = 40, Pose = Pose.Sit, Line = "Is that one ours?" });
             if (r.St.TryGetValue("board", out var board))
