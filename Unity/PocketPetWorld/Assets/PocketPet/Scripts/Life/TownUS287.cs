@@ -69,7 +69,7 @@ namespace PocketPet
             Refit(mid);
             us287Mid = mid;
             elkA = mid.Near(US287X, 506); elkB = mid.Near(US287X, 742);
-            gapA = mid.Near(-612, US287Z + 18); gapB = mid.Near(-540, US287Z);
+            gapA = mid.Near(-640, US287Z + 26); gapB = mid.Near(-506, US287Z);
             // Two cuts, each only along its own stretch, so the open cut of one never digs through the other's
             // tunnel (that took the front ridge down to a low mound over the Elk Ridge Tunnel).
             {
@@ -164,7 +164,7 @@ namespace PocketPet
             Color brown = Shapes.Hex("#8C5E3C");
             Pins.Add((new Vector2(Exit74StubX + 14, Exit74Z + 26), Shapes.Hex("#7D4CC2"), "I-410 Exit 74 (US 287)"));
             Pins.Add((new Vector2(US287X + 20, 620), brown, "Elk Ridge Tunnel"));
-            Pins.Add((new Vector2(-575, US287Z + 22), brown, "Eagle Gap Tunnel"));
+            Pins.Add((new Vector2(-570, US287Z + 22), brown, "Eagle Gap Tunnel"));
             WayShields.Add(("US 287", new Vector2(-1020, 985)));
             Map.Add((Rect.MinMaxRect(PrairieBasin.xMin + 20, PrairieBasin.yMin + 20, PrairieBasin.xMax, PrairieBasin.yMax - 20), Shapes.Hex("#E8EDE4"), 1));
             Map.Add((Rect.MinMaxRect(PineLakeBasin.xMin, PineLakeBasin.yMin + 10, PineLakeBasin.xMax, PineLakeBasin.yMax - 20), Shapes.Hex("#E8EDE4"), 1));
