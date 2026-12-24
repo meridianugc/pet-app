@@ -254,6 +254,22 @@ namespace PocketPet
                     Cam(new Vector3(1670, 10, 270), 200, 40, 280);
                     yield return snap("971-bayview-from-above", 3f);
                 }
+                var salt = T.Places.Find(p => p.Id == "Saltwater Junction");
+                if (salt != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop(); MyCar.transform.SetPositionAndRotation(new Vector3(1330, 0.4f, Town.SaltwaterZ - 2), Quaternion.Euler(0, 90, 0));
+                    float t = 0; while (t < 20 && !salt.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(3f);
+                    Note("saltwater junction near " + (salt.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(Town.SaltwaterDiner + new Vector3(0, 2, -4), 200, 12, 40);
+                    yield return snap("972-saltwater-diner", 3f);
+                    Cam(new Vector3(1400, 3, Town.SaltwaterZ), 160, 22, 110);
+                    yield return snap("973-saltwater-junction", 3f);
+                    Save.minute = 21 * 60; yield return new WaitForSecondsRealtime(2f);
+                    yield return snap("974-saltwater-junction-night", 3f);
+                    Save.minute = 13 * 60;
+                }
             }
             else if (exitsOnly)
             {

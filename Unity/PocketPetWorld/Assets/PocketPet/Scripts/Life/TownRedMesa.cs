@@ -85,9 +85,9 @@ namespace PocketPet
             Map.Add((new Rect(at.x - r, at.y - r, r * 2, r * 2), Shapes.Hex("#B5674A"), 2));
         }
 
-        void TruckStop(Transform holder, Vector3 c)
+        void TruckStop(Transform holder, Vector3 c, string name = "Red Mesa Truck Stop", bool snow = true)
         {
-            var g = new GameObject("Red Mesa Truck Stop").transform; g.SetParent(holder, false); g.position = c;
+            var g = new GameObject(name).transform; g.SetParent(holder, false); g.position = c;
             var k = new Kit { Chart = true }; var lit = new Kit();
             var steel = Shapes.Mat(Shapes.Hex("#E9ECEF"), 0.5f); var red = Shapes.Mat(Shapes.Hex("#C8322E"), 0.45f); var post = Shapes.Mat(Shapes.Hex("#8A939C"), 0.5f);
             Look.Ground(holder, Rect.MinMaxRect(c.x - 34, c.z - 40, c.x + 30, c.z + 5), 0.008f, Surf.Get("asphalt", "#3A3C3F"), "Truck stop lot");
@@ -103,7 +103,7 @@ namespace PocketPet
             }
             k.Build(g, "Truck stop canopy", true, true); var l = lit.Build(g, "Truck stop lights", false, true); if (l != null) foreach (var r in l.GetComponentsInChildren<Renderer>()) LampGlows.Add(r);
             foreach (var z in new[] { -2f, -10f }) for (int i = 0; i < 4; i++) Solids.Add(new Rect(c.x - 11.25f + i * 7.5f - 0.7f, c.z - 6 - 5, 1.4f, 10));
-            Cabin(c + V(-22, 0, -26), 90, 20, 12, 4.4f, "#D8CBB0", "#8B2E2A", "Red Mesa Truck Stop", "#C8322E");
+            if (snow) Cabin(c + V(-22, 0, -26), 90, 20, 12, 4.4f, "#D8CBB0", "#8B2E2A", name, "#C8322E"); else FlatShop(holder, c + V(-22, 0, -26), 90, 20, 12, 4.6f, "#D8CBB0", name, "#C8322E");
             // A tall price sign by the road.
             var sg = new Kit(); sg.Box(post, V(14, 6, 3), V(0.6f, 12, 0.6f)); sg.Box(red, V(14, 12.5f, 3), V(4.6f, 2.4f, 0.5f)); lit.Box(Shapes.Glow(Shapes.Hex("#FFE9B8")), V(14, 10.6f, 3.26f), V(4.0f, 1.2f, 0.02f));
             sg.Build(g, "Price sign", true, true); Sign(c + V(14, 12.5f, 3.3f), 0, "TRUCK STOP  ·  DIESEL", "#C8322E", 4.2f, 1.4f, g);
