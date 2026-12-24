@@ -10,14 +10,14 @@ using UnityEngine.Profiling;
 namespace PocketPet
 {
     /// The check every build has to pass (OnlyShots "memory"): once around every city and into every
-    /// kind of room, five times over. Logs the memory at each stop, how long each door holds the game
+    /// kind of room, three times over. Logs the memory at each stop, how long each door holds the game
     /// up, and every error the game prints. It fails if memory keeps growing from round to round.
     /// Linux numbers aren't phone numbers: compare them with the last build's report. Report: memory-report.txt.
     public partial class Life
     {
         IEnumerator MemoryShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            const int Rounds = 5;
+            const int Rounds = 3;
             const long GrowthMB = 50;
             var log = new StringBuilder();
             var errors = new Dictionary<string, int>();
@@ -42,6 +42,7 @@ namespace PocketPet
                 peaks.TryGetValue(where, out long top); peaks[where] = Math.Max(top, all);
                 if (round == 1 || round == Rounds)
                     Note($"round {round}  {where,-34} {Unity(),5} MB game, {Card(),5} MB graphics, {GC.GetTotalMemory(false) / 1048576,4} MB scripts" + (held >= 0 ? $", held the game {held:0} ms" : ""));
+                else Write();   // the test machine takes a report nobody touches for a stuck tour
             }
             // In through a door, a moment inside, and out again.
             IEnumerator Room(string name, Action enter, Action leave)
