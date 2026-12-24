@@ -16,15 +16,18 @@ namespace PocketPet
         /// True while Bumped is only telling you that you're rubbing along something.
         public bool OnlyRubbed => rubbed;
         public bool Touching => touching > 0;
+        float hug;                           // 1 against a wall, fading to 0 once you're off it
         float touching; Vector3 touchWall;   // still rubbing along something, and which way is out
 
         /// Rubbing along a wall, steering into it does nothing (the wall holds the nose straight);
         /// steering away peels off as normal.
         float AlongWall(float turnRate)
         {
-            if (touching <= 0 || Speed < 1) return turnRate;
+            if (hug <= 0 || Speed < 1) return turnRate;
             bool inward = turnRate * Vector3.Dot(transform.right, touchWall) < 0;
-            return inward && Vector3.Dot(transform.forward, touchWall) < 0.03f ? 0 : turnRate;
+            // Fades out as the nose comes in line with the wall, and back in after you've left it. (All or nothing
+            // made the nose saw in and out, several times a second.)
+            return inward ? turnRate * Mathf.Lerp(1, Mathf.Clamp01(Vector3.Dot(transform.forward, touchWall) / 0.06f), hug) : turnRate;
         }
 
 
@@ -97,6 +100,7 @@ namespace PocketPet
             else transform.position = next;
             if (!Spec.Boat && Town.I != null && Town.I.UpOnDeck(transform.position)) KeepSide(dt);
             touching = Mathf.Max(0, touching - dt);
+            hug = touching > 0 ? 1 : Mathf.Max(0, hug - dt * 3);
             recoil = Vector3.Lerp(recoil, Vector3.zero, 1 - Mathf.Exp(-dt * 5));
             sinceGather += dt;
             foreach (var b in near)
@@ -178,7 +182,7 @@ namespace PocketPet
                 moveYaw = Quaternion.LookRotation(vel * sign).eulerAngles.y;
                 // The nose comes round to run along the wall.
                 float turn = Mathf.DeltaAngle(transform.eulerAngles.y, moveYaw);
-                if (Mathf.Abs(turn) < 70) transform.Rotate(0, Mathf.Clamp(turn, -170 * dt, 170 * dt), 0);
+                if (Mathf.Abs(turn) < 70) transform.Rotate(0, Mathf.Clamp(turn * (1 - Mathf.Exp(-14 * dt)), -170 * dt, 170 * dt), 0);
             }
             else Speed = 0;
             if (took > 2 && (fresh || square || took > 6))
@@ -249,9 +253,9 @@ namespace PocketPet
             touching = 0.2f; touchWall = n;
             // Still nosing into it: come round to run alongside.
             float nose = Vector3.Dot(transform.forward * (Speed < 0 ? -1 : 1), n);
-            if (nose < -0.02f)
+            if (nose < 0)
             {
-                float turn = (right ? -1 : 1) * Mathf.Min(60 * dt, -nose * Mathf.Rad2Deg);
+                float turn = (right ? -1 : 1) * Mathf.Min(60 * dt, -nose * Mathf.Rad2Deg * (1 - Mathf.Exp(-14 * dt)));
                 transform.Rotate(0, turn, 0); moveYaw += turn;
             }
         }
