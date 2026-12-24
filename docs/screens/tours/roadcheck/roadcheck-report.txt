@@ -1,4 +1,4 @@
-0 blocked stretches on 119 roads and 62 curved ones
+0 blocked stretches on 135 roads and 72 curved ones
 ok    the GPS can reach every road
 ok    GPS from (1845, 0, 614): 272 m (213 m as the crow flies)
 ok    GPS from (1850, 0, 530): 351 m (253 m as the crow flies)
@@ -7,11 +7,11 @@ ok    GPS from (1797, 0, 645): 183 m (159 m as the crow flies)
 ok    GPS from (1850, 0, 300): 581 m (426 m as the crow flies)
 ok    GPS from (1571, 0, 1000): 440 m (337 m as the crow flies)
 ok    GPS from (1000, 0, 1290): 1301 m (891 m as the crow flies)
-ok    in from Exit 84: 27 s, bumps 0
+ok    in from Exit 84: 26 s, bumps 0
 ok    got out at the airstrip
 ok    the office door can be walked to
 ok    in from the boulevard: 26 s, bumps 0
-ok    onto the strip: 36 s, bumps 0
+ok    onto the strip: 35 s, bumps 0
 ok    out by the service gate: 19 s, bumps 0
 ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
 ok    to the pumps: 12 s, bumps 0
