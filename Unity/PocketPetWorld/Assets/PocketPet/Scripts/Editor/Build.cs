@@ -393,6 +393,8 @@ namespace PocketPet.EditorTools
             PlayerSettings.stripEngineCode = true;
             try { PlayerSettings.SplashScreen.show = false; } catch (Exception) { }
             PlayerSettings.statusBarHidden = true;
+            // Unity's own cap for hot phones (see XcodePostProcess.OwnPace). Newer versions have a switch for it.
+            typeof(PlayerSettings).GetProperty("adjustIOSFPSUsingThermalState")?.SetValue(null, false);
             PlayerSettings.enableFrameTimingStats = true;      // perf.txt says what a slow frame was busy with
             PlayerSettings.iOS.locationUsageDescription = "Pocket Pet shows the real weather where you are, so it rains and snows in the game when it does outside.";
 
