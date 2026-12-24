@@ -415,6 +415,10 @@ namespace PocketPet
         float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, headingLast, jolt, joltV;
         Vector3 carLast, push, pushV;
 
+        /// How far something in the way has moved the view from where it wants to be, and what (for the test drives).
+        public Vector3 Squeeze => push;
+        public string SqueezedBy { get; private set; } = "";
+
         /// How far behind an eased value trails its target after the target moved by 'moved' in dt. Exact for
         /// any frame time, so uneven frames don't make it wobble.
         static float Trail(float lag, float moved, float rate, float dt)
@@ -459,14 +463,16 @@ namespace PocketPet
             var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
             bool below = CargoTunnel.In(car);
             var position = below ? CargoTunnel.CameraFit(car, ideal) : KeepOutOfBuildings(car, ideal, CloseChase ? 1.2f : 3);
-            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below) position.y = floor;
+            SqueezedBy = position == ideal ? "" : "building ";
+            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
                 float deck = Town.I.DeckAbove(position.x, position.z, car.y + 2.5f, 1.5f);
-                if (deck < 9999 && position.y > deck - 1.7f) position.y = Mathf.Max(car.y + 1.3f, deck - 1.7f);
+                if (deck < 9999 && position.y > deck - 1.7f) { position.y = Mathf.Max(car.y + 1.3f, deck - 1.7f); SqueezedBy += "deck "; }
             }
-            position = ParkingGarage.CameraFit(car, position);
+            var open = position; position = ParkingGarage.CameraFit(car, position);
+            if (position != open) SqueezedBy += "garage ";
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
             push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);
