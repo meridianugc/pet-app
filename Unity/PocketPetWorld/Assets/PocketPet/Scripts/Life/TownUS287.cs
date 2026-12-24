@@ -48,6 +48,7 @@ namespace PocketPet
             for (int i = first; i < Roads.Count; i++) { var a = Roads[i].Area; beltRoadAreas.Add(new Rect(a.x - 1, a.y - 1, a.width + 2, a.height + 2)); }
             ValleyTownRoads();
             PineLakeRoads();
+            PrairieRanchRoads();
         }
 
         void PlanUS287()
