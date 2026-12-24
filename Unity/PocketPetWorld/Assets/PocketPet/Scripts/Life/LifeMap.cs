@@ -117,6 +117,7 @@ namespace PocketPet
 
         void MapTick()
         {
+            ExitSignTick();
             bool away = OffMap;
             RouteTick(waypoint != null && InCar && !away);
             if (!away) lastOutside = MePos;
