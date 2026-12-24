@@ -146,10 +146,11 @@ namespace PocketPet
             }
         }
 
-        GameObject Emit(MB mb, Material m, string name, bool shadows = false, Transform parent = null)
+        GameObject Emit(MB mb, Material m, string name, bool shadows = false, Transform parent = null, bool live = false)
         {
             if (mb.V.Count == 0) return null;
-            var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
+            var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+            if (live) MeshPack.Live.Add(mesh);
             mesh.SetVertices(mb.V); mesh.SetUVs(0, mb.U); mesh.SetNormals(mb.N); mesh.SetTriangles(mb.T, 0);
             mesh.RecalculateBounds(); MeshPack.Early(mesh);
             var go = new GameObject(name);
@@ -670,7 +671,7 @@ namespace PocketPet
                         if (at.x < cx || at.x >= cx + Chunk || at.z < cz || at.z >= cz + Chunk) continue;
                         float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); PlantFir(At(at), at, tall, r, tw);
                     }
-                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines")?.GetComponent<MeshFilter>().sharedMesh; }
+                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; }
                     Emit(a, green, "Pines", inside);
                     Emit(b, dark, "Pines", inside);
                     Emit(snow, PineSnow, "Snow on the pines");

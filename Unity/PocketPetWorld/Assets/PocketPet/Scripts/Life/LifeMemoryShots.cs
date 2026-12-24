@@ -129,6 +129,7 @@ namespace PocketPet
             round = 0;
             // Walking up to a door: the room should be waiting by the time you're there.
             Save.minute = 22 * 60;
+            TakeDown(ref clubRoom); TakeDown(ref gunShop); TakeDown(ref bowlRoom); DropBiz("coffee"); yield return null;   // still there from the rounds
             foreach (var (name, key, stand, enter, leave) in new (string, string, Vector3, Action, Action)[]
             {
                 ("nightclub", "club", Town.ClubStand, EnterClub, LeaveClub), ("gun shop", "guns", OutfittersStand, EnterShop, LeaveShop),
@@ -138,7 +139,7 @@ namespace PocketPet
                 You.ResetAll(); You.Grid = null; You.Place(stand + new Vector3(0, 0, 3), 180);
                 yield return Play(1.5f);
                 float from = Time.unscaledTime;
-                while ((warm == null || warmKey != key || warm.Unfinished) && Time.unscaledTime - from < 60) yield return null;
+                while ((warm == null || warmKey != key || warm.Unfinished) && Time.unscaledTime - from < 240) yield return null;
                 bool waiting = warm != null && warmKey == key && !warm.Unfinished; double piece = waiting ? warm.LongestPiece : 0;
                 var clock = Stopwatch.StartNew(); enter(); double held = clock.Elapsed.TotalMilliseconds;
                 yield return Play(1f);

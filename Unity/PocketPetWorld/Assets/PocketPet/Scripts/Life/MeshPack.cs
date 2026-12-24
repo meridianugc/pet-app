@@ -20,7 +20,7 @@ namespace PocketPet
         /// Giant shapes keep theirs until the invisible-wall check has read them (MeshDiet.Release takes them then).
         public static void Early(Mesh m)
         {
-            if (MeshDiet.Off || Keep) return;
+            if (MeshDiet.Off || Keep || Live.Contains(m)) return;
             var s = m.bounds.size;
             if (s.x > 140 && s.z > 140) return;
             Finish(m);
@@ -28,6 +28,9 @@ namespace PocketPet
 
         /// On while something is built whose shape gets read afterwards (a car made in code).
         public static bool Keep;
+
+        /// Shapes that change while you play (the far pines step aside for full ones), so they have to stay open.
+        public static readonly HashSet<Mesh> Live = new HashSet<Mesh>();
 
         public static void Pack(Mesh m)
         {

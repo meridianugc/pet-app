@@ -89,7 +89,7 @@ namespace PocketPet
                 var m = f.sharedMesh;
                 // Only shapes the game built itself this run (their ids are negative). Shapes loaded from the
                 // app's model files are shared with things built later, which may still need to read them.
-                if (m == null || m.GetInstanceID() >= 0 || !m.isReadable || keep.Contains(m) || !done.Add(m)) continue;
+                if (m == null || m.GetInstanceID() >= 0 || !m.isReadable || MeshPack.Live.Contains(m) || keep.Contains(m) || !done.Add(m)) continue;
                 bytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m);
                 MeshPack.Finish(m);
                 n++;
