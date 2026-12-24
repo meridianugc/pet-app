@@ -131,13 +131,13 @@ namespace PocketPet
         }
 
         /// Looks along a line for the surface near where a bullet should have landed. Half is how wide a patch to
-        /// look at, in meters each way. Then is called a frame or two later. False when there's no time for it.
-        public static bool Ask(Vector3 from, Vector3 dir, float at, float half, Action<Look> then)
+        /// look at, in meters each way; before is how far in front of it to start (short for walls, so leaves don't count). Then is called a frame or two later. False when there's no time for it.
+        public static bool Ask(Vector3 from, Vector3 dir, float at, float half, float before, Action<Look> then)
         {
             var p = I;
             if (!Works || p.spots.Count >= 5) return false;
             // Only a slice around the spot, so nobody standing in between gets in the picture.
-            p.spots.Enqueue(new Spot { From = from + dir * (at - 1.3f), Dir = dir, Near = 0.02f, Far = 4.2f, Half = half, Then = then });
+            p.spots.Enqueue(new Spot { From = from + dir * (at - before), Dir = dir, Near = 0.02f, Far = 4.2f, Half = half, Then = then });
             return true;
         }
 

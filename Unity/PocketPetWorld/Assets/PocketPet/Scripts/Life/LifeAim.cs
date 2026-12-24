@@ -358,7 +358,7 @@ namespace PocketPet
                 Bullets.Burst(at, n, d, Bullets.Kind.Glass, power); Bullets.Mark(at + n * 0.004f, n, Bullets.Kind.Glass, power);
                 if ((at - You.transform.position).sqrMagnitude < 30 * 30) Sfx("impactGlass_light_001", 0.35f);
             }
-            bool asked = GunProbe.Ask(from, d, h.Distance, 0.12f, look =>
+            bool asked = GunProbe.Ask(from, d, h.Distance, 0.12f, car != null ? 1.3f : 0.45f, look =>
             {
                 bool there = look.At(0, 0, out var p, out var up);
                 // The post between two windows, or the window itself.

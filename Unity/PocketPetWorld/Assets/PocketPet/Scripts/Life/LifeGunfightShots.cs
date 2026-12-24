@@ -57,10 +57,11 @@ namespace PocketPet
                 yield return Still(name, 0.4f);
                 Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = yaw; Rig.Snap(); yield return null;
             }
+            bool Outside(Foe f) => f.Pos.z > -67 && f.Pos.z < -56.4f;
             void Out() { gunOut = true; lastShotAt = Time.time + 6; }
 
-            // Every frame counts as a fifteenth of a second, however long it really takes to draw here.
-            Time.captureDeltaTime = 1 / 15f;
+            // Every frame counts as a twelfth of a second, however long it really takes to draw here.
+            Time.captureDeltaTime = 1 / 12f;
             // Nobody wanders in front of a picture.
             void Empty(float reach)
             {
@@ -122,7 +123,7 @@ namespace PocketPet
             Empty(14); Side(new Vector3(-5.6f, 1.6f, -58.4f), aimPoint + Vector3.left * 0.4f, 45); yield return Still("996-window-cracks", 0.4f);
             Rig.Mode = CameraRig.View.Overview;
             // The brick between two shops, wherever there's no glass.
-            float pier = -99; for (float x = -12; x < 6 && pier < -90; x += 0.1f) if (FightMap.Ray(new Vector3(x, 1.5f, -57.6f), Vector3.forward, 6, out var w0) && !FightMap.Pane(new Vector3(x - 0.15f, 1.5f, -57.6f), Vector3.forward, 6, out _, out _) && !FightMap.Pane(new Vector3(x + 0.15f, 1.5f, -57.6f), Vector3.forward, 6, out _, out _)) pier = x;
+            float pier = -99; for (float x = -34; x < 30 && pier < -90; x += 0.1f) if (!FightMap.Blocked(new Vector3(x, 0, -57.6f), 1.9f) && FightMap.Ray(new Vector3(x, 1.5f, -57.6f), Vector3.forward, 6, out var w0) && !FightMap.Pane(new Vector3(x - 0.15f, 1.5f, -57.6f), Vector3.forward, 6, out _, out _) && !FightMap.Pane(new Vector3(x + 0.15f, 1.5f, -57.6f), Vector3.forward, 6, out _, out _)) pier = x;
             You.Place(new Vector3(pier, 0, -57.6f), 0); Rig.ShoulderFrom(0); Rig.Snap(); Out(); yield return Play(0.6f);
             marks = Bullets.Marks;
             for (int i = 0; i < 6; i++) { yield return Point(new Vector3(pier - 0.1f + i % 3 * 0.1f, 1.1f + i * 0.2f, -55.4f)); yield return Shoot(1); }
@@ -197,13 +198,13 @@ namespace PocketPet
                 taken += Mathf.Max(0, hpWas - Save.hp); Save.hp = 100; hpWas = 100;
                 float t = Time.time - start;
                 if (!pic1 && t > 5) { pic1 = true; yield return Still("1007-shootout", 0); }
-                if (!pic2 && t > 8) { pic2 = true; var c = foes.Find(f => f.Active && f.HasHide && f.Phase > 0); if (c != null) { Side(c.Pos + c.Hide.Out * 2.6f + c.Hide.Along * 1.8f + Vector3.up * 1.6f, c.Pos + Vector3.up * 0.8f, 55); yield return Still("1008-them-in-cover", 0); Rig.Mode = CameraRig.View.Overview; Rig.Snap(); } }
+                if (!pic2 && t > 8) { pic2 = true; var c = foes.Find(f => f.Active && f.HasHide && f.Phase > 0 && Outside(f)); if (c != null) { Side(c.Pos + c.Hide.Out * 2.6f + c.Hide.Along * 1.8f + Vector3.up * 1.6f, c.Pos + Vector3.up * 0.8f, 55); yield return Still("1008-them-in-cover", 0); Rig.Mode = CameraRig.View.Overview; Rig.Snap(); } }
                 if (t > 10)
                 {
                     aimOn = true;
                     var go = foes.Find(f => f.Active && BodyParts.Of(f.Body) != null && FightMap.Clear(You.transform.position + Vector3.up * 1.4f, BodyParts.Of(f.Body).Chest));
                     if (go != null) { yield return Point(BodyParts.Of(go.Body).Chest); firing = true; yield return Play(0.3f); firing = false; }
-                    if (!pic4 && t > 12) { var hit = foes.Find(f => f.Body != null && f.Body.GetComponentInChildren<BloodSoak>() != null); if (hit != null) { pic4 = true; var b = BodyParts.Of(hit.Body).Chest; var s = hit.Body.GetComponentInChildren<BloodSoak>().transform; Side(s.position + s.forward * 1.5f + Vector3.up * 0.4f, b, 45); yield return Still("1008b-wound", 0); Rig.Mode = CameraRig.View.Overview; Rig.Snap(); } }
+                    if (!pic4 && t > 12) { var hit = foes.Find(f => f.Body != null && f.Body.GetComponentInChildren<BloodSoak>() != null && Outside(f)); if (hit != null) { pic4 = true; var b = BodyParts.Of(hit.Body).Chest; var s = hit.Body.GetComponentInChildren<BloodSoak>().transform; Side(s.position + s.forward * 1.5f + Vector3.up * 0.4f, b, 45); yield return Still("1008b-wound", 0); Rig.Mode = CameraRig.View.Overview; Rig.Snap(); } }
                     if (!pic3 && t > 15) { pic3 = true; yield return Still("1009-shooting-back", 0); }
                 }
                 yield return null;
