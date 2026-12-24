@@ -23,10 +23,13 @@ namespace PocketPet
             }
             void Lane(string name, float len, Func<float, Vector3> at)
             {
-                float from = -1; Rect by = default; Vector3 a = default, b = default;
+                float from = -1; Rect by = default; Vector3 a = default, b = default, last = at(0);
                 for (float s = 0; s <= len; s += 1)
                 {
                     var p = at(s); var hit = p.y > 0.6f || p.y < -1 ? default : Hit(p.x, p.z);
+                    // Highway decks, ramp sides and rails aren't in Car.Solids: the car asks DeckWall for those.
+                    if (hit.width <= 0 && s > 0 && p.y < 0.6f && p.y > -1 && Town.I.DeckWall(last, p)) hit = new Rect(p.x - 0.5f, p.z - 0.5f, 1, 1);
+                    last = p;
                     if (hit.width > 0 && from < 0) { from = s; by = hit; a = p; }
                     if (hit.width > 0) b = p;
                     if (from >= 0 && (hit.width <= 0 || s + 1 > len)) { found.Add(name + ": " + a.ToString("0") + " to " + b.ToString("0") + ", by x " + by.xMin.ToString("0.0") + ".." + by.xMax.ToString("0.0") + " z " + by.yMin.ToString("0.0") + ".." + by.yMax.ToString("0.0")); from = -1; }
