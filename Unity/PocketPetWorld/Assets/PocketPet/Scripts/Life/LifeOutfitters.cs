@@ -15,7 +15,9 @@ namespace PocketPet
 
         public Workplace ShopIn { get; private set; }
         bool Inside => AtWork || ShopIn != null;
-        Workplace Outfitters;
+        Workplace gunShop;
+        Workplace Outfitters => gunShop != null ? gunShop : BuildOutfitters();
+        bool InGunShop => gunShop != null && ShopIn == gunShop;
         GameObject membersOnly;
         bool outfittersPinned;
         int shopTab;
@@ -25,10 +27,9 @@ namespace PocketPet
         float rangeLeft, popClock;
         int rangeScore, rangeHits, rangeShots;
 
-        void SetUpOutfitters()
+        Workplace BuildOutfitters()
         {
-            Outfitters = Workplace.Build(transform, "guns", new Vector3(460, 0, 30));
-            var w = Outfitters;
+            var w = gunShop = Ready("guns");
             targetUp = new float[w.Targets.Count];
             targetLeft = new float[w.Targets.Count];
             w.Exit.Add(new Act { Name = "Leave the shop", Minutes = 1, OnDone = l => l.LeaveShop() });
@@ -48,6 +49,11 @@ namespace PocketPet
             w.St["longguns"].Add(new Act { Name = "Look at the sniper rifles", Minutes = 0, Line = "Now that's a rifle.", OnDone = l => l.OpenOutfitters(4) });
             w.St["range"].Add(new Act { Name = "Shoot a round · $" + Arms.RangePrice, Minutes = 1, Cost = Arms.RangePrice, Line = "Eyes and ears on.", Blocked = s => rangeOn ? "You're already shooting" : null, OnDone = l => l.StartRange() });
             w.St["range"].Add(new Act { Name = "Run practice drills", Minutes = 45, Cost = 15, Trains = Skill.Aim, Xp = 60, Anim = "shoot_onehanded", Also = new[] { (Need.Fun, 20f), (Need.Energy, -6f) }, Line = "Breathe, aim, squeeze." });
+            return w;
+        }
+
+        void SetUpOutfitters()
+        {
             OutfittersDoorway();
             if (vicThing != null)
                 vicThing.Add(new Act { Name = "Buy a street gun", Minutes = 0, Line = "I need something without paperwork.", OnDone = l => l.OpenVicArms() });
@@ -112,7 +118,7 @@ namespace PocketPet
                 var pin = (new Vector2(OutfittersDoor.x, -73.5f), Shapes.Hex("#C2622D"), "Maple Outfitters");
                 if (member) Town.Pins.Add(pin); else Town.Pins.RemoveAll(p => p.label == "Maple Outfitters");
             }
-            if (ShopIn == Outfitters && Save.minute >= 23 * 60 && !rangeOn && !Hud.Busy) { Toast("Dusty: \"Closing time. Out you go.\""); LeaveShop(); }
+            if (InGunShop && Save.minute >= 23 * 60 && !rangeOn && !Hud.Busy) { Toast("Dusty: \"Closing time. Out you go.\""); LeaveShop(); }
         }
 
         void EnterShop()
@@ -135,6 +141,7 @@ namespace PocketPet
             Rig.Bounds = ShopIn.Bounds;
             Rig.Focus = ShopIn.Center; Rig.Yaw = 0; Rig.Pitch = 48; Rig.Distance = 17;
             Rig.Snap();
+            Rig.EnterRoom((You.transform.position - ShopIn.Entry).magnitude < 0.5f ? ShopIn.EntryYaw : You.transform.eulerAngles.y);
         }
 
         void LeaveShop()

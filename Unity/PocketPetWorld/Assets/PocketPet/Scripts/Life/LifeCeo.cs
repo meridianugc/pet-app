@@ -189,6 +189,10 @@ namespace PocketPet
             // The beach is busiest on sunny weekends.
             if (Array.IndexOf(new[] { "pier", "resort", "surf", "tiki", "air", "rideroll" }, d.Id) >= 0 && (Save.day % 7 == 0 || Save.day % 7 == 6)) k *= 1.12f;
             k *= PineLift(b, d);
+            k *= FunLift(b, d);
+            k *= AutoLift(b, d);
+            k *= CasinoLift(b, d);
+            k *= FieldLift(b, d);
             return k;
         }
 
@@ -479,9 +483,7 @@ namespace PocketPet
             if (d == null || site == null) return;
             if (!bizRooms.TryGetValue(id, out var room))
             {
-                Workplace.NextBizId = id; Workplace.NextBizRoom = d.Room; Workplace.NextBizName = d.Name; Workplace.NextBizColor = site.Color;
-                int i = Array.FindIndex(Ceo.Defs, x => x.Id == id);
-                room = Workplace.Build(transform, "biz", new Vector3(3000 + i * 40, 0, 30));
+                room = Ready("biz:" + id);
                 bizRooms[id] = room;
                 DressBizRoom(room, d);
             }
@@ -496,6 +498,7 @@ namespace PocketPet
             Rig.Bounds = room.Bounds;
             Rig.Focus = room.Center; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 20;
             Rig.Snap();
+            Rig.EnterRoom(50);
             Sfx("ui_open_002", 0.5f);
             var b = E.Get(id);
             if (b != null) b.visit = Save.day;
@@ -538,6 +541,12 @@ namespace PocketPet
                 r.Boss.Add(new Act { Name = "Talk to " + d.Boss.Split(' ')[0], Minutes = 3, Main = Need.Social, Gain = 30, OnDone = l => l.NpcLine(r.People["boss"], l.BossLine(id), 4.5f) });
                 r.Boss.Add(new Act { Name = "Ask about buying the place", Minutes = 0, Blocked = s => s.empire.Get(id) != null ? "It's yours" : null, OnDone = l => l.OpenBizAbout(id) });
             }
+            DressDesignRoom(r, d);
+            DressHarborRoom(r, d);
+            DressFunRoom(r, d);
+            DressAutoRoom(r, d);
+            DressCasinoRoom(r, d);
+            DressFieldRoom(r, d);
         }
 
         IEnumerable<Act> CustomerActs(BizDef d)

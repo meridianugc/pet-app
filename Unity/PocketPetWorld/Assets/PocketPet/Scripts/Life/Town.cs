@@ -46,7 +46,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-1700, -936, 3600, 1436 + (AirN - NorthZ));   // up to z 1260: the airport north of the old edge; down past the end of Sunset Pier
+        public Rect GasZone, Lot, World = new Rect(-1700, -936, 3600, 1436 + (AirN - NorthZ) + 160);   // up to z 1420: the airport north of the old edge and the beltway past it; down past the end of Sunset Pier
         /// Where the camera may roam outdoors.
         public Rect CamBounds => Abroad.Here != null ? Abroad.Here.Area : new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -83,7 +83,8 @@ namespace PocketPet
         void Lay()
         {
             // Grass under the whole town (the home lawn sits on top of it).
-            Look.GroundHole(root, Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, World.yMax), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            Look.GroundHole(root, Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, NorthZ), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(Mtn.East, NorthZ, RiverW, World.yMax))) Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
@@ -113,6 +114,9 @@ namespace PocketPet
             LegendsRoads();
             DriftRoads();
             I35Roads();
+            DiagonalRoads();
+            BeltwayRoads();
+            FieldRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
             // Nodes where roads cross.
@@ -138,6 +142,9 @@ namespace PocketPet
             PlanOverpasses();
             PlanI10();
             PlanI35();
+            PlanDiagonals();
+            PlanBeltway();
+            PlanCargo();
 
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
@@ -159,6 +166,8 @@ namespace PocketPet
             SilverBay();
             I10Dressing();
             I35Dressing();
+            DiagonalDressing();
+            BeltwayDressing();
             PalmShores();
             Pinecrest();
             Airport();
@@ -166,6 +175,7 @@ namespace PocketPet
             Legends();
             DriftPark();
             F1Circuit();
+            EastgateField();
             Lamps();
             StreetLife();
             HideBehind();
@@ -505,6 +515,7 @@ namespace PocketPet
             mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             if (mesh.normals[0].y < 0) { System.Array.Reverse(tri); mesh.triangles = tri; mesh.RecalculateNormals(); }
+            MeshPack.Early(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
@@ -525,7 +536,7 @@ namespace PocketPet
                 tri[i * 3] = 0; tri[i * 3 + 1] = (i + 1) % N + 1; tri[i * 3 + 2] = i + 1;
             }
             mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri;
-            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            mesh.RecalculateNormals(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
@@ -696,10 +707,10 @@ namespace PocketPet
         {
             if (poolGlow == null)
             {
-                var template = Resources.Load<Material>("PocketPet/Particle");
+                var template = Resources.Load<Material>("PocketPet/Pool");
                 if (template == null) return;
                 poolGlow = new Material(template) { name = "Lamp light on the ground" };
-                Shapes.SetColor(poolGlow, new Color(1f, 0.76f, 0.44f, 0.42f));
+                Shapes.SetColor(poolGlow, new Color(1f, 0.82f, 0.56f, 1)); poolGlow.SetFloat("_Strength", 6);
                 poolMesh = new Mesh { name = "Lamp pool" };
                 poolMesh.vertices = new[] { V(-0.5f, 0, -0.5f), V(-0.5f, 0, 0.5f), V(0.5f, 0, 0.5f), V(0.5f, 0, -0.5f) };
                 poolMesh.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
@@ -769,7 +780,7 @@ namespace PocketPet
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
-            return !WayStopsWalk(p);
+            return !CargoTunnel.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
 
         /// Can you walk from one spot to the next? Like Walkable, but parking garages have their own

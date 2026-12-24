@@ -6,8 +6,8 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Watches how fast the game runs and how much memory it uses on the phone. Writes a line
-    /// every 15 seconds to perf.txt, turns the prettiest things down a notch if the phone can't keep
-    /// up, and remembers what was going on if the phone closed the game. Tap the clock three times
+    /// every 15 seconds to perf.txt, with what held up every long frame, turns the prettiest things down
+    /// a notch if the phone can't keep up (and back up once it can), and remembers what was going on if the phone closed the game. Tap the clock three times
     /// to see the numbers live.
     public class PerfLog : MonoBehaviour
     {
@@ -15,6 +15,10 @@ namespace PocketPet
         public float Fps { get; private set; } = 60;
         /// 0 is everything on; 1 and 2 are lighter.
         public int Tier { get; private set; }
+        /// A phone with 6 GB of memory or less (an iPhone 12 Pro, say): it starts at look 1 and stays there or
+        /// below. That only softens shadows and edges a little; what you can see stays the same as on any phone.
+        public static readonly bool OlderPhone = Application.platform == RuntimePlatform.IPhonePlayer && SystemInfo.systemMemorySize < 6500;
+        static int Best => OlderPhone ? 1 : 0;
         /// Where the player is, for the log.
         public Func<string> Where;
         /// Filled in at launch if last time ended with the phone closing the game.
@@ -29,12 +33,34 @@ namespace PocketPet
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern long PocketPetMemoryUsed();
         [DllImport("__Internal")] static extern long PocketPetMemoryLeft();
+        [DllImport("__Internal")] static extern int PocketPetHeat();
+        [DllImport("__Internal")] static extern long PocketPetMemoryGraphics();
+        [DllImport("__Internal")] static extern int PocketPetBuildNumber();
 #else
-        static long PocketPetMemoryUsed() => UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+        static long PocketPetMemoryGraphics() => 0;
+        static int PocketPetBuildNumber() => 0;
+        static int PocketPetHeat() => 0;
+        /// Everything the game holds, graphics included, the way the phone counts it (on Linux the graphics are
+        /// drawn by the processor, so they're in here too).
+        static long PocketPetMemoryUsed()
+        {
+            try { foreach (var line in File.ReadLines("/proc/self/status")) if (line.StartsWith("RssAnon:")) return long.Parse(line.Substring(8).Replace("kB", "").Trim()) * 1024; }
+            catch (Exception) { }
+            return UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+        }
         static long PocketPetMemoryLeft() => 0;
 #endif
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;
+        /// Where it goes: what the engine set aside and really uses, the scripts, and the graphics.
+        public static string Split()
+        {
+            long MB(long b) => b / 1048576;
+            return $"engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, graphics {MB(PocketPetMemoryGraphics())} MB";
+        }
+        /// 0 cool, 1 warm, 2 hot (the phone slows itself down), 3 critical.
+        public static int Heat => PocketPetHeat();
+        static readonly string[] HeatWords = { "cool", "warm", "hot", "critical" };
         public static float LeftGb => PocketPetMemoryLeft() / 1073741824f;
 
         public static PerfLog Build(Transform parent)
@@ -42,13 +68,14 @@ namespace PocketPet
             var go = new GameObject("Perf log");
             go.transform.SetParent(parent, false);
             I = go.AddComponent<PerfLog>();
+            I.Tier = Best;
             I.file = Path.Combine(Application.persistentDataPath, "perf.txt");
             I.alive = Path.Combine(Application.persistentDataPath, "perf-alive.txt");
             try
             {
                 if (File.Exists(I.alive)) { I.LastCrash = File.ReadAllText(I.alive); File.Delete(I.alive); }
                 if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) File.Delete(I.file);
-                I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB");
+                I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB");
             }
             catch (Exception) { }
             Application.lowMemory += I.Low;
@@ -63,7 +90,7 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left, look {Tier}, {(Where != null ? Where() : "")}";
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
 
         void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
 
@@ -73,22 +100,67 @@ namespace PocketPet
             since += dt;
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
+            Held(dt);
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
-            if ((clock += dt) < 15) return;
+            if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             Write(Line());
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
             worst = 0;
         }
 
-        /// Ten slow seconds in a row drop the look one notch for the rest of the session.
+        // ---------- What held up a frame ----------
+
+        static string part = "", longestPart = "";
+        static long partFrom, longest;
+        static readonly System.Text.StringBuilder built = new System.Text.StringBuilder();
+        int collections = -1; float nextHeld;
+
+        /// Which part of the game runs from here on. Costs next to nothing, so every tick calls it.
+        public static void At(string name)
+        {
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (now - partFrom > longest) { longest = now - partFrom; longestPart = part; }
+            part = name; partFrom = now;
+        }
+
+        /// Something big was just built or taken down: worth naming if this frame turns out long.
+        public static void Did(string what) { if (built.Length < 160) built.Append(built.Length > 0 ? ", " : "").Append(what); }
+
+        /// A frame over a tenth of a second: writes down the likely cause.
+        void Held(float dt)
+        {
+            At("");
+            int gc = GC.CollectionCount(0);
+            if (dt > 0.1f && since > 8 && Time.unscaledTime > nextHeld)
+            {
+                nextHeld = Time.unscaledTime + 2;
+                double ms = longest * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                Write($"{DateTime.Now:HH:mm:ss} HELD {dt * 1000:0} ms, most of it in {(longestPart == "" ? "drawing or loading" : longestPart)} ({ms:0} ms)"
+                    + (built.Length > 0 ? ", just did: " + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
+            }
+            collections = gc; built.Clear(); longest = 0; longestPart = "";
+        }
+
+        float good, patience = 60, turnedUp = -1000;
+
+        /// Ten slow seconds in a row drop the look one notch. A good minute brings it back; if that
+        /// turns out too much for the phone, it waits twice as long before trying again.
         void Judge()
         {
             slow = Fps < 46 ? slow + 1 : Mathf.Max(0, slow - 2);
-            if (slow < 10 || Tier >= 2) return;
-            slow = 0;
-            Tier++;
-            Write("too slow, look turned down to " + Tier);
+            good = Fps > 56 && Heat < 2 ? good + 1 : 0;
+            if (slow >= 10 && Tier < 2)
+            {
+                if (Time.unscaledTime - turnedUp < 90) patience = Mathf.Min(patience * 2, 960);
+                slow = 0; good = 0; Tier++;
+                Write("too slow, look turned down to " + Tier);
+            }
+            else if (good >= patience && Tier > Best)
+            {
+                good = 0; Tier--; turnedUp = Time.unscaledTime;
+                Write("running well, look back up to " + Tier);
+            }
         }
 
         /// Leaving the game the normal way isn't a crash.
@@ -101,7 +173,7 @@ namespace PocketPet
             if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(18, Screen.height / 34), normal = { textColor = Color.white } };
             var r = new Rect(Screen.width * 0.36f, 12, Screen.width * 0.3f, Screen.height * 0.12f);
             GUI.Box(r, GUIContent.none);
-            GUI.Label(new Rect(r.x + 14, r.y + 6, r.width - 20, r.height), $"{Fps:0} fps   {UsedGb:0.0} GB   {LeftGb:0.0} left   look {Tier}", style);
+            GUI.Label(new Rect(r.x + 14, r.y + 6, r.width - 20, r.height), $"{Fps:0} fps   {UsedGb:0.0} GB   {LeftGb:0.0} left   {HeatWords[Mathf.Clamp(Heat, 0, 3)]}   look {Tier}", style);
         }
     }
 }

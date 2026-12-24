@@ -44,7 +44,7 @@ namespace PocketPet
             foreach (var dz in new[] { -3.4f, 3.4f }) { var p = c + V(hx + 1.5f, 0, dz); k.Cyl(stone, p, 0.5f, 0.6f, 12, true, 0.5f, 0.6f); k.Dome(Shapes.Mat(Shapes.Hex("#4F7F45"), 0.1f), p + V(0, 0.6f, 0), 0.6f, 0.8f, 10, 4); Solids.Add(new Rect(p.x - 0.5f, p.z - 0.5f, 1, 1)); }
             foreach (var dz in new[] { -5.2f, 5.2f }) { var p = c + V(hx + 1.6f, 0, dz); k.Cyl(green, p, 0.07f, 3, 8); k.Dome(Shapes.Mat(Shapes.Hex("#F6F1E4"), 0.4f), p + V(0, 3, 0), 0.24f, 0.4f, 10, 5); lit.Dome(warm, p + V(0, 2.98f, 0), 0.27f, 0.45f, 10, 5); }
             for (int i = 0; i < 4; i++) { var p = c + V(-1.6f + i * 0.9f, 0, -hz - 1.1f); foreach (var dz in new[] { -0.35f, 0.35f }) k.Tube(Steel, p + V(0, 0, dz), p + V(0, 0.8f, dz), 0.03f, 6, false); k.Tube(Steel, p + V(0, 0.8f, -0.35f), p + V(0, 0.8f, 0.35f), 0.03f, 6, false); }
-            k.Build(root, "Downtown Station");
+            k.Build(root, "Downtown Station", true, true);
             foreach (var r in lit.Build(root, "Station lights", false).GetComponentsInChildren<Renderer>()) { r.enabled = false; LampGlows.Add(r); }
             Solids.Add(Rect.MinMaxRect(c.x - hx - 0.2f, c.z - hz - 0.2f, c.x + hx + 0.2f, c.z + hz + 0.2f)); Roofs.Add((Rect.MinMaxRect(c.x - hx, c.z - hz, c.x + hx, c.z + hz), 5.5f)); Map.Add((Rect.MinMaxRect(c.x - hx, c.z - hz, c.x + hx, c.z + hz), Shapes.Hex("#7A3E9D"), 3)); Pins.Add((new Vector2(c.x, c.z), Shapes.Hex("#7A3E9D"), "Downtown Station"));
         }

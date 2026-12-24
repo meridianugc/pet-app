@@ -1,0 +1,44 @@
+1301-villa-in: 1 fps, 0.88 GB
+1302-villa-out: 2 fps, 0.88 GB
+1303-villa: 2 fps, 0.88 GB
+1304-villa: 1 fps, 0.88 GB
+1305-villa: 1 fps, 0.88 GB
+1306-villa: 1 fps, 0.88 GB
+   villa: 354 renderers, 319k triangles
+1309-cottage-in: 2 fps, 0.88 GB
+1310-cottage-out: 2 fps, 0.88 GB
+1311-cottage: 3 fps, 0.88 GB
+1312-cottage: 4 fps, 0.88 GB
+1313-cottage: 3 fps, 0.88 GB
+1314-cottage: 3 fps, 0.88 GB
+   cottage: 393 renderers, 438k triangles
+1317-bowl-in: 3 fps, 0.88 GB
+1318-bowl-out: 3 fps, 0.88 GB
+1319-bowl: 3 fps, 0.88 GB
+1320-bowl: 3 fps, 0.88 GB
+   bowl: 717 renderers, 412k triangles
+1323-club-in: 2 fps, 0.89 GB
+1324-club-out: 3 fps, 0.89 GB
+   club: 332 renderers, 207k triangles
+1327-lounge-in: 3 fps, 0.89 GB
+1328-lounge-out: 1 fps, 0.89 GB
+   lounge: 254 renderers, 264k triangles
+1331-vault-in: 3 fps, 0.89 GB
+1332-vault-out: 3 fps, 0.89 GB
+   vault: 231 renderers, 93k triangles
+1335-hideout-in: 4 fps, 0.89 GB
+1336-hideout-out: 4 fps, 0.89 GB
+1337-hideout: 3 fps, 0.89 GB
+1338-hideout: 4 fps, 0.89 GB
+1339-hideout: 3 fps, 0.89 GB
+   hideout: 387 renderers, 132k triangles
+1342-camp-in: 3 fps, 0.89 GB
+1343-camp-out: 2 fps, 0.89 GB
+1344-camp: 1 fps, 0.89 GB
+1345-camp: 3 fps, 0.89 GB
+1346-camp: 2 fps, 0.89 GB
+1347-camp: 3 fps, 0.89 GB
+   camp: 728 renderers, 412k triangles
+1350-villa-night-in: 1 fps, 0.89 GB
+1351-villa-night-out: 1 fps, 0.89 GB
+   villa-night: 354 renderers, 319k triangles

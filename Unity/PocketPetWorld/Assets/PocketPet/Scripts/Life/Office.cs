@@ -17,6 +17,9 @@ namespace PocketPet
         public Vector3 Center => O + new Vector3(12, 0, 7.6f);
         public Rect Bounds => new Rect(O.x + 2, O.z + 1, W - 4, D - 3);
         public Material Windows { get; private set; }
+        public RoomSkin Skin { get; private set; }
+        public Rect Inside => new Rect(O.x, O.z, W, D);
+        public static Office Main { get; private set; }
         Transform root;
 
         public static Office Build(Transform parent)
@@ -28,6 +31,7 @@ namespace PocketPet
             o.Grid = new HouseGrid((int)O.x, (int)O.z, (int)W, (int)D);
             for (int x = 0; x < W; x++) for (int z = 0; z < D; z++) o.Grid.SetFloor(new Vector2Int((int)O.x + x, (int)O.z + z), true);
             o.Lay();
+            Main = o;
             return o;
         }
 
@@ -36,8 +40,14 @@ namespace PocketPet
 
         GameObject Put(string[] names, Vector3 local, float facing, Vector3 size, bool block = true)
         {
-            var go = Catalog.Spawn(root, names, O + local, facing + 180, size, true, names[0]);
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            GameObject go = null;
+            foreach (var n in names)
+                if (Town.Fit.Knows(n)) { go = Town.Fit.Make(root, n, O + local, facing + 180, size, Mathf.RoundToInt(local.x * 3 + local.z * 7)); break; }
+            if (go == null)
+            {
+                go = Catalog.Spawn(root, names, O + local, facing + 180, size, true, names[0]);
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
             if (block) Block(local, facing, size);
             return go;
         }
@@ -76,41 +86,33 @@ namespace PocketPet
 
         void Lay()
         {
-            var wall = Look.Paint("#EDEAE4");
-            var trim = Shapes.Mat(Shapes.Hex("#2E3340"), 0.5f);
-            // Slab, floors and the cut-away walls.
-            Shapes.Box(root, P(W / 2, -0.26f, D / 2), V(W + 1.2f, 0.5f, D + 1.2f), Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.3f), "Slab");
-            Look.Ground(root, new Rect(O.x, O.z, W, D), 0.0f, Look.Carpet("#5D6B83"), "Carpet");
+            var look = new Town.RoomLook
+            {
+                Floor = "carpet", FloorHex = "#5D6B83", Wall = "plaster", WallHex = "#E9E7E1", Back = "boards", BackHex = "#A9825A", Dado = null, Trim = "#F0F1F0", Frame = "#23272C",
+                Ceil = "grid", CeilHex = "#F3F4F2", H = 3.3f, Lamp = "panel", Glow = "#F6FAFF", Light = "#F5F3EC",
+                Decor = new Town.Decor { Wood = "#B68B5E", Front = "#3C4650", Accent = "#3FA8A0", Top = "#EDECE8", Seat = "#3E4A5C", Leg = "#2A2D31", Fill = 1 },
+            };
+            Town.Fit.Look = look.Decor;
+            Windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
+            // Big windows over Downtown, along the back and the front and in the corner office.
+            var gaps = new List<Town.Gap> { new Town.Gap { Side = 2, At = 6.0f, W = 0.92f, Y1 = 2.1f } };
+            void Window(int side, float w, params float[] at) { foreach (var a in at) gaps.Add(new Town.Gap { Side = side, At = a, W = w, Y0 = 0.95f, Y1 = 2.75f, Window = true }); }
+            Window(0, 2.5f, 8.4f, 11.5f, 14.6f, 19.2f); Window(1, 2.5f, 5.5f, 9.0f, 12.5f, 20.5f); Window(3, 2.5f, 12.4f);
+            Skin = Town.Fit.Room(root, O, W, D, look, gaps, Windows, 11);
             Look.Ground(root, new Rect(O.x, O.z, 9, 4), 0.005f, Look.Tile("#ECE7DE", "#CFC8BC", 0.5f), "Lobby tile");
             Look.Ground(root, new Rect(O.x, O.z + 12, 7, 4), 0.005f, Look.Wood("#B98A5E", 1), "Break floor");
             Look.Ground(root, new Rect(O.x + 17, O.z + 9, 7, 7), 0.005f, Look.Wood("#8C6646", 1), "Corner office floor");
-            Shapes.Box(root, P(-0.1f, 1.6f, D / 2), V(0.2f, 3.2f, D + 0.2f), wall, "Left wall");
-            Shapes.Box(root, P(W + 0.1f, 1.6f, D / 2), V(0.2f, 3.2f, D + 0.2f), wall, "Right wall");
-            Shapes.Box(root, P(W / 2, 0.12f, -0.08f), V(W + 0.4f, 0.24f, 0.16f), trim, "Front sill");
-            // Back wall with a long window band over Downtown.
-            Shapes.Box(root, P(W / 2, 0.45f, D + 0.1f), V(W + 0.4f, 0.9f, 0.2f), wall, "Back wall low");
-            Shapes.Box(root, P(W / 2, 3.0f, D + 0.1f), V(W + 0.4f, 0.4f, 0.2f), wall, "Back wall top");
-            Windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
-            Shapes.Box(root, P(W / 2, 1.85f, D + 0.14f), V(W, 1.9f, 0.06f), Windows, "Windows");
-            for (float x = 0; x <= W + 0.01f; x += 3) Shapes.Box(root, P(x, 1.85f, D + 0.06f), V(0.12f, 1.9f, 0.1f), trim, "Mullion");
-            Shapes.Box(root, P(W / 2, 0.92f, D + 0.02f), V(W, 0.06f, 0.18f), trim, "Window sill");
-            // City silhouettes beyond the glass are suggested by the bright sky; a logo on the wall.
-            Town.Sign(P(4.5f, 2.55f, D - 0.02f), 180, "Brightside Co.", "#1B2133", 3.8f, 0.6f, root);
-            foreach (var (x, c) in new[] { (15.5f, "#F2C14E"), (12.6f, "#3FA8A0") })
-                Shapes.RoundedBox(root, P(x, 1.7f, D - 0.05f), V(1.0f, 0.7f, 0.05f), Shapes.Mat(Shapes.Hex(c), 0.3f), "Art", false, 0.03f);
+            Town.Sign(P(4.6f, 2.55f, D - 0.04f), 180, "Brightside Co.", "#1B2133", 3.4f, 0.6f, root);
+            Town.Fit.Hang(Skin, 0, "#23272C", (4.0f, 1.65f, 0.6f, 0.76f, 1), (5.0f, 1.65f, 0.6f, 0.76f, 5));
+            Town.Fit.Hang(Skin, 1, "#23272C", (2.2f, 1.75f, 1.3f, 0.8f, 1), (15.6f, 1.7f, 0.8f, 1.0f, 2));
+            Town.Fit.Hang(Skin, 2, "#23272C", (4.3f, 1.7f, 0.9f, 0.65f, 3), (9.4f, 1.75f, 0.8f, 0.6f, 0), (10.6f, 1.75f, 0.8f, 0.6f, 4));
+            Town.Fit.Hang(Skin, 3, "#23272C", (10.0f, 1.7f, 0.62f, 0.8f, 0), (14.8f, 1.7f, 0.62f, 0.8f, 3));
 
             Lobby();
             Desks();
             CornerOffice();
             MeetingRoom();
             BreakArea();
-            foreach (var p in new[] { V(6, 3.1f, 6), V(13, 3.1f, 10.5f), V(20.5f, 3.1f, 4), V(20.5f, 3.1f, 12.5f), V(3, 3.1f, 13) })
-            {
-                var l = new GameObject("Office light").AddComponent<Light>();
-                l.transform.SetParent(root, false);
-                l.transform.position = O + p;
-                l.type = LightType.Point; l.range = 11; l.intensity = 0.9f; l.color = Shapes.Hex("#FFF1DC"); l.shadows = LightShadows.None;
-            }
         }
 
         void Lobby()
@@ -118,17 +120,16 @@ namespace PocketPet
             // Elevator on the left wall: the way out.
             var lift = new GameObject("Elevator");
             lift.transform.SetParent(root, false);
-            lift.transform.position = P(0.05f, 0, 2.2f);
-            var steel = Shapes.Mat(Shapes.Hex("#B9C0CC"), 0.85f);
-            Shapes.Box(lift.transform, V(0, 1.15f, -0.42f), V(0.08f, 2.3f, 0.8f), steel, "Door");
-            Shapes.Box(lift.transform, V(0, 1.15f, 0.42f), V(0.08f, 2.3f, 0.8f), steel, "Door");
-            Shapes.Box(lift.transform, V(0.02f, 2.45f, 0), V(0.1f, 0.2f, 1.9f), Shapes.Mat(Shapes.Hex("#2E3340"), 0.5f), "Frame");
-            Shapes.Box(lift.transform, V(0.08f, 1.2f, 1.1f), V(0.05f, 0.25f, 0.12f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Button");
+            lift.transform.position = P(0, 0, 2.2f);
+            Town.Fit.Make(lift.transform, "liftDoors", Vector3.zero, 270, V(1.7f, 2.25f, 0.1f));
             MakeThing(lift, "elevator", "Elevator", P(1.1f, 0, 2.2f), 270);
             // Reception desk with Jo behind it.
             Put(new[] { "kitchenBar", "desk" }, V(5.5f, 0, 2.2f), 180, V(2.6f, 1.05f, 0.7f));
             Put(new[] { "pottedPlant", "plantSmall1" }, V(8.4f, 0, 0.6f), 0, V(0.6f, 1.2f, 0.6f));
             Put(new[] { "loungeDesignSofa", "loungeSofa" }, V(2.2f, 0, 0.55f), 0, V(2.2f, 0.8f, 0.9f));
+            Put(new[] { "computerScreen" }, V(5.0f, 1.05f, 2.3f), 0, V(0.5f, 0.4f, 0.18f), false);
+            Put(new[] { "tableCoffee" }, V(2.2f, 0, 1.65f), 0, V(0.9f, 0.4f, 0.45f), false);
+            Town.Fit.Rug(root, P(2.2f, 0.012f, 1.2f), 3.0f, 2.0f, "#2F5E62", true);
             Person("jo", "Suit_Female", 2, 3, 3, 1, P(5.5f, 0, 2.9f), 180, false);
         }
 
@@ -149,7 +150,9 @@ namespace PocketPet
             {
                 var desk = Put(new[] { "desk", "table" }, V(x, 0, z), 0, V(1.7f, 0.78f, 0.85f));
                 Put(new[] { "computerScreen" }, V(x - 0.15f, 0.78f, z - 0.12f), 0, V(0.6f, 0.45f, 0.2f), false);
-                Put(new[] { "computerKeyboard" }, V(x - 0.15f, 0.78f, z + 0.2f), 0, V(0.45f, 0.05f, 0.15f), false);
+                if ((int)(x + z) % 3 != 0) Put(new[] { "computerScreen" }, V(x - 0.72f, 0.78f, z - 0.02f), 18, V(0.5f, 0.42f, 0.2f), false);
+                Put(new[] { "mug" }, V(x + 0.3f, 0.78f, z + 0.2f), x * 40, V(0.09f, 0.1f, 0.09f), false);
+                Put(new[] { "trashcan" }, V(x - 1.05f, 0, z + 0.2f), 0, V(0.26f, 0.32f, 0.26f), false);
                 Put(new[] { "chairDesk", "chair" }, V(x, 0, z + 0.85f), 180, V(0.6f, 1.0f, 0.6f), false);
                 if (who == "") { Put(new[] { "plantSmall2", "plantSmall1" }, V(x + 0.55f, 0.78f, z), 0, V(0.3f, 0.4f, 0.3f), false); continue; }
                 Put(new[] { who == "you" ? "lampSquareTable" : "plantSmall3", "plantSmall1" }, V(x + 0.6f, 0.78f, z - 0.15f), 0, V(0.3f, 0.45f, 0.3f), false);
@@ -172,14 +175,9 @@ namespace PocketPet
 
         void CornerOffice()
         {
-            // Low glass walls so you can see in from above.
-            var glass = Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f);
-            var frame = Shapes.Mat(Shapes.Hex("#2E3340"), 0.5f);
-            Shapes.Box(root, P(17, 0.6f, 9.6f), V(0.06f, 1.2f, 1.2f), glass, "Glass");
-            Shapes.Box(root, P(17, 0.6f, 14.0f), V(0.06f, 1.2f, 4.0f), glass, "Glass");
-            Shapes.Box(root, P(20.5f, 0.6f, 9.0f), V(7.0f, 1.2f, 0.06f), glass, "Glass");
-            Shapes.Box(root, P(17, 1.22f, 12.5f), V(0.1f, 0.05f, 7f), frame, "Frame");
-            Shapes.Box(root, P(20.5f, 1.22f, 9.0f), V(7.0f, 0.05f, 0.1f), frame, "Frame");
+            Glass(V(17, 1.3f, 9.5f), V(0.05f, 2.6f, 1.0f));
+            Glass(V(17, 1.3f, 14.0f), V(0.05f, 2.6f, 4.0f));
+            Glass(V(20.5f, 1.3f, 9.0f), V(7.0f, 2.6f, 0.05f));
             for (int z = 9; z < 16; z++) if (z != 10 && z != 11) Grid.SetWall(new Vector2Int((int)O.x + 16, z), new Vector2Int((int)O.x + 17, z), true);
             for (int x = 17; x < 24; x++) Grid.SetWall(new Vector2Int((int)O.x + x, 8), new Vector2Int((int)O.x + x, 9), true);
             Put(new[] { "desk", "table" }, V(20.5f, 0, 12.6f), 0, V(2.0f, 0.8f, 0.95f));
@@ -188,17 +186,18 @@ namespace PocketPet
             Put(new[] { "bookcaseClosedWide", "bookcaseOpen" }, V(22.4f, 0, 15.55f), 180, V(2.2f, 2.0f, 0.5f));
             Put(new[] { "pottedPlant" }, V(23.4f, 0, 9.6f), 0, V(0.7f, 1.4f, 0.7f));
             Put(new[] { "rugRectangle", "rugRounded" }, V(20.5f, 0.01f, 11.4f), 0, V(3.0f, 0.02f, 2.0f), false);
+            Put(new[] { "filing" }, V(18.0f, 0, 15.65f), 180, V(0.5f, 1.05f, 0.55f));
+            Put(new[] { "lampRoundTable" }, V(21.25f, 0.8f, 12.45f), 0, V(0.3f, 0.5f, 0.3f), false);
             var a = Person("morgan", "Suit_Male", 2, 0, 1, 1, P(20.5f, 0, 13.42f), 180, true);
             Boss = MakeThing(a.gameObject, "morgan", "Morgan Hale", P(20.5f, 0, 11.3f), 0);
-            Town.Sign(P(17.0f, 1.55f, 11.0f), 270, "Morgan Hale", "#1B2133", 1.4f, 0.28f, root);
+            Town.Sign(P(16.95f, 1.75f, 12.9f), 270, "Morgan Hale", "#1B2133", 1.4f, 0.28f, root);
         }
 
         void MeetingRoom()
         {
-            var glass = Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f);
-            Shapes.Box(root, P(17, 0.6f, 2.0f), V(0.06f, 1.2f, 4.0f), glass, "Glass");
-            Shapes.Box(root, P(17, 0.6f, 7.0f), V(0.06f, 1.2f, 1.0f), glass, "Glass");
-            Shapes.Box(root, P(20.5f, 0.6f, 7.5f), V(7.0f, 1.2f, 0.06f), glass, "Glass");
+            Glass(V(17, 1.3f, 2.0f), V(0.05f, 2.6f, 4.0f));
+            Glass(V(17, 1.3f, 6.75f), V(0.05f, 2.6f, 1.5f));
+            Glass(V(20.5f, 1.3f, 7.5f), V(7.0f, 2.6f, 0.05f));
             for (int z = 0; z < 8; z++) if (z != 4 && z != 5) Grid.SetWall(new Vector2Int((int)O.x + 16, z), new Vector2Int((int)O.x + 17, z), true);
             for (int x = 17; x < 24; x++) Grid.SetWall(new Vector2Int((int)O.x + x, 7), new Vector2Int((int)O.x + x, 8), true);
             var table = Put(new[] { "tableGlass", "table" }, V(20.5f, 0, 3.8f), 0, V(3.2f, 0.75f, 1.4f));
@@ -207,7 +206,11 @@ namespace PocketPet
                 Put(new[] { "chairModernCushion", "chair" }, V(x, 0, 2.75f), 0, V(0.55f, 0.95f, 0.55f), false);
                 Put(new[] { "chairModernCushion", "chair" }, V(x, 0, 4.85f), 180, V(0.55f, 0.95f, 0.55f), false);
             }
-            Put(new[] { "televisionModern" }, V(23.85f, 0.9f, 3.8f), 270, V(0.2f, 1.0f, 1.8f), false);
+            Put(new[] { "televisionModern" }, V(23.94f, 1.0f, 3.8f), 270, V(1.9f, 1.08f, 0.1f), false);
+            Put(new[] { "whiteboard" }, V(20.5f, 1.0f, 7.44f), 180, V(2.4f, 1.2f, 0.05f), false);
+            Put(new[] { "pottedPlant" }, V(23.4f, 0, 0.6f), 0, V(0.6f, 1.4f, 0.6f));
+            Put(new[] { "laptop" }, V(21.4f, 0.75f, 3.45f), 180, V(0.36f, 0.24f, 0.26f), false);
+            Town.Fit.Rug(root, P(20.5f, 0.012f, 3.8f), 5.0f, 3.8f, "#33475C", true);
             Meeting = MakeThing(table, "meeting", "Meeting room", P(19.6f, 0, 1.9f), 0);
             Meeting.Seat = P(19.6f, 0, 2.8f); Meeting.SeatYaw = 0; Meeting.SeatHeight = 0.45f;
             var client = Person("client", "OldClassy_Female", 1, 5, 10, 6, P(20.5f, 0, 4.82f), 180, true);
@@ -222,6 +225,9 @@ namespace PocketPet
             Coffee = MakeThing(machine, "coffee", "Coffee machine", P(0.8f, 0, 14.4f), 0);
             var fridge = Put(new[] { "kitchenFridgeSmall", "kitchenFridge" }, V(2.8f, 0, 15.45f), 180, V(0.8f, 1.1f, 0.75f));
             Snacks = MakeThing(fridge, "snacks", "Snack fridge", P(2.8f, 0, 14.4f), 0);
+            Put(new[] { "kitchenMicrowave" }, V(1.7f, 0.9f, 15.6f), 180, V(0.48f, 0.28f, 0.36f), false);
+            for (int i = 0; i < 3; i++) Put(new[] { "mug" }, V(1.12f + i * 0.13f, 0.9f, 15.35f), i * 70, V(0.09f, 0.1f, 0.09f), false);
+            Put(new[] { "waterCooler" }, V(3.6f, 0, 15.65f), 180, V(0.34f, 1.25f, 0.34f));
             var sofa = Put(new[] { "loungeSofa", "loungeDesignSofa" }, V(0.6f, 0, 10.0f), 90, V(2.2f, 0.85f, 0.95f));
             Sofa = MakeThing(sofa, "sofa", "Break sofa", P(1.6f, 0, 10.0f), 270);
             Sofa.Seat = P(0.75f, 0, 10.0f); Sofa.SeatYaw = 90; Sofa.SeatHeight = 0.45f;
@@ -231,20 +237,18 @@ namespace PocketPet
             var printer = new GameObject("Printer");
             printer.transform.SetParent(root, false);
             printer.transform.position = P(9.5f, 0, 15.3f);
-            Shapes.RoundedBox(printer.transform, V(0, 0.5f, 0), V(1.0f, 1.0f, 0.7f), Shapes.Mat(Shapes.Hex("#E4E6EA"), 0.5f), "Body", false, 0.06f);
-            Shapes.RoundedBox(printer.transform, V(0, 1.03f, 0.05f), V(0.85f, 0.08f, 0.5f), Shapes.Mat(Shapes.Hex("#3A3F4C"), 0.4f), "Lid", false, 0.03f);
-            Shapes.Box(printer.transform, V(0.3f, 0.85f, -0.36f), V(0.2f, 0.08f, 0.02f), Shapes.Glow(Shapes.Hex("#3DDC97")), "Light");
-            Shapes.Box(printer.transform, V(0, 0.62f, -0.38f), V(0.6f, 0.03f, 0.2f), Shapes.Mat(Color.white, 0.2f), "Paper");
+            Town.Fit.Make(printer.transform, "copier", Vector3.zero, 0, V(1.0f, 1.1f, 0.7f));
             Block(V(9.5f, 0, 15.3f), 0, V(1.0f, 1, 0.7f));
             Printer = MakeThing(printer, "printer", "Printer", P(9.5f, 0, 14.3f), 0);
             // Restroom door on the left wall.
             var door = new GameObject("Restroom");
             door.transform.SetParent(root, false);
-            door.transform.position = P(0.06f, 0, 6.0f);
-            Shapes.Box(door.transform, V(0, 1.05f, 0), V(0.08f, 2.1f, 0.95f), Look.Wood("#B98A5E", 1), "Door");
-            Shapes.Box(door.transform, V(0.06f, 1.7f, 0), V(0.03f, 0.22f, 0.22f), Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.4f), "Sign");
+            door.transform.position = P(0, 0, 6.0f);
+            Town.Fit.Door(door.transform, Vector3.zero, 270, "#8A6442", false, "RESTROOM", "#2D5BA8", 0.92f, 2.1f);
             Restroom = MakeThing(door, "restroom", "Restroom", P(1.0f, 0, 6.0f), 270);
         }
+
+        void Glass(Vector3 local, Vector3 size) => Town.Fit.Glazing(root, O + local, size);
 
         public static string Name(string id) => id switch { "priya" => "Priya", "leo" => "Leo", "sam" => "Sam", "ava" => "Ava", "morgan" => "Morgan", "jo" => "Jo", _ => id };
 

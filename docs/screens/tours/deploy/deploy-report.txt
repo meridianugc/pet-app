@@ -1,0 +1,9 @@
+map at (4400.00, 0.00, 1600.00), squad 4, grid walkable at spawn True
+patrol stage 2, civilians 10, hold fire True
+after ambush: stage 3, Red Talon 5
+cleared: stage 4
+compound stage 2, Red Talon 7
+compound after blast: stage 5
+rescue stage 4, hostage True
+hold stage 2, wave 1, Red Talon 5
+home: deployed False, issued gun back True, missions 1, medals Combat Infantry Badge

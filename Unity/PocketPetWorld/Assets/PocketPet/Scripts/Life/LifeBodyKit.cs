@@ -137,6 +137,8 @@ namespace PocketPet
                     if (float.IsNaN(o.Z[i]) || (o.Z[i] - last) * o.Dir > 0) o.Z[i] = last;
                     last = o.Z[i];
                 }
+                // Chrome bumpers and open noses leave the middle standing far out: don't let the parts dive in behind it.
+                for (int i = 0; i <= M * 0.72f; i++) if ((o.Z[0] - o.Z[i]) * o.Dir > 0.25f) o.Z[i] = o.Z[0] - 0.25f * o.Dir;
                 var soft = new float[M + 1];
                 for (int i = 0; i <= M; i++) soft[i] = (o.Z[Mathf.Max(0, i - 1)] + 2 * o.Z[i] + o.Z[Mathf.Min(M, i + 1)]) / 4;
                 o.Z = soft;
@@ -229,8 +231,8 @@ namespace PocketPet
                     sh.wheels.Add(wb.center); sh.wheelR = Mathf.Max(0.2f, wb.extents.y); sh.wheelHalf = Mathf.Max(sh.wheelHalf, Mathf.Min(0.2f, wb.extents.x));
                     continue;
                 }
-                if (!m.isReadable) continue;
-                m.GetVertices(verts);
+                if (m.isReadable) m.GetVertices(verts);
+                else { verts.Clear(); var b = m.bounds; for (int i = 0; i < 8; i++) verts.Add(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))); }   // boxes added on
                 foreach (var v in verts) pts.Add(c.transform.InverseTransformPoint(mf.transform.TransformPoint(v)));
             }
             if (pts.Count < 20) return sh;

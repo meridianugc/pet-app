@@ -175,6 +175,30 @@ namespace PocketPet
         public int villa;
         public bool voiceOff;                     // you switched co-op voice chat off
         public int bowlBest;                      // best bowling score
+        // Co-op part 2: quick cash and pranks.
+        public bool dashOn, petOn, nailsOn;
+        public int dashRuns, dashTips, petGrooms, petSits, petGroomAsk = -1, petSitAsk = -1, nailKit, nailClients, nailStarSum;
+        public List<int> thriftKind = new List<int>(), thriftPaid = new List<int>(), thriftWorth = new List<int>(), thriftListed = new List<int>();
+        public List<string> thriftGone = new List<string>();
+        public int thriftFlips, thriftProfit, barShifts, barTips, barNight = -1, pranks;
+        public string tpAt = "", tpBy = "";
+        // Glimmer (creator life): followers, posts, gear from Spark Lab, brand deals, the feed (id|place|likes|filter|reel).
+        public bool glimOn;
+        public int glimFollowers, glimPosts, glimReels, glimStreams, glimBest, glimEarned, glimDeal = -1, glimDealDue, glimLastDay;
+        public List<int> glimGear = new List<int>(), glimDealsDone = new List<int>();
+        public List<string> glimFeed = new List<string>();
+        public string glimHandle = "", glimFit = "";
+        public bool designOn;
+        public int designJobs, designStarsX2, designEarned, designEvents, designEventEarned, designEvent = -1, designEventDay, designEventVenue, designEventTheme, designEventDecor, designEventFood, designEventMusic, designEventFee, designEventWish;
+        public List<string> designBook = new List<string>();
+        public List<int> yachtsOwned = new List<int>();
+        public int yachtSlip = -1, yachtParties, yachtNights, yachtRentEarned, charterTrips, charterFish, charterEarned;
+        public bool yachtRentOut, sportOwned;
+        public int bowlUps, bowlUpEarned, cinemaFilm = -1, cinemaSince, cinemaWatched, truckEarned;
+        public List<string> trucks = new List<string>();
+        public int casinoWashDay = -1, casinoWashed, casinoWon, casinoLost, casinoHands, whaleDay = -1;
+        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1;
+        public int motelTier, motelNight = -1, repairJobs, repairEarned, chopCar = -1, chopPay, chopParts, boosts, chopEarned;   // "spot,menu,wrap" per food truck you own
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
@@ -202,6 +226,14 @@ namespace PocketPet
         public int army, armyDrill, armyPt, armyCourse, armyRange, armyBunk, armyBadge, armyOrders, armyReprimands, armyGradDay = -1;
         public bool armyHonor;
         public string armyRoute = "";
+        public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
+        public List<string> armyMedals = new List<string>();
+        // Veterans: the tier earned on discharge (0 none, 1 enlisted, 2 NCO, 3 officer, 4 Colonel, 5 General), the rank held, the day.
+        public int vetTier, vetRank = -1, vetDay = -1, generalOpDay = -1;
+        // Ironwood Security, the company a Colonel or General can found: guards on the payroll and the contracts running.
+        public bool ironwood;
+        public int ironwoodGuards, ironwoodEarned, ironwoodDay = -1, ironwoodRep;
+        public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
         public bool gunRoom;
         public int[] safeStock = new int[9];
@@ -272,6 +304,14 @@ namespace PocketPet
                         if (s.turf == null || s.turf.Length < 6) s.turf = new int[6];
                         if (s.wings == null || s.wings.Length < 4) s.wings = new[] { -1, -1, -1, -1 };
                         if (s.shopOrders == null) s.shopOrders = new List<string>();
+                        if (s.glimGear == null) s.glimGear = new List<int>();
+                        if (s.glimDealsDone == null) s.glimDealsDone = new List<int>();
+                        if (s.glimFeed == null) s.glimFeed = new List<string>();
+                        if (s.glimHandle == null) s.glimHandle = "";
+                        if (s.glimFit == null) s.glimFit = "";
+                        if (s.designBook == null) s.designBook = new List<string>();
+                        if (s.yachtsOwned == null) s.yachtsOwned = new List<int>();
+                        if (s.trucks == null) s.trucks = new List<string>();
                         if (s.bulk == null) s.bulk = new List<BulkOrder>();
                         if (s.mktEvents == null) s.mktEvents = new List<MktEvent>();
                         if (s.clients == null) s.clients = new List<Client>();

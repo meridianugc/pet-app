@@ -17,7 +17,7 @@ namespace PocketPet
         public readonly List<Renderer> ChainLights = new List<Renderer>();
         public static readonly Vector3 PineDock = new Vector3(-1360, 0, 104);
 
-        static readonly Material PineSnow = Surf.Get("snow", "#F3F6FA", 1, true);
+        static readonly Material PineSnow = Surf.Get("snow", "#D8DFE9", 1, true);
         static readonly Material PineStone = Surf.Get("ashlar", "#8A8580");
         static readonly Material PineConcrete = Surf.Get("concrete", "#B8B4AC");
         static readonly Material PineTrim = Surf.Get("timber", "#3A2A1E");
@@ -151,7 +151,7 @@ namespace PocketPet
             if (mb.V.Count == 0) return null;
             var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(mb.V); mesh.SetUVs(0, mb.U); mesh.SetNormals(mb.N); mesh.SetTriangles(mb.T, 0);
-            mesh.RecalculateBounds();
+            mesh.RecalculateBounds(); MeshPack.Early(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent != null ? parent : pineRoot, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -194,11 +194,13 @@ namespace PocketPet
 
         Material MountainMat()
         {
-            const int W = 1024, H = 768;
-            var tex = new Texture2D(W, H, TextureFormat.RGB24, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            const int W = 1536, H = 2228; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var px = new Color32[W * H];
             var f = Mtn.Field;
-            for (int j = 0; j < H; j++)
+            Mtn.Grid(0, 0);   // makes the height grid first; every row below only reads it
+            System.Threading.Tasks.Parallel.For(0, H, j =>
+            {
                 for (int i = 0; i < W; i++)
                 {
                     float x = f.xMin + (i + 0.5f) / W * f.width, z = f.yMin + (j + 0.5f) / H * f.height;
@@ -206,7 +208,11 @@ namespace PocketPet
                     float n = Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 0.05f + Mathf.PerlinNoise(x * 0.3f, z * 0.3f) * 0.03f;
                     var snow = new Color(0.90f + n, 0.92f + n, 0.955f + n * 0.5f);
                     var shade = new Color(0.80f + n, 0.84f + n, 0.88f + n);
-                    var rock = new Color(0.44f + n * 1.5f, 0.43f + n * 1.5f, 0.43f + n);
+                    // Rock lies in tilted beds: bands that follow the height, bent a little, with snow on the ledges.
+                    float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 2.3f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
+                    var rock = Color.Lerp(new Color(0.27f, 0.27f, 0.295f), new Color(0.55f, 0.525f, 0.49f), Mathf.Clamp01((band - 0.22f) * 1.9f)) * (0.84f + 0.32f * crack);
+                    float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 0.72f, Mathf.PerlinNoise(bed * 0.95f + 40, crack * 0.7f))) * Mathf.InverseLerp(2.4f, 1.1f, s);
+                    rock = Color.Lerp(rock, snow, ledge * 0.72f);
                     var c = Woods(x, z, h, s) && !Mtn.Valley.Contains(new Vector2(x, z)) ? shade : snow;
                     c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
                     // Wind-scoured rock bands up high.
@@ -217,10 +223,12 @@ namespace PocketPet
                     else if (Mtn.OnSled(x, z, 0.8f)) c = new Color(0.86f + n, 0.87f + n, 0.89f + n);
                     // Grass where the foothills run down to the coast.
                     c = Color.Lerp(c, new Color(0.43f + n, 0.6f + n, 0.36f), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-560, -640, z)));
-                    px[j * W + i] = c;
+                    var l = c.linear * SnowDay; px[j * W + i] = real ? new Color(l.r / (2 * SnowR), l.g / (2 * SnowG), l.b / (2 * SnowB)) : l;
                 }
+            });
             tex.SetPixels32(px);
-            tex.Apply(true);
+            tex.Apply(true, true);
+            if (real) { var ground = SnowGround(tex, f); if (ground != null) return ground; }
             var m = Shapes.Mat(Color.white, 0.12f);
             m.mainTexture = tex;
             if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
@@ -233,18 +241,18 @@ namespace PocketPet
             // A fine mesh inside the world, a coarse one for the backdrop peaks past its edge.
             Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, World.yMax), 5, 121, mat, true);
             Chunks(Rect.MinMaxRect(Mtn.Field.xMin, Mtn.Field.yMin, World.xMin + 5, Mtn.Field.yMax), 12, 180, mat, false);
-            Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
+            if (World.yMax < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
         }
 
         void Chunks(Rect area, float step, float size, Material mat, bool roads)
         {
-            var f = Mtn.Field;
+            var f = Mtn.Field; bool snowy = mat.name == "Mountain snow";
             for (float cx = area.xMin; cx < area.xMax - 0.1f; cx += size)
                 for (float cz = area.yMin; cz < area.yMax - 0.1f; cz += size)
                 {
                     float x1 = Mathf.Min(cx + size, area.xMax), z1 = Mathf.Min(cz + size, area.yMax);
                     int nx = Mathf.CeilToInt((x1 - cx) / step) + 1, nz = Mathf.CeilToInt((z1 - cz) / step) + 1;
-                    var v = new Vector3[nx * nz]; var uv = new Vector2[nx * nz]; var nr = new Vector3[nx * nz];
+                    var v = new Vector3[nx * nz]; var uv = new Vector2[nx * nz]; var nr = new Vector3[nx * nz]; var tan = new Vector4[nx * nz];
                     for (int i = 0; i < nx; i++)
                         for (int j = 0; j < nz; j++)
                         {
@@ -255,7 +263,7 @@ namespace PocketPet
                             // Flat ground sits a little under the town's streets and sidewalks.
                             y += Mathf.Abs(y) < 0.05f ? -0.03f : 0.006f;
                             v[i * nz + j] = new Vector3(x, y, z);
-                            uv[i * nz + j] = new Vector2((x - f.xMin) / f.width, (z - f.yMin) / f.height);
+                            uv[i * nz + j] = snowy ? new Vector2(x, z) / 2 : new Vector2((x - f.xMin) / f.width, (z - f.yMin) / f.height); tan[i * nz + j] = new Vector4(1, 0, 0, -1);
                             float dx = Mtn.Grid(x + 2, z) - Mtn.Grid(x - 2, z), dz = Mtn.Grid(x, z + 2) - Mtn.Grid(x, z - 2);
                             nr[i * nz + j] = new Vector3(-dx / 4, 1, -dz / 4).normalized;
                         }
@@ -267,8 +275,8 @@ namespace PocketPet
                             int a = i * nz + j, b = (i + 1) * nz + j, c = (i + 1) * nz + j + 1, d = i * nz + j + 1;
                             tris[t++] = a; tris[t++] = d; tris[t++] = c; tris[t++] = a; tris[t++] = c; tris[t++] = b;
                         }
-                    var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, triangles = tris };
-                    mesh.RecalculateBounds();
+                    var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris };
+                    mesh.RecalculateBounds(); MeshPack.Early(mesh);
                     var go = new GameObject("Mountains");
                     go.transform.SetParent(pineRoot, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -513,19 +521,8 @@ namespace PocketPet
                 Solids.Add(Rect.MinMaxRect(Mathf.Max(x, dx0), c.y - hz, Mathf.Min(x1, dx1), dockEnd - 0.3f));
             }
             // The dock out from the north shore.
-            var planks = Look.Wood("#8C6A48", 0.8f);
             float dz1 = c.y + rr.y + 4;
-            Shapes.Box(g, V(PineDock.x, 0.2f, (dockEnd + dz1) / 2), V(2.8f, 0.18f, dz1 - dockEnd), planks, "Dock");
-            for (float z = dockEnd + 1; z < dz1; z += 4)
-                foreach (int s in new[] { -1, 1 }) Shapes.Cylinder(g, V(PineDock.x + s * 1.3f, -0.3f, z), V(0.22f, 0.7f, 0.22f), PineTrim, "Dock post");
-            // Canoes pulled up on the shore, a boathouse and benches.
-            string[] canoe = { "#C0392B", "#2E86C1", "#27AE60" };
-            for (int i = 0; i < 3; i++)
-            {
-                var b = Shapes.Pill(g, V(PineDock.x + 6 + i * 2.2f, 0.25f, c.y + rr.y + 3), V(0.8f, 0.3f, 4.6f), Shapes.Mat(Shapes.Hex(canoe[i]), 0.4f), "Canoe");
-                b.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                b.transform.localScale = V(0.8f, 2.3f, 0.35f);
-            }
+            LakeShore(dockEnd, dz1, V(PineDock.x + 7, 0, c.y + rr.y + 4.5f)); Solids.Add(new Rect(PineDock.x + 6, c.y + rr.y + 2.2f, 2, 4.6f));
             var house = V(PineDock.x - 14, 0, c.y + rr.y + 9);
             LogBuilding(house, 180, 9, 7, 3.6f, "#6B4A33", "#2F4F3E", 0, null, null);
             for (int i = 0; i < 4; i++)
@@ -540,28 +537,17 @@ namespace PocketPet
         {
             var b = new GameObject("Bench").transform; b.SetParent(g, false);
             b.position = at; b.rotation = Quaternion.Euler(0, yaw, 0);
-            var wood = Shapes.Mat(Shapes.Hex("#8C6A48"), 0.25f);
-            Shapes.Box(b, V(0, 0.45f, 0), V(1.8f, 0.08f, 0.5f), wood, "Seat");
-            Shapes.Box(b, V(0, 0.8f, -0.22f), V(1.8f, 0.45f, 0.06f), wood, "Back");
-            foreach (var x in new[] { -0.8f, 0.8f }) Shapes.Box(b, V(x, 0.22f, 0), V(0.08f, 0.45f, 0.45f), PineTrim, "Leg");
-            Shapes.Box(b, V(0, 0.52f, 0.02f), V(1.7f, 0.05f, 0.42f), PineSnow, "Snow");
+            var k = new Kit { Chart = true }; LogBench(new Pen(k, 0, 0, 180)); k.Build(b, "Log bench", true, true);
             Solids.Add(new Rect(at.x - 0.9f, at.z - 0.3f, 1.8f, 0.6f));
         }
 
         // ---------- The town ----------
 
-        static readonly (string name, string color, int style)[] PineNorthShops =
-        {
-            ("Pinecrest General Store", "#7A4A2A", 1), ("Summit Books", "#2F5D6B", 0), ("Alpine Bakery", "#B5653A", 0), ("Elk Horn Saloon", "#7B2E2A", 1),
-            ("Bear Paw Pharmacy", "#3E6B4F", 0), ("Glacier Gallery", "#4C6A8A", 0), ("Mountain Mercantile", "#6B4A33", 1),
-            ("Pinecrest Outfitters", "#2F6B4F", 1), ("Trailhead Coffee", "#5A3E2B", 0), ("Antler Antiques", "#8C5E3C", 0), ("Pinecrest Fire Dept.", "#B23A2E", 2),
-        };
-        static readonly (string name, string color, int style)[] PineSouthShops =
-        {
-            ("Black Bear Brewing Co.", "#3A2A1E", 1), ("Copper Kettle Fondue", "#A0522D", 0), ("Snowcap Sweets", "#C2547A", 0), ("Pinecrest Post Office", "#2E4A7A", 1),
-            ("Ridge Realty", "#4F6A5A", 0), ("Pine Cone Diner", "#B23A2E", 1), ("Woodsmoke BBQ", "#5A3E2B", 0), ("Basecamp Barbers", "#2F5D6B", 0),
-            ("Mountain Mutual Bank", "#3C434E", 1), ("Pinecrest Town Hall", "#6B4A33", 1),
-        };
+        // Main Street, west to east: (name, width). The gap between two shops is 3 m.
+        static readonly (string name, float w)[] PineNorthWest = { ("Pinecrest General Store", 18), ("Summit Books", 15), ("Alpine Bakery", 16), ("Elk Horn Saloon", 18), ("Bear Paw Pharmacy", 14), ("Glacier Gallery", 15), ("Juniper & Wool", 18), ("Powder House Skis", 18) };
+        static readonly (string name, float w)[] PineNorthEast = { ("Mountain Mercantile", 18), ("Pinecrest Outfitters", 18), ("Trailhead Coffee", 14), ("Antler Antiques", 15), ("Pinecrest Fire Dept.", 24), ("Silver Screen Cinema", 19), ("Hearthside Inn", 24) };
+        static readonly (string name, float w)[] PineSouthWest = { ("Black Bear Brewing Co.", 18), ("Copper Kettle Fondue", 15), ("Snowcap Sweets", 16), ("Pinecrest Post Office", 18), ("Ridge Realty", 14), ("Lantern Toys", 18), ("Old Hearth Ironworks", 16), ("Frost & Fern Florist", 17) };
+        static readonly (string name, float w)[] PineSouthEast = { ("Pine Cone Diner", 18), ("Woodsmoke BBQ", 16), ("Basecamp Barbers", 17), ("Mountain Mutual Bank", 18), ("Pinecrest Town Hall", 18) };
         static readonly string[] PineWalls = { "#7A5236", "#8C5E3C", "#6B4A33", "#9E3B2F", "#3E6B4F", "#D8CBB0", "#5E6B78" };
         static readonly string[] PineRoofs = { "#2F4F3E", "#8B2E2A", "#3C434E", "#4A3A2E" };
 
@@ -569,10 +555,10 @@ namespace PocketPet
         {
             float walk = PineMainW / 2 + Sidewalk + 0.3f;
             // Main Street: shops on both sides, west and east of Elk Street.
-            ShopRow(LodgeX + 7.6f, ElkX - 7.6f, PineMainZ + walk, 180, PineNorthShops, 0);
-            ShopRow(ElkX + 7.6f, PineAveX - 7.6f, PineMainZ + walk, 180, PineNorthShops, 6);
-            ShopRow(LodgeX + 7.6f, ElkX - 7.6f, PineMainZ - walk, 0, PineSouthShops, 0);
-            ShopRow(ElkX + 7.6f, PineAveX - 7.6f, PineMainZ - walk, 0, PineSouthShops, 5);
+            ShopRow(LodgeX + 7.6f, PineMainZ + walk, 180, PineNorthWest);
+            ShopRow(ElkX + 7.6f, PineMainZ + walk, 180, PineNorthEast);
+            ShopRow(LodgeX + 7.6f, PineMainZ - walk, 0, PineSouthWest);
+            ShopRow(ElkX + 7.6f, PineMainZ - walk, 0, PineSouthEast);
             // Homes: facing the lake along Lakeshore Drive, and both sides of North Road.
             int k = 0;
             foreach (var (x0, x1) in new[] { (LodgeX + 8f, ElkX - 8f), (ElkX + 8f, PineAveX - 8f) })
@@ -591,17 +577,21 @@ namespace PocketPet
             float lodgeFront = PineLakeZ - 4.5f - Sidewalk - 3.2f;
             LogBuilding(V(-1172, 0, lodgeFront), 0, 64, 24, 11, "#6B4A33", "#2F4F3E", 3, "TIMBER LODGE", "#2F4F3E");
             PineLodgeDoor = V(-1172, 0, lodgeFront + 3.4f);
-            // String lights over Main Street.
-            StringLights();
+            PineStreet();
             // Pines through the blocks between the shops and the homes.
             var rng = new System.Random(41);
             foreach (var (z0, z1) in new[] { (PineLakeZ + 26f, PineMainZ - 27f), (PineMainZ + 27f, PineNorthZ - 22f) })
                 for (int i = 0; i < 26; i++)
                 {
                     float x = LodgeX + 12 + (float)rng.NextDouble() * (PineAveX - LodgeX - 24), z = z0 + (float)rng.NextDouble() * (z1 - z0);
-                    if (Mathf.Abs(x - ElkX) < 10) continue;
-                    Pine(V(x, 0, z));
+                    if (Mathf.Abs(x - ElkX) < 10 || x > PineSquare.xMin - 4 && z > PineSquare.yMin - 5 && z < PineMainZ) continue;
+                    TownFir(V(x, 0, z), 7 + (float)rng.NextDouble() * 6);
                 }
+            // And between the houses, two or three to a yard.
+            foreach (var b in pineBlocks.ToArray())
+                if (b.Foot.width > 6 && b.Foot.width < 13.5f && Mathf.Abs(b.At.z - PineMainZ) > 60 && b.G.position.y < 1 && b.G.position.x > LodgeX && b.G.position.x < PineAveX && b.At.z > PineLakeZ)
+                    foreach (var o in new[] { V(b.Foot.width / 2 + 3.6f, 0, 1.5f), V(-b.Foot.width / 2 - 4.2f, 0, -3), V(3, 0, b.At.z > PineNorthZ ? 9.5f : -9.5f) })
+                        TownFir(b.At + o, 6.5f + (float)rng.NextDouble() * 6);
             // People out walking around the blocks.
             float hw = 4 + 0.8f, mw = PineMainW / 2 + 0.8f, lw = 4.5f + 0.8f;
             ExtraWalks.Add(new List<Vector3> { V(LodgeX + hw, 0, PineMainZ - mw), V(ElkX - hw, 0, PineMainZ - mw), V(ElkX - hw, 0, PineLakeZ + lw), V(LodgeX + hw, 0, PineLakeZ + lw) });
@@ -611,193 +601,19 @@ namespace PocketPet
             ExtraWalks.Add(new List<Vector3> { V(LodgeX + 6, 0, PineLakeZ - lw), V(-1290, 0, PineLakeZ - lw), V(PineDock.x + 3, 0, Mtn.LakeC.y + Mtn.LakeR.y + 5.5f), V(PineDock.x - 24, 0, Mtn.LakeC.y + Mtn.LakeR.y + 5.5f) });
         }
 
-        void ShopRow(float x0, float x1, float frontZ, float yaw, (string name, string color, int style)[] shops, int first)
+        void ShopRow(float x, float frontZ, float yaw, (string name, float w)[] shops)
         {
-            float x = x0;
-            int k = first;
-            while (k < shops.Length)
+            foreach (var (name, w) in shops)
             {
-                var (name, color, style) = shops[k];
-                float w = style == 2 ? 24 : style == 1 ? 18 : 14 + (k * 5 % 4);
-                if (x + w > x1) break;
-                float h = style == 1 ? 7.2f : style == 2 ? 7.8f : 5.4f;
-                string wall = style == 2 ? "#B23A2E" : PineWalls[(k * 3 + (yaw > 90 ? 1 : 4)) % PineWalls.Length];
                 var front = V(x + w / 2, 0, frontZ + (yaw > 90 ? 2.4f : -2.4f));
-                var door = LogBuilding(front, yaw, w, 14, h, wall, PineRoofs[(k + (yaw > 90 ? 0 : 2)) % PineRoofs.Length], style, name, color);
+                var door = LogBuilding(front, yaw, w, 14, 7.2f, "#8C5E3C", "#3C434E", name == "Pinecrest Fire Dept." ? 2 : 1, name, null);
                 if (name == "Pine Cone Diner") { PineDinerDoor = door; PineDinerYaw = yaw + 180; }
                 if (name == "Pinecrest General Store") { PineStoreDoor = door; PineStoreYaw = yaw + 180; }
                 if (name == "Pinecrest Fire Dept.") PineFireDoor = door;
                 if (name == "Pinecrest Outfitters") SetSite("outfit", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
                 if (name == "Black Bear Brewing Co.") SetSite("blackbear", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
+                if (name == "Silver Screen Cinema") SetSite("cinema", door - Quaternion.Euler(0, yaw, 0) * V(0, 0, 3.3f), yaw + 180);
                 x += w + 3;
-                k++;
-            }
-        }
-
-        /// A log or clapboard building. 'front' is the middle of the front wall at the ground;
-        /// it faces along yaw. Styles: 0 cabin with a gable roof, 1 Main Street false front,
-        /// 2 fire station, 3 the big lodge. Returns the spot to stand at its door.
-        Vector3 LogBuilding(Vector3 front, float yaw, float w, float d, float h, string wallHex, string roofHex, int style, string name, string signHex)
-        {
-            var g = new GameObject(name ?? "Cabin").transform;
-            g.SetParent(pineRoot, false);
-            g.position = front; g.rotation = Quaternion.Euler(0, yaw, 0);
-            var wall = Shapes.Mat(Shapes.Hex(wallHex), 0.15f);
-            var roof = Shapes.Mat(Shapes.Hex(roofHex), 0.35f);
-            var lc = Shapes.Hex(wallHex) * 0.78f; lc.a = 1;
-            var log = Shapes.Mat(lc, 0.1f);
-            Transform B(Vector3 c, Vector3 s, Material m, string n = "Part") { var b = Shapes.Box(g, c, s, m, n).transform; return b; }
-            // Body.
-            B(V(0, h / 2, -d / 2), V(w, h, d), wall, "Walls");
-            // Log courses across the front.
-            for (float y = 0.35f; y < h - 0.2f; y += 0.5f) B(V(0, y, 0.03f), V(w + 0.1f, 0.09f, 0.08f), log, "Log");
-            foreach (int s in new[] { -1, 1 }) B(V(s * (w / 2 + 0.05f), h / 2, -0.05f), V(0.3f, h, 0.3f), log, "Corner");
-            // Roof: a gable with snow on it. The big false fronts hide theirs behind the parapet.
-            float pitch = 30, run = d / 2 + 0.7f, rise = run * Mathf.Tan(pitch * Mathf.Deg2Rad), slant = run / Mathf.Cos(pitch * Mathf.Deg2Rad);
-            var attic = new MB();
-            float ax = w / 2, az0 = 0, az1 = -d, ay = h, ry = h + rise - 0.25f;
-            attic.Wall(V(-ax, ay, az0), V(-ax, ry, -d / 2), V(-ax, ay, az1), V(-ax, ay, az1));
-            attic.Wall(V(ax, ay, az0), V(ax, ry, -d / 2), V(ax, ay, az1), V(ax, ay, az1));
-            var atticGo = Emit(attic, wall, "Gable", true, g);
-            if (atticGo != null) { atticGo.transform.localPosition = Vector3.zero; atticGo.transform.localRotation = Quaternion.identity; }
-            foreach (int s in new[] { 1, -1 })
-            {
-                var plane = B(V(0, h + rise / 2, -d / 2 + s * run / 2), V(w + 1.0f, 0.24f, slant + 0.1f), roof, "Roof");
-                plane.localRotation = Quaternion.Euler(s * pitch, 0, 0);
-                var snow = B(V(0, h + rise / 2 + 0.2f, -d / 2 + s * run / 2), V(w + 0.9f, 0.16f, slant - 0.3f), PineSnow, "Snow on the roof");
-                snow.localRotation = Quaternion.Euler(s * pitch, 0, 0);
-            }
-            if (style == 1 || style == 2)
-            {
-                // The tall flat front Main Street is known for.
-                float top = h + rise * 0.8f + 0.6f;
-                B(V(0, top / 2, 0.12f), V(w + 0.2f, top, 0.25f), wall, "False front");
-                B(V(0, top + 0.12f, 0.12f), V(w + 0.5f, 0.24f, 0.45f), PineTrim, "Cornice");
-                B(V(0, top + 0.3f, 0.12f), V(w + 0.3f, 0.12f, 0.35f), PineSnow, "Snow on the cornice");
-            }
-            // Chimney.
-            float chx = (w / 2 - 1.4f) * ((int)(front.x + front.z) % 2 == 0 ? 1 : -1);
-            B(V(chx, (h + rise) / 2 + 0.8f, -d * 0.7f), V(1.2f, h + rise + 1.6f, 1.2f), PineStone, "Chimney");
-            // Porch with posts and a little roof (the lodge and fire station get a canopy instead).
-            float pr = style == 3 ? 3.4f : 2.4f;
-            B(V(0, 0.12f, pr / 2), V(w, 0.24f, pr), Look.Wood("#8C6A48", 0.6f), "Porch");
-            if (style != 2)
-            {
-                for (float x = -w / 2 + 0.3f; x <= w / 2 - 0.2f; x += Mathf.Max(2.5f, (w - 0.6f) / Mathf.Max(1, Mathf.Round((w - 0.6f) / 3.2f))))
-                    B(V(x, 1.65f, pr - 0.2f), V(0.22f, 3.1f, 0.22f), PineTrim, "Porch post");
-                var pr0 = B(V(0, 3.3f, pr / 2), V(w + 0.3f, 0.16f, pr + 0.5f), roof, "Porch roof");
-                pr0.localRotation = Quaternion.Euler(8, 0, 0);
-                var pr1 = B(V(0, 3.43f, pr / 2), V(w + 0.2f, 0.1f, pr + 0.3f), PineSnow, "Snow on the porch roof");
-                pr1.localRotation = Quaternion.Euler(8, 0, 0);
-            }
-            // Door and windows; the windows glow at night.
-            var warm = Shapes.Glow(Shapes.Hex("#FFD9A0"));
-            if (style == 2)
-            {
-                foreach (int s in new[] { -1, 1 })
-                {
-                    B(V(s * w / 4, 2.2f, 0.06f), V(w / 2 - 2, 4.4f, 0.1f), Shapes.Mat(Shapes.Hex("#C0392B"), 0.5f), "Engine door");
-                    for (float y = 0.8f; y < 4.3f; y += 0.9f) B(V(s * w / 4, y, 0.12f), V(w / 2 - 2.2f, 0.06f, 0.04f), PineTrim, "Door panel");
-                }
-                B(V(0, h + 1.1f, 0.3f), V(3.6f, 1.6f, 0.2f), Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.3f), "Badge");
-            }
-            else
-            {
-                B(V(0, 1.15f, 0.06f), V(1.3f, 2.3f, 0.1f), PineTrim, "Door");
-                int nwin = Mathf.Max(1, Mathf.FloorToInt((w - 3) / 3.2f));
-                for (int i = 0; i < nwin; i++)
-                {
-                    float x = -w / 2 + 1.5f + (i + 0.5f) * (w - 3) / nwin;
-                    if (Mathf.Abs(x) < 1.6f) continue;
-                    bool shop = style == 1 || (name != null && style == 0);
-                    var size = shop ? V(2.2f, 1.9f, 0.08f) : V(1.2f, 1.3f, 0.08f);
-                    B(V(x, 1.7f, 0.06f), size + V(0.24f, 0.24f, 0), PineTrim, "Window frame");
-                    B(V(x, 1.7f, 0.09f), size, PineGlass, "Window");
-                    var glow = B(V(x, 1.7f, 0.11f), size - V(0.1f, 0.1f, 0), warm, "Window light");
-                    LampGlows.Add(glow.GetComponent<Renderer>());
-                    if (h > 6.5f)
-                    {
-                        B(V(x, h - 1.6f, 0.06f), V(1.3f, 1.3f, 0.08f), PineTrim, "Window frame");
-                        var up = B(V(x, h - 1.6f, 0.11f), V(1.1f, 1.1f, 0.06f), warm, "Window light");
-                        LampGlows.Add(up.GetComponent<Renderer>());
-                    }
-                }
-            }
-            if (name != null)
-            {
-                float sy = style == 1 || style == 2 ? h + 0.4f : 3.9f;
-                float sz = style == 1 || style == 2 ? 0.3f : pr + 0.05f;
-                Sign(g.TransformPoint(V(0, sy, sz)), yaw, name.ToUpper(), signHex ?? "#5A3E2B", Mathf.Min(w - 2, style == 3 ? 16 : 9.5f), style == 3 ? 1.6f : 1.0f, g);
-            }
-            // Footprint (the porch stays open).
-            var c0 = g.TransformPoint(V(-w / 2 - 0.2f, 0, 0.1f)); var c1 = g.TransformPoint(V(w / 2 + 0.2f, 0, -d - 0.2f));
-            Solids.Add(Rect.MinMaxRect(Mathf.Min(c0.x, c1.x), Mathf.Min(c0.z, c1.z), Mathf.Max(c0.x, c1.x), Mathf.Max(c0.z, c1.z)));
-            Map.Add((Rect.MinMaxRect(Mathf.Min(c0.x, c1.x), Mathf.Min(c0.z, c1.z), Mathf.Max(c0.x, c1.x), Mathf.Max(c0.z, c1.z)), MapBlock, 3));
-            return g.TransformPoint(V(0, 0, pr + 1.0f));
-        }
-
-        /// A little A-frame cabin, all roof.
-        void AFrame(Vector3 front, float yaw, string wallHex)
-        {
-            var g = new GameObject("A-frame").transform;
-            g.SetParent(pineRoot, false);
-            g.position = front; g.rotation = Quaternion.Euler(0, yaw, 0);
-            const float W = 8, D = 9, H = 7.5f;
-            var roof = Shapes.Mat(Shapes.Hex("#3C434E"), 0.35f);
-            float half = W / 2, slant = Mathf.Sqrt(half * half + H * H), ang = Mathf.Atan2(H, half) * Mathf.Rad2Deg;
-            foreach (int s in new[] { -1, 1 })
-            {
-                var p = Shapes.Box(g, V(s * half / 2, H / 2, -D / 2), V(slant, 0.3f, D + 0.6f), roof, "Roof").transform;
-                p.localRotation = Quaternion.Euler(0, 0, -s * ang);
-                var sn = Shapes.Box(g, V(s * (half / 2 + 0.12f), H / 2 + 0.14f, -D / 2), V(slant - 0.4f, 0.12f, D + 0.4f), PineSnow, "Snow").transform;
-                sn.localRotation = Quaternion.Euler(0, 0, -s * ang);
-            }
-            var face = new MB();
-            face.Wall(V(-half + 0.2f, 0.05f, -0.1f), V(0, H - 0.3f, -0.1f), V(half - 0.2f, 0.05f, -0.1f), V(half - 0.2f, 0.05f, -0.1f));
-            face.Wall(V(-half + 0.2f, 0.05f, -D + 0.1f), V(0, H - 0.3f, -D + 0.1f), V(half - 0.2f, 0.05f, -D + 0.1f), V(half - 0.2f, 0.05f, -D + 0.1f));
-            var fg = Emit(face, Shapes.Mat(Shapes.Hex(wallHex), 0.15f), "Gable", false, g);
-            if (fg != null) { fg.transform.localPosition = Vector3.zero; fg.transform.localRotation = Quaternion.identity; }
-            var glow = Shapes.Box(g, V(0, 2.6f, 0.0f), V(2.4f, 3.2f, 0.06f), Shapes.Glow(Shapes.Hex("#FFD9A0")), "Window light");
-            LampGlows.Add(glow.GetComponent<Renderer>());
-            Shapes.Box(g, V(0, 2.6f, -0.03f), V(2.6f, 3.4f, 0.06f), PineGlass, "Window");
-            Shapes.Box(g, V(0, 0.12f, 1.1f), V(W - 1, 0.24f, 2.2f), Look.Wood("#8C6A48", 0.6f), "Deck");
-            var c0 = g.TransformPoint(V(-half, 0, 0)); var c1 = g.TransformPoint(V(half, 0, -D));
-            Solids.Add(Rect.MinMaxRect(Mathf.Min(c0.x, c1.x), Mathf.Min(c0.z, c1.z), Mathf.Max(c0.x, c1.x), Mathf.Max(c0.z, c1.z)));
-        }
-
-        /// Strings of bulbs zig-zagging over Main Street; they light up at night.
-        void StringLights()
-        {
-            var g = new GameObject("String lights").transform; g.SetParent(pineRoot, false);
-            var wire = Shapes.Mat(Shapes.Hex("#2A2A2A"), 0.3f);
-            string[] bulbs = { "#FFD27A", "#FF8A65", "#FFF1C1", "#9AD7FF" };
-            float zs = PineMainZ - PineMainW / 2 - Sidewalk + 0.4f, zn = PineMainZ + PineMainW / 2 + Sidewalk - 0.4f;
-            int k = 0;
-            for (float x = LodgeX + 14; x < PineAveX - 10; x += 16)
-            {
-                if (Mathf.Abs(x - ElkX) < 12) continue;
-                foreach (var z in new[] { zs, zn }) Shapes.Cylinder(g, V(x, 2.9f, z), V(0.1f, 2.9f, 0.1f), PineTrim, "Light pole");
-                var a = V(x, 5.6f, zs); var b = V(x + 8, 5.6f, zn);
-                if (x + 8 < PineAveX - 10 && Mathf.Abs(x + 8 - ElkX) > 12) foreach (var z in new[] { zs, zn }) Shapes.Cylinder(g, V(x + 8, 2.9f, z), V(0.1f, 2.9f, 0.1f), PineTrim, "Light pole");
-                foreach (var (p, q) in new[] { (a, b), (V(x + 8, 5.6f, zs), V(x, 5.6f, zn)) })
-                {
-                    Vector3 prev = p;
-                    const int N = 10;
-                    for (int i = 1; i <= N; i++)
-                    {
-                        float t = i / (float)N;
-                        var pt = Vector3.Lerp(p, q, t) + Vector3.down * Mathf.Sin(t * Mathf.PI) * 0.9f;
-                        var mid = (prev + pt) / 2; var d = pt - prev;
-                        var w = Shapes.Box(g, mid, V(0.03f, 0.03f, d.magnitude), wire, "Wire").transform;
-                        w.localRotation = Quaternion.LookRotation(d);
-                        if (i < N)
-                        {
-                            var bulb = Shapes.Ball(g, pt + Vector3.down * 0.12f, 0.17f, Shapes.Glow(Shapes.Hex(bulbs[k++ % bulbs.Length])), "Bulb");
-                            LampGlows.Add(bulb.GetComponent<Renderer>());
-                        }
-                        prev = pt;
-                    }
-                }
             }
         }
 
@@ -815,8 +631,9 @@ namespace PocketPet
                 for (float cz = Mtn.Field.yMin; cz < Mtn.Field.yMax; cz += Chunk)
                 {
                     var a = new MB(); var b = new MB(); var snow = new MB(); var trunk = new MB();
-                    bool inside = cx + Chunk > World.xMin && cz < World.yMax;
+                    bool inside = cx + Chunk > World.xMin && cz < 860;   // beyond that nobody gets close: the lighter trees
                     float step = inside ? 11 : 18;
+                    var patch = new FirPatch[9]; FirPatch At(Vector3 p) { int k = Mathf.Clamp((int)((p.x - cx) * 3 / Chunk), 0, 2) * 3 + Mathf.Clamp((int)((p.z - cz) * 3 / Chunk), 0, 2); return patch[k] ??= new FirPatch(); }
                     for (float x = cx; x < Mathf.Min(cx + Chunk, Mtn.East - 25); x += step)
                         for (float z = cz; z < Mathf.Min(cz + Chunk, Mtn.Field.yMax); z += step)
                         {
@@ -833,13 +650,27 @@ namespace PocketPet
                             float th = 7 + (float)rng.NextDouble() * 8, r = th * (0.28f + (float)rng.NextDouble() * 0.06f);
                             var at = new Vector3(px, h - 0.2f, pz);
                             float tw = (float)rng.NextDouble() * 6;
+                            // The beltway's deck runs along the foot of the mountains here, 12 m up: no crowns through it.
+                            if (px > Mtn.East - 28 && pz > -480 && pz < 490) { rng.Next(2); continue; }
                             trunk.Cone(at, 0.35f, 0, th * 0.35f, 5, tw);
+                            if (inside)
+                            {
+                                rng.Next(2); PlantFir(At(at), at, th, r, tw);
+                                if (Mtn.Valley.Contains(v2)) Solids.Add(new Rect(px - 0.5f, pz - 0.5f, 1, 1));
+                                continue;
+                            }
                             var tier = rng.Next(2) == 0 ? a : b;
                             tier.Cone(at, r, th * 0.18f, th * 0.72f, 7, tw);
                             tier.Cone(at, r * 0.72f, th * 0.45f, th, 7, tw + 0.3f);
                             snow.Cone(at, r * 0.42f, th * 0.74f, th + 0.12f, 7, tw + 0.3f);
                             if (Mtn.Valley.Contains(v2)) Solids.Add(new Rect(px - 0.5f, pz - 0.5f, 1, 1));
                         }
+                    foreach (var (at, tall) in pineTown)
+                    {
+                        if (at.x < cx || at.x >= cx + Chunk || at.z < cz || at.z >= cz + Chunk) continue;
+                        float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); PlantFir(At(at), at, tall, r, tw);
+                    }
+                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines")?.GetComponent<MeshFilter>().sharedMesh; }
                     Emit(a, green, "Pines", inside);
                     Emit(b, dark, "Pines", inside);
                     Emit(snow, PineSnow, "Snow on the pines");

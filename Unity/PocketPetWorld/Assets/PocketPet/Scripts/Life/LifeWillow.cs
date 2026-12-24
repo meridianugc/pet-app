@@ -15,15 +15,21 @@ namespace PocketPet
 
         /// True unless Mochi came into the villa with you.
         public static bool MochiAway { get; private set; } = true;
-        Workplace Villa;
+        Workplace villaRoom;
+        Workplace Villa => villaRoom != null ? villaRoom : BuildVilla();
+        bool InVilla => villaRoom != null && ShopIn == villaRoom;
         GameObject forSale;
         bool villaPinned, touring;
 
+        Workplace BuildVilla()
+        {
+            villaRoom = Ready("villa");
+            villaRoom.Exit.Add(new Act { Name = "Go outside", Minutes = 1, OnDone = l => l.LeaveVilla() });
+            return villaRoom;
+        }
+
         void SetUpWillow()
         {
-            Villa = Workplace.Build(transform, "villa", new Vector3(520, 0, 30));
-            Villa.Exit.Add(new Act { Name = "Go outside", Minutes = 1, OnDone = l => l.LeaveVilla() });
-
             // The front door.
             var door = new GameObject("Villa door");
             door.transform.SetParent(Town.transform, false);

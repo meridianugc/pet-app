@@ -82,6 +82,22 @@ namespace PocketPet
             new BizSite { Id = "blackbear", Name = "Black Bear Brewing Co.", Color = "#3A2A1E", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "ridgeline", Name = "Ridgeline Lumber Co.", Color = "#B5653A", Style = "store", Col = -1, Row = -1 },
             new BizSite { Id = "glamp", Name = "Glamp Hollow", Color = "#3E7A5A", Style = "store", Col = -1, Row = -1 },
+            // Main Street: shop fronts that open into a room of their own.
+            new BizSite { Id = "nestnook", Name = "Nest & Nook Interiors", Color = "#5E7A5A", Style = "store", Col = -1, Row = -1, Door = new Vector3(-13, 0, -55.5f), Stand = new Vector3(-13, 0, -56.7f), Face = 0 },
+            // The Golden Ace by Hawks Arena.
+            new BizSite { Id = "casino", Name = "Golden Ace Casino", Color = "#C9A24A", Style = "casino", Col = 5, Row = 0 },
+            new BizSite { Id = "eastgate", Name = "Eastgate Field", Color = "#2D6CDF", Style = "store", Col = -1, Row = -1, Door = new Vector3(1640, 0, 672), Stand = new Vector3(1640, 0, 670.6f), Face = 0 },
+            // Cars and rooms: the body shop in the port, and the Starlite on the Flats (its door is room 101).
+            new BizSite { Id = "autobody", Name = "Ironside Auto & Body", Color = "#2A3C52", Style = "warehouse", Col = 2, Row = 1 },
+            new BizSite { Id = "starlite", Name = "Starlite Motel", Color = "#8E2F4A", Style = "store", Col = -1, Row = -1, Door = new Vector3(266.4f, 0, -176.0f), Stand = new Vector3(266.4f, 0, -174.7f), Face = 180 },
+            // Entertainment you own: Pinline Lanes keeps its own door; the cinema is on Pinecrest's Main Street.
+            new BizSite { Id = "pinline", Name = "Pinline Lanes", Color = "#1F8A8A", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "cinema", Name = "Silver Screen Cinema", Color = "#8E2A2A", Style = "store", Col = -1, Row = -1 },
+            // The Harbor in Palm Shores: doors are set when its sheds are built.
+            new BizSite { Id = "yachts", Name = "Bayside Yachts", Color = "#1F3A5F", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "harborfish", Name = "Harbor Fish Co.", Color = "#B8564A", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "reeldeal", Name = "Reel Deal Charters", Color = "#2F4A5F", Style = "store", Col = -1, Row = -1 },
+            new BizSite { Id = "threadhem", Name = "Thread & Hem", Color = "#365A6E", Style = "store", Col = -1, Row = -1, Door = new Vector3(95, 0, -68.5f), Stand = new Vector3(95, 0, -67.3f), Face = 180 },
         };
 
         public static BizSite Site(string id) => System.Array.Find(BaySites, s => s.Id == id);
@@ -387,11 +403,11 @@ namespace PocketPet
             Pins.Add((new Vector2(1440, 120), Shapes.Hex("#5FAE6A"), "The Hills"));
             // Welcome billboards on the Bay Loop.
             Billboard(V(BayW - 8 - 5, 0, -200), 90, 3);
-            Billboard(V(BayE + 8 + 5, 0, 100), 270, 5);
         }
 
         public string BayDistrict(Vector3 p)
         {
+            if (p.z > NorthZ) return "Airport North";
             if (p.x < RiverE + 1) return Mathf.Abs(p.z - BridgeZ) < 12 ? "Bay Bridge" : Mathf.Abs(p.z - TunnelZ) < 12 ? "Tunnel Road" : "Silver River";
             if (TunnelBox.Contains(new Vector2(p.x, p.z))) return "Ridge Tunnel";
             if (p.z > BayN + 10) return "Fairway Country Club";
