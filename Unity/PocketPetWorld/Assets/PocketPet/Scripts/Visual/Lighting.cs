@@ -83,14 +83,15 @@ namespace PocketPet
             volume.sharedProfile = profile;
         }
 
-        /// Corner shading worked out at half size and spread back along the edges, and shadow edges softened with four
-        /// looks at the shadow map instead of nine: the two dearest parts of the picture on the phone (380's CHIP TEST: 11
-        /// and 8 ms of 25). Off is how it was drawn up to 380, for laying the two side by side.
+        /// Corner shading from four looks around each point instead of eight, and shadow edges softened with four looks at
+        /// the shadow map instead of nine: the two dearest parts of the picture on the phone (380's CHIP TEST: 11 and 8 ms
+        /// of 25). Half-size corner shading would be cheaper still, but it speckles hair with dark dots and a plainer blur
+        /// blotches sleeves and necks (tour "closeshade"). Off is how it was drawn up to 380.
         public static void FastShade(bool on)
         {
             if (!Sun.TryGetComponent<UniversalAdditionalLightData>(out var data)) data = Sun.gameObject.AddComponent<UniversalAdditionalLightData>();
             data.softShadowQuality = on ? SoftShadowQuality.Low : SoftShadowQuality.Medium;
-            Corners("Downsample", on);
+            Corners("Samples", on ? 2 : 1);
         }
 
         /// Ways of drawing both, for the test tour "closeshade" to lay side by side.
@@ -149,7 +150,7 @@ namespace PocketPet
         {
             "edge pass low", "edge pass off", "no bad-pixel check", "no glow", "no corner shading", "shadow map 2048",
             "two shadow slices", "hard shadows", "no shadows", "2x edges", "picture 82%", "picture 50%",
-            "both shadings as in 380", "corner shading as in 380", "simpler corner blur",
+            "both shadings as in 380", "corner shading as in 380", "corner shading at half size",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -176,8 +177,8 @@ namespace PocketPet
                 case 9: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
                 case 10: { float was = asset.renderScale; asset.renderScale = 0.82f; undo = () => asset.renderScale = was; break; }
                 case 12: FastShade(false); undo = () => FastShade(true); break;
-                case 13: { var was = Corners("Downsample", false); undo = () => Corners("Downsample", was ?? true); break; }
-                case 14: { var was = Corners("BlurQuality", 2); undo = () => { if (was != null) Corners("BlurQuality", was); }; break; }
+                case 13: Corners("Samples", 1); undo = () => Corners("Samples", 2); break;
+                case 14: Corners("Downsample", true); undo = () => Corners("Downsample", false); break;
                 case 11: { float was = asset.renderScale; asset.renderScale = 0.5f; undo = () => asset.renderScale = was; break; }
             }
         }
