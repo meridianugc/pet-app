@@ -180,6 +180,7 @@ namespace PocketPet
             DriftPark();
             F1Circuit();
             EastgateField();
+            BuildPlaces();
             Lamps();
             StreetLife();
             HideBehind();
