@@ -31,7 +31,7 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Exit 7", Horizontal = true, At = zn, From = Exit7X - 18, To = Exit7X + 18, Width = 8 });
             Roads.Add(new Road { Name = "Exit 7", Horizontal = true, At = zs, From = Exit7X - 18, To = Exit7X + 18, Width = 8 });
             // Where I-10 ends in Pinecrest: a short wide piece onto the valley road, like the one at Eastgate.
-            Roads.Add(new Road { Name = "I-10", Horizontal = true, At = I10WEndZ, From = -1250 + 3.5f, To = I10WEndX + 6, Width = 22 });
+            Roads.Add(new Road { Name = "I-10", Horizontal = true, At = I10WEndZ, From = -1250, To = I10WEndX + 6, Width = 22 });
         }
 
         void PlanI10West()
@@ -102,7 +102,8 @@ namespace PocketPet
                 Mtn.AddCut("Exit 76 north", a.P, 5);
             }
             {
-                var c = new WayPen("I-10 to I-410 South", 3.5f, 1, -640, I10WZ - DiagOff - 1.5f, 90).Go(3).Shift(7.4f, 65).Go(0.5f).Turn(60, 90).Go(10).Shift(-7.4f, 45).Go(20).Done();
+                // A little wider than the other ramps: it comes out of the tunnel at speed into the tight corner.
+                var c = new WayPen("I-10 to I-410 South", 4.2f, 1, -640, I10WZ - DiagOff - 2.2f, 90).Go(3).Shift(7.4f, 65).Go(0.5f).Turn(60, 90).Go(10).Shift(-6.7f, 45).Go(20).Done();
                 float y1 = SB.At(SB.Near(-497 - DiagOff, -180)).y;
                 Prof(c, 16, y1);
                 Follow(c, I10E0b, 45, false); Follow(c, SB, 40, true);
