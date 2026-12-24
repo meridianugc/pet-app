@@ -1,0 +1,4 @@
+---- street: home to Fresh Basket: 147 m, 6 corners
+  hop at (28,0,-5)
+  ARRIVED after 16 s; checks 63: steps in the line 0 (worst 0.0 m ), line on another level near the car 0 (worst 0.0 m), line starting backwards 7, rebuilt 0 times
+---- Maple City to Silver Bay (I-10 decks): 1057 m, 16 corners
