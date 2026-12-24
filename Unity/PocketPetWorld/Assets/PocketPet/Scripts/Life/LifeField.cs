@@ -101,9 +101,9 @@ namespace PocketPet
             if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; }
             if (fieldMover != null) Destroy(fieldMover);
             fieldGateFull = false;
-            if (fieldRoot != null) Destroy(fieldRoot);
+            if (fieldRoot != null) { foreach (var f in fieldRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(fieldRoot); }
             if (fieldPlaneThing != null) Destroy(fieldPlaneThing.gameObject);
-            foreach (var r in fieldSolids) Town.Solids.Remove(r);
+            foreach (var r in fieldSolids) { Town.Solids.Remove(r); while (Car.Solids.Remove(r)) { } }
             fieldSolids.Clear();
             fieldRoot = new GameObject(FieldTiers[t].name).transform.gameObject;
             var root = fieldRoot.transform; root.SetParent(Town.transform, false);
@@ -113,7 +113,7 @@ namespace PocketPet
             if (t <= 1) FieldStrip(k, root, t);
             else if (t == 2) FieldRegional(k, root);
             else FieldInternational(k, root);
-            k.Build(root, "Field", true);
+            k.Build(root, "Field", true, true);
             // The front door at x 1640, the same at every stage.
             Shapes.Box(root, V3(1640, 1.1f, Town.FieldDoor.z - 0.06f), V3(1.6f, 2.2f, 0.08f), Shapes.Mat(Shapes.Hex(t == 0 ? "#6E5A40" : "#2E3640"), 0.5f), "Field door");
             Town.Sign(V3(1640, 2.6f, Town.FieldDoor.z - 0.12f), 180, t == 0 ? "OFFICE" : t <= 1 ? "PILOTS · OFFICE" : "TERMINAL", t == 0 ? "#6E5A40" : FieldTiers[t].color, 2.0f, 0.36f, root);
@@ -130,7 +130,7 @@ namespace PocketPet
             else fieldPlane = null;
         }
 
-        void FieldSolid(Rect r) { Town.Solids.Add(r); fieldSolids.Add(r); }
+        void FieldSolid(Rect r) { Town.Solids.Add(r); Car.Solids.Add(r); fieldSolids.Add(r); }   // cars bump into it too, also when it goes up while you play
         void SolidBox(float x0, float z0, float x1, float z1) => FieldSolid(Rect.MinMaxRect(x0, z0, x1, z1));
 
         static Material FM(string hex, float shine = 0.35f) => Shapes.Mat(Shapes.Hex(hex), shine);
@@ -241,7 +241,60 @@ namespace PocketPet
             k.Gable(PocketPet.Surf.Get("corrugated", rusty ? "#7A5A3A" : "#AEB4BA", 1), wall, V3((x0 + x1) / 2, h, cz), w + 0.6f, d + 0.6f, 2.0f, 90, 0.4f);
             k.Ground(Look.Concrete(0.4f), Rect.MinMaxRect(x0, z0, x1, z1), 0.02f);
             if (label != null) Town.Sign(V3(x1 + 0.05f, h + 0.6f, cz), 90, label, labelColor, Mathf.Min(d - 4, 14), 1.0f, root);
+            FieldHangarInside(k, root, x0, z0, x1, z1, h, rusty);
             SolidBox(x0, z0, x0 + 0.4f, z1); SolidBox(x0, z0, x1, z0 + 0.4f); SolidBox(x0, z1 - 0.4f, x1, z1);
+        }
+
+        /// What makes it a hangar and not an empty box: steel frames, a painted floor, a workbench and
+        /// tool wall along the back, shelves of parts, drums, an engine on a stand, lamps; and outside a
+        /// plinth, gutters, a strip of windows, a side door and wall lamps.
+        void FieldHangarInside(Kit k, Transform root, float x0, float z0, float x1, float z1, float h, bool rusty)
+        {
+            float w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; var rng = new System.Random((int)(x0 + z0));
+            var steel = FM(rusty ? "#6E5644" : "#7E8890", 0.45f); var dark = FM("#2A2F35", 0.4f); var red = FM(rusty ? "#7C3B30" : "#B8322A", 0.45f); var yellow = FM("#E3B01F", 0.35f); var wood = PocketPet.Surf.Get("timber", "#A47B4F", 1);
+            var lamp = FG("#FFF3D8"); var glass = FM("#33475A", 0.9f); var white = FM("#E9ECEE", 0.35f); var plinth = PocketPet.Surf.Get("concrete", "#A9A59C", 1);
+            // Frames every 6 m or so, with braces, and tubes across.
+            int n = Mathf.Max(2, Mathf.RoundToInt(w / 6));
+            for (int i = 0; i <= n; i++)
+            {
+                float x = Mathf.Lerp(x0 + 0.5f, x1 - 0.7f, i / (float)n);
+                foreach (int e in new[] { -1, 1 }) { float z = cz + e * (d / 2 - 0.45f); k.Box(steel, V3(x, h / 2, z), V3(0.24f, h, 0.32f)); k.Tube(steel, V3(x, h - 1.7f, z), V3(x, h - 0.25f, z - e * 1.7f), 0.07f, 6); }
+                k.Box(steel, V3(x, h - 0.2f, cz), V3(0.2f, 0.34f, d - 0.8f));
+            }
+            for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++)
+            {
+                var at = V3(x0 + w * (i + 0.6f) / 3.4f, h - 1.1f, cz + (j == 0 ? -1 : 1) * d * 0.22f);
+                k.Cyl(dark, at + V3(0, 0.3f, 0), 0.03f, 0.6f, 6); k.Cyl(dark, at, 0.45f, 0.32f, 12, false, 0.5f, 0.12f); if (!rusty || (i + j) % 3 == 0) k.Cyl(lamp, at - V3(0, 0.03f, 0), 0.3f, 0.05f, 12);
+            }
+            // The floor: a yellow lane down the middle, and drips where planes have stood.
+            foreach (int e in new[] { -1, 1 }) k.Box(yellow, V3(cx + 1.2f, 0.027f, cz + e * d * 0.3f), V3(w - 6, 0.006f, 0.14f));
+            for (int i = 0; i < 7; i++) k.Cyl(dark, V3(cx + ((float)rng.NextDouble() - 0.5f) * w * 0.6f, 0.022f, cz + ((float)rng.NextDouble() - 0.5f) * d * 0.4f), 0.12f + (float)rng.NextDouble() * 0.3f, 0.006f, 12);
+            // Along the back: the bench, a vise, a peg wall with tools over it, and two red tool chests.
+            float bx = x0 + 1.1f; k.Box(wood, V3(bx, 0.93f, cz), V3(1.0f, 0.1f, 9)); for (int i = 0; i < 5; i++) foreach (float dx in new[] { -0.4f, 0.4f }) k.Box(dark, V3(bx + dx, 0.44f, cz - 4.3f + i * 2.15f), V3(0.09f, 0.88f, 0.09f)); k.Box(wood, V3(bx, 0.3f, cz), V3(0.85f, 0.06f, 8.8f));
+            k.Box(FM("#C9A877", 0.15f), V3(x0 + 0.36f, 2.05f, cz), V3(0.06f, 1.5f, 8.6f));
+            for (int i = 0; i < 26; i++) { float z = cz - 4 + i * 0.32f, l = 0.22f + (float)rng.NextDouble() * 0.45f; k.Box(i % 4 == 0 ? red : i % 4 == 1 ? yellow : dark, V3(x0 + 0.43f, 2.5f - l / 2, z), V3(0.05f, l, 0.06f)); k.Box(dark, V3(x0 + 0.43f, 2.5f - l, z), V3(0.055f, 0.08f, 0.13f)); }
+            k.Box(dark, V3(bx + 0.2f, 1.1f, cz + 3.4f), V3(0.42f, 0.24f, 0.2f)); k.Box(white, V3(bx, 1.12f, cz - 2.6f), V3(0.5f, 0.28f, 0.7f)); k.Box(red, V3(bx, 1.08f, cz - 0.4f), V3(0.34f, 0.2f, 0.6f));
+            foreach (int e in new[] { -1, 1 }) { var at = V3(x0 + 0.95f, 0, cz + e * 5.6f); k.Box(red, at + V3(0, 0.72f, 0), V3(0.7f, 1.2f, 1.1f)); for (int i = 0; i < 6; i++) k.Box(white, at + V3(0.36f, 0.26f + i * 0.19f, 0), V3(0.03f, 0.025f, 0.9f)); k.Box(dark, at + V3(0, 0.07f, 0), V3(0.6f, 0.12f, 1.0f)); }
+            // Shelves of boxes and tins down the south wall, tires and drums down the north one.
+            for (int s = 0; s < 2; s++)
+            {
+                float sx = x0 + w * 0.32f + s * 4.4f, sz = z0 + 1.0f; foreach (float dx in new[] { -1.8f, 1.8f }) foreach (float dz in new[] { -0.35f, 0.35f }) k.Box(steel, V3(sx + dx, 1.3f, sz + dz), V3(0.07f, 2.6f, 0.07f));
+                for (int l = 0; l < 4; l++) { float y = 0.25f + l * 0.72f; k.Box(steel, V3(sx, y, sz), V3(3.7f, 0.05f, 0.76f)); for (int i = 0; i < 5; i++) { float bh = 0.22f + (float)rng.NextDouble() * 0.32f; if ((i + l + s) % 4 == 3) k.Cyl(i % 2 == 0 ? red : white, V3(sx - 1.45f + i * 0.72f, y + 0.03f, sz), 0.16f, bh, 10); else k.Box(i % 3 == 0 ? FM("#B08A5B", 0.1f) : i % 3 == 1 ? FM("#8E9CA8", 0.2f) : wood, V3(sx - 1.45f + i * 0.72f, y + 0.03f + bh / 2, sz), V3(0.5f, bh, 0.5f)); } }
+            }
+            for (int i = 0; i < 4; i++) for (int l = 0; l < 3 - i / 2; l++) k.Cyl(FM("#1C1D1F", 0.2f), V3(x0 + w * 0.3f + i * 0.9f, l * 0.24f, z1 - 1.0f), 0.4f, 0.22f, 14);
+            for (int i = 0; i < 5; i++) { var at = V3(x0 + w * 0.56f + i * 0.72f, 0, z1 - 0.95f - i % 2 * 0.3f); k.Cyl(i % 3 == 0 ? yellow : i % 3 == 1 ? FM("#2D5F8A", 0.4f) : red, at, 0.29f, 0.88f, 14); foreach (float y in new[] { 0.28f, 0.58f }) k.Cyl(dark, at + V3(0, y, 0), 0.3f, 0.03f, 14, false); }
+            // An engine on a stand, and a step ladder.
+            var en = V3(x0 + 5.4f, 0, cz + d * 0.18f); foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) k.Tube(yellow, en + V3(a * 0.55f, 0.06f, b * 0.45f), en + V3(a * 0.25f, 0.95f, b * 0.2f), 0.045f, 6); k.Box(steel, en + V3(0, 1.15f, 0), V3(0.95f, 0.42f, 0.42f)); foreach (int b in new[] { -1, 1 }) for (int i = 0; i < 2; i++) { k.Box(dark, en + V3(-0.22f + i * 0.44f, 1.18f, b * 0.42f), V3(0.3f, 0.26f, 0.42f)); k.Tube(steel, en + V3(-0.22f + i * 0.44f, 1.02f, b * 0.4f), en + V3(-0.5f, 0.85f, b * 0.25f), 0.04f, 6); } k.Cyl(dark, en + V3(0, 1.36f, 0), 0.16f, 0.16f, 12);
+            var la = V3(x0 + 6.4f, 0, cz - d * 0.24f); foreach (int e in new[] { -1, 1 }) { k.Tube(yellow, la + V3(-0.6f, 0, e * 0.34f), la + V3(0, 2.1f, e * 0.24f), 0.035f, 6); k.Tube(yellow, la + V3(0.6f, 0, e * 0.34f), la + V3(0, 2.1f, e * 0.24f), 0.035f, 6); } for (int i = 1; i < 7; i++) k.Box(dark, la + V3(-0.6f + i * 0.09f, i * 0.3f, 0), V3(0.14f, 0.03f, 0.6f - i * 0.02f));
+            SolidBox(x0 + 0.4f, cz - 6.3f, x0 + 1.7f, cz + 6.3f); SolidBox(x0 + w * 0.32f - 1.9f, z0 + 0.4f, x0 + w * 0.32f + 6.3f, z0 + 1.5f); SolidBox(x0 + w * 0.3f - 0.4f, z1 - 1.6f, x0 + w * 0.56f + 3.3f, z1 - 0.4f); FieldSolid(new Rect(en.x - 0.6f, en.z - 0.6f, 1.2f, 1.2f)); FieldSolid(new Rect(la.x - 0.6f, la.z - 0.4f, 1.2f, 0.8f));
+            // Outside: plinth, gutters and downpipes, high windows, a side door with a lamp.
+            foreach (int e in new[] { -1, 1 })
+            {
+                float z = cz + e * (d / 2 + 0.02f); k.Box(plinth, V3(cx, 0.3f, z), V3(w + 0.1f, 0.6f, 0.12f)); k.Box(dark, V3(cx, h - 0.02f, z + e * 0.3f), V3(w + 0.5f, 0.16f, 0.2f)); foreach (float dx in new[] { -w / 2 + 0.4f, w / 2 - 0.6f }) k.Cyl(dark, V3(cx + dx, 0.1f, z + e * 0.14f), 0.07f, h - 0.2f, 8);
+                int m = Mathf.Max(2, Mathf.RoundToInt(w / 5)); for (int i = 0; i < m; i++) { float x = x0 + w * (i + 0.5f) / m; k.Box(white, V3(x, h - 2.0f, z), V3(2.7f, 1.3f, 0.07f)); k.Box(glass, V3(x, h - 2.0f, z + e * 0.03f), V3(2.5f, 1.1f, 0.06f)); foreach (float dx in new[] { -0.42f, 0.42f }) k.Box(white, V3(x + dx, h - 2.0f, z + e * 0.05f), V3(0.06f, 1.1f, 0.05f)); }
+                float px = x1 - 4.5f; k.Box(white, V3(px, 1.12f, z + e * 0.05f), V3(1.24f, 2.24f, 0.06f)); k.Box(rusty ? wood : FM("#2D6CDF", 0.4f), V3(px, 1.07f, z + e * 0.08f), V3(1.02f, 2.1f, 0.05f)); k.Cyl(steel, V3(px + 0.38f, 1.05f, z + e * 0.13f), 0.04f, 0.06f, 8); k.Box(dark, V3(px, 2.75f, z + e * 0.2f), V3(0.3f, 0.16f, 0.4f)); k.Box(lamp, V3(px, 2.65f, z + e * 0.24f), V3(0.22f, 0.05f, 0.26f));
+            }
+            k.Box(plinth, V3(x0 - 0.02f, 0.3f, cz), V3(0.12f, 0.6f, d));
         }
 
         void FieldTank(Kit k, Transform root, Vector3 at, string label, string band)
