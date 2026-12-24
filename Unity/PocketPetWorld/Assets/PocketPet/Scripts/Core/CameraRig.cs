@@ -268,7 +268,7 @@ namespace PocketPet
         static Vector3 AboveMountain(Vector3 p)
         {
             if (p.z < -5000) { float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
-            if (p.x >= Mtn.East || !Mtn.In(p.x, p.z)) return p;
+            if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
             if (p.y < floor) p.y = floor;
             return p;
@@ -473,6 +473,7 @@ namespace PocketPet
             }
             var open = position; position = ParkingGarage.CameraFit(car, position);
             if (position != open) SqueezedBy += "garage ";
+            if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
             push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);

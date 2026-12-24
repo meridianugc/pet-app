@@ -128,6 +128,12 @@ namespace PocketPet
         {
             float y = BeltH;
             if (p.z < -380 && p.x > 660 && p.x < 1350) y += 3 * Mathf.Min(Ease((p.x - 660) / 100, 0.25f), Ease((1350 - p.x) / 100, 0.25f));
+            // Both sides dip on the west side too, where I-10 West flies over at 16 m.
+            if (p.x < -480 && Mathf.Abs(p.z - I10WZ) < 125)
+            {
+                float d = Mathf.Abs(p.z - I10WZ);
+                y = Mathf.Min(y, BeltDip + (BeltH - BeltDip) * (d > 20 ? Ease((d - 20) / 105, 0.25f) : 0));
+            }
             if (inner && Mathf.Abs(p.x - (BeltSB + DiagOff)) < 1)
                 foreach (float zc in new[] { -148f, 371.6f })
                 {

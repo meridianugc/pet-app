@@ -1,10 +1,10 @@
 inner-loop
   on I-410 Inner Loop #15 at (-491.40, 12.05, -196.00) after 0 s
-  on I-410 Inner Loop #16 at (591.27, 12.00, 1334.40) after 151 s
-  done True in 480 s, bumps 0, furthest from the middle 10.1, height gap 1.4, at (-491.40, 12.00, -137.75)
+  on I-410 Inner Loop #16 at (592.87, 12.00, 1334.40) after 151 s
+  done True in 480 s, bumps 0, furthest from the middle 8.5, height gap 1.6, at (-491.40, 11.68, -136.72)
 outer-loop
   on I-410 Outer Loop #17 at (-502.60, 12.05, -204.00) after 0 s
-  on I-410 Outer Loop #18 at (609.38, 12.00, 1345.60) after 338 s
-  done True in 487 s, bumps 0, furthest from the middle 8.1, height gap 0.1, at (-502.60, 12.00, -264.82)
-986-gps-to-palm: route corners 52, on I-410 3, ways: I-10 East, I-10 West, I-10 to I-410 North, I-410 Inner Loop, I-410 to I-10 West
+  on I-410 Outer Loop #18 at (608.21, 12.00, 1345.60) after 338 s
+  done True in 487 s, bumps 0, furthest from the middle 6.9, height gap 1.6, at (-502.63, 12.00, -258.49)
+986-gps-to-palm: route corners 151, on I-410 101, ways: I-10 East, I-10 West, I-10 to I-410 North, I-10 to I-410 South, I-410 Inner Loop, Exit 80, Exit 75
 987-gps-to-eastgate: route corners 28, on I-410 0, ways: 
