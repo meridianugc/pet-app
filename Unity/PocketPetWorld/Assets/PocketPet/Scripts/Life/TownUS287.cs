@@ -31,6 +31,7 @@ namespace PocketPet
 
         void US287Roads()
         {
+            ValleyClear.Clear();
             Mtn.AddBasin("Prairie Ranch", PrairieBasin, 0, 95);
             Mtn.AddBasin("Pine Lake", PineLakeBasin, 0, 95);
             Mtn.AddBasin("Willow Creek", WillowBasin, 0, 90);
@@ -46,6 +47,7 @@ namespace PocketPet
             Roads.Add(new Road { Name = "US 287", Horizontal = true, At = US287Z, From = -500, To = Exit74StubX, Width = 22 });
             for (int i = first; i < Roads.Count; i++) { var a = Roads[i].Area; beltRoadAreas.Add(new Rect(a.x - 1, a.y - 1, a.width + 2, a.height + 2)); }
             ValleyTownRoads();
+            PineLakeRoads();
         }
 
         void PlanUS287()
