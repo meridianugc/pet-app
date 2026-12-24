@@ -1,4 +1,2 @@
-viewsall
-memory
-longdrive
-roadcheck
+drive
+driveall
