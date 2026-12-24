@@ -298,7 +298,9 @@ namespace PocketPet
             var t = c.transform; float half = c.fieldOfView * 0.5f * Mathf.Deg2Rad;
             float edge = Mathf.Atan(Mathf.Tan(half) * Mathf.Sqrt(1 + c.aspect * c.aspect)), corner = edge + 0.25f;
             // The camera measures how far straight ahead something is, so in the corners of the picture it shows things from farther off.
-            float wide = 1 / Mathf.Max(Mathf.Cos(edge), 0.2f);
+            // Always as if with the driving lens (58), so getting in the car doesn't suddenly show farther than what's loaded.
+            float lens = Mathf.Atan(Mathf.Tan(Mathf.Max(c.fieldOfView, 58) * 0.5f * Mathf.Deg2Rad) * Mathf.Sqrt(1 + c.aspect * c.aspect));
+            float wide = 1 / Mathf.Max(Mathf.Cos(main ? lens : edge), 0.2f);
             eyes[eyeCount++] = new Eye { At = t.position, Ahead = t.forward, Far = c.farClipPlane * wide, Wide = wide, Sizes = main, Zoom = main ? Reach.Zoom : 1, Cone = corner < 1.4f ? Mathf.Cos(corner) : -1 };
         }
 
