@@ -171,8 +171,11 @@ namespace PocketPet
             var holder = new GameObject("I-10 West").transform;
             holder.SetParent(root, false);
             DrawWays(holder, i10wFirst, i10wLast);
+            Launch.Did("I-10 West road");
             for (int i = i10wFirst; i < i10wLast; i++) MountainPiers(holder, Ways[i]);
+            Launch.Did("I-10 West piers");
             Tunnel(holder, i10Mid, tubeA, tubeB, "GRANITE PASS TUNNEL");
+            Launch.Did("I-10 West tunnel");
 
             const string Green = "#1F6B45";
             WayPanel Pn(string text, float lat = 0, float? arrow = 0, float width = 9) => new WayPanel { Lat = lat, Width = width, Text = text, Color = Green, Arrow = arrow };
