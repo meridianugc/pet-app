@@ -24,7 +24,7 @@ namespace PocketPet
             yield return null;
             EnterCar();
             Dash.ShotGas = 0; Dash.ShotSteer = 0;
-            void Shoot(string n) => ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + n + ".png" : Path.Combine(folder, n + ".png"));
+            void Shoot(string n) { Rig.Cam.enabled = true; ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + n + ".png" : Path.Combine(folder, n + ".png")); }
             PutCar(new Vector3(-326, 0, 446), 120);
             Cam(new Vector3(-290, 1, 426), 160, 14, 30);
             yield return snap("720-gas-station", 4f);
@@ -39,19 +39,49 @@ namespace PocketPet
             var was = MyCar.Spec;
             Car.Model Built(int car, float power, float speed) { var b = Car.Lineup[car]; return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Accel = b.Accel * power, TopSpeed = b.TopSpeed * speed, Grip = 1.88f, Drag = b.Drag, Drift = b.Drift, Paint = b.Paint }; }
 
+            // A driver with thumbs: sees the needle and the lights a beat late and works the real pedal and pads.
+            // -1 is paying attention, -2 never lifts off the gas on the line, -3 never taps a thing.
+            var seen = new System.Collections.Generic.Queue<(float at, float revs, float heat)>();
+            float tapAt = 99; bool tapped = false; int gearSeen = 0;
+            Vector2 At(RectTransform r) => RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
+            void Human(float who)
+            {
+                float now = Time.time;
+                seen.Enqueue((now, stripRevs, stripHeat));
+                while (seen.Count > 1 && seen.Peek().at < now - 0.18f) seen.Dequeue();
+                var (_, revs, heat) = seen.Peek();
+                stripTap = null;
+                if (strip == StripPhase.Burnout) Dash.ShotGas = heat < 0.8f ? 1 : 0;
+                else if (strip == StripPhase.Stage || strip == StripPhase.Tree)
+                {
+                    Dash.ShotGas = who == -2 ? 1 : who == -3 ? 0 : revs < RevMid ? 1 : 0;
+                    if (who > -3 && !tapped && strip == StripPhase.Tree && stripClock > Green + 0.27f) { tapped = true; stripTap = At(launchPad); }
+                }
+                else if (strip == StripPhase.Run && who > -3 && stripGear < GearEnds.Length - 1)
+                {
+                    if (gearSeen != stripGear || tapAt > 90) { gearSeen = stripGear; tapAt = 0.09f + Random.Range(-0.12f, 0.12f); }
+                    if (ToRedline < tapAt) { stripTap = At(shiftPad); tapAt = -99; }
+                }
+            }
+
             IEnumerator Drive(string name, float bot, bool shots)
             {
-                stripBot = bot;
-                float give = Time.realtimeSinceStartup + 90; bool a = !shots, b = !shots, c = !shots, d = !shots;
+                stripBot = Mathf.Max(bot, -1); seen.Clear(); tapAt = 99; tapped = false; gearSeen = 0;
+                // Every frame counts as a 60th of a second, however slowly this machine draws, so the timing is the phone's.
+                Time.captureDeltaTime = 1 / 60f;
+                float give = Time.realtimeSinceStartup + 420; bool a = !shots, b = !shots, c = !shots, d = !shots;
                 while (!stripSlipUp && StripOn && Time.realtimeSinceStartup < give)
                 {
+                    Rig.Cam.enabled = false;        // nothing to see between pictures
                     if (!a && strip == StripPhase.Burnout && stripHeat > 0.8f) { a = true; Shoot(name + "-a-burnout"); }
                     if (!b && strip == StripPhase.Tree) { b = true; Shoot(name + "-b-tree"); }
                     if (!c && strip == StripPhase.Run && stripGear == 1) { c = true; Shoot(name + "-c-gears"); }
                     if (!d && strip == StripPhase.Run && stripGear >= 3 && ToRedline < ShiftWindow + 0.2f) { d = true; Shoot(name + "-d-shift"); }
+                    if (bot < 0) Human(bot);
                     yield return null;
                 }
-                stripBot = -1;
+                Rig.Cam.enabled = true; Time.captureDeltaTime = 0;
+                stripBot = -1; stripTap = null; Dash.ShotGas = 0;
                 Note(name + " (" + ClassName[stripClass] + ", bot " + bot + "): rt " + runReact.ToString("0.000") + " et " + runEt.ToString("0.000") + " best possible " + stripBestCar.ToString("0.000") + " mph " + runMph.ToString("0") + " clean " + shiftsPerfect + "/" + shiftsDone
                     + " heat " + stripHeat.ToString("0.00") + " launch '" + launchSaid + "' red " + stripRed + " crossed " + stripCrossed + " won " + stripWon + " pay " + stripPay + " x " + MyCar.transform.position.x.ToString("0.0")
                     + (foe != null ? " | " + foe.Name + " rt " + foeReact.ToString("0.000") + " et " + foe.Et.ToString("0.000") : ""));
@@ -77,6 +107,11 @@ namespace PocketPet
             yield return snap("728-pits-solo", 1.6f);
             yield return Race("730-earl-messy", 1, 1, false);
             yield return Race("731-ghost-messy", 7, 1, false);
+            yield return Race("732-earl-human", 1, -1, false);
+            yield return Race("732-mama-human", 4, -1, false);
+            yield return Race("733-ace-human", 6, -1, true);
+            yield return Race("734-earl-floored", 1, -2, false);
+            yield return Race("734-earl-asleep", 1, -3, false);
             Save.minute = 21 * 60;
             yield return Race("735-rita-clean", 8, 0, true);
             yield return snap("736-slip", 0.8f);

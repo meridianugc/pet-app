@@ -1,6 +1,7 @@
 // How much memory the game is using, how much the phone will still give it, and how hot it is (PerfLog.cs).
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#import <UIKit/UIKit.h>
 #import <mach/mach.h>
 #import <os/proc.h>
 
@@ -21,6 +22,18 @@ extern "C" long long PocketPetMemoryLeft(void)
 extern "C" int PocketPetHeat(void)
 {
     return (int)[[NSProcessInfo processInfo] thermalState];
+}
+
+// Low Power Mode is on. iOS slows the chips and the screen down with it.
+extern "C" int PocketPetLowPower(void)
+{
+    return [[NSProcessInfo processInfo] isLowPowerModeEnabled] ? 1 : 0;
+}
+
+// How many pictures a second the screen can show: 120 on a Pro since the 13, 60 on others.
+extern "C" int PocketPetScreenRate(void)
+{
+    return (int)[UIScreen mainScreen].maximumFramesPerSecond;
 }
 
 // What the graphics chip's shapes and pictures take, part of the memory used above.

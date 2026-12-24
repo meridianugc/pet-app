@@ -1,5 +1,6 @@
 #if UNITY_IOS
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
@@ -12,6 +13,19 @@ namespace PocketPet.EditorTools
     /// the game data ships inside the framework, and the bridge header is public.
     public static class XcodePostProcess
     {
+        /// Unity 6.3 holds a hot phone to 30 frames a second, and a very hot one to 15, whatever the game asks for.
+        /// The game picks its own pace for a hot phone (FramePace), so this hands the choice back to it.
+        static void OwnPace(string path)
+        {
+            string file = Path.Combine(path, "Classes", "UnityAppController+Thermal.mm");
+            if (!File.Exists(file)) { Debug.LogWarning("[PocketPet] No thermal frame rate code in the Xcode project."); return; }
+            string text = File.ReadAllText(file);
+            var start = Regex.Match(text, @"adjustFrameRateForThermalState:\s*\([^)]*\)\s*(\w+)\s*\{");
+            if (!start.Success) { Debug.LogWarning("[PocketPet] The thermal frame rate code has changed, hot phones stay held to 30:\n" + text); return; }
+            File.WriteAllText(file, text.Insert(start.Index + start.Length, "\n    return " + start.Groups[1].Value + ";   // Pocket Pet paces itself\n"));
+            Debug.Log("[PocketPet] The game picks its own pace on a hot phone.");
+        }
+
         [PostProcessBuild(100)]
         public static void OnPostprocessBuild(BuildTarget target, string path)
         {
@@ -45,6 +59,7 @@ namespace PocketPet.EditorTools
                 if (!text.Contains("PocketPetBridge.h"))
                     File.WriteAllText(umbrella, text + "\n#import <UnityFramework/PocketPetBridge.h>\n");
             }
+            OwnPace(path);
             string plistPath = Path.Combine(path, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);

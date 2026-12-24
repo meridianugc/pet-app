@@ -39,12 +39,16 @@ namespace PocketPet
         [DllImport("__Internal")] static extern long PocketPetMemoryUsed();
         [DllImport("__Internal")] static extern long PocketPetMemoryLeft();
         [DllImport("__Internal")] static extern int PocketPetHeat();
+        [DllImport("__Internal")] static extern int PocketPetLowPower();
+        [DllImport("__Internal")] static extern int PocketPetScreenRate();
         [DllImport("__Internal")] static extern long PocketPetMemoryGraphics();
         [DllImport("__Internal")] static extern int PocketPetBuildNumber();
 #else
         static long PocketPetMemoryGraphics() => 0;
         static int PocketPetBuildNumber() => 0;
         static int PocketPetHeat() => 0;
+        static int PocketPetLowPower() => 0;
+        static int PocketPetScreenRate() => 60;
         /// Everything the game holds, graphics included, the way the phone counts it (on Linux the graphics are
         /// drawn by the processor, so they're in here too).
         static long PocketPetMemoryUsed()
@@ -65,6 +69,7 @@ namespace PocketPet
         }
         /// 0 cool, 1 warm, 2 hot (the phone slows itself down), 3 critical.
         public static int Heat => PocketPetHeat();
+        static readonly int ScreenRate = PocketPetScreenRate();
         static readonly string[] HeatWords = { "cool", "warm", "hot", "critical" };
         public static float LeftGb => PocketPetMemoryLeft() / 1073741824f;
 
@@ -80,7 +85,7 @@ namespace PocketPet
             {
                 if (File.Exists(I.alive)) { I.LastCrash = File.ReadAllText(I.alive); File.Delete(I.alive); }
                 if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) File.Delete(I.file);
-                I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB");
+                I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB, {Screen.width}x{Screen.height} at up to {ScreenRate} a second");
             }
             catch (Exception) { }
             Application.lowMemory += I.Low;
@@ -95,7 +100,7 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {Work()}{UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {Work()}{UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}{(PocketPetLowPower() != 0 ? ", low power mode" : "")}, look {Tier}, {(Where != null ? Where() : "")}";
 
         // How long the scripts, the draw commands and the graphics chip each took, so a slow stretch shows which one it was.
         readonly FrameTiming[] timing = new FrameTiming[1];
@@ -166,7 +171,7 @@ namespace PocketPet
         {
             if (Free) return;
             int was = Pace.Target;
-            if (!Pace.Feed(dt, Heat >= 2)) return;
+            if (!Pace.Feed(dt, Heat, ScreenRate)) return;
             Application.targetFrameRate = Pace.Target;
             Write($"{DateTime.Now:HH:mm:ss} pace {was} to {Pace.Target} a second, {Pace.Uneven * 100:0}% of frames were uneven, {HeatWords[Mathf.Clamp(Heat, 0, 3)]}");
         }
@@ -177,8 +182,8 @@ namespace PocketPet
         /// turns out too much for the phone, it waits twice as long before trying again.
         void Judge()
         {
-            // A steady 40 is smooth enough to keep everything on.
-            slow = Fps < (Pace.Target == 40 ? 37 : 46) ? slow + 1 : Mathf.Max(0, slow - 2);
+            // A steady 40 is smooth enough to keep everything on. So is what a hot phone is held to: that isn't the look's fault.
+            slow = Fps < (Pace.Target == 40 || Pace.Most == 40 ? 37 : Pace.Most == 30 ? 27 : 46) ? slow + 1 : Mathf.Max(0, slow - 2);
             good = Fps > 56 && Heat < 2 ? good + 1 : 0;
             if (slow >= 10 && Tier < 2)
             {
