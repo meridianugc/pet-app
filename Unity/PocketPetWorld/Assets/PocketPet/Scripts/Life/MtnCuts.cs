@@ -67,6 +67,9 @@ namespace PocketPet
                     Each(c, i, c.Half + Reach, (k, d, t, y, s) =>
                     {
                         if (c.Roofed(s)) return;
+                        // Past the end of the open stretch, towards a tunnel mouth: leave the hill alone. The round
+                        // end dug a bowl 80 m across into the mountain over the portal, ringed by a sheer wall.
+                        if ((t < 0 && c.Roofed(s - 40)) || (t > 1 && c.Roofed(s + 40))) return;
                         // A rock face up from the shoulder, a little steeper than 1:1, broken up like the rest of the
                         // mountain so it doesn't read as a smooth ramp from town.
                         float rise = Mathf.Max(0, d - (c.Half + 2));
