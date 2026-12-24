@@ -216,6 +216,10 @@ namespace PocketPet
             return t;
         }
 
+        /// A place in the room as a group's own children need it. P is the place itself: under a group that has
+        /// already been moved there, it lands the piece kilometres outside the room.
+        Vector3 In(GameObject group, float x, float y, float z) => P(x, y, z) - group.transform.position;
+
         GameObject Group(string name, Vector3 local)
         {
             var g = new GameObject(name);

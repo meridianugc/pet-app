@@ -587,7 +587,7 @@ namespace PocketPet
                 new RadialDial.Item { Label = "Sunset charter", Sub = t >= 2 ? "The twin, six guests and champagne, down the coast and back." : "Needs the twin: pave it into Eastgate Regional first.", Icon = "airplane-departure", Tag = t >= 2 ? "+$" + (t >= 3 ? 4200 : 2600) : "Regional", Enabled = t >= 2, Pick = () => StartCoroutine(FieldFlight(2, false)) },
                 new RadialDial.Item { Label = "Los Halcones run", Sub = !Save.dealOn || !Save.cartel ? "Los Halcones fly with you once you know them." : !night ? "They only meet you after dark (8 PM to 5 AM)." : g < 0 ? "Nothing open to you to carry." : "Out over the ocean to meet their boat, " + q + " " + Goods[g].name.ToLower() + " for your stash. The coast guard is out there.", Icon = "package", Tag = g >= 0 ? "$" + cost.ToString("N0") : "Locked", Enabled = Save.dealOn && Save.cartel && night && g >= 0 && Save.money + Save.dirty >= cost, Pick = () => StartCoroutine(FieldFlight(3, false)) },
             };
-            Hud.OpenDial("Fly", items, new RadialDial.Options { Icon = "airplane", Text = "Pick a flight. You take off, fly the route and flare the landing yourself." });
+            Hud.OpenDial("Fly", items, new RadialDial.Options { Icon = "airplane", Text = "Pick a flight. The plane flies its route, and you tap to flare the landing." });
         }
 
         int HalconesGood()
