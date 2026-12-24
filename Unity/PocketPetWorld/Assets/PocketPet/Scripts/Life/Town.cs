@@ -83,7 +83,8 @@ namespace PocketPet
         void Lay()
         {
             // Grass under the whole town (the home lawn sits on top of it).
-            Look.GroundHole(root, Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, World.yMax), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            Look.GroundHole(root, Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, NorthZ), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(Mtn.East, NorthZ, RiverW, World.yMax))) Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
@@ -143,6 +144,7 @@ namespace PocketPet
             PlanI35();
             PlanDiagonals();
             PlanBeltway();
+            PlanCargo();
 
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
@@ -777,7 +779,7 @@ namespace PocketPet
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
-            return !WayStopsWalk(p);
+            return !CargoTunnel.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
 
         /// Can you walk from one spot to the next? Like Walkable, but parking garages have their own

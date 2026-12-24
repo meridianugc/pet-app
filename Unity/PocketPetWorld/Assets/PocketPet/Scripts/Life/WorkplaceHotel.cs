@@ -49,7 +49,7 @@ namespace PocketPet
             Lobby2(k, walnut, brass, stone, plaster, navy, dark, linen, warm, Block);
             Room914(k, walnut, brass, plaster, navy, dark, linen, warm, steel, Block);
             Pool(k, stone, glass, linen, steel, Block);
-            k.Build(root, "Hotel parts");
+            k.Build(root, "Hotel parts", true, true);
             foreach (var (p, r) in new[] { (V(5, 4.2f, 5), 13f), (V(13, 4.2f, 10), 13f), (V(25, 2.6f, 5), 9f), (V(24, 2.6f, 11), 8f), (V(42, 6, 8), 18f) })
             {
                 var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.position = O + p;

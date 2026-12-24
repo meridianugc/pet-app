@@ -265,7 +265,7 @@ namespace PocketPet
             var lawn = Look.Lawn(0.35f);
             
             Look.Ground(root, Rect.MinMaxRect(Mtn.East, NorthZ, AirW, World.yMax + 140), -0.02f, lawn, "Far lawn");
-            Look.Ground(root, Rect.MinMaxRect(AirE, NorthZ, World.xMax + 30, World.yMax + 140), -0.02f, lawn, "Far lawn");
+            foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(AirE, NorthZ, World.xMax + 30, World.yMax + 140))) Look.Ground(root, r, -0.02f, lawn, "Far lawn");
             Look.Ground(root, Rect.MinMaxRect(AirW, World.yMax, AirE, World.yMax + 140), -0.02f, lawn, "Far lawn");
             Look.Ground(root, Rect.MinMaxRect(World.xMax, SandEdge, World.xMax + 30, NorthZ), -0.02f, lawn, "Far lawn");
 
@@ -274,7 +274,7 @@ namespace PocketPet
             void Hump(float x, float z)
             {
                 float rx = 22 + (float)rng.NextDouble() * 26, ry = 9 + (float)rng.NextDouble() * 14, rz = 18 + (float)rng.NextDouble() * 22;
-                if (NearStrip(x, z, 52) || NearCircuit(x, z, 52) || NearBelt(x, z, rx * 1.25f + 6) || NearBeltRoad(x, z, rx * 1.25f + 4) || NearField(x, z, rx * 1.25f + 8)) return;
+                if (NearStrip(x, z, 52) || NearCircuit(x, z, 52) || NearBelt(x, z, rx * 1.25f + 6) || NearBeltRoad(x, z, rx * 1.25f + 4) || NearField(x, z, rx * 1.25f + 8) || NearCargoCut(x, z, rx * 1.25f + 4)) return;
                 Hill(x, z, rx * 1.25f, ry * 0.75f, rz * 1.25f, rng.Next(1000));
             }
             for (float x = Mtn.East + 20; x < World.xMax + 20; x += 38)
@@ -298,7 +298,7 @@ namespace PocketPet
             for (float z = NorthZ + 10; z < World.yMax - 10; z += 17)
             {
                 var t0 = V(AirW - 10 - (float)rng.NextDouble() * 6, 0, z); if (!NearBelt(t0.x, t0.z, 2) && !NearBeltRoad(t0.x, t0.z, 3)) Tree(t0, 3.2f, 7f);
-                var t1 = V(AirE + 10 + (float)rng.NextDouble() * 6, 0, z); if (!NearBelt(t1.x, t1.z, 2) && !NearBeltRoad(t1.x, t1.z, 3)) Tree(t1, 3.2f, 7f);
+                var t1 = V(AirE + 10 + (float)rng.NextDouble() * 6, 0, z); if (!NearBelt(t1.x, t1.z, 2) && !NearBeltRoad(t1.x, t1.z, 3) && !NearCargoCut(t1.x, t1.z, 4)) Tree(t1, 3.2f, 7f);
             }
             for (float z = SandEdge + 10; z < NorthZ - 10; z += 17)
             {

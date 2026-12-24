@@ -33,10 +33,10 @@ namespace PocketPet
             SideRunway(k, SideW, "35L", "17R"); SideRunway(k, SideE, "35R", "17L");
             Tower(k, TowerAt);
             AirfieldLights(k);
-            // East end: Maple Air's two maintenance bays and the private jets.
-            Hangar(k, V(606, 0, 881), "MAPLE AIR  ·  MAINTENANCE", 90); Hangar(k, V(606, 0, 1010), "SKYLINE  ·  HANGAR 2", 90); Hangar(k, V(606, 0, 1138), "SUMMIT PRIVATE AVIATION", 90);
-            // West end: cargo, and the fire station.
-            Hangar(k, V(-5, 0, 881), "SKY CARGO", 270); Hangar(k, V(-5, 0, 1010), "SKY CARGO  ·  SORTING", 270);
+            // East end: Maple Air's maintenance bay and cargo, with its truck yard behind (TownCargo.cs).
+            Hangar(k, V(606, 0, 881), "MAPLE AIR  ·  MAINTENANCE", 90); Hangar(k, V(606, 0, 1010), "SKY CARGO", 90); Hangar(k, V(606, 0, 1138), "SKY CARGO  ·  SORTING", 90);
+            // West end: the private jets, Skyline's hangar, and the fire station.
+            Hangar(k, V(-5, 0, 881), "SUMMIT PRIVATE AVIATION", 270); Hangar(k, V(-5, 0, 1010), "SKYLINE  ·  HANGAR 2", 270);
             FireStation(k, V(0, 0, 1138));
             CargoYard(k, Rect.MinMaxRect(30, 968, 64, 1052));
             CargoYard(k, Rect.MinMaxRect(30, 846, 92, 908));
