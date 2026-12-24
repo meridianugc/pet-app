@@ -1,3 +1,4 @@
 viewsall
+viewsallnight
 memory
 longdrive
