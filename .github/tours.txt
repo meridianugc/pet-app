@@ -1,1 +1,2 @@
 strip
+# strip, at 60 steps a second
