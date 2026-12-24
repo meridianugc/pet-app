@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
-using UnityEngine.Scripting;
 
 namespace PocketPet
 {
@@ -19,7 +18,7 @@ namespace PocketPet
 #endif
         static readonly List<(string what, double ms)> steps = new List<(string, double)>();
         static readonly Dictionary<string, (double ms, int n)> jobs = new Dictionary<string, (double, int)>();
-        static long from; static double before, engine; static int cleaned; static bool on, holding; static long kept; static int heldAt;
+        static long from; static double before, engine; static int cleaned; static bool on;
 
         public static long Now => Stopwatch.GetTimestamp();
         static double Since(long t) => (Stopwatch.GetTimestamp() - t) * 1000.0 / Stopwatch.Frequency;
@@ -29,30 +28,11 @@ namespace PocketPet
             on = true; steps.Clear(); jobs.Clear();
             before = PocketPetSinceStart(); engine = UnityEngine.Time.realtimeSinceStartupAsDouble;
             cleaned = GC.CollectionCount(0); from = Now;
-            // Left alone, script memory is searched for garbage every few megabytes: hundreds of times while the world is
-            // built, each one stopping everything. Building decides when instead (Breathe).
-            holding = true; heldAt = UnityEngine.Time.frameCount; kept = GC.GetTotalMemory(false);
-            GarbageCollector.GCMode = GarbageCollector.Mode.Manual;
-        }
-
-        const long Room = 96L << 20;      // how much may pile up before it's cleaned
-
-        /// Called often while the world is built: cleans script memory once enough has piled up since last time.
-        public static void Breathe()
-        {
-            if (!holding || GC.GetTotalMemory(false) < kept + Room) return;
-            long t = Now; GC.Collect(); kept = GC.GetTotalMemory(false); Job("clearing script memory", t);
-        }
-
-        /// Back to cleaning by itself. Called every frame, so it's back on even if the building broke off halfway.
-        public static void LetGo()
-        {
-            if (!holding || UnityEngine.Time.frameCount <= heldAt) return;
-            holding = false; GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
+            // (Cleaning script memory by hand while building saved 1 second in 34 and left the game 400 MB bigger. Don't.)
         }
 
         /// Everything since the last call was this step.
-        public static void Did(string what) { if (!on) return; Breathe(); steps.Add((what, Since(from))); from = Now; }
+        public static void Did(string what) { if (!on) return; steps.Add((what, Since(from))); from = Now; }
 
         /// Runs the steps one after the other and times each.
         public static void Run(params Action[] all) { foreach (var a in all) { a(); Did(a.Method.Name); } }

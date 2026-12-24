@@ -63,6 +63,7 @@ namespace PocketPet
             awayFrom = Save.lastSeen;
             if (!Shooting) StartCoroutine(AwayCheck(4f));
             ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true;
+            Town.GrowAhead();
             Launch.Did("your save");
             Home = Home.Build(transform);
             Rig = CameraRig.Build(transform, Home.Center);
@@ -89,6 +90,7 @@ namespace PocketPet
             Launch.Did("CleanUpWorld");
             Town.Wild();        // trees and bushes on whatever land is still empty
             Launch.Did("Wild");
+            Town.MountainPainted();
             Town.Bundle();
             Launch.Did("Bundle");
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
@@ -176,6 +178,7 @@ namespace PocketPet
             yield return null;
             Launch.Did("rest"); yield return null; Launch.Did("first pictures");
             string launch = Launch.End(14); Perf.Write(launch); Debug.Log("[PocketPet] " + launch); if (Shooting) Debug.Log("[PocketPet] " + Launch.All);
+            Trees.Forget();
             var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null;
             GC.Collect();
             Debug.Log("[PocketPet] World built, holding " + PerfLog.UsedGb.ToString("0.00") + " GB (" + PerfLog.Split() + ")");

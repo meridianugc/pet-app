@@ -122,7 +122,6 @@ namespace PocketPet
 
         void Update()
         {
-            Launch.LetGo();
             float dt = Time.unscaledDeltaTime;
             since += dt;
             if (Measure()) return;
