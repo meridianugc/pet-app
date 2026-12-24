@@ -226,6 +226,7 @@ namespace PocketPet
             if (this == null || Rig == null) return;
             if (shopKept != null && MyCar != null) { ShopUndoPreview(); }
             shopKept = null; shopRoot = null; shopCards = null; shopGroups = null;
+            Livery.Forget(); Livery.Forget(finishArt);
             HideBayWalls(false);
             if (MyCar != null) SaveCar();
             if (InCar)

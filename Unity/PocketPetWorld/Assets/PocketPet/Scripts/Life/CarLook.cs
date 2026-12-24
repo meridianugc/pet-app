@@ -726,6 +726,14 @@ namespace PocketPet
 
         static readonly Dictionary<string, Sprite> swatches = new Dictionary<string, Sprite>();
 
+        /// The shop closed: its swatches go, or every color ever tried on would stay in memory.
+        public static void Forget() => Forget(swatches);
+        public static void Forget(Dictionary<string, Sprite> drawn)
+        {
+            foreach (var s in drawn.Values) if (s != null) { UnityEngine.Object.Destroy(s.texture); UnityEngine.Object.Destroy(s); }
+            drawn.Clear();
+        }
+
         /// A rounded swatch of the design in your own colors, for its card.
         public static Sprite Swatch(int kind, Color paint, Color second, string number)
         {
@@ -748,7 +756,7 @@ namespace PocketPet
                 }
             });
             var t = new Texture2D(Wd, Hi, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            t.SetPixels32(px); t.Apply(false);
+            t.SetPixels32(px); t.Apply(false, true);
             s = Sprite.Create(t, new Rect(0, 0, Wd, Hi), new Vector2(0.5f, 0.5f), 100);
             swatches[key] = s;
             return s;

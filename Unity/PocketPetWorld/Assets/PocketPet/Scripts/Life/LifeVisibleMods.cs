@@ -35,7 +35,7 @@ namespace PocketPet
         void BuildVisibleMods(Car c)
         {
             if (c == null) return;
-            var old = c.transform.Find("Engine mods"); if (old != null) Destroy(old.gameObject);
+            var old = c.transform.Find("Engine mods"); if (old != null) Scrap(old);
             EnsurePerf();
             int turbo = PerfLevel(0), sc = PerfLevel(1), intake = PerfLevel(3), exh = PerfLevel(4), brakes = PerfLevel(10), light = PerfLevel(11), nos = Mathf.Clamp(Save.nitrous, 0, 2);
             if (turbo + sc + intake + exh + brakes + light + nos == 0) return;
