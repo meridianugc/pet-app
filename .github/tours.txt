@@ -1,3 +1,10 @@
 viewsday
 viewsnight
 memory
+cargo
+airroads
+deploy
+armor
+gunstuck
+insides1
+insides4
