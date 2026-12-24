@@ -87,6 +87,13 @@ jobs:
             /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$WIDGET"
           fi
           echo "Build number $BUILD_NUMBER"
+          # Left alone, Unity holds a hot phone to 30 frames a second.
+          THERMAL="$RUNNER_TEMP/game/PocketPet/Classes/UnityAppController+Thermal.mm"
+          if [ -f "$THERMAL" ] && ! grep -q "Pocket Pet paces itself" "$THERMAL"; then
+            cat "$THERMAL"
+            echo "::error::Unity's 30 frames a second cap for hot phones is still in the game."
+            exit 1
+          fi
 
       - name: Write the API key
         env:
