@@ -200,6 +200,13 @@ namespace PocketPet
             }
         }
 
+        /// Would a sign post here stand in a street?
+        bool PostOnRoad(float x, float z)
+        {
+            foreach (var r in Roads) { if (r.Sky || r.Mountain) continue; var a = r.Area; if (x > a.xMin - 0.5f && x < a.xMax + 0.5f && z > a.yMin - 0.5f && z < a.yMax + 0.5f) return true; }
+            return false;
+        }
+
         void RoadSign(Road r, float s, int dir, string text, string color)
         {
             if (s < r.From + 6 || s > r.To - 6) return;

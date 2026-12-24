@@ -27,8 +27,10 @@ namespace PocketPet
         {
             // Eastgate Boulevard carries on north past the I-25 stack and turns west into the field.
             var eg = Roads.Find(r => r.Name == "Eastgate Boulevard");
-            if (eg != null) eg.To = FieldRoadZ;
-            Roads.Add(new Road { Name = "Airfield Road", Horizontal = true, At = FieldRoadZ, From = 1600, To = EastgateX, Width = 10 });
+            // Each is one road all the way, past the field to Exit 84 and to Circuit Road: a road in two
+            // pieces gets no lane lines, and the GPS can't cross the seam.
+            if (eg != null) eg.To = Exit84Z;
+            Roads.Add(new Road { Name = "Airfield Road", Horizontal = true, At = FieldRoadZ, From = CircuitRdX, To = EastgateX, Width = 10 });
         }
 
         /// The no-go land north of the old edge east of the circuit, with the field and its road cut out of it.
@@ -38,7 +40,7 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(1398, z0, FieldX0, zMax));                                   // between the circuit and the field
             Solids.Add(Rect.MinMaxRect(FieldX0, z0, FieldGasX - 14, FieldRoadZ - rw));             // south of the road, west of the boulevard...
             Solids.Add(Rect.MinMaxRect(FieldGasX - 14, z0, FieldGasX + 14, FieldRoadZ - 23));      // ...with room for the gas station on the way in
-            Solids.Add(Rect.MinMaxRect(FieldGasX + 14, z0, EastgateX - rw, FieldRoadZ - rw));
+            Solids.Add(Rect.MinMaxRect(FieldGasX + 14, z0, EastgateX - rw, FieldRoadZ - rw - 8));      // room to cut the corner
             Solids.Add(Rect.MinMaxRect(EastgateX + rw, z0, xMax, zMax));                             // east of the boulevard
             Solids.Add(Rect.MinMaxRect(FieldX1, FieldRoadZ + rw, EastgateX + rw, zMax));            // under the beltway, north of the road (OpenBeltRoads cuts the boulevard through it)
             Solids.Add(Rect.MinMaxRect(FieldX0, FieldZ1, FieldX1, zMax));                           // north of the fence
