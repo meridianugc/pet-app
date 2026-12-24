@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 297287616
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 478438816
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,98 +26,68 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.096 seconds
-53-- Finished resetting the current domain, in  0.003 seconds
+52-- Loaded All Assemblies, in  0.065 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
 72:[PocketPet] Catalog has 583 models.
-73-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-74-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-75-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-76-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-77-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-78-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+73-PocketPet Gas stations added: 8 (188 ms), index+audit 571 ms | Solids audit: 7648 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 26379 meshes, 157804 upright cells
+74:[PocketPet] Groves on open land: 342
+75:[PocketPet] Street paint: 16383 pieces into 679
+76:[PocketPet] Sorted by size: 17697 and 3793
+77:[PocketPet] Spare mesh copies freed: 180 meshes, 0 MB
+78:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+79-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+80-Unloading 4579 unused Assets to reduce memory usage. Loaded Objects now: 300624.
+81-Total: 90.135205 ms (FindLiveObjects: 21.439086 ms CreateObjectMapping: 4.485675 ms MarkObjects: 58.767414 ms  DeleteObjects: 5.442339 ms)
+82-
+83:[PocketPet] World built, holding 2.15 GB (engine 420 of 567 MB, scripts 221 of 242 MB, graphics 0 MB)
+84:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+85-[navy] map fleet at (6000.00, 0.00, 2900.00), walkable at spawn True, pier walkable True, water walkable False
+86:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+87-[Voice] M2: Gun's manned, Captain. You have the conn. I'll take what you put in front of me.
+88-[navy] harbor: ship True destroyer, model True, ships 8, hold fire True
+89-[navy] destroyer size (11.80, 27.21, 80.02), turret True, gun True
+90-[navy]   destroyer side 0 at (36.40, -1.60, 92.00) fits True
+91-[navy]   patrolboat side 0 at (81.60, -1.60, 78.00) fits True
+92-[navy]   patrolboat side 0 at (66.40, -1.60, 84.00) fits True
 --
-24682:[PocketPet] Groves on open land: 363
-24683-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-24684-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-24685-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-24686-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-24687-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-24688-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-26441:[PocketPet] Street paint: 17233 pieces into 879
-26442:[PocketPet] Sorted by size: 17683 and 3793
-26443-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-26444-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-26445-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-26446-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-26447-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-26448-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-33355:[PocketPet] Spare mesh copies freed: 3748 meshes, 0 MB
-33356-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33357-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33358-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33359-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33360-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33361-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-33492:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-33493-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33494-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33495-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33496-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33497-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33498-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-33990:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-33991-[navy] map fleet at (6000.00, 0.00, 1600.00), walkable at spawn True, pier walkable True, water walkable False
-33992:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-33993-[Voice] M2: Gun's manned, Captain. You have the conn. I'll take what you put in front of me.
-33994-[navy] harbor: ship True destroyer, model True, ships 8, hold fire True
-33995-[navy] destroyer size (11.80, 27.21, 80.03), turret True, gun True
-33996-[navy]   destroyer side 0 at (36.40, -1.60, 92.00) fits True
-33997-[navy]   patrolboat side 0 at (81.60, -1.60, 78.00) fits True
-33998-[navy]   patrolboat side 0 at (66.40, -1.60, 84.00) fits True
---
-34017:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34018-[navy] home: stage 0, missions 1
-34019-[Voice] M2: I have the conn. You're on the 5-inch. Swipe to train the gun, FIRE to shoot, hold GUNS for the close-in mount.
-34020:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34021-[Voice] M2: We're hit! Damage control, report!
-34022-[Voice] M2: We're hit! Damage control, report!
-34023-[navy] freighter: hp 2700, gunboats 2, turret yaw 120.288
-34024-[Voice] M2: We're hit! Damage control, report!
-34025-[Voice] M2: We're hit! Damage control, report!
-34026-[Voice] M2: She's breaking up! The freighter's going down!
---
-34029:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34030-[Voice] M2: Boat's yours, Captain. Dive with minus, surface with plus. Periscope's up at periscope depth.
-34031-[navy] recon: sub True, model True, periscope True
-34032-[navy] sub size (10.00, 16.25, 59.40)
-34033:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34034-[Voice] M2: Periscope depth. Up scope when you're ready.
-34035-[navy] periscope depth: y -9.5
-34036-[Voice] M2: Close enough. Periscope depth, up scope, and get pictures of the freighter and a gunboat.
-34037-[navy] recon stage 2
-34038:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34039-[Voice] M2: Got it. Arms freighter on film. Now one of the gunboats.
-34040-[Voice] M2: Got it. Red Talon gunboat on film. That's everything. Take us home.
-34041-[navy] photos 2, stage 9
-34042-[Voice] M2: Boat's yours, Captain. Dive with minus, surface with plus. Periscope's up at periscope depth.
-34043:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34044:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34045-[Voice] M2: Tube 2 fired electrically. Torpedo running.
-34046:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34047-[Voice] M2: Hit! She's still making way!
-34048-[Voice] M2: All tubes loaded.
-34049-[navy] torpedoes 0, tubes 4
-34050-[navy] after torpedo: freighter hp 1200 dead False
-34051-[Voice] M2: Gunboat's turning toward us! They've got us!
-34052-[navy] hunted: gunboat alert 2, charges 0, sub hull 1800
-34053:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34054:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34055-[navy] back: in ship False, ships 0, deployed False
-34056:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+112:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+113-[navy] home: stage 0, missions 1
+114-[Voice] M2: I have the conn. You're on the 5-inch. Swipe to train the gun, FIRE to shoot, hold GUNS for the close-in mount.
+115:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+116-[Voice] M2: We're hit! Damage control, report!
+117-[Voice] M2: We're hit! Damage control, report!
+118-[Voice] M2: We're hit! Damage control, report!
+119-[navy] freighter: hp 2700, gunboats 2, turret yaw 98.83359
+120-[Voice] M2: She's breaking up! The freighter's going down!
+121-[navy] after: stage 2
+122:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+123-[Voice] M2: Boat's yours, Captain. Dive with minus, surface with plus. Periscope's up at periscope depth.
+124-[navy] recon: sub True, model True, periscope True
+125-[navy] sub size (10.00, 16.25, 59.40)
+126:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+127-[Voice] M2: Periscope depth. Up scope when you're ready.
+128-[navy] periscope depth: y -9.5
+129-[Voice] M2: Close enough. Periscope depth, up scope, and get pictures of the freighter and a gunboat.
+130-[navy] recon stage 2
+131:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+132-[Voice] M2: Got it. Arms freighter on film. Now one of the gunboats.
+133-[Voice] M2: Got it. Red Talon gunboat on film. That's everything. Take us home.
+134-[navy] photos 2, stage 9
+135-[Voice] M2: Boat's yours, Captain. Dive with minus, surface with plus. Periscope's up at periscope depth.
+136:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+137:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+138-[Voice] M2: Tube 2 fired electrically. Torpedo running.
+139:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+140-[Voice] M2: Hit! She's still making way!
+141-[Voice] M2: All tubes loaded.
+142-[navy] torpedoes 0, tubes 4
+143-[navy] after torpedo: freighter hp 1200 dead False
+144-[Voice] M2: Gunboat's turning toward us! They've got us!
+145-[navy] hunted: gunboat alert 2, charges 0, sub hull 1520
+146:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+147:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+148-[navy] back: in ship False, ships 0, deployed False
+149:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
