@@ -239,6 +239,21 @@ namespace PocketPet
                     Note("968-gps-red-mesa: route corners " + routeRaw.Count + ": " + sr6);
                     ClearWaypoint(false);
                 }
+                var bay = T.Places.Find(p => p.Id == "Bayview Heights");
+                if (bay != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop(); MyCar.transform.SetPositionAndRotation(new Vector3(Town.BayviewX + 2, 0.4f, 260), Quaternion.identity);
+                    float t = 0; while (t < 20 && !bay.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(4f);
+                    Note("bayview heights near " + (bay.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(1700, 2, Town.HarborViewZ), 250, 16, 60);
+                    yield return snap("969-bayview-harbor-view-lane", 3f);
+                    Cam(new Vector3(Town.BayviewX, 2, Town.BayviewTop + 6), 180, 14, 40);
+                    yield return snap("970-bayview-overlook", 3f);
+                    Cam(new Vector3(1670, 10, 270), 200, 40, 280);
+                    yield return snap("971-bayview-from-above", 3f);
+                }
             }
             else if (exitsOnly)
             {
