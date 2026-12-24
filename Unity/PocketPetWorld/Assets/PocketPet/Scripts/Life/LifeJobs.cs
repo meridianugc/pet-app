@@ -17,12 +17,10 @@ namespace PocketPet
         Workplace JobRoom(string id)
         {
             if (jobRooms.TryGetValue(id, out var have) && have != null) return have;
-            int spot = 1;
             foreach (var c in Careers.All)
             {
-                if (c.Id == "business") continue;
-                if (c.Id != id) { if (c.Id != "army") spot++; continue; }
-                var w = jobRooms[id] = Workplace.Build(transform, id, id == "army" ? new Vector3(4000, 0, 200) : new Vector3(400, 0, 30 * spot));
+                if (c.Id == "business" || c.Id != id) continue;
+                var w = jobRooms[id] = Ready("job:" + id);
                 Common(w, c);
                 switch (id)
                 {
@@ -37,6 +35,14 @@ namespace PocketPet
                 return w;
             }
             return null;
+        }
+
+        static Vector3 JobSpot(string id)
+        {
+            if (id == "army") return new Vector3(4000, 0, 200);
+            int spot = 1;
+            foreach (var c in Careers.All) { if (c.Id == id) break; if (c.Id != "business" && c.Id != "army") spot++; }
+            return new Vector3(400, 0, 30 * spot);
         }
         int carried;   // the score of the dish or part you're carrying to its next stop
 

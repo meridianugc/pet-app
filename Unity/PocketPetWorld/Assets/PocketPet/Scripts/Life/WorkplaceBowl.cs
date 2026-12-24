@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -48,11 +49,13 @@ namespace PocketPet
                 for (int z = Mathf.FloorToInt(O.z + z0); z < O.z + z1; z++) Grid.Block(new Vector2Int(x, z));
         }
 
-        void Bowling()
+        IEnumerator BowlingSteps()
         {
             Shell("carpet", "#2A2440", "#2A2440", "#1C2E3A", "#1F8A8A", null, "#FF6F61", 0.6f, false);
+            yield return null;
             Exit.Title = "Front doors";
             var maple = Look.Wood("#D8B07A", 4);
+            yield return null;
             var gutter = Shapes.Mat(Shapes.Hex("#2E3340"), 0.85f);
             var chrome = Shapes.Mat(Shapes.Hex("#C9CED8"), 0.95f);
             var teal = Shapes.Mat(Shapes.Hex("#1F8A8A"), 0.4f);
@@ -65,16 +68,21 @@ namespace PocketPet
             var rng = new System.Random(77);
             for (int i = 0; i < 160; i++)
             {
+                yield return null;
                 float x = (float)rng.NextDouble() * W, z = (float)rng.NextDouble() * 5.6f;
                 if (x > 6.4f && x < 19.6f && z > 3.2f) continue;
                 Shapes.Cylinder(root, P(x, 0.006f, z), V(0.16f, 0.002f, 0.16f), Shapes.Glow(Shapes.Hex(i % 3 == 0 ? "#FF6F61" : i % 3 == 1 ? "#3FD0C9" : "#FFD23F")), "Confetti");
             }
 
+            yield return null;
             // ----- The lanes -----
             Look.Ground(root, new Rect(O.x + 6.4f, O.z + 3.4f, 13.2f, 2.8f), 0.01f, Look.Wood("#C99A64", 3), "Approach");
+            yield return null;
             BlockRect(6.4f, FoulZ, 19.6f, BowlD);
+            yield return null;
             for (int li = 0; li < 4; li++)
             {
+                yield return null;
                 float x = LaneXs[li];
                 var lane = new Lane();
                 Shapes.Box(root, P(x, 0.02f, (FoulZ + 18.6f) / 2), V(1.06f, 0.04f, 18.6f - FoulZ), maple, "Lane");
@@ -116,15 +124,19 @@ namespace PocketPet
                 lane.Spot = MakeThing(num, "lane" + li, "Lane " + (li + 1), V(x, 0, FoulZ - 1.3f), 0);
                 Lanes.Add(lane);
             }
+            yield return null;
             // Ball returns between lane pairs and racks of house balls.
             foreach (var x in new[] { 9.7f, 16.3f })
             {
+                yield return null;
                 Put(new[] { "ballReturn" }, V(x, 0, 4.6f), 180, V(0.9f, 0.75f, 1.9f), false);
                 BlockRect(x - 0.4f, 3.6f, x + 0.4f, 5.6f);
             }
+            yield return null;
             // Curved settees behind each pair.
             foreach (var x in new[] { 9.7f, 16.3f })
             {
+                yield return null;
                 for (int s = -2; s <= 2; s++)
                 {
                     var at = V(x + s * 0.62f, 0, 1.5f + Mathf.Abs(s) * 0.18f);
@@ -134,61 +146,88 @@ namespace PocketPet
                 BlockRect(x - 1.6f, 1.0f, x + 1.6f, 2.2f);
             }
 
+            yield return null;
             // ----- Shoe counter and snack bar (left) -----
             for (int i = 0; i < 4; i++) Put(new[] { "kitchenBar" }, V(1.7f + i, 0, 8.5f), 0, V(1.0f, 1.12f, 0.75f), false);
+            yield return null;
             Put(new[] { "shoeWall" }, V(3.2f, 0, 10.6f), 180, V(4.2f, 2.2f, 0.36f), false);
+            yield return null;
             Put(new[] { "computerScreen" }, V(2.2f, 1.12f, 8.5f), 0, V(0.42f, 0.38f, 0.18f), false);
+            yield return null;
             BlockRect(1.0f, 8.0f, 5.4f, 11.0f);
+            yield return null;
             Town.Sign(P(3.2f, 2.6f, 10.6f), 180, "SHOES", "#FF6F61", 1.6f, 0.4f, root);
+            yield return null;
             var shoeDesk = Group("Shoe desk", V(3.2f, 0, 8.5f));
             var sbx = shoeDesk.AddComponent<BoxCollider>(); sbx.center = V(0, 0.6f, 0); sbx.size = V(4.2f, 1.2f, 0.9f);
             ShoeDesk = MakeThing(shoeDesk, "shoes", "Shoe counter", V(3.2f, 0, 7.4f), 0);
             Person("deskclerk", "Dot", "Casual2_Female", 2, 4, 2, 1, V(3.2f, 0, 9.3f), 180, false);
+            yield return null;
             // Snack bar with a pizza oven glow.
             for (int i = 0; i < 5; i++) Put(new[] { "kitchenBar" }, V(1.2f + i, 0, 15.2f), 0, V(1.0f, 1.12f, 0.75f), false);
+            yield return null;
             Put(new[] { "brickOven" }, V(3.2f, 0, 17.6f), 180, V(2.0f, 2.3f, 1.1f), false);
+            yield return null;
             Put(new[] { "fryer" }, V(5.0f, 0, 17.8f), 180, V(0.8f, 1.05f, 0.7f), false);
+            yield return null;
             Put(new[] { "kitchenFridge" }, V(1.3f, 0, 17.8f), 180, V(0.8f, 1.9f, 0.7f), false);
+            yield return null;
             for (int i = 0; i < 3; i++) Put(new[] { "pizza-box" }, V(4.9f, 1.12f + i * 0.05f, 15.2f), i * 5, V(0.42f, 0.05f, 0.42f), false);
+            yield return null;
             Put(new[] { "tapRow" }, V(2.0f, 1.12f, 15.35f), 0, V(0.9f, 0.5f, 0.3f), false);
+            yield return null;
             Town.Sign(P(3.2f, 2.7f, 18.0f), 180, "PIN PIZZA", "#1F8A8A", 2.2f, 0.45f, root);
+            yield return null;
             for (int i = 0; i < 3; i++) Put(new[] { "stoolBar", "stoolBarSquare" }, V(1.8f + i * 1.4f, 0, 14.4f), 0, V(0.45f, 0.75f, 0.45f));
+            yield return null;
             BlockRect(0.8f, 14.8f, 5.6f, 18.4f);
+            yield return null;
             var snack = Group("Snack bar", V(3.2f, 0, 15.2f));
             var nbx = snack.AddComponent<BoxCollider>(); nbx.center = V(0, 0.6f, 0); nbx.size = V(4.8f, 1.2f, 0.9f);
             SnackBar = MakeThing(snack, "snackbar", "Pin Pizza", V(3.2f, 0, 13.6f), 0);
             Person("cook", "Benny", "Casual_Male", 1, 2, 3, 0, V(3.2f, 0, 16.2f), 180, false);
+            yield return null;
             for (int i = 0; i < 2; i++)
             {
+                yield return null;
                 Put(new[] { "tableRound" }, V(2.0f + i * 2.4f, 0, 12.0f), 0, V(0.9f, 0.76f, 0.9f), false);
                 BlockRect(1.5f + i * 2.4f, 11.5f, 2.5f + i * 2.4f, 12.5f);
             }
 
+            yield return null;
             // ----- Arcade (right) -----
             var cabColors = new[] { "#7C5CFF", "#FF6F61", "#3FD0C9", "#FFD23F", "#2D6CDF" };
             for (int i = 0; i < 5; i++)
             {
+                yield return null;
                 float z = 8.0f + i * 1.6f;
                 var cab = Holder("Arcade " + i);
                 Town.Fit.Make(cab.transform, "arcade", P(24.95f, 0, z), 90, V(0.8f, 1.95f, 0.95f), i);
                 if (i == 2) Arcade = MakeThing(cab, "arcade", "Arcade games", V(23.8f, 0, z), 90);
             }
+            yield return null;
             BlockRect(24.4f, 7.4f, 26f, 15.4f);
+            yield return null;
             var claw = Holder("Claw machine");
             Town.Fit.Make(claw.transform, "clawGame", P(22.6f, 0, 17.6f), 0, V(1.2f, 2.2f, 1.2f), 3);
+            yield return null;
             BlockRect(21.9f, 16.9f, 23.3f, 18.3f);
+            yield return null;
             Claw = MakeThing(claw, "claw", "Claw machine", V(22.6f, 0, 16.4f), 0);
 
             // Big warm lights for the extra room.
             foreach (var p in new[] { V(13, 3.1f, 2.5f), V(3, 3.1f, 13), V(23, 3.1f, 12), V(13, 3.1f, 10), V(20, 3.1f, 4) })
             {
+                yield return null;
                 var l = new GameObject("Light").AddComponent<Light>();
                 l.transform.SetParent(root, false); l.transform.position = O + p;
                 l.type = LightType.Point; l.range = 12; l.intensity = 0.9f; l.color = Shapes.Hex("#FFE6C8"); l.shadows = LightShadows.None;
             }
+            yield return null;
             // Neon strips along the side walls.
             foreach (var x in new[] { 0.05f, W - 0.05f })
             {
+                yield return null;
                 Shapes.Box(root, P(x, 2.9f, BowlD / 2), V(0.04f, 0.06f, BowlD), Shapes.Glow(Shapes.Hex("#3FD0C9")), "Neon");
                 Shapes.Box(root, P(x, 2.75f, BowlD / 2), V(0.04f, 0.04f, BowlD), Shapes.Glow(Shapes.Hex("#FF6F61")), "Neon");
             }

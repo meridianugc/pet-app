@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace PocketPet
@@ -18,21 +19,25 @@ namespace PocketPet
             for (int s = 0; s < 2; s++) liftDoors[zone, s].position = O + V(LiftX[zone] + (s == 0 ? -1 : 1) * (0.5f + open * 0.92f), 1.2f, 15.0f);
         }
 
-        void HotelInside()
+        IEnumerator HotelInsideSteps()
         {
             S = O;
             entryAt = O + V(9, 0, 1.8f); centerAt = O + V(9, 0, 8);
             var k = new Kit();
             var walnut = Look.Wood("#7A5238", 1); var brass = Shapes.Mat(Shapes.Hex("#C49A4A"), 0.85f); var stone = EuroTex.Stone("#C9BCA4");
+            yield return null;
             var plaster = Look.Paint("#E9E1D3"); var navy = Look.Paint("#26394F"); var dark = Shapes.Mat(Shapes.Hex("#22262D"), 0.5f); var linen = Shapes.Mat(Shapes.Hex("#F4F1EA"), 0.15f);
+            yield return null;
             var glass = Shapes.Mat(Shapes.Hex("#8FB9D2"), 0.95f); var warm = Shapes.Glow(Shapes.Hex("#FFE3B0")); var steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.75f);
             windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
             void Block(float x0, float x1, float z0, float z1) { for (int x = Mathf.FloorToInt(x0); x < Mathf.CeilToInt(x1); x++) for (int z = Mathf.FloorToInt(z0); z < Mathf.CeilToInt(z1); z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z)); }
             Block(18, 20, 0, 18); Block(30, 32, 0, 18);
 
+            yield return null;
             // The elevators: brass doors in a walnut wall, a lit cab behind.
             for (int i = 0; i < 3; i++)
             {
+                yield return null;
                 float x = LiftX[i];
                 k.Box(walnut, P(x - 1.6f, 1.45f, 15.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x + 1.6f, 1.45f, 15.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x, 2.65f, 15.1f), V(2.0f, 0.5f, 0.3f), 0, 0.5f);
                 k.Box(dark, P(x, 0.01f, 16.2f), V(2.2f, 0.02f, 2.0f), 0, 0.5f); k.Box(steel, P(x, 1.3f, 17.2f), V(2.4f, 2.6f, 0.1f), 0, 0.5f);
@@ -46,12 +51,17 @@ namespace PocketPet
                 Block(x - 2.2f, x + 2.2f, 15, 18);
             }
 
+            yield return null;
             Lobby2(k, walnut, brass, stone, plaster, navy, dark, linen, warm, Block);
+            yield return null;
             Room914(k, walnut, brass, plaster, navy, dark, linen, warm, steel, Block);
+            yield return null;
             Pool(k, stone, glass, linen, steel, Block);
+            yield return null;
             k.Build(root, "Hotel parts", true, true);
             foreach (var (p, r) in new[] { (V(5, 4.2f, 5), 13f), (V(13, 4.2f, 10), 13f), (V(25, 2.6f, 5), 9f), (V(24, 2.6f, 11), 8f), (V(42, 6, 8), 18f) })
             {
+                yield return null;
                 var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.position = O + p;
                 l.type = LightType.Point; l.range = r; l.intensity = 0.95f; l.color = Shapes.Hex("#FFE6C2"); l.shadows = LightShadows.None;
             }

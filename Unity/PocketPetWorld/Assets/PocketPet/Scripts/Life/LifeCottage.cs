@@ -39,7 +39,7 @@ namespace PocketPet
 
         Workplace BuildCottage()
         {
-            cottageRoom = Workplace.Build(transform, "cottage", CottageAt);
+            cottageRoom = Ready("cottage");
             cottageRoom.Exit.Add(new Act { Name = "Go outside", Minutes = 1, OnDone = l => l.LeaveCottage() });
             return cottageRoom;
         }

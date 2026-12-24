@@ -59,7 +59,28 @@ namespace PocketPet
         System.Collections.IEnumerator steps;
         /// Still being put together (it's built a piece at a time as you drive up).
         public bool Unfinished => steps != null;
-        public void BuildSome() { if (steps != null && !steps.MoveNext()) steps = null; }
+        Town.Decor decor; string[] shop;
+        /// The longest single piece so far, in milliseconds: how long a room can hold up a frame.
+        public double LongestPiece { get; private set; }
+
+        public void BuildSome()
+        {
+            if (steps == null) return;
+            // Colors and the shop's name are set for one room at a time; other things may be built between our pieces.
+            var keep = Town.Fit.Look; string[] keepShop = { NextBizId, NextBizRoom, NextBizName, NextBizColor };
+            if (decor != null) Town.Fit.Look = decor;
+            if (shop == null) shop = keepShop;
+            (NextBizId, NextBizRoom, NextBizName, NextBizColor) = (shop[0], shop[1], shop[2], shop[3]);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try { if (!steps.MoveNext()) steps = null; }
+            catch { steps = null; throw; }
+            finally
+            {
+                LongestPiece = System.Math.Max(LongestPiece, clock.Elapsed.TotalMilliseconds);
+                decor = Town.Fit.Look; Town.Fit.Look = keep;
+                (NextBizId, NextBizRoom, NextBizName, NextBizColor) = (keepShop[0], keepShop[1], keepShop[2], keepShop[3]);
+            }
+        }
         public void FinishBuilding() { while (steps != null) BuildSome(); }
 
         void GreatHall() => steps = GreatHallSteps();

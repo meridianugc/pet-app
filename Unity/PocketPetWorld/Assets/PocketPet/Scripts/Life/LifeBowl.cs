@@ -25,7 +25,7 @@ namespace PocketPet
 
         Workplace BuildBowl()
         {
-            bowlRoom = Workplace.Build(transform, "bowl", new Vector3(860, 0, 30));
+            bowlRoom = Ready("bowl");
             Bowl.Exit.Add(new Act { Name = "Go outside", Minutes = 0, OnDone = l => l.LeaveBowl() });
             for (int i = 0; i < Bowl.Lanes.Count; i++)
             {

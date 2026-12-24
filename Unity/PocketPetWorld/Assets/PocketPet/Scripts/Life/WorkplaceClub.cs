@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -30,7 +31,7 @@ namespace PocketPet
 
         static readonly string[] ClubBodies = { "Casual2_Female", "Casual2_Male", "Casual3_Female", "Casual3_Male", "Casual_Male", "Suit_Female", "Casual_Bald", "Suit_Male" };
 
-        void Club()
+        IEnumerator ClubSteps()
         {
             var dark = Shapes.Mat(Shapes.Hex("#0F0D14"), 0.3f);
             var gold = Shapes.Mat(Shapes.Hex("#D4AF37"), 0.85f);
@@ -42,25 +43,36 @@ namespace PocketPet
                 Floor = "terrazzo", FloorHex = "#2A2434", Wall = "plaster", WallHex = "#3A2C4E", Back = "slabs", BackHex = "#2A2338", Dado = "panel", DadoHex = "#1E1829", DadoH = 1.2f, Trim = "#54406E", Frame = "#141218",
                 Ceil = "truss", CeilHex = "#26222E", H = 4.7f, Lamp = "none", View = null, Power = 0, Decor = Furnish("#4A3226", "#2A2236", "#C13BFF", "#C9C2D6", "#4B2F6B", "#B8924A", false, 0)
             }, 0, W, Doorway(2, 2.2f), Doorway(3, 3.0f), Doorway(0, 3.2f));
+            yield return null;
             Shapes.Box(root, P(W / 2, 3.7f, D - 0.02f), V(W, 0.06f, 0.06f), StripGlow, "Strip");
             foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 3.7f, D / 2), V(0.06f, 0.06f, D), StripGlow, "Strip");
+            yield return null;
             foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 0.08f, D / 2), V(0.05f, 0.05f, D), Shapes.Glow(Shapes.Hex("#2EC5FF")), "Floor strip");
 
+            yield return null;
             // The way out, on the left wall by the entrance.
             var door = Group("Exit door", V(0.05f, 0, 2.2f));
             Town.Fit.Door(door.transform, V(-0.05f, 0, 0), 270, "#17141D", true, "EXIT", "#1F9D5C");
+            yield return null;
             Exit = MakeThing(door, "exit", "Way out", V(1.1f, 0, 2.2f), 270);
             Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#6B1D2E");
 
+            yield return null;
             ClubBar(dark, chrome);
+            yield return null;
             ClubFloor(dark, chrome);
+            yield return null;
             ClubDj(dark, chrome);
+            yield return null;
             ClubVip(gold, dark);
+            yield return null;
             ClubBack(dark);
 
+            yield return null;
             // Dim purple house lights so the room never goes pitch black.
             foreach (var p in new[] { V(4, 3.3f, 4), V(22, 3.3f, 4), V(4, 3.3f, 14), V(22, 3.3f, 14), V(13, 3.3f, 9) })
             {
+                yield return null;
                 var l = new GameObject("House light").AddComponent<Light>();
                 l.transform.SetParent(root, false);
                 l.transform.position = O + p;
@@ -68,9 +80,10 @@ namespace PocketPet
                 HouseLights.Add(l);
             }
 
+            yield return null;
             CrowdRoot = new GameObject("Crowd").transform;
             CrowdRoot.SetParent(root, false);
-            ClubCrowd();
+            for (var part = ClubCrowdSteps(); part.MoveNext();) yield return null;
         }
 
         // ---------- The bar ----------
@@ -268,7 +281,7 @@ namespace PocketPet
             return g;
         }
 
-        void ClubCrowd()
+        IEnumerator ClubCrowdSteps()
         {
             var rng = new System.Random(31);
             // The dance floor: a loose crowd facing the booth, some in pairs facing each other.
@@ -276,14 +289,18 @@ namespace PocketPet
             for (int x = 0; x < 5; x++)
                 for (int z = 0; z < 4; z++)
                 {
+                yield return null;
                     var p = V(9.1f + x * 1.95f + (float)rng.NextDouble() * 0.7f - 0.35f, 0, 5.0f + z * 1.85f + (float)rng.NextDouble() * 0.6f - 0.3f);
                     if (Vector3.Distance(p, V(13, 0, 5.2f)) < 1.3f) continue;   // keep your spot open
                     spots.Add(p);
                 }
+            yield return null;
             // Shuffle so the floor fills evenly as the night goes on.
             for (int i = spots.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); var t = spots[i]; spots[i] = spots[j]; spots[j] = t; }
+            yield return null;
             for (int i = 0; i < spots.Count; i++)
             {
+                yield return null;
                 float yaw = (float)rng.NextDouble() * 50 - 25;
                 var a = Clubber(100 + i, spots[i], yaw);
                 var g = Moves(a, Groove.Mode.Dance, rng.Next(6), 0.8f + (float)rng.NextDouble() * 0.45f);
@@ -292,9 +309,11 @@ namespace PocketPet
                 Dancers.Add(a);
                 Grid.Block(HouseGrid.ToCell(O + spots[i]));
             }
+            yield return null;
             // A couple more dancing at the edge of the floor and in front of the booth.
             foreach (var p in new[] { V(8.0f, 0, 12.4f), V(18.2f, 0, 12.6f), V(11.0f, 0, 12.8f), V(15.2f, 0, 13.0f) })
             {
+                yield return null;
                 var a = Clubber(200 + Dancers.Count, p, 0);
                 var g = Moves(a, Groove.Mode.Dance, rng.Next(6), 1.1f);
                 g.Face = P(13, 0, 16);
@@ -302,27 +321,33 @@ namespace PocketPet
                 Grid.Block(HouseGrid.ToCell(O + p));
             }
 
+            yield return null;
             // Bar stools, and people standing at the near end of the bar.
             int k = 300;
             for (float z = 9.6f; z < 15f; z += 1.25f)
             {
+                yield return null;
                 if (Mathf.Abs(z - 12.1f) < 0.3f) continue;   // one stool free
                 var a = Clubber(k++, V(4.05f, 0, z), 270, true, 0.72f);
                 Moves(a, (k % 2 == 0) ? Groove.Mode.Sip : Groove.Mode.Chat, 0);
                 Drink(a);
                 Regulars.Add(a);
             }
+            yield return null;
             foreach (var (p, yaw) in new[] { (V(4.5f, 0, 6.4f), 250f), (V(5.3f, 0, 6.9f), 200f) })
             {
+                yield return null;
                 var a = Clubber(k++, p, yaw);
                 Moves(a, Groove.Mode.Sip, 0);
                 Drink(a, "#8FD3FF");
                 Regulars.Add(a);
                 Grid.Block(HouseGrid.ToCell(O + p));
             }
+            yield return null;
             // Chatting at the high tables.
             foreach (var z in new[] { 13.2f, 15.8f })
             {
+                yield return null;
                 var a = Clubber(k++, V(5.4f, 0, z), 90);
                 var b = Clubber(k++, V(7.0f, 0, z), 270);
                 Moves(a, Groove.Mode.Chat, 0); Moves(b, Groove.Mode.Sip, 0);
@@ -331,28 +356,34 @@ namespace PocketPet
                 Regulars.Add(a); Regulars.Add(b);
                 Grid.Block(HouseGrid.ToCell(O + V(5.4f, 0, z))); Grid.Block(HouseGrid.ToCell(O + V(7.0f, 0, z)));
             }
+            yield return null;
             // VIP booths: two to a booth, laughing and drinking.
             foreach (var z in new[] { 8.2f, 15.8f })
                 foreach (var dz in new[] { -0.75f, 0.75f })
                 {
+                yield return null;
                     var a = Clubber(k++, V(25.0f, 0, z + dz), 270, true, 0.42f);
                     Moves(a, dz < 0 ? Groove.Mode.Chat : Groove.Mode.Sip, 0);
                     Drink(a, "#FFE27A");
                     a.LookAt = P(25.0f, 1.4f, z - dz);
                     Regulars.Add(a);
                 }
+            yield return null;
             foreach (var dz in new[] { -0.9f, 0.9f })
             {
+                yield return null;
                 var a = Clubber(k++, V(25.0f, 0, 12.0f + dz), 270, true, 0.42f);
                 Moves(a, Groove.Mode.Chat, 0);
                 Drink(a, "#FFE27A");
                 Regulars.Add(a);
             }
+            yield return null;
             // People who move between the bar, the tables and the floor.
             var walkSpots = new List<Vector3> { P(5.0f, 0, 8.2f), P(8.4f, 0, 5.0f), P(12.0f, 0, 3.0f), P(17.8f, 0, 3.2f), P(7.6f, 0, 10.0f), P(18.6f, 0, 9.0f) };
             var walkDance = new List<bool> { false, true, true, true, true, true };
             for (int w = 0; w < 4; w++)
             {
+                yield return null;
                 var a = Clubber(k++, walkSpots[w] - O, 0);
                 Moves(a, Groove.Mode.Off, 0);
                 Drink(a, w % 2 == 0 ? "#FFC86B" : "#8FD3FF");
@@ -361,26 +392,34 @@ namespace PocketPet
                 Regulars.Add(a);
             }
 
+            yield return null;
             // Staff: two bartenders, the DJ, the manager and security at the VIP rope.
             var nikki = Avatar.Spawn(root, "Casual3_Female", 2, 7, 1, 1, "Nikki");
+            yield return null;
             nikki.transform.position = P(1.8f, 0, 8.0f); nikki.transform.rotation = Quaternion.Euler(0, 90, 0);
             nikki.Play("idle");
             var nc = nikki.gameObject.AddComponent<CapsuleCollider>(); nc.center = V(0, 0.8f, 0); nc.height = 1.6f; nc.radius = 0.35f;
             Nikki = MakeThing(nikki.gameObject, "nikki", "Nikki", V(4.45f, 0, 8.0f), 270);
             var tender = Avatar.Spawn(CrowdRoot, "Casual2_Male", 4, 0, 1, 1, "Bartender");
+            yield return null;
             tender.transform.position = P(1.8f, 0, 13.0f); tender.transform.rotation = Quaternion.Euler(0, 90, 0);
             Moves(tender, Groove.Mode.Chat, 0);
+            yield return null;
             Dj = Avatar.Spawn(root, "Casual2_Female", 3, 7, 6, 1, "DJ Kaia");
+            yield return null;
             Dj.transform.position = DjSpot; Dj.transform.rotation = Quaternion.Euler(0, 180, 0);
             Moves(Dj, Groove.Mode.Dj, 0);
+            yield return null;
             Dj.AutoLook = false;
             var rico = Avatar.Spawn(root, "Suit_Male", 2, 0, 1, 0, "Rico");
+            yield return null;
             rico.transform.position = RicoSpot; rico.transform.rotation = Quaternion.Euler(0, 160, 0);
             rico.Play("idle");
             var rc = rico.gameObject.AddComponent<CapsuleCollider>(); rc.center = V(0, 0.8f, 0); rc.height = 1.6f; rc.radius = 0.35f;
             Rico = MakeThing(rico.gameObject, "rico", "Rico (manager)", V(5.4f, 0, 15.0f), 0);
             Grid.Block(HouseGrid.ToCell(RicoSpot));
             Bouncer = Avatar.Spawn(CrowdRoot, "Suit_Male", 4, 0, 1, 1, "Dre");
+            yield return null;
             Bouncer.transform.position = P(19.3f, 0, 10.0f); Bouncer.transform.rotation = Quaternion.Euler(0, 230, 0);
             Bouncer.Play("idle");
             Grid.Block(HouseGrid.ToCell(P(19.3f, 0, 10.0f)));
