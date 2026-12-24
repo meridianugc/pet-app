@@ -63,7 +63,7 @@ namespace PocketPet
             {
                 // I-10 West: from above, the beltway crossing, both tunnel mouths, inside, Exit 7 and the end in Pinecrest.
                 Far(3000, 1500, 2900);
-                Cam(new Vector3(-700, 0, -60), 0, 84, 1300);
+                Cam(new Vector3(-700, 0, -60), 0, 80, 820);
                 yield return snap("930-i10-west-from-above", 4f);
                 Far(1600, 700, 1500);
                 Cam(new Vector3(-520, 10, -20), 0, 84, 360);
@@ -72,7 +72,7 @@ namespace PocketPet
                 yield return snap("932-exit-76", 3f);
                 Cam(new Vector3(Town.TunnelEastX, 18, Town.I10WZ), 90, 12, 90);
                 yield return snap("933-east-portal", 3f);
-                Cam(new Vector3(Town.TunnelWestX, 4, Town.I10WEndZ), 260, 10, 80);
+                Cam(new Vector3(Town.TunnelWestX, 4, Town.I10WEndZ), 80, 12, 90);
                 yield return snap("934-west-portal", 3f);
                 Cam(new Vector3(Town.Exit7X, 4, Town.I10WZ), 150, 18, 220);
                 yield return snap("935-exit-7", 3f);
