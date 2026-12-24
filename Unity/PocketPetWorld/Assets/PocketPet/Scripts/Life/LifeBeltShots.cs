@@ -91,6 +91,21 @@ namespace PocketPet
                 yield return Drive("i10-to-belt-south", N(T.I10E0b, -900, -100), new[] { T.I10E0b, X[3], T.BeltOut2 }, T.BeltOut2.Len - 3, 240);
                 yield return Drive("loop-1-to-i10-west", N(T.I10W2, 200, Town.I10Z), new[] { T.I10W2, T.I10W3, T.I10W4a }, T.I10W4a.Len, 240);
                 yield return Drive("loop-1-on-to-i10-east", T.I10E1.Near(-156, -280), new[] { T.I10E1, T.I10E2 }, N(T.I10E2, 200, Town.I10Z), 240);
+                // The GPS sign for the exits ahead.
+                foreach (var (name, at, yaw, to, label) in new[] {
+                    ("939-gps-exit-7", T.I10W4a.At(T.I10W4a.Near(-150, -97)), 270f, new Vector3(Town.Exit7X + 6, 0, -70), "Sandline Dunes"),
+                    ("939b-gps-exit-76", T.BeltOut2.At(N(T.BeltOut2, -497 - Town.DiagOff, 600)), 180f, new Vector3(-1240, 0, 0), "Pinecrest") })
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop();
+                    MyCar.transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0));
+                    Rig.Bounds = Town.CamBounds;
+                    Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                    SetWaypoint(to, label);
+                    yield return snap(name, 3f);
+                    Note(name + ": sign " + (exitShown ?? "none") + ", route corners " + routeRaw.Count);
+                    ClearWaypoint(false);
+                }
             }
             else if (exitsOnly)
             {
