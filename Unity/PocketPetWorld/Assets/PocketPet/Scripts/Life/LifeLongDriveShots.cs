@@ -15,6 +15,14 @@ namespace PocketPet
     /// of what there is more of than before. Report: longdrive-report.txt.
     public partial class Life
     {
+        /// All the memory the game holds, graphics included, in MB (Linux only). Written out here so the same
+        /// tour also runs on older builds.
+        static long HeldMB()
+        {
+            try { foreach (var l in File.ReadLines("/proc/self/status")) if (l.StartsWith("RssAnon:")) return long.Parse(l.Substring(8).Replace("kB", "").Trim()) / 1024; } catch (Exception) { }
+            return 0;
+        }
+
         IEnumerator LongDriveShots(Func<string, float, IEnumerator> snap, string folder)
         {
             const int Laps = 2;
@@ -70,7 +78,7 @@ namespace PocketPet
             yield return new WaitForSecondsRealtime(4f);
             EnterCar(); Hud.CloseModal();
             var first = Census(out var line0, out long total0);
-            Note($"at home: game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())} MB, listed {MB(total0)} MB{line0}");
+            Note($"at home: ALL {HeldMB()} MB, script space {MB(Profiler.GetMonoHeapSizeLong())} MB, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())} MB, listed {MB(total0)} MB{line0}");
 
             var stops = new List<(string name, Vector3 at)>
             {
@@ -118,7 +126,7 @@ namespace PocketPet
                             nextLine = clock + 10;
                             Census(out var line, out long total); long held = Profiler.GetTotalAllocatedMemoryLong();
                             if (total > peak) { peak = total; peakAt = name + " at " + p; }
-                            Note($"  {drove,5:0} s  {Town.District(p),-22} ({p.x:0},{p.y:0},{p.z:0})  game {MB(held)} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())}, scripts {MB(GC.GetTotalMemory(false))}, listed {MB(total)} MB{line}, objects {Resources.FindObjectsOfTypeAll<Transform>().Length}");
+                            Note($"  {drove,5:0} s  {Town.District(p),-22} ({p.x:0},{p.y:0},{p.z:0})  ALL {HeldMB()} MB, game {MB(held)} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())}, scripts {MB(GC.GetTotalMemory(false))}, listed {MB(total)} MB{line}, objects {Resources.FindObjectsOfTypeAll<Transform>().Length}");
                         }
                         yield return null;
                     }
@@ -132,7 +140,7 @@ namespace PocketPet
                     More($"  arrived, {hops} hops, {MB(legEnd - legTotal)} MB more than when we set off", legWas, legNow);
                 }
                 var now = Census(out var lapLine, out long lapTotal);
-                Note($"lap {lap} done: game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, listed {MB(lapTotal)} MB{lapLine}");
+                Note($"lap {lap} done: ALL {HeldMB()} MB, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, listed {MB(lapTotal)} MB{lapLine}");
                 More("more than at the start of the lap:", lapWas, now); lapWas = now;
             }
             Time.captureDeltaTime = 0;
@@ -142,7 +150,7 @@ namespace PocketPet
             var before = Census(out _, out long beforeTotal);
             var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null;
             var after = Census(out var cleanLine, out long afterTotal);
-            Note($"after a clean-up: listed {MB(afterTotal)} MB (was {MB(beforeTotal)}){cleanLine}, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB");
+            Note($"after a clean-up: ALL {HeldMB()} MB, listed {MB(afterTotal)} MB (was {MB(beforeTotal)}){cleanLine}, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB");
             More("thrown out by the clean-up:", after, before);
             foreach (var e in errors) Note("ERROR x" + e.Value + "  " + e.Key);
             Application.logMessageReceived -= Heard;

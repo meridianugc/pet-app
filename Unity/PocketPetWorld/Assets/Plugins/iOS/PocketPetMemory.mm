@@ -1,5 +1,6 @@
 // How much memory the game is using, how much the phone will still give it, and how hot it is (PerfLog.cs).
 #import <Foundation/Foundation.h>
+#import <Metal/Metal.h>
 #import <mach/mach.h>
 #import <os/proc.h>
 
@@ -20,4 +21,17 @@ extern "C" long long PocketPetMemoryLeft(void)
 extern "C" int PocketPetHeat(void)
 {
     return (int)[[NSProcessInfo processInfo] thermalState];
+}
+
+// What the graphics chip's shapes and pictures take, part of the memory used above.
+extern "C" long long PocketPetMemoryGraphics(void)
+{
+    static id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    return (long long)[device currentAllocatedSize];
+}
+
+// The TestFlight build number, for perf.txt.
+extern "C" int PocketPetBuildNumber(void)
+{
+    return [[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleVersion"] intValue];
 }

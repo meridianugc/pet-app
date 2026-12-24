@@ -34,13 +34,30 @@ namespace PocketPet
         [DllImport("__Internal")] static extern long PocketPetMemoryUsed();
         [DllImport("__Internal")] static extern long PocketPetMemoryLeft();
         [DllImport("__Internal")] static extern int PocketPetHeat();
+        [DllImport("__Internal")] static extern long PocketPetMemoryGraphics();
+        [DllImport("__Internal")] static extern int PocketPetBuildNumber();
 #else
+        static long PocketPetMemoryGraphics() => 0;
+        static int PocketPetBuildNumber() => 0;
         static int PocketPetHeat() => 0;
-        static long PocketPetMemoryUsed() => UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+        /// Everything the game holds, graphics included, the way the phone counts it (on Linux the graphics are
+        /// drawn by the processor, so they're in here too).
+        static long PocketPetMemoryUsed()
+        {
+            try { foreach (var line in File.ReadLines("/proc/self/status")) if (line.StartsWith("RssAnon:")) return long.Parse(line.Substring(8).Replace("kB", "").Trim()) * 1024; }
+            catch (Exception) { }
+            return UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+        }
         static long PocketPetMemoryLeft() => 0;
 #endif
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;
+        /// Where it goes: what the engine set aside and really uses, the scripts, and the graphics.
+        public static string Split()
+        {
+            long MB(long b) => b / 1048576;
+            return $"engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, graphics {MB(PocketPetMemoryGraphics())} MB";
+        }
         /// 0 cool, 1 warm, 2 hot (the phone slows itself down), 3 critical.
         public static int Heat => PocketPetHeat();
         static readonly string[] HeatWords = { "cool", "warm", "hot", "critical" };
@@ -58,7 +75,7 @@ namespace PocketPet
             {
                 if (File.Exists(I.alive)) { I.LastCrash = File.ReadAllText(I.alive); File.Delete(I.alive); }
                 if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) File.Delete(I.file);
-                I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB");
+                I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB");
             }
             catch (Exception) { }
             Application.lowMemory += I.Low;
@@ -73,7 +90,7 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left, {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
 
         void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
 
@@ -85,7 +102,7 @@ namespace PocketPet
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
-            if ((clock += dt) < 15) return;
+            if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             Write(Line());
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
