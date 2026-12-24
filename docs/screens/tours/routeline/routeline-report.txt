@@ -1,29 +1,37 @@
 ---- street: home to Fresh Basket: 151 m, 6 corners
-  ARRIVED after 15 s; checks 59: steps in the line 0 (worst 0.0 m ), line on another level near the car 0 (worst 0.0 m), line starting backwards 1, rebuilt 1 times
+  ARRIVED after 15 s; checks 59: steps in the line 0 (worst 0.0 m ), line on another level near the car 0 (worst 0.0 m), line starting backwards 0, rebuilt 1 times
 ---- Maple City to Silver Bay (I-10 decks): 1068 m, 17 corners
-  hop at (530,0,-28)
-  hop at (559,0,-20)
-  hop at (739,0,33)
-  not there yet after 80 s; checks 320: steps in the line 0 (worst 0.0 m ), line on another level near the car 3 (worst 2.6 m), line starting backwards 2, rebuilt 1 times
+  hop at (530,0,-29)
+  hop at (559,0,-21)
+  hop at (740,0,36)
+  not there yet after 80 s; checks 320: steps in the line 0 (worst 0.0 m ), line on another level near the car 2 (worst 2.6 m), line starting backwards 2, rebuilt 1 times
 ---- home to the airport (I-35 curve, terminal loops): 964 m, 10 corners
-  hop at (109,0,-12)
-  hop at (164,0,-10)
-  not there yet after 80 s; checks 320: steps in the line 0 (worst 0.0 m ), line on another level near the car 61 (worst 4.1 m), line starting backwards 1, rebuilt 1 times
+  hop at (118,0,-12)
+  hop at (138,0,-15)
+  hop at (158,0,-16)
+  hop at (161,0,8)
+  hop at (167,0,26)
+  hop at (167,0,43)
+  hop at (160,0,67)
+  hop at (75,0,71)
+  not there yet after 80 s; checks 320: steps in the line 0 (worst 0.0 m ), line on another level near the car 31 (worst 3.2 m), line starting backwards 30, rebuilt 7 times
 ---- Silver Bay to Palm Shores (beltway): 1650 m, 26 corners
   hop at (1197,0,-145)
   hop at (1174,0,-140)
   hop at (901,0,-232)
-  not there yet after 80 s; checks 320: steps in the line 0 (worst 0.0 m ), line on another level near the car 0 (worst 0.0 m), line starting backwards 13, rebuilt 5 times
+  not there yet after 80 s; checks 320: steps in the line 0 (worst 0.0 m ), line on another level near the car 0 (worst 0.0 m), line starting backwards 14, rebuilt 5 times
 ---- Maple City to Pinecrest (I-10 West, tunnel): 3650 m, 27 corners
-  hop at (350,0,-31)
-  hop at (350,0,20)
-  hop at (352,0,59)
+  hop at (350,0,-7)
+  hop at (355,0,19)
+  hop at (352,0,58)
   hop at (326,0,61)
   hop at (307,0,73)
-  hop at (253,0,70)
-  hop at (193,0,70)
-  hop at (163,0,70)
-  not there yet after 90 s; checks 360: steps in the line 7 (worst 6.2 m (294,0.1,87) -> 6.3), line on another level near the car 7 (worst 23.7 m), line starting backwards 11, rebuilt 5 times
+  hop at (261,8,141)
+  hop at (260,8,163)
+  hop at (261,8,237)
+  hop at (260,8,260)
+  hop at (261,8,281)
+  not there yet after 90 s; checks 360: steps in the line 12 (worst 7.5 m (289,0.1,91) -> 7.6), line on another level near the car 31 (worst 23.7 m), line starting backwards 18, rebuilt 7 times
 ---- Eastgate to home (stack): 1952 m, 26 corners
-  not there yet after 90 s; checks 360: steps in the line 0 (worst 0.0 m ), line on another level near the car 0 (worst 0.0 m), line starting backwards 0, rebuilt 2 times
+  not there yet after 90 s; checks 360: steps in the line 0 (worst 0.0 m ), line on another level near the car 0 (worst 0.0 m), line starting backwards 0, rebuilt 1 times
 done
