@@ -28,18 +28,28 @@ namespace PocketPet
             rNodes = new List<RNode>();
             rEdges = new List<REdge>();
             var T = Town;
+            var skyEnds = new HashSet<int>();
             foreach (var n in T.Nodes) rNodes.Add(new RNode { P = Flat(n.P), Over = T.Overpass.Contains(n.Index) });
+            // Corners in the same spot are one corner (roads built in two pieces), or the way ends at the seam.
+            // Not where a road flies over, and the first one stays, so the numbers still match the town's.
+            int Same(int id, bool sky)
+            {
+                if (sky || rNodes[id].Over) return id;
+                for (int i = 0; i < id; i++) if (!rNodes[i].Over && !skyEnds.Contains(i) && (rNodes[i].P - rNodes[id].P).sqrMagnitude < 2.25f) return i;
+                return id;
+            }
             foreach (var r in T.Roads)
             {
                 // The corners on this road, in order, plus its two ends (dead ends and stubs count).
                 var along = new List<(float s, int id)>();
-                foreach (var n in T.Nodes) if (n.H == r || n.V == r) along.Add((r.Horizontal ? n.P.x : n.P.z, n.Index));
+                foreach (var n in T.Nodes) if (n.H == r || n.V == r) along.Add((r.Horizontal ? n.P.x : n.P.z, Same(n.Index, false)));
                 foreach (var end in new[] { r.From, r.To })
                 {
                     if (along.Exists(a => Mathf.Abs(a.s - end) < 1.5f)) continue;
                     var p = r.Horizontal ? new Vector3(end, 0, r.At) : new Vector3(r.At, 0, end);
                     rNodes.Add(new RNode { P = p });
-                    along.Add((end, rNodes.Count - 1));
+                    if (r.Sky) skyEnds.Add(rNodes.Count - 1);
+                    along.Add((end, Same(rNodes.Count - 1, r.Sky)));
                 }
                 along.Sort((a, b) => a.s.CompareTo(b.s));
                 for (int i = 0; i + 1 < along.Count; i++)
