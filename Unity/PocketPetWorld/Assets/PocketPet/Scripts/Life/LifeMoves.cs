@@ -28,7 +28,7 @@ namespace PocketPet
 
         void MovesTick()
         {
-            bool foot = OnFootFree;
+            bool foot = OnFootFree && !gunOut;
             if (jumpImg.gameObject.activeSelf != foot) jumpImg.gameObject.SetActive(foot);
             bool prone = foot && (ProneInTower || (HasSniper && ProneOnStreet));
             if (proneImg.gameObject.activeSelf != prone) proneImg.gameObject.SetActive(prone);
