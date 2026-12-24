@@ -67,6 +67,7 @@ namespace PocketPet
             Dragged = false;
             if (Mode == View.Scope) return;
             if (Mode != View.Overview) { HandleLook(); return; }
+            if (Gun) { dragging = false; orbitFinger = -1; HandleGun(overUi); return; }
             if (IgnoreFinger != -99) { dragging = false; HandleOrbit(); return; }   // a thumb is on the walk stick: another finger looks around
             orbitFinger = -1;
             if (Input.touchCount >= 2)
@@ -137,6 +138,63 @@ namespace PocketPet
                 Dragged = dragging && (position - downAt).magnitude > Screen.dpi * 0.08f + 6;
                 dragging = false;
             }
+        }
+
+        // ---------- With a gun out ----------
+
+        /// A gun is out: the view stays over your shoulder, any finger off the stick turns it, and it never drifts
+        /// round behind you by itself. All of these are set by Life every frame.
+        public bool Gun;
+        public float Aim;                     // 1 while you're aiming down the barrel: closer in, zoomed a little
+        public float Drop;                    // meters lower (crouched)
+        public float Side = 1;                // which shoulder: 1 right, -1 left
+        public float LookScale = 1;           // under 1 while the crosshair is over somebody
+        float aimNow, dropNow, sideNow = 1, gunNow;
+        Vector2 kick;                         // degrees up and to the side, from the gun's kick
+        int gunFinger = -1;
+        Vector2 gunLast;
+
+        /// Turns the view by a finger's move, in pixels.
+        public void LookBy(Vector2 d)
+        {
+            float scale = 1080f / Mathf.Max(Screen.height, 1) * Mathf.Lerp(1, 0.55f, aimNow) * LookScale;
+            Yaw += d.x * 0.25f * scale;
+            TiltBy(-d.y * 0.16f * scale);
+            if (d.sqrMagnitude > 0.5f) lookedAt = Time.unscaledTime;
+        }
+
+        /// The gun jumps: most of it settles back by itself, the rest you pull down again.
+        public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(-35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
+
+        void HandleGun(bool overUi)
+        {
+            if (Input.touchCount == 0)
+            {
+                Vector2 p = Input.mousePosition;
+                if (Input.GetMouseButtonDown(0)) { gunFinger = overUi ? -1 : 0; gunLast = downAt = p; }
+                if (Input.GetMouseButton(0) && gunFinger == 0) { LookBy(p - gunLast); gunLast = p; Dragged = (p - downAt).magnitude > 12; }
+                else gunFinger = -1;
+                return;
+            }
+            if (gunFinger == IgnoreFinger) gunFinger = -1;
+            bool seen = false;
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.fingerId == IgnoreFinger) continue;
+                if (gunFinger < 0 && t.phase == TouchPhase.Began)
+                {
+                    var es = UnityEngine.EventSystems.EventSystem.current;
+                    if (es != null && es.IsPointerOverGameObject(t.fingerId)) continue;      // Fire and Aim turn the view themselves
+                    gunFinger = t.fingerId; gunLast = downAt = t.position;
+                }
+                if (t.fingerId != gunFinger) continue;
+                seen = true;
+                LookBy(t.position - gunLast); gunLast = t.position;
+                if ((t.position - downAt).magnitude > 12) Dragged = true;
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) gunFinger = -1;
+            }
+            if (!seen) gunFinger = -1;
         }
 
         int orbitFinger = -1;
@@ -300,7 +358,7 @@ namespace PocketPet
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null)) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (Gun || (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null))) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
         static bool InRoom => Avatar.Player != null && Town.RoomAt(Avatar.Player.position, out _, out _);
         /// Inside a workplace, shop or home: over your shoulder at eye level, or pinched all the way out,
@@ -372,21 +430,28 @@ namespace PocketPet
             var moved = me.position - shoulderPivotLast; moved.y = 0;
             float speed = dt > 0 ? moved.magnitude / Mathf.Max(dt, 1e-4f) : 0;
             shoulderPivotLast = me.position;
-            if (speed > 0.4f && speed < 20 && Time.unscaledTime - lookedAt > 0.8f && orbitFinger < 0 && !dragging)
+            if (!Gun && speed > 0.4f && speed < 20 && Time.unscaledTime - lookedAt > 0.8f && orbitFinger < 0 && !dragging)
             {
                 float behind = Mathf.DeltaAngle(Yaw, me.eulerAngles.y);
                 if (Mathf.Abs(behind) < 150) Yaw += behind * Mathf.Clamp01(dt * (0.9f + speed * 0.25f));
             }
-            float k = snap ? 1 : 1 - Mathf.Exp(-dt * 12);
+            gunNow = Mathf.MoveTowards(gunNow, Gun ? 1 : 0, dt * 4);
+            aimNow = Mathf.MoveTowards(aimNow, Gun ? Aim : 0, dt * 5.5f);
+            dropNow = Mathf.Lerp(dropNow, Gun ? Drop : 0, 1 - Mathf.Exp(-dt * 9));
+            sideNow = Mathf.MoveTowards(sideNow, Gun ? Side : 1, dt * 5);
+            kick *= Mathf.Exp(-dt * 8);
+            float aim = aimNow * aimNow * (3 - 2 * aimNow);
+            float k = snap ? 1 : 1 - Mathf.Exp(-dt * Mathf.Lerp(12, 34, gunNow));      // aiming answers your finger at once
             yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
             pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
-            distanceSmooth = Mathf.Lerp(distanceSmooth, ShoulderDistance, k);
+            distanceSmooth = Mathf.Lerp(distanceSmooth, Mathf.Lerp(Mathf.Lerp(ShoulderDistance, Mathf.Min(ShoulderDistance, 2.6f), gunNow), 1.35f, aim), k);
             float h = Avatar.RealHeight;
-            var pivot = Lifted(me) + Vector3.up * (h * 0.9f);
+            var pivot = Lifted(me) + Vector3.up * (h * 0.9f - dropNow);
             shoulderPivot = snap ? pivot : Vector3.Lerp(shoulderPivot, pivot, 1 - Mathf.Exp(-dt * 18));
-            var rotation = Quaternion.Euler(pitchSmooth, yawSmooth, 0);
+            var rotation = Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, 0);
             var right = Quaternion.Euler(0, yawSmooth, 0) * Vector3.right;
             float side = Mathf.Lerp(0.42f, 0.2f, Mathf.InverseLerp(ShoulderMin, ShoulderMax, distanceSmooth));
+            side = Mathf.Lerp(Mathf.Lerp(side, 0.5f, gunNow), 0.6f, aim) * sideNow;
             var look = shoulderPivot + right * side;
             var position = look - rotation * Vector3.forward * distanceSmooth;
             // Never inside a wall, a tower or the ground.
@@ -404,8 +469,9 @@ namespace PocketPet
             if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
             if (Hall.At(me.position)) position = Hall.CameraFit(look, position);
             Cam.nearClipPlane = 0.08f;
-            if (Cam.fieldOfView != 55) Cam.fieldOfView = snap ? 55 : Mathf.MoveTowards(Cam.fieldOfView, 55, dt * 40);
-            shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * 16));
+            float fov = Mathf.Lerp(55, 42, aim);
+            if (Cam.fieldOfView != fov) Cam.fieldOfView = snap ? fov : Mathf.MoveTowards(Cam.fieldOfView, fov, dt * 90);
+            shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * Mathf.Lerp(16, 30, gunNow)));
             Cam.transform.position = AboveMountain(shoulderPos);
             Cam.transform.rotation = Quaternion.LookRotation(look + rotation * Vector3.forward * 4f - shoulderPos);
             Focus = focusSmooth = me.position;

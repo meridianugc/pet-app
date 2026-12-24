@@ -523,12 +523,15 @@ namespace PocketPet
         /// Speeds the current clip up or down (walk cycles match how fast you move).
         public void SetRate(float rate)
         {
+            if (Backward) rate = -rate;
             if (!graph.IsValid() || !slots.TryGetValue(current, out var i)) return;
             var p = playables[i];
             if (p.GetSpeed() != 0) p.SetSpeed(rate);
             rateFrame = Time.frameCount;
         }
         public float Fade = 8;
+        /// Stepping backwards: the walk plays the other way round.
+        public bool Backward;
 
         /// Holds a clip on its last frame (for sitting).
         public void Freeze(string clip)
@@ -548,6 +551,7 @@ namespace PocketPet
                 var p = playables[idx];
                 var clip = p.GetAnimationClip();
                 if (loopOnce && clip != null && !clip.isLooping && p.GetTime() > clip.length) p.SetTime(0);
+                if (clip != null && p.GetSpeed() < 0 && p.GetTime() < 0.02) p.SetTime(p.GetTime() + clip.length);
             }
             for (int i = 0; i < playables.Count; i++)
             {
@@ -570,7 +574,7 @@ namespace PocketPet
                 var mp = playables[mi];
                 float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / 1.7f, 0.62f, 1.3f);
                 if (measured < 0.05f) rate = 0.8f;
-                if (mp.GetSpeed() != 0) mp.SetSpeed(rate);
+                if (mp.GetSpeed() != 0) mp.SetSpeed(Backward ? -rate : rate);
             }
         }
 
