@@ -85,6 +85,10 @@ namespace PocketPet
                     {
                         float s = (r.Horizontal ? n.P.x : n.P.z) + dir * 26;
                         if (s < r.From + 12 || s > r.To - 12) continue;
+                        // Not with a post in a road that runs close by.
+                        float off = r.Width / 2 + 0.6f; int tries = 0;
+                        while (tries < 12 && DeckOn(r, s) <= 0.05f && (r.Horizontal ? PostOnRoad(s, r.At - off) || PostOnRoad(s, r.At + off) : PostOnRoad(r.At - off, s) || PostOnRoad(r.At + off, s))) { s += dir * 2; tries++; }
+                        if (tries == 12 || s < r.From + 12 || s > r.To - 12) continue;
                         float lift = DeckOn(r, s);
                         var g = new GameObject("Exit gantry").transform;
                         g.SetParent(root, false);
