@@ -95,7 +95,20 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {Work()}{UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
+
+        // How long the scripts, the draw commands and the graphics chip each took, so a slow stretch shows which one it was.
+        readonly FrameTiming[] timing = new FrameTiming[1];
+        double scriptsMs, drawMs, graphicsMs; int timed;
+
+        void Time3()
+        {
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, timing) == 0) return;
+            scriptsMs += timing[0].cpuMainThreadFrameTime; drawMs += timing[0].cpuRenderThreadFrameTime; graphicsMs += timing[0].gpuFrameTime; timed++;
+        }
+
+        string Work() => timed == 0 ? "" : $"game {scriptsMs / timed:0} ms, draw calls {drawMs / timed:0} ms, graphics chip {graphicsMs / timed:0} ms, ";
 
         void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
 
@@ -107,12 +120,13 @@ namespace PocketPet
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
             KeepPace(dt);
+            Time3();
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             Write(Line());
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
-            worst = 0;
+            worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;
         }
 
         // ---------- What held up a frame ----------
