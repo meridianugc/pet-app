@@ -1,2 +1,3 @@
-closeshade
-freeze
+viewsall
+roadcheck
+memory
