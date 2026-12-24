@@ -432,7 +432,7 @@ namespace PocketPet
         }
 
         /// The car hit something this hard (m/s): the view takes a knock.
-        public void Knock(float hit) { if (Mode == View.Chase && hit > 5) joltV += Mathf.Min(hit * 1.6f, 38); }
+        public void Knock(float hit) { if (Mode == View.Chase && hit > 5) joltV = Mathf.Min(joltV + hit * 1.6f, 38); }      // several bumps at once don't add up to a bigger one
         public float ChaseSlip;      // degrees sideways: in a slide the camera looks where the car is going, not where it points
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
@@ -504,7 +504,7 @@ namespace PocketPet
             float left = Mathf.Min(dt, 0.05f);
             for (; left > 0; left -= 0.01f) { float h = Mathf.Min(left, 0.01f); joltV += (-jolt * 260 - joltV * 13) * h; jolt += joltV * h; }
             var place = ideal + push;
-            Cam.transform.position = place + Vector3.up * jolt * 0.12f;
+            Cam.transform.position = place + Vector3.up * jolt * 0.06f;
             Cam.transform.rotation = Quaternion.LookRotation(ahead - place) * Quaternion.Euler(jolt, 0, 0);
             Focus = focusSmooth = Walker.position;
         }
