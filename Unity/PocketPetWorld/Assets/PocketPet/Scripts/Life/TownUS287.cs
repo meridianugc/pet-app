@@ -17,7 +17,7 @@ namespace PocketPet
     {
         public static readonly Rect PrairieBasin = Rect.MinMaxRect(-1540, 760, -1255, 1120);
         public static readonly Rect PineLakeBasin = Rect.MinMaxRect(-1250, 990, -1000, 1170);
-        public static readonly Rect WillowBasin = Rect.MinMaxRect(-1000, 830, -700, 1130);
+        public static readonly Rect WillowBasin = Rect.MinMaxRect(-1000, 830, -775, 1130);
         public const float US287X = -1270, US287Z = 800, US287ValleyZ = 1000, Exit74Z = 800, Exit74StubX = -460 - DiagOff - 10.4f;
         /// Where the towns meet US 287 at a light: Prairie Ranch on the north leg, Pine Lake and Willow Creek on the valley stretch.
         public const float RanchJctZ = 850, PineJctX = -1130, WillowJctX = -900, JctHalf = 11;
@@ -34,7 +34,7 @@ namespace PocketPet
             ValleyClear.Clear();
             Mtn.AddBasin("Prairie Ranch", PrairieBasin, 0, 90);
             Mtn.AddBasin("Pine Lake", PineLakeBasin, 0, 90);
-            Mtn.AddBasin("Willow Creek", WillowBasin, 0, 80);
+            Mtn.AddBasin("Willow Creek", WillowBasin, 0, 70);
             // Elk Street carries on north between the A-frames to where the divided highway starts.
             Roads.Add(new Road { Name = "US 287", Horizontal = false, At = US287X, From = PineNorthZ, To = 486, Width = 10 });
             // The three junctions: a short full-width piece of US 287 as a town road, with a light.
@@ -69,7 +69,7 @@ namespace PocketPet
             Refit(mid);
             us287Mid = mid;
             elkA = mid.Near(US287X, 506); elkB = mid.Near(US287X, 742);
-            gapA = mid.Near(-640, US287Z + 26); gapB = mid.Near(-506, US287Z);
+            gapA = mid.Near(-765, 968); gapB = mid.Near(-506, US287Z);
             // Two cuts, each only along its own stretch, so the open cut of one never digs through the other's
             // tunnel (that took the front ridge down to a low mound over the Elk Ridge Tunnel).
             {
@@ -148,7 +148,7 @@ namespace PocketPet
             WayPanel Pn(string text, float lat = 0, float? arrow = 0, float width = 9) => new WayPanel { Lat = lat, Width = width, Text = text, Color = Green, Arrow = arrow };
             WayGantry(holder, BeltOut2, BeltOut2.Near(-460 - DiagOff, Exit74Z + 245), Pn("EXIT 74  ·  US 287\nWILLOW CREEK  ·  PINE LAKE", 3.2f, 45, 7.4f), Pn("I-410 SOUTH\nPINECREST  ·  PALM SHORES", -2.5f, 0, 7));
             WayGantry(holder, US287N[0], US287N[0].Near(US287X + DiagOff, 600), Pn("US 287 NORTH\nPRAIRIE RANCH  ·  PINE LAKE  ·  WILLOW CREEK", 0, 0, 9.6f));
-            WayGantry(holder, US287S[0], US287S[0].Near(-700, 905), Pn("US 287 SOUTH\nPINECREST  ·  ELK RIDGE TUNNEL", 0, 0, 9));
+            WayGantry(holder, US287S[0], US287S[0].Near(-835, 998), Pn("US 287 SOUTH\nPINECREST  ·  ELK RIDGE TUNNEL", 0, 0, 9));
             GroundSign(V(US287X + 9, 0, PineNorthZ + 20), 0, "US 287 NORTH\nPINE LAKE");
             // Lamps on the open stretches, none in the tunnels (they have their own lights).
             foreach (var w in US287N.Concat(US287S))
