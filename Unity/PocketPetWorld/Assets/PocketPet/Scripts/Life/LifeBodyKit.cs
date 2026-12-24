@@ -231,8 +231,8 @@ namespace PocketPet
                     sh.wheels.Add(wb.center); sh.wheelR = Mathf.Max(0.2f, wb.extents.y); sh.wheelHalf = Mathf.Max(sh.wheelHalf, Mathf.Min(0.2f, wb.extents.x));
                     continue;
                 }
-                if (!m.isReadable) continue;
-                m.GetVertices(verts);
+                if (m.isReadable) m.GetVertices(verts);
+                else { verts.Clear(); var b = m.bounds; for (int i = 0; i < 8; i++) verts.Add(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))); }   // boxes added on
                 foreach (var v in verts) pts.Add(c.transform.InverseTransformPoint(mf.transform.TransformPoint(v)));
             }
             if (pts.Count < 20) return sh;

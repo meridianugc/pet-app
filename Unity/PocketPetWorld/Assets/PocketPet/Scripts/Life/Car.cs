@@ -117,7 +117,7 @@ namespace PocketPet
             c.Body = new GameObject("Body").transform;
             c.Body.SetParent(go.transform, false);
             var prefab = spec.Build != null ? null : Catalog.Find(kit != null ? new[] { kit + "-lo", kit, "sedan", "suv" } : new[] { spec.Kit, "sedan", "suv" });   // traffic and parked cars use the lighter copy
-            if (spec.Build != null) spec.Build(c);
+            if (spec.Build != null) { MeshPack.Keep = true; try { spec.Build(c); } finally { MeshPack.Keep = false; } }
             else if (prefab != null)
             {
                 var m = Instantiate(prefab, c.Body);

@@ -515,6 +515,7 @@ namespace PocketPet
             mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             if (mesh.normals[0].y < 0) { System.Array.Reverse(tri); mesh.triangles = tri; mesh.RecalculateNormals(); }
+            MeshPack.Early(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
@@ -535,7 +536,7 @@ namespace PocketPet
                 tri[i * 3] = 0; tri[i * 3 + 1] = (i + 1) % N + 1; tri[i * 3 + 2] = i + 1;
             }
             mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri;
-            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            mesh.RecalculateNormals(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }

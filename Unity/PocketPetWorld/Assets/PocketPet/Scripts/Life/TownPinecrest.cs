@@ -151,7 +151,7 @@ namespace PocketPet
             if (mb.V.Count == 0) return null;
             var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(mb.V); mesh.SetUVs(0, mb.U); mesh.SetNormals(mb.N); mesh.SetTriangles(mb.T, 0);
-            mesh.RecalculateBounds();
+            mesh.RecalculateBounds(); MeshPack.Early(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent != null ? parent : pineRoot, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -276,7 +276,7 @@ namespace PocketPet
                             tris[t++] = a; tris[t++] = d; tris[t++] = c; tris[t++] = a; tris[t++] = c; tris[t++] = b;
                         }
                     var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris };
-                    mesh.RecalculateBounds();
+                    mesh.RecalculateBounds(); MeshPack.Early(mesh);
                     var go = new GameObject("Mountains");
                     go.transform.SetParent(pineRoot, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;

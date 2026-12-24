@@ -201,7 +201,7 @@ namespace PocketPet
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
             mesh.RecalculateBounds();
-            mesh.RecalculateTangents();
+            mesh.RecalculateTangents(); MeshPack.Early(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
             return go;

@@ -69,7 +69,7 @@ namespace PocketPet
                 var mesh = new Mesh { name = Kit.KitMesh, indexFormat = V.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.SetVertices(V); mesh.SetNormals(N); mesh.SetUVs(0, U); mesh.SetTriangles(T, 0);
                 mesh.RecalculateTangents(); mesh.RecalculateBounds();
-                if (release) MeshPack.Finish(mesh);
+                if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
                 var go = new GameObject(name); go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m;

@@ -127,9 +127,9 @@ namespace PocketPet
         /// meter with u along the ground, except on thin posts and legs, where u runs up them.
         /// A stripe or strip no thicker than a centimeter gets square edges: its curve would be 2 mm wide,
         /// and nine times the points.
-        public static Mesh RoundedBoxMesh(Vector3 size, float radius, bool bottom = true)
+        public static Mesh RoundedBoxMesh(Vector3 size, float radius, bool bottom = true, bool keep = false)
         {
-            string key = size.ToString("F3") + radius.ToString("F3") + (bottom ? "" : "-");
+            string key = size.ToString("F3") + radius.ToString("F3") + (bottom ? "" : "-") + (keep ? "k" : "");
             if (meshCache.TryGetValue(key, out var cached) && cached != null) return cached;
             var asked = (size, radius);
             bool strip = radius <= 0.0025f && Mathf.Min(size.x, Mathf.Min(size.y, size.z)) <= 0.0121f;
@@ -185,13 +185,25 @@ namespace PocketPet
             var mesh = new Mesh { name = "RoundedBox", vertices = vertices, normals = normals, tangents = tangents, uv = uvs, triangles = triangles };
             mesh.RecalculateBounds();
             meshCache[key] = mesh;
-            if (bottom) boxOf[mesh] = asked;
+            if (bottom) { boxOf[mesh] = asked; if (!keep) MeshPack.Early(mesh); }
             return mesh;
         }
         static readonly Dictionary<Mesh, (Vector3 size, float radius)> boxOf = new Dictionary<Mesh, (Vector3, float)>();
 
         /// The same box without its underside, for one that lies on the ground for good.
         public static Mesh Bottomless(Mesh box) => boxOf.TryGetValue(box, out var b) ? RoundedBoxMesh(b.size, b.radius, false) : box;
+
+        /// A box whose corner points can be read, for joining it with others: boxes in the world only have their graphics copy.
+        public static bool IsBox(Mesh box) => boxOf.ContainsKey(box);
+        public static Mesh Readable(Mesh box) => !box.isReadable && boxOf.TryGetValue(box, out var b) ? RoundedBoxMesh(b.size, b.radius, true, true) : box;
+
+        /// Once the streets are joined, their loose boxes are done with.
+        public static void DropLoose()
+        {
+            var gone = new List<string>();
+            foreach (var kv in meshCache) if (kv.Key.EndsWith("-") || kv.Key.EndsWith("k") || kv.Key.EndsWith("-k")) gone.Add(kv.Key);
+            foreach (var k in gone) { if (meshCache[k] != null) { boxOf.Remove(meshCache[k]); Object.DestroyImmediate(meshCache[k]); } meshCache.Remove(k); }
+        }
 
         static float Stop(float[] rim, int i, float inner, float radius)
             => i < rim.Length ? -(inner + rim[i] * radius) : inner + rim[rim.Length * 2 - 1 - i] * radius;

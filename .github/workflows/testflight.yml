@@ -14,12 +14,22 @@ on:
         description: "What to test (shown to testers)"
         required: false
         default: ""
+      from_run:
+        description: "Sign and upload the game an earlier run already built (its run id), without building again"
+        required: false
+        default: ""
+      upload:
+        description: "Upload to TestFlight (false only checks the signing)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   unity:
+    if: inputs.from_run == ''
     uses: ./.github/workflows/unity.yml
     with:
       target: device
@@ -27,6 +37,7 @@ jobs:
 
   upload:
     needs: unity
+    if: ${{ !cancelled() && (needs.unity.result == 'success' || (inputs.from_run != '' && needs.unity.result == 'skipped')) }}
     runs-on: macos-15-intel
     timeout-minutes: 75
     steps:
@@ -48,6 +59,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: unity-ios-device
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Select Xcode
         run: |
@@ -104,7 +117,56 @@ jobs:
           # Apple's cloud-managed distribution certificate, so CI never creates a new
           # development certificate (the account allows only a few).
 
+      # An unsigned archive carries no entitlements, so the export signed the app without them and the phone
+      # never raised the game's memory limit (builds up to 369). A stand-in signature carries them over.
+      - name: Put the entitlements in the archive
+        env:
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          APP=$(ls -d "$RUNNER_TEMP"/PocketPet.xcarchive/Products/Applications/*.app | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          ruby Config/enable_memory_limit.rb "$BUNDLE"
+          cat "$GAME/PocketPet.entitlements"
+          cp "$GAME/PocketPet.entitlements" "$RUNNER_TEMP/app.entitlements"
+          find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign --force --sign - {} \;
+          for X in "$APP"/PlugIns/*.appex; do
+            [ -d "$X" ] && codesign --force --sign - --generate-entitlement-der --entitlements "$GAME/PocketPetWidget/PocketPetWidget.entitlements" "$X"
+          done
+          codesign --force --sign - --generate-entitlement-der --entitlements "$RUNNER_TEMP/app.entitlements" "$APP"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o - -
+
+      - name: Sign, and check the phone will raise the memory limit
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          sed -e "s/TEAM_ID_PLACEHOLDER/$TEAM/" -e "s#<string>upload</string>#<string>export</string>#" Config/ExportOptions.plist > "$RUNNER_TEMP/CheckOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/PocketPet.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/CheckOptions.plist" \
+            -exportPath "$RUNNER_TEMP/check" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$KEY" \
+            -authenticationKeyIssuerID "$ISSUER" \
+            2>&1 | tail -30
+          mkdir "$RUNNER_TEMP/ipa" && unzip -q "$RUNNER_TEMP"/check/*.ipa -d "$RUNNER_TEMP/ipa"
+          SIGNED=$(ls -d "$RUNNER_TEMP"/ipa/Payload/*.app | head -1)
+          codesign -d --entitlements - --xml "$SIGNED" 2>/dev/null | plutil -convert xml1 -o "$RUNNER_TEMP/signed.plist" -
+          grep "<key>" "$RUNNER_TEMP/signed.plist"
+          security cms -D -i "$SIGNED/embedded.mobileprovision" 2>/dev/null | grep -A1 "increased-memory-limit" || echo "not in the profile"
+          if ! grep -A1 "increased-memory-limit" "$RUNNER_TEMP/signed.plist" | grep -q "<true/>"; then
+            echo "::error::The signed app does not ask for the higher memory limit, so it was not uploaded"; exit 1
+          fi
+          echo "The signed app asks for the higher memory limit."
+
       - name: Upload to App Store Connect
+        if: inputs.upload
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
