@@ -1,97 +1,22 @@
 -- to Main Street: 135 m
-   13 s, 0 hops, shake 1.28, ducked in 0 times for 0.0 s, 2 jumps
-     3.9  (-47,0.0,-58) 8 m/s, car in view -3 0 deg/s 0.0 m/s, jolt 2 0 0.0, camera swings 59 (jolt 4), car turns -13 (jolt 78), pushed 0.0 m by , touching
-     2.2  (-46,0.0,-49) 6 m/s, car in view 2 1 deg/s 0.4 m/s, jolt 2 1 0.3, camera swings -3 (jolt 5), car turns -42 (jolt 43), pushed 0.0 m by , touching
+   13 s, 0 hops, shake 0.94, ducked in 0 times for 0.0 s, 0 jumps
 -- to Downtown: 575 m
    43 s, 0 hops, shake 0.34, ducked in 0 times for 0.0 s, 0 jumps
 -- to Downtown south: 255 m
    22 s, 0 hops, shake 0.65, ducked in 0 times for 0.0 s, 0 jumps
--- to Downtown back streets: 218 m
-   21 s, 1 hops, shake 1.24, ducked in 0 times for 0.0 s, 1 jumps
-     6.3  (560,0.0,-255) 0 m/s, car in view -26 75 deg/s 0.9 m/s, jolt 28 75 0.4, camera swings -32 (jolt 28), car turns -51 (jolt 12), pushed 0.0 m by , touching
--- to Silver Bay: 1037 m
-   84 s, 2 hops, shake 0.77, ducked in 0 times for 0.0 s, 6 jumps
-    12.5  (740,0.0,-267) 0 m/s, car in view -1 153 deg/s 0.8 m/s, jolt 1 150 0.0, camera swings -1 (jolt 1), car turns -1 (jolt 0), pushed 0.0 m by , touching
-     7.4  (401,0.0,-201) 0 m/s, car in view 41 90 deg/s 1.1 m/s, jolt 41 89 0.5, camera swings 26 (jolt 42), car turns 55 (jolt 15), pushed 0.0 m by , touching
-     2.4  (741,0.0,-236) 12 m/s, car in view 1 0 deg/s 0.2 m/s, jolt 2 0 0.0, camera swings -3 (jolt 4), car turns -41 (jolt 48), pushed 0.0 m by , touching
-     2.2  (741,0.0,-229) 12 m/s, car in view 1 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings -7 (jolt 4), car turns -41 (jolt 44), pushed 0.0 m by , touching
-     2.1  (741,0.0,-223) 11 m/s, car in view 4 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings -8 (jolt 5), car turns -48 (jolt 42), pushed 0.0 m by , touching
-     2.0  (741,0.0,-244) 13 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings 0 (jolt 3), car turns -31 (jolt 41), pushed 0.0 m by , touching
+-- to Downtown back streets: 219 m
+   21 s, 1 hops, shake 1.29, ducked in 0 times for 0.0 s, 1 jumps
+     6.3  (561,0.0,-255) 0 m/s, car in view -25 79 deg/s 1.0 m/s, jolt 28 75 0.4, camera swings -33 (jolt 28), car turns -60 (jolt 7), pushed 0.0 m by , touching
+-- to Silver Bay: 1038 m
+   82 s, 2 hops, shake 0.63, ducked in 0 times for 0.0 s, 5 jumps
+     7.3  (401,0.0,-201) 0 m/s, car in view 40 91 deg/s 1.0 m/s, jolt 41 87 0.5, camera swings 26 (jolt 42), car turns 55 (jolt 11), pushed 0.0 m by , touching
+     5.8  (741,0.0,-267) 0 m/s, car in view 0 81 deg/s -1.1 m/s, jolt 0 70 1.8, camera swings -1 (jolt 0), car turns -1 (jolt 0), pushed 0.0 m by , touching
+     1.4  (741,0.0,-267) 0 m/s, car in view 0 14 deg/s -1.0 m/s, jolt 0 17 0.1, camera swings 0 (jolt 0), car turns 0 (jolt 0), pushed 0.0 m by , touching
+     1.3  (741,0.0,-230) 12 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 0 0 0.0, camera swings -4 (jolt 1), car turns -25 (jolt 25), pushed 0.0 m by , touching
+     1.1  (741,0.0,-224) 11 m/s, car in view 2 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings -7 (jolt 2), car turns -27 (jolt 21), pushed 0.0 m by , touching
 -- to Eastgate: 879 m
-   73 s, 1 hops, shake 0.77, ducked in 0 times for 0.0 s, 19 jumps
-    12.7  (1547,0.0,157) 0 m/s, car in view 0 156 deg/s 0.9 m/s, jolt 0 153 0.1, camera swings 1 (jolt 0), car turns 1 (jolt 0), pushed 0.0 m by , touching
-     2.9  (1547,0.0,87) 14 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns 49 (jolt 58), pushed 0.0 m by , touching
-     2.4  (1547,0.0,104) 15 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns 40 (jolt 48), pushed 0.0 m by , touching
-     2.3  (1547,0.0,71) 12 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 2 0 0.0, camera swings 3 (jolt 4), car turns 39 (jolt 47), pushed 0.0 m by , touching
-     2.3  (1547,0.0,113) 16 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns 39 (jolt 46), pushed 0.0 m by , touching
-     2.3  (1545,0.0,208) 11 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 0 (jolt 1), car turns -34 (jolt 46), pushed 0.0 m by , touching
-     2.2  (1547,0.0,64) 12 m/s, car in view -1 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings 7 (jolt 4), car turns 42 (jolt 45), pushed 0.0 m by , touching
-     2.2  (1545,0.0,215) 12 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 0 (jolt 1), car turns -33 (jolt 45), pushed 0.0 m by , touching
-     2.2  (1545,0.0,192) 8 m/s, car in view 0 -1 deg/s 0.3 m/s, jolt 1 0 0.0, camera swings 1 (jolt 1), car turns -29 (jolt 44), pushed 0.0 m by , touching
-     2.1  (1547,0.0,138) 14 m/s, car in view 0 0 deg/s -0.3 m/s, jolt 1 0 0.0, camera swings 0 (jolt 1), car turns 32 (jolt 43), pushed 0.0 m by , touching
-     2.1  (1547,0.0,58) 11 m/s, car in view -3 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 9 (jolt 5), car turns 48 (jolt 42), pushed 0.0 m by , touching
-     2.1  (1547,0.0,122) 16 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns 34 (jolt 41), pushed 0.0 m by , touching
-     1.9  (1547,0.0,79) 13 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings 0 (jolt 3), car turns 28 (jolt 38), pushed 0.0 m by , touching
-     1.6  (1545,0.0,198) 9 m/s, car in view 0 0 deg/s 0.3 m/s, jolt 1 0 0.0, camera swings 1 (jolt 1), car turns -18 (jolt 32), pushed 0.0 m by , touching
+   73 s, 1 hops, shake 0.64, ducked in 0 times for 0.0 s, 3 jumps
+     5.8  (1547,0.0,157) 0 m/s, car in view -1 79 deg/s -1.3 m/s, jolt 1 69 2.0, camera swings 1 (jolt 1), car turns 1 (jolt 0), pushed 0.0 m by , touching
+     2.2  (1547,0.0,59) 11 m/s, car in view -2 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 7 (jolt 2), car turns 49 (jolt 43), pushed 0.0 m by , touching
+     1.3  (1547,0.0,65) 12 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 0 0 0.0, camera swings 5 (jolt 1), car turns 25 (jolt 25), pushed 0.0 m by , touching
 -- to Palm Shores: 2471 m
-   170 s, 6 hops, shake 0.81, ducked in 0 times for 0.0 s, 61 jumps
-    12.8  (1546,0.0,33) 0 m/s, car in view -1 156 deg/s 1.0 m/s, jolt 1 153 0.1, camera swings -1 (jolt 1), car turns -1 (jolt 0), pushed 0.0 m by , touching
-    12.6  (1547,0.0,-147) 0 m/s, car in view 0 154 deg/s 0.8 m/s, jolt 0 151 0.0, camera swings -1 (jolt 0), car turns -1 (jolt 0), pushed 0.0 m by , touching
-    12.6  (1545,0.0,143) 0 m/s, car in view 0 153 deg/s 0.7 m/s, jolt 0 151 0.0, camera swings 1 (jolt 0), car turns 1 (jolt 0), pushed 0.0 m by , touching
-     7.3  (1696,0.0,234) 0 m/s, car in view -38 88 deg/s 1.2 m/s, jolt 39 88 0.5, camera swings -28 (jolt 39), car turns -68 (jolt 2), pushed 0.0 m by , touching
-     6.1  (1545,0.0,-57) 0 m/s, car in view 0 75 deg/s -1.1 m/s, jolt 0 73 1.9, camera swings 1 (jolt 0), car turns 1 (jolt 0), pushed 0.0 m by , touching
-     6.0  (1545,0.0,-232) 0 m/s, car in view -1 75 deg/s -0.9 m/s, jolt 0 73 1.8, camera swings 1 (jolt 0), car turns 1 (jolt 0), pushed 0.0 m by , touching
-     4.3  (1292,0.0,-381) 12 m/s, car in view 1 0 deg/s 0.1 m/s, jolt 2 0 0.0, camera swings -7 (jolt 4), car turns -83 (jolt 87), pushed 0.0 m by , touching
-     4.3  (1545,0.0,199) 13 m/s, car in view -1 0 deg/s 0.1 m/s, jolt 2 0 0.0, camera swings 3 (jolt 4), car turns 77 (jolt 85), pushed 0.0 m by , touching
-     4.3  (1285,0.0,-381) 12 m/s, car in view 1 0 deg/s 0.2 m/s, jolt 2 0 0.0, camera swings -3 (jolt 4), car turns -77 (jolt 85), pushed 0.0 m by , touching
-     4.2  (1298,0.0,-381) 11 m/s, car in view 4 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings -9 (jolt 5), car turns -90 (jolt 85), pushed 0.0 m by , touching
-     3.7  (1545,0.0,191) 13 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 0 (jolt 4), car turns 65 (jolt 74), pushed 0.0 m by , touching
-     3.0  (1545,0.0,-190) 10 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings -1 (jolt 2), car turns 47 (jolt 60), pushed 0.0 m by , touching
-     3.0  (1545,0.0,-196) 11 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings -1 (jolt 3), car turns 48 (jolt 59), pushed 0.0 m by , touching
-     2.9  (1261,0.0,-381) 14 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings 1 (jolt 2), car turns -45 (jolt 58), pushed 0.0 m by , touching
--- to Airport: 1735 m
-   142 s, 2 hops, shake 0.67, ducked in 1 times for 1.3 s, 11 jumps
-    13.1  (320,0.0,-766) 0 m/s, car in view 0 160 deg/s 0.7 m/s, jolt 0 157 0.1, camera swings 0 (jolt 0), car turns 0 (jolt 0), pushed 0.0 m by , touching
-    12.3  (299,0.0,-417) 0 m/s, car in view 1 151 deg/s 0.8 m/s, jolt 0 148 0.0, camera swings -1 (jolt 0), car turns -1 (jolt 0), pushed 0.0 m by , touching
-     8.1  (-114,0.0,474) 11 m/s, car in view -1 99 deg/s -1.5 m/s, jolt 0 97 1.4, camera swings -9 (jolt 2), car turns 12 (jolt 4), pushed 0.0 m by 
-     5.9  (302,0.0,-379) 9 m/s, car in view 1 71 deg/s -0.7 m/s, jolt 0 71 1.0, camera swings -10 (jolt 1), car turns -5 (jolt 1), pushed 0.0 m by , in the air
-     5.0  (303,0.3,-371) 11 m/s, car in view 0 41 deg/s -0.4 m/s, jolt 0 60 0.9, camera swings 0 (jolt 0), car turns -4 (jolt 3), pushed 0.0 m by 
-     4.2  (299,0.0,-446) 12 m/s, car in view 2 0 deg/s 0.2 m/s, jolt 2 0 0.0, camera swings -10 (jolt 5), car turns -90 (jolt 85), pushed 0.0 m by , touching
-     4.2  (315,0.0,-868) 4 m/s, car in view -4 0 deg/s 0.3 m/s, jolt 2 0 0.0, camera swings 67 (jolt 5), car turns 153 (jolt 85), pushed 0.0 m by , touching
-     2.5  (299,0.0,-434) 12 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings -3 (jolt 3), car turns -36 (jolt 49), pushed 0.0 m by , touching
-     2.1  (299,0.0,-441) 12 m/s, car in view 1 0 deg/s 0.1 m/s, jolt 1 0 0.0, camera swings -8 (jolt 4), car turns -40 (jolt 42), pushed 0.0 m by , touching
-     1.2  (320,0.0,-686) 14 m/s, car in view 0 29 deg/s 3.2 m/s, jolt 0 6 0.7, camera swings 0 (jolt 0), car turns 0 (jolt 0), pushed 3.2 m by building 
-     1.1  (320,0.0,-693) 13 m/s, car in view 0 -16 deg/s -4.2 m/s, jolt 0 10 2.7, camera swings 0 (jolt 0), car turns 0 (jolt 0), pushed 0.1 m by building 
--- to Pinecrest: 2704 m
-   170 s, 3 hops, shake 0.73, ducked in 1 times for 1.2 s, 55 jumps
-    12.6  (-343,0.0,399) 0 m/s, car in view 0 154 deg/s 1.0 m/s, jolt 0 151 0.1, camera swings -1 (jolt 0), car turns -1 (jolt 0), pushed 0.0 m by , touching
-    12.4  (-202,0.0,400) 0 m/s, car in view -1 152 deg/s 1.0 m/s, jolt 1 149 0.1, camera swings 0 (jolt 1), car turns -2 (jolt 0), pushed 0.0 m by , touching
-    11.3  (-257,0.0,400) 0 m/s, car in view 1 137 deg/s 1.0 m/s, jolt 1 136 0.2, camera swings 0 (jolt 1), car turns 1 (jolt 0), pushed 0.0 m by , touching
-     5.2  (-875,41.0,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings -2 (jolt 3), car turns 67 (jolt 103), pushed 0.0 m by , touching
-     4.3  (-172,0.0,399) 11 m/s, car in view 1 0 deg/s 0.1 m/s, jolt 2 0 0.0, camera swings -7 (jolt 4), car turns -83 (jolt 87), pushed 0.0 m by , touching
-     4.3  (-816,38.1,440) 8 m/s, car in view -3 1 deg/s 0.5 m/s, jolt 2 0 0.3, camera swings 6 (jolt 5), car turns 91 (jolt 86), pushed 0.0 m by , touching
-     4.3  (-868,40.6,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns 49 (jolt 85), pushed 0.0 m by , touching
-     4.3  (-820,38.3,440) 8 m/s, car in view -2 -1 deg/s -0.1 m/s, jolt 1 0 0.0, camera swings 17 (jolt 3), car turns 85 (jolt 85), pushed 0.0 m by , touching
-     3.4  (-845,39.5,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings 3 (jolt 2), car turns 49 (jolt 67), pushed 0.0 m by , touching
-     3.0  (-306,0.0,399) 11 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 1 (jolt 2), car turns -48 (jolt 59), pushed 0.0 m by , touching
-     2.7  (-312,0.0,399) 12 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 1 (jolt 2), car turns -44 (jolt 54), pushed 0.0 m by , touching
-     2.6  (-295,0.0,399) 9 m/s, car in view 0 0 deg/s 0.3 m/s, jolt 1 0 0.0, camera swings 1 (jolt 2), car turns -37 (jolt 52), pushed 0.0 m by , touching
-     2.6  (-896,41.9,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings -1 (jolt 1), car turns 25 (jolt 51), pushed 0.0 m by , touching
-     2.5  (-318,0.0,399) 13 m/s, car in view 0 0 deg/s 0.2 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns -40 (jolt 50), pushed 0.0 m by , touching
--- to Home: 3475 m
-   170 s, 2 hops, shake 0.50, ducked in 0 times for 0.0 s, 21 jumps
-     5.1  (-831,38.8,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings 2 (jolt 3), car turns -67 (jolt 103), pushed 0.0 m by , touching
-     4.4  (-1237,0.0,165) 0 m/s, car in view 10 54 deg/s -0.6 m/s, jolt 10 53 1.0, camera swings 16 (jolt 10), car turns 27 (jolt 0), pushed 0.0 m by , touching
-     4.3  (-883,41.4,440) 8 m/s, car in view 3 1 deg/s 0.5 m/s, jolt 2 1 0.3, camera swings -6 (jolt 5), car turns -90 (jolt 85), pushed 0.0 m by , touching
-     4.3  (-864,40.4,439) 9 m/s, car in view 1 0 deg/s 0.0 m/s, jolt 2 0 0.0, camera swings -9 (jolt 4), car turns -85 (jolt 85), pushed 0.0 m by , touching
-     4.2  (-874,40.9,439) 9 m/s, car in view 1 0 deg/s 0.1 m/s, jolt 2 0 0.0, camera swings -14 (jolt 3), car turns -85 (jolt 85), pushed 0.0 m by , touching
-     4.2  (-820,38.3,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns -49 (jolt 85), pushed 0.0 m by , touching
-     4.2  (-1058,1.0,99) 11 m/s, car in view 2 0 deg/s 0.1 m/s, jolt 2 0 0.0, camera swings -19 (jolt 5), car turns -99 (jolt 85), pushed 0.0 m by , touching
-     3.4  (-811,37.9,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 0 0 0.0, camera swings -2 (jolt 2), car turns 0 (jolt 67), pushed 0.0 m by , touching
-     3.0  (-846,39.6,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings 0 (jolt 2), car turns -25 (jolt 60), pushed 0.0 m by , touching
-     2.5  (-816,38.1,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 0 0 0.0, camera swings 0 (jolt 2), car turns 0 (jolt 49), pushed 0.0 m by , touching
-     2.1  (-1059,1.4,87) 12 m/s, car in view 0 0 deg/s 0.1 m/s, jolt 0 0 0.0, camera swings -10 (jolt 1), car turns 0 (jolt 43), pushed 0.0 m by , touching
-     2.1  (-879,41.2,440) 9 m/s, car in view 1 0 deg/s -0.1 m/s, jolt 1 0 0.0, camera swings -17 (jolt 2), car turns -43 (jolt 43), pushed 0.0 m by , touching
-     2.1  (-869,40.7,439) 9 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings -11 (jolt 3), car turns -43 (jolt 43), pushed 0.0 m by , touching
-     2.1  (-1059,1.2,93) 11 m/s, car in view 0 0 deg/s 0.0 m/s, jolt 1 0 0.0, camera swings -16 (jolt 3), car turns -48 (jolt 42), pushed 0.0 m by , touching
-ALL: 909 s of driving, ducked in 2 times for 2 s, 176 jumps
