@@ -163,7 +163,7 @@ namespace PocketPet
             if (places.TryGetValue(s.Key, out s.At)) { all.Dispose(); if (!fresh.TryGetValue(s.Key, out s.Twin)) s.Written = true; return; }
             s.At = end; end += s.Bytes; places[s.Key] = s.At; fresh[s.Key] = s;
             // Never more than a little waiting its turn.
-            while (Interlocked.Read(ref waiting) > 48 << 20 && !broken) Thread.Sleep(1);
+            long slow = Launch.Now; while (Interlocked.Read(ref waiting) > 48 << 20 && !broken) Thread.Sleep(1); Launch.Job("waiting for the file", slow);
             Interlocked.Add(ref waiting, s.Bytes);
             toWrite.Add((s, all));
         }
