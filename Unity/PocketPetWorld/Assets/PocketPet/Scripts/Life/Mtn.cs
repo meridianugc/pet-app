@@ -203,8 +203,16 @@ namespace PocketPet
         {
             foreach (var (_, r, y, fall) in Basins)
             {
-                float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(DistOut(r, x, z) / fall));
-                if (t < 1) h = Mathf.Lerp(y, Mathf.Max(h, y), t);
+                float d = DistOut(r, x, z);
+                if (d <= 0) { h = y; continue; }
+                // The edge wanders and the slope carries crags and ledges, so it reads as rock from far off
+                // instead of one smooth stretched wall.
+                d *= 0.7f + 0.6f * Mathf.PerlinNoise(x / 70 + 3.1f, z / 70 + 7.7f);
+                float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(d / fall));
+                if (t >= 1) continue;
+                float crag = (7 * Ridged(x / 30 + 1.7f, z / 30 + 4.2f) + 3 * Mathf.PerlinNoise(x / 11 + 6.1f, z / 11 + 2.3f) - 4) * 4 * t * (1 - t);
+                float terrace = Mathf.Floor(t * 6) / 6, tt = Mathf.Lerp(t, terrace + Mathf.SmoothStep(0, 1, (t - terrace) * 6) / 6, 0.5f);
+                h = Mathf.Max(y, Mathf.Lerp(y, Mathf.Max(h, y), tt) + crag);
             }
             return h;
         }
