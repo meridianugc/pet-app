@@ -93,6 +93,17 @@ namespace PocketPet
             Corners("Downsample", on);
         }
 
+        /// Ways of drawing both, for the test tour "closeshade" to lay side by side.
+        public static readonly string[] Ways = { "as-in-380", "light-shadows", "half-corners", "both", "four-looks", "four-looks-plain-blur", "half-twelve-looks" };
+        public static void ShadeAs(int way)
+        {
+            FastShade(false);
+            if (way == 1 || way >= 3) Sun.GetComponent<UniversalAdditionalLightData>().softShadowQuality = SoftShadowQuality.Low;
+            Corners("Downsample", way == 2 || way == 3 || way == 6);
+            Corners("Samples", way == 4 || way == 5 ? 2 : way == 6 ? 0 : 1);
+            Corners("BlurQuality", way == 5 ? 1 : 0);
+        }
+
         /// The corner shading's own settings aren't open to code, so they're reached by name. Returns what it was.
         static object Corners(string name, object to)
         {
