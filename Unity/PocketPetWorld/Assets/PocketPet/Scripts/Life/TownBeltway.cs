@@ -135,6 +135,12 @@ namespace PocketPet
                 float d = Mathf.Abs(p.z - I10WZ);
                 y = Mathf.Min(y, BeltDip + (BeltH - BeltDip) * (d > 20 ? Ease((d - 20) / 105, 0.25f) : 0));
             }
+            // And down the north-west side where Exit 74 (US 287) comes off, so its ramps stay gentle.
+            if (p.x < -440 && p.z > 460 && Mathf.Abs(p.z - Exit74Z) < 335)
+            {
+                float d = Mathf.Abs(p.z - Exit74Z);
+                y = Mathf.Min(y, BeltDip + (BeltH - BeltDip) * (d > 230 ? Ease((d - 230) / 105, 0.25f) : 0));
+            }
             if (inner && Mathf.Abs(p.x - (BeltSB + DiagOff)) < 1)
                 foreach (float zc in new[] { -148f, 371.6f })
                 {

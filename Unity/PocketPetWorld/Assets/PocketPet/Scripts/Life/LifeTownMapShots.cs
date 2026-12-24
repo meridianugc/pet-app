@@ -31,6 +31,15 @@ namespace PocketPet
             foreach (var m in T.Map) o.AppendLine("MAP " + m.layer + " " + ColorUtility.ToHtmlStringRGB(m.color) + " " + R(m.area));
             foreach (var p in T.Pins) o.AppendLine("PIN " + F(p.at.x) + " " + F(p.at.y) + " " + p.label.Replace("\n", " "));
             File.WriteAllText(Path.Combine(folder, "townmap-report.txt"), o.ToString());
+            // The mountain heights every 10 m (first line: x0 z0 step columns rows), for laying out new valleys and roads.
+            var hm = new StringBuilder();
+            var fld = Mtn.Field; int cols = Mathf.FloorToInt(fld.width / 10) + 1, rows = Mathf.FloorToInt(fld.height / 10) + 1;
+            hm.AppendLine(F(fld.xMin) + " " + F(fld.yMin) + " 10 " + cols + " " + rows);
+            for (int j = 0; j < rows; j++)
+            {
+                for (int i = 0; i < cols; i++) hm.Append(Mtn.H(fld.xMin + i * 10, fld.yMin + j * 10).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(i + 1 < cols ? " " : "\n");
+            }
+            File.WriteAllText(Path.Combine(folder, "mtn-heights-report.txt"), hm.ToString());
             yield return snap("990-townmap", 0.2f);
         }
     }
