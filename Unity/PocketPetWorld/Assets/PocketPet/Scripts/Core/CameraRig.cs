@@ -412,7 +412,7 @@ namespace PocketPet
         }
         Vector3 shoulderPivotLast;
 
-        float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, headingLast, jolt, joltV;
+        float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, lookSp, headingLast, jolt, joltV;
         Vector3 carLast, push, pushV;
 
         /// How far something in the way has moved the view from where it wants to be, and what (for the test drives).
@@ -448,9 +448,11 @@ namespace PocketPet
             if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
             float heading = Walker.eulerAngles.y - ChaseSlip * 0.75f;
             float sp = Mathf.Abs(ChaseSpeed);
+            // How far ahead you look goes with your speed, but eases: a sudden stop used to tip the whole view in one frame.
+            lookSp = snap ? sp : Mathf.Lerp(lookSp, sp, 1 - Mathf.Exp(-dt * 3.5f));
             var car = Walker.position;
             if ((car - carLast).sqrMagnitude > 25 * 25) snap = true;       // the car was moved somewhere else
-            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = pushV = Vector3.zero; pull = 1; pullV = blockedFor = freeFor = 0; jolt = joltV = 0; }
+            if (snap) { yawLag = liftLag = 0; lookSp = sp; headingLast = heading; carLast = car; push = pushV = Vector3.zero; pull = 1; pullV = blockedFor = freeFor = 0; jolt = joltV = 0; }
             // The camera hangs off the car itself, a set distance back, and only the turn, the height and the
             // distance ease. (Easing its place in the world made the car shimmer whenever frames came unevenly.)
             yawLag = Mathf.Clamp(Trail(yawLag, Mathf.DeltaAngle(headingLast, heading), 4.2f, dt), -38, 38);
@@ -485,7 +487,7 @@ namespace PocketPet
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
             push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);
-            float reach = 5.5f + sp * 0.4f;
+            float reach = 5.5f + lookSp * 0.4f;
             // Lean the view into the turn you're making, so you see where the road goes.
             leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
             var ahead = at + Quaternion.Euler(0, chaseYaw + leanIn + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
@@ -564,10 +566,16 @@ namespace PocketPet
             blockedFor = blocked < inside ? blockedFor + dt : Mathf.Max(0, blockedFor - dt * 2);
             float want = snap || blockedFor > 0.35f ? Mathf.Min(inside, blocked) : inside;
             freeFor = want > pull + 0.01f ? freeFor + dt : 0;
-            float len = Mathf.Max(1, new Vector2(cam.x - car.x, cam.z - car.z).magnitude);
             if (snap) { pull = want; pullV = 0; }
-            else if (want <= pull) pull = Mathf.SmoothDamp(pull, want, ref pullV, 0.3f, 13 / len, dt);
-            else pull = Mathf.SmoothDamp(pull, freeFor > 0.3f ? want : pull, ref pullV, 0.6f, 13 / len, dt);
+            // A soft spring: quick in, slow out. When the wall ends halfway in, it coasts to a stop. (Mathf.SmoothDamp stops dead there.)
+            bool waiting = want > pull && freeFor <= 0.3f; float w = want > pull && !waiting ? 3.3f : 7;
+            for (float left = Mathf.Min(dt, 0.1f); left > 0.0001f; left -= 1 / 120f)
+            {
+                float h = Mathf.Min(left, 1 / 120f);
+                pullV += ((waiting ? 0 : want - pull) * w * w - 2 * w * pullV) * h;
+                pull += pullV * h;
+            }
+            pull = Mathf.Clamp(pull, 0.05f, 1);
             return new Vector3(Mathf.Lerp(car.x, cam.x, pull), cam.y + (1 - pull) * 2.5f, Mathf.Lerp(car.z, cam.z, pull));
         }
 
