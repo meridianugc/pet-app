@@ -308,7 +308,7 @@ namespace PocketPet
         public static void Mark(Vector3 at, Vector3 n, Kind kind, float power, Car car = null)
         {
             var b = I; bool pane = kind == Kind.Glass; float k = Mathf.Lerp(0.85f, 1.35f, Mathf.InverseLerp(0.7f, 2.4f, power));
-            float size = pane ? (car != null ? Random.Range(0.42f, 0.62f) : Random.Range(0.6f, 1.05f)) : kind == Kind.Metal ? Random.Range(0.075f, 0.1f) * k : Random.Range(0.15f, 0.24f) * k;
+            float size = pane ? (car != null ? Random.Range(0.42f, 0.62f) : Random.Range(0.6f, 1.05f)) : kind == Kind.Metal ? Random.Range(0.13f, 0.17f) * k : Random.Range(0.15f, 0.24f) * k;
             var tile = pane ? Tile(0, 2, 2) : Tile(Random.Range(0, 4), kind == Kind.Metal ? 1 : 0); var color = new Color32(255, 255, 255, 255);
             if (car != null)
             {
