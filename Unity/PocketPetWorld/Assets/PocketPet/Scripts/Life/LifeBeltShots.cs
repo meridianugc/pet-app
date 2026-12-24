@@ -150,6 +150,39 @@ namespace PocketPet
                     Note(name + ": sign " + (exitShown ?? "none") + ", route corners " + routeRaw.Count);
                     ClearWaypoint(false);
                 }
+                // Pine Lake State Park loads by place: the same view with its near half down (460 m) and up (440 m),
+                // then out past 550 m and back, then close-ups. 950-956.
+                var lake = T.Places.Find(p => p.Id == "Pine Lake State Park");
+                if (lake != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    void Park(float away) { var at = new Vector3(lake.Area.xMax + away, 0, lake.Area.center.y); at.y = Mtn.Grid(at.x, at.z) + 0.4f; MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 270, 0)); }
+                    IEnumerator Settle(float most) { float t = 0; while (t < most && !(lake.Up)) { t += Time.unscaledDeltaTime; yield return null; } yield return new WaitForSecondsRealtime(1f); }
+                    Far(2400, 900, 2200);
+                    Park(460); yield return new WaitForSecondsRealtime(2f);
+                    Cam(new Vector3(Town.PineLakeC.x, 2, Town.PineLakeC.y), 270, 6, 470);
+                    yield return snap("950-pine-lake-from-460m", 3f);
+                    Note("pine lake at 460 m: near " + (lake.Up ? "up" : "down"));
+                    Park(440); yield return Settle(20);
+                    Cam(new Vector3(Town.PineLakeC.x, 2, Town.PineLakeC.y), 270, 6, 470);
+                    yield return snap("951-pine-lake-from-440m", 3f);
+                    Note("pine lake at 440 m: near " + (lake.Up ? "up" : "down"));
+                    Park(700); yield return new WaitForSecondsRealtime(2f);
+                    Note("pine lake at 700 m: near " + (lake.Up ? "up" : "down"));
+                    Park(40); yield return Settle(20);
+                    Note("pine lake back at 40 m: near " + (lake.Up ? "up" : "down"));
+                    Far(farWas, fogA, fogB);
+                    Cam(new Vector3(-1100, 2, 1070), 200, 22, 70);
+                    yield return snap("952-pine-lake-boathouse-and-dock", 3f);
+                    Cam(new Vector3(-1125, 1, Town.PineLakeOpenZ + 12), 160, 18, 60);
+                    yield return snap("953-pine-lake-ice-huts", 3f);
+                    Cam(new Vector3(-1029, 1, 1100), 250, 24, 60);
+                    yield return snap("954-pine-lake-campground", 3f);
+                    Cam(Town.PineLakeRanger + new Vector3(0, 2, 0), 250, 14, 40);
+                    yield return snap("955-pine-lake-ranger-station", 3f);
+                    Cam(new Vector3(-1222, 3, 1100), 100, 16, 70);
+                    yield return snap("956-pine-lake-a-frames", 3f);
+                }
             }
             else if (exitsOnly)
             {
