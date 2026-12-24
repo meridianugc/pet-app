@@ -142,7 +142,7 @@ namespace PocketPet
                 Person("liner" + i, "Traveler", new[] { "Casual_Male", "Casual3_Female", "Casual2_Male", "Casual2_Female" }[i], 1 + i % 4, i * 2 % 6, i * 3 % 8, i % 5, V(22 + i * 11.5f, 0, 7.8f), 0, false);
 
             AirBack(k);
-            k.Build(root, "Terminal parts");
+            k.Build(root, "Terminal parts", true, true);
             // Bright, even light for a big hall.
             foreach (var p in new[] { V(12, 4.8f, 8), V(36, 4.8f, 8), V(60, 4.8f, 8), V(20, 4.8f, 28), V(52, 4.8f, 28), V(14, 4.8f, 40), V(36, 4.8f, 40), V(58, 4.8f, 40) })
             {

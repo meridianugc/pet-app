@@ -43,7 +43,7 @@ namespace PocketPet
 
             var k = new Kit();
             GarageFrame(k, g, Shapes.Mat(Shapes.Hex(accent), 0.45f));
-            k.Build(near.transform, "Structure");
+            k.Build(near.transform, "Structure", true, true);
             GaragePaint(k, g);
             k.Build(near.transform, "Paint and lights", false);
             GarageSigns(near.transform, g, accent);

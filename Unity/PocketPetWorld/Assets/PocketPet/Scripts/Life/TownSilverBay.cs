@@ -407,6 +407,7 @@ namespace PocketPet
 
         public string BayDistrict(Vector3 p)
         {
+            if (p.z > NorthZ) return "Airport North";
             if (p.x < RiverE + 1) return Mathf.Abs(p.z - BridgeZ) < 12 ? "Bay Bridge" : Mathf.Abs(p.z - TunnelZ) < 12 ? "Tunnel Road" : "Silver River";
             if (TunnelBox.Contains(new Vector2(p.x, p.z))) return "Ridge Tunnel";
             if (p.z > BayN + 10) return "Fairway Country Club";

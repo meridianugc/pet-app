@@ -457,8 +457,9 @@ namespace PocketPet
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
             var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
-            var position = KeepOutOfBuildings(car, ideal, CloseChase ? 1.2f : 3);
-            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor) position.y = floor;
+            bool below = CargoTunnel.In(car);
+            var position = below ? CargoTunnel.CameraFit(car, ideal) : KeepOutOfBuildings(car, ideal, CloseChase ? 1.2f : 3);
+            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below) position.y = floor;
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {

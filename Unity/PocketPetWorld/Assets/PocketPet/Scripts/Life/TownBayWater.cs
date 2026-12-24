@@ -11,7 +11,7 @@ namespace PocketPet
 
         void River()
         {
-            float zEnd = World.yMax + 140; var bed = Rect.MinMaxRect(RiverW, SandEdge, RiverE, zEnd); Look.Ground(root, bed, RiverY, Surf.Water("#2B6478", 0.35f), "River"); Look.Ground(root, bed, RiverY - 1.2f, Pt("#2B4F5C", 0.2f), "River bed"); Map.Add((Rect.MinMaxRect(RiverW, SandEdge, RiverE, World.yMax), MapWater, 2));
+            float zEnd = NorthZ + 1; var bed = Rect.MinMaxRect(RiverW, SandEdge, RiverE, zEnd); Look.Ground(root, bed, RiverY, Surf.Water("#2B6478", 0.35f), "River"); Look.Ground(root, bed, RiverY - 1.2f, Pt("#2B4F5C", 0.2f), "River bed"); Map.Add((Rect.MinMaxRect(RiverW, SandEdge, RiverE, zEnd), MapWater, 2));
             var wall = Sf("ashlar", "#A39B8B"); var cap = Sf("ashlar", "#CFC8B8"); var iron = Pt("#2F353B", 0.5f); var weed = Pt("#3E4A36", 0.15f);
             // In lengths, so what's behind you isn't drawn.
             for (float z0 = SandEdge; z0 < zEnd; z0 += 120)
@@ -25,9 +25,34 @@ namespace PocketPet
                 }
                 k.Build(root, "River wall", true, true);
             }
+            RiverMouths(zEnd, wall, cap, iron);
             float bh = 6 + Sidewalk + 0.3f, th = 5 + Sidewalk + 0.3f, ch = 4.5f + Sidewalk + 0.3f;   // the water can't be walked on, except over the bridges
             Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, SandEdge - 900, RiverE + 0.5f, CoastZ - ch)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, CoastZ + ch, RiverE + 0.5f, BridgeZ - bh)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, BridgeZ + bh, RiverE + 0.5f, TunnelZ - th)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, TunnelZ + th, RiverE + 0.5f, World.yMax));
             Pins.Add((new Vector2((RiverW + RiverE) / 2, 160), MapWater, "Silver River")); BayQuay(); BayRiverwalk();
+        }
+        /// Where the river goes underground: a stone wall across it with a row of arches, a rail on top,
+        /// and the airport's meadow above.
+        void RiverMouths(float z, Material wall, Material cap, Material iron)
+        {
+            const int N = 10; float w = (RiverE - RiverW) / N, span = w * 0.74f, bottom = RiverY - 1.4f, rise = 0.88f; var k = new Kit { Chart = true }; var dark = Pt("#0B0E10", 0.05f);
+            k.Box(dark, V((RiverW + RiverE) / 2, bottom / 2, z + 0.9f), V(RiverE - RiverW, -bottom, 0.2f));
+            k.Box(cap, V((RiverW + RiverE) / 2, 0.05f, z), V(RiverE - RiverW, 0.3f, 1.3f), 0, 0.5f, true, true);
+            for (int i = 0; i <= N; i++) { float x = RiverW + i * w; k.Box(wall, V(x, bottom / 2, z), V(w - span, -bottom, 0.9f)); k.Box(cap, V(x, RiverY + 0.1f, z - 0.7f), V(w - span + 0.5f, 0.9f, 0.8f), 0, 0.5f, true, true); }
+            for (int i = 0; i < N; i++)
+            {
+                float cx = RiverW + (i + 0.5f) * w; const int S = 22;
+                for (int j = 0; j < S; j++)
+                {
+                    float x0 = -span / 2 + span * j / S, xm = x0 + span / S / 2, u = xm / (span / 2), under = RiverY + rise * Mathf.Sqrt(Mathf.Max(0, 1 - u * u));
+                    k.Box(wall, V(cx + xm, under / 2, z), V(span / S + 0.01f, -under, 0.9f));
+                }
+                for (int j = 0; j < 17; j++)
+                {
+                    float a = Mathf.PI * (j + 0.5f) / 17; k.Box(cap, V(cx + Mathf.Cos(a) * (span / 2), RiverY + Mathf.Sin(a) * rise, z - 0.5f), V(j == 8 ? 0.6f : 0.42f, j == 8 ? 0.75f : 0.42f, 0.2f), Quaternion.Euler(0, 0, Mathf.Atan2(Mathf.Sin(a) * span / 2, Mathf.Cos(a) * rise) * Mathf.Rad2Deg - 90), Vector2.one * 0.5f, true, true);
+                }
+            }
+            for (float x = RiverW + 1.5f; x < RiverE; x += 3) { k.Box(iron, V(x, 0.7f, z), V(0.1f, 1.0f, 0.1f)); foreach (float y in new[] { 0.45f, 0.8f, 1.12f }) k.Box(iron, V(x, y, z), V(3, 0.045f, y > 1 ? 0.09f : 0.035f), 0, 0.5f, true, true); }
+            k.Build(root, "River wall", true, true);
         }
         /// The stretches of river wall that no bridge crosses.
         static IEnumerable<(float a, float b)> BayBetween(float z0, float z1)
