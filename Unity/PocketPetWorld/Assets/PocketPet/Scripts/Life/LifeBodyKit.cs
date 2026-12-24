@@ -184,13 +184,21 @@ namespace PocketPet
                 foreach (var q in sec) { v.Add(P(i, q)); uv.Add(q); }
                 for (int k = 1; k + 1 < sec.Length; k++) Tri(from, from + k, from + k + 1, new Vector3(i == 0 ? -1 : 1, 0, 0));
             }
-            var mesh = new Mesh { name = name };
+            var mesh = new Mesh { name = name }; kitShapes.Add(mesh);
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(root, false);
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return go;
+        }
+
+        /// Shapes made for one car's parts. They go when the parts do; the boxes and models parts share stay.
+        static readonly HashSet<Mesh> kitShapes = new HashSet<Mesh>();
+        static void Scrap(Transform parts)
+        {
+            foreach (var f in parts.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && kitShapes.Remove(f.sharedMesh)) Destroy(f.sharedMesh);
+            Destroy(parts.gameObject);
         }
 
         static readonly Material[] carbonCache = new Material[2];
@@ -284,7 +292,7 @@ namespace PocketPet
             }, Away);
             Strip(new Func<float, Vector3>[] { a => Point(a, r + 0.022f, Out(a)), a => Point(a, r, Out(a) - 0.004f) }, a => new Vector3(sx, 0, 0));
             Strip(new Func<float, Vector3>[] { a => Point(a, r, Out(a) - 0.004f), a => Point(a, r, side - 0.12f) }, a => -Up(a));
-            var mesh = new Mesh { name = "Flare" };
+            var mesh = new Mesh { name = "Flare" }; kitShapes.Add(mesh);
             mesh.SetVertices(v); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
             var go = new GameObject("Flare", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(root, false);
@@ -303,7 +311,7 @@ namespace PocketPet
         void BuildKit(Car c)
         {
             EnsureKit();
-            var old = c.transform.Find("Body kit"); if (old != null) Destroy(old.gameObject);
+            var old = c.transform.Find("Body kit"); if (old != null) Scrap(old);
             bool own = BlenderCar.Is(c.Spec.Kit);
             if (own) BlenderCar.ApplyKit(c, Save.kit, Save.carGlow);   // its own modeled lip, skirts, wings, diffuser, neon
             bool any = false; foreach (var v in Save.kit) if (v > 0) any = true;

@@ -374,7 +374,7 @@ namespace PocketPet
                     px[y * N + x] = c;
                 }
             var t = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            t.SetPixels(px); t.Apply(false);
+            t.SetPixels(px); t.Apply(false, true);
             s = Sprite.Create(t, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100);
             finishArt[key] = s;
             return s;
