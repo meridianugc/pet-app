@@ -1,5 +1,3 @@
-viewsday
-viewsnight
-freeze
+viewsall
 memory
 longdrive
