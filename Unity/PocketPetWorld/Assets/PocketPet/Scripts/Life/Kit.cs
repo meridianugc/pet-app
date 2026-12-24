@@ -311,6 +311,43 @@ namespace PocketPet
         static readonly List<Vector4> stan = new List<Vector4>(65000);
         static readonly List<int> st = new List<int>(100000);
         static readonly Dictionary<int, int> smap = new Dictionary<int, int>(65000);
+        static readonly List<int> bulk = new List<int>(100000), fine = new List<int>(100000);
+        public static long FineTriangles, AllTriangles;
+
+        /// Neon and lit signs glow well past their own width, however thin.
+        static bool Shines(Material m) => Shapes.IsGlow(m, out _) || m.IsKeywordEnabled("_EMISSION") || m.shader.name.Contains("Unlit");
+
+        /// Sorts a part's triangles into bulk and fine: whatever hangs together and is under 10 cm across is fine
+        /// (Reach.Fine). False when there's too little of it to be worth a draw of its own.
+        static bool Split(Part p)
+        {
+            const float Thin = 0.1f; const int Least = 1500;       // corners, so 500 triangles
+            AllTriangles += p.T.Count / 3;
+            if (p.T.Count < Least * 2) return false;
+            bulk.Clear(); fine.Clear();
+            var t = p.T; var v = p.V;
+            for (int i = 0; i < t.Count;)
+            {
+                // Pieces are added one after another, so a triangle with only new corners starts the next piece.
+                int from = i, top = -1; Vector3 lo = Vector3.one * 1e9f, hi = -lo;
+                while (i < t.Count)
+                {
+                    int a = t[i], b = t[i + 1], c = t[i + 2];
+                    if (top >= 0 && a > top && b > top && c > top) break;
+                    top = Mathf.Max(top, Mathf.Max(a, Mathf.Max(b, c)));
+                    for (int q = 0; q < 3; q++) { var at = v[t[i + q]]; lo = Vector3.Min(lo, at); hi = Vector3.Max(hi, at); }
+                    i += 3;
+                }
+                var s = hi - lo;
+                float middle = s.x + s.y + s.z - Mathf.Max(s.x, Mathf.Max(s.y, s.z)) - Mathf.Min(s.x, Mathf.Min(s.y, s.z));
+                var to = middle < Thin ? fine : bulk;
+                for (int q = from; q < i; q++) to.Add(t[q]);
+            }
+            if (fine.Count < Least || bulk.Count == 0) return false;
+            FineTriangles += fine.Count / 3;
+            return true;
+        }
+
         static readonly Stack<Part> spare = new Stack<Part>();
 
         static void Spare(Part p)
@@ -331,34 +368,40 @@ namespace PocketPet
                 var p = parts[m];
                 if (p.V.Count == 0) continue;
                 const int Max = 60000;
-                for (int start = 0; start < p.T.Count;)
+                bool split = !release && ShapeShelf.Taking && !Shines(m) && Split(p);
+                for (int pass = 0; pass < (split ? 2 : 1); pass++)
                 {
-                    // Take whole quads/triangles until the vertex budget is used.
-                    var map = smap; var v = sv; var n = sn; var u = su; var t = st;
-                    map.Clear(); v.Clear(); n.Clear(); u.Clear(); t.Clear();
-                    int k = start;
-                    while (k < p.T.Count && v.Count < Max)
+                    var T = !split ? p.T : pass == 0 ? bulk : fine;
+                    for (int start = 0; start < T.Count;)
                     {
-                        for (int q = 0; q < 3; q++)
+                        // Take whole quads/triangles until the vertex budget is used.
+                        var map = smap; var v = sv; var n = sn; var u = su; var t = st;
+                        map.Clear(); v.Clear(); n.Clear(); u.Clear(); t.Clear();
+                        int k = start;
+                        while (k < T.Count && v.Count < Max)
                         {
-                            int src = p.T[k + q];
-                            if (!map.TryGetValue(src, out int dst)) { dst = v.Count; map[src] = dst; v.Add(p.V[src]); n.Add(p.N[src]); u.Add(p.U[src]); }
-                            t.Add(dst);
+                            for (int q = 0; q < 3; q++)
+                            {
+                                int src = T[k + q];
+                                if (!map.TryGetValue(src, out int dst)) { dst = v.Count; map[src] = dst; v.Add(p.V[src]); n.Add(p.N[src]); u.Add(p.U[src]); }
+                                t.Add(dst);
+                            }
+                            k += 3;
                         }
-                        k += 3;
+                        start = k;
+                        var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                        mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
+                        mesh.RecalculateBounds();
+                        mesh.name = KitMesh;
+                        if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);   // the graphics copy is all we need
+                        var go = new GameObject(m.name);
+                        go.transform.SetParent(root.transform, false);
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        if (pass == 1 && mesh.bounds.size.magnitude >= Reach.Big) go.layer = Reach.Fine;     // otherwise it's filed by size like the rest
+                        var mr = go.AddComponent<MeshRenderer>();
+                        mr.sharedMaterial = m;
+                        mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                     }
-                    start = k;
-                    var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                    mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
-                    mesh.RecalculateBounds();
-                    mesh.name = KitMesh;
-                    if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);   // the graphics copy is all we need
-                    var go = new GameObject(m.name);
-                    go.transform.SetParent(root.transform, false);
-                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                    var mr = go.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = m;
-                    mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
             }
             foreach (var p in parts.Values) Spare(p);
