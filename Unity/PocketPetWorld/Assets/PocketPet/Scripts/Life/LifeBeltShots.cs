@@ -199,6 +199,21 @@ namespace PocketPet
                     Cam(new Vector3(-1440, 20, 950), 180, 35, 420);
                     yield return snap("960-prairie-ranch-from-above", 3f);
                 }
+                var willow = T.Places.Find(p => p.Id == "Willow Creek");
+                if (willow != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    var at = new Vector3(Town.WillowJctX, 0, Town.CreekLaneZ - 20); at.y = 0.4f; MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.identity);
+                    float t = 0; while (t < 20 && !willow.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(4f);
+                    Note("willow creek near " + (willow.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(-850, 2, Town.CreekLaneZ), 250, 16, 60);
+                    yield return snap("961-willow-creek-lane", 3f);
+                    Cam(new Vector3(Town.WillowJctX, 1, 1108), 170, 18, 45);
+                    yield return snap("962-willow-creek-park", 3f);
+                    Cam(new Vector3(-890, 10, 1060), 180, 40, 300);
+                    yield return snap("963-willow-creek-from-above", 3f);
+                }
             }
             else if (exitsOnly)
             {
