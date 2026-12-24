@@ -13,6 +13,9 @@ namespace PocketPet
     /// Pinecrest and back, twice over, without ever cleaning up in between (the phone doesn't either). A line
     /// every 10 seconds of driving says how much memory is held and by what, and each lap ends with a list
     /// of what there is more of than before. Report: longdrive-report.txt.
+    ///
+    /// "drive" is only the first half of one lap, and "driveall" the same with every town shape kept in memory: what
+    /// ALL says at the same spots in both is what putting shapes away really gives back.
     public partial class Life
     {
         /// All the memory the game holds, graphics included, in MB (Linux only). Written out here so the same
@@ -25,7 +28,8 @@ namespace PocketPet
 
         IEnumerator LongDriveShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            const int Laps = 2;
+            bool brief = OnlyShots != "longdrive"; int Laps = brief ? 1 : 2;
+            if (OnlyShots == "driveall") { ShapeShelf.Everything = true; yield return new WaitForSecondsRealtime(30); }
             var log = new StringBuilder(); var errors = new Dictionary<string, int>();
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "longdrive-report.txt"), log.ToString()); }
             void Heard(string text, string stack, LogType type)
@@ -86,6 +90,7 @@ namespace PocketPet
                 ("Maple City again", new Vector3(400, 0, -200)), ("Palm Shores", Town.Pins.Where(p => p.label.Contains("Pier")).Select(p => new Vector3(p.at.x, 0, p.at.y)).DefaultIfEmpty(new Vector3(900, 0, 700)).First()),
                 ("Maple City once more", new Vector3(620, 0, -106.5f)), ("Pinecrest", new Vector3(Mtn.East - 700, 0, -112)), ("home", new Vector3(20, 0, -16)),
             };
+            if (brief) stops.RemoveRange(6, 3);
             int mask = Rig.Cam.cullingMask; Time.captureDeltaTime = 1 / 30f;
             var lapWas = first; long peak = 0; string peakAt = ""; float drove = 0;
             for (int lap = 1; lap <= Laps; lap++)

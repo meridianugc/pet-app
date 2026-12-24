@@ -127,6 +127,10 @@ jobs:
       - name: Run the tour
         env:
           TOUR: ${{ matrix.tour }}
+          # Freed memory goes straight back to the machine, so "ALL" counts what the game really holds.
+          MALLOC_MMAP_THRESHOLD_: 32768
+          MALLOC_TRIM_THRESHOLD_: 131072
+          MALLOC_MMAP_MAX_: 45000
         run: |
           mkdir -p "$RUNNER_TEMP/game" && tar -xzf game.tgz -C "$RUNNER_TEMP/game"
           DATA="$HOME/.config/unity3d/Meridian UGC/Pocket Pet"
