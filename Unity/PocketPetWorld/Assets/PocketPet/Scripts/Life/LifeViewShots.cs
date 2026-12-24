@@ -8,7 +8,8 @@ namespace PocketPet
 {
     /// The long views, always from the same spots, so two builds can be laid side by side: the
     /// mountains and the other cities have to look the same after a change as before it.
-    /// OnlyShots "viewsday", "viewssunset", "viewsnight" and "viewsrain" (shots 1500-1530).
+    /// OnlyShots "viewsday", "viewssunset", "viewsnight" and "viewsrain" (shots 1500-1530),
+    /// and "viewsolder": the day views the way an older iPhone draws them (PerfLog.OlderPhone).
     /// Cars, people and the buttons are left out, because they're never in the same place twice.
     public partial class Life
     {

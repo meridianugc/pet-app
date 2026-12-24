@@ -93,6 +93,7 @@ namespace PocketPet
             tierNow = tier;
             asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
             asset.renderScale = tier >= 2 ? 0.82f : 1f;
+            if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
         }
 
         static Vignette Vig;

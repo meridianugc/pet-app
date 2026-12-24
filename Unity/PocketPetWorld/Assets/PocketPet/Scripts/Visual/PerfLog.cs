@@ -15,6 +15,10 @@ namespace PocketPet
         public float Fps { get; private set; } = 60;
         /// 0 is everything on; 1 and 2 are lighter.
         public int Tier { get; private set; }
+        /// A phone with 6 GB of memory or less (an iPhone 12 Pro, say): it starts at look 1 and stays there or
+        /// below. That only softens shadows and edges a little; what you can see stays the same as on any phone.
+        public static readonly bool OlderPhone = Application.platform == RuntimePlatform.IPhonePlayer && SystemInfo.systemMemorySize < 6500;
+        static int Best => OlderPhone ? 1 : 0;
         /// Where the player is, for the log.
         public Func<string> Where;
         /// Filled in at launch if last time ended with the phone closing the game.
@@ -47,6 +51,7 @@ namespace PocketPet
             var go = new GameObject("Perf log");
             go.transform.SetParent(parent, false);
             I = go.AddComponent<PerfLog>();
+            I.Tier = Best;
             I.file = Path.Combine(Application.persistentDataPath, "perf.txt");
             I.alive = Path.Combine(Application.persistentDataPath, "perf-alive.txt");
             try
@@ -134,7 +139,7 @@ namespace PocketPet
                 slow = 0; good = 0; Tier++;
                 Write("too slow, look turned down to " + Tier);
             }
-            else if (good >= patience && Tier > 0)
+            else if (good >= patience && Tier > Best)
             {
                 good = 0; Tier--; turnedUp = Time.unscaledTime;
                 Write("running well, look back up to " + Tier);
