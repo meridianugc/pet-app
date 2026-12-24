@@ -10,8 +10,17 @@ namespace PocketPet
 
         // Unity layers used only for this, smallest things first.
         const int First = 20;
+        /// Things this big or bigger show all the way out.
+        public const float Big = 11;
         static readonly float[] Sizes = { 0.7f, 1.8f, 4.5f, 11f };
         static readonly float[] SeenFrom = { 42, 95, 210, 420 };
+        /// Trim, bars and ledges thinner than 10 cm on something big (Kit splits them off). From 420 m that's a third
+        /// of a pixel or less, half gone in the haze.
+        public const int Fine = First + 4;
+        const float FineSeen = 420;
+        /// Tests: show the fine parts from any distance, to see what leaving them out changes.
+        public static bool FineAlways;
+        static bool fineShown;
         static readonly float[] Shade = { 14, 34, 75, 130 };
         static readonly float[] near = new float[32];
 
@@ -25,6 +34,7 @@ namespace PocketPet
         {
             var d = new float[32];
             for (int i = 0; i < Shade.Length; i++) d[First + i] = Shade[i];
+            d[Fine] = Shade[3];
             return d;
         }
 
@@ -56,9 +66,10 @@ namespace PocketPet
         public static void Apply(Camera cam, int tier)
         {
             float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f);
-            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f) return;
+            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && fineShown == FineAlways) return;
             Zoom = Mathf.Max(k, 1);
             for (int i = 0; i < SeenFrom.Length; i++) near[First + i] = SeenFrom[i] * k;
+            fineShown = FineAlways; near[Fine] = FineAlways ? 9000 : FineSeen * k;
             cam.layerCullDistances = near;
         }
     }

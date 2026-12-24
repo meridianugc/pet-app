@@ -39,7 +39,7 @@ namespace PocketPet
             public bool Saved => Written || Twin != null && Twin.Written;
         }
 
-        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; }
+        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; public float Shadow; }
 
         static readonly Dictionary<Mesh, Shape> taken = new Dictionary<Mesh, Shape>();
         static readonly List<Shape> shapes = new List<Shape>();
@@ -186,7 +186,7 @@ namespace PocketPet
                 var r = f.GetComponent<MeshRenderer>(); string no = r == null ? "not drawn" : m.name != s.Name ? "used for copies" : Hidden(f.transform, root);
                 if (no != null) { if (!s.Fixed) { s.Fixed = true; why.TryGetValue(no, out long w); why[no] = w + s.Bytes; } continue; }
                 var b = Reach.Bounds(r);
-                l.Add(new User { F = f, R = r, T = f.transform, At = f.transform.position, Mid = b.center, Half = b.extents, Layer = f.gameObject.layer });
+                l.Add(new User { F = f, R = r, T = f.transform, At = f.transform.position, Mid = b.center, Half = b.extents, Layer = f.gameObject.layer, Shadow = r.shadowCastingMode == ShadowCastingMode.ShadowsOnly ? ShadowSeen(f.gameObject.layer, b.size.y) : 0 });
             }
             var flat = new List<User>(); long all = 0;
             foreach (var kv in of)
@@ -197,8 +197,12 @@ namespace PocketPet
             users = flat.ToArray(); Held = Total = all; taken.Clear(); fresh.Clear();
             var text = new System.Text.StringBuilder(); var most = new List<KeyValuePair<string, long>>(why); most.Sort((a, b) => b.Value.CompareTo(a.Value));
             for (int i = 0; i < most.Count && i < 12; i++) text.Append(", ").Append(most[i].Key).Append(' ').Append(most[i].Value >> 20).Append(" MB");
-            Debug.Log("[PocketPet] Town shapes: " + shapes.Count + " shapes, " + (all >> 20) + " MB, can come and go; file " + (end >> 20) + " MB, " + written + " written so far. Staying put" + text);
+            Debug.Log("[PocketPet] Town shapes: " + shapes.Count + " shapes, " + (all >> 20) + " MB, can come and go; " + Kit.FineTriangles / 1000 + "k of " + Kit.AllTriangles / 1000 + "k kit triangles are fine; file " + (end >> 20) + " MB, " + written + " written so far. Staying put" + text);
         }
+
+        /// Something that only casts a shadow matters no farther off than shadows are drawn (Lighting.SetReach, 190 m at
+        /// most), plus how far its own can fall with the sun low.
+        static float ShadowSeen(int layer, float tall) => (Reach.Shadows[layer] > 0 ? Reach.Shadows[layer] : 190) + tall * 6;
 
         static readonly string[] Swapped = { "near", "far", "block", "shops", "close up", "room", "circuit" };
 
@@ -304,6 +308,7 @@ namespace PocketPet
                     float x = Mathf.Max(Mathf.Abs(to.x) - w.Half.x, 0), y = Mathf.Max(Mathf.Abs(to.y) - w.Half.y, 0), z = Mathf.Max(Mathf.Abs(to.z) - w.Half.z, 0);
                     float d = Mathf.Sqrt(x * x + y * y + z * z), seen = eye.Far, plain = eye.Far;
                     if (eye.Sizes) { float size = Reach.Seen(w.Layer) * eye.Wide; seen = Mathf.Min(seen, size); plain = Mathf.Min(plain, size / eye.Zoom); }
+                    if (w.Shadow > 0) seen = plain = w.Shadow;
                     float past = d - seen;
                     // Through a scope small things show from far off, but only the ones it's pointed at.
                     if (eye.Zoom > 1.3f && past < best && d > plain)
