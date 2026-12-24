@@ -3,46 +3,46 @@ I-10 West #40: 870 m from (-380.00, 14.00, -24.40) to (-1236.00, 0.00, -104.41),
 I-10 East #41: 870 m from (-1236.00, 0.00, -115.61) to (-380.00, 14.00, -35.60), steepest 6.4% at 460, tightest 294 m at 495
 I-10 East #42: 293 m from (-380.00, 14.00, -35.60) to (-106.00, 12.98, -123.00), steepest 11.7% at 268, tightest 200 m at 238
 I-10 West #5: 264 m from (-41.00, 7.00, -112.00) to (-156.00, 0.00, 63.00), steepest 5.5% at 188, tightest 37 m at 129
-I-410 Outer Loop #18: 2487 m from (601.28, 12.00, 1345.60) to (-502.60, 12.00, -200.00), steepest 5.1% at 2391, tightest 194 m at 1814
+I-410 Outer Loop #18: 2487 m from (601.28, 12.00, 1345.60) to (-502.60, 12.00, -200.00), steepest 5.2% at 1778, tightest 194 m at 1814
 Exit 7 #43: 281 m from (-166.06, 7.15, -93.84) to (-428.00, 0.00, -14.00), steepest 6.6% at 27, tightest 35 m at 3
 I-10 East #44: 274 m from (-428.00, 0.00, -46.00) to (-169.69, 12.93, -118.02), steepest 6.5% at 249, tightest 44 m at 212
 I-410 to I-10 West #45: 236 m from (-504.10, 12.00, 110.00) to (-646.50, 16.00, -22.90), steepest 4.9% at 37, tightest 53 m at 6
 I-10 to I-410 South #46: 239 m from (-640.00, 16.00, -37.80) to (-504.80, 12.00, -180.20), steepest 3.3% at 42, tightest 58 m at 176
 west-to-pinecrest
   on I-10 West #39 at (-148.81, 7.14, -98.77) after 0 s
-  on I-10 West #40 at (-371.80, 13.97, -24.40) after 21 s
-  done True in 73 s, bumps 0, furthest from the middle 8.2, height gap 0.1, at (-1299.82, 0.00, -104.37)
+  on I-10 West #40 at (-370.98, 13.96, -24.39) after 21 s
+  done True in 73 s, bumps 0, furthest from the middle 9.0, height gap 0.1, at (-1301.02, 0.00, -104.38)
 east-from-pinecrest
   on I-10 East #41 at (-1233.00, 0.05, -115.61) after 0 s
-  on I-10 East #42 at (-386.97, 14.04, -35.60) after 57 s
-  done True in 81 s, bumps 0, furthest from the middle 7.0, height gap 0.1, at (-56.61, 13.50, -116.57)
+  on I-10 East #42 at (-382.56, 14.01, -35.60) after 57 s
+  done True in 81 s, bumps 0, furthest from the middle 2.6, height gap 0.1, at (-57.24, 13.50, -116.68)
 exit-7-off
   on I-10 West #39 at (-148.81, 7.14, -98.77) after 0 s
-  on Exit 7 #43 at (-174.19, 7.17, -93.07) after 4 s
-  done True in 22 s, bumps 0, furthest from the middle 3.0, height gap 0.1, at (-491.34, 0.07, -14.02)
+  on Exit 7 #43 at (-172.47, 7.16, -93.52) after 4 s
+  done True in 21 s, bumps 0, furthest from the middle 2.7, height gap 0.1, at (-490.27, 0.01, -14.01)
 exit-7-on
   on I-10 East #44 at (-426.00, 0.05, -46.00) after 0 s
-  on I-10 East #42 at (-176.35, 12.96, -116.14) after 29 s
-  done True in 34 s, bumps 0, furthest from the middle 1.7, height gap 2.5, at (-60.47, 13.50, -117.30)
+  on I-10 East #42 at (-176.71, 12.96, -116.01) after 29 s
+  done True in 33 s, bumps 0, furthest from the middle 1.9, height gap 2.5, at (-58.82, 13.50, -116.99)
 belt-to-i10-west
   on I-410 Outer Loop #18 at (-502.60, 12.05, 298.69) after 0 s
-  on I-410 to I-10 West #45 at (-502.60, 12.00, 101.85) after 16 s
-  on I-10 West #40 at (-637.16, 16.00, -25.40) after 30 s
-  done True in 47 s, bumps 0, furthest from the middle 2.7, height gap 1.5, at (-974.26, 1.48, -107.53)
+  on I-410 to I-10 West #45 at (-502.60, 12.00, 103.14) after 16 s
+  on I-10 West #40 at (-640.55, 16.00, -25.36) after 31 s
+  done True in 47 s, bumps 0, furthest from the middle 2.5, height gap 1.5, at (-975.24, 1.46, -107.94)
 i10-to-belt-south
   on I-10 East #41 at (-899.23, 5.13, -104.03) after 0 s
-  on I-10 to I-410 South #46 at (-634.16, 16.00, -35.81) after 22 s
-  bump 4.1 at (-541.39, 14.45, -50.63)
-  on I-410 Outer Loop #18 at (-504.57, 12.00, -173.59) after 37 s
-  done True in 38 s, bumps 1, furthest from the middle 3.0, height gap 0.2, at (-498.98, 12.00, -258.49)
+  on I-10 to I-410 South #46 at (-633.22, 16.00, -35.81) after 22 s
+  bump 4.4 at (-542.04, 14.47, -50.33)
+  on I-410 Outer Loop #18 at (-504.57, 12.00, -172.00) after 37 s
+  done True in 38 s, bumps 1, furthest from the middle 3.0, height gap 0.2, at (-498.99, 12.00, -259.40)
 loop-1-to-i10-west
   on I-10 West #4 at (198.68, 7.05, -112.00) after 0 s
-  on I-10 West #5 at (-35.58, 7.00, -112.00) after 18 s
-  on I-10 West #39 at (-112.25, 7.00, -100.70) after 23 s
-  done True in 43 s, bumps 0, furthest from the middle 5.4, height gap 0.1, at (-428.06, 15.25, -24.39)
+  on I-10 West #5 at (-34.91, 7.00, -112.00) after 18 s
+  on I-10 West #39 at (-111.52, 7.00, -100.70) after 23 s
+  done True in 43 s, bumps 0, furthest from the middle 6.1, height gap 0.1, at (-430.27, 15.32, -24.35)
 loop-1-on-to-i10-east
   on I-10 East #0 at (-156.00, 0.15, -279.15) after 0 s
-  on I-10 East #1 at (-50.09, 13.50, -112.27) after 21 s
-  done True in 36 s, bumps 0, furthest from the middle 9.1, height gap 2.3, at (261.31, 13.50, -112.00)
-939-gps-exit-7: sign EXIT 7  ·  SANDLINE DUNES, route corners 28
-939b-gps-exit-76: sign EXIT 76  ·  I-10 WEST  ·  PINECREST, route corners 96
+  on I-10 East #1 at (-45.54, 13.50, -112.00) after 21 s
+  done True in 36 s, bumps 0, furthest from the middle 4.5, height gap 2.3, at (260.61, 13.50, -112.00)
+939-gps-exit-7: sign EXIT 7  ·  SANDLINE DUNES, route corners 32
+939b-gps-exit-76: sign EXIT 76  ·  I-10 WEST  ·  PINECREST, route corners 129

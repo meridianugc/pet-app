@@ -120,6 +120,7 @@ namespace PocketPet
             for (int tries = 0; tries < 30; tries++)
             {
                 var n = town.Nodes[rng.Next(town.Nodes.Count)];
+                if (n.Links.Count == 0) continue;   // a lone junction between two stubs (Exit 74) has nowhere to drive to
                 int to = n.Links[rng.Next(n.Links.Count)];
                 var d = new Driver { From = n.Index, To = to };
                 StartRoad(d, 0);

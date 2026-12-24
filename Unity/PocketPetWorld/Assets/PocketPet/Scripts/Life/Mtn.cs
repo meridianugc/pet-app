@@ -188,10 +188,40 @@ namespace PocketPet
             return Ski(x, z, env * h);
         }
 
+        /// High valleys in the back range (the new places along US 287): a floor at height Y inside R,
+        /// rising into the peaks over Fall metres. Register them before the grid is built.
+        public static readonly List<(string name, Rect r, float y, float fall)> Basins = new List<(string, Rect, float, float)>();
+        public static void AddBasin(string name, Rect r, float y, float fall)
+        {
+            int was = Basins.FindIndex(b => b.name == name);
+            var b2 = (name, r, y, fall);
+            if (was >= 0) { if (Basins[was].Equals(b2)) return; Basins[was] = b2; }
+            else Basins.Add(b2);
+            grid = null;
+        }
+        static float Basin(float x, float z, float h)
+        {
+            foreach (var (_, r, y, fall) in Basins)
+            {
+                float d = DistOut(r, x, z);
+                if (d <= 0) { h = y; continue; }
+                // The edge wanders and the slope carries crags and ledges, so it reads as rock from far off
+                // instead of one smooth stretched wall.
+                d *= 0.7f + 0.6f * Mathf.PerlinNoise(x / 70 + 3.1f, z / 70 + 7.7f);
+                float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(d / fall));
+                if (t >= 1) continue;
+                float crag = (7 * Ridged(x / 30 + 1.7f, z / 30 + 4.2f) + 3 * Mathf.PerlinNoise(x / 11 + 6.1f, z / 11 + 2.3f) - 4) * 4 * t * (1 - t);
+                float terrace = Mathf.Floor(t * 6) / 6, tt = Mathf.Lerp(t, terrace + Mathf.SmoothStep(0, 1, (t - terrace) * 6) / 6, 0.5f);
+                h = Mathf.Max(y, Mathf.Lerp(y, Mathf.Max(h, y), tt) + crag);
+            }
+            return h;
+        }
+        public static Rect? BasinAt(float x, float z) { foreach (var b in Basins) if (b.r.Contains(new Vector2(x, z))) return b.r; return null; }
+
         /// The ground with the roads and pull-outs cut in and the lake dug out.
         static float Raw(float x, float z)
         {
-            float peaks = Bench(x, z, Peaks(x, z));
+            float peaks = Bench(x, z, Basin(x, z, Peaks(x, z)));
             float best = float.MaxValue, bh = 0;
             foreach (var p in Paths)
             {

@@ -58,7 +58,9 @@ namespace PocketPet
                     int a = along[i].id, b = along[i + 1].id;
                     if (a == b) continue;
                     var e = new REdge { A = a, B = b, Road = r, Len = (rNodes[a].P - rNodes[b].P).magnitude };
-                    if (e.Len < 0.05f) continue;
+                    // Two corners on the same spot (a road that starts where two others meet, like SR 6 at the
+                    // Old Logging Road's bend) still join, or the new road is cut off from the old one.
+                    if (e.Len < 0.05f) e.Len = 0.05f;
                     rEdges.Add(e);
                     rNodes[a].Adj.Add((b, rEdges.Count - 1));
                     rNodes[b].Adj.Add((a, rEdges.Count - 1));
