@@ -706,7 +706,7 @@ namespace PocketPet
         /// Screenshots: start the car already rolling at this speed.
         public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
 
-        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
+        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null && rubberL.emitting) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
 
         public float Kmh => Mathf.Abs(Speed) * 3.6f;
     }
