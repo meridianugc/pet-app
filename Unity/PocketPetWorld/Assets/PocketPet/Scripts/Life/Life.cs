@@ -42,6 +42,7 @@ namespace PocketPet
 
         void Awake()
         {
+            Launch.Begin();
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             Input.multiTouchEnabled = true;
@@ -62,6 +63,7 @@ namespace PocketPet
             awayFrom = Save.lastSeen;
             if (!Shooting) StartCoroutine(AwayCheck(4f));
             ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true;
+            Launch.Did("your save");
             Home = Home.Build(transform);
             Rig = CameraRig.Build(transform, Home.Center);
             Rig.Bounds = new Rect(-8, -14, 30, 32);
@@ -76,67 +78,26 @@ namespace PocketPet
             Avatar.Player = You.transform;
             Mochi = Dog.Spawn(transform, Home, You, new Vector3(5.5f, 0, 2.6f));
             Hud = Hud.Build(transform, this, Rig.Cam);
-            SetUpMochi();
-            SetUpShower();
-            SetUpOutside();
-            SetUpPhone();
-            SetUpTown();
-            SetUpWork();
-            SetUpHustles();
-            SetUpPeople();
-            SetUpCapybaras();
-            SetUpCars();
-            SetUpGigs();
-            SetUpRooms();
-            SetUpEstate();
-            SetUpMap();
-            SetUpCombat();
-            SetUpMoves();
-            SetUpWillow();
-            SetUpGarage();
-            SetUpGunRoom();
-            SetUpSuperCar();
-            RestoreOldCars();
-            RefreshFleet();
-            SetUpLiftRide();
-            SetUpStreetSales();
-            SetUpFlats();
-            SetUpPolice();
-            SetUpClub();
-            SetUpLounge();
-            SetUpCeo();
-            SetUpDunes();
-            SetUpPalm();
-            SetUpPalmLife();
-            SetUpPinecrest();
-            SetUpCoop();
-            SetUpCottage();
-            SetUpBowl();
-            SetUpTowers();
-            SetUpSniper();
-            SetUpCooking();
-            SetUpAirport();
-            SetUpPhoneApps();
-            SetUpStrip();
-            SetUpSlide();
-            SetUpCircuit();
-            SetUpGarages();
-            SetUpLegends();
-            SetUpWeather();
-            SetUpQuickCash();
-            SetUpGlimmer();
-            SetUpDesign();
-            SetUpHarbor2();
-            SetUpFun();
-            SetUpAuto();
-            SetUpField();
+            Launch.Did("home, people and screens");
+            Launch.Run(
+                SetUpMochi, SetUpShower, SetUpOutside, SetUpPhone, SetUpTown, SetUpWork, SetUpHustles, SetUpPeople, SetUpCapybaras, SetUpCars, SetUpGigs, SetUpRooms,
+                SetUpEstate, SetUpMap, SetUpCombat, SetUpMoves, SetUpWillow, SetUpGarage, SetUpGunRoom, SetUpSuperCar, RestoreOldCars, RefreshFleet, SetUpLiftRide,
+                SetUpStreetSales, SetUpFlats, SetUpPolice, SetUpClub, SetUpLounge, SetUpCeo, SetUpDunes, SetUpPalm, SetUpPalmLife, SetUpPinecrest, SetUpCoop,
+                SetUpCottage, SetUpBowl, SetUpTowers, SetUpSniper, SetUpCooking, SetUpAirport, SetUpPhoneApps, SetUpStrip, SetUpSlide, SetUpCircuit, SetUpGarages,
+                SetUpLegends, SetUpWeather, SetUpQuickCash, SetUpGlimmer, SetUpDesign, SetUpHarbor2, SetUpFun, SetUpAuto, SetUpField);
             CleanUpWorld();     // last: more gas stations, then clear out invisible walls
+            Launch.Did("CleanUpWorld");
             Town.Wild();        // trees and bushes on whatever land is still empty
+            Launch.Did("Wild");
             Town.Bundle();
+            Launch.Did("Bundle");
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
+            Launch.Did("Sort");
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
+            Launch.Did("MeshDiet");
             ShapeShelf.Open(Town.transform, Town.ShownWithin());
+            Launch.Did("ShapeShelf.Open");
             gameObject.AddComponent<ShapeShelfKeeper>().Rig = Rig;
             StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());
@@ -212,7 +173,9 @@ namespace PocketPet
         /// Once the world stands: throw out what was only needed to build it.
         IEnumerator TidyUp()
         {
-            yield return null; yield return null;
+            yield return null;
+            Launch.Did("rest"); yield return null; Launch.Did("first pictures");
+            string launch = Launch.End(14); Perf.Write(launch); Debug.Log("[PocketPet] " + launch); if (Shooting) Debug.Log("[PocketPet] " + Launch.All);
             var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null;
             GC.Collect();
             Debug.Log("[PocketPet] World built, holding " + PerfLog.UsedGb.ToString("0.00") + " GB (" + PerfLog.Split() + ")");
