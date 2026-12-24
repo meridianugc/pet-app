@@ -86,7 +86,9 @@ namespace PocketPet
                         // Stuck: hop a bit along the line, as if driven there.
                         still = 0; best = 1e9f;
                         var a = routeRaw[0]; var b = routeRaw[Mathf.Min(2, routeRaw.Count - 1)];
-                        var put = Vector3.MoveTowards(a, b, 20); put.y = Town.GroundY(put.x, put.z, p.y + 1) + 0.05f;
+                        var put = Vector3.MoveTowards(a, b, 20);
+                        float ry = routeY.Count > 2 && !float.IsNaN(routeY[1]) ? routeY[1] : p.y;   // onto the line's own level
+                        put.y = Town.GroundY(put.x, put.z, ry + 0.3f) + 0.05f;
                         var d = b - a; d.y = 0;
                         MyCar.Stop(); MyCar.transform.SetPositionAndRotation(put, Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : MyCar.transform.forward)); Rig.Snap();
                         Note($"  hop at ({p.x:0},{p.y:0},{p.z:0})");

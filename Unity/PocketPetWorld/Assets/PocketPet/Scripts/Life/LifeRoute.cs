@@ -379,11 +379,13 @@ namespace PocketPet
                 float bY = si == 0 ? me.y : routeY[si - 1];
                 float len = (b - last).magnitude;
                 int steps = Mathf.Max(1, Mathf.CeilToInt(len / 3f));
+                // From a street onto a deck road (or a ramp end): ease up from where the line is to the deck's height.
+                float fromY = float.IsNaN(lastY) ? y : lastY;
                 for (int k = 1; k <= steps; k++)
                 {
                     float f = k / (float)steps;
                     var p = Vector3.Lerp(last, b, f);
-                    float want = float.IsNaN(lastY) || float.IsNaN(bY) ? float.NaN : Mathf.Lerp(lastY, bY, f);
+                    float want = float.IsNaN(bY) ? float.NaN : Mathf.Lerp(fromY, bY, f);
                     if (float.IsNaN(want)) y = Town.GroundY(p.x, p.z, y);
                     else
                     {
