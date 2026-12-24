@@ -498,7 +498,8 @@ namespace PocketPet
                 Reach(other, leftHand.parent, leftHand, Vector3.Lerp(leftHand.position, rest, free), yaw * new Vector3(-0.5f, -1, 0));
                 return;
             }
-            transform.SetPositionAndRotation(Hand.position + yaw * Offset, yaw);
+            // Down at your side, the barrel points at the ground.
+            transform.SetPositionAndRotation(Hand.position + yaw * Offset, Raise >= 0 && !longGun ? level * Quaternion.Euler(58, -8, 0) : yaw);
         }
 
         /// Bends an arm so the hand lands on a point, elbow toward the hint.

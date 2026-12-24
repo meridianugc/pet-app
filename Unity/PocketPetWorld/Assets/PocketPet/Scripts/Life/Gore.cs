@@ -181,7 +181,35 @@ namespace PocketPet
 
         // ---------- Wounds ----------
 
-        /// A dark wound on the body where the bullet went in, dripping for a few seconds.
+        const int MaxStains = 36;
+        static readonly List<GameObject> stains = new List<GameObject>();
+        static Material stain;
+        static Mesh stainBox;
+
+        static Material Stain
+        {
+            get
+            {
+                if (stain != null) return stain;
+                stain = new Material(Resources.Load<Shader>("PocketPet/BloodStain")) { name = "Blood stain" };
+                stain.SetTexture("_BaseMap", Resources.Load<Texture2D>("PocketPet/Tex/bloodpool"));
+                return stain;
+            }
+        }
+
+        static Mesh StainBox
+        {
+            get
+            {
+                if (stainBox != null) return stainBox;
+                var v = new Vector3[8]; for (int i = 0; i < 8; i++) v[i] = new Vector3((i & 1) - 0.5f, (i >> 1 & 1) - 0.5f, (i >> 2) - 0.5f);
+                stainBox = new Mesh { name = "Stain box", vertices = v, triangles = new[] { 0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5 } };
+                stainBox.RecalculateBounds();
+                return stainBox;
+            }
+        }
+
+        /// Blood soaking into whatever they're wearing where the bullet went in, dripping for a few seconds.
         public static void Wound(Avatar body, Vector3 at)
         {
             if (body == null) return;
@@ -190,10 +218,18 @@ namespace PocketPet
             int had = 0;
             foreach (Transform c in bone) if (c.name == "Wound") had++;
             if (had >= 3) return;
-            var w = Shapes.Ball(null, at, 0.075f, Wet, "Wound");
-            w.transform.localScale = new Vector3(0.075f, 0.075f, 0.04f);
-            w.transform.rotation = Quaternion.LookRotation((at - bone.position).sqrMagnitude > 1e-5f ? at - bone.position : Vector3.forward);
+            stains.RemoveAll(s => s == null);
+            if (stains.Count >= MaxStains) { Object.Destroy(stains[0]); stains.RemoveAt(0); }
+            // Out from the middle of the limb, so the stain lies on the skin or the shirt.
+            var next = bone.childCount > 0 ? bone.GetChild(0).position - bone.position : body.transform.up;
+            var outward = Vector3.ProjectOnPlane(at - bone.position, next);
+            if (outward.sqrMagnitude < 1e-4f) outward = body.transform.forward;
+            var w = new GameObject("Wound"); stains.Add(w);
+            w.transform.SetPositionAndRotation(at, Quaternion.LookRotation(outward) * Quaternion.Euler(0, 0, Random.Range(0f, 360f)));
+            w.AddComponent<MeshFilter>().sharedMesh = StainBox;
+            var paint = w.AddComponent<MeshRenderer>(); paint.sharedMaterial = Stain; paint.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             w.transform.SetParent(bone, true);
+            w.AddComponent<BloodSoak>().Wide = Random.Range(0.15f, 0.23f);
             Object.Destroy(w, 120);
             var drip = new GameObject("Drip");
             drip.transform.SetParent(w.transform, false);
@@ -317,6 +353,24 @@ namespace PocketPet
                 }
             tex.SetPixels(px); tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f));
+        }
+    }
+
+    /// A stain spreading through the cloth for a few seconds.
+    public class BloodSoak : MonoBehaviour
+    {
+        public float Wide = 0.2f;
+        float age;
+
+        void Start() => Spread();
+        void Update() { age += Time.deltaTime; Spread(); if (age > 7) enabled = false; }
+
+        void Spread()
+        {
+            float k = Mathf.Clamp01(age / 7), w = Wide * Mathf.Lerp(0.45f, 1, 1 - (1 - k) * (1 - k));
+            var up = transform.parent != null ? transform.parent.lossyScale : Vector3.one;
+            float s = Mathf.Max(1e-4f, Mathf.Abs(up.x));
+            transform.localScale = new Vector3(w, w, 0.16f) / s;
         }
     }
 

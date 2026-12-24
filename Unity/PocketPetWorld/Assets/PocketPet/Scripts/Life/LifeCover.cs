@@ -14,8 +14,8 @@ namespace PocketPet
         readonly List<FightMap.Face> faces = new List<FightMap.Face>();
 
         float rollLeft, vaultAt = -1;
-        Vector3 rollDir, vaultFrom, vaultTo; float vaultHigh;
-        const float RollTime = 0.72f, RollFar = 3.7f, VaultTime = 0.62f, StandOver = 1.42f;
+        Vector3 rollDir, vaultFrom, vaultTo; float vaultHigh, vaultTime = 0.7f;
+        const float RollTime = 0.72f, RollFar = 3.7f, StandOver = 1.42f;
 
         bool Peeking => inCover && Aiming;
 
@@ -91,10 +91,10 @@ namespace PocketPet
         void ClimbOver()
         {
             var p = Flat(You.transform.position); float y = You.transform.position.y;
-            vaultFrom = You.transform.position; vaultTo = p - cover.Out * (cover.Deep + 0.95f); vaultTo.y = y; vaultHigh = cover.Top;
+            vaultFrom = You.transform.position; vaultTo = p - cover.Out * (cover.Deep + 0.95f); vaultTo.y = y; vaultHigh = cover.Top; vaultTime = 0.55f + cover.Deep * 0.15f;
             LeaveCover();
             vaultAt = 0; crouched = true;
-            You.Look.Play("jump", true); You.Look.SetRate(1.35f);
+            You.Look.Play("jump", true); You.Look.SetRate(0.85f / vaultTime);
             Sfx("impactGeneric_light_000", 0.4f);
         }
 
@@ -106,6 +106,7 @@ namespace PocketPet
         void StanceTick(float dt, bool on)
         {
             if (You.Mover == null) You.Mover = CoverMove;
+            if (vaultAt < 0 && You.Look != null) GunPose.On(You.Look).Climb = -1;
             if (!on || !FightMap.On) LeaveCover();
             if (!on) crouched = false;
             if (rollLeft <= 0 && vaultAt < 0 && You.Run && You.Moving && !inCover && !Aiming) crouched = false;       // you can't sprint crouched
@@ -119,7 +120,7 @@ namespace PocketPet
             crouchNow = Mathf.MoveTowards(crouchNow, want, dt * 4.6f);
             if (You.Look != null) GunPose.On(You.Look).Crouch = crouchNow;
             if (!on) return;
-            Rig.Drop = inCover && !Peeking ? (cover.Low ? 0.12f : 0) : crouchNow * 0.5f;
+            Rig.Drop = vaultAt >= 0 ? -0.55f * Mathf.Max(0, GunPose.On(You.Look).Climb) : inCover && !Peeking ? (cover.Low ? 0.12f : 0) : crouchNow * 0.5f;
 
             coverClock -= dt;
             if (coverClock <= 0)
@@ -150,14 +151,14 @@ namespace PocketPet
             }
             if (vaultAt >= 0)
             {
-                vaultAt += dt / VaultTime;
+                vaultAt += dt / vaultTime;
                 float k = Mathf.Clamp01(vaultAt), s = Mathf.SmoothStep(0, 1, k);
                 t.position = Vector3.Lerp(vaultFrom, vaultTo, s);
                 t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(Flat(vaultTo - vaultFrom)), dt * 14);
-                if (You.Look.Body != null) You.Look.Body.localPosition = Vector3.up * Mathf.Max(0, vaultHigh - 0.25f) * 4 * k * (1 - k);
+                GunPose.On(You.Look).Climb = (vaultHigh + 0.04f) * Mathf.Clamp01(5.5f * k * (1 - k));
                 if (k >= 1)
                 {
-                    vaultAt = -1;
+                    vaultAt = -1; GunPose.On(You.Look).Climb = -1;
                     if (You.Look.Body != null) You.Look.Body.localPosition = Vector3.zero;
                     You.Look.Play("idle");
                     Sfx("footstep_concrete_00" + Random.Range(0, 5), 0.6f);

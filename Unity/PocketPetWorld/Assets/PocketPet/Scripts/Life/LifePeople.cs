@@ -387,7 +387,7 @@ namespace PocketPet
 
         void UpdatePlates()
         {
-            bool hide = Hud.Busy || InCar || Inside;
+            bool hide = Hud.Busy || InCar || Inside || gunOut;
             foreach (var t in townies)
             {
                 bool show = !hide && t.Out && !(replyFrom == t && replyClock > 0);

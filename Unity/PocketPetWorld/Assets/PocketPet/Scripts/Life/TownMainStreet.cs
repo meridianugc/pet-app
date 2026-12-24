@@ -265,6 +265,10 @@ public void MainNight(float dark)
         }
 
         /// Paneled base, big panes, a row of small panes above, the door, and the awning.
+        /// A pane of shop window, in the shop's own meters. Kept as numbers only, so bullets know where glass is.
+        public struct Window { public Transform Shop; public float X0, X1, Y0, Y1, Z; }
+        public readonly List<Window> Windows = new List<Window>();
+
         void StoreFront(MainShop s, Kit k, Kit glass, Material frame, Material brass, float x0, float x1, float door, int seed, Transform signs)
         {
             const float sill = 0.55f, head = 2.5f, high = 3.2f, dw = 1.12f;
@@ -293,6 +297,7 @@ public void MainNight(float dark)
                 Slab(k, frame, a, b, head, head + 0.08f, 0.0f, 0.14f, true);
                 for (float x = a + 0.42f; x < b - 0.2f; x += 0.42f) Slab(k, frame, x - 0.012f, x + 0.012f, head + 0.08f, high, 0.04f, 0.1f);
                 Slab(glass, Pane, a, b, sill + 0.06f, high, 0.07f, 0.078f);
+                Windows.Add(new Window { Shop = signs, X0 = a, X1 = b, Y0 = sill + 0.06f, Y1 = high, Z = 0.07f });
                 // The window ledge things stand on.
                 Slab(k, Sf("timber", "#9A7650"), a, b, sill - 0.05f, sill, 0.16f, 0.85f, true);
                 Slab(k, inner, a, b, 0, sill - 0.05f, 0.8f, 0.85f);
@@ -300,6 +305,7 @@ public void MainNight(float dark)
             // Over the door.
             Slab(k, frame, door - dw, door + dw, head, head + 0.08f, 0, 0.14f, true);
             Slab(glass, Pane, door - dw, door + dw, head + 0.08f, high, 0.07f, 0.078f);
+            Windows.Add(new Window { Shop = signs, X0 = door - dw, X1 = door + dw, Y0 = s.Open ? head + 0.08f : 0.35f, Y1 = high, Z = 0.09f });
             Slab(k, Sf("slabs", "#8B857B"), door - dw, door + dw, 0, 0.045f, -0.12f, 0.3f);
             if (!s.OwnDoor)
             {
@@ -479,7 +485,7 @@ public void MainNight(float dark)
             {
                 float d = Mathf.Max(Mathf.Abs(r.At.x - cam.x), Mathf.Abs(r.At.z - cam.z));
                 bool on = d < r.Far;
-                if (r.Make != null && d < r.Far + 14 && fitted++ < 2) { r.Make(); r.Make = null; }
+                if (r.Make != null && d < r.Far + 14 && fitted++ < 2) { r.Make(); r.Make = null; if (r.Go != null) Reach.Sort(r.Go.transform); }   // or grass grows up through the floor
                 if (r.Go.activeSelf != on) r.Go.SetActive(on);
                 foreach (var l in r.Lamps) if (l.enabled != d < 34) l.enabled = d < 34;
             }

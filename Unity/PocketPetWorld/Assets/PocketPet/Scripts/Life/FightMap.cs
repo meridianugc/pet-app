@@ -26,6 +26,7 @@ namespace PocketPet
         public enum CarPart { Body, Glass, Engine, Wheel }
 
         static readonly List<Box> boxes = new List<Box>();
+        static readonly List<Town.Window> windows = new List<Town.Window>();
         static readonly bool[] taken = new bool[Cells * Cells];
         static readonly int[] from = new int[Cells * Cells];
         static readonly Queue<int> queue = new Queue<int>();
@@ -65,7 +66,7 @@ namespace PocketPet
         public static void Stop()
         {
             if (!On) return;
-            On = false; boxes.Clear(); low = null; step = 0; version++;
+            On = false; boxes.Clear(); windows.Clear(); low = null; step = 0; version++;
             GunProbe.Rest();
         }
 
@@ -73,7 +74,7 @@ namespace PocketPet
         {
             On = true; version++; step = 1; low = null; Measured = 0;
             center = new Vector3(Mathf.Round(me.x), 0, Mathf.Round(me.z)); ground = groundY;
-            boxes.Clear();
+            boxes.Clear(); windows.Clear();
             var area = new Rect(center.x - 60, center.z - 60, 120, 120);
             if (town && Town.I != null)
             {
@@ -83,6 +84,7 @@ namespace PocketPet
                     float side = Mathf.Min(r.width, r.height);
                     boxes.Add(new Box { R = r, Top = side < 0.8f ? 3.2f : Tall, Post = Mathf.Max(r.width, r.height) < 0.8f });
                 }
+                foreach (var w in Town.I.Windows) if (w.Shop != null && area.Contains(new Vector2(w.Shop.position.x, w.Shop.position.z))) windows.Add(w);
                 foreach (var (foot, top) in Town.I.Roofs)
                 {
                     if (!foot.Overlaps(area)) continue;
@@ -245,6 +247,23 @@ namespace PocketPet
             {
                 float at = (ground - p.y) / d.y;
                 if (at > 0 && at < hit.Distance) { hit = new Hit { Distance = at, Point = p + d * at, Normal = Vector3.up, Ground = true }; any = true; }
+            }
+            return any;
+        }
+
+        /// The shop window a bullet goes into, if it goes into one before max.
+        public static bool Pane(Vector3 p, Vector3 d, float max, out Vector3 at, out Vector3 normal)
+        {
+            at = normal = Vector3.zero;
+            bool any = false;
+            foreach (var w in windows)
+            {
+                if (w.Shop == null) continue;
+                var o = w.Shop.InverseTransformPoint(p); var v = w.Shop.InverseTransformDirection(d);
+                if (Mathf.Abs(v.z) < 1e-3f) continue;
+                float k = (w.Z - o.z) / v.z; var q = o + v * k;
+                if (k < 0 || k > max || q.x < w.X0 || q.x > w.X1 || q.y < w.Y0 || q.y > w.Y1) continue;
+                max = k; at = p + d * k; normal = w.Shop.TransformDirection(new Vector3(0, 0, -Mathf.Sign(v.z))); any = true;
             }
             return any;
         }
