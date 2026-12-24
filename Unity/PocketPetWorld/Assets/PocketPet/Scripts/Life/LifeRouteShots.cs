@@ -33,14 +33,14 @@ namespace PocketPet
 
             var trips = new List<(string name, Vector3 from, float yaw, Vector3 to, float secs)>
             {
-                ("street: home to Fresh Basket", new Vector3(20, 0, -12.1f - 1.9f), 270, new Vector3(-24, 0, -50.5f), 40),
-                ("Maple City to Silver Bay (I-10 decks)", new Vector3(470, 0, -106.5f), 90, new Vector3(1200, 0, -140), 110),
-                ("home to the airport (I-35 curve, terminal loops)", new Vector3(40, 0, -60), 0, Pin("Airport", new Vector3(300, 0, 612)), 120),
-                ("Silver Bay to Palm Shores (beltway)", new Vector3(1200, 0, -140), 180, Pin("Pier", new Vector3(900, 0, 700)), 120),
-                ("Maple City to Pinecrest (I-10 West, tunnel)", new Vector3(400, 0, -112), 270, new Vector3(Mtn.East - 700, 0, -112), 140),
-                ("Eastgate to home (stack)", new Vector3(1700, 0, 230), 180, new Vector3(7, 0, 5), 140),
+                ("street: home to Fresh Basket", new Vector3(20, 0, -12.1f - 1.9f), 270, new Vector3(-24, 0, -50.5f), 30),
+                ("Maple City to Silver Bay (I-10 decks)", new Vector3(470, 0, -106.5f), 90, new Vector3(1200, 0, -140), 80),
+                ("home to the airport (I-35 curve, terminal loops)", new Vector3(40, 0, -60), 0, Pin("Airport", new Vector3(300, 0, 612)), 80),
+                ("Silver Bay to Palm Shores (beltway)", new Vector3(1200, 0, -140), 180, Pin("Pier", new Vector3(900, 0, 700)), 80),
+                ("Maple City to Pinecrest (I-10 West, tunnel)", new Vector3(400, 0, -112), 270, new Vector3(Mtn.East - 700, 0, -112), 90),
+                ("Eastgate to home (stack)", new Vector3(1700, 0, 230), 180, new Vector3(7, 0, 5), 90),
             };
-            int shot = 0;
+            int shot = 0, mask = Rig.Cam.cullingMask, frame = 0;
             foreach (var (name, from, yaw, to, secs) in trips)
             {
                 MyCar.Stop();
@@ -76,6 +76,8 @@ namespace PocketPet
                         Dash.ShotGas = MyCar.Speed < top ? 1 : 0; Dash.ShotBrake = MyCar.Speed > top + 2;
                     }
                     MyCar.Fuel = 100; Save.wanted = 0;
+                    // Drawing is slow on the test machine: one frame in 20 keeps the world loading around us.
+                    Rig.Cam.cullingMask = frame++ % 20 == 0 ? mask : 0;
                     float dt = Time.deltaTime; clock += dt;
                     float left = (Flat(waypoint.Value) - Flat(p)).magnitude;
                     if (left < best - 2) { best = left; still = 0; } else still += dt;
@@ -108,18 +110,18 @@ namespace PocketPet
                         }
                     }
                     // A few pictures from above the car.
-                    if (snaps < 3 && clock > secs * (snaps + 1) / 4f)
+                    if (snaps < 5 && clock > secs * (snaps + 1) / 6f)
                     {
                         snaps++;
                         var mode = Rig.Mode;
                         Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = p + MyCar.transform.forward * 18; Rig.Yaw = MyCar.transform.eulerAngles.y; Rig.Pitch = 50; Rig.Distance = 46; Rig.Snap();
-                        Dash.ShotGas = 0; MyCar.Stop();
+                        Dash.ShotGas = 0; MyCar.Stop(); Rig.Cam.cullingMask = mask;
                         yield return snap($"rl-{++shot:00}", 1.0f);
                         Rig.Mode = mode; Rig.Walker = MyCar.transform; Rig.Snap();
                     }
                     yield return null;
                 }
-                Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.Stop();
+                Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.Stop(); Rig.Cam.cullingMask = mask;
                 Note($"  {(waypoint == null ? "ARRIVED" : "not there yet")} after {clock:0} s; checks {samples}: steps in the line {steps} (worst {worstStep:0.0} m {worstAt}), line on another level near the car {offLevel} (worst {worstLevel:0.0} m), line starting backwards {back}, rebuilt {routeSets} times");
                 ClearWaypoint(false);
             }
