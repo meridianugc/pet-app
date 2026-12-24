@@ -214,6 +214,31 @@ namespace PocketPet
                     Cam(new Vector3(-890, 10, 1060), 180, 40, 300);
                     yield return snap("963-willow-creek-from-above", 3f);
                 }
+                var mesa = T.Places.Find(p => p.Id == "Red Mesa");
+                if (mesa != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    var at = new Vector3(-930, 0.4f, Town.SR6Z - 3); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 90, 0));
+                    float t = 0; while (t < 20 && !mesa.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(3f);
+                    Note("red mesa near " + (mesa.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(-935, 3, Town.SR6Z), 250, 14, 70);
+                    yield return snap("964-red-mesa-main-street", 3f);
+                    Cam(Town.RedMesaTruckStop + new Vector3(0, 3, -10), 210, 20, 60);
+                    yield return snap("965-red-mesa-truck-stop", 3f);
+                    Cam(new Vector3(-900, 15, -380), 200, 38, 330);
+                    yield return snap("966-red-mesa-from-above", 3f);
+                    Cam(new Vector3(Town.SR6X, 4, -300), 180, 12, 120);
+                    yield return snap("967-sr-6-canyon", 3f);
+                    // GPS from Pinecrest's south end to Red Mesa should go down SR 6.
+                    MyCar.Stop(); MyCar.transform.SetPositionAndRotation(new Vector3(-1250 + 2, 0.4f, 0), Quaternion.Euler(0, 180, 0));
+                    Rig.Bounds = Town.CamBounds; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                    SetWaypoint(new Vector3(-900, 0, Town.SR6Z), "Red Mesa");
+                    yield return snap("968-gps-red-mesa", 3f);
+                    var sr6 = new StringBuilder(); foreach (var q in routeRaw) sr6.Append(q.x.ToString("0") + "," + q.z.ToString("0") + " ");
+                    Note("968-gps-red-mesa: route corners " + routeRaw.Count + ": " + sr6);
+                    ClearWaypoint(false);
+                }
             }
             else if (exitsOnly)
             {
