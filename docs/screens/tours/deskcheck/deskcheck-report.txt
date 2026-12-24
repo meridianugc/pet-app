@@ -1,22 +1,4 @@
-FAILED logistics: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED lumen: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED keystone: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED gym: tap Class mats -> Class mats, tap area only (1.6, 0.5, 1.6)
-FAILED spa: tap Your desk -> Salon chair
-FAILED pier: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED air: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED gondole: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED skargard: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED ridgeline: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED glamp: tap Visitor sofa -> Visitor sofa, tap area only (1.6, 0.5, 1.6)
-FAILED nestnook: tap Decor counter -> The counter
-FAILED casino: tap Blackjack -> Roulette
-FAILED casino: tap High-limit room -> Roulette
-FAILED starlite: tap The bed -> The bed, tap area only (1.6, 0.5, 1.6)
-FAILED starlite: tap The office -> The office, tap area only (1.6, 0.5, 1.6)
-FAILED cinema: tap Behind the counter -> Behind the counter, tap area only (1.6, 0.5, 1.6)
-FAILED harborfish: tap The kitchen -> The kitchen, tap area only (1.6, 0.5, 1.6)
-FAILED 181 desks and counters in 55 businesses, 18 don't work
+ok    181 desks and counters in 55 businesses, 0 don't work
 ok    eastgate stage 1: tap Your desk -> Your desk
 ok    the wheel has Build Eastgate Regional
 ok    Build Eastgate Regional after 9 s
@@ -48,7 +30,7 @@ ok    Build Eastgate International after 5 s
 ok      the upgrade opens from buy
 ok    eastgate stage 2: tap Hank Delaney -> Hank Delaney
 ok    the wheel has Build Eastgate International
-ok    Build Eastgate International after 5 s
+ok    Build Eastgate International after 6 s
 ok      the upgrade opens from boss
 ok    eastgate stage 2: tap Flight ops -> Flight ops
 ok    the wheel has Fly
@@ -64,5 +46,5 @@ ok    eastgate stage 3: tap Sky Café -> Sky Café
 ok    eastgate stage 3: tap Flight ops -> Flight ops
 ok    eastgate stage 3: tap Your desk -> Your desk
 ok    eastgate stage 3: tap The baggage cart -> The baggage cart
-19 problems
+all good
 done
