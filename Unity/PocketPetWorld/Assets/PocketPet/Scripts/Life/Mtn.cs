@@ -256,10 +256,15 @@ namespace PocketPet
             if (grid != null) return;
             nx = Mathf.CeilToInt(Field.width / Cell) + 1; nz = Mathf.CeilToInt(Field.height / Cell) + 1;
             grid = new float[nx * nz];
-            for (int i = 0; i < nx; i++)
-                for (int j = 0; j < nz; j++)
-                    grid[i * nz + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
-            ApplyCuts();
+            long t = Launch.Now;
+            grid[0] = Raw(Field.xMin, Field.yMin);
+            var g = grid; int deep = nz;      // every row only reads the roads, runs and valleys, so all the cores can work on it
+            System.Threading.Tasks.Parallel.For(0, nx, i =>
+            {
+                for (int j = 0; j < deep; j++) g[i * deep + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
+            });
+            Launch.Job("mountain heights", t);
+            t = Launch.Now; ApplyCuts(); Launch.Job("mountain cuts", t);
         }
 
         public static float SkiTop => Top;
