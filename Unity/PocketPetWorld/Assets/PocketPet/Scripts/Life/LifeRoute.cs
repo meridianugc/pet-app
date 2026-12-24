@@ -143,7 +143,8 @@ namespace PocketPet
                 {
                     // The deck right under you, not the one above or below.
                     float ey = !float.IsNaN(rNodes[e.A].Y) && !float.IsNaN(rNodes[e.B].Y) ? Mathf.Lerp(rNodes[e.A].Y, rNodes[e.B].Y, tt) : e.Y;
-                    if (Mathf.Abs(ey - p.y) > 2.5f) d += 14;
+                    float dy = Mathf.Abs(ey - p.y);
+                    if (dy > 2.5f) d += 14 + 5 * (dy - 2.5f);   // a deck 7 m over your head is far away, not 0 m
                     // A one-way going the other way (the far carriageway, an on-ramp beside you) is never yours.
                     if (heading != null && Vector3.Dot(Flat(rNodes[e.B].P - rNodes[e.A].P).normalized, heading.Value) < -0.2f) d += 18;
                 }
