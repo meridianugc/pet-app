@@ -3,6 +3,8 @@ name: Test tours
 # Builds the game once as a Linux program, then runs several test tours side by side on ordinary
 # Linux machines, so no Mac is needed. Name the tours (Life.OnlyShots words) in .github/tours.txt,
 # one per line, and push. Pictures and reports land in docs/screens/tours/<tour> on the branch.
+# To compare with an older game, put its full commit in .github/tours-before.txt with the tours to repeat on
+# it ("<commit> longdrive"): the newest script of each is put into that game, and its report lands in <tour>-before.
 
 on:
   push:
@@ -19,17 +21,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build for Linux
+  list:
+    name: List the tours
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     outputs:
       tours: ${{ steps.list.outputs.tours }}
+      sides: ${{ steps.list.outputs.sides }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          NOW=$(grep -oE '^[a-z0-9]+' .github/tours.txt | jq -R '{tour: ., side: "now"}' | jq -sc .)
+          OLD=$(cut -d' ' -f2- .github/tours-before.txt 2>/dev/null | tr ' ' '\n' | grep -oE '^[a-z0-9]+' | jq -R '{tour: ., side: "before"}' | jq -sc . || echo '[]')
+          echo "tours=$(jq -nc --argjson a "$NOW" --argjson b "${OLD:-[]}" '$a + $b')" >> "$GITHUB_OUTPUT"
+          [ "${OLD:-[]}" = "[]" ] && echo 'sides=["now"]' >> "$GITHUB_OUTPUT" || echo 'sides=["now","before"]' >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build for Linux (${{ matrix.side }})
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        side: ${{ fromJSON(needs.list.outputs.sides) }}
     steps:
       - uses: actions/checkout@v4
 
-      - id: list
-        run: echo "tours=$(grep -oE '^[a-z0-9]+' .github/tours.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+      - name: Go back to the older game
+        if: matrix.side == 'before'
+        run: |
+          read -r OLD WORDS < .github/tours-before.txt
+          HERE=$(git rev-parse HEAD); LIFE=Unity/PocketPetWorld/Assets/PocketPet/Scripts/Life
+          git fetch -q --depth 1 origin "$OLD" && git checkout -q "$OLD"
+          for W in $WORDS; do
+            LINE=$(git show "$HERE:$LIFE/Life.cs" | grep "OnlyShots == \"$W\") {" | head -1)
+            CALL=$(echo "$LINE" | grep -oE '[A-Za-z0-9]+Shots\(' | head -1)
+            FILE=$(git grep -l "IEnumerator $CALL" "$HERE" -- "$LIFE" | head -1 | sed 's/^[^:]*://')
+            git show "$HERE:$FILE" > "$FILE"
+            grep -q "OnlyShots == \"$W\"" "$LIFE/Life.cs" || awk -v line="$LINE" '!done && /OnlyShots == "memory"|OnlyShots == "gunmem"/ {print line; done=1} {print}' "$LIFE/Life.cs" > /tmp/life.cs
+            [ -f /tmp/life.cs ] && mv /tmp/life.cs "$LIFE/Life.cs"
+          done
+          git status --short; git diff | head -30
 
       - name: Free disk space
         run: |
@@ -64,19 +97,19 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: linux-game
+          name: linux-game-${{ matrix.side }}
           path: game.tgz
           retention-days: 3
 
   tour:
-    name: Tour ${{ matrix.tour }}
-    needs: build
+    name: Tour ${{ matrix.tour }}${{ matrix.side == 'before' && ' (before)' || '' }}
+    needs: [list, build]
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        tour: ${{ fromJSON(needs.build.outputs.tours) }}
+        include: ${{ fromJSON(needs.list.outputs.tours) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,7 +117,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: linux-game
+          name: linux-game-${{ matrix.side }}
 
       - name: Install a software graphics driver
         run: |
@@ -117,7 +150,7 @@ jobs:
 
       - name: Save the pictures to the branch
         env:
-          TOUR: ${{ matrix.tour }}
+          TOUR: ${{ matrix.tour }}${{ matrix.side == 'before' && '-before' || '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

@@ -33,13 +33,6 @@ namespace PocketPet
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
             var box = m.bounds;
-            Points(m);
-            Numbers(m);
-            m.bounds = box;
-        }
-
-        static void Points(Mesh m)
-        {
             var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
@@ -51,9 +44,15 @@ namespace PocketPet
                 else { want.Add(a); continue; }
                 want.Add(new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.SNorm16, 4));
             }
-            if ((normal < 0 && tangent < 0) || m.GetVertexBufferStride(0) % 4 != 0) return;
+            if (m.GetVertexBufferStride(0) % 4 != 0) return;
+            bool wide = m.indexFormat == IndexFormat.UInt32, narrow = wide && count <= 65000;
+            var subs = new SubMeshDescriptor[m.subMeshCount];
+            for (int i = 0; i < subs.Length; i++) { subs[i] = m.GetSubMesh(i); if (subs[i].baseVertex != 0) return; }
+            if (normal < 0 && tangent < 0 && !narrow) return;
+
             int slim = stride - (normal >= 0 ? 1 : 0) - (tangent >= 0 ? 2 : 0);
             var to = new NativeArray<uint>(slim * count, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+            NativeArray<ushort> small = default; NativeArray<uint> big = default;
             using (var data = Mesh.AcquireReadOnlyMeshData(m))
             {
                 var bits = data[0].GetVertexData<uint>(0); var from = bits.Reinterpret<float>();
@@ -65,32 +64,28 @@ namespace PocketPet
                         else if (k == tangent) { to[w++] = Two(from[at + k], from[at + k + 1]); to[w++] = Two(from[at + k + 2], from[at + k + 3]); k += 4; }
                         else to[w++] = bits[at + k++];
                     }
+                if (narrow)
+                {
+                    var wideOnes = data[0].GetIndexData<uint>();
+                    small = new NativeArray<ushort>(wideOnes.Length, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+                    for (int i = 0; i < small.Length; i++) small[i] = (ushort)wideOnes[i];
+                }
+                else if (wide) big = new NativeArray<uint>(data[0].GetIndexData<uint>(), Allocator.Persistent);
+                else small = new NativeArray<ushort>(data[0].GetIndexData<ushort>(), Allocator.Persistent);
             }
+            // Emptied first: the engine can't turn the old numbers into the new ones itself, and says so for every shape.
+            m.Clear();
             m.SetVertexBufferParams(count, want.ToArray());
             m.SetVertexBufferData(to, 0, 0, to.Length, 0, Quiet);
             to.Dispose();
+            if (big.IsCreated) { m.SetIndexBufferParams(big.Length, IndexFormat.UInt32); m.SetIndexBufferData(big, 0, 0, big.Length, Quiet); big.Dispose(); }
+            else { m.SetIndexBufferParams(small.Length, IndexFormat.UInt16); m.SetIndexBufferData(small, 0, 0, small.Length, Quiet); small.Dispose(); }
+            m.subMeshCount = subs.Length;
+            for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
+            m.bounds = box;
         }
 
         static uint Two(float a, float b) => Short(a) | Short(b) << 16;
         static uint Short(float f) => (ushort)(short)(f >= 1 ? 32767 : f <= -1 ? -32767 : f == f ? (int)(f * 32767 + (f < 0 ? -0.5f : 0.5f)) : 0);
-
-        static void Numbers(Mesh m)
-        {
-            if (m.indexFormat != IndexFormat.UInt32 || m.vertexCount > 65000) return;
-            var subs = new SubMeshDescriptor[m.subMeshCount];
-            for (int i = 0; i < subs.Length; i++) { subs[i] = m.GetSubMesh(i); if (subs[i].baseVertex != 0) return; }
-            NativeArray<ushort> to;
-            using (var data = Mesh.AcquireReadOnlyMeshData(m))
-            {
-                var from = data[0].GetIndexData<uint>();
-                to = new NativeArray<ushort>(from.Length, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
-                for (int i = 0; i < to.Length; i++) to[i] = (ushort)from[i];
-            }
-            m.SetIndexBufferParams(to.Length, IndexFormat.UInt16);
-            m.SetIndexBufferData(to, 0, 0, to.Length, Quiet);
-            m.subMeshCount = subs.Length;
-            for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
-            to.Dispose();
-        }
     }
 }

@@ -133,6 +133,7 @@ namespace PocketPet
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
+            StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());
 
             Hud.SpeedPicked += SetSpeed;
@@ -201,6 +202,15 @@ namespace PocketPet
             var at = You.transform.position;
             if (InCar || Sniping || garageRide || onCoaster || towerRide || Hud.Busy || You.Current != null || Inside != lockInside || (at - lockAt).sqrMagnitude > 64) Hud.Stick.Unlock();
             lockAt = at; lockInside = Inside;
+        }
+
+        /// Once the world stands: throw out what was only needed to build it.
+        IEnumerator TidyUp()
+        {
+            yield return null; yield return null;
+            var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null;
+            GC.Collect();
+            Debug.Log("[PocketPet] World built, holding " + PerfLog.UsedGb.ToString("0.00") + " GB (" + PerfLog.Split() + ")");
         }
 
         long Now => (long)Save.day * 1440 + (long)Save.minute;

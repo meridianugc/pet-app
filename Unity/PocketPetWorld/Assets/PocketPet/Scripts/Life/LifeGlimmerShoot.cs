@@ -50,7 +50,7 @@ namespace PocketPet
         };
 
         string CanShoot() =>
-            InCar ? "Get out of the car first" : Sniping ? "Put the rifle away first" : shooting || live ? "You're already filming" : Shooting ? "Not now!" : null;
+            InCar ? "Get out of the car first" : Sniping ? "Put the rifle away first" : shooting || live ? "You're already filming" : null;
 
         void StartShoot(bool reel)
         {
