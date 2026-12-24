@@ -17,7 +17,7 @@ namespace PocketPet
     {
         public static readonly Rect PrairieBasin = Rect.MinMaxRect(-1540, 760, -1255, 1120);
         public static readonly Rect PineLakeBasin = Rect.MinMaxRect(-1250, 990, -1000, 1170);
-        public static readonly Rect WillowBasin = Rect.MinMaxRect(-1000, 830, -650, 1130);
+        public static readonly Rect WillowBasin = Rect.MinMaxRect(-1000, 830, -700, 1130);
         public const float US287X = -1270, US287Z = 800, US287ValleyZ = 1000, Exit74Z = 800, Exit74StubX = -460 - DiagOff - 10.4f;
         /// Where the towns meet US 287 at a light: Prairie Ranch on the north leg, Pine Lake and Willow Creek on the valley stretch.
         public const float RanchJctZ = 850, PineJctX = -1130, WillowJctX = -900, JctHalf = 11;
@@ -32,9 +32,9 @@ namespace PocketPet
         void US287Roads()
         {
             ValleyClear.Clear();
-            Mtn.AddBasin("Prairie Ranch", PrairieBasin, 0, 140);
-            Mtn.AddBasin("Pine Lake", PineLakeBasin, 0, 140);
-            Mtn.AddBasin("Willow Creek", WillowBasin, 0, 135);
+            Mtn.AddBasin("Prairie Ranch", PrairieBasin, 0, 90);
+            Mtn.AddBasin("Pine Lake", PineLakeBasin, 0, 90);
+            Mtn.AddBasin("Willow Creek", WillowBasin, 0, 80);
             // Elk Street carries on north between the A-frames to where the divided highway starts.
             Roads.Add(new Road { Name = "US 287", Horizontal = false, At = US287X, From = PineNorthZ, To = 486, Width = 10 });
             // The three junctions: a short full-width piece of US 287 as a town road, with a light.
@@ -70,8 +70,14 @@ namespace PocketPet
             us287Mid = mid;
             elkA = mid.Near(US287X, 506); elkB = mid.Near(US287X, 742);
             gapA = mid.Near(-612, US287Z + 18); gapB = mid.Near(-540, US287Z);
-            Mtn.AddCut("US 287 Elk Ridge", mid.P, 11.5f, elkA, elkB, TubeHalf);
-            Mtn.AddCut("US 287 Eagle Gap", mid.P, 11.5f, gapA, gapB, TubeHalf);
+            // Two cuts, each only along its own stretch, so the open cut of one never digs through the other's
+            // tunnel (that took the front ridge down to a low mound over the Elk Ridge Tunnel).
+            {
+                float sAt = 0; int split = 0; float sSplit = 0;
+                for (int i = 1; i < mid.P.Count; i++) { sAt += Vector3.Distance(mid.P[i - 1], mid.P[i]); if (split == 0 && sAt > elkB + 30) { split = i; sSplit = sAt; } }
+                Mtn.AddCut("US 287 Elk Ridge", mid.P.GetRange(0, split + 1), 11.5f, elkA, elkB, TubeHalf);
+                Mtn.AddCut("US 287 Eagle Gap", mid.P.GetRange(split, mid.P.Count - split), 11.5f, gapA - sSplit, gapB - sSplit, TubeHalf);
+            }
             // Both carriageways, cut at the three junctions.
             var gaps = new List<(float a, float b)>();
             foreach (var (x, z) in new[] { (US287X, RanchJctZ), (PineJctX, US287ValleyZ), (WillowJctX, US287ValleyZ) }) { float m = mid.Near(x, z); gaps.Add((m - JctHalf, m + JctHalf)); }
