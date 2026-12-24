@@ -39,7 +39,7 @@ namespace PocketPet
             {
                 for (int i = 0; i < cols; i++) hm.Append(Mtn.H(fld.xMin + i * 10, fld.yMin + j * 10).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(i + 1 < cols ? " " : "\n");
             }
-            File.WriteAllText(Path.Combine(folder, "mtn-heights.txt"), hm.ToString());
+            File.WriteAllText(Path.Combine(folder, "mtn-heights-report.txt"), hm.ToString());
             yield return snap("990-townmap", 0.2f);
         }
     }
