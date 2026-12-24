@@ -12,15 +12,21 @@ namespace PocketPet
         const float Window = 2, Settle = 1, FirstWait = 40, LongestWait = 640;
 
         public int Target => Beats[at];
+        /// The most it asks for right now: a hot phone gets an even beat it can keep up without getting hotter.
+        public int Most => Beats[top];
         /// Frames in the last window that came off the beat, 0 to 1.
         public float Uneven { get; private set; }
 
-        int at, frames, off, badWindows;
+        int at, top, frames, off, badWindows;
         float span, settle = 6, calm, wait = FirstWait, sinceUp = 1000;
 
-        /// Feed every frame's length. True when the target just changed.
-        public bool Feed(float dt, bool hot)
+        /// Feed every frame's length, how hot the phone is (0 to 3) and how often its screen can change.
+        /// True when the target just changed.
+        public bool Feed(float dt, int heat, int screen)
         {
+            // 40 only comes out even on a 120 Hz screen.
+            top = heat >= 3 ? 2 : heat == 2 ? screen >= 120 ? 1 : 2 : 0;
+            if (at < top) { Go(top); return true; }
             if (settle > 0) { settle -= Math.Min(dt, 0.1f); return false; }
             sinceUp += dt;
             if (dt > 0.12f) return false;                 // something loading, not the pace
@@ -43,7 +49,7 @@ namespace PocketPet
                 Go(to);
                 return true;
             }
-            if (at > 0 && !hot && calm >= wait) { Go(at - 1); sinceUp = 0; return true; }
+            if (at > top && calm >= wait) { Go(at - 1); sinceUp = 0; return true; }
             return false;
         }
 

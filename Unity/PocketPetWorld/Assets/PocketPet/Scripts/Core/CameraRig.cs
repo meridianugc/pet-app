@@ -566,7 +566,7 @@ namespace PocketPet
             freeFor = want > pull + 0.01f ? freeFor + dt : 0;
             float len = Mathf.Max(1, new Vector2(cam.x - car.x, cam.z - car.z).magnitude);
             if (snap) { pull = want; pullV = 0; }
-            else if (want <= pull) pull = Mathf.SmoothDamp(pull, want, ref pullV, 0.2f, 13 / len, dt);
+            else if (want <= pull) pull = Mathf.SmoothDamp(pull, want, ref pullV, 0.3f, 13 / len, dt);
             else pull = Mathf.SmoothDamp(pull, freeFor > 0.3f ? want : pull, ref pullV, 0.6f, 13 / len, dt);
             return new Vector3(Mathf.Lerp(car.x, cam.x, pull), cam.y + (1 - pull) * 2.5f, Mathf.Lerp(car.z, cam.z, pull));
         }
