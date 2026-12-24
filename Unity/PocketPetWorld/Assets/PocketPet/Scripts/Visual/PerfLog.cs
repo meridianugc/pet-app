@@ -118,7 +118,7 @@ namespace PocketPet
 
         string Work() => timed == 0 ? "" : $"game {scriptsMs / timed:0} ms, draw calls {drawMs / timed:0} ms, graphics chip {graphicsMs / timed:0} ms, ";
 
-        void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
+        public void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
 
         void Update()
         {
@@ -161,16 +161,18 @@ namespace PocketPet
         {
             At("");
             int gc = GC.CollectionCount(0);
-            if (dt > 0.1f && since > 8 && Time.unscaledTime > nextHeld)
+            if (dt > 0.1f && since - dt > 8 && Time.unscaledTime > nextHeld && !away)
             {
                 nextHeld = Time.unscaledTime + 2;
                 double ms = longest * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 Write($"{DateTime.Now:HH:mm:ss} HELD {dt * 1000:0} ms, most of it in {(longestPart == "" ? "drawing or loading" : longestPart)} ({ms:0} ms)"
                     + (built.Length > 0 ? ", just did: " + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
             }
-            collections = gc; built.Clear(); longest = 0; longestPart = "";
+            away = false; collections = gc; built.Clear(); longest = 0; longestPart = "";
         }
 
+        /// Another app was in front: the time away is no freeze.
+        bool away;
         bool measuring;
 
         bool Measure()
@@ -215,7 +217,7 @@ namespace PocketPet
         }
 
         /// Leaving the game the normal way isn't a crash.
-        void OnApplicationPause(bool paused) { Pace.Rest(); if (paused) try { File.Delete(alive); } catch (Exception) { } }
+        void OnApplicationPause(bool paused) { Pace.Rest(); if (!paused) { away = true; Write($"{DateTime.Now:HH:mm:ss} back from another app"); } else try { File.Delete(alive); } catch (Exception) { } }
         void OnApplicationQuit() { try { File.Delete(alive); } catch (Exception) { } }
 
         void OnGUI()

@@ -34,14 +34,18 @@ namespace PocketPet
             Car.Solids.Add(new Rect(-13f, 0.5f, 7f, 7f));
             Car.Solids.Add(new Rect(21f, 0.5f, 7f, 7f));
             foreach (var x in new[] { 1.5f, 11.0f, 20.5f }) Car.Solids.Add(new Rect(x - 0.4f, -8f, 0.8f, 0.8f));
+            Launch.Did("town, the rest");
             Traffic = Traffic.Build(transform, Town, 52, 58);
+            Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Rig.Bounds = Town.CamBounds;
             Rig.Cam.farClipPlane = Reach.Far;
             RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
+            Launch.Did("driving screen");
             SpawnMyCar();
+            Launch.Did("your car");
             SetUpDealer();
         }
 

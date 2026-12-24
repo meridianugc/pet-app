@@ -1,0 +1,50 @@
+ok    181 desks and counters in 55 businesses, 0 don't work
+ok    eastgate stage 1: tap Your desk -> Your desk
+ok    the wheel has Build Eastgate Regional
+ok    Build Eastgate Regional after 9 s
+ok      the upgrade opens from ceo
+ok    eastgate stage 1: tap The counter -> The counter
+ok    the wheel has Build Eastgate Regional
+ok    Build Eastgate Regional after 4 s
+ok      the upgrade opens from buy
+ok    eastgate stage 1: tap Hank Delaney -> Hank Delaney
+ok    the wheel has Build Eastgate Regional
+ok    Build Eastgate Regional after 7 s
+ok      the upgrade opens from boss
+ok    eastgate stage 1: tap Flight ops -> Flight ops
+ok    the wheel has Build Eastgate Regional
+ok    Build Eastgate Regional after 9 s
+ok    Eastgate Regional can be bought here
+ok    it's Regional now: stage 2, paid $1,800,000
+ok    eastgate stage 2: tap Flight ops -> Flight ops
+ok    the wheel has Build Eastgate International
+ok    Build Eastgate International after 12 s
+ok      the upgrade opens from ops
+ok    eastgate stage 2: tap Your desk -> Your desk
+ok    the wheel has Build Eastgate International
+ok    Build Eastgate International after 13 s
+ok      the upgrade opens from ceo
+ok    eastgate stage 2: tap Check-in -> Check-in
+ok    the wheel has Build Eastgate International
+ok    Build Eastgate International after 5 s
+ok      the upgrade opens from buy
+ok    eastgate stage 2: tap Hank Delaney -> Hank Delaney
+ok    the wheel has Build Eastgate International
+ok    Build Eastgate International after 6 s
+ok      the upgrade opens from boss
+ok    eastgate stage 2: tap Flight ops -> Flight ops
+ok    the wheel has Fly
+ok    Fly after 12 s
+ok      the flights open
+ok    eastgate stage 2: tap The gate seats -> The gate seats
+ok    the wheel has Sit and watch
+ok    Sit and watch after 11 s
+ok    outside: tap Your Skylark -> Your Skylark
+ok    eastgate stage 3: tap Check-in -> Check-in
+ok    eastgate stage 3: tap Departures -> Departures
+ok    eastgate stage 3: tap Sky Café -> Sky Café
+ok    eastgate stage 3: tap Flight ops -> Flight ops
+ok    eastgate stage 3: tap Your desk -> Your desk
+ok    eastgate stage 3: tap The baggage cart -> The baggage cart
+all good
+done

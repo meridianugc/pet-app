@@ -80,8 +80,8 @@ namespace PocketPet
                 RoadSign(sp.R, sp.Hi + 8, -1, "HILL\nAHEAD", "#D9A21B");
             }
 
-            StackDressing();
-            WorldEdge();
+            Launch.Did("boards and billboards");
+            Launch.Run(StackDressing, WorldEdge);
         }
 
         // ---------- LED message boards ----------

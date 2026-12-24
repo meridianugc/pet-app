@@ -69,7 +69,7 @@ namespace PocketPet
             // The lobby: popcorn counter, a popcorn machine, posters, the box office.
             for (float x = 13.4f; x <= 16.4f; x += 1.0f) Put(new[] { "kitchenBar" }, V(x, 0, 3.0f), 180, V(1.0f, 1.0f, 0.7f));
             yield return null;
-            var machine = Group("Popcorn machine", V(16.9f, 0, 3.6f));
+            var machine = Group("Popcorn machine", V(16.9f, 0, 3.75f));
             Shapes.Box(root, P(16.9f, 0.5f, 3.6f), V(0.8f, 1.0f, 0.6f), Shapes.Mat(Shapes.Hex("#B3261E"), 0.5f), "Popcorn cart");
             Shapes.Box(root, P(16.9f, 1.4f, 3.6f), V(0.78f, 0.8f, 0.58f), Shapes.Mat(new Color(0.9f, 0.85f, 0.7f, 0.45f), 0.95f), "Popcorn glass");
             Shapes.Box(root, P(16.9f, 1.18f, 3.6f), V(0.72f, 0.34f, 0.52f), Shapes.Mat(Shapes.Hex("#F6E2A0"), 0.2f), "Popcorn");
@@ -79,7 +79,7 @@ namespace PocketPet
             var counter = Group("Concessions", V(14.9f, 0, 3.0f));
             Station(counter, "buy", "Box office and concessions", V(14.9f, 0, 1.9f), 0);
             yield return null;
-            Station(Group("Projector booth", V(14.9f, 0, 4.0f)), "work", "Behind the counter", V(14.9f, 0, 3.9f), 180);
+            Station(machine, "work", "Behind the counter", V(15.9f, 0, 3.9f), 90);
             yield return null;
             Stander("concessions", "Casual2_Female", seed + 4, V(14.4f, 0, 3.8f), 180, PocketPet.Gesture.Kind.Pour, P(14.4f, 1.05f, 3.0f));
             yield return null;

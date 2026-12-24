@@ -4,6 +4,8 @@
 #import <UIKit/UIKit.h>
 #import <mach/mach.h>
 #import <os/proc.h>
+#import <sys/sysctl.h>
+#import <unistd.h>
 
 extern "C" long long PocketPetMemoryUsed(void)
 {
@@ -47,4 +49,14 @@ extern "C" long long PocketPetMemoryGraphics(void)
 extern "C" int PocketPetBuildNumber(void)
 {
     return [[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleVersion"] intValue];
+}
+
+// Seconds since the phone started the app, engine loading included (Launch.cs).
+extern "C" double PocketPetSinceStart(void)
+{
+    struct kinfo_proc info; size_t size = sizeof(info);
+    int what[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
+    if (sysctl(what, 4, &info, &size, NULL, 0) != 0) return 0;
+    struct timeval start = info.kp_proc.p_starttime;
+    return [[NSDate date] timeIntervalSince1970] - (start.tv_sec + start.tv_usec / 1e6);
 }

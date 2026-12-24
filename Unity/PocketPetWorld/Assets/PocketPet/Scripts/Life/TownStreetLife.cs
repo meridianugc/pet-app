@@ -254,7 +254,9 @@ namespace PocketPet
                     }
                 }
             }
+            Launch.Did("street things");
             StreetNames(iron);
+            Launch.Did("street names");
             foreach (var kv in streetKits)
             {
                 var c = new Vector3((kv.Key.x + 0.5f) * StreetCell, 0, (kv.Key.y + 0.5f) * StreetCell);

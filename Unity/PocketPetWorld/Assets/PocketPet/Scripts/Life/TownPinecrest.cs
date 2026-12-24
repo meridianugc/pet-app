@@ -169,16 +169,11 @@ namespace PocketPet
             Mtn.Build();
             pineRoot = new GameObject("Pinecrest").transform;
             pineRoot.SetParent(root, false);
-            MountainGround();
+            Launch.Did("Pinecrest heights");
+            Launch.Run(MountainGround);
             foreach (var p in Mtn.Paths) MountainRoad(p);
-            SnowShed();
-            Lookouts();
-            PassSigns();
-            CrystalLake();
-            PineTown();
-            PinecrestMountain();
-            PinecrestBiz();
-            Forest();
+            Launch.Did("mountain roads");
+            Launch.Run(SnowShed, Lookouts, PassSigns, CrystalLake, PineTown, PinecrestMountain, PinecrestBiz, Forest);
             // The map: snow country, the valley and the lake.
             Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#DCE3EA"), 1));
             Map.Add((Rect.MinMaxRect(Mtn.Valley.xMin + 10, Mtn.Valley.yMin + 10, Mtn.Valley.xMax, Mtn.Valley.yMax - 10), Shapes.Hex("#EEF2F5"), 1));
@@ -200,7 +195,8 @@ namespace PocketPet
             var px = new Color32[W * H];
             var f = Mtn.Field;
             Mtn.Grid(0, 0);   // makes the height grid first; every row below only reads it
-            System.Threading.Tasks.Parallel.For(0, H, j =>
+            // Painted by the other cores while the rest of the world is built; Life picks it up at the end (MountainPainted).
+            painting = (tex, px, System.Threading.Tasks.Task.Run(() => System.Threading.Tasks.Parallel.For(0, H, j =>
             {
                 for (int i = 0; i < W; i++)
                 {
@@ -226,14 +222,22 @@ namespace PocketPet
                     c = Color.Lerp(c, new Color(0.43f + n, 0.6f + n, 0.36f), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-560, -640, z)));
                     var l = c.linear * SnowDay; px[j * W + i] = real ? new Color(l.r / (2 * SnowR), l.g / (2 * SnowG), l.b / (2 * SnowB)) : l;
                 }
-            });
-            tex.SetPixels32(px);
-            tex.Apply(true, true);
+            })));
             if (real) { var ground = SnowGround(tex, f); if (ground != null) return ground; }
             var m = Shapes.Mat(Color.white, 0.12f);
             m.mainTexture = tex;
             if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
             return m;
+        }
+
+        (Texture2D tex, Color32[] px, System.Threading.Tasks.Task done) painting;
+
+        /// The last of the building: the mountains' picture goes onto the graphics chip.
+        public void MountainPainted()
+        {
+            if (painting.done == null) return;
+            long t = Launch.Now; painting.done.Wait(); Launch.Job("waiting for mountain paint", t);
+            painting.tex.SetPixels32(painting.px); painting.tex.Apply(true, true); painting = default;
         }
 
         void MountainGround()
@@ -242,6 +246,7 @@ namespace PocketPet
             // A fine mesh inside the world, a coarse one for the backdrop peaks past its edge.
             Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, World.yMax), 5, 121, mat, true);
             Chunks(Rect.MinMaxRect(Mtn.Field.xMin, Mtn.Field.yMin, World.xMin + 5, Mtn.Field.yMax), 12, 180, mat, false);
+            RockOverMouths(mat);
             if (World.yMax < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
         }
 

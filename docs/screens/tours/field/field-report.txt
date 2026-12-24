@@ -3,11 +3,11 @@ roads: Eastgate Boulevard 1850 -225..800, Airfield Road 650 1571..1850
 stage 0 built 0, solids in the field 20
 bought: owned True, stage 1, plane True, solids 20
 office stations: buy, ops, seat, work, ceo size 16x11
-scenic flight: done True in 68s after the flare, paid 600, flights 1
+scenic flight: done True in 90s after the flare, paid 600, flights 1
 regional: built 2, solids 41
 traffic started True
-turboprop arrival done True gate full True in 63s
+turboprop arrival done False gate full False in 90s
 international: built 3, solids 30
 hall stations: buy, seat, board, ops, ceo, work size 22x14
-jet arrival done True gate full True in 73s
+jet arrival done True gate full True in 114s
 gate rent 46500
