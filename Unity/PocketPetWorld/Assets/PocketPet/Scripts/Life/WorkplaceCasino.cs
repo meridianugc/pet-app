@@ -52,12 +52,12 @@ namespace PocketPet
                     float x = 6.0f + i * 1.15f, z = bank == 0 ? 5.6f : 8.6f; float face = bank == 0 ? 180 : 0;
                     var cab = Group("Slot " + bank + i, V(x, 0, z));
                     float dz = bank == 0 ? -1 : 1;
-                    Shapes.Box(cab.transform, P(x, 0.55f, z), V(0.95f, 1.1f, 0.8f), dark, "Slot base");
-                    Shapes.Box(cab.transform, P(x, 1.45f, z + dz * 0.05f), V(0.92f, 0.8f, 0.6f), Shapes.Mat(Shapes.Hex("#2A2430"), 0.6f), "Slot head");
-                    Shapes.Box(cab.transform, P(x, 1.45f, z + dz * 0.37f), V(0.7f, 0.5f, 0.02f), Shapes.Glow(Shapes.Hex("#F6F1E4")), "Slot screen");
-                    Shapes.Box(cab.transform, P(x, 2.1f, z), V(0.95f, 0.36f, 0.5f), Shapes.Glow(Shapes.Hex(tops[(i + bank * 3) % tops.Length])), "Slot topper");
-                    Shapes.Box(cab.transform, P(x + 0.52f, 1.2f, z), V(0.05f, 0.5f, 0.05f), Shapes.Mat(Shapes.Hex("#C4CACF"), 0.9f), "Lever");
-                    Shapes.Ball(cab.transform, P(x + 0.52f, 1.48f, z), 0.07f, Shapes.Mat(Shapes.Hex("#B3261E"), 0.6f), "Lever knob");
+                    Shapes.Box(cab.transform, In(cab, x, 0.55f, z), V(0.95f, 1.1f, 0.8f), dark, "Slot base");
+                    Shapes.Box(cab.transform, In(cab, x, 1.45f, z + dz * 0.05f), V(0.92f, 0.8f, 0.6f), Shapes.Mat(Shapes.Hex("#2A2430"), 0.6f), "Slot head");
+                    Shapes.Box(cab.transform, In(cab, x, 1.45f, z + dz * 0.37f), V(0.7f, 0.5f, 0.02f), Shapes.Glow(Shapes.Hex("#F6F1E4")), "Slot screen");
+                    Shapes.Box(cab.transform, In(cab, x, 2.1f, z), V(0.95f, 0.36f, 0.5f), Shapes.Glow(Shapes.Hex(tops[(i + bank * 3) % tops.Length])), "Slot topper");
+                    Shapes.Box(cab.transform, In(cab, x + 0.52f, 1.2f, z), V(0.05f, 0.5f, 0.05f), Shapes.Mat(Shapes.Hex("#C4CACF"), 0.9f), "Lever");
+                    Shapes.Ball(cab.transform, In(cab, x + 0.52f, 1.48f, z), 0.07f, Shapes.Mat(Shapes.Hex("#B3261E"), 0.6f), "Lever knob");
                     Put(new[] { "stoolBar", "stoolBarSquare" }, V(x, 0, z + dz * 0.9f), face == 180 ? 0 : 180, V(0.45f, 0.75f, 0.45f), false);
                     if (bank == 0 && i == 2) Station(cab, "slots", "Slot machines", V(x, 0, z - 1.3f), 0);
                 }
@@ -70,10 +70,10 @@ namespace PocketPet
             yield return null;
             // Blackjack: a half-moon table, felt, a chip rack, the dealer behind it.
             var bj = Group("Blackjack", V(20.0f, 0, 5.4f));
-            Shapes.Cylinder(bj.transform, P(20.0f, 0.42f, 5.6f), V(2.6f, 0.42f, 1.8f), wood, "Table");
-            Shapes.Cylinder(bj.transform, P(20.0f, 0.86f, 5.6f), V(2.4f, 0.02f, 1.6f), felt, "Felt");
-            Shapes.Box(bj.transform, P(20.0f, 0.9f, 6.3f), V(0.9f, 0.06f, 0.2f), gold, "Chip rack");
-            for (int i = 0; i < 6; i++) Shapes.Cylinder(bj.transform, P(19.6f + i * 0.16f, 0.95f, 6.3f), V(0.1f, 0.03f, 0.1f), Shapes.Mat(Shapes.Hex(new[] { "#B3261E", "#2D6CDF", "#1E1E1E", "#3DDC97", "#F2B705", "#E040FB" }[i]), 0.4f), "Chips");
+            Shapes.Cylinder(bj.transform, In(bj, 20.0f, 0.42f, 5.6f), V(2.6f, 0.42f, 1.8f), wood, "Table");
+            Shapes.Cylinder(bj.transform, In(bj, 20.0f, 0.86f, 5.6f), V(2.4f, 0.02f, 1.6f), felt, "Felt");
+            Shapes.Box(bj.transform, In(bj, 20.0f, 0.9f, 6.3f), V(0.9f, 0.06f, 0.2f), gold, "Chip rack");
+            for (int i = 0; i < 6; i++) Shapes.Cylinder(bj.transform, In(bj, 19.6f + i * 0.16f, 0.95f, 6.3f), V(0.1f, 0.03f, 0.1f), Shapes.Mat(Shapes.Hex(new[] { "#B3261E", "#2D6CDF", "#1E1E1E", "#3DDC97", "#F2B705", "#E040FB" }[i]), 0.4f), "Chips");
             yield return null;
             BlockRect(18.6f, 4.8f, 21.4f, 6.5f);
             yield return null;
@@ -87,12 +87,12 @@ namespace PocketPet
             yield return null;
             // Roulette: the long table, the wheel at one end.
             var rt = Group("Roulette", V(20.0f, 0, 12.6f));
-            Shapes.Box(rt.transform, P(20.0f, 0.42f, 12.6f), V(3.8f, 0.84f, 1.5f), wood, "Table");
-            Shapes.Box(rt.transform, P(19.4f, 0.86f, 12.6f), V(2.4f, 0.02f, 1.3f), felt, "Felt");
-            for (int i = 0; i < 12; i++) Shapes.Box(rt.transform, P(18.5f + i % 6 * 0.36f, 0.875f, 12.35f + i / 6 * 0.5f), V(0.3f, 0.005f, 0.4f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#B3261E" : "#14100E"), 0.3f), "Number");
+            Shapes.Box(rt.transform, In(rt, 20.0f, 0.42f, 12.6f), V(3.8f, 0.84f, 1.5f), wood, "Table");
+            Shapes.Box(rt.transform, In(rt, 19.4f, 0.86f, 12.6f), V(2.4f, 0.02f, 1.3f), felt, "Felt");
+            for (int i = 0; i < 12; i++) Shapes.Box(rt.transform, In(rt, 18.5f + i % 6 * 0.36f, 0.875f, 12.35f + i / 6 * 0.5f), V(0.3f, 0.005f, 0.4f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#B3261E" : "#14100E"), 0.3f), "Number");
             yield return null;
             var wheel = new GameObject("Roulette wheel").transform; wheel.SetParent(rt.transform, false); wheel.position = P(21.3f, 0.9f, 12.6f);
-            Shapes.Cylinder(rt.transform, P(21.3f, 0.86f, 12.6f), V(1.1f, 0.06f, 1.1f), wood, "Wheel bowl");
+            Shapes.Cylinder(rt.transform, In(rt, 21.3f, 0.86f, 12.6f), V(1.1f, 0.06f, 1.1f), wood, "Wheel bowl");
             for (int i = 0; i < 12; i++)
             {
                 yield return null;
@@ -103,7 +103,7 @@ namespace PocketPet
             yield return null;
             Shapes.Cylinder(wheel, new Vector3(0, 0.06f, 0), V(0.18f, 0.08f, 0.18f), gold, "Spindle");
             RouletteWheel = wheel;
-            RouletteBall = Shapes.Ball(rt.transform, P(21.3f, 0.95f, 12.15f), 0.035f, Shapes.Mat(Color.white, 0.9f), "Ball").transform;
+            RouletteBall = Shapes.Ball(rt.transform, In(rt, 21.3f, 0.95f, 12.15f), 0.035f, Shapes.Mat(Color.white, 0.9f), "Ball").transform;
             BlockRect(18.0f, 11.8f, 22.0f, 13.4f);
             yield return null;
             Stander("croupier", "Suit_Male", seed + 5, V(20.6f, 0, 13.8f), 180, PocketPet.Gesture.Kind.Point, P(20.6f, 0.9f, 12.8f));

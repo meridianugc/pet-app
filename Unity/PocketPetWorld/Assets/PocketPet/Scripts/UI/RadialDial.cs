@@ -81,6 +81,10 @@ namespace PocketPet
             return d;
         }
 
+        /// For the test tours: the choice whose label starts like this, or null.
+        public Item Find(string label) => items.Find(i => i.Label != null && i.Label.StartsWith(label));
+        public string Title => title;
+
         /// Takes the wheel away without picking anything.
         public void Close()
         {

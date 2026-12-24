@@ -247,9 +247,10 @@ namespace PocketPet
             BlockRect(12.0f, 2.8f, 14.0f, 3.6f);
             yield return null;
             Shapes.Box(root, P(17.85f, 0.5f, 6.4f), V(0.3f, 0.6f, 1.0f), Shapes.Mat(Shapes.Hex("#CFC8B8"), 0.3f), "AC unit");
-            var bed = Group("Bed", V(13.2f, 0, 9.8f));
-            var bt = Station(bed, "bed", "The bed", V(13.2f, 0, 7.6f), 0);
-            bt.Seat = P(13.2f, 0, 9.6f); bt.SeatYaw = 180; bt.SeatHeight = 0.6f;
+            float bx = t == 2 ? 13.2f : 11.2f;   // the big bed, or the clean one of the two
+            var bed = Group("Bed", V(bx, 0, 9.8f));
+            var bt = Station(bed, "bed", "The bed", V(bx, 0, 7.6f), 0);
+            bt.Seat = P(bx, 0, 9.6f); bt.SeatYaw = 180; bt.SeatHeight = 0.6f;
             Station(Group("TV", V(13.0f, 0, 3.2f)), "tv", "The TV", V(13.0f, 0, 5.0f), 180);
             yield return null;
             var ice = Group("Ice machine", V(7.2f, 0, 11.4f));
@@ -263,10 +264,15 @@ namespace PocketPet
             Shapes.Box(root, P(9.6f, 0.55f, 1.0f), V(0.6f, 1.1f, 1.0f), Shapes.Mat(Shapes.Hex("#E9E6DE"), 0.4f), "Cart");
             BizBoss("OldClassy_Male", V(6.6f, 0, 3.4f), 230, PocketPet.Gesture.Kind.Talk);
             yield return null;
-            var g = Group("CEO desk", V(2.4f, 0, 5.6f));
-            Put(new[] { "laptop" }, V(5.3f, 1.05f, 5.45f), 180, V(0.4f, 0.25f, 0.3f), false);
+            // The owner's own desk, against the left wall beside the front desk.
+            var g = Group("CEO desk", V(1.5f, 0, 6.3f));
+            Put(new[] { "desk" }, V(1.5f, 0, 6.3f), 0, V(1.6f, 0.8f, 0.75f));
+            Put(new[] { "chairDesk" }, V(1.4f, 0, 6.95f), 180, V(0.55f, 1.0f, 0.55f), false);
             yield return null;
-            Station(g, "ceo", "The office", V(2.4f, 0, 4.6f), 90);
+            Put(new[] { "laptop" }, V(1.5f, 0.78f, 6.25f), 0, V(0.4f, 0.25f, 0.3f), false);
+            Put(new[] { "lampSquareTable" }, V(2.1f, 0.78f, 6.3f), 0, V(0.28f, 0.45f, 0.28f), false);
+            yield return null;
+            Station(g, "ceo", "The office", V(1.5f, 0, 5.2f), 0);
         }
     }
 }
