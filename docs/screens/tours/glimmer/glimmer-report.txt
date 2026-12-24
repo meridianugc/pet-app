@@ -1,6 +1,10 @@
 spark lab stations: gearwall, set, stream, counter
+can shoot: Not now! (inCar False, sniping False, shooting False, live False, gunfight True)
+after StartShoot: shooting False
 busy before shutter False, shooting False
-posted: followers 180 -> 186, feed 1, saved file False
+posted: followers 180 -> 185, feed 1, saved file False
 studio set True, desk True
 live seated True, current Live on Glimmer
-feed: 0|Spark Lab|39|Golden|0 / 1|Your studio|749|Golden|1 / 2|Main Street|93|Golden|0
+can shoot: Not now! (inCar False, sniping False, shooting False, live False, gunfight True)
+after StartShoot: shooting False
+feed: 0|Spark Lab|34|Golden|0 / 1|Your studio|127|Golden|1 / 2|Main Street|83|Golden|0
