@@ -26,11 +26,10 @@ namespace PocketPet
         Material windows;
         Transform root;
 
-        /// Interiors are built far away from the drivable world. The town, Maple City and
-        /// Skyline Downtown (whose I-5 ring reaches z 485) all sit south of z 500, so every
-        /// interior is lifted to z 1400+, out of sight of any street. (At 200 they used to
-        /// sit open-roofed in the middle of downtown.)
-        public const float Lift = 1400;
+        /// Interiors are built far away from the drivable world: past anything the town, the beltway
+        /// (z 1340) and the hills behind it (z 1560) can reach or see. At z 1400 the airport's bigger
+        /// map had trees standing in the clinic.
+        public const float Lift = 2700;
 
         /// slowly: hand the room back unfinished, to be put together a piece at a time (BuildSome).
         public static Workplace Build(Transform parent, string id, Vector3 origin, bool slowly = false)
