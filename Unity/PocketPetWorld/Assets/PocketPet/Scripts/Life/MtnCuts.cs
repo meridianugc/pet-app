@@ -67,7 +67,10 @@ namespace PocketPet
                     Each(c, i, c.Half + Reach, (k, d, t, y, s) =>
                     {
                         if (c.Roofed(s)) return;
-                        float allowed = y - 0.6f + Mathf.Max(0, d - (c.Half + 2));     // a 1:1 slope up from the shoulder
+                        // A rock face up from the shoulder, a little steeper than 1:1, broken up like the rest of the
+                        // mountain so it doesn't read as a smooth ramp from town.
+                        float rise = Mathf.Max(0, d - (c.Half + 2));
+                        float allowed = y - 0.6f + rise * 1.35f + CutRock(k, rise);
                         if (grid[k] > allowed) grid[k] = allowed;
                     });
                 }
@@ -81,11 +84,20 @@ namespace PocketPet
                     Each(c, i, w + 24, (k, d, t, y, s) =>
                     {
                         if (!c.Roofed(s)) return;
-                        float over = y + TubeClear + 3.8f - Mathf.Max(0, d - w) * 0.5f;   // never less than a few metres of rock over the roof
+                        float over = y + TubeClear + 3.8f - Mathf.Max(0, d - w) * 0.5f + Mathf.Max(0, CutRock(k, 12));   // never less than a few metres of rock over the roof
                         if (grid[k] < over) grid[k] = over;
                     }, true);
                 }
             }
+        }
+
+        /// Crags and gullies for a cut's sides: none at the shoulder, full a dozen metres up.
+        static float CutRock(int k, float rise)
+        {
+            if (rise <= 0) return 0;
+            float x = Field.xMin + (k / nz) * Cell, z = Field.yMin + (k % nz) * Cell;
+            float r = 6.5f * Ridged(x / 36f + 5.3f, z / 36f + 1.9f) + 3.2f * Mathf.PerlinNoise(x / 13f + 2.2f, z / 13f + 8.4f) - 3.6f;
+            return Mathf.Min(1, rise / 12f) * r;
         }
 
         /// Calls f(cell, distance, t, road height, distance along) for every grid cell within reach of segment i.

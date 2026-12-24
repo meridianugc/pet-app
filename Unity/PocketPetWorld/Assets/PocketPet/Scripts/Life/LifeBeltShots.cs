@@ -183,6 +183,22 @@ namespace PocketPet
                     Cam(new Vector3(-1222, 3, 1100), 100, 16, 70);
                     yield return snap("956-pine-lake-a-frames", 3f);
                 }
+                var ranch = T.Places.Find(p => p.Id == "Prairie Ranch");
+                if (ranch != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    var at = new Vector3(-1440, 0, 860); at.y = Mtn.Grid(at.x, at.z) + 0.4f; MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.identity);
+                    float t = 0; while (t < 20 && !ranch.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    Note("prairie ranch near " + (ranch.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(-1440, 3, 885), 210, 20, 80);
+                    yield return snap("957-prairie-ranch-yard", 3f);
+                    Cam(new Vector3(-1400, 1, 975), 160, 12, 50);
+                    yield return snap("958-prairie-ranch-horses", 3f);
+                    Cam(new Vector3(-1425, 40, Town.RanchTurbineZ), 180, 10, 260);
+                    yield return snap("959-prairie-wind-farm", 3f);
+                    Cam(new Vector3(-1440, 20, 950), 180, 35, 420);
+                    yield return snap("960-prairie-ranch-from-above", 3f);
+                }
             }
             else if (exitsOnly)
             {
