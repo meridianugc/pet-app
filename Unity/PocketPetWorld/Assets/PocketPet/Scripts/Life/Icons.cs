@@ -43,6 +43,14 @@ namespace PocketPet
                 "stash" => (x, y) => Mathf.Min(Box(x, y, 0, -0.14f, 0.5f, 0.3f, 0.14f), Mathf.Abs(Circle(x, y, 0, 0.18f, 0.22f)) - 0.055f),
                 "cup" => (x, y) => Mathf.Min(Box(x, y, 0, -0.06f, 0.26f, 0.42f, 0.1f), Box(x, y, 0, 0.4f, 0.34f, 0.06f, 0.03f)),
                 "up" => (x, y) => Rot(x, y, 90, (a, b) => Mathf.Min(Chevron(a + 0.2f, b), Chevron(a - 0.22f, b))),
+                // Somebody aiming, crouching, behind a wall, diving, climbing over; and a magazine going round.
+                "aim" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.5f)) - 0.05f, Mathf.Min(Mathf.Min(Seg(x, y, 0, 0.78f, 0, 0.28f, 0.05f), Seg(x, y, 0, -0.78f, 0, -0.28f, 0.05f)), Mathf.Min(Seg(x, y, 0.78f, 0, 0.28f, 0, 0.05f), Seg(x, y, -0.78f, 0, -0.28f, 0, 0.05f)))),
+                "crouch" => (x, y) => Mathf.Min(Circle(x, y, 0.22f, 0.52f, 0.19f), Mathf.Min(Mathf.Min(Seg(x, y, 0.06f, 0.18f, -0.26f, -0.18f, 0.13f), Seg(x, y, -0.26f, -0.18f, 0.22f, -0.22f, 0.09f)), Mathf.Min(Mathf.Min(Seg(x, y, 0.22f, -0.22f, 0.14f, -0.66f, 0.08f), Seg(x, y, -0.26f, -0.22f, -0.42f, -0.66f, 0.08f)), Seg(x, y, 0.1f, 0.12f, 0.52f, 0.02f, 0.07f)))),
+                "cover" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, -0.5f, 0.4f, 0.17f, 0.17f, 0.03f), Mathf.Min(Box(x, y, -0.5f, 0, 0.17f, 0.17f, 0.03f), Box(x, y, -0.5f, -0.4f, 0.17f, 0.17f, 0.03f))), Mathf.Min(Circle(x, y, 0.02f, 0.44f, 0.18f), Mathf.Min(Mathf.Min(Seg(x, y, -0.06f, 0.1f, -0.06f, -0.2f, 0.13f), Seg(x, y, -0.06f, -0.2f, 0.36f, -0.24f, 0.09f)), Mathf.Min(Seg(x, y, 0.36f, -0.24f, 0.36f, -0.62f, 0.08f), Seg(x, y, 0, 0.06f, 0.5f, 0.14f, 0.07f))))),
+                "roll" => (x, y) => Mathf.Min(Mathf.Min(Circle(x, y, 0.3f, 0.02f, 0.18f), Mathf.Max(Mathf.Abs(Circle(x, y, -0.02f, -0.1f, 0.36f)) - 0.1f, x - 0.18f)), Mathf.Min(Seg(x, y, -0.72f, 0.42f, -0.4f, 0.42f, 0.04f), Mathf.Min(Seg(x, y, -0.8f, 0.2f, -0.54f, 0.2f, 0.04f), Seg(x, y, -0.6f, -0.62f, 0.6f, -0.62f, 0.05f)))),
+                "vault" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, 0, -0.44f, 0.2f, 0.26f, 0.04f), Circle(x, y, 0.4f, 0.5f, 0.17f)), Mathf.Min(Mathf.Min(Seg(x, y, 0.2f, 0.28f, -0.22f, 0.2f, 0.12f), Seg(x, y, -0.22f, 0.2f, -0.62f, 0.02f, 0.08f)), Mathf.Min(Seg(x, y, 0.2f, 0.24f, 0.08f, -0.14f, 0.07f), Seg(x, y, -0.2f, 0.18f, -0.5f, 0.38f, 0.08f)))),
+                "reload" => (x, y) => Mathf.Min(Mathf.Min(Mathf.Max(Mathf.Abs(Circle(x, y, 0, 0, 0.58f)) - 0.055f, Mathf.Min(x, y)), Rot(x - 0.58f, y - 0.04f, 90, (a, b) => Tri(-a, b, 0, 0.2f))), Rot(x, y, -12, (a, b) => Box(a, b, 0, 0, 0.13f, 0.3f, 0.04f))),
+                "aimhelp" => (x, y) => Mathf.Min(Mathf.Max(Mathf.Abs(Circle(x, y, 0, -0.06f, 0.36f)) - 0.13f, y + 0.02f), Mathf.Min(Mathf.Min(Box(x, y, -0.36f, 0.12f, 0.13f, 0.16f, 0.01f), Box(x, y, 0.36f, 0.12f, 0.13f, 0.16f, 0.01f)), Mathf.Min(Box(x, y, -0.36f, 0.44f, 0.13f, 0.09f, 0.01f), Box(x, y, 0.36f, 0.44f, 0.13f, 0.09f, 0.01f)))),
                 "crosshair" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.42f)) - 0.06f, Mathf.Min(Circle(x, y, 0, 0, 0.09f), Mathf.Min(Mathf.Min(Box(x, y, 0, 0.56f, 0.05f, 0.16f, 0.02f), Box(x, y, 0, -0.56f, 0.05f, 0.16f, 0.02f)), Mathf.Min(Box(x, y, 0.56f, 0, 0.16f, 0.05f, 0.02f), Box(x, y, -0.56f, 0, 0.16f, 0.05f, 0.02f))))),
                 "shield" => (x, y) => Mathf.Max(Box(x, y, 0, 0.04f, 0.44f, 0.56f, 0.12f), -(0.62f - Mathf.Abs(x) * 0.9f + y)) ,
                 "tower" => (x, y) => Mathf.Max(Mathf.Min(Box(x, y, -0.32f, -0.18f, 0.16f, 0.42f, 0.03f), Mathf.Min(Box(x, y, 0.02f, 0.02f, 0.2f, 0.62f, 0.03f), Box(x, y, 0.36f, -0.26f, 0.14f, 0.34f, 0.03f))), -Mathf.Min(Box(x, y, 0.02f, 0.28f, 0.1f, 0.05f, 0), Mathf.Min(Box(x, y, 0.02f, 0.08f, 0.1f, 0.05f, 0), Box(x, y, 0.02f, -0.12f, 0.1f, 0.05f, 0)))),
@@ -105,6 +113,13 @@ namespace PocketPet
             float wells = Mathf.Min(Circle(x, y, -0.34f, -0.28f, 0.17f), Circle(x, y, 0.34f, -0.28f, 0.17f));
             float wheels = Mathf.Min(Circle(x, y, -0.34f, -0.28f, 0.12f), Circle(x, y, 0.34f, -0.28f, 0.12f));
             return Mathf.Min(Mathf.Max(body, -wells), wheels);
+        }
+
+        /// A thick line with round ends.
+        static float Seg(float x, float y, float ax, float ay, float bx, float by, float r)
+        {
+            float px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, t = Mathf.Clamp01((px * dx + py * dy) / (dx * dx + dy * dy));
+            return Mathf.Sqrt((px - dx * t) * (px - dx * t) + (py - dy * t) * (py - dy * t)) - r;
         }
 
         static float Circle(float x, float y, float cx, float cy, float r) => Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r;

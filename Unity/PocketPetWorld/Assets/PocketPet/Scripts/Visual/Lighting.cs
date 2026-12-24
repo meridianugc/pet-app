@@ -82,6 +82,14 @@ namespace PocketPet
             volume.sharedProfile = profile;
         }
 
+        /// A camera that only measures (GunProbe): no shadows, no finish, nothing extra.
+        public static void Plain(Camera cam)
+        {
+            var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            data.renderShadows = false; data.renderPostProcessing = false; data.antialiasing = AntialiasingMode.None; data.stopNaN = false;
+            data.requiresDepthTexture = false; data.requiresColorTexture = false;
+        }
+
         static float shadowNow = -1; static int tierNow = -1;
 
         /// How far shadows reach (short and sharp in a room, down the whole street outside), and

@@ -409,22 +409,36 @@ namespace PocketPet
     /// Keeps a held gun in someone's hand, pointing the way they face, whatever the arm is doing.
     /// Long guns are shouldered: the stock at the right shoulder, right hand on the grip and
     /// left hand out on the fore-end.
+    [DefaultExecutionOrder(55)]
     public class GunHold : MonoBehaviour
     {
         public Transform Hand, Owner;
         public float Pitch;
         public Vector3 Offset = new Vector3(0, -0.02f, 0.04f);
+        /// 1 up at the shoulder and aimed, 0 down (a long gun held low across the body, a pistol at your side).
+        /// Left alone, long guns are up and pistols hang from the hand.
+        public float Raise = -1;
+        public bool Blind;                    // held up over the top of cover, without looking
+        public float Reload;                  // 0..1 through a reload, 0 when not
+        float up = -1, over, jump;
 
-        bool looked;
+        bool looked, longGun;
         Avatar body;
         Transform leftHand;
         float fore;
+
+        /// The kick, seen on the gun itself.
+        public void Fired(float power) => jump = Mathf.Min(1.4f, jump + power);
+        /// Which way the ejection port faces and where it is.
+        public Vector3 Port => transform.position + transform.rotation * new Vector3(0.02f, 0.075f, longGun ? 0.06f : 0.02f);
+        public Vector3 Well => transform.position + transform.rotation * (longGun ? new Vector3(0, -0.02f, 0.13f) : new Vector3(0, -0.08f, -0.01f));
 
         void Look()
         {
             looked = true;
             var tag = GetComponent<GunTag>();
-            if (tag == null || !Arms.Guns[tag.Gun].Long) return;
+            if (tag == null) return;
+            longGun = Arms.Guns[tag.Gun].Long;
             body = Hand.GetComponentInParent<Avatar>();
             if (body == null || Hand == body.Body || Hand.parent == null || Hand.parent.parent == null) { body = null; return; }
             // The same bone on the other side.
@@ -436,25 +450,59 @@ namespace PocketPet
             fore = type == Arms.Smg ? 0.17f : 0.27f;
         }
 
+        static float Ease(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+
         void LateUpdate()
         {
             if (Hand == null || Owner == null) return;
             if (!looked) Look();
+            float dt = Time.deltaTime, want = Raise >= 0 ? Raise : longGun ? 1 : 0;
+            up = up < 0 ? want : Mathf.MoveTowards(up, want, dt * 6);
+            over = Mathf.MoveTowards(over, Blind ? 1 : 0, dt * 6);
+            jump *= Mathf.Exp(-dt * 13);
+            var level = Quaternion.Euler(0, Owner.eulerAngles.y, 0);
             var yaw = Quaternion.Euler(Pitch, Owner.eulerAngles.y, 0);
-            if (body != null && body.Real && !body.Limp && body.Body.localRotation == Quaternion.identity)
+            bool busy = body != null && (body.Current == "roll" || body.Current == "victory" || body.Current == "punch");
+            if (body != null && body.Real && !body.Limp && !busy && body.Body.localRotation == Quaternion.identity && (longGun || up > 0.02f || Reload > 0))
             {
-                var upper = Hand.parent.parent;
-                var grip = upper.position + yaw * new Vector3(-0.05f, -0.09f, 0.3f);
-                transform.SetPositionAndRotation(grip, yaw);
-                Reach(upper, Hand.parent, Hand, grip + yaw * new Vector3(0.01f, -0.03f, -0.05f), yaw * new Vector3(0.7f, -1, -0.2f));
-                Reach(leftHand.parent.parent, leftHand.parent, leftHand, grip + yaw * new Vector3(-0.02f, 0.01f, fore), yaw * new Vector3(-0.5f, -1, 0));
+                var upper = Hand.parent.parent; var other = leftHand.parent.parent;
+                float r = Mathf.SmoothStep(0, 1, up), work = Reload > 0 ? Mathf.Min(Ease(0, 0.14f, Reload), 1 - Ease(0.86f, 1, Reload)) : 0;
+                Vector3 grip; Quaternion turn;
+                if (longGun)
+                {
+                    grip = upper.position + Vector3.Lerp(level * new Vector3(-0.13f, -0.36f, 0.2f), yaw * new Vector3(-0.05f, -0.09f, 0.3f), r);
+                    turn = Quaternion.Slerp(level * Quaternion.Euler(34, -32, 0), yaw, r);
+                }
+                else
+                {
+                    var mid = (upper.position + other.position) / 2 + yaw * new Vector3(0.03f, -0.02f, 0.46f);
+                    grip = Vector3.Lerp(Hand.position + yaw * Offset, mid, Mathf.Max(r, work));
+                    turn = Quaternion.Slerp(level * Quaternion.Euler(50, 0, 0), yaw, Mathf.Max(r, work * 0.8f));
+                }
+                if (over > 0) { grip = Vector3.Lerp(grip, (upper.position + other.position) / 2 + level * new Vector3(0.05f, 0.5f, 0.28f), over); turn = Quaternion.Slerp(turn, yaw, over); }
+                // Working on it: the gun comes in and tips over so you can see what you're doing.
+                grip += level * new Vector3(-0.03f, -0.05f, -0.07f) * work; turn *= Quaternion.Euler(-14 * work, 0, 32 * work);
+                grip -= turn * Vector3.forward * 0.045f * jump; turn *= Quaternion.Euler((longGun ? -2.6f : -9) * jump, 0, 0);
+                transform.SetPositionAndRotation(grip, turn);
+                Reach(upper, Hand.parent, Hand, grip + turn * (longGun ? new Vector3(0.01f, -0.03f, -0.05f) : new Vector3(0.012f, -0.035f, -0.045f)), yaw * new Vector3(0.7f, -1, -0.2f));
+                // The other hand: on the gun, or down to the belt for a fresh magazine and back up into the well.
+                var rest = grip + turn * (longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.03f, -0.055f, -0.02f));
+                float free = longGun ? 1 : Mathf.Max(r, work);
+                if (work > 0)
+                {
+                    var well = grip + turn * (longGun ? new Vector3(-0.02f, -0.09f, 0.13f) : new Vector3(-0.01f, -0.12f, -0.02f));
+                    var belt = other.position + level * new Vector3(-0.04f, -0.55f, 0.12f);
+                    rest = Vector3.Lerp(rest, well, Ease(0.05f, 0.2f, Reload)); rest = Vector3.Lerp(rest, belt, Ease(0.22f, 0.42f, Reload));
+                    rest = Vector3.Lerp(rest, well, Ease(0.46f, 0.7f, Reload)); rest = Vector3.Lerp(rest, grip + turn * (longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.03f, -0.055f, -0.02f)), Ease(0.8f, 0.96f, Reload));
+                }
+                Reach(other, leftHand.parent, leftHand, Vector3.Lerp(leftHand.position, rest, free), yaw * new Vector3(-0.5f, -1, 0));
                 return;
             }
             transform.SetPositionAndRotation(Hand.position + yaw * Offset, yaw);
         }
 
         /// Bends an arm so the hand lands on a point, elbow toward the hint.
-        static void Reach(Transform upper, Transform lower, Transform hand, Vector3 to, Vector3 hint)
+        internal static void Reach(Transform upper, Transform lower, Transform hand, Vector3 to, Vector3 hint)
         {
             float a = (lower.position - upper.position).magnitude, b = (hand.position - lower.position).magnitude;
             var d = to - upper.position;
