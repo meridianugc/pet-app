@@ -24,7 +24,7 @@ namespace PocketPet
         public static readonly List<Cut> Cuts = new List<Cut>();
         /// A tunnel's inside, from the road up to the ceiling.
         public const float TubeClear = 7.2f;
-        const float Reach = 170;         // how far out a cut's slope can run up a hillside: far enough to meet the hill, so no sheer step is left
+        const float Reach = 80;          // how far out a cut's slope can run up a hillside
 
         /// Road 'name' runs along pts (y = road height), 'half' wide each side. roofA..roofB (distance
         /// along) is a tunnel 'tubeHalf' wide each side. Call before the height grid is built.
