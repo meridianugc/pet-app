@@ -115,7 +115,7 @@ namespace PocketPet
             var counter = Group("Order counter", V(13.7f, 0, 7.4f));
             Station(counter, "buy", "Order counter", V(13.7f, 0, 6.3f), 0);
             yield return null;
-            Station(Group("Kitchen", V(13.7f, 0, 9.0f)), "work", "The kitchen", V(13.7f, 0, 8.4f), 180);
+            Station(Group("Kitchen", V(12.9f, 0, 11.4f)), "work", "The kitchen", V(13.8f, 0, 10.4f), 0);
             yield return null;
             // The kitchen line behind: fryers, a menu board, the lobster tank.
             foreach (var x in new[] { 12.4f, 13.4f }) Put(new[] { "fryer" }, V(x, 0, 11.4f), 180, V(0.9f, 1.0f, 0.75f));

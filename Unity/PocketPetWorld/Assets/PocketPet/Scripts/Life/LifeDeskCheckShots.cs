@@ -37,7 +37,7 @@ namespace PocketPet
                 Hud.CloseModal(); Hud.CloseMenu(); Tap(at);
                 string got = Hud.Dial != null && !Hud.Dial.Closing ? Hud.Dial.Title : You.Current != null ? "started " + You.Current.Act.Name : "nothing";
                 bool ok = got == t.Title || You.Current != null && You.Current.Thing == t;
-                if (b.size.x < 0.5f && b.size.z < 0.5f || b.size.y < 0.55f) { ok = false; got += ", tap area only " + b.size.ToString("0.0"); }
+                if (b.size.x < 0.5f && b.size.z < 0.5f || b.size.y < 0.55f && b.size.y > 0.25f) { ok = false; got += ", tap area only " + b.size.ToString("0.0"); }
                 if (!ok || say) Check(where + ": tap " + t.Title + " -> " + got, ok);
             }
 

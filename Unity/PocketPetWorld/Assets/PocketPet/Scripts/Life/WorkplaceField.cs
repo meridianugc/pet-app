@@ -109,9 +109,9 @@ namespace PocketPet
         void Hang(string text, float x, float z, float yaw, float width, string color)
         {
             float top = FieldLook(color).H;
-            Town.Sign(P(x, 2.65f, z), yaw, text, color, width, 0.46f, root);
-            var side = Quaternion.Euler(0, yaw, 0) * Vector3.right * (width / 2 - 0.2f); var back = Quaternion.Euler(0, yaw, 0) * Vector3.back * 0.06f;
-            foreach (int e in new[] { -1, 1 }) Shapes.Cylinder(root, P(x, (2.85f + top) / 2, z) + side * e + back, V(0.03f, (top - 2.85f) / 2, 0.03f), Pole, "Sign rod");
+            Town.Sign(P(x, 2.65f, z), yaw, text, color, width * 1.35f, 0.7f, root);
+            var side = Quaternion.Euler(0, yaw, 0) * Vector3.right * (width * 0.675f - 0.2f); var back = Quaternion.Euler(0, yaw, 0) * Vector3.back * 0.06f;
+            foreach (int e in new[] { -1, 1 }) Shapes.Cylinder(root, P(x, (2.98f + top) / 2, z) + side * e + back, V(0.03f, (top - 2.98f) / 2, 0.03f), Pole, "Sign rod");
         }
 
         IEnumerator FieldTerminalSteps(string color, int seed)
@@ -200,9 +200,9 @@ namespace PocketPet
                 yield return null;
                 float x = 5.0f + i * 6.4f;
                 var isl = Group("Island " + i, V(x, 0, 7.0f));
-                Shapes.Box(isl.transform, P(x, 0.52f, 7.0f), V(4.6f, 1.05f, 0.9f), wood, "Island desk");
-                Shapes.Box(isl.transform, P(x, 0.35f, 7.9f), V(4.6f, 0.1f, 0.9f), Shapes.Mat(Shapes.Hex("#2E3338"), 0.6f), "Bag belt");
-                Shapes.Box(isl.transform, P(x, 3.0f, 8.4f), V(4.8f, 0.9f, 0.2f), Shapes.Mat(Shapes.Hex(colors[i]), 0.4f), "Fascia");
+                Shapes.Box(isl.transform, In(isl, x, 0.52f, 7.0f), V(4.6f, 1.05f, 0.9f), wood, "Island desk");
+                Shapes.Box(isl.transform, In(isl, x, 0.35f, 7.9f), V(4.6f, 0.1f, 0.9f), Shapes.Mat(Shapes.Hex("#2E3338"), 0.6f), "Bag belt");
+                Shapes.Box(isl.transform, In(isl, x, 3.0f, 8.4f), V(4.8f, 0.9f, 0.2f), Shapes.Mat(Shapes.Hex(colors[i]), 0.4f), "Fascia");
                 Town.Sign(P(x, 3.0f, 8.28f), 180, airlines[i], colors[i], 4.4f, 0.6f, root);
                 Town.Sign(P(x, 3.0f, 8.52f), 0, airlines[i], colors[i], 4.4f, 0.6f, root);
                 BlockRect(x - 2.4f, 6.5f, x + 2.4f, 8.4f);
