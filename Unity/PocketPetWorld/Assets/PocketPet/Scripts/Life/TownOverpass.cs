@@ -263,7 +263,7 @@ namespace PocketPet
             var garage = ParkingGarage.At(x, z);
             if (garage != null) return garage.GroundY(x, z, fromY);
             if (CargoTunnel.GroundY(x, z, fromY, out float below)) return below;
-            float g = x < Mtn.East ? Mtn.H(x, z) : Dunes.H(x, z);
+            float g = x < Mtn.East ? (Mtn.TubeFloor(x, z, fromY, out float tube) ? tube : Mtn.H(x, z)) : Dunes.H(x, z);   // in a tunnel the hill above isn't the ground
             if (I != null && I.Spans.Count > 0) g = Mathf.Max(g, I.DeckY(x, z, fromY));
             return g;
         }

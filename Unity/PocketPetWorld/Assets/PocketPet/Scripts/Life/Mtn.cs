@@ -229,6 +229,7 @@ namespace PocketPet
             for (int i = 0; i < nx; i++)
                 for (int j = 0; j < nz; j++)
                     grid[i * nz + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
+            ApplyCuts();
         }
 
         public static float SkiTop => Top;
