@@ -211,8 +211,7 @@ namespace PocketPet
                 float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(d / fall));
                 if (t >= 1) continue;
                 float crag = (7 * Ridged(x / 30 + 1.7f, z / 30 + 4.2f) + 3 * Mathf.PerlinNoise(x / 11 + 6.1f, z / 11 + 2.3f) - 4) * 4 * t * (1 - t);
-                float terrace = Mathf.Floor(t * 6) / 6, tt = Mathf.Lerp(t, terrace + Mathf.SmoothStep(0, 1, (t - terrace) * 6) / 6, 0.5f);
-                h = Mathf.Max(y, Mathf.Lerp(y, Mathf.Max(h, y), tt) + crag);
+                h = Mathf.Max(y, Mathf.Lerp(y, Mathf.Max(h, y), t) + crag);
             }
             return h;
         }
