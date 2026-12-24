@@ -648,6 +648,7 @@ namespace PocketPet
         public float AirTime { get; private set; }
         public event System.Action<float> Landed;    // seconds in the air
         float slopePitch, slopeRoll;
+        float groundWas; bool rollingUp;      // on a step (a ramp's edge, a curb): rolling up it
 
         /// Follows the ground height. Crest a dune fast and the car leaves the ground,
         /// flies on gravity, and lands with a thump.
@@ -671,15 +672,30 @@ namespace PocketPet
             if (y <= ground)
             {
                 if (Airborne) { Landed?.Invoke(AirTime); if (Vy < -7) { Speed *= 0.9f; pitch += 4; } }
-                Vy = Mathf.Clamp((ground - p.y) / dt, -12, 9);
-                y = ground;
+                // A small step in the road: the wheels roll up it over a car's width or so. Snapping up made the
+                // picture jump, and counted as a launch that threw the car in the air.
+                float gap = ground - p.y, run = Mathf.Abs(Speed) * dt, rise = Mathf.Max(0, ground - groundWas);
+                if (!rollingUp) rollingUp = !Airborne && gap > 0.05f + run * 0.8f && gap < 0.6f;
+                if (rollingUp && gap < 0.8f)
+                {
+                    if (rise > run * 0.8f + 0.02f) rise = 0;       // that's the step itself
+                    y = Mathf.Min(ground, p.y + rise + Mathf.Max(run * 0.35f, 1.5f * dt));
+                    Vy = Mathf.Clamp(rise / dt, 0, 9);
+                    rollingUp = y < ground - 0.002f;
+                }
+                else
+                {
+                    Vy = Mathf.Clamp(gap / dt, -12, 9);
+                    y = ground; rollingUp = false;
+                }
                 Airborne = false; AirTime = 0;
             }
             else
             {
-                Airborne = y > ground + 0.08f;
+                Airborne = y > ground + 0.08f; rollingUp = false;
                 if (Airborne) AirTime += dt;
             }
+            groundWas = ground;
             transform.position = new Vector3(p.x, y, p.z);
         }
 

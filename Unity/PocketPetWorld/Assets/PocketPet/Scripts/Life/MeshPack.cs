@@ -13,7 +13,7 @@ namespace PocketPet
         const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
 
         /// Packs the shape and drops the copy the processor keeps, so only the graphics copy stays.
-        public static void Finish(Mesh m) { Pack(m); m.UploadMeshData(true); }
+        public static void Finish(Mesh m) { Pack(m); ShapeShelf.Take(m); m.UploadMeshData(true); }
 
         /// Finish, for a shape made while the world is being built, right after it's made. Dropping the copies
         /// all at once at the end leaves the game as big as it was: the space they took stays set aside for it.
