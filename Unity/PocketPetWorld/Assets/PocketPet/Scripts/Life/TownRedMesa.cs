@@ -25,7 +25,7 @@ namespace PocketPet
             // The canyon down from Pinecrest, the run east and the valley itself.
             Mtn.AddBasin("SR 6 canyon", Rect.MinMaxRect(SR6X - 14, SR6Z - 12, SR6X + 14, SR6Top - 30), 0, 75);
             Mtn.AddBasin("SR 6 east", Rect.MinMaxRect(SR6X - 14, SR6Z - 14, RedMesaBasin.xMin + 10, SR6Z + 14), 0, 75);
-            Mtn.AddBasin("Red Mesa", RedMesaBasin, 0, 120);
+            Mtn.AddBasin("Red Mesa", RedMesaBasin, 0, 90);
             Roads.Add(new Road { Name = "SR 6", Horizontal = false, At = SR6X, From = SR6Z, To = SR6Top, Width = 9 });
             Roads.Add(new Road { Name = "SR 6", Horizontal = true, At = SR6Z, From = SR6X, To = SR6East, Width = 9 });
             Roads.Add(new Road { Name = "Mesa Farm Road", Horizontal = false, At = -930, From = SR6Z, To = -330, Width = 7 });
