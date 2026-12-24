@@ -10,25 +10,25 @@ Exit 74 #55: 229 m from (-467.10, 8.10, 1040.00) to (-476.00, 0.00, 812.00), ste
 I-410 Outer Loop #56: 206 m from (-476.00, 0.00, 788.00) to (-467.10, 8.00, 583.00), steepest 8.7% at 72, tightest 44 m at 183
 pinecrest-to-belt
   on US 287 #47 at (-1264.40, 0.05, 488.00) after 0 s
-  on US 287 #48 at (-1264.40, 0.00, 833.09) after 25 s
-  on US 287 #49 at (-1151.00, 0.00, 996.12) after 38 s
-  on US 287 #50 at (-917.45, 0.00, 994.42) after 52 s
-  bump 13.4 at (-463.83, 0.00, 794.10)
-  done True in 83 s, bumps 1, furthest from the middle 33.9, height gap 0.1, at (-464.17, 0.00, 794.10)
+  on US 287 #48 at (-1264.40, 0.00, 828.46) after 25 s
+  on US 287 #49 at (-1150.00, 0.00, 996.13) after 39 s
+  on US 287 #50 at (-916.46, 0.00, 994.42) after 53 s
+  bump 13.3 at (-463.79, 0.00, 794.08)
+  done True in 83 s, bumps 1, furthest from the middle 33.6, height gap 0.1, at (-464.14, 0.00, 794.08)
 belt-to-pinecrest
   on US 287 #51 at (-477.56, 0.05, 805.61) after 0 s
-  on US 287 #52 at (-876.47, 0.00, 1006.23) after 32 s
-  on US 287 #53 at (-1110.04, 0.00, 1005.60) after 46 s
-  on US 287 #54 at (-1276.86, 0.00, 869.39) after 61 s
-  done True in 84 s, bumps 0, furthest from the middle 34.4, height gap 0.1, at (-1275.60, 0.00, 422.68)
+  on US 287 #52 at (-877.27, 0.00, 1006.21) after 32 s
+  on US 287 #53 at (-1110.84, 0.00, 1005.60) after 46 s
+  on US 287 #54 at (-1276.82, 0.00, 868.59) after 61 s
+  done True in 83 s, bumps 0, furthest from the middle 33.6, height gap 0.1, at (-1275.60, 0.00, 424.09)
 exit-74-off
   on I-410 Outer Loop #18 at (-452.99, 11.96, 1126.89) after 0 s
-  on Exit 74 #55 at (-465.63, 8.02, 1034.60) after 9 s
-  done True in 22 s, bumps 0, furthest from the middle 2.5, height gap 0.1, at (-476.00, 1.07, 742.78)
+  on Exit 74 #55 at (-465.63, 8.02, 1034.59) after 9 s
+  done True in 22 s, bumps 0, furthest from the middle 2.5, height gap 0.1, at (-476.00, 1.08, 742.70)
 exit-74-on
   on I-410 Outer Loop #56 at (-476.00, 0.05, 786.00) after 0 s
-  on I-410 Outer Loop #18 at (-466.95, 8.00, 588.63) after 17 s
-  done True in 20 s, bumps 0, furthest from the middle 1.8, height gap 0.1, at (-465.94, 11.58, 486.37)
+  on I-410 Outer Loop #18 at (-466.95, 8.00, 588.47) after 17 s
+  done True in 20 s, bumps 0, furthest from the middle 1.9, height gap 0.1, at (-465.91, 11.59, 486.16)
 949-gps-exit-74: sign EXIT 74  ·  US 287  ·  PINE LAKE  ·  WILLOW CREEK, route corners 88
 pine lake at 460 m: near down
 pine lake at 440 m: near up
@@ -36,7 +36,7 @@ pine lake at 700 m: near down
 pine lake back at 40 m: near up
 prairie ranch near up after 0.0 s
 willow creek near up after 0.0 s
-red mesa near up after 1.7 s
+red mesa near up after 2.2 s
 968-gps-red-mesa: route corners 7: -1248,0 -1250,0 -1250,-110 -1250,-160 -1250,-420 -930,-420 -900,-420 
-bayview heights near up after 1.2 s
-saltwater junction near up after 1.2 s
+bayview heights near up after 1.5 s
+saltwater junction near up after 1.6 s
