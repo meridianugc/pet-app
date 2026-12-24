@@ -50,6 +50,9 @@ namespace PocketPet.EditorTools
             plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetString("CFBundleDisplayName", "Pocket Pet");
+            // Lets the game pick any beat the screen can show, so it can hold an even 40 frames a second
+            // when 60 is too much (see FramePace). The game itself never asks for more than 60.
+            plist.root.SetBoolean("CADisableMinimumFrameDurationOnPhone", true);
             // The game folder shows in the Files app (On My iPhone > Pocket Pet), so the save and
             // errors.txt can be shared when something goes wrong.
             plist.root.SetBoolean("UIFileSharingEnabled", true);

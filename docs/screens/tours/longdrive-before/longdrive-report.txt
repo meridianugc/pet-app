@@ -1,0 +1,372 @@
+at home: ALL 3208 MB, script space 174 MB, game 512 MB, set aside 1031 MB, listed 1565 MB, shapes 22458 = 1436 MB, pictures 632 = 107 MB, surfaces 8273 = 21 MB, sounds 110 = 0 MB, moves 216 = 0 MB
+---- lap 1
+to Maple City: 556 m
+      0 s  Maple Lane             (17,0,-4)  ALL 3239 MB, game 511 MB, set aside 1031, scripts 159, listed 1565 MB, shapes 22458 = 1436 MB, pictures 632 = 107 MB, surfaces 8273 = 21 MB, sounds 110 = 0 MB, moves 216 = 0 MB, objects 85781
+     10 s  Auto Row               (118,0,-12)  ALL 3696 MB, game 533 MB, set aside 1063, scripts 164, listed 1563 MB, shapes 23284 = 1485 MB, pictures 626 = 56 MB, surfaces 8434 = 21 MB, sounds 127 = 0 MB, moves 216 = 0 MB, objects 88585
+     20 s  Auto Row               (266,0,-12)  ALL 3765 MB, game 536 MB, set aside 1067, scripts 169, listed 1575 MB, shapes 23381 = 1497 MB, pictures 626 = 56 MB, surfaces 8457 = 21 MB, sounds 127 = 0 MB, moves 216 = 0 MB, objects 89349
+     30 s  Maple City             (417,0,-12)  ALL 3788 MB, game 544 MB, set aside 1067, scripts 157, listed 1626 MB, shapes 23730 = 1515 MB, pictures 627 = 88 MB, surfaces 8533 = 21 MB, sounds 127 = 0 MB, moves 216 = 0 MB, objects 92212
+     40 s  Maple City             (470,0,-85)  ALL 3755 MB, game 546 MB, set aside 1071, scripts 155, listed 1639 MB, shapes 23977 = 1528 MB, pictures 627 = 88 MB, surfaces 8539 = 21 MB, sounds 127 = 0 MB, moves 216 = 0 MB, objects 95474
+  arrived, 0 hops, 81 MB more than when we set off
+       99.3 MB   1696 more  shape  kit mesh
+        3.0 MB      0 more  picture  Grass map
+        0.4 MB    151 more  surface  Lit
+        0.2 MB      0 more  shape  RoundedBox
+  most copies:
+     1696 more    99.3 MB  shape  kit mesh
+      151 more     0.4 MB  surface  Lit
+       32 more     0.1 MB  surface  Surf weave
+       19 more     0.1 MB  surface  Surf plaster
+       16 more     0.0 MB  surface  Surf timber
+       16 more     0.0 MB  sound  pipe
+       10 more     0.0 MB  surface  Glow
+        8 more     0.0 MB  surface  Surf leather
+        6 more     0.0 MB  surface  Surf marble
+to Maple City south: 262 m
+     42 s  Maple City             (470,0,-98)  ALL 3726 MB, game 550 MB, set aside 1087, scripts 164, listed 1646 MB, shapes 24154 = 1536 MB, pictures 627 = 88 MB, surfaces 8539 = 21 MB, sounds 127 = 0 MB, moves 216 = 0 MB, objects 96855
+     52 s  Maple City             (470,0,-203)  ALL 3779 MB, game 552 MB, set aside 1087, scripts 168, listed 1631 MB, shapes 24524 = 1552 MB, pictures 626 = 56 MB, surfaces 8550 = 21 MB, sounds 132 = 0 MB, moves 216 = 0 MB, objects 100549
+     62 s  Maple City             (539,0,-260)  ALL 3783 MB, game 551 MB, set aside 1087, scripts 167, listed 1622 MB, shapes 24329 = 1543 MB, pictures 626 = 56 MB, surfaces 8550 = 21 MB, sounds 132 = 0 MB, moves 216 = 0 MB, objects 99892
+  arrived, 0 hops, 10 MB more than when we set off
+       10.5 MB    215 more  shape  kit mesh
+  most copies:
+      215 more    10.5 MB  shape  kit mesh
+to Silver Bay: 832 m
+     63 s  Maple City             (560,0,-258)  ALL 3736 MB, game 551 MB, set aside 1087, scripts 159, listed 1657 MB, shapes 24369 = 1546 MB, pictures 627 = 88 MB, surfaces 8550 = 21 MB, sounds 132 = 0 MB, moves 216 = 0 MB, objects 99864
+     73 s  Maple City             (664,0,-260)  ALL 3802 MB, game 549 MB, set aside 1087, scripts 156, listed 1613 MB, shapes 24099 = 1535 MB, pictures 626 = 56 MB, surfaces 8550 = 21 MB, sounds 132 = 0 MB, moves 216 = 0 MB, objects 97603
+     83 s  Loop 1                 (750,0,-298)  ALL 3834 MB, game 544 MB, set aside 1087, scripts 158, listed 1591 MB, shapes 23632 = 1513 MB, pictures 626 = 56 MB, surfaces 8550 = 21 MB, sounds 132 = 0 MB, moves 216 = 0 MB, objects 93850
+     94 s  Silver Bay · The Port  (890,0,-295)  ALL 3892 MB, game 547 MB, set aside 1109, scripts 189, listed 1630 MB, shapes 23499 = 1515 MB, pictures 627 = 92 MB, surfaces 8600 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 92001
+    104 s  Silver Bay · The Port  (1037,0,-295)  ALL 3827 MB, game 549 MB, set aside 1109, scripts 147, listed 1674 MB, shapes 24275 = 1559 MB, pictures 627 = 92 MB, surfaces 8693 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 93630
+    114 s  Silver Bay · Midtown   (1146,0,-270)  ALL 3867 MB, game 555 MB, set aside 1109, scripts 166, listed 1731 MB, shapes 25186 = 1616 MB, pictures 630 = 92 MB, surfaces 8733 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 97291
+    124 s  Silver Bay · Midtown   (1151,0,-138)  ALL 3904 MB, game 561 MB, set aside 1109, scripts 167, listed 1798 MB, shapes 26225 = 1683 MB, pictures 630 = 92 MB, surfaces 8769 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 101661
+  arrived, 0 hops, 150 MB more than when we set off
+      146.1 MB   1865 more  shape  kit mesh
+        4.0 MB      0 more  picture  AvenirNext-Bold
+        0.4 MB    161 more  surface  Lit
+  most copies:
+     1865 more   146.1 MB  shape  kit mesh
+      161 more     0.4 MB  surface  Lit
+       22 more     0.1 MB  surface  Surf weave
+       12 more     0.0 MB  surface  Surf timber
+        6 more     0.0 MB  surface  Surf concrete
+to Eastgate: 879 m
+    127 s  Silver Bay · Midtown   (1191,0,-140)  ALL 3921 MB, game 562 MB, set aside 1109, scripts 165, listed 1808 MB, shapes 26234 = 1692 MB, pictures 630 = 92 MB, surfaces 8769 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 102729
+    137 s  Silver Bay · Midtown   (1299,0,-140)  ALL 4026 MB, game 572 MB, set aside 1118, scripts 153, listed 1806 MB, shapes 26331 = 1722 MB, pictures 629 = 60 MB, surfaces 8793 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 103949
+    147 s  Silver Bay · The Hills (1401,0,-111)  ALL 4062 MB, game 569 MB, set aside 1126, scripts 164, listed 1799 MB, shapes 26034 = 1716 MB, pictures 629 = 60 MB, surfaces 8818 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 101801
+    157 s  Silver Bay · The Hills (1464,0,-50)  ALL 4086 MB, game 569 MB, set aside 1126, scripts 162, listed 1815 MB, shapes 25797 = 1700 MB, pictures 630 = 92 MB, surfaces 8841 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 101021
+    168 s  Silver Bay · The Hills (1480,0,61)  ALL 3972 MB, game 567 MB, set aside 1126, scripts 146, listed 1771 MB, shapes 25562 = 1656 MB, pictures 630 = 92 MB, surfaces 8841 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 99991
+    178 s  Silver Bay · The Hills (1524,0,150)  ALL 3999 MB, game 565 MB, set aside 1126, scripts 160, listed 1736 MB, shapes 25100 = 1621 MB, pictures 630 = 92 MB, surfaces 8855 = 22 MB, sounds 133 = 0 MB, moves 216 = 0 MB, objects 99606
+    188 s  Silver Bay · The Hills (1561,0,232)  ALL 4001 MB, game 565 MB, set aside 1126, scripts 167, listed 1712 MB, shapes 24647 = 1597 MB, pictures 630 = 92 MB, surfaces 8890 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 98493
+  arrived, 0 hops, -147 MB more than when we set off
+        0.2 MB     87 more  surface  Lit
+  most copies:
+       87 more     0.2 MB  surface  Lit
+       12 more     0.0 MB  surface  Surf weave
+to Maple City again: 1733 m
+    197 s  Silver Bay · The Hills (1691,0,230)  ALL 4007 MB, game 562 MB, set aside 1142, scripts 151, listed 1660 MB, shapes 23926 = 1545 MB, pictures 630 = 92 MB, surfaces 8890 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 95328
+    207 s  Silver Bay · The Hills (1603,0,230)  ALL 4007 MB, game 560 MB, set aside 1142, scripts 153, listed 1628 MB, shapes 23926 = 1545 MB, pictures 629 = 60 MB, surfaces 8890 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 95328
+    217 s  Silver Bay · The Hills (1459,0,230)  ALL 3943 MB, game 564 MB, set aside 1142, scripts 164, listed 1669 MB, shapes 24458 = 1585 MB, pictures 629 = 60 MB, surfaces 8890 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 98159
+    227 s  Silver Bay · Financial District (1313,0,230)  ALL 4013 MB, game 572 MB, set aside 1142, scripts 155, listed 1724 MB, shapes 24731 = 1608 MB, pictures 630 = 92 MB, surfaces 8896 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 101760
+    237 s  Silver Bay · Financial District (1166,0,230)  ALL 3994 MB, game 578 MB, set aside 1142, scripts 148, listed 1728 MB, shapes 24727 = 1613 MB, pictures 630 = 92 MB, surfaces 8906 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 104739
+    247 s  Silver Bay · The Hills (1059,0,204)  ALL 4010 MB, game 577 MB, set aside 1142, scripts 170, listed 1741 MB, shapes 25054 = 1626 MB, pictures 630 = 92 MB, surfaces 8906 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 103946
+    257 s  Silver Bay · Old Town  (989,0,150)  ALL 4051 MB, game 575 MB, set aside 1142, scripts 165, listed 1769 MB, shapes 25367 = 1653 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 102876
+    267 s  Bay Loop               (901,0,107)  ALL 3989 MB, game 572 MB, set aside 1142, scripts 154, listed 1757 MB, shapes 25205 = 1641 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 134 = 0 MB, moves 216 = 0 MB, objects 100530
+    277 s  Tunnel Road            (839,0,40)  ALL 4020 MB, game 568 MB, set aside 1142, scripts 149, listed 1707 MB, shapes 24718 = 1592 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 135 = 0 MB, moves 216 = 0 MB, objects 98211
+    287 s  Loop 1                 (737,0,34)  ALL 4019 MB, game 568 MB, set aside 1142, scripts 150, listed 1667 MB, shapes 24095 = 1551 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 97755
+    297 s  Loop 1                 (741,0,-56)  ALL 4063 MB, game 570 MB, set aside 1142, scripts 149, listed 1668 MB, shapes 24208 = 1552 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 99305
+    307 s  Maple City             (713,0,-112)  ALL 3908 MB, game 572 MB, set aside 1142, scripts 153, listed 1673 MB, shapes 24368 = 1558 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 100681
+    317 s  Maple City             (647,0,-161)  ALL 3976 MB, game 576 MB, set aside 1142, scripts 160, listed 1687 MB, shapes 24693 = 1571 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 103901
+    327 s  Maple City             (534,0,-160)  ALL 4008 MB, game 580 MB, set aside 1142, scripts 150, listed 1703 MB, shapes 25059 = 1588 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 106790
+    337 s  Maple City             (460,0,-208)  ALL 3975 MB, game 583 MB, set aside 1142, scripts 160, listed 1711 MB, shapes 25286 = 1596 MB, pictures 630 = 92 MB, surfaces 8930 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 108643
+  arrived, 3 hops, 41 MB more than when we set off
+       41.5 MB   1125 more  shape  kit mesh
+  most copies:
+     1125 more    41.5 MB  shape  kit mesh
+       30 more     0.1 MB  surface  Lit
+to Palm Shores: 791 m
+    342 s  Maple City             (407,0,-206)  ALL 3948 MB, game 581 MB, set aside 1142, scripts 164, listed 1702 MB, shapes 25051 = 1586 MB, pictures 630 = 92 MB, surfaces 8931 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 106510
+    352 s  Maple City             (350,0,-242)  ALL 4015 MB, game 577 MB, set aside 1142, scripts 167, listed 1661 MB, shapes 24779 = 1578 MB, pictures 629 = 60 MB, surfaces 8940 = 22 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 103670
+    362 s  Loop 1                 (350,0,-380)  ALL 4063 MB, game 574 MB, set aside 1142, scripts 156, listed 1657 MB, shapes 24674 = 1573 MB, pictures 629 = 60 MB, surfaces 8983 = 23 MB, sounds 138 = 0 MB, moves 216 = 0 MB, objects 101579
+    372 s  Palm Freeway           (300,0,-431)  ALL 4060 MB, game 578 MB, set aside 1142, scripts 158, listed 1732 MB, shapes 25421 = 1616 MB, pictures 630 = 92 MB, surfaces 9126 = 23 MB, sounds 139 = 0 MB, moves 216 = 0 MB, objects 102799
+    382 s  Palm Shores · The Strip (320,0,-509)  ALL 4095 MB, game 587 MB, set aside 1158, scripts 164, listed 1770 MB, shapes 25862 = 1645 MB, pictures 630 = 100 MB, surfaces 9139 = 23 MB, sounds 139 = 0 MB, moves 216 = 0 MB, objects 103514
+    392 s  The Boardwalk          (320,0,-653)  ALL 4133 MB, game 614 MB, set aside 1182, scripts 150, listed 1826 MB, shapes 26766 = 1702 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 104738
+    402 s  Sunset Pier            (320,0,-748)  ALL 4133 MB, game 611 MB, set aside 1182, scripts 151, listed 1794 MB, shapes 26138 = 1670 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 103027
+  arrived, 2 hops, -4 MB more than when we set off
+        8.0 MB      0 more  picture  AvenirNext-Bold
+        0.4 MB    160 more  surface  Lit
+  most copies:
+      160 more     0.4 MB  surface  Lit
+       59 more     0.2 MB  surface  Surf weave
+        8 more     0.0 MB  surface  Surf timber
+        8 more     0.0 MB  surface  Surf leather
+to Maple City once more: 1095 m
+    410 s  Sunset Pier            (320,0,-861)  ALL 4134 MB, game 601 MB, set aside 1182, scripts 156, listed 1697 MB, shapes 24641 = 1573 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 97352
+    420 s  Sunset Pier            (320,0,-773)  ALL 4101 MB, game 601 MB, set aside 1182, scripts 156, listed 1665 MB, shapes 24641 = 1573 MB, pictures 629 = 68 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 97352
+    430 s  Sunset Pier            (320,0,-684)  ALL 4007 MB, game 606 MB, set aside 1182, scripts 149, listed 1698 MB, shapes 25146 = 1606 MB, pictures 629 = 68 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 99466
+    440 s  Palm Shores · The Strip (320,0,-551)  ALL 4149 MB, game 617 MB, set aside 1182, scripts 163, listed 1797 MB, shapes 26193 = 1673 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 104094
+    450 s  Palm Freeway           (298,0,-449)  ALL 4130 MB, game 614 MB, set aside 1182, scripts 161, listed 1825 MB, shapes 26719 = 1700 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 104679
+    460 s  Loop 1                 (329,0,-389)  ALL 4219 MB, game 613 MB, set aside 1182, scripts 163, listed 1804 MB, shapes 26336 = 1680 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 104022
+    470 s  Loop 1                 (417,0,-391)  ALL 4251 MB, game 612 MB, set aside 1182, scripts 163, listed 1748 MB, shapes 25478 = 1624 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 103558
+    480 s  Loop 1                 (477,0,-389)  ALL 4217 MB, game 611 MB, set aside 1182, scripts 162, listed 1731 MB, shapes 25246 = 1607 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 140 = 0 MB, moves 216 = 0 MB, objects 103035
+    491 s  Maple City             (530,0,-325)  ALL 4258 MB, game 613 MB, set aside 1182, scripts 157, listed 1730 MB, shapes 25426 = 1606 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 105000
+    501 s  Maple City             (545,0,-204)  ALL 4279 MB, game 616 MB, set aside 1182, scripts 172, listed 1741 MB, shapes 25584 = 1617 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 107180
+    511 s  Maple City             (590,0,-131)  ALL 4221 MB, game 619 MB, set aside 1182, scripts 160, listed 1755 MB, shapes 25918 = 1631 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 109226
+  arrived, 6 hops, 50 MB more than when we set off
+       50.1 MB   1087 more  shape  kit mesh
+  most copies:
+     1087 more    50.1 MB  shape  kit mesh
+to Pinecrest: 3862 m
+    515 s  Maple City             (612,0,-111)  ALL 4256 MB, game 618 MB, set aside 1198, scripts 164, listed 1747 MB, shapes 25728 = 1623 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 107784
+    525 s  Maple City             (528,0,-112)  ALL 4088 MB, game 619 MB, set aside 1198, scripts 162, listed 1717 MB, shapes 25785 = 1625 MB, pictures 629 = 68 MB, surfaces 9187 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 108282
+    535 s  Maple City             (386,0,-112)  ALL 4190 MB, game 617 MB, set aside 1198, scripts 168, listed 1716 MB, shapes 25712 = 1623 MB, pictures 629 = 68 MB, surfaces 9187 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 106707
+    545 s  The Flats              (242,0,-112)  ALL 4161 MB, game 616 MB, set aside 1198, scripts 177, listed 1727 MB, shapes 25187 = 1603 MB, pictures 630 = 100 MB, surfaces 9187 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 101596
+    555 s  Route 9                (169,0,-60)  ALL 4183 MB, game 609 MB, set aside 1198, scripts 157, listed 1732 MB, shapes 25340 = 1608 MB, pictures 630 = 100 MB, surfaces 9199 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 100456
+    565 s  Route 9                (171,0,36)  ALL 4185 MB, game 606 MB, set aside 1198, scripts 158, listed 1726 MB, shapes 25198 = 1601 MB, pictures 630 = 100 MB, surfaces 9199 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 99686
+    575 s  Loop 1                 (83,0,71)  ALL 4186 MB, game 603 MB, set aside 1198, scripts 161, listed 1712 MB, shapes 24959 = 1587 MB, pictures 630 = 100 MB, surfaces 9199 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 98706
+    585 s  Loop 1                 (21,0,71)  ALL 4187 MB, game 603 MB, set aside 1198, scripts 164, listed 1709 MB, shapes 24918 = 1585 MB, pictures 630 = 100 MB, surfaces 9199 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 98598
+    595 s  Loop 1                 (-75,0,69)  ALL 4187 MB, game 603 MB, set aside 1198, scripts 165, listed 1708 MB, shapes 24863 = 1583 MB, pictures 630 = 100 MB, surfaces 9199 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 98450
+    605 s  The Stack              (-150,0,104)  ALL 4187 MB, game 602 MB, set aside 1198, scripts 166, listed 1698 MB, shapes 24640 = 1574 MB, pictures 630 = 100 MB, surfaces 9199 = 23 MB, sounds 141 = 0 MB, moves 216 = 0 MB, objects 97877
+    615 s  The Stack              (-157,0,208)  ALL 4188 MB, game 608 MB, set aside 1198, scripts 169, listed 1689 MB, shapes 24413 = 1565 MB, pictures 630 = 100 MB, surfaces 9215 = 23 MB, sounds 198 = 0 MB, moves 216 = 0 MB, objects 97581
+    625 s  I-20                   (-150,0,331)  ALL 4220 MB, game 608 MB, set aside 1198, scripts 170, listed 1689 MB, shapes 24413 = 1565 MB, pictures 630 = 100 MB, surfaces 9215 = 23 MB, sounds 198 = 0 MB, moves 216 = 0 MB, objects 97581
+    635 s  Pinecrest Pass         (-202,0,400)  ALL 4217 MB, game 610 MB, set aside 1198, scripts 160, listed 1689 MB, shapes 24413 = 1565 MB, pictures 630 = 100 MB, surfaces 9349 = 24 MB, sounds 198 = 0 MB, moves 216 = 0 MB, objects 98141
+    645 s  Pinecrest Pass         (-283,0,401)  ALL 4232 MB, game 616 MB, set aside 1198, scripts 158, listed 1689 MB, shapes 24428 = 1565 MB, pictures 630 = 100 MB, surfaces 9353 = 24 MB, sounds 247 = 0 MB, moves 216 = 0 MB, objects 98170
+    655 s  Pinecrest Pass         (-369,0,399)  ALL 4232 MB, game 615 MB, set aside 1198, scripts 158, listed 1689 MB, shapes 24428 = 1565 MB, pictures 630 = 100 MB, surfaces 9353 = 24 MB, sounds 247 = 0 MB, moves 216 = 0 MB, objects 97611
+    665 s  Pinecrest Pass         (-497,0,399)  ALL 4168 MB, game 616 MB, set aside 1198, scripts 153, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 247 = 0 MB, moves 216 = 0 MB, objects 97733
+    675 s  Pinecrest Pass         (-651,8,393)  ALL 4201 MB, game 616 MB, set aside 1198, scripts 155, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97734
+    685 s  Pinecrest Pass         (-640,16,276)  ALL 4201 MB, game 616 MB, set aside 1198, scripts 156, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97734
+    695 s  Pinecrest Pass         (-696,20,229)  ALL 4233 MB, game 615 MB, set aside 1198, scripts 158, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    705 s  The Woods              (-794,26,258)  ALL 4182 MB, game 615 MB, set aside 1198, scripts 160, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    715 s  Pinecrest Pass         (-780,37,395)  ALL 4182 MB, game 615 MB, set aside 1198, scripts 163, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    725 s  Pinecrest Pass         (-838,39,439)  ALL 4182 MB, game 615 MB, set aside 1198, scripts 153, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    735 s  Pinecrest Pass         (-925,42,423)  ALL 4182 MB, game 615 MB, set aside 1198, scripts 154, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    745 s  Pinecrest Pass         (-920,39,280)  ALL 4215 MB, game 615 MB, set aside 1198, scripts 155, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    755 s  Pinecrest Pass         (-920,22,68)  ALL 4247 MB, game 615 MB, set aside 1198, scripts 156, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    765 s  The Woods              (-944,15,-76)  ALL 4247 MB, game 615 MB, set aside 1198, scripts 157, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9355 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+  ran out of time, moved there
+  arrived, 9 hops, -56 MB more than when we set off
+        0.3 MB     93 more  surface  Lit
+  most copies:
+       93 more     0.3 MB  surface  Lit
+       54 more     0.0 MB  sound  load_#
+       35 more     0.0 MB  sound  pipe
+       30 more     0.1 MB  surface  Paint
+       19 more     0.1 MB  surface  Stripe
+       12 more     0.0 MB  surface  SeatAccent
+       12 more     0.0 MB  sound  pop_#
+to home: 3474 m
+    775 s  Crystal Lake           (-1190,0,-112)  ALL 4253 MB, game 615 MB, set aside 1198, scripts 162, listed 1690 MB, shapes 24445 = 1566 MB, pictures 630 = 100 MB, surfaces 9361 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97722
+    785 s  Crystal Lake           (-1190,0,-175)  ALL 4265 MB, game 615 MB, set aside 1198, scripts 163, listed 1663 MB, shapes 24494 = 1571 MB, pictures 629 = 68 MB, surfaces 9384 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97783
+    795 s  Crystal Lake           (-1260,0,-124)  ALL 4266 MB, game 615 MB, set aside 1198, scripts 174, listed 1663 MB, shapes 24494 = 1571 MB, pictures 629 = 68 MB, surfaces 9384 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97789
+    805 s  Old Logging Road       (-1250,0,19)  ALL 4267 MB, game 617 MB, set aside 1198, scripts 149, listed 1699 MB, shapes 24580 = 1574 MB, pictures 630 = 100 MB, surfaces 9391 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97893
+    815 s  Pinecrest              (-1241,0,163)  ALL 4177 MB, game 617 MB, set aside 1198, scripts 153, listed 1735 MB, shapes 24866 = 1610 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 98229
+    825 s  Pinecrest              (-1155,0,150)  ALL 4207 MB, game 617 MB, set aside 1198, scripts 152, listed 1739 MB, shapes 24912 = 1614 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 98282
+    835 s  The Woods              (-1044,1,130)  ALL 4206 MB, game 616 MB, set aside 1198, scripts 153, listed 1728 MB, shapes 24808 = 1603 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 98158
+    845 s  Pinecrest Pass         (-1060,5,4)  ALL 4238 MB, game 616 MB, set aside 1198, scripts 155, listed 1728 MB, shapes 24802 = 1603 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 98148
+    855 s  Pinecrest Pass         (-1015,8,-65)  ALL 4142 MB, game 616 MB, set aside 1198, scripts 157, listed 1710 MB, shapes 24620 = 1585 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97931
+    865 s  The Woods              (-904,15,-39)  ALL 4157 MB, game 615 MB, set aside 1198, scripts 158, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    875 s  Pinecrest Pass         (-920,24,91)  ALL 4221 MB, game 615 MB, set aside 1198, scripts 161, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    885 s  Pinecrest Pass         (-920,38,264)  ALL 4249 MB, game 615 MB, set aside 1198, scripts 153, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    895 s  Pinecrest Pass         (-918,42,434)  ALL 4250 MB, game 615 MB, set aside 1198, scripts 155, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    905 s  Pinecrest Pass         (-834,39,439)  ALL 4250 MB, game 615 MB, set aside 1198, scripts 155, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    915 s  Pinecrest Pass         (-779,36,393)  ALL 4251 MB, game 615 MB, set aside 1198, scripts 156, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    925 s  Pinecrest Pass         (-778,25,225)  ALL 4155 MB, game 615 MB, set aside 1198, scripts 157, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    935 s  Pinecrest Pass         (-670,18,230)  ALL 4123 MB, game 616 MB, set aside 1198, scripts 157, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    945 s  Pinecrest Pass         (-641,14,299)  ALL 4155 MB, game 616 MB, set aside 1198, scripts 158, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    955 s  The Woods              (-615,9,416)  ALL 4156 MB, game 616 MB, set aside 1198, scripts 159, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    965 s  Pinecrest Pass         (-473,0,401)  ALL 4092 MB, game 617 MB, set aside 1198, scripts 159, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    975 s  Pinecrest Pass         (-329,0,401)  ALL 4125 MB, game 617 MB, set aside 1198, scripts 160, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 97708
+    985 s  Pinecrest Pass         (-243,0,399)  ALL 4163 MB, game 617 MB, set aside 1198, scripts 174, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 98267
+    995 s  Pinecrest Pass         (-155,0,399)  ALL 4164 MB, game 617 MB, set aside 1198, scripts 153, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 248 = 0 MB, moves 216 = 0 MB, objects 98267
+   1005 s  The Stack              (-150,0,277)  ALL 4207 MB, game 623 MB, set aside 1198, scripts 158, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 97712
+   1015 s  The Stack              (-150,0,175)  ALL 4207 MB, game 622 MB, set aside 1198, scripts 158, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 97712
+   1025 s  Loop 1                 (-147,0,70)  ALL 4209 MB, game 622 MB, set aside 1198, scripts 156, listed 1692 MB, shapes 24473 = 1567 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 97858
+  ran out of time, moved there
+  arrived, 7 hops, 23 MB more than when we set off
+       23.4 MB    618 more  shape  kit mesh
+  most copies:
+      618 more    23.4 MB  shape  kit mesh
+       36 more     0.0 MB  sound  pipe
+       18 more     0.0 MB  surface  Lit
+       13 more     0.0 MB  surface  Surf timber
+       11 more     0.0 MB  surface  Surf weave
+lap 1 done: ALL 4065 MB, game 630 MB, listed 1714 MB, shapes 25063 = 1589 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB
+more than at the start of the lap:
+      152.6 MB   2605 more  shape  kit mesh
+       12.0 MB      0 more  picture  AvenirNext-Bold
+        3.0 MB      0 more  picture  Grass map
+        1.9 MB    705 more  surface  Lit
+        0.4 MB    143 more  surface  Surf weave
+        0.3 MB      0 more  shape  RoundedBox
+  most copies:
+     2605 more   152.6 MB  shape  kit mesh
+      705 more     1.9 MB  surface  Lit
+      143 more     0.4 MB  surface  Surf weave
+       87 more     0.0 MB  sound  pipe
+       56 more     0.2 MB  surface  Surf timber
+       54 more     0.0 MB  sound  load_#
+       40 more     0.1 MB  surface  Paint
+       27 more     0.0 MB  surface  Glow
+       21 more     0.1 MB  surface  Surf leather
+       21 more     0.1 MB  surface  Surf plaster
+       20 more     0.1 MB  surface  Stripe
+       12 more     0.0 MB  surface  SeatAccent
+---- lap 2
+to Maple City: 547 m
+   1035 s  Maple Lane             (21,0,-16)  ALL 4065 MB, game 630 MB, set aside 1206, scripts 165, listed 1714 MB, shapes 25063 = 1589 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 99496
+   1045 s  Auto Row               (126,0,-12)  ALL 4167 MB, game 630 MB, set aside 1206, scripts 174, listed 1689 MB, shapes 25207 = 1596 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 99947
+   1055 s  Auto Row               (275,0,-12)  ALL 4234 MB, game 632 MB, set aside 1206, scripts 156, listed 1689 MB, shapes 25118 = 1596 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 99974
+   1065 s  Maple City             (425,0,-12)  ALL 4191 MB, game 637 MB, set aside 1206, scripts 155, listed 1720 MB, shapes 25084 = 1595 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 102142
+   1075 s  Maple City             (470,0,-94)  ALL 4196 MB, game 638 MB, set aside 1206, scripts 164, listed 1727 MB, shapes 25299 = 1602 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 104313
+  arrived, 0 hops, 18 MB more than when we set off
+       18.6 MB    356 more  shape  kit mesh
+  most copies:
+      356 more    18.6 MB  shape  kit mesh
+to Maple City south: 262 m
+   1075 s  Maple City             (470,0,-98)  ALL 4173 MB, game 639 MB, set aside 1206, scripts 156, listed 1733 MB, shapes 25419 = 1608 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 105192
+   1085 s  Maple City             (470,0,-185)  ALL 4208 MB, game 643 MB, set aside 1206, scripts 157, listed 1715 MB, shapes 25729 = 1622 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 108094
+   1095 s  Maple City             (518,0,-260)  ALL 4296 MB, game 641 MB, set aside 1206, scripts 161, listed 1707 MB, shapes 25554 = 1614 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 107027
+  arrived, 0 hops, 10 MB more than when we set off
+       10.5 MB    215 more  shape  kit mesh
+  most copies:
+      215 more    10.5 MB  shape  kit mesh
+to Silver Bay: 831 m
+   1099 s  Maple City             (559,0,-259)  ALL 4269 MB, game 642 MB, set aside 1222, scripts 164, listed 1743 MB, shapes 25634 = 1618 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 107867
+   1109 s  Maple City             (663,0,-260)  ALL 4269 MB, game 640 MB, set aside 1222, scripts 160, listed 1699 MB, shapes 25364 = 1607 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 105606
+   1119 s  Loop 1                 (750,0,-298)  ALL 4301 MB, game 635 MB, set aside 1222, scripts 162, listed 1678 MB, shapes 24897 = 1585 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 101758
+   1129 s  Silver Bay · The Port  (891,0,-295)  ALL 4281 MB, game 632 MB, set aside 1222, scripts 157, listed 1709 MB, shapes 24785 = 1584 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 99715
+   1139 s  Silver Bay · The Port  (1037,0,-295)  ALL 4355 MB, game 634 MB, set aside 1222, scripts 156, listed 1732 MB, shapes 25194 = 1608 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 100523
+   1149 s  Silver Bay · Old Town  (1060,0,-191)  ALL 4278 MB, game 638 MB, set aside 1222, scripts 171, listed 1787 MB, shapes 25958 = 1662 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 103212
+   1159 s  Silver Bay · Old Town  (1138,0,-140)  ALL 4303 MB, game 642 MB, set aside 1222, scripts 169, listed 1845 MB, shapes 26800 = 1721 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 106363
+  arrived, 0 hops, 125 MB more than when we set off
+      125.7 MB   1330 more  shape  kit mesh
+  most copies:
+     1330 more   125.7 MB  shape  kit mesh
+to Eastgate: 879 m
+   1163 s  Silver Bay · Midtown   (1191,0,-140)  ALL 4309 MB, game 643 MB, set aside 1222, scripts 166, listed 1869 MB, shapes 26964 = 1744 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 107357
+   1173 s  Silver Bay · Midtown   (1299,0,-140)  ALL 4369 MB, game 644 MB, set aside 1222, scripts 172, listed 1849 MB, shapes 26821 = 1756 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 107276
+   1183 s  Silver Bay · The Hills (1401,0,-111)  ALL 4379 MB, game 640 MB, set aside 1222, scripts 158, listed 1841 MB, shapes 26505 = 1749 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 105036
+   1193 s  Silver Bay · The Hills (1464,0,-50)  ALL 4400 MB, game 641 MB, set aside 1222, scripts 163, listed 1861 MB, shapes 26486 = 1736 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 104068
+   1203 s  Silver Bay · The Hills (1480,0,60)  ALL 4358 MB, game 639 MB, set aside 1222, scripts 169, listed 1817 MB, shapes 26251 = 1692 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 103038
+   1213 s  Silver Bay · The Hills (1523,0,150)  ALL 4359 MB, game 637 MB, set aside 1222, scripts 159, listed 1782 MB, shapes 25789 = 1657 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 102383
+   1223 s  Silver Bay · The Hills (1560,0,233)  ALL 4418 MB, game 635 MB, set aside 1222, scripts 166, listed 1758 MB, shapes 25336 = 1633 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 101140
+  arrived, 0 hops, -163 MB more than when we set off
+  most copies:
+to Maple City again: 1733 m
+   1232 s  Silver Bay · The Hills (1691,0,230)  ALL 4387 MB, game 629 MB, set aside 1222, scripts 161, listed 1706 MB, shapes 24615 = 1581 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 97965
+   1242 s  Silver Bay · The Hills (1603,0,230)  ALL 4322 MB, game 631 MB, set aside 1222, scripts 161, listed 1674 MB, shapes 24615 = 1581 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 97965
+   1252 s  Silver Bay · The Hills (1458,0,230)  ALL 4393 MB, game 634 MB, set aside 1222, scripts 150, listed 1714 MB, shapes 25147 = 1622 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 100721
+   1262 s  Silver Bay · Financial District (1313,0,230)  ALL 4355 MB, game 642 MB, set aside 1222, scripts 161, listed 1769 MB, shapes 25420 = 1644 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 284 = 0 MB, moves 216 = 0 MB, objects 104107
+   1273 s  Silver Bay · Financial District (1165,0,230)  ALL 4366 MB, game 644 MB, set aside 1222, scripts 168, listed 1774 MB, shapes 25416 = 1649 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 106606
+   1283 s  Silver Bay · The Hills (1059,0,203)  ALL 4323 MB, game 642 MB, set aside 1222, scripts 159, listed 1787 MB, shapes 25743 = 1662 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 105588
+   1293 s  Silver Bay · Old Town  (1060,0,59)  ALL 4374 MB, game 645 MB, set aside 1222, scripts 171, listed 1822 MB, shapes 26236 = 1697 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 107258
+   1303 s  Ridge Tunnel           (952,0,40)  ALL 4323 MB, game 646 MB, set aside 1222, scripts 171, listed 1818 MB, shapes 26287 = 1694 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 104561
+   1313 s  Tunnel Road            (800,0,40)  ALL 4370 MB, game 635 MB, set aside 1222, scripts 166, listed 1751 MB, shapes 25408 = 1626 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 100286
+   1323 s  Loop 1                 (739,0,-20)  ALL 4341 MB, game 635 MB, set aside 1222, scripts 172, listed 1709 MB, shapes 24790 = 1584 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 100163
+   1333 s  Loop 1                 (739,0,-96)  ALL 4349 MB, game 638 MB, set aside 1222, scripts 155, listed 1720 MB, shapes 25027 = 1595 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 101873
+   1343 s  Maple City             (648,0,-118)  ALL 4350 MB, game 639 MB, set aside 1222, scripts 163, listed 1723 MB, shapes 25182 = 1598 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 103663
+   1353 s  Maple City             (575,0,-160)  ALL 4210 MB, game 644 MB, set aside 1222, scripts 167, listed 1741 MB, shapes 25574 = 1616 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 107389
+   1363 s  Maple City             (469,0,-186)  ALL 4314 MB, game 649 MB, set aside 1222, scripts 161, listed 1760 MB, shapes 26055 = 1636 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 110785
+  arrived, 3 hops, 41 MB more than when we set off
+       41.5 MB   1125 more  shape  kit mesh
+  most copies:
+     1125 more    41.5 MB  shape  kit mesh
+to Palm Shores: 790 m
+   1370 s  Maple City             (406,0,-206)  ALL 4236 MB, game 646 MB, set aside 1222, scripts 156, listed 1747 MB, shapes 25740 = 1622 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 108150
+   1380 s  Maple City             (350,0,-242)  ALL 4305 MB, game 642 MB, set aside 1222, scripts 170, listed 1707 MB, shapes 25468 = 1614 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 105311
+   1390 s  The Flats              (350,0,-377)  ALL 4286 MB, game 638 MB, set aside 1222, scripts 154, listed 1695 MB, shapes 25169 = 1602 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 103487
+   1400 s  Palm Freeway           (300,0,-431)  ALL 4382 MB, game 641 MB, set aside 1222, scripts 159, listed 1745 MB, shapes 25520 = 1620 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 104137
+   1410 s  Palm Shores · The Strip (320,0,-505)  ALL 4380 MB, game 641 MB, set aside 1222, scripts 151, listed 1771 MB, shapes 25882 = 1646 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 104161
+   1420 s  The Boardwalk          (320,0,-649)  ALL 4417 MB, game 642 MB, set aside 1222, scripts 153, listed 1828 MB, shapes 26786 = 1703 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 105384
+   1430 s  Sunset Pier            (320,0,-744)  ALL 4417 MB, game 639 MB, set aside 1222, scripts 153, listed 1796 MB, shapes 26158 = 1671 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 103673
+  arrived, 2 hops, -48 MB more than when we set off
+  most copies:
+to Maple City once more: 1095 m
+   1439 s  Sunset Pier            (320,0,-861)  ALL 4417 MB, game 629 MB, set aside 1222, scripts 157, listed 1699 MB, shapes 24661 = 1574 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97998
+   1449 s  Sunset Pier            (320,0,-773)  ALL 4362 MB, game 629 MB, set aside 1222, scripts 158, listed 1667 MB, shapes 24661 = 1574 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97998
+   1459 s  Sunset Pier            (320,0,-684)  ALL 4282 MB, game 634 MB, set aside 1222, scripts 164, listed 1700 MB, shapes 25166 = 1607 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 100112
+   1469 s  Palm Shores · The Strip (320,0,-539)  ALL 4386 MB, game 643 MB, set aside 1222, scripts 196, listed 1812 MB, shapes 26448 = 1687 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 103975
+   1479 s  Palm Freeway           (299,0,-438)  ALL 4419 MB, game 642 MB, set aside 1222, scripts 161, listed 1826 MB, shapes 26739 = 1701 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 105324
+   1489 s  Loop 1                 (341,0,-389)  ALL 4308 MB, game 640 MB, set aside 1222, scripts 162, listed 1771 MB, shapes 25882 = 1646 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 104161
+   1499 s  Loop 1                 (417,0,-391)  ALL 4372 MB, game 640 MB, set aside 1222, scripts 162, listed 1749 MB, shapes 25498 = 1625 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 104204
+   1509 s  Loop 1                 (503,0,-390)  ALL 4372 MB, game 642 MB, set aside 1222, scripts 166, listed 1737 MB, shapes 25341 = 1612 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 105163
+   1519 s  Maple City             (530,0,-311)  ALL 4285 MB, game 641 MB, set aside 1222, scripts 153, listed 1732 MB, shapes 25446 = 1607 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 105646
+   1529 s  Maple City             (556,0,-205)  ALL 4337 MB, game 645 MB, set aside 1222, scripts 171, listed 1743 MB, shapes 25631 = 1618 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 107867
+   1539 s  Maple City             (590,0,-118)  ALL 4380 MB, game 648 MB, set aside 1222, scripts 153, listed 1757 MB, shapes 25938 = 1632 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 109872
+  arrived, 6 hops, 50 MB more than when we set off
+       50.1 MB   1087 more  shape  kit mesh
+  most copies:
+     1087 more    50.1 MB  shape  kit mesh
+to Pinecrest: 3862 m
+   1542 s  Maple City             (612,0,-111)  ALL 4349 MB, game 646 MB, set aside 1222, scripts 155, listed 1749 MB, shapes 25748 = 1624 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 108430
+   1552 s  Maple City             (528,0,-112)  ALL 4317 MB, game 648 MB, set aside 1222, scripts 165, listed 1719 MB, shapes 25805 = 1626 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 108928
+   1562 s  Maple City             (387,0,-112)  ALL 4404 MB, game 646 MB, set aside 1222, scripts 165, listed 1717 MB, shapes 25722 = 1624 MB, pictures 629 = 68 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 107322
+   1572 s  The Flats              (243,0,-112)  ALL 4310 MB, game 644 MB, set aside 1222, scripts 172, listed 1728 MB, shapes 25207 = 1604 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 102242
+   1582 s  Route 9                (171,0,-81)  ALL 4351 MB, game 638 MB, set aside 1222, scripts 160, listed 1735 MB, shapes 25420 = 1611 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 101529
+   1592 s  Route 9                (171,0,-7)  ALL 4384 MB, game 636 MB, set aside 1222, scripts 161, listed 1733 MB, shapes 25320 = 1608 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 100738
+   1602 s  Loop 1                 (134,0,71)  ALL 4432 MB, game 631 MB, set aside 1222, scripts 163, listed 1711 MB, shapes 24911 = 1586 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 99016
+   1612 s  Loop 1                 (51,0,70)  ALL 4464 MB, game 631 MB, set aside 1222, scripts 167, listed 1712 MB, shapes 24968 = 1587 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 99219
+   1622 s  Loop 1                 (-47,0,70)  ALL 4464 MB, game 631 MB, set aside 1222, scripts 167, listed 1709 MB, shapes 24883 = 1584 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98989
+   1632 s  Loop 1                 (-145,0,69)  ALL 4496 MB, game 631 MB, set aside 1222, scripts 168, listed 1703 MB, shapes 24721 = 1578 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98597
+   1642 s  The Stack              (-152,0,197)  ALL 4400 MB, game 630 MB, set aside 1222, scripts 170, listed 1692 MB, shapes 24473 = 1567 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97863
+   1652 s  The Stack              (-150,0,283)  ALL 4432 MB, game 630 MB, set aside 1222, scripts 170, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1663 s  Pinecrest Pass         (-166,0,401)  ALL 4465 MB, game 631 MB, set aside 1222, scripts 171, listed 1690 MB, shapes 24433 = 1565 MB, pictures 630 = 100 MB, surfaces 9407 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98275
+   1673 s  Pinecrest Pass         (-255,0,400)  ALL 4462 MB, game 631 MB, set aside 1222, scripts 161, listed 1690 MB, shapes 24447 = 1565 MB, pictures 630 = 100 MB, surfaces 9409 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98300
+   1683 s  Pinecrest Pass         (-343,0,400)  ALL 4494 MB, game 631 MB, set aside 1222, scripts 172, listed 1690 MB, shapes 24447 = 1565 MB, pictures 630 = 100 MB, surfaces 9409 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98301
+   1693 s  Pinecrest Pass         (-438,0,399)  ALL 4430 MB, game 631 MB, set aside 1222, scripts 171, listed 1690 MB, shapes 24447 = 1565 MB, pictures 630 = 100 MB, surfaces 9409 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97741
+   1703 s  Pinecrest Pass         (-612,8,400)  ALL 4463 MB, game 630 MB, set aside 1222, scripts 173, listed 1690 MB, shapes 24447 = 1565 MB, pictures 630 = 100 MB, surfaces 9409 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97741
+   1713 s  Pinecrest Pass         (-639,12,329)  ALL 4432 MB, game 630 MB, set aside 1222, scripts 158, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9409 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97741
+   1723 s  The Woods              (-662,19,213)  ALL 4400 MB, game 630 MB, set aside 1222, scripts 159, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9409 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1733 s  Pinecrest Pass         (-784,25,231)  ALL 4400 MB, game 629 MB, set aside 1222, scripts 150, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1742 s  Pinecrest Pass         (-780,32,337)  ALL 4464 MB, game 629 MB, set aside 1222, scripts 151, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1752 s  The Woods              (-808,38,445)  ALL 4464 MB, game 629 MB, set aside 1222, scripts 152, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1762 s  Pinecrest Pass         (-896,42,439)  ALL 4400 MB, game 629 MB, set aside 1222, scripts 152, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1772 s  Pinecrest Pass         (-920,42,343)  ALL 4417 MB, game 629 MB, set aside 1222, scripts 153, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1782 s  Pinecrest Pass         (-920,28,146)  ALL 4385 MB, game 629 MB, set aside 1222, scripts 154, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1792 s  Pinecrest Pass         (-920,13,-60)  ALL 4450 MB, game 629 MB, set aside 1222, scripts 155, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+  ran out of time, moved there
+  arrived, 10 hops, -57 MB more than when we set off
+  most copies:
+to home: 3473 m
+   1802 s  Crystal Lake           (-1191,0,-112)  ALL 4453 MB, game 629 MB, set aside 1222, scripts 160, listed 1691 MB, shapes 24468 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97741
+   1812 s  Crystal Lake           (-1205,0,-180)  ALL 4433 MB, game 629 MB, set aside 1222, scripts 159, listed 1664 MB, shapes 24508 = 1571 MB, pictures 629 = 68 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97791
+   1822 s  Old Logging Road       (-1250,0,-112)  ALL 4433 MB, game 629 MB, set aside 1222, scripts 159, listed 1664 MB, shapes 24508 = 1571 MB, pictures 629 = 68 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97796
+   1832 s  Old Logging Road       (-1250,0,41)  ALL 4450 MB, game 630 MB, set aside 1222, scripts 158, listed 1713 MB, shapes 24661 = 1588 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97977
+   1842 s  Pinecrest              (-1237,0,165)  ALL 4419 MB, game 630 MB, set aside 1222, scripts 157, listed 1735 MB, shapes 24880 = 1610 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98239
+   1852 s  Pinecrest              (-1136,0,150)  ALL 4419 MB, game 630 MB, set aside 1222, scripts 161, listed 1739 MB, shapes 24926 = 1614 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98290
+   1862 s  The Woods              (-1047,0,118)  ALL 4436 MB, game 630 MB, set aside 1222, scripts 162, listed 1728 MB, shapes 24822 = 1603 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98166
+   1872 s  Pinecrest Pass         (-1060,5,-20)  ALL 4436 MB, game 630 MB, set aside 1222, scripts 163, listed 1728 MB, shapes 24810 = 1603 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 98147
+   1882 s  Pinecrest Pass         (-998,9,-59)  ALL 4371 MB, game 629 MB, set aside 1222, scripts 165, listed 1710 MB, shapes 24634 = 1585 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97939
+   1892 s  Pinecrest Pass         (-908,14,-27)  ALL 4434 MB, game 629 MB, set aside 1222, scripts 166, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1902 s  Pinecrest Pass         (-920,26,115)  ALL 4530 MB, game 629 MB, set aside 1222, scripts 168, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1912 s  Pinecrest Pass         (-920,40,288)  ALL 4525 MB, game 629 MB, set aside 1222, scripts 171, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1922 s  The Woods              (-910,42,443)  ALL 4492 MB, game 629 MB, set aside 1222, scripts 161, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1932 s  Pinecrest Pass         (-822,38,439)  ALL 4365 MB, game 629 MB, set aside 1222, scripts 161, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1942 s  Pinecrest Pass         (-781,35,372)  ALL 4397 MB, game 629 MB, set aside 1222, scripts 172, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1952 s  The Woods              (-770,25,217)  ALL 4333 MB, game 629 MB, set aside 1222, scripts 162, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1962 s  Pinecrest Pass         (-647,18,230)  ALL 4334 MB, game 630 MB, set aside 1222, scripts 163, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 285 = 0 MB, moves 216 = 0 MB, objects 97716
+   1972 s  Pinecrest Pass         (-641,12,321)  ALL 4343 MB, game 637 MB, set aside 1222, scripts 174, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 97720
+   1982 s  Pinecrest Pass         (-602,7,409)  ALL 4342 MB, game 637 MB, set aside 1222, scripts 155, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 97720
+   1992 s  Pinecrest Pass         (-445,0,401)  ALL 4310 MB, game 637 MB, set aside 1222, scripts 148, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 97720
+   2002 s  Pinecrest Pass         (-303,0,399)  ALL 4343 MB, game 637 MB, set aside 1222, scripts 149, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 97720
+   2012 s  Pinecrest Pass         (-217,0,401)  ALL 4375 MB, game 637 MB, set aside 1222, scripts 149, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 98279
+   2022 s  The Stack              (-150,0,389)  ALL 4406 MB, game 637 MB, set aside 1222, scripts 149, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 98279
+   2032 s  I-30                   (-150,0,256)  ALL 4404 MB, game 637 MB, set aside 1222, scripts 150, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 97720
+   2042 s  The Stack              (-150,0,169)  ALL 4308 MB, game 636 MB, set aside 1222, scripts 160, listed 1691 MB, shapes 24447 = 1566 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 97720
+   2052 s  Loop 1                 (-133,0,69)  ALL 4360 MB, game 636 MB, set aside 1222, scripts 156, listed 1692 MB, shapes 24487 = 1568 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB, objects 97866
+  ran out of time, moved there
+  arrived, 6 hops, 23 MB more than when we set off
+       23.7 MB    629 more  shape  kit mesh
+  most copies:
+      629 more    23.7 MB  shape  kit mesh
+       40 more     0.0 MB  sound  pipe
+lap 2 done: ALL 4271 MB, game 640 MB, listed 1715 MB, shapes 25097 = 1590 MB, pictures 630 = 100 MB, surfaces 9410 = 24 MB, sounds 325 = 0 MB, moves 216 = 0 MB
+more than at the start of the lap:
+        0.7 MB     34 more  shape  kit mesh
+  most copies:
+       40 more     0.0 MB  sound  pipe
+       34 more     0.7 MB  shape  kit mesh
+most held: 1869 MB, on the way to Eastgate at (1191.18, 0.00, -140.00)
+after a clean-up: ALL 4274 MB, listed 1716 MB (was 1715), shapes 24255 = 1591 MB, pictures 367 = 100 MB, surfaces 9395 = 24 MB, sounds 324 = 0 MB, moves 187 = 0 MB, game 641 MB
+thrown out by the clean-up:
+  most copies:
+      836 more     0.0 MB  shape  
+        6 more    -1.1 MB  shape  kit mesh
+ERROR x2518  Not allowed to access vertices on mesh '' (isReadable is false; Read/Write must be enabled in import settings)  @ 

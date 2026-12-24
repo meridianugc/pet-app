@@ -71,12 +71,33 @@ namespace PocketPet
                     maker(new Pen(k, 0, 0), size.x, size.y, size.z, seed + 1);
                     if (store == null) { store = new GameObject("Fittings").transform; store.gameObject.SetActive(false); }
                     first = k.Build(store, name, true, true);
+                    // Not named like the meshes a room owns: taking one room down mustn't take a chair the next room shares.
+                    foreach (var f in first.GetComponentsInChildren<MeshFilter>(true)) f.sharedMesh.name = SharedMesh;
+                    first.AddComponent<Fitting>().Key = key;
                     made[key] = first;
                 }
                 var go = Object.Instantiate(first, parent, false);
                 go.name = name;
                 go.transform.localPosition = at; go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
                 return go;
+            }
+
+            const string SharedMesh = "fitting mesh";
+
+            /// Lets go of every piece no room or shop has a copy of any more. Call it a frame after a room is
+            /// taken down, once its copies are really gone. A piece that's wanted again is made again.
+            public static void Sweep()
+            {
+                if (store == null) return;
+                var used = new HashSet<string>();
+                foreach (var f in Object.FindObjectsByType<Fitting>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (f.transform.parent != store) used.Add(f.Key);
+                var gone = new List<string>(); foreach (var kv in made) if (!used.Contains(kv.Key)) gone.Add(kv.Key);
+                foreach (var key in gone)
+                {
+                    var first = made[key]; made.Remove(key); if (first == null) continue;
+                    foreach (var f in first.GetComponentsInChildren<MeshFilter>(true)) Object.Destroy(f.sharedMesh);
+                    Object.Destroy(first);
+                }
             }
 
             // ---------- Making parts ----------

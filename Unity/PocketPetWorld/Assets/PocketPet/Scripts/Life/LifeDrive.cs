@@ -244,6 +244,7 @@ namespace PocketPet
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
             if (ValetAtDepartures()) return;
             if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
+            if (CargoTunnel.In(MyCar.transform.position)) { Toast("No getting out in the tunnel. Drive on to the yard first.", true); return; }
             InCar = false;
             MyCar.Player = false;
             MyCar.Running = false;
@@ -438,8 +439,18 @@ namespace PocketPet
             if (Town == null) return;
             bool on = lamps > 0.3f;
             Town.MainNight(lamps);
-            foreach (var g in Town.LampGlows) if (g.enabled != on) g.enabled = on;
-            foreach (var l in Town.StreetLights) { l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps); }
+            for (int i = Town.LampGlows.Count - 1; i >= 0; i--)
+            {
+                var g = Town.LampGlows[i];
+                if (g == null) { Town.LampGlows.RemoveAt(i); continue; }
+                if (g.enabled != on) g.enabled = on;
+            }
+            for (int i = Town.StreetLights.Count - 1; i >= 0; i--)
+            {
+                var l = Town.StreetLights[i];
+                if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
+                l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
+            }
             Traffic.Night = lamps > 0.5f;
         }
 

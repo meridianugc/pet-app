@@ -40,12 +40,6 @@ namespace PocketPet
                 door.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => !OwnBowl ? "You don't own it yet" : null, OnDone = l => l.OpenCeo("pinline") });
                 door.Add(new Act { Name = "Buy Pinline Lanes · $" + d.Price.ToString("N0"), Minutes = 5, Line = "Benny, how much for the whole place?", Blocked = s => OwnBowl ? "It's yours" : !CanBuy(s, d.Price) ? ShortBy(s, d.Price) : null, OnDone = l => l.BuyBiz("pinline") });
             }
-            if (Bowl != null)
-            {
-                Bowl.ShoeDesk.Add(new Act { Name = "Add something new", Minutes = 0, Blocked = s => !OwnBowl ? "Only the owner can" : null, OnDone = l => l.BowlUpDial() });
-                Bowl.ShoeDesk.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => !OwnBowl ? "You don't own it yet" : null, OnDone = l => l.OpenCeo("pinline") });
-                for (int k = 0; k < BowlUps.Length; k++) if ((Save.bowlUps & (1 << k)) != 0) PlaceBowlUp(k);
-            }
             SetUpTrucks();
         }
 
@@ -77,7 +71,8 @@ namespace PocketPet
 
         Thing PlaceBowlUp(int k)
         {
-            var t = Bowl.BowlExtra(k);
+            if (bowlRoom == null) return null;   // it goes in when the alley is built
+            var t = bowlRoom.BowlExtra(k);
             if (t == null) return null;
             if (k == 0) t.Add(new Act { Name = "Race on the sims · $6", Minutes = 20, Cost = 6, Main = Need.Fun, Gain = 160, Trains = Skill.Driving, Xp = 30, Pose = Pose.Sit, Line = "Lights out and away we go.", Done = "New lap record!" });
             if (k == 1) t.Add(new Act { Name = "Play the dance game · $3", Minutes = 10, Cost = 3, Main = Need.Fun, Gain = 200, Trains = Skill.Fitness, Xp = 30, Anim = "victory", Also = new[] { (Need.Energy, -20f) }, Line = "Hit it!", Done = "AAA rank!" });

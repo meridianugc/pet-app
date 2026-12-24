@@ -26,6 +26,7 @@ namespace PocketPet.EditorTools
             Directory.CreateDirectory(Settings);
             Directory.CreateDirectory(ResourcesDir);
             Directory.CreateDirectory("Assets/Scenes");
+            ListModels();
             AssetDatabase.Refresh();
 
             var pipeline = SetUpPipeline();
@@ -34,6 +35,18 @@ namespace PocketPet.EditorTools
             SetUpPlayer();
             AssetDatabase.SaveAssets();
             Debug.Log("[PocketPet] Project set up. Pipeline: " + (pipeline != null ? pipeline.name : "none"));
+        }
+
+        /// The names of all models in the art packs, so the game can load each one when it's needed (Catalog.cs).
+        static void ListModels()
+        {
+            const string from = "Assets/Resources/";
+            var kinds = new[] { ".fbx", ".obj", ".prefab", ".glb", ".blend" };
+            var list = Directory.GetFiles(from + "Packs", "*", SearchOption.AllDirectories)
+                .Where(f => kinds.Contains(Path.GetExtension(f).ToLowerInvariant()))
+                .Select(f => Path.ChangeExtension(f.Replace('\\', '/').Substring(from.Length), null)).OrderBy(f => f, StringComparer.Ordinal).ToArray();
+            File.WriteAllLines(ResourcesDir + "/packs.txt", list);
+            Debug.Log("[PocketPet] Models listed: " + list.Length);
         }
 
         static UniversalRenderPipelineAsset SetUpPipeline()
@@ -380,6 +393,7 @@ namespace PocketPet.EditorTools
             PlayerSettings.stripEngineCode = true;
             try { PlayerSettings.SplashScreen.show = false; } catch (Exception) { }
             PlayerSettings.statusBarHidden = true;
+            PlayerSettings.enableFrameTimingStats = true;      // perf.txt says what a slow frame was busy with
             PlayerSettings.iOS.locationUsageDescription = "Pocket Pet shows the real weather where you are, so it rains and snows in the game when it does outside.";
 
             // This project reads touches through the classic Input Manager.

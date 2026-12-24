@@ -125,25 +125,31 @@ namespace PocketPet
         /// Builds a box with rounded edges: flat faces with a tight curve only at the rim, so light
         /// catches the edge and the face stays flat. Texture coordinates run at half a repeat per
         /// meter with u along the ground, except on thin posts and legs, where u runs up them.
-        public static Mesh RoundedBoxMesh(Vector3 size, float radius)
+        /// A stripe or strip no thicker than a centimeter gets square edges: its curve would be 2 mm wide,
+        /// and nine times the points.
+        public static Mesh RoundedBoxMesh(Vector3 size, float radius, bool bottom = true, bool keep = false)
         {
-            string key = size.ToString("F3") + radius.ToString("F3");
+            string key = size.ToString("F3") + radius.ToString("F3") + (bottom ? "" : "-") + (keep ? "k" : "");
             if (meshCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var asked = (size, radius);
+            bool strip = radius <= 0.0025f && Mathf.Min(size.x, Mathf.Min(size.y, size.z)) <= 0.0121f;
+            if (strip) radius = 0;
             Vector3 half = size * 0.5f;
             radius = Mathf.Min(radius, Mathf.Min(half.x, Mathf.Min(half.y, half.z)) * 0.99f);
             Vector3 inner = half - Vector3.one * radius;
             float longest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
             // Where the grid lines sit across a rim, from the outer edge in: more of them on bigger curves.
-            float[] rim = radius > 0.06f ? new[] { 1f, 0.66f, 0.41f, 0.2f, 0f } : longest > 0.25f ? new[] { 1f, 0.41f, 0f } : new[] { 1f, 0f };
-            int n = rim.Length * 2;
-            var vertices = new Vector3[6 * n * n];
+            float[] rim = strip ? new[] { 1f } : radius > 0.06f ? new[] { 1f, 0.66f, 0.41f, 0.2f, 0f } : longest > 0.25f ? new[] { 1f, 0.41f, 0f } : new[] { 1f, 0f };
+            int n = rim.Length * 2, faces = bottom ? 6 : 5;
+            var vertices = new Vector3[faces * n * n];
             var normals = new Vector3[vertices.Length];
             var tangents = new Vector4[vertices.Length];
             var uvs = new Vector2[vertices.Length];
-            var triangles = new int[6 * (n - 1) * (n - 1) * 6];
+            var triangles = new int[faces * (n - 1) * (n - 1) * 6];
             int vi = 0, ti = 0;
             for (int f = 0; f < 6; f++)
             {
+                if (f == 3 && !bottom) continue;
                 Vector3 face = f == 0 ? Vector3.right : f == 1 ? Vector3.left : f == 2 ? Vector3.up : f == 3 ? Vector3.down : f == 4 ? Vector3.forward : Vector3.back;
                 bool flat = f == 2 || f == 3;
                 // a runs to the right seen from outside, b up.
@@ -179,7 +185,24 @@ namespace PocketPet
             var mesh = new Mesh { name = "RoundedBox", vertices = vertices, normals = normals, tangents = tangents, uv = uvs, triangles = triangles };
             mesh.RecalculateBounds();
             meshCache[key] = mesh;
+            if (bottom) { boxOf[mesh] = asked; if (!keep) MeshPack.Early(mesh); }
             return mesh;
+        }
+        static readonly Dictionary<Mesh, (Vector3 size, float radius)> boxOf = new Dictionary<Mesh, (Vector3, float)>();
+
+        /// The same box without its underside, for one that lies on the ground for good.
+        public static Mesh Bottomless(Mesh box) => boxOf.TryGetValue(box, out var b) ? RoundedBoxMesh(b.size, b.radius, false) : box;
+
+        /// A box whose corner points can be read, for joining it with others: boxes in the world only have their graphics copy.
+        public static bool IsBox(Mesh box) => boxOf.ContainsKey(box);
+        public static Mesh Readable(Mesh box) => !box.isReadable && boxOf.TryGetValue(box, out var b) ? RoundedBoxMesh(b.size, b.radius, true, true) : box;
+
+        /// Once the streets are joined, their loose boxes are done with.
+        public static void DropLoose()
+        {
+            var gone = new List<string>();
+            foreach (var kv in meshCache) if (kv.Key.EndsWith("-") || kv.Key.EndsWith("k") || kv.Key.EndsWith("-k")) gone.Add(kv.Key);
+            foreach (var k in gone) { if (meshCache[k] != null) { boxOf.Remove(meshCache[k]); Object.DestroyImmediate(meshCache[k]); } meshCache.Remove(k); }
         }
 
         static float Stop(float[] rim, int i, float inner, float radius)

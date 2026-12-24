@@ -1,30 +1,30 @@
-1001-kitchen-in: 2 fps, 0.90 GB
-1002-kitchen-out: 2 fps, 0.90 GB
-1003-kitchen: 3 fps, 0.90 GB
-1004-kitchen: 2 fps, 0.90 GB
+1001-kitchen-in: 2 fps, 2.21 GB
+1002-kitchen-out: 2 fps, 2.21 GB
+1003-kitchen: 3 fps, 2.21 GB
+1004-kitchen: 1 fps, 2.21 GB
    kitchen: 302 renderers, 156k triangles
-1007-garage-in: 1 fps, 0.90 GB
-1008-garage-out: 2 fps, 0.90 GB
-1009-garage: 3 fps, 0.90 GB
-1010-garage: 2 fps, 0.90 GB
-   garage: 213 renderers, 133k triangles
-1013-clinic-in: 2 fps, 0.90 GB
-1014-clinic-out: 2 fps, 0.90 GB
-1015-clinic: 4 fps, 0.90 GB
-1016-clinic: 3 fps, 0.90 GB
+1007-garage-in: 3 fps, 2.22 GB
+1008-garage-out: 2 fps, 2.24 GB
+1009-garage: 4 fps, 2.24 GB
+1010-garage: 3 fps, 2.24 GB
+   garage: 213 renderers, 187k triangles
+1013-clinic-in: 3 fps, 2.25 GB
+1014-clinic-out: 2 fps, 2.28 GB
+1015-clinic: 3 fps, 2.28 GB
+1016-clinic: 5 fps, 2.29 GB
    clinic: 219 renderers, 129k triangles
-1019-police-in: 2 fps, 0.90 GB
-1020-police-out: 2 fps, 0.90 GB
-1021-police: 3 fps, 0.90 GB
-1022-police: 3 fps, 0.90 GB
-   police: 215 renderers, 115k triangles
-1025-pharmacy-in: 3 fps, 0.90 GB
-1026-pharmacy-out: 2 fps, 0.90 GB
-1027-pharmacy: 4 fps, 0.90 GB
-1028-pharmacy: 3 fps, 0.90 GB
+1019-police-in: 2 fps, 2.30 GB
+1020-police-out: 3 fps, 2.31 GB
+1021-police: 3 fps, 2.31 GB
+1022-police: 3 fps, 2.31 GB
+   police: 215 renderers, 114k triangles
+1025-pharmacy-in: 2 fps, 2.33 GB
+1026-pharmacy-out: 2 fps, 2.37 GB
+1027-pharmacy: 2 fps, 2.37 GB
+1028-pharmacy: 3 fps, 2.37 GB
    pharmacy: 201 renderers, 161k triangles
-1031-guns-in: 2 fps, 0.90 GB
-1032-guns-out: 2 fps, 0.90 GB
-1033-guns: 2 fps, 0.90 GB
-1034-guns: 2 fps, 0.90 GB
+1031-guns-in: 2 fps, 2.37 GB
+1032-guns-out: 2 fps, 2.38 GB
+1033-guns: 3 fps, 2.38 GB
+1034-guns: 2 fps, 2.38 GB
    guns: 273 renderers, 433k triangles

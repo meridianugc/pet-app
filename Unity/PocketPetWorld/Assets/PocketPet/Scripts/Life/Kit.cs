@@ -58,7 +58,7 @@ namespace PocketPet
 
         Part Of(Material m)
         {
-            if (!parts.TryGetValue(m, out var p)) { p = new Part(); parts[m] = p; order.Add(m); }
+            if (!parts.TryGetValue(m, out var p)) { p = spare.Count > 0 ? spare.Pop() : new Part(); parts[m] = p; order.Add(m); }
             return p;
         }
 
@@ -262,7 +262,7 @@ namespace PocketPet
         /// Which way each face's texture runs, so bumps are lit from the right side.
         static List<Vector4> Tangents(List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)
         {
-            var list = new List<Vector4>(v.Count);
+            var list = stan; list.Clear();
             for (int i = 0; i < v.Count; i++) list.Add(new Vector4(1, 0, 0, -1));
             for (int i = 0; i < t.Count; i += 3)
             {
@@ -285,7 +285,7 @@ namespace PocketPet
         /// draws its shadows up to four times over, so one shape instead of a dozen saves a lot.
         void Shade(Transform root, bool release)
         {
-            bool any = false; var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            bool any = false; var v = sv; var n = sn; var t = st; v.Clear(); n.Clear(); t.Clear();
             foreach (var m in order)
             {
                 if (m.renderQueue > 2500) continue;
@@ -296,13 +296,28 @@ namespace PocketPet
             if (!any) return;
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
-            if (release) mesh.UploadMeshData(true);
+            if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
             var go = new GameObject("Shade"); go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false;
             r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
         }
         static Material shadeOnly;
+
+        // Work lists that are used again for every shape. Thousands of new ones while the world is built would
+        // make the scripts' memory grow far past what the game needs, and it never shrinks again.
+        static readonly List<Vector3> sv = new List<Vector3>(65000), sn = new List<Vector3>(65000);
+        static readonly List<Vector2> su = new List<Vector2>(65000);
+        static readonly List<Vector4> stan = new List<Vector4>(65000);
+        static readonly List<int> st = new List<int>(100000);
+        static readonly Dictionary<int, int> smap = new Dictionary<int, int>(65000);
+        static readonly Stack<Part> spare = new Stack<Part>();
+
+        static void Spare(Part p)
+        {
+            if (spare.Count > 60 || p.V.Capacity > 70000) return;
+            p.V.Clear(); p.N.Clear(); p.U.Clear(); p.T.Clear(); spare.Push(p);
+        }
 
         public GameObject Build(Transform parent, string name, bool shadows = true, bool release = false)
         {
@@ -319,8 +334,8 @@ namespace PocketPet
                 for (int start = 0; start < p.T.Count;)
                 {
                     // Take whole quads/triangles until the vertex budget is used.
-                    var map = new Dictionary<int, int>();
-                    var v = new List<Vector3>(); var n = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>();
+                    var map = smap; var v = sv; var n = sn; var u = su; var t = st;
+                    map.Clear(); v.Clear(); n.Clear(); u.Clear(); t.Clear();
                     int k = start;
                     while (k < p.T.Count && v.Count < Max)
                     {
@@ -337,7 +352,7 @@ namespace PocketPet
                     mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                     mesh.RecalculateBounds();
                     mesh.name = KitMesh;
-                    if (release) mesh.UploadMeshData(true);   // abroad: the GPU copy is all we need, halves the memory
+                    if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);   // the graphics copy is all we need
                     var go = new GameObject(m.name);
                     go.transform.SetParent(root.transform, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -346,6 +361,7 @@ namespace PocketPet
                     mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
             }
+            foreach (var p in parts.Values) Spare(p);
             parts.Clear(); order.Clear();
             return root;
         }

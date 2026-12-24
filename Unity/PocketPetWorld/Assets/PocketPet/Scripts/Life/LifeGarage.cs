@@ -366,7 +366,7 @@ namespace PocketPet
         IEnumerator GarageShots(Func<string, float, IEnumerator> snap)
         {
             Hud.CloseModal();
-            if (ShopIn != null) { if (ShopIn == Vault) ExitVault(Home.GaragePanelStand); else if (ShopIn == Villa) LeaveVilla(); }
+            if (ShopIn != null) { if (ShopIn == Vault) ExitVault(Home.GaragePanelStand); else if (InVilla) LeaveVilla(); }
             if (InCar) ExitCar();
             Save.minute = 11 * 60;
             Save.garage = 2; ApplyGarage();
