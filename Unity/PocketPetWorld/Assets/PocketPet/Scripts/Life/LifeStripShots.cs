@@ -24,7 +24,7 @@ namespace PocketPet
             yield return null;
             EnterCar();
             Dash.ShotGas = 0; Dash.ShotSteer = 0;
-            void Shoot(string n) => ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + n + ".png" : Path.Combine(folder, n + ".png"));
+            void Shoot(string n) { Rig.Cam.enabled = true; ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + n + ".png" : Path.Combine(folder, n + ".png")); }
             PutCar(new Vector3(-326, 0, 446), 120);
             Cam(new Vector3(-290, 1, 426), 160, 14, 30);
             yield return snap("720-gas-station", 4f);
@@ -67,9 +67,12 @@ namespace PocketPet
             IEnumerator Drive(string name, float bot, bool shots)
             {
                 stripBot = Mathf.Max(bot, -1); seen.Clear(); tapAt = 99; tapped = false; gearSeen = 0;
-                float give = Time.realtimeSinceStartup + 90; bool a = !shots, b = !shots, c = !shots, d = !shots;
+                // Every frame counts as a 60th of a second, however slowly this machine draws, so the timing is the phone's.
+                Time.captureDeltaTime = 1 / 60f;
+                float give = Time.realtimeSinceStartup + 420; bool a = !shots, b = !shots, c = !shots, d = !shots;
                 while (!stripSlipUp && StripOn && Time.realtimeSinceStartup < give)
                 {
+                    Rig.Cam.enabled = false;        // nothing to see between pictures
                     if (!a && strip == StripPhase.Burnout && stripHeat > 0.8f) { a = true; Shoot(name + "-a-burnout"); }
                     if (!b && strip == StripPhase.Tree) { b = true; Shoot(name + "-b-tree"); }
                     if (!c && strip == StripPhase.Run && stripGear == 1) { c = true; Shoot(name + "-c-gears"); }
@@ -77,6 +80,7 @@ namespace PocketPet
                     if (bot < 0) Human(bot);
                     yield return null;
                 }
+                Rig.Cam.enabled = true; Time.captureDeltaTime = 0;
                 stripBot = -1; stripTap = null; Dash.ShotGas = 0;
                 Note(name + " (" + ClassName[stripClass] + ", bot " + bot + "): rt " + runReact.ToString("0.000") + " et " + runEt.ToString("0.000") + " best possible " + stripBestCar.ToString("0.000") + " mph " + runMph.ToString("0") + " clean " + shiftsPerfect + "/" + shiftsDone
                     + " heat " + stripHeat.ToString("0.00") + " launch '" + launchSaid + "' red " + stripRed + " crossed " + stripCrossed + " won " + stripWon + " pay " + stripPay + " x " + MyCar.transform.position.x.ToString("0.0")
@@ -104,6 +108,7 @@ namespace PocketPet
             yield return Race("730-earl-messy", 1, 1, false);
             yield return Race("731-ghost-messy", 7, 1, false);
             yield return Race("732-earl-human", 1, -1, false);
+            yield return Race("732-mama-human", 4, -1, false);
             yield return Race("733-ace-human", 6, -1, true);
             yield return Race("734-earl-floored", 1, -2, false);
             yield return Race("734-earl-asleep", 1, -3, false);
