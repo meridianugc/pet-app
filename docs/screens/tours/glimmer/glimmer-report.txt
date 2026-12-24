@@ -1,6 +1,6 @@
 spark lab stations: gearwall, set, stream, counter
-busy before shutter False
+busy before shutter False, shooting False
 posted: followers 180 -> 186, feed 1, saved file False
 studio set True, desk True
 live seated True, current Live on Glimmer
-feed: 0|Spark Lab|40|Golden|0 / 1|Your studio|164|Golden|1 / 2|Main Street|363|Golden|0
+feed: 0|Spark Lab|39|Golden|0 / 1|Your studio|749|Golden|1 / 2|Main Street|93|Golden|0
