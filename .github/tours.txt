@@ -1,3 +1,1 @@
 i10w
-townmap
-beltloop
