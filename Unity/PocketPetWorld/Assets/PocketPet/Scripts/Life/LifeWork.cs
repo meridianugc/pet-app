@@ -34,12 +34,12 @@ namespace PocketPet
             ["standup"] = "Run the team stand-up",
             ["review"] = "Review Leo's work",
             ["formation"] = "Fall in for formation", ["orders"] = "Get today's orders", ["train"] = "Train for your route", ["pt"] = "Do PT",
-            ["range"] = "Qualify on the range", ["course"] = "Run the obstacle course", ["bunk"] = "Square away your bunk", ["guard"] = "Stand guard duty", ["lead"] = "Call the drill",
+            ["range"] = "Qualify on the range", ["course"] = "Run the obstacle course", ["bunk"] = "Square away your bunk", ["guard"] = "Stand guard duty", ["lead"] = "Call the drill", ["deploy"] = "Ship out on a mission",
         };
 
         Careers.Career MyCareer => Careers.Find(Save.career);
         string JobTitle => MyCareer == null ? "" : MyCareer.Titles[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Titles.Length - 1)];
-        int PayRate => MyCareer == null ? 0 : MyCareer.Pay[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Pay.Length - 1)];
+        int PayRate => MyCareer == null ? 0 : Mathf.RoundToInt(MyCareer.Pay[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Pay.Length - 1)] * (Soldier ? MedalPay : VetPay));
         bool Biz => Save.career == "business";
         Workplace Job => JobRoom(Save.career);
         List<Thing> WorkThings => Biz || Job == null ? Office.Things : Job.Things;
@@ -273,7 +273,7 @@ namespace PocketPet
             int tierBefore = Tier;
             Save.perf = Mathf.Clamp(Save.perf + delta, 0, 100);
             Save.daysAtLevel++;
-            bool promoted = Save.perf >= 80 && Save.daysAtLevel >= 2 && Save.careerLevel < MyCareer.Titles.Length - 1;
+            bool promoted = Save.perf >= 80 && Save.daysAtLevel >= 2 && Save.careerLevel < MyCareer.Titles.Length - 1 && OfficerReady();
             string oldTitle = JobTitle;
             if (promoted) { Save.careerLevel++; Save.daysAtLevel = 0; Save.perf = 60; }
             LeaveOffice();
@@ -312,7 +312,7 @@ namespace PocketPet
             {
                 if (Biz || Job == null) Office.Daylight(darkness); else Job.Daylight(darkness);
                 if (Save.minute >= Careers.Start && Save.minute < Careers.End) Save.workMinutes += minutes;
-                if (Save.minute >= Careers.End && Save.endedDay != Save.day) { You.ResetAll(); EndWorkday(false); return; }
+                if (Save.minute >= Careers.End && Save.endedDay != Save.day && !Deployed) { You.ResetAll(); EndWorkday(false); return; }
                 RefreshWorkCard();
                 return;
             }

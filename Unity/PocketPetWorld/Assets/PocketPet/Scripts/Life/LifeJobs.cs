@@ -57,6 +57,7 @@ namespace PocketPet
             var extra = new List<string>(plan.extra);
             for (int i = 0; i < 2; i++) { int k = UnityEngine.Random.Range(0, extra.Count); list.Add(extra[k]); extra.RemoveAt(k); }
             foreach (var (level, id) in plan.later) if (Save.careerLevel >= level && !list.Contains(id)) list.Add(id);
+            if (Save.career == "army" && DeployBlocked(Save) == null) list.Add("deploy1");
             Save.tasks = list;
             Save.tasksDone = new List<string>();
             Save.taskDay = Save.day;
