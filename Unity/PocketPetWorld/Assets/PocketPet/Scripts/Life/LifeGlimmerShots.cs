@@ -45,7 +45,9 @@ namespace PocketPet
             var set = sparkLab.St["set"];
             You.Place(new Vector3(set.Stand.x - 0.7f, 0, set.Stand.z + 0.9f), 270);
             shootFilter = 1;
+            log.AppendLine("can shoot: " + (CanShoot() ?? "yes") + " (inCar " + InCar + ", sniping " + Sniping + ", shooting " + shooting + ", live " + live + ", gunfight " + Shooting + ")");
             StartShoot(false);
+            log.AppendLine("after StartShoot: shooting " + shooting);
             ApplyPose(3);
             yield return snap("1134-viewfinder-shop", 1.6f);
             OpenPoses();
@@ -116,7 +118,9 @@ namespace PocketPet
             You.Place(new Vector3(10, 0, -66.6f), 0);
             Rig.Bounds = Town.CamBounds;
             shootFilter = 1;
+            log.AppendLine("can shoot: " + (CanShoot() ?? "yes") + " (inCar " + InCar + ", sniping " + Sniping + ", shooting " + shooting + ", live " + live + ", gunfight " + Shooting + ")");
             StartShoot(false);
+            log.AppendLine("after StartShoot: shooting " + shooting);
             ApplyPose(4);
             shootOrbit = 25;
             yield return snap("1145-golden-hour", 2.6f);
