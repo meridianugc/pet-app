@@ -221,11 +221,13 @@ namespace PocketPet
         public static long Held { get; private set; }
         /// Shapes that should already have been there when they were fetched.
         public static int TooLate { get; private set; }
+        /// Tests: fetch everything, to lay a picture beside one with only what's in range.
+        public static bool Everything;
         /// For the log.
         public static string Word => Total == 0 ? "" : ", town shapes " + (Held >> 20) + " of " + (Total >> 20) + " MB";
 
         static readonly Camera[] cams = new Camera[16];
-        struct Eye { public Vector3 At, Ahead; public float Zoom, Far, Cone; public bool Sizes; }
+        struct Eye { public Vector3 At, Ahead; public float Zoom, Far, Wide, Cone; public bool Sizes; }
         static readonly Eye[] eyes = new Eye[16]; static int eyeCount;
         static int slice; static Vector3 last; static bool any; static float speed;
         static readonly List<(float d, Shape s)> wanted = new List<(float, Shape)>();
@@ -250,7 +252,7 @@ namespace PocketPet
             for (int i = from; i < to; i++)
             {
                 var s = shapes[i]; if (s.Fixed) continue;
-                float past = Past(s);
+                float past = Everything ? 0 : Past(s);
                 if (s.Mesh != null) { if (past > soon + Late - Early && s.Saved && !s.Coming && gone < (jump ? 0 : 60)) { PutAway(s); gone++; } }
                 else if (!s.Coming && past < soon) { if (past <= 0 && !jump) TooLate++; wanted.Add((past, s)); }
             }
@@ -279,8 +281,10 @@ namespace PocketPet
         {
             if (eyeCount >= eyes.Length || !main && c.orthographic) return;
             var t = c.transform; float half = c.fieldOfView * 0.5f * Mathf.Deg2Rad;
-            float corner = Mathf.Atan(Mathf.Tan(half) * Mathf.Sqrt(1 + c.aspect * c.aspect)) + 0.25f;
-            eyes[eyeCount++] = new Eye { At = t.position, Ahead = t.forward, Far = c.farClipPlane, Sizes = main, Zoom = main ? Reach.Zoom : 1, Cone = corner < 1.4f ? Mathf.Cos(corner) : -1 };
+            float edge = Mathf.Atan(Mathf.Tan(half) * Mathf.Sqrt(1 + c.aspect * c.aspect)), corner = edge + 0.25f;
+            // The camera measures how far straight ahead something is, so in the corners of the picture it shows things from farther off.
+            float wide = 1 / Mathf.Max(Mathf.Cos(edge), 0.2f);
+            eyes[eyeCount++] = new Eye { At = t.position, Ahead = t.forward, Far = c.farClipPlane * wide, Wide = wide, Sizes = main, Zoom = main ? Reach.Zoom : 1, Cone = corner < 1.4f ? Mathf.Cos(corner) : -1 };
         }
 
         /// How many meters past the farthest it's ever drawn from the nearest camera is. Below zero: it can be in the picture.
@@ -299,7 +303,7 @@ namespace PocketPet
                     var to = w.Mid - eye.At;
                     float x = Mathf.Max(Mathf.Abs(to.x) - w.Half.x, 0), y = Mathf.Max(Mathf.Abs(to.y) - w.Half.y, 0), z = Mathf.Max(Mathf.Abs(to.z) - w.Half.z, 0);
                     float d = Mathf.Sqrt(x * x + y * y + z * z), seen = eye.Far, plain = eye.Far;
-                    if (eye.Sizes) { float size = Reach.Seen(w.Layer); seen = Mathf.Min(seen, size); plain = Mathf.Min(plain, size / eye.Zoom); }
+                    if (eye.Sizes) { float size = Reach.Seen(w.Layer) * eye.Wide; seen = Mathf.Min(seen, size); plain = Mathf.Min(plain, size / eye.Zoom); }
                     float past = d - seen;
                     // Through a scope small things show from far off, but only the ones it's pointed at.
                     if (eye.Zoom > 1.3f && past < best && d > plain)
