@@ -54,7 +54,7 @@ namespace PocketPet
                 Cuts.RemoveAt(was);
             }
             Cuts.Add(c);
-            grid = null;
+            Stale();
         }
 
         /// After the raw heights: dig every cut down under its road, then put the hill back over the tunnels.

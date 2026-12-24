@@ -31,6 +31,7 @@ namespace PocketPet
             public float[] Prof;        // smoothed height every metre along the road
             public float Total;
             public bool Dirt;
+            public Rect Bounds;         // the box around its middle line
             public float StartInset, EndInset;   // where the road meets a town road, its surface stops short
         }
 
@@ -74,6 +75,8 @@ namespace PocketPet
                 if (i > 0) p.Len[i] = p.Len[i - 1] + (p.P[i] - p.P[i - 1]).magnitude;
             }
             p.Total = p.Len[pts.Length - 1];
+            var lo = p.P[0]; var hi = lo; foreach (var q in p.P) { lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
+            p.Bounds = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
             // Height every metre, then smoothed twice so the grade eases in and out. The road is dead level
             // through every bend and at both ends: the nearest leg changes as you cross a bend, so any slope
             // left there is a step across the lanes that throws the car.
@@ -151,6 +154,7 @@ namespace PocketPet
         {
             foreach (var p in Paths)
             {
+                if (DistOut(p.Bounds, x, z) > p.Half + pad + 0.5f) continue;
                 Project(p, x, z, out float d, out _, out _);
                 if (d <= p.Half + pad) return p;
             }
@@ -197,7 +201,7 @@ namespace PocketPet
             var b2 = (name, r, y, fall);
             if (was >= 0) { if (Basins[was].Equals(b2)) return; Basins[was] = b2; }
             else Basins.Add(b2);
-            grid = null;
+            Stale();
         }
         static float Basin(float x, float z, float h)
         {
@@ -225,6 +229,7 @@ namespace PocketPet
             float best = float.MaxValue, bh = 0;
             foreach (var p in Paths)
             {
+                if (DistOut(p.Bounds, x, z) > p.Half + 47.5f) continue;      // past 47 m a road doesn't touch the hillside
                 Project(p, x, z, out float d, out float s, out _);
                 if (d - p.Half < best) { best = d - p.Half; bh = ProfileAt(p, s); }
             }
@@ -251,21 +256,37 @@ namespace PocketPet
         static float[] grid;
         static int nx, nz;
 
-        public static void Build()
+        /// The heights being worked out on the other cores, and whether anything changed since they were started.
+        static System.Threading.Tasks.Task<float[]> ahead;
+
+        /// Call once every mountain road, cut and valley is planned: the heights are ready by the time they're needed.
+        public static void BuildAhead()
         {
             if (grid != null) return;
             nx = Mathf.CeilToInt(Field.width / Cell) + 1; nz = Mathf.CeilToInt(Field.height / Cell) + 1;
-            grid = new float[nx * nz];
-            long t = Launch.Now;
-            grid[0] = Raw(Field.xMin, Field.yMin);
-            var g = grid; int deep = nz;      // every row only reads the roads, runs and valleys, so all the cores can work on it
-            System.Threading.Tasks.Parallel.For(0, nx, i =>
+            Raw(Field.xMin, Field.yMin);
+            float[] mine = new float[nx * nz]; int wide = nx, deep = nz;
+            // Every row only reads the roads, runs and valleys, so all the cores can work on it.
+            ahead = System.Threading.Tasks.Task.Run(() =>
             {
-                for (int j = 0; j < deep; j++) g[i * deep + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
+                System.Threading.Tasks.Parallel.For(0, wide, i =>
+                {
+                    for (int j = 0; j < deep; j++) mine[i * deep + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
+                });
+                return mine;
             });
-            Launch.Job("mountain heights", t);
+        }
+
+        public static void Build()
+        {
+            if (grid != null) return;
+            if (ahead == null) BuildAhead();
+            long t = Launch.Now; grid = ahead.Result; ahead = null; Launch.Job("waiting for mountain heights", t);
             t = Launch.Now; ApplyCuts(); Launch.Job("mountain cuts", t);
         }
+
+        /// A road, cut or valley changed: whatever was worked out is no good.
+        static void Stale() { grid = null; ahead = null; }
 
         public static float SkiTop => Top;
 
@@ -277,6 +298,7 @@ namespace PocketPet
             if (!In(x, z)) return 0;
             foreach (var p in Paths)
             {
+                if (DistOut(p.Bounds, x, z) > p.Half + 1.7f) continue;
                 Project(p, x, z, out float d, out float s, out _);
                 if (d <= p.Half + 1.2f) return ProfileAt(p, s);
             }

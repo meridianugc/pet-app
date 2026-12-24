@@ -17,8 +17,32 @@ namespace PocketPet
         static Mesh[][] Groves()
         {
             if (groves != null && groves[0][0] != null) return groves;
+            GrowAhead(); var all = growing; growing = null;
+            long t = Launch.Now; all.Wait(); Launch.Job("waiting for groves", t);
+            var made = new Mesh[all.Result.Length][];
+            for (int g = 0; g < made.Length; g++) made[g] = Trees.Clump("Grove " + g, all.Result[g]);
+            return groves = made;
+        }
+
+        static System.Threading.Tasks.Task<Trees.Mix[][]> growing;
+
+        /// Starts growing the groves on the other cores, so they're ready by the time the first one is planted.
+        public static void GrowAhead()
+        {
+            if (growing != null || (groves != null && groves[0][0] != null)) return;
+            var spots = GroveSpots();
+            growing = System.Threading.Tasks.Task.Run(() =>
+            {
+                var all = new Trees.Mix[spots.Count][];
+                System.Threading.Tasks.Parallel.For(0, all.Length, g => all[g] = Trees.Blend(spots[g]));
+                return all;
+            });
+        }
+
+        static List<List<Trees.Spot>> GroveSpots()
+        {
             var rng = new System.Random(77); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            var made = new List<Mesh[]>();
+            var made = new List<List<Trees.Spot>>();
             for (int g = 0; g < 7; g++)
             {
                 var s = new List<Trees.Spot>(); int trees = g < 3 ? 6 : g == 3 ? 7 : g == 4 ? 2 : g == 5 ? 0 : 1, low = g < 3 ? 6 : g == 3 ? 3 : g == 4 ? 4 : g == 5 ? 9 : 2;
@@ -33,9 +57,9 @@ namespace PocketPet
                     float a = R(0, 6.28f), far = g == 5 ? R(0, 4.5f) : R(2.5f, 9);
                     s.Add(new Trees.Spot { Kind = i % 5 == 4 ? Trees.Kind.Bloom : Trees.Kind.Shrub, Which = i, At = V(Mathf.Cos(a) * far, 0, Mathf.Sin(a) * far), Yaw = R(0, 360), Size = R(0.8f, 1.7f) });
                 }
-                made.Add(Trees.Clump("Grove " + g, s));
+                made.Add(s);
             }
-            return groves = made.ToArray();
+            return made;
         }
 
         /// Fills the empty land. Called once everything else stands.

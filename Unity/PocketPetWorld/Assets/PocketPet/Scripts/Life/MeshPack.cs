@@ -18,7 +18,6 @@ namespace PocketPet
             long t = Launch.Now; Pack(m); Launch.Job("packing", t);
             t = Launch.Now; ShapeShelf.Take(m); Launch.Job("saving shapes", t);
             t = Launch.Now; m.UploadMeshData(true); Launch.Job("to the graphics chip", t);
-            Launch.Breathe();
         }
 
         /// Finish, for a shape made while the world is being built, right after it's made. Dropping the copies
