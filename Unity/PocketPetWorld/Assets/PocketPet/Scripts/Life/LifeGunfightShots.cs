@@ -51,6 +51,7 @@ namespace PocketPet
             }
             IEnumerator Beside(string name, float left, float ahead, float up = 1.5f, float at = 0.9f)
             {
+                Empty(9);
                 float yaw = Rig.Yaw; var p = You.transform.position;
                 Side(p + You.transform.right * left + You.transform.forward * ahead + Vector3.up * up, p + Vector3.up * at);
                 yield return Still(name, 0.4f);
@@ -58,6 +59,14 @@ namespace PocketPet
             }
             void Out() { gunOut = true; lastShotAt = Time.time + 6; }
 
+            // Every frame counts as a fifteenth of a second, however long it really takes to draw here.
+            Time.captureDeltaTime = 1 / 15f;
+            // Nobody wanders in front of a picture.
+            void Empty(float reach)
+            {
+                foreach (var a in UnityEngine.Object.FindObjectsByType<Avatar>(FindObjectsSortMode.None))
+                    if (a != You.Look && !foes.Exists(f => f.Body == a) && (a.transform.position - You.transform.position).sqrMagnitude < reach * reach) a.gameObject.SetActive(false);
+            }
             Hud.CloseModal(); Hud.CloseMenu();
             if (InCar) ExitCar();
             You.ResetAll(); SetSpeed(1);
@@ -77,13 +86,14 @@ namespace PocketPet
             // Out, down at your side; then up.
             Save.gun = 0; Out(); lastShotAt = Time.time - 1;
             yield return Play(1.5f);
+            for (int i = 0; i < 90 && FightMap.Measured == 0; i++) { lastShotAt = Time.time - 1; yield return null; }
             Check("the ground check works on this machine", GunProbe.Works, GunProbe.State);
-            Check("the map of solid things is up", FightMap.On && FightMap.Count > 0, FightMap.Count + " things, " + FightMap.Measured + " measured");
+            Check("the map of solid things is up", FightMap.On && FightMap.Count > 0 && FightMap.Measured > 0, FightMap.Count + " things, " + FightMap.Measured + " measured");
             FightMap.Faces(You.transform.position, 14, faces);
             var tall = new StringBuilder(); foreach (var f in faces) tall.Append(f.Car != null ? "car " : "").Append(f.Top.ToString("0.0")).Append(' ');
             Note("INFO  heights of what's near: " + tall);
             lastShotAt = Time.time - 1; yield return Still("990-gun-out", 0.5f);
-            PressAim(true); yield return Play(0.1f); PressAim(false); yield return Play(0.6f);
+            Empty(16); PressAim(true); yield return null; aimPressedAt = Time.unscaledTime; PressAim(false); yield return Play(0.6f);
             Check("a tap on Aim keeps the gun up", Aiming, "aiming " + Aiming);
             yield return Point(new Vector3(-8, 1.1f, -60)); yield return Still("991-aim", 0.4f);
             yield return Beside("992-aim-from-the-side", 2.4f, 1.4f);
@@ -108,8 +118,17 @@ namespace PocketPet
             marks = Bullets.Marks;
             for (int i = 0; i < 5; i++) { yield return Point(new Vector3(-4.8f + i * 0.35f, 1.3f + (i % 2) * 0.3f, -53)); yield return Shoot(1); }
             yield return Play(0.4f);
-            Check("bullets leave marks on a wall", Bullets.Marks > marks, (Bullets.Marks - marks) + " marks from 5 shots; aim point " + aimPoint);
-            Side(new Vector3(-4.4f, 1.5f, -56.6f), aimPoint, 42); yield return Still("996-wall-marks", 0.4f);
+            Check("bullets crack a shop window", Bullets.Marks > marks, (Bullets.Marks - marks) + " marks from 5 shots; aim point " + aimPoint);
+            Empty(14); Side(new Vector3(-5.6f, 1.6f, -58.4f), aimPoint + Vector3.left * 0.4f, 45); yield return Still("996-window-cracks", 0.4f);
+            Rig.Mode = CameraRig.View.Overview;
+            // The brick between two shops, wherever there's no glass.
+            float pier = -99; for (float x = -12; x < 6 && pier < -90; x += 0.1f) if (FightMap.Ray(new Vector3(x, 1.5f, -57.6f), Vector3.forward, 6, out var w0) && !FightMap.Pane(new Vector3(x - 0.15f, 1.5f, -57.6f), Vector3.forward, 6, out _, out _) && !FightMap.Pane(new Vector3(x + 0.15f, 1.5f, -57.6f), Vector3.forward, 6, out _, out _)) pier = x;
+            You.Place(new Vector3(pier, 0, -57.6f), 0); Rig.ShoulderFrom(0); Rig.Snap(); Out(); yield return Play(0.6f);
+            marks = Bullets.Marks;
+            for (int i = 0; i < 6; i++) { yield return Point(new Vector3(pier - 0.1f + i % 3 * 0.1f, 1.1f + i * 0.2f, -55.4f)); yield return Shoot(1); }
+            yield return Play(0.4f);
+            Check("bullets leave marks on brick", Bullets.Marks > marks, (Bullets.Marks - marks) + " marks from 6 shots at x " + pier.ToString("0.0"));
+            Empty(14); Side(new Vector3(pier - 1.1f, 1.6f, -57.4f), new Vector3(pier, 1.5f, -55.4f), 45); yield return Still("996b-brick-marks", 0.4f);
             Rig.Mode = CameraRig.View.Overview;
 
             // Reload.
@@ -122,7 +141,7 @@ namespace PocketPet
             You.Place(new Vector3(-20, 0, -62.0f), 0); Rig.ShoulderFrom(20); Rig.ShoulderPitch = 6; Rig.Snap(); Out(); yield return Play(0.8f);
             PressCover(); lastShotAt = Time.time - 1; yield return Play(1);
             Check("Cover puts you behind the car", inCover && cover.Car != null, "in cover " + inCover + ", car " + (inCover && cover.Car != null) + ", top " + cover.Top.ToString("0.00"));
-            yield return Still("998-cover", 0.4f);
+            Empty(16); yield return Still("998-cover", 0.4f);
             yield return Beside("999-cover-from-the-side", 2.6f, 1.2f, 1.3f, 0.6f);
             PressAim(true); yield return Play(0.9f); Out();
             yield return Still("1000-cover-aim", 0.3f);
@@ -167,7 +186,8 @@ namespace PocketPet
             }
             PressCover();
             if (!inCover) { crouched = true; }
-            int covered = 0, most = 0, shots = 0, frames = 0; float worst = 0; float start = Time.time, end = Time.time + 26; bool pic1 = false, pic2 = false, pic3 = false;
+            Empty(40);
+            int covered = 0, most = 0, shots = 0, frames = 0; float worst = 0; float start = Time.time, end = Time.time + 26; bool pic1 = false, pic2 = false, pic3 = false, pic4 = false;
             float hpWas = Save.hp, taken = 0;
             while (Time.time < end)
             {
@@ -183,6 +203,7 @@ namespace PocketPet
                     aimOn = true;
                     var go = foes.Find(f => f.Active && BodyParts.Of(f.Body) != null && FightMap.Clear(You.transform.position + Vector3.up * 1.4f, BodyParts.Of(f.Body).Chest));
                     if (go != null) { yield return Point(BodyParts.Of(go.Body).Chest); firing = true; yield return Play(0.3f); firing = false; }
+                    if (!pic4 && t > 12) { var hit = foes.Find(f => f.Body != null && f.Body.GetComponentInChildren<BloodSoak>() != null); if (hit != null) { pic4 = true; var b = BodyParts.Of(hit.Body).Chest; var s = hit.Body.GetComponentInChildren<BloodSoak>().transform; Side(s.position + s.forward * 1.5f + Vector3.up * 0.4f, b, 45); yield return Still("1008b-wound", 0); Rig.Mode = CameraRig.View.Overview; Rig.Snap(); } }
                     if (!pic3 && t > 15) { pic3 = true; yield return Still("1009-shooting-back", 0); }
                 }
                 yield return null;
@@ -199,7 +220,7 @@ namespace PocketPet
             Check("everything's back once the gun's away", !FightMap.On && !Rig.Gun && !inCover, "map " + FightMap.On + ", view " + Rig.Gun);
             foreach (var c in cars) if (c != null) Destroy(c.gameObject);
             yield return Mem("put away");
-            PocketPet.Surf.Wet = 0;
+            PocketPet.Surf.Wet = 0; Time.captureDeltaTime = 0;
             Check("no errors", errors.Count == 0, errors.Count + "\n" + string.Join("\n", errors));
             Note(bad == 0 ? "ALL PASS" : bad + " FAILED");
             Application.logMessageReceived -= hook;

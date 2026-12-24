@@ -93,6 +93,8 @@ namespace PocketPet
         public float Lean;              // degrees to the right
         /// Lets the legs point the way they're walking while the chest keeps facing the aim.
         public bool Strafe;
+        /// Going over something: how high the lower foot is off the ground right now. Below zero: not climbing.
+        public float Climb = -1;
 
         Avatar body;
         Transform bound, root, abdomen, neck;
@@ -142,6 +144,13 @@ namespace PocketPet
             // A clip that doesn't move the hips would let them sink a little more every frame.
             if (moved && root.localPosition == set) root.localPosition = was;
             moved = false;
+            if (Climb >= 0)
+            {
+                // Whatever the clip does with the legs, the feet just clear it.
+                float low = Mathf.Min(foot[0].position.y, foot[1].position.y) - 0.1f;
+                body.Body.position += Vector3.up * (transform.position.y + Climb - low);
+                return;
+            }
             var fwd = transform.forward; var right = transform.right;
 
             float want = 0; bool back = false;

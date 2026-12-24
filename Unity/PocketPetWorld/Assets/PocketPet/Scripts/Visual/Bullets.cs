@@ -102,7 +102,7 @@ namespace PocketPet
             glass = Make(1, (int)BlendMode.SrcAlpha, (int)BlendMode.OneMinusSrcAlpha);
             glow = Make(2, (int)BlendMode.One, (int)BlendMode.One); glow.renderQueue = 3050;
             walls = new Sheet(transform, shade, WorldMarks, "Bullet holes");
-            panes = new Sheet(transform, glass, 24, "Cracked glass");
+            panes = new Sheet(transform, glass, 40, "Cracked glass");
 
             groundPlane = new GameObject("Ground").transform; groundPlane.SetParent(transform, false);
             var soft = Resources.Load<Material>("PocketPet/Blood"); var bright = Resources.Load<Material>("PocketPet/Particle");
@@ -132,7 +132,7 @@ namespace PocketPet
             for (int i = 0; i < Shots; i++)
             {
                 var lr = new GameObject("Tracer").AddComponent<LineRenderer>(); lr.transform.SetParent(transform, false);
-                lr.sharedMaterial = trace; lr.positionCount = 2; lr.startWidth = 0.006f; lr.endWidth = 0.022f; lr.shadowCastingMode = ShadowCastingMode.Off; lr.enabled = false;
+                lr.sharedMaterial = trace; lr.positionCount = 2; lr.startWidth = lr.endWidth = 0.01f; lr.shadowCastingMode = ShadowCastingMode.Off; lr.enabled = false;
                 tracers.Add((lr, 0));
             }
             for (int i = 0; i < Mags; i++)
@@ -232,8 +232,15 @@ namespace PocketPet
                 var line = b.tracers[b.nextTracer].line;
                 var end = i == 0 ? to : to + Random.insideUnitSphere * spread * len;
                 // Only a stretch of the way shows, somewhere along it, like a real round caught by the eye.
-                float a = Random.Range(0.02f, 0.35f), z = Mathf.Min(1, a + Random.Range(5f, 11f) / len);
-                line.SetPosition(0, Vector3.Lerp(from, end, a)); line.SetPosition(1, Vector3.Lerp(from, end, z)); line.enabled = true;
+                float a = Random.Range(0.02f, 0.5f), z = Mathf.Min(1, a + Random.Range(2.5f, 5f) / len);
+                Vector3 tail = Vector3.Lerp(from, end, a), head = Vector3.Lerp(from, end, z);
+                // A hairline at any distance: nothing right in front of the view, and the same width on screen.
+                var cam = Camera.main; if (cam == null) break;
+                float da = (tail - cam.transform.position).magnitude, dz = (head - cam.transform.position).magnitude;
+                if (Mathf.Min(da, dz) < 1.8f) continue;
+                float thin = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.0032f;
+                line.startWidth = Mathf.Min(0.012f, da * thin * 0.3f); line.endWidth = Mathf.Min(0.03f, dz * thin);
+                line.SetPosition(0, tail); line.SetPosition(1, head); line.enabled = true;
                 b.tracers[b.nextTracer] = (line, Time.time + 0.035f); b.nextTracer = (b.nextTracer + 1) % Shots;
             }
         }
@@ -301,7 +308,7 @@ namespace PocketPet
         public static void Mark(Vector3 at, Vector3 n, Kind kind, float power, Car car = null)
         {
             var b = I; bool pane = kind == Kind.Glass; float k = Mathf.Lerp(0.85f, 1.35f, Mathf.InverseLerp(0.7f, 2.4f, power));
-            float size = pane ? Random.Range(0.42f, 0.62f) : kind == Kind.Metal ? Random.Range(0.075f, 0.1f) * k : Random.Range(0.15f, 0.24f) * k;
+            float size = pane ? (car != null ? Random.Range(0.42f, 0.62f) : Random.Range(0.6f, 1.05f)) : kind == Kind.Metal ? Random.Range(0.075f, 0.1f) * k : Random.Range(0.15f, 0.24f) * k;
             var tile = pane ? Tile(0, 2, 2) : Tile(Random.Range(0, 4), kind == Kind.Metal ? 1 : 0); var color = new Color32(255, 255, 255, 255);
             if (car != null)
             {

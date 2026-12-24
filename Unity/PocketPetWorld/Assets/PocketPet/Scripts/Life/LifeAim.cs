@@ -350,17 +350,25 @@ namespace PocketPet
                 float loud = Mathf.Clamp01(1 - (h.Point - You.transform.position).magnitude / 32) * 0.5f;
                 Sfx(kind == Bullets.Kind.Glass ? "impactGlass_light_001" : kind == Bullets.Kind.Metal ? (Random.value < 0.5f ? "impactPlate_light_000" : "impactTin_medium_001") : "impactGeneric_light_002", loud);
             }
-            if (!GunProbe.Works) { Bullets.Burst(h.Point, h.Normal, d, kind, power); return; }
-            bool shown = false;
             var at = h.Point; var n = h.Normal;
-            GunProbe.Ask(from, d, h.Distance, 0.12f, look =>
+            bool pane = car == null && !h.Ground && FightMap.Pane(from, d, h.Distance + 0.8f, out at, out n);
+            if (!pane) { at = h.Point; n = h.Normal; }
+            void Crack()
             {
-                if (!look.At(0, 0, out var p, out var up)) return;
-                shown = true;
+                Bullets.Burst(at, n, d, Bullets.Kind.Glass, power); Bullets.Mark(at + n * 0.004f, n, Bullets.Kind.Glass, power);
+                if ((at - You.transform.position).sqrMagnitude < 30 * 30) Sfx("impactGlass_light_001", 0.35f);
+            }
+            bool asked = GunProbe.Ask(from, d, h.Distance, 0.12f, look =>
+            {
+                bool there = look.At(0, 0, out var p, out var up);
+                // The post between two windows, or the window itself.
+                if (pane && (!there || Vector3.Dot(p - at, d) > -0.005f)) { Crack(); return; }
+                if (!there) { if (car == null) Bullets.Burst(at, n, d, kind, power * 0.7f); return; }
                 Bullets.Burst(p, up, d, kind, power);
                 if (!wheel) Bullets.Mark(p + up * 0.004f, up, kind, power, car);
             });
-            if (!shown && PerfLog.OlderPhone) Bullets.Burst(at, n, d, kind, power * 0.6f);
+            // No time to look: what flies off still shows, only the hole is left out.
+            if (!asked) { if (pane) Crack(); else Bullets.Burst(at, n, d, kind, power * 0.8f); }
         }
 
         // ---------- Their shots ----------

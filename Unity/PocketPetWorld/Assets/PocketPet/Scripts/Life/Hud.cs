@@ -219,7 +219,7 @@ namespace PocketPet
             if (quiet == null)
             {
                 var list = new List<CanvasGroup>();
-                foreach (Transform t in safe) if (t.name == "You" || t.name == "Clock" || t.name == "Dirty cash" || t.name == "phone" || t.name == "skills" || t.name == "find" || t.name == "map" || t.name == "Needs" || t.name == "Queue") list.Add(t.gameObject.AddComponent<CanvasGroup>());
+                foreach (Transform t in safe) if (t.name == "You" || t.name == "Clock" || t.name == "Dirty cash" || t.name == "phone" || t.name == "skills" || t.name == "find" || t.name == "map" || t.name == "Needs" || t.name == "Queue" || t.name == "Stash") list.Add(t.gameObject.AddComponent<CanvasGroup>());
                 list.Add(runButton.gameObject.AddComponent<CanvasGroup>());
                 quiet = list.ToArray();
             }
