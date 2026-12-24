@@ -615,7 +615,7 @@ namespace PocketPet
             {
                 float left = ToRedline;
                 bool tap = stripBot >= 0 ? left < (stripBot > 0 ? 0.3f : 0.07f) : Tapped(shiftPad);
-                stripLimit = left <= 0 ? stripLimit + dt : 0;
+                stripLimit = left <= 0.05f ? stripLimit + dt : 0;      // bouncing on the limiter counts, not just touching it
                 if (tap || stripLimit > 0.7f)          // miss it completely and the box grabs the next gear for you
                 {
                     shiftsDone++; stripSpinning = false; stripLimit = 0;
