@@ -1,103 +1,23 @@
-9 blocked stretches on 121 roads and 62 curved ones
-  Route 9 (high side): (173, 0, 61) to (173, 0, 62), by x 173.8..174.2 z 61.2..61.6
-  I-5 (low side): (677, 0, 78) to (677, 0, 79), by x 675.8..676.2 z 78.4..78.8
-  I-5 (high side): (683, 0, 78) to (683, 0, 79), by x 683.8..684.2 z 78.4..78.8
-  Loop 1 Service Road (low side): (161, 0, -368) to (162, 0, -368), by x 161.6..162.0 z -368.2..-367.8
-  Loop 1 Service Road (low side): (178, 0, -368) to (179, 0, -368), by x 178.0..178.4 z -368.2..-367.8
-  Loop 1 Service Road (high side): (-160, 0, -364) to (-159, 0, -364), by x -160.0..-159.6 z -365.2..-364.8
-  Loop 1 Service Road (high side): (-157, 0, -364) to (-156, 0, -364), by x -156.4..-156.0 z -365.2..-364.8
-  way Cargo Tunnel: (767, -7, 1200) to (634, -7, 1059), by x 764.1..775.9 z 499.4..1200.0
-  way Cargo Tunnel: (634, -7, 1053) to (773, -7, 1200), by x 634.0..740.0 z 803.3..1260.0
-FAILED GPS from (1845, 0, 614): 5977 m (213 m as the crow flies)
-    (1845, 0, 614)
-    (1850, 0, 614)
-    (1850, 0, 380)
-    (1850, 0, 230)
-    (1546, 0, 230)
-    (1480, 0, 230)
-    (1400, 0, 230)
-    (1315, 0, 230)
-    (1230, 0, 230)
-    (1145, 0, 230)
-    (1060, 0, 230)
-    (975, 0, 230)
-    (902, 0, 230)
-    (902, 0, 150)
-FAILED GPS from (1850, 0, 530): 5888 m (253 m as the crow flies)
-    (1850, 0, 530)
-    (1850, 0, 380)
-    (1850, 0, 230)
-    (1546, 0, 230)
-    (1480, 0, 230)
-    (1400, 0, 230)
-    (1315, 0, 230)
-    (1230, 0, 230)
-    (1145, 0, 230)
-    (1060, 0, 230)
-    (975, 0, 230)
-    (902, 0, 230)
-    (902, 0, 150)
-    (902, 0, 40)
+0 blocked stretches on 119 roads and 62 curved ones
+ok    the GPS can reach every road
+ok    GPS from (1845, 0, 614): 272 m (213 m as the crow flies)
+ok    GPS from (1850, 0, 530): 351 m (253 m as the crow flies)
 ok    GPS from (1865, 0, 784): 413 m (252 m as the crow flies)
 ok    GPS from (1797, 0, 645): 183 m (159 m as the crow flies)
-FAILED GPS from (1850, 0, 300): 5658 m (426 m as the crow flies)
-    (1850, 0, 300)
-    (1850, 0, 230)
-    (1546, 0, 230)
-    (1480, 0, 230)
-    (1400, 0, 230)
-    (1315, 0, 230)
-    (1230, 0, 230)
-    (1145, 0, 230)
-    (1145, 0, 150)
-    (1145, 0, 40)
-    (1060, 0, 40)
-    (975, 0, 40)
-    (902, 0, 40)
-    (740, 0, 40)
-FAILED GPS from (1571, 0, 1000): 8159 m (337 m as the crow flies)
-    (1571, 0, 1000)
-    (1571, 0, 1290)
-    (1000, 0, 1290)
-    (1000, 0, 1324)
-    (1000, 0, 1356)
-    (982, 0, 1356)
-    (988, 0, 1356)
-    (973, 0, 1356)
-    (959, 0, 1356)
-    (944, 0, 1356)
-    (930, 0, 1356)
-    (915, 0, 1356)
-    (901, 0, 1356)
-    (886, 0, 1356)
-FAILED GPS from (1000, 0, 1290): 7298 m (891 m as the crow flies)
-    (1000, 0, 1290)
-    (1000, 0, 1324)
-    (1000, 0, 1356)
-    (982, 0, 1356)
-    (988, 0, 1356)
-    (973, 0, 1356)
-    (959, 0, 1356)
-    (944, 0, 1356)
-    (930, 0, 1356)
-    (915, 0, 1356)
-    (901, 0, 1356)
-    (886, 0, 1356)
-    (871, 0, 1356)
-    (857, 0, 1356)
-ok    in from Exit 84: 26 s, bumps 0
+ok    GPS from (1850, 0, 300): 581 m (426 m as the crow flies)
+ok    GPS from (1571, 0, 1000): 440 m (337 m as the crow flies)
+ok    GPS from (1000, 0, 1290): 1301 m (891 m as the crow flies)
+ok    in from Exit 84: 28 s, bumps 0
 ok    got out at the airstrip
 ok    the office door can be walked to
-ok    in from the boulevard: 28 s, bumps 0
+  bump 8.3 at (1845.4, 0.0, 643.0)
+FAILED in from the boulevard: 27 s, bumps 1
 ok    onto the strip: 35 s, bumps 0
 ok    out by the service gate: 19 s, bumps 0
-  bump 5.1 at (1578.8, 0.0, 654.1)
-FAILED on to Circuit Road and Cargo Road: 79 s, bumps 1
+ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
 ok    to the pumps: 12 s, bumps 0
-ok    stage 2: 9 blocked stretches
-  bump 4.3 at (1845.3, 0.0, 662.9)
-FAILED in, stage 2: 22 s, bumps 1
-ok    stage 3: 9 blocked stretches
-  bump 4.3 at (1845.3, 0.0, 662.9)
-FAILED in, stage 3: 22 s, bumps 1
+ok    stage 2: 0 blocked stretches
+ok    in, stage 2: 22 s, bumps 0
+ok    stage 3: 0 blocked stretches
+ok    in, stage 3: 22 s, bumps 0
 done
