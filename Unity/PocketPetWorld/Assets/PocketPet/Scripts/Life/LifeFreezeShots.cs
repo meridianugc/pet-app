@@ -105,6 +105,10 @@ namespace PocketPet
             bool was = stick.Locked;
             EnterCar(); yield return null; yield return null;
             Check("getting in the car ends it", was && !stick.Locked && !You.Run, "was " + was + ", now " + stick.Locked);
+            // Each part of the picture that the phone measures under the map, switched off for a look.
+            ExitCar(); yield return Play(0.5f);
+            for (int i = -1; i < Lighting.Trials.Length; i++) { Lighting.Trial(i); yield return snap((970 + i).ToString() + "-" + (i < 0 ? "normal" : Lighting.Trials[i].Replace(" ", "-").Replace("%", "")), 0.3f); }
+            Lighting.Trial(-1);
             log.AppendLine(bad == 0 ? "ALL PASSED" : bad + " FAILED");
             File.WriteAllText(Path.Combine(folder, "freeze-report.txt"), log.ToString());
         }

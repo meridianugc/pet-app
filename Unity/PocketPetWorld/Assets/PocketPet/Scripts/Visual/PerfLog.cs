@@ -26,6 +26,9 @@ namespace PocketPet
 
         /// Holds the frames to an even beat (60, 40 or 30 a second).
         public readonly FramePace Pace = new FramePace();
+        /// The big map is up over a frozen game: the moment to measure what the picture costs.
+        public Func<bool> Covered;
+        ChipTest chip;
         /// Test tours run as fast as they can.
         public bool Free;
 
@@ -65,7 +68,7 @@ namespace PocketPet
         public static string Split()
         {
             long MB(long b) => b / 1048576;
-            return $"engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, graphics {MB(PocketPetMemoryGraphics())} MB";
+            return $"engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, graphics {MB(PocketPetMemoryGraphics())} MB" + ShapeShelf.Word;
         }
         /// 0 cool, 1 warm, 2 hot (the phone slows itself down), 3 critical.
         public static int Heat => PocketPetHeat();
@@ -121,6 +124,7 @@ namespace PocketPet
         {
             float dt = Time.unscaledDeltaTime;
             since += dt;
+            if (Measure()) return;
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
@@ -165,6 +169,18 @@ namespace PocketPet
                     + (built.Length > 0 ? ", just did: " + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
             }
             collections = gc; built.Clear(); longest = 0; longestPart = "";
+        }
+
+        bool measuring;
+
+        bool Measure()
+        {
+            chip ??= new ChipTest(Write);
+            bool was = measuring;
+            measuring = chip.Tick(Covered != null && Covered());
+            if (measuring) { At(""); longest = 0; return true; }
+            if (was) { if (!Free) Application.targetFrameRate = Pace.Target; Pace.Rest(); frames = 0; span = 0; }
+            return false;
         }
 
         void KeepPace(float dt)

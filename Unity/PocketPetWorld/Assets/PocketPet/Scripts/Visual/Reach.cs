@@ -11,9 +11,14 @@ namespace PocketPet
         // Unity layers used only for this, smallest things first.
         const int First = 20;
         static readonly float[] Sizes = { 0.7f, 1.8f, 4.5f, 11f };
-        static readonly float[] Seen = { 42, 95, 210, 420 };
+        static readonly float[] SeenFrom = { 42, 95, 210, 420 };
         static readonly float[] Shade = { 14, 34, 75, 130 };
         static readonly float[] near = new float[32];
+
+        /// How much farther than usual small things show right now: 1 normally, up to 9 through a scope.
+        public static float Zoom { get; private set; } = 1;
+        /// From how far something on this layer is drawn right now.
+        public static float Seen(int layer) => near[layer] > 0 ? near[layer] : float.MaxValue;
 
         public static readonly float[] Shadows = MakeShadows();
         static float[] MakeShadows()
@@ -51,8 +56,9 @@ namespace PocketPet
         public static void Apply(Camera cam, int tier)
         {
             float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f);
-            if (Mathf.Abs(near[First] - Seen[0] * k) < 0.5f && cam.layerCullSpherical) return;
-            for (int i = 0; i < Seen.Length; i++) near[First + i] = Seen[i] * k;
+            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && cam.layerCullSpherical) return;
+            Zoom = Mathf.Max(k, 1);
+            for (int i = 0; i < SeenFrom.Length; i++) near[First + i] = SeenFrom[i] * k;
             cam.layerCullDistances = near;
             cam.layerCullSpherical = true;
         }
