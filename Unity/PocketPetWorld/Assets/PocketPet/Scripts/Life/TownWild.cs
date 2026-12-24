@@ -129,7 +129,7 @@ namespace PocketPet
         void Hill(float x, float z, float rx, float high, float rz, int seed)
         {
             const int Rings = 9, Around = 26;
-            float Rise(float far, float a) => high * Mathf.Pow(Mathf.Cos(Mathf.Min(far, 1) * Mathf.PI / 2), 1.6f) * (1 + 0.22f * Mathf.Sin(a * 3 + seed) * far + 0.13f * Mathf.Sin(a * 7 - seed) * far) - 0.05f;
+            float Rise(float far, float a) => high * Mathf.Pow(Mathf.Max(0, Mathf.Cos(Mathf.Min(far, 1) * Mathf.PI / 2)), 1.6f) * (1 + 0.22f * Mathf.Sin(a * 3 + seed) * far + 0.13f * Mathf.Sin(a * 7 - seed) * far) - 0.05f;
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             for (int r = 0; r <= Rings; r++)
                 for (int k = 0; k <= Around; k++)
