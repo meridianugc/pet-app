@@ -1,16 +1,96 @@
 PASS  standing inside the house  ((5.50, 0.00, 2.00))
-PASS  no errors: just standing at home  ()
+FAIL  no errors: just standing at home  (
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+      
+      Error: Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
+      )
 PASS  no aim ring at home  (ring False)
-PASS  the joystick walks you at home  (1.43 m)
+PASS  the joystick walks you at home  (1.00 m)
 PASS  no torn-down lights left on the lamp list  (32 glows)
 PASS  no errors: bought both lots, through a whole day  ()
 PASS  no aim ring with the estate  (ring False)
-PASS  the joystick walks you with the estate  (0.51 m)
+PASS  the joystick walks you with the estate  (1.48 m)
 FAIL  Fire draws the gun  (gunOut False)
 PASS  the gun goes away by itself  (gunOut False)
 PASS  no aim ring after  (ring False)
 PASS  no errors: draw and holster  ()
-PASS  the joystick walks you after holstering  (1.63 m)
+PASS  the joystick walks you after holstering  (1.03 m)
 PASS  no errors: weapon wheel  ()
 PASS  no errors: holding every gun  ()
 PASS  no aim ring after the guns  (ring False)
@@ -21,7 +101,7 @@ PASS  the Vipers gave up  (0 still after you)
 PASS  fight over: gun away  (gunOut False)
 PASS  fight over: no aim ring  (ring False)
 PASS  no errors: ambush at home  ()
-PASS  the joystick walks you after the fight  (0.74 m)
+PASS  the joystick walks you after the fight  (0.95 m)
 PASS  the save loads back  (54 guns)
 PASS  no errors: save and load  ()
-1 FAILED
+2 FAILED
