@@ -1,0 +1,402 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Aiming for yourself. Bullets go where the crosshair points and hit whatever is there: a head, a car door,
+    /// a wall. The aim help only slows the view over somebody and leans it gently toward them; it never fires or
+    /// picks a target for you. Everybody's bullets fly the same way, theirs too, so cover works because it's solid.
+    public partial class Life
+    {
+        bool aimHeld, aimOn, aimWas;
+        float aimPressedAt, bloom, hitShownAt = -9, suppressedAt = -9;
+        bool hitKill, aimOnFoe;
+        Vector3 aimPoint;
+        Foe helpFoe;
+
+        bool Aiming => gunOut && (aimHeld || aimOn) && rollLeft <= 0 && vaultAt < 0;
+        bool Shooty => Aiming || firing || Time.time - lastShotAt < 0.7f;
+        int GunNow => rangeOn ? rangeGun : Save.gun;
+
+        /// 0 off, 1 light, 2 strong. Kept between sessions.
+        static int AimHelp { get => PlayerPrefs.GetInt("aimhelp", 1); set => PlayerPrefs.SetInt("aimhelp", value); }
+
+        /// A quick tap leaves the gun up until you tap again; holding it down aims only while you hold.
+        void PressAim(bool down)
+        {
+            if (down)
+            {
+                if (!gunOut) { DrawGun(); if (!gunOut) return; }
+                aimWas = aimOn; aimHeld = true; aimOn = false; aimPressedAt = Time.unscaledTime;
+                return;
+            }
+            if (!aimHeld) return;
+            aimHeld = false;
+            aimOn = Time.unscaledTime - aimPressedAt < 0.28f && !aimWas;
+        }
+
+        void DrawGun()
+        {
+            if (Speed == 0) SetSpeed(1);
+            if (gunOut || GunNow < 0) return;
+            You.CancelAll();
+            gunOut = true;
+            nextShot = Mathf.Max(nextShot, Time.time + 0.3f);
+            lastShotAt = Mathf.Max(lastShotAt, Time.time - 4);     // out for a few seconds at least
+            PlayClip(Arms.Sound("rack"), 0.45f);
+        }
+
+        // ---------- Every frame ----------
+
+        void AimTick(float dt, bool show)
+        {
+            bool on = gunOut && show;
+            if (!on) { aimHeld = aimOn = false; }
+            if (Rig.Gun != on)
+            {
+                Rig.Gun = on;
+                if (on) { GunProbe.WarmUp(); if (Rig.Mode == CameraRig.View.Overview) Rig.FollowTarget = You.transform; }
+                else { Rig.Aim = 0; Rig.Drop = 0; Rig.Side = 1; Rig.LookScale = 1; }
+            }
+            // The map of what's solid is kept only while somebody might shoot.
+            bool fight = on || foes.Exists(f => f.Active && (f.Team != 1 || Save.wanted >= 2));
+            if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet)
+            {
+                var c = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+                FightMap.Tick(c, c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);
+                Bullets.Floor(FightMap.Ground);
+            }
+            else FightMap.Stop();
+
+            StanceTick(dt, on);
+            bloom = Mathf.MoveTowards(bloom, 0, dt * (Aiming ? 5.5f : 4));
+            lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
+            You.AimYaw = null;
+            You.Cap = !on ? 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
+            var pose = GunPose.On(You.Look);
+            pose.Strafe = on && Shooty && !inCover;
+            if (!on) return;
+            if (Aiming && You.Run && You.Moving) You.Cap = 1.7f;
+
+            Rig.Aim = Aiming ? 1 : 0;
+            var cam = Rig.Cam.transform;
+            var from = cam.position; var dir = cam.forward;
+            // Start past yourself, so you're never in your own way.
+            float past = Mathf.Max(0.3f, Vector3.Dot(You.transform.position + Vector3.up * 1.2f - from, dir) + 0.35f);
+            from += dir * past;
+            aimPoint = from + dir * 90;
+            float far = 90;
+            if (!rangeOn && FightMap.Ray(from, dir, far, out var wall, true, true, null, null)) { far = wall.Distance; aimPoint = wall.Point; }
+            foreach (var f in foes)
+            {
+                if (!f.Active || !BodyParts.Of(f.Body).Ray(from, dir, far, out float at, out _)) continue;
+                far = at; aimPoint = from + dir * at; lockFoe = f; aimOnFoe = true;
+            }
+            if (rangeOn && ShopIn != null)
+            {
+                far = 14;
+                for (int i = 0; i < ShopIn.Targets.Count; i++) if (TargetRay(i, from, dir, far, out float at)) { far = at; lockTarget = i; aimOnFoe = true; }
+                aimPoint = from + dir * far;
+            }
+            Help(cam, dt);
+            if (Shooty && !(inCover && !Aiming)) You.AimYaw = Quaternion.LookRotation(Flat(aimPoint - You.transform.position) + dir * 1e-3f).eulerAngles.y;
+
+            if (heldGun != null)
+            {
+                var hold = heldGun.GetComponent<GunHold>();
+                bool blind = inCover && firing && !Aiming && cover.Low;
+                hold.Raise = Shooty && rollLeft <= 0 && vaultAt < 0 ? 1 : 0;
+                hold.Blind = blind;
+                hold.Reload = reloadUntil > 0 ? Mathf.Clamp(1 - (reloadUntil - Time.time) / Arms.ReloadTime(GunNow), 0.01f, 1) : 0;
+                var g = You.transform.position + Vector3.up * GunHeight;
+                var to = aimPoint - g;
+                hold.Pitch = Shooty ? Mathf.Clamp(-Mathf.Atan2(to.y, Mathf.Max(0.5f, Flat(to).magnitude)) * Mathf.Rad2Deg, -45, 40) : 0;
+                if (hold.Reload > 0.2f && !magOut) { magOut = true; DropMagazine(hold); }
+                if (hold.Reload == 0) magOut = false;
+            }
+        }
+
+        bool magOut;
+
+        void DropMagazine(GunHold hold)
+        {
+            var gun = Arms.Guns[GunNow];
+            float floor = FightMap.On ? FightMap.Ground : You.transform.position.y;
+            if (gun.Type == Arms.Revolver) { for (int i = 0; i < Mathf.Min(6, gun.Mag); i++) Bullets.Case(hold.Port, hold.transform.right * 0.3f - Vector3.up * 0.4f, false); return; }
+            if (gun.Type == Arms.Shotgun && gun.Key != "saiga12") return;
+            if (gun.Key == "garand" || gun.Key == "win94" || gun.Key == "mosin") return;
+            Bullets.Magazine(hold.Well, hold.transform.rotation, Vector3.down * 0.6f + You.transform.right * -0.3f, floor);
+        }
+
+        /// How high the gun is, for where a bullet starts.
+        float GunHeight => Mathf.Max(0.45f, 1.42f - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
+
+        // ---------- The help ----------
+
+        /// Over somebody the view turns a little slower, and close to them it leans their way, only while you're
+        /// aiming or shooting. The nearer the crosshair already is, the more it helps; past a few degrees, nothing.
+        void Help(Transform cam, float dt)
+        {
+            Rig.LookScale = 1;
+            int help = AimHelp;
+            if (help == 0 || !Shooty || rangeOn && ShopIn == null) return;
+            float reach = help == 1 ? 5.5f : 10, best = reach;
+            Vector3 at = Vector3.zero, vel = Vector3.zero;
+            void Look(Vector3 p, Foe f, Vector3 v)
+            {
+                float a = Vector3.Angle(cam.forward, p - cam.position);
+                if (a >= best) return;
+                if (f != null && FightMap.On && !FightMap.Clear(You.transform.position + Vector3.up * GunHeight, p)) return;
+                best = a; at = p; helpFoe = f; vel = v;
+            }
+            float range = Arms.Guns[Mathf.Max(0, GunNow)].Range * 1.8f;
+            if (rangeOn) { for (int i = 0; i < ShopIn.Targets.Count; i++) if (targetUp[i] > 0.8f && targetLeft[i] > 0) Look(ShopIn.Targets[i].TransformPoint(new Vector3(0, 1.15f, 0)), null, Vector3.zero); }
+            else foreach (var f in foes)
+            {
+                if (!f.Active || Flat(f.Pos - You.transform.position).sqrMagnitude > range * range) continue;
+                var b = BodyParts.Of(f.Body);
+                Look(b.Chest, f, Vector3.zero);
+                if (Aiming) Look(b.Head, f, Vector3.zero);      // aim high and it helps you high
+            }
+            if (best >= reach) return;
+            float near = 1 - best / reach;
+            Rig.LookScale = Mathf.Lerp(1, help == 1 ? 0.6f : 0.42f, near);
+            var want = Quaternion.LookRotation(at - cam.position).eulerAngles; var now = cam.eulerAngles;
+            float pull = (help == 1 ? 9f : 34f) * (0.35f + near) * dt;
+            float dy = Mathf.DeltaAngle(now.y, want.y), dx = Mathf.DeltaAngle(now.x, want.x), len = Mathf.Sqrt(dx * dx + dy * dy);
+            if (len < 0.05f) return;
+            float k = Mathf.Min(1, pull / len);
+            Rig.Yaw += dy * k; Rig.ShoulderPitch += dx * k * 0.6f;
+        }
+
+        void NextAimHelp()
+        {
+            AimHelp = (AimHelp + 1) % 3;
+            Hud.Say(AimHelp == 0 ? "Aim help off" : AimHelp == 1 ? "Light aim help" : "Strong aim help", Hud.Mint, 1.4f);
+        }
+
+        // ---------- Your shots ----------
+
+        /// How far a shot can stray right now, in degrees each way.
+        float Spread(Arms.Gun gun)
+        {
+            float loose = 1 - gun.Accuracy, steady = 1 - AimLevel * 0.03f;
+            float s = Aiming ? 0.12f + loose * 1.3f : 1.1f + loose * 4.2f;
+            if (gun.Type == Arms.SniperRifle && !Aiming) s += 3;
+            if (You.Moving && !inCover) s += Aiming ? 0.55f : 1.3f;
+            if (crouched || inCover) s *= 0.7f;
+            if (inCover && !Aiming) s = 5.5f + loose * 4;           // held over the top, without looking
+            if (Deployed && Save.armyMedals != null && Save.armyMedals.Contains("Silver Star")) s *= 0.8f;
+            return s * steady + bloom;
+        }
+
+        static (float up, float side, float grow) Kick(Arms.Gun gun)
+        {
+            float d = gun.Damage;
+            switch (gun.Type)
+            {
+                case Arms.Pistol: return (0.7f + d * 0.03f, 0.35f, 0.5f + d * 0.012f);
+                case Arms.Revolver: return (1.2f + d * 0.035f, 0.5f, 1.1f);
+                case Arms.Smg: return (0.28f + d * 0.012f, 0.26f, 0.22f);
+                case Arms.Shotgun: return (3.6f, 0.8f, 1.6f);
+                case Arms.SniperRifle: return (2.2f + d * 0.016f, 0.6f, 2.4f);
+                case Arms.Lmg: return (0.42f + d * 0.006f, 0.45f, 0.3f);
+                default: return gun.Auto ? (0.4f + d * 0.009f, 0.32f, 0.34f) : (1.1f + d * 0.012f, 0.35f, 0.9f);
+            }
+        }
+
+        static float FlashSize(Arms.Gun gun) => gun.Type == Arms.Shotgun || gun.Type == Arms.SniperRifle ? 0.62f : gun.Type == Arms.Lmg || gun.Type == Arms.Rifle ? 0.5f : gun.Type == Arms.Revolver ? 0.46f : 0.34f;
+
+        readonly Dictionary<Foe, (float dmg, Vector3 at, bool head)> struck = new Dictionary<Foe, (float, Vector3, bool)>();
+
+        void FireShot(Arms.Gun gun, int g)
+        {
+            var hold = heldGun != null ? heldGun.GetComponent<GunHold>() : null;
+            var start = You.transform.position + Vector3.up * GunHeight;
+            var muzzle = Muzzle(heldGun, start + You.transform.forward * 0.4f);
+            var line = aimPoint - start;
+            if (Vector3.Dot(Flat(line), Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward) < 0.2f) line = Rig.Cam.transform.forward;    // something right against the barrel
+            line.Normalize();
+            float cone = Spread(gun);
+            lastShotFrom = start; lastShotPower = GorePower(gun);
+            int pellets = gun.Type == Arms.Shotgun ? 8 : 1;
+            struck.Clear();
+            Vector3 end = start + line * 60; int target = -1;
+            for (int i = 0; i < pellets; i++)
+            {
+                var d = Stray(line, pellets > 1 ? cone * 0.5f + 2.1f : cone);
+                var e = Fly(start, d, gun, gun.Damage * (pellets > 1 ? 1.25f / pellets : 1), null, inCover ? cover.Car : null, inCover ? cover.Box : null, i < 3, ref target);
+                if (i == 0) end = e;
+            }
+            bool quiet = false;
+            Shot(muzzle, end, gun, true);
+            if (hold != null)
+            {
+                hold.Fired(Mathf.Clamp(gun.Damage / 40f, 0.35f, 1.3f));
+                if (gun.Type != Arms.Revolver && !quiet) Bullets.Case(hold.Port, hold.transform.right, gun.Type == Arms.Shotgun);
+            }
+            var k = Kick(gun);
+            float calm = (crouched || inCover ? 0.75f : 1) * (1 - AimLevel * 0.03f);
+            Rig.KickBy(k.up * calm, Random.Range(-1f, 1f) * k.side * calm);
+            bloom = Mathf.Min(3.2f, bloom + k.grow * calm);
+
+            bool any = struck.Count > 0;
+            foreach (var kv in struck)
+            {
+                HitFoe(kv.Key, kv.Value.dmg * (1 + AimLevel * 0.03f), kv.Value.at);
+                hitShownAt = Time.unscaledTime; hitKill = kv.Key.Down;
+                if (foes.Count == 0) break;      // that one ended the fight
+            }
+            if (any) TrainAim(3);
+            if (target >= 0) { HitTarget(target, end); hitShownAt = Time.unscaledTime; hitKill = false; }
+            if (Deployed) DeployFired(start, end, any);
+        }
+
+        static Vector3 Stray(Vector3 d, float degrees)
+        {
+            // Mostly near the middle, now and then out at the edge.
+            float a = Random.Range(0f, Mathf.PI * 2), r = degrees * Mathf.Sqrt(Random.value) * Mathf.Lerp(0.55f, 1, Random.value);
+            var right = Vector3.Cross(Vector3.up, d).normalized; var up = Vector3.Cross(d, right);
+            return (d + (right * Mathf.Cos(a) + up * Mathf.Sin(a)) * Mathf.Tan(r * Mathf.Deg2Rad)).normalized;
+        }
+
+        bool TargetRay(int i, Vector3 p, Vector3 d, float max, out float at)
+        {
+            at = max;
+            if (targetUp[i] < 0.8f || targetLeft[i] <= 0) return false;
+            var t = ShopIn.Targets[i]; var n = t.forward; float down = Vector3.Dot(n, d);
+            if (Mathf.Abs(down) < 1e-3f) return false;
+            float k = Vector3.Dot(t.TransformPoint(new Vector3(0, 0, -0.03f)) - p, n) / down;
+            if (k < 0 || k > max) return false;
+            var q = t.InverseTransformPoint(p + d * k);
+            if (!(Mathf.Abs(q.x) < 0.31f && q.y > 0.75f && q.y < 1.55f) && (new Vector2(q.x, q.y - 1.72f)).sqrMagnitude > 0.17f * 0.17f) return false;
+            at = k; return true;
+        }
+
+        // ---------- Any bullet ----------
+
+        static float Fall(Arms.Gun gun, float d)
+        {
+            if (gun.Type == Arms.Shotgun) return Mathf.Lerp(1, 0.2f, Mathf.InverseLerp(gun.Range * 0.4f, gun.Range * 2, d));
+            return Mathf.Lerp(1, 0.4f, Mathf.InverseLerp(gun.Range, gun.Range * 2.5f, d));
+        }
+
+        /// Flies one bullet (or one pellet) until something stops it. By is whoever fired it, null for you. What it
+        /// does to you or your crew happens here; what it does to them is added up in struck, so a shotgun blast lands
+        /// as one hit.
+        Vector3 Fly(Vector3 from, Vector3 d, Arms.Gun gun, float dmg, Foe by, Car skip, FightMap.Box skipBox, bool leaves, ref int target)
+        {
+            float gone = 0, power = GorePower(gun);
+            for (int leg = 0; leg < 4; leg++)
+            {
+                float far = 120 - gone;
+                bool solid = false; FightMap.Hit wall = default;
+                if (rangeOn) far = 13;
+                else if (FightMap.On && FightMap.Ray(from, d, far, out wall, true, true, skip, skipBox)) { solid = true; far = wall.Distance; }
+                Foe foe = null; Ally ally = null; bool me = false; var part = BodyParts.Part.Chest;
+                if (by == null)
+                {
+                    foreach (var f in foes)
+                    {
+                        if (!f.Active) continue;
+                        if (BodyParts.Of(f.Body).Ray(from, d, far, out float at, out var p)) { far = at; foe = f; part = p; }
+                        else if (f.Phase != 0 && Near(from, d, far, f.Pos + Vector3.up) < 1.1f) f.Pinned = Time.time;      // that was close: heads down
+                    }
+                    if (rangeOn && ShopIn != null) for (int i = 0; i < ShopIn.Targets.Count; i++) if (TargetRay(i, from, d, far, out float at)) { far = at; target = i; }
+                }
+                else
+                {
+                    if (!InCar && !dying && BodyParts.Of(You.Look).Ray(from, d, far, out float at, out var p)) { far = at; me = true; part = p; }
+                    else if (!InCar && Near(from, d, far, You.transform.position + Vector3.up) < 1.3f) suppressedAt = Time.time;
+                    foreach (var a in allies) if (a.Active && BodyParts.Of(a.Body).Ray(from, d, far, out float at2, out var p2)) { far = at2; ally = a; me = false; part = p2; }
+                }
+                var end = from + d * far; gone += far;
+                float hurts = dmg * Fall(gun, gone);
+                if (foe != null)
+                {
+                    float k = part == BodyParts.Part.Head ? 2.6f : part == BodyParts.Part.Leg ? 0.6f : part == BodyParts.Part.Arm ? 0.55f : 1;
+                    struck.TryGetValue(foe, out var had);
+                    struck[foe] = (had.dmg + hurts * k, had.dmg > 0 && !(part == BodyParts.Part.Head) ? had.at : end, had.head || part == BodyParts.Part.Head);
+                    return end;
+                }
+                if (me) { Hurt(hurts * (part == BodyParts.Part.Head ? 1.4f : part == BodyParts.Part.Chest ? 1 : 0.6f), end); return end; }
+                if (ally != null) { HurtAlly(ally, hurts, end); return end; }
+                if (!solid) return end;
+                if (leaves) Land(wall, from, d, power);
+                if (wall.Car == null) return end;
+                // Glass only cracks. Doors stop most pistol rounds; rifles come through weaker. The engine stops nearly everything.
+                float through = wall.Part == FightMap.CarPart.Glass ? 0.9f
+                    : wall.Part == FightMap.CarPart.Engine || wall.Part == FightMap.CarPart.Wheel ? (gun.Type == Arms.SniperRifle && Random.value < 0.3f ? 0.35f : 0)
+                    : gun.Type == Arms.SniperRifle ? 0.8f : gun.Type == Arms.Rifle || gun.Type == Arms.Lmg ? (Random.value < 0.75f ? 0.6f : 0) : Random.value < 0.18f ? 0.4f : 0;
+                if (through <= 0) return end;
+                dmg *= through; power *= through; from = end + d * 0.03f; skip = wall.Car;
+            }
+            return from;
+        }
+
+        /// How close a bullet's path comes to a spot.
+        static float Near(Vector3 p, Vector3 d, float len, Vector3 q) { float t = Mathf.Clamp(Vector3.Dot(q - p, d), 0, len); return (p + d * t - q).magnitude; }
+
+        float landSoundAt;
+
+        /// What a bullet does to what it hits: dust and chips off a wall, sparks and a hole in a car, cracked glass.
+        void Land(FightMap.Hit h, Vector3 from, Vector3 d, float power)
+        {
+            var kind = h.Car == null ? Bullets.Kind.Stone : h.Part == FightMap.CarPart.Glass ? Bullets.Kind.Glass : h.Part == FightMap.CarPart.Wheel ? Bullets.Kind.Soft : Bullets.Kind.Metal;
+            var car = h.Car; bool wheel = h.Part == FightMap.CarPart.Wheel;
+            if (Time.time - landSoundAt > 0.05f)
+            {
+                landSoundAt = Time.time;
+                float loud = Mathf.Clamp01(1 - (h.Point - You.transform.position).magnitude / 32) * 0.5f;
+                Sfx(kind == Bullets.Kind.Glass ? "impactGlass_light_001" : kind == Bullets.Kind.Metal ? (Random.value < 0.5f ? "impactPlate_light_000" : "impactTin_medium_001") : "impactGeneric_light_002", loud);
+            }
+            var at = h.Point; var n = h.Normal;
+            bool pane = car == null && !h.Ground && FightMap.Pane(from, d, h.Distance + 0.8f, out at, out n);
+            if (!pane) { at = h.Point; n = h.Normal; }
+            void Crack()
+            {
+                Bullets.Burst(at, n, d, Bullets.Kind.Glass, power); Bullets.Mark(at + n * 0.004f, n, Bullets.Kind.Glass, power);
+                if ((at - You.transform.position).sqrMagnitude < 30 * 30) Sfx("impactGlass_light_001", 0.35f);
+            }
+            bool asked = GunProbe.Ask(from, d, h.Distance, 0.12f, car != null ? 1.3f : 0.45f, look =>
+            {
+                bool there = look.At(0, 0, out var p, out var up);
+                // The post between two windows, or the window itself.
+                if (pane && (!there || Vector3.Dot(p - at, d) > -0.005f)) { Crack(); return; }
+                if (!there) { if (car == null) Bullets.Burst(at, n, d, kind, power * 0.7f); return; }
+                Bullets.Burst(p, up, d, kind, power);
+                if (!wheel) Bullets.Mark(p + up * 0.004f, up, kind, power, car);
+            });
+            // No time to look: what flies off still shows, only the hole is left out.
+            if (!asked) { if (pane) Crack(); else Bullets.Burst(at, n, d, kind, power * 0.8f); }
+        }
+
+        // ---------- Their shots ----------
+
+        /// One shot from somebody else, at you or one of your crew: a real bullet with their aim on it, so a car
+        /// door, a planter or a wall in between stops it.
+        void FoeShot(Foe f, Arms.Gun gun, Ally ally, float d)
+        {
+            float hurts = gun.Damage * (f.Team == 1 ? 0.5f : f.Team == 2 ? 0.3f : 0.45f);
+            var hold = f.Held != null ? f.Held.GetComponent<GunHold>() : null;
+            var start = f.Pos + Vector3.up * ((FightMap.On ? FightMap.Ground - f.Pos.y : 0) + 1.42f - f.CrouchNow * 0.52f);
+            var muzzle = Muzzle(f.Held, start);
+            var b = BodyParts.Of(ally != null ? ally.Body : You.Look);
+            var goal = b.Chest;
+            if (FightMap.On && !FightMap.Clear(start, goal) && FightMap.Clear(start, b.Head)) goal = b.Head;
+            float err = 1.5f + (1 - gun.Accuracy) * 2.2f - AimLevel * 0.05f + (You.Moving && ally == null ? 0.9f : 0) + (f.Phase == 0 ? 1.4f : 0) + (Time.time - f.Seen < 0.5f ? 1.2f : 0) + (d < 6 ? 1.5f : 0);
+            if (rollLeft > 0 && ally == null) err += 3;
+            lastShotFrom = start; lastShotPower = GorePower(gun);
+            int pellets = gun.Type == Arms.Shotgun ? 4 : 1, none = -1;
+            var end = goal;
+            for (int i = 0; i < pellets; i++)
+            {
+                var e = Fly(start, Stray((goal - start).normalized, err), gun, hurts / pellets, f, f.HasHide ? f.Hide.Car : null, f.HasHide ? f.Hide.Box : null, i == 0, ref none);
+                if (i == 0) end = e;
+                if (dying || !foes.Contains(f)) break;
+            }
+            Shot(muzzle, end, gun, false);
+            if (hold != null) { hold.Fired(0.7f); if (d < 18 && gun.Type != Arms.Revolver) Bullets.Case(hold.Port, hold.transform.right, gun.Type == Arms.Shotgun); }
+        }
+    }
+}

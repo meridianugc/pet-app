@@ -84,10 +84,14 @@ namespace PocketPet
             yield return null;
             Put(new[] { "computerScreen" }, V(14.0f, 1.0f, 4.2f), 0, V(0.45f, 0.4f, 0.2f), false);
             yield return null;
-            var counter = Group("Counter", V(14.5f, 0, 4.2f));
-            Station(counter, "work", "The counter", V(14.5f, 0, 5.3f), 180);
+            // The till end is yours to work, the far end is where shoppers pick things out.
+            var counter = Group("Counter", V(14.0f, 0, 4.2f)); Tap(counter, 2.0f);
+            Station(counter, "work", "The counter", V(14.0f, 0, 5.3f), 180);
             yield return null;
-            Station(Group("Decor", V(14.5f, 0, 4.0f)), "buy", "Decor counter", V(14.5f, 0, 3.1f), 0);
+            var decor = Group("Decor", V(15.5f, 0, 4.2f)); Tap(decor, 1.0f);
+            Put(new[] { "candles" }, V(15.75f, 1.02f, 4.2f), 0, V(0.4f, 0.2f, 0.18f), false); Put(new[] { "lampSquareTable" }, V(15.25f, 1.02f, 4.25f), 0, V(0.28f, 0.45f, 0.28f), false);
+            Station(decor, "buy", "Decor counter", V(15.5f, 0, 3.1f), 0);
+            void Tap(GameObject g, float wide) { var c = g.AddComponent<BoxCollider>(); c.center = V(0, 0.65f, 0); c.size = V(wide, 1.3f, 0.8f); }
             yield return null;
             Stander("clerk", "Casual2_Female", seed + 3, V(14.5f, 0, 5.0f), 180, PocketPet.Gesture.Kind.Type, P(14.0f, 1.1f, 4.2f));
             yield return null;

@@ -310,7 +310,9 @@ namespace PocketPet
         static readonly List<Vector2> su = new List<Vector2>(65000);
         static readonly List<Vector4> stan = new List<Vector4>(65000);
         static readonly List<int> st = new List<int>(100000);
-        static readonly Dictionary<int, int> smap = new Dictionary<int, int>(65000);
+        // Where each corner of a part went in the shape being filled, good only where smark holds this shape's number.
+        static int[] smap = new int[65000], smark = new int[65000];
+        static int sround;
         static readonly List<int> bulk = new List<int>(100000), fine = new List<int>(100000);
         public static long FineTriangles, AllTriangles;
 
@@ -360,6 +362,7 @@ namespace PocketPet
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
+            long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
             bool one = Chart && shadows && order.Count > 2;
             if (one) Shade(root.transform, release);
@@ -375,15 +378,17 @@ namespace PocketPet
                     for (int start = 0; start < T.Count;)
                     {
                         // Take whole quads/triangles until the vertex budget is used.
-                        var map = smap; var v = sv; var n = sn; var u = su; var t = st;
-                        map.Clear(); v.Clear(); n.Clear(); u.Clear(); t.Clear();
+                        if (smap.Length < p.V.Count) { smap = new int[p.V.Count * 2]; smark = new int[p.V.Count * 2]; }
+                        var map = smap; var mark = smark; int round = ++sround; var v = sv; var n = sn; var u = su; var t = st;
+                        v.Clear(); n.Clear(); u.Clear(); t.Clear();
                         int k = start;
                         while (k < T.Count && v.Count < Max)
                         {
                             for (int q = 0; q < 3; q++)
                             {
                                 int src = T[k + q];
-                                if (!map.TryGetValue(src, out int dst)) { dst = v.Count; map[src] = dst; v.Add(p.V[src]); n.Add(p.N[src]); u.Add(p.U[src]); }
+                                int dst = map[src];
+                                if (mark[src] != round) { mark[src] = round; map[src] = dst = v.Count; v.Add(p.V[src]); n.Add(p.N[src]); u.Add(p.U[src]); }
                                 t.Add(dst);
                             }
                             k += 3;
@@ -406,6 +411,7 @@ namespace PocketPet
             }
             foreach (var p in parts.Values) Spare(p);
             parts.Clear(); order.Clear();
+            Launch.Job("filling kits (with packing)", began);
             return root;
         }
     }

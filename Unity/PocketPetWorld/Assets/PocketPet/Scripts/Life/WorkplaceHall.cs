@@ -72,7 +72,7 @@ namespace PocketPet
             if (shop == null) shop = keepShop;
             (NextBizId, NextBizRoom, NextBizName, NextBizColor) = (shop[0], shop[1], shop[2], shop[3]);
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            try { if (!steps.MoveNext()) steps = null; }
+            try { if (!steps.MoveNext()) { steps = null; FitSpots(); } }
             catch { steps = null; throw; }
             finally
             {

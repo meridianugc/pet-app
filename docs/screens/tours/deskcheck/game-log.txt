@@ -1,0 +1,50 @@
+16:Forcing GfxDevice: OpenGL Core
+17:kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+18-GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+19-Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+20-Vendor:   Mesa
+21-Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+22-GLES:     0
+23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+--
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 907031008
+31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+34-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+35-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+36-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+--
+39:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+40-Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+41-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+42-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+43-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+44-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+45-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+--
+49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+51-Begin MonoManager ReloadAssembly
+52-- Loaded All Assemblies, in  0.073 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
+54-[Physics::Module] Selected backend.
+55-[Physics::Module] Name: PhysX
+--
+72:[PocketPet] Catalog has 583 models.
+73-Look rotation viewing vector is zero
+74-Look rotation viewing vector is zero
+75-PocketPet Gas stations added: 9 (249 ms), index+audit 608 ms | Solids audit: 8225 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28546 meshes, 157458 upright cells
+76:[PocketPet] Groves on open land: 311
+77:[PocketPet] Street paint: 16768 pieces into 701
+78:[PocketPet] Sorted by size: 18555 and 3796
+79:[PocketPet] Spare mesh copies freed: 183 meshes, 0 MB
+80:[PocketPet] Town shapes: 10375 shapes, 682 MB, can come and go; 1548k of 2234k kit triangles are fine; file 688 MB, 10433 written so far. Staying put, off: Winter Festival 1 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+81:[PocketPet] LAUNCH 34.4 s: 4.4 s before the game's code ran (engine 0.1), 30.0 s building the world, script memory cleaned 392 times. Shared jobs: packing 2.3 s (19806), saving shapes 0.3 s (19806), to the graphics chip 0.1 s (19806), waiting for the file 0.0 s (10433). Slowest steps: rest 4.12, Pinecrest 3.36, I10WestDressing 2.75, StreetLife 2.53, HighwayExtras 2.35, SetUpTown 1.93, first pictures 1.49, PalmShores 1.32, SilverBay 0.99, CleanUpWorld 0.86, home, people and screens 0.84, BeltwayDressing 0.83, Airport 0.48, Shops 0.45
+82:[PocketPet] Launch steps: your save 6, home, people and screens 837, SetUpMochi 1, SetUpShower 6, SetUpOutside 0, SetUpPhone 1, road plan 37, PlanOverpasses 3, PlanI10 7, PlanI35 14, PlanDiagonals 35, PlanBeltway 18, PlanI10West 5, I10WestBeltCuts 0, PlanUS287 4, PlanCargo 1, roads 265, Houses 128, Shops 453, Park 27, GasStation 6, Dealer 5, Willow 114, Highway 12, Flats 101, LoopHighway 67, City 413, Skyline 266, Overpasses 121, HighwayExtras 2351, DuneLand 29, CottageLand 48, SilverBay 989, I10Dressing 180, I35Dressing 99, DiagonalDressing 315, BeltwayDressing 825, I10WestDressing 2753, US287Dressing 47, PalmShores 1323, Pinecrest 3357, Airport 476, DragStrip 121, Legends 28, DriftPark 96, F1Circuit 307, EastgateField 29, FarPlaces 354, Lamps 1, StreetLife 2527, SetUpTown 1928, SetUpWork 140, SetUpHustles 153, SetUpPeople 164, SetUpCapybaras 52, SetUpCars 234, SetUpGigs 146, SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 31, SetUpMoves 9, SetUpWillow 2, SetUpGarage 61, SetUpGunRoom 71, SetUpSuperCar 14, RestoreOldCars 0, RefreshFleet 1, SetUpLiftRide 7, SetUpStreetSales 1, SetUpFlats 17, SetUpPolice 5, SetUpClub 18, SetUpLounge 1, SetUpCeo 13, SetUpDunes 23, SetUpPalm 38, SetUpPalmLife 6, SetUpPinecrest 29, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 146, SetUpSniper 200, SetUpCooking 5, SetUpAirport 35, SetUpPhoneApps 0, SetUpStrip 10, SetUpSlide 3, SetUpCircuit 0, SetUpGarages 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 29, SetUpFun 8, SetUpAuto 44, SetUpField 25, CleanUpWorld 858, Wild 14, Bundle 280, Sort 122, MeshDiet 116, ShapeShelf.Open 61, rest 4123, first pictures 1491
+83-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+84-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 317382.
+85-Total: 121.671929 ms (FindLiveObjects: 32.211433 ms CreateObjectMapping: 6.689335 ms MarkObjects: 76.597083 ms  DeleteObjects: 6.173427 ms)
+86-
+87:[PocketPet] World built, holding 2.24 GB (engine 438 of 585 MB, scripts 241 of 285 MB, graphics 0 MB, town shapes 680 of 682 MB)
+88-[Voice] F0: Is that one ours?

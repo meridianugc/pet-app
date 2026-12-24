@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 1070235360
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 830741232
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,87 +26,33 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.093 seconds
+52-- Loaded All Assemblies, in  0.094 seconds
 53-- Finished resetting the current domain, in  0.003 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
 72:[PocketPet] Catalog has 583 models.
-73-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-74-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-75-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-76-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-77-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-78-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
---
-24682:[PocketPet] Groves on open land: 363
-24683-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-24684-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-24685-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-24686-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-24687-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-24688-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-26441:[PocketPet] Street paint: 17233 pieces into 879
-26442:[PocketPet] Sorted by size: 17683 and 3793
-26443-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-26444-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-26445-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-26446-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-26447-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-26448-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-33355:[PocketPet] Spare mesh copies freed: 3748 meshes, 0 MB
-33356-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33357-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33358-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33359-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33360-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33361-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-33513:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-33514-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33515-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33516-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33517-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-33518-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-33519-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
---
-34014:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34015-[deploy] map at (4400.00, 0.00, 1600.00), squad 4, grid walkable at spawn True
-34016:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34017-[Voice] M2: Weapons tight. Nobody fires unless I say so. Move out.
-34018:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34019-[Voice] F5: Smells like oranges. Kids waving at us.
-34020-[deploy] patrol stage 2, civilians 10, hold fire True
-34021-[Voice] M2: CONTACT! Rooftops and the alley! Weapons free!
-34022-[deploy] after ambush: stage 3, Red Talon 5
-34023:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34024-[Voice] M2: Market's clear. Head count, then back to the FOB.
-34025-[deploy] cleared: stage 4
-34026-[Voice] M2: Compound's north-east. Stay on me and watch the rooftops.
-34027:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34028-[deploy] compound stage 2, Red Talon 7
-34029:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34030-[Voice] M2: Compound clear. Put the charge on that cache.
-34031-[Voice] M2: Charge set! Everybody out, thirty meters!
-34032-[Voice] M4: WOO! That's a lot of rifles they won't be using.
-34033-[deploy] compound after blast: stage 5
-34034-[Voice] M2: West end of the main street. Quiet till we're close.
-34035:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34036-[Voice] M2: Guards down. Get inside and get her out.
-34037-[Voice] F54289271: You came! I thought nobody would come.
-34038-[deploy] rescue stage 4, hostage True
-34039:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34040-[Voice] M2: Sandbags by the gate. Nobody gets past us.
-34041:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34042-[deploy] hold stage 2, wave 1, Red Talon 5
-34043:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34044-[deploy] home: deployed False, issued gun back True, missions 1, medals Combat Infantry Badge
-34045:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-34046-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-34047-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-34048-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-34049-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
-34050-Unsupported conversion of vertex data (format 0 to 5, dimensions 3 to 4)
-34051-Unsupported conversion of vertex data (format 0 to 5, dimensions 4 to 4)
+73-Look rotation viewing vector is zero
+74-Look rotation viewing vector is zero
+75-PocketPet Gas stations added: 9 (312 ms), index+audit 695 ms | Solids audit: 8225 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28546 meshes, 157458 upright cells
+76:[PocketPet] Groves on open land: 311
+77:[PocketPet] Street paint: 16768 pieces into 701
+78:[PocketPet] Sorted by size: 18555 and 3796
+79:[PocketPet] Spare mesh copies freed: 183 meshes, 0 MB
+80:[PocketPet] Town shapes: 10375 shapes, 682 MB, can come and go; 1548k of 2234k kit triangles are fine; file 688 MB, 10433 written so far. Staying put, off: Winter Festival 1 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+81:[PocketPet] LAUNCH 35.9 s: 2.8 s before the game's code ran (engine 0.1), 33.0 s building the world, script memory cleaned 386 times. Shared jobs: packing 3.0 s (19854), saving shapes 0.4 s (19854), to the graphics chip 0.1 s (19854), waiting for the file 0.0 s (10433). Slowest steps: Pinecrest 4.14, I10WestDressing 3.46, HighwayExtras 3.17, StreetLife 2.79, SetUpTown 2.63, PalmShores 1.60, first pictures 1.46, rest 1.24, SilverBay 1.24, home, people and screens 1.14, BeltwayDressing 1.02, CleanUpWorld 1.01, Airport 0.58, Shops 0.56
+82:[PocketPet] Launch steps: your save 5, home, people and screens 1142, SetUpMochi 1, SetUpShower 7, SetUpOutside 0, SetUpPhone 1, road plan 46, PlanOverpasses 4, PlanI10 9, PlanI35 17, PlanDiagonals 41, PlanBeltway 24, PlanI10West 6, I10WestBeltCuts 1, PlanUS287 5, PlanCargo 1, roads 368, Houses 155, Shops 558, Park 31, GasStation 8, Dealer 6, Willow 135, Highway 12, Flats 128, LoopHighway 92, City 515, Skyline 360, Overpasses 144, HighwayExtras 3170, DuneLand 38, CottageLand 62, SilverBay 1236, I10Dressing 238, I35Dressing 119, DiagonalDressing 394, BeltwayDressing 1015, I10WestDressing 3463, US287Dressing 52, PalmShores 1595, Pinecrest 4136, Airport 583, DragStrip 145, Legends 30, DriftPark 103, F1Circuit 353, EastgateField 36, FarPlaces 448, Lamps 1, StreetLife 2789, SetUpTown 2628, SetUpWork 183, SetUpHustles 172, SetUpPeople 198, SetUpCapybaras 49, SetUpCars 256, SetUpGigs 157, SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 80, SetUpMoves 8, SetUpWillow 2, SetUpGarage 82, SetUpGunRoom 185, SetUpSuperCar 17, RestoreOldCars 0, RefreshFleet 1, SetUpLiftRide 9, SetUpStreetSales 2, SetUpFlats 21, SetUpPolice 6, SetUpClub 24, SetUpLounge 2, SetUpCeo 17, SetUpDunes 37, SetUpPalm 50, SetUpPalmLife 7, SetUpPinecrest 35, SetUpCoop 2, SetUpCottage 4, SetUpBowl 0, SetUpTowers 185, SetUpSniper 215, SetUpCooking 7, SetUpAirport 56, SetUpPhoneApps 0, SetUpStrip 9, SetUpSlide 2, SetUpCircuit 0, SetUpGarages 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 27, SetUpFun 9, SetUpAuto 39, SetUpField 33, CleanUpWorld 1008, Wild 15, Bundle 368, Sort 119, MeshDiet 109, ShapeShelf.Open 76, rest 1237, first pictures 1457
+83-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+84-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 317671.
+85-Total: 156.176723 ms (FindLiveObjects: 23.025021 ms CreateObjectMapping: 9.149850 ms MarkObjects: 118.668699 ms  DeleteObjects: 5.332402 ms)
+86-
+87:[PocketPet] World built, holding 2.20 GB (engine 435 of 583 MB, scripts 240 of 274 MB, graphics 0 MB, town shapes 680 of 682 MB)
+88-[deploy] map at (4400.00, 0.00, 2900.00), squad 4, grid walkable at spawn True
+89-[Voice] M2: Weapons tight. Nobody fires unless I say so. Move out.
+90:[PocketPet] Gun probe: works
+91-[Voice] F5: Smells like oranges. Kids waving at us.
+92-[deploy] patrol stage 2, civilians 10, hold fire True
+93-[Voice] M2: CONTACT! Rooftops and the alley! Weapons free!
+94-[deploy] after ambush: stage 3, Red Talon 5
+95-[Voice] M2: Market's clear. Head count, then back to the FOB.
+96-[deploy] cleared: stage 4

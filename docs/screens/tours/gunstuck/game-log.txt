@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 1037711280
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 881500080
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,28 +26,26 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.073 seconds
+52-- Loaded All Assemblies, in  0.065 seconds
 53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
 72:[PocketPet] Catalog has 583 models.
-73-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-74-Mesh bounds min=(-208.61, -nan, 1457.78), max=(-123.39, -nan, 1534.47). Please make sure the mesh is exported without any errors.
-75-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-76-Mesh bounds min=(-174.90, -nan, 1453.05), max=(-81.10, -nan, 1502.71). Please make sure the mesh is exported without any errors.
-77-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-78-Mesh bounds min=(-131.27, -nan, 1460.97), max=(-48.73, -nan, 1534.41). Please make sure the mesh is exported without any errors.
---
-162:[PocketPet] Groves on open land: 363
-163:[PocketPet] Street paint: 16377 pieces into 677
-164:[PocketPet] Sorted by size: 17694 and 3793
-165:[PocketPet] Spare mesh copies freed: 180 meshes, 0 MB
-166:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-167-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-168-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 295282.
-169-Total: 134.870522 ms (FindLiveObjects: 20.723974 ms CreateObjectMapping: 4.616203 ms MarkObjects: 102.831305 ms  DeleteObjects: 6.698439 ms)
-170-
-171:[PocketPet] World built, holding 2.16 GB (engine 405 of 535 MB, scripts 219 of 234 MB, graphics 0 MB)
-172:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-173-[Voice] M4: SWAT! Hands where we can see them!
+73-Look rotation viewing vector is zero
+74-Look rotation viewing vector is zero
+75-PocketPet Gas stations added: 9 (189 ms), index+audit 579 ms | Solids audit: 8225 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28546 meshes, 157458 upright cells
+76:[PocketPet] Groves on open land: 311
+77:[PocketPet] Street paint: 16768 pieces into 701
+78:[PocketPet] Sorted by size: 18555 and 3796
+79:[PocketPet] Spare mesh copies freed: 183 meshes, 0 MB
+80:[PocketPet] Town shapes: 10375 shapes, 682 MB, can come and go; 1548k of 2234k kit triangles are fine; file 688 MB, 10433 written so far. Staying put, off: Winter Festival 1 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+81:[PocketPet] LAUNCH 38.2 s: 8.9 s before the game's code ran (engine 0.1), 29.3 s building the world, script memory cleaned 386 times. Shared jobs: packing 2.1 s (19862), saving shapes 0.2 s (19862), to the graphics chip 0.1 s (19862), waiting for the file 0.0 s (10433). Slowest steps: I10WestDressing 3.63, Pinecrest 3.62, home, people and screens 3.07, StreetLife 2.30, HighwayExtras 2.18, SetUpTown 1.85, ShapeShelf.Open 1.76, PalmShores 1.19, first pictures 0.99, SilverBay 0.88, CleanUpWorld 0.77, Bundle 0.71, BeltwayDressing 0.70, Airport 0.43
+82:[PocketPet] Launch steps: your save 4, home, people and screens 3067, SetUpMochi 1, SetUpShower 5, SetUpOutside 0, SetUpPhone 1, road plan 37, PlanOverpasses 3, PlanI10 6, PlanI35 14, PlanDiagonals 33, PlanBeltway 17, PlanI10West 5, I10WestBeltCuts 1, PlanUS287 3, PlanCargo 1, roads 222, Houses 114, Shops 425, Park 25, GasStation 7, Dealer 4, Willow 97, Highway 7, Flats 91, LoopHighway 56, City 353, Skyline 243, Overpasses 104, HighwayExtras 2180, DuneLand 24, CottageLand 43, SilverBay 878, I10Dressing 162, I35Dressing 84, DiagonalDressing 265, BeltwayDressing 699, I10WestDressing 3627, US287Dressing 38, PalmShores 1188, Pinecrest 3624, Airport 431, DragStrip 112, Legends 22, DriftPark 78, F1Circuit 268, EastgateField 25, FarPlaces 313, Lamps 1, StreetLife 2303, SetUpTown 1850, SetUpWork 140, SetUpHustles 117, SetUpPeople 121, SetUpCapybaras 36, SetUpCars 117, SetUpGigs 97, SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 81, SetUpMoves 8, SetUpWillow 2, SetUpGarage 54, SetUpGunRoom 64, SetUpSuperCar 13, RestoreOldCars 0, RefreshFleet 1, SetUpLiftRide 6, SetUpStreetSales 1, SetUpFlats 28, SetUpPolice 4, SetUpClub 17, SetUpLounge 1, SetUpCeo 14, SetUpDunes 23, SetUpPalm 35, SetUpPalmLife 5, SetUpPinecrest 24, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 125, SetUpSniper 197, SetUpCooking 5, SetUpAirport 31, SetUpPhoneApps 0, SetUpStrip 10, SetUpSlide 1, SetUpCircuit 0, SetUpGarages 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 21, SetUpFun 3, SetUpAuto 25, SetUpField 23, CleanUpWorld 769, Wild 12, Bundle 713, Sort 78, MeshDiet 56, ShapeShelf.Open 1763, rest 319, first pictures 986
+83-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+84-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 317775.
+85-Total: 118.642654 ms (FindLiveObjects: 24.813217 ms CreateObjectMapping: 6.744749 ms MarkObjects: 82.564810 ms  DeleteObjects: 4.519241 ms)
+86-
+87:[PocketPet] World built, holding 2.22 GB (engine 435 of 583 MB, scripts 241 of 273 MB, graphics 0 MB, town shapes 680 of 682 MB)
+88:[PocketPet] Gun probe: works
+89-[Voice] M4: SWAT! Hands where we can see them!
