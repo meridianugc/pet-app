@@ -259,7 +259,7 @@ namespace PocketPet
             wanted.Clear();
             int from = jump ? 0 : shapes.Count * slice / Slices, to = jump ? shapes.Count : shapes.Count * (slice + 1) / Slices;
             slice = (slice + 1) % Slices;
-            float soon = Early + speed * 1.2f; int gone = 0;
+            float soon = Early + speed * 1.2f; int gone = 0, lateWas = TooLate;
             for (int i = from; i < to; i++)
             {
                 var s = shapes[i]; if (s.Fixed) continue;
@@ -267,6 +267,8 @@ namespace PocketPet
                 if (s.Mesh != null) { if (past > soon + Late - Early && s.Saved && !s.Coming && gone < (jump ? 0 : 60)) { PutAway(s); gone++; } }
                 else if (!s.Coming && past < soon) { if (past <= 0 && !jump) TooLate++; wanted.Add((past, s)); }
             }
+            // The view reached farther all at once (a new end of the view, a longer lens): say so in the log.
+            if (TooLate - lateWas > 20) Debug.Log("[PocketPet] " + (TooLate - lateWas) + " town shapes late at " + at + ", moved " + moved.ToString("0.0") + " m, view ends at " + cam.farClipPlane + ", lens " + cam.fieldOfView.ToString("0") + ", zoom " + Reach.Zoom.ToString("0.00") + ", nearest " + Closest().ToString("0") + " m inside");
             if (wanted.Count > 0)
             {
                 wanted.Sort(Nearest);
@@ -278,6 +280,8 @@ namespace PocketPet
             while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; if (n == 0) Thread.Sleep(1); }
             if (wanted.Count > 0) PerfLog.Did("fetched " + (wanted.Count - left) + " of " + wanted.Count + " town shapes");
         }
+
+        static float Closest() { float d = 0; foreach (var w in wanted) d = Mathf.Max(d, -w.d); return d; }
 
         static void Look(Camera main)
         {
