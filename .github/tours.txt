@@ -1,2 +1,8 @@
-strip
-# strip, at 60 steps a second
+longdrive
+memory
+viewsday
+viewsnight
+viewsolder
+gunstuck
+insides1
+airroads
