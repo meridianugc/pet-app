@@ -61,6 +61,7 @@ namespace PocketPet
             Save = Shooting ? new LifeSave() : LifeSave.Load();
             awayFrom = Save.lastSeen;
             if (!Shooting) StartCoroutine(AwayCheck(4f));
+            ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true;
             Home = Home.Build(transform);
             Rig = CameraRig.Build(transform, Home.Center);
             Rig.Bounds = new Rect(-8, -14, 30, 32);
@@ -69,6 +70,7 @@ namespace PocketPet
             Lighting.Build(transform, Rig.Cam);
             Perf = PerfLog.Build(transform);
             Perf.Free = Shooting;
+            Perf.Covered = () => Frozen && MapUp && (!Shooting || OnlyShots == "freeze");
             Perf.Where = () => (Abroad.Here != null ? Abroad.Here.Id : "home") + (InCar ? " driving " : Inside ? " inside " : " on foot ") + You.transform.position.ToString("0");
             You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f));
             Avatar.Player = You.transform;
@@ -134,6 +136,8 @@ namespace PocketPet
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
+            ShapeShelf.Open(Town.transform, Town.ShownWithin());
+            gameObject.AddComponent<ShapeShelfKeeper>().Rig = Rig;
             StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());
 
@@ -897,6 +901,7 @@ namespace PocketPet
             if (OnlyShots.StartsWith("views")) { yield return ViewShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "memory") { yield return MemoryShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "camera") { yield return CameraShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "routeline") { yield return RouteLineShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "longdrive") { yield return LongDriveShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gunmem") { yield return GunMemShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gunstuck") { yield return GunStuckShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -904,6 +909,7 @@ namespace PocketPet
             if (OnlyShots == "i35") { yield return I35Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "diag") { yield return DiagShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "belt" || OnlyShots == "beltloop" || OnlyShots == "beltexits" || OnlyShots == "i10w" || OnlyShots == "us287") { yield return BeltShots((n, w) => Snap(n, w), folder, OnlyShots == "beltloop"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "roadcheck") { yield return RoadCheckShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "cargo") { yield return CargoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "i10") { yield return I10Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "airroads") { yield return AirRoadShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

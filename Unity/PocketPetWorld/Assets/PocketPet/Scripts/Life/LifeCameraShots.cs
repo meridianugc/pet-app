@@ -73,6 +73,7 @@ namespace PocketPet
                     seenWas = seen; camYaw = yaw; carYaw = cy;
                     if (settle > 0) { settle--; seenV = v; turnWas = turn; carTurnWas = carTurn; continue; }
                     frames++;
+                    if (frames % 600 == 0) File.WriteAllText(Path.Combine(folder, "progress.txt"), name + " " + frames);     // a long leg isn't stuck
                     float across = Mathf.Abs(v.x - seenV.x), down = Mathf.Abs(v.y - seenV.y), off = Mathf.Abs(v.z - seenV.z), swing = Mathf.Abs(turn - turnWas), twitch = Mathf.Abs(carTurn - carTurnWas);
                     seenV = v; turnWas = turn; carTurnWas = carTurn;
                     shake += across + down + swing;

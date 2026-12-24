@@ -1,6 +1,6 @@
 I-35 North #9: 1206 m from (305.60, 0.00, -377.94) to (-112.41, 0.00, 474.24), steepest 9.4% at 1166, tightest 28 m at 1178
 I-35 South #10: 1205 m from (-123.59, 0.00, 473.76) to (294.40, 0.00, -378.06), steepest 8.0% at 113, tightest 39 m at 3
 north
-  done True in 75 s, bumps 0, furthest from the middle 2.0, height gap 0.1, at (-132.52, 0.00, 533.67)
+  done True in 77 s, bumps 0, furthest from the middle 3.0, height gap 0.1, at (-100.24, 0.00, 532.44)
 south
-  done True in 75 s, bumps 0, furthest from the middle 1.9, height gap 0.1, at (298.76, 0.00, -440.36)
+  done True in 76 s, bumps 0, furthest from the middle 1.6, height gap 0.1, at (295.35, 0.00, -455.29)

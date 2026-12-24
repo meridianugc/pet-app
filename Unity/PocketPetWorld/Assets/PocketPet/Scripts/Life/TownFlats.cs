@@ -49,6 +49,8 @@ namespace PocketPet
                 {
                     float z = n.P.z + dir * 22;
                     if (z > LoopN - 14 || z < LoopS + 14) continue;
+                    // Not with a post in the road next to it (the Loop 1 service road).
+                    for (int i = 0; i < 8 && (PostOnRoad(HighwayX - 8.2f, z) || PostOnRoad(HighwayX + 8.2f, z)); i++) z += dir * 2;
                     var g = new GameObject("Exit gantry").transform;
                     g.SetParent(root, false);
                     g.position = V(HighwayX, 0, z);

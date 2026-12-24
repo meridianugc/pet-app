@@ -1,0 +1,21 @@
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Runs the ShapeShelf once a frame, after everything that moves the camera.
+    [DefaultExecutionOrder(32000)]
+    public class ShapeShelfKeeper : MonoBehaviour
+    {
+        public CameraRig Rig;
+
+        void LateUpdate()
+        {
+            if (Rig == null || Rig.Cam == null) return;
+            // Rooms stand far north of the map. The street outside the door stays loaded while you're in one.
+            float z = Rig.Cam.transform.position.z;
+            PerfLog.At("ShapeShelf");
+            ShapeShelf.Tick(Rig.Cam, z > 2400);
+            PerfLog.At("");
+        }
+    }
+}

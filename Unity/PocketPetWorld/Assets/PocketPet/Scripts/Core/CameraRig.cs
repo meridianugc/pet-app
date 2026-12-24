@@ -412,11 +412,14 @@ namespace PocketPet
         }
         Vector3 shoulderPivotLast;
 
-        float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, headingLast, jolt, joltV;
+        float chaseYaw, chaseDist = 8, yawLag, liftLag, leanIn, lookSp, headingLast, jolt, joltV;
         Vector3 carLast, push, pushV;
 
         /// How far something in the way has moved the view from where it wants to be, and what (for the test drives).
-        public Vector3 Squeeze => push;
+        public Vector3 Squeeze => push + pulledBy;
+        /// How far along its line behind the car the camera sits: 1 is all the way back, less when a building is in the way.
+        float pull = 1, pullV, blockedFor, freeFor;
+        Vector3 pulledBy;
         public string SqueezedBy { get; private set; } = "";
 
         /// How far behind an eased value trails its target after the target moved by 'moved' in dt. Exact for
@@ -429,7 +432,7 @@ namespace PocketPet
         }
 
         /// The car hit something this hard (m/s): the view takes a knock.
-        public void Knock(float hit) { if (Mode == View.Chase && hit > 5) joltV += Mathf.Min(hit * 1.6f, 38); }
+        public void Knock(float hit) { if (Mode == View.Chase && hit > 5) joltV = Mathf.Min(joltV + hit * 1.6f, 38); }      // several bumps at once don't add up to a bigger one
         public float ChaseSlip;      // degrees sideways: in a slide the camera looks where the car is going, not where it points
         public float ChaseSpeed;     // the car's speed, so the camera eases back as you go faster
 
@@ -445,9 +448,11 @@ namespace PocketPet
             if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }
             float heading = Walker.eulerAngles.y - ChaseSlip * 0.75f;
             float sp = Mathf.Abs(ChaseSpeed);
+            // How far ahead you look goes with your speed, but eases: a sudden stop used to tip the whole view in one frame.
+            lookSp = snap ? sp : Mathf.Lerp(lookSp, sp, 1 - Mathf.Exp(-dt * 3.5f));
             var car = Walker.position;
             if ((car - carLast).sqrMagnitude > 25 * 25) snap = true;       // the car was moved somewhere else
-            if (snap) { yawLag = liftLag = 0; headingLast = heading; carLast = car; push = pushV = Vector3.zero; jolt = joltV = 0; }
+            if (snap) { yawLag = liftLag = 0; lookSp = sp; headingLast = heading; carLast = car; push = pushV = Vector3.zero; pull = 1; pullV = blockedFor = freeFor = 0; jolt = joltV = 0; }
             // The camera hangs off the car itself, a set distance back, and only the turn, the height and the
             // distance ease. (Easing its place in the world made the car shimmer whenever frames came unevenly.)
             yawLag = Mathf.Clamp(Trail(yawLag, Mathf.DeltaAngle(headingLast, heading), 4.2f, dt), -38, 38);
@@ -462,8 +467,13 @@ namespace PocketPet
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
             var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
             bool below = CargoTunnel.In(car);
-            var position = below ? CargoTunnel.CameraFit(car, ideal) : KeepOutOfBuildings(car, ideal, CloseChase ? 1.2f : 3);
-            SqueezedBy = position == ideal ? "" : "building ";
+            // A building behind the car pulls the camera in along its own line, so it keeps its place behind the
+            // car while you turn. (A push in world directions swung it sideways in corners.)
+            var clear = ideal;
+            ideal = below ? ideal : PullIn(car, ideal, CloseChase ? 1.2f : 3, snap, dt);
+            pulledBy = ideal - clear;
+            SqueezedBy = pull < 0.98f ? "building " : "";
+            var position = below ? CargoTunnel.CameraFit(car, ideal) : ideal;
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
@@ -477,7 +487,7 @@ namespace PocketPet
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
             push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);
-            float reach = 5.5f + sp * 0.4f;
+            float reach = 5.5f + lookSp * 0.4f;
             // Lean the view into the turn you're making, so you see where the road goes.
             leanIn = snap ? 0 : Mathf.Lerp(leanIn, yawLag * 0.45f, 1 - Mathf.Exp(-dt * 5));
             var ahead = at + Quaternion.Euler(0, chaseYaw + leanIn + Yaw, 0) * Vector3.forward * reach + Vector3.up * 1.1f;
@@ -496,7 +506,7 @@ namespace PocketPet
             float left = Mathf.Min(dt, 0.05f);
             for (; left > 0; left -= 0.01f) { float h = Mathf.Min(left, 0.01f); joltV += (-jolt * 260 - joltV * 13) * h; jolt += joltV * h; }
             var place = ideal + push;
-            Cam.transform.position = place + Vector3.up * jolt * 0.12f;
+            Cam.transform.position = place + Vector3.up * jolt * 0.06f;
             Cam.transform.rotation = Quaternion.LookRotation(ahead - place) * Quaternion.Euler(jolt, 0, 0);
             Focus = focusSmooth = Walker.position;
         }
@@ -547,46 +557,78 @@ namespace PocketPet
 
         static readonly System.Collections.Generic.List<Rect> nearSolids = new System.Collections.Generic.List<Rect>();
 
-        /// If a building stands between the car and the chase camera, slide the camera in to just
-        /// in front of the wall (and up a little) so it never ends up buried inside a building.
-        static Vector3 KeepOutOfBuildings(Vector3 car, Vector3 cam, float nearest)
+        /// Brings the camera in when a building is in its way, and back out once it's been clear for a moment, so a
+        /// row of shops with gaps doesn't pump it in and out.
+        Vector3 PullIn(Vector3 car, Vector3 cam, float nearest, bool snap, float dt)
         {
+            RoomBehind(car, cam, nearest, out float inside, out float blocked);
+            // Out in the open with only a corner across the view: that's gone again in a moment, so wait before moving.
+            blockedFor = blocked < inside ? blockedFor + dt : Mathf.Max(0, blockedFor - dt * 2);
+            float want = snap || blockedFor > 0.35f ? Mathf.Min(inside, blocked) : inside;
+            freeFor = want > pull + 0.01f ? freeFor + dt : 0;
+            if (snap) { pull = want; pullV = 0; }
+            // A soft spring: quick in, slow out. When the wall ends halfway in, it coasts to a stop. (Mathf.SmoothDamp stops dead there.)
+            bool waiting = want > pull && freeFor <= 0.3f; float w = want > pull && !waiting ? 3.3f : 7;
+            for (float left = Mathf.Min(dt, 0.1f); left > 0.0001f; left -= 1 / 120f)
+            {
+                float h = Mathf.Min(left, 1 / 120f);
+                pullV += ((waiting ? 0 : want - pull) * w * w - 2 * w * pullV) * h;
+                pull += pullV * h;
+            }
+            pull = Mathf.Clamp(pull, 0.05f, 1);
+            return new Vector3(Mathf.Lerp(car.x, cam.x, pull), cam.y + (1 - pull) * 2.5f, Mathf.Lerp(car.z, cam.z, pull));
+        }
+
+        /// Where the line from a to b goes into and out of a box, as parts of its length.
+        static bool Crosses(Vector2 a, Vector2 b, Rect r, out float from, out float to)
+        {
+            from = 0; to = 1;
+            for (int i = 0; i < 2; i++)
+            {
+                float d = b[i] - a[i], lo = r.min[i] - a[i], hi = r.max[i] - a[i];
+                if (Mathf.Abs(d) < 1e-5f) { if (lo > 0 || hi < 0) return false; continue; }
+                lo /= d; hi /= d;
+                from = Mathf.Max(from, Mathf.Min(lo, hi)); to = Mathf.Min(to, Mathf.Max(lo, hi));
+            }
+            return from < to;
+        }
+
+        /// How far back the chase camera can go, from 0 to 1 of its line: before it's inside a building, and before
+        /// a building it would be past gets between it and the car.
+        static void RoomBehind(Vector3 car, Vector3 cam, float nearest, out float inside, out float blocked)
+        {
+            inside = blocked = 1;
             var a = new Vector2(car.x, car.z);
             var b = new Vector2(cam.x, cam.z);
             float len = (b - a).magnitude;
-            if (len < 1f) return cam;
+            if (len < 1f) return;
             nearSolids.Clear();
             float x0 = Mathf.Min(a.x, b.x) - 1, x1 = Mathf.Max(a.x, b.x) + 1, z0 = Mathf.Min(a.y, b.y) - 1, z1 = Mathf.Max(a.y, b.y) + 1;
             // Up on a highway only the tall buildings count: what stands on the ground is far below.
             if (car.y > 3 && Town.I != null)
             {
                 foreach (var (foot, top) in Town.I.Roofs)
-                    if (top > car.y + 2 && foot.xMax > x0 && foot.xMin < x1 && foot.yMax > z0 && foot.yMin < z1 && !foot.Contains(a)) nearSolids.Add(new Rect(foot.x - 0.5f, foot.y - 0.5f, foot.width + 1, foot.height + 1));
+                    if (top > car.y + 2 && foot.xMax > x0 && foot.xMin < x1 && foot.yMax > z0 && foot.yMin < z1 && !foot.Contains(a)) nearSolids.Add(foot);
             }
             else foreach (var r in Car.Solids)
             {
                 if (Mathf.Min(r.width, r.height) < 1.5f || Mathf.Max(r.width, r.height) < 2.6f) continue;    // posts, signs, bridge piers and thin garage walls
                 if (r.xMax < x0 || r.xMin > x1 || r.yMax < z0 || r.yMin > z1) continue;
                 if (r.Contains(a)) continue;                                      // the car is parked inside it
-                nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));
+                nearSolids.Add(r);
             }
             // Shops you can walk into have no footprint to bump into, but the camera stays out in the street too.
             foreach (var (r, _) in Town.Rooms)
-                if (r.xMax >= x0 && r.xMin <= x1 && r.yMax >= z0 && r.yMin <= z1 && !r.Contains(a)) nearSolids.Add(new Rect(r.x - 0.5f, r.y - 0.5f, r.width + 1, r.height + 1));
-            if (nearSolids.Count == 0) return cam;
-            const int steps = 24;
-            for (int i = 1; i <= steps; i++)
+                if (r.xMax >= x0 && r.xMin <= x1 && r.yMax >= z0 && r.yMin <= z1 && !r.Contains(a)) nearSolids.Add(r);
+            float least = Mathf.Min(1, nearest / len);
+            foreach (var r in nearSolids)
             {
-                var p = Vector2.Lerp(a, b, i / (float)steps);
-                foreach (var r in nearSolids)
-                {
-                    if (!r.Contains(p)) continue;
-                    float k = Mathf.Max((i - 1) / (float)steps, Mathf.Min(1, nearest / len));
-                    var flat = Vector2.Lerp(a, b, k);
-                    return new Vector3(flat.x, cam.y + (1 - k) * 2.5f, flat.y);
-                }
+                // Half a meter clear of the wall, or less when the car itself is right up against it.
+                float away = Mathf.Max(Mathf.Max(r.xMin - a.x, a.x - r.xMax), Mathf.Max(r.yMin - a.y, a.y - r.yMax));
+                float gap = Mathf.Clamp(away - 0.05f, 0, 0.5f);
+                if (!Crosses(a, b, new Rect(r.x - gap, r.y - gap, r.width + gap * 2, r.height + gap * 2), out float from, out float to)) continue;
+                if (to >= 1) inside = Mathf.Min(inside, Mathf.Max(from, least)); else blocked = Mathf.Min(blocked, Mathf.Max(from, least));
             }
-            return cam;
         }
 
         public void Snap() => Apply(true);
