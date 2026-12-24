@@ -24,7 +24,9 @@ namespace PocketPet
         };
         static readonly string[] ThemeNames = { "Neon Night", "Throwback Night", "Glow Party", "White Party" };
 
-        Workplace Club;
+        Workplace clubRoom;
+        /// Built when you walk in, gone a little while after you leave (LifeRoomStay.cs).
+        Workplace Club => clubRoom != null ? clubRoom : BuildClub();
         ClubBeat clubBeat;
         Groove youGroove;
         Avatar lou;
@@ -37,17 +39,22 @@ namespace PocketPet
 
         static bool ClubOpenAt(float minute) => minute >= 21 * 60 || minute < 4 * 60;
         bool ClubOpen => ClubOpenAt(Save.minute);
-        bool InClub => Club != null && ShopIn == Club;
+        bool InClub => clubRoom != null && ShopIn == clubRoom;
         int ClubCleanPerNight => (Save.club ? 2500 : 0) + (Save.lounge ? 3000 : 0);
 
         void SetUpClub()
         {
-            Club = Workplace.Build(transform, "club", new Vector3(700, 0, 30));
-            var c = Club;
             clubBeat = new GameObject("Club music").AddComponent<ClubBeat>();
             clubBeat.transform.SetParent(transform, false);
             youGroove = You.gameObject.AddComponent<Groove>();
             youGroove.Now = Groove.Mode.Off;
+            ClubDoorway();
+        }
+
+        Workplace BuildClub()
+        {
+            var c = clubRoom = Ready("club");
+            clubShown = clubBeatShown = -1;
 
             c.Exit.Add(new Act { Name = "Leave the club", Minutes = 0, OnDone = l => l.LeaveClub() });
 
@@ -108,8 +115,8 @@ namespace PocketPet
             });
             c.Rico.Add(new Act { Name = "Talk business", Minutes = 0, Blocked = s => !s.club ? "Rico only talks business with the owner" : null, OnDone = l => l.OpenClubOffice() });
             c.Office.Add(new Act { Name = "Run the club", Minutes = 0, Blocked = s => !s.club ? "Staff only" : null, OnDone = l => l.OpenClubOffice() });
-
-            ClubDoorway();
+            BartendingAct(c);
+            return c;
         }
 
         void ClubDoorway()
@@ -329,7 +336,7 @@ namespace PocketPet
         /// A few people on the floor throw their hands up and cheer.
         void Cheer(int count)
         {
-            if (Club == null) return;
+            if (clubRoom == null) return;
             for (int i = 0; i < count; i++)
             {
                 var d = Club.Dancers[UnityEngine.Random.Range(0, Club.Dancers.Count)];
@@ -439,7 +446,7 @@ namespace PocketPet
 
         void ClubTick()
         {
-            if (Club == null) return;
+            if (clubBeat == null) return;
             bool open = ClubOpen;
             float hour = Save.minute / 60f;
             bool night = hour >= 19.5f || hour < 5.5f;
@@ -480,7 +487,7 @@ namespace PocketPet
             else if (ShopIn == null && open && Mathf.Min(street, street2) < 34) clubBeat.Set(0.2f * (1 - Mathf.Min(street, street2) / 34f), 0.92f);
             else clubBeat.Set(0, 0.9f);
 
-            if (!InClub) { if (Club.CrowdRoot.gameObject.activeSelf) Club.CrowdRoot.gameObject.SetActive(false); if (!InLounge) youGroove.Now = Groove.Mode.Off; return; }
+            if (!InClub) { if (clubRoom != null && clubRoom.CrowdRoot.gameObject.activeSelf) clubRoom.CrowdRoot.gameObject.SetActive(false); if (!InLounge) youGroove.Now = Groove.Mode.Off; return; }
 
             // Inside.
             Save.clubHype = Mathf.MoveTowards(Save.clubHype, 0, Time.deltaTime * 0.004f);

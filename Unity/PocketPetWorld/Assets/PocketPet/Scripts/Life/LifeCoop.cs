@@ -670,7 +670,7 @@ namespace PocketPet
         void Invite(string kind)
         {
             if (!Linked || mate == null) return;
-            if (Inside && kind != "club" && !(ShopIn == Cottage && AtHouse(kind)) && !(ShopIn == Bowl && kind == "bowling")) { Toast("Head outside first, then send the invite.", true); return; }
+            if (Inside && kind != "club" && !(InCottage && AtHouse(kind)) && !(InBowl && kind == "bowling")) { Toast("Head outside first, then send the invite.", true); return; }
             invited = kind;
             // House plans happen at your place, or at theirs if you're already over there.
             link.Send("I|" + kind + "|" + (visiting ? "yours" : "mine"), true);
@@ -703,7 +703,7 @@ namespace PocketPet
             var yes = Hud.Pill(body, "Let's go", Pink, Color.white, 24, () =>
             {
                 Hud.CloseModal();
-                if (Inside && kind != "club" && ShopIn != Cottage && ShopIn != Bowl) { Toast("Head outside first. " + MateName + " is waiting.", true); link?.Send("D|" + kind, true); return; }
+                if (Inside && kind != "club" && !InCottage && !InBowl) { Toast("Head outside first. " + MateName + " is waiting.", true); link?.Send("D|" + kind, true); return; }
                 link?.Send("A|" + kind + "|" + (atTheirs ? "yours" : "mine"), true);
                 StartTogether(kind, AtHouse(kind) && atTheirs, 1);
             });
@@ -726,7 +726,7 @@ namespace PocketPet
 
         void StartTogether(string kind, bool goVisit, int seat)
         {
-            if (Inside && !(kind == "club" && ShopIn == Club) && ShopIn != Cottage && ShopIn != Bowl) { Toast("Head outside to join " + MateName + ".", true); return; }
+            if (Inside && !(kind == "club" && InClub) && !InCottage && !InBowl) { Toast("Head outside to join " + MateName + ".", true); return; }
             together = kind;
             holdHands = false;
             // House plans with a host who lives at Cedar Cottage happen there, across the city.
@@ -736,15 +736,15 @@ namespace PocketPet
                 if (kind == "visit")
                 {
                     together = "";
-                    if (ShopIn == Cottage) { Toast(MateName + " is coming over!"); return; }
+                    if (InCottage) { Toast(MateName + " is coming over!"); return; }
                 }
                 else together = "";
                 CottagePlan(kind, seat, goVisit);
                 return;
             }
             if (kind == "bowling") { visiting = false; BowlTogether(seat); return; }
-            if (ShopIn == Cottage) LeaveCottage();
-            if (ShopIn == Bowl) LeaveBowl();
+            if (InCottage) LeaveCottage();
+            if (InBowl) LeaveBowl();
             if (InCar) ExitCar();
             if (AtHouse(kind))
             {
@@ -785,7 +785,7 @@ namespace PocketPet
                     break;
                 }
                 case "club":
-                    if (ShopIn != Club)
+                    if (!InClub)
                     {
                         Hop(Town.ClubStand + new Vector3(seat == 0 ? -0.8f : 0.8f, 0, 0), 0);
                         EnterClub();

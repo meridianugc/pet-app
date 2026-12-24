@@ -282,7 +282,7 @@ namespace PocketPet
         IEnumerator PhoneShots(Func<string, float, IEnumerator> snap)
         {
             Hud.CloseModal();
-            if (ShopIn != null) { if (ShopIn == Vault) ExitVault(Home.GaragePanelStand); else if (ShopIn == Villa) LeaveVilla(); }
+            if (ShopIn != null) { if (ShopIn == Vault) ExitVault(Home.GaragePanelStand); else if (InVilla) LeaveVilla(); }
             if (InCar) ExitCar();
             Save.minute = 21 * 60 + 38;
             Notify("shot", "Jess", "\"2 molly? Meet me by the pond in Maple Park.\"  $208", "Take me there", () => { }, 6, () => true, () => { });

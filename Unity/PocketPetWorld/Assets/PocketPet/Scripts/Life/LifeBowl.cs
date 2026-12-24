@@ -13,7 +13,9 @@ namespace PocketPet
     public partial class Life
     {
         public const int BowlFrames = 5, BowlPrice = 8;
-        Workplace Bowl;
+        Workplace bowlRoom;
+        Workplace Bowl => bowlRoom != null ? bowlRoom : BuildBowl();
+        bool InBowl => bowlRoom != null && ShopIn == bowlRoom;
         bool bowling, bowlCoop, bowlMyTurn, bowlRolling;
         int bowlLane;
         readonly List<int> bowlMine = new List<int>(), bowlTheirs = new List<int>();
@@ -21,9 +23,9 @@ namespace PocketPet
         Text bowlBoardText;
         readonly Queue<(float aim, float power, int down)> mateRolls = new Queue<(float, float, int)>();
 
-        void SetUpBowl()
+        Workplace BuildBowl()
         {
-            Bowl = Workplace.Build(transform, "bowl", new Vector3(860, 0, 30));
+            bowlRoom = Ready("bowl");
             Bowl.Exit.Add(new Act { Name = "Go outside", Minutes = 0, OnDone = l => l.LeaveBowl() });
             for (int i = 0; i < Bowl.Lanes.Count; i++)
             {
@@ -36,7 +38,14 @@ namespace PocketPet
             Bowl.SnackBar.Add(new Act { Name = "Milkshake · $5", Minutes = 10, Cost = 5, Main = Need.Fun, Gain = 40, Also = new[] { (Need.Hunger, 30f) }, Prop = "mug", Line = "Strawberry." });
             Bowl.Arcade.Add(new Act { Name = "Play arcade games · $5", Minutes = 30, Cost = 5, Main = Need.Fun, Gain = 50, Trains = Skill.Driving, Xp = 10, Anim = "punch", Line = "High score time.", Done = "Your initials are on the board." });
             Bowl.Claw.Add(new Act { Name = "Try the claw · $2", Minutes = 5, Cost = 2, Main = Need.Fun, Gain = 60, Anim = "pickup", Loop = false, Line = "Come on, come on...", OnDone = l => l.Toast(UnityEngine.Random.value < 0.3f ? "You won a plush capybara!" : "So close. It slipped.") });
+            Bowl.ShoeDesk.Add(new Act { Name = "Add something new", Minutes = 0, Blocked = s => !OwnBowl ? "Only the owner can" : null, OnDone = l => l.BowlUpDial() });
+            Bowl.ShoeDesk.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => !OwnBowl ? "You don't own it yet" : null, OnDone = l => l.OpenCeo("pinline") });
+            for (int k = 0; k < BowlUps.Length; k++) if ((Save.bowlUps & (1 << k)) != 0) PlaceBowlUp(k);
+            return bowlRoom;
+        }
 
+        void SetUpBowl()
+        {
             var door = new GameObject("Bowl door");
             door.transform.SetParent(Town.transform, false);
             door.transform.position = Town.BowlDoor;
@@ -149,7 +158,6 @@ namespace PocketPet
 
         void StartBowling(int lane, bool coop, bool myTurnFirst)
         {
-            if (Bowl == null) return;
             bowling = true; bowlCoop = coop; bowlMyTurn = myTurnFirst; bowlLane = lane;
             bowlMine.Clear(); bowlTheirs.Clear(); mateRolls.Clear();
             ResetPins(lane, true);
@@ -171,7 +179,7 @@ namespace PocketPet
             Hud.SetGameUi(false);
             if (bowlBoard != null) Destroy(bowlBoard.gameObject);
             bowlBoard = null;
-            if (ShopIn == Bowl) { Rig.Bounds = Bowl.Bounds; Rig.Focus = Bowl.Center; Rig.Yaw = 0; Rig.Pitch = 44; Rig.Distance = 22; }
+            if (InBowl) { Rig.Bounds = Bowl.Bounds; Rig.Focus = Bowl.Center; Rig.Yaw = 0; Rig.Pitch = 44; Rig.Distance = 22; }
         }
 
         void BowlCamera(bool down)
@@ -391,9 +399,9 @@ namespace PocketPet
         /// Plans together: both of you head to Pinline Lanes, lane 1. Whoever asked bowls first.
         void BowlTogether(int seat)
         {
-            if (ShopIn != Bowl)
+            if (!InBowl)
             {
-                if (ShopIn != null) { if (ShopIn == Cottage) LeaveCottage(); else LeaveShop(); }
+                if (ShopIn != null) { if (InCottage) LeaveCottage(); else LeaveShop(); }
                 Hop(Town.BowlStand + new Vector3(seat == 0 ? -0.8f : 0.8f, 0, 0), 180);
                 EnterBowl();
             }

@@ -14,18 +14,19 @@ namespace PocketPet
     public partial class Life
     {
         public const int LoungePrice = 120000, LoungeCover = 30;
-        Workplace LoungeRoom;
+        Workplace loungeBuilt;
+        Workplace LoungeRoom => loungeBuilt != null ? loungeBuilt : BuildLounge();
         Avatar marco;
         Avatar dancingFor;
         int loungeShown = -1;
         float loungeChatter = 8;
 
-        bool InLounge => LoungeRoom != null && ShopIn == LoungeRoom;
+        bool InLounge => loungeBuilt != null && ShopIn == loungeBuilt;
 
-        void SetUpLounge()
+        Workplace BuildLounge()
         {
-            LoungeRoom = Workplace.Build(transform, "lounge", new Vector3(520, 0, 0));
-            var r = LoungeRoom;
+            var r = loungeBuilt = Ready("lounge");
+            loungeShown = -1;
             r.Exit.Add(new Act { Name = "Leave", Minutes = 0, OnDone = l => l.LeaveLounge() });
             r.StageSeat.Add(new Act
             {
@@ -56,7 +57,11 @@ namespace PocketPet
             });
             r.Vivian.Add(new Act { Name = "Talk business", Minutes = 0, Blocked = s => !s.lounge ? "Vivian only talks business with the owner" : null, OnDone = l => l.OpenLoungeOffice() });
             r.LoungeOffice.Add(new Act { Name = "Run the lounge", Minutes = 0, Blocked = s => !s.lounge ? "Private" : null, OnDone = l => l.OpenLoungeOffice() });
+            return r;
+        }
 
+        void SetUpLounge()
+        {
             var door = new GameObject("Gilded Lounge door");
             door.transform.SetParent(Town.transform, false);
             door.transform.position = Town.LoungeDoor;
@@ -182,10 +187,11 @@ namespace PocketPet
 
         void LoungeTick()
         {
-            if (LoungeRoom == null) return;
+            if (marco == null) return;
             bool open = ClubOpen;
             float hour = Save.minute / 60f;
-            if (marco != null) { bool on = open || hour >= 20.5f; if (marco.gameObject.activeSelf != on) marco.gameObject.SetActive(on); }
+            bool on = open || hour >= 20.5f;
+            if (marco.gameObject.activeSelf != on) marco.gameObject.SetActive(on);
             if (Save.lounge && Save.minute >= 4 * 60 && Save.loungePaidDay != Save.day)
             {
                 int take = LoungeTake(Save.day - 1, out int guests);
@@ -195,7 +201,7 @@ namespace PocketPet
             }
             if (!InLounge)
             {
-                if (LoungeRoom.LoungeCrowd.gameObject.activeSelf) LoungeRoom.LoungeCrowd.gameObject.SetActive(false);
+                if (loungeBuilt != null && loungeBuilt.LoungeCrowd.gameObject.activeSelf) loungeBuilt.LoungeCrowd.gameObject.SetActive(false);
                 return;
             }
             Groove.Hype = open ? 0.15f + 0.4f * Save.clubHype : 0;

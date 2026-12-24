@@ -104,23 +104,24 @@ namespace PocketPet
             var piles = new Dictionary<(Material, int, int), List<CombineInstance>>(); var done = new List<GameObject>();
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
             {
-                if (!Flat.Contains(r.name) || r.transform.childCount > 0 || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || !f.sharedMesh.isReadable || f.sharedMesh.subMeshCount != 1) continue;
+                if (!Flat.Contains(r.name) || r.transform.childCount > 0 || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || (!f.sharedMesh.isReadable && !Shapes.IsBox(f.sharedMesh)) || f.sharedMesh.subMeshCount != 1) continue;
                 var up = r.transform.parent; bool ours = false;        // blocks that come and go keep their own
                 while (up != null) { if (up == root) { ours = true; break; } if (up.name.EndsWith("near", System.StringComparison.OrdinalIgnoreCase)) break; up = up.parent; }
                 if (!ours) continue;
                 var at = r.bounds.center; var key = (r.sharedMaterial, Mathf.FloorToInt(at.x / Patch), Mathf.FloorToInt(at.z / Patch));
                 if (!piles.TryGetValue(key, out var pile)) piles[key] = pile = new List<CombineInstance>();
-                pile.Add(new CombineInstance { mesh = f.sharedMesh, transform = r.localToWorldMatrix }); done.Add(r.gameObject);
+                pile.Add(new CombineInstance { mesh = r.transform.up.y > 0.999f ? Shapes.Bottomless(f.sharedMesh) : Shapes.Readable(f.sharedMesh), transform = r.localToWorldMatrix }); done.Add(r.gameObject);
             }
             var holder = new GameObject("Street paint").transform; holder.SetParent(root, false);
             foreach (var kv in piles)
             {
                 var mesh = new Mesh { name = "Street paint", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                mesh.CombineMeshes(kv.Value.ToArray(), true, true); mesh.UploadMeshData(true);
+                mesh.CombineMeshes(kv.Value.ToArray(), true, true); MeshPack.Finish(mesh);
                 var go = new GameObject("Paint"); go.transform.SetParent(holder, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = kv.Key.Item1; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             foreach (var go in done) Object.DestroyImmediate(go);
+            Shapes.DropLoose();
             Debug.Log("[PocketPet] Street paint: " + done.Count + " pieces into " + piles.Count);
         }
 
@@ -128,7 +129,7 @@ namespace PocketPet
         void Hill(float x, float z, float rx, float high, float rz, int seed)
         {
             const int Rings = 9, Around = 26;
-            float Rise(float far, float a) => high * Mathf.Pow(Mathf.Cos(Mathf.Min(far, 1) * Mathf.PI / 2), 1.6f) * (1 + 0.22f * Mathf.Sin(a * 3 + seed) * far + 0.13f * Mathf.Sin(a * 7 - seed) * far) - 0.05f;
+            float Rise(float far, float a) => high * Mathf.Pow(Mathf.Max(0, Mathf.Cos(Mathf.Min(far, 1) * Mathf.PI / 2)), 1.6f) * (1 + 0.22f * Mathf.Sin(a * 3 + seed) * far + 0.13f * Mathf.Sin(a * 7 - seed) * far) - 0.05f;
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             for (int r = 0; r <= Rings; r++)
                 for (int k = 0; k <= Around; k++)

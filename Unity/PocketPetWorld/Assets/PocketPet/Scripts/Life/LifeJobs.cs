@@ -10,7 +10,40 @@ namespace PocketPet
     /// real tasks and choices, a boss who tracks your performance, and coworkers to chat with.
     public partial class Life
     {
-        public readonly Dictionary<string, Workplace> Jobs = new Dictionary<string, Workplace>();
+        readonly Dictionary<string, Workplace> jobRooms = new Dictionary<string, Workplace>();
+
+        /// The room for a job, built when it's first needed and taken down after you leave
+        /// (LifeRoomStay.cs). Null for a job without a room of its own.
+        Workplace JobRoom(string id)
+        {
+            if (jobRooms.TryGetValue(id, out var have) && have != null) return have;
+            foreach (var c in Careers.All)
+            {
+                if (c.Id == "business" || c.Id != id) continue;
+                var w = jobRooms[id] = Ready("job:" + id);
+                Common(w, c);
+                switch (id)
+                {
+                    case "army": ArmyActs(w); break;
+                    case "chef": Kitchen(w); break;
+                    case "mechanic": Garage(w); break;
+                    case "medical": Clinic(w); break;
+                    case "police": Precinct(w); break;
+                    case "pharmacy": PharmacyJob(w); break;
+                }
+                RankDuties(w.Boss, w.Crew.Count > 0 ? w.Crew[0] : w.Boss);
+                return w;
+            }
+            return null;
+        }
+
+        static Vector3 JobSpot(string id)
+        {
+            if (id == "army") return new Vector3(4000, 0, 200);
+            int spot = 1;
+            foreach (var c in Careers.All) { if (c.Id == id) break; if (c.Id != "business" && c.Id != "army") spot++; }
+            return new Vector3(400, 0, 30 * spot);
+        }
         int carried;   // the score of the dish or part you're carrying to its next stop
 
         static readonly Dictionary<string, (string[] core, string[] extra, (int level, string id)[] later)> Plans = new Dictionary<string, (string[], string[], (int, string)[])>
@@ -77,23 +110,12 @@ namespace PocketPet
 
         void SetUpJobs()
         {
-            int i = 1;
-            Thing armyDoor = null;
             foreach (var c in Careers.All)
             {
                 if (c.Id == "business") continue;
-                var w = Workplace.Build(transform, c.Id, c.Id == "army" ? new Vector3(4000, 0, 200) : new Vector3(400, 0, 30 * i++));
-                Jobs[c.Id] = w;
                 var d = WorkDoor(c);
-                if (c.Id == "army") armyDoor = d;
-                Common(w, c);
+                if (c.Id == "army") RecruiterDoor(d);
             }
-            SetUpArmy(Jobs["army"], armyDoor);
-            Kitchen(Jobs["chef"]);
-            Garage(Jobs["mechanic"]);
-            Clinic(Jobs["medical"]);
-            Precinct(Jobs["police"]);
-            PharmacyJob(Jobs["pharmacy"]);
         }
 
         Thing WorkDoor(Careers.Career c)
@@ -206,7 +228,7 @@ namespace PocketPet
                 Save.taskDay = -1;
                 EnterOffice();
                 yield return snap(n++ + "-" + id + "-room", 3f);
-                var w = Jobs[id];
+                var w = JobRoom(id);
                 var t = w.St[station];
                 You.Enqueue(t, t.Get(act));
                 Rig.Focus = t.Stand + Vector3.up * 0.6f; Rig.Distance = 8; Rig.Pitch = 34; Rig.Yaw = id == "mechanic" ? 300 : id == "medical" ? 60 : 20;

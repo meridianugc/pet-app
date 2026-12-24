@@ -9,15 +9,22 @@ namespace PocketPet
     /// stand-in so the game still runs.
     public static class Catalog
     {
-        static Dictionary<string, GameObject> index;
+        /// Where each model is, by name. A model is only loaded once something wants it: there are almost
+        /// 600, with their animations and pictures, and most evenings need a fraction of them.
+        static Dictionary<string, string> index;
 
         static void BuildIndex()
         {
-            index = new Dictionary<string, GameObject>(System.StringComparer.OrdinalIgnoreCase);
-            foreach (var go in Resources.LoadAll<GameObject>("Packs"))
-            {
-                if (!index.ContainsKey(go.name)) index[go.name] = go;
-            }
+            index = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+            var list = Resources.Load<TextAsset>("PocketPet/packs");   // written by Build.cs
+            if (list != null)
+                foreach (var line in list.text.Split('\n'))
+                {
+                    string path = line.Trim(); if (path.Length == 0) continue;
+                    string name = path.Substring(path.LastIndexOf('/') + 1);
+                    if (!index.ContainsKey(name)) index[name] = path;
+                }
+            else Debug.LogError("[PocketPet] The list of models (packs.txt) is missing.");
             Debug.Log($"[PocketPet] Catalog has {index.Count} models.");
         }
 
@@ -27,8 +34,8 @@ namespace PocketPet
             foreach (var name in names)
             {
                 // Old kit names now point at the Blender-modeled versions.
-                if (name != null && Remodeled.TryGetValue(name, out var bl) && index.TryGetValue(bl, out var nicer)) return nicer;
-                if (index.TryGetValue(name, out var found)) return found;
+                if (name != null && Remodeled.TryGetValue(name, out var bl) && index.TryGetValue(bl, out var nicer)) return Resources.Load<GameObject>(nicer);
+                if (name != null && index.TryGetValue(name, out var found)) return Resources.Load<GameObject>(found);
             }
             return null;
         }

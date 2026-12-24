@@ -1,2 +1,7 @@
+deploy
 armor
-
+heli
+navy
+jets
+theaters
+veteran

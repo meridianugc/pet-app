@@ -54,6 +54,7 @@ namespace PocketPet
             Shooting = File.Exists(Path.Combine(Application.persistentDataPath, "shots.flag"));
             // The flag file can name one tour, so a test build never has to be changed back before TestFlight.
             if (Shooting) { var tour = File.ReadAllText(Path.Combine(Application.persistentDataPath, "shots.flag")).Trim(); if (tour != "") OnlyShots = tour; }
+            if (OnlyShots == "walls") MeshDiet.Off = true;   // the wall audit reads meshes back
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.playOnAwake = false;
 
@@ -67,6 +68,7 @@ namespace PocketPet
             Home.SetCamera(Rig.Cam);
             Lighting.Build(transform, Rig.Cam);
             Perf = PerfLog.Build(transform);
+            Perf.Free = Shooting;
             Perf.Where = () => (Abroad.Here != null ? Abroad.Here.Id : "home") + (InCar ? " driving " : Inside ? " inside " : " on foot ") + You.transform.position.ToString("0");
             You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f));
             Avatar.Player = You.transform;
@@ -130,6 +132,9 @@ namespace PocketPet
             Town.Wild();        // trees and bushes on whatever land is still empty
             Town.Bundle();
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
+            var diet = MeshDiet.Release(transform);
+            Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
+            StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());
 
             Hud.SpeedPicked += SetSpeed;
@@ -200,11 +205,20 @@ namespace PocketPet
             lockAt = at; lockInside = Inside;
         }
 
+        /// Once the world stands: throw out what was only needed to build it.
+        IEnumerator TidyUp()
+        {
+            yield return null; yield return null;
+            var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null;
+            GC.Collect();
+            Debug.Log("[PocketPet] World built, holding " + PerfLog.UsedGb.ToString("0.00") + " GB (" + PerfLog.Split() + ")");
+        }
+
         long Now => (long)Save.day * 1440 + (long)Save.minute;
 
         void Update()
         {
-            try { HandleInput(); } catch (Exception e) { Broke("HandleInput", e); }
+            try { PerfLog.At("HandleInput"); HandleInput(); } catch (Exception e) { Broke("HandleInput", e); }
             if (creator != null) return;
             if (Frozen)
             {
@@ -225,62 +239,65 @@ namespace PocketPet
             Save.minute += minutes;
             while (Save.minute >= 1440) { Save.minute -= 1440; Save.day++; }
             if (Save.day != dayBefore) { try { NewDay(); } catch (Exception e) { Broke("NewDay", e); } }
-            try { Needs.Tick(Save, minutes / 60f, asleep); } catch (Exception e) { Broke("Needs", e); }
+            try { PerfLog.At("Needs"); Needs.Tick(Save, minutes / 60f, asleep); } catch (Exception e) { Broke("Needs", e); }
             Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 1.0f, 0, 100);
             Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 1.1f, 0, 100);
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 0.5f, 0, 100);
             try { if (!InCar && !InBootCamp && !armyScript) You.Tick(doing, this); } catch (Exception e) { Broke("You.Tick", e); }
-            try { TownTick(); } catch (Exception e) { Broke("TownTick", e); }
-            try { DoorsTick(); } catch (Exception e) { Broke("DoorsTick", e); }
-            try { WorkTick(minutes, minuteBefore); } catch (Exception e) { Broke("WorkTick", e); }
+            try { PerfLog.At("TownTick"); TownTick(); } catch (Exception e) { Broke("TownTick", e); }
+            try { PerfLog.At("DoorsTick"); DoorsTick(); } catch (Exception e) { Broke("DoorsTick", e); }
+            try { PerfLog.At("WorkTick"); WorkTick(minutes, minuteBefore); } catch (Exception e) { Broke("WorkTick", e); }
             // Stands, shops and gigs keep busy at the working pace.
-            try { HustleTick(doing); } catch (Exception e) { Broke("HustleTick", e); }
-            try { PeopleTick(minutes); } catch (Exception e) { Broke("PeopleTick", e); }
-            try { CarsTick(); } catch (Exception e) { Broke("CarsTick", e); }
-            try { DayLight(); } catch (Exception e) { Broke("DayLight", e); }
-            try { Autonomy(); } catch (Exception e) { Broke("Autonomy", e); }
-            try { if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives(); } catch (Exception e) { Broke("PizzaArrives", e); }
-            try { MapTick(); } catch (Exception e) { Broke("MapTick", e); }
-            try { CombatTick(); } catch (Exception e) { Broke("CombatTick", e); CombatFailSafe(); }
-            try { MovesTick(); } catch (Exception e) { Broke("MovesTick", e); }
-            try { WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
-            try { GarageTick(); } catch (Exception e) { Broke("GarageTick", e); }
-            try { BayTick(); } catch (Exception e) { Broke("BayTick", e); }
-            try { CottageTick(); } catch (Exception e) { Broke("CottageTick", e); }
-            try { HideoutTick(); } catch (Exception e) { Broke("HideoutTick", e); }
-            try { SuperTick(); } catch (Exception e) { Broke("SuperTick", e); }
-            try { HatchTick(); } catch (Exception e) { Broke("HatchTick", e); }
-            try { ParkTick(); } catch (Exception e) { Broke("ParkTick", e); }
-            try { ShowerTick(); } catch (Exception e) { Broke("ShowerTick", e); }
-            try { ClubTick(); } catch (Exception e) { Broke("ClubTick", e); }
-            try { DunesTick(); } catch (Exception e) { Broke("DunesTick", e); }
-            try { StripTick(); } catch (Exception e) { Broke("StripTick", e); }
-            try { LegendsTick(); } catch (Exception e) { Broke("LegendsTick", e); }
-            try { SlideTick(); } catch (Exception e) { Broke("SlideTick", e); }
-            try { CircuitTick(); } catch (Exception e) { Broke("CircuitTick", e); }
-            try { PalmTick(); } catch (Exception e) { Broke("PalmTick", e); }
-            try { PalmLifeTick(); } catch (Exception e) { Broke("PalmLifeTick", e); }
-            try { ManorTick(); } catch (Exception e) { Broke("ManorTick", e); }
-            try { PinecrestTick(); } catch (Exception e) { Broke("PinecrestTick", e); }
-            try { CoopTick(); } catch (Exception e) { Broke("CoopTick", e); }
-            try { VoiceTick(); } catch (Exception e) { Broke("VoiceTick", e); }
-            try { RunnerTick(minutes); } catch (Exception e) { Broke("RunnerTick", e); }
-            try { NetworkTick(minutes); } catch (Exception e) { Broke("NetworkTick", e); }
-            try { LoungeTick(); } catch (Exception e) { Broke("LoungeTick", e); }
-            try { TowerTick(); } catch (Exception e) { Broke("TowerTick", e); }
-            try { NoticeTick(); } catch (Exception e) { Broke("NoticeTick", e); }
-            try { TipsyTick(); } catch (Exception e) { Broke("TipsyTick", e); }
-            try { QuickTick(minutes); } catch (Exception e) { Broke("QuickTick", e); }
-            try { GlimTick(); } catch (Exception e) { Broke("GlimTick", e); }
-            try { DesignTick(); } catch (Exception e) { Broke("DesignTick", e); }
-            try { Harbor2Tick(); } catch (Exception e) { Broke("Harbor2Tick", e); }
-            try { FunTick(); } catch (Exception e) { Broke("FunTick", e); }
-            try { FieldTick(); } catch (Exception e) { Broke("FieldTick", e); }
-            try { SniperTick(); } catch (Exception e) { Broke("SniperTick", e); }
-            try { AirportTick(); } catch (Exception e) { Broke("AirportTick", e); }
-            try { if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision(); } catch (Exception e) { Broke("ResumeAfterDecision", e); }
+            try { PerfLog.At("HustleTick"); HustleTick(doing); } catch (Exception e) { Broke("HustleTick", e); }
+            try { PerfLog.At("PeopleTick"); PeopleTick(minutes); } catch (Exception e) { Broke("PeopleTick", e); }
+            try { PerfLog.At("CarsTick"); CarsTick(); } catch (Exception e) { Broke("CarsTick", e); }
+            try { PerfLog.At("DayLight"); DayLight(); } catch (Exception e) { Broke("DayLight", e); }
+            try { PerfLog.At("Autonomy"); Autonomy(); } catch (Exception e) { Broke("Autonomy", e); }
+            try { PerfLog.At("PizzaArrives"); if (pizzaAt > 0 && Now >= pizzaAt) PizzaArrives(); } catch (Exception e) { Broke("PizzaArrives", e); }
+            try { PerfLog.At("MapTick"); MapTick(); } catch (Exception e) { Broke("MapTick", e); }
+            try { PerfLog.At("CombatTick"); CombatTick(); } catch (Exception e) { Broke("CombatTick", e); CombatFailSafe(); }
+            try { PerfLog.At("MovesTick"); MovesTick(); } catch (Exception e) { Broke("MovesTick", e); }
+            try { PerfLog.At("WillowTick"); WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
+            try { PerfLog.At("RoomsTick"); RoomsTick(); } catch (Exception e) { Broke("RoomsTick", e); }
+            try { PerfLog.At("PlaceTick"); Town.PlaceTick(InCar && MyCar != null ? MyCar.transform.position : You.transform.position); } catch (Exception e) { Broke("PlaceTick", e); }
+            try { PerfLog.At("WarmTick"); WarmTick(); } catch (Exception e) { Broke("WarmTick", e); }
+            try { PerfLog.At("GarageTick"); GarageTick(); } catch (Exception e) { Broke("GarageTick", e); }
+            try { PerfLog.At("BayTick"); BayTick(); } catch (Exception e) { Broke("BayTick", e); }
+            try { PerfLog.At("CottageTick"); CottageTick(); } catch (Exception e) { Broke("CottageTick", e); }
+            try { PerfLog.At("HideoutTick"); HideoutTick(); } catch (Exception e) { Broke("HideoutTick", e); }
+            try { PerfLog.At("SuperTick"); SuperTick(); } catch (Exception e) { Broke("SuperTick", e); }
+            try { PerfLog.At("HatchTick"); HatchTick(); } catch (Exception e) { Broke("HatchTick", e); }
+            try { PerfLog.At("ParkTick"); ParkTick(); } catch (Exception e) { Broke("ParkTick", e); }
+            try { PerfLog.At("ShowerTick"); ShowerTick(); } catch (Exception e) { Broke("ShowerTick", e); }
+            try { PerfLog.At("ClubTick"); ClubTick(); } catch (Exception e) { Broke("ClubTick", e); }
+            try { PerfLog.At("DunesTick"); DunesTick(); } catch (Exception e) { Broke("DunesTick", e); }
+            try { PerfLog.At("StripTick"); StripTick(); } catch (Exception e) { Broke("StripTick", e); }
+            try { PerfLog.At("LegendsTick"); LegendsTick(); } catch (Exception e) { Broke("LegendsTick", e); }
+            try { PerfLog.At("SlideTick"); SlideTick(); } catch (Exception e) { Broke("SlideTick", e); }
+            try { PerfLog.At("CircuitTick"); CircuitTick(); } catch (Exception e) { Broke("CircuitTick", e); }
+            try { PerfLog.At("PalmTick"); PalmTick(); } catch (Exception e) { Broke("PalmTick", e); }
+            try { PerfLog.At("PalmLifeTick"); PalmLifeTick(); } catch (Exception e) { Broke("PalmLifeTick", e); }
+            try { PerfLog.At("ManorTick"); ManorTick(); } catch (Exception e) { Broke("ManorTick", e); }
+            try { PerfLog.At("PinecrestTick"); PinecrestTick(); } catch (Exception e) { Broke("PinecrestTick", e); }
+            try { PerfLog.At("CoopTick"); CoopTick(); } catch (Exception e) { Broke("CoopTick", e); }
+            try { PerfLog.At("VoiceTick"); VoiceTick(); } catch (Exception e) { Broke("VoiceTick", e); }
+            try { PerfLog.At("RunnerTick"); RunnerTick(minutes); } catch (Exception e) { Broke("RunnerTick", e); }
+            try { PerfLog.At("NetworkTick"); NetworkTick(minutes); } catch (Exception e) { Broke("NetworkTick", e); }
+            try { PerfLog.At("LoungeTick"); LoungeTick(); } catch (Exception e) { Broke("LoungeTick", e); }
+            try { PerfLog.At("TowerTick"); TowerTick(); } catch (Exception e) { Broke("TowerTick", e); }
+            try { PerfLog.At("NoticeTick"); NoticeTick(); } catch (Exception e) { Broke("NoticeTick", e); }
+            try { PerfLog.At("TipsyTick"); TipsyTick(); } catch (Exception e) { Broke("TipsyTick", e); }
+            try { PerfLog.At("QuickTick"); QuickTick(minutes); } catch (Exception e) { Broke("QuickTick", e); }
+            try { PerfLog.At("GlimTick"); GlimTick(); } catch (Exception e) { Broke("GlimTick", e); }
+            try { PerfLog.At("DesignTick"); DesignTick(); } catch (Exception e) { Broke("DesignTick", e); }
+            try { PerfLog.At("Harbor2Tick"); Harbor2Tick(); } catch (Exception e) { Broke("Harbor2Tick", e); }
+            try { PerfLog.At("FunTick"); FunTick(); } catch (Exception e) { Broke("FunTick", e); }
+            try { PerfLog.At("FieldTick"); FieldTick(); } catch (Exception e) { Broke("FieldTick", e); }
+            try { PerfLog.At("SniperTick"); SniperTick(); } catch (Exception e) { Broke("SniperTick", e); }
+            try { PerfLog.At("AirportTick"); AirportTick(); } catch (Exception e) { Broke("AirportTick", e); }
+            try { PerfLog.At("ResumeAfterDecision"); if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision(); } catch (Exception e) { Broke("ResumeAfterDecision", e); }
 
-            try { RunLockTick(); } catch (Exception e) { Broke("RunLockTick", e); }
+            try { PerfLog.At("RunLockTick"); RunLockTick(); } catch (Exception e) { Broke("RunLockTick", e); }
             try
             {
                 if (Hud.Walking && !InCar && !InTank && !InHeli && !InShip && !InJet && !Sniping && !garageRide && !onCoaster)
@@ -293,6 +310,7 @@ namespace PocketPet
                 }
             }
             catch (Exception e) { Broke("walk", e); }
+            PerfLog.At("");      // the rest of the frame is drawing, loading and coroutines
 
             saveClock += Time.unscaledDeltaTime;
             if (saveClock > 10 && !Shooting) { saveClock = 0; Save.Write(); }
@@ -344,16 +362,27 @@ namespace PocketPet
             Sky.CityGlow = Mathf.MoveTowards(Sky.CityGlow, Rig.Focus.x < Mtn.East || Rig.Focus.z < -5000 ? 0.15f : 1, Time.unscaledDeltaTime * 0.3f);
             Sky.Tick(hour, Save.day, Lighting.Sun, room);
             WeatherTick(hour, room);
-            int tier = Perf != null && !Shooting ? Perf.Tier : 0;
+            int tier = Perf != null && !Shooting ? Perf.Tier : OnlyShots == "viewsolder" ? 1 : 0;   // that tour shows what a 6 GB iPhone draws
             Lighting.SetReach(room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
             Reach.Apply(Rig.Cam, tier);
             var eye = Rig.Cam.transform; var grassAt = Rig.Focus;
             if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = You.transform.position.y; }
             Meadow.Tick(grassAt, room ? 0 : tier == 0 ? 1 : tier == 1 ? 0.5f : 0);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
-            foreach (var l in Home.Lamps) l.enabled = lamps > 0.05f;
-            foreach (var l in Home.Lamps) l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
-            foreach (var g in Home.LampGlows) g.enabled = lamps > 0.3f;
+            // Anything destroyed since (a neighbor house torn down for a new lot) drops off the lists.
+            for (int i = Home.Lamps.Count - 1; i >= 0; i--)
+            {
+                var l = Home.Lamps[i];
+                if (l == null) { Home.Lamps.RemoveAt(i); continue; }
+                l.enabled = lamps > 0.05f;
+                l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
+            }
+            for (int i = Home.LampGlows.Count - 1; i >= 0; i--)
+            {
+                var g = Home.LampGlows[i];
+                if (g == null) { Home.LampGlows.RemoveAt(i); continue; }
+                g.enabled = lamps > 0.3f;
+            }
             TownLights(lamps);
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.95f, 0.35f, day);
         }
@@ -570,7 +599,7 @@ namespace PocketPet
             if (dogNag <= 0 && Save.dogFood < 25) { dogNag = 90; Toast("Mochi is hungry. Her bowl is out back."); }
 
             // Free will: when you leave your sim alone, they look after a low need on their own.
-            if (InCar || towerRide || Sniping || InBootCamp || Deployed || fieldFlying || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
+            if (gunOut || firing || InCar || towerRide || Sniping || InBootCamp || Deployed || fieldFlying || You.Current != null || You.Moving || You.IdleTime < 9 || Speed == 0) return;
             if (Hud.Stick.Value.sqrMagnitude > 0.01f) return;
             if (Save.needs[low] > 45) return;
             Thing best = null; Act bestAct = null; float bestScore = 0;
@@ -853,6 +882,7 @@ namespace PocketPet
             if (OnlyShots == "handling") { yield return HandlingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "drift") { yield return SlideShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "f1") { yield return CircuitShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "ramps1" || OnlyShots == "ramps2") { yield return RampShots(OnlyShots == "ramps1" ? 1 : 2, folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -864,11 +894,17 @@ namespace PocketPet
             if (OnlyShots == "design") { yield return DesignShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "glimmer") { yield return GlimmerShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "quick") { yield return QuickShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots.StartsWith("views")) { yield return ViewShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "memory") { yield return MemoryShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "camera") { yield return CameraShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "longdrive") { yield return LongDriveShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "gunmem") { yield return GunMemShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gunstuck") { yield return GunStuckShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "townmap") { yield return TownMapShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "i35") { yield return I35Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "diag") { yield return DiagShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "belt" || OnlyShots == "beltloop") { yield return BeltShots((n, w) => Snap(n, w), folder, OnlyShots == "beltloop"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "belt" || OnlyShots == "beltloop" || OnlyShots == "beltexits" || OnlyShots == "i10w") { yield return BeltShots((n, w) => Snap(n, w), folder, OnlyShots == "beltloop"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "cargo") { yield return CargoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "i10") { yield return I10Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "airroads") { yield return AirRoadShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "hall") { yield return HallShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

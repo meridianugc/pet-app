@@ -117,7 +117,7 @@ namespace PocketPet
             c.Body = new GameObject("Body").transform;
             c.Body.SetParent(go.transform, false);
             var prefab = spec.Build != null ? null : Catalog.Find(kit != null ? new[] { kit + "-lo", kit, "sedan", "suv" } : new[] { spec.Kit, "sedan", "suv" });   // traffic and parked cars use the lighter copy
-            if (spec.Build != null) spec.Build(c);
+            if (spec.Build != null) { MeshPack.Keep = true; try { spec.Build(c); } finally { MeshPack.Keep = false; } }
             else if (prefab != null)
             {
                 var m = Instantiate(prefab, c.Body);
@@ -665,7 +665,7 @@ namespace PocketPet
                 return;
             }
             float ground = Town.GroundY(p.x, p.z, p.y);
-            if (ground <= 0.001f && p.y <= 0.001f && !Airborne) { Vy = 0; return; }
+            if (ground <= 0.001f && ground > -0.001f && p.y <= 0.001f && p.y > -0.001f && !Airborne) { Vy = 0; return; }
             Vy -= 24f * dt;
             float y = p.y + Vy * dt;
             if (y <= ground)
@@ -706,7 +706,7 @@ namespace PocketPet
         /// Screenshots: start the car already rolling at this speed.
         public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
 
-        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
+        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null && rubberL.emitting) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
 
         public float Kmh => Mathf.Abs(Speed) * 3.6f;
     }

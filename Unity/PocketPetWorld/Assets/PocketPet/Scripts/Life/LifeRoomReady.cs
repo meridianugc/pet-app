@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Rooms are put together while you walk up to the door, a few thousandths of a second at a time, so
+    /// going in doesn't stop the game. One room at a time: the one whose door is nearest. If you're
+    /// quicker than the room, or get there some other way, the rest is built on the spot.
+    public partial class Life
+    {
+        const float WarmFrom = 13, WarmUntil = 30;
+        Workplace warm;
+        string warmKey;
+
+        /// The finished room for this key: the one waiting behind the door, or a new one.
+        Workplace Ready(string key)
+        {
+            if (warm != null && warmKey == key)
+            {
+                var w = warm; warm = null; warmKey = null;
+                w.FinishBuilding();
+                return w;
+            }
+            return Start(key, false);
+        }
+
+        Workplace Start(string key, bool slowly)
+        {
+            if (key.StartsWith("biz:"))
+            {
+                int i = Array.FindIndex(Ceo.Defs, x => x.Id == key.Substring(4)); var d = Ceo.Defs[i];
+                Workplace.NextBizId = d.Id; Workplace.NextBizRoom = d.Room; Workplace.NextBizName = d.Name; Workplace.NextBizColor = Town.Site(d.Id).Color;
+                return Workplace.Build(transform, "biz", new Vector3(3000 + i * 40, 0, 30), slowly);
+            }
+            if (key.StartsWith("job:")) return Workplace.Build(transform, key.Substring(4), JobSpot(key.Substring(4)), slowly);
+            switch (key)
+            {
+                case "club": return Workplace.Build(transform, "club", new Vector3(700, 0, 30), slowly);
+                case "lounge": return Workplace.Build(transform, "lounge", new Vector3(520, 0, 0), slowly);
+                case "bowl": return Workplace.Build(transform, "bowl", new Vector3(860, 0, 30), slowly);
+                case "cottage": return Workplace.Build(transform, "cottage", CottageAt, slowly);
+                case "villa": return Workplace.Build(transform, "villa", new Vector3(520, 0, 30), slowly);
+                case "guns": return Workplace.Build(transform, "guns", new Vector3(460, 0, 30), slowly);
+                case "summit": return Workplace.Build(transform, "airhotel", new Vector3(5290, 0, 30), slowly);
+            }
+            throw new ArgumentException("No such room: " + key);
+        }
+
+        /// The nearest door that has a room behind it which isn't there yet.
+        (string key, float away) NearestDoor(Vector3 me)
+        {
+            string key = null; float best = float.MaxValue;
+            void Door(string k, bool there, Vector3 stand)
+            {
+                float d = Flat(stand - me).magnitude;
+                if (!there && d < best) { best = d; key = k; }
+            }
+            Door("club", clubRoom != null, Town.ClubStand);
+            Door("lounge", loungeBuilt != null, Town.LoungeStand);
+            Door("bowl", bowlRoom != null, Town.BowlStand);
+            Door("cottage", cottageRoom != null, Town.CottageStand);
+            Door("villa", villaRoom != null || Save.villa == 0, VillaStand);
+            Door("guns", gunShop != null || !Save.dealOn, OutfittersStand);
+            Door("summit", summit != null, Town.HotelStand);
+            var job = MyCareer;
+            if (job != null && job.Id != "business" && job.Id != "army") Door("job:" + job.Id, jobRooms.TryGetValue(job.Id, out var w) && w != null, new Vector3(job.DoorX, 0, job.DoorZ));
+            foreach (var d in Ceo.Defs)
+            {
+                var site = Town.Site(d.Id);
+                if (site != null) Door("biz:" + d.Id, bizRooms.ContainsKey(d.Id), site.Stand);
+            }
+            return (key, best);
+        }
+
+        void WarmTick()
+        {
+            if (You == null || garageRide) return;
+            if (Time.frameCount % 20 == 0)
+            {
+                bool outside = ShopIn == null && !AtWork && !Deployed && !flying;
+                var (key, away) = outside ? NearestDoor(You.transform.position) : (null, float.MaxValue);
+                // Too far now, or another door is closer: let this one go.
+                if (warm != null && (away > WarmUntil || key != warmKey && away < WarmFrom)) { TakeDown(ref warm); warmKey = null; }
+                if (warm == null && away < WarmFrom && !(InCar && MyCar != null && Mathf.Abs(MyCar.Speed) > 6)) { warmKey = key; warm = Start(key, true); return; }
+            }
+            if (warm == null || !warm.Unfinished) return;
+            var clock = Stopwatch.StartNew(); double room = Time.unscaledDeltaTime > 0.019f ? 2 : 4;
+            do warm.BuildSome(); while (warm.Unfinished && clock.Elapsed.TotalMilliseconds < room);
+        }
+    }
+}

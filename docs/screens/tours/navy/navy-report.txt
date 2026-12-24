@@ -9,13 +9,13 @@ destroyer size (11.80, 27.21, 80.03), turret True, gun True
   fishing side 2 at (180.00, -1.60, 360.00) fits True
   fishing side 2 at (-260.00, -1.60, 540.00) fits True
   fishing side 2 at (420.00, -1.60, 640.00) fits True
-under way: moved 2.819946 m, speed 0
+under way: moved 2.822021 m, speed 0
 on station: stage 2, skiffs 4
-fight: hold fire False, hull 4003.604
+fight: hold fire False, hull 4010.803
 wave 2: stage 3, talon 4
 cleared: stage 9
 home: stage 0, missions 1
-freighter: hp 2700, gunboats 2, turret yaw 96.93698
+freighter: hp 2700, gunboats 2, turret yaw 120.288
 after: stage 2
 recon: sub True, model True, periscope True
 sub size (10.00, 16.25, 59.40)
@@ -24,5 +24,5 @@ recon stage 2
 photos 2, stage 9
 torpedoes 0, tubes 4
 after torpedo: freighter hp 1200 dead False
-hunted: gunboat alert 2, charges 0, sub hull 1660
+hunted: gunboat alert 2, charges 0, sub hull 1800
 back: in ship False, ships 0, deployed False

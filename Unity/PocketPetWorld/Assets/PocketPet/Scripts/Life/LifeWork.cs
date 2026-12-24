@@ -41,7 +41,7 @@ namespace PocketPet
         string JobTitle => MyCareer == null ? "" : MyCareer.Titles[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Titles.Length - 1)];
         int PayRate => MyCareer == null ? 0 : Mathf.RoundToInt(MyCareer.Pay[Mathf.Clamp(Save.careerLevel, 0, MyCareer.Pay.Length - 1)] * (Soldier ? MedalPay : VetPay));
         bool Biz => Save.career == "business";
-        Workplace Job => Jobs.TryGetValue(Save.career, out var w) ? w : null;
+        Workplace Job => JobRoom(Save.career);
         List<Thing> WorkThings => Biz || Job == null ? Office.Things : Job.Things;
         string BossName => MyCareer?.BossFirst ?? "Your boss";
         string WorkName => MyCareer?.Short ?? "work";

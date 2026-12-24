@@ -1,0 +1,13 @@
+Skyline Garage, 5 levels
+Wagon, easy: up yes 64 s, roof height 16.0, down yes 77 s, bumps 0 (hardest 0.0), rubbing 0.0 s, off the ground 0.0 s, slowest uphill 5.7
+Wagon, quick: up yes 50 s, roof height 16.0, down yes 62 s, bumps 0 (hardest 0.0), rubbing 0.0 s, off the ground 0.0 s, slowest uphill 6.5
+  nose to the wall at x 3.3, backed out to x 8.9
+Hauler, easy: up yes 64 s, roof height 16.0, down yes 78 s, bumps 0 (hardest 0.0), rubbing 0.0 s, off the ground 0.0 s, slowest uphill 5.6
+Hauler, quick: up yes 49 s, roof height 16.0, down yes 62 s, bumps 1 (hardest 5.1)  5.1 at (3.4, 16.0, 28.5), rubbing 0.4 s, off the ground 0.0 s, slowest uphill 6.4
+  nose to the wall at x 3.6, backed out to x 10.0
+Charger R/T 1969, easy: up yes 60 s, roof height 16.0, down yes 75 s, bumps 0 (hardest 0.0), rubbing 0.0 s, off the ground 0.0 s, slowest uphill 6.3
+Charger R/T 1969, quick: up yes 43 s, roof height 16.0, down yes 55 s, bumps 1 (hardest 4.5)  4.5 at (3.0, 16.0, 27.4), rubbing 0.2 s, off the ground 0.0 s, slowest uphill 9.1
+  nose to the wall at x 3.6, backed out to x 16.5
+Chiron, easy: up yes 58 s, roof height 16.0, down yes 71 s, bumps 0 (hardest 0.0), rubbing 0.0 s, off the ground 0.0 s, slowest uphill 6.3
+Chiron, quick: up yes 40 s, roof height 16.0, down yes 52 s, bumps 0 (hardest 0.0), rubbing 0.0 s, off the ground 0.0 s, slowest uphill 10.7
+  nose to the wall at x 3.3, backed out to x 17.6

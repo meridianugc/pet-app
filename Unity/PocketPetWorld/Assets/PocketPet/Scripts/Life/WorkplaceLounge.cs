@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,7 +21,7 @@ namespace PocketPet
 
         static readonly string[] PerformerBodies = { "Casual2_Female", "Casual3_Female", "Suit_Female", "Casual2_Female", "Casual3_Female" };
 
-        void Lounge()
+        IEnumerator LoungeSteps()
         {
             var gold = Shapes.Mat(Shapes.Hex("#C9A227"), 0.9f);
             var black = Shapes.Mat(Shapes.Hex("#121014"), 0.5f);
@@ -32,28 +33,37 @@ namespace PocketPet
                 Floor = "planks", FloorHex = "#4E3222", Wall = "weave", WallHex = "#64192C", Back = "boards", BackHex = "#3E2418", Dado = "panel", DadoHex = "#33201A", DadoH = 1.1f, Trim = "#A8813E", Frame = "#1F1512",
                 Ceil = "beams", CeilHex = "#4A2A2A", H = 4.3f, Lamp = "none", View = null, Power = 0, Decor = Furnish("#3E2418", "#33201A", "#FF6FAE", "#3A2E36", "#7A1F34", "#B8924A", false, 0)
             }, 0, W, Doorway(2, 2.2f), Doorway(0, W - 2.4f));
+            yield return null;
             Look.Ground(root, new Rect(O.x + 6.5f, O.z + 2.0f, 11, 9), 0.006f, Look.Carpet("#4A1424"), "Carpet");
 
+            yield return null;
             var door = Group("Exit door", V(0.05f, 0, 2.2f));
             Town.Fit.Door(door.transform, V(-0.05f, 0, 0), 270, "#2A1A12", false, "EXIT", "#1F9D5C"); Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#7A1F34");
+            yield return null;
             Exit = MakeThing(door, "exit", "Way out", V(1.1f, 0, 2.2f), 270);
 
             LoungeStage(gold, black);
+            yield return null;
             LoungeBarArea(gold, black);
+            yield return null;
             LoungeBooths(gold, velvet);
+            yield return null;
             LoungeTables(gold);
 
+            yield return null;
             // Gold chandeliers with warm light.
             foreach (var p in new[] { V(5, 3.2f, 8), V(12, 3.3f, 4.5f), V(19, 3.2f, 8) })
             {
+                yield return null;
                 Put(new[] { "chandelier" }, p, 0, V(1.3f, Skin.H - 0.2f - p.y, 1.3f), false);
                 var l = new GameObject("Chandelier").AddComponent<Light>();
                 l.transform.SetParent(root, false); l.transform.position = O + p - Vector3.up * 0.3f;
                 l.type = LightType.Point; l.range = 8; l.intensity = 0.9f; l.color = Shapes.Hex("#FFC98A"); l.shadows = LightShadows.None;
             }
+            yield return null;
             LoungeCrowd = new GameObject("Lounge crowd").transform;
             LoungeCrowd.SetParent(root, false);
-            LoungePeople();
+            for (var part = LoungePeopleSteps(); part.MoveNext();) yield return null;
         }
 
         void LoungeStage(Material gold, Material black)
@@ -164,7 +174,7 @@ namespace PocketPet
             }
         }
 
-        void LoungePeople()
+        IEnumerator LoungePeopleSteps()
         {
             var rng = new System.Random(77);
             Avatar Guest(int k, Vector3 local, float yaw, float seat)
@@ -177,28 +187,36 @@ namespace PocketPet
                 a.Freeze("sitdown");
                 return a;
             }
+            yield return null;
             int n = 0;
             // Stage-side seats (one left free for you), lounge tables, the bar and two booths.
             for (int k = 0; k < 3; k++)
             {
+                yield return null;
                 float z = 7.8f + k * 1.3f;
                 if (k != 1) Drink(Seated(Guest(n++, V(9.9f, 0, z), 90, 0.45f), k % 2 == 0));
                 Drink(Seated(Guest(n++, V(14.1f, 0, z), 270, 0.45f), k % 2 == 1));
             }
+            yield return null;
             foreach (var (x, z) in new[] { (7.6f, 4.2f), (16.4f, 4.2f), (16.6f, 10.6f) })
             {
+                yield return null;
                 var a = Guest(n++, V(x - 0.85f, 0, z), 90, 0.42f); var b = Guest(n++, V(x + 0.85f, 0, z), 270, 0.42f);
                 Drink(Seated(a, true)); Seated(b, false);
                 a.LookAt = b.transform.position + Vector3.up * 1.2f; b.LookAt = a.transform.position + Vector3.up * 1.2f;
             }
+            yield return null;
             for (float z = 6.2f; z < 11.2f; z += 2.4f) Drink(Seated(Guest(n++, V(3.65f, 0, z), 270, 0.72f), true));
+            yield return null;
             foreach (var z in new[] { 4.0f, 12.0f }) Drink(Seated(Guest(n++, V(22.65f, 0, z), 270, 0.26f), false), "#FFE27A");
 
+            yield return null;
             // Performers: three on stage, two working the room. All dressed.
             var stage = new[] { P(12, 0.5f, 7.0f), P(9.6f, 0.5f, 13.0f), P(14.4f, 0.5f, 13.0f) };
             string[] tops = { "#C9A227", "#E05A8A", "#E8E4DC", "#8E6CDE", "#111111" };
             for (int i = 0; i < 5; i++)
             {
+                yield return null;
                 var a = Avatar.Spawn(i < 3 ? root : LoungeCrowd, PerformerBodies[i], rng.Next(6), rng.Next(8), new[] { 5, 7, 0, 6, 1 }[i], new[] { 7, 5, 0, 1, 1 }[i], "Performer " + i);
                 var home = i < 3 ? stage[i] : P(i == 3 ? 8.6f : 15.4f, 0, i == 3 ? 6.4f : 6.4f);
                 a.transform.position = home;
@@ -216,13 +234,17 @@ namespace PocketPet
                 Performers.Add(a);
                 PerformerHome.Add(home);
             }
+            yield return null;
             var tender = Avatar.Spawn(LoungeCrowd, "Casual2_Male", 1, 1, 1, 1, "Bartender");
+            yield return null;
             tender.transform.position = P(1.5f, 0, 7.5f); tender.transform.rotation = Quaternion.Euler(0, 90, 0);
             tender.gameObject.AddComponent<Groove>().Now = Groove.Mode.Chat;
             var mc = Avatar.Spawn(LoungeCrowd, "Suit_Male", 3, 0, 1, 1, "MC Ray");
+            yield return null;
             mc.transform.position = P(3.6f, 0, 14.9f); mc.transform.rotation = Quaternion.Euler(0, 180, 0);
             mc.gameObject.AddComponent<Groove>().Now = Groove.Mode.Dj;
             var viv = Avatar.Spawn(root, "Suit_Female", 2, 3, 1, 0, "Vivian");
+            yield return null;
             viv.transform.position = P(W - 3.6f, 0, D - 1.2f); viv.transform.rotation = Quaternion.Euler(0, 200, 0);
             viv.Play("idle");
             var vc = viv.gameObject.AddComponent<CapsuleCollider>(); vc.center = V(0, 0.8f, 0); vc.height = 1.6f; vc.radius = 0.35f;

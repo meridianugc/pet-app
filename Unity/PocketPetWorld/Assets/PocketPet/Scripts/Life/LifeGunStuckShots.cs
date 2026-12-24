@@ -80,6 +80,20 @@ namespace PocketPet
             yield return Walk();
             Check("the joystick walks you at home", walked > 0.4f, walked.ToString("0.00") + " m");
 
+            // Trenton bought both lots next door. That tears down the neighbor houses, whose window
+            // glows used to stay on the home's lamp list and broke the evening lights every frame.
+            Save.estate = 2; Home.SetEstate(2);
+            Save.minute = 5 * 60 + 12; yield return Play(1.5f);
+            Save.minute = 20 * 60; yield return Play(1.5f);
+            Save.minute = 12 * 60; yield return Play(1.5f);
+            Save.minute = 5 * 60 + 12; yield return Play(1f);
+            Check("no torn-down lights left on the lamp list", !Home.LampGlows.Exists(r => r == null) && !Home.Lamps.Exists(l => l == null), Home.LampGlows.Count + " glows");
+            Clean("bought both lots, through a whole day");
+            yield return snap("970b-estate", 0.5f);
+            Check("no aim ring with the estate", !ringUp(), "ring " + ringUp());
+            yield return Walk();
+            Check("the joystick walks you with the estate", walked > 0.4f, walked.ToString("0.00") + " m");
+
             // Draw the gun with Fire, let go, and wait for it to go away on its own.
             You.Place(spot, 0); yield return null;
             PressFire(true); yield return Play(0.4f);

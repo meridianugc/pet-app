@@ -62,8 +62,10 @@ namespace PocketPet
         {
             if (w == null || ShopIn == w) return;
             foreach (var f in w.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh);
+            PerfLog.Did("took down " + w.Id);
             Destroy(w.gameObject);
             w = null;
+            if (!sweeping) { sweeping = true; StartCoroutine(SweepFittings()); }
         }
 
         /// The place around you changes; you, the camera and the ground under your feet carry on.

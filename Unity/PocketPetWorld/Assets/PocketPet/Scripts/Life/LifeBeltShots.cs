@@ -17,7 +17,8 @@ namespace PocketPet
         {
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             var log = new StringBuilder();
-            string report = loop ? "beltloop-report.txt" : "belt-report.txt";
+            bool exitsOnly = OnlyShots == "beltexits", west = OnlyShots == "i10w";
+            string report = loop ? "beltloop-report.txt" : exitsOnly ? "beltexits-report.txt" : west ? "i10w-report.txt" : "belt-report.txt";
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, report), log.ToString()); }
             Hud.CloseModal();
             You.ResetAll();
@@ -30,6 +31,9 @@ namespace PocketPet
             var R = T.BeltRamps;   // per stack: to I-410 North, to I-410 South, I-410 to west (left), I-410 to west (right); then Exit 75 x4
             var all = new List<Way> { T.BeltIn1, T.BeltIn2, T.BeltOut1, T.BeltOut2 };
             all.AddRange(R);
+            if (west) all = new List<Way> { T.I10W4a, T.I10W4b, T.I10E0b, T.I10E0a, T.I10W3, T.BeltOut2 };
+            var X = T.I10WRamps;   // Exit 7 off, Exit 7 on, I-410 to I-10 West, I-10 to I-410 South
+            if (west) all.AddRange(X);
             if (!loop)
                 foreach (var w in all)
                 {
@@ -55,7 +59,79 @@ namespace PocketPet
             You.Place(new Vector3(20, 0, -60), 0);
             float N(Way w, float x, float z) => w.Near(x, z);
 
-            if (!loop)
+            if (west)
+            {
+                // I-10 West: from above, the beltway crossing, both tunnel mouths, inside, Exit 7 and the end in Pinecrest.
+                Far(3000, 1500, 2900);
+                Cam(new Vector3(-700, 0, -60), 0, 80, 820);
+                yield return snap("930-i10-west-from-above", 4f);
+                Far(1600, 700, 1500);
+                Cam(new Vector3(-520, 10, -20), 0, 84, 360);
+                yield return snap("931-exit-76-above", 3f);
+                Cam(new Vector3(-540, 14, -30), 110, 16, 200);
+                yield return snap("932-exit-76", 3f);
+                Cam(new Vector3(Town.TunnelEastX, 18, Town.I10WZ), 90, 12, 90);
+                yield return snap("933-east-portal", 3f);
+                Cam(new Vector3(Town.TunnelWestX, 4, Town.I10WEndZ), 80, 12, 90);
+                yield return snap("934-west-portal", 3f);
+                Cam(new Vector3(Town.Exit7X, 4, Town.I10WZ), 150, 18, 220);
+                yield return snap("935-exit-7", 3f);
+                Cam(new Vector3(-1180, 4, Town.I10WEndZ), 290, 14, 200);
+                yield return snap("936-end-in-pinecrest", 3f);
+                Cam(new Vector3(-250, 8, -60), 240, 16, 260);
+                yield return snap("937-over-the-dunes", 3f);
+                Cam(new Vector3(-120, 6, -100), 300, 22, 200);
+                yield return snap("938-loop-1-west", 3f);
+                Far(farWas, fogA, fogB);
+                yield return Drive("west-to-pinecrest", T.I10W4a.Near(-150, -97), new[] { T.I10W4a, T.I10W4b }, T.I10W4b.Len, 400);
+                yield return Drive("east-from-pinecrest", 3, new[] { T.I10E0b, T.I10E0a }, T.I10E0a.Len, 400);
+                yield return Drive("exit-7-off", T.I10W4a.Near(-150, -97), new[] { T.I10W4a, X[0] }, X[0].Len, 200);
+                yield return Drive("exit-7-on", 2, new[] { X[1], T.I10E0a }, T.I10E0a.Len, 200);
+                yield return Drive("belt-to-i10-west", N(T.BeltOut2, -497 - Town.DiagOff, 300), new[] { T.BeltOut2, X[2], T.I10W4b }, N(T.I10W4b, -900, -90), 240);
+                yield return Drive("i10-to-belt-south", N(T.I10E0b, -900, -100), new[] { T.I10E0b, X[3], T.BeltOut2 }, T.BeltOut2.Len - 3, 240);
+                yield return Drive("loop-1-to-i10-west", N(T.I10W2, 200, Town.I10Z), new[] { T.I10W2, T.I10W3, T.I10W4a }, T.I10W4a.Len, 240);
+                yield return Drive("loop-1-on-to-i10-east", T.I10E1.Near(-156, -280), new[] { T.I10E1, T.I10E2 }, N(T.I10E2, 200, Town.I10Z), 240);
+                // The GPS sign for the exits ahead.
+                foreach (var (name, at, yaw, to, label) in new[] {
+                    ("939-gps-exit-7", T.I10W4a.At(T.I10W4a.Near(-150, -97)), 270f, new Vector3(Town.Exit7X + 6, 0, -70), "Sandline Dunes"),
+                    ("939b-gps-exit-76", T.BeltOut2.At(N(T.BeltOut2, -497 - Town.DiagOff, 600)), 180f, new Vector3(-1240, 0, 0), "Pinecrest") })
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop();
+                    MyCar.transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0));
+                    Rig.Bounds = Town.CamBounds;
+                    Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                    SetWaypoint(to, label);
+                    yield return snap(name, 3f);
+                    Note(name + ": sign " + (exitShown ?? "none") + ", route corners " + routeRaw.Count);
+                    ClearWaypoint(false);
+                }
+            }
+            else if (exitsOnly)
+            {
+                // Exits 72 (Cargo Road, north side) and 84 (Circuit Road, east side): 976-979, then all eight ramps.
+                Far(1600, 700, 1500);
+                Cam(new Vector3(Town.Exit72X, 0, Town.BeltNorthZ - 10), 0, 84, 420);
+                yield return snap("976-exit-72-above", 3f);
+                Cam(new Vector3(Town.Exit72X, 4, Town.CargoZ + 20), 150, 14, 200);
+                yield return snap("977-exit-72", 3f);
+                Cam(new Vector3(Town.BeltGapX, 0, Town.Exit84Z), 0, 84, 420);
+                yield return snap("978-exit-84-above", 3f);
+                Cam(new Vector3(1830, 4, Town.Exit84Z - 20), 30, 14, 160);
+                yield return snap("979-exit-84", 3f);
+                Cam(new Vector3(Town.Exit80X, 4, Town.SeasideZ + 10), 200, 14, 220);
+                yield return snap("980-exit-80", 3f);
+                Far(farWas, fogA, fogB);
+                yield return Drive("exit-72-off-east", N(T.BeltIn1, 300, Town.BeltNorthZ), new[] { T.BeltIn1, T.BeltIn2, R[12] }, R[12].Len, 200);
+                yield return Drive("exit-72-on-east", 2, new[] { R[13], T.BeltIn2 }, N(T.BeltIn2, 1450, Town.BeltNorthZ), 200);
+                yield return Drive("exit-72-off-west", N(T.BeltOut1, 1500, Town.BeltNorthZ), new[] { T.BeltOut1, R[14] }, R[14].Len, 200);
+                yield return Drive("exit-72-on-west", 2, new[] { R[15], T.BeltOut1 }, N(T.BeltOut1, 650, Town.BeltNorthZ), 200);
+                yield return Drive("exit-84-off-north", N(T.BeltOut1, Town.BeltNB, 420), new[] { T.BeltOut1, R[16] }, R[16].Len, 200);
+                yield return Drive("exit-84-on-north", 2, new[] { R[17], T.BeltOut1 }, N(T.BeltOut1, 1400, Town.BeltNorthZ), 200);
+                yield return Drive("exit-80-off-west", N(T.BeltIn2, Town.BeltSB, -420), new[] { T.BeltIn2, R[18] }, R[18].Len, 200);
+                yield return Drive("exit-80-on-west", 2, new[] { R[19], T.BeltIn2 }, N(T.BeltIn2, 700, -600), 200);
+            }
+            else if (!loop)
             {
                 Far(4200, 2000, 4000);
                 Cam(new Vector3(100, 0, 240), 0, 82, 2500);

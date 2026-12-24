@@ -146,12 +146,13 @@ namespace PocketPet
             }
         }
 
-        GameObject Emit(MB mb, Material m, string name, bool shadows = false, Transform parent = null)
+        GameObject Emit(MB mb, Material m, string name, bool shadows = false, Transform parent = null, bool live = false)
         {
             if (mb.V.Count == 0) return null;
-            var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
+            var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+            if (live) MeshPack.Live.Add(mesh);
             mesh.SetVertices(mb.V); mesh.SetUVs(0, mb.U); mesh.SetNormals(mb.N); mesh.SetTriangles(mb.T, 0);
-            mesh.RecalculateBounds();
+            mesh.RecalculateBounds(); MeshPack.Early(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent != null ? parent : pineRoot, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -194,7 +195,7 @@ namespace PocketPet
 
         Material MountainMat()
         {
-            const int W = 1536, H = 1536; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
+            const int W = 1536, H = 2228; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var px = new Color32[W * H];
             var f = Mtn.Field;
@@ -227,7 +228,7 @@ namespace PocketPet
                 }
             });
             tex.SetPixels32(px);
-            tex.Apply(true);
+            tex.Apply(true, true);
             if (real) { var ground = SnowGround(tex, f); if (ground != null) return ground; }
             var m = Shapes.Mat(Color.white, 0.12f);
             m.mainTexture = tex;
@@ -241,7 +242,7 @@ namespace PocketPet
             // A fine mesh inside the world, a coarse one for the backdrop peaks past its edge.
             Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, World.yMax), 5, 121, mat, true);
             Chunks(Rect.MinMaxRect(Mtn.Field.xMin, Mtn.Field.yMin, World.xMin + 5, Mtn.Field.yMax), 12, 180, mat, false);
-            Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
+            if (World.yMax < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
         }
 
         void Chunks(Rect area, float step, float size, Material mat, bool roads)
@@ -267,16 +268,17 @@ namespace PocketPet
                             float dx = Mtn.Grid(x + 2, z) - Mtn.Grid(x - 2, z), dz = Mtn.Grid(x, z + 2) - Mtn.Grid(x, z - 2);
                             nr[i * nz + j] = new Vector3(-dx / 4, 1, -dz / 4).normalized;
                         }
-                    var tris = new int[(nx - 1) * (nz - 1) * 6];
-                    int t = 0;
+                    var tris = new List<int>((nx - 1) * (nz - 1) * 6);
                     for (int i = 0; i + 1 < nx; i++)
                         for (int j = 0; j + 1 < nz; j++)
                         {
                             int a = i * nz + j, b = (i + 1) * nz + j, c = (i + 1) * nz + j + 1, d = i * nz + j + 1;
-                            tris[t++] = a; tris[t++] = d; tris[t++] = c; tris[t++] = a; tris[t++] = c; tris[t++] = b;
+                            // A tunnel mouth opens here: leave a hole (the portal's face covers its edges).
+                            if (roads && Mtn.PortalHole((v[a].x + v[c].x) / 2, (v[a].z + v[c].z) / 2)) continue;
+                            tris.Add(a); tris.Add(d); tris.Add(c); tris.Add(a); tris.Add(c); tris.Add(b);
                         }
-                    var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris };
-                    mesh.RecalculateBounds();
+                    var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris.ToArray() };
+                    mesh.RecalculateBounds(); MeshPack.Early(mesh);
                     var go = new GameObject("Mountains");
                     go.transform.SetParent(pineRoot, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -631,7 +633,7 @@ namespace PocketPet
                 for (float cz = Mtn.Field.yMin; cz < Mtn.Field.yMax; cz += Chunk)
                 {
                     var a = new MB(); var b = new MB(); var snow = new MB(); var trunk = new MB();
-                    bool inside = cx + Chunk > World.xMin && cz < World.yMax;
+                    bool inside = cx + Chunk > World.xMin && cz < 860;   // beyond that nobody gets close: the lighter trees
                     float step = inside ? 11 : 18;
                     var patch = new FirPatch[9]; FirPatch At(Vector3 p) { int k = Mathf.Clamp((int)((p.x - cx) * 3 / Chunk), 0, 2) * 3 + Mathf.Clamp((int)((p.z - cz) * 3 / Chunk), 0, 2); return patch[k] ??= new FirPatch(); }
                     for (float x = cx; x < Mathf.Min(cx + Chunk, Mtn.East - 25); x += step)
@@ -670,7 +672,7 @@ namespace PocketPet
                         if (at.x < cx || at.x >= cx + Chunk || at.z < cz || at.z >= cz + Chunk) continue;
                         float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); PlantFir(At(at), at, tall, r, tw);
                     }
-                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines")?.GetComponent<MeshFilter>().sharedMesh; }
+                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; }
                     Emit(a, green, "Pines", inside);
                     Emit(b, dark, "Pines", inside);
                     Emit(snow, PineSnow, "Snow on the pines");

@@ -38,6 +38,11 @@ namespace PocketPet
         {
             if (go == null) return;
             Grid.Block(HouseGrid.ToCell(go.transform.position), false);
+            // The neighbor houses put their window glows and lamps on our lists; take them off
+            // before the house goes, or the evening lights reach for a renderer that's gone.
+            var t = go.transform;
+            LampGlows.RemoveAll(r => r == null || r.transform.IsChildOf(t));
+            Lamps.RemoveAll(l => l == null || l.transform.IsChildOf(t));
             Destroy(go);
         }
 

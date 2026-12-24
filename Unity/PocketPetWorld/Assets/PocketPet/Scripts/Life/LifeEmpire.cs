@@ -264,8 +264,9 @@ namespace PocketPet
         void EmpireTick()
         {
             bool want = Save.inspectDay == Save.day && AtWork && Save.career == "pharmacy";
-            if (want && inspector == null && Jobs.TryGetValue("pharmacy", out var w))
+            if (want && inspector == null)
             {
+                var w = JobRoom("pharmacy");
                 inspector = Avatar.Spawn(w.transform, "Suit_Female", 2, 3, 2, 0, "Inspector");
                 var at = w.O + new Vector3(10.6f, 0, 6.2f);
                 inspector.transform.position = at;
@@ -281,7 +282,7 @@ namespace PocketPet
             }
             if (!want && inspector != null)
             {
-                if (Jobs.TryGetValue("pharmacy", out var w2)) w2.Things.RemoveAll(t => t != null && t.Id == "inspector");
+                if (jobRooms.TryGetValue("pharmacy", out var w2) && w2 != null) w2.Things.RemoveAll(t => t != null && t.Id == "inspector");
                 Destroy(inspector.gameObject); inspector = null;
             }
         }
@@ -462,7 +463,7 @@ namespace PocketPet
             Save.day = 8; Save.minute = 9 * 60 + 30; Save.endedDay = -1; Save.perf = 70; Save.taskDay = -1;
             EnterOffice();
             yield return snap("110-pharmacy", 3f);
-            var w = Jobs["pharmacy"];
+            var w = JobRoom("pharmacy");
             var fill = w.St["fill"];
             You.Enqueue(fill, fill.Get("Fill a prescription"));
             Rig.Focus = fill.Stand + Vector3.up * 0.6f; Rig.Distance = 8; Rig.Pitch = 34; Rig.Yaw = 20;

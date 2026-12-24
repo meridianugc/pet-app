@@ -138,7 +138,7 @@ namespace PocketPet
             if (cookCoop && together == "cook")
             {
                 // Sit down and eat it together.
-                string key = ShopIn == Cottage ? "c:dinner" : "dinner";
+                string key = InCottage ? "c:dinner" : "dinner";
                 together = "dinner";
                 if (seats.TryGetValue(key, out var pair)) { var t = pair[cookSide]; GoTo(t, t.Acts[0].Name); }
             }
