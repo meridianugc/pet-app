@@ -68,6 +68,7 @@ namespace PocketPet
             Home.SetCamera(Rig.Cam);
             Lighting.Build(transform, Rig.Cam);
             Perf = PerfLog.Build(transform);
+            Perf.Free = Shooting;
             Perf.Where = () => (Abroad.Here != null ? Abroad.Here.Id : "home") + (InCar ? " driving " : Inside ? " inside " : " on foot ") + You.transform.position.ToString("0");
             You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f));
             Avatar.Player = You.transform;

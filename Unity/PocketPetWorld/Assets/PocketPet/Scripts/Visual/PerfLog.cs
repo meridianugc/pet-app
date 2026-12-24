@@ -24,6 +24,11 @@ namespace PocketPet
         /// Filled in at launch if last time ended with the phone closing the game.
         public string LastCrash { get; private set; }
 
+        /// Holds the frames to an even beat (60, 40 or 30 a second).
+        public readonly FramePace Pace = new FramePace();
+        /// Test tours run as fast as they can.
+        public bool Free;
+
         string file, alive;
         float clock, slow, worst, since;
         int frames; float span;
@@ -90,7 +95,7 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, look {Tier}, {(Where != null ? Where() : "")}";
 
         void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
 
@@ -101,6 +106,7 @@ namespace PocketPet
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
+            KeepPace(dt);
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
@@ -142,18 +148,28 @@ namespace PocketPet
             collections = gc; built.Clear(); longest = 0; longestPart = "";
         }
 
+        void KeepPace(float dt)
+        {
+            if (Free) return;
+            int was = Pace.Target;
+            if (!Pace.Feed(dt, Heat >= 2)) return;
+            Application.targetFrameRate = Pace.Target;
+            Write($"{DateTime.Now:HH:mm:ss} pace {was} to {Pace.Target} a second, {Pace.Uneven * 100:0}% of frames were uneven, {HeatWords[Mathf.Clamp(Heat, 0, 3)]}");
+        }
+
         float good, patience = 60, turnedUp = -1000;
 
         /// Ten slow seconds in a row drop the look one notch. A good minute brings it back; if that
         /// turns out too much for the phone, it waits twice as long before trying again.
         void Judge()
         {
-            slow = Fps < 46 ? slow + 1 : Mathf.Max(0, slow - 2);
+            // A steady 40 is smooth enough to keep everything on.
+            slow = Fps < (Pace.Target == 40 ? 37 : 46) ? slow + 1 : Mathf.Max(0, slow - 2);
             good = Fps > 56 && Heat < 2 ? good + 1 : 0;
             if (slow >= 10 && Tier < 2)
             {
                 if (Time.unscaledTime - turnedUp < 90) patience = Mathf.Min(patience * 2, 960);
-                slow = 0; good = 0; Tier++;
+                slow = 0; good = 0; Tier++; Pace.Lighter();
                 Write("too slow, look turned down to " + Tier);
             }
             else if (good >= patience && Tier > Best)
@@ -164,7 +180,7 @@ namespace PocketPet
         }
 
         /// Leaving the game the normal way isn't a crash.
-        void OnApplicationPause(bool paused) { if (paused) try { File.Delete(alive); } catch (Exception) { } }
+        void OnApplicationPause(bool paused) { Pace.Rest(); if (paused) try { File.Delete(alive); } catch (Exception) { } }
         void OnApplicationQuit() { try { File.Delete(alive); } catch (Exception) { } }
 
         void OnGUI()
