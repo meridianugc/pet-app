@@ -70,9 +70,7 @@ namespace PocketPet
                         // A rock face up from the shoulder, a little steeper than 1:1, broken up like the rest of the
                         // mountain so it doesn't read as a smooth ramp from town.
                         float rise = Mathf.Max(0, d - (c.Half + 2));
-                        // Gentle for the first 10 m beside the road, then a steep benched rock face, so a cut through a ridge
-                        // makes a narrow slot in the skyline rather than a wide V.
-                        float allowed = y - 0.6f + Mathf.Min(rise, 10) * 1.35f + Mathf.Max(0, rise - 10) * 3.2f + CutRock(k, rise);
+                        float allowed = y - 0.6f + rise * 1.35f + CutRock(k, rise);
                         if (grid[k] > allowed) grid[k] = allowed;
                     });
                 }
