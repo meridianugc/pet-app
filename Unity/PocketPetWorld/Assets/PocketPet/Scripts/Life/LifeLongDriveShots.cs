@@ -126,7 +126,7 @@ namespace PocketPet
                             nextLine = clock + 10;
                             Census(out var line, out long total); long held = Profiler.GetTotalAllocatedMemoryLong();
                             if (total > peak) { peak = total; peakAt = name + " at " + p; }
-                            Note($"  {drove,5:0} s  {Town.District(p),-22} ({p.x:0},{p.y:0},{p.z:0})  ALL {HeldMB()} MB, game {MB(held)} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())}, scripts {MB(GC.GetTotalMemory(false))}, listed {MB(total)} MB{line}, objects {Resources.FindObjectsOfTypeAll<Transform>().Length}");
+                            Note($"  {drove,5:0} s  {Town.District(p),-22} ({p.x:0},{p.y:0},{p.z:0})  ALL {HeldMB()} MB, town shapes {MB(ShapeShelf.Held)} MB ({ShapeShelf.TooLate} late), game {MB(held)} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())}, scripts {MB(GC.GetTotalMemory(false))}, listed {MB(total)} MB{line}, objects {Resources.FindObjectsOfTypeAll<Transform>().Length}");
                         }
                         yield return null;
                     }
@@ -146,6 +146,7 @@ namespace PocketPet
             Time.captureDeltaTime = 0;
             Dash.ShotGas = -1;
             Note($"most held: {MB(peak)} MB, on the way to {peakAt}");
+            Note($"town shapes: {MB(ShapeShelf.Held)} of {MB(ShapeShelf.Total)} MB held at the end, {ShapeShelf.TooLate} fetched too late");
             // What was only waiting to be thrown out?
             var before = Census(out _, out long beforeTotal);
             var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null;

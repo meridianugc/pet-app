@@ -61,6 +61,7 @@ namespace PocketPet
             Save = Shooting ? new LifeSave() : LifeSave.Load();
             awayFrom = Save.lastSeen;
             if (!Shooting) StartCoroutine(AwayCheck(4f));
+            ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true;
             Home = Home.Build(transform);
             Rig = CameraRig.Build(transform, Home.Center);
             Rig.Bounds = new Rect(-8, -14, 30, 32);
@@ -69,6 +70,7 @@ namespace PocketPet
             Lighting.Build(transform, Rig.Cam);
             Perf = PerfLog.Build(transform);
             Perf.Free = Shooting;
+            Perf.Covered = () => Frozen && MapUp && (!Shooting || OnlyShots == "freeze");
             Perf.Where = () => (Abroad.Here != null ? Abroad.Here.Id : "home") + (InCar ? " driving " : Inside ? " inside " : " on foot ") + You.transform.position.ToString("0");
             You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f));
             Avatar.Player = You.transform;
@@ -134,6 +136,8 @@ namespace PocketPet
             Debug.Log("[PocketPet] Sorted by size: " + Reach.Sort(Town.transform) + " and " + Reach.Sort(transform, false));   // the town, then insides, cars and people
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
+            ShapeShelf.Open(Town.transform);
+            gameObject.AddComponent<ShapeShelfKeeper>().Rig = Rig;
             StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());
 

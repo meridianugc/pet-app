@@ -1,0 +1,364 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using Unity.Collections;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace PocketPet
+{
+    /// Keeps the town's shapes in a file on the phone and only holds the ones the camera could draw from where
+    /// it is. A shape is put away once it's farther off than the camera ever draws something of its size
+    /// (Reach's distances, or the end of the view for big things), and fetched again well before it comes back in
+    /// range, so nothing you can see ever changes: every shape comes back exactly as it was, bit for bit.
+    ///
+    /// MeshPack.Finish hands each shape over while the world is built (Take). Once the town stands, Open finds out
+    /// who draws which one. The file stays from launch to launch; only shapes it doesn't have yet get written.
+    public static class ShapeShelf
+    {
+        const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
+        const int Smallest = 6000;                  // bytes: anything less isn't worth the trip
+        const long FullFile = 1400L << 20;          // old shapes pile up in the file as the game changes: start over past this
+        const int Slices = 16;                      // everything gets looked at once in this many frames
+        const float Early = 60, Late = 130;         // meters past what's visible: fetched within, put away beyond
+
+        /// On while the world is being built.
+        public static bool Taking;
+        /// The tour that reads shapes back needs them all.
+        public static bool Off;
+
+        class Shape
+        {
+            public Mesh Mesh; public string Name; public VertexAttributeDescriptor[] Points; public SubMeshDescriptor[] Parts;
+            public int Count, Indexes, PointBytes, IndexBytes; public bool Wide; public Bounds Box;
+            public Hash128 Key; public long At = -1; public volatile bool Written; public Shape Twin;
+            public int First, Users; public bool Fixed, Coming, Placed;
+            public int Bytes => PointBytes + IndexBytes;
+            public bool Saved => Written || Twin != null && Twin.Written;
+        }
+
+        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; }
+
+        static readonly Dictionary<Mesh, Shape> taken = new Dictionary<Mesh, Shape>();
+        static readonly List<Shape> shapes = new List<Shape>();
+        static User[] users = new User[0];
+
+        // ---------- The file ----------
+
+        static readonly Dictionary<Hash128, long> places = new Dictionary<Hash128, long>();
+        /// Shapes first seen this launch: one that looks the same waits for the first to be written.
+        static readonly Dictionary<Hash128, Shape> fresh = new Dictionary<Hash128, Shape>();
+        static readonly BlockingCollection<(Shape s, NativeArray<byte> data)> toWrite = new BlockingCollection<(Shape, NativeArray<byte>)>();
+        static readonly BlockingCollection<(Shape s, NativeArray<byte> data)> toRead = new BlockingCollection<(Shape, NativeArray<byte>)>();
+        static readonly ConcurrentQueue<(Shape s, NativeArray<byte> data, bool ok)> ready = new ConcurrentQueue<(Shape, NativeArray<byte>, bool)>();
+        static string path; static long end, waiting; static volatile bool broken; static bool started;
+        static int written;
+
+        static string List => path + ".list";
+
+        static void Start()
+        {
+            started = true;
+            path = Path.Combine(Application.temporaryCachePath, "shapes.bin");
+            try
+            {
+                if (File.Exists(List) && File.Exists(path))
+                    using (var r = new BinaryReader(File.OpenRead(List)))
+                    {
+                        long size = r.ReadInt64(); int n = r.ReadInt32();
+                        if (size <= FullFile && size <= new FileInfo(path).Length)
+                        {
+                            for (int i = 0; i < n; i++) { var key = Hash128.Parse(r.ReadString()); places[key] = r.ReadInt64(); }
+                            end = size;
+                        }
+                    }
+            }
+            catch (Exception) { places.Clear(); end = 0; }
+            // Starting over: the old list mustn't outlive what it lists.
+            if (end == 0) try { File.Delete(List); } catch (Exception) { }
+            new Thread(Writer) { IsBackground = true, Name = "Shapes out" }.Start();
+            for (int i = 0; i < 2; i++) new Thread(Reader) { IsBackground = true, Name = "Shapes in" }.Start();
+        }
+
+        static void Writer()
+        {
+            FileStream f = null;
+            foreach (var (s, data) in toWrite.GetConsumingEnumerable())
+            {
+                if (s == null) { try { f?.Flush(true); } catch (Exception) { broken = true; } SaveList(); continue; }
+                try
+                {
+                    if (!broken)
+                    {
+                        f ??= new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite, 1 << 16);
+                        f.Position = s.At; f.Write(data.AsReadOnlySpan()); f.Flush();
+                        s.Written = true; written++;
+                    }
+                }
+                catch (Exception) { broken = true; }        // no room on the phone: the rest simply stays in memory
+                data.Dispose();
+                Interlocked.Add(ref waiting, -s.Bytes);
+            }
+        }
+
+        static KeyValuePair<Hash128, long>[] listed; static long listedEnd;
+
+        static void SaveList()
+        {
+            if (broken || listed == null) return;
+            try
+            {
+                using (var w = new BinaryWriter(File.Create(List + ".new")))
+                {
+                    w.Write(listedEnd); w.Write(listed.Length);
+                    foreach (var kv in listed) { w.Write(kv.Key.ToString()); w.Write(kv.Value); }
+                }
+                if (File.Exists(List)) File.Delete(List);
+                File.Move(List + ".new", List);
+            }
+            catch (Exception) { }
+            listed = null;
+        }
+
+        static void Reader()
+        {
+            FileStream f = null;
+            foreach (var (s, data) in toRead.GetConsumingEnumerable())
+            {
+                bool ok = false;
+                try
+                {
+                    f ??= new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1);
+                    f.Position = s.At; var span = data.AsSpan(); int got = 0;
+                    while (got < span.Length) { int n = f.Read(span.Slice(got)); if (n <= 0) break; got += n; }
+                    ok = got == span.Length;
+                }
+                catch (Exception) { f?.Dispose(); f = null; }
+                ready.Enqueue((s, data, ok));
+            }
+        }
+
+        // ---------- While the world is built ----------
+
+        /// A finished shape, just before its readable copy goes.
+        public static void Take(Mesh m)
+        {
+            if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
+            if (!started) Start();
+            var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Parts = new SubMeshDescriptor[m.subMeshCount] };
+            for (int i = 0; i < s.Parts.Length; i++) s.Parts[i] = m.GetSubMesh(i);
+            NativeArray<byte> all;
+            using (var data = Mesh.AcquireReadOnlyMeshData(m))
+            {
+                var points = data[0].GetVertexData<byte>(0); var indexes = data[0].GetIndexData<byte>();
+                s.PointBytes = points.Length; s.IndexBytes = indexes.Length; s.Indexes = indexes.Length / (s.Wide ? 4 : 2);
+                if (s.Bytes < Smallest) return;
+                all = new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+                NativeArray<byte>.Copy(points, 0, all, 0, points.Length); NativeArray<byte>.Copy(indexes, 0, all, points.Length, indexes.Length);
+            }
+            s.Key = Hash128.Compute(all);
+            taken[m] = s;
+            if (places.TryGetValue(s.Key, out s.At)) { all.Dispose(); if (!fresh.TryGetValue(s.Key, out s.Twin)) s.Written = true; return; }
+            s.At = end; end += s.Bytes; places[s.Key] = s.At; fresh[s.Key] = s;
+            // Never more than a little waiting its turn.
+            while (Interlocked.Read(ref waiting) > 48 << 20 && !broken) Thread.Sleep(1);
+            Interlocked.Add(ref waiting, s.Bytes);
+            toWrite.Add((s, all));
+        }
+
+        /// The town stands and is sorted by size: find everything that draws each shape.
+        public static void Open(Transform root)
+        {
+            Taking = false;
+            if (Off || !started) return;
+            listedEnd = end; listed = new KeyValuePair<Hash128, long>[places.Count]; int at = 0;
+            foreach (var kv in places) listed[at++] = kv;
+            toWrite.Add((null, default));
+
+            var of = new Dictionary<Shape, List<User>>(); var why = new Dictionary<string, long>();
+            foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var m = f.sharedMesh;
+                if (m == null || !taken.TryGetValue(m, out var s)) continue;
+                if (!of.TryGetValue(s, out var l)) of[s] = l = new List<User>();
+                var r = f.GetComponent<MeshRenderer>(); string no = r == null ? "not drawn" : m.name != s.Name ? "used for copies" : Hidden(f.transform, root);
+                if (no != null) { if (!s.Fixed) { s.Fixed = true; why.TryGetValue(no, out long w); why[no] = w + s.Bytes; } continue; }
+                var b = Reach.Bounds(r);
+                l.Add(new User { F = f, R = r, T = f.transform, At = f.transform.position, Mid = b.center, Half = b.extents, Layer = f.gameObject.layer });
+            }
+            var flat = new List<User>(); long all = 0;
+            foreach (var kv in of)
+            {
+                var s = kv.Key; if (s.Fixed || kv.Value.Count == 0 || kv.Value.Count > 24) continue;
+                s.First = flat.Count; s.Users = kv.Value.Count; flat.AddRange(kv.Value); shapes.Add(s); all += s.Bytes;
+            }
+            users = flat.ToArray(); Held = Total = all; taken.Clear(); fresh.Clear();
+            var text = new System.Text.StringBuilder(); var most = new List<KeyValuePair<string, long>>(why); most.Sort((a, b) => b.Value.CompareTo(a.Value));
+            for (int i = 0; i < most.Count && i < 12; i++) text.Append(", ").Append(most[i].Key).Append(' ').Append(most[i].Value >> 20).Append(" MB");
+            Debug.Log("[PocketPet] Town shapes: " + shapes.Count + " shapes, " + (all >> 20) + " MB, can come and go; file " + (end >> 20) + " MB, " + written + " written so far. Staying put" + text);
+        }
+
+        static readonly string[] Swapped = { "near", "far", "block", "shops", "close up", "room", "circuit" };
+
+        /// Switched-off things can be patterns that get copied later, which must keep their shape. Only the parts
+        /// of the town known to switch on and off by distance count as places.
+        static string Hidden(Transform t, Transform root)
+        {
+            for (; t != null && t != root; t = t.parent)
+                if (!t.gameObject.activeSelf)
+                {
+                    foreach (var w in Swapped) if (t.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) return null;
+                    return "off: " + t.name;
+                }
+            return null;
+        }
+
+        // ---------- While you play ----------
+
+        public static long Total { get; private set; }
+        public static long Held { get; private set; }
+        /// Shapes that should already have been there when they were fetched.
+        public static int TooLate { get; private set; }
+        /// For the log.
+        public static string Word => Total == 0 ? "" : ", town shapes " + (Held >> 20) + " of " + (Total >> 20) + " MB";
+
+        static readonly Camera[] cams = new Camera[16];
+        struct Eye { public Vector3 At, Ahead; public float Zoom, Far, Cone; public bool Sizes; }
+        static readonly Eye[] eyes = new Eye[16]; static int eyeCount;
+        static int slice; static Vector3 last; static bool any; static float speed;
+        static readonly List<(float d, Shape s)> wanted = new List<(float, Shape)>();
+        static readonly Comparison<(float d, Shape s)> Nearest = (a, b) => a.d.CompareTo(b.d);
+
+        /// Every frame, after the camera has moved. still: you're in a room far from the map, so the street stays as you left it.
+        public static void Tick(Camera cam, bool still)
+        {
+            if (shapes.Count == 0 || cam == null) return;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var at = cam.transform.position;
+            float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
+            if (still) { Bring(clock, 2); return; }
+            bool jump = moved > 40;
+            last = at; any = true;
+            if (jump) speed = 0; else speed = Mathf.Max(Mathf.Min(moved / dt, 300), speed - 40 * dt);
+            Look(cam);
+            wanted.Clear();
+            int from = jump ? 0 : shapes.Count * slice / Slices, to = jump ? shapes.Count : shapes.Count * (slice + 1) / Slices;
+            slice = (slice + 1) % Slices;
+            float soon = Early + speed * 1.2f; int gone = 0;
+            for (int i = from; i < to; i++)
+            {
+                var s = shapes[i]; if (s.Fixed) continue;
+                float past = Past(s);
+                if (s.Mesh != null) { if (past > soon + Late - Early && s.Saved && !s.Coming && gone < (jump ? 0 : 60)) { PutAway(s); gone++; } }
+                else if (!s.Coming && past < soon) { if (past <= 0 && !jump) TooLate++; wanted.Add((past, s)); }
+            }
+            if (wanted.Count > 0)
+            {
+                wanted.Sort(Nearest);
+                foreach (var (_, s) in wanted) { s.Coming = true; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
+            }
+            if (!jump) { Bring(clock, wanted.Count > 60 ? 4 : 2); return; }
+            // Somewhere else all of a sudden: get most of what's around before the first picture of it.
+            int left = wanted.Count;
+            while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; if (n == 0) Thread.Sleep(1); }
+            if (wanted.Count > 0) PerfLog.Did("fetched " + (wanted.Count - left) + " of " + wanted.Count + " town shapes");
+        }
+
+        static void Look(Camera main)
+        {
+            eyeCount = 0;
+            int n = Camera.GetAllCameras(cams.Length >= Camera.allCamerasCount ? cams : new Camera[Camera.allCamerasCount]);
+            bool had = false;
+            for (int i = 0; i < n && i < cams.Length; i++) { if (cams[i] == null) continue; if (cams[i] == main) had = true; AddEye(cams[i], cams[i] == main); cams[i] = null; }
+            if (!had) AddEye(main, true);
+        }
+
+        static void AddEye(Camera c, bool main)
+        {
+            if (eyeCount >= eyes.Length || !main && c.orthographic) return;
+            var t = c.transform; float half = c.fieldOfView * 0.5f * Mathf.Deg2Rad;
+            float corner = Mathf.Atan(Mathf.Tan(half) * Mathf.Sqrt(1 + c.aspect * c.aspect)) + 0.25f;
+            eyes[eyeCount++] = new Eye { At = t.position, Ahead = t.forward, Far = c.farClipPlane, Sizes = main, Zoom = main ? Reach.Zoom : 1, Cone = corner < 1.4f ? Mathf.Cos(corner) : -1 };
+        }
+
+        /// How many meters past the farthest it's ever drawn from the nearest camera is. Below zero: it can be in the picture.
+        static float Past(Shape s)
+        {
+            float best = 1e9f; bool alive = false;
+            for (int u = s.First; u < s.First + s.Users; u++)
+            {
+                ref var w = ref users[u];
+                if (w.F == null) continue;
+                alive = true;
+                if ((w.T.position - w.At).sqrMagnitude > 0.3f) { s.Fixed = true; if (s.Mesh == null && !s.Coming) Fetch(s); return 0; }   // it moves: always there from now on
+                for (int e = 0; e < eyeCount; e++)
+                {
+                    ref var eye = ref eyes[e];
+                    var to = w.Mid - eye.At;
+                    float x = Mathf.Max(Mathf.Abs(to.x) - w.Half.x, 0), y = Mathf.Max(Mathf.Abs(to.y) - w.Half.y, 0), z = Mathf.Max(Mathf.Abs(to.z) - w.Half.z, 0);
+                    float d = Mathf.Sqrt(x * x + y * y + z * z), seen = eye.Far, plain = eye.Far;
+                    if (eye.Sizes) { float size = Reach.Seen(w.Layer); seen = Mathf.Min(seen, size); plain = Mathf.Min(plain, size / eye.Zoom); }
+                    float past = d - seen;
+                    // Through a scope small things show from far off, but only the ones it's pointed at.
+                    if (eye.Zoom > 1.3f && past < best && d > plain)
+                    {
+                        float wide = w.Half.magnitude, along = Vector3.Dot(to, eye.Ahead), len = to.magnitude;
+                        if (len > wide && along < len * eye.Cone - wide) past = d - plain;
+                    }
+                    if (past < best) best = past;
+                }
+            }
+            if (!alive) { s.Fixed = true; return 0; }       // torn down since
+            return best;
+        }
+
+        static void Fetch(Shape s) { s.Coming = true; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
+
+        static void PutAway(Shape s)
+        {
+            for (int u = s.First; u < s.First + s.Users; u++)
+            {
+                ref var w = ref users[u]; if (w.F == null) continue;
+                // Given a different shape since: leave this one alone.
+                if (w.F.sharedMesh != s.Mesh) { s.Fixed = true; return; }
+            }
+            for (int u = s.First; u < s.First + s.Users; u++)
+            {
+                ref var w = ref users[u]; if (w.F == null) continue;
+                if (!s.Placed && w.R != null) w.R.localBounds = s.Box;      // still knows how big it is without its shape
+                w.F.sharedMesh = null;
+            }
+            s.Placed = true;
+            UnityEngine.Object.Destroy(s.Mesh); s.Mesh = null; Held -= s.Bytes;
+        }
+
+        /// Turns what came off the file back into shapes, for so many milliseconds.
+        static int Bring(System.Diagnostics.Stopwatch clock, double until)
+        {
+            int n = 0;
+            while (clock.Elapsed.TotalMilliseconds < until && ready.TryDequeue(out var got))
+            {
+                var (s, data, ok) = got; n++;
+                s.Coming = false;
+                if (ok)
+                {
+                    var m = new Mesh { name = s.Name };
+                    m.SetVertexBufferParams(s.Count, s.Points);
+                    m.SetVertexBufferData(data, 0, 0, s.PointBytes, 0, Quiet);
+                    m.SetIndexBufferParams(s.Indexes, s.Wide ? IndexFormat.UInt32 : IndexFormat.UInt16);
+                    var indexes = data.GetSubArray(s.PointBytes, s.IndexBytes);
+                    if (s.Wide) m.SetIndexBufferData(indexes.Reinterpret<uint>(1), 0, 0, s.Indexes, Quiet); else m.SetIndexBufferData(indexes.Reinterpret<ushort>(1), 0, 0, s.Indexes, Quiet);
+                    m.subMeshCount = s.Parts.Length;
+                    for (int i = 0; i < s.Parts.Length; i++) m.SetSubMesh(i, s.Parts[i], Quiet);
+                    m.bounds = s.Box; m.UploadMeshData(true);
+                    s.Mesh = m; Held += s.Bytes;
+                    for (int u = s.First; u < s.First + s.Users; u++) if (users[u].F != null) users[u].F.sharedMesh = m;
+                }
+                data.Dispose();
+            }
+            return n;
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -39,7 +40,9 @@ namespace PocketPet
             data.renderPostProcessing = true;
             data.stopNaN = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            data.antialiasingQuality = AntialiasingQuality.High;
+            // The edges of shapes are already smoothed four times over; this only tidies what that leaves.
+            data.antialiasingQuality = AntialiasingQuality.Medium;
+            view = data;
 
             var volumeGo = new GameObject("PostFX");
             volumeGo.transform.SetParent(parent, false);
@@ -55,7 +58,7 @@ namespace PocketPet
             grade.saturation.Override(6f);
             var white = profile.Add<WhiteBalance>(true);
             white.temperature.Override(3f);
-            var bloom = profile.Add<Bloom>(true);
+            var bloom = glow = profile.Add<Bloom>(true);
             bloom.intensity.Override(0.28f);
             bloom.threshold.Override(1.15f);
             bloom.scatter.Override(0.6f);
@@ -94,6 +97,45 @@ namespace PocketPet
             asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
             asset.renderScale = tier >= 2 ? 0.82f : 1f;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
+        }
+
+        // ---------- What each part costs (ChipTest) ----------
+
+        static UniversalAdditionalCameraData view;
+        static Bloom glow;
+        static Action undo;
+
+        public static readonly string[] Trials =
+        {
+            "edge pass low", "edge pass off", "no bad-pixel check", "no glow", "no corner shading", "shadow map 2048",
+            "two shadow slices", "hard shadows", "no shadows", "2x edges", "picture 82%", "picture 50%",
+        };
+
+        /// Switches one thing for a measurement; -1 puts everything back.
+        public static void Trial(int which)
+        {
+            undo?.Invoke(); undo = null;
+            var asset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (which < 0 || asset == null || view == null) return;
+            switch (which)
+            {
+                case 0: { var was = view.antialiasingQuality; view.antialiasingQuality = AntialiasingQuality.Low; undo = () => view.antialiasingQuality = was; break; }
+                case 1: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
+                case 2: { bool was = view.stopNaN; view.stopNaN = false; undo = () => view.stopNaN = was; break; }
+                case 3: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
+                case 4:
+                    foreach (var data in asset.rendererDataList)
+                        foreach (var f in data.rendererFeatures)
+                            if (f is ScreenSpaceAmbientOcclusion && f.isActive) { var ssao = f; ssao.SetActive(false); undo += () => ssao.SetActive(true); }
+                    break;
+                case 5: { int was = asset.mainLightShadowmapResolution; asset.mainLightShadowmapResolution = 2048; undo = () => asset.mainLightShadowmapResolution = was; break; }
+                case 6: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
+                case 7: { var was = Sun.shadows; Sun.shadows = LightShadows.Hard; undo = () => Sun.shadows = was; break; }
+                case 8: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
+                case 9: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
+                case 10: { float was = asset.renderScale; asset.renderScale = 0.82f; undo = () => asset.renderScale = was; break; }
+                case 11: { float was = asset.renderScale; asset.renderScale = 0.5f; undo = () => asset.renderScale = was; break; }
+            }
         }
 
         static Vignette Vig;
