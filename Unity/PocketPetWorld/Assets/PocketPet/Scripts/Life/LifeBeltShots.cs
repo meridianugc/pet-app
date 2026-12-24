@@ -17,8 +17,8 @@ namespace PocketPet
         {
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             var log = new StringBuilder();
-            bool exitsOnly = OnlyShots == "beltexits", west = OnlyShots == "i10w";
-            string report = loop ? "beltloop-report.txt" : exitsOnly ? "beltexits-report.txt" : west ? "i10w-report.txt" : "belt-report.txt";
+            bool exitsOnly = OnlyShots == "beltexits", west = OnlyShots == "i10w", us = OnlyShots == "us287";
+            string report = loop ? "beltloop-report.txt" : exitsOnly ? "beltexits-report.txt" : west ? "i10w-report.txt" : us ? "us287-report.txt" : "belt-report.txt";
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, report), log.ToString()); }
             Hud.CloseModal();
             You.ResetAll();
@@ -34,6 +34,7 @@ namespace PocketPet
             if (west) all = new List<Way> { T.I10W4a, T.I10W4b, T.I10E0b, T.I10E0a, T.I10W3, T.BeltOut2 };
             var X = T.I10WRamps;   // Exit 7 off, Exit 7 on, I-410 to I-10 West, I-10 to I-410 South
             if (west) all.AddRange(X);
+            if (us) all = new List<Way> { T.US287N, T.US287S, R[R.Count - 2], R[R.Count - 1], T.BeltOut2 };
             if (!loop)
                 foreach (var w in all)
                 {
@@ -95,6 +96,49 @@ namespace PocketPet
                 foreach (var (name, at, yaw, to, label) in new[] {
                     ("939-gps-exit-7", T.I10W4a.At(T.I10W4a.Near(-150, -97)), 270f, new Vector3(Town.Exit7X + 6, 0, -70), "Sandline Dunes"),
                     ("939b-gps-exit-76", T.BeltOut2.At(N(T.BeltOut2, -497 - Town.DiagOff, 600)), 180f, new Vector3(-1240, 0, 0), "Pinecrest") })
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop();
+                    MyCar.transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0));
+                    Rig.Bounds = Town.CamBounds;
+                    Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                    SetWaypoint(to, label);
+                    yield return snap(name, 3f);
+                    Note(name + ": sign " + (exitShown ?? "none") + ", route corners " + routeRaw.Count);
+                    ClearWaypoint(false);
+                }
+            }
+            else if (us)
+            {
+                // US 287 and the high valleys (Prairie Ranch, Pine Lake, Willow Creek): 940-948, then the drives.
+                Far(3000, 1500, 2900);
+                Cam(new Vector3(-1000, 0, 930), 0, 80, 760);
+                yield return snap("940-valleys-from-above", 4f);
+                Far(1800, 800, 1700);
+                Cam(new Vector3(-700, 60, 300), 330, 14, 300);
+                yield return snap("941-front-peaks-from-the-pass", 3f);
+                Cam(new Vector3(400, 40, 900), 270, 6, 200);
+                yield return snap("942-mountains-from-the-airport", 3f);
+                Cam(new Vector3(Town.US287X, 6, 490), 0, 12, 90);
+                yield return snap("943-elk-ridge-south-portal", 3f);
+                Cam(new Vector3(Town.US287X, 8, 760), 180, 14, 110);
+                yield return snap("944-elk-ridge-north-portal", 3f);
+                Cam(new Vector3(-1380, 10, 950), 120, 18, 260);
+                yield return snap("945-prairie-valley", 3f);
+                Cam(new Vector3(Town.PineLakeC.x, 6, Town.PineLakeC.y), 20, 20, 280);
+                yield return snap("946-pine-lake-basin", 3f);
+                Cam(new Vector3(-740, 8, 880), 90, 16, 240);
+                yield return snap("947-willow-creek-basin", 3f);
+                Cam(new Vector3(-500, 8, Town.Exit74Z), 250, 16, 200);
+                yield return snap("948-eagle-gap-and-exit-74", 3f);
+                Far(farWas, fogA, fogB);
+                var off74 = R[R.Count - 2]; var on74 = R[R.Count - 1];
+                yield return Drive("pinecrest-to-belt", 2, new[] { T.US287N }, T.US287N.Len, 300);
+                yield return Drive("belt-to-pinecrest", 2, new[] { T.US287S }, T.US287S.Len, 300);
+                yield return Drive("exit-74-off", N(T.BeltOut2, -460 - Town.DiagOff, Town.Exit74Z + 330), new[] { T.BeltOut2, off74 }, off74.Len, 200);
+                yield return Drive("exit-74-on", 2, new[] { on74, T.BeltOut2 }, N(T.BeltOut2, -460 - Town.DiagOff, Town.Exit74Z - 260), 200);
+                foreach (var (name, at, yaw, to, label) in new[] {
+                    ("949-gps-exit-74", T.BeltOut2.At(N(T.BeltOut2, -460 - Town.DiagOff, Town.Exit74Z + 500)), 180f, new Vector3(-1035, 0, 960), "Pine Lake") })
                 {
                     if (!InCar) { You.ResetAll(); EnterCar(); }
                     MyCar.Stop();

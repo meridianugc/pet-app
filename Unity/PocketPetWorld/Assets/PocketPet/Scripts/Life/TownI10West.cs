@@ -172,7 +172,7 @@ namespace PocketPet
             holder.SetParent(root, false);
             DrawWays(holder, i10wFirst, i10wLast);
             for (int i = i10wFirst; i < i10wLast; i++) MountainPiers(holder, Ways[i]);
-            Tunnel(holder);
+            Tunnel(holder, i10Mid, tubeA, tubeB, "GRANITE PASS TUNNEL");
 
             const string Green = "#1F6B45";
             WayPanel Pn(string text, float lat = 0, float? arrow = 0, float width = 9) => new WayPanel { Lat = lat, Width = width, Text = text, Color = Green, Arrow = arrow };
@@ -245,9 +245,9 @@ namespace PocketPet
             TubeRoof = Shapes.Mat(Shapes.Hex("#4A4C50"), 0.2f), TubeFloorMat = Surf.Get("concrete", "#7E7B74"), Portal = Surf.Get("concrete", "#B8B2A6"),
             TubeLight = Shapes.Glow(Shapes.Hex("#FFF1CF")), FanMat = Shapes.Mat(Shapes.Hex("#8E949C"), 0.6f), Granite = Surf.Get("concrete", "#9C968C");
 
-        void Tunnel(Transform holder)
+        void Tunnel(Transform holder, Way mid, float tubeA, float tubeB, string name)
         {
-            var mid = i10Mid; float T = TubeHalf, C = Mtn.TubeClear;
+            float T = TubeHalf, C = Mtn.TubeClear;
             var k = new Kit();
             int n = mid.P.Count;
             Vector3 R(int i) => Way.Right(mid.Along(i));
@@ -300,15 +300,15 @@ namespace PocketPet
                 if (++chunk % 40 == 0) { k.Build(holder, "Tunnel", true, true); k = new Kit(); }
             }
             k.Build(holder, "Tunnel", true, true);
-            TunnelMouth(holder, tubeA, 1);
-            TunnelMouth(holder, tubeB, -1);
+            TunnelMouth(holder, mid, tubeA, 1, name);
+            TunnelMouth(holder, mid, tubeB, -1, name);
         }
 
         /// A portal: a thick headwall round the opening, with wing walls into the hillside. 'inward' = 1
         /// when the tunnel runs on in the direction the middle line goes, -1 when it's behind.
-        void TunnelMouth(Transform holder, float s, int inward)
+        void TunnelMouth(Transform holder, Way mid, float s, int inward, string name)
         {
-            var mid = i10Mid; float T = TubeHalf, C = Mtn.TubeClear;
+            float T = TubeHalf, C = Mtn.TubeClear;
             var at = mid.At(s); var fwd = mid.Dir(s) * inward; var right = Way.Right(fwd);
             var rot = Quaternion.LookRotation(fwd);
             var k = new Kit();
@@ -339,7 +339,7 @@ namespace PocketPet
             }
             k.Build(holder, "Tunnel portal", true, true);
             var face = c0 - fwd * (Depth / 2 + 0.12f) + Vector3.up * ((C + Top) / 2 + 0.3f);
-            Sign(face, Quaternion.LookRotation(-fwd).eulerAngles.y, "GRANITE PASS TUNNEL", "#3C4A5C", 11, 1.3f, holder);
+            Sign(face, Quaternion.LookRotation(-fwd).eulerAngles.y, name, "#3C4A5C", 11, 1.3f, holder);
         }
 
         /// A green sign hung from the tunnel ceiling over one carriageway, facing the drivers coming to it.

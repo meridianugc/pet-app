@@ -117,6 +117,7 @@ namespace PocketPet
             DiagonalRoads();
             BeltwayRoads();
             I10WestRoads();
+            US287Roads();
             FieldRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
@@ -147,6 +148,7 @@ namespace PocketPet
             PlanBeltway();
             PlanI10West();
             I10WestBeltCuts();
+            PlanUS287();
             PlanCargo();
 
             foreach (var r in Roads) DrawRoad(r);
@@ -172,6 +174,7 @@ namespace PocketPet
             DiagonalDressing();
             BeltwayDressing();
             I10WestDressing();
+            US287Dressing();
             PalmShores();
             Pinecrest();
             Airport();
