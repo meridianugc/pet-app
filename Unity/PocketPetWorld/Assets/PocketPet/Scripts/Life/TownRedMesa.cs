@@ -113,7 +113,7 @@ namespace PocketPet
         }
 
         /// A parked semi: cab with sleeper, a long box trailer, wheels.
-        static void Semi(Transform g, Vector3 at, float yaw, string hex, int seed)
+        void Semi(Transform g, Vector3 at, float yaw, string hex, int seed)
         {
             var t = new GameObject("Semi").transform; t.SetParent(g, false); t.localPosition = at; t.localRotation = Quaternion.Euler(0, yaw, 0);
             var k = new Kit(); var paint = Shapes.Mat(Shapes.Hex(hex), 0.7f); var box = Shapes.Mat(Shapes.Hex(seed % 2 == 0 ? "#E9ECEF" : "#C9CDD0"), 0.4f); var tyre = Shapes.Mat(Shapes.Hex("#1B1B1B"), 0.2f); var chrome = Shapes.Mat(Shapes.Hex("#D9DEE3"), 0.9f); var glass = Shapes.Mat(Shapes.Hex("#1E2A33"), 0.9f);
