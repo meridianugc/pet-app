@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 1008911232
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 959157232
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,37 +26,26 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.083 seconds
+52-- Loaded All Assemblies, in  0.068 seconds
 53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
 72:[PocketPet] Catalog has 583 models.
-73-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-74-Mesh bounds min=(-208.61, -nan, 1457.78), max=(-123.39, -nan, 1534.47). Please make sure the mesh is exported without any errors.
-75-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-76-Mesh bounds min=(-174.90, -nan, 1453.05), max=(-81.10, -nan, 1502.71). Please make sure the mesh is exported without any errors.
-77-Mesh 'Hill': abnormal mesh bounds - most likely it has some invalid vertices (+/-inifinity or NANs) due to errors exporting.
-78-Mesh bounds min=(-131.27, -nan, 1460.97), max=(-48.73, -nan, 1534.41). Please make sure the mesh is exported without any errors.
---
-162:[PocketPet] Groves on open land: 363
-163:[PocketPet] Street paint: 16377 pieces into 677
-164:[PocketPet] Sorted by size: 17694 and 3793
-165:[PocketPet] Spare mesh copies freed: 180 meshes, 0 MB
-166:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-167-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-168-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 295149.
-169-Total: 152.659660 ms (FindLiveObjects: 21.586213 ms CreateObjectMapping: 5.118198 ms MarkObjects: 120.234995 ms  DeleteObjects: 5.719493 ms)
-170-
-171:[PocketPet] World built, holding 2.16 GB (engine 404 of 535 MB, scripts 220 of 255 MB, graphics 0 MB)
-172:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-173:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-174:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-175:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-176:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-177-Not allowed to access vertices on mesh '' (isReadable is false; Read/Write must be enabled in import settings)
-178-Not allowed to access vertices on mesh '' (isReadable is false; Read/Write must be enabled in import settings)
-179-Not allowed to access vertices on mesh '' (isReadable is false; Read/Write must be enabled in import settings)
-180-Not allowed to access vertices on mesh '' (isReadable is false; Read/Write must be enabled in import settings)
-181-Not allowed to access vertices on mesh '' (isReadable is false; Read/Write must be enabled in import settings)
-182-Not allowed to access vertices on mesh '' (isReadable is false; Read/Write must be enabled in import settings)
+73-PocketPet Gas stations added: 8 (198 ms), index+audit 549 ms | Solids audit: 7648 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 26379 meshes, 157804 upright cells
+74:[PocketPet] Groves on open land: 342
+75:[PocketPet] Street paint: 16383 pieces into 679
+76:[PocketPet] Sorted by size: 17697 and 3793
+77:[PocketPet] Spare mesh copies freed: 180 meshes, 0 MB
+78:[PocketPet] Town shapes: 8889 shapes, 510 MB, can come and go; file 666 MB, 9556 written so far. Staying put, off: Street life (11, 1) 3 MB, off: Street life (8, 1) 3 MB, off: Street life (5, -3) 3 MB, off: Street life (3, -3) 3 MB, off: Street life (4, -3) 3 MB, off: Street life (4, 2) 3 MB, off: Street life (3, 2) 3 MB, off: Street life (9, 1) 2 MB, off: Street life (8, -1) 2 MB, off: Street life (11, -1) 2 MB, off: Street life (4, 3) 2 MB, off: Street life (3, 3) 2 MB
+79:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+80-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+81-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 300383.
+82-Total: 228.398324 ms (FindLiveObjects: 28.052998 ms CreateObjectMapping: 6.662440 ms MarkObjects: 188.176460 ms  DeleteObjects: 5.505895 ms)
+83-
+84:[PocketPet] World built, holding 2.24 GB (engine 423 of 567 MB, scripts 232 of 266 MB, graphics 0 MB, town shapes 509 of 510 MB)
+85:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+86:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+87:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+88:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+89:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
