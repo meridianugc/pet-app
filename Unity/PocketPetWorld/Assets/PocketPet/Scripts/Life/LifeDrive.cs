@@ -60,7 +60,7 @@ namespace PocketPet
             // (unless it's parked down in your vault).
             // Parked in a city garage, it's still in its bay.
             if (keepSpot) Save.carBelow = false;
-            var garage = Save.carBelow ? null : ParkingGarage.ById(Save.carGarage);
+            var garage = Save.carBelow ? null : CarBays.ById(Save.carGarage);
             if (garage == null || !garage.Valid(Save.carBay)) { garage = null; Save.carGarage = 0; }
             if (garage != null && !keepSpot)
             {
@@ -259,7 +259,7 @@ namespace PocketPet
             var t = MyCar.transform;
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
-            if (ParkingGarage.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
+            if (CarBays.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
             if (boating) door = BoatLanding();
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
@@ -274,7 +274,7 @@ namespace PocketPet
             Rig.Focus = door;
             Rig.FollowTarget = You.transform;
             // In a garage: start beside the car and look past it, not over its roof.
-            if (ParkingGarage.At(t.position) != null) { ParkingGarage.OnFoot = true; Rig.ShoulderFrom(t.eulerAngles.y + (Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28)); }
+            if (CarBays.At(t.position) != null) { ParkingGarage.OnFoot = true; Rig.ShoulderFrom(t.eulerAngles.y + (Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28)); }
             Rig.Snap();
             Hud.SetDriving(false);
             Dash.Show(false);

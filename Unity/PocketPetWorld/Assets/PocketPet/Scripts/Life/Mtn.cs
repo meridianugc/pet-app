@@ -355,6 +355,8 @@ namespace PocketPet
         {
             if (p.z < -5000) return Abroad.H(p.x, p.z);
             if (Manor.In(p)) return Manor.H(p.x, p.z);
+            if (Basement.Riding) return ParkingGarage.FootY;
+            if (Basement.GroundY(p.x, p.z, ParkingGarage.FootY, out float under)) return under;
             if (ParkingGarage.At(p) != null) return ParkingGarage.FeetAt(p);
             if (Hall.At(p)) return Hall.FootY;
             if (Dunes.OnSand(p)) return Dunes.H(p.x, p.z);
@@ -365,7 +367,7 @@ namespace PocketPet
         void LateUpdate()
         {
             var p = transform.position;
-            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p)) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
+            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
             if (!on && !lifted) return;
             float h = on ? Ground(p) : 0;
             for (int i = 0; i < transform.childCount; i++)

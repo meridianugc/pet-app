@@ -1,0 +1,329 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Anywhere one of your cars can be left in a numbered bay: the city's parking garages and the
+    /// garages under your homes. The number is kept in the save.
+    public interface IBays
+    {
+        int Id { get; }
+        string Name { get; }
+        bool Valid(int bay);
+        Vector3 BaySpot(int bay);
+        float BayYaw(int bay);
+        int BayAt(Vector3 p);
+        string BayName(int bay);
+        int BayNumber(int bay);
+    }
+
+    public static class CarBays
+    {
+        public static IBays ById(int id) => id >= Basement.FirstId ? (IBays)Basement.ById(id) : ParkingGarage.ById(id);
+        /// The garage a car at p (its real height) stands in.
+        public static IBays At(Vector3 p) => Basement.At(p) ?? (IBays)ParkingGarage.At(p);
+    }
+
+    /// A garage under a building: a ramp in an open cut down from the street, a doorway at the bottom,
+    /// the hall with its bays, and an elevator up into the building. This is only its shape (where the
+    /// floor is, what stops you, where the bays are and how the camera fits), so cars, feet and the
+    /// camera agree. The looks are in TownBasement.cs. Like the cargo tunnel, everything in here is
+    /// lower than the ground: heights are negative.
+    ///
+    /// Local plan: z 0 is the edge of the lot at the street, z grows into the lot, x is to the right.
+    public class Basement : IBays
+    {
+        public const int FirstId = 100;
+        public const float Deep = 5f, Clear = 3.6f, Half = 3.4f, Wall = 3.7f, Ceiling = Clear - Deep;
+
+        public static readonly List<Basement> All = new List<Basement>();
+        /// The one you're down in, on foot or in your car. Null up on the street.
+        public static Basement Here;
+        /// The elevator is carrying you (the walls and the floor rules are off, the camera stays in the cab).
+        public static bool Riding;
+        /// Your own cars standing down here (walkers go round them).
+        public static readonly List<(Vector3 at, float yaw)> OwnCars = new List<(Vector3, float)>();
+
+        public struct Bay { public Vector2 At; public float Yaw; public bool Mine; }
+
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public Vector3 Origin; public float Yaw;
+        public float RampX, RampA, RampB, Roof;             // the ramp's middle, where it starts and ends, and where its roof begins
+        public Rect[] Rooms;                                // the floor of the hall: together one open space
+        public Rect Cab, Lobby;                             // the elevator (behind the hall's wall, open to it) and the walk-only floor in front
+        public Rect[] Posts;
+        public Bay[] Bays;
+        public int Busy = 45;                               // how many in a hundred bays have a neighbor's car in them
+
+        Rect ramp, bounds;
+
+        public Basement Ready()
+        {
+            ramp = Rect.MinMaxRect(RampX - Wall, RampA - 5, RampX + Wall, RampB + 0.5f);
+            bounds = ramp; foreach (var r in Rooms) bounds = Join(bounds, r); bounds = Join(bounds, Cab);
+            return this;
+        }
+        static Rect Join(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+
+        public static Basement ById(int id) => All.Find(b => b.Id == id);
+
+        // ---------- Where things are ----------
+
+        public Quaternion Turn => Quaternion.Euler(0, Yaw, 0);
+        public Vector3 World(float x, float y, float z) { var p = Origin + Turn * new Vector3(x, 0, z); p.y = y; return p; }
+        public Vector2 Local(float x, float z) { var p = Quaternion.Euler(0, -Yaw, 0) * new Vector3(x - Origin.x, 0, z - Origin.z); return new Vector2(p.x, p.z); }
+        Vector2 Local(Vector3 p) => Local(p.x, p.z);
+        /// A local rectangle on the map (homes stand square to it).
+        public Rect OnMap(Rect r)
+        {
+            Vector3 a = World(r.xMin, 0, r.yMin), b = World(r.xMax, 0, r.yMax);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z));
+        }
+        /// The open cut the ramp runs in: a hole in every sheet of ground above it.
+        public Rect Cut => OnMap(Rect.MinMaxRect(RampX - Wall, RampA, RampX + Wall, Roof));
+
+        public Vector3 LiftStand => World(Cab.center.x, 0, Cab.yMax + 1.5f);
+        public Vector3 LiftCab => World(Cab.center.x, 0, Cab.center.y);
+        /// Which way you face coming out of the elevator.
+        public float LiftOut => Yaw;
+
+        /// How high the ramp is at z.
+        public float Floor(float z) => z <= RampA ? 0 : z >= RampB ? -Deep : -Deep * Town.WayEase((z - RampA) / (RampB - RampA));
+        float FloorAt(Vector2 q) => ramp.Contains(q) ? Floor(q.y) : -Deep;
+
+        bool Contains(Vector2 q)
+        {
+            if (!bounds.Contains(q)) return false;
+            if (ramp.Contains(q) || Cab.Contains(q)) return true;
+            foreach (var r in Rooms) if (r.Contains(q)) return true;
+            return false;
+        }
+        bool Roofed(Vector2 q) => !ramp.Contains(q) || q.y > Roof;
+
+        /// The floor down here under (x, z) for something at height fromY. False where the ground is just the ground.
+        public static bool GroundY(float x, float z, float fromY, out float y)
+        {
+            y = 0;
+            foreach (var b in All)
+            {
+                var q = b.Local(x, z);
+                if (!b.Contains(q)) continue;
+                y = b.FloorAt(q);
+                if (y < -0.001f && (!b.Roofed(q) || fromY < -2.4f)) return true;
+            }
+            y = 0; return false;
+        }
+
+        /// The garage around p, p's height included. Null at street level.
+        public static Basement At(Vector3 p)
+        {
+            if (p.y > -0.25f || p.y < -20) return null;
+            foreach (var b in All) if (b.Contains(b.Local(p))) return b;
+            return null;
+        }
+        public static bool In(Vector3 p) => At(p) != null;
+
+        /// Rain and birdsong don't reach in here.
+        public static bool Under(Vector3 p) { var b = p.y < -0.5f ? At(p) : null; return b != null && b.Roofed(b.Local(p)); }
+
+        // ---------- Walls ----------
+
+        static readonly Vector2[] Around = { Vector2.right, Vector2.left, Vector2.up, Vector2.down, new Vector2(0.7f, 0.7f), new Vector2(-0.7f, 0.7f), new Vector2(0.7f, -0.7f), new Vector2(-0.7f, -0.7f) };
+
+        /// How much room there is round q, out of 24: every way, near and a little further.
+        int Room(Vector2 q, float margin)
+        {
+            int n = 0;
+            foreach (var d in Around) for (int i = 1; i <= 3; i++) if (Contains(q + d * (margin * i / 3))) n++;
+            return n;
+        }
+
+        /// Does something down here (or the wall round the cut, from up on the street) stop a move? 'from' has its
+        /// real height. For a car, 'to' is its nose or its side. Already squeezed against a wall, you can move away.
+        public static bool Stops(Vector3 from, Vector3 to, bool car)
+        {
+            foreach (var b in All)
+            {
+                Vector2 t = b.Local(to); if (!b.bounds.Contains(t) && !b.bounds.Contains(b.Local(from))) continue;
+                Vector2 f = b.Local(from);
+                if (from.y < -0.25f && b.Contains(f)) { if (b.Inside(f, t, car)) return true; continue; }
+                // On the street: over the wall into the cut, or through the ground at the bottom of it.
+                if (from.y < -0.25f || t.y < b.RampA + 1.5f || t.y > b.Roof + 0.5f || Mathf.Abs(t.x - b.RampX) > Wall + 0.5f) continue;
+                if (Mathf.Abs(f.x - b.RampX) > Half - 0.1f || f.y > b.Roof) return true;
+            }
+            return false;
+        }
+
+        bool Inside(Vector2 f, Vector2 t, bool car)
+        {
+            if (!Contains(t)) return true;
+            float m = car ? 0.2f : 0.42f; int now = Room(t, m); if (now < 24 && now < Room(f, m)) return true;
+            if (car && (Enters(f, t, Lobby) || Cab.Contains(t))) return true;
+            foreach (var p in Posts) if (Enters(f, t, Grow(p, car ? 0.25f : 0.35f))) return true;
+            for (int i = 0; i < Bays.Length; i++) if (Visitor(i) && Enters(f, t, Stall(Bays[i].At, Bays[i].Yaw, car))) return true;
+            if (!car) foreach (var (at, yaw) in OwnCars) if (Enters(f, t, Stall(Local(at), yaw - Yaw, false))) return true;
+            return false;
+        }
+
+        static Rect Grow(Rect r, float by) => Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by);
+        static bool Enters(Vector2 f, Vector2 t, Rect r) => r.Contains(t) && !r.Contains(f);
+        static Rect Stall(Vector2 c, float yaw, bool car)
+        {
+            float w = car ? 1.15f : 1.05f, l = car ? 2.4f : 2.35f;
+            if (Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.7f) (w, l) = (l, w);
+            return new Rect(c.x - w, c.y - l, w * 2, l * 2);
+        }
+
+        /// Up on the street nobody walks into the open cut (you can, down the ramp: see Town.StepOk).
+        public static bool StopsWalk(float x, float z)
+        {
+            foreach (var b in All) { var q = b.Local(x, z); if (q.y > b.RampA + 1 && q.y < b.Roof + 0.5f && Mathf.Abs(q.x - b.RampX) < Wall + 0.6f) return true; }
+            return false;
+        }
+
+        /// Is (x, z) on a ramp or in a hall, whatever your height?
+        public static Basement Over(float x, float z) { foreach (var b in All) if (b.Contains(b.Local(x, z))) return b; return null; }
+
+        // ---------- Walking to where you tap ----------
+
+        static bool FreeWay(Vector3 a, Vector3 b, float y)
+        {
+            a.y = b.y = 0; int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 0.3f)); var at = a; at.y = y;
+            for (int i = 1; i <= n; i++)
+            {
+                var next = Vector3.Lerp(a, b, i / (float)n);
+                if (Stops(at, next, false)) return false;
+                next.y = GroundY(next.x, next.z, at.y, out float g) ? g : 0; at = next;
+            }
+            return true;
+        }
+
+        /// A way to walk from a to b round the parked cars. Null when you're not down here (walk as usual);
+        /// empty when you can't get there.
+        public static List<Vector3> Route(Vector3 a, Vector3 b, float y)
+        {
+            var g = At(new Vector3(a.x, y, a.z)); if (g == null) return null;
+            var way = new List<Vector3>(); a.y = b.y = 0;
+            var goal = g.Local(b); Vector3 end = b; bool leave = !g.Contains(goal) || goal.y < g.RampA + 1 && g.ramp.Contains(goal);
+            if (leave) end = g.World(g.RampX, 0, g.RampA + 1.2f);           // back up the ramp first
+            if (FreeWay(a, end, y)) { way.Add(end); if (leave) way.Add(b); return way; }
+            int nx = Mathf.CeilToInt(g.bounds.width), nz = Mathf.CeilToInt(g.bounds.height); var came = new int[nx * nz]; for (int i = 0; i < came.Length; i++) came[i] = -1;
+            Vector2 Spot(int i) => new Vector2(g.bounds.xMin + i % nx + 0.5f, g.bounds.yMin + i / nx + 0.5f);
+            Vector3 P(int i) { var q = Spot(i); return g.World(q.x, 0, q.y); }
+            bool Hop(Vector2 f, Vector2 t) { var m = (f + t) / 2; return !g.Inside(f, m, false) && !g.Inside(m, t, false); }
+            var open = new Queue<int>(); var s = g.Local(a); int sx = Mathf.FloorToInt(s.x - g.bounds.xMin), sz = Mathf.FloorToInt(s.y - g.bounds.yMin);
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+                {
+                    int x = sx + dx, z = sz + dz, c = z * nx + x; if (x < 0 || z < 0 || x >= nx || z >= nz || came[c] >= 0 || !g.Contains(Spot(c)) || !FreeWay(a, P(c), y)) continue;
+                    came[c] = c; open.Enqueue(c);
+                }
+            int found = -1; var aim = g.Local(end);
+            while (open.Count > 0)
+            {
+                int c = open.Dequeue(); var q = Spot(c);
+                if ((q - aim).sqrMagnitude < 2.6f && FreeWay(P(c), end, g.FloorAt(q) - 0.3f)) { found = c; break; }
+                for (int k = 0; k < 4; k++)
+                {
+                    int x = c % nx + (k == 0 ? 1 : k == 1 ? -1 : 0), z = c / nx + (k == 2 ? 1 : k == 3 ? -1 : 0), n = z * nx + x;
+                    if (x < 0 || z < 0 || x >= nx || z >= nz || came[n] >= 0 || !Hop(q, Spot(n))) continue;
+                    came[n] = c; open.Enqueue(n);
+                }
+            }
+            if (found < 0) return way;
+            way.Add(end); for (int c = found; ; c = came[c]) { way.Insert(0, P(c)); if (came[c] == c) break; }
+            var at = a; float h = y;
+            for (int k = 0; k < way.Count - 1;) { if (FreeWay(at, way[k + 1], h)) way.RemoveAt(k); else { at = way[k++]; h = GroundY(at.x, at.z, -Deep, out float f) ? Mathf.Min(f, -0.3f) : -0.3f; } }
+            if (leave) way.Add(b);
+            return way;
+        }
+
+        // ---------- The camera ----------
+
+        /// Between the walls, over the floor and under the ceiling. 'feet' is your own floor point, or the car's.
+        public static Vector3 CameraFit(Vector3 feet, Vector3 cam)
+        {
+            var b = At(feet);
+            if (b == null) return cam;
+            Vector2 f = b.Local(feet), c = b.Local(cam);
+            if (Riding)
+            {
+                var r = Grow(b.Cab, -0.22f); c = new Vector2(Mathf.Clamp(c.x, r.xMin, r.xMax), Mathf.Clamp(c.y, r.yMin, r.yMax));
+                return b.World(c.x, Mathf.Clamp(cam.y, feet.y + 0.5f, feet.y + 2.35f), c.y);
+            }
+            // Back along its own line until there's room round it.
+            const float m = 0.3f;
+            if (b.Room(c, m) < 24)
+                for (int i = 1; i <= 24; i++) { var q = Vector2.Lerp(c, f, i / 24f); if (i < 24 && b.Room(q, m) < 24) continue; c = q; break; }
+            float lo = b.FloorAt(c) + 0.5f, hi = b.Roofed(c) || b.Roofed(f) ? Ceiling - 0.35f : float.MaxValue;
+            // Behind a car on its way in: low enough to see in past the edge of the roof.
+            if (!b.Roofed(c)) hi = Mathf.Max(hi, lo + 0.8f);
+            return b.World(c.x, Mathf.Clamp(cam.y, lo, Mathf.Max(lo, hi)), c.y);
+        }
+
+        // ---------- Bays ----------
+
+        public bool Visitor(int i)
+        {
+            if (i < 0 || i >= Bays.Length || Bays[i].Mine) return false;
+            uint h = (uint)(i * 73 + Id * 977 + 13); h ^= h << 13; h ^= h >> 17; h ^= h << 5; h *= 2654435761; h ^= h >> 15;
+            return h % 100 < Busy;
+        }
+        public bool Valid(int bay) => bay >= 0 && bay < Bays.Length && !Visitor(bay);
+        public Vector3 BaySpot(int bay) => World(Bays[bay].At.x, -Deep, Bays[bay].At.y);
+        public float BayYaw(int bay) => Bays[bay].Yaw + Yaw;
+        public int BayAt(Vector3 p)
+        {
+            if (Mathf.Abs(p.y + Deep) > 1) return -1;
+            var q = Local(p);
+            for (int i = 0; i < Bays.Length; i++)
+            {
+                var d = q - Bays[i].At; if (Mathf.Abs(Mathf.Sin(Bays[i].Yaw * Mathf.Deg2Rad)) > 0.7f) d = new Vector2(d.y, d.x);
+                if (Mathf.Abs(d.x) < 1.45f && Mathf.Abs(d.y) < 2.4f) return i;
+            }
+            return -1;
+        }
+        public int BayNumber(int bay) => bay + 1;
+        public string BayName(int bay) => (Bays[bay].Mine ? "your own bay " : "bay ") + (bay + 1);
+
+        // ---------- Plans ----------
+
+        /// What's left of some sheets of ground with a hole cut out of them.
+        public static List<Rect> Without(List<Rect> sheets, Rect c)
+        {
+            var left = new List<Rect>();
+            foreach (var a in sheets)
+            {
+                if (!a.Overlaps(c)) { left.Add(a); continue; }
+                float z0 = Mathf.Max(a.yMin, c.yMin), z1 = Mathf.Min(a.yMax, c.yMax);
+                if (c.yMin > a.yMin) left.Add(Rect.MinMaxRect(a.xMin, a.yMin, a.xMax, c.yMin));
+                if (c.yMax < a.yMax) left.Add(Rect.MinMaxRect(a.xMin, c.yMax, a.xMax, a.yMax));
+                if (c.xMin > a.xMin) left.Add(Rect.MinMaxRect(a.xMin, z0, c.xMin, z1));
+                if (c.xMax < a.xMax) left.Add(Rect.MinMaxRect(c.xMax, z0, a.xMax, z1));
+            }
+            return left;
+        }
+
+        /// The residents' garage under The Vantage. Its lot is 46 x 56 m; the tower stands over the elevator.
+        public static readonly Vector3 VantageLot = new Vector3(537, 0, 297);
+        public static Basement Vantage()
+        {
+            var bays = new List<Bay>();
+            // By the elevator, two of them yours; then two rows nose to nose down the middle.
+            foreach (float x in new[] { 29.4f, 32.3f }) bays.Add(new Bay { At = new Vector2(x, 26.8f), Yaw = 180, Mine = true });
+            for (int i = 0; i < 5; i++) bays.Add(new Bay { At = new Vector2(3.6f + i * 2.9f, 26.8f), Yaw = 180 });
+            for (int i = 0; i < 8; i++) bays.Add(new Bay { At = new Vector2(9.95f + i * 2.9f, 39.0f), Yaw = 0 });
+            for (int i = 0; i < 8; i++) bays.Add(new Bay { At = new Vector2(9.95f + i * 2.9f, 44.2f), Yaw = 180 });
+            var posts = new List<Rect>();
+            foreach (float x in new[] { 8.5f, 17.2f, 25.9f, 31.7f }) posts.Add(new Rect(x - 0.3f, 41.6f - 0.3f, 0.6f, 0.6f));
+            foreach (float x in new[] { 17.55f, 27.6f }) posts.Add(new Rect(x - 0.3f, 29.2f, 0.6f, 0.6f));
+            return new Basement
+            {
+                Id = FirstId, Name = "The Vantage garage", Origin = VantageLot, RampX = 41.2f, RampA = 1.5f, RampB = 39f, Roof = 33f,
+                Rooms = new[] { Rect.MinMaxRect(1.5f, 24, 36.9f, 54), Rect.MinMaxRect(36.8f, 38.9f, 44.9f, 54) },
+                Cab = Rect.MinMaxRect(21.4f, 20.9f, 24.6f, 24.1f), Lobby = Rect.MinMaxRect(18, 24, 27.2f, 29.4f),
+                Posts = posts.ToArray(), Bays = bays.ToArray(),
+            }.Ready();
+        }
+    }
+}
