@@ -138,7 +138,7 @@ namespace PocketPet
             Check("the police car is gone and a wreck is left", !cruisers.Contains(cop) && wrecks.Count == 1, wrecks.Count + " wrecks"); Look(tp + new Vector3(-3.4f, 1.8f, -3), tp + Vector3.up * 0.7f, 50); yield return Still("1133-wreck-close");
             // Yours too, from the inside.
             var mine = MyCar; var spec = MyCar.Spec; stars = 0; Save.wanted = 0; Rig.Mode = CameraRig.View.Chase; HurtCar(MyCar, 85, false); yield return Play(1); yield return Still("1134-get-out"); Check("a warning to get out", HurtOf(MyCar).BlowAt > 0, "yes"); ExitCar(); You.Place(street + new Vector3(-16, 0, 0), 90); Normal(); Rig.ShoulderFrom(90); Rig.Snap(); yield return Until(() => MyCar != mine, 12); yield return Play(0.4f); yield return Still("1135-yours-blows");
-            Check("the same car comes back", MyCar != null && MyCar != mine && MyCar.Spec == spec, MyCar == null ? "none" : MyCar.transform.position.ToString()); yield return Douse(); if (MyCar != null) MyCar.transform.position = new Vector3(-70, 0, -62);
+            Check("the same car comes back", MyCar != null && MyCar != mine && MyCar.Spec.Full == spec.Full, MyCar == null ? "none" : MyCar.Spec.Full + ", was " + spec.Full); yield return Douse(); if (MyCar != null) MyCar.transform.position = new Vector3(-70, 0, -62);
 
             // Ten people.
             Clean(); Stand(street, 90); Save.gun = 4; mag = -1; gunOut = true; yield return Play(1); Empty(40); yield return Mem("before the shootout"); long before = Mb();

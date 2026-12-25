@@ -89,7 +89,7 @@ namespace PocketPet
 
         Avatar dragging; Dumping dumping;
         Avatar bodyNear; Vector3? binNear; bool trunkNear;
-        Vector3 dragFeet, dragSmear; float dragLong; Quaternion dragTurn; Vector3 dragRoot; bool dragBloody; float dragSeen;
+        Vector3 dragFeet, dragSmear; float dragLong, dragGround; Quaternion dragTurn; Vector3 dragRoot; bool dragBloody; float dragSeen;
         const int TrunkHolds = 2;
 
         static Vector3 Trunk(Car car) { var b = Catalog.LocalBounds(car.Body, car.Body); return car.Body.TransformPoint(new Vector3(b.center.x, 0, b.min.z - 0.35f)); }
@@ -109,17 +109,18 @@ namespace PocketPet
             if (chest == null || hips == null || n == 0) return;
             LeaveCover(); aimHeld = aimOn = blockHeld = false; crouched = false; You.ResetAll();
             feet /= n; var along = Flat(chest.position - feet); if (along.sqrMagnitude < 0.09f) along = Flat(chest.position - hips.position); if (along.sqrMagnitude < 0.01f) along = Vector3.forward;
-            dragging = a; dragFeet = new Vector3(feet.x, a.transform.position.y, feet.z); dragLong = Mathf.Clamp(along.magnitude, 0.5f, 1.35f);
+            dragging = a; dragGround = a.transform.position.y; dragFeet = new Vector3(feet.x, dragGround, feet.z); dragLong = Mathf.Clamp(along.magnitude, 0.5f, 1.35f);
             var inv = Quaternion.Inverse(Quaternion.LookRotation(along)); dragTurn = inv * a.transform.rotation; dragRoot = inv * (a.transform.position - dragFeet);
             dragBloody = a.GetComponent<BloodPool>() != null; dragSmear = chest.position; dragSeen = Time.time + 1;
             Sfx("body_drag", 0.4f); if (dragBloody) Bloody(0.12f);
         }
 
-        void DropBody()
+        void DropBody(bool lay = true)
         {
             if (dragging == null) return;
             // Lay them flat again.
-            var way = Flat(dragging.transform.position - dragFeet); dragging = null; dragPull = Vector3.zero; if (You.Look != null) WoundPose.On(You.Look).Bend = 0;
+            if (lay) { var me = You.transform.position; var way = Flat(me + You.transform.forward * 0.55f - dragFeet); if (way.sqrMagnitude < 0.01f) way = You.transform.forward; var flat = Quaternion.LookRotation(way); dragging.transform.SetPositionAndRotation(dragFeet + flat * dragRoot, flat * dragTurn); }
+            dragging = null; dragPull = Vector3.zero; if (You.Look != null) WoundPose.On(You.Look).Bend = 0;
         }
 
         Vector3 dragPull; float dragSound;
@@ -137,16 +138,17 @@ namespace PocketPet
 
             // You walk backward and they come after you, heels on the ground.
             lastShotAt = Mathf.Max(lastShotAt, Time.time - 6);
-            float ground = dragging.transform.position.y; var hold = me + You.transform.forward * 0.42f; hold.y = ground;
+            // The ground is where they fell. Their own height goes up as they tilt, and reading it back every frame floats them away.
+            float ground = dragGround; var hold = me + You.transform.forward * 0.55f; hold.y = ground;
             var pull = Flat(hold - dragFeet); if (pull.sqrMagnitude < 0.01f) pull = You.transform.forward;
             var way = pull.normalized; var feet = hold - way * dragLong; feet.y = ground;
             float moved = Flat(feet - dragFeet).magnitude; if (moved > 1.5f) { DropBody(); return; }
             dragFeet = feet;
-            float up = Mathf.Asin(Mathf.Clamp(0.34f / Mathf.Max(0.5f, dragLong), 0, 0.6f)) * Mathf.Rad2Deg;
+            float up = Mathf.Asin(Mathf.Clamp(0.6f / Mathf.Max(0.5f, dragLong), 0, 0.6f)) * Mathf.Rad2Deg;
             var turn = Quaternion.LookRotation(way) * Quaternion.Euler(-up, 0, 0);
             dragging.transform.SetPositionAndRotation(dragFeet + turn * dragRoot, turn * dragTurn);
             You.AimYaw = Quaternion.LookRotation(Flat(dragFeet - me) + Vector3.forward * 1e-4f).eulerAngles.y; GunPose.On(You.Look).Strafe = true;
-            WoundPose.On(You.Look).Bend = Mathf.MoveTowards(WoundPose.On(You.Look).Bend, 0.8f, dt * 3);
+            WoundPose.On(You.Look).Bend = Mathf.MoveTowards(WoundPose.On(You.Look).Bend, 1.15f, dt * 3);
             if (dragging.TryGetComponent<Corpse>(out var keep)) keep.Stay();
             if (moved > 0.001f)
             {
@@ -162,7 +164,7 @@ namespace PocketPet
             if (dumping != null) return;
             if (dragging == null) { if (binNear != null && Save.trunkBodies > 0 && CarBy(binNear.Value)) { Save.trunkBodies = 0; Sfx("impactTin_medium_001", 0.7f); Hud.Say("The trunk is empty.", Hud.Mint, 2); } return; }
             bool trunk = binNear == null; if (trunk && (!trunkNear || Save.trunkBodies >= TrunkHolds)) return;
-            var a = dragging; DropBody(); You.ResetAll();
+            var a = dragging; DropBody(false); You.ResetAll();
             var to = trunk ? Trunk(MyCar) + MyCar.transform.forward * 0.75f + Vector3.up * 0.75f : binNear.Value + Vector3.up * 0.7f;
             dumping = new Dumping { Who = a, From = a.transform.position, To = to, Turn = a.transform.rotation, Trunk = trunk };
             You.transform.rotation = Quaternion.LookRotation(Flat(to - You.transform.position) + Vector3.forward * 1e-3f); Noise(You.transform.position, 6);
