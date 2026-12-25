@@ -358,8 +358,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) p.Box(wood, 0, 0.45f, 0.18f - i * 0.115f, 1.6f, 0.03f, 0.09f); for (int i = 0; i < 3; i++) p.Box(wood, 0, 0.6f + i * 0.13f, -0.26f - i * 0.03f, 1.6f, 0.09f, 0.03f);
             foreach (int e in new[] { -1, 1 }) { p.Tube(iron, V(e * 0.66f, 0, 0.2f), V(e * 0.66f, 0.43f, 0.16f), 0.02f, 6); p.Tube(iron, V(e * 0.66f, 0, -0.3f), V(e * 0.66f, 0.43f, -0.2f), 0.02f, 6); p.Tube(iron, V(e * 0.66f, 0.43f, 0.2f), V(e * 0.66f, 0.43f, -0.22f), 0.018f, 6); p.Tube(iron, V(e * 0.66f, 0.43f, -0.22f), V(e * 0.66f, 0.95f, -0.34f), 0.018f, 6); p.Tube(iron, V(e * 0.72f, 0.66f, -0.26f), V(e * 0.72f, 0.64f, 0.18f), 0.018f, 6); p.Tube(iron, V(e * 0.72f, 0.64f, 0.18f), V(e * 0.68f, 0.43f, 0.18f), 0.016f, 6); }
         }
-        public static void EuroBenchAt(Abroad.Land l, Vector3 at, float yaw, bool north)
-            => EuroSwap(l, at, 1.2f, 1, (k, p) => { var q = Quaternion.Euler(0, yaw, 0); var m = Pt(north ? "#6E8A6A" : "#7A5238"); k.Box(m, p + V(0, 0.45f, 0), V(1.6f, 0.05f, 0.46f), q, Vector2.one * 0.5f); k.Box(m, p + q * V(0, 0.75f, -0.3f), V(1.6f, 0.36f, 0.05f), q, Vector2.one * 0.5f); },
+        public static void EuroBenchAt(Abroad.Land l, Vector3 at, float yaw, bool north) { if (Basement.Driveway(at.x, at.z)) return; EuroSwap(l, at, 1.2f, 1, (k, p) => { var q = Quaternion.Euler(0, yaw, 0); var m = Pt(north ? "#6E8A6A" : "#7A5238"); k.Box(m, p + V(0, 0.45f, 0), V(1.6f, 0.05f, 0.46f), q, Vector2.one * 0.5f); k.Box(m, p + q * V(0, 0.75f, -0.3f), V(1.6f, 0.36f, 0.05f), q, Vector2.one * 0.5f); }, }
                 (k, p) => EuroBench(k, p, yaw, Sf("timber", north ? "#6E8A6A" : "#7A5238"), Pt("#202326", 0.45f)));
     }
 }

@@ -408,7 +408,7 @@ namespace PocketPet
             All.Add(Under(121, "sweden1", "Söderloftet", -242.9f, -21660, 90, 3, 0, "#A39E98", "#24405E", 18));
             All.Add(Under(122, "sweden2", "Villa Djurö", 650, -20916.5f, 180, 2, 0, "#8B867C", "#3A5A3A"));
             All.Add(Under(123, "sweden3", "Stugan vid sjön", -2698.5f, -21847.2f, 270, 3, 0, lodge, "#8E2A20"));
-            All.Add(Under(124, "sweden4", "Skärgårdsvillan", 2717.5f, -21661.7f, 0, 3, 0, lodge, "#2D5DA8"));
+            All.Add(Under(124, "sweden4", "Skärgårdsvillan", 2712.5f, -21661.7f, 0, 3, 0, lodge, "#2D5DA8"));
             All.Add(Under(125, "sweden5", "Fjällstugan", 444.7f, -27224.9f, 180, 1, 0, lodge, "#9E3529"));
         }
 
