@@ -9,14 +9,7 @@ namespace PocketPet
     /// Everything is built in code (no art packs), and old decals clean themselves up.
     public static class Gore
     {
-        static Material blood, bloodWet, bloodDark, particle;
-        static readonly List<Mesh> splats = new List<Mesh>();
-        static readonly Queue<GameObject> decals = new Queue<GameObject>();
-        const int MaxDecals = 140;
-
-        static Material Blood => blood ??= Shapes.Mat(Shapes.Hex("#5E0708"), 0.6f);
-        static Material Wet => bloodWet ??= Shapes.Mat(Shapes.Hex("#480406"), 0.92f);
-        static Material Dark => bloodDark ??= Shapes.Mat(Shapes.Hex("#300303"), 0.8f);
+        static Material particle;
         static Material Particle
         {
             get
@@ -39,18 +32,14 @@ namespace PocketPet
             float p = Mathf.Clamp(power, 0.5f, 2.5f) * (head ? 1.5f : 1);
             Mist(at, dir, p);
             Spray(at, dir, p);
-            // Splatter thrown onto the ground behind the target.
-            int n = Mathf.RoundToInt(Random.Range(2, 4) * p);
+            // Thrown over the ground behind them, and up whatever's close behind.
             var flat = new Vector3(dir.x, 0, dir.z).normalized;
             if (flat.sqrMagnitude < 0.01f) flat = Vector3.forward;
-            for (int i = 0; i < n; i++)
-            {
-                float d = Random.Range(0.4f, 1.6f + p);
-                var side = Vector3.Cross(Vector3.up, flat) * Random.Range(-0.5f, 0.5f) * d * 0.5f;
-                var q = new Vector3(at.x, groundY, at.z) + flat * d + side;
-                Splat(q, Random.Range(0.12f, 0.32f) * Mathf.Sqrt(p), flat, Random.value < 0.4f ? Dark : Blood);
-            }
-            if (head) Splat(new Vector3(at.x, groundY, at.z) + flat * Random.Range(1.2f, 2.4f), 0.45f, flat, Wet);
+            var under = new Vector3(at.x, groundY, at.z);
+            BloodMarks.Cast(under + flat * Random.Range(0.1f, 0.5f), flat, Random.Range(0.5f, 0.8f) * Mathf.Sqrt(p));
+            if (p > 1.1f) BloodMarks.Cast(under + flat * Random.Range(0.6f, 1.1f), flat, Random.Range(0.6f, 0.9f) * Mathf.Sqrt(p));
+            if (head) BloodMarks.Blot(under + flat * Random.Range(0.5f, 1.1f), 0.55f);
+            BloodMarks.Behind(at, dir, p);
         }
 
         static void Mist(Vector3 at, Vector3 dir, float p)
@@ -109,67 +98,7 @@ namespace PocketPet
             Object.Destroy(go, life);
         }
 
-        // ---------- Splatter and pools ----------
-
-        /// An irregular flat splat on the ground (or a floor), stretched along the spray.
-        public static GameObject Splat(Vector3 at, float size, Vector3 along, Material mat = null)
-        {
-            var go = new GameObject("Blood splat");
-            go.transform.position = at + Vector3.up * (0.018f + decals.Count % 7 * 0.0012f);
-            go.transform.rotation = Quaternion.LookRotation(along.sqrMagnitude > 0.01f ? along : Vector3.forward) * Quaternion.Euler(0, Random.Range(-25f, 25f), 0);
-            go.transform.localScale = new Vector3(size, 1, size * Random.Range(1.1f, 1.8f));
-            go.AddComponent<MeshFilter>().sharedMesh = SplatMesh(Random.Range(0, 6));
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = mat ?? Blood;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = true;
-            Keep(go);
-            return go;
-        }
-
-        static void Keep(GameObject go)
-        {
-            decals.Enqueue(go);
-            while (decals.Count > MaxDecals) { var old = decals.Dequeue(); if (old != null) Object.Destroy(old); }
-            Object.Destroy(go, 150);
-        }
-
-        /// A blob with a ragged edge and a few satellite drops, made once per variant.
-        static Mesh SplatMesh(int variant)
-        {
-            while (splats.Count <= variant) splats.Add(null);
-            if (splats[variant] != null) return splats[variant];
-            var rnd = new System.Random(1234 + variant * 77);
-            var verts = new List<Vector3>(); var tris = new List<int>();
-            void Blob(Vector3 c, float r, int seg, float rough)
-            {
-                int start = verts.Count;
-                verts.Add(c);
-                float ph = (float)rnd.NextDouble() * 6.28f;
-                for (int i = 0; i < seg; i++)
-                {
-                    float a = i * Mathf.PI * 2 / seg;
-                    float k = 1 + rough * (Mathf.Sin(a * 3 + ph) * 0.5f + Mathf.Sin(a * 7 + ph * 2) * 0.3f + ((float)rnd.NextDouble() - 0.5f) * 0.6f);
-                    verts.Add(c + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r * Mathf.Max(0.45f, k));
-                }
-                for (int i = 0; i < seg; i++) { tris.Add(start); tris.Add(start + 1 + (i + 1) % seg); tris.Add(start + 1 + i); }
-            }
-            Blob(Vector3.zero, 0.5f, 26, 0.35f);
-            int drops = 4 + rnd.Next(5);
-            for (int i = 0; i < drops; i++)
-            {
-                float a = (float)rnd.NextDouble() * 6.28f, d = 0.55f + (float)rnd.NextDouble() * 0.45f;
-                Blob(new Vector3(Mathf.Cos(a) * d, 0, Mathf.Sin(a) * d * 1.3f), 0.04f + (float)rnd.NextDouble() * 0.08f, 9, 0.2f);
-            }
-            var m = new Mesh { name = "Splat" + variant };
-            m.SetVertices(verts);
-            m.SetTriangles(tris, 0);
-            var n = new Vector3[verts.Count]; for (int i = 0; i < n.Length; i++) n[i] = Vector3.up;
-            m.normals = n;
-            m.RecalculateBounds();
-            splats[variant] = m;
-            return m;
-        }
+        // ---------- Pools ----------
 
         /// A pool of blood that slowly spreads out from under a body.
         public static void Pool(Avatar body, float size = 1)
@@ -265,13 +194,15 @@ namespace PocketPet
 
         // ---------- Ragdoll ----------
 
-        /// Drops a person as a physics ragdoll, shoved along the shot. They stay where they fall.
-        public static void Ragdoll(Avatar body, Vector3 at, Vector3 dir, float force = 1)
+        /// Drops a person as a physics ragdoll, shoved along the shot. They stay where they fall. Hold is how long their
+        /// muscles keep fighting it: nothing after a head shot, a second or so for somebody trying to stay up.
+        public static void Ragdoll(Avatar body, Vector3 at, Vector3 dir, float force = 1, float hold = 0.55f)
         {
             if (body == null || body.Limp) return;
             var rig = body.gameObject.GetComponent<Ragdoll>();
             if (rig == null) rig = body.gameObject.AddComponent<Ragdoll>();
             if (!rig.Build(body)) return;
+            rig.Hold = hold;
             rig.Push(at, dir, force);
         }
 
@@ -389,15 +320,22 @@ namespace PocketPet
         }
     }
 
-    /// A body that clears itself away after a minute and a half, or when you're far away.
+    /// A body that clears itself away after three minutes, or when you're far away.
     public class Corpse : MonoBehaviour
     {
+        const int Most = 16;
+        static readonly List<Corpse> all = new List<Corpse>();
         float age;
+        void OnEnable() { all.RemoveAll(c => c == null); all.Add(this); if (all.Count > Most) Destroy(all[0].gameObject); }
+        void OnDestroy() => all.Remove(this);
+        /// Where the dead are lying near a spot.
+        public static void Near(Vector3 p, float reach, List<Vector3> into) { into.Clear(); foreach (var c in all) if (c != null && (c.transform.position - p).sqrMagnitude < reach * reach) into.Add(c.transform.position); }
+        public static void Clear(Vector3 p, float reach) { foreach (var c in all.ToArray()) if (c != null && (c.transform.position - p).sqrMagnitude < reach * reach) Destroy(c.gameObject); }
         void Update()
         {
             age += Time.deltaTime;
             bool far = Avatar.Player != null && (Avatar.Player.position - transform.position).sqrMagnitude > 120 * 120;
-            if (age > 90 || (age > 8 && far)) Destroy(gameObject);
+            if (age > 200 || (age > 8 && far)) Destroy(gameObject);
         }
     }
 
@@ -456,6 +394,7 @@ namespace PocketPet
             pool.AddComponent<MeshFilter>().sharedMesh = square;
             mine = new Material(pattern);
             var r = pool.AddComponent<MeshRenderer>(); r.sharedMaterial = mine; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            BloodMarks.Puddle(at, 0.62f * Size);
             Destroy(pool, 140);
             return true;
         }
@@ -470,6 +409,10 @@ namespace PocketPet
         readonly List<Component> joints = new List<Component>();
         readonly List<Collider> colliders = new List<Collider>();
         readonly List<(Rigidbody a, Rigidbody b, float rest)> links = new List<(Rigidbody, Rigidbody, float)>();
+        readonly List<(Rigidbody body, Rigidbody on, Quaternion pose, float grip)> muscles = new List<(Rigidbody, Rigidbody, Quaternion, float)>();
+        readonly List<(Rigidbody arm, Transform tip)> arms = new List<(Rigidbody, Transform)>();
+        /// Seconds until the body has gone slack.
+        public float Hold = 0.55f;
         Avatar avatar;
         GameObject floor;
         float since;
@@ -497,13 +440,14 @@ namespace PocketPet
             var map = new Dictionary<string, Transform>();
             foreach (var t in a.GetComponentsInChildren<Transform>()) if (!map.ContainsKey(t.name)) map[t.name] = t;
             if (!map.ContainsKey("Hips") || !map.ContainsKey("Torso") || !map.ContainsKey("Head")) return false;
+            if (a.TryGetComponent<WoundPose>(out var pose)) pose.Keep();
             a.SetLimp(true);
             // Hats and caps sit on the root; move them onto the head so they fall with it.
             var headBone = map["Head"];
             var hats = new List<Transform>();
             foreach (Transform c in a.transform) if (c != a.Body && c.localPosition.y > 1.4f) hats.Add(c);
             foreach (var h in hats) h.SetParent(headBone, true);
-            bodies.Clear(); joints.Clear(); colliders.Clear(); links.Clear();
+            bodies.Clear(); joints.Clear(); colliders.Clear(); links.Clear(); muscles.Clear(); arms.Clear();
             var byBone = new Dictionary<Transform, Rigidbody>();
             foreach (var p in Parts)
             {
@@ -557,6 +501,9 @@ namespace PocketPet
                 var j = bone.gameObject.AddComponent<CharacterJoint>();
                 j.connectedBody = parent;
                 links.Add((kv.Value, parent, (kv.Value.position - parent.position).magnitude));
+                bool leg = bone.name.Contains("Leg"), arm = bone.name.Contains("Arm");
+                muscles.Add((kv.Value, parent, Quaternion.Inverse(parent.transform.rotation) * bone.rotation, leg ? 0.35f : arm ? 0.45f : 1));
+                if (arm && bone.childCount > 0) arms.Add((kv.Value, bone.GetChild(0)));
                 j.enableProjection = true;
                 j.projectionDistance = 0.02f; j.projectionAngle = 8;
                 j.enablePreprocessing = false;
@@ -583,6 +530,13 @@ namespace PocketPet
             floor.transform.rotation = Quaternion.identity;
             var fc = floor.AddComponent<BoxCollider>();
             fc.size = new Vector3(10, 0.2f, 10);
+            // Walls and cars close by, so they slump over a hood or slide down a shop front instead of falling through it.
+            FightMap.Solids(transform.position, 3.2f, (center, size, turn) =>
+            {
+                var side = new GameObject("Solid") { layer = 2 };
+                side.transform.SetPositionAndRotation(center, turn); side.transform.SetParent(floor.transform, true);
+                side.AddComponent<BoxCollider>().size = size;
+            });
             since = 0; settled = false; enabled = true;
             // Keep whatever speed they had (running, diving) so the fall carries on naturally.
             return bodies.Count > 0;
@@ -610,6 +564,7 @@ namespace PocketPet
         {
             if (settled || bodies.Count == 0) return;
             since += Time.fixedDeltaTime;
+            Fight();
             float v = 0;
             foreach (var rb in bodies) if (rb != null) v = Mathf.Max(v, rb.linearVelocity.sqrMagnitude);
             // Safety net: if a limb ever pulls loose from the body, fall back to the death clip.
@@ -620,6 +575,34 @@ namespace PocketPet
             {
                 settled = true;
                 foreach (var rb in bodies) if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
+                if (floor != null) Destroy(floor);
+            }
+        }
+
+        /// The last of their strength: every limb is pulled back toward how it was, weaker and weaker, and the hands go
+        /// out toward the ground coming up at them.
+        void Fight()
+        {
+            float left = Hold > 0.01f ? 1 - since / Hold : 0;
+            if (left <= 0) return;
+            foreach (var m in muscles)
+            {
+                if (m.body == null || m.on == null) continue;
+                var off = m.on.rotation * m.pose * Quaternion.Inverse(m.body.rotation);
+                off.ToAngleAxis(out float deg, out var axis);
+                if (deg > 180) deg -= 360;
+                if (float.IsInfinity(axis.x) || Mathf.Abs(deg) < 0.5f) continue;
+                var want = m.on.angularVelocity + axis * Mathf.Clamp(deg * Mathf.Deg2Rad * 9, -9, 9);
+                m.body.angularVelocity = Vector3.Lerp(m.body.angularVelocity, want, 0.45f * left * m.grip);
+            }
+            if (since < 0.12f || Hold < 0.3f) return;
+            foreach (var a in arms)
+            {
+                if (a.arm == null || a.tip == null) continue;
+                var go = a.arm.linearVelocity; go.y = Mathf.Min(go.y, 0);
+                if (go.y > -0.5f) continue;                       // not falling (any more)
+                var along = (a.tip.position - a.arm.position).normalized; var want = (new Vector3(go.x, 0, go.z).normalized * 0.7f + Vector3.down).normalized;
+                a.arm.angularVelocity = Vector3.Lerp(a.arm.angularVelocity, Vector3.Cross(along, want) * 11, 0.5f * left);
             }
         }
 
@@ -642,12 +625,13 @@ namespace PocketPet
             foreach (var c in joints) if (c != null) DestroyImmediate(c);
             foreach (var rb in bodies) if (rb != null) DestroyImmediate(rb);
             foreach (var c in colliders) if (c != null) DestroyImmediate(c);
-            joints.Clear(); bodies.Clear(); colliders.Clear();
+            joints.Clear(); bodies.Clear(); colliders.Clear(); muscles.Clear(); arms.Clear();
             if (floor != null) Destroy(floor);
             if (moveRoot) { var p = transform.position; p.x = at.x; p.z = at.z; transform.position = p; }
             if (avatar != null)
             {
                 avatar.SetLimp(false);
+                if (avatar.TryGetComponent<WoundPose>(out var pose)) { WoundPose.Off(avatar); pose.Stand(); }
                 if (stand) avatar.Play("standup", true);
             }
             enabled = false;

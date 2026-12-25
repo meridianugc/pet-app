@@ -10,7 +10,7 @@ namespace PocketPet
     [DefaultExecutionOrder(60)]
     public class Gesture : MonoBehaviour
     {
-        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim }
+        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim, Film }
 
         public Kind Now { get; private set; }
         /// Where the hands go (a keyboard, a counter, a door, the other person's hand). Null = in front of you.
@@ -109,6 +109,13 @@ namespace PocketPet
                         float th = Mathf.Max(0, Mathf.Sin(t * 11f)) * 0.01f;
                         Two(c - right * 0.045f + up * th, c + right * 0.045f, w);
                         Look(-26, 0, w);
+                        break;
+                    }
+                    case Kind.Film:
+                    {
+                        // Phone held up in both hands, following what's going on.
+                        var c = (head != null ? head.position : chest + up * 0.3f) + fwd * 0.36f + up * (0.02f + Mathf.Sin(t * 1.1f) * 0.012f) + right * Mathf.Sin(t * 0.7f) * 0.03f;
+                        Two(c - right * 0.06f, c + right * 0.05f, w);
                         break;
                     }
                     case Kind.Call:
@@ -348,7 +355,7 @@ namespace PocketPet
             if (!found || !withProps) return;
             switch (Now)
             {
-                case Kind.Text: case Kind.Call: propR = Sim.MakeProp(fistR, "phone"); break;
+                case Kind.Text: case Kind.Call: case Kind.Film: propR = Sim.MakeProp(fistR, "phone"); break;
                 case Kind.Write: propR = Make(fistR, "pen"); break;
                 case Kind.Count: propL = Make(fistL, "cash"); break;
                 case Kind.Repair: propR = Sim.MakeProp(fistR, "wrench"); break;

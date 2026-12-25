@@ -420,6 +420,8 @@ namespace PocketPet
         public float Raise = -1;
         public bool Blind;                    // held up over the top of cover, without looking
         public float Reload;                  // 0..1 through a reload, 0 when not
+        public bool Solo;                     // one hand only: the other one is hurt or busy
+        float side = 1;                       // -1: in the left hand
         float up = -1, over, jump;
 
         bool looked, longGun;
@@ -442,13 +444,17 @@ namespace PocketPet
             body = Hand.GetComponentInParent<Avatar>();
             if (body == null || Hand == body.Body || Hand.parent == null || Hand.parent.parent == null) { body = null; return; }
             // The same bone on the other side.
-            string left = Hand.name.EndsWith(".R") ? Hand.name.Substring(0, Hand.name.Length - 2) + ".L" : Hand.name.EndsWith("_r") ? Hand.name.Substring(0, Hand.name.Length - 2) + "_l"
+            side = Hand.name.EndsWith(".L") ? -1 : 1;
+            string left = side < 0 ? Hand.name.Substring(0, Hand.name.Length - 2) + ".R" : Hand.name.EndsWith(".R") ? Hand.name.Substring(0, Hand.name.Length - 2) + ".L" : Hand.name.EndsWith("_r") ? Hand.name.Substring(0, Hand.name.Length - 2) + "_l"
                 : Hand.name.EndsWith("_R") ? Hand.name.Substring(0, Hand.name.Length - 2) + "_L" : Hand.name.Replace("Right", "Left").Replace("right", "left");
             foreach (var t in body.Body.GetComponentsInChildren<Transform>()) if (t.name == left && t != Hand) { leftHand = t; break; }
             if (leftHand == null || leftHand.parent == null || leftHand.parent.parent == null) { body = null; return; }
             int type = Arms.Guns[tag.Gun].Type;
             fore = type == Arms.Smg ? 0.17f : 0.27f;
         }
+
+        /// Put away or dropped: the hands open again.
+        void OnDestroy() { if (body != null) { body.Grip(0, 0); body.Grip(1, 0); } }
 
         static float Ease(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
 
@@ -475,7 +481,7 @@ namespace PocketPet
                 }
                 else
                 {
-                    var mid = (upper.position + other.position) / 2 + yaw * new Vector3(0.03f, -0.02f, 0.46f);
+                    var mid = (upper.position + other.position) / 2 + yaw * new Vector3(Solo ? 0.10f * side : 0.03f, -0.02f, 0.46f);
                     grip = Vector3.Lerp(Hand.position + yaw * Offset, mid, Mathf.Max(r, work));
                     turn = Quaternion.Slerp(level * Quaternion.Euler(50, 0, 0), yaw, Mathf.Max(r, work * 0.8f));
                 }
@@ -484,7 +490,9 @@ namespace PocketPet
                 grip += level * new Vector3(-0.03f, -0.05f, -0.07f) * work; turn *= Quaternion.Euler(-14 * work, 0, 32 * work);
                 grip -= turn * Vector3.forward * 0.045f * jump; turn *= Quaternion.Euler((longGun ? -2.6f : -9) * jump, 0, 0);
                 transform.SetPositionAndRotation(grip, turn);
-                Reach(upper, Hand.parent, Hand, grip + turn * (longGun ? new Vector3(0.01f, -0.03f, -0.05f) : new Vector3(0.012f, -0.035f, -0.045f)), yaw * new Vector3(0.7f, -1, -0.2f));
+                Reach(upper, Hand.parent, Hand, grip + turn * (longGun ? new Vector3(0.028f, -0.045f, -0.08f) : new Vector3(0.028f * side, -0.05f, -0.075f)), yaw * new Vector3(0.7f * side, -1, -0.2f));
+                body.TurnHand(Hand, turn * new Vector3(-side, 0.1f, 0), turn * new Vector3(0, -0.35f, 1), Mathf.Max(longGun ? 1 : r, work)); body.Grip(side > 0 ? 1 : 0, 1);
+                if (Solo) return;
                 // The other hand: on the gun, or down to the belt for a fresh magazine and back up into the well.
                 var rest = grip + turn * (longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.03f, -0.055f, -0.02f));
                 float free = longGun ? 1 : Mathf.Max(r, work);
@@ -496,8 +504,14 @@ namespace PocketPet
                     rest = Vector3.Lerp(rest, well, Ease(0.46f, 0.7f, Reload)); rest = Vector3.Lerp(rest, grip + turn * (longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.03f, -0.055f, -0.02f)), Ease(0.8f, 0.96f, Reload));
                 }
                 Reach(other, leftHand.parent, leftHand, Vector3.Lerp(leftHand.position, rest, free), yaw * new Vector3(-0.5f, -1, 0));
+                // Under the fore-end with the fingers up round it, or wrapped over the other hand on a pistol.
+                float on = free * (1 - over);
+                if (longGun) body.TurnHand(leftHand, turn * new Vector3(0.25f, 1, 0), turn * new Vector3(0.55f, 0.1f, 0.8f), on);
+                else body.TurnHand(leftHand, turn * new Vector3(1, 0.1f, 0.1f), turn * new Vector3(0.25f, -0.3f, 1), on);
+                body.Grip(0, on);
                 return;
             }
+            if (body != null) { body.Grip(side > 0 ? 1 : 0, body.Limp ? 0.4f : 1); body.Grip(side > 0 ? 0 : 1, 0); }
             // Down at your side, the barrel points at the ground.
             transform.SetPositionAndRotation(Hand.position + yaw * Offset, Raise >= 0 && !longGun ? level * Quaternion.Euler(58, -8, 0) : yaw);
         }
