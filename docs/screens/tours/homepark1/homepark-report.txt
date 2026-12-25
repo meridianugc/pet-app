@@ -96,18 +96,17 @@ ok    beach3 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 107 Cliffside Manor garage, ground over the hall 0.0 to 0.0
-  STUCK at (0.00, 0.37) going to (0, 8)
-WRONG drove in, 1 bumps (0.00, 0.41)
-WRONG park button: , garage 0 bay 2, feet -4.4
-WRONG walked to the elevator
-WRONG buttons come up
-ok    beach5 ride Garage to Home took 0.0 s
-WRONG up in Cliffside Manor
-ok    beach5 ride Home to Garage took 0.0 s
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 107 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    beach5 ride Garage to Home took 4.7 s
+ok    up in Cliffside Manor
+ok    beach5 ride Home to Garage took 5.0 s
 ok    back at the cars
-ok    beach5 ride Garage to Vault took 0.0 s
-WRONG in the vault
-ok    beach5 ride Vault to Garage took 0.0 s
+ok    beach5 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    beach5 ride Vault to Garage took 5.0 s
 ok    up from the vault
-WRONG walked out to the street
-7 WRONG
+ok    walked out to the street
+ALL OK
