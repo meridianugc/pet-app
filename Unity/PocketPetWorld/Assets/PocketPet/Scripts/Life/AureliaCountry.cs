@@ -87,27 +87,6 @@ namespace PocketPet
 
         static Vector3 G(float x, float z) => P(x, Height(x, z), z);
 
-        /// A road strip that follows the ground (from a to b in local x/z, straight).
-        static void DrapedRoad(Vector2 a, Vector2 b, float w, bool cypress)
-        {
-            var d = (b - a); float len = d.magnitude; d /= len;
-            var side = new Vector2(d.y, -d.x) * (w / 2);
-            for (float s = 0; s < len - 0.01f; s += 4)
-            {
-                float e = Mathf.Min(len, s + 4);
-                var p0 = a + d * s; var p1 = a + d * e;
-                var l0 = p0 - side; var r0 = p0 + side; var l1 = p1 - side; var r1 = p1 + side;
-                var k = K((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
-                Vector3 Y(Vector2 q) => P(q.x, Height(q.x, q.y) + 0.06f, q.y);
-                // Wind it so it faces up whichever way the road runs.
-                if (Vector3.Cross(Y(r0) - Y(l0), Y(l1) - Y(l0)).y > 0) k.Quad(asphalt, Y(l0), Y(r0), Y(r1), Y(l1), l0 * 0.25f, r0 * 0.25f, r1 * 0.25f, l1 * 0.25f);
-                else k.Quad(asphalt, Y(l0), Y(l1), Y(r1), Y(r0), l0 * 0.25f, l1 * 0.25f, r1 * 0.25f, r0 * 0.25f);
-                if (cypress && ((int)(s / 4)) % 4 == 0) { var c1 = p0 - side * 1.7f; var c2 = p0 + side * 1.7f; Cypress(K(c1.x, c1.y), G(c1.x, c1.y)); Cypress(K(c2.x, c2.y), G(c2.x, c2.y)); }
-            }
-            var lo = Vector2.Min(a, b) - Vector2.one * (w / 2); var hi = Vector2.Max(a, b) + Vector2.one * (w / 2);
-            L.Roads.Add(L.R(lo.x, lo.y, hi.x, hi.y));
-        }
-
         /// A house on whatever ground is there: its street floor sits on the high side, its foot reaches down the slope.
         static void House(Rect r, string look, int floors, int seed, bool flat, int paint = -1)
         {
@@ -198,7 +177,7 @@ namespace PocketPet
             for (float x = -2340; x < -1760; x += 16)
                 for (float z = 40; z < 1440; z += 16)
                 {
-                    if (Mathf.Abs(z - 300) < 14) continue;   // the road
+                    if (L.NearWay(new Vector2(L.Origin.x + x, L.Origin.y + z), 5) != null) continue;   // the roads
                     if (((int)(x / 90) + (int)(z / 140)) % 3 == 0) continue;   // fields between groves
                     Town.EuroTree(L, G(x + R(-1, 1), z + R(-1, 1)), Town.EuroPlant.Lemon, R(3, 4));
                 }
@@ -206,7 +185,7 @@ namespace PocketPet
                 for (float x = -2340; x < -1760; x += 54) { var at = G(x, z); K(x, z).Block(EuroTex.Stucco("#F3EEE4"), at - Vector3.up * 0.5f, new Vector3(1.8f, 2.4f, 1.8f), 0, 0.5f); K(x, z).Hip(roof, at + Vector3.up * 1.9f, 1.8f, 1.8f, 0.6f, 0, 0.2f, 0.5f); K(x, z).Box(Shapes.Mat(Shapes.Hex("#3E7F86"), 0.3f), at + new Vector3(0, 0.75f, -0.9f), new Vector3(0.8f, 1.7f, 0.08f)); }
             yield return null;
             // The coast road: in from Aurelia along the hills, across the clifftop to Positina.
-            DrapedRoad(new Vector2(-1300, 300), new Vector2(CliffTop + 20, 300), 10, true);
+            Cypresses("Strada Costiera", 12, 16, 3.5f); Cypresses("Strada dei Limoni", 20, 24, 3);
             // A belvedere with a lemon kiosk at the cliff edge above the town.
             var bv = new Vector2(CliffTop + 12, 330); float bh = Height(bv.x, bv.y); var bk = K(bv.x, bv.y);
             bk.Block(travertine, P(bv.x, bh - 3, bv.y), new Vector3(10, 3.2f, 14), 0, 0.5f); bk.Ground(EuroTex.Slabs("#E4DAC6"), L.R(bv.x - 5, bv.y - 7, bv.x + 5, bv.y + 7), bh + 0.21f, 0.5f);
@@ -249,11 +228,11 @@ namespace PocketPet
                 if (kind == 0)
                     for (float z = r.yMin + 2; z < r.yMax - 1; z += 3)
                         for (float x = r.xMin + 2; x < r.xMax - 12; x += 13) VineRow(G(x, z), G(Mathf.Min(x + 13, r.xMax - 1), z));
-                else if (kind == 1) for (float z = r.yMin + 5; z < r.yMax - 4; z += 10) for (float x = r.xMin + 5; x < r.xMax - 4; x += 10) Sunflowers(x, z);
+                else if (kind == 1) { for (float z = r.yMin + 5; z < r.yMax - 4; z += 10) for (float x = r.xMin + 5; x < r.xMax - 4; x += 10) if (L.NearWay(new Vector2(L.Origin.x + x, L.Origin.y + z), 6) == null) Sunflowers(x, z); }
                 else if (kind == 2) for (int b = 0; b < 7; b++) { float x = r.xMin + 10 + b * 37 % 92, z = r.yMin + 8 + b * 53 % 84; var at = G(x, z) + Vector3.up * 0.7f; float yaw = b * 40; Town.EuroThing(L, at, 1.2f, 1, (k, p) => { var q = Quaternion.Euler(0, yaw, 0); var hay = Shapes.Mat(Shapes.Hex("#D9BC72"), 0.05f); k.Tube(hay, p - q * Vector3.right * 0.7f, p + q * Vector3.right * 0.7f, 0.75f, 14); foreach (int e in new[] { -1, 1 }) for (int i = 1; i < 4; i++) k.Tube(Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#C9A95E" : "#E3CB88"), 0.05f), p + q * Vector3.right * e * 0.7f, p + q * Vector3.right * e * (0.7f + i * 0.004f), 0.75f - i * 0.17f, 12); }); }
                 else
                     for (float z = r.yMin + 6; z < r.yMax; z += 12)
-                        for (float x = r.xMin + 6; x < r.xMax; x += 12) Town.EuroTree(L, G(x, z), Town.EuroPlant.Olive, R(3.6f, 4.8f));
+                        for (float x = r.xMin + 6; x < r.xMax; x += 12) if (L.NearWay(new Vector2(L.Origin.x + x, L.Origin.y + z), 2.5f) == null) Town.EuroTree(L, G(x, z), Town.EuroPlant.Olive, R(3.6f, 4.8f));
                 if (++n % 20 == 0) yield return null;
             }
             // Farmhouses on the hilltops with a cypress lane.
@@ -265,8 +244,7 @@ namespace PocketPet
             }
             yield return null;
             // The road from Aurelia and up to the town gate.
-            DrapedRoad(new Vector2(X1, 600), new Vector2(2300, 600), 10, true);
-            DrapedRoad(new Vector2(2300, 600), new Vector2(2300, 932), 9, true);
+            Cypresses("Strada del Vino", 12, 16, 3.5f); Cypresses("Salita di Montecielo", 12, 16, 3.5f);
             yield return null;
             Montecielo();
             L.Spots.Add(("Montecielo", P(2300, 0, 915), 0));
