@@ -1,25 +1,25 @@
-Sverige built in 114 s, 0.92 GB used, 937 MB reserved
-    28 of 28 doors, counters and map spots can be reached
-1060-tivoli-gate: draws 492, triangles 589814, 0.93 GB, blocks 87, sides 11, hidden 0
-1061-carousel: draws 535, triangles 561822, 0.93 GB, blocks 92, sides 11, hidden 0
-1062-gamlegard: draws 886, triangles 959558, 0.93 GB, blocks 103, sides 9, hidden 0
-1063-windmill: draws 813, triangles 702037, 0.93 GB, blocks 109, sides 13, hidden 1
-1064-regalskeppet: draws 406, triangles 360008, 0.93 GB, blocks 123, sides 11, hidden 19
-1065-nordic-museum: draws 678, triangles 760285, 0.93 GB, blocks 123, sides 12, hidden 26
-1066-villa-djuro: draws 880, triangles 922334, 0.93 GB, blocks 123, sides 19, hidden 55
-1067-utsikten: draws 754, triangles 866682, 1.03 GB, blocks 78, sides 17, hidden 21
-1068-arenan: draws 963, triangles 2155628, 1.01 GB, blocks 73, sides 17, hidden 34
-1069-lake-cabin: draws 362, triangles 513234, 0.99 GB, blocks 62, sides 6, hidden 0
-1070-islet: draws 191, triangles 178931, 0.99 GB, blocks 29, sides 4, hidden 0
-1080-airport-north: draws 416, triangles 614231, 0.99 GB, blocks 78, sides 10, hidden 0
-1071-lighthouse: draws 180, triangles 171565, 0.99 GB, blocks 45, sides 6, hidden 0, nobody could stand here
-Norrland built in 19 s, 0.99 GB used, 1018 MB reserved
+Sverige built in 457 s, 2.13 GB used, 665 MB reserved
+    32 of 32 doors, counters and map spots can be reached
+1060-tivoli-gate: draws 454, triangles 509563, 2.21 GB, blocks 87, sides 11, hidden 0
+1061-carousel: draws 529, triangles 534497, 2.12 GB, blocks 92, sides 11, hidden 0
+1062-gamlegard: draws 774, triangles 715298, 2.12 GB, blocks 104, sides 9, hidden 0
+1063-windmill: draws 798, triangles 613555, 2.09 GB, blocks 110, sides 13, hidden 1
+1064-regalskeppet: draws 416, triangles 314628, 2.05 GB, blocks 123, sides 11, hidden 19
+1065-nordic-museum: draws 604, triangles 558010, 1.98 GB, blocks 123, sides 12, hidden 26
+1066-villa-djuro: draws 799, triangles 713088, 1.98 GB, blocks 123, sides 19, hidden 55
+1067-utsikten: draws 622, triangles 581338, 2.15 GB, blocks 79, sides 17, hidden 21
+1068-arenan: draws 980, triangles 2135047, 2.19 GB, blocks 73, sides 17, hidden 34
+1069-lake-cabin: draws 445, triangles 569620, 1.97 GB, blocks 30, sides 5, hidden 0
+1070-islet: draws 150, triangles 79297, 1.92 GB, blocks 29, sides 4, hidden 0
+1080-airport-north: draws 522, triangles 733692, 1.97 GB, blocks 41, sides 8, hidden 0
+1071-lighthouse: draws 191, triangles 164518, 1.96 GB, blocks 31, sides 6, hidden 0, nobody could stand here
+Norrland built in 46 s, 1.84 GB used, 738 MB reserved
     8 of 8 doors, counters and map spots can be reached
-1072-kiruvik-street: draws 847, triangles 3391844, 0.99 GB, blocks 117, sides 13, hidden 0
-1073-kiruvik-house: draws 1124, triangles 3566250, 0.99 GB, blocks 119, sides 14, hidden 0
-1074-kiruvik-church: draws 768, triangles 2083631, 0.99 GB, blocks 132, sides 16, hidden 0
-1075-station-train: draws 467, triangles 1169083, 0.99 GB, blocks 136, sides 14, hidden 0
-1076-ice-hotel: draws 300, triangles 438118, 0.99 GB, blocks 109, sides 12, hidden 0
-1077-huskies: draws 354, triangles 467167, 0.99 GB, blocks 109, sides 7, hidden 0
-1078-reindeer: draws 149, triangles 274604, 0.99 GB, blocks 128, sides 9, hidden 0
-1079-kiruvik-aurora: draws 1331, triangles 3911322, 0.99 GB, blocks 129, sides 13, hidden 0
+1072-kiruvik-street: draws 920, triangles 3607118, 2.24 GB, blocks 71, sides 12, hidden 0
+1073-kiruvik-house: draws 1134, triangles 3567942, 2.26 GB, blocks 73, sides 12, hidden 0
+1074-kiruvik-church: draws 920, triangles 2371528, 2.35 GB, blocks 91, sides 16, hidden 0
+1075-station-train: draws 693, triangles 2018316, 2.26 GB, blocks 74, sides 10, hidden 0
+1076-ice-hotel: draws 630, triangles 1147775, 2.06 GB, blocks 39, sides 9, hidden 0
+1077-huskies: draws 605, triangles 1106452, 2.11 GB, blocks 54, sides 3, hidden 0
+1078-reindeer: draws 434, triangles 639067, 2.11 GB, blocks 54, sides 8, hidden 0
+1079-kiruvik-aurora: draws 1376, triangles 4037171, 2.36 GB, blocks 82, sides 12, hidden 0
