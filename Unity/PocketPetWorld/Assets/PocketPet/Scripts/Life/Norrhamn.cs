@@ -190,8 +190,8 @@ namespace PocketPet
         {
             // The water in 200 m tiles, a little under the quays.
             for (float x = -3000; x < 3000; x += 200)
-                for (float z = -1500; z < 1500; z += 200)
-                    K(x + 100, z + 100).Ground(water, L.R(x, z, x + 200, z + 200), Town.OceanY, 0.2f);
+                for (float z = -1600; z < 1500; z += 200)      // on the same squares the country is switched on and off by
+                    K(x + 100, z + 100).Ground(water, L.R(x, Mathf.Max(z, -1500), x + 200, Mathf.Min(z + 200, 1500)), Town.OceanY, 0.2f);
             // Land: city stone downtown, grass in the parks and forests, Söder's plateau and slope.
             void Lay(Rect r, Material m, float y, float uv)
             {

@@ -96,6 +96,8 @@ namespace PocketPet
                 ("1196-snow-woods-air", "norrland", 13f, V3(0, 70, -60), V3(-120, 0, -240), 72f),
                 ("1196-forest-road", "sweden", 13f, V3(-2151.6f, 1.7f, -360), V3(-2150, 3, -260), 64f),
                 ("1197-lake-road", "sweden", 13f, V3(-2500, 1.8f, -700), V3(-2620, 2, -790), 70f),
+                ("1198-city-from-the-bridge", "sweden", 13f, V3(-1000, 3, 60), V3(-300, 8, 40), 60f),
+                ("1199-city-from-the-air", "sweden", 13f, V3(-900, 110, -330), V3(0, 0, 200), 62f),
             },
             "italyroads" => new[]
             {
@@ -105,6 +107,7 @@ namespace PocketPet
                 ("1203-vineyards-air", "italy", 13f, V3(1650, 60, 480), V3(1750, 0, 640), 72f),
                 ("1204-olive-road", "italy", 13f, V3(-1716, 1.8f, 420), V3(-1716, 3, 560), 66f),
                 ("1205-olive-air", "italy", 13f, V3(-1800, 70, 380), V3(-1650, 0, 560), 72f),
+                ("1206-city-from-the-road", "italy", 13f, V3(-2000, 40, 100), V3(-600, 0, 100), 60f),
             },
             _ => new[]
             {

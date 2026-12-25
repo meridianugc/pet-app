@@ -66,18 +66,18 @@ namespace PocketPet
             {
                 SetWaypoint(hers.Go, hers.Name); yield return null; yield return null; Note($"route to {hers.Name}: {PathLength(routeRaw):0} m, {routeRaw.Count} corners"); Check("there's a route by road", routeRaw.Count > 2);
                 Time.captureDeltaTime = 1 / 30f; float clock = 0, stuck = 0, slow = 0; int shot = 0, frame = 0, mask = Rig.Cam.cullingMask;
-                while (waypoint != null && clock < 150)
+                while (waypoint != null && clock < 330)
                 {
                     var p = MyCar.transform.position; float acc = 0, ahead = 14 + Mathf.Abs(MyCar.Speed) * 0.3f; var cur = Flat(p); var aim = routeRaw.Count > 0 ? routeRaw[routeRaw.Count - 1] : cur;
                     for (int k = 1; k < routeRaw.Count; k++) { float l = (routeRaw[k] - cur).magnitude; if (acc + l >= ahead) { aim = Vector3.Lerp(cur, routeRaw[k], (ahead - acc) / Mathf.Max(l, 0.01f)); break; } acc += l; cur = routeRaw[k]; }
                     aim.y = p.y; Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); // Slow down for a bend that's coming up, as anybody would.
                     var beyond = PathPoint(routeRaw, Flat(p), ahead + 32) - Flat(p); bool bend = beyond.sqrMagnitude > 4 && Vector3.Angle(MyCar.transform.forward, beyond) > 14;
-                    float want = Mathf.Abs(Dash.ShotSteer) > 0.5f ? 8 : bend ? 10 : 26; Dash.ShotGas = MyCar.Speed < want ? 1 : 0; Dash.ShotBrake = MyCar.Speed > want + 3;
+                    float want = Mathf.Abs(Dash.ShotSteer) > 0.5f ? 7 : bend ? 8 : 18; Dash.ShotGas = MyCar.Speed < want ? 1 : 0; Dash.ShotBrake = MyCar.Speed > want + 3;
                     clock += Time.deltaTime; stuck = Mathf.Abs(MyCar.Speed) < 0.5f ? stuck + Time.deltaTime : 0; slow = Mathf.Max(slow, stuck);
                     if (stuck > 6) { Note($"stuck at {p.x - land.Origin.x:0},{p.z - land.Origin.y:0}"); break; }
                     // Drawing is slow on the test machine: one frame in 12 keeps the country loading around us.
                     Rig.Cam.cullingMask = frame++ % 12 == 0 ? mask : 0; MyCar.Fuel = 100;
-                    if (clock > 4 + shot * 18 && shot < 8) { shot++; Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; yield return snap(Name("drive-" + shot), 0.4f); Time.captureDeltaTime = 1 / 30f; }
+                    if (clock > 4 + shot * 34 && shot < 8) { shot++; Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; yield return snap(Name("drive-" + shot), 0.4f); Time.captureDeltaTime = 1 / 30f; }
                     yield return null;
                 }
                 Rig.Cam.cullingMask = mask; Dash.ShotSteer = Dash.ShotGas = 0; Time.captureDeltaTime = 0; Note($"drove {clock:0} s, longest stop {slow:0.0} s, {(waypoint == null ? "arrived" : "not there yet")}, now at {MyCar.transform.position.x - land.Origin.x:0},{MyCar.transform.position.z - land.Origin.y:0}");
