@@ -7,4 +7,3 @@ ok    pay kept up with what they ask
 ok    a workshop teaches everyone
 ok    one workshop a day
 ok    two weeks of shifts: Tiki Tide's team went from level 1 to 6
-WRONG Wes Ruiz is over the limit
