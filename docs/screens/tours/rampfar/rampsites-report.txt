@@ -1,0 +1,80 @@
+   italy0: 9700 spots work; 159537 blocked by walls or water, 0 too steep, 32343 with no street to pull out onto
+      number 1: 0 m2 of small things to move
+      number 2: 0 m2 of small things to move
+      number 3: 0 m2 of small things to move
+      number 4: 0 m2 of small things to move
+italy0 (Attico Navona) door -150.0, -9105.8 ground 0.0: 
+   1: mouth (-94.0, -9117.3) yaw 90 height 0.00, uneven 0.00, road 3 m out, 57 m from the door, score 31.6
+   2: mouth (-94.0, -9132.3) yaw 90 height 0.00, uneven 0.00, road 3 m out, 62 m from the door, score 34.0
+   3: mouth (-94.0, -9147.3) yaw 90 height 0.00, uneven 0.00, road 3 m out, 70 m from the door, score 37.9
+   4: mouth (-94.0, -9162.3) yaw 90 height 0.00, uneven 0.00, road 3 m out, 80 m from the door, score 42.8
+   italy1: 0 spots work; 170600 blocked by walls or water, 0 too steep, 30980 with no street to pull out onto
+italy1 (Casa Oltrefiume) door 650.0, -9305.8 ground 0.0: NOWHERE
+   italy2: 0 spots work; 35875 blocked by walls or water, 60747 too steep, 104958 with no street to pull out onto
+italy2 (Villa Limonaia) door -2380.0, -8051.3 ground 54.6: NOWHERE
+   italy3: 1763 spots work; 45549 blocked by walls or water, 93385 too steep, 60883 with no street to pull out onto
+      number 1: 0 m2 of small things to move
+      number 2: 0 m2 of small things to move
+      number 3: 0 m2 of small things to move
+      number 4: 0 m2 of small things to move
+italy3 (Torre Montecielo) door 2323.4, -7991.3 ground 50.3: 
+   1: mouth (2305.9, -8074.8) yaw 90 height 50.25, uneven 0.06, road 2 m out, 85 m from the door, score 45.9
+   2: mouth (2290.9, -8074.8) yaw 270 height 50.27, uneven 0.09, road 5 m out, 90 m from the door, score 51.7
+   3: mouth (2322.4, -8071.8) yaw 90 height 50.27, uneven 0.11, road 19 m out, 81 m from the door, score 61.7
+   4: mouth (2305.9, -8089.8) yaw 90 height 49.92, uneven 0.45, road 2 m out, 100 m from the door, score 61.9
+   italy4: 1284 spots work; 16303 blocked by walls or water, 85938 too steep, 98055 with no street to pull out onto
+      number 1: 0 m2 of small things to move
+      number 2: 0 m2 of small things to move
+      number 3: 0 m2 of small things to move
+      number 4: 0 m2 of small things to move
+italy4 (Podere Val d'Oro) door 2050.0, -8273.3 ground 26.2: 
+   1: mouth (1945.5, -8410.8) yaw 180 height 7.19, uneven 0.96, road 6 m out, 173 m from the door, score 113.5
+   2: mouth (1930.5, -8410.8) yaw 180 height 6.82, uneven 0.79, road 6 m out, 182 m from the door, score 114.4
+   3: mouth (1960.5, -8410.8) yaw 180 height 7.97, uneven 1.20, road 6 m out, 164 m from the door, score 114.5
+   4: mouth (2091.0, -8352.3) yaw 0 height 26.21, uneven 1.30, road 44 m out, 89 m from the door, score 117.1
+   italy5: 0 spots work; 185956 blocked by walls or water, 0 too steep, 15624 with no street to pull out onto
+italy5 (Palazzo sul Canale) door 2240.0, -9575.6 ground 0.0: NOWHERE
+   sweden0: 178 spots work; 181569 blocked by walls or water, 0 too steep, 19833 with no street to pull out onto
+      number 1: 0 m2 of small things to move
+      number 2: 0 m2 of small things to move
+      number 3: 0 m2 of small things to move
+      number 4: 0 m2 of small things to move
+sweden0 (Våning på Gamla Öya) door 143.8, -21060.0 ground 0.0: 
+   1: mouth (148.8, -21172.0) yaw 180 height 0.00, uneven 0.00, road 2 m out, 112 m from the door, score 58.1
+   2: mouth (148.8, -20908.0) yaw 0 height 0.00, uneven 0.00, road 3 m out, 152 m from the door, score 79.0
+   3: mouth (148.8, -21187.0) yaw 180 height 0.00, uneven 0.00, road 17 m out, 127 m from the door, score 80.5
+   4: mouth (148.8, -20893.0) yaw 0 height 0.00, uneven 0.00, road 18 m out, 167 m from the door, score 101.5
+   sweden1: 5609 spots work; 143536 blocked by walls or water, 0 too steep, 52435 with no street to pull out onto
+      number 1: 0 m2 of small things to move
+      number 2: 0 m2 of small things to move
+      number 3: 0 m2 of small things to move
+      number 4: 0 m2 of small things to move
+sweden1 (Söderloftet) door -255.6, -21624.6 ground 18.0: 
+   1: mouth (-256.6, -21510.1) yaw 270 height 18.00, uneven 0.00, road 2 m out, 115 m from the door, score 59.3
+   2: mouth (-271.6, -21511.6) yaw 0 height 18.00, uneven 0.00, road 3 m out, 114 m from the door, score 60.1
+   3: mouth (-286.6, -21511.6) yaw 0 height 18.00, uneven 0.00, road 3 m out, 117 m from the door, score 61.6
+   4: mouth (-301.6, -21511.6) yaw 0 height 18.00, uneven 0.00, road 3 m out, 122 m from the door, score 64.0
+   sweden2: 321 spots work; 119971 blocked by walls or water, 0 too steep, 81288 with no street to pull out onto
+      number 1: 0 m2 of small things to move
+      number 2: 0 m2 of small things to move
+      number 3: 0 m2 of small things to move
+      number 4: 0 m2 of small things to move
+sweden2 (Villa Djurö) door 671.0, -20929.3 ground 0.0: 
+   1: mouth (656.5, -20901.8) yaw 180 height 0.00, uneven 0.00, road 44 m out, 31 m from the door, score 59.5
+   2: mouth (686.5, -20901.8) yaw 180 height 0.00, uneven 0.00, road 44 m out, 32 m from the door, score 59.8
+   3: mouth (701.5, -20901.8) yaw 180 height 0.00, uneven 0.00, road 44 m out, 41 m from the door, score 64.5
+   4: mouth (794.5, -20901.8) yaw 180 height 0.00, uneven 0.00, road 2 m out, 127 m from the door, score 65.3
+   sweden3: 0 spots work; 97475 blocked by walls or water, 0 too steep, 104105 with no street to pull out onto
+sweden3 (Stugan vid sjön) door -2699.0, -21832.7 ground 0.0: NOWHERE
+   sweden4: 0 spots work; 184201 blocked by walls or water, 0 too steep, 17379 with no street to pull out onto
+sweden4 (Skärgårdsvillan) door 2727.5, -21666.7 ground 0.0: NOWHERE
+   sweden5: 23874 spots work; 135005 blocked by walls or water, 0 too steep, 42701 with no street to pull out onto
+      number 1: 0 m2 of small things to move
+      number 2: 0 m2 of small things to move
+      number 3: 0 m2 of small things to move
+      number 4: 0 m2 of small things to move
+sweden5 (Fjällstugan) door 417.7, -27212.9 ground 0.0: 
+   1: mouth (395.7, -27198.9) yaw 90 height 0.00, uneven 0.00, road 3 m out, 26 m from the door, score 16.0
+   2: mouth (382.2, -27213.9) yaw 0 height 0.00, uneven 0.00, road 3 m out, 36 m from the door, score 20.8
+   3: mouth (395.7, -27240.9) yaw 90 height 0.00, uneven 0.00, road 3 m out, 36 m from the door, score 20.8
+   4: mouth (395.7, -27183.9) yaw 90 height 0.00, uneven 0.00, road 3 m out, 36 m from the door, score 21.2
