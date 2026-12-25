@@ -32,6 +32,7 @@ namespace PocketPet
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
             public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
             public readonly Dictionary<Vector2Int, Transform> Tiles = new Dictionary<Vector2Int, Transform>();
+            public readonly Dictionary<Vector2Int, GameObject> Far = new Dictionary<Vector2Int, GameObject>();   // the plain ground that stands in for a tile that's off
             public readonly List<Rect> Solids = new List<Rect>();
             public readonly List<Rect> Parking = new List<Rect>();
             public readonly List<Rect> Roads = new List<Rect>();
@@ -247,6 +248,7 @@ namespace PocketPet
                     var c = new Vector2((kv.Key.x + 0.5f) * TileSize, (kv.Key.y + 0.5f) * TileSize);
                     bool on = (c - new Vector2(me.x, me.z)).magnitude < sight;
                     if (kv.Value.gameObject.activeSelf != on) kv.Value.gameObject.SetActive(on);
+                    if (l.Far.TryGetValue(kv.Key, out var far) && far.activeSelf == on) far.SetActive(!on);
                 }
             }
         }
@@ -341,7 +343,7 @@ namespace PocketPet
             }
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
-            l.Tiles.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
+            l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
             l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear();
         }
 

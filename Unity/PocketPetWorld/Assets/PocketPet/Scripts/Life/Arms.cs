@@ -284,21 +284,8 @@ namespace PocketPet
             c.transform.localRotation = Quaternion.Euler(90, 0, 0);
         }
 
-        /// A vest worn over the chest: soft tan, or black with plate pouches.
-        public static GameObject Vest(Transform parent, int kind)
-        {
-            var go = new GameObject("Vest");
-            go.transform.SetParent(parent, false);
-            var m = Shapes.Mat(Shapes.Hex(Armor[kind].color), 0.25f);
-            Shapes.RoundedBox(go.transform, Vector3.zero, new Vector3(0.44f, 0.46f, 0.3f), m, "Vest", false, 0.08f);
-            if (kind == 2)
-            {
-                var pouch = Shapes.Mat(Shapes.Hex("#3A3E46"), 0.2f);
-                for (int i = 0; i < 3; i++) Shapes.RoundedBox(go.transform, new Vector3(-0.12f + i * 0.12f, -0.1f, 0.16f), new Vector3(0.1f, 0.12f, 0.05f), pouch, "Pouch", false, 0.02f);
-                Shapes.RoundedBox(go.transform, new Vector3(0, 0.14f, 0.155f), new Vector3(0.26f, 0.06f, 0.02f), Shapes.Mat(Shapes.Hex("#E8E4DC"), 0.3f), "Tag", false, 0.01f);
-            }
-            return go;
-        }
+        /// A vest on its own, for shelves and mannequins. People wear theirs with Vests.Wear.
+        public static GameObject Vest(Transform parent, int kind) => Vests.Show(parent, kind);
 
         // ---------- Sounds ----------
 

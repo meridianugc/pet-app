@@ -85,6 +85,17 @@ namespace PocketPet.EditorTools
             var importer = (TextureImporter)assetImporter;
             importer.alphaIsTransparency = true;
             importer.maxTextureSize = 1024;
+            if (path.Contains("/Packs/Gear/Tex/"))
+            {
+                // Vests (Tools/people/vest): one sheet each, *_n are bumps.
+                if (path.EndsWith("_n.png")) { importer.textureType = TextureImporterType.NormalMap; importer.alphaIsTransparency = false; }
+                importer.maxTextureSize = path.Contains("/vest2") ? 2048 : 1024;
+                importer.mipmapEnabled = true; importer.filterMode = FilterMode.Trilinear; importer.anisoLevel = 4; importer.wrapMode = TextureWrapMode.Clamp;
+                var phone = importer.GetPlatformTextureSettings("iPhone");
+                phone.overridden = true; phone.maxTextureSize = importer.maxTextureSize; phone.format = TextureImporterFormat.ASTC_6x6;
+                importer.SetPlatformTextureSettings(phone);
+                return;
+            }
             if (!path.Contains("/Packs/People/Tex/")) return;
             // People: photo skin, cloth, hair (Tools/people/real/tex.py). *_n are bumps; only the face needs 2048.
             bool bump = path.EndsWith("_n.png"), face = path.Contains("/skin_") && !bump, strands = path.Contains("/hair_") || path.EndsWith("/lashes.png");

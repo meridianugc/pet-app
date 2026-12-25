@@ -55,6 +55,6 @@ ok The Vantage floor 20 Units 20A-D: walked 2.0 m, 430 of 430 square meters
 ok The Vantage floor 21 Units 21A-D: walked 2.0 m, 419 of 419 square meters
 ok The Vantage floor 22 Units 22A-D: walked 2.0 m, 418 of 418 square meters
 ok The Vantage floor 23 Sky lounge: walked 2.0 m, 350 of 350 square meters
-ok The Vantage floor 24 Penthouse: walked 2.0 m, 389 of 389 square meters
+ok The Vantage floor 24 Penthouse: walked 2.0 m, 383 of 383 square meters
 ok The Vantage floor 25 Rooftop pool: walked 2.0 m, 334 of 334 square meters
 ok safety net

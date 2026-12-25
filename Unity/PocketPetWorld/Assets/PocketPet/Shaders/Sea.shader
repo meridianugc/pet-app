@@ -9,6 +9,7 @@ Shader "PocketPet/Sea"
         _Foam ("Foam", 2D) = "gray" {}
         _Calm ("Calm", Range(0, 1)) = 0.5
         _Floor ("Depth to assume at least", Float) = 0
+        _Clear ("Clear like a pool", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -35,6 +36,7 @@ Shader "PocketPet/Sea"
                 half4 _BaseColor;
                 half _Calm;
                 float _Floor;
+                half _Clear;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
@@ -79,7 +81,7 @@ Shader "PocketPet/Sea"
                 half3 light = sun.color * saturate(sun.direction.y + 0.1) * shade + SampleSH(half3(0, 1, 0));
                 half3 deep = _BaseColor.rgb * 0.55 * light;
                 half3 shallow = lerp(_BaseColor.rgb, half3(0.35, 0.78, 0.74), 0.45) * light;
-                half gone = 1 - exp(-depth * 0.75);
+                half gone = 1 - exp(-depth * 0.75 * (1 - _Clear * 0.7));
                 half3 body = lerp(shallow, deep, gone);
 
                 half facing = saturate(dot(n, v));
@@ -97,7 +99,7 @@ Shader "PocketPet/Sea"
                 half foam = saturate(shore + caps);
                 col = lerp(col, light * 0.85, foam);
 
-                half alpha = saturate(max(max(gone * 0.9 + 0.32, fresnel), foam));
+                half alpha = saturate(max(max(gone * 0.9 + 0.32 * (1 - _Clear * 0.5), fresnel), foam));
                 alpha *= smoothstep(0, 0.05, depth + 0.02);
                 // Fog is worked out here and not at the corners: the sea is one sheet over a kilometer wide.
                 half clearAir = saturate(i.screen.w * unity_FogParams.z + unity_FogParams.w);

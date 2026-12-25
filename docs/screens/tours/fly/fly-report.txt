@@ -1,101 +1,101 @@
-235s  start, phone memory 15983 MB  [780 MB used / 929 MB reserved]
-235s  leg 0: home-to-italy  [780 MB used / 929 MB reserved]
-289s  cruise  [807 MB used / 971 MB reserved]
-295s  picked Sleep  [806 MB used / 971 MB reserved]
-298s  picked Eat the meal  [810 MB used / 971 MB reserved]
-300s  picked Watch a movie  [809 MB used / 971 MB reserved]
-303s  picked Look out the window  [817 MB used / 1007 MB reserved]
-305s  picked skip  [817 MB used / 1007 MB reserved]
-311s  landing (waited 6s), 2904612 verts in italy  [825 MB used / 1023 MB reserved]
-332s  at the gate, flying False  [829 MB used / 1023 MB reserved]
-335s  outside Aurelia International: italy built sweden free norrland free , guns 1  [831 MB used / 1023 MB reserved]
-344s  leg 1: italy-to-home  [831 MB used / 1023 MB reserved]
-361s  cruise  [828 MB used / 1023 MB reserved]
-368s  picked Eat the meal  [834 MB used / 1023 MB reserved]
-370s  picked Watch a movie  [835 MB used / 1023 MB reserved]
-373s  picked Look out the window  [836 MB used / 1023 MB reserved]
-376s  picked Sleep  [840 MB used / 1023 MB reserved]
-378s  picked skip  [830 MB used / 1023 MB reserved]
-378s  landing (waited 0s), home  [830 MB used / 1023 MB reserved]
-412s  at the gate, flying False  [829 MB used / 1039 MB reserved]
-415s  outside Maple International: italy free sweden free norrland free , guns 1  [830 MB used / 1039 MB reserved]
-426s  leg 2: home-to-sweden  [835 MB used / 1039 MB reserved]
-473s  cruise  [831 MB used / 1039 MB reserved]
-480s  picked Watch a movie  [830 MB used / 1039 MB reserved]
-482s  picked Look out the window  [833 MB used / 1039 MB reserved]
-485s  picked Sleep  [833 MB used / 1039 MB reserved]
-488s  picked Eat the meal  [834 MB used / 1039 MB reserved]
-490s  picked skip  [837 MB used / 1039 MB reserved]
-501s  landing (waited 10s), 1550145 verts in sweden  [844 MB used / 1043 MB reserved]
-531s  at the gate, flying False  [848 MB used / 1043 MB reserved]
-534s  outside Norrhamn Airport: italy free sweden built norrland free , guns 1  [851 MB used / 1043 MB reserved]
-544s  leg 3: sweden-to-home  [853 MB used / 1043 MB reserved]
-561s  cruise  [850 MB used / 1043 MB reserved]
-567s  picked Look out the window  [845 MB used / 1043 MB reserved]
-570s  picked Sleep  [846 MB used / 1043 MB reserved]
-572s  picked Eat the meal  [847 MB used / 1043 MB reserved]
-575s  picked Watch a movie  [851 MB used / 1043 MB reserved]
-578s  picked skip  [840 MB used / 1043 MB reserved]
-578s  landing (waited 0s), home  [840 MB used / 1043 MB reserved]
-612s  at the gate, flying False  [839 MB used / 1043 MB reserved]
-615s  outside Maple International: italy free sweden free norrland free , guns 1  [839 MB used / 1043 MB reserved]
-626s  leg 4: home-to-italy  [844 MB used / 1043 MB reserved]
-679s  cruise  [840 MB used / 1043 MB reserved]
-685s  picked Sleep  [839 MB used / 1043 MB reserved]
-688s  picked Eat the meal  [841 MB used / 1043 MB reserved]
-690s  picked Watch a movie  [841 MB used / 1043 MB reserved]
-693s  picked Look out the window  [844 MB used / 1043 MB reserved]
-696s  picked skip  [844 MB used / 1043 MB reserved]
-702s  landing (waited 7s), 2904612 verts in italy  [851 MB used / 1043 MB reserved]
-723s  at the gate, flying False  [851 MB used / 1043 MB reserved]
-726s  outside Aurelia International: italy built sweden free norrland free , guns 1  [852 MB used / 1043 MB reserved]
-735s  leg 5: italy-to-home  [854 MB used / 1043 MB reserved]
-752s  cruise  [851 MB used / 1043 MB reserved]
-758s  picked Eat the meal  [846 MB used / 1043 MB reserved]
-761s  picked Watch a movie  [847 MB used / 1043 MB reserved]
-763s  picked Look out the window  [847 MB used / 1043 MB reserved]
-766s  picked Sleep  [851 MB used / 1043 MB reserved]
-769s  picked skip  [842 MB used / 1043 MB reserved]
-769s  landing (waited 0s), home  [842 MB used / 1043 MB reserved]
-802s  at the gate, flying False  [842 MB used / 1043 MB reserved]
-805s  outside Maple International: italy free sweden free norrland free , guns 1  [842 MB used / 1043 MB reserved]
-817s  done  [844 MB used / 1043 MB reserved]
+440s  start, phone memory 15983 MB  [440 MB used / 618 MB reserved]
+440s  leg 0: home-to-italy  [440 MB used / 618 MB reserved]
+464s  cruise  [457 MB used / 672 MB reserved]
+469s  picked Sleep  [453 MB used / 672 MB reserved]
+472s  picked Eat the meal  [456 MB used / 696 MB reserved]
+474s  picked Watch a movie  [454 MB used / 696 MB reserved]
+477s  picked Look out the window  [452 MB used / 696 MB reserved]
+479s  picked skip  [452 MB used / 696 MB reserved]
+490s  landing (waited 11s), 19808661 verts in italy  [468 MB used / 700 MB reserved]
+513s  at the gate, flying False  [527 MB used / 709 MB reserved]
+516s  outside Aurelia International: italy built sweden free norrland free , guns 1  [490 MB used / 721 MB reserved]
+524s  leg 1: italy-to-home  [493 MB used / 721 MB reserved]
+545s  cruise  [494 MB used / 721 MB reserved]
+550s  picked Eat the meal  [499 MB used / 737 MB reserved]
+553s  picked Watch a movie  [502 MB used / 737 MB reserved]
+555s  picked Look out the window  [503 MB used / 737 MB reserved]
+558s  picked Sleep  [503 MB used / 737 MB reserved]
+561s  picked skip  [748 MB used / 1121 MB reserved]
+561s  landing (waited 0s), home  [748 MB used / 1121 MB reserved]
+585s  at the gate, flying False  [495 MB used / 1121 MB reserved]
+588s  outside Maple International: italy free sweden free norrland free , guns 1  [497 MB used / 1121 MB reserved]
+596s  leg 2: home-to-sweden  [498 MB used / 1121 MB reserved]
+620s  cruise  [498 MB used / 1121 MB reserved]
+625s  picked Watch a movie  [495 MB used / 1089 MB reserved]
+628s  picked Look out the window  [492 MB used / 1057 MB reserved]
+631s  picked Sleep  [492 MB used / 1009 MB reserved]
+633s  picked Eat the meal  [492 MB used / 977 MB reserved]
+636s  picked skip  [498 MB used / 977 MB reserved]
+670s  landing (waited 34s), 36215430 verts in sweden  [508 MB used / 977 MB reserved]
+696s  at the gate, flying False  [556 MB used / 977 MB reserved]
+699s  outside Norrhamn Airport: italy free sweden built norrland free , guns 1  [522 MB used / 1009 MB reserved]
+710s  leg 3: sweden-to-home  [524 MB used / 1009 MB reserved]
+735s  cruise  [527 MB used / 1011 MB reserved]
+740s  picked Look out the window  [525 MB used / 1011 MB reserved]
+743s  picked Sleep  [528 MB used / 1011 MB reserved]
+745s  picked Eat the meal  [529 MB used / 1011 MB reserved]
+748s  picked Watch a movie  [529 MB used / 1011 MB reserved]
+751s  picked skip  [751 MB used / 1171 MB reserved]
+751s  landing (waited 0s), home  [751 MB used / 1171 MB reserved]
+779s  at the gate, flying False  [514 MB used / 1171 MB reserved]
+782s  outside Maple International: italy free sweden free norrland free , guns 1  [515 MB used / 1171 MB reserved]
+791s  leg 4: home-to-italy  [516 MB used / 1171 MB reserved]
+816s  cruise  [516 MB used / 1171 MB reserved]
+822s  picked Sleep  [511 MB used / 1155 MB reserved]
+824s  picked Eat the meal  [512 MB used / 1139 MB reserved]
+827s  picked Watch a movie  [508 MB used / 1123 MB reserved]
+829s  picked Look out the window  [506 MB used / 1091 MB reserved]
+832s  picked skip  [506 MB used / 1091 MB reserved]
+844s  landing (waited 12s), 19808661 verts in italy  [550 MB used / 1115 MB reserved]
+865s  at the gate, flying False  [554 MB used / 1115 MB reserved]
+868s  outside Aurelia International: italy built sweden free norrland free , guns 1  [551 MB used / 1115 MB reserved]
+876s  leg 5: italy-to-home  [554 MB used / 1115 MB reserved]
+896s  cruise  [554 MB used / 1115 MB reserved]
+901s  picked Eat the meal  [552 MB used / 1115 MB reserved]
+904s  picked Watch a movie  [554 MB used / 1115 MB reserved]
+907s  picked Look out the window  [555 MB used / 1115 MB reserved]
+909s  picked Sleep  [556 MB used / 1115 MB reserved]
+912s  picked skip  [800 MB used / 1187 MB reserved]
+912s  landing (waited 0s), home  [800 MB used / 1187 MB reserved]
+940s  at the gate, flying False  [559 MB used / 1187 MB reserved]
+942s  outside Maple International: italy free sweden free norrland free , guns 1  [523 MB used / 1171 MB reserved]
+953s  done  [525 MB used / 1171 MB reserved]
 
 --- crumbs ---
-10:27:04 takeoff home to italy · 794 MB used, 929 MB reserved, 104 MB scripts, phone 15983 MB
-10:27:56 cruise · 803 MB used, 955 MB reserved, 102 MB scripts, phone 15983 MB
-10:28:07 built Aurelia part, 250 tiles · 809 MB used, 971 MB reserved, 110 MB scripts, phone 15983 MB
-10:28:09 built Aurelia part, 35 tiles · 815 MB used, 1007 MB reserved, 106 MB scripts, phone 15983 MB
-10:28:12 built Aurelia part, 91 tiles · 817 MB used, 1007 MB reserved, 122 MB scripts, phone 15983 MB
-10:28:14 built Aurelia part, 50 tiles · 817 MB used, 1007 MB reserved, 124 MB scripts, phone 15983 MB
-10:28:18 built Aurelia part, 81 tiles · 818 MB used, 1007 MB reserved, 137 MB scripts, phone 15983 MB
-10:28:18 built Aurelia part, 8 tiles · 824 MB used, 1023 MB reserved, 130 MB scripts, phone 15983 MB
-10:28:19 built italy · 824 MB used, 1023 MB reserved, 131 MB scripts, phone 15983 MB
-10:28:19 landing · 824 MB used, 1023 MB reserved, 131 MB scripts, phone 15983 MB
-10:28:53 takeoff italy to home · 828 MB used, 1023 MB reserved, 120 MB scripts, phone 15983 MB
-10:29:09 cruise · 828 MB used, 1023 MB reserved, 123 MB scripts, phone 15983 MB
-10:29:23 landing · 846 MB used, 1023 MB reserved, 127 MB scripts, phone 15983 MB
-10:30:15 takeoff home to sweden · 829 MB used, 1039 MB reserved, 100 MB scripts, phone 15983 MB
-10:31:01 cruise · 831 MB used, 1039 MB reserved, 106 MB scripts, phone 15983 MB
-10:31:15 built Norrhamn part, 472 tiles · 834 MB used, 1039 MB reserved, 122 MB scripts, phone 15983 MB
-10:31:19 built Norrhamn part, 84 tiles · 837 MB used, 1039 MB reserved, 146 MB scripts, phone 15983 MB
-10:31:28 built Norrhamn part, 265 tiles · 838 MB used, 1039 MB reserved, 116 MB scripts, phone 15983 MB
-10:31:28 built Norrhamn part, 5 tiles · 844 MB used, 1041 MB reserved, 123 MB scripts, phone 15983 MB
-10:31:28 built sweden · 843 MB used, 1043 MB reserved, 123 MB scripts, phone 15983 MB
-10:31:28 landing · 843 MB used, 1043 MB reserved, 114 MB scripts, phone 15983 MB
-10:32:13 takeoff sweden to home · 850 MB used, 1043 MB reserved, 114 MB scripts, phone 15983 MB
-10:32:29 cruise · 850 MB used, 1043 MB reserved, 117 MB scripts, phone 15983 MB
-10:32:43 landing · 850 MB used, 1043 MB reserved, 134 MB scripts, phone 15983 MB
-10:33:35 takeoff home to italy · 838 MB used, 1043 MB reserved, 104 MB scripts, phone 15983 MB
-10:34:27 cruise · 840 MB used, 1043 MB reserved, 109 MB scripts, phone 15983 MB
-10:34:37 built Aurelia part, 250 tiles · 841 MB used, 1043 MB reserved, 128 MB scripts, phone 15983 MB
-10:34:40 built Aurelia part, 35 tiles · 843 MB used, 1043 MB reserved, 112 MB scripts, phone 15983 MB
-10:34:43 built Aurelia part, 91 tiles · 845 MB used, 1043 MB reserved, 138 MB scripts, phone 15983 MB
-10:34:45 built Aurelia part, 50 tiles · 845 MB used, 1043 MB reserved, 137 MB scripts, phone 15983 MB
-10:34:49 built Aurelia part, 81 tiles · 845 MB used, 1043 MB reserved, 144 MB scripts, phone 15983 MB
-10:34:50 built Aurelia part, 8 tiles · 850 MB used, 1043 MB reserved, 137 MB scripts, phone 15983 MB
-10:34:50 built italy · 850 MB used, 1043 MB reserved, 137 MB scripts, phone 15983 MB
-10:34:50 landing · 850 MB used, 1043 MB reserved, 137 MB scripts, phone 15983 MB
-10:35:24 takeoff italy to home · 851 MB used, 1043 MB reserved, 135 MB scripts, phone 15983 MB
-10:35:40 cruise · 851 MB used, 1043 MB reserved, 123 MB scripts, phone 15983 MB
-10:35:54 landing · 851 MB used, 1043 MB reserved, 147 MB scripts, phone 15983 MB
+07:22:29 takeoff home to italy · 445 MB used, 618 MB reserved, 254 MB scripts, phone 15983 MB
+07:22:52 cruise · 452 MB used, 672 MB reserved, 250 MB scripts, phone 15983 MB
+07:22:57 built Aurelia part, 250 tiles · 453 MB used, 672 MB reserved, 267 MB scripts, phone 15983 MB
+07:22:58 built Aurelia part, 43 tiles · 457 MB used, 696 MB reserved, 281 MB scripts, phone 15983 MB
+07:23:00 built Aurelia part, 82 tiles · 456 MB used, 696 MB reserved, 289 MB scripts, phone 15983 MB
+07:23:01 built Aurelia part, 50 tiles · 455 MB used, 696 MB reserved, 231 MB scripts, phone 15983 MB
+07:23:16 built Aurelia part, 264 tiles · 454 MB used, 696 MB reserved, 252 MB scripts, phone 15983 MB
+07:23:17 built Aurelia part, 8 tiles · 459 MB used, 700 MB reserved, 256 MB scripts, phone 15983 MB
+07:23:18 built italy · 461 MB used, 700 MB reserved, 257 MB scripts, phone 15983 MB
+07:23:18 landing · 461 MB used, 700 MB reserved, 257 MB scripts, phone 15983 MB
+07:23:53 takeoff italy to home · 488 MB used, 721 MB reserved, 235 MB scripts, phone 15983 MB
+07:24:13 cruise · 494 MB used, 721 MB reserved, 247 MB scripts, phone 15983 MB
+07:24:27 landing · 503 MB used, 737 MB reserved, 256 MB scripts, phone 15983 MB
+07:25:05 takeoff home to sweden · 495 MB used, 1121 MB reserved, 220 MB scripts, phone 15983 MB
+07:25:28 cruise · 497 MB used, 1121 MB reserved, 231 MB scripts, phone 15983 MB
+07:25:35 built Norrhamn part, 472 tiles · 493 MB used, 1073 MB reserved, 232 MB scripts, phone 15983 MB
+07:25:41 built Norrhamn part, 263 tiles · 492 MB used, 977 MB reserved, 248 MB scripts, phone 15983 MB
+07:26:17 built Norrhamn part, 168 tiles · 494 MB used, 977 MB reserved, 245 MB scripts, phone 15983 MB
+07:26:17 built Norrhamn part, 5 tiles · 500 MB used, 977 MB reserved, 231 MB scripts, phone 15983 MB
+07:26:18 built sweden · 501 MB used, 977 MB reserved, 233 MB scripts, phone 15983 MB
+07:26:18 landing · 501 MB used, 977 MB reserved, 233 MB scripts, phone 15983 MB
+07:26:59 takeoff sweden to home · 517 MB used, 1011 MB reserved, 239 MB scripts, phone 15983 MB
+07:27:23 cruise · 527 MB used, 1011 MB reserved, 237 MB scripts, phone 15983 MB
+07:27:37 landing · 528 MB used, 1011 MB reserved, 245 MB scripts, phone 15983 MB
+07:28:20 takeoff home to italy · 513 MB used, 1171 MB reserved, 232 MB scripts, phone 15983 MB
+07:28:44 cruise · 516 MB used, 1171 MB reserved, 241 MB scripts, phone 15983 MB
+07:28:49 built Aurelia part, 250 tiles · 512 MB used, 1155 MB reserved, 248 MB scripts, phone 15983 MB
+07:28:51 built Aurelia part, 43 tiles · 511 MB used, 1155 MB reserved, 280 MB scripts, phone 15983 MB
+07:28:53 built Aurelia part, 82 tiles · 510 MB used, 1139 MB reserved, 289 MB scripts, phone 15983 MB
+07:28:54 built Aurelia part, 50 tiles · 509 MB used, 1123 MB reserved, 291 MB scripts, phone 15983 MB
+07:29:10 built Aurelia part, 264 tiles · 508 MB used, 1091 MB reserved, 271 MB scripts, phone 15983 MB
+07:29:10 built Aurelia part, 8 tiles · 541 MB used, 1115 MB reserved, 258 MB scripts, phone 15983 MB
+07:29:12 built italy · 545 MB used, 1115 MB reserved, 259 MB scripts, phone 15983 MB
+07:29:12 landing · 545 MB used, 1115 MB reserved, 259 MB scripts, phone 15983 MB
+07:29:46 takeoff italy to home · 548 MB used, 1115 MB reserved, 231 MB scripts, phone 15983 MB
+07:30:04 cruise · 554 MB used, 1115 MB reserved, 245 MB scripts, phone 15983 MB
+07:30:18 landing · 555 MB used, 1115 MB reserved, 254 MB scripts, phone 15983 MB
