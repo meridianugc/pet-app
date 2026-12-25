@@ -1,0 +1,157 @@
+WRONG no door on the map: italy0 Attico Navona
+WRONG no door on the map: italy1 Casa Oltrefiume
+WRONG no door on the map: italy2 Villa Limonaia
+WRONG no door on the map: italy3 Torre Montecielo
+WRONG no door on the map: italy4 Podere Val d'Oro
+WRONG no door on the map: italy5 Palazzo sul Canale
+WRONG no door on the map: sweden0 Våning på Gamla Öya
+WRONG no door on the map: sweden1 Söderloftet
+WRONG no door on the map: sweden2 Villa Djurö
+WRONG no door on the map: sweden3 Stugan vid sjön
+WRONG no door on the map: sweden4 Skärgårdsvillan
+WRONG no door on the map: sweden5 Fjällstugan
+WRONG no door on the map: trattoria Trattoria da Nonna Rosa
+WRONG no door on the map: gelato Gelateria del Ponte
+WRONG no door on the map: cantina Cantina Val d'Oro
+WRONG no door on the map: gondole Gondole Serena
+WRONG no door on the map: hotelf Hotel Fontana
+WRONG no door on the map: moda Moda Aurelia
+WRONG no door on the map: fika Fikabaren Kanel
+WRONG no door on the map: krogen Gamla Krogen
+WRONG no door on the map: skargard Skärgårdsbåtar
+WRONG no door on the map: nordstjarna Hotell Nordstjärnan
+WRONG no door on the map: norrsken Norrsken Design
+WRONG no door on the map: bryggeri Bryggeri Söder
+no photo: maple
+no photo: villa
+no photo: cottage
+no photo: tower
+no photo: beach0
+no photo: beach1
+no photo: beach2
+no photo: beach3
+no photo: beach4
+no photo: beach5
+no photo: cabin0
+no photo: cabin1
+no photo: cabin2
+no photo: cabin3
+no photo: cabin4
+no photo: cabin5
+no photo: italy0
+no photo: italy1
+no photo: italy2
+no photo: italy3
+no photo: italy4
+no photo: italy5
+no photo: sweden0
+no photo: sweden1
+no photo: sweden2
+no photo: sweden3
+no photo: sweden4
+no photo: sweden5
+no photo: halden
+no photo: carwash
+no photo: laundromat
+no photo: drycleaners
+no photo: diner
+no photo: barber
+no photo: tattoo
+no photo: bank
+no photo: logistics
+no photo: lumen
+no photo: hawks
+no photo: bolt
+no photo: keystone
+no photo: records
+no photo: greenleaf
+no photo: brewery
+no photo: pawn
+no photo: gym
+no photo: pizza
+no photo: news
+no photo: storage
+no photo: flowers
+no photo: spa
+no photo: pets
+no photo: coffee
+no photo: golf
+no photo: karts
+no photo: pier
+no photo: resort
+no photo: surf
+no photo: tiki
+no photo: air
+no photo: rideroll
+no photo: trattoria
+no photo: gelato
+no photo: cantina
+no photo: gondole
+no photo: hotelf
+no photo: moda
+no photo: fika
+no photo: krogen
+no photo: skargard
+no photo: nordstjarna
+no photo: norrsken
+no photo: bryggeri
+no photo: skiresort
+no photo: timber
+no photo: outfit
+no photo: blackbear
+no photo: ridgeline
+no photo: glamp
+no photo: nestnook
+no photo: threadhem
+no photo: casino
+no photo: eastgate
+no photo: autobody
+no photo: starlite
+no photo: pinline
+no photo: cinema
+no photo: yachts
+no photo: harborfish
+no photo: reeldeal
+ok    1100-phone-new opens
+ok    1101-places-new opens
+ok    1102-money-new opens
+ok    bought hotelf
+ok    bought fika
+ok    bought bank
+ok    1104-phone opens
+ok    1105-places opens
+ok    1106-place-hotel opens
+ok    1107-place-home opens
+ok    1108-sale-home-homes opens
+ok    1108-sale-home-business opens
+ok    1108-sale-home-offices opens
+ok    1108-sale-italy-homes opens
+ok    1108-sale-sweden-business opens
+ok    1110-travel opens
+ok    1111-rides opens
+ok    1112-work opens
+ok    1113-people opens
+ok    1114-money opens
+ok    1115-me opens
+ok    1116-street opens
+ok    1117-runners opens
+ok    1118-older-screen opens
+ok    1120-map-home opens
+ok    1121-map-home-mine opens
+WRONG 1122-map-italy opens
+WRONG 1123-map-italy-hotel opens
+WRONG 1124-map-sweden opens
+WRONG 1125-map-north opens
+ok    1126-world opens
+ok    1127-place-dial opens
+WRONG no ticket yet: it asks which seat
+ok    ticket bought
+ok    waypoint is at the home airport
+WRONG landed: the ride wheel came up by itself
+WRONG still on the way to the hotel
+WRONG standing at the hotel door, off by 10246.5 m
+ok    1134-phone-in-italy opens
+ok    1135-travel-in-italy opens
+ok    1136-map-in-italy opens
+ok    1137-work-in-italy opens
+done
