@@ -76,17 +76,9 @@ namespace PocketPet
             if (E.paidDay < 0) E.paidDay = Save.day;
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Shapes.Hex(Town.Site(id)?.Color ?? "#FFD166"));
-            Hud.OpenModal(d.Name + " is yours", new Vector2(980, 520), out var body);
-            var text = Ui.Label("Text", body, d.Boss + " hands you the keys.\n\n\"" + BossHello(d) + "\"\n\nRun it from the CEO Desk inside, or from the Empire app on your phone. It cleans up to $" + d.Clean.ToString("N0") + " of dirty cash a day." + (EmpireCount(Save) % 5 == 0 ? "\n\nEmpire bonus: you own " + EmpireCount(Save) + " businesses, so every one of them earns " + Mathf.RoundToInt((EmpireBonus(Save) - 1) * 100) + "% more." : ""), 24, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
-            var ok = Hud.Pill(body, "Open the CEO Desk", Hud.Mint, Hud.Ink, 24, () => { Hud.CloseModal(); OpenCeo(id); });
-            Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(320, 70));
+            JustBought(id);
             if (!Shooting) Save.Write();
         }
-
-        static string BossHello(BizDef d) => d.Tier == 0
-            ? "It's a big operation and it's been run badly. Give me good people and smart calls and we'll own this town."
-            : d.Tier == 1 ? "We've got regulars and a rival who wants us gone. Let's show them." : "Folks love this place. Keep it cozy and they'll keep coming back.";
 
         BizWorker NewWorker(BizDef d, System.Random rng, int role, int lo, int hi)
         {
@@ -631,7 +623,7 @@ namespace PocketPet
                 var buy = Hud.Pill(body, "Buy · $" + d.Price.ToString("N0"), CanBuy(Save, d.Price) ? Hud.Mint : new Color(1, 1, 1, 0.1f), CanBuy(Save, d.Price) ? Hud.Ink : Hud.Muted, 23, () => { if (CanBuy(Save, d.Price)) { Hud.CloseModal(); BuyBiz(id); } else Toast("You need $" + d.Price.ToString("N0") + ".", true); });
                 Ui.Place((RectTransform)buy.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(320, 68));
             }
-            var go = Hud.Pill(body, "Go there", new Color(1, 1, 1, 0.14f), Color.white, 23, () => { Hud.CloseModal(); GoToSite(id); });
+            var go = Hud.Pill(body, "Go there", new Color(1, 1, 1, 0.14f), Color.white, 23, () => TakeMeThere(PlaceOf(id)));
             Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 68));
         }
     }
