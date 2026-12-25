@@ -353,9 +353,9 @@ namespace PocketPet
 
         public static float Ground(Vector3 p)
         {
-            if (p.z < -5000) return Abroad.H(p.x, p.z);
-            if (Manor.In(p)) return Manor.H(p.x, p.z);
             if (Basement.Riding) return ParkingGarage.FootY;
+            if (p.z < -5000) return Basement.GroundY(p.x, p.z, Basement.Feet, out float deep) ? deep : Abroad.H(p.x, p.z);
+            if (Manor.In(p)) return Manor.H(p.x, p.z);
             if (Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) return under;
             if (ParkingGarage.At(p) != null) return ParkingGarage.FeetAt(p);
             if (Hall.At(p)) return Hall.FootY;

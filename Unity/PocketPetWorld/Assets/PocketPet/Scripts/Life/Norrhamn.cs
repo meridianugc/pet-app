@@ -217,7 +217,7 @@ namespace PocketPet
                     float h00 = Height(x, z), h01 = Height(x, z1), h11 = Height(x1, z1), h10 = Height(x1, z);
                     float slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / (cell * 1.41f);
                     var m = pick((x + x1) / 2, (z + z1) / 2, slope);
-                    K((x + x1) / 2, (z + z1) / 2).Quad(m, P(x, h00, z), P(x, h01, z1), P(x1, h11, z1), P(x1, h10, z), new Vector2(x, z) * 0.1f, new Vector2(x, z1) * 0.1f, new Vector2(x1, z1) * 0.1f, new Vector2(x1, z) * 0.1f);
+                    K((x + x1) / 2, (z + z1) / 2).Hill(m, P(x, h00, z), P(x, h01, z1), P(x1, h11, z1), P(x1, h10, z), new Vector2(x, z) * 0.1f, new Vector2(x, z1) * 0.1f, new Vector2(x1, z1) * 0.1f, new Vector2(x1, z) * 0.1f);
                 }
         }
 

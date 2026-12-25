@@ -241,8 +241,34 @@ namespace PocketPet
         /// A flat ground patch with UVs in world meters times uv.
         public void Ground(Material m, Rect r, float y, float uv = 0.5f)
         {
+            // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
+            if (r.yMax < -5000)
+                foreach (var b in Basement.All)
+                {
+                    if (!b.Far || Mathf.Abs(y - b.Origin.y) > 1.5f || !b.Cut.Overlaps(r)) continue;
+                    foreach (var part in Basement.Without(new List<Rect> { r }, b.Cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
+                    return;
+                }
             Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
                 new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
+        }
+
+        /// One square of rolling ground abroad (corners near-left, far-left, far-right, near-right, in the world), left open where a ramp goes down.
+        public void Hill(Material m, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector2 t0, Vector2 t1, Vector2 t2, Vector2 t3)
+        {
+            var r = Rect.MinMaxRect(p0.x, p0.z, p2.x, p2.z);
+            foreach (var b in Basement.All)
+            {
+                if (!b.Far || !b.Cut.Overlaps(r)) continue;
+                foreach (var part in Basement.Without(new List<Rect> { r }, b.Cut))
+                {
+                    float x0 = (part.xMin - r.xMin) / r.width, x1 = (part.xMax - r.xMin) / r.width, z0 = (part.yMin - r.yMin) / r.height, z1 = (part.yMax - r.yMin) / r.height;
+                    Vector3 P(float x, float z) => Vector3.Lerp(Vector3.Lerp(p0, p1, z), Vector3.Lerp(p3, p2, z), x); Vector2 T(float x, float z) => Vector2.Lerp(Vector2.Lerp(t0, t1, z), Vector2.Lerp(t3, t2, z), x);
+                    if (part.width > 0.005f && part.height > 0.005f) Quad(m, P(x0, z0), P(x0, z1), P(x1, z1), P(x1, z0), T(x0, z0), T(x0, z1), T(x1, z1), T(x1, z0));
+                }
+                return;
+            }
+            Quad(m, p0, p1, p2, p3, t0, t1, t2, t3);
         }
 
         /// A ring wall (round arena, tower drums): outside face of a band between radii, open on top.

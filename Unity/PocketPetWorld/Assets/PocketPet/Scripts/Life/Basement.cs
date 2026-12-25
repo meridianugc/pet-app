@@ -342,7 +342,9 @@ namespace PocketPet
             }.Ready();
         }
 
-        /// Every garage in this country. The spots are open, level ground with a clear way to the street (tour "rampsites").
+        public bool Far => Origin.z < -5000;              // in Italy or Sweden
+
+        /// Every garage under a home. The spots are open, level ground with a clear way to the street (tour "rampsites").
         public static void Plan()
         {
             All.Clear(); Here = null; Riding = false; All.Add(Vantage());
@@ -359,18 +361,22 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) All.Add(Under(108 + i, "cabin" + i, names[i], frames[i], 444, 0, 1, 0, lodge, pine));
             All.Add(Under(112, "cabin4", "Bear Creek Lodge", -1381.5f, 433.8f, 180, 3, 0, lodge, pine));
             All.Add(Under(113, "cabin5", "Elk Ridge Lodge", -1306.5f, 433.8f, 180, 3, 0, lodge, pine));
+            // Abroad: known from the start, so the country leaves its ground open there. Built with the country (Town.LandBasements).
+            All.Add(Under(114, "italy0", "Attico Navona", -94.5f, -9108.8f, 90, 3, 0, "#DCCFB4", "#B8664A"));
+            All.Add(Under(117, "italy3", "Torre Montecielo", 2296.4f, -8043.8f, 0, 21, 0, "#B9A58A", "#8A5A3C", 50.27f));
+            All.Add(Under(125, "sweden5", "Fjällstugan", 444.7f, -27224.9f, 180, 1, 0, lodge, "#9E3529"));
         }
 
         /// The private garage under a house: one lane down, five bays (all yours) along the back wall, and the
         /// elevator beside the ramp. 'at' is the middle of the ramp's mouth and yaw the way it goes down.
         /// The hall spreads to the right of the ramp. 'shorter' brings it closer where the sea is behind it.
-        static Basement Under(int id, string homes, string name, float x, float z, float yaw, float street, float shorter, string stone, string accent)
+        static Basement Under(int id, string homes, string name, float x, float z, float yaw, float street, float shorter, string stone, string accent, float height = 0)
         {
             Rect R(float x0, float z0, float x1, float z1) => Rect.MinMaxRect(x0, z0 - shorter, x1, z1 - shorter);
             var bays = new Bay[5]; for (int i = 0; i < 5; i++) bays[i] = new Bay { At = new Vector2(12.3f - i * 2.9f, 35.8f - shorter), Yaw = 0, Mine = true };
             return new Basement
             {
-                Id = id, Homes = homes.Split(' '), Name = name + " garage", Origin = new Vector3(x, 0, z), Yaw = yaw, Street = -street, Stone = stone, Accent = accent, Sign = name.ToUpperInvariant(), Plate = "PRIVATE", LiftSign = "HOME  ·  VAULT",
+                Id = id, Homes = homes.Split(' '), Name = name + " garage", Origin = new Vector3(x, height, z), Yaw = yaw, Street = -street, Stone = stone, Accent = accent, Sign = name.ToUpperInvariant(), Plate = "PRIVATE", LiftSign = "HOME  ·  VAULT",
                 Deep = 4.4f, Clear = 3.4f, Half = 2.4f, Wall = 2.6f, RampX = 0, RampA = 0.5f, RampB = 23.5f - shorter, Roof = 18.4f - shorter * 0.78f, Busy = 0,
                 Rooms = new[] { R(-3.6f, 23.4f, 19.4f, 38.8f) }, Cab = R(6.4f, 20.3f, 9.6f, 23.5f), Lobby = R(4.6f, 23.4f, 11.6f, 26.6f),
                 Posts = new Rect[0], Bays = bays, Arrows = new[] { (0f, 28.4f - shorter, Vector2.up), (6f, 30.2f - shorter, Vector2.left) },

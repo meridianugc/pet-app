@@ -761,7 +761,7 @@ namespace PocketPet
         public bool Walkable(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
-            if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
