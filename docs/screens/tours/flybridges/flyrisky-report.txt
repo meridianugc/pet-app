@@ -1,9 +1,10 @@
-1420-bay-bridge: clear for 195 m from (698.00, 17.00, -289.00)
-1420-bay-bridge: bridges 0 -> 0, paid 0, lowest 17.0 m, crashed True You flew into a building. at (766.17, 17.00, -289.00)
-1422-under-the-deck: clear for 125 m from (809.00, 6.00, -135.00)
-1422-under-the-deck: bridges 0 -> 0, paid 0, lowest 999.0 m, crashed True You hit something. at (809.00, 6.00, -135.63)
-1424-coast-bridge: clear for 160 m from (837.00, 6.00, -380.00)
-1424-coast-bridge: bridges 0 -> 0, paid 0, lowest 999.0 m, crashed True You hit something. at (837.00, 6.00, -380.63)
-1426-coast-arches: clear for 200 m from (718.00, 4.00, -558.00)
-1426-coast-arches: bridges 0 -> 0, paid 0, lowest 999.0 m, crashed True You hit something. at (718.63, 4.00, -558.00)
+1420-bay-bridge: at (788.00, 0.00, -295.00), clear for 86 m before it at 15.0 m up, 0 m to the side
+1420-bay-bridge: bridges 0 -> 2, paid 5000, height 15.0 to 15.0 m, crashed False  at (951.58, 15.00, -295.00)
+1422-under-the-deck: at (819.00, 0.00, -126.00), clear for 154 m before it at 1.0 m up, 0 m to the side
+1422-under-the-deck: bridges 2 -> 3, paid 1000, height 1.0 to 1.0 m, crashed False  at (819.00, 1.00, -161.82)
+deck over the river at z -390, 14.0 m up
+1424-high-deck: at (819.00, 0.00, -390.00), clear for 82 m before it at 5.0 m up, 0 m to the side
+1424-high-deck: bridges 3 -> 4, paid 500, height 5.0 to 5.0 m, crashed False  at (819.00, 5.00, -449.19)
+1426-coast-arches: at (819.00, 0.00, -560.00), clear for 93 m before it at 4.0 m up, 0 m to the side
+1426-coast-arches: bridges 4 -> 5, paid 3000, height 4.0 to 4.0 m, crashed False  at (883.20, 4.00, -560.00)
 done
