@@ -20,7 +20,7 @@ namespace PocketPet
         int flyBounces, flyLookFinger = -99; bool flyOnField, flyPaved;
         Vector3 flyCam, flyHome; float flyCamYaw, flyRoll, flyGround;
         float flyFar, flyFog0, flyFog1, flyNear, flyFov; bool flyPine;
-        AudioSource flyEngine, flyWind, flySkid;
+        AudioSource flyEngine, flyWind, flySkid, flyIdle; float flyRpm = 700;
         /// Your plane is standing somewhere other than its own spot.
         bool planeOut; int planeOutDay; Vector3 planeAt; float planeAtYaw;
         Rect? planeSolid;
@@ -75,7 +75,7 @@ namespace PocketPet
             flyCamYaw = yaw; flyRoll = 0; flyCam = at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 4.2f, -13);
             flySky.SetMap(TownPicture());
             FlySounds(true);
-            BuildFlyHud(); PapiLights(true); Beyond.Show(Town, true); HideRooms(true);
+            BuildFlyHud(); PapiLights(true); Beyond.Show(Town, true); HideRooms(true); ShapeShelf.FarView(true);
             PlayClip(CarSound.Clip("propstart"), 0.8f);
             Hud.Say("Push the throttle up. Pull up when the speed turns green.", Hud.Mint, 4.5f);
         }
@@ -85,7 +85,7 @@ namespace PocketPet
         {
             if (!InPlane) return;
             InPlane = false; flyCrashed = false;
-            HideFlyHud(); PapiLights(false); Beyond.Show(Town, false); HideRooms(false); FlySounds(false);
+            HideFlyHud(); PapiLights(false); Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); FlySounds(false);
             flyAir?.Close(); flyAir = null;
             fieldRoot.transform.position = Vector3.zero;
             Rig.Cam.farClipPlane = flyFar; RenderSettings.fogStartDistance = flyFog0; RenderSettings.fogEndDistance = flyFog1; Rig.Cam.nearClipPlane = flyNear; Rig.Cam.fieldOfView = flyFov; pineViewLock = flyPine; pineView = true;
@@ -321,7 +321,7 @@ namespace PocketPet
             var f = flyer; flyCrashed = true; flyCrashAt = Time.time; flyWhy = why;
             bool wet = FlySurface(f.Pos) == 1 && f.Pos.y < 3; var at = f.Pos + Vector3.up;
             HideFlyHud(); flySky.Close(false); flySky.Rpm = 0;
-            if (flyEngine != null) flyEngine.Stop();
+            if (flyEngine != null) { flyEngine.Stop(); flyIdle.Stop(); }
             PlayClip(CarSound.Any("crash"), 1); Haptics.Hit(1); flyShake = 1.4f;
             if (wet) SeaSplash(at, 4); else { Blast(at); Fire(fieldPlane, 2.4f); }
             StartCoroutine(Wreck(f.Velocity, wet));
@@ -450,21 +450,24 @@ namespace PocketPet
 
         void FlySounds(bool on)
         {
-            if (!on) { foreach (var a in new[] { flyEngine, flyWind }) if (a != null) Destroy(a.gameObject); flyEngine = flyWind = null; return; }
+            if (!on) { foreach (var a in new[] { flyEngine, flyIdle, flyWind }) if (a != null) Destroy(a.gameObject); flyEngine = flyIdle = flyWind = null; return; }
             AudioSource Loop(string name, AudioClip clip)
             {
                 var a = new GameObject(name).AddComponent<AudioSource>(); a.transform.SetParent(transform, false); a.clip = clip; a.loop = true; a.spatialBlend = 0; a.volume = 0; a.playOnAwake = false;
                 if (clip != null) a.Play(); return a;
             }
-            flyEngine = Loop("Propeller", CarSound.Clip("propeller")); flyWind = Loop("Wind", AirSounds.Clip("cabin"));
+            flyEngine = Loop("Propeller", CarSound.Clip("propeller")); flyIdle = Loop("Propeller idling", CarSound.Clip("propidle")); flyWind = Loop("Wind", AirSounds.Clip("cabin"));
         }
 
         void FlyEngine(float dt)
         {
             if (flyEngine == null) return;
-            float r = flySky.Rpm / 2300, start = Mathf.Clamp01((flySince - 0.8f) / 1.5f), inside = flyCockpit ? 0.72f : 1;
-            flyEngine.pitch = Mathf.Lerp(flyEngine.pitch, Mathf.Clamp(0.42f + r * 0.6f, 0.4f, 1.3f), 1 - Mathf.Exp(-dt * 6));
-            flyEngine.volume = Mathf.Lerp(flyEngine.volume, start * inside * Mathf.Lerp(0.22f, 0.62f, flyer.Power), 1 - Mathf.Exp(-dt * 5));
+            // Two recordings of the same engine, ticking over (1,080 rpm) and at full power (2,445), each played as fast as
+            // the propeller turns and blended in between. The start-up recording plays first.
+            flyRpm = Mathf.Lerp(flyRpm, flySky.Rpm, 1 - Mathf.Exp(-dt * 6));
+            float start = Mathf.Clamp01((flySince - 1.2f) / 2.5f), inside = flyCockpit ? 0.74f : 1, mix = Mathf.Clamp01(Mathf.InverseLerp(1150, 1950, flyRpm)) * Mathf.PI / 2;
+            flyEngine.pitch = Mathf.Clamp(flyRpm / 2445, 0.45f, 1.3f); flyIdle.pitch = Mathf.Clamp(flyRpm / 1080, 0.6f, 1.9f);
+            flyEngine.volume = start * inside * Mathf.Sin(mix) * Mathf.Lerp(0.42f, 0.7f, flyer.Power); flyIdle.volume = start * inside * Mathf.Cos(mix) * 0.42f;
             if (flyWind != null) { float q = Mathf.InverseLerp(12, 70, flyer.V); flyWind.volume = q * q * (flyCockpit ? 0.42f : 0.26f); flyWind.pitch = 0.9f + q * 0.35f; }
         }
 

@@ -54,6 +54,20 @@ namespace PocketPet
             Note($"45 s on: {flyer?.Pos}, {flyer?.V * FlightModel.ToKnots:0} knots, crashed {flyCrashed} {flyWhy}");
             if (!InPlane || flyCrashed) { Note("the takeoff failed"); yield return snap("1306-failed", 1); if (!InPlane) yield break; }
 
+            // What's left to draw from up here, by kind.
+            void Count()
+            {
+                var kinds = new System.Collections.Generic.Dictionary<string, int>();
+                foreach (var r in FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                {
+                    if (!r.isVisible || r.forceRenderingOff) continue; float far = (r.bounds.center - Rig.Cam.transform.position).magnitude;
+                    string k = (r.name.StartsWith("Far ") ? "joined" : Beyond.Owns(r.transform) ? "beyond" : r.GetComponentInParent<LODGroup>() != null ? "trees and other LODs" : r is SkinnedMeshRenderer ? "people" : r.gameObject.layer != 0 ? "layer " + r.gameObject.layer : "whole things") + (far > 460 ? " far" : " near");
+                    kinds.TryGetValue(k, out int n); kinds[k] = n + r.sharedMaterials.Length;
+                }
+                var line = "  seen:"; foreach (var kv in kinds) line += " " + kv.Key + " " + kv.Value + ","; Note(line);
+                Note($"  far view: ready {ShapeShelf.FarReady}, squares {ShapeShelf.FarSquares}, joined now {ShapeShelf.FarShown}, pieces {ShapeShelf.FarPieces}, stand for {ShapeShelf.FarHidden}, {ShapeShelf.FarBytes >> 20} MB, given up {ShapeShelf.FarBroken}{ShapeShelf.Word}");
+            }
+
             // Pictures from here and there: put the plane in the air, let it fly a moment, look.
             IEnumerator Over(string name, Vector3 at, float yaw, bool inside = false, float side = 0, float look = 0, float bank = 0)
             {
@@ -61,7 +75,8 @@ namespace PocketPet
                 flyer.Pos = at; flyer.Yaw = yaw; flyer.V = 56; flyer.Lever = 0.75f; flyer.Power = 0.75f; flyer.Gamma = flyer.Pitch = 0; flyer.Bank = 0; flyer.OnGround = false; flyer.FlapSetting = 0; flyAloft = 20; FlyView1(inside); flyCamYaw = yaw;
                 flyAir.Follow(at, flyer.Velocity); float feet = at.y * 3.28f; for (int i = 0; i < 14; i++) { Hold(yaw + bank * i * 3, feet); if (bank != 0) hand.x = bank; FlyLookAt(side, look); yield return null; if (!InPlane || flyCrashed) break; }
                 float until = Time.realtimeSinceStartup + 40; var stay = flyer != null ? flyer.Pos : at; while (InPlane && !flyAir.Ready && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; }
-                yield return snap(name, 0); Note($"{name}: {flyer?.Pos} {flyer?.V * FlightModel.ToKnots:0} knots, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k, crashed {flyCrashed} {(flyCrashed ? flyWhy : "")}");
+                if (name.StartsWith("1311")) { until = Time.realtimeSinceStartup + 200; while (InPlane && !ShapeShelf.FarReady && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; } }
+                yield return snap(name, 0); Count(); Note($"{name}: {flyer?.Pos} {flyer?.V * FlightModel.ToKnots:0} knots, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k, crashed {flyCrashed} {(flyCrashed ? flyWhy : "")}");
             }
             yield return Over("1310-field-from-above", new Vector3(1700, 90, 560), 5);
             yield return Over("1311-city-chase", new Vector3(560, 170, -430), 330);

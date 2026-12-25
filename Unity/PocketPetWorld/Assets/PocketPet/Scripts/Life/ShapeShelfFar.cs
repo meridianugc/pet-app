@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+using Unity.Collections;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace PocketPet
+{
+    /// The long view from the air. A block of town is hundreds of separate things to draw, and from up there you see
+    /// a hundred blocks. Past FarFrom everything standing in one 320 m square that's made of the same material is
+    /// drawn as one piece instead: the same points in the same places, so nothing looks different, only the number of
+    /// things to draw goes down. The pieces are put together on another thread from the shapes' file, and the town's
+    /// own shapes are put away while a piece stands in for them, so it costs no extra memory either.
+    public static partial class ShapeShelf
+    {
+        const float FarSquare = 320, FarFrom = 460, FarBack = 400, FarFetch = 680;
+
+        class Square
+        {
+            public Vector3 Low = Vector3.one * 1e9f, High = -Vector3.one * 1e9f; public readonly List<Stand> Of = new List<Stand>(); public readonly List<(Stand st, Placed p, Material[] looks)> Parts = new List<(Stand, Placed, Material[])>();
+            public readonly List<MeshRenderer> Pieces = new List<MeshRenderer>(); public volatile int Pending = -1; public bool Asked, Built, Shown, Broken, Wanted; public int Check;
+            public float Away(Vector3 p) { float x = Mathf.Max(Low.x - p.x, p.x - High.x, 0), y = Mathf.Max(Low.y - p.y, p.y - High.y, 0), z = Mathf.Max(Low.z - p.z, p.z - High.z, 0); return Mathf.Sqrt(x * x + y * y + z * z); }
+        }
+
+        /// Points of one material and one makeup, ready to go to the graphics chip.
+        class Piece { public Square Of; public Material Look; public VertexAttributeDescriptor[] Points; public NativeArray<byte> V; public NativeArray<ushort> I; public int Count, Stride; public Bounds Box; }
+
+        static readonly List<Square> squares = new List<Square>(); static readonly ConcurrentQueue<Piece> pieces = new ConcurrentQueue<Piece>();
+        static BlockingCollection<Square> joining; static Dictionary<Transform, float> comes; static Transform farRoot; static bool farOn; static int farPlanned = -1;
+        static readonly Dictionary<MeshRenderer, int> userOf = new Dictionary<MeshRenderer, int>();
+        public static int FarPieces { get; private set; } public static int FarSquares { get; private set; } public static int FarShown { get; private set; } public static int FarHidden { get; private set; } public static long FarBytes { get; private set; } public static int FarBroken { get; private set; }
+        public static bool FarReady => farOn && farPlanned < 0 && !farMore && squares.TrueForAll(s => s.Built || s.Broken || !s.Asked); static bool farMore;
+
+        /// Up in a plane: join what's far off. Back on the ground: the town's own shapes come back first, then the joined ones go.
+        public static void FarView(bool on)
+        {
+            if (Off || broken || !started || stands.Count == 0) return;
+            farOn = on; if (on) Horizon.Off = true;
+            if (!on || squares.Count > 0 || farPlanned >= 0) return;
+            farPlanned = 0; farRoot = new GameObject("Far view").transform; joining = new BlockingCollection<Square>();
+            if (userOf.Count == 0) for (int i = 0; i < users.Length; i++) if (users[i].R != null) userOf[users[i].R] = i;
+            var jobs = joining; new Thread(() => Join(jobs)) { IsBackground = true, Name = "Far view" }.Start();
+        }
+
+        static readonly Dictionary<(int, int), Square> bySquare = new Dictionary<(int, int), Square>();
+
+        /// Sorts what stands into squares, a little each frame.
+        static void Plan(System.Diagnostics.Stopwatch clock)
+        {
+            var tree = Trees.Material;
+            for (; farPlanned < stands.Count && clock.Elapsed.TotalMilliseconds < 3; farPlanned++)
+            {
+                var st = stands[farPlanned]; var r = st.R;
+                if (r == null || !st.S.Saved || r.gameObject.layer != 0 || !Drawn(r) || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || r.HasPropertyBlock()) continue;
+                if (comes != null && Limit(r.transform, null, comes) > 0 || r.GetComponentInParent<LODGroup>() != null || FarAway.Owns(r.transform)) continue;
+                var looks = r.sharedMaterials; bool plain = looks.Length >= st.S.Parts.Length; foreach (var m in looks) if (m == null || m.renderQueue > 2500 || m == tree) plain = false; if (!plain) continue;
+                var p = Place(st); if (p == null) continue; var e = p.Box.extents; if (e.x > 260 || e.z > 260 || p.Box.center.z > 2400) continue;
+                var key = (Mathf.FloorToInt(p.Box.center.x / FarSquare), Mathf.FloorToInt(p.Box.center.z / FarSquare)); if (!bySquare.TryGetValue(key, out var sq)) bySquare[key] = sq = new Square();
+                sq.Low = Vector3.Min(sq.Low, p.Box.min); sq.High = Vector3.Max(sq.High, p.Box.max); sq.Of.Add(st); sq.Parts.Add((st, p, looks));
+            }
+            if (farPlanned < stands.Count) return;
+            squares.AddRange(bySquare.Values); squares.RemoveAll(s => s.Of.Count < 3); bySquare.Clear(); farPlanned = -1; FarSquares = squares.Count;
+        }
+
+        static bool Drawn(MeshRenderer r) => r.enabled && r.gameObject.activeInHierarchy;
+
+        static void FarTick(Vector3 eye, System.Diagnostics.Stopwatch clock)
+        {
+            if (farPlanned >= 0) { if (farOn) Plan(clock); return; }
+            if (squares.Count == 0) return;
+            // One piece a frame to the graphics chip.
+            if (pieces.TryDequeue(out var got)) Raise(got);
+            int shown = 0, hidden = 0, waitingFor = 0; Square next = null; float nextAway = 1e9f;
+            foreach (var s in squares)
+            {
+                if (s.Asked && !s.Built && !s.Broken) { if (s.Pending == 0) s.Built = true; else waitingFor++; }
+                float away = s.Away(eye);
+                if (farOn && !s.Asked && away > FarFrom * 0.8f && away < nextAway) { next = s; nextAway = away; }
+                if (s.Shown) { shown++; hidden += s.Of.Count; }
+                if (!s.Built || s.Broken) continue;
+                if (!s.Shown) { if (farOn && away > FarFrom && Same(s, true)) Swap(s, true); continue; }
+                // Something in it changed (a building went up, a sign was swapped): show the real thing from now on.
+                if (!Same(s, false)) { s.Broken = true; FarBroken++; Swap(s, false); continue; }
+                bool want = away < FarFetch || !farOn && away < 1000; if (want != s.Wanted) { s.Wanted = want; Near(s, want); }
+                if (away < FarBack || !farOn) if (!farOn && away >= 1000 || AllHere(s)) Swap(s, false);
+            }
+            farMore = next != null; FarShown = shown; FarHidden = hidden;
+            if (next != null && waitingFor < 3) { next.Asked = true; joining.Add(next); }
+            if (!farOn && shown == 0) FarClear();
+        }
+
+        /// Everything it stands for is still there and looks as it did. all: check every one, otherwise a few each frame.
+        static bool Same(Square s, bool all)
+        {
+            int n = s.Parts.Count, k = all ? n : Mathf.Min(6, n);
+            for (int i = 0; i < k; i++)
+            {
+                var (st, p, looks) = s.Parts[s.Check = (s.Check + 1) % n]; var r = st.R;
+                if (r == null || !Drawn(r) || r.forceRenderingOff == all || r.sharedMaterial != looks[0] || ((Vector3)p.M.GetColumn(3) - r.transform.position).sqrMagnitude > 0.01f) return false;
+            }
+            return true;
+        }
+
+        static void Near(Square s, bool near) { foreach (var st in s.Of) if (st.R != null && userOf.TryGetValue(st.R, out int u)) users[u].Far = !near; }
+
+        static bool AllHere(Square s)
+        {
+            foreach (var st in s.Of) if (st.R != null && st.S.Mesh == null && !st.S.Fixed) return false;
+            return true;
+        }
+
+        static void Swap(Square s, bool joined)
+        {
+            s.Shown = joined; s.Wanted = !joined; Near(s, !joined);
+            foreach (var r in s.Pieces) if (r != null) r.enabled = joined;
+            foreach (var st in s.Of) if (st.R != null) st.R.forceRenderingOff = joined;
+        }
+
+        static void Raise(Piece p)
+        {
+            var m = new Mesh { name = "Far view" }; int bytes = p.V.Length + p.I.Length * 2;
+            m.SetVertexBufferParams(p.Count, p.Points); m.SetVertexBufferData(p.V, 0, 0, p.V.Length, 0, Quiet); m.SetIndexBufferParams(p.I.Length, IndexFormat.UInt16); m.SetIndexBufferData(p.I, 0, 0, p.I.Length, Quiet);
+            m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, p.I.Length), Quiet); m.bounds = p.Box; m.UploadMeshData(true); p.V.Dispose(); p.I.Dispose();
+            var go = new GameObject("Far " + p.Look.name); go.transform.SetParent(farRoot, false); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = p.Look; r.shadowCastingMode = ShadowCastingMode.Off; r.enabled = p.Of.Shown;
+            p.Of.Pieces.Add(r); FarPieces++; FarBytes += bytes; Interlocked.Decrement(ref p.Of.Pending);
+        }
+
+        static void FarClear()
+        {
+            Horizon.Off = false; joining.CompleteAdding(); joining = null;
+            foreach (var s in squares) { s.Broken = true; Near(s, true); foreach (var r in s.Pieces) if (r != null) UnityEngine.Object.Destroy(r.GetComponent<MeshFilter>().sharedMesh); }
+            squares.Clear(); if (farRoot != null) UnityEngine.Object.Destroy(farRoot.gameObject); farRoot = null; FarPieces = FarShown = FarHidden = 0; FarBytes = 0;
+            while (pieces.TryDequeue(out var p)) { p.V.Dispose(); p.I.Dispose(); }
+        }
+
+        // ---------- On the other thread ----------
+
+        class Heap { public Material Look; public VertexAttributeDescriptor[] Points; public int Stride, N, T; public byte[] V = new byte[1 << 18]; public ushort[] I = new ushort[1 << 15]; public Vector3 Low, High; }
+
+        static string Makeup(VertexAttributeDescriptor[] a) { var s = ""; foreach (var d in a) s += (int)d.attribute + ":" + (int)d.format + "x" + d.dimension + " "; return s; }
+
+        static void Join(BlockingCollection<Square> jobs)
+        {
+            FileStream f = null; var buf = new byte[1 << 20]; var map = new int[70000]; var mark = new int[70000]; int round = 0;
+            foreach (var sq in jobs.GetConsumingEnumerable())
+            {
+                int made = 0; var heaps = new Dictionary<(Material, string), Heap>();
+                void Out(Heap h, bool more)
+                {
+                    if (h.T == 0) return;
+                    var p = new Piece { Of = sq, Look = h.Look, Points = h.Points, Count = h.N, Stride = h.Stride, V = new NativeArray<byte>(h.N * h.Stride, Allocator.Persistent, NativeArrayOptions.UninitializedMemory), I = new NativeArray<ushort>(h.T, Allocator.Persistent, NativeArrayOptions.UninitializedMemory) };
+                    NativeArray<byte>.Copy(h.V, 0, p.V, 0, p.V.Length); NativeArray<ushort>.Copy(h.I, 0, p.I, 0, h.T); p.Box = new Bounds((h.Low + h.High) / 2, h.High - h.Low); made++; pieces.Enqueue(p); h.N = h.T = 0;
+                }
+                try
+                {
+                    sq.Pending = 1 << 20;        // counted down as they're raised, set right at the end
+                    foreach (var (st, p, looks) in sq.Parts)
+                    {
+                        f ??= new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1);
+                        if (buf.Length < p.Bytes) buf = new byte[p.Bytes + (p.Bytes >> 2)];
+                        f.Position = p.At; int got = 0; while (got < p.Bytes) { int k = f.Read(buf, got, p.Bytes - got); if (k <= 0) break; got += k; }
+                        if (got < p.Bytes) throw new IOException("short read");
+                        if (map.Length < p.Points) { map = new int[p.Points * 2]; mark = new int[p.Points * 2]; }
+                        var points = st.S.Points; string makeup = Makeup(points); int normal = -1, tangent = -1, off = 0; bool packed = true;
+                        foreach (var a in points) { if (a.attribute == VertexAttribute.Normal) { normal = off; packed = a.format == VertexAttributeFormat.SNorm16; } if (a.attribute == VertexAttribute.Tangent) { tangent = off; if (a.format == VertexAttributeFormat.SNorm16 != packed) throw new InvalidDataException("mixed directions"); } off += Wide(a); }
+                        var M = p.M; bool moved = !(M.m00 == 1 && M.m11 == 1 && M.m22 == 1 && M.m01 == 0 && M.m02 == 0 && M.m10 == 0 && M.m12 == 0 && M.m20 == 0 && M.m21 == 0), flip = M.determinant < 0; var N = M.inverse.transpose;
+                        for (int q = 0; q < st.S.Parts.Length; q++)
+                        {
+                            var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue;
+                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Points = points, Stride = p.Stride };
+                            round++;
+                            for (int i = part.indexStart; i + 2 < part.indexStart + part.indexCount; i += 3)
+                            {
+                                if (h.N + 3 > 65000) { Out(h, true); round++; }
+                                for (int c = 0; c < 3; c++)
+                                {
+                                    int at = i + (flip && c > 0 ? 3 - c : c), src = (p.Wide ? (int)MemoryMarshal.Read<uint>(buf.AsSpan(p.PointBytes + at * 4)) : MemoryMarshal.Read<ushort>(buf.AsSpan(p.PointBytes + at * 2))) + part.baseVertex;
+                                    if (mark[src] != round)
+                                    {
+                                        mark[src] = round; map[src] = h.N; int to = h.N++ * h.Stride; if (h.V.Length < to + h.Stride) Array.Resize(ref h.V, h.V.Length * 2);
+                                        var v = h.V.AsSpan(to, h.Stride); buf.AsSpan(src * p.Stride, p.Stride).CopyTo(v);
+                                        var xyz = MemoryMarshal.Cast<byte, float>(v.Slice(p.Offset, 12)); var w = M.MultiplyPoint3x4(new Vector3(xyz[0], xyz[1], xyz[2])); xyz[0] = w.x; xyz[1] = w.y; xyz[2] = w.z;
+                                        if (h.N == 1) h.Low = h.High = w; else { h.Low = Vector3.Min(h.Low, w); h.High = Vector3.Max(h.High, w); }
+                                        if (moved) { if (normal >= 0) Turn(v.Slice(normal), N, packed); if (tangent >= 0) Turn(v.Slice(tangent), M, packed); }
+                                    }
+                                    if (h.I.Length <= h.T) Array.Resize(ref h.I, h.I.Length * 2); h.I[h.T++] = (ushort)map[src];
+                                }
+                            }
+                        }
+                    }
+                    foreach (var h in heaps.Values) Out(h, false);
+                    Interlocked.Add(ref sq.Pending, made - (1 << 20));
+                }
+                catch (Exception e) { f?.Dispose(); f = null; sq.Broken = true; Debug.LogWarning("[PocketPet] Far view: a square stays as it is: " + e.Message); }
+            }
+            f?.Dispose();
+        }
+
+        static int Wide(VertexAttributeDescriptor a) => a.dimension * (a.format == VertexAttributeFormat.Float32 || a.format == VertexAttributeFormat.UInt32 || a.format == VertexAttributeFormat.SInt32 ? 4 : a.format == VertexAttributeFormat.UNorm8 || a.format == VertexAttributeFormat.SNorm8 || a.format == VertexAttributeFormat.UInt8 || a.format == VertexAttributeFormat.SInt8 ? 1 : 2);
+
+        static void Turn(Span<byte> at, Matrix4x4 m, bool packed)
+        {
+            if (packed)
+            {
+                var s = MemoryMarshal.Cast<byte, short>(at.Slice(0, 6)); var d = m.MultiplyVector(new Vector3(s[0], s[1], s[2])).normalized * 32767; s[0] = (short)Mathf.RoundToInt(d.x); s[1] = (short)Mathf.RoundToInt(d.y); s[2] = (short)Mathf.RoundToInt(d.z);
+            }
+            else { var s = MemoryMarshal.Cast<byte, float>(at.Slice(0, 12)); var d = m.MultiplyVector(new Vector3(s[0], s[1], s[2])).normalized; s[0] = d.x; s[1] = d.y; s[2] = d.z; }
+        }
+    }
+}
