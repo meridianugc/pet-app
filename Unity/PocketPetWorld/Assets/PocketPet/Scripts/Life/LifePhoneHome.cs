@@ -10,7 +10,7 @@ namespace PocketPet
     public partial class Life
     {
         const float PageW = 1660, PageH = 780, PhoneW = 1600, PhoneH = 640;
-        static readonly Color Panel1 = new Color(1, 1, 1, 0.07f), Panel2 = new Color(1, 1, 1, 0.13f), Purple = Shapes.Hex("#6B45C6");
+        static readonly Color Panel1 = Shapes.Hex("#1E2842"), Panel2 = Shapes.Hex("#2E3B5E"), Purple = Shapes.Hex("#6B45C6");
 
         // ---------- Pictures ----------
 
