@@ -161,7 +161,9 @@ Shader "PocketPet/Palazzo"
                 half3 window = lerp(pane, bar, h.frame);
                 half3 col = lerp(wall, lerp(window, wall, h.reveal), h.open);
 
-                half clearAir = saturate(i.uv.z * unity_FogParams.z + unity_FogParams.w);
+                // Only a breath of haze: nothing round these walls (roofs, trees, ground) fades with distance, so
+                // walls that did turned white under roofs in full color.
+                half clearAir = max(saturate(i.uv.z * unity_FogParams.z + unity_FogParams.w), 0.88);
                 return half4(lerp(unity_FogColor.rgb, col, clearAir), 1);
             }
             ENDHLSL

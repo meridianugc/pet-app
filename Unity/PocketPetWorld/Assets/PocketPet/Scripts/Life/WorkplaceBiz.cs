@@ -44,6 +44,12 @@ namespace PocketPet
                 "arena" => ArenaSuiteSteps(name, color, seed),
                 "club" => ClubhouseRoomSteps(name, color, seed),
                 "track" => TrackHutSteps(name, color, seed),
+                "rowcarwash" => RowCarWashSteps(name, color, seed),
+                "rowlaundromat" => RowLaundrySteps(name, color, seed),
+                "rowdrycleaners" => RowCleanersSteps(name, color, seed),
+                "rowdiner" => RowDinerSteps(name, color, seed),
+                "rowbarber" => RowBarberSteps(name, color, seed),
+                "rowtattoo" => RowTattooSteps(name, color, seed),
                 "office" => OfficeRoomSteps(name, color, seed),
                 _ => ShopRoomSteps(name, color, seed),
             };

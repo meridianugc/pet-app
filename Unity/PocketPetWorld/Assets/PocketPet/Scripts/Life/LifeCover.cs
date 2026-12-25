@@ -21,7 +21,7 @@ namespace PocketPet
 
         void PressCrouch()
         {
-            if (!gunOut || vaultAt >= 0 || rollLeft > 0) return;
+            if (!gunOut || Leaping || vaultAt >= 0 || rollLeft > 0) return;
             if (WantsRoll) { Roll(); return; }
             if (inCover) { LeaveCover(); crouched = true; return; }
             crouched = !crouched;
@@ -52,7 +52,7 @@ namespace PocketPet
 
         void PressCover()
         {
-            if (!gunOut || rollLeft > 0 || vaultAt >= 0) return;
+            if (!gunOut || Leaping || rollLeft > 0 || vaultAt >= 0) return;
             if (inCover) { if (canVault) ClimbOver(); else LeaveCover(); return; }
             if (BestFace(2.8f, out var f, out float k)) TakeCover(f, k);
         }
@@ -106,7 +106,7 @@ namespace PocketPet
         void StanceTick(float dt, bool on)
         {
             if (You.Mover == null) You.Mover = CoverMove;
-            if (vaultAt < 0 && You.Look != null) GunPose.On(You.Look).Climb = -1;
+            if (vaultAt < 0 && !Leaping && You.Look != null) GunPose.On(You.Look).Climb = -1;
             if (!on || !FightMap.On) LeaveCover();
             if (!on) crouched = false;
             if (rollLeft <= 0 && vaultAt < 0 && You.Run && You.Moving && !inCover && !Aiming) crouched = false;       // you can't sprint crouched

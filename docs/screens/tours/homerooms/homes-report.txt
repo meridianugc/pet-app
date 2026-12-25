@@ -4,7 +4,7 @@ Maple Lane has 69 things to do
 PASS  beach0 stairs and bookcase
 PASS  beach0 mail
 PASS  beach0 bowl
-      beach0: 76 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
+      beach0: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  beach0 down is open
 PASS  beach0 to the vault
 PASS  beach0 back up the stairs
@@ -13,7 +13,7 @@ PASS  beach0 back from the hideout
 PASS  beach3 stairs and bookcase
 PASS  beach3 mail
 PASS  beach3 bowl
-      beach3: 76 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
+      beach3: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  beach3 down is open
 PASS  beach3 to the vault
 PASS  beach3 back up the stairs
@@ -22,7 +22,7 @@ PASS  beach3 back from the hideout
 PASS  cabin0 stairs and bookcase
 PASS  cabin0 mail
 PASS  cabin0 bowl
-      cabin0: 76 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
+      cabin0: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  cabin0 down is open
 PASS  cabin0 to the vault
 PASS  cabin0 back up the stairs
@@ -31,7 +31,7 @@ PASS  cabin0 back from the hideout
 PASS  cabin4 stairs and bookcase
 PASS  cabin4 mail
 PASS  cabin4 bowl
-      cabin4: 76 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
+      cabin4: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  cabin4 down is open
 PASS  cabin4 to the vault
 PASS  cabin4 back up the stairs
@@ -40,7 +40,7 @@ PASS  cabin4 back from the hideout
 PASS  villa stairs and bookcase
 PASS  villa mail
 PASS  villa bowl
-      villa: 71 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
+      villa: 70 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  villa down is open
 PASS  villa to the vault
 PASS  villa back up the stairs
@@ -49,7 +49,7 @@ PASS  villa back from the hideout
 PASS  cottage stairs and bookcase
 PASS  cottage mail
 PASS  cottage bowl
-      cottage: 94 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
+      cottage: 93 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  cottage down is open
 PASS  cottage to the vault
 PASS  cottage back up the stairs

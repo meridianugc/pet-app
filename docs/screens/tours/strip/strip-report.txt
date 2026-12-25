@@ -1,4 +1,4 @@
-pump at (x:-299.50, y:423.50, width:19.00, height:9.00) at pump: True
+pump at (x:-292.50, y:422.80, width:15.80, height:9.40) at pump: True
 stock Wagon 119 hp, best 25.20 STREET:  BIG EARL Hauler 27.34  PENNY LANE Hatch GT 18.50 (needs a faster car)  SMOOTH ROY Spyder 16.50 (needs a faster car)  MAMA TORQUE V8 GT 15.00 (needs a faster car)  RALLY KAT WRX STI 14.20 (needs a faster car)  ACE CALLOWAY 370Z 13.60 (needs a faster car)  GHOST Sprint 13.00 (needs a faster car)  REDLINE RITA Mustang Dark Horse 12.60 (needs a faster car)
 stock STI 547 hp, best 13.00 STREET:  BIG EARL Hauler 14.10  PENNY LANE Hatch GT 13.88  SMOOTH ROY Spyder 13.70  MAMA TORQUE V8 GT 13.54  RALLY KAT WRX STI 13.40  ACE CALLOWAY 370Z 13.27  GHOST Sprint 13.00  REDLINE RITA Mustang Dark Horse 12.60 (needs a faster car)
 stock 370Z 489 hp, best 14.23 STREET:  BIG EARL Hauler 15.44  PENNY LANE Hatch GT 15.19  SMOOTH ROY Spyder 15.00  MAMA TORQUE V8 GT 14.82  RALLY KAT WRX STI 14.20 (needs a faster car)  ACE CALLOWAY 370Z 13.60 (needs a faster car)  GHOST Sprint 13.00 (needs a faster car)  REDLINE RITA Mustang Dark Horse 12.60 (needs a faster car)
@@ -7,12 +7,12 @@ built Mustang 2079 hp, best 7.60 OUTLAW:  BIG EARL V8 8.25  PENNY LANE 720S 8.12
 full Mustang 4046 hp, best 5.98 OUTLAW:  BIG EARL V8 6.49  PENNY LANE 720S 6.39  SMOOTH ROY Comet 6.30  MAMA TORQUE V8 GT 6.23  RALLY KAT R-Spec GT 6.17  ACE CALLOWAY Mustang Dark Horse 6.11  GHOST 720S 6.05  REDLINE RITA Phantom 5.60 (needs a faster car)
 full Mustang + NOS 4046 hp, best 4.46 OUTLAW:  BIG EARL V8 4.84  PENNY LANE 720S 4.76  SMOOTH ROY Comet 4.70  MAMA TORQUE V8 GT 4.65  RALLY KAT R-Spec GT 4.60  ACE CALLOWAY Mustang Dark Horse 4.55  GHOST 720S 4.51  REDLINE RITA Phantom 4.48
 full 370Z 3202 hp, best 7.08 OUTLAW:  BIG EARL V8 7.69  PENNY LANE 720S 7.57  SMOOTH ROY Comet 7.47  MAMA TORQUE V8 GT 7.38  RALLY KAT R-Spec GT 7.30  ACE CALLOWAY Mustang Dark Horse 6.90 (needs a faster car)  GHOST 720S 6.30 (needs a faster car)  REDLINE RITA Phantom 5.60 (needs a faster car)
-730-earl-messy (OUTLAW, bot 1): rt 0.283 et 6.252 best possible 5.980 mph 214 clean 0/4 heat 0.88 launch '' red False crossed False won True pay 1000 x -305.5 | BIG EARL rt 0.258 et 6.489
-731-ghost-messy (OUTLAW, bot 1): rt 0.283 et 6.252 best possible 5.980 mph 214 clean 0/4 heat 0.88 launch '' red False crossed False won False pay -37500 x -305.5 | GHOST rt 0.092 et 6.052
-732-earl-human (OUTLAW, bot -1): rt 0.300 et 6.984 best possible 5.980 mph 208 clean 1/4 heat 0.94 launch '' red False crossed False won False pay -500 x -305.5 | BIG EARL rt 0.252 et 6.489
-732-mama-human (OUTLAW, bot -1): rt 0.300 et 6.052 best possible 5.980 mph 215 clean 3/4 heat 0.95 launch '' red False crossed False won True pay 10000 x -305.5 | MAMA TORQUE rt 0.200 et 6.231
-733-ace-human (OUTLAW, bot -1): rt 0.300 et 6.067 best possible 5.980 mph 215 clean 3/4 heat 0.94 launch '' red False crossed False won False pay -18750 x -305.5 | ACE CALLOWAY rt 0.132 et 6.106
-734-earl-floored (OUTLAW, bot -2): rt 0.300 et 6.309 best possible 5.980 mph 215 clean 3/4 heat 0.94 launch 'WHEELSPIN' red False crossed False won True pay 1000 x -305.5 | BIG EARL rt 0.223 et 6.489
-734-earl-asleep (OUTLAW, bot -3): rt 3.017 et 7.371 best possible 5.980 mph 195 clean 2/4 heat 0.94 launch 'BOGGED' red False crossed False won False pay -500 x -305.5 | BIG EARL rt 0.269 et 6.489
-735-rita-clean (OUTLAW, bot 0): rt 0.033 et 6.004 best possible 5.980 mph 216 clean 4/4 heat 0.88 launch '' red False crossed False won False pay -75000 x -305.5 | REDLINE RITA rt 0.111 et 5.600
+730-earl-messy (OUTLAW, bot 1): rt 0.283 et 6.252 best possible 5.980 mph 214 clean 0/4 heat 0.88 launch '' red False crossed False won True pay 1000 x -305.5 | BIG EARL rt 0.268 et 6.489
+731-ghost-messy (OUTLAW, bot 1): rt 0.283 et 6.252 best possible 5.980 mph 214 clean 0/4 heat 0.88 launch '' red False crossed False won False pay -37500 x -305.5 | GHOST rt 0.148 et 6.052
+732-earl-human (OUTLAW, bot -1): rt 0.300 et 6.004 best possible 5.980 mph 216 clean 4/4 heat 0.94 launch '' red False crossed False won True pay 1000 x -305.5 | BIG EARL rt 0.273 et 6.489
+732-mama-human (OUTLAW, bot -1): rt 0.300 et 6.527 best possible 5.980 mph 209 clean 2/4 heat 0.94 launch 'WHEELSPIN' red False crossed False won False pay -5000 x -305.5 | MAMA TORQUE rt 0.168 et 6.231
+733-ace-human (OUTLAW, bot -1): rt 0.300 et 6.096 best possible 5.980 mph 216 clean 3/4 heat 0.95 launch '' red False crossed False won False pay -18750 x -305.5 | ACE CALLOWAY rt 0.135 et 6.106
+734-earl-floored (OUTLAW, bot -2): rt 0.300 et 6.357 best possible 5.980 mph 215 clean 2/4 heat 0.94 launch 'WHEELSPIN' red False crossed False won True pay 1000 x -305.5 | BIG EARL rt 0.233 et 6.489
+734-earl-asleep (OUTLAW, bot -3): rt 3.017 et 7.371 best possible 5.980 mph 195 clean 2/4 heat 0.94 launch 'BOGGED' red False crossed False won False pay -500 x -305.5 | BIG EARL rt 0.244 et 6.489
+735-rita-clean (OUTLAW, bot 0): rt 0.033 et 6.004 best possible 5.980 mph 216 clean 4/4 heat 0.88 launch '' red False crossed False won False pay -75000 x -305.5 | REDLINE RITA rt 0.079 et 5.600
 740-street-kat (STREET, bot 0): rt 0.033 et 13.020 best possible 12.997 mph 92 clean 4/4 heat 0.88 launch '' red False crossed False won True pay 8000 x -305.5 | RALLY KAT rt 0.152 et 13.400

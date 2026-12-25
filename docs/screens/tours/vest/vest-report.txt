@@ -1,0 +1,32 @@
+PASS  Casual2_Female wears vest 2
+PASS  Casual2_Male wears vest 2
+PASS  Casual3_Female wears vest 2
+PASS  Casual3_Male wears vest 2
+PASS  Casual_Male wears vest 2
+PASS  Suit_Female wears vest 2
+PASS  Suit_Male wears vest 2
+PASS  OldClassy_Female wears vest 2
+PASS  Worker_Female wears vest 2
+PASS  Casual_Bald wears vest 2
+PASS  Chef_Female wears vest 2
+PASS  Doctor_Female_Young wears vest 2
+PASS  Casual2_Female wears vest 1
+PASS  Casual2_Male wears vest 1
+PASS  Casual3_Female wears vest 1
+PASS  Casual3_Male wears vest 1
+PASS  Casual_Male wears vest 1
+PASS  Suit_Female wears vest 1
+PASS  Suit_Male wears vest 1
+PASS  OldClassy_Female wears vest 1
+PASS  Worker_Female wears vest 1
+PASS  Casual_Bald wears vest 1
+PASS  Chef_Female wears vest 1
+PASS  Doctor_Female_Young wears vest 1
+PASS  hair is back after taking the vest off
+PASS  holes grow as the armor goes: 7
+PASS  you wear it
+PASS  shot-up armor shows: 6 holes
+PASS  changing to the street vest
+PASS  it comes off when it's shot through
+PASS  SWAT wears a vest
+PASS  the shop's photos are taken

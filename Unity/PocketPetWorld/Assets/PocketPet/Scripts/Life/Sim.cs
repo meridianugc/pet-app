@@ -48,6 +48,7 @@ namespace PocketPet
             var sim = go.AddComponent<Sim>();
             sim.home = home;
             sim.Look = go.AddComponent<Avatar>();
+            sim.Look.Ink = s.ink;
             sim.Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
             sim.Hands = go.AddComponent<Gesture>();
             var col = go.AddComponent<CapsuleCollider>();
@@ -57,7 +58,7 @@ namespace PocketPet
             return sim;
         }
 
-        public void Restyle(LifeSave s) { Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes); if (Hands != null) Hands.Restart(); }
+        public void Restyle(LifeSave s) { Look.Ink = s.ink; Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes); if (Hands != null) Hands.Restart(); }
 
         // ---------- Orders ----------
 
@@ -340,7 +341,7 @@ namespace PocketPet
             else if (Lying)
             {
                 Look.Play("idle");
-                blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
+                if (!job.Thing.Id.Contains("pool")) blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
             }
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
             if (job.Act.Prop != null) Hold(job.Act.Prop);

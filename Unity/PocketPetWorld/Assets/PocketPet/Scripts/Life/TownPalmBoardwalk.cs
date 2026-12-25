@@ -209,7 +209,7 @@ namespace PocketPet
             var grey = Pt("#7F97A8", 0.6f); for (int i = 0; i < 3; i++) { float a = i * Mathf.PI * 2 / 3 + 0.4f; var d = V(Mathf.Cos(a), 0, Mathf.Sin(a)); var t = V(-d.z, 0, d.x); Vector3 D(float u) => c + d * 2.25f + t * (u - 0.5f) * 1.9f + Vector3.up * (0.45f + Mathf.Sin(u * Mathf.PI) * 0.95f); for (int j = 0; j < 9; j++) { float R(float u) => 0.21f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.Clamp01(u * 0.9f + 0.08f) * Mathf.PI)), 0.6f); k.Tube(grey, D(j / 9f), D((j + 1) / 9f), R(j / 9f), 9, true, R((j + 1) / 9f)); } k.Tube(grey, D(0.5f), D(0.42f) + Vector3.up * 0.4f, 0.1f, 5, true, 0.02f); foreach (int e in new[] { -1, 1 }) k.Tube(grey, D(0.02f), D(0.02f) - t * 0.25f + d * e * 0.3f, 0.07f, 5, true, 0.02f); }
             Solids.Add(new Rect(c.x - 3.3f, c.z - 3.3f, 6.6f, 6.6f));
             foreach (var p in new[] { V(-8.2f, 0, -7.5f), V(8.2f, 0, -7.5f), V(-8.2f, 0, 8.5f), V(8.2f, 0, 8.5f) }) { var at = c + p; if (!r.Contains(new Vector2(at.x, at.z))) continue; Rim(k, stone, at, 0, 1.0f, 0.04f, 0.5f, 20); Palm(at, 8.5f); fronts.Details.Add(d => { var n = PenAt(d, at); for (int i = 0; i < 6; i++) Shrub(n, Mathf.Cos(i * 1.05f) * 0.66f, Mathf.Sin(i * 1.05f) * 0.66f, 0.2f, "5B8B45", BoardPaints[i], i, 0.48f); }); }
-            foreach (var p in new[] { V(-6, 0, 0), V(6, 0, 0) }) GlobeLamp(k, lit, c + p + V(0, 0, 6), 3.9f);
+            foreach (var p in new[] { V(-6, 0, 0), V(6, 0, 0) }) GlobeLamp(k, c + p + V(0, 0, 6), 3.9f);
             fronts.Details.Add(d => { var n = PenAt(d, c); Bench(n, -5.6f, -4.5f, 230); Bench(n, 5.6f, -4.5f, 130); Bench(n, -5.6f, 4.5f, 310); Bench(n, 5.6f, 4.5f, 50); TrashCan(d, c + V(-7, 0.04f, -3)); TrashCan(d, c + V(7, 0.04f, 3)); PlazaCart(PenAt(d, c + V(5.8f, 0.04f, 9.2f))); });
         }
 
@@ -280,7 +280,7 @@ namespace PocketPet
             float lx = hw * 0.62f; for (int i = 0; i < 5; i++) { float r0 = 1.05f - i * 0.09f; k.Cyl(i % 2 == 0 ? Pt("#FBF8F0", 0.4f) : Pt("#D9432E", 0.4f), s.P(lx, i * 0.95f, 0), r0, 0.95f, 20, false, 0.5f, r0 - 0.09f); } Rim(k, Pt("#2B2F34", 0.5f), s.P(lx, 0, 0), 0, 0.85f, 4.75f, 4.87f, 20); k.Cyl(Pt("#FFF3C8", 0.7f), s.P(lx, 4.87f, 0), 0.4f, 0.75f, 14); lit.Cyl(Shapes.Glow(Shapes.Hex("#FFE9A8")), s.P(lx, 4.87f, 0), 0.42f, 0.74f, 14); k.Cyl(Pt("#D9432E", 0.4f), s.P(lx, 5.62f, 0), 0.6f, 0.55f, 16, false, 0.5f, 0.04f); Block(lx, 0, 1.0f);
             // A low rope fence, a kiosk and the name.
             var post = Sf("timber", "#8A6242"); for (float x = -hw; x <= hw; x += 2.6f) foreach (int e in new[] { -1, 1 }) { s.Tube(post, V(x, 0, e * hd), V(x, 0.85f, e * hd), 0.07f, 7); if (x + 2.6f <= hw) { s.Tube(Pt("#D9C59A"), V(x, 0.78f, e * hd), V(x + 1.3f, 0.6f, e * hd), 0.025f, 5); s.Tube(Pt("#D9C59A"), V(x + 1.3f, 0.6f, e * hd), V(x + 2.6f, 0.78f, e * hd), 0.025f, 5); } }
-            foreach (float x in new[] { -hw + 1, hw - 1 }) GlobeLamp(k, lit, s.P(x, 0, 0), 3.6f);
+            foreach (float x in new[] { -hw + 1, hw - 1 }) GlobeLamp(k, s.P(x, 0, 0), 3.6f);
             fronts.Details.Add(d => { var t = new GameObject("Mini golf name").transform; t.SetParent(fronts.Near.transform, false); t.position = c + V(0, 0, 0); var q = PenAt(d, c); Bit(q, Pt("#2F6F86", 0.35f), hw - 5.8f, hw - 0.6f, 1.6f, 2.5f, -hd - 0.12f, -hd - 0.04f); foreach (float x in new[] { hw - 5.5f, hw - 0.9f }) q.Tube(post, V(x, 0, -hd), V(x, 2.6f, -hd), 0.07f, 7); Letters(t, V(hw - 3.2f, 2.05f, -hd - 0.13f), "CASTAWAY MINI GOLF", Color.white, 4.9f, 0.6f); });
         }
     }

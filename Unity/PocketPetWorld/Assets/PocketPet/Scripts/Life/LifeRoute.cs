@@ -24,10 +24,75 @@ namespace PocketPet
         List<RNode> rNodes;
         List<REdge> rEdges;
 
+        Abroad.Land rLand;   // the country the graph is for (null = home)
+        int rWays;
+
+        /// The graph for where you are: home's, or the country you've flown to.
+        void EnsureRoadGraph()
+        {
+            var l = LandHere;
+            if (rNodes == null || rLand != l || (l != null && rWays != l.Ways.Count)) { rLand = l; BuildRoadGraph(); }
+        }
+
+        /// Abroad every road is a line of points; roads join wherever their lines cross or one ends on another.
+        void BuildAwayGraph(Abroad.Land l)
+        {
+            rWays = l.Ways.Count;
+            var cuts = new List<List<(float s, int id)>>();
+            foreach (var w in l.Ways) cuts.Add(new List<(float, int)>());
+            int NodeAt(Vector2 q) { rNodes.Add(new RNode { P = new Vector3(q.x, 0, q.y) }); return rNodes.Count - 1; }
+            for (int i = 0; i < l.Ways.Count; i++)
+                for (int j = i + 1; j < l.Ways.Count; j++)
+                {
+                    var a = l.Ways[i]; var b = l.Ways[j]; const float pad = 8;
+                    if (a.Box.xMin > b.Box.xMax + pad || a.Box.xMax < b.Box.xMin - pad || a.Box.yMin > b.Box.yMax + pad || a.Box.yMax < b.Box.yMin - pad) continue;
+                    void Join(float sa, float sb, Vector2 at)
+                    {
+                        if (cuts[i].Exists(c => Mathf.Abs(c.s - sa) < 1) && cuts[j].Exists(c => Mathf.Abs(c.s - sb) < 1)) return;
+                        int id = NodeAt(at); cuts[i].Add((sa, id)); cuts[j].Add((sb, id));
+                    }
+                    for (int m = 0; m + 1 < a.P.Count; m++)
+                    {
+                        Vector2 p = a.P[m], r = a.P[m + 1] - p;
+                        if (Mathf.Max(p.x, p.x + r.x) < b.Box.xMin - pad || Mathf.Min(p.x, p.x + r.x) > b.Box.xMax + pad || Mathf.Max(p.y, p.y + r.y) < b.Box.yMin - pad || Mathf.Min(p.y, p.y + r.y) > b.Box.yMax + pad) continue;
+                        for (int n = 0; n + 1 < b.P.Count; n++)
+                        {
+                            Vector2 q = b.P[n], s = b.P[n + 1] - q; float cross = r.x * s.y - r.y * s.x;
+                            if (Mathf.Abs(cross) < 1e-5f) continue;
+                            var d = q - p; float t = (d.x * s.y - d.y * s.x) / cross, u = (d.x * r.y - d.y * r.x) / cross;
+                            if (t >= 0 && t <= 1 && u >= 0 && u <= 1) Join(a.S[m] + t * r.magnitude, b.S[n] + u * s.magnitude, p + r * t);
+                        }
+                    }
+                    // Ends that stop just short of the other road's middle.
+                    foreach (bool swap in new[] { false, true })
+                    {
+                        var from = swap ? b : a; var to = swap ? a : b;
+                        foreach (float s in new[] { 0, from.Len })
+                        {
+                            var end = from.At(s, out _); if (to.Gap(end, out float along) > from.Width / 2 + 1) continue;
+                            if (swap) Join(along, s, end); else Join(s, along, end);
+                        }
+                    }
+                }
+            for (int i = 0; i < l.Ways.Count; i++)
+            {
+                var w = l.Ways[i]; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width };
+                for (int m = 0; m < w.P.Count; m++) if (!c.Exists(x => Mathf.Abs(x.s - w.S[m]) < 0.5f)) c.Add((w.S[m], NodeAt(w.P[m])));
+                c.Sort((x, y) => x.s.CompareTo(y.s));
+                for (int m = 0; m + 1 < c.Count; m++)
+                {
+                    int a = c[m].id, b = c[m + 1].id; if (a == b) continue;
+                    rEdges.Add(new REdge { A = a, B = b, Road = road, Len = Mathf.Max(0.05f, (rNodes[a].P - rNodes[b].P).magnitude) });
+                    rNodes[a].Adj.Add((b, rEdges.Count - 1)); rNodes[b].Adj.Add((a, rEdges.Count - 1));
+                }
+            }
+        }
+
         void BuildRoadGraph()
         {
             rNodes = new List<RNode>();
             rEdges = new List<REdge>();
+            if (rLand != null) { BuildAwayGraph(rLand); return; }
             var T = Town;
             var skyEnds = new HashSet<int>();
             foreach (var n in T.Nodes) rNodes.Add(new RNode { P = Flat(n.P), Over = T.Overpass.Contains(n.Index) });
@@ -141,6 +206,7 @@ namespace PocketPet
 
         int SnapToRoad(Vector3 p, bool forPlace, Vector3? heading, out Vector3 spot, out float t)
         {
+            EnsureRoadGraph();
             int best = -1; float bd = float.MaxValue; spot = Flat(p); t = 0;
             bool high = p.y > 1.6f;
             for (int i = 0; i < rEdges.Count; i++)
@@ -203,7 +269,7 @@ namespace PocketPet
         /// you're facing when heading is given: turning around costs as much as 70 m of road.
         List<Vector3> RoadRoute(Vector3 from, Vector3 to, List<float> ys, Vector3? heading)
         {
-            if (rNodes == null) BuildRoadGraph();
+            EnsureRoadGraph();
             if (heading != null) { var h = Flat(heading.Value); heading = h.sqrMagnitude > 1e-4f ? h.normalized : (Vector3?)null; }
             var pts = new List<Vector3> { Flat(from) };
             ys?.Clear(); ys?.Add(from.y);
@@ -283,7 +349,7 @@ namespace PocketPet
         /// How far a place sits off the road: a car can only get this close.
         float OffRoad(Vector3 p)
         {
-            if (rNodes == null) BuildRoadGraph();
+            EnsureRoadGraph();
             SnapToRoad(p, true, out var s);
             return (s - Flat(p)).magnitude;
         }
@@ -460,6 +526,7 @@ namespace PocketPet
         /// How far right of a road's middle its lane runs, for a straight leg from a to b (0 = not along a road).
         float LaneOffset(Vector3 a, Vector3 b)
         {
+            if (LandHere != null) { var on = LandHere.NearWay(Flat2((a + b) / 2), -1.5f); return on == null || on.Width < 6 ? 0 : on.Width / 4; }
             bool horiz = Mathf.Abs(b.z - a.z) < 0.3f, vert = Mathf.Abs(b.x - a.x) < 0.3f;
             if (horiz == vert) return 0;
             var mid = (a + b) / 2;

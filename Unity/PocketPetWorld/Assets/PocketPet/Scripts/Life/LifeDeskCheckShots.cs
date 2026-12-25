@@ -52,6 +52,14 @@ namespace PocketPet
                 foreach (var p in room.GetComponentsInChildren<Avatar>()) if (p.transform.Find("Body/Stand-in") != null) Check(d.Id + ": " + p.name + " is a plain pill (" + p.Model + ")", false);
                 Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); LeaveBiz(); DropBiz(d.Id); yield return null;
             }
+            foreach (var s in Shops)
+            {
+                EnterRow(s.id); var room = ShopIn; yield return null; rooms++;
+                foreach (var t in room.St.Values) { desks++; You.ResetAll(); yield return TapOn(s.id, t, false); }
+                You.ResetAll(); yield return TapOn(s.id, room.Boss, false);
+                foreach (var p in room.GetComponentsInChildren<Avatar>()) if (p.transform.Find("Body/Stand-in") != null) Check(s.id + ": " + p.name + " is a plain pill (" + p.Model + ")", false);
+                Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); LeaveRow(); DropBiz(RowKey + s.id); yield return null;
+            }
             Check(desks + " desks and counters in " + rooms + " businesses, " + bad + " don't work", bad == 0);
 
             // Walks up and does it, like a player.

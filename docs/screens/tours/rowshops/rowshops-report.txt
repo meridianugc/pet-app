@@ -1,0 +1,96 @@
+   carwash: 252 renderers, 270k triangles, 2.09 GB
+ok    carwash: has a manager, a desk and a counter
+ok    carwash: bought
+ok    carwash: Behind the counter -> Work the counter for an hour
+ok    carwash: Order a wash -> Full wash for your car · $18
+ok    your car went through the wash and came out (22 s)
+ok    carwash: Order a wash -> Buy a pine air freshener · $4
+ok    carwash: Watch the wash -> Sit and watch the wash
+ok    carwash: Wash controls -> Run the wash yourself
+ok    carwash: Dez Whitlock -> Talk to Dez
+ok    carwash: Your desk -> Check on the business
+ok    carwash: Your desk -> Run cash through the register
+ok    carwash: Your desk -> Go over the books
+ok    carwash: back outside at its door
+   laundromat: 466 renderers, 219k triangles, 2.16 GB
+ok    laundromat: has a manager, a desk and a counter
+ok    laundromat: bought
+ok    laundromat: A free washer -> Wash a load · $4
+ok    laundromat: The dryers -> Dry and fold · $3
+ok    laundromat: Window bench -> Sit and read a magazine
+ok    laundromat: Behind the counter -> Work the counter for an hour
+ok    laundromat: Drop off your laundry -> Drop off your laundry · $18
+ok    laundromat: Arcade games -> Play a game · $1
+ok    laundromat: Mrs. Pell -> Talk to Mrs. Pell
+ok    laundromat: Your desk -> Check on the business
+ok    laundromat: Your desk -> Run cash through the register
+ok    laundromat: Your desk -> Go over the books
+ok    laundromat: back outside at its door
+   drycleaners: 502 renderers, 175k triangles, 2.19 GB
+ok    drycleaners: has a manager, a desk and a counter
+ok    drycleaners: bought
+ok    drycleaners: Behind the counter -> Work the counter for an hour
+ok    drycleaners: Pick-up counter -> Have your clothes pressed · $22
+ok    drycleaners: Steam press -> Press the morning's shirts
+ok    drycleaners: Armchair -> Take a seat
+ok    drycleaners: Vera Lindqvist -> Talk to Vera
+ok    drycleaners: Your desk -> Check on the business
+ok    drycleaners: Your desk -> Run cash through the register
+ok    drycleaners: Your desk -> Go over the books
+ok    the fitting mirror
+ok    the wardrobe opens at the mirror
+ok    drycleaners: back outside at its door
+   diner: 333 renderers, 162k triangles, 2.18 GB
+ok    diner: has a manager, a desk and a counter
+ok    diner: bought
+ok    diner: Booth -> Burger, fries and a shake · $14
+ok    diner: Booth -> Pancakes · $9
+ok    diner: Booth -> Coffee and cherry pie · $7
+ok    diner: Counter stool -> Eggs and hash browns · $10
+ok    diner: Counter stool -> Cup of coffee · $3
+ok    diner: Counter stool -> Slice of pie · $5
+ok    diner: The till -> Work the till for an hour
+ok    diner: Jukebox -> Play a song · $1
+ok    diner: Ruby Castellano -> Talk to Ruby
+ok    diner: Your desk -> Check on the business
+ok    diner: Your desk -> Run cash through the register
+ok    diner: Your desk -> Go over the books
+ok    diner: back outside at its door
+   barber: 217 renderers, 146k triangles, 2.20 GB
+ok    barber: has a manager, a desk and a counter
+ok    barber: bought
+ok    barber: Barber's chair -> Fresh cut · $30
+ok    barber: Barber's chair -> Hot towel shave · $25
+ok    barber: Clippers -> Cut a customer's hair
+ok    barber: Waiting sofa -> Wait your turn
+ok    barber: Arcade cabinet -> Play a game · $1
+ok    barber: Behind the counter -> Work the counter for an hour
+ok    barber: Shaving goods -> Buy pomade · $16
+ok    barber: Terrence Boone -> Talk to Terrence
+ok    barber: Your desk -> Check on the business
+ok    barber: Your desk -> Run cash through the register
+ok    barber: Your desk -> Go over the books
+ok    the wheel has copper hair
+ok    hair colored
+ok    your hair is copper now, it was 2
+ok    barber: back outside at its door
+   tattoo: 200 renderers, 130k triangles, 2.19 GB
+ok    tattoo: has a manager, a desk and a counter
+ok    tattoo: bought
+ok    tattoo: Flash wall -> Look over the designs
+ok    tattoo: Leather sofa -> Sit on the sofa
+ok    tattoo: Behind the counter -> Work the counter for an hour
+ok    tattoo: Jewelry and aftercare -> Buy a silver ring · $35
+ok    tattoo: Jewelry and aftercare -> Buy aftercare balm · $12
+ok    tattoo: Knox Delgado -> Talk to Knox
+ok    tattoo: Your desk -> Check on the business
+ok    tattoo: Your desk -> Run cash through the register
+ok    tattoo: Your desk -> Go over the books
+ok    the wheel has the swallow
+ok    inked
+ok    a swallow on your forearm
+ok    laser lists three tattoos
+ok    the rose is gone
+ok    tattoo: back outside at its door
+all good
+done

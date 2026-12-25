@@ -47,7 +47,7 @@ namespace PocketPet
             if (!Spec.Boat && !abroad && !(Town.I != null && Town.I.UpOnDeck(p)))     // up on a deck, nothing on the ground is in the way
                 foreach (var r in Solids)
                 {
-                    if (r.xMin > p.x + reach || r.xMax < p.x - reach || r.yMin > p.z + reach || r.yMax < p.z - reach) continue;
+                    if (r.xMin > p.x + reach || r.xMax < p.x - reach || r.yMin > p.z + reach || r.yMax < p.z - reach || Pole.Owns(r)) continue;
                     near.Add(new Block { C = r.center, U = Vector2.up, Hw = r.width / 2, Hl = r.height / 2 });
                 }
             foreach (var o in All)
@@ -118,6 +118,55 @@ namespace PocketPet
                 // Out of the wall only as fast as you went in, so nothing ever pops sideways.
                 transform.position += n * Mathf.Min(depth, Mathf.Max(3 * dt, into * dt + 0.02f));
             }
+            HitPoles(Quaternion.Euler(0, moveYaw, 0) * Vector3.forward * Speed, dt);
+        }
+
+        float poleYaw;
+
+        /// Lamps and signals never stop you: whichever part of the car gets there, nose, door or tail, they go flying.
+        void HitPoles(Vector3 v, float dt)
+        {
+            float yaw = transform.eulerAngles.y, turning = Mathf.Clamp(Mathf.DeltaAngle(poleYaw, yaw) / Mathf.Max(dt, 0.001f), -200, 200) * Mathf.Deg2Rad;
+            poleYaw = yaw;
+            if (Spec.Boat || v.sqrMagnitude < 0.04f) return;
+            var p = transform.position; var f = new Vector2(transform.forward.x, transform.forward.z).normalized; var c = new Vector2(p.x, p.z);
+            foreach (var q in Pole.Around(p, Length))
+            {
+                if (q.Down || Mathf.Abs(q.Foot.y - p.y) > 1.5f) continue;
+                if (!Overlap(c, f, Width * 0.46f, Length * 0.48f, new Vector2(q.Foot.x, q.Foot.z), Vector2.up, 0.12f, 0.12f, out _, out _)) continue;
+                // How fast that corner of the car is really going: the tail of a drift swings as well.
+                var at = q.Foot - p; at.y = 0;
+                var hit = v + Vector3.Cross(Vector3.up, at) * turning;
+                if (Vector3.Dot(hit, at) <= 0) continue;                                  // leaving it, not running into it
+                float fast = hit.magnitude;
+                q.Snap(hit, Aside(hit, at));
+                Speed = Mathf.MoveTowards(Speed, 0, Mathf.Min(0.3f + fast * 0.035f, 1.6f));
+                float ahead = Vector3.Dot(hit, transform.forward), side = Vector3.Dot(hit, transform.right);
+                joltV += Vector2.ClampMagnitude(new Vector2(ahead, side) * 1.3f, 26);
+                if (Player) Haptics.Hit(Mathf.Clamp(fast / 32, 0.15f, 0.85f));
+                PolesHit++;
+            }
+            foreach (var q in Pole.Fallen)
+            {
+                var (foot, top) = q.Ends;
+                for (int i = 0; i < 2; i++)
+                {
+                    var e = i == 0 ? foot : top; var at = e - p;
+                    if (at.y < -0.5f || at.y > 1.2f || at.x * at.x + at.z * at.z > Length * Length) continue;
+                    if (!Overlap(c, f, Width * 0.46f, Length * 0.48f, new Vector2(e.x, e.z), Vector2.up, 0.1f, 0.1f, out _, out _)) continue;
+                    at.y = 0; if (Vector3.Dot(v, at) > 0) q.Kick(v, Aside(v, at), i == 0);
+                }
+            }
+        }
+
+        /// For the tests.
+        public int PolesHit { get; private set; }
+
+        /// Out to the side of the way you're going that the thing is on.
+        static Vector3 Aside(Vector3 v, Vector3 at)
+        {
+            var s = new Vector3(v.z, 0, -v.x).normalized;
+            return Vector3.Dot(s, at) < 0 ? -s : s;
         }
 
         /// The front of the car against the center barriers. Square into the blunt end is a crash; catching
