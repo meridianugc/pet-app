@@ -80,7 +80,7 @@ namespace PocketPet
             // The real-proportion people stand in a T-pose as wide as they are tall, so fit them by height.
             if (Real) Catalog.Fit(Body, m.transform, new Vector3(4f, RealHeight, 4f), true);
             else Catalog.Fit(Body, m.transform, new Vector3(1.2f, Height, 1.2f), true);
-            if (Real) DressReal(m, model, skin, hair, top, bottom, under, socks, shoes);
+            if (Real) { DressReal(m, model, skin, hair, top, bottom, under, socks, shoes); ShowInk(m); }
             else Dress(m, skin, hair, top, bottom, under, socks, shoes);
             Hand = FindHand(m.transform) ?? Body;
             figure = m.transform; figureAt = figure.localPosition;
@@ -168,6 +168,34 @@ namespace PocketPet
                 r.sharedMaterials = mats;
             }
             Levels(model);
+        }
+
+        /// Tattoos on the forearm, the back of the hand and the neck: 0 for bare skin, or a design (1-8) from the
+        /// flash sheet at Iron & Ink. Takes effect at the next Rebuild.
+        public int[] Ink;
+        public static Texture2D FlashSheet => flashSheet != null ? flashSheet : flashSheet = Resources.Load<Texture2D>("PocketPet/flash");
+        static Texture2D flashSheet;
+
+        void ShowInk(GameObject model)
+        {
+            if (Ink == null || Ink.Length < 3 || Ink[0] + Ink[1] + Ink[2] == 0) return;
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials; bool any = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.StartsWith("Real skin_")) continue;
+                    string key = "ink" + Ink[0] + "," + Ink[1] + "," + Ink[2] + mats[i].name + mats[i].GetColor("_BaseColor");
+                    if (!realMats.TryGetValue(key, out var m) || m == null)
+                    {
+                        m = new Material(mats[i]) { name = mats[i].name };
+                        m.SetTexture("_Ink", FlashSheet); m.SetVector("_InkPick", new Vector4(Ink[0], Ink[1], Ink[2], 0));
+                        realMats[key] = m;
+                    }
+                    mats[i] = m; any = true;
+                }
+                if (any) r.sharedMaterials = mats;
+            }
         }
 
         /// Full detail face to face, a third of it across the street, a tenth down the block (Person_LOD0-2).
