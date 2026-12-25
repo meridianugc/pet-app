@@ -1,4 +1,4 @@
-31 blocked stretches on 135 roads and 72 curved ones
+29 blocked stretches on 136 roads and 72 curved ones
   Loop 1 (low side): (-9, 0, 67) to (-9, 0, 67), by rail of a curved deck
   Loop 1 (low side): (7, 0, 67) to (7, 0, 67), by rail of a curved deck
   Loop 1 (low side): (177, 0, 67) to (177, 0, 67), by rail of a curved deck
@@ -20,8 +20,6 @@
   Loop 1 (low side): (737, 0, -108) to (737, 0, -108), by rail of a curved deck
   Loop 1 (high side): (743, 0, -379) to (743, 0, -379), by rail of a curved deck
   Loop 1 (high side): (743, 0, -109) to (743, 0, -109), by rail of a curved deck
-  Loop 1 Service Road (high side): (299, 0, -364) to (299, 0, -364), by rail of a curved deck
-  Loop 1 Service Road (high side): (310, 0, -364) to (310, 0, -364), by rail of a curved deck
   Bay Loop (low side): (899, 0, -134) to (899, 0, -134), by rail of a curved deck
   Bay Loop (high side): (905, 0, -134) to (905, 0, -134), by rail of a curved deck
   Bay Loop (low side): (1543, 0, -134) to (1543, 0, -134), by rail of a curved deck
@@ -38,7 +36,8 @@ ok    GPS from (1797, 0, 645): 183 m (159 m as the crow flies)
 ok    GPS from (1850, 0, 300): 581 m (426 m as the crow flies)
 ok    GPS from (1571, 0, 1000): 440 m (337 m as the crow flies)
 ok    GPS from (1000, 0, 1290): 1301 m (891 m as the crow flies)
-ok    in from Exit 84: 26 s, bumps 0
+  bump 3.8 at (1852.6, 0.0, 778.7)
+FAILED in from Exit 84: 29 s, bumps 1
 ok    got out at the airstrip
 ok    the office door can be walked to
 ok    in from the boulevard: 26 s, bumps 0
@@ -47,7 +46,8 @@ ok    out by the service gate: 19 s, bumps 0
 ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
 ok    to the pumps: 12 s, bumps 0
 ok    Loop 1 north, under the stack ramps: 26 s, bumps 0
-ok    Loop 1 north, the other way: 26 s, bumps 0
+  bump 4.2 at (157.5, 0.0, 73.0)
+FAILED Loop 1 north, the other way: 27 s, bumps 1
 ok    Loop 1 west: 8 s, bumps 0
 ok    Loop 1 east, low side: 23 s, bumps 0
 ok    Loop 1 east, high side: 23 s, bumps 0
@@ -55,12 +55,10 @@ ok    Harbor Boulevard to its end: 7 s, bumps 0
 ok    Bay Loop west, low side: 7 s, bumps 0
 ok    Bay Loop east, high side: 7 s, bumps 0
 ok    Loop 1 south at x 334: 7 s, bumps 0
-  bump 8.8 at (295.9, 0.5, -364.0)
-  STUCK at (296.0, 0.0, -364.1)
-FAILED Loop 1 Service Road: 12 s, bumps 1
+ok    Loop 1 Service Road, east piece: 8 s, bumps 0
 ok    Palm Freeway: 7 s, bumps 0
-ok    stage 2: 31 blocked stretches
+ok    stage 2: 29 blocked stretches
 ok    in, stage 2: 22 s, bumps 0
-ok    stage 3: 31 blocked stretches
+ok    stage 3: 29 blocked stretches
 ok    in, stage 3: 22 s, bumps 0
 done
