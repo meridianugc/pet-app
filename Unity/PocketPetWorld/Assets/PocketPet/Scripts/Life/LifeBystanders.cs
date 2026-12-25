@@ -20,13 +20,7 @@ namespace PocketPet
         {
             if (Time.time - alarmAt < 0.6f || Town == null || Deployed || InTower || ShopIn != null || AtWork) return;
             alarmAt = Time.time; Scared.CanStand = StreetOk;
-            street.Clear();
-            foreach (var a in Avatar.Live)
-            {
-                if (a == null || !a.isActiveAndEnabled || a == You.Look || a.Limp || (a.transform.position - at).sqrMagnitude > (Earshot + 8) * (Earshot + 8)) continue;
-                if (a.GetComponent<Stroller>() != null) street.Add(a);
-            }
-            if (Traffic != null) foreach (var a in Traffic.People) if (a != null && a.isActiveAndEnabled && (a.transform.position - at).sqrMagnitude < (Earshot + 8) * (Earshot + 8)) street.Add(a);
+            GatherStreet(at, Earshot + 8);
             int known = street.Count;
             foreach (var t in townies) if (t.Out && t.Mode == 0 && !t.Sitting && (t.Look.transform.position - at).sqrMagnitude < Earshot * Earshot) street.Add(t.Look);
             int films = 0, calls = 0; Avatar loud = null; float close = float.MaxValue;
@@ -48,6 +42,20 @@ namespace PocketPet
             }
             if (loud != null && Time.time > screamAt && close < 30) { screamAt = Time.time + Random.Range(1.6f, 4); cryAt = -9; Cry(loud, "scream", 0.6f); }
             if (known < street.Count) street.RemoveRange(known, street.Count - known);         // friends of yours can't be hit
+        }
+
+        float gatheredAt = -99;
+
+        /// The strangers out walking near a spot.
+        void GatherStreet(Vector3 at, float reach)
+        {
+            street.Clear(); gatheredAt = Time.time;
+            foreach (var a in Avatar.Live)
+            {
+                if (a == null || !a.isActiveAndEnabled || a == You.Look || a.Limp || (a.transform.position - at).sqrMagnitude > reach * reach) continue;
+                if (a.GetComponent<Stroller>() != null) street.Add(a);
+            }
+            if (Traffic != null) foreach (var a in Traffic.People) if (a != null && a.isActiveAndEnabled && !a.Limp && (a.transform.position - at).sqrMagnitude < reach * reach) street.Add(a);
         }
 
         bool StreetOk(Vector3 q) => Town.Walkable(q) && (!FightMap.On || !FightMap.InCar(q, 0.1f));
@@ -84,7 +92,7 @@ namespace PocketPet
         bool PasserbyRay(Vector3 from, Vector3 d, float far, out float at, out Avatar who)
         {
             at = far; who = null;
-            if (Time.time - alarmAt > 30 || Deployed || InTower) return false;
+            if (Time.time - Mathf.Max(alarmAt, gatheredAt) > 30 || Deployed || InTower) return false;
             foreach (var a in street)
             {
                 if (a == null || !a.isActiveAndEnabled || a.Limp || Near(from, d, far, a.transform.position + Vector3.up) > 1.4f) continue;
@@ -110,7 +118,8 @@ namespace PocketPet
             Gore.Hit(at, dir, body.transform.position.y, power); Gore.Wound(body, at);
             cryAt = -9; Cry(body, "die", 0.9f);
             StartCoroutine(FallSoon(body, at, dir, power));
-            if (Save.wanted < 2) { Save.wanted = 2; Toast("You shot a bystander. The police are coming for you.", true); }
+            if (quietShot) Witnessed(at, NoiseKnife, true);          // nobody saw it, nobody calls
+            else if (Save.wanted < 2) { Save.wanted = 2; Toast("You shot a bystander. The police are coming for you.", true); }
             else if (Random.value < 0.5f) Save.wanted = Mathf.Min(5, Save.wanted + 1);
             Save.heat = Mathf.Min(100, Save.heat + 10);
         }
@@ -142,7 +151,7 @@ namespace PocketPet
                 return;
             }
             if (fightDone < 0) return;
-            if (InFight || Time.time - alarmAt < 20) return;
+            if (InFight || Time.time - alarmAt < 20 || foes.Exists(f => f.Active)) return;
             if (Deployed || InTower || ShopIn != null || Time.time - fightDone > 220) { fightDone = -1; return; }
             float far = Flat(fightAt - You.transform.position).magnitude;
             if (Time.time - fightDone < 32 || far > 130 || far < 18 || InView(fightAt)) return;
@@ -219,8 +228,8 @@ namespace PocketPet
                 a.transform.position = new Vector3(at.x, SandFeet.Ground(at), at.z); a.transform.rotation = Quaternion.LookRotation(Flat(look - at) + Vector3.forward * 1e-3f); a.Play("idle", false, true);
                 return a;
             }
-            var one = Person("Casual3_Male", 2, 0, stand, mid, "Officer"); one.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Write);
-            var two = Person("Worker_Female", 2, 0, mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 0.7f), mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 6), "Officer"); two.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Rest);
+            var one = Person("Casual3_Male", 102, 102, stand, mid, "Officer"); ArmyKit.Hat(one, ArmyKit.Police); one.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Write);
+            var two = Person("Casual3_Female", 102, 102, mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 0.7f), mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 6), "Officer"); ArmyKit.Hat(two, ArmyKit.Police); two.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Rest);
             var body = dead[0]; var medic = Person("Doctor_Female_Young", 0, 1, body + (Flat(mid - body).normalized + Vector3.right * 0.3f).normalized * 0.75f, body, "Medic");
             var pose = WoundPose.On(medic); pose.Now = WoundPose.Shape.Knee; pose.Arms = WoundPose.Hands.Brace; pose.Bend = 0.5f;
         }
