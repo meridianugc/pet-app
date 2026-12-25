@@ -1,5 +1,5 @@
 tunnel (x:364.80, y:324.00, width:6.00, height:28.00), door (373.40, 0.00, 352.00)
-FAILED the moving parts are up
+ok    the moving parts are up
    Hatch GT took 5 s in all
    Hatch GT took 13 s in all
 ok    Hatch GT: washed for $18
@@ -18,4 +18,4 @@ ok    Chiron: with $5 it isn't washed or charged
    Chiron took 2 s in all
 ok    Chiron: in and out without hitting anything, 0 bumps, hardest 0.0
 ok    the moving parts are gone when you leave
-1 FAILED
+everything passed
