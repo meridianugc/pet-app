@@ -23,16 +23,18 @@ namespace PocketPet
             }
             void Lane(string name, float len, Func<float, Vector3> at)
             {
-                float from = -1; Rect by = default; Vector3 a = default, b = default, last = at(0);
+                float from = -1; Rect by = default; Vector3 a = default, b = default, last = at(0); string whyNote = null;
                 for (float s = 0; s <= len; s += 1)
                 {
                     var p = at(s); var hit = p.y > 0.6f || p.y < -1 ? default : Hit(p.x, p.z);
                     // Highway decks, ramp sides and rails aren't in Car.Solids: the car asks DeckWall for those.
-                    if (hit.width <= 0 && s > 0 && p.y < 0.6f && p.y > -1 && Town.I.DeckWall(last, p)) hit = new Rect(p.x - 0.5f, p.z - 0.5f, 1, 1);
+                    string why = null;
+                    if (hit.width <= 0 && s > 0 && p.y < 0.6f && p.y > -1 && Town.I.DeckWall(last, p)) { hit = new Rect(p.x - 0.5f, p.z - 0.5f, 1, 1); why = Town.I.DeckWallWhy(last, p); }
+                    if (why != null && from < 0) whyNote = why;
                     last = p;
                     if (hit.width > 0 && from < 0) { from = s; by = hit; a = p; }
                     if (hit.width > 0) b = p;
-                    if (from >= 0 && (hit.width <= 0 || s + 1 > len)) { found.Add(name + ": " + a.ToString("0") + " to " + b.ToString("0") + ", by x " + by.xMin.ToString("0.0") + ".." + by.xMax.ToString("0.0") + " z " + by.yMin.ToString("0.0") + ".." + by.yMax.ToString("0.0")); from = -1; }
+                    if (from >= 0 && (hit.width <= 0 || s + 1 > len)) { found.Add(name + ": " + a.ToString("0") + " to " + b.ToString("0") + ", by " + (whyNote ?? "x " + by.xMin.ToString("0.0") + ".." + by.xMax.ToString("0.0") + " z " + by.yMin.ToString("0.0") + ".." + by.yMax.ToString("0.0"))); from = -1; whyNote = null; }
                 }
             }
             foreach (var r in Town.Roads)
@@ -100,6 +102,19 @@ namespace PocketPet
             yield return Go("on to Circuit Road and Cargo Road", new[] { new Vector3(1690, 0, 652.5f), new Vector3(1584, 0, 652.5f), new Vector3(1573, 0, 664), new Vector3(1573, 0, 1276), new Vector3(1560, 0, 1292), new Vector3(1200, 0, 1292) }, "969-circuit-road");
             yield return Go("to the pumps", new[] { new Vector3(1700, 0, 647.5f), new Vector3(1798, 0, 647.5f), new Vector3(1814, 0, 641), new Vector3(1822, 0, 638) }, "970-pumps");
 
+            // Drive through the spots the deck test flags, to see which a car really hits.
+            yield return Go("Loop 1 north, under the stack ramps", new[] { new Vector3(-40, 0, 67), new Vector3(330, 0, 67) }, null);
+            yield return Go("Loop 1 north, the other way", new[] { new Vector3(330, 0, 73), new Vector3(-40, 0, 73) }, null);
+            yield return Go("Loop 1 west", new[] { new Vector3(-173, 0, -140), new Vector3(-173, 0, -60) }, null);
+            yield return Go("Loop 1 east, low side", new[] { new Vector3(737, 0, -80), new Vector3(737, 0, -400) }, null);
+            yield return Go("Loop 1 east, high side", new[] { new Vector3(743, 0, -400), new Vector3(743, 0, -80) }, null);
+            yield return Go("Harbor Boulevard to its end", new[] { new Vector3(360, 0, -333), new Vector3(309, 0, -333) }, null);
+            Cam(new Vector3(297, 1, -333), 90, 15, 40); yield return snap("976-harbor-end", 2f);
+            yield return Go("Bay Loop west, low side", new[] { new Vector3(899, 0, -100), new Vector3(899, 0, -170) }, null);
+            yield return Go("Bay Loop east, high side", new[] { new Vector3(1549, 0, -170), new Vector3(1549, 0, -100) }, null);
+            yield return Go("Loop 1 south at x 334", new[] { new Vector3(300, 0, -387), new Vector3(370, 0, -387) }, null);
+            yield return Go("Loop 1 Service Road, east piece", new[] { new Vector3(330, 0, -364), new Vector3(400, 0, -364) }, null);
+            yield return Go("Palm Freeway", new[] { new Vector3(297, 0, -470), new Vector3(297, 0, -400) }, null);
             // Every later stage: nothing may stand on the road.
             for (int t = 2; t <= 3; t++)
             {
