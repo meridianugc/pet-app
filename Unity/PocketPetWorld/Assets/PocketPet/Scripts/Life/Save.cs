@@ -204,7 +204,7 @@ namespace PocketPet
         public int bowlUps, bowlUpEarned, cinemaFilm = -1, cinemaSince, cinemaWatched, truckEarned;
         public List<string> trucks = new List<string>();
         public int casinoWashDay = -1, casinoWashed, casinoWon, casinoLost, casinoHands, whaleDay = -1;
-        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1;
+        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1, planeBackDay;   // planeBackDay: wrecked, and back from the shop on this day
         public int motelTier, motelNight = -1, repairJobs, repairEarned, chopCar = -1, chopPay, chopParts, boosts, chopEarned;   // "spot,menu,wrap" per food truck you own
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
@@ -218,6 +218,12 @@ namespace PocketPet
         // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
         public List<int> guns = new List<int>();
         public int gun = -1;                         // the gun in your hand, -1 = none
+        public List<int> knives = new List<int>();   // the ones you own (Knives.All)
+        public int[] throwables = new int[3];       // grenades, Molotovs, flashbangs you carry
+        public int knife = -1;                       // the one on your belt, -1 = none
+        public List<int> silenced = new List<int>(); // guns with a silencer on the barrel
+        public float bloodOn;                        // 0..1, how much of somebody else's blood is on your clothes
+        public int trunkBodies;
         public int[] ammo = new int[4];              // rounds by kind: pistol, SMG, shells, rifle
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;

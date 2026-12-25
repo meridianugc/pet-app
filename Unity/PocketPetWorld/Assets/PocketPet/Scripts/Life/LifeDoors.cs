@@ -91,6 +91,8 @@ namespace PocketPet
 
             if (Hud.Busy || You.Current != null) return;
             bool pushing = Hud.Stick != null && Hud.Stick.Value.sqrMagnitude > 0.01f;
+            // The way you're walking, which in first person isn't always the way you face.
+            float heading = pushing ? Rig.Yaw + Mathf.Atan2(Hud.Stick.Value.x, Hud.Stick.Value.y) * Mathf.Rad2Deg : You.transform.eulerAngles.y;
             foreach (var d in doors)
             {
                 if (d == null || !d.gameObject.activeInHierarchy) continue;
@@ -104,7 +106,7 @@ namespace PocketPet
                 if (!at && (!pushing || off.magnitude > DoorArm)) { doorArmed.Add(d); continue; }
                 if (!at || !pushing || !doorArmed.Contains(d)) continue;
                 // Only when you're walking into it, not past it.
-                if (Mathf.Abs(Mathf.DeltaAngle(You.transform.eulerAngles.y, d.Face)) > DoorAngle) continue;
+                if (Mathf.Abs(Mathf.DeltaAngle(Rig.Eyes ? heading : You.transform.eulerAngles.y, d.Face)) > DoorAngle) continue;
                 doorArmed.Remove(d);
                 WalkThrough(d);
                 return;

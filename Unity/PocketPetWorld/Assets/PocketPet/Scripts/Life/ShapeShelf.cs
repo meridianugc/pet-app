@@ -16,7 +16,7 @@ namespace PocketPet
     ///
     /// MeshPack.Finish hands each shape over while the world is built (Take). Once the town stands, Open finds out
     /// who draws which one. The file stays from launch to launch; only shapes it doesn't have yet get written.
-    public static class ShapeShelf
+    public static partial class ShapeShelf
     {
         const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
         const int Smallest = 6000;                  // bytes: anything less isn't worth the trip
@@ -34,12 +34,12 @@ namespace PocketPet
             public Mesh Mesh; public string Name; public VertexAttributeDescriptor[] Points; public SubMeshDescriptor[] Parts;
             public int Count, Indexes, PointBytes, IndexBytes; public bool Wide; public Bounds Box;
             public Hash128 Key; public long At = -1; public volatile bool Written; public Shape Twin;
-            public int First, Users; public bool Fixed, Coming, Placed;
+            public int First, Users; public bool Fixed, Coming, Placed, Small;
             public int Bytes => PointBytes + IndexBytes;
             public bool Saved => Written || Twin != null && Twin.Written;
         }
 
-        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; public float Shadow, Within; }
+        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; public float Shadow, Within; public bool Far; }
 
         static readonly Dictionary<Mesh, Shape> taken = new Dictionary<Mesh, Shape>();
         static readonly List<Shape> shapes = new List<Shape>();
@@ -154,7 +154,8 @@ namespace PocketPet
             {
                 var points = data[0].GetVertexData<byte>(0); var indexes = data[0].GetIndexData<byte>();
                 s.PointBytes = points.Length; s.IndexBytes = indexes.Length; s.Indexes = indexes.Length / (s.Wide ? 4 : 2);
-                if (s.Bytes < Smallest) return;
+                // Small ones stay in memory; big flat ones among them still go in the file, for the view from the air (ShapeShelfFar).
+                if (s.Bytes < Smallest) { if (s.Box.size.magnitude < Reach.Big) return; s.Small = true; }
                 all = new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
                 NativeArray<byte>.Copy(points, 0, all, 0, points.Length); NativeArray<byte>.Copy(indexes, 0, all, points.Length, indexes.Length);
             }
@@ -177,13 +178,15 @@ namespace PocketPet
             foreach (var kv in places) listed[at++] = kv;
             toWrite.Add((null, default));
 
-            var of = new Dictionary<Shape, List<User>>(); var why = new Dictionary<string, long>();
+            comes = within; var of = new Dictionary<Shape, List<User>>(); var why = new Dictionary<string, long>();
             foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
             {
                 var m = f.sharedMesh;
-                if (m == null || !taken.TryGetValue(m, out var s)) continue;
+                if (m == null || !taken.TryGetValue(m, out var s)) { Loose(f, m); continue; }
+                if (s.Small) { var sr = f.GetComponent<MeshRenderer>(); if (sr != null && Hidden(f.transform, root, within) == null) stands.Add(new Stand { S = s, R = sr }); continue; }
                 if (!of.TryGetValue(s, out var l)) of[s] = l = new List<User>();
                 var r = f.GetComponent<MeshRenderer>(); string no = r == null ? "not drawn" : m.name != s.Name ? "used for copies" : Hidden(f.transform, root, within);
+                if (r != null && (no == null || !no.StartsWith("off"))) stands.Add(new Stand { S = s, R = r });
                 if (no != null) { if (!s.Fixed) { s.Fixed = true; why.TryGetValue(no, out long w); why[no] = w + s.Bytes; } continue; }
                 var b = Reach.Bounds(r);
                 l.Add(new User { F = f, R = r, T = f.transform, At = f.transform.position, Mid = b.center, Half = b.extents, Layer = f.gameObject.layer, Shadow = r.shadowCastingMode == ShadowCastingMode.ShadowsOnly ? ShadowSeen(f.gameObject.layer, b.size.y) : 0, Within = Limit(f.transform, root, within) });
@@ -264,8 +267,10 @@ namespace PocketPet
             var at = cam.transform.position;
             float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
             if (still) { Bring(clock, 2); return; }
+            if (farOn || squares.Count > 0) FarTick(at, clock);
             bool jump = moved > 40;
-            if (jump) { if (any) Spot(last); Spot(at); }
+            // In a plane you see kilometres, and holding all of that for a cut is a good part of the town.
+            if (farOn) spots.Clear(); else if (jump) { if (any) Spot(last); Spot(at); }
             last = at; any = true;
             if (jump) speed = 0; else speed = Mathf.Max(Mathf.Min(moved / dt, 300), speed - 40 * dt);
             Look(cam);
@@ -278,20 +283,20 @@ namespace PocketPet
                 var s = shapes[i]; if (s.Fixed) continue;
                 float past = Everything ? 0 : Past(s);
                 if (s.Mesh != null) { if (past > soon + Late - Early && s.Saved && !s.Coming && gone < (jump ? 0 : 60)) { PutAway(s); gone++; } }
-                else if (!s.Coming && past < soon) { if (past <= 0 && !jump) TooLate++; wanted.Add((past, s)); }
+                else if (!s.Coming && past < soon) wanted.Add((past, s));
             }
+            // The nearest first, and only so much on its way at a time: asking for half the town at once held it all in
+            // memory twice, and that much room stayed taken for good. What's left over is asked for again next time round.
+            wanted.Sort(Nearest); int next = 0, left = 0;
+            void Ask() { for (; next < wanted.Count && coming < MostComing; next++) { var (past, s) = wanted[next]; if (past <= 0 && !jump) TooLate++; Fetch(s); left++; } }
+            Ask();
             // The view reached farther all at once (a new end of the view, a longer lens): say so in the log.
             if (TooLate - lateWas > 20) Debug.Log("[PocketPet] " + (TooLate - lateWas) + " town shapes late at " + at + ", moved " + moved.ToString("0.0") + " m, view ends at " + cam.farClipPlane + ", lens " + cam.fieldOfView.ToString("0") + ", zoom " + Reach.Zoom.ToString("0.00") + ", nearest " + Closest().ToString("0") + " m inside");
-            if (wanted.Count > 0)
-            {
-                wanted.Sort(Nearest);
-                foreach (var (_, s) in wanted) { s.Coming = true; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
-            }
             if (!jump) { Bring(clock, wanted.Count > 60 ? 4 : 2); return; }
             // Somewhere else all of a sudden: get most of what's around before the first picture of it.
-            int left = wanted.Count;
-            while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; if (n == 0) Thread.Sleep(1); }
-            if (wanted.Count > 0) PerfLog.Did("fetched " + (wanted.Count - left) + " of " + wanted.Count + " town shapes");
+            int got = 0;
+            while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; got += n; if (n == 0) Thread.Sleep(1); else Ask(); }
+            if (wanted.Count > 0) PerfLog.Did("fetched " + got + " of " + wanted.Count + " town shapes");
         }
 
         static float Closest() { float d = 0; foreach (var w in wanted) d = Mathf.Max(d, -w.d); return d; }
@@ -341,7 +346,7 @@ namespace PocketPet
                     float x = Mathf.Max(Mathf.Abs(to.x) - w.Half.x, 0), y = Mathf.Max(Mathf.Abs(to.y) - w.Half.y, 0), z = Mathf.Max(Mathf.Abs(to.z) - w.Half.z, 0);
                     float d = Mathf.Sqrt(x * x + y * y + z * z), seen = eye.Far, plain = eye.Far;
                     if (eye.Sizes) { float size = Reach.Seen(w.Layer) * eye.Wide; seen = Mathf.Min(seen, size); plain = Mathf.Min(plain, size / eye.Zoom); }
-                    if (w.Shadow > 0) seen = plain = w.Shadow;
+                    if (w.Shadow > 0) seen = plain = w.Shadow; else if (w.Far) seen = plain = Mathf.Min(seen, FarFrom);
                     float past = d - seen;
                     if (w.Within > 0) past = Mathf.Max(past, Mathf.Sqrt(x * x + z * z) - w.Within);
                     // Through a scope small things show from far off, but only the ones it's pointed at.
@@ -357,7 +362,8 @@ namespace PocketPet
             return best;
         }
 
-        static void Fetch(Shape s) { s.Coming = true; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
+        const long MostComing = 40 << 20; static long coming;
+        static void Fetch(Shape s) { s.Coming = true; coming += s.Bytes; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
 
         static void PutAway(Shape s)
         {
@@ -384,7 +390,7 @@ namespace PocketPet
             while (clock.Elapsed.TotalMilliseconds < until && ready.TryDequeue(out var got))
             {
                 var (s, data, ok) = got; n++;
-                s.Coming = false;
+                s.Coming = false; coming -= s.Bytes;
                 if (ok)
                 {
                     var m = new Mesh { name = s.Name };
