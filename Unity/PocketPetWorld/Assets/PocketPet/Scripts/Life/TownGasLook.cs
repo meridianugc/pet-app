@@ -575,7 +575,7 @@ namespace PocketPet
         GasStop gasMaking; IEnumerator gasSteps; Transform gasHolder; bool gasRoomNow;
 
         /// Puts out what's near and takes in what's far, a little each frame.
-        void GasLod(Vector3 cam)
+        public void GasLod(Vector3 cam)
         {
             if (gasSteps != null)
             {

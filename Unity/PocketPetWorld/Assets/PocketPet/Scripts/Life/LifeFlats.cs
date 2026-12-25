@@ -124,6 +124,7 @@ namespace PocketPet
         {
             if (Town == null) return;
             Town.SeeFrom(Rig.Cam.transform.position);
+            Town.GasLod(Rig.Cam.transform.position);
             if ((lodClock -= Time.unscaledDeltaTime) <= 0) { lodClock = 0.25f; Town.CityLod(Rig.Cam.transform.position); }
             if (!flatsPinned && Save.dealOn)
             {

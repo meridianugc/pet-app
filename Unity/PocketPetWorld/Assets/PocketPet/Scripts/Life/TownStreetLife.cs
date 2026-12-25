@@ -350,7 +350,7 @@ namespace PocketPet
         /// Street furniture near the camera only.
         void StreetLod(Vector3 cam)
         {
-            MainLod(cam); GasLod(cam);
+            MainLod(cam);
             FrontsLod(cam);
             foreach (var (go, c) in nameBlades)
             {
