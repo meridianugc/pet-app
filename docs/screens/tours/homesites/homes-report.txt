@@ -1,0 +1,44 @@
+ALL PASS
+PASS  28 homes on the list  (28)
+Garage and tunnel stop spots, for the tables in the code:
+PASS  garage at Willow Circle villa  (["villa"] = (63.5f, -214.9f, 180f), height 0.00, search 19 ms)
+PASS    room to stand at its door
+PASS  garage at Cedar Cottage  (["cottage"] = (-49.0f, 173.1f, 270f), height 0.00, search 20 ms)
+PASS    room to stand at its door
+PASS  garage at The Vantage penthouse  (["tower"] = (542.0f, 302.9f, 0f), height 0.00, search 21 ms)
+PASS    room to stand at its door
+PASS  garage at Bluff House  (["beach0"] = (-470.0f, -644.1f, 270f), height 0.00, search 124 ms)
+PASS    room to stand at its door
+PASS  garage at Sea Glass Villa  (["beach1"] = (-383.0f, -650.1f, 180f), height 0.00, search 41 ms)
+PASS    room to stand at its door
+PASS  garage at Sunset Point  (["beach2"] = (-371.0f, -650.1f, 180f), height 0.00, search 109 ms)
+PASS    room to stand at its door
+PASS  garage at The Overlook  (["beach3"] = (-285.5f, -650.1f, 180f), height 0.00, search 39 ms)
+PASS    room to stand at its door
+PASS  garage at Casa Marea  (["beach4"] = (-272.0f, -650.1f, 180f), height 0.00, search 111 ms)
+PASS    room to stand at its door
+PASS  garage at Cliffside Manor  (["beach5"] = (-141.0f, -722.4f, 90f), height 12.06, search 233 ms)
+PASS    room to stand at its door
+PASS  garage at Snowberry A-frame  (["cabin0"] = (-1415.0f, 450.0f, 0f), height 0.00, search 45 ms)
+PASS    room to stand at its door
+PASS  garage at Fir Hollow A-frame  (["cabin1"] = (-1371.0f, 450.0f, 0f), height 0.00, search 10 ms)
+PASS    room to stand at its door
+PASS  garage at Aspen Ridge A-frame  (["cabin2"] = (-1327.0f, 450.0f, 0f), height 0.00, search 11 ms)
+PASS    room to stand at its door
+PASS  garage at Lookout A-frame  (["cabin3"] = (-1283.0f, 450.0f, 0f), height 0.00, search 11 ms)
+PASS    room to stand at its door
+PASS  garage at Bear Creek Lodge  (["cabin4"] = (-1405.5f, 429.3f, 180f), height 0.00, search 15 ms)
+PASS    room to stand at its door
+PASS  garage at Elk Ridge Lodge  (["cabin5"] = (-1330.5f, 429.3f, 180f), height 0.00, search 13 ms)
+PASS    room to stand at its door
+PASS  tunnel stop Maple Park  (["park"] = (-79.5f, -39.5f, 0f), height 0.00, search 2361 ms)
+PASS  tunnel stop Auto Row  (["row"] = (152.0f, -40.5f, 270f), height 0.00, search 553 ms)
+PASS  tunnel stop Maple City  (["city"] = (554.5f, -135.5f, 0f), height 0.00, search 842 ms)
+PASS  tunnel stop Maple International  (["air"] = (300.5f, 612.5f, 0f), height 0.00, search 1192 ms)
+PASS  tunnel stop The Boardwalk  (["beach"] = (180.5f, -659.5f, 0f), height 0.00, search 1696 ms)
+PASS  tunnel stop The Strip  (["strip"] = (573.0f, -548.5f, 270f), height 0.00, search 108 ms)
+PASS  tunnel stop The Harbor  (["harbor"] = (670.5f, -677.5f, 90f), height 0.00, search 832 ms)
+PASS  tunnel stop Silver Bay Circuit  (["track"] = (1500.5f, 200.5f, 90f), height 0.00, search 886 ms)
+PASS  tunnel stop Eastgate Field  (["field"] = (1660.5f, 723.5f, 90f), height 0.00, search 2839 ms)
+PASS  tunnel stop Pinecrest  (["pine"] = (-1277.0f, 308.0f, 0f), height 0.18, search 1440 ms)
+done
