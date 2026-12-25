@@ -46,6 +46,13 @@ namespace PocketPet
             get { if (snowy == null && Material != null) { snowy = new Material(Material) { name = "Trees in snow" }; snowy.SetFloat("_Snow", 1); } return snowy; }
         }
 
+        static Material blossom;
+        /// The same leaves as cherry blossom.
+        public static Material Blossom
+        {
+            get { if (blossom == null && Material != null) { blossom = new Material(Material) { name = "Trees in blossom" }; blossom.SetColor("_Bloom", new Color(1, 0.72f, 0.80f, 1)); } return blossom; }
+        }
+
         /// A tree by its old model name, at the bottom middle of holder and about this big. False when
         /// the name isn't one of ours.
         public static bool Grow(Transform holder, string name, Vector3 size, int seed)
@@ -55,12 +62,12 @@ namespace PocketPet
             return true;
         }
 
-        public static void Grow(Transform holder, Kind kind, Vector3 size, int seed)
+        public static void Grow(Transform holder, Kind kind, Vector3 size, int seed, Material coat = null)
         {
             var set = Set(kind, Mathf.Abs(seed) % Grown);
             var t = new GameObject("Grown").transform; t.SetParent(holder, false);
             t.localScale = Fit(set[0].bounds.size, kind, size);
-            Levels(t, set, 0.24f, 0.075f);
+            Levels(t, set, 0.24f, 0.075f, coat);
         }
 
         static Vector3 Fit(Vector3 b, Kind kind, Vector3 size)
@@ -130,18 +137,18 @@ namespace PocketPet
         {
             if (Material == null) return null;
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.localPosition = at; go.transform.localRotation = Quaternion.Euler(0, yaw, 0); go.transform.localScale = Vector3.one * size;
-            Levels(go.transform, set, near, mid, snow);
+            Levels(go.transform, set, near, mid, snow ? Snowy : null);
             return go;
         }
 
-        static void Levels(Transform t, Mesh[] set, float near, float mid, bool snow = false)
+        static void Levels(Transform t, Mesh[] set, float near, float mid, Material coat = null)
         {
             var levels = new LOD[set.Length];
             for (int i = 0; i < set.Length; i++)
             {
                 var go = new GameObject(i == 0 ? "Near" : i == 1 ? "Mid" : "Far"); go.transform.SetParent(t, false);
                 go.AddComponent<MeshFilter>().sharedMesh = set[i];
-                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = snow ? Snowy : Material;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = coat != null ? coat : Material;
                 r.shadowCastingMode = i < 2 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 levels[i] = new LOD(i == 0 ? near : i == 1 ? mid : 0.008f, new Renderer[] { r });
             }

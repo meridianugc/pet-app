@@ -117,6 +117,16 @@ namespace PocketPet
             People(); yield return null;
 
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
+            yield return AbroadFar.Build(L, (x, z) =>
+            {
+                var q = new Vector2(x, z); float h = Height(x, z);
+                if (South.Contains(q)) return (x > SX0 && z < -400 ? cobble : grass, h);
+                if (Norrmalm.Contains(q)) return (x > NX0 - 20 && x < NX1 + 20 && z < NZ1 + 20 ? cobble : grass, h);
+                if (Djuro.Contains(q)) return (grass, h);
+                foreach (var r in new[] { StadsTip, Gamla, Riddaro, Skepps }) if (r.Contains(q)) return (cobble, h);
+                foreach (var r in Islets) if (r.Contains(q)) return (granite, h);
+                return (water, Town.OceanY);
+            });
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 

@@ -28,7 +28,7 @@ namespace PocketPet
         readonly List<(Vector3 at, float yaw)> conStands = new List<(Vector3, float)>();
 
         /// Where you stand coming off the plane at gate i, and which way you face.
-        public (Vector3 at, float yaw) GateStand(int i) => IsConcourse ? conStands[i % ConGates] : (GateDoor(i) + V(0, 0, -1.5f), 180);
+        public (Vector3 at, float yaw) GateStand(int i) => IsConcourse ? conStands[i % ConGates] : (GateDoor(i) + V(1.9f, 0, -2.6f), 196);
 
         static readonly string[] ConName = { "CONCOURSE A", "CONCOURSE B", "CONCOURSE C" };
         static readonly string[] ConMain = { "#B4573A", "#2B5D8A", "#3F6B4A" }, ConSoft = { "#E0B48E", "#A9C9DC", "#A9C49A" }, ConFloor = { "#D8C9B4", "#CDD3D6", "#CFCFBE" };

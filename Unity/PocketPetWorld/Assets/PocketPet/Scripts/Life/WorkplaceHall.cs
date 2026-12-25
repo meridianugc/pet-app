@@ -416,16 +416,31 @@ namespace PocketPet
 
         static void Planter(Kit k, Vector3 at, float r)
         {
-            var pot = Shapes.Mat(Shapes.Hex("#8D8375"), 0.3f); var leaf = Shapes.Mat(Shapes.Hex("#4B7F46"), 0.12f); var leaf2 = Shapes.Mat(Shapes.Hex("#6B9C55"), 0.12f);
-            k.Cyl(pot, at, r * 0.7f, 0.7f, 14, true, 0.5f, r * 0.85f);
-            for (int i = 0; i < 9; i++)
+            var pot = Shapes.Mat(Shapes.Hex("#8D8375"), 0.3f);
+            k.Cyl(pot, at, r * 0.7f, 0.7f, 20, true, 0.5f, r * 0.85f); k.Cyl(Shapes.Mat(Shapes.Hex("#3A2C20"), 0.05f), at + V(0, 0.6f, 0), r * 0.78f, 0.06f, 20);
+            Fronds(k, at + V(0, 0.62f, 0), 30, r * 0.35f, r * 1.05f, 1.25f, 0.075f, Mathf.RoundToInt(at.x * 7 + at.z * 3));
+        }
+
+        /// Long leaves arching out of the soil, folded down the middle: n of them out of a patch `spread` wide,
+        /// reaching `reach` to the side and about `high` up.
+        static void Fronds(Kit k, Vector3 at, int n, float spread, float reach, float high, float wide, int seed)
+        {
+            var greens = new[] { Shapes.Mat(Shapes.Hex("#3F6E3C"), 0.3f), Shapes.Mat(Shapes.Hex("#538648"), 0.3f), Shapes.Mat(Shapes.Hex("#6D9E58"), 0.3f) }; const int Parts = 5;
+            for (int i = 0; i < n; i++)
             {
-                var d = Quaternion.Euler(0, i * 40, 0) * Vector3.forward; var side = Way.Right(d) * 0.13f;
-                var foot = at + V(0, 0.65f, 0) + d * 0.15f; var bend = foot + d * r * 0.7f + V(0, 0.9f + (i % 3) * 0.25f, 0); var tip = bend + d * r * 0.55f - V(0, 0.2f, 0);
-                var m = i % 2 == 0 ? leaf : leaf2;
-                k.Quad(m, foot - side, bend - side, bend + side, foot + side, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-                k.Quad(m, foot + side, bend + side, bend - side, foot - side, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-                k.Tri(m, bend - side, tip, bend + side, Vector2.zero, Vector2.up, Vector2.right); k.Tri(m, bend + side, tip, bend - side, Vector2.zero, Vector2.up, Vector2.right);
+                float turn = i * 2.39996f + seed, q = (i + 0.5f) / n, out1 = reach * (0.35f + q * 0.65f), up = high * (1.08f - q * 0.55f) * (0.9f + (i * 7 + seed) % 5 * 0.05f);
+                var o = V(Mathf.Cos(turn), 0, Mathf.Sin(turn)); var side = V(-o.z, 0, o.x); var foot = at + o * spread * Mathf.Sqrt(q); var m = greens[(i * 5 + (seed & 3)) % 3];
+                Vector3 Spine(float t) => foot + o * out1 * t * t * 0.9f + V(0, up * (1.55f * t - 0.75f * t * t * t), 0) + side * Mathf.Sin(t * 2 + i) * 0.03f;
+                float Half(float t) => wide * Mathf.Sin(Mathf.PI * Mathf.Pow(t * 0.94f + 0.06f, 0.7f));
+                for (int p = 0; p < Parts; p++)
+                {
+                    float t0 = p / (float)Parts, t1 = (p + 1) / (float)Parts; Vector3 a = Spine(t0), b = Spine(t1);
+                    foreach (int e in new[] { -1, 1 })
+                    {
+                        Vector3 a1 = a + side * e * Half(t0) + V(0, Half(t0) * 0.45f, 0), b1 = b + side * e * Half(t1) + V(0, Half(t1) * 0.45f, 0);
+                        k.Quad(m, a, b, b1, a1, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, a1, b1, b, a, Vector2.right, Vector2.one, Vector2.up, Vector2.zero);
+                    }
+                }
             }
         }
 
