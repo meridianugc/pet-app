@@ -352,6 +352,7 @@ namespace PocketPet
             HurtDriving();
             if (StripOn) StripControls(g, b);
             if (SlideOn) SlideControls();
+            WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
