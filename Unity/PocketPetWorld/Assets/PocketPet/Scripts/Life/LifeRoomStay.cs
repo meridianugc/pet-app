@@ -28,7 +28,7 @@ namespace PocketPet
             if (bizDone.Count > 0) { DropBiz(bizDone[0]); return; }
             foreach (var kv in jobRooms)
             {
-                bool here = AtWork && kv.Key == Save.career || kv.Key == "army" && (InBootCamp || armyScript);
+                bool here = kv.Value == ShopIn && kv.Value != null || AtWork && kv.Key == Save.career || kv.Key == "army" && (InBootCamp || armyScript);
                 if (kv.Value == null || here) { jobLeft.Remove(kv.Key); continue; }
                 if (!jobLeft.TryGetValue(kv.Key, out float at)) jobLeft[kv.Key] = Time.time;
                 else if (Time.time - at > RoomStays) bizDone.Add(kv.Key);
