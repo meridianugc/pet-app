@@ -250,7 +250,15 @@ namespace PocketPet
             stairs.Add(new Act { Name = "Home upgrades", Minutes = 0, OnDone = l => l.OpenHomeUps(h) });
             var book = room.Things.Find(t => t.Id == "hidebook");
             if (book != null) book.Add(new Act { Name = "Pull the red book", Minutes = 1, Line = "Let's see...", Blocked = s => BookBlocked(h), OnDone = l => l.StartCoroutine(l.SlideBook(book, h)) });
+            var bowl = room.Things.Find(t => t.Id == "bowl"); if (bowl != null) BowlHere(bowl);
             SameAsMaple(room.Things);
+        }
+
+        /// Mochi's bowl away from Maple Lane: he comes and eats here.
+        void BowlHere(Thing bowl)
+        {
+            var at = bowl.transform.position;
+            bowl.Add(new Act { Name = "Fill Mochi's bowl", Minutes = 5, Cost = 3, Anim = "pickup", Loop = false, Line = "Dinner time, Mochi!", Blocked = s => MochiAway || (Mochi.transform.position - at).magnitude > 30 ? "Mochi isn't here" : null, OnDone = l => { l.Save.dogFood = 100; l.Mochi.EatFromBowl(new Vector3(at.x, 0, at.z)); } });
         }
 
         System.Collections.IEnumerator SlideBook(Thing book, HomePlace h)
@@ -270,6 +278,7 @@ namespace PocketPet
             ("table", "table"), ("pkitchen", "table"), ("bed", "bed"), ("pbed", "bed"), ("dresser", "dresser"), ("vanity", "dresser"), ("pbed", "dresser"), ("toilet", "toilet"), ("tub", "shower"), ("shower", "shower"),
             ("pbath", "toilet"), ("pbath", "shower"), ("pbath", "bsink"), ("bsink", "bsink"), ("desk", "computer"), ("journal", "computer"), ("pdesk", "computer"), ("computer", "computer"),
             ("manorsofa", "sofa"), ("manorsofa", "tv"), ("manorkitchen", "fridge"), ("manorkitchen", "stove"), ("manorkitchen", "ksink"), ("manorkitchen", "coffee"), ("manorkitchen", "table"), ("manorbed", "bed"), ("manordresser", "dresser"), ("manorshower", "shower"), ("manorshower", "bsink"), ("manortoilet", "toilet"), ("manorterrace", "mat"),
+            ("mail", "mailbox"), ("garagebench", "garagebench"),
             ("gym", "mat"), ("yoga", "mat"), ("mat", "mat"), ("terrace", "mat"),
         };
 
