@@ -1,0 +1,9 @@
+ALL PASS
+PASS  28 homes on the list  (28)
+PASS  warehouse and station up
+longest single piece: warehouse 45 ms, station 13 ms
+PASS  every car stands  (26 of 26)
+PASS  drove out of section 4  (at (4.50, 0.00, -10.40))
+PASS  drove out of section 2  (at (4.50, 0.00, -10.40))
+PASS  drove out of section 1  (at (4.50, 0.00, -10.40))
+done

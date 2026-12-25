@@ -20,7 +20,12 @@ namespace PocketPet
         public float fuel = 100;
         public CarLook look = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
         public int garage, bay;       // parked in a city garage (0 = no), and in which bay
+        public int slot;              // where it stands underground: 0 = wherever there's room, 1.. = a spot in the car warehouse
     }
+
+    /// What Oakline has built at one of your other homes (LifeHomes). Maple Lane keeps its own fields.
+    [Serializable]
+    public class HomeUps { public string key = ""; public int bits; }
 
     /// Everything about your life that is kept between sessions.
     [Serializable]
@@ -30,6 +35,7 @@ namespace PocketPet
         // Travel: the country you're in ("" = home), your ticket, passport stamps, your parked car.
         public string abroad = "";
         public string ticketTo = "", ticketFrom = "";
+        public string trip = "", lastPlace = "";   // where "Take me there" is taking you, and the last place you bought (LifePlaces.cs)
         public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1, summitDay = -9;
         public long ticketDep = -1;
         public bool checkedIn, cleared;
@@ -236,6 +242,12 @@ namespace PocketPet
         public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
         public bool gunRoom;
+        // Every home (LifeHomes): what's built at each, which one you're underneath, the car warehouse
+        // (bits: 1 the hall, 2 the platforms, 4 the double stacks), its light color, and the tunnel line.
+        public List<HomeUps> homeUps = new List<HomeUps>();
+        public string underHome = "";
+        public int warehouse, hexLight;
+        public bool tunnelLine;
         public int[] safeStock = new int[9];
         // Smuggling (Hustles > Smuggling): kingpin mode, bulk orders across the city and the runs in transit.
         public bool kingpinMode, compartment;
@@ -294,6 +306,8 @@ namespace PocketPet
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
                         if (s.fleet == null) s.fleet = new List<OwnedCar>();
+                        if (s.homeUps == null) s.homeUps = new List<HomeUps>();
+                        if (s.underHome == null) s.underHome = "";
                         if (s.safeStock == null || s.safeStock.Length < 9) { var q = new int[9]; if (s.safeStock != null) Array.Copy(s.safeStock, q, s.safeStock.Length); s.safeStock = q; };
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];

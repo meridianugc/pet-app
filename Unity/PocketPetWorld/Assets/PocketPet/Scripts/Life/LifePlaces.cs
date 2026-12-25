@@ -1,0 +1,412 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// Everything you can own, in every country: where it is, its photo and price, whether it's yours, and the
+    /// way there. "Take me there" is one trip however far it is: the airport, the flight, a taxi, the door.
+    public partial class Life
+    {
+        class OwnPlace
+        {
+            public string Key, Name, What, Land = "", Group;    // Group: Homes, Business, Offices
+            public int Price;
+            public HomePlace Home; public BizDef Biz; public int Shop = -1;
+        }
+
+        List<OwnPlace> everyPlace;
+        List<OwnPlace> EveryPlace
+        {
+            get
+            {
+                if (everyPlace != null) return everyPlace;
+                everyPlace = new List<OwnPlace>();
+                foreach (var h in Homes)
+                {
+                    var p = new OwnPlace { Key = h.Key, Name = h.Name, Land = h.Land, Group = "Homes", Home = h };
+                    switch (h.Kind)
+                    {
+                        case "maple": p.What = "Family house"; break;
+                        case "villa": p.What = "Villa with a pool"; p.Price = VillaPrice; break;
+                        case "cottage": p.What = "Cottage and garden"; break;
+                        case "tower": p.Name = "The Vantage"; p.What = "Apartments and the penthouse"; p.Price = AptsPrice; p.Group = "Offices"; break;
+                        case "beach": p.What = h.Manor ? "Cliffside mansion" : "Beach house"; p.Price = BeachHomePrice[h.K]; break;
+                        case "cabin": p.What = h.K < 4 ? "A-frame cabin" : "Mountain lodge"; p.Price = CabinPrice[h.K]; break;
+                        case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal" }[h.K]; p.Price = Aurelia.HomePrice[h.K]; break;
+                        default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin" }[h.K]; p.Price = Norrhamn.HomePrice[h.K]; break;
+                    }
+                    everyPlace.Add(p);
+                }
+                everyPlace.Add(new OwnPlace { Key = "halden", Name = "Halden Tower", What = "Office tower", Group = "Offices", Price = OfficePrice });
+                for (int i = 0; i < Shops.Length; i++) everyPlace.Add(new OwnPlace { Key = Shops[i].id, Name = Shops[i].name, What = Shops[i].kind, Group = "Business", Price = Shops[i].price, Shop = i });
+                foreach (var d in Ceo.Defs)
+                    everyPlace.Add(new OwnPlace { Key = d.Id, Name = d.Name, What = d.Kind, Group = "Business", Price = d.Price, Biz = d, Land = Array.IndexOf(ItalyBiz, d.Id) >= 0 ? "italy" : Array.IndexOf(SwedenBiz, d.Id) >= 0 ? "sweden" : "" });
+                return everyPlace;
+            }
+        }
+        OwnPlace PlaceOf(string key) => EveryPlace.Find(p => p.Key == key);
+        bool Owns(OwnPlace p) => p.Home != null ? OwnsHome(p.Home) > 0 : p.Biz != null ? E.Get(p.Key) != null : p.Shop >= 0 ? OwnsShop(p.Key) : R.office;
+
+        static string LandName(string land) => land == "italy" ? "Italy" : land == "" ? "Home" : "Sweden";
+        /// The far north is Sweden too, just its own piece of map.
+        static string Nation(string land) => land == "norrland" ? "sweden" : land;
+
+        Sprite PhotoOf(OwnPlace p) => PlacePhoto(p.Key);
+        static Sprite ArtOf(OwnPlace p) => p.Biz != null ? BizArt(p.Biz) : p.Shop >= 0 ? PlaceArt(p.Name, "Shops") : p.Home != null && p.Group == "Homes" ? ActIcons.Art(HomeIcon(p.Home)) : ActIcons.Art(p.Key == "halden" ? "office-building" : "cityscape");
+        static Color ColorOf(OwnPlace p) => p.Biz != null ? Shapes.Hex(PocketPet.Town.Site(p.Key)?.Color ?? "#FFD166") : p.Shop >= 0 ? Shapes.Hex(Shops[p.Shop].color) : Shapes.Hex(p.Group == "Homes" ? "#D97757" : "#3D6DA8");
+
+        /// The front door, in any country, built or not.
+        bool DoorOf(OwnPlace p, out Vector3 stand, out float face)
+        {
+            face = 0; stand = Vector3.zero;
+            if (p.Land != "")
+            {
+                if (p.Home != null && HomeDoor(p.Home, out stand, out face)) return true;
+                var d = LandMap.Of(p.Land)?.DoorOf(p.Home != null ? "home" + p.Home.K : p.Key);
+                if (d == null) return false;
+                stand = d.Stand; face = d.face; return true;
+            }
+            if (p.Home != null) return HomeDoor(p.Home, out stand, out face);
+            if (p.Shop >= 0) { stand = Town.ShopStand(p.Key); return true; }
+            if (p.Biz != null) { var s = PocketPet.Town.Site(p.Key); if (s == null || s.Stand == Vector3.zero) return false; stand = s.Stand; face = s.Face; return true; }
+            stand = Town.HaldenStand; return true;
+        }
+
+        /// The part of town it's in, and the city and country when it's abroad.
+        string WhereOf(OwnPlace p)
+        {
+            if (p.Home != null && p.Home.Kind == "sweden") return Norrhamn.HomeWhere[p.Home.K] + ", Sweden";
+            if (!DoorOf(p, out var at, out _)) return p.Land == "" ? "Maple City" : CityOf(p.Land) + ", " + LandName(p.Land);
+            if (p.Land == "") return Town.District(at);
+            string part = LandMap.Of(p.Land)?.DistrictAt(at);
+            return (part == null || part == CityOf(p.Land) ? "" : part + ", ") + CityOf(p.Land) + ", " + LandName(p.Land);
+        }
+
+        static string ShortCash(int price) => price <= 0 ? "Free" : price >= 1000000 ? "$" + (price / 1e6f).ToString("0.##") + "M" : "$" + Mathf.RoundToInt(price / 1000f) + "k";
+
+        /// The place on the phone's front page: the last one you bought.
+        OwnPlace LatestPlace
+        {
+            get
+            {
+                var p = PlaceOf(Save.lastPlace);
+                if (p != null && Owns(p)) return p;
+                BizState last = null; foreach (var b in E.owned) if (last == null || b.bought >= last.bought) last = b;
+                if (last != null && PlaceOf(last.id) != null) return PlaceOf(last.id);
+                return EveryPlace.FindLast(x => x.Group == "Homes" && Owns(x)) ?? EveryPlace[0];
+            }
+        }
+
+        // ---------- My Places ----------
+
+        string placesLand = "all", placesGroup = "All"; string placesPick;
+
+        void OpenMyPlaces()
+        {
+            var body = PhonePage("My Places", "key");
+            var mine = EveryPlace.FindAll(Owns);
+            // Countries on the left, kinds on the right.
+            float x = 0;
+            foreach (var land in new[] { "", "italy", "sweden" })
+            {
+                var l = land; int n = mine.FindAll(p => Nation(p.Land) == l).Count;
+                x += LandChip(body, x, 0, l, LandName(l), n, placesLand == l, () => { placesLand = placesLand == l ? "all" : l; placesPick = null; OpenMyPlaces(); });
+            }
+            float r = PhoneW - 226; IconButton(body, r, 0, 226, 62, "world-map", "See on map", Panel2, Color.white, () => OpenMap(placesLand == "all" ? null : placesLand, null, "Mine"), 22);
+            foreach (var (g, icon) in new[] { ("Cars", "automobile"), ("Business", "briefcase"), ("Homes", "house-with-garden"), ("All", "key") })
+            {
+                string k = g; r -= 84; var b = Box(body, r, 0, 72, 62, placesGroup == k ? Hud.Mint : Panel1, () => { if (k == "Cars") { OpenRidesApp(); return; } placesGroup = k; placesPick = null; OpenMyPlaces(); });
+                Pic(b.transform, icon, 14, 9, 44);
+            }
+            var list = mine.FindAll(p => (placesLand == "all" || Nation(p.Land) == placesLand) && (placesGroup == "All" || (placesGroup == "Homes" ? p.Group == "Homes" : p.Group != "Homes")));
+            const float top = 80; float h = PhoneH - top;
+            if (list.Count == 0)
+            {
+                var none = PhotoCard(body, 0, top, PhoneW, h, PlacePhoto("app-sale"), null, Panel1, false, OpenForSale);
+                CardWords(none, "Nothing here yet", "See what's for sale", 40, 110);
+                IconButton(none, 16, h - 100, 330, 80, "house-with-garden", "For Sale", Hud.Mint, Hud.Ink, OpenForSale);
+                return;
+            }
+            // The last one you bought leads, then what's in this country.
+            var latest = LatestPlace;
+            list.Sort((a, b) => a == b ? 0 : a == latest ? -1 : b == latest ? 1 : (a.Land == Save.abroad) != (b.Land == Save.abroad) ? (a.Land == Save.abroad ? -1 : 1) : EveryPlace.IndexOf(a).CompareTo(EveryPlace.IndexOf(b)));
+            var pick = list.Find(p => p.Key == placesPick) ?? list[0];
+            var big = PhotoCard(body, 0, top, 530, h, PhotoOf(pick), ArtOf(pick), ColorOf(pick), true, () => OpenPlace(pick, OpenMyPlaces));
+            FlagTag(big, pick.Land, LandName(pick.Land), 20, 20);
+            CardWords(big, pick.Name, WhereOf(pick), 36, 104);
+            IconButton(big, 20, h - 104, 490, 84, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(pick), 28);
+            const float cw = 335, ch = 272, gap = 14; var rest = list.FindAll(p => p != pick);
+            var grid = Drag(body, 548, top, PhoneW - 548, h, new Vector2(PhoneW - 548, Mathf.Max(h, (rest.Count + 2) / 3 * (ch + gap) - gap)), "myplaces");
+            for (int i = 0; i < rest.Count; i++)
+            {
+                var p = rest[i];
+                var c = PhotoCard(grid, i % 3 * (cw + gap), i / 3 * (ch + gap), cw, ch, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => { placesPick = p.Key; OpenPlace(p, OpenMyPlaces); });
+                Flag(c, p.Land, 14, 14, 48); CardWords(c, p.Name, WhereOf(p));
+                // What it has: car garage, vault, a problem to look at.
+                float fx = cw - 14;
+                void Has(string icon, Color bg) { fx -= 48; var b = Ui.Panel("Has", c, bg, false, 2f); b.raycastTarget = false; At(b.rectTransform, fx, 14, 44, 44); Pic(b.transform, icon, 6, 6, 32); }
+                var biz = p.Biz != null ? E.Get(p.Key) : null; var dark = new Color(0.06f, 0.08f, 0.14f, 0.88f);
+                if (biz != null && (biz.evt >= 0 || biz.report >= 0)) Has("bell", Hud.Coral);
+                if (p.Home != null) { if (HasUp(p.Home, UpVault)) Has("locked", dark); if (HasUp(p.Home, UpGarage)) Has("automobile", dark); if (OwnsHome(p.Home) == 2) Has("luggage", Hud.Gold); }
+            }
+        }
+
+        // ---------- One place ----------
+
+        void OpenPlace(OwnPlace p, Action back = null)
+        {
+            var body = PhonePage(p.Name, "round-pushpin", back ?? OpenPhone);
+            bool own = Owns(p);
+            var big = PhotoCard(body, 0, 0, 520, PhoneH, PhotoOf(p), ArtOf(p), ColorOf(p), false, null);
+            FlagTag(big, p.Land, p.Land == "" ? "Home" : CityOf(p.Land) + ", " + LandName(p.Land), 20, 20);
+            Words(big, WhereOf(p), 24, PhoneH - 104, 470, 80, 28, Color.white, TextAnchor.LowerLeft);
+            const float x0 = 540, w = PhoneW - x0, third = (w - 28) / 3;
+            void Stat(int k, string icon, string value, string label)
+            {
+                var b = Box(body, x0 + k * (third + 14), 0, third, 112, Panel1); Pic(b.transform, icon, 22, 28, 56);
+                Words(b.transform, value, 96, 20, third - 108, 42, 29, Color.white); Words(b.transform, label, 96, 60, third - 108, 30, 20, Hud.Muted);
+            }
+            var biz = p.Biz != null ? E.Get(p.Key) : null;
+            Stat(0, "money-bag", p.Price > 0 ? "$" + p.Price.ToString("N0") : "Free", own ? p.Price > 0 ? "It cost" : "All yours" : Save.dealOn && p.Price > 0 ? "Dirty cash +25%" : "Price");
+            Stat(1, p.Group == "Homes" ? "house" : "briefcase", p.What, own ? p.Home != null && OwnsHome(p.Home) == 2 ? "Rented to vacationers" : "It's yours" : "For sale");
+            if (biz != null) Stat(2, "busts-in-silhouette", biz.staff.Count + " staff", Money(biz.lastProfit) + " yesterday");
+            else if (p.Biz != null) Stat(2, "soap", "$" + p.Biz.Clean.ToString("N0"), "Cleans a day");
+            else if (p.Shop >= 0) Stat(2, "soap", "$" + Shops[p.Shop].clean.ToString("N0"), "Cleans a night");
+            else if (p.Home != null) { int n = 0; foreach (int bit in new[] { UpGarage, UpVault, UpBook, UpTunnel }) if (own && HasUp(p.Home, bit)) n++; Stat(2, "building-construction", n + " of 4", "Upgrades built"); }
+            else Stat(2, "office-building", R.leases.Count + " leased", OfficeFloors.Length + " floors");
+
+            // The trip, step by step.
+            Words(body, "Your trip from here", x0 + 4, 134, 500, 40, 26, Color.white);
+            var strip = Box(body, x0, 182, w, 236, Panel1);
+            var steps = TripSteps(p); float sw = w / steps.Count;
+            for (int i = 0; i + 1 < steps.Count; i++)
+                for (float d = sw * (i + 0.5f) + 66; d < sw * (i + 1.5f) - 66; d += 22) { var dash = Ui.Panel("Dash", strip.transform, new Color(0.45f, 0.55f, 0.8f, 0.8f), false, 8f); dash.raycastTarget = false; At(dash.rectTransform, d, 78, 12, 5); }
+            for (int i = 0; i < steps.Count; i++)
+            {
+                var (icon, name, sub) = steps[i]; float cx = sw * (i + 0.5f);
+                var disc = Ui.Panel("Step", strip.transform, i == 0 ? Hud.Mint : new Color(0.2f, 0.27f, 0.43f), true); disc.type = Image.Type.Simple; disc.raycastTarget = false; At(disc.rectTransform, cx - 52, 28, 104, 104);
+                Pic(disc.transform, icon, 24, 24, 56);
+                Words(strip.transform, name, cx - sw / 2 + 4, 142, sw - 8, 36, 24, Color.white, TextAnchor.MiddleCenter); Words(strip.transform, sub, cx - sw / 2 + 4, 176, sw - 8, 32, 20, Hud.Muted, TextAnchor.MiddleCenter);
+            }
+
+            const float by = 438; float bh = (PhoneH - by - 14) / 2;
+            var go = IconButton(body, x0, by, own ? w : w * 0.55f, bh, "compass", "Take me there", own ? Hud.Mint : Panel2, own ? Hud.Ink : Color.white, () => TakeMeThere(p), 32);
+            if (!own)
+            {
+                bool can = CanBuy(Save, p.Price);
+                IconButton(body, x0 + w * 0.55f + 14, by, w * 0.45f - 14, bh, "key", p.Price > 0 ? "Buy · " + ShortCash(p.Price) : "Get it", can ? Hud.Mint : Panel1, can ? Hud.Ink : Hud.Muted, () => BuyPlace(p), 30);
+                IconButton(body, x0, by + bh + 14, w, bh, "world-map", "On the map", Panel2, Color.white, () => OpenMap(p.Land, p.Key), 26);
+                return;
+            }
+            var acts = new List<(string icon, string text, Action go)> { ("world-map", "On the map", () => OpenMap(p.Land, p.Key)) };
+            Action self = () => OpenPlace(p, back);
+            if (p.Biz != null) { acts.Add(("briefcase", "Run it", () => OpenFrom(self, () => OpenCeo(p.Key, 0)))); acts.Add(("busts-in-silhouette", "Staff", () => OpenFrom(self, () => OpenCeo(p.Key, 1)))); }
+            else if (p.Shop >= 0 || p.Group == "Offices") acts.Add(("briefcase", "Run it", () => OpenFrom(self, () => OpenRealtyApp(p.Shop >= 0 ? 2 : 0))));
+            if (p.Home != null)
+            {
+                acts.Add(("building-construction", "Upgrades", () => OpenFrom(self, () => OpenHomeUps(p.Home))));
+                int tab = p.Home.Kind == "beach" ? 3 : p.Home.Kind == "italy" ? 4 : p.Home.Kind == "sweden" ? 5 : p.Home.Kind == "cabin" ? 6 : -1;
+                if (tab > 0) acts.Add(("luggage", OwnsHome(p.Home) == 2 ? "Move back in" : "Rent it out", () => OpenFrom(self, () => OpenRealtyApp(tab))));
+                if (p.Key == "maple") acts.Add(("couch-and-lamp", "Rooms", () => OpenFrom(self, OpenUpgrades)));
+            }
+            float aw = (w - 14 * (acts.Count - 1)) / acts.Count;
+            for (int i = 0; i < acts.Count; i++) IconButton(body, x0 + i * (aw + 14), by + bh + 14, aw, bh, acts[i].icon, acts[i].text, Panel2, Color.white, acts[i].go, 25);
+        }
+
+        /// What's between you and its front door.
+        List<(string icon, string name, string sub)> TripSteps(OwnPlace p)
+        {
+            var steps = new List<(string, string, string)>(); string here = Save.abroad; int guard = 0;
+            string Far(Vector3 a, Vector3 b) { float m = Flat(a - b).magnitude; return m < 1000 ? Mathf.RoundToInt(m / 10) * 10 + " m" : (m / 1000).ToString("0.0") + " km"; }
+            bool door = DoorOf(p, out var at, out _); string own = p.Group == "Homes" ? "house-with-garden" : p.Biz != null && BizPics.TryGetValue(p.Key, out var pic) ? pic : "office-building";
+            if (here == p.Land) steps.Add((InCar ? "automobile" : here == "" ? "automobile" : "taxi", here == "" || InCar ? "Drive" : "Taxi", door ? Far(MapMe, at) : ""));
+            while (here != p.Land && guard++ < 3)
+            {
+                string hop = NextHop(here, p.Land); bool train = here == "norrland" || hop == "norrland";
+                var gate = GateOf(here, train);
+                if (steps.Count == 0) steps.Add(("automobile", "Drive", Far(MapMe, gate)));
+                steps.Add(train ? ("luggage", CityOf(here), "Station") : ("passport-control", here == "" ? "Maple" : CityOf(here), "Airport"));
+                steps.Add(train ? ("locomotive", "Night train", "$" + TrainFare) : ("airplane", "Fly to " + (hop == "" ? "Maple City" : LandName(hop)), "from $" + Fare(here, hop, 0).ToString("N0")));
+                here = hop;
+                if (here == p.Land && here != "" && here != "norrland") { var land = LandMap.Of(here); if (land != null && door) steps.Add(("taxi", "Taxi", "$" + (12 + Mathf.RoundToInt(Flat(new Vector3(land.airX, 0, land.airZ) - at).magnitude / 1000 * 6)))); }
+            }
+            steps.Add((own, p.Group == "Homes" ? "Your place" : p.What, "Front door"));
+            if (!Owns(p) && p.Group == "Homes") steps[steps.Count - 1] = (own, "The house", "Front door");
+            return steps;
+        }
+
+        // ---------- Buying ----------
+
+        void BuyPlace(OwnPlace p)
+        {
+            if (Owns(p)) return;
+            if (!CanBuy(Save, p.Price)) { Toast(ShortBy(Save, p.Price), true); return; }
+            if (p.Key == "tower" || p.Key == "halden") { OpenFrom(() => OpenPlace(p), () => OpenRealtyApp(0)); return; }   // pay in full, or with the bank
+            if (p.Key == "cottage") { TakeMeThere(p); return; }
+            if (p.Biz != null) { BuyBiz(p.Key); return; }
+            if (p.Shop >= 0) { BuyShop(p.Key); return; }
+            switch (p.Home.Kind)
+            {
+                case "villa": BuyVilla(); break;
+                case "beach": BuyBeachHome(p.Home.K); break;
+                case "cabin": BuyCabin(p.Home.K); break;
+                case "italy": BuyItalyHome(p.Home.K); break;
+                case "sweden": BuySwedenHome(p.Home.K); break;
+            }
+        }
+
+        /// Called wherever a home or business is bought: says what it is, which country it's in and the way there.
+        void JustBought(string key)
+        {
+            var p = PlaceOf(key);
+            if (p == null) return;
+            Save.lastPlace = key;
+            Dash.PinsChanged();
+            if (!Shooting || OnlyShots == "phone") bought = key;      // shown a moment later, over whatever screen sold it to you
+        }
+
+        string bought;
+
+        void ShowBought(string key)
+        {
+            var p = PlaceOf(key);
+            var layer = Hud.OpenOverlay("It's yours");
+            var bg = Ui.Panel("Back", layer, Shapes.Hex("#0D1424")); bg.sprite = null; Ui.Stretch(bg.rectTransform, -200, -200, -100, -100);
+            var photo = PhotoOf(p);
+            if (photo != null)
+            {
+                var img = Ui.Rect("Photo", layer).gameObject.AddComponent<Image>(); img.sprite = photo; img.raycastTarget = false;
+                Ui.Place(img.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(120, 0), new Vector2(1500, 1500 * photo.rect.height / photo.rect.width));
+                var side = Ui.Rect("Side", layer).gameObject.AddComponent<Image>(); side.sprite = Fade; side.raycastTarget = false; side.color = new Color(1, 1, 1, 1);
+                Ui.Place(side.rectTransform, new Vector2(1, 0.5f), Center, new Vector2(-630, 0), new Vector2(1500, 1500)); side.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
+                Instantiate(side.gameObject, layer).name = "Side 2";      // twice, so the photo's edge melts all the way into the dark
+                var veil = Ui.Panel("Veil", layer, new Color(0.05f, 0.08f, 0.14f, 0.45f)); veil.sprite = null; veil.raycastTarget = false; Ui.Stretch(veil.rectTransform, -200, -200, -100, -100);
+            }
+            var box = Ui.Rect("Words", layer); Ui.Place(box, Center, Center, Vector2.zero, new Vector2(PageW, PageH));
+            Pic(box, "party-popper", 60, 56, 86); Words(box, "It's yours", 166, 62, 500, 74, 40, Hud.Gold);
+            Words(box, p.Name, 60, 158, 900, 100, 82, Color.white);
+            Flag(box, p.Land, 60, 282, 74); Words(box, p.Land == Save.abroad && p.Land == "" ? "It's in " + WhereOf(p) : "It's in " + CityOf(p.Land) + ", " + LandName(p.Land), 154, 276, 800, 62, 40, Color.white);
+            bool far = p.Land != Save.abroad;
+            Words(box, far ? "You're in " + (Save.abroad == "" ? "Maple City" : LandName(Save.abroad)) + " right now. We'll get you there step by step." : p.Biz != null ? p.Biz.Boss + " left the keys at the front desk." : "The keys are under the mat.", 60, 346, 880, 50, 26, Hud.Muted, TextAnchor.MiddleLeft, false);
+            IconButton(box, 60, 540, 450, 130, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 36);
+            IconButton(box, 530, 540, 330, 130, "world-map", "See on map", new Color(0.16f, 0.21f, 0.34f), Color.white, () => OpenMap(p.Land, p.Key), 28);
+            if (DoorOf(p, out var at, out _))
+            {
+                var frame = PhotoCard(box, 1010, 110, 590, 560, null, null, Color.white, false, () => OpenMap(p.Land, p.Key)); frame.GetComponent<Image>().color = Color.white;
+                var inner = (RectTransform)frame.Find("Frame"); Ui.Stretch(inner, 8, 8, 8, 8);
+                MapInto(frame, p.Land, Flat2(at), 1.1f, 574, 544); Destroy(inner.Find("Fade").gameObject);
+                MapPhotoPin(frame, p, 295, 264, 96);
+            }
+            Hud.RoundButton(layer, "close", new Color(0, 0, 0, 0.5f), Color.white, 72, Hud.CloseModal, out var x);
+            Ui.Place(x.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -30), new Vector2(72, 72));
+        }
+
+        /// A round photo on a map with a ring (green for a home, gold for a business) and its name under it.
+        void MapPhotoPin(Transform p, OwnPlace m, float x, float y, float size)
+        {
+            var ring = Ui.Panel("Ring", p, m.Group == "Homes" ? Hud.Mint : Hud.Gold, true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - size / 2, y - size / 2, size, size);
+            RoundPhoto(ring.transform, m, size - 12, 6);
+            Words(p, m.Name, x - 160, y + size / 2 + 4, 320, 36, 22, Hud.Ink, TextAnchor.MiddleCenter);
+        }
+
+        static void RoundPhoto(Transform ring, OwnPlace m, float size, float inset)
+        {
+            var disc = Ui.Panel("Disc", ring, ColorOf(m), true); disc.type = Image.Type.Simple; disc.raycastTarget = false; Ui.Stretch(disc.rectTransform, inset, inset, inset, inset);
+            disc.gameObject.AddComponent<Mask>(); var photo = PlacePhoto(m.Key);
+            if (photo == null) { var a = Hud.Art(disc.transform, ArtOf(m), Vector2.zero, size * 0.7f); a.rectTransform.anchorMin = new Vector2(0.14f, 0.14f); a.rectTransform.anchorMax = new Vector2(0.86f, 0.86f); a.rectTransform.offsetMin = a.rectTransform.offsetMax = Vector2.zero; return; }
+            var img = Ui.Rect("Photo", disc.transform).gameObject.AddComponent<Image>(); img.sprite = photo; img.raycastTarget = false; Ui.Stretch(img.rectTransform);
+        }
+
+        // ---------- Take me there ----------
+
+        class TripTo { public string Name, Land; public Vector3 At; public float Face; }
+
+        string tripLand; float tripClock; bool tripAsk;
+
+        TripTo Trip
+        {
+            get
+            {
+                var f = (Save.trip ?? "").Split('|'); if (f.Length < 6) return null;
+                float N(int i) => float.TryParse(f[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0;
+                return new TripTo { Land = f[0], At = new Vector3(N(1), N(2), N(3)), Face = N(4), Name = f[5] };
+            }
+        }
+
+        void TakeMeThere(OwnPlace p)
+        {
+            if (!DoorOf(p, out var at, out float face)) { Toast("There's no road to " + p.Name + " yet.", true); return; }
+            TakeMeThere(p.Name, p.Land, at, face);
+        }
+
+        void TakeMeThere(string name, string land, Vector3 at, float face)
+        {
+            Hud.CloseModal(); mapPad = null;
+            string S(float v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            Save.trip = land + "|" + S(at.x) + "|" + S(at.y) + "|" + S(at.z) + "|" + S(face) + "|" + name.Replace('|', ' ');
+            tripAsk = true; TripNext();
+        }
+
+        static string NextHop(string here, string to) => here == "norrland" ? "sweden" : to == "norrland" && here != "sweden" ? "sweden" : to;
+
+        /// Where you leave a country from: the airport doors, or the night train.
+        Vector3 GateOf(string land, bool train)
+        {
+            if (land == "") return PocketPet.Town.TerminalStand;
+            if (train) return land == "norrland" ? Norrland.Station : LandOf("sweden").W(100, 0, 261.2f);
+            var m = LandMap.Of(land); return m != null ? new Vector3(m.airX, m.airY, m.airZ) : LandOf(land).DoorStand;
+        }
+
+        /// The next leg of your trip, from wherever you are now.
+        void TripNext()
+        {
+            var t = Trip; if (t == null) return;
+            string here = Save.abroad; tripLand = here;
+            if (here == t.Land)
+            {
+                if (airIn != null || Inside && here != "") { tripAsk = true; tripLand = null; Toast(airIn != null ? "Head out of the airport. The way to " + t.Name + " starts outside." : "Head outside. The way to " + t.Name + " starts there."); return; }
+                if (tripAsk && LandHere != null && !InCar && Flat(t.At - MePos).magnitude > 150) { tripAsk = false; TripRideDial(t); return; }
+                tripAsk = false; WayToDoor(t); return;
+            }
+            string hop = NextHop(here, t.Land); bool train = here == "norrland" || hop == "norrland"; string goal = hop == "" ? "home" : LandName(hop);
+            if (!train && !(Save.ticketTo == hop && Save.ticketFrom == here && HasTicket))
+            {
+                if (tripAsk) { tripAsk = false; PickFare(hop); }      // BuyTicket carries on from here
+                return;
+            }
+            tripAsk = false;
+            if (airIn != null && !train) { Toast(Save.checkedIn ? "Your flight to " + CityOf(hop) + " leaves from Gate " + MyGate + "." : "Check in at a desk for your flight to " + CityOf(hop) + "."); return; }
+            string gate = train ? (here == "norrland" ? "Kiruvik station" : "Norrhamn Centralen") : AirportName(here);
+            SetWaypoint(GateOf(here, train), gate + (train ? ", then the night train" : ", then fly " + (hop == "" ? "home" : "to " + goal)), () => Toast(train ? "Buy a sleeper ticket here. " + t.Name + " is at the other end." : "Go in and check in for your flight to " + CityOf(hop) + "."));
+        }
+
+        void WayToDoor(TripTo t) => SetWaypoint(t.At, t.Name, () => Save.trip = "");
+
+        /// In the right country but not at the door: how do you want to go?
+        void TripRideDial(TripTo t)
+        {
+            float km = Flat(t.At - MePos).magnitude / 1000; int fare = 12 + Mathf.RoundToInt(km * 6); var land = LandHere;
+            var items = new List<RadialDial.Item>
+            {
+                new RadialDial.Item { Label = "Taxi", Icon = "taxi", Tag = "$" + fare, Sub = "Right to the front door", Tint = Hud.Mint, Enabled = CanBuy(Save, fare), Pick = () => { Save.trip = ""; TaxiTo(land, new AwayPlace { Name = t.Name, Go = t.At, Face = t.Face }, fare); } },
+                new RadialDial.Item { Label = "Walk", Icon = "man-running", Tag = km.ToString("0.0") + " km", Sub = "Follow the blue arrow", Pick = () => WayToDoor(t) },
+            };
+            if (renting && MyCar != null) items.Add(new RadialDial.Item { Label = "Your rental", Icon = "automobile", Sub = "It's parked where you left it. The way shows once you drive", Pick = () => WayToDoor(t) });
+            else if (land.Id != "norrland") items.Add(new RadialDial.Item { Label = "Rent a car", Icon = "automobile", Tag = "$90", Sub = "From the desk by the airport", Pick = () => SetWaypoint(land.Rental + new Vector3(0, 0, 1.4f), "Car rental, then " + t.Name, () => WayToDoor(t)) });
+            Hud.OpenDial("To " + t.Name, items, new RadialDial.Options { Icon = "compass", Closed = () => WayToDoor(t) });
+        }
+
+        /// Carries the trip on by itself once you're off the plane or the train and outside.
+        void TripTick()
+        {
+            PhotosTick();
+            if (bought != null && !InCar && !flying) { var key = bought; bought = null; ShowBought(key); }
+            tripClock -= Time.unscaledDeltaTime; if (tripClock > 0) return; tripClock = 0.5f;
+            if (string.IsNullOrEmpty(Save.trip) || flying || onTrain || boarded || Hud.Busy || airIn != null || Inside && Save.abroad != "") return;
+            if (tripLand == Save.abroad || Save.abroad != "" && LandHere == null) return;
+            bool resumed = tripLand == null && !tripAsk; tripAsk = !resumed; TripNext();
+        }
+    }
+}

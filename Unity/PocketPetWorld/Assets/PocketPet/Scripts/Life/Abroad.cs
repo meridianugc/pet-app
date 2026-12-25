@@ -38,6 +38,7 @@ namespace PocketPet
             public readonly List<Rect> Water = new List<Rect>();   // canals, river, sea: boats float here
             public readonly Dictionary<long, List<int>> hash = new Dictionary<long, List<int>>();
             public readonly List<Transform> Always = new List<Transform>();   // landmarks seen from anywhere
+            public readonly List<Way> Ways = new List<Way>();   // every street and road with its name: the map, the route and the road markings
 
             public Vector3 W(float x, float z) => new Vector3(Origin.x + x, 0, Origin.y + z);
             public Vector3 W(float x, float y, float z) => new Vector3(Origin.x + x, y, Origin.y + z);
@@ -81,13 +82,71 @@ namespace PocketPet
                 foreach (var w in Water) if (w.Contains(q)) return true;
                 return false;
             }
-            public bool OnRoad(Vector2 q) { foreach (var r in Roads) if (r.Contains(q)) return true; return false; }
+            public bool OnRoad(Vector2 q) { foreach (var r in Roads) if (r.Contains(q)) return true; return NearWay(q, 0) != null; }
+
+            /// The road whose edge is within pad metres of q, or null.
+            public Way NearWay(Vector2 q, float pad)
+            {
+                foreach (var w in Ways) if (w.Gap(q) < pad) return w;
+                return null;
+            }
 
             public string DistrictAt(Vector3 p)
             {
                 var q = new Vector2(p.x, p.z);
                 foreach (var (r, n) in Districts) if (r.Contains(q)) return n;
                 return Name;
+            }
+        }
+
+        /// A street or country road: its middle line in world x and z, finely cut along the curves.
+        public class Way
+        {
+            public string Name;
+            public int Kind;        // 0 city street, 1 country road, 2 gravel, 3 packed snow
+            public float Width;     // edge to edge of what you drive on
+            public bool Main;       // named big on the map
+            public float Lift;      // how far its surface sits above the ground (a bridge deck)
+            public readonly List<Vector2> P = new List<Vector2>();
+            public readonly List<float> S = new List<float>();   // metres from the start at each point
+            public Rect Box;
+            public float Len => S.Count == 0 ? 0 : S[S.Count - 1];
+
+            public void Close()
+            {
+                S.Clear(); float s = 0; var lo = P[0]; var hi = P[0];
+                for (int i = 0; i < P.Count; i++)
+                {
+                    if (i > 0) s += (P[i] - P[i - 1]).magnitude;
+                    S.Add(s); lo = Vector2.Min(lo, P[i]); hi = Vector2.Max(hi, P[i]);
+                }
+                Box = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
+            }
+
+            /// The point s metres along, and which way the road runs there.
+            public Vector2 At(float s, out Vector2 dir)
+            {
+                int lo = 0, hi = P.Count - 2;
+                while (lo < hi) { int m = (lo + hi + 1) / 2; if (S[m] <= s) lo = m; else hi = m - 1; }
+                var d = P[lo + 1] - P[lo]; float l = Mathf.Max(d.magnitude, 1e-4f); dir = d / l;
+                return P[lo] + dir * Mathf.Clamp(s - S[lo], 0, l);
+            }
+
+            /// Metres from q to the road's edge (negative on the road, far away once it's clearly off it).
+            public float Gap(Vector2 q) => Gap(q, out _);
+
+            public float Gap(Vector2 q, out float along)
+            {
+                along = 0;
+                if (q.x < Box.xMin - 60 || q.x > Box.xMax + 60 || q.y < Box.yMin - 60 || q.y > Box.yMax + 60) return 1000;
+                float best = 1e12f;
+                for (int i = 0; i + 1 < P.Count; i++)
+                {
+                    var ab = P[i + 1] - P[i]; float t = Mathf.Clamp01(Vector2.Dot(q - P[i], ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
+                    float d = (P[i] + ab * t - q).sqrMagnitude;
+                    if (d < best) { best = d; along = Mathf.Lerp(S[i], S[i + 1], t); }
+                }
+                return Mathf.Sqrt(best) - Width / 2;
             }
         }
 
@@ -163,6 +222,10 @@ namespace PocketPet
 
         public static string District(Vector3 p) { var l = At(p); return l == null ? null : l.DistrictAt(p); }
 
+        /// How far round you the ground is switched on: further while a plane carries you along the runway.
+        public static float Sight { get => sight; set { if (sight == value) return; sight = value; lastTile = new Vector2Int(int.MinValue, 0); streamClock = 0; } }
+        static float sight = ShowRadius;
+
         /// Switch on the tiles near you, off the rest. Cheap: runs twice a second.
         public static void Stream(Vector3 me, bool force = false)
         {
@@ -182,7 +245,7 @@ namespace PocketPet
                 foreach (var kv in l.Tiles)
                 {
                     var c = new Vector2((kv.Key.x + 0.5f) * TileSize, (kv.Key.y + 0.5f) * TileSize);
-                    bool on = (c - new Vector2(me.x, me.z)).magnitude < ShowRadius;
+                    bool on = (c - new Vector2(me.x, me.z)).magnitude < sight;
                     if (kv.Value.gameObject.activeSelf != on) kv.Value.gameObject.SetActive(on);
                 }
             }
@@ -279,7 +342,7 @@ namespace PocketPet
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
-            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear();
+            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear();
         }
 
         /// Frees every country except keep (null = keep none).

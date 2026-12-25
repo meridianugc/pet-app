@@ -1,0 +1,40 @@
+standing: cargo 3
+standing: drift1 4
+standing: drift-1 8
+standing: globe3.6 2
+standing: globe3.9 39
+standing: globe4.1 10
+standing: globe4.4 2
+standing: globe4.6 39
+standing: highway 49
+standing: pine0 27
+standing: pine1 8
+standing: pine-1 15
+standing: pine2 15
+standing: pine3 4
+standing: pine4 17
+standing: pine5 4
+standing: signal 709
+street lamp, square: NO POLE TO HIT
+street lamp, square: NO POLE TO HIT
+street lamp, square: NO POLE TO HIT
+street lamp, square: NO POLE TO HIT
+street lamp, square: NO POLE TO HIT
+street lamp, square: NO POLE TO HIT
+street lamp, corner: NO POLE TO HIT
+street lamp, corner: NO POLE TO HIT
+street lamp, sliding: NO POLE TO HIT
+street lamp, sliding: NO POLE TO HIT
+street lamp, sliding: NO POLE TO HIT
+signal at 20: 19.5 -> 18.0 m/s, flew 21.7 m, whole pole 2.2 m up, at rest after 1.5 s, lies at 0 deg, lowest end 0.00, length 5.1, other bumps 0.0
+highway lamp at 30: 29.4 -> 27.4 m/s, flew 119.7 m, whole pole 5.1 m up, at rest after 4.9 s, lies at 0 deg, lowest end 0.13, length 9.0, other bumps 0.0
+drift park: MISSED at (-202.50, 0.00, 297.43)
+drift park: MISSED at (-329.56, 0.00, 231.97)
+bay2: none anywhere
+bay1: none anywhere
+globe3.9 at 16: 15.6 -> 14.3 m/s, flew 42.0 m, whole pole 1.6 m up, at rest after 2.6 s, lies at 0 deg, lowest end 0.03, length 4.2, other bumps 0.0
+globe4.6 at 16: 15.6 -> 14.3 m/s, flew 29.5 m, whole pole 1.5 m up, at rest after 1.6 s, lies at 0 deg, lowest end 0.00, length 4.9, other bumps 0.0
+pine2 at 16: 15.6 -> 14.3 m/s, flew 42.9 m, whole pole 1.5 m up, at rest after 2.8 s, lies at 0 deg, lowest end 0.03, length 5.8, other bumps 0.0
+pine0 at 16: 14.7 -> 13.4 m/s, flew 39.5 m, whole pole 1.4 m up, at rest after 2.6 s, lies at 0 deg, lowest end 0.03, length 5.8, other bumps 0.0
+cargo: NO POLE TO HIT
+gone for 45 s: 9 were down, 0 still are
