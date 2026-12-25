@@ -356,7 +356,7 @@ namespace PocketPet
             {
                 foreach (var a in b.Far) a(b.Shades[4]);
                 foreach (var t in b.Trees) FarTree(t.Real ? b.Shades[4] : b.K, t.At - b.At, t);
-                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glow, at, kind, yaw);
+                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glows, at, kind, yaw);
                 return;
             }
             b.Go = new GameObject("Block"); b.Go.transform.SetParent(euroRoot, false); b.Go.transform.position = b.At;

@@ -253,7 +253,7 @@ namespace PocketPet
             });
             CloseFronts(b.F, k, s.Name);
         }
-        static void BayYardLamp(Kit d, BayLot b, float x, float z, Material flag) { BayLamp(d, b.W(x, 0, z), b.Yaw + 90, true); d.Box(flag, b.W(x + 0.5f, 4.6f, z), V(0.8f, 1.8f, 0.03f), b.Yaw, 0.5f, true, true); }
+        static void BayYardLamp(Kit d, BayLot b, float x, float z, Material flag) { BayLamp(d, b.W(x, 0, z), b.Yaw + 90, true, flag); }
 
         // ---------- Keystone Construction ----------
 

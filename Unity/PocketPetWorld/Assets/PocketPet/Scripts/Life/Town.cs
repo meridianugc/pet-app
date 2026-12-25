@@ -255,6 +255,7 @@ namespace PocketPet
                 Shapes.Box(g, V(0, 4.45f + y + 0.17f, 0.26f), V(0.34f, 0.03f, 0.14f), Shapes.Mat(Shapes.Hex("#1A1C22"), 0.3f), "Visor");
                 return b.GetComponent<Renderer>();
             }
+            PocketPet.Pole.Of(g.gameObject, 5.1f, Vector3.zero).Kind = "signal";
             n.Heads.Add((horizontal, Lamp(0.4f), Lamp(0f), Lamp(-0.4f)));
             Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
         }
@@ -683,12 +684,12 @@ namespace PocketPet
 
         /// The warm patch a lamp throws on the ground. Drawn, because a phone can't afford a real
         /// light in every lamp.
-        void LightPool(Vector3 at, Vector3 facing, float deep, float wide)
+        GameObject LightPool(Vector3 at, Vector3 facing, float deep, float wide)
         {
             if (poolGlow == null)
             {
                 var template = Resources.Load<Material>("PocketPet/Pool");
-                if (template == null) return;
+                if (template == null) return null;
                 poolGlow = new Material(template) { name = "Lamp light on the ground" };
                 Shapes.SetColor(poolGlow, new Color(1f, 0.82f, 0.56f, 1)); poolGlow.SetFloat("_Strength", 6);
                 poolMesh = new Mesh { name = "Lamp pool" };
@@ -705,6 +706,7 @@ namespace PocketPet
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = poolGlow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             LampGlows.Add(r);
+            return go;
         }
 
         void StreetLamp(Vector3 at, Vector3 toRoad, bool mayLight = true)
@@ -719,7 +721,9 @@ namespace PocketPet
             Shapes.RoundedBox(g, V(0, 5.5f, 1.55f), V(0.42f, 0.16f, 0.7f), Pole, "Head", false, 0.06f);
             var glow = Shapes.Box(g, V(0, 5.41f, 1.55f), V(0.34f, 0.02f, 0.6f), Shapes.Glow(Shapes.Hex("#FFE2A8")), "Glow");
             LampGlows.Add(glow.GetComponent<Renderer>());
-            LightPool(at + toRoad * 1.9f + V(0, 0.135f, 0), toRoad, 9.5f, 13);
+            var pole = PocketPet.Pole.Of(g.gameObject, 5.6f, Vector3.forward).Bulb(glow.transform);
+            var pool = LightPool(at + toRoad * 1.9f + V(0, 0.135f, 0), toRoad, 9.5f, 13);
+            if (pool != null) pole.Glare(pool.transform);
             Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
             // A light only every few lamps, to stay quick on phones.
             if (mayLight && ++lampsMade % 4 == 0)
@@ -728,7 +732,7 @@ namespace PocketPet
                 l.transform.SetParent(g, false);
                 l.transform.localPosition = V(0, 5.2f, 1.55f);
                 l.type = LightType.Point; l.range = 11; l.intensity = 1.1f; l.color = Shapes.Hex("#FFD9A0"); l.shadows = LightShadows.None;
-                StreetLights.Add(l);
+                StreetLights.Add(l); pole.Bulb(l.transform);
             }
         }
 
