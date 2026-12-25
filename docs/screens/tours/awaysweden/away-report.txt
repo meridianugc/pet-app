@@ -1,6 +1,6 @@
 owned: Hotell Nordstjärnan True
 ok    in the terminal over your shoulder
-terminal took 214 ms at its longest piece, 2.04 GB used
+terminal took 237 ms at its longest piece, 2.21 GB used
 ok    used PASSKONTROLL
 ok    through passport control
 ok    used BAGAGEBAND
@@ -14,4 +14,4 @@ ok    there's a route by road
 stuck at -994,148
 drove 146 s, longest stop 6.0 s, not there yet, now at -994,148
 ok    standing at your place
-done, 2.28 GB used
+done, 2.36 GB used
