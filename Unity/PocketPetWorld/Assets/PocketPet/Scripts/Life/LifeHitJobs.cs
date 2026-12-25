@@ -20,6 +20,8 @@ namespace PocketPet
             string why = !Save.dealOn ? "Meet Vic first" : !HasSniper ? "Buy a rifle first" : Save.ammo[3] <= 0 ? "No rifle rounds" : contract != null ? "Finish this job first" : null;
             buttons.Add((why ?? (hitQueued ? "Job waiting" : "Take a job"), why == null && !hitQueued, () => { Hud.CloseModal(); AcceptHitJob(); }));
             if (hitQueued) buttons.Add(("Cancel the job", true, () => { hitQueued = false; Hud.CloseModal(); Toast("Vic: \"Fine. I'll find someone else.\""); }));
+            string near = !Save.dealOn ? "Meet Vic first" : Save.guns.Count == 0 && Save.knives.Count == 0 ? "Get a knife or a gun first" : closeHit != null ? "On your map" : null;
+            if (contract == null && !hitQueued) buttons.Add((near ?? "Up close", near == null, () => { Hud.CloseModal(); AcceptCloseHit(); }));
             HustleCard(body, 0, "Vic's contracts", "run", "#B23A30", lines, buttons);
 
             var spots = new List<(string, bool, Action)>();

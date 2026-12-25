@@ -218,7 +218,7 @@ namespace PocketPet
             return card.rectTransform;
         }
 
-        void Stat(RectTransform card, float w, int row, string label, float v)
+        void Stat(RectTransform card, float w, float row, string label, float v)
         {
             float y = -196 - row * 46;
             var l = Ui.Label(label, card, label, 18, Hud.Muted, true, TextAnchor.MiddleLeft);
@@ -233,11 +233,11 @@ namespace PocketPet
         static readonly Color ShelfBack = new Color(0.2f, 0.225f, 0.3f);
 
         /// The product itself, photographed, on the shelf part of the card.
-        void Shelf(RectTransform card, float w, string key, Func<Transform, GameObject> build, float yaw = 62, float pitch = 10)
+        void Shelf(RectTransform card, float w, string key, Func<Transform, GameObject> build, float yaw = 62, float pitch = 10, float tall = 112)
         {
             var back = Ui.Panel("Shelf", card, ShelfBack, false, 2f);
-            Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -78), new Vector2(w - 20, 112));
-            Photo.Into(back.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(w - 36, 100), key, ShelfBack, build, yaw, pitch);
+            Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -78), new Vector2(w - 20, tall));
+            Photo.Into(back.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(w - 36, tall - 12), key, ShelfBack, build, yaw, pitch);
         }
 
         void Shelf(RectTransform card, float w, string icon)
@@ -358,20 +358,23 @@ namespace PocketPet
                 int kind = k;
                 var a = Arms.Armor[k];
                 var card = ShopCard(area, k - 1, 3, a.color == "#2A2D33" ? "#3A3E46" : "#8A7A5A", "Body armor", a.name, out float w);
-                Shelf(card, w, "vest" + k, p => Arms.Vest(p, kind), 200, 6);
-                Stat(card, w, 0, "Protection", a.max / 100f);
-                var note = Ui.Label("Note", card, "Soaks up most of each hit until it's shot through.", 18, Hud.Muted, false, TextAnchor.UpperLeft);
-                Ui.Place(note.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -262), new Vector2(w - 36, 60));
+                Shelf(card, w, "vest" + k, p => Arms.Vest(p, kind), 200, 6, 270);
+                Stat(card, w, 3.5f, "Protection", a.max / 100f);
                 bool wearing = Save.armorKind == k;
                 if (wearing && Save.armor >= a.max - 0.5f) CardButton(card, w, "Wearing it", false, null);
                 else if (wearing) { int cost = RefillCost(); CardButton(card, w, "Repair · $" + cost, CanBuy(Save, cost), () => { Spend(cost, "Armor repair"); Save.armor = a.max; Sfx("jingle_money", 0.5f); OpenOutfitters(1); }); }
                 else CardButton(card, w, "Buy · $" + a.price.ToString("N0"), CanBuy(Save, a.price), () => { Spend(a.price, a.name); Save.armorKind = kind; Save.armor = a.max; Sfx("jingle_money", 0.5f); Burst(You.Head, Shapes.Hex("#4FA3FF")); Toast(a.name + " on. Your armor shows next to your health when it matters."); OpenOutfitters(1); });
             }
             var status = ShopCard(area, 2, 3, "#2F3542", "What you're wearing", Save.armorKind == 0 ? "No armor" : Arms.Armor[Save.armorKind].name, out float sw);
-            Shelf(status, sw, Save.armorKind == 0 ? "t-shirt" : "shield");
-            Blurb(status, sw, Save.armorKind == 0 ? "Nothing between you and a bad night." : "Armor " + Mathf.RoundToInt(Save.armor) + " of " + Arms.Armor[Save.armorKind].max + ".\nHealth " + Mathf.RoundToInt(Save.hp) + " of 100.", -300);
-            if (Save.armorKind > 0) Stat(status, sw, 0, "Armor left", Save.armor / Arms.Armor[Save.armorKind].max);
-            Stat(status, sw, 1, "Health", Save.hp / 100f);
+            // Your own vest, with the holes it has right now.
+            if (Save.armorKind == 0) Shelf(status, sw, "t-shirt");
+            else
+            {
+                int worn = Save.armorKind, hit = Vests.HolesAt(Save.armor / Arms.Armor[worn].max);
+                Shelf(status, sw, "vest" + worn + "hit" + hit, p => Vests.Show(p, worn, hit), 200, 6, 270);
+                Stat(status, sw, 3.5f, "Armor " + Mathf.RoundToInt(Save.armor) + " of " + Arms.Armor[worn].max, Save.armor / Arms.Armor[worn].max);
+            }
+            Stat(status, sw, Save.armorKind == 0 ? 0 : 4.6f, "Health " + Mathf.RoundToInt(Save.hp) + " of 100", Save.hp / 100f);
         }
 
         int RefillCost() => Save.armorKind == 0 ? 0 : Mathf.Max(20, Mathf.RoundToInt((1 - Save.armor / Arms.Armor[Save.armorKind].max) * Arms.Armor[Save.armorKind].price * 0.4f));
@@ -439,7 +442,7 @@ namespace PocketPet
         void OpenVicArms()
         {
             Hud.OpenModal("Vic's back room", new Vector2(1320, 720), out var body);
-            var head = Ui.Label("Head", body, "\"No permit, no paperwork, no refunds.\"   ·   Cash $" + Save.money.ToString("N0") + "   ·   Dirty $" + Save.dirty.ToString("N0") + "   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100", 22, Hud.Gold, true, TextAnchor.MiddleLeft);
+            var head = Ui.Label("Head", body, "Cash $" + Save.money.ToString("N0") + "   ·   Dirty $" + Save.dirty.ToString("N0") + "   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100", 22, Hud.Gold, true, TextAnchor.MiddleLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 54));
             var area = Ui.Rect("Area", body);
             Ui.Stretch(area, 0, 0, 72, 0);
@@ -450,6 +453,11 @@ namespace PocketPet
             var right = Ui.Rect("Ammo", area);
             Ui.Place(right, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(540, 548));
             AmmoCards(right, new[] { 0, 1, 2, 3 }, 1.3f, true);
+            ThrowableTray(body);
+            // The knives, on their own tray.
+            var tray = Hud.Card("Knives", body, Shapes.Hex("#5A3A34")); Ui.Place(tray.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 4), new Vector2(330, 62));
+            tray.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); OpenKnives(); });
+            for (int i = 0; i < Knives.All.Length; i++) { var pic = Hud.Art(tray.transform, GunArt.Icon(Knives.All[i].Key), new Vector2(-117 + i * 78, 0), 74); pic.raycastTarget = false; }
         }
 
         // ---------- The range ----------

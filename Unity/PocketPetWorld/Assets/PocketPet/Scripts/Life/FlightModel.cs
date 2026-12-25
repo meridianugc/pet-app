@@ -1,0 +1,124 @@
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// How the Skylark flies: about 1,080 kg, 16 square metres of wing, 160 horsepower. Lift, drag, weight and
+    /// thrust are the real sums, so it needs speed to fly, climbs by spending power, turns by banking, floats over
+    /// the runway and stalls when it's too slow. The stick asks for a bank and a climb, not for raw control
+    /// surfaces: let go and it levels itself and holds its height for as long as it has the speed.
+    /// Nothing here knows about the town. Pos is where the wheels are.
+    public class FlightModel
+    {
+        public Vector3 Pos;
+        public float V, Gamma, Yaw, Pitch, Bank;             // metres a second, degrees (climb, heading, nose, right wing down)
+        public float Lever, Power;                           // the throttle, and the engine catching up with it
+        public int FlapSetting; public float FlapDeg;        // 0 to 3, ten degrees each
+        public bool OnGround = true, Stalled;
+        public float Shake, Alpha, Climb, Load = 1, SteerDeg;
+        /// Set when the wheels meet the ground; whoever runs this reads it and clears it.
+        public bool Touched; public float TouchSink, TouchBank, TouchPitch;
+        public float Aileron, Elevator;
+
+        public const float Mass = 1080, Wing = 16.2f, G = 9.81f, Air = 1.225f, ToKnots = 1.944f, Ceiling = 1200;
+        const float Weight = Mass * G, Slope = 5;            // lift per radian
+
+        float F => FlapDeg / 30;
+        float MaxLift => 1.62f + 0.75f * F;
+        float ZeroLift => 0.28f + 0.55f * F;
+        /// The slowest it flies level as it is now.
+        public float StallSpeed => Mathf.Sqrt(2 * Weight / (Air * Wing * MaxLift));
+        /// The speed to pull up at.
+        public float LiftSpeed => Mathf.Sqrt(2 * Weight / (Air * Wing * (ZeroLift + Slope * 9 * Mathf.Deg2Rad)));
+        public Vector3 Forward { get { float g = Gamma * Mathf.Deg2Rad, y = Yaw * Mathf.Deg2Rad, c = Mathf.Cos(g); return new Vector3(Mathf.Sin(y) * c, Mathf.Sin(g), Mathf.Cos(y) * c); } }
+        public Vector3 Velocity => Forward * V;
+
+        public void Park(Vector3 at, float yaw)
+        {
+            Pos = at; Yaw = yaw; V = Gamma = Pitch = Bank = Lever = Power = Climb = Shake = 0; FlapSetting = 0; FlapDeg = 0; OnGround = true; Stalled = Touched = false;
+        }
+
+        static float Curve(float v) => Mathf.Sign(v) * Mathf.Pow(Mathf.Abs(v), 1.35f);
+
+        /// ground: how high the ground under the wheels is. rough: grass and dirt roll harder than asphalt.
+        public void Step(float dt, Vector2 stick, float ground, float rough)
+        {
+            Power = Mathf.MoveTowards(Power, Lever, dt * (Lever > Power ? 0.55f : 0.9f));
+            FlapDeg = Mathf.MoveTowards(FlapDeg, FlapSetting * 10, dt * 7);
+            stick = new Vector2(Curve(stick.x), Curve(stick.y));
+            Aileron = Mathf.MoveTowards(Aileron, stick.x, dt * 5); Elevator = Mathf.MoveTowards(Elevator, stick.y, dt * 5);
+            float q = 0.5f * Air * V * V, thrust = Power * Mathf.Min(3500, 95000 / Mathf.Max(V, 1));
+            if (OnGround) Roll(dt, stick, ground, rough, q, thrust); else Fly(dt, stick, ground, q, thrust);
+        }
+
+        void Roll(float dt, Vector2 stick, float ground, float rough, float q, float thrust)
+        {
+            float lift = q * Wing * (ZeroLift + Slope * Pitch * Mathf.Deg2Rad), press = Mathf.Max(Weight - lift, 0);
+            float drag = q * Wing * (0.030f + 0.05f * F + 0.012f * (1 - Power));
+            float slow = (rough > 0.5f ? 0.055f : 0.022f) * press + drag;
+            if (Lever < 0.03f) slow += 0.34f * press;                 // throttle all the way back holds the brakes
+            float push = (thrust - (V > 0.02f ? slow : 0)) / Mass;
+            if (V <= 0.02f) push = thrust > (0.02f + (Lever < 0.03f ? 0.34f : 0)) * Weight ? thrust / Mass : 0;
+            V = Mathf.Max(0, V + push * dt);
+            // The nose wheel turns a lot when you taxi and hardly at all at speed.
+            SteerDeg = Mathf.MoveTowards(SteerDeg, stick.x * Mathf.Lerp(34, 2.2f, Mathf.Clamp01(V / 26)), dt * 60);
+            Yaw += Mathf.Clamp(V * Mathf.Tan(SteerDeg * Mathf.Deg2Rad) / 1.95f, -0.95f, 0.95f) * Mathf.Rad2Deg * dt;
+            Bank = Mathf.MoveTowards(Bank, 0, dt * 25);
+            float up = stick.y > 0 ? stick.y * 11 * Mathf.Clamp01((V - 12) / 10) : 0;
+            Pitch = Mathf.MoveTowards(Pitch, up, dt * (up > Pitch ? 9 : 6));
+            Gamma = 0; Alpha = Pitch; Load = 1; Climb = 0; Stalled = false;
+            Shake = Mathf.Clamp01(V / 30) * (rough > 0.5f ? 0.55f : 0.16f);
+            var was = Pos; Pos += Forward * V * dt;
+            if (ground < was.y - 0.35f && V > 8) { OnGround = false; Gamma = 0; return; }      // off the end of something high
+            Pos.y = ground;
+            if (lift > Weight && Pitch > 1.5f) { OnGround = false; Gamma = 0.4f; Pos.y += 0.02f; }
+        }
+
+        void Fly(float dt, Vector2 stick, float ground, float q, float thrust)
+        {
+            float high = Pos.y - ground, vs = StallSpeed, most = MaxLift;
+            // How far it can bank and still hold itself up at this speed.
+            float spare = Mathf.Clamp(Weight / (0.90f * most * Mathf.Max(q, 1) * Wing), 0, 1), limit = Mathf.Clamp(Mathf.Acos(spare) * Mathf.Rad2Deg, 14, 54);
+            float bank = stick.x * limit;
+            if (Stalled) bank += Mathf.Sin(Pos.x * 0.13f + Pos.z * 0.11f) * 16;
+            Bank = Mathf.MoveTowards(Bank, bank, dt * Mathf.Min(78, 12 + Mathf.Abs(bank - Bank) * 2.6f));
+
+            // What the stick asks for: a climb or a dive. Hands off holds the height, or glides if there's no speed for that.
+            float want = stick.y > 0 ? stick.y * Mathf.Lerp(7, 21, Mathf.InverseLerp(28, 60, V)) : stick.y * 21;
+            if (stick.y < 0.12f) want = Mathf.Min(want, Mathf.Lerp(0, -9, (vs * 1.24f - V) / 2.6f));
+            // Low, slow and the power off: it wants to land, and settles gently unless you hold it off.
+            if (high < 16 && Power < 0.25f && V < vs * 1.75f && stick.y > -0.05f) want = Mathf.Min(want, want - Mathf.Asin(1.25f / Mathf.Max(V, 5)) * Mathf.Rad2Deg);
+            // Lifting the nose down here with the power off holds it off the runway: it sinks slower and slower and
+            // sits down, instead of swooping back up and falling out of the air.
+            if (high < 12 && Power < 0.25f && V < vs * 1.75f && stick.y > 0) want = Mathf.Min(want, -Mathf.Asin((Mathf.Lerp(1.3f, 0.35f, stick.y) + high * 0.2f) / Mathf.Max(V, 5)) * Mathf.Rad2Deg);
+            if (Pos.y > Ceiling - 60) want = Mathf.Min(want, (Ceiling - Pos.y) * 0.2f);
+            // Close to the ground the air under the wing cushions it.
+            if (high < 14 && stick.y > -0.75f) want = Mathf.Max(want, -Mathf.Asin(Mathf.Clamp01((2.3f + high * 0.5f) / Mathf.Max(V, 5))) * Mathf.Rad2Deg);
+            float g = Gamma * Mathf.Deg2Rad, cb = Mathf.Max(Mathf.Cos(Bank * Mathf.Deg2Rad), 0.3f);
+            float pull = Mathf.Clamp(V * (want - Gamma) * Mathf.Deg2Rad * 1.7f, -0.85f * G, 1.5f * G);
+            float asked = Mass * (G * Mathf.Cos(g) + pull) / cb / Mathf.Max(q * Wing, 1);
+            if (!Stalled && asked > most * 1.02f && V < vs * 1.04f / Mathf.Sqrt(cb)) Stalled = true;
+            if (Stalled && V > vs * 1.13f && stick.y < 0.75f || V > vs * 1.3f) Stalled = false;
+            float cl = Mathf.Clamp(asked, -0.7f, most); if (Stalled) cl = most * 0.6f;
+            float lift = cl * q * Wing; Load = lift / Weight;
+            float near = Mathf.Clamp01(high / 9), drag = q * Wing * (0.030f + 0.05f * F + 0.012f * (1 - Power) + 0.054f * Mathf.Lerp(0.45f, 1, near) * cl * cl + (Stalled ? 0.05f : 0));
+            V = Mathf.Max(6, V + ((thrust - drag) / Mass - G * Mathf.Sin(g)) * dt);
+            Gamma = Mathf.Clamp(Gamma + (lift * cb / Mass - G * Mathf.Cos(g)) / V * Mathf.Rad2Deg * dt, -70, 40);
+            Yaw += lift * Mathf.Sin(Bank * Mathf.Deg2Rad) / (Mass * V * Mathf.Max(Mathf.Cos(g), 0.3f)) * Mathf.Rad2Deg * dt;
+            Alpha = (cl - ZeroLift) / Slope * Mathf.Rad2Deg; if (Stalled) Alpha = Mathf.Max(Alpha, 5);
+            float nose = Gamma + Mathf.Clamp(Alpha, -6, 15) - 3 * F; if (Stalled) nose = Mathf.Min(nose, -9);
+            Pitch = Mathf.Lerp(Pitch, nose, 1 - Mathf.Exp(-dt * (Stalled ? 1.6f : 4.5f)));
+            Climb = V * Mathf.Sin(Gamma * Mathf.Deg2Rad);
+            // It trembles before it lets go, and when it's dived too fast.
+            float edge = Mathf.InverseLerp(0.80f, 1.0f, cl / most) * Mathf.InverseLerp(vs * 1.22f, vs, V);
+            Shake = Mathf.Max(Stalled ? 1 : edge * 0.7f, Mathf.InverseLerp(78, 86, V));
+            Pos += Forward * V * dt; SteerDeg = 0;
+            if (Pos.y <= ground)
+            {
+                Touched = true; TouchSink = -Climb; TouchBank = Bank; TouchPitch = Pitch;
+                Pos.y = ground; OnGround = true; Stalled = false;
+                if (TouchSink > 2.2f && V > vs * 0.75f) { OnGround = false; Gamma = Mathf.Asin(Mathf.Clamp01(TouchSink * 0.28f / V)) * Mathf.Rad2Deg; Pos.y += 0.03f; }
+                else { Gamma = 0; Climb = 0; Pitch = Mathf.Max(Pitch, 0); }
+            }
+        }
+    }
+}

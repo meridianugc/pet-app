@@ -485,7 +485,7 @@ public void MainNight(float dark)
             {
                 float d = Mathf.Max(Mathf.Abs(r.At.x - cam.x), Mathf.Abs(r.At.z - cam.z));
                 bool on = d < r.Far;
-                if (r.Make != null && d < r.Far + 14 && fitted++ < 2) { r.Make(); r.Make = null; if (r.Go != null) Reach.Sort(r.Go.transform); }   // or grass grows up through the floor
+                if (r.Make != null && d < r.Far + 14 && fitted++ < (jumped ? 2 : 1)) { r.Make(); r.Make = null; if (r.Go != null) Reach.Sort(r.Go.transform); }   // or grass grows up through the floor
                 if (r.Go.activeSelf != on) r.Go.SetActive(on);
                 foreach (var l in r.Lamps) if (l.enabled != d < 34) l.enabled = d < 34;
             }

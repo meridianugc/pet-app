@@ -20,7 +20,12 @@ namespace PocketPet
         public float fuel = 100;
         public CarLook look = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
         public int garage, bay;       // parked in a city garage (0 = no), and in which bay
+        public int slot;              // where it stands underground: 0 = wherever there's room, 1.. = a spot in the car warehouse
     }
+
+    /// What Oakline has built at one of your other homes (LifeHomes). Maple Lane keeps its own fields.
+    [Serializable]
+    public class HomeUps { public string key = ""; public int bits; }
 
     /// Everything about your life that is kept between sessions.
     [Serializable]
@@ -30,6 +35,7 @@ namespace PocketPet
         // Travel: the country you're in ("" = home), your ticket, passport stamps, your parked car.
         public string abroad = "";
         public string ticketTo = "", ticketFrom = "";
+        public string trip = "", lastPlace = "";   // where "Take me there" is taking you, and the last place you bought (LifePlaces.cs)
         public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1, summitDay = -9;
         public long ticketDep = -1;
         public bool checkedIn, cleared;
@@ -42,6 +48,7 @@ namespace PocketPet
         public string name = "Alex";
         public string body = "Casual2_Female";
         public int skin = 1, hair = 1, top = 0, bottom = 3;
+        public int[] ink = new int[3];                     // tattoos: forearm, hand, neck (0 none, else the design on the flash sheet)
         public int under = 0, socks = 0, shoes = 0;   // the shirt under your top, socks and shoes
         public string dream = "mogul";
         public int money = 600;
@@ -197,7 +204,7 @@ namespace PocketPet
         public int bowlUps, bowlUpEarned, cinemaFilm = -1, cinemaSince, cinemaWatched, truckEarned;
         public List<string> trucks = new List<string>();
         public int casinoWashDay = -1, casinoWashed, casinoWon, casinoLost, casinoHands, whaleDay = -1;
-        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1;
+        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1, planeBackDay;   // planeBackDay: wrecked, and back from the shop on this day
         public int motelTier, motelNight = -1, repairJobs, repairEarned, chopCar = -1, chopPay, chopParts, boosts, chopEarned;   // "spot,menu,wrap" per food truck you own
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
@@ -211,6 +218,12 @@ namespace PocketPet
         // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
         public List<int> guns = new List<int>();
         public int gun = -1;                         // the gun in your hand, -1 = none
+        public List<int> knives = new List<int>();   // the ones you own (Knives.All)
+        public int[] throwables = new int[3];       // grenades, Molotovs, flashbangs you carry
+        public int knife = -1;                       // the one on your belt, -1 = none
+        public List<int> silenced = new List<int>(); // guns with a silencer on the barrel
+        public float bloodOn;                        // 0..1, how much of somebody else's blood is on your clothes
+        public int trunkBodies;
         public int[] ammo = new int[4];              // rounds by kind: pistol, SMG, shells, rifle
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;
@@ -236,6 +249,12 @@ namespace PocketPet
         public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
         public bool gunRoom;
+        // Every home (LifeHomes): what's built at each, which one you're underneath, the car warehouse
+        // (bits: 1 the hall, 2 the platforms, 4 the double stacks), its light color, and the tunnel line.
+        public List<HomeUps> homeUps = new List<HomeUps>();
+        public string underHome = "";
+        public int warehouse, hexLight;
+        public bool tunnelLine;
         public int[] safeStock = new int[9];
         // Smuggling (Hustles > Smuggling): kingpin mode, bulk orders across the city and the runs in transit.
         public bool kingpinMode, compartment;
@@ -294,6 +313,8 @@ namespace PocketPet
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
                         if (s.fleet == null) s.fleet = new List<OwnedCar>();
+                        if (s.homeUps == null) s.homeUps = new List<HomeUps>();
+                        if (s.underHome == null) s.underHome = "";
                         if (s.safeStock == null || s.safeStock.Length < 9) { var q = new int[9]; if (s.safeStock != null) Array.Copy(s.safeStock, q, s.safeStock.Length); s.safeStock = q; };
                         if (s.shopStock == null || s.shopStock.Length < 4) s.shopStock = new int[4];
                         if (s.produce == null || s.produce.Length < 4) s.produce = new int[4];
@@ -324,6 +345,7 @@ namespace PocketPet
                         if (s.shareCities == null || s.shareValues == null || s.shareCities.Count != s.shareValues.Count) { s.shareCities = new List<string>(); s.shareValues = new List<int>(); }
                         s.favorKind = -1;
                         if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
+                        if (s.ink == null || s.ink.Length < 3) s.ink = new int[3];
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();

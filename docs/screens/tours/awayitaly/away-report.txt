@@ -1,0 +1,17 @@
+owned: Hotel Fontana True
+ok    in the terminal over your shoulder
+terminal took 249 ms at its longest piece, 2.19 GB used
+ok    used CONTROLLO PASSAPORTI
+ok    through passport control
+ok    used RITIRO BAGAGLI
+ok    used USCITA
+ok    outside
+ok    your place is on the map: Hotel Fontana
+40 places on the map
+ok    in the rental
+route to Hotel Fontana: 3315 m, 178 corners
+ok    there's a route by road
+stuck at -895,534
+drove 182 s, longest stop 6.0 s, not there yet, now at -895,534
+ok    standing at your place
+done, 2.60 GB used

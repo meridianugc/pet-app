@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace PocketPet
@@ -23,6 +24,7 @@ namespace PocketPet
         /// Everything drawn under go, switched as one piece.
         public void Add(GameObject go)
         {
+            Finish();
             var r = go.GetComponentsInChildren<MeshRenderer>(true);
             bool any = false; Bounds b = default;
             foreach (var x in r)
@@ -43,7 +45,7 @@ namespace PocketPet
 
         public void Walls(List<(Rect foot, float top)> roofs)
         {
-            walls.Clear();
+            Finish(); walls.Clear();
             // Parking garages are left out: you can see through their open levels.
             foreach (var (foot, top) in roofs) if (top > 8 && foot.width > 5 && foot.height > 5 && !ParkingGarage.InKeep(new Vector3(foot.center.x, 0, foot.center.y), 0)) walls.Add(new Wall { Foot = foot, Top = top });
         }
@@ -66,10 +68,64 @@ namespace PocketPet
             }
         }
 
+        /// Up in a plane nothing hides behind the block in front, and the long view (ShapeShelfFar) does the sorting out.
+        public static bool Off;
+
+        // Working it out goes to another core: driving asks for it nearly every frame, and it sorts the whole map.
+        // The answer is good for Slack meters around the eye it was made for. If the camera gets further than
+        // that before the answer is in (a cut, or a very fast plane), it's worked out on the spot instead.
+        const float Step = 1.5f, Reuse = 4.5f;
+        bool[] hide = new bool[0];
+        Task work;
+        Vector3 asked = new Vector3(1e6f, 0, 0);
+
         public void Look(Vector3 eye, bool force = false)
         {
-            if (!force && (eye - last).sqrMagnitude < 1.5f * 1.5f) return;
-            last = eye;
+            if (Off)
+            {
+                if (work != null) { work.Wait(); work = null; }
+                if (Hidden > 0) for (int i = 0; i < items.Count; i++) { var it = items[i]; if (!it.Hidden) continue; it.Hidden = false; items[i] = it; foreach (var r in it.R) if (r != null) r.forceRenderingOff = false; }
+                Hidden = 0; last = new Vector3(1e6f, 0, 0); return;
+            }
+            if (work != null && work.IsCompleted) Finish();
+            if (!force && (eye - last).sqrMagnitude < Step * Step) return;
+            if (work != null)
+            {
+                if (!force && (eye - last).sqrMagnitude < Reuse * Reuse) return;
+                Finish();
+                if (!force && (eye - last).sqrMagnitude < Step * Step) return;
+            }
+            if (hide.Length < items.Count) hide = new bool[items.Count + 256];
+            asked = eye;
+            if (force || (eye - last).sqrMagnitude > Reuse * Reuse) { Judge(eye); Apply(); return; }
+            work = Task.Run(() => Judge(eye));
+        }
+
+        /// Waits for the other core, if it's still at it, and switches what it decided.
+        void Finish()
+        {
+            if (work == null) return;
+            var done = work; work = null;       // let go of it first, or a mistake in there would come back every frame
+            done.Wait();
+            Apply();
+        }
+
+        void Apply()
+        {
+            last = asked; Hidden = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (hide[i]) Hidden++;
+                var it = items[i];
+                if (hide[i] == it.Hidden) continue;
+                it.Hidden = hide[i]; items[i] = it;
+                foreach (var r in it.R) if (r != null) r.forceRenderingOff = it.Hidden;
+            }
+        }
+
+        /// Numbers only, nothing of Unity's, so any core can do it.
+        void Judge(Vector3 eye)
+        {
             for (int i = 0; i < Turns; i++) rise[i] = -10;
             near.Clear(); order.Clear();
             for (int i = 0; i < walls.Count; i++)
@@ -82,28 +138,23 @@ namespace PocketPet
             }
             for (int i = 0; i < items.Count; i++)
             {
-                var b = items[i].B;
-                order.Add((Gap(new Rect(b.min.x, b.min.z, b.size.x, b.size.z), eye.x, eye.z), i));
+                var b = items[i].B; hide[i] = false;
+                float d = Gap(new Rect(b.min.x, b.min.z, b.size.x, b.size.z), eye.x, eye.z);
+                if (d > Near && eye.y < 60) order.Add((d, i));      // anything closer is always drawn
             }
             near.Sort(ByDistance); order.Sort(ByDistance);
-            int next = 0; Hidden = 0;
+            int next = 0;
             foreach (var (d, i) in order)
             {
                 // Raise the line with every building that stands wholly in front of this one.
                 while (next < near.Count && near[next].d <= d) Raise(walls[near[next++].i], eye);
-                var it = items[i]; bool hide = false;
-                if (d > Near && eye.y < 60)
-                {
-                    float up = (it.B.max.y - eye.y + 1) / Mathf.Max(d - Slack, 1); hide = true;
-                    Span(new Rect(it.B.min.x, it.B.min.z, it.B.size.x, it.B.size.z), eye.x, eye.z, out float mid, out float half);
-                    half += Slack / d;
-                    int a = Mathf.FloorToInt((mid - half) / (2 * Mathf.PI) * Turns), z = Mathf.CeilToInt((mid + half) / (2 * Mathf.PI) * Turns);
-                    for (int t = a; t <= z; t++) if (rise[(t % Turns + Turns) % Turns] < up) { hide = false; break; }
-                }
-                if (hide) Hidden++;
-                if (hide == it.Hidden) continue;
-                it.Hidden = hide; items[i] = it;
-                foreach (var r in it.R) if (r != null) r.forceRenderingOff = hide;
+                var B = items[i].B; bool under = true;
+                float up = (B.max.y - eye.y + 1) / Mathf.Max(d - Slack, 1);
+                Span(new Rect(B.min.x, B.min.z, B.size.x, B.size.z), eye.x, eye.z, out float mid, out float half);
+                half += Slack / d;
+                int a = Mathf.FloorToInt((mid - half) / (2 * Mathf.PI) * Turns), z = Mathf.CeilToInt((mid + half) / (2 * Mathf.PI) * Turns);
+                for (int t = a; t <= z; t++) if (rise[(t % Turns + Turns) % Turns] < up) { under = false; break; }
+                hide[i] = under;
             }
         }
 
@@ -122,32 +173,63 @@ namespace PocketPet
 
     /// Shadows of far buildings, worked out ahead. The live shadows stop 130 m out; past that, towers
     /// look up here how high the shade of the ones around them reaches. It's a small map of the city
-    /// round you, redone a few rows a frame as the sun moves.
+    /// round you, redone on another core as the sun moves or you do.
     public class FarShade
     {
         const int N = 256; const float Cell = 4;
         readonly float[] tall = new float[N * N];
         readonly ushort[] shade = new ushort[N * N];
         Texture2D map;
-        Vector2 at = new Vector2(1e6f, 0);
-        int row;
+        Vector2 at = new Vector2(1e6f, 0), wanted;      // the corner of the map that's showing, and of the one being made
         Vector3 sun;
+        Task work;
+        float due;
+        (Rect foot, float top)[] around = new (Rect, float)[0]; int count;
 
         public void Tick(Vector3 eye, List<(Rect foot, float top)> roofs)
         {
-            if (map == null)
+            bool first = map == null;
+            if (first)
             {
                 map = new Texture2D(N, N, TextureFormat.RHalf, false, true) { name = "Far shade", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
                 Shader.SetGlobalTexture("_CityShade", map);
             }
+            if (work != null)
+            {
+                if (!work.IsCompleted) return;
+                Show();
+            }
             var want = new Vector2(Mathf.Round(eye.x / 128) * 128 - N * Cell / 2, Mathf.Round(eye.z / 128) * 128 - N * Cell / 2);
             bool moved = (want - at).sqrMagnitude > 160 * 160;
-            if (moved) { at = want; Heights(roofs); }
-            if (row == 0 || moved) { row = 0; sun = RenderSettings.sun != null ? -RenderSettings.sun.transform.forward : Vector3.up; }
-            int to = moved ? N : row + 8;
+            var now = RenderSettings.sun != null ? -RenderSettings.sun.transform.forward : Vector3.up;
+            // The sun has to have moved a tenth of a degree to change anything you could see.
+            if (!moved && (now - sun).sqrMagnitude < 0.0017f * 0.0017f && Time.unscaledTime < due) return;
+            due = Time.unscaledTime + 5; sun = now;
+            if (moved)
+            {
+                wanted = want; count = roofs.Count;
+                if (around.Length < count) around = new (Rect, float)[count + 256];
+                roofs.CopyTo(around);
+            }
+            else wanted = at;
+            work = Task.Run(() => { if (moved) Heights(); Shade(); });
+            if (first) Show();
+        }
+
+        void Show()
+        {
+            var done = work; work = null;
+            done.Wait();       // finished already; this is where a mistake in it would surface
+            at = wanted;
+            map.SetPixelData(shade, 0); map.Apply(false);
+            Shader.SetGlobalVector("_CityShadeAt", new Vector4(at.x, at.y, 1 / (N * Cell), 1));
+        }
+
+        void Shade()
+        {
             float flat = Mathf.Max(new Vector2(sun.x, sun.z).magnitude, 0.001f), fall = Mathf.Max(sun.y, 0.03f) / flat * Cell, dx = sun.x / flat, dz = sun.z / flat;
             int steps = Mathf.Min(46, Mathf.CeilToInt(130 / fall));
-            for (; row < to; row++)
+            for (int row = 0; row < N; row++)
                 for (int x = 0; x < N; x++)
                 {
                     float best = 0, px = x, pz = row, drop = 0;
@@ -160,19 +242,16 @@ namespace PocketPet
                     }
                     shade[row * N + x] = Mathf.FloatToHalf(best);
                 }
-            if (row < N) return;
-            row = 0;
-            map.SetPixelData(shade, 0); map.Apply(false);
-            Shader.SetGlobalVector("_CityShadeAt", new Vector4(at.x, at.y, 1 / (N * Cell), 1));
         }
 
-        void Heights(List<(Rect foot, float top)> roofs)
+        void Heights()
         {
             System.Array.Clear(tall, 0, tall.Length);
-            foreach (var (foot, top) in roofs)
+            for (int i = 0; i < count; i++)
             {
-                int x0 = Mathf.Max(0, Mathf.RoundToInt((foot.xMin - at.x) / Cell)), x1 = Mathf.Min(N, Mathf.RoundToInt((foot.xMax - at.x) / Cell));
-                int z0 = Mathf.Max(0, Mathf.RoundToInt((foot.yMin - at.y) / Cell)), z1 = Mathf.Min(N, Mathf.RoundToInt((foot.yMax - at.y) / Cell));
+                var (foot, top) = around[i];
+                int x0 = Mathf.Max(0, Mathf.RoundToInt((foot.xMin - wanted.x) / Cell)), x1 = Mathf.Min(N, Mathf.RoundToInt((foot.xMax - wanted.x) / Cell));
+                int z0 = Mathf.Max(0, Mathf.RoundToInt((foot.yMin - wanted.y) / Cell)), z1 = Mathf.Min(N, Mathf.RoundToInt((foot.yMax - wanted.y) / Cell));
                 for (int z = z0; z < z1; z++) for (int x = x0; x < x1; x++) if (tall[z * N + x] < top) tall[z * N + x] = top;
             }
         }

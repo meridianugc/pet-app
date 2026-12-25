@@ -134,6 +134,9 @@ namespace PocketPet
             if (vacant) { DressVacant(f); return; }
             bool homes = kind == 1 && f > 3 && f < 23;
             if (homes) { DressHallway(); return; }
+            if (kind == 1 && f == 2) { DressPool(); return; }
+            if (kind == 1 && f == 3) { DressLaundry(); return; }
+            if (kind == 1 && f == 24) { DressPenthouse(); return; }
             foreach (var (x, z) in new[] { (8f, 9.5f), (20f, 9.5f), (8f, 4.6f), (20f, 4.6f) }) FillTall("column", x, z, V(0.6f, Skin.H, 0.6f));
 
             if (f == 1) DressLobby(kind);
@@ -142,8 +145,6 @@ namespace PocketPet
             else if (kind == 0 && f == 18) DressSecurity();
             else if (kind == 0 && f == 24) DressExecutive();
             else if (kind == 1 && f == 23) DressSkyLounge();
-            else if (kind == 1 && f == 24) DressPenthouse();
-            else if (kind == 1 && f == 2) for (int i = 0; i < 3; i++) Fill("pottedPlant", 18.2f, 9.5f + i * 2.6f, 0, V(0.7f, 1.7f, 0.7f));
             else
             {
                 // Working floors.
@@ -162,7 +163,7 @@ namespace PocketPet
         {
             var top = kind == 1 ? Surf.Get("marble", "#D9CDB8") : Surf.Get("marble", "#5E6066"); var foot = Shapes.Mat(Shapes.Hex(kind == 1 ? "#F1EADB" : "#23262C"), 0.4f); var k = new Kit { Chart = true };
             foreach (var x in new[] { 0.1f, TowerW - 0.1f }) { k.Box(top, P(x, 0.92f, 9), V(0.3f, 0.045f, PlateD), 0, 0.5f, true, true); k.Box(foot, P(x < 5 ? 0.02f : TowerW - 0.02f, 0.07f, 9), V(0.05f, 0.14f, PlateD)); }
-            foreach (var x in new[] { 6.0f, 22.0f }) { k.Box(top, P(x, 0.92f, PlateD - 0.08f), V(11.8f, 0.045f, 0.3f), 0, 0.5f, true, true); k.Box(foot, P(x, 0.07f, PlateD - 0.02f), V(11.8f, 0.14f, 0.05f)); }
+            foreach (var (x0, x1) in new[] { (0.1f, 11.9f), (16.1f, 16.7f), (19.1f, 27.9f) }) { k.Box(top, P((x0 + x1) / 2, 0.92f, PlateD - 0.08f), V(x1 - x0, 0.045f, 0.3f), 0, 0.5f, true, true); k.Box(foot, P((x0 + x1) / 2, 0.07f, PlateD - 0.02f), V(x1 - x0, 0.14f, 0.05f)); }
             if (OnFloor > 1) k.Box(top, P(TowerW / 2, 0.92f, 0.08f), V(TowerW, 0.045f, 0.3f), 0, 0.5f, true, true);
             k.Build(root, "Ledges", false, true);
         }
@@ -182,7 +183,7 @@ namespace PocketPet
         void DressHallway()
         {
             var rail = Look.Paint("#CDBE9F"); var brass = Shapes.Mat(Shapes.Hex("#B8924A"), 0.8f); var glow = Shapes.Glow(Shapes.Hex("#FFE3B5")); int n = 0;
-            foreach (var (z, x0, x1) in new[] { (7.58f, 0.2f, 6.4f), (7.58f, 7.8f, 20.4f), (7.58f, 21.8f, 27.8f), (11.42f, 0.2f, 5.4f), (11.42f, 6.8f, 11.4f), (11.42f, 16.6f, 21.4f), (11.42f, 22.8f, 27.8f) })
+            foreach (var (z, x0, x1) in new[] { (7.58f, 0.2f, 6.4f), (7.58f, 7.8f, 20.4f), (7.58f, 21.8f, 27.8f), (11.42f, 0.2f, 5.4f), (11.42f, 6.8f, 11.4f), (11.42f, 20.2f, 21.4f), (11.42f, 22.8f, 27.8f) })
             {
                 bool far = z > 9; float s = far ? -1 : 1, mid = (x0 + x1) / 2, len = x1 - x0;
                 UpperWall(P(mid, 1.0f, z + s * 0.01f), V(len, 0.09f, 0.05f), rail); UpperWall(P(mid, 0.1f, z + s * 0.01f), V(len, 0.2f, 0.05f), rail);
@@ -254,15 +255,6 @@ namespace PocketPet
             foreach (var x in new[] { 0.5f, 9.4f, 18.8f, 27.5f }) if (x > 10 || x < 1) Skin.Tall.Add(Put(new[] { "drape" }, V(x, 0, PlateD - 0.25f), 180, V(1.1f, Skin.H - 0.1f, 0.2f), false));
         }
 
-        void DressPenthouse()
-        {
-            Fill("grandPiano", 14.6f, 6.6f, 215, V(1.6f, 1.05f, 2.0f)); Tables(8.6f, 10.2f, "tableRound", "chairCushion", 6, 0.95f, "bouquet"); Pod(20.2f, 7.8f, 90, "#C9B79A"); Fill("fireplace", 0.6f, 5.0f, 90, V(1.9f, 1.3f, 0.5f));
-            for (int i = 0; i < 4; i++) Fill("kitchenCabinet", 4.2f + i * 1.0f, 17.35f, 180, V(0.98f, 0.9f, 0.7f)); for (int i = 0; i < 3; i++) Fill("stoolBar", 2.6f + i * 1.1f, 12.2f, 0, V(0.45f, 0.8f, 0.45f));
-            Fill("bathtub", 19.4f, 16.9f, 180, V(1.8f, 0.62f, 0.85f)); for (int i = 0; i < 2; i++) Fill("bookcaseClosedDoors", 27.35f, 12.4f + i * 1.3f, 270, V(1.2f, 2.0f, 0.6f)); Fill("sideTable", 21.6f, 17.2f, 180, V(0.45f, 0.5f, 0.45f)); Rug(V(23.5f, 0.012f, 14.2f), V(3.8f, 0.01f, 2.6f), "#D9CDB8"); Fill("easel", 25.6f, 2.0f, 200, V(0.95f, 1.85f, 0.8f));
-            for (int i = 0; i < 3; i++) Fill("bookcaseOpenLow", 27.6f, 5.0f + i * 1.5f, 270, V(1.4f, 0.88f, 0.36f)); Fill("sculpture", 11.0f, 3.0f, 180, V(1.0f, 1.8f, 1.0f)); Fill("loungeDesignChair", 4.0f, 3.2f, 60, V(0.85f, 0.9f, 0.85f)); Fill("lampRoundFloor", 9.6f, 5.4f, 0, V(0.45f, 1.7f, 0.45f));
-            foreach (var x in new[] { 8.6f }) Skin.Tall.Add(Put(new[] { "chandelier" }, V(x, 2.2f, 10.2f), 0, V(1.3f, Skin.H - 2.2f, 1.3f), false));
-        }
-
         void DressVacant(int f)
         {
             FillTall("column", 8, 9.5f, V(0.6f, Skin.H, 0.6f)); FillTall("column", 20, 9.5f, V(0.6f, Skin.H, 0.6f));
@@ -275,7 +267,7 @@ namespace PocketPet
             foreach (var (x, z) in new[] { (24.6f, 8.6f), (24.6f, 11.2f), (2.4f, 15.4f), (5.2f, 15.4f) }) if (kind != 1) Fill("acUnit", x, z, 180, V(1.9f, 1.35f, 1.2f));
             foreach (var (x, z) in new[] { (0.6f, 4.75f), (0.6f, 8.25f), (0.6f, 13f), (27.4f, 4.75f), (27.4f, 8.25f), (27.4f, 13f) }) Fill("planterBox", x, z, x < 5 ? 90 : 270, V(1.7f, 1.0f, 0.5f));
             if (kind != 1) return;
-            for (int i = 0; i < 4; i++) Fill("loungeChairRelax", 4.2f + i * 2.4f, 15.2f, 180, V(0.8f, 0.8f, 1.7f)); foreach (var x in new[] { 5.6f, 11.2f, 16.8f }) Fill("planterBox", x, 0.6f, 0, V(1.7f, 1.0f, 0.5f)); Fill("longBar", 17.2f, 12.6f, 270, V(3.0f, 1.08f, 0.8f)); Fill("pottedPlant", 18.2f, 4.0f, 0, V(0.9f, 2.0f, 0.9f)); Fill("pottedPlant", 26.6f, 10.6f, 0, V(0.9f, 2.0f, 0.9f));
+            foreach (var x in new[] { 5.6f, 11.2f, 16.8f }) Fill("planterBox", x, 0.6f, 0, V(1.7f, 1.0f, 0.5f)); foreach (var x in new[] { 21.0f, 24.6f }) Fill("planterBox", x, 17.5f, 180, V(1.7f, 1.0f, 0.5f));
         }
     }
 }
