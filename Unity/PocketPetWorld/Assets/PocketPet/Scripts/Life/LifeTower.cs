@@ -304,6 +304,7 @@ namespace PocketPet
                 yield return steps.Peek().Current;
             }
             towerRide = false; climbing = false;
+            if (garageRide) { garageRide = false; Basement.Riding = false; }
             RideLabel(false, 1, true);
             Hud.SetGameUi(false);
             if (!InTower) yield break;
@@ -410,7 +411,8 @@ namespace PocketPet
             Tower.CabDoors(b);
         }
 
-        void RideLabel(bool on, int floor, bool up)
+        void RideLabel(bool on, int floor, bool up) => RideLabel(on, floor < 1 ? "P" : floor == 1 ? "L" : floor.ToString(), up);
+        void RideLabel(bool on, string floor, bool up)
         {
             if (ridePill == null)
             {
@@ -420,7 +422,7 @@ namespace PocketPet
                 Ui.Stretch(rideLabel.rectTransform, 10, 10, 6, 6);
             }
             ridePill.gameObject.SetActive(on);
-            if (on) rideLabel.text = (up ? "▲ " : "▼ ") + (floor < 1 ? "P" : floor == 1 ? "L" : floor.ToString());
+            if (on) rideLabel.text = (up ? "▲ " : "▼ ") + floor;
         }
 
         // ---------- Leasing visits ----------

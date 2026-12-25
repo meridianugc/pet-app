@@ -35,12 +35,13 @@ namespace PocketPet
         void OpenBasementPad(Basement b)
         {
             if (garageRide || InCar) return;
+            if (b.Id != Basement.FirstId) { OpenHomePad(b, null, HomeStop.Garage); return; }
             const int kind = 1; bool mine = TowerOpen(kind);
             Hud.OpenModal(TowerName(kind) + " · elevator", new Vector2(1300, 790), out var body);
             FloorPad(body, f => f == 1 ? "L" : f.ToString(), f => FloorLabel(kind, f), f => f != 1 && !mine, f =>
             {
                 if (f != 1 && !mine) { Toast("That floor needs a resident's key card. The lobby is open to everyone.", true); return; }
-                Hud.CloseModal(); StartCoroutine(RideFromGarage(b, f));
+                Hud.CloseModal(); StartCoroutine(RideSafely(RideFromGarage(b, f)));
             }, 0, () => { });
         }
 

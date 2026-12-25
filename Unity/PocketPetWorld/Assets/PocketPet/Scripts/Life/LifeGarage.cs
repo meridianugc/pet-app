@@ -27,6 +27,7 @@ namespace PocketPet
             Vault = Workplace.Build(transform, "vault", new Vector3(VaultX, 0, 30));
             if (Save.carBelow && MyCar != null) { MyCar.transform.SetPositionAndRotation(Vault.VaultSpot, Quaternion.identity); MyCar.Stop(); }
             Vault.Exit.Add(new Act { Name = "Take the stairs up", Minutes = 1, OnDone = l => l.LeaveVault() });
+            Vault.Exit.Add(new Act { Name = "Take the elevator", Minutes = 0, Blocked = _ => Basement.For(Under.Key) == null || Under.Kind == "tower" ? "No garage elevator at " + Under.Name : null, OnDone = l => l.OpenHomePad(Basement.For(l.Under.Key), l.Under, HomeStop.Vault) });
             if (Save.garage > 0) ApplyGarage();
         }
 

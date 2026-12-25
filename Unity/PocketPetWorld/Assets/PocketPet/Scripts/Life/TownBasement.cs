@@ -8,7 +8,15 @@ namespace PocketPet
     public partial class Town
     {
         /// Known before any ground is laid, so every sheet of it can leave the ramps open.
-        void PlanBasements() { Basement.All.Clear(); Basement.Here = null; Basement.Riding = false; Basement.All.Add(Basement.Vantage()); }
+        void PlanBasements()
+        {
+            Basement.Plan();
+            // Nothing gets planted or parked on the way in.
+            foreach (var b in Basement.All) ParkingGarage.Keep.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street - 1, b.RampX + b.Wall + 1, b.Roof + 1)));
+        }
+
+        /// The garages under the houses (the tower builds its own with its plaza).
+        void HomeBasements() { foreach (var b in Basement.All) if (b.Id != Basement.FirstId) BuildBasement(b, root); }
 
         static List<Rect> AroundRamps(Rect sheet) { var left = new List<Rect> { sheet }; foreach (var b in Basement.All) left = Basement.Without(left, b.Cut); return left; }
 
@@ -164,7 +172,7 @@ namespace PocketPet
             foreach (float x in new[] { lob.xMin + 0.6f, lob.xMax - 0.6f }) { var pot = Fit.Make(g, "pottedPlant", g.TransformPoint(V(x, -Dp, wallZ + (x < lob.center.x ? 1.6f : 0.6f))), 0, V(0.7f, 1.6f, 0.7f), 4); if (pot != null) pot.transform.position = g.TransformPoint(V(x, -Dp + 0.03f, wallZ + (x < lob.center.x ? 1.6f : 0.6f))); }
             // The street: a P on a post, and nothing standing in the driveway.
             Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + b.Yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
-            ParkingGarage.Keep.Add(b.OnMap(Rect.MinMaxRect(X - W - 1, street - 1, X + W + 1, b.Roof + 1))); Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
+            Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
             g.gameObject.AddComponent<BasementView>().Set(b, accentHex);
         }
         static readonly Material Asphalt0 = Look.Asphalt();
@@ -187,23 +195,35 @@ namespace PocketPet
         public void Set(Basement b, string accentHex)
         {
             B = b; views.RemoveAll(v => v == null); views.Add(this);
-            var steel = Shapes.Mat(Shapes.Hex("#C9CED6"), 0.85f); var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var oak = Surf.Get("timber", "#7A5233"); var marble = Surf.Get("marble", "#E6E0D3"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var glow = Shapes.Glow(Shapes.Hex("#FFF1D8"));
             Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
             float w = b.Cab.width, d = b.Cab.height - 0.1f; Cab = new GameObject("Elevator cab").transform; Cab.SetParent(transform, false); Cab.localPosition = V(b.Cab.center.x, -b.Deep, b.Cab.center.y - 0.05f);
+            BuildCab(Cab, w, d);
+            left = Leaf(transform, -1, w); right = Leaf(transform, 1, w); inX = w; Slide(0);
+            Light Bulb(string n, float range, float power) { var l = new GameObject(n).AddComponent<Light>(); l.transform.SetParent(transform, false); l.type = LightType.Point; l.range = range; l.intensity = power; l.color = Shapes.Hex("#FFF1DA"); l.shadows = LightShadows.None; l.enabled = false; return l; }
+            lamp = Bulb("Garage light", 15, 1.5f); hall = Bulb("Lobby light", 9, 1.6f); hall.transform.localPosition = V(b.Cab.center.x, -b.Deep + 2.4f, b.Cab.yMax + 1.6f);
+        }
+
+        /// The inside of an elevator, w wide and d deep, open toward +z. Its floor is at 0.
+        public static void BuildCab(Transform cab, float w, float d)
+        {
+            var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var oak = Surf.Get("timber", "#7A5233"); var marble = Surf.Get("marble", "#E6E0D3"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var glow = Shapes.Glow(Shapes.Hex("#FFF1D8"));
+            Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
             var k = new Kit(); k.Box(marble, V(0, 0, 0), V(w, 0.06f, d)); k.Box(dark, V(0, 2.75f, 0), V(w, 0.1f, d), 0, 0.5f, true, true);
             foreach (int e in new[] { -1, 1 }) { k.Box(oak, V(e * (w / 2 - 0.04f), 1.35f, 0), V(0.08f, 2.7f, d)); k.Box(gold, V(e * (w / 2 - 0.13f), 0.98f, 0), V(0.05f, 0.07f, d - 0.4f), 0, 0.5f, true, true); k.Box(gold, V(e * (w / 2 - 0.085f), 0.14f, 0), V(0.02f, 0.22f, d), 0, 0.5f, true, true); }
             k.Box(oak, V(0, 1.35f, -d / 2 + 0.04f), V(w, 2.7f, 0.08f)); k.Box(Shapes.Mat(Shapes.Hex("#BFD0D8"), 0.97f), V(0, 1.75f, -d / 2 + 0.09f), V(w - 0.7f, 1.25f, 0.02f), 0, 0.5f, true, true); k.Box(gold, V(0, 0.98f, -d / 2 + 0.13f), V(w - 0.4f, 0.07f, 0.05f), 0, 0.5f, true, true);
             foreach (float z in new[] { -0.7f, 0f, 0.7f }) k.Box(glow, V(0, 2.69f, z), V(w - 0.9f, 0.02f, 0.12f), 0, 0.5f, false, true);
             // The button plate beside the doors.
             k.Box(gold, V(w / 2 - 0.095f, 1.4f, d / 2 - 0.55f), V(0.02f, 0.9f, 0.36f), 0, 0.5f, true, true); for (int i = 0; i < 26; i++) k.Box(i == 25 ? Shapes.Glow(Shapes.Hex("#FFC94D")) : glow, V(w / 2 - 0.11f, 1.76f - i / 4 * 0.11f, d / 2 - 0.67f + i % 4 * 0.08f), V(0.012f, 0.045f, 0.045f), 0, 0.5f, true, true);
-            k.Build(Cab, "Cab", false, true);
-            Transform Leaf(int e)
-            {
-                var t = new GameObject("Elevator door").transform; t.SetParent(transform, false); var dk = new Kit(); dk.Box(steel, V(0, 1.35f, 0), V(w / 2, 2.7f, 0.06f)); dk.Box(gold, V(-e * (w / 4 - 0.02f), 1.35f, 0.035f), V(0.03f, 2.7f, 0.012f)); dk.Box(gold, V(0, 1.35f, 0.035f), V(w / 2 - 0.3f, 0.03f, 0.012f), 0, 0.5f, true, true); dk.Build(t, "Leaf", false, true); return t;
-            }
-            left = Leaf(-1); right = Leaf(1); inX = w; Slide(0);
-            Light Bulb(string n, float range, float power) { var l = new GameObject(n).AddComponent<Light>(); l.transform.SetParent(transform, false); l.type = LightType.Point; l.range = range; l.intensity = power; l.color = Shapes.Hex("#FFF1DA"); l.shadows = LightShadows.None; l.enabled = false; return l; }
-            lamp = Bulb("Garage light", 15, 1.5f); hall = Bulb("Lobby light", 9, 1.6f); hall.transform.localPosition = V(b.Cab.center.x, -b.Deep + 2.4f, b.Cab.yMax + 1.6f);
+            k.Build(cab, "Cab", false, true);
+        }
+
+        /// Half of a pair of elevator doors for a cab w wide: e -1 the left one, 1 the right one.
+        public static Transform Leaf(Transform parent, int e, float w)
+        {
+            var steel = Shapes.Mat(Shapes.Hex("#C9CED6"), 0.85f); var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+            var t = new GameObject("Elevator door").transform; t.SetParent(parent, false); var k = new Kit();
+            k.Box(steel, V(0, 1.35f, 0), V(w / 2, 2.7f, 0.06f)); k.Box(gold, V(-e * (w / 4 - 0.02f), 1.35f, 0.035f), V(0.03f, 2.7f, 0.012f)); k.Box(gold, V(0, 1.35f, 0.035f), V(w / 2 - 0.3f, 0.03f, 0.012f), 0, 0.5f, true, true);
+            k.Build(t, "Leaf", false, true); return t;
         }
 
         void Slide(float o)

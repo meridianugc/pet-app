@@ -245,7 +245,9 @@ namespace PocketPet
             if (room.Things.Exists(t => t.Id == "basement")) return;
             room.HomeStairs(h.Kind);
             var stairs = room.Things.Find(t => t.Id == "basement");
-            stairs.Add(new Act { Name = "Go down to the vault", Minutes = 0, Door = true, Blocked = s => DownBlocked(h), OnDone = l => l.DownFrom(h) });
+            var garage = room.Elevator != null ? Basement.For(h.Key) : null;
+            if (garage != null) stairs.Add(new Act { Name = "Take the elevator", Minutes = 0, Door = true, Dial = true, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenHomePad(garage, h, HomeStop.Home) });
+            stairs.Add(new Act { Name = "Go down to the vault", Minutes = 0, Door = garage == null, Blocked = s => DownBlocked(h), OnDone = l => l.DownFrom(h) });
             stairs.Add(new Act { Name = "Ride the tunnel", Minutes = 0, Blocked = s => DownBlocked(h) ?? (HasUp(h, UpTunnel) ? null : "Add a tunnel stop here in Home upgrades"), OnDone = l => { l.DownFrom(h); l.CrossIntoStation(); } });
             stairs.Add(new Act { Name = "Home upgrades", Minutes = 0, OnDone = l => l.OpenHomeUps(h) });
             var book = room.Things.Find(t => t.Id == "hidebook");
