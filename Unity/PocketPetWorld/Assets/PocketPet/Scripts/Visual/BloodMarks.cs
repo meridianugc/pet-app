@@ -19,6 +19,7 @@ namespace PocketPet
         Bullets.Sheet ground, walls;
         readonly List<CarSheet> cars = new List<CarSheet>();
         readonly List<(Vector3 at, float r, float until)> puddles = new List<(Vector3, float, float)>();
+        readonly List<Vector3> laid = new List<Vector3>(); int laidNext;      // where the last marks on the ground went
         float lift;
         Vector3 marksAt;
 
@@ -42,8 +43,12 @@ namespace PocketPet
 
         void Down(Vector3 at, Vector3 along, float wide, float tall, Rect tile, bool mirror, Color32 tint)
         {
-            if ((marksAt - at).sqrMagnitude > 200 * 200) { ground.Clear(); walls.Clear(); puddles.Clear(); }      // you're somewhere else now
+            if ((marksAt - at).sqrMagnitude > 200 * 200) { ground.Clear(); walls.Clear(); puddles.Clear(); laid.Clear(); laidNext = 0; }      // you're somewhere else now
             marksAt = at;
+            // The ground there is soaked already: one more on top would only look like a heap.
+            int here = 0; foreach (var o in laid) if ((o.x - at.x) * (o.x - at.x) + (o.z - at.z) * (o.z - at.z) < 0.09f) here++;
+            if (here >= 4) return;
+            if (laid.Count < 120) laid.Add(at); else { laid[laidNext] = at; laidNext = (laidNext + 1) % laid.Count; }
             at.y = Floor(at) + 0.011f + lift; lift = Mathf.Repeat(lift + 0.0004f, 0.004f);
             ground.Lay(at, Vector3.up, along, wide, tall, tile, mirror, tint);
         }
