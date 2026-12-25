@@ -313,7 +313,8 @@ namespace PocketPet
                         float s = S(r, from), lf = Lat(r, from);
                         if (!InRoad(r, s) || Mathf.Abs(lf) > r.Width / 2 + 0.05f) continue;
                         float h = DeckOn(r, s);
-                        if (h < 0.05f || Mathf.Abs(h - from.y) > 1.6f) continue;
+                        // At the foot of a deck, where another street crosses it at grade, there is no rail to hit.
+                        if (h < 0.8f || Mathf.Abs(h - from.y) > 1.6f) continue;
                         float lt = Lat(r, to);
                         if (Mathf.Abs(lt) > r.Width / 2 - 0.5f && Mathf.Abs(lt) >= Mathf.Abs(lf) - 0.01f) return true;
                     }
@@ -342,7 +343,11 @@ namespace PocketPet
         public string DeckWallWhy(Vector3 from, Vector3 to)
         {
             if (CargoTunnel.Blocks(from, to)) return "cargo tunnel";
-            if (OnDeck(from)) return "rail (up on a deck)";
+            if (OnDeck(from))
+            {
+                if (WayRail(from, to, false)) return "rail of a curved deck";
+                return "rail of a deck (" + from.y.ToString("0.00") + " m up)";
+            }
             foreach (var o in Spans)
             {
                 var r = o.R;

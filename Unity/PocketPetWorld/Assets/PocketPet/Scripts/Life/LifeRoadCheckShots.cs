@@ -106,10 +106,14 @@ namespace PocketPet
             yield return Go("Loop 1 north, under the stack ramps", new[] { new Vector3(-40, 0, 67), new Vector3(330, 0, 67) }, null);
             yield return Go("Loop 1 north, the other way", new[] { new Vector3(330, 0, 73), new Vector3(-40, 0, 73) }, null);
             yield return Go("Loop 1 west", new[] { new Vector3(-173, 0, -140), new Vector3(-173, 0, -60) }, null);
-            yield return Go("Loop 1 east", new[] { new Vector3(740, 0, -90), new Vector3(740, 0, -390) }, null);
-            yield return Go("Harbor Boulevard under I-35", new[] { new Vector3(260, 0, -333), new Vector3(330, 0, -333) }, null);
-            Cam(new Vector3(297, 1, -333), 0, 15, 30); yield return snap("975-harbor-under-i35", 2f);
-            yield return Go("Bay Loop", new[] { new Vector3(880, 0, -134), new Vector3(920, 0, -134) }, null);
+            yield return Go("Loop 1 east, low side", new[] { new Vector3(737, 0, -80), new Vector3(737, 0, -400) }, null);
+            yield return Go("Loop 1 east, high side", new[] { new Vector3(743, 0, -400), new Vector3(743, 0, -80) }, null);
+            yield return Go("Harbor Boulevard to its end", new[] { new Vector3(360, 0, -333), new Vector3(309, 0, -333) }, null);
+            Cam(new Vector3(297, 1, -333), 90, 15, 40); yield return snap("976-harbor-end", 2f);
+            yield return Go("Bay Loop west, low side", new[] { new Vector3(899, 0, -100), new Vector3(899, 0, -170) }, null);
+            yield return Go("Bay Loop east, high side", new[] { new Vector3(1549, 0, -170), new Vector3(1549, 0, -100) }, null);
+            yield return Go("Loop 1 south at x 334", new[] { new Vector3(300, 0, -387), new Vector3(370, 0, -387) }, null);
+            yield return Go("Loop 1 Service Road", new[] { new Vector3(280, 0, -364), new Vector3(330, 0, -364) }, null);
             yield return Go("Palm Freeway", new[] { new Vector3(297, 0, -470), new Vector3(297, 0, -400) }, null);
             // Every later stage: nothing may stand on the road.
             for (int t = 2; t <= 3; t++)
