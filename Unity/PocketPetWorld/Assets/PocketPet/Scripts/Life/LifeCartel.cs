@@ -202,13 +202,21 @@ namespace PocketPet
             foreach (var d in Save.supply.ToArray())
             {
                 if (Save.day <= d.start || (Save.day - d.start) % 7 != 0) continue;
+                ShipSupply(d);
+            }
+        }
+
+        /// One week's load to a city: paid on delivery, or short, or stopped on the highway.
+        void ShipSupply(SupplyDeal d)
+        {
+            {
                 int have = Save.dealStock[d.good] + Save.safeStock[d.good];
                 if (have < d.qty)
                 {
                     d.missed++; AddShare(d.city, -10);
                     Notify("sup" + Save.day + d.city, d.city, "You were " + (d.qty - have) + " " + Goods[d.good].name.ToLower() + " short this week. The " + d.city + " crews are shopping around. Share -10%.", "Territory", () => OpenMarket(4), 6);
                     if (d.missed >= 2) { Save.supply.Remove(d); AddShare(d.city, -15); }
-                    continue;
+                    return;
                 }
                 int fromStock = Mathf.Min(d.qty, Save.dealStock[d.good]);
                 Save.dealStock[d.good] -= fromStock; Save.safeStock[d.good] -= d.qty - fromStock;
@@ -217,7 +225,7 @@ namespace PocketPet
                     Save.heat = Mathf.Min(100, Save.heat + 10);
                     AddShare(d.city, -5);
                     Notify("sup" + Save.day + d.city, d.city, "Highway patrol stopped this week's shipment to " + d.city + ". The load is gone.", "Territory", () => OpenMarket(4), 6);
-                    continue;
+                    return;
                 }
                 int pay = d.qty * d.price;
                 DirtyEarn(pay);
@@ -225,7 +233,8 @@ namespace PocketPet
                 d.missed = 0;
                 int grow = d.price <= Mathf.RoundToInt(Goods[d.good].sell * CityPremium(d.city) * PriceMult[0]) + 1 ? 10 : d.price <= Mathf.RoundToInt(Goods[d.good].sell * CityPremium(d.city) * PriceMult[1]) + 1 ? 6 : 3;
                 AddShare(d.city, grow);
-                Notify("sup" + Save.day + d.city, d.city, "Weekly shipment landed: " + d.qty + " " + Goods[d.good].name.ToLower() + ". +$" + pay.ToString("N0") + " dirty. You supply " + Share(d.city) + "% of " + d.city + ".", "Territory", () => OpenMarket(4), 5);
+                Notify("sup" + Save.day + d.city, d.city, "Shipment landed: " + d.qty + " " + Goods[d.good].name.ToLower() + ". +$" + pay.ToString("N0") + " dirty. You supply " + Share(d.city) + "% of " + d.city + ".", "Territory", () => OpenMarket(4), 5);
+                Toast("Shipment landed in " + d.city + ": +$" + pay.ToString("N0") + " dirty.");
             }
         }
 
@@ -233,6 +242,9 @@ namespace PocketPet
         {
             var items = new List<RadialDial.Item>();
             var deal = Save.supply.Find(d => d.city == city);
+            int runners = 0, sold = 0;
+            foreach (var k in Save.corners) { var mk = Markets.Find(x => x.Crew == k.crew); if (mk != null && mk.City == city) { runners += CornerWorkers(k); sold += k.today; } }
+            items.Add(new RadialDial.Item { Label = "Runners", Icon = "man-running", Tag = runners > 0 ? runners.ToString() : null, Sub = runners > 0 ? sold + " bags sold here today. Tap to send more" : "Send your crew to sell in " + city, Current = true, Pick = () => CitySpotsDial(city) });
             if (deal != null) items.Add(new RadialDial.Item { Label = "Stop supplying", Icon = "cross-mark", Sub = "Now: " + deal.qty + " " + Goods[deal.good].name.ToLower() + " a week at $" + deal.price + ". Share falls without you", Pick = () => { Save.supply.Remove(deal); AddShare(city, -10); Hud.CloseModal(); OpenMarket(4); } });
             for (int g = 4; g < Goods.Length; g++)
             {
@@ -240,7 +252,7 @@ namespace PocketPet
                 string why = LockWhy(g);
                 items.Add(new RadialDial.Item { Label = Goods[g].name, Art = ActIcons.Card(Goods[g].name, "stash"), Tag = "$" + Mathf.RoundToInt(Goods[g].sell * CityPremium(city) * PriceMult[1]), Sub = why ?? "Supply " + city + " every week", Enabled = why == null, Pick = () => SupplySizeDial(city, k) });
             }
-            Hud.OpenDial(city, items, new RadialDial.Options { Icon = "world-map", Text = "Become " + city + "'s wholesaler. You supply " + Share(city) + "% of the city now. Ships every 7 days from your stash and safe." });
+            Hud.OpenDial(city, items, new RadialDial.Options { Icon = "world-map", Text = city + ": send runners to sell there, or become its wholesaler. You supply " + Share(city) + "% of the city." + (deal != null ? " Next load in " + (7 - (Save.day - deal.start) % 7) + " days." : " The first load ships the moment you make a deal, then every 7 days.") });
         }
 
         void SupplySizeDial(string city, int g)
@@ -253,10 +265,12 @@ namespace PocketPet
                     items.Add(new RadialDial.Item { Label = q + " a week · " + PriceNames[p], Art = ActIcons.Card(Goods[g].name, "stash"), Tag = q * price >= 1000000 ? "$" + (q * price / 1000000f).ToString("0.##") + "M" : "$" + (q * price / 1000f).ToString("0.#") + "k", Sub = PriceNames[p] + " price $" + price + " a bag. " + (p == 0 ? "Share grows fastest" : p == 1 ? "Steady growth" : "Most money, slow growth"), Pick = () =>
                     {
                         Save.supply.RemoveAll(d => d.city == city);
-                        Save.supply.Add(new SupplyDeal { city = city, good = g, qty = q, price = price, start = Save.day });
+                        var deal = new SupplyDeal { city = city, good = g, qty = q, price = price, start = Save.day };
+                        Save.supply.Add(deal);
                         AddShare(city, 0);
                         Sfx("jingle_skill", 0.5f);
-                        Toast("Deal: " + q + " " + Goods[g].name.ToLower() + " to " + city + " every week, first load in 7 days.");
+                        // The first load goes out right now, so the deal pays off while you watch.
+                        ShipSupply(deal);
                         if (!Shooting) Save.Write();
                         Hud.CloseModal(); OpenMarket(4);
                     } });
@@ -336,16 +350,17 @@ namespace PocketPet
                 Ui.Place(dot.rectTransform, TopLeft, TopLeft, pos - new Vector2(size / 2, -size / 2), new Vector2(size, size));
                 var pct = Ui.Label("Share", dot.transform, share + "%", 20, Color.white, true);
                 Ui.Stretch(pct.rectTransform, 0, 0, 0, 0);
-                int held = Save.corners.FindAll(k => Markets.Exists(mk => mk.Crew == k.crew && mk.City == c)).Count;
-                var nm = Ui.Label("Name", map.transform, c + (share >= 60 ? "  ★" : "") + (held > 0 ? "  ·  " + held + " corner" + (held == 1 ? "" : "s") : ""), 16, share >= 60 ? Hud.Gold : Color.white, true);
+                int held = 0;
+                foreach (var k in Save.corners) if (Markets.Exists(mk => mk.Crew == k.crew && mk.City == c)) held += CornerWorkers(k);
+                var nm = Ui.Label("Name", map.transform, c + (share >= 60 ? "  ★" : "") + (held > 0 ? "  ·  " + held + " runner" + (held == 1 ? "" : "s") : ""), 16, share >= 60 ? Hud.Gold : Color.white, true);
                 nm.raycastTarget = false;
                 Hud.Fit(nm, 11);
                 Ui.Place(nm.rectTransform, TopLeft, TopLeft, pos + new Vector2(-90, -size / 2 - 4), new Vector2(180, 22));
                 string cc = c;
-                if (c != "Maple") dot.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_select_003", 0.5f); CityDial(cc); });
+                dot.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_select_003", 0.5f); if (cc == "Maple") CitySpotsDial(cc); else CityDial(cc); });
             }
             int weekly = 0; foreach (var d in Save.supply) weekly += d.qty * d.price;
-            PicLine(body, new Vector2(0, -my - mh - 12), 640, "world-map", cities.Count <= 1 ? "Other cities show up here once you've been to them." : weekly > 0 ? "Wholesale: $" + weekly.ToString("N0") + " a week. Tap a city to change its deal." : "Tap a city to become its wholesaler.", 16, Hud.Muted);
+            PicLine(body, new Vector2(0, -my - mh - 12), 640, "world-map", cities.Count <= 1 ? "Other cities show up here once you've been to them." : weekly > 0 ? "Wholesale: $" + weekly.ToString("N0") + " a week. Tap a city to change its deal." : "Tap a city to send runners or supply it.", 16, Hud.Muted);
         }
 
         // ---------- Screenshot tour ----------
