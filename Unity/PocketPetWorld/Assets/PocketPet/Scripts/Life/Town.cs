@@ -396,7 +396,7 @@ namespace PocketPet
             rt.localScale = Vector3.one * 0.01f;
             rt.localPosition = V(0, 0, -0.015f);     // far enough off the board not to flicker into it
             // Every sign draws its letters at one of two sizes and scales them to its board: a size per board would fill the font's texture.
-            int px = height < 1.1f ? 40 : 88;
+            int px = height < 1.1f ? Ui.SignSmall : Ui.SignBig;
             var label = Ui.Label("Name", rt, text, px, Color.white, true);
             label.font = Ui.SignFont;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;

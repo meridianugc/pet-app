@@ -241,6 +241,11 @@ namespace PocketPet
                 Dash.ShotGas = Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.transform.SetPositionAndRotation(b.World(0, 0, b.Far ? -1.5f : -3), b.Turn); MyCar.Stop(); MyCar.Fuel = 100; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
                 bool ok = false; yield return DriveThrough(b, new[] { (0f, 8f), (0f, 17f), (0.6f, 25.6f + back), (2.3f, 28.6f + back), (6.1f, 32f + back) }, new Dictionary<int, string> { { 0, n + "-c-ramp" }, { 2, n + "-d-hall" } }, folder, Note, r => ok = r);
                 Check("drove in, " + bumps + " bumps" + where, ok && bumps == 0); MyCar.Bumped -= Bump;
+                if (Abroad.Here != null && Abroad.Here.Root != null)
+                {
+                    int empty = 0; string which = ""; foreach (var f in Abroad.Here.Root.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && (ShapeShelf.Shelved(f.sharedMesh) || f.sharedMesh.vertexCount == 0)) { if (empty++ < 4) which += " " + f.name + " on " + f.transform.parent?.name; }
+                    Check("nothing here borrows a shape from the town, " + empty + which, empty == 0);
+                }
                 MyCar.transform.SetPositionAndRotation(b.BaySpot(2) + b.Turn * new Vector3(0.2f, 0, -0.5f), Quaternion.Euler(0, b.BayYaw(2) + 5, 0)); MyCar.Stop(); yield return null;
                 bool can = ParkAction(out var text, out var act); act?.Invoke(); yield return new WaitForSecondsRealtime(2.5f); Check("park button: " + text + ", garage " + Save.carGarage + " bay " + Save.carBay + ", feet " + ParkingGarage.FootY.ToString("0.0"), can && (b.Far || Save.carGarage == b.Id) && !InCar && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f); Dash.ShotGas = -1;
                 You.WalkTo(b.LiftStand); float w = 0; while (You.Moving && w < 30) { w += Time.deltaTime; yield return null; } Check("walked to the elevator", (You.transform.position - b.LiftStand).magnitude < 0.8f);
