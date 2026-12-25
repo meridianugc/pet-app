@@ -91,6 +91,7 @@ namespace PocketPet
             var heart = RoundPart("Heart", ring.transform, Color.white, 36, Vector2.zero); heart.sprite = Icons.Get("heart");
 
             SetUpStealthHud();
+            SetUpBlastHud();
 
             // The crosshair: dead center, always.
             cross = Ui.Rect("Crosshair", Hud.Root);
@@ -152,7 +153,7 @@ namespace PocketPet
             if (on) AtCorner(fireImg, 150, 272, 74);
             else Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
             medImg.rectTransform.anchoredPosition = on ? new Vector2(-398, 178) : new Vector2(-290, 272);
-            StealthHudTick(show, on);
+            StealthHudTick(show, on); if (on) BlastHudTick();
             bool blade = knifeOut && !rangeOn; Show(reloadImg, on && !blade);
             if (!on) return;
             if (blade || GunNow < 0) { BladeCard(aimed); return; }

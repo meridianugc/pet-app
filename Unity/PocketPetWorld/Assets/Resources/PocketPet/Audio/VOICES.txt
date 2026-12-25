@@ -12,3 +12,6 @@ knife_cut         "Ripping into meat", opengameart.org
 knife_block       "Machete vs spatula", opengameart.org
 glass_break       "Glass break", opengameart.org
 body_drag         "Scrapes", opengameart.org
+Explosions and fire. Recorded, public domain (CC0), opengameart.org:
+blast, bang_flash "25 CC0 bang / firework SFX" (rubberduck), "Dynamite sound effect"
+fire_loop         "Fireplace Sound loop"

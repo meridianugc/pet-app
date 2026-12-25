@@ -450,6 +450,7 @@ namespace PocketPet
             var right = Ui.Rect("Ammo", area);
             Ui.Place(right, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(540, 548));
             AmmoCards(right, new[] { 0, 1, 2, 3 }, 1.3f, true);
+            ThrowableTray(body);
             // The knives, on their own tray.
             var tray = Hud.Card("Knives", body, Shapes.Hex("#5A3A34")); Ui.Place(tray.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 4), new Vector2(330, 62));
             tray.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); OpenKnives(); });

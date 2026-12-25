@@ -247,6 +247,7 @@ namespace PocketPet
             if (!InCar) return;
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
             if (ValetAtDepartures()) return;
+            WindowIn(); ducked = false;
             if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
             if (CargoTunnel.In(MyCar.transform.position)) { Toast("No getting out in the tunnel. Drive on to the yard first.", true); return; }
             InCar = false;
@@ -347,6 +348,7 @@ namespace PocketPet
             MyCar.Nitro = Dash.Nitro;
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
+            HurtDriving();
             if (StripOn) StripControls(g, b);
             if (SlideOn) SlideControls();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
@@ -377,6 +379,7 @@ namespace PocketPet
             else if (FavorAction(out var favText, out var favAct)) Dash.SetAction(favText, favAct);
             else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
+            else if (RepairAction(out var fixText, out var fixAct)) Dash.SetAction(fixText, fixAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
 

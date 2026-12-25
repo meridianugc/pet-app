@@ -268,7 +268,7 @@ namespace PocketPet
         void Linger(Foe f, Ending how, BodyParts.Part part, Vector3 at)
         {
             float now = Time.time; var pose = WoundPose.On(f.Body);
-            f.Last = how; f.LastAt = now; f.Hp = 12; f.Bleeding = true; f.SayAt = now + Random.Range(0.8f, 1.6f); f.LastShots = 0;
+            f.Last = how; f.LastAt = now; f.Leaving = f.Fled = false; f.RunAt = -1; f.Hp = 12; f.Bleeding = true; f.SayAt = now + Random.Range(0.8f, 1.6f); f.LastShots = 0;
             f.HasHide = f.Rush = false; f.Phase = 0; f.CrouchNow = 0; f.LastMove = 0;
             var gp = GunPose.On(f.Body); gp.Crouch = 0; gp.Lean = 0; gp.Strafe = false;
             if (part == BodyParts.Part.Leg) { f.LegHurt = hitSide; pose.Bad = hitSide; }

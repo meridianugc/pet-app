@@ -15,6 +15,8 @@ namespace PocketPet
         public bool Ready;              // up in front of you, not hanging at your side
         /// Who the move is done to.
         public Avatar On_;
+        /// A shield on the left arm: the hand stays on its grip.
+        public Transform Shield;
         /// In a struggle: 0 the point is far off, 1 it's going in.
         public float Push;
 
