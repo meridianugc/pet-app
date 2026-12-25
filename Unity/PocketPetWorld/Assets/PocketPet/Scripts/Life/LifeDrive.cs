@@ -38,6 +38,7 @@ namespace PocketPet
             Traffic = Traffic.Build(transform, Town, 52, 58);
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
+            Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Rig.Bounds = Town.CamBounds;

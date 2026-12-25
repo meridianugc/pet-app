@@ -141,6 +141,7 @@ namespace PocketPet
             if (Save.italyHomes[k] > 0 || !CanBuy(Save, Aurelia.HomePrice[k])) return;
             PayBusiness(Aurelia.HomePrice[k], Aurelia.HomeNames[k]);
             Save.italyHomes[k] = 1;
+            Dash.PinsChanged();
             Sfx("jingle_skill", 0.7f);
             if (You != null) Burst(You.Head, Shapes.Hex("#E9C46A"));
             Toast(Aurelia.HomeNames[k] + " is yours! Sleep, cook and host there, or rent it to vacationers. There's a hidden stair down to your vault.");

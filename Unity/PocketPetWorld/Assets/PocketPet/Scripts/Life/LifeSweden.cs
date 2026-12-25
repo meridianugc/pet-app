@@ -183,6 +183,7 @@ namespace PocketPet
             if (Save.swedenHomes[k] > 0 || !CanBuy(Save, Norrhamn.HomePrice[k])) return;
             PayBusiness(Norrhamn.HomePrice[k], Norrhamn.HomeNames[k]);
             Save.swedenHomes[k] = 1;
+            Dash.PinsChanged();
             Sfx("jingle_skill", 0.7f);
             if (You != null) Burst(You.Head, Shapes.Hex("#E0B330"));
             Toast(Norrhamn.HomeNames[k] + " is yours! Sleep, cook and have friends over, or rent it to vacationers. There's a hidden stair down to your vault.");
