@@ -271,6 +271,7 @@ namespace PocketPet
             try { PerfLog.At("Harbor2Tick"); Harbor2Tick(); } catch (Exception e) { Broke("Harbor2Tick", e); }
             try { PerfLog.At("FunTick"); FunTick(); } catch (Exception e) { Broke("FunTick", e); }
             try { PerfLog.At("FieldTick"); FieldTick(); } catch (Exception e) { Broke("FieldTick", e); }
+            try { PerfLog.At("FlyTick"); FlyTick(); } catch (Exception e) { Broke("FlyTick", e); }
             try { PerfLog.At("SniperTick"); SniperTick(); } catch (Exception e) { Broke("SniperTick", e); }
             try { PerfLog.At("AirportTick"); AirportTick(); } catch (Exception e) { Broke("AirportTick", e); }
             try { PerfLog.At("ResumeAfterDecision"); if (decisionSpeed >= 0 && !Hud.Busy) ResumeAfterDecision(); } catch (Exception e) { Broke("ResumeAfterDecision", e); }
@@ -279,7 +280,7 @@ namespace PocketPet
             try { PerfLog.At("RunLockTick"); RunLockTick(); } catch (Exception e) { Broke("RunLockTick", e); }
             try
             {
-                if (Hud.Walking && !InCar && !InTank && !InHeli && !InShip && !InJet && !Sniping && !garageRide && !onCoaster)
+                if (Hud.Walking && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !Sniping && !garageRide && !onCoaster)
                 {
                     var v = Hud.Stick.Value;
                     if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
@@ -347,8 +348,8 @@ namespace PocketPet
             Lighting.SetReach(room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
             Reach.Apply(Rig.Cam, tier);
             var eye = Rig.Cam.transform; var grassAt = Rig.Focus;
-            if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = You.transform.position.y; }
-            Meadow.Tick(grassAt, room ? 0 : tier == 0 ? 1 : tier == 1 ? 0.5f : 0);
+            if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = InPlane ? flyGround : You.transform.position.y; }
+            Meadow.Tick(grassAt, room || InPlane && eye.position.y > flyGround + 32 ? 0 : tier == 0 ? 1 : tier == 1 ? 0.5f : 0);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
             // Anything destroyed since (a neighbor house torn down for a new lot) drops off the lists.
             for (int i = Home.Lamps.Count - 1; i >= 0; i--)
@@ -378,6 +379,7 @@ namespace PocketPet
             if (creator != null) { creator.Tick(); return; }
             if (InBootCamp) return;
             if (Sniping) { SniperInput(); return; }
+            if (InPlane) return;
             bool overUi = false;
             Vector2 pos = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
             bool down = Input.touchCount > 0 ? Input.GetTouch(0).phase == TouchPhase.Began : Input.GetMouseButtonDown(0);
@@ -874,6 +876,7 @@ namespace PocketPet
             if (OnlyShots == "gas") { yield return GasShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "field") { yield return FieldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "flying") { yield return FlyingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "staff") { yield return StaffShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "casino") { yield return CasinoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "auto2") { yield return AutoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

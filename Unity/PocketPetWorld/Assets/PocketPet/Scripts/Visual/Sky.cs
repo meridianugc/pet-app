@@ -32,7 +32,9 @@ namespace PocketPet
         static readonly int Zenith = Shader.PropertyToID("_Zenith"), Horizon = Shader.PropertyToID("_Horizon"), Ground = Shader.PropertyToID("_Ground"),
             SunColor = Shader.PropertyToID("_SunColor"), Glow = Shader.PropertyToID("_Glow"), Lit = Shader.PropertyToID("_CloudLit"), Shade = Shader.PropertyToID("_CloudShade"),
             City = Shader.PropertyToID("_City"), Cover = Shader.PropertyToID("_Cover"), Night = Shader.PropertyToID("_Night"), SunDir = Shader.PropertyToID("_SunDir"),
-            MoonDir = Shader.PropertyToID("_MoonDir"), Drift = Shader.PropertyToID("_Drift");
+            MoonDir = Shader.PropertyToID("_MoonDir"), Drift = Shader.PropertyToID("_Drift"), DipId = Shader.PropertyToID("_Dip");
+        /// Up in a plane: how far under the horizon the land disappears in the haze (0 on the ground).
+        public static float Dip;
 
         /// 0 to 1: how much town light hangs in the haze at night (none out in the wild).
         public static float CityGlow = 1;
@@ -199,7 +201,7 @@ namespace PocketPet
             mat.SetColor(Lit, m.CloudLit); mat.SetColor(Shade, m.CloudShade);
             mat.SetColor(City, C("#8A5A34") * (0.55f * CityGlow * (1 - day)));
             mat.SetFloat(Cover, cover);
-            mat.SetFloat(Night, 1 - day);
+            mat.SetFloat(Night, 1 - day); mat.SetFloat(DipId, Dip);
             mat.SetVector(SunDir, toSun); mat.SetVector(MoonDir, toMoon);
             mat.SetVector(Drift, new Vector4(drift + dayNumber * 0.37f, drift * 0.35f, 0, 0));
             RenderSettings.reflectionIntensity = inside ? 0.45f : 1;
