@@ -64,7 +64,7 @@ namespace PocketPet
             IEnumerator Hit(string name, Pole q, Vector3 dir, float speed, float off, bool slide, bool pictures)
             {
                 if (q == null) { Note(name + ": NO POLE TO HIT"); yield break; }
-                var side = new Vector3(dir.z, 0, -dir.x); float lead = Mathf.Clamp(speed * 0.5f, 5, 12);
+                var side = new Vector3(dir.z, 0, -dir.x); float lead = slide ? 4.5f : Mathf.Clamp(speed * 0.5f, 5, 12);
                 Rig.Cam.cullingMask = pictures ? mask : 0; Time.captureDeltaTime = 1 / 60f; bump = 0;
                 Put(q.Foot - dir * lead + side * off, dir, speed);
                 if (slide)
@@ -92,22 +92,29 @@ namespace PocketPet
                 Note(name + " at " + speed + ": " + before.ToString("0.0") + " -> " + after.ToString("0.0") + " m/s, flew " + far.ToString("0.0") + " m, whole pole " + high.ToString("0.0") + " m up, at rest after " + rest.ToString("0.0") + " s, lies at " + (Mathf.Asin(Mathf.Clamp01(lies)) * Mathf.Rad2Deg).ToString("0") + " deg, lowest end " + low.ToString("0.00") + ", length " + (e.top - e.foot).magnitude.ToString("0.0") + ", other bumps " + bump.ToString("0.0"));
             }
 
+            // Small things that still stop a car, to see that none of them is a lamp.
+            int firm = 0; foreach (var r in Car.Solids) if (r.width < 0.9f && r.height < 0.9f && !Pole.Owns(r)) { firm++; if (firm <= 400) log.Append(r.center.x.ToString("0.0")).Append(',').Append(r.center.y.ToString("0.0")).Append(' ').Append(r.width.ToString("0.0")).Append("; "); }
+            log.AppendLine(); Note("small things that still stop a car: " + firm);
+            // Into the middle of town, so its lamps are up.
+            Put(new Vector3(470, 0, -140), Vector3.forward, 0); for (int i = 0; i < 90; i++) yield return null;
+            Note("city lamps up round here: " + Pole.All().FindAll(o => o.Kind == "city").Count);
+
             Vector3 dir1; int skip = 0;
-            foreach (float speed in new[] { 1.5f, 6f, 12f, 20f, 35f, 50f }) { var q = Find("street", skip++, 14, 50, out dir1); yield return Hit("street lamp, square", q, dir1, speed, 0, false, speed == 20 || speed == 6); }
-            foreach (float speed in new[] { 12f, 25f }) { var q = Find("street", skip++, 14, 45, out dir1); yield return Hit("street lamp, corner", q, dir1, speed, 0.8f, false, false); }
-            foreach (float speed in new[] { 12f, 20f, 28f }) { var q = Find("street", skip++, 14, 45, out dir1); yield return Hit("street lamp, sliding", q, dir1, speed, 0, true, speed == 20); }
+            foreach (float speed in new[] { 1.5f, 6f, 12f, 20f, 35f, 50f }) { var q = Find("city", skip++, 14, 50, out dir1); yield return Hit("city lamp, square", q, dir1, speed, 0, false, speed == 20 || speed == 6); }
+            foreach (float speed in new[] { 12f, 25f }) { var q = Find("city", skip++, 14, 45, out dir1); yield return Hit("city lamp, corner", q, dir1, speed, 0.8f, false, false); }
+            foreach (float speed in new[] { 12f, 20f, 28f }) { var q = Find("city", skip++, 14, 45, out dir1); yield return Hit("city lamp, sliding", q, dir1, speed, 0, true, speed == 20); }
             { var q = Find("signal", 0, 14, 40, out dir1); yield return Hit("signal", q, dir1, 20, 0, false, true); }
             { var q = Find("highway", 0, 14, 40, out dir1); yield return Hit("highway lamp", q, dir1, 30, 0, false, true); }
             foreach (float side in new[] { -1f, 1f }) { var q = Find("drift" + side, 0, 12, 20, out dir1); yield return Hit("drift park", q, dir1, 18, 0, true, side > 0); }
 
             // The ones that only go up when you're near, and how each kind looks standing.
-            foreach (var (kind, place) in new[] { ("bay2", "Silver Bay"), ("bay1", "Silver Bay"), ("globe3.9", ""), ("globe4.6", ""), ("pine2", ""), ("pine0", ""), ("cargo", "") })
+            foreach (var (kind, place) in new[] { ("bay2", "Silver Bay"), ("bay1", "Silver Bay"), ("globe3.9", ""), ("globe4.6", ""), ("pine2", ""), ("pine0", ""), ("cargo", ""), ("strip1", "") })
             {
                 Pole q = Pole.All().Find(o => o.Kind == kind);
                 if (q == null && place != "")
                     foreach (var r in Town.Parking)
                     {
-                        if (Town.District(new Vector3(r.center.x, 0, r.center.y)) != place) continue;
+                        if (!Town.District(new Vector3(r.center.x, 0, r.center.y)).StartsWith(place)) continue;
                         Put(new Vector3(r.center.x, 0, r.center.y), Vector3.forward, 0);
                         for (int i = 0; i < 90; i++) yield return null;
                         q = Pole.All().Find(o => o.Kind == kind); if (q != null) break;
@@ -122,12 +129,12 @@ namespace PocketPet
 
             // At night: the light goes out with it.
             Save.minute = 22 * 60; for (int i = 0; i < 30; i++) yield return null;
-            { var q = Find("street", skip++, 14, 45, out dir1); if (q != null) { Put(q.Foot - dir1 * 12, dir1, 0); yield return null; yield return snap(shot++ + "-night-before", 0.3f); yield return Hit("night", q, dir1, 20, 0, false, true); } }
+            { var q = Find("city", skip++, 14, 45, out dir1); if (q != null) { Put(q.Foot - dir1 * 12, dir1, 0); yield return null; yield return snap(shot++ + "-night-before", 0.3f); yield return Hit("night", q, dir1, 20, 0, false, true); } }
             Save.minute = 14 * 60;
 
             // Down a whole street with two wheels on the sidewalk.
             {
-                var q = Find("street", 2, 14, 110, out dir1);
+                var q = Find("city", 2, 14, 110, out dir1);
                 if (q != null)
                 {
                     int n0 = MyCar.PolesHit; Put(q.Foot - dir1 * 10, dir1, 25); Dash.ShotGas = 1; Time.captureDeltaTime = 1 / 60f; float slowest = 99, t = 0;

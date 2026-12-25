@@ -96,7 +96,7 @@ namespace PocketPet
 
         /// Puts up a lamp. draw fills the post, the bulb and the light on the ground, standing at zero with its
         /// arm along z. glows gets the bulb and the light, to be lit after dark (null: they're always on).
-        public static Pole Stand(Transform parent, string kind, Vector3 at, Quaternion turn, float high, Vector3 arm, List<Renderer> glows, Action<Kit, Kit, Kit> draw, Action<Transform> more = null)
+        public static Pole Stand(Transform parent, string kind, Vector3 at, Quaternion turn, float high, Vector3 arm, List<Renderer> glows, Action<Kit, Kit, Kit> draw, Action<Transform> more = null, bool shadows = true)
         {
             if (!patterns.TryGetValue(kind, out var pattern) || pattern == null)
             {
@@ -104,7 +104,7 @@ namespace PocketPet
                 pattern = new GameObject("Street lamp"); pattern.transform.SetParent(shelf, false);
                 var body = new Kit { Chart = true }; var bulb = new Kit(); var glare = new Kit();
                 draw(body, bulb, glare);
-                body.Build(pattern.transform, "Post", true, true); more?.Invoke(pattern.transform);
+                body.Build(pattern.transform, "Post", shadows, true); more?.Invoke(pattern.transform);
                 bulb.Build(pattern.transform, "Bulb", false, true); glare.Build(pattern.transform, "Glare", false, true);
                 foreach (var f in pattern.GetComponentsInChildren<MeshFilter>(true)) f.sharedMesh.name = "lamp pattern";     // shared: the ShapeShelf leaves it alone
                 foreach (var r in pattern.GetComponentsInChildren<MeshRenderer>(true)) r.gameObject.layer = Reach.Lamp;
@@ -142,7 +142,8 @@ namespace PocketPet
             if (Down) return;
             if (down.Count >= MostDown) down[0].Restore();
             Down = true; still = false; age = quiet = 0; struck = 0.5f; down.Add(this);
-            v.y = 0; float s = Mathf.Min(v.magnitude, 45); var go = s > 0.1f ? v.normalized : side;
+            v.y = 0; float s = v.magnitude; var go = s > 0.1f ? v.normalized : side;
+            if (s > 20) s = Mathf.Min(20 + (s - 20) * 0.6f, 38);        // on the highway it would go on for blocks
             a = transform.position; b = a + transform.up * High;
             if (s < 4)
             {
@@ -153,7 +154,7 @@ namespace PocketPet
             {
                 // The foot is swept away and the top comes after it, end over end, up and off to one side.
                 var off = side * (1.2f + s * 0.1f) * UnityEngine.Random.Range(0.8f, 1.4f);
-                float up = 2.2f + s * 0.13f;
+                float up = 3.2f + s * 0.17f;
                 va = go * s * 1.28f + off + Vector3.up * (up + s * 0.06f);
                 vb = go * s * UnityEngine.Random.Range(0.72f, 0.86f) + off * 0.7f + Vector3.up * up;
             }
