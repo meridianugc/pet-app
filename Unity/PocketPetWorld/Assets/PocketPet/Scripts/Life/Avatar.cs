@@ -579,6 +579,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("people");
             if (!graph.IsValid()) return;
             if (slots.TryGetValue(current, out var idx))
             {
@@ -645,6 +646,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            using var part = FrameParts.In("people late");
             SettleOnSeat();
             Face(Time.deltaTime);
             if (head == null || Body == null || Limp) return;
