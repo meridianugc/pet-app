@@ -13,6 +13,8 @@ Shader "PocketPet/Person"
         _Bump ("Bump strength", Float) = 1
         _FineTile ("Fine tiling", Float) = 24
         _FineBump ("Fine strength", Float) = 0.4
+        _Ink ("Tattoo sheet, four by two", 2D) = "white" {}
+        _InkPick ("Tattoo on the arm, hand, neck (0 none)", Vector) = (0, 0, 0, 0)
         [KeywordEnum(Cloth, Skin, Hair, Eye)] _Kind ("Kind", Float) = 0
         [Toggle(_SMOOTH_EDGES)] _SmoothEdges ("Smooth edges (needs MSAA)", Float) = 0
         [HideInInspector] _AlphaToMask ("", Float) = 0
@@ -35,11 +37,13 @@ Shader "PocketPet/Person"
             float4 _BaseMap_ST;
             half4 _BaseColor;
             float _Gain, _Smoothness, _Bump, _FineTile, _FineBump;
+            float4 _InkPick;
             float _Kind, _SmoothEdges, _AlphaToMask, _Cull, _Soft, _SrcBlend, _DstBlend, _ZWrite;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
         TEXTURE2D(_Fine); SAMPLER(sampler_Fine);
+        TEXTURE2D(_Ink); SAMPLER(sampler_Ink);
         ENDHLSL
 
         Pass
@@ -93,6 +97,22 @@ Shader "PocketPet/Person"
                 return o;
             }
 
+            #if defined(_KIND_SKIN)
+            /// How much ink is on the skin here. c is the middle of the tattoo in the skin picture, s one tattoo
+            /// to the right, u one tattoo up. pick 1 to 8 is the design on the sheet.
+            half Inked(float2 uv, float2 gx, float2 gy, float pick, float2 c, float2 s, float2 u)
+            {
+                if (pick < 0.5) return 0;
+                float2x2 back = float2x2(u.y, -u.x, -s.y, s.x) / (s.x * u.y - s.y * u.x);
+                float2 q = mul(back, uv - c), cell = float2(0.25, 0.5);
+                if (max(abs(q.x), abs(q.y)) > 0.48) return 0;
+                float n = floor(pick - 0.5), row = floor(n / 4);
+                float2 at = (float2(n - row * 4, 1 - row) + 0.5 + q) * cell;
+                half3 p = SAMPLE_TEXTURE2D_GRAD(_Ink, sampler_Ink, at, mul(back, gx) * cell, mul(back, gy) * cell).rgb;
+                return saturate((0.62 - dot(p, half3(0.3, 0.59, 0.11))) * 1.7);
+            }
+            #endif
+
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
@@ -123,6 +143,11 @@ Shader "PocketPet/Person"
                 s.smoothness = _Smoothness; s.occlusion = 1; s.alpha = 1;
                 half nv = saturate(dot(n, view));
                 #if defined(_KIND_SKIN)
+                    float2 gx = ddx(i.uv), gy = ddy(i.uv);
+                    half ink = Inked(i.uv, gx, gy, _InkPick.x, float2(0.6968, 0.8530), float2(0.0045, 0.0400), float2(-0.0350, 0.0040))
+                             + Inked(i.uv, gx, gy, _InkPick.y, float2(0.6940, 0.1290), float2(0.0130, 0.0560), float2(-0.0420, -0.0040))
+                             + Inked(i.uv, gx, gy, _InkPick.z, float2(0.4030, 0.9200), float2(0.0450, 0.0270), float2(-0.0225, 0.0430));
+                    s.albedo = lerp(s.albedo, s.albedo * half3(0.10, 0.12, 0.15), ink * 0.9);
                     // Lips and the oily middle of the face shine a little more than the rest.
                     half red = saturate((t.r - t.g) * 3.5); s.smoothness += red * 0.12 - (1 - nv) * 0.12;
                 #elif defined(_KIND_HAIR)

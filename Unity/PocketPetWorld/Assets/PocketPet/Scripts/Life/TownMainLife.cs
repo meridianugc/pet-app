@@ -291,7 +291,7 @@ namespace PocketPet
             var k = new Kit { Chart = true };
             k.Ground(Look.Concrete(0.3f), Rect.MinMaxRect(13.2f, MainS - MainDeep, 15.6f, MainS + 0.05f), 0.027f);
             var bin = Pt("#2C5A44", 0.4f); var dark = Pt("#1D2A24", 0.35f);
-            var at = V(14.95f, 0.03f, -75.6f);
+            var at = V(14.95f, 0.03f, -75.6f); Dumpsters.Add(at);
             k.Box(bin, at + V(0, 0.66f, 0), V(1.1f, 1.1f, 1.9f)); k.Box(dark, at + V(0.05f, 1.26f, 0), V(1.14f, 0.08f, 1.96f), Quaternion.Euler(0, 0, 6), Vector2.one * 0.5f, true, true);
             for (int i = 0; i < 4; i++) k.Box(dark, at + V(-0.56f, 0.66f, -0.75f + i * 0.5f), V(0.05f, 1.0f, 0.06f));
             foreach (int e in new[] { -1, 1 }) k.Tube(dark, at + V(-0.4f, 0.06f, e * 0.8f), at + V(-0.3f, 0.06f, e * 0.8f), 0.07f, 10);

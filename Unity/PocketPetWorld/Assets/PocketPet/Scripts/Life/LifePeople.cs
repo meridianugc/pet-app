@@ -303,12 +303,12 @@ namespace PocketPet
             {
                 scheduleClock = 1;
                 foreach (var t in townies)
-                    if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t)) PlaceForNow(t, false);
+                    if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !Scared.On(t.Look)) PlaceForNow(t, false);
             }
 
             foreach (var t in townies)
             {
-                if (!t.Out) continue;
+                if (!t.Out || Scared.On(t.Look)) continue;
                 bool talking = TalkingTo(t);
                 if (talking)
                 {

@@ -1,0 +1,18 @@
+PASS  you can pick them up  (Viper)
+FAIL  the shoulders are off the ground and in your hands  (0.35 m up, hand 1.29 m away)
+FAIL  at the end: the shoulders are off the ground and in your hands  (0.35 m up, hand 1.33 m away)
+PASS  they come along  (moved 0.6 m)
+PASS  the dumpster is offered  (near True)
+PASS  and they're gone  (left 0)
+PASS  blood on your clothes  (0.28)
+PASS  washing gets it off  (0)
+PASS  a guard who finds a body raises the alarm  (calm False, found True)
+PASS  nobody there, nobody calls  (callers 0)
+PASS  somebody watching does  (seen True, callers 1)
+PASS  and then the police are coming  (wanted 1)
+PASS  Vic has somebody for you  (Nina Park at (188.80, 0.00, -97.70))
+PASS  they're there, with friends  (2 people)
+PASS  a quiet one pays extra  ($16000)
+PASS  no errors  (0
+)
+2 FAILED

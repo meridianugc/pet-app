@@ -331,8 +331,22 @@ namespace PocketPet
         public Car TestCar(bool highway) { var d = drivers.Find(o => !o.Turning && !o.Car.Upset && o.Fast == highway && o.S > 40 && o.Len - o.S > 40 && o.Speed > 6 && o.Car.transform.position.y < (highway ? 99 : 0.1f)); return d?.Car; }
         public float OffLane(Car c) { var d = drivers.Find(o => o.Car == c); if (d == null) return -1; var q = c.transform.position - d.A; q.y = 0; return (q - d.Dir * Vector3.Dot(q, d.Dir)).magnitude; }
 
+        /// People step round you instead of walking through you.
+        static void RoomForYou(Walker w, float dt)
+        {
+            var you = Avatar.Player;
+            if (you == null || !you.gameObject.activeInHierarchy) return;
+            var t = w.Look.transform; var away = t.position - you.position; if (Mathf.Abs(away.y) > 1.5f) return;
+            away.y = 0; float d = away.magnitude; const float room = 0.95f;
+            if (d >= room) return;
+            var aside = t.right * (Vector3.Dot(away, t.right) >= 0 ? 1 : -1);
+            var way = ((d > 0.05f ? away / d : aside) + aside * 0.9f).normalized;
+            t.position += way * Mathf.Min(room - d + 0.02f, 2.4f * dt);
+        }
+
         void Stroll(Walker w, float dt)
         {
+            if (!w.Look.gameObject.activeSelf || Scared.On(w.Look)) return;
             if (Hold != null && Hold(w.Look))
             {
                 // Stop, turn to face you, and wait.
@@ -345,6 +359,7 @@ namespace PocketPet
                 return;
             }
             if (w.Held) { w.Held = false; w.Pause = 0.6f; }
+            RoomForYou(w, dt);
             if (w.Pause > 0) { w.Pause -= dt; if (w.Pause <= 0) w.Look.Play("walk", false, true); return; }
             var target = w.Loop[w.Index];
             var p = w.Look.transform.position;

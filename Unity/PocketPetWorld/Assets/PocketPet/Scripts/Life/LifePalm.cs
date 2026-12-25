@@ -498,7 +498,7 @@ namespace PocketPet
             if (InCar || palmBusy || You.Bike != null) return;
             b.Mount(You);
             Rig.FollowTarget = You.transform;
-            if (CameraRig.ThirdPerson) { shoulderWas = Rig.ShoulderDistance; Rig.ShoulderDistance = 4.6f; }
+            if (CameraRig.ThirdPerson || CameraRig.FirstPerson) { shoulderWas = Rig.ShoulderDistance; Rig.ShoulderDistance = 4.6f; }
             Rig.Yaw = b.transform.eulerAngles.y;
             if (Save.First("pierbike")) Toast("Push the stick to pedal, Run to go faster. Tap the bike picture to hop off.");
         }
