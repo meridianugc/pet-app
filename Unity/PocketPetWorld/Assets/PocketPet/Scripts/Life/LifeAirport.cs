@@ -65,33 +65,44 @@ namespace PocketPet
             cabin = Workplace.Build(transform, "cabin", new Vector3(5700, 0, 30));
             WireCabin();
 
-            var door = new GameObject("Terminal door");
-            door.transform.SetParent(Town.transform, false);
-            door.transform.position = Town.TerminalDoor;
             SetUpSummit();
             SetUpCityTrain();
-            var t = door.AddComponent<Thing>();
-            t.Id = "terminaldoor"; t.Title = "Maple International";
-            t.Stand = Town.TerminalStand; t.Face = 0;
-            var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.4f, 0.3f); box.size = new Vector3(6, 2.8f, 0.8f);
-            t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterTerminal(airHome, airHome.Entry, 0) });
-            t.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
-            // The doors at the two Arrivals curbs.
-            foreach (var (at, stand, face) in PocketPet.Town.CurbDoors)
+            // Every door you can see from the street is a door: the three on the plaza, and the
+            // numbered ones along both Arrivals curbs (0 west, 1 east). You walk in through the doors
+            // on that side of the hall, and come back out of the one you used.
+            foreach (var x in new[] { 0f, -9f, 9f })
             {
-                var side = new GameObject("Terminal curb door");
-                side.transform.SetParent(Town.transform, false);
-                side.transform.SetPositionAndRotation(at, Quaternion.Euler(0, face, 0));
-                var c = side.AddComponent<Thing>();
-                c.Id = "terminaldoor"; c.Title = "Maple International";
-                c.Stand = stand; c.Face = face;
-                var cb = side.AddComponent<BoxCollider>(); cb.center = new Vector3(0, 1.4f, 0.1f); cb.size = new Vector3(5, 2.8f, 0.8f);
-                var out2 = stand;
-                c.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => { l.EnterTerminal(airHome, airHome.Entry, 0); l.terminalOut = out2; } });
-                c.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
+                var stand = PocketPet.Town.TerminalStand + new Vector3(x, 0, 0);
+                TerminalDoorway(PocketPet.Town.TerminalDoor + new Vector3(x, 0, 0), stand, 0, "Maple International", l =>
+                {
+                    l.plazaOut = stand; l.curbOut[0] = PocketPet.Town.CurbDoors[0].stand; l.curbOut[1] = PocketPet.Town.CurbDoors[1].stand;
+                    l.EnterTerminal(l.airHome, l.airHome.Entry, 0);
+                });
+            }
+            foreach (var (at, stand, face, number) in PocketPet.Town.CurbDoors)
+            {
+                int side = face == 90 ? 0 : 1;
+                TerminalDoorway(at, stand, face, "Maple International · Door " + number, l =>
+                {
+                    l.plazaOut = null; l.curbOut[side] = stand; l.curbOut[1 - side] = PocketPet.Town.CurbDoors[1 - side].stand;
+                    var into = l.airHome.CurbExits[side];
+                    l.EnterTerminal(l.airHome, Flat(into.Stand), into.Face + 180);
+                });
             }
 
             if (!string.IsNullOrEmpty(Save.abroad)) StartCoroutine(ResumeAbroad());
+        }
+
+        void TerminalDoorway(Vector3 at, Vector3 stand, float face, string title, Action<Life> enter)
+        {
+            var g = new GameObject("Terminal door");
+            g.transform.SetParent(Town.transform, false);
+            g.transform.SetPositionAndRotation(at, Quaternion.Euler(0, face, 0));
+            var t = g.AddComponent<Thing>();
+            t.Id = "terminaldoor"; t.Title = title; t.Stand = stand; t.Face = face;
+            var box = g.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.4f, 0.1f); box.size = new Vector3(4.4f, 2.8f, 0.8f);
+            t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = enter });
+            t.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
         }
 
         Workplace.AirStyle StyleFor(string id)
@@ -137,7 +148,7 @@ namespace PocketPet
 
         void WireTerminal(Workplace w, string where)
         {
-            w.AirExit.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
+            w.AirExit.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.terminalOut = l.plazaOut; l.LeaveTerminal(); } });
             if (w.Upper == null) w.ArriveDoor.Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => l.LeaveTerminal() });
             if (w.Upper != null) WireHall(w);
             var desks = new List<Thing> { w.Kiosk }; if (w.Desks.Count > 0) desks.AddRange(w.Desks); else desks.Add(w.CheckIn);
@@ -155,7 +166,7 @@ namespace PocketPet
             w.Passport.Add(new Act { Name = "Show your passport", Minutes = 1, Line = "Here you go.", Blocked = s => arriving ? null : "This line is for arriving passengers", OnDone = l => l.PassportDone(w, where) });
             w.BagClaim.Add(new Act { Name = "Grab your bag", Minutes = 2, Anim = "pickup", Loop = false, Line = "That's mine!", Done = "Got your bag. The exit's on your left." });
             WireShops(w); FillBoards(w, where);
-            if (w.BridgeDoorA != null) w.BridgeDoorA.Add(new Act { Name = "Walk over the bridge to Gates A", Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorA) });
+            if (w.BridgeDoorA != null) w.BridgeDoorA.Add(new Act { Name = "Walk over the bridge to Gates A", Door = true, Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorA) });
             if (w == airHall) return;      // home's gates and shops are out in the concourses
             WireGates(w, where, 0);
         }
@@ -197,8 +208,12 @@ namespace PocketPet
                 Toast(Save.ticketTo == "" ? "Maple International! Buy a ticket at the desks, check in, then security and your gate." : "Check in at the desks, then security is straight ahead.");
         }
 
-        /// The curb door you came in by, so you come back out there (null: the front doors).
+        /// Where the door you're walking out of comes out (null: the middle doors on the plaza).
         Vector3? terminalOut;
+        /// The doors you last came in by, so you come back out of the same ones: on the plaza, and on
+        /// the west and east curbs.
+        Vector3? plazaOut;
+        readonly Vector3[] curbOut = { PocketPet.Town.CurbDoors[0].stand, PocketPet.Town.CurbDoors[1].stand };
 
         /// Stopped up at the Departures curb: a valet takes the car down to the lower level and you
         /// walk straight in.
@@ -217,7 +232,7 @@ namespace PocketPet
             var door = airHome.ValetDoors[side < 0 ? 0 : 1];
             You.Place(Flat(door.Stand), door.Face + 180);
             Rig.Snap();
-            terminalOut = PocketPet.Town.CurbDoors[side < 0 ? 0 : 1].stand;
+            curbOut[side < 0 ? 0 : 1] = PocketPet.Town.CurbDoors[side < 0 ? 0 : 1].stand;
             Toast("The valet takes your car down to Arrivals. It'll be right outside the doors.");
             return true;
         }
@@ -252,6 +267,7 @@ namespace PocketPet
             var curb = land == null ? terminalOut : null;
             terminalOut = null;
             var p = land == null ? curb ?? PocketPet.Town.TerminalStand : land.DoorStand + new Vector3(2.4f, 0, 6.5f);   // out from under the roof and beside its column, the doors behind you
+            if (p.z < PocketPet.Town.TermS) curb = null;       // the plaza, not a curb
             You.Place(p, curb != null ? (curb.Value.x < 300 ? 270 : 90) : land == null ? 180 : 0);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Bounds = Town.CamBounds;

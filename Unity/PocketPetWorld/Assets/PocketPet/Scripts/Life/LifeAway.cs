@@ -62,7 +62,7 @@ namespace PocketPet
             {
                 bool dealer = Save.dealerNames.Contains(who);
                 var want = new int[Goods.Length]; var price = new float[Goods.Length];
-                foreach (int g in StreetLanes()) { want[g] = Mathf.RoundToInt((dealer ? 24 : 10) * days); price[g] = Goods[g].sell * (dealer ? DealerShare : 0.5f); }
+                foreach (int g in StreetLanes()) { want[g] = Mathf.RoundToInt((dealer ? 24 : 10) * days); price[g] = Goods[g].sell * (dealer ? DealerShare : 0.5f) * BrandMult; }
                 jobs.Add((new AwaySeller { Name = who, Where = dealer ? "Maple block" : "Runner", Seed = who.Length * 13 + who[0] }, want, price, null));
             }
             for (int g = 0; g < Goods.Length; g++)
@@ -70,6 +70,7 @@ namespace PocketPet
                 int total = 0; foreach (var j in jobs) total += j.want[g];
                 if (total == 0) continue;
                 float share = Mathf.Min(1f, Save.dealStock[g] / (float)total);
+                BrandSold(g, Mathf.RoundToInt(total * share));
                 foreach (var j in jobs)
                 {
                     int n = Mathf.Min(Save.dealStock[g], Mathf.FloorToInt(j.want[g] * share));

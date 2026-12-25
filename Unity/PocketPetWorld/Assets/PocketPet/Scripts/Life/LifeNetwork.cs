@@ -89,8 +89,9 @@ namespace PocketPet
                     break;
                 }
                 Save.dealStock[g]--;
-                int pay = Mathf.RoundToInt(Goods[g].sell * DealerShare);
+                int pay = Mathf.RoundToInt(Goods[g].sell * DealerShare * BrandMult);
                 DirtyEarn(pay);
+                BrandSold(g, 1);
                 Save.dlrBags++; Save.dlrCash += pay;
                 Save.dealSales++;
                 Save.heat = Mathf.Min(100, Save.heat + 0.02f);
@@ -315,12 +316,16 @@ namespace PocketPet
 
         bool crateBlocked;
 
+        /// Plane loads: 3 stars, 3.5 once Los Halcones trust you, 4 when you're family.
+        float PlaneStars => !Save.cartel ? 3 : Trust >= 95 ? 4 : Trust >= 50 ? 3.5f : 3;
+
         void UnloadDrop()
         {
             if (Save.dropCrate < 0) return;
             int g = Save.dropCrate, q = Save.dropCrateQty;
             Save.dealStock[g] += q;
-            AddQuality(g, q, 3);   // straight off the plane: better than Vic's
+            AddQuality(g, q, PlaneStars);   // straight off the plane: better than Vic's
+            if (Save.cartel) ChangeTrust(1, null);   // steady business builds trust
             Save.dropCrate = -1;
             if (crateBlocked) { crateBlocked = false; Home.Grid.Block(HouseGrid.ToCell(DropAt), false); }
             if (crate != null) Destroy(crate);

@@ -92,13 +92,15 @@ namespace PocketPet
             w.Motion.Rows = BoardRows;
             for (int i = 0; i < w.CurbExits.Count; i++)
             {
-                var stand = PocketPet.Town.CurbDoors[i].stand;
-                w.CurbExits[i].Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.terminalOut = stand; l.LeaveTerminal(); } });
+                int side = i;
+                w.CurbExits[i].Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.terminalOut = l.curbOut[side]; l.LeaveTerminal(); } });
             }
             for (int i = 0; i < w.ValetDoors.Count; i++)
             {
                 int side = i == 0 ? -1 : 1;
-                w.ValetDoors[i].Add(new Act { Name = "Get your car from the valet", Minutes = 0, Blocked = s => ValetHasCar ? null : "Your car isn't at the airport", OnDone = l => l.ValetBack(side) });
+                w.ValetDoors[i].Add(new Act { Name = "Get your car from the valet", Door = true, Minutes = 0, Blocked = s => ValetHasCar ? null : "Your car isn't at the airport", OnDone = l => l.ValetBack(side) });
+                // No car up here: the same doors take you out to the curb below.
+                w.ValetDoors[i].Add(new Act { Name = "Go outside", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.terminalOut = l.curbOut[side < 0 ? 0 : 1]; l.LeaveTerminal(); } });
             }
             foreach (var b in w.BagBelts)
                 if (b != w.BagClaim) b.Add(new Act { Name = "Look for your bag", Minutes = 1, OnDone = l => l.Toast("Not on this one. " + (l.Save.flights > 0 ? "Yours comes out on carousel 4." : "You haven't flown anywhere yet.")) });
@@ -259,7 +261,7 @@ namespace PocketPet
                 OnDone = l => { l.Save.summitDay = l.Save.day; l.Toast("Room 914. The elevator's behind you, and the pool is on the roof."); } });
             w.St["bar"].Add(new Act { Name = "Sparkling lemonade · $9", Minutes = 12, Cost = 9, Main = Need.Fun, Gain = 90, Prop = "mug" });
             w.St["bar"].Add(new Act { Name = "Club sandwich · $18", Minutes = 18, Cost = 18, Main = Need.Hunger, Gain = 210, Prop = "plate" });
-            foreach (var lift in new[] { "lift0", "lift1", "lift2" }) w.St[lift].Add(new Act { Name = "Take the elevator", Minutes = 0, OnDone = l => l.SummitDial(w) });
+            foreach (var lift in new[] { "lift0", "lift1", "lift2" }) w.St[lift].Add(new Act { Name = "Take the elevator", Dial = true, Minutes = 0, OnDone = l => l.SummitDial(w) });
             w.St["bed"].Add(new Act { Name = "Sleep", Minutes = 480, Main = Need.Energy, Gain = 16, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "You can see the runway lights from here.", Done = "Good morning. A jet just lifted off past the window.", Blocked = s => SummitGuest ? null : "Your booking is over" });
             w.St["window"].Add(new Act { Name = "Watch the planes", Minutes = 20, Main = Need.Fun, Gain = 110, Line = "There goes another one." });
             w.St["shower"].Add(new Act { Name = "Take a shower", Minutes = 15, Main = Need.Hygiene, Gain = 380 });
