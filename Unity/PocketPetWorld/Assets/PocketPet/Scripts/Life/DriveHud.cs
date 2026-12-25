@@ -411,6 +411,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("driving screen");
             if (CoveredTick())
             {
                 Gas = Brake = 0; Drift = Nitro = false; nosWasHeld = false; perfHold = 0;
