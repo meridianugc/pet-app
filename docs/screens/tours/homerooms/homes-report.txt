@@ -2,49 +2,70 @@ ALL PASS
 PASS  28 homes on the list  (28)
 Maple Lane has 69 things to do
 PASS  beach0 stairs and bookcase
-      beach0: 67 things to do, not here: mailbox: Check the mail, mailbox: Pay bills, mailbox: Mail Stitchly packages, bowl: Fill Mochi's bowl, mochi: Pet Mochi, mochi: Play fetch, mochi: Teach a trick, mochi: Cuddle, garagebench: Tinker at the bench, garagebench: Build a birdhouse
+PASS  beach0 mail
+PASS  beach0 bowl
+      beach0: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  beach0 down is open
 PASS  beach0 to the vault
 PASS  beach0 back up the stairs
 PASS  beach0 to the hideout
 PASS  beach0 back from the hideout
 PASS  beach3 stairs and bookcase
-      beach3: 67 things to do, not here: mailbox: Check the mail, mailbox: Pay bills, mailbox: Mail Stitchly packages, bowl: Fill Mochi's bowl, mochi: Pet Mochi, mochi: Play fetch, mochi: Teach a trick, mochi: Cuddle, garagebench: Tinker at the bench, garagebench: Build a birdhouse
+PASS  beach3 mail
+PASS  beach3 bowl
+      beach3: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  beach3 down is open
 PASS  beach3 to the vault
 PASS  beach3 back up the stairs
 PASS  beach3 to the hideout
 PASS  beach3 back from the hideout
 PASS  cabin0 stairs and bookcase
-      cabin0: 67 things to do, not here: mailbox: Check the mail, mailbox: Pay bills, mailbox: Mail Stitchly packages, bowl: Fill Mochi's bowl, mochi: Pet Mochi, mochi: Play fetch, mochi: Teach a trick, mochi: Cuddle, garagebench: Tinker at the bench, garagebench: Build a birdhouse
+PASS  cabin0 mail
+PASS  cabin0 bowl
+      cabin0: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  cabin0 down is open
 PASS  cabin0 to the vault
 PASS  cabin0 back up the stairs
 PASS  cabin0 to the hideout
 PASS  cabin0 back from the hideout
 PASS  cabin4 stairs and bookcase
-      cabin4: 67 things to do, not here: mailbox: Check the mail, mailbox: Pay bills, mailbox: Mail Stitchly packages, bowl: Fill Mochi's bowl, mochi: Pet Mochi, mochi: Play fetch, mochi: Teach a trick, mochi: Cuddle, garagebench: Tinker at the bench, garagebench: Build a birdhouse
+PASS  cabin4 mail
+PASS  cabin4 bowl
+      cabin4: 75 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  cabin4 down is open
 PASS  cabin4 to the vault
 PASS  cabin4 back up the stairs
 PASS  cabin4 to the hideout
 PASS  cabin4 back from the hideout
 PASS  villa stairs and bookcase
-      villa: 62 things to do, not here: mailbox: Check the mail, mailbox: Pay bills, mailbox: Mail Stitchly packages, bowl: Fill Mochi's bowl, mochi: Pet Mochi, mochi: Play fetch, mochi: Teach a trick, mochi: Cuddle, garagebench: Tinker at the bench, garagebench: Build a birdhouse
+PASS  villa mail
+PASS  villa bowl
+      villa: 70 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  villa down is open
 PASS  villa to the vault
 PASS  villa back up the stairs
 PASS  villa to the hideout
 PASS  villa back from the hideout
 PASS  cottage stairs and bookcase
-      cottage: 85 things to do, not here: mailbox: Check the mail, mailbox: Pay bills, mailbox: Mail Stitchly packages, bowl: Fill Mochi's bowl, mochi: Pet Mochi, mochi: Play fetch, mochi: Teach a trick, mochi: Cuddle, garagebench: Tinker at the bench, garagebench: Build a birdhouse
+PASS  cottage mail
+PASS  cottage bowl
+      cottage: 93 things to do, not here: garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  cottage down is open
 PASS  cottage to the vault
 PASS  cottage back up the stairs
 PASS  cottage to the hideout
 PASS  cottage back from the hideout
 PASS  tower stairs and bookcase
-      tower: 54 things to do, not here: armchair: Sit and relax, radio: Dance, radio: Listen to music, toilet: Use the toilet, shower: Take a shower, shower: Quick rinse, bsink: Brush teeth, bsink: Wash hands, bsink: Practice smiling, mat: Work out, mat: Jog in place, mat: Stretch, mailbox: Check the mail, mailbox: Pay bills, mailbox: Mail Stitchly packages, bowl: Fill Mochi's bowl, mochi: Pet Mochi, mochi: Play fetch, mochi: Teach a trick, mochi: Cuddle, garagebench: Tinker at the bench, garagebench: Build a birdhouse
+PASS  tower mail
+PASS  tower bowl
+PASS  tower armchair
+PASS  tower radio
+PASS  tower mat
+PASS  tower shower
+PASS  tower tub
+PASS  tower toilet
+PASS  tower bsink
+      tower: 74 things to do, not here: bowl: Fill Mochi's bowl, garagebench: Tinker at the bench, garagebench: Build a birdhouse
 PASS  tower down is open
 PASS  tower to the vault
 PASS  tower back up the stairs
