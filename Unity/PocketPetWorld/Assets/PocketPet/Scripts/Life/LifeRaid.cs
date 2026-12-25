@@ -26,7 +26,7 @@ namespace PocketPet
             new Rival { Name = "Iron Jacks", Place = "Maple City south", Blurb = "Big-city crew, vests on, rifles out. The hardest hit in town, and the biggest stash.", Color = "#6FA8FF", Rough = new Vector3(600, 0, -330), Guards = 9, Pay = 7000, Product = 14, Hp = 80 },
         };
 
-        class Ally
+        partial class Ally
         {
             public Avatar Body;
             public string Name;
@@ -355,7 +355,7 @@ namespace PocketPet
                 }
                 bool boss = i == 0;
                 var f = SpawnFoe(0, spot, raidTarget == 2 ? (i % 3 == 0 ? 4 : 6) : (i % 2 == 0 ? 5 : 6), rv.Hp + (boss ? 40 : 0), false);
-                f.Raid = true;
+                f.Raid = true; f.Style = raidTarget == 2 ? Manner.Jacks : raidTarget == 1 ? Manner.Owls : Manner.Street;
                 if (raidTarget == 2 || boss) f.Armor = boss ? 50 : 25;
                 f.NextShot = Time.time + UnityEngine.Random.Range(1.2f, 2.6f);
                 MakeCalm(f, raidAt);
@@ -464,7 +464,7 @@ namespace PocketPet
                         float d = Flat(f.Pos - p).magnitude;
                         if (d < td && Clear(p, f.Pos)) { td = d; target = f; }
                     }
-                if (!waiting && a.Body.TryGetComponent<GunPose>(out var low) && low.Crouch > 0) low.Crouch = Mathf.MoveTowards(low.Crouch, 0, dt * 3);
+                if (!waiting && !a.HasHide && a.Body.TryGetComponent<GunPose>(out var low) && low.Crouch > 0) low.Crouch = Mathf.MoveTowards(low.Crouch, 0, dt * 3);
                 var gun = Arms.Guns[a.Gun];
                 Vector3 move = Vector3.zero; float speed = 0;
                 Vector3 face;
@@ -472,11 +472,14 @@ namespace PocketPet
                 {
                     var to = Flat(target.Pos - p);
                     face = to;
+                    bool behind = AllyCover(a, target, td, gun, dt, out move, out speed, out bool fires);
                     if (Time.time > a.StrafeFlip) { a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + UnityEngine.Random.Range(1.4f, 3f); }
-                    if (td > gun.Range * 0.8f) { move = to.normalized; speed = 3f; }
+                    if (behind) { if (speed > 0 && !fires) face = move; }
+                    else if (order == CrewOrder.Back && td < 20) { move = -to.normalized; speed = 3; }
+                    else if (td > gun.Range * 0.8f) { move = to.normalized; speed = 3f; }
                     else if (td < 4) { move = -to.normalized; speed = 1.8f; }
                     else { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 1.2f; }
-                    if (Time.time >= a.NextShot && td <= gun.Range)
+                    if (fires && Time.time >= a.NextShot && td <= gun.Range)
                     {
                         a.NextShot = Time.time + UnityEngine.Random.Range(0.6f, 1.2f) * (gun.Auto ? 0.7f : 1);
                         var from = Muzzle(a.Held, p + Vector3.up * 1.3f);
@@ -489,7 +492,8 @@ namespace PocketPet
                 }
                 else
                 {
-                    // Stick with you: a couple of steps behind, spread out.
+                    // Stick with you: a couple of steps behind, spread out. Told to hold, they stay put.
+                    a.HasHide = false; if (order == CrewOrder.Hold && raidStage == 3) me = orderSpot; else me = You.transform.position;
                     int idx = allies.IndexOf(a);
                     var goal = me + Quaternion.Euler(0, 150 + idx * 28, 0) * (You.transform.forward * (2.2f + (idx % 3) * 0.8f));
                     var to = Flat(goal - p);

@@ -34,7 +34,7 @@ namespace PocketPet
             public Vector3 Pos => Body.transform.position;
             /// Still in the fight. Somebody down and crawling, begging or giving up isn't, but a bullet still finds them.
             public bool Active => Body != null && !Down && !Leaving && Last == Ending.None;
-            public bool Alive => Body != null && !Down && !Leaving;
+            public bool Alive => Body != null && !Down && (!Leaving || Fled);
         }
 
         // Where the last shot came from and how hard the gun hits, for blood spray and falls.
@@ -201,6 +201,7 @@ namespace PocketPet
             WantedTick(dt);
             JobTick(dt);
             CloseHitTick();
+            TacticsTick(dt); TossTick(); BurnTick(dt); BlindTick(); WindowTick(dt); OrderHudTick();
             RaidTick(dt);
             RangeTick(dt);
             DeployTick();
@@ -383,6 +384,7 @@ namespace PocketPet
             int g = System.Array.IndexOf(Arms.Guns, gun);
             lastShotFrom = from; lastShotPower = GorePower(gun);
             bool quiet = mine && quietShot;
+            if (mine) firedAt = Time.time;
             if (!quiet) { Alarm(from); LoudShot(from, mine); }
             float dist = (from - You.transform.position).magnitude;
             PlayClip(Arms.Sound(quiet ? "suppressed" : Arms.ShotSound(g)), Mathf.Clamp01(1.1f - dist / 45f) * (mine ? 0.55f : 0.42f));
@@ -423,6 +425,7 @@ namespace PocketPet
             }
             f.Held = Arms.Make(Town.transform, gun);
             var h = f.Held.AddComponent<GunHold>(); h.Hand = body.Hand; h.Owner = body.transform;
+            f.Style = team == 1 ? Manner.Cop : Manner.Street;
             foes.Add(f);
             return f;
         }
@@ -458,10 +461,12 @@ namespace PocketPet
                     {
                         var away = Flat(p - me).normalized;
                         if (away.sqrMagnitude < 0.01f) away = Vector3.forward;
-                        Step(f, away, f.LegHurt >= 0 ? 0.9f : 1.6f, dt, true); Bleed(f);
-                        f.Body.Play("walk", false, true);
+                        bool runs = f.Fled && f.LegHurt < 0;
+                        if (runs) f.CrouchNow = GunPose.On(f.Body).Crouch = 0;
+                        Step(f, away, f.LegHurt >= 0 ? 0.9f : runs ? 4.6f : 1.6f, dt, true); Bleed(f);
+                        f.Body.Play(runs ? "run" : "walk", false, true);
                     }
-                    if (Time.time - f.DownAt > 7 || d > 45) { Remove(f); foes.RemoveAt(i); }
+                    if (Time.time - f.DownAt > (f.Fled ? 14 : 7) || d > (f.Fled ? 60 : 45)) { Remove(f); foes.RemoveAt(i); }
                     continue;
                 }
 
@@ -469,7 +474,7 @@ namespace PocketPet
                 if (f.Calm) { CalmTick(f, dt); continue; }
                 if (f.Team == 0 && ally == null && !hidden && KnifeFoe(f, me, d, dt)) { if (dying) return; continue; }
 
-                bool arresting = f.Team == 1 && Save.wanted == 1;
+                bool arresting = f.Team == 1 && (Save.wanted == 1 || Complying);
                 bool shooter = f.Team == 0 || f.Team == 2 || Save.wanted >= 2;
                 var gun = Arms.Guns[f.Gun];
 
@@ -503,7 +508,8 @@ namespace PocketPet
                 }
                 float lo = arresting ? 0 : 5, hi = arresting ? 1.2f : gun.Range * 0.75f;
                 Vector3 move = Vector3.zero, face = to; float speed = 0; bool mayFire = true;
-                bool covering = shooter && !hidden && FoeCover(f, me, d, gun, dt, sees, out move, out speed, out face, out mayFire);
+                bool stacked = shooter && !hidden && Stack(f, me, d, sees, ref move, ref speed, ref face, ref mayFire);
+                bool covering = stacked || shooter && !arresting && !hidden && FoeCover(f, me, d, gun, dt, sees, out move, out speed, out face, out mayFire);
                 if (covering) { }
                 else if (!hidden)
                 {
@@ -526,6 +532,7 @@ namespace PocketPet
                 if (!covering && f.Posted && speed > 0 && d > 14 && Flat(p + move - f.Post).magnitude > 5 && Vector3.Dot(move, f.Post - p) <= 0) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = Flat(p - f.Post).magnitude > 6 ? 0 : 1.2f; }
                 WoundTick(f, dt, ref speed, ref mayFire);
                 var was = p;
+                if (HoldsFire(f)) mayFire = false;
                 if (speed > 0 && f.Phase == 0) Step(f, move, speed, dt, false);
                 if (speed > 0 && f.Phase == 0 && Flat(f.Pos - was).sqrMagnitude < 1e-6f) speed = 0;   // blocked: stand still instead of walking in place
                 if (face.sqrMagnitude > 0.002f) f.Body.transform.rotation = Quaternion.Slerp(f.Body.transform.rotation, Quaternion.LookRotation(face), dt * 9);
@@ -546,6 +553,7 @@ namespace PocketPet
                     f.NextShot = Time.time + Random.Range(0.7f, 1.5f) * (gun.Auto ? 0.8f : 1);
                     f.LastShot = Time.time;
                     if (gun.Auto && f.Burst-- > 0) f.NextShot = Time.time + Mathf.Max(0.09f, gun.Rate); else f.Burst = gun.Auto ? Random.Range(2, 5) : 0;      // short bursts
+                    StyleFire(f, gun);
                     if (!InCar) { FoeShot(f, gun, ally, d); if (dying) return; continue; }
                     var from = Muzzle(f.Held, p + Vector3.up * 1.3f);
                     float chance = 0.48f - d / gun.Range * 0.25f - AimLevel * 0.01f;
@@ -554,7 +562,7 @@ namespace PocketPet
                     var end = hit ? target : target + new Vector3(Random.Range(-1f, 1f), Random.Range(-0.6f, 0.8f), Random.Range(-1f, 1f));
                     Shot(from, end, gun, false);
                     if (hit && ally != null) HurtAlly(ally, gun.Damage * 0.45f, end);
-                    else if (hit) HurtInCar(gun.Damage * 0.45f, end);
+                    else if (hit) { HurtInCar(gun.Damage * (ducked ? 0.14f : 0.45f), end); HurtCar(MyCar, gun.Damage * 0.07f, false); if (Random.value < 0.035f) CarShot(new FightMap.Hit { Car = MyCar, Part = FightMap.CarPart.Wheel, Point = MyCar.transform.TransformPoint(new Vector3(Random.value < 0.5f ? 1 : -1, 0.3f, Random.value < 0.5f ? 1 : -1)), Normal = Vector3.up }, 20, false); }
                     else Spark(end, false);
                 }
             }
@@ -846,7 +854,7 @@ namespace PocketPet
             bool hidden = HiddenAt(me);
             int cops = foes.FindAll(f => f.Team == 1 && f.Active).Count;
             copClock -= dt;
-            if (!hidden && !InCar && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0)
+            if (!hidden && !InCar && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0 && !cruisers.Exists(x => x.Leave < 0 && !x.Deployed && !x.Swat))
             {
                 copClock = 5.5f - Save.wanted * 0.5f;
                 for (int tries = 0; tries < 14; tries++)

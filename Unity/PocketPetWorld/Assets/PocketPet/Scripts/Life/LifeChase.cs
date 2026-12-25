@@ -14,6 +14,7 @@ namespace PocketPet
             public Car Car;
             public float Speed, Pinned, Leave = -1;
             public bool Swat, Deployed;
+            public readonly List<CarDoor> Doors = new List<CarDoor>();
             public Renderer Red, Blue;
             public Light Lamp;
         }
@@ -27,7 +28,8 @@ namespace PocketPet
         {
             copSeen = false;
             var target = MePos;
-            int want = Save.wanted > 0 && InCar ? Mathf.Min(Save.wanted, 3) : 0;
+            bool onFoot = !InCar && Save.wanted >= 2 && !HiddenAt(target);
+            int want = Save.wanted <= 0 ? 0 : InCar ? Mathf.Min(Save.wanted, 3) : onFoot ? Mathf.Min(Save.wanted - 1, 3) : 0;
             int live = cruisers.FindAll(c => c.Leave < 0 && !c.Swat).Count;
             cruiserClock -= dt;
             if (live < want && cruiserClock <= 0)
@@ -53,12 +55,15 @@ namespace PocketPet
                 var pos = c.Car.transform.position;
                 var to = Flat(target - pos);
                 float d = to.magnitude;
+                if (c.Deployed && c.Leave >= 0 && d < 70 && InView(pos)) c.Leave = Mathf.Max(c.Leave, Time.time - 6);
                 if (c.Leave >= 0 && (Time.time - c.Leave > 8 || d > 70)) { Car.All.Remove(c.Car); Destroy(c.Car.gameObject); cruisers.RemoveAt(i); continue; }
 
                 // Chase: steer at you, slow down when close so they box you in instead of ramming.
                 var dir = c.Leave >= 0 ? c.Car.transform.forward : to.normalized;
                 float top = c.Leave >= 0 ? 10 : Mathf.Lerp(8, 17 + Save.wanted * 2.2f, Mathf.InverseLerp(5, 22, d));
-                if (!InCar && d < 9) top = 0;
+                if (!InCar && d < (c.Swat ? 13 : 17) || c.Deployed) top = 0;
+                if (hurtCars.TryGetValue(c.Car, out var shot)) { if (shot.Driver) { top = 0; dir = Quaternion.Euler(0, 25, 0) * c.Car.transform.forward; } else if (shot.Flat != 0) { top *= 0.5f; dir = Quaternion.Euler(0, Mathf.Sin(Time.time * 5) * 14, 0) * dir; } }
+                if (!c.Swat && !c.Deployed && !InCar && c.Leave < 0 && c.Speed < 0.6f && d < 24 && !(shot != null && shot.Driver)) CopsOut(c);
                 c.Speed = Mathf.MoveTowards(c.Speed, top, (top > c.Speed ? 9 : 16) * dt);
                 float yaw = c.Car.transform.eulerAngles.y;
                 float wantYaw = Quaternion.LookRotation(dir + Vector3.forward * 1e-4f).eulerAngles.y;

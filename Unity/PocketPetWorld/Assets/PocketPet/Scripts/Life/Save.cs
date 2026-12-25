@@ -212,6 +212,7 @@ namespace PocketPet
         public List<int> guns = new List<int>();
         public int gun = -1;                         // the gun in your hand, -1 = none
         public List<int> knives = new List<int>();   // the ones you own (Knives.All)
+        public int[] throwables = new int[3];       // grenades, Molotovs, flashbangs you carry
         public int knife = -1;                       // the one on your belt, -1 = none
         public List<int> silenced = new List<int>(); // guns with a silencer on the barrel
         public float bloodOn;                        // 0..1, how much of somebody else's blood is on your clothes
