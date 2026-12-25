@@ -180,7 +180,7 @@ namespace PocketPet
             Save.dealSales += qty;
             Save.lastDealDay = Save.day;
             DirtyEarn(pay);
-            BrandSold(g, qty);
+            BrandSold(g, qty, 4f);
             cornerSoldTo.Add(who);
             if (who != null) NpcLine(who, Lines.BuyerThanks());
             Sfx("jingle_money", 0.4f);
@@ -288,6 +288,7 @@ namespace PocketPet
                     if (g < 0 || Save.dealStock[g] <= 0) { lanes = CornerLanes(); if (lanes.Count == 0) { acc = 0; break; } continue; }
                     Save.dealStock[g]--;
                     bags++; cash += Mathf.RoundToInt(StreetPrice(g, m.At) * DealerShare);
+                    BrandSold(g, 1);
                 }
                 cornerAcc[c.crew] = acc;
                 if (bags == 0) continue;

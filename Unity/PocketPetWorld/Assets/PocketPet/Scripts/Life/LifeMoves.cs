@@ -1,22 +1,18 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// On-foot moves that work anywhere: a hop, and lying down with the rifle wherever you are
+    /// On-foot moves that work anywhere: jumping (LifeJump.cs), and lying down with the rifle wherever you are
     /// (any tower floor above the lobby, any roof, or the street) instead of only on the marked spots.
     public partial class Life
     {
         Image jumpImg, proneImg;
-        bool hopping;
 
         void SetUpMoves()
         {
             var safe = Hud.Safe;
-            Hud.RoundButton(safe, "up", Hud.Glass, Color.white, 96, Jump, out jumpImg);
-            Ui.Place(jumpImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-250, 136), new Vector2(96, 96));
-            Hud.AddCaption(jumpImg.transform, "Jump");
+            SetUpJump();
             Hud.RoundButton(safe, "prone", Shapes.Hex("#2E6B4F"), Color.white, 96, GoProne, out proneImg);
             Ui.Place(proneImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-250, 24), new Vector2(96, 96));
             Hud.AddCaption(proneImg.transform, "Prone");
@@ -29,41 +25,13 @@ namespace PocketPet
         void MovesTick()
         {
             bool foot = OnFootFree && !gunOut;
-            if (jumpImg.gameObject.activeSelf != foot) jumpImg.gameObject.SetActive(foot);
+            JumpTick(CanJump);
             bool prone = foot && (ProneInTower || (HasSniper && ProneOnStreet));
             if (proneImg.gameObject.activeSelf != prone) proneImg.gameObject.SetActive(prone);
         }
 
         bool ProneInTower => InTower && Tower.OnFloor >= 2;
         bool ProneOnStreet => ShopIn == null && !AtWork && You.InTown(You.transform.position) && !Home.IsInside(You.transform.position);
-
-        // ---------- Jump ----------
-
-        void Jump()
-        {
-            if (hopping || !OnFootFree) return;
-            if (You.Current != null) You.ResetAll();
-            StartCoroutine(Hop());
-        }
-
-        IEnumerator Hop()
-        {
-            hopping = true;
-            var body = You.Look != null ? You.Look.Body : null;
-            You.Look?.Play("jump", true);
-            Sfx("ui_click_002", 0.25f);
-            float t = 0, len = 0.62f, h = 0.55f;
-            while (t < len && body != null)
-            {
-                t += Time.deltaTime;
-                float u = Mathf.Clamp01(t / len);
-                body.localPosition = new Vector3(0, 4 * h * u * (1 - u), 0);
-                yield return null;
-            }
-            if (body != null) body.localPosition = Vector3.zero;
-            if (You.Look != null && You.Look.Current == "jump") You.Look.Play("idle");
-            hopping = false;
-        }
 
         // ---------- Prone ----------
 
