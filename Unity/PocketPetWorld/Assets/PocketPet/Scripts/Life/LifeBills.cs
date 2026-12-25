@@ -14,8 +14,9 @@ namespace PocketPet
         float LoanRate => Save.credit >= 740 ? 1.04f : Save.credit >= 670 ? 1.08f : Save.credit >= 580 ? 1.12f : 1.2f;
         int Overdue => Save.billsDue > 0 && Save.billsSince >= 0 ? Save.day - Save.billsSince : 0;
 
-        /// Extra block on things at home while the power's off.
-        string PowerBlock(Thing t) => Save.powerOff && !Save.billsOff && t != null && Powered.Contains(t.Id) ? "The power's off. Pay your bills" : null;
+        /// Extra block on a whole thing: the staff's things while you're only visiting, or the power being off at home.
+        string PowerBlock(Thing t) => VisitorBlock(t) ?? PowerCut(t);
+        string PowerCut(Thing t) => Save.powerOff && !Save.billsOff && t != null && Powered.Contains(t.Id) ? "The power's off. Pay your bills" : null;
 
         void BillsNewDay()
         {

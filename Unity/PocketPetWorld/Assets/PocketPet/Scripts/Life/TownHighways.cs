@@ -37,7 +37,10 @@ namespace PocketPet
         /// The service road along Loop 1 south. Called with the other roads, before the crossings.
         void ServiceRoads()
         {
-            Roads.Add(new Road { Name = "Loop 1 Service Road", Horizontal = true, At = ServiceZ, From = LoopW, To = LoopE, Width = 7 });
+            // In two pieces either side of I-35, which comes down to the ground here on its way to Loop 1
+            // (the service road ran into its side at x 296).
+            Roads.Add(new Road { Name = "Loop 1 Service Road", Horizontal = true, At = ServiceZ, From = LoopW, To = 284, Width = 7 });
+            Roads.Add(new Road { Name = "Loop 1 Service Road", Horizontal = true, At = ServiceZ, From = 316, To = LoopE, Width = 7 });
         }
 
         void HighwayExtras()

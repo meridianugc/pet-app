@@ -165,6 +165,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            using var part = FrameParts.In("gun shine");
             if (spots.Count == 0 || askedFrame == Time.frameCount || Time.unscaledTime < nextSpot) return;
             askedFrame = Time.frameCount;
             nextSpot = Time.unscaledTime + (PerfLog.OlderPhone ? 0.14f : 0.08f);

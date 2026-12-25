@@ -325,11 +325,12 @@ namespace PocketPet
             {
                 bool north = g % 2 == 1; float x = gx[g / 2], dir = north ? 1 : -1, wallZ = north ? D : 0, face = north ? 180 : 0; string gate = "ABC"[n].ToString() + (g + 1);
                 Vector3 G(float dx, float y, float dz) => P(x + dx, y, wallZ - dir * dz);
+                int skip = n == 0 && g == 0 ? 2 : 0;      // fewer seats at A1, so there's room to walk through the bridge doors
                 for (int row = 0; row < 3; row++)
                 {
-                    k.Box(dark, G(-3.4f, 0.4f, 2.6f + row * 1.9f), V(7.4f, 0.06f, 0.12f), 0, 0.5f);
-                    for (int s = 0; s < 6; s++) { var p = G(-6.6f + s * 1.28f, 0, 2.6f + row * 1.9f); k.Box(s % 6 == 5 ? wood : main, p + V(0, 0.45f, 0), V(1.0f, 0.09f, 0.62f), 0, 0.5f); if (s % 6 != 5) k.Box(main, p + V(0, 0.82f, -dir * 0.3f), V(1.0f, 0.68f, 0.08f), Quaternion.Euler(-dir * 8, 0, 0), Vector2.one, true, true); foreach (var dx in new[] { -0.42f, 0.42f }) k.Box(steel, p + V(dx, 0.2f, 0), V(0.05f, 0.4f, 0.5f), 0, 0.5f); }
-                    for (int q = -8; q < 1; q++) Grid.Block(HouseGrid.ToCell(G(q + 0.5f, 0, 2.6f + row * 1.9f)));
+                    k.Box(dark, G(-3.4f + skip * 0.64f, 0.4f, 2.6f + row * 1.9f), V(7.4f - skip * 1.28f, 0.06f, 0.12f), 0, 0.5f);
+                    for (int s = skip; s < 6; s++) { var p = G(-6.6f + s * 1.28f, 0, 2.6f + row * 1.9f); k.Box(s % 6 == 5 ? wood : main, p + V(0, 0.45f, 0), V(1.0f, 0.09f, 0.62f), 0, 0.5f); if (s % 6 != 5) k.Box(main, p + V(0, 0.82f, -dir * 0.3f), V(1.0f, 0.68f, 0.08f), Quaternion.Euler(-dir * 8, 0, 0), Vector2.one, true, true); foreach (var dx in new[] { -0.42f, 0.42f }) k.Box(steel, p + V(dx, 0.2f, 0), V(0.05f, 0.4f, 0.5f), 0, 0.5f); }
+                    for (int q = skip > 0 ? -5 : -8; q < 1; q++) Grid.Block(HouseGrid.ToCell(G(q + 0.5f, 0, 2.6f + row * 1.9f)));
                 }
                 // The door out to the bridge, in a lit portal.
                 k.Box(main, G(6.2f, 1.7f, 0.25f), V(3.6f, 3.4f, 0.5f), 0, 0.5f); k.Box(dark, G(6.2f, 1.3f, 0.52f), V(2.2f, 2.6f, 0.08f), 0, 0.5f); k.Box(steel, G(6.2f, 1.3f, 0.57f), V(0.06f, 2.6f, 0.05f), 0, 0.5f); k.Box(glow, G(6.2f, 2.75f, 0.53f), V(2.4f, 0.1f, 0.06f), 0, 0.5f);
@@ -341,7 +342,7 @@ namespace PocketPet
                 GatePods.Add(MakeThing(pod, "gate" + g, "Gate " + gate, G(3.4f, 0, 4.1f) - O, north ? 0 : 180));
                 Person("agent" + g, "Gate agent", g % 3 == 0 ? "Suit_Male" : "Suit_Female", 1 + g % 4, (g * 5) % 6, 1, 1, G(3.0f, 0, 1.7f) - O, face, false);
                 conStands.Add((G(6.2f, 0, 2.2f), face));
-                for (int s = 0; s < 2; s++) Person("wait" + g + s, "Traveler", new[] { "Casual2_Female", "Casual_Male", "Casual3_Female", "OldClassy_Female", "Casual2_Male", "Suit_Male" }[(g + s * 2) % 6], 1 + (g + s) % 4, (g * 2 + s) % 6, (g + s * 3) % 8, s % 4, G(-6.6f + ((g * 2 + s * 3) % 5) * 1.28f, 0, 2.6f + (s * 2 - 0) * 1.9f) - O, face, true, 0.5f);
+                for (int s = 0; s < 2; s++) Person("wait" + g + s, "Traveler", new[] { "Casual2_Female", "Casual_Male", "Casual3_Female", "OldClassy_Female", "Casual2_Male", "Suit_Male" }[(g + s * 2) % 6], 1 + (g + s) % 4, (g * 2 + s) % 6, (g + s * 3) % 8, s % 4, G(-6.6f + Mathf.Max(skip, (g * 2 + s * 3) % 5) * 1.28f, 0, 2.6f + (s * 2 - 0) * 1.9f) - O, face, true, 0.5f);
                 // The bridge arm, and a jet on most stands.
                 k.Box(white, G(8.6f, -0.2f, -6), V(2.8f, 2.8f, 12), 0, 0.5f); k.Box(far, G(8.6f, 0.2f, -6), V(2.86f, 0.9f, 11), 0, 0.5f); k.Block(dark, V(O.x + x + 8.6f, -4.6f, O.z + wallZ + dir * 9), V(0.5f, 3.2f, 0.5f), 0, 0.5f);
                 if (g != 3 && g != 4) Jet.Build(root, liveries[(g + n) % 4], V(O.x + x + 2.2f, -4.6f, O.z + wallZ + dir * 27), north ? 180 : 0);
@@ -368,10 +369,10 @@ namespace PocketPet
             if (n == 0)
             {
                 // The footbridge back to the terminal comes in at the south side, beside gate A1.
-                k.Box(main, P(1.0f, 1.8f, 4.5f), V(0.5f, 3.6f, 4.4f), 0, 0.5f); k.Box(dark, P(1.28f, 1.4f, 4.5f), V(0.08f, 2.8f, 3.4f), 0, 0.5f); k.Box(glow, P(1.3f, 2.95f, 4.5f), V(0.06f, 0.1f, 3.6f), 0, 0.5f); k.Box(steel, P(1.33f, 1.4f, 4.5f), V(0.05f, 2.8f, 0.06f), 0, 0.5f);
-                Sign(P(1.4f, 4.0f, 4.5f), 90, "WALK TO TERMINAL", "#1F6B45", 4.4f, 0.8f);
-                var g = Group("Bridge doors", V(1.2f, 0, 4.5f)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.4f, 0); b.size = V(0.8f, 2.8f, 3.6f);
-                BridgeDoorB = MakeThing(g, "airbridgeB", "Bridge to the terminal", V(2.4f, 0, 8.6f), 270);
+                k.Box(main, P(0.1f, 1.8f, 4.5f), V(0.5f, 3.6f, 4.4f), 0, 0.5f); k.Box(dark, P(0.38f, 1.4f, 4.5f), V(0.08f, 2.8f, 3.4f), 0, 0.5f); k.Box(glow, P(0.4f, 2.95f, 4.5f), V(0.06f, 0.1f, 3.6f), 0, 0.5f); k.Box(steel, P(0.43f, 1.4f, 4.5f), V(0.05f, 2.8f, 0.06f), 0, 0.5f);
+                Sign(P(0.5f, 4.0f, 4.5f), 90, "WALK TO TERMINAL", "#1F6B45", 4.4f, 0.8f);
+                var g = Group("Bridge doors", V(0.3f, 0, 4.5f)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.4f, 0); b.size = V(0.8f, 2.8f, 3.6f);
+                BridgeDoorB = MakeThing(g, "airbridgeB", "Bridge to the terminal", V(1.7f, 0, 4.5f), 270);
             }
             if (n == 2)
             {

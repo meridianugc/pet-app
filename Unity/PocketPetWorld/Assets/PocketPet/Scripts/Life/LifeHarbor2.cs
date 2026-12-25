@@ -89,7 +89,7 @@ namespace PocketPet
             var t = car.gameObject.AddComponent<Thing>();
             t.Id = "yacht"; t.Title = y.Name + "  ·  yours"; t.Stand = stand; t.Face = 90;
             int idx = yachtIndex;
-            t.Add(new Act { Name = "Go aboard", Minutes = 0.5f, Line = "Home sweet boat.", Blocked = s => InCar ? "Get out of your car first" : partyOn ? "The party's on deck" : null, OnDone = l => l.EnterYacht() });
+            t.Add(new Act { Name = "Go aboard", Door = true, Minutes = 0.5f, Line = "Home sweet boat.", Blocked = s => InCar ? "Get out of your car first" : partyOn ? "The party's on deck" : null, OnDone = l => l.EnterYacht() });
             t.Add(new Act { Name = "Take her out", Minutes = 0.5f, Blocked = s => InCar ? "Get out of your car first" : PalmBlocked() ?? (partyOn ? "Not with a party on board" : null), OnDone = l => l.StartBoat(idx) });
             t.Add(new Act { Name = "Throw a yacht party · $1,500", Minutes = 0, Line = "Call everyone. Party on the boat!", Blocked = s => { float h = s.minute / 60f; return partyOn ? "The party's going" : h >= 3 && h < 19 ? "Parties start at 7 PM" : !CanBuy(s, 1500) ? ShortBy(s, 1500) : null; }, OnDone = l => l.StartCoroutine(l.YachtParty()) });
             t.Add(new Act { Name = "Rent her out for parties", Minutes = 0, Blocked = s => s.yachtRentOut ? "She's already listed: $" + y.Rent.ToString("N0") + " a night" : null, OnDone = l => { l.Save.yachtRentOut = true; l.Toast("Listed with Bayside Yachts: party groups rent her for $" + y.Rent.ToString("N0") + " a night while you're not aboard."); } });
@@ -188,7 +188,7 @@ namespace PocketPet
             yachtRoom = Workplace.Build(transform, "biz", new Vector3(5200, 0, 30));
             Workplace.NextBizRoom = keep;
             var r = yachtRoom;
-            r.Exit?.Add(new Act { Name = "Step out onto the dock", Minutes = 0, OnDone = l => l.LeaveYacht() });
+            r.Exit?.Add(new Act { Name = "Step out onto the dock", Door = true, Minutes = 0, OnDone = l => l.LeaveYacht() });
             if (r.St.TryGetValue("helm", out var helm)) helm.Add(new Act { Name = "Take her out", Minutes = 0, Line = "Cast off!", OnDone = l => { l.LeaveYacht(); l.StartBoat(l.yachtIndex); } });
             if (r.St.TryGetValue("bed", out var bed))
             {

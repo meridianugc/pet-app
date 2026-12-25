@@ -366,6 +366,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            using var part = FrameParts.In("standing on hills");
             var p = transform.position;
             bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
             if (!on && !lifted) return;
