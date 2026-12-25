@@ -1,4 +1,4 @@
 insides6
-floorwalk1
-floorwalk2
 homerooms
+floorwalk1
+memory
