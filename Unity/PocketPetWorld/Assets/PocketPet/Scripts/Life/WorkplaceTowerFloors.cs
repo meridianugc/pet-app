@@ -851,6 +851,20 @@ namespace PocketPet
             BlockRect(27.1f, 8.5f, 27.9f, 9.5f);
             foreach (var at in new[] { V(1.2f, 0, 1.2f), V(13.5f, 0, 1.2f), V(16.5f, 0, 16.8f) }) Plant(at, 1.7f);
             Label(V(7, 2.6f, 17.3f), 180, "PENTHOUSE", "#7A5C2E", 2.6f, 0.45f);
+            // An armchair by the sofa, a sound system beside the TV, and a mat with the morning sun on it.
+            Put(new[] { "loungeDesignChair", "loungeChair" }, V(3.4f, 0, 3.6f), 90, V(0.9f, 0.9f, 0.9f));
+            var arm = Spot("armchair", "Armchair", V(3.4f, 0, 3.6f), V(0.9f, 0.9f, 0.9f), V(4.5f, 0, 3.6f), 270); arm.Seat = P(3.4f, 0, 3.6f); arm.SeatYaw = 90; arm.SeatHeight = 0.42f;
+            Put(new[] { "speaker" }, V(9.0f, 0, 0.8f), 0, V(0.45f, 1.1f, 0.4f)); Spot("radio", "Sound system", V(9.0f, 0, 0.8f), V(0.6f, 1.2f, 0.6f), V(9.0f, 0, 1.9f), 180);
+            Put(new[] { "yogaMat" }, V(3.6f, 0, 8.6f), 90, V(0.8f, 0, 1.8f), false); Spot("mat", "Workout mat", V(3.6f, 0, 8.6f), V(1.8f, 0.2f, 0.8f), V(3.6f, 0, 8.6f), 270);
+            // The bath, along the windows: a tub with the whole city under it, a glass shower, a sink and a toilet.
+            Look.Ground(root, new Rect(O.x + 15.05f, O.z + 0.1f, 5.8f, 3.45f), 0.012f, Look.Tile("#E9ECEA", "#AEB9BA", 2.2f), "Bath tile");
+            Wall(15.0f, 0.1f, 15.0f, 3.6f, wall); Wall(20.9f, 0.1f, 20.9f, 3.6f, wall); Wall(15.0f, 3.6f, 17.0f, 3.6f, wall); Wall(18.6f, 3.6f, 20.9f, 3.6f, wall);
+            Life.ShowerKit().Build(root, "Shower", true, true).transform.position = P(15.75f, 0, 0.85f); BlockRect(15.2f, 0.3f, 16.3f, 1.4f);
+            Spot("shower", "Glass shower", V(15.75f, 0, 0.85f), V(1.1f, 2.1f, 1.1f), V(15.9f, 0, 2.4f), 180);
+            Put(new[] { "bathtub" }, V(17.9f, 0, 0.95f), 0, V(1.8f, 0.6f, 0.85f)); var tub = Spot("tub", "Bathtub", V(17.9f, 0, 0.95f), V(1.8f, 0.7f, 0.85f), V(17.9f, 0, 2.4f), 180); tub.Seat = P(17.9f, 0, 1.0f); tub.SeatYaw = 0; tub.SeatHeight = 0.2f;
+            tub.Add(new Act { Name = "Take a bubble bath", Minutes = 40, Main = Need.Hygiene, Gain = 200, Also = new[] { (Need.Fun, 14f), (Need.Energy, 6f) }, Pose = Pose.Sit, Line = "The whole city, and bubbles.", Done = "Fresh and relaxed." });
+            Put(new[] { "toiletSquare", "toilet" }, V(20.2f, 0, 0.75f), 0, V(0.5f, 0.85f, 0.7f)); var loo = Spot("toilet", "Toilet", V(20.2f, 0, 0.75f), V(0.6f, 0.9f, 0.8f), V(19.5f, 0, 1.6f), 140); loo.Seat = P(20.2f, 0, 0.8f); loo.SeatYaw = 0; loo.SeatHeight = 0.42f;
+            Put(new[] { "bathroomSinkSquare", "bathroomSink" }, V(20.55f, 0, 2.6f), 270, V(0.7f, 0.95f, 0.5f)); Put(new[] { "bathroomMirror" }, V(20.8f, 1.3f, 2.6f), 270, V(0.6f, 0.75f, 0.06f), false); Spot("bsink", "Sink and mirror", V(20.55f, 0, 2.6f), V(0.7f, 1.2f, 0.7f), V(19.5f, 0, 2.6f), 90);
         }
 
         void RoofPool()

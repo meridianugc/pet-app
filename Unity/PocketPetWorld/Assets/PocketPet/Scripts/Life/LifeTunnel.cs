@@ -20,11 +20,11 @@ namespace PocketPet
             new TunnelStop { Key = "row", Name = "Auto Row", Icon = "automobile", Hex = "#C8322B", Sub = "Row Motors and the car shops", X = 132, Z = -41 },
             new TunnelStop { Key = "city", Name = "Maple City", Icon = "cityscape", Hex = "#3B5BA5", Sub = "Downtown, the big city", X = 560, Z = -136 },
             new TunnelStop { Key = "air", Name = "Maple International", Icon = "airplane", Hex = "#1F5C73", Sub = "Terminal and long-term parking", X = 300, Z = 612 },
-            new TunnelStop { Key = "beach", Name = "The Boardwalk", Icon = "ferris-wheel", Hex = "#E07A3E", Sub = "Palm Shores pier and rides", X = 180, Z = -660 },
+            new TunnelStop { Key = "beach", Name = "The Boardwalk", Icon = "ferris-wheel", Hex = "#E07A3E", Sub = "Palm Shores pier and rides", X = 180, Z = -640 },
             new TunnelStop { Key = "strip", Name = "The Strip", Icon = "night-with-stars", Hex = "#B0418E", Sub = "Palm Shores nightlife", X = 580, Z = -540 },
             new TunnelStop { Key = "harbor", Name = "The Harbor", Icon = "sailboat", Hex = "#1F8FB2", Sub = "Boats, yachts and seafood", X = 670, Z = -690 },
-            new TunnelStop { Key = "track", Name = "Silver Bay Circuit", Icon = "racing-car", Hex = "#8D949F", Sub = "Grand Prix racing", X = 1500, Z = 200 },
-            new TunnelStop { Key = "field", Name = "Eastgate Field", Icon = "airplane", Hex = "#6B8E4E", Sub = "Private airfield", X = 1660, Z = 720 },
+            new TunnelStop { Key = "track", Name = "Silver Bay Circuit", Icon = "racing-car", Hex = "#8D949F", Sub = "Grand Prix racing", X = 1230, Z = 540 },
+            new TunnelStop { Key = "field", Name = "Eastgate Field", Icon = "airplane", Hex = "#6B8E4E", Sub = "Private airfield", X = 1700, Z = 650 },
             new TunnelStop { Key = "pine", Name = "Pinecrest", Icon = "snow-capped-mountain", Hex = "#4F6FA8", Sub = "Main Street in the mountains", X = -1270, Z = 300 },
         };
 
@@ -163,17 +163,22 @@ namespace PocketPet
 
         // ---------- The little stations on the map ----------
 
+        /// Found by the search below and checked in pictures: searching takes a second or two, so it's written down.
+        static readonly Dictionary<string, (float x, float z, float yaw)> KioskSpots = new Dictionary<string, (float, float, float)>();
+
         (Vector3 at, float yaw)? KioskSite(TunnelStop s)
         {
             if (kioskSites.TryGetValue(s.Key, out var known)) return known;
+            if (KioskSpots.TryGetValue(s.Key, out var by)) { (Vector3, float)? set = (new Vector3(by.x, FloorUnder(by.x, by.z, by.yaw, out _), by.z), by.yaw); kioskSites[s.Key] = set; return set; }
             var c = new Vector3(s.X, 0, s.Z); var walls = new List<Rect>(); const float reach = 46; var zone = new Rect(c.x - reach - 12, c.z - reach - 12, reach * 2 + 24, reach * 2 + 24);
             foreach (var list in new[] { Town.Solids, Car.Solids, Town.Parking }) foreach (var r in list) if (r.Overlaps(zone)) walls.Add(r);
             bool Hit(Rect r) { foreach (var w in walls) if (w.Overlaps(r)) return true; return false; }
+            walls.AddRange(Upright(zone));
             var stands = new List<Vector2>(); foreach (var t in FindObjectsOfType<Thing>()) { var p = new Vector2(t.Stand.x, t.Stand.z); if (zone.Contains(p)) stands.Add(p); }
             (Vector3, float)? best = null; float score = float.MaxValue;
             for (float x = -reach; x <= reach; x += 1.5f) for (float z = -reach; z <= reach; z += 1.5f) for (int q = 0; q < 4; q++)
                     {
-                        float away = Mathf.Sqrt(x * x + z * z), v = away; if (v >= score) continue;
+                        float away = Mathf.Sqrt(x * x + z * z), v = away * 0.5f; if (v >= score) continue;
                         float yaw = q * 90; bool side = q % 2 == 1; float w = side ? 2.9f : 2.2f, d = side ? 2.2f : 2.9f, cx = c.x + x, cz = c.z + z; var f = Quaternion.Euler(0, yaw, 0) * Vector3.back;
                         if (Hit(new Rect(cx - w, cz - d, w * 2, d * 2)) || Hit(new Rect(cx + f.x * 4.4f - 1.6f, cz + f.z * 4.4f - 1.6f, 3.2f, 3.2f))) continue;
                         bool ok = true; foreach (var s2 in stands) if ((s2 - new Vector2(cx, cz)).sqrMagnitude < 14) { ok = false; break; }
@@ -181,7 +186,7 @@ namespace PocketPet
                         if (!ok || !Town.Walkable(new Vector3(cx, 0, cz) + f * 4.4f)) continue;
                         // Facing a road is best: that's where the sidewalk is.
                         float road = 14; for (float a = 3.5f; a < 14; a += 1) if (Town.OnRoad(new Vector3(cx, 0, cz) + f * a)) { road = a; break; }
-                        v += road; if (v >= score) continue;
+                        v += road * 2; if (v >= score) continue;
                         float y = FloorUnder(cx, cz, yaw, out float rough); v += rough * 20; if (rough > 1.2f || v >= score) continue;
                         score = v; best = (new Vector3(cx, y, cz), yaw);
                     }
@@ -197,7 +202,7 @@ namespace PocketPet
             var site = KioskSite(s); if (site == null) return;
             var (at, yaw) = site.Value; kioskKey = s.Key;
             var root = new GameObject("Tunnel stop " + s.Name).transform; root.SetParent(Town.transform, false); root.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); kioskGo = root.gameObject;
-            KioskLook(root, s, yaw);
+            KioskLook(root, s, yaw); Meadow.Learn(root);
             void Solid(float x0, float x1, float z0, float z1)
             {
                 Vector3 a = root.TransformPoint(new Vector3(x0, 0, z0)), b = root.TransformPoint(new Vector3(x1, 0, z1)); var r = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z));

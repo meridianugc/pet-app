@@ -14,6 +14,18 @@ namespace PocketPet
         GameObject manorMine; Thing manorDesk; bool manorWired;
         readonly System.Collections.Generic.List<Thing> manorUse = new System.Collections.Generic.List<Thing>();
 
+        /// A glass shower: a stone tray, a tiled back, three panes of glass and a brass rain head. It opens toward +z.
+        internal static Kit ShowerKit()
+        {
+            var sk = new Kit(); var tile = PocketPet.Surf.Get("tile", "#DCE3E2"); var brass = Shapes.Mat(Shapes.Hex("#B8935A"), 0.85f); var pane = PocketPet.Town.SeeThrough(new Color(0.81f, 0.9f, 0.92f, 0.22f));
+            Vector3 L(float x, float y, float z) => new Vector3(x, y, z);
+            sk.Box(tile, L(0, 0.04f, 0), L(1.1f, 0.08f, 1.1f)); sk.Box(tile, L(0, 1.1f, -0.52f), L(1.1f, 2.2f, 0.08f));
+            foreach (int e in new[] { -1, 1 }) { sk.Box(pane, L(e * 0.53f, 1.1f, 0), L(0.02f, 2.04f, 1.0f)); sk.Box(brass, L(e * 0.53f, 1.1f, 0.52f), L(0.03f, 2.1f, 0.03f)); }
+            sk.Box(pane, L(-0.27f, 1.1f, 0.52f), L(0.5f, 2.04f, 0.02f)); sk.Box(brass, L(0, 2.14f, 0.52f), L(1.09f, 0.03f, 0.03f));
+            sk.Tube(brass, L(0, 1.0f, -0.46f), L(0, 2.05f, -0.46f), 0.014f, 8); sk.Tube(brass, L(0, 2.05f, -0.46f), L(0, 2.05f, -0.1f), 0.014f, 8); sk.Cyl(brass, L(0, 2.0f, -0.1f), 0.13f, 0.03f, 18);
+            return sk;
+        }
+
         void SetUpManor()
         {
             Func<LifeSave, string> mine = s => BeachHomeUse(s, ManorHome);
@@ -67,18 +79,17 @@ namespace PocketPet
             manorDesk = Spot("computer", "Desk", Polar(326, 21.3f), new Vector3(1.5f, 1.4f, 1.2f), Polar(326, 22.5f));
             Spot("manorbed", "Bed", Manor.At(22.3f, -74.9f), new Vector3(2.4f, 1.1f, 2.4f), Manor.At(24.2f, -74.4f));
             Spot("manorsofa", "Cinema sofa", Manor.At(16, -83.5f), new Vector3(3, 1.1f, 1.6f), Manor.At(15.4f, -81.8f));
-            Spot("manordresser", "Wardrobe", Manor.At(28.6f, -72.6f), new Vector3(2.4f, 2.2f, 1.4f), Manor.At(26.8f, -74.4f));
-            // The shower: a stone tray, a tiled back, three panes of glass and a brass rain head.
-            var sk = new Kit(); var tile = PocketPet.Surf.Get("tile", "#DCE3E2"); var brass = Shapes.Mat(Shapes.Hex("#B8935A"), 0.85f); var pane = PocketPet.Town.SeeThrough(new Color(0.81f, 0.9f, 0.92f, 0.22f));
-            Vector3 L(float x, float y, float z) => new Vector3(x, y, z);
-            sk.Box(tile, L(0, 0.04f, 0), L(1.1f, 0.08f, 1.1f)); sk.Box(tile, L(0, 1.1f, -0.52f), L(1.1f, 2.2f, 0.08f));
-            foreach (int e in new[] { -1, 1 }) { sk.Box(pane, L(e * 0.53f, 1.1f, 0), L(0.02f, 2.04f, 1.0f)); sk.Box(brass, L(e * 0.53f, 1.1f, 0.52f), L(0.03f, 2.1f, 0.03f)); }
-            sk.Box(pane, L(-0.27f, 1.1f, 0.52f), L(0.5f, 2.04f, 0.02f)); sk.Box(brass, L(0, 2.14f, 0.52f), L(1.09f, 0.03f, 0.03f));
-            sk.Tube(brass, L(0, 1.0f, -0.46f), L(0, 2.05f, -0.46f), 0.014f, 8); sk.Tube(brass, L(0, 2.05f, -0.46f), L(0, 2.05f, -0.1f), 0.014f, 8); sk.Cyl(brass, L(0, 2.0f, -0.1f), 0.13f, 0.03f, 18);
-            var stall = Manor.At(25.4f, -77.4f, Manor.Top); sk.Build(manorMine.transform, "Shower", true, true).transform.position = stall; Manor.Extra.Add(new Rect(stall.x - 0.55f, stall.z - 0.55f, 1.1f, 1.1f));
-            Spot("manorshower", "Glass shower", Manor.At(25.4f, -77.4f), new Vector3(1.2f, 2.1f, 1.2f), Manor.At(24.6f, -76.0f));
-            Piece("toilet", Manor.At(27.6f, -77.2f), 0, new Vector3(0.5f, 0.8f, 0.7f));
-            Spot("manortoilet", "Toilet", Manor.At(27.6f, -77.2f), new Vector3(0.7f, 1, 0.9f), Manor.At(27.2f, -75.9f));
+            Piece("cabinetBedDrawer", Polar(329.5f, 24.2f), 30.5f, new Vector3(1.3f, 0.86f, 0.5f));
+            Spot("manordresser", "Dresser", Polar(329.5f, 24.2f), new Vector3(1.4f, 1.6f, 1.2f), Polar(325.6f, 24.2f));
+            var stall = Polar(329.4f, 28.3f); stall.y = Manor.Top; ShowerKit().Build(manorMine.transform, "Shower", true, true).transform.SetPositionAndRotation(stall, Quaternion.Euler(0, 210.5f, 0)); Manor.Extra.Add(new Rect(stall.x - 0.55f, stall.z - 0.55f, 1.1f, 1.1f));
+            Spot("manorshower", "Glass shower", Polar(329.4f, 28.3f), new Vector3(1.2f, 2.1f, 1.2f), Polar(325.9f, 28.3f));
+            // Mail by the stairs, and a bowl for Mochi.
+            var rackAt = Polar(219.4f, 20.8f); rackAt.y = Manor.Top; Workplace.MailRack(manorMine.transform, rackAt, Out(219.4f), false);
+            Spot("mail", "Mail", rackAt, new Vector3(0.7f, 1.9f, 0.7f), Polar(219.4f, 22.2f));
+            var bowls = Piece("bowls", Polar(204.6f, 21.2f), Out(204.6f), new Vector3(0.72f, 0.16f, 0.36f), false);
+            BowlHere(Spot("bowl", "Mochi's bowl", bowls.transform.position, new Vector3(0.9f, 0.5f, 0.6f), Polar(205, 22.4f)));
+            Piece("toilet", Polar(329.8f, 26.4f), 30.5f, new Vector3(0.5f, 0.8f, 0.7f));
+            Spot("manortoilet", "Toilet", Polar(329.8f, 26.4f), new Vector3(0.7f, 1, 0.9f), Polar(326.2f, 26.4f));
         }
 
         /// Copied from Maple Lane once everything there has its acts, and only for whoever owns this place.
