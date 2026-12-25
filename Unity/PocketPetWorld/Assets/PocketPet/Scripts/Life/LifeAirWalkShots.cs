@@ -11,9 +11,10 @@ namespace PocketPet
     /// would, with the stick, from a parked car on every level of both garages down to the terminal doors,
     /// then from the economy lots, the garage's front, and between the curbs, front doors, hotel and
     /// station. Then it stands on a crossing to see the traffic wait. airwalk-report.txt.
+    /// OnlyShots "airin" (1012-1013) is the short one: out of each garage and on through the terminal door.
     public partial class Life
     {
-        IEnumerator AirWalkShots(Func<string, float, IEnumerator> snap, string folder)
+        IEnumerator AirWalkShots(Func<string, float, IEnumerator> snap, string folder, bool inOnly = false)
         {
             var log = new StringBuilder(); int bad = 0;
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "airwalk-report.txt"), log.ToString()); }
@@ -43,6 +44,27 @@ namespace PocketPet
                     }
                 }
                 You.Drive(Vector3.zero); yield return null; Quick(false);
+            }
+
+            if (inOnly)
+            {
+                float unit = Hud.Canvas.scaleFactor; var thumb = new Vector2(150 * unit, 150 * unit);
+                foreach (int id in new[] { 3, 4 })
+                {
+                    var g = ParkingGarage.ById(id); int s = g.Side; float W = ParkingGarage.W, lane = s > 0 ? W - 4.4f : 4.4f, door = (ParkingGarage.SideDoor.x + ParkingGarage.SideDoor.y) / 2;
+                    if (Inside) { LeaveTerminal(); yield return null; }
+                    You.ResetAll(); You.Place(g.World(lane, 0, 6.75f), 0); ParkingGarage.FootY = 0; yield return null; yield return null;
+                    yield return Walk(g.World(lane, 0, door), g.World(s > 0 ? W + 3 : -3, 0, door), new Vector3(300 - s * 47, 0, Town.GarageWalkZ));
+                    if (stuck != null) { Check(g.Name + ": " + stuck, false); continue; }
+                    // The last few steps with the real stick, held up, the way your thumb does it.
+                    Look(90 * s); Quick(true); Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * (85 * unit);
+                    float t = 0; while (!Inside && t < 12) { t += Time.deltaTime; yield return null; }
+                    float more = 0; while (more < 1) { more += Time.deltaTime; yield return null; }
+                    Hud.Stick.ShotThumb = null; Quick(false); yield return null;
+                    Check("out of " + g.Name + " and into the terminal without a tap" + (Inside ? ", " + t.ToString("0.0") + " s from the crossing" : ", stopped at " + You.transform.position.ToString("0.0")), Inside && Hall.In == airHome);
+                    yield return snap(id == 3 ? "1012-in-through-door-400" : "1013-in-through-door-401", 1.5f);
+                }
+                Note(bad == 0 ? "all good" : bad + " problems"); Note("done"); yield break;
             }
 
             foreach (int id in new[] { 3, 4 })
