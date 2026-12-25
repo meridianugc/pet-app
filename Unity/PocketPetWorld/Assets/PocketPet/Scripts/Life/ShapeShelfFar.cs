@@ -19,6 +19,18 @@ namespace PocketPet
     {
         const float FarSquare = 320, FarFrom = 460, FarBack = 400, FarFetch = 680, FarDrop = 280;
 
+        /// Working room that's used over and over: the pieces are put together in it and copied to the graphics chip
+        /// from it, so a flight doesn't leave a trail of big empty blocks behind.
+        class Room<T>
+        {
+            readonly Dictionary<int, Stack<T[]>> free = new Dictionary<int, Stack<T[]>>();
+            public T[] Take(int least) { int n = 4096; while (n < least) n <<= 1; lock (free) if (free.TryGetValue(n, out var s) && s.Count > 0) return s.Pop(); return new T[n]; }
+            public void Give(T[] a) { lock (free) { if (!free.TryGetValue(a.Length, out var s)) free[a.Length] = s = new Stack<T[]>(); s.Push(a); } }
+            public T[] Grow(T[] a) { var b = Take(a.Length * 2); Array.Copy(a, b, a.Length); Give(a); return b; }
+            public void Clear() { lock (free) free.Clear(); }
+        }
+        static readonly Room<byte> roomV = new Room<byte>(); static readonly Room<ushort> roomI = new Room<ushort>();
+
         class Square
         {
             public Vector3 Low = Vector3.one * 1e9f, High = -Vector3.one * 1e9f; public readonly List<Stand> Of = new List<Stand>(); public readonly List<(Stand st, Placed p, Material[] looks)> Parts = new List<(Stand, Placed, Material[])>();
@@ -27,7 +39,7 @@ namespace PocketPet
         }
 
         /// Points of one material and one makeup, ready to go to the graphics chip.
-        class Piece { public Square Of; public Material Look; public VertexAttributeDescriptor[] Points; public NativeArray<byte> V; public NativeArray<ushort> I; public int Count, Stride; public Bounds Box; }
+        class Piece { public Square Of; public Material Look; public VertexAttributeDescriptor[] Points; public byte[] V; public ushort[] I; public int Count, Stride, Turns; public Bounds Box; }
 
         static readonly List<Square> squares = new List<Square>(); static readonly ConcurrentQueue<Piece> pieces = new ConcurrentQueue<Piece>();
         static BlockingCollection<Square> joining; static Dictionary<Transform, float> comes; static Transform farRoot; static bool farOn; static int farPlanned = -1;
@@ -82,7 +94,8 @@ namespace PocketPet
                 if (farOn && !s.Asked && away > FarFrom * 0.8f && away < nextAway) { next = s; nextAway = away; }
                 if (s.Shown) { shown++; hidden += s.Of.Count; }
                 if (!s.Built || s.Broken) continue;
-                if (!s.Shown && farOn && away < FarDrop) { Drop(s); continue; }
+                // Right over it, or on the ground again with the town's own shapes back: the joined ones go at once.
+                if (!s.Shown && (!farOn || away < FarDrop)) { Drop(s); continue; }
                 if (!s.Shown) { if (farOn && away > FarFrom && Same(s, true)) Swap(s, true); continue; }
                 // Something in it changed (a building went up, a sign was swapped): show the real thing from now on.
                 if (!Same(s, false)) { s.Broken = true; FarBroken++; Swap(s, false); continue; }
@@ -90,7 +103,7 @@ namespace PocketPet
                 if (away < FarBack || !farOn) if (!farOn && away >= 1000 || AllHere(s)) Swap(s, false);
             }
             farMore = next != null; FarShown = shown; FarHidden = hidden;
-            if (next != null && waitingFor < 4) { next.Asked = true; joining.Add(next); }
+            if (next != null && waitingFor < 3) { next.Asked = true; joining.Add(next); }
             if (!farOn && shown == 0) FarClear();
         }
 
@@ -130,9 +143,9 @@ namespace PocketPet
 
         static void Raise(Piece p)
         {
-            var m = new Mesh { name = "Far view" }; int bytes = p.V.Length + p.I.Length * 2;
-            m.SetVertexBufferParams(p.Count, p.Points); m.SetVertexBufferData(p.V, 0, 0, p.V.Length, 0, Quiet); m.SetIndexBufferParams(p.I.Length, IndexFormat.UInt16); m.SetIndexBufferData(p.I, 0, 0, p.I.Length, Quiet);
-            m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, p.I.Length), Quiet); m.bounds = p.Box; m.UploadMeshData(true); p.V.Dispose(); p.I.Dispose();
+            var m = new Mesh { name = "Far view" }; int size = p.Count * p.Stride, bytes = size + p.Turns * 2;
+            m.SetVertexBufferParams(p.Count, p.Points); m.SetVertexBufferData(p.V, 0, 0, size, 0, Quiet); m.SetIndexBufferParams(p.Turns, IndexFormat.UInt16); m.SetIndexBufferData(p.I, 0, 0, p.Turns, Quiet);
+            m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, p.Turns), Quiet); m.bounds = p.Box; m.UploadMeshData(true); roomV.Give(p.V); roomI.Give(p.I);
             var go = new GameObject("Far " + p.Look.name); go.transform.SetParent(farRoot, false); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = p.Look; r.shadowCastingMode = ShadowCastingMode.Off; r.enabled = p.Of.Shown;
             p.Of.Pieces.Add(r); FarPieces++; FarBytes += bytes; p.Of.Bytes += bytes; Interlocked.Decrement(ref p.Of.Pending);
         }
@@ -142,7 +155,7 @@ namespace PocketPet
             Horizon.Off = false; joining.CompleteAdding(); joining = null;
             foreach (var s in squares) { s.Broken = true; Near(s, true); foreach (var r in s.Pieces) if (r != null) UnityEngine.Object.Destroy(r.GetComponent<MeshFilter>().sharedMesh); }
             squares.Clear(); if (farRoot != null) UnityEngine.Object.Destroy(farRoot.gameObject); farRoot = null; FarPieces = FarShown = FarHidden = 0; FarBytes = 0;
-            while (pieces.TryDequeue(out var p)) { p.V.Dispose(); p.I.Dispose(); }
+            while (pieces.TryDequeue(out _)) { } roomV.Clear(); roomI.Clear();
         }
 
         // ---------- On the other thread ----------
@@ -153,15 +166,15 @@ namespace PocketPet
 
         static void Join(BlockingCollection<Square> jobs)
         {
-            FileStream f = null; var buf = new byte[1 << 20]; var map = new int[70000]; var mark = new int[70000]; int round = 0; var spare = new Stack<(byte[], ushort[])>();
+            FileStream f = null; var buf = new byte[1 << 20]; var map = new int[70000]; var mark = new int[70000]; int round = 0;
             foreach (var sq in jobs.GetConsumingEnumerable())
             {
                 int made = 0; var heaps = new Dictionary<(Material, string), Heap>();
                 void Out(Heap h, bool more)
                 {
                     if (h.T == 0) return;
-                    var p = new Piece { Of = sq, Look = h.Look, Points = h.Points, Count = h.N, Stride = h.Stride, V = new NativeArray<byte>(h.N * h.Stride, Allocator.Persistent, NativeArrayOptions.UninitializedMemory), I = new NativeArray<ushort>(h.T, Allocator.Persistent, NativeArrayOptions.UninitializedMemory) };
-                    NativeArray<byte>.Copy(h.V, 0, p.V, 0, p.V.Length); NativeArray<ushort>.Copy(h.I, 0, p.I, 0, h.T); p.Box = new Bounds((h.Low + h.High) / 2, h.High - h.Low); made++; pieces.Enqueue(p); h.N = h.T = 0;
+                    var p = new Piece { Of = sq, Look = h.Look, Points = h.Points, Count = h.N, Stride = h.Stride, Turns = h.T, V = h.V, I = h.I };
+                    p.Box = new Bounds((h.Low + h.High) / 2, h.High - h.Low); made++; pieces.Enqueue(p); h.N = h.T = 0; h.V = more ? roomV.Take(h.Stride * 1024) : null; h.I = more ? roomI.Take(4096) : null;
                 }
                 try
                 {
@@ -183,7 +196,7 @@ namespace PocketPet
                         for (int q = 0; q < st.S.Parts.Length; q++)
                         {
                             var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue;
-                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) { var (sv, si) = spare.Count > 0 ? spare.Pop() : (new byte[1 << 18], new ushort[1 << 15]); heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Points = slim, Stride = stride, V = sv, I = si }; }
+                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Points = slim, Stride = stride, V = roomV.Take(stride * 256), I = roomI.Take(1024) };
                             round++;
                             for (int i = part.indexStart; i + 2 < part.indexStart + part.indexCount; i += 3)
                             {
@@ -193,18 +206,18 @@ namespace PocketPet
                                     int at = i + (flip && c > 0 ? 3 - c : c), src = (p.Wide ? (int)MemoryMarshal.Read<uint>(buf.AsSpan(p.PointBytes + at * 4)) : MemoryMarshal.Read<ushort>(buf.AsSpan(p.PointBytes + at * 2))) + part.baseVertex;
                                     if (mark[src] != round)
                                     {
-                                        mark[src] = round; map[src] = h.N; int to = h.N++ * h.Stride; if (h.V.Length < to + h.Stride) Array.Resize(ref h.V, h.V.Length * 2);
+                                        mark[src] = round; map[src] = h.N; int to = h.N++ * h.Stride; if (h.V.Length < to + h.Stride) h.V = roomV.Grow(h.V);
                                         var v = h.V.AsSpan(to, h.Stride); var own = buf.AsSpan(src * p.Stride, p.Stride);
                                         foreach (var (a, b, n) in runs) if (n > 0) own.Slice(a, n).CopyTo(v.Slice(b)); else Turn(own.Slice(a), v.Slice(b, 4), a == normal ? N : M, packed, a == tangent, moved);
                                         var xyz = MemoryMarshal.Cast<byte, float>(v.Slice(place, 12)); var w = M.MultiplyPoint3x4(new Vector3(xyz[0], xyz[1], xyz[2])); xyz[0] = w.x; xyz[1] = w.y; xyz[2] = w.z;
                                         if (h.N == 1) h.Low = h.High = w; else { h.Low = Vector3.Min(h.Low, w); h.High = Vector3.Max(h.High, w); }
                                     }
-                                    if (h.I.Length <= h.T) Array.Resize(ref h.I, h.I.Length * 2); h.I[h.T++] = (ushort)map[src];
+                                    if (h.I.Length <= h.T) h.I = roomI.Grow(h.I); h.I[h.T++] = (ushort)map[src];
                                 }
                             }
                         }
                     }
-                    foreach (var h in heaps.Values) { Out(h, false); if (spare.Count < 40) spare.Push((h.V, h.I)); }
+                    foreach (var h in heaps.Values) Out(h, false);
                     Interlocked.Add(ref sq.Pending, made - (1 << 20));
                 }
                 catch (Exception e) { f?.Dispose(); f = null; sq.Broken = true; Debug.LogWarning("[PocketPet] Far view: a square stays as it is: " + e.Message); }
