@@ -127,6 +127,7 @@ namespace PocketPet
             using (FrameParts.In("switching town parts")) Town.TurnTick();
             if ((lodClock -= Time.unscaledDeltaTime) <= 0) { lodClock = 0.25f; using (FrameParts.In("near and far town")) Town.CityLod(Rig.Cam.transform.position); }
             using (FrameParts.In("shop fronts")) Town.FrontsTick();
+            using (FrameParts.In("main street rooms")) Town.RoomsStep();
             using (FrameParts.In("walkers")) Town.CrowdTick(Rig.Cam.transform.position);
             using (FrameParts.In("gas stations")) Town.GasLod(Rig.Cam.transform.position);
             if (!flatsPinned && Save.dealOn)
