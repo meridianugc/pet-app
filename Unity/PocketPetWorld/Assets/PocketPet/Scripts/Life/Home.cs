@@ -491,9 +491,9 @@ namespace PocketPet
             var desk = Put(new[] { "desk", "deskCorner" }, V(10.6f, 0, 9.55f), 180, V(1.5f, 0.78f, 0.7f), true, null, oak);
             Piece(desk.transform, new[] { "computerScreen" }, V(0, 0.78f, 0.15f), 0, V(0.6f, 0.45f, 0.25f), true, "Screen").transform.localRotation = Quaternion.identity;
             Piece(desk.transform, new[] { "computerKeyboard" }, V(0, 0.78f, -0.1f), 0, V(0.45f, 0.03f, 0.15f), true, "Keys").transform.localRotation = Quaternion.identity;
-            Put(new[] { "chairDesk" }, V(10.6f, 0, 8.75f), 180, V(0.6f, 1.0f, 0.6f), false);
+            Put(new[] { "chairDesk" }, V(10.6f, 0, 8.75f), 0, V(0.6f, 1.0f, 0.6f), false);
             var tDesk = MakeThing(desk, "computer", "Computer", V(10.6f, 0, 9.55f), 180, 0.7f);
-            tDesk.Stand = V(10.6f, 0, 8.3f); tDesk.Seat = V(10.6f, 0, 8.72f); tDesk.SeatYaw = 0; tDesk.Face = 0; tDesk.SeatHeight = 0.48f;
+            tDesk.Stand = V(10.6f, 0, 8.3f); tDesk.Seat = V(10.6f, 0, 8.72f); tDesk.SeatYaw = 0; tDesk.Face = 0; tDesk.SeatHeight = 0.48f; tDesk.Touch = V(10.6f, 0.82f, 9.42f - 0.12f);
             tDesk.Add(new Act { Name = "Do a freelance gig", Minutes = 120, Pay = 45, PayBySkill = true, Trains = Skill.Business, Xp = 25, Also = new[] { (Need.Fun, -5f), (Need.Energy, -3f) }, Pose = Pose.Sit, Line = "Client wants it by tonight.", Done = "Gig done." });
             tDesk.Add(new Act { Name = "Write a blog post", Minutes = 60, Pay = 15, PayBySkill = true, Trains = Skill.Creativity, Xp = 40, Pose = Pose.Sit, Line = "Ten tips for..." });
             tDesk.Add(new Act { Name = "Chat online", Minutes = 30, Main = Need.Social, Gain = 40, Trains = Skill.Charisma, Xp = 12, Pose = Pose.Sit, Line = "lol" });

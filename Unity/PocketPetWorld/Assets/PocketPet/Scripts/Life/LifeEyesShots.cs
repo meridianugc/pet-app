@@ -59,8 +59,8 @@ namespace PocketPet
                 yield return Act("fridge", "Grab a snack", 0.5f, "1208-fridge");
                 yield return Act("stove", "Practice a new recipe", 0.7f, "1209-stove");
                 yield return Act("computer", "Do a freelance gig", 0.9f, "1210-computer");
-                yield return Act("sofa", "Watch TV", 1, "1211-sofa");
-                yield return Act("bed", "Sleep", 1, "1212-bed-from-behind");
+                yield return Act("sofa", "Watch TV", 1, "1211-sofa"); Check("on the sofa you face the TV", Mathf.Abs(Mathf.DeltaAngle(Rig.Yaw, 0)) < 15, "yaw " + Rig.Yaw.ToString("0"));
+                Save.needs[(int)Need.Energy] = 25; yield return Act("bed", "Sleep", 1, "1212-bed-from-behind"); Check("asleep in bed, seen from behind", You.Lying && Rig.StepBack);
                 You.ResetAll();
 
                 // Out of the front door on foot, and what the house looks like from the street.
