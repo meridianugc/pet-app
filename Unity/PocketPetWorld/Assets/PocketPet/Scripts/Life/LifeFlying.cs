@@ -280,6 +280,14 @@ namespace PocketPet
         /// Roofs and walls of your own field: it goes up while you play, so it isn't in the town's file.
         readonly List<(Rect r, float low, float high)> fieldTops = new List<(Rect, float, float)>();
 
+        /// The map of what's in the way is made of 2 m blocks, so things are up to a block fatter there than they look.
+        /// The plane is that much slimmer, or you'd crash into the air beside a bridge.
+        static Vector3 Slim(Vector3 e)
+        {
+            float In(float v) => Mathf.Sign(v) * Mathf.Max(Mathf.Abs(v) - 0.8f, 0);
+            return new Vector3(In(e.x), e.y > 1.7f ? Mathf.Max(e.y - 0.8f, 1.7f) : e.y, In(e.z));
+        }
+
         bool Struck(Vector3 was)
         {
             var f = flyer; var q = Quaternion.Euler(-f.Pitch, f.Yaw, -f.Bank); float floor = flyGround;
@@ -291,7 +299,7 @@ namespace PocketPet
                 var p = f.Pos + q * e;
                 if (p.y < floor - 0.15f && !f.OnGround && Mathf.Abs(f.Bank) > 20) { CrashPlane("A wing tip caught the ground."); return true; }
                 if (deck && p.y < floor + 2.3f) continue;
-                bool hit = flyAir.Hit(p) || Mtn.In(p.x, p.z) && p.y < Mtn.Grid(p.x, p.z) - 1 && !deck;
+                bool hit = flyAir.Hit(f.Pos + q * Slim(e)) || Mtn.In(p.x, p.z) && p.y < Mtn.Grid(p.x, p.z) - 1 && !deck;
                 if (!hit) foreach (var (r, lo, hi) in fieldTops) if (p.y > lo && p.y < hi && r.Contains(new Vector2(p.x, p.z))) { hit = true; break; }
                 if (!hit) continue;
                 if (gentle) { Bump(was); return false; }
