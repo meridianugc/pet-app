@@ -226,7 +226,7 @@ namespace PocketPet
             You.ResetAll();
             You.Place(p.Go, p.Face);
             Abroad.Stream(p.Go, true);
-            Rig.Focus = p.Go; Rig.FollowTarget = You.transform; Rig.Snap();
+            Rig.Yaw = p.Face; Rig.Focus = p.Go; Rig.FollowTarget = You.transform; Rig.Snap();
             Toast("The taxi dropped you at " + p.Name + ". " + land.Thanks);
         }
     }

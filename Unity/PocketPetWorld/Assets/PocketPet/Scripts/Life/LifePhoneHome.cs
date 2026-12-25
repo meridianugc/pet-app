@@ -249,13 +249,13 @@ namespace PocketPet
             var here = PhotoCard(body, 0, 0, left, 262, null, null, new Color(0.1f, 0.13f, 0.2f), false, () => OpenMap());
             if (MeOnMap(land)) { MapInto(here, land, Flat2(me), 0.55f, left, 262); YouDot(here, left / 2, 131); }
             ShadeBottom(here);
-            Words(here, "You are here", 18, 172, 300, 28, 19, Hud.Mint);
+            Words(here, "You are here", 18, 172, 300, 28, 19, Color.white);
             Flag(here, land, 18, 208, 45); Words(here, WhereAmI(), 74, 202, left - 90, 42, 25, Color.white);
 
             // Your newest place.
             var p = LatestPlace;
             var big = PhotoCard(body, 0, 262 + gap, left, PhoneH - 262 - gap, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => OpenPlace(p));
-            FlagTag(big, p.Land, p.Land == Save.abroad ? "Yours" : "It's in " + LandName(p.Land), 16, 16);
+            FlagTag(big, p.Land, p.Land == Save.abroad ? "Yours" : p.Land == "" ? "Back home" : "It's in " + LandName(p.Land), 16, 16);
             CardWords(big, p.Name, WhereOf(p), 28, 88);
             IconButton(big, 16, PhoneH - 262 - gap - 92, left - 32, 76, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 27);
 

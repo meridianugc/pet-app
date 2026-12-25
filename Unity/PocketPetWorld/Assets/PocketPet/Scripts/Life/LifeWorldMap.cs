@@ -162,7 +162,7 @@ namespace PocketPet
                 var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count;
                 x += LandChip(card, x, 18, l, LandName(l), n, Nation(mapView) == l, () => OpenMap(l));
             }
-            if (Nation(mapView) == "sweden") LandChip(card, x, 18, "norrland", "Far north", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
+            if (Nation(mapView) == "sweden") LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
             // Pictures that pick what the map shows.
             float r = 1740 - 100;
             for (int i = MapCats.Length - 1; i >= 0; i--) { r -= 74; MapFilterButton(card, r, i); }
