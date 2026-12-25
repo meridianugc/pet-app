@@ -39,6 +39,7 @@ namespace PocketPet
         public bool Door;                     // walking into it does it, no tap (LifeDoors.cs). Never on a vault door: those you open yourself
         public bool Dial;                     // a door that asks which floor first, so you aren't walked away from it
         public string Move;                   // what the hands do (a Gesture.Kind name): "Type", "Call", "Count"...
+        public Act Copy() => (Act)MemberwiseClone();
     }
 
     /// An object in the world you can tap for a menu of actions.

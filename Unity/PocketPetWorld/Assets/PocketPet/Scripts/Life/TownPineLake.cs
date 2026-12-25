@@ -112,8 +112,8 @@ namespace PocketPet
                     for (float z = -dHalf + 0.3f; z < dHalf; z += 2.6f, i++) { k.Tube(Hewn, V(s * 1.45f, -1.6f, z), V(s * 1.45f, i % 3 == 0 ? 1.25f : 0.75f, z), 0.12f, 9); snow.Heap(V(s * 1.45f, i % 3 == 0 ? 1.24f : 0.74f, z), 0.15f, 0.12f, 1, 0, 8, 4, 0); }
                 }
                 k.Box(plank, V(4.2f, 0.27f, dHalf - 3), V(5.6f, 0.07f, 2.4f), 0, 0.5f);
-                PineLamp(k, snow, lit, V(1.2f, 0.3f, -dHalf + 0.8f), V(-1, 0, 0));
-                PineLamp(k, snow, lit, V(-1.2f, 0.3f, dHalf - 0.8f), V(1, 0, 0));
+                PineLamp(k, V(1.2f, 0.3f, -dHalf + 0.8f), V(-1, 0, 0));
+                PineLamp(k, V(-1.2f, 0.3f, dHalf - 0.8f), V(1, 0, 0));
             }, n =>
             {
                 Canoe(n, V(-2.6f, 0.15f, -dHalf + 7), 0, "#2E6B8C", false); Canoe(n, V(2.6f, 0.15f, -dHalf + 11), 0, "#B3342B", false);

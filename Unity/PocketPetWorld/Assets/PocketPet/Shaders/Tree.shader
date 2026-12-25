@@ -9,6 +9,8 @@ Shader "PocketPet/Tree"
         [Normal] _BumpMap ("Bumps", 2D) = "bump" {}
         _Wind ("Wind", Float) = 1
         _Season ("Leaf tint", Color) = (1, 1, 1, 1)
+        _Bloom ("Blossom color, a how much of it", Color) = (1, 1, 1, 0)
+        _Snow ("Snow on the boughs", Range(0, 1)) = 0
         [Toggle(_SMOOTH_EDGES)] _SmoothEdges ("Smooth edges (needs MSAA)", Float) = 0
         [HideInInspector] _AlphaToMask ("", Float) = 0
     }
@@ -25,7 +27,9 @@ Shader "PocketPet/Tree"
             float4 _BaseMap_ST;
             float4 _BaseMap_TexelSize;
             half4 _Season;
+            half4 _Bloom;
             float _Wind;
+            float _Snow;
             float _SmoothEdges;
             float _AlphaToMask;
         CBUFFER_END
@@ -127,6 +131,13 @@ Shader "PocketPet/Tree"
                 // The picture is a touch too green for daylight: calm it down a little.
                 half3 base = t.rgb; half gray = dot(base, half3(0.3, 0.59, 0.11));
                 base = lerp(base, lerp(gray.xxx, base, 0.8) * _Season.rgb, leaf) * i.tint.rgb;
+
+                // In blossom the leaves are petals: pale, with the picture's light and dark kept.
+                base = lerp(base, _Bloom.rgb * (0.62 + 1.1 * gray) * i.tint.rgb, leaf * _Bloom.a);
+
+                // Snow lies on what looks up, thickest on the outside of the crown.
+                half load = _Snow * saturate(n.y * 1.5 + 0.1 + (t.g - 0.3) * 1.2) * lerp(0.25, 1, i.color.b) * lerp(0.35, 1, leaf);
+                base = lerp(base, half3(0.90, 0.94, 0.98), saturate(load));
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half fade = GetMainLightShadowFade(i.positionWS), shadow = lerp(sun.shadowAttenuation, 1, fade);
