@@ -182,7 +182,7 @@ namespace PocketPet
         void DressHallway()
         {
             var rail = Look.Paint("#CDBE9F"); var brass = Shapes.Mat(Shapes.Hex("#B8924A"), 0.8f); var glow = Shapes.Glow(Shapes.Hex("#FFE3B5")); int n = 0;
-            foreach (var (z, x0, x1) in new[] { (7.58f, 0.2f, 6.4f), (7.58f, 7.8f, 20.4f), (7.58f, 21.8f, 27.8f), (11.42f, 0.2f, 5.4f), (11.42f, 6.8f, 11.4f), (11.42f, 16.6f, 21.4f), (11.42f, 22.8f, 27.8f) })
+            foreach (var (z, x0, x1) in new[] { (7.58f, 0.2f, 6.4f), (7.58f, 7.8f, 20.4f), (7.58f, 21.8f, 27.8f), (11.42f, 0.2f, 5.4f), (11.42f, 6.8f, 11.4f), (11.42f, 20.2f, 21.4f), (11.42f, 22.8f, 27.8f) })
             {
                 bool far = z > 9; float s = far ? -1 : 1, mid = (x0 + x1) / 2, len = x1 - x0;
                 UpperWall(P(mid, 1.0f, z + s * 0.01f), V(len, 0.09f, 0.05f), rail); UpperWall(P(mid, 0.1f, z + s * 0.01f), V(len, 0.2f, 0.05f), rail);

@@ -145,6 +145,21 @@ namespace PocketPet
             Door.localScale = new Vector3(1, shut, 1);
         }
 
+        /// The ones standing now.
+        public static readonly List<HomeGarage> Standing = new List<HomeGarage>();
+        /// Pulling out, the camera behind the car stays on your side of the door instead of up against the wall over it.
+        public static Vector3 CameraFit(Vector3 car, Vector3 cam)
+        {
+            foreach (var g in Standing)
+            {
+                if (g.Root == null || (g.Root.position - car).sqrMagnitude > 700) continue;
+                const float front = -Deep / 2 - 0.8f; Vector3 c = g.Root.InverseTransformPoint(car), p = g.Root.InverseTransformPoint(cam);
+                if (c.z > front - 1.5f || p.z < front || p.z > Deep / 2 + 1.5f || Mathf.Abs(p.x) > In / 2 + 0.8f) continue;
+                return g.Root.TransformPoint(Vector3.Lerp(c, p, (front - c.z) / (p.z - c.z)) + Vector3.up * 0.5f);
+            }
+            return cam;
+        }
+
         public Vector3 At(float x, float y, float z) => Root.TransformPoint(new Vector3(x, y, z));
         public float Yaw => Root.eulerAngles.y;
         /// Is p right in front of the door or inside?
@@ -157,10 +172,19 @@ namespace PocketPet
         readonly Dictionary<string, (Vector3 at, float yaw)?> garageSites = new Dictionary<string, (Vector3, float)?>();
         bool homeGaragesDirty = true; float homeGarageLook;
 
-        /// Places picked by eye, where the search below would do something silly.
+        /// Where the search below put them, looked over in pictures and written down, so nobody waits for it and a new
+        /// tree or bench doesn't move your garage. A new home without a line here is still searched for.
         static readonly Dictionary<string, (float x, float z, float yaw)> GarageSpots = new Dictionary<string, (float, float, float)>
         {
-            ["beach5"] = (-118f, -700f, 90f),      // the east side of the motor court
+            ["villa"] = (87.5f, -219.4f, 180f), ["cottage"] = (-49.0f, 173.1f, 270f), ["tower"] = (542.0f, 302.9f, 0f),
+            ["beach0"] = (-470.0f, -644.1f, 270f), ["beach1"] = (-378.5f, -654.6f, 0f), ["beach2"] = (-338.0f, -681.6f, 90f),
+            ["beach3"] = (-279.5f, -662.1f, 180f), ["beach4"] = (-206.0f, -653.1f, 180f), ["beach5"] = (-118.0f, -700.0f, 90f),
+            ["cabin0"] = (-1415.0f, 450.0f, 0f), ["cabin1"] = (-1371.0f, 450.0f, 0f), ["cabin2"] = (-1327.0f, 450.0f, 0f),
+            ["cabin3"] = (-1283.0f, 450.0f, 0f), ["cabin4"] = (-1405.5f, 429.3f, 180f), ["cabin5"] = (-1330.5f, 429.3f, 180f),
+            ["italy0"] = (-150.0f, -9129.8f, 0f), ["italy1"] = (647.0f, -9328.3f, 0f), ["italy2"] = (-2371.0f, -8054.3f, 270f),
+            ["italy3"] = (2329.4f, -7986.8f, 90f), ["italy4"] = (2057.5f, -8276.3f, 270f), ["italy5"] = (2217.5f, -9571.1f, 180f),
+            ["sweden0"] = (151.3f, -21060.0f, 0f), ["sweden1"] = (-276.6f, -21647.1f, 0f), ["sweden2"] = (665.0f, -20933.8f, 0f),
+            ["sweden3"] = (-2705.0f, -21828.2f, 90f), ["sweden4"] = (2721.5f, -21671.2f, 0f), ["sweden5"] = (402.7f, -27199.4f, 90f),
         };
 
         /// Trees, lamps and posts near here, whatever they were planted by: a garage or a tunnel stop keeps clear of them.
@@ -287,7 +311,7 @@ namespace PocketPet
             if (homeGarages.TryGetValue(h.Key, out var g) && g != null && g.Root != null) return g;
             var site = GarageSite(h); if (site == null) return null;
             var (at, yaw) = site.Value; var land = at.z < -5000 ? Abroad.At(at) : null;
-            g = HomeGarage.Build(land != null ? land.Root : Town.transform, h, at, yaw, false); g.Land = land; homeGarages[h.Key] = g;
+            g = HomeGarage.Build(land != null ? land.Root : Town.transform, h, at, yaw, false); g.Land = land; homeGarages[h.Key] = g; HomeGarage.Standing.RemoveAll(x => x.Root == null); HomeGarage.Standing.Add(g);
             Meadow.Learn(g.Root);
             // Walls to bump into: the back, the sides, and the two bits beside the door.
             void Solid(float x0, float x1, float z0, float z1)
@@ -316,7 +340,7 @@ namespace PocketPet
         void LowerGarage(string key)
         {
             if (!homeGarages.TryGetValue(key, out var g)) return;
-            homeGarages.Remove(key);
+            homeGarages.Remove(key); HomeGarage.Standing.Remove(g);
             foreach (var r in g.Solids) { Car.Solids.Remove(r); Town.Solids.Remove(r); }
             if (g.Root == null) return;
             foreach (var f in g.Root.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh);
