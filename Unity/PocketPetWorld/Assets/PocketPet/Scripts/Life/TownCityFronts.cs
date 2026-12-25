@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,8 +24,9 @@ namespace PocketPet
             public readonly List<Renderer> Shades = new List<Renderer>();
             public readonly List<Mesh> Own = new List<Mesh>();
             public int Made;
+            public IEnumerator Putting; public Transform Parts;     // the one being put out right now
             public int[] Pick;      // the shops this block draws from; left out, it's the common two dozen
-            public bool Ready => Made >= Shops.Count + Details.Count;
+            public bool Ready => Putting == null && Made >= Shops.Count + Details.Count;
         }
         readonly List<CityFronts> cityFronts = new List<CityFronts>();
 
@@ -81,10 +83,22 @@ namespace PocketPet
         readonly Dictionary<int, GameObject> unitMade = new Dictionary<int, GameObject>();
         static Material poolSoft, footShade;
 
-        /// One shop, made the first time it's needed. It stays hidden; copies of it go on the street.
-        GameObject Unit(int id)
+        readonly Dictionary<int, IEnumerator> unitMaking = new Dictionary<int, IEnumerator>();
+
+        /// A little more of a shop. True once there's one to copy. Rows that need the same one share the work.
+        bool UnitStep(int id)
         {
-            if (unitMade.TryGetValue(id, out var made)) return made;
+            if (unitMade.ContainsKey(id)) return true;
+            if (!unitMaking.TryGetValue(id, out var steps)) unitMaking[id] = steps = UnitSteps(id);
+            if (!steps.MoveNext()) unitMaking.Remove(id);
+            return unitMade.ContainsKey(id);
+        }
+
+        GameObject Unit(int id) { while (!UnitStep(id)) { } return unitMade[id]; }
+
+        /// One shop, made the first time it's needed. It stays hidden; copies of it go on the street.
+        IEnumerator UnitSteps(int id)
+        {
             if (unitHolder == null) { unitHolder = new GameObject("City shop patterns").transform; unitHolder.SetParent(root, false); unitHolder.gameObject.SetActive(false); }
             var g = new GameObject("City shop " + id).transform; g.SetParent(unitHolder, false);
             var inside = new GameObject("Inside").transform; inside.SetParent(g, false);
@@ -105,13 +119,15 @@ namespace PocketPet
                     k.Tube(iron, V(x, 4.02f, -0.1f), V(x, 4.34f, -0.42f), 0.016f, 5, false); k.Tube(iron, V(x, 4.34f, -0.42f), V(x, 4.16f, -0.58f), 0.016f, 5, false);
                     k.Tube(iron, V(x, 4.17f, -0.57f), V(x, 4.05f, -0.62f), 0.05f, 8, false, 0.13f); k.Disc(Shapes.Glow(Shapes.Hex("#FFE3B0")), V(x, 4.07f, -0.61f), 0.05f, 8);
                 }
+                yield return null;
                 var room = new MainRoom();
                 FitOut(s, ik, cases, inside, room, half - 0.12f, 4.4f, door, id);
             }
-            k.Build(g, "Front", true, true); glass.Build(g, "Glass", false, true);
-            ik.Build(inside, "Room", false, true); cases.Build(inside, "Cases", false, true);
+            yield return null;
+            foreach (var steps in new[] { k.BuildSteps(g, "Front", true, true), glass.BuildSteps(g, "Glass", false, true), ik.BuildSteps(inside, "Room", false, true), cases.BuildSteps(inside, "Cases", false, true) })
+                while (steps.MoveNext()) yield return null;
             Reach.Sort(g);
-            return unitMade[id] = g.gameObject;
+            unitMade[id] = g.gameObject;
         }
 
         /// The way into a tower: tall glass, a revolving door, a stone floor, a desk and the elevators.
@@ -418,29 +434,42 @@ namespace PocketPet
             if (frontNext.Ready) frontNext = null;
         }
 
+        /// One step more of a row: part of a shop's pattern, a shop, or part of the wall details.
         void PutOut(CityFronts f)
         {
+            if (f.Putting == null) f.Putting = PutOutSteps(f, f.Made++);
+            if (!f.Putting.MoveNext()) f.Putting = null;
+        }
+
+        IEnumerator PutOutSteps(CityFronts f, int i)
+        {
             if (f.Near == null) { f.Near = new GameObject("City shops"); f.Near.transform.SetParent(root, false); f.Near.SetActive(false); }
-            int i = f.Made++;
             if (i < f.Shops.Count)
             {
                 var (unit, at, turn) = f.Shops[i];
-                var go = Object.Instantiate(Unit(unit), f.Near.transform);
+                while (!UnitStep(unit)) yield return null;
+                var go = Object.Instantiate(unitMade[unit], f.Near.transform);
                 go.transform.SetPositionAndRotation(at, turn);
                 var shade = go.transform.Find("Front/Shade"); if (shade != null) f.Shades.Add(shade.GetComponent<Renderer>());
                 var inside = go.transform.Find("Inside");
                 if (inside != null) { f.Insides.Add(inside.gameObject); f.Lamps.AddRange(inside.GetComponentsInChildren<Light>(true)); inside.gameObject.SetActive(false); }
-                return;
+                yield break;
             }
             var k = new Kit { Chart = true };
             f.Details[i - f.Shops.Count](k);
-            var made = k.Build(f.Near.transform, "Wall parts", true, true);
-            foreach (var m in made.GetComponentsInChildren<MeshFilter>(true)) f.Own.Add(m.sharedMesh);
-            Reach.Sort(made.transform);
+            yield return null;
+            for (var steps = k.BuildSteps(f.Near.transform, "Wall parts", true, true); steps.MoveNext();) { f.Parts = k.Built.transform; yield return null; }
+            f.Parts = null;
+            OwnMeshes(f, k.Built.transform);
+            Reach.Sort(k.Built.transform);
         }
+
+        static void OwnMeshes(CityFronts f, Transform made) { foreach (var m in made.GetComponentsInChildren<MeshFilter>(true)) f.Own.Add(m.sharedMesh); }
 
         void TakeIn(CityFronts f)
         {
+            if (f.Parts != null) OwnMeshes(f, f.Parts);     // half put out
+            f.Parts = null; f.Putting = null;
             foreach (var m in f.Own) Object.Destroy(m);     // the shops' meshes are shared, these aren't
             Object.Destroy(f.Near);
             f.Near = null; f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
