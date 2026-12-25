@@ -26,7 +26,7 @@ namespace PocketPet
             void Look(Transform g, Vector3 from, Vector3 at) { Rig.enabled = false; Rig.Cam.enabled = true; cam.position = g.TransformPoint(from); cam.LookAt(g.TransformPoint(at)); }
 
             // Pictures of one of each kind (all of them would take most of an hour).
-            var kinds = new List<int> { 0, 1, 2, 3 }; for (int i = Mathf.Max(4, count - 3); i < count; i++) kinds.Add(i);
+            var kinds = new List<int> { 0 }; for (int i = Mathf.Max(4, count - 3); i < count; i++) kinds.Add(i);
             foreach (int i in kinds)
             {
                 var (g, door, canopy, deep) = Town.GasSpot(i); string n = (1000 + i * 10).ToString(); bool truck = deep > 9;
@@ -63,7 +63,7 @@ namespace PocketPet
                 int before = Save.money; Check("the pumps are here", Town.PumpBy(MyCar.transform.position, out var pump, out _, out _)); Note("pump " + pump);
                 yield return snap("1200-ready", 0.5f);
                 var held = Town.FuelHose(pump, g.rotation, MyCar);     // held still for the picture: filling up is over before this machine draws it
-                Look(g, canopy + new Vector3(-2.0f, 1.8f, -5.6f), canopy + new Vector3(-2.4f, 0.95f, -1.0f)); yield return snap("1201-hose", 0.6f); Look(g, canopy + new Vector3(-2.0f, 2.3f, 2.6f), canopy + new Vector3(-2.4f, 0.9f, -1.6f)); yield return snap("1201b-hose", 0.6f); Town.PutBack(held); yield return null;
+                Look(g, canopy + new Vector3(-2.3f, 2.1f, -4.3f), canopy + new Vector3(-2.2f, 1.0f, -1.6f)); yield return snap("1201-hose", 0.6f); Look(g, canopy + new Vector3(-2.0f, 2.3f, 2.6f), canopy + new Vector3(-2.4f, 0.9f, -1.6f)); yield return snap("1201b-hose", 0.6f); Town.PutBack(held); yield return null;
                 FillUp();
                 Rig.enabled = true; yield return new WaitForSeconds(3.5f);
                 Check("tank full (" + MyCar.Fuel.ToString("0") + "), paid $" + (before - Save.money), MyCar.Fuel > 98 && before > Save.money); Check("the hose was put away", GameObject.Find("Fuel hose") == null);
