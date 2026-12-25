@@ -282,20 +282,20 @@ namespace PocketPet
                 var s = shapes[i]; if (s.Fixed) continue;
                 float past = Everything ? 0 : Past(s);
                 if (s.Mesh != null) { if (past > soon + Late - Early && s.Saved && !s.Coming && gone < (jump ? 0 : 60)) { PutAway(s); gone++; } }
-                else if (!s.Coming && past < soon) { if (past <= 0 && !jump) TooLate++; wanted.Add((past, s)); }
+                else if (!s.Coming && past < soon) wanted.Add((past, s));
             }
+            // The nearest first, and only so much on its way at a time: asking for half the town at once held it all in
+            // memory twice, and that much room stayed taken for good. What's left over is asked for again next time round.
+            wanted.Sort(Nearest); int next = 0, left = 0;
+            void Ask() { for (; next < wanted.Count && coming < MostComing; next++) { var (past, s) = wanted[next]; if (past <= 0 && !jump) TooLate++; Fetch(s); left++; } }
+            Ask();
             // The view reached farther all at once (a new end of the view, a longer lens): say so in the log.
             if (TooLate - lateWas > 20) Debug.Log("[PocketPet] " + (TooLate - lateWas) + " town shapes late at " + at + ", moved " + moved.ToString("0.0") + " m, view ends at " + cam.farClipPlane + ", lens " + cam.fieldOfView.ToString("0") + ", zoom " + Reach.Zoom.ToString("0.00") + ", nearest " + Closest().ToString("0") + " m inside");
-            if (wanted.Count > 0)
-            {
-                wanted.Sort(Nearest);
-                foreach (var (_, s) in wanted) { s.Coming = true; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
-            }
             if (!jump) { Bring(clock, wanted.Count > 60 ? 4 : 2); return; }
             // Somewhere else all of a sudden: get most of what's around before the first picture of it.
-            int left = wanted.Count;
-            while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; if (n == 0) Thread.Sleep(1); }
-            if (wanted.Count > 0) PerfLog.Did("fetched " + (wanted.Count - left) + " of " + wanted.Count + " town shapes");
+            int got = 0;
+            while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; got += n; if (n == 0) Thread.Sleep(1); else Ask(); }
+            if (wanted.Count > 0) PerfLog.Did("fetched " + got + " of " + wanted.Count + " town shapes");
         }
 
         static float Closest() { float d = 0; foreach (var w in wanted) d = Mathf.Max(d, -w.d); return d; }
@@ -361,7 +361,8 @@ namespace PocketPet
             return best;
         }
 
-        static void Fetch(Shape s) { s.Coming = true; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
+        const long MostComing = 40 << 20; static long coming;
+        static void Fetch(Shape s) { s.Coming = true; coming += s.Bytes; toRead.Add((s, new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory))); }
 
         static void PutAway(Shape s)
         {
@@ -388,7 +389,7 @@ namespace PocketPet
             while (clock.Elapsed.TotalMilliseconds < until && ready.TryDequeue(out var got))
             {
                 var (s, data, ok) = got; n++;
-                s.Coming = false;
+                s.Coming = false; coming -= s.Bytes;
                 if (ok)
                 {
                     var m = new Mesh { name = s.Name };
