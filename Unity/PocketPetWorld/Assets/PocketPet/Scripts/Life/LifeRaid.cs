@@ -484,7 +484,7 @@ namespace PocketPet
                     if (Time.time > a.StrafeFlip) { a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + UnityEngine.Random.Range(1.4f, 3f); }
                     if (behind) { if (speed > 0 && !fires) face = move; }
                     else if (order == CrewOrder.Back && td < 20) { move = -to.normalized; speed = 3; }
-                    else if (order == CrewOrder.Push && td > 7) { move = to.normalized; speed = 3.2f; }
+                    else if (order == CrewOrder.Push && td > 7 && Vector3.Dot(to.normalized, pushWay) > -0.2f) { move = to.normalized; speed = 3.2f; }
                     else if (td > gun.Range * 0.8f) { move = to.normalized; speed = 3f; }
                     else if (td < 4) { move = -to.normalized; speed = 1.8f; }
                     else { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 1.2f; }

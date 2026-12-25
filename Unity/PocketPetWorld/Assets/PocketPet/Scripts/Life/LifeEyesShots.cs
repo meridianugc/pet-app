@@ -8,6 +8,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Test tours in first person: "eyes1" (1200-1239) is home, the street, doors, things you do and the view button;
+    /// "eyesguns" (1290-1296) is the Fire button on saves with no gun, after an arrest and without Vic;
     /// "eyes2" (1240-1279) is guns, knife, cover, shops, towers, the airport and hills. Report: eyes-report.txt.
     public partial class Life
     {
@@ -48,7 +49,35 @@ namespace PocketPet
             Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Save.day = 10; Save.minute = 10.5f * 60; Save.money = 900000; Save.wanted = 0; Save.dealOn = true; Save.permit = true;
             Check("first person is what you start with", CameraRig.FirstPerson);
 
-            if (OnlyShots == "eyes1")
+            if (OnlyShots == "eyesguns")
+            {
+                var street = new Vector3(-26, 0, -60.2f); bool Up() => combatUi.gameObject.activeInHierarchy && fireImg.gameObject.activeInHierarchy;
+                void Bare(bool deal, int arrests) { Save.guns.Clear(); Save.gun = -1; Save.knives.Clear(); Save.knife = -1; Save.ammo = new int[4]; Save.dealOn = deal; Save.arrests = arrests; Save.busts = Save.knockouts = Save.shootouts = 0; Save.gunsBack = false; gunOut = knifeOut = firing = false; mag = -1; }
+                IEnumerator Shoot(string what)
+                {
+                    int had = Save.ammo[Arms.Guns[Mathf.Max(0, Save.gun)].Ammo]; Look(90, 2); PressFire(true); yield return Play(1.6f); PressFire(false);
+                    int now = Save.ammo[Arms.Guns[Mathf.Max(0, Save.gun)].Ammo]; Check(what + ": the Fire button draws the gun and shoots", gunOut && now < had, "rounds " + had + " to " + now);
+                }
+
+                Bare(true, 0); yield return Stand(street, 90, 0); Eyes("street"); yield return Play(0.5f);
+                Check("no weapon at all: the Fire button is there", Up()); PressFire(true); yield return Play(0.3f); PressFire(false);
+                Check("no weapon at all: pressing it draws nothing", !gunOut && !firing); yield return Still("1290-no-weapon");
+
+                Bare(true, 1); yield return Play(0.5f); Check("lost every gun to an arrest: one comes back", Save.guns.Count == 1 && Save.ammo[0] >= 90, Save.guns.Count + " guns, " + Save.ammo[0] + " rounds"); Check("and the Fire button is there", Up());
+                yield return Still("1291-pistol-back"); yield return Shoot("pistol back"); yield return Still("1292-pistol-back-out");
+                Save.guns.Clear(); Save.gun = -1; gunOut = false; yield return Play(0.5f); Check("only once", Save.guns.Count == 0);
+
+                Bare(false, 0); Save.knockouts = 1; yield return Play(0.5f); Check("knocked out before, never arrested, no Vic: a pistol comes back too", Save.guns.Count == 1 && Up(), Save.guns.Count + " guns"); yield return Shoot("after the clinic");
+                Bare(true, 0); Save.busts = 1; yield return Play(0.5f); Check("busted while dealing: a pistol comes back too", Save.guns.Count == 1 && Up(), Save.guns.Count + " guns");
+                Bare(false, 0); Save.guns.Add(0); Save.gun = 0; Save.ammo[0] = 60; yield return Play(0.5f); Check("a gun without Vic's number: the Fire button is there", Up()); yield return Shoot("without Vic"); yield return Still("1293-without-vic");
+                Bare(false, 0); yield return Play(0.5f); Check("never had a gun, no Vic: a clean screen", !Up());
+
+                Bare(true, 0); Save.guns.AddRange(new[] { 5, 6 }); Save.gun = 5; Save.ammo[0] = 60; Save.wanted = 0; Arrested(); yield return Play(0.5f); yield return Still("1294-busted");
+                Check("an arrest leaves your guns", Save.guns.Count == 2 && Save.gun == 5, Save.guns.Count + " guns");
+                Hud.CloseModal(); Save.wanted = 0; Save.dealOn = true; yield return Stand(street, 90, 0); yield return Play(0.5f); Check("after the arrest the Fire button is there", Up()); yield return Shoot("after the arrest"); yield return Still("1295-after-arrest");
+                SwitchView(); yield return Play(1.2f); Check("third person: the Fire button is there", Up()); yield return Still("1296-third-person"); SwitchView();
+            }
+            else if (OnlyShots == "eyes1")
             {
                 yield return Stand(new Vector3(3.5f, 0, 3.4f), 200); Eyes("living room"); yield return Still("1200-living-room");
                 Look(60, 0); yield return Still("1201-to-the-kitchen"); Look(60, -40); yield return Still("1202-ceiling"); Look(200, 70); yield return Still("1203-looking-down");

@@ -56,8 +56,8 @@ namespace PocketPet
                 for (float rx = f.xMin; rx < f.xMax; rx += 2.2f) rows.Box(soil, V(rx + 0.5f, 0.06f, f.center.y), V(0.9f, 0.12f, f.height), 0, 0.5f);
             rows.Build(holder, "Mesa farm fields", false, true);
             yield return null;
-            // Red buttes with snow on their tops.
-            for (int i = 0; i < RedMesaButtes.Length; i++) { Butte(holder, RedMesaButtes[i], 26 + i * 6, 18 + i * 5, i); yield return null; }
+            // Red buttes with snow on their tops (the first stays under the way in to the airstrip).
+            for (int i = 0; i < RedMesaButtes.Length; i++) { Butte(holder, RedMesaButtes[i], i == 0 ? 19 : 32, 18 + i * 5, i); yield return null; }
             Pins.Add((new Vector2(-920, SR6Z), Shapes.Hex("#B5503A"), "Red Mesa"));
             Pins.Add((new Vector2(RedMesaTruckStop.x, RedMesaTruckStop.z), Shapes.Hex("#2F3F4F"), "Red Mesa Truck Stop"));
             Map.Add((new Rect(RedMesaBasin.xMin + 10, -400, RedMesaBasin.width - 20, 70), Shapes.Hex("#E4D6C6"), 1));

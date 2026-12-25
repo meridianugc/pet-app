@@ -62,7 +62,8 @@ namespace PocketPet
         Text gunText, rangeText, medCount, statusNote;
         GameObject gunChip;
 
-        bool CanFight => Save.dealOn && (Save.guns.Count > 0 || Save.knives.Count > 0);
+        /// A gun or a knife of your own is all it takes, whether or not you still deal with Vic.
+        bool CanFight => Save.guns.Count > 0 || Save.knives.Count > 0;
         int AimLevel => Skills.Level(Save.skills[(int)Skill.Aim]);
         bool InFight => foes.Exists(f => f.Active && !f.Calm) || Save.wanted > 0;
 
@@ -156,7 +157,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
-            bool show = (CanFight || Deployed) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
+            bool show = (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool status = (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
@@ -168,6 +169,8 @@ namespace PocketPet
                 SetSpeed(1);
                 if (Time.unscaledTime - ffToldAt > 6) { ffToldAt = Time.unscaledTime; Toast(Save.wanted > 0 ? "No fast-forward while the police are after you." : "No fast-forward in a fight.", true); }
             }
+            if (show && !Save.gunsBack && !CanFight && Fought) GunBack();
+            NoteWeapons(show, onFoot);
             if (Save.gun >= 0 && !Save.guns.Contains(Save.gun)) Save.gun = Save.guns.Count > 0 ? Save.guns[0] : -1;
             if (Save.gun < 0 && Save.guns.Count > 0) Save.gun = Save.guns[0];
 
@@ -233,7 +236,7 @@ namespace PocketPet
                 }
                 medImg.gameObject.SetActive(Save.medkits > 0 && !rangeOn && !Deployed);
                 medCount.text = Save.medkits + " left";
-                fireImg.color = reloadUntil > 0 ? Shapes.Hex("#8C3A33") : firing ? Shapes.Hex("#FF6B5E") : Shapes.Hex("#E2463A");
+                fireImg.color = !CanFight && !Deployed && !rangeOn ? new Color(0.4f, 0.42f, 0.48f, 0.8f) : reloadUntil > 0 ? Shapes.Hex("#8C3A33") : firing ? Shapes.Hex("#FF6B5E") : Shapes.Hex("#E2463A");
             }
             FightHudTick(show);
             // The ring is for tanks, boats and aircraft, which show it themselves.
@@ -251,7 +254,7 @@ namespace PocketPet
             if (Speed == 0) SetSpeed(1);
             if (!gunOut)
             {
-                if (!rangeOn && Save.gun < 0 && Save.knife < 0) return;
+                if (!rangeOn && !Deployed && Save.gun < 0 && Save.knife < 0) { firing = false; Toast("You have no weapon. Vic sells guns and knives, and Maple Outfitters is on Main Street.", true); return; }
                 DrawGun();
             }
         }
@@ -898,6 +901,29 @@ namespace PocketPet
             }
         }
 
+        /// You've been in a fight or in trouble before, so you did have a weapon at some point.
+        bool Fought => Save.arrests > 0 || Save.busts > 0 || Save.knockouts > 0 || Save.shootouts > 0 || System.Array.Exists(Save.ammo, a => a > 0);
+
+        string weaponsNoted;
+
+        /// One line in perf.txt whenever what decides if you can shoot changes.
+        void NoteWeapons(bool show, bool onFoot)
+        {
+            string line = "WEAPONS: Fire button " + (show ? "shown" : "hidden") + ", guns " + Save.guns.Count + ", in hand " + Save.gun + ", knives " + Save.knives.Count + ", Vic " + Save.dealOn + ", on foot " + onFoot
+                + ", at work " + AtWork + ", inside " + (ShopIn != null ? ShopIn.name : "no") + ", in town " + You.InTown(You.transform.position) + ", screen open " + Hud.Busy + ", arrests " + Save.arrests + ", errors " + GlitchesIn("CombatTick");
+            if (line == weaponsNoted) return;
+            weaponsNoted = line; if (Perf != null) Perf.Write(line);
+        }
+
+        /// The police used to keep every street gun, which could leave you with nothing to shoot. Whoever has
+        /// fought before and has no weapon left gets a pistol back, once.
+        void GunBack()
+        {
+            Save.gunsBack = true; int g = Arms.OfType(Arms.Pistol, true)[0];
+            Save.guns.Add(g); Save.gun = g; Save.ammo[0] = Mathf.Max(Save.ammo[0], 90); Sfx("jingle_skill", 0.5f);
+            Toast(Save.arrests > 0 ? "The police gave your " + Arms.Guns[g].Name + " back." : "You found your " + Arms.Guns[g].Name + ". It's loaded.");
+        }
+
         void Arrested()
         {
             int level = Mathf.Max(1, Save.wanted);
@@ -908,7 +934,6 @@ namespace PocketPet
             if (fired) { if (AtWork) LeaveOffice(); Save.career = ""; Save.careerLevel = 0; }
             Save.arrests++;
             Save.billsDue += fine;
-            bool hadStreet = Save.guns.RemoveAll(g => Arms.Guns[g].Street) > 0;
             for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = Save.stash ? Save.dealStock[g] * 3 / 4 : 0;
             Save.heat = Mathf.Max(Save.heat, 40);
             AfterFight();
@@ -919,7 +944,7 @@ namespace PocketPet
             Sfx("ui_error_004", 0.8f);
             Hud.OpenModal("Busted!", new Vector2(920, 560), out var body);
             var text = Ui.Label("Text", body, "Officer Cole snaps the cuffs on. \"You have the right to remain quiet. Use it.\"\n\nYou spend the night in a Maple Police holding cell and walk out at 8 AM. A $" + fine.ToString("N0") + " fine was added to your bills"
-                + (hadStreet ? ", and they kept your street guns" : "") + (Save.stash ? "." : ". Anything you were carrying is gone.")
+                + (Save.guns.Count > 0 ? ", and your guns were handed back at the desk" : "") + (Save.stash ? "." : ". Anything you were carrying is gone.")
                 + (clean ? "\n\nYou weren't carrying anything, so the fine is small." : "")
                 + (fired ? "\n\nSergeant Diaz takes your badge. You're off the force." : "")
                 + (Save.arrests >= 2 ? "\n\nThat's arrest number " + Save.arrests + "." : ""), 26, Color.white, false, TextAnchor.UpperLeft);

@@ -1,5 +1,5 @@
 PASS  first person is what you start with
-PASS  living room: through your eyes  (eye (-0.06, 1.67, -0.16))
+PASS  living room: through your eyes  (eye (-0.03, 1.67, -0.09))
 INFO  1208-fridge: doing True, eyes False, step back True
 INFO  1209-stove: doing True, eyes False, step back True
 INFO  1210-computer: doing True, eyes True, step back False
@@ -9,11 +9,11 @@ INFO  1212-bed-from-behind: doing True, eyes False, step back True
 PASS  asleep in bed, seen from behind
 PASS  walked out of the front door  ((5.4, 0.0, -8.5))
 PASS  walking forward faces forward
-PASS  forward goes where you look  ((6.2, 0.0, -0.1))
-PASS  backward backs up without turning round  ((-2.4, 0.0, 0.0), yaw 90)
+PASS  forward goes where you look  ((6.1, 0.0, 0.0))
+PASS  backward backs up without turning round  ((-2.3, 0.0, -0.1), yaw 90)
 PASS  one thumb turns you  (66)
 PASS  walking to a tapped place looks where you walk  (yaw 91)
 PASS  the button goes to third person
-PASS  back to first person: through your eyes  (eye (0.11, 1.67, 0.00))
+PASS  back to first person: through your eyes  (eye (0.17, 1.67, 0.00))
 PASS  no errors in the log  (0)
 ALL GOOD
