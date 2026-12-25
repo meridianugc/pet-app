@@ -742,7 +742,7 @@ namespace PocketPet
             // Came home another way (the vault's car lift or tunnels from a home abroad).
             if (Abroad.Here != null && !Inside && mePos.z > -5000)
             {
-                Abroad.Here = null; Save.abroad = ""; vaultReturn = null;
+                Abroad.Here = null; Save.abroad = "";
                 if (renting) ReturnRental();
                 Abroad.UnloadAllBut(null);
                 Rig.Bounds = Town.CamBounds;
