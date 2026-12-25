@@ -132,7 +132,6 @@ namespace PocketPet
             int k = i;
             string name = Norrhamn.HomeNames[i];
             var t = SpotThing(land.Root, "swedenhome" + i, name, d, new Vector3(2.2f, 2.6f, 1.2f));
-            var stand = d.Stand;
             t.Add(new Act { Name = "About this home", Minutes = 0, OnDone = l => l.Toast(l.SwedenHomeAbout(k)) });
             t.Add(new Act { Name = "Buy " + name + " · $" + Norrhamn.HomePrice[i].ToString("N0"), Minutes = 5, Line = "Vi tar det! We'll take it.", Blocked = s => s.swedenHomes[k] > 0 ? "It's yours" : !CanBuy(s, Norrhamn.HomePrice[k]) ? ShortBy(s, Norrhamn.HomePrice[k]) : null, OnDone = l => l.BuySwedenHome(k) });
             t.Add(new Act { Name = "Sleep here tonight", Minutes = 480, Main = Need.Energy, Gain = 14, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "God natt...", Done = "God morgon! Coffee and a cardamom bun.", Blocked = s => SwedenHomeUse(s, k) });
@@ -141,7 +140,7 @@ namespace PocketPet
             t.Add(new Act { Name = "Shower and freshen up", Minutes = 20, Main = Need.Hygiene, Gain = 70, Also = new[] { (Need.Bladder, 60f) }, Anim = "idle", Line = "Much better.", Blocked = s => SwedenHomeUse(s, k) });
             t.Add(new Act { Name = "Rent it to vacationers", Minutes = 1, Blocked = s => s.swedenHomes[k] == 0 ? "You don't own it" : s.swedenHomes[k] == 2 ? "Already rented out" : null, OnDone = l => { l.Save.swedenHomes[k] = 2; l.Toast(name + " is listed: about $" + SwedenNightly(k).ToString("N0") + " a night, paid every morning."); } });
             t.Add(new Act { Name = "Take it off the rental site", Minutes = 1, Blocked = s => s.swedenHomes[k] != 2 ? "It isn't rented out" : null, OnDone = l => { l.Save.swedenHomes[k] = 1; l.Toast(name + " is all yours again."); } });
-            t.Add(new Act { Name = "Go down to the vault", Minutes = 0, Blocked = s => s.swedenHomes[k] == 0 ? "You don't own it" : s.wanted > 0 ? "Not with the police watching" : null, OnDone = l => l.StartCoroutine(l.VaultFrom(stand)) });
+            HomeDoorActs(t, "sweden" + k);
         }
 
         static string SwedenCounterTitle(string kind) => kind == "fika" ? "Café" : kind == "korv" ? "Korv stand" : kind == "glass" ? "Ice cream kiosk" : "Sandwich counter";
