@@ -80,30 +80,47 @@ namespace PocketPet
                     }
                 }
             // The mountain town, the beach and the desert each get one of their own kind, wherever the others went.
-            foreach (var (road, from, to, side) in new[] { ("Elk Street", 225f, 200f, 1), ("Harbor Avenue", -508f, -490f, 1), ("Dune Road", -210f, -204f, -1) })
+            // Two roads can share a name, so they're picked by where they run. The later line is the second choice.
+            var own = new[]
             {
-                var r = Roads.Find(o => o.Name == road); string first = null; bool done = false;
-                for (int i = 0; i <= 6 && !done; i++)
+                new[] { ("Elk Street", ElkX, 225f, 225f, 1, true) },
+                new[] { ("Harbor Avenue", 720f, -508f, -488f, 1, true), ("Bluff Road", -460f, -560f, -500f, -1, true) },
+                new[] { ("Dune Road", Dunes.RoadZ, -194f, -192f, 1, false) },   // the corner by the rental shack; the buggies park across the road
+            };
+            foreach (var picks in own)
+            {
+                string first = null; bool done = false;
+                foreach (var (name, at, from, to, side, full) in picks)
                 {
-                    float s = Mathf.Lerp(from, to, i / 6f); string why = GasSpotBlocked(r, s, side, carSolids, near); first ??= why;
-                    if (why == null) { StationBy(r, s, side, true, carSolids); built++; done = true; }
+                    var r = Roads.Find(o => o.Name == name && Mathf.Abs(o.At - at) < 0.5f && o.From < from && o.To > from);
+                    if (r == null) { first ??= "no road there"; continue; }
+                    for (int i = 0; i <= 10 && !done; i++)
+                    {
+                        float s = Mathf.Lerp(from, to, i / 10f); string why = GasSpotBlocked(r, s, side, full, carSolids, near); first ??= why;
+                        if (why == null) { StationBy(r, s, side, full, carSolids); built++; done = true; }
+                    }
+                    if (done) break;
                 }
-                if (!done) GasReport.Add("NO SPOT on " + road + ": " + first);
+                if (!done) GasReport.Add("NO SPOT on " + picks[0].Item1 + ": " + first);
             }
             return built;
         }
 
-        /// What's in the way of a full lot beside a road that was picked by hand, or null.
-        string GasSpotBlocked(Road r, float s, int side, List<Rect> carSolids, List<int> near)
+        /// What's in the way of a lot beside a road that was picked by hand, or null.
+        string GasSpotBlocked(Road r, float s, int side, bool full, List<Rect> carSolids, List<int> near)
         {
-            var pad = GasPad(r, s, side, true, out _, out _); var room = Rect.MinMaxRect(pad.xMin - 0.5f, pad.yMin - 0.5f, pad.xMax + 0.5f, pad.yMax + 0.5f);
+            var pad = GasPad(r, s, side, full, out _, out _); var room = Rect.MinMaxRect(pad.xMin - 0.5f, pad.yMin - 0.5f, pad.xMax + 0.5f, pad.yMax + 0.5f);
             foreach (var o in Roads) if (o != r && o.Area.Overlaps(room)) return "road " + o.Name;
             foreach (var x in Solids) if (x.Overlaps(room)) return "solid " + x;
             foreach (var x in carSolids) if (x.Overlaps(room)) return "car solid " + x;
             foreach (var x in Roofs) if (x.foot.Overlaps(room)) return "roof " + x.foot;
             foreach (var m in Map) if (m.layer >= 2 && m.area.Overlaps(room)) return "lot " + m.area;
-            FeetIn(room, 0, near, 140);
-            return near.Count > 0 ? near.Count + " things" : null;
+            // The strip along the road doesn't count: snowbanks and street lamps come in long pieces that reach past where they stand.
+            var inner = r.Horizontal
+                ? Rect.MinMaxRect(room.xMin, room.yMin + (side > 0 ? 4 : 0), room.xMax, room.yMax - (side > 0 ? 0 : 4))
+                : Rect.MinMaxRect(room.xMin + (side > 0 ? 4 : 0), room.yMin, room.xMax - (side > 0 ? 0 : 4), room.yMax);
+            FeetIn(inner, 0, near, 140);
+            return near.Count > 0 ? near.Count + " things, first " + feet[near[0]].Name + " " + feet[near[0]].R : null;
         }
 
         Rect GasPad(Road r, float s, int side, bool full, out Vector3 center, out float yaw)

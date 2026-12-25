@@ -49,7 +49,7 @@ namespace PocketPet
             var t = car.transform; bool bike = car.Spec != null && car.Spec.Bike;
             // The filler is on the back fender, on the pump's side.
             float side = Vector3.Dot(pump - t.position, t.right) > 0 ? 1 : -1, wide = car.Width / 2;
-            var cap = bike ? t.TransformPoint(V(0, 1.0f, 0.15f)) : t.TransformPoint(V(side * wide * 0.97f, 0.86f, -car.Length * 0.31f));
+            var cap = bike ? t.TransformPoint(V(0, 1.0f, 0.15f)) : t.TransformPoint(V(side * wide * 0.92f, 0.86f, -car.Length * 0.31f));
             var outward = bike ? Vector3.up : t.right * side;
             // Off the pump's nearest face.
             var face = turn * Vector3.right; if (Vector3.Dot(face, cap - pump) < 0) face = -face;
