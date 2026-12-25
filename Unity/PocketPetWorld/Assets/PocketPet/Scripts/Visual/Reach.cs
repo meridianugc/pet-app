@@ -18,6 +18,8 @@ namespace PocketPet
         /// of a pixel or less, half gone in the haze.
         public const int Fine = First + 4;
         const float FineSeen = 420;
+        /// Street lamps are thin but tall: seen as far as something twice their size.
+        public const int Lamp = First + 3;
         /// Tests: show the fine parts from any distance, to see what leaving them out changes.
         public static bool FineAlways;
         static bool fineShown;
