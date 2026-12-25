@@ -15,13 +15,13 @@ namespace PocketPet
             if (h == null || OwnsHome(h) == 0) h = Homes[0];
             Hud.OpenModal("Home upgrades", new Vector2(1300, 690), out var body);
             var mine = Homes.FindAll(x => OwnsHome(x) != 0);
-            const float tw = 144, th = 96, cw = 300, ch = 238;
-            float tiles = Mathf.Ceil(mine.Count / 8f) * (th + 8), at = tiles + 8;
+            const float tw = 116, th = 72, cw = 300, ch = 238;
+            float tiles = Mathf.Ceil(mine.Count / 10f) * (th + 8), at = tiles + 8;
             var content = ScrollArea(body, 0, 0, at + 34 + ch + 16 + 34 + ch + 6);
             for (int i = 0; i < mine.Count; i++)
             {
                 var x = mine[i];
-                PicButton(content, i % 8 * (tw + 10), i / 8 * (th + 8), tw, th, HomeIcon(x), x.Name, x == h, () => { Hud.CloseModal(); OpenHomeUps(x); });
+                PicButton(content, i % 10 * (tw + 7), i / 10 * (th + 8), tw, th, HomeIcon(x), x.Name, x == h, () => { Hud.CloseModal(); OpenHomeUps(x); });
             }
             PicLine(content, new Vector2(0, -at), 1200, HomeIcon(h), "At " + h.Name, 22, Hud.Gold);
             var ups = new (int bit, string icon, string title, string sub)[]

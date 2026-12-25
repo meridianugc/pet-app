@@ -231,7 +231,8 @@ namespace PocketPet
             Save.underHome = "";
             var spot = ShopIn.Things.Find(t => t.Id == (book ? "hidebook" : "basement"));
             if (spot == null) return;
-            You.Place(spot.Stand, spot.Face + 180);
+            var from = spot.Stand; if (h.Kind == "tower" && !book) from += Quaternion.Euler(0, spot.Face + 180, 0) * Vector3.forward * 1.8f;      // clear of the wall behind
+            You.Place(from, spot.Face + 180);
             if (mochi && h.Kind != "tower") { Mochi.GoInside(ShopIn.Grid, spot.Stand + new Vector3(0.4f, 0, -0.9f)); MochiAway = false; }
             Rig.EnterRoom(spot.Face + 180);
         }
@@ -249,14 +250,22 @@ namespace PocketPet
             stairs.Add(new Act { Name = "Home upgrades", Minutes = 0, OnDone = l => l.OpenHomeUps(h) });
             var book = room.Things.Find(t => t.Id == "hidebook");
             if (book != null) book.Add(new Act { Name = "Pull the red book", Minutes = 1, Line = "Let's see...", Blocked = s => BookBlocked(h), OnDone = l => l.StartCoroutine(l.SlideBook(book, h)) });
+            var bowl = room.Things.Find(t => t.Id == "bowl"); if (bowl != null) BowlHere(bowl);
             SameAsMaple(room.Things);
+        }
+
+        /// Mochi's bowl away from Maple Lane: he comes and eats here.
+        void BowlHere(Thing bowl)
+        {
+            var at = bowl.transform.position;
+            bowl.Add(new Act { Name = "Fill Mochi's bowl", Minutes = 5, Cost = 3, Anim = "pickup", Loop = false, Line = "Dinner time, Mochi!", Blocked = s => MochiAway || (Mochi.transform.position - at).magnitude > 30 ? "Mochi isn't here" : null, OnDone = l => { l.Save.dogFood = 100; l.Mochi.EatFromBowl(new Vector3(at.x, 0, at.z)); } });
         }
 
         System.Collections.IEnumerator SlideBook(Thing book, HomePlace h)
         {
             var t = book.transform; Vector3 at = t.position;
             Sfx("ui_open_002", 0.5f);
-            for (float k = 0; k < 1; k += Time.unscaledDeltaTime / 0.8f) { t.position = at + t.right * Mathf.SmoothStep(0, 1.3f, k); yield return null; }
+            for (float k = 0; k < 1; k += Time.unscaledDeltaTime / 0.8f) { t.position = at + t.right * Mathf.SmoothStep(0, h.Kind == "tower" ? -1.3f : 1.3f, k); yield return null; }
             BookFrom(h);
             t.position = at;
         }
@@ -269,6 +278,7 @@ namespace PocketPet
             ("table", "table"), ("pkitchen", "table"), ("bed", "bed"), ("pbed", "bed"), ("dresser", "dresser"), ("vanity", "dresser"), ("pbed", "dresser"), ("toilet", "toilet"), ("tub", "shower"), ("shower", "shower"),
             ("pbath", "toilet"), ("pbath", "shower"), ("pbath", "bsink"), ("bsink", "bsink"), ("desk", "computer"), ("journal", "computer"), ("pdesk", "computer"), ("computer", "computer"),
             ("manorsofa", "sofa"), ("manorsofa", "tv"), ("manorkitchen", "fridge"), ("manorkitchen", "stove"), ("manorkitchen", "ksink"), ("manorkitchen", "coffee"), ("manorkitchen", "table"), ("manorbed", "bed"), ("manordresser", "dresser"), ("manorshower", "shower"), ("manorshower", "bsink"), ("manortoilet", "toilet"), ("manorterrace", "mat"),
+            ("mail", "mailbox"), ("garagebench", "garagebench"),
             ("gym", "mat"), ("yoga", "mat"), ("mat", "mat"), ("terrace", "mat"),
         };
 

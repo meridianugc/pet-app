@@ -32,7 +32,7 @@ namespace PocketPet
             for (int i = 0; i < Save.pineCabins.Length; i++) Save.pineCabins[i] = 1;
             for (int i = 0; i < Save.italyHomes.Length; i++) Save.italyHomes[i] = 1;
             for (int i = 0; i < Save.swedenHomes.Length; i++) Save.swedenHomes[i] = 1;
-            Save.guns = new List<int> { 0, 1 }; Save.gun = 0;
+            Save.guns = new List<int> { 0, 1 }; Save.gun = 0; Save.carClaimed = true;
             ApplyGarage(); ApplyGunRoom(); VaultWithHideout(); ApplyTunnel();
             int have = Homes.Count; Check("28 homes on the list", have == 28, have + "");
 
@@ -80,8 +80,8 @@ namespace PocketPet
                     if (h.Manor)
                     {
                         Look(Polar(212, 28) + Vector3.up * 14.3f, Polar(212, 20.7f) + Vector3.up * 13.2f, 70); yield return snap("1501-manor-stairs", 1);
-                        Look(Polar(318, 28.5f) + Vector3.up * 14.4f, Polar(328, 21) + Vector3.up * 12.8f, 74); yield return snap("1501-manor-bedroom", 1);
-                        Look(Manor.At(20.5f, -79.5f, 14.2f), Manor.At(26.5f, -77, 12.8f), 70); yield return snap("1501-manor-bath", 1);
+                        Look(Polar(313, 26.5f) + Vector3.up * 14.0f, Polar(328, 21) + Vector3.up * 12.8f, 74); yield return snap("1501-manor-bedroom", 1);
+                        Look(Polar(316, 25.5f) + Vector3.up * 14.0f, Polar(330, 26.2f) + Vector3.up * 12.9f, 74); yield return snap("1501-manor-bath", 1);
                         foreach (var id in new[] { "basement", "hidebook", "computer", "manorbed", "manorsofa", "manordresser", "manorshower", "manortoilet" }) { Thing t = null; foreach (var x in FindObjectsOfType<Thing>()) if (x.Id == id && Manor.In(x.Stand)) t = x; Check("manor " + id, t != null && !Manor.Blocked(new Vector2(t.Stand.x, t.Stand.z)), t == null ? "missing" : t.Acts.Count + " acts"); }
                     }
                     else
@@ -93,7 +93,9 @@ namespace PocketPet
                         Check(key + " stairs and bookcase", down != null && book != null && w.Grid.Walkable(HouseGrid.ToCell(down.Stand)) && w.Grid.Walkable(HouseGrid.ToCell(book.Stand)));
                         if (down != null) { var fwd = Quaternion.Euler(0, down.Face, 0) * Vector3.forward; Look(down.Stand - fwd * 2.2f + Vector3.up * 1.7f, down.Stand + fwd * 1.5f + Vector3.up * 1.2f, 70); yield return snap("1502-" + key + "-stairs", 1); }
                         if (book != null) { var fwd = Quaternion.Euler(0, book.Face, 0) * Vector3.forward; Look(book.Stand - fwd * 1.6f + Vector3.up * 1.7f, book.Stand + fwd * 1.3f + Vector3.up * 1.1f, 70); yield return snap("1502-" + key + "-bookcase", 1); }
-                        var names = new HashSet<string>(); foreach (var t in w.Things) foreach (var a in t.Acts) names.Add(a.Name);
+                        foreach (var id in new[] { "mail", "bowl" }) { var t = w.Things.Find(x => x.Id == id); if (t == null) { Check(key + " " + id, id == "bowl" && key == "tower"); continue; } Check(key + " " + id, t.Acts.Count > 0 && w.Grid.Walkable(HouseGrid.ToCell(t.Stand))); var to = t.transform.position + Vector3.up * (id == "mail" ? 1.3f : 0.1f); Look(t.Stand + (t.Stand - t.transform.position).normalized * 0.7f + Vector3.up * 1.7f, new Vector3(to.x, to.y, to.z), 60); yield return snap("1502-" + key + "-" + id, 1); }
+                        if (key == "tower") { Look(w.O + new Vector3(17.8f, 2.0f, 5.6f), w.O + new Vector3(17.9f, 0.7f, 0.8f), 78); yield return snap("1502-tower-bath", 1); Look(w.O + new Vector3(8.4f, 1.9f, 8.2f), w.O + new Vector3(4.6f, 0.6f, 2.6f), 74); yield return snap("1502-tower-living", 1); foreach (var id in new[] { "armchair", "radio", "mat", "shower", "tub", "toilet", "bsink" }) { var t = w.Things.Find(x => x.Id == id); Check("tower " + id, t != null && t.Acts.Count > 0 && w.Grid.Walkable(HouseGrid.ToCell(t.Stand))); } }
+                        var names = new HashSet<string>(); foreach (var t in homeGarages.Values) if (t.Root != null) foreach (var x in t.Root.GetComponentsInChildren<Thing>()) foreach (var a in x.Acts) names.Add(a.Name); foreach (var t in Mochi.Spot.Acts) names.Add(t.Name); foreach (var t in w.Things) foreach (var a in t.Acts) names.Add(a.Name);
                         var missing = new List<string>(); foreach (var t in Home.Things) foreach (var a in t.Acts) if (!a.Hidden && !names.Contains(a.Name) && a.Name != "Bring a car up" && a.Name != "Send the car down") missing.Add(t.Id + ": " + a.Name);
                         Note($"      {key}: {names.Count} things to do, not here: {(missing.Count == 0 ? "nothing" : string.Join(", ", missing))}");
                     }
@@ -145,7 +147,7 @@ namespace PocketPet
                 foreach (var key in new[] { "beach0", "cabin0" })
                 {
                     var h = HomeOf(key); if (GarageSite(h) == null) { Check(key + " garage", false); continue; }
-                    HomeDoor(h, out var door, out _); Stand(door); var g = RaiseGarage(h); yield return Play(2);
+                    if (InCar) ExitCar(); HomeDoor(h, out var door, out _); Stand(door); yield return Play(1); var g = RaiseGarage(h); yield return Play(2);
                     MyCar.transform.SetPositionAndRotation(g.At(0, 0, -11), Quaternion.Euler(0, g.Yaw, 0)); MyCar.Stop(); EnterCar(); yield return Play(2); yield return snap("1540-" + key + "-arriving", 1);
                     MyCar.transform.position = g.At(0, 0.03f, -1); MyCar.Stop(); yield return Play(1);
                     Check(key + " offers the elevator", HomeGarageAction(out var text, out var act) && act != null, text ?? "no button"); if (act == null) continue;
@@ -178,7 +180,7 @@ namespace PocketPet
                 foreach (var id in new[] { "italy", "sweden", "norrland" })
                 {
                     if (Abroad.Here != null) { var old = Abroad.Here; old.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(old); }
-                    var land = Abroad.Lands.Find(l => l.Id == id); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = id; land.Root.gameObject.SetActive(true); yield return null; bool first = true;
+                    var land = Abroad.Lands.Find(l => l.Id == id); yield return BuildLand(land, null); Save.abroad = id; land.Root.gameObject.SetActive(true); yield return null; bool first = true; You.ResetAll(); You.Grid = null; You.Place(land.Arrive, 0); Abroad.Here = land; Save.abroad = id;
                     foreach (var h in Homes)
                     {
                         if (h.Land != id) continue;

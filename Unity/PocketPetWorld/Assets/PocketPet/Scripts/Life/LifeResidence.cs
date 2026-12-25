@@ -49,6 +49,8 @@ namespace PocketPet
         void StepOutside(Vector3 at, float yaw)
         {
             at.y = 0;
+            // A few steps clear of the door, so the camera behind you isn't looking out through it.
+            var clear = at + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 1.7f; if (at.z < -5000) Abroad.Stream(at, true); if (Town.Walkable(clear)) at = clear;
             ExitVault(at);
             You.Place(at, yaw);
             if (at.z < -5000) { Abroad.Stream(at, true); Rig.Bounds = Town.CamBounds; }
