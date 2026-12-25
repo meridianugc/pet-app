@@ -33,7 +33,7 @@ namespace PocketPet
         float doorToastAt;
 
         /// Not a door up on the street while you're in the garage under it, or the other way round.
-        bool SameSideOfGround(Thing t) => Inside || t.transform.position.z < -5000 || (Basement.Here != null) == (t.transform.position.y < -2 && Basement.In(t.transform.position));
+        bool SameSideOfGround(Thing t) => Inside || t.transform.position.z < -5000 || (Basement.Here != null) == Basement.In(t.transform.position);
 
         string DoorBlock(Thing t, Act a) => a.Blocked?.Invoke(Save) ?? PowerBlock(t) ?? (CanBuy(Save, CostOf(a)) ? null : "Not enough money (needs $" + CostOf(a) + ")");
 

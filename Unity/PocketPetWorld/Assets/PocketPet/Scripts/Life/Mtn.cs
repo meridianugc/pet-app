@@ -356,7 +356,7 @@ namespace PocketPet
             if (p.z < -5000) return Abroad.H(p.x, p.z);
             if (Manor.In(p)) return Manor.H(p.x, p.z);
             if (Basement.Riding) return ParkingGarage.FootY;
-            if (Basement.GroundY(p.x, p.z, ParkingGarage.FootY, out float under)) return under;
+            if (Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) return under;
             if (ParkingGarage.At(p) != null) return ParkingGarage.FeetAt(p);
             if (Hall.At(p)) return Hall.FootY;
             if (Dunes.OnSand(p)) return Dunes.H(p.x, p.z);
