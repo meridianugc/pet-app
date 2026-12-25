@@ -72,7 +72,7 @@ namespace PocketPet
                 board.raycastTarget = false;
                 Ui.Stretch(board.rectTransform, 4, 4, 4, 4);
                 exitText = Ui.Label("Text", board.transform, "", 22, Color.white, true, TextAnchor.MiddleLeft);
-                exitText.font = Ui.SignFont;
+                exitText.font = Ui.BoardFont;
                 Ui.Stretch(exitText.rectTransform, 16, 64, 2, 2);
                 exitText.horizontalOverflow = HorizontalWrapMode.Wrap;
                 exitText.resizeTextForBestFit = true; exitText.resizeTextMinSize = 14; exitText.resizeTextMaxSize = 22;
