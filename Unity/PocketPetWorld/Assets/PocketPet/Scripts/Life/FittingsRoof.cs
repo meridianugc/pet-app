@@ -115,6 +115,15 @@ namespace PocketPet
                 head.Box(Brass, 0, -0.07f, -d * 0.315f, 0.1f, 0.05f, 0.012f);
             }
 
+            /// A white plastic laundry basket, slotted sides, heaped with folded and crumpled clothes.
+            static void ClothesBasket(Pen p, float w, float h, float d, int seed)
+            {
+                var m = Pt("#DDE3E6", 0.4f); foreach (float y in new[] { 0.03f, h * 0.4f, h * 0.72f }) { float o = y / h * 0.03f; foreach (int e in new[] { -1, 1 }) { p.Box(m, 0, y, e * (d / 2 - 0.04f + o), w - 0.06f + o * 2, 0.05f, 0.014f); p.Box(m, e * (w / 2 - 0.04f + o), y, 0, 0.014f, 0.05f, d - 0.06f + o * 2); } }
+                p.Box(m, 0, 0.012f, 0, w - 0.09f, 0.024f, d - 0.09f); foreach (int e in new[] { -1, 1 }) for (int i = -3; i <= 3; i++) { p.Box(m, i * (w - 0.1f) / 6, h * 0.38f, e * (d / 2 - 0.03f), 0.022f, h * 0.72f, 0.012f); p.Box(m, e * (w / 2 - 0.03f), h * 0.38f, i * (d - 0.1f) / 6, 0.012f, h * 0.72f, 0.022f); }
+                string[] dye = { "#3E5C86", "#C9534A", "#E4DFD3", "#6E8F72", "#D8A648", "#7B6A93" }; Soft(p, Cloth(dye[seed % 6]), 0, h * 0.36f, 0, w - 0.12f, h * 0.62f, d - 0.12f, 0.05f);
+                for (int i = 0; i < 7; i++) { float a = i * 2.4f + seed, r = Mathf.Sqrt(i / 7f) * 0.3f; Soft(p, Cloth(dye[(i + seed + 1) % 6]), Mathf.Cos(a) * w * r, h * (0.7f + 0.045f * (6 - i)), Mathf.Sin(a) * d * r, w * 0.36f, 0.07f, d * 0.32f, 0.03f); }
+            }
+
             /// Steel shelving loaded with parcels, padded mailers and a few plastic crates.
             static void ParcelShelf(Pen p, float w, float h, float d, int seed)
             {
