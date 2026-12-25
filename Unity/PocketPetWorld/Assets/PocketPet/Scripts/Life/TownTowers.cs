@@ -66,7 +66,7 @@ namespace PocketPet
             if (kind == 1)
             {
                 if ((V(inner.xMin, 0, inner.yMin) - Basement.VantageLot).magnitude > 0.1f) Debug.LogError("The Vantage's lot is at " + inner + ", not where its garage is");
-                BuildBasement(Basement.ById(Basement.FirstId), root, "#8A6A3C", "THE VANTAGE  ·  RESIDENTS", -Sidewalk - 0.4f);
+                BuildBasement(Basement.ById(Basement.FirstId), root);
             }
             Map.Add((inner, MapLot, 2));
             float w = kind == 1 ? 26 : kind == 3 ? 28 : 30, d = kind == 1 ? 20 : 22;

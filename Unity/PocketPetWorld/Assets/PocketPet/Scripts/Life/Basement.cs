@@ -58,6 +58,12 @@ namespace PocketPet
         public Bay[] Bays;
         public int Busy = 45;                               // how many in a hundred bays have a neighbor's car in them
 
+        /// How it's dressed: the wall stone, the building's color, the names on its signs, and the arrows on the floor.
+        public string Stone = "#D8CFBC", Accent = "#8A6A3C", Sign, Plate = "RESIDENT", LiftSign = "ELEVATOR";
+        public (float x, float z, Vector2 d)[] Arrows = new (float, float, Vector2)[0];
+        public float Street = -3.4f;                        // where its driveway meets the road
+        public string Home;                                 // the key of the home over it (LifeHomes.cs)
+
         Rect ramp, bounds;
 
         public Basement Ready()
@@ -324,10 +330,28 @@ namespace PocketPet
             foreach (float x in new[] { 17.55f, 27.6f }) posts.Add(new Rect(x - 0.3f, 29.2f, 0.6f, 0.6f));
             return new Basement
             {
-                Id = FirstId, Name = "The Vantage garage", Origin = VantageLot, RampX = 41.2f, RampA = 1.5f, RampB = 39f, Roof = 33f,
+                Id = FirstId, Home = "tower", Name = "The Vantage garage", Sign = "THE VANTAGE  ·  RESIDENTS", Plate = "PENTHOUSE", LiftSign = "ELEVATOR TO ALL FLOORS", Origin = VantageLot, RampX = 41.2f, RampA = 1.5f, RampB = 39f, Roof = 33f,
                 Rooms = new[] { Rect.MinMaxRect(1.5f, 24, 36.9f, 54), Rect.MinMaxRect(36.8f, 38.9f, 44.9f, 54) },
                 Cab = Rect.MinMaxRect(21.4f, 20.9f, 24.6f, 24.1f), Lobby = Rect.MinMaxRect(18, 24, 27.2f, 29.4f),
                 Posts = posts.ToArray(), Bays = bays.ToArray(),
+                // Keep right: in on the right of the ramp, west along the back, east along the front, and back the same way.
+                Arrows = new[] { (42.9f, 44f, Vector2.up), (28f, 52.2f, Vector2.left), (14f, 52.2f, Vector2.left), (3.4f, 42f, Vector2.down), (10f, 31.3f, Vector2.right), (15f, 31.3f, Vector2.right), (25f, 34.6f, Vector2.left), (12f, 34.6f, Vector2.left), (6.6f, 42f, Vector2.up), (14f, 48.2f, Vector2.right), (28f, 48.2f, Vector2.right), (39.5f, 44f, Vector2.down) },
+            }.Ready();
+        }
+
+        /// The private garage under a house: one lane down, five bays (all yours) along the back wall, and the
+        /// elevator beside the ramp. 'at' is the middle of the ramp's mouth and yaw the way it goes down.
+        /// side 1 puts the hall to the right of the ramp, -1 to the left.
+        public static Basement Under(int id, string home, string name, Vector3 at, float yaw, int side, float street)
+        {
+            Rect R(float x0, float z0, float x1, float z1) => side > 0 ? Rect.MinMaxRect(x0, z0, x1, z1) : Rect.MinMaxRect(-x1, z0, -x0, z1);
+            var bays = new Bay[5]; for (int i = 0; i < 5; i++) bays[i] = new Bay { At = new Vector2(side * (12.3f - i * 2.9f), 35.8f), Yaw = 0, Mine = true };
+            return new Basement
+            {
+                Id = id, Home = home, Name = name + " garage", Origin = at, Yaw = yaw, Street = street, Sign = name.ToUpperInvariant(), Plate = "PRIVATE", LiftSign = "HOME  ·  VAULT",
+                Deep = 4.4f, Clear = 3.4f, Half = 2.4f, Wall = 2.6f, RampX = 0, RampA = 0.5f, RampB = 23.5f, Roof = 18.4f, Busy = 0,
+                Rooms = new[] { R(-3.6f, 23.4f, 19.4f, 38.8f) }, Cab = R(6.4f, 20.3f, 9.6f, 23.5f), Lobby = R(4.6f, 23.4f, 11.6f, 26.6f),
+                Posts = new Rect[0], Bays = bays, Arrows = new[] { (0f, 28.4f, Vector2.up), (side * 6f, 30.2f, Vector2.left * side) },
             }.Ready();
         }
     }
