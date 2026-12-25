@@ -453,9 +453,11 @@ namespace PocketPet
         {
             var c = V((x0 + x1) / 2, h / 2, (z0 + z1) / 2);
             if (m == towerGlass) Glass(c, V(x1 - x0, h, z1 - z0));
+            else if (lowWalls != null && h < 1.6f) CubePanel(x0, z0, x1, z1, h);
             else if (lowWalls != null) lowWalls.Box(m, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)));
             else Shapes.Box(root, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)), m, "Partition");
             if (Id == "tower" && h >= 2.2f && Skin != null && m != towerGlass) UpperWall(O + V(c.x, (h + Skin.H) / 2, c.z), V(Mathf.Max(0.12f, x1 - x0), Skin.H - h, Mathf.Max(0.12f, z1 - z0)), m);
+            if (lowWalls != null && h >= 2.2f && m != towerGlass) Baseboard(x0, z0, x1, z1);
             WallOff(x0, z0, x1, z1);
         }
 

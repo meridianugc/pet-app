@@ -22,7 +22,7 @@ namespace PocketPet
             Set("kitchenSink", 7.6f, 0, 17.56f, 180, 0.95f, 0.92f, 0.62f, true); Set("kitchenCabinet", 8.55f, 0, 17.56f, 180, 0.95f, 0.92f, 0.62f, true); High("wallCabinet", 8.05f, 1.62f, 17.72f, 180, 1.85f, 0.72f, 0.34f); Set("trashcan", 9.55f, 0, 17.5f, 180, 0.4f, 0.62f, 0.4f, true);
             Set("table", 6.0f, 0, 13.9f, 0, 2.4f, 0.88f, 1.0f, true); foreach (var (x, z, s) in new[] { (5.2f, 13.75f, 0), (5.65f, 14.05f, 1), (6.7f, 13.85f, 2) }) Set("towelShelf", x, 0.88f, z, 180, 0.36f, 0.3f, 0.3f); Set("toyBasket", 7.6f, 0, 14.2f, 0, 0.5f, 0.42f, 0.5f, true); Set("toyBasket", 4.3f, 0, 13.6f, 0, 0.5f, 0.42f, 0.5f, true);
             Stander("folder", "Casual3_Female", 5, V(6.4f, 0, 15.0f), 180, Gesture.Kind.Box); Set("bench", 0.5f, 0, 14.3f, 90, 1.8f, 0.46f, 0.45f, true); Set("clothesRail", 1.5f, 0, 11.5f, 0, 1.0f, 1.75f, 0.5f, false); Set("vending", 9.5f, 0, 11.75f, 270, 0.98f, 1.95f, 0.8f, true); Set("passShelf", 9.72f, 0, 15.6f, 270, 1.6f, 1.7f, 0.4f, true);
-            High("poolClock", 5, 2.35f, 11.1f, 180, 0.5f, 0.5f, 0.06f); Label(V(5.2f, 2.5f, 17.86f), 180, "LAUNDRY", "#2F5F66", 2.2f, 0.4f); Label(V(10.09f, 2.6f, 13.5f), 270, "LAUNDRY", "#2F5F66", 1.7f, 0.32f);
+            High("poolClock", 5, 2.35f, 11.1f, 0, 0.5f, 0.5f, 0.06f); Label(V(5.2f, 2.5f, 17.86f), 180, "LAUNDRY", "#2F5F66", 2.2f, 0.4f); Label(V(10.09f, 2.6f, 13.5f), 270, "LAUNDRY", "#2F5F66", 1.7f, 0.32f);
             Skin.Tall.Add(Town.Fit.Picture(root, P(7.4f, 1.7f, 11.09f), 180, 1.2f, 0.7f, 4, "#B58A5C"));
 
             // ---- Storage: five cages of welded wire on timber frames, with an aisle behind them along the glass ----

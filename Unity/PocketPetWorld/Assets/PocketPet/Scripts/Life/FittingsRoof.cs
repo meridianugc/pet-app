@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// Rooftop furniture: parasols, pergolas, the fire pit and its bench, daybeds, strings of lights and the viewer.
+    /// Rooftop furniture (parasols, pergolas, the fire pit and its bench, strings of lights, the viewer), parcel shelves and the lectern.
     public partial class Town
     {
         public static partial class Fit
@@ -113,6 +113,31 @@ namespace PocketPet
                 var head = Lean(p, 0, h * 0.87f, 0, 0, -4); Soft(head, g, 0, 0, 0, w * 0.86f, 0.23f, d * 0.62f, 0.06f);
                 foreach (int e in new[] { -1, 1 }) { head.Tube(g, V(e * 0.085f, 0.01f, d * 0.2f), V(e * 0.085f, 0.01f, d * 0.5f), 0.07f, 20); head.Tube(Pt("#1A2A38", 0.95f), V(e * 0.085f, 0.01f, d * 0.4f), V(e * 0.085f, 0.01f, d * 0.502f), 0.055f, 18); head.Tube(Dark, V(e * 0.045f, 0.03f, -d * 0.25f), V(e * 0.045f, 0.03f, -d * 0.44f), 0.026f, 14); head.Tube(Nickel, V(e * w * 0.42f, -0.04f, 0), V(e * w * 0.5f, -0.04f, -0.06f), 0.014f, 8); }
                 head.Box(Brass, 0, -0.07f, -d * 0.315f, 0.1f, 0.05f, 0.012f);
+            }
+
+            /// Steel shelving loaded with parcels, padded mailers and a few plastic crates.
+            static void ParcelShelf(Pen p, float w, float h, float d, int seed)
+            {
+                var steel = Pt("#4F6478", 0.5f); var deck = Sf("timber", "#B99468"); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) p.Box(steel, e * (w / 2 - 0.02f), h / 2, f * (d / 2 - 0.02f), 0.04f, h, 0.04f);
+                string[] card = { "#C99A63", "#B98A55", "#D6AE7A", "#E9E4D8", "#3E6FA3" }; const int rows = 4; for (int r = 0; r < rows; r++)
+                {
+                    float y = 0.12f + r * (h - 0.2f) / rows; p.Box(deck, 0, y, 0, w - 0.05f, 0.025f, d - 0.03f, true); foreach (int f in new[] { -1, 1 }) p.Box(steel, 0, y - 0.02f, f * (d / 2 - 0.015f), w - 0.06f, 0.06f, 0.025f, true);
+                    float x = -w / 2 + 0.07f; for (int i = 0; x < w / 2 - 0.2f; i++)
+                    {
+                        int k = Mathf.Abs(seed * 7 + r * 11 + i * 5); float bw = 0.2f + k % 4 * 0.06f, bh = 0.14f + k % 5 * 0.045f, bd = d * (0.55f + k % 3 * 0.12f); if (x + bw > w / 2 - 0.05f) break; if (k % 9 == 4) { x += bw * 0.6f; continue; }
+                        var m = Pt(card[k % 5], 0.1f); float c = x + bw / 2, z = -d / 2 + 0.05f + bd / 2 + k % 3 * 0.02f, y0 = y + 0.0125f; p.Box(m, c, y0 + bh / 2, z, bw - 0.01f, bh, bd);
+                        if (k % 5 < 3) p.Box(Pt("#E7D3A8", 0.4f), c, y0 + bh / 2, z, 0.045f, bh + 0.003f, bd + 0.003f); p.Box(Pt("#FBFAF5", 0.15f), c + bw * 0.2f, y0 + bh * 0.52f, z - bd / 2 - 0.003f, bw * 0.38f, bh * 0.42f, 0.003f); p.Box(Dark, c + bw * 0.2f, y0 + bh * 0.44f, z - bd / 2 - 0.005f, bw * 0.28f, bh * 0.1f, 0.002f);
+                        if (k % 4 == 1 && bh < 0.24f) p.Box(Pt(card[(k + 2) % 5], 0.1f), c, y0 + bh + 0.055f, z, bw * 0.8f, 0.11f, bd * 0.8f); x += bw + 0.012f;
+                    }
+                }
+            }
+
+            /// A lectern with a sloped top, a reading lamp and a microphone. The speaker stands behind it.
+            static void Lectern(Pen p, float w, float h, float d, int seed)
+            {
+                var wood = Sf("timber", "#6B4A33"); var dark = Sf("timber", "#3E2B20"); p.Box(dark, 0, 0.04f, 0, w, 0.08f, d); p.Box(wood, 0, h * 0.45f, 0, w * 0.82f, h * 0.82f, d * 0.7f); for (int i = 0; i < 7; i++) p.Box(dark, (i - 3) * w * 0.115f, h * 0.45f, -d * 0.36f, 0.03f, h * 0.76f, 0.02f);
+                p.Box(Brass, 0, h * 0.66f, -d * 0.385f, 0.24f, 0.24f, 0.012f); var top = Lean(p, 0, h * 0.92f, 0, 0, -14); top.Box(wood, 0, 0, 0, w, 0.04f, d, true); top.Box(dark, 0, 0.03f, d * 0.46f, w * 0.9f, 0.03f, 0.03f); foreach (int e in new[] { -1, 1 }) top.Box(White, e * 0.12f, 0.024f, 0.02f, 0.21f, 0.005f, 0.29f);
+                p.Tube(Dark, V(w * 0.3f, h * 0.9f, -d * 0.3f), V(w * 0.2f, h * 1.18f, -d * 0.1f), 0.008f, 7); p.Tube(Dark, V(w * 0.2f, h * 1.18f, -d * 0.1f), V(w * 0.16f, h * 1.2f, 0.02f), 0.02f, 12);
             }
         }
     }
