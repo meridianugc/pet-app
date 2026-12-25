@@ -956,6 +956,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("map");
             float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-4f);
             if (active)
             {
