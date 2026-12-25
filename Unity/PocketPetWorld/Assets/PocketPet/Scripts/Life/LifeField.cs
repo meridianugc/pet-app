@@ -545,7 +545,7 @@ namespace PocketPet
                 new RadialDial.Item { Label = "Skydive drop", Sub = "Climb to 2,000 feet with three jumpers and let them out over the target. Mind the wind.", Icon = "parachute", Tag = "+$" + (900 + t * 200), Pick = () => StartFlyJob(1) },
                 new RadialDial.Item { Label = "Passenger", Sub = "One passenger to " + Strips()[1 + (Save.day + Save.fieldFlights) % 3].Name + ". Land there and they pay.", Icon = Strips()[1 + (Save.day + Save.fieldFlights) % 3].Icon, Tag = (Save.day + Save.fieldFlights) % 3 == 1 ? "+$2,200" : "+$1,200", Pick = () => StartFlyJob(4) },
                 new RadialDial.Item { Label = "Sunset charter", Sub = t < 2 ? "Needs the Kestrel: pave it into Eastgate Regional first." : KestrelBlock() != null ? "The Kestrel's in the shop until day " + Save.kestrelBackDay + "." : "Fly the twin: six guests and champagne, down the coast and back.", Icon = "airplane-departure", Tag = t >= 2 ? "+$" + (t >= 3 ? 4200 : 2600) : "Regional", Enabled = KestrelBlock() == null, Pick = () => StartFlyJob(2) },
-                new RadialDial.Item { Label = "Los Halcones run", Sub = !Save.dealOn || !Save.cartel ? "Los Halcones fly with you once you know them." : !night ? "They only meet you after dark (8 PM to 5 AM)." : g < 0 ? "Nothing open to you to carry." : "Out over the ocean to meet their boat, " + q + " " + Goods[g].name.ToLower() + " for your stash. The coast guard is out there.", Icon = "package", Tag = g >= 0 ? "$" + cost.ToString("N0") : "Locked", Enabled = Save.dealOn && Save.cartel && night && g >= 0 && Save.money + Save.dirty >= cost, Pick = () => StartCoroutine(FieldFlight(3, false)) },
+                new RadialDial.Item { Label = "Los Halcones run", Sub = !Save.dealOn || !Save.cartel ? "Los Halcones fly with you once you know them." : !night ? "They only meet you after dark (8 PM to 5 AM)." : g < 0 ? "Nothing open to you to carry." : "Hook the load off their boat out at sea, " + q + " " + Goods[g].name.ToLower() + " for your stash. Stay low: the coast guard's radar is watching.", Icon = "package", Tag = g >= 0 ? "$" + cost.ToString("N0") : "Locked", Enabled = Save.dealOn && Save.cartel && night && g >= 0 && Save.money + Save.dirty >= cost, Pick = StartHalconesRun },
             };
             Hud.OpenDial("Fly", items, new RadialDial.Options { Icon = "airplane", Text = "Take her up yourself, or pick a paid flight: you fly those too, and the smoother you fly the better they tip." });
         }
@@ -557,10 +557,10 @@ namespace PocketPet
             return best;
         }
 
-        /// kind: 0 scenic, 1 skydive, 2 charter in the twin, 3 Los Halcones. ride = you bought a seat (Hank flies).
-        IEnumerator FieldFlight(int kind, bool ride)
+        /// You bought a seat: Hank flies the scenic loop and you look out of the window.
+        IEnumerator FieldFlight()
         {
-            if (fieldFlying || Town == null) yield break;
+            if (fieldFlying || InPlane || Town == null) yield break;
             int t = Mathf.Max(1, FieldTier);
             Hud.Dial?.Close(); Hud.CloseModal();
             if (bizIn != null) LeaveBiz();
@@ -568,40 +568,32 @@ namespace PocketPet
             fieldFlying = true;
             if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; }
             if (fieldMover != null) Destroy(fieldMover);
-            int g = HalconesGood(), q = t >= 3 ? 1500 : t == 2 ? 600 : 250;
-            if (kind == 3) { PayMixed(Mathf.RoundToInt(Goods[g].buy * 0.3f) * q); }
             You.ResetAll();
-            bool twin = kind == 2;
             Transform pl; bool temp = false;
             Vector3 park = fieldPark; float parkYaw = fieldParkYaw;
-            if (!twin && fieldPlane != null) { pl = fieldPlane; var sky = pl.GetComponent<Skylark>(); sky.enabled = true; sky.Rpm = 2300; }
-            else { pl = FieldTwin(fieldRoot.transform, park + V3(0, 0, 0), parkYaw, true); temp = true; if (fieldPlane != null) fieldPlane.gameObject.SetActive(false); }
+            if (fieldPlane != null) { pl = fieldPlane; var sky = pl.GetComponent<Skylark>(); sky.enabled = true; sky.Rpm = 2300; }
+            else { pl = FieldTwin(fieldRoot.transform, park, parkYaw, true); temp = true; }
             if (fieldPlaneThing != null) fieldPlaneThing.gameObject.SetActive(false);
             You.gameObject.SetActive(false);
             Sfx("car_start", 0.5f);
 
-            float x = Town.FieldRunX, z0 = RunZ0(t), tx = TaxiX(t), cruise = twin ? 70 : 52;
+            float x = Town.FieldRunX, z0 = RunZ0(t), tx = TaxiX(t), cruise = 52;
             var pts = new List<Vector3>(); var sp = new List<float>();
             void A(float px, float py, float pz, float s) { pts.Add(V3(px, py, pz)); sp.Add(s); }
             var fwd = Quaternion.Euler(0, parkYaw, 0) * Vector3.forward;
             A(park.x, 0, park.z, 2); A(park.x + fwd.x * 8, 0, park.z + fwd.z * 8, 7);
             A(tx, 0, park.z + 4, 7); A(tx, 0, z0 + 24, 7); A(x - 2, 0, z0 + 12, 5); A(x, 0, z0 + 22, 4);
             int roll0 = pts.Count;
-            A(x, 0, z0 + 90, twin ? 34 : 26); A(x, 0, z0 + 190, twin ? 44 : 34); A(x, 18, z0 + 330, 42); A(x, 60, z0 + 520, cruise);
-            int dropAt = -1, boatAt = -1;
-            if (kind == 0) { A(1640, 100, 1220, cruise); A(1360, 120, 1160, cruise); A(1110, 125, 900, cruise); A(960, 130, 520, cruise); A(1020, 130, 160, cruise); A(1260, 130, -110, cruise); A(1560, 120, -70, cruise); A(1700, 95, 210, cruise); }
-            else if (kind == 1) { A(1660, 150, 1180, cruise); A(1540, 200, 1010, cruise); A(1560, 230, 800, cruise); dropAt = pts.Count; A(1690, 240, 760, cruise); A(1790, 200, 600, cruise); A(1780, 150, 380, cruise); A(1730, 105, 220, cruise); }
-            else if (kind == 2) { A(1600, 150, 1250, cruise); A(1200, 170, 1150, cruise); A(900, 170, 620, cruise); A(840, 170, -200, cruise); A(900, 150, -700, cruise); A(1300, 150, -800, cruise); A(1650, 140, -460, cruise); A(1735, 110, 120, cruise); }
-            else { A(1660, 120, 1180, cruise); A(1500, 130, 700, cruise); A(1320, 120, 40, cruise); A(1220, 70, -640, cruise); boatAt = pts.Count; A(1200, 28, -860, 40); A(1420, 70, -880, cruise); A(1660, 120, -500, cruise); A(1735, 105, 160, cruise); }
-            A(x, 70, z0 - 330, twin ? 62 : 46); A(x, 38, z0 - 180, twin ? 52 : 40);
-            int flareAt = pts.Count; A(x, 10, z0 - 30, twin ? 44 : 32);
-            A(x, 0, z0 + 50, twin ? 38 : 28); A(x, 0, z0 + 230, 8); A(tx + 2, 0, z0 + 242, 6); A(tx, 0, park.z + 4, 7); A(park.x + fwd.x * 8, 0, park.z + fwd.z * 8, 5); A(park.x, 0, park.z, 1);
+            A(x, 0, z0 + 90, 26); A(x, 0, z0 + 190, 34); A(x, 18, z0 + 330, 42); A(x, 60, z0 + 520, cruise);
+            A(1640, 100, 1220, cruise); A(1360, 120, 1160, cruise); A(1110, 125, 900, cruise); A(960, 130, 520, cruise); A(1020, 130, 160, cruise); A(1260, 130, -110, cruise); A(1560, 120, -70, cruise); A(1700, 95, 210, cruise);
+            A(x, 70, z0 - 330, 46); A(x, 38, z0 - 180, 40); A(x, 10, z0 - 30, 32);
+            A(x, 0, z0 + 50, 28); A(x, 0, z0 + 230, 8); A(tx + 2, 0, z0 + 242, 6); A(tx, 0, park.z + 4, 7); A(park.x + fwd.x * 8, 0, park.z + fwd.z * 8, 5); A(park.x, 0, park.z, 1);
 
             // A flight readout at the top of the screen.
             fieldHud = Ui.Label("Flight", Hud.Root, "", 24, Color.white, true, TextAnchor.MiddleCenter);
             Ui.Place(fieldHud.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -96), new Vector2(560, 40));
             var shade = fieldHud.gameObject.AddComponent<Outline>(); shade.effectColor = new Color(0, 0, 0, 0.6f);
-            float score = ride ? 0.85f : 0.5f, camYaw = parkYaw;
+            float camYaw = parkYaw;
             Vector3 lastPos = pl.position; float speedNow = 0;
             void Cam()
             {
@@ -610,53 +602,18 @@ namespace PocketPet
                 speedNow = Mathf.Lerp(speedNow, (pl.position - lastPos).magnitude / dt, dt * 3); lastPos = pl.position;
                 camYaw = Mathf.LerpAngle(camYaw, pl.eulerAngles.y, dt * 1.6f);
                 Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null;
-                Rig.Focus = pl.position + Vector3.up * (twin ? 2.2f : 1.6f);
-                Rig.Yaw = camYaw; Rig.Pitch = pl.position.y > 4 ? 13 : 10; Rig.Distance = pl.position.y > 4 ? (twin ? 30 : 22) : (twin ? 20 : 14);
+                Rig.Focus = pl.position + Vector3.up * 1.6f;
+                Rig.Yaw = camYaw; Rig.Pitch = pl.position.y > 4 ? 13 : 10; Rig.Distance = pl.position.y > 4 ? 22 : 14;
                 if (fieldHud != null) fieldHud.text = (pl.position.y < 0.5f ? "ON THE GROUND" : "ALT " + Mathf.RoundToInt(pl.position.y * 3.28f) + " FT") + "   ·   " + Mathf.RoundToInt(speedNow * 1.94f) + " KT";
             }
             Rig.Bounds = Town.CamBounds;
-            GameObject boat = null;
-            if (kind == 3) boat = FieldBoat(V3(1200, 0, -860));
-            bool caught = false;
-            IEnumerator AtPoint(int i)
-            {
-                if (i == roll0) Hud.Say(ride ? "Hank pushes the throttle in. Here we go." : "Full throttle. Rotate at 55 knots.", Hud.Mint, 2.4f);
-                if (i == dropAt) { Hud.Say("Green light. Jumpers away!", Hud.Gold, 2.6f); StartCoroutine(Jumpers(pl.position)); }
-                if (i == boatAt)
-                {
-                    float risk = Mathf.Clamp(0.08f + Save.heat / 450f, 0.05f, 0.5f) * (Save.cops >= 3 ? 0.6f : 1f);
-                    caught = !Shooting && UnityEngine.Random.value < risk;
-                    Hud.Say(caught ? "A coast guard spotlight swings across the water. Dump it and run!" : "The boat flashes twice. The line comes up with the bags. Got it.", caught ? Hud.Coral : Hud.Mint, 3);
-                }
-                if (i == flareAt && !ride)
-                {
-                    float p = 0;
-                    yield return MiniMeter("Flare", "Tap as the needle crosses the green: ease her down", twin ? 2.8f : 2.4f, 0.3f, v => p = v);
-                    score = MeterScore(p, 0.3f);
-                    if (OnlyShots == "field") score = 1;
-                }
-            }
+            IEnumerator AtPoint(int i) { if (i == roll0) Hud.Say("Hank pushes the throttle in. Here we go.", Hud.Mint, 2.4f); return null; }
             yield return FlyAlong(pl, pts, sp, AtPoint, null, Cam);
             if (fieldHud != null) Destroy(fieldHud.gameObject);
-            if (boat != null) Destroy(boat);
 
-            // Back on the ground: pay, xp and a word from the passengers.
-            int pay = 0; string word;
-            if (kind == 0) { pay = 350 + t * 100 + Mathf.RoundToInt(150 * score); word = score > 0.8f ? "Butter. The tourists clap." : score > 0.45f ? "A firm landing. They tip anyway." : "Bounced it twice. Nobody says a word."; }
-            else if (kind == 1) { pay = 900 + t * 200; Save.fieldJumps += 3; word = "Three good canopies, three jumpers on the field."; }
-            else if (kind == 2) { pay = (t >= 3 ? 4200 : 2600) + Mathf.RoundToInt(600 * score); word = score > 0.7f ? "The guests want to book again next week." : "Champagne spilled on the landing. Still a great night."; }
-            else
-            {
-                if (caught) { Save.heat = Mathf.Min(100, Save.heat + 22); word = "You dumped the load in the sea and came home empty. The coast guard has your tail number."; }
-                else { Save.dealStock[g] += q; AddQuality(g, q, 3); Save.heat = Mathf.Min(100, Save.heat + 5); Save.fieldRuns++; word = q + " " + Goods[g].name.ToLower() + " in your stash. Nobody saw a thing."; }
-            }
-            if (ride) { pay = 0; word = "What a view. Hank greases the landing."; }
-            if (pay > 0) { Earn(pay, FieldTiers[t].name); Save.fieldEarned += pay; }
             Save.fieldFlights++;
-            if (!ride) GainXp(Skill.Driving, 30 + 20 * score);
-            Toast((pay > 0 ? "+$" + pay.ToString("N0") + "  ·  " : "") + word, kind == 3 && caught);
-
-            if (temp) { Destroy(pl.gameObject); if (fieldPlane != null) fieldPlane.gameObject.SetActive(true); }
+            Toast("What a view. Hank greases the landing.");
+            if (temp) Destroy(pl.gameObject);
             else if (pl != null) { pl.position = park; pl.rotation = Quaternion.Euler(0, parkYaw, 0); StartCoroutine(PropStops(pl.GetComponent<Skylark>())); }
             if (fieldPlaneThing != null) fieldPlaneThing.gameObject.SetActive(true);
             You.gameObject.SetActive(true);
@@ -666,51 +623,6 @@ namespace PocketPet
             fieldFlying = false;
             fieldNextTraffic = Time.time + 20;
             if (!Shooting) Save.Write();
-        }
-
-        /// Three jumpers fall away from the plane, their canopies open, and they float down onto the field.
-        IEnumerator Jumpers(Vector3 from)
-        {
-            var who = new List<(Transform t, Vector3 land, GameObject chute)>();
-            string[] colors = { "#E8742A", "#2D6CDF", "#E040FB" };
-            for (int i = 0; i < 3; i++)
-            {
-                var go = new GameObject("Jumper"); go.transform.SetParent(transform, false); go.transform.position = from + V3(i * 2.0f - 2, -2, -3 - i * 2);
-                Shapes.Pill(go.transform, Vector3.zero, V3(0.45f, 0.5f, 0.45f), FM(colors[i], 0.4f), "Suit");
-                Shapes.Ball(go.transform, V3(0, 0.62f, 0), 0.32f, FM("#F2F2EC", 0.5f), "Helmet");
-                var chute = Shapes.Ball(go.transform, V3(0, 3.2f, 0), 1, FM(colors[i], 0.2f), "Canopy"); chute.transform.localScale = V3(5.6f, 1.2f, 2.4f); chute.SetActive(false);
-                who.Add((go.transform, V3(1700 + i * 6, 0, 880 + i * 8), chute));
-            }
-            float tt = 0;
-            while (tt < 16)
-            {
-                tt += Time.deltaTime;
-                foreach (var w in who)
-                {
-                    if (w.t == null) continue;
-                    if (tt < 3) w.t.position += V3(0, -18 * Time.deltaTime * Mathf.Min(1, tt), 0);
-                    else
-                    {
-                        w.chute.SetActive(true);
-                        var to = w.land - w.t.position; float down = Mathf.Min(-to.y, 9 * Time.deltaTime);
-                        w.t.position += V3(to.x * 0.35f * Time.deltaTime, -down, to.z * 0.35f * Time.deltaTime);
-                        if (w.t.position.y < 0.5f) w.chute.SetActive(false);
-                    }
-                }
-                yield return null;
-            }
-            yield return new WaitForSeconds(4);
-            foreach (var w in who) if (w.t != null) Destroy(w.t.gameObject);
-        }
-
-        GameObject FieldBoat(Vector3 at)
-        {
-            var go = new GameObject("Halcones boat"); go.transform.SetParent(transform, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, 70, 0);
-            Shapes.RoundedBox(go.transform, V3(0, 0.4f, 0), V3(2.6f, 1.0f, 9), FM("#1E2024", 0.5f), "Hull", false, 0.4f);
-            Shapes.RoundedBox(go.transform, V3(0, 1.3f, -0.6f), V3(2.0f, 1.0f, 2.6f), FM("#2E3338", 0.5f), "Cabin", false, 0.2f);
-            var lamp = Shapes.Ball(go.transform, V3(0, 2.2f, 0.6f), 0.4f, FG("#FFE2A6"), "Lamp");
-            go.AddComponent<PlaneSpin>().Init(null, lamp);
-            return go;
         }
 
         // ---------- Traffic ----------
@@ -804,7 +716,7 @@ namespace PocketPet
                 ops.Add(Grow(grow));
             }
             if (r.St.TryGetValue("buy", out var desk)) { desk.Add(Grow(grow));
-                desk.Add(new Act { Name = "Book a scenic flight · $180", Minutes = 0, Cost = 180, Line = "One seat, window please.", Blocked = s => OwnField ? "It's your airfield: fly yourself from flight ops" : null, OnDone = l => l.StartCoroutine(l.FieldFlight(0, true)) }); }
+                desk.Add(new Act { Name = "Book a scenic flight · $180", Minutes = 0, Cost = 180, Line = "One seat, window please.", Blocked = s => OwnField ? "It's your airfield: fly yourself from flight ops" : null, OnDone = l => l.StartCoroutine(l.FieldFlight()) }); }
             if (r.St.TryGetValue("seat", out var seat))
                 seat.Add(new Act { Name = "Sit and watch the planes", Minutes = 40, Main = Need.Fun, Gain = 40, Pose = Pose.Sit, Line = "Is that one ours?" });
             if (r.St.TryGetValue("board", out var board))

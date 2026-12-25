@@ -101,6 +101,16 @@ namespace PocketPet
                 case "Leather": m = Lit("#6A4A33", 0.38f); break;
                 case "Seat": m = Lit("#8A6444", 0.32f); break;
                 case "Carpet": m = Lit("#3E4249", 0.03f); break;
+                case "Navy": m = Lit("#1B2750", 0.72f); break;
+                case "White": m = Lit("#E9ECEF", 0.7f); break;
+                case "Hull": m = Lit("#2B2E33", 0.8f); break;
+                case "Deck": m = Lit("#8E8B84", 0.2f); break;
+                case "Stripe": m = Lit("#B3261E", 0.7f); break;
+                case "Cushion": m = Lit("#D8CFBC", 0.35f); break;
+                case "Skin": m = Lit("#B98566", 0.3f); break;
+                case "Beam": m = new Material(Shapes.Glow(new Color(2.2f, 2.0f, 1.6f))); break;
+                case "Red": m = new Material(Shapes.Glow(Shapes.Hex("#FF3B30"))); break;
+                case "Blue": m = new Material(Shapes.Glow(Shapes.Hex("#3B6BFF"))); break;
                 case "Chrome": m = Lit("#E4E6EA", 0.92f, 1); break;
                 case "Alloy": m = Lit("#AEB3BA", 0.6f, 0.7f); break;
                 case "Tire": m = Lit("#19191B", 0.18f); break;
@@ -115,6 +125,19 @@ namespace PocketPet
             }
             m.name = "Skylark " + name; mats[key] = m;
             return m;
+        }
+
+        /// Another model from the same workshop (Tools/blender/plane/chase.py), in the same paints.
+        public static Transform Dress(Transform on, string model)
+        {
+            var prefab = Catalog.Find(model); if (prefab == null) { Debug.LogError("[PocketPet] " + model + " is missing."); return null; }
+            var go = Instantiate(prefab, on, false); go.name = "Model"; foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                bool disc = r.name.EndsWith("Disc"); var list = r.sharedMaterials; for (int i = 0; i < list.Length; i++) if (list[i] != null) list[i] = Surface(disc ? "Disc" : list[i].name.Split(' ')[0].Split('.')[0], null);
+                r.sharedMaterials = list; r.shadowCastingMode = disc || r.name == "Glass" ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            }
+            return go.transform;
         }
 
         void Make(string tint)
