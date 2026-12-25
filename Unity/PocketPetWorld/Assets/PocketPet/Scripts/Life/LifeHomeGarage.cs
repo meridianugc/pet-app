@@ -308,6 +308,8 @@ namespace PocketPet
             }
             g.DoorThing = Spot("homegarage", "Garage at " + h.Name, new Vector3(0, 1.3f, -hz - 0.1f), new Vector3(HomeGarage.DoorW, 2.5f, 0.3f), new Vector3(0, 0, -hz - 1.6f), 0);
             g.Panel = Spot("homepanel", "Elevator panel", new Vector3(-hx + 0.1f, 1.35f, -3.9f), new Vector3(0.3f, 0.6f, 0.5f), new Vector3(-hx + 1.0f, 0, -3.9f), 270);
+            // The workbench, for the same jobs as the one at Maple Lane.
+            var bench = Spot("garagebench", "Workbench", new Vector3(-hx + 0.32f, 1.1f, 2.6f), new Vector3(0.7f, 1.6f, 2.6f), new Vector3(-hx + 1.15f, 0, 2.6f), 270); bench.Acts.Clear(); SameAsMaple(new List<Thing> { bench });
             return g;
         }
 

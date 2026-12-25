@@ -158,6 +158,28 @@ namespace PocketPet
 
         // ---------- Stairs and bookcase, for every home you walk into ----------
 
+        /// Two pockets of letters, a row of key hooks and a brass plate, on the wall or on a slim console. Its back is at z 0.
+        public static void MailRack(Transform parent, Vector3 at, float yaw, bool console)
+        {
+            var k = new Kit(); var oak = Surf.Get("timber", "#9A7048"); var brass = Shapes.Mat(Shapes.Hex("#B8935A"), 0.85f);
+            string[] paper = { "#F6F1E4", "#DCE8F2", "#F2D9C6", "#FFFFFF", "#E4EBD8" };
+            k.Box(oak, V(0, 1.4f, -0.012f), V(0.5f, 0.62f, 0.024f));
+            foreach (float y in new[] { 1.26f, 1.5f })
+            {
+                k.Box(oak, V(0, y - 0.09f, -0.06f), V(0.46f, 0.016f, 0.1f)); k.Box(oak, V(0, y - 0.03f, -0.108f), V(0.46f, 0.13f, 0.014f)); foreach (int e in new[] { -1, 1 }) k.Box(oak, V(e * 0.223f, y - 0.03f, -0.06f), V(0.014f, 0.13f, 0.1f));
+                for (int i = 0; i < 5; i++) k.Box(Shapes.Mat(Shapes.Hex(paper[(i + (y > 1.4f ? 2 : 0)) % 5]), 0.2f), V(-0.08f + i * 0.037f, y + 0.005f + i % 3 * 0.018f, -0.032f - i * 0.014f), V(0.22f, 0.15f, 0.003f), i * 2 - 4);
+            }
+            k.Box(brass, V(0, 1.47f, -0.117f), V(0.1f, 0.035f, 0.004f));
+            for (int i = 0; i < 4; i++) { float x = -0.165f + i * 0.11f; k.Tube(brass, V(x, 1.125f, -0.024f), V(x, 1.115f, -0.055f), 0.006f, 8); k.Tube(brass, V(x, 1.115f, -0.055f), V(x, 1.135f, -0.06f), 0.006f, 8); if (i % 2 == 0) { k.Cyl(brass, V(x, 1.06f, -0.055f), 0.018f, 0.006f, 14); k.Box(brass, V(x, 1.03f, -0.052f), V(0.007f, 0.06f, 0.004f)); } }
+            if (console)
+            {
+                k.Box(oak, V(0, 0.84f, -0.16f), V(0.72f, 0.04f, 0.32f)); k.Box(oak, V(0, 0.75f, -0.16f), V(0.66f, 0.14f, 0.28f)); k.Cyl(brass, V(0, 0.735f, -0.315f), 0.014f, 0.03f, 12);
+                foreach (int e in new[] { -1, 1 }) { foreach (float z in new[] { -0.04f, -0.28f }) k.Box(oak, V(e * 0.31f, 0.34f, z), V(0.04f, 0.68f, 0.04f)); k.Box(oak, V(e * 0.2f, 0.985f, -0.012f), V(0.04f, 0.25f, 0.024f)); }
+                k.Box(oak, V(0, 0.18f, -0.16f), V(0.62f, 0.025f, 0.26f));
+            }
+            k.Build(parent, "Mail rack", true, true).transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+        }
+
         /// The door to the basement stairs and the bookcase with the red book, where each home has room for them.
         public void HomeStairs(string kind)
         {
@@ -172,6 +194,16 @@ namespace PocketPet
             var t = MakeThing(d, "basement", "Stairs to the garage and vault", door + (tower ? V(0, 0, -1.2f) : V(-1.1f, 0, 0)), tower ? 0 : 90);
             var b = Town.Fit.Make(room, "bookcaseClosedWide", O + book, tower ? 270 : 180, V(1.5f, 2.1f, 0.42f), 7); Block(book, 0, tower ? V(0.7f, 1, 1.8f) : V(1.5f, 1, 0.42f));
             var red = new Kit(); red.Box(Shapes.Mat(Shapes.Hex("#C8322B"), 0.35f), V(0, 0, 0), tower ? V(0.18f, 0.25f, 0.05f) : V(0.05f, 0.25f, 0.18f)); var rg = red.Build(b.transform, "Red book", false, true); rg.transform.position = O + book + (tower ? V(0.14f, 1.32f, 0.22f) : V(0.22f, 1.32f, 0.14f));
+            // The mail, by the way in, and a bowl for Mochi where he sleeps.
+            var mailAt = tower ? V(8.75f, 0, 17.4f) : V(0.02f, 0, 3.15f); MailRack(room, O + mailAt, tower ? 0 : 270, tower);
+            var mail = Group("Mail", mailAt); mail.transform.SetParent(room, true); if (tower) Block(mailAt, 0, V(0.6f, 1, 0.4f));
+            MakeThing(mail, "mail", "Mail", tower ? V(8.75f, 0, 16.3f) : V(1.3f, 0, 2.8f), tower ? 0 : 290);
+            if (!tower)
+            {
+                var bowlAt = kind == "villa" ? V(11.6f, 0, 11.5f) : kind == "cottage" ? V(13.4f, 0, 6.6f) : V(13.4f, 0, 11.6f);
+                if (kind == "cottage") Put(new[] { "bowls" }, bowlAt, 180, V(0.72f, 0.16f, 0.36f), false);
+                var bowl = Group("Mochi's bowl", bowlAt); MakeThing(bowl, "bowl", "Mochi's bowl", bowlAt + V(0, 0, -1.1f), 0);
+            }
             MakeThing(b, "hidebook", "Bookcase", book + (tower ? V(1.3f, 0, 0) : V(0, 0, 1.2f)), tower ? 270 : 180);
             Town.Fit.Look = keep;
         }
