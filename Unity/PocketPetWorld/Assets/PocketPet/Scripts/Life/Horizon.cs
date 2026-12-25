@@ -66,8 +66,16 @@ namespace PocketPet
             }
         }
 
+        /// Up in a plane nothing hides behind the block in front, and the long view (ShapeShelfFar) does the sorting out.
+        public static bool Off;
+
         public void Look(Vector3 eye, bool force = false)
         {
+            if (Off)
+            {
+                if (Hidden > 0) for (int i = 0; i < items.Count; i++) { var it = items[i]; if (!it.Hidden) continue; it.Hidden = false; items[i] = it; foreach (var r in it.R) if (r != null) r.forceRenderingOff = false; }
+                Hidden = 0; last = new Vector3(1e6f, 0, 0); return;
+            }
             if (!force && (eye - last).sqrMagnitude < 1.5f * 1.5f) return;
             last = eye;
             for (int i = 0; i < Turns; i++) rise[i] = -10;

@@ -34,12 +34,12 @@ namespace PocketPet
             public Mesh Mesh; public string Name; public VertexAttributeDescriptor[] Points; public SubMeshDescriptor[] Parts;
             public int Count, Indexes, PointBytes, IndexBytes; public bool Wide; public Bounds Box;
             public Hash128 Key; public long At = -1; public volatile bool Written; public Shape Twin;
-            public int First, Users; public bool Fixed, Coming, Placed;
+            public int First, Users; public bool Fixed, Coming, Placed, Small;
             public int Bytes => PointBytes + IndexBytes;
             public bool Saved => Written || Twin != null && Twin.Written;
         }
 
-        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; public float Shadow, Within; }
+        struct User { public MeshFilter F; public MeshRenderer R; public Transform T; public Vector3 At, Mid, Half; public int Layer; public float Shadow, Within; public bool Far; }
 
         static readonly Dictionary<Mesh, Shape> taken = new Dictionary<Mesh, Shape>();
         static readonly List<Shape> shapes = new List<Shape>();
@@ -154,7 +154,8 @@ namespace PocketPet
             {
                 var points = data[0].GetVertexData<byte>(0); var indexes = data[0].GetIndexData<byte>();
                 s.PointBytes = points.Length; s.IndexBytes = indexes.Length; s.Indexes = indexes.Length / (s.Wide ? 4 : 2);
-                if (s.Bytes < Smallest) return;
+                // Small ones stay in memory; big flat ones among them still go in the file, for the view from the air (ShapeShelfFar).
+                if (s.Bytes < Smallest) { if (s.Box.size.magnitude < Reach.Big) return; s.Small = true; }
                 all = new NativeArray<byte>(s.Bytes, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
                 NativeArray<byte>.Copy(points, 0, all, 0, points.Length); NativeArray<byte>.Copy(indexes, 0, all, points.Length, indexes.Length);
             }
@@ -177,11 +178,12 @@ namespace PocketPet
             foreach (var kv in places) listed[at++] = kv;
             toWrite.Add((null, default));
 
-            var of = new Dictionary<Shape, List<User>>(); var why = new Dictionary<string, long>();
+            comes = within; var of = new Dictionary<Shape, List<User>>(); var why = new Dictionary<string, long>();
             foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
             {
                 var m = f.sharedMesh;
                 if (m == null || !taken.TryGetValue(m, out var s)) { Loose(f, m); continue; }
+                if (s.Small) { var sr = f.GetComponent<MeshRenderer>(); if (sr != null && Hidden(f.transform, root, within) == null) stands.Add(new Stand { S = s, R = sr }); continue; }
                 if (!of.TryGetValue(s, out var l)) of[s] = l = new List<User>();
                 var r = f.GetComponent<MeshRenderer>(); string no = r == null ? "not drawn" : m.name != s.Name ? "used for copies" : Hidden(f.transform, root, within);
                 if (r != null && (no == null || !no.StartsWith("off"))) stands.Add(new Stand { S = s, R = r });
@@ -253,6 +255,7 @@ namespace PocketPet
             var at = cam.transform.position;
             float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
             if (still) { Bring(clock, 2); return; }
+            if (farOn || squares.Count > 0) FarTick(at, clock);
             bool jump = moved > 40;
             last = at; any = true;
             if (jump) speed = 0; else speed = Mathf.Max(Mathf.Min(moved / dt, 300), speed - 40 * dt);
@@ -322,7 +325,7 @@ namespace PocketPet
                     float x = Mathf.Max(Mathf.Abs(to.x) - w.Half.x, 0), y = Mathf.Max(Mathf.Abs(to.y) - w.Half.y, 0), z = Mathf.Max(Mathf.Abs(to.z) - w.Half.z, 0);
                     float d = Mathf.Sqrt(x * x + y * y + z * z), seen = eye.Far, plain = eye.Far;
                     if (eye.Sizes) { float size = Reach.Seen(w.Layer) * eye.Wide; seen = Mathf.Min(seen, size); plain = Mathf.Min(plain, size / eye.Zoom); }
-                    if (w.Shadow > 0) seen = plain = w.Shadow;
+                    if (w.Shadow > 0) seen = plain = w.Shadow; else if (w.Far) seen = plain = Mathf.Min(seen, FarFrom);
                     float past = d - seen;
                     if (w.Within > 0) past = Mathf.Max(past, Mathf.Sqrt(x * x + z * z) - w.Within);
                     // Through a scope small things show from far off, but only the ones it's pointed at.

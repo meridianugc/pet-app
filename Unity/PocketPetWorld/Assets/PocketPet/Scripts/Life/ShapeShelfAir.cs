@@ -33,29 +33,36 @@ namespace PocketPet
 
         public static string ShapeFile => path;
 
+        /// Where one stands and how to read it, or null if its points are written some other way.
+        static Placed Place(Stand st)
+        {
+            var s = st.S;
+            int off = 0, stride = 0, at = -1; bool plain = false;
+            foreach (var a in s.Points)
+            {
+                int wide = a.dimension * (a.format == VertexAttributeFormat.Float32 ? 4 : a.format == VertexAttributeFormat.Float16 || a.format == VertexAttributeFormat.SNorm16 || a.format == VertexAttributeFormat.UNorm16 ? 2 : 1);
+                if (a.attribute == VertexAttribute.Position) { at = off; plain = a.format == VertexAttributeFormat.Float32 && a.dimension == 3; }
+                off += wide;
+            }
+            stride = s.Count > 0 ? s.PointBytes / s.Count : 0;
+            if (!plain || stride < 12) return null;
+            var m = st.R.transform.localToWorldMatrix; var c = m.MultiplyPoint3x4(s.Box.center); var e = s.Box.extents;
+            var half = new Vector3(Mathf.Abs(m.m00) * e.x + Mathf.Abs(m.m01) * e.y + Mathf.Abs(m.m02) * e.z, Mathf.Abs(m.m10) * e.x + Mathf.Abs(m.m11) * e.y + Mathf.Abs(m.m12) * e.z, Mathf.Abs(m.m20) * e.x + Mathf.Abs(m.m21) * e.y + Mathf.Abs(m.m22) * e.z);
+            var parts = new (int, int, int)[s.Parts.Length]; int k = 0;
+            foreach (var q in s.Parts) if (q.topology == MeshTopology.Triangles) parts[k++] = (q.indexStart, q.indexCount, q.baseVertex);
+            if (k < parts.Length) Array.Resize(ref parts, k);
+            return new Placed { At = s.At, Points = s.Count, Stride = stride, Offset = at, PointBytes = s.PointBytes, IndexBytes = s.IndexBytes, Indexes = s.Indexes, Wide = s.Wide, M = m, Box = new Bounds(c, half * 2), Parts = parts };
+        }
+
         /// Everything standing, as of now. boxes: the loose things.
         public static void Standing(List<Placed> into, List<(Bounds box, bool tree)> boxes)
         {
             var tree = Trees.Material;
             foreach (var st in stands)
             {
-                var s = st.S; if (st.R == null || !s.Saved || st.R.shadowCastingMode == ShadowCastingMode.ShadowsOnly) continue;
-                int off = 0, stride = 0, at = -1; bool plain = false;
-                foreach (var a in s.Points)
-                {
-                    int wide = a.dimension * (a.format == VertexAttributeFormat.Float32 ? 4 : a.format == VertexAttributeFormat.Float16 || a.format == VertexAttributeFormat.SNorm16 || a.format == VertexAttributeFormat.UNorm16 ? 2 : 1);
-                    if (a.attribute == VertexAttribute.Position) { at = off; plain = a.format == VertexAttributeFormat.Float32 && a.dimension == 3; }
-                    off += wide;
-                }
-                stride = s.Count > 0 ? s.PointBytes / s.Count : 0;
-                if (!plain || stride < 12) continue;
-                var m = st.R.transform.localToWorldMatrix; var c = m.MultiplyPoint3x4(s.Box.center); var e = s.Box.extents;
-                var half = new Vector3(Mathf.Abs(m.m00) * e.x + Mathf.Abs(m.m01) * e.y + Mathf.Abs(m.m02) * e.z, Mathf.Abs(m.m10) * e.x + Mathf.Abs(m.m11) * e.y + Mathf.Abs(m.m12) * e.z, Mathf.Abs(m.m20) * e.x + Mathf.Abs(m.m21) * e.y + Mathf.Abs(m.m22) * e.z);
-                if (c.y + half.y < 1.6f || c.z > 2400 || c.z < -2500) continue;
-                var parts = new (int, int, int)[s.Parts.Length]; int k = 0;
-                foreach (var q in s.Parts) if (q.topology == MeshTopology.Triangles) parts[k++] = (q.indexStart, q.indexCount, q.baseVertex);
-                if (k < parts.Length) Array.Resize(ref parts, k);
-                into.Add(new Placed { At = s.At, Points = s.Count, Stride = stride, Offset = at, PointBytes = s.PointBytes, IndexBytes = s.IndexBytes, Indexes = s.Indexes, Wide = s.Wide, M = m, Box = new Bounds(c, half * 2), Parts = parts, Trees = tree != null && st.R.sharedMaterial == tree });
+                if (st.R == null || !st.S.Saved || st.R.shadowCastingMode == ShadowCastingMode.ShadowsOnly || !st.R.gameObject.activeInHierarchy) continue;
+                var p = Place(st); if (p == null || p.Box.max.y < 1.6f || p.Box.center.z > 2400 || p.Box.center.z < -2500) continue;
+                p.Trees = tree != null && st.R.sharedMaterial == tree; into.Add(p);
             }
             foreach (var r in loose) if (r != null && r.gameObject.activeInHierarchy) boxes.Add((r.bounds, tree != null && r.sharedMaterial == tree));
         }
