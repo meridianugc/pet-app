@@ -228,6 +228,21 @@ namespace PocketPet
             }
 
             /// A yard: lawn, a hedge, a picket fence, flower beds and trees.
+            /// Out the window in the mountains: snow, a log fence and firs weighed down with it.
+            static void Winter(Pen p, float len, int seed)
+            {
+                float x0 = -12, x1 = len + 12; const float y = -0.2f; var snow = Sf("snow", "#E4EAF2") ?? Pt("#E4EAF2", 0.2f); var log = Sf("timber", "#6B4A32"); Material[] fir = { Pt("#24402F", 0.05f), Pt("#2E4F39", 0.05f) };
+                Face4(p.K, snow, p.P(x0, y, 0.25f), p.P(x0, y, 24), p.P(x1, y, 24), p.P(x1, y, 0.25f), Vector3.up);
+                for (float x = x0; x < x1; x += 1.7f) { int i = Mathf.Abs(Mathf.RoundToInt(x * 5) + seed); p.K.Dome(snow, p.P(x, y, 1.6f + i % 3 * 0.5f), 0.9f + i % 4 * 0.2f, 0.28f + i % 3 * 0.08f, 12, 3); }
+                foreach (var ry in new[] { 0.25f, 0.62f }) { p.Box(log, (x0 + x1) / 2, ry, 6.4f, x1 - x0, 0.11f, 0.11f, true); p.Box(snow, (x0 + x1) / 2, ry + 0.07f, 6.4f, x1 - x0, 0.05f, 0.13f, true); }
+                for (float x = x0; x < x1; x += 2.4f) { p.K.Cyl(log, p.P(x, y, 6.4f), 0.09f, 1.15f, 8); p.K.Dome(snow, p.P(x, y + 1.15f, 6.4f), 0.13f, 0.1f, 8, 2); }
+                for (int n = 0; x0 + n * 2.3f < x1; n++)
+                {
+                    int i = Mathf.Abs(n * 7 + seed); float x = x0 + n * 2.3f + i % 5 * 0.3f, z = 9.5f + i % 4 * 3.1f, h = 5.2f + i % 5 * 0.9f; p.K.Cyl(log, p.P(x, y, z), 0.14f, 1.0f, 8);
+                    for (int t = 0; t < 6; t++) { float at = 0.7f + t * h * 0.145f, r = (1 - t / 6.5f) * h * 0.25f; p.K.Cyl(fir[(t + n) % 2], p.P(x, y + at, z), r, h * 0.24f, 11, true, 0.5f, r * 0.16f); p.K.Cyl(snow, p.P(x, y + at + h * 0.1f, z), r * 0.66f, h * 0.145f, 11, false, 0.5f, r * 0.12f); }
+                }
+            }
+
             static void Garden(Pen p, float len, int seed)
             {
                 float x0 = -12, x1 = len + 12; const float y = -0.2f;
@@ -272,7 +287,7 @@ namespace PocketPet
                     bool see = false; foreach (var q in gaps) see |= q.Side == i && q.Window; if (!see || s.View == null) continue;
                     int at = i; skin.Later.Add(() =>
                     {
-                        var b = new Kit { Chart = true }; var p = WallPen(b, at, w, d); if (s.View == "garden") Garden(p, at < 2 ? w : d, seed + at); else if (s.View == "sea") Sea(p, at < 2 ? w : d, seed + at); else Street(p, at < 2 ? w : d, sky, seed + at);
+                        var b = new Kit { Chart = true }; var p = WallPen(b, at, w, d); if (s.View == "garden") Garden(p, at < 2 ? w : d, seed + at); else if (s.View == "snow") Winter(p, at < 2 ? w : d, seed + at); else if (s.View == "sea") Sea(p, at < 2 ? w : d, seed + at); else Street(p, at < 2 ? w : d, sky, seed + at);
                         skin.Outside.Add(b.Build(g.transform, "Outside " + Sides[at], false, true));
                     });
                 }

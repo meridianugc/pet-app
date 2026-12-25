@@ -137,6 +137,7 @@ namespace PocketPet
             Toast(tower == 0
                 ? "Halden Tower is yours! " + R.leases.Count + " floors already have tenants. Lease the rest from your office on 24."
                 : "The Vantage is yours! " + AptRented + " of " + R.units.Count + " units are rented. The penthouse on 24 is yours too.");
+            JustBought(tower == 0 ? "halden" : "tower");
             RealtyPins();
         }
 
@@ -182,6 +183,7 @@ namespace PocketPet
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Hud.Gold);
             Toast(s.name + " is yours! It makes about $" + s.daily + " a day and cleans up to $" + s.clean.ToString("N0") + " of dirty cash a night.");
+            JustBought(id);
             RealtyPins();
         }
 
