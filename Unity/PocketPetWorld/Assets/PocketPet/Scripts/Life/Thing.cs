@@ -37,6 +37,8 @@ namespace PocketPet
         public bool Hold;                     // runs in real game time (a live stream, a seat you stay in) instead of the quick play-out
         public bool App;                      // a phone app: opens right away instead of being a task
         public string Move;                   // what the hands do (a Gesture.Kind name): "Type", "Call", "Count"...
+        public bool Door;                     // a walk-through door: walking into it does this
+        public Act Copy() => (Act)MemberwiseClone();
     }
 
     /// An object in the world you can tap for a menu of actions.
