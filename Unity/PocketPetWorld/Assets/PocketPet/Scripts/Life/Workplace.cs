@@ -81,7 +81,7 @@ namespace PocketPet
                 case "deploy": case "deploysnow": case "deployjungle": w.Deploy(); break;
                 case "fleet": w.Fleet(); break;
                 case "biz": w.steps = w.BizRoomSteps(); break;
-                case "airport": w.Terminal(); break;
+                case "airport": w.Air = NextAir; w.steps = w.AbroadHallSteps(); break;
                 case "greathall": w.GreatHall(); break;
                 case "airhotel": w.steps = w.HotelInsideSteps(); break;
                 case "concourse0": case "concourse1": case "concourse2": w.steps = w.ConcourseSteps(); break;
