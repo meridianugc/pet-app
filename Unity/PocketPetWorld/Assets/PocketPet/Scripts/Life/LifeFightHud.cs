@@ -147,7 +147,7 @@ namespace PocketPet
             if (gunUi.gameObject.activeSelf != on) gunUi.gameObject.SetActive(on);
             Hud.SetFight(on);
             bool aimed = on && rollLeft <= 0 && vaultAt < 0 && Rig.Mode == CameraRig.View.Overview;
-            if (cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
+            if (!windowOut && cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
             gunChip.SetActive(!on && GunNow >= 0);
             // With the gun out, Fire moves down to where the other fight buttons are.
             if (on) AtCorner(fireImg, 150, 272, 74);

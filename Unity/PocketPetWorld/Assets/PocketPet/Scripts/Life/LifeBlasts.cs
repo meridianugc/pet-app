@@ -109,7 +109,7 @@ namespace PocketPet
                     if (f.Alight == null) { f.Alight = Flames.Burn(f.Pos + Vector3.up * 0.9f, 0.28f, 5, false, f.Body.transform); Cry(f.Body, "scream", 0.7f); }
                     if (f.Hp <= 0) { f.HitDir = Vector3.up * 0.1f; f.HitAt = f.Pos + Vector3.up; f.HitPower = 0.2f; KnockDown(f); } else if (f.Calm) Rouse(f, 0.1f);
                 }
-                if (!InCar && !dying && Flat(You.transform.position - at).magnitude < r) { lastShotFrom = at; lastShotPower = 0.2f; Save.hp -= 0; BurnYou(5); }
+                if (!InCar && !dying && Flat(You.transform.position - at).magnitude < r) { lastShotFrom = at; lastShotPower = 0.2f; BurnYou(5); }
                 foreach (var c in Car.All.ToArray()) if (c != null && c.isActiveAndEnabled && Flat(c.transform.position - at).magnitude < fire.Radius + c.Width * 0.6f) HurtCar(c, 6, mine);
             }
         }
