@@ -43,17 +43,21 @@ namespace PocketPet
             // Corner dealers in every city.
             foreach (var c in Save.corners)
             {
-                if (c.dealer == "") continue;
+                int w = CornerWorkers(c);
+                if (w == 0) continue;
                 var m = Markets.Find(x => x.Crew == c.crew);
                 if (m == null) continue;
                 int bags = 0, cash = 0;
-                foreach (int g in StreetLanes())
+                foreach (int g in CornerLanes())
                 {
-                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt(CornerQty(m) * (g == m.Likes ? 1.5f : 1f) * days));
+                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt(CornerQty(m) * w * (g == m.Likes ? 1.5f : 1f) * days));
                     Save.dealStock[g] -= n; bags += n;
                     cash += Mathf.RoundToInt(n * StreetPrice(g, m.At) * DealerShare);
                 }
-                if (bags > 0) sellers.Add(new AwaySeller { Name = c.dealer, Where = m.Place, Bags = bags, Cash = cash, Seed = c.dealer.Length * 13 + c.dealer[0] });
+                c.today += bags; c.todayPay += cash;
+                string who = c.dealer != "" ? c.dealer : CornerDealerPool[m.Crew.Length % CornerDealerPool.Length];
+                if (w > 1) who += " +" + (w - 1);
+                if (bags > 0) sellers.Add(new AwaySeller { Name = who, Where = m.Place, Bags = bags, Cash = cash, Seed = who.Length * 13 + who[0] });
                 dirtyIn += cash;
             }
             // Maple dealers and runners work the blocks.
