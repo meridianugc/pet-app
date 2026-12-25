@@ -17,7 +17,8 @@ namespace PocketPet
         {
             public Avatar Body;
             public int Team;                 // 0 Viper, 1 Maple Police
-            public float Hp, Armor;
+            public float Hp, Armor, ArmorFull;
+            public Vests Vest;
             public int Gun;
             public float NextShot, LastShot = -9, DownAt = -1, StrafeFlip, Strafe = 1, ArrestClock, Engaged;   // Engaged: last time they could see or hit you
             public bool GaveUp;              // walked off because you got away (not knocked out)
@@ -48,7 +49,8 @@ namespace PocketPet
         bool gunOut, firing, rangeOn, wasOutside = true;
         int mag = -1, magGun = -1, rangeGun, fightBlock = -1;
         float nextShot, reloadUntil, lastShotAt = -99, lastHurtAt = -99, lostFor, copClock, arrestShown;
-        GameObject heldGun, vestLook;
+        GameObject heldGun;
+        Vests vestLook;
         int heldKind = -1, vestKind = -1;
         Foe lockFoe;
         int lockTarget = -1;
@@ -282,16 +284,18 @@ namespace PocketPet
 
         void WearVest()
         {
-            int want = Save.armor > 0.5f && !InCar ? Save.armorKind : 0;
-            if (vestLook != null && (vestKind != want || vestLook.GetComponent<GunHold>().Hand == null)) { Destroy(vestLook); vestLook = null; vestKind = -1; }
-            if (want <= 0 || vestLook != null) return;
-            var chest = Chest(You.Look.Body);
-            if (chest == null) return;
-            vestLook = Arms.Vest(transform, want);
-            vestLook.transform.localScale = new Vector3(0.95f, 0.95f, 0.85f);
-            var h = vestLook.AddComponent<GunHold>();
-            h.Hand = chest; h.Owner = You.transform; h.Offset = new Vector3(0, 0.02f, 0.02f);
-            vestKind = want;
+            int want = Save.armor > 0.5f && !InCar && deployVest == null ? Save.armorKind : 0;
+            if (vestLook != null && (vestKind != want || !vestLook.On)) { vestLook.Off(); vestLook = null; vestKind = -1; }
+            if (want > 0 && vestLook == null) { vestLook = Vests.Wear(You.Look, want)?.GetComponent<Vests>(); vestKind = want; }
+            if (vestLook != null) vestLook.Wear(Save.armor / Arms.Armor[want].max);
+
+            // Anyone else in armor wears it where you can see it: SWAT, the Iron Jacks, bosses, convoy guards.
+            foreach (var f in foes)
+            {
+                if (f.Body == null || !f.Body.Real) continue;
+                if (f.Vest == null) { if (f.Armor <= 0 || !f.Active) continue; f.Vest = Vests.Wear(f.Body, 2)?.GetComponent<Vests>(); f.ArmorFull = f.Armor; }
+                if (f.Vest != null) f.Vest.Wear(f.Armor / Mathf.Max(1, f.ArmorFull));
+            }
         }
 
         static Transform Chest(Transform body)
