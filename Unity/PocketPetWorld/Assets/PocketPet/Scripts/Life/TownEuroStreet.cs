@@ -26,6 +26,7 @@ namespace PocketPet
 
         public static void EuroTree(Abroad.Land l, Vector3 at, EuroPlant kind, float high)
         {
+            if (Basement.Driveway(at.x, at.z)) return;      // nothing grows on the way down to a garage
             var b = Nearby(l, at); int seed = Mathf.Abs(Mathf.RoundToInt(at.x * 13 + at.z * 29));
             int real = 0; foreach (var t in b.Trees) if (t.Real) real++;
             b.Trees.Add(new EuroTreeSpot { At = at, Kind = kind, High = high, Seed = seed, Real = real < RealTrees });
@@ -193,7 +194,7 @@ namespace PocketPet
         // ---------- Lamps ----------
 
         /// kind 0: an iron post with one lantern. 1: a tall one with two arms, for the avenues. 2: the north's, with milk-glass globes.
-        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
+        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { if (Basement.Driveway(at.x, at.z)) return; var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
 
         static void LampPost(Kit k, List<Renderer> glows, Vector3 at, int kind, float yaw) =>
             k.Beside(t => PocketPet.Pole.Stand(t, "euro" + kind, at, Quaternion.Euler(0, yaw, 0), kind == 1 ? 5.9f : 4.4f, kind == 0 ? Vector3.zero : Vector3.right, glows, (post, bulb, glare) => LampPost(post, bulb, glare, kind)));
@@ -335,7 +336,7 @@ namespace PocketPet
                     int slot = 0;
                     for (float x = 9.5f; x < e.Wide - 9; x += 9.3f, slot++)
                     {
-                        int what = (h + slot * 5) % 7; var c = e.P(x, top, -0.62f);
+                        int what = (h + slot * 5) % 7; var c = e.P(x, top, -0.62f); if (Basement.Driveway(c.x, c.z)) continue;
                         if (what == 0) EuroBench(k, c, yaw, wood, iron);
                         else if (what == 1) TrashCan(k, c);
                         else if (what == 2) { k.Box(Sf("concrete", north ? "#8E8A84" : "#C9A07A"), c + V(0, 0.24f, 0), V(1.5f, 0.48f, 0.55f), e.Turn, Vector2.one * 0.5f); for (int j = 0; j < 7; j++) Blooms(k, c + e.Turn * V(-0.6f + j * 0.2f, 0.5f, j % 2 * 0.16f - 0.08f), h + j); }
@@ -357,8 +358,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) p.Box(wood, 0, 0.45f, 0.18f - i * 0.115f, 1.6f, 0.03f, 0.09f); for (int i = 0; i < 3; i++) p.Box(wood, 0, 0.6f + i * 0.13f, -0.26f - i * 0.03f, 1.6f, 0.09f, 0.03f);
             foreach (int e in new[] { -1, 1 }) { p.Tube(iron, V(e * 0.66f, 0, 0.2f), V(e * 0.66f, 0.43f, 0.16f), 0.02f, 6); p.Tube(iron, V(e * 0.66f, 0, -0.3f), V(e * 0.66f, 0.43f, -0.2f), 0.02f, 6); p.Tube(iron, V(e * 0.66f, 0.43f, 0.2f), V(e * 0.66f, 0.43f, -0.22f), 0.018f, 6); p.Tube(iron, V(e * 0.66f, 0.43f, -0.22f), V(e * 0.66f, 0.95f, -0.34f), 0.018f, 6); p.Tube(iron, V(e * 0.72f, 0.66f, -0.26f), V(e * 0.72f, 0.64f, 0.18f), 0.018f, 6); p.Tube(iron, V(e * 0.72f, 0.64f, 0.18f), V(e * 0.68f, 0.43f, 0.18f), 0.016f, 6); }
         }
-        public static void EuroBenchAt(Abroad.Land l, Vector3 at, float yaw, bool north)
-            => EuroSwap(l, at, 1.2f, 1, (k, p) => { var q = Quaternion.Euler(0, yaw, 0); var m = Pt(north ? "#6E8A6A" : "#7A5238"); k.Box(m, p + V(0, 0.45f, 0), V(1.6f, 0.05f, 0.46f), q, Vector2.one * 0.5f); k.Box(m, p + q * V(0, 0.75f, -0.3f), V(1.6f, 0.36f, 0.05f), q, Vector2.one * 0.5f); },
-                (k, p) => EuroBench(k, p, yaw, Sf("timber", north ? "#6E8A6A" : "#7A5238"), Pt("#202326", 0.45f)));
+        public static void EuroBenchAt(Abroad.Land l, Vector3 at, float yaw, bool north) { if (Basement.Driveway(at.x, at.z)) return; EuroSwap(l, at, 1.2f, 1, (k, p) => { var q = Quaternion.Euler(0, yaw, 0); var m = Pt(north ? "#6E8A6A" : "#7A5238"); k.Box(m, p + V(0, 0.45f, 0), V(1.6f, 0.05f, 0.46f), q, Vector2.one * 0.5f); k.Box(m, p + q * V(0, 0.75f, -0.3f), V(1.6f, 0.36f, 0.05f), q, Vector2.one * 0.5f); },
+                (k, p) => EuroBench(k, p, yaw, Sf("timber", north ? "#6E8A6A" : "#7A5238"), Pt("#202326", 0.45f))); }
     }
 }

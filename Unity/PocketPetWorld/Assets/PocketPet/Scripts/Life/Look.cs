@@ -192,6 +192,18 @@ namespace PocketPet
         /// A flat quad lying on the ground, with UVs in meters so textures tile evenly.
         public static GameObject Ground(Transform parent, Rect area, float y, Material m, string name)
         {
+            // A ramp down to a garage is a hole in every sheet laid over it.
+            if (Basement.All.Count > 0 && y > -0.2f && y < 0.2f && parent != null && parent.rotation == Quaternion.identity && Mathf.Abs(parent.position.y) < 0.2f)
+            {
+                var off = new Vector2(parent.position.x, parent.position.z); var left = new List<Rect> { area };
+                foreach (var b in Basement.All) { var cut = b.Cut; cut.position -= off; if (cut.Overlaps(area)) left = Basement.Without(left, cut); }
+                if (left.Count != 1 || left[0] != area) { var all = new GameObject(name); all.transform.SetParent(parent, false); foreach (var r in left) if (r.width > 0.005f && r.height > 0.005f) Sheet(all.transform, r, y, m, name); return all; }
+            }
+            return Sheet(parent, area, y, m, name);
+        }
+
+        static GameObject Sheet(Transform parent, Rect area, float y, Material m, string name)
+        {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var mesh = new Mesh();
