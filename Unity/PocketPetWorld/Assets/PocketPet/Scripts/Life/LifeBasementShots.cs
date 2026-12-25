@@ -95,9 +95,9 @@ namespace PocketPet
                 MyCar.transform.SetPositionAndRotation(b.World(42.6f, 0, -3), b.Turn); MyCar.Stop(); MyCar.Fuel = 100; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
                 if (first) yield return snap("1521-top-of-ramp", 2);
                 bool ok = false;
-                yield return Go(new[] { (42.6f, 6f), (42.6f, 20f), (42.4f, 30f), (42.4f, 41f), (41, 47.5f), (36, 51.6f), (28, 52), (12, 52), (6, 49.5f), (4, 44), (4, 38), (6, 33.5f), (12, 32), (22, 32) }, first ? new Dictionary<int, string> { { 2, "1522-ramp" }, { 4, "1523-hall" }, { 8, "1524-aisle" }, { 13, "1525-lobby-side" } } : null, r => ok = r);
+                yield return Go(new[] { (42.6f, 6f), (42.6f, 20f), (42.4f, 30f), (42.4f, 41f), (41, 47.5f), (36, 51.6f), (28, 52), (13, 51.4f), (8, 49), (5.2f, 44.5f), (4.6f, 39), (6.4f, 34), (12, 32), (22, 32) }, first ? new Dictionary<int, string> { { 2, "1522-ramp" }, { 4, "1523-hall" }, { 8, "1524-aisle" }, { 13, "1525-lobby-side" } } : null, r => ok = r);
                 Check(name + " drives down and round, " + bumps + " bumps" + where, ok && bumps == 0); bumps = 0; where = "";
-                if (!first) { yield return Go(new[] { (30f, 33f) }, null, r => ok = r); MyCar.transform.SetPositionAndRotation(b.World(24, -b.Deep, 34), Quaternion.Euler(0, 270 + b.Yaw, 0)); yield return Go(new[] { (12f, 34f), (8, 36), (6.4f, 42), (8.4f, 46.6f), (14, 48.4f), (33, 48.6f), (38, 46), (39.8f, 40), (39.8f, 30), (39.8f, 12), (39.8f, -3) }, new Dictionary<int, string> { { 8, "1533-way-out" } }, r => ok = r); Check(name + " drives back out, " + bumps + " bumps" + where + " ends " + At(MyCar.transform.position), ok && bumps == 0 && Basement.Here == null); MyCar.Bumped -= Bump; continue; }
+                if (!first) { MyCar.transform.SetPositionAndRotation(b.World(24, -b.Deep, 34), Quaternion.Euler(0, 270 + b.Yaw, 0)); yield return Go(new[] { (12f, 34f), (8, 36), (6.4f, 42), (8.4f, 46.6f), (14, 48.4f), (33, 48.6f), (38, 46), (39.8f, 40), (39.8f, 30), (39.8f, 12), (39.8f, -3) }, new Dictionary<int, string> { { 8, "1533-way-out" } }, r => ok = r); Check(name + " drives back out, " + bumps + " bumps" + where + " ends " + At(MyCar.transform.position), ok && bumps == 0 && Basement.Here == null); MyCar.Bumped -= Bump; continue; }
                 MyCar.Bumped -= Bump;
 
                 // Into the first of your own bays.
@@ -114,6 +114,7 @@ namespace PocketPet
                 OpenFloorPicker(); yield return snap("1534-tower-buttons", 1.5f); Hud.CloseModal();
                 StartCoroutine(RideToGarage(b)); w = 0; yield return null; while ((towerRide || garageRide) && w < 60) { w += Time.deltaTime; yield return null; }
                 Check("back in the garage, " + At(You.transform.position) + " feet " + ParkingGarage.FootY.ToString("0.0"), Basement.Here == b && !InTower && Mathf.Abs(ParkingGarage.FootY + b.Deep) < 0.1f); yield return snap("1535-back-down", 1.5f);
+                Note("  camera " + At(Rig.Cam.transform.position) + " turned " + Rig.Cam.transform.eulerAngles.ToString("0") + " mode " + Rig.Mode + " shoulder " + Rig.Shoulder + " follows " + (Rig.FollowTarget != null ? Rig.FollowTarget.name : "nothing") + " you face " + You.transform.eulerAngles.y.ToString("0") + " riding " + Basement.Riding);
 
                 // Up the ramp on foot, and the car is still there after closing the game.
                 You.WalkTo(b.World(39.6f, 0, -2)); w = 0; while (You.Moving && w < 70) { w += Time.deltaTime; yield return null; } Check("walked up the ramp to the street, " + At(You.transform.position) + " feet " + ParkingGarage.FootY.ToString("0.0"), b.Local(You.transform.position.x, You.transform.position.z).y < 0 && Mathf.Abs(ParkingGarage.FootY) < 0.1f);

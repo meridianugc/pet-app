@@ -65,7 +65,7 @@ namespace PocketPet
             }
         }
 
-        const float CabCut = -0.7f;       // where the garage's shaft ends and the tower's glass one takes over
+        const float CabCut = -2.6f;       // where the garage's shaft ends and the tower's glass one takes over: your head is still under the street
 
         IEnumerator RideFromGarage(Basement b, int floor)
         {
