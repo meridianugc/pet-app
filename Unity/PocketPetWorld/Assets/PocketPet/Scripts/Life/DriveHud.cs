@@ -288,11 +288,48 @@ namespace PocketPet
         readonly List<(GameObject go, Rect area)> mapBits = new List<(GameObject, Rect)>();
         Vector2 mapCulledAt = new Vector2(99999, 0);
 
+        // Abroad the minimap shows the country instead: its own strips and pins, laid under the waypoint.
+        Abroad.Land mapLand; int mapLandWays;
+        readonly List<MapArt> landArt = new List<MapArt>();
+        readonly List<(GameObject go, Vector2 at)> landPins = new List<(GameObject, Vector2)>();
+
+        /// The pins to show in a country: where, what color, and is it yours. Set by Life.
+        public Func<Abroad.Land, List<(Vector2 at, Color color, bool mine)>> PinsAbroad;
+
+        /// Puts a country's map on the minimap (or, with null, home's back).
+        void ShowLand(Abroad.Land l)
+        {
+            if (l == mapLand && (l == null || l.Ways.Count == mapLandWays)) return;
+            mapLand = l; mapLandWays = l == null ? 0 : l.Ways.Count; mapCulledAt = new Vector2(99999, 0);
+            foreach (var a in landArt) if (a != null) Destroy(a.gameObject);
+            foreach (var p in landPins) if (p.go != null) Destroy(p.go);
+            landArt.Clear(); landPins.Clear();
+            if (l == null) return;
+            // Everything is drawn around the country's middle, so far from home the numbers stay small.
+            landArt.AddRange(MapArt.Lay(l, mapContent, l.Origin, MapScale));
+            for (int i = 0; i < landArt.Count; i++) { landArt[i].rectTransform.anchoredPosition = l.Origin * MapScale; landArt[i].transform.SetSiblingIndex(i); }
+            int under = landArt.Count;
+            if (PinsAbroad != null)
+                foreach (var (at, color, mine) in PinsAbroad(l))
+                {
+                    var dot = Ui.Panel("Pin", mapContent, Color.white, true); dot.type = Image.Type.Simple; dot.raycastTarget = false;
+                    float size = mine ? 25 : 17; Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at * MapScale, new Vector2(size, size));
+                    var rim = Ui.Panel("Fill", dot.transform, color, true); rim.type = Image.Type.Simple; rim.raycastTarget = false; Ui.Stretch(rim.rectTransform, 3, 3, 3, 3);
+                    dot.transform.SetSiblingIndex(under++); dot.gameObject.SetActive(false); landPins.Add((dot.gameObject, at));
+                }
+        }
+
+        /// Bought or sold something abroad: draw its pins again next time.
+        public void PinsChanged() { if (mapLand != null) mapLandWays = -1; }
+
         void CullMap(Vector2 at)
         {
+            ShowLand(Abroad.Here != null && Abroad.Here.Built && Abroad.Here.Area.Contains(at) ? Abroad.Here : null);
             if ((at - mapCulledAt).sqrMagnitude < 15 * 15) return;
             mapCulledAt = at;
             const float r = 92 / MapScale + 30;     // the circle, and room to drive before the next look
+            foreach (var a in landArt) a.Near(at, r);
+            foreach (var (go, p) in landPins) { bool on = (p - at).sqrMagnitude < r * r; if (go.activeSelf != on) go.SetActive(on); }
             foreach (var (go, area) in mapBits)
             {
                 bool on = area.xMin < at.x + r && area.xMax > at.x - r && area.yMin < at.y + r && area.yMax > at.y - r;

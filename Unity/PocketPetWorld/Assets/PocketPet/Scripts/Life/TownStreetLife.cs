@@ -24,19 +24,23 @@ namespace PocketPet
             return k;
         }
 
-        readonly Dictionary<Vector2Int, Kit> lampKits = new Dictionary<Vector2Int, Kit>();
-        /// What only shows after dark: the bright lamp glass and the light it throws on the ground.
-        Kit LampKit(Vector3 p)
+        /// Where the lamps of a patch go. They're put up the first time you come near, each on its own, so it can be knocked down.
+        readonly Dictionary<Vector2Int, List<(Vector3 at, Vector3 toRoad)>> lampSpots = new Dictionary<Vector2Int, List<(Vector3, Vector3)>>();
+
+        void PutUpLamps(Transform patch, Vector3 c)
         {
-            var key = new Vector2Int(Mathf.FloorToInt(p.x / StreetCell), Mathf.FloorToInt(p.z / StreetCell));
-            if (!lampKits.TryGetValue(key, out var k)) { k = new Kit(); lampKits[key] = k; }
-            return k;
+            var key = new Vector2Int(Mathf.FloorToInt(c.x / StreetCell), Mathf.FloorToInt(c.z / StreetCell));
+            if (!lampSpots.TryGetValue(key, out var spots)) return;
+            lampSpots.Remove(key);
+            var holder = new GameObject("City lamps"); holder.transform.SetParent(patch, false);
+            foreach (var (at, toRoad) in spots) PocketPet.Pole.Stand(holder.transform, "city", at, Quaternion.LookRotation(toRoad), 7.2f, Vector3.forward, LampGlows, CityLamp, null, false);
+            Sightline.Add(holder);      // not drawn while buildings hide them
         }
 
-        /// A cast-iron post: stepped foot, fluted shaft, an arm over the road and a lantern over the sidewalk.
-        static void CityLamp(Kit k, Kit lit, Vector3 c, Vector3 toRoad, Vector3 along)
+        /// A cast-iron post: stepped foot, fluted shaft, an arm over the road (z) and a lantern over the sidewalk.
+        static void CityLamp(Kit k, Kit lit, Kit glare)
         {
-            var iron = Pt("#20262A", 0.5f); var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex("#FFE2A8")); var dim = Pt("#E9E2CF", 0.6f);
+            var iron = Pt("#20262A", 0.5f); var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex("#FFE2A8")); var dim = Pt("#E9E2CF", 0.5f); Vector3 c = Vector3.zero, toRoad = Vector3.forward, along = Vector3.right;
             k.Cyl(iron, c, 0.2f, 0.22f, 10); k.Cyl(iron, c + up * 0.22f, 0.15f, 0.5f, 10, true, 0.5f, 0.1f); k.Cyl(iron, c + up * 0.72f, 0.12f, 0.06f, 10);
             k.Cyl(iron, c + up * 0.78f, 0.085f, 6.4f, 8, true, 0.5f, 0.055f); k.Dome(iron, c + up * 7.18f, 0.08f, 0.12f, 8, 2);
             // Out over the road in a curve.
@@ -51,7 +55,7 @@ namespace PocketPet
             k.Tube(iron, c + up * 3.9f, hang + up * 0.35f, 0.025f, 5, false); k.Tube(iron, c + up * 3.45f, hang + up * 0.32f + toRoad * 0.1f, 0.016f, 5, false);
             k.Cyl(iron, hang + up * 0.18f, 0.17f, 0.16f, 8, true, 0.5f, 0.05f); k.Cyl(dim, hang - up * 0.16f, 0.09f, 0.34f, 8, true, 0.5f, 0.14f); lit.Cyl(glass, hang - up * 0.165f, 0.095f, 0.345f, 8, false, 0.5f, 0.145f);
             // Light on the ground.
-            void Pool(Vector3 at, float wide, float deep) { var a = along * wide; var b = toRoad * deep; Vector3 p0 = at - a - b, p1 = at - a + b, p2 = at + a + b, p3 = at + a - b; if (Vector3.Cross(p1 - p0, p3 - p0).y < 0) { var t = p1; p1 = p3; p3 = t; } lit.Quad(LampPool, p0, p1, p2, p3, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
+            void Pool(Vector3 at, float wide, float deep) { var a = along * wide; var b = toRoad * deep; Vector3 p0 = at - a - b, p1 = at - a + b, p2 = at + a + b, p3 = at + a - b; if (Vector3.Cross(p1 - p0, p3 - p0).y < 0) { var t = p1; p1 = p3; p3 = t; } glare.Quad(LampPool, p0, p1, p2, p3, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
             Pool(c + toRoad * 2.6f + up * 0.05f, 7.5f, 5.2f); Pool(c - toRoad * 0.9f + up * 0.15f, 3.2f, 1.9f);
         }
         static Material lampPool;
@@ -202,7 +206,10 @@ namespace PocketPet
                         {
                             var c = At(s, curb);
                             if (RawDeck(c.x, c.z, 3) > 0 || Crowded(c, 0.35f)) continue;
-                            CityLamp(StreetKit(c), LampKit(c), c, toRoad, sideOf);
+                            StreetKit(c);       // the patch they'll stand on
+                            var key = new Vector2Int(Mathf.FloorToInt(c.x / StreetCell), Mathf.FloorToInt(c.z / StreetCell));
+                            if (!lampSpots.TryGetValue(key, out var spots)) lampSpots[key] = spots = new List<(Vector3, Vector3)>();
+                            spots.Add((c, toRoad));
                         }
                         // Benches, trash cans and planters on the building side.
                         for (float s = s0 + 7; s < s1 - 2; s += 22)
@@ -262,12 +269,10 @@ namespace PocketPet
                 var c = new Vector3((kv.Key.x + 0.5f) * StreetCell, 0, (kv.Key.y + 0.5f) * StreetCell);
                 var go = kv.Value.Build(root, "Street life " + kv.Key, false);
                 if (go == null) continue;
-                if (lampKits.TryGetValue(kv.Key, out var lit))
-                    foreach (var r in lit.Build(go.transform, "Lamp light", false, true).GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; LampGlows.Add(r); }
                 streetPatches.Add((go, c));
                 go.SetActive(false);
             }
-            streetKits.Clear(); lampKits.Clear();
+            streetKits.Clear();
             solidGrid.Clear();
         }
 
@@ -361,6 +366,7 @@ namespace PocketPet
             {
                 bool on = Mathf.Abs(c.x - cam.x) < StreetShown && Mathf.Abs(c.z - cam.z) < StreetShown;
                 if (on && plants.Count > 0 && !go.activeSelf) PlantPatch(go, c);
+                if (on && !go.activeSelf && lampSpots.Count > 0) PutUpLamps(go.transform, c);
                 if (go.activeSelf != on) go.SetActive(on);
             }
         }

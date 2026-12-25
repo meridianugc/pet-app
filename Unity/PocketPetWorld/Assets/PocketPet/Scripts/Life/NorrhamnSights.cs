@@ -460,26 +460,19 @@ namespace PocketPet
         {
             var k = K(-2150, -1100);
             var tarmac = Look.Asphalt();
-            var yellowM = Shapes.Mat(Shapes.Hex("#E8C23A"), 0.3f);
-            k.Ground(tarmac, L.R(-2760, -1272.5f, -1640, -1227.5f), 0.015f, 0.25f);
-            for (float x = -2690; x < -1710; x += 30) k.Box(white, P(x, 0.03f, -1250), new Vector3(15, 0.01f, 0.6f), 0, 0.5f, true);
-            for (int b = 0; b < 8; b++) { k.Box(white, P(-2740, 0.03f, -1268 + b * 4.6f + 2), new Vector3(16, 0.01f, 1.8f), 0, 0.5f, true); k.Box(white, P(-1660, 0.03f, -1268 + b * 4.6f + 2), new Vector3(16, 0.01f, 1.8f), 0, 0.5f, true); }
-            for (float x = -2750; x <= -1650; x += 30) { k.Box(lamp, P(x, 0.2f, -1273.5f), new Vector3(0.3f, 0.3f, 0.3f), 0, 0.5f); k.Box(lamp, P(x, 0.2f, -1226.5f), new Vector3(0.3f, 0.3f, 0.3f), 0, 0.5f); }
-            k.Ground(tarmac, L.R(-2700, -1212, -1700, -1194), 0.014f, 0.25f);
-            for (float x = -2690; x < -1710; x += 8) k.Box(yellowM, P(x, 0.025f, -1203), new Vector3(4, 0.01f, 0.3f), 0, 0.5f, true);
-            k.Ground(concrete, L.R(-2380, -1194, -1920, -1086), 0.013f, 0.1f);
+            Town.EuroAirfield(L, K, tarmac, concrete, grass, white);
             // The terminal, the tower, the hangars and everything round the jets.
             float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020; Town.EuroAirport(L, K, true);
             Solid(tx0 - 0.5f, tz0, tx1 + 0.5f, tz1);
-            Jet.Letters(L.Root, P(-2150, 14.6f, tz1 + 8.4f), 0, "NORRHAMN AIRPORT", "#1E3A5F", 80, 3.4f);
+            Town.EuroRoofSign(L, K(-2150, tz1), P(-2150, 14.6f, tz1 + 8.4f), "NORRHAMN AIRPORT", "#F2F4F7", "#1E3A5F", 80, 3.4f, true);
             Jet.Letters(L.Root, P(-2150, 5.95f, tz1 + 2.4f), 0, "AVGÅNGAR · ANKOMSTER", "#1E3A5F", 14, 0.9f);
-            k.Ground(tarmac, L.R(-2420, -1006, -1880, -994), 0.014f, 0.25f);
+            for (float x = -2420; x < -1880; x += 180) K(x + 90, -1000).Ground(tarmac, L.R(x, -1006, x + 180, -994), 0.022f, 0.25f);
             L.Roads.Add(L.R(-2420, -1006, -1880, -994));
-            k.Ground(tarmac, L.R(-2400, -990, -1900, -930), 0.013f, 0.25f);
+            for (float x = -2400; x < -1900; x += 125) K(x + 62, -960).Ground(tarmac, L.R(x, -990, x + 125, -930), 0.02f, 0.25f);
             L.Parking.Add(L.R(-2400, -990, -1900, -930));
-            for (float x = -2395; x < -1905; x += 3.2f) { k.Box(white, P(x, 0.03f, -976), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); k.Box(white, P(x, 0.03f, -944), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); }
-            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.6f) ParkedCar(K(-2394 + c * 7, -976), P(-2393.4f + c * 7, -976.2f), 0);
-            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.5f) ParkedCar(K(-2394 + c * 7, -944), P(-2393.4f + c * 7, -944.2f), 180);
+            for (float x = -2395; x < -1905; x += 3.2f) if (Mathf.Abs(x + 2150) > 9) { K(x, -976).Box(white, P(x, 0.032f, -976), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); K(x, -944).Box(white, P(x, 0.032f, -944), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); }
+            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.6f && Mathf.Abs(-2393.4f + c * 7 + 2150) > 9) ParkedCar(K(-2394 + c * 7, -976), P(-2393.4f + c * 7, -976.2f), 0);
+            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.5f && Mathf.Abs(-2393.4f + c * 7 + 2150) > 9) ParkedCar(K(-2394 + c * 7, -944), P(-2393.4f + c * 7, -944.2f), 180);
             // Taxis at the rank and the car rental kiosk.
             for (int t = 0; t < 3; t++)
             {
