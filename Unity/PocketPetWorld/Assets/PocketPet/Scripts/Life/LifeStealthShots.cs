@@ -43,6 +43,7 @@ namespace PocketPet
                 if (calm) { MakeCalm(f, at); f.RoundAt = Time.time + 9999; } else { f.Think = Time.time + 9999; f.Strafe = 0; }
                 f.Body.transform.rotation = Quaternion.Euler(0, yaw, 0); return f;
             }
+            void At2(Foe f) => Round(f.Pos, f.Body.transform.eulerAngles.y, new Vector3(0.8f, 1.6f, 2.4f), 1);
             void Clean() { LetGoOf(); ClearFoes(); callers.Clear(); foreach (var c in UnityEngine.Object.FindObjectsByType<Corpse>(FindObjectsSortMode.None)) Destroy(c.gameObject); firing = false; Save.wanted = 0; }
             IEnumerator Grabbed(float t) { yield return Until(() => grab == null || grab.T >= t, 6); }
 
@@ -184,6 +185,15 @@ namespace PocketPet
             keepWanted = true; Save.wanted = 0; bool seen = Witnessed(street, 0, true); Check("somebody watching does", seen && callers.Count > 0 && Save.wanted == 0, "seen " + seen + ", callers " + callers.Count);
             yield return Play(2.5f); Rig.Mode = CameraRig.View.Overview; yield return Still("1082-witness"); if (witness != null) { Look(witness.transform.position + witness.transform.forward * 2 + Vector3.up * 1.6f, witness.transform.position + Vector3.up * 1.2f); yield return Still("1083-witness-close"); }
             yield return Until(() => Save.wanted > 0, 9); Check("and then the police are coming", Save.wanted > 0, "wanted " + Save.wanted); keepWanted = false; Save.wanted = 0;
+
+            // A contract, up close.
+            Clean(); Stand(street, 90); gunOut = false; yield return Play(0.3f); int before2 = Save.dirty, jobs = Save.contractsDone; AcceptCloseHit(); Check("Vic has somebody for you", closeHit != null, closeHit == null ? "nobody" : closeHit.Name + " at " + closeHit.At);
+            if (closeHit != null)
+            {
+                closeHit.At = Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100); Stand(alley + Vector3.forward * 5, 180); yield return Play(1); yield return Still("1088-contract-card");
+                var mark = closeHit.Target; Check("they're there, with friends", mark != null && foes.Count > 1 && mark.Calm, foes.Count + " people");
+                if (mark != null) { At2(mark); yield return Still("1089-contract"); foreach (var f in foes) f.Wary = 0; gunOut = knifeOut = true; StartGrab(mark, KnifeHands.Move.Cut); yield return Until(() => grab == null, 5); yield return Play(0.3f); Check("a quiet one pays extra", Save.contractsDone == jobs + 1 && Save.dirty - before2 >= 9000 + QuietBonus, "$" + (Save.dirty - before2)); }
+            }
 
             // Vic's knives, a gun's page, the weapon wheel.
             Clean(); if (witness != null) Destroy(witness.gameObject); gunOut = false; Save.knives.Clear(); Save.knives.Add(1); Save.money = 5000; Rig.Mode = CameraRig.View.Overview; yield return Play(0.3f);

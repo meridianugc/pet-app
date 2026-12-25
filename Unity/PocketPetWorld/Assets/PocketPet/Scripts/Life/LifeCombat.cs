@@ -200,6 +200,7 @@ namespace PocketPet
             PoliceTick(dt);
             WantedTick(dt);
             JobTick(dt);
+            CloseHitTick();
             RaidTick(dt);
             RangeTick(dt);
             DeployTick();
