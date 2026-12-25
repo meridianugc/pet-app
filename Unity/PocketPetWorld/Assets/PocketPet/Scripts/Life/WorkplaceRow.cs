@@ -98,7 +98,7 @@ namespace PocketPet
             Stander("customer", "Suit_Male", seed + 6, V(7.4f, 0, 5.4f), 20, PocketPet.Gesture.Kind.Arms);
             BizBoss("Casual_Bald", V(14.0f, 0, 2.2f), 260, PocketPet.Gesture.Kind.Clipboard);
             yield return null;
-            RowDesk(V(15.9f, 0, 4.0f), color);
+            RowDesk(V(15.9f, 0, 4.5f), color);
         }
 
         /// The owner's desk where the usual corner is taken: you sit with your back to the glass.
@@ -182,6 +182,8 @@ namespace PocketPet
             Put(new[] { "mirrorWall" }, V(17.97f, 0, 5.0f), 270, V(2.0f, 2.3f, 0.06f), false); Rug(V(16.8f, 0.012f, 5.0f), V(1.6f, 0.01f, 1.6f), "#2F6F6A"); var mirror = Group("Fitting mirror", V(17.7f, 0, 5.0f)); var mc = mirror.AddComponent<BoxCollider>(); mc.center = V(0, 1.1f, 0); mc.size = V(0.5f, 2.2f, 2.0f); Station(mirror, "mirror", "Fitting mirror", V(16.5f, 0, 5.0f), 90);
             foreach (var x in new[] { 6.4f, 7.6f }) Put(new[] { "mannequin" }, V(x, 0, 1.2f), 180, V(0.5f, 1.8f, 0.4f));
             Put(new[] { "loungeDesignChair" }, V(11.2f, 0, 1.4f), 0, V(0.8f, 0.85f, 0.8f)); RowSeat("seat", "Armchair", V(11.2f, 0, 1.5f), 0, 0.42f, V(11.2f, 0, 2.6f)); Put(new[] { "sideTable" }, V(12.2f, 0, 1.2f), 0, V(0.5f, 0.5f, 0.45f)); Put(new[] { "pottedPlant" }, V(3.6f, 0, 0.9f), 0, V(0.6f, 1.3f, 0.6f));
+            // Unclaimed for ninety days, so it's for sale.
+            foreach (var x in new[] { 14.2f, 16.4f }) Put(new[] { "clothesRail" }, V(x, 0, 1.6f), 0, V(1.8f, 1.6f, 0.5f)); Town.Sign(P(17.95f, 2.6f, 2.2f), 270, "NEVER PICKED UP · $10", "#2F6F6A", 2.4f, 0.42f, root);
             yield return null;
             BizBoss("Suit_Female", V(13.4f, 0, 6.4f), 220, PocketPet.Gesture.Kind.Clipboard);
             yield return null;
@@ -226,6 +228,8 @@ namespace PocketPet
             var juke = Group("Jukebox", V(17.55f, 0, 5.4f)); Put(new[] { "jukebox" }, V(17.55f, 0, 5.4f), 270, V(1.0f, 1.65f, 0.62f)); Station(juke, "jukebox", "Jukebox", V(16.3f, 0, 5.4f), 90); Put(new[] { "pottedPlant" }, V(17.3f, 0, 0.9f), 0, V(0.6f, 1.2f, 0.6f));
             Town.Sign(P(17.95f, 2.65f, 5.4f), 270, "HITS ALL NIGHT", "#C22A30", 2.2f, 0.4f, root); Town.Sign(P(0.05f, 2.2f, 7.4f), 90, "PIE  COFFEE  PIE", "#2F8F8A", 2.6f, 0.46f, root);
             yield return null;
+            // A table on its own by the jukebox.
+            { const float x = 15.2f, z = 3.2f; Put(new[] { "dinerTable" }, V(x, 0, z), 0, V(1.05f, 0.76f, 1.0f)); foreach (int e in new[] { -1, 1 }) Put(new[] { "chairModernCushion" }, V(x + e * 0.85f, 0, z), e < 0 ? 90 : 270, V(0.5f, 0.9f, 0.5f), false); Sitter("couple", "OldClassy_Female", seed + 9, V(x - 0.85f, 0, z), 90, PocketPet.Gesture.Kind.Sip); Put(new[] { "dinerPlate" }, V(x - 0.3f, 0.765f, z - 0.1f), 0, V(0.27f, 0.1f, 0.27f), false); }
             BizBoss("Worker_Female", V(13.6f, 0, 6.2f), 230, PocketPet.Gesture.Kind.Arms);
             yield return null;
             CeoDesk(color);
