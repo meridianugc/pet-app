@@ -67,7 +67,7 @@ namespace PocketPet
         /// From the vault: up the elevator and out you go.
         IEnumerator SuperUp()
         {
-            if (liftBusy || superOut || InCar) yield break;
+            if (liftBusy || superOut || InCar || !CanDriveOut()) yield break;
             liftBusy = true;
             // Your own car might be sitting in the garage up top: roll it out to the driveway.
             if (CarInGarage)

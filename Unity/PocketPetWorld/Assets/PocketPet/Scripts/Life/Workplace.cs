@@ -47,6 +47,9 @@ namespace PocketPet
             if (id == "biz" && NextBizRoom == "field") { w.W = FieldRoomSize.x; w.D = FieldRoomSize.y; }
             if (id == "gunroom") { w.W = HideTunnel + HideW; w.D = HideD; }
             if (id == "tower") { w.W = TowerW; w.D = TowerD; }
+            if (id == "warehouse") { w.W = WareW; w.D = WareD; }
+            if (id == "station") { w.W = StationW; w.D = StationD; }
+            if (id == "residence") { w.W = ResW; w.D = ResD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
@@ -71,6 +74,9 @@ namespace PocketPet
                 case "guns": w.steps = w.OutfittersSteps(); break;
                 case "villa": w.steps = w.VillaInsideSteps(); break;
                 case "vault": w.Vault(); break;
+                case "warehouse": w.steps = w.WarehouseSteps(); break;
+                case "station": w.steps = w.TunnelStationSteps(); break;
+                case "residence": w.steps = w.ResidenceSteps(); break;
                 case "gunroom": w.GunRoom(); break;
                 case "club": w.steps = w.ClubSteps(); break;
                 case "lounge": w.steps = w.LoungeSteps(); break;
