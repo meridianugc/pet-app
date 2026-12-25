@@ -94,7 +94,7 @@ namespace PocketPet
         }
 
         /// A vest on its own, for the shop: the middle of the chest at the parent's origin, facing forward.
-        public static GameObject Show(Transform parent, int kind)
+        public static GameObject Show(Transform parent, int kind, int holes = 0)
         {
             var go = new GameObject("Vest");
             go.transform.SetParent(parent, false);
@@ -106,7 +106,8 @@ namespace PocketPet
             made.transform.localScale *= 0.95f;
             foreach (var r in made.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                if (!r.name.EndsWith("_LOD0") || r.name.StartsWith("Hair")) { r.enabled = false; Destroy(r.gameObject); continue; }
+                bool hole = r.name.Contains("_Hit") && r.name[r.name.Length - 1] - '0' <= holes;
+                if (!hole && (!r.name.EndsWith("_LOD0") || r.name.StartsWith("Hair"))) { r.enabled = false; Destroy(r.gameObject); continue; }
                 Dress(r, kind, null);
             }
             return go;
@@ -115,11 +116,13 @@ namespace PocketPet
         /// Bullet holes for the armor that's gone: none at full, all seven when it's nearly shot through.
         public void Wear(float left)
         {
-            int n = Mathf.Clamp(Mathf.CeilToInt((1 - left) * Holes - 0.2f), 0, Holes);
+            int n = HolesAt(left);
             if (n == shown) return;
             shown = n;
             foreach (var h in holes) if (h.go != null) h.go.SetActive(h.n <= n);
         }
+
+        public static int HolesAt(float left) => Mathf.Clamp(Mathf.CeilToInt((1 - left) * Holes - 0.2f), 0, Holes);
 
         public int HolesShown => Mathf.Max(0, shown);
 
@@ -145,9 +148,9 @@ namespace PocketPet
             for (int i = 0; i < m.Length; i++)
             {
                 string n = m[i] != null ? m[i].name : "";
-                if (n.StartsWith("VestHard")) m[i] = Mat(kind, "Hard", "#FFFFFF", 1, 0.5f, 0.2f);
+                if (n.StartsWith("VestHard")) m[i] = Mat(kind, "Hard", "#FFFFFF", 2.4f, 0.5f, 0.2f);
                 else if (n.StartsWith("VestColor")) m[i] = Mat(kind, "Color", "#FFFFFF", 1, 0.12f, 0.3f);
-                else m[i] = Mat(kind, "Cloth", cloth ?? Arms.Armor[kind].color, kind == 1 && cloth == null ? 4f : 5f, 0.16f, 0.6f);
+                else m[i] = Mat(kind, "Cloth", cloth ?? (kind == 2 ? "#44474B" : Arms.Armor[kind].color), kind == 1 && cloth == null ? 4f : 5f, 0.16f, 0.6f);
             }
             r.sharedMaterials = m;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
