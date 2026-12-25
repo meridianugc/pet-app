@@ -220,9 +220,9 @@ namespace PocketPet
 
         // ---------- Water effects ----------
 
-        void SeaSplash(Vector3 at, float size)
+        void SeaSplash(Vector3 at, float size, float top = Workplace.SeaY)
         {
-            var go = new GameObject("Splash"); go.transform.position = new Vector3(at.x, Workplace.SeaY + 0.1f, at.z);
+            var go = new GameObject("Splash"); go.transform.position = new Vector3(at.x, top + 0.1f, at.z);
             var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main; main.duration = 0.3f; main.loop = false; main.startLifetime = 1.4f + size * 0.2f; main.startSpeed = 5 + size * 3; main.startSize = 0.8f + size * 0.5f;
             main.startColor = new Color(0.92f, 0.96f, 1f, 0.85f); main.gravityModifier = 1.1f; main.maxParticles = 80;

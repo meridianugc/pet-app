@@ -54,15 +54,15 @@ namespace PocketPet
 
             // A scenic flight, from the hangar to the flare.
             int m0 = Save.money;
-            StartCoroutine(FieldFlight(0, false));
+            StartCoroutine(FieldFlight());
             yield return snap("1276-taxi", 4.0f);
             float w = 0;
             while (fieldFlying && (fieldPlane == null || fieldPlane.position.y < 12) && w < 60) { w += Time.unscaledDeltaTime; yield return null; }
             yield return snap("1277-takeoff", 0.2f);
             w = 0; while (fieldFlying && (fieldPlane == null || fieldPlane.position.z > 300) && w < 90) { w += Time.unscaledDeltaTime; yield return null; }
             yield return snap("1278-over-silver-bay", 0.2f);
-            w = 0; while (fieldFlying && (miniPanel == null || !miniPanel.gameObject.activeInHierarchy) && w < 90) { w += Time.unscaledDeltaTime; yield return null; }
-            yield return snap("1279-flare", 0.4f);
+            w = 0; while (fieldFlying && fieldPlane != null && fieldPlane.position.y > 12 && w < 90) { w += Time.unscaledDeltaTime; yield return null; }
+            yield return snap("1279-landing", 0.4f);
             w = 0; while (fieldFlying && w < 240) { w += Time.unscaledDeltaTime; yield return null; }
             log.AppendLine("scenic flight: done " + !fieldFlying + " in " + w.ToString("F0") + "s after the flare, paid " + (Save.money - m0) + ", flights " + Save.fieldFlights);
             yield return snap("1280-back-at-the-hangar", 1.2f);
