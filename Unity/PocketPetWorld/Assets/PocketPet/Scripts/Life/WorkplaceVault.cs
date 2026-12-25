@@ -25,14 +25,15 @@ namespace PocketPet
             {
                 Floor = "terrazzo", FloorHex = "#4A4E56", Wall = "concrete", WallHex = "#8E9196", Back = "slabs", BackHex = "#6A6F78", Dado = "paint", DadoHex = "#2B3038", DadoH = 0.5f, Trim = "#3A3F48", Frame = "#1A1C20",
                 Ceil = "truss", CeilHex = "#5A5F68", H = 3.7f, Lamp = "panel", Glow = "#F2F8FF", Light = "#EAF4FF", View = null, Power = 2.2f, Decor = Furnish("#5A4232", "#2B3038", "#C8322B", "#C9CED2", "#2F3542", "#25272B", true, 1)
-            }, 0, W, Doorway(2, 2.2f), Doorway(3, TunnelZ, 2.7f, 2.7f));
+            }, 0, W, Doorway(2, 2.2f), Doorway(3, TunnelZ, 2.7f, 2.7f), Doorway(0, WareDoorAt, WareDoorW, WareDoorH), Doorway(2, StationDoorAt, StationDoorW, StationDoorH));
+            WareDoors(); SetWareDoor(0); StationDoors(); SetStationDoor(0);
             // Glowing strips along the top of the walls and the floor edge.
             Shapes.Box(root, P(W / 2, 2.9f, D - 0.02f), V(W, 0.06f, 0.06f), cyan, "Strip");
             Shapes.Box(root, P(W / 2, 0.05f, D - 0.04f), V(W, 0.04f, 0.04f), cyan, "Strip");
             foreach (var x in new[] { 0.02f, W - 0.02f }) Shapes.Box(root, P(x, 2.9f, D / 2), V(0.06f, 0.06f, D), cyan, "Strip");
             Town.Sign(P(5.4f, 2.3f, D - 0.03f), 180, "THE VAULT", "#5CE1E6", 3.2f, 0.62f, root);
             VaultTunnelDoor(concrete, steel);
-            Dugout(-0.3f, W + 0.3f, true, false);
+            Dugout(-0.3f, W + 0.3f, true, false, true);
 
             // ----- The car elevator -----
             Shapes.Box(root, P(4.2f, 0.006f, 6.2f), V(3.1f, 0.01f, 5.5f), dark, "Shaft");
@@ -76,7 +77,7 @@ namespace PocketPet
                 Shapes.Box(root, P(9.4f + i * 2.8f, 0.006f, 6.6f), V(0.1f, 0.01f, 5.0f), white, "Bay line");
             for (int i = 0; i < 3; i++)
             {
-                Town.Sign(P(10.8f + i * 2.8f, 2.5f, D - 0.03f), 180, "BAY " + (i + 2), "#3A3F4C", 1.3f, 0.4f, root);
+                Town.Sign(P(10.8f + i * 2.8f, i == 0 ? 3.3f : 2.5f, D - 0.03f), 180, "BAY " + (i + 2), "#3A3F4C", 1.3f, 0.4f, root);
                 Put(new[] { "carDisc" }, V(10.8f + i * 2.8f, 0, 6.6f), 0, V(2.5f, 0.05f, 2.5f), false);
             }
             // Tire stacks between the bays.

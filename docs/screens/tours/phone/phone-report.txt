@@ -1,0 +1,54 @@
+no photo: maple
+no photo: italy5
+no photo: carwash
+no photo: tattoo
+no photo: spa
+no photo: trattoria
+no photo: gondole
+no photo: hotelf
+no photo: outfit
+no photo: nestnook
+no photo: threadhem
+ok    1100-phone-new opens
+ok    1101-places-new opens
+ok    1102-money-new opens
+ok    bought hotelf
+ok    bought fika
+ok    bought bank
+ok    1104-phone opens
+ok    1105-places opens
+ok    1106-place-hotel opens
+ok    1107-place-home opens
+ok    1108-sale-home-homes opens
+ok    1108-sale-home-business opens
+ok    1108-sale-home-offices opens
+ok    1108-sale-italy-homes opens
+ok    1108-sale-sweden-business opens
+ok    1110-travel opens
+ok    1111-rides opens
+ok    1112-work opens
+ok    1113-people opens
+ok    1114-money opens
+ok    1115-me opens
+ok    1116-street opens
+ok    1117-runners opens
+ok    1118-older-screen opens
+ok    1120-map-home opens
+ok    1121-map-home-mine opens
+ok    1122-map-italy opens
+ok    1123-map-italy-hotel opens
+ok    1124-map-sweden opens
+ok    1125-map-north opens
+ok    1126-world opens
+ok    1127-place-dial opens
+ok    no ticket yet: it asks which seat
+ok    ticket bought
+ok    waypoint is at the home airport
+ok    landed: the ride wheel came up by itself
+ok    still on the way to the hotel
+ok    standing at the hotel door, off by 0.0 m
+ok    1134-phone-in-italy opens
+ok    1135-travel-in-italy opens
+ok    1136-map-in-italy opens
+ok    1137-work-in-italy opens
+done

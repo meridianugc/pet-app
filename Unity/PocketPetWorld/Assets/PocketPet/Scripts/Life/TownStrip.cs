@@ -245,10 +245,11 @@ namespace PocketPet
                 {
                     if (s < 0 && Mathf.Abs(z - t.z) < 8) continue;
                     var p = V(StripX + s * 11.8f, 0, z);
-                    k.Cyl(steel, p, 0.16f, 12, 8, true, 0.5f, 0.1f);
-                    k.Box(steel, p + V(-s * 0.4f, 12, 0), V(0.2f, 0.9f, 2.6f), 0, 0.5f, true, true);
-                    var g = Shapes.Box(holder, p + V(-s * 0.55f, 11.95f, 0), V(0.1f, 0.7f, 2.4f), lamp, "Strip lamp");
-                    LampGlows.Add(g.GetComponent<Renderer>());
+                    k.Beside(h => PocketPet.Pole.Stand(h, "strip" + s, p, Quaternion.identity, 12.2f, Vector3.forward, LampGlows, (post, bulb, glare) =>
+                    {
+                        post.Cyl(steel, Vector3.zero, 0.16f, 12, 8, true, 0.5f, 0.1f); post.Box(steel, V(-s * 0.4f, 12, 0), V(0.2f, 0.9f, 2.6f), 0, 0.5f, true, true);
+                        bulb.Box(lamp, V(-s * 0.55f, 11.95f, 0), V(0.1f, 0.7f, 2.4f), 0, 0.5f, true, true);
+                    }));
                     Solids.Add(new Rect(p.x - 0.2f, p.z - 0.2f, 0.4f, 0.4f));
                 }
             Flush("Light towers");

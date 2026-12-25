@@ -31,7 +31,7 @@ namespace PocketPet
         static readonly Rect Skepps = Rect.MinMaxRect(300, -140, 400, 60);
         static readonly Rect Djuro = Rect.MinMaxRect(450, -200, 1300, 100);
         static readonly Rect South = Rect.MinMaxRect(-3000, -1500, 1400, -260);
-        const float NX0 = -1300, NX1 = 1300, NZ0 = 150, NZ1 = 1100;   // Norrmalm's grid
+        const float NX0 = -1300, NX1 = 1300, NZ0 = 150, NZ1 = 1050;   // Norrmalm's grid
         const float SX0 = -1250, SX1 = 1250, SZ0 = -1400, SZ1 = -420; // Söder's grid (up on the plateau)
         public const float SoderH = 18;
 
@@ -109,6 +109,7 @@ namespace PocketPet
             SoderSights(); yield return null;
             Quays(); yield return null;
             Airport(); yield return null;
+            yield return Town.EuroRoads(L, K, Height, RoadLook());
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             yield return Wilds();
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
@@ -149,6 +150,10 @@ namespace PocketPet
             L.Districts.Add((L.R(-1400, 150, 1400, 1150), "Norrmalm"));
             L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Norrhamn"));
 
+            Color town = Shapes.Hex("#E7DFD0"), park = Shapes.Hex("#86B874"), yard = Shapes.Hex("#CFD3D9");
+            L.Map.Add((L.R(NX0 - 20, NZ0, NX1 + 20, NZ1 + 20), town, 1)); L.Map.Add((L.R(-1250, -1500, 1250, -400), town, 1));
+            foreach (var r in new[] { StadsTip, Gamla, Riddaro, Skepps }) L.Map.Add((L.R(r.xMin, r.yMin, r.xMax, r.yMax), town, 1));
+            L.Map.Add((L.R(203, 153, 297, 447), park, 2)); L.Map.Add((L.R(-2380, -1194, -1920, -1086), yard, 2)); L.Map.Add((L.R(-2700, -1212, -1700, -1194), yard, 2));
             L.Height = Height;
             L.RunwayA = P(-2700, -1250); L.RunwayB = P(-1700, -1250);
             L.Door = P(-2150, -1019.8f); L.DoorStand = P(-2150, -1018.4f);
@@ -219,25 +224,6 @@ namespace PocketPet
                     var m = pick((x + x1) / 2, (z + z1) / 2, slope);
                     K((x + x1) / 2, (z + z1) / 2).Quad(m, P(x, h00, z), P(x, h01, z1), P(x1, h11, z1), P(x1, h10, z), new Vector2(x, z) * 0.1f, new Vector2(x, z1) * 0.1f, new Vector2(x1, z1) * 0.1f, new Vector2(x1, z) * 0.1f);
                 }
-        }
-
-        /// A road strip that follows the ground (local a to b, straight).
-        static void DrapedRoad(Vector2 a, Vector2 b, float w)
-        {
-            var d = (b - a); float len = d.magnitude; d /= len;
-            var side = new Vector2(d.y, -d.x) * (w / 2);
-            for (float s = 0; s < len - 0.01f; s += 4)
-            {
-                float e = Mathf.Min(len, s + 4);
-                var p0 = a + d * s; var p1 = a + d * e;
-                var l0 = p0 - side; var r0 = p0 + side; var l1 = p1 - side; var r1 = p1 + side;
-                var k = K((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
-                Vector3 Y(Vector2 q) => P(q.x, Height(q.x, q.y) + 0.06f, q.y);
-                if (Vector3.Cross(Y(r0) - Y(l0), Y(l1) - Y(l0)).y > 0) k.Quad(asphalt, Y(l0), Y(r0), Y(r1), Y(l1), l0 * 0.25f, r0 * 0.25f, r1 * 0.25f, l1 * 0.25f);
-                else k.Quad(asphalt, Y(l0), Y(l1), Y(r1), Y(r0), l0 * 0.25f, l1 * 0.25f, r1 * 0.25f, r0 * 0.25f);
-            }
-            var lo = Vector2.Min(a, b) - Vector2.one * (w / 2); var hi = Vector2.Max(a, b) + Vector2.one * (w / 2);
-            L.Roads.Add(L.R(lo.x, lo.y, hi.x, hi.y));
         }
 
         // ---------- Bridges and quays ----------
@@ -343,41 +329,86 @@ namespace PocketPet
 
         static void Streets()
         {
-            foreach (var x in nxs)
+            var V = new System.Func<float, float, Vector2>((x, z) => new Vector2(x, z));
+            for (int i = 0; i < nxs.Count; i++)
             {
-                float w = StreetW(x, false);
+                float x = nxs[i], w = StreetW(x, false);
                 L.Roads.Add(L.R(x - w / 2, NZ0, x + w / 2, NZ1));
-                K(x, 600).Ground(asphalt, L.R(x - w / 2 + 1.6f, NZ0, x + w / 2 - 1.6f, NZ1), 0.012f, 0.25f);
+                for (float z = NZ0; z < NZ1; z += 200) K(x, z + 50).Ground(asphalt, L.R(x - w / 2 + 1.6f, z, x + w / 2 - 1.6f, Mathf.Min(NZ1, z + 200)), 0.012f, 0.25f);
+                Town.EuroStreet(L, NorrUp[i % NorrUp.Length], w - 3.2f, w > 12, V(x, NZ0), V(x, NZ1), reserved);
             }
-            foreach (var z in nzs)
+            for (int i = 0; i < nzs.Count; i++)
             {
-                float w = StreetW(z, false);
+                float z = nzs[i], w = StreetW(z, false);
                 L.Roads.Add(L.R(NX0, z - w / 2, NX1, z + w / 2));
                 for (float x = NX0; x < NX1; x += 200) K(x + 100, z).Ground(asphalt, L.R(x, z - w / 2 + 1.6f, x + 200, z + w / 2 - 1.6f), 0.013f, 0.25f);
+                Town.EuroStreet(L, NorrAcross[i % NorrAcross.Length], w - 3.2f, w > 12, V(NX0, z), V(NX1, z), reserved);
             }
-            foreach (var x in sxs)
+            for (int i = 0; i < sxs.Count; i++)
             {
-                float w = StreetW(x, true);
+                float x = sxs[i], w = StreetW(x, true);
                 L.Roads.Add(L.R(x - w / 2, SZ0, x + w / 2, SZ1));
                 for (float z = SZ0; z < SZ1; z += 200) K(x, z + 100).Ground(asphalt, L.R(x - w / 2 + 1.4f, z, x + w / 2 - 1.4f, Mathf.Min(SZ1, z + 200)), SoderH + 0.012f, 0.25f);
+                Town.EuroStreet(L, SoderUp[i % SoderUp.Length], w - 2.8f, w > 12, V(x, SZ0), V(x, SZ1), reserved);
             }
-            foreach (var z in szs)
+            for (int i = 0; i < szs.Count; i++)
             {
-                float w = StreetW(z, true);
+                float z = szs[i], w = StreetW(z, true);
                 L.Roads.Add(L.R(SX0, z - w / 2, SX1, z + w / 2));
                 for (float x = SX0; x < SX1; x += 200) K(x + 100, z).Ground(asphalt, L.R(x, z - w / 2 + 1.4f, Mathf.Min(SX1, x + 200), z + w / 2 - 1.4f), SoderH + 0.013f, 0.25f);
+                Town.EuroStreet(L, SoderAcross[i % SoderAcross.Length], w - 2.8f, false, V(SX0, z), V(SX1, z), reserved);
             }
-            // Up the hill to Söder from the old town bridges, and around to the lake bridge.
-            DrapedRoad(new Vector2(-100, -262), new Vector2(-100, SZ1), 12);
-            DrapedRoad(new Vector2(150, -262), new Vector2(150, SZ1), 9);
-            DrapedRoad(new Vector2(1000, -262), new Vector2(1000, SZ1), 10);
-            DrapedRoad(new Vector2(-1000, -262), new Vector2(-1000, SZ1), 12);
-            // The airport road: north through the forest, then east along the lakeshore.
-            DrapedRoad(new Vector2(-2150, -994), new Vector2(-2150, -278), 12);
-            DrapedRoad(new Vector2(-2150, -278), new Vector2(-1000, -278), 12);
+            // The bridges, and the lanes of the old town.
+            void Bridge(string name, float x, float z0, float z1, float w) => Town.EuroRoad(L, name, Town.WayStreet, w, true, V(x, z0), V(x, z1)).Lift = 0.07f;
+            Bridge("Vasabron", -150, 90, 150, 9.8f); Bridge("Norrbro", 0, 90, 150, 11.8f); Bridge("Slussbron", -100, -262, -170, 11.8f); Bridge("Djuröbron", 800, 100, 150, 9.8f); Bridge("Sjöbron", -1000, -262, 150, 9.8f);
+            string[] lanes = { "Västerlånggatan", "Köpmangränd", "Svartmangatan", "Prästgränd", "Österlånggatan", "Trångsund", "Kindstugränd", "Skeppsgränd", "Slottskajen" };
+            for (int i = 0; i < GXs.Length; i++) Town.EuroRoad(L, lanes[i], Town.WayStreet, Lane, false, V(GXs[i], GZs[0]), V(GXs[i], GZs[GZs.Length - 1]));
+            for (int j = 0; j < GZs.Length; j++) Town.EuroRoad(L, new[] { "Kornhamn", "Kåkgränd", "Storkyrkogatan", "Myntgatan", "Norra kajen" }[j], Town.WayStreet, Lane, false, V(GXs[0], GZs[j]), V(GXs[GXs.Length - 1], GZs[j]));
+            Town.EuroRoad(L, "", Town.WayStreet, Lane, false, V(-150, 78), V(-150, 92)); Town.EuroRoad(L, "", Town.WayStreet, Lane, false, V(0, 78), V(0, 92)); Town.EuroRoad(L, "", Town.WayStreet, Lane, false, V(-100, -172), V(-100, -158));
+            CountryRoads();
             // A road out to Djurö's park and along Gamla's quay.
             L.Roads.Add(L.R(-260, -170, 240, -160)); L.Roads.Add(L.R(-260, 80, 240, 90));
         }
+
+        static readonly string[] NorrUp = { "Fiskargatan", "Lindgatan", "Björkgatan", "Älggatan", "Rörsgatan", "Klippgatan", "Hovslagaregatan", "Smedjegatan", "Kungsvägen", "Vintergatan", "Klaragatan", "Rosengatan", "Hamngatan", "Sveavallen", "Norrbrogatan", "Trädgårdsgatan", "Kungsparksgatan", "Biblioteksgatan", "Sturevägen", "Nybrogatan", "Artillerigränd", "Skeppargatan", "Grevgatan", "Strandvägen", "Banérvägen", "Narvagatan", "Oxgatan" };
+        static readonly string[] NorrAcross = { "Norra Kajen", "Hamnesplanaden", "Mäster Jons gata", "Kammakargatan", "Tegnérsgatan", "Rådmansvägen", "Kungstensgatan", "Odenvägen", "Frejgatan", "Norrtullsgatan" };
+        static readonly string[] SoderUp = { "Ansgarievägen", "Heleneborgsgatan", "Varvsgatan", "Hornsgränd", "Torkelsgatan", "Ringvägen", "Rosenlundsgatan", "Swedenborgsvägen", "Mariagatan", "Timmermansgatan", "Götgatsbacken", "Östgötavägen", "Södermannavägen", "Nytorgsgatan", "Renstiernas väg", "Erstagatan", "Bondegatan", "Klippvägen", "Folkungavägen", "Barnängsgatan", "Vitabergsgatan" };
+        static readonly string[] SoderAcross = { "Hammarbybacken", "Gotlandsgatan", "Blekingegatan", "Skånegatan", "Bondesongatan", "Åsögatan", "Kocksgatan", "Högbergsgatan", "Brännkyrkagatan", "Sankt Paulsgatan", "Fjällgatan" };
+
+        /// The roads out of the city: along the shore, to the airport, round the lakes and through the woods.
+        static void CountryRoads()
+        {
+            Abroad.Way Road(string name, int kind, float w, bool main, params float[] xz)
+            {
+                var p = new Vector2[xz.Length / 2]; for (int i = 0; i < p.Length; i++) p[i] = new Vector2(xz[i * 2], xz[i * 2 + 1]);
+                return Town.EuroRoad(L, name, kind, w, main, p);
+            }
+            const int C = Town.WayCountry, G = Town.WayGravel;
+            Road("Flygplatsvägen", C, 11, true, -2150, -1000, -2150, -278, -1000, -278);
+            Road("Söder Strandväg", C, 9, true, -1000, -278, 1000, -278);
+            Road("Slussbacken", C, 11, true, -100, -262, -100, SZ1); Road("Katarinabacken", C, 8.6f, false, 150, -278, 150, SZ1);
+            Road("Sjöbacken", C, 11, true, -1000, -262, -1000, SZ1); Road("Danviksbacken", C, 9.4f, false, 1000, -278, 1000, SZ1);
+            Road("Terminalvägen", Town.WayStreet, 12, false, -2410, -1000, -1890, -1000);
+            Road("Parkeringsvägen", C, 7.4f, false, -2410, -1000, -2410, -918, -1890, -918, -1890, -1000);
+            // Sjöskogen: round both lakes.
+            Road("Storsjövägen", C, 7.4f, false, -2150, -880, -2510, -866, -2700, -884, -2944, -872, -2946, -600, -2936, -344, -2700, -330, -2400, -352, -2150, -338);
+            Road("Lillsjövägen", C, 7.4f, false, -2150, -850, -1900, -846, -1720, -862, -1566, -850, -1572, -600, -1556, -278);
+            Road("Skogsstigen", G, 4.6f, false, -2150, -600, -2300, -610, -2440, -640); Road("Bastuvägen", G, 4.6f, false, -2700, -884, -2660, -840);
+            // The mainland: the lakes in the west, the ring road north of the city, the farms in the east.
+            Road("Mälsåkersvägen", C, 8, true, NX0, 650, -1750, 646, -2060, 860, -2320, 900, -2680, 886, -2946, 780, -2940, 330, -2700, 222, -2200, 252, -1800, 236, NX0, 250);
+            Road("Norra Ringen", C, 9, true, -1700, 647, -1690, 900, -1712, 1290, -1200, 1296, -600, 1270, 0, 1296, 700, 1274, 1560, 1296, 1548, 1000, 1562, 650);
+            foreach (float x in new[] { -400f, 0f, 400f }) Road(x == 0 ? "Norrtull" : x < 0 ? "Hagavägen" : "Roslagsvägen", C, 9, false, x, NZ1, x, 1160, x + 12, 1283);
+            Road("Östra Landsvägen", C, 8, true, NX1, 650, 1562, 650, 2000, 636, 2410, 652, 2850, 640, 2862, 420, 2846, 226, 2300, 250, 1800, 232, NX1, 250);
+            Road("Granviksvägen", C, 7.4f, false, 2410, 652, 2402, 900, 2412, 1214, 2000, 1200, 1553, 1214);
+            Road("Kyrkvägen", G, 4.8f, false, 2000, 1200, 2010, 1330, 1960, 1420); Road("Ekbacksvägen", G, 4.8f, false, 2100, 242, 2080, 400, 2140, 520);
+            Road("Tallbacken", G, 4.8f, false, -2200, 252, -2180, 420, -2060, 560, -2040, 850);
+        }
+
+        static Town.EuroRoadLook RoadLook() => new Town.EuroRoadLook
+        {
+            Asphalt = asphalt, Shoulder = Surf.Get("gravel", "#9A9284", 1, true) ?? concrete, Line = Shapes.Mat(Shapes.Hex("#ECECE8"), 0.15f), Gravel = Surf.Get("gravel", "#B9A98A", 1, true) ?? concrete, Snow = concrete,
+            Post = white, Glint = dark, Pole = Look.Wood("#6E5B48"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9", Yellow = true,
+        };
 
         static void Block(List<float> xs, List<float> zs, int i, int j, float y0)
         {

@@ -39,12 +39,13 @@ namespace PocketPet
                     var b = StreetPart(c, 21, "Main Street winter", (k, snow, lit) =>
                     {
                         Bank(snow, a - c.x, x1 - c.x, c.x, open, u => V(u, 0, -s * 0.1f), V(0, 0, s), 0.42f, 0.95f, (int)(x0 * 3) + s);
-                        for (float x = Mathf.Ceil((a - LodgeX - 14) / 16) * 16 + LodgeX + 14; x < x1; x += 16)
+                        int i = 0;
+                        for (float x = Mathf.Ceil((a - LodgeX - 14) / 16) * 16 + LodgeX + 14; x < x1; x += 16, i++)
                         {
                             if (Mathf.Abs(x - ElkX) < 9 || x > PineAveX - 10 || s < 0 && Mathf.Abs(x - PineSquare.center.x) < 5) continue;
-                            PineLamp(k, snow, lit, V(x - c.x, 0.03f, s * 1.25f), V(0, 0, -s)); Solids.Add(new Rect(x - 0.2f, z + s * 1.25f - 0.2f, 0.4f, 0.4f));
+                            PineLamp(k, V(x - c.x, 0.03f, s * 1.25f), V(0, 0, -s), (i + (int)Mathf.Abs(x)) % 6); Solids.Add(new Rect(x - 0.2f, z + s * 1.25f - 0.2f, 0.4f, 0.4f));
                             // Bulbs across to the lamps on the far side, straight and slanting.
-                            if (s < 0) { float far = PineMainW + 2.5f; Bulbs(k, V(x - c.x, 5.5f, -1.25f), V(x - c.x, 5.5f, far - 1.25f), 0.85f, (int)x); if (x + 16 < PineAveX - 10 && !(x < ElkX + 9 && x + 16 > ElkX - 9)) { Bulbs(k, V(x - c.x, 5.5f, -1.25f), V(x + 16 - c.x, 5.5f, far - 1.25f), 1.0f, (int)x + 3); } }
+                            if (s < 0) { float far = PineMainW + 2.5f; LampString(k, V(x - c.x, 5.5f, -1.25f), V(x - c.x, 5.5f, far - 1.25f), 0.85f, (int)x); if (x + 16 < PineAveX - 10 && !(x < ElkX + 9 && x + 16 > ElkX - 9)) { LampString(k, V(x - c.x, 5.5f, -1.25f), V(x + 16 - c.x, 5.5f, far - 1.25f), 1.0f, (int)x + 3); } }
                         }
                     });
                     b.Parts.Add(n =>
@@ -53,7 +54,6 @@ namespace PocketPet
                         for (float x = Mathf.Ceil((a - LodgeX - 14) / 16) * 16 + LodgeX + 14; x < x1; x += 16, i++)
                         {
                             if (Mathf.Abs(x - ElkX) < 9 || x > PineAveX - 10 || s < 0 && Mathf.Abs(x - PineSquare.center.x) < 5) continue;
-                            LampDress(n, V(x - c.x, 0.03f, s * 1.25f), V(0, 0, -s), i + (int)Mathf.Abs(x));
                             // Halfway between lamps: something to use, by turns, kept clear of the doors.
                             float m = x + 4.5f; if (open.Exists(o => m > o.Item1 - 1.4f && m < o.Item2 + 1.4f) || m > x1) m = x + 3; if (open.Exists(o => m > o.Item1 - 1.2f && m < o.Item2 + 1.2f)) continue;
                             StreetThing(n, V(m - c.x, 0.03f, s * 1.25f), s > 0 ? 180 : 0, Mathf.Abs((int)(x / 16)) % 6);
@@ -80,9 +80,8 @@ namespace PocketPet
                     var b = StreetPart(c, 31, name, (k, snow, lit) =>
                     {
                         Bank(snow, a - cu, u1 - cu, cu, open, u => along ? V(u, 0, -s * 0.05f) : V(-s * 0.05f, 0, u), o, 0.5f, 1.05f, (int)(u0 * 2 + at) + s);
-                        if (s < 0 == along) for (float u = Mathf.Ceil(a / every) * every; u < u1; u += every) if (!open.Exists(q => u > q.Item1 - 1 && u < q.Item2 + 1)) { var p = along ? V(u - cu, 0.03f, s * 1.25f) : V(s * 1.25f, 0.03f, u - cu); PineLamp(k, snow, lit, p, -o); var w = c + p; Solids.Add(new Rect(w.x - 0.2f, w.z - 0.2f, 0.4f, 0.4f)); }
+                        if (s < 0 == along) for (float u = Mathf.Ceil(a / every) * every; u < u1; u += every) if (!open.Exists(q => u > q.Item1 - 1 && u < q.Item2 + 1)) { var p = along ? V(u - cu, 0.03f, s * 1.25f) : V(s * 1.25f, 0.03f, u - cu); PineLamp(k, p, -o, (int)Mathf.Abs(u) % 6); var w = c + p; Solids.Add(new Rect(w.x - 0.2f, w.z - 0.2f, 0.4f, 0.4f)); }
                     });
-                    b.Parts.Add(n => { if (s < 0 == along) for (float u = Mathf.Ceil(a / every) * every; u < u1; u += every) if (!open.Exists(q => u > q.Item1 - 1 && u < q.Item2 + 1)) LampDress(n, along ? V(u - cu, 0.03f, s * 1.25f) : V(s * 1.25f, 0.03f, u - cu), -o, (int)Mathf.Abs(u)); });
                 }
         }
         /// Where front paths meet the street, so the plow's bank leaves them open.
@@ -110,20 +109,28 @@ namespace PocketPet
             }
         }
 
-        /// An iron lamp with two lanterns on scrolled arms, a cap of snow on each.
-        static void PineLamp(Kit k, SnowPile snow, Kit lit, Vector3 c, Vector3 toRoad)
+        /// An iron lamp with two lanterns on scrolled arms, a cap of snow on each. dress: 0 to 5, for its Christmas trim.
+        void PineLamp(Kit k, Vector3 at, Vector3 toRoad, int dress = -1)
         {
-            var up = Vector3.up; var side = Vector3.Cross(up, toRoad); var glass = Shapes.Glow(Shapes.Hex("#FFDCA0"));
-            k.Cyl(PineIron, c, 0.2f, 0.18f, 10); k.Cyl(PineIron, c + up * 0.18f, 0.14f, 0.55f, 10, true, 0.5f, 0.09f); k.Cyl(PineIron, c + up * 0.73f, 0.11f, 0.05f, 10); k.Cyl(PineIron, c + up * 0.78f, 0.075f, 4.9f, 8, true, 0.5f, 0.05f); k.Dome(PineIron, c + up * 5.68f, 0.09f, 0.16f, 8, 3);
-            foreach (int e in new[] { -1, 1 })
+            k.Beside(t => PocketPet.Pole.Stand(t, "pine" + dress, at, Quaternion.LookRotation(toRoad), 5.8f, Vector3.right, LampGlows, (post, bulb, glare) =>
             {
-                Vector3 A(float t) => c + up * (4.0f + 0.34f * Mathf.Sin(t * Mathf.PI)) + side * (e * 0.62f * t); for (int i = 0; i < 4; i++) k.Tube(PineIron, A(i / 4f), A((i + 1) / 4f), 0.025f, 5, false);
-                var h = A(1); k.Cyl(PineIron, h - up * 0.1f, 0.18f, 0.16f, 8, true, 0.5f, 0.04f); k.Cyl(Pt("#EFE3C4", 0.6f), h - up * 0.46f, 0.09f, 0.36f, 8, true, 0.5f, 0.15f); lit.Cyl(glass, h - up * 0.465f, 0.093f, 0.365f, 8, true, 0.5f, 0.154f); k.Cyl(PineIron, h - up * 0.52f, 0.11f, 0.06f, 8);
-                snow.Heap(h - up * 0.02f, 0.19f, 0.13f, 1, 0, 8, 4, 0);
-            }
-            void Pool(Vector3 at, float r) => lit.Quad(LampPool, at + V(-r, 0, -r), at + V(-r, 0, r), at + V(r, 0, r), at + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            Pool(c + up * 0.12f + toRoad * 1.6f, 5.2f);
+                var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex("#FFDCA0"));
+                post.Cyl(PineIron, Vector3.zero, 0.2f, 0.18f, 10); post.Cyl(PineIron, up * 0.18f, 0.14f, 0.55f, 10, true, 0.5f, 0.09f); post.Cyl(PineIron, up * 0.73f, 0.11f, 0.05f, 10); post.Cyl(PineIron, up * 0.78f, 0.075f, 4.9f, 8, true, 0.5f, 0.05f); post.Dome(PineIron, up * 5.68f, 0.09f, 0.16f, 8, 3);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    for (int i = 0; i < 4; i++) post.Tube(PineIron, PineArm(e, i / 4f), PineArm(e, (i + 1) / 4f), 0.025f, 5, false);
+                    var h = PineArm(e, 1); post.Cyl(PineIron, h - up * 0.1f, 0.18f, 0.16f, 8, true, 0.5f, 0.04f); post.Cyl(Pt("#EFE3C4", 0.6f), h - up * 0.46f, 0.09f, 0.36f, 8, true, 0.5f, 0.15f); bulb.Cyl(glass, h - up * 0.465f, 0.093f, 0.365f, 8, true, 0.5f, 0.154f); post.Cyl(PineIron, h - up * 0.52f, 0.11f, 0.06f, 8);
+                }
+                const float r = 5.2f; var g = V(0, 0.12f, 1.6f); glare.Quad(LampPool, g + V(-r, 0, -r), g + V(-r, 0, r), g + V(r, 0, r), g + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                if (dress >= 0) LampDress(post, Vector3.zero, Vector3.forward, dress);
+            }, whole =>
+            {
+                var snow = new SnowPile(); foreach (int e in new[] { -1, 1 }) snow.Heap(PineArm(e, 1) - V(0, 0.02f, 0), 0.19f, 0.13f, 1, 0, 8, 4, 0);
+                snow.Build(whole, PineSnow, "Snow");
+            }));
         }
+
+        static Vector3 PineArm(int e, float t) => V(e * 0.62f * t, 4.0f + 0.34f * Mathf.Sin(t * Mathf.PI), 0);
 
         /// Fir wound up the post, a bow, and a cloth banner on some.
         static void LampDress(Kit n, Vector3 c, Vector3 toRoad, int seed)
@@ -141,6 +148,9 @@ namespace PocketPet
             n.Box(cloth, m, V(0.56f, 1.36f, 0.015f), bq, Vector2.one, true, true);
             foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 3; i++) { var z = bq * V(0, 0, e * 0.011f); n.Tri(Pt("#F4F0E4", 0.2f), m + z + bq * V(-0.19f + i * 0.045f, -0.32f + i * 0.26f, 0), m + z + V(0, 0.02f + i * 0.26f, 0), m + z + bq * V(0.19f - i * 0.045f, -0.32f + i * 0.26f, 0), Vector2.zero, Vector2.up, Vector2.one); n.Tri(Pt("#F4F0E4", 0.2f), m + z + bq * V(0.19f - i * 0.045f, -0.32f + i * 0.26f, 0), m + z + V(0, 0.02f + i * 0.26f, 0), m + z + bq * V(-0.19f + i * 0.045f, -0.32f + i * 0.26f, 0), Vector2.zero, Vector2.up, Vector2.one); }
         }
+
+        /// Bulbs that hang from a lamp, and come down with it.
+        static void LampString(Kit k, Vector3 a, Vector3 b, float sag, int seed) => k.Beside(t => PoleString.Hang(t, a, b, own => Bulbs(own, a, b, sag, seed)));
 
         /// A string of warm bulbs, sagging.
         static void Bulbs(Kit k, Vector3 a, Vector3 b, float sag, int seed)
@@ -239,7 +249,7 @@ namespace PocketPet
                 // The star.
                 var top = tree + V(0, 14.75f, 0); var gold = Shapes.Glow(Shapes.Hex("#FFE08A")); foreach (int f in new[] { 0, 1 }) for (int i = 0; i < 10; i++) { Vector3 S(int j) { float a = j * Mathf.PI / 5, q = j % 2 == 0 ? 0.75f : 0.3f; return top + Quaternion.Euler(0, f * 90, 0) * V(Mathf.Sin(a) * q, Mathf.Cos(a) * q, 0); } var d = Quaternion.Euler(0, f * 90, 0) * V(0, 0, 0.16f); k.Tri(gold, top - d, S(i), S(i + 1), Vector2.zero, Vector2.up, Vector2.one); k.Tri(gold, top + d, S(i + 1), S(i), Vector2.zero, Vector2.up, Vector2.one); }
                 // Bulbs out from the tree to poles round the square.
-                for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4 + 0.39f; var p = tree + V(Mathf.Cos(a) * 9.4f, 0, Mathf.Sin(a) * 9.4f); PineLamp(k, snow, lit, p, (tree - p).normalized); Bulbs(k, p + V(0, 5.5f, 0), tree + V(0, 9.5f, 0) + (p - tree).normalized * 1.5f, 1.2f, i); Solids.Add(new Rect(c.x + p.x - 0.2f, c.z + p.z - 0.2f, 0.4f, 0.4f)); }
+                for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4 + 0.39f; var p = tree + V(Mathf.Cos(a) * 9.4f, 0, Mathf.Sin(a) * 9.4f); PineLamp(k, p, (tree - p).normalized); LampString(k, p + V(0, 5.5f, 0), tree + V(0, 9.5f, 0) + (p - tree).normalized * 1.5f, 1.2f, i); Solids.Add(new Rect(c.x + p.x - 0.2f, c.z + p.z - 0.2f, 0.4f, 0.4f)); }
                 Bandstand(k, snow, bandstand); Solids.Add(new Rect(c.x + bandstand.x - 3.2f, c.z + bandstand.z - 3.2f, 6.4f, 6.4f));
                 CocoaHut(k, snow, V(18.5f, 0, 5.2f)); Solids.Add(new Rect(c.x + 18.5f - 1.7f, c.z + 5.2f - 1.2f, 3.4f, 2.4f));
                 // Firs along the back.
