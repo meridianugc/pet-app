@@ -235,6 +235,21 @@ namespace PocketPet
             var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 80), Shapes.Hex(hex), true);
             Ui.Stretch(label.rectTransform);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            cgo.AddComponent<OneSided>().Face = canvas;
+        }
+
+        /// Letters are flat pictures: seen from behind they'd read backwards, so there they don't show.
+        class OneSided : MonoBehaviour
+        {
+            public Canvas Face; float wait;
+            void OnEnable() { wait = 0; }
+            void LateUpdate()
+            {
+                if ((wait -= Time.unscaledDeltaTime) > 0) return;
+                wait = 0.15f; var cam = Camera.main; if (cam == null || Face == null) return;
+                bool front = Vector3.Dot(cam.transform.position - transform.position, transform.forward) < 0.02f;
+                if (Face.enabled != front) Face.enabled = front;
+            }
         }
 
         public void GearDown(bool down) { if (Gear != null) Gear.gameObject.SetActive(down); }

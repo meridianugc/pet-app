@@ -66,7 +66,10 @@ namespace PocketPet
         }
 
         /// In a building, a tower floor, a stairwell or the vault: the street map doesn't apply.
-        bool OffMap { get { if (Inside) return true; var p = MePos; return p.y < -20 || !Town.World.Contains(new Vector2(p.x, p.z)); } }
+        bool OffMap { get { if (Inside) return true; var p = MePos; if (LandHere != null) return false; return p.y < -20 || !Town.World.Contains(new Vector2(p.x, p.z)); } }
+
+        /// The country you're out and about in, or null at home (and inside, up in the air or on a train).
+        Abroad.Land LandHere { get { var l = Abroad.Here; return l != null && l.Built && !Inside && l.Area.Contains(Flat2(MePos)) ? l : null; } }
 
         Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
 
@@ -82,7 +85,7 @@ namespace PocketPet
             // How close counts as "there": a spot inside a building or off the road is reached at its edge.
             wayReach = 3.5f;
             var p2 = new Vector2(at.x, at.z);
-            foreach (var s in Town.Solids) if (s.Contains(p2)) wayReach = Mathf.Max(wayReach, EdgeDist(s, p2) + 3f);
+            foreach (var s in LandHere != null ? LandHere.Solids : Town.Solids) if (s.Contains(p2)) wayReach = Mathf.Max(wayReach, EdgeDist(s, p2) + 3f);
             foreach (var (foot, _) in Town.Roofs) if (foot.Contains(p2)) wayReach = Mathf.Max(wayReach, EdgeDist(foot, p2) + 3f);
             wayReach = Mathf.Min(wayReach, 30f);
             wayReachCar = 9f + Mathf.Min(OffRoad(at), 30f);
@@ -161,6 +164,8 @@ namespace PocketPet
             public Color Color;
             public string Name, Cat;
             public int Prio;
+            public string Pic0;   // its picture, when the name alone doesn't tell
+            public bool Mine;     // a home or business of yours abroad
             public RectTransform Dot, Label, Ring;
             public GameObject Pic;
             public Vector2 LabelSize;
@@ -188,6 +193,7 @@ namespace PocketPet
         List<MapPlace> MapPlaces(out List<(string name, Vector2 at)> districts)
         {
             var list = new List<MapPlace>();
+            if (LandHere != null) return AwayMapPlaces(LandHere, out districts);
             districts = new List<(string, Vector2)>();
             var T = Town;
             foreach (var (at, color, label) in T.Pins)
@@ -261,7 +267,8 @@ namespace PocketPet
             var card = Hud.OpenModal("Map", new Vector2(1740, 796), out var body);
             mapUp = card.gameObject;
             Freeze(true);
-            mapWorld = Town.World;
+            var away = LandHere;
+            mapWorld = away != null ? away.Area : Town.World;
             mapSel = null; mapDrop = null;
             mapRoads.Clear(); mapDistricts.Clear(); mapRouteSegs.Clear(); mapChips.Clear();
             mapPlaces = MapPlaces(out var districts);
@@ -287,7 +294,7 @@ namespace PocketPet
 
             // The map viewport.
             float vw = 1180, vh = body.rect.height > 10 ? body.rect.height : 676;
-            var frame = Ui.Panel("Map", body, Shapes.Hex("#7FAF72"), false, 2f);
+            var frame = Ui.Panel("Map", body, Shapes.Hex(away == null ? "#7FAF72" : "#8FB9D2"), false, 2f);
             Ui.Place(frame.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(vw, vh));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var view = Ui.Rect("View", frame.transform);
@@ -296,7 +303,7 @@ namespace PocketPet
             mapBase = Mathf.Min(vw / mapWorld.width, vh / mapWorld.height);
             var content = Ui.Rect("Content", view);
             Ui.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, mapWorld.size * mapBase);
-            DrawMapBase(content);
+            if (away != null) MapArt.Lay(away, content, mapWorld.center, mapBase); else DrawMapBase(content);
 
             mapOverlay = Ui.Rect("Overlay", view);
             Ui.Place(mapOverlay, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(vw, vh));
@@ -347,7 +354,7 @@ namespace PocketPet
                 {
                     if (k == 0) mapPad.ZoomBy(1.8f, Vector2.zero);
                     else if (k == 1) mapPad.ZoomBy(1 / 1.8f, Vector2.zero);
-                    else if (k == 2) FlyTo(Flat2(MePos), Mathf.Max(mapPad.TargetZoom, 3.2f));
+                    else if (k == 2) FlyTo(Flat2(MePos), Mathf.Max(mapPad.TargetZoom, away != null ? 6.4f : 3.2f));
                     else mapPad.FlyTo(Vector2.zero, 1);
                 }, out var img);
                 Ui.Place(img.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -i * 72), new Vector2(60, 60));
@@ -364,6 +371,9 @@ namespace PocketPet
 
             mapPad = view.gameObject.AddComponent<MapPad>();
             mapPad.Init(view, content, new Vector2(vw, vh), mapWorld.size * mapBase);
+            // A country is twice as wide as home: let the map come just as close to the street.
+            float close = away != null ? 2 : 1;
+            mapPad.MaxZoom *= close;
             mapPad.Tapped += MapTapped;
             mapPad.Moved += MapRefresh;
 
@@ -395,14 +405,14 @@ namespace PocketPet
             {
                 var w2 = Flat2(waypoint.Value);
                 var span = new Vector2(Mathf.Abs(w2.x - me2.x), Mathf.Abs(w2.y - me2.y)) * mapBase;
-                float z = Mathf.Clamp(Mathf.Min((vw - 220) / Mathf.Max(span.x, 1), (vh - 200) / Mathf.Max(span.y, 1)), 1, 3.4f);
+                float z = Mathf.Clamp(Mathf.Min((vw - 220) / Mathf.Max(span.x, 1), (vh - 200) / Mathf.Max(span.y, 1)), 1, 3.4f * close);
                 mapPad.Jump(-((me2 + w2) / 2 - mapWorld.center) * mapBase * z * 0.92f, z * 0.92f);
                 FlyTo((me2 + w2) / 2, z);
             }
             else
             {
-                mapPad.Jump(-(me2 - mapWorld.center) * mapBase * 2.6f, 2.6f);
-                FlyTo(me2, 3.2f);
+                mapPad.Jump(-(me2 - mapWorld.center) * mapBase * 2.6f * close, 2.6f * close);
+                FlyTo(me2, 3.2f * close);
             }
             MapRefresh();
         }
@@ -482,6 +492,7 @@ namespace PocketPet
 
         void BuildRoadLabels()
         {
+            if (LandHere != null) { AwayRoadLabels(LandHere); return; }
             foreach (var r in Town.Roads)
             {
                 float len = r.To - r.From;
@@ -536,6 +547,8 @@ namespace PocketPet
             return wp.rectTransform;
         }
 
+        static Sprite PlaceArt(MapPlace p) => p.Pic0 != null ? ActIcons.Art(p.Pic0) : AwayPics.TryGetValue(p.Name, out var n) ? ActIcons.Art(n) : PlaceArt(p.Name, p.Cat);
+
         void MakeMark(MapPlace p)
         {
             var dot = Ui.Panel("Pin", mapOverlay, Color.white, true);
@@ -546,7 +559,7 @@ namespace PocketPet
             fill.type = Image.Type.Simple; fill.raycastTarget = false;
             Ui.Stretch(fill.rectTransform, 3, 3, 3, 3);
             if (p.Name == "Your car") fill.color = DriveHud.WayColor;
-            var pic = Hud.Art(fill.transform, PlaceArt(p.Name, p.Cat), Vector2.zero, 10);
+            var pic = Hud.Art(fill.transform, PlaceArt(p), Vector2.zero, 10);
             Ui.Stretch(pic.rectTransform, 3, 3, 3, 3);
             p.Pic = pic.gameObject;
             p.Dot = dot.rectTransform;
@@ -744,7 +757,7 @@ namespace PocketPet
             if (p != null)
             {
                 title = p.Name; color = p.Color; go = p.Go;
-                sub = p.Cat + "  ·  " + Town.District(new Vector3(p.At.x, 0, p.At.y)) + "  ·  " + Dist(p.At - me2);
+                sub = (p.Mine ? "Yours" : p.Cat) + "  ·  " + Town.District(new Vector3(p.At.x, 0, p.At.y)) + "  ·  " + Dist(p.At - me2);
             }
             else if (mapDrop != null)
             {
@@ -762,7 +775,7 @@ namespace PocketPet
                 Ui.Stretch(hint.rectTransform, 22, 18, 10, 10);
                 return;
             }
-            ArtTile(mapCard, new Vector2(16, -14), 82, new Color(color.r, color.g, color.b, 0.45f), p != null ? PlaceArt(p.Name, p.Cat) : ActIcons.Art("round-pushpin"), 66);
+            ArtTile(mapCard, new Vector2(16, -14), 82, new Color(color.r, color.g, color.b, 0.45f), p != null ? PlaceArt(p) : ActIcons.Art("round-pushpin"), 66);
             var t = Ui.Label("Name", mapCard, title, 26, Color.white, true, TextAnchor.MiddleLeft);
             Hud.Fit(t, 15);
             Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(112, -12), new Vector2(w - 126, 46));
@@ -816,7 +829,7 @@ namespace PocketPet
                 var place = rows[i];
                 var tile = Hud.Card("Place", mapList, new Color(place.Color.r, place.Color.g, place.Color.b, 0.32f));
                 Ui.Place(tile.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % cols * (cw + 10), -(i / cols) * (ch + 10)), new Vector2(cw, ch));
-                Hud.Art(tile.transform, PlaceArt(place.Name, place.Cat), new Vector2(0, 28), 72);
+                Hud.Art(tile.transform, PlaceArt(place), new Vector2(0, 28), 72);
                 var n = Ui.Label("Name", tile.transform, place.Name, 16, Color.white, true);
                 Hud.Fit(n, 11);
                 Ui.Place(n.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 23), new Vector2(cw - 12, 38));
@@ -825,7 +838,7 @@ namespace PocketPet
                 Ui.Place(dl.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 5), new Vector2(cw - 12, 18));
                 var b = tile.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
-                b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, 4f)); });
+                b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, LandHere != null ? 9f : 4f)); });
                 y = (i / cols + 1) * (ch + 10);
             }
             mapList.sizeDelta = new Vector2(0, y);
@@ -837,6 +850,11 @@ namespace PocketPet
         {
             var p = new Vector2(at.x, at.z);
             string best = null; float bestD = 14;
+            if (LandHere != null)
+            {
+                foreach (var a in AwayPlaces(LandHere)) { float d = (Flat2(a.At) - p).magnitude; if (d < bestD) { bestD = d; best = a.Name; } }
+                return best ?? LandHere.NearWay(p, 12)?.Name ?? Town.District(at);
+            }
             foreach (var (pin, _, label) in Town.Pins) { float d = (pin - p).magnitude; if (d < bestD) { bestD = d; best = label; } }
             return best ?? Town.District(at);
         }
