@@ -44,6 +44,10 @@ namespace PocketPet
         static readonly Dictionary<Mesh, Shape> taken = new Dictionary<Mesh, Shape>();
         static readonly List<Shape> shapes = new List<Shape>();
         static User[] users = new User[0];
+        /// Shapes that come and go with the town. Something built later (a room, a garage abroad) can't share one:
+        /// nobody would fetch it there, and it would stand empty.
+        static readonly HashSet<Mesh> shelved = new HashSet<Mesh>();
+        public static bool Shelved(Mesh m) => shelved.Contains(m);
 
         // ---------- The file ----------
 
@@ -195,7 +199,7 @@ namespace PocketPet
             foreach (var kv in of)
             {
                 var s = kv.Key; if (s.Fixed || kv.Value.Count == 0 || kv.Value.Count > 24) continue;
-                s.First = flat.Count; s.Users = kv.Value.Count; flat.AddRange(kv.Value); shapes.Add(s); all += s.Bytes;
+                s.First = flat.Count; s.Users = kv.Value.Count; flat.AddRange(kv.Value); shapes.Add(s); shelved.Add(s.Mesh); all += s.Bytes;
             }
             users = flat.ToArray(); Held = Total = all; taken.Clear(); fresh.Clear();
             var text = new System.Text.StringBuilder(); var most = new List<KeyValuePair<string, long>>(why); most.Sort((a, b) => b.Value.CompareTo(a.Value));
