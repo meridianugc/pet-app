@@ -18,12 +18,24 @@ namespace PocketPet
         public static readonly Vector3 TerminalDoor = new Vector3(300, 0, TermS - 0.2f);
         public static readonly Vector3 TerminalStand = new Vector3(300, 0, TermS - 1.4f);
         public static readonly Vector3 TaxiStand = new Vector3(TermW - 4.2f, 0, 676);
-        /// Doors at the two Arrivals curbs (0 west, 1 east), where you stand, and the way you face going in.
-        public static readonly (Vector3 door, Vector3 stand, float face)[] CurbDoors =
+        /// Every door along the two Arrivals curbs, 400 to 408 on the west side and 401 to 409 on the
+        /// east: where you stand, the way you face going in and the number over it. The two in the middle
+        /// come first (404 west, 405 east).
+        public static readonly (Vector3 door, Vector3 stand, float face, int number)[] CurbDoors = CurbDoorList();
+        const int CurbDoorCount = 5;
+        static float CurbDoorZ(int i) => TermS + 46 + 20 * i;
+
+        static (Vector3, Vector3, float, int)[] CurbDoorList()
         {
-            (new Vector3(TermW - 0.3f, 0, TermS + 86), new Vector3(TermW - 1.6f, 0, TermS + 86), 90),
-            (new Vector3(TermE + 0.3f, 0, TermS + 86), new Vector3(TermE + 1.6f, 0, TermS + 86), 270),
-        };
+            var list = new List<(Vector3, Vector3, float, int)>();
+            foreach (int i in new[] { 2, 0, 1, 3, 4 })
+                foreach (int s in new[] { -1, 1 })
+                {
+                    float wall = s < 0 ? TermW : TermE, z = CurbDoorZ(i);
+                    list.Add((new Vector3(wall + s * 0.3f, 0, z), new Vector3(wall + s * 1.6f, 0, z), s < 0 ? 90 : 270, (s < 0 ? 400 : 401) + 2 * i));
+                }
+            return list.ToArray();
+        }
         /// Gate stands: where each parked jet's root sits, its yaw, and its gate name.
         public static readonly List<(Vector3 at, float yaw, string gate)> Gates = new List<(Vector3, float, string)>();
         public readonly List<Jet> ParkedJets = new List<Jet>();
@@ -206,8 +218,9 @@ namespace PocketPet
                 for (float z = z0 + 38; z < z1 - 20; z += 20) { k.Box(DarkSteel, V(wall + s * 1.1f, 0.45f, z), V(0.6f, 0.08f, 2.4f), 0, 0.5f, true, true); k.Box(DarkSteel, V(wall + s * 1.1f, 0.22f, z), V(0.5f, 0.44f, 0.1f), 0, 0.5f); }
                 // Doors on both floors, every 20 m, with a lit number over each (odd east, even west).
                 int num = s < 0 ? 600 : 601;
-                for (float z = z0 + 46; z < z1 - 50; z += 20)
+                for (int i = 0; i < CurbDoorCount; i++)
                 {
+                    float z = CurbDoorZ(i);
                     foreach (var y in new[] { 0.03f, F2 + 0.08f })
                     {
                         k.Box(dark, V(wall + s * 0.32f, y + 1.4f, z), V(0.1f, 2.8f, 3.6f), 0, 0.5f);
