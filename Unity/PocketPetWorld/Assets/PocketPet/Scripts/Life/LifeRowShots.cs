@@ -19,17 +19,19 @@ namespace PocketPet
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();
             SetSpeed(1); Save.day = 10; Save.minute = 13 * 60; Save.money = 2000000; Save.wanted = 0; CameraRig.CloseInside = true;
 
-            IEnumerator Eye(string name, Vector3 from, Vector3 to, float fov = 62)
+            IEnumerator Eye(string name, Vector3 from, Vector3 to, float fov = 62, float wait = 1.2f)
             {
                 Hud.CloseModal(); Hud.CloseMenu(); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = to; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.06f;
                 Rig.Cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
-                yield return snap(shot++ + "-" + name, 1.2f);
+                yield return snap(shot++ + "-" + name, wait);
             }
             IEnumerator Finish(string what)
             {
                 float w = 0; while ((You.Current != null || You.Queue.Count > 0) && w < 25) { w += Time.deltaTime; yield return null; }
                 Check(what + (w < 25 ? "" : ", still at it after 25 s, at " + (You.transform.position - ShopIn.O).ToString("0.0")), w < 25); You.ResetAll();
             }
+
+            IEnumerator Sat() { float w = 0; while (!You.Sitting && w < 15) { w += Time.deltaTime; yield return null; } yield return new WaitForSeconds(0.35f); }
 
             foreach (var s in Shops)
             {
@@ -65,27 +67,27 @@ namespace PocketPet
                         if (a.Name.StartsWith("Run cash")) { Save.dealOn = true; Save.dirty = 500; }
                         string no = DoorBlock(t, a); if (no != null) { Check(s.id + ": " + a.Name + " is blocked: " + no, false); continue; }
                         int had = Save.money; You.Enqueue(t, a); yield return null; yield return Finish(s.id + ": " + t.Title + " -> " + a.Name); Hud.CloseModal();
+                        if (a.Name.StartsWith("Full wash"))
+                        {
+                            float g = 0; bool began = false; while (g < 90 && !(began && r.Turning.YourWay < 0)) { g += Time.deltaTime; if (r.Turning.YourWay > 0.42f && !began) { began = true; yield return Eye("your-car", r.O + V(5.0f, 1.7f, 5.7f), r.O + V(7.6f, 0.9f, 9.2f), 66); } yield return null; }
+                            Check("your car went through the wash and came out" + (began ? "" : ", never saw it") + $" ({g:0} s)", began && r.Turning.YourWay < 0); Hud.CloseModal(); Rig.Mode = CameraRig.View.Overview;
+                        }
                     }
-                if (s.id == "carwash")
-                {
-                    float w = 0; bool began = false; while (w < 40 && !(began && r.Turning.YourWay < 0)) { w += Time.deltaTime; if (r.Turning.YourWay > 0.42f && !began) { began = true; yield return Eye("your-car", r.O + V(5.0f, 1.7f, 5.7f), r.O + V(7.6f, 0.9f, 9.2f), 66); } yield return null; }
-                    Check("your car went through the wash and came out", began && r.Turning.YourWay < 0);
-                }
                 if (s.id == "drycleaners") { You.Enqueue(r.St["mirror"], r.St["mirror"].Acts[0]); yield return Finish("the fitting mirror"); Check("the wardrobe opens at the mirror", Hud.Covered); Hud.CloseModal(); }
                 if (s.id == "barber")
                 {
                     int was = Save.hair; OpenHairDial(r.St["hair"]); yield return snap(shot++ + "-hair-wheel", 1.0f); var it = Hud.Dial != null ? Hud.Dial.Find("Copper") : null; Check("the wheel has copper hair", it != null && it.Enabled);
-                    if (it != null) { Hud.CloseMenu(); it.Pick(); yield return new WaitForSeconds(2.6f); yield return Eye("in-the-chair", r.O + V(8.2f, 1.5f, 8.6f), r.O + V(9.8f, 1.0f, 10)); yield return Finish("hair colored"); Check("your hair is copper now, it was " + was, Save.hair == 4); }
+                    if (it != null) { Hud.CloseMenu(); it.Pick(); yield return Sat(); yield return Eye("in-the-chair", r.O + V(8.2f, 1.5f, 8.6f), r.O + V(9.8f, 1.0f, 10), 62, 0.2f); yield return Finish("hair colored"); Check("your hair is copper now, it was " + was, Save.hair == 4); }
                 }
                 if (s.id == "tattoo")
                 {
                     OpenInkDial(r.St["tattoo"]); yield return snap(shot++ + "-place-wheel", 1.0f); Hud.CloseMenu(); OpenInkDesigns(r.St["tattoo"], 0); yield return snap(shot++ + "-design-wheel", 1.0f);
                     var it = Hud.Dial != null ? Hud.Dial.Find("Swallow") : null; Check("the wheel has the swallow", it != null && it.Enabled);
-                    if (it != null) { Hud.CloseMenu(); it.Pick(); yield return new WaitForSeconds(2.6f); yield return Eye("getting-inked", r.O + V(8.9f, 1.55f, 7.2f), r.O + V(8.7f, 0.9f, 9)); yield return Finish("inked"); Check("a swallow on your forearm", Save.ink[0] == 1); }
+                    if (it != null) { Hud.CloseMenu(); it.Pick(); yield return Sat(); yield return Eye("getting-inked", r.O + V(8.9f, 1.55f, 7.2f), r.O + V(8.7f, 0.9f, 9), 62, 0.2f); yield return Finish("inked"); Check("a swallow on your forearm", Save.ink[0] == 1); }
                     SetInk(1, 7); SetInk(2, 2); Hud.CloseModal();
-                    You.Place(r.O + V(13.5f, 0, 8.0f), 180); yield return new WaitForSeconds(0.8f); var h = You.Look.Hand.position;
-                    foreach (var (n, off) in new[] { ("ink-a", V(-0.5f, 0.15f, -0.35f)), ("ink-b", V(0.5f, 0.15f, -0.35f)), ("ink-c", V(0, 0.2f, -0.6f)), ("ink-d", V(0, 0.2f, 0.6f)) }) yield return Eye(n, h + off, h + V(0, 0.1f, 0), 45);
-                    var head = You.Head; foreach (int e in new[] { -1, 1 }) yield return Eye("ink-neck" + (e < 0 ? "a" : "b"), V(You.transform.position.x + e * 0.55f, r.O.y + 1.55f, You.transform.position.z - 0.25f), V(You.transform.position.x, r.O.y + 1.45f, You.transform.position.z), 40);
+                    You.Place(r.O + V(13.5f, 0, 8.0f), 180); yield return new WaitForSeconds(0.8f); var me = You.transform.position; var h = You.Look.Hand.position; h.x = 2 * me.x - h.x; // the ink is on the left arm
+                    foreach (var (n, off) in new[] { ("ink-arm", V(0.42f, 0.25f, -0.42f)), ("ink-hand", V(0.36f, 0.12f, -0.12f)) }) yield return Eye(n, h + off, h + V(0, n == "ink-arm" ? 0.16f : 0, 0), 36);
+                    yield return Eye("ink-neck", V(me.x + 0.42f, r.O.y + 1.6f, me.z - 0.45f), V(me.x + 0.03f, r.O.y + 1.47f, me.z), 34);
                     OpenInkOff(r.St["tattoo"]); Check("laser lists three tattoos", Hud.Dial != null && Hud.Dial.Find("Rose") != null); Hud.CloseMenu(); SetInk(2, 0); Check("the rose is gone", Save.ink[2] == 0);
                 }
                 Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); Rig.Mode = CameraRig.View.Overview; r.Exit.Acts[0].OnDone(this); yield return null;

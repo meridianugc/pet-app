@@ -181,7 +181,7 @@ namespace PocketPet
             for (int p = 0; p < 3; p++)
             {
                 int place = p, now = Save.ink[p];
-                items.Add(new RadialDial.Item { Label = InkPlaces[p], Art = now > 0 ? InkArt(now - 1) : null, Icon = now > 0 ? null : new[] { "flexed-biceps", "raised-hand", "bust-in-silhouette" }[p], Current = now > 0, Sub = InkShows(p) + (now > 0 ? ". Covers your " + InkNames[now - 1].ToLowerInvariant() : ""), Pick = () => OpenInkDesigns(chair, place) });
+                items.Add(new RadialDial.Item { Label = InkPlaces[p], Art = now > 0 ? InkArt(now - 1) : null, Icon = now > 0 ? null : new[] { "ink-arm", "ink-hand", "ink-neck" }[p], Current = now > 0, Sub = InkShows(p) + (now > 0 ? ". Covers your " + InkNames[now - 1].ToLowerInvariant() : ""), Pick = () => OpenInkDesigns(chair, place) });
             }
             Hud.OpenDial("Where's it going?", items, new RadialDial.Options { Confirm = true });
         }
