@@ -35,6 +35,8 @@ use = (ZS > ZT - 35 * K) & (ZS < ZT + .5 * K); lo, hi = np.where(use)[0][[0, -1]
 stiff = np.array([plank(R[use, j], ZS[use]) for j in range(len(TH))]).T; side = np.clip((np.abs(np.sin(TH)) - .75) / .2, 0, 1)
 lean = np.clip((ZT - 16 * K - ZS[use]) / (16 * K), 0, 1)[:, None] * .5; stiff = stiff * (1 - lean) + R[use] * lean; R[use] = stiff * (1 - side) + R[use] * side
 R[:lo] = np.maximum(R[lo] * .98, R[:lo]); R[hi + 1:] = R[hi]; R = g1(g1(R, 2.2, 0, mode='nearest'), 5, 1, mode='wrap')
+# under the arms the sleeve pulls the shape wide while the arms are out; the vest follows the ribs just below instead
+wing = np.clip((np.abs(np.sin(TH)) - .6) / .3, 0, 1); ribs = R[int(np.argmin(np.abs(ZS - (ZT - 25 * K))))] + .5 * K; up = np.clip((ZS - (ZT - 25 * K)) / (3 * K), 0, 1)[:, None] * wing; R = R * (1 - up) + np.minimum(R, ribs) * up
 ring = np.stack([R * D[:, 0], CY + R * D[:, 1]], -1); seg = np.linalg.norm(np.diff(ring, axis=1), axis=2); arc = np.concatenate([np.zeros((len(ZS), 1)), np.cumsum(seg, 1)], 1) / K; mi = len(TH) // 2; arcF = arc - arc[:, mi:mi + 1]; whole = arc[:, -1]
 Q = float(np.clip(whole[(ZS > ZT - 25 * K) & (ZS < ZT - 15 * K)].mean() / 101, .84, 1.06)); print(name, 'around', round(whole[len(ZS) // 2], 1), 'size', round(Q, 2))   # smaller people get a smaller cut
 def bil(A, zi, t):
