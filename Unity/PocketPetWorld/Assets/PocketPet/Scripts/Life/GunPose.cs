@@ -46,6 +46,9 @@ namespace PocketPet
         public Vector3 Head => Whole ? head.position + (head.position - torso.position).normalized * 0.09f : transform.position + Vector3.up * 1.62f;
         public Vector3 Chest => Whole ? torso.position + (head.position - torso.position) * 0.3f : transform.position + Vector3.up * 1.25f;
 
+        /// Which side the last limb hit was on (0 left, 1 right).
+        public static int Side { get; private set; }
+
         /// Does a line starting at p and going along d hit them within max meters?
         public bool Ray(Vector3 p, Vector3 d, float max, out float at, out Part part)
         {
@@ -63,8 +66,10 @@ namespace PocketPet
             Try(hips.position, torso.position + (head.position - torso.position) * 0.55f, 0.19f, Part.Chest, ref at, ref part);
             for (int s = 0; s < 2; s++)
             {
+                float before = at;
                 if (knee[s] != null && foot[s] != null) { Try(hips.position, knee[s].position, 0.1f, Part.Leg, ref at, ref part); Try(knee[s].position, foot[s].position, 0.075f, Part.Leg, ref at, ref part); }
                 if (upperArm[s] != null && elbow[s] != null && fist[s] != null) { Try(upperArm[s].position, elbow[s].position, 0.06f, Part.Arm, ref at, ref part); Try(elbow[s].position, fist[s].position, 0.055f, Part.Arm, ref at, ref part); }
+                if (at < before) Side = s;
             }
             return any;
         }
