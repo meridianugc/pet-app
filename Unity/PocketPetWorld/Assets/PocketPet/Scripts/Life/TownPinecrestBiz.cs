@@ -231,13 +231,13 @@ namespace PocketPet
             var g = new GameObject("Mesa Airstrip").transform; g.SetParent(root0, false);
             var m = Mtn.Mesa; float h = Mtn.MesaH;
             float zc = m.center.y;
-            Shapes.Box(g, V(m.center.x, h + 0.04f, zc - 2), V(m.width - 14, 0.08f, 12), Surf.Get("gravel", "#7A736A"), "Gravel runway");
+            Shapes.Box(g, V(m.center.x, h + 0.04f, zc - 5), V(m.width - 14, 0.08f, 12), Surf.Get("gravel", "#7A736A"), "Gravel runway");
             for (float x = m.xMin + 10; x < m.xMax - 10; x += 9)
-                Shapes.Box(g, V(x, h + 0.1f, zc - 2), V(4, 0.02f, 0.4f), Shapes.Mat(Shapes.Hex("#E9E4DA"), 0.2f), "Center line");
+                Shapes.Box(g, V(x, h + 0.1f, zc - 5), V(4, 0.02f, 0.4f), Shapes.Mat(Shapes.Hex("#E9E4DA"), 0.2f), "Center line");
             for (float x = m.xMin + 8; x <= m.xMax - 8; x += 12)
                 foreach (int s in new[] { -1, 1 })
                 {
-                    var l = Shapes.Ball(g, V(x, h + 0.25f, zc - 2 + s * 6.4f), 0.3f, Shapes.Glow(Shapes.Hex(x < m.xMin + 12 || x > m.xMax - 20 ? "#3DDC97" : "#FFB347")), "Runway light");
+                    var l = Shapes.Ball(g, V(x, h + 0.25f, zc - 5 + s * 6.4f), 0.3f, Shapes.Glow(Shapes.Hex(x < m.xMin + 12 || x > m.xMax - 20 ? "#3DDC97" : "#FFB347")), "Runway light");
                     LampGlows.Add(l.GetComponent<Renderer>());
                 }
             // A rusty Quonset hangar at the west end.
@@ -248,7 +248,7 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(hg.x - 6, hg.z - 4.6f, hg.x + 6, hg.z + 4.6f));
             // A small high-wing plane parked by the hangar.
             var plane = new GameObject("Bush plane").transform; plane.SetParent(g, false);
-            plane.position = V(m.xMin + 34, h, zc + 11.5f); plane.rotation = Quaternion.Euler(0, 90, 0);
+            plane.position = V(m.xMin + 34, h, zc + 12); plane.rotation = Quaternion.Euler(0, 90, 0);
             BushPlaneLook(plane);
             Solids.Add(Rect.MinMaxRect(plane.position.x - 3.8f, plane.position.z - 1.0f, plane.position.x + 3.8f, plane.position.z + 1.0f));
             // A windsock and fuel drums.
