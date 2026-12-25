@@ -334,6 +334,7 @@ namespace PocketPet
         int shift;
         void LateUpdate()
         {
+            using var part = FrameParts.In("car paint");
             if (shift == 0 || paintMat == null) return;
             var cam = Camera.main; if (cam == null) return;
             var to = car.Body.InverseTransformDirection((cam.transform.position - car.transform.position).normalized);
@@ -780,6 +781,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("car glow");
             float t = Time.time; Color c = Tone; float k = 1;
             if (Mode == 1) k = 0.25f + 0.75f * (0.5f + 0.5f * Mathf.Sin(t * 2.4f));
             else if (Mode == 2) k = Mathf.Repeat(t * 2.2f, 1) < 0.14f || Mathf.Abs(Mathf.Repeat(t * 2.2f, 1) - 0.28f) < 0.07f ? 1 : 0.12f;

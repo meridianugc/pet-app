@@ -180,7 +180,7 @@ namespace PocketPet
             Save.dealSales += qty;
             Save.lastDealDay = Save.day;
             DirtyEarn(pay);
-            BrandSold(g, qty);
+            BrandSold(g, qty, 4f);
             cornerSoldTo.Add(who);
             if (who != null) NpcLine(who, Lines.BuyerThanks());
             Sfx("jingle_money", 0.4f);
@@ -218,7 +218,7 @@ namespace PocketPet
             });
             if (corner != null)
             {
-                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "busts-in-silhouette", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Enabled = false });
+                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "busts-in-silhouette", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Pick = () => CornerDial(m) });
                 if (workers > 0)
                     items.Add(new RadialDial.Item { Label = "Pull a runner", Icon = "cross-mark", Sub = "Bring one home. The fee isn't refunded", Pick = () => { var k = CornerOf(m); if (k.runners > 0) k.runners--; else k.dealer = ""; RebuildCrowd(m); if (!Shooting) Save.Write(); CornerDial(m); } });
                 items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Everyone here goes home", Pick = () => { Save.corners.Remove(CornerOf(m)); RebuildCrowd(m); Hud.CloseModal(); } });
@@ -288,6 +288,7 @@ namespace PocketPet
                     if (g < 0 || Save.dealStock[g] <= 0) { lanes = CornerLanes(); if (lanes.Count == 0) { acc = 0; break; } continue; }
                     Save.dealStock[g]--;
                     bags++; cash += Mathf.RoundToInt(StreetPrice(g, m.At) * DealerShare);
+                    BrandSold(g, 1);
                 }
                 cornerAcc[c.crew] = acc;
                 if (bags == 0) continue;

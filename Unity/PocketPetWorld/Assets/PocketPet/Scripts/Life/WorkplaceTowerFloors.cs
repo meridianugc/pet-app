@@ -497,9 +497,9 @@ namespace PocketPet
                 case 1:   // private offices along the right, a bullpen in the middle
                     for (int i = 0; i < 3; i++)
                     {
-                        float z = 1 + i * 3.4f;
-                        Wall(22.2f, z, 22.32f, z + 2.4f, TowerGlass(), 2.6f);
-                        Wall(22.2f, z + 3.2f, 27.8f, z + 3.32f, Look.Paint(st.wall), 2.6f);
+                        float z = 0.5f + i * 3.5f;
+                        Wall(22.2f, z, 22.32f, z + 0.9f, TowerGlass(), 2.6f); Wall(22.2f, z + 2.0f, 22.32f, z + 3.5f, TowerGlass(), 2.6f);
+                        Wall(22.2f, z + 3.5f, 27.8f, z + 3.5f, Look.Paint(st.wall), 2.6f);
                         Desk(V(25.2f, 0, z + 1.6f), 270, seed + 20 + i, i != 1, "laptop");
                     }
                     for (int i = 0; i < 4; i++) Desk(V(9.5f + i * 3.0f, 0, 3.5f), 0, seed + 30 + i, i != 2);
@@ -657,7 +657,7 @@ namespace PocketPet
             Put(new[] { "table" }, V(6.0f, 0, 13.4f), 0, V(2, 0.8f, 0.9f));
             // Storage cages: chain-link boxes with stuff in them.
             var mesh = Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.7f);
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 5; i++)
             {
                 float x = 9 + i * 3.1f;
                 foreach (var dx in new[] { 0f, 2.8f }) Shapes.Box(root, P(x + dx, 1.2f, 3.5f), V(0.06f, 2.4f, 5), mesh, "Cage side");
@@ -681,18 +681,18 @@ namespace PocketPet
             const float h = 1.15f;
             Wall(0.1f, 7.45f, 6.6f, 7.55f, wall, h); Wall(7.6f, 7.45f, 20.6f, 7.55f, wall, h); Wall(21.6f, 7.45f, 27.9f, 7.55f, wall, h);
             Wall(0.1f, 11.45f, 5.6f, 11.55f, wall, h); Wall(6.6f, 11.45f, 11.6f, 11.55f, wall, h);
-            Wall(16.4f, 11.45f, 21.6f, 11.55f, wall, h); Wall(22.6f, 11.45f, 27.9f, 11.55f, wall, h);
-            Wall(11.45f, 11.5f, 11.55f, 17.6f, wall, h); Wall(16.45f, 11.5f, 16.55f, 17.6f, wall, h);
+            Wall(20, 11.45f, 21.6f, 11.55f, wall, h); Wall(22.6f, 11.45f, 27.9f, 11.55f, wall, h);
+            Wall(11.45f, 11.5f, 11.55f, 17.6f, wall, h); Wall(19.95f, 11.5f, 20.05f, 17.6f, wall, h);   // the elevators and the fire stairs share the landing
             Wall(14.45f, 0.1f, 14.55f, 7.5f, wall, h);
             // Inside they go up to the ceiling, with a header and casing round each door.
             var trim = Look.Paint("#F6F1E6"); float H = Skin.H;
             void Up(float x0, float z0, float x1, float z1) => UpperWall(P((x0 + x1) / 2, (h + H) / 2, (z0 + z1) / 2), V(Mathf.Max(0.12f, x1 - x0), H - h, Mathf.Max(0.12f, z1 - z0)), wall);
-            Up(0.1f, 7.5f, 6.6f, 7.5f); Up(7.6f, 7.5f, 20.6f, 7.5f); Up(21.6f, 7.5f, 27.9f, 7.5f); Up(0.1f, 11.5f, 5.6f, 11.5f); Up(6.6f, 11.5f, 11.6f, 11.5f); Up(16.4f, 11.5f, 21.6f, 11.5f); Up(22.6f, 11.5f, 27.9f, 11.5f); Up(11.5f, 11.5f, 11.5f, 17.9f); Up(16.5f, 11.5f, 16.5f, 17.9f); Up(14.5f, 0.1f, 14.5f, 7.5f);
+            Up(0.1f, 7.5f, 6.6f, 7.5f); Up(7.6f, 7.5f, 20.6f, 7.5f); Up(21.6f, 7.5f, 27.9f, 7.5f); Up(0.1f, 11.5f, 5.6f, 11.5f); Up(6.6f, 11.5f, 11.6f, 11.5f); Up(20, 11.5f, 21.6f, 11.5f); Up(22.6f, 11.5f, 27.9f, 11.5f); Up(11.5f, 11.5f, 11.5f, 17.9f); Up(20, 11.5f, 20, 17.9f); Up(14.5f, 0.1f, 14.5f, 7.5f);
             foreach (var (x, z) in new[] { (6.1f, 11.5f), (22.1f, 11.5f), (7.1f, 7.5f), (21.1f, 7.5f) })
             {
                 UpperWall(P(x, (2.15f + H) / 2, z), V(1.0f, H - 2.15f, 0.12f), wall); UpperWall(P(x, 2.17f, z), V(1.2f, 0.12f, 0.18f), trim); foreach (int e in new[] { -1, 1 }) UpperWall(P(x + e * 0.5f, 1.08f, z), V(0.1f, 2.15f, 0.18f), trim);
             }
-            foreach (var r0 in new[] { new Rect(0, 0, 14.5f, 7.5f), new Rect(14.5f, 0, 13.5f, 7.5f), new Rect(0, 7.5f, 28, 4), new Rect(0, 11.5f, 11.5f, 6.5f), new Rect(11.5f, 11.5f, 5, 6.5f), new Rect(16.5f, 11.5f, 11.5f, 6.5f) }) rooms.Add(new Rect(O.x + r0.x, O.z + r0.y, r0.width, r0.height));
+            foreach (var r0 in new[] { new Rect(0, 0, 14.5f, 7.5f), new Rect(14.5f, 0, 13.5f, 7.5f), new Rect(0, 7.5f, 28, 4), new Rect(0, 11.5f, 11.5f, 6.5f), new Rect(11.5f, 11.5f, 8.5f, 6.5f), new Rect(20, 11.5f, 8, 6.5f) }) rooms.Add(new Rect(O.x + r0.x, O.z + r0.y, r0.width, r0.height));
             // Door frames.
             foreach (var (x, z) in new[] { (6.1f, 11.5f), (22.1f, 11.5f), (7.1f, 7.5f), (21.1f, 7.5f) })
                 Shapes.Box(root, P(x, 0.012f, z), V(1.0f, 0.02f, 0.2f), Look.Wood("#6B4A33", 1), "Threshold");
@@ -700,7 +700,7 @@ namespace PocketPet
             {
                 var u = r.units.Find(x => x.floor == f && x.slot == s);
                 int kind = u?.kind ?? 0;
-                Rect area = s == 0 ? Rect.MinMaxRect(0.4f, 11.8f, 11.2f, 17.6f) : s == 1 ? Rect.MinMaxRect(16.8f, 11.8f, 27.6f, 17.6f) : s == 2 ? Rect.MinMaxRect(0.4f, 0.4f, 14.2f, 7.2f) : Rect.MinMaxRect(14.8f, 0.4f, 27.6f, 7.2f);
+                Rect area = s == 0 ? Rect.MinMaxRect(0.4f, 11.8f, 11.2f, 17.6f) : s == 1 ? Rect.MinMaxRect(20.3f, 11.8f, 27.6f, 17.6f) : s == 2 ? Rect.MinMaxRect(0.4f, 0.4f, 14.2f, 7.2f) : Rect.MinMaxRect(14.8f, 0.4f, 27.6f, 7.2f);
                 bool north = s < 2;
                 float doorX = s == 0 ? 6.1f : s == 1 ? 22.1f : s == 2 ? 7.1f : 21.1f;
                 float doorZ = north ? 11.5f : 7.5f;
@@ -741,10 +741,10 @@ namespace PocketPet
                     for (int i = 0; i < 4; i++)
                     {
                         float x = a.xMin + 1.4f + i * (a.width - 2) / 4;
-                        Shapes.Box(root, O + V(x, 0.2f, c.z), V(0.9f, 0.4f, a.height - 1.6f), Shapes.Mat(Shapes.Hex("#3A2E24"), 0.2f), "Bed");
-                        for (int k = 0; k < 4; k++) Model(new[] { "Plant_1", "plantSmall2" }, V(x, 0.4f, a.yMin + 1.3f + k * (a.height - 2.4f) / 3), k * 70, V(0.7f, 0.9f, 0.7f), false);
+                        Shapes.Box(root, O + V(x, 0.2f, c.z), V(0.9f, 0.4f, a.height - 2.6f), Shapes.Mat(Shapes.Hex("#3A2E24"), 0.2f), "Bed");
+                        for (int k = 0; k < 4; k++) Model(new[] { "Plant_1", "plantSmall2" }, V(x, 0.4f, a.yMin + 1.7f + k * (a.height - 3.4f) / 3), k * 70, V(0.7f, 0.9f, 0.7f), false);
                         Shapes.Box(root, O + V(x, 2.1f, c.z), V(0.7f, 0.06f, a.height - 1.8f), Shapes.Glow(Shapes.Hex("#C77DFF")), "Grow light");
-                        BlockRect(x - 0.45f, a.yMin + 0.8f, x + 0.45f, a.yMax - 0.8f);
+                        BlockRect(x - 0.45f, a.yMin + 1.3f, x + 0.45f, a.yMax - 1.3f);
                     }
                     var gl = new GameObject("Grow glow").AddComponent<Light>();
                     gl.transform.SetParent(root, false); gl.transform.position = O + c + V(0, 2.2f, 0);

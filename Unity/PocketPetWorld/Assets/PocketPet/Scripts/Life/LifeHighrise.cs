@@ -136,7 +136,7 @@ namespace PocketPet
                 stairs.Title = "Fire stairs · floor " + (f == 1 ? "L" : f.ToString());
                 stairs.Add(new Act
                 {
-                    Name = "Take the stairs", Minutes = 0,
+                    Name = "Take the stairs", Minutes = 0, Door = true, Dial = true,
                     Blocked = s => !TowerOpen(kind) ? "The stairwell door is badge-locked above the lobby" : null,
                     OnDone = l => l.OpenStairPicker(),
                 });
@@ -195,6 +195,12 @@ namespace PocketPet
         /// step by step, then the climb speeds up so floor 25 doesn't take five minutes.
         IEnumerator ClimbTo(int target)
         {
+            if (climbing || towerRide || !InTower || target == Tower.OnFloor) yield break;
+            yield return RideSafely(ClimbSteps(target));
+        }
+
+        IEnumerator ClimbSteps(int target)
+        {
             if (climbing || towerRide || !InTower) yield break;
             int kind = towerIn;
             var T = Tower;
@@ -205,7 +211,7 @@ namespace PocketPet
             You.ResetAll();
             T.EnsureStairs();
             Sfx("impactSoft_medium_000", 0.4f);
-            Hud.SetGameUi(false);
+            Hud.SetGameUi(true);     // no stick on the stairs
             int dir = target > from ? 1 : -1;
             int storeys = Mathf.Abs(target - from);
             Rig.Mode = CameraRig.View.Overview;
@@ -249,7 +255,7 @@ namespace PocketPet
             var stand = door != null ? door.Stand : T.CabOutside;
             You.Place(stand, 180);
             RideLabel(false, target, true);
-            Hud.SetGameUi(true);
+            Hud.SetGameUi(false);
             TowerCamera(true);
             climbing = false; towerRide = false;
             Toast((target == 1 ? "Lobby" : target >= 25 ? "Roof" : "Floor " + target) + " · " + FloorLabelAny(kind, target) + (storeys > 6 && dir > 0 ? ". Your legs are burning." : ""));

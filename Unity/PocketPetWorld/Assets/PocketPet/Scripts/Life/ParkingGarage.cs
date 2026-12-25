@@ -38,6 +38,10 @@ namespace PocketPet
         public string Name;
         public Rect Foot;           // on the ground, in the world
         public int Levels;
+        /// Which end wall has the wide doorway for people on foot (1 east, -1 west, 0 neither): the airport's
+        /// garages open toward the terminal.
+        public int Side;
+        public static readonly Vector2 SideDoor = new Vector2(12.3f, 15.7f);      // between two columns, z along the end wall
         public float Top => (Levels - 1) * H;
 
         /// Driveways and the way in on foot: no lamp posts, trees or benches there.
@@ -136,8 +140,17 @@ namespace PocketPet
             return false;
         }
 
+        /// On your way through the doorway in the end wall.
+        bool ThroughSide(Vector2 f, Vector2 t, float y, bool car)
+        {
+            if (Side == 0 || car || y > 1.2f) return false;
+            if (Mathf.Min(f.y, t.y) < SideDoor.x + 0.3f || Mathf.Max(f.y, t.y) > SideDoor.y - 0.3f) return false;
+            return Side > 0 ? Mathf.Max(f.x, t.x) > W - 1 : Mathf.Min(f.x, t.x) < 1;
+        }
+
         bool Stops(Vector2 f, Vector2 t, float y, bool fin, bool tin, bool car)
         {
+            if (ThroughSide(f, t, y, car)) return false;
             if (fin != tin)
             {
                 // Through the outside line: only at street level, through a gate or a doorway.
