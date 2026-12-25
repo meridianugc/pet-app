@@ -396,6 +396,13 @@ namespace PocketPet
         }
 
         /// The next product in the rotation, so every product sells side by side.
+        int NextLane(ref int lane, List<int> l)
+        {
+            if (l.Count == 0) return -1;
+            lane = (lane + 1) % 1000;
+            return l[lane % l.Count];
+        }
+
         int NextLane(ref int lane)
         {
             var l = StreetLanes();
