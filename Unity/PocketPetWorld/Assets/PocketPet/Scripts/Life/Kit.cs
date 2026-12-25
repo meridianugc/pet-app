@@ -210,6 +210,21 @@ namespace PocketPet
             }
         }
 
+        /// A soft surface through a grid of points, lit smoothly across its cells. pick gives each cell's material, null for a hole.
+        /// Clockwise from the front: (i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j).
+        public void Sheet(Vector3[,] g, System.Func<int, int, Material> pick)
+        {
+            int w = g.GetLength(0), h = g.GetLength(1); var n = new Vector3[w, h];
+            for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) n[i, j] = Facing(Vector3.Cross(g[i, Mathf.Min(j + 1, h - 1)] - g[i, Mathf.Max(j - 1, 0)], g[Mathf.Min(i + 1, w - 1), j] - g[Mathf.Max(i - 1, 0), j]), Vector3.zero, Vector3.zero);
+            for (int i = 0; i + 1 < w; i++) for (int j = 0; j + 1 < h; j++)
+            {
+                var m = pick(i, j); if (m == null) continue; var dot = Vector2.zero; if (Chart && OnChart(m, out var shared, out var at)) { m = shared; dot = at; }
+                var p = Of(m); int k = p.V.Count;
+                foreach (var (x, y) in new[] { (i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j) }) { p.V.Add(g[x, y]); p.N.Add(n[x, y]); p.U.Add(dot); }
+                p.T.Add(k); p.T.Add(k + 1); p.T.Add(k + 2); p.T.Add(k); p.T.Add(k + 2); p.T.Add(k + 3);
+            }
+        }
+
         /// A dome (half sphere, squashed to height h) sitting on foot.
         public void Dome(Material m, Vector3 foot, float radius, float h, int sides = 16, int rings = 6, float uv = 0.5f)
         {
@@ -364,12 +379,23 @@ namespace PocketPet
 
         public GameObject Build(Transform parent, string name, bool shadows = true, bool release = false)
         {
-            var root = new GameObject(name);
+            var steps = BuildSteps(parent, name, shadows, release);
+            while (steps.MoveNext()) { }
+            return Built;
+        }
+
+        /// What the last build made (from the first step of BuildSteps on).
+        public GameObject Built { get; private set; }
+
+        /// The same, one shape at a time, for things put up while you're playing.
+        public System.Collections.IEnumerator BuildSteps(Transform parent, string name, bool shadows = true, bool release = false)
+        {
+            var root = Built = new GameObject(name);
             root.transform.SetParent(parent, false);
             long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
             bool one = Chart && shadows && order.Count > 2;
-            if (one) Shade(root.transform, release);
+            if (one) { Shade(root.transform, release); yield return null; }
             foreach (var m in order)
             {
                 var p = parts[m];
@@ -412,13 +438,13 @@ namespace PocketPet
                         mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                     }
                 }
+                yield return null;
             }
             foreach (var p in parts.Values) Spare(p);
             parts.Clear(); order.Clear();
             foreach (var put in beside) put(parent);
             beside.Clear();
             Launch.Job("filling kits (with packing)", began);
-            return root;
         }
     }
 }

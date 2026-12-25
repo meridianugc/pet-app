@@ -48,6 +48,7 @@ namespace PocketPet
         public string name = "Alex";
         public string body = "Casual2_Female";
         public int skin = 1, hair = 1, top = 0, bottom = 3;
+        public int[] ink = new int[3];                     // tattoos: forearm, hand, neck (0 none, else the design on the flash sheet)
         public int under = 0, socks = 0, shoes = 0;   // the shirt under your top, socks and shoes
         public string dream = "mogul";
         public int money = 600;
@@ -217,6 +218,12 @@ namespace PocketPet
         // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
         public List<int> guns = new List<int>();
         public int gun = -1;                         // the gun in your hand, -1 = none
+        public List<int> knives = new List<int>();   // the ones you own (Knives.All)
+        public int[] throwables = new int[3];       // grenades, Molotovs, flashbangs you carry
+        public int knife = -1;                       // the one on your belt, -1 = none
+        public List<int> silenced = new List<int>(); // guns with a silencer on the barrel
+        public float bloodOn;                        // 0..1, how much of somebody else's blood is on your clothes
+        public int trunkBodies;
         public int[] ammo = new int[4];              // rounds by kind: pistol, SMG, shells, rifle
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;
@@ -338,6 +345,7 @@ namespace PocketPet
                         if (s.shareCities == null || s.shareValues == null || s.shareCities.Count != s.shareValues.Count) { s.shareCities = new List<string>(); s.shareValues = new List<int>(); }
                         s.favorKind = -1;
                         if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
+                        if (s.ink == null || s.ink.Length < 3) s.ink = new int[3];
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();

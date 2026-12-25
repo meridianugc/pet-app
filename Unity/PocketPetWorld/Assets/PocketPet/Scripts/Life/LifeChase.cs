@@ -14,6 +14,7 @@ namespace PocketPet
             public Car Car;
             public float Speed, Pinned, Leave = -1;
             public bool Swat, Deployed;
+            public readonly List<CarDoor> Doors = new List<CarDoor>();
             public Renderer Red, Blue;
             public Light Lamp;
         }
@@ -27,7 +28,8 @@ namespace PocketPet
         {
             copSeen = false;
             var target = MePos;
-            int want = Save.wanted > 0 && InCar ? Mathf.Min(Save.wanted, 3) : 0;
+            bool onFoot = !InCar && !PlaneUp && Save.wanted >= 2 && !HiddenAt(target);
+            int want = Save.wanted <= 0 ? 0 : InCar ? Mathf.Min(Save.wanted, 3) : onFoot ? Mathf.Min(Save.wanted - 1, 3) : 0;
             int live = cruisers.FindAll(c => c.Leave < 0 && !c.Swat).Count;
             cruiserClock -= dt;
             if (live < want && cruiserClock <= 0)
@@ -53,12 +55,15 @@ namespace PocketPet
                 var pos = c.Car.transform.position;
                 var to = Flat(target - pos);
                 float d = to.magnitude;
+                if (c.Deployed && c.Leave >= 0 && d < 70 && InView(pos)) c.Leave = Mathf.Max(c.Leave, Time.time - 6);
                 if (c.Leave >= 0 && (Time.time - c.Leave > 8 || d > 70)) { Car.All.Remove(c.Car); Destroy(c.Car.gameObject); cruisers.RemoveAt(i); continue; }
 
                 // Chase: steer at you, slow down when close so they box you in instead of ramming.
                 var dir = c.Leave >= 0 ? c.Car.transform.forward : to.normalized;
                 float top = c.Leave >= 0 ? 10 : Mathf.Lerp(8, 17 + Save.wanted * 2.2f, Mathf.InverseLerp(5, 22, d));
-                if (!InCar && d < 9) top = 0;
+                if (!InCar && d < (c.Swat ? 13 : 17) || c.Deployed) top = 0;
+                if (hurtCars.TryGetValue(c.Car, out var shot)) { if (shot.Driver) { top = 0; dir = Quaternion.Euler(0, 25, 0) * c.Car.transform.forward; } else if (shot.Flat != 0) { top *= 0.5f; dir = Quaternion.Euler(0, Mathf.Sin(Time.time * 5) * 14, 0) * dir; } }
+                if (!c.Swat && !c.Deployed && !InCar && c.Leave < 0 && c.Speed < 0.6f && d < 24 && !(shot != null && shot.Driver)) CopsOut(c);
                 c.Speed = Mathf.MoveTowards(c.Speed, top, (top > c.Speed ? 9 : 16) * dt);
                 float yaw = c.Car.transform.eulerAngles.y;
                 float wantYaw = Quaternion.LookRotation(dir + Vector3.forward * 1e-4f).eulerAngles.y;
@@ -233,7 +238,8 @@ namespace PocketPet
             if (jobStage == 0)
             {
                 if (Now > jobUntil) { Toast("The job fell through. You took too long.", true); EndJob(); return; }
-                if (!InCar && (You.transform.position - at).magnitude < 11)
+                // The guards on the stash are there before you are, and don't know you're coming.
+                if (!InCar && (You.transform.position - at).magnitude < (jobKind == 1 ? 36 : 11))
                 {
                     jobStage = 1;
                     SetSpeed(1);
@@ -245,8 +251,8 @@ namespace PocketPet
                         var bag = Shapes.Mat(Shapes.Hex("#2E7D4F"), 0.3f);
                         Shapes.RoundedBox(jobLoot.transform, new Vector3(0, 0.3f, 0), new Vector3(0.9f, 0.6f, 0.6f), Shapes.Mat(Shapes.Hex("#8A6A45"), 0.2f), "Crate", false, 0.04f);
                         Shapes.RoundedBox(jobLoot.transform, new Vector3(0, 0.78f, 0), new Vector3(0.6f, 0.32f, 0.36f), bag, "Bag", false, 0.1f);
-                        for (int i = 0; i < 3; i++) SpawnFoe(0, at + Quaternion.Euler(0, i * 120, 0) * Vector3.forward * 6, i == 1 ? 6 : 5, 65, true).Mission = true;
-                        Toast("Three Vipers guard the stash. Take them down.", true);
+                        for (int i = 0; i < 3; i++) { var f = SpawnFoe(0, at + Quaternion.Euler(0, i * 120, 0) * Vector3.forward * 6, i == 1 ? 6 : 5, 65, true); f.Mission = true; MakeCalm(f, at); }
+                        Toast("Three Vipers guard the stash, and they haven't seen you. Sneak up on them or go in loud.", true);
                     }
                     else
                     {
@@ -254,7 +260,7 @@ namespace PocketPet
                         jobWave = 1;
                         for (int i = 0; i < 2; i++) SpawnFoe(0, at + Quaternion.Euler(0, 60 + i * 120, 0) * Vector3.forward * 13, 5, 55, true).Mission = true;
                     }
-                    gunOut = true;
+                    gunOut = CanFight;
                 }
                 return;
             }

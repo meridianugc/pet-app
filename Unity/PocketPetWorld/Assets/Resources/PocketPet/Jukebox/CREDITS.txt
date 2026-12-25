@@ -1,0 +1,7 @@
+Songs on the Ruby Diner jukebox. All four are CC0 (public domain dedication) on opengameart.org, checked Dec 25 2026.
+Cut to 80 seconds at most, made mono, levelled and faded out at the end.
+
+jazzy.ogg    "Jazzy blues" by LushoGames     https://opengameart.org/content/jazzy-blues
+blues.ogg    "Blues" by Pro Sensory          https://opengameart.org/content/blues
+ragtime.ogg  "Ragtime! Jazz" by Tarush Singhal  https://opengameart.org/content/ragtime-jazz
+swing.ogg    "Catchy Swing" by Doge          https://opengameart.org/content/catchy-swing

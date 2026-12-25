@@ -184,56 +184,11 @@ namespace PocketPet
                 float x = foot.xMin + gap + (ShopWide + gap) * i + ShopWide / 2 + UnitDoor(RowUnit + i);
                 shopDoors[RowShops[i]] = (V(x, 0, front), V(x, 0, front - 1.3f));
             }
-            var wash = new Rect(inner.xMin + 1, inner.yMax - 13, 21, 12); CarWash(kit, wash); ShadeFoot(kit, wash);
+            var wash = new Rect(inner.xMin + 1, inner.yMax - 13, 21, 12); CarWash(kit, wash, inner);
             var flats = new Rect(inner.xMin + 24, inner.yMax - 14, inner.width - 25, 13);
             CityBuilding(kit, fronts, flats, RowLooks[3], 4, 2 | 8, 0, 44); ShadeFoot(kit, flats);
             CloseFronts(fronts, kit, "Service Row");
             Pins.Add((new Vector2(inner.center.x, front + 7), Shapes.Hex("#2EC5FF"), "Service Row"));
-        }
-
-        /// A tiled wash tunnel with brushes and soap arches, a glass office beside it. Faces north.
-        void CarWash(Kit k, Rect r)
-        {
-            var e = new Side(r, 1); var tile = Sf("tile", "#F2F6F7"); var blue = Pt("#1D8FC4", 0.6f); var steel = Surf.Get("brushed", "#B9BEC3"); var dark = Pt("#20262B", 0.4f);
-            var glow = Shapes.Glow(Shapes.Hex("#2EC5FF")); const float high = 5.4f, a = 8.2f, b = 14.2f, mouth = 4;
-            for (int i = 0; i < 4; i++)
-            {
-                var w = new Side(r, i);
-                if (i == 1) { w.Wall(k, tile, 7, a, 0, high); w.Wall(k, tile, b, w.Wide, 0, high); w.Wall(k, tile, a, b, mouth, high); w.Wall(k, tile, 0, 7, 3, high); }
-                else w.Wall(k, tile, 0, w.Wide, 0, high);
-                w.Box(k, blue, 0, w.Wide, high - 0.9f, high, 0.12f); w.Box(k, steel, 0, w.Wide, high, high + 0.12f, 0.18f); w.Box(k, blue, 0, w.Wide, 0, 0.35f, 0.04f);
-            }
-            // The tunnel: tiled sides, a wet floor, a track, two pairs of brushes and three lit arches.
-            float mid = (a + b) / 2; const float deep = 10.5f;
-            k.Quad(tile, e.P(a, 0), e.P(a, mouth), e.P(a, mouth, -deep), e.P(a, 0, -deep), Vector2.zero, new Vector2(0, 2), new Vector2(5, 2), new Vector2(5, 0));
-            k.Quad(tile, e.P(b, 0, -deep), e.P(b, mouth, -deep), e.P(b, mouth), e.P(b, 0), Vector2.zero, new Vector2(0, 2), new Vector2(5, 2), new Vector2(5, 0));
-            k.Quad(dark, e.P(a, 0, -deep), e.P(a, mouth, -deep), e.P(b, mouth, -deep), e.P(b, 0, -deep), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            k.Quad(steel, e.P(a, mouth), e.P(b, mouth), e.P(b, mouth, -deep), e.P(a, mouth, -deep), Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
-            k.Box(Pt("#5D666C", 0.85f), e.P(mid, 0.05f, -deep / 2), V(b - a, 0.02f, deep));
-            foreach (float t in new[] { -0.9f, 0.9f }) k.Box(steel, e.P(mid + t, 0.1f, -deep / 2), V(0.12f, 0.1f, deep));
-            for (int i = 0; i < 3; i++)
-            {
-                float z = -0.4f - i * 3.2f; var light = i == 1 ? Shapes.Glow(Shapes.Hex("#FF5FB0")) : glow;
-                k.Box(light, e.P(a + 0.2f, mouth / 2, z), V(0.1f, mouth, 0.1f)); k.Box(light, e.P(b - 0.2f, mouth / 2, z), V(0.1f, mouth, 0.1f)); k.Box(light, e.P(mid, mouth - 0.2f, z), V(b - a - 0.4f, 0.1f, 0.1f));
-                if (i == 2) continue;
-                foreach (int side in new[] { -1, 1 })
-                {
-                    var foot = e.P(mid + side * 1.95f, 0.25f, z - 1.6f); k.Tube(steel, foot, foot + Vector3.up * 3.4f, 0.05f, 8);
-                    for (int n = 0; n < 8; n++) k.Cyl(Pt(n % 2 == 0 ? "#2A6FD0" : "#E23B46", 0.15f), foot + Vector3.up * (0.1f + n * 0.4f), 0.5f, 0.36f, 14, true, 0.5f, 0.44f);
-                }
-            }
-            // The office, the sign, vacuums and a price board.
-            k.Quad(ShopWall, e.P(0.2f, 0, -0.02f), e.P(0.2f, 3, -0.02f), e.P(7, 3, -0.02f), e.P(7, 0, -0.02f), new Vector2(18, 0) / 2, new Vector2(18, 3) / 2, new Vector2(24.8f, 3) / 2, new Vector2(24.8f, 0) / 2);
-            const float door = 5.6f; e.Box(k, steel, door - 0.6f, door - 0.52f, 0, 2.4f, 0.05f); e.Box(k, steel, door + 0.52f, door + 0.6f, 0, 2.4f, 0.05f); e.Box(k, steel, door - 0.6f, door + 0.6f, 2.4f, 2.5f, 0.05f); e.Box(k, Shapes.Mat(Shapes.Hex("#22303C"), 0.95f), door - 0.52f, door + 0.52f, 0.05f, 2.4f, 0.02f);
-            for (int i = 0; i < 2; i++)
-            {
-                var p = e.P(16 + i * 2.6f, 0, 0.45f); k.Cyl(Pt("#E8B021", 0.5f), p, 0.24f, 1.25f, 14); k.Dome(steel, p + Vector3.up * 1.25f, 0.24f, 0.2f, 14, 4);
-                k.Tube(dark, p + V(0.2f, 1.1f, 0), p + V(0.5f, 1.7f, 0), 0.04f, 6); k.Tube(dark, p + V(0.5f, 1.7f, 0), p + V(0.55f, 0.4f, 0.1f), 0.04f, 6);
-            }
-            Sign(e.P(mid, high - 0.45f, 0.2f), 0, "SUDSY CAR WASH", "#1D8FC4", 8.5f, 0.8f);
-            RoofTop(k, LookOf(RowLooks[0]), r, high + 0.1f, 0.4f, 6, false);
-            Solids.Add(r); Map.Add((r, Shapes.Hex("#2EC5FF"), 3)); Roofs.Add((r, high));
-            shopDoors["carwash"] = (e.P(door, 0), e.P(door, 0, 0.95f));
         }
     }
 }

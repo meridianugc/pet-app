@@ -218,7 +218,8 @@ namespace PocketPet
             Check("the shootout stays light", after - before < 60, "+" + (after - before) + " MB with nine more people");
             ClearFoes(); gunOut = false; yield return Play(3);
             yield return Still("1011-gun-away", 0.3f);
-            Check("everything's back once the gun's away", !FightMap.On && !Rig.Gun && !inCover, "map " + FightMap.On + ", view " + Rig.Gun);
+            bool begging = foes.Exists(f => f.Last != Ending.None);      // the map stays up for anybody still crawling
+            Check("everything's back once the gun's away", FightMap.On == begging && !Rig.Gun && !inCover, "map " + FightMap.On + ", view " + Rig.Gun);
             foreach (var c in cars) if (c != null) Destroy(c.gameObject);
             yield return Mem("put away");
             PocketPet.Surf.Wet = 0; Time.captureDeltaTime = 0;

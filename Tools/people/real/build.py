@@ -41,16 +41,17 @@ def smile():
         w = fw('risorius03.' + s) + .5 * fw('risorius02.' + s) + .8 * fw('oris03.' + s) * 0 + .6 * fw('oris04.' + s) * 0 + .6 * fw('oris07.' + s)
         X += w.clip(0, 1)[:, None] * np.array([k * .05, .06, -.015]); X += fw('levator05.' + s)[:, None] * np.array([k * .02, .04, .02])
     return X
-SHAPES = {'Blink': blink(), 'Talk': talk(), 'Smile': smile()}
+SHAPES = {'Blink': blink(), 'Talk': talk(), 'Smile': smile(), 'GripL': V, 'GripR': V}
+GRIP = {'GripL': mh2.pose(V, want, 1.8, 'l'), 'GripR': mh2.pose(V, want, 1.8, 'r')}      # hands closed round something
 
 QN = [mh2.group_map(n) for n in mh2.GE]
-def fit(p, X):   # a piece hung on body X, in Blender axes, T-pose, feet on the ground
+def fit(p, X, pose=None):   # a piece hung on body X, in Blender axes, T-pose, feet on the ground
     P = mh2.to_blender(p.fit(X)) if p else mh2.to_blender(X)
-    P = mh2.bend(P, p.weights() if p else mh2.W, POSE); P[:, 2] -= ground; return P
+    P = mh2.bend(P, p.weights() if p else mh2.W, pose or POSE); P[:, 2] -= ground; return P
 
 parts = []   # (points, shapes, faces, uvs, material per face, weights, priority)
 def add(p, faces, fuv, uv, mats, shapes=False):
-    parts.append(dict(P=fit(p, V), S={k: fit(p, X) for k, X in SHAPES.items()} if shapes else None, f=faces, uv=uv[fuv], m=mats, w=p.weights() if p else mh2.W))
+    parts.append(dict(P=fit(p, V), S={k: fit(p, X, GRIP.get(k)) for k, X in SHAPES.items()} if shapes else None, f=faces, uv=uv[fuv], m=mats, w=p.weights() if p else mh2.W))
 cut = np.zeros(len(V), bool); SK_NECK = mh2.SK['joints']['head____head']
 suit = mh2.Proxy('clothes/' + L['suit'] + '/' + L['suit']); shoes = mh2.Proxy('clothes/' + L['shoes'] + '/' + L['shoes'])
 if L.get('legs'):     # trousers from another outfit (skirts split open when a person sits)
