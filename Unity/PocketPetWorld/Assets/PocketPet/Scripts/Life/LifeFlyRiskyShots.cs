@@ -20,7 +20,7 @@ namespace PocketPet
             Vector2 hand = Vector2.zero; flyStick = () => hand; float Tick() => Mathf.Min(Time.deltaTime, 0.12f);
             void Hold(float yaw, float high) { hand.x = Mathf.Clamp(Mathf.DeltaAngle(flyer.Yaw, yaw) / 25, -1, 1); hand.y = Mathf.Clamp((high - flyer.Pos.y) / 14, -0.7f, 0.6f); }
             void Put(Vector3 at, float yaw, float v = 50) { flyer.Pos = at; flyer.Yaw = yaw; flyer.V = v; flyer.Lever = flyer.Power = 0.7f; flyer.Gamma = flyer.Pitch = flyer.Bank = 0; flyer.OnGround = false; flyer.FlapSetting = 0; flyAloft = 30; flyCamYaw = yaw; flyWas = at; underKey = 0; flyAir.Follow(at, flyer.Velocity); }
-            IEnumerator Ready() { float until = Time.realtimeSinceStartup + 60; var stay = flyer.Pos; while (InPlane && !flyAir.Ready && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; } }
+            IEnumerator Ready() { float until = Time.realtimeSinceStartup + 60; var stay = flyer.Pos; while (InPlane && (!flyAir.Ready || until - Time.realtimeSinceStartup > 58) && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; } }
             IEnumerator Look(Func<Vector3> who, string name, Vector3 off)
             {
                 bool ui = flyUi != null && flyUi.gameObject.activeSelf; if (flyUi != null) flyUi.gameObject.SetActive(false); float scale = Time.timeScale; Time.timeScale = 0.01f; flyWatch = () => { var c = Rig.Cam.transform; c.position = who() + off; c.LookAt(who()); };
@@ -62,11 +62,11 @@ namespace PocketPet
                 if (!InPlane || flyCrashed) { yield return Again(12); BoardPlane(); } Put(from, yaw, 42); yield return Ready(); var way = Quaternion.Euler(0, yaw, 0); float best = -1; var start = from;
                 // The line a careful pilot would pick: between the piers, from as far back as it's clear.
                 for (int i = 0; i < 25; i++) for (float back = 0; back < run * 0.6f; back += 20) { var a = from + way * new Vector3((i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 2, 0, back); bool free = true; foreach (float x in new[] { -6f, 0, 6 }) for (float d = 0; d < run - back && free; d += 2) foreach (float up in new[] { 0.5f, 2.5f }) if (flyAir.Hit(a + way * new Vector3(x, up, d))) { free = false; break; } if (free) { if (run - back > best) { best = run - back; start = a; } break; } }
-                Note($"{name}: clear for {best:0} m from {start}"); from = start; if (best > 0) run = best; Put(from, yaw, 42); int cash = Save.money, n = Save.bridges.Count; float c = 0, far = 0, lowest = 999; bool pic = false;
+                Note($"{name}: clear for {best:0} m from {start}"); from = start; if (best > 0) run = best; Put(from, yaw, 42); yield return Ready(); int cash = Save.money, n = Save.bridges.Count; float c = 0, far = 0, lowest = 999; bool pic = false;
                 while (InPlane && !flyCrashed && far < run && c < 20) { c += Tick(); far = Flat(flyer.Pos - from).magnitude; Hold(yaw, high); lowest = Mathf.Min(lowest, flyer.Pos.y - flyGround); if (!pic && far > run * 0.36f) { pic = true; yield return snap(name + "-coming", 0); } if (bridgeUi != null && bridgeUntil - Time.time > 1.6f && far < run) { yield return null; yield return snap(name + "-paid", 0); run = far + 60; bridgeUntil = Time.time + 1.4f; } yield return null; }
                 Note($"{name}: bridges {n} -> {Save.bridges.Count}, paid {Save.money - cash}, lowest {lowest:0.0} m, crashed {flyCrashed} {flyWhy} at {flyer?.Pos}");
             }
-            yield return Through("1420-bay-bridge", new Vector3(w0 - 200, 17, PocketPet.Town.BridgeZ), 90, 17, 335); yield return Through("1422-under-the-deck", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.BridgeZ + 260), 180, 6, 330); yield return Through("1424-coast-bridge", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.CoastZ + 130), 180, 5, 260);
+            yield return Through("1420-bay-bridge", new Vector3(w0 - 200, 17, PocketPet.Town.BridgeZ), 90, 17, 335); yield return Through("1422-under-the-deck", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.BridgeZ + 260), 180, 6, 225); yield return Through("1424-coast-bridge", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.CoastZ + 240), 180, 5, 220); yield return Through("1426-coast-arches", new Vector3(w0 - 100, 4, PocketPet.Town.CoastZ), 90, 4, 260);
 
             // Out of the door over the city, and again over the sea.
             for (int k = 0; k < 2; k++)
