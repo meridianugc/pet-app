@@ -379,12 +379,23 @@ namespace PocketPet
 
         public GameObject Build(Transform parent, string name, bool shadows = true, bool release = false)
         {
-            var root = new GameObject(name);
+            var steps = BuildSteps(parent, name, shadows, release);
+            while (steps.MoveNext()) { }
+            return Built;
+        }
+
+        /// What the last build made (from the first step of BuildSteps on).
+        public GameObject Built { get; private set; }
+
+        /// The same, one shape at a time, for things put up while you're playing.
+        public System.Collections.IEnumerator BuildSteps(Transform parent, string name, bool shadows = true, bool release = false)
+        {
+            var root = Built = new GameObject(name);
             root.transform.SetParent(parent, false);
             long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
             bool one = Chart && shadows && order.Count > 2;
-            if (one) Shade(root.transform, release);
+            if (one) { Shade(root.transform, release); yield return null; }
             foreach (var m in order)
             {
                 var p = parts[m];
@@ -427,13 +438,13 @@ namespace PocketPet
                         mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                     }
                 }
+                yield return null;
             }
             foreach (var p in parts.Values) Spare(p);
             parts.Clear(); order.Clear();
             foreach (var put in beside) put(parent);
             beside.Clear();
             Launch.Job("filling kits (with packing)", began);
-            return root;
         }
     }
 }

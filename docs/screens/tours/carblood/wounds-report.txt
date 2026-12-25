@@ -1,5 +1,5 @@
-PASS  blood lands on the wall  (3 marks, wall at z -51.2, x -23.4)
-PASS  and down a car door  (3 marks, chest at (-10.33, 0.37, -61.50))
+PASS  blood lands on the wall  (4 marks, wall at z -51.2, x -23.4)
+PASS  and down a car door  (3 marks, chest at (-10.32, 0.37, -61.50))
 PASS  blood lands on the car  (4 marks)
 PASS  no errors  (0
 )

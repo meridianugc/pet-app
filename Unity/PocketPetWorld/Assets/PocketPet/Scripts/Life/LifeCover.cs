@@ -116,7 +116,7 @@ namespace PocketPet
                 if (gone || (Flat(You.transform.position) - cover.Spot(coverK)).sqrMagnitude > 9) LeaveCover();
             }
             // How far down you are: all the way behind something low, just high enough to shoot over it when you aim.
-            float want = rollLeft > 0 || vaultAt >= 0 || grab != null || dragging != null ? 0 : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
+            float want = rollLeft > 0 || vaultAt >= 0 || grab != null ? 0 : dragging != null ? 0.4f : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
             crouchNow = Mathf.MoveTowards(crouchNow, want, dt * 4.6f);
             if (You.Look != null) GunPose.On(You.Look).Crouch = crouchNow;
             if (!on) return;

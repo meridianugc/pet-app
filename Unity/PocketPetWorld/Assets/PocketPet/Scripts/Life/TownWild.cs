@@ -14,6 +14,7 @@ namespace PocketPet
 
         /// Seven sorts of growth, each drawn as one thing: three leafy groves, a pine wood, a pair of
         /// trees with bushes, a thicket and a lone old oak.
+        internal static Mesh[][] GroveSets() => Groves();
         static Mesh[][] Groves()
         {
             if (groves != null && groves[0][0] != null) return groves;

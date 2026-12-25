@@ -75,6 +75,7 @@ namespace PocketPet
         /// The view button: back to you first if you're looking elsewhere, then first person and third person in turn.
         void SwitchView()
         {
+            if (InPlane) return;
             if (Rig.FollowTarget != You.transform) { Rig.FollowTarget = You.transform; Rig.Distance = 9; return; }
             Rig.SetFirstPerson(!CameraRig.FirstPerson);
         }
