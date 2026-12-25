@@ -277,9 +277,8 @@ namespace PocketPet
 
         float LumenDay(BizState b, BizDef d, System.Random rng, List<string> notes)
         {
-            int eng = b.staff.FindAll(w => w.role == 0 || w.role == 3).Count;
-            int des = b.staff.FindAll(w => w.role == 1).Count;
-            int mkt = b.staff.FindAll(w => w.role == 2).Count;
+            float eng = 0, des = 0, mkt = 0;      // better people get more done
+            foreach (var w in b.staff) { float h = StaffGrowth.Hands(w); if (w.role == 1) des += h; else if (w.role == 2) mkt += h; else eng += h; }
             b.bugs = Mathf.Max(0, b.bugs + 6 - eng * 2.5f + b.users / 4000f);
             b.rating = Mathf.Clamp(b.rating + (des * 0.02f) - b.bugs / 1500f + 0.01f, 1, 5);
             b.hype = Mathf.Max(0, b.hype * 0.9f + mkt * 3);
@@ -383,7 +382,7 @@ namespace PocketPet
             float fill = Mathf.Clamp01((0.35f + winPct * 0.6f + b.stars * 0.04f) * (1 + Ceo.AdLift[b.ads]) * (Has(b, 0) ? 1.1f : 1) * Mathf.Clamp(2f - b.ticket / 45f, 0.2f, 1.3f));
             int fans = Mathf.RoundToInt(18000 * fill);
             b.lastCustomers = fans;
-            earn += fans * (b.ticket * 0.12f + 1.5f) + 20000 + (Has(b, 2) ? 6000 : 0);   // your cut of tickets, food and jerseys, plus TV money
+            earn += fans * (b.ticket * 0.12f + 1.5f) * StaffGrowth.Upsell(b) + 20000 + (Has(b, 2) ? 6000 : 0);   // your cut of tickets, food and jerseys, plus TV money
             notes.Add("Hawks " + b.lastScore + " in front of " + fans.ToString("N0") + " fans.");
             if (b.games >= 20)
             {
@@ -495,11 +494,13 @@ namespace PocketPet
         {
             float earn = 0;
             int crews = b.staff.Count;
+            float pace = 0; foreach (var w in b.staff) pace += StaffGrowth.Hands(w) - 1; if (crews > 0) pace /= crews;
             for (int i = b.jobs.Count - 1; i >= 0; i--)
             {
                 var j = b.jobs[i];
                 if (crews < 3 && rng.NextDouble() < 0.3) continue;   // short-handed, no progress today
                 j.days -= Has(b, 1) ? 2 : 1;
+                if (rng.NextDouble() < pace) j.days--;               // a skilled, quick crew gets ahead of schedule
                 if (j.days > 0) continue;
                 earn += j.pay - j.cost;
                 b.done++;

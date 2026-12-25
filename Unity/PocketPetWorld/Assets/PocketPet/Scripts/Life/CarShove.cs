@@ -102,6 +102,7 @@ namespace PocketPet
                 fallV = here.y > ground + 0.02f ? fallV + 20 * h : 0;
                 here.y = Mathf.Max(ground, here.y - fallV * h); transform.position = here;
             }
+            HitPoles(knock, frame);
             Speed = Vector3.Dot(knock, transform.forward);
             Lean(frame); Settle(frame);
             Animate(frame, 0, 0, 1, 0);

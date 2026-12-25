@@ -165,7 +165,7 @@ namespace PocketPet
                 w.GatePods[i].Add(new Act { Name = "Board the flight", Minutes = 1, Line = "Boarding pass? Here.",
                     Blocked = s => arriving ? "You just landed. Passport control is " + (where == "" ? "back at the terminal: take the train" : "that way") : !s.checkedIn ? "Check in first" : !s.cleared ? "Go through security first" : s.ticketGate != g ? "Your flight boards at Gate " + MyGate : null,
                     OnDone = l => l.Board() });
-                w.GatePods[i].Add(new Act { Name = "Ask about the flight", Minutes = 0, OnDone = l => l.Toast(l.Save.ticketTo == "" ? "No ticket yet. Tap the flight board out front to pick one." : "Flight " + l.FlightCode + " to " + CityOf(l.Save.ticketTo) + " boards at Gate " + l.MyGate + ". Seat " + l.MySeat + ".") });
+                w.GatePods[i].Add(new Act { Name = "Ask about the flight", Minutes = 0, OnDone = l => l.Toast(!l.HasTicket ? "No ticket yet. Tap the flight board out front to pick one." : "Flight " + l.FlightCode + " to " + CityOf(l.Save.ticketTo) + " boards at Gate " + l.MyGate + ". Seat " + l.MySeat + ".") });
             }
         }
 
@@ -181,12 +181,21 @@ namespace PocketPet
         {
             Act Eat(string name, int cost, int gain, string line = null) => new Act { Name = name + " · $" + cost, Minutes = 12, Cost = cost, Main = Need.Hunger, Gain = gain, Prop = "plate", Line = line };
             Act Buy(string name, int cost, int gain, string done) => new Act { Name = name + " · $" + cost, Minutes = 4, Cost = cost, Main = Need.Fun, Gain = gain, Anim = "pickup", Loop = false, Done = done };
+            // Abroad they cook and stock their own things.
+            bool italy = w.Air != null && w.Air.Code == "AUR", sweden = w.Air != null && w.Air.Code == "NRH";
             foreach (var (kind, t) in w.Shops)
-                switch (kind)
+                switch (italy ? kind + "-italy" : sweden ? kind + "-sweden" : kind)
                 {
                     case "coffee":
                         t.Add(new Act { Name = "Coffee · $6", Minutes = 8, Cost = 6, Main = Need.Energy, Gain = 120, Prop = "mug", Line = "Big one, please." });
                         t.Add(Eat("Croissant", 5, 110)); break;
+                    case "coffee-italy": t.Add(new Act { Name = "Espresso · $3", Minutes = 4, Cost = 3, Main = Need.Energy, Gain = 120, Prop = "mug", Line = "Un caffè, per favore." }); t.Add(Eat("Cornetto with cream", 4, 110)); break;
+                    case "coffee-sweden": t.Add(new Act { Name = "Kaffe · $4", Minutes = 8, Cost = 4, Main = Need.Energy, Gain = 120, Prop = "mug", Line = "En kopp kaffe, tack." }); t.Add(Eat("Warm cinnamon bun", 5, 120)); break;
+                    case "burger-italy": t.Add(Eat("Pasta al pomodoro", 14, 180, "Even the airport pasta is good.")); t.Add(Eat("Focaccia sandwich", 11, 140)); break;
+                    case "burger-sweden": t.Add(Eat("Shrimp sandwich", 17, 180, "More shrimp than bread.")); t.Add(Eat("Meatballs and mash", 15, 180)); break;
+                    case "maple-italy": t.Add(Buy("Painted ceramic lemon", 22, 80, "It looks real from across the room.")); t.Add(Buy("Silk scarf", 60, 110, "So soft.")); break;
+                    case "maple-sweden": t.Add(Buy("Painted wooden horse", 26, 90, "Red, with flowers on its saddle.")); t.Add(Buy("Wool mittens", 32, 90, "Warm already.")); break;
+                    case "books-italy": case "books-sweden": t.Add(Buy("Picture postcards", 6, 60, "One for the fridge at home.")); t.Add(new Act { Name = "Flip through a magazine", Minutes = 12, Main = Need.Fun, Gain = 80 }); break;
                     case "burger": t.Add(Eat("Burger and fries", 16, 180, "Airport prices...")); t.Add(Eat("Milkshake", 8, 90)); break;
                     case "noodle": t.Add(Eat("Spicy noodles", 15, 180, "Extra spicy.")); t.Add(Eat("Dumplings", 11, 130)); break;
                     case "taco": t.Add(Eat("Three tacos", 13, 170, "All the salsa.")); t.Add(Eat("Chips and guacamole", 9, 110)); break;
@@ -195,10 +204,10 @@ namespace PocketPet
                     case "books": t.Add(Buy("Mystery paperback", 14, 90, "Something for the flight.")); t.Add(new Act { Name = "Flip through a magazine", Minutes = 12, Main = Need.Fun, Gain = 80 }); break;
                     case "maple": t.Add(Buy("Maple City hoodie", 55, 110, "Soft. You'll live in it.")); t.Add(Buy("Snow globe", 18, 60, "Tiny tent roofs, tiny snow.")); break;
                     case "toys": t.Add(Buy("Model jet", 28, 110, "It really rolls.")); t.Add(Buy("Plush capybara", 24, 110, "Mochi will be jealous.")); break;
-                    case "duty": t.Add(Buy("Perfume as a gift", 85, 60, "Gift wrapped. Someone will love it.")); t.Add(Buy("Fancy chocolates", 32, 80, "They may not make it home.")); break;
+                    case "duty": case "duty-italy": case "duty-sweden": t.Add(Buy("Perfume as a gift", 85, 60, "Gift wrapped. Someone will love it.")); t.Add(Buy("Fancy chocolates", 32, 80, "They may not make it home.")); break;
                     case "spa": t.Add(new Act { Name = "Chair massage · $40", Minutes = 20, Cost = 40, Main = Need.Energy, Gain = 160, Also = new[] { (Need.Fun, 80f) }, Pose = Pose.Sit, Line = "Oh, that's the spot." }); break;
-                    case "bar": t.Add(new Act { Name = "Have a drink · $12", Minutes = 20, Cost = 12, Main = Need.Fun, Gain = 70, Also = new[] { (Need.Social, 40f) }, Prop = "mug", Line = "Cheers to the trip." }); t.Add(Eat("Bar nuts and olives", 8, 80)); break;
-                    case "lounge":
+                    case "bar": case "bar-italy": case "bar-sweden": t.Add(new Act { Name = "Have a drink · $12", Minutes = 20, Cost = 12, Main = Need.Fun, Gain = 70, Also = new[] { (Need.Social, 40f) }, Prop = "mug", Line = "Cheers to the trip." }); t.Add(Eat("Bar nuts and olives", 8, 80)); break;
+                    case "lounge": case "lounge-italy": case "lounge-sweden":
                         t.Add(new Act { Name = "Relax in the lounge", Minutes = 30, Main = Need.Energy, Gain = 90, Also = new[] { (Need.Hunger, 160f), (Need.Fun, 60f) }, Pose = Pose.Sit,
                             Blocked = s => s.ticketClass >= 1 && s.checkedIn ? null : "Business and First Class passengers only", Line = "Free snacks. Fancy." }); break;
                 }

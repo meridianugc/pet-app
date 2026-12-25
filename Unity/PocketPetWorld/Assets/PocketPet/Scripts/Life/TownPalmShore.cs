@@ -46,7 +46,7 @@ namespace PocketPet
                 k.Box(post, V(x, 0.55f, Z), V(0.14f, 1.1f, 0.14f)); k.Box(rail, V(x, 1.12f, Z), V(0.2f, 0.05f, 0.2f)); if (gap) { float c = (x + b) / 2; fronts.Details.Add(d => { for (int s = 0; s < 2; s++) d.Box(rail, V(c, 0.03f - s * 0.01f, Z - 0.35f - s * 0.34f), V(Every - 0.3f, 0.05f, 0.3f)); }); continue; }
                 k.Box(rail, V((x + b) / 2, 1.04f, Z), V(b - x, 0.06f, 0.2f), 0, 0.5f, true, true); k.Box(rail, V((x + b) / 2, 0.9f, Z), V(b - x, 0.09f, 0.05f), 0, 0.5f, true, true); foreach (float y in new[] { 0.25f, 0.46f, 0.67f }) k.Tube(steel, V(x, y, Z), V(b, y, Z), 0.014f, 4, false);
             }
-            for (float x = Mathf.Ceil((x0 + 6) / 16) * 16; x < x1; x += 16) if (Mathf.Abs(x - PierX) > 10) { GlobeLamp(k, lit, V(x, 0.03f, -653.6f), 3.9f); }
+            for (float x = Mathf.Ceil((x0 + 6) / 16) * 16; x < x1; x += 16) if (Mathf.Abs(x - PierX) > 10) { GlobeLamp(k, V(x, 0.03f, -653.6f), 3.9f); }
             fronts.Details.Add(d =>
             {
                 var p = PenAt(d, V(0, 0.03f, 0)); var rng = new System.Random(n * 7 + 3);

@@ -11,13 +11,13 @@ using UnityEngine.Rendering;
 namespace PocketPet
 {
     /// The long view from the air. A block of town is hundreds of separate things to draw, and from up there you see
-    /// a hundred blocks. Past FarFrom everything standing in one 320 m square that's made of the same material is
+    /// a hundred blocks. Past FarFrom (well past where shadows end) everything standing in one 320 m square that's made of the same material is
     /// drawn as one piece instead: the same points in the same places, so nothing looks different, only the number of
     /// things to draw goes down. The pieces are put together on another thread from the shapes' file, and the town's
     /// own shapes are put away while a piece stands in for them, so it costs no extra memory either.
     public static partial class ShapeShelf
     {
-        const float FarSquare = 320, FarFrom = 460, FarBack = 400, FarFetch = 680, FarDrop = 280;
+        const float FarSquare = 320, FarFrom = 350, FarBack = 290, FarFetch = 420, FarDrop = 230;
 
         /// Working room that's used over and over: the pieces are put together in it and copied to the graphics chip
         /// from it, so a flight doesn't leave a trail of big empty blocks behind.

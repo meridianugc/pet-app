@@ -165,12 +165,12 @@ namespace PocketPet
 
         static Material sea;
 
-        /// Moving water. deep is its color out in the middle; calm 1 is a pool, 0 is the open sea.
+        /// Moving water. deep is its color out in the middle; calm 1 is a pool, 0 is the open sea; clear 1 shows the tiles at the bottom.
         /// bottom is the least depth to draw it as having, for water laid flat on the ground.
-        public static Material Water(string deep, float calm = 0.5f, float bottom = -1)
+        public static Material Water(string deep, float calm = 0.5f, float bottom = -1, float clear = 0)
         {
             if (bottom < 0) bottom = calm > 0.2f ? 0.7f : 0;
-            string key = "sea" + deep + calm + bottom;
+            string key = "sea" + deep + calm + bottom + "/" + clear;
             if (cache.TryGetValue(key, out var m) && m != null) return m;
             if (sea == null) sea = Resources.Load<Material>("PocketPet/Sea");
             if (sea == null) return Shapes.Mat(Shapes.Hex(deep), 0.92f);
@@ -178,7 +178,7 @@ namespace PocketPet
             m.SetTexture("_Waves", Map("water_n"));
             m.SetTexture("_Foam", Map("sky_l"));
             Shapes.SetColor(m, Shapes.Hex(deep));
-            m.SetFloat("_Calm", calm); m.SetFloat("_Floor", bottom);
+            m.SetFloat("_Calm", calm); m.SetFloat("_Floor", bottom); m.SetFloat("_Clear", clear);
             cache[key] = m;
             return m;
         }
