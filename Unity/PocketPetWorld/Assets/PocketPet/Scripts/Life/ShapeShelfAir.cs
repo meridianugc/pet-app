@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -54,17 +55,23 @@ namespace PocketPet
             return new Placed { At = s.At, Points = s.Count, Stride = stride, Offset = at, PointBytes = s.PointBytes, IndexBytes = s.IndexBytes, Indexes = s.Indexes, Wide = s.Wide, M = m, Box = new Bounds(c, half * 2), Parts = parts };
         }
 
-        /// Everything standing, as of now. boxes: the loose things.
-        public static void Standing(List<Placed> into, List<(Bounds box, bool tree)> boxes)
+        /// Everything standing, as of now, a little each frame. boxes: the loose things.
+        public static IEnumerator Standing(List<Placed> into, List<(Bounds box, bool tree)> boxes)
         {
-            var tree = Trees.Material;
-            foreach (var st in stands)
+            var tree = Trees.Material; var clock = System.Diagnostics.Stopwatch.StartNew(); bool Full() => clock.Elapsed.TotalMilliseconds > Mathf.Clamp(Time.unscaledDeltaTime * 90, 1.5f, 60);
+            for (int i = 0; i < stands.Count; i++)
             {
+                if ((i & 63) == 0 && Full()) { yield return null; clock.Restart(); }
+                var st = stands[i];
                 if (st.R == null || !st.S.Saved || st.R.shadowCastingMode == ShadowCastingMode.ShadowsOnly || !st.R.gameObject.activeInHierarchy) continue;
                 var p = Place(st); if (p == null || p.Box.max.y < 1.6f || p.Box.center.z > 2400 || p.Box.center.z < -2500) continue;
                 p.Trees = tree != null && st.R.sharedMaterial == tree; into.Add(p);
             }
-            foreach (var r in loose) if (r != null && r.gameObject.activeInHierarchy) boxes.Add((r.bounds, tree != null && r.sharedMaterial == tree));
+            for (int i = 0; i < loose.Count; i++)
+            {
+                if ((i & 63) == 0 && Full()) { yield return null; clock.Restart(); }
+                var r = loose[i]; if (r != null && r.gameObject.activeInHierarchy) boxes.Add((r.bounds, tree != null && r.sharedMaterial == tree));
+            }
         }
     }
 
@@ -85,10 +92,13 @@ namespace PocketPet
         public bool Ready => left == 0;
         const float Reach = 420;
 
-        public AirMap(Vector3 from)
+        public AirMap(Vector3 from) { at = from; }
+
+        /// Run this once, over as many frames as it takes; the reading starts when it's through.
+        public IEnumerator Start(List<(Rect foot, float top)> roofs)
         {
-            ShapeShelf.Standing(all, boxes); done = new bool[all.Count]; at = from;
-            Mtn.Grid(0, 0);
+            var list = ShapeShelf.Standing(all, boxes); while (list.MoveNext()) { if (stop) yield break; yield return null; }
+            Roofs(roofs); done = new bool[all.Count]; Mtn.Grid(0, 0);
             new System.Threading.Thread(Work) { IsBackground = true, Name = "Air map" }.Start();
         }
 
@@ -96,11 +106,10 @@ namespace PocketPet
         public void Follow(Vector3 where, Vector3 speed) { lock (gate) { at = where; going = speed; } }
 
         /// The town's file isn't there (a full phone): the roofs we know about still stand.
-        public void Roofs(List<(Rect foot, float top)> roofs)
+        void Roofs(List<(Rect foot, float top)> roofs)
         {
             if (all.Count > 0) return;
             foreach (var (f, top) in roofs) if (top > 2) boxes.Add((new Bounds(new Vector3(f.center.x, top / 2, f.center.y), new Vector3(f.width, top, f.height)), false));
-            boxed = false;
         }
         bool boxed;
 

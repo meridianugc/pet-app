@@ -33,7 +33,7 @@ namespace PocketPet
         static BlockingCollection<Square> joining; static Dictionary<Transform, float> comes; static Transform farRoot; static bool farOn; static int farPlanned = -1;
         static readonly Dictionary<MeshRenderer, int> userOf = new Dictionary<MeshRenderer, int>();
         public static int FarPieces { get; private set; } public static int FarSquares { get; private set; } public static int FarShown { get; private set; } public static int FarHidden { get; private set; } public static long FarBytes { get; private set; } public static int FarBroken { get; private set; }
-        public static bool FarReady => farOn && farPlanned < 0 && !farMore && squares.TrueForAll(s => s.Built || s.Broken || !s.Asked); static bool farMore;
+        public static bool FarReady => farOn && farPlanned < 0 && !farMore && squares.TrueForAll(s => s.Built || s.Broken || !s.Asked); static bool farMore; static int farUsers;
 
         /// Up in a plane: join what's far off. Back on the ground: the town's own shapes come back first, then the joined ones go.
         public static void FarView(bool on)
@@ -42,7 +42,6 @@ namespace PocketPet
             farOn = on; if (on) Horizon.Off = true;
             if (!on || squares.Count > 0 || farPlanned >= 0) return;
             farPlanned = 0; farRoot = new GameObject("Far view").transform; joining = new BlockingCollection<Square>();
-            if (userOf.Count == 0) for (int i = 0; i < users.Length; i++) if (users[i].R != null) userOf[users[i].R] = i;
             var jobs = joining; new Thread(() => Join(jobs)) { IsBackground = true, Name = "Far view" }.Start();
         }
 
@@ -52,6 +51,7 @@ namespace PocketPet
         static void Plan(System.Diagnostics.Stopwatch clock)
         {
             var tree = Trees.Material;
+            for (; farUsers < users.Length && clock.Elapsed.TotalMilliseconds < 3; farUsers++) if (users[farUsers].R != null) userOf[users[farUsers].R] = farUsers;
             for (; farPlanned < stands.Count && clock.Elapsed.TotalMilliseconds < 3; farPlanned++)
             {
                 var st = stands[farPlanned]; var r = st.R;
@@ -72,8 +72,8 @@ namespace PocketPet
         {
             if (farPlanned >= 0) { if (farOn) Plan(clock); return; }
             if (squares.Count == 0) return;
-            // One piece a frame to the graphics chip.
-            if (pieces.TryDequeue(out var got)) Raise(got);
+            // As many pieces to the graphics chip as fit in a small part of the frame.
+            double spend = Mathf.Clamp(Time.unscaledDeltaTime * 100, 1.5f, 120); while (clock.Elapsed.TotalMilliseconds < spend && pieces.TryDequeue(out var got)) Raise(got);
             int shown = 0, hidden = 0, waitingFor = 0; Square next = null; float nextAway = 1e9f;
             foreach (var s in squares)
             {
@@ -89,7 +89,7 @@ namespace PocketPet
                 if (away < FarBack || !farOn) if (!farOn && away >= 1000 || AllHere(s)) Swap(s, false);
             }
             farMore = next != null; FarShown = shown; FarHidden = hidden;
-            if (next != null && waitingFor < 3) { next.Asked = true; joining.Add(next); }
+            if (next != null && waitingFor < 4) { next.Asked = true; joining.Add(next); }
             if (!farOn && shown == 0) FarClear();
         }
 

@@ -87,6 +87,9 @@ namespace PocketPet
             if (stick.y < 0.12f) want = Mathf.Min(want, Mathf.Lerp(0, -9, (vs * 1.24f - V) / 2.6f));
             // Low, slow and the power off: it wants to land, and settles gently unless you hold it off.
             if (high < 16 && Power < 0.25f && V < vs * 1.75f && stick.y > -0.05f) want = Mathf.Min(want, want - Mathf.Asin(1.25f / Mathf.Max(V, 5)) * Mathf.Rad2Deg);
+            // Lifting the nose down here with the power off holds it off the runway: it sinks slower and slower and
+            // sits down, instead of swooping back up and falling out of the air.
+            if (high < 12 && Power < 0.25f && V < vs * 1.75f && stick.y > 0) want = Mathf.Min(want, -Mathf.Asin((Mathf.Lerp(1.3f, 0.35f, stick.y) + high * 0.2f) / Mathf.Max(V, 5)) * Mathf.Rad2Deg);
             if (Pos.y > Ceiling - 60) want = Mathf.Min(want, (Ceiling - Pos.y) * 0.2f);
             // Close to the ground the air under the wing cushions it.
             if (high < 14 && stick.y > -0.75f) want = Mathf.Max(want, -Mathf.Asin(Mathf.Clamp01((2.3f + high * 0.5f) / Mathf.Max(V, 5))) * Mathf.Rad2Deg);

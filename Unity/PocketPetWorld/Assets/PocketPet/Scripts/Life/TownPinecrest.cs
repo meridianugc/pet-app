@@ -214,9 +214,10 @@ namespace PocketPet
             var m = SnowGround(paint, area); if (m != null) return m;
             m = new Material(Shapes.Mat(Color.white, 0.12f)) { mainTexture = paint }; m.mainTextureScale = new Vector2(2 / area.width, 2 / area.height); m.mainTextureOffset = new Vector2(-area.xMin / area.width, -area.yMin / area.height); return m;
         }
-        internal static Color32 SnowPaint(float x, float z, float h, float s, float green)
+        internal static Color32 SnowPaint(float x, float z, float h, float s, float green, bool field = false)
         {
             float n = Grain(x, z); var c = SnowColor(x, z, h, s, n);
+            if (field) { c = Color.Lerp(c, new Color(0.40f + n, 0.49f + n, 0.25f), green); green = 0; }       // the pastures at the foot of the mountains
             c = Color.Lerp(c, new Color(0.43f + n, 0.6f + n, 0.36f), Mathf.Max(green, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-560, -640, z))));
             var l = c.linear * SnowDay; return snowReal ? (Color32)new Color(l.r / (2 * SnowR), l.g / (2 * SnowG), l.b / (2 * SnowB)) : (Color32)l;
         }

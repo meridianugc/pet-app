@@ -67,7 +67,7 @@ namespace PocketPet
             var at = fieldPlane.position; float yaw = fieldPlane.eulerAngles.y;
             at.y = PocketPet.Town.GroundY(at.x, at.z, at.y + 0.5f);
             flyer = new FlightModel(); flyer.Park(at, yaw);
-            flyHome = at; flyAir = new AirMap(at); flyAir.Roofs(Town.Roofs);
+            flyHome = at; flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs));
             InPlane = true; flyCrashed = false; flyCockpit = false; flyLeft = false; flySince = flyAloft = 0; flyWorst = 0; flyBounces = 0; flyBlocked = 0; flyShake = 0; flyLook = flyLookUp = 0; flyOnField = true;
             flyFar = Rig.Cam.farClipPlane; flyFog0 = RenderSettings.fogStartDistance; flyFog1 = RenderSettings.fogEndDistance; flyNear = Rig.Cam.nearClipPlane; flyFov = Rig.Cam.fieldOfView; flyPine = pineViewLock;
             pineViewLock = true;
@@ -85,7 +85,7 @@ namespace PocketPet
         {
             if (!InPlane) return;
             InPlane = false; flyCrashed = false;
-            HideFlyHud(); PapiLights(false); Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); FlySounds(false);
+            HideFlyHud(); PapiLights(false); Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); FlySounds(false); Sky.Dip = 0;
             flyAir?.Close(); flyAir = null;
             fieldRoot.transform.position = Vector3.zero;
             Rig.Cam.farClipPlane = flyFar; RenderSettings.fogStartDistance = flyFog0; RenderSettings.fogEndDistance = flyFog1; Rig.Cam.nearClipPlane = flyNear; Rig.Cam.fieldOfView = flyFov; pineViewLock = flyPine; pineView = true;
@@ -121,13 +121,20 @@ namespace PocketPet
         void PlaneHomeTick()
         {
             if (fieldPlane != null && !fieldFlying && fieldPlane.gameObject.activeSelf != Save.planeBackDay <= Save.day) { bool here = Save.planeBackDay <= Save.day; fieldPlane.gameObject.SetActive(here); PlaneSolid(here); }
-            if (OwnField && !fieldFlying && fieldPlane != null && Flat(MePos - fieldPlane.position).sqrMagnitude < 60 * 60) Beyond.Prepare(Town);
+            if (OwnField && !fieldFlying && fieldPlane != null && Flat(MePos - fieldPlane.position).sqrMagnitude < 60 * 60) { Beyond.Prepare(Town); PlaneReady(); }
             if (!planeOut || fieldFlying || fieldPlane == null) return;
             float away = Flat(MePos - fieldPlane.position).magnitude;
             bool atField = Town.FieldArea.Contains(new Vector2(planeAt.x, planeAt.z));
             if (atField ? away < 90 : away < 250 || Save.day == planeOutDay) return;
             planeOut = false; ApplyField();
             if (!atField) Notify("planehome" + Save.day, "Hank", "Found the Skylark where you left her and flew her home. Tank's full.", null, null, 5);
+        }
+
+        /// Walking up to her: what climbing in needs is made now, one thing at a time.
+        void PlaneReady()
+        {
+            if (townPicture == null) { if (townPixels == null) DrawTownPicture(); else if (townPixels.IsCompleted) TownPicture(); return; }
+            MakeFlyHud();
         }
 
         // ---------- Every frame ----------
@@ -168,7 +175,7 @@ namespace PocketPet
             if (f.OnGround && f.V < 12 || Save.wanted > 0) { var y = f.Pos; You.transform.position = y; }
             flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.6f);
             if (f.Shake > 0.05f) Haptics.Rumble(f.Shake * 0.5f, f.Stalled ? 14 : 9);
-            FlyCamera(dt); FlyEngine(dt); FlyHudTick(dt); PapiTick();
+            FlyCamera(dt); Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); FlyEngine(dt); FlyHudTick(dt); PapiTick();
             // Seen from high up, thin paint and paving sink into the grass a few millimetres under them. Lift the
             // whole field a hand's width as the view climbs; it's back on the ground before the wheels are.
             float up = Mathf.Clamp((Rig.Cam.transform.position.y - 14) * 0.0035f, 0, 0.45f); fieldRoot.transform.position = new Vector3(0, up, 0);
@@ -323,7 +330,7 @@ namespace PocketPet
             HideFlyHud(); flySky.Close(false); flySky.Rpm = 0;
             if (flyEngine != null) { flyEngine.Stop(); flyIdle.Stop(); }
             PlayClip(CarSound.Any("crash"), 1); Haptics.Hit(1); flyShake = 1.4f;
-            if (wet) SeaSplash(at, 4); else { Blast(at); Fire(fieldPlane, 2.4f); }
+            if (wet) SeaSplash(at, 4); else PlaneBlast(at, f.Velocity);
             StartCoroutine(Wreck(f.Velocity, wet));
         }
 
@@ -333,7 +340,7 @@ namespace PocketPet
             var loose = new List<(Transform t, Vector3 v, Vector3 spin)>(); var from = flySky.Model; var rng = new System.Random(7);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             flySky.enabled = false;
-            foreach (var n in new[] { "Prop", "FlapL", "FlapR", "AileronL", "AileronR", "Elevator", "Rudder", "WheelL", "WheelR", "WheelN" })
+            foreach (var n in new[] { "Prop", "Blades", "FlapL", "FlapR", "AileronL", "AileronR", "Elevator", "Rudder", "WheelL", "WheelR", "WheelN" })
             {
                 var part = flySky.Take(n); if (part == null) continue;
                 part.SetParent(fieldPlane.parent, true);
@@ -383,9 +390,16 @@ namespace PocketPet
             AfterFight(); Save.hp = 60; Save.minute += 240;
             You.Place(new Vector3(-24, 0, -66.6f), 0); Rig.Focus = You.transform.position; Rig.Snap();
             Sfx("ui_error_004", 0.7f);
-            Hud.OpenModal("She's wrecked", new Vector2(920, 520), out var body);
-            var text = Ui.Label("Text", body, flyWhy + "\n\nYou wake up at Maple Clinic four hours later with a headache and a story. Hank is putting the Skylark back together and she'll be on the field tomorrow.\n\nRepairs $" + repair.ToString("N0") + "  ·  Clinic $" + clinic.ToString("N0") + ", in with your bills.", 26, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
+            Hud.OpenModal(flyWhy, new Vector2(920, 520), out var body);
+            // What it cost, as two pictures: the plane in the shop, you at the clinic.
+            void Cost(float x, string icon, Color color, int price, string note)
+            {
+                var top = new Vector2(0.5f, 1); var tile = Ui.Panel(icon, body, Hud.Ink, false, 30); Ui.Place(tile.rectTransform, top, top, new Vector2(x, -10), new Vector2(390, 290));
+                Hud.Art(tile.transform, Icons.Get(icon), new Vector2(0, 46), 132).color = color;
+                var cost = Ui.Label("Cost", tile.transform, "$" + price.ToString("N0"), 44, Color.white, true); Ui.Place(cost.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 58), new Vector2(370, 56));
+                var when = Ui.Label("Note", tile.transform, note, 24, Hud.Muted, false); Ui.Place(when.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(370, 36));
+            }
+            Cost(-206, "plane", Hud.Gold, repair, "Flying again tomorrow"); Cost(206, "heart", Hud.Coral, clinic, "Four hours at the clinic");
             var ok = Hud.Pill(body, "Ow", Hud.Coral, Color.white, 26, Hud.CloseModal);
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(220, 74));
             if (!Shooting) Save.Write();
@@ -478,32 +492,60 @@ namespace PocketPet
         /// Rooms you walk into really stand far north of the map. From the air you'd see them there.
         void HideRooms(bool on)
         {
+            if (flyHiding != null) StopCoroutine(flyHiding); flyHiding = null;
             foreach (var r in flyHidden) if (r != null) r.forceRenderingOff = false;
-            flyHidden.Clear(); if (!on) return;
-            foreach (var r in FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                if (!r.forceRenderingOff && (r.transform.position.z > 2400 && r.transform.position.z < 6000 || r.transform.position.x > 3800) && !Beyond.Owns(r.transform)) { r.forceRenderingOff = true; flyHidden.Add(r); }
+            flyHidden.Clear(); if (on) flyHiding = StartCoroutine(FindRooms());
+        }
+        Coroutine flyHiding;
+
+        /// Goes through everything there is, a little each frame.
+        IEnumerator FindRooms()
+        {
+            var left = new Stack<Transform>(); foreach (var g in gameObject.scene.GetRootGameObjects()) left.Push(g.transform);
+            var clock = System.Diagnostics.Stopwatch.StartNew(); int n = 0;
+            while (left.Count > 0)
+            {
+                if ((++n & 63) == 0 && clock.Elapsed.TotalMilliseconds > Mathf.Clamp(Time.unscaledDeltaTime * 90, 1.5f, 60)) { yield return null; clock.Restart(); }
+                var t = left.Pop(); if (t == null || !t.gameObject.activeSelf) continue;
+                for (int i = t.childCount - 1; i >= 0; i--) left.Push(t.GetChild(i));
+                var p = t.position; if (!(p.z > 2400 && p.z < 6000 || p.x > 3800) || !t.TryGetComponent<Renderer>(out var r) || r.forceRenderingOff || Beyond.Owns(t)) continue;
+                r.forceRenderingOff = true; flyHidden.Add(r);
+            }
+            flyHiding = null;
         }
 
         static Texture2D townPicture;
+
+        static System.Threading.Tasks.Task<Color32[]> townPixels; const int PicW = 768; int PicH => Mathf.RoundToInt(PicW * Town.World.height / Town.World.width);
+
+        /// Paints it on another core.
+        void DrawTownPicture()
+        {
+            var w = Town.World; const int W = PicW; int H = PicH; Color32 land = Shapes.Hex("#28402F");
+            var list = new List<(Rect a, Color c, int l)>(); foreach (var m in Town.Map) list.Add((m.area, m.color, m.layer));
+            townPixels = System.Threading.Tasks.Task.Run(() =>
+            {
+                var px = new Color32[W * H]; for (int i = 0; i < px.Length; i++) px[i] = land;
+                list.Sort((a, b) => a.l.CompareTo(b.l));
+                int X(float x) => Mathf.RoundToInt((x - w.xMin) / w.width * W); int Y(float y) => Mathf.RoundToInt((y - w.yMin) / w.height * H);
+                foreach (var (a, c, _) in list)
+                {
+                    // Night colors, so the screen doesn't blind you.
+                    Color32 dim = new Color(c.r * 0.62f, c.g * 0.66f, c.b * 0.72f);
+                    int x0 = Mathf.Clamp(X(a.xMin), 0, W), x1 = Mathf.Clamp(Mathf.Max(X(a.xMax), X(a.xMin) + 1), 0, W), y0 = Mathf.Clamp(Y(a.yMin), 0, H), y1 = Mathf.Clamp(Mathf.Max(Y(a.yMax), Y(a.yMin) + 1), 0, H);
+                    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) px[y * W + x] = dim;
+                }
+                return px;
+            });
+        }
 
         /// The town from above in flat colors, for the screen in the cockpit.
         Texture2D TownPicture()
         {
             if (townPicture != null) return townPicture;
-            var w = Town.World; const int W = 768; int H = Mathf.RoundToInt(W * w.height / w.width); var px = new Color32[W * H];
-            Color32 land = Shapes.Hex("#28402F"); for (int i = 0; i < px.Length; i++) px[i] = land;
-            var list = new List<(Rect a, Color c, int l)>(); foreach (var m in Town.Map) list.Add((m.area, m.color, m.layer));
-            list.Sort((a, b) => a.l.CompareTo(b.l));
-            foreach (var (a, c, l) in list)
-            {
-                // Night colors, so the screen doesn't blind you.
-                Color32 dim = new Color(c.r * 0.62f, c.g * 0.66f, c.b * 0.72f);
-                int x0 = Mathf.Clamp(Mathf.RoundToInt((a.xMin - w.xMin) / w.width * W), 0, W), x1 = Mathf.Clamp(Mathf.Max(Mathf.RoundToInt((a.xMax - w.xMin) / w.width * W), Mathf.RoundToInt((a.xMin - w.xMin) / w.width * W) + 1), 0, W);
-                int y0 = Mathf.Clamp(Mathf.RoundToInt((a.yMin - w.yMin) / w.height * H), 0, H), y1 = Mathf.Clamp(Mathf.Max(Mathf.RoundToInt((a.yMax - w.yMin) / w.height * H), Mathf.RoundToInt((a.yMin - w.yMin) / w.height * H) + 1), 0, H);
-                for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) px[y * W + x] = dim;
-            }
-            townPicture = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "Town picture", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
-            townPicture.SetPixels32(px); townPicture.Apply(true, true);
+            if (townPixels == null) DrawTownPicture();
+            townPicture = new Texture2D(PicW, PicH, TextureFormat.RGBA32, true) { name = "Town picture", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            townPicture.SetPixels32(townPixels.Result); townPicture.Apply(true, true); townPixels = null;
             return townPicture;
         }
     }
