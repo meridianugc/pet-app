@@ -270,6 +270,36 @@ namespace PocketPet
                 new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
         }
 
+        /// A level triangle of ground abroad, left open where a ramp goes down. T gives a point's place in the picture.
+        public void Flat(Material m, Vector3 a, Vector3 b, Vector3 c, System.Func<Vector3, Vector2> T)
+        {
+            var left = new List<List<Vector3>> { new List<Vector3> { a, b, c } };
+            foreach (var g in Basement.All)
+            {
+                if (!g.Far || Mathf.Abs(a.y - g.Origin.y) > 1.5f || !g.Cut.Overlaps(Rect.MinMaxRect(Mathf.Min(a.x, b.x, c.x), Mathf.Min(a.z, b.z, c.z), Mathf.Max(a.x, b.x, c.x), Mathf.Max(a.z, b.z, c.z)))) continue;
+                var cut = g.Cut; var next = new List<List<Vector3>>();
+                foreach (var whole in left)
+                {
+                    // Slice off what lies past each side of the hole; what remains after four slices is the hole.
+                    var rest = whole;
+                    for (int i = 0; i < 4 && rest.Count > 2; i++)
+                    {
+                        float Past(Vector3 p) => i == 0 ? cut.xMin - p.x : i == 1 ? p.x - cut.xMax : i == 2 ? cut.yMin - p.z : p.z - cut.yMax;
+                        var beyond = new List<Vector3>(); var within = new List<Vector3>();
+                        for (int j = 0; j < rest.Count; j++)
+                        {
+                            Vector3 p = rest[j], q = rest[(j + 1) % rest.Count]; float u = Past(p), v = Past(q);
+                            if (u >= 0) beyond.Add(p); if (u <= 0) within.Add(p);
+                            if (u > 0 && v < 0 || u < 0 && v > 0) { var on = Vector3.Lerp(p, q, u / (u - v)); beyond.Add(on); within.Add(on); }
+                        }
+                        if (beyond.Count > 2) next.Add(beyond); rest = within;
+                    }
+                }
+                left = next;
+            }
+            foreach (var part in left) for (int i = 1; i + 1 < part.Count; i++) Tri(m, part[0], part[i], part[i + 1], T(part[0]), T(part[i]), T(part[i + 1]));
+        }
+
         /// One square of rolling ground abroad (corners near-left, far-left, far-right, near-right, in the world), left open where a ramp goes down.
         public void Hill(Material m, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector2 t0, Vector2 t1, Vector2 t2, Vector2 t3)
         {

@@ -194,7 +194,7 @@ namespace PocketPet
             Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; done(fine);
         }
 
-        /// Tours "homepark1" (this country), "homepark2" (the cabins) and "homepark3" (abroad): the garage under every house. From above, from the street, down the ramp in
+        /// Tours "homepark1" (this country), "homepark2" (the cabins) "homepark3" (abroad) and "homepark4" (the countryside ones abroad): the garage under every house. From above, from the street, down the ramp in
         /// a car, park, walk to the elevator, up into the house, down to the vault, back to the car and out on foot.
         /// Pictures 1560-<home>-..., homepark-report.txt.
         IEnumerator HomeParkShots(System.Func<string, float, IEnumerator> snap, string folder, char part)
@@ -213,7 +213,7 @@ namespace PocketPet
             }
             foreach (var b in Basement.All)
             {
-                if (b.Id == Basement.FirstId || part != (b.Far ? '3' : b.Homes[0].StartsWith("cabin") ? '2' : '1')) continue;
+                if (b.Id == Basement.FirstId || part != (b.Far ? '3' : b.Homes[0].StartsWith("cabin") ? '2' : '1') && !(part == '4' && System.Array.IndexOf(new[] { 116, 118, 122, 123, 124 }, b.Id) >= 0)) continue;
                 if (b.Far)
                 {
                     if (InCar) { MyCar.Stop(); ExitCar(); }
@@ -231,6 +231,9 @@ namespace PocketPet
                 You.ResetAll(); You.Grid = null; You.Place(b.World(4.5f, 0, -2), b.Yaw); for (float t = 0; t < 1.5f; t += Time.unscaledDeltaTime) yield return null;
                 float lo = 9, hi = -9; foreach (var r in b.Rooms) for (float x = r.xMin; x <= r.xMax; x += 3) for (float z = r.yMin; z <= r.yMax; z += 3) { var p = b.World(x, 0, z); float g = b.Far ? Abroad.H(p.x, p.z) - b.Origin.y : Mtn.In(p.x, p.z) ? Mtn.H(p.x, p.z) : 0; lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); }
                 Note(b.Id + " " + b.Name + ", ground over the hall " + lo.ToString("0.0") + " to " + hi.ToString("0.0")); if (lo < -0.5f) Check("ground covers the hall", false);
+                // A car can come at the ramp straight, and from one side at least.
+                var stood = b.Far ? Abroad.At(b.Origin).Solids : Car.Solids; bool Free(float x0, float z0, float x1, float z1) { var r = b.OnMap(Rect.MinMaxRect(x0, z0, x1, z1)); return !stood.Exists(s => s.Overlaps(r)); }
+                bool ahead = Free(-1.5f, -7, 1.5f, -0.5f), left = Free(-10, -7.5f, 0, -3.5f), right = Free(0, -7.5f, 10, -3.5f), on = Free(-1.5f, -14, 1.5f, -6); Check("room to drive in: ahead " + ahead + ", from the left " + left + ", the right " + right + ", straight on " + on, ahead && (left || right || on));
                 Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 55; var over = b.World(4, 0, 12); Rig.Focus = over; Rig.Cam.transform.SetPositionAndRotation(over + Vector3.up * 48, Quaternion.Euler(90, b.Yaw, 0)); yield return snap(n + "-a-above", 1.2f);
                 Rig.Cam.transform.position = b.World(-5.5f, 3.2f, -8); Rig.Cam.transform.rotation = Quaternion.LookRotation(b.World(1, -1.2f, 9) - Rig.Cam.transform.position); yield return snap(n + "-b-street", 1.2f);
 
