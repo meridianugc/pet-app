@@ -13,7 +13,7 @@ namespace PocketPet
         readonly Dictionary<Car, CarHurt> hurtCars = new Dictionary<Car, CarHurt>();
         readonly List<(GameObject go, Rect solid, float until)> wrecks = new List<(GameObject, Rect, float)>();
         readonly List<(Car car, float until)> parkedAway = new List<(Car, float)>();
-        bool windowOut, windowFire, ducked; Avatar gunner; GameObject gunnerGun; int gunnerKind = -1; float windowAt;
+        bool windowOut, windowFire, ducked; Avatar gunner; GameObject gunnerGun; int gunnerKind = -1; float windowAt; Vector3 windowGoal;
         RectTransform windowUi; Image windowFireImg, duckImg, windowImg, engineImg, engineRing; Foe windowFoe;
 
         CarHurt HurtOf(Car c) { if (!hurtCars.TryGetValue(c, out var h)) hurtCars[c] = h = new CarHurt(); return h; }
@@ -77,19 +77,19 @@ namespace PocketPet
             }
         }
 
-        static Material burnt;
+        static Material burnt, gone;
 
         /// It goes up. What's left is a black shell that burns for a while.
         void BlowCar(Car c)
         {
             hurtCars.TryGetValue(c, out var h); hurtCars.Remove(c); if (h != null) { if (h.Smoke != null) Destroy(h.Smoke.gameObject); if (h.Burn != null) Destroy(h.Burn.gameObject); }
             var t = c.transform; var at = t.position; float w = c.Width, l = c.Length; bool mineCar = c == MyCar, inside = mineCar && InCar;
-            burnt ??= Shapes.Mat(Shapes.Hex("#17140F"), 0.08f);
+            burnt ??= Shapes.Mat(Shapes.Hex("#17140F"), 0.08f); gone ??= new Material(Resources.Load<Shader>("PocketPet/BloodPool")) { name = "Blown out" };      // a pool that never grew draws nothing at all
             var shell = new GameObject("Burnt out car"); shell.transform.SetPositionAndRotation(at, t.rotation); shell.transform.SetParent(Town.transform, true);
             var copy = Instantiate(c.Body.gameObject, shell.transform); copy.transform.SetPositionAndRotation(c.Body.position, c.Body.rotation); copy.transform.localScale = c.Body.localScale;
             foreach (var b in copy.GetComponentsInChildren<MonoBehaviour>()) Destroy(b);
             foreach (var x in copy.GetComponentsInChildren<Light>()) Destroy(x); foreach (var x in copy.GetComponentsInChildren<ParticleSystem>()) Destroy(x.gameObject); foreach (var x in copy.GetComponentsInChildren<AudioSource>()) Destroy(x); foreach (var x in copy.GetComponentsInChildren<Collider>()) Destroy(x);
-            foreach (var r in copy.GetComponentsInChildren<Renderer>()) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) { bool glass = m[i] != null && m[i].name.ToLowerInvariant().Contains("glass"); m[i] = glass ? null : burnt; } r.sharedMaterials = m; }
+            foreach (var r in copy.GetComponentsInChildren<Renderer>()) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) { bool glass = m[i] != null && m[i].name.ToLowerInvariant().Contains("glass"); m[i] = glass ? gone : burnt; } r.sharedMaterials = m; }
             copy.transform.localPosition += Vector3.down * 0.11f; copy.transform.localRotation *= Quaternion.Euler(1.5f, 0, Random.Range(-2.5f, 2.5f));      // down on its rims
             var way = Quaternion.Euler(0, t.eulerAngles.y, 0); float hx = Mathf.Abs((way * Vector3.right).x) * w / 2 + Mathf.Abs((way * Vector3.forward).x) * l / 2, hz = Mathf.Abs((way * Vector3.right).z) * w / 2 + Mathf.Abs((way * Vector3.forward).z) * l / 2;
             var solid = new Rect(at.x - hx * 0.9f, at.z - hz * 0.9f, hx * 1.8f, hz * 1.8f); Car.Solids.Add(solid);
@@ -165,9 +165,10 @@ namespace PocketPet
             foreach (var f in foes) if (f.Active && !f.Calm) Try(BodyParts.Of(f.Body).Chest, f);
             if (windowFoe == null) foreach (var c in cruisers) if (c.Car != null && c.Leave < 0) { var t = c.Car.transform; for (int s = -1; s <= 1; s += 2) Try(t.TransformPoint(new Vector3(s * c.Car.Width * 0.49f, 0.34f, c.Car.Length * 0.31f)), null); Try(t.TransformPoint(new Vector3(0, FightMap.HeightOf(c.Car) * 0.8f, c.Car.Length * 0.12f)), null); }
 
-            if (gunner == null) { var me = You.Look; gunner = Avatar.Spawn(car, me.Model, me.Skin, me.Hair, me.Top, me.Bottom, "You, out the window"); gunner.Play("idle", true, true); }
+            if (Shooting && Rig.Mode == CameraRig.View.Scope) goal = windowGoal; else windowGoal = goal;      // a test picture from the side doesn't turn them round
+            if (gunner == null) { var me = You.Look; gunner = Avatar.Spawn(car, me.Model, me.Skin, me.Hair, me.Top, me.Bottom, "You, out the window"); gunner.Play("idle", true, true); gunner.gameObject.AddComponent<NoLegs>().Body = gunner; }
             gunner.gameObject.SetActive(!ducked);
-            gunner.transform.position = car.TransformPoint(new Vector3(-MyCar.Width * 0.42f, FightMap.HeightOf(MyCar) * 0.62f - 1.02f, MyCar.Length * 0.02f)); var look = Flat(goal - gunner.transform.position);
+            gunner.transform.position = car.TransformPoint(new Vector3(-MyCar.Width * 0.38f, FightMap.HeightOf(MyCar) * 0.62f - 1.14f, MyCar.Length * 0.02f)); var look = Flat(goal - gunner.transform.position);
             if (look.sqrMagnitude > 0.1f) gunner.transform.rotation = Quaternion.LookRotation(look);
             if (gunnerKind != g || gunnerGun == null) { if (gunnerGun != null) Destroy(gunnerGun); gunnerGun = Arms.Make(Town.transform, g); var hold = gunnerGun.AddComponent<GunHold>(); hold.Hand = gunner.Hand; hold.Owner = gunner.transform; hold.Solo = true; gunnerKind = g; if (Silenced(g)) FitSilencer(gunnerGun, g); }
             gunnerGun.SetActive(!ducked); var gh = gunnerGun.GetComponent<GunHold>(); gh.Raise = 1; var rise = goal - (gunner.transform.position + Vector3.up * GunHeight); gh.Pitch = Mathf.Clamp(-Mathf.Atan2(rise.y, Mathf.Max(0.5f, Flat(rise).magnitude)) * Mathf.Rad2Deg, -45, 40);
@@ -195,11 +196,24 @@ namespace PocketPet
         {
             windowUi = Ui.Rect("Car fight", Hud.Root); Ui.Stretch(windowUi); windowUi.SetAsFirstSibling();
             Image At(string icon, float x, float y, float size, System.Action press, string caption) { Hud.RoundButton(windowUi, icon, HudDark, Color.white, size, press, out var img); AtCorner(img, x, y, size / 2); Hud.AddCaption(img.transform, caption); return img; }
-            windowImg = At("aim", 480, 330, 88, () => { if (windowOut) WindowIn(); else { windowOut = true; ducked = false; windowAt = Time.time; Sfx("rack", 0.3f); } }, "Window");
-            duckImg = At("crouch", 480, 440, 88, () => { ducked = !ducked; }, "Duck");
-            windowFireImg = At("crosshair", 350, 400, 120, null, "Fire"); var hold = windowFireImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { windowFire = v; if (v) ducked = false; }; hold.Dragged = Rig.LookBy;
+            windowImg = At("aim", 540, 330, 88, () => { if (windowOut) WindowIn(); else { windowOut = true; ducked = false; windowAt = Time.time; Sfx("rack", 0.3f); } }, "Window");
+            duckImg = At("crouch", 540, 440, 88, () => { ducked = !ducked; }, "Duck");
+            windowFireImg = At("crosshair", 420, 440, 120, null, "Fire"); var hold = windowFireImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { windowFire = v; if (v) ducked = false; }; hold.Dragged = Rig.LookBy;
             engineImg = RoundPart("Engine", windowUi, HudDark, 74, Vector2.zero); Ui.Place(engineImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -150), new Vector2(74, 74));
             var pic = RoundPart("Car", engineImg.transform, Color.white, 38, Vector2.zero); pic.sprite = Icons.Get("car"); engineRing = RingPart("Health", engineImg.transform, HudOn, 74, 0.1f);
+        }
+    }
+
+    /// Whoever leans out of a window keeps their legs in the car.
+    public class NoLegs : MonoBehaviour
+    {
+        public Avatar Body; Transform bound; readonly System.Collections.Generic.List<Transform> legs = new System.Collections.Generic.List<Transform>();
+
+        void LateUpdate()
+        {
+            if (Body == null || Body.Body == null) return;
+            if (bound != Body.Body) { bound = Body.Body; legs.Clear(); foreach (var t in bound.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("UpperLeg.")) legs.Add(t); }
+            foreach (var l in legs) if (l != null) l.localScale = Vector3.one * 0.001f;
         }
     }
 }

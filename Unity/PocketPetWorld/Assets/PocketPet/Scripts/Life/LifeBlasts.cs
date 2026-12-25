@@ -51,7 +51,7 @@ namespace PocketPet
         /// Everybody hears it, and whoever is out there runs.
         void Loud(Vector3 at)
         {
-            firedAt = Time.time; Alarm(at); LoudShot(at, true);
+            if (!Complying) firedAt = Time.time; Alarm(at); LoudShot(at, true);
             if (You.InTown(at) && !Deployed) ShotsFired();
         }
 

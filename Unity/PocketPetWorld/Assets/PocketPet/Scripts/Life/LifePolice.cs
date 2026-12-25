@@ -58,11 +58,10 @@ namespace PocketPet
             // Officers going in and out.
             for (int i = 0; i < 4; i++)
             {
-                var body = Avatar.Spawn(Town.transform, i % 2 == 0 ? "Casual3_Male" : "Worker_Female", (i * 2) % 6, (i * 3) % 8, 2, 0, "Officer");
+                var body = Avatar.Spawn(Town.transform, i % 2 == 0 ? "Casual3_Male" : "Casual3_Female", (i * 2) % 6, (i * 3) % 8, 102, 102, "Officer");
                 var home = Town.HQDoor + new Vector3(-3 + i * 2, 0, 0.5f);
                 body.transform.position = home;
-                var cap = Shapes.Cylinder(body.transform, new Vector3(0, 1.82f, 0), new Vector3(0.3f, 0.06f, 0.3f), Shapes.Mat(Shapes.Hex("#1E2A50"), 0.4f), "Cap");
-                cap.AddComponent<CapFollow>().Body = body;
+                ArmyKit.Hat(body, ArmyKit.Police);
                 officers.Add(new Officer { Body = body, Home = home, Goal = home, Wait = 2 + i * 3, NextLine = Time.time + 10 + i * 6 });
             }
         }
@@ -393,9 +392,7 @@ namespace PocketPet
                 {
                     var spot = at + Quaternion.Euler(0, i * 90, 0) * Vector3.forward * 2.5f;
                     var f = SpawnFoe(1, spot, 4, 90, false);
-                    f.Armor = 80; f.Style = Manner.Swat; f.Helmet = f.Helmet ?? ArmyKit.Hat(f.Body, ArmyKit.Helmet); if (i == 0) f.Shield = Riot.On(f.Body);
-                    foreach (var r in f.Body.GetComponentsInChildren<Renderer>())
-                        if (r.gameObject.name == "Cap") r.sharedMaterial = Shapes.Mat(Shapes.Hex("#111214"), 0.3f);
+                    f.Armor = 80; f.Style = Manner.Swat; f.Helmet = f.Helmet ?? ArmyKit.Hat(f.Body, ArmyKit.Swat); if (i == 0) f.Shield = Riot.On(f.Body);
                 }
                 Hud.Say("\"SWAT! Hands where we can see them!\"", Hud.Coral, 3);
                 Voice.Say("SWAT! Hands where we can see them!", false, 4, 0.8f, 1.05f, 1f, true);
