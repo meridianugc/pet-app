@@ -403,9 +403,19 @@ namespace PocketPet
                 foreach (var r in f.Shades) { bool on = (r.transform.position - cam).sqrMagnitude < 40 * 40; if (r.enabled != on) r.enabled = on; }
                 foreach (var l in f.Lamps) { bool on = (l.transform.position - cam).sqrMagnitude < 26 * 26; if (l.enabled != on) l.enabled = on; }
             }
-            if (next == null) return;
+            frontNext = next; frontNear = best < 60;
+            if (jumped) while (frontNext != null && frontNear && !frontNext.Ready) PutOut(frontNext);
+        }
+
+        CityFronts frontNext; bool frontNear;       // the row being put up, and whether you're almost at it
+
+        /// Every frame: a little more of the row of shops you're coming up to.
+        public void FrontsTick()
+        {
+            if (frontNext == null) return;
             frontClock.Restart();
-            while (!next.Ready && frontClock.ElapsedMilliseconds < (best < 60 ? 9 : 5)) PutOut(next);
+            while (!frontNext.Ready && frontClock.Elapsed.TotalMilliseconds < (frontNear ? 3 : 1.5)) PutOut(frontNext);
+            if (frontNext.Ready) frontNext = null;
         }
 
         void PutOut(CityFronts f)
