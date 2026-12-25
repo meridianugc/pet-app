@@ -1,0 +1,21 @@
+tunnel (x:364.80, y:324.00, width:6.00, height:28.00), door (373.40, 0.00, 352.00)
+FAILED the moving parts are up
+   Hatch GT took 5 s in all
+   Hatch GT took 13 s in all
+ok    Hatch GT: washed for $18
+ok    Hatch GT: a happier driver, 55
+   Hatch GT took 3 s in all
+ok    Hatch GT: in and out without hitting anything, 0 bumps, hardest 0.0
+   Hauler took 6 s in all
+   Hauler took 15 s in all
+ok    Hauler: washed for $18
+ok    Hauler: a happier driver, 55
+   Hauler took 7 s in all
+ok    Hauler: in and out without hitting anything, 0 bumps, hardest 0.0
+   Chiron took 5 s in all
+   Chiron took 6 s in all
+ok    Chiron: with $5 it isn't washed or charged
+   Chiron took 2 s in all
+ok    Chiron: in and out without hitting anything, 0 bumps, hardest 0.0
+ok    the moving parts are gone when you leave
+1 FAILED
