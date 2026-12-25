@@ -74,7 +74,7 @@ namespace PocketPet
                 ("badge", "Jobs", "#8E6CDE", () => { Hud.CloseModal(); OpenJobs(); }, 0),
                 ("swap", "Hustles", "#E0A32E", () => { Hud.CloseModal(); OpenHustles(); }, 0),
                 ("home", "Home", "#D97757", () => { Hud.CloseModal(); OpenUpgrades(); }, 0),
-                ("car", "Garage", "#5B6478", () => { Hud.CloseModal(); OpenGarageShop(); }, 0),
+                ("car", "Garage", "#5B6478", () => { Hud.CloseModal(); OpenHomeUps(); }, 0),
                 ("map", "Map", "#3FA8A0", () => { Hud.CloseModal(); OpenMap(); }, 0),
                 ("shield", "Bank", "#2E8C5A", OpenBank, Save.billsDue > 0 ? 1 : 0),
                 ("up", "Glimmer", "#E05A8A", () => { Hud.CloseModal(); OpenGlimmer(); }, Save.glimDeal >= 0 ? 1 : 0),

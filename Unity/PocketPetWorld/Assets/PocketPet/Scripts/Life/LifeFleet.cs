@@ -73,14 +73,14 @@ namespace PocketPet
         /// The parked cars in the vault bays, rebuilt from the save.
         void RefreshFleet()
         {
-            foreach (var c in fleetCars) if (c != null) Destroy(c.gameObject);
+            foreach (var c in fleetCars) if (c != null && !wareCars.Exists(w => w.car == c)) Destroy(c.gameObject);
             fleetCars.Clear();
             if (Vault != null) foreach (var cell in fleetBlocked) Vault.Grid.Block(cell, false);
             fleetBlocked.Clear();
             fleetSlot.Clear();
             if (Save.fleet == null) return;
+            PlaceFleet();
             var mine = PackCurrent();
-            int slot = 0;
             for (int i = 0; i < Save.fleet.Count; i++)
             {
                 int idx = i;
@@ -92,10 +92,8 @@ namespace PocketPet
                     fleetCars[i] = GarageCar(garage, o, idx);
                     continue;
                 }
-                o.garage = 0;
-                if (Vault == null || slot >= FleetShown) continue;
-                fleetSlot[i] = slot;
-                var at = FleetSpot(slot++);
+                if (Vault == null || !fleetSlot.TryGetValue(i, out int slot)) continue;
+                var at = FleetSpot(slot);
                 var car = Car.Spawn(transform, Car.Lineup[Mathf.Clamp(o.model, 0, Car.Lineup.Length - 1)], at, 0);
                 car.Running = false; car.Player = false; car.Stop();
                 Unpack(o); ApplyMods(car);
@@ -105,6 +103,7 @@ namespace PocketPet
                 t.Stand = at + new Vector3(-1.6f, 0, -0.4f); t.Face = 90;
                 t.Add(new Act { Name = "Drive this one", Minutes = 0.5f, Anim = "idle", Blocked = s => liftBusy ? "The elevator is moving" : testing ? "Finish the test drive first" : null, OnDone = l => l.StartCoroutine(l.DriveFleetCar(idx)) });
                 t.Add(new Act { Name = "Admire it", Minutes = 20, Anim = "idle", Main = Need.Fun, Gain = 26, Line = "Look at that." });
+                t.Add(new Act { Name = "Move it to the warehouse", Minutes = 0, Blocked = s => HasWare(WareHall) ? null : "Build the car warehouse first (Home upgrades)", OnDone = l => l.OpenWareMove(idx) });
                 for (int x = -1; x <= 1; x++)
                     for (int z = -3; z <= 3; z++)
                     {
@@ -114,6 +113,7 @@ namespace PocketPet
                     }
             }
             Unpack(mine);
+            RefreshWarehouse();
         }
 
         readonly Dictionary<int, int> fleetSlot = new Dictionary<int, int>();   // which vault bay a car stands in
@@ -165,7 +165,7 @@ namespace PocketPet
         /// In the vault: the car rolls onto the elevator (yours rolls off into its bay), and up you go.
         IEnumerator DriveFleetCar(int i)
         {
-            if (liftBusy || i >= Save.fleet.Count) yield break;
+            if (liftBusy || i >= Save.fleet.Count || !CanDriveOut()) yield break;
             liftBusy = true;
             You.ResetAll();
             var parked = i < fleetCars.Count ? fleetCars[i] : null;
@@ -209,7 +209,7 @@ namespace PocketPet
                 int idx = i;
                 bool away = Save.fleet[i].garage > 0;        // out in a city garage: go and get it, or swap to it from where you are
                 string where = away ? ParkedAt(Save.fleet[i].garage, Save.fleet[i].bay) : null;
-                Add(Save.fleet[i], up ? where ?? "In the vault  ·  bring it up" : where ?? "Swap to this one", !liftBusy && !(up && away), () =>
+                Add(Save.fleet[i], up ? where ?? (Save.fleet[i].slot > 0 ? "In the warehouse  ·  bring it up" : "In the vault  ·  bring it up") : where ?? "Swap to this one", !liftBusy && !(up && away), () =>
                 {
                     if (up)
                     {
