@@ -1,5 +1,3 @@
 wounds
-gunstuck
-gunmem
-deploy
-
+stealth
+gunfight
