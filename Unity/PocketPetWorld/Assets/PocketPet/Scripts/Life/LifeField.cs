@@ -110,7 +110,7 @@ namespace PocketPet
             var root = fieldRoot.transform; root.SetParent(Town.transform, false);
             var k = new Kit();
             FieldRunway(k, t);
-            FieldWindsock(k, t);
+            FieldWindsock(k, root, t);
             if (t <= 1) FieldStrip(k, root, t);
             else if (t == 2) FieldRegional(k, root);
             else FieldInternational(k, root);
@@ -219,12 +219,11 @@ namespace PocketPet
             }
         }
 
-        void FieldWindsock(Kit k, int t)
+        void FieldWindsock(Kit k, Transform root, int t)
         {
             var at = V3(1754, 0, t >= 2 ? 720 : 712);
             k.Cyl(FM("#D9DCE0", 0.6f), at, 0.07f, 6.0f, 8);
-            k.Tube(FM("#E8742A", 0.2f), at + V3(0, 5.8f, 0), at + V3(2.6f, 5.5f, 0.6f), 0.42f, 10, false, 0.2f);
-            for (int i = 1; i < 4; i++) { var a = at + V3(0, 5.8f, 0) + V3(2.6f, -0.3f, 0.6f) * (i / 4f); k.Ring(FM("#F2F2EC", 0.2f), a + V3(0, -0.04f, 0), 0.42f - i * 0.05f, 0.18f, 10); }
+            socks.Add(Windsock.Put(root, at + V3(0, 5.8f, 0)));
             FieldSolid(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
         }
 
@@ -378,7 +377,7 @@ namespace PocketPet
             // The apron behind it, two turboprop stands (one waits for the next arrival), and the jet bridge-less walk out.
             k.Ground(Look.Concrete(0.35f), Rect.MinMaxRect(1598, z1, 1693, 792), 0.013f);
             for (int i = 0; i < 2; i++) { float sx = 1622 + i * 44; k.Box(FM("#E8B931"), V3(sx, 0.025f, 760), V3(0.3f, 0.012f, 34)); k.Box(FM("#E8B931"), V3(sx, 0.025f, 744), V3(10, 0.012f, 0.3f)); Town.Sign(V3(sx, 0.9f, z1 + 2.4f), 180, "STAND " + (i + 1), "#1F4E8C", 2.0f, 0.5f, root); k.Box(FM("#2E3640"), V3(sx, 0.45f, z1 + 2.4f), V3(0.2f, 0.9f, 0.2f)); }
-            FieldTwin(root, V3(1622, 0, 748), 180, "#F4F5F7", "#1F4E8C", false);
+            FieldTwin(root, V3(1622, 0, 748), 180, false);
             FieldSolid(new Rect(1613, 740, 18, 16));
             Top(1613, 740, 1631, 756, 0, 5);
             // Three hangars down the west side, your Skylark out front of the first.
@@ -465,35 +464,11 @@ namespace PocketPet
             return s.transform;
         }
 
-        /// A twin turboprop: a low wing, two engines, a T-tail and a row of cabin windows.
-        Transform FieldTwin(Transform parent, Vector3 at, float yaw, string body, string trim, bool spin)
+        /// A Kestrel, the twin the commuter airline flies here (and you, on charters).
+        Transform FieldTwin(Transform parent, Vector3 at, float yaw, bool spin)
         {
-            var go = new GameObject("Twin"); var t = go.transform; t.SetParent(parent, false); t.position = at; t.rotation = Quaternion.Euler(0, yaw, 0);
-            var white = FM(body, 0.6f); var stripe = FM(trim, 0.45f); var glass = FM("#1A2433", 0.9f); var dark = FM("#26282E", 0.4f); var metal = FM("#C9CED3", 0.7f);
-            Shapes.RoundedBox(t, V3(0, 1.75f, 0.2f), V3(1.7f, 1.8f, 9.4f), white, "Body", false, 0.8f);
-            Shapes.RoundedBox(t, V3(0, 1.62f, 5.2f), V3(1.3f, 1.3f, 1.8f), white, "Nose", false, 0.6f);
-            Shapes.RoundedBox(t, V3(0, 2.0f, -5.6f), V3(1.0f, 1.1f, 2.8f), white, "Tail cone", false, 0.45f);
-            Shapes.RoundedBox(t, V3(0, 1.32f, 0.2f), V3(1.72f, 0.24f, 11.6f), stripe, "Stripe", false, 0.1f);
-            Shapes.RoundedBox(t, V3(0, 2.1f, 4.5f), V3(1.4f, 0.5f, 0.9f), glass, "Cockpit", false, 0.2f);
-            foreach (int e in new[] { -1, 1 })
-            {
-                for (int i = 0; i < 6; i++) Shapes.RoundedBox(t, V3(e * 0.86f, 2.05f, 3.0f - i * 1.0f), V3(0.05f, 0.38f, 0.34f), glass, "Window", false, 0.1f);
-                Shapes.RoundedBox(t, V3(e * 3.0f, 1.25f, 1.4f), V3(0.85f, 0.85f, 3.4f), white, "Nacelle", false, 0.35f);
-                Shapes.Ball(t, V3(e * 3.0f, 1.25f, 3.15f), 0.4f, stripe, "Spinner");
-                var prop = Shapes.RoundedBox(t, V3(e * 3.0f, 1.25f, 3.3f), V3(2.6f, 0.16f, 0.04f), dark, "Prop", false, 0.03f);
-                if (spin) go.AddComponent<PlaneSpin>().Init(prop.transform, null);
-                var w = Shapes.Cylinder(t, V3(e * 3.0f, 0.38f, 1.0f), V3(0.76f, 0.14f, 0.76f), dark, "Wheel"); w.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                Shapes.Box(t, V3(e * 3.0f, 0.8f, 1.0f), V3(0.12f, 0.8f, 0.12f), metal, "Gear leg");
-                Shapes.Ball(t, V3(e * 8.2f, 1.05f, 0.4f), 0.2f, FG(e < 0 ? "#FF3B3B" : "#3BFF7A"), "Nav");
-            }
-            Shapes.RoundedBox(t, V3(0, 1.05f, 0.4f), V3(16.4f, 0.2f, 2.0f), white, "Wing", false, 0.08f);
-            Shapes.RoundedBox(t, V3(0, 3.3f, -6.4f), V3(0.16f, 2.6f, 1.7f), stripe, "Fin", false, 0.06f);
-            Shapes.RoundedBox(t, V3(0, 4.55f, -6.7f), V3(5.6f, 0.14f, 1.1f), white, "Tailplane", false, 0.05f);
-            var nw = Shapes.Cylinder(t, V3(0, 0.33f, 4.4f), V3(0.6f, 0.1f, 0.6f), dark, "Nose wheel"); nw.transform.localRotation = Quaternion.Euler(0, 0, 90);
-            Shapes.Box(t, V3(0, 0.8f, 4.4f), V3(0.1f, 0.9f, 0.1f), metal, "Nose leg");
-            var strobe = Shapes.Ball(t, V3(0, 4.8f, -6.9f), 0.24f, FG("#FFFFFF"), "Strobe");
-            if (spin) go.AddComponent<PlaneSpin>().Init(null, strobe); else strobe.SetActive(false);
-            return t;
+            var p = Skylark.Build(parent, at, yaw, null, true); p.enabled = spin; if (spin) p.Rpm = 1900;
+            return p.transform;
         }
 
         GameObject FieldJet(Jet.Livery l)
@@ -566,12 +541,13 @@ namespace PocketPet
             var items = new List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Fly it yourself", Sub = "You take off, go anywhere and land. Nobody pays, nobody complains.", Icon = "airplane", Tag = "Free", Pick = BoardPlane },
-                new RadialDial.Item { Label = "Scenic flight", Sub = "Two tourists, a loop over the circuit and Silver Bay. You land it: a smooth one earns a tip.", Icon = "airplane", Tag = "+$" + (350 + t * 100), Pick = () => StartCoroutine(FieldFlight(0, false)) },
-                new RadialDial.Item { Label = "Skydive drop", Sub = "Three jumpers out over the field at 1,200 m. Watch their canopies open on the way down.", Icon = "parachute", Tag = "+$" + (900 + t * 200), Pick = () => StartCoroutine(FieldFlight(1, false)) },
-                new RadialDial.Item { Label = "Sunset charter", Sub = t >= 2 ? "The twin, six guests and champagne, down the coast and back." : "Needs the twin: pave it into Eastgate Regional first.", Icon = "airplane-departure", Tag = t >= 2 ? "+$" + (t >= 3 ? 4200 : 2600) : "Regional", Enabled = t >= 2, Pick = () => StartCoroutine(FieldFlight(2, false)) },
+                new RadialDial.Item { Label = "Scenic flight", Sub = "Two tourists, three sights, and you at the controls. Smooth hands and a soft landing earn the tip.", Icon = "camera", Tag = "+$" + (710 + t * 100), Pick = () => StartFlyJob(0) },
+                new RadialDial.Item { Label = "Skydive drop", Sub = "Climb to 2,000 feet with three jumpers and let them out over the target. Mind the wind.", Icon = "parachute", Tag = "+$" + (900 + t * 200), Pick = () => StartFlyJob(1) },
+                new RadialDial.Item { Label = "Passenger", Sub = "One passenger to " + Strips()[1 + (Save.day + Save.fieldFlights) % 3].Name + ". Land there and they pay.", Icon = Strips()[1 + (Save.day + Save.fieldFlights) % 3].Icon, Tag = (Save.day + Save.fieldFlights) % 3 == 1 ? "+$2,200" : "+$1,200", Pick = () => StartFlyJob(4) },
+                new RadialDial.Item { Label = "Sunset charter", Sub = t < 2 ? "Needs the Kestrel: pave it into Eastgate Regional first." : KestrelBlock() != null ? "The Kestrel's in the shop until day " + Save.kestrelBackDay + "." : "Fly the twin: six guests and champagne, down the coast and back.", Icon = "airplane-departure", Tag = t >= 2 ? "+$" + (t >= 3 ? 4200 : 2600) : "Regional", Enabled = KestrelBlock() == null, Pick = () => StartFlyJob(2) },
                 new RadialDial.Item { Label = "Los Halcones run", Sub = !Save.dealOn || !Save.cartel ? "Los Halcones fly with you once you know them." : !night ? "They only meet you after dark (8 PM to 5 AM)." : g < 0 ? "Nothing open to you to carry." : "Out over the ocean to meet their boat, " + q + " " + Goods[g].name.ToLower() + " for your stash. The coast guard is out there.", Icon = "package", Tag = g >= 0 ? "$" + cost.ToString("N0") : "Locked", Enabled = Save.dealOn && Save.cartel && night && g >= 0 && Save.money + Save.dirty >= cost, Pick = () => StartCoroutine(FieldFlight(3, false)) },
             };
-            Hud.OpenDial("Fly", items, new RadialDial.Options { Icon = "airplane", Text = "Take her up yourself, or pick a paid flight: those fly their route, and you tap to flare the landing." });
+            Hud.OpenDial("Fly", items, new RadialDial.Options { Icon = "airplane", Text = "Take her up yourself, or pick a paid flight: you fly those too, and the smoother you fly the better they tip." });
         }
 
         int HalconesGood()
@@ -599,7 +575,7 @@ namespace PocketPet
             Transform pl; bool temp = false;
             Vector3 park = fieldPark; float parkYaw = fieldParkYaw;
             if (!twin && fieldPlane != null) { pl = fieldPlane; var sky = pl.GetComponent<Skylark>(); sky.enabled = true; sky.Rpm = 2300; }
-            else { pl = FieldTwin(fieldRoot.transform, park + V3(0, 0, 0), parkYaw, "#F4F5F7", "#12315E", true); temp = true; if (fieldPlane != null) fieldPlane.gameObject.SetActive(false); }
+            else { pl = FieldTwin(fieldRoot.transform, park + V3(0, 0, 0), parkYaw, true); temp = true; if (fieldPlane != null) fieldPlane.gameObject.SetActive(false); }
             if (fieldPlaneThing != null) fieldPlaneThing.gameObject.SetActive(false);
             You.gameObject.SetActive(false);
             Sfx("car_start", 0.5f);
@@ -750,7 +726,7 @@ namespace PocketPet
             Transform pl;
             if (fieldMover == null)
             {
-                fieldMover = jet ? FieldJet(paints[fieldTrafficN % paints.Length]) : FieldTwin(transform, Vector3.zero, 0, "#F4F5F7", "#1F4E8C", true).gameObject;
+                fieldMover = jet ? FieldJet(paints[fieldTrafficN % paints.Length]) : FieldTwin(transform, Vector3.zero, 0, true).gameObject;
                 fieldMover.transform.SetParent(transform, false);
             }
             pl = fieldMover.transform;
@@ -844,7 +820,7 @@ namespace PocketPet
                 ("Go to Eastgate Field", true, () => { Hud.CloseModal(); SetWaypoint(Town.FieldStand, "Eastgate Field"); }),
                 (OwnField ? "Open the Empire app" : "About buying it", true, () => { Hud.CloseModal(); if (OwnField) OpenCeo("eastgate"); else OpenBizAbout("eastgate"); }),
             });
-            string b = "Scenic loops, skydive drops, sunset charters and, after dark, runs for Los Halcones. You flare every landing.\n" + Save.fieldFlights + " flights  ·  earned $" + Save.fieldEarned.ToString("N0") + "  ·  " + Save.fieldRuns + " runs";
+            string b = "Scenic loops, skydive drops, sunset charters and, after dark, runs for Los Halcones. You fly them all yourself.\n" + Save.fieldFlights + " flights  ·  earned $" + Save.fieldEarned.ToString("N0") + "  ·  " + Save.fieldRuns + " runs";
             HustleCard(body, 1, "Fly", "airplane-departure", "#1F4E8C", b, new List<(string, bool, Action)>
             {
                 ("Go to your plane", OwnField, () => { Hud.CloseModal(); SetWaypoint(fieldPlaneThing != null ? fieldPlaneThing.Stand : Town.FieldStand, "Your Skylark"); }),

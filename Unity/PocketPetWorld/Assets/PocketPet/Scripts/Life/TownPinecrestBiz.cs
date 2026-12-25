@@ -254,7 +254,6 @@ namespace PocketPet
             // A windsock and fuel drums.
             var ws = V(m.xMax - 10, h, m.yMax - 3);
             Shapes.Cylinder(g, ws + V(0, 3, 0), V(0.12f, 3, 0.12f), PineRail, "Windsock pole");
-            Shapes.Pill(g, ws + V(1.0f, 5.8f, 0), V(0.5f, 1.0f, 0.5f), Shapes.Mat(Shapes.Hex("#F28C28"), 0.3f), "Windsock").transform.localRotation = Quaternion.Euler(0, 0, 80);
             for (int i = 0; i < 4; i++) Shapes.Cylinder(g, hg + V(8 + i * 1.1f, 0.6f, 3), V(0.9f, 0.6f, 0.9f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#2E4A7A" : "#C8372D"), 0.4f), "Fuel drum");
             Sign(V(m.xMax - 3, h + 1.6f, m.yMax + 0.5f), 0, "PRIVATE  ·  NO TRESPASSING", "#5A3E2B", 4.6f, 0.6f, g);
             Pins.Add((new Vector2(m.center.x, m.center.y), Shapes.Hex("#C9822B"), "Mesa Airstrip"));

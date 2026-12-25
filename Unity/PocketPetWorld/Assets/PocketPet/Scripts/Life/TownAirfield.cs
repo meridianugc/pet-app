@@ -41,7 +41,7 @@ namespace PocketPet
             CargoYard(k, Rect.MinMaxRect(30, 968, 64, 1052));
             CargoYard(k, Rect.MinMaxRect(30, 846, 92, 908));
             // Windsocks, and the radar turning by the tower (AirTraffic turns it).
-            foreach (var p in new[] { V(-60, 0, 1204), V(662, 0, 1204), V(-66, 0, 1000) }) { k.Cyl(Shapes.Mat(Shapes.Hex("#F2F2EC"), 0.3f), p, 0.08f, 6, 6); for (int i = 0; i < 4; i++) k.Tube(Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#F26A2A" : "#F4F4F0"), 0.2f), p + V(i * 0.8f, 5.8f - i * 0.08f, 0), p + V(i * 0.8f + 0.8f, 5.72f - i * 0.08f, 0), 0.42f - i * 0.05f, 8, false, 0.37f - i * 0.05f); }
+            foreach (var p in new[] { V(-60, 0, 1204), V(662, 0, 1204), V(-66, 0, 1000) }) { k.Cyl(Shapes.Mat(Shapes.Hex("#F2F2EC"), 0.3f), p, 0.08f, 6, 6); }
             k.Cyl(Steel, V(540, 0, 1140), 0.9f, 14, 10, true, 0.5f, 0.6f);
         }
 
