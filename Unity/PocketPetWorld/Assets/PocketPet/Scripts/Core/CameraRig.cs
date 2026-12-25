@@ -130,7 +130,7 @@ namespace PocketPet
                         float scale = 1080f / Mathf.Max(Screen.height, 1);
                         Yaw += delta.x * 0.25f * scale;
                         TiltBy(-delta.y * 0.12f * scale);
-                        lookedAt = Time.unscaledTime;
+                        lookedAt = Clock;
                     }
                 }
             }
@@ -161,7 +161,7 @@ namespace PocketPet
             float scale = 1080f / Mathf.Max(Screen.height, 1) * Mathf.Lerp(1, 0.55f, aimNow) * LookScale;
             Yaw += d.x * 0.25f * scale;
             TiltBy(-d.y * 0.16f * scale);
-            if (d.sqrMagnitude > 0.5f) lookedAt = Time.unscaledTime;
+            if (d.sqrMagnitude > 0.5f) lookedAt = Clock;
         }
 
         /// The gun jumps: most of it settles back by itself, the rest you pull down again.
@@ -223,7 +223,7 @@ namespace PocketPet
                 float scale = 1080f / Mathf.Max(Screen.height, 1);
                 Yaw += d.x * 0.25f * scale;
                 TiltBy(-d.y * 0.12f * scale);
-                if (d.sqrMagnitude > 0.5f) { Dragged = true; lookedAt = Time.unscaledTime; }
+                if (d.sqrMagnitude > 0.5f) { Dragged = true; lookedAt = Clock; }
             }
             if (!seen) orbitFinger = -1;
         }
@@ -292,7 +292,7 @@ namespace PocketPet
         {
             if (Mode == View.Scope) return;
             if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
-            if (Cam.fieldOfView != 42) Cam.fieldOfView = snap ? 42 : Mathf.MoveTowards(Cam.fieldOfView, 42, Time.unscaledDeltaTime * 30);
+            if (Cam.fieldOfView != 42) Cam.fieldOfView = snap ? 42 : Mathf.MoveTowards(Cam.fieldOfView, 42, Tick * 30);
             if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
             if (EyesWanted) { if (snap) ApplyEyes(true); return; }      // otherwise EyeView does it, once the body has moved
             if (Shoulder) { ApplyShoulder(snap); return; }
@@ -433,18 +433,18 @@ namespace PocketPet
         }
 
         /// Start the over-the-shoulder view looking this way, instead of the way you happen to face.
-        public void ShoulderFrom(float yaw) { Yaw = yaw; wasShoulder = true; lookedAt = Time.unscaledTime + 0.6f; shoulderPivotLast = Avatar.Player.position; }
+        public void ShoulderFrom(float yaw) { Yaw = yaw; wasShoulder = true; lookedAt = Clock + 0.6f; shoulderPivotLast = Avatar.Player.position; }
 
         void ApplyShoulder(bool snap)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Tick;
             var me = Avatar.Player;
             if (!wasShoulder) { snap = snap || true; Yaw = me.eulerAngles.y; wasShoulder = true; }
             // Walking: the camera drifts round behind you (a moment after you stop dragging to look).
             var moved = me.position - shoulderPivotLast; moved.y = 0;
             float speed = dt > 0 ? moved.magnitude / Mathf.Max(dt, 1e-4f) : 0;
             shoulderPivotLast = me.position;
-            if (!Gun && speed > 0.4f && speed < 20 && Time.unscaledTime - lookedAt > 0.8f && orbitFinger < 0 && !dragging)
+            if (!Gun && speed > 0.4f && speed < 20 && Clock - lookedAt > 0.8f && orbitFinger < 0 && !dragging)
             {
                 float behind = Mathf.DeltaAngle(Yaw, me.eulerAngles.y);
                 if (Mathf.Abs(behind) < 150) Yaw += behind * Mathf.Clamp01(dt * (0.9f + speed * 0.25f));
@@ -523,7 +523,7 @@ namespace PocketPet
 
         void ApplyChase(bool snap)
         {
-            float dt = Time.deltaTime > 0 ? Time.deltaTime : Time.unscaledDeltaTime;     // the car's own clock
+            float dt = Time.deltaTime > 0 ? Time.deltaTime : Tick;     // the car's own clock
             // Swing back behind the car whenever you're not dragging to look. (On a phone, holding the gas
             // pedal reads as a held mouse button, which used to stop the camera from ever coming back.)
             if (lookFinger < 0 && (Input.touchCount > 0 || !Input.GetMouseButton(0))) { Yaw = Mathf.LerpAngle(Yaw, 0, dt * 1.6f); LookPitch = Mathf.Lerp(LookPitch, 14, dt * 1.6f); }

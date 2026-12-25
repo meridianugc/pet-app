@@ -16,6 +16,11 @@ namespace PocketPet
         /// The screenshot tours were filmed over the shoulder, and still are unless one asks for the eyes.
         public static bool Touring;
 
+        /// The view's own clock keeps going while the game is paused. In a test tour, where frames take as long as they
+        /// take, it goes by game time instead, so the view moves as it would on a phone.
+        public static float Clock => Time.captureDeltaTime > 0 ? Time.time : Time.unscaledTime;
+        static float Tick => Time.captureDeltaTime > 0 ? Time.deltaTime : Time.unscaledDeltaTime;
+
         /// The camera while it's at your eyes, null otherwise: what your hands hold is placed in front of it.
         public static Transform EyeCam { get; private set; }
 
@@ -32,7 +37,7 @@ namespace PocketPet
         /// Seeing through your own eyes right now.
         public bool Eyes => EyeCam != null && EyesWanted;
         /// No finger has turned the view for this long.
-        public float LookedAgo => Time.unscaledTime - lookedAt;
+        public float LookedAgo => Clock - lookedAt;
 
         const float EyeFov = 60, EyeUp = 0.085f, EyeAhead = 0.115f;
 
@@ -45,7 +50,7 @@ namespace PocketPet
         readonly System.Collections.Generic.List<Renderer> hair = new System.Collections.Generic.List<Renderer>();
 
         /// Something else starts moving you: the view goes along from now on, however lately you looked around.
-        public void LetBodyLead() => lookedAt = Mathf.Min(lookedAt, Time.unscaledTime - 5);
+        public void LetBodyLead() => lookedAt = Mathf.Min(lookedAt, Clock - 5);
 
         /// Lying down, seen from beyond the feet.
         public bool Lying;
@@ -80,8 +85,8 @@ namespace PocketPet
         /// Pinching out steps back behind you. It takes a real pinch, so two thumbs on the screen don't do it.
         void PinchEyes(float factor)
         {
-            if (Time.unscaledTime - pinchAt > 0.4f) pinched = 1;
-            pinchAt = Time.unscaledTime;
+            if (Clock - pinchAt > 0.4f) pinched = 1;
+            pinchAt = Clock;
             pinched = Mathf.Max(1, pinched * factor);
             if (pinched > 1.45f) SetFirstPerson(false);
         }
@@ -123,7 +128,7 @@ namespace PocketPet
         {
             var head = Head(); var me = Avatar.Player;
             if (head == null) return;
-            float dt = Time.unscaledDeltaTime;
+            float dt = Tick;
             if (!wasEyes) { snap = true; if (!wasShoulder) { Yaw = me.eulerAngles.y; ShoulderPitch = 0; } wasShoulder = true; bodyLast = me.position; bodyYawLast = me.eulerAngles.y; }
             // Through a door or out of a car: look the way you came out, unless somebody just said where to look.
             var moved = me.position - shoulderPivotLast; moved.y = 0;
@@ -131,11 +136,11 @@ namespace PocketPet
             shoulderPivotLast = me.position;
 
             float turned = Mathf.Abs(Mathf.DeltaAngle(bodyYawLast, me.eulerAngles.y)); var went = me.position - bodyLast; went.y = 0;
-            if (turned > 0.15f || went.magnitude > 0.3f * dt) followUntil = Time.unscaledTime + 0.6f;
+            if (turned > 0.15f || went.magnitude > 0.3f * dt) followUntil = Clock + 0.6f;
             bodyLast = me.position; bodyYawLast = me.eulerAngles.y;
             if (BodyLeads && !Gun && LookedAgo > 1.2f && orbitFinger < 0 && !dragging)
             {
-                if (Time.unscaledTime < followUntil) Yaw = Mathf.LerpAngle(Yaw, me.eulerAngles.y, 1 - Mathf.Exp(-dt * 6));
+                if (Clock < followUntil) Yaw = Mathf.LerpAngle(Yaw, me.eulerAngles.y, 1 - Mathf.Exp(-dt * 6));
                 if (Glance.HasValue) ShoulderPitch = Mathf.Lerp(ShoulderPitch, Glance.Value, 1 - Mathf.Exp(-dt * 4));
             }
 

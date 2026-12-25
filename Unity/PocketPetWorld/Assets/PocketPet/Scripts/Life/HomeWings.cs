@@ -362,9 +362,9 @@ namespace PocketPet
             var desk = Put(new[] { "desk", "deskCorner" }, L(3.8f, 0, 1.2f), Y(270), V(1.5f, 0.78f, 0.7f), true, null, walnut);
             Piece(desk.transform, new[] { "laptop", "computerScreen" }, V(0, 0.78f, 0.05f), 0, V(0.4f, 0.25f, 0.3f), true, "Laptop").transform.localRotation = Quaternion.identity;
             Piece(desk.transform, new[] { "lampSquareTable", "lampRoundTable" }, V(0.55f, 0.78f, 0.1f), 0, V(0.25f, 0.4f, 0.25f), true, "Desk lamp").transform.localRotation = Quaternion.identity;
-            Put(new[] { "chairDesk", "chair" }, L(3.05f, 0, 1.2f), Y(270), V(0.6f, 1.0f, 0.6f), false, oxblood);
+            Put(new[] { "chairDesk", "chair" }, L(3.05f, 0, 1.2f), Y(90), V(0.6f, 1.0f, 0.6f), false, oxblood);
             var tDesk = MakeThing(desk, Id("desk"), "Study desk", L(3.8f, 0, 1.2f), Y(270), 0.7f);
-            tDesk.Stand = L(2.6f, 0, 1.2f); tDesk.Seat = L(3.08f, 0, 1.2f); tDesk.SeatYaw = Y(90); tDesk.Face = Y(90); tDesk.SeatHeight = 0.48f;
+            tDesk.Stand = L(2.6f, 0, 1.2f); tDesk.Seat = L(3.08f, 0, 1.2f); tDesk.SeatYaw = Y(90); tDesk.Face = Y(90); tDesk.SeatHeight = 0.48f; tDesk.Touch = L(3.6f, 0.82f, 1.2f);
             tDesk.Add(new Act { Name = "Write a novel", Minutes = 120, Pay = 20, PayBySkill = true, Trains = Skill.Creativity, Xp = 60, Also = new[] { (Need.Fun, 6f) }, Pose = Pose.Sit, Line = "It was a dark and stormy night...", Done = "Chapter done. Readers loved it." });
             tDesk.Add(new Act { Name = "Plan a business", Minutes = 90, Trains = Skill.Business, Xp = 90, Also = new[] { (Need.Fun, -3f) }, Pose = Pose.Sit, Line = "Step one: profit." });
             tDesk.Add(new Act { Name = "Write a speech", Minutes = 60, Trains = Skill.Charisma, Xp = 60, Pose = Pose.Sit, Line = "Friends, neighbors..." });
