@@ -63,17 +63,40 @@ namespace PocketPet
 
             // Bridges.
             if (!InPlane || flyCrashed) { yield return Again(12); BoardPlane(); } Save.minute = 12 * 60; Save.bridgeDay = -1; const float w0 = PocketPet.Town.RiverW, e0 = PocketPet.Town.RiverE;
-            IEnumerator Through(string name, Vector3 from, float yaw, float high, float run)
+            // Would the whole plane fit through here, a little high or low as well?
+            bool Fits(Vector3 at, Quaternion way) { foreach (var e in flySky.Reach) foreach (float up in new[] { -0.4f, 0.4f }) if (flyAir.Hit(at + way * Slim(e) + Vector3.up * up)) return false; return true; }
+            // Through one bridge at this spot: the line a careful pilot would pick, from as far back as it's clear.
+            IEnumerator Through(string name, Vector3 spot, float yaw, float after, params float[] heights)
             {
-                if (!InPlane || flyCrashed) { yield return Again(12); BoardPlane(); } var way = Quaternion.Euler(0, yaw, 0); Put(from + way * Vector3.forward * run / 2 + Vector3.up * 200, yaw, 42); yield return Ready(); // wait well above it, not inside it
-                float best = -1; var start = from;
-                // The line a careful pilot would pick: between the piers, from as far back as it's clear.
-                for (int i = 0; i < 25; i++) for (float back = 0; back < run * 0.6f; back += 20) { var a = from + way * new Vector3((i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 2, 0, back); bool free = true; foreach (float x in new[] { -6f, 0, 6 }) for (float d = 0; d < run - back && free; d += 2) foreach (float up in new[] { 0.5f, 2.5f }) if (flyAir.Hit(a + way * new Vector3(x, up, d))) { free = false; break; } if (free) { if (run - back > best) { best = run - back; start = a; } break; } }
-                Note($"{name}: clear for {best:0} m from {start}"); from = start; if (best > 0) run = best; if (flyCrashed) Note("  crashed before the start: " + flyWhy); Put(from, yaw, 42); yield return null; int cash = Save.money, n = Save.bridges.Count; float c = 0, far = 0, lowest = 999; bool pic = false;
-                while (InPlane && !flyCrashed && far < run && c < 20) { c += Tick(); far = Flat(flyer.Pos - from).magnitude; Hold(yaw, high); lowest = Mathf.Min(lowest, flyer.Pos.y - flyGround); if (!pic && far > run * 0.36f) { pic = true; yield return snap(name + "-coming", 0); } if (bridgeUi != null && bridgeUntil - Time.time > 1.6f && far < run) { yield return null; yield return snap(name + "-paid", 0); run = far + 60; bridgeUntil = Time.time + 1.4f; } yield return null; }
-                Note($"{name}: bridges {n} -> {Save.bridges.Count}, paid {Save.money - cash}, lowest {lowest:0.0} m, crashed {flyCrashed} {flyWhy} at {flyer?.Pos}");
+                if (!InPlane || flyCrashed) { yield return Again(12); BoardPlane(); }
+                var way = Quaternion.Euler(0, yaw, 0); Put(new Vector3(spot.x, 200, spot.z), yaw, 42); yield return Ready();      // wait well above it, not inside it
+                if (flyCrashed || !InPlane) { Note($"{name}: crashed before the start, {flyWhy}"); yield break; }
+                float best = 0, side = 0, high = heights[0];
+                foreach (float h in heights) for (int i = 0; i < 15; i++)
+                {
+                    float x = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2), back = 0; bool free = true; Vector3 At(float d) { var a = spot + way * new Vector3(x, 0, d); a.y = h; return a; }
+                    for (float d = 0; d <= after && free; d += 1) free = Fits(At(d), way);
+                    while (free && back < 160 && Fits(At(-back - 1), way)) back++;
+                    if (free && back > best + 10) { best = back; side = x; high = h; }
+                }
+                Note($"{name}: at {spot}, clear for {best:0} m before it at {high:0.0} m up, {side:0} m to the side"); if (best < 25) yield break;
+                var from = spot + way * new Vector3(side, 0, 6 - best); from.y = high; float run = best + after - 8; Put(from, yaw, 42); yield return null;
+                int cash = Save.money, n = Save.bridges.Count; float c = 0, far = 0, lowest = 999, top = 0; bool pic = false;
+                while (InPlane && !flyCrashed && far < run && c < 20)
+                {
+                    c += Tick(); far = Flat(flyer.Pos - from).magnitude; Hold(yaw, high); lowest = Mathf.Min(lowest, flyer.Pos.y); top = Mathf.Max(top, flyer.Pos.y); if (!pic && far > best * 0.5f) { pic = true; yield return snap(name + "-coming", 0); }
+                    if (bridgeUi != null && bridgeUntil - Time.time > 1.6f) { yield return null; yield return snap(name + "-paid", 0); bridgeUntil = Time.time + 1.4f; }
+                    yield return null;
+                }
+                // Out the other side and up, so the next one starts from the air.
+                Note($"{name}: bridges {n} -> {Save.bridges.Count}, paid {Save.money - cash}, height {lowest:0.0} to {top:0.0} m, crashed {flyCrashed} {flyWhy} at {flyer?.Pos}");
             }
-            yield return Through("1420-bay-bridge", new Vector3(w0 - 200, 17, PocketPet.Town.BridgeZ), 90, 17, 335); yield return Through("1422-under-the-deck", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.BridgeZ + 260), 180, 6, 225); yield return Through("1424-coast-bridge", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.CoastZ + 240), 180, 5, 220); yield return Through("1426-coast-arches", new Vector3(w0 - 100, 4, PocketPet.Town.CoastZ), 90, 4, 260);
+            float midX = (w0 + e0) / 2;
+            yield return Through("1420-bay-bridge", new Vector3(w0 + 30, 0, PocketPet.Town.BridgeZ), 90, 70, 15, 14, 16);
+            yield return Through("1422-under-the-deck", new Vector3(midX, 0, PocketPet.Town.BridgeZ + 169), 180, 30, 1.5f, 1, 2);
+            var skyDeck = Vector3.zero; for (float z = -330; z > -540 && skyDeck == Vector3.zero; z -= 2) { float deck = Town.DeckAbove(midX, z, 1.5f, 0.5f); if (deck < 9000) { Note($"deck over the river at z {z:0}, {deck:0.0} m up"); if (deck > 9) skyDeck = new Vector3(midX, 0, z); } }
+            if (skyDeck != Vector3.zero) yield return Through("1424-high-deck", skyDeck, 180, 30, 5, 4, 3, 6, 2);
+            yield return Through("1426-coast-arches", new Vector3(midX, 0, PocketPet.Town.CoastZ), 90, 60, 4, 3.5f, 3, 4.5f);
 
             if (only) { yield return Again(12); flyStick = null; Note("done"); yield break; }
 
