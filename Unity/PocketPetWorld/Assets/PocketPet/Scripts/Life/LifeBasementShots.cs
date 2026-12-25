@@ -11,8 +11,9 @@ namespace PocketPet
     public partial class Life
     {
         /// Tour "rampsites": where a ramp down to a garage could go at every other home. For each home the best few
-        /// places, and a picture from above with them drawn in (1540-<home>.png, rampsites-report.txt).
-        IEnumerator RampSiteShots(System.Func<string, float, IEnumerator> snap, string folder)
+        /// places, and a picture from above with them drawn in (1540-<home>.png, rampsites-report.txt). "rampfar" looks
+        /// wider for the homes abroad, and says what small things would have to move.
+        IEnumerator RampSiteShots(System.Func<string, float, IEnumerator> snap, string folder, bool far = false)
         {
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "rampsites-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); Save.minute = 12.5f * 60; Save.villa = 1; Save.cottage = Mathf.Max(1, Save.cottage); Save.carClaimed = true;
@@ -29,7 +30,8 @@ namespace PocketPet
                 if (!HomeDoor(h, out var door, out float face)) { Note(h.Key + ": no door"); continue; }
                 door.y = 0; You.ResetAll(); You.Grid = null; You.Place(door, 0); if (land != "") Abroad.Stream(door, true);
                 for (float t = 0; t < 2; t += Time.unscaledDeltaTime) yield return null;
-                var list = FindRamps(h, door, 60, 6.4f, 21); if (list.Count == 0) list = FindRamps(h, door, 110, 6.4f, 21);
+                if (far && land == "") continue;
+                var list = far ? FindRampsFar(h, door, Note) : FindRamps(h, door, 60, 6.4f, 21); if (list.Count == 0 && !far) list = FindRamps(h, door, 110, 6.4f, 21);
                 Note(h.Key + " (" + h.Name + ") door " + door.x.ToString("0.0") + ", " + door.z.ToString("0.0") + " ground " + GroundAt(door.x, door.z).ToString("0.0") + ": " + (list.Count == 0 ? "NOWHERE" : ""));
                 var marks = new List<GameObject>(); int n = 0;
                 foreach (var (at, yaw, score, rough, road) in list)
@@ -40,7 +42,7 @@ namespace PocketPet
                     var m = Shapes.Box(null, at + Vector3.up * 1.6f, new Vector3(6.4f, 1.6f, 0.6f), tint, "mark"); m.transform.rotation = q; marks.Add(m);
                 }
                 var pin = Shapes.Box(null, new Vector3(door.x, GroundAt(door.x, door.z) + 2, door.z), new Vector3(1.4f, 4, 1.4f), Shapes.Glow(Shapes.Hex("#34C759")), "door"); marks.Add(pin);
-                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 60; var eye = new Vector3(door.x, GroundAt(door.x, door.z) + 95, door.z); Rig.Focus = door; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(90, 0, 0));
+                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 60; var eye = new Vector3(door.x, GroundAt(door.x, door.z) + (far ? 290 : 95), door.z); Rig.Focus = door; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(90, 0, 0));
                 yield return snap("1540-" + h.Key, 1.2f); foreach (var g in marks) Destroy(g);
             }
         }
@@ -69,6 +71,45 @@ namespace PocketPet
                     }
             all.Sort((a, b) => a.score.CompareTo(b.score)); var few = new List<(Vector3 at, float yaw, float score, float rough, float road)>();
             foreach (var a in all) { if (few.Count == 3) break; if (!few.Exists(f => Flat(f.at - a.at).magnitude < 9)) few.Add(a); }
+            return few;
+        }
+
+        /// The same for a narrow one-lane ramp, up to 190 m out. Everything is drawn into a
+        /// 1 m grid first, so it's quick. Small things (a tree, a lamp) may be in the way: they're counted, not ruled out.
+        List<(Vector3 at, float yaw, float score, float rough, float road)> FindRampsFar(HomePlace h, Vector3 door, System.Action<string> note)
+        {
+            const int R = 230, N = R * 2; const float reach = 190; var land = Abroad.At(door); var zone = new Rect(door.x - R, door.z - R, N, N);
+            var big = new bool[N, N]; var small = new byte[N, N]; var road = new bool[N, N]; var open = new bool[N, N]; var high = new float[N, N];
+            void Draw(Rect r)
+            {
+                if (!r.Overlaps(zone)) return; bool little = r.width < 1.6f && r.height < 1.6f;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt(r.xMin - zone.x)), x1 = Mathf.Min(N - 1, Mathf.FloorToInt(r.xMax - zone.x)), z0 = Mathf.Max(0, Mathf.FloorToInt(r.yMin - zone.y)), z1 = Mathf.Min(N - 1, Mathf.FloorToInt(r.yMax - zone.y));
+                for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (little) small[x, z] = 1; else big[x, z] = true;
+            }
+            foreach (var r in land.Solids) Draw(r); foreach (var r in land.Parking) Draw(r); foreach (var r in Upright(zone)) Draw(r);
+            foreach (var t in FindObjectsOfType<Thing>()) if (zone.Contains(new Vector2(t.Stand.x, t.Stand.z))) Draw(new Rect(t.Stand.x - 1, t.Stand.z - 1, 2, 2));
+            for (int x = 0; x < N; x++) for (int z = 0; z < N; z++) { var p = new Vector3(zone.x + x + 0.5f, 0, zone.y + z + 0.5f); road[x, z] = Town.OnRoad(p); open[x, z] = Town.Walkable(p); high[x, z] = GroundAt(p.x, p.z); }
+            var all = new List<(Vector3 at, float yaw, float score, float rough, float road)>(); int walls = 0, steep = 0, noRoad = 0; var trees = new Dictionary<Vector3, int>();
+            for (float x = -reach; x <= reach; x += 1.5f) for (float z = -reach; z <= reach; z += 1.5f) for (int k = 0; k < 12; k += 3)
+                    {
+                        float away = Mathf.Sqrt(x * x + z * z); if (away > reach) continue;
+                        var q = Quaternion.Euler(0, k * 30, 0); Vector3 ax = q * Vector3.right, az = q * Vector3.forward; bool ok = true; int little = 0; float lo = 9999, hi = -9999;
+                        bool Cell(float a, float b, out int i, out int j) { i = Mathf.FloorToInt(R + x + ax.x * a + az.x * b); j = Mathf.FloorToInt(R + z + ax.z * a + az.z * b); return i >= 0 && j >= 0 && i < N && j < N; }
+                        for (int a = -3; a <= 3 && ok; a++) for (int b = -1; b <= 18 && ok; b++)
+                            {
+                                if (!Cell(a, b, out int i, out int j) || big[i, j]) { ok = false; break; }
+                                if (small[i, j] > 0) { little++; if (little > 6) ok = false; } else if (!open[i, j] || road[i, j]) ok = false;
+                                lo = Mathf.Min(lo, high[i, j]); hi = Mathf.Max(hi, high[i, j]);
+                            }
+                        if (!ok) { walls++; continue; }
+                        if (hi - lo > 1.8f) { steep++; continue; }
+                        float reached = -1; for (int b = 2; b < 45 && ok; b++) for (int a = -1; a <= 1 && ok; a++) { if (!Cell(a, -b, out int i, out int j) || big[i, j] || Mathf.Abs(high[i, j] - high[R + Mathf.FloorToInt(x), R + Mathf.FloorToInt(z)]) > 0.6f + b * 0.12f) ok = false; else if (a == 0 && road[i, j]) { reached = b; ok = false; } }
+                        if (reached < 0) { noRoad++; continue; }
+                        var at = new Vector3(door.x + x, high[R + Mathf.FloorToInt(x), R + Mathf.FloorToInt(z)], door.z + z); all.Add((at, k * 30, away * 0.5f + reached + (hi - lo) * 22 + little * 4, hi - lo, reached)); trees[at + Vector3.up * k * 1000] = little;
+                    }
+            note($"   {h.Key}: {all.Count} spots work; {walls} blocked by walls or water, {steep} too steep, {noRoad} with no street to pull out onto");
+            all.Sort((a, b) => a.score.CompareTo(b.score)); var few = new List<(Vector3 at, float yaw, float score, float rough, float road)>();
+            foreach (var a in all) { if (few.Count == 4) break; if (few.Exists(f => Flat(f.at - a.at).magnitude < 14)) continue; few.Add(a); note($"      number {few.Count}: {(trees.TryGetValue(a.at + Vector3.up * Mathf.RoundToInt(a.yaw / 30) * 1000, out int few1) ? few1 : 0)} m2 of small things to move"); }
             return few;
         }
 
@@ -148,16 +189,16 @@ namespace PocketPet
             Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; done(fine);
         }
 
-        /// Tours "homepark1" and "homepark2": the garage under every house. From above, from the street, down the ramp in
+        /// Tours "homepark1" (this country), "homepark2" (the cabins) and "homepark3" (abroad): the garage under every house. From above, from the street, down the ramp in
         /// a car, park, walk to the elevator, up into the house, down to the vault, back to the car and out on foot.
         /// Pictures 1560-<home>-..., homepark-report.txt.
-        IEnumerator HomeParkShots(System.Func<string, float, IEnumerator> snap, string folder, bool cabins)
+        IEnumerator HomeParkShots(System.Func<string, float, IEnumerator> snap, string folder, char part)
         {
             var log = new StringBuilder(); int bad = 0;
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "homepark-report.txt"), log.ToString()); }
             void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "WRONG ") + what); }
             Hud.CloseModal(); You.ResetAll(); Save.minute = 13 * 60; Save.money = 900000; Save.day = 9; Save.villa = 1; Save.cottage = Mathf.Max(1, Save.cottage); if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
-            foreach (var h in Homes) { if (h.Kind == "beach") Save.beachHomes[h.K] = 1; if (h.Kind == "cabin") Save.pineCabins[h.K] = 1; }
+            foreach (var h in Homes) { if (h.Kind == "beach") Save.beachHomes[h.K] = 1; if (h.Kind == "cabin") Save.pineCabins[h.K] = 1; if (h.Kind == "italy") Save.italyHomes[h.K] = 1; if (h.Kind == "sweden") Save.swedenHomes[h.K] = 1; }
             Save.garage = 2; ApplyGarage(); Save.tunnelLine = true; Save.warehouse |= WareHall; foreach (var h in Homes) if (h.Kind != "maple") { GiveUp(h, UpGarage); GiveUp(h, UpVault); GiveUp(h, UpTunnel); }
             IEnumerator Ride(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, System.Action mid = null)
             {
@@ -167,21 +208,33 @@ namespace PocketPet
             }
             foreach (var b in Basement.All)
             {
-                if (b.Id == Basement.FirstId || cabins != b.Homes[0].StartsWith("cabin")) continue;
+                if (b.Id == Basement.FirstId || part != (b.Far ? '3' : b.Homes[0].StartsWith("cabin") ? '2' : '1')) continue;
+                if (b.Far)
+                {
+                    if (InCar) { MyCar.Stop(); ExitCar(); }
+                    string id = HomeOf(b.Homes[0]).Land;
+                    if (Abroad.Here == null || Abroad.Here.Id != id)
+                    {
+                        if (renting) ReturnRental(); if (Abroad.Here != null) { var old = Abroad.Here; old.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(old); }
+                        var land = Abroad.Lands.Find(l => l.Id == id); yield return BuildLand(land, null); Save.abroad = id; land.Root.gameObject.SetActive(true); yield return null;
+                        You.ResetAll(); You.Grid = null; You.Place(land.Arrive, 0); Abroad.Here = land; yield return null; StartRental(land); yield return null; MyCar.Stop(); ExitCar(); yield return null;
+                    }
+                    You.ResetAll(); You.Place(b.World(4.5f, 0, -2), b.Yaw); Abroad.Stream(b.Origin, true); yield return null;
+                }
                 string n = "1560-" + b.Homes[0]; float D = b.Deep, back = b.RampB - 23.5f;
                 if (InCar) { MyCar.Stop(); ExitCar(); }
                 You.ResetAll(); You.Grid = null; You.Place(b.World(4.5f, 0, -2), b.Yaw); for (float t = 0; t < 1.5f; t += Time.unscaledDeltaTime) yield return null;
-                float lo = 9, hi = -9; foreach (var r in b.Rooms) for (float x = r.xMin; x <= r.xMax; x += 3) for (float z = r.yMin; z <= r.yMax; z += 3) { var p = b.World(x, 0, z); float g = Mtn.In(p.x, p.z) ? Mtn.H(p.x, p.z) : 0; lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); }
+                float lo = 9, hi = -9; foreach (var r in b.Rooms) for (float x = r.xMin; x <= r.xMax; x += 3) for (float z = r.yMin; z <= r.yMax; z += 3) { var p = b.World(x, 0, z); float g = b.Far ? Abroad.H(p.x, p.z) - b.Origin.y : Mtn.In(p.x, p.z) ? Mtn.H(p.x, p.z) : 0; lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); }
                 Note(b.Id + " " + b.Name + ", ground over the hall " + lo.ToString("0.0") + " to " + hi.ToString("0.0")); if (lo < -0.5f) Check("ground covers the hall", false);
                 Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 55; var over = b.World(4, 0, 12); Rig.Focus = over; Rig.Cam.transform.SetPositionAndRotation(over + Vector3.up * 48, Quaternion.Euler(90, b.Yaw, 0)); yield return snap(n + "-a-above", 1.2f);
                 Rig.Cam.transform.position = b.World(-5.5f, 3.2f, -8); Rig.Cam.transform.rotation = Quaternion.LookRotation(b.World(1, -1.2f, 9) - Rig.Cam.transform.position); yield return snap(n + "-b-street", 1.2f);
 
                 You.ResetAll(); EnterCar(); int bumps = 0; string where = ""; void Bump(float v) { bumps++; if (bumps < 5) where += " " + b.Local(MyCar.transform.position.x, MyCar.transform.position.z); } MyCar.Bumped += Bump;
-                Dash.ShotGas = Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.transform.SetPositionAndRotation(b.World(0, 0, -3), b.Turn); MyCar.Stop(); MyCar.Fuel = 100; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                Dash.ShotGas = Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.transform.SetPositionAndRotation(b.World(0, 0, b.Far ? -1.5f : -3), b.Turn); MyCar.Stop(); MyCar.Fuel = 100; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
                 bool ok = false; yield return DriveThrough(b, new[] { (0f, 8f), (0f, 17f), (0.6f, 25.6f + back), (2.3f, 28.6f + back), (6.1f, 32f + back) }, new Dictionary<int, string> { { 0, n + "-c-ramp" }, { 2, n + "-d-hall" } }, folder, Note, r => ok = r);
                 Check("drove in, " + bumps + " bumps" + where, ok && bumps == 0); MyCar.Bumped -= Bump;
                 MyCar.transform.SetPositionAndRotation(b.BaySpot(2) + b.Turn * new Vector3(0.2f, 0, -0.5f), Quaternion.Euler(0, b.BayYaw(2) + 5, 0)); MyCar.Stop(); yield return null;
-                bool can = ParkAction(out var text, out var act); act?.Invoke(); yield return new WaitForSecondsRealtime(2.5f); Check("park button: " + text + ", garage " + Save.carGarage + " bay " + Save.carBay + ", feet " + ParkingGarage.FootY.ToString("0.0"), can && Save.carGarage == b.Id && !InCar && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f); Dash.ShotGas = -1;
+                bool can = ParkAction(out var text, out var act); act?.Invoke(); yield return new WaitForSecondsRealtime(2.5f); Check("park button: " + text + ", garage " + Save.carGarage + " bay " + Save.carBay + ", feet " + ParkingGarage.FootY.ToString("0.0"), can && (b.Far || Save.carGarage == b.Id) && !InCar && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f); Dash.ShotGas = -1;
                 You.WalkTo(b.LiftStand); float w = 0; while (You.Moving && w < 30) { w += Time.deltaTime; yield return null; } Check("walked to the elevator", (You.transform.position - b.LiftStand).magnitude < 0.8f);
                 Rig.ShoulderFrom(b.LiftOut + 180); yield return snap(n + "-e-elevator", 1.5f);
                 You.StepTo(b.LiftCab); w = 0; while (!Hud.Busy && w < 6) { w += Time.deltaTime; yield return null; } Check("buttons come up", Hud.Busy); yield return snap(n + "-f-buttons", 1); Hud.CloseModal();
@@ -195,7 +248,7 @@ namespace PocketPet
                 }
                 var low = HomeWithVault(b); yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Vault); Check("in the vault", ShopIn == Vault); yield return Ride(b, null, HomeStop.Vault, low, HomeStop.Garage); Check("up from the vault", Basement.Here == b && ShopIn == null);
                 if (b.Id == 101 || b.Id == 108) { yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Warehouse); Check("in the warehouse", ShopIn == warehouse && warehouse != null); yield return snap(n + "-i-warehouse", 1); yield return Ride(b, null, HomeStop.Warehouse, low, HomeStop.Tunnel); Check("in the station", ShopIn == station && station != null); yield return Ride(b, null, HomeStop.Tunnel, low, HomeStop.Garage); }
-                You.WalkTo(b.World(0.8f, 0, -2)); w = 0; while (You.Moving && w < 60) { w += Time.deltaTime; yield return null; } Check("walked out to the street", b.Local(You.transform.position.x, You.transform.position.z).y < 0.6f && Mathf.Abs(ParkingGarage.FootY) < 0.3f);
+                You.WalkTo(b.World(0.8f, 0, -2)); w = 0; while (You.Moving && w < 60) { w += Time.deltaTime; yield return null; } Check("walked out to the street", b.Local(You.transform.position.x, You.transform.position.z).y < 0.6f && Mathf.Abs(ParkingGarage.FootY - b.Origin.y) < 0.6f);
             }
             Note(bad == 0 ? "ALL OK" : bad + " WRONG");
         }

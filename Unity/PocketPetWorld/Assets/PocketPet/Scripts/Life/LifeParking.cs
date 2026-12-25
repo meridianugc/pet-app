@@ -97,7 +97,7 @@ namespace PocketPet
         bool ParkAction(out string text, out System.Action act)
         {
             text = null; act = null;
-            if (!OwnCar || Mathf.Abs(MyCar.Speed) > 0.6f) return false;
+            if (!OwnCar && !(renting && MyCar == rental) || Mathf.Abs(MyCar.Speed) > 0.6f) return false;
             var p = MyCar.transform.position;
             var g = CarBays.At(p);
             if (g == null) return false;
@@ -141,6 +141,7 @@ namespace PocketPet
             var g = CarBays.At(p);
             if (g == null) return false;
             int bay = g.BayAt(p);
+            if (p.z < -5000) return true;       // the rental abroad just waits where you left it
             if (g.Valid(bay) && !BayTaken(g, bay))
             {
                 Save.carGarage = g.Id; Save.carBay = bay;

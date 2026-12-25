@@ -9,11 +9,14 @@ namespace PocketPet
     {
         bool padAsked;
 
-        void SetUpBasements()
+        void SetUpBasements() => WireBasements(false);
+
+        void WireBasements(bool far)
         {
             foreach (var b in Basement.All)
             {
-                var view = BasementView.Of(b); if (view == null) continue;
+                if (b.Far != far) continue;
+                var view = BasementView.Of(b); if (view == null || far && view.GetComponentInChildren<Thing>(true) != null) continue;
                 var garage = b; var go = new GameObject("Garage elevator"); go.transform.SetParent(view.transform, false); go.transform.position = b.LiftCab + Vector3.up * (b.Origin.y - b.Deep);
                 var col = go.AddComponent<BoxCollider>(); col.center = Vector3.up * 1.5f; col.size = new Vector3(b.Cab.width, 3, b.Cab.height);
                 var t = go.AddComponent<Thing>(); t.Id = "garagelift"; t.Title = b.Name; t.Stand = b.LiftStand; t.Face = b.LiftOut + 180;

@@ -259,7 +259,7 @@ namespace PocketPet
         /// Ground height for cars: dunes and decks.
         public static float GroundY(float x, float z, float fromY)
         {
-            if (z < -5000) return Abroad.H(x, z);
+            if (z < -5000) return Basement.GroundY(x, z, fromY, out float deep) ? deep : Abroad.H(x, z);
             var garage = ParkingGarage.At(x, z);
             if (garage != null) return garage.GroundY(x, z, fromY);
             if (CargoTunnel.GroundY(x, z, fromY, out float below) || Basement.GroundY(x, z, fromY, out below)) return below;

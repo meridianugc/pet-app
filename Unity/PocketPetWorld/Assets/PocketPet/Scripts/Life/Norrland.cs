@@ -90,7 +90,7 @@ namespace PocketPet
                     float h00 = Height(x, z), h01 = Height(x, z + 20), h11 = Height(x + 20, z + 20), h10 = Height(x + 20, z);
                     float slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / 28f;
                     var m = slope > 0.7f ? rock : snow;
-                    K(x + 10, z + 10).Quad(m, P(x, h00, z), P(x, h01, z + 20), P(x + 20, h11, z + 20), P(x + 20, h10, z), new Vector2(x, z) * 0.05f, new Vector2(x, z + 20) * 0.05f, new Vector2(x + 20, z + 20) * 0.05f, new Vector2(x + 20, z) * 0.05f);
+                    K(x + 10, z + 10).Hill(m, P(x, h00, z), P(x, h01, z + 20), P(x + 20, h11, z + 20), P(x + 20, h10, z), new Vector2(x, z) * 0.05f, new Vector2(x, z + 20) * 0.05f, new Vector2(x + 20, z + 20) * 0.05f, new Vector2(x + 20, z) * 0.05f);
                 }
                 if (++n % 10 == 0) yield return null;
             }

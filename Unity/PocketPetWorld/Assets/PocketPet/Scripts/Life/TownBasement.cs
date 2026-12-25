@@ -16,7 +16,13 @@ namespace PocketPet
         }
 
         /// The garages under the houses (the tower builds its own with its plaza).
-        void HomeBasements() { foreach (var b in Basement.All) if (b.Id != Basement.FirstId) BuildBasement(b, root); }
+        void HomeBasements() { foreach (var b in Basement.All) if (b.Id != Basement.FirstId && !b.Far) BuildBasement(b, root); }
+
+        /// The ones in a country abroad: they come and go with it.
+        public void LandBasements(Abroad.Land land)
+        {
+            foreach (var b in Basement.All) if (b.Far && land.Area.Contains(new Vector2(b.Origin.x, b.Origin.z))) { BuildBasement(b, land.Root); land.Parking.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street, b.RampX + b.Wall + 1, b.Roof + 1))); }
+        }
 
         static List<Rect> AroundRamps(Rect sheet) { var left = new List<Rect> { sheet }; foreach (var b in Basement.All) left = Basement.Without(left, b.Cut); return left; }
 
@@ -172,7 +178,7 @@ namespace PocketPet
             foreach (float x in new[] { lob.xMin + 0.6f, lob.xMax - 0.6f }) { var pot = Fit.Make(g, "pottedPlant", g.TransformPoint(V(x, -Dp, wallZ + (x < lob.center.x ? 1.6f : 0.6f))), 0, V(0.7f, 1.6f, 0.7f), 4); if (pot != null) pot.transform.position = g.TransformPoint(V(x, -Dp + 0.03f, wallZ + (x < lob.center.x ? 1.6f : 0.6f))); }
             // The street: a P on a post, and nothing standing in the driveway.
             Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + b.Yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
-            Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
+            if (!b.Far) Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
             g.gameObject.AddComponent<BasementView>().Set(b, accentHex);
         }
         static readonly Material Asphalt0 = Look.Asphalt();
