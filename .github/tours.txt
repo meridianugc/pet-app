@@ -1,6 +1,5 @@
-homepark1
-homepark2
-homepark3
 rampfar
+homepark1
+homepark3
+homepark2
 underpark
-homerooms
