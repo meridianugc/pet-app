@@ -47,7 +47,7 @@ namespace PocketPet
                 {
                     buy.Add(new Act { Name = "Get a tune-up · $120", Minutes = 30, Cost = 120, Line = "Can you look it over?", Blocked = s => !s.carClaimed ? "You don't have a car" : null, OnDone = l => { if (l.MyCar != null) l.MyCar.Fuel = Mathf.Max(l.MyCar.Fuel, 100); l.Toast("Fresh oil, new filters, tires topped up. Runs like new."); } });
                 }
-                if (r.St.TryGetValue("chop", out var chop)) chop.Add(new Act { Name = "Go into the back room", Minutes = 0, Blocked = s => !OwnAuto ? "Employees only. Dez is staring at you" : null, OnDone = l => l.EnterChop() });
+                if (r.St.TryGetValue("chop", out var chop)) chop.Add(new Act { Name = "Go into the back room", Door = true, Minutes = 0, Blocked = s => !OwnAuto ? "Employees only. Dez is staring at you" : null, OnDone = l => l.EnterChop() });
             }
             else if (d.Id == "starlite") DressMotelRoom(r);
         }
@@ -106,7 +106,7 @@ namespace PocketPet
             {
                 Workplace.NextBizId = "chop"; Workplace.NextBizRoom = "chop"; Workplace.NextBizName = "The back room"; Workplace.NextBizColor = "#B3261E";
                 chopRoom = Workplace.Build(transform, "biz", new Vector3(5440, 0, 30));
-                chopRoom.Exit?.Add(new Act { Name = "Back into the shop", Minutes = 0, OnDone = l => l.EnterBiz("autobody") });
+                chopRoom.Exit?.Add(new Act { Name = "Back into the shop", Door = true, Minutes = 0, OnDone = l => l.EnterBiz("autobody") });
                 if (chopRoom.St.TryGetValue("chop", out var floor))
                 {
                     floor.Add(new Act { Name = "Strip the car", Minutes = 0, Blocked = s => s.chopCar < 0 ? "Nothing on the floor. Bring Dez a car" : null, OnDone = l => l.ChopDial() });

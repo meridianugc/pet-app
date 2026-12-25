@@ -12,6 +12,8 @@ namespace PocketPet
         public string crew;             // the Markets entry it sits on
         public string dealer = "";      // "" = nobody working it
         public int day, sold, pay;      // last day's numbers
+        public int runners;             // runners you sent here on top of the dealer
+        public int today, todayPay;     // what's been sold here since this morning
     }
 
     /// Corners in every city. Every buyer spot (the same ones the Market app and bulk orders
@@ -21,7 +23,7 @@ namespace PocketPet
     /// the daily corner report is something to watch. All in-game fiction.
     public partial class Life
     {
-        const int CornerClaim = 6000, CornerDealerFee = 1500, CornerDaily = 30;
+        const int CornerClaim = 6000, CornerDealerFee = 1500, CornerDaily = 30, CornerMaxRunners = 4;
         static readonly string[] CornerDealerPool = { "Rico", "Shay", "Bones", "Vee", "Mookie", "Tasha", "Junior", "Pacho", "Lil Ray", "Keisha", "Smalls", "Dutch" };
         static readonly string[] CornerHeads = { "Ayo, you holding?", "What you got?", "Been waiting on somebody like you.", "Quick, before security comes back." };
 
@@ -34,7 +36,12 @@ namespace PocketPet
         readonly Dictionary<string, CornerCrowd> crowds = new Dictionary<string, CornerCrowd>();
         readonly HashSet<Avatar> cornerSoldTo = new HashSet<Avatar>();
         float cornerClock;
-        int cornerSoldDay = -1;
+        int cornerSoldDay = -1, cornerLane;
+        readonly Dictionary<string, float> cornerAcc = new Dictionary<string, float>();
+        readonly HashSet<string> cornerHinted = new HashSet<string>();
+
+        /// Everyone working a corner: its dealer plus the runners you sent.
+        static int CornerWorkers(CityCorner c) => c.runners + (c.dealer != "" ? 1 : 0);
 
         CityCorner CornerOf(Market m) => Save.corners.Find(c => c.crew == m.Crew);
 
@@ -49,9 +56,21 @@ namespace PocketPet
             foreach (var m in Markets)
             {
                 float d = Flat(m.At - me).magnitude;
-                bool want = Save.dealOn && !Save.kingpinMode && d < 60;
+                bool want = Save.dealOn && d < 60;
                 crowds.TryGetValue(m.Crew, out var c);
-                if (want && c == null) crowds[m.Crew] = BuildCrowd(m);
+                if (want && c == null)
+                {
+                    crowds[m.Crew] = BuildCrowd(m);
+                    // Say so on screen, so arriving at a spot never looks like nothing happened.
+                    if (!Shooting && cornerHinted.Add(m.Crew + Save.day))
+                    {
+                        var k = CornerOf(m);
+                        Toast(k != null && CornerWorkers(k) > 0
+                            ? m.Place + ": " + CornerWorkers(k) + " of yours working here, " + k.today + " bags sold today. Tap a buyer to sell yourself."
+                            : Save.kingpinMode ? m.Place + ": buyers here take packs of 10 to 25. Tap one to sell, or the flag to send runners."
+                            : m.Place + ": tap a buyer to sell, or the flag to claim the corner and send runners.");
+                    }
+                }
                 else if (!want && c != null && d > 90) { ClearCrowd(c); crowds.Remove(m.Crew); }
             }
         }
@@ -79,16 +98,18 @@ namespace PocketPet
                 t.Add(new Act
                 {
                     Name = "Sell to them", Minutes = 3, Anim = "pickup", Loop = false, Line = CornerHeads[i % CornerHeads.Length],
-                    Blocked = s => !s.dealOn ? "Only with the after-dark side hustle" : s.wanted > 0 ? "Not with the police after you" : cornerSoldTo.Contains(who) ? "They already bought today" : CornerGood(mm) < 0 ? "Nothing they buy in your stash" : null,
+                    Blocked = s => !s.dealOn ? "Only with the after-dark side hustle" : s.wanted > 0 ? "Not with the police after you" : cornerSoldTo.Contains(who) ? "They already bought today" : CornerLanes().Count == 0 ? "Nothing in your stash to sell" : null,
                     OnDone = l => l.CornerSale(who, mm),
                 });
                 c.People.Add(a);
             }
-            if (corner != null && corner.dealer != "")
+            int crew = corner == null ? 0 : Mathf.Min(CornerWorkers(corner), CornerMaxRunners);
+            for (int i = 0; i < crew; i++)
             {
-                // Your dealer, leaning on the pole.
-                var dl = Avatar.Spawn(Town.transform, Avatar.Bodies[(corner.dealer.Length * 5) % Avatar.Bodies.Length].model, 2, 4, 4, 1, corner.dealer);
-                dl.transform.position = m.At + new Vector3(-1.6f, 0, 0.6f);
+                // Your people, leaning on the pole.
+                string nm = i == 0 && corner.dealer != "" ? corner.dealer : CornerDealerPool[(m.Crew.Length + i) % CornerDealerPool.Length];
+                var dl = Avatar.Spawn(Town.transform, Avatar.Bodies[(nm.Length * 5 + i) % Avatar.Bodies.Length].model, 2 + i, 4, 4 + i, 1, nm);
+                dl.transform.position = m.At + new Vector3(-1.6f - i * 0.9f, 0, 0.6f + (i % 2) * 0.8f);
                 dl.transform.rotation = Quaternion.Euler(0, 90, 0);
                 dl.Play("idle", false, true);
                 c.People.Add(dl);
@@ -132,17 +153,26 @@ namespace PocketPet
         /// product you're holding. Velvet and Halo are bulk only, so never on a corner.
         int CornerGood(Market m)
         {
-            if (m.Likes < Velvet && Save.dealStock[m.Likes] > 0) return m.Likes;
-            for (int g = Crystal; g >= 0; g--) if (Save.dealStock[g] > 0 && !GoodLocked(g)) return g;
+            if (Save.dealStock[m.Likes] > 0 && !GoodLocked(m.Likes)) return m.Likes;
+            for (int g = Goods.Length - 1; g >= 0; g--) if (Save.dealStock[g] > 0 && !GoodLocked(g)) return g;
             return -1;
+        }
+
+        /// What sells at a corner: every product you hold. Velvet and Halo move there too,
+        /// because corners in other cities are your crew's turf, not hand-to-hand bags.
+        List<int> CornerLanes()
+        {
+            var l = new List<int>();
+            for (int k = 0; k < Goods.Length; k++) if (Save.dealStock[k] > 0 && !GoodLocked(k)) l.Add(k);
+            return l;
         }
 
         void CornerSale(Avatar who, Market m)
         {
-            var lanes = StreetLanes();
+            var lanes = CornerLanes();
             int g = lanes.Count == 0 ? -1 : lanes.Contains(m.Likes) && UnityEngine.Random.value < 0.4f ? m.Likes : lanes[UnityEngine.Random.Range(0, lanes.Count)];
             if (g < 0) { Toast("You're out of anything they buy.", true); return; }
-            int qty = Mathf.Min(Save.dealStock[g], UnityEngine.Random.Range(1, 4) + (m.Premium >= 0.95f ? 2 : 0));
+            int qty = Mathf.Min(Save.dealStock[g], Save.kingpinMode ? UnityEngine.Random.Range(10, 26) : UnityEngine.Random.Range(1, 4) + (m.Premium >= 0.95f ? 2 : 0));
             if (UnityEngine.Random.value < BustRisk() * 0.8f) { Busted(); return; }
             int pay = qty * StreetPrice(g, m.At);
             Save.dealStock[g] -= qty;
@@ -161,17 +191,69 @@ namespace PocketPet
         {
             var corner = CornerOf(m);
             var items = new List<RadialDial.Item>();
-            if (corner == null)
-                items.Add(new RadialDial.Item { Label = "Claim this corner", Icon = "triangular-flag", Tag = "$" + CornerClaim.ToString("N0"), Sub = "Pay off the locals. Then you can put a dealer here", Enabled = Save.money + Save.dirty >= CornerClaim && DealRank >= 1, Pick = () => { PayMixed(CornerClaim); Save.corners.Add(new CityCorner { crew = m.Crew, day = Save.day }); Sfx("jingle_skill", 0.5f); Toast(m.Place + " is your corner now. Put a dealer on it."); RebuildCrowd(m); if (!Shooting) Save.Write(); } });
-            else if (corner.dealer == "")
-                items.Add(new RadialDial.Item { Label = "Put a dealer here", Icon = "man-standing", Tag = "$" + CornerDealerFee.ToString("N0"), Sub = "Sells about " + CornerQty(m) + " bags of each product a day from your stash, you keep 60%", Enabled = Save.money + Save.dirty >= CornerDealerFee, Pick = () => { PayMixed(CornerDealerFee); corner.dealer = NewCornerDealer(); Sfx("jingle_skill", 0.5f); Toast(corner.dealer + " is working " + m.Place + ". Keep your stash full."); RebuildCrowd(m); if (!Shooting) Save.Write(); } });
-            else
+            bool near = Flat(m.At - You.transform.position).magnitude < 60;
+            int workers = corner == null ? 0 : CornerWorkers(corner);
+            // Sending a runner claims the corner too when it isn't yours yet, so it all works from the phone.
+            int fee = CornerDealerFee + (corner == null ? CornerClaim : 0);
+            string lockWhy = DealRank < 1 ? "Sell more first: corners open at the next dealer rank" : Save.money + Save.dirty < fee ? "Short $" + (fee - Save.money - Save.dirty).ToString("N0") : workers >= CornerMaxRunners ? "This corner is full" : null;
+            items.Add(new RadialDial.Item
             {
-                items.Add(new RadialDial.Item { Label = corner.dealer, Icon = "man-standing", Tag = corner.sold > 0 ? "+$" + corner.pay.ToString("N0") : null, Sub = corner.sold > 0 ? "Moved " + corner.sold + " bags last day" : "Working the corner", Enabled = false });
-                items.Add(new RadialDial.Item { Label = "Pull " + corner.dealer, Icon = "cross-mark", Sub = "Nobody works this corner until you hire again", Pick = () => { corner.dealer = ""; RebuildCrowd(m); } });
+                Label = corner == null ? "Claim it and send a runner" : "Send a runner",
+                Icon = "man-running", Tag = "$" + fee.ToString("N0"),
+                Sub = lockWhy ?? "Each one sells about " + CornerQty(m) + " bags of every product a day from your stash, all day. You keep 60%",
+                Enabled = lockWhy == null,
+                Current = true,
+                Pick = () =>
+                {
+                    var k = CornerOf(m);
+                    if (k == null) { k = new CityCorner { crew = m.Crew, day = Save.day }; Save.corners.Add(k); }
+                    PayMixed(fee);
+                    k.runners++;
+                    Sfx("jingle_skill", 0.5f);
+                    Toast(NewRunnerLine(k, m));
+                    RebuildCrowd(m);
+                    if (!Shooting) Save.Write();
+                    CornerDial(m);
+                }
+            });
+            if (corner != null)
+            {
+                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "busts-in-silhouette", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Pick = () => CornerDial(m) });
+                if (workers > 0)
+                    items.Add(new RadialDial.Item { Label = "Pull a runner", Icon = "cross-mark", Sub = "Bring one home. The fee isn't refunded", Pick = () => { var k = CornerOf(m); if (k.runners > 0) k.runners--; else k.dealer = ""; RebuildCrowd(m); if (!Shooting) Save.Write(); CornerDial(m); } });
+                items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Everyone here goes home", Pick = () => { Save.corners.Remove(CornerOf(m)); RebuildCrowd(m); Hud.CloseModal(); } });
             }
-            if (corner != null) items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Walk away from " + m.Place, Pick = () => { Save.corners.Remove(corner); RebuildCrowd(m); } });
-            Hud.OpenDial(m.Place, items, new RadialDial.Options { Icon = "triangular-flag", Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". Street price for " + Goods[Mathf.Max(0, CornerGood(m))].name.ToLower() + ": $" + StreetPrice(Mathf.Max(0, CornerGood(m)), m.At) + ". You hold " + Save.corners.Count + " corner" + (Save.corners.Count == 1 ? "" : "s") + "." });
+            if (!near) items.Add(new RadialDial.Item { Label = "Go there", Icon = "world-map", Sub = "Set a waypoint and sell to the buyers yourself", Pick = () => { Hud.CloseModal(); SetWaypoint(m.At, m.Place); } });
+            items.Add(new RadialDial.Item { Label = "Back to " + m.City, Icon = "left-arrow", Sub = "Every spot in " + m.City, Pick = () => CitySpotsDial(m.City) });
+            int g = Mathf.Max(0, CornerGood(m));
+            Hud.OpenDial(m.Place, items, new RadialDial.Options { Icon = "triangular-flag", Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". " + Goods[g].name + " goes for $" + StreetPrice(g, m.At) + " a bag here." });
+        }
+
+        string NewRunnerLine(CityCorner k, Market m) => CornerWorkers(k) == 1
+            ? "A runner is on the way to " + m.Place + ". Sales start right away and show up on the Kingpin map."
+            : CornerWorkers(k) + " runners at " + m.Place + " now. Stock moves " + CornerWorkers(k) + "x as fast there.";
+
+        /// Every spot in a city, as cards: who you have there and what they sold today.
+        void CitySpotsDial(string city)
+        {
+            var items = new List<RadialDial.Item>();
+            foreach (var m in Markets)
+            {
+                if (m.City != city) continue;
+                var k = CornerOf(m);
+                int w = k == null ? 0 : CornerWorkers(k);
+                var mm = m;
+                items.Add(new RadialDial.Item
+                {
+                    Label = m.Place.StartsWith("the ") ? char.ToUpper(m.Place[4]) + m.Place.Substring(5) : m.Place,
+                    Icon = w > 0 ? "man-running" : "triangular-flag",
+                    Tag = w > 0 ? w + " runner" + (w == 1 ? "" : "s") : "Open",
+                    Sub = w > 0 ? (k.today > 0 ? k.today + " bags today, +$" + k.todayPay.ToString("N0") : "Working, no sales yet today") : m.Crew + " buy here",
+                    Current = w > 0,
+                    Pick = () => CornerDial(mm),
+                });
+            }
+            Hud.OpenDial("Runners in " + city, items, new RadialDial.Options { Icon = "man-running", Text = "Pick a spot to send runners there. They sell from your stash all day, on top of your crew in Maple." });
         }
 
         string NewCornerDealer()
@@ -182,40 +264,66 @@ namespace PocketPet
 
         int CornerQty(Market m) => Mathf.RoundToInt(CornerDaily * (0.6f + m.Premium) * (m.City == "Maple" ? 1f : 1.3f));
 
-        /// Once a day: every staffed corner sells from your stash. A short daily report shows
-        /// what came in, what went out, and how long the stock will last at this pace.
+        /// Every game minute: runners at every corner sell from your stash, a bag at a time,
+        /// rotating through all your products so everything moves together.
+        void CornerRunnersTick(float minutes)
+        {
+            if (!Save.dealOn || minutes <= 0 || Save.corners.Count == 0) return;
+            foreach (var c in Save.corners)
+            {
+                int w = CornerWorkers(c);
+                if (w == 0) continue;
+                var m = Markets.Find(x => x.Crew == c.crew);
+                if (m == null) continue;
+                var lanes = CornerLanes();
+                if (lanes.Count == 0) { cornerAcc[c.crew] = 0; continue; }
+                cornerAcc.TryGetValue(c.crew, out float acc);
+                acc += minutes * CornerQty(m) * w * lanes.Count / 1440f;
+                int bags = 0, cash = 0;
+                while (acc >= 1)
+                {
+                    acc -= 1;
+                    // The crowd's favorite gets an extra turn now and then.
+                    int g = lanes.Contains(m.Likes) && UnityEngine.Random.value < 0.33f ? m.Likes : NextLane(ref cornerLane, lanes);
+                    if (g < 0 || Save.dealStock[g] <= 0) { lanes = CornerLanes(); if (lanes.Count == 0) { acc = 0; break; } continue; }
+                    Save.dealStock[g]--;
+                    bags++; cash += Mathf.RoundToInt(StreetPrice(g, m.At) * DealerShare);
+                }
+                cornerAcc[c.crew] = acc;
+                if (bags == 0) continue;
+                c.today += bags; c.todayPay += cash;
+                DirtyEarn(cash);
+                Save.dealSales += bags;
+                Save.heat = Mathf.Min(100, Save.heat + bags * 0.01f);
+                // A small chance per bag that a runner gets picked up.
+                if (UnityEngine.Random.value < bags * 0.0008f)
+                {
+                    if (c.runners > 0) c.runners--; else c.dealer = "";
+                    Save.probe = Mathf.Min(100, Save.probe + 3);
+                    Notify("cornerpick" + Save.day + c.crew, m.City, "A runner at " + m.Place + " got picked up by police. Send another from the Kingpin map.", "Kingpin", () => OpenMarket(4), 6);
+                }
+            }
+        }
+
+        /// Once a day: a short report of what every corner sold, and how long the stock lasts.
         void CornersNewDay()
         {
             if (!Save.dealOn || Save.corners.Count == 0) return;
-            int bags = 0, cash = 0, dry = 0, robbed = 0;
-            var used = new int[Goods.Length];
+            int bags = 0, cash = 0, robbed = 0, staffed = 0;
             foreach (var c in Save.corners)
             {
-                c.sold = 0; c.pay = 0;
-                if (c.dealer == "") continue;
-                var m = Markets.Find(x => x.Crew == c.crew);
-                if (m == null) continue;
-                if (UnityEngine.Random.value < 0.05f) { robbed++; c.dealer = ""; continue; }
-                var lanes = StreetLanes();
-                if (lanes.Count == 0) { dry++; continue; }
-                // Every product sells side by side; what this crowd likes sells half again as much.
-                foreach (int g in lanes)
-                {
-                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt(CornerQty(m) * (g == m.Likes ? 1.5f : 1f)));
-                    Save.dealStock[g] -= n; used[g] += n;
-                    c.sold += n; c.pay += Mathf.RoundToInt(n * StreetPrice(g, m.At) * DealerShare);
-                }
+                c.sold = c.today; c.pay = c.todayPay; c.today = 0; c.todayPay = 0;
                 bags += c.sold; cash += c.pay;
+                if (CornerWorkers(c) == 0) continue;
+                staffed++;
+                if (UnityEngine.Random.value < 0.03f) { robbed++; if (c.runners > 0) c.runners--; else c.dealer = ""; }
             }
-            if (cash > 0) DirtyEarn(cash);
-            Save.dealSales += bags;
-            Save.heat = Mathf.Min(100, Save.heat + Save.corners.FindAll(c => c.dealer != "").Count * 0.8f);
-            Save.probe = Mathf.Min(100, Save.probe + Save.corners.FindAll(c => c.dealer != "").Count * 0.4f);
-            // How long the stash lasts at today's pace.
-            int left = int.MaxValue;
-            for (int g = 0; g < Goods.Length; g++) if (used[g] > 0) left = Mathf.Min(left, Save.dealStock[g] / used[g]);
-            string last = left == int.MaxValue ? "" : left == 0 ? " Your corners ran dry: restock now." : " Stock lasts about " + left + " more day" + (left == 1 ? "" : "s") + " at this pace.";
-            Notify("corners" + Save.day, "Your corners", bags + " bags moved on " + Save.corners.FindAll(c => c.dealer != "").Count + " corners. +$" + cash.ToString("N0") + " dirty." + last + (robbed > 0 ? " " + robbed + " dealer" + (robbed == 1 ? " got" : "s got") + " robbed and quit." : "") + (dry > 0 ? " " + dry + " corner" + (dry == 1 ? " is" : "s are") + " out of product." : ""), "Kingpin", () => OpenMarket(4), 7);
+            if (staffed == 0 && bags == 0) return;
+            Save.probe = Mathf.Min(100, Save.probe + staffed * 0.4f);
+            int stock = 0; foreach (int g in CornerLanes()) stock += Save.dealStock[g];
+            int left = bags > 0 ? stock / bags : -1;
+            string last = bags == 0 ? "" : left == 0 ? " Your corners are running dry: restock now." : " Stock lasts about " + left + " more day" + (left == 1 ? "" : "s") + " at this pace.";
+            Notify("corners" + Save.day, "Your corners", bags + " bags moved on " + staffed + " corner" + (staffed == 1 ? "" : "s") + ". +$" + cash.ToString("N0") + " dirty." + last + (robbed > 0 ? " " + robbed + " runner" + (robbed == 1 ? " got" : "s got") + " robbed and quit." : ""), "Kingpin", () => OpenMarket(4), 7);
         }
 
         // ---------- Screenshot tour ----------
