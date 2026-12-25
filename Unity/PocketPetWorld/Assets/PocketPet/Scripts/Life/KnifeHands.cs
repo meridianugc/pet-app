@@ -209,7 +209,7 @@ namespace PocketPet
                     }
                     case Move.Whistle:
                     {
-                        var mouth = BodyParts.Of(body).Head + fwd * 0.12f - up * 0.05f - right * 0.03f;
+                        var mouth = BodyParts.Of(body).Head + fwd * 0.13f - up * 0.17f - right * 0.08f;
                         l = mouth; lk = Ease(0, 0.18f, t) * (1 - Ease(0.8f, 1, t)); leftPalm = -fwd + right * 0.3f; leftFingers = up * 0.6f + right; two = true;
                         break;
                     }
@@ -217,7 +217,7 @@ namespace PocketPet
                 void Mouth()
                 {
                     float on = Ease(0, 0.2f, t);
-                    l = head + vf * 0.115f - up * 0.05f - vr * 0.05f; lk = on; leftPalm = -vf; leftFingers = vr + up * 0.25f; leftElbow = -right + up * 0.1f + vf * 0.3f;
+                    l = head + vf * 0.12f - up * 0.115f - vr * 0.085f; lk = on; leftPalm = -vf; leftFingers = vr + up * 0.25f; leftElbow = -right + up * 0.1f + vf * 0.3f;
                 }
                 bool oneHand = doing == Move.Throw || doing == Move.Whistle;
                 if (!oneHand) { hand = Vector3.Lerp(hand, h, b); blade = Vector3.Slerp(blade, bl, b); edge = Vector3.Slerp(edge, ed, b); reach = Mathf.Max(reach, b); }
