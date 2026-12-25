@@ -12,8 +12,9 @@ namespace PocketPet
     {
         const float Cell = 50, Belt = 1500, BeltCell = 250;
 
-        /// `look` gives the ground at a local point: what it's made of and how high it is.
-        public static IEnumerator Build(Abroad.Land l, Func<float, float, (Material m, float y)> look)
+        /// `look` gives the ground at a local point: what it's made of and how high it is. `more` adds shapes of its
+        /// own (small islands, say) to the far ground of the tile they stand on.
+        public static IEnumerator Build(Abroad.Land l, Func<float, float, (Material m, float y)> look, Action<Func<float, float, Kit>> more = null)
         {
             var root = new GameObject("Far land").transform; root.SetParent(l.Root, false);
             var area = Rect.MinMaxRect(l.Area.xMin - l.Origin.x, l.Area.yMin - l.Origin.y, l.Area.xMax - l.Origin.x, l.Area.yMax - l.Origin.y);
@@ -27,11 +28,13 @@ namespace PocketPet
                 Vector2 Uv(Vector3 p) => new Vector2(p.x - l.Origin.x, p.z - l.Origin.y) * 0.1f;
                 k.Quad(m, a, b, c, d, Uv(a), Uv(b), Uv(c), Uv(d));
             }
-            int n = 0;
+            int n = 0; var extra = new Dictionary<Vector2Int, Kit>();
+            Kit Extra(float x, float z) { var key = new Vector2Int(Mathf.FloorToInt((x + l.Origin.x) / Abroad.TileSize), Mathf.FloorToInt((z + l.Origin.y) / Abroad.TileSize)); return extra.TryGetValue(key, out var k) ? k : extra[key] = new Kit(); }
+            more?.Invoke(Extra);
             foreach (var key in new List<Vector2Int>(l.Tiles.Keys))
             {
                 float x0 = key.x * Abroad.TileSize - l.Origin.x, z0 = key.y * Abroad.TileSize - l.Origin.y;
-                var k = new Kit();
+                var k = extra.TryGetValue(key, out var had) ? had : new Kit();
                 for (float x = x0; x < x0 + Abroad.TileSize - 1; x += Cell) for (float z = z0; z < z0 + Abroad.TileSize - 1; z += Cell) if (area.Contains(new Vector2(x + Cell / 2, z + Cell / 2))) Lay(k, x, z, Cell);
                 var go = k.Build(root, "Far " + key, false, true); go.SetActive(false); l.Far[key] = go;
                 if (++n % 24 == 0) yield return null;

@@ -124,9 +124,8 @@ namespace PocketPet
                 if (Norrmalm.Contains(q)) return (x > NX0 - 20 && x < NX1 + 20 && z < NZ1 + 20 ? cobble : grass, h);
                 if (Djuro.Contains(q)) return (grass, h);
                 foreach (var r in new[] { StadsTip, Gamla, Riddaro, Skepps }) if (r.Contains(q)) return (cobble, h);
-                foreach (var r in Islets) if (r.Contains(q)) return (granite, h);
                 return (water, Town.OceanY);
-            });
+            }, kits => { for (int i = 0; i < Islets.Count; i++) IsletTop(kits(Islets[i].center.x, Islets[i].center.y), Islets[i], i); });
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 

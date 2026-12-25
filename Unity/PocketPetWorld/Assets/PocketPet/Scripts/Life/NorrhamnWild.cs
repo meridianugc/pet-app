@@ -80,7 +80,7 @@ namespace PocketPet
             yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, -1405, -268), Height, (x, z) => z < -1310 ? 0.7f : 1, keep, Town.EuroWoods.North, 11);
             yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, 160, 2990, 1490), Height, (x, z) => x < -1000 ? 0.9f : x > 1500 ? 0.55f : 0.75f, keep, Town.EuroWoods.North, 12);
             // Djurö is a park: groves and meadow between the museums, the old village and the fair.
-            var park = new List<Rect> { Rect.MinMaxRect(478, -165, 660, 98), Rect.MinMaxRect(1036, -196, 1296, 94), Rect.MinMaxRect(450, -196, 1300, -184), Rect.MinMaxRect(450, 84, 1300, 100), Rect.MinMaxRect(717, -165, 728, 70), Rect.MinMaxRect(785, -184, 855, -150), Rect.MinMaxRect(880, 30, 950, 70) };
+            var park = new List<Rect> { Rect.MinMaxRect(478, -165, 712, 98), Rect.MinMaxRect(1000, -196, 1296, 94), Rect.MinMaxRect(450, -196, 1300, -184), Rect.MinMaxRect(450, 84, 1300, 100), Rect.MinMaxRect(717, -165, 728, 70), Rect.MinMaxRect(785, -184, 855, -150), Rect.MinMaxRect(880, 30, 950, 70) };
             yield return Town.EuroForest(L, Djuro, Height, (x, z) => x > 690 && x < 960 ? 0.5f : 0.66f, park, Town.EuroWoods.North, 13);
             yield return null;
 
@@ -104,9 +104,9 @@ namespace PocketPet
                 var k = K(r.center.x, r.center.y);
                 L.Dry.Add(L.R(r.xMin + 3, r.yMin + 3, r.xMax - 3, r.yMax - 3));
                 // Smooth pink-grey granite, worn into long humps by the ice, stepping down into the water.
-                IsletRock(k, r, i);
+                IsletRock(k, r, i); IsletMeadow(k, r, i);
                 // Wind-bent pines and junipers.
-                int trees = Mathf.RoundToInt(r.width * r.height / 500);
+                int trees = Mathf.RoundToInt(r.width * r.height / 260);
                 for (int t = 0; t < trees; t++)
                 {
                     float tx = IR(r.xMin + 6, r.xMax - 6), tz = IR(r.yMin + 6, r.yMax - 6);
@@ -174,11 +174,47 @@ namespace PocketPet
             Town.EuroSwap(L, at, 1, 1.7f, null, (k, p) => { for (int i = 0; i < 22; i++) { float a = i * 2.4f + s, r = 0.9f * Mathf.Sqrt(i / 22f), h = 1 + (i * 7 + s) % 5 * 0.14f; var b = p + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); var t = b + new Vector3(Mathf.Cos(a * 3) * 0.16f, h, Mathf.Sin(a * 3) * 0.16f); k.Tube(g, b, t, 0.012f, 3, false, 0.004f); if (i % 4 == 0) k.Tube(head, t - Vector3.up * 0.05f, t + Vector3.up * 0.14f, 0.022f, 5); } });
         }
 
+        /// A point on the shoreline of an islet: `grow` metres out from its flat back.
+        static Vector3 IsletEdge(Rect r, int seed, int i, float grow, float y)
+        {
+            const int n = 28; float hx = r.width / 2 - 2, hz = r.height / 2 - 2; i = (i + n) % n;
+            float g = i * Mathf.PI * 2 / n, q = Mathf.Pow(Mathf.Pow(Mathf.Abs(Mathf.Cos(g)), 3.2f) + Mathf.Pow(Mathf.Abs(Mathf.Sin(g)), 3.2f), -1 / 3.2f), wob = 0.7f * Mathf.Sin(i * 1.7f + seed) + 0.5f * Mathf.Sin(i * 2.9f + seed * 2);
+            return P(r.center.x, r.center.y) + new Vector3(Mathf.Cos(g) * q * (hx + grow + (grow > 0 ? wob : 0)), y + (grow > 0 && grow < 4 ? wob * 0.12f : 0), Mathf.Sin(g) * q * (hz + grow + (grow > 0 ? wob : 0)));
+        }
+
+        /// How far the turf reaches from the middle of an islet toward its edge: in tongues, down into the hollows.
+        static float Turf(int seed, int i) => 0.66f + 0.11f * Mathf.Sin(i * 0.9f + seed) + 0.08f * Mathf.Sin(i * 2.24f + seed * 3);
+
+        /// The meadow on an islet's back: thin turf over the rock, its edge running out into bare granite.
+        static void IsletMeadow(Kit k, Rect r, int seed)
+        {
+            const int n = 28; var c = P(r.center.x, 0.05f, r.center.y);
+            Vector3 M(int i, float t, float y) { i = (i + n) % n; var p = IsletEdge(r, seed, i, 0, 0); return new Vector3(Mathf.Lerp(c.x, p.x, Turf(seed, i) * t), c.y + y, Mathf.Lerp(c.z, p.z, Turf(seed, i) * t)); }
+            Vector2 T(Vector3 p) => new Vector2(p.x - L.Origin.x, p.z - L.Origin.y) * 0.1f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 a = M(i, 0.92f, 0), b = M(i + 1, 0.92f, 0), a1 = M(i, 1, -0.09f), b1 = M(i + 1, 1, -0.09f);
+                k.Tri(grass, c, b, a, T(c), T(b), T(a)); k.Quad(grass, b1, b, a, a1, T(b1), T(b), T(a), T(a1));
+            }
+        }
+
+        /// An islet from far away: its rock and its meadow, nothing on them.
+        static void IsletTop(Kit k, Rect r, int seed)
+        {
+            const int n = 28; var c = P(r.center.x, r.center.y); Vector2 T(Vector3 p) => new Vector2(p.x - L.Origin.x, p.z - L.Origin.y) / 2;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 a = IsletEdge(r, seed, i, 0, 0), b = IsletEdge(r, seed, i + 1, 0, 0), a1 = IsletEdge(r, seed, i, 6, Town.OceanY - 1.4f), b1 = IsletEdge(r, seed, i + 1, 6, Town.OceanY - 1.4f);
+                k.Tri(granite, c, b, a, T(c), T(b), T(a)); k.Quad(granite, b1, b, a, a1, T(b1), T(b), T(a), T(a1));
+            }
+            IsletMeadow(k, r, seed);
+        }
+
         /// The rock of an islet: a flat back to walk on, its edge running down under the water in rounded shelves.
         static void IsletRock(Kit k, Rect r, int seed)
         {
             var a = Surf.Get("concrete", "#A1958E", 2.4f, true) ?? granite; var b = Surf.Get("concrete", "#8E8580", 2.4f, true) ?? granite; const int n = 28; float hx = r.width / 2 - 2, hz = r.height / 2 - 2; var c = P(r.center.x, r.center.y); float deep = Town.OceanY - 1.4f;
-            Vector3 E(int i, float grow, float y) { i = (i + n) % n; float g = i * Mathf.PI * 2 / n, q = Mathf.Pow(Mathf.Pow(Mathf.Abs(Mathf.Cos(g)), 3.2f) + Mathf.Pow(Mathf.Abs(Mathf.Sin(g)), 3.2f), -1 / 3.2f), wob = 0.7f * Mathf.Sin(i * 1.7f + seed) + 0.5f * Mathf.Sin(i * 2.9f + seed * 2); return c + new Vector3(Mathf.Cos(g) * q * (hx + grow + (grow > 0 ? wob : 0)), y + (grow > 0 && grow < 4 ? wob * 0.12f : 0), Mathf.Sin(g) * q * (hz + grow + (grow > 0 ? wob : 0))); }
+            Vector3 E(int i, float grow, float y) => IsletEdge(r, seed, i, grow, y);
             Vector2 T(Vector3 p) => new Vector2(p.x - L.Origin.x, p.z - L.Origin.y) / 2; var rings = new[] { (0f, 0f), (1.4f, -0.22f), (3f, Town.OceanY * 0.7f), (6f, deep) };
             for (int i = 0; i < n; i++)
             {

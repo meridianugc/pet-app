@@ -338,7 +338,8 @@ namespace PocketPet
         static IEnumerator Forest()
         {
             var keep = new List<Rect> { Rect.MinMaxRect(Town.xMin - 6, Town.yMin - 6, Town.xMax + 6, Town.yMax + 6), Rect.MinMaxRect(Lake.xMin - 3, Lake.yMin - 3, Lake.xMax + 3, Lake.yMax + 3), Rect.MinMaxRect(-3000, TrackZ - 9, 3000, TrackZ + 9),
-                Rect.MinMaxRect(-285, -385, -95, -270), Rect.MinMaxRect(950, -235, 1135, 310) };      // Ishotellet, the kennel and the reindeer
+                Rect.MinMaxRect(-285, -385, -95, -270), Rect.MinMaxRect(950, -235, 1135, 310),      // Ishotellet, the kennel and the reindeer
+                Rect.MinMaxRect(512, -342, 688, -290) };      // the station, its platform and the way in
             // Bare birches here and there along the roads, black and white against the snow.
             foreach (var w in L.Ways)
                 if (w.Kind == PocketPet.Town.WaySnow)
