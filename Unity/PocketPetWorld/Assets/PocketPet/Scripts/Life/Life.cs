@@ -911,7 +911,7 @@ namespace PocketPet
             if (OnlyShots == "diag") { yield return DiagShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "belt" || OnlyShots == "beltloop" || OnlyShots == "beltexits" || OnlyShots == "i10w" || OnlyShots == "us287") { yield return BeltShots((n, w) => Snap(n, w), folder, OnlyShots == "beltloop"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "airwalk" || OnlyShots == "airin") { yield return AirWalkShots((n, w) => Snap(n, w), folder, OnlyShots == "airin"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "doorcheck" || OnlyShots == "doorcheck2") { yield return DoorCheckShots((n, w) => Snap(n, w), folder, OnlyShots == "doorcheck2"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "doorcheck" || OnlyShots == "doorcheck2" || OnlyShots == "rampwalk") { yield return DoorCheckShots((n, w) => Snap(n, w), folder, OnlyShots != "doorcheck"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "drivewash") { yield return DriveWashShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "rowshops") { yield return RowShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "deskcheck") { yield return DeskCheckShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
