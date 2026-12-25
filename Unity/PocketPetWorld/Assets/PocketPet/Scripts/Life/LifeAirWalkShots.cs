@@ -24,9 +24,12 @@ namespace PocketPet
             void Look(float yaw, float pitch = 8, float dist = 5) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Bounds = Town.CamBounds; Rig.Focus = You.transform.position; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             // Pushes the stick toward each spot in turn. Says how long it took, or where it got stuck.
             float took = 0; string stuck = null;
+            // Steps of a thirtieth of a second with nothing drawn: a test computer without a graphics chip shows a frame a second.
+            int seen = Rig.Cam.cullingMask;
+            void Quick(bool on) { Time.captureDeltaTime = on ? 1 / 30f : 0; Rig.Cam.cullingMask = on ? 0 : seen; }
             IEnumerator Walk(params Vector3[] way)
             {
-                took = 0; stuck = null;
+                took = 0; stuck = null; Quick(true);
                 foreach (var to in way)
                 {
                     float best = float.MaxValue, still = 0;
@@ -35,11 +38,11 @@ namespace PocketPet
                         var d = to - You.transform.position; d.y = 0; float m = d.magnitude;
                         if (m < 0.5f) break;
                         if (m < best - 0.05f) { best = m; still = 0; } else still += Time.deltaTime;
-                        if (still > 4) { You.Drive(Vector3.zero); stuck = "stuck at " + You.transform.position.ToString("0.0") + " on the way to " + to.ToString("0.0"); yield break; }
+                        if (still > 4) { You.Drive(Vector3.zero); Quick(false); stuck = "stuck at " + You.transform.position.ToString("0.0") + " on the way to " + to.ToString("0.0"); yield break; }
                         You.Drive(d.normalized); took += Time.deltaTime; yield return null;
                     }
                 }
-                You.Drive(Vector3.zero); yield return null;
+                You.Drive(Vector3.zero); yield return null; Quick(false);
             }
 
             foreach (int id in new[] { 3, 4 })
@@ -60,7 +63,7 @@ namespace PocketPet
                         yield return Walk(g.World(c.x, 0, line), g.World(22, 0, line), g.LiftStand);
                         t += took; if (stuck != null) { Check(from + ": to the elevator, " + stuck, false); continue; }
                         if (id == 3 && l == 2) { Look(180); yield return snap("1001-elevator-sign", 1.2f); OpenGarageDial(g); yield return snap("1002-elevator-wheel", 1.2f); Hud.CloseMenu(); Hud.CloseModal(); }
-                        yield return GarageRide(g, 0);
+                        Quick(true); yield return GarageRide(g, 0); Quick(false);
                         if (id == 3 && l == 1) { Look(0); yield return snap("1003-out-of-the-elevator", 1.2f); }
                         yield return Walk(g.World(22, 0, line));
                         t += took;
@@ -100,7 +103,7 @@ namespace PocketPet
 
             // Stand on the crossing: does anyone drive through you?
             var spot = new Vector3(253, 0, Town.GarageWalkZ); You.ResetAll(); You.Place(spot, 90); Look(200, 14, 9);
-            float near = 99, watch = 0; int waiting = 0;
+            float near = 99, watch = 0; int waiting = 0; Quick(true);
             while (watch < 60)
             {
                 watch += Time.deltaTime; int now = 0;
@@ -110,9 +113,10 @@ namespace PocketPet
                     var rel = car.transform.position - spot; if (Mathf.Abs(rel.x) > 5) continue;
                     near = Mathf.Min(near, Mathf.Abs(rel.z) - car.Length / 2); if (rel.z < 0 && rel.z > -14 && car.Speed < 0.3f) now++;
                 }
-                if (now > waiting) { waiting = now; if (now == 1) yield return snap("1011-traffic-waits", 0.2f); }
+                if (now > waiting) { waiting = now; if (now == 1) { Quick(false); yield return snap("1011-traffic-waits", 0.2f); Quick(true); } }
                 yield return null;
             }
+            Quick(false);
             Check("on the crossing for 60 s: closest car " + near.ToString("0.0") + " m, most waiting " + waiting, near > 0.8f);
             Note(bad == 0 ? "all good" : bad + " problems"); Note("done");
         }
