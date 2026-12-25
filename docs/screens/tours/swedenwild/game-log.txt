@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 154936560
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 155594112
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,16 +26,28 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.085 seconds
+52-- Loaded All Assemblies, in  0.089 seconds
 53-- Finished resetting the current domain, in  0.002 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
-70:[PocketPet] Catalog has 560 models.
-71-PocketPet Gas stations added: 11 (138 ms), index+audit 581 ms | Solids audit: 5072 checked, 0 ghosts removed, 1 shrunk, 31 tied to hidden things, 23636 meshes, 148877 upright cells
-72:[PocketPet] Sorted by size: 39725
-73:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-74:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-75:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-76:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
-77:Your project uses a scriptable render pipeline. You can use Camera.layerCullSpherical only with the built-in renderer.
+72:[PocketPet] Catalog has 583 models.
+73-PocketPet Gas stations added: 9 (260 ms), index+audit 714 ms | Solids audit: 8224 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28536 meshes, 157470 upright cells
+74:[PocketPet] Groves on open land: 317
+75:[PocketPet] Street paint: 16689 pieces into 698
+76:[PocketPet] Sorted by size: 18521 and 3796
+77:[PocketPet] Spare mesh copies freed: 183 meshes, 0 MB
+78:[PocketPet] Town shapes: 10368 shapes, 682 MB, can come and go; 1548k of 2234k kit triangles are fine; file 688 MB, 10425 written so far. Staying put, off: Winter Festival 1 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+79:[PocketPet] LAUNCH 37.6 s: 3.4 s before the game's code ran (engine 0.1), 34.1 s building the world, script memory cleaned 689 times. Shared jobs: filling kits (with packing) 7.1 s (2829), packing 3.0 s (19845), mountain cuts 0.7 s (1), saving shapes 0.6 s (19845), to the graphics chip 0.1 s (19845), waiting for the file 0.0 s (10425), waiting for mountain heights 0.0 s (1), waiting for mountain paint 0.0 s (1), waiting for groves 0.0 s (1). Slowest steps: ShapeShelf.Open 3.54, roads 3.29, WorldEdge 3.04, driving screen 1.86, StreetLife 1.83, PineTown 1.61, PalmShores 1.56, first pictures 1.52, MountainGround 1.24, street things 1.10, SilverBay 1.09, CleanUpWorld 0.97, home, people and screens 0.91, BeltwayDressing 0.88
+80:[PocketPet] Launch steps: your save 97, home, people and screens 910, SetUpMochi 1, SetUpShower 7, SetUpOutside 0, SetUpPhone 1, road plan 48, PlanOverpasses 4, PlanI10 9, PlanI35 16, PlanDiagonals 43, PlanBeltway 21, PlanI10West 6, I10WestBeltCuts 1, PlanUS287 4, PlanCargo 1, roads 3286, Houses 141, Shops 549, Park 28, GasStation 8, Dealer 6, Willow 126, Highway 11, Flats 117, LoopHighway 86, City 473, Skyline 319, Overpasses 141, boards and billboards 38, StackDressing 8, WorldEdge 3043, HighwayExtras 0, DuneLand 36, CottageLand 64, SilverBay 1094, I10Dressing 201, I35Dressing 104, DiagonalDressing 337, BeltwayDressing 883, I-10 West road 91, I-10 West piers 732, I-10 West tunnel 11, I10WestDressing 10, US287Dressing 56, PalmShores 1565, Pinecrest heights 1, MountainGround 1238, mountain roads 143, SnowShed 9, Lookouts 17, PassSigns 18, CrystalLake 126, PineTown 1606, PinecrestMountain 193, PinecrestBiz 167, Forest 273, Pinecrest 0, Airport 582, DragStrip 146, Legends 28, DriftPark 104, F1Circuit 346, EastgateField 33, FarPlaces 396, Lamps 1, street things 1096, street names 9, StreetLife 1829, HideBehind 7, town, the rest 1, traffic 134, driving screen 1856, your car 42, SetUpTown 46, SetUpWork 177, SetUpHustles 155, SetUpPeople 170, SetUpCapybaras 58, SetUpCars 135, SetUpGigs 139, SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 106, SetUpMoves 11, SetUpWillow 2, SetUpGarage 70, SetUpGunRoom 81, SetUpSuperCar 18, RestoreOldCars 0, RefreshFleet 1, SetUpLiftRide 9, SetUpStreetSales 2, SetUpFlats 23, SetUpPolice 8, SetUpClub 30, SetUpLounge 2, SetUpCeo 17, SetUpDunes 31, SetUpPalm 46, SetUpPalmLife 7, SetUpPinecrest 39, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 165, SetUpSniper 248, SetUpCooking 5, SetUpAirport 54, SetUpPhoneApps 0, SetUpStrip 13, SetUpSlide 2, SetUpCircuit 0, SetUpGarages 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 21, SetUpFun 4, SetUpAuto 28, SetUpField 30, CleanUpWorld 974, Wild 16, Bundle 340, Sort 103, MeshDiet 84, ShapeShelf.Open 3539, rest 417, first pictures 1522
+81-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+82-Unloading 4575 unused Assets to reduce memory usage. Loaded Objects now: 317626.
+83-Total: 134.265658 ms (FindLiveObjects: 21.898317 ms CreateObjectMapping: 7.556435 ms MarkObjects: 97.255387 ms  DeleteObjects: 7.554772 ms)
+84-
+85:[PocketPet] World built, holding 2.24 GB (engine 439 of 597 MB, scripts 240 of 284 MB, graphics 0 MB, town shapes 680 of 682 MB)
+86:[PocketPet] Forest in Sverige: 2617 stands, 13756 trunks
+87:[PocketPet] Forest in Sverige: 9590 stands, 48010 trunks
+88:[PocketPet] Forest in Norrland: 12466 stands, 36656 trunks
+89:[PocketPet] Forest in Norrland: 10599 stands, 36812 trunks
+90:[PocketPet] Forest in Norrland: 8750 stands, 33817 trunks
+91:[PocketPet] Forest in Norrland: 13011 stands, 35735 trunks
