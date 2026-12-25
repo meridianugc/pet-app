@@ -134,7 +134,7 @@ namespace PocketPet
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
-            Write(Line()); Write(FrameParts.Line());
+            string parts = FrameParts.Line(); Write(Line()); Write(parts); if (Free) Debug.Log("[PocketPet] " + Line() + "\n" + parts);
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
             worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;
         }
