@@ -27,16 +27,6 @@ namespace PocketPet
         /// Where the lamps of a patch go. They're put up the first time you come near, each on its own, so it can be knocked down.
         readonly Dictionary<Vector2Int, List<(Vector3 at, Vector3 toRoad)>> lampSpots = new Dictionary<Vector2Int, List<(Vector3, Vector3)>>();
 
-        void PutUpLamps(Transform patch, Vector3 c)
-        {
-            var key = new Vector2Int(Mathf.FloorToInt(c.x / StreetCell), Mathf.FloorToInt(c.z / StreetCell));
-            if (!lampSpots.TryGetValue(key, out var spots)) return;
-            lampSpots.Remove(key);
-            var holder = new GameObject("City lamps"); holder.transform.SetParent(patch, false);
-            foreach (var (at, toRoad) in spots) PocketPet.Pole.Stand(holder.transform, "city", at, Quaternion.LookRotation(toRoad), 7.2f, Vector3.forward, LampGlows, CityLamp, null, false);
-            Sightline.Add(holder);      // not drawn while buildings hide them
-        }
-
         /// A cast-iron post: stepped foot, fluted shaft, an arm over the road (z) and a lantern over the sidewalk.
         static void CityLamp(Kit k, Kit lit, Kit glare)
         {
@@ -276,22 +266,15 @@ namespace PocketPet
             solidGrid.Clear();
         }
 
-        readonly List<(Vector3 at, float w, float h, int seed)> plants = new List<(Vector3, float, float, int)>();
+        readonly Dictionary<Vector2Int, List<(Vector3 at, float w, float h, int seed)>> plants = new Dictionary<Vector2Int, List<(Vector3, float, float, int)>>();
         static readonly string[] StreetTrees = { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5" };
 
         /// A street tree. The trees of a patch are planted the first time you come near it.
-        void Plant(Vector3 at, float w, float h, int seed) => plants.Add((at, w, h, seed));
-
-        void PlantPatch(GameObject patch, Vector3 c)
+        void Plant(Vector3 at, float w, float h, int seed)
         {
-            for (int i = plants.Count - 1; i >= 0; i--)
-            {
-                var (at, w, h, seed) = plants[i];
-                if (Mathf.Abs(at.x - c.x) > StreetCell / 2 || Mathf.Abs(at.z - c.z) > StreetCell / 2) continue;
-                Catalog.Spawn(patch.transform, new[] { StreetTrees[seed % 5], "tree-large" }, at, seed * 37 % 360, V(w, h, w), true, "Street tree");
-                plants.RemoveAt(i);
-            }
-            Reach.Sort(patch.transform);
+            var key = Cell(at);
+            if (!plants.TryGetValue(key, out var l)) plants[key] = l = new List<(Vector3, float, float, int)>();
+            l.Add((at, w, h, seed));
         }
 
         static void PaperBox(Kit k, Vector3 at, float yaw, Material color)
@@ -362,13 +345,7 @@ namespace PocketPet
                 bool on = Mathf.Abs(c.x - cam.x) < 90 && Mathf.Abs(c.z - cam.z) < 90;
                 if (go.activeSelf != on) go.SetActive(on);
             }
-            foreach (var (go, c) in streetPatches)
-            {
-                bool on = Mathf.Abs(c.x - cam.x) < StreetShown && Mathf.Abs(c.z - cam.z) < StreetShown;
-                if (on && plants.Count > 0 && !go.activeSelf) PlantPatch(go, c);
-                if (on && !go.activeSelf && lampSpots.Count > 0) PutUpLamps(go.transform, c);
-                if (go.activeSelf != on) go.SetActive(on);
-            }
+            PatchesLod(cam);
         }
 
         // ---------- People out walking ----------
@@ -384,8 +361,8 @@ namespace PocketPet
             bool inTown = cam.z > -5000 && cam.y < 220;
             if (walkers.Count < WalkerPool && inTown)
             {
-                // Build the pool a few at a time.
-                for (int i = 0; i < 2 && walkers.Count < WalkerPool; i++)
+                // Build the pool one at a time.
+                for (int i = 0; i < 1 && walkers.Count < WalkerPool; i++)
                 {
                     var a = Avatar.Spawn(root, WalkerModels[walkers.Count % WalkerModels.Length], 1 + walkers.Count % 4, walkers.Count % 6, walkers.Count % 8, walkers.Count % 5, "Townsperson");
                     if (a == null) { walkers.Add(null); continue; }

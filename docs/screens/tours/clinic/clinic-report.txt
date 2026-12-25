@@ -1,15 +1,27 @@
-INFO  standing: on the ground True, most out of place Hips>UpperLeg.R 218.6 cm
+PASS  standing: falls in one piece  (down True, furthest Hips>UpperLeg.R 2.0 cm)
 PASS  standing: wakes up  (hp 70)
-PASS  standing: every bone back in place  (Torso>Head 0.0 cm)
-PASS  standing: on their feet  (head at 1.58 m, was 1.59)
+PASS  standing: every bone back in place  (Torso>Head 0.1 cm)
+PASS  standing: on their feet  (head at 1.58 m, was 1.58)
 PASS  standing: gun away, standing up  (gun False, crouched False, cover False, rifle False)
-INFO  crouched: on the ground True, most out of place Hips>UpperLeg.R 174.7 cm
+PASS  crouched: falls in one piece  (down True, furthest UpperArm.R>LowerArm.R 1.9 cm)
 PASS  crouched: wakes up  (hp 70)
 PASS  crouched: every bone back in place  (Torso>Head 0.2 cm)
-PASS  crouched: on their feet  (head at 1.58 m, was 1.59)
+PASS  crouched: on their feet  (head at 1.58 m, was 1.58)
 PASS  crouched: gun away, standing up  (gun False, crouched False, cover False, rifle False)
-INFO  cover: on the ground True, most out of place Hips>UpperLeg.R 210.6 cm
+PASS  cover: falls in one piece  (down True, furthest Hips>UpperLeg.R 1.9 cm)
 PASS  cover: wakes up  (hp 70)
-PASS  cover: every bone back in place  (Torso>Head 0.2 cm)
-PASS  cover: on their feet  (head at 1.58 m, was 1.59)
+PASS  cover: every bone back in place  (Torso>Head 0.4 cm)
+PASS  cover: on their feet  (head at 1.59 m, was 1.58)
 PASS  cover: gun away, standing up  (gun False, crouched False, cover False, rifle False)
+INFO  behind the rifle True
+PASS  prone: falls in one piece  (down True, furthest Hips>UpperLeg.R 2.0 cm)
+PASS  prone: wakes up  (hp 70)
+PASS  prone: every bone back in place  (Torso>Head 0.0 cm)
+PASS  prone: on their feet  (head at 1.59 m, was 1.59)
+PASS  prone: gun away, standing up  (gun False, crouched False, cover False, rifle False)
+PASS  Limp: a Viper falls in one piece  (limp True, furthest Torso>Head 1.2 cm)
+PASS  Stagger: a Viper falls in one piece  (limp True, furthest Torso>Head 1.4 cm)
+PASS  Knees: a Viper falls in one piece  (limp True, furthest Torso>Head 2.9 cm)
+PASS  no errors  (0
+)
+ALL PASS

@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// More Pump &amp; Go stations all over the map (Maple City, the Stack, Silver Bay, Palm Shores,
-    /// Pinecrest...). The world is built first; then we walk every street looking for an empty,
-    /// flat spot beside it, away from corners, buildings, lots and water, and drop a station
-    /// there: canopy, two pump islands, a little shop and the tall price sign.
+    /// Where the gas stations stand: the one on Main Street, the drag strip's, Eastgate Field's, the two truck
+    /// stops, and more wherever there's room. The world is built first; then we walk every street looking for an
+    /// empty, flat spot beside it, away from corners, buildings, lots and water. What a station looks like is in
+    /// TownGasLook.cs, the shop you walk into in TownGasShop.cs, filling up in LifeGas.cs.
     public partial class Town
     {
         /// Every place you can fill up (the first is the original Pump &amp; Go on Main Street).
@@ -30,18 +30,24 @@ namespace PocketPet
 
         readonly List<float> gasYaw = new List<float>();
 
-        const float PadLong = 26f, PadDeep = 15f;
+        // A full station has its shop behind the pumps; on a shallow lot the shop stands beside them.
+        const float PadLong = 26f, PadDeep = 15f, FullLong = 31f, FullDeep = 23f;
+
+        /// Stations with a place of their own, laid out with the rest of the town and built with the others.
+        readonly List<(Vector3 at, float yaw, GasLayout plan, int look, string name)> gasPlans = new List<(Vector3, float, GasLayout, int, string)>();
+        public readonly List<string> GasReport = new List<string>();
 
         /// Finds spots and builds the stations. Call once everything else in the world exists.
         public int AddGasStations(List<Rect> carSolids)
         {
             var near = new List<int>();
-            int built = 0;
+            foreach (var p in gasPlans) BuildStation(p.at, p.yaw, p.plan, p.look, p.name, carSolids);
+            int built = gasPlans.Count;
             // Redline Dragway has its own, in the paddock beside the way in (facing the pits).
-            BuildGasStation(new Road { Name = "Paddock", Horizontal = true, At = 438, From = -320, To = -250, Width = 4 }, -290, -1, carSolids);
+            StationBy(new Road { Name = "Paddock", Horizontal = true, At = 438, From = -320, To = -250, Width = 4 }, -290, -1, false, carSolids);
             built++;
             // ...and one on the way in to Eastgate Field, just off the boulevard.
-            BuildGasStation(Roads.Find(o => o.Name == "Airfield Road"), FieldGasX, -1, carSolids);
+            StationBy(Roads.Find(o => o.Name == "Airfield Road"), FieldGasX, -1, false, carSolids);
             built++;
             const float Step = 340f;
             var cands = new List<(Road r, float s, float d)>();
@@ -62,33 +68,99 @@ namespace PocketPet
                     }
                     cands.Sort((a, b) => a.d.CompareTo(b.d));
                     bool done = false;
-                    foreach (var (r, s, _) in cands)
+                    foreach (bool full in new[] { true, false })
                     {
-                        foreach (int side in new[] { 1, -1 })
-                            if (GasSpotOk(r, s, side, carSolids, near)) { BuildGasStation(r, s, side, carSolids); built++; done = true; break; }
+                        foreach (var (r, s, _) in cands)
+                        {
+                            foreach (int side in new[] { 1, -1 })
+                                if (GasSpotOk(r, s, side, full, carSolids, near)) { StationBy(r, s, side, full, carSolids); built++; done = true; break; }
+                            if (done) break;
+                        }
                         if (done) break;
                     }
                 }
+            // The mountain town, the beach and the desert each get one of their own kind, wherever the others went.
+            // Two roads can share a name, so they're picked by where they run. The later line is the second choice.
+            var own = new[]
+            {
+                new[] { ("Elk Street", ElkX, 225f, 225f, 1, true) },
+                new[] { ("Harbor Avenue", 720f, -508f, -488f, 1, true), ("Bluff Road", -460f, -560f, -500f, -1, true) },
+                new[] { ("Dune Road", Dunes.RoadZ, -194f, -192f, 1, false) },   // the corner by the rental shack; the buggies park across the road
+            };
+            foreach (var picks in own)
+            {
+                string first = null; bool done = false;
+                foreach (var (name, at, from, to, side, full) in picks)
+                {
+                    var r = Roads.Find(o => o.Name == name && Mathf.Abs(o.At - at) < 0.5f && o.From < from && o.To > from);
+                    if (r == null) { first ??= "no road there"; continue; }
+                    for (int i = 0; i <= 10 && !done; i++)
+                    {
+                        float s = Mathf.Lerp(from, to, i / 10f); string why = GasSpotBlocked(r, s, side, full, carSolids, near); first ??= why;
+                        if (why == null) { StationBy(r, s, side, full, carSolids); built++; done = true; }
+                    }
+                    if (done) break;
+                }
+                if (!done) GasReport.Add("NO SPOT on " + picks[0].Item1 + ": " + first);
+            }
             return built;
         }
 
-        Rect GasPad(Road r, float s, int side, out Vector3 center, out float yaw)
+        /// What's in the way of a lot beside a road that was picked by hand, or null.
+        string GasSpotBlocked(Road r, float s, int side, bool full, List<Rect> carSolids, List<int> near)
         {
-            float off = r.Width / 2 + Sidewalk + 0.4f + PadDeep / 2;
+            var pad = GasPad(r, s, side, full, out _, out _); var room = Rect.MinMaxRect(pad.xMin - 0.5f, pad.yMin - 0.5f, pad.xMax + 0.5f, pad.yMax + 0.5f);
+            foreach (var o in Roads) if (o != r && o.Area.Overlaps(room)) return "road " + o.Name;
+            foreach (var x in Solids) if (x.Overlaps(room)) return "solid " + x;
+            foreach (var x in carSolids) if (x.Overlaps(room)) return "car solid " + x;
+            foreach (var x in Roofs) if (x.foot.Overlaps(room)) return "roof " + x.foot;
+            foreach (var m in Map) if (m.layer >= 2 && m.area.Overlaps(room)) return "lot " + m.area;
+            // The strip along the road doesn't count: snowbanks and street lamps come in long pieces that reach past where they stand.
+            var inner = r.Horizontal
+                ? Rect.MinMaxRect(room.xMin, room.yMin + (side > 0 ? 4 : 0), room.xMax, room.yMax - (side > 0 ? 0 : 4))
+                : Rect.MinMaxRect(room.xMin + (side > 0 ? 4 : 0), room.yMin, room.xMax - (side > 0 ? 0 : 4), room.yMax);
+            FeetIn(inner, 0, near, 140);
+            return near.Count > 0 ? near.Count + " things, first " + feet[near[0]].Name + " " + feet[near[0]].R : null;
+        }
+
+        Rect GasPad(Road r, float s, int side, bool full, out Vector3 center, out float yaw)
+        {
+            float wide = full ? FullLong : PadLong, deep = full ? FullDeep : PadDeep, off = r.Width / 2 + Sidewalk + 0.4f + deep / 2;
             if (r.Horizontal)
             {
                 center = new Vector3(s, 0, r.At + side * off);
                 yaw = side > 0 ? 0 : 180;
-                return new Rect(s - PadLong / 2, center.z - PadDeep / 2, PadLong, PadDeep);
+                return new Rect(s - wide / 2, center.z - deep / 2, wide, deep);
             }
             center = new Vector3(r.At + side * off, 0, s);
             yaw = side > 0 ? 90 : 270;
-            return new Rect(center.x - PadDeep / 2, s - PadLong / 2, PadDeep, PadLong);
+            return new Rect(center.x - deep / 2, s - wide / 2, deep, wide);
         }
 
-        bool GasSpotOk(Road r, float s, int side, List<Rect> carSolids, List<int> near)
+        void StationBy(Road r, float s, int side, bool full, List<Rect> carSolids)
         {
-            var pad = GasPad(r, s, side, out var center, out _);
+            var pad = GasPad(r, s, side, full, out var center, out float yaw);
+            // A driveway across the sidewalk so it reads as an entrance.
+            var apron = r.Horizontal
+                ? Rect.MinMaxRect(pad.xMin + 1, side > 0 ? r.At + r.Width / 2 : pad.yMax, pad.xMax - 1, side > 0 ? pad.yMin : r.At - r.Width / 2)
+                : Rect.MinMaxRect(side > 0 ? r.At + r.Width / 2 : pad.xMax, pad.yMin + 1, side > 0 ? pad.xMin : r.At - r.Width / 2, pad.yMax - 1);
+            Look.Ground(root, apron, 0.03f, Look.Concrete(0.3f), "Station apron");
+            BuildStation(center, yaw, full ? GasLayout.Full : GasLayout.Compact, LookFor(center), "Pump & Go", carSolids);
+        }
+
+        /// Every part of the map has its own kind of station.
+        static int LookFor(Vector3 p)
+        {
+            if (StripArea.Contains(new Vector2(p.x, p.z)) || p.x > LoopE + 12) return GasBay;
+            if (p.x < Mtn.East + 20) return GasPine;
+            if (p.z < LoopS - 14) return GasBeach;
+            if (p.x < LoopW - 10) return GasDesert;
+            return GasCity;
+        }
+
+        bool GasSpotOk(Road r, float s, int side, bool full, List<Rect> carSolids, List<int> near)
+        {
+            var pad = GasPad(r, s, side, full, out var center, out _);
             var room = Rect.MinMaxRect(pad.xMin - 1.5f, pad.yMin - 1.5f, pad.xMax + 1.5f, pad.yMax + 1.5f);
             if (!World.Contains(new Vector2(room.xMin, room.yMin)) || !World.Contains(new Vector2(room.xMax, room.yMax))) return false;
             // Spread out over the map.
@@ -98,7 +170,7 @@ namespace PocketPet
             {
                 if ((r.Horizontal ? n.H : n.V) != r) continue;
                 var other = r.Horizontal ? n.V : n.H;
-                if (Mathf.Abs((r.Horizontal ? n.P.x : n.P.z) - s) < other.Width / 2 + PadLong / 2 + 10) return false;
+                if (Mathf.Abs((r.Horizontal ? n.P.x : n.P.z) - s) < other.Width / 2 + (full ? FullLong : PadLong) / 2 + 10) return false;
             }
             // Flat, dry ground, out of the dunes, the mountains and off every deck.
             foreach (var p in new[] { pad.center, pad.min, pad.max, new Vector2(pad.xMin, pad.yMax), new Vector2(pad.xMax, pad.yMin) })
@@ -121,101 +193,6 @@ namespace PocketPet
             // Nothing standing there: trees, benches, fences, anything.
             FeetIn(room, 0, near, 140);
             return near.Count == 0 && !UprightIn(room);
-        }
-
-        static readonly string[] GasNames = { "Pump & Go" };
-
-        void BuildGasStation(Road r, float s, int side, List<Rect> carSolids)
-        {
-            var pad = GasPad(r, s, side, out var center, out float yaw);
-            var g = new GameObject("Pump & Go station").transform;
-            g.SetParent(root, false);
-            g.position = center;
-            g.rotation = Quaternion.Euler(0, yaw, 0);
-            Look.Ground(root, pad, 0.025f, Look.Concrete(0.3f), "Station pad");
-            // A driveway apron across the sidewalk so it reads as an entrance.
-            var apron = r.Horizontal
-                ? Rect.MinMaxRect(pad.xMin + 1, side > 0 ? r.At + r.Width / 2 : pad.yMax, pad.xMax - 1, side > 0 ? pad.yMin : r.At - r.Width / 2)
-                : Rect.MinMaxRect(side > 0 ? r.At + r.Width / 2 : pad.xMax, pad.yMin + 1, side > 0 ? pad.xMin : r.At - r.Width / 2, pad.yMax - 1);
-            Look.Ground(root, apron, 0.03f, Look.Concrete(0.3f), "Station apron");
-            Map.Add((pad, MapLot, 2));
-            Pins.Add((pad.center, Shapes.Hex("#FFD166"), "Pump & Go"));
-
-            var red = Shapes.Mat(Shapes.Hex("#E2463A"), 0.5f);
-            var whiteRoof = Shapes.Mat(Shapes.Hex("#F6F4F0"), 0.4f);
-            var dark = Shapes.Mat(Shapes.Hex("#2A2F38"), 0.5f);
-            var glass = Shapes.Mat(Shapes.Hex("#8FB8D8"), 0.9f);
-            // Local frame: x runs along the street, -z faces it.
-            const float cz = -1.5f;
-            var solidsHere = new List<Rect>();
-            void Solid(Vector3 local, float sx, float sz)
-            {
-                var a = g.TransformPoint(local - new Vector3(sx / 2, 0, sz / 2));
-                var b = g.TransformPoint(local + new Vector3(sx / 2, 0, sz / 2));
-                solidsHere.Add(Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)));
-            }
-            foreach (var x in new[] { -6.5f, 6.5f })
-                foreach (var z in new[] { cz - 2.5f, cz + 2.5f })
-                {
-                    Shapes.RoundedBox(g, new Vector3(x, 2.4f, z), new Vector3(0.45f, 4.8f, 0.45f), whiteRoof, "Column", false, 0.08f);
-                    Solid(new Vector3(x, 0, z), 0.6f, 0.6f);
-                }
-            Shapes.RoundedBox(g, new Vector3(0, 5.0f, cz), new Vector3(16, 0.5f, 8.5f), whiteRoof, "Canopy", false, 0.1f);
-            Shapes.RoundedBox(g, new Vector3(0, 5.0f, cz - 4.27f), new Vector3(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
-            Shapes.RoundedBox(g, new Vector3(0, 5.0f, cz + 4.27f), new Vector3(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
-            foreach (var x in new[] { -4.5f, 0f, 4.5f })
-            {
-                var glow = Shapes.Box(g, new Vector3(x, 4.73f, cz), new Vector3(2.6f, 0.03f, 6f), Shapes.Glow(Shapes.Hex("#FFF6E0")), "Panel");
-                LampGlows.Add(glow.GetComponent<Renderer>());
-            }
-            var light = new GameObject("Canopy light").AddComponent<Light>();
-            light.transform.SetParent(g, false);
-            light.transform.localPosition = new Vector3(0, 4.4f, cz);
-            light.type = LightType.Point; light.range = 14; light.intensity = 1.2f; light.color = Shapes.Hex("#FFF1D6");
-            StreetLights.Add(light);
-            // Two pump islands, pumps on both sides, under the canopy (islands run toward the street).
-            foreach (var x in new[] { -3f, 3f })
-            {
-                Shapes.RoundedBox(g, new Vector3(x, 0.12f, cz), new Vector3(1.1f, 0.24f, 4.2f), Look.Concrete(1), "Island", false, 0.06f);
-                foreach (var z in new[] { cz - 1.1f, cz + 1.1f })
-                {
-                    var pump = new GameObject("Pump").transform;
-                    pump.SetParent(g, false);
-                    pump.localPosition = new Vector3(x, 0.24f, z);
-                    Shapes.RoundedBox(pump, new Vector3(0, 0.85f, 0), new Vector3(0.75f, 1.7f, 0.55f), red, "Body", false, 0.08f);
-                    Shapes.RoundedBox(pump, new Vector3(0, 1.75f, 0), new Vector3(0.8f, 0.2f, 0.6f), whiteRoof, "Top", false, 0.05f);
-                    Shapes.Box(pump, new Vector3(0.38f, 1.25f, 0), new Vector3(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
-                    Shapes.Box(pump, new Vector3(-0.38f, 1.25f, 0), new Vector3(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
-                    Shapes.Cylinder(pump, new Vector3(0.42f, 0.8f, 0.15f), new Vector3(0.08f, 0.2f, 0.08f), dark, "Nozzle");
-                }
-                Solid(new Vector3(x, 0, cz), 1.1f, 4.2f);
-            }
-            // The shop at the back: walls, a glass front facing the pumps, a red band and a lit sign.
-            const float sz = 5.0f;
-            Shapes.RoundedBox(g, new Vector3(0, 1.8f, sz + 0.6f), new Vector3(11, 3.6f, 3.2f), Shapes.Mat(Shapes.Hex("#EDE7DC"), 0.3f), "Station shop", false, 0.08f);
-            Shapes.Box(g, new Vector3(0, 1.4f, sz - 1.02f), new Vector3(7.5f, 2.2f, 0.06f), glass, "Shop glass");
-            Shapes.Box(g, new Vector3(3.2f, 1.1f, sz - 1.04f), new Vector3(1.1f, 2.1f, 0.06f), dark, "Shop door");
-            Shapes.Box(g, new Vector3(0, 3.35f, sz - 1.03f), new Vector3(11.05f, 0.5f, 0.08f), red, "Shop band");
-            Shapes.Box(g, new Vector3(0, 3.7f, sz + 0.6f), new Vector3(11.3f, 0.15f, 3.5f), dark, "Shop roof");
-            var shopLight = Shapes.Box(g, new Vector3(0, 2.7f, sz - 1.0f), new Vector3(7.2f, 0.05f, 0.1f), Shapes.Glow(Shapes.Hex("#FFF1CF")), "Window light");
-            LampGlows.Add(shopLight.GetComponent<Renderer>());
-            Sign(g.TransformPoint(new Vector3(0, 3.35f, sz - 1.1f)), yaw + 180, "Pump & Go", "#E2463A", 4.6f, 0.9f, g);
-            Solid(new Vector3(0, 0, sz + 0.6f), 11.2f, 3.4f);
-            // Ice chest and an air pump out front of the shop.
-            Shapes.RoundedBox(g, new Vector3(-4.4f, 0.5f, sz - 1.6f), new Vector3(1.4f, 1.0f, 0.8f), Shapes.Mat(Shapes.Hex("#3C7DD9"), 0.4f), "Ice chest", false, 0.06f);
-            Shapes.RoundedBox(g, new Vector3(5.2f, 0.6f, sz - 1.6f), new Vector3(0.5f, 1.2f, 0.4f), red, "Air pump", false, 0.05f);
-            // Tall price sign by the street.
-            Shapes.Cylinder(g, new Vector3(11.5f, 3.2f, -PadDeep / 2 + 1.2f), new Vector3(0.22f, 3.2f, 0.22f), Pole, "Sign post");
-            float price = 3.29f + (GasZones.Count % 5) * 0.1f;
-            Sign(g.TransformPoint(new Vector3(11.5f, 6.8f, -PadDeep / 2 + 1.2f)), yaw + 180, "Pump & Go  $" + price.ToString("0.00"), "#E2463A", 4.2f, 1.1f, g);
-            Solid(new Vector3(11.5f, 0, -PadDeep / 2 + 1.2f), 0.6f, 0.6f);
-
-            foreach (var x in solidsHere) if (!Small(x) && Mathf.Min(x.width, x.height) > 0.7f) { Solids.Add(x); carSolids.Add(x); }   // props are pass-through; only the shop stops you
-            // Where you can fill up: the lanes under the canopy.
-            var z0 = g.TransformPoint(new Vector3(-9.5f, 0, cz - 4.5f)); var z1 = g.TransformPoint(new Vector3(9.5f, 0, cz + 4.5f));
-            GasZones.Add(Rect.MinMaxRect(Mathf.Min(z0.x, z1.x), Mathf.Min(z0.z, z1.z), Mathf.Max(z0.x, z1.x), Mathf.Max(z0.z, z1.z)));
-            GasStops.Add(g.TransformPoint(new Vector3(-6f, 0, cz - 4.3f)));
-            gasYaw.Add(yaw + 90);
         }
     }
 }

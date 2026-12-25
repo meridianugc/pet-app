@@ -5,5 +5,5 @@ cleared: stage 4
 compound stage 2, Red Talon 7
 compound after blast: stage 5
 rescue stage 4, hostage True
-hold stage 2, wave 1, Red Talon 5
+hold stage 2, wave 1, Red Talon 4
 home: deployed False, issued gun back True, missions 1, medals Combat Infantry Badge

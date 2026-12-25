@@ -107,6 +107,8 @@ namespace PocketPet
             foreach (var r in l.Roads) Take(r, 2);
             for (int x = 0; x < w; x += 2) for (int z = 0; z < d; z += 2) { var q = new Vector2(l.Origin.x + area.xMin + (x + 1) * Cell, l.Origin.y + area.yMin + (z + 1) * Cell); if (room[x, z] != 0 && l.OnWater(q)) Take(new Rect(q.x - 4.9f, q.y - 4.9f, 9.8f, 9.8f), 0); }
             foreach (var r in keep) Take(l.R(r.xMin, r.yMin, r.xMax, r.yMax), 0);
+            // Clear ground either side of a runway, as every airfield keeps it (and the landing is watched from there).
+            if (l.RunwayA != l.RunwayB) Take(Rect.MinMaxRect(Mathf.Min(l.RunwayA.x, l.RunwayB.x) - 300, Mathf.Min(l.RunwayA.z, l.RunwayB.z) - 100, Mathf.Max(l.RunwayA.x, l.RunwayB.x) + 200, Mathf.Max(l.RunwayA.z, l.RunwayB.z) + 60), 0);
             foreach (var way in l.Ways)
                 for (float s = 0; s <= way.Len; s += 4) { var p = way.At(s, out _); float h = way.Width / 2; Take(new Rect(p.x - h, p.y - h, h * 2, h * 2), 3.5f); }
             for (int x = 0; x < w; x++) { room[x, 0] = 0; room[x, d - 1] = 0; } for (int z = 0; z < d; z++) { room[0, z] = 0; room[w - 1, z] = 0; }
