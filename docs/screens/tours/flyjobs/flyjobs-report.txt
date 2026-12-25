@@ -10,57 +10,71 @@ sight The Harbor: (670.00, 0.00, -700.00), picture anchor
 sight Redline Dragway: (-336.00, 0.00, 440.00), picture racing-car
 sight Pinecrest Pass summit: (-850.00, 0.00, 430.00), picture snow-capped-mountain
 sight Maple City: (560.00, 0.00, -136.00), picture none
-strip Eastgate Airstrip end 0: 330 m, heading 0, aim (1728.00, 0.00, 745.00), floor 0.00, blocked 0 
-strip Eastgate Airstrip end 1: 330 m, heading 180, aim (1728.00, 0.00, 985.00), floor 0.00, blocked 0 
-strip Maple International end 0: 820 m, heading 90, aim (40.00, 0.00, 1233.00), floor 0.00, blocked 615 (x:-140.00, y:803.30, width:680.00, height:456.70)
-strip Maple International end 1: 820 m, heading 270, aim (560.00, 0.00, 1233.00), floor 0.00, blocked 615 (x:634.00, y:803.30, width:106.00, height:456.70)
-strip Mesa Airstrip end 0: 118 m, heading 90, aim (-1142.00, 20.08, -312.00), floor 20.00, blocked 0 
-strip Mesa Airstrip end 1: 118 m, heading 270, aim (-1048.00, 20.08, -312.00), floor 20.00, blocked 0 
-strip Main Beach end 0: 326 m, heading 90, aim (-55.00, 0.00, -689.00), floor 0.00, blocked 0 
-strip Main Beach end 1: 326 m, heading 270, aim (221.00, 0.00, -689.00), floor 0.00, blocked 0 
-memory before 120 MB of shapes: 2.23 GB, engine 460 of 638 MB, scripts 310 of 340 MB, graphics 0 MB, town shapes 466 of 682 MB, joined 0 MB
-memory with them: 2.25 GB, engine 454 of 638 MB, scripts 320 of 340 MB, graphics 0 MB, town shapes 435 of 682 MB, joined 0 MB
-memory without them again: 2.14 GB, engine 453 of 638 MB, scripts 321 of 340 MB, graphics 0 MB, town shapes 435 of 682 MB, joined 0 MB
-memory in the plane: 2.15 GB, engine 457 of 638 MB, scripts 334 of 340 MB, graphics 0 MB, town shapes 435 of 682 MB, joined 0 MB
-memory 0 s at 1728 900: 2.15 GB, engine 457 of 638 MB, scripts 334 of 340 MB, graphics 0 MB, town shapes 435 of 682 MB, joined 0 MB
-memory 12 s at 1134 759: 2.49 GB, engine 463 of 704 MB, scripts 282 of 387 MB, graphics 0 MB, town shapes 385 of 682 MB, joined 44 MB
-memory 24 s at 575 478: 2.67 GB, engine 465 of 704 MB, scripts 323 of 387 MB, graphics 0 MB, town shapes 307 of 682 MB, joined 241 MB
-memory 36 s at 166 12: 2.67 GB, engine 460 of 704 MB, scripts 330 of 392 MB, graphics 0 MB, town shapes 307 of 682 MB, joined 210 MB
-memory 48 s at 387 -443: 2.66 GB, engine 463 of 704 MB, scripts 335 of 378 MB, graphics 0 MB, town shapes 327 of 682 MB, joined 182 MB
-memory 60 s at 1014 -361: 2.68 GB, engine 464 of 704 MB, scripts 342 of 377 MB, graphics 0 MB, town shapes 344 of 682 MB, joined 199 MB
-memory 72 s at 1582 -92: 2.54 GB, engine 463 of 708 MB, scripts 339 of 377 MB, graphics 0 MB, town shapes 235 of 682 MB, joined 217 MB
-memory landed: 2.42 GB, engine 465 of 708 MB, scripts 327 of 375 MB, graphics 0 MB, town shapes 188 of 682 MB, joined 250 MB
-memory on foot again: 2.27 GB, engine 484 of 708 MB, scripts 337 of 375 MB, graphics 0 MB, town shapes 221 of 682 MB, joined 13 MB
-memory walked away: 2.25 GB, engine 457 of 708 MB, scripts 340 of 375 MB, graphics 0 MB, town shapes 233 of 682 MB, joined 0 MB
-memory after a clean-up: 2.25 GB, engine 453 of 708 MB, scripts 265 of 375 MB, graphics 0 MB, town shapes 233 of 682 MB, joined 0 MB
+strip Eastgate Airstrip end 0: 330 m, heading 0, aim (1728.00, 0.00, 745.00), mark 45 m in, glide 5.1, floor 0.00, blocked 0 
+strip Eastgate Airstrip end 1: 330 m, heading 180, aim (1728.00, 0.00, 985.00), mark 45 m in, glide 5.1, floor 0.00, blocked 0 
+strip Maple International end 0: 820 m, heading 90, aim (40.00, 0.00, 1233.00), mark 150 m in, glide 5.1, floor 0.00, blocked 615 (x:-140.00, y:803.30, width:680.00, height:456.70)
+strip Maple International end 1: 820 m, heading 270, aim (560.00, 0.00, 1233.00), mark 150 m in, glide 5.1, floor 0.00, blocked 615 (x:634.00, y:803.30, width:106.00, height:456.70)
+strip Mesa Airstrip end 0: 118 m, heading 90, aim (-1142.00, 20.08, -312.00), mark 12 m in, glide 9.0, floor 20.00, blocked 0 
+strip Mesa Airstrip end 1: 118 m, heading 270, aim (-1048.00, 20.08, -312.00), mark 12 m in, glide 9.0, floor 20.00, blocked 0 
+strip Main Beach end 0: 326 m, heading 90, aim (49.00, 0.00, -689.00), mark 129 m in, glide 7.4, floor 0.00, blocked 0 
+strip Main Beach end 1: 326 m, heading 270, aim (221.00, 0.00, -689.00), mark 25 m in, glide 5.1, floor 0.00, blocked 0 
+memory before 120 MB of shapes: 2.21 GB, engine 480 of 643 MB, scripts 335 of 357 MB, graphics 0 MB, town shapes 441 of 645 MB, joined 0 MB
+memory with them: 2.29 GB, engine 463 of 643 MB, scripts 328 of 359 MB, graphics 0 MB, town shapes 420 of 645 MB, joined 0 MB
+memory without them again: 2.29 GB, engine 463 of 643 MB, scripts 329 of 359 MB, graphics 0 MB, town shapes 420 of 645 MB, joined 0 MB
+memory in the plane: 2.33 GB, engine 467 of 659 MB, scripts 344 of 362 MB, graphics 0 MB, town shapes 420 of 645 MB, joined 0 MB
+memory 0 s at 1728 900: 2.34 GB, engine 467 of 659 MB, scripts 344 of 362 MB, graphics 0 MB, town shapes 420 of 645 MB, joined 0 MB
+memory 12 s at 1134 759: 2.51 GB, engine 472 of 721 MB, scripts 314 of 386 MB, graphics 0 MB, town shapes 342 of 645 MB, joined 150 MB
+memory 24 s at 575 478: 2.53 GB, engine 472 of 721 MB, scripts 337 of 386 MB, graphics 0 MB, town shapes 187 of 645 MB, joined 244 MB
+memory 36 s at 166 12: 2.50 GB, engine 469 of 725 MB, scripts 321 of 386 MB, graphics 0 MB, town shapes 223 of 645 MB, joined 207 MB
+memory 48 s at 387 -443: 2.51 GB, engine 476 of 725 MB, scripts 333 of 373 MB, graphics 0 MB, town shapes 266 of 645 MB, joined 213 MB
+memory 60 s at 1014 -361: 2.56 GB, engine 483 of 725 MB, scripts 351 of 373 MB, graphics 0 MB, town shapes 276 of 645 MB, joined 218 MB
+memory 72 s at 1582 -92: 2.45 GB, engine 486 of 734 MB, scripts 348 of 374 MB, graphics 0 MB, town shapes 184 of 645 MB, joined 220 MB
+memory landed: 2.41 GB, engine 485 of 734 MB, scripts 334 of 376 MB, graphics 0 MB, town shapes 154 of 645 MB, joined 253 MB
+memory on foot again: 2.22 GB, engine 479 of 734 MB, scripts 339 of 376 MB, graphics 0 MB, town shapes 194 of 645 MB, joined 0 MB
+memory walked away: 2.18 GB, engine 481 of 734 MB, scripts 344 of 376 MB, graphics 0 MB, town shapes 201 of 645 MB, joined 0 MB
+memory after a clean-up: 2.18 GB, engine 477 of 734 MB, scripts 275 of 374 MB, graphics 0 MB, town shapes 201 of 645 MB, joined 0 MB
 scenic: in plane True, aboard 2, stops 3
-  Bay Bridge: seen True after 5 s, mood 1.00, draws 6025
-  The Harbor: seen True after 0 s, mood 1.00, draws 6204
-  Sunset Pier: seen True after 5 s, mood 1.00, draws 5960
-  lined up: True Eastgate Airstrip 0, 3.8 deg, wind (0.00, 0.00, 0.00)
-  1345-scenic: down at (1727.33, 0.00, 728.22), 17 m before the mark, -0.7 m off the middle, 59 knots, sinking 1.0
-1345-scenic: stopped at (1728.08, 0.00, 854.88), 22 s, on Eastgate Airstrip, money 11551220, seen 0, last 1.0
+  Bay Bridge: seen True after 5 s, mood 1.00, draws 5934
+  The Harbor: seen True after 0 s, mood 1.00, draws 5917
+  Sunset Pier: seen True after 5 s, mood 1.00, draws 6147
+1345-scenic: from 700 m out at 5.1 deg, mark 45 m in
+  lined up: True Eastgate Airstrip 0, 4.6 deg, wind (0.00, 0.00, 0.00)
+  1345-scenic: down at (1727.31, 0.00, 727.38), 18 m before the mark, -0.7 m off the middle, 61 knots, sinking 1.1
+1345-scenic: stopped at (1728.10, 0.00, 867.29), 22 s, on Eastgate Airstrip, money 11551220, seen 0, last 1.1
 scenic paid 1220, job over True
-jump button True, at (1790.00, 640.00, 903.99), target (1790.00, 0.00, 860.00)
-near 0.71
-open at 262 m after 2 s
-jumper at (1789.96, 10.08, 916.09) after 8 s
-  lined up: True Eastgate Airstrip 0, 3.8 deg, wind (0.00, 0.00, 0.00)
-  1355-skydive: down at (1727.32, 0.00, 731.25), 14 m before the mark, -0.7 m off the middle, 59 knots, sinking 0.9
-1355-skydive: stopped at (1728.08, 0.00, 855.47), 22 s, on Eastgate Airstrip, money 11552439, seen 0, last 0.9
-skydive paid 1219, job over True
-1360-mesa: CRASHED You flew into the mountain. at (-557.45, 53.77, -313.31), 8 s, on nothing, money 11552439, seen 0, last 9.0
+jump button True, at (1790.00, 640.00, 911.00), target (1790.00, 0.00, 860.00)
+near 0.66
+open at 253 m after 2 s
+jumper at (1789.95, 10.03, 923.37) after 10 s
+1355-skydive: from 700 m out at 5.1 deg, mark 45 m in
+  lined up: True Eastgate Airstrip 0, 4.6 deg, wind (0.00, 0.00, 0.00)
+  1355-skydive: down at (1727.32, 0.00, 723.21), 22 m before the mark, -0.7 m off the middle, 61 knots, sinking 1.2
+1355-skydive: stopped at (1728.10, 0.00, 866.19), 22 s, on Eastgate Airstrip, money 11552375, seen 0, last 1.2
+skydive paid 1155, job over True
+1360-mesa: from 160 m out at 9.0 deg, mark 12 m in
+1360-mesa: CRASHED You flew into the mountain. at (-1301.43, 45.42, -317.00), 0 s, on nothing, money 11552375, seen 0, last 9.0
 passenger paid 0, job over True
-1365-maple: CRASHED You flew into the mountainside. at (-659.43, 214.54, 1228.00), 0 s, on nothing, money 11552439, seen 0, last 9.0
-  lined up: True Main Beach 0, 3.8 deg, wind (1.50, 0.00, 5.00)
-1370-beach: CRASHED You flew into the mountainside. at (-159.26, 10.08, -689.19), 14 s, on nothing, money 11552439, seen 0, last 9.0
+1365-maple: from 570 m out at 5.1 deg, mark 150 m in
+1365-maple: CRASHED You flew into the mountain. at (-529.43, 51.30, 1228.00), 0 s, on nothing, money 11552375, seen 0, last 9.0
+1370-beach: from 700 m out at 5.1 deg, mark 25 m in
+  lined up: True Main Beach 1, 4.5 deg, wind (1.50, 0.00, 5.00)
+  1370-beach: down at (243.09, 0.00, -691.08), 22 m before the mark, -2.1 m off the middle, 61 knots, sinking 1.1
+1370-beach: CRASHED You hit something. at (181.46, 0.00, -688.78), 17 s, on Main Beach, money 11552375, seen 0, last 9.0
 dry True, power 0.00, 80 knots, sinking 0.0
-  lined up: True Maple International 1, 3.9 deg, wind (0.00, 0.00, 0.00)
-1380-night-maple: CRASHED You ran into something on the ground. at (576.68, 0.00, 1233.11), 23 s, on Maple International, money 11552439, seen 0, last 9.0
-  lined up: True Main Beach 0, 3.8 deg, wind (0.00, 0.00, 0.00)
-1383-night-beach: CRASHED You flew into the mountainside. at (-195.12, 9.49, -689.43), 14 s, on nothing, money 11565102, seen 0, last 9.0
+1380-night-maple: from 900 m out at 5.1 deg, mark 150 m in
+  lined up: True Maple International 1, 4.7 deg, wind (0.00, 0.00, 0.00)
+1380-night-maple: CRASHED You ran into something on the ground. at (584.07, 0.00, 1233.03), 22 s, on Maple International, money 11552375, seen 0, last 9.0
+1383-night-beach: from 700 m out at 5.1 deg, mark 25 m in
+  lined up: True Main Beach 1, 4.6 deg, wind (0.00, 0.00, 0.00)
+  1383-night-beach: down at (238.64, 0.00, -689.70), 18 m before the mark, -0.7 m off the middle, 61 knots, sinking 1.1
+1383-night-beach: CRASHED You hit something. at (182.20, 0.00, -689.34), 16 s, on Main Beach, money 11565038, seen 0, last 9.0
 charter: in plane True, twin True, aboard 6, block none
-kestrel off the ground: 578 m, 98 knots, 19 s, crashed True You flew into a building.
-1395-charter: not flying
+kestrel off the ground: 501 m, 89 knots, 18 s, crashed False You hit something.
+  Coast Highway: seen True, mood 1.00
+  Sunset Pier: seen True, mood 1.00
+  Cliffside: seen True, mood 1.00
+1395-charter: from 900 m out at 5.1 deg, mark 45 m in
+  lined up: True Eastgate Regional 0, 4.7 deg, wind (0.00, 0.00, 0.00)
+1395-charter: CRASHED You hit something. at (1727.02, 3.09, 658.72), 17 s, on nothing, money 11577008, seen 0, last 9.0
 charter paid 0, job over True
 done
