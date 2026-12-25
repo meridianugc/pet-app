@@ -204,7 +204,7 @@ namespace PocketPet
         public int bowlUps, bowlUpEarned, cinemaFilm = -1, cinemaSince, cinemaWatched, truckEarned;
         public List<string> trucks = new List<string>();
         public int casinoWashDay = -1, casinoWashed, casinoWon, casinoLost, casinoHands, whaleDay = -1;
-        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1;
+        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1, planeBackDay;   // planeBackDay: wrecked, and back from the shop on this day
         public int motelTier, motelNight = -1, repairJobs, repairEarned, chopCar = -1, chopPay, chopParts, boosts, chopEarned;   // "spot,menu,wrap" per food truck you own
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
@@ -248,6 +248,7 @@ namespace PocketPet
         public int ironwoodGuards, ironwoodEarned, ironwoodDay = -1, ironwoodRep;
         public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
+        public bool gunsBack;        // got a pistol back after the police kept every gun (LifeCombat.cs)
         public bool gunRoom;
         // Every home (LifeHomes): what's built at each, which one you're underneath, the car warehouse
         // (bits: 1 the hall, 2 the platforms, 4 the double stacks), its light color, and the tunnel line.

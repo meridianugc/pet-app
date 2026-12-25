@@ -38,6 +38,7 @@ namespace PocketPet
                 ["cardboardBoxClosed"] = Carton, ["bedSingle"] = Bed, ["bedDouble"] = Bed, ["bathtub"] = Tub, ["toilet"] = Toilet, ["toiletSquare"] = Toilet, ["bathroomSink"] = Basin, ["bathroomSinkSquare"] = Basin, ["bathroomMirror"] = Mirror, ["washer"] = WashMachine, ["dryer"] = WashMachine, ["trashcan"] = Bin,
                 ["lampRoundTable"] = TableLamp, ["lampSquareTable"] = TableLamp, ["lampRoundFloor"] = FloorLamp, ["lampSquareFloor"] = FloorLamp, ["lampSquareCeiling"] = DrumLamp,
                 ["ringLight"] = RingLight, ["softbox"] = Softbox, ["ledPanel"] = LedPanel, ["tripod"] = Tripod, ["photoCam"] = PhotoCam, ["cinemaCam"] = CinemaCam, ["backdrop"] = Backdrop, ["greenScreen"] = GreenScreen, ["streamDesk"] = StreamDesk, ["gearWall"] = GearWall, ["swatchWall"] = SwatchWall, ["fishCase"] = FishCase, ["lobsterTank"] = LobsterTank, ["trophyFish"] = TrophyFish, ["rugRack"] = RugRack, ["clothesRail"] = ClothesRail, ["moodBoard"] = MoodBoard, ["balloonArch"] = BalloonArch, ["lightPost"] = LightPost, ["flowerArch"] = FlowerArch, ["cakeTable"] = CakeTable,
+                ["homeRug"] = HomeRug, ["homeUpper"] = HomeUpper, ["homeShower"] = HomeShower, ["homeCoats"] = HomeCoats, ["homeLaundry"] = HomeLaundry,
                 ["cup-coffee"] = Mug, ["mug"] = Mug, ["debris-tire"] = Tire, ["wheel-dark"] = Tire,
                 ["passShelf"] = PassShelf, ["potRack"] = PotRack, ["knifeStrip"] = KnifeStrip, ["chopBoard"] = ChopBoard, ["plateStack"] = PlateStack, ["brickOven"] = BrickOven, ["pizza-box"] = PizzaBox, ["menuBoard"] = MenuBoard, ["fryer"] = Fryer,
                 ["carLift"] = CarLift, ["toolChest"] = ToolChest, ["pegTools"] = PegTools, ["workbench"] = Workbench, ["oilDrum"] = OilDrum, ["floorJack"] = FloorJack, ["drainPan"] = DrainPan, ["compressor"] = Compressor, ["examTable"] = ExamTable,
@@ -116,6 +117,8 @@ namespace PocketPet
                     roomPane = new Material(Town.Pane) { name = "Room glass" }; roomPane.SetFloat("_Smoothness", 0.86f); return roomPane;
                 }
             }
+            /// Clear window glass for a house.
+            public static Material HouseGlass => Pane;
             static Material Copper => Surf.Get("brushed", "#C8794A") ?? Pt("#C8794A", 0.7f);
             static Material Dark => Pt("#1E2024", 0.5f);
             static Material White => Pt("#EEF0EE", 0.6f);

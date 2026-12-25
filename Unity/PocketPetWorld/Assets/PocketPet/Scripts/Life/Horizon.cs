@@ -68,6 +68,9 @@ namespace PocketPet
             }
         }
 
+        /// Up in a plane nothing hides behind the block in front, and the long view (ShapeShelfFar) does the sorting out.
+        public static bool Off;
+
         // Working it out goes to another core: driving asks for it nearly every frame, and it sorts the whole map.
         // The answer is good for Slack meters around the eye it was made for. If the camera gets further than
         // that before the answer is in (a cut, or a very fast plane), it's worked out on the spot instead.
@@ -78,6 +81,12 @@ namespace PocketPet
 
         public void Look(Vector3 eye, bool force = false)
         {
+            if (Off)
+            {
+                if (work != null) { work.Wait(); work = null; }
+                if (Hidden > 0) for (int i = 0; i < items.Count; i++) { var it = items[i]; if (!it.Hidden) continue; it.Hidden = false; items[i] = it; foreach (var r in it.R) if (r != null) r.forceRenderingOff = false; }
+                Hidden = 0; last = new Vector3(1e6f, 0, 0); return;
+            }
             if (work != null && work.IsCompleted) Finish();
             if (!force && (eye - last).sqrMagnitude < Step * Step) return;
             if (work != null)

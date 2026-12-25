@@ -1,4 +1,4 @@
-   carwash: 252 renderers, 270k triangles, 2.09 GB
+   carwash: 252 renderers, 270k triangles, 2.10 GB
 ok    carwash: has a manager, a desk and a counter
 ok    carwash: bought
 ok    carwash: Behind the counter -> Work the counter for an hour
@@ -12,7 +12,7 @@ ok    carwash: Your desk -> Check on the business
 ok    carwash: Your desk -> Run cash through the register
 ok    carwash: Your desk -> Go over the books
 ok    carwash: back outside at its door
-   laundromat: 466 renderers, 219k triangles, 2.16 GB
+   laundromat: 466 renderers, 219k triangles, 2.19 GB
 ok    laundromat: has a manager, a desk and a counter
 ok    laundromat: bought
 ok    laundromat: A free washer -> Wash a load · $4
@@ -26,7 +26,7 @@ ok    laundromat: Your desk -> Check on the business
 ok    laundromat: Your desk -> Run cash through the register
 ok    laundromat: Your desk -> Go over the books
 ok    laundromat: back outside at its door
-   drycleaners: 502 renderers, 175k triangles, 2.19 GB
+   drycleaners: 502 renderers, 175k triangles, 2.17 GB
 ok    drycleaners: has a manager, a desk and a counter
 ok    drycleaners: bought
 ok    drycleaners: Behind the counter -> Work the counter for an hour
@@ -40,7 +40,7 @@ ok    drycleaners: Your desk -> Go over the books
 ok    the fitting mirror
 ok    the wardrobe opens at the mirror
 ok    drycleaners: back outside at its door
-   diner: 333 renderers, 162k triangles, 2.18 GB
+   diner: 333 renderers, 162k triangles, 2.17 GB
 ok    diner: has a manager, a desk and a counter
 ok    diner: bought
 ok    diner: Booth -> Burger, fries and a shake · $14
@@ -56,7 +56,7 @@ ok    diner: Your desk -> Check on the business
 ok    diner: Your desk -> Run cash through the register
 ok    diner: Your desk -> Go over the books
 ok    diner: back outside at its door
-   barber: 217 renderers, 146k triangles, 2.20 GB
+   barber: 217 renderers, 146k triangles, 2.21 GB
 ok    barber: has a manager, a desk and a counter
 ok    barber: bought
 ok    barber: Barber's chair -> Fresh cut · $30
@@ -74,7 +74,7 @@ ok    the wheel has copper hair
 ok    hair colored
 ok    your hair is copper now, it was 2
 ok    barber: back outside at its door
-   tattoo: 200 renderers, 130k triangles, 2.19 GB
+   tattoo: 200 renderers, 130k triangles, 2.17 GB
 ok    tattoo: has a manager, a desk and a counter
 ok    tattoo: bought
 ok    tattoo: Flash wall -> Look over the designs

@@ -63,7 +63,7 @@ namespace PocketPet
             }
             // The map of what's solid is kept only while somebody might shoot.
             bool fight = on || windowOut || !tossGone || foes.Exists(f => f.Active ? f.Team != 1 || Save.wanted >= 2 : f.Down ? Time.time - f.DownAt < 5 : f.Last != Ending.None);
-            if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet)
+            if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet && !InPlane)
             {
                 var c = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
                 FightMap.Tick(c, c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);
@@ -134,7 +134,7 @@ namespace PocketPet
         }
 
         /// How high the gun is, for where a bullet starts.
-        float GunHeight => Mathf.Max(0.45f, 1.42f - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
+        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
 
         // ---------- The help ----------
 
