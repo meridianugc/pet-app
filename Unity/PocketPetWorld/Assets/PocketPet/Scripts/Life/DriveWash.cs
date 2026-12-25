@@ -49,13 +49,13 @@ namespace PocketPet
                 yield return null;
             }
             // Water from the arches, three colors of foam, a clear rinse, wax, and what the blowers knock off the car.
-            Arch(Town.WashArches[0], new Color(0.8f, 0.93f, 1, 0.65f), 0.06f, 110); Arch(Town.WashArches[2], new Color(0.75f, 0.9f, 1, 0.75f), 0.07f, 170); Arch(Town.WashArches[3], new Color(1, 0.86f, 0.55f, 0.5f), 0.05f, 80);
+            Arch(Town.WashArches[0], new Color(0.88f, 0.96f, 1, 0.9f), 0.085f, 300); Arch(Town.WashArches[2], new Color(0.86f, 0.95f, 1, 0.95f), 0.095f, 420); Arch(Town.WashArches[3], new Color(1, 0.88f, 0.6f, 0.8f), 0.075f, 220);
             var foam = new[] { new Color(1, 0.55f, 0.8f, 0.9f), new Color(0.5f, 0.8f, 1, 0.9f), new Color(1, 0.88f, 0.45f, 0.9f) };
-            for (int i = 0; i < 3; i++) sprays.Add((Puff(At((i - 1) * 1.7f, 3.7f, Town.WashArches[1]), Quaternion.Euler(90, 0, 0), new Vector3(1.6f, 0.25f, 0.1f), 0.17f, 1.6f, foam[i], 70, 0.95f, 0.7f), Town.WashArches[1], 0.4f));
-            foreach (float d in Town.WashBrushes) sprays.Add((Puff(At(0, 1.7f, d), Quaternion.Euler(-90, 0, 0), new Vector3(3.6f, 0.6f, 0.4f), 0.12f, 0.8f, new Color(1, 1, 1, 0.45f), 26, 1.1f, 0.25f), d, 0.6f));
-            foreach (float d in Town.WashDryers) sprays.Add((Puff(At(0, 1.5f, d), Quaternion.Euler(-35, 0, 0), new Vector3(2.4f, 0.3f, 0.2f), 0.05f, 4.5f, new Color(0.85f, 0.95f, 1, 0.6f), 90, 0.6f, 0.5f), d, 0.2f));
+            for (int i = 0; i < 3; i++) sprays.Add((Puff(At((i - 1) * 1.7f, 3.7f, Town.WashArches[1]), Quaternion.Euler(90, 0, 0), new Vector3(1.6f, 0.25f, 0.1f), 0.24f, 1.6f, foam[i], 150, 0.95f, 0.7f), Town.WashArches[1], 0.4f));
+            foreach (float d in Town.WashBrushes) sprays.Add((Puff(At(0, 1.7f, d), Quaternion.Euler(-90, 0, 0), new Vector3(3.6f, 0.6f, 0.4f), 0.16f, 0.8f, new Color(1, 1, 1, 0.6f), 50, 1.1f, 0.25f), d, 0.6f));
+            foreach (float d in Town.WashDryers) sprays.Add((Puff(At(0, 1.5f, d), Quaternion.Euler(-35, 0, 0), new Vector3(2.4f, 0.3f, 0.2f), 0.07f, 4.5f, new Color(0.9f, 0.97f, 1, 0.85f), 220, 0.6f, 0.5f), d, 0.2f));
             sprays.Add((Puff(At(0, 0.4f, 12), Quaternion.Euler(-90, 0, 0), new Vector3(4.5f, 20, 0.2f), 1.3f, 0.12f, new Color(1, 1, 1, 0.07f), 9, 4, -0.01f), 12, 12));     // mist hanging in the air
-            suds = Piece("suds", At(0, -9, 0), 0, new Vector3(1.9f, 1.45f, 4.2f), 1); suds.gameObject.SetActive(false);
+            suds = Piece("washFoam", At(0, -9, 0), 0, new Vector3(1.9f, 1.45f, 4.2f), 1); suds.gameObject.SetActive(false);
             yield return null;
             // The stop light at the way in.
             var box = Shapes.RoundedBox(transform, At(-3.24f, 2.7f, -0.45f), new Vector3(0.3f, 0.66f, 0.16f), Shapes.Mat(Shapes.Hex("#20262B"), 0.4f), "Signal", false, 0.05f); box.name = "Signal";
@@ -91,9 +91,9 @@ namespace PocketPet
         {
             var go = new GameObject("Spray"); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(at, turn);
             var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var m = ps.main; m.loop = true; m.startLifetime = life; m.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.8f, speed * 1.2f); m.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size * 1.4f); m.startColor = c; m.maxParticles = 200; m.gravityModifier = fall; m.simulationSpace = ParticleSystemSimulationSpace.World;
+            var m = ps.main; m.loop = true; m.startLifetime = life; m.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.8f, speed * 1.2f); m.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size * 1.4f); m.startColor = c; m.maxParticles = 420; m.gravityModifier = fall; m.simulationSpace = ParticleSystemSimulationSpace.World;
             var e = ps.emission; e.rateOverTime = rate; var s = ps.shape; s.shapeType = ParticleSystemShapeType.Box; s.scale = box;
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = drops; return ps;
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = drops; if (speed > 3) { var look = go.GetComponent<ParticleSystemRenderer>(); look.renderMode = ParticleSystemRenderMode.Stretch; look.lengthScale = 2.5f; look.velocityScale = 0.06f; } return ps;
         }
 
         static void Run(ParticleSystem p, bool on) { if (on && !p.isEmitting) p.Play(); else if (!on && p.isEmitting) p.Stop(true, ParticleSystemStopBehavior.StopEmitting); }
@@ -130,7 +130,7 @@ namespace PocketPet
                 // Swinging back and forth, dragged along by the car, and lifted out of the way of your view.
                 float top = on ? Top(c.At - s) : 0, want = on ? Mathf.Sin(Time.time * 2.3f + c.Phase) * 13 : Mathf.Sin(Time.time * 0.8f + c.Phase) * 1.5f;
                 if (top > 0) want = Mathf.Acos(Mathf.Clamp((Bar - top - 0.02f) / Hang, 0.1f, 1)) * Mathf.Rad2Deg + Mathf.Sin(Time.time * 3 + c.Phase) * 3 + 4;
-                if (cam > -50 && c.At - cam < 2.6f && c.At - cam > -1.5f) want = 84;
+                if (cam > -50 && c.At - cam > -1.5f && (c.At - cam < 2.6f || on && top <= 0 && c.At < s)) want = 84;
                 c.Turn = Mathf.Lerp(c.Turn, want, ease); c.T.localRotation = Quaternion.Euler(c.Turn, 0, 0);
             }
             foreach (var b in blowers)
@@ -146,9 +146,9 @@ namespace PocketPet
             if (foam)
             {
                 float from = half - off * Long, to = half - f * Long; var fwd = Car.forward;
-                suds.SetPositionAndRotation(Car.position + fwd * (from + to) / 2, Car.rotation); suds.localScale = new Vector3(Wide / 2.0f, Tall / 1.45f, Mathf.Max(0.03f, (from - to) / 4.2f));
+                suds.SetPositionAndRotation(Car.position + fwd * (from + to) / 2, Car.rotation); suds.localScale = new Vector3((Wide + 0.04f) / 1.9f, (Tall + 0.04f) / 1.45f, Mathf.Max(0.03f, (from - to + 0.14f) / 4.2f));
             }
-            foreach (var l in new[] { cool, warm }) { l.intensity = Mathf.MoveTowards(l.intensity, on ? 2.2f : 0, dt * 2); l.enabled = l.intensity > 0.01f; }
+            foreach (var l in new[] { cool, warm }) { l.intensity = Mathf.MoveTowards(l.intensity, on ? 2.2f : 0.9f, dt * 2); l.enabled = l.intensity > 0.01f; }
             float Near(float a, float b) => on ? Mathf.Clamp01(1 - Mathf.Max(a - s - half, s - half - b, 0) / 1.5f) : 0;
             Fade(spray, Mathf.Max(Near(Town.WashArches[0], Town.WashArches[1]), Near(Town.WashArches[2], Town.WashArches[3])) * 0.5f, dt); Fade(brush, Near(Town.WashMitters[0], Town.WashBrushes[1]) * 0.6f, dt); Fade(dryer, Near(Town.WashDryers[0], Town.WashDryers[1]) * 0.6f, dt);
         }
