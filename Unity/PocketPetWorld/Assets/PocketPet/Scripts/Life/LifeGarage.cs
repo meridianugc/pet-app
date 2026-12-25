@@ -40,10 +40,12 @@ namespace PocketPet
             foreach (var r in Home.GarageSolids) if (!Car.Solids.Contains(r)) Car.Solids.Add(r);
             var p = Home.GaragePanel;
             ApplyTunnel();
-            if (Save.garage >= 2 && p != null && p.Acts.Count == 0)
+            if (p != null && p.Get("Home upgrades") == null) p.Add(new Act { Name = "Home upgrades", Minutes = 0, OnDone = l => l.OpenHomeUps(l.Homes[0]) });
+            if (Save.garage >= 2 && p != null && p.Get("Bring a car up") == null)
             {
                 p.Add(new Act { Name = "Go down to the vault", Minutes = 1, Line = "Going down.", OnDone = l => l.StartCoroutine(l.WalkDown()) });
-                p.Add(new Act { Name = "Bring a car up", Minutes = 0, Blocked = s => liftBusy ? "The elevator is moving" : !s.carBelow && s.fleet.Count == 0 ? "No cars down there" : null, OnDone = l => l.OpenCarPicker(true) });
+                p.Add(new Act { Name = "Ride the tunnel", Minutes = 0, Blocked = s => DownBlocked(Homes[0]) ?? (s.tunnelLine ? null : "Add the tunnel in Home upgrades"), OnDone = l => { l.DownFrom(l.Homes[0]); l.CrossIntoStation(); } });
+                p.Add(new Act { Name = "Bring a car up", Minutes = 0, Blocked = s => liftBusy ? "The elevator is moving" : !s.carBelow && s.fleet.Count == 0 ? "No cars down there" : null, OnDone = l => { l.garageUpTo = null; l.OpenCarPicker(true); } });
                 p.Add(new Act { Name = "Send the car down", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => s.carBelow ? "It's already in the vault" : !CarInGarage ? "Park your car in the garage first" : liftBusy ? "The elevator is moving" : null, OnDone = l => l.StartCoroutine(l.LiftDown(false)) });
             }
         }
@@ -69,7 +71,7 @@ namespace PocketPet
             }
             Home.GarageBeacon(liftBusy);
             // If the car got moved some other way (a new car from Row Motors), it isn't in the vault anymore.
-            if (Save.carBelow && MyCar != null && !liftBusy && !superOut && (MyCar.transform.position - Vault.VaultSpot).magnitude > 8) Save.carBelow = false;
+            if (Save.carBelow && MyCar != null && !liftBusy && !superOut && (MyCar.transform.position - Vault.VaultSpot).magnitude > 8 && !inRide) Save.carBelow = false;
         }
 
         // ---------- Buying ----------
@@ -213,9 +215,11 @@ namespace PocketPet
         IEnumerator LiftUp(bool drive)
         {
             if (liftBusy || MyCar == null || !Save.carBelow) yield break;
+            bool below = Below;
+            if (!below && garageUpTo != null) { var to = garageUpTo; garageUpTo = null; yield return CarUpTo(to); yield break; }
+            if (below && !CanDriveOut()) yield break;
             liftBusy = true;
             var car = MyCar.transform;
-            bool below = ShopIn == Vault;
             if (below && drive)
             {
                 // One continuous ride: up the shaft, out through the lawn flaps, off to the street.
@@ -230,7 +234,6 @@ namespace PocketPet
             }
             if (below)
             {
-                yield return Curtain(1, 0.4f);
                 ExitVault(Home.GaragePanelStand);
                 You.gameObject.SetActive(!drive);
             }
@@ -238,7 +241,6 @@ namespace PocketPet
             if (Home.GarageLift != null) Home.GarageLift.position = new Vector3(Home.GarageLift.position.x, -ShaftDepth, Home.GarageLift.position.z);
             RiseCam();
             garageDoorOpen = 1; SetGarageDoor();
-            if (below) yield return Curtain(0, 0.4f);
             yield return Move(Home.GarageLift, car, -ShaftDepth, 0, 3.0f);
             Save.carBelow = false;
             liftBusy = false;
@@ -310,15 +312,13 @@ namespace PocketPet
             garageDoorThing.Add(new Act { Name = "Open the garage door", Minutes = 0, Blocked = s => garageHeldOpen ? "It's already open" : null, OnDone = l => { l.garageHeldOpen = true; Sfx("ui_open_002", 0.4f); } });
             garageDoorThing.Add(new Act { Name = "Close the garage door", Minutes = 0, Blocked = s => !garageHeldOpen ? "It's already closed" : null, OnDone = l => { l.garageHeldOpen = false; } });
             garageDoorThing.Add(new Act { Name = "Go down to the vault", Minutes = 0, Blocked = s => s.garage < 2 ? "Build the underground vault first (Upgrades)" : liftBusy ? "The elevator is moving" : null, OnDone = l => { l.garageHeldOpen = true; l.StartCoroutine(l.WalkDown()); } });
-            garageDoorThing.Add(new Act { Name = "Bring a car up", Minutes = 0, Blocked = s => s.garage < 2 ? "Build the underground vault first (Upgrades)" : liftBusy ? "The elevator is moving" : !s.carBelow && s.fleet.Count == 0 ? "No cars down in the vault" : null, OnDone = l => l.OpenCarPicker(true) });
+            garageDoorThing.Add(new Act { Name = "Bring a car up", Minutes = 0, Blocked = s => s.garage < 2 ? "Build the underground vault first (Upgrades)" : liftBusy ? "The elevator is moving" : !s.carBelow && s.fleet.Count == 0 ? "No cars down in the vault" : null, OnDone = l => { l.garageUpTo = null; l.OpenCarPicker(true); } });
         }
 
         IEnumerator WalkDown()
         {
-            if (liftBusy) yield break;
-            yield return Curtain(1, 0.35f);
-            EnterVault(false);
-            yield return Curtain(0, 0.35f);
+            if (!liftBusy) DownFrom(Homes[0]);
+            yield break;
         }
 
         void EnterVault(bool byCar)
@@ -350,16 +350,7 @@ namespace PocketPet
             Rig.Snap();
         }
 
-        void LeaveVault() => StartCoroutine(StairsUp());
-
-        IEnumerator StairsUp()
-        {
-            yield return Curtain(1, 0.35f);
-            bool abroad = vaultReturn != null;
-            ExitVault(VaultExit());
-            if (abroad) { Abroad.Stream(You.transform.position, true); Rig.Bounds = Town.CamBounds; }
-            yield return Curtain(0, 0.35f);
-        }
+        void LeaveVault() => SurfaceHome(false);
 
         // ---------- Screenshot tour ----------
 

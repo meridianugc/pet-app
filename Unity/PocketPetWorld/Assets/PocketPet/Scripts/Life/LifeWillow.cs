@@ -25,6 +25,7 @@ namespace PocketPet
         {
             villaRoom = Ready("villa");
             villaRoom.Exit.Add(new Act { Name = "Go outside", Minutes = 1, OnDone = l => l.LeaveVilla() });
+            WireHome(villaRoom, HomeOf("villa"));
             return villaRoom;
         }
 

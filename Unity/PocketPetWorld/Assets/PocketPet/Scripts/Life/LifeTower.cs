@@ -387,6 +387,7 @@ namespace PocketPet
             if (exit != null) exit.Add(new Act { Name = kind >= 2 ? "Go out to the street" : "Go out to Summit Street", Minutes = 0, OnDone = l => l.LeaveTower() });
             if (kind == 0) HaldenActs(f); else if (kind == 1) VantageActs(f); else HighriseActs(kind, f);
             StairAndWindowActs(kind, f);
+            if (kind == 1 && f == 24 && R.apts) WireHome(T, HomeOf("tower"));
         }
 
         void HaldenActs(int f)
