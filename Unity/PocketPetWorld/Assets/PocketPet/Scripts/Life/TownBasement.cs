@@ -47,6 +47,9 @@ namespace PocketPet
         /// The ones in a country abroad: they come and go with it.
         public void LandBasements(Abroad.Land land)
         {
+            // The trees and benches left out on the way down leave nothing to bump into either.
+            // (Emptied, not taken out: the country looks them up by number.)
+            for (int i = 0; i < land.Solids.Count; i++) { var s = land.Solids[i]; if (s.width < 2.2f && s.height < 2.2f && Basement.Driveway(s.center.x, s.center.y)) land.Solids[i] = Rect.zero; }
             foreach (var b in Basement.All) if (b.Far && land.Area.Contains(new Vector2(b.Origin.x, b.Origin.z))) { BuildBasement(b, land.Root); Driveway(b, land.Root); land.Parking.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street, b.RampX + b.Wall + 1, b.Roof + 1))); }
         }
 
