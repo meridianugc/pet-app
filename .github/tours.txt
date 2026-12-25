@@ -11,5 +11,8 @@ gunfight
 wounds
 clinic
 carblood
+drivewash
+rowshops
+doorcheck2
 strip
 memory
