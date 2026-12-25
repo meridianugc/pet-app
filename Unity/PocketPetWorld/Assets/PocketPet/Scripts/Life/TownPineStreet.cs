@@ -77,6 +77,7 @@ namespace PocketPet
                     var open = new List<(float, float)>(); foreach (var (x, h) in gaps) open.Add((x - h, x + h));
                     // A gap at every front path, a lamp every so often.
                     foreach (var p in pinePaths) if (along && Mathf.Abs(p.y - edge) < 9 && p.x > u0 - 2 && p.x < u1 + 2) open.Add((p.x - 1.1f, p.x + 1.1f));
+                    foreach (var g in Basement.All) if (along && !g.Far && Mathf.Abs(g.Origin.z - edge) < 9) open.Add((g.Origin.x + g.RampX - g.Wall - 0.8f, g.Origin.x + g.RampX + g.Wall + 0.8f));
                     var b = StreetPart(c, 31, name, (k, snow, lit) =>
                     {
                         Bank(snow, a - cu, u1 - cu, cu, open, u => along ? V(u, 0, -s * 0.05f) : V(-s * 0.05f, 0, u), o, 0.5f, 1.05f, (int)(u0 * 2 + at) + s);

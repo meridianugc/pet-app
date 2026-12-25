@@ -211,6 +211,13 @@ namespace PocketPet
             return h;
         }
 
+        /// Within this far of an open ramp.
+        public static bool Near(float x, float z, float pad)
+        {
+            foreach (var b in All) { var r = Grow(b.Cut, pad); if (r.Contains(new Vector2(x, z))) return true; }
+            return false;
+        }
+
         /// The way from a ramp to its street, and a car's width to each side.
         public static bool Driveway(float x, float z)
         {
