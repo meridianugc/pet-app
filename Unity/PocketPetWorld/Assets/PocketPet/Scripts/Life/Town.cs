@@ -525,60 +525,16 @@ namespace PocketPet
 
         // ---------- Gas station ----------
 
+        /// The original Pump & Go. Its pad is laid out here; the station itself is built with the others (TownGas.cs).
         void GasStation()
         {
-            var pad = new Rect(47f, -55.9f, 24f, 13f);
-            GasZone = new Rect(49.5f, -54.5f, 19f, 9f);
-            GasZones.Add(GasZone); GasStops.Add(new Vector3(52, 0, -49)); gasYaw.Add(90);
-            Look.Ground(root, pad, 0.02f, Look.Concrete(0.3f), "Station pad");
+            GasZone = new Rect(49.5f, -55.5f, 19f, 9f);
+            var pad = new Rect(47f, -55.9f, 24f, 21f);
             Map.Add((pad, MapLot, 2));
-            Pins.Add((new Vector2(59, -49), Shapes.Hex("#FFD166"), "Pump & Go"));
-            var g = new GameObject("Pump & Go").transform;
-            g.SetParent(root, false);
-            var red = Shapes.Mat(Shapes.Hex("#E2463A"), 0.5f);
-            var whiteRoof = Shapes.Mat(Shapes.Hex("#F6F4F0"), 0.4f);
-            // Canopy on four columns, with glowing panels underneath.
-            foreach (var x in new[] { 52.5f, 65.5f }) foreach (var z in new[] { -52.5f, -47.5f })
-                {
-                    Shapes.RoundedBox(g, V(x, 2.4f, z), V(0.45f, 4.8f, 0.45f), whiteRoof, "Column", false, 0.08f);
-                    Solids.Add(new Rect(x - 0.3f, z - 0.3f, 0.6f, 0.6f));
-                }
-            Shapes.RoundedBox(g, V(59, 5.0f, -50), V(16, 0.5f, 8.5f), whiteRoof, "Canopy", false, 0.1f);
-            Shapes.RoundedBox(g, V(59, 5.0f, -54.27f), V(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
-            Shapes.RoundedBox(g, V(59, 5.0f, -45.73f), V(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
-            foreach (var x in new[] { 54.5f, 59f, 63.5f })
-            {
-                var glow = Shapes.Box(g, V(x, 4.73f, -50), V(2.6f, 0.03f, 6f), Shapes.Glow(Shapes.Hex("#FFF6E0")), "Panel");
-            }
-            var canopyLight = new GameObject("Canopy light").AddComponent<Light>();
-            canopyLight.transform.SetParent(g, false);
-            canopyLight.transform.position = V(59, 4.4f, -50);
-            canopyLight.type = LightType.Point; canopyLight.range = 14; canopyLight.intensity = 1.2f; canopyLight.color = Shapes.Hex("#FFF1D6");
-            StreetLights.Add(canopyLight);
-            // Two pump islands.
-            foreach (var x in new[] { 56f, 62f })
-            {
-                Shapes.RoundedBox(g, V(x, 0.12f, -50), V(1.1f, 0.24f, 4.2f), Look.Concrete(1), "Island", false, 0.06f);
-                foreach (var z in new[] { -51.1f, -48.9f })
-                {
-                    var pump = new GameObject("Pump").transform;
-                    pump.SetParent(g, false);
-                    pump.position = V(x, 0.24f, z);
-                    Shapes.RoundedBox(pump, V(0, 0.85f, 0), V(0.75f, 1.7f, 0.55f), red, "Body", false, 0.08f);
-                    Shapes.RoundedBox(pump, V(0, 1.75f, 0), V(0.8f, 0.2f, 0.6f), whiteRoof, "Top", false, 0.05f);
-                    Shapes.Box(pump, V(0.38f, 1.25f, 0), V(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
-                    Shapes.Box(pump, V(-0.38f, 1.25f, 0), V(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
-                    Shapes.Cylinder(pump, V(0.42f, 0.8f, 0.15f), V(0.08f, 0.2f, 0.08f), Shapes.Mat(Shapes.Hex("#222222"), 0.6f), "Nozzle");
-                }
-                Solids.Add(new Rect(x - 0.55f, -52.1f, 1.1f, 4.2f));
-            }
-            // A little shop behind and the tall price sign.
-            Building(new[] { "building-d", "building-a" }, V(59f, 0, -38.5f), Vector3.back, V(9, 0, 7), "Station shop");
-            Sign(V(59, 3.4f, -42.1f), 180, "Pump & Go", "#E2463A", 5.0f, 1.0f);
-            var post = Shapes.Cylinder(g, V(70.2f, 3.2f, -55f), V(0.22f, 3.2f, 0.22f), Pole, "Sign post");
-            Sign(V(70.2f, 6.8f, -55f), 180, "Pump & Go  $3.49", "#E2463A", 4.2f, 1.1f);
-            Solids.Add(new Rect(69.9f, -55.3f, 0.6f, 0.6f));
+            Solids.Add(Rect.MinMaxRect(54, -43, 64, -35)); gasHold = Solids[Solids.Count - 1];    // keeps the shop's ground free until then
+            gasPlans.Add((new Vector3(59, 0, -46.2f), 0, GasLayout.Main, GasCity, "Pump & Go"));
         }
+        Rect gasHold;
 
         // ---------- Car dealer ----------
 
