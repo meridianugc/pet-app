@@ -458,12 +458,23 @@ namespace PocketPet
                 var foot = p + right * (w.Half + (p.y > 1 ? 0.12f : 1.1f));
                 if (p.y < 1 && (NearWay(foot.x, foot.z, 0.4f) || !Walkable(foot))) continue;
                 if (p.y > 1 && Covered(w, foot, p.y, 0.5f)) continue;
+                if (p.y < 1)
+                {
+                    // Beside the road, where you can hit it.
+                    k.Beside(t => PocketPet.Pole.Stand(t, "highway", foot, Quaternion.LookRotation(-right), 9, Vector3.forward, LampGlows, (post, bulb, glare) =>
+                    {
+                        var end = V(0, 9.3f, 2.4f);
+                        post.Tube(Pole, Vector3.zero, V(0, 9, 0), 0.13f, 8, false, 0.08f); post.Tube(Pole, V(0, 8.9f, 0), end, 0.06f, 6);
+                        bulb.Box(Shapes.Glow(Shapes.Hex("#FFE2A8")), end - V(0, 0.08f, 0), V(0.75f, 0.12f, 0.75f), 0, 0.5f, true, true);
+                    }));
+                    Solids.Add(new Rect(foot.x - 0.2f, foot.z - 0.2f, 0.4f, 0.4f));
+                    continue;
+                }
                 k.Tube(Pole, foot, foot + Vector3.up * 9, 0.13f, 8, false, 0.08f);
                 var tip = foot + Vector3.up * 9.3f - right * 2.4f;
                 k.Tube(Pole, foot + Vector3.up * 8.9f, tip, 0.06f, 6);
                 var glow = Shapes.Box(holder, tip - Vector3.up * 0.08f, new Vector3(0.75f, 0.12f, 0.75f), Shapes.Glow(Shapes.Hex("#FFE2A8")), "Glow");
                 LampGlows.Add(glow.GetComponent<Renderer>());
-                if (p.y < 1) Solids.Add(new Rect(foot.x - 0.2f, foot.z - 0.2f, 0.4f, 0.4f));
             }
             k.Build(holder, "Lamps", true, true);
         }

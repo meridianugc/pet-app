@@ -358,6 +358,10 @@ namespace PocketPet
             p.V.Clear(); p.N.Clear(); p.U.Clear(); p.T.Clear(); spare.Push(p);
         }
 
+        readonly List<System.Action<Transform>> beside = new List<System.Action<Transform>>();
+        /// Something of its own that goes up next to the kit's shapes when they're built (a lamp that can be knocked down).
+        public void Beside(System.Action<Transform> put) => beside.Add(put);
+
         public GameObject Build(Transform parent, string name, bool shadows = true, bool release = false)
         {
             var root = new GameObject(name);
@@ -411,6 +415,8 @@ namespace PocketPet
             }
             foreach (var p in parts.Values) Spare(p);
             parts.Clear(); order.Clear();
+            foreach (var put in beside) put(parent);
+            beside.Clear();
             Launch.Job("filling kits (with packing)", began);
             return root;
         }

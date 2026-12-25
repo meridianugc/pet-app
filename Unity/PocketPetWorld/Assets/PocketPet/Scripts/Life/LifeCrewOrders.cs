@@ -51,12 +51,14 @@ namespace PocketPet
         {
             // How far from the enemy, and from where they were told to be.
             var me = Flat(You.transform.position); var anchor = order == CrewOrder.Hold ? Flat(orderSpot) : me; float want = order == CrewOrder.Push ? 8 : order == CrewOrder.Back ? 22 : Mathf.Clamp(gun.Range * 0.55f, 9, 16), best = float.MaxValue; var p = Flat(a.Pos); bool any = false;
-            FightMap.Faces(p, order == CrewOrder.Push ? 16 : 12, foeFaces); FightMap.Face face = default; Vector3 hide = default, peek = default; var up = Vector3.up * FightMap.Ground;
+            FightMap.Faces(p, order == CrewOrder.Push ? 16 : 12, foeFaces); FightMap.Face face = default; Vector3 hide = default, peek = default; var up = Vector3.up * FightMap.Ground; float far = (foe - p).magnitude;
             foreach (var c in foeFaces)
                 for (int s = 0; s < 2; s++)
                 {
                     float len = c.Length, k = Mathf.Clamp(c.Low ? len * (0.24f + 0.52f * s) : s == 0 ? 0.32f : len - 0.32f, 0.3f, Mathf.Max(0.3f, len - 0.3f)); var spot = c.Spot(k); var to = foe - spot; float d = to.magnitude;
                     if (d < 4.5f || Vector3.Dot(c.Out, to / d) > -0.3f) continue;
+                    // Pushing up only ever goes closer to them, falling back only further off.
+                    if (order == CrewOrder.Push && d > far - 1 || order == CrewOrder.Back && d < far + 1.5f) continue;
                     float score = (spot - p).magnitude * 0.7f + Mathf.Abs(d - want) * 0.7f + (order == CrewOrder.Push ? 0 : (spot - anchor).magnitude * (order == CrewOrder.Hold ? 0.8f : 0.35f)); if (score >= best) continue;
                     var from = c.Low ? spot : c.Spot(s == 0 ? -LeanOut : len + LeanOut); if (FightMap.Blocked(spot, 0.1f) || !WalkableHere(new Vector3(spot.x, a.Pos.y, spot.z)) || !c.Low && FightMap.Blocked(from, 0.08f) || (spot - me).sqrMagnitude < 1) continue;
                     if (allies.Exists(o => o != a && o.HasHide && (o.HideAt - spot).sqrMagnitude < 0.7f) || foes.Exists(f => f.HasHide && (f.HideAt - spot).sqrMagnitude < 4) || !SeesOver(from + up + Vector3.up * 1.45f, foe + up + Vector3.up * 1.2f, c)) continue;

@@ -1,0 +1,15 @@
+INFO  standing: on the ground True, most out of place Hips>UpperLeg.R 218.6 cm
+PASS  standing: wakes up  (hp 70)
+PASS  standing: every bone back in place  (Torso>Head 0.0 cm)
+PASS  standing: on their feet  (head at 1.58 m, was 1.59)
+PASS  standing: gun away, standing up  (gun False, crouched False, cover False, rifle False)
+INFO  crouched: on the ground True, most out of place Hips>UpperLeg.R 174.7 cm
+PASS  crouched: wakes up  (hp 70)
+PASS  crouched: every bone back in place  (Torso>Head 0.2 cm)
+PASS  crouched: on their feet  (head at 1.58 m, was 1.59)
+PASS  crouched: gun away, standing up  (gun False, crouched False, cover False, rifle False)
+INFO  cover: on the ground True, most out of place Hips>UpperLeg.R 210.6 cm
+PASS  cover: wakes up  (hp 70)
+PASS  cover: every bone back in place  (Torso>Head 0.2 cm)
+PASS  cover: on their feet  (head at 1.58 m, was 1.59)
+PASS  cover: gun away, standing up  (gun False, crouched False, cover False, rifle False)

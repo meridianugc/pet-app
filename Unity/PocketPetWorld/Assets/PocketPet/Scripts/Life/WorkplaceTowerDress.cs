@@ -258,8 +258,8 @@ namespace PocketPet
         {
             Fill("grandPiano", 14.6f, 6.6f, 215, V(1.6f, 1.05f, 2.0f)); Tables(8.6f, 10.2f, "tableRound", "chairCushion", 6, 0.95f, "bouquet"); Pod(20.2f, 7.8f, 90, "#C9B79A"); Fill("fireplace", 0.6f, 5.0f, 90, V(1.9f, 1.3f, 0.5f));
             for (int i = 0; i < 4; i++) Fill("kitchenCabinet", 4.2f + i * 1.0f, 17.35f, 180, V(0.98f, 0.9f, 0.7f)); for (int i = 0; i < 3; i++) Fill("stoolBar", 2.6f + i * 1.1f, 12.2f, 0, V(0.45f, 0.8f, 0.45f));
-            Fill("bathtub", 19.4f, 16.9f, 180, V(1.8f, 0.62f, 0.85f)); for (int i = 0; i < 2; i++) Fill("bookcaseClosedDoors", 27.35f, 12.4f + i * 1.3f, 270, V(1.2f, 2.0f, 0.6f)); Fill("sideTable", 21.6f, 17.2f, 180, V(0.45f, 0.5f, 0.45f)); Rug(V(23.5f, 0.012f, 14.2f), V(3.8f, 0.01f, 2.6f), "#D9CDB8"); Fill("easel", 25.6f, 2.0f, 200, V(0.95f, 1.85f, 0.8f));
-            for (int i = 0; i < 3; i++) Fill("bookcaseOpenLow", 27.6f, 5.0f + i * 1.5f, 270, V(1.4f, 0.88f, 0.36f)); Fill("sculpture", 11.0f, 3.0f, 180, V(1.0f, 1.8f, 1.0f)); Fill("loungeDesignChair", 4.0f, 3.2f, 60, V(0.85f, 0.9f, 0.85f)); Fill("lampRoundFloor", 9.6f, 5.4f, 0, V(0.45f, 1.7f, 0.45f));
+            for (int i = 0; i < 2; i++) Fill("bookcaseClosedDoors", 27.35f, 12.4f + i * 1.3f, 270, V(1.2f, 2.0f, 0.6f)); Fill("sideTable", 21.6f, 17.2f, 180, V(0.45f, 0.5f, 0.45f)); Rug(V(23.5f, 0.012f, 14.2f), V(3.8f, 0.01f, 2.6f), "#D9CDB8"); Fill("easel", 25.6f, 2.0f, 200, V(0.95f, 1.85f, 0.8f));
+            for (int i = 0; i < 3; i++) Fill("bookcaseOpenLow", 27.6f, 5.0f + i * 1.5f, 270, V(1.4f, 0.88f, 0.36f)); Fill("sculpture", 11.0f, 3.0f, 180, V(1.0f, 1.8f, 1.0f)); Fill("lampRoundFloor", 9.6f, 5.4f, 0, V(0.45f, 1.7f, 0.45f));
             foreach (var x in new[] { 8.6f }) Skin.Tall.Add(Put(new[] { "chandelier" }, V(x, 2.2f, 10.2f), 0, V(1.3f, Skin.H - 2.2f, 1.3f), false));
         }
 
