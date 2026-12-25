@@ -193,7 +193,7 @@ namespace PocketPet
             // The meeting room: glass on the corridor side.
             Glass(V(23.4f, 1.3f, Z), V(2.0f, 2.6f, 0.05f));
             Glass(V(26.6f, 1.3f, Z), V(2.8f, 2.6f, 0.05f));
-            BlockRect(22.4f, Z - 0.1f, 24.4f, Z + 0.1f); BlockRect(25.2f, Z - 0.1f, 28, Z + 0.1f);
+            WallOff(22.4f, Z, 24.4f, Z); WallOff(25.2f, Z, 28, Z);
             if (!bare)
             {
                 Put(new[] { "tableGlass", "table" }, V(25.4f, 0, 15.2f), 90, V(3.0f, 0.76f, 1.2f));
@@ -242,12 +242,12 @@ namespace PocketPet
                 if (i > 0) Wall(x0, 0.3f, x0, 6.2f, wallMat);
                 // The hallway side is glass with a door gap.
                 Glass(V(x0 + 1.6f, 1.3f, 6.2f), V(3.2f, 2.6f, 0.05f));
-                BlockRect(x0, 6.1f, x0 + 3.2f, 6.3f);
-                BlockRect(x0 + 4.4f, 6.1f, x1, 6.3f);
+                WallOff(x0, 6.2f, x0 + 3.2f, 6.2f);
+                WallOff(x0 + 4.4f, 6.2f, x1, 6.2f);
                 Shapes.Box(root, P(x0 + 4.4f, 1.3f, 6.2f), V(0.08f, 2.6f, 0.1f), Shapes.Mat(Shapes.Hex("#3B3F48"), 0.6f), "Door frame");
                 bool corner = i == 0 || i == 4;
                 Desk(V(cx, 0, 3.6f), 0, kind * 40 + f * 5 + i, (f + i) % 4 != 0, two: corner);
-                Put(new[] { "bookcaseClosedWide", "bookcaseOpen" }, V(cx, 0, 5.75f), 180, V(1.6f, 1.8f, 0.4f));
+                Put(new[] { "bookcaseClosedWide", "bookcaseOpen" }, V(cx - 0.9f, 0, 5.75f), 180, V(1.6f, 1.8f, 0.4f));   // clear of the door
                 if (corner) Put(new[] { "loungeChair" }, V(cx + 1.8f, 0, 1.6f), 200, V(0.8f, 0.8f, 0.8f));
                 Plant(V(x0 + 0.6f, 0, 5.6f), 1.1f);
                 Label(V(x0 + 4.4f, 2.4f, 6.15f), 180, "SUITE " + f + (char)('A' + i), "#3A3F4C", 1.3f, 0.26f);
@@ -320,7 +320,7 @@ namespace PocketPet
             // Windows you can set up at (or, on the roof, the edge), each marked with an orange ring on the floor.
             bool roof = f >= 25;
             var spots = new List<(string id, float x, float z, float face)>();
-            float[] fx = { 2.8f, 8.4f, 14f, 19.6f, 25.2f };
+            float[] fx = { 2.8f, 8.4f, kind == 1 && f > 3 && f < 23 ? 12.6f : 14f, 19.6f, 25.2f };   // a wall between two apartments meets the glass in the middle
             for (int i = 0; i < fx.Length; i++) spots.Add(("window_f" + i, fx[i], 1.1f, 180f));
             float[] sz = { 3f, 6.5f, 10f };
             for (int i = 0; i < sz.Length; i++) { spots.Add(("window_w" + i, 1.1f, sz[i], 270f)); spots.Add(("window_e" + i, 26.9f, sz[i], 90f)); }

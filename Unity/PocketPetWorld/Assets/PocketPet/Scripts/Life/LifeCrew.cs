@@ -356,8 +356,9 @@ namespace PocketPet
                     break;
                 }
                 Save.dealStock[g]--;
-                int take = Mathf.RoundToInt(Goods[g].sell * 0.75f);
+                int take = Mathf.RoundToInt(Goods[g].sell * 0.75f * BrandMult);
                 DirtyEarn(take);
+                BrandSold(g, 1);
                 Save.runBags++; Save.runCash += take;
                 Save.crewSold++; Save.dealSales++;
                 Save.heat = Mathf.Min(100, Save.heat + 0.08f);

@@ -31,6 +31,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("strollers");
             if (look == null) return;
             if (pause > 0)
             {
