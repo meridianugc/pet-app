@@ -122,6 +122,7 @@ namespace PocketPet
             RaidSceneTick();
             FavorTick();
             CornersTick();
+            CornerRunnersTick(minutes);
             EmpireTick();
             StashTick();
             DoorTick(minutes, true);   // buyers come any time of day
