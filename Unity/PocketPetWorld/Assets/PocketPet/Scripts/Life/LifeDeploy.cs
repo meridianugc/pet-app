@@ -965,7 +965,7 @@ namespace PocketPet
             }
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
-            if (InTank || InHeli || InShip || InJet) gunOut = false;
+            if (InTank || InHeli || InShip || InJet || InPlane) gunOut = false;
             else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
             ArmorTick();
             NavyTick();

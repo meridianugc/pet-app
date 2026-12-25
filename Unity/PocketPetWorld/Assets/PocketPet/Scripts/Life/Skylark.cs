@@ -1,0 +1,233 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace PocketPet
+{
+    /// The Skylark, a high-wing four-seater modeled in Blender (Tools/blender/plane/skylark.py). Everything a
+    /// pilot moves really moves: flaps, ailerons, elevator, rudder, nose wheel, both yokes, the throttle. The six
+    /// round gauges read what the plane is doing, the horizon rolls and pitches, and the screen shows the town.
+    /// The origin is on the ground between the main wheels, nose +z.
+    public class Skylark : MonoBehaviour
+    {
+        // What to show. Whoever flies it sets these; parked, they stay as they are.
+        public float Knots, Feet, Heading, Pitch, Bank, Rpm = 0, Fuel = 0.8f, Oil = 0;
+        public float FlapDegrees, Aileron, Elevator, Rudder, NoseTurn, Throttle, RollSpeed;
+        public bool Lamps = true;
+
+        /// The pilot's eyes, in the plane's own space.
+        public static readonly Vector3 Eye = new Vector3(-0.25f, 1.985f, -0.05f);
+        /// What touches the world: nose, tail, wing tips, belly, fin top. Wheels are apart.
+        public static readonly Vector3[] Edges =
+        {
+            new Vector3(0, 1.3f, 3.0f), new Vector3(0, 1.1f, 1.4f), new Vector3(0, 1.2f, -2.2f), new Vector3(0, 1.7f, -4.6f), new Vector3(0, 2.9f, -4.3f),
+            new Vector3(-5.4f, 2.5f, 0.3f), new Vector3(5.4f, 2.5f, 0.3f), new Vector3(-2.8f, 2.4f, 0.4f), new Vector3(2.8f, 2.4f, 0.4f), new Vector3(-1.7f, 1.7f, -4.4f), new Vector3(1.7f, 1.7f, -4.4f),
+        };
+        public Transform Model { get; private set; }
+        public GameObject Cabin { get; private set; }
+
+        class Part { public Transform T; public Vector3 At; public Quaternion Rest; }
+        readonly Dictionary<string, Part> parts = new Dictionary<string, Part>();
+        readonly Transform[] needles = new Transform[8];
+        static readonly Quaternion Lean = Quaternion.Euler(9, 0, 0);     // the panel leans away at the top
+        static readonly Vector3[] Dials =
+        {
+            new Vector3(-0.425f, 1.618f, 0.9542f), new Vector3(-0.263f, 1.618f, 0.9542f), new Vector3(-0.101f, 1.618f, 0.9542f),
+            new Vector3(-0.425f, 1.454f, 0.9282f), new Vector3(-0.263f, 1.454f, 0.9282f), new Vector3(-0.101f, 1.454f, 0.9282f),
+        };
+        const float DialR = 0.066f;
+        Mesh horizon; readonly Vector2[] horizonAt = new Vector2[33], horizonUv = new Vector2[33];
+        float shownKnots, shownFeet, shownRpm, shownOil, shownFuel, spin, wheel, blink;
+        GameObject strobe, beacon; Renderer discR; Material screen; Transform mapArrow;
+        bool close;
+
+        // ---------- Building one ----------
+
+        /// livery: "" is the white and blue it comes with; a hex tints the white.
+        public static Skylark Build(Transform parent, Vector3 at, float yaw, string tint = null)
+        {
+            var go = new GameObject("Skylark");
+            go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            var s = go.AddComponent<Skylark>(); s.Make(tint);
+            return s;
+        }
+
+        static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+
+        static Material Surface(string name, string tint)
+        {
+            string key = name + (name == "Livery" ? tint : "");
+            if (mats.TryGetValue(key, out var m) && m != null) return m;
+            Material Lit(string hex, float smooth, float metal = 0) { var x = new Material(Shapes.Mat(Shapes.Hex(hex), smooth)); if (x.HasProperty("_Metallic")) x.SetFloat("_Metallic", metal); return x; }
+            Material Pic(string file, string hex, float smooth, bool lit = true)
+            {
+                var x = lit ? Lit(hex, smooth) : new Material(Shapes.Glow(Shapes.Hex(hex))); var tex = Resources.Load<Texture2D>("PocketPet/Plane/" + file);
+                if (tex != null) { if (x.HasProperty("_BaseMap")) x.SetTexture("_BaseMap", tex); x.mainTexture = tex; }
+                return x;
+            }
+            Material Clear(Color c, float smooth) { var t = Resources.Load<Material>("PocketPet/Water"); var x = t != null ? new Material(t) : new Material(Shapes.Mat(c, smooth)); Shapes.SetColor(x, c); if (x.HasProperty("_Smoothness")) x.SetFloat("_Smoothness", smooth); return x; }
+            switch (name)
+            {
+                case "Livery": m = Pic("paint", string.IsNullOrEmpty(tint) ? "#FFFFFF" : tint, 0.78f); if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.05f); break;
+                case "Glass": m = Clear(new Color(0.10f, 0.15f, 0.19f, 0.26f), 0.96f); break;
+                case "Disc": m = Clear(new Color(0.16f, 0.17f, 0.19f, 0.10f), 0.3f); break;
+                case "Dials": m = Pic("dials", "#E4E4E0", 0.2f, false); break;
+                case "Horizon": m = Pic("horizon", "#DDDDD8", 0.2f, false); break;
+                case "Liner": m = Lit("#C9C3B6", 0.12f); break;
+                case "Panel": m = Lit("#4A4E55", 0.22f); break;
+                case "Leather": m = Lit("#6A4A33", 0.38f); break;
+                case "Seat": m = Lit("#8A6444", 0.32f); break;
+                case "Carpet": m = Lit("#3E4249", 0.03f); break;
+                case "Chrome": m = Lit("#E4E6EA", 0.92f, 1); break;
+                case "Alloy": m = Lit("#AEB3BA", 0.6f, 0.7f); break;
+                case "Tire": m = Lit("#19191B", 0.18f); break;
+                case "Dark": m = Lit("#1E2024", 0.35f); break;
+                case "Gold": m = Lit("#E0A92E", 0.5f, 0.1f); break;
+                case "RedKnob": m = Lit("#C4291F", 0.6f); break;
+                case "LensRed": m = new Material(Shapes.Glow(Shapes.Hex("#FF3B30"))); break;
+                case "LensGreen": m = new Material(Shapes.Glow(Shapes.Hex("#35E07C"))); break;
+                case "LensWhite": m = Lit("#F4F6F8", 0.95f); break;
+                case "Screen": m = new Material(Shapes.Glow(Color.white)); break;
+                default: m = Lit("#8A8F96", 0.4f); break;
+            }
+            m.name = "Skylark " + name; mats[key] = m;
+            return m;
+        }
+
+        void Make(string tint)
+        {
+            var prefab = Catalog.Find("bl-skylark");
+            if (prefab == null) { Debug.LogError("[PocketPet] The Skylark's model is missing."); return; }
+            var go = Instantiate(prefab, transform, false); go.name = "Model"; Model = go.transform;
+            foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var list = r.sharedMaterials;
+                for (int i = 0; i < list.Length; i++) if (list[i] != null) list[i] = r.name == "Disc" ? Surface("Disc", tint) : Surface(list[i].name.Split(' ')[0].Split('.')[0], tint);
+                r.sharedMaterials = list;
+                bool clear = r.name == "Glass" || r.name == "Disc" || r.name == "Screen" || r.name == "Lamps";
+                r.shadowCastingMode = clear ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                parts[r.name] = new Part { T = r.transform, At = r.transform.localPosition, Rest = r.transform.localRotation };
+            }
+            var inside = new GameObject("Cockpit").transform; inside.SetParent(transform, false); Cabin = inside.gameObject;
+            foreach (var n in new[] { "Horizon" }) if (parts.TryGetValue(n, out var p)) p.T.gameObject.SetActive(false);
+            if (parts.TryGetValue("Disc", out var d)) { discR = d.T.GetComponent<Renderer>(); discR.enabled = false; }
+
+            // Needles: airspeed, altitude (long and short), engine, fuel, oil.
+            var white = new Material(Shapes.Glow(Shapes.Hex("#F2F2EC"))); var gold = Shapes.Glow(Shapes.Hex("#FFB02E"));
+            needles[0] = Needle(inside, Dials[0], white, 0.052f, 0.0042f); needles[1] = Needle(inside, Dials[2], white, 0.054f, 0.0036f); needles[2] = Needle(inside, Dials[2], white, 0.034f, 0.006f);
+            needles[3] = Needle(inside, Dials[4], white, 0.052f, 0.0042f); needles[4] = Needle(inside, Dials[5] - Vector3.right * 0.02f, white, 0.036f, 0.0036f); needles[5] = Needle(inside, Dials[5] + Vector3.right * 0.02f, white, 0.036f, 0.0036f);
+            MakeHorizon(inside, gold);
+            // The screen shows the town from above, you in the middle.
+            if (parts.TryGetValue("Screen", out var sc)) { screen = new Material(Surface("Screen", null)); sc.T.GetComponent<Renderer>().sharedMaterial = screen; }
+            // The red beacon on the fin and the white strobes at the tips.
+            strobe = new GameObject("Strobes"); strobe.transform.SetParent(transform, false);
+            foreach (int e in new[] { -1, 1 }) Shapes.Ball(strobe.transform, new Vector3(e * 5.46f, 2.52f, 0.1f), 0.16f, Shapes.Glow(new Color(2.2f, 2.2f, 2.4f)), "Strobe");
+            beacon = Shapes.Ball(transform, new Vector3(0, 3.02f, -4.3f), 0.17f, Shapes.Glow(new Color(2.4f, 0.25f, 0.18f)), "Beacon");
+            strobe.SetActive(false); beacon.SetActive(false);
+            foreach (var r in inside.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+            Close(false);
+        }
+
+        static Transform Needle(Transform parent, Vector3 dial, Material m, float reach, float wide)
+        {
+            var hub = new GameObject("Needle").transform; hub.SetParent(parent, false); hub.localPosition = dial + Lean * new Vector3(0, 0, -0.004f); hub.localRotation = Lean;
+            float back = reach * 0.24f;
+            var mesh = new Mesh { name = "Needle" };
+            mesh.vertices = new[] { new Vector3(-wide / 2, -back), new Vector3(-wide / 2, reach * 0.82f), new Vector3(0, reach), new Vector3(wide / 2, reach * 0.82f), new Vector3(wide / 2, -back) };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 0, 3, 4 }; mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Hand"); go.transform.SetParent(hub, false); go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = m;
+            Shapes.Cylinder(hub, new Vector3(0, 0, -0.001f), new Vector3(0.013f, 0.0015f, 0.013f), Shapes.Mat(Shapes.Hex("#15161A"), 0.4f), "Hub").transform.localRotation = Quaternion.Euler(90, 0, 0);
+            return hub;
+        }
+
+        void MakeHorizon(Transform parent, Material gold)
+        {
+            horizon = new Mesh { name = "Horizon" }; horizon.MarkDynamic();
+            var v = new Vector3[33]; var t = new int[32 * 3];
+            for (int i = 0; i < 32; i++)
+            {
+                float a = i * Mathf.PI / 16; horizonAt[i + 1] = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); v[i + 1] = horizonAt[i + 1] * 0.058f;
+                t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = (i + 1) % 32 + 1;
+            }
+            horizon.vertices = v; horizon.triangles = t; horizon.uv = horizonUv; horizon.RecalculateNormals(); horizon.RecalculateBounds();
+            var hub = new GameObject("Horizon").transform; hub.SetParent(parent, false); hub.localPosition = Dials[1] + Lean * new Vector3(0, 0, -0.003f); hub.localRotation = Lean;
+            hub.gameObject.AddComponent<MeshFilter>().sharedMesh = horizon; hub.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Surface("Horizon", null);
+            // The little plane that stays put.
+            foreach (int e in new[] { -1, 1 }) Shapes.Box(hub, new Vector3(e * 0.024f, 0, -0.002f), new Vector3(0.024f, 0.003f, 0.001f), gold, "Wing");
+            Shapes.Box(hub, new Vector3(0, 0, -0.002f), new Vector3(0.005f, 0.005f, 0.001f), gold, "Dot");
+        }
+
+        /// Flying from the seat: the propeller nearly vanishes and small parts are worth drawing.
+        public void Close(bool on)
+        {
+            close = on;
+            if (Cabin != null) Cabin.SetActive(on);
+            foreach (var n in new[] { "Panel", "Cabin", "YokeL", "YokeR", "Throttle", "FlapLever", "Card", "Screen" }) if (parts.TryGetValue(n, out var p)) p.T.GetComponent<Renderer>().enabled = true;
+        }
+
+        /// Takes a piece off (it broke).
+        public Transform Take(string name) { if (!parts.TryGetValue(name, out var p) || p.T == null) return null; parts.Remove(name); p.T.GetComponent<Renderer>().enabled = true; return p.T; }
+
+        public void SetMap(Texture2D town) { if (screen != null && town != null) { if (screen.HasProperty("_BaseMap")) screen.SetTexture("_BaseMap", town); screen.mainTexture = town; } }
+        /// Which piece of the town picture the screen shows.
+        public void MapWindow(Vector2 mid, Vector2 size)
+        {
+            if (screen == null) return;
+            if (screen.HasProperty("_BaseMap")) { screen.SetTextureScale("_BaseMap", size); screen.SetTextureOffset("_BaseMap", mid - size / 2); }
+            screen.mainTextureScale = size; screen.mainTextureOffset = mid - size / 2;
+        }
+
+        // ---------- Every frame ----------
+
+        void Turn(string name, Vector3 axis, float degrees)
+        {
+            if (parts.TryGetValue(name, out var p)) p.T.localRotation = Quaternion.AngleAxis(degrees, axis) * p.Rest;
+        }
+
+        void Update()
+        {
+            if (Model == null) return;
+            float dt = Time.deltaTime;
+            // The propeller: blades you can count at idle, a shimmer above that.
+            spin = Mathf.Repeat(spin + Rpm * 6 * dt, 360); Turn("Prop", Vector3.forward, -spin);
+            bool blur = Rpm > 700;
+            if (discR != null && discR.enabled != blur) discR.enabled = blur;
+            if (parts.TryGetValue("Prop", out var prop)) { var r = prop.T.GetComponent<Renderer>(); bool show = !(close && Rpm > 900); if (r.enabled != show) r.enabled = show; }
+            Turn("FlapL", Vector3.right, FlapDegrees); Turn("FlapR", Vector3.right, FlapDegrees);
+            Turn("AileronL", Vector3.right, Aileron * -16); Turn("AileronR", Vector3.right, Aileron * 16);
+            Turn("Elevator", Vector3.right, -Elevator * 20); Turn("Rudder", Vector3.up, -Rudder * 20);
+            wheel = Mathf.Repeat(wheel + RollSpeed / 0.2f * Mathf.Rad2Deg * dt, 360);
+            Turn("WheelL", Vector3.right, wheel); Turn("WheelR", Vector3.right, wheel);
+            if (parts.TryGetValue("WheelN", out var wn)) wn.T.localRotation = Quaternion.Euler(0, NoseTurn, 0) * Quaternion.AngleAxis(wheel, Vector3.right) * wn.Rest;
+            blink += dt; bool run = Rpm > 300 && Lamps;
+            bool a = run && Mathf.Repeat(blink, 1.2f) < 0.07f || run && Mathf.Repeat(blink - 0.16f, 1.2f) < 0.07f, b = run && Mathf.Repeat(blink, 1.0f) < 0.16f;
+            if (strobe != null && strobe.activeSelf != a) strobe.SetActive(a);
+            if (beacon != null && beacon.activeSelf != b) beacon.SetActive(b);
+            if (!close) return;
+
+            // The controls in your hands.
+            foreach (var y in new[] { "YokeL", "YokeR" })
+                if (parts.TryGetValue(y, out var p)) { p.T.localRotation = Quaternion.AngleAxis(-Aileron * 48, Vector3.forward) * p.Rest; p.T.localPosition = p.At - Vector3.forward * (Elevator * 0.055f); }
+            if (parts.TryGetValue("Throttle", out var th)) th.T.localPosition = th.At + Lean * new Vector3(0, 0, Mathf.Lerp(-0.075f, 0, Throttle));
+            if (parts.TryGetValue("FlapLever", out var fl)) fl.T.localPosition = fl.At + Vector3.down * (FlapDegrees / 30 * 0.05f);
+            // The gauges, with a little lag like real ones.
+            float k = 1 - Mathf.Exp(-dt * 7);
+            shownKnots = Mathf.Lerp(shownKnots, Knots, k); shownFeet = Mathf.Lerp(shownFeet, Feet, k); shownRpm = Mathf.Lerp(shownRpm, Rpm, k * 0.6f); shownOil = Mathf.Lerp(shownOil, Oil, k * 0.2f); shownFuel = Mathf.Lerp(shownFuel, Fuel, k * 0.2f);
+            Point(0, Mathf.Clamp(shownKnots, 0, 164) * 2); Point(1, shownFeet / 100 * 36); Point(2, shownFeet / 1000 * 36);
+            Point(3, -120 + shownRpm / 100 * 8); Point(4, 230 + 80 * shownFuel); Point(5, 130 - 80 * shownOil);
+            Turn("Card", Lean * Vector3.forward, Heading);
+            float sn = Mathf.Sin(Bank * Mathf.Deg2Rad), cs = Mathf.Cos(Bank * Mathf.Deg2Rad), mid = 0.5f + Mathf.Clamp(Pitch, -60, 60) / 180;
+            for (int i = 0; i < 33; i++)
+            {
+                var q = i == 0 ? Vector2.zero : horizonAt[i];
+                horizonUv[i] = new Vector2(0.5f + (q.x * cs + q.y * sn) * 0.45f, mid + (-q.x * sn + q.y * cs) * 27 / 180);
+            }
+            horizon.uv = horizonUv;
+        }
+
+        void Point(int i, float degrees) { if (needles[i] != null) needles[i].localRotation = Lean * Quaternion.Euler(0, 0, -degrees); }
+
+        void OnDestroy() { if (horizon != null) Destroy(horizon); if (screen != null) Destroy(screen); }
+    }
+}

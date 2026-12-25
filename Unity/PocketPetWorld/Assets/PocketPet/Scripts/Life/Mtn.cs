@@ -192,6 +192,16 @@ namespace PocketPet
             return Ski(x, z, env * h);
         }
 
+        /// The bare mountains without their roads and valleys, going on past the end of the height field in every direction.
+        public static float Range(float x, float z)
+        {
+            if (z <= NorthEnd - 10) return Peaks(x, z);
+            // Past the gap by the airport they climb again.
+            float env = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(East - 60, East - 420, x)) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(NorthEnd + 40, NorthEnd + 420, z)); if (env <= 0) return 0;
+            float n2 = Ridged(x / 110f + 3.7f, z / 110f + 9.2f), broad = Mathf.PerlinNoise(x / 700f + 2.2f, z / 700f + 5.5f);
+            return env * (12 + 70 * Mathf.PerlinNoise(x / 260f + 11.3f, z / 260f + 7.1f) + 46 * n2 + 8 * Mathf.PerlinNoise(x / 42f + 1.1f, z / 42f + 4.4f) + 150 * broad * broad * (0.6f + 0.7f * n2));
+        }
+
         /// High valleys in the back range (the new places along US 287): a floor at height Y inside R,
         /// rising into the peaks over Fall metres. Register them before the grid is built.
         public static readonly List<(string name, Rect r, float y, float fall)> Basins = new List<(string, Rect, float, float)>();

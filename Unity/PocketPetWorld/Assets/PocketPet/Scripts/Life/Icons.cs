@@ -64,6 +64,10 @@ namespace PocketPet
                 "bolt" => (x, y) => Mathf.Min(Rot(x - 0.02f, y - 0.26f, -28, (a, b) => Box(a, b, 0, 0, 0.13f, 0.34f, 0.02f)), Rot(x + 0.02f, y + 0.26f, -28, (a, b) => Box(a, b, 0, 0, 0.13f, 0.34f, 0.02f))),
                 "back" => (x, y) => Tri(-x, y, 0.02f, 0.4f),
                 "blank" => (x, y) => 1,
+                // Flying: a wing with its flap let down, a movie camera, a runway going away from you.
+                "flaps" => (x, y) => Mathf.Min(Mathf.Max(Circle(x, y, -0.02f, -0.62f, 0.95f), -Mathf.Min(Circle(x, y, -0.02f, -0.98f, 1.12f), 0.24f - x)), Seg(x, y, 0.36f, 0.12f, 0.66f, -0.34f, 0.075f)),
+                "camera" => (x, y) => Mathf.Min(Mathf.Abs(Box(x, y, -0.16f, 0, 0.42f, 0.32f, 0.1f)) - 0.05f, Mathf.Max(Mathf.Abs(Tri(-x, y, -0.5f, 0.24f)) - 0.05f, 0.3f - x)),
+                "runway" => (x, y) => Mathf.Min(Mathf.Min(Seg(x, y, -0.62f, -0.6f, -0.24f, 0.6f, 0.07f), Seg(x, y, 0.62f, -0.6f, 0.24f, 0.6f, 0.07f)), Mathf.Min(Seg(x, y, 0, -0.56f, 0, -0.3f, 0.07f), Mathf.Min(Seg(x, y, 0, -0.04f, 0, 0.16f, 0.055f), Seg(x, y, 0, 0.38f, 0, 0.52f, 0.045f)))),
                 "badge" => (x, y) => Star(x, y + 0.04f, 0.6f),
                 "swap" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, 0, 0.2f, 0.42f, 0.06f, 0.03f), Tri(x, y - 0.2f, 0.42f, 0.22f)), Mathf.Min(Box(x, y, 0, -0.2f, 0.42f, 0.06f, 0.03f), Tri(-x, y + 0.2f, 0.42f, 0.22f))),
                 _ => (x, y) => Circle(x, y, 0, 0, 0.4f),
