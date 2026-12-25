@@ -383,7 +383,7 @@ namespace PocketPet
         /// Just walked in: stand behind you at the door, looking this way into the room.
         public void EnterRoom(float yaw)
         {
-            if (!Indoors || !(CloseInside || FirstPerson) || Mode != View.Overview) return;
+            if (!FirstPerson && (!Indoors || !CloseInside) || Mode != View.Overview) return;
             FollowTarget = Avatar.Player; ShoulderDistance = Mathf.Min(ShoulderDistance, 2.7f); ShoulderPitch = 8;
             ShoulderFrom(yaw); Snap();
         }
@@ -461,6 +461,7 @@ namespace PocketPet
             distanceSmooth = Mathf.Lerp(distanceSmooth, Mathf.Lerp(Mathf.Lerp(ShoulderDistance, Mathf.Min(ShoulderDistance, 2.6f), gunNow), 1.35f, aim), k);
             float h = Avatar.RealHeight;
             var pivot = Lifted(me) + Vector3.up * (h * 0.9f - dropNow);
+            if (StepBack && Lying) pivot = Lifted(me) + Vector3.up * 0.75f - me.forward * 0.9f;
             shoulderPivot = snap ? pivot : Vector3.Lerp(shoulderPivot, pivot, 1 - Mathf.Exp(-dt * 18));
             var rotation = Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, 0);
             var right = Quaternion.Euler(0, yawSmooth, 0) * Vector3.right;

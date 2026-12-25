@@ -474,7 +474,7 @@ namespace PocketPet
             jump *= Mathf.Exp(-dt * 13);
             var level = Quaternion.Euler(0, Owner.eulerAngles.y, 0);
             var yaw = Quaternion.Euler(Pitch, Owner.eulerAngles.y, 0);
-            if (moved != null) { moved.localPosition = movedFrom; moved = null; }
+            for (int i = 0; i < 2; i++) if (moved[i] != null) { moved[i].localPosition = movedFrom[i]; moved[i] = null; }
             if (InView(level, dt)) return;
             bool busy = body != null && (body.Current == "roll" || body.Current == "victory" || body.Current == "punch");
             if (body != null && body.Real && !body.Limp && !busy && body.Body.localRotation == Quaternion.identity && (longGun || up > 0.02f || Reload > 0))
@@ -526,7 +526,7 @@ namespace PocketPet
 
         // ---------- First person ----------
 
-        Transform moved; Vector3 movedFrom;      // the shoulder that leaned after the hand
+        readonly Transform[] moved = new Transform[2]; readonly Vector3[] movedFrom = new Vector3[2];      // the shoulders that leaned after the hands
         float sights = -1;                       // how high the sights sit over the grip
         Vector3 swing; Quaternion lastEye = Quaternion.identity;
 
@@ -587,7 +587,7 @@ namespace PocketPet
                 rest = Vector3.Lerp(rest, well, Ease(0.05f, 0.2f, Reload)); rest = Vector3.Lerp(rest, belt, Ease(0.22f, 0.42f, Reload));
                 rest = Vector3.Lerp(rest, well, Ease(0.46f, 0.7f, Reload)); rest = Vector3.Lerp(rest, grip + turn * hold, Ease(0.8f, 0.96f, Reload));
             }
-            Reach(other, leftHand.parent, leftHand, Vector3.Lerp(leftHand.position, rest, free), look * new Vector3(-0.5f, -1, 0));
+            Reach2(other, leftHand.parent, leftHand, Vector3.Lerp(leftHand.position, rest, free), look * new Vector3(-0.5f, -1, 0));
             if (longGun) body.TurnHand(leftHand, turn * new Vector3(0.25f, 1, 0), turn * new Vector3(0.55f, 0.1f, 0.8f), free);
             else body.TurnHand(leftHand, turn * new Vector3(1, 0.1f, 0.1f), turn * new Vector3(0.25f, -0.3f, 1), free);
             body.Grip(0, free);
@@ -599,7 +599,7 @@ namespace PocketPet
         {
             float arm = (lower.position - upper.position).magnitude + (hand.position - lower.position).magnitude - 0.01f;
             var d = to - upper.position;
-            if (d.magnitude > arm) { moved = upper; movedFrom = upper.localPosition; upper.position += d.normalized * Mathf.Min(d.magnitude - arm, 0.25f); }
+            if (d.magnitude > arm) { int i = moved[0] == null ? 0 : 1; moved[i] = upper; movedFrom[i] = upper.localPosition; upper.position += d.normalized * Mathf.Min(d.magnitude - arm, 0.25f); }
             Reach(upper, lower, hand, to, hint);
         }
 

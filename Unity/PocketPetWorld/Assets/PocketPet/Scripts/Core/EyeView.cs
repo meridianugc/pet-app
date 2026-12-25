@@ -42,6 +42,14 @@ namespace PocketPet
         float bodyYawLast, followUntil, pinched = 1, pinchAt;
         bool wasEyes;
 
+        readonly System.Collections.Generic.List<Renderer> hair = new System.Collections.Generic.List<Renderer>();
+
+        /// Something else starts moving you: the view goes along from now on, however lately you looked around.
+        public void LetBodyLead() => lookedAt = Mathf.Min(lookedAt, Time.unscaledTime - 5);
+
+        /// Lying down, seen from beyond the feet.
+        public bool Lying;
+
         Transform Head()
         {
             var me = Avatar.Player;
@@ -49,7 +57,8 @@ namespace PocketPet
             if (eyeBody == null || eyeBody.transform != me) eyeBody = me.GetComponent<Avatar>();
             if (eyeBody == null || eyeBody.Body == null) return null;
             if (eyeBound == eyeBody.Body) return eyeHead;
-            eyeBound = eyeBody.Body; eyeHead = null;
+            eyeBound = eyeBody.Body; eyeHead = null; hair.Clear();
+            foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Hair")) hair.Add(r);
             foreach (var t in eyeBound.GetComponentsInChildren<Transform>()) if (t.name == "Head") { eyeHead = t; headScale = t.localScale; break; }
             return eyeHead;
         }
@@ -90,6 +99,7 @@ namespace PocketPet
         {
             wasEyes = false; EyeCam = null;
             if (eyeHead != null) eyeHead.localScale = headScale;
+            foreach (var r in hair) if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (stand != null) stand.gameObject.SetActive(false);
         }
 
@@ -105,6 +115,8 @@ namespace PocketPet
             stand.SetPositionAndRotation(eyeHead.position + Vector3.up * 0.08f + Quaternion.Euler(0, yawSmooth, 0) * Vector3.forward * 0.02f, Quaternion.Euler(0, yawSmooth, 0));
             stand.localScale = new Vector3(0.17f, 0.27f, 0.22f);
             eyeHead.localScale = headScale * 0.0001f;
+            // Long hair hangs from the shoulders too: only its shadow stays.
+            foreach (var r in hair) if (r != null && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
         }
 
         void ApplyEyes(bool snap)
@@ -147,7 +159,8 @@ namespace PocketPet
             }
             var level = Quaternion.Euler(0, yawSmooth, 0);
             var neck = at + headOff;
-            var position = neck + Vector3.up * EyeUp + level * Vector3.forward * EyeAhead;
+            // Looking down leans the head out over the chest, so you see your own legs and feet.
+            var position = neck + Vector3.up * EyeUp + level * Vector3.forward * (EyeAhead + 0.13f * Mathf.Clamp01(pitchSmooth / 70));
             position.y = Mathf.Max(position.y, at.y + 0.3f);
             position = EyeClip(me.position, position);
             float aim = aimNow * aimNow * (3 - 2 * aimNow), fov = Mathf.Lerp(EyeFov, 44, aim);

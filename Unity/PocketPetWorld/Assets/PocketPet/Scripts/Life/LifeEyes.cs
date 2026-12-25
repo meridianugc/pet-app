@@ -36,13 +36,18 @@ namespace PocketPet
             bool whole = You.Lying || You.Bike != null || You.Swim != null && You.Swim.Swimming || dying || HandsBusy || You.Look.Current == "victory"
                 || hands == PocketPet.Gesture.Kind.Lift || hands == PocketPet.Gesture.Kind.Jacks || hands == PocketPet.Gesture.Kind.Pushup
                 || doing && !You.Sitting && (You.Look.Current == "run" || You.Look.Current == "walk" || You.Look.Current == "jump" || You.Look.Current == "roll");
+            // Cooking, washing up, taking something out of the fridge: there's more to see from behind than of a cupboard door.
+            whole |= doing && !You.Sitting && hands == PocketPet.Gesture.Kind.None && !job.Act.App && !IsDoorAct(job.Act) && job.Act.Minutes > 5;
             if (whole) eyesBack = Time.unscaledTime + 0.35f;
             Rig.StepBack = Time.unscaledTime < eyesBack;
+            if (You.Lying && !Rig.Lying) { Rig.Yaw = You.transform.eulerAngles.y + 150; Rig.ShoulderPitch = 32; }
+            Rig.Lying = You.Lying;
 
             bool walks = Hud.Walking && !InCar && !garageRide && !onCoaster && !Sniping && !InBootCamp && !armyScript;
             bool free = Rig.Eyes && walks && job == null && !You.OnPath && !You.Sitting && Time.unscaledTime >= eyesLed;
+            if (!free && !Rig.BodyLeads) Rig.LetBodyLead();
             Rig.BodyLeads = !free;
-            Rig.Glance = doing && !job.Act.App && (hands != PocketPet.Gesture.Kind.None && hands != PocketPet.Gesture.Kind.Call && hands != PocketPet.Gesture.Kind.Talk && hands != PocketPet.Gesture.Kind.Salute && hands != PocketPet.Gesture.Kind.Attention || job.Act.Prop != null || job.Thing != null && job.Thing.Touch.HasValue) ? 20 : doing ? 3 : (float?)null;
+            Rig.Glance = doing && !job.Act.App && (hands != PocketPet.Gesture.Kind.None && hands != PocketPet.Gesture.Kind.Call && hands != PocketPet.Gesture.Kind.Talk && hands != PocketPet.Gesture.Kind.Salute && hands != PocketPet.Gesture.Kind.Attention || job.Act.Prop != null || job.Thing != null && job.Thing.Touch.HasValue) ? 30 : doing ? 3 : (float?)null;
             // With a gun up, aiming already turns you (LifeAim.cs). Behind cover the wall does.
             if (free && !inCover && rollLeft <= 0 && vaultAt < 0)
             {
