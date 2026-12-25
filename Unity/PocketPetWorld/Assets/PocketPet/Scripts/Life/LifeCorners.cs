@@ -218,7 +218,7 @@ namespace PocketPet
             });
             if (corner != null)
             {
-                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "busts-in-silhouette", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Enabled = false });
+                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "busts-in-silhouette", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Pick = () => CornerDial(m) });
                 if (workers > 0)
                     items.Add(new RadialDial.Item { Label = "Pull a runner", Icon = "cross-mark", Sub = "Bring one home. The fee isn't refunded", Pick = () => { var k = CornerOf(m); if (k.runners > 0) k.runners--; else k.dealer = ""; RebuildCrowd(m); if (!Shooting) Save.Write(); CornerDial(m); } });
                 items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Everyone here goes home", Pick = () => { Save.corners.Remove(CornerOf(m)); RebuildCrowd(m); Hud.CloseModal(); } });

@@ -94,7 +94,7 @@ namespace PocketPet
                 if (part == BodyParts.Part.Arm) { var bone = LimbBone(best.Body, part, hitSide, at); if (bone != null) at = bone.position; }
                 HitFoe(best, k.Damage * (stab ? 1.35f : 1) * (blind ? 2.4f : 1), at, part);
                 Sfx(stab ? "knife_in" : "knife_cut", 0.7f); Bloody(0.05f);
-                BloodMarks.Cast(at, (Quaternion.Euler(0, swing == KnifeHands.Move.Back ? 60 : -60, 0) * way + Vector3.up * 0.1f).normalized, 0.7f);
+                BloodMarks.Cast(new Vector3(at.x, You.transform.position.y + 0.02f, at.z), (Quaternion.Euler(0, swing == KnifeHands.Move.Back ? 60 : -60, 0) * way + Vector3.up * 0.1f).normalized, 0.7f);
                 hitShownAt = Time.unscaledTime; hitKill = !best.Active; Rig.KickBy(0.3f, Random.Range(-0.4f, 0.4f));
                 if (!best.Active) { Witnessed(me, NoiseKnife, true); TrainAim(2); }
             }
@@ -172,16 +172,18 @@ namespace PocketPet
             if (g.Kind == KnifeHands.Move.Struggle)
             {
                 // It pushes back all the time. Tap faster than they push.
-                g.Power -= dt * (0.24f + 0.04f * Mathf.Sin(now * 5)); pose.Arms = WoundPose.Hands.Grab; pose.GrabOn = hand; pose.Arch = Mathf.Clamp01(g.Power * 0.8f);
+                g.Power -= dt * (0.24f + 0.04f * Mathf.Sin(now * 5)); pose.Arms = WoundPose.Hands.Grab; pose.GrabOn = hand; pose.Arch = Mathf.Clamp01(g.Power * 0.8f); if (f.Held != null && f.Held.activeSelf) f.Held.SetActive(false);      // tucked away: both hands are busy
                 if (g.Power >= 1) { Stick(f, BodyParts.Of(f.Body).Chest, g.Dir, 0.3f); Finish(f, true); }
                 else if (g.Power <= 0)
                 {
                     // They shove you off and cut you doing it.
                     WoundPose.Off(f.Body); lastShotFrom = f.Pos + Vector3.up * 1.3f; lastShotPower = 0.6f; hitPart = BodyParts.Part.Arm; hitSide = 1;
-                    f.NextShot = now + 1; f.StaggerUntil = now + 0.5f; f.StaggerDir = g.Dir; f.NoticedAt = -9; f.Held_ = false; EndGrab(); Sfx("knife_cut", 0.7f); Hurt(20, BodyParts.Of(You.Look).Chest);
+                    f.NextShot = now + 1; f.StaggerUntil = now + 0.5f; f.StaggerDir = g.Dir; f.NoticedAt = -9; f.Held_ = false; if (f.Held != null) f.Held.SetActive(true); EndGrab(); Sfx("knife_cut", 0.7f); Hurt(20, BodyParts.Of(You.Look).Chest);
                 }
                 return;
             }
+            // Whatever they were holding falls the moment you have them.
+            if (g.T > 0.07f && f.Held != null) { DropGun(f.Held, f.Pos); f.Held = null; }
             pose.Arms = g.T > 0.1f ? WoundPose.Hands.Grab : WoundPose.Hands.Free; pose.GrabOn = hand;
             if (g.Kind == KnifeHands.Move.Choke)
             {
@@ -201,7 +203,7 @@ namespace PocketPet
             if (g.Cuts == 1 && g.T >= first)
             {
                 g.Cuts = 2;
-                if (g.Kind == KnifeHands.Move.Cut) { Stick(f, neck, (way + side * 0.5f).normalized, 0.9f, true); BloodMarks.Cast(neck, (way * 0.8f + side * 0.6f).normalized, 1); }
+                if (g.Kind == KnifeHands.Move.Cut) { Stick(f, neck, (way + side * 0.5f).normalized, 0.9f, true); BloodMarks.Cast(new Vector3(neck.x, f.Pos.y + 0.02f, neck.z), (way * 0.8f + side * 0.6f).normalized, 1); }
                 else if (g.Kind == KnifeHands.Move.Ribs) Stick(f, f.Pos + Vector3.up * 1.12f + side * 0.15f, side, 0.6f);
                 else Stick(f, neck - way * 0.1f + side * 0.07f, (Vector3.up * 0.6f + way + side * 0.4f).normalized, 0.8f);
             }
@@ -246,7 +248,7 @@ namespace PocketPet
         /// Everything out of your hands, for getting knocked out, arrested or picked up by the story.
         void LetGoOf()
         {
-            if (grab != null) { var f = grab.F; if (f != null) { f.Held_ = false; if (f.Body != null && !f.Down) { WoundPose.Off(f.Body); GunPose.On(f.Body).Crouch = 0; } } }
+            if (grab != null) { var f = grab.F; if (f != null) { f.Held_ = false; if (f.Held != null) f.Held.SetActive(true); if (f.Body != null && !f.Down) { WoundPose.Off(f.Body); GunPose.On(f.Body).Crouch = 0; } } }
             EndGrab(); DropBody(); blockHeld = false;
         }
 

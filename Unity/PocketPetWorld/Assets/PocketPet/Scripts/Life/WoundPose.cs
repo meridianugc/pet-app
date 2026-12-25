@@ -255,7 +255,7 @@ namespace PocketPet
                         goal = p.head.position + right * side * 0.09f + up * 0.13f + fwd * 0.02f; hint = right * side * 0.8f + fwd; break;
                     case WoundPose.Hands.Grab:
                         if (p.GrabOn == null) continue;
-                        goal = p.GrabOn.position + right * side * 0.05f + up * (0.01f * Mathf.Sin(t * 17 + s * 2)) + fwd * 0.03f; hint = right * side - up * 0.6f; break;
+                        goal = p.GrabOn.position + right * side * 0.07f - up * 0.13f + up * (0.01f * Mathf.Sin(t * 17 + s * 2)) + fwd * 0.03f; hint = right * side - up * 0.6f; break;
                     case WoundPose.Hands.Brace:
                         goal = p.upper[s].position + fwd * 0.42f - up * 0.32f + right * side * 0.06f; break;
                     default: continue;
