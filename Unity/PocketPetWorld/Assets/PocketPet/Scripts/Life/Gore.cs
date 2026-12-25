@@ -499,6 +499,8 @@ namespace PocketPet
                 Rigidbody parent = null;
                 for (var t = bone.parent; t != null && t != a.transform; t = t.parent)
                     if (byBone.TryGetValue(t, out parent)) break;
+                // The legs hang from the body's root and not from the hips. Without this they had no joint at all, and came away.
+                if (parent == null && bone.name.StartsWith("UpperLeg")) byBone.TryGetValue(map["Hips"], out parent);
                 if (parent == null) continue;
                 var j = bone.gameObject.AddComponent<CharacterJoint>();
                 j.connectedBody = parent;
