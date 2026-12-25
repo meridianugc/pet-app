@@ -41,7 +41,7 @@ namespace PocketPet
         public static Path Logging => Paths[1];
         public static Path MesaRoad => Paths[3];
         /// The airstrip shelf (Pinecrest part 3) and its height.
-        public static readonly Rect Mesa = Rect.MinMaxRect(-1162, -326, -1028, -294);
+        public static readonly Rect Mesa = Rect.MinMaxRect(-1196, -326, -1028, -294);
         public const float MesaH = 20;
 
         static Mtn()
