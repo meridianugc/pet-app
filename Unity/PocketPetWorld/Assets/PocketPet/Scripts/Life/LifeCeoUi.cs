@@ -165,7 +165,7 @@ namespace PocketPet
             }
             if (b.rivalNews != "" && Save.day - b.rivalMove <= 2) { Line(a, "Rival news: " + b.rivalNews, 830, y, 400, 18, Hud.Coral, false, 80); y += 86; }
             if (y == 0) Line(a, d.Boss + ": \"" + BossLine(b.id) + "\"", 830, 0, 400, 20, Color.white, false, 160);
-            Btn(a, "Go there", 830, 470, 195, true, () => { Hud.CloseModal(); GoToSite(b.id); });
+            Btn(a, "Go there", 830, 470, 195, true, () => TakeMeThere(PlaceOf(b.id)));
             Btn(a, "Empire app", 1035, 470, 195, true, () => OpenEmpire());
         }
 

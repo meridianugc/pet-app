@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// The phone: a real home screen with app icons and a dock, a Messages app that keeps
-    /// every text (buyers with "Take me there"), a Bank app, and short alerts that slide down,
+    /// The phone's older apps (its home screen is LifePhoneHome): Messages, which keeps every
+    /// text (buyers with "Take me there"), the Bank, and short alerts that slide down,
     /// tuck away after a few seconds and leave a red badge until you read them.
     /// Simple things you do yourself (cheer, scroll, change your look) live on the menu you
     /// get by tapping your character.
@@ -52,62 +52,6 @@ namespace PocketPet
             if (Speed == 0) SetSpeed(1);
         }
 
-        void OpenPhone()
-        {
-            var card = Hud.OpenModal("", new Vector2(700, 790), out var body);
-            card.GetComponent<Image>().color = PhoneBg;
-            int h = (int)(Save.minute / 60) % 24, m = (int)Save.minute % 60;
-            var date = Ui.Label("Date", card, DayName(Save.day) + ", Day " + Save.day, 22, Hud.Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(date.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(36, -30), new Vector2(400, 30));
-            var time = Ui.Label("Time", card, $"{(h % 12 == 0 ? 12 : h % 12)}:{m:00} {(h < 12 ? "AM" : "PM")}", 66, Color.white, true, TextAnchor.UpperLeft);
-            Ui.Place(time.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(32, -58), new Vector2(460, 80));
-
-            // Cash tiles.
-            Tile(card, new Vector2(36, -150), "CASH", "$" + Save.money.ToString("N0"), new Color(1, 1, 1, 0.09f), Hud.Gold);
-            Tile(card, new Vector2(286, -150), "DIRTY CASH", "$" + Save.dirty.ToString("N0"), new Color(0.56f, 0.42f, 0.87f, 0.28f), Color.white);
-
-            // App grid.
-            var apps = new (string icon, string label, string color, Action open, int badge)[]
-            {
-                ("mail", "Messages", "#3DDC97", OpenMessages, Unread),
-                ("heart", "People", "#4F7CC7", () => { Hud.CloseModal(); OpenPeople(); }, 0),
-                ("badge", "Jobs", "#8E6CDE", () => { Hud.CloseModal(); OpenJobs(); }, 0),
-                ("swap", "Hustles", "#E0A32E", () => { Hud.CloseModal(); OpenHustles(); }, 0),
-                ("home", "Home", "#D97757", () => { Hud.CloseModal(); OpenUpgrades(); }, 0),
-                ("car", "Garage", "#5B6478", () => { Hud.CloseModal(); OpenHomeUps(); }, 0),
-                ("map", "Map", "#3FA8A0", () => { Hud.CloseModal(); OpenMap(); }, 0),
-                ("shield", "Bank", "#2E8C5A", OpenBank, Save.billsDue > 0 ? 1 : 0),
-                ("up", "Glimmer", "#E05A8A", () => { Hud.CloseModal(); OpenGlimmer(); }, Save.glimDeal >= 0 ? 1 : 0),
-                ("cup", "Food", "#E5484D", () => PhoneDo("Order pizza"), 0),
-                ("shirt", "Style", "#B05CC8", () => { Hud.CloseModal(); EditCharacter(); }, 0),
-                ("tower", "Realty", "#C9A227", () => OpenRealtyApp(0), R.missed > 0 ? 1 : 0),
-                ("badge", "Empire", "#1F6FB2", () => OpenEmpire(), EmpireBadge()),
-                ("plane", "Travel", "#2D6CDF", () => OpenTravel(), Save.ticketTo != "" ? 1 : 0),
-                Save.dealOn ? ("stash", "Stash", "#5E4B8B", (Action)(() => OpenStash()), Stock() <= 3 ? 1 : 0) : ("skills", "Skills", "#4F7CC7", (Action)(() => { Hud.CloseModal(); Hud.ShowSkills(); }), 0),
-            };
-            // A dealer's phone swaps the grid's Bank (it's in the dock too) for the Market app.
-            if (Save.dealOn) apps[7] = ("up", "Market", "#2FA36B", () => { Hud.CloseModal(); OpenMarket(0); }, Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0);
-            for (int i = 0; i < apps.Length; i++)
-            {
-                var a = apps[i];
-                AppIcon(card, new Vector2(36 + (i % 5) * 128, -240 - (i / 5) * 118), a.icon, a.label, a.color, a.open, a.badge);
-            }
-
-            // Dock.
-            var dock = Ui.Panel("Dock", card, new Color(1, 1, 1, 0.1f), false, 2.5f);
-            Ui.Place(dock.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(636, 128));
-            var docked = new (string icon, string label, string color, Action open, int badge)[]
-            {
-                ("phone", "Call", "#3DDC97", () => PhoneDo("Call a friend"), 0),
-                ("mail", "Texts", "#4F7CC7", OpenMessages, Unread),
-                ("heart", "Together", "#FF5C8A", OpenTogether, 0),
-                ("shield", "Bank", "#2E8C5A", OpenBank, Save.dealOn && Save.billsDue > 0 ? 1 : 0),
-                ("bicycle", "Rides", "#E8562A", OpenRides, 0),
-            };
-            for (int i = 0; i < docked.Length; i++)
-                AppIcon(dock.rectTransform, new Vector2(10 + i * 125, -8), docked[i].icon, docked[i].label, docked[i].color, docked[i].open, docked[i].badge);
-        }
-
         void Tile(RectTransform parent, Vector2 at, string label, string value, Color bg, Color valueColor)
         {
             var t = Ui.Panel("Tile", parent, bg, false, 2.5f);
@@ -116,30 +60,6 @@ namespace PocketPet
             Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -10), new Vector2(210, 22));
             var v = Ui.Label("Value", t.transform, value, 30, valueColor, true, TextAnchor.UpperLeft);
             Ui.Place(v.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -34), new Vector2(210, 40));
-        }
-
-        void AppIcon(RectTransform parent, Vector2 at, string icon, string label, string color, Action open, int badge)
-        {
-            var holder = Ui.Rect("App " + label, parent);
-            Ui.Place(holder, new Vector2(0, 1), new Vector2(0, 1), at, new Vector2(116, 124));
-            var bg = Ui.Panel("Icon bg", holder, Shapes.Hex(color), false, 3.2f);
-            Ui.Place(bg.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(88, 88));
-            var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-            ic.transform.SetParent(bg.transform, false);
-            ic.sprite = ActIcons.Card(label, icon); ic.color = Color.white; ic.raycastTarget = false; ic.preserveAspect = true;
-            Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 62);
-            var l = Ui.Label("Label", holder, label, 18, Color.white, true, TextAnchor.UpperCenter);
-            Ui.Place(l.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -94), new Vector2(116, 26));
-            if (badge > 0)
-            {
-                var b = Ui.Panel("Badge", bg.transform, Shapes.Hex("#E5484D"), true);
-                b.type = Image.Type.Simple;
-                Ui.Place(b.rectTransform, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-6, -6), new Vector2(34, 34));
-                var n = Ui.Label("N", b.transform, badge.ToString(), 18, Color.white, true);
-                Ui.Stretch(n.rectTransform);
-            }
-            var btn = bg.gameObject.AddComponent<Button>();
-            btn.onClick.AddListener(() => { Sfx("ui_select_003", 0.45f); open(); });
         }
 
         // ---------- Messages ----------

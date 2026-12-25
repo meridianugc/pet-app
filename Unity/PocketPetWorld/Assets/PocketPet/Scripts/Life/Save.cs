@@ -35,6 +35,7 @@ namespace PocketPet
         // Travel: the country you're in ("" = home), your ticket, passport stamps, your parked car.
         public string abroad = "";
         public string ticketTo = "", ticketFrom = "";
+        public string trip = "", lastPlace = "";   // where "Take me there" is taking you, and the last place you bought (LifePlaces.cs)
         public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1, summitDay = -9;
         public long ticketDep = -1;
         public bool checkedIn, cleared;

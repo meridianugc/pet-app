@@ -1,5 +1,3 @@
-homesites
-homerooms
-homeride
-homeabroad
+phone
+map
 memory
