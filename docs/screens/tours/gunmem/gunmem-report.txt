@@ -1,22 +1,22 @@
-MEM   at home                             unity 444 MB, reserved 611 MB, scripts 228 MB, textures 177 MB | meshes 19339, materials 5170, textures 328, objects 81002
-READABLE 40 MB in 1042 meshes still keep a spare copy (1 MB of them built in code)
-MESHES 656 MB in all; 41 MB in 155 meshes no renderer in the scene uses
-Meshes shown, by place (499 MB)
+MEM   at home                             unity 448 MB, reserved 622 MB, scripts 227 MB, textures 178 MB | meshes 19256, materials 5164, textures 341, objects 80649
+READABLE 40 MB in 1044 meshes still keep a spare copy (0 MB of them built in code)
+MESHES 654 MB in all; 41 MB in 153 meshes no renderer in the scene uses
+Meshes shown, by place (497 MB)
       57 MB  PocketPetWorld/Town/Pinecrest
       27 MB  PocketPetWorld/Town/I-410
       18 MB  PocketPetWorld/Town/Maple International
       17 MB  PocketPetWorld/Town/Street paint
       15 MB  PocketPetWorld/Town/I-25 and I-45
       11 MB  PocketPetWorld/Town/Fresh Basket
-       9 MB  PocketPetWorld/Town/City shops
        9 MB  PocketPetWorld/Town/Overpass I-5
        8 MB  PocketPetWorld/Town/Sunset Pier
        8 MB  PocketPetWorld/Town/I-10
+       7 MB  PocketPetWorld/Town/City shops
        6 MB  PocketPetWorld/Town/Wild
        5 MB  PocketPetWorld/Town/Boardwalk shops
+       5 MB  PocketPetWorld/Town/River wall
        5 MB  PocketPetWorld/Town/Redline Dragway
        5 MB  PocketPetWorld/Town/I-10 West
-       5 MB  PocketPetWorld/Town/River wall
        4 MB  PocketPetWorld/Town/I-35
        4 MB  PocketPetWorld/Town/Main Street things
        4 MB  PocketPetWorld/Town/Harbor quay and docks
@@ -57,12 +57,11 @@ Meshes hidden (inactive), by place (115 MB)
        2 MB  PocketPetWorld/Town/Street life (4, -3)
        2 MB  PocketPetWorld/Town/Street life (3, 3)
        2 MB  PocketPetWorld/Town/Main St Books
-       2 MB  PocketPetWorld/Town/City shops
        2 MB  PocketPetWorld/Town/Street life (1, -5)
-       2 MB  PocketPetWorld/Town/Street life (3, -1)
        2 MB  PocketPetWorld/Town/Street life (4, -1)
-       1 MB  PocketPetWorld/Town/Street life (3, 0)
+       2 MB  PocketPetWorld/Town/Street life (3, -1)
        1 MB  PocketPetWorld/Town/Street life (4, 0)
+       1 MB  PocketPetWorld/Town/Street life (3, 0)
        1 MB  PocketPetWorld/Town/Street life (3, -5)
        1 MB  PocketPetWorld/Town/Street life (0, -5)
        1 MB  PocketPetWorld/Town/Street life (2, -5)
@@ -80,6 +79,7 @@ Meshes hidden (inactive), by place (115 MB)
        1 MB  PocketPetWorld/Town/Street life (5, -5)
        1 MB  PocketPetWorld/Town/Street life (2, -6)
        1 MB  PocketPetWorld/Town/Street life (1, -6)
+       1 MB  PocketPetWorld/Town/City shops
        1 MB  PocketPetWorld/Town/Cliffside 61
        1 MB  PocketPetWorld/Town/Street life (3, -6)
        1 MB  PocketPetWorld/Town/Street life (5, -6)
@@ -93,24 +93,25 @@ Meshes hidden (inactive), by place (115 MB)
        1 MB  PocketPetWorld/Town/Legends
        1 MB  PocketPetWorld/Town/Street life (2, -1)
        0 MB  PocketPetWorld/Town/Street life (-1, -6)
-TEXTURES 75 MB in 362
+TEXTURES 78 MB in 374
       32 MB  _MainLightShadowmapTexture_4096x4096_Shadowmap 4096x4096
        6 MB  _CameraDepthAttachment_1311x603_D32_SFloat_S8_UInt_Tex2D 1311x603
        4 MB  AvenirNext-Bold 2048x2048
-       3 MB  _StopNaNsTarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
+       3 MB  _SSAO_OcclusionTexture1_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
        3 MB  _CameraTargetAttachment_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  _CameraDepthTexture_1311x603_R32_SFloat_Tex2D 1311x603
-       3 MB  _EdgeStencilTexture_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  _SSAO_OcclusionTexture0_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  _StopNaNsTarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  _EdgeTexture_1311x603_D24_UNorm_S8_UInt_Tex2D 1311x603
        3 MB  _BlendTexture_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
        3 MB  _SMAATarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        2 MB  AvenirNext-Bold 1024x2048
        1 MB   512x512
        1 MB   512x512
-       0 MB  _BloomMipUp0_655x301_B10G11R11_UFloatPack32_Tex2D 655x301
-       0 MB  _SSAO_OcclusionTexture1_655x301_R8G8B8A8_UNorm_Tex2D 655x301
-       0 MB  _SSAO_OcclusionTexture0_655x301_R8G8B8A8_UNorm_Tex2D 655x301
        0 MB  _BloomMipDown0_655x301_B10G11R11_UFloatPack32_Tex2D 655x301
+       0 MB  _BloomMipUp0_655x301_B10G11R11_UFloatPack32_Tex2D 655x301
+       0 MB   256x256
+       0 MB   256x256
        0 MB   256x256
        0 MB   256x256
        0 MB   256x256
@@ -118,19 +119,18 @@ TEXTURES 75 MB in 362
        0 MB  Sky mirror 64x64
        0 MB  _BloomMipDown1_327x150_B10G11R11_UFloatPack32_Tex2D 327x150
        0 MB  _BloomMipUp1_327x150_B10G11R11_UFloatPack32_Tex2D 327x150
-       0 MB  _InternalGradingLut_1024x32_R8G8B8A8_UNorm_Tex2D 1024x32
 AUDIO 0 MB
-MEM   out in town                         unity 451 MB, reserved 627 MB, scripts 243 MB, textures 177 MB | meshes 19632, materials 5417, textures 328, objects 82914
-MEM   in the gun shop                     unity 450 MB, reserved 627 MB, scripts 245 MB, textures 177 MB | meshes 19632, materials 5417, textures 328, objects 82914
-MEM   after every gun page                unity 455 MB, reserved 627 MB, scripts 267 MB, textures 272 MB | meshes 19632, materials 5420, textures 383, objects 82976
-MEM   Vic's back room five times          unity 452 MB, reserved 627 MB, scripts 261 MB, textures 272 MB | meshes 19634, materials 5421, textures 383, objects 82960
-MEM   left the gun shop                   unity 453 MB, reserved 643 MB, scripts 245 MB, textures 272 MB | meshes 19862, materials 5364, textures 383, objects 83131
-MEM   gun room visit 1                    unity 450 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19163, materials 5390, textures 384, objects 81168
-MEM   gun room visit 2                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19138, materials 5390, textures 384, objects 81162
-MEM   gun room visit 3                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19138, materials 5390, textures 384, objects 81162
-MEM   gun room visit 4                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19129, materials 5390, textures 384, objects 81162
-MEM   gun room visit 5                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19129, materials 5390, textures 384, objects 81162
-PASS  gun room visits don't keep adding memory  (0 MB more after 4 more visits)
-PASS  whole tour stays under 1.4 GB in Unity  (451 MB)
-Growth from home to the end: 6 MB
+MEM   out in town                         unity 454 MB, reserved 622 MB, scripts 241 MB, textures 178 MB | meshes 19625, materials 5417, textures 341, objects 82957
+MEM   in the gun shop                     unity 453 MB, reserved 622 MB, scripts 243 MB, textures 178 MB | meshes 19625, materials 5417, textures 341, objects 82957
+MEM   after every gun page                unity 457 MB, reserved 622 MB, scripts 264 MB, textures 273 MB | meshes 19625, materials 5429, textures 396, objects 83045
+MEM   Vic's back room five times          unity 457 MB, reserved 622 MB, scripts 273 MB, textures 280 MB | meshes 19627, materials 5430, textures 400, objects 83029
+MEM   left the gun shop                   unity 457 MB, reserved 650 MB, scripts 236 MB, textures 280 MB | meshes 19858, materials 5364, textures 400, objects 83174
+MEM   gun room visit 1                    unity 454 MB, reserved 650 MB, scripts 236 MB, textures 280 MB | meshes 19145, materials 5390, textures 401, objects 81205
+MEM   gun room visit 2                    unity 453 MB, reserved 650 MB, scripts 236 MB, textures 280 MB | meshes 19138, materials 5390, textures 401, objects 81211
+MEM   gun room visit 3                    unity 456 MB, reserved 650 MB, scripts 236 MB, textures 280 MB | meshes 19231, materials 5390, textures 401, objects 81474
+MEM   gun room visit 4                    unity 456 MB, reserved 650 MB, scripts 236 MB, textures 280 MB | meshes 19308, materials 5390, textures 401, objects 81937
+MEM   gun room visit 5                    unity 456 MB, reserved 650 MB, scripts 236 MB, textures 280 MB | meshes 19308, materials 5390, textures 401, objects 81937
+PASS  gun room visits don't keep adding memory  (1 MB more after 4 more visits)
+PASS  whole tour stays under 1.4 GB in Unity  (456 MB)
+Growth from home to the end: 8 MB
 ALL PASSED
