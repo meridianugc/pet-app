@@ -40,21 +40,20 @@ namespace PocketPet
             int dirtyIn = 0;
             float days = hours / 4f;   // 12 hours away = 3 days of street business
 
-            // Corner dealers in every city.
+            // Everyone who sells while you're away, and how much of each product they'd move.
+            // When the stash can't cover it all, each product is shared out fairly between them.
+            var jobs = new List<(AwaySeller s, int[] want, float[] price, CityCorner corner)>();
             foreach (var c in Save.corners)
             {
-                if (c.dealer == "") continue;
+                int w = CornerWorkers(c);
+                if (w == 0) continue;
                 var m = Markets.Find(x => x.Crew == c.crew);
                 if (m == null) continue;
-                int bags = 0, cash = 0;
-                foreach (int g in StreetLanes())
-                {
-                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt(CornerQty(m) * (g == m.Likes ? 1.5f : 1f) * days));
-                    Save.dealStock[g] -= n; bags += n;
-                    cash += Mathf.RoundToInt(n * StreetPrice(g, m.At) * DealerShare);
-                }
-                if (bags > 0) sellers.Add(new AwaySeller { Name = c.dealer, Where = m.Place, Bags = bags, Cash = cash, Seed = c.dealer.Length * 13 + c.dealer[0] });
-                dirtyIn += cash;
+                var want = new int[Goods.Length]; var price = new float[Goods.Length];
+                foreach (int g in CornerLanes()) { want[g] = Mathf.RoundToInt(CornerQty(m) * w * (g == m.Likes ? 1.5f : 1f) * days); price[g] = StreetPrice(g, m.At) * DealerShare; }
+                string who = c.dealer != "" ? c.dealer : CornerDealerPool[m.Crew.Length % CornerDealerPool.Length];
+                if (w > 1) who += " +" + (w - 1);
+                jobs.Add((new AwaySeller { Name = who, Where = m.Place, Seed = who.Length * 13 + who[0] }, want, price, c));
             }
             // Maple dealers and runners work the blocks.
             var maple = new List<string>(Save.dealerNames);
@@ -62,16 +61,25 @@ namespace PocketPet
             foreach (var who in maple)
             {
                 bool dealer = Save.dealerNames.Contains(who);
-                int bags = 0, cash = 0;
-                foreach (int g in StreetLanes())
-                {
-                    int n = Mathf.Min(Save.dealStock[g], Mathf.RoundToInt((dealer ? 24 : 10) * days));
-                    Save.dealStock[g] -= n; bags += n;
-                    cash += Mathf.RoundToInt(n * Goods[g].sell * (dealer ? DealerShare : 0.5f));
-                }
-                if (bags > 0) sellers.Add(new AwaySeller { Name = who, Where = dealer ? "Maple block" : "Runner", Bags = bags, Cash = cash, Seed = who.Length * 13 + who[0] });
-                dirtyIn += cash;
+                var want = new int[Goods.Length]; var price = new float[Goods.Length];
+                foreach (int g in StreetLanes()) { want[g] = Mathf.RoundToInt((dealer ? 24 : 10) * days); price[g] = Goods[g].sell * (dealer ? DealerShare : 0.5f); }
+                jobs.Add((new AwaySeller { Name = who, Where = dealer ? "Maple block" : "Runner", Seed = who.Length * 13 + who[0] }, want, price, null));
             }
+            for (int g = 0; g < Goods.Length; g++)
+            {
+                int total = 0; foreach (var j in jobs) total += j.want[g];
+                if (total == 0) continue;
+                float share = Mathf.Min(1f, Save.dealStock[g] / (float)total);
+                foreach (var j in jobs)
+                {
+                    int n = Mathf.Min(Save.dealStock[g], Mathf.FloorToInt(j.want[g] * share));
+                    Save.dealStock[g] -= n;
+                    int cash = Mathf.RoundToInt(n * j.price[g]);
+                    j.s.Bags += n; j.s.Cash += cash;
+                    if (j.corner != null) { j.corner.today += n; j.corner.todayPay += cash; }
+                }
+            }
+            foreach (var j in jobs) if (j.s.Bags > 0) { sellers.Add(j.s); dirtyIn += j.s.Cash; }
             if (dirtyIn > 0) DirtyEarn(dirtyIn);
             int sold = 0; foreach (var s in sellers) sold += s.Bags;
             Save.dealSales += sold;
