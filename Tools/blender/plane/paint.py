@@ -1,5 +1,6 @@
 """Draws the Skylark's pictures: paint.png (its livery), dials.png (gauge faces, radios) and horizon.png.
     python paint.py OUT
+    python paint.py OUT --twin      # only the Kestrel's livery, paint-twin.png
 The places on the sheet match uv_body, uv_wing, uv_stab and uv_fin in skylark.py."""
 import sys, os, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -11,34 +12,40 @@ def font(px, bold=True):
     return ImageFont.load_default(int(px))
 im = Image.new('RGB', (S, S), WHITE); d = ImageDraw.Draw(im)
 REG = 'N417PL'
+TWIN = '--twin' in sys.argv; EXT, NOSE, FULL = (2.4, 3.85, 11.1) if TWIN else (0, 3.0, 7.9)
+if TWIN: BLUE, NAVY, GOLD, REG = (18, 34, 74), (120, 128, 142), (206, 152, 62), 'N726EG'
 
 # ---------- the body, once per side ----------
 def side(left):
     w, h = S, S // 4; a = Image.new('RGB', (w, h), WHITE); q = ImageDraw.Draw(a)
-    X = lambda y: (3.0 - y) / 7.9 * w
+    X = lambda y: (NOSE - y) / FULL * w
     Zp = lambda z: h * (1 - (z - .6) / 1.95)
     def line(pts, c=SEAM, t=5): q.line([(X(y), Zp(z)) for y, z in pts], fill=c, width=t, joint='curve')
     def rivets(y0, z0, y1, z1, step=.045):
         n = int(math.hypot(y1 - y0, z1 - z0) / step)
         for i in range(n + 1): t = i / max(n, 1); x, z = X(y0 + (y1 - y0) * t), Zp(z0 + (z1 - z0) * t); q.ellipse((x - 3, z - 3, x + 3, z + 3), fill=(196, 200, 206))
-    ys = [2.95 - i * .04 for i in range(195)]
+    ys = [NOSE - .05 - i * .04 for i in range(int(FULL / .04) - 2)]
     # A blue belly that sweeps up to the tail, a thin gold line and a navy one riding on it.
-    lift = lambda y: 0 if y > .9 else ((.9 - y) / 5.6) ** 1.7
+    lift = lambda y: 0 if y > .9 - EXT else ((.9 - EXT - y) / 5.6) ** 1.7
     low = lambda y: 1.085 + .07 * math.cos(max(-1, min(1, (y - 1.9) / 1.1)) * math.pi / 2) + lift(y) * .62
     q.polygon([(X(y), Zp(low(y))) for y in ys] + [(X(ys[-1]), h), (X(ys[0]), h)], fill=BLUE)
     for off, th, c in ((.035, .040, GOLD), (.105, .016, NAVY)):
         q.polygon([(X(y), Zp(low(y) + off + th * (1 - lift(y) * .5))) for y in ys] + [(X(y), Zp(low(y) + off)) for y in reversed(ys)], fill=c)
     # Seams: cowl, firewall, doors, baggage door, frames down the tail.
-    line([(1.30, .7), (1.30, 1.80)]); line([(2.05, .8), (2.05, 1.72)]); line([(2.70, 1.30), (1.30, 1.36)], t=4)
+    if TWIN: line([(2.55, .8), (2.55, 1.75)]); line([(1.55, .8), (1.55, 1.75)])
+    else: line([(1.30, .7), (1.30, 1.80)]); line([(2.05, .8), (2.05, 1.72)]); line([(2.70, 1.30), (1.30, 1.36)], t=4)
     def loop(p, t=6): line(p + [p[0]], t=t)
     loop([(.72, 1.66), (.72, 1.12), (.60, .98), (-.06, .98), (-.06, 2.20), (.30, 2.20)], 7)
-    if left: loop([(-1.02, 1.62), (-1.62, 1.62), (-1.62, 1.16), (-1.02, 1.16)], 6); q.rectangle((X(-1.30), Zp(1.60), X(-1.36), Zp(1.575)), fill=(120, 124, 130))
-    for y in (-1.70, -2.25, -2.85, -3.45, -4.05): z0 = 1.0; line([(y, z0), (y, 2.3)], t=3); rivets(y - .03, z0, y - .03, 2.2); rivets(y + .03, z0, y + .03, 2.2)
+    if left and TWIN: loop([(-2.98, 2.18), (-3.62, 2.18), (-3.62, .92), (-2.98, .92)], 7)
+    elif left: loop([(-1.02, 1.62), (-1.62, 1.62), (-1.62, 1.16), (-1.02, 1.16)], 6); q.rectangle((X(-1.30), Zp(1.60), X(-1.36), Zp(1.575)), fill=(120, 124, 130))
+    for y in (-1.70 - EXT, -2.25 - EXT, -2.85 - EXT, -3.45 - EXT, -4.05 - EXT): z0 = 1.0; line([(y, z0), (y, 2.3)], t=3); rivets(y - .03, z0, y - .03, 2.2); rivets(y + .03, z0, y + .03, 2.2)
+    if TWIN: rivets(1.0, 1.36, -4.2, 1.36)
     for y in (1.27, 1.33): rivets(y, .85, y, 1.78)
-    for y in (2.6, 2.4, 2.2, 1.9, 1.7, 1.5): x, z = X(y), Zp(1.335); q.ellipse((x - 9, z - 9, x + 9, z + 9), outline=(120, 124, 130), width=3)
-    if left: loop([(1.95, 1.66), (1.62, 1.66), (1.62, 1.50), (1.95, 1.50)], 5)            # oil door
+    for y in () if TWIN else (2.6, 2.4, 2.2, 1.9, 1.7, 1.5): x, z = X(y), Zp(1.335); q.ellipse((x - 9, z - 9, x + 9, z + 9), outline=(120, 124, 130), width=3)
+    if left and not TWIN: loop([(1.95, 1.66), (1.62, 1.66), (1.62, 1.50), (1.95, 1.50)], 5)            # oil door
     # Rubber round the windows.
-    for p in ([(.68, 1.70), (-.02, 1.70), (-.02, 2.13), (.30, 2.13)], [(-.14, 1.70), (-.92, 1.70), (-.92, 2.13), (-.14, 2.13)], [(-1.05, 1.71), (-1.58, 1.76), (-1.46, 2.06), (-1.05, 2.12)], [(1.17, 1.845), (.77, 1.79), (.37, 2.17), (.25, 2.55), (1.17, 2.55)]):
+    cabin = [[(y, 1.62), (y - .40, 1.62), (y - .40, 2.10), (y, 2.10)] for y in (-.24 - i * .70 for i in range(5))]
+    for p in [[(.68, 1.70), (-.02, 1.70), (-.02, 2.13), (.30, 2.13)], [(1.17, 1.845), (.77, 1.79), (.37, 2.17), (.25, 2.55), (1.17, 2.55)]] + cabin if TWIN else ([(.68, 1.70), (-.02, 1.70), (-.02, 2.13), (.30, 2.13)], [(-.14, 1.70), (-.92, 1.70), (-.92, 2.13), (-.14, 2.13)], [(-1.05, 1.71), (-1.58, 1.76), (-1.46, 2.06), (-1.05, 2.12)], [(1.17, 1.845), (.77, 1.79), (.37, 2.17), (.25, 2.55), (1.17, 2.55)]):
         q.line([(X(y), Zp(z)) for y, z in p + p[:2]], fill=(34, 36, 40), width=26, joint='curve')
     # The registration, big behind the door, and the name on the nose.
     def text(s, y, z, m, c, slant=.18):
@@ -46,11 +53,11 @@ def side(left):
         t = t.transform(t.size, Image.AFFINE, (1, slant, -slant * t.size[1] / 2, 0, 1, 0), Image.BICUBIC)
         if not left: t = t.transpose(Image.FLIP_LEFT_RIGHT)
         x, zz = X(y) - t.size[0] / 2, Zp(z) - t.size[1] / 2; a.paste(Image.new('RGB', t.size, c), (int(x), int(zz)), t)
-    text(REG, -2.72, 1.645, .20, NAVY); text('SKYLARK', 1.02 if left else 1.02, 1.545, .085, BLUE)
-    if left: text('AVGAS 100LL', -.5, 2.235, .025, (190, 40, 30), 0)
+    text(REG, -2.72 - EXT, 1.645, .20, BLUE if TWIN else NAVY); text('KESTREL' if TWIN else 'SKYLARK', 2.05 if TWIN else 1.02, 1.50 if TWIN else 1.545, .085, BLUE)
+    if left and not TWIN: text('AVGAS 100LL', -.5, 2.235, .025, (190, 40, 30), 0)
     # A little road dust and exhaust behind the pipe.
     g = Image.new('L', (w, h)); gd = ImageDraw.Draw(g); random.seed(4)
-    for i in range(26): t = i / 26; gd.ellipse((X(1.4 - t * 2.4) - 90, Zp(.92 + t * .06) - 34 - 26 * t, X(1.4 - t * 2.4) + 90, Zp(.92 + t * .06) + 34 + 26 * t), fill=int(70 * (1 - t)))
+    for i in range(0 if TWIN else 26): t = i / 26; gd.ellipse((X(1.4 - t * 2.4) - 90, Zp(.92 + t * .06) - 34 - 26 * t, X(1.4 - t * 2.4) + 90, Zp(.92 + t * .06) + 34 + 26 * t), fill=int(70 * (1 - t)))
     a.paste((40, 40, 44), (0, 0), g.filter(ImageFilter.GaussianBlur(22)))
     return a
 im.paste(side(True), (0, 0)); im.paste(side(False), (0, S // 4))
@@ -58,11 +65,11 @@ im.paste(side(True), (0, 0)); im.paste(side(False), (0, S // 4))
 # ---------- the wings ----------
 def wing(top):
     v0, v1 = (.36, .495) if top else (.22, .355); h = int((v1 - v0) * S); a = Image.new('RGB', (S, h), WHITE); q = ImageDraw.Draw(a)
-    X = lambda x: (.5 + x / 11.4) * S
-    Y = lambda y: h * (1 - (y + .9) / 2.2)
+    X = lambda x: (.5 + x / (14.4 if TWIN else 11.4)) * S
+    Y = lambda y: h * (1 - (y + (1.2 if TWIN else .9)) / (2.3 if TWIN else 2.2)); D = 1.4 if TWIN else 0
     for e in (-1, 1):
-        q.polygon([(X(e * 4.55), 0), (X(e * 4.95), h), (X(e * 5.7), h), (X(e * 5.7), 0)], fill=BLUE)
-        q.polygon([(X(e * 4.40), 0), (X(e * 4.80), h), (X(e * 4.88), h), (X(e * 4.48), 0)], fill=GOLD)
+        q.polygon([(X(e * (4.55 + D)), 0), (X(e * (4.95 + D)), h), (X(e * (5.7 + D)), h), (X(e * (5.7 + D)), 0)], fill=BLUE)
+        q.polygon([(X(e * (4.40 + D)), 0), (X(e * (4.80 + D)), h), (X(e * (4.88 + D)), h), (X(e * (4.48 + D)), 0)], fill=GOLD)
         for x in (.62, 1.1, 1.6, 2.1, 2.55, 2.98, 3.4, 3.8, 4.2): 
             q.line((X(e * x), 0, X(e * x), h), fill=(206, 210, 215), width=3)
             for i in range(60): yy = i / 60 * h; q.ellipse((X(e * x) - 9, yy, X(e * x) - 4, yy + 5), fill=(200, 204, 210)); q.ellipse((X(e * x) + 4, yy, X(e * x) + 9, yy + 5), fill=(200, 204, 210))
@@ -72,7 +79,7 @@ def wing(top):
             x, y = X(e * 1.45), Y(.35); q.ellipse((x - 26, y - 26, x + 26, y + 26), fill=(170, 174, 180), outline=(190, 40, 30), width=7)
     f = font(.52 / 2.2 * h * 1.36); s = REG; bb = f.getbbox(s); t = Image.new('L', (bb[2] - bb[0] + 8, bb[3] - bb[1] + 8)); ImageDraw.Draw(t).text((4 - bb[0], 4 - bb[1]), s, font=f, fill=255)
     t = t.resize((int(t.size[0] * (2200 / 11400 * S) / (h * 1.0) * 1.0), t.size[1]))
-    if top: cx = X(3.0)                                      # read from behind on top of the right wing, from below under the left
+    if top: cx = X(3.0 + D)                                      # read from behind on top of the right wing, from below under the left
     else: t = t.transpose(Image.FLIP_LEFT_RIGHT); cx = X(-2.2)
     a.paste(Image.new('RGB', t.size, NAVY), (int(cx - t.size[0] / 2), int(Y(.30) - t.size[1] / 2)), t)
     im.paste(a, (0, S - int(v1 * S)))
@@ -98,7 +105,8 @@ def fin(q, w, h, a):
 patch(.515, .0, .745, .20, fin)
 r = im.crop((int(.515 * S), S - int(.20 * S), int(.745 * S), S)); im.paste(r, (int(.745 * S), S - int(.20 * S)))
 q = ImageDraw.Draw(im); q.rectangle((int(.975 * S), 0 + S - int(.992 * S), S, S - int(.955 * S)), fill=WHITE); q.rectangle((int(.975 * S), S - int(.955 * S), S, S - int(.92 * S)), fill=BLUE)
-im.resize((2048, 2048), Image.LANCZOS).save(os.path.join(OUT, 'paint.png'))
+im.resize((2048, 2048), Image.LANCZOS).save(os.path.join(OUT, 'paint-twin.png' if TWIN else 'paint.png'))
+if TWIN: sys.exit()
 
 # ---------- gauge faces ----------
 C = 768; sheet = Image.new('RGB', (C * 4, C * 4), (14, 15, 18))
