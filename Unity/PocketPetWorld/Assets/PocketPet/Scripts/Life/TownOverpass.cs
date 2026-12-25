@@ -259,10 +259,10 @@ namespace PocketPet
         /// Ground height for cars: dunes and decks.
         public static float GroundY(float x, float z, float fromY)
         {
-            if (z < -5000) return Abroad.H(x, z);
+            if (z < -5000) return Basement.GroundY(x, z, fromY, out float deep) ? deep : Abroad.H(x, z);
             var garage = ParkingGarage.At(x, z);
             if (garage != null) return garage.GroundY(x, z, fromY);
-            if (CargoTunnel.GroundY(x, z, fromY, out float below)) return below;
+            if (CargoTunnel.GroundY(x, z, fromY, out float below) || Basement.GroundY(x, z, fromY, out below)) return below;
             float g = x < Mtn.East ? (Mtn.TubeFloor(x, z, fromY, out float tube) ? tube : Mtn.H(x, z)) : Dunes.H(x, z);   // in a tunnel the hill above isn't the ground
             if (I != null && I.Spans.Count > 0) g = Mathf.Max(g, I.DeckY(x, z, fromY));
             return g;
@@ -282,7 +282,7 @@ namespace PocketPet
         }
 
         /// Up on a deck (or down in the cargo tunnel), clear of everything on the ground (trees, signs and lamps below don't count).
-        public bool UpOnDeck(Vector3 p) => p.y > 1.1f && Spans.Count > 0 && OnDeck(p) || CargoTunnel.In(p);   // low on a ramp, the barriers and rails below were invisible walls
+        public bool UpOnDeck(Vector3 p) => p.y > 1.1f && Spans.Count > 0 && OnDeck(p) || CargoTunnel.In(p) || Basement.In(p);   // low on a ramp, the barriers and rails below were invisible walls
 
         static bool HasBarrier(Road r) => r.Highway || r.Width >= 12;
 
@@ -290,8 +290,8 @@ namespace PocketPet
         /// solid sides of the ramps and the piers underneath all stop you.
         public bool DeckWall(Vector3 from, Vector3 to)
         {
-            if (CargoTunnel.Blocks(from, to)) return true;
-            if (Spans.Count == 0 || CargoTunnel.In(from)) return false;
+            if (CargoTunnel.Blocks(from, to) || Basement.Stops(from, to, true)) return true;
+            if (Spans.Count == 0 || CargoTunnel.In(from) || Basement.In(from)) return false;
             if (OnDeck(from))
             {
                 // Which decks would carry the car at 'to', at about the height it's at now?

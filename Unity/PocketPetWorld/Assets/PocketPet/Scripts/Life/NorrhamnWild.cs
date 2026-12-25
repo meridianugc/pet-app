@@ -130,7 +130,7 @@ namespace PocketPet
                     var bh = Rect.MinMaxRect(r.center.x + 4, r.yMin + 2, r.center.x + 10, r.yMin + 8);
                     Town.EuroCottage(L, bh, 0, 0, "#8E2A20", 1, 0, i + 1, false);
                     // A flag pole with a blue-and-yellow pennant.
-                    var fp = P(r.center.x - 9, r.center.y + 6);
+                    var fp = P(r.center.x - 9, r.center.y + 6); if (Basement.Driveway(fp.x, fp.z)) fp.x += 20;
                     var blueF = Shapes.Mat(Shapes.Hex("#2D5DA8"), 0.15f); var yellowF = Shapes.Mat(Shapes.Hex("#E0B330"), 0.15f); Town.EuroThing(L, fp, 2.4f, 9, (kk, p) => { kk.Tube(whiteTrim, p, p + Vector3.up * 8.4f, 0.07f, 7, true, 0.04f); kk.Dome(gold, p + Vector3.up * 8.4f, 0.09f, 0.14f, 7, 2); for (int s = 0; s < 8; s++) { Vector3 W(float t, float y) => p + new Vector3(t * 2, 7.1f + y, Mathf.Sin(t * 7) * 0.14f * t); void Bit(Material m, float t0, float t1, float y0, float y1) { kk.Quad(m, W(t0, y0), W(t0, y1), W(t1, y1), W(t1, y0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); kk.Quad(m, W(t1, y0), W(t1, y1), W(t0, y1), W(t0, y0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); } float a = s / 8f, b = (s + 1) / 8f; if (s == 2) Bit(yellowF, a, b, 0, 1.2f); else { Bit(blueF, a, b, 0, 0.48f); Bit(yellowF, a, b, 0.48f, 0.72f); Bit(blueF, a, b, 0.72f, 1.2f); } } });
                 }
                 if (++n % 8 == 0) yield return null;
@@ -194,7 +194,7 @@ namespace PocketPet
             for (int i = 0; i < n; i++)
             {
                 Vector3 a = M(i, 0.92f, 0), b = M(i + 1, 0.92f, 0), a1 = M(i, 1, -0.09f), b1 = M(i + 1, 1, -0.09f);
-                k.Tri(grass, c, b, a, T(c), T(b), T(a)); k.Quad(grass, b1, b, a, a1, T(b1), T(b), T(a), T(a1));
+                k.Flat(grass, c, b, a, T); k.Flat(grass, b1, b, a, T); k.Flat(grass, b1, a, a1, T);
             }
         }
 
@@ -205,7 +205,7 @@ namespace PocketPet
             for (int i = 0; i < n; i++)
             {
                 Vector3 a = IsletEdge(r, seed, i, 0, 0), b = IsletEdge(r, seed, i + 1, 0, 0), a1 = IsletEdge(r, seed, i, 6, Town.OceanY - 1.4f), b1 = IsletEdge(r, seed, i + 1, 6, Town.OceanY - 1.4f);
-                k.Tri(granite, c, b, a, T(c), T(b), T(a)); k.Quad(granite, b1, b, a, a1, T(b1), T(b), T(a), T(a1));
+                k.Flat(granite, c, b, a, T); k.Quad(granite, b1, b, a, a1, T(b1), T(b), T(a), T(a1));
             }
             IsletMeadow(k, r, seed);
         }
@@ -218,7 +218,7 @@ namespace PocketPet
             Vector2 T(Vector3 p) => new Vector2(p.x - L.Origin.x, p.z - L.Origin.y) / 2; var rings = new[] { (0f, 0f), (1.4f, -0.22f), (3f, Town.OceanY * 0.7f), (6f, deep) };
             for (int i = 0; i < n; i++)
             {
-                k.Tri(i % 5 == 0 ? b : a, c, E(i + 1, 0, 0), E(i, 0, 0), T(c), T(E(i + 1, 0, 0)), T(E(i, 0, 0)));
+                k.Flat(i % 5 == 0 ? b : a, c, E(i + 1, 0, 0), E(i, 0, 0), T);
                 for (int s = 0; s + 1 < rings.Length; s++) { var p0 = E(i, rings[s].Item1, rings[s].Item2); var p1 = E(i + 1, rings[s].Item1, rings[s].Item2); var q0 = E(i, rings[s + 1].Item1, rings[s + 1].Item2); var q1 = E(i + 1, rings[s + 1].Item1, rings[s + 1].Item2); k.Quad((i + s) % 4 == 0 ? b : a, q1, p1, p0, q0, T(q1), T(p1), T(p0), T(q0)); }
             }
             // Boulders the ice left behind, and heather in the cracks.

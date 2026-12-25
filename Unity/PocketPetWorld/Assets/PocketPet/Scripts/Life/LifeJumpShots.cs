@@ -176,6 +176,24 @@ namespace PocketPet
                 }
             }
             Check("never ends up inside something", stuck == 0, stuck + " times");
+
+            // Sprinting straight at thin fences and walls, from different distances: they stop you every time.
+            int ran = 0, passed = 0;
+            foreach (var r in Town.Solids)
+            {
+                if (ran >= 24) break;
+                bool alongX = r.width > r.height; float thin = alongX ? r.height : r.width;
+                if (thin > 0.35f || Mathf.Max(r.width, r.height) < 3 || (r.center - new Vector2(20, -60)).magnitude > 160) continue;
+                float back = 2.2f + ran % 6 * 0.05f; var dir = alongX ? Vector3.forward : Vector3.right;
+                var mid = new Vector3(r.center.x, 0, r.center.y); var from = mid - dir * (thin / 2 + back);
+                bool open = true; for (float d = 0; d < back - 0.1f; d += 0.1f) open &= Town.Walkable(from + dir * d);
+                if (!open || !Town.Walkable(mid + dir * (thin / 2 + 0.4f))) continue;
+                ran++; Stand(from, alongX ? 0 : 90); You.Run = true; yield return Play(0.3f); yield return Push(true); yield return Play(1.2f);
+                float along = Vector3.Dot(You.transform.position - mid, dir);
+                if (along > -thin / 2) { passed++; Note("      ran into or through " + At(mid) + ", " + thin.ToString("0.00") + " m thin, ended " + along.ToString("0.00")); }
+                yield return Push(false); You.Run = false;
+            }
+            Check("sprinting into thin walls stops you", ran > 0 && passed == 0, passed + " of " + ran + " went through");
             Check("got over low things in town", climbed > 0, climbed + " climbed, " + tall + " too tall");
             Note(bad == 0 ? "ALL PASSED" : bad + " FAILED");
             Time.captureDeltaTime = 0;
