@@ -60,6 +60,7 @@ namespace PocketPet
                 t.Add(new Act { Name = "Curl up by the fireplace", Minutes = 60, Main = Need.Energy, Gain = 35, Also = new[] { (Need.Fun, 25f) }, Pose = Pose.Sit, Prop = "mug", Line = "Cocoa and a crackling fire.", Blocked = s => CabinUse(s, k) });
                 t.Add(new Act { Name = "Build a snowman", Minutes = 30, Main = Need.Fun, Gain = 35, Anim = "pickup", Line = "Needs a carrot nose.", Blocked = s => CabinUse(s, k), OnDone = l => l.BuildSnowman(Town.CabinStands[k], Town.CabinFaces[k]) });
                 t.Add(new Act { Name = "Snowball fight with the neighbors", Minutes = 1, Anim = "idle", Blocked = s => PalmBlocked() ?? CabinUse(s, k), OnDone = l => l.StartCoroutine(l.SnowballFight(Town.CabinStands[k], Town.CabinFaces[k])) });
+                HomeDoorActs(t, "cabin" + k);
             }
 
             // ---------- Ski patrol ----------
@@ -186,6 +187,7 @@ namespace PocketPet
             if (Save.pineCabins[k] > 0 || !CanBuy(Save, CabinPrice[k])) return;
             PayBusiness(CabinPrice[k], CabinNames[k]);
             Save.pineCabins[k] = 1;
+            JustBought("cabin" + k);
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Shapes.Hex("#8C5E3C"));
             Toast(CabinNames[k] + " is yours! Soak in the hot tub, build a snowman, or rent it to skiers from the Realty app.");
