@@ -199,7 +199,7 @@ namespace PocketPet
                         Transform a = null, c = null; foreach (var q in On_.Body.GetComponentsInChildren<Transform>()) { if (q.name == "UpperArm.L") a = q; else if (q.name == "UpperArm.R") c = q; }
                         if (a == null || c == null) break;
                         if (Vector3.Dot(a.position - c.position, right) > 0) { var q = a; a = c; c = q; }
-                        h = c.position + up * 0.03f; l = a.position + up * 0.03f; palm = -right * 0.4f + up; fingers = fwd - up * 0.4f; leftPalm = right * 0.4f + up; leftFingers = fwd - up * 0.4f; lk = 1; two = true; elbow = right - fwd * 0.4f; leftElbow = -right - fwd * 0.4f;
+                        var ribs = On_.transform.up * -0.08f; h = c.position + ribs; l = a.position + ribs; palm = -right * 0.4f + up; fingers = fwd - up * 0.4f; leftPalm = right * 0.4f + up; leftFingers = fwd - up * 0.4f; lk = 1; two = true; elbow = right - fwd * 0.4f; leftElbow = -right - fwd * 0.4f;
                         break;
                     }
                     case Move.Throw:

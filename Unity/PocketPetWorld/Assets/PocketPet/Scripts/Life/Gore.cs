@@ -542,20 +542,7 @@ namespace PocketPet
                 j.swing2Limit = new SoftJointLimit { limit = limb ? 12 : head ? 25 : 30 };
                 joints.Add(j);
             }
-            // An invisible floor right where they stand, so they land on the street or floor.
-            floor = new GameObject("Ragdoll floor") { layer = 2 };
-            floor.transform.SetParent(transform, false);
-            floor.transform.position = transform.position + Vector3.down * 0.1f;
-            floor.transform.rotation = Quaternion.identity;
-            var fc = floor.AddComponent<BoxCollider>();
-            fc.size = new Vector3(10, 0.2f, 10);
-            // Walls and cars close by, so they slump over a hood or slide down a shop front instead of falling through it.
-            FightMap.Solids(transform.position, 3.2f, (center, size, turn) =>
-            {
-                var side = new GameObject("Solid") { layer = 2 };
-                side.transform.SetPositionAndRotation(center, turn); side.transform.SetParent(floor.transform, true);
-                side.AddComponent<BoxCollider>().size = size;
-            });
+            Ground(transform.position);
             since = 0; settled = false; enabled = true;
             // Keep whatever speed they had (running, diving) so the fall carries on naturally.
             return bodies.Count > 0;
@@ -597,6 +584,33 @@ namespace PocketPet
                 foreach (var rb in bodies) if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
                 if (floor != null) Destroy(floor);
             }
+        }
+
+        void Ground(Vector3 at)
+        {
+            if (floor != null) Destroy(floor);
+            // An invisible floor right where they stand, so they land on the street or floor.
+            floor = new GameObject("Ragdoll floor") { layer = 2 };
+            floor.transform.SetParent(transform, false);
+            floor.transform.position = at + Vector3.down * 0.1f;
+            floor.transform.rotation = Quaternion.identity;
+            var fc = floor.AddComponent<BoxCollider>();
+            fc.size = new Vector3(10, 0.2f, 10);
+            // Walls and cars close by, so they slump over a hood or slide down a shop front instead of falling through it.
+            FightMap.Solids(at, 3.2f, (center, size, turn) =>
+            {
+                var side = new GameObject("Solid") { layer = 2 };
+                side.transform.SetPositionAndRotation(center, turn); side.transform.SetParent(floor.transform, true);
+                side.AddComponent<BoxCollider>().size = size;
+            });
+        }
+
+        /// Somebody had hold of them and let go: they slump to the ground from however they're lying now.
+        public void Loose(Vector3 at, Vector3 tip)
+        {
+            if (bodies.Count == 0) return;
+            Physics.SyncTransforms(); Ground(at); Hold = 0; Tip = tip; since = 0; settled = false; enabled = true;
+            foreach (var rb in bodies) if (rb != null) { rb.isKinematic = false; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
         }
 
         /// Lying still from here on, wherever they've got to.
