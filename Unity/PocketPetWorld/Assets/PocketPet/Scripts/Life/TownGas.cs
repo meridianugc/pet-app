@@ -79,7 +79,31 @@ namespace PocketPet
                         if (done) break;
                     }
                 }
+            // The mountain town, the beach and the desert each get one of their own kind, wherever the others went.
+            foreach (var (road, from, to, side) in new[] { ("Elk Street", 225f, 200f, 1), ("Harbor Avenue", -508f, -490f, 1), ("Dune Road", -210f, -204f, -1) })
+            {
+                var r = Roads.Find(o => o.Name == road); string first = null; bool done = false;
+                for (int i = 0; i <= 6 && !done; i++)
+                {
+                    float s = Mathf.Lerp(from, to, i / 6f); string why = GasSpotBlocked(r, s, side, carSolids, near); first ??= why;
+                    if (why == null) { StationBy(r, s, side, true, carSolids); built++; done = true; }
+                }
+                if (!done) GasReport.Add("NO SPOT on " + road + ": " + first);
+            }
             return built;
+        }
+
+        /// What's in the way of a full lot beside a road that was picked by hand, or null.
+        string GasSpotBlocked(Road r, float s, int side, List<Rect> carSolids, List<int> near)
+        {
+            var pad = GasPad(r, s, side, true, out _, out _); var room = Rect.MinMaxRect(pad.xMin - 0.5f, pad.yMin - 0.5f, pad.xMax + 0.5f, pad.yMax + 0.5f);
+            foreach (var o in Roads) if (o != r && o.Area.Overlaps(room)) return "road " + o.Name;
+            foreach (var x in Solids) if (x.Overlaps(room)) return "solid " + x;
+            foreach (var x in carSolids) if (x.Overlaps(room)) return "car solid " + x;
+            foreach (var x in Roofs) if (x.foot.Overlaps(room)) return "roof " + x.foot;
+            foreach (var m in Map) if (m.layer >= 2 && m.area.Overlaps(room)) return "lot " + m.area;
+            FeetIn(room, 0, near, 140);
+            return near.Count > 0 ? near.Count + " things" : null;
         }
 
         Rect GasPad(Road r, float s, int side, bool full, out Vector3 center, out float yaw)
