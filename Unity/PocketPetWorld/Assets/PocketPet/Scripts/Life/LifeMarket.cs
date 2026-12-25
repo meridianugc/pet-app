@@ -51,7 +51,9 @@ namespace PocketPet
 
         float Stars(int g) => Save.quality == null || g >= Save.quality.Length || Save.quality[g] <= 0 ? 2 : Save.quality[g];
         float QualMult(int g) => 0.8f + 0.1f * Stars(g);
-        float BrandMult => string.IsNullOrEmpty(Save.brandName) ? 1 : 1 + Save.brandRep / 1000f;
+        /// Up to 25% more on every sale at full reputation, for you and everyone who sells for you.
+        float BrandMult => string.IsNullOrEmpty(Save.brandName) ? 1 : 1 + Save.brandRep / 400f;
+        int BrandPct => Mathf.RoundToInt((BrandMult - 1) * 100);
 
         /// What a bag goes for on the street right here, today, at your product's quality.
         int StreetPrice(int g, Vector3 at) => Mathf.RoundToInt(Goods[g].sell * DayMult(g, District(at), Save.day) * QualMult(g) * BrandMult);
@@ -70,7 +72,7 @@ namespace PocketPet
         {
             if (!Save.dealOn) return;
             Save.mktEvents.RemoveAll(e => e.until < Save.day - 8);
-            Save.brandRep = Mathf.Max(0, Save.brandRep - 0.5f);
+            Save.brandRep = Mathf.Max(0, Save.brandRep - 1.5f);   // the street forgets you if nothing's moving
             if (UnityEngine.Random.value < 0.6f) NewMarketEvent();
             ClientsNewDay();
         }
@@ -101,11 +103,17 @@ namespace PocketPet
             return false;
         }
 
-        /// After any street sale: your brand's name gets around when the product's good.
-        void BrandSold(int g, int qty)
+        /// After any sale, yours or your crew's, bulk or bags: your brand's name gets around.
+        /// 3-star product builds it, 4 and 5 stars build it fast, 2-star (Vic's) knocks it down.
+        /// Selling hand to hand counts most (weight 4); crew and bulk bags count a little each.
+        void BrandSold(int g, int qty, float weight = 1f)
         {
-            if (string.IsNullOrEmpty(Save.brandName)) return;
-            Save.brandRep = Mathf.Clamp(Save.brandRep + qty * 0.08f * (Stars(g) - 2.5f), 0, 100);
+            if (string.IsNullOrEmpty(Save.brandName) || qty <= 0) return;
+            float before = Save.brandRep;
+            Save.brandRep = Mathf.Clamp(Save.brandRep + Mathf.Min(6f, qty * 0.01f * weight * (Stars(g) - 2.2f)), 0, 100);
+            int step = Mathf.FloorToInt(Save.brandRep / 10f);
+            if (step > Mathf.FloorToInt(before / 10f) && !Shooting)
+                Toast(Save.brandName + " is getting known: reputation " + step * 10 + "%. Every sale now pays " + BrandPct + "% more.");
         }
 
         // ---------- Regulars and VIPs ----------
@@ -132,7 +140,7 @@ namespace PocketPet
 
         void AfterStreetDeal(int g, int qty, string who)
         {
-            BrandSold(g, qty);
+            BrandSold(g, qty, 4f);
             if (buyerClient >= 0 && buyerClient < Save.clients.Count)
             {
                 var c = Save.clients[buyerClient];
@@ -241,7 +249,7 @@ namespace PocketPet
             DirtyEarn(vipPay);
             Save.dealSales += vipQty;
             Save.heat = Mathf.Min(100, Save.heat + 3);
-            BrandSold(vipGood, vipQty);
+            BrandSold(vipGood, vipQty, 4f);
             if (c != null)
             {
                 c.loyalty = Mathf.Min(100, c.loyalty + 12); c.deals++; c.lastDay = Save.day; c.misses = 0;
@@ -455,7 +463,7 @@ namespace PocketPet
             var bn = Ui.Label("Brand", stamp.transform, has ? Save.brandName.ToUpperInvariant() : "NO BRAND YET", 30, Save.brandColor == 6 ? Hud.Ink : Color.white, true);
             Hud.Fit(bn, 16);
             Ui.Place(bn.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(320, 44));
-            MiniBar(body, 150, 270, 340, "Street reputation " + Mathf.RoundToInt(Save.brandRep) + "%  ·  +" + Mathf.RoundToInt(Save.brandRep / 10f) + "% on every sale", Save.brandRep / 100f);
+            MiniBar(body, 150, 270, 340, "Street reputation " + Mathf.RoundToInt(Save.brandRep) + "%  ·  +" + BrandPct + "% on every sale, crew and bulk too", Save.brandRep / 100f);
             // Quality of each product in your stash.
             for (int g = 0; g < Goods.Length; g++)
             {
@@ -467,7 +475,7 @@ namespace PocketPet
                 var s = Ui.Label("Stars", row.transform, new string('★', Mathf.RoundToInt(Stars(g))) + new string('☆', 5 - Mathf.RoundToInt(Stars(g))), 20, Hud.Gold, true, TextAnchor.MiddleLeft);
                 Ui.Place(s.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(52, 0), new Vector2(150, 30));
             }
-            PicLine(body, new Vector2(0, -514), 640, "star", "Vic sells 2-star. Planes bring 3-star. Cook it yourself in the lab for up to 5.", 16, Hud.Muted);
+            PicLine(body, new Vector2(0, -514), 640, "star", has ? "Every bag sold at 3 stars or better builds reputation, 2-star (Vic's) hurts it, and it fades a little each day nothing moves. Planes bring 3 stars, 4 once Los Halcones trust you; cook up to 5." : "Name your brand to start building reputation. Every sale at 3 stars or better grows it, up to 25% more on every sale.", 16, Hud.Muted);
             var name = Hud.Pill(body, has ? "Rename" : "Name your brand", Hud.Mint, Hud.Ink, 22, OpenBrandName);
             Ui.Place((RectTransform)name.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(316, 66));
             var color = Hud.Pill(body, "Stamp color", new Color(1, 1, 1, 0.14f), Color.white, 22, BrandColorDial);
