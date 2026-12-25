@@ -16,6 +16,10 @@ namespace PocketPet
         public bool manager, checkedOut;
         public int days;                 // days on the job
         public int model;                // look seed
+        public int level;                // 1-15 (0: hired before staff could grow, see StaffGrowth.CatchUp)
+        public float xp;                 // shift points toward the next level
+        public int course;               // the class they're taking today: 0 none, 1 skill, 2 speed, 3 charm
+        public int upDay = -1, upStats;  // the day something last went up, and which stats (a bit each)
     }
 
     /// A loan on Maple Trust Bank's books.
@@ -67,6 +71,7 @@ namespace PocketPet
         public int boost, boostDays;     // temporary demand change (percent, days left)
         public int report = -1;          // pending weekly decision
         public int bonus;                // today's extra (shifts you worked)
+        public int workshopDay = -1;     // last day the whole team had a workshop
         public List<float> history = new List<float>();   // profit per day, last 14
         // Flagship numbers.
         public int capital, savings = 2, loanRate = 12, trucks = 1, fuel = 400, compartments;
@@ -111,6 +116,8 @@ namespace PocketPet
                 if (b.history == null) b.history = new List<float>();
                 if (b.rivalNews == null) b.rivalNews = "";
                 if (b.lastScore == null) b.lastScore = "";
+                var def = Ceo.Def(b.id);
+                if (def != null) StaffGrowth.CatchUp(b, def);
             }
         }
 
