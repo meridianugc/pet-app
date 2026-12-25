@@ -94,6 +94,9 @@ namespace PocketPet
         /// The open cut the ramp runs in: a hole in every sheet of ground above it.
         public Rect Cut => OnMap(Rect.MinMaxRect(RampX - Wall, RampA, RampX + Wall, Roof));
 
+        /// The whole of it, ramp and hall: nothing that lies lower than the street (the sea under a quay) may run through.
+        public Rect Whole => OnMap(Rect.MinMaxRect(bounds.xMin - 0.4f, RampA, bounds.xMax + 0.4f, bounds.yMax + 0.4f));
+
         public Vector3 LiftStand => Level(World(Cab.center.x, 0, Cab.yMax + 1.5f));
         public Vector3 LiftCab => Level(World(Cab.center.x, 0, Cab.center.y));
         static Vector3 Level(Vector3 p) { p.y = 0; return p; }
@@ -393,8 +396,19 @@ namespace PocketPet
             All.Add(Under(112, "cabin4", "Bear Creek Lodge", -1381.5f, 433.8f, 180, 3, 0, lodge, pine));
             All.Add(Under(113, "cabin5", "Elk Ridge Lodge", -1306.5f, 433.8f, 180, 3, 0, lodge, pine));
             // Abroad: known from the start, so the country leaves its ground open there. Built with the country (Town.LandBasements).
+            // In a row of houses the row leaves a gap for the ramp (Town.EuroBuilding). Cars can't get into the canal city, so
+            // its garage is where the causeway ends.
             All.Add(Under(114, "italy0", "Attico Navona", -94.5f, -9108.8f, 90, 3, 0, "#DCCFB4", "#B8664A"));
             All.Add(Under(117, "italy3", "Torre Montecielo", 2296.4f, -8043.8f, 0, 21, 0, "#B9A58A", "#8A5A3C", 50.27f));
+            All.Add(Under(115, "italy1", "Casa Oltrefiume", 650, -9292.7f, 0, 3, 0, "#CDB48E", "#6B4A32"));
+            All.Add(Under(116, "italy2", "Villa Limonaia", -2360, -8055.3f, 90, 3, 0, "#E4DAC4", "#C9A227", 55.08f));
+            All.Add(Under(118, "italy4", "Podere Val d'Oro", 2068.5f, -8275.8f, 90, 3, 0, "#C7A878", "#8A5A3C", 26.29f));
+            All.Add(Under(119, "italy5", "Palazzo sul Canale", 1802.2f, -9300, 90, 2.2f, 0, "#E8DDC8", "#9E3B2E"));
+            All.Add(Under(120, "sweden0", "Våning på Gamla Öya", 160, -21157.8f, 0, 3, 0, "#9A948A", "#C98A2E"));
+            All.Add(Under(121, "sweden1", "Söderloftet", -242.9f, -21660, 90, 3, 0, "#A39E98", "#24405E", 18));
+            All.Add(Under(122, "sweden2", "Villa Djurö", 656.5f, -20901.8f, 180, 3, 0, "#8B867C", "#3A5A3A"));
+            All.Add(Under(123, "sweden3", "Stugan vid sjön", -2689.5f, -21835.2f, 180, 3, 0, lodge, "#8E2A20"));
+            All.Add(Under(124, "sweden4", "Skärgårdsvillan", 2717.5f, -21661.7f, 0, 3, 0, lodge, "#2D5DA8"));
             All.Add(Under(125, "sweden5", "Fjällstugan", 444.7f, -27224.9f, 180, 1, 0, lodge, "#9E3529"));
         }
 

@@ -149,7 +149,29 @@ namespace PocketPet
 
         /// Puts a building in the open block. r is measured from the country's middle.
         public static void EuroBuilding(Rect r, string look, int floors, int seed, int paint = -1, int top = -1, string roof = null)
-            => EuroAdd(euroOpen, euroLand, r, euroOpen.At.y, look, floors, seed, 0, paint, top, roof);
+        {
+            foreach (var part in EuroLeft(euroLand, r)) EuroAdd(euroOpen, euroLand, part, euroOpen.At.y, look, floors, seed, 0, paint, top, roof);
+        }
+
+        /// What is left of a building where a row of houses opens for the ramp of a garage, or for a way through to its yard.
+        static List<Rect> EuroLeft(Abroad.Land l, Rect r)
+        {
+            var world = l.R(r.xMin, r.yMin, r.xMax, r.yMax); var left = new List<Rect> { world };
+            void Open(Rect gap, bool alongX)
+            {
+                for (int i = left.Count - 1; i >= 0; i--)
+                {
+                    var o = left[i]; if (!o.Overlaps(gap)) continue; left.RemoveAt(i); const float least = 4;
+                    if (alongX) { if (gap.xMin - o.xMin > least) left.Add(Rect.MinMaxRect(o.xMin, o.yMin, gap.xMin, o.yMax)); if (o.xMax - gap.xMax > least) left.Add(Rect.MinMaxRect(gap.xMax, o.yMin, o.xMax, o.yMax)); }
+                    else { if (gap.yMin - o.yMin > least) left.Add(Rect.MinMaxRect(o.xMin, o.yMin, o.xMax, gap.yMin)); if (o.yMax - gap.yMax > least) left.Add(Rect.MinMaxRect(o.xMin, gap.yMax, o.xMax, o.yMax)); }
+                }
+            }
+            foreach (var b in Basement.All) if (b.Far) Open(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 0.7f, b.RampA - 1, b.RampX + b.Wall + 0.7f, b.Roof + 1.5f)), Mathf.Abs(Mathf.DeltaAngle(b.Yaw, 0)) % 180 < 1);
+            // The home on Gamla Öya has its door on the yard: this is the way out to the lane.
+            Open(Rect.MinMaxRect(157.5f, -21108, 162.5f, -21097), true);
+            for (int i = 0; i < left.Count; i++) left[i] = new Rect(left[i].x - l.Origin.x, left[i].y - l.Origin.y, left[i].width, left[i].height);
+            return left;
+        }
 
         /// A building on its own, windows and doors all round (streets: the sides with a front, 1 S 2 N 4 W 8 E).
         public static void EuroAlone(Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets = 15, int paint = -1, int top = -1, string roof = null, float deep = 0.6f, bool shops = true)

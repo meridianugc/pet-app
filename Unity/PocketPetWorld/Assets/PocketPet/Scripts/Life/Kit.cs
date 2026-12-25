@@ -245,8 +245,10 @@ namespace PocketPet
             if (r.yMax < -5000)
                 foreach (var b in Basement.All)
                 {
-                    if (!b.Far || Mathf.Abs(y - b.Origin.y) > 1.5f || !b.Cut.Overlaps(r)) continue;
-                    foreach (var part in Basement.Without(new List<Rect> { r }, b.Cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
+                    // Lower than the street (the sea under a quay) it would run through the hall too.
+                    if (!b.Far || y > b.Origin.y + 1.5f || y < b.Origin.y - b.Deep - 1) continue;
+                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (!cut.Overlaps(r)) continue;
+                    foreach (var part in Basement.Without(new List<Rect> { r }, cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
                     return;
                 }
             Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
