@@ -22,7 +22,7 @@ namespace PocketPet
             Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception || type == LogType.Error) if (errors.Count < 40) errors.Add(type + ": " + msg + "\n" + stack); };
             Application.logMessageReceived += hook;
             int stars = 0;
-            void Hold() { if (gunOut) lastShotAt = Time.time; Save.wanted = stars; Save.hp = 100; if (stars == 0) copClock = cruiserClock = 99; }
+            void Hold() { if (gunOut) lastShotAt = Time.time; Save.wanted = stars; Save.hp = 100; if (stars == 0) copClock = cruiserClock = 99; foreach (var c in cruisers) c.Pinned = 0; }
             IEnumerator Play(float seconds) { float end = Time.time + seconds; while (Time.time < end) { Hold(); yield return null; } }
             IEnumerator Until(Func<bool> done, float seconds) { float end = Time.time + seconds; while (Time.time < end && !done()) { Hold(); yield return null; } }
             IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }

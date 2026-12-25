@@ -110,6 +110,7 @@ namespace PocketPet
             KennelAndSnowmobiles(); yield return null;
             Reindeer(); yield return null;
             yield return Abroad.FlushKits(L, kits, "Norrland");
+            yield return PocketPet.Town.EuroRoads(L, K, Height, new PocketPet.Town.EuroRoadLook { Asphalt = packed, Shoulder = snow, Line = snow, Gravel = packed, Snow = packed, Post = Shapes.Mat(Shapes.Hex("#E2762E"), 0.4f), Glint = white, Pole = Look.Wood("#6E5B48"), Wire = dark, Sign = white, Yellow = true });
             yield return Forest();
             Doors.Clear();
             Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A", true);
@@ -153,6 +154,17 @@ namespace PocketPet
             var xs = new List<float>(); for (float x = Town.xMin; x <= Town.xMax; x += 70) xs.Add(x);
             var zs = new List<float>(); for (float z = Town.yMin; z <= Town.yMax; z += 60) zs.Add(z);
             foreach (var x in xs) { for (float z = Town.yMin; z < Town.yMax; z += 100) K(x, z + 50).Ground(packed, L.R(x - 4, z, x + 4, z + 100), 0.03f, 0.5f); L.Roads.Add(L.R(x - 4, Town.yMin, x + 4, Town.yMax)); }
+            // Names for the map, and the plowed roads out to the ice hotel, the lake, the dogs and the fells.
+            string[] up = { "Gruvvägen", "Stationsgatan", "Geologgatan", "Kyrkogatan", "Föreningsgatan", "Skolgatan", "Bergmästaregatan", "Renstigen", "Fjällvägen", "Norrskensgatan" }, across = { "Järnvägsgatan", "Köpmangatan", "Snögatan", "Vintervägen", "Samegatan", "Lappgatan", "Polargatan", "Midnattsgatan", "Toppvägen", "Nordgatan", "Högalid" };
+            for (int i = 0; i < xs.Count; i++) PocketPet.Town.EuroRoad(L, up[i % up.Length], PocketPet.Town.WayStreet, 6.2f, i == 5, new Vector2(xs[i], Town.yMin), new Vector2(xs[i], Town.yMax));
+            for (int i = 0; i < zs.Count; i++) PocketPet.Town.EuroRoad(L, across[i % across.Length], PocketPet.Town.WayStreet, 6.2f, i == 0, new Vector2(Town.xMin, zs[i]), new Vector2(Town.xMax, zs[i]));
+            void Road(string name, float w, bool main, params Vector2[] p) => PocketPet.Town.EuroRoad(L, name, PocketPet.Town.WaySnow, w, main, p);
+            Vector2 V(float x, float z) => new Vector2(x, z);
+            Road("Isvägen", 7.2f, true, V(250, -220), V(120, -224), V(-40, -262), V(-190, -270), V(-232, -240));
+            Road("Sjövägen", 6, false, V(250, 20), V(80, 10), V(-120, -10), V(-420, -78), V(-640, -84));
+            Road("Hundspannsvägen", 6.6f, true, V(950, -160), V(1010, -156), V(1068, -128), V(1160, -120), V(1300, -60), V(1310, 120), V(1160, 176), V(1010, 176), V(950, 140));
+            Road("Fjällvägen norrut", 6.4f, false, V(600, 320), V(604, 430), V(520, 560), V(300, 640), V(40, 600), V(-220, 520), V(-520, 380), V(-760, 180), V(-960, -100), V(-960, -262), V(-640, -84));
+            L.Map.Add((L.R(Lake.xMin, Lake.yMin, Lake.xMax, Lake.yMax), Shapes.Hex("#B8DDF0"), 1)); L.Map.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), Shapes.Hex("#F1EDE6"), 1)); L.Map.Add((L.R(-3000, TrackZ - 2, 3000, TrackZ + 2), Shapes.Hex("#8A93A3"), 3));
             foreach (var z in zs) { for (float x = Town.xMin; x < Town.xMax; x += 100) K(x + 50, z).Ground(packed, L.R(x, z - 4, x + 100, z + 4), 0.035f, 0.5f); L.Roads.Add(L.R(Town.xMin, z - 4, Town.xMax, z + 4)); }
             K(600, -310).Ground(packed, L.R(Town.xMin, -330, Town.xMax, Town.yMin), 0.03f, 0.5f);
             int n = 0;
@@ -324,23 +336,19 @@ namespace PocketPet
 
         static IEnumerator Forest()
         {
-            int n = 0;
-            for (float x = -2980; x < 2980; x += 18)
-                for (float z = -1480; z < 1480; z += 18)
-                {
-                    float px = x + R(-7, 7), pz = z + R(-7, 7);
-                    if (Town.Contains(new Vector2(px, pz)) || Lake.Contains(new Vector2(px, pz))) continue;
-                    if (Mathf.Abs(pz - TrackZ) < 10) continue;
-                    if (px > -280 && px < -100 && pz > -380 && pz < -280) continue;   // Ishotellet
-                    if (px > 950 && px < 1130 && pz > -230 && pz < 310) continue;     // kennel and reindeer
-                    float h = Height(px, pz);
-                    if (h > 170) continue;                                            // above the tree line
-                    if (rnd.NextDouble() < 0.35f) continue;
-                    var at = P(px, h, pz);
-                    if (rnd.NextDouble() < 0.78f) PocketPet.Town.EuroTree(L, at, PocketPet.Town.EuroPlant.SnowSpruce, 8.4f * R(0.8f, 1.4f) * (h > 110 ? 0.6f : 1)); else PocketPet.Town.EuroTree(L, at, PocketPet.Town.EuroPlant.BareBirch, R(5.5f, 8));
-                    Solid(px - 0.35f, pz - 0.35f, px + 0.35f, pz + 0.35f);
-                    if (++n % 500 == 0) yield return null;
-                }
+            var keep = new List<Rect> { Rect.MinMaxRect(Town.xMin - 6, Town.yMin - 6, Town.xMax + 6, Town.yMax + 6), Rect.MinMaxRect(Lake.xMin - 3, Lake.yMin - 3, Lake.xMax + 3, Lake.yMax + 3), Rect.MinMaxRect(-3000, TrackZ - 9, 3000, TrackZ + 9),
+                Rect.MinMaxRect(-285, -385, -95, -270), Rect.MinMaxRect(950, -235, 1135, 310) };      // Ishotellet, the kennel and the reindeer
+            // Bare birches here and there along the roads, black and white against the snow.
+            foreach (var w in L.Ways)
+                if (w.Kind == PocketPet.Town.WaySnow)
+                    for (float s = 20; s < w.Len - 10; s += 23)
+                    {
+                        var c = w.At(s, out var d); var q = c + new Vector2(d.y, -d.x) * (rnd.NextDouble() < 0.5f ? 1 : -1) * (w.Width / 2 + R(3, 7)); float x = q.x - L.Origin.x, z = q.y - L.Origin.y; bool kept = L.NearWay(q, 2) != null || L.Hit(q);
+                        foreach (var r in keep) if (r.Contains(new Vector2(x, z))) kept = true; if (kept) continue;
+                        PocketPet.Town.EuroTree(L, G(x, z), PocketPet.Town.EuroPlant.BareBirch, R(5.5f, 8)); Solid(x - 0.3f, z - 0.3f, x + 0.3f, z + 0.3f);
+                    }
+            // Spruces bowed under snow, thinning out toward the tree line.
+            for (float x = -2990; x < 2900; x += 1495) yield return PocketPet.Town.EuroForest(L, Rect.MinMaxRect(x, -1480, x + 1495, 1480), Height, (px, pz) => { float h = Height(px, pz); return h > 170 ? 0 : h > 110 ? 0.45f : 0.72f; }, keep, PocketPet.Town.EuroWoods.Snow, 21 + (int)(x / 1000));
         }
 
         static void People()

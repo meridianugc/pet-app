@@ -524,11 +524,24 @@ namespace PocketPet
         /// True while physics owns the bones (a ragdoll after a gunshot): no clips, no head turns.
         public bool Limp { get; private set; }
 
+        /// Physics pulls the bones a little out of place, and the clips only turn most of them: without this somebody
+        /// getting up stays folded and stretched. Every bone goes back to where the model has it.
+        void BonesBack()
+        {
+            var prefab = Resources.Load<GameObject>("Packs/People/" + Model);
+            if (prefab == null || figure == null) return;
+            var at = new Dictionary<string, Transform>();
+            foreach (var t in prefab.GetComponentsInChildren<Transform>(true)) if (t != prefab.transform) at[t.name] = t;
+            foreach (var t in figure.GetComponentsInChildren<Transform>(true))
+                if (t != figure && at.TryGetValue(t.name, out var from)) { t.localPosition = from.localPosition; t.localRotation = from.localRotation; t.localScale = from.localScale; }
+        }
+
         /// Hands the skeleton to physics (true) or back to the clips (false).
         public void SetLimp(bool on)
         {
             if (Limp == on) return;
             Limp = on;
+            if (!on) BonesBack();
             if (anim != null) anim.enabled = !on;
             if (graph.IsValid()) { if (on) graph.Stop(); else graph.Play(); }
             foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>()) smr.updateWhenOffscreen = on;
