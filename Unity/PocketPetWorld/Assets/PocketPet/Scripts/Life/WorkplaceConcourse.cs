@@ -13,7 +13,7 @@ namespace PocketPet
         public const int ConGates = 8;
 
         /// Places you look at from over your shoulder, with a real ceiling.
-        public bool EyeLevel => Id == "greathall" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse;
+        public bool EyeLevel => Id == "greathall" || Id == "airport" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse;
         public bool IsConcourse => Id.StartsWith("concourse");
         public int Letter => IsConcourse ? Id[Id.Length - 1] - '0' : -1;
 
@@ -28,7 +28,7 @@ namespace PocketPet
         readonly List<(Vector3 at, float yaw)> conStands = new List<(Vector3, float)>();
 
         /// Where you stand coming off the plane at gate i, and which way you face.
-        public (Vector3 at, float yaw) GateStand(int i) => IsConcourse ? conStands[i % ConGates] : (GateDoor(i) + V(0, 0, -1.5f), 180);
+        public (Vector3 at, float yaw) GateStand(int i) => IsConcourse ? conStands[i % ConGates] : (GateDoor(i) + V(1.9f, 0, -2.6f), 196);
 
         static readonly string[] ConName = { "CONCOURSE A", "CONCOURSE B", "CONCOURSE C" };
         static readonly string[] ConMain = { "#B4573A", "#2B5D8A", "#3F6B4A" }, ConSoft = { "#E0B48E", "#A9C9DC", "#A9C49A" }, ConFloor = { "#D8C9B4", "#CDD3D6", "#CFCFBE" };
@@ -148,7 +148,7 @@ namespace PocketPet
         /// A walk-up shop, open at the front: x0..x1 wide and 7 deep, its front at local z 'front', going back along dir (+1 north, -1 south).
         void Shop(Kit k, string kind, float x0, float x1, float front, int dir)
         {
-            var (name, color, backHex) = ShopStyle[kind];
+            var (name, color, backHex) = Id == "airport" ? AwayShop(kind) : ShopStyle[kind];
             float w = x1 - x0, mid = (x0 + x1) / 2, face = dir > 0 ? 180 : 0; const float d = 7, h = 3.5f;
             Vector3 Q(float x, float y, float v) => P(x0 + x, y, front + dir * v);
             Material M(string hex, float s = 0.4f) => Shapes.Mat(Shapes.Hex(hex), s);

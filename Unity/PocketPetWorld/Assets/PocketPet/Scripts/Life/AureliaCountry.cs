@@ -324,8 +324,8 @@ namespace PocketPet
         {
             var lag = EuroTex.Water("#4F8C8A");
             for (float x = 1400; x < 3000; x += 200)
-                for (float z = -1500; z < 400; z += 200)
-                    K(x + 100, z + 100).Ground(lag, L.R(x, z, x + 200, Mathf.Min(z + 200, 400)), Town.OceanY, 0.25f);
+                for (float z = -1600; z < 400; z += 200)      // on the same squares the country is switched on and off by
+                    K(x + 100, z + 100).Ground(lag, L.R(x, Mathf.Max(z, -1500), x + 200, Mathf.Min(z + 200, 400)), Town.OceanY, 0.25f);
             L.Water.Add(L.R(1400, -1500, 3000, 400));
             var shore = Shapes.Mat(Shapes.Hex("#A99D84"), 0.1f);
             // The mainland shore along the city's edge.

@@ -64,7 +64,7 @@ namespace PocketPet
             // The other streets: banks and a lamp now and then.
             SideStreet("Lakeshore banks", true, PineLakeZ, 9, LodgeX, -1064, new[] { (ElkX, 7f), (-1172f, 7f) }, 30);
             SideStreet("North Road banks", true, PineNorthZ, 8, LodgeX, PineAveX, new[] { (ElkX, 7f) }, 30);
-            foreach (var x in new[] { LodgeX, ElkX, PineAveX }) SideStreet("Avenue banks", false, x, 8, PineLakeZ, PineNorthZ, new[] { (PineMainZ, 8f) }, 34);
+            foreach (var x in new[] { LodgeX, ElkX, PineAveX }) SideStreet("Avenue banks", false, x, 8, PineLakeZ, PineNorthZ, x == ElkX ? new[] { (PineMainZ, 8f), (225f, 16f) } : new[] { (PineMainZ, 8f) }, 34);   // the long gap is the gas station's driveway
             TownSquare();
         }
 
