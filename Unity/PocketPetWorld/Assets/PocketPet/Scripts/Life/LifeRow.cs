@@ -228,7 +228,7 @@ namespace PocketPet
             Toast("Now playing: " + title);
         }
         int jukeAt = -1;
-        /// Real records, all old enough to belong to everyone (Resources/PocketPet/Jukebox/CREDITS.txt).
-        static readonly (string file, string title)[] JukeSongs = { ("dipper", "Dippermouth Blues, King Oliver, 1923"), ("livery", "Livery Stable Blues, Original Dixieland Jass Band, 1917"), ("maple", "Maple Leaf Rag, the Marine Band, 1906"), ("tiger", "Tiger Rag, Original Dixieland Jass Band, 1918") };
+        /// Songs anyone may use (Resources/PocketPet/Jukebox/CREDITS.txt).
+        static readonly (string file, string title)[] JukeSongs = { ("ragtime", "Ragtime! Jazz, Tarush Singhal"), ("jazzy", "Jazzy Blues, LushoGames"), ("swing", "Catchy Swing, Doge"), ("blues", "Blues, Pro Sensory") };
     }
 }

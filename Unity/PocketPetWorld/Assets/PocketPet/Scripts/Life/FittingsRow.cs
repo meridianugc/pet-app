@@ -165,7 +165,7 @@ namespace PocketPet
                 var top = new Pen(p.K, 0, 0) { At = p.P(-w * 0.04f, 1.18f, d * 0.08f), Turn = p.Turn * Quaternion.Euler(-26, 0, 0) }; Soft(top, Steel, 0, 0, 0, w * 0.88f, 0.12f, d * 0.5f, 0.05f); Soft(top, Cloth("#D8CFBC"), 0, -0.07f, 0, w * 0.84f, 0.04f, d * 0.46f, 0.018f); top.Tube(Dark, V(-w * 0.2f, 0.05f, -d * 0.33f), V(w * 0.2f, 0.05f, -d * 0.33f), 0.017f, 9);
                 foreach (int e in new[] { -1, 1 }) top.Tube(Dark, V(e * w * 0.2f, 0.05f, -d * 0.33f), V(e * w * 0.2f, 0.05f, -d * 0.2f), 0.012f, 7);
                 p.Tube(body, V(w * 0.3f, 0.6f, d * 0.32f), V(w * 0.3f, h, d * 0.3f), 0.05f, 12); p.Tube(body, V(w * 0.3f, h, d * 0.3f), V(-w * 0.04f, 1.27f, d * 0.08f), 0.04f, 10);
-                foreach (int e in new[] { -1, 1 }) p.Box(Steel, e * 0.14f + w * 0.05f, 0.06f, -d * 0.52f, 0.18f, 0.03f, 0.2f, true); p.Tube(Copper, V(w * 0.38f, 0.2f, d * 0.3f), V(w * 0.38f, h + 0.5f, d * 0.4f), 0.018f, 8);
+                foreach (int e in new[] { -1, 1 }) p.Box(Steel, e * 0.14f + w * 0.05f, 0.06f, -d * 0.52f, 0.18f, 0.03f, 0.2f, true); p.Tube(Copper, V(w * 0.42f, 0.3f, d * 0.2f), V(w * 0.42f, 0.3f, d * 0.45f), 0.018f, 8); p.Tube(Copper, V(w * 0.42f, 0.3f, d * 0.45f), V(w * 0.42f, h + 0.9f, d * 0.45f), 0.018f, 8);
                 Disc(p, White, w * 0.16f, 0.48f, -d * 0.2f, 0.05f, 0.02f, 18); p.Box(Pt("#D8303C", 0.4f), w * 0.16f, 0.49f, -d * 0.225f, 0.006f, 0.05f, 0.003f, true);
                 Soft(p, Cloth(Laundry[(seed * 2 + 1) % Laundry.Length]), -w * 0.12f, 0.895f, -d * 0.12f, w * 0.5f, 0.025f, d * 0.48f, 0.01f);
             }
