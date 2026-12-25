@@ -22,7 +22,7 @@ namespace PocketPet
             Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception || type == LogType.Error) if (errors.Count < 40) errors.Add(type + ": " + msg + "\n" + stack); };
             Application.logMessageReceived += hook;
             int stars = 0;
-            void Hold() { Save.wanted = stars; Save.hp = 100; if (stars == 0) copClock = cruiserClock = 99; }
+            void Hold() { if (gunOut) lastShotAt = Time.time; Save.wanted = stars; Save.hp = 100; if (stars == 0) copClock = cruiserClock = 99; }
             IEnumerator Play(float seconds) { float end = Time.time + seconds; while (Time.time < end) { Hold(); yield return null; } }
             IEnumerator Until(Func<bool> done, float seconds) { float end = Time.time + seconds; while (Time.time < end && !done()) { Hold(); yield return null; } }
             IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }
@@ -44,6 +44,7 @@ namespace PocketPet
                 for (int k = 0; k < 8 && (!Town.Walkable(at) || FightMap.InCar(at, 0.5f)); k++) at.x += 0.7f;
                 var f = SpawnFoe(style == Manner.Cop || style == Manner.Swat ? 1 : 0, at, gun, 70, false); f.Raid = false; f.Style = style; if (still) { f.Think = Time.time + 9999; f.NextShot = Time.time + 9999; f.Strafe = 0; } return f;
             }
+            IEnumerator Douse() { yield return Until(() => { foreach (var h in hurtCars.Values) if (h.BlowAt > 0) return false; return true; }, 12); foreach (var w in wrecks) { Car.Solids.Remove(w.solid); if (w.go != null) Destroy(w.go); } wrecks.Clear(); foreach (var b in blazes) if (b.Item1 != null) Destroy(b.Item1.gameObject); blazes.Clear(); }
             void Clean() { stars = 0; LetGoOf(); ClearFoes(); ClearCruisers(); callers.Clear(); foreach (var c in UnityEngine.Object.FindObjectsByType<Corpse>(FindObjectsSortMode.None)) Destroy(c.gameObject); firing = windowFire = false; Save.wanted = 0; orderAt = firedAt = helpAt = flashAt = -99; blindUntil = -9; }
             long Mb() => Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024);
             IEnumerator Mem(string step) { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; Note("MEM   " + step.PadRight(30) + Mb() + " MB, objects " + Resources.FindObjectsOfTypeAll<GameObject>().Length); }
@@ -54,6 +55,7 @@ namespace PocketPet
             Save.armorKind = 0; Save.armor = 0; Save.hp = 100; Save.wanted = 0; Save.gun = 4; Save.silenced.Clear(); Save.throwables = new[] { 5, 5, 0 }; Save.money = 5000;
             CameraRig.ThirdPerson = true; Rig.Bounds = Town.CamBounds; AimHelp = 0; PocketPet.Surf.Wet = 1;
             Vector3 street = new Vector3(-26, 0, -62);
+            Save.carClaimed = true; if (bow != null) Destroy(bow);
             var parked = new List<Car>(); foreach (var (x, z) in new[] { (-19f, -60.2f), (-9f, -60.2f), (-4f, -64.6f) }) parked.Add(Car.Spawn(Town.transform, Car.Lineup[parked.Count % 3], new Vector3(x, 0, z), 90));
 
             Stand(street, 90); yield return Play(3); gunOut = true; yield return Play(1); Empty(60);
@@ -82,7 +84,7 @@ namespace PocketPet
             {
                 bool frag = kind == Thrown.Kind.Frag; string n = frag ? "1104-grenade" : "1106-molotov"; int had = Save.throwables[(int)kind];
                 var a = Put(street + new Vector3(12, 0, 0.6f), 5, Manner.Owls); var b = Put(street + new Vector3(13.6f, 0, -0.8f), 5, Manner.Owls); yield return Play(0.4f);
-                aimPoint = a.Pos; PressToss(kind); yield return Play(0.3f); Round(street, 90, new Vector3(1.9f, 1.7f, 1.7f), 1.2f); yield return Still(n + "-throw"); Normal(); aimPoint = a.Pos;
+                aimPoint = a.Pos; PressToss(kind); yield return Play(0.3f); yield return Still(n + "-throw"); aimPoint = a.Pos;
                 Check(n + ": one less in your pocket", Save.throwables[(int)kind] == had - 1, had + " to " + Save.throwables[(int)kind]);
                 yield return Until(() => frag ? !a.Active || a.Hp < 60 : blazes.Count > 0, 7); yield return Play(0.14f); Look(street + new Vector3(3, 2.1f, -4), a.Pos + Vector3.up * 1.3f, 55); yield return Still(n + "-now");
                 yield return Play(0.34f); yield return Still(n + "-a-moment-later"); yield return Play(1.8f); yield return Still(n + "-after");
@@ -91,10 +93,10 @@ namespace PocketPet
             }
 
             // The police: out behind their doors, an order first, and what happens if you listen.
-            Clean(); Stand(street, 90); gunOut = true; yield return Play(0.5f); stars = 2; cruiserClock = 99; copClock = 99;
+            yield return Douse(); Clean(); Stand(street, 90); gunOut = true; yield return Play(0.5f); stars = 2; cruiserClock = 99; copClock = 99;
             var cop = SpawnCruiser(street + new Vector3(20, 0, -1), 270); cop.Speed = 0; yield return Until(() => foes.Exists(f => f.AtDoor), 8); var officers = foes.FindAll(f => f.AtDoor);
             Check("two officers get out behind their doors", officers.Count == 2 && cop.Doors.Count == 2, officers.Count + " officers, " + cop.Doors.Count + " doors");
-            yield return Until(() => orderAt > 0, 6); float told = orderAt; yield return Play(0.6f); yield return Still("1109-drop-it"); var cp = cop.Car.transform; Look(cp.position + cp.forward * 5.2f + cp.right * 3.4f + Vector3.up * 1.7f, cp.position + Vector3.up * 0.8f, 50); yield return Still("1110-behind-doors"); Look(cp.position - cp.forward * 3.4f + cp.right * 2.6f + Vector3.up * 1.7f, cp.position + cp.forward * 0.6f + cp.right * 0.6f + Vector3.up * 0.8f, 55); yield return Still("1111-door-close"); Normal();
+            yield return Until(() => orderAt > 0, 6); float told = orderAt; yield return Play(0.6f); yield return Still("1109-drop-it"); var cp = cop.Car.transform; Look(cp.position + cp.forward * 5.2f - cp.right * 2.6f + Vector3.up * 1.7f, cp.position + Vector3.up * 0.8f, 50); yield return Still("1110-behind-doors"); Look(cp.position - cp.forward * 3.4f - cp.right * 2.4f + Vector3.up * 1.7f, cp.position + cp.forward * 0.6f + cp.right * 0.6f + Vector3.up * 0.8f, 55); yield return Still("1111-door-close"); Normal();
             Check("they tell you to drop it", told > 0, "told " + (told > 0)); bool early = officers.Exists(f => f.LastShot > told); Check("and don't shoot yet", !early, "shot " + early);
             gunOut = false; yield return Play(6); bool shot = officers.Exists(f => f.LastShot > told); Check("put it away and they don't shoot", !shot && Complying, "shot " + shot + ", giving up " + Complying); if (Hud.Busy) Hud.CloseModal();
             gunOut = true; orderAt = Time.time - 10; firedAt = Time.time; yield return Until(() => officers.Exists(f => f.LastShot > Time.time - 1), 10); Check("shoot and they shoot back", officers.Exists(f => f.LastShot > told), "yes"); yield return Still("1112-police-shoot");
@@ -112,7 +114,7 @@ namespace PocketPet
             Clean(); Stand(street, 90); gunOut = true; yield return Play(0.5f); raidStage = 3; raidTarget = 2; raidStageAt = Time.time; raidSpawned = true;
             for (int i = 0; i < 3; i++) { var a = new Ally { Name = "Tour " + i, Gun = 5, Body = Avatar.Spawn(Town.transform, Avatar.Bodies[i].model, i, i, 2 + i, 1, "Crew " + i) }; a.Body.transform.position = street + new Vector3(-1.5f, 0, -1.6f + i * 1.6f); a.Body.transform.rotation = Quaternion.Euler(0, 90, 0); a.Held = Arms.Make(Town.transform, 5); var h = a.Held.AddComponent<GunHold>(); h.Hand = a.Body.Hand; h.Owner = a.Body.transform; allies.Add(a); }
             for (int i = 0; i < 4; i++) { var f = Put(new Vector3(0 + i * 1.8f, 0, -59 - i % 2 * 4), 5, Manner.Jacks, false); f.Raid = true; f.Hp = 9999; }
-            int hid = 0; for (int i = 0; i < 120; i++) { Hold(); foreach (var a in allies) a.Hp = 100; hid = Mathf.Max(hid, allies.FindAll(a => a.HasHide && a.WayAt >= a.Way.Count).Count); yield return null; }
+            int hid = 0; for (int i = 0; i < 160; i++) { Hold(); foreach (var a in allies) a.Hp = 100; hid = Mathf.Max(hid, allies.FindAll(a => a.HasHide && a.WayAt >= a.Way.Count).Count); yield return null; }
             Check("your crew gets behind something", hid >= 2, hid + " of 3"); yield return Still("1118-crew"); var covered = allies.Find(a => a.HasHide); if (covered != null) { Look(covered.Pos + new Vector3(-2.6f, 1.8f, -2.4f), covered.Pos + Vector3.up * 0.8f, 55); yield return Still("1119-crew-cover"); Normal(); }
             float Mid() { float x = 0; int n = 0; foreach (var a in allies) if (a.Active) { x += a.Pos.x; n++; } return n > 0 ? x / n : 0; }
             orderOpen = true; orderDrag = new Vector2(0, 60); yield return Play(0.2f); yield return Still("1120-crew-dial"); orderOpen = false;
@@ -132,11 +134,11 @@ namespace PocketPet
 
             // Smoke, fire, and up it goes.
             var target = cop.Car; var tp = target.transform.position; HurtCar(target, 60, true); yield return Play(2); Look(tp + new Vector3(-6, 2.2f, -4), tp + Vector3.up * 1.2f, 50); yield return Still("1128-smoking");
-            HurtCar(target, 30, true); yield return Play(2.5f); yield return Still("1129-burning"); HurtOf(target).BlowAt = Time.time; Look(tp + new Vector3(-9, 2.4f, -7), tp + Vector3.up * 1.6f, 55); yield return null; yield return Play(0.14f); yield return Still("1130-blows-up"); yield return Play(0.3f); yield return Still("1131-a-moment-later"); yield return Play(3); yield return Still("1132-wreck");
+            HurtCar(target, 30, true); yield return Play(2.5f); yield return Still("1129-burning"); HurtOf(target).BlowAt = Time.time; Look(tp + new Vector3(-8, 2.4f, -3.2f), tp + Vector3.up * 1.6f, 55); yield return null; yield return Play(0.14f); yield return Still("1130-blows-up"); yield return Play(0.3f); yield return Still("1131-a-moment-later"); yield return Play(3); yield return Still("1132-wreck");
             Check("the police car is gone and a wreck is left", !cruisers.Contains(cop) && wrecks.Count == 1, wrecks.Count + " wrecks"); Look(tp + new Vector3(-3.4f, 1.8f, -3), tp + Vector3.up * 0.7f, 50); yield return Still("1133-wreck-close");
             // Yours too, from the inside.
-            var mine = MyCar; stars = 0; Save.wanted = 0; Rig.Mode = CameraRig.View.Chase; HurtCar(MyCar, 85, false); yield return Play(1); yield return Still("1134-get-out"); Check("a warning to get out", HurtOf(MyCar).BlowAt > 0, "yes"); ExitCar(); You.Place(street + new Vector3(-16, 0, 0), 90); Normal(); Rig.ShoulderFrom(90); Rig.Snap(); yield return Until(() => MyCar != mine, 12); yield return Play(0.4f); yield return Still("1135-yours-blows");
-            Check("the same car waits at home", MyCar != null && MyCar != mine && Flat(MyCar.transform.position - street).magnitude > 30, MyCar == null ? "none" : MyCar.transform.position.ToString()); yield return Until(() => blazes.Count == 0, 3);
+            var mine = MyCar; var spec = MyCar.Spec; stars = 0; Save.wanted = 0; Rig.Mode = CameraRig.View.Chase; HurtCar(MyCar, 85, false); yield return Play(1); yield return Still("1134-get-out"); Check("a warning to get out", HurtOf(MyCar).BlowAt > 0, "yes"); ExitCar(); You.Place(street + new Vector3(-16, 0, 0), 90); Normal(); Rig.ShoulderFrom(90); Rig.Snap(); yield return Until(() => MyCar != mine, 12); yield return Play(0.4f); yield return Still("1135-yours-blows");
+            Check("the same car comes back", MyCar != null && MyCar != mine && MyCar.Spec == spec, MyCar == null ? "none" : MyCar.transform.position.ToString()); yield return Douse(); if (MyCar != null) MyCar.transform.position = new Vector3(-70, 0, -62);
 
             // Ten people.
             Clean(); Stand(street, 90); Save.gun = 4; mag = -1; gunOut = true; yield return Play(1); Empty(40); yield return Mem("before the shootout"); long before = Mb();

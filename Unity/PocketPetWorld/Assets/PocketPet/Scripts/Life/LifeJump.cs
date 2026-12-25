@@ -46,7 +46,7 @@ namespace PocketPet
             You.Leaper = LeapMove;
         }
 
-        bool CanJump => OnFootFree && !gunOut && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
+        bool CanJump => OnFootFree && !HandsBusy && !gunOut && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
 
         void Jump()
         {
@@ -170,7 +170,7 @@ namespace PocketPet
                 leapNear = Mathf.Clamp01((over.Near - 0.1f) / far); leapFar = Mathf.Clamp(over.Far / far, leapNear + 0.05f, 0.95f);
                 leapHeight = over.Top + 0.05f;
                 leapTime = Mathf.Clamp(far / speed, 0.55f, 1.15f);
-                if (Falling) leapTime = Mathf.Max(0.6f, leapTime * 0.7f) + Mathf.Sqrt(2 * over.Drop / 9.8f);
+                if (LeapFalls) leapTime = Mathf.Max(0.6f, leapTime * 0.7f) + Mathf.Sqrt(2 * over.Drop / 9.8f);
                 Sfx("impactGeneric_light_000", 0.4f);
             }
             else
@@ -182,20 +182,20 @@ namespace PocketPet
             }
             You.Look.SetRate(0.85f / Mathf.Min(leapTime, 1.1f));
             You.InAir = true;
-            ParkingGarage.OffTheSide = Falling;
+            ParkingGarage.OffTheSide = LeapFalls;
         }
 
         /// Off an upper floor: you really come down, and the view comes with you.
-        bool Falling => leapOver && over.Drop > 1.3f;
+        bool LeapFalls => leapOver && over.Drop > 1.3f;
         /// When you let go of the railing and start to fall, from 0 to 1.
-        float LetGo => 1 - Mathf.Sqrt(2 * over.Drop / 9.8f) / leapTime;
+        float LetGoAt => 1 - Mathf.Sqrt(2 * over.Drop / 9.8f) / leapTime;
 
         /// How high the feet are above the ground (above the falling line, going down).
         float LeapUp()
         {
             float k = Mathf.Clamp01(leapAt);
             if (!leapOver) return leapHeight * 4 * k * (1 - k);
-            if (Falling) { float u = Mathf.Clamp01(k / LetGo); return leapHeight * Mathf.Clamp01(3.2f * u) * (k < LetGo ? 1 : Mathf.Clamp01(1 - (k - LetGo) / (1 - LetGo))); }
+            if (LeapFalls) { float u = Mathf.Clamp01(k / LetGoAt); return leapHeight * Mathf.Clamp01(3.2f * u) * (k < LetGoAt ? 1 : Mathf.Clamp01(1 - (k - LetGoAt) / (1 - LetGoAt))); }
             // Up by the time you reach it, level across it, down past it.
             float up = Mathf.SmoothStep(0, 1, Mathf.Clamp01(k / Mathf.Max(0.04f, leapNear))), down = Mathf.SmoothStep(0, 1, Mathf.Clamp01((1 - k) / Mathf.Max(0.04f, 1 - leapFar)));
             return leapHeight * Mathf.Min(up, down);
@@ -208,11 +208,11 @@ namespace PocketPet
             leapAt += dt / leapTime;
             if (!leapOver) { if (leapAt >= 1) EndLeap(true); return false; }
             float k = Mathf.Clamp01(leapAt);
-            var p = Vector3.Lerp(leapFrom, leapTo, Falling ? Across(k) : k);
+            var p = Vector3.Lerp(leapFrom, leapTo, LeapFalls ? Across(k) : k);
             float y = 0;
-            if (Falling)
+            if (LeapFalls)
             {
-                float t = Mathf.Max(0, k - LetGo) * leapTime;
+                float t = Mathf.Max(0, k - LetGoAt) * leapTime;
                 y = Mathf.Max(groundTo, groundFrom - 4.9f * t * t);
             }
             You.transform.position = leapLast = new Vector3(p.x, y, p.z);
@@ -223,11 +223,11 @@ namespace PocketPet
         }
 
         /// Over the railing first, then out and down.
-        float Across(float k) => k < LetGo ? Mathf.Lerp(0, Mathf.Lerp(leapFar, 1, 0.3f), k / LetGo) : Mathf.Lerp(Mathf.Lerp(leapFar, 1, 0.3f), 1, (k - LetGo) / (1 - LetGo));
+        float Across(float k) => k < LetGoAt ? Mathf.Lerp(0, Mathf.Lerp(leapFar, 1, 0.3f), k / LetGoAt) : Mathf.Lerp(Mathf.Lerp(leapFar, 1, 0.3f), 1, (k - LetGoAt) / (1 - LetGoAt));
 
         void EndLeap(bool landed)
         {
-            bool fell = Falling; float drop = over.Drop;
+            bool fell = LeapFalls; float drop = over.Drop;
             // Cut short (a door, a call, a menu): back on your feet on the nearer side, unless something already moved you.
             if (leapOver && (landed || (You.transform.position - leapLast).sqrMagnitude < 0.01f)) { var p = landed ? leapTo : leapAt * 2 < leapNear + leapFar ? leapFrom : leapTo; p.y = 0; You.transform.position = p; }
             leapAt = -1; leapOver = false; leapScan = 0;

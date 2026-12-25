@@ -35,7 +35,7 @@ namespace PocketPet
         public static readonly string[] BottomColors = { "#2D3A52", "#3B3B3F", "#6B5B4B", "#4E6E9E", "#C9B79C", "#7A2E3A", "#2F4F3A", "#E8E4DC" };
         /// Uniform colors, picked with indexes of 100 and up so the creator's swatches stay as they are:
         /// 100 olive drab, 101 desert tan, 102 navy blue, 103 dress green, 104 drill sergeant khaki.
-        public static readonly string[] Uniforms = { "#56663F", "#B49A6C", "#22304A", "#3E4A33", "#8A7A55", "#D6D9D4" };   // ...105 winter white
+        public static readonly string[] Uniforms = { "#56663F", "#B49A6C", "#22304A", "#3E4A33", "#8A7A55", "#D6D9D4", "#1C1E22" };   // ...105 winter white, 106 SWAT black
         static string TopHex(int i) => i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : TopColors[Mathf.Abs(i) % TopColors.Length];
         static string BottomHex(int i) => i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : BottomColors[Mathf.Abs(i) % BottomColors.Length];
 
