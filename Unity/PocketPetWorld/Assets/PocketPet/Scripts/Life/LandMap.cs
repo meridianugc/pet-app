@@ -15,11 +15,36 @@ namespace PocketPet
         /// A door you can walk up to: where you stand and the way you face it. Everything is in world meters.
         [Serializable] public class Door { public string id; public float x, y, z, face; public Vector3 Stand => new Vector3(x, y, z); }
 
+        /// A street name on the map: where it is written and how it is turned.
+        [Serializable] public class Street { public string name; public float x, z, tilt; public bool main; }
+        /// Somewhere worth finding. `id` is set for a home ("italy2") or business ("hotel") you can own.
+        [Serializable] public class Place { public string name, cat, pic, id; public float x, z, sx, sy, sz, face; public Vector2 At => new Vector2(x, z); public Vector3 Stand => new Vector3(sx, sy, sz); }
+
         public string id;
-        public List<Area> shapes = new List<Area>(), roads = new List<Area>(), water = new List<Area>(), dry = new List<Area>(), canals = new List<Area>(), districts = new List<Area>();
-        public List<Pin> pins = new List<Pin>(), spots = new List<Pin>();
+        public Area area;
+        public List<Area> districts = new List<Area>();
+        public List<Street> streets = new List<Street>();
+        public List<Place> places = new List<Place>();
         public List<Door> doors = new List<Door>();
-        public float airX, airZ;
+        /// The drawn map: ax, az, bx, bz and half width of every strip in tenths of a meter, and which of `colors` it has.
+        public int[] strips; public int[] paint; public string[] colors;
+        public float airX, airY, airZ, taxiX, taxiZ;
+
+        List<MapArt.Bit> bits;
+
+        /// The country's map as strips, ready for MapArt.
+        public List<MapArt.Bit> Bits
+        {
+            get
+            {
+                if (bits != null) return bits;
+                bits = new List<MapArt.Bit>(paint.Length);
+                var c = Array.ConvertAll(colors, h => (Color32)Shapes.Hex(h));
+                for (int i = 0; i < paint.Length; i++)
+                    bits.Add(new MapArt.Bit { A = new Vector2(strips[i * 5] / 10f, strips[i * 5 + 1] / 10f), B = new Vector2(strips[i * 5 + 2] / 10f, strips[i * 5 + 3] / 10f), Half = strips[i * 5 + 4] / 10f, C = c[paint[i]] });
+                return bits;
+            }
+        }
 
         static readonly Dictionary<string, LandMap> loaded = new Dictionary<string, LandMap>();
 
@@ -43,21 +68,32 @@ namespace PocketPet
             return null;
         }
 
-        /// Reads a country that is built right now.
+        /// Reads a country that is built right now. Its places are added by Life, which knows what they are.
         public static LandMap From(Abroad.Land l, Dictionary<string, Aurelia.DoorSpot> doors)
         {
-            Area A(Rect r, string color = "", int layer = 0, string name = "") => new Area { x = r.x, z = r.y, w = r.width, h = r.height, color = color, layer = layer, name = name };
-            string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
-            var m = new LandMap { id = l.Id, airX = l.DoorStand.x, airZ = l.DoorStand.z };
-            foreach (var (area, color, layer) in l.Map) m.shapes.Add(A(area, Hex(color), layer));
-            foreach (var r in l.Roads) m.roads.Add(A(r));
-            foreach (var r in l.Water) m.water.Add(A(r));
-            foreach (var r in l.Dry) m.dry.Add(A(r));
-            foreach (var r in l.Canals) m.canals.Add(A(r));
-            foreach (var (r, name) in l.Districts) m.districts.Add(A(r, "", 0, name));
-            foreach (var (at, color, label) in l.Pins) m.pins.Add(new Pin { x = at.x, z = at.y, color = Hex(color), name = label });
-            foreach (var (name, at, _) in l.Spots) m.spots.Add(new Pin { x = at.x, z = at.z, color = "#FFD166", name = name });
+            Area A(Rect r, string name = "") => new Area { x = r.x, z = r.y, w = r.width, h = r.height, name = name };
+            var m = new LandMap { id = l.Id, area = A(l.Area), airX = l.DoorStand.x, airY = l.DoorStand.y, airZ = l.DoorStand.z, taxiX = l.Taxi.x, taxiZ = l.Taxi.z };
+            foreach (var (r, name) in l.Districts) m.districts.Add(A(r, name));
             foreach (var d in doors) if (d.Value.Ok) m.doors.Add(new Door { id = d.Key, x = d.Value.Stand.x, y = d.Value.Stand.y, z = d.Value.Stand.z, face = d.Value.Face });
+            var all = MapArt.Of(l); var strip = new List<int>(); var paint = new List<int>(); var colors = new List<string>();
+            int T(float v) => Mathf.RoundToInt(v * 10);
+            foreach (var b in all)
+            {
+                string c = "#" + ColorUtility.ToHtmlStringRGBA(b.C); int k = colors.IndexOf(c); if (k < 0) { k = colors.Count; colors.Add(c); }
+                strip.Add(T(b.A.x)); strip.Add(T(b.A.y)); strip.Add(T(b.B.x)); strip.Add(T(b.B.y)); strip.Add(T(b.Half)); paint.Add(k);
+            }
+            m.strips = strip.ToArray(); m.paint = paint.ToArray(); m.colors = colors.ToArray();
+            foreach (var w in l.Ways)
+            {
+                if (string.IsNullOrEmpty(w.Name)) continue;
+                int n = Mathf.Max(1, Mathf.RoundToInt(w.Len / (w.Main ? 520 : 420)));
+                for (int i = 0; i < n; i++)
+                {
+                    var at = w.At(w.Len * (i + 0.5f) / n, out var d); float tilt = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                    if (tilt > 90) tilt -= 180; else if (tilt < -89) tilt += 180;
+                    m.streets.Add(new Street { name = w.Name, x = at.x, z = at.y, tilt = tilt, main = w.Main });
+                }
+            }
             return m;
         }
     }
