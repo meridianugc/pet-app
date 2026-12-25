@@ -1,18 +1,29 @@
+ok    The Vantage garage: down the ramp on foot and into the elevator, 21 s, started above True, 5.0 m down in the hall, at (560.6, 0.0, 323.3)
+ok    Maple Lane garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (10.0, 0.0, -30.5)
+ok    Willow Circle garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (72.4, 0.0, -251.0)
+ok    Cedar Cottage garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-10.6, 0.0, 165.0)
+ok    Bluff House garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-490.4, 0.0, -625.6)
+ok    Sea Glass  ·  Sunset Point garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-378.1, 0.0, -680.0)
+ok    The Overlook  ·  Casa Marea garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-279.0, 0.0, -678.5)
+ok    Cliffside Manor garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-210.1, 0.0, -667.3)
+ok    Snowberry garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1432.5, 0.0, 468.9)
+ok    Fir Hollow garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1382.5, 0.0, 468.9)
+ok    Aspen Ridge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1338.5, 0.0, 468.9)
+ok    The Lookout garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1294.5, 0.0, 468.9)
+ok    Bear Creek Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1389.5, 0.0, 408.9)
+ok    Elk Ridge Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1314.5, 0.0, 408.9)
 ok    Airport Station (319, 595): in, and still in with the stick held
 ok    Airport Station (319, 595): out by the same door, and still out with the stick held
 closed Aspen Ridge A-frame (-1336, 447): You don't own it
-FAILED Aspen Ridge garage (-1339, 469): walk in from 0.6 m off the middle, stopped at (-1339.5, 0.0, 461.0), door at (-1338.5, 0.0, 469.0)
 ok    Aurora Financial Center (440, 234): in, and still in with the stick held
 ok    Aurora Financial Center (440, 234): out by the same door, and still out with the stick held
 ok    Bayside Yachts (700, -634): in, and still in with the stick held
 ok    Bayside Yachts (700, -634): out by the same door, and still out with the stick held
-FAILED Bear Creek Lodge garage (-1390, 409): walk in from -0.6 m off the middle, stopped at (-1390.1, 0.0, 416.4), door at (-1389.5, 0.0, 408.8)
 closed Bear Creek Lodge (-1395, 434): You don't own it
 ok    Black Bear Brewing Co. (-1423, 292): in, and still in with the stick held
 ok    Black Bear Brewing Co. (-1423, 292): out by the same door, and still out with the stick held
 ok    Bloom & Co. (1440, -42): in, and still in with the stick held
 ok    Bloom & Co. (1440, -42): out by the same door, and still out with the stick held
-FAILED Bluff House garage (-491, -626): walk in from 0.6 m off the middle, stopped at (-482.5, 0.0, -626.6), door at (-490.5, 0.0, -625.6)
 closed Bluff House (-436, -650): You don't own it
 ok    Bolt Burger (1177, -211): in, and still in with the stick held
 ok    Bolt Burger (1177, -211): out by the same door, and still out with the stick held
@@ -20,12 +31,10 @@ ok    Brightline Logistics (991, -272): in, and still in with the stick held
 ok    Brightline Logistics (991, -272): out by the same door, and still out with the stick held
 closed Brightside Co. (2, -107): You don't work here yet
 closed Casa Marea (-241, -650): You don't own it
-FAILED Cedar Cottage garage (-11, 165): walk in from -0.6 m off the middle, stopped at (-18.5, 0.0, 164.1), door at (-10.5, 0.0, 165.1)
 ok    Cedar Cottage (-40, 190): in, and still in with the stick held
 ok    Cedar Cottage (-40, 190): out by the same door, and still out with the stick held
 ok    Channel 9 News (1364, 162): in, and still in with the stick held
 ok    Channel 9 News (1364, 162): out by the same door, and still out with the stick held
-FAILED Cliffside Manor garage (-210, -667): walk in from 0.6 m off the middle, stopped at (-209.4, 0.0, -659.8), door at (-210.0, 0.0, -667.4)
 ok    Club Nova (500, -166): in, and still in with the stick held
 ok    Club Nova (500, -166): out by the same door, and still out with the stick held
 ok    Coastal Air Tours (727, -658): in, and still in with the stick held
@@ -36,12 +45,10 @@ ok    Downtown Station (-53, -83): in, and still in with the stick held
 ok    Downtown Station (-53, -83): out by the same door, and still out with the stick held
 ok    Eastgate Field (1640, 671): in, and still in with the stick held
 ok    Eastgate Field (1640, 671): out by the same door, and still out with the stick held
-FAILED Elk Ridge Lodge garage (-1315, 409): walk in from 0.6 m off the middle, stopped at (-1313.9, 0.0, 416.4), door at (-1314.5, 0.0, 408.8)
 closed Elk Ridge Lodge (-1320, 434): You don't own it
 ok    Fairway Country Club (1243, 346): in, and still in with the stick held
 ok    Fairway Country Club (1243, 346): out by the same door, and still out with the stick held
 closed Fir Hollow A-frame (-1380, 447): You don't own it
-FAILED Fir Hollow garage (-1383, 469): walk in from 0.6 m off the middle, stopped at (-1383.5, 0.0, 461.0), door at (-1382.5, 0.0, 469.0)
 ok    Glamp Hollow (-1240, 64): in, and still in with the stick held
 ok    Glamp Hollow (-1240, 64): out by the same door, and still out with the stick held
 ok    Gold Coast Pawn (1018, -132): in, and still in with the stick held
@@ -72,7 +79,6 @@ ok    Lumen Labs (1188, 163): in, and still in with the stick held
 ok    Lumen Labs (1188, 163): out by the same door, and still out with the stick held
 ok    Maple City Hawks (1440, -280): in, and still in with the stick held
 ok    Maple City Hawks (1440, -280): out by the same door, and still out with the stick held
-FAILED Maple Lane garage (10, -31): walk in from -0.6 m off the middle, stopped at (6.9, 0.0, -30.3), door at (9.9, 0.0, -30.5)
 ok    Maple Outfitters (84, -67): in, and still in with the stick held
 ok    Maple Outfitters (84, -67): out by the same door, and still out with the stick held
 ok    Maple Trust Bank (1273, 158): in, and still in with the stick held
@@ -99,7 +105,6 @@ ok    Ridgeline Lumber Co. (-1265, -46): in, and still in with the stick held
 ok    Ridgeline Lumber Co. (-1265, -46): out by the same door, and still out with the stick held
 ok    Ruby Diner (378, 297): in, and still in with the stick held
 ok    Ruby Diner (378, 297): out by the same door, and still out with the stick held
-FAILED Sea Glass  ·  Sunset Point garage (-378, -680): walk in from -0.6 m off the middle, stopped at (-378.6, 0.0, -672.5), door at (-378.0, 0.0, -680.1)
 closed Sea Glass Villa (-397, -650): You don't own it
 ok    Serenity Spa & Salon (1512, -42): in, and still in with the stick held
 ok    Serenity Spa & Salon (1512, -42): out by the same door, and still out with the stick held
@@ -112,7 +117,6 @@ ok    Silver Screen Cinema (-1149, 308): out by the same door, and still out wit
 ok    Slice Society Pizza (1273, -217): in, and still in with the stick held
 ok    Slice Society Pizza (1273, -217): out by the same door, and still out with the stick held
 closed Snowberry A-frame (-1424, 447): You don't own it
-FAILED Snowberry garage (-1433, 469): walk in from -0.6 m off the middle, stopped at (-1431.9, 0.0, 460.7), door at (-1432.5, 0.0, 469.0)
 ok    Spark Lab (31, -67): in, and still in with the stick held
 ok    Spark Lab (31, -67): out by the same door, and still out with the stick held
 ok    Spin City Laundromat (362, 297): in, and still in with the stick held
@@ -131,12 +135,9 @@ ok    Swell Surf (-5, -663): in, and still in with the stick held
 ok    Swell Surf (-5, -663): out by the same door, and still out with the stick held
 ok    The Gilded Lounge (560, -166): in, and still in with the stick held
 ok    The Gilded Lounge (560, -166): out by the same door, and still out with the stick held
-FAILED The Lookout garage (-1295, 469): walk in from 0.6 m off the middle, stopped at (-1295.1, 0.0, 461.4), door at (-1294.5, 0.0, 469.0)
-FAILED The Overlook  ·  Casa Marea garage (-279, -679): walk in from -0.6 m off the middle, stopped at (-279.6, 0.0, -670.9), door at (-279.0, 0.0, -678.6)
 closed The Overlook (-299, -650): You don't own it
 ok    The Summit Hotel (274, 595): in, and still in with the stick held
 ok    The Summit Hotel (274, 595): out by the same door, and still out with the stick held
-FAILED The Vantage garage (560, 323): walk in from -0.6 m off the middle, stopped at (560.0, 0.0, 323.8), door at (560.0, 0.0, 322.6)
 ok    The Vantage (560, 304): in, and still in with the stick held
 ok    The Vantage (560, 304): out by the same door, and still out with the stick held
 ok    Thread & Hem (95, -67): in, and still in with the stick held
@@ -149,7 +150,6 @@ ok    Timber Lodge (-1172, 142): in, and still in with the stick held
 ok    Timber Lodge (-1172, 142): out by the same door, and still out with the stick held
 ok    Two Barrels Brewery (1085, -207): in, and still in with the stick held
 ok    Two Barrels Brewery (1085, -207): out by the same door, and still out with the stick held
-FAILED Willow Circle garage (73, -251): walk in from 0.6 m off the middle, stopped at (64.5, 0.0, -250.8), door at (72.5, 0.0, -251.0)
 ok    Willow Circle villa (77, -212): in, and still in with the stick held
 ok    Willow Circle villa (77, -212): out by the same door, and still out with the stick held
-FAILED 77 doors in town walked through, 14 closed, 14 failed
+ok    63 doors in town walked through, 14 closed, 0 failed
