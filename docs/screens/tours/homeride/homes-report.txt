@@ -1,0 +1,4 @@
+2 FAILED
+PASS  28 homes on the list  (28)
+FAIL  beach0 offers the elevator  (Only your own cars go down here)
+ERROR NullReferenceException: Object reference not set to an instance of an object.  @ UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <d47e0e7ff55142a5937853f584f5466d>:0)
