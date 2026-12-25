@@ -440,7 +440,22 @@ namespace PocketPet
             if (m == towerGlass) Glass(c, V(x1 - x0, h, z1 - z0));
             else Shapes.Box(root, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)), m, "Partition");
             if (Id == "tower" && h >= 2.2f && Skin != null && m != towerGlass) UpperWall(O + V(c.x, (h + Skin.H) / 2, c.z), V(Mathf.Max(0.12f, x1 - x0), Skin.H - h, Mathf.Max(0.12f, z1 - z0)), m);
-            BlockRect(Mathf.Min(x0, x1) - 0.05f, Mathf.Min(z0, z1) - 0.05f, Mathf.Max(x0, x1) + 0.05f, Mathf.Max(z0, z1) + 0.05f);
+            WallOff(x0, z0, x1, z1);
+        }
+
+        /// Keeps you from walking through a wall, and leaves every doorway in it open. The floor is walked
+        /// in one-meter squares, so a square only counts as wall where the wall covers its middle: blocking
+        /// every square a wall touches shut all the doorways that don't start on a whole meter.
+        void WallOff(float x0, float z0, float x1, float z1)
+        {
+            bool alongX = Mathf.Abs(x1 - x0) >= Mathf.Abs(z1 - z0);
+            float at = alongX ? (z0 + z1) / 2 : (x0 + x1) / 2, a = alongX ? Mathf.Min(x0, x1) : Mathf.Min(z0, z1), b = alongX ? Mathf.Max(x0, x1) : Mathf.Max(z0, z1);
+            int line = Mathf.RoundToInt(at); bool between = Mathf.Abs(at - line) < 0.12f;   // it runs between two rows of squares
+            for (int i = Mathf.CeilToInt(a - 0.5f); i + 0.5f <= b; i++)
+            {
+                Vector2Int Cell(int across) => new Vector2Int((int)O.x + (alongX ? i : across), (int)O.z + (alongX ? across : i));
+                if (between) Grid.SetWall(Cell(line - 1), Cell(line), true); else Grid.Block(Cell(Mathf.FloorToInt(at)));
+            }
         }
 
         void Label(Vector3 at, float yaw, string text, string color, float w = 3.2f, float h = 0.5f) => Town.Sign(O + at, yaw, text, color, w, h, root);
