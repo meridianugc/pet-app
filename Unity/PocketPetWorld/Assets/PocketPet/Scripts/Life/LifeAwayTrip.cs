@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -69,7 +70,9 @@ namespace PocketPet
                 {
                     var p = MyCar.transform.position; float acc = 0, ahead = 14 + Mathf.Abs(MyCar.Speed) * 0.3f; var cur = Flat(p); var aim = routeRaw.Count > 0 ? routeRaw[routeRaw.Count - 1] : cur;
                     for (int k = 1; k < routeRaw.Count; k++) { float l = (routeRaw[k] - cur).magnitude; if (acc + l >= ahead) { aim = Vector3.Lerp(cur, routeRaw[k], (ahead - acc) / Mathf.Max(l, 0.01f)); break; } acc += l; cur = routeRaw[k]; }
-                    aim.y = p.y; Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); Dash.ShotGas = MyCar.Speed < (Mathf.Abs(Dash.ShotSteer) > 0.5f ? 9 : 26) ? 1 : 0;
+                    aim.y = p.y; Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); // Slow down for a bend that's coming up, as anybody would.
+                    var beyond = PathPoint(routeRaw, Flat(p), ahead + 32) - Flat(p); bool bend = beyond.sqrMagnitude > 4 && Vector3.Angle(MyCar.transform.forward, beyond) > 14;
+                    float want = Mathf.Abs(Dash.ShotSteer) > 0.5f ? 8 : bend ? 10 : 26; Dash.ShotGas = MyCar.Speed < want ? 1 : 0; Dash.ShotBrake = MyCar.Speed > want + 3;
                     clock += Time.deltaTime; stuck = Mathf.Abs(MyCar.Speed) < 0.5f ? stuck + Time.deltaTime : 0; slow = Mathf.Max(slow, stuck);
                     if (stuck > 6) { Note($"stuck at {p.x - land.Origin.x:0},{p.z - land.Origin.y:0}"); break; }
                     // Drawing is slow on the test machine: one frame in 12 keeps the country loading around us.
@@ -78,10 +81,18 @@ namespace PocketPet
                     yield return null;
                 }
                 Rig.Cam.cullingMask = mask; Dash.ShotSteer = Dash.ShotGas = 0; Time.captureDeltaTime = 0; Note($"drove {clock:0} s, longest stop {slow:0.0} s, {(waypoint == null ? "arrived" : "not there yet")}, now at {MyCar.transform.position.x - land.Origin.x:0},{MyCar.transform.position.z - land.Origin.y:0}");
+                Dash.ShotGas = -1; Dash.ShotSteer = 0; Dash.ShotBrake = false;
                 OpenMap(); yield return snap(Name("map-on-the-road"), 2f); Hud.CloseModal(); ClearWaypoint(false, true);
                 MyCar.Stop(); ExitCar(); yield return null; TaxiTo(land, hers, 20); yield return snap(Name("taxi-dropped-you"), 4f); Check("standing at your place", (You.transform.position - hers.Go).magnitude < 4);
             }
             Note("done, " + PerfLog.UsedGb.ToString("0.00") + " GB used");
+        }
+
+        /// The spot `along` metres further on, from `from` through the corners of a route.
+        static Vector3 PathPoint(List<Vector3> route, Vector3 from, float along)
+        {
+            for (int i = 1; i < route.Count; i++) { float l = (route[i] - from).magnitude; if (l >= along) return Vector3.Lerp(from, route[i], along / Mathf.Max(l, 0.01f)); along -= l; from = route[i]; }
+            return from;
         }
     }
 }

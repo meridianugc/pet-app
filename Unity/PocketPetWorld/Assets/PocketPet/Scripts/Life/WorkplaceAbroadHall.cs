@@ -339,7 +339,7 @@ namespace PocketPet
 
         void HallGates(Kit k)
         {
-            var carpet = Look.Carpet(ab.Snow ? "#41566E" : "#8A4B33"); Look.Ground(root, new Rect(O.x + 0.6f, O.z + 34.4f, 70.8f, 13.2f), 0.004f, carpet, "Gate carpet"); k.Box(ab.Steel, P(36, 0.006f, 34.4f), V(70.8f, 0.01f, 0.06f));
+            var carpet = Look.Carpet(ab.Snow ? "#41566E" : "#8A4B33"); Look.Ground(root, new Rect(O.x + 0.6f, O.z + 34.4f, 70.8f, 13.2f), 0.02f, carpet, "Gate carpet"); k.Box(ab.Steel, P(36, 0.022f, 34.4f), V(70.8f, 0.01f, 0.06f));
             for (int g = 0; g < 6; g++)
             {
                 float gx = GateX(g), dx = gx + 2.4f; var wall = AirHallD - 0.2f; string gate = "A" + (g + 1);
