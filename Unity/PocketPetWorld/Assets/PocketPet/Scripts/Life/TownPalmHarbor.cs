@@ -107,7 +107,7 @@ namespace PocketPet
                 bool gate = false; for (float dock = HarborWest + 14; dock < RiverW - 8; dock += 26) gate |= Mathf.Abs(x - dock) < 2.6f; if (gate) continue;
                 k.Cyl(iron, V(x, 0.24f, -679.9f), 0.13f, 0.5f, 10, true, 0.5f, 0.1f); k.Cyl(iron, V(x, 0.74f, -679.9f), 0.19f, 0.12f, 10);
             }
-            for (float x = HarborWest + 3; x < RiverW - 2; x += 17) { GlobeLamp(k, lit, V(x, 0, -678.4f), 4.1f); }
+            for (float x = HarborWest + 3; x < RiverW - 2; x += 17) { GlobeLamp(k, V(x, 0, -678.4f), 4.1f); }
             fronts.Details.Add(d =>
             {
                 var n = PenAt(d, V(0, 0, 0)); for (float x = HarborWest + 25; x < RiverW - 10; x += 26) Bench(n, x, -677.6f, 180);

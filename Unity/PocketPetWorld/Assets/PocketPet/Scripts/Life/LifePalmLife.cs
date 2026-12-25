@@ -102,6 +102,7 @@ namespace PocketPet
             if (Save.beachHomes[k] > 0 || !CanBuy(Save, BeachHomePrice[k])) return;
             PayBusiness(BeachHomePrice[k], BeachHomeNames[k]);
             Save.beachHomes[k] = 1;
+            JustBought("beach" + k);
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Shapes.Hex("#47C6E0"));
             Toast(BeachHomeNames[k] + " is yours! Relax on the deck, throw pool parties, or rent it to vacationers from the Realty app.");

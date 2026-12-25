@@ -311,11 +311,14 @@ namespace PocketPet
             }
         }
 
-        static void BayLamp(Kit k, Vector3 at, float yaw, bool two)
+        static void BayLamp(Kit k, Vector3 at, float yaw, bool two, Material flag = null)
         {
-            var iron = Pt("#2B3036", 0.5f); var turn = Quaternion.Euler(0, yaw, 0);
-            k.Cyl(Sf("concrete", "#A9A49A"), at, 0.28f, 0.75f, 12); k.Cyl(iron, at + Vector3.up * 0.75f, 0.075f, 5.6f, 8, true, 0.5f, 0.055f);
-            foreach (int s in two ? new[] { -1, 1 } : new[] { 1 }) { k.Tube(iron, at + Vector3.up * 6.3f, at + turn * V(0, 6.45f, s * 1.1f), 0.035f, 5, false); k.Box(iron, at + turn * V(0, 6.45f, s * 1.4f), V(0.34f, 0.1f, 0.7f), turn, Vector2.one, true, true); k.Box(Shapes.Glow(Shapes.Hex("#FFF1D0")), at + turn * V(0, 6.395f, s * 1.4f), V(0.26f, 0.012f, 0.6f), turn, Vector2.one, true, true); }
+            k.Beside(t => PocketPet.Pole.Stand(t, "bay" + (two ? 2 : 1) + (flag != null ? flag.name + flag.GetInstanceID() : ""), at, Quaternion.Euler(0, yaw, 0), 6.4f, Vector3.forward, null, (post, bulb, glare) =>
+            {
+                var iron = Pt("#2B3036", 0.5f); post.Cyl(Sf("concrete", "#A9A49A"), Vector3.zero, 0.28f, 0.75f, 12); post.Cyl(iron, V(0, 0.75f, 0), 0.075f, 5.6f, 8, true, 0.5f, 0.055f);
+                foreach (int s in two ? new[] { -1, 1 } : new[] { 1 }) { post.Tube(iron, V(0, 6.3f, 0), V(0, 6.45f, s * 1.1f), 0.035f, 5, false); post.Box(iron, V(0, 6.45f, s * 1.4f), V(0.34f, 0.1f, 0.7f), 0, 1, true, true); bulb.Box(Shapes.Glow(Shapes.Hex("#FFF1D0")), V(0, 6.395f, s * 1.4f), V(0.26f, 0.012f, 0.6f), 0, 1, true, true); }
+                if (flag != null) post.Box(flag, V(0, 4.6f, 0.5f), V(0.03f, 1.8f, 0.8f), 0, 0.5f, true, true);
+            }));
         }
 
         /// A clipped hedge: a box of leaves with an uneven top.
