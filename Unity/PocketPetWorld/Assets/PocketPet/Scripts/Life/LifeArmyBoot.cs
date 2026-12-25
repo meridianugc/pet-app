@@ -17,6 +17,7 @@ namespace PocketPet
     /// bugle, which is made from scratch in code.
     public partial class Life
     {
+        bool drillUp;    // the drill sergeant's order buttons are on screen
         bool armyAuto;   // screenshots: mini-games play themselves
         readonly List<GameObject> family = new List<GameObject>();
 
@@ -380,6 +381,7 @@ namespace PocketPet
         IEnumerator OrdersDrill(string title, bool hard, int count, Action<float> done, string shotName = null, Func<string, float, IEnumerator> snap = null)
         {
             var w = Camp;
+            drillUp = true;
             Hud.SetGameUi(true);
             var panel = Ui.Panel("Orders", Hud.Root, new Color(0.06f, 0.07f, 0.1f, 0.92f), false, 2.4f);
             var rt = panel.rectTransform;
@@ -470,6 +472,7 @@ namespace PocketPet
             foreach (var b in buttons) b.gameObject.SetActive(false);
             yield return Wait(armyAuto ? 0.4f : 1.3f);
             Destroy(panel.gameObject);
+            drillUp = false;
             if (!InBootCamp) Hud.SetGameUi(false);
             // Everyone back to facing the stand.
             You.transform.rotation = Quaternion.identity;
