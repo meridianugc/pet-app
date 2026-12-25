@@ -1,6 +1,6 @@
 map at (4400.00, 0.00, 2900.00), squad 4, grid walkable at spawn True
 patrol stage 2, civilians 10, hold fire True
-after ambush: stage 3, Red Talon 5
+after ambush: stage 3, Red Talon 4
 cleared: stage 4
 compound stage 2, Red Talon 7
 compound after blast: stage 5
