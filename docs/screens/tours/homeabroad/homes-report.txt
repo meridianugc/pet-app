@@ -1,0 +1,27 @@
+ALL PASS
+PASS  28 homes on the list  (28)
+PASS  garage at Attico Navona  (["italy0"] = (-150.0f, -9129.8f, 0f), height 0.00, search 0 ms)
+PASS  italy room
+PASS  italy to the vault
+PASS  italy back up
+PASS  italy outside again  (at (-150.00, 0.00, -9104.10))
+PASS  garage at Casa Oltrefiume  (["italy1"] = (647.0f, -9328.3f, 0f), height 0.00, search 0 ms)
+PASS  garage at Villa Limonaia  (["italy2"] = (-2371.0f, -8054.3f, 270f), height 55.25, search 0 ms)
+PASS  garage at Torre Montecielo  (["italy3"] = (2329.4f, -7986.8f, 90f), height 50.27, search 0 ms)
+PASS  garage at Podere Val d'Oro  (["italy4"] = (2057.5f, -8276.3f, 270f), height 26.22, search 0 ms)
+PASS  garage at Palazzo sul Canale  (["italy5"] = (2217.5f, -9571.1f, 180f), height 0.00, search 0 ms)
+PASS  garage at Våning på Gamla Öya  (["sweden0"] = (151.3f, -21060.0f, 0f), height 0.00, search 0 ms)
+PASS  sweden room
+PASS  sweden to the vault
+PASS  sweden back up
+PASS  sweden outside again  (at (145.50, 0.00, -21060.00))
+PASS  garage at Söderloftet  (["sweden1"] = (-276.6f, -21647.1f, 0f), height 18.00, search 0 ms)
+PASS  garage at Villa Djurö  (["sweden2"] = (665.0f, -20933.8f, 0f), height 0.00, search 0 ms)
+PASS  garage at Stugan vid sjön  (["sweden3"] = (-2705.0f, -21828.2f, 90f), height 0.00, search 0 ms)
+PASS  garage at Skärgårdsvillan  (["sweden4"] = (2721.5f, -21671.2f, 0f), height 0.00, search 0 ms)
+PASS  garage at Fjällstugan  (["sweden5"] = (402.7f, -27199.4f, 90f), height 0.00, search 0 ms)
+PASS  norrland room
+PASS  norrland to the vault
+PASS  norrland back up
+PASS  norrland outside again  (at (417.68, 0.00, -27214.60))
+done

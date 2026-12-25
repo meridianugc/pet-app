@@ -226,7 +226,11 @@ namespace PocketPet
             foreach (var g in quiet) { g.alpha = on ? 0 : 1; g.blocksRaycasts = g.interactable = !on; }
         }
 
-        /// Hides the needs card and walking controls while a hands-on game is up.
+        /// The thumbstick and run button are put away for a hands-on game or an elevator ride.
+        public bool StickAway => !DrivingUi && !walkUi.gameObject.activeSelf;
+
+        /// true HIDES the needs card and walking controls (a hands-on game or a ride has the screen),
+        /// false brings them back.
         public void SetGameUi(bool on)
         {
             if (DrivingUi) return;
@@ -376,7 +380,8 @@ namespace PocketPet
             phoneBadgeText = Ui.Label("N", phoneBadge.transform, "", 18, Color.white, true);
             Ui.Stretch(phoneBadgeText.rectTransform);
             phoneBadge.gameObject.SetActive(false);
-            AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Find me");
+            AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Third person");
+            viewIcon = findImg.transform.Find("Icon").GetComponent<Image>(); viewText = findImg.transform.Find("Caption").GetComponent<Text>();
 
             // Joystick mode.
             walkUi = Ui.Rect("Walk", safe);
@@ -443,6 +448,17 @@ namespace PocketPet
 
         bool running;
 
+        Image viewIcon; Text viewText;
+        int viewShown = -1;
+        /// The view button shows what a tap changes to: 0 back to you, 1 behind you, 2 through your eyes.
+        public void ShowView(int next)
+        {
+            if (viewIcon == null || next == viewShown) return;
+            viewShown = next;
+            viewIcon.sprite = Icons.Get(next == 0 ? "find" : next == 1 ? "person" : "eye");
+            viewText.text = next == 0 ? "Find me" : next == 1 ? "Third person" : "First person";
+        }
+
         public static void AddCaption(Transform t, string text)
         {
             var l = Ui.Label("Caption", t, text, 17, Color.white, true);
@@ -473,6 +489,7 @@ namespace PocketPet
 
         void Update()
         {
+            if (Back != null && modal == null && !MenuUp) Back = null;
             using var part = FrameParts.In("screen");
             var s = life.Save;
             float mood = Needs.Mood(s);
@@ -689,6 +706,13 @@ namespace PocketPet
             RoundButton(card.transform, "close", new Color(1, 1, 1, dark ? 0.1f : 0.6f), dark ? Color.white : Ink, 60, CloseModal, out var close);
             close.GetComponent<Shadow>().enabled = false;
             Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-20, -20), new Vector2(60, 60));
+            if (Back != null)
+            {
+                var to = Back;
+                RoundButton(card.transform, "arrow", new Color(0.1f, 0.12f, 0.2f, 0.97f), Color.white, 68, () => { Back = null; to(); }, out var back);
+                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-14, -20), new Vector2(68, 68));
+                var arrow = back.transform.Find("Icon").GetComponent<Image>(); arrow.sprite = ActIcons.Art("left-arrow"); arrow.preserveAspect = true;
+            }
             body = Ui.Rect("Body", card.transform);
             Ui.Stretch(body, 34, 34, 90, 30);
             return card.rectTransform;
@@ -705,6 +729,10 @@ namespace PocketPet
             modal = r;
             return r;
         }
+
+        /// Set just before a screen opens: it gets an arrow that goes back there (the phone's pages).
+        /// Forgotten as soon as nothing is open.
+        public Action Back;
 
         public void CloseModal()
         {

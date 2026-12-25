@@ -296,11 +296,11 @@ namespace PocketPet
                 var p = DriftAt(s, side * (DriftHalf + 7.4f));
                 if (!Shrink(A, 1.5f).Contains(new Vector2(p.x, p.z)) || (p.x > -207 && p.z > 156 && p.z < 266) || DriftPits.Contains(new Vector2(p.x, p.z)) || (Mathf.Abs(p.x - DriftGateX) < 24 && p.z > 335)) continue;
                 var yaw = Quaternion.Euler(0, DriftHeading(s), 0);
-                k.Cyl(steel, p, 0.16f, 11, 8, true, 0.5f, 0.1f);
-                k.Box(steel, p + V(0, 11, 0), V(0.3f, 0.9f, 2.6f), DriftHeading(s), 0.5f, true, true);
-                var g = Shapes.Box(holder, p + V(0, 10.95f, 0) + yaw * V(-side * 0.2f, 0, 0), V(0.1f, 0.7f, 2.4f), lamp, "Park lamp");
-                g.transform.rotation = yaw;
-                LampGlows.Add(g.GetComponent<Renderer>());
+                k.Beside(t => PocketPet.Pole.Stand(t, "drift" + side, p, yaw, 11.2f, Vector3.forward, LampGlows, (post, bulb, glare) =>
+                {
+                    post.Cyl(steel, Vector3.zero, 0.16f, 11, 8, true, 0.5f, 0.1f); post.Box(steel, V(0, 11, 0), V(0.3f, 0.9f, 2.6f), 0, 0.5f, true, true);
+                    bulb.Box(lamp, V(-side * 0.2f, 10.95f, 0), V(0.1f, 0.7f, 2.4f), 0, 0.5f, true, true);
+                }));
                 Solids.Add(new Rect(p.x - 0.2f, p.z - 0.2f, 0.4f, 0.4f));
             }
             Flush("Park light poles");

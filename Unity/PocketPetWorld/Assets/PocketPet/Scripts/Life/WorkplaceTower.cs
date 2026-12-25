@@ -199,7 +199,8 @@ namespace PocketPet
             backdrop.localPosition = V(0, -drop - 0.12f, 0);   // a hair under the floor so the plaza never shows through it
             // The tower under you: its window rows slide by a storey per floor.
             float frac = drop - Mathf.Floor(drop / Facade.Storey) * Facade.Storey;
-            below.localPosition = V(0, -frac, 0);
+            bool pool = pit.width > 0 && FloorRoot != null && FloorRoot.gameObject.activeSelf;
+            below.localPosition = V(0, -frac - (pool ? PitDeep + 0.3f : 0), 0);   // a pool hangs below its floor
             below.gameObject.SetActive(level > 1.02f);
         }
 
@@ -249,6 +250,9 @@ namespace PocketPet
 
         // ---------- One floor ----------
 
+        Kit lowWalls, tallWalls;   // this floor's walls while it is being built: up to waist height, and the rest
+        Material coreMat;          // what the elevators and the stairs are clad in
+
         /// Clears the last floor and builds this one. Life adds the acts afterwards.
         public void BuildTowerFloor(int kind, int floor, RealtySave r)
         {
@@ -263,6 +267,7 @@ namespace PocketPet
             root = FloorRoot;
             rooms.Clear();
             Town.Fit.Look = TowerDecor(kind, floor);
+            lowWalls = new Kit { Chart = true }; tallWalls = new Kit { Chart = true };
             try
             {
                 Plate(kind, floor);
@@ -270,8 +275,11 @@ namespace PocketPet
                 ElevatorLobby(kind, floor);
                 StairsAndWindows(kind, floor);
                 DressTower(kind, floor);
+                // The walls of a floor are one shape, not a hundred.
+                if (lowWalls.Verts > 0) lowWalls.Build(root, "Walls", true, true);
+                if (tallWalls.Verts > 0) Skin.Tall.Add(tallWalls.Build(root, "Upper walls", true, true));
             }
-            finally { root = keep; }
+            finally { root = keep; lowWalls = tallWalls = null; }
             TowerLevel(floor);
         }
 
@@ -280,8 +288,10 @@ namespace PocketPet
         {
             bool roof = floor == 25;
             var frame = Shapes.Mat(Shapes.Hex(kind == 1 ? "#C8B89A" : kind == 0 ? "#3A3F4C" : Town.TowerStyles[kind].stone), 0.5f);
-            var core = Look.Paint(kind == 1 ? "#EDE6DA" : kind == 3 ? "#E4DACB" : "#D9DCE1");
-            Shapes.Box(root, P(14, -0.28f, 9), V(TowerW + 0.6f, 0.55f, PlateD + 0.4f), Shapes.Mat(Shapes.Hex("#565C68"), 0.3f), "Slab");
+            var core = coreMat = kind == 0 ? Surf.Get("timber", "#5A3F2C") : Surf.Get("marble", kind == 1 ? "#CFC0A4" : kind == 3 ? "#CBB99E" : "#8E9298");
+            pit = PitOf(kind, floor);
+            foreach (var r in Around(new Rect(-0.3f, -0.2f, TowerW + 0.6f, PlateD + 0.4f))) Shapes.Box(root, P(r.center.x, -0.28f, r.center.y), V(r.width, 0.55f, r.height), Shapes.Mat(Shapes.Hex("#565C68"), 0.3f), "Slab");
+            if (pit.width > 0) PitBelt();
             if (!roof)
             {
                 // Side and back curtain walls: low sills, mullions and a top beam, open glass between.
@@ -305,7 +315,7 @@ namespace PocketPet
                 const float H = 3.7f;
                 Skin = Town.Fit.Overhead(root, O, TowerW, PlateD, new Town.RoomLook
                 {
-                    Ceil = kind == 1 ? "plaster" : "grid", CeilHex = kind == 1 ? "#F3ECDF" : "#EEF0EF", H = H, Lamp = kind == 1 ? "globe" : "panel", LampHex = "#B8924A", Glow = kind == 1 ? "#FFE6BE" : "#F4F8FF", Power = 0
+                    Ceil = kind == 1 ? "plaster" : "grid", CeilHex = kind == 1 ? "#F3ECDF" : "#EEF0EF", H = H, Lamp = kind != 1 ? "panel" : floor == 1 ? "globe" : "spot", LampHex = "#B8924A", Glow = kind == 1 ? "#FFE6BE" : "#F4F8FF", Power = 0
                 });
                 inside = new Rect(O.x, O.z, TowerW, PlateD); if (!eyeLevel.Contains(this)) eyeLevel.Add(this);
                 var front = new GameObject("Front glass").transform; front.SetParent(Skin.transform, false); front.position = Vector3.zero; Skin.Walls[1] = front.gameObject;
@@ -327,10 +337,15 @@ namespace PocketPet
                     Shapes.Box(root, p + Vector3.up * 0.57f, s + V(0.06f, -s.y + 0.08f, 0.06f), frame, "Rail");
                 }
             }
-            // The elevator core: walls either side of the cab door.
-            Shapes.Box(root, P(12.2f, 1.6f, PlateD - 0.1f), V(0.6f, 3.2f, 0.4f), core, "Core");
-            Shapes.Box(root, P(15.8f, 1.6f, PlateD - 0.1f), V(0.6f, 3.2f, 0.4f), core, "Core");
-            Shapes.Box(root, P(14, 2.95f, PlateD - 0.1f), V(3.0f, 0.5f, 0.4f), core, "Core");
+            // The elevator core: walls either side of the cab door, a metal portal round it and lines of trim.
+            var portal = Shapes.Mat(Shapes.Hex(kind == 1 ? "#B8924A" : "#8F969C"), 0.8f); var joint = Shapes.Mat(Shapes.Hex("#4A443B"), 0.3f); var ck = new Kit { Chart = true }; const float face = PlateD - 0.3f;
+            foreach (int e in new[] { -1, 1 })
+            {
+                ck.Box(core, P(14 + e * 1.8f, 1.6f, PlateD - 0.1f), V(0.6f, 3.2f, 0.4f)); foreach (var y in new[] { 0.85f, 1.7f, 2.55f }) ck.Box(joint, P(14 + e * 1.8f, y, face), V(0.602f, 0.008f, 0.006f));
+                ck.Box(portal, P(14 + e * 1.47f, 1.35f, face + 0.05f), V(0.08f, 2.7f, 0.16f)); ck.Box(portal, P(14 + e * 1.8f, 0.07f, face - 0.005f), V(0.62f, 0.14f, 0.02f));
+            }
+            ck.Box(core, P(14, 2.95f, PlateD - 0.1f), V(3.0f, 0.5f, 0.4f), 0, 0.5f, true, true); ck.Box(portal, P(14, 2.7f, face + 0.05f), V(3.02f, 0.08f, 0.16f), 0, 0.5f, true, true); ck.Box(portal, P(14, 0.008f, PlateD + 0.05f), V(2.9f, 0.016f, 0.3f));
+            ck.Build(root, "Elevator core", true, true);
             BlockRect(11.9f, PlateD - 0.4f, 13, PlateD);
             BlockRect(15, PlateD - 0.4f, 16.1f, PlateD);
             if (!roof) TowerLights(kind == 1 ? 0.7f : 0.25f);
@@ -340,7 +355,9 @@ namespace PocketPet
         void UpperWall(Vector3 at, Vector3 size, Material m)
         {
             if (Skin == null) return;
-            Skin.Tall.Add(Shapes.Box(root, at, size, m, "Upper wall"));
+            // Rooms outside the towers use this too, and they have no shared wall shape.
+            if (tallWalls != null) tallWalls.Box(m, at, size, 0, 0.5f, true, true);
+            else Skin.Tall.Add(Shapes.Box(root, at, size, m, "Upper wall"));
         }
 
         void TowerLights(float warmth)
@@ -358,8 +375,8 @@ namespace PocketPet
         /// The landing in front of the cab: the call button, the floor number and a bench.
         void ElevatorLobby(int kind, int floor)
         {
-            foreach (var x in new[] { 12.2f, 15.8f }) UpperWall(P(x, 3.45f, PlateD - 0.1f), V(0.6f, 0.5f, 0.4f), Look.Paint("#D9DCE1"));
-            UpperWall(P(14, 3.45f, PlateD - 0.1f), V(3.0f, 0.5f, 0.4f), Look.Paint("#D9DCE1"));
+            foreach (var x in new[] { 12.2f, 15.8f }) UpperWall(P(x, 3.45f, PlateD - 0.1f), V(0.6f, 0.5f, 0.4f), coreMat);
+            UpperWall(P(14, 3.45f, PlateD - 0.1f), V(3.0f, 0.5f, 0.4f), coreMat);
             var panel = Group("Call panel", V(16.05f, 1.15f, PlateD - 0.33f));
             Shapes.Box(panel.transform, V(0, 0, 0), V(0.22f, 0.36f, 0.04f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Plate");
             Shapes.Cylinder(panel.transform, V(0, 0.07f, -0.03f), V(0.07f, 0.01f, 0.07f), Shapes.Glow(Shapes.Hex("#DDE6F2")), "Up").transform.rotation = Quaternion.Euler(90, 0, 0);
@@ -438,9 +455,27 @@ namespace PocketPet
         {
             var c = V((x0 + x1) / 2, h / 2, (z0 + z1) / 2);
             if (m == towerGlass) Glass(c, V(x1 - x0, h, z1 - z0));
+            else if (lowWalls != null && h < 1.6f) CubePanel(x0, z0, x1, z1, h);
+            else if (lowWalls != null) lowWalls.Box(m, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)));
             else Shapes.Box(root, O + c, V(Mathf.Max(0.12f, x1 - x0), h, Mathf.Max(0.12f, z1 - z0)), m, "Partition");
             if (Id == "tower" && h >= 2.2f && Skin != null && m != towerGlass) UpperWall(O + V(c.x, (h + Skin.H) / 2, c.z), V(Mathf.Max(0.12f, x1 - x0), Skin.H - h, Mathf.Max(0.12f, z1 - z0)), m);
-            BlockRect(Mathf.Min(x0, x1) - 0.05f, Mathf.Min(z0, z1) - 0.05f, Mathf.Max(x0, x1) + 0.05f, Mathf.Max(z0, z1) + 0.05f);
+            if (lowWalls != null && h >= 2.2f && m != towerGlass) Baseboard(x0, z0, x1, z1);
+            WallOff(x0, z0, x1, z1);
+        }
+
+        /// Keeps you from walking through a wall, and leaves every doorway in it open. The floor is walked
+        /// in one-meter squares, so a square only counts as wall where the wall covers its middle: blocking
+        /// every square a wall touches shut all the doorways that don't start on a whole meter.
+        void WallOff(float x0, float z0, float x1, float z1)
+        {
+            bool alongX = Mathf.Abs(x1 - x0) >= Mathf.Abs(z1 - z0);
+            float at = alongX ? (z0 + z1) / 2 : (x0 + x1) / 2, a = alongX ? Mathf.Min(x0, x1) : Mathf.Min(z0, z1), b = alongX ? Mathf.Max(x0, x1) : Mathf.Max(z0, z1);
+            int line = Mathf.RoundToInt(at); bool between = Mathf.Abs(at - line) < 0.12f;   // it runs between two rows of squares
+            for (int i = Mathf.CeilToInt(a - 0.5f); i + 0.5f <= b; i++)
+            {
+                Vector2Int Cell(int across) => new Vector2Int((int)O.x + (alongX ? i : across), (int)O.z + (alongX ? across : i));
+                if (between) Grid.SetWall(Cell(line - 1), Cell(line), true); else Grid.Block(Cell(Mathf.FloorToInt(at)));
+            }
         }
 
         void Label(Vector3 at, float yaw, string text, string color, float w = 3.2f, float h = 0.5f) => Town.Sign(O + at, yaw, text, color, w, h, root);

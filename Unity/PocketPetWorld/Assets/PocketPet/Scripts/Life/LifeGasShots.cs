@@ -25,6 +25,15 @@ namespace PocketPet
             var cam = Rig.Cam.transform;
             void Look(Transform g, Vector3 from, Vector3 at) { Rig.enabled = false; Rig.Cam.enabled = true; cam.position = g.TransformPoint(from); cam.LookAt(g.TransformPoint(at)); }
 
+            // Coming up on a few of them the way a car does: no step of putting one up may hold the game.
+            foreach (int i in new[] { 0, 1, 3, count - 3, count - 2 })
+            {
+                var (g, door, _, _) = Town.GasSpot(i); You.Place(Flat(g.TransformPoint(door + new Vector3(0, 0, -6))), g.eulerAngles.y);
+                for (float far = 104; far > 30; far -= 2) { Look(g, door + new Vector3(0, 1.7f, -far), door + new Vector3(0, 1.6f, 0)); yield return null; if (far > 103) { yield return null; yield return null; Town.GasLongest(); } }
+                float began = Time.realtimeSinceStartup; while (Town.GasState(i).Contains("False") && Time.realtimeSinceStartup - began < 90) yield return null;
+                string longest = Town.GasLongest(); Note("coming up on " + Town.GasState(i) + ", longest step " + longest); Check("no step over 20 ms at " + i, float.Parse(longest.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) < 20);
+            }
+
             // Pictures of one of each kind (all of them would take most of an hour).
             var kinds = new List<int> { 0 }; for (int i = Mathf.Max(4, count - 3); i < count; i++) kinds.Add(i);
             foreach (int i in kinds)

@@ -38,6 +38,7 @@ namespace PocketPet
             Traffic = Traffic.Build(transform, Town, 52, 58);
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
+            Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Rig.Bounds = Town.CamBounds;
@@ -247,6 +248,7 @@ namespace PocketPet
             if (!InCar) return;
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
             if (ValetAtDepartures()) return;
+            WindowIn(); ducked = false;
             if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
             if (CargoTunnel.In(MyCar.transform.position)) { Toast("No getting out in the tunnel. Drive on to the yard first.", true); return; }
             InCar = false;
@@ -347,8 +349,10 @@ namespace PocketPet
             MyCar.Nitro = Dash.Nitro;
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
+            HurtDriving();
             if (StripOn) StripControls(g, b);
             if (SlideOn) SlideControls();
+            WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
@@ -368,6 +372,7 @@ namespace PocketPet
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Pull onto the lawn hatch to park the Phantom", null);
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(LiftDown(true)));
+            else if (HomeGarageAction(out var garageText, out var garageAct)) Dash.SetAction(garageText, garageAct);
             else if (!testing && (CarInBay || (MyCar.transform.position - BayAt).magnitude < 16) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Customize your " + MyCar.Spec.Name, OpenBay);
             else if (Town.AtPump(q) && Mathf.Abs(MyCar.Speed) < 0.6f && MyCar.Fuel < 99) Dash.SetAction("Fill up  ·  $" + FuelCost(), FillUp);
             else if (ParkAction(out var parkText, out var parkAct)) Dash.SetAction(parkText, parkAct);
@@ -377,6 +382,7 @@ namespace PocketPet
             else if (FavorAction(out var favText, out var favAct)) Dash.SetAction(favText, favAct);
             else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
+            else if (RepairAction(out var fixText, out var fixAct)) Dash.SetAction(fixText, fixAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
 
@@ -420,17 +426,25 @@ namespace PocketPet
             }
         }
 
+        int glowsSet = -1; bool glowsOn; float glowsDue;
+
         void TownLights(float lamps)
         {
             darkness = lamps;
             if (Town == null) return;
             bool on = lamps > 0.3f;
             Town.MainNight(lamps);
-            for (int i = Town.LampGlows.Count - 1; i >= 0; i--)
+            Traffic.Night = lamps > 0.5f;
+            // Every glowing lamp in every city: only when they go on or off, or some were added, and once a second to be sure.
+            if (Town.LampGlows.Count != glowsSet || on != glowsOn || Time.unscaledTime >= glowsDue)
             {
-                var g = Town.LampGlows[i];
-                if (g == null) { Town.LampGlows.RemoveAt(i); continue; }
-                if (g.enabled != on) g.enabled = on;
+                for (int i = Town.LampGlows.Count - 1; i >= 0; i--)
+                {
+                    var g = Town.LampGlows[i];
+                    if (g == null) { Town.LampGlows.RemoveAt(i); continue; }
+                    if (g.enabled != on) g.enabled = on;
+                }
+                glowsSet = Town.LampGlows.Count; glowsOn = on; glowsDue = Time.unscaledTime + 1;
             }
             for (int i = Town.StreetLights.Count - 1; i >= 0; i--)
             {
@@ -438,7 +452,6 @@ namespace PocketPet
                 if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
                 l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
             }
-            Traffic.Night = lamps > 0.5f;
         }
 
         // ---------- Overpasses and looking up ----------

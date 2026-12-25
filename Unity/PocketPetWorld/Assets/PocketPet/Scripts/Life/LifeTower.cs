@@ -74,21 +74,12 @@ namespace PocketPet
             go.transform.position = Town.ShopDoor(id);
             var t = go.AddComponent<Thing>();
             t.Id = "shop_" + id; t.Title = s.name;
-            t.Stand = Town.ShopStand(id); t.Face = 0;
+            t.Stand = Town.ShopStand(id); t.Face = RowFace(id);
+            go.transform.rotation = Quaternion.Euler(0, t.Face, 0);
             var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, 0.2f); box.size = new Vector3(2.2f, 2.6f, 1.0f);
+            // The rest (checking on it, running cash through the register) is at the desk inside.
+            t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = sv => sv.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.EnterRow(id) });
             t.Add(new Act { Name = "Buy " + s.name + " · $" + s.price.ToString("N0"), Minutes = 2, Line = "Who do I talk to about buying this place?", Blocked = sv => sv.realty.biz.Contains(id) ? "It's already yours" : !CanBuy(sv, s.price) ? ShortBy(sv, s.price) : null, OnDone = l => l.BuyShop(id) });
-            t.Add(new Act
-            {
-                Name = "Check on the business", Minutes = 15, Move = "Clipboard", Trains = Skill.Business, Xp = 20, Line = "How are we doing today?",
-                Blocked = sv => !sv.realty.biz.Contains(id) ? "You don't own it yet" : null,
-                OnDone = l => l.CheckShop(id),
-            });
-            t.Add(new Act
-            {
-                Name = "Run cash through the register", Minutes = 10, Move = "Count",
-                Blocked = sv => !sv.realty.biz.Contains(id) ? "You don't own it yet" : !sv.dealOn || sv.dirty <= 0 ? "No dirty cash to clean" : sv.realty.tapDay == sv.day * 10 + ShopIndex(id) ? "Already ran it today" : null,
-                OnDone = l => l.ShopWash(id),
-            });
             shopDoorThings[id] = t;
         }
 
@@ -283,6 +274,46 @@ namespace PocketPet
         IEnumerator RideTo(int target)
         {
             if (towerRide || !InTower) yield break;
+            yield return RideSafely(RideSteps(target));
+        }
+
+        /// However the ride (or the climb) ends, even on an error half way, you get your stick and your feet back.
+        IEnumerator RideSafely(IEnumerator ride)
+        {
+            while (true)
+            {
+                try { if (!ride.MoveNext()) yield break; }
+                catch (System.Exception e) { Broke("tower ride", e); break; }
+                yield return ride.Current;
+            }
+            towerRide = false; climbing = false;
+            RideLabel(false, 1, true);
+            Hud.SetGameUi(false);
+            if (!InTower) yield break;
+            Tower.TowerRide(false, Tower.OnFloor);
+            Tower.CabDoors(0);
+            You.ResetAll();
+            You.Grid = Tower.Grid;
+            You.Place(Tower.CabOutside, 180);
+            TowerCamera(true);
+        }
+
+        /// Something put the thumbstick away and nothing on screen explains why: bring it back.
+        float stickGone;
+        void StickTick()
+        {
+            bool busy = miniPanel != null || bowling || InBootCamp || palmBusy || legendRoot != null || drillUp || towerRide || armyScript;
+            if (!Hud.StickAway || busy || Hud.Busy) { stickGone = 0; return; }
+            stickGone += Time.unscaledDeltaTime;
+            if (stickGone < 1) return;
+            stickGone = 0;
+            Hud.SetGameUi(false);
+            Perf?.Write("the stick was away for no reason, brought it back");
+        }
+
+        IEnumerator RideSteps(int target)
+        {
+            if (towerRide || !InTower) yield break;
             towerRide = true;
             int kind = towerIn;
             var T = Tower;
@@ -303,7 +334,7 @@ namespace PocketPet
             yield return Doors(1, 0, 0.5f);
 
             // The ride.
-            Hud.SetGameUi(false);
+            Hud.SetGameUi(true);     // the stick goes away for the ride...
             RideLabel(true, Mathf.RoundToInt(from), target > from);
             T.TowerRide(true, from);
             Rig.Mode = CameraRig.View.Overview;
@@ -328,7 +359,7 @@ namespace PocketPet
             You.Grid = T.Grid;
             You.Place(T.CabStand, 180);
             RideLabel(false, target, true);
-            Hud.SetGameUi(true);
+            Hud.SetGameUi(false);    // ...and comes back when the doors open
             TowerCamera(false);
             yield return Doors(0, 1, 0.5f);
             You.WalkTo(T.CabOutside);
@@ -387,6 +418,7 @@ namespace PocketPet
             if (exit != null) exit.Add(new Act { Name = kind >= 2 ? "Go out to the street" : "Go out to Summit Street", Minutes = 0, OnDone = l => l.LeaveTower() });
             if (kind == 0) HaldenActs(f); else if (kind == 1) VantageActs(f); else HighriseActs(kind, f);
             StairAndWindowActs(kind, f);
+            if (kind == 1 && f == 24 && R.apts) WireHome(T, HomeOf("tower"));
         }
 
         void HaldenActs(int f)
@@ -956,12 +988,14 @@ namespace PocketPet
                 t.Add(new Act { Name = "Stash dirty cash in the safe", Minutes = 3, Move = "Count", Blocked = s => s.dirty <= 0 ? "No dirty cash on you" : null, OnDone = l => { int n = l.Save.dirty; l.Save.safeCash += n; l.Save.dirty = 0; l.Toast("$" + n.ToString("N0") + " in the closet safe. Safe: $" + l.Save.safeCash.ToString("N0")); } });
                 t.Add(new Act { Name = "Take cash out of the safe", Minutes = 3, Move = "Count", Blocked = s => s.safeCash <= 0 ? "It's empty" : null, OnDone = l => { int n = l.Save.safeCash; l.Save.dirty += n; l.Save.safeCash = 0; l.Toast("Took $" + n.ToString("N0") + " out."); } });
             }
+            if ((t = TT("tub")) != null)
+                t.Add(new Act { Name = "Take a bubble bath", Minutes = 40, Main = Need.Hygiene, Gain = 200, Also = new[] { (Need.Fun, 14f), (Need.Energy, 6f) }, Pose = Pose.Sit, Line = "The whole city, and bubbles.", Done = "Fresh and relaxed." });
             if ((t = TT("rpool")) != null)
                 t.Add(new Act { Name = "Float in the infinity pool", Minutes = 30, Pose = Pose.Lie, Main = Need.Fun, Gain = 70, Also = new[] { (Need.Hygiene, 20f) }, Blocked = s => !s.realty.apts ? "Residents only" : null });
             if ((t = TT("cabana")) != null)
                 t.Add(new Act { Name = "Lounge in a cabana", Minutes = 30, Pose = Pose.Sit, Main = Need.Energy, Gain = 20, Also = new[] { (Need.Fun, 40f) } });
             if ((t = TT("firepit")) != null)
-                t.Add(new Act { Name = "Sit by the fire pit", Minutes = 30, Main = Need.Fun, Gain = 50, Also = new[] { (Need.Social, 20f) }, Move = "Arms" });
+                t.Add(new Act { Name = "Sit by the fire pit", Minutes = 30, Pose = Pose.Sit, Main = Need.Fun, Gain = 50, Also = new[] { (Need.Social, 20f) }, Move = "Arms" });
             if ((t = TT("view")) != null)
                 t.Add(new Act { Name = "Take in the view", Minutes = 15, Main = Need.Fun, Gain = 60, Move = "Arms", Line = "Look at that." });
         }

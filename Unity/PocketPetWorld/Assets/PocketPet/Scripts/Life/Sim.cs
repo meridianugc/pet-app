@@ -48,6 +48,7 @@ namespace PocketPet
             var sim = go.AddComponent<Sim>();
             sim.home = home;
             sim.Look = go.AddComponent<Avatar>();
+            sim.Look.Ink = s.ink;
             sim.Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
             sim.Hands = go.AddComponent<Gesture>();
             var col = go.AddComponent<CapsuleCollider>();
@@ -57,7 +58,7 @@ namespace PocketPet
             return sim;
         }
 
-        public void Restyle(LifeSave s) { Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes); if (Hands != null) Hands.Restart(); }
+        public void Restyle(LifeSave s) { Look.Ink = s.ink; Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes); if (Hands != null) Hands.Restart(); }
 
         // ---------- Orders ----------
 
@@ -195,6 +196,8 @@ namespace PocketPet
 
         public void Place(Vector3 at, float yaw) { HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
+        /// Walking somewhere by yourself, to something tapped.
+        public bool OnPath => path.Count > 0;
         public bool Moving => path.Count > 0 || driveInput.sqrMagnitude > 0.01f;
 
         // ---------- Doing ----------
@@ -340,7 +343,7 @@ namespace PocketPet
             else if (Lying)
             {
                 Look.Play("idle");
-                blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
+                if (!job.Thing.Id.Contains("pool")) blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.11f, -0.6f), new Vector3(1.15f, 0.4f, 1.45f), Shapes.Mat(Shapes.Hex("#7F9BBF"), 0.08f), "Blanket", false, 0.17f);      // thick enough to cover your toes
             }
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
             if (job.Act.Prop != null) Hold(job.Act.Prop);
@@ -462,12 +465,30 @@ namespace PocketPet
 
         /// Somebody else is moving you for now (behind cover, diving, climbing over a wall). True while it is.
         public System.Func<Vector3, bool, float, bool> Mover;
+        /// Going over something: asked first, every frame. True while it's moving you; Carry is the run you come out of it with.
+        public System.Func<float, bool> Leaper;
+        public Vector3 Carry;
+        /// Off the ground: the legs belong to the jump, not to the walk, while you keep going and steering.
+        public bool InAir;
+        /// The way you're going, or facing if you're standing.
+        public Vector3 Heading
+        {
+            get
+            {
+                var d = Driving && driveInput.sqrMagnitude > 0.01f ? driveInput : path.Count > 0 ? path[0] - transform.position : transform.forward;
+                d.y = 0;
+                return d.sqrMagnitude > 1e-4f ? d.normalized : Flat(transform.forward).normalized;
+            }
+        }
+        /// How fast you're going, or would be if nothing was in the way (m/s).
+        public float Pace => Driving && driveInput.sqrMagnitude > 0.01f ? Mathf.Max(moveSpeed, StickSpeed(Mathf.Clamp01(driveInput.magnitude))) : path.Count > 0 ? Mathf.Max(pathSpeed, 1.7f) : 0;
         /// No faster than this, in meters a second (aiming or crouched).
         public float Cap = 99;
 
         void MoveAlong()
         {
             float dt = Time.deltaTime;
+            if (Leaper != null && Leaper(dt)) { path.Clear(); velocity = Carry; moveSpeed = velocity.magnitude; stillFor = 0; return; }
             if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; return; }
             if (Bike != null) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; if (!Bike.Held) Bike.Ride(Driving ? driveInput : Vector3.zero, Run, dt); return; }
             Vector3 step = Vector3.zero;
@@ -531,7 +552,7 @@ namespace PocketPet
                 Look.Play("run", false, true);
                 Look.SetRate(walking ? 0.6f : 0.28f);
             }
-            else if (!Sitting && !Lying)
+            else if (!Sitting && !Lying && !InAir)
             {
                 if (walking)
                 {
@@ -541,7 +562,7 @@ namespace PocketPet
                 }
                 else if (Look.Current == "walk" || Look.Current == "run" || Look.Current == "walk_carry") Look.Play("idle");
             }
-            if (walking)
+            if (walking && !InAir)
             {
                 stepClock += dt * (running ? 3.2f : 1.9f) * Mathf.Clamp(moveSpeed / (running ? 3.6f : 1.7f), 0.6f, 1.25f);
                 if (stepClock > 1) { stepClock = 0; if (Swim == null || Swim.Depth < 0.05f) Footstep(); }

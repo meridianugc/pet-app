@@ -413,7 +413,7 @@ namespace PocketPet
     /// a beret), a service rifle you hold at the range, and an olive paint job for vehicles.
     public static class ArmyKit
     {
-        public const int Cap = 0, Helmet = 1, Campaign = 2, Beret = 3;
+        public const int Cap = 0, Helmet = 1, Campaign = 2, Beret = 3, Police = 4, Swat = 5;
 
         static Transform FindBone(Transform root, string name)
         {
@@ -439,6 +439,24 @@ namespace PocketPet
             centre.y = a.transform.position.y + top;
             hat.position = centre - up * 0.06f + fwd * 0.01f;
             hat.rotation = a.transform.rotation;
+            // The ones modeled to fit (Tools/blender/guns/headgear.py) start at the head bone. The simple ones shrink to a real head.
+            bool fits = head != null && a.Real;
+            if (fits && (kind == Helmet || kind == Police || kind == Swat))
+            {
+                var prefab = Resources.Load<GameObject>("Packs/Guns/" + (kind == Police ? "policecap" : "helmet"));
+                if (prefab != null)
+                {
+                    hat.position = head.position; var gear = Object.Instantiate(prefab, hat, false); gear.name = "Gear";
+                    foreach (var r in gear.GetComponentsInChildren<Renderer>())
+                    {
+                        var mats = r.sharedMaterials; for (int i = 0; i < mats.Length; i++) if (mats[i] != null) mats[i] = Arms.Skin(kind == Helmet && mats[i].name.StartsWith("Shell") ? "ShellGreen" : mats[i].name);
+                        r.sharedMaterials = mats; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    }
+                    hat.SetParent(head, true); return hat.gameObject;
+                }
+            }
+            if (fits) { hat.position = head.position + up * 0.155f + fwd * 0.005f; hat.localScale = Vector3.one * 0.68f; }
+            if (kind == Police) kind = Cap; else if (kind == Swat) kind = Helmet;
             var olive = Shapes.Mat(Shapes.Hex("#56663F"), 0.2f);
             switch (kind)
             {

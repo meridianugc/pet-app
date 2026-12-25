@@ -18,6 +18,7 @@ Shader "PocketPet/Sky"
         _SunDir ("To the sun", Vector) = (0, 1, 0, 0)
         _MoonDir ("To the moon", Vector) = (0, 1, 0, 0)
         _Drift ("Clouds moved", Vector) = (0, 0, 0, 0)
+        _Dip ("How far down the land's haze ends", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -35,7 +36,7 @@ Shader "PocketPet/Sky"
                 float4 _Clouds_ST;
                 half4 _Zenith, _Horizon, _Ground, _SunColor, _Glow, _CloudLit, _CloudShade, _City;
                 float4 _SunDir, _MoonDir, _Drift;
-                half _Cover, _Night;
+                half _Cover, _Night, _Dip;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -110,7 +111,11 @@ Shader "PocketPet/Sky"
                 col += _SunColor.rgb * sun * 9 * clear * clear * (1 - _Night) * saturate(d.y * 30 + 0.3);
 
                 // Under the horizon: haze, then ground color (this is what shiny things mirror from below).
-                col = lerp(col, lerp(_Horizon.rgb, _Ground.rgb, saturate(-d.y * 7)), step(d.y, 0));
+                // From a plane the land ends in haze a little under the horizon (_Dip): the glow along the horizon runs
+                // down into that haze instead of stopping at a line.
+                half3 below = lerp(_Horizon.rgb, _Ground.rgb, saturate((-d.y - _Dip * 1.6) * 7));
+                below = lerp(col, below, _Dip > 0 ? smoothstep(0, 1, saturate(-d.y / max(_Dip, 0.001))) : 1);
+                col = lerp(col, below, step(d.y, 0));
                 return half4(col, 1);
             }
             ENDHLSL

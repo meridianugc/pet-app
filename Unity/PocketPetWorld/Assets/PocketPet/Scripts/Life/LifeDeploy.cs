@@ -193,14 +193,9 @@ namespace PocketPet
 
         void DressDeployVest()
         {
-            if (deployVest != null) Destroy(deployVest);
-            var chest = Chest(You.Look.Body);
-            if (chest == null) return;
-            deployVest = Arms.Vest(transform, 2);
-            deployVest.transform.localScale = new Vector3(0.95f, 0.95f, 0.85f);
-            ArmyKit.Tint(deployVest, CamoHex, 0.7f);
-            var h = deployVest.AddComponent<GunHold>();
-            h.Hand = chest; h.Owner = You.transform; h.Offset = new Vector3(0, 0.02f, 0.02f);
+            if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
+            if (vestLook != null) { vestLook.Off(); vestLook = null; vestKind = -1; }   // the army's vest goes on instead of your own
+            deployVest = Vests.Wear(You.Look, 2, CamoHex);
         }
 
         /// Back to Camp Ironwood, by the C-17 or the medevac bird.
@@ -213,7 +208,7 @@ namespace PocketPet
             ClearFoes();
             Deployed = false;
             gunOut = false; firing = false; reloadUntil = 0;
-            if (deployVest != null) Destroy(deployVest);
+            if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
             ReturnIssuedGun();
             // The theaters, the naval station and the jet range are big: drop them once you're home
             // so they don't sit in the phone's memory. They're built again next time you ship out.
@@ -275,15 +270,7 @@ namespace PocketPet
                 var a = new Ally { Body = body, Name = SquadNames[i], Gun = gun, Strafe = i % 2 == 0 ? 1 : -1 };
                 a.Held = Arms.Make(map.transform, gun);
                 var h = a.Held.AddComponent<GunHold>(); h.Hand = body.Hand; h.Owner = body.transform;
-                var chest = Chest(body.Body);
-                if (chest != null)
-                {
-                    var vest = Arms.Vest(map.transform, 2);
-                    ArmyKit.Tint(vest, CamoHex, 0.7f);
-                    vest.transform.localScale = new Vector3(0.95f, 0.95f, 0.85f);
-                    var vh = vest.AddComponent<GunHold>(); vh.Hand = chest; vh.Owner = body.transform; vh.Offset = new Vector3(0, 0.02f, 0.02f);
-                    a.Stars = vest;   // kept so it goes away with them
-                }
+                Vests.Wear(body, 2, CamoHex);
                 squad.Add(a);
             }
         }
@@ -965,7 +952,7 @@ namespace PocketPet
             }
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
-            if (InTank || InHeli || InShip || InJet) gunOut = false;
+            if (InTank || InHeli || InShip || InJet || InPlane) gunOut = false;
             else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
             ArmorTick();
             NavyTick();

@@ -1136,7 +1136,7 @@ namespace PocketPet
         GameObject MakeCap(Avatar a, string hex)
         {
             var m = Shapes.Mat(Shapes.Hex(hex), 0.4f);
-            var cap = Shapes.Cylinder(a.transform, new Vector3(0, 1.82f, 0), new Vector3(0.3f, 0.07f, 0.3f), m, "Cap");
+            var cap = Shapes.Cylinder(a.transform, new Vector3(0, 1.82f, 0), new Vector3(0.215f, 0.045f, 0.25f), m, "Cap");
             Shapes.Box(cap.transform, new Vector3(0, -0.2f, 0.55f), new Vector3(0.9f, 0.3f, 0.6f), m, "Brim");
             cap.AddComponent<CapFollow>().Body = a;
             return cap;

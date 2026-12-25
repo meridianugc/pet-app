@@ -37,6 +37,7 @@ namespace PocketPet
                 case "toys": floorHex = "#C49A66"; wallHex = "#DCE8EE"; backHex = "#8E6CDE"; break;
                 case "books": floorHex = "#6E4A30"; wallHex = "#D8C9AC"; backHex = "#2A4A52"; break;
                 case "salon": floor = "tile"; floorHex = "#D9D2C8"; wallHex = "#F0E1DC"; backHex = "#D9A7B4"; break;
+                case "tattoo": floorHex = "#4A3528"; wallHex = "#6B3A2E"; backHex = "#2C2A2E"; break;
                 case "desk": floor = "carpet"; floorHex = "#5B6470"; wallHex = "#D9D6CC"; backHex = "#8D99A6"; break;
                 case "diner": floor = "tile"; floorHex = "#A9553F"; wallHex = "#E8D9BE"; backHex = "#7C2F22"; break;
                 case "parts": floor = "concrete"; floorHex = "#8B8D8E"; wallHex = "#C7CBCE"; backHex = "#46566B"; break;
@@ -121,6 +122,9 @@ namespace PocketPet
                         for (int b = 0; b < 5; b++) k.Cyl(Pt(Goods[(b + i) % 8], 0.6f), V(x - 0.4f + b * 0.17f, 0.81f, bz + 0.05f), 0.03f, 0.12f + (b % 3) * 0.04f, 8);
                         SalonChair(new Pen(k, x, bz - 1.0f, 180));
                     }
+                    break;
+                case "tattoo":
+                    Fit.InkWindow(k, w, deep, bz - 1.2f, seed);
                     break;
                 case "desk":
                     Till(new Pen(k, 0, 2.9f), 3.6f, "#54606E", s.Color);

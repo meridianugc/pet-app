@@ -60,7 +60,7 @@ namespace PocketPet
                 goal = f.PeekAt;
                 mayFire = Flat(goal - f.Pos).sqrMagnitude < 0.04f && f.CrouchNow < 0.75f;
                 f.NoSight = sees ? 0 : f.NoSight + dt;
-                if (now > f.Until || now - f.Pinned < 0.15f && now - f.LastShot > 0.2f) { f.Phase = 1; f.Until = now + Random.Range(0.9f, 2.3f); }
+                if (now > f.PinUntil && (now > f.Until || now - f.Pinned < 0.15f && now - f.LastShot > 0.2f)) { f.Phase = 1; f.Until = now + Random.Range(0.9f, 2.3f); }
                 if (f.NoSight > 2.2f) { f.NoSight = 0; f.HasHide = false; f.Phase = 0; f.Closer = true; f.Think = now; }      // you've moved: so do they
             }
             var left = Flat(goal - f.Pos);

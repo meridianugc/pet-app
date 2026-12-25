@@ -33,6 +33,7 @@ namespace PocketPet
         {
             using var part = FrameParts.In("strollers");
             if (look == null) return;
+            if (Scared.On(look)) { walking = false; return; }
             if (pause > 0)
             {
                 pause -= Time.deltaTime;

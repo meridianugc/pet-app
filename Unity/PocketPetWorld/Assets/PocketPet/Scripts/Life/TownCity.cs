@@ -382,15 +382,15 @@ namespace PocketPet
         /// Shows close blocks in full and far ones as simple shapes.
         public void CityLod(Vector3 cam)
         {
+            jumped = (cam - lodAt).sqrMagnitude > 45 * 45; lodAt = cam;
             StreetLod(cam);
-            CrowdTick(cam);
             foreach (var b in CityBlocks)
             {
                 float d = (new Vector2(b.Center.x - cam.x, b.Center.z - cam.z)).magnitude;
                 bool close = d < BlockShown;
-                if (b.Near.activeSelf != close) b.Near.SetActive(close);
-                if (b.Far.transform.childCount > 0 && b.Far.activeSelf == close) b.Far.SetActive(!close);
+                SwapNear(b.Near, b.Far.transform.childCount > 0 ? b.Far : null, close);
             }
+            if (jumped) TurnAll();
         }
     }
 }
