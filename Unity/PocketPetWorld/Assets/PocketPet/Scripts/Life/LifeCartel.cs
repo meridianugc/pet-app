@@ -129,13 +129,13 @@ namespace PocketPet
                 {
                     var spot = favorA + Quaternion.Euler(0, i * 120, 0) * Vector3.forward * 5;
                     if (!Town.Walkable(spot)) spot = favorA + new Vector3(i * 1.5f, 0, 0);
-                    favorFoes.Add(SpawnFoe(0, spot, 5, 60, true));
+                    var f = SpawnFoe(0, spot, 5, 60, true); MakeCalm(f, favorA); favorFoes.Add(f);
                 }
-                Hud.Say("\"Los Halcones sent you? Big mistake.\"", Hud.Coral, 3);
+                Hud.Say("There they are. They haven't seen you.", Hud.Gold, 3);
                 return;
             }
             if (favorFoes.Exists(f => f.Active)) return;
-            if (favorFoes.TrueForAll(f => f.Down)) FavorDone(15);
+            if (favorFoes.TrueForAll(f => f.Down || f.Last != Ending.None)) FavorDone(15);
             else { ChangeTrust(-8, "The rivals walked away laughing."); ClearFavor(); }
         }
 

@@ -393,7 +393,7 @@ namespace PocketPet
                 {
                     var spot = at + Quaternion.Euler(0, i * 90, 0) * Vector3.forward * 2.5f;
                     var f = SpawnFoe(1, spot, 4, 90, false);
-                    f.Armor = 80;
+                    f.Armor = 80; f.Style = Manner.Swat; f.Helmet = f.Helmet ?? ArmyKit.Hat(f.Body, ArmyKit.Helmet); if (i == 0) f.Shield = Riot.On(f.Body);
                     foreach (var r in f.Body.GetComponentsInChildren<Renderer>())
                         if (r.gameObject.name == "Cap") r.sharedMaterial = Shapes.Mat(Shapes.Hex("#111214"), 0.3f);
                 }

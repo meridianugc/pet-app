@@ -300,6 +300,24 @@ namespace PocketPet
             return false;
         }
 
+        /// Every solid thing close to a spot, as boxes (middle, size, turn), for bodies to fall against.
+        public static void Solids(Vector3 p, float reach, System.Action<Vector3, Vector3, Quaternion> each)
+        {
+            if (!On) return;
+            foreach (var b in boxes)
+            {
+                if (b.Top < 0.25f || b.R.xMin - p.x > reach || p.x - b.R.xMax > reach || b.R.yMin - p.z > reach || p.z - b.R.yMax > reach) continue;
+                float top = Mathf.Min(b.Top, 4);
+                each(new Vector3(b.R.center.x, ground + top / 2, b.R.center.y), new Vector3(b.R.width, top, b.R.height), Quaternion.identity);
+            }
+            foreach (var c in CarsNear(p, reach))
+            {
+                var t = c.transform; float h = HeightOf(c), belt = h > 1.85f ? h : h * 0.64f, l = c.Length;
+                each(t.TransformPoint(new Vector3(0, (belt + 0.25f) / 2, 0)), new Vector3(c.Width * 0.96f, belt - 0.25f, l * 0.97f), t.rotation);
+                if (belt < h) each(t.TransformPoint(new Vector3(0, (belt + h) / 2, -l * 0.06f)), new Vector3(c.Width * 0.78f, h - belt, l * 0.46f), t.rotation);
+            }
+        }
+
         // ---------- Places to take cover ----------
 
         /// One side of something you can put your back to.

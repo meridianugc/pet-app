@@ -439,7 +439,7 @@ namespace PocketPet
         void OpenVicArms()
         {
             Hud.OpenModal("Vic's back room", new Vector2(1320, 720), out var body);
-            var head = Ui.Label("Head", body, "\"No permit, no paperwork, no refunds.\"   ·   Cash $" + Save.money.ToString("N0") + "   ·   Dirty $" + Save.dirty.ToString("N0") + "   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100", 22, Hud.Gold, true, TextAnchor.MiddleLeft);
+            var head = Ui.Label("Head", body, "Cash $" + Save.money.ToString("N0") + "   ·   Dirty $" + Save.dirty.ToString("N0") + "   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100", 22, Hud.Gold, true, TextAnchor.MiddleLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 54));
             var area = Ui.Rect("Area", body);
             Ui.Stretch(area, 0, 0, 72, 0);
@@ -450,6 +450,11 @@ namespace PocketPet
             var right = Ui.Rect("Ammo", area);
             Ui.Place(right, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(540, 548));
             AmmoCards(right, new[] { 0, 1, 2, 3 }, 1.3f, true);
+            ThrowableTray(body);
+            // The knives, on their own tray.
+            var tray = Hud.Card("Knives", body, Shapes.Hex("#5A3A34")); Ui.Place(tray.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, 4), new Vector2(330, 62));
+            tray.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); OpenKnives(); });
+            for (int i = 0; i < Knives.All.Length; i++) { var pic = Hud.Art(tray.transform, GunArt.Icon(Knives.All[i].Key), new Vector2(-117 + i * 78, 0), 74); pic.raycastTarget = false; }
         }
 
         // ---------- The range ----------

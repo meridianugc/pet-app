@@ -1,4 +1,3 @@
-strip
-viewsall
-memory
-roadcheck
+wounds
+stealth
+gunfight

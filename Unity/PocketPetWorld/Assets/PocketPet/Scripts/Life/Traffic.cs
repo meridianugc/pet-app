@@ -332,6 +332,7 @@ namespace PocketPet
 
         void Stroll(Walker w, float dt)
         {
+            if (!w.Look.gameObject.activeSelf || Scared.On(w.Look)) return;
             if (Hold != null && Hold(w.Look))
             {
                 // Stop, turn to face you, and wait.
