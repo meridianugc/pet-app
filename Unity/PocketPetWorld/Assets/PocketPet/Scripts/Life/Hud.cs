@@ -477,6 +477,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("screen");
             var s = life.Save;
             float mood = Needs.Mood(s);
             var mc = Needs.MoodColor(mood);
