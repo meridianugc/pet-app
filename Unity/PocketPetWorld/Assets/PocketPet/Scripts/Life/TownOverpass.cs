@@ -313,7 +313,8 @@ namespace PocketPet
                         float s = S(r, from), lf = Lat(r, from);
                         if (!InRoad(r, s) || Mathf.Abs(lf) > r.Width / 2 + 0.05f) continue;
                         float h = DeckOn(r, s);
-                        if (h < 0.05f || Mathf.Abs(h - from.y) > 1.6f) continue;
+                        // At the foot of a deck, where another street crosses it at grade, there is no rail to hit.
+                        if (h < 0.8f || Mathf.Abs(h - from.y) > 1.6f) continue;
                         float lt = Lat(r, to);
                         if (Mathf.Abs(lt) > r.Width / 2 - 0.5f && Mathf.Abs(lt) >= Mathf.Abs(lf) - 0.01f) return true;
                     }
@@ -336,6 +337,39 @@ namespace PocketPet
             if (from.y < 2)
                 foreach (var p in pierRects) if (p.Contains(new Vector2(to.x, to.z))) return true;
             return false;
+        }
+
+        /// For the road check: which of DeckWall's street-level tests stops a car going from 'from' to 'to'.
+        public string DeckWallWhy(Vector3 from, Vector3 to)
+        {
+            if (CargoTunnel.Blocks(from, to)) return "cargo tunnel";
+            if (OnDeck(from))
+            {
+                if (WayRail(from, to, false)) return "rail of a curved deck";
+                return "rail of a deck (" + from.y.ToString("0.00") + " m up)";
+            }
+            foreach (var o in Spans)
+            {
+                var r = o.R;
+                float s = S(r, to), lat = Lat(r, to);
+                if (!InRoad(r, s) || s < o.Lo || s > o.Hi) continue;
+                float hh = DeckOn(r, s);
+                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.9f : 0.05f)) continue;
+                if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
+                if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return "side of " + r.Name + (o.Hill ? " hill" : " deck") + " at " + hh.ToString("0.0") + " m";
+            }
+            WaysAt(to.x, to.z, 0.3f, hitsB);
+            WaysAt(from.x, from.z, -0.3f, hitsC);
+            foreach (var h in hitsB)
+            {
+                if (h.H <= from.y + 0.6f || h.H >= from.y + FillBelow) continue;
+                bool along = false;
+                foreach (var f in hitsC) if (f.W == h.W && Mathf.Abs(f.H - from.y) < 1) along = true;
+                if (!along) return "side of way " + h.W.Name + " at " + h.H.ToString("0.0") + " m";
+            }
+            if (from.y < 2)
+                foreach (var p in pierRects) if (p.Contains(new Vector2(to.x, to.z))) return "pier x " + p.xMin.ToString("0.0") + ".." + p.xMax.ToString("0.0") + " z " + p.yMin.ToString("0.0") + ".." + p.yMax.ToString("0.0");
+            return "?";
         }
 
         /// The parts of [s0, s1] along road r that are on the ground.

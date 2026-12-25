@@ -402,7 +402,7 @@ namespace PocketPet
             if (T.CallPanel != null)
             {
                 T.CallPanel.Title = "Elevator · floor " + f;
-                T.CallPanel.Add(new Act { Name = "Take the elevator", Minutes = 0, OnDone = l => l.OpenFloorPicker() });
+                T.CallPanel.Add(new Act { Name = "Take the elevator", Dial = true, Minutes = 0, OnDone = l => l.OpenFloorPicker() });
             }
             var exit = TT("exit");
             if (exit != null) exit.Add(new Act { Name = kind >= 2 ? "Go out to the street" : "Go out to Summit Street", Minutes = 0, OnDone = l => l.LeaveTower() });

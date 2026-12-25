@@ -418,6 +418,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("garages");
             if (G == null) return;
             float dt = Time.deltaTime;
             var v = Viewer;

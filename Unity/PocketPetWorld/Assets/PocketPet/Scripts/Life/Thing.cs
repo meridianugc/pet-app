@@ -36,8 +36,9 @@ namespace PocketPet
         public Func<Careers.Choice> Ask;      // a question card shown as soon as you start (the answer is Life.Asked)
         public bool Hold;                     // runs in real game time (a live stream, a seat you stay in) instead of the quick play-out
         public bool App;                      // a phone app: opens right away instead of being a task
+        public bool Door;                     // walking into it does it, no tap (LifeDoors.cs). Never on a vault door: those you open yourself
+        public bool Dial;                     // a door that asks which floor first, so you aren't walked away from it
         public string Move;                   // what the hands do (a Gesture.Kind name): "Type", "Call", "Count"...
-        public bool Door;                     // a walk-through door: walking into it does this
         public Act Copy() => (Act)MemberwiseClone();
     }
 

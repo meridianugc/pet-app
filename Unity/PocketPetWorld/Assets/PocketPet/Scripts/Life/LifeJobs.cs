@@ -139,6 +139,7 @@ namespace PocketPet
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, -0.3f); box.size = new Vector3(2.4f, 2.7f, 1.2f);
             string id = c.Id;
             t.Add(new Act { Name = "Go to work", Minutes = 1, Blocked = s => WorkBlockedAt(id, s), OnDone = l => l.EnterOffice() });
+            if (id != "army") t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.VisitWork(id) });
             t.Add(new Act { Name = "Ask about jobs", Minutes = 0, Line = "Are you hiring?", OnDone = l => l.OpenJobs() });
             Town.Pins.Add((new Vector2(c.DoorX, north ? -50.5f : -73.5f), Shapes.Hex(c.Color), c.Id == "army" ? "Army Recruiting" : c.Short));
             return t;
@@ -147,13 +148,14 @@ namespace PocketPet
         /// What every workplace has: the boss, coworkers, staff corner and the way out.
         void Common(Workplace w, Careers.Career c)
         {
-            w.Boss.Add(new Act { Name = "Ask how I'm doing", Minutes = 8, Main = Need.Social, Gain = 30, Line = "How am I doing?", OnDone = l => l.BossFeedback() });
+            w.Boss.Add(new Act { Name = "Ask how I'm doing", Minutes = 8, Main = Need.Social, Gain = 30, Line = "How am I doing?", Blocked = s => s.career != c.Id ? "You don't work here" : null, OnDone = l => l.BossFeedback() });
+            if (c.Id != "army") w.Boss.Add(new Act { Name = "Ask about jobs", Minutes = 0, Line = "Are you hiring?", Blocked = s => s.career == c.Id ? "You already work here" : null, OnDone = l => l.OpenJobs() });
             foreach (var mate in w.Crew)
                 mate.Add(new Act { Name = "Chat with " + mate.Title, Minutes = 20, Main = Need.Social, Gain = 100, Trains = Skill.Charisma, Xp = 20, Line = "Hey " + mate.Title + ", how's it going?" });
             w.Coffee.Add(new Act { Name = "Make coffee", Minutes = 10, Main = Need.Energy, Gain = 70, Also = new[] { (Need.Bladder, -15f) }, Prop = "mug" });
             w.Snacks.Add(new Act { Name = "Grab a snack", Minutes = 10, Main = Need.Hunger, Gain = 130, Prop = "apple" });
             w.Restroom.Add(new Act { Name = "Use the restroom", Minutes = 8, Main = Need.Bladder, Gain = 600 });
-            w.Exit.Add(new Act { Name = "Leave work", Minutes = 1, OnDone = l => l.LeaveWork() });
+            w.Exit.Add(new Act { Name = "Leave work", Minutes = 1, OnDone = l => { if (l.visitJob != null) l.LeaveVisit(); else l.LeaveWork(); } });
         }
 
         void Kitchen(Workplace w)

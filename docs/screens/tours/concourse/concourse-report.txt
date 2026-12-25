@@ -1,0 +1,38 @@
+ok    visitor pass gets you past security
+in the terminal: 452 MB in use, 0 MB graphics
+ok    escalator down from greathall to airtrain
+ok    on the train, doors shut and moving
+ok    stopped at A, longest pause on the way 292 ms
+ok    escalator up from airtrain to concourse0
+  never finished: Daily Grind
+ok    moving walkway carried you 7.7 m
+concourse0: 470 MB in use, 0 MB graphics
+ok    escalator down from concourse0 to airtrain
+ok    on the train, doors shut and moving
+ok    stopped at B, longest pause on the way 275 ms
+ok    escalator up from airtrain to concourse1
+ok    moving walkway carried you 7.7 m
+concourse1: 471 MB in use, 0 MB graphics
+ok    escalator down from concourse1 to airtrain
+ok    on the train, doors shut and moving
+ok    stopped at C, longest pause on the way 283 ms
+ok    escalator up from airtrain to concourse2
+ok    moving walkway carried you 2.5 m
+concourse2: 468 MB in use, 0 MB graphics
+ok    out on the footbridge
+ok    over the bridge into the terminal
+ok    boarded at B4
+taking off: 470 MB in use, 0 MB graphics
+ok    landed in 59 s, longest pause 1582 ms, now in airport
+landed: 464 MB in use, 0 MB graphics
+ok    passport stamped
+ok    boarded at A2
+taking off: 464 MB in use, 0 MB graphics
+ok    landed in 58 s, longest pause 612 ms, now in concourse2
+landed: 566 MB in use, 0 MB graphics
+ok    escalator down from concourse2 to airtrain
+ok    rode back to the terminal
+ok    escalator up from airtrain to greathall
+ok    through passport control, by the bags
+ok    outside again
+done: 489 MB in use, 0 MB graphics

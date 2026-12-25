@@ -136,7 +136,7 @@ namespace PocketPet
                 stairs.Title = "Fire stairs · floor " + (f == 1 ? "L" : f.ToString());
                 stairs.Add(new Act
                 {
-                    Name = "Take the stairs", Minutes = 0,
+                    Name = "Take the stairs", Minutes = 0, Door = true, Dial = true,
                     Blocked = s => !TowerOpen(kind) ? "The stairwell door is badge-locked above the lobby" : null,
                     OnDone = l => l.OpenStairPicker(),
                 });

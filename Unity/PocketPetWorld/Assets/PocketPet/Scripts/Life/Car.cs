@@ -374,6 +374,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("your car");
             float frame = Time.deltaTime;
             if (frame <= 0) return;
             if (Ai) { if (Loose) Skate(frame); return; }
