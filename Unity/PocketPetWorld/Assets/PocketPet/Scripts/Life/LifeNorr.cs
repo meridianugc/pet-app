@@ -49,7 +49,7 @@ namespace PocketPet
                 if (top.Current is IEnumerator inner) stack.Push(inner);
             }
             if (from != null && from != land && from.Root != null) from.Root.gameObject.SetActive(false);
-            Abroad.Here = land; Save.abroad = id; vaultReturn = null;
+            Abroad.Here = land; Save.abroad = id;
             land.Root.gameObject.SetActive(true);
             AddMinutes(TrainHours * 60);
             You.ResetAll(); You.Grid = null;

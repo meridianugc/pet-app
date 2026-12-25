@@ -90,12 +90,13 @@ namespace PocketPet
             Station(); yield return null;
             Airport(); yield return null;
             yield return Abroad.FlushKits(L, kits, "Aurelia");
-            Country(); yield return null;
             yield return Coast();
             yield return Abroad.FlushKits(L, kits, "Aurelia");
             yield return Hills();
             yield return Abroad.FlushKits(L, kits, "Aurelia");
             yield return Laguna();
+            yield return Town.EuroRoads(L, K, Height, RoadLook());
+            yield return Country(); RoadSigns();
             yield return Abroad.FlushKits(L, kits, "Aurelia");
             LifeSpots(); yield return null;
             People(); yield return null;
@@ -131,6 +132,9 @@ namespace PocketPet
             L.Districts.Add((L.R(-1300, -500, -700, 700), "Esquilino"));
             L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Campagna Aurelia"));
 
+            Color town = Shapes.Hex("#EADFCB"), yard = Shapes.Hex("#CFD3D9"), park = Shapes.Hex("#93BC74"), sand = Shapes.Hex("#EBDDB4");
+            L.Map.Add((L.R(X0 - 20, Z0 - 20, X1 + 20, Z1 + 20), town, 1)); L.Map.Add((L.R(3, 803, 350, 1097), park, 2)); L.Map.Add((L.R(-2700, 200, -2570, 1000), sand, 1));
+            L.Map.Add((L.R(-2380, -1194, -1920, -1086), yard, 2)); L.Map.Add((L.R(-2700, -1212, -1700, -1194), yard, 2));
             L.Height = Height;
             L.RunwayA = P(-2700, -1250); L.RunwayB = P(-1700, -1250);
             L.Door = P(-2150, -1019.8f); L.DoorStand = P(-2150, -1018.4f);
@@ -195,21 +199,53 @@ namespace PocketPet
         static void Streets()
         {
             // Avenues get asphalt with a dashed line; every street gets lamps; parked cars on the narrow ones.
-            foreach (var x in xs)
+            for (int i = 0; i < xs.Count; i++)
             {
-                float w = StreetW(x);
+                float x = xs[i], w = StreetW(x);
                 L.Roads.Add(L.R(x - w / 2, Z0, x + w / 2, Z1));
                 if (w >= 12) Strip(L.R(x - w / 2 + 1.5f, Z0, x + w / 2 - 1.5f, Z1), true);
+                Town.EuroStreet(L, ViaUp[i % ViaUp.Length], w >= 12 ? w - 3 : 5.8f, w > 12, new Vector2(x, Z0), new Vector2(x, Z1), reserved);
             }
-            foreach (var z in zs)
+            for (int i = 0; i < zs.Count; i++)
             {
-                float w = StreetW(z);
+                float z = zs[i], w = StreetW(z);
                 L.Roads.Add(L.R(X0, z - w / 2, X1, z + w / 2));
                 if (w >= 12) Strip(L.R(X0, z - w / 2 + 1.5f, X1, z + w / 2 - 1.5f), false);
+                Town.EuroStreet(L, ViaAcross[i % ViaAcross.Length], w >= 12 ? w - 3 : 5.8f, w > 12, new Vector2(X0, z), new Vector2(X1, z), reserved);
             }
+            CountryRoads();
         }
 
-        /// An asphalt avenue strip (world rect) with a dashed center line and pines along it.
+        static readonly string[] ViaUp = { "Via dei Cedri", "Via Labica", "Via Merula", "Via Cavalli", "Viale Esquilino", "Via Panisperna", "Via dei Serpenti", "Via Baccina", "Via dell'Arena", "Via Cavour", "Via Condotta", "Via del Corso", "Via della Rotonda", "Corso Aurelio", "Via Giulia", "Via dei Coronari", "Via Margutta", "Lungofiume Ovest", "Lungofiume Est", "Via della Lungara", "Via Garibaldi", "Via San Aurelio", "Viale Oltrefiume", "Via dei Conciatori", "Via Ottavia", "Via Cola", "Via Lepanto", "Via Fabio", "Via Marcello" };
+        static readonly string[] ViaAcross = { "Via Ostiense", "Viale Testaccio", "Via Marmorata", "Via Galvani", "Via Zabaglia", "Viale Aventino", "Via dei Cerchi", "Via Appia", "Via del Circo", "Corso Vittoria", "Via dei Giubbonari", "Via Arenula", "Via dei Fori", "Via Nazionale", "Via del Tritone", "Via dei Condotti", "Via della Croce", "Viale Borghi", "Via Flaminia", "Via Pinciana", "Via Salaria", "Viale Regina", "Via Nomentana", "Via dei Monti", "Via Aniene" };
+
+        /// The roads out of town: to the airport, the coast, the hills and the lagoon.
+        static void CountryRoads()
+        {
+            Abroad.Way Road(string name, int kind, float w, bool main, params float[] xz)
+            {
+                var p = new Vector2[xz.Length / 2]; for (int i = 0; i < p.Length; i++) p[i] = new Vector2(xz[i * 2], xz[i * 2 + 1]);
+                return Town.EuroRoad(L, name, kind, w, main, p);
+            }
+            const int C = Town.WayCountry, G = Town.WayGravel;
+            Road("Via Aurelia Nuova", C, 12, true, -2150, -1000, -2150, -600, X0, -600);
+            Road("Viale dell'Aeroporto", Town.WayStreet, 12, false, -2410, -1000, -1890, -1000);
+            Road("Via dei Parcheggi", C, 7.4f, false, -2410, -1000, -2410, -918, -1890, -918, -1890, -1000);
+            Road("Strada Costiera", C, 9, true, X0, 300, CliffTop + 20, 300);
+            Road("Strada dei Limoni", C, 7, false, -1720, 300, -1715, 700, -1722, 1100, X0, 1100);
+            Road("Strada del Vino", C, 9, true, X1, 600, 2300, 600); Road("Salita di Montecielo", C, 8, false, 2300, 600, 2300, 926);
+            Road("Ponte della Laguna", C, 9, true, X1, -300, 1400, -300); Road("Ponte della Laguna", Town.WayStreet, 9, true, 1399, -300, 1798, -300).Lift = 0.12f;
+            Road("Via dei Pini", C, 7.4f, false, -1700, -600, -1700, -1330, X0, -1300);
+            Road("Strada Bianca", G, 5, false, X0, -200, -1560, -210, -1700, -420, -1700, -600);
+        }
+
+        static Town.EuroRoadLook RoadLook() => new Town.EuroRoadLook
+        {
+            Asphalt = asphalt, Shoulder = Surf.Get("gravel", "#B5A585", 1, true) ?? gravel, Line = white, Gravel = Surf.Get("gravel", "#D2C19B", 1, true) ?? gravel, Snow = gravel,
+            Post = white, Glint = Shapes.Mat(Shapes.Hex("#B8342B"), 0.6f), Pole = Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9",
+        };
+
+        /// An asphalt avenue strip (world rect) (EuroRoads paints its lines).
         static void Strip(Rect r, bool vertical)
         {
             float len = vertical ? r.height : r.width;
@@ -221,11 +257,6 @@ namespace PocketPet
                 if (lc.x > RiverW && lc.x < RiverE && !vertical) continue;   // bridges carry it over the river
                 var k = K(lc.x, lc.y);
                 k.Ground(asphalt, piece, 0.012f, 0.25f);
-                for (float d = 3; d < e - s; d += 12)
-                {
-                    var c = vertical ? new Vector3(piece.center.x, 0.02f, piece.yMin + d) : new Vector3(piece.xMin + d, 0.02f, piece.center.y);
-                    k.Box(white, c, vertical ? new Vector3(0.18f, 0.01f, 4) : new Vector3(4, 0.01f, 0.18f), 0, 0.5f, true);
-                }
             }
         }
 
@@ -261,7 +292,6 @@ namespace PocketPet
                 {
                     // Flagstone walks behind a curb on both sides, and the lane line of the street it carries.
                     foreach (int e in new[] { -1, 1 }) { float o = z + e * (w / 2 - 1.6f); k.Box(slabs, P(400, 0.07f, o), new Vector3(RiverE - RiverW + 2, 0.14f, 2), 0, 0.5f); k.Box(travertine, P(400, 0.075f, o - e * 1.1f), new Vector3(RiverE - RiverW + 2, 0.15f, 0.24f), 0, 0.5f); }
-                    for (float x = RiverW + 3; x < RiverE - 3; x += 7) k.Box(white, P(x + 1.5f, 0.02f, z), new Vector3(3, 0.01f, 0.13f), 0, 0.5f, true);
                     foreach (float x in new[] { RiverW + 12, 400f, RiverE - 12 }) k.Cyl(dark, P(x, 0.006f, z + 1.9f), 0.34f, 0.012f, 16);
                 }
                 Solid(RiverW - 1, z - w / 2, RiverE + 1, z - w / 2 + 0.6f); Solid(RiverW - 1, z + w / 2 - 0.6f, RiverE + 1, z + w / 2);
@@ -757,26 +787,19 @@ namespace PocketPet
         {
             var k = K(-2150, -1100);
             var tarmac = Look.Asphalt();
-            // Runway with numbers, threshold bars and a center line; the taxiway and apron.
-            k.Ground(tarmac, L.R(-2760, -1272.5f, -1640, -1227.5f), 0.015f, 0.25f);
-            for (float x = -2690; x < -1710; x += 30) k.Box(white, P(x, 0.03f, -1250), new Vector3(15, 0.01f, 0.6f), 0, 0.5f, true);
-            for (int b = 0; b < 8; b++) { k.Box(white, P(-2740, 0.03f, -1268 + b * 4.6f + 2), new Vector3(16, 0.01f, 1.8f), 0, 0.5f, true); k.Box(white, P(-1660, 0.03f, -1268 + b * 4.6f + 2), new Vector3(16, 0.01f, 1.8f), 0, 0.5f, true); }
-            for (float x = -2750; x <= -1650; x += 30) { k.Box(lamp, P(x, 0.2f, -1273.5f), new Vector3(0.3f, 0.3f, 0.3f), 0, 0.5f); k.Box(lamp, P(x, 0.2f, -1226.5f), new Vector3(0.3f, 0.3f, 0.3f), 0, 0.5f); }
-            k.Ground(tarmac, L.R(-2700, -1212, -1700, -1194), 0.014f, 0.25f);
-            for (float x = -2690; x < -1710; x += 8) k.Box(Shapes.Mat(Shapes.Hex("#E8C23A"), 0.3f), P(x, 0.025f, -1203), new Vector3(4, 0.01f, 0.3f), 0, 0.5f, true);
-            k.Ground(concrete, L.R(-2380, -1194, -1920, -1086), 0.013f, 0.1f);
+            Town.EuroAirfield(L, K, tarmac, concrete, grass, white);
             // The terminal, the tower, the hangars and everything round the jets.
             float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020; Town.EuroAirport(L, K, false);
             Solid(tx0 - 0.5f, tz0, tx1 + 0.5f, tz1);
-            Jet.Letters(L.Root, P(-2150, 18.6f, tz1 + 11.2f), 0, "AURELIA INTERNATIONAL", "#0F6E66", 90, 3.6f);
+            Town.EuroRoofSign(L, K(-2150, tz1), P(-2150, 18.6f, tz1 + 11.2f), "AURELIA INTERNATIONAL", "#F6F1E4", "#0F6E66", 90, 3.6f, true);
             Jet.Letters(L.Root, P(-2150, 5.95f, tz1 + 2.4f), 0, "PARTENZE · ARRIVI", "#0F6E66", 14, 0.9f);
-            k.Ground(tarmac, L.R(-2420, -1006, -1880, -994), 0.014f, 0.25f);
+            for (float x = -2420; x < -1880; x += 180) K(x + 90, -1000).Ground(tarmac, L.R(x, -1006, x + 180, -994), 0.022f, 0.25f);
             L.Roads.Add(L.R(-2420, -1006, -1880, -994));
-            k.Ground(tarmac, L.R(-2400, -990, -1900, -930), 0.013f, 0.25f);
+            for (float x = -2400; x < -1900; x += 125) K(x + 62, -960).Ground(tarmac, L.R(x, -990, x + 125, -930), 0.02f, 0.25f);
             L.Parking.Add(L.R(-2400, -990, -1900, -930));
-            for (float x = -2395; x < -1905; x += 3.2f) { k.Box(white, P(x, 0.03f, -976), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); k.Box(white, P(x, 0.03f, -944), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); }
-            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.6f) ParkedCar(K(-2394 + c * 7, -976), P(-2393.4f + c * 7, -976.2f), 0);
-            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.5f) ParkedCar(K(-2394 + c * 7, -944), P(-2393.4f + c * 7, -944.2f), 180);
+            for (float x = -2395; x < -1905; x += 3.2f) if (Mathf.Abs(x + 2150) > 9) { K(x, -976).Box(white, P(x, 0.032f, -976), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); K(x, -944).Box(white, P(x, 0.032f, -944), new Vector3(0.12f, 0.01f, 5), 0, 0.5f, true); }
+            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.6f && Mathf.Abs(-2393.4f + c * 7 + 2150) > 9) ParkedCar(K(-2394 + c * 7, -976), P(-2393.4f + c * 7, -976.2f), 0);
+            for (int c = 0; c < 70; c++) if (rnd.NextDouble() < 0.5f && Mathf.Abs(-2393.4f + c * 7 + 2150) > 9) ParkedCar(K(-2394 + c * 7, -944), P(-2393.4f + c * 7, -944.2f), 180);
             for (int t = 0; t < 3; t++) TaxiCar(k, P(-2100 + t * 7, -1001.5f));
             // The rental kiosk.
             k.Block(Shapes.Mat(Shapes.Hex("#0F6E66"), 0.4f), P(-2205, 0.1f, -1014.4f), new Vector3(3, 1.1f, 0.9f), 0, 0.5f);
@@ -792,13 +815,19 @@ namespace PocketPet
                 var jet = Jet.Build(L.Tile(P(-2270 + g * 60, -1130)), lv[g], P(-2270 + g * 60, -1132), 0);
                 jet.GearDown(true);
             }
-            // Cypress rows down the airport road into town.
-            k.Ground(tarmac, L.R(-2157, -994, -2143, -600), 0.014f, 0.25f);
-            k.Ground(tarmac, L.R(-2157, -607, X0, -593), 0.014f, 0.25f);
-            L.Roads.Add(L.R(-2157, -994, -2143, -600)); L.Roads.Add(L.R(-2157, -607, X0, -593));
-            for (float z = -980; z < -610; z += 14) { Cypress(K(-2163, z), P(-2163, z)); Cypress(K(-2137, z), P(-2137, z)); }
-            for (float x = -2130; x < X0 - 10; x += 14) { Cypress(K(x, -613), P(x, -613)); Cypress(K(x, -587), P(x, -587)); }
-            for (float z = -980; z < -610; z += 3.5f) for (float x = -2163; x <= -2137; x += 26) Solid(x - 0.3f, z - 0.3f, x + 0.3f, z + 0.3f);
+            // Cypress rows down the airport road into town, round the bend and all.
+            Cypresses("Via Aurelia Nuova", 22, 14, 7);
+        }
+
+        /// Two rows of cypresses along a road, wherever no other road needs the room.
+        static void Cypresses(string name, float from, float gap, float off)
+        {
+            var w = L.Ways.Find(q => q.Name == name);
+            for (float s = from; s < w.Len - 8; s += gap)
+            {
+                var c = w.At(s, out var d); var n = new Vector2(d.y, -d.x) * (w.Width / 2 + off);
+                foreach (int e in new[] { -1, 1 }) { var q = c + n * e; if (L.NearWay(q, 3) != null || L.Hit(q) || L.OnWater(q)) continue; float x = q.x - L.Origin.x, z = q.y - L.Origin.y; Cypress(K(x, z), P(x, Height(x, z), z)); Solid(x - 0.3f, z - 0.3f, x + 0.3f, z + 0.3f); }
+            }
         }
 
         static void TaxiCar(Kit k, Vector3 at)
@@ -809,21 +838,21 @@ namespace PocketPet
 
         // ---------- Countryside ----------
 
-        static void Country()
+        static IEnumerator Country()
         {
             // Vineyards, umbrella pine clumps, farmhouses with tile roofs.
-            for (int f = 0; f < 38; f++)
+            farmland.Clear();
+            for (int f = 0; f < 80; f++)
             {
                 float x = R(-2900, 2900), z = R(-1450, 1450);
                 if (x > X0 - 60 && x < X1 + 60 && z > Z0 - 60 && z < Z1 + 60) continue;
                 if (x < -1600 && z < -880) continue;   // the airport
-                if (Mathf.Abs(x + 2150) < 30 && z < -580) continue;
-                if (Mathf.Abs(z + 600) < 30 && x < X0) continue;
                 if (OwnGround(x, z) || OwnGround(x - 70, z - 70) || OwnGround(x + 70, z + 70)) continue;
-                int kind = f % 3;
+                int kind = f % 3; float w = kind == 0 ? R(60, 140) : 44, d = kind == 0 ? R(40, 90) : 70; var spot = Rect.MinMaxRect(x - w / 2 - 3, z - d / 2 - 3, x + w / 2 + 3, z + d / 2 + 3);
+                if (!Clear(spot)) continue;
+                farmland.Add(spot);
                 if (kind == 0)
                 {
-                    float w = R(60, 140), d = R(40, 90);
                     K(x, z).Ground(Look.Dirt(1), L.R(x - w / 2, z - d / 2, x + w / 2, z + d / 2), 0.01f, 0.15f);
                     for (float r = z - d / 2 + 2; r < z + d / 2; r += 3) for (float s = x - w / 2 + 2; s < x + w / 2 - 2; s += 16) { float e = Mathf.Min(s + 16, x + w / 2 - 2); VineRow(P(s, 0, r), P(e, 0, r)); }
                 }
@@ -831,8 +860,42 @@ namespace PocketPet
                 {
                     for (int t = 0; t < 9; t++) { float px = x + R(-30, 30), pz = z + R(-30, 30); UmbrellaPine(K(px, pz), P(px, pz), R(0.9f, 1.3f)); Solid(px - 0.4f, pz - 0.4f, px + 0.4f, pz + 0.4f); }
                 }
-                else Farm(x, z);
+                else Farm(x, z + 20);
+                if (f % 10 == 9) yield return null;
             }
+            // Oaks, broom and wildflowers on the open land between.
+            foreach (var r in farmland.ToArray()) if (r.width < 48) farmland.Remove(r);
+            farmland.Add(Rect.MinMaxRect(X0 - 30, Z0 - 30, X1 + 30, Z1 + 30)); farmland.Add(Rect.MinMaxRect(-2790, -1300, -1610, -905)); farmland.Add(Rect.MinMaxRect(CoastR.xMin, CoastR.yMin, CliffTop + 60, CoastR.yMax));
+            foreach (var (r, _) in fields) farmland.Add(r); farmland.Add(Rect.MinMaxRect(Monte.x - MonteR - 20, Monte.y - MonteR - 20, Monte.x + MonteR + 20, Monte.y + MonteR + 20));
+            yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, X0 - 30, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 31);
+            yield return Town.EuroForest(L, Rect.MinMaxRect(X1 + 30, -1490, 2990, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 32);
+        }
+
+        /// Blue boards where roads part, speeds, deer, and wires on poles.
+        static void RoadSigns()
+        {
+            var look = RoadLook();
+            void Post(string road, float along, bool right, int kind, string text)
+            {
+                var w = L.Ways.Find(o => o.Name == road); if (w == null) return; if (along < 0) along += w.Len; var c = w.At(along, out var d); var side = new Vector2(d.y, -d.x) * (right ? 1 : -1); var q = c + side * (w.Width / 2 + (kind == 3 ? 3.8f : 2.1f));
+                if (L.OnWater(q) || L.Hit(q) || L.NearWay(q, 0.3f) != null) return;
+                Town.EuroSignPost(L, new Vector3(q.x, Height(q.x - L.Origin.x, q.y - L.Origin.y), q.y), right ? d : -d, kind, text, look);
+            }
+            Post("Via Aurelia Nuova", 60, true, 3, "AURELIA 9"); Post("Via Aurelia Nuova", 90, true, 1, "90"); Post("Via Aurelia Nuova", 700, true, 3, "CENTRO"); Post("Via Aurelia Nuova", 860, true, 1, "50"); Post("Via Aurelia Nuova", 330, false, 3, "AEROPORTO"); Post("Via Aurelia Nuova", -40, false, 3, "AEROPORTO 10");
+            Post("Strada Costiera", 40, true, 3, "POSITINA 11"); Post("Strada Costiera", 90, true, 1, "70"); Post("Strada Costiera", 260, true, 3, "COSTA LIMONE"); Post("Strada Costiera", -60, false, 3, "AURELIA 12");
+            Post("Strada del Vino", 40, true, 3, "MONTECIELO 9"); Post("Strada del Vino", 90, true, 1, "70"); Post("Strada del Vino", 420, true, 2, ""); Post("Strada del Vino", 700, true, 3, "VAL D'ORO"); Post("Strada del Vino", -50, false, 3, "AURELIA 10"); Post("Salita di Montecielo", 40, true, 3, "MONTECIELO 1");
+            Post("Ponte della Laguna", 20, true, 3, "LAGUNA SERENA 4"); Post("Via dei Pini", 40, true, 1, "70"); Post("Via dei Pini", 300, true, 2, ""); Post("Strada dei Limoni", 60, true, 1, "50"); Post("Strada dei Limoni", 400, true, 2, "");
+            foreach (var (road, off) in new[] { ("Strada Costiera", 8f), ("Strada dei Limoni", 6.5f), ("Via dei Pini", -7f), ("Strada Bianca", 5f), ("Strada del Vino", 9f) }) { var w = L.Ways.Find(o => o.Name == road); if (w != null) Town.EuroWires(L, w, off, 16, w.Len - 15, K, Height, look); }
+        }
+
+        /// Land out in the country with something on it already, so nothing else is put there.
+        static readonly List<Rect> farmland = new List<Rect>();
+
+        static bool Clear(Rect r)
+        {
+            foreach (var o in farmland) if (o.Overlaps(r)) return false;
+            for (float x = r.xMin; x <= r.xMax; x += 6) for (float z = r.yMin; z <= r.yMax; z += 6) { var q = new Vector2(L.Origin.x + x, L.Origin.y + z); if (L.Hit(q) || L.OnWater(q) || L.NearWay(q, 2) != null) return false; }
+            return true;
         }
 
         // ---------- People ----------
@@ -911,7 +974,8 @@ namespace PocketPet
         /// A stone farmhouse with its tower, a yard, cypresses and pots.
         static void Farm(float x, float z)
         {
-            int s = RI(0, 1000); House(Rect.MinMaxRect(x - 8, z - 5, x + 8, z + 5), "tuscan", 2, s, true); House(Rect.MinMaxRect(x + 8, z - 3, x + 13, z + 3), "tuscan", 3, s, false);
+            int s = RI(0, 1000); if (!Clear(Rect.MinMaxRect(x - 14, z - 48, x + 18, z + 11))) return;
+            House(Rect.MinMaxRect(x - 8, z - 5, x + 8, z + 5), "tuscan", 2, s, true); House(Rect.MinMaxRect(x + 8, z - 3, x + 13, z + 3), "tuscan", 3, s, false);
             for (int t = 0; t < 6; t++) { float tz = z - 10 - t * 7; Cypress(K(x - 3, tz), G(x - 3, tz)); Cypress(K(x + 3, tz), G(x + 3, tz)); }
             Town.EuroTree(L, G(x - 12, z - 6), Town.EuroPlant.Olive, 4.5f); Town.EuroTree(L, G(x + 16, z + 6), Town.EuroPlant.Olive, 4); Town.EuroTree(L, G(x - 6, z + 9), Town.EuroPlant.Oleander, 1.6f); Town.EuroCafe(L, G(x - 11, z + 1), 20, null, false);
         }
@@ -919,6 +983,7 @@ namespace PocketPet
         /// A run of vines on their wires: leafy humps from afar; posts, wires, leaves and grapes close up.
         static void VineRow(Vector3 a, Vector3 b)
         {
+            for (int i = 0; i < 4; i++) { var q = Vector3.Lerp(a, b, i / 3f); if (L.NearWay(new Vector2(q.x, q.z), 2) != null) return; }      // a road runs through the vineyard
             var mid = (a + b) / 2; var d = b - a; float len = d.magnitude; var turn = Quaternion.LookRotation(d); int n = Mathf.Max(1, Mathf.RoundToInt(len / 1.6f));
             var g1 = Shapes.Mat(Shapes.Hex("#5F7F3A"), 0.08f); var g2 = Shapes.Mat(Shapes.Hex("#6E8F42"), 0.08f); var grape = Shapes.Mat(Shapes.Hex("#4A2A4E"), 0.5f); var post = Shapes.Mat(Shapes.Hex("#8A7258"), 0.1f);
             Town.EuroSwap(L, mid, len / 2, 1.8f, (k, p) => { k.Box(g1, p + Vector3.up * 1.05f, new Vector3(0.6f, 0.9f, len), turn, Vector2.one * 0.5f); k.Box(g2, p + Vector3.up * 1.52f, new Vector3(0.4f, 0.24f, len), turn, Vector2.one * 0.5f); },
