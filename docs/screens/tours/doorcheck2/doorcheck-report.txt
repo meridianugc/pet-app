@@ -1,0 +1,117 @@
+ok    Airport Station (319, 595): in, and still in with the stick held
+ok    Airport Station (319, 595): out by the same door, and still out with the stick held
+ok    Aurora Financial Center (440, 234): in, and still in with the stick held
+ok    Aurora Financial Center (440, 234): out by the same door, and still out with the stick held
+ok    Bayside Yachts (700, -634): in, and still in with the stick held
+ok    Bayside Yachts (700, -634): out by the same door, and still out with the stick held
+ok    Black Bear Brewing Co. (-1423, 292): in, and still in with the stick held
+ok    Black Bear Brewing Co. (-1423, 292): out by the same door, and still out with the stick held
+ok    Bloom & Co. (1440, -42): in, and still in with the stick held
+ok    Bloom & Co. (1440, -42): out by the same door, and still out with the stick held
+ok    Bolt Burger (1177, -211): in, and still in with the stick held
+ok    Bolt Burger (1177, -211): out by the same door, and still out with the stick held
+ok    Brightline Logistics (991, -272): in, and still in with the stick held
+ok    Brightline Logistics (991, -272): out by the same door, and still out with the stick held
+closed Brightside Co. (2, -107): You don't work here yet
+ok    Cedar Cottage (-40, 190): in, and still in with the stick held
+ok    Cedar Cottage (-40, 190): out by the same door, and still out with the stick held
+ok    Channel 9 News (1364, 162): in, and still in with the stick held
+ok    Channel 9 News (1364, 162): out by the same door, and still out with the stick held
+ok    Club Nova (500, -166): in, and still in with the stick held
+ok    Club Nova (500, -166): out by the same door, and still out with the stick held
+ok    Coastal Air Tours (727, -658): in, and still in with the stick held
+ok    Coastal Air Tours (727, -658): out by the same door, and still out with the stick held
+ok    Daily Grind Coffee (1103, 49): in, and still in with the stick held
+ok    Daily Grind Coffee (1103, 49): out by the same door, and still out with the stick held
+ok    Downtown Station (-53, -83): in, and still in with the stick held
+ok    Downtown Station (-53, -83): out by the same door, and still out with the stick held
+ok    Eastgate Field (1640, 671): in, and still in with the stick held
+ok    Eastgate Field (1640, 671): out by the same door, and still out with the stick held
+ok    Fairway Country Club (1243, 346): in, and still in with the stick held
+ok    Fairway Country Club (1243, 346): out by the same door, and still out with the stick held
+ok    Glamp Hollow (-1240, 64): in, and still in with the stick held
+ok    Glamp Hollow (-1240, 64): out by the same door, and still out with the stick held
+ok    Gold Coast Pawn (1018, -132): in, and still in with the stick held
+ok    Gold Coast Pawn (1018, -132): out by the same door, and still out with the stick held
+ok    Golden Ace Casino (1358, -318): in, and still in with the stick held
+ok    Golden Ace Casino (1358, -318): out by the same door, and still out with the stick held
+ok    Greenleaf Dispensary (1103, -42): in, and still in with the stick held
+ok    Greenleaf Dispensary (1103, -42): out by the same door, and still out with the stick held
+closed Halden Tower helipad (424, 320): You need a sniper rifle (Maple Outfitters, or Vic)
+ok    Halden Tower (440, 304): in, and still in with the stick held
+ok    Halden Tower (440, 304): out by the same door, and still out with the stick held
+ok    Harbor Fish Co. (600, -634): in, and still in with the stick held
+ok    Harbor Fish Co. (600, -634): out by the same door, and still out with the stick held
+ok    Ironside Auto & Body (1091, -277): in, and still in with the stick held
+ok    Ironside Auto & Body (1091, -277): out by the same door, and still out with the stick held
+ok    Ironworks Gym (1358, -131): in, and still in with the stick held
+ok    Ironworks Gym (1358, -131): out by the same door, and still out with the stick held
+ok    Kestrel Building (440, 374): in, and still in with the stick held
+ok    Kestrel Building (440, 374): out by the same door, and still out with the stick held
+ok    Keystone Construction (1121, -308): in, and still in with the stick held
+ok    Keystone Construction (1121, -308): out by the same door, and still out with the stick held
+ok    Lockbox Self-Storage (922, -284): in, and still in with the stick held
+ok    Lockbox Self-Storage (922, -284): out by the same door, and still out with the stick held
+ok    Lumen Labs (1188, 163): in, and still in with the stick held
+ok    Lumen Labs (1188, 163): out by the same door, and still out with the stick held
+ok    Maple City Hawks (1440, -280): in, and still in with the stick held
+ok    Maple City Hawks (1440, -280): out by the same door, and still out with the stick held
+ok    Maple Outfitters (84, -67): in, and still in with the stick held
+ok    Maple Outfitters (84, -67): out by the same door, and still out with the stick held
+ok    Maple Trust Bank (1273, 158): in, and still in with the stick held
+ok    Maple Trust Bank (1273, 158): out by the same door, and still out with the stick held
+ok    Neon Records (1018, -42): in, and still in with the stick held
+ok    Neon Records (1018, -42): out by the same door, and still out with the stick held
+ok    Nest & Nook Interiors (-13, -57): in, and still in with the stick held
+ok    Nest & Nook Interiors (-13, -57): out by the same door, and still out with the stick held
+ok    Northgate Tower (560, 374): in, and still in with the stick held
+ok    Northgate Tower (560, 374): out by the same door, and still out with the stick held
+ok    Paws & Claws (1440, 49): in, and still in with the stick held
+ok    Paws & Claws (1440, 49): out by the same door, and still out with the stick held
+ok    Pinecrest Outfitters (-1232, 308): in, and still in with the stick held
+ok    Pinecrest Outfitters (-1232, 308): out by the same door, and still out with the stick held
+ok    Pinline Lanes (440, -166): in, and still in with the stick held
+ok    Pinline Lanes (440, -166): out by the same door, and still out with the stick held
+ok    Reel Deal Charters (633, -634): in, and still in with the stick held
+ok    Reel Deal Charters (633, -634): out by the same door, and still out with the stick held
+ok    Ride and Roll (140, -657): in, and still in with the stick held
+ok    Ride and Roll (140, -657): out by the same door, and still out with the stick held
+ok    Ridgeline Lumber Co. (-1265, -46): in, and still in with the stick held
+ok    Ridgeline Lumber Co. (-1265, -46): out by the same door, and still out with the stick held
+ok    Serenity Spa & Salon (1512, -42): in, and still in with the stick held
+ok    Serenity Spa & Salon (1512, -42): out by the same door, and still out with the stick held
+ok    Shoreline Resort (260, -518): in, and still in with the stick held
+ok    Shoreline Resort (260, -518): out by the same door, and still out with the stick held
+ok    Silver Screen Cinema (-1149, 308): in, and still in with the stick held
+ok    Silver Screen Cinema (-1149, 308): out by the same door, and still out with the stick held
+ok    Slice Society Pizza (1273, -217): in, and still in with the stick held
+ok    Slice Society Pizza (1273, -217): out by the same door, and still out with the stick held
+ok    Spark Lab (31, -67): in, and still in with the stick held
+ok    Spark Lab (31, -67): out by the same door, and still out with the stick held
+ok    Starlite Motel (266, -175): in, and still in with the stick held
+ok    Starlite Motel (266, -175): out by the same door, and still out with the stick held
+ok    Summit Ski Resort (-1451, 335): in, and still in with the stick held
+ok    Summit Ski Resort (-1451, 335): out by the same door, and still out with the stick held
+ok    Sunset Pier (318, -708): in, and still in with the stick held
+ok    Sunset Pier (318, -708): out by the same door, and still out with the stick held
+ok    Swell Surf (-5, -663): in, and still in with the stick held
+ok    Swell Surf (-5, -663): out by the same door, and still out with the stick held
+ok    The Gilded Lounge (560, -166): in, and still in with the stick held
+ok    The Gilded Lounge (560, -166): out by the same door, and still out with the stick held
+ok    The Summit Hotel (274, 595): in, and still in with the stick held
+ok    The Summit Hotel (274, 595): out by the same door, and still out with the stick held
+ok    The Vantage (560, 304): in, and still in with the stick held
+ok    The Vantage (560, 304): out by the same door, and still out with the stick held
+ok    Thread & Hem (95, -67): in, and still in with the stick held
+ok    Thread & Hem (95, -67): out by the same door, and still out with the stick held
+ok    Thunder Alley (1512, -286): in, and still in with the stick held
+ok    Thunder Alley (1512, -286): out by the same door, and still out with the stick held
+ok    Tiki Tide (255, -659): in, and still in with the stick held
+ok    Tiki Tide (255, -659): out by the same door, and still out with the stick held
+ok    Timber Lodge (-1172, 142): in, and still in with the stick held
+ok    Timber Lodge (-1172, 142): out by the same door, and still out with the stick held
+ok    Two Barrels Brewery (1085, -207): in, and still in with the stick held
+ok    Two Barrels Brewery (1085, -207): out by the same door, and still out with the stick held
+ok    Willow Circle villa (77, -212): in, and still in with the stick held
+ok    Willow Circle villa (77, -212): out by the same door, and still out with the stick held
+ok    57 doors in town walked through, 2 closed, 0 failed
