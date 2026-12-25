@@ -406,6 +406,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("Main Street people");
             if (look == null) return;
             var into = north ? Vector3.forward : Vector3.back;
             switch (now)
