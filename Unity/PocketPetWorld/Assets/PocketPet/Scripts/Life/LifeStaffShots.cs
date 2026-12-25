@@ -32,7 +32,7 @@ namespace PocketPet
             Check("25 days on the job counts: team level " + TeamLevel(old) + ", stats " + before + " to " + after, TeamLevel(old) >= 5 && after > before);
             int lv = TeamLevel(old); back.Fix();
             Check("the credit is only given once", TeamLevel(back.Get("bolt")) == lv);
-            for (int i = 0; i < b.staff.Count; i++) { var w = b.staff[i]; w.level = i * 2 + 1; w.xp = StaffGrowth.Need(w.level) * (i % 4) / 4f; }
+            for (int i = 0; i < b.staff.Count; i++) { var w = b.staff[i]; w.level = Mathf.Min(StaffGrowth.MaxLevel, i * 2 + 1); w.xp = StaffGrowth.Need(w.level) * (i % 4) / 4f; }
             b.staff[0].manager = true;
             OpenCeo("bolt", 1);
             yield return snap("760-staff-levels", 2.5f);

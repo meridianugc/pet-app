@@ -39,7 +39,7 @@ namespace PocketPet
         {
             int up = 0;
             if (w.level < 1) w.level = 1;
-            if (w.level >= MaxLevel) { w.xp = 0; return 0; }
+            if (w.level >= MaxLevel) { w.level = MaxLevel; w.xp = 0; return 0; }
             w.xp += points;
             while (w.level < MaxLevel && w.xp >= Need(w.level))
             {
