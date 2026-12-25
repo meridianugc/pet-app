@@ -26,10 +26,9 @@ PASS  Terminal East Garage lets you out over most of its walls  (8/8)
 Gun probe: works
       12, -50  1.8 m deep, 1.56 m tall, went over
       20, -34  0.2 m deep, no way over
-      29, -34  0.2 m deep, 0.81 m tall, went over
+      29, -34  0.2 m deep, no way over
       12, -34  0.2 m deep, no way over
-      24, -32  0.2 m deep, 0.94 m tall, went over
-      stuck at 24.1, 0.0, -31.6
+      24, -32  0.2 m deep, no way over
       24, -32  0.2 m deep, no way over
       16, -32  0.2 m deep, no way over
       -58, -71  1.0 m deep, 1.44 m tall, went over
@@ -42,7 +41,7 @@ Gun probe: works
       274, -105  0.2 m deep, no way over
       267, -105  1.4 m deep, no way over
       252, -89  0.2 m deep, no way over
-      262, -105  1.4 m deep, 1.56 m tall, went over
+      262, -105  1.4 m deep, no way over
       264, -119  1.4 m deep, no way over
       245, -105  1.4 m deep, no way over
       259, -119  1.4 m deep, no way over
@@ -53,6 +52,7 @@ Gun probe: works
       102, -34  0.2 m deep, no way over
       98, -32  0.2 m deep, no way over
       98, -32  0.2 m deep, no way over
-FAIL  never ends up inside something  (1 times)
-PASS  got over low things in town  (10 climbed, 18 too tall)
-1 FAILED
+PASS  never ends up inside something  (0 times)
+PASS  sprinting into thin walls stops you  (0 of 24 went through)
+PASS  got over low things in town  (7 climbed, 21 too tall)
+ALL PASSED
