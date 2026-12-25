@@ -82,7 +82,7 @@ namespace PocketPet
                 Toast("They called for backup. Wanted level " + Save.wanted + ".", true);
             }
             RoadblockTick(dt);
-            HeliTick(dt, Save.wanted >= 4);
+            if (PlaneUp || InPlane && heli != null) SkyChase(dt); else HeliTick(dt, Save.wanted >= 4);
             SwatTick(dt);
         }
 
@@ -273,7 +273,7 @@ namespace PocketPet
                     // Fly off and go away.
                     heli.position += (heli.forward + Vector3.up * 0.4f) * 22 * dt;
                     if (heliSound != null) heliSound.volume = Mathf.MoveTowards(heliSound.volume, 0, dt * 0.3f);
-                    if (heli.position.y > 90) { Destroy(heli.gameObject); heli = null; }
+                    SpinHeli(dt); if (heli.position.y > 90 && (heli.position - MePos).sqrMagnitude > 220 * 220) { Destroy(heli.gameObject); heli = null; }
                 }
                 return;
             }
@@ -307,58 +307,18 @@ namespace PocketPet
             var g = new GameObject("Police helicopter");
             g.transform.SetParent(transform, false);
             heli = g.transform;
-            var navy = Shapes.Mat(Shapes.Hex("#1E2A50"), 0.6f);
-            var white = Shapes.Mat(Shapes.Hex("#E8EAEE"), 0.5f);
-            var dark = Shapes.Mat(Shapes.Hex("#15171C"), 0.4f);
-            var glass = Shapes.Mat(Shapes.Hex("#89B4E8"), 0.95f);
-            Shapes.RoundedBox(heli, new Vector3(0, 0, 0), new Vector3(2.2f, 2.0f, 4.4f), navy, "Body", false, 0.8f);
-            Shapes.RoundedBox(heli, new Vector3(0, 0.2f, 1.6f), new Vector3(1.9f, 1.5f, 1.6f), glass, "Canopy", false, 0.6f);
-            Shapes.Box(heli, new Vector3(0, -0.2f, 0), new Vector3(2.25f, 0.35f, 3.6f), white, "Stripe");
-            Shapes.Box(heli, new Vector3(0, 0.3f, -4.2f), new Vector3(0.4f, 0.4f, 4.6f), navy, "Tail boom");
-            Shapes.Box(heli, new Vector3(0, 1.0f, -6.3f), new Vector3(0.15f, 1.4f, 0.8f), navy, "Fin");
-            foreach (var x in new[] { -0.9f, 0.9f })
-            {
-                Shapes.Box(heli, new Vector3(x, -1.35f, 0), new Vector3(0.12f, 0.12f, 3.6f), dark, "Skid");
-                Shapes.Box(heli, new Vector3(x, -1.1f, 0.8f), new Vector3(0.08f, 0.5f, 0.08f), dark, "Strut");
-                Shapes.Box(heli, new Vector3(x, -1.1f, -0.8f), new Vector3(0.08f, 0.5f, 0.08f), dark, "Strut");
-            }
-            var hub = new GameObject("Rotor").transform;
-            hub.SetParent(heli, false);
-            hub.localPosition = new Vector3(0, 1.2f, 0);
-            Shapes.Box(hub, Vector3.zero, new Vector3(11, 0.06f, 0.4f), dark, "Blade");
-            Shapes.Box(hub, Vector3.zero, new Vector3(0.4f, 0.06f, 11), dark, "Blade");
-            heliRotor = hub;
-            var tail = new GameObject("Tail rotor").transform;
-            tail.SetParent(heli, false);
-            tail.localPosition = new Vector3(0.25f, 1.0f, -6.4f);
-            Shapes.Box(tail, Vector3.zero, new Vector3(0.04f, 1.6f, 0.18f), dark, "Blade");
-            heliTail = tail;
+            // Modeled in Blender: two in front, an officer behind, the searchlight under the nose.
+            var model = Skylark.Dress(heli, "bl-policeheli"); if (model != null) model.localPosition = new Vector3(0, -1.5f, 0);
+            heliRotor = Part("Rotor"); heliTail = Part("TailRotor");
+            Transform Part(string n) { if (model != null) foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name == n) return t; var none = new GameObject(n).transform; none.SetParent(heli, false); return none; }
             var spot = new GameObject("Spotlight").AddComponent<Light>();
             spot.transform.SetParent(heli, false);
-            spot.transform.localPosition = new Vector3(0, -1.2f, 1.6f);
+            spot.transform.localPosition = new Vector3(0.34f, -1.18f, 2.3f);
             spot.type = LightType.Spot; spot.spotAngle = 26; spot.range = 70; spot.intensity = 9; spot.color = Shapes.Hex("#F5F2E8"); spot.shadows = LightShadows.None;
             heliSpot = spot;
             heliSound = g.AddComponent<AudioSource>();
-            heliSound.clip = RotorClip(); heliSound.loop = true; heliSound.volume = 0; heliSound.Play();
-        }
-
-        static AudioClip rotorClip;
-
-        static AudioClip RotorClip()
-        {
-            if (rotorClip != null) return rotorClip;
-            const int rate = 22050;
-            var data = new float[rate];
-            var rng = new System.Random(4);
-            for (int i = 0; i < data.Length; i++)
-            {
-                float t = i / (float)rate;
-                float thump = Mathf.Pow(Mathf.Max(0, Mathf.Sin(t * Mathf.PI * 2 * 11)), 8);
-                data[i] = ((float)rng.NextDouble() * 2 - 1) * (0.08f + thump * 0.5f);
-            }
-            rotorClip = AudioClip.Create("Rotor", data.Length, 1, rate, false);
-            rotorClip.SetData(data, 0);
-            return rotorClip;
+            heliSound.clip = CarSound.Clip("rotor");     // a real Bell 407 going over
+            heliSound.loop = true; heliSound.volume = 0; heliSound.Play();
         }
 
         // ---------- 5 stars: SWAT ----------
