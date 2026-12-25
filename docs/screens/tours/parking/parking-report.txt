@@ -1,0 +1,25 @@
+Maple City Garage foot (x:538.00, y:-252.50, width:44.00, height:40.00) levels 4
+Skyline Garage foot (x:538.00, y:231.00, width:44.00, height:40.00) levels 5
+  bump 5.6 at (3.3, 4.0, 29.5)
+  1.1 frames a second
+  up: (3.3, 4.0, 29.5) bumps 1
+  STUCK at (3.3, 4.0, 29.6) going to (12.00, 26.80)
+  down: (3.3, 4.0, 29.6) bumps 1
+  bay 63 action: True Park in bay 16
+  parked: garage 2 bay 63 inCar False feet 8.00 me (549.30, 0.00, -232.10) body y 0.00
+  walked to the elevator in 11.7 s, (560.00, 0.00, -248.00)
+  ride done True feet 12.00
+  outside: (557.00, 0.00, -255.50) feet 0
+  after a restart: (548.40, 8.00, -232.10) bay spot (548.40, 8.00, -232.10)
+  bump 5.6 at (3.3, 16.0, 29.4)
+  1.1 frames a second
+  up: (3.3, 16.0, 29.4) bumps 1
+  STUCK at (3.2, 16.0, 29.5) going to (12.00, 26.80)
+  down: (3.2, 16.0, 29.5) bumps 1
+  bay 63 action: True Park in bay 16
+  parked: garage 1 bay 63 inCar False feet 8.00 me (549.30, 0.00, 251.40) body y 0.00
+  walked to the elevator in 11.7 s, (560.00, 0.00, 235.50)
+  ride done True feet 16.00
+  outside: (557.00, 0.00, 228.00) feet 0
+  after a restart: (548.40, 8.00, 251.40) bay spot (548.40, 8.00, 251.40)
+take: now Ford Mustang Dark Horse at (554.20, 4.00, 246.20), other in garage 1 (was 1)
