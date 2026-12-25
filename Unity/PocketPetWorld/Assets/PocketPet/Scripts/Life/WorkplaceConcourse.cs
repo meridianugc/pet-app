@@ -13,7 +13,7 @@ namespace PocketPet
         public const int ConGates = 8;
 
         /// Places you look at from over your shoulder, with a real ceiling.
-        public bool EyeLevel => Id == "greathall" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse;
+        public bool EyeLevel => Id == "greathall" || Id == "airport" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse;
         public bool IsConcourse => Id.StartsWith("concourse");
         public int Letter => IsConcourse ? Id[Id.Length - 1] - '0' : -1;
 
@@ -148,7 +148,7 @@ namespace PocketPet
         /// A walk-up shop, open at the front: x0..x1 wide and 7 deep, its front at local z 'front', going back along dir (+1 north, -1 south).
         void Shop(Kit k, string kind, float x0, float x1, float front, int dir)
         {
-            var (name, color, backHex) = ShopStyle[kind];
+            var (name, color, backHex) = Id == "airport" ? AwayShop(kind) : ShopStyle[kind];
             float w = x1 - x0, mid = (x0 + x1) / 2, face = dir > 0 ? 180 : 0; const float d = 7, h = 3.5f;
             Vector3 Q(float x, float y, float v) => P(x0 + x, y, front + dir * v);
             Material M(string hex, float s = 0.4f) => Shapes.Mat(Shapes.Hex(hex), s);

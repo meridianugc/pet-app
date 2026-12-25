@@ -7,7 +7,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Eye-level screenshots of the streets of Italia and Sverige (OnlyShots "italy", "italycoast",
-    /// "sweden", "swedenwild"; pictures 1000-1079), with draw counts and door checks in the report.
+    /// "sweden", "swedenwild", and the countryside in "italyroads" and "swedenroads"; pictures 1000-1079 and 1180-1209), with draw counts and door checks in the report.
     /// Eye and target are local to the country, heights above the ground there.
     public partial class Life
     {
@@ -74,6 +74,37 @@ namespace PocketPet
                 ("1056-old-town-air", "sweden", 17.6f, V3(-60, 62, -270), V3(-20, 6, -40), 62f),
                 ("1057-night-street", "sweden", 21.5f, V3(-398, 1.7f, 410), V3(-402, 7, 500), 66f),
                 ("1058-night-stortorget", "sweden", 21.5f, V3(-30, 1.8f, -46), V3(-30, 6, -108), 78f),
+            },
+            "swedenroads" => new[]
+            {
+                ("1180-ekby-street", "sweden", 13f, V3(1650, 1.8f, 641), V3(1760, 3, 650), 62f),
+                ("1181-ekby-air", "sweden", 13f, V3(1720, 14, 610), V3(1690, 1, 676), 62f),
+                ("1182-church", "sweden", 13f, V3(1975, 2, 1412), V3(1925, 12, 1400), 66f),
+                ("1183-forestry-yard", "sweden", 13f, V3(-2151, 1.8f, -575), V3(-2185, 1.5f, -545), 64f),
+                ("1184-campsite", "sweden", 13f, V3(-1698, 2, 1075), V3(-1760, 1, 1058), 64f),
+                ("1185-airfield-from-runway", "sweden", 13f, V3(-2600, 7, -1251), V3(-2200, 0, -1245), 62f),
+                ("1186-apron-air", "sweden", 13f, V3(-2150, 14, -1175), V3(-2150, 8, -1060), 62f),
+                ("1187-farm-air", "sweden", 13f, V3(-2150, 90, -420), V3(-2150, 0, -250), 70f),
+                ("1188-fields-air", "sweden", 13f, V3(2300, 120, 520), V3(2300, 0, 660), 80f),
+                ("1189-country-road", "sweden", 13f, V3(2200, 1.8f, 641), V3(2300, 3, 645), 62f),
+                ("1190-woods-air", "sweden", 13f, V3(2850, 180, 700), V3(2700, 0, 500), 80f),
+                ("1191-runway", "sweden", 13f, V3(-2640, 9, -1251), V3(-2400, 0, -1249), 62f),
+                ("1192-runway-air", "sweden", 13f, V3(-2700, 40, -1330), V3(-2560, 0, -1240), 62f),
+                ("1193-terminal-sign", "sweden", 13f, V3(-2150, 9, -1090), V3(-2150, 13, -1060), 50f),
+                ("1194-homestead", "sweden", 13f, V3(2700, 22, 600), V3(2640, 0, 540), 70f),
+                ("1195-snow-road", "norrland", 13f, V3(200, 1.8f, -221), V3(60, 4, -230), 66f),
+                ("1196-snow-woods-air", "norrland", 13f, V3(0, 70, -60), V3(-120, 0, -240), 72f),
+                ("1196-forest-road", "sweden", 13f, V3(-2151.6f, 1.7f, -360), V3(-2150, 3, -260), 64f),
+                ("1197-lake-road", "sweden", 13f, V3(-2500, 1.8f, -700), V3(-2620, 2, -790), 70f),
+            },
+            "italyroads" => new[]
+            {
+                ("1200-airport-road", "italy", 13f, V3(-2147, 1.8f, -760), V3(-2150, 3, -640), 66f),
+                ("1201-airport-air", "italy", 13f, V3(-2300, 70, -800), V3(-2100, 0, -620), 72f),
+                ("1202-wine-road", "italy", 13f, V3(1560, 1.8f, 598), V3(1700, 3, 602), 66f),
+                ("1203-vineyards-air", "italy", 13f, V3(1650, 60, 480), V3(1750, 0, 640), 72f),
+                ("1204-olive-road", "italy", 13f, V3(-1716, 1.8f, 420), V3(-1716, 3, 560), 66f),
+                ("1205-olive-air", "italy", 13f, V3(-1800, 70, 380), V3(-1650, 0, 560), 72f),
             },
             _ => new[]
             {

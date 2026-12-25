@@ -116,13 +116,23 @@ namespace PocketPet
         {
             if (id == "") return airHome;
             if (airAbroad.TryGetValue(id, out var w)) return w;
+            WarmTerminal(id, false); w = airComing; airComing = null;
+            w.FinishBuilding(); WireTerminal(w, id);
+            return airAbroad[id] = w;
+        }
+
+        /// The terminal abroad you're about to need, going up a piece at a time while you're still in the air.
+        Workplace airComing; string airComingTo;
+
+        void WarmTerminal(string id, bool some = true)
+        {
+            if (id == "" || airAbroad.ContainsKey(id)) return;
+            if (airComing != null && airComingTo == id) { if (some) airComing.BuildSome(); return; }
+            if (airComing != null) Destroy(airComing.gameObject);
             Workplace.NextAir = StyleFor(id);
             int i = Abroad.Lands.FindIndex(l => l.Id == id);
-            w = Workplace.Build(transform, "airport", new Vector3(5350 + i * 150, 0, 30));
+            airComingTo = id; airComing = Workplace.Build(transform, "airport", new Vector3(5350 + i * 150, 0, 30));
             Workplace.NextAir = null;
-            WireTerminal(w, id);
-            airAbroad[id] = w;
-            return w;
         }
 
         void WireTerminal(Workplace w, string where)
@@ -148,14 +158,6 @@ namespace PocketPet
             if (w.BridgeDoorA != null) w.BridgeDoorA.Add(new Act { Name = "Walk over the bridge to Gates A", Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorA) });
             if (w == airHall) return;      // home's gates and shops are out in the concourses
             WireGates(w, where, 0);
-            w.GateFood.Add(new Act { Name = "Burger and fries · $16", Minutes = 15, Cost = 16, Main = Need.Hunger, Gain = 180, Prop = "plate", Line = "Airport prices..." });
-            w.GateFood.Add(new Act { Name = "Pasta to go · $14", Minutes = 15, Cost = 14, Main = Need.Hunger, Gain = 160, Prop = "plate" });
-            w.CoffeeBar.Add(new Act { Name = "Coffee · $6", Minutes = 8, Cost = 6, Main = Need.Energy, Gain = 120, Prop = "mug", Line = "Big one, please." });
-            w.AirBar.Add(new Act { Name = "Have a drink · $12", Minutes = 20, Cost = 12, Main = Need.Fun, Gain = 70, Also = new[] { (Need.Social, 40f) }, Prop = "mug", Line = "Cheers to the trip." });
-            w.DutyFree.Add(new Act { Name = "Buy perfume as a gift · $85", Minutes = 5, Cost = 85, Main = Need.Fun, Gain = 60, Done = "Gift wrapped. Someone will love it." });
-            w.DutyFree.Add(new Act { Name = "Buy a neck pillow · $25", Minutes = 3, Cost = 25, Main = Need.Fun, Gain = 30, Done = "Comfy. The flight just got better." });
-            w.AirLounge.Add(new Act { Name = "Relax in the lounge", Minutes = 30, Main = Need.Energy, Gain = 90, Also = new[] { (Need.Hunger, 160f), (Need.Fun, 60f) }, Pose = Pose.Sit,
-                Blocked = s => s.ticketClass >= 1 && s.checkedIn ? null : "Business and First Class passengers only", Line = "Free snacks. Fancy." });
         }
 
         void WireCabin()
@@ -468,7 +470,7 @@ namespace PocketPet
             const float Approach = 11f;
             while (t < Approach + 9)
             {
-                float dt = Time.deltaTime; t += dt;
+                float dt = Time.deltaTime; t += dt; if (Time.frameCount % 6 == 0) WarmTerminal(to);
                 Vector3 jp; float p;
                 if (t < Approach)
                 {

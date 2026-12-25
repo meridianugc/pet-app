@@ -28,6 +28,7 @@ namespace PocketPet
             float x = p.x - O.x, z = p.z - O.z;
             if (feet < -0.3f) return 3;            // on the escalator down to the train
             if (IsConcourse) return z < 7.4f && x > 20 && x < 34 || z < 7.4f && x > 52 && x < 80 || z < 7.4f && x > 98 && x < 112 || z > 22.6f && (x > 20 && x < 34 || x > 52 && x < 80 || x > 98 && x < 112) ? 3.3f : VaultY(z) - 0.6f;
+            if (Id == "airport") return 5.05f;
             if (Id == "airbridge") return 4.6f;
             if (Id == "citytrain") return z > 7.1f ? 2.65f : 4.7f;
             if (Id == "towercab") return CabY + 3.7f;
@@ -43,6 +44,7 @@ namespace PocketPet
             if (Stairs != null && Hall.FootY < -0.3f) { var h = WellHole(Stairs.Top - Stairs.Dir * 3, Stairs.Dir); var e = Stairs.Dir * 3; return Rect.MinMaxRect(h.xMin + Mathf.Min(0, e.x), h.yMin + Mathf.Min(0, e.z), h.xMax + Mathf.Max(0, e.x), h.yMax + Mathf.Max(0, e.z)); }
             if (Id == "citytrain") return p.z - O.z > 7.3f ? new Rect(O.x + 4, O.z + 7.2f, 32, 3.7f) : new Rect(O.x, O.z, W, 7);
             if (Id == "airtrain") return p.z - O.z > 6.9f ? new Rect(O.x + 3, O.z + 6.8f, 28, 3.6f) : new Rect(O.x, O.z, p.x - O.x > 33 ? W : 34, 6.6f);
+            if (Id == "airport") return p.z - O.z < AirSecZ ? new Rect(O.x, O.z, W, AirSecZ) : new Rect(O.x, O.z + AirSecZ, W, D - AirSecZ);
             if (Id != "airhotel") return new Rect(O.x, O.z, W, D);
             float x = p.x - O.x;
             return x < 19 ? new Rect(O.x, O.z, 18, D) : x < 31 ? new Rect(O.x + 20, O.z, 10, D) : new Rect(O.x + 32, O.z, W - 32, D);
