@@ -283,6 +283,46 @@ namespace PocketPet
         IEnumerator RideTo(int target)
         {
             if (towerRide || !InTower) yield break;
+            yield return RideSafely(RideSteps(target));
+        }
+
+        /// However the ride (or the climb) ends, even on an error half way, you get your stick and your feet back.
+        IEnumerator RideSafely(IEnumerator ride)
+        {
+            while (true)
+            {
+                try { if (!ride.MoveNext()) yield break; }
+                catch (System.Exception e) { Broke("tower ride", e); break; }
+                yield return ride.Current;
+            }
+            towerRide = false; climbing = false;
+            RideLabel(false, 1, true);
+            Hud.SetGameUi(false);
+            if (!InTower) yield break;
+            Tower.TowerRide(false, Tower.OnFloor);
+            Tower.CabDoors(0);
+            You.ResetAll();
+            You.Grid = Tower.Grid;
+            You.Place(Tower.CabOutside, 180);
+            TowerCamera(true);
+        }
+
+        /// Something put the thumbstick away and nothing on screen explains why: bring it back.
+        float stickGone;
+        void StickTick()
+        {
+            bool busy = miniPanel != null || bowling || InBootCamp || palmBusy || legendRoot != null || drillUp || towerRide || armyScript;
+            if (!Hud.StickAway || busy || Hud.Busy) { stickGone = 0; return; }
+            stickGone += Time.unscaledDeltaTime;
+            if (stickGone < 1) return;
+            stickGone = 0;
+            Hud.SetGameUi(false);
+            Perf?.Write("the stick was away for no reason, brought it back");
+        }
+
+        IEnumerator RideSteps(int target)
+        {
+            if (towerRide || !InTower) yield break;
             towerRide = true;
             int kind = towerIn;
             var T = Tower;
@@ -303,7 +343,7 @@ namespace PocketPet
             yield return Doors(1, 0, 0.5f);
 
             // The ride.
-            Hud.SetGameUi(false);
+            Hud.SetGameUi(true);     // the stick goes away for the ride...
             RideLabel(true, Mathf.RoundToInt(from), target > from);
             T.TowerRide(true, from);
             Rig.Mode = CameraRig.View.Overview;
@@ -328,7 +368,7 @@ namespace PocketPet
             You.Grid = T.Grid;
             You.Place(T.CabStand, 180);
             RideLabel(false, target, true);
-            Hud.SetGameUi(true);
+            Hud.SetGameUi(false);    // ...and comes back when the doors open
             TowerCamera(false);
             yield return Doors(0, 1, 0.5f);
             You.WalkTo(T.CabOutside);

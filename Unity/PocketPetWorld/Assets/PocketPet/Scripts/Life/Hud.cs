@@ -226,7 +226,11 @@ namespace PocketPet
             foreach (var g in quiet) { g.alpha = on ? 0 : 1; g.blocksRaycasts = g.interactable = !on; }
         }
 
-        /// Hides the needs card and walking controls while a hands-on game is up.
+        /// The thumbstick and run button are put away for a hands-on game or an elevator ride.
+        public bool StickAway => !DrivingUi && !walkUi.gameObject.activeSelf;
+
+        /// true HIDES the needs card and walking controls (a hands-on game or a ride has the screen),
+        /// false brings them back.
         public void SetGameUi(bool on)
         {
             if (DrivingUi) return;
@@ -485,6 +489,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("screen");
             var s = life.Save;
             float mood = Needs.Mood(s);
             var mc = Needs.MoodColor(mood);

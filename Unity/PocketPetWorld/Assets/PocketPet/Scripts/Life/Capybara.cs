@@ -368,6 +368,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("capybaras");
             float dt = Time.deltaTime;
             if (dt <= 0) return;
             var cam = Camera.main;
