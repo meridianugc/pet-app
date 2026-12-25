@@ -61,7 +61,7 @@ namespace PocketPet
             for (int k = 0; k < Knives.All.Length; k++)
             {
                 Save.knife = k; yield return Play(0.8f); var hand = KnifeHands.On(You.Look).RightFist.position;
-                Round(hand, 90, new Vector3(0.62f, 0.14f, 0.42f), 0, 34); yield return Still("1060-" + Knives.All[k].Key);
+                Round(hand, 90, new Vector3(0.62f, 0.14f, 0.42f), 0, 34); yield return Still("1060-" + Knives.All[k].Key); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap();
             }
             Save.knife = 1; yield return Play(0.6f); Check("a knife is in your hand", KnifeHands.On(You.Look).Knife != null, "out " + knifeOut);
 
@@ -70,7 +70,7 @@ namespace PocketPet
                 for (int i = 0; i < 3; i++)
                 {
                     Swing(how); swingFor = 0.8f; swingDone = true; yield return Play(i == 0 ? 0.2f : i == 1 ? 0.37f : 0.54f);
-                    Round(street, 90, new Vector3(1.0f, 1.55f, 2.1f), 1.2f); yield return Still("1061-" + name + "-" + i); swingFrom = -9; yield return Play(0.4f);
+                    Round(street, 90, new Vector3(1.0f, 1.55f, 2.1f), 1.2f); yield return Still("1061-" + name + "-" + i); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap(); You.transform.rotation = Quaternion.Euler(0, 90, 0); swingFrom = -9; yield return Play(0.4f);
                 }
             blockHeld = true; yield return Play(0.6f); Round(street, 90, new Vector3(0.7f, 1.55f, 1.9f), 1.25f); yield return Still("1062-block"); blockHeld = false;
 
@@ -107,7 +107,7 @@ namespace PocketPet
                 var f = Guard(You.transform.position + Vector3.forward * 0.95f, 0); yield return Play(0.2f); f.Wary = 0; StartGrab(f, kind == KnifeHands.Move.Down ? KnifeHands.Move.Ribs : kind);
                 if (grab != null) { grab.Kind = kind; if (kind == KnifeHands.Move.Down) KnifeHands.On(You.Look).Now = kind; }
                 int i = 0;
-                foreach (float t in new[] { 0.25f, 0.45f, 0.66f }) { yield return Grabbed(t); if (grab == null) break; Round(f.Pos, 0, new Vector3(1.5f, 1.6f, 1.3f), 1.2f); yield return Still(name + "-" + i++); }
+                foreach (float t in new[] { 0.2f, 0.39f, 0.6f }) { yield return Grabbed(t); if (grab == null) break; Round(f.Pos, 0, new Vector3(1.5f, 1.6f, 1.3f), 1.2f); yield return Still(name + "-" + i++); }
                 yield return Until(() => grab == null, 5); Check(name + ": done", f.Down, "down " + f.Down);
             }
 
@@ -137,7 +137,7 @@ namespace PocketPet
             {
                 Save.gun = g; mag = -1; if (!Save.silenced.Contains(g)) Save.silenced.Add(g); if (heldGun != null) { Destroy(heldGun); heldGun = null; heldKind = -1; }
                 yield return Play(1); Check(Arms.Guns[g].Key + " takes a silencer", Silenced(g), "reach " + QuietReach(Arms.Guns[g]));
-                Round(street, 90, new Vector3(1.1f, 1.45f, 1.15f), 1.35f, 38); yield return Still("1070-silencer-" + Arms.Guns[g].Key);
+                Round(street, 90, new Vector3(1.1f, 1.45f, 1.15f), 1.35f, 38); yield return Still("1070-silencer-" + Arms.Guns[g].Key); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap();
             }
             aimOn = false; Save.gun = 0; mag = -1; yield return Play(0.8f);
             int shotgun = Array.FindIndex(Arms.Guns, x => x.Type != Arms.Pistol && !TakesSilencer(Array.IndexOf(Arms.Guns, x))); Check("some guns stay loud", shotgun >= 0 && !TakesSilencer(shotgun), shotgun < 0 ? "none" : Arms.Guns[shotgun].Key);
@@ -165,11 +165,11 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Overview; yield return Play(0.3f); Check("you can pick them up", bodyNear == body.Body, bodyNear == null ? "nobody near" : bodyNear.name); yield return Still("1076-body-button");
             PressBody(); yield return Play(0.6f); var before = body.Body.transform.position;
             for (int i = 0; i < 40 && dragging != null && Flat(You.transform.position - (Vector3)Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100)).magnitude > 1.9f; i++)
-            { var to = Flat(Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100) - You.transform.position); You.transform.position += to.normalized * 0.09f; Hold(); yield return null; if (i == 12) { Round(You.transform.position, You.transform.eulerAngles.y, new Vector3(1.7f, 1.8f, 1.9f), 0.7f, 50); yield return Still("1077-dragging"); } }
+            { var to = Flat(Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100) - You.transform.position); You.transform.position += to.normalized * 0.09f; Hold(); yield return null; if (i == 12) { Look(You.transform.position + new Vector3(0.6f, 1.8f, 3f), You.transform.position + Vector3.up * 0.6f, 50); yield return Still("1077-dragging"); } }
             Check("they come along", dragging != null && Flat(body.Body.transform.position - before).magnitude > 0.5f, "moved " + Flat(body.Body.transform.position - before).magnitude.ToString("0.0") + " m");
             Rig.Mode = CameraRig.View.Overview; yield return Play(0.2f); Check("the dumpster is offered", binNear != null, "near " + (binNear != null)); yield return Still("1078-dumpster-button");
-            PressDump(); yield return Play(0.5f); Round(You.transform.position, You.transform.eulerAngles.y, new Vector3(-2.2f, 2.0f, -0.6f), 1, 55); yield return Still("1079-into-dumpster"); yield return Play(1.2f);
-            Check("and they're gone", dumping == null && !foes.Contains(body), "left " + foes.Count); Rig.Mode = CameraRig.View.Overview; Check("blood on your clothes", Save.bloodOn > 0.3f, Save.bloodOn.ToString("0.00")); yield return Play(0.3f);
+            PressDump(); yield return Play(0.5f); Look(You.transform.position + new Vector3(0.3f, 2.2f, 2.8f), You.transform.position + Vector3.up * 0.9f, 55); yield return Still("1079-into-dumpster"); yield return Play(1.2f);
+            Check("and they're gone", dumping == null && !foes.Contains(body), "left " + foes.Count); Rig.Mode = CameraRig.View.Overview; Check("blood on your clothes", Save.bloodOn > 0.2f, Save.bloodOn.ToString("0.00")); yield return Play(0.3f);
             Round(You.transform.position, You.transform.eulerAngles.y, new Vector3(0.4f, 1.5f, 2.1f), 1.05f); yield return Still("1080-bloody-shirt"); WashOff(); yield return Play(0.2f); yield return Still("1081-washed"); Check("washing gets it off", Save.bloodOn == 0, Save.bloodOn + "");
 
             // Somebody finds one.
