@@ -90,10 +90,22 @@ namespace PocketPet
             s.Sheet.Lay(t.InverseTransformPoint(at2 + n * 0.006f), t.InverseTransformDirection(n), t.InverseTransformDirection(flat ? car.transform.right : Vector3.up), size * k, size * k, tile, flip, tint);
         }
 
+        /// How big a splash can be here without hanging over an edge into thin air.
+        public static bool Fits(GunProbe.Look look, Vector3 p, Vector3 n, float size, float slack, out float fit)
+        {
+            foreach (float k in new[] { 1, 0.75f, 0.5f, 0.32f })
+            {
+                fit = size * k; float u = Mathf.Min(0.95f, fit * 0.42f / look.Half); bool all = true;
+                for (int i = 0; i < 4 && all; i++) all = look.At(i % 2 == 0 ? -u : u, i < 2 ? -u : u, out var q, out _) && Mathf.Abs(Vector3.Dot(q - p, n)) < slack;
+                if (all) return true;
+            }
+            fit = 0; return false;
+        }
+
         /// On the side of a car: the exact panel is found first, because doors curve in.
         public static void OnDoor(Vector3 at, Vector3 n, float size, Car car, int row)
         {
-            GunProbe.Ask(at + n * 0.35f, -n, 0.4f, 0.12f, 1.0f, look => { if (car != null && look.At(0, 0, out var p, out var pn)) Splash(p, pn, size, car, row, row == 2 ? 0 : -1); });
+            GunProbe.Ask(at + n * 0.10f, -n, 0.1f, 0.12f, 0.6f, look => { if (car != null && look.At(0, 0, out var p, out var pn)) Splash(p, pn, size, car, row, row == 2 ? 0 : -1); });
         }
 
         /// A bloody hand on something.
@@ -112,10 +124,13 @@ namespace PocketPet
                 if (!FightMap.Ray(at + dir * 0.05f, dir, far, out wall, true, false)) return;
             }
             float size = Mathf.Lerp(0.5f, 1.15f, wall.Distance / far) * Mathf.Lerp(0.8f, 1.35f, Mathf.InverseLerp(0.6f, 2.2f, power));
-            var car = wall.Car;
-            GunProbe.Ask(at, dir, wall.Distance, 0.12f, car != null ? 1.3f : 0.45f, look =>
+            var car = wall.Car; bool onCar = car != null;
+            if (onCar) size = Mathf.Min(size, 0.8f);
+            GunProbe.Ask(at, dir, wall.Distance, size * 0.55f, car != null ? 1.3f : 0.45f, look =>
             {
-                if (look.At(0, 0, out var p, out var n) && (car != null || Mathf.Abs(n.y) < 0.75f)) Splash(p, n, car != null ? Mathf.Min(size, 0.8f) : size, car);
+                if (!look.At(0, 0, out var p, out var n) || !onCar && Mathf.Abs(n.y) >= 0.75f || onCar && car == null) return;
+                if (Mathf.Abs(Vector3.Dot(p - at, dir) - wall.Distance) > (car != null ? 1 : 0.4f)) return;      // somebody walked in between
+                if (Fits(look, p, n, size, car != null ? 0.1f : 0.05f, out float fit)) Splash(p, n, fit, car);
             });
         }
 
