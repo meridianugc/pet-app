@@ -25,6 +25,16 @@ namespace PocketPet
         /// Which way you face as you walk in from the street.
         float RowFace(string id) { var d = Flat(Town.ShopDoor(id) - Town.ShopStand(id)); return d.sqrMagnitude < 0.01f ? 0 : Quaternion.LookRotation(d).eulerAngles.y; }
 
+        /// One picture of the room from its middle, taken over a few frames as you walk in, for its mirrors and metal to reflect.
+        static void RowReflect(Workplace room)
+        {
+            if (room.GetComponentInChildren<ReflectionProbe>(true) != null) return;
+            var g = new GameObject("Reflections"); g.transform.SetParent(room.transform, false); g.transform.position = room.P0(9, 1.6f, 6);
+            QualitySettings.realtimeReflectionProbes = true;
+            var p = g.AddComponent<ReflectionProbe>(); p.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime; p.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting; p.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.IndividualFaces;
+            p.resolution = 256; p.hdr = false; p.boxProjection = true; p.size = new Vector3(18.6f, 7, 12.6f); p.center = new Vector3(0, 1.4f, 0); p.nearClipPlane = 0.1f; p.farClipPlane = 40; p.shadowDistance = 0; p.importance = 5; p.RenderProbe();
+        }
+
         void EnterRow(string id)
         {
             string key = RowKey + id;
@@ -34,6 +44,7 @@ namespace PocketPet
             You.ResetAll(); You.Grid = room.Grid; You.Place(room.Entry, 90); MochiAway = true;
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Bounds = room.Bounds;
             Rig.Focus = room.Center; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 20; Rig.Snap(); Rig.EnterRoom(50);
+            RowReflect(room);
             Sfx("ui_open_002", 0.5f);
             if (Save.First("row-" + id)) NpcLine(room.People["boss"], RowStaff[id].hello, 5);
         }
