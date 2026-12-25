@@ -1,0 +1,50 @@
+ok    the terminal has 13 doors you can use, found 13
+ok    Maple International · Door 400: in, and still in with the stick held
+ok    Maple International · Door 400: out by the same door, and still out with the stick held
+ok    Maple International · Door 401: in, and still in with the stick held
+ok    Maple International · Door 401: out by the same door, and still out with the stick held
+ok    Maple International · Door 402: in, and still in with the stick held
+ok    Maple International · Door 402: out by the same door, and still out with the stick held
+ok    Maple International · Door 403: in, and still in with the stick held
+ok    Maple International · Door 403: out by the same door, and still out with the stick held
+ok    Maple International · Door 404: in, and still in with the stick held
+ok    Maple International · Door 404: out by the same door, and still out with the stick held
+ok    Maple International · Door 405: in, and still in with the stick held
+ok    Maple International · Door 405: out by the same door, and still out with the stick held
+ok    Maple International · Door 406: in, and still in with the stick held
+ok    Maple International · Door 406: out by the same door, and still out with the stick held
+ok    Maple International · Door 407: in, and still in with the stick held
+ok    Maple International · Door 407: out by the same door, and still out with the stick held
+ok    Maple International · Door 408: in, and still in with the stick held
+ok    Maple International · Door 408: out by the same door, and still out with the stick held
+ok    Maple International · Door 409: in, and still in with the stick held
+ok    Maple International · Door 409: out by the same door, and still out with the stick held
+ok    Maple International x 291: in, and still in with the stick held
+ok    Maple International x 291: out by the same door, and still out with the stick held
+ok    Maple International x 300: in, and still in with the stick held
+ok    Maple International x 300: out by the same door, and still out with the stick held
+ok    Maple International x 309: in, and still in with the stick held
+ok    Maple International x 309: out by the same door, and still out with the stick held
+ok    walking under the upstairs doors does nothing
+ok    the upstairs doors take you out to the curb when your car isn't here
+FAILED great hall to the footbridge, at (5237.9, 0.0, 2795.7)
+ok    footbridge to Concourse A, at (5805.7, 0.0, 2734.7)
+ok    Concourse A to the footbridge, at (6005.8, 0.0, 2800.8)
+ok    footbridge to the great hall, at (5238.0, 0.0, 2789.6)
+ok    Concourse C to the tower, at (560.2, 0.0, 1156.3)
+ok    tower back to Concourse C, at (5926.0, 0.0, 2745.2)
+ok    Hearth Kitchen as a visitor: in, and still in with the stick held
+ok    Hearth Kitchen as a visitor: out by the same door, and still out with the stick held
+ok    Wrench & Co. as a visitor: in, and still in with the stick held
+ok    Wrench & Co. as a visitor: out by the same door, and still out with the stick held
+ok    Maple Clinic as a visitor: in, and still in with the stick held
+ok    Maple Clinic as a visitor: out by the same door, and still out with the stick held
+ok    Maple Police as a visitor: in, and still in with the stick held
+ok    Maple Police as a visitor: out by the same door, and still out with the stick held
+ok    Willow Pharmacy as a visitor: in, and still in with the stick held
+ok    Willow Pharmacy as a visitor: out by the same door, and still out with the stick held
+ok    visiting the kitchen: the stove is for staff, the boss will talk
+ok    hired while you're standing there: you're at work
+ok    walking in to your own job starts work
+ok    the vault's tunnel door waits for you
+FAILED 48 checks passed, 1 failed
