@@ -248,6 +248,7 @@ namespace PocketPet
         public int ironwoodGuards, ironwoodEarned, ironwoodDay = -1, ironwoodRep;
         public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
+        public bool gunsBack;        // got a pistol back after the police kept every gun (LifeCombat.cs)
         public bool gunRoom;
         // Every home (LifeHomes): what's built at each, which one you're underneath, the car warehouse
         // (bits: 1 the hall, 2 the platforms, 4 the double stacks), its light color, and the tunnel line.
