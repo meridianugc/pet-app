@@ -185,13 +185,13 @@ namespace PocketPet
         // ---------- Faces: blinking, talking, a smile for the player ----------
 
         SkinnedMeshRenderer faceSkin;
-        int blinkAt = -1, talkAt = -1, smileAt = -1;
+        int blinkAt = -1, talkAt = -1, smileAt = -1, gripLAt = -1, gripRAt = -1;
         float blinkClock, blinkT = 1, mouth, smile;
         Gesture hands;
 
         void FindFace(GameObject model)
         {
-            faceSkin = null; blinkAt = talkAt = smileAt = -1; hands = null;
+            rest.Clear(); faceSkin = null; blinkAt = talkAt = smileAt = gripLAt = gripRAt = -1; hands = null;
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 var mesh = r.sharedMesh; if (mesh == null || mesh.blendShapeCount == 0) continue;
@@ -199,12 +199,42 @@ namespace PocketPet
                 for (int i = 0; i < mesh.blendShapeCount; i++)
                 {
                     string n = mesh.GetBlendShapeName(i);
-                    if (n.EndsWith("Blink")) blinkAt = i; else if (n.EndsWith("Talk")) talkAt = i; else if (n.EndsWith("Smile")) smileAt = i;
+                    if (n.EndsWith("Blink")) blinkAt = i; else if (n.EndsWith("Talk")) talkAt = i; else if (n.EndsWith("Smile")) smileAt = i; else if (n.EndsWith("GripL")) gripLAt = i; else if (n.EndsWith("GripR")) gripRAt = i;
                 }
                 break;
             }
             blinkClock = UnityEngine.Random.Range(0.3f, 4f);
         }
+
+        /// Fingers closed round something: 0 open, 1 shut. Side 0 is the left hand.
+        public void Grip(int side, float shut)
+        {
+            int i = side == 0 ? gripLAt : gripRAt;
+            if (i >= 0 && faceSkin != null) faceSkin.SetBlendShapeWeight(i, Mathf.Clamp01(shut) * 100);
+        }
+
+        /// Turns a hand so the palm and the fingers point where they're told (1 all the way, 0 leave it to the clip).
+        public void TurnHand(Transform hand, Vector3 palm, Vector3 fingers, float k)
+        {
+            if (hand == null || faceSkin == null || k <= 0) return;
+            if (!rest.TryGetValue(hand, out var r))
+            {
+                // Which way they point in the hand's own space, from the pose the body was made in: arms straight out, palms down.
+                r = Quaternion.identity; var bones = faceSkin.bones; var binds = faceSkin.sharedMesh.bindposes; int at = System.Array.IndexOf(bones, hand), arm = System.Array.IndexOf(bones, hand.parent), top = -1, low = -1;
+                for (int i = 0; i < bones.Length; i++) if (bones[i] != null) { if (bones[i].name == "Head") top = i; else if (bones[i].name == "Hips") low = i; }
+                if (at >= 0 && arm >= 0 && top >= 0 && low >= 0)
+                {
+                    Vector3 P(int i) => binds[i].inverse.MultiplyPoint3x4(Vector3.zero);
+                    var out_ = binds[at].MultiplyVector(P(at) - P(arm)).normalized; var down = binds[at].MultiplyVector((P(low) - P(top)) * PalmDown).normalized;
+                    r = Quaternion.Inverse(Quaternion.LookRotation(out_, down));
+                }
+                rest[hand] = r;
+            }
+            if (r == Quaternion.identity || fingers.sqrMagnitude < 1e-5f) return;
+            hand.rotation = Quaternion.Slerp(hand.rotation, Quaternion.LookRotation(fingers, palm) * r, k);
+        }
+        readonly Dictionary<Transform, Quaternion> rest = new Dictionary<Transform, Quaternion>();
+        const float PalmDown = -1;      // the way these bodies are made, the palms face up
 
         void Face(float dt)
         {

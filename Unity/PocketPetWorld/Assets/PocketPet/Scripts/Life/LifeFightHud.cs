@@ -9,7 +9,7 @@ namespace PocketPet
     public partial class Life
     {
         RectTransform gunUi, cross;
-        Image aimImg, reloadImg, crouchImg, coverImg, reloadRing, healthRing, armorRing, gunPic, helpImg;
+        Image aimImg, reloadImg, crouchImg, coverImg, reloadRing, healthRing, armorRing, gunPic, helpImg, slowImg, slowDot;
         Image crouchIcon, coverIcon;
         readonly Image[] arms = new Image[4], ticks = new Image[4], helpDots = new Image[2];
         readonly List<Image> pips = new List<Image>();
@@ -77,6 +77,11 @@ namespace PocketPet
             Hud.RoundButton(gunUi, "aimhelp", HudDark, Color.white, 64, NextAimHelp, out helpImg);
             Ui.Place(helpImg.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -150), new Vector2(64, 64));
             for (int i = 0; i < 2; i++) helpDots[i] = RoundPart("Dot", helpImg.transform, HudOn, 11, new Vector2(i * 15 - 7.5f, -23));
+
+            // The last one falls in slow motion, or doesn't.
+            Hud.RoundButton(gunUi, "slowfall", HudDark, Color.white, 64, NextSlowEnds, out slowImg);
+            Ui.Place(slowImg.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-104, -150), new Vector2(64, 64));
+            slowDot = RoundPart("Dot", slowImg.transform, HudOn, 11, new Vector2(0, -23));
 
             // Health and armor.
             var ring = Ui.Panel("Health", gunUi, HudDark, true); ring.type = Image.Type.Simple; ring.raycastTarget = false;
@@ -158,6 +163,7 @@ namespace PocketPet
             if (v != coverPic) { coverPic = v; coverIcon.sprite = Icons.Get(v); coverImg.transform.Find("Caption").GetComponent<Text>().text = v == "vault" ? "Climb over" : "Cover"; }
             reloadRing.fillAmount = reloadUntil > 0 ? Mathf.Clamp01(1 - (reloadUntil - Time.time) / Arms.ReloadTime(g)) : 0;
             for (int i = 0; i < 2; i++) helpDots[i].color = i < AimHelp ? HudOn : new Color(1, 1, 1, 0.2f);
+            slowDot.color = SlowEnds ? HudOn : new Color(1, 1, 1, 0.2f);
             healthRing.fillAmount = Save.hp / 100f; healthRing.color = Save.hp < 30 ? Hud.Coral : Shapes.Hex("#3DDC97");
             armorRing.fillAmount = Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0;
             if (!aimed) return;
