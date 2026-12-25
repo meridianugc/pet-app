@@ -37,7 +37,7 @@ namespace PocketPet
             new MainShop { Name = "Ruby Diner", Color = "#9E2F3C", Kind = "diner", Frame = "#B9BEC3", Awning = "#B23A48" },
             new MainShop { Name = "Northline Bank", Color = "#1E3A5F", Kind = "desk", Frame = "#1A2636" },
             new MainShop { Name = "Fern & Fable", Color = "#4C6B45", Kind = "flowers", Frame = "#EFE8DA", Awning = "#7FA574" },
-            new MainShop { Name = "Iron & Ink", Color = "#1D2026", Kind = "salon", Frame = "#101114" },
+            new MainShop { Name = "Iron & Ink", Color = "#1D2026", Kind = "tattoo", Frame = "#101114" },
             new MainShop { Name = "Volt Electronics", Color = "#1F4FB0", Kind = "tech", Frame = "#15181D" },
             new MainShop { Name = "Atlas Insurance", Color = "#355C7D", Kind = "desk", Frame = "#2B3944" },
             new MainShop { Name = "Pearl Street Optical", Color = "#1F6E73", Kind = "clinic", Frame = "#1D3B3E" },
@@ -59,7 +59,7 @@ namespace PocketPet
             new MainShop { Name = "Pressed Dry Cleaners", Color = "#2C857E", Kind = "laundry", Frame = "#E4EFED", Awning = "#3FA8A0" },
             new MainShop { Name = "Ruby Diner", Color = "#B23A48", Kind = "diner", Frame = "#B9BEC3" },
             new MainShop { Name = "Sharp Edge Barbers", Color = "#2F3542", Kind = "salon", Frame = "#EDE9E0", Awning = "#A33232" },
-            new MainShop { Name = "Iron & Ink Tattoo", Color = "#1B1B22", Kind = "salon", Frame = "#101114" },
+            new MainShop { Name = "Iron & Ink Tattoo", Color = "#1B1B22", Kind = "tattoo", Frame = "#101114" },
         };
         const int CityPick = 24, RowUnit = 24;
         /// Shops that belong to one city. A city files its own table under a hundred of its own
