@@ -1,0 +1,5 @@
+Real car wash recordings from freesound.org, all Creative Commons 0. Cut by Tools/audio/wash.py.
+
+spray   521226  konradgu (from inside a car in a car wash)
+brush   716598  DreamArtSoundDesigners (inside a car wash)
+dryer   579307  piwilliwillski (car wash drying process)

@@ -565,6 +565,7 @@ namespace PocketPet
             var open = position; position = ParkingGarage.CameraFit(car, position);
             if (!below) position = HomeGarage.CameraFit(car, position);
             if (position != open) SqueezedBy += "garage ";
+            position = DriveWash.CameraFit(car, position);
             if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
