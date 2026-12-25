@@ -17,7 +17,7 @@ namespace PocketPet
                 var garage = b; var go = new GameObject("Garage elevator"); go.transform.SetParent(view.transform, false); go.transform.position = b.LiftCab + Vector3.down * Basement.Deep;
                 var col = go.AddComponent<BoxCollider>(); col.center = Vector3.up * 1.5f; col.size = new Vector3(b.Cab.width, 3, b.Cab.height);
                 var t = go.AddComponent<Thing>(); t.Id = "garagelift"; t.Title = b.Name; t.Stand = b.LiftStand; t.Face = b.LiftOut + 180;
-                t.Add(new Act { Name = "Take the elevator", Minutes = 0, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenBasementPad(garage) });
+                t.Add(new Act { Name = "Take the elevator", Dial = true, Minutes = 0, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenBasementPad(garage) });
             }
         }
 

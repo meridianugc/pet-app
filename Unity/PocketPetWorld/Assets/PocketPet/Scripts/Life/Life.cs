@@ -398,7 +398,7 @@ namespace PocketPet
                 // Indoors, things on the other side of a wall (the next room over) can't be used from here.
                 // Your cars on another level of a parking garage: go up (or down) there first.
                 if (t != null && t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) continue;
-                if (t != null && !Inside && t.transform.position.z > -5000 && (Basement.Here != null) != (t.transform.position.y < -2 && Basement.In(t.transform.position))) continue;      // on the other side of the ground
+                if (t != null && !SameSideOfGround(t)) continue;      // on the other side of the ground
                 if (t != null && Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) continue;      // on the other floor
                 if (t != null && Inside && !t.Dynamic && !You.Grid.InBounds(HouseGrid.ToCell(t.Stand))) continue;
                 if (t != null && !full && TryPrimary(t)) return;
