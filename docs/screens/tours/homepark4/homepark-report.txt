@@ -6,7 +6,7 @@ ok    walked to the elevator
 ok    buttons come up
 ok    italy2 ride Garage to Home took 8.9 s
 ok    up in Villa Limonaia
-ok    italy2 ride Home to Garage took 10.9 s
+ok    italy2 ride Home to Garage took 11.0 s
 ok    back at the cars
 ok    italy2 ride Garage to Vault took 6.0 s
 ok    in the vault
@@ -21,7 +21,7 @@ ok    walked to the elevator
 ok    buttons come up
 ok    italy4 ride Garage to Home took 8.9 s
 ok    up in Podere Val d'Oro
-ok    italy4 ride Home to Garage took 10.9 s
+ok    italy4 ride Home to Garage took 11.0 s
 ok    back at the cars
 ok    italy4 ride Garage to Vault took 6.0 s
 ok    in the vault
@@ -34,7 +34,7 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    sweden2 ride Garage to Home took 8.9 s
+ok    sweden2 ride Garage to Home took 8.6 s
 ok    up in Villa Djurö
 ok    sweden2 ride Home to Garage took 11.1 s
 ok    back at the cars
@@ -51,7 +51,7 @@ ok    walked to the elevator
 ok    buttons come up
 ok    sweden3 ride Garage to Home took 8.9 s
 ok    up in Stugan vid sjön
-ok    sweden3 ride Home to Garage took 11.2 s
+ok    sweden3 ride Home to Garage took 11.0 s
 ok    back at the cars
 ok    sweden3 ride Garage to Vault took 6.0 s
 ok    in the vault

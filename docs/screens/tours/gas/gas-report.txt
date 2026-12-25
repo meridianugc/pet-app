@@ -13,6 +13,16 @@ Pump & Go full look 2 at -1253,225 yaw 90 Pinecrest
 Pump & Go full look 3 at 738,-508 yaw 90 Palm Shores · The Strip
 Pump & Go compact look 1 at -194,-187 yaw 0 Maple Park
 14 stations
+coming up on Pump & Go: parts True, room True, longest step 7.2 ms, room step 1 at Pump & Go
+ok    no step over 20 ms at 0
+coming up on Red Mesa Truck Stop: parts True, room True, longest step 7.2 ms, room step 91 at Red Mesa Truck Stop
+ok    no step over 20 ms at 1
+coming up on Pump & Go: parts True, room True, longest step 5.9 ms, room step 64 at Pump & Go
+ok    no step over 20 ms at 3
+coming up on Pump & Go: parts True, room True, longest step 7.2 ms, lot step 8 at Pump & Go
+ok    no step over 20 ms at 11
+coming up on Pump & Go: parts True, room True, longest step 4.9 ms, room step 24 at Pump & Go
+ok    no step over 20 ms at 12
 Pump & Go: parts True, room True
 Pump & Go: parts True, room True
 Pump & Go: parts True, room True
