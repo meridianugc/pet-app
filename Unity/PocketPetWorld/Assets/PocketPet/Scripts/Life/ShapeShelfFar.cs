@@ -17,12 +17,12 @@ namespace PocketPet
     /// own shapes are put away while a piece stands in for them, so it costs no extra memory either.
     public static partial class ShapeShelf
     {
-        const float FarSquare = 320, FarFrom = 460, FarBack = 400, FarFetch = 680;
+        const float FarSquare = 320, FarFrom = 460, FarBack = 400, FarFetch = 680, FarDrop = 280;
 
         class Square
         {
             public Vector3 Low = Vector3.one * 1e9f, High = -Vector3.one * 1e9f; public readonly List<Stand> Of = new List<Stand>(); public readonly List<(Stand st, Placed p, Material[] looks)> Parts = new List<(Stand, Placed, Material[])>();
-            public readonly List<MeshRenderer> Pieces = new List<MeshRenderer>(); public volatile int Pending = -1; public bool Asked, Built, Shown, Broken, Wanted; public int Check;
+            public readonly List<MeshRenderer> Pieces = new List<MeshRenderer>(); public volatile int Pending = -1; public bool Asked, Built, Shown, Broken, Wanted; public int Check; public long Bytes;
             public float Away(Vector3 p) { float x = Mathf.Max(Low.x - p.x, p.x - High.x, 0), y = Mathf.Max(Low.y - p.y, p.y - High.y, 0), z = Mathf.Max(Low.z - p.z, p.z - High.z, 0); return Mathf.Sqrt(x * x + y * y + z * z); }
         }
 
@@ -82,6 +82,7 @@ namespace PocketPet
                 if (farOn && !s.Asked && away > FarFrom * 0.8f && away < nextAway) { next = s; nextAway = away; }
                 if (s.Shown) { shown++; hidden += s.Of.Count; }
                 if (!s.Built || s.Broken) continue;
+                if (!s.Shown && farOn && away < FarDrop) { Drop(s); continue; }
                 if (!s.Shown) { if (farOn && away > FarFrom && Same(s, true)) Swap(s, true); continue; }
                 // Something in it changed (a building went up, a sign was swapped): show the real thing from now on.
                 if (!Same(s, false)) { s.Broken = true; FarBroken++; Swap(s, false); continue; }
@@ -120,13 +121,20 @@ namespace PocketPet
             foreach (var st in s.Of) if (st.R != null) st.R.forceRenderingOff = joined;
         }
 
+        /// You're right over it, so the real thing is drawn: the joined pieces go, and are put together again on the way out.
+        static void Drop(Square s)
+        {
+            foreach (var r in s.Pieces) if (r != null) { UnityEngine.Object.Destroy(r.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.Destroy(r.gameObject); }
+            FarPieces -= s.Pieces.Count; FarBytes -= s.Bytes; s.Pieces.Clear(); s.Bytes = 0; s.Pending = -1; s.Asked = s.Built = false;
+        }
+
         static void Raise(Piece p)
         {
             var m = new Mesh { name = "Far view" }; int bytes = p.V.Length + p.I.Length * 2;
             m.SetVertexBufferParams(p.Count, p.Points); m.SetVertexBufferData(p.V, 0, 0, p.V.Length, 0, Quiet); m.SetIndexBufferParams(p.I.Length, IndexFormat.UInt16); m.SetIndexBufferData(p.I, 0, 0, p.I.Length, Quiet);
             m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, p.I.Length), Quiet); m.bounds = p.Box; m.UploadMeshData(true); p.V.Dispose(); p.I.Dispose();
             var go = new GameObject("Far " + p.Look.name); go.transform.SetParent(farRoot, false); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = p.Look; r.shadowCastingMode = ShadowCastingMode.Off; r.enabled = p.Of.Shown;
-            p.Of.Pieces.Add(r); FarPieces++; FarBytes += bytes; Interlocked.Decrement(ref p.Of.Pending);
+            p.Of.Pieces.Add(r); FarPieces++; FarBytes += bytes; p.Of.Bytes += bytes; Interlocked.Decrement(ref p.Of.Pending);
         }
 
         static void FarClear()
@@ -139,13 +147,13 @@ namespace PocketPet
 
         // ---------- On the other thread ----------
 
-        class Heap { public Material Look; public VertexAttributeDescriptor[] Points; public int Stride, N, T; public byte[] V = new byte[1 << 18]; public ushort[] I = new ushort[1 << 15]; public Vector3 Low, High; }
+        class Heap { public Material Look; public VertexAttributeDescriptor[] Points; public int Stride, N, T; public byte[] V; public ushort[] I; public Vector3 Low, High; }
 
         static string Makeup(VertexAttributeDescriptor[] a) { var s = ""; foreach (var d in a) s += (int)d.attribute + ":" + (int)d.format + "x" + d.dimension + " "; return s; }
 
         static void Join(BlockingCollection<Square> jobs)
         {
-            FileStream f = null; var buf = new byte[1 << 20]; var map = new int[70000]; var mark = new int[70000]; int round = 0;
+            FileStream f = null; var buf = new byte[1 << 20]; var map = new int[70000]; var mark = new int[70000]; int round = 0; var spare = new Stack<(byte[], ushort[])>();
             foreach (var sq in jobs.GetConsumingEnumerable())
             {
                 int made = 0; var heaps = new Dictionary<(Material, string), Heap>();
@@ -165,13 +173,17 @@ namespace PocketPet
                         f.Position = p.At; int got = 0; while (got < p.Bytes) { int k = f.Read(buf, got, p.Bytes - got); if (k <= 0) break; got += k; }
                         if (got < p.Bytes) throw new IOException("short read");
                         if (map.Length < p.Points) { map = new int[p.Points * 2]; mark = new int[p.Points * 2]; }
-                        var points = st.S.Points; string makeup = Makeup(points); int normal = -1, tangent = -1, off = 0; bool packed = true;
-                        foreach (var a in points) { if (a.attribute == VertexAttribute.Normal) { normal = off; packed = a.format == VertexAttributeFormat.SNorm16; } if (a.attribute == VertexAttribute.Tangent) { tangent = off; if (a.format == VertexAttributeFormat.SNorm16 != packed) throw new InvalidDataException("mixed directions"); } off += Wide(a); }
+                        var points = st.S.Points; string makeup = Makeup(points); int normal = -1, tangent = -1, off = 0, stride = 0; bool packed = true; var slim = new VertexAttributeDescriptor[points.Length]; var runs = new List<(int from, int to, int bytes)>();
+                        foreach (var a in points) { if (a.attribute == VertexAttribute.Normal) { normal = off; packed = a.format == VertexAttributeFormat.SNorm16; } if (a.attribute == VertexAttribute.Tangent) { tangent = off; if (a.format == VertexAttributeFormat.SNorm16 != packed) throw new InvalidDataException("mixed directions"); }
+                            // From this far off a byte is plenty for each part of a direction.
+                            bool way = a.attribute == VertexAttribute.Normal || a.attribute == VertexAttribute.Tangent; slim[runs.Count] = way ? new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.SNorm8, 4) : a;
+                            runs.Add((off, stride, way ? 0 : Wide(a))); stride += way ? 4 : Wide(a); off += Wide(a); }
+                        int place = 0; foreach (var (a, b, _) in runs) if (a == p.Offset) place = b;
                         var M = p.M; bool moved = !(M.m00 == 1 && M.m11 == 1 && M.m22 == 1 && M.m01 == 0 && M.m02 == 0 && M.m10 == 0 && M.m12 == 0 && M.m20 == 0 && M.m21 == 0), flip = M.determinant < 0; var N = M.inverse.transpose;
                         for (int q = 0; q < st.S.Parts.Length; q++)
                         {
                             var part = st.S.Parts[q]; if (part.topology != MeshTopology.Triangles) continue;
-                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Points = points, Stride = p.Stride };
+                            if (!heaps.TryGetValue((looks[q], makeup), out var h)) { var (sv, si) = spare.Count > 0 ? spare.Pop() : (new byte[1 << 18], new ushort[1 << 15]); heaps[(looks[q], makeup)] = h = new Heap { Look = looks[q], Points = slim, Stride = stride, V = sv, I = si }; }
                             round++;
                             for (int i = part.indexStart; i + 2 < part.indexStart + part.indexCount; i += 3)
                             {
@@ -182,17 +194,17 @@ namespace PocketPet
                                     if (mark[src] != round)
                                     {
                                         mark[src] = round; map[src] = h.N; int to = h.N++ * h.Stride; if (h.V.Length < to + h.Stride) Array.Resize(ref h.V, h.V.Length * 2);
-                                        var v = h.V.AsSpan(to, h.Stride); buf.AsSpan(src * p.Stride, p.Stride).CopyTo(v);
-                                        var xyz = MemoryMarshal.Cast<byte, float>(v.Slice(p.Offset, 12)); var w = M.MultiplyPoint3x4(new Vector3(xyz[0], xyz[1], xyz[2])); xyz[0] = w.x; xyz[1] = w.y; xyz[2] = w.z;
+                                        var v = h.V.AsSpan(to, h.Stride); var own = buf.AsSpan(src * p.Stride, p.Stride);
+                                        foreach (var (a, b, n) in runs) if (n > 0) own.Slice(a, n).CopyTo(v.Slice(b)); else Turn(own.Slice(a), v.Slice(b, 4), a == normal ? N : M, packed, a == tangent, moved);
+                                        var xyz = MemoryMarshal.Cast<byte, float>(v.Slice(place, 12)); var w = M.MultiplyPoint3x4(new Vector3(xyz[0], xyz[1], xyz[2])); xyz[0] = w.x; xyz[1] = w.y; xyz[2] = w.z;
                                         if (h.N == 1) h.Low = h.High = w; else { h.Low = Vector3.Min(h.Low, w); h.High = Vector3.Max(h.High, w); }
-                                        if (moved) { if (normal >= 0) Turn(v.Slice(normal), N, packed); if (tangent >= 0) Turn(v.Slice(tangent), M, packed); }
                                     }
                                     if (h.I.Length <= h.T) Array.Resize(ref h.I, h.I.Length * 2); h.I[h.T++] = (ushort)map[src];
                                 }
                             }
                         }
                     }
-                    foreach (var h in heaps.Values) Out(h, false);
+                    foreach (var h in heaps.Values) { Out(h, false); if (spare.Count < 40) spare.Push((h.V, h.I)); }
                     Interlocked.Add(ref sq.Pending, made - (1 << 20));
                 }
                 catch (Exception e) { f?.Dispose(); f = null; sq.Broken = true; Debug.LogWarning("[PocketPet] Far view: a square stays as it is: " + e.Message); }
@@ -202,13 +214,14 @@ namespace PocketPet
 
         static int Wide(VertexAttributeDescriptor a) => a.dimension * (a.format == VertexAttributeFormat.Float32 || a.format == VertexAttributeFormat.UInt32 || a.format == VertexAttributeFormat.SInt32 ? 4 : a.format == VertexAttributeFormat.UNorm8 || a.format == VertexAttributeFormat.SNorm8 || a.format == VertexAttributeFormat.UInt8 || a.format == VertexAttributeFormat.SInt8 ? 1 : 2);
 
-        static void Turn(Span<byte> at, Matrix4x4 m, bool packed)
+        /// A direction from the file, turned the way the thing stands, as four signed bytes.
+        static void Turn(ReadOnlySpan<byte> from, Span<byte> to, Matrix4x4 m, bool packed, bool side, bool moved)
         {
-            if (packed)
-            {
-                var s = MemoryMarshal.Cast<byte, short>(at.Slice(0, 6)); var d = m.MultiplyVector(new Vector3(s[0], s[1], s[2])).normalized * 32767; s[0] = (short)Mathf.RoundToInt(d.x); s[1] = (short)Mathf.RoundToInt(d.y); s[2] = (short)Mathf.RoundToInt(d.z);
-            }
-            else { var s = MemoryMarshal.Cast<byte, float>(at.Slice(0, 12)); var d = m.MultiplyVector(new Vector3(s[0], s[1], s[2])).normalized; s[0] = d.x; s[1] = d.y; s[2] = d.z; }
+            Vector3 d; float w = 0;
+            if (packed) { var s = MemoryMarshal.Cast<byte, short>(from.Slice(0, 8)); d = new Vector3(s[0], s[1], s[2]); if (side) w = s[3] < 0 ? -1 : 1; }
+            else { var s = MemoryMarshal.Cast<byte, float>(from.Slice(0, side ? 16 : 12)); d = new Vector3(s[0], s[1], s[2]); if (side) w = s[3] < 0 ? -1 : 1; }
+            if (moved) d = m.MultiplyVector(d); d = d.normalized * 127;
+            to[0] = (byte)(sbyte)Mathf.RoundToInt(d.x); to[1] = (byte)(sbyte)Mathf.RoundToInt(d.y); to[2] = (byte)(sbyte)Mathf.RoundToInt(d.z); to[3] = (byte)(sbyte)(w * 127);
         }
     }
 }

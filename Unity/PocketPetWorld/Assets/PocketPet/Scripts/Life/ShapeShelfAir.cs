@@ -81,7 +81,7 @@ namespace PocketPet
     public class AirMap
     {
         const int Side = 64; const float Cell = 2, Tile = Side * Cell;                       // a tile is 128 m wide, 256 m tall
-        readonly Dictionary<(int, int), ulong[]> tiles = new Dictionary<(int, int), ulong[]>();
+        readonly Dictionary<(int, int), ulong[][]> tiles = new Dictionary<(int, int), ulong[][]>();   // the lower and the upper 128 m, each made when something's there
         readonly List<ShapeShelf.Placed> all = new List<ShapeShelf.Placed>(); bool[] done;
         readonly List<(Bounds box, bool tree)> boxes = new List<(Bounds, bool)>();
         readonly object gate = new object();
@@ -156,15 +156,15 @@ namespace PocketPet
         }
         readonly List<(float d, int i)> batch = new List<(float, int)>();
 
-        ulong[] last; (int, int) lastKey = (int.MinValue, 0);
+        ulong[][] last; (int, int) lastKey = (int.MinValue, 0);
 
         void Mark(float x, float y, float z)
         {
             int cx = Mathf.FloorToInt(x / Cell), cz = Mathf.FloorToInt(z / Cell), cy = (int)(y / Cell);
             if (y < 0 || cy > 127) return;
             var key = (cx >> 6, cz >> 6);
-            if (last == null || key != lastKey) { lock (gate) if (!tiles.TryGetValue(key, out last)) tiles[key] = last = new ulong[Side * Side * 2]; lastKey = key; }
-            last[((cz & 63) * Side + (cx & 63)) * 2 + (cy >> 6)] |= 1UL << (cy & 63);
+            if (last == null || key != lastKey) { lock (gate) if (!tiles.TryGetValue(key, out last)) tiles[key] = last = new ulong[2][]; lastKey = key; }
+            (last[cy >> 6] ??= new ulong[Side * Side])[(cz & 63) * Side + (cx & 63)] |= 1UL << (cy & 63);
         }
 
         void Fill(Bounds b, bool tree)
@@ -218,17 +218,17 @@ namespace PocketPet
         {
             int cx = Mathf.FloorToInt(p.x / Cell), cz = Mathf.FloorToInt(p.z / Cell), cy = (int)(p.y / Cell);
             if (p.y < 0 || cy > 127) return false;
-            ulong[] t; lock (gate) if (!tiles.TryGetValue((cx >> 6, cz >> 6), out t)) return false;
-            return (t[((cz & 63) * Side + (cx & 63)) * 2 + (cy >> 6)] >> (cy & 63) & 1) != 0;
+            ulong[][] t; lock (gate) if (!tiles.TryGetValue((cx >> 6, cz >> 6), out t)) return false;
+            var half = t[cy >> 6]; return half != null && (half[(cz & 63) * Side + (cx & 63)] >> (cy & 63) & 1) != 0;
         }
 
         /// The top of whatever stands at (x, z), or 0.
         public float Top(float x, float z)
         {
             int cx = Mathf.FloorToInt(x / Cell), cz = Mathf.FloorToInt(z / Cell);
-            ulong[] t; lock (gate) if (!tiles.TryGetValue((cx >> 6, cz >> 6), out t)) return 0;
-            int at = ((cz & 63) * Side + (cx & 63)) * 2;
-            for (int i = 127; i >= 0; i--) if ((t[at + (i >> 6)] >> (i & 63) & 1) != 0) return (i + 1) * Cell;
+            ulong[][] t; lock (gate) if (!tiles.TryGetValue((cx >> 6, cz >> 6), out t)) return 0;
+            int at = (cz & 63) * Side + (cx & 63);
+            for (int i = 127; i >= 0; i--) if (t[i >> 6] != null && (t[i >> 6][at] >> (i & 63) & 1) != 0) return (i + 1) * Cell;
             return 0;
         }
     }
