@@ -172,6 +172,7 @@ namespace PocketPet
             // Fire cabinet, a round mirror where the ramp comes in, and the way out in green.
             float fz = main.yMin + (b.Bays[0].Yaw == 0 ? 8 : 12); k.Box(red, V(main.xMin + 0.06f, -Dp + 2.3f, fz), V(0.05f, 0.1f, 0.1f), 0, 0.5f, true, true); k.Box(pipe, V(main.xMin + 0.1f, -Dp + 1.35f, fz), V(0.18f, 0.75f, 0.6f), 0, 0.5f, true, true); k.Box(Shapes.Mat(Shapes.Hex("#DCEAF2"), 0.95f), V(main.xMin + 0.195f, -Dp + 1.42f, fz), V(0.012f, 0.42f, 0.42f), 0, 0.5f, true, true);
             if (rooms.Count > 1) { var m = V(X + W - 0.35f, -Dp + 2.7f, rooms[1].yMax - 0.4f); k.Tube(steel, m + V(0.2f, 0, 0.35f), m, 0.03f, 8); k.Tube(yellow, m, m + V(-0.04f, 0, -0.06f), 0.42f, 22); k.Tube(Shapes.Mat(Shapes.Hex("#C9DCE6"), 0.97f), m + V(-0.04f, 0, -0.06f), m + V(-0.07f, 0, -0.1f), 0.38f, 22); }
+            k.Box(dark, V(X, -Dp + 3.15f, b.RampB - 0.05f), V(2.7f, 0.5f, 0.06f), 0, 0.5f, true, true);      // its back, for whoever drives in
             Sign(g.TransformPoint(V(X, -Dp + 3.15f, b.RampB + 0.1f)), b.Yaw, "EXIT  ·  STREET", "#1F9D5C", 2.6f, 0.42f, g);
 
             k.Build(g, "Garage structure", true, true); paint.Build(g, "Garage paint", false, true); soft.Build(g, "Garage light pools", false, true);

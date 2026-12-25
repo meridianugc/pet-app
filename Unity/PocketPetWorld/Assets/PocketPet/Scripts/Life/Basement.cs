@@ -196,6 +196,28 @@ namespace PocketPet
             return false;
         }
 
+        /// Rolling ground abroad is leveled off round a ramp, and never dips into the hall. h is how high it would be.
+        public static float Leveled(float x, float z, float h)
+        {
+            foreach (var b in All)
+            {
+                if (!b.Far) continue;
+                var q = b.Local(x, z); if (Mathf.Abs(q.x) > 45 || q.y < -30 || q.y > 60) continue;
+                float Off(Rect r) => new Vector2(Mathf.Max(r.xMin - q.x, 0, q.x - r.xMax), Mathf.Max(r.yMin - q.y, 0, q.y - r.yMax)).magnitude;
+                float level = 1 - Mathf.SmoothStep(0, 1, Off(Rect.MinMaxRect(b.RampX - b.Wall - 2, -5, b.RampX + b.Wall + 2, b.Roof + 2)) / 11);
+                h = Mathf.Lerp(h, b.Origin.y, level);
+                float over = 1 - Mathf.SmoothStep(0, 1, Off(b.Rooms[0]) / 9); if (over > 0) h = Mathf.Max(h, Mathf.Lerp(h, b.Origin.y - 0.4f, over));
+            }
+            return h;
+        }
+
+        /// The way from a ramp to its street, and a car's width to each side.
+        public static bool Driveway(float x, float z)
+        {
+            foreach (var b in All) { var q = b.Local(x, z); if (Mathf.Abs(q.x - b.RampX) < b.Wall + 3.5f && q.y > Mathf.Min(b.Street, 0) - 6 && q.y < b.Roof) return true; }
+            return false;
+        }
+
         /// Is (x, z) on a ramp or in a hall, whatever your height?
         public static Basement Over(float x, float z) { foreach (var b in All) if (b.Contains(b.Local(x, z))) return b; return null; }
 
@@ -265,6 +287,8 @@ namespace PocketPet
                 var r = Grow(b.Cab, -0.22f); c = new Vector2(Mathf.Clamp(c.x, r.xMin, r.xMax), Mathf.Clamp(c.y, r.yMin, r.yMax));
                 return b.World(c.x, Mathf.Clamp(cam.y, feet.y + 0.5f, feet.y + 2.35f) - b.Origin.y, c.y);
             }
+            // Stepping out of the elevator: the camera comes out with you, it doesn't look at the wall over the doors.
+            if (b.Cab.Contains(c) && !b.Cab.Contains(f)) c.y = b.Cab.yMax + 0.32f;
             // Back along its own line until there's room round it.
             const float m = 0.3f;
             if (b.Room(c, m) < 24)

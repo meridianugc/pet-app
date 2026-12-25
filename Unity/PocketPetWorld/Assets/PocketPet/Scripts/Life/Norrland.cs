@@ -164,6 +164,7 @@ namespace PocketPet
                     // Banks the plow threw up along the streets, with gaps at the houses' paths.
                     void Bank(float bx, float bz, bool alongX)
                     {
+                        if (Basement.Driveway(L.Origin.x + bx, L.Origin.y + bz)) return;      // the way down to a garage is kept clear
                         int seed = n; Vector3 Along(float t) => alongX ? new Vector3(t, 0, 0) : new Vector3(0, 0, t);
                         PocketPet.Town.EuroSwap(L, P(bx, bz), 3.4f, 1, (k, p) => k.Tube(snow, p + Along(-3.4f) + Vector3.up * 0.05f, p + Along(3.4f) + Vector3.up * 0.05f, 0.6f, 6),
                             (k, p) => { for (int q = 0; q < 4; q++) k.Dome(snow, p + Along(q * 1.8f - 2.7f) + new Vector3(0, -0.08f, 0) + (alongX ? Vector3.forward : Vector3.right) * (q % 2 * 0.3f), 1.1f + (q * 7 + seed) % 3 * 0.25f, 0.5f + (q * 5 + seed) % 4 * 0.12f, 9, 3); });

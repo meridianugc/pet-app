@@ -80,6 +80,7 @@ namespace PocketPet
         {
             const int R = 230, N = R * 2; const float reach = 190; var land = Abroad.At(door); var zone = new Rect(door.x - R, door.z - R, N, N);
             var big = new bool[N, N]; var small = new byte[N, N]; var road = new bool[N, N]; var open = new bool[N, N]; var high = new float[N, N];
+            bool Wet(int i, int j) => land.OnWater(new Vector2(zone.x + i + 0.5f, zone.y + j + 0.5f));
             void Draw(Rect r)
             {
                 if (!r.Overlaps(zone)) return; bool little = r.width < 1.6f && r.height < 1.6f;
@@ -97,15 +98,19 @@ namespace PocketPet
                         bool Cell(float a, float b, out int i, out int j) { i = Mathf.FloorToInt(R + x + ax.x * a + az.x * b); j = Mathf.FloorToInt(R + z + ax.z * a + az.z * b); return i >= 0 && j >= 0 && i < N && j < N; }
                         for (int a = -3; a <= 3 && ok; a++) for (int b = -1; b <= 18 && ok; b++)
                             {
-                                if (!Cell(a, b, out int i, out int j) || big[i, j]) { ok = false; break; }
+                                if (!Cell(a, b, out int i, out int j) || big[i, j] || !Cell(a * 3, b, out int i3, out int j3) || Wet(i3, j3)) { ok = false; break; }      // not on a bridge either
                                 if (small[i, j] > 0) { little++; if (little > 6) ok = false; } else if (!open[i, j] || road[i, j]) ok = false;
                                 lo = Mathf.Min(lo, high[i, j]); hi = Mathf.Max(hi, high[i, j]);
                             }
                         if (!ok) { walls++; continue; }
-                        if (hi - lo > 1.8f) { steep++; continue; }
-                        float reached = -1; for (int b = 2; b < 45 && ok; b++) for (int a = -1; a <= 1 && ok; a++) { if (!Cell(a, -b, out int i, out int j) || big[i, j] || Mathf.Abs(high[i, j] - high[R + Mathf.FloorToInt(x), R + Mathf.FloorToInt(z)]) > 0.6f + b * 0.12f) ok = false; else if (a == 0 && road[i, j]) { reached = b; ok = false; } }
+                        float level = (lo + hi) / 2;
+                        for (int a = -4; a <= 20 && ok; a += 2) for (int b = 20; b <= 39 && ok; b += 2) if (!Cell(a, b, out int i, out int j) || Wet(i, j) || high[i, j] < level - 3) ok = false;
+                        if (!ok) { walls++; continue; }
+                        if (hi - lo > 3.6f) { steep++; continue; }
+                        float reached = -1; for (int b = 2; b < 45 && ok; b++) for (int a = -2; a <= 2 && ok; a++) { if (!Cell(a, -b, out int i, out int j) || big[i, j] || Wet(i, j) || Mathf.Abs(high[i, j] - level) > 1 + b * 0.14f) { ok = false; if (b > 14) reached = 30; } else if (a == 0 && road[i, j]) { reached = b; ok = false; } }
+                        if (ok) reached = 30;           // no street, but open ground to drive off over
                         if (reached < 0) { noRoad++; continue; }
-                        var at = new Vector3(door.x + x, high[R + Mathf.FloorToInt(x), R + Mathf.FloorToInt(z)], door.z + z); all.Add((at, k * 30, away * 0.5f + reached + (hi - lo) * 22 + little * 4, hi - lo, reached)); trees[at + Vector3.up * k * 1000] = little;
+                        var at = new Vector3(door.x + x, level, door.z + z); all.Add((at, k * 30, away * 0.5f + reached + (hi - lo) * 9 + little * 4, hi - lo, reached)); trees[at + Vector3.up * k * 1000] = little;
                     }
             note($"   {h.Key}: {all.Count} spots work; {walls} blocked by walls or water, {steep} too steep, {noRoad} with no street to pull out onto");
             all.Sort((a, b) => a.score.CompareTo(b.score)); var few = new List<(Vector3 at, float yaw, float score, float rough, float road)>();
@@ -248,7 +253,7 @@ namespace PocketPet
                 }
                 var low = HomeWithVault(b); yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Vault); Check("in the vault", ShopIn == Vault); yield return Ride(b, null, HomeStop.Vault, low, HomeStop.Garage); Check("up from the vault", Basement.Here == b && ShopIn == null);
                 if (b.Id == 101 || b.Id == 108) { yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Warehouse); Check("in the warehouse", ShopIn == warehouse && warehouse != null); yield return snap(n + "-i-warehouse", 1); yield return Ride(b, null, HomeStop.Warehouse, low, HomeStop.Tunnel); Check("in the station", ShopIn == station && station != null); yield return Ride(b, null, HomeStop.Tunnel, low, HomeStop.Garage); }
-                You.WalkTo(b.World(0.8f, 0, -2)); w = 0; while (You.Moving && w < 60) { w += Time.deltaTime; yield return null; } Check("walked out to the street", b.Local(You.transform.position.x, You.transform.position.z).y < 0.6f && Mathf.Abs(ParkingGarage.FootY - b.Origin.y) < 0.6f);
+                You.WalkTo(b.World(0.8f, 0, -2)); w = 0; while (You.Moving && w < 60) { w += Time.deltaTime; yield return null; } Check("walked out to the street", b.Local(You.transform.position.x, You.transform.position.z).y < 0.6f && Mathf.Abs(ParkingGarage.FootY) < 0.3f);
             }
             Note(bad == 0 ? "ALL OK" : bad + " WRONG");
         }
