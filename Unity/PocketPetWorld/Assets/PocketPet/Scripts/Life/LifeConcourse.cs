@@ -52,8 +52,8 @@ namespace PocketPet
                 if (airBridge != null) return airBridge;
                 airBridge = Workplace.Build(transform, "airbridge", new Vector3(6000, 0, 30));
                 airBridge.FinishBuilding();
-                airBridge.BridgeDoorA.Add(new Act { Name = "Into the terminal", Minutes = 0, OnDone = l => l.WalkInto(l.airHome, l.airHome.BridgeDoorA) });
-                airBridge.BridgeDoorB.Add(new Act { Name = "Into Concourse A", Minutes = 0, OnDone = l => { var w = l.Concourse(0); l.WalkInto(w, w.BridgeDoorB); } });
+                airBridge.BridgeDoorA.Add(new Act { Name = "Into the terminal", Door = true, Minutes = 0, OnDone = l => l.WalkInto(l.airHome, l.airHome.BridgeDoorA) });
+                airBridge.BridgeDoorB.Add(new Act { Name = "Into Concourse A", Door = true, Minutes = 0, OnDone = l => { var w = l.Concourse(0); l.WalkInto(w, w.BridgeDoorB); } });
                 return airBridge;
             }
         }
@@ -82,7 +82,9 @@ namespace PocketPet
             You.ResetAll();
             NowIn(w);
             Hall.FootY = ParkingGarage.FootY = 0;
-            You.Place(Flat(door.Stand), door.Face + 180);
+            // A couple of steps into the room, so the camera behind you isn't inside the doorway.
+            Vector3 at = Flat(door.Stand), on = at + Quaternion.Euler(0, door.Face + 180, 0) * Vector3.forward * 2;
+            You.Place(w.Grid.Walkable(HouseGrid.ToCell(on)) ? on : at, door.Face + 180);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; Rig.Yaw = door.Face + 180;
             Rig.Snap();
             Sfx("ui_open_002", 0.35f);
@@ -171,8 +173,8 @@ namespace PocketPet
         {
             WireGates(w, "", w.Letter * 8);
             WireShops(w);
-            if (w.TowerDoor != null) w.TowerDoor.Add(new Act { Name = "Tower tour · $" + TowerFee, Minutes = 0, Cost = TowerFee, OnDone = l => l.EnterCab() });
-            if (w.BridgeDoorB != null) w.BridgeDoorB.Add(new Act { Name = "Walk over the bridge", Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorB) });
+            if (w.TowerDoor != null) w.TowerDoor.Add(new Act { Name = "Tower tour · $" + TowerFee, Door = true, Minutes = 0, Cost = TowerFee, OnDone = l => l.EnterCab() });
+            if (w.BridgeDoorB != null) w.BridgeDoorB.Add(new Act { Name = "Walk over the bridge", Door = true, Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorB) });
         }
 
         void WireShops(Workplace w)

@@ -474,6 +474,7 @@ namespace PocketPet
         void Update()
         {
             if (Back != null && modal == null && !MenuUp) Back = null;
+            using var part = FrameParts.In("screen");
             var s = life.Save;
             float mood = Needs.Mood(s);
             var mc = Needs.MoodColor(mood);

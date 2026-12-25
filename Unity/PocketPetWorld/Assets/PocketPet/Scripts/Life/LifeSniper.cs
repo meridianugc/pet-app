@@ -257,7 +257,7 @@ namespace PocketPet
             t.Id = "nest_" + p.Id; t.Title = p.Name;
             t.Stand = p.Stand; t.Face = p.Face;
             var me = p;
-            t.Add(new Act { Name = stairs ? "Take the stairs to the roof" : "Climb to the sniper nest", Minutes = 1, Line = "Let's get up there.", Blocked = s => NestBlocked(s), OnDone = l => l.EnterNest(me) });
+            t.Add(new Act { Name = stairs ? "Take the stairs to the roof" : "Climb to the sniper nest", Minutes = 1, Door = stairs, Line = "Let's get up there.", Blocked = s => NestBlocked(s), OnDone = l => l.EnterNest(me) });
             t.Add(new Act { Name = "Look up at the roof", Minutes = 1, Line = "Nice view from up there, I bet.", Blocked = s => HasSniper ? "You've got the rifle. Climb up" : null, OnDone = l => l.Toast("A good spot for a sniper. Maple Outfitters sells sniper rifles, and Vic has one without paperwork.") });
         }
 

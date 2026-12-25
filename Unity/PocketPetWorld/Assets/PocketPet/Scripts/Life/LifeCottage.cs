@@ -57,7 +57,7 @@ namespace PocketPet
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.2f, 0); box.size = new Vector3(1.6f, 2.4f, 0.8f);
             t.Add(new Act { Name = "Go inside", Minutes = 1, Blocked = s => !OwnsCottage && !MateOwnsCottage ? "Make it your home first (free), or take a tour" : s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterCottage(false) });
             t.Add(new Act { Name = "Make it my home", Minutes = 2, Line = "It's perfect.", Blocked = s => s.cottage > 0 ? "It's already yours" : null, OnDone = l => l.ClaimCottage() });
-            t.Add(new Act { Name = "Take a tour", Minutes = 1, Line = "Let's peek inside.", Blocked = s => s.cottage > 0 ? "It's already yours" : s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterCottage(true) });
+            t.Add(new Act { Name = "Take a tour", Door = true, Minutes = 1, Line = "Let's peek inside.", Blocked = s => s.cottage > 0 ? "It's already yours" : s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterCottage(true) });
             t.Add(new Act { Name = "Cottage upgrades", Minutes = 0, Loop = false, Blocked = s => s.cottage == 0 ? "Make it your home first" : null, OnDone = l => l.OpenCottageUps() });
 
             // Raised garden beds.
