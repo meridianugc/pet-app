@@ -127,7 +127,7 @@ namespace PocketPet
             Vector3 P(float u, float w, bool top)
             {
                 // u across the span -1..1, w front to back 0..1.
-                float a = u * 0.62f, cell = Mathf.Abs(Mathf.Sin((u + 1) * 0.5f * Cells * Mathf.PI)), thick = 0.42f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.12f + w * 0.88f)), 0.7f), r = 5.6f + (top ? thick + cell * 0.12f : -cell * 0.05f);
+                float a = u * 0.62f, cell = Mathf.Abs(Mathf.Sin((u + 1) * 0.5f * Cells * Mathf.PI)), thick = 0.42f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.12f + w * 0.88f))), 0.7f), r = 5.6f + (top ? thick + cell * 0.12f : -cell * 0.05f);
                 return new Vector3(Mathf.Sin(a) * r, Mathf.Cos(a) * r - (1 - w) * 0.22f, 1.35f - w * 2.6f);
             }
             int N = Cells * 4;

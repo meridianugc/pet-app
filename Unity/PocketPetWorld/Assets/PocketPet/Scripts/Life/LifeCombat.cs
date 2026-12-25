@@ -206,6 +206,8 @@ namespace PocketPet
 
             if (status)
             {
+                // (In a plane the middle is where the way to the runway is.)
+                statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : new Vector2(0, -18);
                 Fill(hpBar, Save.hp / 100f);
                 Fill(armorBar, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
                 for (int i = 0; i < badges.Count; i++) badges[i].color = i < Save.wanted ? (Mathf.Repeat(Time.unscaledTime * 2, 1) < 0.5f || copSeen ? Hud.Gold : Shapes.Hex("#B08A2E")) : new Color(1, 1, 1, 0.16f);
