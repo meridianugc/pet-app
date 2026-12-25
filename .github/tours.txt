@@ -8,5 +8,8 @@ floorwalk1
 awaysweden
 awayitaly
 gunfight
+wounds
+clinic
+carblood
 strip
 memory
