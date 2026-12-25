@@ -251,7 +251,7 @@ namespace PocketPet
             You.Grid = null;
             var curb = land == null ? terminalOut : null;
             terminalOut = null;
-            var p = land == null ? curb ?? PocketPet.Town.TerminalStand : land.DoorStand + new Vector3(0, 0, 6.5f);   // out from under the roof, the doors behind you
+            var p = land == null ? curb ?? PocketPet.Town.TerminalStand : land.DoorStand + new Vector3(2.4f, 0, 6.5f);   // out from under the roof and beside its column, the doors behind you
             You.Place(p, curb != null ? (curb.Value.x < 300 ? 270 : 90) : land == null ? 180 : 0);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Bounds = Town.CamBounds;
