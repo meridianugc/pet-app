@@ -1,2 +1,2 @@
-stealth
 tactics
+stealth
