@@ -1,4 +1,4 @@
-stealth
-tactics
-gunfight
+wounds
 gunstuck
+gunmem
+deploy
