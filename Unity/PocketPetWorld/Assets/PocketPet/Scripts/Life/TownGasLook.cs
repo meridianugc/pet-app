@@ -509,31 +509,41 @@ namespace PocketPet
                 q.Box(Pt(l.Band, 0.45f), 0, 0.55f, 0, 0.3f, 1.1f, 0.3f); q.Box(Pt("#2B2F35"), 0, 1.13f, 0, 0.34f, 0.07f, 0.34f, true); q.Box(Pt("#F6F4EC", 0.1f), -0.155f, 0.86f, 0, 0.01f, 0.12f, 0.2f); q.Box(Pt("#17191C"), 0.153f, 0.82f, 0, 0.01f, 0.18f, 0.22f);
                 q.Box(Pt("#2D6CDF", 0.4f), -0.22f, 0.62f, 0, 0.14f, 0.2f, 0.24f); q.Tube(Pt("#C9CDD0", 0.5f), V(-0.22f, 0.66f, 0.04f), V(-0.3f, 1.12f, 0.1f), 0.01f, 6); q.Box(Pt("#17191C"), -0.31f, 1.14f, 0.1f, 0.03f, 0.03f, 0.2f);
                 // "No smoking" on every post.
+                yield return null;
                 foreach (int e in new[] { -1, 1 }) { var a = V(x, 1.75f, c.y + e * (p.Island / 2 - 0.55f)); float r = l.Roof == GasRoof.Gable ? 0.22f : l.Roof == GasRoof.Hip ? 0.3f : l.Roof == GasRoof.Wing ? 0.16f : 0.29f; a.z += e * r; k.Box(Pt("#F6F4EC", 0.3f), a, V(0.24f, 0.32f, 0.012f)); k.Tube(Pt("#C8322E", 0.4f), a + V(0, 0.05f, e * 0.004f), a + V(0, 0.05f, e * 0.01f), 0.085f, 18); k.Tube(Pt("#F6F4EC", 0.3f), a + V(0, 0.05f, e * 0.008f), a + V(0, 0.05f, e * 0.012f), 0.06f, 18); k.Box(Pt("#C8322E", 0.4f), a + V(0, 0.05f, e * 0.013f), V(0.14f, 0.018f, 0.002f), Quaternion.Euler(0, 0, 45), Vector2.one); k.Box(Pt("#2B2F35"), a + V(0, -0.1f, e * 0.007f), V(0.17f, 0.03f, 0.004f)); }
             }
-            yield return null;
+            // Every few things become shapes of their own: one big one for the whole lot held the game for 65 ms.
+            for (var b = k.BuildSteps(g, "Pumps", true, true); b.MoveNext();) yield return null;
+            k = new Kit { Chart = true };
             // Along the front of the shop: ice, bottled gas, firewood or water, a bin, posters on the glass, posts to keep cars out.
             float w = p.Hall.x, sx = p.Shop.x, sz = p.Shop.y; var front = new Pen(k, sx, sz);
-            IceChest(new Pen(k, sx - w + 1.25f, sz - 0.5f), g); GasCage(new Pen(k, sx + w - 1.1f, sz - 0.45f), g);
+            IceChest(new Pen(k, sx - w + 1.25f, sz - 0.5f), g); yield return null; GasCage(new Pen(k, sx + w - 1.1f, sz - 0.45f), g);
+            yield return null;
             if (l.Roof == GasRoof.Gable) for (int i = 0; i < 22; i++) k.Tube(Surf.Get("timber", "#8A6A48"), front.P(-w + 2.45f + i % 6 * 0.19f, 0.15f + i / 6 * 0.17f, -0.6f), front.P(-w + 2.45f + i % 6 * 0.19f, 0.15f + i / 6 * 0.17f, -0.14f), 0.085f, 8);
             else for (int i = 0; i < 12; i++) { front.Box(Pt("#9CCBE8", 0.75f), -w + 2.5f + i % 4 * 0.27f, 0.17f + i / 4 * 0.24f, -0.32f, 0.25f, 0.22f, 0.36f); front.Box(Pt("#F4F6F6", 0.4f), -w + 2.5f + i % 4 * 0.27f, 0.17f + i / 4 * 0.24f, -0.505f, 0.2f, 0.09f, 0.006f); }
             for (float x = -w + 0.6f; x <= w - 0.4f; x += (2 * w - 1.2f) / Mathf.Round(w * 0.9f)) if (Mathf.Abs(x) > 1.2f) { k.Cyl(Pt("#E3B52E", 0.45f), V(sx + x, 0.045f, sz - 1.4f), 0.075f, 0.95f, 12); k.Dome(Pt("#E3B52E", 0.45f), V(sx + x, 0.995f, sz - 1.4f), 0.075f, 0.05f, 12, 2); foreach (var y in new[] { 0.45f, 0.75f }) k.Ring(Pt("#23262A", 0.4f), V(sx + x, y, sz - 1.4f), 0.077f, 0.09f, 12); }
             front.Cyl(Pt("#4A5058", 0.4f), GasDoor + 0.45f, 0.045f, -0.4f, 0.21f, 0.75f, 14); front.Cyl(Nickel, GasDoor + 0.45f, 0.795f, -0.4f, 0.22f, 0.06f, 14, 0.14f);
+            yield return null;
             string[] paper = { "#F2C14E", "#D8553C", "#2F6F8F", "#4F8A5B" }; string[] say = { "HOT DOGS\n2 for $6", "COFFEE\n$3", "SLUSHIES", "ICE  $4" };
             for (int i = 0; i < 4; i++) { float x = i < 2 ? -GasDoor - 0.62f - i * 1.3f : GasDoor + 0.62f + (i - 2) * 1.3f; if (Mathf.Abs(x) > w - 0.8f) continue; front.Box(Pt(paper[(i + s.Seed) % 4], 0.15f), x, 2.6f, 0.05f, 0.95f, 0.42f, 0.01f); Letters(g, V(sx + x, 2.6f, sz + 0.04f), say[(i + s.Seed) % 4], Color.white, 0.9f, 0.38f); }
             foreach (int e in new[] { -1, 1 }) { float a = e < 0 ? -w + 0.5f : GasDoor, b = e < 0 ? -GasDoor : w - 0.5f; Slab(glass, Pane, sx + a, sx + b, 0.5f, 2.9f, sz + 0.09f, sz + 0.098f); }
             Slab(glass, Pane, sx - GasDoor, sx + GasDoor, 2.5f, 2.9f, sz + 0.09f, sz + 0.098f);
             k.Box(Surf.Get("weave", "#3A3D42"), V(sx, 0.056f, sz - 0.6f), V(1.8f, 0.014f, 0.9f));
-            if (l.Roof == GasRoof.Hip || l.Roof == GasRoof.Wing) foreach (int e in new[] { -1, 1 }) { var a = new Kit { Chart = true }; StripedAwning(a, e < 0 ? -w + 0.4f : GasDoor + 0.2f, e < 0 ? -GasDoor - 0.2f : w - 0.4f, 2.92f, 2.45f, 1.0f, Surf.Get("weave", l.Band), Surf.Get("weave", "#F6EEDD")); a.Build(g, "Awning", true, true).transform.localPosition = V(sx, 0, sz); }
-            yield return null;
+            if (l.Roof == GasRoof.Hip || l.Roof == GasRoof.Wing) foreach (int e in new[] { -1, 1 }) { yield return null; var a = new Kit { Chart = true }; StripedAwning(a, e < 0 ? -w + 0.4f : GasDoor + 0.2f, e < 0 ? -GasDoor - 0.2f : w - 0.4f, 2.92f, 2.45f, 1.0f, Surf.Get("weave", l.Band), Surf.Get("weave", "#F6EEDD")); a.Build(g, "Awning", true, true).transform.localPosition = V(sx, 0, sz); }
+            for (var b = k.BuildSteps(g, "Front", true, true); b.MoveNext();) yield return null;
+            k = new Kit { Chart = true };
             // Air and water, on the far side of the shop (or by the sign on a small lot).
             var air = new Pen(k, p == GasLayout.Compact ? p.Pad.xMin + 0.6f : sx - w - 0.6f, p == GasLayout.Compact ? p.Pad.yMax - 1.2f : sz + 0.7f);
             if (truck) air = new Pen(k, sx - w - 0.7f, sz - 0.6f);
             air.Box(Pt("#D9DCDD", 0.5f), 0, 0.75f, 0, 0.55f, 1.5f, 0.4f); air.Box(Pt("#2D6CDF", 0.5f), 0, 1.62f, 0, 0.6f, 0.24f, 0.44f, true); air.Box(Pt("#17191C"), 0, 1.15f, -0.205f, 0.3f, 0.2f, 0.01f); air.Cyl(Nickel, 0.1f, 0.85f, -0.25f, 0.03f, 0.05f, 8); foreach (int i in new[] { 0, 1, 2 }) k.Tube(Pt("#C8322E", 0.4f), air.P(-0.13f, 0.45f + i * 0.05f, -0.22f), air.P(0.13f, 0.45f + i * 0.05f, -0.22f), 0.02f, 8);
             Letters(g, air.P(0, 1.62f, -0.225f), "AIR", Color.white, 0.5f, 0.2f);
             // Planting at the foot of the sign.
-            for (int i = 0; i < 6; i++) { float z = p.Sign.y - 1.3f + i * 0.52f; foreach (int e in new[] { -1, 1 }) Shrub(new Pen(k, p.Sign.x + e * 0.62f, z), 0, 0, 0.2f, l.Leaf.Substring(1), l.Snow ? null : l.Flower, i + s.Seed, 0.2f); }
-            int n = 0; foreach (var b in GasParked(s)) { BayCar(k, V(b.x, 0.03f, b.y), n % 2 * 180, s.Seed * 3 + n + 1); n++; yield return null; }
+            for (int i = 0; i < 6; i++) { float z = p.Sign.y - 1.3f + i * 0.52f; foreach (int e in new[] { -1, 1 }) Shrub(new Pen(k, p.Sign.x + e * 0.62f, z), 0, 0, 0.2f, l.Leaf.Substring(1), l.Snow ? null : l.Flower, i + s.Seed, 0.2f); yield return null; }
+            int n = 0; foreach (var at in GasParked(s)) 
+            {
+                var car = new Kit { Chart = true }; BayCar(car, V(at.x, 0.03f, at.y), n % 2 * 180, s.Seed * 3 + n + 1); n++; yield return null;
+                for (var c1 = car.BuildSteps(g, "Parked", true, true); c1.MoveNext();) yield return null;
+            }
             // Car chargers at the edge of the lot.
             if (l.Charge && p != GasLayout.Truck)
                 for (int i = 0; i < 2; i++)
@@ -549,9 +559,9 @@ namespace PocketPet
             {
                 int e = i * 2 - 1; var leaf = s.Doors[i] = new GameObject("Door").transform; leaf.SetParent(g, false); leaf.localPosition = V(sx + e * GasDoor / 2, 0, sz + 0.24f); var d = new Kit { Chart = true }; var dg = new Kit(); float h = GasDoor / 2; var frame = Pt(l.Frame, 0.55f);
                 Slab(d, frame, -h, -h + 0.07f, 0.05f, 2.28f, 0, 0.05f); Slab(d, frame, h - 0.07f, h, 0.05f, 2.28f, 0, 0.05f); Slab(d, frame, -h, h, 0.05f, 0.24f, 0, 0.05f, true); Slab(d, frame, -h, h, 2.18f, 2.28f, 0, 0.05f, true); Slab(d, Pt(l.Band, 0.5f), -h + 0.07f, h - 0.07f, 1.05f, 1.13f, 0.02f, 0.03f, true);
-                Slab(dg, Pane, -h + 0.07f, h - 0.07f, 0.24f, 2.18f, 0.02f, 0.028f); d.Build(leaf, "Leaf", true, true); dg.Build(leaf, "Pane", false, true);
+                Slab(dg, Pane, -h + 0.07f, h - 0.07f, 0.24f, 2.18f, 0.02f, 0.028f); d.Build(leaf, "Leaf", true, true); dg.Build(leaf, "Pane", false, true); yield return null;
             }
-            k.Build(g, "Parts", true, true); yield return null; glass.Build(g, "Glass", false, true);
+            foreach (var b in new[] { k.BuildSteps(g, "Parts", true, true), glass.BuildSteps(g, "Glass", false, true) }) while (b.MoveNext()) yield return null;
         }
 
         static void IceChest(Pen p, Transform g)
@@ -575,12 +585,25 @@ namespace PocketPet
         GasStop gasMaking; IEnumerator gasSteps; Transform gasHolder; bool gasRoomNow;
 
         /// Puts out what's near and takes in what's far, a little each frame.
+        Vector3 gasCam; bool gasJumped = true; int gasStep;
+        (float took, string what) gasLongest;
+        /// The longest single step so far, for the tours, and start counting again.
+        public string GasLongest() { var a = gasLongest; gasLongest = default; return (a.took * 1000).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + a.what; }
+
         public void GasLod(Vector3 cam)
         {
+            // A jump lasts until what it landed beside is up.
+            if (Flat2(cam - gasCam).magnitude > 40) gasJumped = true; else if (gasSteps == null && gasMaking == null) gasJumped = false;
+            gasCam = cam;
             if (gasSteps != null)
             {
-                float until = Time.realtimeSinceStartup + 0.003f; bool more = true, now = Flat2(gasMaking.G.position - cam).magnitude < 24;
-                while (more && (now || Time.realtimeSinceStartup < until)) more = gasSteps.MoveNext();
+                // Up close it hurries, but only landing here out of nowhere (a tour, a ride) does it all at once: then nothing was moving anyway.
+                float until = Time.realtimeSinceStartup + (Flat2(gasMaking.G.position - cam).magnitude < 24 ? 0.008f : 0.003f); bool more = true, now = gasJumped && Flat2(gasMaking.G.position - cam).magnitude < 24;
+                while (more && (now || Time.realtimeSinceStartup < until))
+                {
+                    float t = Time.realtimeSinceStartup; more = gasSteps.MoveNext(); t = Time.realtimeSinceStartup - t; gasStep++;
+                    if (t > gasLongest.took) gasLongest = (t, (gasRoomNow ? "room" : "lot") + " step " + gasStep + " at " + gasMaking.Name);
+                }
                 if (!more) { Reach.Sort(gasHolder); if (gasRoomNow) gasMaking.RoomUp = true; else gasMaking.NearUp = true; gasSteps = null; gasMaking.Painted.SetActive(!gasMaking.RoomUp); }
             }
             GasStop next = null; float best = GasNearAt; bool room = false;
@@ -605,7 +628,7 @@ namespace PocketPet
                 }
             }
             if (gasSteps != null || next == null) { if (gasSteps == null) gasMaking = null; return; }
-            gasMaking = next; gasRoomNow = room; gasHolder = new GameObject(room ? "Inside" : "Near").transform; gasHolder.SetParent(next.G, false);
+            gasMaking = next; gasRoomNow = room; gasStep = 0; gasHolder = new GameObject(room ? "Inside" : "Near").transform; gasHolder.SetParent(next.G, false);
             if (room) { next.Room = gasHolder.gameObject; next.Inside.Go = next.Room; gasSteps = GasRoom(next, gasHolder); } else { next.Near = gasHolder.gameObject; gasSteps = GasNear(next, gasHolder); }
         }
 
