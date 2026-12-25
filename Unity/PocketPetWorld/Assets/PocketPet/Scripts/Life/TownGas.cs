@@ -120,7 +120,11 @@ namespace PocketPet
                 ? Rect.MinMaxRect(room.xMin, room.yMin + (side > 0 ? 4 : 0), room.xMax, room.yMax - (side > 0 ? 0 : 4))
                 : Rect.MinMaxRect(room.xMin + (side > 0 ? 4 : 0), room.yMin, room.xMax - (side > 0 ? 0 : 4), room.yMax);
             FeetIn(inner, 0, near, 140);
-            return near.Count > 0 ? near.Count + " things, first " + feet[near[0]].Name + " " + feet[near[0]].R : null;
+            // Nor do pieces over 30 m: the pines and their snow are one shape per 70 m of valley, trees or no trees. Buildings that long are solid, and checked above.
+            near.RemoveAll(i => feet[i].R.width > 30 || feet[i].R.height > 30);
+            if (near.Count == 0) return null;
+            string all = ""; foreach (int i in near) all += feet[i].Name + " " + feet[i].R + "; ";
+            return all;
         }
 
         Rect GasPad(Road r, float s, int side, bool full, out Vector3 center, out float yaw)
