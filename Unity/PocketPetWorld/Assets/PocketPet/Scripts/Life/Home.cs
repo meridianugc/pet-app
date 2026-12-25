@@ -131,11 +131,12 @@ namespace PocketPet
                     TryWall(c, c + Vector2Int.right);
                     TryWall(c, c + Vector2Int.up);
                 }
+            BuildRoof();
         }
 
         static readonly Material Trim = Shapes.Mat(Shapes.Hex("#FFFFFF"), 0.5f);
         static readonly Material Siding = Surf.Get("siding", "#F3E7D3");
-        static readonly Material Glass = Shapes.Mat(new Color(0.72f, 0.86f, 0.95f), 0.95f);
+        static readonly Material Glass = Town.Fit.HouseGlass;
         static readonly Material DoorWood = Shapes.Mat(Shapes.Hex("#7A5236"), 0.45f);
 
         void TryWall(Vector2Int a, Vector2Int b)
@@ -191,12 +192,12 @@ namespace PocketPet
             else if (window)
             {
                 Slab(0, 0.45f, len, 0.9f, "Below");
-                Slab(0, WallHeight - 0.35f, len, 0.7f, "Above");
+                Slab(0, WallHeight - 0.41f, len, 0.82f, "Above");
                 Slab(-0.44f, 1.375f, 0.12f, 0.95f, "Side");
                 Slab(0.44f, 1.375f, 0.12f, 0.95f, "Side");
                 Shapes.RoundedBox(holder, new Vector3(0, 0.92f, 0), new Vector3(0.9f, 0.05f, WallThickness + 0.12f), Trim, "Sill", false, 0.01f);
-                Shapes.RoundedBox(holder, new Vector3(0, 1.85f, 0), new Vector3(0.86f, 0.05f, WallThickness + 0.04f), Trim, "Head", false, 0.01f);
-                Shapes.RoundedBox(holder, new Vector3(0, 1.38f, 0), new Vector3(0.76f, 0.88f, 0.02f), Glass, "Glass", false, 0.004f);
+                Shapes.RoundedBox(holder, new Vector3(0, 1.87f, 0), new Vector3(0.9f, 0.05f, WallThickness + 0.04f), Trim, "Head", false, 0.01f);
+                Shapes.RoundedBox(holder, new Vector3(0, 1.38f, 0), new Vector3(0.78f, 0.96f, 0.012f), Glass, "Glass", false, 0.004f);
                 Shapes.RoundedBox(holder, new Vector3(0, 1.38f, 0), new Vector3(0.03f, 0.9f, 0.05f), Trim, "Mullion", false, 0.004f);
                 Shapes.RoundedBox(holder, new Vector3(0, 1.38f, 0), new Vector3(0.8f, 0.03f, 0.05f), Trim, "Mullion", false, 0.004f);
             }
@@ -216,6 +217,7 @@ namespace PocketPet
         {
             if (cam == null) return;
             Vector3 forward = cam.transform.forward; forward.y = 0; forward.Normalize();
+            RoofOverTick();
             foreach (var wall in walls)
             {
                 var far = Vector3.Dot(HouseGrid.ToWorld(wall.A) - wall.Center, forward) > 0 ? wall.A : wall.B;
@@ -228,8 +230,9 @@ namespace PocketPet
                     float t = Mathf.Clamp01(Vector3.Dot(wall.Center - a, ab) / Mathf.Max(ab.sqrMagnitude, 0.001f));
                     cut = t > 0.02f && t < 0.98f && (a + ab * t - wall.Center).magnitude < 1.0f;
                 }
+                if (roofed) cut = false;
                 float target = cut ? CutHeight / WallHeight : 1;
-                wall.Shown = Mathf.MoveTowards(wall.Shown, target, Time.unscaledDeltaTime * 3f);
+                wall.Shown = Mathf.MoveTowards(wall.Shown, target, Time.unscaledDeltaTime * (roofed ? 100 : 3f));
                 wall.Holder.localScale = new Vector3(1, wall.Shown, 1);
             }
             RoofTick();
@@ -239,10 +242,43 @@ namespace PocketPet
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
+        static readonly Dictionary<string, string> HomeMade = new Dictionary<string, string>
+        {
+            ["rugRectangle"] = "homeRug", ["rugSquare"] = "homeRug", ["rugRounded"] = "homeRug", ["rugRound"] = "homeRug", ["kitchenCabinetUpper"] = "homeUpper", ["kitchenCabinetUpperDouble"] = "homeUpper",
+            ["showerRound"] = "homeShower", ["shower"] = "homeShower", ["coatRackStanding"] = "homeCoats", ["washerDryerStacked"] = "homeLaundry", ["bathroomCabinetDrawer"] = "cabinetBedDrawer", ["bathroomCabinet"] = "cabinetBedDrawer",
+        };
+
+        /// The detailed pieces the shops and offices are furnished with (Fittings.cs), in this home's colors.
+        /// You stand right next to them now, looking through your own eyes.
+        static GameObject Fitted(Transform parent, string[] models, Vector3 at, float yaw, Vector3 size, Color? fabric = null, Color? wood = null)
+        {
+            foreach (var m in models)
+            {
+                string n = HomeMade.TryGetValue(m, out var own) ? own : m;
+                if (!Town.Fit.Knows(n)) continue;
+                string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
+                var was = Town.Fit.Look;
+                Town.Fit.Look = new Town.Decor
+                {
+                    Wood = m.StartsWith("bathroom") ? "#EDEBE4" : wood.HasValue ? Hex(wood.Value) : "#A97B4F", Front = "#7F9486", Accent = "#C0683F", Top = "#E6E1D6", Seat = fabric.HasValue ? Hex(fabric.Value) : "#6E8296",
+                    Leg = "#2B2D33", Fill = 1,
+                };
+                try { return Town.Fit.Make(parent, n, at, yaw, size, Mathf.RoundToInt(at.x * 3 + at.z * 7)); }
+                finally { Town.Fit.Look = was; }
+            }
+            return null;
+        }
+
+        /// A piece standing on another one, facing the same way.
+        static GameObject Piece(Transform parent, string[] models, Vector3 at, float yaw, Vector3 size, bool keep, string label)
+            => Fitted(parent, models, at, yaw, size) ?? Catalog.Spawn(parent, models, at, yaw, size, keep, label);
+
         /// Places a furniture model. yaw is the way its front faces (0 = +Z).
         GameObject Put(string[] models, Vector3 at, float yaw, Vector3 size, bool block = true, Color? fabric = null, Color? wood = null)
         {
-            var go = Catalog.Spawn(stuff, models, at, yaw + 180, size, true, models[0]);
+            var go = Fitted(stuff, models, at, yaw + 180, size, fabric, wood);
+            if (go != null) { if (block) BlockArea(at, yaw, size); return go; }
+            go = Catalog.Spawn(stuff, models, at, yaw + 180, size, true, models[0]);
             Tint(go, fabric, wood);
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (block) BlockArea(at, yaw, size);
@@ -331,7 +367,7 @@ namespace PocketPet
             tSofa.Add(new Act { Name = "Nap", Minutes = 90, Main = Need.Energy, Gain = 18, Pose = Pose.Sit, Asleep = true, Line = "Just resting my eyes..." });
             Put(new[] { "tableCoffee", "tableCoffeeSquare" }, V(3.0f, 0, 2.6f), 0, V(1.3f, 0.45f, 0.65f), true, null, oak);
             var tv = Put(new[] { "cabinetTelevision" }, V(3.0f, 0, 4.62f), 180, V(1.9f, 0.55f, 0.5f), true, null, walnut);
-            var screen = Catalog.Spawn(tv.transform, new[] { "televisionModern" }, V(0, 0.55f, 0), 0, V(1.4f, 0.9f, 0.3f), true, "TV");
+            var screen = Piece(tv.transform, new[] { "televisionModern" }, V(0, 0.55f, 0), 0, V(1.4f, 0.9f, 0.3f), true, "TV");
             screen.transform.localRotation = Quaternion.identity;
             var tTv = MakeThing(tv, "tv", "TV", V(3.0f, 0, 4.62f), 180, 0.5f);
             tTv.Stand = tSofa.Stand; tTv.Seat = tSofa.Seat; tTv.SeatYaw = 0; tTv.SeatHeight = 0.45f; tTv.Face = 0;
@@ -453,11 +489,11 @@ namespace PocketPet
 
             // ----- Den (9..14, 5..10) -----
             var desk = Put(new[] { "desk", "deskCorner" }, V(10.6f, 0, 9.55f), 180, V(1.5f, 0.78f, 0.7f), true, null, oak);
-            Catalog.Spawn(desk.transform, new[] { "computerScreen" }, V(0, 0.78f, 0.15f), 0, V(0.6f, 0.45f, 0.25f), true, "Screen").transform.localRotation = Quaternion.identity;
-            Catalog.Spawn(desk.transform, new[] { "computerKeyboard" }, V(0, 0.78f, -0.1f), 0, V(0.45f, 0.03f, 0.15f), true, "Keys").transform.localRotation = Quaternion.identity;
-            Put(new[] { "chairDesk" }, V(10.6f, 0, 8.75f), 180, V(0.6f, 1.0f, 0.6f), false);
+            Piece(desk.transform, new[] { "computerScreen" }, V(0, 0.78f, 0.15f), 0, V(0.6f, 0.45f, 0.25f), true, "Screen").transform.localRotation = Quaternion.identity;
+            Piece(desk.transform, new[] { "computerKeyboard" }, V(0, 0.78f, -0.1f), 0, V(0.45f, 0.03f, 0.15f), true, "Keys").transform.localRotation = Quaternion.identity;
+            Put(new[] { "chairDesk" }, V(10.6f, 0, 8.75f), 0, V(0.6f, 1.0f, 0.6f), false);
             var tDesk = MakeThing(desk, "computer", "Computer", V(10.6f, 0, 9.55f), 180, 0.7f);
-            tDesk.Stand = V(10.6f, 0, 8.3f); tDesk.Seat = V(10.6f, 0, 8.72f); tDesk.SeatYaw = 0; tDesk.Face = 0; tDesk.SeatHeight = 0.48f;
+            tDesk.Stand = V(10.6f, 0, 8.3f); tDesk.Seat = V(10.6f, 0, 8.72f); tDesk.SeatYaw = 0; tDesk.Face = 0; tDesk.SeatHeight = 0.48f; tDesk.Touch = V(10.6f, 0.82f, 9.42f - 0.12f);
             tDesk.Add(new Act { Name = "Do a freelance gig", Minutes = 120, Pay = 45, PayBySkill = true, Trains = Skill.Business, Xp = 25, Also = new[] { (Need.Fun, -5f), (Need.Energy, -3f) }, Pose = Pose.Sit, Line = "Client wants it by tonight.", Done = "Gig done." });
             tDesk.Add(new Act { Name = "Write a blog post", Minutes = 60, Pay = 15, PayBySkill = true, Trains = Skill.Creativity, Xp = 40, Pose = Pose.Sit, Line = "Ten tips for..." });
             tDesk.Add(new Act { Name = "Chat online", Minutes = 30, Main = Need.Social, Gain = 40, Trains = Skill.Charisma, Xp = 12, Pose = Pose.Sit, Line = "lol" });

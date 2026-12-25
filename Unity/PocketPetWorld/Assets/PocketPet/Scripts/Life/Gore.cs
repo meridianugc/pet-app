@@ -330,6 +330,21 @@ namespace PocketPet
         void OnDestroy() => all.Remove(this);
         /// Where the dead are lying near a spot.
         public static void Near(Vector3 p, float reach, List<Vector3> into) { into.Clear(); foreach (var c in all) if (c != null && (c.transform.position - p).sqrMagnitude < reach * reach) into.Add(c.transform.position); }
+        public static Corpse Closest(Vector3 p, float reach)
+        {
+            Corpse best = null; float bd = reach * reach;
+            foreach (var c in all)
+            {
+                if (c == null || c.age < 2.6f || !c.TryGetComponent<Avatar>(out var a) || !a.Limp) continue;
+                if (c.middle == null) foreach (var t in c.GetComponentsInChildren<Transform>()) if (t.name == "Torso") { c.middle = t; break; }
+                var o = (c.middle != null ? c.middle.position : c.transform.position) - p; o.y = 0;
+                if (o.sqrMagnitude < bd) { bd = o.sqrMagnitude; best = c; }
+            }
+            return best;
+        }
+        Transform middle;
+        /// Somebody's moving it: it isn't going anywhere for a while yet.
+        public void Stay() => age = Mathf.Min(age, 60);
         public static void Clear(Vector3 p, float reach) { foreach (var c in all.ToArray()) if (c != null && (c.transform.position - p).sqrMagnitude < reach * reach) Destroy(c.gameObject); }
         void Update()
         {
@@ -582,6 +597,14 @@ namespace PocketPet
                 foreach (var rb in bodies) if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
                 if (floor != null) Destroy(floor);
             }
+        }
+
+        /// Lying still from here on, wherever they've got to.
+        public void Rest()
+        {
+            settled = true;
+            foreach (var rb in bodies) if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
+            if (floor != null) Destroy(floor);
         }
 
         /// A dead body doesn't balance on its backside: the upper half goes on over.

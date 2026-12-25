@@ -14,8 +14,8 @@ namespace PocketPet
         Vector3 aimPoint;
         Foe helpFoe;
 
-        bool Aiming => gunOut && (aimHeld || aimOn) && rollLeft <= 0 && vaultAt < 0;
-        bool Shooty => Aiming || firing || Time.time - lastShotAt < 0.7f;
+        bool Aiming => gunOut && !knifeOut && !HandsBusy && (aimHeld || aimOn) && rollLeft <= 0 && vaultAt < 0;
+        bool Shooty => Aiming || firing || Blocking || Swinging || Time.time - lastShotAt < 0.7f;
         int GunNow => rangeOn ? rangeGun : Save.gun;
 
         /// 0 off, 1 light, 2 strong. Kept between sessions.
@@ -27,9 +27,11 @@ namespace PocketPet
             if (down)
             {
                 if (!gunOut) { DrawGun(); if (!gunOut) return; }
+                if (knifeOut) { blockHeld = true; return; }
                 aimWas = aimOn; aimHeld = true; aimOn = false; aimPressedAt = Time.unscaledTime;
                 return;
             }
+            blockHeld = false;
             if (!aimHeld) return;
             aimHeld = false;
             aimOn = Time.unscaledTime - aimPressedAt < 0.28f && !aimWas;
@@ -38,12 +40,13 @@ namespace PocketPet
         void DrawGun()
         {
             if (Speed == 0) SetSpeed(1);
-            if (gunOut || GunNow < 0) return;
+            if (gunOut || GunNow < 0 && Save.knife < 0) return;
+            if (GunNow < 0) knifeOut = true;
             You.CancelAll();
             gunOut = true;
             nextShot = Mathf.Max(nextShot, Time.time + 0.3f);
             lastShotAt = Mathf.Max(lastShotAt, Time.time - 4);     // out for a few seconds at least
-            PlayClip(Arms.Sound("rack"), 0.45f);
+            if (knifeOut && !rangeOn) Sfx("knife_block_b", 0.18f); else PlayClip(Arms.Sound("rack"), 0.45f);
         }
 
         // ---------- Every frame ----------
@@ -59,7 +62,7 @@ namespace PocketPet
                 else { Rig.Aim = 0; Rig.Drop = 0; Rig.Side = 1; Rig.LookScale = 1; }
             }
             // The map of what's solid is kept only while somebody might shoot.
-            bool fight = on || foes.Exists(f => f.Active ? f.Team != 1 || Save.wanted >= 2 : f.Down ? Time.time - f.DownAt < 5 : f.Last != Ending.None);
+            bool fight = on || windowOut || !tossGone || foes.Exists(f => f.Active ? f.Team != 1 || Save.wanted >= 2 : f.Down ? Time.time - f.DownAt < 5 : f.Last != Ending.None);
             if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet)
             {
                 var c = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
@@ -73,6 +76,7 @@ namespace PocketPet
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
             You.AimYaw = null;
             You.Cap = !on ? 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
+            if (dragging != null) You.Cap = Mathf.Min(You.Cap, 1.15f);
             if (yourLimp > 0) You.Cap = Mathf.Min(You.Cap, Mathf.Lerp(3.6f, 1.5f, Mathf.Clamp01(yourLimp / 5)));
             var pose = GunPose.On(You.Look);
             pose.Strafe = on && Shooty && !inCover;
@@ -130,7 +134,7 @@ namespace PocketPet
         }
 
         /// How high the gun is, for where a bullet starts.
-        float GunHeight => Mathf.Max(0.45f, 1.42f - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
+        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
 
         // ---------- The help ----------
 
@@ -229,12 +233,13 @@ namespace PocketPet
                 var e = Fly(start, d, gun, gun.Damage * (pellets > 1 ? 1.25f / pellets : 1), null, inCover ? cover.Car : null, inCover ? cover.Box : null, i < 3, ref target);
                 if (i == 0) end = e;
             }
-            bool quiet = false;
+            bool quiet = Silenced(g); quietShot = quiet;
+            if (quiet && !rangeOn && !Deployed) GatherStreet(start, 60);
             Shot(muzzle, end, gun, true);
             if (hold != null)
             {
                 hold.Fired(Mathf.Clamp(gun.Damage / 40f, 0.35f, 1.3f));
-                if (gun.Type != Arms.Revolver && !quiet) Bullets.Case(hold.Port, hold.transform.right, gun.Type == Arms.Shotgun);
+                if (gun.Type != Arms.Revolver) Bullets.Case(hold.Port, hold.transform.right, gun.Type == Arms.Shotgun);
             }
             var k = Kick(gun);
             float calm = (crouched || inCover ? 0.75f : 1) * (1 - AimLevel * 0.03f);
@@ -253,6 +258,7 @@ namespace PocketPet
             if (HitPasserby(gun)) { any = true; hitShownAt = Time.unscaledTime; hitKill = true; }
             if (any) TrainAim(3);
             if (target >= 0) { HitTarget(target, end); hitShownAt = Time.unscaledTime; hitKill = false; }
+            quietShot = false;
             if (Deployed) DeployFired(start, end, any);
         }
 
@@ -298,6 +304,12 @@ namespace PocketPet
                 if (rangeOn) far = 13;
                 else if (FightMap.On && FightMap.Ray(from, d, far, out wall, true, true, skip, skipBox)) { solid = true; far = wall.Distance; }
                 Foe foe = null; Ally ally = null; bool me = false; var part = BodyParts.Part.Chest;
+                Foe held = null; bool door = false, doorPane = false; Vector3 doorN = default;
+                if (by == null && !rangeOn)
+                {
+                    if (CarDoor.All.Count > 0 && CarDoor.Ray(from, d, far, out float atDoor, out doorN, out doorPane)) { door = true; far = atDoor; }
+                    if (ShieldRay(from, d, far, out float atShield, out held)) { door = false; far = atShield; }
+                }
                 if (by == null)
                 {
                     foreach (var f in foes)
@@ -325,11 +337,19 @@ namespace PocketPet
                     struck[foe] = (had.dmg + hurts * k, first ? end : had.at, first ? part : had.part, first ? BodyParts.Side : had.side);
                     return end;
                 }
+                if (held != null) { Bullets.Burst(end, held.Shield.transform.forward, d, Bullets.Kind.Metal, 0.8f); Sfx("impactPlate_light_000", 0.5f); held.Shield.Left -= hurts; if (held.Shield.Left <= 0) { held.Shield.Drop(held.Pos.y); held.Shield = null; held.StaggerUntil = Time.time + 1.2f; } return end; }
+                if (door)
+                {
+                    Bullets.Burst(end, doorN, d, doorPane ? Bullets.Kind.Glass : Bullets.Kind.Metal, power); Sfx(doorPane ? "impactGlass_light_001" : "impactTin_medium_001", 0.4f);
+                    float goes = doorPane ? 0.9f : gun.Type == Arms.Rifle || gun.Type == Arms.Lmg || gun.Type == Arms.SniperRifle ? 0.65f : Random.value < 0.25f ? 0.45f : 0; if (goes <= 0) return end;
+                    dmg *= goes; power *= goes; from = end + d * 0.12f; continue;
+                }
                 if (me) { hitPart = part; hitSide = BodyParts.Side; Hurt(hurts * (part == BodyParts.Part.Head ? 1.4f : part == BodyParts.Part.Chest ? 1 : 0.6f), end); return end; }
                 if (ally != null) { HurtAlly(ally, hurts, end); return end; }
                 if (!solid) return end;
                 if (leaves) Land(wall, from, d, power);
                 if (wall.Car == null) return end;
+                CarShot(wall, dmg, by == null);
                 // Glass only cracks. Doors stop most pistol rounds; rifles come through weaker. The engine stops nearly everything.
                 float through = wall.Part == FightMap.CarPart.Glass ? 0.9f
                     : wall.Part == FightMap.CarPart.Engine || wall.Part == FightMap.CarPart.Wheel ? (gun.Type == Arms.SniperRifle && Random.value < 0.3f ? 0.35f : 0)
@@ -391,7 +411,7 @@ namespace PocketPet
             var b = BodyParts.Of(ally != null ? ally.Body : You.Look);
             var goal = b.Chest;
             if (FightMap.On && !FightMap.Clear(start, goal) && FightMap.Clear(start, b.Head)) goal = b.Head;
-            float err = 1.5f + (1 - gun.Accuracy) * 2.2f - AimLevel * 0.05f + (You.Moving && ally == null ? 0.9f : 0) + (f.Phase == 0 ? 1.4f : 0) + (Time.time - f.Seen < 0.5f ? 1.2f : 0) + (d < 6 ? 1.5f : 0) + (f.ArmHurt >= 0 ? 2.4f : 0) + (f.LegHurt >= 0 ? 0.6f : 0);
+            float err = 1.5f + StyleErr(f) + (1 - gun.Accuracy) * 2.2f - AimLevel * 0.05f + (You.Moving && ally == null ? 0.9f : 0) + (f.Phase == 0 ? 1.4f : 0) + (Time.time - f.Seen < 0.5f ? 1.2f : 0) + (d < 6 ? 1.5f : 0) + (f.ArmHurt >= 0 ? 2.4f : 0) + (f.LegHurt >= 0 ? 0.6f : 0);
             if (rollLeft > 0 && ally == null) err += 3;
             lastShotFrom = start; lastShotPower = GorePower(gun);
             int pellets = gun.Type == Arms.Shotgun ? 4 : 1, none = -1;

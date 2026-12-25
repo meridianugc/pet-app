@@ -9,7 +9,7 @@ namespace PocketPet
     public class WoundPose : MonoBehaviour
     {
         public enum Shape { None, Knee, Kneel, Sit, Crawl }
-        public enum Hands { Free, Clutch, Up, Plead, Head, Brace }
+        public enum Hands { Free, Clutch, Up, Plead, Head, Brace, Grab }
 
         public Shape Now;
         public Hands Arms;
@@ -18,6 +18,9 @@ namespace PocketPet
         public float Bend;              // 0..1, folded over a wound
         public float Speed = 4;         // how quickly the shape comes (1 / seconds)
         public float Droop;             // 0..1, the head hanging
+        public float Arch;              // 0..1, pulled back off balance, chin up
+        /// What both hands hang on to (Hands.Grab): the arm of whoever has them.
+        public Transform GrabOn;
         /// Where they were hit, in the space of the bone that was hit. The free hand goes here.
         public Transform WoundOn; public Vector3 WoundAt;
         /// Pinned on this hand's side only (0 left, 1 right, -1 both hands free): the other one holds a gun.
@@ -51,7 +54,7 @@ namespace PocketPet
         public static void Off(Avatar a)
         {
             if (a == null || !a.TryGetComponent<WoundPose>(out var p)) return;
-            p.Now = Shape.None; p.Arms = Hands.Free; p.Limp = p.Bend = p.Droop = 0; p.Busy = -1; p.WoundOn = null;
+            p.Now = Shape.None; p.Arms = Hands.Free; p.Limp = p.Bend = p.Droop = p.Arch = 0; p.GrabOn = null; p.Busy = -1; p.WoundOn = null;
         }
 
         /// A bullet going in: the body jerks away from it and comes back.
@@ -112,7 +115,7 @@ namespace PocketPet
             jolt *= Mathf.Exp(-dt * 7);
             Crawled = Mathf.Repeat(Crawled + (shown == Shape.Crawl ? speed * dt / 0.62f : 0), 1);
             if (!Real || !Bind() || body.Body.localRotation != Quaternion.identity) return;
-            if (amount <= 0.001f && Limp < 0.01f && Bend < 0.01f && jolt < 0.02f && Droop < 0.01f) return;
+            if (amount <= 0.001f && Limp < 0.01f && Bend < 0.01f && jolt < 0.02f && Droop < 0.01f && Arch < 0.01f) return;
 
             var fwd = transform.forward; var right = transform.right; var up = Vector3.up; float ground = transform.position.y;
             wasAt = root.localPosition; wasTurn = root.localRotation;
@@ -193,6 +196,7 @@ namespace PocketPet
                 var axis = Vector3.Cross(up, joltDir);
                 Turn(abdomen, axis, 13 * jolt); Turn(torso, axis, 9 * jolt); Turn(torso, up, (Vector3.Dot(joltDir, right) > 0 ? 14 : -14) * jolt); if (neck != null) Turn(neck, axis, -12 * jolt);
             }
+            if (Arch > 0.01f) { Turn(abdomen, right, -13 * Arch); Turn(torso, right, -9 * Arch); if (neck != null) Turn(neck, right, -17 * Arch); }
             if (Droop > 0.01f && neck != null) { Turn(neck, right, 30 * Droop); Turn(head, right, 18 * Droop); Turn(head, fwd, 12 * Droop); }
             setAt = root.localPosition; setTurn = root.localRotation; moved = true;
         }
@@ -249,6 +253,9 @@ namespace PocketPet
                         goal = p.upper[s].position + fwd * 0.46f + up * (0.10f + 0.02f * Mathf.Sin(t * 5)) - right * side * 0.06f; break;
                     case WoundPose.Hands.Head:
                         goal = p.head.position + right * side * 0.09f + up * 0.13f + fwd * 0.02f; hint = right * side * 0.8f + fwd; break;
+                    case WoundPose.Hands.Grab:
+                        if (p.GrabOn == null) continue;
+                        goal = p.GrabOn.position + right * side * 0.07f - up * 0.13f + up * (0.01f * Mathf.Sin(t * 17 + s * 2)) + fwd * 0.03f; hint = right * side - up * 0.6f; break;
                     case WoundPose.Hands.Brace:
                         goal = p.upper[s].position + fwd * 0.42f - up * 0.32f + right * side * 0.06f; break;
                     default: continue;

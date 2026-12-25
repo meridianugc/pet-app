@@ -90,6 +90,9 @@ namespace PocketPet
             RingPart("Back", ring.transform, new Color(1, 1, 1, 0.13f), 78, 0.09f); armorRing = RingPart("Armor", ring.transform, Shapes.Hex("#6FB6FF"), 78, 0.09f);
             var heart = RoundPart("Heart", ring.transform, Color.white, 36, Vector2.zero); heart.sprite = Icons.Get("heart");
 
+            SetUpStealthHud();
+            SetUpBlastHud();
+
             // The crosshair: dead center, always.
             cross = Ui.Rect("Crosshair", Hud.Root);
             cross.anchorMin = cross.anchorMax = cross.pivot = new Vector2(0.5f, 0.5f); cross.anchoredPosition = Vector2.zero; cross.sizeDelta = Vector2.zero;
@@ -119,6 +122,19 @@ namespace PocketPet
             StartReload(g);
         }
 
+        /// With a knife in hand the card just shows the knife, and the crosshair is a dot.
+        void BladeCard(bool aimed)
+        {
+            int k = Save.knife;
+            if (picFor != -100 - k) { picFor = -100 - k; gunPic.sprite = k >= 0 ? GunArt.Icon(Knives.All[k].Key) : null; gunPic.enabled = gunPic.sprite != null; pipsFor = -1; foreach (var p in pips) p.gameObject.SetActive(false); }
+            magText.enabled = spareText.enabled = false; aimImg.color = Blocking ? HudOn : HudDark;
+            crouchImg.color = crouched && !inCover ? HudOn : HudDark; coverImg.color = inCover ? HudOn : coverNear ? HudDark : new Color(HudDark.r, HudDark.g, HudDark.b, 0.3f);
+            healthRing.fillAmount = Save.hp / 100f; armorRing.fillAmount = Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0;
+            if (!aimed) return;
+            var tint = aimOnFoe ? Shapes.Hex("#FF5A4E") : Color.white; crossDot.color = tint; float a = Mathf.Clamp01(1 - (Time.unscaledTime - hitShownAt - 0.12f) / 0.16f);
+            for (int i = 0; i < 4; i++) { arms[i].color = new Color(1, 1, 1, 0); ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, hitKill ? 19 : 15); ticks[i].color = hitKill ? new Color(1, 0.22f, 0.16f, a) : new Color(1, 1, 1, a); }
+        }
+
         void StartReload(int g)
         {
             reloadUntil = Time.time + Arms.ReloadTime(g);
@@ -131,16 +147,20 @@ namespace PocketPet
             if (gunUi.gameObject.activeSelf != on) gunUi.gameObject.SetActive(on);
             Hud.SetFight(on);
             bool aimed = on && rollLeft <= 0 && vaultAt < 0 && Rig.Mode == CameraRig.View.Overview;
-            if (cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
+            if (!windowOut && cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
             gunChip.SetActive(!on && GunNow >= 0);
             // With the gun out, Fire moves down to where the other fight buttons are.
             if (on) AtCorner(fireImg, 150, 272, 74);
             else Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
             medImg.rectTransform.anchoredPosition = on ? new Vector2(-398, 178) : new Vector2(-290, 272);
+            StealthHudTick(show, on); if (on) BlastHudTick();
+            bool blade = knifeOut && !rangeOn; Show(reloadImg, on && !blade);
             if (!on) return;
+            if (blade || GunNow < 0) { BladeCard(aimed); return; }
 
             int g = GunNow; var gun = Arms.Guns[g];
             int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo], inMag = magGun == g && mag >= 0 ? mag : Mathf.Min(gun.Mag, left);
+            magText.enabled = spareText.enabled = true;
             if (picFor != g) { picFor = g; gunPic.sprite = GunArt.Icon(gun.Key); gunPic.enabled = gunPic.sprite != null; }
             int marks = Mathf.Min(30, gun.Mag);
             if (pipsFor != marks)
