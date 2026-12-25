@@ -32,6 +32,9 @@ namespace PocketPet
         Vector3 doorLastPos;
         float doorToastAt;
 
+        /// Not a door up on the street while you're in the garage under it, or the other way round.
+        bool SameSideOfGround(Thing t) => Inside || t.transform.position.z < -5000 || (Basement.Here != null) == (t.transform.position.y < -2 && Basement.In(t.transform.position));
+
         string DoorBlock(Thing t, Act a) => a.Blocked?.Invoke(Save) ?? PowerBlock(t) ?? (CanBuy(Save, CostOf(a)) ? null : "Not enough money (needs $" + CostOf(a) + ")");
 
         /// A tap on a door or your car: go through it or get in, no menu. False if it's locked
@@ -94,6 +97,7 @@ namespace PocketPet
                 var off = Flat(d.Stand - me);
                 if (off.sqrMagnitude > 36) { doorArmed.Add(d); continue; }
                 if (Hall.In != null && Mathf.Abs(d.Stand.y - Hall.FootY) > 2) continue;      // on the other floor
+                if (!SameSideOfGround(d)) continue;
                 var (beside, past) = InDoorway(d, me);
                 bool at = beside <= 0 && past > -0.7f && past < 1.6f;
                 // Ready again once you've stepped back from it, or let go of the stick beside it.
@@ -149,7 +153,7 @@ namespace PocketPet
             Thing near = null; float best = 4;
             foreach (var t in FindObjectsOfType<Thing>())
             {
-                if (!t.Acts.Exists(IsDoorAct) || Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) continue;
+                if (!t.Acts.Exists(IsDoorAct) || !SameSideOfGround(t) || Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) continue;
                 float dd = Flat(t.transform.position - me).magnitude;
                 if (dd < best) { best = dd; near = t; }
             }
