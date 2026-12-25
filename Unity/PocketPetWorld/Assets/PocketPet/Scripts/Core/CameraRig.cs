@@ -326,13 +326,14 @@ namespace PocketPet
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p)) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
         /// Up in the mountains, never let the camera sink into a hillside.
         static Vector3 AboveMountain(Vector3 p)
         {
+            if (Basement.Here != null) return p;        // down there the hillside is overhead
             if (p.z < -5000) { float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
@@ -347,7 +348,7 @@ namespace PocketPet
             bool Inside(Vector3 p)
             {
                 foreach (var (foot, top) in Town.I.Roofs)
-                    if (top > 9 && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
+                    if (top > 9 && Basement.Here == null && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
                 return false;
             }
             if (!Inside(cam)) return cam;
@@ -474,7 +475,7 @@ namespace PocketPet
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
             float floor = Dunes.H(position.x, position.z) + 0.35f;
-            if (position.y < floor) position.y = floor;
+            if (position.y < floor && Basement.Here == null) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
                 // Walking under a freeway: stay below the deck.
@@ -547,14 +548,14 @@ namespace PocketPet
             // so the car sits low in the frame and you can see where you're going.
             var rotation = Quaternion.Euler(Mathf.Clamp(LookPitch - 2, 3, 48), chaseYaw + Yaw, 0);
             var ideal = at + Vector3.up * 1.45f - rotation * Vector3.forward * chaseDist;
-            bool below = CargoTunnel.In(car);
+            bool under = Basement.In(car), below = CargoTunnel.In(car) || under;
             // A building behind the car pulls the camera in along its own line, so it keeps its place behind the
             // car while you turn. (A push in world directions swung it sideways in corners.)
             var clear = ideal;
             ideal = below ? ideal : PullIn(car, ideal, CloseChase ? 1.2f : 3, snap, dt);
             pulledBy = ideal - clear;
             SqueezedBy = pull < 0.98f ? "building " : "";
-            var position = below ? CargoTunnel.CameraFit(car, ideal) : ideal;
+            var position = under ? Basement.CameraFit(car, ideal) : below ? CargoTunnel.CameraFit(car, ideal) : ideal;
             float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
@@ -613,6 +614,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
+            if (Basement.Here != null) return cam;        // under the ground, the walls up there are out of the way
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);

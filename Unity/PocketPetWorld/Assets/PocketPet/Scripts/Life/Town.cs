@@ -86,9 +86,11 @@ namespace PocketPet
         void Lay()
         {
             // Grass under the whole town (the home lawn sits on top of it).
-            Look.GroundHole(root, Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, NorthZ), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            PlanBasements();
+            foreach (var r in AroundRamps(Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, NorthZ))) { if (r.Overlaps(Home.LiftHole)) Look.GroundHole(root, r, Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn"); else Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn"); }
             foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(Mtn.East, NorthZ, RiverW, World.yMax))) Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
+            HomeBasements();
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
             Roads.Add(new Road { Name = "Main Street", Horizontal = true, At = -62, From = -46, To = 112, Width = 9 });
@@ -152,7 +154,7 @@ namespace PocketPet
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
                 SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, DragStrip,
-                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, Lamps, StreetLife, HideBehind);
+                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
         }
 
         void DrawRoad(Road r)
@@ -729,17 +731,23 @@ namespace PocketPet
         public bool Walkable(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
-            if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
-            return !CargoTunnel.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
+            return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
 
         /// Can you walk from one spot to the next? Like Walkable, but parking garages have their own
         /// walls on every level.
         public bool StepOk(Vector3 from, Vector3 to)
         {
+            // Down a ramp and in the garage under a building, on foot.
+            if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
+            {
+                from.y = Basement.Feet; if (Basement.Stops(from, to, false)) return false;
+                if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
+            }
             bool inside = ParkingGarage.At(to) != null;
             if (!inside && ParkingGarage.At(from) == null) return Walkable(to);
             from.y = to.y = ParkingGarage.FootY;
@@ -749,6 +757,7 @@ namespace PocketPet
         public string District(Vector3 p)
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
+            var deep = Basement.Here; if (deep != null) return deep.Name;
             var garage = ParkingGarage.At(p);
             if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";

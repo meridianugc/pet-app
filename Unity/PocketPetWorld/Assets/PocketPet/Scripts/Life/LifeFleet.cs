@@ -86,7 +86,7 @@ namespace PocketPet
                 int idx = i;
                 var o = Save.fleet[i];
                 fleetCars.Add(null);         // one entry per car, so the numbers match; not every car stands somewhere
-                var garage = ParkingGarage.ById(o.garage);
+                var garage = CarBays.ById(o.garage);
                 if (garage != null && garage.Valid(o.bay))
                 {
                     fleetCars[i] = GarageCar(garage, o, idx);
@@ -119,7 +119,7 @@ namespace PocketPet
         readonly Dictionary<int, int> fleetSlot = new Dictionary<int, int>();   // which vault bay a car stands in
 
         /// One of your cars waiting in a city garage: tap it to get in and drive off.
-        Car GarageCar(ParkingGarage g, OwnedCar o, int idx)
+        Car GarageCar(IBays g, OwnedCar o, int idx)
         {
             var car = Car.Spawn(transform, Car.Lineup[Mathf.Clamp(o.model, 0, Car.Lineup.Length - 1)], g.BaySpot(o.bay), g.BayYaw(o.bay));
             car.Running = false; car.Player = false; car.Stop();
@@ -143,11 +143,11 @@ namespace PocketPet
             Save.fleet[i] = cur;
             // Swapped on the spot in a garage: the new car gets the bay and the old one goes home. Taking
             // a car out of its own bay leaves yours where it's parked.
-            var bays = ParkingGarage.ById(cur.garage);
+            var bays = CarBays.ById(cur.garage);
             if (!below && bays != null && (bays.BaySpot(cur.bay) - at).magnitude < 3) { pick.garage = cur.garage; pick.bay = cur.bay; cur.garage = 0; }
             else
             {
-                bays = ParkingGarage.ById(pick.garage);
+                bays = CarBays.ById(pick.garage);
                 if (below || bays == null || (bays.BaySpot(pick.bay) - at).magnitude > 3) pick.garage = 0;
             }
             Unpack(pick);

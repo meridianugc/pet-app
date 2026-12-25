@@ -520,7 +520,8 @@ namespace PocketPet
 
         void BuildOutside()
         {
-            // Lawn everywhere, then paving on top.
+            // Lawn everywhere, then paving on top. The home is laid before the town, so the ramps are looked up here.
+            if (Basement.All.Count == 0) Basement.Plan();
             Look.GroundHole(outside, new Rect(-30, -40, 80, 80), LiftHole, 0f, Look.Lawn(0.35f), "Lawn");
             // Front walk, porch and driveway.
             Shapes.RoundedBox(outside, V(5.5f, 0.02f, -0.6f), V(1.6f, 0.08f, 1.2f), Look.Concrete(1), "Porch", false, 0.02f);

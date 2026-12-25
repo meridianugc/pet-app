@@ -81,7 +81,7 @@ namespace PocketPet
             var me = You.transform.position;
             if (InCar) return OnMoto ? "Hop off first" : "You're already driving";
             if (liftBusy || towerRide || garageRide || onCoaster || palmBusy || flying || Sniping || InBootCamp || armyScript) return "Not right now";
-            if (Inside || Hall.At(me) || ParkingGarage.At(me) != null || Town.RoomAt(me, out _, out _) || (!AtHome && !You.InTown(me))) return "Head outside first";
+            if (Inside || Hall.At(me) || ParkingGarage.At(me) != null || Basement.Here != null || Town.RoomAt(me, out _, out _) || (!AtHome && !You.InTown(me))) return "Head outside first";
             return null;
         }
 

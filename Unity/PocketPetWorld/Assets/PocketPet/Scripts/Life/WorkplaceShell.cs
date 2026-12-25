@@ -15,6 +15,7 @@ namespace PocketPet
         /// The room this spot is in, when it's one made to be seen from inside at eye level.
         public static bool RoomAt(Vector3 p, out Rect area, out float ceiling)
         {
+            var lift = HomeLift.Holding(p); if (lift != null) { area = lift.Area; ceiling = 2.7f; return true; }
             foreach (var w in eyeLevel)
                 if (w != null && w.Skin != null && w.Skin.isActiveAndEnabled && w.inside.Contains(new Vector2(p.x, p.z)))
                 {
@@ -95,6 +96,7 @@ namespace PocketPet
             Town.Fit.Look = look.Decor;
             windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
             var gaps = new List<Town.Gap> { new Town.Gap { Side = 2, At = 2.2f, W = 1.0f, Y1 = 2.15f } };
+            if (Basement.For(HomeKey) != null) gaps.Add(new Town.Gap { Side = 3, At = HomeLift.At, W = HomeLift.Wide, Y1 = HomeLift.High });
             if (staff) gaps.Add(new Town.Gap { Side = 2, At = 6.6f, W = 0.92f, Y1 = 2.1f });
             if (Id == "pharmacy") gaps.Add(new Town.Gap { Side = 3, At = 9.4f, W = 1.0f, Y1 = 2.15f });
             if (NextBizRoom == "arena" && Id == "biz") foreach (var a in new[] { 7.8f, 11.4f }) gaps.Add(new Town.Gap { Side = 0, At = a, W = 3.3f, Y0 = 0.75f, Y1 = 2.75f, Window = true });   // over the court

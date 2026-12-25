@@ -312,7 +312,7 @@ namespace PocketPet
         /// Is there an edge between here and there?
         bool Solid(Vector3 here, Vector3 there)
         {
-            if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(here.x, here.z))) return Abroad.CarBlocked(new Vector2(there.x, there.z), Spec.Boat);
+            if (Abroad.Here != null && Abroad.Here.Area.Contains(new Vector2(here.x, here.z))) return Basement.Stops(here, there, true) || !Basement.In(here) && Abroad.CarBlocked(new Vector2(there.x, there.z), Spec.Boat);
             if (Town.I == null) return Spec.Boat;
             if (Spec.Boat) return !Town.I.BoatWater(there);
             return ParkingGarage.Wall(here, there, true) || Manor.Blocked(new Vector2(there.x, there.z)) || Town.I.DeckWall(here, there);

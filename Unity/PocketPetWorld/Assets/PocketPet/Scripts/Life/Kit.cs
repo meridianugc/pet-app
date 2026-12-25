@@ -256,8 +256,66 @@ namespace PocketPet
         /// A flat ground patch with UVs in world meters times uv.
         public void Ground(Material m, Rect r, float y, float uv = 0.5f)
         {
+            // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
+            if (r.yMax < -5000)
+                foreach (var b in Basement.All)
+                {
+                    // Lower than the street (the sea under a quay) it would run through the hall too.
+                    if (!b.Far || y > b.Origin.y + 1.5f || y < b.Origin.y - b.Deep - 1) continue;
+                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (!cut.Overlaps(r)) continue;
+                    foreach (var part in Basement.Without(new List<Rect> { r }, cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
+                    return;
+                }
             Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
                 new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
+        }
+
+        /// A level triangle of ground abroad, left open where a ramp goes down. T gives a point's place in the picture.
+        public void Flat(Material m, Vector3 a, Vector3 b, Vector3 c, System.Func<Vector3, Vector2> T)
+        {
+            var left = new List<List<Vector3>> { new List<Vector3> { a, b, c } };
+            foreach (var g in Basement.All)
+            {
+                if (!g.Far || Mathf.Abs(a.y - g.Origin.y) > 1.5f || !g.Cut.Overlaps(Rect.MinMaxRect(Mathf.Min(a.x, b.x, c.x), Mathf.Min(a.z, b.z, c.z), Mathf.Max(a.x, b.x, c.x), Mathf.Max(a.z, b.z, c.z)))) continue;
+                var cut = g.Cut; var next = new List<List<Vector3>>();
+                foreach (var whole in left)
+                {
+                    // Slice off what lies past each side of the hole; what remains after four slices is the hole.
+                    var rest = whole;
+                    for (int i = 0; i < 4 && rest.Count > 2; i++)
+                    {
+                        float Past(Vector3 p) => i == 0 ? cut.xMin - p.x : i == 1 ? p.x - cut.xMax : i == 2 ? cut.yMin - p.z : p.z - cut.yMax;
+                        var beyond = new List<Vector3>(); var within = new List<Vector3>();
+                        for (int j = 0; j < rest.Count; j++)
+                        {
+                            Vector3 p = rest[j], q = rest[(j + 1) % rest.Count]; float u = Past(p), v = Past(q);
+                            if (u >= 0) beyond.Add(p); if (u <= 0) within.Add(p);
+                            if (u > 0 && v < 0 || u < 0 && v > 0) { var on = Vector3.Lerp(p, q, u / (u - v)); beyond.Add(on); within.Add(on); }
+                        }
+                        if (beyond.Count > 2) next.Add(beyond); rest = within;
+                    }
+                }
+                left = next;
+            }
+            foreach (var part in left) for (int i = 1; i + 1 < part.Count; i++) Tri(m, part[0], part[i], part[i + 1], T(part[0]), T(part[i]), T(part[i + 1]));
+        }
+
+        /// One square of rolling ground abroad (corners near-left, far-left, far-right, near-right, in the world), left open where a ramp goes down.
+        public void Hill(Material m, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector2 t0, Vector2 t1, Vector2 t2, Vector2 t3)
+        {
+            var r = Rect.MinMaxRect(p0.x, p0.z, p2.x, p2.z);
+            foreach (var b in Basement.All)
+            {
+                if (!b.Far || !b.Cut.Overlaps(r)) continue;
+                foreach (var part in Basement.Without(new List<Rect> { r }, b.Cut))
+                {
+                    float x0 = (part.xMin - r.xMin) / r.width, x1 = (part.xMax - r.xMin) / r.width, z0 = (part.yMin - r.yMin) / r.height, z1 = (part.yMax - r.yMin) / r.height;
+                    Vector3 P(float x, float z) => Vector3.Lerp(Vector3.Lerp(p0, p1, z), Vector3.Lerp(p3, p2, z), x); Vector2 T(float x, float z) => Vector2.Lerp(Vector2.Lerp(t0, t1, z), Vector2.Lerp(t3, t2, z), x);
+                    if (part.width > 0.005f && part.height > 0.005f) Quad(m, P(x0, z0), P(x0, z1), P(x1, z1), P(x1, z0), T(x0, z0), T(x0, z1), T(x1, z1), T(x1, z0));
+                }
+                return;
+            }
+            Quad(m, p0, p1, p2, p3, t0, t1, t2, t3);
         }
 
         /// A ring wall (round arena, tower drums): outside face of a band between radii, open on top.

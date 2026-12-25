@@ -180,6 +180,10 @@ namespace PocketPet
             k.Build(parent, "Mail rack", true, true).transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
         }
 
+        /// Which home this room is, in the words of LifeHomes.cs. Null when it's somewhere else.
+        string HomeKey => Id == "villa" || Id == "cottage" ? Id : Id == "residence" ? resKind + resNo : null;
+        public HomeLift Elevator { get; private set; }
+
         /// The door to the basement stairs and the bookcase with the red book, where each home has room for them.
         public void HomeStairs(string kind)
         {
@@ -190,8 +194,9 @@ namespace PocketPet
                 var k = new Kit(); var wall = Look.Paint("#E9E4DA"); k.Box(wall, V(10.45f, 1.5f, 17.32f), V(1.9f, 3.0f, 0.3f), 0, 0.5f, true, true); k.Box(wall, V(11.34f, 1.5f, 16.55f), V(0.14f, 3.0f, 1.8f), 0, 0.5f, true, true); k.Build(room, "Stair wall", true, true).transform.position = O;
             }
             var d = new GameObject("Basement door"); d.transform.SetParent(room, false); d.transform.position = O + door;
-            Town.Fit.Door(d.transform, Vector3.zero, tower ? 0 : 90, resKind == "cabin" ? "#5B3C26" : kind == "italy" ? "#4A5D3E" : "#3A3F4C", false, "GARAGE", "#3A3F4C");
-            var t = MakeThing(d, "basement", "Stairs to the garage and vault", door + (tower ? V(0, 0, -1.2f) : V(-1.1f, 0, 0)), tower ? 0 : 90);
+            if (!tower && Basement.For(HomeKey) != null) { Elevator = HomeLift.Build(d.transform); if (Skin != null) Skin.Lift = true; }
+            else Town.Fit.Door(d.transform, Vector3.zero, tower ? 0 : 90, resKind == "cabin" ? "#5B3C26" : kind == "italy" ? "#4A5D3E" : "#3A3F4C", false, "GARAGE", "#3A3F4C");
+            var t = MakeThing(d, "basement", Elevator != null ? "Elevator" : "Stairs to the garage and vault", door + (tower ? V(0, 0, -1.2f) : V(-1.1f, 0, 0)), tower ? 0 : 90);
             var b = Town.Fit.Make(room, "bookcaseClosedWide", O + book, tower ? 270 : 180, V(1.5f, 2.1f, 0.42f), 7); Block(book, 0, tower ? V(0.7f, 1, 1.8f) : V(1.5f, 1, 0.42f));
             var red = new Kit(); red.Box(Shapes.Mat(Shapes.Hex("#C8322B"), 0.35f), V(0, 0, 0), tower ? V(0.18f, 0.25f, 0.05f) : V(0.05f, 0.25f, 0.18f)); var rg = red.Build(b.transform, "Red book", false, true); rg.transform.position = O + book + (tower ? V(0.14f, 1.32f, 0.22f) : V(0.22f, 1.32f, 0.14f));
             // The mail, by the way in, and a bowl for Mochi where he sleeps.

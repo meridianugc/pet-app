@@ -362,6 +362,7 @@ namespace PocketPet
         public readonly List<GameObject> Tall = new List<GameObject>();      // full-height walls between rooms
         public readonly List<GameObject> Low = new List<GameObject>();       // the knee-high ones that stand in for them
         public readonly List<System.Action> Later = new List<System.Action>();   // what's outside, made the first time you look out
+        public bool Lift;                   // an elevator opens off the right-hand wall
         Camera cam;
 
         static void Show(GameObject g, bool on) { if (g != null && g.activeSelf != on) g.SetActive(on); }
@@ -374,6 +375,7 @@ namespace PocketPet
 
         public void Look(Vector3 p)
         {
+            if (Lift && p.x > W && p.x < W + 2.3f) p.x = W;      // in its cab you still see out into the room
             bool under = p.y < H, inside = under && p.x > -0.3f && p.x < W + 0.3f && p.z > -0.3f && p.z < D + 0.3f;
             Show(Ceiling, under);
             Show(Walls[0], p.z < D + 0.05f); Show(Walls[1], under && p.z > -0.05f); Show(Walls[2], p.x > -0.05f); Show(Walls[3], p.x < W + 0.05f);
