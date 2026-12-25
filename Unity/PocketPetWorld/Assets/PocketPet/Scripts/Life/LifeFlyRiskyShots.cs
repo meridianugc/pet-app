@@ -28,45 +28,54 @@ namespace PocketPet
             }
             IEnumerator Again(int hour) { float w = Time.realtimeSinceStartup; while (InPlane && (flyCrashed || flyBail) && Time.realtimeSinceStartup - w < 90) yield return null; if (InPlane) LeavePlane(); Hud.CloseModal(); Save.wanted = 0; Save.day = Mathf.Max(Save.day, Save.planeBackDay); Save.minute = hour * 60; if (planeOut) planeOut = false; ApplyField(); You.ResetAll(); You.Place(fieldPark + Quaternion.Euler(0, fieldParkYaw, 0) * Vector3.left * 2.8f, 0); FieldTick(); yield return null; }
 
-            // The run: low to the boat, the hook, too high on the way home.
-            int g = HalconesGood(), stock = g >= 0 ? Save.dealStock[g] : 0; StartHalconesRun(); Note($"run: in plane {InPlane}, good {g}, boat {runBoat != null}, kind {flyJob?.Kind}"); float t0 = Time.realtimeSinceStartup; while (InPlane && !Beyond.Built && Time.realtimeSinceStartup - t0 < 240) yield return null;
-            if (flyJob != null && runBoat != null)
+            // Tour "flybridges": only the bridges.
+            bool only = OnlyShots == "flybridges";
+            if (!only)
             {
-                Put(runBoatAt + new Vector3(-520, 34, 0), 90); yield return Ready(); yield return snap("1400-out-to-the-boat", 0); yield return Look(() => runBoat.position + Vector3.up * 1.5f, "1401-boat", new Vector3(7, 3.4f, 9));
-                float c = 0; bool close = false; while (InPlane && !flyCrashed && !flyJob.Stops[0].Done && c < 40) { c += Tick(); var to = runBoatAt - flyer.Pos; Hold(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, Mathf.Lerp(14, 34, to.magnitude / 400)); if (!close && Flat(to).magnitude < 110) { close = true; yield return snap("1402-low-over-the-water", 0); } yield return null; }
-                Note($"hook: done {flyJob?.Stops[0].Done} after {c:0} s at height {flyer?.Pos.y:0.0}, crashed {flyCrashed} {flyWhy}, radar {flyRadar:0.00}"); for (int i = 0; i < 8; i++) { Hold(90, 40); yield return null; } yield return snap("1403-hooked", 0); yield return Look(() => flyer.Pos + Vector3.down * 2, "1404-load-swinging", new Vector3(11, 1, 4));
-                c = 0; while (InPlane && !flyCrashed && c < 7) { c += Tick(); Hold(90, 40); yield return null; } Note($"load aboard {runBag == null}, radar low {flyRadar:0.00}, wanted {Save.wanted}");
-                c = 0; Put(new Vector3(1100, 150, -1000), 90); while (InPlane && !flyCrashed && Save.wanted == 0 && c < 25) { c += Tick(); Hold(90, 170); yield return null; } Note($"too high: seen after {c:0.0} s, wanted {Save.wanted}"); yield return snap("1405-on-the-radar", 0); yield return Chase("1406", 3);
-                Save.wanted = 0; if (InPlane && !flyCrashed && flyJob != null) { flyer.Park(Strips()[0].Aim(0), 0); c = 0; while (flyJob != null && c < 4) { c += Tick(); hand = Vector2.zero; flyer.Lever = 0; yield return null; } Note($"home: stock {stock} -> {Save.dealStock[g]}, job over {flyJob == null}"); yield return snap("1409-home-with-it", 0.5f); }
-            }
-            // The helicopter: what it does over the next half minute, whether it keeps up and keeps out of the houses.
-            IEnumerator Chase(string name, int stars)
-            {
-                Save.wanted = stars; lostFor = 0; float c = 0, near = 9999, low = 9999, saw = 0, all = 0; int inside = 0; bool one = false, two = false; float yaw = flyer.Yaw, high = Mathf.Max(flyer.Pos.y, 90);
-                while (InPlane && !flyCrashed && c < 34 && Save.wanted > 0)
+                // The run: low to the boat, the hook, too high on the way home.
+                int g = HalconesGood(), stock = g >= 0 ? Save.dealStock[g] : 0; StartHalconesRun(); Note($"run: in plane {InPlane}, good {g}, boat {runBoat != null}, kind {flyJob?.Kind}"); float t0 = Time.realtimeSinceStartup; while (InPlane && !Beyond.Built && Time.realtimeSinceStartup - t0 < 240) yield return null;
+                if (flyJob != null && runBoat != null)
                 {
-                    float dt = Tick(); c += dt; Hold(yaw + (c > 18 ? 60 : 0), high); if (heli != null) { all += dt; float far = (heli.position - flyer.Pos).magnitude; near = Mathf.Min(near, far); low = Mathf.Min(low, heli.position.y - FlyFloor(heli.position)); if (heliSees) saw += dt; if (flyAir.Hit(heli.position)) inside++; if (!one && far < 95) { one = true; flyLook = 180; flyLooked = Time.time + 60; flyCamYaw = flyer.Yaw; yield return snap(name + "-helicopter-behind", 0); flyLook = 0; flyLooked = 0; yield return Look(() => heli.position, name + "-helicopter", heli.right * 9 + heli.forward * 9 + Vector3.up * 1.5f); } if (!two && c > 25) { two = true; yield return snap(name + "-turning", 0); } }
-                    yield return null;
+                    Put(runBoatAt + new Vector3(-520, 34, 0), 90); yield return Ready(); yield return snap("1400-out-to-the-boat", 0); yield return Look(() => runBoat.position + Vector3.up * 1.5f, "1401-boat", new Vector3(7, 3.4f, 9));
+                    float c = 0; bool close = false; while (InPlane && !flyCrashed && !flyJob.Stops[0].Done && c < 40) { c += Tick(); var to = runBoatAt - flyer.Pos; Hold(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, Mathf.Lerp(14, 34, to.magnitude / 400)); if (!close && Flat(to).magnitude < 110) { close = true; yield return snap("1402-low-over-the-water", 0); } yield return null; }
+                    Note($"hook: done {flyJob?.Stops[0].Done} after {c:0} s at height {flyer?.Pos.y:0.0}, crashed {flyCrashed} {flyWhy}, radar {flyRadar:0.00}"); for (int i = 0; i < 8; i++) { Hold(90, 40); yield return null; } yield return snap("1403-hooked", 0); yield return Look(() => flyer.Pos + Vector3.down * 2, "1404-load-swinging", new Vector3(11, 1, 4));
+                    c = 0; while (InPlane && !flyCrashed && c < 7) { c += Tick(); Hold(90, 40); yield return null; } Note($"load aboard {runBag == null}, radar low {flyRadar:0.00}, wanted {Save.wanted}");
+                    c = 0; Put(new Vector3(1100, 150, -1000), 90); while (InPlane && !flyCrashed && Save.wanted == 0 && c < 25) { c += Tick(); Hold(90, 170); yield return null; } Note($"too high: seen after {c:0.0} s, wanted {Save.wanted}"); yield return snap("1405-on-the-radar", 0); yield return Chase("1406", 3);
+                    Save.wanted = 0; if (InPlane && !flyCrashed && flyJob != null) { flyer.Park(Strips()[0].Aim(0), 0); c = 0; while (flyJob != null && c < 4) { c += Tick(); hand = Vector2.zero; flyer.Lever = 0; yield return null; } Note($"home: stock {stock} -> {Save.dealStock[g]}, job over {flyJob == null}"); yield return snap("1409-home-with-it", 0.5f); }
                 }
-                Note($"chase {name}: helicopter {heli != null}, nearest {near:0}, now {(heli != null && flyer != null ? (heli.position - flyer.Pos).magnitude : -1):0}, lowest {low:0}, in walls {inside} frames, sees {saw:0} of {all:0} s, hurt {flyHurt:0.00}, wanted {Save.wanted}, crashed {flyCrashed} {flyWhy}");
-            }
+                // The helicopter: what it does over the next half minute, whether it keeps up and keeps out of the houses.
+                IEnumerator Chase(string name, int stars)
+                {
+                    Save.wanted = stars; lostFor = 0; float c = 0, near = 9999, low = 9999, saw = 0, all = 0; int inside = 0; bool one = false, two = false; float yaw = flyer.Yaw, high = Mathf.Max(flyer.Pos.y, 90);
+                    while (InPlane && !flyCrashed && c < 34 && Save.wanted > 0)
+                    {
+                        float dt = Tick(); c += dt; Hold(yaw + (c > 18 ? 60 : 0), high); if (heli != null) { all += dt; float far = (heli.position - flyer.Pos).magnitude; near = Mathf.Min(near, far); low = Mathf.Min(low, heli.position.y - FlyFloor(heli.position)); if (heliSees) saw += dt; if (flyAir.Hit(heli.position)) inside++; if (!one && far < 95) { one = true; flyLook = 180; flyLooked = Time.time + 60; flyCamYaw = flyer.Yaw; yield return snap(name + "-helicopter-behind", 0); flyLook = 0; flyLooked = 0; yield return Look(() => heli.position, name + "-helicopter", heli.right * 9 + heli.forward * 9 + Vector3.up * 1.5f); } if (!two && c > 25) { two = true; yield return snap(name + "-turning", 0); } }
+                        yield return null;
+                    }
+                    Note($"chase {name}: helicopter {heli != null}, nearest {near:0}, now {(heli != null && flyer != null ? (heli.position - flyer.Pos).magnitude : -1):0}, lowest {low:0}, in walls {inside} frames, sees {saw:0} of {all:0} s, hurt {flyHurt:0.00}, wanted {Save.wanted}, crashed {flyCrashed} {flyWhy}");
+                }
 
-            // By day over the city, then hidden behind it.
-            yield return Again(16); BoardPlane(); if (InPlane) { Put(new Vector3(1100, 215, 260), 270); yield return Ready(); yield return Chase("1410", 3); if (InPlane && !flyCrashed) { flyHurt = 0.6f; HurtSmoke(); float c = 0; while (c < 3 && InPlane) { c += Tick(); Hold(flyer.Yaw, 140); yield return null; } yield return Look(() => flyer.Pos + Vector3.up, "1412-smoking", new Vector3(8, 2.5f, 9)); Note($"hurt 0.6: lever {flyer.Lever:0.00}"); if (hurtSmoke != null) Destroy(hurtSmoke.gameObject); hurtSmoke = null; flyHurt = 0; } }
-            Save.wanted = 0; for (int i = 0; i < 3; i++) yield return null;
+                // By day over the city, then hidden behind it.
+                yield return Again(16); BoardPlane(); if (InPlane) { Put(new Vector3(1100, 215, 260), 270); yield return Ready(); yield return Chase("1410", 3); if (InPlane && !flyCrashed) { flyHurt = 0.6f; HurtSmoke(); float c = 0; while (c < 3 && InPlane) { c += Tick(); Hold(flyer.Yaw, 140); yield return null; } yield return Look(() => flyer.Pos + Vector3.up, "1412-smoking", new Vector3(8, 2.5f, 9)); Note($"hurt 0.6: lever {flyer.Lever:0.00}"); if (hurtSmoke != null) Destroy(hurtSmoke.gameObject); hurtSmoke = null; flyHurt = 0; } }
+                Save.wanted = 0; for (int i = 0; i < 3; i++) yield return null;
+
+            }
 
             // Bridges.
             if (!InPlane || flyCrashed) { yield return Again(12); BoardPlane(); } Save.minute = 12 * 60; Save.bridgeDay = -1; const float w0 = PocketPet.Town.RiverW, e0 = PocketPet.Town.RiverE;
             IEnumerator Through(string name, Vector3 from, float yaw, float high, float run)
             {
-                if (!InPlane || flyCrashed) { yield return Again(12); BoardPlane(); } Put(from, yaw, 42); yield return Ready(); var way = Quaternion.Euler(0, yaw, 0); float best = -1; var start = from;
+                if (!InPlane || flyCrashed) { yield return Again(12); BoardPlane(); } var way = Quaternion.Euler(0, yaw, 0); Put(from + way * Vector3.forward * run / 2 + Vector3.up * 200, yaw, 42); yield return Ready(); // wait well above it, not inside it
+                float best = -1; var start = from;
                 // The line a careful pilot would pick: between the piers, from as far back as it's clear.
                 for (int i = 0; i < 25; i++) for (float back = 0; back < run * 0.6f; back += 20) { var a = from + way * new Vector3((i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 2, 0, back); bool free = true; foreach (float x in new[] { -6f, 0, 6 }) for (float d = 0; d < run - back && free; d += 2) foreach (float up in new[] { 0.5f, 2.5f }) if (flyAir.Hit(a + way * new Vector3(x, up, d))) { free = false; break; } if (free) { if (run - back > best) { best = run - back; start = a; } break; } }
-                Note($"{name}: clear for {best:0} m from {start}"); from = start; if (best > 0) run = best; Put(from, yaw, 42); yield return Ready(); int cash = Save.money, n = Save.bridges.Count; float c = 0, far = 0, lowest = 999; bool pic = false;
+                Note($"{name}: clear for {best:0} m from {start}"); from = start; if (best > 0) run = best; if (flyCrashed) Note("  crashed before the start: " + flyWhy); Put(from, yaw, 42); yield return null; int cash = Save.money, n = Save.bridges.Count; float c = 0, far = 0, lowest = 999; bool pic = false;
                 while (InPlane && !flyCrashed && far < run && c < 20) { c += Tick(); far = Flat(flyer.Pos - from).magnitude; Hold(yaw, high); lowest = Mathf.Min(lowest, flyer.Pos.y - flyGround); if (!pic && far > run * 0.36f) { pic = true; yield return snap(name + "-coming", 0); } if (bridgeUi != null && bridgeUntil - Time.time > 1.6f && far < run) { yield return null; yield return snap(name + "-paid", 0); run = far + 60; bridgeUntil = Time.time + 1.4f; } yield return null; }
                 Note($"{name}: bridges {n} -> {Save.bridges.Count}, paid {Save.money - cash}, lowest {lowest:0.0} m, crashed {flyCrashed} {flyWhy} at {flyer?.Pos}");
             }
             yield return Through("1420-bay-bridge", new Vector3(w0 - 200, 17, PocketPet.Town.BridgeZ), 90, 17, 335); yield return Through("1422-under-the-deck", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.BridgeZ + 260), 180, 6, 225); yield return Through("1424-coast-bridge", new Vector3((w0 + e0) / 2, 6, PocketPet.Town.CoastZ + 240), 180, 5, 220); yield return Through("1426-coast-arches", new Vector3(w0 - 100, 4, PocketPet.Town.CoastZ), 90, 4, 260);
+
+            if (only) { yield return Again(12); flyStick = null; Note("done"); yield break; }
 
             // Out of the door over the city, and again over the sea.
             for (int k = 0; k < 2; k++)
