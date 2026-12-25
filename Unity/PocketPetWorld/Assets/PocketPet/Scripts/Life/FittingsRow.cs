@@ -290,12 +290,23 @@ namespace PocketPet
                 for (int k = 0; k < 2; k++) for (int i = 0; i < n; i++) { float x = -w / 2 + w * (i + 0.5f) / n, z = (k == 0 ? 0.25f : -0.2f) * d; int q = (i / 2 + k * 2 + seed) % 6; if (k == 1) { p.Cyl(Pt(c[q], 0.6f), x, 0, z, 0.036f, 0.035f, 18); p.Cyl(Brass, x, 0.035f, z, 0.037f, 0.012f, 18); continue; } p.Cyl(Pt(c[q], 0.75f), x, 0, z, 0.028f, h * 0.66f, 14); p.Cyl(Pt(c[q], 0.75f), x, h * 0.66f, z, 0.028f, h * 0.1f, 14, 0.012f); p.Cyl(q % 2 == 0 ? Brass : Dark, x, h * 0.76f, z, 0.013f, h * 0.2f, 10); p.Box(White, x, h * 0.33f, z - 0.0285f, 0.03f, h * 0.24f, 0.002f, true); }
             }
 
+            static Material silver;
+            /// Real mirror glass: it shows whatever the room's own reflection picture holds (Life.RowReflect).
+            static Material Silver
+            {
+                get
+                {
+                    if (silver != null) return silver;
+                    silver = new Material(Pt("#CFDDE2", 0.96f)) { name = "Mirror" }; Shapes.SetColor(silver, new Color(0.8f, 0.84f, 0.86f)); silver.SetFloat("_Metallic", 1); silver.SetFloat("_Smoothness", 0.97f); return silver;
+                }
+            }
+
             /// A barber's station: a big mirror ringed with bulbs, a marble shelf, jars, bottles, brushes and clippers.
             static void BarberStation(Pen p, float w, float h, float d, int seed)
             {
                 var wood = Paintish(Look.Front); p.Box(wood, 0, 0.42f, -d / 2, w, 0.78f, d, true); foreach (int e in new[] { -1, 0, 1 }) { p.Box(Paintish(Look.Wood), e * w * 0.32f, 0.44f, -d - 0.008f, w * 0.29f, 0.62f, 0.018f, true); p.Box(Brass, e * w * 0.32f, 0.68f, -d - 0.03f, 0.1f, 0.014f, 0.02f, true); }
                 p.Box(Sf("marble", "#EDEBE6"), 0, 0.84f, -d / 2 - 0.02f, w + 0.05f, 0.05f, d + 0.06f, true); float y0 = 1.02f, mh = h - y0 - 0.06f, mw = w - 0.26f, cy = y0 + mh / 2;
-                p.Box(wood, 0, cy, -0.03f, mw + 0.24f, mh + 0.16f, 0.06f, true); p.Box(Pt("#CFDDE2", 0.96f), 0, cy, -0.064f, mw, mh, 0.006f, true); p.Box(Pt("#E4EEF1", 0.96f), -mw * 0.2f, cy, -0.0675f, mw * 0.08f, mh, 0.001f, true);
+                p.Box(wood, 0, cy, -0.03f, mw + 0.24f, mh + 0.16f, 0.06f, true); p.Box(Silver, 0, cy, -0.064f, mw, mh, 0.006f, true);
                 int n = 6; for (int i = 0; i < n; i++) foreach (int e in new[] { -1, 1 }) { p.Tube(Brass, V(e * (mw / 2 + 0.06f), y0 + mh * (i + 0.5f) / n, -0.06f), V(e * (mw / 2 + 0.06f), y0 + mh * (i + 0.5f) / n, -0.08f), 0.03f, 12); Globe(p.K, Glow("#FFEFC8"), p.P(e * (mw / 2 + 0.06f), y0 + mh * (i + 0.5f) / n, -0.105f), 0.034f); }
                 float z = -d * 0.42f, t = 0.866f; p.Cyl(Pane, -w * 0.38f, t, z, 0.045f, 0.2f, 16); p.Cyl(Pt("#2A8FD0", 0.8f), -w * 0.38f, t + 0.003f, z, 0.04f, 0.15f, 16); for (int i = 0; i < 3; i++) p.Box(Dark, -w * 0.38f + (i - 1) * 0.018f, t + 0.17f, z, 0.012f, 0.16f, 0.004f, true); p.Cyl(Chrome, -w * 0.38f, t + 0.2f, z, 0.047f, 0.012f, 16);
                 string[] c = { "#7A3B1E", "#2F5A45", "#E8E1D0", "#C9A35A", "#8E2A24" }; for (int i = 0; i < 5; i++) { float x = -w * 0.24f + i * 0.075f, bh = 0.11f + (i * 3 + seed) % 4 * 0.02f; p.Cyl(Pt(c[(i + seed) % 5], 0.75f), x, t, z + 0.06f, 0.025f, bh, 12); p.Cyl(i % 2 == 0 ? Dark : Brass, x, t + bh, z + 0.06f, 0.012f, 0.035f, 9); }
