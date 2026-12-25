@@ -431,7 +431,7 @@ namespace PocketPet
             steerAngle = steerSmooth * FullLock;
             if (!Spec.OffRoad && !Spec.Boat && Mtn.Snowy(transform.position)) steerAngle *= 0.85f;
             // The ramps in a parking garage turn tightly: full lock goes further in there, so any car makes them in one go.
-            if (Player && ParkingGarage.At(transform.position) != null) steerAngle = Mathf.Clamp(steerAngle * 1.4f, -47, 47);
+            if (Player && CarBays.At(transform.position) != null) steerAngle = Mathf.Clamp(steerAngle * 1.4f, -47, 47);
             if (weighty) steerAngle = TireSteer(steerAngle, Mathf.Max(Length * 0.62f, 1));
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 

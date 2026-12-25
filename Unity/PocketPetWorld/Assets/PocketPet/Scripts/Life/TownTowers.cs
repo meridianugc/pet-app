@@ -62,7 +62,12 @@ namespace PocketPet
             var style = TowerStyles[kind];
             var c = inner.center;
             float front = inner.yMin;
-            Look.Ground(root, inner, 0.03f, Look.Concrete(0.3f), style.name + " plaza");
+            foreach (var r in AroundRamps(inner)) Look.Ground(root, r, 0.03f, Look.Concrete(0.3f), style.name + " plaza");
+            if (kind == 1)
+            {
+                if ((V(inner.xMin, 0, inner.yMin) - Basement.VantageLot).magnitude > 0.1f) Debug.LogError("The Vantage's lot is at " + inner + ", not where its garage is");
+                BuildBasement(Basement.ById(Basement.FirstId), root, "#8A6A3C", "THE VANTAGE  ·  RESIDENTS", -Sidewalk - 0.4f);
+            }
             Map.Add((inner, MapLot, 2));
             float w = kind == 1 ? 26 : kind == 3 ? 28 : 30, d = kind == 1 ? 20 : 22;
             float tz = front + 9 + d / 2;

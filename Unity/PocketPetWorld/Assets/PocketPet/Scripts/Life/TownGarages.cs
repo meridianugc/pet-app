@@ -269,7 +269,9 @@ namespace PocketPet
         /// Seven-segment style painted numbers on the floor.
         static readonly int[] Segments = { 0x77, 0x24, 0x5D, 0x6D, 0x2E, 0x6B, 0x7B, 0x25, 0x7F, 0x6F };   // bits: top, up-left, up-right, middle, low-left, low-right, bottom
 
-        static void Digits(Kit k, Material m, ParkingGarage g, int number, float cx, float y, float cz, bool north)
+        static void Digits(Kit k, Material m, ParkingGarage g, int number, float cx, float y, float cz, bool north) => Digits(k, m, g.World, number, cx, y, cz, north);
+
+        static void Digits(Kit k, Material m, System.Func<float, float, float, Vector3> at, int number, float cx, float y, float cz, bool north)
         {
             const float w = 0.3f, h = 0.32f, t = 0.045f, gap = 0.22f;       // half width, half height of one digit's halves
             string s = number.ToString();
@@ -282,7 +284,7 @@ namespace PocketPet
                 {
                     float ax = cx + s0 * (ox + x0), bx = cx + s0 * (ox + x1), az = cz + s0 * z0, bz = cz + s0 * z1;
                     float lx = Mathf.Min(ax, bx), hx = Mathf.Max(ax, bx), lz = Mathf.Min(az, bz), hz = Mathf.Max(az, bz);
-                    k.Face(m, g.World(lx, y, lz), g.World(lx, y, hz), g.World(hx, y, hz), g.World(hx, y, lz), Vector2.one);
+                    k.Face(m, at(lx, y, lz), at(lx, y, hz), at(hx, y, hz), at(hx, y, lz), Vector2.one);
                 }
                 if ((bits & 1) != 0) Bar(-w / 2, h - t, w / 2, h + t);
                 if ((bits & 2) != 0) Bar(-w / 2 - t, 0, -w / 2 + t, h);
@@ -478,6 +480,16 @@ namespace PocketPet
                 }
                 if (car != null && car.activeSelf != show) car.SetActive(show);
             }
+        }
+
+        /// Somebody else's car, parked: always the same one for the same seed.
+        public static GameObject StandIn(Transform parent, int h, int n, Vector3 at, float yaw)
+        {
+            string kit = Kits[h % Kits.Length]; var spec = new Car.Model { Brand = "", Name = kit, Kit = kit, Paint = Paints[(h / 3 + n) % Paints.Length] };
+            var c = Car.Spawn(parent, spec, at + new Vector3(((h % 7) - 3) * 0.04f, 0.01f, ((h % 5) - 2) * 0.06f), yaw + (h % 5 == 0 ? 180 : 0) + ((h % 9) - 4) * 0.4f, kit, kit == "bl-hauler" ? 2.2f : 2.05f);
+            c.Running = false; c.Stop(); c.SetLights(false); c.enabled = false; Car.All.Remove(c);
+            foreach (var r in c.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return c.gameObject;
         }
 
         GameObject Make(int bay, int level)

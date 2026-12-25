@@ -249,26 +249,29 @@ namespace PocketPet
         {
             int kind = towerIn;
             if (!TowerOpen(kind)) { Toast(kind == 0 ? "Marcus: \"Key card only past this point, sorry.\"" : "Celeste: \"Residents only, I'm afraid.\"", true); return; }
-            Hud.OpenModal(TowerName(kind) + " · elevator", new Vector2(1300, 720), out var body);
-            FloorPad(body, f => f.ToString(), f => FloorLabel(kind, f), f => kind == 0 && System.Array.IndexOf(OfficeFloors, f) >= 0 && LeaseOn(f) == null, f => { if (f != Tower.OnFloor) { Hud.CloseModal(); StartCoroutine(RideTo(f)); } });
+            var under = kind == 1 ? Basement.ById(Basement.FirstId) : null;
+            Hud.OpenModal(TowerName(kind) + " · elevator", new Vector2(1300, under != null ? 790 : 720), out var body);
+            FloorPad(body, f => f.ToString(), f => FloorLabel(kind, f), f => kind == 0 && System.Array.IndexOf(OfficeFloors, f) >= 0 && LeaseOn(f) == null, f => { if (f != Tower.OnFloor) { Hud.CloseModal(); StartCoroutine(RideTo(f)); } }, -1, under == null ? (System.Action)null : () => { Hud.CloseModal(); StartCoroutine(RideToGarage(under)); });
         }
 
         /// Round brass elevator buttons, each with a picture of what's up there. Yours is lit.
-        void FloorPad(RectTransform body, System.Func<int, string> number, System.Func<int, string> label, System.Func<int, bool> empty, System.Action<int> go)
+        void FloorPad(RectTransform body, System.Func<int, string> number, System.Func<int, string> label, System.Func<int, bool> empty, System.Action<int> go, int at = -1, System.Action garage = null)
         {
-            for (int i = 0; i < 25; i++)
+            if (at < 0) at = Tower.OnFloor;
+            float tall = garage != null ? 106 : 118;      // a sixth row for the garage
+            for (int i = 0; i < (garage != null ? 26 : 25); i++)
             {
                 int f = 25 - i;
-                bool here = f == Tower.OnFloor, dark = empty(f);
+                bool here = f == at, dark = f > 0 && empty(f);
                 var cell = Ui.Rect("Floor " + f, body);
-                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 5 * 246, -(i / 5) * 118), new Vector2(240, 114));
+                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 5 * 246, -(i / 5) * tall), new Vector2(240, tall - 4));
                 var rim = Ui.Panel("Rim", cell, here ? Hud.Gold : new Color(0.72f, 0.76f, 0.84f, dark ? 0.25f : 0.7f), true); rim.type = Image.Type.Simple;
                 Ui.Place(rim.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(92, 92));
                 var face = Ui.Panel("Face", rim.transform, here ? new Color(0.35f, 0.26f, 0.08f) : new Color(0.1f, 0.12f, 0.19f), true); face.type = Image.Type.Simple; face.raycastTarget = false;
                 Ui.Stretch(face.rectTransform, 5, 5, 5, 5);
-                var n = Ui.Label("N", rim.transform, number(f), 36, here ? Hud.Gold : dark ? Hud.Muted : Color.white, true);
+                var n = Ui.Label("N", rim.transform, f == 0 ? "P" : number(f), 36, here ? Hud.Gold : dark ? Hud.Muted : Color.white, true);
                 Ui.Stretch(n.rectTransform);
-                string what = label(f);
+                string what = f == 0 ? "Parking garage" : label(f);
                 var art = Hud.Art(cell, ActIcons.Card(what, "tower"), new Vector2(0, 0), 44);
                 art.rectTransform.anchoredPosition = new Vector2(50, 22);
                 art.color = new Color(1, 1, 1, dark ? 0.3f : 1);
@@ -276,7 +279,7 @@ namespace PocketPet
                 Hud.Fit(t, 10);
                 Ui.Place(t.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(100, 10), new Vector2(138, 42));
                 var btn = rim.gameObject.AddComponent<Button>();
-                btn.onClick.AddListener(() => { Sfx("ui_click_002", 0.6f); go(f); });
+                btn.onClick.AddListener(() => { Sfx("ui_click_002", 0.6f); if (f > 0) go(f); else if (!here) garage(); });
             }
         }
 
@@ -287,6 +290,15 @@ namespace PocketPet
             int kind = towerIn;
             var T = Tower;
             float from = T.OnFloor;
+            yield return TowerBoard();
+            yield return TowerRun(from, target);
+            yield return TowerArrive(kind, target);
+        }
+
+        /// Call the cab, walk in and turn to the glass; the doors close behind you.
+        IEnumerator TowerBoard()
+        {
+            var T = Tower;
             Hud.CloseMenu();
             You.ResetAll();
             // Press the call button and the doors slide open.
@@ -301,8 +313,12 @@ namespace PocketPet
             You.Hands?.Press(T.CabButton);
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Doors(1, 0, 0.5f);
+        }
 
-            // The ride.
+        /// The ride. 'moving': it was already on its way up from the garage; 'on': it carries on down there.
+        IEnumerator TowerRun(float from, int target, bool moving = false, bool on = false)
+        {
+            var T = Tower;
             Hud.SetGameUi(false);
             RideLabel(true, Mathf.RoundToInt(from), target > from);
             T.TowerRide(true, from);
@@ -315,7 +331,7 @@ namespace PocketPet
             float dur = 2.6f + dist * 0.38f;
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime / dur)
             {
-                float k = t < 0.5f ? 2 * t * t : 1 - Mathf.Pow(-2 * t + 2, 2) / 2;
+                float k = moving ? 1 - (1 - t) * (1 - t) : on ? t * t : t < 0.5f ? 2 * t * t : 1 - Mathf.Pow(-2 * t + 2, 2) / 2;
                 float level = Mathf.Lerp(from, target, k);
                 T.RideSlabs(level);
                 T.TowerLevel(level);
@@ -323,6 +339,11 @@ namespace PocketPet
                 Rig.Yaw = 205 + Mathf.Sin(t * Mathf.PI) * 30;   // drift round a little to show it off
                 yield return null;
             }
+        }
+
+        IEnumerator TowerArrive(int kind, int target)
+        {
+            var T = Tower;
             Sfx("jingle_skill", 0.35f);
             BuildFloor(kind, target);
             You.Grid = T.Grid;
@@ -354,7 +375,7 @@ namespace PocketPet
                 Ui.Stretch(rideLabel.rectTransform, 10, 10, 6, 6);
             }
             ridePill.gameObject.SetActive(on);
-            if (on) rideLabel.text = (up ? "▲ " : "▼ ") + (floor <= 1 ? "L" : floor.ToString());
+            if (on) rideLabel.text = (up ? "▲ " : "▼ ") + (floor < 1 ? "P" : floor == 1 ? "L" : floor.ToString());
         }
 
         // ---------- Leasing visits ----------
