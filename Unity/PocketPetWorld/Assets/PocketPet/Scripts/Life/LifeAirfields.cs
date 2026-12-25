@@ -38,7 +38,7 @@ namespace PocketPet
         List<Strip> Strips()
         {
             int t = FieldTier; if (stripsFor == t && strips.Count > 0) return strips;
-            stripsFor = t; strips.Clear(); float my = Mtn.MesaH + 0.08f, mz = Mtn.Mesa.center.y - 2;
+            stripsFor = t; strips.Clear(); float my = Mtn.MesaH + 0.08f, mz = Mtn.Mesa.center.y - 5;
             strips.Add(new Strip { Name = FieldTiers[t].name, Icon = "airplane", A = V3(Town.FieldRunX, 0, RunZ0(t)), B = V3(Town.FieldRunX, 0, RunZ1(t)), Half = RunHalf(t), In = t >= 2 ? 110 : 45, Paved = t >= 2, Pump = true });
             strips.Add(new Strip { Name = "Maple International", Icon = "airplane-arrival", A = V3(PocketPet.Town.RunwayW0, 0, PocketPet.Town.RunwayZ), B = V3(PocketPet.Town.RunwayW1, 0, PocketPet.Town.RunwayZ), Half = 21, In = 150, Paved = true, Pump = true, Bonus = 1500 });
             strips.Add(new Strip { Name = "Mesa Airstrip", Icon = "snow-capped-mountain", A = V3(Mtn.Mesa.xMin + 8, my, mz), B = V3(Mtn.Mesa.xMax - 8, my, mz), Half = 6, In = 12, Pump = true, Bonus = 4000 });

@@ -39,7 +39,7 @@ namespace PocketPet
                 var d = s.Way(end); var aim = s.Aim(end); var over = new Vector3(d.z, 0, -d.x); float glide = Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad), nose = -0.42f * s.Glide[end] / Gentle;
                 // From as far out as the way is clear.
                 float clear = 0; for (float back = 40; back <= from; back += 10) { float top = 0; for (int e = -1; e <= 1; e++) { var q = aim - d * back + over * (e * 9); q.y = 400; top = Mathf.Max(top, FlyFloor(q)); } if (s.A.y + back * glide < top + 7 && back > 130) break; clear = back - 10; } from = clear; Note($"{name}: from {from:0} m out at {s.Glide[end]:0.0} deg, mark {s.Mark[end]:0} m in");
-                Put(aim - d * from + Vector3.up * from * glide + over * 5, s.Yaw(end), 38); flyer.FlapSetting = 3; yield return Ready(); bool tight = s.Long < 200; float vs = 0, clock = 0; bool mid = false, near = false, down = false;
+                Put(aim - d * from + Vector3.up * from * glide + over * 5, s.Yaw(end), s.Long < 200 ? 30 : 38); flyer.FlapSetting = 3; yield return Ready(); bool tight = s.Long < 200; float vs = 0, clock = 0; bool mid = false, near = false, down = false;
                 while (InPlane && !flyCrashed && clock < 90)
                 {
                     float dt = Mathf.Min(Time.deltaTime, 0.12f); clock += dt; var r = aim - flyer.Pos; float away = r.x * d.x + r.z * d.z, side = -(r.x * over.x + r.z * over.z), off = s.A.y + Mathf.Max(0, away) * glide - flyer.Pos.y; vs = flyer.StallSpeed;
@@ -52,7 +52,7 @@ namespace PocketPet
                     if (!down && flyer != null && flyer.OnGround) { down = true; Note($"  {name}: down at {flyer.Pos}, {away:0} m before the mark, {side:0.0} m off the middle, {flyer.V * FlightModel.ToKnots:0} knots, sinking {flyer.TouchSink:0.0}"); if (!tight) yield return snap(name + "-down", 0); }
                     yield return null;
                 }
-                Note($"{name}: {(flyCrashed ? "CRASHED " + flyWhy : "stopped")} at {flyer?.Pos}, {clock:0} s, on {(flyer != null ? StripAt(flyer.Pos, 4)?.Name ?? "nothing" : "-")}, money {Save.money}, seen {Save.stripsSeen}, last {flyLast:0.0}");
+                Note($"{name}: {flyer?.V * FlightModel.ToKnots:0} knots at the end, {(flyCrashed ? "CRASHED " + flyWhy : "stopped")} at {flyer?.Pos}, {clock:0} s, on {(flyer != null ? StripAt(flyer.Pos, 4)?.Name ?? "nothing" : "-")}, money {Save.money}, seen {Save.stripsSeen}, last {flyLast:0.0}");
                 yield return snap(name + "-stopped", 0);
             }
             IEnumerator Recover() { float w = Time.realtimeSinceStartup; while (InPlane && flyCrashed && Time.realtimeSinceStartup - w < 60) yield return null; if (InPlane) LeavePlane(); Hud.CloseModal(); Save.day = Mathf.Max(Save.day, Save.planeBackDay, Save.kestrelBackDay); Save.minute = 10 * 60 + 30; TwinGone(); if (planeOut) { planeOut = false; ApplyField(); } You.ResetAll(); You.Place(fieldPark + Quaternion.Euler(0, fieldParkYaw, 0) * Vector3.left * 2.8f, 0); FieldTick(); yield return null; }
