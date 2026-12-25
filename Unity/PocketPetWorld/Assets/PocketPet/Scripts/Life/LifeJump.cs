@@ -59,6 +59,7 @@ namespace PocketPet
         /// Every frame, after everything else that poses you.
         void JumpTick(bool show)
         {
+            show &= !flyRide;
             if (jumpImg.gameObject.activeSelf != show) jumpImg.gameObject.SetActive(show);
             if (Leaping)
             {

@@ -30,7 +30,7 @@ namespace PocketPet
             // Holds a heading and a height.
             void Hold(float yaw, float high) { float turn = Mathf.DeltaAngle(flyer.Yaw, yaw); hand.x = Mathf.Clamp(turn / 25, -1, 1); hand.y = Mathf.Clamp((high - flyer.Pos.y) / 25, -0.8f, 0.55f); }
             void Put(Vector3 at, float yaw, float v = 50) { flyer.Pos = at; flyer.Yaw = yaw; flyer.V = v; flyer.Lever = flyer.Power = 0.7f; flyer.Gamma = flyer.Pitch = flyer.Bank = 0; flyer.OnGround = false; flyer.FlapSetting = 0; flyAloft = 30; flyCamYaw = yaw; flyWorst = 0; flyBounces = 0; flyAir.Follow(at, flyer.Velocity); }
-            IEnumerator Ready() { float until = Time.realtimeSinceStartup + 60; var stay = flyer.Pos; while (InPlane && !flyAir.Ready && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; } }
+            IEnumerator Ready() { float until = Time.realtimeSinceStartup + 60; var stay = flyer.Pos; while (InPlane && (!flyAir.Ready || until - Time.realtimeSinceStartup > 58) && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; } }
 
             // Comes in over one end by the approach lights and rolls out. Pictures on the way.
             IEnumerator Land(Strip s, int end, string name, float from = 700, bool stop = true)
