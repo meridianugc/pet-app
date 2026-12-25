@@ -360,21 +360,32 @@ namespace PocketPet
 
         /// Packed earth around an underground room so it reads as dug into the ground: full
         /// height behind and at the sides, low in front so the camera can look in.
-        void Dugout(float x0, float x1, bool left, bool right)
+        void Dugout(float x0, float x1, bool left, bool right, bool parts = false)
         {
             var earth = Shapes.Mat(Shapes.Hex("#2A2420"), 0.05f);
             var top = Shapes.Mat(Shapes.Hex("#3A322B"), 0.05f);
             const float Far = 30, H = 3.2f;
-            Shapes.Box(root, P((x0 + x1) / 2, H / 2, D + 0.3f + Far / 2), V(x1 - x0, H, Far), earth, "Earth behind");
+            var behind = Shapes.Box(root, P((x0 + x1) / 2, H / 2, D + 0.3f + Far / 2), V(x1 - x0, H, Far), earth, "Earth behind");
+            if (parts)
+            {
+                // The vault: the rock behind and beside it makes way for the warehouse and the tunnel station.
+                EarthBehind.Add(behind);
+                EarthBehind.Add(Shapes.Box(root, P(x0 - Far / 2, H / 2, D + 0.3f + Far / 2), V(Far, H, Far), earth, "Earth back left"));
+                EarthLeft.Add(Shapes.Box(root, P(x0 - Far / 2, H / 2, D / 2 + 0.15f), V(Far, H, D + 0.3f), earth, "Earth left"));
+                Shapes.Box(root, P(x0 - Far / 2, 0.15f, -0.2f - Far / 2), V(Far, 0.3f, Far), top, "Earth front left");
+                left = false;
+            }
             Shapes.Box(root, P((x0 + x1) / 2, 0.15f, -0.2f - Far / 2), V(x1 - x0, 0.3f, Far), top, "Earth in front");
             if (left) Shapes.Box(root, P(x0 - Far / 2, H / 2, D / 2), V(Far, H, D + 2 * Far), earth, "Earth left");
             if (right) Shapes.Box(root, P(x1 + Far / 2, H / 2, D / 2), V(Far, H, D + 2 * Far), earth, "Earth right");
             for (int i = 0; i < 16; i++)
             {
                 float x = Mathf.Lerp(x0, x1, (i * 0.37f) % 1), z = D + 1.5f + (i * 29 % 11);
-                Shapes.Ball(root, P(x, H, z), 0.6f + (i * 7 % 5) * 0.15f, Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#3A332D" : "#463E36"), 0.1f), "Rock");
+                var rock = Shapes.Ball(root, P(x, H, z), 0.6f + (i * 7 % 5) * 0.15f, Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#3A332D" : "#463E36"), 0.1f), "Rock");
+                if (parts) EarthBehind.Add(rock);
             }
         }
+        public readonly List<GameObject> EarthBehind = new List<GameObject>(), EarthLeft = new List<GameObject>();
 
         /// The vault's side of the tunnel: the right wall opens onto it at the same line.
         public Thing TunnelDoor { get; private set; }

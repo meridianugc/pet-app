@@ -178,7 +178,7 @@ namespace PocketPet
         /// put you back where you belong after a moment instead of leaving you floating.
         void LostRescue()
         {
-            if (InCar || liftBusy || tunnelBusy || towerRide || Hud.Busy || Shooting) { offFloorFor = 0; return; }
+            if (InCar || liftBusy || tunnelBusy || towerRide || garageRide || Hud.Busy || Shooting) { offFloorFor = 0; return; }
             var p = You.transform.position;
             bool lost = ShopIn != null ? !ShopIn.Grid.InBounds(HouseGrid.ToCell(p))
                 : !AtWork && You.Grid == Home.Grid && !Town.World.Contains(new Vector2(p.x, p.z)) && Abroad.At(p) == null;
@@ -210,7 +210,8 @@ namespace PocketPet
         void HideoutRescue()
         {
             LostRescue();
-            if (InCar || tunnelBusy || liftBusy || SecretRoom == null || Vault == null || AtWork) return;
+            if (InCar || tunnelBusy || liftBusy || garageRide || SecretRoom == null || Vault == null || AtWork) return;
+            if (ShopIn != null && ShopIn != Vault && ShopIn != SecretRoom) return;      // the warehouse and the station look after themselves
             var p = You.transform.position;
             var c = HouseGrid.ToCell(p);
             bool inV = Vault.Grid.InBounds(c), inH = SecretRoom.Grid.InBounds(c);
@@ -319,8 +320,8 @@ namespace PocketPet
                     yield return null;
                 }
             }
-            yield return Curtain(1, 0.3f);
             if (bc != null) bc.position = home;
+            Save.underHome = "";
             ShopIn = SecretRoom;
             You.ResetAll();
             You.Grid = SecretRoom.Grid;
@@ -331,25 +332,13 @@ namespace PocketPet
             ShopCamera();
             Rig.Focus = SecretRoom.Center; Rig.Pitch = 46; Rig.Distance = 17; Rig.Snap();
             Rig.FollowTarget = You.transform;
-            yield return Curtain(0, 0.3f);
             if (Save.First("secretroom2")) Toast("Your hideout. Armory on the back wall, the floor safe and cash pallet on the right, command desk and planning table in the middle." + (Save.garage >= 2 ? " The round door on the left opens onto the tunnel to your car vault." : ""));
         }
 
         IEnumerator LeaveSecretRoom()
         {
-            yield return Curtain(1, 0.3f);
-            var at = Home.Bookcase != null ? Home.Bookcase.Stand : new Vector3(1.2f, 0, 3.4f);
-            if (Mochi.Indoors) Mochi.GoOutside(at + new Vector3(-0.8f, 0, -0.6f));
-            ShopIn = null;
-            You.ResetAll();
-            You.Grid = null;
-            You.Place(at, 90);
-            Rig.Mode = CameraRig.View.Overview;
-            Rig.Bounds = Town.CamBounds;
-            Rig.Focus = at; Rig.Yaw = 0; Rig.Pitch = 42; Rig.Distance = 16;
-            Rig.FollowTarget = You.transform;
-            Rig.Snap();
-            yield return Curtain(0, 0.3f);
+            SurfaceHome(true);
+            yield break;
         }
 
         // ---------- Buying ----------
