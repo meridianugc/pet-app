@@ -200,7 +200,9 @@ namespace PocketPet
         }
 
         /// Does the other road at this node carry on to the given side of road r?
-        static bool Continues(Node n, Road r, int side)
+        bool Continues(Node n, Road r, int side) => Nodes.Exists(o => (o.P - n.P).sqrMagnitude < 0.01f && (r.Horizontal ? o.H : o.V) == r && Reaches(o, r, side));
+
+        static bool Reaches(Node n, Road r, int side)
         {
             if (r.Horizontal) return side > 0 ? n.P.z < n.V.To - 0.1f : n.P.z > n.V.From + 0.1f;
             return side > 0 ? n.P.x < n.H.To - 0.1f : n.P.x > n.H.From + 0.1f;
@@ -277,6 +279,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("street lights");
             TickBoards();
             TickTunnel();
             TickPalm();
