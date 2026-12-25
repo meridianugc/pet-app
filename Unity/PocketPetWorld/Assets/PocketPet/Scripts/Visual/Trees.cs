@@ -64,22 +64,40 @@ namespace PocketPet
         /// One plant of a clump: what, which of its kind, where, turned how far, how big.
         public struct Spot { public Kind Kind; public int Which; public Vector3 At; public float Yaw, Size; }
 
-        /// Several plants grown into one thing to draw, in the usual three versions.
-        public static Mesh[] Clump(string name, List<Spot> spots)
+        /// Plants already grown, by kind, which and level: the same ones stand in the clumps and on their own. Any core can grow one.
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<int, System.Lazy<Plant>> grown = new System.Collections.Concurrent.ConcurrentDictionary<int, System.Lazy<Plant>>();
+        static Plant Of(Kind kind, int which, int level) => grown.GetOrAdd(((int)kind * 16 + which) * 4 + level, _ => new System.Lazy<Plant>(() => new Plant(kind, which, level))).Value;
+        /// The world stands: what was grown is in shapes by now.
+        public static void Forget() => grown.Clear();
+
+        /// A clump's three versions as lists. Touches nothing of the engine's, so it can be worked out on another core.
+        public class Mix
         {
-            var set = new Mesh[3];
+            public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>(); public readonly List<Vector2> U = new List<Vector2>(); public readonly List<Color> C = new List<Color>(); public readonly List<int> T = new List<int>();
+        }
+        public static Mix[] Blend(List<Spot> spots)
+        {
+            var set = new Mix[3];
             for (int level = 0; level < 3; level++)
             {
-                var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var c = new List<Color>(); var t = new List<int>();
+                var m = set[level] = new Mix();
                 foreach (var s in spots)
                 {
-                    new Plant(s.Kind, s.Which % Grown, level).Read(out var pv, out var pn, out var pu, out var pc, out var pt);
-                    var turn = Quaternion.Euler(0, s.Yaw, 0); int first = v.Count;
-                    for (int i = 0; i < pv.Count; i++) { v.Add(s.At + turn * (pv[i] * s.Size)); n.Add(turn * pn[i]); uv.Add(pu[i]); c.Add(pc[i]); }
-                    foreach (int i in pt) t.Add(first + i);
+                    Of(s.Kind, s.Which % Grown, level).Read(out var pv, out var pn, out var pu, out var pc, out var pt);
+                    var turn = Quaternion.Euler(0, s.Yaw, 0); int first = m.V.Count;
+                    for (int i = 0; i < pv.Count; i++) { m.V.Add(s.At + turn * (pv[i] * s.Size)); m.N.Add(turn * pn[i]); m.U.Add(pu[i]); m.C.Add(pc[i]); }
+                    foreach (int i in pt) m.T.Add(first + i);
                 }
-                set[level] = Finish(name + " " + level, v, n, uv, c, t);
             }
+            return set;
+        }
+
+        /// Several plants grown into one thing to draw, in the usual three versions.
+        public static Mesh[] Clump(string name, List<Spot> spots) => Clump(name, Blend(spots));
+        public static Mesh[] Clump(string name, Mix[] mix)
+        {
+            var set = new Mesh[3];
+            for (int i = 0; i < 3; i++) set[i] = Finish(name + " " + i, mix[i].V, mix[i].N, mix[i].U, mix[i].C, mix[i].T);
             return set;
         }
 
@@ -119,7 +137,7 @@ namespace PocketPet
             int key = (int)kind * 16 + which;
             if (made.TryGetValue(key, out var set) && set[0] != null) return set;
             set = new Mesh[3];
-            for (int i = 0; i < 3; i++) set[i] = new Plant(kind, which, i).Finish(kind + " " + which + " " + i);
+            for (int i = 0; i < 3; i++) set[i] = Of(kind, which, i).Finish(kind + " " + which + " " + i);
             return made[key] = set;
         }
 

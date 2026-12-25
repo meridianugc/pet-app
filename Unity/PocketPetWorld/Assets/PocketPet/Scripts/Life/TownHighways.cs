@@ -80,8 +80,8 @@ namespace PocketPet
                 RoadSign(sp.R, sp.Hi + 8, -1, "HILL\nAHEAD", "#D9A21B");
             }
 
-            StackDressing();
-            WorldEdge();
+            Launch.Did("boards and billboards");
+            Launch.Run(StackDressing, WorldEdge);
         }
 
         // ---------- LED message boards ----------
@@ -198,6 +198,13 @@ namespace PocketPet
                 var lamp = Shapes.Box(g, V(x, 9.25f + rise, 1.9f), V(0.5f, 0.18f, 0.3f), Shapes.Glow(Shapes.Hex("#FFF1CF")), "Lamp");
                 LampGlows.Add(lamp.GetComponent<Renderer>());
             }
+        }
+
+        /// Would a sign post here stand in a street?
+        bool PostOnRoad(float x, float z)
+        {
+            foreach (var r in Roads) { if (r.Sky || r.Mountain) continue; var a = r.Area; if (x > a.xMin - 0.5f && x < a.xMax + 0.5f && z > a.yMin - 0.5f && z < a.yMax + 0.5f) return true; }
+            return false;
         }
 
         void RoadSign(Road r, float s, int dir, string text, string color)

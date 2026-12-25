@@ -20,7 +20,7 @@ namespace PocketPet
         {
             { "Exit 7", "SANDLINE DUNES" }, { "Exit 15", "LOOP 1  ·  MAPLE CITY EAST" }, { "Exit 18", "SILVER BAY" },
             { "Exit 72", "CARGO RD  ·  AIRPORT NORTH" }, { "Exit 75", "PALM FREEWAY  ·  PALM SHORES" }, { "Exit 80", "SEASIDE DR  ·  COAST HWY" },
-            { "Exit 84", "EASTGATE BLVD  ·  SILVER BAY NORTH" },
+            { "Exit 84", "EASTGATE BLVD  ·  SILVER BAY NORTH" }, { "Exit 74", "US 287  ·  PINE LAKE  ·  WILLOW CREEK" },
         };
 
         /// The first exit or ramp on the route ahead within 2.5 km: what the sign says, and how far it is.

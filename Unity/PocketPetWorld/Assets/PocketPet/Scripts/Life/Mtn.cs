@@ -31,6 +31,7 @@ namespace PocketPet
             public float[] Prof;        // smoothed height every metre along the road
             public float Total;
             public bool Dirt;
+            public Rect Bounds;         // the box around its middle line
             public float StartInset, EndInset;   // where the road meets a town road, its surface stops short
         }
 
@@ -74,6 +75,8 @@ namespace PocketPet
                 if (i > 0) p.Len[i] = p.Len[i - 1] + (p.P[i] - p.P[i - 1]).magnitude;
             }
             p.Total = p.Len[pts.Length - 1];
+            var lo = p.P[0]; var hi = lo; foreach (var q in p.P) { lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
+            p.Bounds = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
             // Height every metre, then smoothed twice so the grade eases in and out. The road is dead level
             // through every bend and at both ends: the nearest leg changes as you cross a bend, so any slope
             // left there is a step across the lanes that throws the car.
@@ -151,6 +154,7 @@ namespace PocketPet
         {
             foreach (var p in Paths)
             {
+                if (DistOut(p.Bounds, x, z) > p.Half + pad + 0.5f) continue;
                 Project(p, x, z, out float d, out _, out _);
                 if (d <= p.Half + pad) return p;
             }
@@ -188,13 +192,43 @@ namespace PocketPet
             return Ski(x, z, env * h);
         }
 
+        /// High valleys in the back range (the new places along US 287): a floor at height Y inside R,
+        /// rising into the peaks over Fall metres. Register them before the grid is built.
+        public static readonly List<(string name, Rect r, float y, float fall)> Basins = new List<(string, Rect, float, float)>();
+        public static void AddBasin(string name, Rect r, float y, float fall)
+        {
+            int was = Basins.FindIndex(b => b.name == name);
+            var b2 = (name, r, y, fall);
+            if (was >= 0) { if (Basins[was].Equals(b2)) return; Basins[was] = b2; }
+            else Basins.Add(b2);
+            Stale();
+        }
+        static float Basin(float x, float z, float h)
+        {
+            foreach (var (_, r, y, fall) in Basins)
+            {
+                float d = DistOut(r, x, z);
+                if (d <= 0) { h = y; continue; }
+                // The edge wanders and the slope carries crags and ledges, so it reads as rock from far off
+                // instead of one smooth stretched wall.
+                d *= 0.7f + 0.6f * Mathf.PerlinNoise(x / 70 + 3.1f, z / 70 + 7.7f);
+                float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(d / fall));
+                if (t >= 1) continue;
+                float crag = (7 * Ridged(x / 30 + 1.7f, z / 30 + 4.2f) + 3 * Mathf.PerlinNoise(x / 11 + 6.1f, z / 11 + 2.3f) - 4) * 4 * t * (1 - t);
+                h = Mathf.Max(y, Mathf.Lerp(y, Mathf.Max(h, y), t) + crag);
+            }
+            return h;
+        }
+        public static Rect? BasinAt(float x, float z) { foreach (var b in Basins) if (b.r.Contains(new Vector2(x, z))) return b.r; return null; }
+
         /// The ground with the roads and pull-outs cut in and the lake dug out.
         static float Raw(float x, float z)
         {
-            float peaks = Bench(x, z, Peaks(x, z));
+            float peaks = Bench(x, z, Basin(x, z, Peaks(x, z)));
             float best = float.MaxValue, bh = 0;
             foreach (var p in Paths)
             {
+                if (DistOut(p.Bounds, x, z) > p.Half + 47.5f) continue;      // past 47 m a road doesn't touch the hillside
                 Project(p, x, z, out float d, out float s, out _);
                 if (d - p.Half < best) { best = d - p.Half; bh = ProfileAt(p, s); }
             }
@@ -221,16 +255,37 @@ namespace PocketPet
         static float[] grid;
         static int nx, nz;
 
-        public static void Build()
+        /// The heights being worked out on the other cores, and whether anything changed since they were started.
+        static System.Threading.Tasks.Task<float[]> ahead;
+
+        /// Call once every mountain road, cut and valley is planned: the heights are ready by the time they're needed.
+        public static void BuildAhead()
         {
             if (grid != null) return;
             nx = Mathf.CeilToInt(Field.width / Cell) + 1; nz = Mathf.CeilToInt(Field.height / Cell) + 1;
-            grid = new float[nx * nz];
-            for (int i = 0; i < nx; i++)
-                for (int j = 0; j < nz; j++)
-                    grid[i * nz + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
-            ApplyCuts();
+            Raw(Field.xMin, Field.yMin);
+            float[] mine = new float[nx * nz]; int wide = nx, deep = nz;
+            // Every row only reads the roads, runs and valleys, so all the cores can work on it.
+            ahead = System.Threading.Tasks.Task.Run(() =>
+            {
+                System.Threading.Tasks.Parallel.For(0, wide, i =>
+                {
+                    for (int j = 0; j < deep; j++) mine[i * deep + j] = Raw(Field.xMin + i * Cell, Field.yMin + j * Cell);
+                });
+                return mine;
+            });
         }
+
+        public static void Build()
+        {
+            if (grid != null) return;
+            if (ahead == null) BuildAhead();
+            long t = Launch.Now; grid = ahead.Result; ahead = null; Launch.Job("waiting for mountain heights", t);
+            t = Launch.Now; ApplyCuts(); Launch.Job("mountain cuts", t);
+        }
+
+        /// A road, cut or valley changed: whatever was worked out is no good.
+        static void Stale() { grid = null; ahead = null; }
 
         public static float SkiTop => Top;
 
@@ -242,6 +297,7 @@ namespace PocketPet
             if (!In(x, z)) return 0;
             foreach (var p in Paths)
             {
+                if (DistOut(p.Bounds, x, z) > p.Half + 1.7f) continue;
                 Project(p, x, z, out float d, out float s, out _);
                 if (d <= p.Half + 1.2f) return ProfileAt(p, s);
             }

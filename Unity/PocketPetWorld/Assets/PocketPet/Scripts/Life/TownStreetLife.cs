@@ -254,7 +254,9 @@ namespace PocketPet
                     }
                 }
             }
+            Launch.Did("street things");
             StreetNames(iron);
+            Launch.Did("street names");
             foreach (var kv in streetKits)
             {
                 var c = new Vector3((kv.Key.x + 0.5f) * StreetCell, 0, (kv.Key.y + 0.5f) * StreetCell);
@@ -333,6 +335,18 @@ namespace PocketPet
             }
         }
 
+        const float StreetShown = 230;
+
+        /// What CityLod and StreetLod switch on by distance, and the farthest from the camera, along the ground, that
+        /// any part of it is ever on. ShapeShelf needn't hold it beyond that.
+        public Dictionary<Transform, float> ShownWithin()
+        {
+            var d = new Dictionary<Transform, float>();
+            foreach (var (go, _) in streetPatches) d[go.transform] = (StreetShown + StreetCell / 2) * 1.415f;
+            foreach (var b in CityBlocks) d[b.Near.transform] = BlockShown + 70;
+            return d;
+        }
+
         /// Street furniture near the camera only.
         void StreetLod(Vector3 cam)
         {
@@ -345,7 +359,7 @@ namespace PocketPet
             }
             foreach (var (go, c) in streetPatches)
             {
-                bool on = Mathf.Abs(c.x - cam.x) < 230 && Mathf.Abs(c.z - cam.z) < 230;
+                bool on = Mathf.Abs(c.x - cam.x) < StreetShown && Mathf.Abs(c.z - cam.z) < StreetShown;
                 if (on && plants.Count > 0 && !go.activeSelf) PlantPatch(go, c);
                 if (go.activeSelf != on) go.SetActive(on);
             }

@@ -17,8 +17,8 @@ namespace PocketPet
         {
             void Cam(Vector3 focus, float yaw, float pitch, float dist) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = focus; Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = dist; Rig.Snap(); }
             var log = new StringBuilder();
-            bool exitsOnly = OnlyShots == "beltexits", west = OnlyShots == "i10w";
-            string report = loop ? "beltloop-report.txt" : exitsOnly ? "beltexits-report.txt" : west ? "i10w-report.txt" : "belt-report.txt";
+            bool exitsOnly = OnlyShots == "beltexits", west = OnlyShots == "i10w", us = OnlyShots == "us287";
+            string report = loop ? "beltloop-report.txt" : exitsOnly ? "beltexits-report.txt" : west ? "i10w-report.txt" : us ? "us287-report.txt" : "belt-report.txt";
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, report), log.ToString()); }
             Hud.CloseModal();
             You.ResetAll();
@@ -34,6 +34,7 @@ namespace PocketPet
             if (west) all = new List<Way> { T.I10W4a, T.I10W4b, T.I10E0b, T.I10E0a, T.I10W3, T.BeltOut2 };
             var X = T.I10WRamps;   // Exit 7 off, Exit 7 on, I-410 to I-10 West, I-10 to I-410 South
             if (west) all.AddRange(X);
+            if (us) { all = new List<Way>(T.US287N); all.AddRange(T.US287S); all.Add(R[R.Count - 2]); all.Add(R[R.Count - 1]); }
             if (!loop)
                 foreach (var w in all)
                 {
@@ -105,6 +106,169 @@ namespace PocketPet
                     yield return snap(name, 3f);
                     Note(name + ": sign " + (exitShown ?? "none") + ", route corners " + routeRaw.Count);
                     ClearWaypoint(false);
+                }
+            }
+            else if (us)
+            {
+                // US 287 and the high valleys (Prairie Ranch, Pine Lake, Willow Creek): 940-948, then the drives.
+                Far(3000, 1500, 2900);
+                Cam(new Vector3(-1000, 0, 930), 0, 80, 760);
+                yield return snap("940-valleys-from-above", 4f);
+                Far(1800, 800, 1700);
+                Cam(new Vector3(-700, 60, 300), 330, 14, 300);
+                yield return snap("941-front-peaks-from-the-pass", 3f);
+                Cam(new Vector3(400, 40, 900), 270, 6, 200);
+                yield return snap("942-mountains-from-the-airport", 3f);
+                Cam(new Vector3(Town.US287X, 6, 490), 0, 12, 90);
+                yield return snap("943-elk-ridge-south-portal", 3f);
+                Cam(new Vector3(Town.US287X, 8, 760), 180, 14, 110);
+                yield return snap("944-elk-ridge-north-portal", 3f);
+                Cam(new Vector3(-1400, 10, 900), 120, 18, 260);
+                yield return snap("945-prairie-valley", 3f);
+                Cam(new Vector3(Town.PineLakeC.x, 6, Town.PineLakeC.y), 20, 20, 280);
+                yield return snap("946-pine-lake-basin", 3f);
+                Cam(new Vector3(-880, 8, 1000), 90, 16, 260);
+                yield return snap("947-willow-creek-basin", 3f);
+                Cam(new Vector3(-500, 8, Town.Exit74Z), 250, 16, 200);
+                yield return snap("948-eagle-gap-and-exit-74", 3f);
+                Far(farWas, fogA, fogB);
+                var off74 = R[R.Count - 2]; var on74 = R[R.Count - 1];
+                yield return Drive("pinecrest-to-belt", 2, T.US287N.ToArray(), T.US287N[T.US287N.Count - 1].Len, 300);
+                yield return Drive("belt-to-pinecrest", 2, T.US287S.ToArray(), T.US287S[T.US287S.Count - 1].Len, 300);
+                yield return Drive("exit-74-off", N(T.BeltOut2, -460 - Town.DiagOff, Town.Exit74Z + 330), new[] { T.BeltOut2, off74 }, off74.Len, 200);
+                yield return Drive("exit-74-on", 2, new[] { on74, T.BeltOut2 }, N(T.BeltOut2, -460 - Town.DiagOff, Town.Exit74Z - 260), 200);
+                foreach (var (name, at, yaw, to, label) in new[] {
+                    ("949-gps-exit-74", T.BeltOut2.At(N(T.BeltOut2, -460 - Town.DiagOff, Town.Exit74Z + 500)), 180f, new Vector3(Town.PineJctX, 0, 1030), "Pine Lake") })
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop();
+                    MyCar.transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0));
+                    Rig.Bounds = Town.CamBounds;
+                    Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                    SetWaypoint(to, label);
+                    yield return snap(name, 3f);
+                    Note(name + ": sign " + (exitShown ?? "none") + ", route corners " + routeRaw.Count);
+                    ClearWaypoint(false);
+                }
+                // Pine Lake State Park loads by place: the same view with its near half down (460 m) and up (440 m),
+                // then out past 550 m and back, then close-ups. 950-956.
+                var lake = T.Places.Find(p => p.Id == "Pine Lake State Park");
+                if (lake != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    void Park(float away) { var at = new Vector3(lake.Area.xMax + away, 0, lake.Area.center.y); at.y = Mtn.Grid(at.x, at.z) + 0.4f; MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 270, 0)); }
+                    IEnumerator Settle(float most) { float t = 0; while (t < most && !(lake.Up)) { t += Time.unscaledDeltaTime; yield return null; } yield return new WaitForSecondsRealtime(1f); }
+                    Far(2400, 900, 2200);
+                    Park(460); yield return new WaitForSecondsRealtime(2f);
+                    Cam(new Vector3(Town.PineLakeC.x, 2, Town.PineLakeC.y), 270, 6, 470);
+                    yield return snap("950-pine-lake-from-460m", 3f);
+                    Note("pine lake at 460 m: near " + (lake.Up ? "up" : "down"));
+                    Park(440); yield return Settle(20);
+                    Cam(new Vector3(Town.PineLakeC.x, 2, Town.PineLakeC.y), 270, 6, 470);
+                    yield return snap("951-pine-lake-from-440m", 3f);
+                    Note("pine lake at 440 m: near " + (lake.Up ? "up" : "down"));
+                    Park(700); yield return new WaitForSecondsRealtime(2f);
+                    Note("pine lake at 700 m: near " + (lake.Up ? "up" : "down"));
+                    Park(40); yield return Settle(20);
+                    Note("pine lake back at 40 m: near " + (lake.Up ? "up" : "down"));
+                    Far(farWas, fogA, fogB);
+                    Cam(new Vector3(-1100, 2, 1070), 200, 22, 70);
+                    yield return snap("952-pine-lake-boathouse-and-dock", 3f);
+                    Cam(new Vector3(-1125, 1, Town.PineLakeOpenZ + 12), 160, 18, 60);
+                    yield return snap("953-pine-lake-ice-huts", 3f);
+                    Cam(new Vector3(-1029, 1, 1100), 250, 24, 60);
+                    yield return snap("954-pine-lake-campground", 3f);
+                    Cam(Town.PineLakeRanger + new Vector3(0, 2, 0), 250, 14, 40);
+                    yield return snap("955-pine-lake-ranger-station", 3f);
+                    Cam(new Vector3(-1222, 3, 1100), 100, 16, 70);
+                    yield return snap("956-pine-lake-a-frames", 3f);
+                }
+                var ranch = T.Places.Find(p => p.Id == "Prairie Ranch");
+                if (ranch != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    var at = new Vector3(-1440, 0, 860); at.y = Mtn.Grid(at.x, at.z) + 0.4f; MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.identity);
+                    float t = 0; while (t < 20 && !ranch.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    Note("prairie ranch near " + (ranch.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(-1440, 3, 885), 210, 20, 80);
+                    yield return snap("957-prairie-ranch-yard", 3f);
+                    Cam(new Vector3(-1400, 1, 975), 160, 12, 50);
+                    yield return snap("958-prairie-ranch-horses", 3f);
+                    Cam(new Vector3(-1425, 40, Town.RanchTurbineZ), 180, 10, 260);
+                    yield return snap("959-prairie-wind-farm", 3f);
+                    Cam(new Vector3(-1440, 20, 950), 180, 35, 420);
+                    yield return snap("960-prairie-ranch-from-above", 3f);
+                }
+                var willow = T.Places.Find(p => p.Id == "Willow Creek");
+                if (willow != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    var at = new Vector3(Town.WillowJctX, 0, Town.CreekLaneZ - 20); at.y = 0.4f; MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.identity);
+                    float t = 0; while (t < 20 && !willow.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(4f);
+                    Note("willow creek near " + (willow.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(-850, 2, Town.CreekLaneZ), 250, 16, 60);
+                    yield return snap("961-willow-creek-lane", 3f);
+                    Cam(new Vector3(Town.WillowJctX, 1, 1108), 170, 18, 45);
+                    yield return snap("962-willow-creek-park", 3f);
+                    Cam(new Vector3(-890, 10, 1060), 180, 40, 300);
+                    yield return snap("963-willow-creek-from-above", 3f);
+                }
+                var mesa = T.Places.Find(p => p.Id == "Red Mesa");
+                if (mesa != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    var at = new Vector3(-930, 0.4f, Town.SR6Z - 3); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 90, 0));
+                    float t = 0; while (t < 20 && !mesa.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(3f);
+                    Note("red mesa near " + (mesa.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(-935, 3, Town.SR6Z), 250, 14, 70);
+                    yield return snap("964-red-mesa-main-street", 3f);
+                    Cam(Town.RedMesaTruckStop + new Vector3(0, 3, -10), 210, 20, 60);
+                    yield return snap("965-red-mesa-truck-stop", 3f);
+                    Cam(new Vector3(-900, 15, -380), 200, 38, 330);
+                    yield return snap("966-red-mesa-from-above", 3f);
+                    Cam(new Vector3(Town.SR6X, 4, -300), 180, 12, 120);
+                    yield return snap("967-sr-6-canyon", 3f);
+                    // GPS from Pinecrest's south end to Red Mesa should go down SR 6.
+                    MyCar.Stop(); MyCar.transform.SetPositionAndRotation(new Vector3(-1250 + 2, 0.4f, 0), Quaternion.Euler(0, 180, 0));
+                    Rig.Bounds = Town.CamBounds; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                    SetWaypoint(new Vector3(-900, 0, Town.SR6Z), "Red Mesa");
+                    yield return snap("968-gps-red-mesa", 3f);
+                    var sr6 = new StringBuilder(); foreach (var q in routeRaw) sr6.Append(q.x.ToString("0") + "," + q.z.ToString("0") + " ");
+                    Note("968-gps-red-mesa: route corners " + routeRaw.Count + ": " + sr6);
+                    ClearWaypoint(false);
+                }
+                var bay = T.Places.Find(p => p.Id == "Bayview Heights");
+                if (bay != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop(); MyCar.transform.SetPositionAndRotation(new Vector3(Town.BayviewX + 2, 0.4f, 260), Quaternion.identity);
+                    float t = 0; while (t < 20 && !bay.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(4f);
+                    Note("bayview heights near " + (bay.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(new Vector3(1700, 2, Town.HarborViewZ), 250, 16, 60);
+                    yield return snap("969-bayview-harbor-view-lane", 3f);
+                    Cam(new Vector3(Town.BayviewX, 2, Town.BayviewTop + 6), 180, 14, 40);
+                    yield return snap("970-bayview-overlook", 3f);
+                    Cam(new Vector3(1670, 10, 270), 200, 40, 280);
+                    yield return snap("971-bayview-from-above", 3f);
+                }
+                var salt = T.Places.Find(p => p.Id == "Saltwater Junction");
+                if (salt != null)
+                {
+                    if (!InCar) { You.ResetAll(); EnterCar(); }
+                    MyCar.Stop(); MyCar.transform.SetPositionAndRotation(new Vector3(1330, 0.4f, Town.SaltwaterZ - 2), Quaternion.Euler(0, 90, 0));
+                    float t = 0; while (t < 20 && !salt.Up) { t += Time.unscaledDeltaTime; yield return null; }
+                    yield return new WaitForSecondsRealtime(3f);
+                    Note("saltwater junction near " + (salt.Up ? "up" : "down") + " after " + t.ToString("0.0") + " s");
+                    Cam(Town.SaltwaterDiner + new Vector3(0, 2, -4), 200, 12, 40);
+                    yield return snap("972-saltwater-diner", 3f);
+                    Cam(new Vector3(1400, 3, Town.SaltwaterZ), 160, 22, 110);
+                    yield return snap("973-saltwater-junction", 3f);
+                    Save.minute = 21 * 60; yield return new WaitForSecondsRealtime(2f);
+                    yield return snap("974-saltwater-junction-night", 3f);
+                    Save.minute = 13 * 60;
                 }
             }
             else if (exitsOnly)
