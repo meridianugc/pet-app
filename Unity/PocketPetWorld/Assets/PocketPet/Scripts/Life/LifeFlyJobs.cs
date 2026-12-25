@@ -131,15 +131,16 @@ namespace PocketPet
                 return new Vector3(Mathf.Sin(a) * r, Mathf.Cos(a) * r - (1 - w) * 0.22f, 1.35f - w * 2.6f);
             }
             int N = Cells * 4;
-            foreach (bool top in new[] { true, false })
+            // Each skin has an outside and an inside, so the open mouth and the tail are lit cloth too.
+            foreach (bool top in new[] { true, false }) foreach (bool up in new[] { true, false })
             {
                 int at = v.Count; for (int i = 0; i <= N; i++) for (int k = 0; k <= Across; k++) v.Add(P(i * 2f / N - 1, k / (float)Across, top));
-                for (int i = 0; i < N; i++) for (int k = 0; k < Across; k++) { int q = at + i * (Across + 1) + k; int[] f = { q, q + Across + 1, q + 1, q + 1, q + Across + 1, q + Across + 2 }; if (top) t.AddRange(new[] { f[0], f[2], f[1], f[3], f[5], f[4] }); else t.AddRange(f); }
+                for (int i = 0; i < N; i++) for (int k = 0; k < Across; k++) { int q = at + i * (Across + 1) + k; int[] f = { q, q + Across + 1, q + 1, q + 1, q + Across + 1, q + Across + 2 }; if (up) t.AddRange(f); else t.AddRange(new[] { f[0], f[2], f[1], f[3], f[5], f[4] }); }
             }
             canopy = new Mesh { name = "Canopy" }; canopy.SetVertices(v); canopy.SetTriangles(t, 0); canopy.RecalculateNormals(); canopy.RecalculateBounds();
             void Line(Vector3 a, Vector3 b) { int k = line.Count; const float R = 0.008f; foreach (var o in new[] { new Vector3(-R, 0, 0), new Vector3(R, 0, 0) }) { line.Add(a + o); line.Add(b + o); } foreach (var o in new[] { new Vector3(0, 0, -R), new Vector3(0, 0, R) }) { line.Add(a + o); line.Add(b + o); } for (int q = 0; q < 2; q++) { int z = k + q * 4; lt.AddRange(new[] { z, z + 1, z + 2, z + 2, z + 1, z + 3, z, z + 2, z + 1, z + 2, z + 3, z + 1 }); } }
             for (int i = 0; i <= Cells; i += 1) foreach (float w in new[] { 0.06f, 0.4f, 0.78f }) { float u = i * 2f / Cells - 1; Line(P(u, w, false), new Vector3(Mathf.Sign(u + 0.001f) * 0.22f, 1.5f, 0.05f - w * 0.12f)); }
-            canopyLines = new Mesh { name = "Canopy lines" }; canopyLines.SetVertices(line); canopyLines.SetTriangles(lt, 0); canopyLines.RecalculateNormals(); canopyLines.RecalculateBounds();
+            canopyLines = new Mesh { name = "Canopy lines" }; canopyLines.SetVertices(line); canopyLines.SetTriangles(lt, 0); var lit = new Vector3[line.Count]; for (int i = 0; i < lit.Length; i++) lit[i] = Vector3.up; canopyLines.normals = lit; canopyLines.RecalculateBounds();
         }
 
         IEnumerator Jumper(Avatar a, int i, Vector3 land, Vector3 wind)
@@ -150,7 +151,7 @@ namespace PocketPet
             // Belly down, arms out, falling faster and faster.
             float open = Mathf.Max(130, land.y + 275 - i * 22);
             while (t.position.y > open) { float dt = Time.deltaTime; clock += dt; v = Vector3.MoveTowards(v, new Vector3(wind.x, -52, wind.z), dt * 13); t.position += v * dt; t.rotation = Quaternion.Euler(Mathf.Lerp(20, 82, clock / 1.4f), yaw + Mathf.Sin(clock * 0.9f + i) * 14, Mathf.Sin(clock * 1.7f + i * 2) * 7); yield return null; }
-            var wing = new GameObject("Parachute").transform; wing.SetParent(t, false); var look = new Material(Shapes.Mat(Shapes.Hex(cloth[i % 3]), 0.25f)); if (look.HasProperty("_Cull")) look.SetFloat("_Cull", 0);
+            var wing = new GameObject("Parachute").transform; wing.SetParent(t, false); var look = new Material(Shapes.Mat(Shapes.Hex(cloth[i % 3]), 0.25f));
             wing.gameObject.AddComponent<MeshFilter>().sharedMesh = canopy; wing.gameObject.AddComponent<MeshRenderer>().sharedMaterial = look;
             var strings = new GameObject("Lines"); strings.transform.SetParent(wing, false); strings.AddComponent<MeshFilter>().sharedMesh = canopyLines; strings.AddComponent<MeshRenderer>().sharedMaterial = FM("#E9E6DC", 0.1f);
             float full = 0, swing = 38;
