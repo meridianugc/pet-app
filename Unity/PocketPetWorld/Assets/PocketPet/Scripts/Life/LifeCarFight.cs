@@ -8,7 +8,7 @@ namespace PocketPet
     /// behind the dash. Tires go flat, drivers get hit, engines smoke, then burn, then the whole thing blows up.
     public partial class Life
     {
-        class CarHurt { public float Hp = 100, BlowAt = -1, SparkAt; public int Flat; public float Pull; public bool Driver; public Flames.Blaze Smoke, Burn; }
+        class CarHurt { public float Hp = 100, BlowAt = -1, SparkAt; public int Flat; public float Pull; public bool Driver, Mine; public Flames.Blaze Smoke, Burn; }
 
         readonly Dictionary<Car, CarHurt> hurtCars = new Dictionary<Car, CarHurt>();
         readonly List<(GameObject go, Rect solid, float until)> wrecks = new List<(GameObject, Rect, float)>();
@@ -41,7 +41,7 @@ namespace PocketPet
         {
             if (c == null || c.Spec != null && c.Spec.Bike || scene != null && (c == scene.Cruiser || c == scene.Van)) return;
             var h = HurtOf(c); if (h.BlowAt > 0 && dmg < 40) return;
-            h.Hp -= dmg; if (mine && dmg > 3) hitShownAt = Time.unscaledTime;
+            h.Hp -= dmg; h.Mine |= mine && c != MyCar; if (mine && dmg > 3) hitShownAt = Time.unscaledTime;
             var hood = c.transform.TransformPoint(new Vector3(0, FightMap.HeightOf(c) * 0.6f, c.Length * 0.36f));
             if (h.Hp < 50 && h.Smoke == null) h.Smoke = Flames.Burn(hood, 0.5f, 600, true, c.transform);
             if (h.Hp < 20 && h.Burn == null)
@@ -100,7 +100,7 @@ namespace PocketPet
             else if (!mineCar) { c.gameObject.SetActive(false); parkedAway.Add((c, Time.time + 130)); }
             else if (!inside) TotalMine();
             else { MyCar.Stop(); WindowIn(); ExitCar(); if (!InCar) TotalMine(); Save.hp = Mathf.Min(Save.hp, 30); }
-            Blow(at + Vector3.up * 0.8f, 9.5f, 170, true, 1.6f);
+            Blow(at + Vector3.up * 0.8f, 9.5f, 170, h != null && h.Mine, 1.6f);
         }
 
         /// Yours is gone. The insurance brings the same car back to where you keep it.
@@ -152,7 +152,7 @@ namespace PocketPet
             if (!show || g < 0) { if (windowOut) WindowIn(); if (!show) { ducked = false; return; } }
             Show(windowImg, g >= 0); Show(windowFireImg, windowOut); windowImg.color = windowOut ? HudOn : HudDark; duckImg.color = ducked ? HudOn : HudDark;
             float hp = hurtCars.TryGetValue(MyCar, out var h) ? Mathf.Clamp01(h.Hp / 100) : 1; engineRing.fillAmount = hp; engineRing.color = hp > 0.5f ? Shapes.Hex("#3DDC97") : hp > 0.2f ? Shapes.Hex("#FFC93C") : Shapes.Hex("#FF5A4E");
-            if (!windowOut) { if (cross.gameObject.activeSelf) cross.gameObject.SetActive(false); return; }
+            if (!windowOut) { return; }
             if (Time.time - windowAt > 14 && !trouble) { WindowIn(); return; }
 
             // You, half out of the driver's window.

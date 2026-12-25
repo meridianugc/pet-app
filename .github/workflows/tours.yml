@@ -17,7 +17,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: tours-${{ github.ref }}
+  # "[alongside]" in the commit message: run beside the tours already going on this branch.
+  group: tours-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[alongside]') && github.sha || 'main' }}
   cancel-in-progress: true
 
 jobs:
