@@ -306,10 +306,12 @@ namespace PocketPet
         {
             // The stair door in the back wall, to the right of the elevators.
             var door = Group("Stair door", V(17.9f, 0, PlateD - 0.1f));
-            Shapes.Box(door.transform, V(0, 1.4f, 0.02f), V(2.4f, 2.8f, 0.22f), Look.Paint("#C9CED8"), "Stair core");
-            Shapes.Box(door.transform, V(0, 1.1f, -0.1f), V(1.0f, 2.2f, 0.06f), Shapes.Mat(Shapes.Hex("#8A2B22"), 0.45f), "Door");
-            Shapes.Box(door.transform, V(0.36f, 1.05f, -0.15f), V(0.22f, 0.05f, 0.05f), Shapes.Mat(Shapes.Hex("#C9CED8"), 0.8f), "Push bar");
-            Shapes.Box(door.transform, V(0, 2.45f, -0.14f), V(0.5f, 0.18f, 0.04f), Shapes.Glow(Shapes.Hex("#3DDC97")), "EXIT");
+            var dk = new Kit { Chart = true }; var red = Shapes.Mat(Shapes.Hex("#7E2A22"), 0.45f); var metal = Shapes.Mat(Shapes.Hex("#B9BEC3"), 0.8f); var jamb = Shapes.Mat(Shapes.Hex("#3A3E44"), 0.5f); var wired = Shapes.Mat(Shapes.Hex("#B9CBD2"), 0.9f);
+            dk.Box(coreMat, V(0, 1.4f, 0.02f), V(2.4f, 2.8f, 0.22f)); dk.Box(red, V(0, 1.08f, -0.11f), V(1.0f, 2.16f, 0.05f)); foreach (int e in new[] { -1, 1 }) dk.Box(jamb, V(e * 0.54f, 1.1f, -0.11f), V(0.08f, 2.24f, 0.1f)); dk.Box(jamb, V(0, 2.2f, -0.11f), V(1.16f, 0.08f, 0.1f), 0, 0.5f, true, true);
+            dk.Box(jamb, V(-0.24f, 1.62f, -0.137f), V(0.24f, 0.7f, 0.008f)); dk.Box(wired, V(-0.24f, 1.62f, -0.143f), V(0.18f, 0.64f, 0.006f)); dk.Box(metal, V(0, 0.14f, -0.138f), V(0.92f, 0.24f, 0.006f)); dk.Tube(metal, V(-0.36f, 1.02f, -0.19f), V(0.4f, 1.02f, -0.19f), 0.017f, 10); foreach (int e in new[] { -1, 1 }) dk.Box(metal, V(e * 0.38f, 1.02f, -0.16f), V(0.07f, 0.09f, 0.06f), 0, 0.5f, true, true);
+            dk.Box(jamb, V(0, 2.45f, -0.12f), V(0.56f, 0.24f, 0.06f), 0, 0.5f, true, true); dk.Box(Shapes.Glow(Shapes.Hex("#3DDC97")), V(0, 2.45f, -0.152f), V(0.5f, 0.18f, 0.004f)); foreach (var y in new[] { 0.85f, 1.7f, 2.55f }) foreach (int e in new[] { -1, 1 }) dk.Box(jamb, V(e * 0.9f, y, -0.092f), V(0.6f, 0.008f, 0.004f));
+            if (Skin != null) UpperWall(P(17.9f, (2.8f + Skin.H) / 2, PlateD - 0.08f), V(2.4f, Skin.H - 2.8f, 0.22f), coreMat);
+            dk.Build(door.transform, "Stair door", true, true);
             BlockRect(16.7f, PlateD - 0.25f, 19.1f, PlateD);
             var t = MakeThing(door, "stairs", "Fire stairs", V(17.9f, 0, PlateD - 1.3f), 0);
             var box = door.GetComponent<BoxCollider>(); box.size = V(1.2f, 2.4f, 0.4f); box.center = V(0, 1.2f, -0.1f);
@@ -324,8 +326,7 @@ namespace PocketPet
             for (int i = 0; i < fx.Length; i++) spots.Add(("window_f" + i, fx[i], 1.1f, 180f));
             float[] sz = { 3f, 6.5f, 10f };
             for (int i = 0; i < sz.Length; i++) { spots.Add(("window_w" + i, 1.1f, sz[i], 270f)); spots.Add(("window_e" + i, 26.9f, sz[i], 90f)); }
-            var ring = Shapes.Glow(Shapes.Hex("#FF6A3D"));
-            var hole = Shapes.Mat(Shapes.Hex(roof ? "#9A9EA6" : "#C9CDD4"), 0.2f);
+            var ring = Shapes.Mat(Shapes.Hex("#C08A3E"), 0.75f);
             foreach (var (id, x, z, face) in spots)
             {
                 var g = Group(id, V(x, 0, z));
@@ -333,9 +334,11 @@ namespace PocketPet
                 b.size = V(face == 180 ? 1.6f : 0.6f, 2.2f, face == 180 ? 0.6f : 1.6f);
                 var outward = Quaternion.Euler(0, face, 0) * Vector3.forward;
                 b.center = V(0, 1.1f, 0) + outward * 0.7f;
-                Shapes.Cylinder(g.transform, V(0, 0.015f, 0), V(0.8f, 0.006f, 0.8f), ring, "Sniper spot");
-                Shapes.Cylinder(g.transform, V(0, 0.02f, 0), V(0.6f, 0.006f, 0.6f), hole, "Sniper spot inner");
-                Shapes.Box(g.transform, V(0, 0.022f, 0) + outward * 0.2f, V(face == 180 ? 0.08f : 0.3f, 0.006f, face == 180 ? 0.3f : 0.08f), ring, "Sniper spot arrow");
+                // A slim brass ring set into the floor, with a point toward the glass.
+                var rk = new Kit(); Vector3 Rim(float a, float r) => V(Mathf.Cos(a) * r, 0.02f, Mathf.Sin(a) * r); const int parts = 32;
+                for (int i = 0; i < parts; i++) { float a = i * Mathf.PI * 2 / parts, b2 = (i + 1) * Mathf.PI * 2 / parts; rk.Quad(ring, Rim(a, 0.37f), Rim(b2, 0.37f), Rim(b2, 0.4f), Rim(a, 0.4f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
+                var side = Vector3.Cross(Vector3.up, outward); var lift = V(0, 0.02f, 0); rk.Tri(ring, outward * 0.33f + lift, side * 0.06f + outward * 0.22f + lift, -side * 0.06f + outward * 0.22f + lift, Vector2.zero, Vector2.up, Vector2.right);
+                rk.Build(g.transform, "Window spot", false, true);
                 var w = MakeThing(g, id, roof ? "Roof edge" : "Window", V(x, 0, z), face);
                 w.Touch = P(x, 1.3f, z) + outward * 0.9f;
             }
