@@ -106,7 +106,11 @@ namespace PocketPet
             // The shop's cards and mannequins.
             Rig.Mode = CameraRig.View.Overview; Save.armorKind = 2; Save.armor = 60;
             OpenOutfitters(1);
-            yield return snap("1250-shop-cards", 3f);
+            // The photos are taken one after another, a few frames each, which is slow on the test machine.
+            yield return null;
+            for (float w = 0; w < 60 && Photo.Busy; w += Time.unscaledDeltaTime) yield return null;
+            Check("the shop's photos are taken", !Photo.Busy);
+            yield return snap("1250-shop-cards", 1f);
             Hud.CloseModal();
         }
     }
