@@ -58,6 +58,28 @@ namespace PocketPet
             gunOut = true; Save.gun = 0; lastShotAt = Time.time; yield return Play(1.2f); Empty(30);
             for (int i = 0; i < 90 && FightMap.Measured == 0; i++) { lastShotAt = Time.time; yield return null; }
 
+            // Against a shop front, and against a car. The tour "carblood" does only this part.
+            IEnumerator WallAndCar()
+            {
+                float pier = 1e9f; for (float x = -34; x < 20 && pier > 1e8f; x += 0.1f) if (!FightMap.Blocked(new Vector3(x, 0, -57), 1) && FightMap.Ray(new Vector3(x, 1.3f, -57), Vector3.forward, 6, out var w0, false, false) && !FightMap.Pane(new Vector3(x, 1.3f, -57), Vector3.forward, 7, out _, out _) && Mathf.Abs(x - You.transform.position.x) < 20) pier = x;
+                FightMap.Ray(new Vector3(pier, 1.3f, -57), Vector3.forward, 6, out var wall, false, false);
+                You.Place(new Vector3(pier, 0, -62), 0); yield return Play(1); Empty(20); int was = BloodMarks.Walls;
+                var slide = Someone(new Vector3(pier, 0, wall.Point.z - 0.75f), 180, 5); yield return Play(0.5f); fallAs = Falling.Slide; Shot1(slide, BodyParts.Part.Chest, 0, 500);
+                if (!slide.Down) KnockDown(slide);
+                for (int i = 0; i < 3; i++) { yield return Play(i == 0 ? 0.5f : i == 1 ? 0.8f : 3); Look(new Vector3(pier - 1.7f, 1.4f, wall.Point.z - 2.8f), new Vector3(pier, 0.8f, wall.Point.z), 45); yield return Still("1037-slide-" + i); }
+                Check("blood lands on the wall", BloodMarks.Walls > was, (BloodMarks.Walls - was) + " marks, wall at z " + wall.Point.z.ToString("0.0") + ", x " + pier.ToString("0.0"));
+                was = BloodMarks.Walls; You.Place(new Vector3(-10, 0, -65.5f), 0); yield return Play(0.8f); Empty(20);
+                var hood = Someone(new Vector3(-8.7f, 0, -61.8f), 180, 5); yield return Play(0.5f); Shot1(hood, BodyParts.Part.Chest, 0, 500, 2);
+                yield return Play(0.6f); Look(new Vector3(-6.6f, 1.6f, -64), new Vector3(-9, 0.7f, -61), 48); yield return Still("1038-car-0"); yield return Play(3); yield return Still("1038-car-1");
+                // Down the side of it, the way the approved picture shows it.
+                int doorWas = BloodMarks.Walls; You.Place(new Vector3(-11.4f, 0, -67.5f), 0); yield return Play(0.8f);
+                var door = Someone(new Vector3(-10.6f, 0, -61.8f), 180, 5); yield return Play(0.5f); fallAs = Falling.Slide; Shot1(door, BodyParts.Part.Chest, 0, 500); if (!door.Down) KnockDown(door);
+                for (int i = 0; i < 2; i++) { yield return Play(i == 0 ? 0.8f : 3); Look(new Vector3(-9.2f, 1.25f, -64.4f), new Vector3(-10.5f, 0.65f, -61), 46); yield return Still("1038b-door-" + i); }
+                Check("and down a car door", BloodMarks.Walls > doorWas && BodyParts.Of(door.Body).Chest.z > -62.4f, (BloodMarks.Walls - doorWas) + " marks, chest at " + BodyParts.Of(door.Body).Chest);
+                Check("blood lands on the car", BloodMarks.Walls > was, (BloodMarks.Walls - was) + " marks");
+            }
+            if (OnlyShots == "carblood") { yield return WallAndCar(); goto done; }
+
             // Hands on guns.
             aimOn = true; yield return Play(1);
             var y = You.transform; Vector3 hands = y.position + Vector3.up * 1.38f + y.forward * 0.42f;
@@ -118,23 +140,7 @@ namespace PocketPet
             var hat = Someone(new Vector3(-17, 0, -60), 270, 5); hat.Helmet = ArmyKit.Hat(hat.Body, ArmyKit.Helmet); yield return Play(0.5f); Shot1(hat, BodyParts.Part.Head, 0, 40);
             Check("a helmet stops one weak round", !hat.Down && hat.Helmet == null, "health " + hat.Hp); yield return Play(0.25f); At(hat, 1.4f, 1.8f, 1.7f, 1.4f); yield return Still("1036-helmet"); Remove(hat); foes.Remove(hat);
 
-            // Against a shop front, and against a car.
-            float pier = 1e9f; for (float x = -34; x < 20 && pier > 1e8f; x += 0.1f) if (!FightMap.Blocked(new Vector3(x, 0, -57), 1) && FightMap.Ray(new Vector3(x, 1.3f, -57), Vector3.forward, 6, out var w0, false, false) && !FightMap.Pane(new Vector3(x, 1.3f, -57), Vector3.forward, 7, out _, out _) && Mathf.Abs(x - You.transform.position.x) < 20) pier = x;
-            FightMap.Ray(new Vector3(pier, 1.3f, -57), Vector3.forward, 6, out var wall, false, false);
-            You.Place(new Vector3(pier, 0, -62), 0); yield return Play(1); Empty(20); int was = BloodMarks.Walls;
-            var slide = Someone(new Vector3(pier, 0, wall.Point.z - 0.75f), 180, 5); yield return Play(0.5f); fallAs = Falling.Slide; Shot1(slide, BodyParts.Part.Chest, 0, 500);
-            if (!slide.Down) KnockDown(slide);
-            for (int i = 0; i < 3; i++) { yield return Play(i == 0 ? 0.5f : i == 1 ? 0.8f : 3); Look(new Vector3(pier - 1.7f, 1.4f, wall.Point.z - 2.8f), new Vector3(pier, 0.8f, wall.Point.z), 45); yield return Still("1037-slide-" + i); }
-            Check("blood lands on the wall", BloodMarks.Walls > was, (BloodMarks.Walls - was) + " marks, wall at z " + wall.Point.z.ToString("0.0") + ", x " + pier.ToString("0.0"));
-            was = BloodMarks.Walls; You.Place(new Vector3(-10, 0, -65.5f), 0); yield return Play(0.8f); Empty(20);
-            var hood = Someone(new Vector3(-8.7f, 0, -61.8f), 180, 5); yield return Play(0.5f); Shot1(hood, BodyParts.Part.Chest, 0, 500, 2);
-            yield return Play(0.6f); Look(new Vector3(-6.6f, 1.6f, -64), new Vector3(-9, 0.7f, -61), 48); yield return Still("1038-car-0"); yield return Play(3); yield return Still("1038-car-1");
-            // Down the side of it, the way the approved picture shows it.
-            int doorWas = BloodMarks.Walls; You.Place(new Vector3(-11.4f, 0, -67.5f), 0); yield return Play(0.8f);
-            var door = Someone(new Vector3(-10.6f, 0, -61.8f), 180, 5); yield return Play(0.5f); fallAs = Falling.Slide; Shot1(door, BodyParts.Part.Chest, 0, 500); if (!door.Down) KnockDown(door);
-            for (int i = 0; i < 2; i++) { yield return Play(i == 0 ? 0.8f : 3); Look(new Vector3(-9.2f, 1.25f, -64.4f), new Vector3(-10.5f, 0.65f, -61), 46); yield return Still("1038b-door-" + i); }
-            Check("and down a car door", BloodMarks.Walls > doorWas && BodyParts.Of(door.Body).Chest.z > -62.4f, (BloodMarks.Walls - doorWas) + " marks, chest at " + BodyParts.Of(door.Body).Chest);
-            Check("blood lands on the car", BloodMarks.Walls > was, (BloodMarks.Walls - was) + " marks");
+            yield return WallAndCar();
 
             // Footprints, then yours: limping and bleeding.
             BloodMarks.Puddle(new Vector3(-17, 0, -62), 1.2f); You.Place(new Vector3(-17, 0, -62), 270); BloodFeet.On(You.Look); yield return Play(0.3f);
@@ -190,6 +196,7 @@ namespace PocketPet
             Check("and time goes back to normal", Time.timeScale == 1 && Mathf.Abs(Time.fixedDeltaTime - stepWas) < 0.001f, "speed " + Time.timeScale + ", step " + Time.fixedDeltaTime);
             aimOn = true; yield return Play(0.6f); yield return Still("1045-buttons");
 
+            done:
             ClearFoes(); gunOut = false; aimOn = false; tourSure = false; if (car != null) Destroy(car.gameObject); PocketPet.Surf.Wet = 0; Time.captureDeltaTime = 0;
             Check("no errors", errors.Count == 0, errors.Count + "\n" + string.Join("\n", errors));
             Note(bad == 0 ? "ALL PASS" : bad + " FAILED");

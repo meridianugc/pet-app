@@ -267,7 +267,7 @@ namespace PocketPet
         bool Lingers(Foe f, BodyParts.Part part, Vector3 at)
         {
             if (part == BodyParts.Part.Head || lastShotPower > 1.9f || InCar || Sniping || InTank || InHeli || InShip || InJet) return false;
-            if (foes.FindAll(o => o.Last != Ending.None).Count >= MostLingering || Random.value > 0.42f) return false;
+            if (fallAs != null || foes.FindAll(o => o.Last != Ending.None).Count >= MostLingering || Random.value > 0.42f) return false;
             float roll = Random.value;
             // Only street crews beg or give up. Police and soldiers crawl for cover or go for a gun.
             var how = f.Team == 0 ? roll < 0.28f ? Ending.Crawl : roll < 0.5f ? Ending.Reach : roll < 0.78f ? Ending.Beg : Ending.GiveUp : roll < 0.6f ? Ending.Crawl : Ending.Reach;
