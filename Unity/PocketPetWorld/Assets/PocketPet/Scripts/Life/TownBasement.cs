@@ -18,10 +18,32 @@ namespace PocketPet
         /// The garages under the houses (the tower builds its own with its plaza).
         void HomeBasements() { foreach (var b in Basement.All) if (b.Id != Basement.FirstId && !b.Far) BuildBasement(b, root); }
 
+        /// The driveways of the garages at home, once every road is known.
+        void HomeDriveways() { foreach (var b in Basement.All) if (!b.Far) Driveway(b, root); }
+
+        /// From the top of the ramp to where the road ends, rolling over the curb there.
+        void Driveway(Basement b, Transform parent)
+        {
+            float X = b.RampX, W = b.Wall, curb = b.Street;
+            if (OnRoad(b.World(X, 0, b.Street - 2))) { curb = b.Street - 2; while (curb < b.RampA - 1.5f && OnRoad(b.World(X, 0, curb))) curb += 0.05f; }
+            var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit();
+            foreach (var (z0, z1, y0, y1) in new[] { (curb - 0.6f, curb - 0.08f, 0.026f, 0.112f), (curb - 0.08f, curb + 0.1f, 0.112f, 0.112f), (curb + 0.1f, curb + 0.7f, 0.112f, 0.045f), (curb + 0.7f, b.RampA, 0.045f, 0.045f) })
+            {
+                k.Face(Asphalt0, V(X - W, y0, z0), V(X - W, y1, z1), V(X + W, y1, z1), V(X + W, y0, z0), Vector2.one * 0.3f);
+                // Its edges, seen from the sidewalk.
+                foreach (int e in new[] { -1, 1 })
+                {
+                    float x = X + e * W; Vector3 p0 = V(x, 0, z0), p1 = V(x, y0, z0), p2 = V(x, y1, z1), p3 = V(x, 0, z1); Vector2 T(Vector3 p) => new Vector2(p.z, p.y) / 2;
+                    if (e > 0) k.Quad(Asphalt0, p0, p1, p2, p3, T(p0), T(p1), T(p2), T(p3)); else k.Quad(Asphalt0, p3, p2, p1, p0, T(p3), T(p2), T(p1), T(p0));
+                }
+            }
+            k.Build(g, "Driveway", false, true);
+        }
+
         /// The ones in a country abroad: they come and go with it.
         public void LandBasements(Abroad.Land land)
         {
-            foreach (var b in Basement.All) if (b.Far && land.Area.Contains(new Vector2(b.Origin.x, b.Origin.z))) { BuildBasement(b, land.Root); land.Parking.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street, b.RampX + b.Wall + 1, b.Roof + 1))); }
+            foreach (var b in Basement.All) if (b.Far && land.Area.Contains(new Vector2(b.Origin.x, b.Origin.z))) { BuildBasement(b, land.Root); Driveway(b, land.Root); land.Parking.Add(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 1, b.Street, b.RampX + b.Wall + 1, b.Roof + 1))); }
         }
 
         static List<Rect> AroundRamps(Rect sheet) { var left = new List<Rect> { sheet }; foreach (var b in Basement.All) left = Basement.Without(left, b.Cut); return left; }
@@ -49,7 +71,7 @@ namespace PocketPet
             }
 
             // ----- The driveway, the ramp and its walls -----
-            Flat(k, Asphalt0, X - W, street, X + W, b.RampA, 0.045f); k.Box(Asphalt0, V(X, 0.05f, street + 0.1f), V(W * 2 + 0.4f, 0.11f, 0.3f));
+            // (Its driveway comes later, once the roads are known: Driveway below.)
             var cuts = new List<float>(); foreach (var (a, z) in new[] { (b.RampA, b.Roof), (b.Roof, b.RampB) }) { int n = Mathf.CeilToInt((z - a) / 1.5f); for (int i = 0; i < n; i++) cuts.Add(Mathf.Lerp(a, z, i / (float)n)); } cuts.Add(b.RampB);
             for (int i = 0; i + 1 < cuts.Count; i++)
             {
