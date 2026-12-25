@@ -1,6 +1,6 @@
 Maple City Garage foot (x:538.00, y:-252.50, width:44.00, height:40.00) levels 4
 Skyline Garage foot (x:538.00, y:231.00, width:44.00, height:40.00) levels 5
-  bump 5.6 at (3.3, 4.0, 29.5)
+  bump 5.6 at (3.2, 4.0, 29.5)
   1.1 frames a second
   up: (3.3, 4.0, 29.5) bumps 1
   STUCK at (3.3, 4.0, 29.6) going to (12.00, 26.80)
