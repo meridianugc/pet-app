@@ -1,5 +1,6 @@
-homerooms
-homeride
+homepark1
+homepark2
+homepark3
+rampfar
 underpark
-rampsites
-memory
+homerooms
