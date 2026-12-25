@@ -73,7 +73,9 @@ namespace PocketPet
                     while (next.Count > 0) { var c = next.Dequeue(); foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right }) { var n = c + d; if (Tower.Grid.Walkable(n) && !Tower.Grid.HasWall(c, n) && seen.Add(n)) next.Enqueue(n); } }
                     for (int x = 0; x < 28; x++) for (int z = 0; z < 18; z++) { var c = new Vector2Int((int)Tower.O.x + x, (int)Tower.O.z + z); if (Tower.Grid.Walkable(c)) { free++; if (seen.Contains(c)) near++; } }
                     if (near < free * 0.9f) Bad($"{name}: you can only reach {near} of {free} square meters");
-                    foreach (var t in Tower.Things) if (t != null && !seen.Contains(HouseGrid.ToCell(t.Stand))) Bad($"{name}: can't get to {t.Id} at {t.Stand - Tower.O}");
+                    // You stand at a desk where its chair is, so the square beside it counts too.
+                    bool Reach(Vector2Int c) { if (seen.Contains(c)) return true; if (Tower.Grid.Walkable(c)) return false; foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right }) if (seen.Contains(c + d) && !Tower.Grid.HasWall(c, c + d)) return true; return false; }
+                    foreach (var t in Tower.Things) if (t != null && !Reach(HouseGrid.ToCell(t.Stand))) Bad($"{name}: can't get to {t.Id} at {t.Stand - Tower.O}");
                     yield return Walk();
                     if (Tower == null || !InTower) { Bad(name + ": walked out of the tower"); EnterTower(kind, f); continue; }
                     if (went < 0.8f) Bad($"{name}: only walked {went:0.00} m"); else log.AppendLine($"ok {name}: walked {went:0.0} m, {near} of {free} square meters");
