@@ -272,6 +272,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            using var part = FrameParts.In("camera");
             if (Mode == View.Scope) return;
             Apply(false);
             if (Woozy > 0.001f)
