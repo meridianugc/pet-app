@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -273,15 +274,34 @@ namespace PocketPet
                             float dx = Mtn.Grid(x + 2, z) - Mtn.Grid(x - 2, z), dz = Mtn.Grid(x, z + 2) - Mtn.Grid(x, z - 2);
                             nr[i * nz + j] = new Vector3(-dx / 4, 1, -dz / 4).normalized;
                         }
-                    var tris = new List<int>((nx - 1) * (nz - 1) * 6);
+                    var tris = new List<int>((nx - 1) * (nz - 1) * 6); var cut = Basement.All.FindAll(b => b.Cut.Overlaps(Rect.MinMaxRect(cx, cz, x1, z1)));
+                    var ev = new List<Vector3>(); var eu = new List<Vector2>(); var en = new List<Vector3>(); var et = new List<Vector4>();
                     for (int i = 0; i + 1 < nx; i++)
                         for (int j = 0; j + 1 < nz; j++)
                         {
                             int a = i * nz + j, b = (i + 1) * nz + j, c = (i + 1) * nz + j + 1, d = i * nz + j + 1;
                             // A tunnel mouth opens here: leave a hole (the portal's face covers its edges).
                             if (roads && Mtn.PortalHole((v[a].x + v[c].x) / 2, (v[a].z + v[c].z) / 2)) continue;
+                            var cell = Rect.MinMaxRect(v[a].x, v[a].z, v[c].x, v[c].z);
+                            if (roads && cut.Exists(q => q.Cut.Overlaps(cell)))
+                            {
+                                // The open cut of a garage ramp: only what's left of this square round it.
+                                var left = new List<Rect> { cell }; foreach (var q in cut) left = Basement.Without(left, q.Cut);
+                                foreach (var bit in left)
+                                {
+                                    int at = v.Length + ev.Count;
+                                    foreach (var p in new[] { new Vector2(bit.xMin, bit.yMin), new Vector2(bit.xMin, bit.yMax), new Vector2(bit.xMax, bit.yMax), new Vector2(bit.xMax, bit.yMin) })
+                                    {
+                                        float s = Mathf.InverseLerp(cell.xMin, cell.xMax, p.x), t = Mathf.InverseLerp(cell.yMin, cell.yMax, p.y);
+                                        ev.Add(new Vector3(p.x, Mathf.Lerp(Mathf.Lerp(v[a].y, v[b].y, s), Mathf.Lerp(v[d].y, v[c].y, s), t), p.y)); eu.Add(new Vector2(Mathf.Lerp(uv[a].x, uv[c].x, s), Mathf.Lerp(uv[a].y, uv[c].y, t))); en.Add(nr[a]); et.Add(tan[a]);
+                                    }
+                                    tris.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+                                }
+                                continue;
+                            }
                             tris.Add(a); tris.Add(d); tris.Add(c); tris.Add(a); tris.Add(c); tris.Add(b);
                         }
+                    if (ev.Count > 0) { v = v.Concat(ev).ToArray(); uv = uv.Concat(eu).ToArray(); nr = nr.Concat(en).ToArray(); tan = tan.Concat(et).ToArray(); }
                     var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris.ToArray() };
                     mesh.RecalculateBounds(); MeshPack.Early(mesh);
                     var go = new GameObject("Mountains");

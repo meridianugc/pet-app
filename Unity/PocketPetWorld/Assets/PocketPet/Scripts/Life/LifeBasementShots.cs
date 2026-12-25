@@ -124,24 +124,79 @@ namespace PocketPet
             Note(bad == 0 ? "ALL OK" : bad + " WRONG");
 
             void Shot(string n) => ScreenCapture.CaptureScreenshot(Path.Combine(folder, n + ".png"));
-            IEnumerator Go((float x, float z)[] way, Dictionary<int, string> pics, System.Action<bool> done)
+            IEnumerator Go((float x, float z)[] way, Dictionary<int, string> pics, System.Action<bool> done) => DriveThrough(b, way, pics, folder, Note, done);
+        }
+
+        /// Drives your car through these spots of a garage's own plan, with pictures on the way.
+        IEnumerator DriveThrough(Basement b, (float x, float z)[] way, Dictionary<int, string> pics, string folder, System.Action<string> note, System.Action<bool> done)
+        {
+            Time.captureDeltaTime = 1 / 15f; int mask = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0; bool fine = true;
+            for (int i = 0; i < way.Length && fine; i++)
             {
-                Time.captureDeltaTime = 1 / 15f; int mask = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0; bool fine = true;
-                for (int i = 0; i < way.Length && fine; i++)
+                var to = b.World(way[i].x, 0, way[i].z); float t = 0;
+                while (true)
                 {
-                    var to = b.World(way[i].x, 0, way[i].z); float t = 0;
-                    while (true)
-                    {
-                        var p = MyCar.transform.position; var d = to - p; d.y = 0; if (d.magnitude < 2) break;
-                        Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, to); Dash.ShotGas = MyCar.Speed < (Mathf.Abs(Dash.ShotSteer) > 0.4f ? 3.2f : 5.5f) ? 1 : 0; t += Time.deltaTime;
-                        if (t > 15) { Note("  STUCK at " + At(p) + " going to " + way[i]); fine = false; break; }
-                        yield return null;
-                    }
-                    if (pics != null && pics.TryGetValue(i, out var name)) { Rig.Cam.cullingMask = mask; yield return null; yield return null; Shot(name); yield return null; yield return null; Rig.Cam.cullingMask = 0; }
+                    var p = MyCar.transform.position; var d = to - p; d.y = 0; if (d.magnitude < 2) break;
+                    Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, to); Dash.ShotGas = MyCar.Speed < (Mathf.Abs(Dash.ShotSteer) > 0.4f ? 3.2f : 5.5f) ? 1 : 0; t += Time.deltaTime;
+                    if (t > 15) { note("  STUCK at " + b.Local(p.x, p.z) + " going to " + way[i]); fine = false; break; }
+                    yield return null;
                 }
-                Dash.ShotGas = Dash.ShotSteer = 0; float stop = 0; while (Mathf.Abs(MyCar.Speed) > 0.3f && stop < 8) { stop += Time.deltaTime; yield return null; } MyCar.Stop();
-                Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; done(fine);
+                if (pics != null && pics.TryGetValue(i, out var name)) { Rig.Cam.cullingMask = mask; yield return null; yield return null; ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png")); yield return null; yield return null; Rig.Cam.cullingMask = 0; }
             }
+            Dash.ShotGas = Dash.ShotSteer = 0; float stop = 0; while (Mathf.Abs(MyCar.Speed) > 0.3f && stop < 8) { stop += Time.deltaTime; yield return null; } MyCar.Stop();
+            Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; done(fine);
+        }
+
+        /// Tours "homepark1" and "homepark2": the garage under every house. From above, from the street, down the ramp in
+        /// a car, park, walk to the elevator, up into the house, down to the vault, back to the car and out on foot.
+        /// Pictures 1560-<home>-..., homepark-report.txt.
+        IEnumerator HomeParkShots(System.Func<string, float, IEnumerator> snap, string folder, bool cabins)
+        {
+            var log = new StringBuilder(); int bad = 0;
+            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "homepark-report.txt"), log.ToString()); }
+            void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "WRONG ") + what); }
+            Hud.CloseModal(); You.ResetAll(); Save.minute = 13 * 60; Save.money = 900000; Save.day = 9; Save.villa = 1; Save.cottage = Mathf.Max(1, Save.cottage); if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
+            foreach (var h in Homes) { if (h.Kind == "beach") Save.beachHomes[h.K] = 1; if (h.Kind == "cabin") Save.pineCabins[h.K] = 1; }
+            Save.garage = 2; ApplyGarage(); Save.tunnelLine = true; Save.warehouse |= WareHall; foreach (var h in Homes) if (h.Kind != "maple") { GiveUp(h, UpGarage); GiveUp(h, UpVault); GiveUp(h, UpTunnel); }
+            IEnumerator Ride(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, System.Action mid = null)
+            {
+                StartCoroutine(RideSafely(HomeRide(b, from, at, to, stop))); yield return null; float w = 0;
+                while (garageRide && w < 40) { w += Time.deltaTime; if (w > 2.6f && mid != null) { mid(); mid = null; } yield return null; }
+                Check(b.Homes[0] + " ride " + at + " to " + stop + " took " + w.ToString("0.0") + " s", !garageRide && w < 40);
+            }
+            foreach (var b in Basement.All)
+            {
+                if (b.Id == Basement.FirstId || cabins != b.Homes[0].StartsWith("cabin")) continue;
+                string n = "1560-" + b.Homes[0]; float D = b.Deep, back = b.RampB - 23.5f;
+                if (InCar) { MyCar.Stop(); ExitCar(); }
+                You.ResetAll(); You.Grid = null; You.Place(b.World(4.5f, 0, -2), b.Yaw); for (float t = 0; t < 1.5f; t += Time.unscaledDeltaTime) yield return null;
+                float lo = 9, hi = -9; foreach (var r in b.Rooms) for (float x = r.xMin; x <= r.xMax; x += 3) for (float z = r.yMin; z <= r.yMax; z += 3) { var p = b.World(x, 0, z); float g = Mtn.In(p.x, p.z) ? Mtn.H(p.x, p.z) : 0; lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); }
+                Note(b.Id + " " + b.Name + ", ground over the hall " + lo.ToString("0.0") + " to " + hi.ToString("0.0")); if (lo < -0.5f) Check("ground covers the hall", false);
+                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 55; var over = b.World(4, 0, 12); Rig.Focus = over; Rig.Cam.transform.SetPositionAndRotation(over + Vector3.up * 48, Quaternion.Euler(90, b.Yaw, 0)); yield return snap(n + "-a-above", 1.2f);
+                Rig.Cam.transform.position = b.World(-5.5f, 3.2f, -8); Rig.Cam.transform.rotation = Quaternion.LookRotation(b.World(1, -1.2f, 9) - Rig.Cam.transform.position); yield return snap(n + "-b-street", 1.2f);
+
+                You.ResetAll(); EnterCar(); int bumps = 0; string where = ""; void Bump(float v) { bumps++; if (bumps < 5) where += " " + b.Local(MyCar.transform.position.x, MyCar.transform.position.z); } MyCar.Bumped += Bump;
+                Dash.ShotGas = Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.transform.SetPositionAndRotation(b.World(0, 0, -3), b.Turn); MyCar.Stop(); MyCar.Fuel = 100; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
+                bool ok = false; yield return DriveThrough(b, new[] { (0f, 8f), (0f, 17f), (0.6f, 25.6f + back), (2.3f, 28.6f + back), (6.1f, 32f + back) }, new Dictionary<int, string> { { 0, n + "-c-ramp" }, { 2, n + "-d-hall" } }, folder, Note, r => ok = r);
+                Check("drove in, " + bumps + " bumps" + where, ok && bumps == 0); MyCar.Bumped -= Bump;
+                MyCar.transform.SetPositionAndRotation(b.BaySpot(2) + b.Turn * new Vector3(0.2f, 0, -0.5f), Quaternion.Euler(0, b.BayYaw(2) + 5, 0)); MyCar.Stop(); yield return null;
+                bool can = ParkAction(out var text, out var act); act?.Invoke(); yield return new WaitForSecondsRealtime(2.5f); Check("park button: " + text + ", garage " + Save.carGarage + " bay " + Save.carBay + ", feet " + ParkingGarage.FootY.ToString("0.0"), can && Save.carGarage == b.Id && !InCar && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f); Dash.ShotGas = -1;
+                You.WalkTo(b.LiftStand); float w = 0; while (You.Moving && w < 30) { w += Time.deltaTime; yield return null; } Check("walked to the elevator", (You.transform.position - b.LiftStand).magnitude < 0.8f);
+                Rig.ShoulderFrom(b.LiftOut + 180); yield return snap(n + "-e-elevator", 1.5f);
+                You.StepTo(b.LiftCab); w = 0; while (!Hud.Busy && w < 6) { w += Time.deltaTime; yield return null; } Check("buttons come up", Hud.Busy); yield return snap(n + "-f-buttons", 1); Hud.CloseModal();
+                foreach (var key in b.Homes)
+                {
+                    var h = HomeOf(key); yield return Ride(b, null, HomeStop.Garage, h, HomeStop.Home);
+                    bool there = h.Kind == "maple" ? ShopIn == null && Flat(You.transform.position - Home.GaragePanelStand).magnitude < 3 : h.Manor ? Manor.In(You.transform.position) : ShopIn != null && ShopIn.Elevator != null; Check("up in " + h.Name, there && Basement.Here == null);
+                    yield return snap(n + "-g-home" + h.K, 1);
+                    if (ShopIn != null && ShopIn.Elevator != null) { var o = ShopIn.Elevator.transform.position; Rig.ShoulderFrom(90); You.Place(o + new Vector3(-2.2f, 0, 0), 90); Rig.Snap(); yield return snap(n + "-h-doors" + h.K, 1.5f); }
+                    yield return Ride(b, h, HomeStop.Home, h, HomeStop.Garage); Check("back at the cars", Basement.Here == b && ShopIn == null && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f);
+                }
+                var low = HomeWithVault(b); yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Vault); Check("in the vault", ShopIn == Vault); yield return Ride(b, null, HomeStop.Vault, low, HomeStop.Garage); Check("up from the vault", Basement.Here == b && ShopIn == null);
+                if (b.Id == 101 || b.Id == 108) { yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Warehouse); Check("in the warehouse", ShopIn == warehouse && warehouse != null); yield return snap(n + "-i-warehouse", 1); yield return Ride(b, null, HomeStop.Warehouse, low, HomeStop.Tunnel); Check("in the station", ShopIn == station && station != null); yield return Ride(b, null, HomeStop.Tunnel, low, HomeStop.Garage); }
+                You.WalkTo(b.World(0.8f, 0, -2)); w = 0; while (You.Moving && w < 60) { w += Time.deltaTime; yield return null; } Check("walked out to the street", b.Local(You.transform.position.x, You.transform.position.z).y < 0.6f && Mathf.Abs(ParkingGarage.FootY) < 0.3f);
+            }
+            Note(bad == 0 ? "ALL OK" : bad + " WRONG");
         }
     }
 }

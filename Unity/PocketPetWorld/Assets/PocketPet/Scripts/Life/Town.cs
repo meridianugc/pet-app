@@ -87,6 +87,7 @@ namespace PocketPet
             foreach (var r in AroundRamps(Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, NorthZ))) { if (r.Overlaps(Home.LiftHole)) Look.GroundHole(root, r, Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn"); else Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn"); }
             foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(Mtn.East, NorthZ, RiverW, World.yMax))) Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
+            HomeBasements();
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
             Roads.Add(new Road { Name = "Main Street", Horizontal = true, At = -62, From = -46, To = 112, Width = 9 });
