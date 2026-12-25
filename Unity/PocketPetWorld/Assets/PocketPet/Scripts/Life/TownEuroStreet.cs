@@ -200,9 +200,12 @@ namespace PocketPet
         /// kind 0: an iron post with one lantern. 1: a tall one with two arms, for the avenues. 2: the north's, with milk-glass globes.
         public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
 
-        static void LampPost(Kit k, Kit lit, Vector3 c, int kind, float yaw)
+        static void LampPost(Kit k, List<Renderer> glows, Vector3 at, int kind, float yaw) =>
+            k.Beside(t => PocketPet.Pole.Stand(t, "euro" + kind, at, Quaternion.Euler(0, yaw, 0), kind == 1 ? 5.9f : 4.4f, kind == 0 ? Vector3.zero : Vector3.right, glows, (post, bulb, glare) => LampPost(post, bulb, glare, kind)));
+
+        static void LampPost(Kit k, Kit lit, Kit glare, int kind)
         {
-            var iron = Pt(kind == 2 ? "#1E2A26" : "#23262A", 0.5f); var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex(kind == 2 ? "#FFEBC4" : "#FFDCA0")); var dim = Pt("#EDE4CC", 0.6f); var turn = Quaternion.Euler(0, yaw, 0); float high = kind == 1 ? 5.6f : 3.9f;
+            var iron = Pt(kind == 2 ? "#1E2A26" : "#23262A", 0.5f); var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex(kind == 2 ? "#FFEBC4" : "#FFDCA0")); var dim = Pt("#EDE4CC", 0.6f); var c = Vector3.zero; float high = kind == 1 ? 5.6f : 3.9f;
             k.Cyl(iron, c, 0.21f, 0.14f, 8); k.Cyl(iron, c + up * 0.14f, 0.15f, 0.55f, 8, true, 0.5f, 0.1f); k.Cyl(iron, c + up * 0.69f, 0.125f, 0.07f, 8); k.Cyl(iron, c + up * 0.76f, 0.075f, high - 0.76f, 7, false, 0.5f, 0.05f); k.Cyl(iron, c + up * high * 0.62f, 0.09f, 0.06f, 8);
             void Lantern(Vector3 at)
             {
@@ -220,12 +223,12 @@ namespace PocketPet
             {
                 float reach = kind == 1 ? 0.75f : 0.42f; foreach (int q in new[] { -1, 1 })
                 {
-                    Vector3 A(float t) => c + up * (high - 0.65f + 0.6f * Mathf.Sin(t * Mathf.PI * 0.5f)) + turn * V(q * reach * t, 0, 0);
+                    Vector3 A(float t) => c + up * (high - 0.65f + 0.6f * Mathf.Sin(t * Mathf.PI * 0.5f)) + V(q * reach * t, 0, 0);
                     for (int i = 0; i < 4; i++) k.Tube(iron, A(i / 4f), A((i + 1) / 4f), 0.03f, 5, false); Lantern(A(1));
                 }
                 k.Cyl(iron, c + up * high, 0.05f, 0.35f, 6, true, 0.5f, 0.01f);
             }
-            float w = kind == 1 ? 5.5f : 4.2f; lit.Quad(LampPool, c + V(-w, 0.09f, -w), c + V(-w, 0.09f, w), c + V(w, 0.09f, w), c + V(w, 0.09f, -w), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            float w = kind == 1 ? 5.5f : 4.2f; glare.Quad(LampPool, c + V(-w, 0.09f, -w), c + V(-w, 0.09f, w), c + V(w, 0.09f, w), c + V(w, 0.09f, -w), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
         }
 
         // ---------- Cars and scooters ----------
