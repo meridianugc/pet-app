@@ -28,8 +28,9 @@ namespace PocketPet
             for (float z = b.RampA - 1.2f; z > b.Street - 8 && float.IsNaN(curb); z -= 0.05f) if (OnRoad(b.World(X, 0, z))) curb = z;
             var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit();
             // Where there's no road it just runs out into the yard.
+            float top = b.Far ? 0.125f : 0.112f, past = b.Far ? 0.36f : 0.1f;
             var steps = float.IsNaN(curb) ? new[] { (b.Street - 1, b.Street, 0.02f, up), (b.Street, b.RampA - 0.6f, up, up), (b.RampA - 0.6f, b.RampA, up, 0.045f) }
-                : new[] { (curb - 0.6f, curb - 0.08f, 0.026f, 0.112f), (curb - 0.08f, curb + 0.1f, 0.112f, 0.112f), (curb + 0.1f, curb + 0.7f, 0.112f, up), (curb + 0.7f, b.RampA - 0.4f, up, up), (b.RampA - 0.4f, b.RampA, up, 0.045f) };
+                : new[] { (curb - 0.6f, curb - 0.08f, 0.026f, top), (curb - 0.08f, curb + past, top, top), (curb + past, curb + 0.7f, top, up), (curb + 0.7f, b.RampA - 0.4f, up, up), (b.RampA - 0.4f, b.RampA, up, 0.045f) };
             foreach (var (z0, z1, y0, y1) in steps)
             {
                 k.Face(Asphalt0, V(X - W, y0, z0), V(X - W, y1, z1), V(X + W, y1, z1), V(X + W, y0, z0), Vector2.one * 0.3f);
