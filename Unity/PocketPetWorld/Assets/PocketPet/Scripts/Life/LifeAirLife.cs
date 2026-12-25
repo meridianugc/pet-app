@@ -16,7 +16,7 @@ namespace PocketPet
                 var g = new GameObject(title); g.transform.SetParent(Town.transform, false); g.transform.position = at;
                 var t = g.AddComponent<Thing>(); t.Id = id; t.Title = title; t.Stand = stand; t.Face = face;
                 var b = g.AddComponent<BoxCollider>(); b.center = new Vector3(0, 1.5f, 0); b.size = new Vector3(1.2f, 3, 4);
-                t.Add(new Act { Name = "Train to " + (stop == 0 ? "downtown" : "the airport") + " · $" + CityFare, Minutes = 0, Cost = CityFare, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterStation(stop) });
+                t.Add(new Act { Name = "Train to " + (stop == 0 ? "downtown" : "the airport") + " · $" + CityFare, Door = true, Minutes = 0, Cost = CityFare, Blocked = s => s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterStation(stop) });
             }
             Door("cityair", "Airport Station", PocketPet.Town.AirStationDoor, PocketPet.Town.AirStationStand, 90, 0);
             Door("citydown", "Downtown Station", PocketPet.Town.DownStationDoor, PocketPet.Town.DownStationStand, 270, 1);
@@ -29,7 +29,7 @@ namespace PocketPet
                 if (cityTrain != null) return cityTrain;
                 cityTrain = Workplace.Build(transform, "citytrain", new Vector3(7200, 0, 30)); cityTrain.FinishBuilding();
                 cityTrain.City.Arriving = stop => Toast(stop == 0 ? "Next stop: the airport." : "Next stop: downtown Maple City.");
-                cityTrain.CityExit.Add(new Act { Name = "Up to the street", Minutes = 0, Blocked = s => cityTrain.City.Moving ? "Not while it's moving" : null, OnDone = l => l.LeaveStation() });
+                cityTrain.CityExit.Add(new Act { Name = "Up to the street", Door = true, Minutes = 0, Blocked = s => cityTrain.City.Moving ? "Not while it's moving" : null, OnDone = l => l.LeaveStation() });
                 cityTrain.CitySeat.Add(new Act { Name = "Look out of the window", Minutes = 12, Main = Need.Fun, Gain = 120, Also = new[] { (Need.Energy, 40f) }, Pose = Pose.Sit, Line = "Look at that view." });
                 return cityTrain;
             }
@@ -61,7 +61,7 @@ namespace PocketPet
             if (towerCab == null)
             {
                 towerCab = Workplace.Build(transform, "towercab", Workplace.CabOrigin);
-                towerCab.CabLift.Add(new Act { Name = "Back down to Concourse C", Minutes = 0, OnDone = l => l.LeaveCab() });
+                towerCab.CabLift.Add(new Act { Name = "Back down to Concourse C", Door = true, Minutes = 0, OnDone = l => l.LeaveCab() });
                 towerCab.CabGlass.Add(new Act { Name = "Watch the jets", Minutes = 15, Main = Need.Fun, Gain = 200, Line = "Here comes one." });
                 towerCab.CabDesk.Add(new Act { Name = "Ask what's coming in", Minutes = 1, OnDone = l => { int s = Town.Jets != null ? Mathf.CeilToInt(Town.Jets.NextTouchdown()) : 60; l.Toast("\"Next one touches down in " + s + " seconds. Watch the west runway.\""); } });
                 towerCab.CabDesk.Add(new Act { Name = "Say something on the radio", Minutes = 2, Main = Need.Fun, Gain = 300, Also = new[] { (Need.Social, 200f) }, Move = "Call", Line = "Maple Tower, good afternoon. You're looking great up there.", Done = "The pilot laughs and waves a wing." });

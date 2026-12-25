@@ -70,6 +70,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            using var part = FrameParts.In("club people");
             if (Now == Mode.Off) { baseSet = false; touchWas = Mode.Off; return; }
             if (!found || hips == null) { Find(); if (!found) return; }
             if (Now >= Mode.Hug) { Touch(); return; }
