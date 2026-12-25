@@ -183,6 +183,7 @@ namespace PocketPet
             if (Save.swedenHomes[k] > 0 || !CanBuy(Save, Norrhamn.HomePrice[k])) return;
             PayBusiness(Norrhamn.HomePrice[k], Norrhamn.HomeNames[k]);
             Save.swedenHomes[k] = 1;
+            JustBought("sweden" + k);
             Dash.PinsChanged();
             Sfx("jingle_skill", 0.7f);
             if (You != null) Burst(You.Head, Shapes.Hex("#E0B330"));

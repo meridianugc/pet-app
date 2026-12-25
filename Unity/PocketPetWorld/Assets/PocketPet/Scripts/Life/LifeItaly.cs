@@ -141,6 +141,7 @@ namespace PocketPet
             if (Save.italyHomes[k] > 0 || !CanBuy(Save, Aurelia.HomePrice[k])) return;
             PayBusiness(Aurelia.HomePrice[k], Aurelia.HomeNames[k]);
             Save.italyHomes[k] = 1;
+            JustBought("italy" + k);
             Dash.PinsChanged();
             Sfx("jingle_skill", 0.7f);
             if (You != null) Burst(You.Head, Shapes.Hex("#E9C46A"));
@@ -213,16 +214,5 @@ namespace PocketPet
         }
 
         /// "Go there" for a business: a waypoint, or a nudge to fly if it's in another country.
-        void GoToSite(string id)
-        {
-            var s = Town.Site(id);
-            var d = Ceo.Def(id);
-            if (s == null || d == null) return;
-            string where = Array.IndexOf(ItalyBiz, id) >= 0 ? "italy" : Array.IndexOf(SwedenBiz, id) >= 0 ? "sweden" : "";
-            string here = Abroad.Here != null ? Abroad.Here.Id : "";
-            if (where != "" && (where != here || s.Door == Vector3.zero)) { Toast(d.Name + " is in " + CountryOf(where) + ". Fly to " + CityOf(where) + " from Maple International (Travel app).", false); return; }
-            if (where == "" && here != "") { Toast(d.Name + " is back home. Fly home from the airport first.", false); return; }
-            SetWaypoint(s.Stand, d.Name);
-        }
     }
 }

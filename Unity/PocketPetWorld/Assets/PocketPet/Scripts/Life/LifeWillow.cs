@@ -129,6 +129,7 @@ namespace PocketPet
             Burst(Town.VillaDoor + Vector3.up * 3f, Hud.Gold);
             Sfx("jingle_skill", 0.6f);
             Toast("The villa on Willow Circle is yours! Pool, spa bathroom, home office, and a room just for Mochi.");
+            JustBought("villa");
             ShowVilla();
             if (!Shooting) Save.Write();
         }
