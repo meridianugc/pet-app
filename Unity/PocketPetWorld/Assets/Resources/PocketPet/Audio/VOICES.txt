@@ -1,0 +1,17 @@
+hurt_*, die_* and scream_*: real people, recorded. All public domain (CC0), from opengameart.org:
+hurt_m, die_m     "Grunts, male death and pain"
+hurt_f, die_f     "Female hurt grunts & groans" (AuraVoice)
+scream_f          "Female high pitched scream", "Female scream 1" (AuraVoice), "Girly scream" (Mariel Carmona Varo, Ferk)
+scream_m          "Male grunt/yelling sounds"
+muffle_*          the hurt_* voices again, as if through a hand
+The knife, bottle and whistle sounds. Recorded, public domain (CC0 or public domain):
+whistle           "Human whistling" (TwoWings) and "Soft whistle" (stilgar), Wikimedia Commons
+knife_swing       "Swishes sound pack" (artisticdude), opengameart.org
+knife_in          "Squish sounds effects", opengameart.org
+knife_cut         "Ripping into meat", opengameart.org
+knife_block       "Machete vs spatula", opengameart.org
+glass_break       "Glass break", opengameart.org
+body_drag         "Scrapes", opengameart.org
+Explosions and fire. Recorded, public domain (CC0), opengameart.org:
+blast, bang_flash "25 CC0 bang / firework SFX" (rubberduck), "Dynamite sound effect"
+fire_loop         "Fireplace Sound loop"

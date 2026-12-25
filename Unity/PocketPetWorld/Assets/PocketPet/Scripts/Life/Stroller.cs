@@ -32,6 +32,7 @@ namespace PocketPet
         void Update()
         {
             if (look == null) return;
+            if (Scared.On(look)) { walking = false; return; }
             if (pause > 0)
             {
                 pause -= Time.deltaTime;
