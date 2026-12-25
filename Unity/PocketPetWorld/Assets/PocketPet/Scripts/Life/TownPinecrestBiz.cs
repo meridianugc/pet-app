@@ -248,7 +248,7 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(hg.x - 6, hg.z - 4.6f, hg.x + 6, hg.z + 4.6f));
             // A small high-wing plane parked by the hangar.
             var plane = new GameObject("Bush plane").transform; plane.SetParent(g, false);
-            plane.position = V(m.xMin + 34, h, zc + 8); plane.rotation = Quaternion.Euler(0, 90, 0);
+            plane.position = V(m.xMin + 34, h, zc + 11.5f); plane.rotation = Quaternion.Euler(0, 90, 0);
             BushPlaneLook(plane);
             Solids.Add(Rect.MinMaxRect(plane.position.x - 3.8f, plane.position.z - 1.0f, plane.position.x + 3.8f, plane.position.z + 1.0f));
             // A windsock and fuel drums.

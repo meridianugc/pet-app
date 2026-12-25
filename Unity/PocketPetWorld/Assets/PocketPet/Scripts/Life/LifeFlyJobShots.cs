@@ -23,7 +23,7 @@ namespace PocketPet
             {
                 // What stands in the way of coming in, or on the strip itself.
                 int block = 0; string first = ""; for (float d = 0; d < s.Long; d += 4) foreach (var side in new[] { -1f, 0, 1 }) { var q = (e == 0 ? s.A : s.B) + s.Way(e) * d + Quaternion.Euler(0, 90, 0) * s.Way(e) * side * s.Half; foreach (var r in Town.Solids) if (r.Contains(new Vector2(q.x, q.z))) { block++; if (first == "") first = r.ToString(); } }
-                Note($"strip {s.Name} end {e}: {s.Long:0} m, heading {s.Yaw(e):0}, aim {s.Aim(e)}, mark {s.Mark[e]:0} m in, glide {s.Glide[e]:0.0}, floor {PocketPet.Town.GroundY(s.Aim(e).x, s.Aim(e).z, s.A.y + 1):0.00}, blocked {block} {first}");
+                Note($"strip {s.Name} end {e}: {s.Long:0} m, heading {s.Yaw(e):0}, aim {s.Aim(e)}, mark {s.Mark[e]:0} m in, glide {s.Glide[e]:0.0}, floor {PocketPet.Town.GroundY(s.Aim(e).x, s.Aim(e).z, s.A.y + 1):0.00}, blocked {block} {first}"); { var up = new StringBuilder(); for (float back = 20; back <= 420; back += 40) { var q = s.Aim(e) - s.Way(e) * back; q.y = 400; up.Append($" {FlyFloor(q) - s.A.y:0}"); } Note("  ground under the way in, every 40 m:" + up); }
             }
             Vector2 hand = Vector2.zero; flyStick = () => hand;
 
@@ -38,7 +38,7 @@ namespace PocketPet
                 if (!InPlane || flyCrashed) { Note($"{name}: not flying"); yield break; }
                 var d = s.Way(end); var aim = s.Aim(end); var over = new Vector3(d.z, 0, -d.x); float glide = Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad), nose = -0.42f * s.Glide[end] / Gentle;
                 // From as far out as the way is clear.
-                float clear = 0; for (float back = 40; back <= from; back += 10) { var q = aim - d * back; q.y = 400; if (s.A.y + back * glide < FlyFloor(q) + 6 && back > 100) break; clear = back; } from = clear; Note($"{name}: from {from:0} m out at {s.Glide[end]:0.0} deg, mark {s.Mark[end]:0} m in");
+                float clear = 0; for (float back = 40; back <= from; back += 10) { float top = 0; for (int e = -1; e <= 1; e++) { var q = aim - d * back + over * (e * 9); q.y = 400; top = Mathf.Max(top, FlyFloor(q)); } if (s.A.y + back * glide < top + 7 && back > 130) break; clear = back - 10; } from = clear; Note($"{name}: from {from:0} m out at {s.Glide[end]:0.0} deg, mark {s.Mark[end]:0} m in");
                 Put(aim - d * from + Vector3.up * from * glide + over * 5, s.Yaw(end), 38); flyer.FlapSetting = 3; yield return Ready(); bool tight = s.Long < 200; float vs = 0, clock = 0; bool mid = false, near = false, down = false;
                 while (InPlane && !flyCrashed && clock < 90)
                 {
