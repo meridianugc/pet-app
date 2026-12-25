@@ -82,7 +82,9 @@ namespace PocketPet
             You.ResetAll();
             NowIn(w);
             Hall.FootY = ParkingGarage.FootY = 0;
-            You.Place(Flat(door.Stand), door.Face + 180);
+            // A couple of steps into the room, so the camera behind you isn't inside the doorway.
+            Vector3 at = Flat(door.Stand), on = at + Quaternion.Euler(0, door.Face + 180, 0) * Vector3.forward * 2;
+            You.Place(w.Grid.Walkable(HouseGrid.ToCell(on)) ? on : at, door.Face + 180);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; Rig.Yaw = door.Face + 180;
             Rig.Snap();
             Sfx("ui_open_002", 0.35f);

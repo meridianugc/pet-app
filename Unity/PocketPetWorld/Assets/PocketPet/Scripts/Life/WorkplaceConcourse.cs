@@ -369,10 +369,10 @@ namespace PocketPet
             if (n == 0)
             {
                 // The footbridge back to the terminal comes in at the south side, beside gate A1.
-                k.Box(main, P(1.0f, 1.8f, 4.5f), V(0.5f, 3.6f, 4.4f), 0, 0.5f); k.Box(dark, P(1.28f, 1.4f, 4.5f), V(0.08f, 2.8f, 3.4f), 0, 0.5f); k.Box(glow, P(1.3f, 2.95f, 4.5f), V(0.06f, 0.1f, 3.6f), 0, 0.5f); k.Box(steel, P(1.33f, 1.4f, 4.5f), V(0.05f, 2.8f, 0.06f), 0, 0.5f);
-                Sign(P(1.4f, 4.0f, 4.5f), 90, "WALK TO TERMINAL", "#1F6B45", 4.4f, 0.8f);
-                var g = Group("Bridge doors", V(1.2f, 0, 4.5f)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.4f, 0); b.size = V(0.8f, 2.8f, 3.6f);
-                BridgeDoorB = MakeThing(g, "airbridgeB", "Bridge to the terminal", V(2.6f, 0, 4.5f), 270);
+                k.Box(main, P(0.1f, 1.8f, 4.5f), V(0.5f, 3.6f, 4.4f), 0, 0.5f); k.Box(dark, P(0.38f, 1.4f, 4.5f), V(0.08f, 2.8f, 3.4f), 0, 0.5f); k.Box(glow, P(0.4f, 2.95f, 4.5f), V(0.06f, 0.1f, 3.6f), 0, 0.5f); k.Box(steel, P(0.43f, 1.4f, 4.5f), V(0.05f, 2.8f, 0.06f), 0, 0.5f);
+                Sign(P(0.5f, 4.0f, 4.5f), 90, "WALK TO TERMINAL", "#1F6B45", 4.4f, 0.8f);
+                var g = Group("Bridge doors", V(0.3f, 0, 4.5f)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.4f, 0); b.size = V(0.8f, 2.8f, 3.6f);
+                BridgeDoorB = MakeThing(g, "airbridgeB", "Bridge to the terminal", V(1.7f, 0, 4.5f), 270);
             }
             if (n == 2)
             {

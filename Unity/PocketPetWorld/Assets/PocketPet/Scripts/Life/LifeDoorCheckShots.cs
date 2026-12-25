@@ -147,12 +147,15 @@ namespace PocketPet
                 bool ok = jumped && there(); if (ok) { yield return Push(1.2f, false); ok = !jumped && there(); }
                 LetGo(); Check(what + ", at " + You.transform.position.ToString("0.0"), ok); Hud.CloseModal(); yield return null;
             }
+            Save.cleared = true;       // past security, where the bridge is
             EnterTerminal(airHome, airHome.Entry, 0); yield return null;
             yield return Step("great hall to the footbridge", () => airHome.BridgeDoorA, () => ShopIn == airBridge);
             WalkInto(Footbridge, Footbridge.BridgeDoorA);
             yield return Step("footbridge to Concourse A", () => airBridge.BridgeDoorB, () => ShopIn == pier && pier != null);
             { var a = Concourse(0); WalkInto(a, a.BridgeDoorB); }
-            yield return snap("99" + k++ + "-concourse-a-bridge-doors", 2);
+            yield return snap("99" + k++ + "-out-of-the-bridge-doors", 2);
+            WalkInto(airHome, airHome.BridgeDoorA); yield return snap("99" + k++ + "-off-the-bridge-into-the-hall", 2);
+            { var a = Concourse(0); WalkInto(a, a.BridgeDoorB); yield return null; }
             yield return Step("Concourse A to the footbridge", () => pier.BridgeDoorB, () => ShopIn == airBridge);
             WalkInto(Footbridge, Footbridge.BridgeDoorA);
             yield return Step("footbridge to the great hall", () => airBridge.BridgeDoorA, () => ShopIn == airHall);
