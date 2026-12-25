@@ -1,0 +1,9 @@
+ok    new staff start at level 1
+ok    25 days on the job counts: team level 7, stats 152 to 206
+ok    the credit is only given once
+ok    a class costs money and starts
+ok    the class paid off by morning: speed 5 to 6
+ok    pay kept up with what they ask
+ok    a workshop teaches everyone
+ok    one workshop a day
+ok    two weeks of shifts: Tiki Tide's team went from level 1 to 6

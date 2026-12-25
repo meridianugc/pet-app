@@ -65,7 +65,8 @@ namespace PocketPet
 
             // Jobs.
             Jobs["ferry"] = Spot(-60, 70, 180);          // the old-town quay, where the archipelago ferries leave
-            Jobs["forest"] = Spot(-2150, -600, 90);      // the forestry yard by the airport road
+            Jobs["forest"] = Spot(-2167, -574, 0);       // the forestry yard by the airport road
+            Counters.Add(("fika", FrontDoor(1690, 676, "Lanthandeln Ekby", "#F6EBD9", "#2F5F3E")));
             if (SaunaDoor != Vector3.zero) Jobs["sauna"] = new Aurelia.DoorSpot { Door = SaunaDoor, Stand = SaunaDoor, Face = 180, Ok = true };
         }
 

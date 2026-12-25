@@ -296,7 +296,8 @@ namespace PocketPet
             if (f.OnGround && f.V > 0.4f && !deck && floor < 1.2f)
             {
                 var nose = f.Pos + q * new Vector3(0, 0, 2.7f); var n2 = new Vector2(nose.x, nose.z);
-                foreach (var r in Town.Solids) if (r.Contains(n2)) { if (gentle) { Bump(was); return false; } CrashPlane("You ran into something on the ground."); return true; }
+                // (The biggest ones only keep people on foot off the airport: its runways are for planes.)
+                foreach (var r in Town.Solids) if (r.Contains(n2) && !(r.width > 90 && r.height > 90)) { if (gentle) { Bump(was); return false; } CrashPlane("You ran into something on the ground."); return true; }
             }
             return false;
         }

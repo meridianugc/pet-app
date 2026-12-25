@@ -191,13 +191,17 @@ namespace PocketPet
             var arm = V(556.8f, 0, 1048.4f); k.Block(yellow, arm, V(0.5f, 1.1f, 0.5f), 0, 0.5f); for (int i = 0; i < 6; i++) k.Box(i % 2 == 0 ? Shapes.Mat(Shapes.Hex("#D8362C"), 0.3f) : white, arm + V(0, 1.4f + i * 0.9f, 0.1f + i * 0.16f), V(0.12f, 0.92f, 0.12f), Quaternion.Euler(10, 0, 0), Vector2.one, true, true); Solids.Add(new Rect(arm.x - 0.25f, arm.z - 0.25f, 0.5f, 0.5f));
 
             // Floodlights, off by day.
-            var lit = new Kit(); var warm = Shapes.Glow(Shapes.Hex("#FFF1D2")); var flood = new Material(Resources.Load<Material>("PocketPet/Particle")); { var c = Shapes.Hex("#FFE2B0"); c.a = 0.4f; Shapes.SetColor(flood, c); }
+            var warm = Shapes.Glow(Shapes.Hex("#FFF1D2")); var flood = new Material(Resources.Load<Material>("PocketPet/Particle")); { var c = Shapes.Hex("#FFE2B0"); c.a = 0.4f; Shapes.SetColor(flood, c); }
             foreach (float z in new[] { 980f, 1012, 1040 })
             {
-                var at = V(541.2f, 0, z); k.Cyl(DarkSteel, at, 0.18f, 12, 8, true, 0.5f, 0.1f); k.Box(DarkSteel, at + V(0.6f, 12, 0), V(1.4f, 0.3f, 1.8f), 0, 0.5f, true, true); lit.Box(warm, at + V(0.7f, 11.8f, 0), V(1.1f, 0.12f, 1.5f), 0, 0.5f, false, true); Solids.Add(new Rect(at.x - 0.25f, at.z - 0.25f, 0.5f, 0.5f));
-                var p = V(556, 0.1f, z); const float r = 19; lit.Quad(flood, p + V(-r, 0, -r), p + V(-r, 0, r), p + V(r, 0, r), p + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                var at = V(541.2f, 0, z); 
+                k.Beside(t => PocketPet.Pole.Stand(t, "cargo", at, Quaternion.identity, 12.2f, Vector3.right, LampGlows, (post, bulb, glare) =>
+                {
+                    post.Cyl(DarkSteel, Vector3.zero, 0.18f, 12, 8, true, 0.5f, 0.1f); post.Box(DarkSteel, V(0.6f, 12, 0), V(1.4f, 0.3f, 1.8f), 0, 0.5f, true, true); bulb.Box(warm, V(0.7f, 11.8f, 0), V(1.1f, 0.12f, 1.5f), 0, 0.5f, false, true);
+                    const float r = 19; Vector3 p = V(14.8f, 0.1f, 0); glare.Quad(flood, p + V(-r, 0, -r), p + V(-r, 0, r), p + V(r, 0, r), p + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                }));
+                Solids.Add(new Rect(at.x - 0.25f, at.z - 0.25f, 0.5f, 0.5f));
             }
-            foreach (var r in lit.Build(g, "Yard lights", false).GetComponentsInChildren<Renderer>()) { r.enabled = false; LampGlows.Add(r); }
             k.Build(g, "Cargo yard", true, true);
         }
 

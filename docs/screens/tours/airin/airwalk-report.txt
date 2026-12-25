@@ -1,0 +1,4 @@
+ok    out of Terminal West Garage and into the terminal without a tap, 2.3 s from the crossing
+ok    out of Terminal East Garage and into the terminal without a tap, 2.3 s from the crossing
+all good
+done

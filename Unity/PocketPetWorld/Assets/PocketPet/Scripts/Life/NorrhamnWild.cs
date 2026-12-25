@@ -34,6 +34,7 @@ namespace PocketPet
             var shoreM = Surf.Get("gravel", "#B9A98A", 1, true) ?? Shapes.Mat(Shapes.Hex("#B9A98A"), 0.05f);
             var rockM = EuroTex.Stone("#8C8884");
             var whiteTrim = Shapes.Mat(Shapes.Hex("#F2F0EA"), 0.3f);
+            Town.GrowWoods(Town.EuroWoods.North);
             int n = 0;
 
             // The lakes: still water over the meadow, a pebble shore, a jetty and a red cabin with a sauna.
@@ -74,38 +75,13 @@ namespace PocketPet
             }
             yield return null;
 
-            // Spruce and birch forest in the southwest around the airport and the lakes.
-            for (float x = -2990; x < -1410; x += 22)
-                for (float z = -1490; z < -270; z += 22)
-                {
-                    float px = x + R(-8, 8), pz = z + R(-8, 8);
-                    if (px > -2780 && px < -1620 && pz > -1290 && pz < -920) continue;      // the airport
-                    if (Mathf.Abs(px + 2150) < 14 && pz > -1000) continue;                  // the airport road
-                    if (pz > -292 && px > -2160) continue;                                  // the lakeshore road
-                    if (InLake(px, pz, 26)) continue;
-                    var k = K(px, pz);
-                    if (rnd.NextDouble() < 0.7f) Spruce(k, P(px, pz), R(0.9f, 1.5f)); else Birch(k, P(px, pz), R(0.9f, 1.3f));
-                    Solid(px - 0.4f, pz - 0.4f, px + 0.4f, pz + 0.4f);
-                    if (++n % 400 == 0) yield return null;
-                }
-            // The mainland past the city's edge: forest, meadows and red houses.
-            for (float x = -2990; x < 2990; x += 26)
-                for (float z = 160; z < 1490; z += 26)
-                {
-                    if (x > NX0 - 30 && x < NX1 + 30 && z < NZ1 + 30) continue;
-                    if (StadsTip.Contains(new Vector2(x, z))) continue;
-                    float px = x + R(-9, 9), pz = z + R(-9, 9);
-                    if (InLake(px, pz, 26)) continue;
-                    var k = K(px, pz);
-                    if (rnd.NextDouble() < 0.012f)
-                    {
-                        Town.EuroCottage(L, Rect.MinMaxRect(px - 5, pz - 3.6f, px + 5, pz + 3.6f), 0, n % 4, n % 5 == 0 ? "#D9A441" : "#8E2A20", 1 + n % 2, n % 3, n, false); Town.EuroTree(L, P(px + 9, pz - 5), Town.EuroPlant.Birch, 9);
-                        continue;
-                    }
-                    if (rnd.NextDouble() < 0.75f) Spruce(k, P(px, pz), R(0.9f, 1.4f)); else Birch(k, P(px, pz), R(0.9f, 1.3f));
-                    Solid(px - 0.4f, pz - 0.4f, px + 0.4f, pz + 0.4f);
-                    if (++n % 400 == 0) yield return null;
-                }
+            // Farms, cottages, the village and its church along the roads, then the forest in whatever is left.
+            yield return Roadside();
+            yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, -1405, -268), Height, (x, z) => z < -1310 ? 0.7f : 1, keep, Town.EuroWoods.North, 11);
+            yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, 160, 2990, 1490), Height, (x, z) => x < -1000 ? 0.9f : x > 1500 ? 0.55f : 0.75f, keep, Town.EuroWoods.North, 12);
+            // Djurö is a park: groves and meadow between the museums, the old village and the fair.
+            var park = new List<Rect> { Rect.MinMaxRect(478, -165, 712, 98), Rect.MinMaxRect(1000, -196, 1296, 94), Rect.MinMaxRect(450, -196, 1300, -184), Rect.MinMaxRect(450, 84, 1300, 100), Rect.MinMaxRect(717, -165, 728, 70), Rect.MinMaxRect(785, -184, 855, -150), Rect.MinMaxRect(880, 30, 950, 70) };
+            yield return Town.EuroForest(L, Djuro, Height, (x, z) => x > 690 && x < 960 ? 0.5f : 0.66f, park, Town.EuroWoods.North, 13);
             yield return null;
 
             // The archipelago: granite islets east of Djurö, out to the open sea.
@@ -128,9 +104,9 @@ namespace PocketPet
                 var k = K(r.center.x, r.center.y);
                 L.Dry.Add(L.R(r.xMin + 3, r.yMin + 3, r.xMax - 3, r.yMax - 3));
                 // Smooth pink-grey granite, worn into long humps by the ice, stepping down into the water.
-                IsletRock(k, r, i);
+                IsletRock(k, r, i); IsletMeadow(k, r, i);
                 // Wind-bent pines and junipers.
-                int trees = Mathf.RoundToInt(r.width * r.height / 500);
+                int trees = Mathf.RoundToInt(r.width * r.height / 260);
                 for (int t = 0; t < trees; t++)
                 {
                     float tx = IR(r.xMin + 6, r.xMax - 6), tz = IR(r.yMin + 6, r.yMax - 6);
@@ -138,6 +114,12 @@ namespace PocketPet
                     float high = IR(5, 8), wide = IR(1.8f, 2.8f); IR(0, 1); IR(0, 1); Town.EuroTree(L, at, wide > 2.5f ? Town.EuroPlant.Birch : Town.EuroPlant.Pine, high);
                     if (t % 2 == 0) Town.EuroTree(L, at + new Vector3(2.2f, 0, 1), Town.EuroPlant.Bush, 1);
                     Solid(tx - 0.3f, tz - 0.3f, tx + 0.3f, tz + 0.3f);
+                }
+                // Heather, juniper and grass in the cracks of the rock, a few of each together.
+                for (int t = 0; t < Mathf.Min(16, r.width * r.height / 260); t++)
+                {
+                    float hx = IR(r.xMin + 7, r.xMax - 7), hz = IR(r.yMin + 7, r.yMax - 7); if (Mathf.Abs(hx - r.center.x) < 11 && Mathf.Abs(hz - r.center.y) < 10) continue;
+                    for (int h = 0; h < 4; h++) Town.EuroTree(L, P(hx + Mathf.Cos(h * 2.4f) * h * 0.7f, hz + Mathf.Sin(h * 2.4f) * h * 0.7f), (t + h) % 3 == 0 ? Town.EuroPlant.Bush : Town.EuroPlant.Flowers, 0.45f + h % 3 * 0.18f);
                 }
                 // A red summer house, a boathouse and a little jetty on every third islet.
                 if (i % 3 == 0 && r.width > 50 && r.height > 40)
@@ -192,11 +174,47 @@ namespace PocketPet
             Town.EuroSwap(L, at, 1, 1.7f, null, (k, p) => { for (int i = 0; i < 22; i++) { float a = i * 2.4f + s, r = 0.9f * Mathf.Sqrt(i / 22f), h = 1 + (i * 7 + s) % 5 * 0.14f; var b = p + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); var t = b + new Vector3(Mathf.Cos(a * 3) * 0.16f, h, Mathf.Sin(a * 3) * 0.16f); k.Tube(g, b, t, 0.012f, 3, false, 0.004f); if (i % 4 == 0) k.Tube(head, t - Vector3.up * 0.05f, t + Vector3.up * 0.14f, 0.022f, 5); } });
         }
 
+        /// A point on the shoreline of an islet: `grow` metres out from its flat back.
+        static Vector3 IsletEdge(Rect r, int seed, int i, float grow, float y)
+        {
+            const int n = 28; float hx = r.width / 2 - 2, hz = r.height / 2 - 2; i = (i + n) % n;
+            float g = i * Mathf.PI * 2 / n, q = Mathf.Pow(Mathf.Pow(Mathf.Abs(Mathf.Cos(g)), 3.2f) + Mathf.Pow(Mathf.Abs(Mathf.Sin(g)), 3.2f), -1 / 3.2f), wob = 0.7f * Mathf.Sin(i * 1.7f + seed) + 0.5f * Mathf.Sin(i * 2.9f + seed * 2);
+            return P(r.center.x, r.center.y) + new Vector3(Mathf.Cos(g) * q * (hx + grow + (grow > 0 ? wob : 0)), y + (grow > 0 && grow < 4 ? wob * 0.12f : 0), Mathf.Sin(g) * q * (hz + grow + (grow > 0 ? wob : 0)));
+        }
+
+        /// How far the turf reaches from the middle of an islet toward its edge: in tongues, down into the hollows.
+        static float Turf(int seed, int i) => 0.66f + 0.11f * Mathf.Sin(i * 0.9f + seed) + 0.08f * Mathf.Sin(i * 2.24f + seed * 3);
+
+        /// The meadow on an islet's back: thin turf over the rock, its edge running out into bare granite.
+        static void IsletMeadow(Kit k, Rect r, int seed)
+        {
+            const int n = 28; var c = P(r.center.x, 0.05f, r.center.y);
+            Vector3 M(int i, float t, float y) { i = (i + n) % n; var p = IsletEdge(r, seed, i, 0, 0); return new Vector3(Mathf.Lerp(c.x, p.x, Turf(seed, i) * t), c.y + y, Mathf.Lerp(c.z, p.z, Turf(seed, i) * t)); }
+            Vector2 T(Vector3 p) => new Vector2(p.x - L.Origin.x, p.z - L.Origin.y) * 0.1f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 a = M(i, 0.92f, 0), b = M(i + 1, 0.92f, 0), a1 = M(i, 1, -0.09f), b1 = M(i + 1, 1, -0.09f);
+                k.Tri(grass, c, b, a, T(c), T(b), T(a)); k.Quad(grass, b1, b, a, a1, T(b1), T(b), T(a), T(a1));
+            }
+        }
+
+        /// An islet from far away: its rock and its meadow, nothing on them.
+        static void IsletTop(Kit k, Rect r, int seed)
+        {
+            const int n = 28; var c = P(r.center.x, r.center.y); Vector2 T(Vector3 p) => new Vector2(p.x - L.Origin.x, p.z - L.Origin.y) / 2;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 a = IsletEdge(r, seed, i, 0, 0), b = IsletEdge(r, seed, i + 1, 0, 0), a1 = IsletEdge(r, seed, i, 6, Town.OceanY - 1.4f), b1 = IsletEdge(r, seed, i + 1, 6, Town.OceanY - 1.4f);
+                k.Tri(granite, c, b, a, T(c), T(b), T(a)); k.Quad(granite, b1, b, a, a1, T(b1), T(b), T(a), T(a1));
+            }
+            IsletMeadow(k, r, seed);
+        }
+
         /// The rock of an islet: a flat back to walk on, its edge running down under the water in rounded shelves.
         static void IsletRock(Kit k, Rect r, int seed)
         {
             var a = Surf.Get("concrete", "#A1958E", 2.4f, true) ?? granite; var b = Surf.Get("concrete", "#8E8580", 2.4f, true) ?? granite; const int n = 28; float hx = r.width / 2 - 2, hz = r.height / 2 - 2; var c = P(r.center.x, r.center.y); float deep = Town.OceanY - 1.4f;
-            Vector3 E(int i, float grow, float y) { i = (i + n) % n; float g = i * Mathf.PI * 2 / n, q = Mathf.Pow(Mathf.Pow(Mathf.Abs(Mathf.Cos(g)), 3.2f) + Mathf.Pow(Mathf.Abs(Mathf.Sin(g)), 3.2f), -1 / 3.2f), wob = 0.7f * Mathf.Sin(i * 1.7f + seed) + 0.5f * Mathf.Sin(i * 2.9f + seed * 2); return c + new Vector3(Mathf.Cos(g) * q * (hx + grow + (grow > 0 ? wob : 0)), y + (grow > 0 && grow < 4 ? wob * 0.12f : 0), Mathf.Sin(g) * q * (hz + grow + (grow > 0 ? wob : 0))); }
+            Vector3 E(int i, float grow, float y) => IsletEdge(r, seed, i, grow, y);
             Vector2 T(Vector3 p) => new Vector2(p.x - L.Origin.x, p.z - L.Origin.y) / 2; var rings = new[] { (0f, 0f), (1.4f, -0.22f), (3f, Town.OceanY * 0.7f), (6f, deep) };
             for (int i = 0; i < n; i++)
             {

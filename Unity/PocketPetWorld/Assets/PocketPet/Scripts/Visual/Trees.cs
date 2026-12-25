@@ -39,6 +39,20 @@ namespace PocketPet
             }
         }
 
+        static Material snowy;
+        /// The same leaves under a load of snow.
+        public static Material Snowy
+        {
+            get { if (snowy == null && Material != null) { snowy = new Material(Material) { name = "Trees in snow" }; snowy.SetFloat("_Snow", 1); } return snowy; }
+        }
+
+        static Material blossom;
+        /// The same leaves as cherry blossom.
+        public static Material Blossom
+        {
+            get { if (blossom == null && Material != null) { blossom = new Material(Material) { name = "Trees in blossom" }; blossom.SetColor("_Bloom", new Color(1, 0.72f, 0.80f, 1)); } return blossom; }
+        }
+
         /// A tree by its old model name, at the bottom middle of holder and about this big. False when
         /// the name isn't one of ours.
         public static bool Grow(Transform holder, string name, Vector3 size, int seed)
@@ -48,17 +62,40 @@ namespace PocketPet
             return true;
         }
 
-        public static void Grow(Transform holder, Kind kind, Vector3 size, int seed)
+        public static void Grow(Transform holder, Kind kind, Vector3 size, int seed, Material coat = null)
         {
-            seed = Mathf.Abs(seed);
-            var set = Set(kind, seed % Grown);
-            var b = set[0].bounds.size; float wide = Mathf.Max(b.x, b.z);
-            float up = (size.y > 0 ? size.y : size.x * 1.8f) / b.y;
+            var set = Set(kind, Mathf.Abs(seed) % Grown);
+            var t = new GameObject("Grown").transform; t.SetParent(holder, false);
+            t.localScale = Fit(set[0].bounds.size, kind, size);
+            Levels(t, set, 0.24f, 0.075f, coat);
+        }
+
+        static Vector3 Fit(Vector3 b, Kind kind, Vector3 size)
+        {
+            float wide = Mathf.Max(b.x, b.z), up = (size.y > 0 ? size.y : size.x * 1.8f) / b.y;
             // Real crowns are wider than the old models': let them be, but never far past the room they were given.
             float side = Mathf.Clamp(Mathf.Max(size.x, size.z) * (kind >= Kind.Shrub ? 1.1f : 1.45f) / wide, up * 0.62f, up * 1.2f);
-            var t = new GameObject("Grown").transform; t.SetParent(holder, false);
-            t.localScale = new Vector3(side, up, side);
-            Levels(t, set, 0.24f, 0.075f);
+            return new Vector3(side, up, side);
+        }
+
+        /// The lightest versions of many trees in one shape, each just where and as big as Grow would stand it:
+        /// what a street or a garden shows until you're near.
+        public static Mesh FromAfar(string name, List<(Kind kind, int seed, Vector3 at, float yaw, Vector3 size)> trees)
+        {
+            var m = new Mix();
+            foreach (var (kind, seed, at, yaw, size) in trees)
+            {
+                int which = Mathf.Abs(seed) % Grown; var by = Fit(Set(kind, which)[0].bounds.size, kind, size);
+                Add(m, Of(kind, which, 2), at, Quaternion.Euler(0, yaw, 0), by);
+            }
+            return Finish(name, m.V, m.N, m.U, m.C, m.T);
+        }
+
+        static void Add(Mix m, Plant plant, Vector3 at, Quaternion turn, Vector3 by)
+        {
+            plant.Read(out var pv, out var pn, out var pu, out var pc, out var pt); int first = m.V.Count;
+            for (int i = 0; i < pv.Count; i++) { m.V.Add(at + turn * Vector3.Scale(pv[i], by)); m.N.Add(turn * pn[i]); m.U.Add(pu[i]); m.C.Add(pc[i]); }
+            foreach (int i in pt) m.T.Add(first + i);
         }
 
         /// One plant of a clump: what, which of its kind, where, turned how far, how big.
@@ -81,13 +118,7 @@ namespace PocketPet
             for (int level = 0; level < 3; level++)
             {
                 var m = set[level] = new Mix();
-                foreach (var s in spots)
-                {
-                    Of(s.Kind, s.Which % Grown, level).Read(out var pv, out var pn, out var pu, out var pc, out var pt);
-                    var turn = Quaternion.Euler(0, s.Yaw, 0); int first = m.V.Count;
-                    for (int i = 0; i < pv.Count; i++) { m.V.Add(s.At + turn * (pv[i] * s.Size)); m.N.Add(turn * pn[i]); m.U.Add(pu[i]); m.C.Add(pc[i]); }
-                    foreach (int i in pt) m.T.Add(first + i);
-                }
+                foreach (var s in spots) Add(m, Of(s.Kind, s.Which % Grown, level), s.At, Quaternion.Euler(0, s.Yaw, 0), Vector3.one * s.Size);
             }
             return set;
         }
@@ -124,22 +155,22 @@ namespace PocketPet
         }
 
         /// Stands a clump up. near and mid are how much of the screen it fills when it gets simpler.
-        public static GameObject Stand(Transform parent, Mesh[] set, Vector3 at, float yaw, float size, string name, float near = 0.55f, float mid = 0.2f)
+        public static GameObject Stand(Transform parent, Mesh[] set, Vector3 at, float yaw, float size, string name, float near = 0.55f, float mid = 0.2f, bool snow = false)
         {
             if (Material == null) return null;
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.localPosition = at; go.transform.localRotation = Quaternion.Euler(0, yaw, 0); go.transform.localScale = Vector3.one * size;
-            Levels(go.transform, set, near, mid);
+            Levels(go.transform, set, near, mid, snow ? Snowy : null);
             return go;
         }
 
-        static void Levels(Transform t, Mesh[] set, float near, float mid)
+        static void Levels(Transform t, Mesh[] set, float near, float mid, Material coat = null)
         {
             var levels = new LOD[set.Length];
             for (int i = 0; i < set.Length; i++)
             {
                 var go = new GameObject(i == 0 ? "Near" : i == 1 ? "Mid" : "Far"); go.transform.SetParent(t, false);
                 go.AddComponent<MeshFilter>().sharedMesh = set[i];
-                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = Material;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = coat != null ? coat : Material;
                 r.shadowCastingMode = i < 2 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 levels[i] = new LOD(i == 0 ? near : i == 1 ? mid : 0.008f, new Renderer[] { r });
             }
