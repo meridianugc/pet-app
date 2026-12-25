@@ -139,7 +139,7 @@ namespace PocketPet
             Stat(1, "beaming-face-with-smiling-eyes", b.lastCustomers.ToString("N0"), b.lastLost > 0 ? b.lastLost + " turned away" : d.Id == "lumen" ? "New users" : "Customers", b.lastLost > 0 ? Hud.Coral : (Color?)null);
             Stat(2, "money-bag", Money(b.lastProfit), "Yesterday", b.lastProfit >= 0 ? Hud.Mint : Hud.Coral);
             Stat(3, "spiral-calendar", Money(b.weekRev), "This week");
-            Stat(4, "man-cook", b.staff.Count.ToString(), "Staff, level " + StaffGrowth.TeamLevel(b) + ", can serve " + Mathf.RoundToInt(cap));
+            Stat(4, "man-cook", b.staff.Count + "  ·  Lv " + TeamLevel(b), "Staff, can serve " + Mathf.RoundToInt(cap));
             // Profit chart, last 14 days.
             var chart = Ui.Panel("Chart", a, new Color(1, 1, 1, 0.05f), false, 2f);
             Ui.Place(chart.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -190), new Vector2(800, 170));
@@ -223,7 +223,7 @@ namespace PocketPet
             for (int i = 0; i < bars.Count; i++) MiniBar(card.transform, 120 + i * 55, 70, 48, bars[i].Item1, bars[i].Item2);
             // What went up last night or this morning.
             if (p.upDay >= 0 && Save.day - p.upDay <= 1)
-                for (int k = 0; k < 3; k++) if ((p.upStats & (1 << k)) != 0) Line(card.rectTransform, "+1", 120 + k * 55, 100, 48, 13, Hud.Mint, true, 16);
+                for (int k = 0; k < 3; k++) if ((p.upStats & (1 << k)) != 0) Line(card.rectTransform, "+1", 120 + k * 55, 98, 48, 16, Hud.Mint, true, 20);
             LevelBadge(card.transform, p);
             return card.transform;
         }
