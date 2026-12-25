@@ -384,7 +384,6 @@ namespace PocketPet
         {
             jumped = (cam - lodAt).sqrMagnitude > 45 * 45; lodAt = cam;
             StreetLod(cam);
-            CrowdTick(cam);
             foreach (var b in CityBlocks)
             {
                 float d = (new Vector2(b.Center.x - cam.x, b.Center.z - cam.z)).magnitude;

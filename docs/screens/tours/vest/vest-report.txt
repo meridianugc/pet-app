@@ -29,3 +29,4 @@ PASS  shot-up armor shows: 6 holes
 PASS  changing to the street vest
 PASS  it comes off when it's shot through
 PASS  SWAT wears a vest
+PASS  the shop's photos are taken

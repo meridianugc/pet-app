@@ -118,8 +118,8 @@ namespace PocketPet
             Put(new[] { "hotTub" }, V(21.5f, 0, 4.6f), 180, V(3.4f, 0.78f, 3.4f), false); BlockRect(19.9f, 3.05f, 23.1f, 6.2f);
             for (int i = 0; i < 2; i++) Shapes.Box(root, P(21.5f, 0.11f + i * 0.11f, 6.62f - i * 0.17f), V(1.5f, 0.22f + i * 0.22f, 0.68f - i * 0.34f), cedar, "Step");
             var tub = Spot("hottub", "Hot tub", V(21.5f, 0, 4.6f), V(3.4f, 0.8f, 3.4f), V(21.5f, 0, 7.5f), 180);
-            tub.Seat = P(21.5f, 0, 5.65f); tub.SeatYaw = 180; tub.SeatHeight = 0.36f;
-            Sitter("soaker", "Casual2_Male", 4, V(20.75f, 0, 3.85f), 45, Gesture.Kind.None, null, 0.36f);
+            tub.Seat = P(21.5f, 0, 5.65f); tub.SeatYaw = 180; tub.SeatHeight = 0.12f;   // low enough that the water comes up to the chest
+            Sitter("soaker", "Casual2_Male", 4, V(20.75f, 0, 3.85f), 45, Gesture.Kind.None, null, 0.12f);
             foreach (var z in new[] { 3.7f, 5.6f }) Put(new[] { "sunLounger" }, V(25.0f, 0, z), 270, V(0.72f, 0.95f, 1.95f));
             Put(new[] { "sideTable" }, V(25.4f, 0, 4.65f), 270, V(0.42f, 0.44f, 0.42f)); Sitter("sunbather", "OldClassy_Female", 8, V(24.75f, 0, 5.6f), 270, Gesture.Kind.Text, null, 0.42f);
 
@@ -139,7 +139,8 @@ namespace PocketPet
             UpperWall(P(0.06f, H / 2, 15.5f), V(0.08f, H, 5), cedar); UpperWall(P(2, H / 2, 17.93f), V(4, H, 0.08f), cedar); UpperWall(P(2, 2.6f, 15.5f), V(4, 0.08f, 5), cedar);
             BoardLines(false, 0.1f, 13.06f, 17.9f, 1, gap); BoardLines(false, 3.94f, 13.06f, 17.9f, -1, gap); BoardLines(true, 17.89f, 0.1f, 3.9f, -1, gap);
             Put(new[] { "saunaBench" }, V(2, 0, 17.25f), 180, V(3.8f, 0.92f, 1.25f)); BlockRect(0, 16.7f, 3.9f, 18); Put(new[] { "saunaStove" }, V(0.65f, 0, 13.7f), 90, V(0.85f, 1.05f, 0.85f)); BlockRect(0.2f, 13.2f, 0.9f, 13.9f);
-            Skin.Tall.Add(Shapes.Box(root, P(2, 2.5f, 17.8f), V(3.6f, 0.03f, 0.03f), Shapes.Glow(Shapes.Hex("#FFB56A")), "Warm strip")); Sitter("sauna1", "Casual_Bald", 5, V(1.1f, 0, 17.0f), 180, Gesture.Kind.None, null, 0.46f);
+            Skin.Tall.Add(Shapes.Box(root, P(2, 2.5f, 17.8f), V(3.6f, 0.03f, 0.03f), Shapes.Glow(Shapes.Hex("#FFB56A")), "Warm strip")); Sitter("sauna1", "Casual2_Male", 5, V(1.1f, 0, 17.0f), 180, Gesture.Kind.None, null, 0.46f);
+            Shapes.RoundedBox(root, P(1.1f, 0.62f, 16.72f), V(0.46f, 0.05f, 0.5f), Surf.Get("weave", "#F3F1EA"), "Lap towel", false, 0.02f); Shapes.RoundedBox(root, P(1.1f, 0.42f, 16.46f), V(0.46f, 0.4f, 0.04f), Surf.Get("weave", "#F3F1EA"), "Lap towel", false, 0.02f);
 
             // Massage room.
             Look.Ground(root, new Rect(O.x + 4.05f, O.z + 13.05f, 3.9f, 4.9f), 0.008f, Surf.Get("planks", "#7C5C40"), "Massage floor");
