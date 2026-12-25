@@ -55,6 +55,7 @@ namespace PocketPet
             Shooting = File.Exists(Path.Combine(Application.persistentDataPath, "shots.flag"));
             // The flag file can name one tour, so a test build never has to be changed back before TestFlight.
             if (Shooting) { var tour = File.ReadAllText(Path.Combine(Application.persistentDataPath, "shots.flag")).Trim(); if (tour != "") OnlyShots = tour; }
+            CameraRig.Touring = Shooting && !(OnlyShots ?? "").StartsWith("eyes");
             if (OnlyShots == "walls") MeshDiet.Off = true;   // the wall audit reads meshes back
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.playOnAwake = false;
@@ -107,7 +108,7 @@ namespace PocketPet
             Hud.SpeedPicked += SetSpeed;
             Hud.SkillsPressed += Hud.ShowSkills;
             Hud.PhonePressed += OpenPhone;
-            Hud.FindPressed += () => { Rig.FollowTarget = You.transform; Rig.Distance = 9; };
+            Hud.FindPressed += SwitchView;
             Hud.CancelPressed += i => You.Cancel(i);
             Hud.RunToggled += on => You.Run = on;
             You.Driving = true;   // the thumbstick is always live on foot
@@ -116,6 +117,7 @@ namespace PocketPet
             You.Finished += OnDoorFinished;
             SetSpeed(1);
 
+            if (CameraRig.FirstPerson) { Rig.FollowTarget = You.transform; Rig.Snap(); }
             if (!Save.created && !Shooting) OpenCreator();
             if (Shooting) StartCoroutine(Shots());
         }
@@ -213,7 +215,9 @@ namespace PocketPet
             Save.dogFood = Mathf.Clamp(Save.dogFood - minutes / 60f * 1.0f, 0, 100);
             Save.dogFun = Mathf.Clamp(Save.dogFun - minutes / 60f * 1.1f, 0, 100);
             Save.dogLove = Mathf.Clamp(Save.dogLove - minutes / 60f * 0.5f, 0, 100);
+            EyesBefore();
             try { if (!InCar && !InBootCamp && !armyScript) You.Tick(doing, this); } catch (Exception e) { Broke("You.Tick", e); }
+            EyesAfter();
             try { PerfLog.At("TownTick"); TownTick(); } catch (Exception e) { Broke("TownTick", e); }
             try { PerfLog.At("DoorsTick"); DoorsTick(); } catch (Exception e) { Broke("DoorsTick", e); }
             try { PerfLog.At("WorkTick"); WorkTick(minutes, minuteBefore); } catch (Exception e) { Broke("WorkTick", e); }
@@ -274,12 +278,14 @@ namespace PocketPet
                 {
                     var v = Hud.Stick.Value;
                     if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you
+                    v = EyesWalk(v);
                     var yaw = Quaternion.Euler(0, Rig.Yaw, 0);
                     You.Drive(TipsyWalk(yaw * new Vector3(v.x, 0, v.y)));
                     Rig.IgnoreFinger = Hud.Stick.Finger;
                 }
             }
             catch (Exception e) { Broke("walk", e); }
+            try { EyesTick(); } catch (Exception e) { Broke("EyesTick", e); }
             PerfLog.At("");      // the rest of the frame is drawing, loading and coroutines
 
             saveClock += Time.unscaledDeltaTime;
@@ -407,6 +413,8 @@ namespace PocketPet
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
+                // Looking down at yourself: your own feet are you.
+                if (Rig.Eyes && Rig.ShoulderPitch > 38 && Flat(p - You.transform.position).magnitude < 0.6f) { OpenSelfMenu(screen); return; }
                 if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || (!Town.Walkable(p) && ParkingGarage.At(p) == null))) return;
                 var way = Inside ? null : ParkingGarage.Route(You.transform.position, p, ParkingGarage.FootY);
                 if (way != null && way.Count == 0) return;      // no way there on this level
@@ -776,7 +784,7 @@ namespace PocketPet
             Save.Write();
             Hud.Root.gameObject.SetActive(true);
             Rig.Yaw = 30; Rig.Pitch = 52; Rig.Distance = 14; Rig.Focus = You.transform.position;
-            Rig.FollowTarget = null;
+            Rig.FollowTarget = CameraRig.FirstPerson ? You.transform : null;
             SetSpeed(1);
             Toast("Welcome home, " + Save.name + "! Tap anything to see what you can do.");
             Hud.Say("Home sweet home.");
@@ -846,6 +854,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
+            if (OnlyShots == "eyes1" || OnlyShots == "eyes2") { yield return EyesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("pass")) { yield return PassShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "impact") { yield return ImpactShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

@@ -131,6 +131,7 @@ namespace PocketPet
                     TryWall(c, c + Vector2Int.right);
                     TryWall(c, c + Vector2Int.up);
                 }
+            BuildRoof();
         }
 
         static readonly Material Trim = Shapes.Mat(Shapes.Hex("#FFFFFF"), 0.5f);
@@ -216,6 +217,7 @@ namespace PocketPet
         {
             if (cam == null) return;
             Vector3 forward = cam.transform.forward; forward.y = 0; forward.Normalize();
+            RoofOverTick();
             foreach (var wall in walls)
             {
                 var far = Vector3.Dot(HouseGrid.ToWorld(wall.A) - wall.Center, forward) > 0 ? wall.A : wall.B;
@@ -228,8 +230,9 @@ namespace PocketPet
                     float t = Mathf.Clamp01(Vector3.Dot(wall.Center - a, ab) / Mathf.Max(ab.sqrMagnitude, 0.001f));
                     cut = t > 0.02f && t < 0.98f && (a + ab * t - wall.Center).magnitude < 1.0f;
                 }
+                if (roofed) cut = false;
                 float target = cut ? CutHeight / WallHeight : 1;
-                wall.Shown = Mathf.MoveTowards(wall.Shown, target, Time.unscaledDeltaTime * 3f);
+                wall.Shown = Mathf.MoveTowards(wall.Shown, target, Time.unscaledDeltaTime * (roofed ? 100 : 3f));
                 wall.Holder.localScale = new Vector3(1, wall.Shown, 1);
             }
             RoofTick();

@@ -474,6 +474,8 @@ namespace PocketPet
             jump *= Mathf.Exp(-dt * 13);
             var level = Quaternion.Euler(0, Owner.eulerAngles.y, 0);
             var yaw = Quaternion.Euler(Pitch, Owner.eulerAngles.y, 0);
+            if (moved != null) { moved.localPosition = movedFrom; moved = null; }
+            if (InView(level, dt)) return;
             bool busy = body != null && (body.Current == "roll" || body.Current == "victory" || body.Current == "punch");
             if (body != null && body.Real && !body.Limp && !busy && body.Body.localRotation == Quaternion.identity && (longGun || up > 0.02f || Reload > 0))
             {
@@ -520,6 +522,85 @@ namespace PocketPet
             if (body != null) { body.Grip(side > 0 ? 1 : 0, body.Limp ? 0.4f : 1); body.Grip(side > 0 ? 0 : 1, 0); }
             // Down at your side, the barrel points at the ground.
             transform.SetPositionAndRotation(Hand.position + yaw * Offset, Raise >= 0 && !longGun ? level * Quaternion.Euler(58, -8, 0) : yaw);
+        }
+
+        // ---------- First person ----------
+
+        Transform moved; Vector3 movedFrom;      // the shoulder that leaned after the hand
+        float sights = -1;                       // how high the sights sit over the grip
+        Vector3 swing; Quaternion lastEye = Quaternion.identity;
+
+        /// How high the top of the gun is, which is where you look along.
+        float Sights()
+        {
+            if (sights >= 0) return sights;
+            float top = 0.05f;
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer) continue;
+                var b = r.localBounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    top = Mathf.Max(top, (Quaternion.Inverse(transform.rotation) * (r.transform.TransformPoint(c) - transform.position)).y);
+                }
+            }
+            return sights = Mathf.Min(top, 0.24f);
+        }
+
+        /// Your own gun while you look through your own eyes: held in front of the view, and up to the eye to aim.
+        bool InView(Quaternion level, float dt)
+        {
+            var eye = CameraRig.EyeCam;
+            if (eye == null || Owner != Avatar.Player || body == null || GetComponent<GunTag>() == null || !body.Real || body.Limp || Blind || over > 0.01f || body.Current == "roll" || body.Body.localRotation != Quaternion.identity) return false;
+            if (!longGun && up <= 0.02f && Reload <= 0) return false;
+            float r = Mathf.SmoothStep(0, 1, up), a = CameraRig.EyeAim * r, work = Reload > 0 ? Mathf.Min(Ease(0, 0.14f, Reload), 1 - Ease(0.86f, 1, Reload)) : 0;
+            a *= 1 - work;
+            var look = eye.rotation;
+            // The gun trails a little behind a quick turn.
+            var d = Quaternion.Inverse(lastEye) * look; lastEye = look;
+            float dy = Mathf.DeltaAngle(0, d.eulerAngles.y), dx = Mathf.DeltaAngle(0, d.eulerAngles.x);
+            if (Mathf.Abs(dy) > 40) dy = 0;
+            swing = Vector3.Lerp(Vector3.ClampMagnitude(swing + new Vector3(-dx, -dy, 0) * 0.35f, 5), Vector3.zero, 1 - Mathf.Exp(-dt * 10));
+            float s = longGun ? 1 : side;
+            var low = longGun ? new Vector3(0.12f, -0.27f, 0.3f) : new Vector3(0.15f * s, -0.32f, 0.3f);
+            var hip = longGun ? new Vector3(0.105f, -0.165f, 0.25f) : new Vector3(0.085f * s, -0.135f, 0.4f);
+            var up1 = new Vector3(0, -Sights() - 0.014f, longGun ? 0.2f : 0.42f);
+            var at = Vector3.Lerp(Vector3.Lerp(low, hip, Mathf.Max(r, work)), up1, a);
+            var grip = eye.position + look * at;
+            var ahead = Quaternion.LookRotation(eye.position + look * Vector3.forward * 30 - grip, look * Vector3.up);
+            var turn = Quaternion.Slerp(look * Quaternion.Euler(24, longGun ? -26 : 0, 0), ahead, Mathf.Max(r, work * 0.8f)) * Quaternion.Euler(swing * (1 - a * 0.7f));
+            grip += look * new Vector3(-0.03f * s, 0.02f, -0.02f) * work; turn *= Quaternion.Euler(-14 * work, 0, 32 * work);
+            grip -= turn * Vector3.forward * 0.045f * jump; turn *= Quaternion.Euler((longGun ? -2.6f : -9) * jump * (1 - a * 0.5f), 0, 0);
+            transform.SetPositionAndRotation(grip, turn);
+
+            var upper = Hand.parent.parent; var other = leftHand.parent.parent;
+            Reach2(upper, Hand.parent, Hand, grip + turn * (longGun ? new Vector3(0.028f, -0.012f, -0.08f) : new Vector3(0.028f * side, -0.004f, -0.075f)), look * new Vector3(0.7f * side, -1, -0.2f));
+            body.TurnHand(Hand, turn * new Vector3(-side, 0.1f, 0), turn * new Vector3(0, -0.35f, 1), Mathf.Max(longGun ? 1 : r, work)); body.Grip(side > 0 ? 1 : 0, 1);
+            if (Solo) return true;
+            var hold = longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.034f, -0.018f, -0.022f);
+            var rest = grip + turn * hold; float free = longGun ? 1 : Mathf.Max(r, work);
+            if (work > 0)
+            {
+                var well = grip + turn * (longGun ? new Vector3(-0.02f, -0.09f, 0.13f) : new Vector3(-0.01f, -0.12f, -0.02f));
+                var belt = eye.position + look * new Vector3(-0.2f, -0.5f, 0.2f);
+                rest = Vector3.Lerp(rest, well, Ease(0.05f, 0.2f, Reload)); rest = Vector3.Lerp(rest, belt, Ease(0.22f, 0.42f, Reload));
+                rest = Vector3.Lerp(rest, well, Ease(0.46f, 0.7f, Reload)); rest = Vector3.Lerp(rest, grip + turn * hold, Ease(0.8f, 0.96f, Reload));
+            }
+            Reach(other, leftHand.parent, leftHand, Vector3.Lerp(leftHand.position, rest, free), look * new Vector3(-0.5f, -1, 0));
+            if (longGun) body.TurnHand(leftHand, turn * new Vector3(0.25f, 1, 0), turn * new Vector3(0.55f, 0.1f, 0.8f), free);
+            else body.TurnHand(leftHand, turn * new Vector3(1, 0.1f, 0.1f), turn * new Vector3(0.25f, -0.3f, 1), free);
+            body.Grip(0, free);
+            return true;
+        }
+
+        /// The hand stays on the grip even when the view leaves the shoulder a little behind.
+        void Reach2(Transform upper, Transform lower, Transform hand, Vector3 to, Vector3 hint)
+        {
+            float arm = (lower.position - upper.position).magnitude + (hand.position - lower.position).magnitude - 0.01f;
+            var d = to - upper.position;
+            if (d.magnitude > arm) { moved = upper; movedFrom = upper.localPosition; upper.position += d.normalized * Mathf.Min(d.magnitude - arm, 0.25f); }
+            Reach(upper, lower, hand, to, hint);
         }
 
         /// Bends an arm so the hand lands on a point, elbow toward the hint.

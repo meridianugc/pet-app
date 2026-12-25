@@ -376,7 +376,8 @@ namespace PocketPet
             phoneBadgeText = Ui.Label("N", phoneBadge.transform, "", 18, Color.white, true);
             Ui.Stretch(phoneBadgeText.rectTransform);
             phoneBadge.gameObject.SetActive(false);
-            AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Find me");
+            AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Third person");
+            viewIcon = findImg.transform.Find("Icon").GetComponent<Image>(); viewText = findImg.transform.Find("Caption").GetComponent<Text>();
 
             // Joystick mode.
             walkUi = Ui.Rect("Walk", safe);
@@ -442,6 +443,17 @@ namespace PocketPet
         }
 
         bool running;
+
+        Image viewIcon; Text viewText;
+        int viewShown = -1;
+        /// The view button shows what a tap changes to: 0 back to you, 1 behind you, 2 through your eyes.
+        public void ShowView(int next)
+        {
+            if (viewIcon == null || next == viewShown) return;
+            viewShown = next;
+            viewIcon.sprite = Icons.Get(next == 0 ? "find" : next == 1 ? "person" : "eye");
+            viewText.text = next == 0 ? "Find me" : next == 1 ? "Third person" : "First person";
+        }
 
         public static void AddCaption(Transform t, string text)
         {
