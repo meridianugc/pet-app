@@ -89,7 +89,7 @@ namespace PocketPet
 
         Avatar dragging; Dumping dumping;
         Avatar bodyNear; Vector3? binNear; bool trunkNear;
-        Vector3 dragFeet, dragSmear; float dragLong, dragGround; Quaternion dragTurn; Vector3 dragRoot; bool dragBloody; float dragSeen;
+        Vector3 dragFeet, dragSmear; float dragLong, dragGround; bool dragBloody; float dragSeen;
         const int TrunkHolds = 2;
 
         static Vector3 Trunk(Car car) { var b = Catalog.LocalBounds(car.Body, car.Body); return car.Body.TransformPoint(new Vector3(b.center.x, 0, b.min.z - 0.35f)); }
@@ -101,29 +101,62 @@ namespace PocketPet
             if (bodyNear != null) PickUp(bodyNear);
         }
 
+        class DragBone { public Transform T; public Vector3 AtFrom, AtTo; public Quaternion From, To; }
+        readonly List<DragBone> dragBones = new List<DragBone>(); Transform dragBody; Vector3 dragHeel, dragShoulder, dragRootFrom; Quaternion dragTurnFrom; float dragIn;
+        const float DragLean = 45, DragLegs = 14;       // how steep the back is while you hold them up, and the legs trailing behind
+
+        /// However they fell, held under the arms they hang the same way: leaning back on you, chin on the chest, arms
+        /// down and heels along the ground. The bones ease over into that.
         void PickUp(Avatar a)
         {
             var rig = a.GetComponent<Ragdoll>(); if (rig == null) return;
-            rig.Rest(); Transform chest = null, hips = null; var feet = Vector3.zero; int n = 0;
-            foreach (var t in a.Body.GetComponentsInChildren<Transform>()) { if (t.name == "Torso") chest = t; else if (t.name == "Hips") hips = t; else if (t.name == "Foot.L" || t.name == "Foot.R") { feet += t.position; n++; } }
-            if (chest == null || hips == null || n == 0) return;
+            rig.Rest(); var bone = new Dictionary<string, Transform>(); foreach (var t in a.Body.GetComponentsInChildren<Transform>()) if (!bone.ContainsKey(t.name)) bone[t.name] = t;
+            foreach (var n in new[] { "Hips", "Torso", "Neck", "UpperArm.L", "UpperArm.R", "LowerArm.L", "LowerArm.R", "Fist.L", "Fist.R", "UpperLeg.L", "UpperLeg.R", "Foot.L", "Foot.R" }) if (!bone.ContainsKey(n)) return;
             LeaveCover(); aimHeld = aimOn = blockHeld = false; crouched = false; You.ResetAll();
-            feet /= n; var along = Flat(chest.position - feet); if (along.sqrMagnitude < 0.09f) along = Flat(chest.position - hips.position); if (along.sqrMagnitude < 0.01f) along = Vector3.forward;
-            dragging = a; dragGround = a.transform.position.y; dragFeet = new Vector3(feet.x, dragGround, feet.z); dragLong = Mathf.Clamp(along.magnitude, 0.5f, 1.35f);
-            var inv = Quaternion.Inverse(Quaternion.LookRotation(along)); dragTurn = inv * a.transform.rotation; dragRoot = inv * (a.transform.position - dragFeet);
-            dragBloody = a.GetComponent<BloodPool>() != null; dragSmear = chest.position; dragSeen = Time.time + 1;
+            var chest = bone["Torso"].position; var root = a.transform; float ground = root.position.y;
+
+            // The pose, worked out standing up, with the root as the measure of right, up and ahead.
+            dragBones.Clear(); foreach (var t in a.Body.GetComponentsInChildren<Transform>()) if (t != a.Body) dragBones.Add(new DragBone { T = t, AtFrom = t.localPosition, From = t.localRotation });
+            a.BonesBack();
+            foreach (var s in new[] { "L", "R" })
+            {
+                bone["UpperLeg." + s].rotation = Quaternion.AngleAxis(DragLegs - DragLean, root.right) * bone["UpperLeg." + s].rotation;
+                Transform up = bone["UpperArm." + s], low = bone["LowerArm." + s], hand = bone["Fist." + s]; float side = Mathf.Sign(Vector3.Dot(up.position - chestMid(), root.right));
+                var down = (-root.up - root.forward * 0.55f + root.right * side * 0.6f).normalized; up.rotation = Quaternion.FromToRotation(low.position - up.position, down) * up.rotation;
+                down = (-root.up * 0.9f - root.forward * 0.7f + root.right * side * 0.25f).normalized; low.rotation = Quaternion.FromToRotation(hand.position - low.position, down) * low.rotation;
+            }
+            Vector3 chestMid() => (bone["UpperArm.L"].position + bone["UpperArm.R"].position) / 2;
+            bone["Neck"].rotation = Quaternion.AngleAxis(38, root.right) * Quaternion.AngleAxis(12, root.forward) * bone["Neck"].rotation;
+            var inv = Quaternion.Inverse(root.rotation); dragShoulder = inv * (chestMid() - root.position); dragHeel = inv * ((bone["Foot.L"].position + bone["Foot.R"].position) / 2 - root.position);
+            foreach (var b in dragBones) { b.AtTo = b.T.localPosition; b.To = b.T.localRotation; b.T.localPosition = b.AtFrom; b.T.localRotation = b.From; }
+
+            var along = Flat(chest - You.transform.position); if (along.sqrMagnitude < 0.01f) along = You.transform.forward;       // they end up between you and where they lay
+            dragging = a; dragBody = bone["Hips"].parent; dragIn = 0; dragRootFrom = root.position; dragTurnFrom = root.rotation; dragGround = ground;
+            dragLong = Flat(DragTurn(Vector3.forward) * (dragShoulder - dragHeel)).magnitude; dragFeet = You.transform.position + along.normalized * (0.5f + dragLong); dragFeet.y = ground;
+            dragBloody = a.GetComponent<BloodPool>() != null; dragSmear = chest; dragSeen = Time.time + 1;
             Sfx("body_drag", 0.4f); if (dragBloody) Bloody(0.12f);
+        }
+
+        /// On their back with the head toward you, leaning up into your hands.
+        static Quaternion DragTurn(Vector3 way)
+        {
+            float a = DragLean * Mathf.Deg2Rad; return Quaternion.LookRotation(Vector3.up * Mathf.Cos(a) - way * Mathf.Sin(a), way * Mathf.Cos(a) + Vector3.up * Mathf.Sin(a));
         }
 
         void DropBody(bool lay = true)
         {
             if (dragging == null) return;
-            // Lay them flat again.
-            if (lay) { var me = You.transform.position; var way = Flat(me + You.transform.forward * 0.55f - dragFeet); if (way.sqrMagnitude < 0.01f) way = You.transform.forward; var flat = Quaternion.LookRotation(way); dragging.transform.SetPositionAndRotation(dragFeet + flat * dragRoot, flat * dragTurn); }
-            dragging = null; dragPull = Vector3.zero; if (You.Look != null) WoundPose.On(You.Look).Bend = 0;
+            if (lay && dragBody != null && dragging.TryGetComponent<Ragdoll>(out var rig))
+            {
+                // Their root stands up straight again under them, and the body itself slumps from where you held it.
+                var root = dragging.transform; var way = Flat(root.up); Vector3 at = dragBody.position; var turn = dragBody.rotation;
+                root.SetPositionAndRotation(new Vector3(at.x, dragGround, at.z), Quaternion.LookRotation(way.sqrMagnitude < 0.01f ? You.transform.forward : -way)); dragBody.SetPositionAndRotation(at, turn);
+                rig.Loose(root.position, way.normalized);
+            }
+            dragging = null; dragBody = null; dragBones.Clear(); if (You.Look != null) WoundPose.On(You.Look).Bend = 0;
         }
 
-        Vector3 dragPull; float dragSound;
+        float dragSound;
 
         void BodiesTick(float dt, bool show)
         {
@@ -138,15 +171,14 @@ namespace PocketPet
 
             // You walk backward and they come after you, heels on the ground.
             lastShotAt = Mathf.Max(lastShotAt, Time.time - 6);
-            // The ground is where they fell. Their own height goes up as they tilt, and reading it back every frame floats them away.
-            float ground = dragGround; var hold = me + You.transform.forward * 0.55f; hold.y = ground;
-            var pull = Flat(hold - dragFeet); if (pull.sqrMagnitude < 0.01f) pull = You.transform.forward;
+            float ground = dragGround; var hold = me + You.transform.forward * 0.5f; hold.y = ground;
+            var pull = Flat(hold - dragFeet); if (pull.sqrMagnitude < 0.01f) pull = -You.transform.forward;
             var way = pull.normalized; var feet = hold - way * dragLong; feet.y = ground;
             float moved = Flat(feet - dragFeet).magnitude; if (moved > 1.5f) { DropBody(); return; }
-            dragFeet = feet;
-            float up = Mathf.Asin(Mathf.Clamp(0.6f / Mathf.Max(0.5f, dragLong), 0, 0.6f)) * Mathf.Rad2Deg;
-            var turn = Quaternion.LookRotation(way) * Quaternion.Euler(-up, 0, 0);
-            dragging.transform.SetPositionAndRotation(dragFeet + turn * dragRoot, turn * dragTurn);
+            dragFeet = feet; dragIn = Mathf.MoveTowards(dragIn, 1, dt / 0.55f); float ease = Mathf.SmoothStep(0, 1, dragIn);
+            var turn = DragTurn(way); var root = hold - Flat(turn * dragShoulder); root.y = ground + 0.09f - (turn * dragHeel).y;
+            dragging.transform.SetPositionAndRotation(Vector3.Lerp(dragRootFrom, root, ease), Quaternion.Slerp(dragTurnFrom, turn, ease));
+            foreach (var b in dragBones) if (b.T != null) { b.T.localPosition = Vector3.Lerp(b.AtFrom, b.AtTo, ease); b.T.localRotation = Quaternion.Slerp(b.From, b.To, ease); }
             You.AimYaw = Quaternion.LookRotation(Flat(dragFeet - me) + Vector3.forward * 1e-4f).eulerAngles.y; GunPose.On(You.Look).Strafe = true;
             WoundPose.On(You.Look).Bend = Mathf.MoveTowards(WoundPose.On(You.Look).Bend, 1.15f, dt * 3);
             if (dragging.TryGetComponent<Corpse>(out var keep)) keep.Stay();
