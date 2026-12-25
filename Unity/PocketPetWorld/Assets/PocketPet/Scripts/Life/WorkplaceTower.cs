@@ -355,7 +355,9 @@ namespace PocketPet
         void UpperWall(Vector3 at, Vector3 size, Material m)
         {
             if (Skin == null) return;
-            tallWalls.Box(m, at, size, 0, 0.5f, true, true);
+            // Rooms outside the towers use this too, and they have no shared wall shape.
+            if (tallWalls != null) tallWalls.Box(m, at, size, 0, 0.5f, true, true);
+            else Skin.Tall.Add(Shapes.Box(root, at, size, m, "Upper wall"));
         }
 
         void TowerLights(float warmth)
