@@ -1,7 +1,5 @@
 homesites
 homerooms
-warehouse
 homeride
 homeabroad
-
-
+memory
