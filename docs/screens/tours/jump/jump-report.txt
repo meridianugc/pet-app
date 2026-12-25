@@ -1,10 +1,57 @@
-FAIL  walking jump keeps moving  (0.0 m)
-PASS  walking jump leaves the ground and shows  (0.55 m, 100% of it)
-FAIL  runs on after landing  (idle)
-FAIL  running jump keeps moving  (0.0 m)
-PASS  running jump leaves the ground and shows  (0.55 m, 100% of it)
-FAIL  runs on after landing  (idle)
-PASS  just walking into the wall still stops you  (216.6, 0.0, 669.8)
-FAIL  the button offers to climb over  (up)
-FAIL  over the wall from a standstill, stick held  (216.6, 0.0, 669.8, feet up to 0.55)
-FAIL  feet clear the wall  (0.55)
+PASS  walking jump keeps moving  (2.5 m)
+PASS  walking jump leaves the ground and shows  (0.63 m, 100% of it)
+PASS  runs on after landing  (run)
+PASS  running jump keeps moving  (5.0 m)
+PASS  running jump leaves the ground and shows  (0.75 m, 100% of it)
+PASS  runs on after landing  (run)
+PASS  just walking into the wall still stops you  (221.3, 0.0, 669.8)
+PASS  the button offers to climb over  (vault)
+PASS  over the wall from a standstill, stick held  (222.6, 0.0, 669.8, feet up to 1.15)
+PASS  feet clear the wall  (1.15)
+PASS  over the wall at a run  (222.5, 0.0, 669.8)
+PASS  back in over the same wall  (221.5, 0.0, 669.8)
+PASS  jumping on an upper floor  (0.63 m, floor 4.0)
+PASS  off level 2, down to the street  (223.6, 0.0, 670.0, health 100)
+PASS  one floor doesn't hurt  (100)
+PASS  off level 5, down to the street  (223.6, 0.0, 669.8, health 22)
+PASS  four floors hurt but don't kill  (22)
+      Maple City Garage: out over the wall at 8 of 8 spots
+PASS  Maple City Garage lets you out over most of its walls  (8/8)
+      Skyline Garage: out over the wall at 8 of 8 spots
+PASS  Skyline Garage lets you out over most of its walls  (8/8)
+      Terminal West Garage: out over the wall at 8 of 8 spots
+PASS  Terminal West Garage lets you out over most of its walls  (8/8)
+      Terminal East Garage: out over the wall at 8 of 8 spots
+PASS  Terminal East Garage lets you out over most of its walls  (8/8)
+Gun probe: works
+      12, -50  1.8 m deep, 1.56 m tall, went over
+      20, -34  0.2 m deep, no way over
+      29, -34  0.2 m deep, 0.81 m tall, went over
+      12, -34  0.2 m deep, no way over
+      24, -32  0.2 m deep, 0.94 m tall, went over
+      16, -32  0.2 m deep, no way over
+      24, -32  0.2 m deep, 0.94 m tall, went over
+      -58, -71  1.0 m deep, 1.44 m tall, went over
+      -39, -55  1.1 m deep, 1.06 m tall, went over
+      -38, -55  0.8 m deep, 1.06 m tall, went over
+      -40, -51  0.3 m deep, no way over
+      -32, -55  0.2 m deep, no way over
+      -32, -55  0.8 m deep, no way over
+      -32, -55  0.5 m deep, no way over
+      274, -105  0.2 m deep, no way over
+      267, -105  1.4 m deep, 1.56 m tall, went over
+      252, -89  0.2 m deep, no way over
+      262, -105  1.4 m deep, 1.56 m tall, went over
+      264, -119  1.4 m deep, no way over
+      245, -105  1.4 m deep, no way over
+      259, -119  1.4 m deep, no way over
+      122, -22  0.3 m deep, no way over
+      125, -25  0.3 m deep, no way over
+      122, -29  0.3 m deep, no way over
+      106, -32  0.2 m deep, no way over
+      102, -34  0.2 m deep, no way over
+      98, -32  0.2 m deep, no way over
+      98, -32  0.2 m deep, no way over
+PASS  never ends up inside something  (0 times)
+PASS  got over low things in town  (9 climbed, 19 too tall)
+ALL PASSED
