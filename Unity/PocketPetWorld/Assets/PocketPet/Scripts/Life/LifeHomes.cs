@@ -277,7 +277,7 @@ namespace PocketPet
         {
             ("sofa", "sofa"), ("ptv", "sofa"), ("tv", "tv"), ("ptv", "tv"), ("armchair", "armchair"), ("nook", "armchair"), ("hidebook", "bookcase"), ("radio", "radio"), ("records", "radio"),
             ("fridge", "fridge"), ("pkitchen", "fridge"), ("stove", "stove"), ("pkitchen", "stove"), ("sink", "ksink"), ("pkitchen", "ksink"), ("coffee", "coffee"), ("pkitchen", "coffee"),
-            ("table", "table"), ("pkitchen", "table"), ("bed", "bed"), ("pbed", "bed"), ("dresser", "dresser"), ("vanity", "dresser"), ("pbed", "dresser"), ("toilet", "toilet"), ("tub", "shower"), ("shower", "shower"),
+            ("table", "table"), ("pkitchen", "table"), ("bed", "bed"), ("pbed", "bed"), ("dresser", "dresser"), ("vanity", "dresser"), ("pbed", "dresser"), ("toilet", "toilet"), ("shower", "shower"), ("tub", "shower"),
             ("pbath", "toilet"), ("pbath", "shower"), ("pbath", "bsink"), ("bsink", "bsink"), ("desk", "computer"), ("journal", "computer"), ("pdesk", "computer"), ("computer", "computer"),
             ("manorsofa", "sofa"), ("manorsofa", "tv"), ("manorkitchen", "fridge"), ("manorkitchen", "stove"), ("manorkitchen", "ksink"), ("manorkitchen", "coffee"), ("manorkitchen", "table"), ("manorbed", "bed"), ("manordresser", "dresser"), ("manorshower", "shower"), ("manorshower", "bsink"), ("manortoilet", "toilet"), ("manorterrace", "mat"),
             ("mail", "mailbox"), ("garagebench", "garagebench"),
