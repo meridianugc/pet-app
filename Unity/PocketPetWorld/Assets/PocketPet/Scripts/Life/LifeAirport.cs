@@ -642,6 +642,7 @@ namespace PocketPet
             else if (land.Id == "sweden") yield return Norrhamn.Build(land);
             else if (land.Id == "norrland") yield return Norrland.Build(land);
             WireLand(land);
+            Town.LandBasements(land); WireBasements(true);
             land.Built = true;
             land.Root.gameObject.SetActive(Abroad.Here == land);
             done?.Invoke();

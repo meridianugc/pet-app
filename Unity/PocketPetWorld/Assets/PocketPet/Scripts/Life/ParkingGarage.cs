@@ -12,7 +12,7 @@ namespace PocketPet
     ///   nose, a second aisle, then the ramps. Every ramp climbs from the west end to the east end;
     ///   the lanes across both ends link the aisles to the ramps. Cars and people come and go
     ///   through the two gates at street level; people can also use the two doorways by the elevator.
-    public class ParkingGarage
+    public class ParkingGarage : IBays
     {
         public const float W = 44, D = 40, H = 4, Slab = 0.35f;
         public const float RampA = 9, RampB = 35, Div = 31;
@@ -34,8 +34,8 @@ namespace PocketPet
         /// Your own cars standing in the bays (walkers go round them).
         public static readonly List<(Vector3 at, bool alongZ)> OwnCars = new List<(Vector3, bool)>();
 
-        public int Id;              // 1, 2... (kept in the save)
-        public string Name;
+        public int Id { get; set; }              // 1, 2... (kept in the save)
+        public string Name { get; set; }
         public Rect Foot;           // on the ground, in the world
         public int Levels;
         /// Which end wall has the wide doorway for people on foot (1 east, -1 west, 0 neither): the airport's
@@ -94,6 +94,7 @@ namespace PocketPet
         /// above the railings, so the camera may swing out there.
         public static Vector3 CameraFit(Vector3 feet, Vector3 cam)
         {
+            if (Basement.In(feet)) return Basement.CameraFit(feet, cam);
             var g = At(feet);
             if (g == null)
             {
@@ -245,6 +246,7 @@ namespace PocketPet
         /// is involved (walk as usual); empty when you can't get there from here.
         public static List<Vector3> Route(Vector3 a, Vector3 b, float y)
         {
+            var under = Basement.Route(a, b, y); if (under != null) return under;
             var g = At(a) ?? At(b);
             if (g == null) return null;
             a.y = b.y = 0;
@@ -351,6 +353,7 @@ namespace PocketPet
 
         /// What's painted on the ground: "Level 3, bay 14".
         public string BayName(int bay) => LevelName(bay / PerLevel) + ", bay " + (bay % PerLevel + 1);
+        public int BayNumber(int bay) => bay % PerLevel + 1;
         public Vector3 LiftStand => World(22, 0, 4.5f);
         public Vector3 LiftCab => World(22, 0, 1.8f);
     }

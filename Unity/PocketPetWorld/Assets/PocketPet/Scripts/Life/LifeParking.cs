@@ -42,13 +42,14 @@ namespace PocketPet
             if (InCar)
             {
                 var p = MyCar.transform.position;
-                bool inside = ParkingGarage.At(p) != null;
+                Basement.Here = Basement.At(p);
+                bool inside = ParkingGarage.At(p) != null || Basement.Here != null;
                 ParkingGarage.OnFoot = false;
                 ParkingGarage.FootY = inside ? p.y : 0;
                 GarageView.Viewer = p;
                 if (OwnCar && Save.carGarage > 0)
                 {
-                    var g = ParkingGarage.ById(Save.carGarage);
+                    var g = CarBays.ById(Save.carGarage);
                     if (g == null || (g.BaySpot(Save.carBay) - p).magnitude > 2.5f) Save.carGarage = 0;     // you've pulled out
                 }
             }
@@ -56,20 +57,25 @@ namespace PocketPet
             {
                 var p = You.transform.position;
                 var g = ParkingGarage.At(p);
-                ParkingGarage.OnFoot = g != null;
-                if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
+                bool down = false;
+                if (!garageRide && ShopIn == null && Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) { ParkingGarage.FootY = under; down = true; }
+                else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
                 p.y = ParkingGarage.FootY;
+                if (!Basement.Riding) Basement.Here = down ? Basement.At(p) : null;
+                ParkingGarage.OnFoot = g != null || Basement.Here != null;
                 GarageView.Viewer = p;
             }
+            BasementTick();
             if (myCapsule == null) myCapsule = You.GetComponent<CapsuleCollider>();
             if (myCapsule != null)
             {
                 float y = 0.9f + (InCar ? 0 : ParkingGarage.FootY);
                 if (Mathf.Abs(myCapsule.center.y - y) > 0.01f) myCapsule.center = new Vector3(0, y, 0);
             }
-            ParkingGarage.OwnCars.Clear();
+            ParkingGarage.OwnCars.Clear(); Basement.OwnCars.Clear();
             void Stands(Car c)
             {
+                if (c != null && c.gameObject.activeInHierarchy && Basement.In(c.transform.position)) { Basement.OwnCars.Add((c.transform.position, c.transform.eulerAngles.y)); return; }
                 if (c == null || !c.gameObject.activeInHierarchy || ParkingGarage.At(c.transform.position) == null) return;
                 ParkingGarage.OwnCars.Add((c.transform.position, Mathf.Abs(c.transform.forward.z) > 0.7f));
             }
@@ -80,30 +86,30 @@ namespace PocketPet
         // ---------- Parking ----------
 
         /// Is one of your own cars already in this bay? (Not counting the one you're using.)
-        bool BayTaken(ParkingGarage g, int bay) => Save.fleet.Exists(o => o.garage == g.Id && o.bay == bay);
+        bool BayTaken(IBays g, int bay) => Save.fleet.Exists(o => o.garage == g.Id && o.bay == bay);
 
         string ParkedAt(int garage, int bay)
         {
-            var g = ParkingGarage.ById(garage);
+            var g = CarBays.ById(garage);
             return g == null ? "" : g.Name + "  ·  " + g.BayName(bay);
         }
 
         bool ParkAction(out string text, out System.Action act)
         {
             text = null; act = null;
-            if (!OwnCar || Mathf.Abs(MyCar.Speed) > 0.6f) return false;
+            if (!OwnCar && !(renting && MyCar == rental) || Mathf.Abs(MyCar.Speed) > 0.6f) return false;
             var p = MyCar.transform.position;
-            var g = ParkingGarage.At(p);
+            var g = CarBays.At(p);
             if (g == null) return false;
             int bay = g.BayAt(p);
             if (!g.Valid(bay) || BayTaken(g, bay)) return false;
-            text = "Park in bay " + (bay % ParkingGarage.PerLevel + 1);
+            text = "Park in bay " + g.BayNumber(bay);
             act = () => StartCoroutine(TuckIn(g, bay));
             return true;
         }
 
         /// The car rolls the last bit so it stands straight between the lines, and you get out.
-        IEnumerator TuckIn(ParkingGarage g, int bay)
+        IEnumerator TuckIn(IBays g, int bay)
         {
             if (tucking || !InCar) yield break;
             tucking = true;
@@ -132,15 +138,16 @@ namespace PocketPet
         {
             Save.carGarage = 0;
             var p = MyCar.transform.position;
-            var g = ParkingGarage.At(p);
+            var g = CarBays.At(p);
             if (g == null) return false;
             int bay = g.BayAt(p);
+            if (p.z < -5000) return true;       // the rental abroad just waits where you left it
             if (g.Valid(bay) && !BayTaken(g, bay))
             {
                 Save.carGarage = g.Id; Save.carBay = bay;
                 Sfx("ui_confirmation_002", 0.4f);
                 Toast("Parked in " + g.Name + ", " + g.BayName(bay) + ". It stays here until you come back for it."
-                    + (g.Side == 0 ? "" : bay < ParkingGarage.PerLevel ? " Follow the blue line to the terminal." : " Take the elevator down, then follow the blue line to the terminal."));
+                    + (((g as ParkingGarage)?.Side ?? 0) == 0 ? "" : bay < ParkingGarage.PerLevel ? " Follow the blue line to the terminal." : " Take the elevator down, then follow the blue line to the terminal."));
             }
             else Toast("You're not in an open bay. Pull into one and your car stays parked here.", true);
             return true;
@@ -153,7 +160,7 @@ namespace PocketPet
             var at = t.position;
             ParkingGarage.FootY = at.y;
             foreach (var spot in new[] { door, at + t.right * 1.25f, at - t.forward * (MyCar.Length / 2 + 0.6f), at + t.forward * (MyCar.Length / 2 + 0.6f) })
-                if (!ParkingGarage.Wall(at, spot, false)) { door = spot; break; }
+                if (!ParkingGarage.Wall(at, spot, false) && !Basement.Stops(at, spot, false)) { door = spot; break; }
             door.y = 0;
             return door;
         }
@@ -166,7 +173,7 @@ namespace PocketPet
             if (superOut) { Toast("Park the Phantom first.", true); return; }
             if (testing) { Toast("Finish the test drive first.", true); return; }
             var o = Save.fleet[i];
-            var g = ParkingGarage.ById(o.garage);
+            var g = CarBays.ById(o.garage);
             if (g == null) return;
             SwapTo(i, false, g.BaySpot(o.bay), g.BayYaw(o.bay));
             EnterCar();

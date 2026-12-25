@@ -53,7 +53,8 @@ namespace PocketPet
                 var a = new GameObject("Shop light").AddComponent<Light>(); a.transform.SetParent(g, false); a.transform.localPosition = truck ? V(i % 2 * 7 - 3.5f, 2.8f, 2.6f + i / 2 * 4.6f) : V(0, 2.8f, 2.2f + i * 3.6f);
                 a.type = LightType.Point; a.range = 9; a.intensity = 2.8f; a.shadows = LightShadows.None; a.color = Shapes.Hex(l.Charge ? "#EAF2FF" : "#FFEBCB"); a.enabled = false; s.Inside.Lamps.Add(a);
             }
-            yield return null;
+            for (var b = k.BuildSteps(g, "Walls", true, true); b.MoveNext();) yield return null;
+            k = new Kit { Chart = true };
 
             // The counter, with the clerk behind it.
             float cx = w - 1.85f; var till = new Pen(k, cx, 2.9f, 90);      // its front looks at the shoppers, toward -x
@@ -63,6 +64,7 @@ namespace PocketPet
             // Scratch tickets under a clear lid, gum and lighters, a jar for tips, warm pretzels turning in their case.
             for (int i = 0; i < 10; i++) { float x = 0.62f + i % 5 * 0.16f, y = 1.1f + i / 5 * 0.2f; till.Box(Pt(Snacks[i % 8], 0.5f), x, y, -0.14f, 0.13f, 0.17f, 0.01f); till.Box(Pt("#F2D36B", 0.7f), x, y - 0.03f, -0.147f, 0.09f, 0.06f, 0.003f); }
             glass.Box(Pane, till.P(0.94f, 1.2f, -0.17f), V(0.86f, 0.42f, 0.008f), till.Turn, Vector2.one * 0.5f); till.Box(steel, 0.94f, 1.42f, -0.14f, 0.88f, 0.02f, 0.08f, true); Letters(g, till.P(0.94f, 1.5f, -0.16f), "SCRATCH & WIN", Shapes.Hex(l.Band), 0.9f, 0.13f, 90);
+            yield return null;
             for (int r = 0; r < 3; r++) for (int i = 0; i < 9; i++) till.Box(Pt(Snacks[(i + r * 3) % 8], 0.5f), -1.45f + i * 0.09f, 1.05f + r * 0.07f, -0.24f + r * 0.07f, 0.075f, 0.09f, 0.03f);
             for (int r = 0; r < 4; r++) { till.Box(Pt("#D5D8D6", 0.5f), -0.95f, 0.2f + r * 0.19f, -0.36f, 1.0f, 0.015f, 0.12f, true); for (int i = 0; i < 9; i++) till.Box(Pt(Snacks[(i * 3 + r) % 8], 0.5f), -1.38f + i * 0.107f, 0.265f + r * 0.19f, -0.36f, 0.09f, 0.11f, 0.05f); }
             till.Cyl(Pt("#DDE7E8", 0.9f), -0.62f, 1.01f, -0.16f, 0.06f, 0.15f, 12); till.Cyl(Pt("#7FA567", 0.3f), -0.62f, 1.012f, -0.16f, 0.05f, 0.05f, 10);
@@ -73,6 +75,8 @@ namespace PocketPet
             Letters(g, V(w - 0.045f, 2.68f, 2.9f), truck ? "Checkout  ·  Showers  ·  Scales" : "Checkout", Shapes.Hex(l.Letter), 3, 0.2f, 90);
             string[] folk = { "Casual2_Male", "Casual_Bald", "Casual2_Female", "Casual_Male", "Casual3_Female" };
             MainPerson(g, folk[s.Seed % 5], (s.Seed * 3 + 1) % 6, s.Seed % 6, (s.Seed * 5 + 2) % 10, 1, V(w - 0.95f, 0.046f, 2.85f), 270, false, Gesture.Kind.Type, V(w - 1.7f, 1.08f, 2.8f)); yield return null;
+            for (var b = k.BuildSteps(g, "Counter", true, true); b.MoveNext();) yield return null;
+            k = new Kit { Chart = true };
 
             // Down the left wall: coffee, slushies, hot dogs on rollers.
             var bar = new Pen(k, -w + 0.33f, 3.1f, -90);     // looks into the shop, +x; its own x runs along the wall
@@ -85,24 +89,32 @@ namespace PocketPet
                 float x = -1.6f + i * 0.36f; bar.Box(steel, x, 1.22f, 0.08f, 0.3f, 0.52f, 0.36f, true); bar.Box(dark, x, 1.51f, 0.08f, 0.32f, 0.06f, 0.38f, true); bar.Box(Pt("#3A2114", 0.8f), x, 1.26f, -0.105f, 0.05f, 0.34f, 0.01f); bar.Box(Pt(new[] { "#7A4A2A", "#3A2114", "#C98A4B" }[i], 0.4f), x, 1.44f, -0.105f, 0.22f, 0.07f, 0.008f); bar.Tube(dark, V(x, 1.06f, -0.1f), V(x, 1.06f, -0.17f), 0.02f, 8); bar.Box(dark, x, 0.965f, -0.17f, 0.2f, 0.02f, 0.14f);
             }
             for (int i = 0; i < 4; i++) { for (int c = 0; c < 9; c++) bar.Cyl(Pt(i % 2 == 0 ? "#F4F1E8" : l.Band, 0.3f), -0.52f + i * 0.1f, 0.95f + c * 0.03f, 0.18f, 0.034f, 0.045f, 10, 0.042f); } for (int i = 0; i < 6; i++) bar.Box(Pt(Snacks[i], 0.3f), -0.52f + i * 0.06f, 0.98f, -0.16f, 0.045f, 0.06f, 0.1f);
+            yield return null;
             string[] ice = { "#D8242E", "#2A7FE0", "#57B847" };
             for (int i = 0; i < 3; i++)
             {
                 // Slushies turning in clear barrels.
                 float x = 0.12f + i * 0.31f; bar.Box(dark, x, 1.05f, 0.06f, 0.29f, 0.2f, 0.48f); bar.Tube(Pt(ice[i], 0.85f), V(x, 1.32f, -0.12f), V(x, 1.32f, 0.26f), 0.125f, 18); bar.Tube(steel, V(x, 1.32f, -0.13f), V(x, 1.32f, -0.12f), 0.03f, 10); glass.Tube(Pane, bar.P(x, 1.32f, -0.14f), bar.P(x, 1.32f, 0.27f), 0.14f, 18, true); bar.Box(dark, x, 1.49f, 0.06f, 0.29f, 0.05f, 0.44f, true); bar.Tube(dark, V(x, 1.17f, -0.2f), V(x, 1.17f, -0.13f), 0.025f, 8); bar.Box(Pt(ice[i], 0.4f), x, 1.24f, -0.19f, 0.03f, 0.09f, 0.03f);
             }
+            yield return null;
             for (int i = 0; i < 9; i++) bar.Tube(steel, V(1.12f, 1.02f + i * 0.012f, -0.2f + i * 0.045f), V(1.8f, 1.02f + i * 0.012f, -0.2f + i * 0.045f), 0.018f, 8);
             for (int i = 0; i < 8; i++) { float x = 1.29f + i % 2 * 0.34f, z = -0.178f + i / 2 * 0.09f, y = 1.062f + i / 2 * 0.024f; bar.Tube(Pt(i % 3 == 2 ? "#8E3B24" : "#B5512F", 0.65f), V(x - 0.11f, y, z), V(x + 0.11f, y, z), 0.022f, 10); foreach (int e in new[] { -1, 1 }) bar.Ball(Pt("#B5512F", 0.65f), x + e * 0.11f, y, z, 0.022f, 8); }
             bar.Box(steel, 1.46f, 0.98f, 0, 0.74f, 0.06f, 0.52f); glass.Box(Pane, bar.P(1.46f, 1.28f, -0.2f), V(0.72f, 0.26f, 0.008f), bar.Turn * Quaternion.Euler(24, 0, 0), Vector2.one * 0.5f); bar.Box(steel, 1.46f, 1.42f, 0.05f, 0.74f, 0.03f, 0.42f, true); bar.Box(Shapes.Glow(Shapes.Hex("#FFD9A0")), 1.46f, 1.4f, 0.02f, 0.6f, 0.006f, 0.06f, true);
             foreach (var (x, say) in new[] { (-1.2f, "Hot coffee"), (0.43f, "Slushies"), (1.46f, "Hot dogs") }) { bar.Box(Pt("#22282A", 0.2f), x, 2.14f, 0.3f, 1.1f, 0.4f, 0.03f, true); Letters(g, bar.P(x, 2.14f, 0.28f), say, Shapes.Hex("#F6EFDC"), 1.02f, 0.26f, -90); }
             Letters(g, V(-w + 0.045f, 2.68f, 3.1f), truck ? "Drivers' corner" : "Fresh & fast", Shapes.Hex(l.Letter), 3, 0.2f, -90);
             yield return null;
+            for (var b = k.BuildSteps(g, "Coffee bar", true, true); b.MoveNext();) yield return null;
+            k = new Kit { Chart = true };
 
             // Shelves down the middle, stocked on both sides.
             var (xs, z0, z1) = GasAisles(s); int units = truck ? 2 : 2; float len = (z1 - z0) / units;
             foreach (var x in xs)
+            {
                 foreach (int e in new[] { -1, 1 })
                     for (int i = 0; i < units; i++) { Shelf(new Pen(k, x + e * 0.19f, z0 + (i + 0.5f) * len, -e * 90), len - 0.02f, 1.4f, Snacks, Mathf.RoundToInt(x * 10) + e * 3 + i * 5 + 60 + s.Seed, (i + (e + 1) / 2) % 2 * 2, "#D5D8D6"); yield return null; }
+                for (var b = k.BuildSteps(g, "Shelves", true, true); b.MoveNext();) yield return null;
+                k = new Kit { Chart = true };
+            }
 
             // The ends facing the door carry what's on special.
             string[] deal = { "2 for $5", "New!", "Road trip!", "3 for $4" };
@@ -124,9 +136,11 @@ namespace PocketPet
             }
             yield return null;
 
+            for (var b = k.BuildSteps(g, "Specials", true, true); b.MoveNext();) yield return null;
+            k = new Kit { Chart = true };
             // Cold cases across the back: lit, full, with a door each.
             int cases = Mathf.FloorToInt((2 * w - 1.4f) / 1.0f); float cw = (2 * w - 1.4f) / cases;
-            for (int i = 0; i < cases; i++) { ColdCase(new Pen(k, -w + 1.4f + (i + 0.5f) * cw, deep - 0.4f), glass, cw, i + s.Seed); if (i % 2 == 1) yield return null; }
+            for (int i = 0; i < cases; i++) { ColdCase(new Pen(k, -w + 1.4f + (i + 0.5f) * cw, deep - 0.4f), glass, cw, i + s.Seed); yield return null; if (i % 4 == 3) { for (var b = k.BuildSteps(g, "Cold cases", true, true); b.MoveNext();) yield return null; k = new Kit { Chart = true }; } }
             k.Box(Pt("#1F5FA8", 0.4f), V(0.7f, 2.62f, deep - 0.4f), V(2 * w - 1.4f, 0.4f, 0.74f), 0, 0.5f, true, true); Letters(g, V(0.7f, 2.62f, deep - 0.78f), truck ? "ICE COLD   ·   ICE COLD   ·   ICE COLD" : "ICE COLD DRINKS", Color.white, 2 * w - 2, 0.3f);
             // The restroom door beside them.
             Slab(k, wall, -w, -w + 1.4f, 0, GasCeil, deep - 0.8f, deep - 0.75f); var rest = new Pen(k, -w + 0.7f, deep - 0.82f); rest.Box(Pt("#7E8A92", 0.4f), 0, 1.06f, 0, 0.92f, 2.08f, 0.04f); rest.Box(Pt("#EFE8DA", 0.4f), 0, 2.14f, 0, 1.1f, 0.09f, 0.06f, true); foreach (int e in new[] { -1, 1 }) rest.Box(Pt("#EFE8DA", 0.4f), e * 0.51f, 1.05f, 0, 0.09f, 2.1f, 0.06f); rest.Box(steel, 0.36f, 1.05f, -0.05f, 0.03f, 0.14f, 0.05f); rest.Box(steel, 0, 0.18f, -0.022f, 0.8f, 0.24f, 0.005f);
@@ -138,10 +152,12 @@ namespace PocketPet
             for (int r = 0; r < 3; r++) for (int i = 0; i < 6; i++) k.Box(Pt(Snacks[(i * 3 + r) % 8], 0.5f), V(-w + 0.55f + i * 0.24f, 0.3f + r * 0.2f, 0.62f - r * 0.1f), V(0.2f, 0.27f, 0.02f), Quaternion.Euler(-16, 0, 0), Vector2.one * 0.5f); if (!truck) k.Box(dark, V(-w + 1.15f, 0.42f, 0.38f), V(1.5f, 0.78f, 0.06f));
             k.Box(Surf.Get("weave", "#3A443C"), V(0, 0.053f, 1.1f), V(1.7f, 0.012f, 1.3f)); k.Box(Pt("#E3B52E", 0.45f), V(1.25f, 0.36f, 2.1f), V(0.3f, 0.6f, 0.02f), Quaternion.Euler(12, 20, 0), Vector2.one * 0.5f); k.Box(Pt("#E3B52E", 0.45f), V(1.29f, 0.36f, 2.22f), V(0.3f, 0.6f, 0.02f), Quaternion.Euler(-12, 20, 0), Vector2.one * 0.5f);
             if (truck) foreach (var x in GasBooths) { Booth(new Pen(k, x, 1.3f), l.InBack); Cup(new Pen(k, x, 1.3f, 0, 0), 0.15f, 0.76f, 0.1f); }
+            yield return null;
             if (truck) MainPerson(g, "Casual_Bald", 2, 1, 6, 2, V(-4.3f, 0.046f, 1.3f), 270, true, Gesture.Kind.None, null, 0.48f);
+            yield return null;
             if (s.Seed % 2 == 0) MainPerson(g, "Casual2_Female", 1, 3, 5, 2, V(-0.6f, 0.046f, deep - 1.6f), 0, false, Gesture.Kind.Text, null);
             yield return null;
-            k.Build(g, "Room", true, true); yield return null; glass.Build(g, "Cases", false, true);
+            foreach (var b in new[] { k.BuildSteps(g, "Room", true, true), glass.BuildSteps(g, "Cases", false, true) }) while (b.MoveNext()) yield return null;
 
             // What you can do in here. Everything small happens at once.
             float yaw = s.G.eulerAngles.y; string id = "gas" + s.Seed + "-";
