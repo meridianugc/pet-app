@@ -55,11 +55,11 @@ namespace PocketPet
             foreach (var c in foeFaces)
                 for (int s = 0; s < 2; s++)
                 {
-                    float len = c.Length, k = Mathf.Clamp(c.Low ? len * (0.3f + 0.4f * s) : s == 0 ? 0.32f : len - 0.32f, 0.3f, Mathf.Max(0.3f, len - 0.3f)); var spot = c.Spot(k); var to = foe - spot; float d = to.magnitude;
+                    float len = c.Length, k = Mathf.Clamp(c.Low ? len * (0.24f + 0.52f * s) : s == 0 ? 0.32f : len - 0.32f, 0.3f, Mathf.Max(0.3f, len - 0.3f)); var spot = c.Spot(k); var to = foe - spot; float d = to.magnitude;
                     if (d < 4.5f || Vector3.Dot(c.Out, to / d) > -0.3f) continue;
                     float score = (spot - p).magnitude * 0.7f + Mathf.Abs(d - want) * 0.7f + (order == CrewOrder.Push ? 0 : (spot - anchor).magnitude * (order == CrewOrder.Hold ? 0.8f : 0.35f)); if (score >= best) continue;
                     var from = c.Low ? spot : c.Spot(s == 0 ? -LeanOut : len + LeanOut); if (FightMap.Blocked(spot, 0.1f) || !WalkableHere(new Vector3(spot.x, a.Pos.y, spot.z)) || !c.Low && FightMap.Blocked(from, 0.08f) || (spot - me).sqrMagnitude < 1) continue;
-                    if (allies.Exists(o => o != a && o.HasHide && (o.HideAt - spot).sqrMagnitude < 1.4f) || foes.Exists(f => f.HasHide && (f.HideAt - spot).sqrMagnitude < 4) || !SeesOver(from + up + Vector3.up * 1.45f, foe + up + Vector3.up * 1.2f, c)) continue;
+                    if (allies.Exists(o => o != a && o.HasHide && (o.HideAt - spot).sqrMagnitude < 0.7f) || foes.Exists(f => f.HasHide && (f.HideAt - spot).sqrMagnitude < 4) || !SeesOver(from + up + Vector3.up * 1.45f, foe + up + Vector3.up * 1.2f, c)) continue;
                     best = score; face = c; hide = spot; peek = from; any = true;
                 }
             if (!any || !FightMap.Way(p, hide, a.Way)) return false;

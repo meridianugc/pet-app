@@ -403,8 +403,8 @@ namespace PocketPet
 
         Foe SpawnFoe(int team, Vector3 at, int gun, float hp, bool fight, int top = -1, int bottom = -1, string name = null)
         {
-            string model = team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Worker_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
-            var body = Avatar.Spawn(Town.transform, model, Random.Range(0, 6), Random.Range(0, 8), top >= 0 ? top : team == 1 ? 2 : 4, bottom >= 0 ? bottom : team == 1 ? 0 : 1, name ?? (team == 1 ? "Officer" : "Viper"));
+            string model = team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
+            var body = Avatar.Spawn(Town.transform, model, Random.Range(0, 6), Random.Range(0, 8), top >= 0 ? top : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 4, bottom >= 0 ? bottom : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 1, name ?? (team == 1 ? "Officer" : "Viper"));
             body.Mirror = true;
             body.transform.position = at;
             body.transform.rotation = Quaternion.LookRotation(Flat(You.transform.position - at) + Vector3.forward * 1e-4f);
@@ -412,15 +412,13 @@ namespace PocketPet
             var f = new Foe { Body = body, Team = team, Hp = hp, Gun = gun, Fight = fight, Engaged = Time.time, NextShot = Time.time + Random.Range(0.8f, 1.8f), Strafe = Random.value < 0.5f ? -1 : 1, StrafeFlip = Time.time + Random.Range(1.5f, 3f) };
             if (team == 1)
             {
-                // A navy cap and a gold badge so the police read at a glance.
-                var cap = Shapes.Cylinder(body.transform, new Vector3(0, 1.82f, 0), new Vector3(0.3f, 0.06f, 0.3f), Shapes.Mat(Shapes.Hex("#1E2A50"), 0.4f), "Cap");
-                Shapes.Box(cap.transform, new Vector3(0, -0.2f, 0.55f), new Vector3(0.9f, 0.3f, 0.6f), Shapes.Mat(Shapes.Hex("#1E2A50"), 0.4f), "Brim");
-                cap.AddComponent<CapFollow>().Body = body;
+                // A navy uniform and a cap with a gold badge so the police read at a glance.
+                if (Save.wanted < 4) ArmyKit.Hat(body, ArmyKit.Police);
                 if (Save.wanted >= 3) f.Armor = 30;
                 if (Save.wanted >= 4)
                 {
                     // The heavy squad: vests and helmets.
-                    Destroy(cap); f.Armor = 60; f.Helmet = ArmyKit.Hat(body, ArmyKit.Helmet);
+                    f.Armor = 60; f.Helmet = ArmyKit.Hat(body, ArmyKit.Swat);
                 }
             }
             f.Held = Arms.Make(Town.transform, gun);
@@ -1004,7 +1002,7 @@ namespace PocketPet
                     if (n == "head" || n.EndsWith("head")) { head = t; break; }
                 }
             if (head == null) return;
-            transform.SetPositionAndRotation(head.position + Vector3.up * 0.2f, Quaternion.Euler(0, Body.transform.eulerAngles.y, 0));
+            transform.SetPositionAndRotation(head.position + Vector3.up * 0.15f, Quaternion.Euler(0, Body.transform.eulerAngles.y, 0));
         }
     }
 }

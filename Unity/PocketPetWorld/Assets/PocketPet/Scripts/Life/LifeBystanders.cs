@@ -228,8 +228,8 @@ namespace PocketPet
                 a.transform.position = new Vector3(at.x, SandFeet.Ground(at), at.z); a.transform.rotation = Quaternion.LookRotation(Flat(look - at) + Vector3.forward * 1e-3f); a.Play("idle", false, true);
                 return a;
             }
-            var one = Person("Casual3_Male", 2, 0, stand, mid, "Officer"); one.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Write);
-            var two = Person("Worker_Female", 2, 0, mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 0.7f), mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 6), "Officer"); two.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Rest);
+            var one = Person("Casual3_Male", 102, 102, stand, mid, "Officer"); ArmyKit.Hat(one, ArmyKit.Police); one.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Write);
+            var two = Person("Casual3_Female", 102, 102, mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 0.7f), mid + Quaternion.Euler(0, 200, 0) * Vector3.forward * (r + 6), "Officer"); ArmyKit.Hat(two, ArmyKit.Police); two.gameObject.AddComponent<PocketPet.Gesture>().Set(PocketPet.Gesture.Kind.Rest);
             var body = dead[0]; var medic = Person("Doctor_Female_Young", 0, 1, body + (Flat(mid - body).normalized + Vector3.right * 0.3f).normalized * 0.75f, body, "Medic");
             var pose = WoundPose.On(medic); pose.Now = WoundPose.Shape.Knee; pose.Arms = WoundPose.Hands.Brace; pose.Bend = 0.5f;
         }

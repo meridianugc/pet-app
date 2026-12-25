@@ -132,6 +132,7 @@ namespace PocketPet
 
         void StartGrab(Foe f, KnifeHands.Move kind)
         {
+            if (Leaping) return;
             var me = You.transform.position; var to = Flat(f.Pos - me).normalized;
             bool behind = kind == KnifeHands.Move.Cut || kind == KnifeHands.Move.Choke && !inCover;
             var dir = behind && Vector3.Dot(f.Body.transform.forward, to) > 0.2f ? Flat(f.Body.transform.forward).normalized : to;

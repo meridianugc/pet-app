@@ -187,6 +187,12 @@ namespace PocketPet
                 case "Edge": Set("#DADCDF", 0.95f, 0.88f, null); break;
                 case "Black": Set("#17181A", 0.35f, 0.45f, "metal"); break;
                 case "G10": Set("#26282B", 0, 0.3f, "polymer"); break;
+                // Police caps and helmets.
+                case "Navy": Set("#1B2338", 0, 0.12f, "polymer"); break;
+                case "Patent": Set("#0B0C0E", 0, 0.86f, null); break;
+                case "Shell": Set("#1D1F21", 0, 0.26f, "polymer"); break;
+                case "ShellGreen": Set("#4A533A", 0, 0.2f, "polymer"); break;
+                case "Web": Set("#17181A", 0, 0.08f, "polymer"); break;
                 case "Bone": Set("#B9A583", 0, 0.52f, null); break;
             }
             m = new Material(Shapes.Mat(Shapes.Hex(color), smooth)) { name = name };
