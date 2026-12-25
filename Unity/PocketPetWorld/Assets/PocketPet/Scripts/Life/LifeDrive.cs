@@ -397,23 +397,6 @@ namespace PocketPet
             StartCoroutine(Fill(cost));
         }
 
-        IEnumerator Fill(int cost)
-        {
-            filling = true;
-            Dash.SetAction("Filling...", null);
-            Sfx("ui_confirmation_002", 0.5f);
-            float from = MyCar.Fuel;
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.2f)
-            {
-                MyCar.Fuel = Mathf.Lerp(from, 100, Mathf.SmoothStep(0, 1, t));
-                yield return null;
-            }
-            MyCar.Fuel = 100;
-            filling = false;
-            Toast("Tank's full. That was $" + cost + ".");
-            SaveCar();
-        }
-
         void Tow()
         {
             if (!CanBuy(Save, 60)) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
