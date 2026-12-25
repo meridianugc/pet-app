@@ -34,7 +34,9 @@ namespace PocketPet
     public class Basement : IBays
     {
         public const int FirstId = 100;
-        public const float Deep = 5f, Clear = 3.6f, Half = 3.4f, Wall = 3.7f, Ceiling = Clear - Deep;
+        /// How far down the floor is, the room over it, and half the ramp's width (between its curbs, between its walls).
+        public float Deep = 5f, Clear = 3.6f, Half = 3.4f, Wall = 3.7f;
+        public float Ceiling => Clear - Deep;      // like every height in here, counted from the street outside (Origin.y)
 
         public static readonly List<Basement> All = new List<Basement>();
         /// The one you're down in, on foot or in your car. Null up on the street.
@@ -71,7 +73,7 @@ namespace PocketPet
         // ---------- Where things are ----------
 
         public Quaternion Turn => Quaternion.Euler(0, Yaw, 0);
-        public Vector3 World(float x, float y, float z) { var p = Origin + Turn * new Vector3(x, 0, z); p.y = y; return p; }
+        public Vector3 World(float x, float y, float z) { var p = Origin + Turn * new Vector3(x, 0, z); p.y = Origin.y + y; return p; }
         public Vector2 Local(float x, float z) { var p = Quaternion.Euler(0, -Yaw, 0) * new Vector3(x - Origin.x, 0, z - Origin.z); return new Vector2(p.x, p.z); }
         Vector2 Local(Vector3 p) => Local(p.x, p.z);
         /// A local rectangle on the map (homes stand square to it).
@@ -83,8 +85,11 @@ namespace PocketPet
         /// The open cut the ramp runs in: a hole in every sheet of ground above it.
         public Rect Cut => OnMap(Rect.MinMaxRect(RampX - Wall, RampA, RampX + Wall, Roof));
 
-        public Vector3 LiftStand => World(Cab.center.x, 0, Cab.yMax + 1.5f);
-        public Vector3 LiftCab => World(Cab.center.x, 0, Cab.center.y);
+        public Vector3 LiftStand => Level(World(Cab.center.x, 0, Cab.yMax + 1.5f));
+        public Vector3 LiftCab => Level(World(Cab.center.x, 0, Cab.center.y));
+        static Vector3 Level(Vector3 p) { p.y = 0; return p; }
+        /// The height you walk at when you are down here, or so high that no garage is under you.
+        public static float Feet => Here != null ? ParkingGarage.FootY : 9999;
         /// Which way you face coming out of the elevator.
         public float LiftOut => Yaw;
 
@@ -110,7 +115,7 @@ namespace PocketPet
                 var q = b.Local(x, z);
                 if (!b.Contains(q)) continue;
                 y = b.FloorAt(q);
-                if (y < -0.001f && (!b.Roofed(q) || fromY < -2.4f)) return true;
+                if (y < -0.001f && (!b.Roofed(q) || fromY - b.Origin.y < -2.1f)) { y += b.Origin.y; return true; }
             }
             y = 0; return false;
         }
@@ -118,14 +123,13 @@ namespace PocketPet
         /// The garage around p, p's height included. Null at street level.
         public static Basement At(Vector3 p)
         {
-            if (p.y > -0.25f || p.y < -20) return null;
-            foreach (var b in All) if (b.Contains(b.Local(p))) return b;
+            foreach (var b in All) { float y = p.y - b.Origin.y; if (y < -0.25f && y > -b.Deep - 2 && b.Contains(b.Local(p))) return b; }
             return null;
         }
         public static bool In(Vector3 p) => At(p) != null;
 
         /// Rain and birdsong don't reach in here.
-        public static bool Under(Vector3 p) { var b = p.y < -0.5f ? At(p) : null; return b != null && b.Roofed(b.Local(p)); }
+        public static bool Under(Vector3 p) { var b = At(p); return b != null && b.Roofed(b.Local(p)); }
 
         // ---------- Walls ----------
 
@@ -147,10 +151,11 @@ namespace PocketPet
             {
                 Vector2 t = b.Local(to); if (!b.bounds.Contains(t) && !b.bounds.Contains(b.Local(from))) continue;
                 Vector2 f = b.Local(from);
-                if (from.y < -0.25f && b.Contains(f)) { if (b.Inside(f, t, car)) return true; continue; }
+                float y = from.y - b.Origin.y;
+                if (y < -0.25f && b.Contains(f)) { if (b.Inside(f, t, car)) return true; continue; }
                 // On the street: over the wall into the cut, or through the ground at the bottom of it.
-                if (from.y < -0.25f || t.y < b.RampA + 1.5f || t.y > b.Roof + 0.5f || Mathf.Abs(t.x - b.RampX) > Wall + 0.5f) continue;
-                if (Mathf.Abs(f.x - b.RampX) > Half - 0.1f || f.y > b.Roof) return true;
+                if (y < -0.25f || t.y < b.RampA + 1.5f || t.y > b.Roof + 0.5f || Mathf.Abs(t.x - b.RampX) > b.Wall + 0.5f) continue;
+                if (Mathf.Abs(f.x - b.RampX) > b.Half - 0.1f || f.y > b.Roof) return true;
             }
             return false;
         }
@@ -178,7 +183,7 @@ namespace PocketPet
         /// Up on the street nobody walks into the open cut (you can, down the ramp: see Town.StepOk).
         public static bool StopsWalk(float x, float z)
         {
-            foreach (var b in All) { var q = b.Local(x, z); if (q.y > b.RampA + 1 && q.y < b.Roof + 0.5f && Mathf.Abs(q.x - b.RampX) < Wall + 0.6f) return true; }
+            foreach (var b in All) { var q = b.Local(x, z); if (q.y > b.RampA + 1 && q.y < b.Roof + 0.5f && Mathf.Abs(q.x - b.RampX) < b.Wall + 0.6f) return true; }
             return false;
         }
 
@@ -187,14 +192,14 @@ namespace PocketPet
 
         // ---------- Walking to where you tap ----------
 
-        static bool FreeWay(Vector3 a, Vector3 b, float y)
+        bool FreeWay(Vector3 a, Vector3 b, float y)
         {
             a.y = b.y = 0; int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 0.3f)); var at = a; at.y = y;
             for (int i = 1; i <= n; i++)
             {
                 var next = Vector3.Lerp(a, b, i / (float)n);
                 if (Stops(at, next, false)) return false;
-                next.y = GroundY(next.x, next.z, at.y, out float g) ? g : 0; at = next;
+                next.y = GroundY(next.x, next.z, at.y, out float g) ? g : Origin.y; at = next;
             }
             return true;
         }
@@ -207,7 +212,7 @@ namespace PocketPet
             var way = new List<Vector3>(); a.y = b.y = 0;
             var goal = g.Local(b); Vector3 end = b; bool leave = !g.Contains(goal) || goal.y < g.RampA + 1 && g.ramp.Contains(goal);
             if (leave) end = g.World(g.RampX, 0, g.RampA + 1.2f);           // back up the ramp first
-            if (FreeWay(a, end, y)) { way.Add(end); if (leave) way.Add(b); return way; }
+            if (g.FreeWay(a, end, y)) { way.Add(end); if (leave) way.Add(b); return way; }
             int nx = Mathf.CeilToInt(g.bounds.width), nz = Mathf.CeilToInt(g.bounds.height); var came = new int[nx * nz]; for (int i = 0; i < came.Length; i++) came[i] = -1;
             Vector2 Spot(int i) => new Vector2(g.bounds.xMin + i % nx + 0.5f, g.bounds.yMin + i / nx + 0.5f);
             Vector3 P(int i) { var q = Spot(i); return g.World(q.x, 0, q.y); }
@@ -215,14 +220,14 @@ namespace PocketPet
             var open = new Queue<int>(); var s = g.Local(a); int sx = Mathf.FloorToInt(s.x - g.bounds.xMin), sz = Mathf.FloorToInt(s.y - g.bounds.yMin);
             for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
                 {
-                    int x = sx + dx, z = sz + dz, c = z * nx + x; if (x < 0 || z < 0 || x >= nx || z >= nz || came[c] >= 0 || !g.Contains(Spot(c)) || !FreeWay(a, P(c), y)) continue;
+                    int x = sx + dx, z = sz + dz, c = z * nx + x; if (x < 0 || z < 0 || x >= nx || z >= nz || came[c] >= 0 || !g.Contains(Spot(c)) || !g.FreeWay(a, P(c), y)) continue;
                     came[c] = c; open.Enqueue(c);
                 }
             int found = -1; var aim = g.Local(end);
             while (open.Count > 0)
             {
                 int c = open.Dequeue(); var q = Spot(c);
-                if ((q - aim).sqrMagnitude < 2.6f && FreeWay(P(c), end, g.FloorAt(q) - 0.3f)) { found = c; break; }
+                if ((q - aim).sqrMagnitude < 2.6f && g.FreeWay(P(c), end, g.Origin.y + g.FloorAt(q) - 0.3f)) { found = c; break; }
                 for (int k = 0; k < 4; k++)
                 {
                     int x = c % nx + (k == 0 ? 1 : k == 1 ? -1 : 0), z = c / nx + (k == 2 ? 1 : k == 3 ? -1 : 0), n = z * nx + x;
@@ -233,7 +238,7 @@ namespace PocketPet
             if (found < 0) return way;
             way.Add(end); for (int c = found; ; c = came[c]) { way.Insert(0, P(c)); if (came[c] == c) break; }
             var at = a; float h = y;
-            for (int k = 0; k < way.Count - 1;) { if (FreeWay(at, way[k + 1], h)) way.RemoveAt(k); else { at = way[k++]; h = GroundY(at.x, at.z, -Deep, out float f) ? Mathf.Min(f, -0.3f) : -0.3f; } }
+            for (int k = 0; k < way.Count - 1;) { if (g.FreeWay(at, way[k + 1], h)) way.RemoveAt(k); else { at = way[k++]; h = GroundY(at.x, at.z, g.Origin.y - g.Deep, out float f) ? Mathf.Min(f, g.Origin.y - 0.3f) : g.Origin.y - 0.3f; } }
             if (leave) way.Add(b);
             return way;
         }
@@ -249,16 +254,16 @@ namespace PocketPet
             if (Riding)
             {
                 var r = Grow(b.Cab, -0.22f); c = new Vector2(Mathf.Clamp(c.x, r.xMin, r.xMax), Mathf.Clamp(c.y, r.yMin, r.yMax));
-                return b.World(c.x, Mathf.Clamp(cam.y, feet.y + 0.5f, feet.y + 2.35f), c.y);
+                return b.World(c.x, Mathf.Clamp(cam.y, feet.y + 0.5f, feet.y + 2.35f) - b.Origin.y, c.y);
             }
             // Back along its own line until there's room round it.
             const float m = 0.3f;
             if (b.Room(c, m) < 24)
                 for (int i = 1; i <= 24; i++) { var q = Vector2.Lerp(c, f, i / 24f); if (i < 24 && b.Room(q, m) < 24) continue; c = q; break; }
-            float lo = b.FloorAt(c) + 0.5f, hi = b.Roofed(c) || b.Roofed(f) ? Ceiling - 0.35f : float.MaxValue;
+            float lo = b.FloorAt(c) + 0.5f, hi = b.Roofed(c) || b.Roofed(f) ? b.Ceiling - 0.35f : float.MaxValue;
             // Behind a car on its way in: low enough to see in past the edge of the roof.
             if (!b.Roofed(c)) hi = Mathf.Max(hi, lo + 0.8f);
-            return b.World(c.x, Mathf.Clamp(cam.y, lo, Mathf.Max(lo, hi)), c.y);
+            return b.World(c.x, Mathf.Clamp(cam.y - b.Origin.y, lo, Mathf.Max(lo, hi)), c.y);
         }
 
         // ---------- Bays ----------
@@ -274,7 +279,7 @@ namespace PocketPet
         public float BayYaw(int bay) => Bays[bay].Yaw + Yaw;
         public int BayAt(Vector3 p)
         {
-            if (Mathf.Abs(p.y + Deep) > 1) return -1;
+            if (Mathf.Abs(p.y - Origin.y + Deep) > 1) return -1;
             var q = Local(p);
             for (int i = 0; i < Bays.Length; i++)
             {

@@ -340,7 +340,7 @@ namespace PocketPet
             bool Inside(Vector3 p)
             {
                 foreach (var (foot, top) in Town.I.Roofs)
-                    if (top > 9 && p.y > -0.2f && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
+                    if (top > 9 && Basement.Here == null && p.y < top + 0.5f && p.x > foot.xMin - 0.6f && p.x < foot.xMax + 0.6f && p.z > foot.yMin - 0.6f && p.z < foot.yMax + 0.6f) return true;
                 return false;
             }
             if (!Inside(cam)) return cam;
@@ -597,7 +597,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (from.y < -0.3f) return cam;        // under the ground, the walls up there are out of the way
+            if (Basement.Here != null) return cam;        // under the ground, the walls up there are out of the way
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);

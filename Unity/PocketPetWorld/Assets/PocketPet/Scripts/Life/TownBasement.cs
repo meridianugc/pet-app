@@ -15,7 +15,7 @@ namespace PocketPet
         void BuildBasement(Basement b, Transform parent, string accentHex, string sign, float street)
         {
             var g = new GameObject(b.Name).transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn);
-            const float W = Basement.Wall, Dp = Basement.Deep, C = Basement.Ceiling;
+            float W = b.Wall, Dp = b.Deep, C = b.Ceiling;
             var accent = Shapes.Mat(Shapes.Hex(accentHex), 0.45f); var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var stone = Surf.Get("ashlar", "#D8CFBC"); var trim = Surf.Get("ashlar", "#EAE3D3"); var conc = Surf.Get("concrete", "#D5D2CA"); var under = Surf.Get("concrete", "#B9B6AE");
             var floor = Surf.Get("concrete", "#83868C"); var ramp = Surf.Get("concrete", "#74777D"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var steel = Shapes.Mat(Shapes.Hex("#9AA1AB"), 0.7f); var white = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f); var yellow = Shapes.Mat(Shapes.Hex("#F6C531"), 0.35f);
             var lamp = Shapes.Glow(Shapes.Hex("#FFF4DE")); var warm = Shapes.Glow(Shapes.Hex("#FFC98A")); var green = Shapes.Glow(Shapes.Hex("#3DDC97")); var red = Shapes.Glow(Shapes.Hex("#FF4A3D")); var oak = Surf.Get("timber", "#8A5E3C"); var marble = Surf.Get("marble", "#ECE7DC"); var pipe = Shapes.Mat(Shapes.Hex("#B53A2E"), 0.45f);
@@ -41,11 +41,11 @@ namespace PocketPet
                 float a = cuts[i], z = cuts[i + 1], ha = b.Floor(a), hz = b.Floor(z); bool roof = (a + z) / 2 > b.Roof;
                 Flat(k, ramp, X - W, a, X + W, z, ha + 0.03f, hz + 0.03f);
                 // Grip bars, the middle line and a curb along both sides.
-                for (int n = 0; n < 3; n++) { float q = Mathf.Lerp(a, z, (n + 0.5f) / 3), h = b.Floor(q); if (h < -0.2f && h > -Dp + 0.1f) Flat(paint, dark, X - Basement.Half + 0.35f, q - 0.045f, X + Basement.Half - 0.35f, q + 0.045f, h + 0.05f); }
+                for (int n = 0; n < 3; n++) { float q = Mathf.Lerp(a, z, (n + 0.5f) / 3), h = b.Floor(q); if (h < -0.2f && h > -Dp + 0.1f) Flat(paint, dark, X - b.Half + 0.35f, q - 0.045f, X + b.Half - 0.35f, q + 0.045f, h + 0.05f); }
                 if (i % 2 == 0) Flat(paint, yellow, X - 0.06f, a, X + 0.06f, z, ha + 0.055f, hz + 0.055f);
                 foreach (int s in new[] { -1, 1 })
                 {
-                    float e = X + s * Basement.Half; Flat(k, trim, Mathf.Min(e, X + s * W), a, Mathf.Max(e, X + s * W), z, ha + 0.18f, hz + 0.18f); Side(trim, e, a, z, ha, ha + 0.18f, hz, hz + 0.18f, -s);
+                    float e = X + s * b.Half; Flat(k, trim, Mathf.Min(e, X + s * W), a, Mathf.Max(e, X + s * W), z, ha + 0.18f, hz + 0.18f); Side(trim, e, a, z, ha, ha + 0.18f, hz, hz + 0.18f, -s);
                     Side(roof ? conc : stone, X + s * W, a, z, ha, roof ? C : 0, hz, roof ? C : 0, -s);
                     // A warm light let into the wall every few meters, washing down it.
                     if (i % 3 == 1 && ha < -1.1f) { k.Box(dark, V(X + s * (W - 0.02f), ha + 1.05f, a), V(0.06f, 0.2f, 0.5f), 0, 0.5f, true, true); k.Box(warm, V(X + s * (W - 0.05f), ha + 1.05f, a), V(0.03f, 0.1f, 0.4f), 0, 0.5f, true, true); }
@@ -79,7 +79,7 @@ namespace PocketPet
             {
                 float len = Mathf.Abs(x1 - x0) + Mathf.Abs(z1 - z0); if (len < 0.05f) return; bool alongX = Mathf.Abs(x1 - x0) > Mathf.Abs(z1 - z0); var c = V((x0 + x1) / 2, 0, (z0 + z1) / 2);
                 void Band(Material m, float y0, float y1, float proud, float thick) { var at = c + V(into.x, 0, into.y) * (proud - thick / 2); at.y = -Dp + (y0 + y1) / 2; k.Box(m, at, alongX ? V(len, y1 - y0, thick) : V(thick, y1 - y0, len), 0, 0.5f, true, true); }
-                Band(conc, 0, Basement.Clear, 0, 0.2f); Band(dark, 0, 0.16f, 0.03f, 0.05f); Band(accent, 0.95f, 1.35f, 0.012f, 0.03f); Band(gold, 1.35f, 1.39f, 0.018f, 0.03f);
+                Band(conc, 0, b.Clear, 0, 0.2f); Band(dark, 0, 0.16f, 0.03f, 0.05f); Band(accent, 0.95f, 1.35f, 0.012f, 0.03f); Band(gold, 1.35f, 1.39f, 0.018f, 0.03f);
             }
             foreach (var r in rooms)
                 for (int s = 0; s < 4; s++)
@@ -113,7 +113,7 @@ namespace PocketPet
             // ----- Posts, wrapped in the building's color -----
             foreach (var p in b.Posts)
             {
-                k.Box(conc, V(p.center.x, -Dp + Basement.Clear / 2, p.center.y), V(p.width, Basement.Clear, p.height)); k.Box(accent, V(p.center.x, -Dp + 0.75f, p.center.y), V(p.width + 0.03f, 1.2f, p.height + 0.03f), 0, 0.5f, true, true); k.Box(gold, V(p.center.x, -Dp + 1.37f, p.center.y), V(p.width + 0.05f, 0.05f, p.height + 0.05f), 0, 0.5f, true, true);
+                k.Box(conc, V(p.center.x, -Dp + b.Clear / 2, p.center.y), V(p.width, b.Clear, p.height)); k.Box(accent, V(p.center.x, -Dp + 0.75f, p.center.y), V(p.width + 0.03f, 1.2f, p.height + 0.03f), 0, 0.5f, true, true); k.Box(gold, V(p.center.x, -Dp + 1.37f, p.center.y), V(p.width + 0.05f, 0.05f, p.height + 0.05f), 0, 0.5f, true, true);
                 foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) k.Box(yellow, V(p.center.x + e * p.width / 2, -Dp + 0.5f, p.center.y + f * p.height / 2), V(0.07f, 0.9f, 0.07f), 45);
             }
 
@@ -188,7 +188,7 @@ namespace PocketPet
             B = b; views.RemoveAll(v => v == null); views.Add(this);
             var steel = Shapes.Mat(Shapes.Hex("#C9CED6"), 0.85f); var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var oak = Surf.Get("timber", "#7A5233"); var marble = Surf.Get("marble", "#E6E0D3"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var glow = Shapes.Glow(Shapes.Hex("#FFF1D8"));
             Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
-            float w = b.Cab.width, d = b.Cab.height - 0.1f; Cab = new GameObject("Elevator cab").transform; Cab.SetParent(transform, false); Cab.localPosition = V(b.Cab.center.x, -Basement.Deep, b.Cab.center.y - 0.05f);
+            float w = b.Cab.width, d = b.Cab.height - 0.1f; Cab = new GameObject("Elevator cab").transform; Cab.SetParent(transform, false); Cab.localPosition = V(b.Cab.center.x, -b.Deep, b.Cab.center.y - 0.05f);
             var k = new Kit(); k.Box(marble, V(0, 0, 0), V(w, 0.06f, d)); k.Box(dark, V(0, 2.75f, 0), V(w, 0.1f, d), 0, 0.5f, true, true);
             foreach (int e in new[] { -1, 1 }) { k.Box(oak, V(e * (w / 2 - 0.04f), 1.35f, 0), V(0.08f, 2.7f, d)); k.Box(gold, V(e * (w / 2 - 0.13f), 0.98f, 0), V(0.05f, 0.07f, d - 0.4f), 0, 0.5f, true, true); k.Box(gold, V(e * (w / 2 - 0.085f), 0.14f, 0), V(0.02f, 0.22f, d), 0, 0.5f, true, true); }
             k.Box(oak, V(0, 1.35f, -d / 2 + 0.04f), V(w, 2.7f, 0.08f)); k.Box(Shapes.Mat(Shapes.Hex("#BFD0D8"), 0.97f), V(0, 1.75f, -d / 2 + 0.09f), V(w - 0.7f, 1.25f, 0.02f), 0, 0.5f, true, true); k.Box(gold, V(0, 0.98f, -d / 2 + 0.13f), V(w - 0.4f, 0.07f, 0.05f), 0, 0.5f, true, true);
@@ -202,13 +202,13 @@ namespace PocketPet
             }
             left = Leaf(-1); right = Leaf(1); inX = w; Slide(0);
             Light Bulb(string n, float range, float power) { var l = new GameObject(n).AddComponent<Light>(); l.transform.SetParent(transform, false); l.type = LightType.Point; l.range = range; l.intensity = power; l.color = Shapes.Hex("#FFF1DA"); l.shadows = LightShadows.None; l.enabled = false; return l; }
-            lamp = Bulb("Garage light", 15, 1.5f); hall = Bulb("Lobby light", 9, 1.6f); hall.transform.localPosition = V(b.Cab.center.x, -Basement.Deep + 2.4f, b.Cab.yMax + 1.6f);
+            lamp = Bulb("Garage light", 15, 1.5f); hall = Bulb("Lobby light", 9, 1.6f); hall.transform.localPosition = V(b.Cab.center.x, -b.Deep + 2.4f, b.Cab.yMax + 1.6f);
         }
 
         void Slide(float o)
         {
             Open = o; float e = Mathf.SmoothStep(0, 1, o) * inX * 0.46f, z = B.Cab.yMax - 0.06f;
-            left.localPosition = new Vector3(B.Cab.center.x - inX / 4 - e, -Basement.Deep, z); right.localPosition = new Vector3(B.Cab.center.x + inX / 4 + e, -Basement.Deep, z);
+            left.localPosition = new Vector3(B.Cab.center.x - inX / 4 - e, -B.Deep, z); right.localPosition = new Vector3(B.Cab.center.x + inX / 4 + e, -B.Deep, z);
         }
 
         void Update()
@@ -217,7 +217,7 @@ namespace PocketPet
             var v = GarageView.Viewer; var to = v - B.LiftStand; to.y = 0; bool here = Basement.Here == B;
             float want = Hold ?? (here && ParkingGarage.OnFoot && to.magnitude < 5 ? 1 : 0), next = Mathf.MoveTowards(Open, want, Time.deltaTime * 1.7f);
             if (!Mathf.Approximately(next, Open)) Slide(next);
-            lamp.enabled = hall.enabled = here; if (here) lamp.transform.position = new Vector3(v.x, Mathf.Max(v.y, -Basement.Deep) + 3.0f, v.z);
+            lamp.enabled = hall.enabled = here; if (here) lamp.transform.position = new Vector3(v.x, Mathf.Max(v.y, B.Origin.y - B.Deep) + Mathf.Min(3, B.Clear - 0.5f), v.z);
             // Made one a frame when you first come near.
             var flat = v - B.World(B.RampX, 0, B.RampA); flat.y = 0; bool show = here || flat.magnitude < 40;
             for (int i = 0; i < B.Bays.Length; i++)

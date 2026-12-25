@@ -774,7 +774,7 @@ namespace PocketPet
             // Down a ramp and in the garage under a building, on foot.
             if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
             {
-                from.y = ParkingGarage.FootY; if (Basement.Stops(from, to, false)) return false;
+                from.y = Basement.Feet; if (Basement.Stops(from, to, false)) return false;
                 if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
             }
             bool inside = ParkingGarage.At(to) != null;
@@ -786,7 +786,7 @@ namespace PocketPet
         public string District(Vector3 p)
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
-            var deep = Basement.At(p.y > -0.05f ? new Vector3(p.x, ParkingGarage.FootY, p.z) : p); if (deep != null) return deep.Name;
+            var deep = Basement.Here; if (deep != null) return deep.Name;
             var garage = ParkingGarage.At(p);
             if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
