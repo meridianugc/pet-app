@@ -35,8 +35,8 @@ Gun probe: works
       -39, -55  1.1 m deep, 1.06 m tall, went over
       -38, -55  0.8 m deep, 1.06 m tall, went over
       -40, -51  0.3 m deep, no way over
-      -32, -55  0.2 m deep, 1.44 m tall, went over
-      -32, -55  0.8 m deep, 1.44 m tall, went over
+      -32, -55  0.2 m deep, no way over
+      -32, -55  0.8 m deep, no way over
       -32, -55  0.5 m deep, 1.44 m tall, went over
       274, -105  0.2 m deep, no way over
       267, -105  1.4 m deep, no way over
@@ -53,5 +53,5 @@ Gun probe: works
       98, -32  0.2 m deep, no way over
       98, -32  0.2 m deep, no way over
 PASS  never ends up inside something  (0 times)
-PASS  got over low things in town  (11 climbed, 17 too tall)
+PASS  got over low things in town  (9 climbed, 19 too tall)
 ALL PASSED
