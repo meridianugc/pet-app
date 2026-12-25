@@ -1,0 +1,43 @@
+114 Attico Navona garage, ground over the hall 0.0 to 0.0
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    italy0 ride Garage to Home took 8.9 s
+ok    up in Attico Navona
+ok    italy0 ride Home to Garage took 11.0 s
+ok    back at the cars
+ok    italy0 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    italy0 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+117 Torre Montecielo garage, ground over the hall 0.0 to 0.0
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 0 bay 0, feet 45.9
+ok    walked to the elevator
+ok    buttons come up
+ok    italy3 ride Garage to Home took 8.8 s
+ok    up in Torre Montecielo
+ok    italy3 ride Home to Garage took 10.8 s
+ok    back at the cars
+ok    italy3 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    italy3 ride Vault to Garage took 5.0 s
+ok    up from the vault
+WRONG walked out to the street
+125 Fjällstugan garage, ground over the hall 0.0 to 0.0
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    sweden5 ride Garage to Home took 8.9 s
+ok    up in Fjällstugan
+ok    sweden5 ride Home to Garage took 10.7 s
+ok    back at the cars
+ok    sweden5 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    sweden5 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+1 WRONG
