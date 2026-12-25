@@ -41,6 +41,21 @@ namespace PocketPet
             work = Task.Run(Draw); town.StartCoroutine(Raise(town, root));
         }
 
+        /// You've walked away from the plane: it goes, a little each frame, and is made again when you come back to it.
+        public static void Drop(Town town)
+        {
+            if (root == null || !built || on) return;
+            var old = root; root = null; built = false; town.StartCoroutine(Sweep(old, new List<Object>(mine))); mine.Clear();
+        }
+        static readonly List<Object> mine = new List<Object>(); static GameObject kept; static readonly GameObject[] farms = new GameObject[2]; static GameObject straw;
+
+        static IEnumerator Sweep(GameObject old, List<Object> shapes)
+        {
+            for (int i = 0; i < shapes.Count; i++) { Object.Destroy(shapes[i]); if (i % 12 == 11) yield return null; }
+            for (int i = old.transform.childCount - 1, n = 0; i >= 0; i--) { Object.Destroy(old.transform.GetChild(i).gameObject); if (++n % 12 == 0) yield return null; }
+            Object.Destroy(old);
+        }
+
         // ---------- The lie of the land ----------
 
         static float Ease(float a, float b, float v) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, v));
@@ -296,7 +311,7 @@ namespace PocketPet
         static Material Rows(string hex, float dark)
         {
             // Crops from the air: narrow rows with the odd thin patch, and the wheel tracks through them.
-            const int S = 256; var tex = new Texture2D(S, S, TextureFormat.RGB24, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 8, name = "Crop rows" }; var px = new Color32[S * S]; var c = Shapes.Hex(hex);
+            const int S = 256; var tex = new Texture2D(S, S, TextureFormat.RGB24, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 8, name = "Crop rows" }; mine.Add(tex); var px = new Color32[S * S]; var c = Shapes.Hex(hex);
             for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
             {
                 float row = 0.5f + 0.5f * Mathf.Cos(x * Mathf.PI * 2 / 16), k = Mathf.Lerp(1, 1 - dark, row);
@@ -305,7 +320,7 @@ namespace PocketPet
                 px[y * S + x] = new Color(c.r * k, c.g * k, c.b * k);
             }
             tex.SetPixels32(px); tex.Apply(true, true);
-            var m = Shapes.Mat(Color.white, 0.06f); m = new Material(m) { name = "Crop rows", mainTexture = tex, mainTextureScale = Vector2.one * (2f / 40) }; return m;
+            var m = Shapes.Mat(Color.white, 0.06f); m = new Material(m) { name = "Crop rows", mainTexture = tex, mainTextureScale = Vector2.one * (2f / 40) }; mine.Add(m); return m;
         }
 
         static Material Look(Skin s)
@@ -334,7 +349,7 @@ namespace PocketPet
             var plan = work.Result; work = null; var t = at.transform; int points = 0;
             GameObject Piece(string name, Mesh mesh, Material m)
             {
-                var go = new GameObject(name); go.transform.SetParent(t, false); go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return go;
+                mine.Add(mesh); var go = new GameObject(name); go.transform.SetParent(t, false); go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return go;
             }
             // The sea goes on: the same water, round the piece the town has.
             var water = Surf.Water("#14607F", 0f); var deep = Shapes.Mat(Shapes.Hex("#1F5F84"), 0.2f); var w = town.World;
@@ -344,19 +359,19 @@ namespace PocketPet
                 {
                     // In pieces, because the waves are worked out from the corners.
                     int nx = Mathf.CeilToInt(r.width / 700), nz = Mathf.CeilToInt(r.height / 700);
-                    for (int a = 0; a < nx; a++) for (int b = 0; b < nz; b++) PocketPet.Look.Ground(t, Rect.MinMaxRect(r.xMin + r.width * a / nx, r.yMin + r.height * b / nz, r.xMin + r.width * (a + 1) / nx, r.yMin + r.height * (b + 1) / nz), y, m, "Open sea");
+                    for (int a = 0; a < nx; a++) for (int b = 0; b < nz; b++) mine.Add(PocketPet.Look.Ground(t, Rect.MinMaxRect(r.xMin + r.width * a / nx, r.yMin + r.height * b / nz, r.xMin + r.width * (a + 1) / nx, r.yMin + r.height * (b + 1) / nz), y, m, "Open sea").GetComponent<MeshFilter>().sharedMesh);
                     if (Full()) { yield return null; clock.Restart(); }
                 }
             var skins = new Material[(int)Skin.Count];
             for (int s = 0; s < skins.Length; s++) { if (s != (int)Skin.Snow) skins[s] = Look((Skin)s); if (Full()) { yield return null; clock.Restart(); } }
             var paint = new Texture2D(PaintW, PaintH, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4, name = "Far mountains" };
             paint.SetPixels32(plan.Paint); plan.Paint = null; if (Full()) { yield return null; clock.Restart(); } paint.Apply(true, true); if (Full()) { yield return null; clock.Restart(); }
-            skins[(int)Skin.Snow] = Town.SnowOver(paint, PaintArea);
+            skins[(int)Skin.Snow] = Town.SnowOver(paint, PaintArea); mine.Add(paint); mine.Add(skins[(int)Skin.Snow]);
             foreach (var s in plan.Sheets)
             {
                 var mesh = new Mesh { name = "Beyond " + s.Skin, indexFormat = s.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                 mesh.SetVertices(s.V); mesh.SetNormals(s.N); mesh.SetUVs(0, s.U); var tan = new Vector4[s.V.Count]; for (int i = 0; i < tan.Length; i++) tan[i] = new Vector4(1, 0, 0, -1);
-                mesh.SetTangents(tan); mesh.SetTriangles(s.T, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true); points += s.V.Count;
+                mesh.SetTangents(tan); mesh.SetTriangles(s.T, 0); mesh.RecalculateBounds(); MeshPack.Pack(mesh); mesh.UploadMeshData(true); points += s.V.Count; s.V = s.N = null; s.U = null; s.T = null;
                 Piece(s.Skin.ToString(), mesh, skins[(int)s.Skin]); if (Full()) { yield return null; clock.Restart(); }
             }
             foreach (var p in ponds)
@@ -369,14 +384,15 @@ namespace PocketPet
             if (Full()) { yield return null; clock.Restart(); }
             if (Trees.Material != null)
             {
-                foreach (var mix in plan.Woods) { var mesh = Trees.Whole("Far woods", mix); points += mix.V.Count; Piece("Far woods", mesh, Trees.Material); if (Full()) { yield return null; clock.Restart(); } }
+                foreach (var mix in plan.Woods) { var mesh = Trees.Whole("Far woods", mix); points += mix.V.Count; mix.V.Clear(); mix.V.Capacity = 0; mix.N.Clear(); mix.N.Capacity = 0; mix.C.Clear(); mix.C.Capacity = 0; mix.U.Clear(); mix.U.Capacity = 0; mix.T.Clear(); mix.T.Capacity = 0; Piece("Far woods", mesh, Trees.Material); if (Full()) { yield return null; clock.Restart(); } }
                 var sets = Town.GroveSets();
                 foreach (var (kind, p, yaw, size) in plan.Groves) { Trees.Stand(t, sets[kind], p, yaw, size, "Grove", 0.42f, 0.16f); if (Full()) { yield return null; clock.Restart(); } }
             }
-            var farms = new GameObject[2]; for (int i = 0; i < 2; i++) { farms[i] = Farm(t, i); farms[i].SetActive(false); if (Full()) { yield return null; clock.Restart(); } }
+            if (kept == null) { kept = new GameObject("Farm patterns"); kept.transform.SetParent(town.transform, false); kept.SetActive(false); farms[0] = farms[1] = straw = null; }
+            for (int i = 0; i < 2; i++) { if (farms[i] == null) farms[i] = Farm(kept.transform, i); if (Full()) { yield return null; clock.Restart(); } }
             foreach (var (kind, p, yaw) in plan.Farms) { var f = Object.Instantiate(farms[kind], t); f.name = "Farm"; f.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); f.SetActive(true); if (Full()) { yield return null; clock.Restart(); } }
-            var bale = new Kit(); var straw = Surf.Get("weave", "#C9AE6A", 1); bale.Tube(straw, new Vector3(-0.65f, 0.72f, 0), new Vector3(0.65f, 0.72f, 0), 0.75f, 14); var b0 = bale.Build(t, "Bale"); b0.SetActive(false);
-            foreach (var (_, p, yaw) in plan.Bales) { var o = Object.Instantiate(b0, t); o.name = "Hay bale"; o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.SetActive(true); if (Full()) { yield return null; clock.Restart(); } }
+            if (straw == null) { var bale = new Kit(); bale.Tube(Surf.Get("weave", "#C9AE6A", 1), new Vector3(-0.65f, 0.72f, 0), new Vector3(0.65f, 0.72f, 0), 0.75f, 14); straw = bale.Build(kept.transform, "Bale"); }
+            foreach (var (_, p, yaw) in plan.Bales) { var o = Object.Instantiate(straw, t); o.name = "Hay bale"; o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.SetActive(true); if (Full()) { yield return null; clock.Restart(); } }
             built = true; Report = $"{plan.Sheets.Count} pieces of land, {points / 1000}k points, {plan.Planted} far trees, {plan.Groves.Count} groves, {plan.Farms.Count} farms, {plan.Bales.Count} bales";
             Debug.Log("[PocketPet] Beyond the map: " + Report);
         }

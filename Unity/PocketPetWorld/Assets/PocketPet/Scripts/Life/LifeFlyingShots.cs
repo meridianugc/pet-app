@@ -35,7 +35,15 @@ namespace PocketPet
             FlyDial(); yield return snap("1301-dial", 1.5f); Hud.CloseModal(); FindFirstObjectByType<RadialDial>()?.Close(); yield return null;
 
             Vector2 hand = Vector2.zero; flyStick = () => hand; float t0 = Time.realtimeSinceStartup;
-            Note("on foot: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split()); t0 = Time.realtimeSinceStartup;
+            // What the shapes and pictures weigh, by kind.
+            void Weigh(string at)
+            {
+                long MB(long b) => b >> 20; long far = 0, past = 0, shapes = 0, tex = 0, screens = 0; int n = 0;
+                foreach (var m in Resources.FindObjectsOfTypeAll<Mesh>()) { long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m); n++; if (m.name == "Far view") far += b; else if (m.name.StartsWith("Beyond ") || m.name == "Far woods") past += b; else shapes += b; }
+                foreach (var x in Resources.FindObjectsOfTypeAll<Texture>()) { long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(x); if (x is RenderTexture) screens += b; else tex += b; }
+                Note($"  weighs {at}: {n} shapes {MB(shapes)} MB, joined {MB(far)} MB, past the edge {MB(past)} MB, pictures {MB(tex)} MB, screen buffers {MB(screens)} MB");
+            }
+            Note("on foot: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split()); Weigh("on foot"); t0 = Time.realtimeSinceStartup;
             BoardPlane(); Note($"boarding took {(Time.realtimeSinceStartup - t0) * 1000:0} ms, in plane {InPlane}, block {FlyBlock(Save) ?? "none"}");
             if (!InPlane) yield break;
             float wait = Time.realtimeSinceStartup; while (!Beyond.Built && Time.realtimeSinceStartup - wait < 240) yield return null;
@@ -97,7 +105,7 @@ namespace PocketPet
             }
             yield return Over("1310-field-from-above", new Vector3(1700, 90, 560), 5);
             yield return Over("1311-city-chase", new Vector3(560, 170, -430), 330);
-            Note("over the city: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split());
+            Note("over the city: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split()); Weigh("over the city");
             yield return Over("1312-city-cockpit", new Vector3(520, 120, -470), 335, true);
             yield return Over("1313-cockpit-left", new Vector3(520, 150, -200), 0, true, -70, -12);
             yield return Over("1314-turning", new Vector3(700, 140, 100), 270, false, 0, 0, 0.8f);
@@ -152,6 +160,12 @@ namespace PocketPet
                 LeavePlane(); Note($"got out: at {You.transform.position}, camera {Rig.Mode}, plane {fieldPlane?.position}, view {Rig.Cam.farClipPlane}"); yield return snap("1339-out", 2);
             }
             for (int i = 0; i < 40; i++) yield return null; Note("back on foot: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split());
+            Weigh("back on foot"); float gone = Time.realtimeSinceStartup;
+            // Off to the diner's side of the field and a little wait: everything the flight brought along has to be gone.
+            var walk = You.transform.position + new Vector3(-160, 0, 0); You.Place(walk, 0); Rig.Snap();
+            while (Time.realtimeSinceStartup - gone < 60) yield return null;
+            Note($"walked away: {PerfLog.UsedGb:0.00} GB, {PerfLog.Split()}; far view {ShapeShelf.FarSquares} squares, {ShapeShelf.FarPieces} pieces shown {ShapeShelf.FarShown}, past the edge {(Beyond.Built ? "still there" : "gone")}"); Weigh("walked away");
+            { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; System.GC.Collect(); yield return null; } Note($"after a clean-up: {PerfLog.UsedGb:0.00} GB, {PerfLog.Split()}"); Weigh("after a clean-up");
             flyStick = null; Note("done");
         }
     }

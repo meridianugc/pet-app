@@ -105,7 +105,14 @@ namespace PocketPet
             }
             return m;
         }
-        public static Mesh Whole(string name, Mix m) => Finish(name, m.V, m.N, m.U, m.C, m.T);
+        public static Mesh Whole(string name, Mix mix)
+        {
+            // The colors only say how a leaf swings, so a byte each is plenty, and the directions go in 16 bits.
+            var c = new Color32[mix.C.Count]; for (int i = 0; i < c.Length; i++) c[i] = mix.C[i];
+            var m = new Mesh { name = name, indexFormat = mix.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            m.SetVertices(mix.V); m.SetNormals(mix.N); m.SetUVs(0, mix.U); m.SetColors(c); m.SetTriangles(mix.T, 0); m.RecalculateBounds();
+            MeshPack.Pack(m); m.UploadMeshData(true); return m;
+        }
 
         /// Several plants grown into one thing to draw, in the usual three versions.
         public static Mesh[] Clump(string name, List<Spot> spots) => Clump(name, Blend(spots));
