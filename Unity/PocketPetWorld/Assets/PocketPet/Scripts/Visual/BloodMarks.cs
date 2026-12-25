@@ -110,7 +110,8 @@ namespace PocketPet
         /// On the side of a car: the exact panel is found first, because doors curve in.
         public static void OnDoor(Vector3 at, Vector3 n, float size, Car car, int row)
         {
-            GunProbe.Ask(at + n * 0.10f, -n, 0.1f, 0.12f, 0.6f, look => { if (car != null && look.At(0, 0, out var p, out var pn)) Splash(p, pn, size, car, row, row == 2 ? 0 : -1); });
+            // From right behind their back: any further out and it's them it finds, not the door.
+            GunProbe.Ask(at, -n, 0, 0.12f, 0.06f, look => { if (car != null && look.At(0, 0, out var p, out var pn) && Vector3.Dot(at - p, n) < 0.45f) Splash(p, pn, size, car, row, row == 2 ? 0 : -1); });
         }
 
         /// A bloody hand on something.
@@ -131,11 +132,13 @@ namespace PocketPet
             float size = Mathf.Lerp(0.5f, 1.15f, wall.Distance / far) * Mathf.Lerp(0.8f, 1.35f, Mathf.InverseLerp(0.6f, 2.2f, power));
             var car = wall.Car; bool onCar = car != null;
             if (onCar) size = Mathf.Min(size, 0.8f);
-            GunProbe.Ask(at, dir, wall.Distance, size * 0.55f, car != null ? 1.3f : 0.45f, look =>
+            // It starts past the one who was hit, or it finds them instead of what's behind them.
+            GunProbe.Ask(at, dir, wall.Distance, size * 0.55f, Mathf.Clamp(wall.Distance - 0.35f, 0.05f, 0.45f), look =>
             {
                 if (!look.At(0, 0, out var p, out var n) || !onCar && Mathf.Abs(n.y) >= 0.75f || onCar && car == null) return;
                 if (Mathf.Abs(Vector3.Dot(p - at, dir) - wall.Distance) > (car != null ? 1 : 0.4f)) return;      // somebody walked in between
-                if (Fits(look, p, n, size, car != null ? 0.1f : 0.05f, out float fit)) Splash(p, n, fit, car);
+                if (Fits(look, p, n, size, onCar ? 0.12f : 0.05f, out float fit)) Splash(p, n, fit, car);
+                else if (onCar) Splash(p, n, 0.24f, car);       // a mirror, a wheel arch: only a few drops
             });
         }
 
