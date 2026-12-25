@@ -1,14 +1,3 @@
-no photo: maple
-no photo: italy5
-no photo: carwash
-no photo: tattoo
-no photo: spa
-no photo: trattoria
-no photo: gondole
-no photo: hotelf
-no photo: outfit
-no photo: nestnook
-no photo: threadhem
 ok    1100-phone-new opens
 ok    1101-places-new opens
 ok    1102-money-new opens
