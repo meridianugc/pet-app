@@ -34,6 +34,12 @@ namespace PocketPet
                 Workplace.NextBizId = d.Id; Workplace.NextBizRoom = d.Room; Workplace.NextBizName = d.Name; Workplace.NextBizColor = Town.Site(d.Id).Color;
                 return Workplace.Build(transform, "biz", new Vector3(3000 + i * 40, 0, 30), slowly);
             }
+            if (key.StartsWith("shop:"))
+            {
+                int i = Array.FindIndex(Shops, x => x.id == key.Substring(5)); var s = Shops[i];
+                Workplace.NextBizId = s.id; Workplace.NextBizRoom = "row" + s.id; Workplace.NextBizName = s.name; Workplace.NextBizColor = s.color;
+                return Workplace.Build(transform, "biz", new Vector3(3000 + i * 40, 0, 130), slowly);
+            }
             if (key.StartsWith("job:")) return Workplace.Build(transform, key.Substring(4), JobSpot(key.Substring(4)), slowly);
             switch (key)
             {
@@ -66,6 +72,7 @@ namespace PocketPet
             Door("summit", summit != null, Town.HotelStand);
             foreach (var job in Careers.All)
                 if (job.Id != "business" && job.Id != "army") Door("job:" + job.Id, jobRooms.TryGetValue(job.Id, out var w) && w != null, new Vector3(job.DoorX, 0, job.DoorZ));
+            foreach (var s in Shops) Door("shop:" + s.id, bizRooms.ContainsKey(RowKey + s.id), Town.ShopStand(s.id));
             foreach (var d in Ceo.Defs)
             {
                 var site = Town.Site(d.Id);

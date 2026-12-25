@@ -97,6 +97,8 @@ namespace PocketPet
         }
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+        /// A spot in this room, for the code that sets the room up.
+        public Vector3 P0(float x, float y, float z) => P(x, y, z);
         Vector3 P(float x, float y, float z) => O + new Vector3(x, y, z);
 
         // ---------- Helpers ----------

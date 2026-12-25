@@ -45,6 +45,7 @@ namespace PocketPet
                 case "cottage": return new Town.RoomLook { Floor = "planks", FloorHex = "#A57A50", Wall = "plaster", WallHex = "#F1E8D8", Dado = "boards", DadoHex = "#E9E4D3", DadoH = 1.05f, Trim = "#F5F1E4", Frame = "#F5F1E4", Ceil = "beams", CeilHex = "#F6EFE0", Lamp = "lantern", LampHex = "#3A332B", Shop = false, View = "garden", Glow = "#FFDFA8", Light = "#FFD59C", FrontAt = new[] { 3.5f, 9.6f, 16f }, RightAt = new[] { 3.6f, 10.4f }, LeftAt = new[] { 4.6f, 10.4f }, BackAt = new[] { 12.4f, 15.2f }, Decor = Furnish("#9C7148", "#8FA88C", "#C9707A", "#EFE6D6", "#9DB59A", "#3A332B", false, 1) };
                 case "bowl": return new Town.RoomLook { Floor = "carpet", FloorHex = "#3A3158", Wall = "plaster", WallHex = "#27495A", Back = "boards", BackHex = "#2A3A44", Dado = "boards", DadoHex = "#6B4730", DadoH = 1.1f, Trim = "#D9A24A", Frame = "#1D2A33", Ceil = "truss", CeilHex = "#3A4048", H = 4.6f, Lamp = "globe", LampHex = "#B8924A", Decor = Furnish("#6B4730", "#1F8A8A", "#FF6F61", "#E8E2D4", "#D95548", "#C9CED2", false, 2) };
             }
+            if (NextBizRoom != null && RowLook(NextBizRoom, accent) is Town.RoomLook row) return row;
             switch (NextBizRoom)
             {
                 case "sparklab": return SparkLook(accent);
@@ -113,7 +114,7 @@ namespace PocketPet
             if (name != null)
             {
                 // Over the counter on two rods where the back wall is full of equipment, else on the back wall.
-                float hang = Id != "biz" ? 0 : NextBizRoom == "food" ? 7.0f : NextBizRoom == "taproom" ? 7.4f : 0, y = Skin.H - (hang > 0 ? 0.62f : 0.4f);
+                float hang = Id != "biz" ? 0 : NextBizRoom == "food" ? 7.0f : NextBizRoom == "taproom" ? 7.4f : NextBizRoom == "rowdiner" ? 7.2f : NextBizRoom == "rowcarwash" ? 5.6f : 0, y = Skin.H - (hang > 0 ? 0.62f : 0.4f);
                 Town.Sign(P(W / 2, y, hang > 0 ? hang : D - 0.03f), 180, name, signColor, 3.4f, 0.5f, root);
                 if (hang > 0) foreach (var x in new[] { -1.4f, 1.4f }) Shapes.Cylinder(root, P(W / 2 + x, Skin.H - 0.18f, hang), V(0.025f, 0.2f, 0.025f), Shapes.Mat(Shapes.Hex("#26282C"), 0.5f), "Sign rod");
             }
@@ -188,7 +189,7 @@ namespace PocketPet
         {
             // Rooms with something of their own on a side wall don't get prints there too.
             string r = Id == "biz" ? NextBizRoom : null;
-            look.BareRight = r == "office" || r == "studio" || r == "gym" || r == "arena" || r == "track" || r == "spa"; look.BareLeft = r == "arena" || r == "taproom";
+            look.BareRight = r == "office" || r == "studio" || r == "gym" || r == "arena" || r == "track" || r == "spa" || r != null && r.StartsWith("row"); look.BareLeft = r == "arena" || r == "taproom" || r != null && r.StartsWith("row") && r != "rowdrycleaners";
             Town.Fit.Wares(root, O, W, D, look, staff, Mathf.Abs((Id + BizId).GetHashCode()) % 50);
         }
 

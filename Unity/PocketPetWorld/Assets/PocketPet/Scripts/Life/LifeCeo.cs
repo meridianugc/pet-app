@@ -507,6 +507,7 @@ namespace PocketPet
 
         void LeaveBiz()
         {
+            if (InRow) { LeaveRow(); return; }
             var site = Town.Site(bizIn ?? "");
             bizIn = null;
             ShopIn = null;
