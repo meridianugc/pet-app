@@ -183,7 +183,7 @@ namespace PocketPet
                 var to = b.World(way[i].x, 0, way[i].z); float t = 0;
                 while (true)
                 {
-                    var p = MyCar.transform.position; var d = to - p; d.y = 0; if (d.magnitude < 2) break;
+                    var p = MyCar.transform.position; var d = to - p; d.y = 0; if (d.magnitude < 2.4f) break;
                     Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, to); Dash.ShotGas = MyCar.Speed < (Mathf.Abs(Dash.ShotSteer) > 0.4f ? 3.2f : 5.5f) ? 1 : 0; t += Time.deltaTime;
                     if (t > 15) { note("  STUCK at " + b.Local(p.x, p.z) + " going to " + way[i]); fine = false; break; }
                     yield return null;

@@ -18,7 +18,7 @@ namespace PocketPet
         /// A pine in the town: kept off the streets.
         void TownFir(Vector3 at, float tall)
         {
-            if (OnRoad(at.x, at.z, 3)) return;
+            if (OnRoad(at.x, at.z, 3) || Basement.Near(at.x, at.z, 4.8f)) return;      // its branches would hang in the way down
             foreach (var r in Solids) { var q = r; q.xMin -= 1.6f; q.yMin -= 1.6f; q.xMax += 1.6f; q.yMax += 1.6f; if (q.Contains(new Vector2(at.x, at.z))) return; }
             pineTown.Add((at, tall)); Solids.Add(new Rect(at.x - 0.4f, at.z - 0.4f, 0.8f, 0.8f));
         }
