@@ -52,7 +52,7 @@ namespace PocketPet
             if (OnlyShots == "eyesguns")
             {
                 var street = new Vector3(-26, 0, -60.2f); bool Up() => combatUi.gameObject.activeInHierarchy && fireImg.gameObject.activeInHierarchy;
-                void Bare(bool deal, int arrests) { Save.guns.Clear(); Save.gun = -1; Save.knives.Clear(); Save.knife = -1; Save.ammo = new int[4]; Save.dealOn = deal; Save.arrests = arrests; Save.gunsBack = false; gunOut = knifeOut = firing = false; mag = -1; }
+                void Bare(bool deal, int arrests) { Save.guns.Clear(); Save.gun = -1; Save.knives.Clear(); Save.knife = -1; Save.ammo = new int[4]; Save.dealOn = deal; Save.arrests = arrests; Save.busts = Save.knockouts = Save.shootouts = 0; Save.gunsBack = false; gunOut = knifeOut = firing = false; mag = -1; }
                 IEnumerator Shoot(string what)
                 {
                     int had = Save.ammo[Arms.Guns[Mathf.Max(0, Save.gun)].Ammo]; Look(90, 2); PressFire(true); yield return Play(1.6f); PressFire(false);
@@ -67,6 +67,8 @@ namespace PocketPet
                 yield return Still("1291-pistol-back"); yield return Shoot("pistol back"); yield return Still("1292-pistol-back-out");
                 Save.guns.Clear(); Save.gun = -1; gunOut = false; yield return Play(0.5f); Check("only once", Save.guns.Count == 0);
 
+                Bare(false, 0); Save.knockouts = 1; yield return Play(0.5f); Check("knocked out before, never arrested, no Vic: a pistol comes back too", Save.guns.Count == 1 && Up(), Save.guns.Count + " guns"); yield return Shoot("after the clinic");
+                Bare(true, 0); Save.busts = 1; yield return Play(0.5f); Check("busted while dealing: a pistol comes back too", Save.guns.Count == 1 && Up(), Save.guns.Count + " guns");
                 Bare(false, 0); Save.guns.Add(0); Save.gun = 0; Save.ammo[0] = 60; yield return Play(0.5f); Check("a gun without Vic's number: the Fire button is there", Up()); yield return Shoot("without Vic"); yield return Still("1293-without-vic");
                 Bare(false, 0); yield return Play(0.5f); Check("never had a gun, no Vic: a clean screen", !Up());
 
