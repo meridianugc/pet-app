@@ -47,13 +47,13 @@ namespace PocketPet
         void MatePlaneTick(float dt)
         {
             // Them beside you, in your own plane.
-            bool aboard = MateAboard && mate != null && fieldPlane != null; if (aboard && mateBeside == null) mateBeside = Seated(mate.Model, mate.Skin, mate.Hair, mate.Top, mate.Bottom, fieldPlane, 0.262f); else if (!aboard && mateBeside != null) { Destroy(mateBeside.gameObject); mateBeside = null; }
+            bool aboard = MateAboard && mate != null && fieldPlane != null; if (aboard && mateBeside == null) mateBeside = Seated(mate.Model, mate.Skin, mate.Hair, mate.Top, mate.Bottom, fieldPlane, 0.262f); else if (!aboard && !flyRide && mateBeside != null) { Destroy(mateBeside.gameObject); mateBeside = null; }
             if (matePlane == null) { if (rideButton != null) On(rideButton.gameObject, false); return; }
             if (Time.unscaledTime - matePlaneHeard > 12) { MatePlaneGone(); return; }
             // It flies on between two messages the way it was going.
             var want = matePlaneAt + matePlaneV * Mathf.Min(Time.unscaledTime - matePlaneHeard, 0.4f); float k = 1 - Mathf.Exp(-dt * 7); matePlane.position = (matePlane.position - want).sqrMagnitude > 80 * 80 ? want : Vector3.Lerp(matePlane.position + matePlaneV * dt, want, k);
             matePlane.rotation = Quaternion.Slerp(matePlane.rotation, Quaternion.Euler(-matePlanePitch, matePlaneYaw, -matePlaneBank), k); mateSky.Rpm = matePlaneRpm; mateSky.Knots = matePlaneV.magnitude * FlightModel.ToKnots; mateSky.Feet = matePlaneAt.y * 3.28f; mateSky.Heading = matePlaneYaw; mateSky.Pitch = matePlanePitch; mateSky.Bank = matePlaneBank; mateSky.Beam(FlyDark > 0.35f);
-            if (flyRide) { RideAlongTick(dt); return; }
+            if (flyRide) { if (rideButton != null) On(rideButton.gameObject, false); RideAlongTick(dt); return; }
             bool near = !InPlane && !InCar && !fieldFlying && You.gameObject.activeInHierarchy && matePlaneV.magnitude < 2 && Flat(matePlane.position - You.transform.position).magnitude < 8 && !Hud.Busy;
             if (near && rideButton == null) { rideButton = Hud.RoundButton(Hud.Safe, "check", Hud.Mint, Hud.Ink, 150, RideWithMate, out var b); b.type = Image.Type.Simple; Ui.Place(b.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 190), new Vector2(150, 150)); foreach (Transform c in b.transform) c.gameObject.SetActive(false); Hud.Art(b.transform, ActIcons.Art("airplane-departure"), Vector2.zero, 98); }
             if (rideButton != null) { On(rideButton.gameObject, near); rideButton.transform.localScale = Vector3.one * (1 + 0.04f * Mathf.Sin(Time.time * 6)); }
