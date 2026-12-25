@@ -334,6 +334,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("bullets");
             float now = Time.time, dt = Time.deltaTime;
             foreach (var f in flashes) if (f.go.activeSelf && now > f.until) f.go.SetActive(false);
             foreach (var t in tracers) if (t.line.enabled && now > t.until) t.line.enabled = false;

@@ -40,7 +40,8 @@ namespace PocketPet
                 Roads.Add(new Road { Name = AvenueNames[i], Horizontal = false, At = Avenues[i], From = LoopS, To = Avenues[i] > RingW && Avenues[i] < RingE ? RingN : LoopN, Width = 10, City = true });   // most run on north through Skyline Downtown
             Roads.Add(new Road { Name = "1st Street", Horizontal = true, At = -60, From = 290, To = LoopE, Width = 9, City = true });
             Roads.Add(new Road { Name = "4th Street", Horizontal = true, At = -260, From = 290, To = LoopE, Width = 9, City = true });
-            Roads.Add(new Road { Name = "Harbor Boulevard", Horizontal = true, At = -330, From = 290, To = LoopE, Width = 10, City = true });
+            // Starts clear of I-35, which comes down to 2.3 m over x 291..303 (cars ran into its side).
+            Roads.Add(new Road { Name = "Harbor Boulevard", Horizontal = true, At = -330, From = 306, To = LoopE, Width = 10, City = true });
         }
 
         // ---------- Loop 1 ----------
