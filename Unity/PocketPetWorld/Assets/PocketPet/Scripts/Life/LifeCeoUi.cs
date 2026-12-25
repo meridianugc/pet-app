@@ -49,7 +49,7 @@ namespace PocketPet
                 Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 54), new Vector2(w - 14, 28));
                 var t = Ui.Label("Info", card.transform, b != null ? Money(b.lastProfit) : "$" + d.Price.ToString("N0"), 21, b != null ? Hud.Mint : CanBuy(Save, d.Price) ? Hud.Gold : Hud.Muted, true);
                 Ui.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 27), new Vector2(w - 14, 28));
-                var wh = Ui.Label("Where", card.transform, b != null ? Ceo.Stars(b.stars) : BayDistrictName(Town.Site(id)), 14, b != null ? Hud.Gold : Hud.Muted, true);
+                var wh = Ui.Label("Where", card.transform, b != null ? Ceo.Stars(b.stars) + "  ·  Lv " + TeamLevel(b) : BayDistrictName(Town.Site(id)), 14, b != null ? Hud.Gold : Hud.Muted, true);
                 Ui.Place(wh.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 7), new Vector2(w - 14, 20));
                 if (b != null && (b.evt >= 0 || b.report >= 0))
                 {
@@ -139,7 +139,7 @@ namespace PocketPet
             Stat(1, "beaming-face-with-smiling-eyes", b.lastCustomers.ToString("N0"), b.lastLost > 0 ? b.lastLost + " turned away" : d.Id == "lumen" ? "New users" : "Customers", b.lastLost > 0 ? Hud.Coral : (Color?)null);
             Stat(2, "money-bag", Money(b.lastProfit), "Yesterday", b.lastProfit >= 0 ? Hud.Mint : Hud.Coral);
             Stat(3, "spiral-calendar", Money(b.weekRev), "This week");
-            Stat(4, "man-cook", b.staff.Count.ToString(), "Staff, can serve " + Mathf.RoundToInt(cap));
+            Stat(4, "man-cook", b.staff.Count.ToString(), "Staff, level " + StaffGrowth.TeamLevel(b) + ", can serve " + Mathf.RoundToInt(cap));
             // Profit chart, last 14 days.
             var chart = Ui.Panel("Chart", a, new Color(1, 1, 1, 0.05f), false, 2f);
             Ui.Place(chart.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -190), new Vector2(800, 170));
@@ -172,7 +172,7 @@ namespace PocketPet
         void CeoStaff(RectTransform a, BizState b, BizDef d)
         {
             int wages = 0; foreach (var w in b.staff) wages += w.wage;
-            Line(a, b.staff.Count + " staff  ·  wages $" + wages.ToString("N0") + "/day  ·  a manager keeps things running when you're away", 0, 0, 1240, 19, Hud.Muted);
+            Line(a, b.staff.Count + " staff  ·  team level " + TeamLevel(b) + "  ·  wages $" + wages.ToString("N0") + "/day  ·  everyone learns on the job, faster when they're happy and well managed", 0, 0, 1240, 19, Hud.Muted);
             // Everyone is a card with their face on it, three across.
             const float w3 = 402, h3 = 190;
             var apps = Applicants(b, d);
@@ -182,20 +182,21 @@ namespace PocketPet
             {
                 var worker = b.staff[i];
                 var c = StaffCard(content, i % 3 * (w3 + 10), i / 3 * (h3 + 10), w3, h3, worker, worker.manager ? "Manager" : d.Roles[Mathf.Clamp(worker.role, 0, d.Roles.Length - 1)], new Color(1, 1, 1, 0.07f));
-                Btn(c, "–", 12, 126, 52, worker.wage > 40, () => { worker.wage -= 10; worker.morale = Mathf.Max(0, worker.morale - 4); Refresh(); });
+                Btn(c, "–", 12, 126, 44, worker.wage > 40, () => { worker.wage -= 10; worker.morale = Mathf.Max(0, worker.morale - 4); Refresh(); });
                 var pay = Ui.Label("Pay", c, "$" + worker.wage, 22, worker.wage < worker.ask ? Hud.Coral : Hud.Gold, true);
                 Hud.Fit(pay, 13);
-                Ui.Place(pay.rectTransform, TopLeft, TopLeft, new Vector2(66, worker.wage < worker.ask ? -122 : -136), new Vector2(76, 32));
+                Ui.Place(pay.rectTransform, TopLeft, TopLeft, new Vector2(58, worker.wage < worker.ask ? -122 : -136), new Vector2(60, 32));
                 if (worker.wage < worker.ask)
                 {
                     var ask = Ui.Label("Ask", c, "wants $" + worker.ask, 13, Hud.Muted, true);
                     Hud.Fit(ask, 9);
-                    Ui.Place(ask.rectTransform, TopLeft, TopLeft, new Vector2(66, -154), new Vector2(76, 22));
+                    Ui.Place(ask.rectTransform, TopLeft, TopLeft, new Vector2(58, -154), new Vector2(60, 22));
                 }
-                Btn(c, "+", 144, 126, 52, true, () => { worker.wage += 10; worker.morale = Mathf.Min(100, worker.morale + 3); Refresh(); });
-                PicButton(c, 206, 116, 60, 66, "detective", worker.checkedOut ? "Checked" : "$250", !worker.checkedOut, () => { if (Save.money < 250) { Toast("You need $250.", true); return; } Spend(250, "Background check"); worker.checkedOut = true; Toast(worker.name + "'s honesty: " + worker.honesty + "/10." + (worker.honesty <= 3 ? " They've been skimming the register." : "")); Refresh(); });
-                PicButton(c, 270, 116, 60, 66, "crown", worker.manager ? "Boss" : "Promote", !worker.manager, () => { foreach (var o in b.staff) o.manager = false; worker.manager = true; worker.wage += 60; worker.ask = worker.wage; worker.morale = Mathf.Min(100, worker.morale + 20); Toast(worker.name + " runs " + d.Name + " when you're not there now."); Refresh(); });
-                PicButton(c, 334, 116, 60, 66, "door", "Fire", true, () => { b.staff.Remove(worker); BizMorale(b, -5); Toast(worker.name + " cleared out their locker."); Refresh(); });
+                Btn(c, "+", 120, 126, 44, true, () => { worker.wage += 10; worker.morale = Mathf.Min(100, worker.morale + 3); Refresh(); });
+                PicButton(c, 172, 116, 54, 66, "graduation-cap", worker.course > 0 ? "In class" : "Train", true, () => OpenTraining(b, d, worker));
+                PicButton(c, 229, 116, 54, 66, "detective", worker.checkedOut ? "Checked" : "$250", !worker.checkedOut, () => { if (Save.money < 250) { Toast("You need $250.", true); return; } Spend(250, "Background check"); worker.checkedOut = true; Toast(worker.name + "'s honesty: " + worker.honesty + "/10." + (worker.honesty <= 3 ? " They've been skimming the register." : "")); Refresh(); });
+                PicButton(c, 286, 116, 54, 66, "crown", worker.manager ? "Boss" : "Promote", !worker.manager, () => { foreach (var o in b.staff) o.manager = false; worker.manager = true; worker.wage += 60; worker.ask = worker.wage; worker.morale = Mathf.Min(100, worker.morale + 20); Toast(worker.name + " runs " + d.Name + " when you're not there now."); Refresh(); });
+                PicButton(c, 343, 116, 54, 66, "door", "Fire", true, () => { b.staff.Remove(worker); BizMorale(b, -5); Toast(worker.name + " cleared out their locker."); Refresh(); });
             }
             float y = rows * (h3 + 10) + 6;
             Line(content, "Applicants today", 0, y, 600, 22, Hud.Gold, true); y += 38;
@@ -216,11 +217,86 @@ namespace PocketPet
             WorkerFace(card.transform, new Vector2(12, -10), 96, p);
             if (p.manager) Hud.Art(card.transform, ActIcons.Art("crown"), new Vector2(-w / 2 + 96, h / 2 - 22), 34);
             var n = Line(card.rectTransform, p.name, 120, 8, w - 130, 22, Color.white, true); Hud.Fit(n, 13);
-            var r = Line(card.rectTransform, role, 120, 38, w - 130, 16, Hud.Muted, false, 24); Hud.Fit(r, 11);
+            var r = Line(card.rectTransform, StaffGrowth.Title(p.level) + " " + char.ToLower(role[0]) + role.Substring(1) + (StaffGrowth.FastLearner(p) ? "  ·  fast learner" : ""), 120, 38, w - 130, 16, Hud.Muted, false, 24); Hud.Fit(r, 11);
             var bars = new List<(string, float)> { ("skill", p.skill / 10f), ("speed", p.speed / 10f), ("charm", p.charm / 10f), ("mood", p.morale / 100f) };
             if (p.checkedOut) bars.Add(("honest", p.honesty / 10f));
             for (int i = 0; i < bars.Count; i++) MiniBar(card.transform, 120 + i * 55, 70, 48, bars[i].Item1, bars[i].Item2);
+            // What went up last night or this morning.
+            if (p.upDay >= 0 && Save.day - p.upDay <= 1)
+                for (int k = 0; k < 3; k++) if ((p.upStats & (1 << k)) != 0) Line(card.rectTransform, "+1", 120 + k * 55, 100, 48, 13, Hud.Mint, true, 16);
+            LevelBadge(card.transform, p);
             return card.transform;
+        }
+
+        public static int TeamLevel(BizState b) => StaffGrowth.TeamLevel(b);
+
+        /// The level on the corner of their face, and how close the next one is.
+        void LevelBadge(Transform card, BizWorker p)
+        {
+            bool top = p.level >= StaffGrowth.MaxLevel;
+            var color = p.level >= 11 ? Hud.Gold : p.level >= 5 ? Hud.Mint : new Color(0.62f, 0.72f, 0.86f);
+            var dot = Ui.Panel("Level", card, color, true); dot.type = Image.Type.Simple; dot.raycastTarget = false;
+            Ui.Place(dot.rectTransform, TopLeft, TopLeft, new Vector2(78, -70), new Vector2(34, 34));
+            var n = Ui.Label("Number", dot.transform, Mathf.Max(1, p.level).ToString(), 18, Hud.Ink, true);
+            Ui.Stretch(n.rectTransform, 0, 0, 0, 0);
+            var bg = Ui.Panel("Progress", card, new Color(1, 1, 1, 0.14f), false, 6f); bg.raycastTarget = false;
+            Ui.Place(bg.rectTransform, TopLeft, TopLeft, new Vector2(12, -109), new Vector2(96, 8));
+            float v = top ? 1 : Mathf.Clamp(p.xp / StaffGrowth.Need(Mathf.Max(1, p.level)), 0.05f, 1);
+            var f = Ui.Panel("Fill", bg.transform, color, false, 6f); f.raycastTarget = false;
+            Ui.Place(f.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(96 * v, 8));
+        }
+
+        /// Classes for one person, or a workshop for everybody, picked on the dial.
+        void OpenTraining(BizState b, BizDef d, BizWorker w)
+        {
+            var items = new List<RadialDial.Item>();
+            void Class(int k, string label, string icon, string what)
+            {
+                int now = StaffGrowth.Stat(w, k), cost = StaffGrowth.ClassCost(d, now);
+                bool full = now >= 10, busy = w.course > 0;
+                items.Add(new RadialDial.Item
+                {
+                    Label = label, Icon = icon, Tag = full ? "Maxed" : now + " to " + (now + 1) + "  ·  $" + cost.ToString("N0"),
+                    Sub = full ? w.name + " is already a 10." : busy ? "Already in a class today." : Save.money < cost ? "You need $" + cost.ToString("N0") + "." : what,
+                    Enabled = !full && !busy && Save.money >= cost, Current = w.course == k + 1,
+                    Pick = () =>
+                    {
+                        Spend(cost, label);
+                        w.course = k + 1; w.morale = Mathf.Min(100, w.morale + 2);
+                        Toast(w.name + " is in class today. +1 " + StaffGrowth.Stats[k] + " by tomorrow.");
+                        Refresh();
+                    },
+                });
+            }
+            Class(0, "Trade class", "open-book", "Better work, happier customers, more stars.");
+            Class(1, "Speed drills", "running-shoe", "Serves more people every day.");
+            Class(2, "People skills", "speech-balloon", "Customers spend more and leave better reviews.");
+            int all = StaffGrowth.WorkshopCost(d, b.staff.Count);
+            bool done = b.workshopDay == Save.day;
+            items.Add(new RadialDial.Item
+            {
+                Label = "Team workshop", Icon = "busts-in-silhouette", Tag = "$" + all.ToString("N0"),
+                Sub = done ? "They had one today." : Save.money < all ? "You need $" + all.ToString("N0") + "." : "Everyone here learns a day and a half's worth, right now.",
+                Enabled = !done && Save.money >= all,
+                Pick = () =>
+                {
+                    Spend(all, "Team workshop");
+                    b.workshopDay = Save.day;
+                    int ups = 0;
+                    foreach (var o in b.staff) if (StaffGrowth.Learn(d, o, StaffGrowth.WorkshopPoints, Save.day) > 0) ups++;
+                    Sfx("jingle_skill", 0.6f);
+                    Toast("Great workshop at " + d.Name + "." + (ups > 0 ? " " + ups + (ups == 1 ? " person" : " people") + " leveled up." : " Everyone's a little closer to the next level."));
+                    Refresh();
+                },
+            });
+            string next = w.level >= StaffGrowth.MaxLevel ? "As good as it gets." : "Next level: " + Mathf.FloorToInt(w.xp) + " of " + StaffGrowth.Need(w.level) + " shift points.";
+            string perk = w.level < StaffGrowth.QuickHands ? "At level 5: quick hands, serves 10% more." : w.level < StaffGrowth.Mentor ? "Quick hands. At level 10: a mentor, everyone around them learns faster."
+                : w.level < StaffGrowth.Legend ? "Quick hands and a mentor. At level 15: a legend people come in to see." : "Quick hands, a mentor and a legend.";
+            Hud.OpenDial(w.name, items, new RadialDial.Options
+            {
+                Icon = "graduation-cap", Closed = Refresh,
+                Text = "Level " + w.level + ", " + StaffGrowth.Title(w.level) + ".\n" + next + "\n\n" + perk + "\n\nThey learn on every shift. Good pay, a busy floor and a strong manager all speed it up.",
+            });
         }
 
         List<BizWorker> Applicants(BizState b, BizDef d)
