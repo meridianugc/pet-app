@@ -41,7 +41,7 @@ namespace PocketPet
                 for (int x = Mathf.FloorToInt(b.min.x / Cell); x <= Mathf.FloorToInt(b.max.x / Cell); x++)
                     for (int z = Mathf.FloorToInt(b.min.z / Cell); z <= Mathf.FloorToInt(b.max.z / Cell); z++)
                     {
-                        if (!near.TryGetValue((x, z), out var list)) near[(x, z)] = list = new List<Piece>();
+                        if (!near.TryGetValue((x, z), out var list)) near[(x, z)] = list = new List<Piece>(); else list.RemoveAll(q => q.R == null);
                         list.Add(p);
                     }
             }
