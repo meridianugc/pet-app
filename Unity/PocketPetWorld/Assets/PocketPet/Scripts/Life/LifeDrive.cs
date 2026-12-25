@@ -439,17 +439,25 @@ namespace PocketPet
             }
         }
 
+        int glowsSet = -1; bool glowsOn; float glowsDue;
+
         void TownLights(float lamps)
         {
             darkness = lamps;
             if (Town == null) return;
             bool on = lamps > 0.3f;
             Town.MainNight(lamps);
-            for (int i = Town.LampGlows.Count - 1; i >= 0; i--)
+            Traffic.Night = lamps > 0.5f;
+            // Every glowing lamp in every city: only when they go on or off, or some were added, and once a second to be sure.
+            if (Town.LampGlows.Count != glowsSet || on != glowsOn || Time.unscaledTime >= glowsDue)
             {
-                var g = Town.LampGlows[i];
-                if (g == null) { Town.LampGlows.RemoveAt(i); continue; }
-                if (g.enabled != on) g.enabled = on;
+                for (int i = Town.LampGlows.Count - 1; i >= 0; i--)
+                {
+                    var g = Town.LampGlows[i];
+                    if (g == null) { Town.LampGlows.RemoveAt(i); continue; }
+                    if (g.enabled != on) g.enabled = on;
+                }
+                glowsSet = Town.LampGlows.Count; glowsOn = on; glowsDue = Time.unscaledTime + 1;
             }
             for (int i = Town.StreetLights.Count - 1; i >= 0; i--)
             {
@@ -457,7 +465,6 @@ namespace PocketPet
                 if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
                 l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
             }
-            Traffic.Night = lamps > 0.5f;
         }
 
         // ---------- Overpasses and looking up ----------

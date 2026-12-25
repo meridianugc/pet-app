@@ -33,6 +33,7 @@ namespace PocketPet
             public bool Signal;
             public float Offset;
             public readonly List<(bool horizontal, Renderer red, Renderer yellow, Renderer green)> Heads = new List<(bool, Renderer, Renderer, Renderer)>();
+            public int Shown = -1;      // the colors its lamps have now
         }
 
         public readonly List<Road> Roads = new List<Road>();
@@ -289,6 +290,12 @@ namespace PocketPet
                 lampOff = Shapes.Mat(Shapes.Hex("#30333B"), 0.8f);
             }
             foreach (var n in Nodes)
+            {
+                // Hundreds of lamps, and a corner changes color a few times a minute: only touch the ones that do.
+                if (n.Heads.Count == 0) continue;
+                int now = Light(n, true) + 3 * Light(n, false) + 9 * n.Heads.Count;
+                if (now == n.Shown) continue;
+                n.Shown = now;
                 foreach (var (h, r, y, g) in n.Heads)
                 {
                     int s = Light(n, h);
@@ -296,6 +303,7 @@ namespace PocketPet
                     var ym = s == 1 ? yellowOn : lampOff; if (y.sharedMaterial != ym) y.sharedMaterial = ym;
                     var gm = s == 0 ? greenOn : lampOff; if (g.sharedMaterial != gm) g.sharedMaterial = gm;
                 }
+            }
         }
 
         // ---------- Buildings ----------
