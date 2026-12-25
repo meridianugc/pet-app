@@ -1,4 +1,3 @@
 doorcheck
 doorcheck2
-hall
 concourse
