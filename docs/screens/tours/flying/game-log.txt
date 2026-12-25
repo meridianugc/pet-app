@@ -7,7 +7,7 @@
 22-GLES:     0
 23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
 --
-30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 773864784
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 520382624
 31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
@@ -26,47 +26,93 @@
 49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
 50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
 51-Begin MonoManager ReloadAssembly
-52-- Loaded All Assemblies, in  0.075 seconds
-53-- Finished resetting the current domain, in  0.002 seconds
+52-- Loaded All Assemblies, in  0.095 seconds
+53-- Finished resetting the current domain, in  0.003 seconds
 54-[Physics::Module] Selected backend.
 55-[Physics::Module] Name: PhysX
 --
 72:[PocketPet] Catalog has 584 models.
-73-PocketPet Gas stations added: 9 (254 ms), index+audit 595 ms | Solids audit: 8224 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28532 meshes, 157470 upright cells
+73-PocketPet Gas stations added: 9 (324 ms), index+audit 656 ms | Solids audit: 8224 checked, 13 ghosts removed, 0 shrunk, 1 tied to hidden things, 28534 meshes, 157470 upright cells
 74:[PocketPet] Groves on open land: 317
 75:[PocketPet] Street paint: 16689 pieces into 698
 76:[PocketPet] Sorted by size: 18523 and 3796
 77:[PocketPet] Spare mesh copies freed: 190 meshes, 0 MB
 78:[PocketPet] Town shapes: 10355 shapes, 682 MB, can come and go; 1548k of 2234k kit triangles are fine; file 696 MB, 15763 written so far. Staying put, off: Winter Festival 1 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
-79:[PocketPet] LAUNCH 30.7 s: 2.8 s before the game's code ran (engine 0.1), 27.8 s building the world, script memory cleaned 565 times. Shared jobs: filling kits (with packing) 6.7 s (2830), packing 3.1 s (19851), mountain cuts 0.4 s (1), saving shapes 0.4 s (19851), to the graphics chip 0.1 s (19851), waiting for the file 0.0 s (15763), waiting for mountain heights 0.0 s (1), waiting for mountain paint 0.0 s (1), waiting for groves 0.0 s (1). Slowest steps: ShapeShelf.Open 3.30, WorldEdge 2.25, driving screen 1.65, StreetLife 1.58, first pictures 1.42, Shops 1.28, PalmShores 1.25, PineTown 1.09, MountainGround 1.05, SilverBay 0.98, street things 0.93, CleanUpWorld 0.85, BeltwayDressing 0.81, home, people and screens 0.80
-80:[PocketPet] Launch steps: your save 75, home, people and screens 796, SetUpMochi 1, SetUpShower 6, SetUpOutside 0, SetUpPhone 1, road plan 37, PlanOverpasses 3, PlanI10 8, PlanI35 14, PlanDiagonals 41, PlanBeltway 20, PlanI10West 4, I10WestBeltCuts 1, PlanUS287 8, PlanCargo 2, roads 788, Houses 199, Shops 1277, Park 20, GasStation 6, Dealer 5, Willow 108, Highway 11, Flats 99, LoopHighway 67, City 400, Skyline 273, Overpasses 114, boards and billboards 30, StackDressing 7, WorldEdge 2248, HighwayExtras 0, DuneLand 26, CottageLand 52, SilverBay 977, I10Dressing 178, I35Dressing 99, DiagonalDressing 295, BeltwayDressing 805, I-10 West road 83, I-10 West piers 454, I-10 West tunnel 10, I10WestDressing 8, US287Dressing 40, PalmShores 1248, Pinecrest heights 1, MountainGround 1053, mountain roads 131, SnowShed 15, Lookouts 19, PassSigns 13, CrystalLake 99, PineTown 1087, PinecrestMountain 160, PinecrestBiz 127, Forest 197, Pinecrest 0, Airport 452, DragStrip 114, Legends 23, DriftPark 91, F1Circuit 294, EastgateField 29, FarPlaces 329, Lamps 1, street things 932, street names 8, StreetLife 1583, HideBehind 6, town, the rest 1, traffic 102, driving screen 1648, your car 32, SetUpTown 33, SetUpWork 137, SetUpHustles 151, SetUpPeople 154, SetUpCapybaras 45, SetUpCars 271, SetUpGigs 160, SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 88, SetUpMoves 9, SetUpWillow 2, SetUpGarage 56, SetUpGunRoom 67, SetUpSuperCar 14, RestoreOldCars 0, RefreshFleet 1, SetUpLiftRide 7, SetUpStreetSales 1, SetUpFlats 17, SetUpPolice 4, SetUpClub 18, SetUpLounge 1, SetUpCeo 13, SetUpDunes 23, SetUpPalm 39, SetUpPalmLife 6, SetUpPinecrest 26, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 145, SetUpSniper 201, SetUpCooking 5, SetUpAirport 37, SetUpPhoneApps 0, SetUpStrip 10, SetUpSlide 3, SetUpCircuit 0, SetUpGarages 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 30, SetUpFun 7, SetUpAuto 36, SetUpField 31, CleanUpWorld 849, Wild 14, Bundle 309, Sort 122, MeshDiet 105, ShapeShelf.Open 3303, rest 382, first pictures 1416
+79:[PocketPet] LAUNCH 32.9 s: 2.4 s before the game's code ran (engine 0.1), 30.5 s building the world, script memory cleaned 574 times. Shared jobs: filling kits (with packing) 7.2 s (2829), packing 3.3 s (19843), saving shapes 0.6 s (19843), mountain cuts 0.5 s (1), to the graphics chip 0.1 s (19843), waiting for the file 0.0 s (15763), waiting for mountain heights 0.0 s (1), waiting for groves 0.0 s (1), waiting for mountain paint 0.0 s (1). Slowest steps: WorldEdge 3.03, driving screen 2.25, PalmShores 1.58, MountainGround 1.57, StreetLife 1.56, first pictures 1.46, rest 1.38, SilverBay 1.21, roads 1.16, street things 1.15, PineTown 1.12, Shops 0.98, CleanUpWorld 0.98, BeltwayDressing 0.98
+80:[PocketPet] Launch steps: your save 89, home, people and screens 803, SetUpMochi 1, SetUpShower 7, SetUpOutside 0, SetUpPhone 1, road plan 48, PlanOverpasses 4, PlanI10 10, PlanI35 17, PlanDiagonals 43, PlanBeltway 24, PlanI10West 7, I10WestBeltCuts 1, PlanUS287 5, PlanCargo 1, roads 1164, Houses 283, Shops 983, Park 43, GasStation 18, Dealer 11, Willow 199, Highway 16, Flats 125, LoopHighway 91, City 506, Skyline 327, Overpasses 132, boards and billboards 39, StackDressing 9, WorldEdge 3034, HighwayExtras 0, DuneLand 31, CottageLand 66, SilverBay 1215, I10Dressing 228, I35Dressing 120, DiagonalDressing 389, BeltwayDressing 980, I-10 West road 105, I-10 West piers 543, I-10 West tunnel 14, I10WestDressing 12, US287Dressing 54, PalmShores 1578, Pinecrest heights 1, MountainGround 1571, mountain roads 140, SnowShed 18, Lookouts 22, PassSigns 22, CrystalLake 132, PineTown 1122, PinecrestMountain 210, PinecrestBiz 154, Forest 245, Pinecrest 0, Airport 573, DragStrip 143, Legends 29, DriftPark 100, F1Circuit 353, EastgateField 34, FarPlaces 420, Lamps 1, street things 1149, street names 12, StreetLife 1563, HideBehind 7, town, the rest 1, traffic 113, driving screen 2246, your car 41, SetUpTown 45, SetUpWork 187, SetUpHustles 191, SetUpPeople 167, SetUpCapybaras 53, SetUpCars 272, SetUpGigs 174, SetUpRooms 0, SetUpEstate 0, SetUpMap 2, SetUpCombat 80, SetUpMoves 8, SetUpWillow 5, SetUpGarage 83, SetUpGunRoom 94, SetUpSuperCar 17, RestoreOldCars 0, RefreshFleet 1, SetUpLiftRide 10, SetUpStreetSales 2, SetUpFlats 26, SetUpPolice 21, SetUpClub 25, SetUpLounge 2, SetUpCeo 16, SetUpDunes 26, SetUpPalm 48, SetUpPalmLife 7, SetUpPinecrest 34, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 183, SetUpSniper 210, SetUpCooking 6, SetUpAirport 43, SetUpPhoneApps 0, SetUpStrip 9, SetUpSlide 2, SetUpCircuit 0, SetUpGarages 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 26, SetUpFun 8, SetUpAuto 34, SetUpField 59, CleanUpWorld 981, Wild 16, Bundle 382, Sort 119, MeshDiet 112, ShapeShelf.Open 80, rest 1381, first pictures 1462
 81-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-82-Unloading 4688 unused Assets to reduce memory usage. Loaded Objects now: 317852.
-83-Total: 211.665160 ms (FindLiveObjects: 29.063843 ms CreateObjectMapping: 6.603150 ms MarkObjects: 138.197800 ms  DeleteObjects: 37.799736 ms)
+82-Unloading 4692 unused Assets to reduce memory usage. Loaded Objects now: 317760.
+83-Total: 230.779651 ms (FindLiveObjects: 26.046215 ms CreateObjectMapping: 9.196011 ms MarkObjects: 183.453755 ms  DeleteObjects: 12.082969 ms)
 84-
-85:[PocketPet] World built, holding 2.29 GB (engine 441 of 597 MB, scripts 244 of 279 MB, graphics 0 MB, town shapes 680 of 682 MB)
-86:[PocketPet] 68 town shapes late at (1652.22, 4.20, 714.00), moved 21.7 m, view ends at 2700, lens 50, zoom 1.38, nearest 2792 m inside
-87:[PocketPet] 37 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2824 m inside
-88:[PocketPet] 113 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2873 m inside
-89:[PocketPet] 120 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2863 m inside
-90:[PocketPet] 120 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2867 m inside
-91:[PocketPet] 120 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2797 m inside
-92:[PocketPet] 117 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2818 m inside
-93:[PocketPet] 178 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2867 m inside
-94:[PocketPet] 180 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 1639 m inside
-95:[PocketPet] 223 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 1975 m inside
-96:[PocketPet] 160 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2698 m inside
-97:[PocketPet] 205 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2020 m inside
-98:[PocketPet] 180 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2872 m inside
-99:[PocketPet] Beyond the map: 289 pieces of land, 1047k points, 5394 far trees, 294 groves, 8 farms, 252 bales
-100:[PocketPet] 28 town shapes late at (1728.00, 4.18, 757.54), moved 6.4 m, view ends at 2700, lens 50, zoom 1.16, nearest 3766 m inside
-101:[PocketPet] 21 town shapes late at (1710.53, 94.57, 680.32), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3870 m inside
-102:[PocketPet] 27 town shapes late at (1711.11, 94.57, 687.03), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3889 m inside
-103:[PocketPet] 38 town shapes late at (467.82, 174.58, -270.34), moved 6.8 m, view ends at 2700, lens 58, zoom 1.00, nearest 3692 m inside
-104:[PocketPet] 29 town shapes late at (519.75, 151.98, -27.82), moved 6.7 m, view ends at 2700, lens 64, zoom 1.00, nearest 25 m inside
-105:[PocketPet] 73 town shapes late at (902.60, 114.57, -302.96), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3842 m inside
-106:[PocketPet] 34 town shapes late at (904.90, 114.57, -296.63), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3802 m inside
-107:[PocketPet] 46 town shapes late at (907.21, 114.57, -290.30), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3819 m inside
-108:[PocketPet] 45 town shapes late at (909.51, 114.57, -283.97), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3802 m inside
-109:[PocketPet] 44 town shapes late at (-152.48, 84.57, -733.99), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3737 m inside
-110:[PocketPet] 30 town shapes late at (660.33, 154.57, -391.01), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 34 m inside
+85:[PocketPet] World built, holding 2.23 GB (engine 441 of 597 MB, scripts 243 of 285 MB, graphics 0 MB, town shapes 680 of 682 MB)
+86:[PocketPet] Beyond the map: 287 pieces of land, 1033k points, 5264 far trees, 278 groves, 8 farms, 224 bales
+87:[PocketPet] 205 town shapes late at (1652.22, 4.20, 714.00), moved 21.7 m, view ends at 2700, lens 50, zoom 1.38, nearest 2020 m inside
+88:[PocketPet] 219 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2872 m inside
+89:[PocketPet] 116 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2792 m inside
+90:[PocketPet] 43 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2824 m inside
+91:[PocketPet] 175 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2874 m inside
+92:[PocketPet] 240 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2863 m inside
+93:[PocketPet] 240 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2867 m inside
+94:[PocketPet] 240 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2797 m inside
+95:[PocketPet] 225 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2856 m inside
+96:[PocketPet] 298 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2867 m inside
+97:[PocketPet] 300 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 1662 m inside
+98:[PocketPet] 248 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2874 m inside
+99:[PocketPet] 160 town shapes late at (1652.22, 4.19, 714.00), moved 0.0 m, view ends at 2700, lens 50, zoom 1.16, nearest 2698 m inside
+100:[PocketPet] 27 town shapes late at (1708.77, 94.57, 660.20), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3862 m inside
+101:[PocketPet] 32 town shapes late at (538.70, 174.52, -393.11), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3567 m inside
+102:[PocketPet] 37 town shapes late at (528.61, 174.56, -375.63), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3806 m inside
+103:[PocketPet] 39 town shapes late at (521.88, 174.57, -363.98), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3794 m inside
+104:[PocketPet] 141 town shapes late at (518.52, 174.57, -358.15), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3814 m inside
+105:[PocketPet] 43 town shapes late at (511.79, 174.57, -346.49), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3792 m inside
+106:[PocketPet] 34 town shapes late at (508.42, 174.57, -340.67), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3878 m inside
+107:[PocketPet] 84 town shapes late at (488.22, 174.57, -305.68), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3656 m inside
+108:[PocketPet] 27 town shapes late at (484.86, 174.57, -299.85), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3626 m inside
+109:[PocketPet] 99 town shapes late at (519.75, 151.98, -14.54), moved 6.7 m, view ends at 2700, lens 64, zoom 1.00, nearest 4265 m inside
+110:[PocketPet] 21 town shapes late at (519.75, 151.98, -1.06), moved 6.7 m, view ends at 2700, lens 64, zoom 1.00, nearest 42 m inside
+111:[PocketPet] 39 town shapes late at (551.52, 144.57, 122.50), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3713 m inside
+112:[PocketPet] 46 town shapes late at (879.62, 114.59, -366.09), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3774 m inside
+113:[PocketPet] 45 town shapes late at (881.92, 114.58, -359.77), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3758 m inside
+114:[PocketPet] 44 town shapes late at (900.34, 114.57, -309.18), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3838 m inside
+115:[PocketPet] 46 town shapes late at (907.25, 114.57, -290.19), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3707 m inside
+116:[PocketPet] 52 town shapes late at (911.85, 114.57, -277.54), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3868 m inside
+117:[PocketPet] 47 town shapes late at (914.16, 114.57, -271.21), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3829 m inside
+118:[PocketPet] 70 town shapes late at (916.46, 114.57, -264.88), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3698 m inside
+119:[PocketPet] 32 town shapes late at (918.76, 114.57, -258.55), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3652 m inside
+120:[PocketPet] 29 town shapes late at (-264.52, 84.48, -753.74), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3757 m inside
+121:[PocketPet] 108 town shapes late at (-251.27, 84.54, -751.41), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3741 m inside
+122:[PocketPet] 36 town shapes late at (-231.40, 84.57, -747.90), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3647 m inside
+123:[PocketPet] 38 town shapes late at (646.31, 154.57, -352.48), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3611 m inside
+124:[PocketPet] 33 town shapes late at (637.09, 154.57, -327.16), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3859 m inside
+125:[PocketPet] 27 town shapes late at (548.15, 154.57, -409.48), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3809 m inside
+126:[PocketPet] 46 town shapes late at (527.98, 154.57, -374.53), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3572 m inside
+127:[PocketPet] 38 town shapes late at (524.61, 154.57, -368.71), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3595 m inside
+128:[PocketPet] 37 town shapes late at (507.79, 154.57, -339.57), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3824 m inside
+129:[PocketPet] 131 town shapes late at (504.42, 154.57, -333.74), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3840 m inside
+130:[PocketPet] 43 town shapes late at (497.69, 154.57, -322.08), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3824 m inside
+131:[PocketPet] 33 town shapes late at (469.68, 131.98, -362.69), moved 6.7 m, view ends at 2700, lens 64, zoom 1.00, nearest 4199 m inside
+132:[PocketPet] 30 town shapes late at (463.99, 131.98, -350.49), moved 6.7 m, view ends at 2700, lens 64, zoom 1.00, nearest 4196 m inside
+133:[PocketPet] 67 town shapes late at (461.15, 131.98, -344.38), moved 6.7 m, view ends at 2700, lens 64, zoom 1.00, nearest 4203 m inside
+134:[PocketPet] 43 town shapes late at (455.46, 131.98, -332.18), moved 6.7 m, view ends at 2700, lens 64, zoom 1.00, nearest 4204 m inside
+135:[PocketPet] 71 town shapes late at (1120.30, 119.32, -248.98), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3736 m inside
+136:[PocketPet] 49 town shapes late at (1120.30, 119.31, -174.95), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3622 m inside
+137:[PocketPet] 28 town shapes late at (1120.30, 119.31, -161.48), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3799 m inside
+138:[PocketPet] 24 town shapes late at (1120.30, 119.31, -154.74), moved 6.7 m, view ends at 2700, lens 58, zoom 1.00, nearest 3766 m inside
+139:[PocketPet] 45 town shapes late at (1120.30, 119.31, 98.43), moved 6.8 m, view ends at 2700, lens 58, zoom 1.00, nearest 3665 m inside
+140:[PocketPet] 21 town shapes late at (1117.42, 119.05, 152.52), moved 0.1 m, view ends at 2700, lens 52, zoom 1.12, nearest 3656 m inside
+141:[PocketPet] 22 town shapes late at (1119.40, 92.38, 171.17), moved 0.5 m, view ends at 2700, lens 52, zoom 1.12, nearest 3784 m inside
+142:[PocketPet] 21 town shapes late at (1733.95, 64.94, -68.46), moved 8.7 m, view ends at 2700, lens 54, zoom 1.08, nearest 3786 m inside
+143:[PocketPet] 21 town shapes late at (1728.87, 36.57, 275.78), moved 8.8 m, view ends at 2700, lens 54, zoom 1.08, nearest 3772 m inside
+144:[PocketPet] 27 town shapes late at (1726.79, 11.13, 622.10), moved 8.7 m, view ends at 2700, lens 54, zoom 1.08, nearest 3828 m inside
+145:[PocketPet] 34 town shapes late at (1728.22, 5.00, 749.10), moved 8.2 m, view ends at 2700, lens 53, zoom 1.08, nearest 3883 m inside
+146:[PocketPet] 28 town shapes late at (1728.40, 4.48, 765.26), moved 8.0 m, view ends at 2700, lens 53, zoom 1.09, nearest 3772 m inside
+147:[PocketPet] 375 town shapes late at (1722.10, 1.98, 1014.23), moved 13.1 m, view ends at 900, lens 55, zoom 1.16, nearest 660 m inside
+148:[PocketPet] 200 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 486 m inside
+149:[PocketPet] 102 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 671 m inside
+150:[PocketPet] 117 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 714 m inside
+151:[PocketPet] 93 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 687 m inside
+152:[PocketPet] 118 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 275 m inside
+153:[PocketPet] 64 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 550 m inside
+154:[PocketPet] 244 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 759 m inside
+155:[PocketPet] 29 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 340 m inside
+156:[PocketPet] 318 town shapes late at (1722.10, 1.98, 1014.23), moved 0.0 m, view ends at 900, lens 55, zoom 1.05, nearest 511 m inside
