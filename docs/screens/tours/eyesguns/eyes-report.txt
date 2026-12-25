@@ -1,11 +1,14 @@
 PASS  first person is what you start with
-PASS  street: through your eyes  (eye (0.16, 1.66, 0.01))
+PASS  street: through your eyes  (eye (0.15, 1.67, 0.00))
 PASS  no weapon at all: the Fire button is there
 PASS  no weapon at all: pressing it draws nothing
 PASS  lost every gun to an arrest: one comes back  (1 guns, 90 rounds)
 PASS  and the Fire button is there
 PASS  pistol back: the Fire button draws the gun and shoots  (rounds 90 to 86)
 PASS  only once
+PASS  knocked out before, never arrested, no Vic: a pistol comes back too  (1 guns)
+PASS  after the clinic: the Fire button draws the gun and shoots  (rounds 90 to 86)
+PASS  busted while dealing: a pistol comes back too  (1 guns)
 PASS  a gun without Vic's number: the Fire button is there
 PASS  without Vic: the Fire button draws the gun and shoots  (rounds 60 to 55)
 PASS  never had a gun, no Vic: a clean screen
