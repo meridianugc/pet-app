@@ -9,3 +9,4 @@ floorwalk1
 eyes1
 jump
 memory
+doorcheck2
