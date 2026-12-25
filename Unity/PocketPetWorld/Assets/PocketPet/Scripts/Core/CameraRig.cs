@@ -461,7 +461,7 @@ namespace PocketPet
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
             float floor = Dunes.H(position.x, position.z) + 0.35f;
-            if (position.y < floor) position.y = floor;
+            if (position.y < floor && Basement.Here == null) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
                 // Walking under a freeway: stay below the deck.
