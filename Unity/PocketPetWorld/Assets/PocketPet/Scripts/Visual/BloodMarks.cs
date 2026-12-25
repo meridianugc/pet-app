@@ -77,6 +77,7 @@ namespace PocketPet
         {
             var tile = Tile(col >= 0 ? col : Random.Range(0, 4), row); var tint = Tint(0.9f, show); bool flip = Random.value < 0.5f;
             var at2 = at - Vector3.up * (row == 1 ? size * 0.2f : 0);         // the splash sits high in its square, the runs below it
+            bool flat = Mathf.Abs(n.y) > 0.75f; if (flat) at2 = at;
             if (car == null) { I.walls.Lay(at2 + n * 0.006f, n, Vector3.up, size, size, tile, flip, tint); return; }
             var b = I; var s = b.cars.Find(x => x.Car == car);
             if (s == null)
@@ -86,7 +87,13 @@ namespace PocketPet
                 s = new CarSheet { Car = car, Sheet = new Bullets.Sheet(car.Body, b.wet, OnCar, "Blood on the car") }; b.cars.Add(s);
             }
             var t = car.Body; float k = 1 / Mathf.Max(0.01f, t.lossyScale.x);
-            s.Sheet.Lay(t.InverseTransformPoint(at2 + n * 0.006f), t.InverseTransformDirection(n), t.InverseTransformDirection(Vector3.up), size * k, size * k, tile, flip, tint);
+            s.Sheet.Lay(t.InverseTransformPoint(at2 + n * 0.006f), t.InverseTransformDirection(n), t.InverseTransformDirection(flat ? car.transform.right : Vector3.up), size * k, size * k, tile, flip, tint);
+        }
+
+        /// On the side of a car: the exact panel is found first, because doors curve in.
+        public static void OnDoor(Vector3 at, Vector3 n, float size, Car car, int row)
+        {
+            GunProbe.Ask(at + n * 0.35f, -n, 0.4f, 0.12f, 1.0f, look => { if (car != null && look.At(0, 0, out var p, out var pn)) Splash(p, pn, size, car, row, row == 2 ? 0 : -1); });
         }
 
         /// A bloody hand on something.
@@ -98,12 +105,17 @@ namespace PocketPet
             if (!FightMap.On || dir.sqrMagnitude < 1e-4f) return;
             dir.Normalize();
             float far = 1.6f + power * 0.8f;
-            if (!FightMap.Ray(at + dir * 0.05f, dir, far, out var wall, true, false)) return;
+            if (!FightMap.Ray(at + dir * 0.05f, dir, far, out var wall, true, false))
+            {
+                // It comes down as it goes: onto a hood or a trunk, or a low wall.
+                dir = (dir + Vector3.down * 0.42f).normalized;
+                if (!FightMap.Ray(at + dir * 0.05f, dir, far, out wall, true, false)) return;
+            }
             float size = Mathf.Lerp(0.5f, 1.15f, wall.Distance / far) * Mathf.Lerp(0.8f, 1.35f, Mathf.InverseLerp(0.6f, 2.2f, power));
             var car = wall.Car;
             GunProbe.Ask(at, dir, wall.Distance, 0.12f, car != null ? 1.3f : 0.45f, look =>
             {
-                if (look.At(0, 0, out var p, out var n) && Mathf.Abs(n.y) < 0.75f) Splash(p, n, car != null ? Mathf.Min(size, 0.8f) : size, car);
+                if (look.At(0, 0, out var p, out var n) && (car != null || Mathf.Abs(n.y) < 0.75f)) Splash(p, n, car != null ? Mathf.Min(size, 0.8f) : size, car);
             });
         }
 
