@@ -107,7 +107,7 @@ namespace PocketPet
                 Save.gun = 0; mag = 2; Out(); reloadUntil = Time.time + Arms.ReloadTime(0); yield return Play(Arms.ReloadTime(0) * 0.45f); yield return Still("1249-reloading"); reloadUntil = -1;
                 Look(90, 55); Out(); yield return Play(0.5f); yield return Still("1250-gun-looking-down");
                 firing = true; Look(90, 2); yield return Play(0.25f); yield return Still("1251-firing"); firing = false; gunOut = false; yield return Play(0.6f);
-                Save.knife = 0; knifeOut = gunOut = true; lastShotAt = Time.time + 6; yield return Play(1); yield return Still("1252-knife"); firing = true; yield return Play(0.28f); yield return Still("1253-slash"); firing = false; knifeOut = gunOut = false; yield return Play(0.6f);
+                Save.knives.Clear(); Save.knives.Add(1); Save.knife = 1; knifeOut = gunOut = true; lastShotAt = Time.time + 6; yield return Play(1); yield return Still("1252-knife"); firing = true; yield return Play(0.28f); yield return Still("1253-slash"); firing = false; knifeOut = gunOut = false; yield return Play(0.6f);
 
                 // Rooms made for a high view, from inside.
                 IEnumerator Room(Workplace w, string name)

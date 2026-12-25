@@ -66,8 +66,8 @@ namespace PocketPet
             var gutter = Shapes.Mat(Shapes.Hex("#EDEAE3"), 0.5f);
             foreach (var z in new[] { -Overhang, 10 + Overhang }) Quiet(Shapes.RoundedBox(roof, V(7, Eave, z), V(14 + Overhang * 2 + 0.1f, 0.13f, 0.12f), gutter, "Gutter", false, 0.03f));
             foreach (var x in new[] { -Overhang, 14 + Overhang }) Quiet(Shapes.RoundedBox(roof, V(x, Eave, 5), V(0.12f, 0.13f, 10 + Overhang * 2 + 0.1f), gutter, "Gutter", false, 0.03f));
-            var ridge = Surf.Get("shingle", "#4A4642");
-            Quiet(Shapes.RoundedBox(roof, V(7, Eave + (5 + Overhang) * RoofPitch + 0.01f, 5), V(4.3f, 0.07f, 0.3f), ridge, "Ridge", false, 0.03f));
+            var ridge = Surf.Get("shingle", "#5A5551");
+            Quiet(Shapes.RoundedBox(roof, V(7, Eave + (5 + Overhang) * RoofPitch - 0.02f, 5), V(4.1f, 0.06f, 0.24f), ridge, "Ridge", false, 0.03f));
             roof.gameObject.SetActive(roofed); fixtures.gameObject.SetActive(roofed);
         }
 
