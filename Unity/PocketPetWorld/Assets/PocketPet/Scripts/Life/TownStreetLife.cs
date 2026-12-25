@@ -338,14 +338,14 @@ namespace PocketPet
         /// Street furniture near the camera only.
         void StreetLod(Vector3 cam)
         {
-            MainLod(cam);
-            FrontsLod(cam);
+            using (FrameParts.In("main street rooms")) MainLod(cam);
+            using (FrameParts.In("shop fronts")) FrontsLod(cam);
             foreach (var (go, c) in nameBlades)
             {
                 bool on = Mathf.Abs(c.x - cam.x) < 90 && Mathf.Abs(c.z - cam.z) < 90;
                 if (go.activeSelf != on) go.SetActive(on);
             }
-            PatchesLod(cam);
+            using (FrameParts.In("street patches")) PatchesLod(cam);
         }
 
         // ---------- People out walking ----------
@@ -354,27 +354,27 @@ namespace PocketPet
         readonly List<Stroller> walkers = new List<Stroller>();
         const int WalkerPool = 34;
 
-        /// Keeps a pool of walkers on the sidewalks near you (called twice a second).
-        void CrowdTick(Vector3 cam)
+        int walkerAt; float walkerClock; Vector3 crowdCam = new Vector3(1e6f, 0, 0);
+
+        /// Keeps a pool of walkers on the sidewalks near you: one new one four times a second until there are enough, then
+        /// one of them looked at each frame. All of them at once held the picture up when you drove into another part of
+        /// town. When the camera jumps they're all moved at once.
+        public void CrowdTick(Vector3 cam)
         {
             if (Walks.Count == 0) return;
             bool inTown = cam.z > -5000 && cam.y < 220;
-            if (walkers.Count < WalkerPool && inTown)
+            bool far0 = (cam - crowdCam).sqrMagnitude > 45 * 45; crowdCam = cam;
+            if (walkers.Count < WalkerPool && inTown && (walkerClock -= Time.unscaledDeltaTime) <= 0)
             {
-                // Build the pool one at a time.
-                for (int i = 0; i < 1 && walkers.Count < WalkerPool; i++)
-                {
-                    var a = Avatar.Spawn(root, WalkerModels[walkers.Count % WalkerModels.Length], 1 + walkers.Count % 4, walkers.Count % 6, walkers.Count % 8, walkers.Count % 5, "Townsperson");
-                    if (a == null) { walkers.Add(null); continue; }
-                    var w = a.gameObject.AddComponent<Stroller>();
-                    a.gameObject.SetActive(false);
-                    walkers.Add(w);
-                }
+                walkerClock = 0.25f;
+                var made = Avatar.Spawn(root, WalkerModels[walkers.Count % WalkerModels.Length], 1 + walkers.Count % 4, walkers.Count % 6, walkers.Count % 8, walkers.Count % 5, "Townsperson");
+                if (made == null) walkers.Add(null);
+                else { var w = made.gameObject.AddComponent<Stroller>(); made.gameObject.SetActive(false); walkers.Add(w); }
             }
             var me = new Vector2(cam.x, cam.z);
-            for (int i = 0; i < walkers.Count; i++)
+            for (int n = far0 || !inTown ? walkers.Count : Mathf.Min(1, walkers.Count); n > 0; n--)
             {
-                var w = walkers[i];
+                var w = walkers[walkerAt = (walkerAt + 1) % walkers.Count];
                 if (w == null) continue;
                 var p = w.transform.position;
                 bool far = !inTown || (new Vector2(p.x, p.z) - me).magnitude > 175 || !w.gameObject.activeSelf;

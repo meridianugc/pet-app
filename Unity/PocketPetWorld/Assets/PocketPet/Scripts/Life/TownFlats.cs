@@ -99,7 +99,7 @@ namespace PocketPet
             ChainLink(at + front * 4.2f - right * 4.6f, at + front * 4.2f + right * 4.6f);
             TrashPile(at - front * 1.5f + right * 2.0f);
             TrashPile(at + right * -2.5f);
-            Catalog.Spawn(root, new[] { "dumpster" }, at - front * 2.6f - right * 2.8f, Quaternion.LookRotation(front).eulerAngles.y, V(1.8f, 1.4f, 1.1f), true, "Dumpster");
+            Catalog.Spawn(root, new[] { "dumpster" }, at - front * 2.6f - right * 2.8f, Quaternion.LookRotation(front).eulerAngles.y, V(1.8f, 1.4f, 1.1f), true, "Dumpster"); Dumpsters.Add(at - front * 2.6f - right * 2.8f);
         }
 
         internal static Material SeeThrough(Color c)

@@ -330,6 +330,21 @@ namespace PocketPet
         void OnDestroy() => all.Remove(this);
         /// Where the dead are lying near a spot.
         public static void Near(Vector3 p, float reach, List<Vector3> into) { into.Clear(); foreach (var c in all) if (c != null && (c.transform.position - p).sqrMagnitude < reach * reach) into.Add(c.transform.position); }
+        public static Corpse Closest(Vector3 p, float reach)
+        {
+            Corpse best = null; float bd = reach * reach;
+            foreach (var c in all)
+            {
+                if (c == null || c.age < 2.6f || !c.TryGetComponent<Avatar>(out var a) || !a.Limp) continue;
+                if (c.middle == null) foreach (var t in c.GetComponentsInChildren<Transform>()) if (t.name == "Torso") { c.middle = t; break; }
+                var o = (c.middle != null ? c.middle.position : c.transform.position) - p; o.y = 0;
+                if (o.sqrMagnitude < bd) { bd = o.sqrMagnitude; best = c; }
+            }
+            return best;
+        }
+        Transform middle;
+        /// Somebody's moving it: it isn't going anywhere for a while yet.
+        public void Stay() => age = Mathf.Min(age, 60);
         public static void Clear(Vector3 p, float reach) { foreach (var c in all.ToArray()) if (c != null && (c.transform.position - p).sqrMagnitude < reach * reach) Destroy(c.gameObject); }
         void Update()
         {
@@ -527,20 +542,7 @@ namespace PocketPet
                 j.swing2Limit = new SoftJointLimit { limit = limb ? 12 : head ? 25 : 30 };
                 joints.Add(j);
             }
-            // An invisible floor right where they stand, so they land on the street or floor.
-            floor = new GameObject("Ragdoll floor") { layer = 2 };
-            floor.transform.SetParent(transform, false);
-            floor.transform.position = transform.position + Vector3.down * 0.1f;
-            floor.transform.rotation = Quaternion.identity;
-            var fc = floor.AddComponent<BoxCollider>();
-            fc.size = new Vector3(10, 0.2f, 10);
-            // Walls and cars close by, so they slump over a hood or slide down a shop front instead of falling through it.
-            FightMap.Solids(transform.position, 3.2f, (center, size, turn) =>
-            {
-                var side = new GameObject("Solid") { layer = 2 };
-                side.transform.SetPositionAndRotation(center, turn); side.transform.SetParent(floor.transform, true);
-                side.AddComponent<BoxCollider>().size = size;
-            });
+            Ground(transform.position);
             since = 0; settled = false; enabled = true;
             // Keep whatever speed they had (running, diving) so the fall carries on naturally.
             return bodies.Count > 0;
@@ -582,6 +584,41 @@ namespace PocketPet
                 foreach (var rb in bodies) if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
                 if (floor != null) Destroy(floor);
             }
+        }
+
+        void Ground(Vector3 at)
+        {
+            if (floor != null) Destroy(floor);
+            // An invisible floor right where they stand, so they land on the street or floor.
+            floor = new GameObject("Ragdoll floor") { layer = 2 };
+            floor.transform.SetParent(transform, false);
+            floor.transform.position = at + Vector3.down * 0.1f;
+            floor.transform.rotation = Quaternion.identity;
+            var fc = floor.AddComponent<BoxCollider>();
+            fc.size = new Vector3(10, 0.2f, 10);
+            // Walls and cars close by, so they slump over a hood or slide down a shop front instead of falling through it.
+            FightMap.Solids(at, 3.2f, (center, size, turn) =>
+            {
+                var side = new GameObject("Solid") { layer = 2 };
+                side.transform.SetPositionAndRotation(center, turn); side.transform.SetParent(floor.transform, true);
+                side.AddComponent<BoxCollider>().size = size;
+            });
+        }
+
+        /// Somebody had hold of them and let go: they slump to the ground from however they're lying now.
+        public void Loose(Vector3 at, Vector3 tip)
+        {
+            if (bodies.Count == 0) return;
+            Physics.SyncTransforms(); Ground(at); Hold = 0; Tip = tip; since = 0; settled = false; enabled = true;
+            foreach (var rb in bodies) if (rb != null) { rb.isKinematic = false; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+        }
+
+        /// Lying still from here on, wherever they've got to.
+        public void Rest()
+        {
+            settled = true;
+            foreach (var rb in bodies) if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
+            if (floor != null) Destroy(floor);
         }
 
         /// A dead body doesn't balance on its backside: the upper half goes on over.
