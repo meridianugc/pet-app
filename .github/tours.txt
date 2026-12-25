@@ -1,3 +1,4 @@
-wounds
-stealth
+eyes1
+eyes2
 gunfight
+doorcheck
