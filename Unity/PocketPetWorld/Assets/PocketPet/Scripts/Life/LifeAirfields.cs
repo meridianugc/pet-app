@@ -39,7 +39,7 @@ namespace PocketPet
         {
             int t = FieldTier; if (stripsFor == t && strips.Count > 0) return strips;
             stripsFor = t; strips.Clear(); float my = Mtn.MesaH + 0.08f, mz = Mtn.Mesa.center.y - 2;
-            strips.Add(new Strip { Name = FieldTiers[t].name, Icon = "airplane", A = V3(Town.FieldRunX, 0, RunZ0(t)), B = V3(Town.FieldRunX, 0, RunZ1(t)), Half = RunHalf(t), In = 45, Paved = t >= 2, Pump = true });
+            strips.Add(new Strip { Name = FieldTiers[t].name, Icon = "airplane", A = V3(Town.FieldRunX, 0, RunZ0(t)), B = V3(Town.FieldRunX, 0, RunZ1(t)), Half = RunHalf(t), In = t >= 2 ? 110 : 45, Paved = t >= 2, Pump = true });
             strips.Add(new Strip { Name = "Maple International", Icon = "airplane-arrival", A = V3(PocketPet.Town.RunwayW0, 0, PocketPet.Town.RunwayZ), B = V3(PocketPet.Town.RunwayW1, 0, PocketPet.Town.RunwayZ), Half = 21, In = 150, Paved = true, Pump = true, Bonus = 1500 });
             strips.Add(new Strip { Name = "Mesa Airstrip", Icon = "snow-capped-mountain", A = V3(Mtn.Mesa.xMin + 8, my, mz), B = V3(Mtn.Mesa.xMax - 8, my, mz), Half = 6, In = 12, Pump = true, Bonus = 4000 });
             strips.Add(new Strip { Name = "Main Beach", Icon = "beach-with-umbrella", A = V3(BeachRun0, 0, BeachRunZ), B = V3(BeachRun1, 0, BeachRunZ), Half = 5, In = 25, Bonus = 2500 });
@@ -48,13 +48,14 @@ namespace PocketPet
         }
 
         /// What stands under the way in decides how you come down: as gently as clears the hills and the headland. Where
-        /// that would be steep, the mark moves down the runway, as long as there's room left to stop.
+        /// that would be steep, the mark moves down the runway, as long as there's room left to stop. (Up at the mesa you turn
+        /// in over Red Mesa's valley, so only that much of the way counts.)
         void WayIn(Strip s, int e)
         {
-            var d = s.Way(e); var from = e == 0 ? s.A : s.B; float best = 99; float room = Mathf.Min(s.Long - 175, s.Long * 0.4f);
+            var d = s.Way(e); var from = e == 0 ? s.A : s.B; float best = 99, far = s.Long < 200 ? 240 : 420; float room = Mathf.Min(s.Long - 175, s.Long * 0.4f);
             for (float mark = s.In; mark <= Mathf.Max(s.In, room); mark += 8)
             {
-                float need = Gentle; for (float back = 20; back <= 420; back += 8) { var p = from + d * (mark - back); p.y = 400; need = Mathf.Max(need, Mathf.Atan2(FlyFloor(p) + Mathf.Min(9, back * 0.09f) - s.A.y, back) * Mathf.Rad2Deg); }
+                float need = Gentle; for (float back = 20; back <= far; back += 8) { var p = from + d * (mark - back); p.y = 400; need = Mathf.Max(need, Mathf.Atan2(FlyFloor(p) + Mathf.Min(9, back * 0.06f) - s.A.y, back) * Mathf.Rad2Deg); }
                 if (need < best - 0.3f || best > 90) { best = need; s.Mark[e] = mark; s.Glide[e] = Mathf.Min(need, 9); } if (need < 5.2f) break;
             }
         }

@@ -61,7 +61,7 @@ namespace PocketPet
         void BeachCamps(Kit k, CityFronts fronts, float x0, float x1, int n)
         {
             var rng = new System.Random(77 + n * 13); var spots = new List<(float x, float z, int kind, int seed)>();
-            for (float x = x0 + 3 + (float)rng.NextDouble() * 4; x < x1 - 2; x += 5.5f + (float)rng.NextDouble() * 4.5f) for (int row = 0; row < 2; row++) { float z = (row == 0 ? -664 : -677) - (float)rng.NextDouble() * (row == 0 ? 7 : 4);     // past it the sand stays clear: planes land there
+            for (float x = x0 + 3 + (float)rng.NextDouble() * 4; x < x1 - 2; x += 5.5f + (float)rng.NextDouble() * 4.5f) for (int row = 0; row < 2; row++) { float z = (row == 0 ? -664 : -677) - (float)rng.NextDouble() * (row == 0 ? 7 : 2.4f);     // past it the sand stays clear: planes land there
                 float xx = x + row * 2.6f; int kind = rng.Next(7), seed = rng.Next(1000); if (rng.NextDouble() < 0.18 || !BeachFree(xx, z, 2)) continue; spots.Add((xx, z, kind, seed)); }
             var s = PenAt(k, V(0, 0, 0)); foreach (var c in spots) if (c.kind < 5) Parasol(s, c.x, c.z, 2.1f + c.seed % 3 * 0.12f, 1.25f, BeachCloth[c.seed % 6], c.seed % 4 == 0 ? BeachCloth[(c.seed + 2) % 6] : "#FBF8F0"); else if (c.kind == 5) BeachTent(s, c.x, c.z, c.seed % 50 - 25, BeachCloth[c.seed % 6]);
             for (int part = 0; part < spots.Count; part += 4) { int from = part; fronts.Details.Add(d =>
