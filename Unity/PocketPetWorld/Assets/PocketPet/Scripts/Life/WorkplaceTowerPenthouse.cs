@@ -26,7 +26,7 @@ namespace PocketPet
 
             // ---- Foyer. The corner left of the elevator (x 8 to 11.9, z 14 to 18) stays clear for the home's own stairs, bookcase and mail ----
             Rug(V(14, 0.012f, 13.9f), V(2.8f, 0.01f, 4.6f), "#8A7B66"); Set("cabinetTelevision", 19.68f, 0, 11.95f, 270, 1.0f, 0.78f, 0.38f, true); Set("bouquet", 19.68f, 0.78f, 11.95f, 270, 0.36f, 0.5f, 0.36f);
-            Art(19.93f, 1.75f, 15.7f, 270, 1.5f, 1.05f, 3); Set("bench", 19.6f, 0, 15.4f, 270, 1.4f, 0.46f, 0.42f, true); Set("sculpture", 14.2f, 0, 8.7f, 0, 1.0f, 1.8f, 1.0f, true);
+            Art(19.93f, 1.75f, 15.7f, 90, 1.5f, 1.05f, 3); Set("bench", 19.6f, 0, 15.4f, 270, 1.4f, 0.46f, 0.42f, true); Set("sculpture", 14.2f, 0, 8.7f, 0, 1.0f, 1.8f, 1.0f, true);
 
             // ---- Living room: the sofa faces a slate wall with the fire and the TV; the city is on the left ----
             lowWalls.Box(slate, P(12.75f, 0.55f, 4), V(0.42f, 1.1f, 4.6f)); UpperWall(P(12.75f, (1.09f + H) / 2, 4), V(0.42f, H - 1.09f, 4.6f), slate); BlockRect(12.1f, 1.75f, 12.95f, 6.3f);
@@ -40,7 +40,7 @@ namespace PocketPet
             Set("loungeDesignChair", 9.6f, 0, 6.6f, 190, 0.88f, 0.9f, 0.88f, true); var arm = Spot("armchair", "Armchair", V(9.6f, 0, 6.6f), V(0.9f, 0.9f, 0.9f), V(10.6f, 0, 6.6f), 270); arm.Seat = P(9.6f, 0, 6.6f); arm.SeatYaw = 190; arm.SeatHeight = 0.42f;
             Set("loungeDesignChair", 10.3f, 0, 1.6f, 340, 0.88f, 0.9f, 0.88f, true); Set("lampRoundFloor", 5.9f, 0, 6.7f, 0, 0.45f, 1.7f, 0.45f, true);
             // The back of the slate wall faces the piano.
-            Art(12.98f, 1.75f, 4, 90, 1.9f, 1.25f, 1); Set("grandPiano", 16.5f, 0, 4.6f, 215, 1.6f, 1.05f, 2.0f, true); Rug(V(16.6f, 0.012f, 4.6f), V(3.6f, 0.01f, 3.4f), "#6B6257");
+            Art(12.98f, 1.75f, 4, 270, 1.9f, 1.25f, 1); Set("grandPiano", 16.5f, 0, 4.6f, 215, 1.6f, 1.05f, 2.0f, true); Rug(V(16.6f, 0.012f, 4.6f), V(3.6f, 0.01f, 3.4f), "#6B6257");
             Set("yogaMat", 3.4f, 0, 8.6f, 90, 0.8f, 0, 1.8f); Spot("mat", "Workout mat", V(3.4f, 0, 8.6f), V(1.8f, 0.2f, 0.8f), V(3.4f, 0, 8.6f), 270); Set("kettlebells", 0.45f, 0, 8.4f, 90, 1.2f, 0.8f, 0.45f, true); Set("loungeChairRelax", 2.6f, 0, 4.6f, 250, 0.8f, 0.85f, 1.6f, true);
 
             // ---- Dining, under a canopy of timber slats ----
@@ -86,7 +86,7 @@ namespace PocketPet
             var bed = Set("bedDouble", 24.2f, 0, 16.6f, 180, 2.0f, 1.15f, 2.3f, true); var bt = MakeThing(bed, "pbed", "Your bed", V(22.6f, 0, 15.8f), 90); bt.Seat = P(24.2f, 0, 16.6f); bt.SeatYaw = 180; bt.SeatHeight = 0.55f;
             foreach (int e in new[] { -1, 1 }) { Set("sideTableDrawers", 24.2f + e * 1.35f, 0, 17.45f, 180, 0.5f, 0.52f, 0.44f, true); Set("lampRoundTable", 24.2f + e * 1.35f, 0.52f, 17.45f, 180, 0.3f, 0.48f, 0.3f); High("drape", 24.2f + e * 3.4f, 0, 17.72f, 180, 0.95f, H - 0.3f, 0.18f); High("drape", 24.2f + e * 2.0f, 0, 17.72f, 180, 0.6f, H - 0.3f, 0.18f); }
             Set("bench", 24.2f, 0, 15.0f, 180, 1.5f, 0.46f, 0.45f); Set("cabinetTelevision", 24.6f, 0, 11.36f, 0, 2.0f, 0.5f, 0.42f, true); High("televisionModern", 24.6f, 1.0f, 11.12f, 0, 1.6f, 0.92f, 0.08f); Set("loungeDesignChair", 27.0f, 0, 12.4f, 300, 0.85f, 0.9f, 0.85f, true); Set("lampSquareFloor", 27.4f, 0, 11.5f, 0, 0.42f, 1.65f, 0.42f, true); Set("bookcaseOpenLow", 27.7f, 0, 14.4f, 270, 1.6f, 0.88f, 0.36f, true); Set("bouquet", 27.7f, 0.88f, 14.4f, 270, 0.34f, 0.46f, 0.34f);
-            Art(20.07f, 1.75f, 15.6f, 90, 1.5f, 1.0f, 2); Art(22.95f, 1.75f, 11.07f, 180, 0.7f, 0.9f, 5);
+            Art(20.07f, 1.75f, 15.6f, 270, 1.5f, 1.0f, 2); Art(22.95f, 1.75f, 11.07f, 180, 0.7f, 0.9f, 5);
 
             // ---- Curtains, and light along the slate wall ----
             foreach (float x in new[] { 0.55f, 7.0f, 9.8f, 15.4f, 18.2f, 20.6f, 27.4f }) High("drape", x, 0, 0.28f, 0, 0.8f, H - 0.35f, 0.18f); foreach (float z in new[] { 1.6f, 11.4f }) High("drape", 0.28f, 0, z, 90, 0.8f, H - 0.35f, 0.18f);

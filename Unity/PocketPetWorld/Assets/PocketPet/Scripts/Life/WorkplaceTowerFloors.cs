@@ -69,12 +69,10 @@ namespace PocketPet
             Rug(V(14, 0.01f, 2.2f), V(3.2f, 0.01f, 2.0f), "#3A3F4C");
 
             // Reception with Marcus behind it, and the turnstiles.
-            for (int i = -1; i <= 1; i++) Put(new[] { "kitchenBar" }, V(14 + i * 1.05f, 0, 6.4f), 180, V(1.05f, 1.05f, 0.7f));
-            Shapes.Box(root, P(14, 1.08f, 6.4f), V(3.4f, 0.05f, 0.85f), Shapes.Mat(Shapes.Hex("#2E3442"), 0.8f), "Marble top");
+            Put(new[] { "spaDesk" }, V(14, 0, 6.4f), 180, V(3.5f, 1.08f, 0.85f));
             Put(new[] { "computerScreen" }, V(13.4f, 1.1f, 6.5f), 0, V(0.5f, 0.35f, 0.12f), false);
             Label(V(14, 2.4f, 8.6f), 180, "HALDEN TOWER", "#1B2133", 4.4f, 0.6f);
-            Shapes.Box(root, P(14, 1.0f, 8.75f), V(6, 2.0f, 0.2f), Look.Wood("#6B4A33", 1), "Feature wall");
-            BlockRect(11, 8.6f, 17, 8.9f);
+            LobbyWall(14, 8.75f, 7, 2.9f, Surf.Get("timber", "#6B4A33"), 0);
             var marcus = Person("guard", "Marcus", "Suit_Male", 4, 2, 0, 3, V(14.6f, 0, 7.3f), 180, false);
             marcus.gameObject.AddComponent<Gesture>().Set(Gesture.Kind.Arms, null, true);
             Folk.Add(marcus);
@@ -115,9 +113,7 @@ namespace PocketPet
                 for (int i = 0; i < 3; i++)
                 {
                     var at = V(18.5f + i * 2.6f, 0, 3.0f + row * 3.2f);
-                    Put(new[] { "bookcaseOpen", "bookcaseClosedWide" }, at, 180, V(2.2f, 2.0f, 0.6f));
-                    for (int b = 0; b < 4; b++)
-                        Model(new[] { b % 2 == 0 ? "cardboardBoxClosed" : "cardboardBoxOpen" }, at + V(-0.7f + b * 0.45f, 0.75f + (b % 2) * 0.6f, 0), b * 20, V(0.4f, 0.3f, 0.4f), false);
+                    Put(new[] { "parcelShelf" }, at, 180, V(2.3f, 2.1f, 0.6f));
                 }
             // The sorting table.
             Put(new[] { "table" }, V(9, 0, 6), 0, V(3.2f, 0.85f, 1.2f));
@@ -233,13 +229,13 @@ namespace PocketPet
             Shapes.Box(root, P(22.5f, 0.12f, 9), V(7, 0.24f, 8), Look.Wood("#4A3326", 2), "Stage");
             Put(new[] { "videoWall" }, V(27.7f, 0.85f, 9), 270, V(5.4f, 2.4f, 0.08f), false);
             var podium = Group("Podium", V(23.6f, 0.24f, 9));
-            Shapes.Box(podium.transform, V(0, 0.55f, 0), V(0.6f, 1.1f, 0.5f), Look.Wood("#6B4A33", 1), "Podium");
-            Shapes.Cylinder(podium.transform, V(-0.1f, 1.25f, 0), V(0.02f, 0.15f, 0.02f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.8f), "Mic");
+            Town.Fit.Make(podium.transform, "lectern", V(0, 0, 0), 270, V(0.7f, 1.2f, 0.55f), 0);
+            Shapes.Box(root, P(18.94f, 0.12f, 9), V(0.12f, 0.24f, 8.1f), Shapes.Mat(Shapes.Hex("#B8924A"), 0.8f), "Stage edge");
             BlockRect(19, 5, 26, 13);
             var pt = MakeThing(podium, "podium", "Podium", V(18.4f, 0, 9), 270);
             pt.Touch = P(23.5f, 1.3f, 9);
             // Rows of audience chairs.
-            for (int i = 0; i < 6; i++) Put(new[] { "chairRounded", "chair" }, V(3 + i * 1.0f, 0, 14.5f), 180, V(0.5f, 0.85f, 0.5f), false);
+            for (int row = 0; row < 3; row++) for (int i = 0; i < 7; i++) Put(new[] { "chairModernCushion" }, V(2.5f + i * 1.0f, 0, 12.7f + row * 0.9f), 180, V(0.52f, 0.9f, 0.52f), false);
             Sitter("guest1", "OldClassy_Female", 2, V(4, 0, 14.5f), 180, Gesture.Kind.Clipboard);
             Sitter("guest2", "Suit_Male", 7, V(6, 0, 14.5f), 180, Gesture.Kind.Text);
             Label(V(5.5f, 2.5f, 17.3f), 180, "SUMMIT CONFERENCE CENTER", "#3B3F55", 4.8f, 0.45f);
@@ -448,12 +444,12 @@ namespace PocketPet
         static readonly (string floor, string wall, string accent, int layout)[] Styles =
         {
             ("#5A4636", "#EFE7DC", "#6B3E26", 1),   // law: private offices + bullpen
-            ("#C9CED8", "#F4F6F8", "#4F7CC7", 0),   // tech: open plan + beanbags
+            ("#8F98A6", "#F4F6F8", "#4F7CC7", 0),   // tech: open plan + beanbags
             ("#2E3442", "#E9ECF2", "#1F4E79", 1),   // finance
-            ("#E6D9C8", "#FFFFFF", "#E0A32E", 0),   // agency
-            ("#DCE7EA", "#FFFFFF", "#3FA8A0", 2),   // medical billing: cubicles
+            ("#B7A78F", "#F7F2EA", "#E0A32E", 0),   // agency
+            ("#8FA5A8", "#F2F6F5", "#3FA8A0", 2),   // medical billing: cubicles
             ("#1A1D24", "#2A2F3A", "#8E6CDE", 0),   // crypto
-            ("#D8D2C4", "#F7F5F0", "#5B6478", 0),   // architects
+            ("#A79F8E", "#F7F5F0", "#5B6478", 0),   // architects
             ("#9AA3B2", "#E9ECF2", "#C8732B", 2),   // logistics
             ("#B8BEC9", "#F4F6F8", "#355C7D", 2),   // cubicles
         };
@@ -469,8 +465,7 @@ namespace PocketPet
             Shapes.Box(root, P(7, 1.9f, PlateD - 0.25f), V(6.4f, 1.3f, 0.1f), Look.Paint(st.wall), "Logo wall");
             Shapes.Box(root, P(7, 1.9f, PlateD - 0.31f), V(5.8f, 0.9f, 0.02f), accent, "Logo band");
             Label(V(7, 1.9f, PlateD - 0.34f), 180, c.name, c.color, 5.2f, 0.7f);
-            Put(new[] { "kitchenBar" }, V(18.0f, 0, 15.0f), 270, V(1.05f, 1.05f, 0.7f));
-            Put(new[] { "kitchenBar" }, V(18.0f, 0, 16.05f), 270, V(1.05f, 1.05f, 0.7f));
+            Put(new[] { "spaDesk" }, V(18.0f, 0, 15.5f), 270, V(2.1f, 1.06f, 0.75f));
             Stander("receptionist", Bodies[(seed + 1) % Bodies.Length], seed, V(19.0f, 0, 15.5f), 270, Gesture.Kind.Type, P(18.1f, 1.1f, 15.5f));
             Spot("tenant", c.name + " reception", V(18.0f, 0, 15.5f), V(0.8f, 1.2f, 2.0f), V(16.9f, 0, 15.5f), 90, V(17.8f, 1.1f, 15.5f));
             Plant(V(10.6f, 0, 16.6f));
