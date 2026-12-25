@@ -59,6 +59,7 @@ namespace PocketPet
         void AirLandside(Kit k)
         {
             int firstWay = Ways.Count;
+            KeepWalksClear();
             AirportWays();
             DrawWays(AirRoot, firstWay);
 
@@ -71,7 +72,7 @@ namespace PocketPet
             Map.Add((Rect.MinMaxRect(AirW, NorthZ, AirE, TermN), Shapes.Hex("#B9B07A"), 1));
             var rng = new System.Random(77);
             float Rnd() => (float)rng.NextDouble();
-            var lots = new List<Rect> { WestLot, EastLot, CellLot, Rect.MinMaxRect(158, 584, 442, 800), Rect.MinMaxRect(112, 652, 150, 668), Rect.MinMaxRect(538, 560, 552, 642), Rect.MinMaxRect(94, 526, 126, 554) };
+            var lots = new List<Rect> { WestLot, EastLot, CellLot, Rect.MinMaxRect(158, 584, 442, 800), Rect.MinMaxRect(112, 652, 150, 668), Rect.MinMaxRect(538, 560, 552, 642), Rect.MinMaxRect(94, 526, 126, 554), EconomyWalkW, EconomyWalkE };
             bool Clear(float x, float z, float pad)
             {
                 foreach (var r in lots) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return false;
@@ -141,8 +142,9 @@ namespace PocketPet
             var paving = Look.Concrete(0.35f);
             k.Ground(tar, Rect.MinMaxRect(158, 610, 230, 640), 0.013f, 0.5f);
             k.Ground(tar, Rect.MinMaxRect(374, 610, 431, 640), 0.013f, 0.5f);
-            AddGarage(3, "Terminal West Garage", Rect.MinMaxRect(172, 642, 228, 700), new Vector2(178, 652), 5, "#C8372D");
-            AddGarage(4, "Terminal East Garage", Rect.MinMaxRect(374, 642, 428, 700), new Vector2(378, 652), 5, "#0F6E66");
+            AddGarage(3, "Terminal West Garage", Rect.MinMaxRect(172, 642, 228, 700), new Vector2(178, 652), 5, "#C8372D", 1);
+            AddGarage(4, "Terminal East Garage", Rect.MinMaxRect(374, 642, 428, 700), new Vector2(378, 652), 5, "#0F6E66", -1);
+            AirWalks(k);
             Pins.Add((new Vector2(CellLot.center.x, CellLot.center.y), Shapes.Hex("#3B4A63"), "Cell phone lot"));
 
             // ----- The big blue capybara, reared up in the middle of the boulevard, eyes lit red.

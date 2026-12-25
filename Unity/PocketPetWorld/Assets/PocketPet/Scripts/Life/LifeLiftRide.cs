@@ -81,7 +81,7 @@ namespace PocketPet
             // ----- The same shaft over the vault's elevator plate: y 3.2 .. 30 -----
             var vs = Vault.VaultSpot;
             vaultShaft = new GameObject("Vault lift shaft");
-            vaultShaft.transform.SetParent(Vault.transform, true);
+            vaultShaft.transform.SetParent(Vault.transform, true); vaultShaftHome = vaultShaft.transform.position;
             ShaftWalls(vaultShaft.transform, vs, 3.2f, 30f, 4f);
             foreach (var y in new[] { 4f, 10f, 16f, 22f }) ShaftLight(vaultShaft.transform, vs + new Vector3(0, y, 0));
             vaultShaft.SetActive(false);
@@ -146,7 +146,7 @@ namespace PocketPet
         void HatchTick()
         {
             if (hatchBeacons == null) return;
-            float k = rideBeacons ? (Mathf.Repeat(Time.time * 2f, 1f) < 0.5f ? 1.8f : 0.15f) : 0;
+            float k = rideBeacons && rideRig == null ? (Mathf.Repeat(Time.time * 2f, 1f) < 0.5f ? 1.8f : 0.15f) : 0;
             foreach (var l in hatchBeacons) l.intensity = k;
             // A ride that stopped moving (its coroutine was cut off) never leaves you stuck.
             if (inRide && Time.unscaledTime - rideBeat > 3f)
@@ -183,16 +183,16 @@ namespace PocketPet
 
         /// Where the car is at s metres along the ride (0 = vault floor, RideTotal = the lawn).
         Vector3 RidePos(float s) => s < RideSwap
-            ? new Vector3(Vault.VaultSpot.x, s, Vault.VaultSpot.z)
-            : new Vector3(Home.LiftAt.x, s - RideTotal, Home.LiftAt.z);
+            ? new Vector3(BaseAt.x, s, BaseAt.z)
+            : new Vector3(TopAt.x, s - RideTotal, TopAt.z);
 
         void RidePlace(Transform car, float s)
         {
             var p = RidePos(s);
             bool home = s >= RideSwap;
-            car.SetPositionAndRotation(p, Quaternion.Euler(0, home ? 180 : 0, 0));
-            if (home) hatchPlate.position = p;
-            else Vault.VaultLift.position = p;
+            car.SetPositionAndRotation(p, Quaternion.Euler(0, home ? rideTopYaw : BaseYaw, 0));
+            if (home) TopPlate.position = p;
+            else BasePlate.position = p;
         }
 
         /// The whole way up from the vault floor to the lawn, then off down to Maple Lane.
@@ -203,6 +203,7 @@ namespace PocketPet
         IEnumerator RideUpSteps(Car ride)
         {
             var car = ride.transform;
+            RigUp(180);
             ride.Stop();
             ride.Running = true;
             ride.SetLights(true);
@@ -220,14 +221,13 @@ namespace PocketPet
             Sfx("ui_open_002", 0.4f);
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 1.3f)
             {
-                RideCam(car.position, 0, RideCamPitch, RideCamDist);
+                RideCam(car.position, BaseYaw, RideCamPitch, RideCamDist);
                 float k = Mathf.SmoothStep(0, 1, t);
                 cam.SetPositionAndRotation(Vector3.Lerp(p0, cam.position, k), Quaternion.Slerp(r0, cam.rotation, k));
                 yield return null;
             }
-            vaultShaft.SetActive(true);
-            homeShaftLights.SetActive(true);
-            hatchPlate.position = RidePos(RideSwap);
+            RideShafts(true);
+            TopPlate.position = RidePos(RideSwap);
             // Up we go.
             const float Secs = 8.5f;
             bool swapped = false, flapsGoing = false;
@@ -238,25 +238,36 @@ namespace PocketPet
                 {
                     swapped = true;
                     // Out of the vault (nobody sees: the walls look the same).
-                    if (ShopIn == Vault) ExitVault(Home.LiftAt + new Vector3(-2.6f, 0, -1f));
+                    if (Below) ExitVault(RideExit);
                     You.gameObject.SetActive(false);
                     Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null;
                     Mochi.Ride(car);
-                    Vault.VaultLift.position = new Vector3(Vault.VaultSpot.x, 0, Vault.VaultSpot.z);
+                    BasePlate.position = new Vector3(BaseAt.x, 0, BaseAt.z);
                 }
-                if (!flapsGoing && s >= RideTotal - 9.5f) { flapsGoing = true; StartCoroutine(SwingHatch(1, 1.6f)); }
+                if (rideRig == null && !flapsGoing && s >= RideTotal - 9.5f) { flapsGoing = true; StartCoroutine(SwingHatch(1, 1.6f)); }
                 RidePlace(car, s);
-                RideCam(car.position, s >= RideSwap ? 180 : 0, RideCamPitch, RideCamDist);
+                if (s >= RideSwap) TopCam(car.position, s); else RideCam(car.position, BaseYaw, RideCamPitch, RideCamDist);
                 yield return null;
             }
             RidePlace(car, RideTotal);
-            while (hatchOpen < 1) yield return null;
-            vaultShaft.SetActive(false);
-            homeShaftLights.SetActive(false);
+            while (rideRig == null && hatchOpen < 1) yield return null;
+            RideShafts(false);
             Sfx("ui_confirmation_002", 0.4f);
-            yield return DriveOffHatch(ride);
+            yield return rideRig != null ? DriveOffGarage(ride) : DriveOffHatch(ride);
+            RigDown(); rideBay = false;
             rideBeacons = false;
         }
+
+        /// The shafts and their lights are only there while something's in them.
+        void RideShafts(bool on)
+        {
+            if (vaultShaft != null) { vaultShaft.transform.position = BaseAt - Vault.VaultSpot + vaultShaftHome; vaultShaft.SetActive(on); }
+            if (homeShaftLights != null) homeShaftLights.SetActive(on && rideRig == null);
+        }
+        Vector3 vaultShaftHome;
+
+        /// Where you'd be standing if you weren't in the car.
+        Vector3 RideExit { get { if (rideGarage == null) return Home.LiftAt + new Vector3(-2.6f, 0, -1f); var p = rideGarage.At(0, 0, -9); p.y = 0; return p; } }
 
         /// Off the plate, a right turn onto Maple Lane, and the flaps close behind you.
         IEnumerator DriveOffHatch(Car ride)
@@ -306,6 +317,10 @@ namespace PocketPet
         {
             var car = ride.transform;
             var H = Home.LiftAt;
+            rideBay = false;
+            var here = Under.Kind == "maple" ? null : RaiseGarage(Under);
+            // Nose in or tail in, whichever way it's already pointing.
+            RigUp(here != null && Mathf.Abs(Mathf.DeltaAngle(car.eulerAngles.y, here.Yaw)) > 90 ? 180 : 0);
             ride.Stop();
             ride.Player = false;
             ride.Throttle = ride.Brake = ride.Steer = 0;
@@ -317,40 +332,43 @@ namespace PocketPet
             var cam = Rig.Cam.transform;
             Vector3 p0 = cam.position; Quaternion r0 = cam.rotation;
             // The plate comes up flush as the flaps open, then the car eases onto it.
-            hatchPlate.position = new Vector3(H.x, 0, H.z);
-            StartCoroutine(SwingHatch(1, 1.4f));
-            Vector3 from = car.position; float yaw0 = car.eulerAngles.y;
-            var to = new Vector3(H.x, 0, H.z);
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.0f)
+            if (rideRig != null) yield return PullIntoGarage(ride);
+            else
             {
-                float k = Mathf.SmoothStep(0, 1, t);
-                car.SetPositionAndRotation(Vector3.Lerp(from, to, k), Quaternion.Euler(0, Mathf.LerpAngle(yaw0, 180, k), 0));
-                RideCam(car.position, 180, RideCamPitch, RideCamDist);
-                cam.SetPositionAndRotation(Vector3.Lerp(p0, cam.position, k), Quaternion.Slerp(r0, cam.rotation, k));
-                yield return null;
-            }
-            while (hatchOpen < 1) yield return null;
-            vaultShaft.SetActive(true);
-            homeShaftLights.SetActive(true);
-            Vault.VaultLift.position = RidePos(RideSwap - 0.01f);
+                hatchPlate.position = new Vector3(H.x, 0, H.z);
+                StartCoroutine(SwingHatch(1, 1.4f));
+                Vector3 from = car.position; float yaw0 = car.eulerAngles.y;
+                var to = new Vector3(H.x, 0, H.z);
+                for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.0f)
+                {
+                    float k = Mathf.SmoothStep(0, 1, t);
+                    car.SetPositionAndRotation(Vector3.Lerp(from, to, k), Quaternion.Euler(0, Mathf.LerpAngle(yaw0, 180, k), 0));
+                    RideCam(car.position, 180, RideCamPitch, RideCamDist);
+                    cam.SetPositionAndRotation(Vector3.Lerp(p0, cam.position, k), Quaternion.Slerp(r0, cam.rotation, k));
+                    yield return null;
+                }
+                while (hatchOpen < 1) yield return null;
+                }
+            RideShafts(true);
+            BasePlate.position = RidePos(RideSwap - 0.01f);
             const float Secs = 8.5f;
             bool swapped = false, closing = false;
             for (float t = 0; t < Secs; t += Time.unscaledDeltaTime)
             {
                 float s = RideTotal * (1 - Mathf.SmoothStep(0, 1, t / Secs));
-                if (!closing && s < RideTotal - 6f) { closing = true; StartCoroutine(SwingHatch(0, 1.6f)); }
+                if (rideRig == null && !closing && s < RideTotal - 6f) { closing = true; StartCoroutine(SwingHatch(0, 1.6f)); }
                 if (!swapped && s < RideSwap)
                 {
                     swapped = true;
-                    hatchPlate.position = new Vector3(H.x, -0.15f, H.z);
+                    if (rideRig == null) hatchPlate.position = new Vector3(H.x, -0.15f, H.z);
                 }
                 RidePlace(car, s);
-                RideCam(car.position, s >= RideSwap ? 180 : 0, RideCamPitch, RideCamDist);
+                if (s >= RideSwap) TopCam(car.position, s); else RideCam(car.position, BaseYaw, RideCamPitch, RideCamDist);
                 yield return null;
             }
             RidePlace(car, 0);
-            vaultShaft.SetActive(false);
-            homeShaftLights.SetActive(false);
+            RideShafts(false);
+            RigDown();
             rideBeacons = false;
             hatchPlate.position = new Vector3(H.x, -0.15f, H.z);
             SetHatch(0);
@@ -395,8 +413,9 @@ namespace PocketPet
             if (rideRecovering) return;
             rideRecovering = true;
             rideBeacons = false;
-            if (vaultShaft != null) vaultShaft.SetActive(false);
-            if (homeShaftLights != null) homeShaftLights.SetActive(false);
+            var g = rideGarage; var street = g != null ? g.At(0, 0, -10) : Vector3.zero;
+            if (BasePlate != null) BasePlate.position = new Vector3(BaseAt.x, 0, BaseAt.z);
+            RideShafts(false); RigDown(); rideBay = false;
             var H = Home.LiftAt;
             if (hatchPlate != null) hatchPlate.position = new Vector3(H.x, -0.15f, H.z);
             if (Vault != null && Vault.VaultLift != null) Vault.VaultLift.position = new Vector3(Vault.VaultSpot.x, 0, Vault.VaultSpot.z);
@@ -405,10 +424,10 @@ namespace PocketPet
             if (MyCar == null) SpawnMyCar(false);
             if (up)
             {
-                // Out on Maple Lane, keys in hand.
-                if (ShopIn == Vault) ExitVault(H + new Vector3(-2.6f, 0, -1f));
+                // Out on the street, keys in hand.
+                if (Below) ExitVault(g != null ? new Vector3(street.x, 0, street.z) : H + new Vector3(-2.6f, 0, -1f));
                 Save.carBelow = false;
-                MyCar.transform.SetPositionAndRotation(new Vector3(H.x - 7.5f, 0, -10.4f), Quaternion.Euler(0, 270, 0));
+                MyCar.transform.SetPositionAndRotation(g != null ? street : new Vector3(H.x - 7.5f, 0, -10.4f), Quaternion.Euler(0, g != null ? g.Yaw + 180 : 270, 0));
                 MyCar.Stop();
                 You.gameObject.SetActive(true);
                 if (!InCar) EnterCar(); else { Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap(); }

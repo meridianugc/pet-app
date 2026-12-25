@@ -272,6 +272,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            using var part = FrameParts.In("camera");
             if (Mode == View.Scope) return;
             Apply(false);
             if (Woozy > 0.001f)
@@ -548,6 +549,7 @@ namespace PocketPet
                 if (deck < 9999 && position.y > deck - 1.7f) { position.y = Mathf.Max(car.y + 1.3f, deck - 1.7f); SqueezedBy += "deck "; }
             }
             var open = position; position = ParkingGarage.CameraFit(car, position);
+            if (!below) position = HomeGarage.CameraFit(car, position);
             if (position != open) SqueezedBy += "garage ";
             if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
