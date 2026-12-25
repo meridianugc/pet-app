@@ -9,14 +9,13 @@ Pump & Go full look 0 at 218,446 yaw 90 The Stack
 Pump & Go compact look 0 at 618,1 yaw 0 Auto Row
 Pump & Go compact look 4 at 1192,-546 yaw 0 Silver Bay · Midtown
 Pump & Go full look 4 at 1831,91 yaw 270 Silver Bay · The Hills
-11 stations
+NO SPOT on Elk Street: 4 things
+NO SPOT on Harbor Avenue: solid (x:651.70, y:-528.50, width:29.35, height:17.60)
+Pump & Go full look 1 at -210,-218 yaw 180 Dune Road
+12 stations
 Pump & Go: parts True, room True
 Red Mesa Truck Stop: parts True, room True
 Saltwater Truck Stop: parts True, room True
-Pump & Go: parts True, room True
-Pump & Go: parts True, room True
-Pump & Go: parts True, room True
-Pump & Go: parts True, room True
 Pump & Go: parts True, room True
 Pump & Go: parts True, room True
 Pump & Go: parts True, room True
@@ -27,80 +26,87 @@ ok    tank full (100), paid $30
 ok    the hose was put away
 ok    walked into 0, got to (0.2, 0.0, 1.9), in a room True
 ok    walked out of 0, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 0 (1.0)
+ok    the glass stops you at 0 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 1, got to (0.2, 0.0, 2.9), in a room True
 ok    walked out of 1, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 1 (0.5)
+ok    the glass stops you at 1 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 2, got to (0.2, 0.0, 2.9), in a room True
 ok    walked out of 2, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 2 (0.5)
+ok    the glass stops you at 2 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 3, got to (0.2, 0.0, 2.0), in a room True
 ok    walked out of 3, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 3 (1.0)
+ok    the glass stops you at 3 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 4, got to (0.2, 0.0, 2.0), in a room True
 ok    walked out of 4, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 4 (1.0)
+ok    the glass stops you at 4 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 5, got to (0.2, 0.0, 1.9), in a room True
 ok    walked out of 5, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 5 (1.0)
+ok    the glass stops you at 5 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 6, got to (0.2, 0.0, 1.9), in a room True
 ok    walked out of 6, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 6 (1.0)
+ok    the glass stops you at 6 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 7, got to (0.4, 0.0, 1.9), in a room True
 ok    walked out of 7, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 7 (1.0)
+ok    the glass stops you at 7 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 8, got to (0.4, 0.0, 1.9), in a room True
 ok    walked out of 8, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 8 (1.0)
+ok    the glass stops you at 8 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 9, got to (0.2, 0.0, 2.0), in a room True
 ok    walked out of 9, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 9 (1.0)
+ok    the glass stops you at 9 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
 ok    walked into 10, got to (0.4, 0.0, 1.9), in a room True
 ok    walked out of 10, got to (-0.2, 0.0, -6.1)
-FAILED the glass stops you at 10 (1.0)
+ok    the glass stops you at 10 (-0.3)
 ok      The counter can be reached
 ok      Snacks can be reached
 ok      Cold drinks can be reached
 ok      Coffee and snacks can be reached
-11 failed
+ok    walked into 11, got to (0.4, 0.0, 1.9), in a room True
+ok    walked out of 11, got to (-0.2, 0.0, -6.1)
+ok    the glass stops you at 11 (-0.3)
+ok      The counter can be reached
+ok      Snacks can be reached
+ok      Cold drinks can be reached
+ok      Coffee and snacks can be reached
+0 failed
 done
