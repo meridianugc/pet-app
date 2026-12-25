@@ -281,6 +281,7 @@ namespace PocketPet
                 Ui.Place(img.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(120, 0), new Vector2(1500, 1500 * photo.rect.height / photo.rect.width));
                 var side = Ui.Rect("Side", layer).gameObject.AddComponent<Image>(); side.sprite = Fade; side.raycastTarget = false; side.color = new Color(1, 1, 1, 1);
                 Ui.Place(side.rectTransform, new Vector2(1, 0.5f), Center, new Vector2(-630, 0), new Vector2(1500, 1500)); side.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
+                Instantiate(side.gameObject, layer).name = "Side 2";      // twice, so the photo's edge melts all the way into the dark
                 var veil = Ui.Panel("Veil", layer, new Color(0.05f, 0.08f, 0.14f, 0.45f)); veil.sprite = null; veil.raycastTarget = false; Ui.Stretch(veil.rectTransform, -200, -200, -100, -100);
             }
             var box = Ui.Rect("Words", layer); Ui.Place(box, Center, Center, Vector2.zero, new Vector2(PageW, PageH));
