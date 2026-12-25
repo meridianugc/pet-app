@@ -467,11 +467,11 @@ namespace PocketPet
             You.ResetAll();
             You.Place(ShopIn.RangeSpot, 0);
             Rig.Mode = CameraRig.View.Overview;
-            Rig.FollowTarget = null;
-            Rig.Focus = ShopIn.RangeSpot + new Vector3(0, 1.1f, 3.4f); Rig.Yaw = 0; Rig.Pitch = 22; Rig.Distance = 7.6f;
-            Rig.Snap();
+            Rig.FollowTarget = You.transform; Rig.Gun = true;
+            Rig.ShoulderDistance = Mathf.Min(Rig.ShoulderDistance, 2.4f); Rig.ShoulderPitch = 3;
+            Rig.ShoulderFrom(0); Rig.Snap();
             SetSpeed(1);
-            Toast(Save.gun < 0 ? "Dusty lends you a Glock 17. Hold Fire, targets pop up for 40 seconds!" : "Hold Fire. Targets pop up for 40 seconds!");
+            Toast(Save.gun < 0 ? "Dusty lends you a Glock 17. Tap Aim and line them up, targets pop up for 40 seconds!" : "Tap Aim and line them up. Targets pop up for 40 seconds!");
         }
 
         void RangeTick(float dt)

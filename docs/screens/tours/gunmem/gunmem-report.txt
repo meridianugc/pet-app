@@ -1,108 +1,106 @@
-MEM   at home                             unity 511 MB, reserved 1059 MB, scripts 144 MB, textures 179 MB | meshes 21731, materials 8267, textures 330, objects 86520
-READABLE 80 MB in 1191 meshes still keep a spare copy (0 MB of them built in code)
-MESHES 1441 MB in all; 107 MB in 1113 meshes no renderer in the scene uses
-Meshes shown, by place (1057 MB)
-     213 MB  PocketPetWorld/Town/Street paint
-     126 MB  PocketPetWorld/Town/Pinecrest
-      51 MB  PocketPetWorld/Town/I-410
-      21 MB  PocketPetWorld/Town/Maple International
-      21 MB  PocketPetWorld/Town/I-25 and I-45
-      17 MB  PocketPetWorld/Town/River wall
-      15 MB  PocketPetWorld/Town/Sunset Pier
-      14 MB  PocketPetWorld/Town/Fresh Basket
-      12 MB  PocketPetWorld/Town/Boardwalk shops
-      11 MB  PocketPetWorld/Town/I-10
-       9 MB  PocketPetWorld/Town/Harbor quay and docks
-       9 MB  PocketPetWorld/Workplace lounge/chandelier
+MEM   at home                             unity 444 MB, reserved 611 MB, scripts 228 MB, textures 177 MB | meshes 19339, materials 5170, textures 328, objects 81002
+READABLE 40 MB in 1042 meshes still keep a spare copy (1 MB of them built in code)
+MESHES 656 MB in all; 41 MB in 155 meshes no renderer in the scene uses
+Meshes shown, by place (499 MB)
+      57 MB  PocketPetWorld/Town/Pinecrest
+      27 MB  PocketPetWorld/Town/I-410
+      18 MB  PocketPetWorld/Town/Maple International
+      17 MB  PocketPetWorld/Town/Street paint
+      15 MB  PocketPetWorld/Town/I-25 and I-45
+      11 MB  PocketPetWorld/Town/Fresh Basket
        9 MB  PocketPetWorld/Town/City shops
-       9 MB  PocketPetWorld/Town/The Strip 10
        9 MB  PocketPetWorld/Town/Overpass I-5
-       8 MB  PocketPetWorld/Workplace army/Fence
-       8 MB  PocketPetWorld/Town/The Strip 8
-       7 MB  PocketPetWorld/Town/Redline Dragway
-       7 MB  PocketPetWorld/Workplace bowl/shoeWall
-       7 MB  PocketPetWorld/Town/Harbor block
-       7 MB  PocketPetWorld/Town/Containers
+       8 MB  PocketPetWorld/Town/Sunset Pier
+       8 MB  PocketPetWorld/Town/I-10
        6 MB  PocketPetWorld/Town/Wild
-       6 MB  PocketPetWorld/Town/Coast rocks
-       6 MB  PocketPetWorld/Town/The Strip 11
-       6 MB  PocketPetWorld/Town/The Strip 13
-       6 MB  PocketPetWorld/Town/I-35
-       6 MB  PocketPetWorld/Town/Main Street things
-       6 MB  PocketPetWorld/Town/Sidewinder Drift Park
-       5 MB  PocketPetWorld/Workplace club/backBar
-       5 MB  PocketPetWorld/Workplace bowl/Claw machine
-       5 MB  PocketPetWorld/Town/The Flats
-       5 MB  PocketPetWorld/Town/The Strip 9
-       4 MB  PocketPetWorld/Town/Surf Town 2
-       4 MB  PocketPetWorld/Town/Maple Lane south
+       5 MB  PocketPetWorld/Town/Boardwalk shops
+       5 MB  PocketPetWorld/Town/Redline Dragway
+       5 MB  PocketPetWorld/Town/I-10 West
+       5 MB  PocketPetWorld/Town/River wall
+       4 MB  PocketPetWorld/Town/I-35
+       4 MB  PocketPetWorld/Town/Main Street things
+       4 MB  PocketPetWorld/Town/Harbor quay and docks
+       4 MB  PocketPetWorld/Town/Sidewinder Drift Park
+       4 MB  PocketPetWorld/Town/The Strip 10
        4 MB  PocketPetWorld/Town/manor
-       4 MB  PocketPetWorld/Town/Bean & Bloom
-       4 MB  PocketPetWorld/Town/Surf Town 3
-       3 MB  PocketPetWorld/Town/Surf Town 4
-       3 MB  PocketPetWorld/Workplace lounge/backBar
-       3 MB  PocketPetWorld/Town/Maple Lane north
-       3 MB  PocketPetWorld/Workplace pharmacy/gondola
-       3 MB  PocketPetWorld/Town/City towers 60
-       3 MB  PocketPetWorld/Town/Surf Town 5
-       3 MB  PocketPetWorld/Workplace bowl/Room
-       3 MB  PocketPetWorld/Town/Downtown towers
-Meshes hidden (inactive), by place (275 MB)
-      19 MB  PocketPetWorld/Town/Silver Bay International Circuit
-      10 MB  PocketPetWorld/Workplace tower/City backdrop
+       4 MB  PocketPetWorld/Town/The Flats
+       4 MB  PocketPetWorld/Town/The Strip 8
+       3 MB  PocketPetWorld/Town/Red Mesa
+       3 MB  PocketPetWorld/Town/Willow Creek
+       3 MB  PocketPetWorld/Town/Maple Lane south
+       3 MB  PocketPetWorld/Town/Containers
+       3 MB  PocketPetWorld/Town/Harbor block
+       3 MB  PocketPetWorld/Town/Bean & Bloom
+       3 MB  PocketPetWorld/Town/The Strip 11
+       3 MB  PocketPetWorld/Town/The Strip 13
+       2 MB  PocketPetWorld/Town/Maple Lane north
+       2 MB  PocketPetWorld/Town/City towers 60
+       2 MB  PocketPetWorld/Town/The Strip 9
+       2 MB  PocketPetWorld/Town/Bayview Heights
+       2 MB  PocketPetWorld/Town/Downtown towers
+       2 MB  PocketPetWorld/Town/City towers 54
+       2 MB  PocketPetWorld/Town
+       2 MB  PocketPetWorld/Town/Surf Town 2
+       2 MB  PocketPetWorld/Town/Coast rocks
+       2 MB  PocketPetWorld/Town/Surf Town 3
+       2 MB  PocketPetWorld/Pier bike/Bike
+       2 MB  PocketPetWorld/Town/Skyway US 45
+       2 MB  PocketPetWorld/Town/Skyway I-20
+       2 MB  PocketPetWorld/Town/Skyway I-30
+Meshes hidden (inactive), by place (115 MB)
+      10 MB  PocketPetWorld/Town/Silver Bay International Circuit
        8 MB  PocketPetWorld/Town/Maple International
-       4 MB  PocketPetWorld/Town/Street life (11, 1)
-       4 MB  PocketPetWorld/Town/Street life (8, 1)
-       4 MB  PocketPetWorld/Town/Street life (5, -3)
-       4 MB  PocketPetWorld/Town/Street life (3, -3)
-       4 MB  PocketPetWorld/Town/Street life (4, -3)
-       3 MB  PocketPetWorld/Town/Street life (4, 2)
-       3 MB  PocketPetWorld/Town/Street life (3, 2)
-       3 MB  PocketPetWorld/Town/Street life (9, 1)
-       3 MB  PocketPetWorld/Town/Street life (8, -1)
-       3 MB  PocketPetWorld/Town/Street life (11, -1)
-       3 MB  PocketPetWorld/Town/Street life (4, 3)
-       3 MB  PocketPetWorld/Town/Street life (3, 3)
+       7 MB  PocketPetWorld/Workplace tower/City backdrop
        3 MB  PocketPetWorld/Town/Cliffside Manor near
-       3 MB  PocketPetWorld/Town/Street life (10, 1)
-       3 MB  PocketPetWorld/Town/Main St Books
-       2 MB  PocketPetWorld/Town/Street life (10, -1)
+       3 MB  PocketPetWorld/Town/Street life (3, -3)
+       3 MB  PocketPetWorld/Town/Street life (3, 2)
+       2 MB  PocketPetWorld/Town/Street life (4, -3)
+       2 MB  PocketPetWorld/Town/Street life (3, 3)
+       2 MB  PocketPetWorld/Town/Main St Books
        2 MB  PocketPetWorld/Town/City shops
-       2 MB  PocketPetWorld/Town/Street life (8, -2)
-       2 MB  PocketPetWorld/Town/Street life (9, -1)
-       2 MB  PocketPetWorld/Town/Street life (8, -3)
        2 MB  PocketPetWorld/Town/Street life (1, -5)
-       2 MB  PocketPetWorld/Town/Street life (5, -1)
        2 MB  PocketPetWorld/Town/Street life (3, -1)
        2 MB  PocketPetWorld/Town/Street life (4, -1)
-       2 MB  PocketPetWorld/Town/Street life (10, -2)
-       2 MB  PocketPetWorld/Town/Street life (12, 1)
-       2 MB  PocketPetWorld/Town/Street life (11, -2)
-       2 MB  PocketPetWorld/Town/Street life (4, 0)
-       2 MB  PocketPetWorld/Town/Street life (3, 0)
-       2 MB  PocketPetWorld/Town/Street life (3, -5)
-       2 MB  PocketPetWorld/Town/Street life (0, -5)
-       2 MB  PocketPetWorld/Town/Street life (2, -5)
-       2 MB  PocketPetWorld/Town/Street life (3, 1)
-       2 MB  PocketPetWorld/Town/Street life (8, 0)
-       2 MB  PocketPetWorld/Town/Street life (4, 1)
-       2 MB  PocketPetWorld/Town/Street life (4, -5)
-       2 MB  PocketPetWorld/Town/Street life (5, 0)
-       2 MB  PocketPetWorld/Town/Street life (2, 2)
-       2 MB  PocketPetWorld/Town/Street life (9, -2)
-       2 MB  PocketPetWorld/Town/Street life (12, -1)
-       2 MB  PocketPetWorld/Town/Street life (2, 3)
-       2 MB  PocketPetWorld/Town/Street life (5, -2)
-TEXTURES 85 MB in 363
+       1 MB  PocketPetWorld/Town/Street life (3, 0)
+       1 MB  PocketPetWorld/Town/Street life (4, 0)
+       1 MB  PocketPetWorld/Town/Street life (3, -5)
+       1 MB  PocketPetWorld/Town/Street life (0, -5)
+       1 MB  PocketPetWorld/Town/Street life (2, -5)
+       1 MB  PocketPetWorld/Town/Street life (3, 1)
+       1 MB  PocketPetWorld/Town/Street life (4, -5)
+       1 MB  PocketPetWorld/Town/Street life (2, 2)
+       1 MB  PocketPetWorld/Town/Street life (4, 1)
+       1 MB  PocketPetWorld/Town/Street life (2, 3)
+       1 MB  PocketPetWorld/Town/Pinecrest
+       1 MB  PocketPetWorld/Town/Street life (2, -3)
+       1 MB  PocketPetWorld/Town/Street life (4, -2)
+       1 MB  PocketPetWorld/Town/Cliffside 41
+       1 MB  PocketPetWorld/Town/Street life (3, -2)
+       1 MB  PocketPetWorld/Town/Street life (-1, -5)
+       1 MB  PocketPetWorld/Town/Street life (5, -5)
+       1 MB  PocketPetWorld/Town/Street life (2, -6)
+       1 MB  PocketPetWorld/Town/Street life (1, -6)
+       1 MB  PocketPetWorld/Town/Cliffside 61
+       1 MB  PocketPetWorld/Town/Street life (3, -6)
+       1 MB  PocketPetWorld/Town/Street life (5, -6)
+       1 MB  PocketPetWorld/Town/Street life (0, -6)
+       1 MB  PocketPetWorld/Town/Cliffside 40
+       1 MB  PocketPetWorld/Town/Street life (4, -6)
+       1 MB  PocketPetWorld/Town/Cliffside 0
+       1 MB  PocketPetWorld/Town/Nest & Nook
+       1 MB  PocketPetWorld/Town/Street life (2, 1)
+       1 MB  PocketPetWorld/Town/Street life (1, -4)
+       1 MB  PocketPetWorld/Town/Legends
+       1 MB  PocketPetWorld/Town/Street life (2, -1)
+       0 MB  PocketPetWorld/Town/Street life (-1, -6)
+TEXTURES 75 MB in 362
       32 MB  _MainLightShadowmapTexture_4096x4096_Shadowmap 4096x4096
-       8 MB   1536x1536
        6 MB  _CameraDepthAttachment_1311x603_D32_SFloat_S8_UInt_Tex2D 1311x603
        4 MB  AvenirNext-Bold 2048x2048
+       3 MB  _StopNaNsTarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  _CameraTargetAttachment_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  _CameraDepthTexture_1311x603_R32_SFloat_Tex2D 1311x603
-       3 MB  _SSAO_OcclusionTexture0_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
-       3 MB  _SSAO_OcclusionTexture1_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
-       3 MB  _StopNaNsTarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
+       3 MB  _EdgeStencilTexture_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
        3 MB  _EdgeTexture_1311x603_D24_UNorm_S8_UInt_Tex2D 1311x603
        3 MB  _BlendTexture_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
        3 MB  _SMAATarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
@@ -110,8 +108,9 @@ TEXTURES 85 MB in 363
        1 MB   512x512
        1 MB   512x512
        0 MB  _BloomMipUp0_655x301_B10G11R11_UFloatPack32_Tex2D 655x301
+       0 MB  _SSAO_OcclusionTexture1_655x301_R8G8B8A8_UNorm_Tex2D 655x301
+       0 MB  _SSAO_OcclusionTexture0_655x301_R8G8B8A8_UNorm_Tex2D 655x301
        0 MB  _BloomMipDown0_655x301_B10G11R11_UFloatPack32_Tex2D 655x301
-       0 MB   256x256
        0 MB   256x256
        0 MB   256x256
        0 MB   256x256
@@ -119,18 +118,19 @@ TEXTURES 85 MB in 363
        0 MB  Sky mirror 64x64
        0 MB  _BloomMipDown1_327x150_B10G11R11_UFloatPack32_Tex2D 327x150
        0 MB  _BloomMipUp1_327x150_B10G11R11_UFloatPack32_Tex2D 327x150
+       0 MB  _InternalGradingLut_1024x32_R8G8B8A8_UNorm_Tex2D 1024x32
 AUDIO 0 MB
-MEM   out in town                         unity 518 MB, reserved 1059 MB, scripts 151 MB, textures 179 MB | meshes 22417, materials 8392, textures 330, objects 88442
-MEM   in the gun shop                     unity 517 MB, reserved 1059 MB, scripts 153 MB, textures 179 MB | meshes 22417, materials 8392, textures 330, objects 88442
-MEM   after every gun page                unity 520 MB, reserved 1075 MB, scripts 173 MB, textures 274 MB | meshes 22417, materials 8397, textures 385, objects 88504
-MEM   Vic's back room five times          unity 520 MB, reserved 1075 MB, scripts 181 MB, textures 274 MB | meshes 22419, materials 8399, textures 385, objects 88488
-MEM   left the gun shop                   unity 519 MB, reserved 1103 MB, scripts 143 MB, textures 274 MB | meshes 22557, materials 8431, textures 385, objects 88948
-MEM   gun room visit 1                    unity 517 MB, reserved 1103 MB, scripts 144 MB, textures 274 MB | meshes 21785, materials 8457, textures 386, objects 86926
-MEM   gun room visit 2                    unity 517 MB, reserved 1103 MB, scripts 144 MB, textures 274 MB | meshes 21798, materials 8457, textures 386, objects 86978
-MEM   gun room visit 3                    unity 517 MB, reserved 1103 MB, scripts 144 MB, textures 274 MB | meshes 21798, materials 8457, textures 386, objects 86978
-MEM   gun room visit 4                    unity 517 MB, reserved 1103 MB, scripts 144 MB, textures 274 MB | meshes 21798, materials 8457, textures 386, objects 86978
-MEM   gun room visit 5                    unity 517 MB, reserved 1103 MB, scripts 143 MB, textures 274 MB | meshes 21798, materials 8457, textures 386, objects 86978
+MEM   out in town                         unity 451 MB, reserved 627 MB, scripts 243 MB, textures 177 MB | meshes 19632, materials 5417, textures 328, objects 82914
+MEM   in the gun shop                     unity 450 MB, reserved 627 MB, scripts 245 MB, textures 177 MB | meshes 19632, materials 5417, textures 328, objects 82914
+MEM   after every gun page                unity 455 MB, reserved 627 MB, scripts 267 MB, textures 272 MB | meshes 19632, materials 5420, textures 383, objects 82976
+MEM   Vic's back room five times          unity 452 MB, reserved 627 MB, scripts 261 MB, textures 272 MB | meshes 19634, materials 5421, textures 383, objects 82960
+MEM   left the gun shop                   unity 453 MB, reserved 643 MB, scripts 245 MB, textures 272 MB | meshes 19862, materials 5364, textures 383, objects 83131
+MEM   gun room visit 1                    unity 450 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19163, materials 5390, textures 384, objects 81168
+MEM   gun room visit 2                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19138, materials 5390, textures 384, objects 81162
+MEM   gun room visit 3                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19138, materials 5390, textures 384, objects 81162
+MEM   gun room visit 4                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19129, materials 5390, textures 384, objects 81162
+MEM   gun room visit 5                    unity 451 MB, reserved 643 MB, scripts 238 MB, textures 272 MB | meshes 19129, materials 5390, textures 384, objects 81162
 PASS  gun room visits don't keep adding memory  (0 MB more after 4 more visits)
-PASS  whole tour stays under 1.4 GB in Unity  (517 MB)
+PASS  whole tour stays under 1.4 GB in Unity  (451 MB)
 Growth from home to the end: 6 MB
 ALL PASSED

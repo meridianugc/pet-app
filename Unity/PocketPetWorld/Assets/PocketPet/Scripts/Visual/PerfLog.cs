@@ -26,6 +26,9 @@ namespace PocketPet
 
         /// Holds the frames to an even beat (60, 40 or 30 a second).
         public readonly FramePace Pace = new FramePace();
+        /// The big map is up over a frozen game: the moment to measure what the picture costs.
+        public Func<bool> Covered;
+        ChipTest chip;
         /// Test tours run as fast as they can.
         public bool Free;
 
@@ -65,7 +68,7 @@ namespace PocketPet
         public static string Split()
         {
             long MB(long b) => b / 1048576;
-            return $"engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, graphics {MB(PocketPetMemoryGraphics())} MB";
+            return $"engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, graphics {MB(PocketPetMemoryGraphics())} MB" + ShapeShelf.Word;
         }
         /// 0 cool, 1 warm, 2 hot (the phone slows itself down), 3 critical.
         public static int Heat => PocketPetHeat();
@@ -115,12 +118,13 @@ namespace PocketPet
 
         string Work() => timed == 0 ? "" : $"game {scriptsMs / timed:0} ms, draw calls {drawMs / timed:0} ms, graphics chip {graphicsMs / timed:0} ms, ";
 
-        void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
+        public void Write(string s) { try { File.AppendAllText(file, s + "\n"); } catch (Exception) { } }
 
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
             since += dt;
+            if (Measure()) return;
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
@@ -157,14 +161,28 @@ namespace PocketPet
         {
             At("");
             int gc = GC.CollectionCount(0);
-            if (dt > 0.1f && since > 8 && Time.unscaledTime > nextHeld)
+            if (dt > 0.1f && since - dt > 8 && Time.unscaledTime > nextHeld && !away)
             {
                 nextHeld = Time.unscaledTime + 2;
                 double ms = longest * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 Write($"{DateTime.Now:HH:mm:ss} HELD {dt * 1000:0} ms, most of it in {(longestPart == "" ? "drawing or loading" : longestPart)} ({ms:0} ms)"
                     + (built.Length > 0 ? ", just did: " + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
             }
-            collections = gc; built.Clear(); longest = 0; longestPart = "";
+            away = false; collections = gc; built.Clear(); longest = 0; longestPart = "";
+        }
+
+        /// Another app was in front: the time away is no freeze.
+        bool away;
+        bool measuring;
+
+        bool Measure()
+        {
+            chip ??= new ChipTest(Write);
+            bool was = measuring;
+            measuring = chip.Tick(Covered != null && Covered());
+            if (measuring) { At(""); longest = 0; return true; }
+            if (was) { if (!Free) Application.targetFrameRate = Pace.Target; Pace.Rest(); frames = 0; span = 0; }
+            return false;
         }
 
         void KeepPace(float dt)
@@ -199,7 +217,7 @@ namespace PocketPet
         }
 
         /// Leaving the game the normal way isn't a crash.
-        void OnApplicationPause(bool paused) { Pace.Rest(); if (paused) try { File.Delete(alive); } catch (Exception) { } }
+        void OnApplicationPause(bool paused) { Pace.Rest(); if (!paused) { away = true; Write($"{DateTime.Now:HH:mm:ss} back from another app"); } else try { File.Delete(alive); } catch (Exception) { } }
         void OnApplicationQuit() { try { File.Delete(alive); } catch (Exception) { } }
 
         void OnGUI()

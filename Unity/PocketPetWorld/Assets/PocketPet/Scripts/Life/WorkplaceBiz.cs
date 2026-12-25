@@ -271,7 +271,7 @@ namespace PocketPet
             yield return null;
             Stander("planner", "Casual_Bald", seed + 9, V(11.6f, 0, 8.9f), 330, Gesture.Kind.Point, P(10.9f, 0.9f, 9.8f));
             yield return null;
-            var water = Group("Lobby", V(2.6f, 0, 9.6f));
+            var water = Group("Lobby", V(2.6f, 0, 10.4f));
             Put(new[] { "loungeSofa" }, V(2.6f, 0, 10.4f), 180, V(2.0f, 0.8f, 0.9f));
             yield return null;
             Station(water, "buy", "Visitor sofa", V(2.6f, 0, 9.4f), 180);
@@ -498,6 +498,7 @@ namespace PocketPet
             Stander("member2", "Casual2_Male", seed + 7, V(13, 0, 5), 180, Gesture.Kind.Jacks);
             yield return null;
             var mats = Group("Class mats", V(12, 0, 5.2f));
+            var flat = mats.AddComponent<BoxCollider>(); flat.center = V(0, 0.05f, 0.05f); flat.size = V(4.4f, 0.1f, 4.1f);   // mats on the floor: tap anywhere on them
             Station(mats, "work", "Class mats", V(12, 0, 7.2f), 180);
             yield return null;
             var rack = Group("Free weights", V(3.5f, 0, 5.5f));
@@ -530,14 +531,14 @@ namespace PocketPet
             for (int i = 0; i < 3; i++)
             {
                 yield return null;
-                float x = 11 + i * 2.2f;
+                float x = 10.6f + i * 1.5f;   // clear of the owner's desk
                 Put(new[] { "chairModernFrameCushion", "chair" }, V(x, 0, 10.4f), 180, V(0.7f, 1.0f, 0.7f), false);
                 Put(new[] { "bathroomMirror" }, V(x, 1.4f, 11.85f), 180, V(0.8f, 1.0f, 0.06f), false);
                 if (i < 2) { Sitter("client" + i, i == 0 ? "OldClassy_Female" : "Casual_Male", seed + 3 + i, V(x, 0, 10.4f), 180); Stander("stylist" + i, "Casual3_Female", seed + 5 + i, V(x + 0.7f, 0, 9.6f), 300, Gesture.Kind.Repair, P(x, 1.4f, 10.4f)); }
             }
             yield return null;
-            var chair = Group("Salon chair", V(15.4f, 0, 10.4f));
-            Station(chair, "work", "Salon chair", V(15.4f, 0, 9.4f), 0);
+            var chair = Group("Salon chair", V(13.6f, 0, 10.4f));
+            Station(chair, "work", "Salon chair", V(13.6f, 0, 9.4f), 0);
             yield return null;
             Put(new[] { "bookcaseOpen" }, V(17.65f, 0, 6.2f), 270, V(1.8f, 1.9f, 0.45f));
             yield return null;

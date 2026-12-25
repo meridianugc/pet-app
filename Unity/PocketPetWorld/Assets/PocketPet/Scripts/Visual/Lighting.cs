@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -26,6 +27,7 @@ namespace PocketPet
             sun.shadowNormalBias = 0.5f;
             sun.layerShadowCullDistances = Reach.Shadows;
             Sun = sun;
+            FastShade(true);
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientIntensity = 1.0f;
@@ -39,7 +41,9 @@ namespace PocketPet
             data.renderPostProcessing = true;
             data.stopNaN = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            data.antialiasingQuality = AntialiasingQuality.High;
+            // The edges of shapes are already smoothed four times over; this only tidies what that leaves.
+            data.antialiasingQuality = AntialiasingQuality.Medium;
+            view = data;
 
             var volumeGo = new GameObject("PostFX");
             volumeGo.transform.SetParent(parent, false);
@@ -55,7 +59,7 @@ namespace PocketPet
             grade.saturation.Override(6f);
             var white = profile.Add<WhiteBalance>(true);
             white.temperature.Override(3f);
-            var bloom = profile.Add<Bloom>(true);
+            var bloom = glow = profile.Add<Bloom>(true);
             bloom.intensity.Override(0.28f);
             bloom.threshold.Override(1.15f);
             bloom.scatter.Override(0.6f);
@@ -79,6 +83,54 @@ namespace PocketPet
             volume.sharedProfile = profile;
         }
 
+        /// A camera that only measures (GunProbe): no shadows, no finish, nothing extra.
+        public static void Plain(Camera cam)
+        {
+            var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            data.renderShadows = false; data.renderPostProcessing = false; data.antialiasing = AntialiasingMode.None; data.stopNaN = false;
+            data.requiresDepthTexture = false; data.requiresColorTexture = false;
+        }
+
+        /// Corner shading from four looks around each point instead of eight, and shadow edges softened with four looks at
+        /// the shadow map instead of nine: the two dearest parts of the picture on the phone (380's CHIP TEST: 11 and 8 ms
+        /// of 25). Half-size corner shading would be cheaper still, but it speckles hair with dark dots and a plainer blur
+        /// blotches sleeves and necks (tour "closeshade"). Off is how it was drawn up to 380.
+        public static void FastShade(bool on)
+        {
+            if (!Sun.TryGetComponent<UniversalAdditionalLightData>(out var data)) data = Sun.gameObject.AddComponent<UniversalAdditionalLightData>();
+            data.softShadowQuality = on ? SoftShadowQuality.Low : SoftShadowQuality.Medium;
+            Corners("Samples", on ? 2 : 1);
+        }
+
+        /// Ways of drawing both, for the test tour "closeshade" to lay side by side.
+        public static readonly string[] Ways = { "as-in-380", "light-shadows", "half-corners", "both", "four-looks", "four-looks-plain-blur", "half-twelve-looks" };
+        public static void ShadeAs(int way)
+        {
+            FastShade(false);
+            if (way == 1 || way >= 3) Sun.GetComponent<UniversalAdditionalLightData>().softShadowQuality = SoftShadowQuality.Low;
+            Corners("Downsample", way == 2 || way == 3 || way == 6);
+            Corners("Samples", way == 4 || way == 5 ? 2 : way == 6 ? 0 : 1);
+            Corners("BlurQuality", way == 5 ? 1 : 0);
+        }
+
+        /// The corner shading's own settings aren't open to code, so they're reached by name. Returns what it was.
+        static object Corners(string name, object to)
+        {
+            object was = null;
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)) return null;
+            const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            foreach (var renderer in asset.rendererDataList)
+                foreach (var f in renderer.rendererFeatures)
+                {
+                    if (!(f is ScreenSpaceAmbientOcclusion)) continue;
+                    var settings = f.GetType().GetField("m_Settings", Any)?.GetValue(f); var field = settings?.GetType().GetField(name, Any);
+                    if (field == null) { Debug.LogWarning("[PocketPet] Corner shading has no " + name); continue; }
+                    was = field.GetValue(settings);
+                    field.SetValue(settings, field.FieldType.IsEnum ? System.Enum.ToObject(field.FieldType, System.Convert.ToInt32(to)) : to);
+                }
+            return was;
+        }
+
         static float shadowNow = -1; static int tierNow = -1;
 
         /// How far shadows reach (short and sharp in a room, down the whole street outside), and
@@ -94,6 +146,49 @@ namespace PocketPet
             asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
             asset.renderScale = tier >= 2 ? 0.82f : 1f;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
+        }
+
+        // ---------- What each part costs (ChipTest) ----------
+
+        static UniversalAdditionalCameraData view;
+        static Bloom glow;
+        static Action undo;
+
+        public static readonly string[] Trials =
+        {
+            "edge pass low", "edge pass off", "no bad-pixel check", "no glow", "no corner shading", "shadow map 2048",
+            "two shadow slices", "hard shadows", "no shadows", "2x edges", "picture 82%", "picture 50%",
+            "both shadings as in 380", "corner shading as in 380", "corner shading at half size",
+        };
+
+        /// Switches one thing for a measurement; -1 puts everything back.
+        public static void Trial(int which)
+        {
+            undo?.Invoke(); undo = null;
+            var asset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (which < 0 || asset == null || view == null) return;
+            switch (which)
+            {
+                case 0: { var was = view.antialiasingQuality; view.antialiasingQuality = AntialiasingQuality.Low; undo = () => view.antialiasingQuality = was; break; }
+                case 1: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
+                case 2: { bool was = view.stopNaN; view.stopNaN = false; undo = () => view.stopNaN = was; break; }
+                case 3: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
+                case 4:
+                    foreach (var data in asset.rendererDataList)
+                        foreach (var f in data.rendererFeatures)
+                            if (f is ScreenSpaceAmbientOcclusion && f.isActive) { var ssao = f; ssao.SetActive(false); undo += () => ssao.SetActive(true); }
+                    break;
+                case 5: { int was = asset.mainLightShadowmapResolution; asset.mainLightShadowmapResolution = 2048; undo = () => asset.mainLightShadowmapResolution = was; break; }
+                case 6: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
+                case 7: { var was = Sun.shadows; Sun.shadows = LightShadows.Hard; undo = () => Sun.shadows = was; break; }
+                case 8: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
+                case 9: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
+                case 10: { float was = asset.renderScale; asset.renderScale = 0.82f; undo = () => asset.renderScale = was; break; }
+                case 12: FastShade(false); undo = () => FastShade(true); break;
+                case 13: Corners("Samples", 1); undo = () => Corners("Samples", 2); break;
+                case 14: Corners("Downsample", true); undo = () => Corners("Downsample", false); break;
+                case 11: { float was = asset.renderScale; asset.renderScale = 0.5f; undo = () => asset.renderScale = was; break; }
+            }
         }
 
         static Vignette Vig;

@@ -48,14 +48,15 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Exit 72", Horizontal = true, At = BeltNorthZ - DiagOff - 10.4f, From = Exit72X - 18, To = Exit72X + 18, Width = 8 });
             Roads.Add(new Road { Name = "Exit 72", Horizontal = true, At = BeltNorthZ + DiagOff + 10.4f, From = Exit72X - 18, To = Exit72X + 18, Width = 8 });
             Roads.Add(new Road { Name = "Circuit Road", Horizontal = false, At = CircuitRdX, From = FieldRoadZ, To = CargoZ, Width = 9 });
-            Roads.Add(new Road { Name = "Airfield Road", Horizontal = true, At = FieldRoadZ, From = CircuitRdX, To = 1600, Width = 10 });
-            Roads.Add(new Road { Name = "Eastgate Boulevard", Horizontal = false, At = EastgateX, From = FieldRoadZ - 10, To = Exit84Z, Width = 12 });
             Roads.Add(new Road { Name = "Exit 84", Horizontal = true, At = Exit84Z, From = EastgateX, To = BeltNB + 20, Width = 9 });
             Roads.Add(new Road { Name = "Exit 84", Horizontal = false, At = BeltNB + 10.4f, From = Exit84Z - 18, To = Exit84Z + 18, Width = 8 });
             Roads.Add(new Road { Name = "Seaside Drive", Horizontal = true, At = SeasideZ, From = 1250, To = Exit80X, Width = 9 });
             Roads.Add(new Road { Name = "Seaside Drive", Horizontal = false, At = Exit80X, From = -600 + DiagOff + 10.4f, To = SeasideZ, Width = 9 });
             Roads.Add(new Road { Name = "Exit 80", Horizontal = true, At = -600 + DiagOff + 10.4f, From = Exit80X - 18, To = Exit80X + 18, Width = 8 });
             for (int i = first; i < Roads.Count; i++) { var a = Roads[i].Area; beltRoadAreas.Add(new Rect(a.x - 1, a.y - 1, a.width + 2, a.height + 2)); }
+            // Airfield Road's west end and Eastgate Boulevard's north end (FieldRoads makes the roads), with their corners cut round.
+            beltRoadAreas.Add(Rect.MinMaxRect(CircuitRdX - 6, FieldRoadZ - 6, 1601, FieldRoadZ + 6)); beltRoadAreas.Add(Rect.MinMaxRect(CircuitRdX, FieldRoadZ, 1586, FieldZ0 - 0.5f));
+            beltRoadAreas.Add(Rect.MinMaxRect(EastgateX - 7, FieldRoadZ - 11, EastgateX + 7, Exit84Z + 1)); beltRoadAreas.Add(Rect.MinMaxRect(EastgateX - 17, FieldRoadZ, EastgateX, FieldRoadZ + 17));
         }
 
         /// Out past the old north wall the land is a no-go area for cars: open it up along the new roads.
@@ -133,6 +134,12 @@ namespace PocketPet
             {
                 float d = Mathf.Abs(p.z - I10WZ);
                 y = Mathf.Min(y, BeltDip + (BeltH - BeltDip) * (d > 20 ? Ease((d - 20) / 105, 0.25f) : 0));
+            }
+            // And down the north-west side where Exit 74 (US 287) comes off, so its ramps stay gentle.
+            if (p.x < -440 && p.z > 460 && Mathf.Abs(p.z - Exit74Z) < 335)
+            {
+                float d = Mathf.Abs(p.z - Exit74Z);
+                y = Mathf.Min(y, BeltDip + (BeltH - BeltDip) * (d > 230 ? Ease((d - 230) / 105, 0.25f) : 0));
             }
             if (inner && Mathf.Abs(p.x - (BeltSB + DiagOff)) < 1)
                 foreach (float zc in new[] { -148f, 371.6f })

@@ -171,8 +171,11 @@ namespace PocketPet
             var holder = new GameObject("I-10 West").transform;
             holder.SetParent(root, false);
             DrawWays(holder, i10wFirst, i10wLast);
+            Launch.Did("I-10 West road");
             for (int i = i10wFirst; i < i10wLast; i++) MountainPiers(holder, Ways[i]);
-            Tunnel(holder);
+            Launch.Did("I-10 West piers");
+            Tunnel(holder, i10Mid, tubeA, tubeB, "GRANITE PASS TUNNEL");
+            Launch.Did("I-10 West tunnel");
 
             const string Green = "#1F6B45";
             WayPanel Pn(string text, float lat = 0, float? arrow = 0, float width = 9) => new WayPanel { Lat = lat, Width = width, Text = text, Color = Green, Arrow = arrow };
@@ -245,9 +248,9 @@ namespace PocketPet
             TubeRoof = Shapes.Mat(Shapes.Hex("#4A4C50"), 0.2f), TubeFloorMat = Surf.Get("concrete", "#7E7B74"), Portal = Surf.Get("concrete", "#B8B2A6"),
             TubeLight = Shapes.Glow(Shapes.Hex("#FFF1CF")), FanMat = Shapes.Mat(Shapes.Hex("#8E949C"), 0.6f), Granite = Surf.Get("concrete", "#9C968C");
 
-        void Tunnel(Transform holder)
+        void Tunnel(Transform holder, Way mid, float tubeA, float tubeB, string name)
         {
-            var mid = i10Mid; float T = TubeHalf, C = Mtn.TubeClear;
+            float T = TubeHalf, C = Mtn.TubeClear;
             var k = new Kit();
             int n = mid.P.Count;
             Vector3 R(int i) => Way.Right(mid.Along(i));
@@ -300,16 +303,54 @@ namespace PocketPet
                 if (++chunk % 40 == 0) { k.Build(holder, "Tunnel", true, true); k = new Kit(); }
             }
             k.Build(holder, "Tunnel", true, true);
-            TunnelMouth(holder, tubeA, 1);
-            TunnelMouth(holder, tubeB, -1);
+            TunnelMouth(holder, mid, tubeA, 1, name);
+            TunnelMouth(holder, mid, tubeB, -1, name);
+        }
+
+        readonly List<(Vector3 at, Vector3 fwd)> mouths = new List<(Vector3, Vector3)>();
+
+        /// The mountain leaves a hole for each tunnel mouth, all the way up. Under a high hillside that showed as a
+        /// strip of sky over the portal, so rock closes it from the back of the headwall up to where the hill goes on.
+        void RockOverMouths(Material mat)
+        {
+            foreach (var (at, fwd) in mouths)
+            {
+                var right = Way.Right(fwd); float side = TubeHalf + 5; int n = Mathf.CeilToInt(side * 2 / 2.5f), up = 6;
+                var v = new List<Vector3>(); var uv = new List<Vector2>(); var tan = new List<Vector4>(); var t = new List<int>();
+                for (int i = 0; i <= n; i++)
+                {
+                    var foot = at + right * Mathf.Lerp(-side, side, i / (float)n) + fwd * 1.5f; foot.y = at.y + 11.8f;
+                    var top = foot + fwd * 9; top.y = Mathf.Max(foot.y, Mtn.Grid(top.x, top.z) + 0.05f);
+                    for (int j = 0; j <= up; j++)
+                    {
+                        var p = Vector3.Lerp(foot, top, j / (float)up);
+                        v.Add(p); uv.Add(new Vector2(p.x, p.z) / 2); tan.Add(new Vector4(1, 0, 0, -1));
+                    }
+                }
+                for (int i = 0; i < n; i++)
+                    for (int j = 0; j < up; j++)
+                    {
+                        int a = i * (up + 1) + j, b = a + up + 1;
+                        t.Add(a); t.Add(a + 1); t.Add(b + 1); t.Add(a); t.Add(b + 1); t.Add(b);
+                    }
+                var f = Mtn.Field;
+                if (mat.name != "Mountain snow") for (int i = 0; i < v.Count; i++) uv[i] = new Vector2((v[i].x - f.xMin) / f.width, (v[i].z - f.yMin) / f.height);
+                var mesh = new Mesh { name = "Rock over a tunnel" }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTangents(tan); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                MeshPack.Early(mesh);
+                var go = new GameObject("Mountains"); go.transform.SetParent(pineRoot, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            mouths.Clear();
         }
 
         /// A portal: a thick headwall round the opening, with wing walls into the hillside. 'inward' = 1
         /// when the tunnel runs on in the direction the middle line goes, -1 when it's behind.
-        void TunnelMouth(Transform holder, float s, int inward)
+        void TunnelMouth(Transform holder, Way mid, float s, int inward, string name)
         {
-            var mid = i10Mid; float T = TubeHalf, C = Mtn.TubeClear;
+            float T = TubeHalf, C = Mtn.TubeClear;
             var at = mid.At(s); var fwd = mid.Dir(s) * inward; var right = Way.Right(fwd);
+            mouths.Add((at, fwd));
             var rot = Quaternion.LookRotation(fwd);
             var k = new Kit();
             float y = at.y;
@@ -339,7 +380,7 @@ namespace PocketPet
             }
             k.Build(holder, "Tunnel portal", true, true);
             var face = c0 - fwd * (Depth / 2 + 0.12f) + Vector3.up * ((C + Top) / 2 + 0.3f);
-            Sign(face, Quaternion.LookRotation(-fwd).eulerAngles.y, "GRANITE PASS TUNNEL", "#3C4A5C", 11, 1.3f, holder);
+            Sign(face, Quaternion.LookRotation(-fwd).eulerAngles.y, name, "#3C4A5C", 11, 1.3f, holder);
         }
 
         /// A green sign hung from the tunnel ceiling over one carriageway, facing the drivers coming to it.

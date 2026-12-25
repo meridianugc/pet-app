@@ -83,6 +83,7 @@ namespace PocketPet
         {
             if (Mtn.Groomed(x, z, 5) || Mtn.OnSled(x, z, 4)) return true;
             if (Mtn.NearCut(x, z, 6)) return true;   // the interstate and its ramps
+            if (InValleyClear(x, z)) return true;   // the lake and buildings up the valleys
             var q = new Vector2(x, z);
             if ((q - new Vector2(-1474, 380)).sqrMagnitude < 81) return true;   // where the snowcat parks
             if (Campground.Contains(q) || DeerMeadow.Contains(q)) return true;

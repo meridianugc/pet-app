@@ -117,6 +117,7 @@ namespace PocketPet
             DiagonalRoads();
             BeltwayRoads();
             I10WestRoads();
+            US287Roads();
             FieldRoads();
             Roads.Add(new Road { Name = "Flint Street", Horizontal = false, At = FlatsEast, From = -206, To = -112, Width = 7 });
 
@@ -139,51 +140,16 @@ namespace PocketPet
                     if (!between) n.Links.Add(m.Index);
                 }
             // Loop 1 has no stoplights: traffic flows through its exits.
-            foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = n.Index * 3.7f; }
-            PlanOverpasses();
-            PlanI10();
-            PlanI35();
-            PlanDiagonals();
-            PlanBeltway();
-            PlanI10West();
-            I10WestBeltCuts();
-            PlanCargo();
-
+            foreach (var n in Nodes) { n.Signal = n.Links.Count >= 3 && !n.H.Highway && !n.V.Highway; n.Offset = (Twin(n) ?? n).Index * 3.7f; }
+            Launch.Did("road plan");
+            Launch.Run(PlanOverpasses, PlanI10, PlanI35, PlanDiagonals, PlanBeltway, PlanI10West, I10WestBeltCuts, PlanUS287, PlanCargo);
+            Mtn.BuildAhead();
             foreach (var r in Roads) DrawRoad(r);
             foreach (var n in Nodes) DrawCrossing(n);
-            Houses();
-            Shops();
-            Park();
-            GasStation();
-            Dealer();
-            Willow();
-            Highway();
-            Flats();
-            LoopHighway();
-            City();
-            Skyline();
-            Overpasses();
-            HighwayExtras();
-            DuneLand();
-            CottageLand();
-            SilverBay();
-            I10Dressing();
-            I35Dressing();
-            DiagonalDressing();
-            BeltwayDressing();
-            I10WestDressing();
-            PalmShores();
-            Pinecrest();
-            Airport();
-            DragStrip();
-            Legends();
-            DriftPark();
-            F1Circuit();
-            EastgateField();
-            FarPlaces();
-            Lamps();
-            StreetLife();
-            HideBehind();
+            Launch.Did("roads");
+            Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
+                SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, DragStrip,
+                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, Lamps, StreetLife, HideBehind);
         }
 
         void DrawRoad(Road r)
@@ -209,10 +175,15 @@ namespace PocketPet
                     float end = Continues(b, r, side) ? b0 - bw : b0 + bw + Sidewalk;
                     float edge = r.At + side * r.Width / 2;
                     Rect walk = r.Horizontal ? new Rect(start, side > 0 ? edge : edge - Sidewalk, end - start, Sidewalk) : new Rect(side > 0 ? edge : edge - Sidewalk, start, Sidewalk, end - start);
-                    Look.Ground(root, walk, r.Horizontal ? 0.03f : 0.031f, Look.Concrete(0.4f), "Sidewalk");
-                    Map.Add((walk, Shapes.Hex("#C9CED8"), 1));
+                    if (end - start > 0.2f)
+                    {
+                        Look.Ground(root, walk, r.Horizontal ? 0.03f : 0.031f, Look.Concrete(0.4f), "Sidewalk");
+                        Map.Add((walk, Shapes.Hex("#C9CED8"), 1));
+                    }
                     // Curb along the road edge.
                     float cs = a0 + aw, ce = b0 - bw;
+                    // Two streets that meet end to end at a corner give two nodes at one spot, with no curb between them.
+                    if (ce - cs < 0.2f) continue;
                     var c = r.Horizontal ? V((cs + ce) / 2, 0.05f, edge) : V(edge, 0.05f, (cs + ce) / 2);
                     var size = r.Horizontal ? V(ce - cs, 0.1f, 0.14f) : V(0.14f, 0.1f, ce - cs);
                     Shapes.RoundedBox(root, c, size, Curb, "Curb", false, 0.03f);
@@ -235,6 +206,9 @@ namespace PocketPet
             return side > 0 ? n.P.x < n.H.To - 0.1f : n.P.x > n.H.From + 0.1f;
         }
 
+        /// The earlier node at the same spot, where one street carries on as another across the same cross street.
+        Node Twin(Node n) => Nodes.Find(o => o.Index < n.Index && (o.P - n.P).sqrMagnitude < 0.01f);
+
         void DrawCrossing(Node n)
         {
             if (!n.Signal) return;
@@ -242,6 +216,7 @@ namespace PocketPet
             foreach (var li in n.Links)
             {
                 var other = Nodes[li];
+                if ((other.P - n.P).sqrMagnitude < 0.01f || (other.H == n.H && Twin(n) is Node t && t.H == n.H) || (other.V == n.V && Twin(n) is Node u && u.V == n.V)) continue;   // the twin draws that side
                 var toward = (other.P - n.P).normalized;            // the approach comes from 'other'
                 var d = -toward;                                    // travel direction of cars arriving here
                 bool horizontal = Mathf.Abs(d.x) > 0.5f;
@@ -403,7 +378,7 @@ namespace PocketPet
             var rt = (RectTransform)cgo.transform;
             rt.sizeDelta = new Vector2(width * 100, height * 100);
             rt.localScale = Vector3.one * 0.01f;
-            rt.localPosition = V(0, 0, -0.005f);
+            rt.localPosition = V(0, 0, -0.015f);     // far enough off the board not to flicker into it
             // Every sign draws its letters at one of two sizes and scales them to its board: a size per board would fill the font's texture.
             int px = height < 1.1f ? 40 : 88;
             var label = Ui.Label("Name", rt, text, px, Color.white, true);

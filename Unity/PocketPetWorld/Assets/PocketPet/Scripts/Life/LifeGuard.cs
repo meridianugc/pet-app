@@ -46,7 +46,7 @@ namespace PocketPet
         /// and if it keeps failing, put the gun away and clear the fight so it can start clean.
         void CombatFailSafe()
         {
-            firing = false;
+            firing = false; aimHeld = aimOn = false;
             try { if (reticle != null) reticle.gameObject.SetActive(false); } catch { }
             try { You.AimYaw = null; } catch { }
             if (GlitchesIn("CombatTick") < 20) return;

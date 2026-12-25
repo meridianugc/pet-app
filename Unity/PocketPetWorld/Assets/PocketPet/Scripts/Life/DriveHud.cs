@@ -200,6 +200,8 @@ namespace PocketPet
             Ui.Place(mapRotor, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             mapContent = Ui.Rect("Content", mapRotor);
             Ui.Place(mapContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            // Hundreds of pieces: each starts switched off, and CullMap switches on what's near the car.
+            mapContent.gameObject.SetActive(false);
             var shapes = new List<(Rect area, Color color, int layer)>(town.Map);
             shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
             foreach (var (area, color, layer) in shapes)
@@ -208,7 +210,7 @@ namespace PocketPet
                 if (layer >= 2) img.sprite = null;
                 img.raycastTarget = false;
                 Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), area.center * MapScale, area.size * MapScale);
-                mapBits.Add((img.gameObject, area));
+                img.gameObject.SetActive(false); mapBits.Add((img.gameObject, area));
             }
             foreach (var (at, color, label) in town.Pins)
             {
@@ -220,8 +222,9 @@ namespace PocketPet
                 rim.type = Image.Type.Simple;
                 Ui.Stretch(rim.rectTransform, 3, 3, 3, 3);
                 rim.raycastTarget = false;
-                mapBits.Add((dot.gameObject, new Rect(at, Vector2.zero)));
+                dot.gameObject.SetActive(false); mapBits.Add((dot.gameObject, new Rect(at, Vector2.zero)));
             }
+            mapContent.gameObject.SetActive(true);
             var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
             ring.transform.SetParent(root, false);
             ring.sprite = Icons.Ring(0.05f); ring.color = new Color(1, 1, 1, 0.9f); ring.raycastTarget = false;
