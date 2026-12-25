@@ -48,14 +48,24 @@ namespace PocketPet
                     else if (flyer.Pos.y - s.A.y < (tight ? 3 : 5) && away < (tight ? 8 : 60)) { flyer.Lever = 0; hand.y = 0.7f; }
                     else { flyer.Lever = Mathf.Clamp(0.34f + (vs * (tight ? 1.16f : 1.32f) - flyer.V) * 0.06f + off * 0.02f, 0, 1); hand.y = Mathf.Clamp(nose + off * 0.05f, -0.95f, 0.4f); }
                     if (!mid && away < from * 0.55f) { mid = true; yield return snap(name + "-approach", 0); Note($"  lined up: {Approach(out float an, out var to, out int en)} {to?.Name} {en}, {an:0.0} deg, wind {flyer.Wind}"); }
-                    if (!near && away < 130) { near = true; yield return snap(name + "-short-final", 0); }
-                    if (!down && flyer != null && flyer.OnGround) { down = true; Note($"  {name}: down at {flyer.Pos}, {away:0} m before the mark, {side:0.0} m off the middle, {flyer.V * FlightModel.ToKnots:0} knots, sinking {flyer.TouchSink:0.0}"); yield return snap(name + "-down", 0); }
+                    if (!near && away < 130) { near = true; if (!tight) yield return snap(name + "-short-final", 0); }
+                    if (!down && flyer != null && flyer.OnGround) { down = true; Note($"  {name}: down at {flyer.Pos}, {away:0} m before the mark, {side:0.0} m off the middle, {flyer.V * FlightModel.ToKnots:0} knots, sinking {flyer.TouchSink:0.0}"); if (!tight) yield return snap(name + "-down", 0); }
                     yield return null;
                 }
                 Note($"{name}: {(flyCrashed ? "CRASHED " + flyWhy : "stopped")} at {flyer?.Pos}, {clock:0} s, on {(flyer != null ? StripAt(flyer.Pos, 4)?.Name ?? "nothing" : "-")}, money {Save.money}, seen {Save.stripsSeen}, last {flyLast:0.0}");
                 yield return snap(name + "-stopped", 0);
             }
             IEnumerator Recover() { float w = Time.realtimeSinceStartup; while (InPlane && flyCrashed && Time.realtimeSinceStartup - w < 60) yield return null; if (InPlane) LeavePlane(); Hud.CloseModal(); Save.day = Mathf.Max(Save.day, Save.planeBackDay, Save.kestrelBackDay); Save.minute = 10 * 60 + 30; TwinGone(); if (planeOut) { planeOut = false; ApplyField(); } You.ResetAll(); You.Place(fieldPark + Quaternion.Euler(0, fieldParkYaw, 0) * Vector3.left * 2.8f, 0); FieldTick(); yield return null; }
+
+            // Down on the mesa with a passenger, out, a full tank, and back in.
+            IEnumerator Mesa()
+            {
+                Save.day = 23; for (int i = 0; i < 3 && Strips()[1 + (Save.day + Save.fieldFlights) % 3].Name != "Mesa Airstrip"; i++) Save.fieldFlights++;
+                StartFlyJob(4); { int before = Save.money; yield return Land(Strips()[2], Strips()[2].Easy, "1360-mesa", 800); for (int i = 0; i < 10; i++) yield return null; Note($"passenger paid {Save.money - before}, job over {flyJob == null}"); }
+                if (InPlane && !flyCrashed) { LeavePlane(); Note($"got out on the mesa at {You.transform.position}, plane out {planeOut}, tank {Save.planeFuel:0.00}, pump {PumpBlock(Save) ?? "yes"} ${FuelCost(Save)}"); FillPlane(); yield return snap("1361-out-on-the-mesa", 2); BoardPlane(); for (int i = 0; i < 4; i++) yield return null; Note($"back in: {InPlane} at {flyer?.Pos}, tank {flyFuel:0.00}"); }
+            }
+            // Tour "flymesa": only that.
+            if (OnlyShots == "flymesa") { yield return Mesa(); yield return Recover(); flyStick = null; Note("done"); yield break; }
 
             // What a flight costs in memory: once round over the city and back without a cut, the way you'd fly it.
             void Mem(string at) => Note($"memory {at}: {PerfLog.UsedGb:0.00} GB, {PerfLog.Split()}, joined {ShapeShelf.FarBytes >> 20} MB");
@@ -111,9 +121,7 @@ namespace PocketPet
             yield return Recover();
 
             // The other places to land, with a passenger to the first.
-            Save.day = 23; for (int i = 0; i < 3 && Strips()[1 + (Save.day + Save.fieldFlights) % 3].Name != "Mesa Airstrip"; i++) Save.fieldFlights++;
-            StartFlyJob(4); { int before = Save.money; yield return Land(Strips()[2], Strips()[2].Easy, "1360-mesa", 800); for (int i = 0; i < 10; i++) yield return null; Note($"passenger paid {Save.money - before}, job over {flyJob == null}"); }
-            if (InPlane && !flyCrashed) { LeavePlane(); Note($"got out on the mesa at {You.transform.position}, plane out {planeOut}, tank {Save.planeFuel:0.00}, pump {PumpBlock(Save) ?? "yes"} ${FuelCost(Save)}"); FillPlane(); yield return snap("1361-out-on-the-mesa", 2); BoardPlane(); for (int i = 0; i < 4; i++) yield return null; Note($"back in: {InPlane} at {flyer?.Pos}, tank {flyFuel:0.00}"); }
+            yield return Mesa();
             if (!InPlane || flyCrashed) { yield return Recover(); BoardPlane(); }
             yield return Land(Strips()[1], 0, "1365-maple"); if (!InPlane || flyCrashed) { yield return Recover(); BoardPlane(); }
             flyWindSet = new Vector3(1.5f, 0, 5); yield return Land(Strips()[3], Strips()[3].Easy, "1370-beach"); if (!InPlane || flyCrashed) { yield return Recover(); BoardPlane(); }
