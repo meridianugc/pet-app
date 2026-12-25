@@ -8,11 +8,19 @@ namespace PocketPet.EditorTools
     /// stays around 50 MB on the phone.
     public class SurfImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessTexture()
         {
             var p = assetPath.Replace('\\', '/');
+            if (p.Contains("/Resources/PocketPet/Places/"))
+            {
+                // The phone's photos of places: over a hundred of them, so squeezed harder than surfaces.
+                var photo = (TextureImporter)assetImporter; var on = photo.GetPlatformTextureSettings("iPhone");
+                on.overridden = true; on.maxTextureSize = 512; on.format = TextureImporterFormat.ASTC_8x8;
+                photo.SetPlatformTextureSettings(on);
+                return;
+            }
             if (!p.Contains("/Resources/PocketPet/Surf/")) return;
             var t = (TextureImporter)assetImporter;
             bool bump = p.EndsWith("_n.jpg"), color = p.EndsWith("_c.jpg");

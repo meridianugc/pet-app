@@ -114,7 +114,8 @@ namespace PocketPet
             public readonly List<EuroTreeSpot> Trees = new List<EuroTreeSpot>();
             public readonly List<(Vector3 at, int kind, float yaw)> Posts = new List<(Vector3, int, float)>();
             public readonly List<EuroFace> Faces = new List<EuroFace>();
-            public GameObject Go; public Kit K, Glow; public Kit[] Shades; public int Made; public bool Ready;
+            public GameObject Go, Skyline; public Kit K, Glow; public Kit[] Shades;      // Skyline: what stands here while the block itself doesn't (TownEuroFar.cs)
+            public int Made; public bool Ready;
             public readonly List<Mesh> Own = new List<Mesh>(); public readonly List<Renderer> Glows = new List<Renderer>();
         }
 
@@ -260,8 +261,9 @@ namespace PocketPet
 
         public static void EuroClear(Abroad.Land l)
         {
+            WoodClear(l);
             if (!euroLands.TryGetValue(l, out var list)) return;
-            foreach (var b in list) EuroDown(b);
+            foreach (var b in list) { SkylineDown(b); EuroDown(b); }
             euroLands.Remove(l); euroOpen = null;
             var gone = new List<(Abroad.Land, Vector2Int)>(); foreach (var k in euroLoose.Keys) if (k.Item1 == l) gone.Add(k); foreach (var k in gone) euroLoose.Remove(k);
             // Only this country's: another one may be up already.
@@ -297,12 +299,13 @@ namespace PocketPet
         /// Every frame while you're abroad. `now` puts up what's round you at once (you just got there).
         public static void EuroTick(Abroad.Land l, Vector3 me, bool now)
         {
+            if (l != null) WoodTick(l, me, now);
             if (l == null || !euroLands.TryGetValue(l, out var list)) return;
             if (euroTown == null) { euroTown = Object.FindFirstObjectByType<Town>(); if (euroTown == null) return; EuroUnits(); }
             if (euroRootOf != l || euroRoot == null)
             {
                 // Off the train in another country: the streets you left come down, these go under their own country.
-                foreach (var other in euroLands) foreach (var b in other.Value) if (b.Go != null || b.K != null || b.Ready) EuroDown(b);
+                foreach (var other in euroLands) foreach (var b in other.Value) { SkylineDown(b); if (b.Go != null || b.K != null || b.Ready) EuroDown(b); }
                 if (euroRoot != null) Object.Destroy(euroRoot.gameObject);
                 euroRoot = new GameObject("Streets of " + l.Name).transform; euroRoot.SetParent(l.Root, false); euroRootOf = l; Shader.SetGlobalVector("_CityShadeAt", Vector4.zero);
             }
@@ -354,6 +357,7 @@ namespace PocketPet
                 }
             }
             euroNight = night;
+            SkylineTick(list, eye, now);
             euroSight.Look(eye, now);
         }
 
@@ -378,13 +382,14 @@ namespace PocketPet
             {
                 foreach (var a in b.Far) a(b.Shades[4]);
                 foreach (var t in b.Trees) FarTree(t.Real ? b.Shades[4] : b.K, t.At - b.At, t);
-                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glow, at, kind, yaw);
+                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glows, at, kind, yaw);
                 return;
             }
             b.Go = new GameObject("Block"); b.Go.transform.SetParent(euroRoot, false); b.Go.transform.position = b.At;
             Made(b.K.Build(b.Go.transform, "Buildings", true, true), b.Own);
             var glow = b.Glow.Build(b.Go.transform, "Window light", false, true); Made(glow, b.Own);
             foreach (var r in glow.GetComponentsInChildren<Renderer>(true)) { r.receiveShadows = false; r.enabled = false; b.Glows.Add(r); }
+            FarTrees(b.Go.transform, b, false);
             euroSight.Add(b, b.Go, null);
             foreach (var l in b.Lots) if (l.R.width > 5 && l.R.height > 5) euroSight.Wall(b, new Rect(l.R.x + b.At.x, l.R.y + b.At.z, l.R.width, l.R.height), b.At.y + l.Y + l.Tall);
             foreach (var f in b.Faces)
@@ -394,7 +399,7 @@ namespace PocketPet
             if (b.Houses.Count + b.Props.Count + b.Trees.Count > 0)
             {
                 var f = new EuroFace { Side = 9, Area = b.Area }; b.Faces.Add(f);
-                f.Far = b.Shades[4].Build(b.Go.transform, "Trees and cars from afar", true, true); Made(f.Far, b.Own);
+                f.Far = b.Shades[4].Build(b.Go.transform, "Trees and cars from afar", true, true); Made(f.Far, b.Own); FarTrees(f.Far.transform, b, true);
             }
             b.K = b.Glow = null; b.Shades = null; b.Ready = true;
         }
