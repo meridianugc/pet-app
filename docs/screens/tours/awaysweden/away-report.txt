@@ -1,0 +1,12 @@
+owned: Hotell Nordstjärnan False
+ok    in the terminal over your shoulder
+terminal took 200 ms at its longest piece, 2.17 GB used
+ok    used PASSKONTROLL
+ok    through passport control
+ok    used BAGAGEBAND
+ok    used UTGÅNG
+ok    outside
+FAIL  your place is on the map: none
+36 places on the map
+ok    in the rental
+done, 2.20 GB used
