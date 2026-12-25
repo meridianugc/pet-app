@@ -1,0 +1,12 @@
+owned: Hotel Fontana False
+ok    in the terminal over your shoulder
+terminal took 275 ms at its longest piece, 2.16 GB used
+ok    used CONTROLLO PASSAPORTI
+ok    through passport control
+ok    used RITIRO BAGAGLI
+ok    used USCITA
+ok    outside
+FAIL  your place is on the map: none
+40 places on the map
+ok    in the rental
+done, 2.18 GB used
