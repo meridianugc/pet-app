@@ -1,25 +1,25 @@
-Sverige built in 457 s, 2.13 GB used, 665 MB reserved
+Sverige built in 535 s, 2.13 GB used, 667 MB reserved
     32 of 32 doors, counters and map spots can be reached
-1060-tivoli-gate: draws 454, triangles 509563, 2.21 GB, blocks 87, sides 11, hidden 0
-1061-carousel: draws 529, triangles 534497, 2.12 GB, blocks 92, sides 11, hidden 0
-1062-gamlegard: draws 774, triangles 715298, 2.12 GB, blocks 104, sides 9, hidden 0
-1063-windmill: draws 798, triangles 613555, 2.09 GB, blocks 110, sides 13, hidden 1
-1064-regalskeppet: draws 416, triangles 314628, 2.05 GB, blocks 123, sides 11, hidden 19
-1065-nordic-museum: draws 604, triangles 558010, 1.98 GB, blocks 123, sides 12, hidden 26
-1066-villa-djuro: draws 799, triangles 713088, 1.98 GB, blocks 123, sides 19, hidden 55
-1067-utsikten: draws 622, triangles 581338, 2.15 GB, blocks 79, sides 17, hidden 21
-1068-arenan: draws 980, triangles 2135047, 2.19 GB, blocks 73, sides 17, hidden 34
-1069-lake-cabin: draws 445, triangles 569620, 1.97 GB, blocks 30, sides 5, hidden 0
-1070-islet: draws 150, triangles 79297, 1.92 GB, blocks 29, sides 4, hidden 0
-1080-airport-north: draws 522, triangles 733692, 1.97 GB, blocks 41, sides 8, hidden 0
-1071-lighthouse: draws 191, triangles 164518, 1.96 GB, blocks 31, sides 6, hidden 0, nobody could stand here
-Norrland built in 46 s, 1.84 GB used, 738 MB reserved
+1060-tivoli-gate: draws 586, triangles 719295, 2.31 GB, blocks 87, sides 11, hidden 0
+1061-carousel: draws 641, triangles 559703, 2.22 GB, blocks 95, sides 11, hidden 0
+1062-gamlegard: draws 1046, triangles 844696, 2.24 GB, blocks 104, sides 9, hidden 0
+1063-windmill: draws 897, triangles 670769, 2.21 GB, blocks 110, sides 13, hidden 1
+1064-regalskeppet: draws 748, triangles 446895, 2.13 GB, blocks 123, sides 11, hidden 19
+1065-nordic-museum: draws 822, triangles 630840, 2.08 GB, blocks 123, sides 12, hidden 26
+1066-villa-djuro: draws 1115, triangles 836480, 2.11 GB, blocks 123, sides 19, hidden 55
+1067-utsikten: draws 782, triangles 633245, 2.23 GB, blocks 79, sides 17, hidden 21
+1068-arenan: draws 1096, triangles 2342236, 2.25 GB, blocks 73, sides 17, hidden 34
+1069-lake-cabin: draws 507, triangles 533001, 1.98 GB, blocks 30, sides 5, hidden 0
+1070-islet: draws 212, triangles 82531, 1.96 GB, blocks 31, sides 4, hidden 0
+1080-airport-north: draws 608, triangles 629229, 1.97 GB, blocks 41, sides 8, hidden 0
+1071-lighthouse: draws 254, triangles 167992, 1.95 GB, blocks 34, sides 6, hidden 0, nobody could stand here
+Norrland built in 50 s, 1.82 GB used, 724 MB reserved
     8 of 8 doors, counters and map spots can be reached
-1072-kiruvik-street: draws 920, triangles 3607118, 2.24 GB, blocks 71, sides 12, hidden 0
-1073-kiruvik-house: draws 1134, triangles 3567942, 2.26 GB, blocks 73, sides 12, hidden 0
-1074-kiruvik-church: draws 920, triangles 2371528, 2.35 GB, blocks 91, sides 16, hidden 0
-1075-station-train: draws 693, triangles 2018316, 2.26 GB, blocks 74, sides 10, hidden 0
-1076-ice-hotel: draws 630, triangles 1147775, 2.06 GB, blocks 39, sides 9, hidden 0
-1077-huskies: draws 605, triangles 1106452, 2.11 GB, blocks 54, sides 3, hidden 0
-1078-reindeer: draws 434, triangles 639067, 2.11 GB, blocks 54, sides 8, hidden 0
-1079-kiruvik-aurora: draws 1376, triangles 4037171, 2.36 GB, blocks 82, sides 12, hidden 0
+1072-kiruvik-street: draws 1139, triangles 3569394, 2.28 GB, blocks 71, sides 12, hidden 0
+1073-kiruvik-house: draws 1402, triangles 3565744, 2.25 GB, blocks 73, sides 12, hidden 0
+1074-kiruvik-church: draws 1124, triangles 2353645, 2.34 GB, blocks 91, sides 16, hidden 0
+1075-station-train: draws 891, triangles 2025222, 2.27 GB, blocks 74, sides 10, hidden 0
+1076-ice-hotel: draws 764, triangles 1153127, 2.08 GB, blocks 39, sides 9, hidden 0
+1077-huskies: draws 808, triangles 1135998, 2.16 GB, blocks 54, sides 3, hidden 0
+1078-reindeer: draws 516, triangles 641403, 2.17 GB, blocks 54, sides 8, hidden 0
+1079-kiruvik-aurora: draws 1781, triangles 4056571, 2.36 GB, blocks 82, sides 12, hidden 0
