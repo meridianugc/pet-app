@@ -13,7 +13,7 @@ namespace PocketPet
         IEnumerator PoleShots(System.Func<string, float, IEnumerator> snap, string folder)
         {
             var log = new StringBuilder();
-            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "poles-report.txt"), log.ToString()); }
+            void Note(string s) { log.AppendLine(Time.realtimeSinceStartup.ToString("0") + " s: " + s); File.WriteAllText(Path.Combine(folder, "poles-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll();
             Save.minute = 14 * 60; Save.money = 60000; Save.day = 9;
             if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
@@ -36,28 +36,43 @@ namespace PocketPet
                 MyCar.transform.SetPositionAndRotation(at, Quaternion.LookRotation(dir)); MyCar.Stop(); if (speed > 0) MyCar.Launch(speed); Rig.Snap();
             }
             // Nothing solid between the car and the pole, or for a while behind it.
+            var around = new List<Rect>(); var aroundAt = Vector3.positiveInfinity;
             bool Clear(Vector3 foot, Vector3 dir, float before, float after)
             {
-                var side = new Vector3(dir.z, 0, -dir.x);
+                var side = new Vector3(dir.z, 0, -dir.x); float ground = PocketPet.Town.GroundY(foot.x, foot.z, 1);
+                // Only what's near counts, looked up once a pole: there are thousands.
+                if (foot != aroundAt)
+                {
+                    aroundAt = foot; around.Clear(); float far = Mathf.Max(before, after) + 3;
+                    foreach (var r in Car.Solids) if (r.xMin < foot.x + far && r.xMax > foot.x - far && r.yMin < foot.z + far && r.yMax > foot.z - far && !Pole.Owns(r)) around.Add(r);
+                }
                 for (float s = -before; s <= after; s += 0.8f)
                     foreach (float o in new[] { -1.3f, 0, 1.3f })
                     {
                         var p = foot + dir * s + side * o; var q = new Vector2(p.x, p.z);
-                        if (Mathf.Abs(PocketPet.Town.GroundY(p.x, p.z, 1) - PocketPet.Town.GroundY(foot.x, foot.z, 1)) > 0.5f) return false;
-                        foreach (var r in Car.Solids) if (r.Contains(q) && !Pole.Owns(r)) return false;
+                        foreach (var r in around) if (r.Contains(q)) return false;
+                        if (Mathf.Abs(PocketPet.Town.GroundY(p.x, p.z, 1) - ground) > 0.5f) return false;
                     }
                 return true;
             }
             Pole Find(string kind, int skip, float before, float after, out Vector3 dir)
             {
-                dir = Vector3.forward;
+                dir = Vector3.forward; aroundAt = Vector3.positiveInfinity;
                 foreach (var q in Pole.All())
                 {
                     if (q.Kind != kind || q.Down || q.Foot.y > 1) continue;
                     foreach (var d in new[] { q.transform.right, -q.transform.right, q.transform.forward, -q.transform.forward })
                         if (Clear(q.Foot, d, before, after)) { if (skip-- > 0) break; dir = d; return q; }
                 }
-                return null;
+                // No long clear run anywhere: a short one will do.
+                return after > 13 ? Find(kind, 0, before, after > 20 ? 20 : 12, out dir) : null;
+            }
+
+            // Lets the place load, without drawing it: that's slow here.
+            IEnumerator Settle()
+            {
+                Rig.Cam.cullingMask = 0; for (int i = 0; i < 90; i++) yield return null;
+                Rig.Cam.cullingMask = mask;
             }
 
             // Runs into one and follows it until it lies still.
@@ -96,8 +111,10 @@ namespace PocketPet
             int firm = 0; foreach (var r in Car.Solids) if (r.width < 0.9f && r.height < 0.9f && !Pole.Owns(r)) { firm++; if (firm <= 400) log.Append(r.center.x.ToString("0.0")).Append(',').Append(r.center.y.ToString("0.0")).Append(' ').Append(r.width.ToString("0.0")).Append("; "); }
             log.AppendLine(); Note("small things that still stop a car: " + firm);
             // Into the middle of town, so its lamps are up.
-            Put(new Vector3(470, 0, -140), Vector3.forward, 0); for (int i = 0; i < 90; i++) yield return null;
+            Put(new Vector3(470, 0, -140), Vector3.forward, 0); yield return Settle();
             Note("city lamps up round here: " + Pole.All().FindAll(o => o.Kind == "city").Count);
+            Rig.Cam.cullingMask = 0; float wall = Time.realtimeSinceStartup; for (int i = 0; i < 60; i++) yield return null;
+            Rig.Cam.cullingMask = mask; Note("a frame here without the picture: " + ((Time.realtimeSinceStartup - wall) / 60 * 1000).ToString("0") + " ms");
 
             Vector3 dir1; int skip = 0;
             foreach (float speed in new[] { 1.5f, 6f, 12f, 20f, 35f, 50f }) { var q = Find("city", skip++, 14, 50, out dir1); yield return Hit("city lamp, square", q, dir1, speed, 0, false, speed == 20 || speed == 6); }
@@ -111,12 +128,13 @@ namespace PocketPet
             foreach (var (kind, place) in new[] { ("bay2", "Silver Bay"), ("bay1", "Silver Bay"), ("globe3.9", ""), ("globe4.6", ""), ("pine2", ""), ("pine0", ""), ("cargo", ""), ("strip1", "") })
             {
                 Pole q = Pole.All().Find(o => o.Kind == kind);
+                var tried = new List<Vector2>();
                 if (q == null && place != "")
                     foreach (var r in Town.Parking)
                     {
-                        if (!Town.District(new Vector3(r.center.x, 0, r.center.y)).StartsWith(place)) continue;
-                        Put(new Vector3(r.center.x, 0, r.center.y), Vector3.forward, 0);
-                        for (int i = 0; i < 90; i++) yield return null;
+                        if (!Town.District(new Vector3(r.center.x, 0, r.center.y)).StartsWith(place) || tried.Exists(o => (o - r.center).magnitude < 150)) continue;
+                        tried.Add(r.center);
+                        Put(new Vector3(r.center.x, 0, r.center.y), Vector3.forward, 0); yield return Settle();
                         q = Pole.All().Find(o => o.Kind == kind); if (q != null) break;
                     }
                 if (q == null) { Note(kind + ": none anywhere"); continue; }
