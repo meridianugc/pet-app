@@ -113,7 +113,7 @@ namespace PocketPet
             yield return Go("Bay Loop west, low side", new[] { new Vector3(899, 0, -100), new Vector3(899, 0, -170) }, null);
             yield return Go("Bay Loop east, high side", new[] { new Vector3(1549, 0, -170), new Vector3(1549, 0, -100) }, null);
             yield return Go("Loop 1 south at x 334", new[] { new Vector3(300, 0, -387), new Vector3(370, 0, -387) }, null);
-            yield return Go("Loop 1 Service Road", new[] { new Vector3(280, 0, -364), new Vector3(330, 0, -364) }, null);
+            yield return Go("Loop 1 Service Road, east piece", new[] { new Vector3(330, 0, -364), new Vector3(400, 0, -364) }, null);
             yield return Go("Palm Freeway", new[] { new Vector3(297, 0, -470), new Vector3(297, 0, -400) }, null);
             // Every later stage: nothing may stand on the road.
             for (int t = 2; t <= 3; t++)
