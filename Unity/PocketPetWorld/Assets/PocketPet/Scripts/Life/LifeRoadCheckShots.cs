@@ -102,6 +102,15 @@ namespace PocketPet
             yield return Go("on to Circuit Road and Cargo Road", new[] { new Vector3(1690, 0, 652.5f), new Vector3(1584, 0, 652.5f), new Vector3(1573, 0, 664), new Vector3(1573, 0, 1276), new Vector3(1560, 0, 1292), new Vector3(1200, 0, 1292) }, "969-circuit-road");
             yield return Go("to the pumps", new[] { new Vector3(1700, 0, 647.5f), new Vector3(1798, 0, 647.5f), new Vector3(1814, 0, 641), new Vector3(1822, 0, 638) }, "970-pumps");
 
+            // Drive through the spots the deck test flags, to see which a car really hits.
+            yield return Go("Loop 1 north, under the stack ramps", new[] { new Vector3(-40, 0, 67), new Vector3(330, 0, 67) }, null);
+            yield return Go("Loop 1 north, the other way", new[] { new Vector3(330, 0, 73), new Vector3(-40, 0, 73) }, null);
+            yield return Go("Loop 1 west", new[] { new Vector3(-173, 0, -140), new Vector3(-173, 0, -60) }, null);
+            yield return Go("Loop 1 east", new[] { new Vector3(740, 0, -90), new Vector3(740, 0, -390) }, null);
+            yield return Go("Harbor Boulevard under I-35", new[] { new Vector3(260, 0, -333), new Vector3(330, 0, -333) }, null);
+            Cam(new Vector3(297, 1, -333), 0, 15, 30); yield return snap("975-harbor-under-i35", 2f);
+            yield return Go("Bay Loop", new[] { new Vector3(880, 0, -134), new Vector3(920, 0, -134) }, null);
+            yield return Go("Palm Freeway", new[] { new Vector3(297, 0, -470), new Vector3(297, 0, -400) }, null);
             // Every later stage: nothing may stand on the road.
             for (int t = 2; t <= 3; t++)
             {
