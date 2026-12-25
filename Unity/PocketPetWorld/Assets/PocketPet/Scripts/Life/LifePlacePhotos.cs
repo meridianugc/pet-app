@@ -29,6 +29,9 @@ namespace PocketPet
             return m;
         }
 
+        /// The places a tree, an awning or a wall got in front of: "photosagain" (home) and "photosagain2" (Italy) take these closer up.
+        static readonly string[] Retake = { "carwash", "maple", "nestnook", "threadhem", "tattoo", "spa", "outfit", "airport", "hotelf", "trattoria", "italy5", "gondole", "gelato", "italy4" };
+
         IEnumerator PlacePhotos(Func<string, float, IEnumerator> snap, string folder)
         {
             Hud.CloseModal(); You.ResetAll();
@@ -38,7 +41,10 @@ namespace PocketPet
             IEnumerator Shoot(string key, Vector3 stand, float face, Abroad.Land land)
             {
                 var toDoor = Quaternion.Euler(0, face, 0) * Vector3.forward;
-                foreach (var (tag, back, up, aim, turn, fov) in new[] { ("near", 13f, 2.6f, 3.4f, 22f, 62f), ("far", 30f, 9f, 6f, -28f, 58f) })
+                bool again = OnlyShots.StartsWith("photosagain");
+                if (again && Array.IndexOf(Retake, key) < 0) yield break;
+                foreach (var (tag, back, up, aim, turn, fov) in again ? new[] { ("close", 7.5f, 1.9f, 2.9f, 0f, 78f), ("left", 8.5f, 2.2f, 2.8f, 38f, 74f), ("right", 8.5f, 2.2f, 2.8f, -38f, 74f), ("wide", 20f, 3.2f, 3.6f, -12f, 62f) }
+                    : new[] { ("near", 13f, 2.6f, 3.4f, 22f, 62f), ("far", 30f, 9f, 6f, -28f, 58f) })
                 {
                     Save.minute = 15.5f * 60;
                     var eye = stand - Quaternion.Euler(0, turn, 0) * toDoor * back;
@@ -61,7 +67,7 @@ namespace PocketPet
                 }
             }
 
-            if (OnlyShots == "photoshome")
+            if (OnlyShots == "photoshome" || OnlyShots == "photosagain")
             {
                 foreach (var h in Homes) if (h.Land == "" && HomeDoor(h, out var s, out float f)) yield return Shoot(h.Key, s, f, null);
                 foreach (var site in PocketPet.Town.BaySites)
@@ -74,7 +80,7 @@ namespace PocketPet
                 yield return Shoot("airport", PocketPet.Town.TerminalStand, 0, null);
             }
             else
-                foreach (var id in new[] { "italy", "sweden", "norrland" })
+                foreach (var id in OnlyShots == "photosagain2" ? new[] { "italy" } : new[] { "italy", "sweden", "norrland" })
                 {
                     if (Abroad.Here != null) { var old = Abroad.Here; old.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(old); }
                     var land = Abroad.Lands.Find(l => l.Id == id);

@@ -19,7 +19,7 @@ namespace PocketPet
                 Hud.CloseModal(); mapPad = null;
                 bool fine = true;
                 try { open(); } catch (Exception e) { fine = false; Note("WRONG " + name + ": " + e); }
-                if (fine) { Check(name + " opens", Hud.Busy); yield return snap(name, 2.2f); }
+                if (fine) { Check(name + " opens", Hud.Busy); yield return snap(name, name.Contains("rides") || name.Contains("people") ? 9f : 2.2f); }
             }
 
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();

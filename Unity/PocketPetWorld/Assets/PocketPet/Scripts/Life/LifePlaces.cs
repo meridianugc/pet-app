@@ -84,7 +84,7 @@ namespace PocketPet
             return (part == null || part == CityOf(p.Land) ? "" : part + ", ") + CityOf(p.Land) + ", " + LandName(p.Land);
         }
 
-        static string ShortCash(int price) => price >= 1000000 ? "$" + (price / 1e6f).ToString("0.##") + "M" : "$" + Mathf.RoundToInt(price / 1000f) + "k";
+        static string ShortCash(int price) => price <= 0 ? "Free" : price >= 1000000 ? "$" + (price / 1e6f).ToString("0.##") + "M" : "$" + Mathf.RoundToInt(price / 1000f) + "k";
 
         /// The place on the phone's front page: the last one you bought.
         OwnPlace LatestPlace
@@ -169,7 +169,7 @@ namespace PocketPet
                 Words(b.transform, value, 96, 20, third - 108, 42, 29, Color.white); Words(b.transform, label, 96, 60, third - 108, 30, 20, Hud.Muted);
             }
             var biz = p.Biz != null ? E.Get(p.Key) : null;
-            Stat(0, "money-bag", p.Price > 0 ? "$" + p.Price.ToString("N0") : "Free", own ? "It cost" : Save.dealOn && p.Price > 0 ? "Dirty cash +25%" : "Price");
+            Stat(0, "money-bag", p.Price > 0 ? "$" + p.Price.ToString("N0") : "Free", own ? p.Price > 0 ? "It cost" : "All yours" : Save.dealOn && p.Price > 0 ? "Dirty cash +25%" : "Price");
             Stat(1, p.Group == "Homes" ? "house" : "briefcase", p.What, own ? p.Home != null && OwnsHome(p.Home) == 2 ? "Rented to vacationers" : "It's yours" : "For sale");
             if (biz != null) Stat(2, "busts-in-silhouette", biz.staff.Count + " staff", Money(biz.lastProfit) + " yesterday");
             else if (p.Biz != null) Stat(2, "soap", "$" + p.Biz.Clean.ToString("N0"), "Cleans a day");
