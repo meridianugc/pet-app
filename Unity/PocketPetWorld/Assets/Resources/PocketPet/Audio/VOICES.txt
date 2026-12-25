@@ -1,0 +1,5 @@
+hurt_*, die_* and scream_*: real people, recorded. All public domain (CC0), from opengameart.org:
+hurt_m, die_m     "Grunts, male death and pain"
+hurt_f, die_f     "Female hurt grunts & groans" (AuraVoice)
+scream_f          "Female high pitched scream", "Female scream 1" (AuraVoice), "Girly scream" (Mariel Carmona Varo, Ferk)
+scream_m          "Male grunt/yelling sounds"

@@ -60,7 +60,7 @@ namespace PocketPet
             rnd = new System.Random(6767);
             kits.Clear();
             snow = Surf.Get("snow", "#EEF2F7", 1, true); rock = EuroTex.Stone("#7E848C"); ice = Shapes.Mat(Shapes.Hex("#CFE3EE"), 0.85f);
-            packed = Surf.Get("snow", "#C3CAD2", 0.6f, true) ?? Shapes.Mat(Shapes.Hex("#C9CFD6"), 0.2f); wood = Look.Wood("#8A6A4A"); bark = Shapes.Mat(Shapes.Hex("#4E3F33"), 0.1f);
+            packed = Surf.Get("snow", "#9AA5B2", 0.6f, true) ?? Shapes.Mat(Shapes.Hex("#C9CFD6"), 0.2f); wood = Look.Wood("#8A6A4A"); bark = Shapes.Mat(Shapes.Hex("#4E3F33"), 0.1f);
             spruce = Shapes.Mat(Shapes.Hex("#263F2C"), 0.08f); snowTop = Surf.Get("snow", "#F4F7FA", 1, false); birch = Shapes.Mat(Shapes.Hex("#E8E4DA"), 0.15f);
             white = Shapes.Mat(Shapes.Hex("#F2F0EA"), 0.3f); dark = Shapes.Mat(Shapes.Hex("#24272C"), 0.3f); glass = Shapes.Mat(Shapes.Hex("#8FB4C8"), 0.92f);
             lamp = Shapes.Glow(Shapes.Hex("#FFD99A")); falu = EuroTex.Siding("#8E2A20"); iceBlue = Shapes.Glow(Shapes.Hex("#7FC8F0")); rail = Shapes.Mat(Shapes.Hex("#6E6E70"), 0.6f);
@@ -110,7 +110,7 @@ namespace PocketPet
             KennelAndSnowmobiles(); yield return null;
             Reindeer(); yield return null;
             yield return Abroad.FlushKits(L, kits, "Norrland");
-            yield return PocketPet.Town.EuroRoads(L, K, Height, new PocketPet.Town.EuroRoadLook { Asphalt = packed, Shoulder = snow, Line = snow, Gravel = packed, Snow = packed, Post = Shapes.Mat(Shapes.Hex("#E2762E"), 0.4f), Glint = white, Pole = Look.Wood("#6E5B48"), Wire = dark, Sign = white, Yellow = true });
+            yield return PocketPet.Town.EuroRoads(L, K, Height, new PocketPet.Town.EuroRoadLook { Asphalt = packed, Shoulder = snow, Line = snow, Gravel = packed, Snow = packed, Tracks = Shapes.Mat(Shapes.Hex("#6F7A87"), 0.6f), Post = Shapes.Mat(Shapes.Hex("#E2762E"), 0.4f), Glint = white, Pole = Look.Wood("#6E5B48"), Wire = dark, Sign = white, Yellow = true });
             yield return Forest();
             Doors.Clear();
             Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A", true);
@@ -118,6 +118,7 @@ namespace PocketPet
             People(); yield return null;
 
             yield return Abroad.FlushKits(L, kits, "Norrland");
+            yield return AbroadFar.Build(L, (x, z) => (Lake.Contains(new Vector2(x, z)) ? ice : snow, Height(x, z)));
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
 
             // The northern lights hang over everything (not part of any tile).
@@ -337,7 +338,8 @@ namespace PocketPet
         static IEnumerator Forest()
         {
             var keep = new List<Rect> { Rect.MinMaxRect(Town.xMin - 6, Town.yMin - 6, Town.xMax + 6, Town.yMax + 6), Rect.MinMaxRect(Lake.xMin - 3, Lake.yMin - 3, Lake.xMax + 3, Lake.yMax + 3), Rect.MinMaxRect(-3000, TrackZ - 9, 3000, TrackZ + 9),
-                Rect.MinMaxRect(-285, -385, -95, -270), Rect.MinMaxRect(950, -235, 1135, 310) };      // Ishotellet, the kennel and the reindeer
+                Rect.MinMaxRect(-285, -385, -95, -270), Rect.MinMaxRect(950, -235, 1135, 310),      // Ishotellet, the kennel and the reindeer
+                Rect.MinMaxRect(512, -342, 688, -290) };      // the station, its platform and the way in
             // Bare birches here and there along the roads, black and white against the snow.
             foreach (var w in L.Ways)
                 if (w.Kind == PocketPet.Town.WaySnow)

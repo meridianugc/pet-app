@@ -104,8 +104,11 @@ def about(ax, deg):
     ax = ax / np.linalg.norm(ax); t = np.radians(deg); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
     return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
 
-def pose(V, want, curl=1.0):
-    """Bends the A-pose body so limbs point along `want` (bone -> direction, Blender axes). Returns one 3x4 per bone."""
+FIST = {'index': (50, 70, 40), 'middle': (72, 90, 50), 'ring': (76, 94, 52), 'pinky': (78, 92, 52), 'thumb': (22, 38, 40)}
+
+def pose(V, want, curl=1.0, fist=''):
+    """Bends the A-pose body so limbs point along `want` (bone -> direction, Blender axes). Returns one 3x4 per bone.
+    fist: the side ('l' or 'r') whose fingers close as if round a handle."""
     Vb = to_blender(V); M = {}
     def J(n, e='head'): return Vb[SK['joints'][n + '____' + e]].mean(0)
     for n, b in SK['bones'].items():
@@ -122,7 +125,8 @@ def pose(V, want, curl=1.0):
                 s = n[-1]; seg = int(n[-3])
                 ang = 8 if n[0] == 't' else {1: 12, 2: 18, 3: 14}[seg] + (4 if n[0] in 'rp' else 0)
                 ax = J('index_01_' + s) - J('pinky_01_' + s)
-                Q = about(R @ ax, ang * curl * (1 if s == 'l' else -1))
+                bend_by = FIST[n[:-5]][seg - 1] if s == fist else ang * curl
+                Q = about(R @ ax, bend_by * (1 if s == 'l' else -1))
                 if seg == 1:     # resting fingers lie side by side, the thumb near them
                     d = R @ (J(n, 'tail') - h); m = R @ (J('middle_01_' + s, 'tail') - J('middle_01_' + s)); d /= np.linalg.norm(d); m /= np.linalg.norm(m)
                     Q = Q @ rot(d, d + (m - d) * (.3 if n[0] == 't' else .8))

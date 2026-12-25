@@ -396,8 +396,7 @@ namespace PocketPet
                 if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
                 if (f.Near == null) continue;
                 bool show = f.Ready && d < 95;
-                if (f.Near.activeSelf != show) f.Near.SetActive(show);
-                if (f.Far.activeSelf == show) f.Far.SetActive(!show);
+                SwapNear(f.Near, f.Far, show);
                 if (d > 210) { TakeIn(f); continue; }
                 if (!show) continue;
                 foreach (var i in f.Insides) { bool on = (i.transform.position - cam).sqrMagnitude < 46 * 46; if (i.activeSelf != on) i.SetActive(on); }

@@ -20,7 +20,7 @@ namespace PocketPet
         // ---------- Marks ----------
 
         /// A sheet of little squares in one mesh. When it's full the oldest is used again.
-        class Sheet
+        internal class Sheet
         {
             public GameObject Go;
             public int Count;
@@ -62,6 +62,24 @@ namespace PocketPet
                 for (int i = 0; i < 4; i++) tint[v + i] = color;
                 mesh.vertices = at; mesh.uv = uv; mesh.colors32 = tint; mesh.RecalculateBounds();
             }
+
+            /// A long or wide one, laid exactly along up.
+            public void Lay(Vector3 p, Vector3 n, Vector3 up, float wide, float tall, Rect tile, bool mirror, Color32 color)
+            {
+                var top = Vector3.ProjectOnPlane(up, n);
+                if (top.sqrMagnitude < 1e-4f) top = Vector3.Cross(n, Mathf.Abs(n.x) < 0.9f ? Vector3.right : Vector3.forward);
+                top.Normalize(); var right = Vector3.Cross(top, n) * wide / 2; top *= tall / 2;
+                int v = next * 4; next = (next + 1) % most; Count = Mathf.Min(Count + 1, most);
+                at[v] = p - right - top; at[v + 1] = p + right - top; at[v + 2] = p + right + top; at[v + 3] = p - right + top;
+                float a = mirror ? tile.xMax : tile.xMin, b = mirror ? tile.xMin : tile.xMax;
+                uv[v] = new Vector2(a, tile.yMin); uv[v + 1] = new Vector2(b, tile.yMin); uv[v + 2] = new Vector2(b, tile.yMax); uv[v + 3] = new Vector2(a, tile.yMax);
+                for (int i = 0; i < 4; i++) tint[v + i] = color;
+                dirty = true;
+            }
+
+            bool dirty;
+            /// Sends what was laid down this frame to the graphics chip, once.
+            public void Flush() { if (!dirty || mesh == null) return; dirty = false; mesh.vertices = at; mesh.uv = uv; mesh.colors32 = tint; mesh.RecalculateBounds(); }
 
             public void Clear() { System.Array.Clear(at, 0, at.Length); mesh.vertices = at; next = Count = 0; }
             public void Drop() { if (Go != null) Destroy(Go); if (mesh != null) Destroy(mesh); }
