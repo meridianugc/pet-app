@@ -1,0 +1,89 @@
+0 bad, 75 floors
+ok Aurora Financial Center elevator to 12: walked 1.9 m
+ok Aurora Financial Center elevator to 3: walked 1.9 m
+ok Aurora Financial Center stairs to 4: walked 2.0 m
+ok Aurora Financial Center elevator to 24: walked 1.9 m
+ok Aurora Financial Center floor 1 Lobby: walked 2.0 m, 374 of 375 square meters
+ok Aurora Financial Center floor 2 Bluewater Trading: walked 2.0 m, 371 of 371 square meters
+ok Aurora Financial Center floor 3 Aurora Wealth: walked 2.0 m, 366 of 366 square meters
+ok Aurora Financial Center floor 4 Meridian Insurance: walked 2.0 m, 346 of 346 square meters
+ok Aurora Financial Center floor 5 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Aurora Financial Center floor 6 Aurora Bank: walked 2.0 m, 371 of 371 square meters
+ok Aurora Financial Center floor 7 Crestline Capital: walked 2.0 m, 365 of 365 square meters
+ok Aurora Financial Center floor 8 Bluewater Trading: walked 2.0 m, 347 of 347 square meters
+ok Aurora Financial Center floor 9 Aurora Wealth: walked 2.0 m, 371 of 371 square meters
+ok Aurora Financial Center floor 10 Meridian Insurance: walked 2.0 m, 370 of 370 square meters
+ok Aurora Financial Center floor 11 Harbor Credit: walked 2.0 m, 366 of 366 square meters
+ok Aurora Financial Center floor 12 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Aurora Financial Center floor 13 Crestline Capital: walked 2.0 m, 370 of 370 square meters
+ok Aurora Financial Center floor 14 Bluewater Trading: walked 2.0 m, 366 of 366 square meters
+ok Aurora Financial Center floor 15 Aurora Wealth: walked 2.0 m, 366 of 366 square meters
+ok Aurora Financial Center floor 16 Meridian Insurance: walked 2.0 m, 346 of 346 square meters
+ok Aurora Financial Center floor 17 Harbor Credit: walked 2.0 m, 371 of 371 square meters
+ok Aurora Financial Center floor 18 Aurora Bank: walked 2.0 m, 366 of 366 square meters
+ok Aurora Financial Center floor 19 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Aurora Financial Center floor 20 Bluewater Trading: walked 2.0 m, 347 of 347 square meters
+ok Aurora Financial Center floor 21 Aurora Wealth: walked 2.0 m, 371 of 371 square meters
+ok Aurora Financial Center floor 22 Meridian Insurance: walked 2.0 m, 365 of 365 square meters
+ok Aurora Financial Center floor 23 Harbor Credit: walked 2.0 m, 347 of 347 square meters
+ok Aurora Financial Center floor 24 Aurora Bank: walked 2.0 m, 371 of 371 square meters
+ok Aurora Financial Center floor 25 Roof: walked 2.0 m, 375 of 375 square meters
+ok Kestrel Building elevator to 12: walked 1.9 m
+ok Kestrel Building elevator to 3: walked 1.9 m
+ok Kestrel Building stairs to 4: walked 2.0 m
+ok Kestrel Building elevator to 24: walked 1.9 m
+ok Kestrel Building floor 1 Lobby: walked 2.0 m, 374 of 375 square meters
+ok Kestrel Building floor 2 Brightwire Tech: walked 2.0 m, 347 of 347 square meters
+ok Kestrel Building floor 3 Kestrel Studios: walked 2.0 m, 371 of 371 square meters
+ok Kestrel Building floor 4 Copperline PR: walked 2.0 m, 365 of 365 square meters
+ok Kestrel Building floor 5 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Kestrel Building floor 6 Kestrel & Lowe Law: walked 2.0 m, 347 of 347 square meters
+ok Kestrel Building floor 7 Signal Media: walked 2.0 m, 370 of 370 square meters
+ok Kestrel Building floor 8 Brightwire Tech: walked 2.0 m, 366 of 366 square meters
+ok Kestrel Building floor 9 Kestrel Studios: walked 2.0 m, 347 of 347 square meters
+ok Kestrel Building floor 10 Copperline PR: walked 2.0 m, 346 of 346 square meters
+ok Kestrel Building floor 11 Fable Games: walked 2.0 m, 371 of 371 square meters
+ok Kestrel Building floor 12 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Kestrel Building floor 13 Signal Media: walked 2.0 m, 346 of 346 square meters
+ok Kestrel Building floor 14 Brightwire Tech: walked 2.0 m, 371 of 371 square meters
+ok Kestrel Building floor 15 Kestrel Studios: walked 2.0 m, 371 of 371 square meters
+ok Kestrel Building floor 16 Copperline PR: walked 2.0 m, 365 of 365 square meters
+ok Kestrel Building floor 17 Fable Games: walked 2.0 m, 347 of 347 square meters
+ok Kestrel Building floor 18 Kestrel & Lowe Law: walked 2.0 m, 371 of 371 square meters
+ok Kestrel Building floor 19 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Kestrel Building floor 20 Brightwire Tech: walked 2.0 m, 366 of 366 square meters
+ok Kestrel Building floor 21 Kestrel Studios: walked 2.0 m, 347 of 347 square meters
+ok Kestrel Building floor 22 Copperline PR: walked 2.0 m, 370 of 370 square meters
+ok Kestrel Building floor 23 Fable Games: walked 2.0 m, 366 of 366 square meters
+ok Kestrel Building floor 24 Kestrel & Lowe Law: walked 2.0 m, 347 of 347 square meters
+ok Kestrel Building floor 25 Roof: walked 2.0 m, 375 of 375 square meters
+ok Northgate Tower elevator to 12: walked 1.9 m
+ok Northgate Tower elevator to 3: walked 1.9 m
+ok Northgate Tower stairs to 4: walked 2.0 m
+ok Northgate Tower elevator to 24: walked 1.9 m
+ok Northgate Tower floor 1 Lobby: walked 2.0 m, 374 of 375 square meters
+ok Northgate Tower floor 2 Ironleaf Robotics: walked 2.0 m, 366 of 366 square meters
+ok Northgate Tower floor 3 Northgate Health: walked 2.0 m, 347 of 347 square meters
+ok Northgate Tower floor 4 Lumen Optics: walked 2.0 m, 370 of 370 square meters
+ok Northgate Tower floor 5 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Northgate Tower floor 6 Northgate Labs: walked 2.0 m, 366 of 366 square meters
+ok Northgate Tower floor 7 Vireo Biotech: walked 2.0 m, 346 of 346 square meters
+ok Northgate Tower floor 8 Ironleaf Robotics: walked 2.0 m, 371 of 371 square meters
+ok Northgate Tower floor 9 Northgate Health: walked 2.0 m, 366 of 366 square meters
+ok Northgate Tower floor 10 Lumen Optics: walked 2.0 m, 365 of 365 square meters
+ok Northgate Tower floor 11 Atlas Engineering: walked 2.0 m, 347 of 347 square meters
+ok Northgate Tower floor 12 Vacant · fit-out: walked 1.9 m, 399 of 399 square meters
+ok Northgate Tower floor 13 Vireo Biotech: walked 2.0 m, 365 of 365 square meters
+ok Northgate Tower floor 14 Ironleaf Robotics: walked 2.0 m, 347 of 347 square meters
+ok Northgate Tower floor 15 Northgate Health: walked 2.0 m, 347 of 347 square meters
+ok Northgate Tower floor 16 Lumen Optics: walked 2.0 m, 370 of 370 square meters
+ok Northgate Tower floor 17 Atlas Engineering: walked 2.0 m, 366 of 366 square meters
+ok Northgate Tower floor 18 Northgate Labs: walked 2.0 m, 347 of 347 square meters
+ok Northgate Tower floor 19 Vacant · fit-out: walked 2.0 m, 399 of 399 square meters
+ok Northgate Tower floor 20 Ironleaf Robotics: walked 2.0 m, 371 of 371 square meters
+ok Northgate Tower floor 21 Northgate Health: walked 2.0 m, 366 of 366 square meters
+ok Northgate Tower floor 22 Lumen Optics: walked 2.0 m, 346 of 346 square meters
+ok Northgate Tower floor 23 Atlas Engineering: walked 2.0 m, 371 of 371 square meters
+ok Northgate Tower floor 24 Northgate Labs: walked 2.0 m, 366 of 366 square meters
+ok Northgate Tower floor 25 Roof: walked 2.0 m, 375 of 375 square meters
+ok safety net
