@@ -1,0 +1,17 @@
+owned: Hotell Nordstjärnan True
+ok    in the terminal over your shoulder
+terminal took 214 ms at its longest piece, 2.04 GB used
+ok    used PASSKONTROLL
+ok    through passport control
+ok    used BAGAGEBAND
+ok    used UTGÅNG
+ok    outside
+ok    your place is on the map: Hotell Nordstjärnan
+36 places on the map
+ok    in the rental
+route to Hotell Nordstjärnan: 3774 m, 204 corners
+ok    there's a route by road
+stuck at -994,148
+drove 146 s, longest stop 6.0 s, not there yet, now at -994,148
+ok    standing at your place
+done, 2.28 GB used

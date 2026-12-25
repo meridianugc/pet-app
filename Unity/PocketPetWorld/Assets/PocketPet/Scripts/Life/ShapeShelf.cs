@@ -269,7 +269,8 @@ namespace PocketPet
             if (still) { Bring(clock, 2); return; }
             if (farOn || squares.Count > 0) FarTick(at, clock);
             bool jump = moved > 40;
-            if (jump) { if (any) Spot(last); Spot(at); }
+            // In a plane you see kilometres, and holding all of that for a cut is a good part of the town.
+            if (farOn) spots.Clear(); else if (jump) { if (any) Spot(last); Spot(at); }
             last = at; any = true;
             if (jump) speed = 0; else speed = Mathf.Max(Mathf.Min(moved / dt, 300), speed - 40 * dt);
             Look(cam);

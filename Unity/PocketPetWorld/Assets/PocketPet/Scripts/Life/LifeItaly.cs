@@ -13,7 +13,6 @@ namespace PocketPet
     {
         public static readonly string[] ItalyBiz = { "trattoria", "gelato", "cantina", "gondole", "hotelf", "moda" };
         static int ItalyNightly(int i) => Aurelia.HomePrice[i] / 180;
-        Vector3? vaultReturn;   // where the vault stairs come out (a home abroad), null = the garage at home
 
         /// Hooks up Italia's doors, counters and jobs once the country is built.
         void WireItaly(Abroad.Land land)
@@ -46,7 +45,6 @@ namespace PocketPet
                 int k = i;
                 string name = Aurelia.HomeNames[i];
                 var t = Make("italyhome" + i, name, d, new Vector3(2.2f, 2.6f, 1.2f));
-                var stand = d.Stand; float face = d.Face;
                 t.Add(new Act { Name = "About this home", Minutes = 0, OnDone = l => l.Toast(l.ItalyHomeAbout(k)) });
                 t.Add(new Act { Name = "Buy " + name + " · $" + Aurelia.HomePrice[i].ToString("N0"), Minutes = 5, Line = "Lo compro! I'll take it.", Blocked = s => s.italyHomes[k] > 0 ? "It's yours" : !CanBuy(s, Aurelia.HomePrice[k]) ? ShortBy(s, Aurelia.HomePrice[k]) : null, OnDone = l => l.BuyItalyHome(k) });
                 t.Add(new Act { Name = "Sleep here tonight", Minutes = 480, Main = Need.Energy, Gain = 14, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "Buonanotte...", Done = "Buongiorno! Coffee on the terrace.", Blocked = s => ItalyHomeUse(s, k) });
@@ -55,7 +53,7 @@ namespace PocketPet
                 t.Add(new Act { Name = "Shower and freshen up", Minutes = 20, Main = Need.Hygiene, Gain = 70, Also = new[] { (Need.Bladder, 60f) }, Anim = "idle", Line = "Much better.", Blocked = s => ItalyHomeUse(s, k) });
                 t.Add(new Act { Name = "Rent it to vacationers", Minutes = 1, Blocked = s => s.italyHomes[k] == 0 ? "You don't own it" : s.italyHomes[k] == 2 ? "Already rented out" : null, OnDone = l => { l.Save.italyHomes[k] = 2; l.Toast(name + " is listed: about $" + ItalyNightly(k).ToString("N0") + " a night, paid every morning."); } });
                 t.Add(new Act { Name = "Take it off the rental site", Minutes = 1, Blocked = s => s.italyHomes[k] != 2 ? "It isn't rented out" : null, OnDone = l => { l.Save.italyHomes[k] = 1; l.Toast(name + " is all yours again."); } });
-                t.Add(new Act { Name = "Go down to the vault", Minutes = 0, Blocked = s => s.italyHomes[k] == 0 ? "You don't own it" : s.wanted > 0 ? "Not with the police watching" : null, OnDone = l => l.StartCoroutine(l.VaultFrom(stand)) });
+                HomeDoorActs(t, "italy" + k);
             }
 
             // Counters around town.
@@ -143,6 +141,8 @@ namespace PocketPet
             if (Save.italyHomes[k] > 0 || !CanBuy(Save, Aurelia.HomePrice[k])) return;
             PayBusiness(Aurelia.HomePrice[k], Aurelia.HomeNames[k]);
             Save.italyHomes[k] = 1;
+            JustBought("italy" + k);
+            Dash.PinsChanged();
             Sfx("jingle_skill", 0.7f);
             if (You != null) Burst(You.Head, Shapes.Hex("#E9C46A"));
             Toast(Aurelia.HomeNames[k] + " is yours! Sleep, cook and host there, or rent it to vacationers. There's a hidden stair down to your vault.");
@@ -170,25 +170,6 @@ namespace PocketPet
         {
             if (Save.italyHomes != null && Save.minute >= 9 * 60 && Save.italyPaidDay != Save.day) ItalyHomesPayout();
             SwedenTick();
-        }
-
-        /// Down the hidden stair to the vault: the same vault (and stash) as home.
-        IEnumerator VaultFrom(Vector3 stand)
-        {
-            if (InCar) yield break;
-            yield return Curtain(1, 0.35f);
-            vaultReturn = stand;
-            EnterVault(false);
-            Toast("The same vault as home, the same stash. Take the stairs up to come back out here.");
-            yield return Curtain(0, 0.35f);
-        }
-
-        /// Where the vault stairs come out.
-        Vector3 VaultExit()
-        {
-            var at = vaultReturn ?? Home.GaragePanelStand;
-            vaultReturn = null;
-            return at;
         }
 
         /// The Realty app's Italia tab.
@@ -233,16 +214,5 @@ namespace PocketPet
         }
 
         /// "Go there" for a business: a waypoint, or a nudge to fly if it's in another country.
-        void GoToSite(string id)
-        {
-            var s = Town.Site(id);
-            var d = Ceo.Def(id);
-            if (s == null || d == null) return;
-            string where = Array.IndexOf(ItalyBiz, id) >= 0 ? "italy" : Array.IndexOf(SwedenBiz, id) >= 0 ? "sweden" : "";
-            string here = Abroad.Here != null ? Abroad.Here.Id : "";
-            if (where != "" && (where != here || s.Door == Vector3.zero)) { Toast(d.Name + " is in " + CountryOf(where) + ". Fly to " + CityOf(where) + " from Maple International (Travel app).", false); return; }
-            if (where == "" && here != "") { Toast(d.Name + " is back home. Fly home from the airport first.", false); return; }
-            SetWaypoint(s.Stand, d.Name);
-        }
     }
 }

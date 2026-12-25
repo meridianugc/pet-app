@@ -145,8 +145,8 @@ namespace PocketPet
             var go = GoStrip; var pic = ActIcons.Art(go.Icon); if (pic != null && flyGoArt.sprite != pic) flyGoArt.sprite = pic; var to = go.Mid - f.Pos; to.y = 0;
             On(flyHomeRing, true);
             flyArrow.localRotation = Quaternion.Slerp(flyArrow.localRotation, Quaternion.Euler(0, 0, -Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, Quaternion.LookRotation(to.sqrMagnitude > 1 ? to : Vector3.forward).eulerAngles.y)), 1 - Mathf.Exp(-dt * 8));
-            bool lined = Approach(out float angle, out _, out _); On(flyPapi, lined);
-            if (lined) { int white = Whites(angle); for (int i = 0; i < 4; i++) flyPapiDots[i].color = i >= 4 - white ? Color.white : Shapes.Hex("#FF3B30"); }
+            bool lined = Approach(out float angle, out var strip, out int end); On(flyPapi, lined);
+            if (lined) { int white = Whites(angle, strip.Glide[end]); for (int i = 0; i < 4; i++) flyPapiDots[i].color = i >= 4 - white ? Color.white : Shapes.Hex("#FF3B30"); }
             flyFuelFill.fillAmount = 0.75f * flyFuel; bool dry = flyFuel < 0.2f; flyFuelFill.color = dry ? Shapes.Hex("#FF5A4E") : flyFuel < 0.4f ? Hud.Gold : Hud.Mint; flyFuelArt.color = dry && Mathf.Repeat(Time.time, 0.8f) < 0.4f ? Shapes.Hex("#FF5A4E") : Color.white;
             var wind = f.Wind; Show(flyWindText, Mathf.RoundToInt(wind.magnitude * FlightModel.ToKnots)); if (wind.sqrMagnitude > 0.1f) flyWindHand.localRotation = Quaternion.Euler(0, 0, -Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, Quaternion.LookRotation(wind).eulerAngles.y));
             if (flyStarRow.gameObject.activeSelf)

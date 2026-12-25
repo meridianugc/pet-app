@@ -17,7 +17,11 @@ namespace PocketPet
             public Vector3 Way(int end) { var d = end == 0 ? B - A : A - B; d.y = 0; return d.normalized; }
             public float Yaw(int end) => Quaternion.LookRotation(Way(end)).eulerAngles.y;
             /// Where the wheels should meet it.
-            public Vector3 Aim(int end) => (end == 0 ? A : B) + Way(end) * In;
+            public Vector3 Aim(int end) => (end == 0 ? A : B) + Way(end) * Mark[end];
+            /// How far in the wheels should meet it from each end, and how steeply you come down to there.
+            public readonly float[] Mark = new float[2], Glide = { Gentle, Gentle };
+            /// The end with the easier way in.
+            public int Easy => Glide[0] <= Glide[1] + 0.05f ? 0 : 1;
             public Vector3 Mid => (A + B) / 2;
             public float Long => Vector3.Distance(A, B);
             public bool Over(Vector3 p, float pad = 0)
@@ -39,7 +43,20 @@ namespace PocketPet
             strips.Add(new Strip { Name = "Maple International", Icon = "airplane-arrival", A = V3(PocketPet.Town.RunwayW0, 0, PocketPet.Town.RunwayZ), B = V3(PocketPet.Town.RunwayW1, 0, PocketPet.Town.RunwayZ), Half = 21, In = 150, Paved = true, Pump = true, Bonus = 1500 });
             strips.Add(new Strip { Name = "Mesa Airstrip", Icon = "snow-capped-mountain", A = V3(Mtn.Mesa.xMin + 8, my, mz), B = V3(Mtn.Mesa.xMax - 8, my, mz), Half = 6, In = 12, Pump = true, Bonus = 4000 });
             strips.Add(new Strip { Name = "Main Beach", Icon = "beach-with-umbrella", A = V3(BeachRun0, 0, BeachRunZ), B = V3(BeachRun1, 0, BeachRunZ), Half = 5, In = 25, Bonus = 2500 });
+            foreach (var s in strips) for (int e = 0; e < 2; e++) WayIn(s, e);
             return strips;
+        }
+
+        /// What stands under the way in decides how you come down: as gently as clears the hills and the headland. Where
+        /// that would be steep, the mark moves down the runway, as long as there's room left to stop.
+        void WayIn(Strip s, int e)
+        {
+            var d = s.Way(e); var from = e == 0 ? s.A : s.B; float best = 99; float room = Mathf.Min(s.Long - 175, s.Long * 0.4f);
+            for (float mark = s.In; mark <= Mathf.Max(s.In, room); mark += 8)
+            {
+                float need = Gentle; for (float back = 20; back <= 420; back += 8) { var p = from + d * (mark - back); p.y = 400; need = Mathf.Max(need, Mathf.Atan2(FlyFloor(p) + Mathf.Min(9, back * 0.09f) - s.A.y, back) * Mathf.Rad2Deg); }
+                if (need < best - 0.3f || best > 90) { best = need; s.Mark[e] = mark; s.Glide[e] = Mathf.Min(need, 9); } if (need < 5.2f) break;
+            }
         }
 
         Strip StripAt(Vector3 p, float pad = 0) { foreach (var s in Strips()) if (s.Over(p, pad)) return s; return null; }
@@ -49,9 +66,9 @@ namespace PocketPet
 
         // ---------- Lined up ----------
 
-        /// How steeply you should come down: gentle everywhere, a little steeper onto the mesa.
-        const float GlideAngle = 4.2f;
-        static int Whites(float angle) => angle > GlideAngle + 1.3f ? 4 : angle > GlideAngle + 0.5f ? 3 : angle > GlideAngle - 0.5f ? 2 : angle > GlideAngle - 1.3f ? 1 : 0;
+        /// How steeply you come down where nothing's in the way.
+        const float Gentle = 4.2f;
+        static int Whites(float angle, float glide) => angle > glide + 1.3f ? 4 : angle > glide + 0.5f ? 3 : angle > glide - 0.5f ? 2 : angle > glide - 1.3f ? 1 : 0;
 
         /// Lined up with one end of a runway, coming in. angle: how steeply you look down at it.
         bool Approach(out float angle, out Strip to, out int end)
@@ -107,7 +124,7 @@ namespace PocketPet
             var eye = Rig.Cam.transform.position; int code = 0; var white = Shapes.Glow(new Color(1.8f, 1.8f, 1.7f)); var red = Shapes.Glow(new Color(2.0f, 0.12f, 0.08f));
             for (int e = 0; e < 2; e++)
             {
-                var d = near.Way(e); var r = near.Aim(e) - eye; float away = r.x * d.x + r.z * d.z; code = code * 5 + (away > 10 ? Whites(Mathf.Atan2(eye.y - near.A.y, away) * Mathf.Rad2Deg) : 4);
+                var d = near.Way(e); var r = near.Aim(e) - eye; float away = r.x * d.x + r.z * d.z; code = code * 5 + (away > 10 ? Whites(Mathf.Atan2(eye.y - near.A.y, away) * Mathf.Rad2Deg, near.Glide[e]) : 4);
                 // From far off a lamp is still a bright dot, not a hundredth of a pixel.
                 float size = Mathf.Clamp(r.magnitude * 0.0036f, 0.7f, 3.4f); for (int i = 0; i < 4; i++) papi[e, i].transform.localScale = Vector3.one * size;
             }

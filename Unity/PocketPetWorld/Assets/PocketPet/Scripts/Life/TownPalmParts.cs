@@ -354,14 +354,17 @@ namespace PocketPet
         }
 
         /// A globe lamp on a turned post, with its glow and its pool of light for the night.
-        static void GlobeLamp(Kit k, Kit lit, Vector3 at, float high = 3.9f)
+        void GlobeLamp(Kit k, Vector3 at, float high = 3.9f)
         {
-            var iron = Pt("#2F4A52", 0.5f);
-            k.Cyl(iron, at, 0.17f, 0.18f, 10); k.Cyl(iron, at + Vector3.up * 0.18f, 0.11f, 0.4f, 10, true, 0.5f, 0.07f); k.Cyl(iron, at + Vector3.up * 0.58f, 0.055f, high - 0.7f, 8, true, 0.5f, 0.042f);
-            k.Cyl(iron, at + Vector3.up * (high - 0.14f), 0.06f, 0.06f, 8, true, 0.5f, 0.13f);
-            var c = at + Vector3.up * (high + 0.14f); var day = Pt("#F3EFE2", 0.7f); k.Dome(day, c, 0.21f, 0.21f, 12, 4); Under(k, day, c, 0.21f, 0.2f, 12, 3); k.Cyl(iron, c + Vector3.up * 0.19f, 0.05f, 0.08f, 6, true, 0.5f, 0.01f);
-            var glow = Shapes.Glow(Shapes.Hex("#FFE3AC")); lit.Dome(glow, c, 0.215f, 0.215f, 12, 4); Under(lit, glow, c, 0.215f, 0.205f, 12, 3);
-            var g = at + Vector3.up * 0.07f; lit.Quad(LampPool, g + V(-4, 0, -4), g + V(-4, 0, 4), g + V(4, 0, 4), g + V(4, 0, -4), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            k.Beside(t => PocketPet.Pole.Stand(t, "globe" + high, at, Quaternion.identity, high + 0.3f, Vector3.zero, LampGlows, (post, bulb, glare) =>
+            {
+                var iron = Pt("#2F4A52", 0.5f);
+                post.Cyl(iron, Vector3.zero, 0.17f, 0.18f, 10); post.Cyl(iron, V(0, 0.18f, 0), 0.11f, 0.4f, 10, true, 0.5f, 0.07f); post.Cyl(iron, V(0, 0.58f, 0), 0.055f, high - 0.7f, 8, true, 0.5f, 0.042f);
+                post.Cyl(iron, V(0, high - 0.14f, 0), 0.06f, 0.06f, 8, true, 0.5f, 0.13f);
+                var c = V(0, high + 0.14f, 0); var day = Pt("#F3EFE2", 0.7f); post.Dome(day, c, 0.21f, 0.21f, 12, 4); Under(post, day, c, 0.21f, 0.2f, 12, 3); post.Cyl(iron, c + Vector3.up * 0.19f, 0.05f, 0.08f, 6, true, 0.5f, 0.01f);
+                var glow = Shapes.Glow(Shapes.Hex("#FFE3AC")); bulb.Dome(glow, c, 0.215f, 0.215f, 12, 4); Under(bulb, glow, c, 0.215f, 0.205f, 12, 3);
+                glare.Quad(LampPool, V(-4, 0.07f, -4), V(-4, 0.07f, 4), V(4, 0.07f, 4), V(4, 0.07f, -4), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            }));
         }
     }
 }

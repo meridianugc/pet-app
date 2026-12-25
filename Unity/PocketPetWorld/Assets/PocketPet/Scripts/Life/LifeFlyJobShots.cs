@@ -23,7 +23,7 @@ namespace PocketPet
             {
                 // What stands in the way of coming in, or on the strip itself.
                 int block = 0; string first = ""; for (float d = 0; d < s.Long; d += 4) foreach (var side in new[] { -1f, 0, 1 }) { var q = (e == 0 ? s.A : s.B) + s.Way(e) * d + Quaternion.Euler(0, 90, 0) * s.Way(e) * side * s.Half; foreach (var r in Town.Solids) if (r.Contains(new Vector2(q.x, q.z))) { block++; if (first == "") first = r.ToString(); } }
-                Note($"strip {s.Name} end {e}: {s.Long:0} m, heading {s.Yaw(e):0}, aim {s.Aim(e)}, floor {PocketPet.Town.GroundY(s.Aim(e).x, s.Aim(e).z, s.A.y + 1):0.00}, blocked {block} {first}");
+                Note($"strip {s.Name} end {e}: {s.Long:0} m, heading {s.Yaw(e):0}, aim {s.Aim(e)}, mark {s.Mark[e]:0} m in, glide {s.Glide[e]:0.0}, floor {PocketPet.Town.GroundY(s.Aim(e).x, s.Aim(e).z, s.A.y + 1):0.00}, blocked {block} {first}");
             }
             Vector2 hand = Vector2.zero; flyStick = () => hand;
 
@@ -36,7 +36,9 @@ namespace PocketPet
             IEnumerator Land(Strip s, int end, string name, float from = 700, bool stop = true)
             {
                 if (!InPlane || flyCrashed) { Note($"{name}: not flying"); yield break; }
-                var d = s.Way(end); var aim = s.Aim(end); var over = new Vector3(d.z, 0, -d.x); float glide = Mathf.Tan(GlideAngle * Mathf.Deg2Rad);
+                var d = s.Way(end); var aim = s.Aim(end); var over = new Vector3(d.z, 0, -d.x); float glide = Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad), nose = -0.42f * s.Glide[end] / Gentle;
+                // From as far out as the way is clear.
+                float clear = 0; for (float back = 40; back <= from; back += 10) { var q = aim - d * back; q.y = 400; if (s.A.y + back * glide < FlyFloor(q) + 6 && back > 100) break; clear = back; } from = clear; Note($"{name}: from {from:0} m out at {s.Glide[end]:0.0} deg, mark {s.Mark[end]:0} m in");
                 Put(aim - d * from + Vector3.up * from * glide + over * 5, s.Yaw(end), 38); flyer.FlapSetting = 3; yield return Ready(); bool tight = s.Long < 200; float vs = 0, clock = 0; bool mid = false, near = false, down = false;
                 while (InPlane && !flyCrashed && clock < 90)
                 {
@@ -44,7 +46,7 @@ namespace PocketPet
                     hand.x = Mathf.Clamp(Mathf.DeltaAngle(flyer.Yaw, s.Yaw(end) + Mathf.Clamp(-side * 1.5f - Vector3.Dot(flyer.Drift, over) * 1.6f, -16, 16)) / 25, -1, 1);
                     if (flyer.OnGround) { flyer.Lever = 0; hand.y = 0; if (flyer.V < 0.1f || !stop) break; }
                     else if (flyer.Pos.y - s.A.y < (tight ? 3 : 5) && away < (tight ? 8 : 60)) { flyer.Lever = 0; hand.y = 0.7f; }
-                    else { flyer.Lever = Mathf.Clamp(0.34f + (vs * (tight ? 1.16f : 1.32f) - flyer.V) * 0.06f + off * 0.02f, 0, 1); hand.y = Mathf.Clamp(-0.42f + off * 0.05f, -0.9f, 0.4f); }
+                    else { flyer.Lever = Mathf.Clamp(0.34f + (vs * (tight ? 1.16f : 1.32f) - flyer.V) * 0.06f + off * 0.02f, 0, 1); hand.y = Mathf.Clamp(nose + off * 0.05f, -0.95f, 0.4f); }
                     if (!mid && away < from * 0.55f) { mid = true; yield return snap(name + "-approach", 0); Note($"  lined up: {Approach(out float an, out var to, out int en)} {to?.Name} {en}, {an:0.0} deg, wind {flyer.Wind}"); }
                     if (!near && away < 130) { near = true; yield return snap(name + "-short-final", 0); }
                     if (!down && flyer != null && flyer.OnGround) { down = true; Note($"  {name}: down at {flyer.Pos}, {away:0} m before the mark, {side:0.0} m off the middle, {flyer.V * FlightModel.ToKnots:0} knots, sinking {flyer.TouchSink:0.0}"); yield return snap(name + "-down", 0); }
@@ -110,11 +112,11 @@ namespace PocketPet
 
             // The other places to land, with a passenger to the first.
             Save.day = 23; for (int i = 0; i < 3 && Strips()[1 + (Save.day + Save.fieldFlights) % 3].Name != "Mesa Airstrip"; i++) Save.fieldFlights++;
-            StartFlyJob(4); { int before = Save.money; yield return Land(Strips()[2], 1, "1360-mesa", 800); for (int i = 0; i < 10; i++) yield return null; Note($"passenger paid {Save.money - before}, job over {flyJob == null}"); }
+            StartFlyJob(4); { int before = Save.money; yield return Land(Strips()[2], Strips()[2].Easy, "1360-mesa", 800); for (int i = 0; i < 10; i++) yield return null; Note($"passenger paid {Save.money - before}, job over {flyJob == null}"); }
             if (InPlane && !flyCrashed) { LeavePlane(); Note($"got out on the mesa at {You.transform.position}, plane out {planeOut}, tank {Save.planeFuel:0.00}, pump {PumpBlock(Save) ?? "yes"} ${FuelCost(Save)}"); FillPlane(); yield return snap("1361-out-on-the-mesa", 2); BoardPlane(); for (int i = 0; i < 4; i++) yield return null; Note($"back in: {InPlane} at {flyer?.Pos}, tank {flyFuel:0.00}"); }
             if (!InPlane || flyCrashed) { yield return Recover(); BoardPlane(); }
             yield return Land(Strips()[1], 0, "1365-maple"); if (!InPlane || flyCrashed) { yield return Recover(); BoardPlane(); }
-            flyWindSet = new Vector3(1.5f, 0, 5); yield return Land(Strips()[3], 0, "1370-beach"); if (!InPlane || flyCrashed) { yield return Recover(); BoardPlane(); }
+            flyWindSet = new Vector3(1.5f, 0, 5); yield return Land(Strips()[3], Strips()[3].Easy, "1370-beach"); if (!InPlane || flyCrashed) { yield return Recover(); BoardPlane(); }
             else { LeavePlane(); SockTick(); yield return snap("1371-out-on-the-beach", 2); foreach (var s in socks) if (s != null && Mathf.Abs(s.transform.position.z + 680) < 20) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = s.transform.position + Vector3.down * 2; Rig.Yaw = 60; Rig.Pitch = 8; Rig.Distance = 13; yield return snap("1372-windsock", 2.5f); } BoardPlane(); }
             flyWindSet = null;
 
@@ -122,7 +124,7 @@ namespace PocketPet
             if (InPlane) { Put(new Vector3(1728, 160, 260), 0); flyFuel = 0.0004f; float c = 0; while (InPlane && !flyCrashed && c < 9) { c += Mathf.Min(Time.deltaTime, 0.12f); hand = Vector2.zero; flyer.Lever = 0.8f; yield return null; } Note($"dry {flyer?.Dry}, power {flyer?.Power:0.00}, {flyer?.V * FlightModel.ToKnots:0} knots, sinking {-flyer?.Climb:0.0}"); yield return snap("1375-out-of-fuel", 0); if (flyer != null) flyFuel = 0.8f; }
 
             // By night, by the lights.
-            Save.minute = 22 * 60; for (int i = 0; i < 6; i++) yield return null; yield return Land(Strips()[1], 1, "1380-night-maple", 900); if (flyCrashed) yield return Recover(); Save.minute = 22 * 60; if (!InPlane) BoardPlane(); yield return Land(Strips()[3], 0, "1383-night-beach"); yield return Recover();
+            Save.minute = 22 * 60; for (int i = 0; i < 6; i++) yield return null; yield return Land(Strips()[1], 1, "1380-night-maple", 900); if (flyCrashed) yield return Recover(); Save.minute = 22 * 60; if (!InPlane) BoardPlane(); yield return Land(Strips()[3], Strips()[3].Easy, "1383-night-beach"); yield return Recover();
 
             // Eastgate Regional, and the coast at sunset in the Kestrel.
             Save.fieldTier = 2; ApplyField(); FieldTick(); Save.minute = 18 * 60 + 40; for (int i = 0; i < 6; i++) yield return null; You.Place(fieldPark + new Vector3(-6, 0, -6), 0);
@@ -130,7 +132,7 @@ namespace PocketPet
             if (InPlane && PlaneTwin)
             {
                 FlyView1(true); yield return snap("1391-kestrel-cockpit", 1); FlyView1(false);
-                float z0 = RunZ0(2) + 6, c = 0; flyer.Park(new Vector3(Town.FieldRunX, 0, z0), 0); flyCamYaw = 0; flyer.Lever = 1; while (InPlane && !flyCrashed && c < 60 && (flyer.OnGround || flyer.Pos.y < 25)) { c += Mathf.Min(Time.deltaTime, 0.12f); hand.x = 0; hand.y = flyer.OnGround ? (flyer.V > flyer.LiftSpeed * 1.02f ? 0.8f : 0) : 0.4f; yield return null; }
+                float z0 = RunZ0(2) + 6, c = 0; flyer.Park(new Vector3(Town.FieldRunX, 0, z0), 0); flyCamYaw = 0; flyer.Lever = 1; while (InPlane && !flyCrashed && c < 60 && (flyer.OnGround || flyer.Pos.y < 25)) { c += Mathf.Min(Time.deltaTime, 0.12f); hand.x = 0; hand.y = flyer.OnGround ? (flyer.V > flyer.LiftSpeed * 1.02f ? 0.8f : 0) : 0.8f; yield return null; }
                 Note($"kestrel off the ground: {flyer?.Pos.z - z0:0} m, {flyer?.V * FlightModel.ToKnots:0} knots, {c:0} s, crashed {flyCrashed} {flyWhy}"); yield return snap("1392-kestrel-climbing", 0);
                 for (int i = 0; flyJob != null && i < flyJob.Stops.Count && InPlane && !flyCrashed; i++) { var s = flyJob.Stops[i]; Put(s.At + new Vector3(-560, 130, -60), 90, 62); yield return Ready(); float k = 0; while (InPlane && !flyCrashed && !s.Done && k < 30) { k += Mathf.Min(Time.deltaTime, 0.12f); Hold(90, 130); yield return null; } Note($"  {s.Name}: seen {s.Done}, mood {flyJob?.Mood:0.00}"); yield return snap($"1393-{i}-coast", 0); }
                 int before = Save.money; yield return Land(Strips()[0], 0, "1395-charter", 900); for (int i = 0; i < 20; i++) yield return null; Note($"charter paid {Save.money - before}, job over {flyJob == null}"); yield return snap("1396-guests", 2);
