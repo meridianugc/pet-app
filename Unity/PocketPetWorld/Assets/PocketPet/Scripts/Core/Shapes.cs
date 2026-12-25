@@ -129,13 +129,14 @@ namespace PocketPet
         /// and nine times the points.
         public static Mesh RoundedBoxMesh(Vector3 size, float radius, bool bottom = true, bool keep = false)
         {
+            size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));     // a side under zero grew a slab metres high
             string key = size.ToString("F3") + radius.ToString("F3") + (bottom ? "" : "-") + (keep ? "k" : "");
             if (meshCache.TryGetValue(key, out var cached) && cached != null) return cached;
             var asked = (size, radius);
             bool strip = radius <= 0.0025f && Mathf.Min(size.x, Mathf.Min(size.y, size.z)) <= 0.0121f;
             if (strip) radius = 0;
             Vector3 half = size * 0.5f;
-            radius = Mathf.Min(radius, Mathf.Min(half.x, Mathf.Min(half.y, half.z)) * 0.99f);
+            radius = Mathf.Clamp(radius, 0, Mathf.Min(half.x, Mathf.Min(half.y, half.z)) * 0.99f);
             Vector3 inner = half - Vector3.one * radius;
             float longest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
             // Where the grid lines sit across a rim, from the outer edge in: more of them on bigger curves.
