@@ -123,6 +123,28 @@ namespace PocketPet
             return set;
         }
 
+        /// Many plants in the lightest version there is, as one list: woods that are only ever seen from far off. Any core can do it.
+        public static Mix Joined(List<Spot> spots)
+        {
+            var m = new Mix();
+            foreach (var s in spots)
+            {
+                Of(s.Kind, s.Which % Grown, 3).Read(out var pv, out var pn, out var pu, out var pc, out var pt);
+                var turn = Quaternion.Euler(0, s.Yaw, 0); int first = m.V.Count;
+                for (int i = 0; i < pv.Count; i++) { m.V.Add(s.At + turn * (pv[i] * s.Size)); m.N.Add(turn * pn[i]); m.U.Add(pu[i]); m.C.Add(pc[i]); }
+                foreach (int i in pt) m.T.Add(first + i);
+            }
+            return m;
+        }
+        public static Mesh Whole(string name, Mix mix)
+        {
+            // The colors only say how a leaf swings, so a byte each is plenty, and the directions go in 16 bits.
+            var c = new Color32[mix.C.Count]; for (int i = 0; i < c.Length; i++) c[i] = mix.C[i];
+            var m = new Mesh { name = name, indexFormat = mix.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            m.SetVertices(mix.V); m.SetNormals(mix.N); m.SetUVs(0, mix.U); m.SetColors(c); m.SetTriangles(mix.T, 0); m.RecalculateBounds();
+            MeshPack.Pack(m); m.UploadMeshData(true); return m;
+        }
+
         /// Several plants grown into one thing to draw, in the usual three versions.
         public static Mesh[] Clump(string name, List<Spot> spots) => Clump(name, Blend(spots));
         public static Mesh[] Clump(string name, Mix[] mix)
@@ -270,8 +292,8 @@ namespace PocketPet
                 for (int i = 0; i <= seg; i++) { float f = Mathf.Pow(i / (float)seg, 1.35f); p[i] = Trunk(f); r[i] = Thick(f); }
                 p[0].y = -0.15f; Limb(p, r, level == 0 ? 9 : level == 1 ? 6 : 4, bark, 0.12f);
                 float first = bare / 0.9f; float turn = R(0, 6);
-                float size = (cell == 2 ? 0.95f : 1.15f) * (level == 0 ? 1 : level == 1 ? 1.45f : 2.3f);
-                int step = level == 0 ? 1 : level == 1 ? 2 : 4; int count = 0;
+                float size = (cell == 2 ? 0.95f : 1.15f) * (level == 0 ? 1 : level == 1 ? 1.45f : level == 2 ? 2.3f : 3.1f);
+                int step = level == 0 ? 1 : level == 1 ? 2 : level == 2 ? 4 : 60; int count = 0;
                 for (int i = 0; i < limbs; i++)
                 {
                     float f = Mathf.Lerp(first, 0.97f, (i + 0.3f) / limbs), k = (f - first) / (1 - first);
@@ -300,7 +322,7 @@ namespace PocketPet
                     if (level < 2) for (int q = 0; q < 2; q++) Twig(tip, (tip - mid).normalized + new Vector3(R(-0.6f, 0.6f), R(-0.1f, 0.6f), R(-0.6f, 0.6f)), ((tip - heart).normalized + Vector3.up * 0.4f + new Vector3(R(-0.5f, 0.5f), 0, R(-0.5f, 0.5f))).normalized, size, cell, 0.9f);
                 }
                 // Twigs all round the outside, so the crown closes up into lumps with only a few gaps of sky.
-                float lump = R(0, 6), cy = Mathf.Lerp(y0, high, 0.53f); int shell = level == 0 ? 84 : level == 1 ? 34 : 13;
+                float lump = R(0, 6), cy = Mathf.Lerp(y0, high, 0.53f); int shell = level == 0 ? 84 : level == 1 ? 34 : level == 2 ? 13 : 9;
                 for (int i = 0; i < shell; i++)
                 {
                     float h = 1 - 2 * (i + 0.5f) / shell, a = i * 2.4f + R(-0.2f, 0.2f); var d = Round(a) * Mathf.Sqrt(1 - h * h) + Vector3.up * h;
@@ -320,7 +342,7 @@ namespace PocketPet
                 int seg = level == 0 ? 6 : level == 1 ? 3 : 1; var p = new Vector3[seg + 1]; var r = new float[seg + 1]; float wx = R(0, 6);
                 for (int i = 0; i <= seg; i++) { float f = i / (float)seg; p[i] = new Vector3(Mathf.Sin(wx + f * 3) - Mathf.Sin(wx), 0, 0) * 0.14f * f + Vector3.up * high * 0.97f * f; r[i] = thick * (pine || level == 0 ? 1 : 0.5f) * (Mathf.Lerp(1, 0.08f, f) + (i == 0 ? 0.4f : 0)); }
                 p[0].y = -0.15f; Limb(p, r, level == 0 ? 8 : 5, bark, 0.15f);
-                float up = level == 0 ? 1 : level == 1 ? 1.6f : 3; int spokes = level == 0 ? around : level == 1 ? around - 1 : 4; float turn = R(0, 6);
+                float up = level == 0 ? 1 : level == 1 ? 1.6f : level == 2 ? 3 : 12; int spokes = level == 0 ? around : level == 1 ? around - 1 : 4; float turn = R(0, 6);
                 for (float y = y0; y < high - 0.5f; y += gap * up * Mathf.Lerp(1, 0.6f, (y - y0) / (high - y0)))
                 {
                     float k = (y - y0) / (high - y0); float reach = pine ? wide * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.3f + k * 0.66f)), 0.8f) : wide * Mathf.Pow(1 - k, 0.85f) + 0.35f; turn += 0.7f;

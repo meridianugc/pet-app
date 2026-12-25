@@ -216,7 +216,7 @@ namespace PocketPet
                 y = Mathf.Max(groundTo, groundFrom - 4.9f * t * t);
             }
             You.transform.position = leapLast = new Vector3(p.x, y, p.z);
-            You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(over.Dir), dt * 14);
+            You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Rig.Eyes ? Quaternion.Euler(0, Rig.Yaw, 0) : Quaternion.LookRotation(over.Dir), dt * 14);
             You.Carry = over.Dir * Mathf.Min(You.Pace, 5.4f);
             if (leapAt >= 1) EndLeap(true);
             return true;

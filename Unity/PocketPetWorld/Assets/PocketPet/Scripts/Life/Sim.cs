@@ -196,6 +196,8 @@ namespace PocketPet
 
         public void Place(Vector3 at, float yaw) { HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
+        /// Walking somewhere by yourself, to something tapped.
+        public bool OnPath => path.Count > 0;
         public bool Moving => path.Count > 0 || driveInput.sqrMagnitude > 0.01f;
 
         // ---------- Doing ----------
@@ -341,7 +343,7 @@ namespace PocketPet
             else if (Lying)
             {
                 Look.Play("idle");
-                if (!job.Thing.Id.Contains("pool")) blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
+                if (!job.Thing.Id.Contains("pool")) blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.11f, -0.6f), new Vector3(1.15f, 0.4f, 1.45f), Shapes.Mat(Shapes.Hex("#7F9BBF"), 0.08f), "Blanket", false, 0.17f);      // thick enough to cover your toes
             }
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
             if (job.Act.Prop != null) Hold(job.Act.Prop);
