@@ -41,14 +41,15 @@ ok    GPS from (1797, 0, 645): 183 m (159 m as the crow flies)
 ok    GPS from (1850, 0, 300): 581 m (426 m as the crow flies)
 ok    GPS from (1571, 0, 1000): 440 m (337 m as the crow flies)
 ok    GPS from (1000, 0, 1290): 1301 m (891 m as the crow flies)
-  bump 4.8 at (1853.0, 0.0, 780.0)
-FAILED in from Exit 84: 38 s, bumps 1
+ok    in from Exit 84: 26 s, bumps 0
 ok    got out at the airstrip
 ok    the office door can be walked to
 ok    in from the boulevard: 26 s, bumps 0
 ok    onto the strip: 35 s, bumps 0
 ok    out by the service gate: 19 s, bumps 0
-ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
+  bump 3.1 at (1573.0, 0.0, 843.3)
+  bump 3.5 at (1573.0, 0.0, 857.2)
+FAILED on to Circuit Road and Cargo Road: 90 s, bumps 2
 ok    to the pumps: 12 s, bumps 0
 ok    stage 2: 34 blocked stretches
 ok    in, stage 2: 22 s, bumps 0
