@@ -435,6 +435,19 @@ namespace PocketPet
             return step;
         }
 
+        /// Nothing in the way all along the line, not just at its end: a fence is thinner than one running step on a
+        /// slow frame. Already inside something, only the end counts, so you can always walk out.
+        bool ClearTo(Vector3 to)
+        {
+            var from = transform.position;
+            if (!Town.I.StepOk(from, to)) return false;
+            var d = to - from; d.y = 0;
+            int n = Mathf.CeilToInt(d.magnitude / 0.08f);
+            if (n < 2 || !Town.I.StepOk(from, from)) return true;
+            for (int i = 1; i < n; i++) if (!Town.I.StepOk(from, from + d * ((float)i / n))) return false;
+            return true;
+        }
+
         Vector3 SlideIn(Vector3 step)
         {
             var dir = step.normalized;
@@ -444,11 +457,11 @@ namespace PocketPet
             bool inGrid = !InTown(next);
             if (!inGrid && Town.I != null)
             {
-                if (Town.I.StepOk(transform.position, next + dir * 0.25f)) return step;
+                if (ClearTo(next + dir * 0.25f)) return step;
                 var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
                 var result = Vector3.zero;
-                if (Town.I.StepOk(transform.position, transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
-                if (Town.I.StepOk(transform.position, transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
+                if (ClearTo(transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
+                if (ClearTo(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
                 return result;
             }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;
