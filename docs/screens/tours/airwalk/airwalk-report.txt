@@ -1,0 +1,23 @@
+ok    Terminal West Garage, Street level, Street level, bay 7 to the terminal door, 25 s walking
+ok    Terminal West Garage, Level 2, Level 2, bay 7 to the terminal door, 27 s walking
+ok    Terminal West Garage, Level 3, Level 3, bay 7 to the terminal door, 26 s walking
+ok    Terminal West Garage, Level 4, Level 4, bay 7 to the terminal door, 26 s walking
+ok    Terminal West Garage, Roof, Roof, bay 7 to the terminal door, 26 s walking
+ok    back from the terminal to the elevator of Terminal West Garage, 21 s
+ok    out of the front of Terminal West Garage and round to the doors, 26 s
+ok    economy lot to door 404, 45 s
+ok    Terminal East Garage, Street level, Street level, bay 15 to the terminal door, 25 s walking
+ok    Terminal East Garage, Level 2, Level 2, bay 7 to the terminal door, 26 s walking
+ok    Terminal East Garage, Level 3, Level 3, bay 8 to the terminal door, 25 s walking
+ok    Terminal East Garage, Level 4, Level 4, bay 7 to the terminal door, 26 s walking
+ok    Terminal East Garage, Roof, Roof, bay 7 to the terminal door, 26 s walking
+ok    back from the terminal to the elevator of Terminal East Garage, 21 s
+ok    out of the front of Terminal East Garage and round to the doors, 26 s
+ok    economy lot to door 405, 42 s
+ok    west curb to the front doors
+ok    front doors to the Summit Hotel
+ok    hotel to the station
+ok    station to the east curb
+ok    on the crossing for 60 s: closest car 4.5 m, most waiting 2
+all good
+done
