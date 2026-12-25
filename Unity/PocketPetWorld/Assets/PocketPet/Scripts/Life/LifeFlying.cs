@@ -282,7 +282,7 @@ namespace PocketPet
                 if (!hit) foreach (var (r, lo, hi) in fieldTops) if (p.y > lo && p.y < hi && r.Contains(new Vector2(p.x, p.z))) { hit = true; break; }
                 if (!hit) continue;
                 if (gentle) { Bump(was); return false; }
-                CrashPlane(Mtn.In(p.x, p.z) ? "You flew into the mountain." : p.y > 60 ? "You flew into a tower." : p.y > 12 ? "You flew into a building." : "You hit something.");
+                CrashPlane(Mtn.In(p.x, p.z) && p.y < Mtn.Grid(p.x, p.z) + 6 && !StripAtMesa(f.Pos) ? "You flew into the mountain." : p.y > 60 ? "You flew into a tower." : p.y > 12 ? "You flew into a building." : "You hit something.");
                 return true;
             }
             if (f.Pos.y - floor < 2.2f)
@@ -306,6 +306,8 @@ namespace PocketPet
             }
             return false;
         }
+
+        bool StripAtMesa(Vector3 p) => Mtn.Mesa.Contains(new Vector2(p.x, p.z)) && p.y < Mtn.MesaH + 3;
 
         void Bump(Vector3 back)
         {
