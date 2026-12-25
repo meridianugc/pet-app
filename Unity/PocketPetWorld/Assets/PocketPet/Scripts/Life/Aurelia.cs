@@ -103,6 +103,13 @@ namespace PocketPet
 
             // Meshes, a few tiles a frame.
             yield return Abroad.FlushKits(L, kits, "Aurelia");
+            yield return AbroadFar.Build(L, (x, z) =>
+            {
+                float h = Height(x, z);
+                if (x > RiverW && x < RiverE && z > Z0 - 20 && z < Z1 + 20) return (water, -3.2f);
+                if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, Mathf.Min(h, Town.OceanY));
+                return (x > X0 - 20 && x < X1 + 20 && z > Z0 - 20 && z < Z1 + 20 ? cobble : grass, h);
+            });
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 
