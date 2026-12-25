@@ -16,7 +16,7 @@ namespace PocketPet
             var log = new StringBuilder(); int bad = 0, shot = 1600;
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "drivewash-report.txt"), log.ToString()); }
             void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "FAILED ") + what); }
-            void Quick(string name) => ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + (shot++) + "-" + name + ".png" : Path.Combine(folder, shot++ + "-" + name + ".png"));
+            void Quick(string name) => ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? "shots/" + (shot++) + "-" + name.Replace(" ", "") + ".png" : Path.Combine(folder, shot++ + "-" + name.Replace(" ", "") + ".png"));
             Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 10; Save.minute = 13 * 60; Save.money = 60000; Save.wanted = 0; Rig.Bounds = Town.CamBounds;
             Save.fleet.Clear(); RefreshFleet(); Save.realty.biz.Remove("carwash");
@@ -28,7 +28,7 @@ namespace PocketPet
                 Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = to; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.06f; Rig.Cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
                 yield return snap(shot++ + "-" + name, 1.5f);
             }
-            You.Place(V(mid + 6, 0, r.yMax + 2), 180); yield return new WaitForSecondsRealtime(3);
+            You.Place(V(mid + 6, 0, r.yMax + 2), 180); for (float t = 0; t < 40 && (washWorks == null || !washWorks.Ready); t += Time.unscaledDeltaTime) yield return null;
             Check("the moving parts are up", washWorks != null && washWorks.Ready);
             yield return Eye("front", V(mid + 5, 1.75f, street + 5), V(mid, 2.2f, r.yMax));
             yield return Eye("mouth", V(mid + 1, 1.7f, r.yMax + 1.5f), V(mid, 1.5f, r.yMax - 10));
