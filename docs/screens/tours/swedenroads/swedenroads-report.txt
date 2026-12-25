@@ -1,0 +1,27 @@
+Sverige built in 527 s, 2.15 GB used, 666 MB reserved
+    32 of 32 doors, counters and map spots can be reached
+1180-ekby-street: draws 562, triangles 754148, 2.26 GB, blocks 55, sides 6, hidden 0
+1181-ekby-air: draws 983, triangles 1176599, 2.36 GB, blocks 65, sides 8, hidden 0
+1182-church: draws 601, triangles 515773, 2.17 GB, blocks 35, sides 4, hidden 0
+1183-forestry-yard: draws 585, triangles 1181465, 2.20 GB, blocks 65, sides 3, hidden 0
+1184-campsite: draws 428, triangles 709193, 2.14 GB, blocks 47, sides 9, hidden 0
+1185-airfield-from-runway: draws 305, triangles 384195, 2.02 GB, blocks 20, sides 0, hidden 0
+1186-apron-air: draws 888, triangles 799566, 2.05 GB, blocks 29, sides 4, hidden 0
+1187-farm-air: draws 373, triangles 238606, 2.01 GB, blocks 60, sides 1, hidden 0
+1188-fields-air: draws 992, triangles 767525, 1.97 GB, blocks 63, sides 2, hidden 0
+1189-country-road: draws 994, triangles 1478851, 2.08 GB, blocks 66, sides 6, hidden 0
+1190-woods-air: draws 1221, triangles 891539, 1.99 GB, blocks 42, sides 0, hidden 0
+1191-runway: draws 318, triangles 388811, 1.96 GB, blocks 19, sides 0, hidden 0
+1192-runway-air: draws 400, triangles 493359, 1.97 GB, blocks 19, sides 0, hidden 0
+1193-terminal-sign: draws 726, triangles 703192, 1.96 GB, blocks 31, sides 4, hidden 0
+1194-homestead: draws 900, triangles 1102939, 2.07 GB, blocks 55, sides 5, hidden 0
+Norrland built in 51 s, 1.89 GB used, 723 MB reserved
+    8 of 8 doors, counters and map spots can be reached
+1195-snow-road: draws 712, triangles 997640, 2.04 GB, blocks 58, sides 5, hidden 0
+1196-snow-woods-air: draws 725, triangles 982846, 2.01 GB, blocks 65, sides 3, hidden 0
+Sverige built in 82 s, 1.99 GB used, 707 MB reserved
+    32 of 32 doors, counters and map spots can be reached
+1196-forest-road: draws 273, triangles 353003, 2.03 GB, blocks 46, sides 5, hidden 0
+1197-lake-road: draws 344, triangles 263840, 2.04 GB, blocks 59, sides 3, hidden 0, nobody could stand here
+1198-city-from-the-bridge: draws 811, triangles 490788, 2.19 GB, blocks 60, sides 12, hidden 9
+1199-city-from-the-air: draws 710, triangles 237740, 2.20 GB, blocks 59, sides 7, hidden 0

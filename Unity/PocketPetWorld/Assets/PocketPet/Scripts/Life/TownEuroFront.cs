@@ -341,7 +341,14 @@ namespace PocketPet
         static void LemonPot(Kit k, Vector3 at, bool lemons)
         {
             k.Cyl(Pt("#B4623F", 0.15f), at, 0.19f, 0.4f, 9, true, 0.5f, 0.27f); k.Cyl(Pt("#6B4A33"), at + V(0, 0.38f, 0), 0.03f, 0.6f, 5, false);
-            var g = Pt(lemons ? "#3F6E34" : "#55713F", 0.12f); k.Dome(g, at + V(0, 0.95f, 0), 0.42f, 0.5f, 8, 3); k.Dome(g, at + V(0, 0.97f, 0), 0.42f, -0.3f, 8, 2);
+            var g = Pt(lemons ? "#3F6E34" : "#55713F", 0.12f); var g2 = Pt(lemons ? "#538545" : "#6B8A4C", 0.12f); var g3 = Pt(lemons ? "#2F5528" : "#41592F", 0.1f); var mid = at + V(0, 1.02f, 0);
+            k.Dome(g3, mid, 0.36f, 0.36f, 10, 4); k.Dome(g3, mid, 0.36f, -0.34f, 10, 3);
+            // Clipped round, leaf by leaf.
+            for (int i = 0; i < 150; i++)
+            {
+                float y = 1 - 2 * (i + 0.5f) / 150, a = i * 2.39996f, w = Mathf.Sqrt(1 - y * y); var o = V(Mathf.Cos(a) * w, y, Mathf.Sin(a) * w); var s = Vector3.Cross(o, i % 2 == 0 ? Vector3.up : V(0.7f, 0.1f, 0.7f)).normalized * 0.045f; var u = Vector3.Cross(s, o).normalized * 0.085f; var c = mid + o * (0.37f + i * 7 % 5 * 0.012f);
+                k.Quad(i % 3 == 0 ? g2 : g, c - u, c - s + o * 0.025f, c + u + o * 0.05f, c + s + o * 0.025f, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            }
             if (lemons) for (int i = 0; i < 5; i++) { float a = i * 1.26f; k.Dome(Pt("#F2D13A", 0.3f), at + V(Mathf.Cos(a) * 0.38f, 1.0f + (i % 3) * 0.12f, Mathf.Sin(a) * 0.38f), 0.05f, 0.08f, 5, 2); }
         }
 
