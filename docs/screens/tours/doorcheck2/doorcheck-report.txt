@@ -3,115 +3,115 @@ ok    Airport Station (319, 595): out by the same door, and still out with the s
 ok    Aurora Financial Center (440, 234): in, and still in with the stick held
 ok    Aurora Financial Center (440, 234): out by the same door, and still out with the stick held
 ok    Bayside Yachts (700, -634): in, and still in with the stick held
-FAILED Bayside Yachts (700, -634): walk back out, stopped at (5080.3, 0.0, 2732.9), door at (5081.1, 0.0, 2732.2)
+ok    Bayside Yachts (700, -634): out by the same door, and still out with the stick held
 ok    Black Bear Brewing Co. (-1423, 292): in, and still in with the stick held
 ok    Black Bear Brewing Co. (-1423, 292): out by the same door, and still out with the stick held
 ok    Bloom & Co. (1440, -42): in, and still in with the stick held
-FAILED Bloom & Co. (1440, -42): walk back out, stopped at (3560.3, 0.0, 2732.9), door at (3561.1, 0.0, 2732.2)
+ok    Bloom & Co. (1440, -42): out by the same door, and still out with the stick held
 ok    Bolt Burger (1177, -211): in, and still in with the stick held
-FAILED Bolt Burger (1177, -211): walk back out, stopped at (3160.3, 0.0, 2732.9), door at (3161.1, 0.0, 2732.2)
+ok    Bolt Burger (1177, -211): out by the same door, and still out with the stick held
 ok    Brightline Logistics (991, -272): in, and still in with the stick held
-FAILED Brightline Logistics (991, -272): walk back out, stopped at (3040.3, 0.0, 2732.9), door at (3041.1, 0.0, 2732.2)
+ok    Brightline Logistics (991, -272): out by the same door, and still out with the stick held
 closed Brightside Co. (2, -107): You don't work here yet
 ok    Cedar Cottage (-40, 190): in, and still in with the stick held
-FAILED Cedar Cottage (-40, 190): walk back out, stopped at (801.3, 0.0, 2732.9), door at (801.1, 0.0, 2732.2)
+ok    Cedar Cottage (-40, 190): out by the same door, and still out with the stick held
 ok    Channel 9 News (1364, 162): in, and still in with the stick held
-FAILED Channel 9 News (1364, 162): walk back out, stopped at (3480.3, 0.0, 2732.9), door at (3481.1, 0.0, 2732.2)
+ok    Channel 9 News (1364, 162): out by the same door, and still out with the stick held
 ok    Club Nova (500, -166): in, and still in with the stick held
-FAILED Club Nova (500, -166): walk back out, stopped at (700.3, 0.0, 2733.0), door at (701.1, 0.0, 2732.2)
+ok    Club Nova (500, -166): out by the same door, and still out with the stick held
 ok    Coastal Air Tours (727, -658): in, and still in with the stick held
-FAILED Coastal Air Tours (727, -658): walk back out, stopped at (3960.3, 0.0, 2732.9), door at (3961.1, 0.0, 2732.2)
+ok    Coastal Air Tours (727, -658): out by the same door, and still out with the stick held
 ok    Daily Grind Coffee (1103, 49): in, and still in with the stick held
-FAILED Daily Grind Coffee (1103, 49): walk back out, stopped at (3680.3, 0.0, 2732.9), door at (3681.1, 0.0, 2732.2)
+ok    Daily Grind Coffee (1103, 49): out by the same door, and still out with the stick held
 ok    Downtown Station (-53, -83): in, and still in with the stick held
 ok    Downtown Station (-53, -83): out by the same door, and still out with the stick held
 ok    Eastgate Field (1640, 671): in, and still in with the stick held
-FAILED Eastgate Field (1640, 671): walk back out, stopped at (4880.3, 0.0, 2732.9), door at (4881.1, 0.0, 2732.2)
+ok    Eastgate Field (1640, 671): out by the same door, and still out with the stick held
 ok    Fairway Country Club (1243, 346): in, and still in with the stick held
-FAILED Fairway Country Club (1243, 346): walk back out, stopped at (3720.3, 0.0, 2732.9), door at (3721.1, 0.0, 2732.2)
+ok    Fairway Country Club (1243, 346): out by the same door, and still out with the stick held
 ok    Glamp Hollow (-1240, 64): in, and still in with the stick held
-FAILED Glamp Hollow (-1240, 64): walk back out, stopped at (4720.3, 0.0, 2732.9), door at (4721.1, 0.0, 2732.2)
+ok    Glamp Hollow (-1240, 64): out by the same door, and still out with the stick held
 ok    Gold Coast Pawn (1018, -132): in, and still in with the stick held
-FAILED Gold Coast Pawn (1018, -132): walk back out, stopped at (3360.3, 0.0, 2732.9), door at (3361.1, 0.0, 2732.2)
+ok    Gold Coast Pawn (1018, -132): out by the same door, and still out with the stick held
 ok    Golden Ace Casino (1358, -318): in, and still in with the stick held
-FAILED Golden Ace Casino (1358, -318): walk back out, stopped at (4840.3, 0.0, 2732.9), door at (4841.1, 0.0, 2732.2)
+ok    Golden Ace Casino (1358, -318): out by the same door, and still out with the stick held
 ok    Greenleaf Dispensary (1103, -42): in, and still in with the stick held
-FAILED Greenleaf Dispensary (1103, -42): walk back out, stopped at (3280.3, 0.0, 2732.9), door at (3281.1, 0.0, 2732.2)
+ok    Greenleaf Dispensary (1103, -42): out by the same door, and still out with the stick held
 closed Halden Tower helipad (424, 320): You need a sniper rifle (Maple Outfitters, or Vic)
 ok    Halden Tower (440, 304): in, and still in with the stick held
 ok    Halden Tower (440, 304): out by the same door, and still out with the stick held
 ok    Harbor Fish Co. (600, -634): in, and still in with the stick held
-FAILED Harbor Fish Co. (600, -634): walk back out, stopped at (5120.3, 0.0, 2732.9), door at (5121.1, 0.0, 2732.2)
+ok    Harbor Fish Co. (600, -634): out by the same door, and still out with the stick held
 ok    Ironside Auto & Body (1091, -277): in, and still in with the stick held
-FAILED Ironside Auto & Body (1091, -277): walk back out, stopped at (4920.3, 0.0, 2732.9), door at (4921.1, 0.0, 2732.2)
+ok    Ironside Auto & Body (1091, -277): out by the same door, and still out with the stick held
 ok    Ironworks Gym (1358, -131): in, and still in with the stick held
-FAILED Ironworks Gym (1358, -131): walk back out, stopped at (3400.3, 0.0, 2732.9), door at (3401.1, 0.0, 2732.2)
+ok    Ironworks Gym (1358, -131): out by the same door, and still out with the stick held
 ok    Kestrel Building (440, 374): in, and still in with the stick held
 ok    Kestrel Building (440, 374): out by the same door, and still out with the stick held
 ok    Keystone Construction (1121, -308): in, and still in with the stick held
-FAILED Keystone Construction (1121, -308): walk back out, stopped at (3200.3, 0.0, 2732.9), door at (3201.1, 0.0, 2732.2)
+ok    Keystone Construction (1121, -308): out by the same door, and still out with the stick held
 ok    Lockbox Self-Storage (922, -284): in, and still in with the stick held
-FAILED Lockbox Self-Storage (922, -284): walk back out, stopped at (3520.3, 0.0, 2732.9), door at (3521.1, 0.0, 2732.2)
+ok    Lockbox Self-Storage (922, -284): out by the same door, and still out with the stick held
 ok    Lumen Labs (1188, 163): in, and still in with the stick held
-FAILED Lumen Labs (1188, 163): walk back out, stopped at (3080.3, 0.0, 2732.9), door at (3081.1, 0.0, 2732.2)
+ok    Lumen Labs (1188, 163): out by the same door, and still out with the stick held
 ok    Maple City Hawks (1440, -280): in, and still in with the stick held
-FAILED Maple City Hawks (1440, -280): walk back out, stopped at (3120.3, 0.0, 2732.9), door at (3121.1, 0.0, 2732.2)
+ok    Maple City Hawks (1440, -280): out by the same door, and still out with the stick held
 ok    Maple Outfitters (84, -67): in, and still in with the stick held
-FAILED Maple Outfitters (84, -67): walk back out, stopped at (460.3, 0.0, 2732.9), door at (461.1, 0.0, 2732.2)
+ok    Maple Outfitters (84, -67): out by the same door, and still out with the stick held
 ok    Maple Trust Bank (1273, 158): in, and still in with the stick held
-FAILED Maple Trust Bank (1273, 158): walk back out, stopped at (3000.3, 0.0, 2732.9), door at (3001.1, 0.0, 2732.2)
+ok    Maple Trust Bank (1273, 158): out by the same door, and still out with the stick held
 ok    Neon Records (1018, -42): in, and still in with the stick held
-FAILED Neon Records (1018, -42): walk back out, stopped at (3240.3, 0.0, 2732.9), door at (3241.1, 0.0, 2732.2)
+ok    Neon Records (1018, -42): out by the same door, and still out with the stick held
 ok    Nest & Nook Interiors (-13, -57): in, and still in with the stick held
-FAILED Nest & Nook Interiors (-13, -57): walk back out, stopped at (4760.3, 0.0, 2732.9), door at (4761.1, 0.0, 2732.2)
+ok    Nest & Nook Interiors (-13, -57): out by the same door, and still out with the stick held
 ok    Northgate Tower (560, 374): in, and still in with the stick held
 ok    Northgate Tower (560, 374): out by the same door, and still out with the stick held
 ok    Paws & Claws (1440, 49): in, and still in with the stick held
-FAILED Paws & Claws (1440, 49): walk back out, stopped at (3640.3, 0.0, 2732.9), door at (3641.1, 0.0, 2732.2)
+ok    Paws & Claws (1440, 49): out by the same door, and still out with the stick held
 ok    Pinecrest Outfitters (-1232, 308): in, and still in with the stick held
-FAILED Pinecrest Outfitters (-1232, 308): walk back out, stopped at (4600.3, 0.0, 2732.9), door at (4601.1, 0.0, 2732.2)
+ok    Pinecrest Outfitters (-1232, 308): out by the same door, and still out with the stick held
 ok    Pinline Lanes (440, -166): in, and still in with the stick held
-FAILED Pinline Lanes (440, -166): walk back out, stopped at (860.3, 0.0, 2732.9), door at (861.1, 0.0, 2732.2)
+ok    Pinline Lanes (440, -166): out by the same door, and still out with the stick held
 ok    Reel Deal Charters (633, -634): in, and still in with the stick held
-FAILED Reel Deal Charters (633, -634): walk back out, stopped at (5160.3, 0.0, 2732.9), door at (5161.1, 0.0, 2732.2)
+ok    Reel Deal Charters (633, -634): out by the same door, and still out with the stick held
 ok    Ride and Roll (140, -657): in, and still in with the stick held
-FAILED Ride and Roll (140, -657): walk back out, stopped at (4000.3, 0.0, 2732.9), door at (4001.1, 0.0, 2732.2)
+ok    Ride and Roll (140, -657): out by the same door, and still out with the stick held
 ok    Ridgeline Lumber Co. (-1265, -46): in, and still in with the stick held
-FAILED Ridgeline Lumber Co. (-1265, -46): walk back out, stopped at (4680.3, 0.0, 2732.9), door at (4681.1, 0.0, 2732.2)
+ok    Ridgeline Lumber Co. (-1265, -46): out by the same door, and still out with the stick held
 ok    Serenity Spa & Salon (1512, -42): in, and still in with the stick held
-FAILED Serenity Spa & Salon (1512, -42): walk back out, stopped at (3600.3, 0.0, 2732.9), door at (3601.1, 0.0, 2732.2)
+ok    Serenity Spa & Salon (1512, -42): out by the same door, and still out with the stick held
 ok    Shoreline Resort (260, -518): in, and still in with the stick held
-FAILED Shoreline Resort (260, -518): walk back out, stopped at (3840.3, 0.0, 2732.9), door at (3841.1, 0.0, 2732.2)
+ok    Shoreline Resort (260, -518): out by the same door, and still out with the stick held
 ok    Silver Screen Cinema (-1149, 308): in, and still in with the stick held
-FAILED Silver Screen Cinema (-1149, 308): walk back out, stopped at (5040.3, 0.0, 2732.9), door at (5041.1, 0.0, 2732.2)
+ok    Silver Screen Cinema (-1149, 308): out by the same door, and still out with the stick held
 ok    Slice Society Pizza (1273, -217): in, and still in with the stick held
-FAILED Slice Society Pizza (1273, -217): walk back out, stopped at (3440.3, 0.0, 2732.9), door at (3441.1, 0.0, 2732.2)
+ok    Slice Society Pizza (1273, -217): out by the same door, and still out with the stick held
 ok    Spark Lab (31, -67): in, and still in with the stick held
-FAILED Spark Lab (31, -67): walk back out, stopped at (4900.3, 0.0, 2732.9), door at (4901.1, 0.0, 2732.2)
+ok    Spark Lab (31, -67): out by the same door, and still out with the stick held
 ok    Starlite Motel (266, -175): in, and still in with the stick held
-FAILED Starlite Motel (266, -175): walk back out, stopped at (4960.3, 0.0, 2732.9), door at (4961.1, 0.0, 2732.2)
+ok    Starlite Motel (266, -175): out by the same door, and still out with the stick held
 ok    Summit Ski Resort (-1451, 335): in, and still in with the stick held
-FAILED Summit Ski Resort (-1451, 335): walk back out, stopped at (4520.3, 0.0, 2732.9), door at (4521.1, 0.0, 2732.2)
+ok    Summit Ski Resort (-1451, 335): out by the same door, and still out with the stick held
 ok    Sunset Pier (318, -708): in, and still in with the stick held
-FAILED Sunset Pier (318, -708): walk back out, stopped at (3800.3, 0.0, 2732.9), door at (3801.1, 0.0, 2732.2)
+ok    Sunset Pier (318, -708): out by the same door, and still out with the stick held
 ok    Swell Surf (-5, -663): in, and still in with the stick held
-FAILED Swell Surf (-5, -663): walk back out, stopped at (3880.3, 0.0, 2732.9), door at (3881.1, 0.0, 2732.2)
+ok    Swell Surf (-5, -663): out by the same door, and still out with the stick held
 ok    The Gilded Lounge (560, -166): in, and still in with the stick held
-FAILED The Gilded Lounge (560, -166): walk back out, stopped at (520.3, 0.0, 2703.0), door at (521.1, 0.0, 2702.2)
+ok    The Gilded Lounge (560, -166): out by the same door, and still out with the stick held
 ok    The Summit Hotel (274, 595): in, and still in with the stick held
 ok    The Summit Hotel (274, 595): out by the same door, and still out with the stick held
 ok    The Vantage (560, 304): in, and still in with the stick held
 ok    The Vantage (560, 304): out by the same door, and still out with the stick held
 ok    Thread & Hem (95, -67): in, and still in with the stick held
-FAILED Thread & Hem (95, -67): walk back out, stopped at (4800.3, 0.0, 2732.9), door at (4801.1, 0.0, 2732.2)
+ok    Thread & Hem (95, -67): out by the same door, and still out with the stick held
 ok    Thunder Alley (1512, -286): in, and still in with the stick held
-FAILED Thunder Alley (1512, -286): walk back out, stopped at (3760.3, 0.0, 2732.9), door at (3761.1, 0.0, 2732.2)
+ok    Thunder Alley (1512, -286): out by the same door, and still out with the stick held
 ok    Tiki Tide (255, -659): in, and still in with the stick held
 ok    Tiki Tide (255, -659): out by the same door, and still out with the stick held
 ok    Timber Lodge (-1172, 142): in, and still in with the stick held
-FAILED Timber Lodge (-1172, 142): walk back out, stopped at (4560.3, 0.0, 2732.9), door at (4561.1, 0.0, 2732.2)
+ok    Timber Lodge (-1172, 142): out by the same door, and still out with the stick held
 ok    Two Barrels Brewery (1085, -207): in, and still in with the stick held
 ok    Two Barrels Brewery (1085, -207): out by the same door, and still out with the stick held
 ok    Willow Circle villa (77, -212): in, and still in with the stick held
 ok    Willow Circle villa (77, -212): out by the same door, and still out with the stick held
-FAILED 57 doors in town walked through, 2 closed, 45 failed
+ok    57 doors in town walked through, 2 closed, 0 failed
