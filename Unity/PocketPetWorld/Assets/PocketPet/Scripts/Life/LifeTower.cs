@@ -74,21 +74,12 @@ namespace PocketPet
             go.transform.position = Town.ShopDoor(id);
             var t = go.AddComponent<Thing>();
             t.Id = "shop_" + id; t.Title = s.name;
-            t.Stand = Town.ShopStand(id); t.Face = 0;
+            t.Stand = Town.ShopStand(id); t.Face = RowFace(id);
+            go.transform.rotation = Quaternion.Euler(0, t.Face, 0);
             var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, 0.2f); box.size = new Vector3(2.2f, 2.6f, 1.0f);
+            // The rest (checking on it, running cash through the register) is at the desk inside.
+            t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = sv => sv.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.EnterRow(id) });
             t.Add(new Act { Name = "Buy " + s.name + " · $" + s.price.ToString("N0"), Minutes = 2, Line = "Who do I talk to about buying this place?", Blocked = sv => sv.realty.biz.Contains(id) ? "It's already yours" : !CanBuy(sv, s.price) ? ShortBy(sv, s.price) : null, OnDone = l => l.BuyShop(id) });
-            t.Add(new Act
-            {
-                Name = "Check on the business", Minutes = 15, Move = "Clipboard", Trains = Skill.Business, Xp = 20, Line = "How are we doing today?",
-                Blocked = sv => !sv.realty.biz.Contains(id) ? "You don't own it yet" : null,
-                OnDone = l => l.CheckShop(id),
-            });
-            t.Add(new Act
-            {
-                Name = "Run cash through the register", Minutes = 10, Move = "Count",
-                Blocked = sv => !sv.realty.biz.Contains(id) ? "You don't own it yet" : !sv.dealOn || sv.dirty <= 0 ? "No dirty cash to clean" : sv.realty.tapDay == sv.day * 10 + ShopIndex(id) ? "Already ran it today" : null,
-                OnDone = l => l.ShopWash(id),
-            });
             shopDoorThings[id] = t;
         }
 
