@@ -1,0 +1,36 @@
+sight Silver Bay Circuit: (1230.00, 0.00, 540.00), picture none
+sight Skyline Downtown: (470.00, 0.00, 330.00), picture none
+sight Coast Highway: (1080.00, 0.00, -560.00), picture motorway
+sight Sunset Pier: (320.00, 0.00, -870.00), picture sunset
+sight Cliffside: (-300.00, 0.00, -620.00), picture house-with-garden
+sight Pinecrest: (-1270.00, 0.00, 300.00), picture snow-capped-mountain
+sight Red Mesa: (-920.00, 0.00, -420.00), picture none
+sight Bay Bridge: (819.00, 0.00, -309.00), picture bridge-at-night
+sight The Harbor: (670.00, 0.00, -700.00), picture anchor
+sight Redline Dragway: (-336.00, 0.00, 440.00), picture racing-car
+sight Pinecrest Pass summit: (-850.00, 0.00, 430.00), picture snow-capped-mountain
+sight Maple City: (560.00, 0.00, -136.00), picture none
+strip Eastgate Airstrip end 0: 330 m, heading 0, aim (1728.00, 0.00, 745.00), mark 45 m in, glide 4.2, floor 0.00, blocked 0 
+  ground under the way in, every 40 m: 0 0 0 0 0 0 0 0 0 0 0
+strip Eastgate Airstrip end 1: 330 m, heading 180, aim (1728.00, 0.00, 985.00), mark 45 m in, glide 4.6, floor 0.00, blocked 0 
+  ground under the way in, every 40 m: 0 0 0 0 0 0 12 12 0 0 0
+strip Maple International end 0: 820 m, heading 90, aim (40.00, 0.00, 1233.00), mark 150 m in, glide 4.2, floor 0.00, blocked 615 (x:-140.00, y:803.30, width:680.00, height:456.70)
+  ground under the way in, every 40 m: 0 0 0 0 0 0 0 0 0 0 12
+strip Maple International end 1: 820 m, heading 270, aim (560.00, 0.00, 1233.00), mark 150 m in, glide 4.2, floor 0.00, blocked 615 (x:634.00, y:803.30, width:106.00, height:456.70)
+  ground under the way in, every 40 m: 0 0 0 0 0 0 0 0 0 0 0
+strip Mesa Airstrip end 0: 152 m, heading 90, aim (-1176.00, 20.08, -315.00), mark 12 m in, glide 9.0, floor 20.00, blocked 0 
+  ground under the way in, every 40 m: 0 -18 -16 41 54 76 70 84 42 42 80
+strip Mesa Airstrip end 1: 152 m, heading 270, aim (-1048.00, 20.08, -315.00), mark 12 m in, glide 4.2, floor 20.00, blocked 0 
+  ground under the way in, every 40 m: 0 -18 -20 -20 -20 -20 -14 40 101 59 47
+strip Main Beach end 0: 326 m, heading 90, aim (49.00, 0.00, -689.00), mark 129 m in, glide 7.4, floor 0.00, blocked 0 
+  ground under the way in, every 40 m: 0 0 0 0 11 10 0 0 0 0 0
+strip Main Beach end 1: 326 m, heading 270, aim (221.00, 0.00, -689.00), mark 25 m in, glide 4.2, floor 0.00, blocked 0 
+  ground under the way in, every 40 m: 0 0 0 0 0 0 0 0 0 0 0
+1360-mesa: from 260 m out at 4.2 deg, mark 12 m in
+  lined up: True Mesa Airstrip 1, 2.5 deg, wind (0.00, 0.00, 0.00)
+  1360-mesa: down at (-1019.60, 19.95, -317.10), 28 m before the mark, -2.1 m off the middle, 57 knots, sinking 2.1
+1360-mesa: 0 knots at the end, stopped at (-1132.83, 20.00, -314.97), 13 s, on Mesa Airstrip, money 11557040, seen 4, last 2.1
+passenger paid 7040, job over True
+got out on the mesa at (-1132.83, 20.00, -317.77), plane out True, tank 1.00, pump The tank's full $5
+back in: True at (-1132.83, 20.00, -314.97), tank 1.00
+done
