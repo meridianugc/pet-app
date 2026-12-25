@@ -221,6 +221,18 @@ namespace PocketPet
                     if (Vector3.Dot(o.transform.forward, fwd) < 0.2f && !o.Player && !o.Upset) continue;
                     gap = Mathf.Min(gap, ahead - (car.Length + o.Length) / 2);
                 }
+                // You're on foot on a zebra crossing up ahead: wait short of it.
+                if (life != null && life.You != null && !life.InCar)
+                {
+                    var me = life.You.transform.position; var q = new Vector2(me.x, me.z);
+                    if (pos.y < 2) foreach (var z in Town.Crossings)
+                    {
+                        if (!z.Contains(q)) continue;
+                        var rel = new Vector3(z.center.x, 0, z.center.y) - pos;
+                        float ahead = Vector3.Dot(rel, fwd) - Mathf.Min(z.width, z.height) / 2 - car.Length / 2;
+                        if (ahead > -0.5f && ahead < 26 && Mathf.Abs(Vector3.Dot(rel, right)) < Mathf.Max(z.width, z.height) / 2 + 2) { gap = Mathf.Min(gap, ahead); r.Stuck = 0; }
+                    }
+                }
                 if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(2 * 5f * Mathf.Max(gap - 1.5f, 0)));
             }
             bool braking = target < r.Speed - 0.3f;
