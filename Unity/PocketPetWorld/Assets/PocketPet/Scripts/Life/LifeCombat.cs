@@ -728,7 +728,7 @@ namespace PocketPet
             bool vestHit = Save.armor > dmg * 0.5f;
             if (Save.armor > 0) { float soak = Mathf.Min(Save.armor, dmg * 0.7f); Save.armor -= soak; dmg -= soak; if (Save.armor <= 0.5f) { Save.armor = 0; Toast("Your vest is shot through.", true); } }
             Save.hp -= dmg;
-            if (Shooting) Save.hp = Mathf.Max(Save.hp, 35);
+            if (Shooting && !tourDies) Save.hp = Mathf.Max(Save.hp, 35);
             var c = hurt.color; c.a = Mathf.Min(0.42f, c.a + 0.22f); hurt.color = c;
             var dir = ShotDir(at);
             if (vestHit) { Spark(at, true); Gore.Hit(at, dir, You.transform.position.y, lastShotPower * 0.4f); }
@@ -742,7 +742,8 @@ namespace PocketPet
             
             if (Save.hp <= 0)
             {
-                if (InCar || Shooting) { KnockedOut(); return; }
+                if (InCar || Shooting && !tourDies) { KnockedOut(); return; }
+                if (Sniping) LeaveNest(false);         // flat behind the rifle: put it away first
                 // You go down in a heap first, then everything goes dark.
                 dying = true; firing = false; aimHeld = aimOn = false; LeaveCover(); crouched = false;
                 Gore.Ragdoll(You.Look, at, dir, lastShotPower);
@@ -751,9 +752,11 @@ namespace PocketPet
             }
         }
 
+        bool tourDies;      // the "clinic" test tour really goes down; other tours never do
+
         System.Collections.IEnumerator GoDark()
         {
-            yield return new WaitForSecondsRealtime(2.2f);
+            if (tourDies) yield return new WaitForSeconds(2.2f); else yield return new WaitForSecondsRealtime(2.2f);
             Gore.GetUp(You.Look, false);
             dying = false;
             KnockedOut();
