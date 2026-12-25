@@ -42,6 +42,8 @@ ok    Halden Tower (440, 304): in, and still in with the stick held
 ok    Halden Tower (440, 304): out by the same door, and still out with the stick held
 ok    Harbor Fish Co. (600, -634): in, and still in with the stick held
 ok    Harbor Fish Co. (600, -634): out by the same door, and still out with the stick held
+ok    Iron & Ink Tattoo (401, 297): in, and still in with the stick held
+ok    Iron & Ink Tattoo (401, 297): out by the same door, and still out with the stick held
 ok    Ironside Auto & Body (1091, -277): in, and still in with the stick held
 ok    Ironside Auto & Body (1091, -277): out by the same door, and still out with the stick held
 ok    Ironworks Gym (1358, -131): in, and still in with the stick held
@@ -72,14 +74,20 @@ ok    Pinecrest Outfitters (-1232, 308): in, and still in with the stick held
 ok    Pinecrest Outfitters (-1232, 308): out by the same door, and still out with the stick held
 ok    Pinline Lanes (440, -166): in, and still in with the stick held
 ok    Pinline Lanes (440, -166): out by the same door, and still out with the stick held
+ok    Pressed Dry Cleaners (373, 297): in, and still in with the stick held
+ok    Pressed Dry Cleaners (373, 297): out by the same door, and still out with the stick held
 ok    Reel Deal Charters (633, -634): in, and still in with the stick held
 ok    Reel Deal Charters (633, -634): out by the same door, and still out with the stick held
 ok    Ride and Roll (140, -657): in, and still in with the stick held
 ok    Ride and Roll (140, -657): out by the same door, and still out with the stick held
 ok    Ridgeline Lumber Co. (-1265, -46): in, and still in with the stick held
 ok    Ridgeline Lumber Co. (-1265, -46): out by the same door, and still out with the stick held
+ok    Ruby Diner (378, 297): in, and still in with the stick held
+ok    Ruby Diner (378, 297): out by the same door, and still out with the stick held
 ok    Serenity Spa & Salon (1512, -42): in, and still in with the stick held
 ok    Serenity Spa & Salon (1512, -42): out by the same door, and still out with the stick held
+ok    Sharp Edge Barbers (389, 297): in, and still in with the stick held
+ok    Sharp Edge Barbers (389, 297): out by the same door, and still out with the stick held
 ok    Shoreline Resort (260, -518): in, and still in with the stick held
 ok    Shoreline Resort (260, -518): out by the same door, and still out with the stick held
 ok    Silver Screen Cinema (-1149, 308): in, and still in with the stick held
@@ -88,8 +96,12 @@ ok    Slice Society Pizza (1273, -217): in, and still in with the stick held
 ok    Slice Society Pizza (1273, -217): out by the same door, and still out with the stick held
 ok    Spark Lab (31, -67): in, and still in with the stick held
 ok    Spark Lab (31, -67): out by the same door, and still out with the stick held
+ok    Spin City Laundromat (362, 297): in, and still in with the stick held
+ok    Spin City Laundromat (362, 297): out by the same door, and still out with the stick held
 ok    Starlite Motel (266, -175): in, and still in with the stick held
 ok    Starlite Motel (266, -175): out by the same door, and still out with the stick held
+ok    Sudsy Car Wash (373, 353): in, and still in with the stick held
+ok    Sudsy Car Wash (373, 353): out by the same door, and still out with the stick held
 ok    Summit Ski Resort (-1451, 335): in, and still in with the stick held
 ok    Summit Ski Resort (-1451, 335): out by the same door, and still out with the stick held
 ok    Sunset Pier (318, -708): in, and still in with the stick held
@@ -114,4 +126,4 @@ ok    Two Barrels Brewery (1085, -207): in, and still in with the stick held
 ok    Two Barrels Brewery (1085, -207): out by the same door, and still out with the stick held
 ok    Willow Circle villa (77, -212): in, and still in with the stick held
 ok    Willow Circle villa (77, -212): out by the same door, and still out with the stick held
-ok    57 doors in town walked through, 2 closed, 0 failed
+ok    63 doors in town walked through, 2 closed, 0 failed
