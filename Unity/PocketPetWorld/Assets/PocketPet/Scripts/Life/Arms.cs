@@ -155,7 +155,7 @@ namespace PocketPet
         static readonly Dictionary<string, Material> skins = new Dictionary<string, Material>();
 
         /// The real surface for each material name in the gun models (Tools/blender/guns/gunlib.py has the same list).
-        static Material Skin(string name)
+        internal static Material Skin(string name)
         {
             name = name.Replace(" (Instance)", "").Split('.')[0];
             if (skins.TryGetValue(name, out var m) && m != null) return m;
@@ -182,6 +182,12 @@ namespace PocketPet
                 case "Lens": Set("#22406A", 0.5f, 0.95f, null); break;
                 case "White": Set("#E9E9E4", 0, 0.5f, null); break;
                 case "RedDot": Set("#C4261D", 0, 0.6f, null); break;
+                // The knives.
+                case "Steel": Set("#A9ACB1", 0.9f, 0.66f, "metal"); break;
+                case "Edge": Set("#DADCDF", 0.95f, 0.88f, null); break;
+                case "Black": Set("#17181A", 0.35f, 0.45f, "metal"); break;
+                case "G10": Set("#26282B", 0, 0.3f, "polymer"); break;
+                case "Bone": Set("#B9A583", 0, 0.52f, null); break;
             }
             m = new Material(Shapes.Mat(Shapes.Hex(color), smooth)) { name = name };
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);

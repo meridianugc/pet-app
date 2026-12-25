@@ -728,12 +728,12 @@ namespace PocketPet
         public void OpenWardrobe()
         {
             Hud.OpenModal("Wardrobe", new Vector2(1600, 470), out var body);
-            Creator.Swatches(body, "Top or sweater", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); }, 0);
-            Creator.Swatches(body, "Shirt underneath", Avatar.TopColors, Save.under, -120, v => { Save.under = v; You.Restyle(Save); }, 0);
-            Creator.Swatches(body, "Hair color", Avatar.HairColors, Save.hair, -240, v => { Save.hair = v; You.Restyle(Save); }, 0);
-            Creator.Swatches(body, "Pants", Avatar.BottomColors, Save.bottom, 0, v => { Save.bottom = v; You.Restyle(Save); }, 770);
-            Creator.Swatches(body, "Socks", Avatar.SockColors, Save.socks, -120, v => { Save.socks = v; You.Restyle(Save); }, 770);
-            Creator.Swatches(body, "Shoes", Avatar.ShoeColors, Save.shoes, -240, v => { Save.shoes = v; You.Restyle(Save); }, 770);
+            Creator.Swatches(body, "Top or sweater", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); WashOff(); }, 0);
+            Creator.Swatches(body, "Shirt underneath", Avatar.TopColors, Save.under, -120, v => { Save.under = v; You.Restyle(Save); WashOff(); }, 0);
+            Creator.Swatches(body, "Hair color", Avatar.HairColors, Save.hair, -240, v => { Save.hair = v; You.Restyle(Save); WashOff(); }, 0);
+            Creator.Swatches(body, "Pants", Avatar.BottomColors, Save.bottom, 0, v => { Save.bottom = v; You.Restyle(Save); WashOff(); }, 770);
+            Creator.Swatches(body, "Socks", Avatar.SockColors, Save.socks, -120, v => { Save.socks = v; You.Restyle(Save); WashOff(); }, 770);
+            Creator.Swatches(body, "Shoes", Avatar.ShoeColors, Save.shoes, -240, v => { Save.shoes = v; You.Restyle(Save); WashOff(); }, 770);
         }
 
         void OpenCreator()

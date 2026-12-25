@@ -233,7 +233,8 @@ namespace PocketPet
             if (jobStage == 0)
             {
                 if (Now > jobUntil) { Toast("The job fell through. You took too long.", true); EndJob(); return; }
-                if (!InCar && (You.transform.position - at).magnitude < 11)
+                // The guards on the stash are there before you are, and don't know you're coming.
+                if (!InCar && (You.transform.position - at).magnitude < (jobKind == 1 ? 36 : 11))
                 {
                     jobStage = 1;
                     SetSpeed(1);
@@ -245,8 +246,8 @@ namespace PocketPet
                         var bag = Shapes.Mat(Shapes.Hex("#2E7D4F"), 0.3f);
                         Shapes.RoundedBox(jobLoot.transform, new Vector3(0, 0.3f, 0), new Vector3(0.9f, 0.6f, 0.6f), Shapes.Mat(Shapes.Hex("#8A6A45"), 0.2f), "Crate", false, 0.04f);
                         Shapes.RoundedBox(jobLoot.transform, new Vector3(0, 0.78f, 0), new Vector3(0.6f, 0.32f, 0.36f), bag, "Bag", false, 0.1f);
-                        for (int i = 0; i < 3; i++) SpawnFoe(0, at + Quaternion.Euler(0, i * 120, 0) * Vector3.forward * 6, i == 1 ? 6 : 5, 65, true).Mission = true;
-                        Toast("Three Vipers guard the stash. Take them down.", true);
+                        for (int i = 0; i < 3; i++) { var f = SpawnFoe(0, at + Quaternion.Euler(0, i * 120, 0) * Vector3.forward * 6, i == 1 ? 6 : 5, 65, true); f.Mission = true; MakeCalm(f, at); }
+                        Toast("Three Vipers guard the stash, and they haven't seen you. Sneak up on them or go in loud.", true);
                     }
                     else
                     {
@@ -254,7 +255,7 @@ namespace PocketPet
                         jobWave = 1;
                         for (int i = 0; i < 2; i++) SpawnFoe(0, at + Quaternion.Euler(0, 60 + i * 120, 0) * Vector3.forward * 13, 5, 55, true).Mission = true;
                     }
-                    gunOut = true;
+                    gunOut = CanFight;
                 }
                 return;
             }
