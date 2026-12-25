@@ -399,9 +399,11 @@ namespace PocketPet
             float s = 0, v = 0, y = 0, pitch = 0, t = 0;
             var stand = a + dir * 260 + side * 48 + Vector3.up * 3;
             AirSounds.Takeoff();
+            if (Abroad.Here != null) { Abroad.Sight = 1000; Abroad.Stream(stand, true); }
             while (t < 16 && !skipFlight)
             {
                 float dt = Time.deltaTime; t += dt;
+                if (Abroad.Here != null) Abroad.Stream(Vector3.Lerp(cam.position, jet.transform.position, 0.5f));
                 v = Mathf.Min(v + 4.8f * dt, 82);
                 s += v * dt;
                 if (v > 62) { pitch = Mathf.MoveTowards(pitch, 12, 5 * dt); y += v * Mathf.Sin(pitch * Mathf.Deg2Rad) * dt; }
@@ -452,6 +454,8 @@ namespace PocketPet
             Abroad.Crumb("landing");
             Abroad.UnloadAllBut(land);
             Runway(to, out var la, out var lb);
+            // The whole field is on show for the landing, and what's switched on follows the plane down the runway.
+            Abroad.Sight = 1000;
             Abroad.Stream(la, true);
             dir = (lb - la).normalized; side = Vector3.Cross(Vector3.up, dir).normalized;
             float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
@@ -483,9 +487,11 @@ namespace PocketPet
                 cam.position = Vector3.Lerp(spot, jp - dir * 50 + side * 20 + Vector3.up * 9, Mathf.Clamp01((t - Approach - 1) / 6));
                 cam.rotation = Quaternion.LookRotation(jp + Vector3.up * 3 - cam.position);
                 if (t > Approach && t < Approach + 0.1f) Sfx("ui_error_004", 0.2f);
+                if (land != null) Abroad.Stream(Vector3.Lerp(cam.position, jp, 0.6f));
                 yield return null;
             }
             Destroy(jet.gameObject);
+            Abroad.Sight = Abroad.ShowRadius;
 
             // 4. Off the plane at the gate.
             Save.flights++;
@@ -626,29 +632,6 @@ namespace PocketPet
             if (land.Id == "norrland") WireNorrlandLife(land);
             var rent = Make("rental" + land.Id, "Car rental", land.Rental, land.Rental + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));
             rent.Add(new Act { Name = "Rent a car · $90", Minutes = 1, Cost = 90, Line = "Something small and fast?", Blocked = s => renting ? "You already have a rental" : null, OnDone = l => l.StartRental(land) });
-        }
-
-        void TaxiMenu(Abroad.Land land)
-        {
-            var items = new List<(string, string, bool, Action)>();
-            var me = You.transform.position;
-            foreach (var sp in land.Spots)
-            {
-                var (name, at, yaw) = sp;
-                float km = Vector3.Distance(me, at) / 1000f;
-                int fare = 12 + Mathf.RoundToInt(km * 6);
-                if (km < 0.15f) continue;
-                items.Add((name, km.ToString("0.0") + " km · $" + fare, CanBuy(Save, fare), () =>
-                {
-                    Spend(fare, "Taxi");
-                    You.ResetAll();
-                    You.Place(at, yaw);
-                    Abroad.Stream(at, true);
-                    Rig.Focus = at; Rig.FollowTarget = You.transform; Rig.Snap();
-                    Toast("The taxi dropped you at " + name + ". " + land.Thanks);
-                }));
-            }
-            Tiles("Where to?", items, 2);
         }
 
         void StartRental(Abroad.Land land)

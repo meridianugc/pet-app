@@ -34,6 +34,7 @@ namespace PocketPet
             var shoreM = Surf.Get("gravel", "#B9A98A", 1, true) ?? Shapes.Mat(Shapes.Hex("#B9A98A"), 0.05f);
             var rockM = EuroTex.Stone("#8C8884");
             var whiteTrim = Shapes.Mat(Shapes.Hex("#F2F0EA"), 0.3f);
+            Town.GrowWoods(Town.EuroWoods.North);
             int n = 0;
 
             // The lakes: still water over the meadow, a pebble shore, a jetty and a red cabin with a sauna.
@@ -74,38 +75,10 @@ namespace PocketPet
             }
             yield return null;
 
-            // Spruce and birch forest in the southwest around the airport and the lakes.
-            for (float x = -2990; x < -1410; x += 22)
-                for (float z = -1490; z < -270; z += 22)
-                {
-                    float px = x + R(-8, 8), pz = z + R(-8, 8);
-                    if (px > -2780 && px < -1620 && pz > -1290 && pz < -920) continue;      // the airport
-                    if (Mathf.Abs(px + 2150) < 14 && pz > -1000) continue;                  // the airport road
-                    if (pz > -292 && px > -2160) continue;                                  // the lakeshore road
-                    if (InLake(px, pz, 26)) continue;
-                    var k = K(px, pz);
-                    if (rnd.NextDouble() < 0.7f) Spruce(k, P(px, pz), R(0.9f, 1.5f)); else Birch(k, P(px, pz), R(0.9f, 1.3f));
-                    Solid(px - 0.4f, pz - 0.4f, px + 0.4f, pz + 0.4f);
-                    if (++n % 400 == 0) yield return null;
-                }
-            // The mainland past the city's edge: forest, meadows and red houses.
-            for (float x = -2990; x < 2990; x += 26)
-                for (float z = 160; z < 1490; z += 26)
-                {
-                    if (x > NX0 - 30 && x < NX1 + 30 && z < NZ1 + 30) continue;
-                    if (StadsTip.Contains(new Vector2(x, z))) continue;
-                    float px = x + R(-9, 9), pz = z + R(-9, 9);
-                    if (InLake(px, pz, 26)) continue;
-                    var k = K(px, pz);
-                    if (rnd.NextDouble() < 0.012f)
-                    {
-                        Town.EuroCottage(L, Rect.MinMaxRect(px - 5, pz - 3.6f, px + 5, pz + 3.6f), 0, n % 4, n % 5 == 0 ? "#D9A441" : "#8E2A20", 1 + n % 2, n % 3, n, false); Town.EuroTree(L, P(px + 9, pz - 5), Town.EuroPlant.Birch, 9);
-                        continue;
-                    }
-                    if (rnd.NextDouble() < 0.75f) Spruce(k, P(px, pz), R(0.9f, 1.4f)); else Birch(k, P(px, pz), R(0.9f, 1.3f));
-                    Solid(px - 0.4f, pz - 0.4f, px + 0.4f, pz + 0.4f);
-                    if (++n % 400 == 0) yield return null;
-                }
+            // Farms, cottages, the village and its church along the roads, then the forest in whatever is left.
+            yield return Roadside();
+            yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, -1405, -268), Height, (x, z) => z < -1310 ? 0.7f : 1, keep, Town.EuroWoods.North, 11);
+            yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, 160, 2990, 1490), Height, (x, z) => x < -1000 ? 0.9f : x > 1500 ? 0.55f : 0.75f, keep, Town.EuroWoods.North, 12);
             yield return null;
 
             // The archipelago: granite islets east of Djurö, out to the open sea.
