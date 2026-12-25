@@ -116,11 +116,11 @@ namespace PocketPet
             light.type = LightType.Point; light.range = plan.Islands > 2 ? 24 : 16; light.intensity = 1.2f; light.color = Shapes.Hex(s.Look.Charge ? "#E4F1FF" : "#FFF1D6");
             StreetLights.Add(light);
 
-            // The shop: only the walls stop you, with a way in at the front. Cars stay out of all of it.
+            // The shop: only the walls stop you, with a way in at the front. (Thicker than they look, or a runner steps right over them.) Cars stay out of all of it.
             float w = plan.Hall.x, deep = plan.Hall.y, sx = plan.Shop.x, sz = plan.Shop.y; const float t = 0.2f;
             var foot = World2(sx - w, sx + w, sz, sz + deep);
             Solids.Remove(gasHold); carSolids.Remove(gasHold);
-            foreach (var (x0, x1, z0, z1) in new[] { (-w, w, deep - t, deep), (-w, -w + t, 0, deep), (w - t, w, 0, deep), (-w, -GasDoor, 0, t), (GasDoor, w, 0, t) }) Solids.Add(World2(sx + x0, sx + x1, sz + z0, sz + z1));
+            foreach (var (x0, x1, z0, z1) in new[] { (-w, w, deep - t, deep), (-w, -w + 0.5f, 0, deep), (w - 0.5f, w, 0, deep), (-w, -GasDoor, 0, 0.55f), (GasDoor, w, 0, 0.55f) }) Solids.Add(World2(sx + x0, sx + x1, sz + z0, sz + z1));
             GasRoomSolids(s, (x0, x1, z0, z1) => Solids.Add(World2(sx + x0, sx + x1, sz + z0, sz + z1)));
             CarOnly.Add(foot); carSolids.Add(foot);
             Rooms.Add((World2(sx - w + t, sx + w - t, sz, sz + deep - t), GasCeil));
@@ -429,7 +429,7 @@ namespace PocketPet
             var l = s.Look; var p = s.Plan; float x = p.Sign.x, z = p.Sign.y, h = p.SignHigh; var band = Pt(l.Band, 0.55f); var second = Pt(l.Second, 0.5f); var dark = Pt("#16191E", 0.6f); var post = l.Roof == GasRoof.Gable ? Surf.Get("timber", l.Post) : Pt(l.Roof == GasRoof.Hip ? l.Post : "#7E868E", 0.5f);
             bool tall = h > 10; float big = tall ? 1.7f : 1, wide = 1.35f * big, low = h - 3.7f * big;
             Slab(k, Surf.Get(l.Foot, l.FootHex, l.Foot == "brick" ? 1.6f : 1), x - 0.4f, x + 0.4f, 0, 0.8f, z - 1.3f, z + 1.3f); Slab(k, Surf.Get("concrete", "#DDD7CA"), x - 0.47f, x + 0.47f, 0.8f, 0.9f, z - 1.37f, z + 1.37f, true);
-            foreach (int e in new[] { -1, 1 }) k.Cyl(post, V(x, 0.9f, z + e * 0.95f), tall ? 0.24f : 0.13f, h - 0.9f, 12);
+            foreach (int e in new[] { -1, 1 }) k.Cyl(post, V(x, 0.9f, z + e * 0.95f), tall ? 0.24f : 0.13f, low - 0.9f, 12);
             // Prices in lights under the name.
             k.Box(dark, V(x, low + 1.15f * big, z), V(0.34f, 2.3f * big, wide * 2), 0, 0.5f, true, true); k.Box(second, V(x, low + 2.36f * big, z), V(0.42f, 0.1f, wide * 2 + 0.1f), 0, 0.5f, true, true); k.Box(second, V(x, low - 0.03f, z), V(0.42f, 0.1f, wide * 2 + 0.1f), 0, 0.5f, true, true);
             if (l.Round || !l.Old && l.Roof == GasRoof.Flat)

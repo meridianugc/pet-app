@@ -31,6 +31,8 @@ namespace PocketPet
             Roads.Add(new Road { Name = "Mesa Farm Road", Horizontal = false, At = -930, From = SR6Z, To = -330, Width = 7 });
             ValleyClear.Add(Rect.MinMaxRect(RedMesaBasin.xMin, SR6Z - 40, RedMesaBasin.xMax, -320));
             ValleyClear.Add(Rect.MinMaxRect(SR6X - 12, SR6Z - 12, SR6X + 12, SR6Top)); ValleyClear.Add(Rect.MinMaxRect(SR6X - 12, SR6Z - 12, RedMesaBasin.xMin, SR6Z + 12));
+            ValleyClear.Add(Rect.MinMaxRect(RedMesaTruckStop.x - 40, RedMesaTruckStop.z - 44, RedMesaTruckStop.x + 34, SR6Z));   // the truck stop, its shop and the rigs
+            ValleyClear.Add(Rect.MinMaxRect(ElkX, 180, ElkX + 36, 275));   // the gas station on Elk Street
             foreach (var b in RedMesaButtes) ValleyClear.Add(new Rect(b.x - 34, b.y - 34, 68, 68));
             Places.Add(new PocketPet.Place { Id = "Red Mesa", Area = RedMesaBasin, Far = RedMesaFar, Near = RedMesaNear });
         }

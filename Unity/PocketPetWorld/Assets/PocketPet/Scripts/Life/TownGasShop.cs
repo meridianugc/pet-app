@@ -71,7 +71,7 @@ namespace PocketPet
             for (int i = 0; i < 2; i++) { Shelf(new Pen(k, w - 0.2f, 1.95f + i * 1.9f, 90), 1.86f, 2.2f, Snacks, s.Seed + i + 3, i == 0 ? 2 : 0, "#D5D8D6"); yield return null; }
             k.Tube(Pt("#F7F5EE", 0.4f), V(w - 0.02f, 3.0f, 2.9f), V(w - 0.05f, 3.0f, 2.9f), 0.17f, 24); k.Ring(dark, V(w - 0.04f, 3.0f, 2.9f), 0.001f, 0.001f, 3); k.Box(dark, V(w - 0.055f, 3.04f, 2.9f), V(0.008f, 0.1f, 0.015f)); k.Box(dark, V(w - 0.055f, 3.0f, 2.94f), V(0.008f, 0.015f, 0.09f));
             Letters(g, V(w - 0.045f, 2.68f, 2.9f), truck ? "Checkout  ·  Showers  ·  Scales" : "Checkout", Shapes.Hex(l.Letter), 3, 0.2f, 90);
-            string[] folk = { "Casual2_Male", "Casual_Bald", "Casual2_Female", "Casual_Male", "Casual_Female" };
+            string[] folk = { "Casual2_Male", "Casual_Bald", "Casual2_Female", "Casual_Male", "Casual3_Female" };
             MainPerson(g, folk[s.Seed % 5], (s.Seed * 3 + 1) % 6, s.Seed % 6, (s.Seed * 5 + 2) % 10, 1, V(w - 0.95f, 0.046f, 2.85f), 270, false, Gesture.Kind.Type, V(w - 1.7f, 1.08f, 2.8f)); yield return null;
 
             // Down the left wall: coffee, slushies, hot dogs on rollers.
@@ -139,7 +139,7 @@ namespace PocketPet
             k.Box(Surf.Get("weave", "#3A443C"), V(0, 0.053f, 1.1f), V(1.7f, 0.012f, 1.3f)); k.Box(Pt("#E3B52E", 0.45f), V(1.25f, 0.36f, 2.1f), V(0.3f, 0.6f, 0.02f), Quaternion.Euler(12, 20, 0), Vector2.one * 0.5f); k.Box(Pt("#E3B52E", 0.45f), V(1.29f, 0.36f, 2.22f), V(0.3f, 0.6f, 0.02f), Quaternion.Euler(-12, 20, 0), Vector2.one * 0.5f);
             if (truck) foreach (var x in GasBooths) { Booth(new Pen(k, x, 1.3f), l.InBack); Cup(new Pen(k, x, 1.3f, 0, 0), 0.15f, 0.76f, 0.1f); }
             if (truck) MainPerson(g, "Casual_Bald", 2, 1, 6, 2, V(-4.3f, 0.046f, 1.3f), 270, true, Gesture.Kind.None, null, 0.48f);
-            if (s.Seed % 2 == 0) MainPerson(g, "Casual_Female", 1, 3, 5, 2, V(-0.6f, 0.046f, deep - 1.6f), 0, false, Gesture.Kind.Text, null);
+            if (s.Seed % 2 == 0) MainPerson(g, "Casual2_Female", 1, 3, 5, 2, V(-0.6f, 0.046f, deep - 1.6f), 0, false, Gesture.Kind.Text, null);
             yield return null;
             k.Build(g, "Room", true, true); yield return null; glass.Build(g, "Cases", false, true);
 

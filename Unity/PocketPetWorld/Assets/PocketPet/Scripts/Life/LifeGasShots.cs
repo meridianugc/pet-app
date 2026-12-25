@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -24,7 +25,9 @@ namespace PocketPet
             var cam = Rig.Cam.transform;
             void Look(Transform g, Vector3 from, Vector3 at) { Rig.enabled = false; Rig.Cam.enabled = true; cam.position = g.TransformPoint(from); cam.LookAt(g.TransformPoint(at)); }
 
-            for (int i = 0; i < count; i++)
+            // Pictures of one of each kind (all of them would take most of an hour).
+            var kinds = new List<int> { 0, 1, 2, 3 }; for (int i = Mathf.Max(4, count - 3); i < count; i++) kinds.Add(i);
+            foreach (int i in kinds)
             {
                 var (g, door, canopy, deep) = Town.GasSpot(i); string n = (1000 + i * 10).ToString(); bool truck = deep > 9;
                 You.Place(Flat(g.TransformPoint(door + new Vector3(0, 0, -6))), g.eulerAngles.y);
@@ -41,7 +44,7 @@ namespace PocketPet
 
             // At night.
             Save.minute = 22 * 60;
-            for (int i = 0; i < count; i++)
+            foreach (int i in kinds)
             {
                 var (g, door, canopy, deep) = Town.GasSpot(i); float far = deep > 9 ? 1.7f : 1;
                 You.Place(Flat(g.TransformPoint(door + new Vector3(0, 0, -6))), g.eulerAngles.y);
@@ -59,7 +62,9 @@ namespace PocketPet
                 yield return new WaitForSeconds(1.5f);
                 int before = Save.money; Check("the pumps are here", Town.PumpBy(MyCar.transform.position, out var pump, out _, out _)); Note("pump " + pump);
                 yield return snap("1200-ready", 0.5f);
-                FillUp(); Look(g, canopy + new Vector3(-4.6f, 2.0f, -5.4f), canopy + new Vector3(-1.9f, 0.9f, -1.2f)); yield return snap("1201-filling", 0.6f);
+                var held = Town.FuelHose(pump, g.rotation, MyCar);     // held still for the picture: filling up is over before this machine draws it
+                Look(g, canopy + new Vector3(-2.0f, 1.8f, -5.6f), canopy + new Vector3(-2.4f, 0.95f, -1.0f)); yield return snap("1201-hose", 0.6f); Look(g, canopy + new Vector3(-2.0f, 2.3f, 2.6f), canopy + new Vector3(-2.4f, 0.9f, -1.6f)); yield return snap("1201b-hose", 0.6f); Town.PutBack(held); yield return null;
+                FillUp();
                 Rig.enabled = true; yield return new WaitForSeconds(3.5f);
                 Check("tank full (" + MyCar.Fuel.ToString("0") + "), paid $" + (before - Save.money), MyCar.Fuel > 98 && before > Save.money); Check("the hose was put away", GameObject.Find("Fuel hose") == null);
                 yield return snap("1202-filled", 0.5f); Dash.ShotGas = -1; ExitCar(); yield return new WaitForSeconds(0.5f);
