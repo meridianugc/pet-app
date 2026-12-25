@@ -24,10 +24,13 @@ namespace PocketPet
         /// From the top of the ramp to where the road ends, rolling over the curb there.
         void Driveway(Basement b, Transform parent)
         {
-            float X = b.RampX, W = b.Wall, curb = b.Street;
-            if (OnRoad(b.World(X, 0, b.Street - 2))) { curb = b.Street - 2; while (curb < b.RampA - 1.5f && OnRoad(b.World(X, 0, curb))) curb += 0.05f; }
+            float X = b.RampX, W = b.Wall, curb = float.NaN, up = b.Far ? 0.1f : 0.045f;      // (the sidewalks abroad are higher)
+            for (float z = b.RampA - 1.2f; z > b.Street - 8 && float.IsNaN(curb); z -= 0.05f) if (OnRoad(b.World(X, 0, z))) curb = z;
             var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit();
-            foreach (var (z0, z1, y0, y1) in new[] { (curb - 0.6f, curb - 0.08f, 0.026f, 0.112f), (curb - 0.08f, curb + 0.1f, 0.112f, 0.112f), (curb + 0.1f, curb + 0.7f, 0.112f, 0.045f), (curb + 0.7f, b.RampA, 0.045f, 0.045f) })
+            // Where there's no road it just runs out into the yard.
+            var steps = float.IsNaN(curb) ? new[] { (b.Street - 1, b.Street, 0.02f, up), (b.Street, b.RampA - 0.6f, up, up), (b.RampA - 0.6f, b.RampA, up, 0.045f) }
+                : new[] { (curb - 0.6f, curb - 0.08f, 0.026f, 0.112f), (curb - 0.08f, curb + 0.1f, 0.112f, 0.112f), (curb + 0.1f, curb + 0.7f, 0.112f, up), (curb + 0.7f, b.RampA - 0.4f, up, up), (b.RampA - 0.4f, b.RampA, up, 0.045f) };
+            foreach (var (z0, z1, y0, y1) in steps)
             {
                 k.Face(Asphalt0, V(X - W, y0, z0), V(X - W, y1, z1), V(X + W, y1, z1), V(X + W, y0, z0), Vector2.one * 0.3f);
                 // Its edges, seen from the sidewalk.

@@ -337,7 +337,8 @@ namespace PocketPet
 
         static void ParkedCar(Kit k, Vector3 at, float yaw)
         {
-            Town.EuroCar(L, at, yaw, RI(0, 4) == 0 ? 1 : 0);
+            int kind = RI(0, 4) == 0 ? 1 : 0; if (Basement.Driveway(at.x, at.z)) return;
+            Town.EuroCar(L, at, yaw, kind);
             var q = Quaternion.Euler(0, yaw, 0);
             var c = at - new Vector3(L.Origin.x, 0, L.Origin.y);
             var fw = q * Vector3.forward; var rt = q * Vector3.right;

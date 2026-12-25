@@ -26,6 +26,7 @@ namespace PocketPet
 
         public static void EuroTree(Abroad.Land l, Vector3 at, EuroPlant kind, float high)
         {
+            if (Basement.Driveway(at.x, at.z)) return;      // nothing grows on the way down to a garage
             var b = Nearby(l, at); int seed = Mathf.Abs(Mathf.RoundToInt(at.x * 13 + at.z * 29));
             int real = 0; foreach (var t in b.Trees) if (t.Real) real++;
             b.Trees.Add(new EuroTreeSpot { At = at, Kind = kind, High = high, Seed = seed, Real = real < RealTrees });
@@ -169,7 +170,7 @@ namespace PocketPet
         // ---------- Lamps ----------
 
         /// kind 0: an iron post with one lantern. 1: a tall one with two arms, for the avenues. 2: the north's, with milk-glass globes.
-        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
+        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { if (Basement.Driveway(at.x, at.z)) return; var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
 
         static void LampPost(Kit k, Kit lit, Vector3 c, int kind, float yaw)
         {
@@ -308,7 +309,7 @@ namespace PocketPet
                     int slot = 0;
                     for (float x = 9.5f; x < e.Wide - 9; x += 9.3f, slot++)
                     {
-                        int what = (h + slot * 5) % 7; var c = e.P(x, top, -0.62f);
+                        int what = (h + slot * 5) % 7; var c = e.P(x, top, -0.62f); if (Basement.Driveway(c.x, c.z)) continue;
                         if (what == 0) EuroBench(k, c, yaw, wood, iron);
                         else if (what == 1) TrashCan(k, c);
                         else if (what == 2) { k.Box(Sf("concrete", north ? "#8E8A84" : "#C9A07A"), c + V(0, 0.24f, 0), V(1.5f, 0.48f, 0.55f), e.Turn, Vector2.one * 0.5f); for (int j = 0; j < 7; j++) Blooms(k, c + e.Turn * V(-0.6f + j * 0.2f, 0.5f, j % 2 * 0.16f - 0.08f), h + j); }
