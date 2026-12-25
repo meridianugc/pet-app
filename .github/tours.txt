@@ -1,8 +1,6 @@
+eyesguns
+gunfight
+tactics
+gunstuck
 flying
-longdrive
-drive
-viewsall
-eyes2
-drag
-stealth
 memory
