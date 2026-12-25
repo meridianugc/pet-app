@@ -11,6 +11,24 @@ namespace PocketPet
     /// better one is cut to size and goes in Resources/PocketPet/Places.
     public partial class Life
     {
+        /// The map file of a country that is built right now, with everything worth finding in it.
+        LandMap ReadLand(Abroad.Land land, Dictionary<string, Aurelia.DoorSpot> doors)
+        {
+            var m = LandMap.From(land, doors);
+            var ids = new Dictionary<string, string>();
+            var biz = land.Id == "italy" ? ItalyBiz : land.Id == "sweden" ? SwedenBiz : new string[0];
+            foreach (var id in biz) if (Ceo.Def(id) != null) ids[Ceo.Def(id).Name] = id;
+            var names = land.Id == "italy" ? Aurelia.HomeNames : Norrhamn.HomeNames;
+            for (int i = 0; i < names.Length; i++) ids[names[i]] = (land.Id == "italy" ? "italy" : "sweden") + i;
+            foreach (var p in AwayPlaces(land))
+            {
+                ids.TryGetValue(p.Name, out var id);
+                string cat = id == null ? p.Cat : Ceo.Def(id) != null ? "Shops" : "Home";
+                m.places.Add(new LandMap.Place { name = p.Name, cat = cat, pic = id == null ? AwayPic(p.Name, p.Pic, p.Cat) : null, id = id, x = p.At.x, z = p.At.z, sx = p.Go.x, sy = p.Go.y, sz = p.Go.z, face = p.Face });
+            }
+            return m;
+        }
+
         IEnumerator PlacePhotos(Func<string, float, IEnumerator> snap, string folder)
         {
             Hud.CloseModal(); You.ResetAll();
@@ -63,7 +81,7 @@ namespace PocketPet
                     yield return BuildLand(land, null);
                     Abroad.Here = land; Save.abroad = id; land.Root.gameObject.SetActive(true);
                     var doors = id == "italy" ? Aurelia.Doors : id == "sweden" ? Norrhamn.Doors : Norrland.Doors;
-                    File.WriteAllText(Path.Combine(folder, id + "-report.txt"), JsonUtility.ToJson(LandMap.From(land, doors)));
+                    File.WriteAllText(Path.Combine(folder, id + "-report.txt"), JsonUtility.ToJson(ReadLand(land, doors)));
                     foreach (var d in doors) if (d.Value.Ok) yield return Shoot((d.Key.StartsWith("home") ? (id == "italy" ? "italy" : "sweden") + d.Key.Substring(4) : d.Key), d.Value.Stand, d.Value.Face, land);
                 }
             Hud.Root.gameObject.SetActive(true);
