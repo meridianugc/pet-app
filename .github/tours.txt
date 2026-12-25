@@ -10,3 +10,4 @@ eyes1
 jump
 memory
 doorcheck2
+gas
