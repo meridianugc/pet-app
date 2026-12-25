@@ -151,7 +151,7 @@ namespace PocketPet
             if (ShopIn != null) ShopIn.Daylight(darkness);
             OutfittersTick();
 
-            bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && Hud.Walking && creator == null && !Sniping;
+            bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
             bool show = (CanFight || Deployed) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
@@ -798,7 +798,7 @@ namespace PocketPet
             bool hidden = HiddenAt(me);
             int cops = foes.FindAll(f => f.Team == 1 && f.Active).Count;
             copClock -= dt;
-            if (!hidden && !InCar && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0)
+            if (!hidden && !InCar && !PlaneUp && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0)
             {
                 copClock = 5.5f - Save.wanted * 0.5f;
                 for (int tries = 0; tries < 14; tries++)
@@ -907,6 +907,7 @@ namespace PocketPet
             ClearCruisers();
             if (jobKind >= 0) EndJob();
             if (InCar) ExitCar();
+            if (InPlane) LeavePlane();
             You.ResetAll();
             Save.wanted = 0;
             lostFor = 0;

@@ -16,7 +16,7 @@ namespace PocketPet
     ///
     /// MeshPack.Finish hands each shape over while the world is built (Take). Once the town stands, Open finds out
     /// who draws which one. The file stays from launch to launch; only shapes it doesn't have yet get written.
-    public static class ShapeShelf
+    public static partial class ShapeShelf
     {
         const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
         const int Smallest = 6000;                  // bytes: anything less isn't worth the trip
@@ -181,9 +181,10 @@ namespace PocketPet
             foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
             {
                 var m = f.sharedMesh;
-                if (m == null || !taken.TryGetValue(m, out var s)) continue;
+                if (m == null || !taken.TryGetValue(m, out var s)) { Loose(f, m); continue; }
                 if (!of.TryGetValue(s, out var l)) of[s] = l = new List<User>();
                 var r = f.GetComponent<MeshRenderer>(); string no = r == null ? "not drawn" : m.name != s.Name ? "used for copies" : Hidden(f.transform, root, within);
+                if (r != null && (no == null || !no.StartsWith("off"))) stands.Add(new Stand { S = s, R = r });
                 if (no != null) { if (!s.Fixed) { s.Fixed = true; why.TryGetValue(no, out long w); why[no] = w + s.Bytes; } continue; }
                 var b = Reach.Bounds(r);
                 l.Add(new User { F = f, R = r, T = f.transform, At = f.transform.position, Mid = b.center, Half = b.extents, Layer = f.gameObject.layer, Shadow = r.shadowCastingMode == ShadowCastingMode.ShadowsOnly ? ShadowSeen(f.gameObject.layer, b.size.y) : 0, Within = Limit(f.transform, root, within) });

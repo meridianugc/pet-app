@@ -60,7 +60,7 @@ namespace PocketPet
             }
             // The map of what's solid is kept only while somebody might shoot.
             bool fight = on || foes.Exists(f => f.Active && (f.Team != 1 || Save.wanted >= 2));
-            if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet)
+            if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet && !InPlane)
             {
                 var c = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
                 FightMap.Tick(c, c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);

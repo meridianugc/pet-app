@@ -188,9 +188,43 @@ namespace PocketPet
         static bool Woods(float x, float z, float h, float slope) =>
             h < 88 + 22 * Mathf.PerlinNoise(x / 90f, z / 90f) && slope < 0.8f && Mathf.PerlinNoise(x / 70f + 5, z / 70f + 2) > 0.36f && z > -600;
 
+        static float Grain(float x, float z) => Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 0.05f + Mathf.PerlinNoise(x * 0.3f, z * 0.3f) * 0.03f;
+
+        /// Snow, woods floor or bare rock, by height and steepness.
+        static Color SnowColor(float x, float z, float h, float s, float n)
+        {
+            var snow = new Color(0.90f + n, 0.92f + n, 0.955f + n * 0.5f);
+            var shade = new Color(0.80f + n, 0.84f + n, 0.88f + n);
+            // Rock lies in tilted beds: bands that follow the height, bent a little, with snow on the ledges.
+            float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 2.3f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
+            var rock = Color.Lerp(new Color(0.27f, 0.27f, 0.295f), new Color(0.55f, 0.525f, 0.49f), Mathf.Clamp01((band - 0.22f) * 1.9f)) * (0.84f + 0.32f * crack);
+            float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 0.72f, Mathf.PerlinNoise(bed * 0.95f + 40, crack * 0.7f))) * Mathf.InverseLerp(2.4f, 1.1f, s);
+            rock = Color.Lerp(rock, snow, ledge * 0.72f);
+            var c = Woods(x, z, h, s) && !Mtn.Valley.Contains(new Vector2(x, z)) ? shade : snow;
+            c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
+            // Wind-scoured rock bands up high.
+            if (h > 70) c = Color.Lerp(c, rock, 0.35f * Mathf.Clamp01((Mathf.PerlinNoise(x / 25f, z / 25f) - 0.55f) * 4) * Mathf.Clamp01(s * 2));
+            return c;
+        }
+
+        /// For the mountains past the edge of the map (Beyond): the same paint, turning to grass by green.
+        internal static bool PineLand(float x, float z, float h, float slope) => h > 4 && Woods(x, z, h, slope);
+        internal static Material SnowOver(Texture2D paint, Rect area)
+        {
+            var m = SnowGround(paint, area); if (m != null) return m;
+            m = new Material(Shapes.Mat(Color.white, 0.12f)) { mainTexture = paint }; m.mainTextureScale = new Vector2(2 / area.width, 2 / area.height); m.mainTextureOffset = new Vector2(-area.xMin / area.width, -area.yMin / area.height); return m;
+        }
+        internal static Color32 SnowPaint(float x, float z, float h, float s, float green)
+        {
+            float n = Grain(x, z); var c = SnowColor(x, z, h, s, n);
+            c = Color.Lerp(c, new Color(0.43f + n, 0.6f + n, 0.36f), Mathf.Max(green, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-560, -640, z))));
+            var l = c.linear * SnowDay; return snowReal ? (Color32)new Color(l.r / (2 * SnowR), l.g / (2 * SnowG), l.b / (2 * SnowB)) : (Color32)l;
+        }
+        static bool snowReal;
+
         Material MountainMat()
         {
-            const int W = 1536, H = 2228; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
+            const int W = 1536, H = 2228; bool real = snowReal = Surf.Get("snow", (Color?)null, 1, true) != null;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var px = new Color32[W * H];
             var f = Mtn.Field;
@@ -202,18 +236,7 @@ namespace PocketPet
                 {
                     float x = f.xMin + (i + 0.5f) / W * f.width, z = f.yMin + (j + 0.5f) / H * f.height;
                     float h = Mtn.Grid(x, z), s = Mtn.Slope(x, z);
-                    float n = Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 0.05f + Mathf.PerlinNoise(x * 0.3f, z * 0.3f) * 0.03f;
-                    var snow = new Color(0.90f + n, 0.92f + n, 0.955f + n * 0.5f);
-                    var shade = new Color(0.80f + n, 0.84f + n, 0.88f + n);
-                    // Rock lies in tilted beds: bands that follow the height, bent a little, with snow on the ledges.
-                    float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 2.3f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
-                    var rock = Color.Lerp(new Color(0.27f, 0.27f, 0.295f), new Color(0.55f, 0.525f, 0.49f), Mathf.Clamp01((band - 0.22f) * 1.9f)) * (0.84f + 0.32f * crack);
-                    float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 0.72f, Mathf.PerlinNoise(bed * 0.95f + 40, crack * 0.7f))) * Mathf.InverseLerp(2.4f, 1.1f, s);
-                    rock = Color.Lerp(rock, snow, ledge * 0.72f);
-                    var c = Woods(x, z, h, s) && !Mtn.Valley.Contains(new Vector2(x, z)) ? shade : snow;
-                    c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
-                    // Wind-scoured rock bands up high.
-                    if (h > 70) c = Color.Lerp(c, rock, 0.35f * Mathf.Clamp01((Mathf.PerlinNoise(x / 25f, z / 25f) - 0.55f) * 4) * Mathf.Clamp01(s * 2));
+                    float n = Grain(x, z); var c = SnowColor(x, z, h, s, n);
                     // The groomed runs: bright corduroy, and the packed sled trail.
                     if (x < -1440 && x > -1720 && z > 160 && z < 470 && Mtn.Groomed(x, z, 1.5f))
                         c = new Color(0.955f + n * 0.4f, 0.965f + n * 0.4f, 0.985f) * (0.975f + 0.025f * Mathf.Sin((x + z * 0.3f) * 3.1f));
