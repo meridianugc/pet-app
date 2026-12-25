@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Cloud screenshots of the rooms you can walk into (OnlyShots "insides", or one part of them:
-    /// "insides1" workplaces and shops, "insides2" and "insides3" businesses, "insides4" homes and nights out, "insides5" the towers).
+    /// "insides1" workplaces and shops, "insides2" and "insides3" businesses, "insides4" homes and nights out, "insides5" the towers, "insides6" the tower floors at eye height, room by room).
     public partial class Life
     {
         IEnumerator InsideShots(Func<string, float, IEnumerator> snap, string folder)
@@ -118,6 +118,28 @@ namespace PocketPet
                 yield return Floor(0, 1, "halden-lobby"); yield return Floor(0, 3, "tenant"); yield return Floor(0, 8, "food-court"); yield return Floor(0, 12, "tower-gym"); yield return Floor(0, 18, "security"); yield return Floor(0, 24, "executive");
                 yield return Floor(1, 1, "vantage-lobby"); yield return Floor(1, 6, "apartments"); yield return Floor(1, 23, "sky-lounge"); yield return Floor(1, 24, "penthouse");
                 yield return Floor(0, 25, "halden-roof"); yield return Floor(1, 2, "mail-room"); yield return Floor(1, 25, "vantage-roof"); yield return Floor(2, 1, "highrise-lobby"); yield return Floor(2, 2, "open-office"); yield return Floor(2, 3, "call-center"); yield return Floor(2, 25, "roof");
+                LeaveTower();
+            }
+            if (part == "6")
+            {
+                // The tower floors at eye height, room by room.
+                BuyTower(0, true); BuyTower(1, false); Hud.CloseModal();
+                IEnumerator Look(int kind, int f, string name, params (float x, float z, float yaw, float down)[] spots)
+                {
+                    if (!InTower || towerIn != kind) { if (InTower) LeaveTower(); EnterTower(kind, 1); } BuildFloor(kind, f);
+                    You.ResetAll(); You.Grid = Tower.Grid; You.Place(f == 1 ? Tower.O + V(14, 0, 2.4f) : Tower.CabOutside, f == 1 ? 0 : 180); TowerCamera(true);
+                    yield return snap(shot + "-" + name + "-walk-in", 2.5f); shot++;
+                    foreach (var s in spots) { var from = V(s.x, 1.65f, s.z); yield return Eye(Tower, name, from, from + Quaternion.Euler(s.down, s.yaw, 0) * Vector3.forward * 4, 66); }
+                    int r = 0, tris = 0; foreach (var m in Tower.GetComponentsInChildren<MeshFilter>(true)) { r++; if (m.sharedMesh != null) for (int i = 0; i < m.sharedMesh.subMeshCount; i++) tris += (int)m.sharedMesh.GetIndexCount(i) / 3; }
+                    log.AppendLine($"   {name}: {r} renderers, {tris} triangles");
+                }
+                yield return Look(1, 2, "pool", (16.2f, 10.6f, 235, 8), (1.4f, 9.9f, 110, 8), (2.4f, 13.6f, 0, 6), (24, 10, 330, 6), (24.5f, 7.6f, 210, 10));
+                yield return Look(1, 3, "laundry", (9.0f, 11.8f, 310, 8), (20.7f, 12, 40, 8), (16.5f, 9, 180, 8));
+                yield return Look(1, 6, "home1", (6.5f, 12.2f, 0, 6), (22.4f, 12, 10, 8), (7.4f, 6.9f, 190, 8), (21.2f, 6.6f, 170, 8)); yield return Look(1, 7, "home2", (6.4f, 12.2f, 0, 8), (22.4f, 12, 20, 8), (7.0f, 6.8f, 190, 8));
+                yield return Look(1, 24, "penthouse", (4.5f, 7.6f, 120, 8), (7.2f, 16, 190, 8), (1, 16.2f, 130, 8), (26.4f, 3.5f, 250, 8), (20.6f, 6.5f, 95, 8), (20.7f, 13, 60, 10), (17, 16, 130, 4));
+                yield return Look(1, 25, "vantage-roof", (18.6f, 4.4f, 40, 10), (1.5f, 13.2f, 120, 12), (24.5f, 3, 320, 8), (16, 14.2f, 265, 6));
+                yield return Look(0, 1, "halden-lobby", (14, 14.5f, 185, 6)); yield return Look(0, 2, "mail-room", (22, 1.2f, 350, 8)); yield return Look(0, 4, "tenant", (14, 12.5f, 160, 10)); yield return Look(0, 16, "conference", (10, 16.8f, 150, 8));
+                yield return Look(2, 1, "highrise-lobby", (14, 2, 0, 6)); yield return Look(2, 3, "highrise-office", (6.2f, 12.7f, 10, 10), (9.1f, 12.6f, 5, 8), (14, 13.4f, 300, 6));
                 LeaveTower();
             }
             CameraRig.ThirdPerson = true; ShopIn = null; You.Grid = null; You.Place(new Vector3(0, 0, -57), 0); Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds;
