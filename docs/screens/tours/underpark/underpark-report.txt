@@ -1,4 +1,4 @@
-ok    Wagon drives down and round, 0 bumps
+WRONG Wagon drives down and round, 1 bumps  4.2 at (34.5, 32.0, height -5.0)
 ok    park button: Park in bay 1
 ok    parked in garage 100 bay 0, you at (30.7, 26.8, height 0.0) feet -5.0
 ok    free bays you can't walk to: 0
@@ -6,9 +6,9 @@ ok    walked to the elevator, (23.0, 25.6, height 0.0)
 ok    floor buttons come up when you step in
 ok    on floor 24
 ok    back in the garage, (23.0, 25.6, height 0.0) feet -5.0
-  camera (23.4, 22.9, height -1.8) turned (19, 0, 0) mode Overview shoulder True follows You you face 0 riding False
+  camera (23.4, 24.4, height -3.1) turned (10, 0, 0) mode Overview shoulder True follows You you face 0 riding False
 ok    walked up the ramp to the street, (39.6, -2.0, height 0.0) feet 0.0
 ok    after a restart the car is at (29.4, 26.8, height -5.0)
 ok    Hauler drives down and round, 0 bumps
 ok    Hauler drives back out, 0 bumps ends (39.8, -16.1, height 0.0)
-ALL OK
+1 WRONG
