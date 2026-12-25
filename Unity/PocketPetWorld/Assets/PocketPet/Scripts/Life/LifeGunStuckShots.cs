@@ -91,6 +91,7 @@ namespace PocketPet
             Clean("bought both lots, through a whole day");
             yield return snap("970b-estate", 0.5f);
             Check("no aim ring with the estate", !ringUp(), "ring " + ringUp());
+            You.Place(spot, 0); Rig.Snap(); yield return null;      // the last walk can end facing the kitchen's half wall
             yield return Walk();
             Check("the joystick walks you with the estate", walked > 0.4f, walked.ToString("0.00") + " m");
 

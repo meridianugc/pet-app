@@ -86,7 +86,7 @@ namespace PocketPet
             {
                 name = Ceo.Name(rng), role = Mathf.Clamp(role, 0, d.Roles.Length - 1),
                 skill = rng.Next(lo, hi + 1), speed = rng.Next(lo, hi + 1), charm = rng.Next(lo, hi + 1), honesty = rng.Next(2, 11),
-                morale = 60 + rng.Next(25), model = rng.Next(1000),
+                morale = 60 + rng.Next(25), model = rng.Next(1000), level = 1,
             };
             w.ask = WageFor(d, w);
             w.wage = w.ask;
@@ -103,6 +103,7 @@ namespace PocketPet
             E.paidDay = Save.day;
             int total = 0, washed = 0;
             var notes = new List<string>();
+            grew = 0; grewBest = null;
             foreach (var b in E.owned)
             {
                 var d = Ceo.Def(b.id);
@@ -118,7 +119,13 @@ namespace PocketPet
             string head = "Empire: " + Money(total) + " yesterday across " + E.owned.Count + (E.owned.Count == 1 ? " business" : " businesses") + (washed > 0 ? ", $" + washed.ToString("N0") + " cleaned" : "") + ".";
             Toast(head, total < 0);
             foreach (var n in notes) Toast(n);
+            if (grew > 0) Toast((grew == 1 ? "" : grew + " of your staff leveled up. ") + grewBest.name + " at " + grewAt + " is now level " + grewBest.level + ", " + StaffGrowth.Title(grewBest.level) + ".");
         }
+
+        // Who leveled up last night, for one line in the morning instead of one per person.
+        int grew;
+        BizWorker grewBest;
+        string grewAt;
 
         float PriceRatio(BizState b, BizDef d)
         {
@@ -150,7 +157,7 @@ namespace PocketPet
         {
             float cap = 0;
             foreach (var w in b.staff)
-                cap += d.PerStaff * (0.55f + w.skill * 0.06f + w.speed * 0.045f) * (0.55f + w.morale / 220f);
+                cap += d.PerStaff * (0.55f + w.skill * 0.06f + w.speed * 0.045f) * (0.55f + w.morale / 220f) * (w.level >= StaffGrowth.QuickHands ? 1.1f : 1);
             if (d.Id == "bolt" && Has(b, 1)) cap *= 1.1f;
             return cap;
         }
@@ -159,7 +166,7 @@ namespace PocketPet
         {
             float skill = 5, morale = 60;
             if (b.staff.Count > 0) { skill = 0; morale = 0; foreach (var w in b.staff) { skill += (w.skill + w.charm) / 2f; morale += w.morale; } skill /= b.staff.Count; morale /= b.staff.Count; }
-            float t = 3.0f + Ceo.SupplierStars[b.supplier] + (skill - 5) * 0.14f + (morale - 60) / 120f;
+            float t = 3.0f + Ceo.SupplierStars[b.supplier] + (skill - 5) * 0.14f + (morale - 60) / 120f + StaffGrowth.LegendStars(b);
             float r = PriceRatio(b, d);
             if (r > 1.15f) t -= (r - 1.15f) * 3;
             if (r < 0.85f) t += (0.85f - r) * 1.2f;
@@ -202,7 +209,7 @@ namespace PocketPet
             float cap = Capacity(b, d);
             float served = Mathf.Min(demand, cap);
             float lost = demand - served;
-            float revenue = served * Ticket(b, d) + b.bonus;
+            float revenue = served * Ticket(b, d) * StaffGrowth.Upsell(b) + b.bonus;
             float cogs = served * CostShare(b, d);
             int wages = 0; foreach (var w in b.staff) wages += w.wage;
             int ads = Ceo.AdCost[b.ads];
@@ -232,6 +239,11 @@ namespace PocketPet
                 if (load > 1.2f) w.morale -= 3;
                 if (load < 0.6f) w.morale -= 1;   // bored
                 w.morale = Mathf.Clamp(w.morale, 0, 100);
+                if (StaffGrowth.EndOfDay(b, d, w, load, Save.day) > 0)
+                {
+                    grew++;
+                    if (grewBest == null || w.level > grewBest.level) { grewBest = w; grewAt = d.Name; }
+                }
                 if (w.morale < 20 && rng.NextDouble() < 0.35) { notes.Add(w.name + " quit " + d.Name + " (morale was " + w.morale + ")."); b.staff.RemoveAt(i); }
             }
             // The rival gets stronger when you're weak and weaker when you're great.
@@ -588,6 +600,7 @@ namespace PocketPet
             b.visit = Save.day;
             b.stars = Mathf.Min(5, b.stars + 0.04f);
             BizMorale(b, 2);
+            foreach (var w in b.staff) StaffGrowth.Learn(d, w, 2, Save.day);     // they pick things up working next to you
             Toast("You worked a shift at " + d.Name + ": +$" + extra.ToString("N0") + " in sales today, and the team liked seeing the boss on the floor.");
         }
 
