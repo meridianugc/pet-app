@@ -2,9 +2,9 @@ PASS  half of the Vipers down, the rest run  (3 of 3 ran)
 PASS  Iron Jacks: one keeps you down  (pinned True)
 PASS  and another comes round the side  (51 degrees round)
 PASS  1104-grenade: one less in your pocket  (5 to 4)
-PASS  1104-grenade: it hurts  (one down, two down)
+PASS  1104-grenade: it hurts  (one down, two 70)
 PASS  1106-molotov: one less in your pocket  (5 to 4)
-FAIL  1106-molotov: it hurts  (one 61, two 16)
+PASS  1106-molotov: it hurts  (one 16, two 61)
 PASS  two officers get out behind their doors  (2 officers, 2 doors)
 PASS  they tell you to drop it  (told True)
 PASS  and don't shoot yet  (shot False)
@@ -16,8 +16,8 @@ PASS  close together  (3.0 m)
 PASS  the shield stops bullets  (shield 420 to 390)
 PASS  a flashbang blinds you  (blind True)
 PASS  your crew gets behind something  (3 of 3)
-FAIL  push up: they go forward  (-6.2 m)
-PASS  fall back: they come back  (-10.7 m)
+FAIL  push up: they go forward  (-4.9 m)
+PASS  fall back: they come back  (-7.9 m)
 PASS  you're out of the window  (gun True)
 PASS  tires go flat  (flat 2)
 PASS  you can shoot from it  (5 rounds)
@@ -25,10 +25,10 @@ PASS  ducking hides you  (up False)
 PASS  the police car is gone and a wreck is left  (1 wrecks)
 PASS  a warning to get out  (yes)
 PASS  the same car comes back  (Brook Wagon, was Brook Wagon)
-MEM   before the shootout           477 MB, objects 86654
-INFO  330 frames, 1836 ms each, slowest 1990 ms (this machine has no graphics card)
-MEM   after the shootout            480 MB, objects 87163
-PASS  the shootout stays light  (+3 MB)
+MEM   before the shootout           476 MB, objects 85847
+INFO  330 frames, 1761 ms each, slowest 1838 ms (this machine has no graphics card)
+MEM   after the shootout            480 MB, objects 86678
+PASS  the shootout stays light  (+4 MB)
 PASS  no errors  (0
 )
-2 FAILED
+1 FAILED
