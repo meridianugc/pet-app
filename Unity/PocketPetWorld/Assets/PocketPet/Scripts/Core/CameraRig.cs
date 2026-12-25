@@ -4,7 +4,7 @@ namespace PocketPet
 {
     /// A dollhouse camera: drag with one finger to slide around the house, pinch to zoom,
     /// twist with two fingers to turn. It glides smoothly and can follow the pet.
-    public class CameraRig : MonoBehaviour
+    public partial class CameraRig : MonoBehaviour
     {
         public Camera Cam { get; private set; }
         public Vector3 Focus;
@@ -54,6 +54,7 @@ namespace PocketPet
             rig.Cam.backgroundColor = Shapes.Hex("#BFE3F5");
             camGo.AddComponent<AudioListener>();
             rig.Apply(true);
+            go.AddComponent<EyeView>().Rig = rig;
             return rig;
         }
 
@@ -164,7 +165,7 @@ namespace PocketPet
         }
 
         /// The gun jumps: most of it settles back by itself, the rest you pull down again.
-        public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(-35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
+        public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(Eyes ? -78 : -35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
 
         void HandleGun(bool overUi)
         {
@@ -274,6 +275,11 @@ namespace PocketPet
         {
             if (Mode == View.Scope) return;
             Apply(false);
+            if (!EyesWanted) Sway();
+        }
+
+        void Sway()
+        {
             if (Woozy > 0.001f)
             {
                 float t = Time.time, a = Woozy;
@@ -287,6 +293,7 @@ namespace PocketPet
             if (Mode == View.Chase && Walker != null) { ApplyChase(snap); return; }
             if (Cam.fieldOfView != 42) Cam.fieldOfView = snap ? 42 : Mathf.MoveTowards(Cam.fieldOfView, 42, Time.unscaledDeltaTime * 30);
             if (Mode != View.Overview && Walker != null) { ApplyClose(snap); return; }
+            if (EyesWanted) { if (snap) ApplyEyes(true); return; }      // otherwise EyeView does it, once the body has moved
             if (Shoulder) { ApplyShoulder(snap); return; }
             wasShoulder = false;
             if (Cam.nearClipPlane < 0.3f) Cam.nearClipPlane = 0.3f;
@@ -353,12 +360,14 @@ namespace PocketPet
 
         /// On foot outdoors the camera sits just behind you, over your shoulder. Pinch out past the limit
         /// for the old high view; pinch back in to return. Remembered between sessions.
+        /// How far into aiming the view is, 0 to 1.
+        public static float EyeAim { get; private set; }
         public static bool ThirdPerson
         {
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
             set { PlayerPrefs.SetInt("cam3p", value ? 1 : 0); }
         }
-        public bool Shoulder => (Gun || (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null))) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
+        public bool Shoulder => (Gun || EyesWanted || StepBack && FirstPerson || (Indoors ? CloseInside : (ThirdPerson || InRoom || ParkingGarage.OnFoot || Hall.In != null) && (Outdoors || Hall.In != null))) && Mode == View.Overview && FollowTarget != null && Avatar.Player != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         /// Inside a shop that's open to the street: always the close camera, and it stays in the room.
         static bool InRoom => Avatar.Player != null && Town.RoomAt(Avatar.Player.position, out _, out _);
         /// Inside a workplace, shop or home: over your shoulder at eye level, or pinched all the way out,
@@ -373,7 +382,7 @@ namespace PocketPet
         /// Just walked in: stand behind you at the door, looking this way into the room.
         public void EnterRoom(float yaw)
         {
-            if (!Indoors || !CloseInside || Mode != View.Overview) return;
+            if (!Indoors || !(CloseInside || FirstPerson) || Mode != View.Overview) return;
             FollowTarget = Avatar.Player; ShoulderDistance = Mathf.Min(ShoulderDistance, 2.7f); ShoulderPitch = 8;
             ShoulderFrom(yaw); Snap();
         }
@@ -385,6 +394,7 @@ namespace PocketPet
 
         void ZoomBy(float factor)
         {
+            if (EyesWanted) { PinchEyes(factor); return; }
             if (Shoulder)
             {
                 ShoulderDistance *= factor;
@@ -395,7 +405,9 @@ namespace PocketPet
                     ThirdPerson = false; Distance = 11; Pitch = 42; ShoulderDistance = ShoulderMax;
                     return;
                 }
-                ShoulderDistance = Mathf.Clamp(ShoulderDistance, ShoulderMin, ShoulderMax + 0.6f);
+                // Pinched all the way in: through your own eyes.
+                if (ShoulderDistance < ShoulderMin - 0.3f && PlayerView) { ShoulderDistance = 2.7f; SetFirstPerson(true); return; }
+                ShoulderDistance = Mathf.Clamp(ShoulderDistance, ShoulderMin - 0.35f, ShoulderMax + 0.6f);
                 return;
             }
             Distance *= factor;
@@ -414,6 +426,7 @@ namespace PocketPet
 
         void TiltBy(float d)
         {
+            if (Eyes) { ShoulderPitch = Mathf.Clamp(ShoulderPitch + d * 1.5f, -78, 78); return; }
             if (Shoulder) { ShoulderPitch = Mathf.Clamp(ShoulderPitch + d, -35, 62); return; }
             Pitch = Mathf.Clamp(Pitch + d, MinPitch, 75);
         }

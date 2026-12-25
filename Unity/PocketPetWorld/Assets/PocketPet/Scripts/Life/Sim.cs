@@ -195,6 +195,8 @@ namespace PocketPet
 
         public void Place(Vector3 at, float yaw) { HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
+        /// Walking somewhere by yourself, to something tapped.
+        public bool OnPath => path.Count > 0;
         public bool Moving => path.Count > 0 || driveInput.sqrMagnitude > 0.01f;
 
         // ---------- Doing ----------

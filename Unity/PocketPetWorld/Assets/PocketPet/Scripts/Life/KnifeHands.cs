@@ -118,6 +118,13 @@ namespace PocketPet
             if (doing == Move.Stab || doing == Move.Slash || doing == Move.Back) Turn(abdomen, right, 10 * Mathf.Sin(Mathf.Clamp01(t * 1.3f) * Mathf.PI) * b);
 
             var mid = (upper[0].position + upper[1].position) / 2;
+            // Through your own eyes, the hands work in front of the view, wherever you look.
+            var eye = body.transform == Avatar.Player ? CameraRig.EyeCam : null;
+            if (eye != null && (doing == Move.None || doing == Move.Slash || doing == Move.Back || doing == Move.Stab || doing == Move.Block || doing == Move.Throw || doing == Move.Whistle))
+            {
+                yaw = eye.rotation; mid = eye.position + yaw * V(0, 0.02f, 0);
+                fwd = yaw * Vector3.forward; right = yaw * Vector3.right; up = yaw * Vector3.up;
+            }
             Vector3 P(Vector3 v) => mid + yaw * v;
 
             // At your side, or up in front of you.

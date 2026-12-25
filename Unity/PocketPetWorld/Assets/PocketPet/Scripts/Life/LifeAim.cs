@@ -134,7 +134,7 @@ namespace PocketPet
         }
 
         /// How high the gun is, for where a bullet starts.
-        float GunHeight => Mathf.Max(0.45f, 1.42f - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
+        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
 
         // ---------- The help ----------
 

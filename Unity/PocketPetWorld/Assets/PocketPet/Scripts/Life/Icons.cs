@@ -24,6 +24,8 @@ namespace PocketPet
                 "skills" => (x, y) => Mathf.Min(Box(x, y, -0.36f, -0.3f, 0.12f, 0.24f, 0.04f), Mathf.Min(Box(x, y, 0, -0.12f, 0.12f, 0.42f, 0.04f), Box(x, y, 0.36f, 0.06f, 0.12f, 0.6f, 0.04f))),
                 "walk" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.56f)) - 0.07f, Circle(x, y, 0.12f, 0.12f, 0.24f)),
                 "find" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.4f)) - 0.07f, Mathf.Min(Circle(x, y, 0, 0, 0.12f), Mathf.Min(Box(x, y, 0, 0.6f, 0.06f, 0.18f, 0.02f), Mathf.Min(Box(x, y, 0, -0.6f, 0.06f, 0.18f, 0.02f), Mathf.Min(Box(x, y, 0.6f, 0, 0.18f, 0.06f, 0.02f), Box(x, y, -0.6f, 0, 0.18f, 0.06f, 0.02f)))))),
+                "eye" => (x, y) => Mathf.Min(Mathf.Max(Mathf.Abs(Mathf.Max(Circle(x, y, 0, -0.42f, 0.8f), Circle(x, y, 0, 0.42f, 0.8f))) - 0.055f, Mathf.Abs(x) - 0.76f), Circle(x, y, 0, 0, 0.19f)),
+                "person" => (x, y) => Mathf.Min(Circle(x, y, 0, 0.46f, 0.21f), Mathf.Min(Box(x, y, 0, -0.06f, 0.24f, 0.26f, 0.1f), Mathf.Min(Box(x, y, -0.12f, -0.46f, 0.09f, 0.26f, 0.06f), Box(x, y, 0.12f, -0.46f, 0.09f, 0.26f, 0.06f)))),
                 "close" => (x, y) => Mathf.Min(Rot(x, y, 45, (a, b) => Box(a, b, 0, 0, 0.08f, 0.5f, 0.04f)), Rot(x, y, -45, (a, b) => Box(a, b, 0, 0, 0.08f, 0.5f, 0.04f))),
                 "run" => (x, y) => Mathf.Min(Chevron(x + 0.2f, y), Chevron(x - 0.22f, y)),
                 "home" => (x, y) => Mathf.Min(Box(x, y, 0, -0.22f, 0.42f, 0.36f, 0.04f), Rot(x, y - 0.2f, 45, (a, b) => Box(a, b, 0, 0, 0.42f, 0.42f, 0.04f))),
