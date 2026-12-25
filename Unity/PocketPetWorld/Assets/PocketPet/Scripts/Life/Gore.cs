@@ -196,13 +196,13 @@ namespace PocketPet
 
         /// Drops a person as a physics ragdoll, shoved along the shot. They stay where they fall. Hold is how long their
         /// muscles keep fighting it: nothing after a head shot, a second or so for somebody trying to stay up.
-        public static void Ragdoll(Avatar body, Vector3 at, Vector3 dir, float force = 1, float hold = 0.55f)
+        public static void Ragdoll(Avatar body, Vector3 at, Vector3 dir, float force = 1, float hold = 0.55f, bool tips = false)
         {
             if (body == null || body.Limp) return;
             var rig = body.gameObject.GetComponent<Ragdoll>();
             if (rig == null) rig = body.gameObject.AddComponent<Ragdoll>();
             if (!rig.Build(body)) return;
-            rig.Hold = hold;
+            rig.Hold = hold; rig.Tip = tips ? new Vector3(dir.x, 0, dir.z).normalized : Vector3.zero;
             rig.Push(at, dir, force);
         }
 
@@ -413,6 +413,8 @@ namespace PocketPet
         readonly List<(Rigidbody arm, Transform tip)> arms = new List<(Rigidbody, Transform)>();
         /// Seconds until the body has gone slack.
         public float Hold = 0.55f;
+        /// Which way they tip over if they end up sitting there with nothing behind them.
+        public Vector3 Tip;
         Avatar avatar;
         GameObject floor;
         float since;
@@ -565,6 +567,7 @@ namespace PocketPet
             if (settled || bodies.Count == 0) return;
             since += Time.fixedDeltaTime;
             Fight();
+            if (Tip != Vector3.zero && since > 0.45f) TipOver();
             float v = 0;
             foreach (var rb in bodies) if (rb != null) v = Mathf.Max(v, rb.linearVelocity.sqrMagnitude);
             // Safety net: if a limb ever pulls loose from the body, fall back to the death clip.
@@ -577,6 +580,18 @@ namespace PocketPet
                 foreach (var rb in bodies) if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
                 if (floor != null) Destroy(floor);
             }
+        }
+
+        /// A dead body doesn't balance on its backside: the upper half goes on over.
+        void TipOver()
+        {
+            Rigidbody hips = null, chest = null, head = null;
+            foreach (var rb in bodies) if (rb != null) { if (rb.name == "Hips") hips = rb; else if (rb.name == "Torso") chest = rb; else if (rb.name == "Head") head = rb; }
+            if (hips == null || chest == null || head == null) return;
+            var up = head.worldCenterOfMass - hips.worldCenterOfMass; float tall = up.y / Mathf.Max(0.05f, up.magnitude);
+            if (tall < 0.3f) return;
+            up.y = 0; var way = up.magnitude > 0.12f ? up.normalized : Tip; float v = 7 * tall * Time.fixedDeltaTime;
+            chest.linearVelocity += way * v; head.linearVelocity += way * v * 1.5f; hips.linearVelocity -= way * v * 0.4f;
         }
 
         /// The last of their strength: every limb is pulled back toward how it was, weaker and weaker, and the hands go
