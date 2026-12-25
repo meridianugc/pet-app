@@ -281,6 +281,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("street lights");
             TickBoards();
             TickTunnel();
             TickPalm();

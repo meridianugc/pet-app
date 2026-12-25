@@ -273,6 +273,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            using var part = FrameParts.In("camera");
             if (Mode == View.Scope) return;
             Apply(false);
             if (!EyesWanted) Sway();

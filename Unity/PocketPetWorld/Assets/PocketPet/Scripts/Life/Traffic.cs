@@ -176,6 +176,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("traffic");
             float dt = Time.deltaTime;
             if (dt <= 0 || Paused) return;
             foreach (var d in drivers) Step(d, dt);
