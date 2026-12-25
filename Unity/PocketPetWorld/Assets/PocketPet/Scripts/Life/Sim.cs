@@ -342,7 +342,7 @@ namespace PocketPet
             else if (Lying)
             {
                 Look.Play("idle");
-                blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
+                blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.11f, -0.6f), new Vector3(1.15f, 0.4f, 1.45f), Shapes.Mat(Shapes.Hex("#7F9BBF"), 0.08f), "Blanket", false, 0.17f);      // thick enough to cover your toes
             }
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
             if (job.Act.Prop != null) Hold(job.Act.Prop);
