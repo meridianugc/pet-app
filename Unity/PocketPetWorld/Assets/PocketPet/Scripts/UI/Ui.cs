@@ -9,7 +9,7 @@ namespace PocketPet
     {
         static Font font;
         static Font boldFont;
-        static Font signFont;
+        static Font signFont, boardFont;
         static Sprite rounded, circle;
 
         public static readonly Color Ink = Shapes.Hex("#2E2440");
@@ -20,7 +20,20 @@ namespace PocketPet
         public static Font Font => font ??= Pick(new[] { "AvenirNext-DemiBold", "Avenir Next Demi Bold", "Avenir Next", "Helvetica Neue", "Arial" });
         public static Font Bold => boldFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
         /// The same letters as Bold on a texture of their own, for signs out in the world, so a street full of them can't push the screen's text off its texture.
-        public static Font SignFont => signFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
+        public static Font SignFont => signFont ??= Lettered(Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" }));
+        /// And once more for the lit boards over the highway: they try many sizes for every new message, which would fill the signs' texture and spoil their letters.
+        public static Font BoardFont => boardFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
+
+        /// The two sizes Town.Sign draws at.
+        public const int SignSmall = 40, SignBig = 88;
+        const string SignLetters = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÀÈÉÌÒÙàèéìòùÄÅÖäåö.,:;!?&'’\"+-–/()#$%·";
+
+        /// Puts every letter a sign can need on the texture at once, so it's settled before the first sign is drawn.
+        static Font Lettered(Font f)
+        {
+            f.RequestCharactersInTexture(SignLetters, SignBig); f.RequestCharactersInTexture(SignLetters, SignSmall);
+            return f;
+        }
 
         static Font Pick(string[] names)
         {
