@@ -114,7 +114,8 @@ namespace PocketPet
             public readonly List<EuroTreeSpot> Trees = new List<EuroTreeSpot>();
             public readonly List<(Vector3 at, int kind, float yaw)> Posts = new List<(Vector3, int, float)>();
             public readonly List<EuroFace> Faces = new List<EuroFace>();
-            public GameObject Go; public Kit K, Glow; public Kit[] Shades; public int Made; public bool Ready;
+            public GameObject Go, Skyline; public Kit K, Glow; public Kit[] Shades;      // Skyline: what stands here while the block itself doesn't (TownEuroFar.cs)
+            public int Made; public bool Ready;
             public readonly List<Mesh> Own = new List<Mesh>(); public readonly List<Renderer> Glows = new List<Renderer>();
         }
 
@@ -240,7 +241,7 @@ namespace PocketPet
         {
             WoodClear(l);
             if (!euroLands.TryGetValue(l, out var list)) return;
-            foreach (var b in list) EuroDown(b);
+            foreach (var b in list) { SkylineDown(b); EuroDown(b); }
             euroLands.Remove(l); euroOpen = null;
             var gone = new List<(Abroad.Land, Vector2Int)>(); foreach (var k in euroLoose.Keys) if (k.Item1 == l) gone.Add(k); foreach (var k in gone) euroLoose.Remove(k);
             // Only this country's: another one may be up already.
@@ -282,7 +283,7 @@ namespace PocketPet
             if (euroRootOf != l || euroRoot == null)
             {
                 // Off the train in another country: the streets you left come down, these go under their own country.
-                foreach (var other in euroLands) foreach (var b in other.Value) if (b.Go != null || b.K != null || b.Ready) EuroDown(b);
+                foreach (var other in euroLands) foreach (var b in other.Value) { SkylineDown(b); if (b.Go != null || b.K != null || b.Ready) EuroDown(b); }
                 if (euroRoot != null) Object.Destroy(euroRoot.gameObject);
                 euroRoot = new GameObject("Streets of " + l.Name).transform; euroRoot.SetParent(l.Root, false); euroRootOf = l; Shader.SetGlobalVector("_CityShadeAt", Vector4.zero);
             }
@@ -334,6 +335,7 @@ namespace PocketPet
                 }
             }
             euroNight = night;
+            SkylineTick(list, eye, now);
             euroSight.Look(eye, now);
         }
 

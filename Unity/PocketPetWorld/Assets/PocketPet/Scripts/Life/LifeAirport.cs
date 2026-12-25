@@ -127,13 +127,23 @@ namespace PocketPet
         {
             if (id == "") return airHome;
             if (airAbroad.TryGetValue(id, out var w)) return w;
+            WarmTerminal(id, false); w = airComing; airComing = null;
+            w.FinishBuilding(); WireTerminal(w, id);
+            return airAbroad[id] = w;
+        }
+
+        /// The terminal abroad you're about to need, going up a piece at a time while you're still in the air.
+        Workplace airComing; string airComingTo;
+
+        void WarmTerminal(string id, bool some = true)
+        {
+            if (id == "" || airAbroad.ContainsKey(id)) return;
+            if (airComing != null && airComingTo == id) { if (some) airComing.BuildSome(); return; }
+            if (airComing != null) Destroy(airComing.gameObject);
             Workplace.NextAir = StyleFor(id);
             int i = Abroad.Lands.FindIndex(l => l.Id == id);
-            w = Workplace.Build(transform, "airport", new Vector3(5350 + i * 150, 0, 30));
+            airComingTo = id; airComing = Workplace.Build(transform, "airport", new Vector3(5350 + i * 150, 0, 30));
             Workplace.NextAir = null;
-            WireTerminal(w, id);
-            airAbroad[id] = w;
-            return w;
         }
 
         void WireTerminal(Workplace w, string where)
@@ -155,18 +165,10 @@ namespace PocketPet
             w.BackToCheckIn.Add(new Act { Name = "Leave", Minutes = 0, Blocked = s => arriving ? "Show your passport first" : null, OnDone = l => { l.Save.cleared = false; l.You.ResetAll(); l.You.Place(w.LandsideIn, 180); } });
             w.Passport.Add(new Act { Name = "Show your passport", Minutes = 1, Line = "Here you go.", Blocked = s => arriving ? null : "This line is for arriving passengers", OnDone = l => l.PassportDone(w, where) });
             w.BagClaim.Add(new Act { Name = "Grab your bag", Minutes = 2, Anim = "pickup", Loop = false, Line = "That's mine!", Done = "Got your bag. The exit's on your left." });
-            WireShops(w);
+            WireShops(w); FillBoards(w, where);
             if (w.BridgeDoorA != null) w.BridgeDoorA.Add(new Act { Name = "Walk over the bridge to Gates A", Door = true, Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorA) });
             if (w == airHall) return;      // home's gates and shops are out in the concourses
             WireGates(w, where, 0);
-            w.GateFood.Add(new Act { Name = "Burger and fries · $16", Minutes = 15, Cost = 16, Main = Need.Hunger, Gain = 180, Prop = "plate", Line = "Airport prices..." });
-            w.GateFood.Add(new Act { Name = "Pasta to go · $14", Minutes = 15, Cost = 14, Main = Need.Hunger, Gain = 160, Prop = "plate" });
-            w.CoffeeBar.Add(new Act { Name = "Coffee · $6", Minutes = 8, Cost = 6, Main = Need.Energy, Gain = 120, Prop = "mug", Line = "Big one, please." });
-            w.AirBar.Add(new Act { Name = "Have a drink · $12", Minutes = 20, Cost = 12, Main = Need.Fun, Gain = 70, Also = new[] { (Need.Social, 40f) }, Prop = "mug", Line = "Cheers to the trip." });
-            w.DutyFree.Add(new Act { Name = "Buy perfume as a gift · $85", Minutes = 5, Cost = 85, Main = Need.Fun, Gain = 60, Done = "Gift wrapped. Someone will love it." });
-            w.DutyFree.Add(new Act { Name = "Buy a neck pillow · $25", Minutes = 3, Cost = 25, Main = Need.Fun, Gain = 30, Done = "Comfy. The flight just got better." });
-            w.AirLounge.Add(new Act { Name = "Relax in the lounge", Minutes = 30, Main = Need.Energy, Gain = 90, Also = new[] { (Need.Hunger, 160f), (Need.Fun, 60f) }, Pose = Pose.Sit,
-                Blocked = s => s.ticketClass >= 1 && s.checkedIn ? null : "Business and First Class passengers only", Line = "Free snacks. Fancy." });
         }
 
         void WireCabin()
@@ -235,6 +237,27 @@ namespace PocketPet
             return true;
         }
 
+        int boardSlot = -1;
+
+        /// The flights on a terminal's boards: yours and the ones you can take first, then the rest.
+        void FillBoards(Workplace w, string where)
+        {
+            boardSlot = Mathf.FloorToInt(Save.minute / 5); string was = Save.abroad;
+            try
+            {
+                Save.abroad = where; var flights = Departing(); flights.Sort((a, b) => (a.Dest != null ? 0 : 1) != (b.Dest != null ? 0 : 1) ? (a.Dest != null ? -1 : 1) : 0);
+                var outgoing = new List<string>(); var incoming = new List<string>();
+                foreach (var f in flights)
+                {
+                    if (outgoing.Count == 5) break;
+                    outgoing.Add((f.Mine ? "* " : "  ") + BoardLine(f)); int i = incoming.Count, back = (f.Minute + 1440 - 55) % 1440;
+                    incoming.Add("  " + BoardLine(new BoardFlight { Minute = back, City = f.City, Code = f.Code, Gate = f.Gate, Status = i < 2 ? "BELT " + (i + 1) : i == 2 ? "LANDED" : "ON TIME" }));
+                }
+                foreach (var b in w.Boards) b.text = string.Join("\n", b.transform.parent.parent.name == "Board " + w.Air.Arrivals ? incoming : outgoing);
+            }
+            finally { Save.abroad = was; }
+        }
+
         void LeaveTerminal()
         {
             var land = Abroad.Here;
@@ -243,12 +266,12 @@ namespace PocketPet
             You.Grid = null;
             var curb = land == null ? terminalOut : null;
             terminalOut = null;
-            var p = land == null ? curb ?? PocketPet.Town.TerminalStand : land.DoorStand;
+            var p = land == null ? curb ?? PocketPet.Town.TerminalStand : land.DoorStand + new Vector3(2.4f, 0, 6.5f);   // out from under the roof and beside its column, the doors behind you
             if (p.z < PocketPet.Town.TermS) curb = null;       // the plaza, not a curb
             You.Place(p, curb != null ? (curb.Value.x < 300 ? 270 : 90) : land == null ? 180 : 0);
             Rig.Mode = CameraRig.View.Overview;
             Rig.Bounds = Town.CamBounds;
-            Rig.Focus = p; Rig.Yaw = land == null ? 0 : 180; Rig.Pitch = curb != null ? 8 : 30; Rig.Distance = curb != null ? 7 : 20;
+            Rig.Focus = p; Rig.Yaw = 0; bool low = curb != null || land != null; Rig.Pitch = low ? 8 : 30; Rig.Distance = low ? 6 : 20;
             Rig.FollowTarget = You.transform;
             Rig.Snap();
             if (land != null) Abroad.Stream(p, true);
@@ -491,7 +514,7 @@ namespace PocketPet
             const float Approach = 11f;
             while (t < Approach + 9)
             {
-                float dt = Time.deltaTime; t += dt;
+                float dt = Time.deltaTime; t += dt; if (Time.frameCount % 6 == 0) WarmTerminal(to);
                 Vector3 jp; float p;
                 if (t < Approach)
                 {
@@ -743,6 +766,8 @@ namespace PocketPet
         void AirportTick()
         {
             HallTick();
+            if (airIn != null && ShopIn == airIn && airIn.Boards.Count > 0 && boardSlot != Mathf.FloorToInt(Save.minute / 5)) FillBoards(airIn, Save.abroad);
+            AwayTrafficTick();
             if (flying) return;
             var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             // Came home another way (the vault's car lift or tunnels from a home abroad).

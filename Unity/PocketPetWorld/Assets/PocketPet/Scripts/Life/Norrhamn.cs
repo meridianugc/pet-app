@@ -117,6 +117,15 @@ namespace PocketPet
             People(); yield return null;
 
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
+            yield return AbroadFar.Build(L, (x, z) =>
+            {
+                var q = new Vector2(x, z); float h = Height(x, z);
+                if (South.Contains(q)) return (x > SX0 && z < -400 ? cobble : grass, h);
+                if (Norrmalm.Contains(q)) return (x > NX0 - 20 && x < NX1 + 20 && z < NZ1 + 20 ? cobble : grass, h);
+                if (Djuro.Contains(q)) return (grass, h);
+                foreach (var r in new[] { StadsTip, Gamla, Riddaro, Skepps }) if (r.Contains(q)) return (cobble, h);
+                return (water, Town.OceanY);
+            }, kits => { for (int i = 0; i < Islets.Count; i++) IsletTop(kits(Islets[i].center.x, Islets[i].center.y), Islets[i], i); });
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 
@@ -181,8 +190,8 @@ namespace PocketPet
         {
             // The water in 200 m tiles, a little under the quays.
             for (float x = -3000; x < 3000; x += 200)
-                for (float z = -1500; z < 1500; z += 200)
-                    K(x + 100, z + 100).Ground(water, L.R(x, z, x + 200, z + 200), Town.OceanY, 0.2f);
+                for (float z = -1600; z < 1500; z += 200)      // on the same squares the country is switched on and off by
+                    K(x + 100, z + 100).Ground(water, L.R(x, Mathf.Max(z, -1500), x + 200, Mathf.Min(z + 200, 1500)), Town.OceanY, 0.2f);
             // Land: city stone downtown, grass in the parks and forests, Söder's plateau and slope.
             void Lay(Rect r, Material m, float y, float uv)
             {

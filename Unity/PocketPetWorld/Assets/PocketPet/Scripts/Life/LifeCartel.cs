@@ -135,7 +135,7 @@ namespace PocketPet
                 return;
             }
             if (favorFoes.Exists(f => f.Active)) return;
-            if (favorFoes.TrueForAll(f => f.Down)) FavorDone(15);
+            if (favorFoes.TrueForAll(f => f.Down || f.Last != Ending.None)) FavorDone(15);
             else { ChangeTrust(-8, "The rivals walked away laughing."); ClearFavor(); }
         }
 

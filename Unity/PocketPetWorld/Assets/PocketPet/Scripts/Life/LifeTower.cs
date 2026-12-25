@@ -988,12 +988,14 @@ namespace PocketPet
                 t.Add(new Act { Name = "Stash dirty cash in the safe", Minutes = 3, Move = "Count", Blocked = s => s.dirty <= 0 ? "No dirty cash on you" : null, OnDone = l => { int n = l.Save.dirty; l.Save.safeCash += n; l.Save.dirty = 0; l.Toast("$" + n.ToString("N0") + " in the closet safe. Safe: $" + l.Save.safeCash.ToString("N0")); } });
                 t.Add(new Act { Name = "Take cash out of the safe", Minutes = 3, Move = "Count", Blocked = s => s.safeCash <= 0 ? "It's empty" : null, OnDone = l => { int n = l.Save.safeCash; l.Save.dirty += n; l.Save.safeCash = 0; l.Toast("Took $" + n.ToString("N0") + " out."); } });
             }
+            if ((t = TT("tub")) != null)
+                t.Add(new Act { Name = "Take a bubble bath", Minutes = 40, Main = Need.Hygiene, Gain = 200, Also = new[] { (Need.Fun, 14f), (Need.Energy, 6f) }, Pose = Pose.Sit, Line = "The whole city, and bubbles.", Done = "Fresh and relaxed." });
             if ((t = TT("rpool")) != null)
                 t.Add(new Act { Name = "Float in the infinity pool", Minutes = 30, Pose = Pose.Lie, Main = Need.Fun, Gain = 70, Also = new[] { (Need.Hygiene, 20f) }, Blocked = s => !s.realty.apts ? "Residents only" : null });
             if ((t = TT("cabana")) != null)
                 t.Add(new Act { Name = "Lounge in a cabana", Minutes = 30, Pose = Pose.Sit, Main = Need.Energy, Gain = 20, Also = new[] { (Need.Fun, 40f) } });
             if ((t = TT("firepit")) != null)
-                t.Add(new Act { Name = "Sit by the fire pit", Minutes = 30, Main = Need.Fun, Gain = 50, Also = new[] { (Need.Social, 20f) }, Move = "Arms" });
+                t.Add(new Act { Name = "Sit by the fire pit", Minutes = 30, Pose = Pose.Sit, Main = Need.Fun, Gain = 50, Also = new[] { (Need.Social, 20f) }, Move = "Arms" });
             if ((t = TT("view")) != null)
                 t.Add(new Act { Name = "Take in the view", Minutes = 15, Main = Need.Fun, Gain = 60, Move = "Arms", Line = "Look at that." });
         }
