@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PocketPet
+{
+    /// The map beyond the block you're on: a switch between Home, Italy and Sweden, the world with every
+    /// country on it, and everything you own or could buy as photos on the map.
+    public partial class Life
+    {
+        const float PickH = 330;
+        string mapView = "";
+
+        /// Where you are on the map: inside a building it's the door you came in by.
+        Vector3 MapMe => airIn != null ? GateOf(Save.abroad, false) : OffMap && lastOutside != Vector3.zero ? lastOutside : MePos;
+        bool MeOnMap(string land) => land == Save.abroad && (land == "" ? Town.World : LandMap.Of(land)?.area.R ?? LandHere?.Area ?? new Rect()).Contains(Flat2(MapMe));
+
+        // ---------- Drawing ----------
+
+        static List<MapArt.Bit> homeBits;
+
+        /// Home drawn the same light way as the other countries, for the small maps on the phone.
+        List<MapArt.Bit> HomeBits
+        {
+            get
+            {
+                if (homeBits != null) return homeBits;
+                homeBits = new List<MapArt.Bit>();
+                void Area(Rect r, Color c, float grow = 0) => homeBits.Add(new MapArt.Bit { A = new Vector2(r.xMin - grow, r.center.y), B = new Vector2(r.xMax + grow, r.center.y), Half = r.height / 2 + grow, C = c });
+                Area(Town.World, Shapes.Hex("#7FAF72"));
+                var shapes = new List<(Rect area, Color color, int layer)>(Town.Map); shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
+                var road = Shapes.Hex("#E9ECF2"); bool drawn = false;
+                void Roads()
+                {
+                    drawn = true;
+                    foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex("#AEB6C4"), 1.4f);
+                    foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex(r.Highway ? "#F6C964" : "#FFFFFF"));
+                    foreach (bool edge in new[] { true, false })
+                        foreach (var w in Town.Ways)
+                        {
+                            bool inter = w.Name.StartsWith("I-"); float half = (inter ? Mathf.Max(w.Half, 7) : w.Half) + (edge ? 1.4f : 0);
+                            var col = edge ? inter ? Shapes.Hex(Interstate(w.Name, true)) : Shapes.Hex("#AEB6C4") : inter ? Shapes.Hex(Interstate(w.Name, false)) : Shapes.Hex(w.Raised ? "#F6C964" : "#FFFFFF");
+                            for (int i = 0; i + 4 < w.P.Count; i += 4)
+                            {
+                                int j = i + 8 < w.P.Count ? i + 4 : w.P.Count - 1; Vector2 a = Flat2(w.P[i]), b = Flat2(w.P[j]), d = (b - a).normalized * half * 0.25f;
+                                homeBits.Add(new MapArt.Bit { A = a - d, B = b + d, Half = half, C = col });
+                            }
+                        }
+                }
+                foreach (var (area, color, layer) in shapes)
+                {
+                    if (layer == 0) continue;
+                    if (layer >= 3 && !drawn) Roads();
+                    if (Town.IsWayMapMark(area, color, layer)) continue;
+                    if (layer == 2 && Mathf.Abs(color.r - road.r) < 0.01f && Mathf.Abs(color.g - road.g) < 0.01f && Mathf.Abs(color.b - road.b) < 0.01f) continue;
+                    Area(area, color);
+                }
+                if (!drawn) Roads();
+                return homeBits;
+            }
+        }
+
+        List<MapArt.Bit> BitsOf(string land) => land == "" ? HomeBits : LandMap.Of(land)?.Bits ?? (LandHere != null && LandHere.Id == land ? MapArt.Of(LandHere) : null);
+
+        static void LayBits(List<MapArt.Bit> bits, Transform parent, Vector2 middle, float perMeter, Vector2 size, float reach = 0)
+        {
+            for (int i = 0; i < bits.Count; i += 15000)
+            {
+                var go = new GameObject("Country " + i, typeof(RectTransform)); go.transform.SetParent(parent, false);
+                var art = go.AddComponent<MapArt>(); art.raycastTarget = false; Ui.Place(art.rectTransform, Center, Center, Vector2.zero, size);
+                if (reach > 0) art.Near(middle, reach);
+                art.Show(bits, i, Mathf.Min(i + 15000, bits.Count), middle, perMeter);
+            }
+        }
+
+        /// Draws the map around a point inside a photo card, `perMeter` points to a meter.
+        void MapInto(RectTransform card, string land, Vector2 middle, float perMeter, float w, float h)
+        {
+            var bits = BitsOf(land); var frame = card.Find("Frame"); if (bits == null || frame == null) return;
+            frame.GetComponent<Image>().color = Shapes.Hex(land == "" ? "#7FAF72" : "#8FB9D2");
+            LayBits(bits, frame, middle, perMeter, new Vector2(w, h), new Vector2(w, h).magnitude / 2 / perMeter);
+            var dark = frame.Find("Fade"); if (dark != null) dark.SetAsFirstSibling();
+        }
+
+        void YouDot(Transform p, float x, float y)
+        {
+            var d = Ui.Panel("You", p, Color.white, true); d.type = Image.Type.Simple; d.raycastTarget = false; At(d.rectTransform, x - 21, y - 21, 42, 42);
+            var f = Ui.Panel("Fill", d.transform, DriveHud.WayColor, true); f.type = Image.Type.Simple; f.raycastTarget = false; Ui.Stretch(f.rectTransform, 5, 5, 5, 5);
+            var a = Ui.Rect("Arrow", d.transform).gameObject.AddComponent<Image>(); a.sprite = Icons.Get("play1"); a.raycastTarget = false; Ui.Place(a.rectTransform, Center, Center, Vector2.zero, new Vector2(20, 20));
+            d.rectTransform.pivot = Center; d.rectTransform.anchoredPosition = new Vector2(x, -y); d.rectTransform.localRotation = Quaternion.Euler(0, 0, 90 - (InCar && MyCar != null ? MyCar.transform.eulerAngles.y : You.transform.eulerAngles.y));
+        }
+
+        void FileRoadLabels(LandMap m)
+        {
+            foreach (var w in m.streets)
+            {
+                var bg = Ui.Panel("Tag", mapOverlay, w.main ? Shapes.Hex("#FBE3A4") : new Color(1, 1, 1, 0.92f), false, 3f); bg.raycastTarget = false;
+                var t = Ui.Label("Road", bg.transform, w.name, 14, Shapes.Hex(w.main ? "#5A4300" : "#4A5263"), true); t.horizontalOverflow = HorizontalWrapMode.Overflow; float tw = t.preferredWidth + 14;
+                Ui.Place(bg.rectTransform, Center, Center, Vector2.zero, new Vector2(tw, 22)); Ui.Stretch(t.rectTransform); bg.rectTransform.localRotation = Quaternion.Euler(0, 0, w.tilt);
+                mapRoads.Add((t, bg.rectTransform, new Vector2(w.x, w.z), Mathf.Abs(w.tilt) > 45, w.main, new Vector2(tw, 22)));
+            }
+        }
+
+        // ---------- What's on it ----------
+
+        /// The places of the country you're looking at, from its map file, or from the country itself when you're there.
+        List<MapPlace> ViewPlaces(out List<(string name, Vector2 at)> districts)
+        {
+            var file = LandMap.Of(mapView); var there = LandHere != null && LandHere.Id == mapView ? LandHere : null;
+            if (there != null)
+            {
+                var live = AwayMapPlaces(there, out districts);
+                foreach (var p in live) { p.Own = EveryPlace.Find(x => x.Land == mapView && x.Name == p.Name); if (p.Own != null) { p.Mine = Owns(p.Own); p.Cat = p.Own.Group == "Homes" ? "Home" : "Shops"; p.Prio = p.Mine ? 0 : 6; } }
+                return live;
+            }
+            districts = new List<(string, Vector2)>();
+            foreach (var d in file.districts) if (d.w < file.area.w * 0.9f && d.name != AirportName(mapView)) districts.Add((d.name, d.R.center));
+            var list = new List<MapPlace>();
+            foreach (var p in file.places)
+            {
+                var own = string.IsNullOrEmpty(p.id) ? null : PlaceOf(p.id); bool mine = own != null && Owns(own);
+                list.Add(new MapPlace
+                {
+                    At = p.At, Go = p.Stand, Name = p.name, Cat = p.cat, Pic0 = string.IsNullOrEmpty(p.pic) ? null : p.pic, Own = own, Mine = mine,
+                    Color = Shapes.Hex(mine ? "#3DDC97" : p.cat == "Home" ? "#E8B04A" : p.cat == "Shops" ? "#4FA3FF" : p.cat == "Work" ? "#8E7BE8" : p.cat == "Now" ? "#FFFFFF" : "#F08A4B"),
+                    Prio = mine ? 0 : own != null ? 6 : p.cat == "Fun" ? 2 : p.cat == "Now" ? 5 : 4,
+                });
+            }
+            return list;
+        }
+
+        static readonly Dictionary<string, string> PinOf = new Dictionary<string, string> { { "Home", "maple" }, { "Cedar Cottage", "cottage" }, { "Your cottage", "cottage" }, { "Your villa", "villa" }, { "Halden Tower", "halden" }, { "Your tower", "halden" }, { "The Vantage", "tower" }, { "Your apartments", "tower" } };
+
+        /// Home's own homes and businesses: pins that stand for one get its photo, and the rest are added.
+        void AddOwnable(List<MapPlace> list)
+        {
+            list.RemoveAll(p => p.Name == "Your shops");
+            foreach (var m in EveryPlace)
+            {
+                if (m.Land != "" || !DoorOf(m, out var at, out _)) continue;
+                bool mine = Owns(m);
+                var same = list.FindAll(p => p.Name == m.Name || PinOf.TryGetValue(p.Name, out var k) && k == m.Key);
+                var pin = same.Count > 0 ? same[0] : null;
+                for (int i = 1; i < same.Count; i++) list.Remove(same[i]);
+                if (pin == null) list.Add(pin = new MapPlace { At = Flat2(at), Name = m.Name, Color = ColorOf(m) });
+                pin.Own = m; pin.Mine = mine; pin.Go = at; pin.Cat = m.Group == "Homes" ? "Home" : m.Group == "Offices" ? "Towers" : "Shops"; pin.Prio = mine ? 1 : m.Group == "Offices" ? 4 : 6;
+                if (mine) { pin.Color = Hud.Mint; pin.Name = m.Name; }
+            }
+        }
+
+        // ---------- The row of flags and pictures over the map ----------
+
+        void MapHeader(RectTransform card)
+        {
+            var phone = Box(card, 30, 18, 62, 62, Panel2, OpenPhone);
+            for (int i = 0; i < 4; i++) { var d = Ui.Panel("Dot", phone.transform, Color.white, false, 6f); d.raycastTarget = false; At(d.rectTransform, 16 + i % 2 * 17, 16 + i / 2 * 17, 13, 13); }
+            Pic(Box(card, 106, 18, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
+            float x = 192;
+            foreach (var land in new[] { "", "italy", "sweden" })
+            {
+                var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count;
+                x += LandChip(card, x, 18, l, LandName(l), n, Nation(mapView) == l, () => OpenMap(l));
+            }
+            if (Nation(mapView) == "sweden") LandChip(card, x, 18, "norrland", "Far north", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
+            // Pictures that pick what the map shows.
+            float r = 1740 - 100;
+            for (int i = MapCats.Length - 1; i >= 0; i--) { r -= 74; MapFilterButton(card, r, i); }
+            mapChips.Reverse(); PaintChips();
+        }
+
+        void MapFilterButton(RectTransform card, float x, int i)
+        {
+            string cat = MapCats[i];
+            var chip = Box(card, x, 18, 64, 62, Panel1, () => { mapFilter = cat; PaintChips(); FillMapList(); if (cat == "Mine") mapPad.FlyTo(Vector2.zero, 1); MapRefresh(); });
+            chip.rectTransform.pivot = Center; chip.rectTransform.anchoredPosition = new Vector2(x + 32, -49);
+            Pic(chip.transform, cat == "Mine" ? "key" : cat == "All" ? "round-pushpin" : CatPic(cat), 11, 10, 42);
+            mapChips.Add(chip);
+        }
+
+        // ---------- The place you picked ----------
+
+        void ShowPicked(MapPlace p)
+        {
+            mapSel = p;
+            for (int i = mapCard.childCount - 1; i >= 0; i--) Destroy(mapCard.GetChild(i).gameObject);
+            float w = mapCard.rect.width > 10 ? mapCard.rect.width : 470; bool here = MeOnMap(mapView); var me = Flat2(MapMe); string land = mapView;
+            string Far(Vector2 at) => here ? "  ·  " + Dist(at - me) : "";
+            string Area(Vector2 at) => land == "" ? Town.District(new Vector3(at.x, 0, at.y)) : (LandMap.Of(land)?.DistrictAt(new Vector3(at.x, 0, at.y)) ?? CityOf(land)) + ", " + LandName(land);
+            if (p == null && mapDrop == null)
+            {
+                if (waypoint != null && mapWorld.Contains(Flat2(waypoint.Value)))
+                {
+                    var c = PhotoCard(mapCard, 0, 0, w, PickH, null, ActIcons.Art("round-pushpin"), DriveHud.WayColor, false, null);
+                    CardWords(c, waypointName, "Your waypoint" + Far(Flat2(waypoint.Value)), 27, 84);
+                    IconButton(c, 14, PickH - 86, w - 28, 72, "cross-mark", "Clear waypoint", Panel2, Color.white, () => { Save.trip = ""; ClearWaypoint(false); Hud.CloseModal(); mapPad = null; });
+                    return;
+                }
+                // Nothing picked: the newest place you own in this country, or a way in.
+                var mine = mapPlaces.FindAll(x => x.Mine && x.Own != null); var last = LatestPlace; var show = mine.Find(x => x.Own == last) ?? (mine.Count > 0 ? mine[mine.Count - 1] : null);
+                if (show != null) { p = show; }
+                else
+                {
+                    var c = PhotoCard(mapCard, 0, 0, w, PickH, PlacePhoto("app-sale"), ActIcons.Art("house-with-garden"), Panel1, false, () => { saleLand = Nation(land); OpenForSale(); });
+                    FlagTag(c, land, LandName(land), 14, 14); CardWords(c, "Nothing of yours here yet", "Tap to see what's for sale", 26);
+                    return;
+                }
+            }
+            RectTransform card; Vector3 go; string name;
+            if (p == null)
+            {
+                go = mapDrop.Value; name = NearPlace(go);
+                card = PhotoCard(mapCard, 0, 0, w, PickH, null, ActIcons.Art("round-pushpin"), Hud.Coral, false, null);
+                CardWords(card, "Dropped pin", "Near " + name + Far(Flat2(go)), 27, 84);
+            }
+            else
+            {
+                go = p.Go; name = p.Name; var own = p.Own;
+                card = PhotoCard(mapCard, 0, 0, w, PickH, own != null ? PhotoOf(own) : null, PlaceArt(p), p.Color, p.Mine, own != null ? () => OpenPlace(own, () => OpenMap(land, own.Key)) : (Action)null);
+                FlagTag(card, land, p.Mine ? "Yours" : own != null ? "For sale" : p.Cat == "Now" ? "Right now" : p.Cat, 14, 14);
+                if (p.ForSale) PriceTag(card, "$" + own.Price.ToString("N0"), 14, 68);
+                CardWords(card, name, Area(p.At) + Far(p.At), 27, 84);
+            }
+            bool more = p != null && p.Own != null, isWay = waypoint != null && (Flat2(waypoint.Value) - Flat2(go)).sqrMagnitude < 4; float bw = more ? w - 28 - 96 : w - 28;
+            if (isWay) IconButton(card, 14, PickH - 86, bw, 72, "cross-mark", "Clear waypoint", new Color(0.2f, 0.25f, 0.38f), Color.white, () => { Save.trip = ""; ClearWaypoint(false); Hud.CloseModal(); mapPad = null; });
+            else IconButton(card, 14, PickH - 86, bw, 72, "compass", "Take me there", Hud.Mint, Hud.Ink, () =>
+            {
+                if (more) { TakeMeThere(p.Own); return; }
+                if (land == Save.abroad && (land == "" || p == null)) { Hud.CloseModal(); mapPad = null; Save.trip = ""; SetWaypoint(go, name); }
+                else TakeMeThere(name, land, go, 0);
+            });
+            if (more) { var own = p.Own; Pic(Box(card, w - 14 - 84, PickH - 86, 84, 72, new Color(0.2f, 0.25f, 0.38f), () => PlaceDial(own, land)).transform, p.Mine ? "gear" : "key", 18, 12, 48); }
+        }
+
+        /// What you can do with one of your places, as a dial over the map.
+        void PlaceDial(OwnPlace p, string land)
+        {
+            if (!Owns(p)) { OpenPlace(p, () => OpenMap(land, p.Key)); return; }
+            Action back = () => OpenMap(land, p.Key);
+            var items = new List<RadialDial.Item> { new RadialDial.Item { Label = "Take me there", Icon = "compass", Tint = Hud.Mint, Sub = p.Land == Save.abroad ? "All the way to the door" : "Drive, fly and a taxi to the door", Pick = () => TakeMeThere(p) } };
+            if (p.Biz != null)
+            {
+                items.Add(new RadialDial.Item { Label = "Run it", Icon = "briefcase", Sub = "Your desk", Pick = () => OpenFrom(back, () => OpenCeo(p.Key, 0)) });
+                items.Add(new RadialDial.Item { Label = "Staff", Icon = "busts-in-silhouette", Sub = E.Get(p.Key).staff.Count + " working there", Pick = () => OpenFrom(back, () => OpenCeo(p.Key, 1)) });
+                items.Add(new RadialDial.Item { Label = "Grow it", Icon = "chart-increasing", Sub = "Upgrades and more locations", Pick = () => OpenFrom(back, () => OpenCeo(p.Key, 5)) });
+            }
+            else if (p.Shop >= 0 || p.Group == "Offices") items.Add(new RadialDial.Item { Label = "Run it", Icon = "briefcase", Sub = "Rent, tenants and what it makes", Pick = () => OpenFrom(back, () => OpenRealtyApp(p.Shop >= 0 ? 2 : 0)) });
+            if (p.Home != null) items.Add(new RadialDial.Item { Label = "Upgrades", Icon = "building-construction", Sub = "Garage, vault, hideout and tunnel", Pick = () => OpenFrom(back, () => OpenHomeUps(p.Home)) });
+            items.Add(new RadialDial.Item { Label = "Look at it", Icon = "camera", Sub = "Its photo and the trip there", Pick = () => OpenPlace(p, back) });
+            Hud.OpenDial(p.Name, items, new RadialDial.Options { Icon = "key" });
+        }
+
+        // ---------- The world ----------
+
+        void OpenWorldMap()
+        {
+            var body = PhonePage("The world", "world-map", () => OpenMap());
+            var sea = Box(body, 0, 0, PhoneW, PhoneH, Shapes.Hex("#2A5F8C")); sea.gameObject.AddComponent<Mask>();
+            // Soft rings of shallower water, so it reads as an ocean.
+            foreach (var (x, y, d) in new[] { (330f, 330f, 900f), (1200f, 160f, 620f), (1230f, 480f, 620f) }) { var ring = Ui.Panel("Shallow", sea.transform, new Color(0.45f, 0.75f, 0.92f, 0.16f), true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - d / 2, y - d / 2, d, d); }
+            void Arc(Vector2 a, Vector2 b, float bow, bool mine)
+            {
+                var side = new Vector2(-(b - a).y, (b - a).x).normalized * bow; int n = Mathf.RoundToInt((b - a).magnitude / 24);
+                for (int i = 1; i < n; i++)
+                {
+                    float t = i / (float)n; var p = Vector2.Lerp(a, b, t) + side * 4 * t * (1 - t);
+                    var dot = Ui.Panel("Dot", sea.transform, mine ? Hud.Mint : new Color(1, 1, 1, 0.75f), true); dot.type = Image.Type.Simple; dot.raycastTarget = false; At(dot.rectTransform, p.x - 4, p.y - 4, 8, 8);
+                }
+                var m = (a + b) / 2 + side; Pic(sea.transform, "airplane", m.x - 24, m.y - 24, 48);
+            }
+            string trip = Trip?.Land; bool To(string l) => trip != null && Nation(trip) == l;
+            Arc(new Vector2(600, 230), new Vector2(980, 160), -60, To("sweden") && Save.abroad == ""); Arc(new Vector2(600, 420), new Vector2(980, 490), 60, To("italy") && Save.abroad == ""); Arc(new Vector2(1270, 270), new Vector2(1270, 380), -40, false);
+            void Island(string land, float x, float y, float w, float h)
+            {
+                var mine = EveryPlace.FindAll(p => Nation(p.Land) == land && Owns(p)); bool here = Nation(Save.abroad) == land;
+                var world = land == "" ? Town.World : LandMap.Of(land)?.area.R ?? new Rect(0, 0, 1, 1); float scale = Mathf.Max(w / world.width, h / world.height);
+                var c = PhotoCard(sea.transform, x, y, w, h, null, null, Color.white, here, () => OpenMap(land)); MapInto(c, land, world.center, scale, w, h); ShadeBottom(c);
+                foreach (var p in mine)
+                {
+                    if (p.Land != land || !DoorOf(p, out var at, out _)) continue;
+                    var v = (Flat2(at) - world.center) * scale; float px = Mathf.Clamp(w / 2 + v.x, 30, w - 30), py = Mathf.Clamp(h / 2 - v.y, 30, h - 90);
+                    var ring = Ui.Panel("Ring", c, p.Group == "Homes" ? Hud.Mint : Hud.Gold, true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, px - 23, py - 23, 46, 46); RoundPhoto(ring.transform, p, 38, 4);
+                }
+                Flag(c, land, 18, h - 60, 57); Words(c, LandName(land), 90, h - 64, w - 200, 46, 34, Color.white);
+                var tag = Box(c, w - 156, h - 64, 140, 46, here ? Hud.Mint : new Color(0.06f, 0.08f, 0.14f, 0.88f)); Words(tag.transform, here ? "You're here" : mine.Count + " yours", 8, 0, 124, 46, 20, here ? Hud.Ink : Color.white, TextAnchor.MiddleCenter);
+            }
+            Island("", 40, 60, 560, 520); Island("sweden", 980, 24, 580, 250); Island("italy", 980, 370, 580, 250);
+        }
+    }
+}

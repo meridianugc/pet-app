@@ -134,7 +134,7 @@ namespace PocketPet
             foreach (var desk in desks)
             {
                 desk.Add(new Act { Name = "Check in", Minutes = 2, Line = desk == w.Kiosk ? null : "Here's my passport.",
-                    Blocked = s => s.ticketTo == "" ? "Buy a ticket first" : s.ticketFrom != s.abroad ? "That ticket leaves from " + AirportName(s.ticketFrom) : s.checkedIn ? "You're checked in. Gate " + MyGate : null,
+                    Blocked = s => s.ticketTo == s.ticketFrom ? "Buy a ticket first" : s.ticketFrom != s.abroad ? "That ticket leaves from " + AirportName(s.ticketFrom) : s.checkedIn ? "You're checked in. Gate " + MyGate : null,
                     OnDone = l => l.CheckInNow() });
                 desk.Add(new Act { Name = "Buy a ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
             }
@@ -192,7 +192,7 @@ namespace PocketPet
             Rig.Snap();
             Sfx("ui_open_002", 0.5f);
             if (w == airHall && Save.First("airport"))
-                Toast(Save.ticketTo == "" ? "Maple International! Buy a ticket at the desks, check in, then security and your gate." : "Check in at the desks, then security is straight ahead.");
+                Toast(!HasTicket ? "Maple International! Buy a ticket at the desks, check in, then security and your gate." : "Check in at the desks, then security is straight ahead.");
         }
 
         /// The curb door you came in by, so you come back out there (null: the front doors).
@@ -257,6 +257,9 @@ namespace PocketPet
             Tiles("To " + CityOf(dest), items, 3);
         }
 
+        /// Home is "" too, so a ticket home and no ticket differ only in where it leaves from.
+        public bool HasTicket => Save.ticketTo != Save.ticketFrom;
+
         void BuyTicket(string dest, int cls)
         {
             int fare = Fare(Save.abroad, dest, cls);
@@ -264,9 +267,13 @@ namespace PocketPet
             Save.ticketTo = dest; Save.ticketFrom = Save.abroad; Save.ticketClass = cls;
             Save.ticketFlight = UnityEngine.Random.Range(100, 990);
             Save.checkedIn = false; Save.cleared &= airIn != null && ShopIn == airIn; Save.ticketGate = -1;
+            Hud.CloseModal();
             Sfx("ui_select_003", 0.6f);
             Toast("Booked! Flight " + FlightCode + " to " + CityOf(dest) + ", " + FareNames[cls] + ". Check in at " + AirportName(Save.abroad) + ".");
             Save.Write();
+            // From the phone: the way to the airport lights up, and a trip carries on.
+            if (Trip != null && NextHop(Save.abroad, Trip.Land) == dest) TripNext();
+            else if (airIn == null && Flat(GateOf(Save.abroad, false) - MePos).magnitude > 60) SetWaypoint(GateOf(Save.abroad, false), AirportName(Save.abroad));
         }
 
         void OpenTravel()

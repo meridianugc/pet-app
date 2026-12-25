@@ -163,7 +163,7 @@ namespace PocketPet
                 w.GatePods[i].Add(new Act { Name = "Board the flight", Minutes = 1, Line = "Boarding pass? Here.",
                     Blocked = s => arriving ? "You just landed. Passport control is " + (where == "" ? "back at the terminal: take the train" : "that way") : !s.checkedIn ? "Check in first" : !s.cleared ? "Go through security first" : s.ticketGate != g ? "Your flight boards at Gate " + MyGate : null,
                     OnDone = l => l.Board() });
-                w.GatePods[i].Add(new Act { Name = "Ask about the flight", Minutes = 0, OnDone = l => l.Toast(l.Save.ticketTo == "" ? "No ticket yet. Tap the flight board out front to pick one." : "Flight " + l.FlightCode + " to " + CityOf(l.Save.ticketTo) + " boards at Gate " + l.MyGate + ". Seat " + l.MySeat + ".") });
+                w.GatePods[i].Add(new Act { Name = "Ask about the flight", Minutes = 0, OnDone = l => l.Toast(!l.HasTicket ? "No ticket yet. Tap the flight board out front to pick one." : "Flight " + l.FlightCode + " to " + CityOf(l.Save.ticketTo) + " boards at Gate " + l.MyGate + ". Seat " + l.MySeat + ".") });
             }
         }
 

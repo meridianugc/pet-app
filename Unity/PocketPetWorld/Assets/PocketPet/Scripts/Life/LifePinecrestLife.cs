@@ -187,6 +187,7 @@ namespace PocketPet
             if (Save.pineCabins[k] > 0 || !CanBuy(Save, CabinPrice[k])) return;
             PayBusiness(CabinPrice[k], CabinNames[k]);
             Save.pineCabins[k] = 1;
+            JustBought("cabin" + k);
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Shapes.Hex("#8C5E3C"));
             Toast(CabinNames[k] + " is yours! Soak in the hot tub, build a snowman, or rent it to skiers from the Realty app.");
