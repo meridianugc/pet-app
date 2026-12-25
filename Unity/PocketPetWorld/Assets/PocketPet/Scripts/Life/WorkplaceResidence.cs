@@ -25,7 +25,7 @@ namespace PocketPet
             {
                 case "cabin": return new ResStyle
                 {
-                    Look = new Town.RoomLook { Floor = "planks", FloorHex = "#7A5233", Wall = "timber", WallHex = Pick("#A9774C", "#9C6B42", "#B5855A", "#8E6240", "#A06F45", "#94663F"), Dado = null, Trim = "#5B3C26", Frame = "#3A281C", Ceil = "beams", CeilHex = "#C79B6E", H = 3.8f, Lamp = "lantern", LampHex = "#2B2520", Shop = false, View = "garden", Glow = "#FFD9A0", Light = "#FFCF94", FrontAt = front, RightAt = right, LeftAt = left, BackAt = back, Decor = Furnish("#6B4527", "#4A3526", "#9C3B2C", "#C9B79C", "#7A2F28", "#2A211B", false, 1) },
+                    Look = new Town.RoomLook { Floor = "planks", FloorHex = "#7A5233", Wall = "timber", WallHex = Pick("#A9774C", "#9C6B42", "#B5855A", "#8E6240", "#A06F45", "#94663F"), Dado = null, Trim = "#5B3C26", Frame = "#3A281C", Ceil = "beams", CeilHex = "#C79B6E", H = 3.8f, Lamp = "lantern", LampHex = "#2B2520", Shop = false, View = "snow", Glow = "#FFD9A0", Light = "#FFCF94", FrontAt = front, RightAt = right, LeftAt = left, BackAt = back, Decor = Furnish("#6B4527", "#4A3526", "#9C3B2C", "#C9B79C", "#7A2F28", "#2A211B", false, 1) },
                     Sofa = Pick("#7A2F28", "#3F5A46", "#5C4634"), Chair = "#8A6B4A", Bed = "#9C3B2C", Wood = "#6B4527", Rug = "#8C3A2E", Rug2 = "#3F5A46", Inner = "#B98A5E", Trim = "#5B3C26", Bath = "#8F8A80", BathDark = "#6E6A62", Kitchen = "#A79C8A", KitchenDark = "#7F7565", Sign = "#5B3C26", Art = "Cabin sweet cabin"
                 };
                 case "italy": return new ResStyle
@@ -35,7 +35,7 @@ namespace PocketPet
                 };
                 case "sweden": return new ResStyle
                 {
-                    Look = new Town.RoomLook { Floor = "planks", FloorHex = "#D9C4A3", Wall = "plaster", WallHex = Pick("#F0F1EC", "#DFE7E6", "#EEE8DC", "#F2EFE6", "#DCE4EA", "#EFE9E0"), Dado = "boards", DadoHex = Pick("#C9D4D2", "#F4F2EA", "#B9C8CF"), DadoH = 1.05f, Trim = "#FBFAF5", Frame = "#F7F6F0", Ceil = k == 5 ? "beams" : "plaster", CeilHex = "#F8F7F1", H = 3.6f, Lamp = "globe", Shop = false, View = "garden", Glow = "#FFF0D6", Light = "#FFEBCB", FrontAt = front, RightAt = right, LeftAt = left, BackAt = back, Decor = Furnish("#C9A679", "#E9E6DC", "#2E5E8C", "#F3F0E8", "#8FA3AD", "#C9A679", false, 1) },
+                    Look = new Town.RoomLook { Floor = "planks", FloorHex = "#D9C4A3", Wall = "plaster", WallHex = Pick("#F0F1EC", "#DFE7E6", "#EEE8DC", "#F2EFE6", "#DCE4EA", "#EFE9E0"), Dado = "boards", DadoHex = Pick("#C9D4D2", "#F4F2EA", "#B9C8CF"), DadoH = 1.05f, Trim = "#FBFAF5", Frame = "#F7F6F0", Ceil = k == 5 ? "beams" : "plaster", CeilHex = "#F8F7F1", H = 3.6f, Lamp = "globe", Shop = false, View = k == 5 ? "snow" : "garden", Glow = "#FFF0D6", Light = "#FFEBCB", FrontAt = front, RightAt = right, LeftAt = left, BackAt = back, Decor = Furnish("#C9A679", "#E9E6DC", "#2E5E8C", "#F3F0E8", "#8FA3AD", "#C9A679", false, 1) },
                     Sofa = Pick("#8FA3AD", "#D8D2C4", "#5F7C8A"), Chair = "#E0B040", Bed = "#F4F2EA", Wood = "#C9A679", Rug = "#DDE3E4", Rug2 = "#2E5E8C", Inner = "#F4F3EE", Trim = "#FBFAF5", Bath = "#F2F4F2", BathDark = "#A9B9BD", Kitchen = "#EDEFEA", KitchenDark = "#B9C3C2", Sign = "#2E5E8C", Art = "Borta bra men hemma bäst"
                 };
             }
@@ -161,18 +161,18 @@ namespace PocketPet
         /// The door to the basement stairs and the bookcase with the red book, where each home has room for them.
         public void HomeStairs(string kind)
         {
-            bool tower = kind == "tower"; var room = tower && FloorRoot != null ? FloorRoot : root; Vector3 door = tower ? V(10.4f, 0, 17.16f) : V(W, 0, 5.9f), book = tower ? V(12.6f, 0, 16.9f) : V(13.4f, 0, 0.27f);
+            bool tower = kind == "tower"; var room = tower && FloorRoot != null ? FloorRoot : root; Vector3 door = tower ? V(10.4f, 0, 17.16f) : V(W, 0, 5.9f), book = tower ? V(11.68f, 0, 16.5f) : V(13.4f, 0, 0.27f);
             var keep = Town.Fit.Look; if (resLook != null) Town.Fit.Look = resLook.Decor;
             if (tower)
             {
-                var k = new Kit(); var wall = Look.Paint("#E9E4DA"); k.Box(wall, V(11.6f, 1.5f, 17.32f), V(4.2f, 3.0f, 0.3f), 0, 0.5f, true, true); k.Box(Look.Paint("#F6F3EC"), V(11.6f, 0.08f, 17.15f), V(4.2f, 0.16f, 0.04f)); k.Build(room, "Stair wall", true, true).transform.position = O;
+                var k = new Kit(); var wall = Look.Paint("#E9E4DA"); k.Box(wall, V(10.45f, 1.5f, 17.32f), V(1.9f, 3.0f, 0.3f), 0, 0.5f, true, true); k.Box(wall, V(11.34f, 1.5f, 16.55f), V(0.14f, 3.0f, 1.8f), 0, 0.5f, true, true); k.Build(room, "Stair wall", true, true).transform.position = O;
             }
             var d = new GameObject("Basement door"); d.transform.SetParent(room, false); d.transform.position = O + door;
             Town.Fit.Door(d.transform, Vector3.zero, tower ? 0 : 90, resKind == "cabin" ? "#5B3C26" : kind == "italy" ? "#4A5D3E" : "#3A3F4C", false, "GARAGE", "#3A3F4C");
             var t = MakeThing(d, "basement", "Stairs to the garage and vault", door + (tower ? V(0, 0, -1.2f) : V(-1.1f, 0, 0)), tower ? 0 : 90);
-            var b = Town.Fit.Make(room, "bookcaseClosedWide", O + book, tower ? 0 : 180, V(1.5f, 2.1f, 0.42f), 7); Block(book, 0, V(1.5f, 1, 0.42f));
-            var red = new Kit(); red.Box(Shapes.Mat(Shapes.Hex("#C8322B"), 0.35f), V(0, 0, 0), V(0.05f, 0.25f, 0.18f)); var rg = red.Build(b.transform, "Red book", false, true); rg.transform.position = O + book + V(0.22f, 1.32f, tower ? -0.14f : 0.14f);
-            MakeThing(b, "hidebook", "Bookcase", book + V(0, 0, tower ? -1.3f : 1.2f), tower ? 0 : 180);
+            var b = Town.Fit.Make(room, "bookcaseClosedWide", O + book, tower ? 270 : 180, V(1.5f, 2.1f, 0.42f), 7); Block(book, 0, tower ? V(0.7f, 1, 1.8f) : V(1.5f, 1, 0.42f));
+            var red = new Kit(); red.Box(Shapes.Mat(Shapes.Hex("#C8322B"), 0.35f), V(0, 0, 0), tower ? V(0.18f, 0.25f, 0.05f) : V(0.05f, 0.25f, 0.18f)); var rg = red.Build(b.transform, "Red book", false, true); rg.transform.position = O + book + (tower ? V(0.14f, 1.32f, 0.22f) : V(0.22f, 1.32f, 0.14f));
+            MakeThing(b, "hidebook", "Bookcase", book + (tower ? V(1.3f, 0, 0) : V(0, 0, 1.2f)), tower ? 270 : 180);
             Town.Fit.Look = keep;
         }
     }

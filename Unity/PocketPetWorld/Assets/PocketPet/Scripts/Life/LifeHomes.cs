@@ -231,7 +231,8 @@ namespace PocketPet
             Save.underHome = "";
             var spot = ShopIn.Things.Find(t => t.Id == (book ? "hidebook" : "basement"));
             if (spot == null) return;
-            You.Place(spot.Stand, spot.Face + 180);
+            var from = spot.Stand; if (h.Kind == "tower" && !book) from += Quaternion.Euler(0, spot.Face + 180, 0) * Vector3.forward * 1.8f;      // clear of the wall behind
+            You.Place(from, spot.Face + 180);
             if (mochi && h.Kind != "tower") { Mochi.GoInside(ShopIn.Grid, spot.Stand + new Vector3(0.4f, 0, -0.9f)); MochiAway = false; }
             Rig.EnterRoom(spot.Face + 180);
         }
@@ -256,7 +257,7 @@ namespace PocketPet
         {
             var t = book.transform; Vector3 at = t.position;
             Sfx("ui_open_002", 0.5f);
-            for (float k = 0; k < 1; k += Time.unscaledDeltaTime / 0.8f) { t.position = at + t.right * Mathf.SmoothStep(0, 1.3f, k); yield return null; }
+            for (float k = 0; k < 1; k += Time.unscaledDeltaTime / 0.8f) { t.position = at + t.right * Mathf.SmoothStep(0, h.Kind == "tower" ? -1.3f : 1.3f, k); yield return null; }
             BookFrom(h);
             t.position = at;
         }

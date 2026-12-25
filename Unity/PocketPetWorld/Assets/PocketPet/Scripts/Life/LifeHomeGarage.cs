@@ -25,9 +25,9 @@ namespace PocketPet
             string Pick(params string[] a) => a[k % a.Length];
             switch (kind)
             {
-                case "cabin": return new Style { Out = Surf.Get("timber", Pick("#8A5E3C", "#7A5233", "#96683F")), Trim = Shapes.Mat(Shapes.Hex("#3E2A1C"), 0.2f), Roof = Surf.Get("shingle", "#3F4A44"), Base = Surf.Get("ashlar", "#8B867C"), Panel = Surf.Get("boards", "#5B3C26"), Inside = Surf.Get("boards", "#B98A5E"), Top = 1, Sign = "#3E2A1C" };
+                case "cabin": return new Style { Out = Surf.Get("timber", Pick("#8A5E3C", "#7A5233", "#96683F")), Trim = Shapes.Mat(Shapes.Hex("#3E2A1C"), 0.2f), Roof = Surf.Get("snow", "#E9EEF4") ?? Surf.Get("shingle", "#3F4A44"), Base = Surf.Get("ashlar", "#8B867C"), Panel = Surf.Get("boards", "#5B3C26"), Inside = Surf.Get("boards", "#B98A5E"), Top = 1, Sign = "#3E2A1C" };
                 case "italy": return new Style { Out = Surf.Get("stucco", Pick("#E3B77E", "#E9CFA3", "#D9A067", "#E6C08E")), Trim = Surf.Get("concrete", "#E9DDC6"), Roof = Surf.Get("shingle", "#B8664A"), Base = Surf.Get("ashlar", "#B9A88A"), Panel = Surf.Get("boards", "#4A5D3E"), Inside = Surf.Get("stucco", "#F0DDB8"), Top = 2, Sign = "#A2452F" };
-                case "sweden": return new Style { Out = Surf.Get("siding", Pick("#9E3529", "#D8A83E", "#8F3026")), Trim = Shapes.Mat(Shapes.Hex("#F7F5EE"), 0.25f), Roof = Surf.Get("shingle", "#33363B"), Base = Surf.Get("ashlar", "#85868A"), Panel = Surf.Get("boards", "#F4F2EA"), Inside = Surf.Get("boards", "#ECEAE2"), Top = 1, Sign = "#2E5E8C" };
+                case "sweden": return new Style { Out = Surf.Get("siding", Pick("#9E3529", "#D8A83E", "#8F3026")), Trim = Shapes.Mat(Shapes.Hex("#F7F5EE"), 0.25f), Roof = k == 5 ? Surf.Get("snow", "#E9EEF4") ?? Surf.Get("shingle", "#33363B") : Surf.Get("shingle", "#33363B"), Base = Surf.Get("ashlar", "#85868A"), Panel = Surf.Get("boards", "#F4F2EA"), Inside = Surf.Get("boards", "#ECEAE2"), Top = 1, Sign = "#2E5E8C" };
                 case "tower": return new Style { Out = Surf.Get("slabs", "#4B5059"), Trim = Surf.Get("brushed", "#C8B89A"), Roof = Surf.Get("concrete", "#3A3F48"), Base = Surf.Get("concrete", "#6E737C"), Panel = Surf.Get("brushed", "#5B6068"), Inside = Surf.Get("concrete", "#8E9298"), Top = 0, Sign = "#1B1E24" };
                 case "cottage": return new Style { Out = Surf.Get("shingle", "#8E9A8C"), Trim = Shapes.Mat(Shapes.Hex("#F5F2E8"), 0.25f), Roof = Surf.Get("shingle", "#4A4640"), Base = Surf.Get("ashlar", "#8D8A82"), Panel = Surf.Get("boards", "#3F5A4A"), Inside = Surf.Get("boards", "#E8E2D4"), Top = 1, Sign = "#3F5A4A" };
                 case "villa": return new Style { Out = Surf.Get("stucco", "#F1EDE4"), Trim = Shapes.Mat(Shapes.Hex("#2A2D33"), 0.4f), Roof = Surf.Get("concrete", "#44484F"), Base = Surf.Get("slabs", "#A39C90"), Panel = Surf.Get("timber", "#9A6B42"), Inside = Surf.Get("plaster", "#EDEAE2"), Top = 0, Sign = "#2A2D33" };
@@ -158,7 +158,25 @@ namespace PocketPet
         bool homeGaragesDirty = true; float homeGarageLook;
 
         /// Places picked by eye, where the search below would do something silly.
-        static readonly Dictionary<string, (float x, float z, float yaw)> GarageSpots = new Dictionary<string, (float, float, float)>();
+        static readonly Dictionary<string, (float x, float z, float yaw)> GarageSpots = new Dictionary<string, (float, float, float)>
+        {
+            ["beach5"] = (-118f, -700f, 90f),      // the east side of the motor court
+        };
+
+        /// Trees, lamps and posts near here, whatever they were planted by: a garage or a tunnel stop keeps clear of them.
+        static List<Rect> Upright(Rect zone)
+        {
+            var list = new List<Rect>(); var leaves = Trees.Material;
+            foreach (var r in FindObjectsOfType<MeshRenderer>())
+            {
+                var b = r.bounds; if (b.size.y < 1.2f || b.size.x > 14 || b.size.z > 14 || !zone.Contains(new Vector2(b.center.x, b.center.z))) continue;
+                bool up = leaves != null && r.sharedMaterial == leaves;
+                for (var t = r.transform; t != null && !up; t = t.parent) { string n = t.name.ToLowerInvariant(); up = n.Contains("palm") && !n.Contains("shores") || n.Contains("tree") && !n.Contains("street") || n.Contains("lamp") || n.Contains("pole") || n.Contains("signal"); if (n.Contains("chunk") || n.Contains("town")) break; }
+                if (!up) continue;
+                bool tree = b.size.x > 1.2f; float h = tree ? 1.0f : 0.5f; list.Add(new Rect(b.center.x - h, b.center.z - h, h * 2, h * 2));
+            }
+            return list;
+        }
 
         static float GroundAt(float x, float z) => SandFeet.Ground(new Vector3(x, 0, z));
 
@@ -192,6 +210,7 @@ namespace PocketPet
             foreach (var r in land != null ? land.Solids : Car.Solids) if (r.Overlaps(zone)) walls.Add(r);
             if (land == null) foreach (var r in Town.Solids) if (r.Overlaps(zone)) walls.Add(r);
             foreach (var r in land != null ? land.Parking : Town.Parking) if (r.Overlaps(zone)) walls.Add(r);
+            walls.AddRange(Upright(zone));
             var stands = new List<Vector2>(); foreach (var t in FindObjectsOfType<Thing>()) if (t.Stand.x > zone.xMin && t.Stand.x < zone.xMax && t.Stand.z > zone.yMin && t.Stand.z < zone.yMax) stands.Add(new Vector2(t.Stand.x, t.Stand.z));
             bool Hit(Rect r) { foreach (var w in walls) if (w.Overlaps(r)) return true; return false; }
             (Vector3, float)? best = null; float bestScore = float.MaxValue;
@@ -269,6 +288,7 @@ namespace PocketPet
             var site = GarageSite(h); if (site == null) return null;
             var (at, yaw) = site.Value; var land = at.z < -5000 ? Abroad.At(at) : null;
             g = HomeGarage.Build(land != null ? land.Root : Town.transform, h, at, yaw, false); g.Land = land; homeGarages[h.Key] = g;
+            Meadow.Learn(g.Root);
             // Walls to bump into: the back, the sides, and the two bits beside the door.
             void Solid(float x0, float x1, float z0, float z1)
             {
