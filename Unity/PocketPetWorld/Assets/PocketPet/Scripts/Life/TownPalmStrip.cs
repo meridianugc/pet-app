@@ -221,7 +221,7 @@ namespace PocketPet
                     }
                     else Bit(s, stop, x + 0.5f, x + 2.3f, 0.035f, 0.15f, e * hd - e * 0.75f - 0.08f, e * hd - e * 0.75f + 0.08f);
                 }
-            for (float x = -hw + 6; x < hw; x += 22) { var at = s.P(x, 0, two ? 0 : -hd + 0.5f); GlobeLamp(k, lit, at, 4.6f); Solids.Add(new Rect(at.x - 0.15f, at.z - 0.15f, 0.3f, 0.3f)); }
+            for (float x = -hw + 6; x < hw; x += 22) { var at = s.P(x, 0, two ? 0 : -hd + 0.5f); GlobeLamp(k, at, 4.6f); Solids.Add(new Rect(at.x - 0.15f, at.z - 0.15f, 0.3f, 0.3f)); }
         }
 
         void StripTown(Rect inner, int k, bool seaSide)

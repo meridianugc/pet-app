@@ -57,7 +57,7 @@ namespace PocketPet
                     for (float z = -half + 0.3f; z < half; z += 2.6f, i++) { k.Tube(Hewn, V(s * 1.45f, -1.6f, z), V(s * 1.45f, i % 3 == 0 ? 1.25f : 0.75f, z), 0.12f, 9); snow.Heap(V(s * 1.45f, i % 3 == 0 ? 1.24f : 0.74f, z), 0.15f, 0.12f, 1, 0, 8, 4, 0); for (int r = 0; r < 3; r++) k.Ring(Sf("weave", "#C9B48A", 3), V(s * 1.45f, 0.42f + r * 0.05f, z), 0.13f, 0.045f, 9); }
                     float ss = s; snow.Sheet(30, 4, (a, b) => { float u = a / 29f, w = 0.35f + 0.35f * Mathf.PerlinNoise(u * 9, ss + 2); return V(ss * (1.4f - w * b / 3f), 0.25f + 0.1f * Mathf.Sin(b / 3f * Mathf.PI) * Mathf.Sin(u * Mathf.PI), Mathf.Lerp(-half, half, u)); }, Vector3.up);
                 }
-                PineLamp(k, snow, lit, V(1.2f, 0.22f, -half + 0.8f), V(-1, 0, 0));
+                PineLamp(k, V(1.2f, 0.22f, -half + 0.8f), V(-1, 0, 0));
             }, n =>
             {
                 Canoe(n, V(-2.6f, Mtn.LakeY + 0.1f, -half + 5), 0, "#2E6B8C", false); foreach (var z in new[] { -half + 3.4f, -half + 6.4f }) n.Tube(Sf("weave", "#D8C7A0", 3), V(-1.45f, 0.5f, z), V(-2.2f, 0.15f, z), 0.014f, 5, false);
@@ -98,8 +98,8 @@ namespace PocketPet
                 void Boards(float x0, float x1, float z0, float z1) { bool along = x1 - x0 > z1 - z0; var m = V((x0 + x1) / 2, 0, (z0 + z1) / 2); float len = along ? x1 - x0 : z1 - z0, yaw = along ? 0 : 90; k.Box(white, m + V(0, 0.62f, 0), V(len, 0.86f, 0.12f), yaw, 0.5f, true, true); k.Box(kick, m + V(0, 0.16f, 0), V(len, 0.2f, 0.16f), yaw, 0.5f, true, true); k.Box(blue, m + V(0, 1.08f, 0), V(len, 0.09f, 0.22f), yaw, 0.5f, true, true); for (float u = -len / 2; u <= len / 2; u += 2) k.Box(PineIron, m + (along ? V(u, 0.55f, 0) : V(0, 0.55f, u)), V(0.06f, 1.0f, 0.2f), yaw, 0.5f, true, true); }
                 Boards(-X, X, -Z, -Z); Boards(-X, -1.4f, Z, Z); Boards(1.4f, X, Z, Z); foreach (int e in new[] { -1, 1 }) Boards(e * X, e * X, -Z, Z - 4);
                 foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 12; i++) if (e < 0 || Mathf.Abs(-X + 1 + i * 2.8f) > 3.5f) snow.Heap(V(-X + 1 + i * 2.8f, 0, e * (Z + 0.9f)), 1.5f, 0.35f + i % 3 * 0.12f, 0.5f, 0, 10, 4);
-                for (float x = -X + 3; x < X; x += 8) if (Mathf.Abs(x) > 1.6f) PineLamp(k, snow, lit, V(x, 0, Z + 1.5f), V(0, 0, -1));
-                foreach (int e in new[] { -1, 1 }) { k.Tube(PineIron, V(e * X, 0, -Z), V(e * X, 5.2f, -Z), 0.07f, 8); Bulbs(k, V(e * X, 5.1f, -Z), V(e * 13, 5.3f, Z + 1.5f), 1, 4); Bulbs(k, V(e * X, 5.1f, -Z), V(-e * 11, 5.3f, Z + 1.5f), 1.4f, 5); }
+                for (float x = -X + 3; x < X; x += 8) if (Mathf.Abs(x) > 1.6f) PineLamp(k, V(x, 0, Z + 1.5f), V(0, 0, -1));
+                foreach (int e in new[] { -1, 1 }) { k.Tube(PineIron, V(e * X, 0, -Z), V(e * X, 5.2f, -Z), 0.07f, 8); LampString(k, V(e * X, 5.1f, -Z), V(e * 13, 5.3f, Z + 1.5f), 1, 4); LampString(k, V(e * X, 5.1f, -Z), V(-e * 11, 5.3f, Z + 1.5f), 1.4f, 5); }
             }, n =>
             {
                 // Two goals, a rack of skates, a warming fire.
