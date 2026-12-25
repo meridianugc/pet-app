@@ -79,6 +79,9 @@ namespace PocketPet
             yield return Roadside();
             yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, -1405, -268), Height, (x, z) => z < -1310 ? 0.7f : 1, keep, Town.EuroWoods.North, 11);
             yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, 160, 2990, 1490), Height, (x, z) => x < -1000 ? 0.9f : x > 1500 ? 0.55f : 0.75f, keep, Town.EuroWoods.North, 12);
+            // Djurö is a park: groves and meadow between the museums, the old village and the fair.
+            var park = new List<Rect> { Rect.MinMaxRect(478, -165, 660, 98), Rect.MinMaxRect(1036, -196, 1296, 94), Rect.MinMaxRect(450, -196, 1300, -184), Rect.MinMaxRect(450, 84, 1300, 100), Rect.MinMaxRect(717, -165, 728, 70), Rect.MinMaxRect(785, -184, 855, -150), Rect.MinMaxRect(880, 30, 950, 70) };
+            yield return Town.EuroForest(L, Djuro, Height, (x, z) => x > 690 && x < 960 ? 0.5f : 0.66f, park, Town.EuroWoods.North, 13);
             yield return null;
 
             // The archipelago: granite islets east of Djurö, out to the open sea.
@@ -111,6 +114,12 @@ namespace PocketPet
                     float high = IR(5, 8), wide = IR(1.8f, 2.8f); IR(0, 1); IR(0, 1); Town.EuroTree(L, at, wide > 2.5f ? Town.EuroPlant.Birch : Town.EuroPlant.Pine, high);
                     if (t % 2 == 0) Town.EuroTree(L, at + new Vector3(2.2f, 0, 1), Town.EuroPlant.Bush, 1);
                     Solid(tx - 0.3f, tz - 0.3f, tx + 0.3f, tz + 0.3f);
+                }
+                // Heather, juniper and grass in the cracks of the rock, a few of each together.
+                for (int t = 0; t < Mathf.Min(16, r.width * r.height / 260); t++)
+                {
+                    float hx = IR(r.xMin + 7, r.xMax - 7), hz = IR(r.yMin + 7, r.yMax - 7); if (Mathf.Abs(hx - r.center.x) < 11 && Mathf.Abs(hz - r.center.y) < 10) continue;
+                    for (int h = 0; h < 4; h++) Town.EuroTree(L, P(hx + Mathf.Cos(h * 2.4f) * h * 0.7f, hz + Mathf.Sin(h * 2.4f) * h * 0.7f), (t + h) % 3 == 0 ? Town.EuroPlant.Bush : Town.EuroPlant.Flowers, 0.45f + h % 3 * 0.18f);
                 }
                 // A red summer house, a boathouse and a little jetty on every third islet.
                 if (i % 3 == 0 && r.width > 50 && r.height > 40)

@@ -53,7 +53,7 @@ namespace PocketPet
         /// What the drawing needs to know about a place's ground and its look.
         public class EuroRoadLook
         {
-            public Material Asphalt, Shoulder, Line, Gravel, Snow, Post, Glint, Sign, Pole, Wire;
+            public Material Tracks, Asphalt, Shoulder, Line, Gravel, Snow, Post, Glint, Sign, Pole, Wire;
             public string Board = "#1F5FA8", Ink = "#F6F7F9";   // direction signs
             public bool Yellow;                                 // speed and warning signs with a yellow face
         }
@@ -122,7 +122,7 @@ namespace PocketPet
                     }
                 }
 
-                void Dash(float s0, float s1, float off, float wide)
+                void Dash(float s0, float s1, float off, float wide, Material paint = null)
                 {
                     // A painted stroke that bends with the road.
                     int n = Mathf.Max(1, Mathf.CeilToInt((s1 - s0) / 10));
@@ -130,9 +130,11 @@ namespace PocketPet
                     {
                         float a = Mathf.Lerp(s0, s1, i / (float)n), b = Mathf.Lerp(s0, s1, (i + 1) / (float)n);
                         var p = w.At(a, out var d0); var q = w.At(b, out var d1); var n0 = Side(d0); var n1 = Side(d1);
-                        Flat(Of(p), look.Line, W(p + n0 * (off - wide / 2), Up(a) + 0.014f), W(p + n0 * (off + wide / 2), Up(a) + 0.014f), W(q + n1 * (off + wide / 2), Up(b) + 0.014f), W(q + n1 * (off - wide / 2), Up(b) + 0.014f));
+                        Flat(Of(p), paint ?? look.Line, W(p + n0 * (off - wide / 2), Up(a) + 0.014f), W(p + n0 * (off + wide / 2), Up(a) + 0.014f), W(q + n1 * (off + wide / 2), Up(b) + 0.014f), W(q + n1 * (off - wide / 2), Up(b) + 0.014f));
                     }
                 }
+                // Where the wheels have worn the snow down to the ice.
+                if (look.Tracks != null) foreach (int e in new[] { -1, 1 }) foreach (float wheel in new[] { -0.75f, 0.75f }) Dash(0, w.Len, e * w.Width / 4 + wheel, 0.42f, look.Tracks);
                 if (paved && w.Width >= 6.4f)
                 {
                     float gap = street ? 9 : 12, on = street ? 3 : 4;

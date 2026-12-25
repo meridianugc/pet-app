@@ -26,7 +26,7 @@ namespace PocketPet
             }
             bool italy = id == "italy"; int n = italy ? 1100 : 1140; string Name(string s) => n++ + "-" + s;
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();
-            SetSpeed(1); Save.day = 8; Save.minute = 9 * 60; Save.money = Mathf.Max(Save.money, 900000); Save.wanted = 0; CameraRig.ThirdPerson = true;
+            SetSpeed(1); Save.day = 8; Save.minute = 9 * 60; Save.money = Mathf.Max(Save.money, 3000000); Save.wanted = 0; CameraRig.ThirdPerson = true;
             // Own a hotel or guest house there, so there's something of yours to find.
             string mine = italy ? "hotelf" : "nordstjarna"; if (E.Get(mine) == null) { BuyBiz(mine); Hud.CloseModal(); }
             string own = Ceo.Def(mine).Name; Note("owned: " + own + " " + (E.Get(mine) != null));

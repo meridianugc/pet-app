@@ -258,8 +258,8 @@ namespace PocketPet
             for (float z = r.yMin + 8; z < r.yMax - 4; z += 10)
                 foreach (var x in new[] { 232f, 268f })
                 {
-                    int s = n++ * 7; void Tree(Kit kk, Vector3 p, int clumps, int sides) { kk.Tube(bark, p, p + up * 1.9f, 0.2f, sides, false, 0.15f); for (int i = 0; i < 5; i++) { float a = i * 1.257f + s; kk.Tube(bark, p + up * 1.8f, p + new Vector3(Mathf.Cos(a) * 1.7f, 3.6f, Mathf.Sin(a) * 1.7f), 0.1f, 5, false, 0.04f); } for (int i = 0; i < clumps; i++) { float a = i * 2.4f + s, d = 2.5f * Mathf.Sqrt((i + 0.5f) / clumps), y = 4.5f - d * d * 0.18f + i * 5 % 3 * 0.25f, w = clumps > 20 ? 0.62f : 1.35f; var c = p + new Vector3(Mathf.Cos(a) * d, y, Mathf.Sin(a) * d); var m = i % 2 == 0 ? pink : pale; kk.Dome(m, c, w, w * 0.7f, sides, 2); kk.Dome(m, c, w, -w * 0.5f, sides, 1); } }
-                    Town.EuroSwap(L, P(x, z), 3, 6, (kk, p) => Tree(kk, p, 9, 7), (kk, p) => { Tree(kk, p, 60, 7); for (int i = 0; i < 40; i++) { float a = i * 2.4f, d = 3.2f * Mathf.Sqrt(i / 40f); kk.Box(i % 2 == 0 ? pink : pale, p + new Vector3(Mathf.Cos(a) * d, 0.03f, Mathf.Sin(a) * d), new Vector3(0.09f, 0.01f, 0.06f), i * 40, 0.5f, true); } });
+                    Town.EuroTree(L, P(x, z), Town.EuroPlant.Cherry, 6.2f + n++ * 5 % 4 * 0.35f);
+                    Town.EuroSwap(L, P(x, z), 3, 6, null, (kk, p) => { for (int i = 0; i < 70; i++) { float a = i * 2.4f, d = 3.6f * Mathf.Sqrt(i / 70f); kk.Box(i % 2 == 0 ? pink : pale, p + new Vector3(Mathf.Cos(a) * d, 0.03f, Mathf.Sin(a) * d), new Vector3(0.09f, 0.01f, 0.06f), i * 40, 0.5f, true); } });
                 }
             foreach (var z in new[] { 230f, 380f }) { Town.EuroFountain(k, granite, stone, water, P(250, z), 7, 0); Solid(243, z - 7, 257, z + 7); }
             for (int t = 0; t < 8; t++) Cafe(k, P(212 + (t % 2) * 6, 300 + t * 5));
