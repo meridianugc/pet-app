@@ -126,7 +126,7 @@ namespace PocketPet
                 BuyTower(0, true); BuyTower(1, false); Hud.CloseModal();
                 IEnumerator Look(int kind, int f, string name, params (float x, float z, float yaw, float down)[] spots)
                 {
-                    if (!InTower || towerIn != kind) { if (InTower) LeaveTower(); EnterTower(kind, f); } else BuildFloor(kind, f);
+                    if (!InTower || towerIn != kind) { if (InTower) LeaveTower(); EnterTower(kind, 1); } BuildFloor(kind, f);
                     You.ResetAll(); You.Grid = Tower.Grid; You.Place(f == 1 ? Tower.O + V(14, 0, 2.4f) : Tower.CabOutside, f == 1 ? 0 : 180); TowerCamera(true);
                     yield return snap(shot + "-" + name + "-walk-in", 2.5f); shot++;
                     foreach (var s in spots) { var from = V(s.x, 1.65f, s.z); yield return Eye(Tower, name, from, from + Quaternion.Euler(s.down, s.yaw, 0) * Vector3.forward * 4, 66); }
