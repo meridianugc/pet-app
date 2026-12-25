@@ -349,6 +349,7 @@ namespace PocketPet
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
             if (StripOn) StripControls(g, b);
             if (SlideOn) SlideControls();
+            WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
