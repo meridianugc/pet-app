@@ -146,7 +146,7 @@ Shader "PocketPet/Person"
                     float2 gx = ddx(i.uv), gy = ddy(i.uv);
                     half ink = Inked(i.uv, gx, gy, _InkPick.x, float2(0.6968, 0.8530), float2(0.0045, 0.0400), float2(-0.0350, 0.0040))
                              + Inked(i.uv, gx, gy, _InkPick.y, float2(0.6940, 0.1290), float2(0.0130, 0.0560), float2(-0.0420, -0.0040))
-                             + Inked(i.uv, gx, gy, _InkPick.z, float2(0.4580, 0.9275), float2(0.0450, 0.0270), float2(-0.0225, 0.0430));
+                             + Inked(i.uv, gx, gy, _InkPick.z, float2(0.4030, 0.9200), float2(0.0450, 0.0270), float2(-0.0225, 0.0430));
                     s.albedo = lerp(s.albedo, s.albedo * half3(0.10, 0.12, 0.15), ink * 0.9);
                     // Lips and the oily middle of the face shine a little more than the rest.
                     half red = saturate((t.r - t.g) * 3.5); s.smoothness += red * 0.12 - (1 - nv) * 0.12;

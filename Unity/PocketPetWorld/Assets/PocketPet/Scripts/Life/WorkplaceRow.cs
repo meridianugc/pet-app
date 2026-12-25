@@ -88,7 +88,7 @@ namespace PocketPet
             Sitter("waiting", "Casual2_Female", seed + 4, V(4.0f, 0, 4.1f), 0, PocketPet.Gesture.Kind.Text);
             Put(new[] { "chairCushion" }, V(6.2f, 0, 4.3f), 340, V(0.5f, 0.9f, 0.5f)); Put(new[] { "tableCoffee" }, V(5.3f, 0, 5.4f), 0, V(0.8f, 0.42f, 0.5f));
             yield return null;
-            Put(new[] { "gondola" }, V(6.0f, 0, 1.4f), 0, V(1.9f, 1.4f, 0.6f)); Put(new[] { "detailCart" }, V(1.0f, 0, 5.5f), 90, V(0.7f, 0.95f, 0.45f));
+            Put(new[] { "gondola" }, V(6.0f, 0, 1.7f), 270, V(1.9f, 1.4f, 0.6f)); Put(new[] { "gondola" }, V(6.6f, 0, 1.7f), 90, V(1.9f, 1.4f, 0.6f)); Put(new[] { "detailCart" }, V(1.0f, 0, 5.5f), 90, V(0.7f, 0.95f, 0.45f));
             yield return null;
             Put(new[] { "vending" }, V(17.5f, 0, 1.0f), 270, V(0.95f, 1.85f, 0.8f)); Put(new[] { "waterCooler" }, V(17.6f, 0, 2.0f), 270, V(0.36f, 1.2f, 0.36f)); Put(new[] { "pottedPlant" }, V(8.6f, 0, 0.8f), 0, V(0.6f, 1.2f, 0.6f));
             yield return null;
@@ -195,7 +195,7 @@ namespace PocketPet
         IEnumerator RowDinerSteps(string name, string color, int seed)
         {
             Shell("tile", "#F0EBDF", null, "#F6E6C8", color, name, color, 0.75f, false); Turning = root.gameObject.AddComponent<RowMoves>();
-            Put(new[] { "checker" }, V(9, 0.005f, 6), 0, V(18, 0.01f, 12), false);
+            Put(new[] { "checker" }, V(9, 0.014f, 6), 0, V(18, 0.01f, 12), false);
             yield return null;
             // Three red booths under the front windows.
             for (int i = 0; i < 3; i++)
@@ -248,7 +248,7 @@ namespace PocketPet
                 if (i < 2) { Sitter("client" + i, i == 0 ? "Suit_Male" : "Casual3_Male", seed + i, V(x, 0, 10.0f), 0, PocketPet.Gesture.Kind.None, null, 0.56f); Stander("barber" + i, i == 0 ? "Casual_Bald" : "Casual2_Female", seed + 4 + i, V(x + 0.75f, 0, 9.55f), 300, PocketPet.Gesture.Kind.Repair, P(x + 0.12f, 1.42f, 9.95f)); }
                 yield return null;
             }
-            var chair = RowSeat("hair", "Barber's chair", V(9.8f, 0, 10.0f), 0, 0.56f, V(9.8f, 0, 8.8f)); chair.Face = 0; Stander("barber2", "Casual_Male", seed + 9, V(8.6f, 0, 9.4f), 120, PocketPet.Gesture.Kind.Arms);
+            var chair = RowSeat("hair", "Barber's chair", V(9.8f, 0, 10.0f), 0, 0.56f, V(10.8f, 0, 10.2f), V(9.8f, 0, 10.0f)); chair.Face = 270; Stander("barber2", "Casual_Male", seed + 9, V(8.6f, 0, 9.4f), 120, PocketPet.Gesture.Kind.Arms);
             Station(Group("Clippers", V(6.6f, 0, 11.7f)), "cut", "Clippers", V(5.7f, 0, 10.6f), 30);
             yield return null;
             // A barber's pole on the wall by the last mirror, and one by the door.
