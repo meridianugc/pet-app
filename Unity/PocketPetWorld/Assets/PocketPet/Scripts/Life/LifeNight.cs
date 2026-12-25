@@ -66,6 +66,7 @@ namespace PocketPet
             Shapes.Box(vicSpot.transform, new Vector3(1.2f, 1.0f, -0.98f), new Vector3(1.0f, 2.0f, 0.06f), Shapes.Mat(Shapes.Hex("#4A5A3C"), 0.3f), "Door");
             for (int i = 0; i < 4; i++)
                 Shapes.Box(vicSpot.transform, new Vector3(-1.6f + i * 0.4f, 1.2f + (i % 2) * 0.3f, -0.97f), new Vector3(0.36f, 0.24f, 0.02f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#E86BA0" : "#3FA8A0"), 0.2f), "Graffiti");
+            Town.Dumpsters.Add(VicAt + new Vector3(-2.9f, 0, -0.4f));
             var bin = Shapes.RoundedBox(vicSpot.transform, new Vector3(-2.9f, 0.6f, -0.4f), new Vector3(1.6f, 1.2f, 1.0f), Shapes.Mat(Shapes.Hex("#2F5E3A"), 0.4f), "Dumpster", false, 0.04f);
             Shapes.Box(bin.transform, new Vector3(0, 0.52f, 0), new Vector3(1.04f, 0.06f, 1.06f), dark, "Lid");
             Shapes.Box(vicSpot.transform, new Vector3(2.4f, 1.6f, -0.2f), new Vector3(0.1f, 3.2f, 0.1f), dark, "Lamp post");

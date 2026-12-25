@@ -42,6 +42,8 @@ namespace PocketPet
         public readonly List<Rect> Solids = new List<Rect>();
         public readonly List<Rect> Parking = new List<Rect>();
         public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
+        /// Where something can disappear.
+        public readonly List<Vector3> Dumpsters = new List<Vector3>();
         public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();

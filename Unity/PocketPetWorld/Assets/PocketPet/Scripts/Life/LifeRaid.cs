@@ -358,9 +358,9 @@ namespace PocketPet
                 f.Raid = true;
                 if (raidTarget == 2 || boss) f.Armor = boss ? 50 : 25;
                 f.NextShot = Time.time + UnityEngine.Random.Range(1.2f, 2.6f);
+                MakeCalm(f, raidAt);
             }
-            Hud.Say("There they are!", CrewColor, 2.2f);
-            Sfx("ui_error_004", 0.4f);
+            Hud.Say("There they are! They haven't seen us.", CrewColor, 2.2f);
         }
 
         /// Everyone out: the crew hops out beside the car and gets to work.
@@ -372,6 +372,12 @@ namespace PocketPet
             UnloadCrew();
             gunOut = Save.gun >= 0;
             SetSpeed(1);
+            if (foes.Exists(f => f.Raid && f.Active && f.Calm))
+            {
+                Hud.Say("Quiet or loud? You start it.", CrewColor, 2.6f);
+                Toast("They don't know you're here. Crouch and take the " + Rivals[raidTarget].Name + " one by one, or just start shooting. The crew holds at the car until you do.", true);
+                return;
+            }
             Hud.Say("Go, go, go!", CrewColor, 2.2f);
             Toast("Take down the " + Rivals[raidTarget].Name + ". Your crew has your back. Hold Fire and use the car for cover.", true);
         }
@@ -428,7 +434,7 @@ namespace PocketPet
 
         void AlliesTick(float dt)
         {
-            bool fight = foes.Exists(f => f.Raid && f.Active);
+            bool fight = foes.Exists(f => f.Raid && f.Active && !f.Calm), waiting = !fight && raidStage == 3 && foes.Exists(f => f.Raid && f.Active);
             var me = You.transform.position;
             foreach (var a in allies)
             {
@@ -454,10 +460,11 @@ namespace PocketPet
                 if (fight)
                     foreach (var f in foes)
                     {
-                        if (!f.Active || f.Team != 0) continue;
+                        if (!f.Active || f.Calm || f.Held_ || f.Team != 0) continue;
                         float d = Flat(f.Pos - p).magnitude;
                         if (d < td && Clear(p, f.Pos)) { td = d; target = f; }
                     }
+                if (!waiting && a.Body.TryGetComponent<GunPose>(out var low) && low.Crouch > 0) low.Crouch = Mathf.MoveTowards(low.Crouch, 0, dt * 3);
                 var gun = Arms.Guns[a.Gun];
                 Vector3 move = Vector3.zero; float speed = 0;
                 Vector3 face;
@@ -487,7 +494,8 @@ namespace PocketPet
                     var goal = me + Quaternion.Euler(0, 150 + idx * 28, 0) * (You.transform.forward * (2.2f + (idx % 3) * 0.8f));
                     var to = Flat(goal - p);
                     face = to.sqrMagnitude > 0.3f ? to : Flat(me - p);
-                    if (to.magnitude > 1.2f) { move = to.normalized; speed = to.magnitude > 6 ? 4.2f : 2.2f; }
+                    if (waiting) { face = Flat(raidAt - p); GunPose.On(a.Body).Crouch = Mathf.MoveTowards(GunPose.On(a.Body).Crouch, 0.9f, dt * 2); }
+                    else if (to.magnitude > 1.2f) { move = to.normalized; speed = to.magnitude > 6 ? 4.2f : 2.2f; }
                 }
                 if (speed > 0)
                 {

@@ -14,8 +14,8 @@ namespace PocketPet
         Vector3 aimPoint;
         Foe helpFoe;
 
-        bool Aiming => gunOut && (aimHeld || aimOn) && rollLeft <= 0 && vaultAt < 0;
-        bool Shooty => Aiming || firing || Time.time - lastShotAt < 0.7f;
+        bool Aiming => gunOut && !knifeOut && !HandsBusy && (aimHeld || aimOn) && rollLeft <= 0 && vaultAt < 0;
+        bool Shooty => Aiming || firing || Blocking || Swinging || Time.time - lastShotAt < 0.7f;
         int GunNow => rangeOn ? rangeGun : Save.gun;
 
         /// 0 off, 1 light, 2 strong. Kept between sessions.
@@ -27,9 +27,11 @@ namespace PocketPet
             if (down)
             {
                 if (!gunOut) { DrawGun(); if (!gunOut) return; }
+                if (knifeOut) { blockHeld = true; return; }
                 aimWas = aimOn; aimHeld = true; aimOn = false; aimPressedAt = Time.unscaledTime;
                 return;
             }
+            blockHeld = false;
             if (!aimHeld) return;
             aimHeld = false;
             aimOn = Time.unscaledTime - aimPressedAt < 0.28f && !aimWas;
@@ -38,12 +40,13 @@ namespace PocketPet
         void DrawGun()
         {
             if (Speed == 0) SetSpeed(1);
-            if (gunOut || GunNow < 0) return;
+            if (gunOut || GunNow < 0 && Save.knife < 0) return;
+            if (GunNow < 0) knifeOut = true;
             You.CancelAll();
             gunOut = true;
             nextShot = Mathf.Max(nextShot, Time.time + 0.3f);
             lastShotAt = Mathf.Max(lastShotAt, Time.time - 4);     // out for a few seconds at least
-            PlayClip(Arms.Sound("rack"), 0.45f);
+            if (knifeOut && !rangeOn) Sfx("knife_block_b", 0.18f); else PlayClip(Arms.Sound("rack"), 0.45f);
         }
 
         // ---------- Every frame ----------
@@ -73,6 +76,7 @@ namespace PocketPet
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
             You.AimYaw = null;
             You.Cap = !on ? 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
+            if (dragging != null) You.Cap = Mathf.Min(You.Cap, 1.15f);
             if (yourLimp > 0) You.Cap = Mathf.Min(You.Cap, Mathf.Lerp(3.6f, 1.5f, Mathf.Clamp01(yourLimp / 5)));
             var pose = GunPose.On(You.Look);
             pose.Strafe = on && Shooty && !inCover;
@@ -229,12 +233,13 @@ namespace PocketPet
                 var e = Fly(start, d, gun, gun.Damage * (pellets > 1 ? 1.25f / pellets : 1), null, inCover ? cover.Car : null, inCover ? cover.Box : null, i < 3, ref target);
                 if (i == 0) end = e;
             }
-            bool quiet = false;
+            bool quiet = Silenced(g); quietShot = quiet;
+            if (quiet && !rangeOn && !Deployed) GatherStreet(start, 60);
             Shot(muzzle, end, gun, true);
             if (hold != null)
             {
                 hold.Fired(Mathf.Clamp(gun.Damage / 40f, 0.35f, 1.3f));
-                if (gun.Type != Arms.Revolver && !quiet) Bullets.Case(hold.Port, hold.transform.right, gun.Type == Arms.Shotgun);
+                if (gun.Type != Arms.Revolver) Bullets.Case(hold.Port, hold.transform.right, gun.Type == Arms.Shotgun);
             }
             var k = Kick(gun);
             float calm = (crouched || inCover ? 0.75f : 1) * (1 - AimLevel * 0.03f);
@@ -253,6 +258,7 @@ namespace PocketPet
             if (HitPasserby(gun)) { any = true; hitShownAt = Time.unscaledTime; hitKill = true; }
             if (any) TrainAim(3);
             if (target >= 0) { HitTarget(target, end); hitShownAt = Time.unscaledTime; hitKill = false; }
+            quietShot = false;
             if (Deployed) DeployFired(start, end, any);
         }
 

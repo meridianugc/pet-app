@@ -21,7 +21,7 @@ namespace PocketPet
 
         void PressCrouch()
         {
-            if (!gunOut || vaultAt >= 0 || rollLeft > 0) return;
+            if (!gunOut || vaultAt >= 0 || rollLeft > 0 || HandsBusy) return;
             if (WantsRoll) { Roll(); return; }
             if (inCover) { LeaveCover(); crouched = true; return; }
             crouched = !crouched;
@@ -52,7 +52,7 @@ namespace PocketPet
 
         void PressCover()
         {
-            if (!gunOut || rollLeft > 0 || vaultAt >= 0) return;
+            if (!gunOut || rollLeft > 0 || vaultAt >= 0 || HandsBusy) return;
             if (inCover) { if (canVault) ClimbOver(); else LeaveCover(); return; }
             if (BestFace(2.8f, out var f, out float k)) TakeCover(f, k);
         }
@@ -116,7 +116,7 @@ namespace PocketPet
                 if (gone || (Flat(You.transform.position) - cover.Spot(coverK)).sqrMagnitude > 9) LeaveCover();
             }
             // How far down you are: all the way behind something low, just high enough to shoot over it when you aim.
-            float want = rollLeft > 0 || vaultAt >= 0 ? 0 : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
+            float want = rollLeft > 0 || vaultAt >= 0 || grab != null || dragging != null ? 0 : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
             crouchNow = Mathf.MoveTowards(crouchNow, want, dt * 4.6f);
             if (You.Look != null) GunPose.On(You.Look).Crouch = crouchNow;
             if (!on) return;
@@ -135,6 +135,8 @@ namespace PocketPet
         bool CoverMove(Vector3 drive, bool run, float dt)
         {
             var t = You.transform;
+            if (grab != null) { GrabMove(dt); return true; }
+            if (dumping != null) return true;
             if (rollLeft > 0)
             {
                 rollLeft -= dt;
