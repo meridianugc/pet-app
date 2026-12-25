@@ -145,8 +145,8 @@ namespace PocketPet
             for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
             {
                 float u = (x + 0.5f) / S * 2 - 1, v = (y + 0.5f) / S * 2 - 1, r = Mathf.Sqrt(u * u + v * v), c = r > 0 ? Mathf.Abs(v / r) : 0;
-                float a = (0.10f + 0.26f * Mathf.Pow(c, 14) + 0.10f * Mathf.Pow(c, 3)) * Mathf.InverseLerp(1, 0.965f, r) * Mathf.InverseLerp(0.08f, 0.2f, r), tip = Mathf.InverseLerp(0.9f, 0.915f, r) * Mathf.InverseLerp(0.975f, 0.96f, r);
-                var k = Color.Lerp(new Color(0.13f, 0.135f, 0.15f), new Color(0.86f, 0.62f, 0.16f), tip); k.a = a + tip * 0.10f * Mathf.InverseLerp(1, 0.965f, r); px[y * S + x] = k;
+                float a = (0.17f + 0.34f * Mathf.Pow(c, 14) + 0.14f * Mathf.Pow(c, 3)) * Mathf.InverseLerp(1, 0.965f, r) * Mathf.InverseLerp(0.08f, 0.2f, r), tip = Mathf.InverseLerp(0.9f, 0.915f, r) * Mathf.InverseLerp(0.975f, 0.96f, r);
+                var k = Color.Lerp(new Color(0.13f, 0.135f, 0.15f), new Color(0.62f, 0.47f, 0.18f), tip * 0.8f); k.a = a + tip * 0.02f * Mathf.InverseLerp(1, 0.965f, r); px[y * S + x] = k;
             }
             tex.SetPixels32(px); tex.Apply(true, true);
             blurLook = new Material(Resources.Load<Material>("PocketPet/Blood")) { name = "Propeller blur", mainTexture = tex }; if (blurLook.HasProperty("_BaseMap")) blurLook.SetTexture("_BaseMap", tex); if (blurLook.HasProperty("_Cull")) blurLook.SetFloat("_Cull", 0);

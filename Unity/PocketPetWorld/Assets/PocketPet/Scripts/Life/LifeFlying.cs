@@ -376,7 +376,7 @@ namespace PocketPet
             if (fieldPlane == null) return;
             var at = fieldPlane.position + Vector3.up * 1.2f; float a = (Time.time - flyCrashAt) * 14 + flyer.Yaw + 150;
             var want = at + Quaternion.Euler(0, a, 0) * new Vector3(0, 6, -17); want.y = Mathf.Max(want.y, FlyFloor(want) + 1.6f);
-            flyCam = Vector3.Lerp(flyCam, want, 1 - Mathf.Exp(-dt * 2.2f)); flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.1f);
+            flyCam = Vector3.Lerp(flyCam, want, 1 - Mathf.Exp(-dt * Mathf.Lerp(2.2f, 7, Mathf.InverseLerp(20, 45, (flyCam - at).magnitude)))); flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.1f);
             var c = Rig.Cam.transform; c.position = flyCam + UnityEngine.Random.insideUnitSphere * flyShake * 0.35f; c.rotation = Quaternion.LookRotation(at - c.position);
             Rig.Focus = at; Rig.Cam.fieldOfView = 52; Rig.Cam.nearClipPlane = 0.3f;
         }
@@ -395,11 +395,11 @@ namespace PocketPet
             void Cost(float x, string icon, Color color, int price, string note)
             {
                 var top = new Vector2(0.5f, 1); var tile = Ui.Panel(icon, body, Hud.Ink, false, 30); Ui.Place(tile.rectTransform, top, top, new Vector2(x, -10), new Vector2(390, 290));
-                Hud.Art(tile.transform, Icons.Get(icon), new Vector2(0, 46), 132).color = color;
+                var pic = ActIcons.Art(icon); var art = Hud.Art(tile.transform, pic != null ? pic : Icons.Get(icon), new Vector2(0, 46), 150); if (pic == null) art.color = color;
                 var cost = Ui.Label("Cost", tile.transform, "$" + price.ToString("N0"), 44, Color.white, true); Ui.Place(cost.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 58), new Vector2(370, 56));
                 var when = Ui.Label("Note", tile.transform, note, 24, Hud.Muted, false); Ui.Place(when.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(370, 36));
             }
-            Cost(-206, "plane", Hud.Gold, repair, "Flying again tomorrow"); Cost(206, "heart", Hud.Coral, clinic, "Four hours at the clinic");
+            Cost(-206, "wrench", Hud.Gold, repair, "Flying again tomorrow"); Cost(206, "hospital", Hud.Coral, clinic, "Four hours at the clinic");
             var ok = Hud.Pill(body, "Ow", Hud.Coral, Color.white, 26, Hud.CloseModal);
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(220, 74));
             if (!Shooting) Save.Write();
