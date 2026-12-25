@@ -1,38 +1,35 @@
-34 blocked stretches on 135 roads and 72 curved ones
-  Loop 1 (low side): (-9, 0, 67) to (-9, 0, 67), by rail (up on a deck)
-  Loop 1 (low side): (7, 0, 67) to (7, 0, 67), by rail (up on a deck)
-  Loop 1 (low side): (177, 0, 67) to (177, 0, 67), by rail (up on a deck)
-  Loop 1 (low side): (189, 0, 67) to (189, 0, 67), by rail (up on a deck)
-  Loop 1 (low side): (279, 0, 67) to (279, 0, 67), by rail (up on a deck)
-  Loop 1 (low side): (296, 0, 67) to (296, 0, 67), by rail (up on a deck)
-  Loop 1 (high side): (-15, 0, 73) to (-15, 0, 73), by rail (up on a deck)
-  Loop 1 (high side): (1, 0, 73) to (1, 0, 73), by rail (up on a deck)
-  Loop 1 (high side): (180, 0, 73) to (180, 0, 73), by rail (up on a deck)
-  Loop 1 (high side): (192, 0, 73) to (192, 0, 73), by rail (up on a deck)
-  Loop 1 (high side): (286, 0, 73) to (286, 0, 73), by rail (up on a deck)
-  Loop 1 (high side): (304, 0, 73) to (304, 0, 73), by rail (up on a deck)
-  Loop 1 (high side): (334, 0, -387) to (334, 0, -387), by rail (up on a deck)
-  Loop 1 (low side): (-173, 0, -110) to (-173, 0, -110), by rail (up on a deck)
-  Loop 1 (low side): (-173, 0, -87) to (-173, 0, -87), by rail (up on a deck)
-  Loop 1 (high side): (-167, 0, -111) to (-167, 0, -111), by rail (up on a deck)
-  Loop 1 (high side): (-167, 0, -89) to (-167, 0, -89), by rail (up on a deck)
-  Loop 1 (low side): (737, 0, -379) to (737, 0, -379), by rail (up on a deck)
-  Loop 1 (low side): (737, 0, -108) to (737, 0, -108), by rail (up on a deck)
-  Loop 1 (high side): (743, 0, -379) to (743, 0, -379), by rail (up on a deck)
-  Loop 1 (high side): (743, 0, -109) to (743, 0, -109), by rail (up on a deck)
-  Harbor Boulevard (low side): (291, 0, -333) to (291, 0, -333), by side of way I-35 South at 2.3 m
-  Harbor Boulevard (low side): (293, 0, -333) to (303, 0, -333), by side of way I-35 North at 2.3 m
-  Harbor Boulevard (high side): (291, 0, -328) to (301, 0, -328), by side of way I-35 North at 2.7 m
-  Loop 1 Service Road (high side): (299, 0, -364) to (299, 0, -364), by rail (up on a deck)
-  Loop 1 Service Road (high side): (310, 0, -364) to (310, 0, -364), by rail (up on a deck)
-  Bay Loop (low side): (899, 0, -134) to (899, 0, -134), by rail (up on a deck)
-  Bay Loop (high side): (905, 0, -134) to (905, 0, -134), by rail (up on a deck)
-  Bay Loop (low side): (1543, 0, -134) to (1543, 0, -134), by rail (up on a deck)
-  Bay Loop (high side): (1549, 0, -134) to (1549, 0, -134), by rail (up on a deck)
-  Palm Freeway (low side): (297, 0, -440) to (297, 0, -440), by rail (up on a deck)
-  Palm Freeway (low side): (297, 0, -429) to (297, 0, -429), by rail (up on a deck)
-  Palm Freeway (high side): (303, 0, -440) to (303, 0, -440), by rail (up on a deck)
-  Palm Freeway (high side): (303, 0, -429) to (303, 0, -429), by rail (up on a deck)
+31 blocked stretches on 135 roads and 72 curved ones
+  Loop 1 (low side): (-9, 0, 67) to (-9, 0, 67), by rail of a curved deck
+  Loop 1 (low side): (7, 0, 67) to (7, 0, 67), by rail of a curved deck
+  Loop 1 (low side): (177, 0, 67) to (177, 0, 67), by rail of a curved deck
+  Loop 1 (low side): (189, 0, 67) to (189, 0, 67), by rail of a curved deck
+  Loop 1 (low side): (279, 0, 67) to (279, 0, 67), by rail of a curved deck
+  Loop 1 (low side): (296, 0, 67) to (296, 0, 67), by rail of a curved deck
+  Loop 1 (high side): (-15, 0, 73) to (-15, 0, 73), by rail of a curved deck
+  Loop 1 (high side): (1, 0, 73) to (1, 0, 73), by rail of a curved deck
+  Loop 1 (high side): (180, 0, 73) to (180, 0, 73), by rail of a curved deck
+  Loop 1 (high side): (192, 0, 73) to (192, 0, 73), by rail of a curved deck
+  Loop 1 (high side): (286, 0, 73) to (286, 0, 73), by rail of a curved deck
+  Loop 1 (high side): (304, 0, 73) to (304, 0, 73), by rail of a curved deck
+  Loop 1 (high side): (334, 0, -387) to (334, 0, -387), by rail of a curved deck
+  Loop 1 (low side): (-173, 0, -110) to (-173, 0, -110), by rail of a curved deck
+  Loop 1 (low side): (-173, 0, -87) to (-173, 0, -87), by rail of a curved deck
+  Loop 1 (high side): (-167, 0, -111) to (-167, 0, -111), by rail of a curved deck
+  Loop 1 (high side): (-167, 0, -89) to (-167, 0, -89), by rail of a curved deck
+  Loop 1 (low side): (737, 0, -379) to (737, 0, -379), by rail of a curved deck
+  Loop 1 (low side): (737, 0, -108) to (737, 0, -108), by rail of a curved deck
+  Loop 1 (high side): (743, 0, -379) to (743, 0, -379), by rail of a curved deck
+  Loop 1 (high side): (743, 0, -109) to (743, 0, -109), by rail of a curved deck
+  Loop 1 Service Road (high side): (299, 0, -364) to (299, 0, -364), by rail of a curved deck
+  Loop 1 Service Road (high side): (310, 0, -364) to (310, 0, -364), by rail of a curved deck
+  Bay Loop (low side): (899, 0, -134) to (899, 0, -134), by rail of a curved deck
+  Bay Loop (high side): (905, 0, -134) to (905, 0, -134), by rail of a curved deck
+  Bay Loop (low side): (1543, 0, -134) to (1543, 0, -134), by rail of a curved deck
+  Bay Loop (high side): (1549, 0, -134) to (1549, 0, -134), by rail of a curved deck
+  Palm Freeway (low side): (297, 0, -440) to (297, 0, -440), by rail of a curved deck
+  Palm Freeway (low side): (297, 0, -429) to (297, 0, -429), by rail of a curved deck
+  Palm Freeway (high side): (303, 0, -440) to (303, 0, -440), by rail of a curved deck
+  Palm Freeway (high side): (303, 0, -429) to (303, 0, -429), by rail of a curved deck
 ok    the GPS can reach every road
 ok    GPS from (1845, 0, 614): 272 m (213 m as the crow flies)
 ok    GPS from (1850, 0, 530): 351 m (253 m as the crow flies)
@@ -47,22 +44,23 @@ ok    the office door can be walked to
 ok    in from the boulevard: 26 s, bumps 0
 ok    onto the strip: 35 s, bumps 0
 ok    out by the service gate: 19 s, bumps 0
-ok    on to Circuit Road and Cargo Road: 80 s, bumps 0
+ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
 ok    to the pumps: 12 s, bumps 0
 ok    Loop 1 north, under the stack ramps: 26 s, bumps 0
 ok    Loop 1 north, the other way: 26 s, bumps 0
 ok    Loop 1 west: 8 s, bumps 0
-  bump 12.1 at (739.8, 0.0, -119.4)
-  STUCK at (739.8, 0.0, -119.4)
-FAILED Loop 1 east: 13 s, bumps 1
-  STUCK at (260.4, 0.0, -333.3)
-FAILED Harbor Boulevard under I-35: 9 s, bumps 0
-  bump 5.8 at (885.6, 0.0, -134.0)
-  STUCK at (885.5, 0.0, -134.0)
-FAILED Bay Loop: 10 s, bumps 1
+ok    Loop 1 east, low side: 23 s, bumps 0
+ok    Loop 1 east, high side: 23 s, bumps 0
+ok    Harbor Boulevard to its end: 7 s, bumps 0
+ok    Bay Loop west, low side: 7 s, bumps 0
+ok    Bay Loop east, high side: 7 s, bumps 0
+ok    Loop 1 south at x 334: 7 s, bumps 0
+  bump 8.8 at (295.9, 0.5, -364.0)
+  STUCK at (296.0, 0.0, -364.1)
+FAILED Loop 1 Service Road: 12 s, bumps 1
 ok    Palm Freeway: 7 s, bumps 0
-ok    stage 2: 34 blocked stretches
+ok    stage 2: 31 blocked stretches
 ok    in, stage 2: 22 s, bumps 0
-ok    stage 3: 34 blocked stretches
+ok    stage 3: 31 blocked stretches
 ok    in, stage 3: 22 s, bumps 0
 done
