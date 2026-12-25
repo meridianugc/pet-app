@@ -28,6 +28,7 @@ namespace PocketPet
             float x = p.x - O.x, z = p.z - O.z;
             if (feet < -0.3f) return 3;            // on the escalator down to the train
             if (IsConcourse) return z < 7.4f && x > 20 && x < 34 || z < 7.4f && x > 52 && x < 80 || z < 7.4f && x > 98 && x < 112 || z > 22.6f && (x > 20 && x < 34 || x > 52 && x < 80 || x > 98 && x < 112) ? 3.3f : VaultY(z) - 0.6f;
+            if (Id == "airport") return 5.05f;
             if (Id == "airbridge") return 4.6f;
             if (Id == "citytrain") return z > 7.1f ? 2.65f : 4.7f;
             if (Id == "towercab") return CabY + 3.7f;
@@ -43,6 +44,7 @@ namespace PocketPet
             if (Stairs != null && Hall.FootY < -0.3f) { var h = WellHole(Stairs.Top - Stairs.Dir * 3, Stairs.Dir); var e = Stairs.Dir * 3; return Rect.MinMaxRect(h.xMin + Mathf.Min(0, e.x), h.yMin + Mathf.Min(0, e.z), h.xMax + Mathf.Max(0, e.x), h.yMax + Mathf.Max(0, e.z)); }
             if (Id == "citytrain") return p.z - O.z > 7.3f ? new Rect(O.x + 4, O.z + 7.2f, 32, 3.7f) : new Rect(O.x, O.z, W, 7);
             if (Id == "airtrain") return p.z - O.z > 6.9f ? new Rect(O.x + 3, O.z + 6.8f, 28, 3.6f) : new Rect(O.x, O.z, p.x - O.x > 33 ? W : 34, 6.6f);
+            if (Id == "airport") return p.z - O.z < AirSecZ ? new Rect(O.x, O.z, W, AirSecZ) : new Rect(O.x, O.z + AirSecZ, W, D - AirSecZ);
             if (Id != "airhotel") return new Rect(O.x, O.z, W, D);
             float x = p.x - O.x;
             return x < 19 ? new Rect(O.x, O.z, 18, D) : x < 31 ? new Rect(O.x + 20, O.z, 10, D) : new Rect(O.x + 32, O.z, W - 32, D);
@@ -414,16 +416,31 @@ namespace PocketPet
 
         static void Planter(Kit k, Vector3 at, float r)
         {
-            var pot = Shapes.Mat(Shapes.Hex("#8D8375"), 0.3f); var leaf = Shapes.Mat(Shapes.Hex("#4B7F46"), 0.12f); var leaf2 = Shapes.Mat(Shapes.Hex("#6B9C55"), 0.12f);
-            k.Cyl(pot, at, r * 0.7f, 0.7f, 14, true, 0.5f, r * 0.85f);
-            for (int i = 0; i < 9; i++)
+            var pot = Shapes.Mat(Shapes.Hex("#8D8375"), 0.3f);
+            k.Cyl(pot, at, r * 0.7f, 0.7f, 20, true, 0.5f, r * 0.85f); k.Cyl(Shapes.Mat(Shapes.Hex("#3A2C20"), 0.05f), at + V(0, 0.6f, 0), r * 0.78f, 0.06f, 20);
+            Fronds(k, at + V(0, 0.62f, 0), 30, r * 0.35f, r * 1.05f, 1.25f, 0.075f, Mathf.RoundToInt(at.x * 7 + at.z * 3));
+        }
+
+        /// Long leaves arching out of the soil, folded down the middle: n of them out of a patch `spread` wide,
+        /// reaching `reach` to the side and about `high` up.
+        static void Fronds(Kit k, Vector3 at, int n, float spread, float reach, float high, float wide, int seed)
+        {
+            var greens = new[] { Shapes.Mat(Shapes.Hex("#3F6E3C"), 0.3f), Shapes.Mat(Shapes.Hex("#538648"), 0.3f), Shapes.Mat(Shapes.Hex("#6D9E58"), 0.3f) }; const int Parts = 5;
+            for (int i = 0; i < n; i++)
             {
-                var d = Quaternion.Euler(0, i * 40, 0) * Vector3.forward; var side = Way.Right(d) * 0.13f;
-                var foot = at + V(0, 0.65f, 0) + d * 0.15f; var bend = foot + d * r * 0.7f + V(0, 0.9f + (i % 3) * 0.25f, 0); var tip = bend + d * r * 0.55f - V(0, 0.2f, 0);
-                var m = i % 2 == 0 ? leaf : leaf2;
-                k.Quad(m, foot - side, bend - side, bend + side, foot + side, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-                k.Quad(m, foot + side, bend + side, bend - side, foot - side, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-                k.Tri(m, bend - side, tip, bend + side, Vector2.zero, Vector2.up, Vector2.right); k.Tri(m, bend + side, tip, bend - side, Vector2.zero, Vector2.up, Vector2.right);
+                float turn = i * 2.39996f + seed, q = (i + 0.5f) / n, out1 = reach * (0.35f + q * 0.65f), up = high * (1.08f - q * 0.55f) * (0.9f + (i * 7 + seed) % 5 * 0.05f);
+                var o = V(Mathf.Cos(turn), 0, Mathf.Sin(turn)); var side = V(-o.z, 0, o.x); var foot = at + o * spread * Mathf.Sqrt(q); var m = greens[(i * 5 + (seed & 3)) % 3];
+                Vector3 Spine(float t) => foot + o * out1 * t * t * 0.9f + V(0, up * (1.55f * t - 0.75f * t * t * t), 0) + side * Mathf.Sin(t * 2 + i) * 0.03f;
+                float Half(float t) => wide * Mathf.Sin(Mathf.PI * Mathf.Pow(t * 0.94f + 0.06f, 0.7f));
+                for (int p = 0; p < Parts; p++)
+                {
+                    float t0 = p / (float)Parts, t1 = (p + 1) / (float)Parts; Vector3 a = Spine(t0), b = Spine(t1);
+                    foreach (int e in new[] { -1, 1 })
+                    {
+                        Vector3 a1 = a + side * e * Half(t0) + V(0, Half(t0) * 0.45f, 0), b1 = b + side * e * Half(t1) + V(0, Half(t1) * 0.45f, 0);
+                        k.Quad(m, a, b, b1, a1, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, a1, b1, b, a, Vector2.right, Vector2.one, Vector2.up, Vector2.zero);
+                    }
+                }
             }
         }
 
