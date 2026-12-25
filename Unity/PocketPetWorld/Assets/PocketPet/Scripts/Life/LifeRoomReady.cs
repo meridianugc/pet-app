@@ -66,8 +66,8 @@ namespace PocketPet
             Door("guns", gunShop != null || !Save.dealOn, OutfittersStand);
             Door("summit", summit != null, Town.HotelStand);
             if (homeRoom == null) foreach (var h in Homes) if (h.Residence && OwnsHome(h) == 1 && HomeHere(h) && HomeDoor(h, out var front, out _)) Door("home:" + h.Key, false, front);
-            var job = MyCareer;
-            if (job != null && job.Id != "business" && job.Id != "army") Door("job:" + job.Id, jobRooms.TryGetValue(job.Id, out var w) && w != null, new Vector3(job.DoorX, 0, job.DoorZ));
+            foreach (var job in Careers.All)
+                if (job.Id != "business" && job.Id != "army") Door("job:" + job.Id, jobRooms.TryGetValue(job.Id, out var w) && w != null, new Vector3(job.DoorX, 0, job.DoorZ));
             foreach (var d in Ceo.Defs)
             {
                 var site = Town.Site(d.Id);

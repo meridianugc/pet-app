@@ -40,7 +40,7 @@ namespace PocketPet
             t.Stand = VillaStand; t.Face = 180;
             var box = door.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.3f, 0.3f); box.size = new Vector3(2.2f, 2.7f, 1.0f);
             t.Add(new Act { Name = "Go inside", Minutes = 1, Blocked = s => s.villa == 0 ? "For sale. Take a tour, or buy it from Maple Realty" : s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterVilla(false) });
-            t.Add(new Act { Name = "Take a tour", Minutes = 1, Line = "Let's see inside.", Blocked = s => s.villa > 0 ? "It's already yours" : s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterVilla(true) });
+            t.Add(new Act { Name = "Take a tour", Door = true, Minutes = 1, Line = "Let's see inside.", Blocked = s => s.villa > 0 ? "It's already yours" : s.wanted > 0 ? "Lose the police first" : null, OnDone = l => l.EnterVilla(true) });
             t.Add(new Act { Name = "Call Maple Realty", Minutes = 2, Prop = "phone", Line = "Hi, about the villa on Willow Circle...", Blocked = s => s.villa > 0 ? "It's already yours" : null, OnDone = l => l.OpenRealty() });
 
             // A for-sale sign on the front lawn.

@@ -29,7 +29,7 @@ namespace PocketPet
                 var t = go.AddComponent<Thing>();
                 t.Id = "garagelift"; t.Title = g.Name;
                 t.Stand = g.LiftStand; t.Face = 180;
-                t.Add(new Act { Name = "Take the elevator", Minutes = 0, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenGarageDial(garage) });
+                t.Add(new Act { Name = "Take the elevator", Dial = true, Minutes = 0, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenGarageDial(garage) });
             }
         }
 
@@ -139,7 +139,8 @@ namespace PocketPet
             {
                 Save.carGarage = g.Id; Save.carBay = bay;
                 Sfx("ui_confirmation_002", 0.4f);
-                Toast("Parked in " + g.Name + ", " + g.BayName(bay) + ". It stays here until you come back for it.");
+                Toast("Parked in " + g.Name + ", " + g.BayName(bay) + ". It stays here until you come back for it."
+                    + (g.Side == 0 ? "" : bay < ParkingGarage.PerLevel ? " Follow the blue line to the terminal." : " Take the elevator down, then follow the blue line to the terminal."));
             }
             else Toast("You're not in an open bay. Pull into one and your car stays parked here.", true);
             return true;
@@ -191,10 +192,10 @@ namespace PocketPet
                 if (Save.carGarage == g.Id && Save.carBay / ParkingGarage.PerLevel == l) open--;
                 var item = new RadialDial.Item
                 {
-                    Label = g.LevelName(l),
+                    Label = l == 0 && g.Side != 0 ? "Terminal" : g.LevelName(l),
                     Sub = (l == here ? "You're here  ·  " : "") + (mine.Count > 0 ? "Your " + string.Join(", ", mine) : open + " open bays"),
                     Tag = mine.Count > 0 ? (mine.Count == 1 ? "Your car" : mine.Count + " cars") : null,
-                    Icon = l == 0 ? "motorway" : l == g.Levels - 1 ? "sunset" : "elevator",
+                    Icon = l == 0 ? g.Side != 0 ? "airplane" : "motorway" : l == g.Levels - 1 ? "sunset" : "elevator",
                     Tint = Shapes.Hex(Town.LevelTint(l)),
                     Current = l == here, Enabled = l != here,
                     Pick = () => StartCoroutine(GarageRide(g, level)),

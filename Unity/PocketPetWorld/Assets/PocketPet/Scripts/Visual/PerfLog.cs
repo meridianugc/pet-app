@@ -92,6 +92,7 @@ namespace PocketPet
             }
             catch (Exception) { }
             Application.lowMemory += I.Low;
+            FrameParts.Start();
             return I;
         }
 
@@ -133,7 +134,7 @@ namespace PocketPet
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
-            Write(Line());
+            string parts = FrameParts.Line(); Write(Line()); Write(parts); if (Free) Debug.Log("[PocketPet] " + Line() + "\n" + parts);
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
             worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;
         }
@@ -150,6 +151,7 @@ namespace PocketPet
         {
             long now = System.Diagnostics.Stopwatch.GetTimestamp();
             if (now - partFrom > longest) { longest = now - partFrom; longestPart = part; }
+            FrameParts.Add(part, now - partFrom);
             part = name; partFrom = now;
         }
 
@@ -166,8 +168,10 @@ namespace PocketPet
                 nextHeld = Time.unscaledTime + 2;
                 double ms = longest * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 Write($"{DateTime.Now:HH:mm:ss} HELD {dt * 1000:0} ms, most of it in {(longestPart == "" ? "drawing or loading" : longestPart)} ({ms:0} ms)"
+                    + $", longest step {FrameParts.Longest(out double step)} {step:0} ms"
                     + (built.Length > 0 ? ", just did: " + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
             }
+            FrameParts.NextFrame();
             away = false; collections = gc; built.Clear(); longest = 0; longestPart = "";
         }
 
