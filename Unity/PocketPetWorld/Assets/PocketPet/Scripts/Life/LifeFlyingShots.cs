@@ -25,6 +25,7 @@ namespace PocketPet
             var by = fieldPlane.position + Quaternion.Euler(0, fieldParkYaw, 0) * Vector3.left * 2.8f; You.Place(by, 0);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = fieldPlane.position + Vector3.up * 1.4f; Rig.Yaw = fieldParkYaw + 215; Rig.Pitch = 12; Rig.Distance = 11;
             yield return snap("1300-parked", 2.5f);
+            for (int i = 0; i < 30; i++) { FieldTick(); yield return null; }          // a moment beside her, as when you walk up
             FlyDial(); yield return snap("1301-dial", 1.5f); Hud.CloseModal(); FindFirstObjectByType<RadialDial>()?.Close(); yield return null;
 
             Vector2 hand = Vector2.zero; flyStick = () => hand; float t0 = Time.realtimeSinceStartup;
@@ -75,7 +76,7 @@ namespace PocketPet
                 flyer.Pos = at; flyer.Yaw = yaw; flyer.V = 56; flyer.Lever = 0.75f; flyer.Power = 0.75f; flyer.Gamma = flyer.Pitch = 0; flyer.Bank = 0; flyer.OnGround = false; flyer.FlapSetting = 0; flyAloft = 20; FlyView1(inside); flyCamYaw = yaw;
                 flyAir.Follow(at, flyer.Velocity); float feet = at.y * 3.28f; for (int i = 0; i < 14; i++) { Hold(yaw + bank * i * 3, feet); if (bank != 0) hand.x = bank; FlyLookAt(side, look); yield return null; if (!InPlane || flyCrashed) break; }
                 float until = Time.realtimeSinceStartup + 40; var stay = flyer != null ? flyer.Pos : at; while (InPlane && !flyAir.Ready && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; }
-                if (name.StartsWith("1311")) { until = Time.realtimeSinceStartup + 200; while (InPlane && !ShapeShelf.FarReady && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; } }
+                if (name.StartsWith("1311")) { until = Time.realtimeSinceStartup + 420; int w = 0; while (InPlane && !ShapeShelf.FarReady && Time.realtimeSinceStartup < until) { flyer.Pos = stay; if (++w % 60 == 0) yield return snap("1311-joining", 0); else yield return null; } }
                 yield return snap(name, 0); Count(); Note($"{name}: {flyer?.Pos} {flyer?.V * FlightModel.ToKnots:0} knots, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k, crashed {flyCrashed} {(flyCrashed ? flyWhy : "")}");
             }
             yield return Over("1310-field-from-above", new Vector3(1700, 90, 560), 5);
@@ -86,7 +87,7 @@ namespace PocketPet
             yield return Over("1315-bay-and-bridges", new Vector3(860, 110, -420), 20); Air("the bay");
             yield return Over("1316-under-the-air", new Vector3(1500, 60, -300), 90);
             yield return Over("1317-coast", new Vector3(-300, 80, -760), 80);
-            yield return Over("1318-mountains", new Vector3(-700, 210, 100), 280); yield return Over("1319-mountains-edge", new Vector3(-1620, 330, 500), 285);
+            yield return Over("1318-mountains", new Vector3(-700, 210, 100), 280); yield return Over("1319-mountains-edge", new Vector3(-1620, 330, 500), 285); yield return Over("1319b-back-country", new Vector3(-2300, 420, 700), 300);
             yield return Over("1320-farms-north", new Vector3(700, 190, 1380), 10); yield return Over("1321-farms-low", new Vector3(900, 45, 1600), 40);
             yield return Over("1322-farms-east", new Vector3(1860, 150, 300), 80); yield return Over("1323-farms-cockpit", new Vector3(1960, 120, 500), 60, true);
             yield return Over("1324-ocean", new Vector3(500, 120, -1100), 170); yield return Over("1325-north-west", new Vector3(-350, 260, 1350), 325);
@@ -98,11 +99,14 @@ namespace PocketPet
             if (InPlane && !flyCrashed)
             {
                 (Rect r, float top) tall = default; foreach (var (r, top) in Town.Roofs) if (top > tall.top) tall = (r, top);
-                var c = new Vector3(tall.r.center.x, tall.top * 0.6f, tall.r.center.y); yield return Over("1330-tallest", c + new Vector3(0, 0, -230) + Vector3.up * 8, 0); Air("the tallest roof " + tall.top);
-                Is("inside its wall", new Vector3(tall.r.xMin + 0.4f, tall.top * 0.5f, tall.r.center.y), true); Is("over it", new Vector3(c.x, tall.top + 30, c.z), false); Is("beside it", new Vector3(c.x, 60, tall.r.yMin - 14), false);
+                var c = new Vector3(tall.r.center.x, tall.top * 0.6f, tall.r.center.y); yield return Over("1330-tallest", c + new Vector3(0, 0, -520) + Vector3.up * 8, 0); Air("the tallest roof " + tall.top);
+                Is("over it", new Vector3(c.x, tall.top + 30, c.z), false); Is("beside it", new Vector3(c.x, 60, tall.r.yMin - 14), false);
                 // Straight into it.
-                float s = 0; while (InPlane && !flyCrashed && s < 14) { hand = Vector2.zero; s += Mathf.Min(Time.deltaTime, 0.12f); yield return null; }
-                Note($"flew at it: crashed {flyCrashed} {flyWhy} at {flyer?.Pos}"); yield return snap("1331-crash", 0.4f); yield return snap("1332-crash-later", 1.2f);
+                float s = 0; while (InPlane && !flyCrashed && s < 20) { hand = Vector2.zero; s += Mathf.Min(Time.deltaTime, 0.12f); yield return null; }
+                Note($"flew at it: crashed {flyCrashed} {flyWhy} at {flyer?.Pos}"); 
+                // Slowed right down for the pictures: this machine draws a frame every second or two.
+                for (int i = 0; i < 2; i++) yield return null; Time.timeScale = 0.03f; yield return snap("1331-crash", 0); Time.timeScale = 1; for (int i = 0; i < 2; i++) yield return null; Time.timeScale = 0.03f; yield return snap("1332-crash-later", 0);
+                Time.timeScale = 1; for (int i = 0; i < 4; i++) yield return null; Time.timeScale = 0.03f; yield return snap("1334-wreck-burning", 0); Time.timeScale = 1;
                 float wake = Time.realtimeSinceStartup; while (InPlane && Time.realtimeSinceStartup - wake < 60) yield return null;
                 Note($"after: in plane {InPlane}, awake at {You.transform.position}, back on day {Save.planeBackDay} (today {Save.day}), money {Save.money}"); yield return snap("1333-woke-up", 2);
             }
@@ -119,7 +123,7 @@ namespace PocketPet
                     float away = aim.z - flyer.Pos.z, want = Mathf.Max(0, away) * Mathf.Tan(GlideAngle * Mathf.Deg2Rad), off = want - flyer.Pos.y;
                     hand.x = Mathf.Clamp(Mathf.DeltaAngle(flyer.Yaw, Mathf.Clamp((run - flyer.Pos.x) * 1.5f, -12, 12)) / 25, -1, 1);
                     if (flyer.OnGround) { flyer.Lever = 0; hand.y = 0; if (flyer.V < 0.1f) break; }
-                    else if (flyer.Pos.y < 5) { flyer.Lever = 0; hand.y = 0.55f; }
+                    else if (flyer.Pos.y < 6) { flyer.Lever = 0; hand.y = 0.7f; }
                     else { flyer.Lever = Mathf.Clamp(0.34f + (34 - flyer.V) * 0.06f + off * 0.02f, 0, 1); hand.y = Mathf.Clamp(-0.42f + off * 0.05f, -0.9f, 0.4f); }
                     s += 2 * Mathf.Min(Time.deltaTime, 0.12f); FlyTick();
                     if (!half && away < 560) { half = true; yield return snap("1335-approach", 0); }

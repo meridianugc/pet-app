@@ -15,6 +15,7 @@ namespace PocketPet
         // its east lawn ends at x 1930, its north lawn at z 1560, the mountains at x -2050.
         const float Step = 20, East = 1930, North = 1560, West = -2050, MtnE = -490, Coast = -700;
         const int I0 = -332, I1 = 154, J0 = -113, J1 = 144;           // the net's ends: x -4710..5010, z -700..4440
+        const int Seam = -200;                                        // the column of the net along the town's mountains
         const int SecW = 16, SecD = 12;                               // a section of farmland: 320 x 240 m, with a lane round it
         const float Trees1 = 1500;                                    // how far out trees are planted; past that the haze has them
 
@@ -55,14 +56,29 @@ namespace PocketPet
             return h * Ease(-690, -430, z) * Ease(MtnE, MtnE + 160, x);
         }
 
+        static float Ridge(float x, float z) { float n = 1 - Mathf.Abs(Mathf.PerlinNoise(x, z) * 2 - 1); return n * n; }
+
+        /// The back country: massifs a kilometre across with long ridges, up to about 380 m.
+        static float Big(float x, float z)
+        {
+            float n1 = Mathf.PerlinNoise(x / 1150 + 12.2f, z / 1150 + 15.5f), r1 = Ridge(x / 620 + 11.3f, z / 620 + 14.1f), r2 = Ridge(x / 270 + 23.7f, z / 270 + 19.2f), n3 = Mathf.PerlinNoise(x / 105 + 61.1f, z / 105 + 44.4f);
+            float h = 18 + 165 * n1 + 135 * r1 * (0.35f + n1) + 42 * r2 * (0.4f + r1) + 10 * n3;
+            // Down to the beach in the south, to the plain in the east, and to the gap by the airport.
+            float end = Mtn.NorthEnd, gap = z < end ? Ease(end - 10, end - 190, z) : Ease(end + 40, end + 460, z), east = z > end - 10 ? Ease(MtnE - 60, MtnE - 520, x) : 1;
+            return h * Ease(-610, -440, z) * east * Mathf.Lerp(gap, 1, Ease(0, 520, West - x));
+        }
+
         static float Raw(float x, float z)
         {
             if (z < Coast + 1) return 0;
             if (Mountains(x))
             {
-                // The same mountains, carried on. Right at the seam they stand exactly where the town's do.
-                var f = Mtn.Field; float qx = Mathf.Max(x, f.xMin), qz = Mathf.Min(z, f.yMax), away = Mathf.Sqrt((x - qx) * (x - qx) + (z - qz) * (z - qz));
-                return Mathf.Max(0, Mtn.Range(x, z) + (Mtn.Grid(qx, qz) - Mtn.Range(qx, qz)) * (1 - Ease(0, 260, away)));
+                // The mountains go on. Where they meet the town's they have its heights, drawn out into spurs that
+                // soften as they go, and then it's bigger, broader country.
+                var f = Mtn.Field; float qx = Mathf.Max(x, f.xMin), qz = Mathf.Min(z, f.yMax), away = Mathf.Sqrt((x - qx) * (x - qx) + (z - qz) * (z - qz)); if (away <= 0) return Mtn.Grid(qx, qz);
+                float t = Ease(0, 460, away), big = t > 0 ? Big(x, z) : 0; if (t >= 1) return big;
+                float near = 0; for (int k = -3; k <= 3; k++) near += Mtn.Grid(qx, Mathf.Clamp(qz + k * away * 0.22f, f.yMin, f.yMax)) / 7;
+                return Mathf.Lerp(near * Ease(-610, -470, z), big, t);
             }
             float h = Hills(x, z);
             foreach (var p in ponds)
@@ -141,7 +157,10 @@ namespace PocketPet
                 for (int j = J0; j < J1; j++)
                 {
                     float x = East + i * Step, z = North + j * Step; if (!Ours(x + Step / 2, z + Step / 2)) continue;
-                    bool rock = x + Step / 2 < MtnE; var (field, skin) = rock ? (0, Skin.Snow) : Field(i, j);
+                    bool rock = x + Step / 2 < MtnE - 25 - 75 * Mathf.PerlinNoise(z / 130 + 5.2f, 3.3f); var (field, skin) = rock ? (0, Skin.Snow) : Field(i, j);
+                    // Rough pasture along the foot of the mountains, with an edge that wanders.
+                    if (!rock && x < MtnE + 60 + 150 * Mathf.PerlinNoise(z / 170 + 1.7f, 8.8f)) { field = 9; skin = Skin.Pasture; }
+                    if (i == Seam && j < 0) continue;
                     if (!rock && z < Coast + 60) skin = z < Coast + 20 ? Skin.Sand : Skin.Meadow;
                     var sh = On(skin, i, j); int v = sh.V.Count; bool turn = !rock && (Hash(Div(i, SecW), Div(j, SecD), 20 + field) & 1) == 1;
                     for (int q = 0; q < 4; q++)
@@ -152,14 +171,37 @@ namespace PocketPet
                     sh.T.Add(v); sh.T.Add(v + 3); sh.T.Add(v + 1); sh.T.Add(v); sh.T.Add(v + 2); sh.T.Add(v + 3);
                 }
 
-            // Aprons that close the seams: a strip hanging down along the town's mountains, and the beach running into the sea.
+            // The strip against the town's mountains: points where the town has them (every 12 m) down its right side, the
+            // net's own down its left, so there's no crack between the two.
+            {
+                var cuts = new SortedSet<float>(); for (int j = J0; j <= 0; j++) cuts.Add(North + j * Step); for (float z = Mtn.Field.yMin; z < North; z += 12) cuts.Add(z);
+                float TownY(float z) { if (z <= Mtn.Field.yMin) return At(Seam + 1, J0); float y = Mtn.Grid(West, z); return y + (Mathf.Abs(y) < 0.05f ? -0.03f : 0.006f); }
+                float Right(float z) { float k = Mathf.Floor((z - Mtn.Field.yMin) / 12 + 0.001f), z0 = Mtn.Field.yMin + k * 12, z1 = Mathf.Min(z0 + 12, North); return z >= North ? TownY(North) : Mathf.Lerp(TownY(z0), TownY(z1), (z - z0) / (z1 - z0)); }
+                float had = float.NaN;
+                foreach (float z in cuts)
+                {
+                    if (!float.IsNaN(had))
+                    {
+                        int j = Mathf.Clamp(Mathf.FloorToInt(((had + z) / 2 - North) / Step), J0, -1); var sh = On(Skin.Snow, Seam, j); int v = sh.V.Count;
+                        foreach (float at in new[] { had, z })
+                        {
+                            float k = (at - North) / Step - j;
+                            sh.V.Add(new Vector3(West - Step, Mathf.Lerp(At(Seam, j), At(Seam, j + 1), k), at)); sh.N.Add(Vector3.Lerp(Up(Seam, j), Up(Seam, j + 1), k).normalized); sh.U.Add(new Vector2(West - Step, at) / 2);
+                            sh.V.Add(new Vector3(West, Right(at), at)); sh.N.Add(new Vector3(Mtn.Grid(West, at) - Mtn.Grid(West + 4, at), 4, Mtn.Grid(West, at - 2) - Mtn.Grid(West, at + 2)).normalized); sh.U.Add(new Vector2(West, at) / 2);
+                        }
+                        foreach (int q in new[] { 0, 2, 3, 0, 3, 1 }) sh.T.Add(v + q);
+                    }
+                    had = z;
+                }
+            }
+
+            // The beach running into the sea.
             void Apron(Skin s, Vector3 a, Vector3 b, Vector3 down, Vector3 face)
             {
                 var sh = On(s, Mathf.FloorToInt((a.x - East) / Step), Mathf.FloorToInt((a.z - North) / Step)); int v = sh.V.Count;
                 foreach (var p in new[] { a, b, a + down, b + down }) { sh.V.Add(p); sh.N.Add(face); sh.U.Add(new Vector2(p.x + p.y, p.z) / 2); }
                 foreach (int t in new[] { 0, 1, 3, 0, 3, 2, 0, 3, 1, 0, 2, 3 }) sh.T.Add(v + t);
             }
-            for (int j = J0; j < 0; j++) { float z = North + j * Step; var a = new Vector3(West, Raw(West, z), z); var b = new Vector3(West, Raw(West, z + Step), z + Step); Apron(Skin.Snow, a, b, new Vector3(6, -5, 0), Vector3.up); }
             for (int i = I0; i < I1; i++)
             {
                 float x = East + i * Step; if (x >= West && x < East) continue;
@@ -243,7 +285,7 @@ namespace PocketPet
                 {
                     float x = area.xMin + (a + 0.5f) / PaintW * area.width, z = area.yMin + (b + 0.5f) / PaintH * area.height; if (x > West + 30 && z < North - 30) continue;
                     float y = Quick(x, z), s = new Vector2(Quick(x + 6, z) - Quick(x - 6, z), Quick(x, z + 6) - Quick(x, z - 6)).magnitude / 12;
-                    plan.Paint[b * PaintW + a] = Town.SnowPaint(x, z, y, s, Ease(MtnE - 200, MtnE - 20, x + (Mathf.PerlinNoise(x / 60, z / 60) - 0.5f) * 140));
+                    plan.Paint[b * PaintW + a] = Town.SnowPaint(x, z, y, s, Ease(MtnE - 300, MtnE - 105, x + (Mathf.PerlinNoise(x / 60, z / 60) - 0.5f) * 150), true);
                 }
             });
             return plan;
@@ -287,6 +329,8 @@ namespace PocketPet
         {
             while (!work.IsCompleted) yield return null;
             if (work.IsFaulted) { Debug.LogError("[PocketPet] The land past the edge couldn't be drawn: " + work.Exception); Report = "failed"; yield break; }
+            // As much as fits in a small part of each frame.
+            var clock = System.Diagnostics.Stopwatch.StartNew(); bool Full() => clock.Elapsed.TotalMilliseconds > Mathf.Clamp(Time.unscaledDeltaTime * 90, 1.5f, 120);
             var plan = work.Result; work = null; var t = at.transform; int points = 0;
             GameObject Piece(string name, Mesh mesh, Material m)
             {
@@ -301,19 +345,19 @@ namespace PocketPet
                     // In pieces, because the waves are worked out from the corners.
                     int nx = Mathf.CeilToInt(r.width / 700), nz = Mathf.CeilToInt(r.height / 700);
                     for (int a = 0; a < nx; a++) for (int b = 0; b < nz; b++) PocketPet.Look.Ground(t, Rect.MinMaxRect(r.xMin + r.width * a / nx, r.yMin + r.height * b / nz, r.xMin + r.width * (a + 1) / nx, r.yMin + r.height * (b + 1) / nz), y, m, "Open sea");
-                    yield return null;
+                    if (Full()) { yield return null; clock.Restart(); }
                 }
             var skins = new Material[(int)Skin.Count];
-            for (int s = 0; s < skins.Length; s++) { if (s != (int)Skin.Snow) skins[s] = Look((Skin)s); yield return null; }
+            for (int s = 0; s < skins.Length; s++) { if (s != (int)Skin.Snow) skins[s] = Look((Skin)s); if (Full()) { yield return null; clock.Restart(); } }
             var paint = new Texture2D(PaintW, PaintH, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4, name = "Far mountains" };
-            paint.SetPixels32(plan.Paint); plan.Paint = null; yield return null; paint.Apply(true, true); yield return null;
+            paint.SetPixels32(plan.Paint); plan.Paint = null; if (Full()) { yield return null; clock.Restart(); } paint.Apply(true, true); if (Full()) { yield return null; clock.Restart(); }
             skins[(int)Skin.Snow] = Town.SnowOver(paint, PaintArea);
             foreach (var s in plan.Sheets)
             {
                 var mesh = new Mesh { name = "Beyond " + s.Skin, indexFormat = s.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                 mesh.SetVertices(s.V); mesh.SetNormals(s.N); mesh.SetUVs(0, s.U); var tan = new Vector4[s.V.Count]; for (int i = 0; i < tan.Length; i++) tan[i] = new Vector4(1, 0, 0, -1);
                 mesh.SetTangents(tan); mesh.SetTriangles(s.T, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true); points += s.V.Count;
-                Piece(s.Skin.ToString(), mesh, skins[(int)s.Skin]); yield return null;
+                Piece(s.Skin.ToString(), mesh, skins[(int)s.Skin]); if (Full()) { yield return null; clock.Restart(); }
             }
             foreach (var p in ponds)
             {
@@ -322,17 +366,17 @@ namespace PocketPet
                 mesh.vertices = v; mesh.uv = u; mesh.normals = nr; mesh.tangents = tan; mesh.triangles = tr; mesh.RecalculateBounds();
                 Piece("Pond", mesh, Surf.Water("#2B6478", 0.6f)).transform.position = new Vector3(p.x, Hills(p.x, p.z) - 0.7f, p.z);
             }
-            yield return null;
+            if (Full()) { yield return null; clock.Restart(); }
             if (Trees.Material != null)
             {
-                foreach (var mix in plan.Woods) { var mesh = Trees.Whole("Far woods", mix); points += mix.V.Count; Piece("Far woods", mesh, Trees.Material); yield return null; }
-                var sets = Town.GroveSets(); int n = 0;
-                foreach (var (kind, p, yaw, size) in plan.Groves) { Trees.Stand(t, sets[kind], p, yaw, size, "Grove", 0.42f, 0.16f); if (++n % 12 == 0) yield return null; }
+                foreach (var mix in plan.Woods) { var mesh = Trees.Whole("Far woods", mix); points += mix.V.Count; Piece("Far woods", mesh, Trees.Material); if (Full()) { yield return null; clock.Restart(); } }
+                var sets = Town.GroveSets();
+                foreach (var (kind, p, yaw, size) in plan.Groves) { Trees.Stand(t, sets[kind], p, yaw, size, "Grove", 0.42f, 0.16f); if (Full()) { yield return null; clock.Restart(); } }
             }
-            var farms = new GameObject[2]; for (int i = 0; i < 2; i++) { farms[i] = Farm(t, i); farms[i].SetActive(false); yield return null; }
-            foreach (var (kind, p, yaw) in plan.Farms) { var f = Object.Instantiate(farms[kind], t); f.name = "Farm"; f.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); f.SetActive(true); yield return null; }
+            var farms = new GameObject[2]; for (int i = 0; i < 2; i++) { farms[i] = Farm(t, i); farms[i].SetActive(false); if (Full()) { yield return null; clock.Restart(); } }
+            foreach (var (kind, p, yaw) in plan.Farms) { var f = Object.Instantiate(farms[kind], t); f.name = "Farm"; f.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); f.SetActive(true); if (Full()) { yield return null; clock.Restart(); } }
             var bale = new Kit(); var straw = Surf.Get("weave", "#C9AE6A", 1); bale.Tube(straw, new Vector3(-0.65f, 0.72f, 0), new Vector3(0.65f, 0.72f, 0), 0.75f, 14); var b0 = bale.Build(t, "Bale"); b0.SetActive(false);
-            int k = 0; foreach (var (_, p, yaw) in plan.Bales) { var o = Object.Instantiate(b0, t); o.name = "Hay bale"; o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.SetActive(true); if (++k % 15 == 0) yield return null; }
+            foreach (var (_, p, yaw) in plan.Bales) { var o = Object.Instantiate(b0, t); o.name = "Hay bale"; o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.SetActive(true); if (Full()) { yield return null; clock.Restart(); } }
             built = true; Report = $"{plan.Sheets.Count} pieces of land, {points / 1000}k points, {plan.Planted} far trees, {plan.Groves.Count} groves, {plan.Farms.Count} farms, {plan.Bales.Count} bales";
             Debug.Log("[PocketPet] Beyond the map: " + Report);
         }

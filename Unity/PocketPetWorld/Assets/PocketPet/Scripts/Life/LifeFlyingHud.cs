@@ -11,13 +11,20 @@ namespace PocketPet
     public partial class Life
     {
         RectTransform flyUi, flyArrow, flyKnotHand, flyFeetHand; ThrottleLever flyLever;
-        Text flyKnots, flyFeet; Image flySlow, flyGood, flyFast, flyFeetFill, flyHome1; Button flyDoor; GameObject flyPapi, flyHomeRing, flyPull;
+        Text flyKnots, flyFeet; Image flySlow, flyGood, flyFast, flyFeetFill, flyHome1; Button flyDoor; GameObject flyPapi, flyHomeRing, flyPull; readonly GameObject[] flyDials = new GameObject[2];
         readonly Image[] flyPapiDots = new Image[4], flyFlapDots = new Image[3], flyStarPics = new Image[3]; RectTransform flyStarRow;
         float flyKnotShown, flyFeetShown, flyStarsUntil;
 
         void BuildFlyHud()
         {
-            Hud.SetFight(true);
+            Hud.SetFight(true); MakeFlyHud();
+            flyUi.gameObject.SetActive(true); flyLever.Set(0); flyStarRow.gameObject.SetActive(false); flyPapi.SetActive(false); flyPull.SetActive(false); flyDoor.gameObject.SetActive(false);
+            flyKnotShown = flyFeetShown = 0; FlyView1(flyCockpit);
+        }
+
+        /// Made while you walk up to the plane, so climbing in is instant.
+        void MakeFlyHud()
+        {
             if (flyUi == null)
             {
                 flyUi = Ui.Rect("Flying", Hud.Safe); Ui.Stretch(flyUi);
@@ -37,6 +44,7 @@ namespace PocketPet
                 Hud.RoundButton(flyUi, "camera", Hud.Glass, Color.white, 100, () => FlyView1(!flyCockpit), out var cam);
                 Ui.Place(cam.rectTransform, right, right, new Vector2(-180, 288), new Vector2(100, 100));
                 flyDoor = Hud.RoundButton(flyUi, "door", Hud.Mint, Hud.Ink, 116, () => LeavePlane(), out var door);
+                flap.type = cam.type = door.type = Image.Type.Simple;
                 Ui.Place(door.rectTransform, right, right, new Vector2(-316, 128), new Vector2(116, 116));
 
                 // The two dials.
@@ -48,7 +56,7 @@ namespace PocketPet
                     var u = Ui.Label("Unit", bg.transform, unit, 20, Hud.Muted, true); Ui.Place(u.rectTransform, mid, mid, new Vector2(0, -34), new Vector2(150, 28));
                     hand = Ui.Rect("Hand", bg.transform); Ui.Place(hand, mid, mid, Vector2.zero, new Vector2(10, 10));
                     var tip = Ui.Panel("Tip", hand, Color.white, false, 4); tip.raycastTarget = false; Ui.Place(tip.rectTransform, mid, mid, new Vector2(0, 70), new Vector2(7, 30));
-                    return bg.rectTransform;
+                    flyDials[x < 0 ? 0 : 1] = bg.gameObject; return bg.rectTransform;
                 }
                 // Arcs run 270 degrees clockwise from the lower left.
                 Image Arc(RectTransform on, Color c, float from, float to)
@@ -85,9 +93,8 @@ namespace PocketPet
                 // How the landing went, in stars.
                 flyStarRow = Ui.Rect("Stars", flyUi); Ui.Place(flyStarRow, new Vector2(0.5f, 0.5f), mid, new Vector2(0, 150), new Vector2(360, 110));
                 for (int i = 0; i < 3; i++) flyStarPics[i] = Hud.Art(flyStarRow, Icons.Get("badge"), new Vector2((i - 1) * 110, i == 1 ? 14 : 0), i == 1 ? 116 : 92);
+                flyUi.gameObject.SetActive(false);
             }
-            flyUi.gameObject.SetActive(true); flyLever.Set(0); flyStarRow.gameObject.SetActive(false); flyPapi.SetActive(false); flyPull.SetActive(false); flyDoor.gameObject.SetActive(false);
-            flyKnotShown = flyFeetShown = 0; FlyView1(flyCockpit);
         }
 
         void HideFlyHud()
@@ -96,7 +103,8 @@ namespace PocketPet
             Hud.SetFight(false);
         }
 
-        void FlyView1(bool inside) { flyCockpit = inside; flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
+        /// Inside, the plane's own gauges tell you how fast and how high.
+        void FlyView1(bool inside) { flyCockpit = inside; foreach (var d in flyDials) if (d != null) d.SetActive(!inside); flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
 
         static float KnotArc(float knots) => Mathf.Clamp01(knots / 160);
 

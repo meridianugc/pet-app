@@ -38,7 +38,7 @@ namespace PocketPet
         const float DialR = 0.066f;
         Mesh horizon; readonly Vector2[] horizonAt = new Vector2[33], horizonUv = new Vector2[33];
         float shownKnots, shownFeet, shownRpm, shownOil, shownFuel, spin, wheel, blink;
-        GameObject strobe, beacon; Renderer discR; Material screen; Transform mapArrow;
+        GameObject strobe, beacon; Renderer discR, bladesR; float blurTurn; Material screen; Transform mapArrow;
         bool close;
 
         // ---------- Building one ----------
@@ -111,7 +111,13 @@ namespace PocketPet
             }
             var inside = new GameObject("Cockpit").transform; inside.SetParent(transform, false); Cabin = inside.gameObject;
             foreach (var n in new[] { "Horizon" }) if (parts.TryGetValue(n, out var p)) p.T.gameObject.SetActive(false);
-            if (parts.TryGetValue("Disc", out var d)) { discR = d.T.GetComponent<Renderer>(); discR.enabled = false; }
+            if (parts.TryGetValue("Disc", out var d))
+            {
+                // The still ring from the model gives the place; what you see is a drawn blur of two blades going round.
+                d.T.gameObject.SetActive(false); blur = GameObject.CreatePrimitive(PrimitiveType.Quad).transform; Destroy(blur.GetComponent<Collider>()); blur.name = "Propeller blur"; blur.SetParent(transform, false);
+                blur.localPosition = transform.InverseTransformPoint(d.T.position); blur.localScale = Vector3.one * 1.96f; discR = blur.GetComponent<Renderer>(); discR.sharedMaterial = Blur(); discR.shadowCastingMode = ShadowCastingMode.Off; discR.enabled = false;
+            }
+            if (parts.TryGetValue("Blades", out var bl)) bladesR = bl.T.GetComponent<Renderer>();
 
             // Needles: airspeed, altitude (long and short), engine, fuel, oil.
             var white = new Material(Shapes.Glow(Shapes.Hex("#F2F2EC"))); var gold = Shapes.Glow(Shapes.Hex("#FFB02E"));
@@ -127,6 +133,24 @@ namespace PocketPet
             strobe.SetActive(false); beacon.SetActive(false);
             foreach (var r in inside.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
             Close(false);
+        }
+
+        static Material blurLook; Transform blur;
+
+        /// A propeller at speed: a thin smoky disc, darker where the blades keep coming round, with a faint yellow edge.
+        static Material Blur()
+        {
+            if (blurLook != null) return blurLook;
+            const int S = 256; var tex = new Texture2D(S, S, TextureFormat.RGBA32, true) { name = "Propeller blur", wrapMode = TextureWrapMode.Clamp }; var px = new Color32[S * S];
+            for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
+            {
+                float u = (x + 0.5f) / S * 2 - 1, v = (y + 0.5f) / S * 2 - 1, r = Mathf.Sqrt(u * u + v * v), c = r > 0 ? Mathf.Abs(v / r) : 0;
+                float a = (0.10f + 0.26f * Mathf.Pow(c, 14) + 0.10f * Mathf.Pow(c, 3)) * Mathf.InverseLerp(1, 0.965f, r) * Mathf.InverseLerp(0.08f, 0.2f, r), tip = Mathf.InverseLerp(0.9f, 0.915f, r) * Mathf.InverseLerp(0.975f, 0.96f, r);
+                var k = Color.Lerp(new Color(0.13f, 0.135f, 0.15f), new Color(0.86f, 0.62f, 0.16f), tip); k.a = a + tip * 0.10f * Mathf.InverseLerp(1, 0.965f, r); px[y * S + x] = k;
+            }
+            tex.SetPixels32(px); tex.Apply(true, true);
+            blurLook = new Material(Resources.Load<Material>("PocketPet/Blood")) { name = "Propeller blur", mainTexture = tex }; if (blurLook.HasProperty("_BaseMap")) blurLook.SetTexture("_BaseMap", tex); if (blurLook.HasProperty("_Cull")) blurLook.SetFloat("_Cull", 0);
+            return blurLook;
         }
 
         static Transform Needle(Transform parent, Vector3 dial, Material m, float reach, float wide)
@@ -167,7 +191,7 @@ namespace PocketPet
         }
 
         /// Takes a piece off (it broke).
-        public Transform Take(string name) { if (!parts.TryGetValue(name, out var p) || p.T == null) return null; parts.Remove(name); p.T.GetComponent<Renderer>().enabled = true; return p.T; }
+        public Transform Take(string name) { if (!parts.TryGetValue(name, out var p) || p.T == null) return null; parts.Remove(name); if (discR != null) discR.enabled = false; p.T.GetComponent<Renderer>().enabled = true; return p.T; }
 
         public void SetMap(Texture2D town) { if (screen != null && town != null) { if (screen.HasProperty("_BaseMap")) screen.SetTexture("_BaseMap", town); screen.mainTexture = town; } }
         /// Which piece of the town picture the screen shows.
@@ -191,9 +215,13 @@ namespace PocketPet
             float dt = Time.deltaTime;
             // The propeller: blades you can count at idle, a shimmer above that.
             spin = Mathf.Repeat(spin + Rpm * 6 * dt, 360); Turn("Prop", Vector3.forward, -spin);
-            bool blur = Rpm > 700;
-            if (discR != null && discR.enabled != blur) discR.enabled = blur;
-            if (parts.TryGetValue("Prop", out var prop)) { var r = prop.T.GetComponent<Renderer>(); bool show = !(close && Rpm > 900); if (r.enabled != show) r.enabled = show; }
+            bool fast = Rpm > 560; Turn("Blades", Vector3.forward, -spin);
+            if (discR != null)
+            {
+                if (discR.enabled != fast) discR.enabled = fast;
+                if (fast) { blurTurn = Mathf.Repeat(blurTurn + Rpm * 0.22f * dt, 360); blur.localRotation = Quaternion.Euler(0, 0, -blurTurn); var l = RenderSettings.ambientSkyColor; float g = Mathf.Clamp(0.12f + l.grayscale * 1.3f, 0.12f, 1); Shapes.SetColor(blurLook, new Color(g, g, g, 1)); }
+            }
+            if (bladesR != null && bladesR.enabled == fast) bladesR.enabled = !fast;
             Turn("FlapL", Vector3.right, FlapDegrees); Turn("FlapR", Vector3.right, FlapDegrees);
             Turn("AileronL", Vector3.right, Aileron * -16); Turn("AileronR", Vector3.right, Aileron * 16);
             Turn("Elevator", Vector3.right, -Elevator * 20); Turn("Rudder", Vector3.up, -Rudder * 20);

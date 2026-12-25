@@ -8,7 +8,7 @@ Built with the nose toward +Y, right wing toward +X, Z up, meters, wheels on z =
 In Unity it faces +Z. An original design: no real maker's shape, name or badge.
 
 Game pieces (LifeSkylark.cs moves them by name): Body, Glass, Cabin, Panel, Dials, Screen, Lamps,
-FlapL/R, AileronL/R (pivot on the hinge), Elevator, Rudder, Prop (the still blades), Disc (what a
+FlapL/R, AileronL/R (pivot on the hinge), Elevator, Rudder, Prop (the spinner), Blades (the still ones), Disc (what a
 spinning one looks like), YokeL/R (pivot where the shaft meets the panel), WheelL/R/N.
 """
 import bpy, bmesh, math, sys, os
@@ -322,7 +322,7 @@ for e in (-1, 1):
     c = (e * 1.18, .06, .205); wheel('Wheel' + ('L' if e < 0 else 'R'), c, .205, .15); pant((e * 1.18, .06, .30), 1.08, .125, .20, 'Livery')
     lathe('Body', (e * .40, .02, .90), (e * 1.14, .05, .36), [(0, .095), (.5, .075), (1, .06)], 'Livery', 14, .34, (0, 1, 0))
 wheel('WheelN', (0, 2.02, .185), .185, .14); pant((0, 2.02, .27), .94, .115, .18, 'Livery'); tube('Body', (0, 2.06, .98), (0, 2.03, .40), .034, 'Chrome'); tube('Body', (0, 2.06, .98), (0, 2.045, .66), .046, 'Livery'); PIVOT['WheelN'] = (0, 2.02, .185)
-HUB = (0, 2.96, 1.30); PIVOT['Prop'] = PIVOT['Disc'] = HUB
+HUB = (0, 2.96, 1.30); PIVOT['Prop'] = PIVOT['Blades'] = PIVOT['Disc'] = HUB
 vs, fs = [], []; prof = [(2.835, .205), (2.86, .21), (2.92, .205), (3.0, .185), (3.08, .148), (3.14, .10), (3.18, .05), (3.195, .008)]; n = 28
 for y, r in prof:
     for i in range(n): a = 2 * PI * i / n; vs.append(V((r * math.cos(a), y, 1.30 + r * math.sin(a))))
@@ -337,7 +337,7 @@ for s in (0, PI):
         for j in range(k): a = 2 * PI * j / k; u, w = math.cos(a) * ch, math.sin(a) * th; p = V((u * math.cos(tw) - w * math.sin(tw), u * math.sin(tw) + w * math.cos(tw), r)); vs.append(Matrix.Rotation(s, 3, 'Y') @ p + V((0, 2.94, 1.30)))
     for i in range(secs):
         for j in range(k): fs.append((i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j))
-    fs.append(tuple(range(secs * k, secs * k + k))); o = add('Prop', 'blade', vs, fs, ['Dark', 'Gold'], [1 if f[0] // k >= secs - 1 else 0 for f in fs]); outward(o)
+    fs.append(tuple(range(secs * k, secs * k + k))); o = add('Blades', 'blade', vs, fs, ['Dark', 'Gold'], [1 if f[0] // k >= secs - 1 else 0 for f in fs]); outward(o)
 # What the blades look like at speed: a thin smoky ring with yellow tips.
 n = 48; vs, fs, ix = [], [], []
 for r in (.12, .88, .96):
@@ -443,7 +443,8 @@ box('Cabin', (0, -1.50, 1.13), (.60, .46, .26), 'Carpet', bevel=.03)
 for e in (-1, 1):
     box('Cabin', (e * .515, .28, 1.36), (.035, .74, .30), 'Liner', bevel=.012, seg=3); box('Cabin', (e * .49, .22, 1.42), (.05, .36, .055), 'Leather', bevel=.02, seg=3); box('Cabin', (e * .485, .46, 1.50), (.02, .10, .022), 'Chrome', bevel=.006)
     box('Cabin', (e * .27, .47, 2.205), (.36, .13, .012), 'Leather', (.55, 0, 0), .005)
-ball('Cabin', (0, .50, 2.125), (.038, .036, .034), 'Dark', 18); flat_cell('Cabin', (0, .4635, 2.125), .046, .022, (.5, .26, .75, .30), 0); tube('Cabin', (0, .51, 2.155), (0, .49, 2.23), .008, 'Dark')
+# The compass: a round body with a square window at the front, deep enough that the card sits inside its frame.
+ball('Cabin', (0, .505, 2.125), (.040, .036, .034), 'Dark', 18); box('Cabin', (0, .483, 2.125), (.060, .040, .034), 'Dark', (0, 0, 0), .007); flat_cell('Cabin', (0, .4622, 2.125), .046, .022, (.5, .26, .75, .30), 0); tube('Cabin', (0, .51, 2.155), (0, .49, 2.23), .008, 'Dark')
 box('Cabin', (0, .02, 2.27), (.13, .15, .025), 'Dark', bevel=.01)
 
 # ---------------------------------------------------------------- join, measure, export
