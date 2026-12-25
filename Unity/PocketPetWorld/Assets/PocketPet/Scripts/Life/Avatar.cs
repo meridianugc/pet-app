@@ -554,7 +554,7 @@ namespace PocketPet
 
         /// Physics pulls the bones a little out of place, and the clips only turn most of them: without this somebody
         /// getting up stays folded and stretched. Every bone goes back to where the model has it.
-        void BonesBack()
+        internal void BonesBack()
         {
             var prefab = Resources.Load<GameObject>("Packs/People/" + Model);
             if (prefab == null || figure == null) return;
