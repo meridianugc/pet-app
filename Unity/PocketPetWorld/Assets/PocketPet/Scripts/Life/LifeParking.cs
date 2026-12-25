@@ -29,7 +29,7 @@ namespace PocketPet
                 var t = go.AddComponent<Thing>();
                 t.Id = "garagelift"; t.Title = g.Name;
                 t.Stand = g.LiftStand; t.Face = 180;
-                t.Add(new Act { Name = "Take the elevator", Minutes = 0, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenGarageDial(garage) });
+                t.Add(new Act { Name = "Take the elevator", Dial = true, Minutes = 0, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenGarageDial(garage) });
             }
         }
 
