@@ -19,7 +19,7 @@ namespace PocketPet
         Vector3? pressAt; float pressT = -1;
 
         Transform hips, torso, head, neck, uaL, uaR, laL, laR, fistL, fistR;
-        bool found;
+        bool found; Avatar who;
         float k, seed;
         Kind shown;
         GameObject propL, propR;
@@ -81,7 +81,7 @@ namespace PocketPet
             float dt = Time.deltaTime;
             if (Now != Kind.None) { if (shown != Now) { k = Mathf.Min(k, 0.3f); shown = Now; Props(); } k = Mathf.Min(1, k + dt * 3.2f); }
             else if (propL != null || propR != null) DropProps();
-            else { k = Mathf.Max(0, k - dt * 3.5f); if (k <= 0.001f) shown = Kind.None; }
+            else { k = Mathf.Max(0, k - dt * 3.5f); if (k <= 0.001f) { if (shown == Kind.Film && who != null) { who.Grip(0, 0); who.Grip(1, 0); } shown = Kind.None; } }
             float w = Mathf.SmoothStep(0, 1, k);
             var up = transform.up; var fwd = transform.forward; var right = transform.right;
             var chest = torso.position;
@@ -115,7 +115,9 @@ namespace PocketPet
                     {
                         // Phone held up in both hands, following what's going on.
                         var c = (head != null ? head.position : chest + up * 0.3f) + fwd * 0.36f + up * (0.02f + Mathf.Sin(t * 1.1f) * 0.012f) + right * Mathf.Sin(t * 0.7f) * 0.03f;
-                        Two(c - right * 0.06f, c + right * 0.05f, w);
+                        Two(c - right * 0.085f - up * 0.10f, c + right * 0.085f - up * 0.10f, w);
+                        who ??= GetComponent<Avatar>();
+                        if (who != null && who.Real) { who.TurnHand(fistL, right + fwd * 0.2f, up + fwd * 0.35f, w); who.TurnHand(fistR, -right + fwd * 0.2f, up + fwd * 0.35f, w); who.Grip(0, w * 0.7f); who.Grip(1, w * 0.7f); }
                         break;
                     }
                     case Kind.Call:

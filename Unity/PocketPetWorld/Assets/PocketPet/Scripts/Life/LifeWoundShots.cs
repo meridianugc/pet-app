@@ -97,7 +97,7 @@ namespace PocketPet
                 lastShotFrom = You.transform.position + Vector3.up * 1.4f; lastShotPower = 1; hitSide = 0;
                 Linger(four, how, how == Ending.Beg ? BodyParts.Part.Chest : BodyParts.Part.Leg, BodyParts.Of(four.Body).Chest);
                 Check(name + ": out of the fight but still there", !four.Active && four.Alive, four.Last.ToString());
-                yield return Play(how == Ending.Crawl ? 6 : 2.2f);
+                yield return Play(how == Ending.Crawl ? 6 : how == Ending.Reach ? 0.9f : 2.2f);
                 if (how == Ending.Crawl) At(four, 2.4f, 0.6f, 1.3f, 0.2f, 50); else At(four, 1.3f, 2.3f, 1.25f, 0.6f); yield return Still(name);
                 if (how == Ending.Crawl) { At(four, 1.6f, -2.4f, 1.9f, 0.1f, 60); yield return Still("1029b-crawl-trail"); }
                 if (how == Ending.Reach) { four.LastShots = 5; for (int i = 0; i < 160 && four.Held == null && four.Last != Ending.None; i++) yield return Play(0.1f); Check("they get to the gun", four.Held != null, "armed " + (four.Held != null)); four.NextShot = Time.time + 99; four.LastUntil = Time.time + 99; yield return Play(1.4f); At(four, 1.2f, 2.2f, 1.1f, 0.6f); yield return Still("1033-reached"); }
@@ -114,7 +114,7 @@ namespace PocketPet
                 Check(name + ": ends up on the ground", f.Body.Limp && BodyParts.Of(f.Body).Chest.y - f.Pos.y < 0.55f, "chest " + (BodyParts.Of(f.Body).Chest.y - f.Pos.y).ToString("0.00") + " m up"); Remove(f); foes.Remove(f);
             }
             var head = Someone(new Vector3(-17, 0, -62), 270, 5); yield return Play(0.5f); Shot1(head, BodyParts.Part.Head, 0, 5);
-            Check("a head shot ends it", head.Down, "health " + head.Hp); yield return Play(0.4f); Look(new Vector3(-16.6f, 1.3f, -65.4f), new Vector3(-16.6f, 0.6f, -62), 48); yield return Still("1035-head-0"); yield return Play(2); yield return Still("1035-head-1");
+            Check("a head shot ends it", head.Down, "health " + head.Hp); yield return Play(0.4f); Look(new Vector3(-16.6f, 1.3f, -65.4f), new Vector3(-16.6f, 0.6f, -62), 48); yield return Still("1035-head-0"); yield return Play(2); yield return Still("1035-head-1"); Check("nobody dies sitting up", BodyParts.Of(head.Body).Chest.y - head.Pos.y < 0.55f, "chest " + (BodyParts.Of(head.Body).Chest.y - head.Pos.y).ToString("0.00") + " m up");
             var hat = Someone(new Vector3(-17, 0, -60), 270, 5); hat.Helmet = ArmyKit.Hat(hat.Body, ArmyKit.Helmet); yield return Play(0.5f); Shot1(hat, BodyParts.Part.Head, 0, 40);
             Check("a helmet stops one weak round", !hat.Down && hat.Helmet == null, "health " + hat.Hp); yield return Play(0.25f); At(hat, 1.4f, 1.8f, 1.7f, 1.4f); yield return Still("1036-helmet"); Remove(hat); foes.Remove(hat);
 
@@ -129,6 +129,11 @@ namespace PocketPet
             was = BloodMarks.Walls; You.Place(new Vector3(-10, 0, -65.5f), 0); yield return Play(0.8f); Empty(20);
             var hood = Someone(new Vector3(-8.7f, 0, -61.8f), 180, 5); yield return Play(0.5f); Shot1(hood, BodyParts.Part.Chest, 0, 500, 2);
             yield return Play(0.6f); Look(new Vector3(-6.6f, 1.6f, -64), new Vector3(-9, 0.7f, -61), 48); yield return Still("1038-car-0"); yield return Play(3); yield return Still("1038-car-1");
+            // Down the side of it, the way the approved picture shows it.
+            int doorWas = BloodMarks.Walls; You.Place(new Vector3(-11.4f, 0, -67.5f), 0); yield return Play(0.8f);
+            var door = Someone(new Vector3(-10.6f, 0, -61.8f), 180, 5); yield return Play(0.5f); fallAs = Falling.Slide; Shot1(door, BodyParts.Part.Chest, 0, 500); if (!door.Down) KnockDown(door);
+            for (int i = 0; i < 2; i++) { yield return Play(i == 0 ? 0.8f : 3); Look(new Vector3(-9.2f, 1.25f, -64.4f), new Vector3(-10.5f, 0.65f, -61), 46); yield return Still("1038b-door-" + i); }
+            Check("and down a car door", BloodMarks.Walls > doorWas && BodyParts.Of(door.Body).Chest.z > -62.4f, (BloodMarks.Walls - doorWas) + " marks, chest at " + BodyParts.Of(door.Body).Chest);
             Check("blood lands on the car", BloodMarks.Walls > was, (BloodMarks.Walls - was) + " marks");
 
             // Footprints, then yours: limping and bleeding.

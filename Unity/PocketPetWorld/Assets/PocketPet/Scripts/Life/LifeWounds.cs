@@ -24,7 +24,7 @@ namespace PocketPet
             public float LastAt, LastUntil, LastMove, SayAt;
             public int LastShots;
             public bool Counted, Bleeding, HasGun;
-            public Falling Fall; public bool Fell; public float FallTime; public Vector3 WallAt, WallOut;
+            public Falling Fall; public bool Fell; public float FallTime; public Vector3 WallAt, WallOut; public Car WallCar; public float WallHigh = 1.25f;
         }
 
         BodyParts.Part hitPart;       // where the bullet that just hit you went in
@@ -183,9 +183,10 @@ namespace PocketPet
             if (wasDown || head) { LetGo(f, 0.05f, head ? 0.75f : 0.35f); return; }
             if (f.HitPower > 1.75f) { LetGo(f, 0.8f, 1.15f); return; }
             // Something tall right behind them.
-            if (FightMap.On && FightMap.Ray(f.Pos + Vector3.up * 1.3f, dir, 1.5f, out var wall, true, false) && Mathf.Abs(wall.Normal.y) < 0.3f && (tourSure || Random.value < 0.8f))
+            if (FightMap.On && (FightMap.Ray(f.Pos + Vector3.up * 1.2f, dir, 1.5f, out var wall, true, false) || FightMap.Ray(f.Pos + Vector3.up * 0.7f, dir, 1.5f, out wall, true, false)) && (wall.Car != null || Mathf.Abs(wall.Normal.y) < 0.3f) && (tourSure || Random.value < 0.8f))
             {
-                if (wall.Car == null) { f.Fall = Falling.Slide; f.FallTime = 1.5f; f.WallAt = new Vector3(wall.Point.x, f.Pos.y, wall.Point.z); f.WallOut = Flat(wall.Normal).normalized; pose.Now = WoundPose.Shape.Sit; pose.Speed = 0.85f; HoldWound(pose, body, BodyParts.Part.Chest, 0, f.HitAt); pose.Arms = WoundPose.Hands.Clutch; return; }
+                bool tall = wall.Car == null || wall.Point.y - f.Pos.y > 1; f.WallCar = wall.Car; f.WallHigh = wall.Car != null ? 1.05f : 1.25f;
+                if (tall) { f.Fall = Falling.Slide; f.FallTime = 1.5f; f.WallAt = new Vector3(wall.Point.x, f.Pos.y, wall.Point.z); f.WallOut = Flat(wall.Normal).normalized; if (wall.Car != null) { f.WallAt = DoorAt(wall.Car, f.Pos, out f.WallOut); f.WallAt.y = f.Pos.y; } pose.Now = WoundPose.Shape.Sit; pose.Speed = 0.85f; HoldWound(pose, body, BodyParts.Part.Chest, 0, f.HitAt); pose.Arms = WoundPose.Hands.Clutch; return; }
                 LetGo(f, 1.1f, 1); return;                     // over the hood
             }
             HoldWound(pose, body, f.HitPart, hitSide, f.HitAt);
@@ -204,10 +205,18 @@ namespace PocketPet
             if (f.Body == null || f.Body.Limp) return;
             var lost = f.Body.transform;
             if (f.Helmet != null) f.Helmet = null;
-            Gore.Ragdoll(f.Body, f.HitAt, f.HitDir, f.HitPower * push, hold);
+            Gore.Ragdoll(f.Body, f.HitAt, f.HitDir, f.HitPower * push, hold, f.Fall != Falling.Slide);
             if (!f.Body.Limp) f.Body.Play("death", true);
             Gore.Pool(f.Body, f.HitPower > 1.8f ? 1.25f : 1);
             Gore.Corpse(f.Body);
+        }
+
+        /// The side of a car next to somebody, and which way it faces.
+        static Vector3 DoorAt(Car c, Vector3 p, out Vector3 n)
+        {
+            var t = c.transform; var q = t.InverseTransformPoint(p); float w = c.Width / 2, l = c.Length / 2;
+            if (Mathf.Abs(q.x) / w >= Mathf.Abs(q.z) / l) { n = t.right * Mathf.Sign(q.x); return t.TransformPoint(new Vector3(Mathf.Sign(q.x) * w, 0, Mathf.Clamp(q.z, -l * 0.6f, l * 0.35f))); }
+            n = t.forward * Mathf.Sign(q.z); return t.TransformPoint(new Vector3(Mathf.Clamp(q.x, -w * 0.6f, w * 0.6f), 0, Mathf.Sign(q.z) * l));
         }
 
         void FallTick(Foe f, float dt)
@@ -229,8 +238,9 @@ namespace PocketPet
                     f.Body.Play("idle", false, true); pose.Droop = Mathf.Max(0, k * 1.6f - 0.6f);
                     if (k > 0.25f && f.LastShots++ < 3)
                     {
-                        float high = Mathf.Lerp(1.25f, 0.55f, (f.LastShots - 1) / 2f);
-                        BloodMarks.Splash(f.WallAt + Vector3.up * high + f.WallOut * 0.01f, f.WallOut, 0.62f, null, 2, 0);
+                        float high = Mathf.Lerp(f.WallHigh, 0.55f, (f.LastShots - 1) / 2f);
+                        if (f.WallCar != null) BloodMarks.OnDoor(f.WallAt + Vector3.up * high, f.WallOut, f.LastShots == 1 ? 0.8f : 0.55f, f.WallCar, f.LastShots == 1 ? 1 : 2);
+                        else BloodMarks.Splash(f.WallAt + Vector3.up * high + f.WallOut * 0.01f, f.WallOut, 0.62f, null, 2, 0);
                     }
                     break;
                 }
