@@ -49,7 +49,7 @@ namespace PocketPet
                 Transform l = null, r = null; foreach (var t in who.Body.GetComponentsInChildren<Transform>()) { if (t.name == "UpperArm.L") l = t; else if (t.name == "UpperArm.R") r = t; }
                 float high = (l.position.y + r.position.y) / 2 - You.transform.position.y; var k = KnifeHands.On(You.Look); float off = 9;
                 foreach (var a in new[] { l, r }) off = Mathf.Min(off, (a.position - k.RightFist.position).magnitude);
-                Check(when + "the shoulders are off the ground and in your hands", high > 0.35f && high < 1.05f && off < 0.2f, high.ToString("0.00") + " m up, hand " + off.ToString("0.00") + " m away");
+                Check(when + "the shoulders are off the ground and in your hands", high > 0.35f && high < 1.05f && off < 0.17f, high.ToString("0.00") + " m up, hand " + off.ToString("0.00") + " m away");
             }
             void At2(Foe f) => Round(f.Pos, f.Body.transform.eulerAngles.y, new Vector3(0.8f, 1.6f, 2.4f), 1);
             void Clean() { LetGoOf(); ClearFoes(); callers.Clear(); foreach (var c in UnityEngine.Object.FindObjectsByType<Corpse>(FindObjectsSortMode.None)) Destroy(c.gameObject); firing = false; Save.wanted = 0; }
@@ -178,9 +178,14 @@ namespace PocketPet
             // Away from the dumpster first, then over to it.
             for (int i = 0; i < 14 && dragging != null; i++) { You.transform.position -= Flat(Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100) - You.transform.position).normalized * 0.09f; Hold(); yield return null; came = Mathf.Max(came, Flat(body.Body.transform.position - before).magnitude); }
             for (int i = 0; i < 40 && dragging != null && Flat(You.transform.position - (Vector3)Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100)).magnitude > 1.9f; i++)
-            { var to = Flat(Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100) - You.transform.position); You.transform.position += to.normalized * 0.09f; Hold(); yield return null; if (i == 12) { DragCheck(body.Body); Look(You.transform.position + new Vector3(0.6f, 1.8f, 3f), You.transform.position + Vector3.up * 0.6f, 50); yield return Still("1077-dragging"); Look(You.transform.position + new Vector3(1.1f, 1.5f, -1.7f), You.transform.position + new Vector3(0, 0.6f, 0.4f), 62); yield return Still("1077-dragging-side"); } }
+            { var to = Flat(Town.Dumpsters.Find(d => (d - alley).sqrMagnitude < 100) - You.transform.position); You.transform.position += to.normalized * 0.09f; Hold(); yield return null; if (i == 12) { DragCheck(body.Body); Look(You.transform.position + new Vector3(0.6f, 1.8f, 3f), You.transform.position + Vector3.up * 0.6f, 50); yield return Still("1077-dragging"); { var ahead = You.transform.forward; var side = Vector3.Cross(Vector3.up, ahead); Look(You.transform.position + ahead * 1.7f + side * 1.35f + Vector3.up * 1.5f, You.transform.position + ahead * 0.6f + Vector3.up * 0.55f, 62); }; yield return Still("1077-dragging-side"); } }
             DragCheck(body.Body, "at the end: ");
             Check("they come along", dragging != null && came > 0.5f, "moved " + came.ToString("0.0") + " m");
+            // Let go: they slump and lie there, and you can pick them up again.
+            PressBody(); yield return Play(3); Transform ribs = null; foreach (var t in body.Body.Body.GetComponentsInChildren<Transform>()) if (t.name == "Torso") ribs = t;
+            Check("let go, they lie on the ground", dragging == null && body.Body.Limp && ribs.position.y - You.transform.position.y < 0.45f, "chest " + (ribs.position.y - You.transform.position.y).ToString("0.00") + " m up");
+            { var ahead = Flat(ribs.position - You.transform.position).normalized; var side = Vector3.Cross(Vector3.up, ahead); Look(ribs.position + ahead * 1.5f + side * 0.9f + Vector3.up * 1.7f, ribs.position, 60); } yield return Still("1077-let-go");
+            Rig.Mode = CameraRig.View.Overview; yield return Play(0.2f); PressBody(); yield return Play(0.8f); Check("and you can pick them up again", dragging == body.Body, dragging == null ? "no" : "yes"); if (dragging != null) DragCheck(body.Body, "again: ");
             Rig.Mode = CameraRig.View.Overview; yield return Play(0.2f); Check("the dumpster is offered", binNear != null, "near " + (binNear != null)); yield return Still("1078-dumpster-button");
             PressDump(); yield return Play(0.5f); Look(You.transform.position + new Vector3(0.3f, 2.2f, 2.8f), You.transform.position + Vector3.up * 0.9f, 55); yield return Still("1079-into-dumpster"); yield return Play(1.2f);
             Check("and they're gone", dumping == null && !foes.Contains(body), "left " + foes.Count); Rig.Mode = CameraRig.View.Overview; Check("blood on your clothes", Save.bloodOn > 0.2f, Save.bloodOn.ToString("0.00")); yield return Play(0.3f);
