@@ -55,6 +55,22 @@ namespace PocketPet
             }
             IEnumerator Recover() { float w = Time.realtimeSinceStartup; while (InPlane && flyCrashed && Time.realtimeSinceStartup - w < 60) yield return null; if (InPlane) LeavePlane(); Hud.CloseModal(); Save.day = Mathf.Max(Save.day, Save.planeBackDay, Save.kestrelBackDay); Save.minute = 10 * 60 + 30; TwinGone(); if (planeOut) { planeOut = false; ApplyField(); } You.ResetAll(); You.Place(fieldPark + Quaternion.Euler(0, fieldParkYaw, 0) * Vector3.left * 2.8f, 0); FieldTick(); yield return null; }
 
+            // What a flight costs in memory: once round over the city and back without a cut, the way you'd fly it.
+            void Mem(string at) => Note($"memory {at}: {PerfLog.UsedGb:0.00} GB, {PerfLog.Split()}, joined {ShapeShelf.FarBytes >> 20} MB");
+            IEnumerator Wait(float s) { float w = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - w < s) yield return null; }
+            {
+                // First what one lot of shapes takes, so the other numbers can be read.
+                Mem("before 120 MB of shapes"); var lot = new System.Collections.Generic.List<Mesh>(); var room = new byte[2 << 20]; for (int i = 0; i < 60; i++) { var m = new Mesh(); m.SetVertexBufferParams(room.Length / 32, new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position), new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal), new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord0, UnityEngine.Rendering.VertexAttributeFormat.Float32, 2)); m.SetVertexBufferData(room, 0, 0, room.Length); m.UploadMeshData(true); lot.Add(m); yield return null; }
+                yield return Wait(2); Mem("with them"); foreach (var m in lot) Destroy(m); yield return Wait(3); Mem("without them again");
+                BoardPlane(); float w = Time.realtimeSinceStartup; while (InPlane && (!Beyond.Built || !flyAir.Ready) && Time.realtimeSinceStartup - w < 240) yield return null; Mem("in the plane");
+                if (InPlane)
+                {
+                    Put(new Vector3(1728, 170, 900), 270); float c = 0, told = 0; int leg = 0; var way = new[] { new Vector3(1000, 180, 700), new Vector3(300, 180, 300), new Vector3(100, 170, -250), new Vector3(700, 160, -420), new Vector3(1500, 160, -200), new Vector3(1728, 120, 200) };
+                    while (InPlane && !flyCrashed && leg < way.Length && c < 160) { c += Mathf.Min(Time.deltaTime, 0.12f); var to = way[leg] - flyer.Pos; if (Flat(to).magnitude < 120) leg++; Hold(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 175); if (c > told) { told += 12; Mem($"{c:0} s at {flyer.Pos.x:0} {flyer.Pos.z:0}"); } yield return null; }
+                    yield return snap("1339-over-the-city", 0); flyer.Park(new Vector3(Town.FieldRunX, 0, RunZ0(FieldTier) + 40), 0); yield return Wait(2); Mem("landed"); LeavePlane(); yield return Wait(8); Mem("on foot again"); var stood = You.transform.position; You.Place(new Vector3(1500, 0, 860), 0); Rig.Snap(); yield return Wait(12); Mem("walked away"); yield return Resources.UnloadUnusedAssets(); GC.Collect(); yield return Wait(2); Mem("after a clean-up"); You.Place(stood, 0); yield return Recover();
+                }
+            }
+
             FlyDial(); yield return snap("1340-dial", 1.5f); Hud.CloseModal(); FindFirstObjectByType<RadialDial>()?.Close(); yield return null;
 
             // Three sights with two tourists.
