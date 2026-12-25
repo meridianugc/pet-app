@@ -38,7 +38,7 @@ ok    Fly after 12 s
 ok      the flights open
 ok    eastgate stage 2: tap The gate seats -> The gate seats
 ok    the wheel has Sit and watch
-ok    Sit and watch after 11 s
+ok    Sit and watch after 12 s
 ok    outside: tap Your Skylark -> Your Skylark
 ok    eastgate stage 3: tap Check-in -> Check-in
 ok    eastgate stage 3: tap Departures -> Departures
