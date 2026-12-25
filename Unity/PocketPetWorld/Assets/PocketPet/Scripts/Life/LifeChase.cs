@@ -28,7 +28,7 @@ namespace PocketPet
         {
             copSeen = false;
             var target = MePos;
-            bool onFoot = !InCar && Save.wanted >= 2 && !HiddenAt(target);
+            bool onFoot = !InCar && !PlaneUp && Save.wanted >= 2 && !HiddenAt(target);
             int want = Save.wanted <= 0 ? 0 : InCar ? Mathf.Min(Save.wanted, 3) : onFoot ? Mathf.Min(Save.wanted - 1, 3) : 0;
             int live = cruisers.FindAll(c => c.Leave < 0 && !c.Swat).Count;
             cruiserClock -= dt;

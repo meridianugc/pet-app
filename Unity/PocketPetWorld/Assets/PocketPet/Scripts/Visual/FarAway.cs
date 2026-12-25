@@ -14,6 +14,8 @@ namespace PocketPet
 
         /// off: the middle of it, measured from its own origin.
         public static void Add(Transform t, float far, Vector3 off = default) { if (t != null && !all.Exists(o => o.T == t)) all.Add(new One { T = t, Far = far, Off = off }); }
+        /// Is this part of something that comes and goes here?
+        public static bool Owns(Transform t) { for (; t != null; t = t.parent) foreach (var o in all) if (o.T == t) return true; return false; }
         public static void Clear() { all.Clear(); next = 0; }
 
         /// Looks at a few every frame. zoom: 1 normally, more through a scope.
