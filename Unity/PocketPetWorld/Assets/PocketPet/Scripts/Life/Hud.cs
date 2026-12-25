@@ -477,6 +477,7 @@ namespace PocketPet
 
         void Update()
         {
+            if (Back != null && modal == null && !MenuUp) Back = null;
             using var part = FrameParts.In("screen");
             var s = life.Save;
             float mood = Needs.Mood(s);
@@ -693,6 +694,13 @@ namespace PocketPet
             RoundButton(card.transform, "close", new Color(1, 1, 1, dark ? 0.1f : 0.6f), dark ? Color.white : Ink, 60, CloseModal, out var close);
             close.GetComponent<Shadow>().enabled = false;
             Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-20, -20), new Vector2(60, 60));
+            if (Back != null)
+            {
+                var to = Back;
+                RoundButton(card.transform, "arrow", new Color(0.1f, 0.12f, 0.2f, 0.97f), Color.white, 68, () => { Back = null; to(); }, out var back);
+                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-14, -20), new Vector2(68, 68));
+                var arrow = back.transform.Find("Icon").GetComponent<Image>(); arrow.sprite = ActIcons.Art("left-arrow"); arrow.preserveAspect = true;
+            }
             body = Ui.Rect("Body", card.transform);
             Ui.Stretch(body, 34, 34, 90, 30);
             return card.rectTransform;
@@ -709,6 +717,10 @@ namespace PocketPet
             modal = r;
             return r;
         }
+
+        /// Set just before a screen opens: it gets an arrow that goes back there (the phone's pages).
+        /// Forgotten as soon as nothing is open.
+        public Action Back;
 
         public void CloseModal()
         {
