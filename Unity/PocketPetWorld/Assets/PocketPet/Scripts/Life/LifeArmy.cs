@@ -51,7 +51,7 @@ namespace PocketPet
         void RecruiterDoor(Thing door)
         {
             door.Title = "Army Recruiting";
-            door.Add(new Act { Name = "Talk to the recruiter", Minutes = 0, Line = "I want to serve.", Blocked = s2 => s2.career == "army" && s2.army == 2 ? "You're already in. Report to Camp Ironwood" : null, OnDone = l => l.OpenEnlist() });
+            door.Add(new Act { Name = "Talk to the recruiter", Door = true, Dial = true, Minutes = 0, Line = "I want to serve.", Blocked = s2 => s2.career == "army" && s2.army == 2 ? "You're already in. Report to Camp Ironwood" : null, OnDone = l => l.OpenEnlist() });
             door.Add(new Act { Name = "Ironwood Security", Minutes = 0, Line = "I'm here about the company.", Blocked = s2 => s2.vetTier >= 4 ? null : "For Colonels and Generals who've left the Army", OnDone = l => l.OpenIronwood() });
             door.Add(new Act { Name = "Ride to Camp Ironwood", Minutes = 1, Blocked = s2 => s2.career != "army" ? "Enlist first" : s2.army < 2 ? "Boot camp comes first" : null, OnDone = l => l.EnterOffice() });
         }
