@@ -351,7 +351,11 @@ namespace PocketPet
 
         void BulkPaid(BulkOrder o, int pay, string what)
         {
+            int bonus = Mathf.RoundToInt(pay * (BrandMult - 1));
+            pay += bonus;
             DirtyEarn(pay);
+            BrandSold(o.good, o.qty, 0.5f);
+            if (bonus > 0) Toast(Save.brandName + " brand bonus on that load: +$" + bonus.ToString("N0"));
             Save.dealSales += o.qty;
             Save.bulkDone++; Save.bulkTotal += pay;
             Save.heat = Mathf.Min(100, Save.heat + Mathf.Min(8, o.qty / 60f));

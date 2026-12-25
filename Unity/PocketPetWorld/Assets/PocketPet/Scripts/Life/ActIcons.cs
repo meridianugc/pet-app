@@ -16,7 +16,7 @@ namespace PocketPet
             ("bowling", "bowl a"), ("dog-face", "mochi's bowl|teach a trick|pick up"), ("flag-in-hole", "round of golf"), ("droplet", "drink water|drink some water"), ("cup-with-straw", "energy drink"),
             ("world-map", "city map|study the maps|plan tonight's"), ("house-with-garden", "around the house"),
             // Drugs, guns and the night side.
-            ("herb", "weed|weeds"), ("mushroom", "shroom"), ("candy", "molly"), ("pill", "pills|pill"), ("snowflake", "cocaine|crystal"),
+            ("herb", "weed|weeds"), ("mushroom", "shroom"), ("candy", "molly"), ("pill", "pills|pill"), ("gem-stone", "crystal"), ("snowflake", "cocaine"),
             ("syringe", "heroin"), ("rose", "velvet"), ("ringed-planet", "halo"),
             ("test-tube", "lab in the mine|cook a batch"), ("detective", "scope out|disguise|coveralls|plant a bug|walk the tunnel|secret room"),
             ("bullseye", "range|sniper|qualify|climb to the sniper|roof edge|shoot a round|training session"),
