@@ -154,6 +154,7 @@ namespace PocketPet
 
         void Update()
         {
+            using var part = FrameParts.In("highway traffic");
             float dt = Time.deltaTime;
             if (dt <= 0 || riders.Count == 0) return;
             var cam = Camera.main;
