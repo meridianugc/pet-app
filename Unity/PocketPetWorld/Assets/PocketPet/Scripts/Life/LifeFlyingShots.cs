@@ -12,6 +12,12 @@ namespace PocketPet
     /// flying-report.txt has the numbers of every part and what the plane's map of solid things knew.
     public partial class Life
     {
+        static string FireCount()
+        {
+            var s = ""; foreach (var p in FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) if (p.particleCount > 0) s += p.name + " " + p.particleCount + ", ";
+            return s + "smoke blend " + (fireSmoke != null ? fireSmoke.GetFloat("_SrcBlend") + "/" + fireSmoke.GetFloat("_DstBlend") : "none");
+        }
+
         IEnumerator FlyingShots(Func<string, float, IEnumerator> snap, string folder)
         {
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "flying-report.txt"), log.ToString()); }
@@ -29,6 +35,7 @@ namespace PocketPet
             FlyDial(); yield return snap("1301-dial", 1.5f); Hud.CloseModal(); FindFirstObjectByType<RadialDial>()?.Close(); yield return null;
 
             Vector2 hand = Vector2.zero; flyStick = () => hand; float t0 = Time.realtimeSinceStartup;
+            Note("on foot: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split()); t0 = Time.realtimeSinceStartup;
             BoardPlane(); Note($"boarding took {(Time.realtimeSinceStartup - t0) * 1000:0} ms, in plane {InPlane}, block {FlyBlock(Save) ?? "none"}");
             if (!InPlane) yield break;
             float wait = Time.realtimeSinceStartup; while (!Beyond.Built && Time.realtimeSinceStartup - wait < 240) yield return null;
@@ -66,6 +73,15 @@ namespace PocketPet
                     kinds.TryGetValue(k, out int n); kinds[k] = n + r.sharedMaterials.Length;
                 }
                 var line = "  seen:"; foreach (var kv in kinds) line += " " + kv.Key + " " + kv.Value + ","; Note(line);
+                // What's still drawn on its own out there, by name: the most of it first.
+                var names = new System.Collections.Generic.Dictionary<string, int>();
+                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                {
+                    if (!r.isVisible || r.forceRenderingOff || r.gameObject.layer != 0 || r.name.StartsWith("Far ") || Beyond.Owns(r.transform) || (r.bounds.center - Rig.Cam.transform.position).magnitude < 460 || r.GetComponentInParent<LODGroup>() != null) continue;
+                    var m = r.GetComponent<MeshFilter>()?.sharedMesh; bool clear = r.sharedMaterial != null && r.sharedMaterial.renderQueue > 2500;
+                    string k = r.name + "/" + (m != null ? m.name + " " + m.vertexCount / 200 * 200 : "-") + (clear ? " clear" : "") + (r.HasPropertyBlock() ? " tinted" : ""); names.TryGetValue(k, out int n); names[k] = n + r.sharedMaterials.Length;
+                }
+                var top = new System.Collections.Generic.List<string>(names.Keys); top.Sort((a, b) => names[b].CompareTo(names[a])); var said = $"  alone out there ({top.Count} kinds):"; for (int i = 0; i < top.Count && i < 30; i++) said += " " + top[i] + " x" + names[top[i]] + ";"; Note(said);
                 Note($"  far view: ready {ShapeShelf.FarReady}, squares {ShapeShelf.FarSquares}, joined now {ShapeShelf.FarShown}, pieces {ShapeShelf.FarPieces}, stand for {ShapeShelf.FarHidden}, {ShapeShelf.FarBytes >> 20} MB, given up {ShapeShelf.FarBroken}{ShapeShelf.Word}");
             }
 
@@ -81,6 +97,7 @@ namespace PocketPet
             }
             yield return Over("1310-field-from-above", new Vector3(1700, 90, 560), 5);
             yield return Over("1311-city-chase", new Vector3(560, 170, -430), 330);
+            Note("over the city: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split());
             yield return Over("1312-city-cockpit", new Vector3(520, 120, -470), 335, true);
             yield return Over("1313-cockpit-left", new Vector3(520, 150, -200), 0, true, -70, -12);
             yield return Over("1314-turning", new Vector3(700, 140, 100), 270, false, 0, 0, 0.8f);
@@ -105,8 +122,8 @@ namespace PocketPet
                 float s = 0; while (InPlane && !flyCrashed && s < 20) { hand = Vector2.zero; s += Mathf.Min(Time.deltaTime, 0.12f); yield return null; }
                 Note($"flew at it: crashed {flyCrashed} {flyWhy} at {flyer?.Pos}"); 
                 // Slowed right down for the pictures: this machine draws a frame every second or two.
-                for (int i = 0; i < 2; i++) yield return null; Time.timeScale = 0.03f; yield return snap("1331-crash", 0); Time.timeScale = 1; for (int i = 0; i < 2; i++) yield return null; Time.timeScale = 0.03f; yield return snap("1332-crash-later", 0);
-                Time.timeScale = 1; for (int i = 0; i < 4; i++) yield return null; Time.timeScale = 0.03f; yield return snap("1334-wreck-burning", 0); Time.timeScale = 1;
+                for (int i = 0; i < 2; i++) yield return null; Time.timeScale = 0.03f; Note("  fire: " + FireCount()); yield return snap("1331-crash", 0); Time.timeScale = 1; for (int i = 0; i < 2; i++) yield return null; Time.timeScale = 0.03f; yield return snap("1332-crash-later", 0);
+                Time.timeScale = 1; for (int i = 0; i < 4; i++) yield return null; Time.timeScale = 0.03f; Note("  fire: " + FireCount()); yield return snap("1334-wreck-burning", 0); Time.timeScale = 1;
                 float wake = Time.realtimeSinceStartup; while (InPlane && Time.realtimeSinceStartup - wake < 60) yield return null;
                 Note($"after: in plane {InPlane}, awake at {You.transform.position}, back on day {Save.planeBackDay} (today {Save.day}), money {Save.money}"); yield return snap("1333-woke-up", 2);
             }
@@ -134,6 +151,7 @@ namespace PocketPet
                 Note($"landing: stopped {flyer?.Pos}, {s:0} s, crashed {flyCrashed} {(flyCrashed ? flyWhy : "")}"); yield return snap("1338-stopped", 1.2f);
                 LeavePlane(); Note($"got out: at {You.transform.position}, camera {Rig.Mode}, plane {fieldPlane?.position}, view {Rig.Cam.farClipPlane}"); yield return snap("1339-out", 2);
             }
+            for (int i = 0; i < 40; i++) yield return null; Note("back on foot: " + PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split());
             flyStick = null; Note("done");
         }
     }
