@@ -54,15 +54,15 @@ namespace PocketPet
             var turn = Quaternion.Euler(0, d.Face, 0);
             Vector3 ahead = turn * Vector3.forward, across = turn * Vector3.right;
             var to = Flat(me - d.Stand);
-            float lo = -0.7f, hi = 0.7f, side = Vector3.Dot(to, across);
+            const float least = 1.1f, shoulder = 0.35f;        // half a narrow doorway, and brushing past the frame
+            float lo = -least, hi = least, side = Vector3.Dot(to, across);
             var box = d.GetComponent<Collider>();
             if (box != null)
             {
                 var b = box.bounds;
                 float mid = Vector3.Dot(Flat(b.center - d.Stand), across), half = Mathf.Abs(across.x) * b.extents.x + Mathf.Abs(across.z) * b.extents.z;
                 // A tap area much bigger than a doorway, or off to one side, doesn't say where the opening is.
-                if (half < 3.3f && Mathf.Abs(mid) < 2.5f) { lo = Mathf.Min(lo, mid - half); hi = Mathf.Max(hi, mid + half); }
-                else { lo = -1.2f; hi = 1.2f; }
+                if (half < 3.3f && Mathf.Abs(mid) < 2.5f) { lo = Mathf.Min(lo, mid - half - shoulder); hi = Mathf.Max(hi, mid + half + shoulder); }
             }
             return (Mathf.Max(lo - side, side - hi, 0), Vector3.Dot(to, ahead));
         }
