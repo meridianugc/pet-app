@@ -1,72 +1,77 @@
 108 Snowberry garage, ground over the hall 0.0 to 4.9
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
 ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 108 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin0 ride Garage to Home took 8.8 s
+ok    cabin0 ride Garage to Home took 8.9 s
 ok    up in Snowberry A-frame
-ok    cabin0 ride Home to Garage took 10.6 s
+ok    cabin0 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    cabin0 ride Garage to Vault took 5.8 s
+ok    cabin0 ride Garage to Vault took 6.0 s
 ok    in the vault
 ok    cabin0 ride Vault to Garage took 5.0 s
 ok    up from the vault
-ok    cabin0 ride Garage to Warehouse took 11.8 s
+ok    cabin0 ride Garage to Warehouse took 12.0 s
 ok    in the warehouse
 ok    cabin0 ride Warehouse to Tunnel took 0.0 s
 ok    in the station
 ok    cabin0 ride Tunnel to Garage took 5.0 s
 ok    walked out to the street
 109 Fir Hollow garage, ground over the hall 0.0 to 5.9
+ok    room to drive in: ahead True, from the left True, the right True, straight on False
 ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 109 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin1 ride Garage to Home took 8.8 s
+ok    cabin1 ride Garage to Home took 8.6 s
 ok    up in Fir Hollow A-frame
-ok    cabin1 ride Home to Garage took 10.9 s
+ok    cabin1 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    cabin1 ride Garage to Vault took 5.9 s
+ok    cabin1 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    cabin1 ride Vault to Garage took 5.1 s
+ok    cabin1 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 110 Aspen Ridge garage, ground over the hall 0.0 to 5.3
+ok    room to drive in: ahead True, from the left True, the right True, straight on False
 ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 110 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin2 ride Garage to Home took 8.8 s
+ok    cabin2 ride Garage to Home took 8.6 s
 ok    up in Aspen Ridge A-frame
-ok    cabin2 ride Home to Garage took 10.9 s
+ok    cabin2 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    cabin2 ride Garage to Vault took 5.9 s
+ok    cabin2 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    cabin2 ride Vault to Garage took 5.1 s
+ok    cabin2 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 111 The Lookout garage, ground over the hall 0.0 to 6.4
+ok    room to drive in: ahead True, from the left True, the right True, straight on False
 ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 111 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin3 ride Garage to Home took 8.8 s
+ok    cabin3 ride Garage to Home took 8.6 s
 ok    up in Lookout A-frame
-ok    cabin3 ride Home to Garage took 10.6 s
+ok    cabin3 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    cabin3 ride Garage to Vault took 5.9 s
+ok    cabin3 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    cabin3 ride Vault to Garage took 5.1 s
+ok    cabin3 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 112 Bear Creek Lodge garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
 ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 112 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin4 ride Garage to Home took 8.8 s
+ok    cabin4 ride Garage to Home took 8.6 s
 ok    up in Bear Creek Lodge
-ok    cabin4 ride Home to Garage took 11.1 s
+ok    cabin4 ride Home to Garage took 11.0 s
 ok    back at the cars
 ok    cabin4 ride Garage to Vault took 6.0 s
 ok    in the vault
@@ -74,13 +79,14 @@ ok    cabin4 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 113 Elk Ridge Lodge garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
 ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 113 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin5 ride Garage to Home took 8.8 s
+ok    cabin5 ride Garage to Home took 8.6 s
 ok    up in Elk Ridge Lodge
-ok    cabin5 ride Home to Garage took 10.8 s
+ok    cabin5 ride Home to Garage took 11.0 s
 ok    back at the cars
 ok    cabin5 ride Garage to Vault took 6.0 s
 ok    in the vault
