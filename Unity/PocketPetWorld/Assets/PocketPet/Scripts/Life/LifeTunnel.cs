@@ -164,7 +164,13 @@ namespace PocketPet
         // ---------- The little stations on the map ----------
 
         /// Found by the search below and checked in pictures: searching takes a second or two, so it's written down.
-        static readonly Dictionary<string, (float x, float z, float yaw)> KioskSpots = new Dictionary<string, (float, float, float)>();
+        static readonly Dictionary<string, (float x, float z, float yaw)> KioskSpots = new Dictionary<string, (float, float, float)>
+        {
+            ["park"] = (-54.0f, -48.5f, 270f), ["row"] = (155.0f, -42.0f, 270f), ["city"] = (560.5f, -153.5f, 0f),
+            ["air"] = (312.5f, 582.5f, 0f), ["beach"] = (180.5f, -632.0f, 0f), ["strip"] = (588.0f, -532.0f, 0f),
+            ["harbor"] = (670.5f, -647.5f, 180f), ["track"] = (1238.0f, 495.5f, 90f), ["field"] = (1709.5f, 658.0f, 0f),
+            ["pine"] = (-1277.0f, 326.0f, 270f),
+        };
 
         (Vector3 at, float yaw)? KioskSite(TunnelStop s)
         {

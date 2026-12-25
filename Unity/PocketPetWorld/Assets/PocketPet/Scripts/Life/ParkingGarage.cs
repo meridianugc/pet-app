@@ -38,6 +38,10 @@ namespace PocketPet
         public string Name { get; set; }
         public Rect Foot;           // on the ground, in the world
         public int Levels;
+        /// Which end wall has the wide doorway for people on foot (1 east, -1 west, 0 neither): the airport's
+        /// garages open toward the terminal.
+        public int Side;
+        public static readonly Vector2 SideDoor = new Vector2(12.3f, 15.7f);      // between two columns, z along the end wall
         public float Top => (Levels - 1) * H;
 
         /// Driveways and the way in on foot: no lamp posts, trees or benches there.
@@ -94,6 +98,8 @@ namespace PocketPet
             var g = At(feet);
             if (g == null)
             {
+                // Dropping off the side: the view stays out there with you, not in the floors you pass.
+                if (OffTheSide) for (int i = 1; i <= 12 && At(cam) != null; i++) cam = Vector3.Lerp(cam, new Vector3(feet.x, cam.y, feet.z), i / 12f);
                 // Out on the sidewalk: under the first deck or outside, never inside a slab.
                 if (feet.y < 3 && At(cam) != null) cam.y = Mathf.Min(cam.y, H - Slab - 0.3f);
                 return cam;
@@ -135,8 +141,17 @@ namespace PocketPet
             return false;
         }
 
+        /// On your way through the doorway in the end wall.
+        bool ThroughSide(Vector2 f, Vector2 t, float y, bool car)
+        {
+            if (Side == 0 || car || y > 1.2f) return false;
+            if (Mathf.Min(f.y, t.y) < SideDoor.x + 0.3f || Mathf.Max(f.y, t.y) > SideDoor.y - 0.3f) return false;
+            return Side > 0 ? Mathf.Max(f.x, t.x) > W - 1 : Mathf.Min(f.x, t.x) < 1;
+        }
+
         bool Stops(Vector2 f, Vector2 t, float y, bool fin, bool tin, bool car)
         {
+            if (ThroughSide(f, t, y, car)) return false;
             if (fin != tin)
             {
                 // Through the outside line: only at street level, through a gate or a doorway.
@@ -188,6 +203,21 @@ namespace PocketPet
                     if (Enters(f, t, Around(c.x, c.y, alongZ ? 0.98f : 2.2f, alongZ ? 2.2f : 0.98f))) return true;
                 }
             return false;
+        }
+
+        /// The concrete railing round the outside, on every level.
+        public const float RailTop = 1.1f;
+        /// You're in the air beside the building, on your way down from an upper level.
+        public static bool OffTheSide;
+
+        /// Is what stops you between a (inside) and b (outside) just that railing? By the elevator it isn't.
+        public bool Rail(Vector3 a, Vector3 b)
+        {
+            Vector2 p = Local(a), q = Local(b);
+            if (q.x < 0 || q.x > W || q.y > D) return true;
+            if (q.y >= 0) return false;
+            float x = Mathf.Lerp(p.x, q.x, Mathf.InverseLerp(p.y, q.y, 0));
+            return x < Shaft.xMin - 0.4f || x > Shaft.xMax + 0.4f;
         }
 
         static Rect Around(float x, float z, float hx, float hz) => new Rect(x - hx, z - hz, hx * 2, hz * 2);

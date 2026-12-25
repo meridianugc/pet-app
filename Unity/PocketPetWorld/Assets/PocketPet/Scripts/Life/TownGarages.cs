@@ -12,9 +12,9 @@ namespace PocketPet
         static readonly string[] LevelTints = { "#2F6BFF", "#1FA37A", "#F08A24", "#8A4FE0", "#E0433A" };
         public static string LevelTint(int level) => LevelTints[level % LevelTints.Length];
 
-        void AddGarage(int id, string name, Rect inner, Vector2 corner, int levels, string accent)
+        void AddGarage(int id, string name, Rect inner, Vector2 corner, int levels, string accent, int side = 0)
         {
-            var g = new ParkingGarage { Id = id, Name = name, Foot = new Rect(corner.x, corner.y, ParkingGarage.W, ParkingGarage.D), Levels = levels };
+            var g = new ParkingGarage { Side = side, Id = id, Name = name, Foot = new Rect(corner.x, corner.y, ParkingGarage.W, ParkingGarage.D), Levels = levels };
             ParkingGarage.All.Add(g);
             var near = new GameObject(name);
             near.transform.SetParent(root, false);
@@ -45,6 +45,7 @@ namespace PocketPet
             GarageFrame(k, g, Shapes.Mat(Shapes.Hex(accent), 0.45f));
             k.Build(near.transform, "Structure", true, true);
             GaragePaint(k, g);
+            if (side != 0) GarageToTerminal(k, near.transform, g);
             k.Build(near.transform, "Paint and lights", false);
             GarageSigns(near.transform, g, accent);
             near.AddComponent<GarageView>().Set(g);
@@ -122,7 +123,12 @@ namespace PocketPet
             gaps.Sort((p, q) => p.x.CompareTo(q.x));
             foreach (var gap in gaps) { if (gap.x - at > 0.05f) Rail(at, 0.1f, gap.x, 0.1f, 0, 0); at = gap.y; }
             if (W - at > 0.05f) Rail(at, 0.1f, W, 0.1f, 0, 0);
-            Rail(0.1f, 0, 0.1f, D, 0, 0); Rail(W - 0.1f, 0, W - 0.1f, D, 0, 0); Rail(0, D - 0.1f, W, D - 0.1f, 0, 0);
+            EndWall(0.1f, g.Side < 0); EndWall(W - 0.1f, g.Side > 0); Rail(0, D - 0.1f, W, D - 0.1f, 0, 0);
+            void EndWall(float x, bool door)
+            {
+                if (!door) { Rail(x, 0, x, D, 0, 0); return; }
+                Rail(x, 0, x, ParkingGarage.SideDoor.x, 0, 0); Rail(x, ParkingGarage.SideDoor.y, x, D, 0, 0);
+            }
 
             // Ramps, all climbing west to east.
             for (int l = 0; l < n - 1; l++)

@@ -77,13 +77,13 @@ namespace PocketPet
             for (float t = 0; t < 1; t += Time.deltaTime / 0.4f) { You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.Euler(0, b.LiftOut, 0), Time.deltaTime * 9); yield return null; }
             Sfx("ui_click_002", 0.5f);
             yield return BasementDoors(v, 0);
-            Hud.SetGameUi(false); RideLabel(true, 0, true);
+            Hud.SetGameUi(true); RideLabel(true, 0, true);
             yield return BasementCab(v, -b.Deep, CabCut, 2.2f, true);
             Basement.Riding = false; Basement.Here = null; ParkingGarage.FootY = 0; garageRide = false;
             var home = v.Cab.localPosition; home.y = -b.Deep; v.Cab.localPosition = home; v.Hold = null;
             // The same ride goes on in the tower's glass cab.
             towerRide = true;
-            EnterTower(kind, 1); You.Place(Tower.CabStand, 0); Hud.SetGameUi(false);
+            EnterTower(kind, 1); You.Place(Tower.CabStand, 0); Hud.SetGameUi(true);
             if (floor > 1) yield return TowerRun(1, floor, true);
             yield return TowerArrive(kind, floor);
         }
@@ -103,7 +103,7 @@ namespace PocketPet
             Rig.ShoulderFrom(b.LiftOut); Rig.Snap(); RideLabel(true, 0, false);
             yield return BasementCab(v, CabCut, -b.Deep, 2.4f, false);
             Sfx("ui_confirmation_002", 0.35f);
-            RideLabel(false, 0, false); Hud.SetGameUi(true);
+            RideLabel(false, 0, false); Hud.SetGameUi(false);
             yield return BasementDoors(v, 1);
             yield return WalkStraight(b.LiftStand);
             Basement.Riding = false; garageRide = false; v.Hold = null;
