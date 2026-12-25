@@ -1,27 +1,27 @@
-MEM   before any gun                453 MB, objects 83113, materials 5314, meshes 19923
+MEM   before any gun                459 MB, objects 83715, materials 5242, meshes 20079
 PASS  the ground check works on this machine  (works)
 PASS  the map of solid things is up  (155 things, 50 measured)
 INFO  heights of what's near: 1.1 1.1 2.0 2.0 1.0 1.0 1.0 1.0 1.1 1.1 1.0 1.0 8.4 8.4 1.1 1.1 0.9 0.9 5.4 5.4 1.8 1.8 1.8 1.8 5.4 5.4 1.7 1.7 5.4 5.4 5.8 5.8 5.8 5.8 11.5 11.5 11.5 11.5 8.0 8.0 8.0 8.0 8.0 8.0 8.0 8.0 11.5 11.5 11.5 11.5 car 1.4 car 1.4 car 1.0 car 1.0 car 1.7 car 1.7 car 1.2 car 1.2 
 PASS  a tap on Aim keeps the gun up  (aiming True)
 PASS  crouched  (0.95)
-PASS  bullets leave marks on a car  (11 marks from 6 shots; looked at 12, found 11)
+PASS  bullets leave marks on a car  (7 marks from 6 shots; looked at 9, found 7)
 PASS  bullets crack a shop window  (5 marks from 5 shots; aim point (-3.40, 1.44, -55.45))
 PASS  bullets leave marks on brick  (5 marks from 6 shots at x 14.6)
 PASS  Cover puts you behind the car  (in cover True, car True, top 1.42)
 PASS  climbing over the car  (could True, from z -61.6 to -58.6)
 PASS  diving moves you  (4.3 m)
 PASS  the crosshair knows who it's on  (on somebody True)
-PASS  a chest shot hurts  (60 to 47.9)
-PASS  a shot beside them misses  (47.9 to 47.9)
+PASS  a chest shot hurts  (60 to 38)
+PASS  a shot beside them misses  (38 to 38)
 PASS  a head shot drops them  (health 0)
-MEM   before the shootout           461 MB, objects 83408, materials 5420, meshes 19826
+MEM   before the shootout           466 MB, objects 84002, materials 5348, meshes 19978
 PASS  they take cover  (up to 8 of 9 at once)
-PASS  they shoot back  (123 shots, 664 health lost in 26 s)
-INFO  down: 1, marks 176, slowest frame 1572 ms over 133 frames (this machine has no graphics card)
-MEM   after the shootout            465 MB, objects 83784, materials 5425, meshes 19836
-PASS  the shootout stays light  (+4 MB with nine more people)
+PASS  they shoot back  (77 shots, 312 health lost in 26 s)
+INFO  down: 1, marks 153, slowest frame 1302 ms over 133 frames (this machine has no graphics card)
+MEM   after the shootout            470 MB, objects 84339, materials 5353, meshes 19986
+PASS  the shootout stays light  (+3 MB with nine more people)
 PASS  everything's back once the gun's away  (map False, view False)
-MEM   put away                      463 MB, objects 83405, materials 5425, meshes 19824
+MEM   put away                      468 MB, objects 83992, materials 5353, meshes 19975
 PASS  no errors  (0
 )
 ALL PASS
