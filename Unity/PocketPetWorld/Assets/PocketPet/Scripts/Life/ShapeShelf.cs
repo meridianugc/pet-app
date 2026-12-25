@@ -240,6 +240,18 @@ namespace PocketPet
         static readonly Camera[] cams = new Camera[16];
         struct Eye { public Vector3 At, Ahead; public float Zoom, Far, Wide, Cone; public bool Sizes; }
         static readonly Eye[] eyes = new Eye[16]; static int eyeCount;
+        /// Where the camera cut from and to: the shapes there stay for a while, because a cut (the drag strip's finish,
+        /// a cutscene) mostly goes back, and getting them again held the game for a tenth of a second.
+        static readonly List<(Vector3 at, float until)> spots = new List<(Vector3, float)>();
+        const float Remember = 90;
+
+        static void Spot(Vector3 at)
+        {
+            spots.RemoveAll(s => (s.at - at).sqrMagnitude < 60 * 60);
+            spots.Add((at, Time.unscaledTime + Remember));
+            while (spots.Count > (PerfLog.OlderPhone ? 1 : 2)) spots.RemoveAt(0);
+        }
+
         static int slice; static Vector3 last; static bool any; static float speed;
         static readonly List<(float d, Shape s)> wanted = new List<(float, Shape)>();
         static readonly Comparison<(float d, Shape s)> Nearest = (a, b) => a.d.CompareTo(b.d);
@@ -253,6 +265,7 @@ namespace PocketPet
             float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
             if (still) { Bring(clock, 2); return; }
             bool jump = moved > 40;
+            if (jump) { if (any) Spot(last); Spot(at); }
             last = at; any = true;
             if (jump) speed = 0; else speed = Mathf.Max(Mathf.Min(moved / dt, 300), speed - 40 * dt);
             Look(cam);
@@ -290,6 +303,13 @@ namespace PocketPet
             bool had = false;
             for (int i = 0; i < n && i < cams.Length; i++) { if (cams[i] == null) continue; if (cams[i] == main) had = true; AddEye(cams[i], cams[i] == main); cams[i] = null; }
             if (!had) AddEye(main, true);
+            spots.RemoveAll(s => Time.unscaledTime > s.until);
+            foreach (var (at, _) in spots)
+            {
+                if (eyeCount == 0 || eyeCount >= eyes.Length || (at - main.transform.position).sqrMagnitude > 1500 * 1500) continue;
+                float wide = 1 / Mathf.Max(Mathf.Cos(Mathf.Atan(Mathf.Tan(29 * Mathf.Deg2Rad) * Mathf.Sqrt(1 + main.aspect * main.aspect))), 0.2f);
+                eyes[eyeCount++] = new Eye { At = at, Ahead = Vector3.forward, Far = main.farClipPlane * wide, Wide = wide, Sizes = true, Zoom = 1, Cone = -1 };
+            }
         }
 
         static void AddEye(Camera c, bool main)
