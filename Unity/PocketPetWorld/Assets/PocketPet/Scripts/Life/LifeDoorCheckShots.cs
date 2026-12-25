@@ -99,14 +99,45 @@ namespace PocketPet
                 Hud.CloseModal(); yield return null;
             }
 
+            /// The way into a garage under a home: off the street, down the ramp, through the hall and into the elevator,
+            /// all with the stick. Its elevator is under the ground, so nobody can walk up to it from above.
+            IEnumerator DownRamp(Basement b)
+            {
+                LetGo(); Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); You.Grid = null;
+                You.Place(b.World(b.RampX, 0, b.RampA - 4), b.Yaw);
+                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; Rig.Yaw = b.Yaw; Rig.Snap();
+                for (int i = 0; i < 4; i++) yield return null;
+                bool above = Basement.Here == null;
+                Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * (85 * unit); Rig.Cam.enabled = false;
+                var way = new List<Vector3> { b.World(b.RampX, 0, b.RampB + 1) }; bool hall = false; float deep = 0, t = 0;
+                for (; t < 60 && !Hud.Busy && way.Count > 0; t += Time.deltaTime)
+                {
+                    var to = Flat(way[0] - You.transform.position);
+                    if (to.magnitude < 0.5f)
+                    {
+                        way.RemoveAt(0);
+                        if (way.Count == 0 && !hall) { hall = true; deep = b.Origin.y - ParkingGarage.FootY; way = Basement.Route(You.transform.position, b.LiftStand, ParkingGarage.FootY) ?? way; if (way.Count > 0) way.Add(b.LiftCab); }
+                        continue;
+                    }
+                    Rig.Yaw = Quaternion.LookRotation(to).eulerAngles.y; yield return null;
+                }
+                Rig.Cam.enabled = true; LetGo(); for (int i = 0; i < 4 && !Hud.Busy; i++) yield return null;
+                Check(b.Name + ": down the ramp on foot and into the elevator, " + t.ToString("0") + " s, started above " + above + ", " + deep.ToString("0.0") + " m down in the hall, at " + You.transform.position.ToString("0.0"), above && hall && Mathf.Abs(deep - b.Deep) < 0.1f && Basement.Here == b && Hud.Busy);
+                if (b.Id < Basement.FirstId + 2) yield return snap("998-garage-" + b.Id, 1);
+                Hud.CloseModal(); You.ResetAll(); You.Place(b.World(b.RampX, 0, b.RampA - 4), b.Yaw); yield return null; yield return null;
+            }
+
             List<Thing> InTownDoors() { var l = new List<Thing>(); foreach (var t in FindObjectsOfType<Thing>()) if (t.Acts.Exists(IsDoorAct) && t.Stand.z < 2000 && You.InTown(t.Stand)) l.Add(t); l.Sort((a, b) => string.CompareOrdinal(a.Title + a.Stand, b.Title + b.Stand)); return l; }
             string Why(Thing d) { foreach (var a in d.Acts) if (IsDoorAct(a) && DoorBlock(d, a) == null) return null; return DoorBlock(d, d.Acts.Find(IsDoorAct)); }
 
             if (town)
             {
                 int n = 0, shut = 0;
+                foreach (var b in Basement.All) if (!b.Far) yield return DownRamp(b);
+                if (OnlyShots == "rampwalk") { Check(good + " garages walked into, " + bad + " failed", bad == 0); Time.captureDeltaTime = 0; yield break; }
                 foreach (var d in InTownDoors())
                 {
+                    if (d != null && Basement.In(d.transform.position)) continue;       // under the ground: DownRamp has been there
                     if (d == null || d.Id == "terminaldoor" || d.Id.StartsWith("door-")) continue;
                     Save.minute = 13 * 60; Save.wanted = 0; if (Why(d) != null) Save.minute = 22 * 60;
                     string why = Why(d), name = d.Title + " (" + d.Stand.x.ToString("0") + ", " + d.Stand.z.ToString("0") + ")";
