@@ -1,0 +1,57 @@
+ok    it's the next one you'd hear about: 5
+ok    the way there starts with a flight
+ok    you can stand at the door
+ok    shut by day
+ok    the hall is ready before you get to the door
+ok    can photograph the palazzo: sees 0
+ok    in the ballroom
+ok    the trio is playing
+ok    the gate stays shut for guests
+ok    can photograph La Sognatrice: sees 1
+ok    can photograph Captain Moretti: sees 2
+ok    can photograph The fuse box: sees 3
+ok    can photograph The Contessa: sees 4
+ok    out on the piazza
+ok    masks: they're at the curb: 23 m from the door
+ok    masks: your date came: Maya
+ok    masks: the mask button's there
+ok    masks: everybody knows: 2 masks
+ok    masks: the captain's key
+ok    masks: the gate's open
+ok    masks: the paintings: 8, $450,000, alarm, 97 s left
+ok    masks: out: Out, wanted 1, police 0
+ok    masks: in their car: 1143 m
+ok    masks: got away: bag $450,000, wanted 0
+ok    masks: they loved it: 40 to 47
+ok    masks: masks are off
+ok    dark: they're at the curb: 23 m from the door
+ok    dark: your date came: Maya
+ok    dark: your date's at the fuse box
+ok    dark: the switch is offered: light-bulb
+ok    dark: out they go: 69 s
+ok    dark: the gate's open
+ok    dark: the paintings: 8, $450,000, nobody noticed
+ok    dark: the lights are back and nobody's shouting
+ok    dark: out: Out, wanted 0, police 0
+ok    dark: in their car: 1228 m
+ok    dark: got away: bag $450,000, wanted 0
+ok    dark: they loved it: 47 to 59
+ok    dark: masks are off
+ok    swap: they're at the curb: 23 m from the door
+ok    swap: your date came: Maya
+ok    swap: the waltz is offered: mirror-ball
+ok    swap: they've got the key
+ok    swap: somebody to talk to: speech-balloon
+ok    swap: the captain's listening: 146 s
+ok    swap: the gate's open
+ok    swap: a copy hangs in its place
+ok    swap: a copy hangs in its place
+ok    swap: a copy hangs in its place
+ok    swap: a copy hangs in its place
+ok    swap: the paintings: 4, $278,000, nobody noticed
+ok    swap: out: Out, wanted 0, police 0
+ok    swap: in their car: 1118 m
+ok    swap: got away: bag $278,000, wanted 0
+ok    swap: they loved it: 59 to 71
+ok    swap: masks are off
+ALL GOOD
