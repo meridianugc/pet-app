@@ -22,7 +22,7 @@ namespace PocketPet
             // An empty outline and a number for every photo still to find.
             for (int i = 1; i <= 8; i++) { var (a, y, _) = ClueSpot(i); foreach (var s in new[] { -1, 1 }) { k.Box(chalk, OnBoard(a, y + s * 0.27f, -0.008f), V(0.006f, 0.012f, 0.64f), 0, 0.5f, true, true); k.Box(chalk, OnBoard(a + s * 0.32f, y, -0.008f), V(0.006f, 0.55f, 0.012f), 0, 0.5f, true, true); } }
             foreach (var z in new[] { -0.9f, 0.9f }) { k.Tube(brass, OnBoard(z, 2.9f), OnBoard(z, 3.02f, 0.28f), 0.012f, 8); k.Tube(brass, OnBoard(z - 0.3f, 3.0f, 0.3f), OnBoard(z + 0.3f, 3.0f, 0.3f), 0.035f, 12); k.Box(lamp, OnBoard(z, 2.968f, 0.3f), V(0.03f, 0.012f, 0.54f), 0, 0.5f, false, true); }
-            k.Build(root, "Clue board", false); for (int i = 1; i <= 8; i++) { var (a, y, _) = ClueSpot(i); Town.Sign(OnBoard(a, y, 0.0f), 90, i.ToString(), null, 0.2f, 0.24f, root); }
+            k.Build(root, "Clue board", false); for (int i = 1; i <= 8; i++) { var (a, y, _) = ClueSpot(i); Town.Sign(OnBoard(a, y, 0.0f), 90, i.ToString(), "#8E683F", 0.2f, 0.24f, root); }
             var g = Group("Clue wall", RL(0.15f, 0, BoardZ)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.7f, 0); b.size = V(0.4f, 2.2f, 3.8f); ClueWall = MakeThing(g, "cluewall", "The clue wall", RL(1.7f, 0, BoardZ), 270);
         }
 
