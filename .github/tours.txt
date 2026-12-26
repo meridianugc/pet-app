@@ -1,5 +1,2 @@
-trainjob
-evidencejob
-living
-living2
-living4
+vaultjob
+cargojob
