@@ -17,13 +17,13 @@ namespace PocketPet
 
         static Vector2 UnderSize(string id) => id switch
         {
-            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD),
-            "underbelt" or "undervent" => new Vector2(8, 80), _ => new Vector2(12, 12),
+            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "under5" => new Vector2(BlockW, BlockD),
+            "underbelt" or "undervent" or "undercart" => new Vector2(8, 80), _ => new Vector2(12, 12),
         };
 
         IEnumerator UnderSteps() => Id switch
         {
-            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(),
+            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "under5" => BuriedBlockSteps(), "undercart" => CartShaftSteps(),
             "undercab" => CabShaftSteps(), "understairs" => StairShaftSteps(), "underbelt" => BeltShaftSteps(), "undervent" => VentSteps(), "underflood" => StairShaftSteps(), _ => PlateShaftSteps(),
         };
 
@@ -35,8 +35,9 @@ namespace PocketPet
                 case "under1": return z > 36 ? 3.1f : BagsH - 0.35f;
                 case "under2": return z > LostD - 8.5f ? 3.6f : LostH - 0.5f;
                 case "under3": return HallsH - 0.08f;
-                case "under4": return CutCeiling(x, z);
+                case "under4": case "under5": return CutCeiling(x, z);
                 case "undervent": return 1.2f;
+                case "undercart": return 2.0f;
                 case "understairs": case "underflood": return feet + 2.9f;
                 case "underbelt": return 2.25f;
                 case "undercab": return 2.5f;
@@ -53,10 +54,10 @@ namespace PocketPet
                 case "under1": return BagsRoom(x, z);
                 case "under2": return LostRoom(x, z);
                 case "under3": return z > 42 ? R(24, 41, 27, 45) : R(0, 0, HallsW, 42.4f);
-                case "under4": return CutAt(x, z);
+                case "under4": case "under5": return CutAt(x, z);
                 case "undervent": return R(3.4f, 0, 4.6f, 80);
                 case "understairs": case "underflood": return SpiralRoom(p, Hall.FootY);
-                case "underbelt": return R(2.9f, 0, 5.1f, 80);
+                case "underbelt": case "undercart": return R(2.9f, 0, 5.1f, 80);
                 case "undercab": return R(4.8f, 4.9f, 7.2f, 7.2f);
                 default: return R(4.4f, 4.4f, 7.6f, 7.6f);
             }

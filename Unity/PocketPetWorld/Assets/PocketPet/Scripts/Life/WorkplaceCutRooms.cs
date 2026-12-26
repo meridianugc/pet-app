@@ -52,17 +52,18 @@ namespace PocketPet
 
         float CutCeiling(float x, float z) { foreach (var (r, h) in cutZones) if (r.Contains(new Vector2(x, z))) return h - 0.12f; return 2.2f; }
 
-        System.Collections.IEnumerator CutWalls(Kit k)
+        /// The walls, floors and ceilings: all of them, or only rooms r0 to r1 and doorways d0 to d1 for one building.
+        System.Collections.IEnumerator CutWalls(Kit k, int r0 = 0, int r1 = -1, int d0 = 0, int d1 = -1)
         {
-            int n = 0;
-            foreach (var r in cutRooms)
+            if (r1 < 0) r1 = cutRooms.Count; if (d1 < 0) d1 = cutDoors.Count;
+            for (int n = r0; n < r1; n++)
             {
-                var a = r.At; Look.Ground(root, new Rect(O.x + a.xMin, O.z + a.yMin, a.width, a.height), 0, r.F.Floor, "Floor " + n);
+                var r = cutRooms[n]; var a = r.At; Look.Ground(root, new Rect(O.x + a.xMin, O.z + a.yMin, a.width, a.height), 0, r.F.Floor, "Floor " + n);
                 CutSide(k, r, true, a.yMin, a.xMin, a.xMax, 1); CutSide(k, r, true, a.yMax, a.xMin, a.xMax, -1); CutSide(k, r, false, a.xMin, a.yMin, a.yMax, 1); CutSide(k, r, false, a.xMax, a.yMin, a.yMax, -1);
                 if (r.F.Ceiling != null) k.Box(r.F.Ceiling, P(a.center.x, r.H + 0.05f, a.center.y), V(a.width + 0.2f, 0.1f, a.height + 0.2f), 0, 0.5f, false, true);
-                n++; yield return null;
+                yield return null;
             }
-            foreach (var (alongX, cell, a, b, h, frame) in cutDoors) CutPassage(k, alongX, cell, a, b, h, frame, cutRooms[0].F);
+            for (int i = d0; i < d1; i++) { var (alongX, cell, a, b, h, frame) = cutDoors[i]; CutPassage(k, alongX, cell, a, b, h, frame, cutRooms[r0].F); }
             yield return null;
         }
 
