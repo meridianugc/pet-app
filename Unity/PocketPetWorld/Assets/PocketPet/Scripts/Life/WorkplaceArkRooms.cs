@@ -52,7 +52,6 @@ namespace PocketPet
 
         // ---------- The theater ----------
 
-        public Transform[] StageLights { get; private set; }
         public readonly List<Avatar> StageCast = new List<Avatar>();
         public readonly List<Light> StageSpots = new List<Light>();
 

@@ -10,14 +10,14 @@ namespace PocketPet
     public partial class Workplace
     {
         public const float ArkW = 114, ArkD = 80;
-        const float HallX0 = 10, HallX1 = 72, HallZ1 = 19, HallSpring = 5.6f, GateX = 54, GateY = 1.9f, GateR = 2.75f, GateBig = 3.15f, GateZ = 18.25f, GateRoll = 7.6f;
+        const float HallX0 = 10, HallX1 = 72, HallZ1 = 19, HallSpring = 5.6f, ArkGateX = 54, GateY = 1.9f, GateR = 2.75f, GateBig = 3.15f, GateZ = 18.25f, GateRoll = 7.6f;
         const float LawnX0 = 26, LawnX1 = 82, LawnZ0 = 25, LawnZ1 = 54, LawnH = 5, SkyTop = 13.5f;
 
         IEnumerator ArkSteps()
         {
             entryAt = P(20, 0, 17.4f); centerAt = P(54, 0, 40); Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this); Works = root.gameObject.AddComponent<UnderMoves>(); Works.Set(this);
             ArkPlan(); yield return null;
-            var parts = new[] { DeepHall(HallX0, HallX1, HallZ1, HallSpring, 8.6f, 1, 46, DeepTo("ark"), 17.6f), PutTrain(P(46, 0, TrackZ), P(46 + TrainAway, 0, TrackZ), 90), ArkArrivals(), BlastDoor(), ArkHall(), SkyVault(), Garden(), GardenLife(), WingFronts() };
+            var parts = new[] { DeepHall(HallX0, HallX1, HallZ1, HallSpring, 8.6f, 1, 46, DeepTo("ark"), 17.6f), PutTrain(P(46, 0, DeepZ), P(46 + TrainAway, 0, DeepZ), 90), ArkArrivals(), BlastDoor(), ArkHall(), SkyVault(), Garden(), GardenLife(), WingFronts() };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
             Station(BoxAt("Train", V(46, 1.2f, 6.4f), V(4, 2.4f, 1.6f)), "train", "The Deep Line", V(46.5f, 0, 8.5f), 180);
             HidePhoto(6, V(HallX0 + 0.09f, 1.6f, 15.4f), 90, V(11.2f, 0, 15.4f), 270);
@@ -81,11 +81,11 @@ namespace PocketPet
         {
             const int n = 28; float half = Mathf.Sqrt(GateR * GateR - GateY * GateY);
             void Piece(float a, float b, float ya0, float ya1, float yb0, float yb1) { Vector3 p = P(a, ya0, z), q = P(a, ya1, z), r = P(b, yb1, z), s = P(b, yb0, z); Vector2 U(Vector3 v) => new Vector2(v.x, v.y) * 0.5f; if (face < 0) k.Quad(m, p, q, r, s, U(p), U(q), U(r), U(s)); else k.Quad(m, s, r, q, p, U(s), U(r), U(q), U(p)); }
-            Piece(x0, GateX - GateR, 0, h, 0, h); Piece(GateX + GateR, x1, 0, h, 0, h);
+            Piece(x0, ArkGateX - GateR, 0, h, 0, h); Piece(ArkGateX + GateR, x1, 0, h, 0, h);
             for (int i = 0; i < n; i++)
             {
-                float a = -Mathf.Cos(i * Mathf.PI / n) * GateR, b = -Mathf.Cos((i + 1) * Mathf.PI / n) * GateR, ra = Mathf.Sqrt(Mathf.Max(0, GateR * GateR - a * a)), rb = Mathf.Sqrt(Mathf.Max(0, GateR * GateR - b * b)); Piece(GateX + a, GateX + b, GateY + ra, h, GateY + rb, h);
-                if ((a + b) / 2 < -half || (a + b) / 2 > half) Piece(GateX + a, GateX + b, 0, Mathf.Max(0, GateY - ra), 0, Mathf.Max(0, GateY - rb));
+                float a = -Mathf.Cos(i * Mathf.PI / n) * GateR, b = -Mathf.Cos((i + 1) * Mathf.PI / n) * GateR, ra = Mathf.Sqrt(Mathf.Max(0, GateR * GateR - a * a)), rb = Mathf.Sqrt(Mathf.Max(0, GateR * GateR - b * b)); Piece(ArkGateX + a, ArkGateX + b, GateY + ra, h, GateY + rb, h);
+                if ((a + b) / 2 < -half || (a + b) / 2 > half) Piece(ArkGateX + a, ArkGateX + b, 0, Mathf.Max(0, GateY - ra), 0, Mathf.Max(0, GateY - rb));
             }
         }
 
@@ -142,9 +142,9 @@ namespace PocketPet
         public void BlastOpen(float t)
         {
             if (GateOpen == t || gate == null) return; GateOpen = t; float b = Mathf.Clamp01(t / 0.16f), r = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.16f, 0.86f, t)), d = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.84f, 1, t)), dist = r * GateRoll;
-            gate.position = P(GateX + dist, GateY, GateZ); gate.rotation = Quaternion.Euler(0, 0, -dist / GateBig * Mathf.Rad2Deg); gateWheel.localRotation = Quaternion.Euler(0, 0, -b * 540);
+            gate.position = P(ArkGateX + dist, GateY, GateZ); gate.rotation = Quaternion.Euler(0, 0, -dist / GateBig * Mathf.Rad2Deg); gateWheel.localRotation = Quaternion.Euler(0, 0, -b * 540);
             for (int i = 0; i < gateBolts.Length; i++) { float a = i * Mathf.PI * 2 / gateBolts.Length; gateBolts[i].localPosition = V(Mathf.Cos(a), Mathf.Sin(a), 0) * (GateBig - 0.18f - 0.3f * b) + V(0, 0, 0.12f); }
-            gateBridge.position = P(GateX, Mathf.Lerp(-0.32f, 0, d), GateZ); gateBridge.gameObject.SetActive(d > 0.01f);
+            gateBridge.position = P(ArkGateX, Mathf.Lerp(-0.32f, 0, d), GateZ); gateBridge.gameObject.SetActive(d > 0.01f);
             bool shut = t < 0.97f; if (shut == gateShut) return; gateShut = shut; for (int x = 52; x < 56; x++) for (int z = 17; z < 19; z++) Grid.Block(HouseGrid.ToCell(P(x + 0.5f, 0, z + 0.5f)), shut);
         }
 
@@ -171,7 +171,7 @@ namespace PocketPet
             gateBolts = new Transform[12]; for (int i = 0; i < 12; i++) { var t = new GameObject("Bolt").transform; t.SetParent(gate, false); t.localRotation = Quaternion.Euler(0, 0, i * 30); k = new Kit(); k.Tube(chrome, V(-0.35f, 0, 0), V(0.35f, 0, 0), 0.09f, 12); k.Build(t, "Bar", false).transform.localPosition = Vector3.zero; gateBolts[i] = t; } yield return null;
             gateBridge = new GameObject("Bridge").transform; gateBridge.SetParent(root, false); k = new Kit(); k.Box(steel, V(0, -0.045f, 0), V(3.96f, 0.1f, 1.24f), 0, 0.5f, true, true); foreach (var s in new[] { -1, 1 }) k.Box(yellow, V(s * 1.9f, 0.007f, 0), V(0.1f, 0.008f, 1.2f), 0, 0.5f); k.Build(gateBridge, "Plate", false).transform.localPosition = Vector3.zero;
             // The throat: a steel ring in the wall, and six meters of lined bore.
-            k = new Kit(); const int n = 40; Vector3 R(float a, float r, float z) => P(GateX + Mathf.Cos(a) * r, GateY + Mathf.Sin(a) * r, z); float cutA = Mathf.Asin(GateY / GateR);
+            k = new Kit(); const int n = 40; Vector3 R(float a, float r, float z) => P(ArkGateX + Mathf.Cos(a) * r, GateY + Mathf.Sin(a) * r, z); float cutA = Mathf.Asin(GateY / GateR);
             for (int i = 0; i < n; i++)
             {
                 float a0 = Mathf.Lerp(-cutA, Mathf.PI + cutA, i / (float)n), a1 = Mathf.Lerp(-cutA, Mathf.PI + cutA, (i + 1f) / n), am = (a0 + a1) / 2, len = GateR * (a1 - a0) * 1.05f; var turn = Quaternion.Euler(0, 0, am * Mathf.Rad2Deg);
@@ -179,7 +179,7 @@ namespace PocketPet
                 foreach (var (z, wide, deep, m) in new[] { (18.93f, 0.5f, 0.14f, mid), (20.5f, 0.12f, 0.2f, dark), (22f, 0.12f, 0.2f, dark), (23.5f, 0.12f, 0.2f, dark), (25.07f, 0.55f, 0.14f, mid) }) k.Box(m, R(am, GateR + (z < 19 || z > 25 ? wide / 2 - 0.03f : -0.03f), z), V(wide, len * (z < 19 || z > 25 ? 1.18f : 1), deep), turn, Vector2.one * 0.5f, true, true);
                 foreach (var z in new[] { 21.25f, 22.75f }) k.Box(Shapes.Glow(Shapes.Hex(z < 22 ? "#CFE9FF" : "#FFF0CF")), R(am, GateR - 0.02f, z), V(0.03f, len, 0.08f), turn, Vector2.one, true, true); if (i % 2 == 0) foreach (var z in new[] { 18.85f, 25.15f }) k.Tube(chrome, R(am, GateR + 0.24f, z), R(am, GateR + 0.24f, z + (z < 19 ? 0.04f : -0.04f)), 0.045f, 8);
             }
-            Look.Ground(root, new Rect(O.x + GateX - 2, O.z + 19, 4, 6), 0.003f, Surf.Get("slabs", "#9BA1A6", 1), "Bore"); k.Box(dark, P(GateX, 0.008f, 22), V(1.3f, 0.012f, 6), 0, 0.5f); foreach (var s in new[] { -1, 1 }) k.Box(glow, P(GateX + s * 1.75f, 0.014f, 22), V(0.05f, 0.02f, 5.9f), 0, 0.5f);
+            Look.Ground(root, new Rect(O.x + ArkGateX - 2, O.z + 19, 4, 6), 0.003f, Surf.Get("slabs", "#9BA1A6", 1), "Bore"); k.Box(dark, P(ArkGateX, 0.008f, 22), V(1.3f, 0.012f, 6), 0, 0.5f); foreach (var s in new[] { -1, 1 }) k.Box(glow, P(ArkGateX + s * 1.75f, 0.014f, 22), V(0.05f, 0.02f, 5.9f), 0, 0.5f);
             // What works it from out here: a post with a glass plate to put your hand on.
             k.Box(mid, P(50.6f, 0.55f, 16.7f), V(0.34f, 1.1f, 0.26f), 0, 0.5f); k.Box(dark, P(50.6f, 1.14f, 16.66f), V(0.44f, 0.08f, 0.42f), Quaternion.Euler(-24, 0, 0), Vector2.one, true, true); k.Box(glow, P(50.6f, 1.19f, 16.64f), V(0.26f, 0.02f, 0.26f), Quaternion.Euler(-24, 0, 0), Vector2.one, true, true); Grid.Block(HouseGrid.ToCell(P(50.6f, 0, 16.7f)));
             // And from in there: a lever, behind glass, that you hope you never need.
@@ -190,9 +190,9 @@ namespace PocketPet
             {
                 k = new Kit(); k.Cyl(dark, V(0, 0, 0), 0.13f, 0.06f, 14); k.Box(chrome, V(-0.03f, 0.16f, 0), V(0.02f, 0.18f, 0.16f), 0, 0.5f, true, true); k.Dome(Shapes.Glow(Shapes.Hex(z < 20 ? "#FFA62E" : "#FF4A2E")), V(0, 0.06f, 0), 0.11f, 0.2f, 14, 5); var t = new GameObject("Beacon").transform; t.SetParent(root, false); t.position = P(x, 4.55f, z); k.Build(t, "Lamp", false).transform.localPosition = Vector3.zero; beacons.Add(t); var l = UnderLamp(x, 4.3f, z + (z < 20 ? -0.6f : 0.6f), z < 20 ? "#FFA62E" : "#FF3A20", 9, 5); beaconLights.Add(l);
             }
-            Beacons(false, 0); gateShut = false; GateOpen = -1; BlastOpen(0); UnderLamp(GateX, 3.6f, 22, "#E6F1FF", 7, 4);
+            Beacons(false, 0); gateShut = false; GateOpen = -1; BlastOpen(0); UnderLamp(ArkGateX, 3.6f, 22, "#E6F1FF", 7, 4);
             Sign(P(50.6f, 1.62f, 16.8f), 180, "RESIDENTS AND GUESTS", "#20262B", 0.9f, 0.16f); Sign(P(57.6f, 2.02f, 25.14f), 0, "LOCKDOWN  ·  RESIDENTS ONLY", "#8E2A2A", 1.5f, 0.2f);
-            var g = Station(BoxAt("Blast door", V(GateX, 2, 18), V(5.4f, 4.2f, 1.6f)), "gate", "The blast door", V(51.5f, 0, 15.7f), 0); g.Touch = P(50.7f, 1.2f, 16.6f); var lever = Station(BoxAt("Lockdown", V(57.6f, 1.3f, 25.3f), V(0.9f, 1.3f, 0.6f)), "lockdown", "Lockdown lever", V(57.5f, 0, 26.5f), 180); lever.Touch = P(57.6f, 1.55f, 25.35f);
+            var g = Station(BoxAt("Blast door", V(ArkGateX, 2, 18), V(5.4f, 4.2f, 1.6f)), "gate", "The blast door", V(51.5f, 0, 15.7f), 0); g.Touch = P(50.7f, 1.2f, 16.6f); var lever = Station(BoxAt("Lockdown", V(57.6f, 1.3f, 25.3f), V(0.9f, 1.3f, 0.6f)), "lockdown", "Lockdown lever", V(57.5f, 0, 26.5f), 180); lever.Touch = P(57.6f, 1.55f, 25.35f);
         }
         public Transform LockLever { get; private set; }
 

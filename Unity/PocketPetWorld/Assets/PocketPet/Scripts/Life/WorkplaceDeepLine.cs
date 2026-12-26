@@ -9,7 +9,7 @@ namespace PocketPet
     /// blast door, and the small one at the other end, which wears the name and the colors of wherever you went.
     public partial class Workplace
     {
-        public const float StopW = 84, StopD = 21, TrackZ = 4.9f, TrainAway = 44;
+        public const float StopW = 84, StopD = 21, DeepZ = 4.9f, TrainAway = 44;
 
         /// One end of the line: what the wall says and shows.
         public class DeepEnd { public string Key, Name, Sub, Door, Hex, Icon; }
@@ -120,7 +120,7 @@ namespace PocketPet
             Look.Ground(root, new Rect(O.x + x0, O.z + 7, len, (floorTo > 0 ? floorTo : z1) - 7), 0, stone, "Platform"); yield return null; var k = new Kit();
             // The trench: the car floats over a beam. Nothing touches it.
             float far = dir > 0 ? x1 + TrainAway : x0 - TrainAway + 6, tx0 = Mathf.Min(x0 - 5, far), tx1 = Mathf.Max(x1 + 5, far); tx0 = Mathf.Max(tx0, 0.2f); tx1 = Mathf.Min(tx1, W - 0.2f); float tl = tx1 - tx0, tm = (tx0 + tx1) / 2;
-            k.Box(dark, P(tm, -1.35f, 4.6f), V(tl, 0.1f, 5.6f), 0, 0.5f); k.Box(steel, P(tm, -1.12f, TrackZ), V(tl, 0.36f, 0.7f), 0, 0.5f); foreach (var s in new[] { -0.5f, 0.5f }) k.Box(edge, P(tm, -1.26f, TrackZ + s), V(tl, 0.03f, 0.04f), 0, 0.5f); for (float x = tx0 + 1; x < tx1; x += 2.5f) k.Box(dark, P(x, -1.2f, TrackZ), V(0.5f, 0.24f, 1.6f), 0, 0.5f);
+            k.Box(dark, P(tm, -1.35f, 4.6f), V(tl, 0.1f, 5.6f), 0, 0.5f); k.Box(steel, P(tm, -1.12f, DeepZ), V(tl, 0.36f, 0.7f), 0, 0.5f); foreach (var s in new[] { -0.5f, 0.5f }) k.Box(edge, P(tm, -1.26f, DeepZ + s), V(tl, 0.03f, 0.04f), 0, 0.5f); for (float x = tx0 + 1; x < tx1; x += 2.5f) k.Box(dark, P(x, -1.2f, DeepZ), V(0.5f, 0.24f, 1.6f), 0, 0.5f);
             k.Box(dark, P(tm, -0.66f, 6.95f), V(tl, 1.32f, 0.1f), 0, 0.5f); k.Box(Shapes.Mat(Shapes.Hex("#EDE8DA"), 0.3f), P(mid, 0.012f, 7.16f), V(len, 0.05f, 0.5f), 0, 0.5f); k.Box(edge, P(mid, 0.04f, 7.0f), V(len, 0.012f, 0.05f), 0, 0.5f); yield return null;
             // The wall behind the train, and the vault over everything.
             const int n = 14; float step = 4; int cells = Mathf.RoundToInt(len / step); step = len / cells;
@@ -135,11 +135,11 @@ namespace PocketPet
             foreach (var (x, s) in new[] { (x0, -1), (x1, 1) })
             {
                 void Wall(float za, float zb, Func5 lo) { int m = zb - za < 6 ? 16 : 12; for (int i = 0; i < m; i++) { float a = Mathf.Lerp(za, zb, i / (float)m), b = Mathf.Lerp(za, zb, (i + 1f) / m); if (s > 0) (a, b) = (b, a); Vector3 A(float z, bool top) => P(x, top ? VaultY(z, z1, spring, crown) + 0.05f : lo(z), z); Vector2 U(Vector3 q) => new Vector2(q.z, q.y) * 0.5f; Vector3 p0 = A(a, false), p1 = A(a, true), p2 = A(b, true), p3 = A(b, false); k.Quad(tile, p0, p1, p2, p3, U(p0), U(p1), U(p2), U(p3)); } }
-                float Mouth(float z) { float d = (z - TrackZ) / 2.25f; return Mathf.Abs(d) < 1 ? 1.0f + Mathf.Sqrt(1 - d * d) * 2.5f : -1.3f; } Wall(2, 7.15f, Mouth); Wall(7.15f, z1, _ => 0); k.Box(band, P(x - s * 0.01f, 0.55f, (7.4f + z1) / 2), V(0.05f, 0.5f, z1 - 7.4f), 0, 0.5f);
-                for (int i = 0; i < 13; i++) { float a = (i + 0.5f) * Mathf.PI / 13; k.Box(stone, P(x - s * 0.06f, 1.0f + Mathf.Sin(a) * 2.62f, TrackZ - Mathf.Cos(a) * 2.4f), V(0.3f, 0.7f, 0.4f), Quaternion.Euler(a * Mathf.Rad2Deg - 90, 0, 0), Vector2.one * 0.5f, true, true); } foreach (var z in new[] { TrackZ - 2.4f, TrackZ + 2.4f }) k.Box(stone, P(x - s * 0.06f, 0.4f, z), V(0.3f, 1.3f, 0.4f), 0, 0.5f, true, true);
+                float Mouth(float z) { float d = (z - DeepZ) / 2.25f; return Mathf.Abs(d) < 1 ? 1.0f + Mathf.Sqrt(1 - d * d) * 2.5f : -1.3f; } Wall(2, 7.15f, Mouth); Wall(7.15f, z1, _ => 0); k.Box(band, P(x - s * 0.01f, 0.55f, (7.4f + z1) / 2), V(0.05f, 0.5f, z1 - 7.4f), 0, 0.5f);
+                for (int i = 0; i < 13; i++) { float a = (i + 0.5f) * Mathf.PI / 13; k.Box(stone, P(x - s * 0.06f, 1.0f + Mathf.Sin(a) * 2.62f, DeepZ - Mathf.Cos(a) * 2.4f), V(0.3f, 0.7f, 0.4f), Quaternion.Euler(a * Mathf.Rad2Deg - 90, 0, 0), Vector2.one * 0.5f, true, true); } foreach (var z in new[] { DeepZ - 2.4f, DeepZ + 2.4f }) k.Box(stone, P(x - s * 0.06f, 0.4f, z), V(0.3f, 1.3f, 0.4f), 0, 0.5f, true, true);
                 // The tunnel beyond it: ribs, a cable, a last lamp, and then nothing.
-                float e = s == dir ? Mathf.Clamp(x + s * TrainAway, 0.5f, W - 0.5f) : x + s * 4.6f, tw = Mathf.Abs(e - x), c = (x + e) / 2; foreach (var z in new[] { TrackZ - 2.2f, TrackZ + 2.2f }) k.Box(dark, P(c, 1.1f, z), V(tw, 4.9f, 0.1f), 0, 0.5f); k.Box(dark, P(c, 3.5f, TrackZ), V(tw, 0.1f, 4.5f), 0, 0.5f, true, true); k.Box(black, P(e, 1, TrackZ), V(0.1f, 5, 4.6f), 0, 0.5f);
-                for (float d = 3; d < tw - 1; d += 6) { float xx = x + s * d; foreach (var z in new[] { TrackZ - 2.1f, TrackZ + 2.1f }) k.Box(steel, P(xx, 1.1f, z), V(0.16f, 4.8f, 0.14f), 0, 0.5f); k.Box(steel, P(xx, 3.38f, TrackZ), V(0.16f, 0.16f, 4.3f), 0, 0.5f, true, true); if (d < 22) k.Box(edge, P(xx, 2.6f, TrackZ - 2.0f), V(0.5f, 0.08f, 0.05f), 0, 0.5f, true, true); }
+                float e = s == dir ? Mathf.Clamp(x + s * TrainAway, 0.5f, W - 0.5f) : x + s * 4.6f, tw = Mathf.Abs(e - x), c = (x + e) / 2; foreach (var z in new[] { DeepZ - 2.2f, DeepZ + 2.2f }) k.Box(dark, P(c, 1.1f, z), V(tw, 4.9f, 0.1f), 0, 0.5f); k.Box(dark, P(c, 3.5f, DeepZ), V(tw, 0.1f, 4.5f), 0, 0.5f, true, true); k.Box(black, P(e, 1, DeepZ), V(0.1f, 5, 4.6f), 0, 0.5f);
+                for (float d = 3; d < tw - 1; d += 6) { float xx = x + s * d; foreach (var z in new[] { DeepZ - 2.1f, DeepZ + 2.1f }) k.Box(steel, P(xx, 1.1f, z), V(0.16f, 4.8f, 0.14f), 0, 0.5f); k.Box(steel, P(xx, 3.38f, DeepZ), V(0.16f, 0.16f, 4.3f), 0, 0.5f, true, true); if (d < 22) k.Box(edge, P(xx, 2.6f, DeepZ - 2.0f), V(0.5f, 0.08f, 0.05f), 0, 0.5f, true, true); }
                 yield return null;
             }
             // A glass rail along the edge, open where the doors stop, with a lit gate each side.
@@ -161,7 +161,7 @@ namespace PocketPet
             End = DeepTo(DeepStop); const float x0 = 46, x1 = 82, z1 = 18; float stop = 62; entryAt = P(stop, 0, 10.5f); centerAt = entryAt;
             CutCells(x0, 7, x1, z1); cutZones.Add((Rect.MinMaxRect(x0, 2, x1, z1), 4.8f)); CutCells(74, 18, 76, 20); cutZones.Add((Rect.MinMaxRect(74, z1 - 0.9f, 76, 20), 2.5f)); CutTheRest();
             var hall = DeepHall(x0, x1, z1, 4.6f, 7.2f, -1, stop, End); while (hall.MoveNext()) yield return null;
-            var train = PutTrain(P(stop, 0, TrackZ), P(stop - TrainAway, 0, TrackZ), 90); while (train.MoveNext()) yield return null;
+            var train = PutTrain(P(stop, 0, DeepZ), P(stop - TrainAway, 0, DeepZ), 90); while (train.MoveNext()) yield return null;
             var art = StopWall(x0, x1, z1); while (art.MoveNext()) yield return null;
             Station(BoxAt("Train", V(stop, 1.2f, 6.4f), V(4, 2.4f, 1.6f)), "train", "The Deep Line", V(stop + 0.5f, 0, 8.5f), 180);
         }
