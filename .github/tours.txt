@@ -3,3 +3,5 @@ living2
 living3
 living4
 streetcost
+bikes
+bikeshop
