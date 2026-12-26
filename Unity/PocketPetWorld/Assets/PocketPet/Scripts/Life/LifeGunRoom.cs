@@ -614,7 +614,7 @@ namespace PocketPet
             }
             // Hover and look around.
             int people = 0, cops = 0;
-            if (Traffic != null) foreach (var p in Traffic.People) if ((p.transform.position - target).magnitude < 45) people++;
+            if (Traffic != null) foreach (var p in Traffic.People) if (p.isActiveAndEnabled && (p.transform.position - target).magnitude < 45) people++;
             foreach (var g in flatsGuys) if (g.Body != null && (g.Body.transform.position - target).magnitude < 45) people++;
             foreach (var f in foes) if (f.Team == 1 && f.Active && (f.Pos - target).magnitude < 45) cops++;
             for (float t = 0; t < 2.5f; t += Time.deltaTime)

@@ -312,6 +312,8 @@ namespace PocketPet
         public RealtySave realty = new RealtySave();
         // Silver Bay businesses run from the CEO Desk.
         public EmpireSave empire = new EmpireSave();
+        // Living Town: what the neighbors remember about you.
+        public List<LocalMemo> locals = new List<LocalMemo>();
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
