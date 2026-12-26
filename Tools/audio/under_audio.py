@@ -32,9 +32,10 @@ def save(name, x, peak=0.9):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", f"{OUT}/under_{name}.ogg"], input=(x * 32767).astype("<i2").tobytes(), check=True)
     print(f"  under_{name} {len(x) / R:.1f}s {os.path.getsize(f'{OUT}/under_{name}.ogg') // 1024} KB")
 
-# Bag Works: bag belts running in an airport, with machinery behind them.
-belts, hum = even(load("WWS_Luggagebeltinwaitinghall.ogg", 6, 36, "highpass=f=70")), even(load("ambient_machine2.wav", 2, 24, "lowpass=f=900"))
-hum = np.resize(loop(hum), len(belts)); save("works", loop(belts / belts.std() + 0.35 * hum / hum.std(), 2), 0.6)
+# Bag Works: a hall of rollers and motors, two machines of different lengths so the mix keeps shifting.
+roll, hum = loop(even(load("clothesdryer.wav", 2.5, 14.5))), loop(even(load("ambient_machine1.wav", 3, 10.5)))
+far = loop(even(load("ambient_machine2.wav", 2, 24, "lowpass=f=700"))); n = 24 * R
+save("works", loop(sum(np.resize(x, n) * g / x.std() for x, g in ((roll, 1), (hum, 0.6), (far, 0.35))), 2), 0.6)
 # The Lost Machine: water dripping in a cave, the same few drops never together twice, over the rumble of a big empty place.
 drip, room = load("drip.wav"), even(load("fan_reso_3.wav", 2, 28, "lowpass=f=160"))
 bed = 0.25 * loop(room) / room.std(); rnd = np.random.default_rng(4); at = 0.4
@@ -42,13 +43,13 @@ while at < len(bed) / R - 5:
     d = drip[::1] * rnd.uniform(0.35, 1); s = rnd.uniform(0.82, 1.2); d = np.interp(np.arange(0, len(d), s), np.arange(len(d)), d); i = int(at * R); bed[i:i + len(d)] += 1.6 * d / drip.std(); at += rnd.uniform(2.2, 5.5)
 save("drip", bed, 0.7)
 # What carries you.
-save("ride_lift", loop(even(load("Hydraulic_elevator_ride.ogg", 24, 48)), 2), 0.7)
-save("ride_belt", loop(even(load("WWS_Luggagebeltincargospace.ogg", 8, 28)), 1.5), 0.7)
+save("ride_lift", loop(even(load("fan_1.wav", 4, 21, "lowpass=f=700")), 2), 0.7)
+save("ride_belt", loop(even(load("dryer.wav", 3, 11.5)), 1.5), 0.7)
 save("ride_tug", loop(even(load("motor_2.wav", 0.8, 9, "lowpass=f=2600")), 1), 0.6)
 save("ride_cart", loop(even(load("subwayTrain_B-line.wav", 9, 26)), 1.5), 0.8)
-# One at a time.
+# One at a time. The stone is rocks dragged over each other, slowed down to sound as heavy as it looks.
 save("lift_doors", fade(load("olddoor.mp3", 0.3, 3.0), 0.05, 0.4), 0.7)
-save("stone", fade(even(load("Stone_age_mill.ogg", 6, 9.2, "lowpass=f=1500,bass=g=8")), 0.15, 0.7))
+save("stone", fade(even(load("Assorted_gravel_rock_and_stones.ogg", 24.6, 26.8, "aresample=44100,asetrate=28000,lowpass=f=1500,bass=g=8")), 0.15, 0.7))
 save("stone_tap", fade(load("wood_hit_01.ogg", extra="asetrate=33000,aresample=48000,lowpass=f=1800"), 0.002, 0.1))
 save("flaps", fade(load("vinly_flex_1.wav", 0.2, 1.6, "highpass=f=60"), 0.02, 0.3))
 save("bags", fade(load("wood_slam_02.ogg", extra="lowpass=f=700"), 0.002, 0.15))
