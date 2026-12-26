@@ -83,7 +83,7 @@ namespace PocketPet
         {
             var v = Time.deltaTime > 0 ? (transform.position - last) / Time.deltaTime : Vector3.zero; last = transform.position; if (v.magnitude > 8) v = Vector3.zero;
             lean = Vector3.Lerp(lean, transform.InverseTransformDirection(v), k); turn += Time.deltaTime * v.magnitude * 3.4f; float sway = Mathf.Min(1, lean.magnitude);
-            if (skirt != null) { skirt.position = hips.position; skirt.rotation = transform.rotation * Quaternion.Euler(lean.z * 3.2f, Mathf.Sin(turn) * 5 * sway, -lean.x * 3 + Mathf.Sin(turn) * 2.2f * sway); }
+            if (skirt != null) { skirt.position = hips.position; skirt.rotation = transform.rotation * Quaternion.Euler(lean.z * 3.2f, Mathf.Sin(turn) * 5 * sway, -lean.x * 3 + Mathf.Sin(turn) * 2.2f * sway); float stride = Mathf.InverseLerp(1.6f, 4, lean.magnitude); skirt.localScale = new Vector3(1 + 0.12f * stride, 1, 1 + 0.75f * stride); }   // running lifts it out, front and back
             if (cape != null) { cape.position = head.position - transform.up * 0.055f - transform.forward * 0.012f; cape.rotation = transform.rotation; }
             if (coat != null) { Vector3 a = hips.position + transform.up * 0.06f, b = head.position - transform.up * 0.12f; coat.position = a; coat.rotation = Quaternion.FromToRotation(transform.up, b - a) * transform.rotation; coat.localScale = new Vector3(1.02f, (b - a).magnitude, 0.86f); }
         }
