@@ -1,0 +1,31 @@
+ok    what they took is in the box: 10 bags and $3,000
+ok    in the police station
+ok    the card door keeps you out
+WRONG you notice it yourself
+ok    can photograph The case board: sees 1
+ok    can photograph The card door: sees 2
+ok    can photograph Sergeant Diaz: sees 3
+ok    can photograph The fire alarm: sees 4
+ok    can photograph the front: sees 0
+ok    drill: they're at the curb: 1 m from the door
+ok    drill: the red handle's offered
+ok    drill: everybody's out: 0 left, fire crew in 111 s
+ok    drill: the door swings open
+ok    drill: in the evidence room
+ok    drill: the gate's open
+ok    drill: your own box
+ok    drill: your own file
+ok    drill: filled the bags: 8 boxes, $117,000, nobody noticed
+ok    drill: back in the front room
+ok    drill: out: Out, wanted 0
+ok    drill: in their car: 1230 m
+ok    drill: got away: bag $117,000, wanted 0
+ok    drill: your things are yours again: bags 4 to 14, dirty 6000 to 9000, heat 0
+ok    night: they're at the curb: 1 m from the door
+WRONG night: the card door's open: caught
+WRONG night: the door swings open
+WRONG night: in the evidence room
+ok    suits: they're at the curb: 1 m from the door
+WRONG suits: the door swings open
+WRONG suits: in the evidence room
+6 WRONG
