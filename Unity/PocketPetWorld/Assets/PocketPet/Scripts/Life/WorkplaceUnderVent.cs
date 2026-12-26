@@ -34,17 +34,15 @@ namespace PocketPet
             var hang = r * Quaternion.Euler(0, 0, -38); var pin = c + r * V(0.52f, 1.1f, 0.12f); foreach (var y in new[] { 0.0f, 0.96f }) k.Box(steel, pin + hang * V(0.5f, -y, 0), V(1.06f, 0.06f, 0.03f), hang, Vector2.one, true, true); foreach (var x in new[] { 0.0f, 1.0f }) k.Box(steel, pin + hang * V(x, -0.48f, 0), V(0.06f, 1.0f, 0.03f), hang, Vector2.one, true, true); for (int i = 1; i < 9; i++) k.Box(steel, pin + hang * V(0.5f, -i * 0.107f, 0), V(1.0f, 0.03f, 0.02f), hang, Vector2.one, true, true);
         }
 
-        /// Water finding its way down the stairs: a sheet over every step, and streaks on the walls.
+        /// Water finding its way down the stairs: a sheet over every step, and foam at every lip.
         void Flooded(Kit k)
         {
-            var wet = Shapes.Mat(Shapes.Hex("#3E5A58"), 0.96f); var foam = Shapes.Mat(Shapes.Hex("#A9C2BC"), 0.7f); var slime = Shapes.Mat(Shapes.Hex("#3F5232"), 0.7f); float run = FlightRun / FlightSteps, drop = FlightDrop / FlightSteps;
+            var wet = Shapes.Mat(Shapes.Hex("#3E5A58"), 0.96f); var foam = Shapes.Mat(Shapes.Hex("#A9C2BC"), 0.7f); float run = FlightRun / FlightSteps, drop = FlightDrop / FlightSteps;
             for (int n = -4; n < 8; n++)
             {
                 var way = SpiralWay[((n % 4) + 4) % 4]; var side = Way.Right(way); var from = Corner(n); float y0 = -n * FlightDrop, yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg; Vector3 Q(float s, float y, float d) => from + side * s + way * d + Vector3.up * (y0 + y);
                 for (int i = 0; i < FlightSteps; i++) { float y = -(i + 1) * drop, w = 0.8f + (i * 7 + 28) % 5 * 0.09f, o = -0.24f + (i * 3 + 28) % 4 * 0.05f; k.Box(wet, Q(o, y + 0.012f, FlightWide / 2 + (i + 0.5f) * run), V(w, 0.008f, run), yaw, 0.5f); k.Box(wet, Q(o, y + drop / 2, FlightWide / 2 + i * run + 0.006f), V(w * 0.9f, drop, 0.012f), yaw, 0.5f); k.Box(foam, Q(o, y + 0.017f, FlightWide / 2 + i * run + 0.05f), V(w * 0.85f, 0.004f, 0.035f), yaw, 0.5f); }
                 k.Box(wet, Q(0, -FlightDrop + 0.012f, FlightTurn), V(FlightWide, 0.01f, FlightWide), yaw, 0.5f); 
-                // Where it has run down the wall for years: narrow streaks, each its own length.
-                for (int i = 0; i < 16; i++) { float d = FlightWide / 2 + 0.15f + i * 0.27f, len = 0.35f + (i * 37 + n * 13 + 60) % 11 * 0.13f, top = 1.95f - FlightDrop * Mathf.Clamp01((d - FlightWide / 2) / FlightRun) + (i * 5 + 20) % 4 * 0.11f; k.Box(i % 3 == 0 ? wet : slime, Q(-FlightWide / 2 + 0.006f, top - len / 2, d), V(0.006f, len, 0.025f + (i * 11 + 44) % 5 * 0.012f), yaw, 0.5f); }
             }
         }
     }

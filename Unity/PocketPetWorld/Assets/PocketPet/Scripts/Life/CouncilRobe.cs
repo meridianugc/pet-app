@@ -48,10 +48,10 @@ namespace PocketPet
                 void Sleeve(Transform bone, Vector3 to, float r0, float r1, bool open)
                 {
                     float len = (to - bone.position).magnitude; if (len < 0.05f || len > 0.6f) return;
-                    var k = new Kit(); k.Tube(cloth, new Vector3(0, -0.02f, 0), new Vector3(0, len, 0), r0, 14, false, r1); if (open) { k.Tube(fold, new Vector3(0, len * 0.78f, 0), new Vector3(0, len * 0.8f, 0), r1 * 0.88f, 14); k.Tube(fold, new Vector3(0, len - 0.014f, 0), new Vector3(0, len + 0.002f, 0), r1 + 0.003f, 14, false); } else { k.Tube(cloth, new Vector3(0, -0.052f, 0), new Vector3(0, -0.02f, 0), r0 * 0.7f, 14, true, r0); k.Tube(cloth, new Vector3(0, -0.07f, 0), new Vector3(0, -0.052f, 0), r0 * 0.3f, 14, true, r0 * 0.7f); }
+                    var k = new Kit(); k.Tube(cloth, new Vector3(0, -0.02f, 0), new Vector3(0, open ? len : len + 0.02f, 0), r0, 14, false, r1); if (open) { k.Tube(fold, new Vector3(0, len * 0.78f, 0), new Vector3(0, len * 0.8f, 0), r1 * 0.88f, 14); k.Tube(fold, new Vector3(0, len - 0.014f, 0), new Vector3(0, len + 0.002f, 0), r1 + 0.003f, 14, false); } else { k.Tube(cloth, new Vector3(0, -0.052f, 0), new Vector3(0, -0.02f, 0), r0 * 0.7f, 14, true, r0); k.Tube(cloth, new Vector3(0, -0.07f, 0), new Vector3(0, -0.052f, 0), r0 * 0.3f, 14, true, r0 * 0.7f); }
                     var g = k.Build(transform, "Robe sleeve", true).transform; g.SetPositionAndRotation(bone.position, Quaternion.FromToRotation(Vector3.up, to - bone.position)); g.SetParent(bone, true); sleeves.Add(g);
                 }
-                Sleeve(upper, lower.position, 0.082f, 0.078f, false); Sleeve(lower, Vector3.Lerp(lower.position, fist.position, 0.9f), 0.079f, 0.125f, true);
+                Sleeve(upper, lower.position, 0.082f, 0.078f, false); Sleeve(lower, Vector3.Lerp(lower.position, fist.position, 0.9f), 0.082f, 0.125f, true);
             }
             // The hood: cloth drawn round the head and over it to a soft point behind, open at the face down from the brow.
             var h = new Kit(); const int round = 24, up = 14; var skin = new Vector3[round + 1, up + 1]; var lining = new Vector3[round + 1, up + 1];
