@@ -171,6 +171,7 @@ namespace PocketPet.EditorTools
             Save("SurfMicro", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
             Save("Sky", "PocketPet/Sky", null);
             Save("Sea", "PocketPet/Sea", null);
+            Save("OnePass", "PocketPet/OnePass", null);
             Save("Tower", "PocketPet/Tower", null);
             Save("Tree", "PocketPet/Tree", m =>
             {
