@@ -18,8 +18,8 @@ namespace PocketPet
         public class BlockHouse
         {
             public string Id, Name; public BlockSide F; public float DoorX; public int Rooms0, Rooms1, Doors0, Doors1;
-            public Transform Inside, Left, Right, Blind; public float Open, Raised; public bool Shut = true, Ready, Wired;
-            public GameObject ForSale, Yours; public IEnumerator Steps; public Town.Decor Look; public Vector3 Door;
+            public Transform Inside, Old, Left, Right, Blind; public float Open, Raised; public bool Shut = true, Ready, Wired;
+            public GameObject ForSale, Yours; public IEnumerator Steps; public Town.Decor Look; public Vector3 Door; public Rect Area; public bool AlongX; public int[] Bare;
         }
         public readonly List<BlockHouse> Houses = new List<BlockHouse>();
         public BlockHouse House(string id) => Houses.Find(h => h.Id == id);
@@ -129,20 +129,20 @@ namespace PocketPet
 
         // ---------- The insides ----------
 
-        IEnumerator HouseSteps(BlockHouse h) => h.Id switch { "hotel" => HollowHotel(h), "movie" => LanternHouse(h), "bank" => DeepBank(h), "diner" => DotsDiner(h), _ => StrataHouse(h) };
+        IEnumerator HouseSteps(BlockHouse h) => h.Id switch { "hotel" => HollowHotel(h), "movie" => LanternHouse(h), "bank" => DeepBank(h), "diner" => DotsDiner(h), "farm" => ArkFarm(h), "stage" => ArkStage(h), "pool" => ArkPool(h), "suite" => ArkSuite(h), _ => StrataHouse(h) };
 
         /// Puts up one more piece of a building. Everything it makes hangs under the building's own inside.
         void HouseSome(BlockHouse h)
         {
-            if (h.Ready) return; if (h.Inside == null) { h.Inside = new GameObject("Inside " + h.Id).transform; h.Inside.SetParent(root, false); h.Steps = HouseSteps(h); }
+            if (h.Ready) return; if (h.Inside == null) { h.Inside = new GameObject("Inside " + h.Id).transform; h.Inside.SetParent(root, false); if (h.Old != null) h.Inside.gameObject.SetActive(false); h.Steps = HouseSteps(h); }
             var was = root; var keep = Town.Fit.Look; if (h.Look != null) Town.Fit.Look = h.Look; root = h.Inside; var clock = System.Diagnostics.Stopwatch.StartNew();
-            try { if (!h.Steps.MoveNext()) { h.Steps = null; h.Ready = true; FitSpots(); } }
+            try { if (!h.Steps.MoveNext()) { h.Steps = null; h.Ready = true; if (h.Old != null) { h.Inside.gameObject.SetActive(true); Object.Destroy(h.Old.gameObject); h.Old = null; } FitSpots(); } }
             catch { h.Steps = null; h.Ready = true; throw; }
             finally { root = was; h.Look = Town.Fit.Look; Town.Fit.Look = keep; LongestPiece = System.Math.Max(LongestPiece, clock.Elapsed.TotalMilliseconds); }
         }
 
-        float HouseGap(BlockHouse h, Vector3 p) { float x = p.x - O.x, z = p.z - O.z; float dx = Mathf.Max(h.F.X0 - x, x - h.F.X1, 0), dz = h.F.S < 0 ? Mathf.Max(h.F.Z - z, 0) : Mathf.Max(z - h.F.Z, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
-        public bool InHouse(BlockHouse h, Vector3 p) { float z = p.z - O.z; return HouseGap(h, p) < 0.01f && (h.F.S < 0 ? z > StreetN : z < StreetS); }
+        float HouseGap(BlockHouse h, Vector3 p) { float x = p.x - O.x, z = p.z - O.z; if (h.Area.width > 0) return Mathf.Sqrt(Mathf.Pow(Mathf.Max(h.Area.xMin - x, x - h.Area.xMax, 0), 2) + Mathf.Pow(Mathf.Max(h.Area.yMin - z, z - h.Area.yMax, 0), 2)); float dx = Mathf.Max(h.F.X0 - x, x - h.F.X1, 0), dz = h.F.S < 0 ? Mathf.Max(h.F.Z - z, 0) : Mathf.Max(z - h.F.Z, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+        public bool InHouse(BlockHouse h, Vector3 p) { float z = p.z - O.z; return HouseGap(h, p) < 0.01f && (h.Area.width > 0 || (h.F.S < 0 ? z > StreetN : z < StreetS)); }
 
         /// The building you're in, or null out on the street.
         public BlockHouse HouseAt(Vector3 p) => Houses.Find(h => InHouse(h, p));
@@ -172,7 +172,7 @@ namespace PocketPet
             entryAt = P(54.5f, 0, 43.5f); chaseAt = clockAt = 0; centerAt = P(46, 0, 34);
             Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this); Works = root.gameObject.AddComponent<UnderMoves>(); Works.Set(this);
             BlockPlan(); yield return null;
-            var parts = new[] { Street(), Cavern(), HotelFront(), MovieFront(), BankFront(), DinerFront(), OfficeFront(), LiftArch(), BlockMarket(), CartEnd(), StreetLife(), DeedPlates() };
+            var parts = new[] { Street(), Cavern(), HotelFront(), MovieFront(), BankFront(), DinerFront(), OfficeFront(), LiftArch(), BlockMarket(), CartEnd(), MetroStairs(), StreetLife(), DeedPlates() };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
             HidePhoto(5, V(49.93f, 1.6f, 24.6f), 270, V(48.9f, 0, 24.6f), 90);
         }
