@@ -9,15 +9,17 @@ namespace PocketPet
     /// suitcase, get the key to the floor below, wake the Lost Machine up and ride it. And the gargoyle upstairs.
     public partial class Life
     {
-        const int VestTop = 107, TugRuns = 4, TugPay = 90, SwapsADay = 1;
+        const int VestTop = 107, TugRuns = 4, TugPay = 90; int SwapsADay => Save.underVote == 0 && (Save.underVoteDay == Save.day || Save.underVoteDay == Save.day - 1) ? 3 : 1;
 
-        bool InVest => Save.underTop >= 0;
+        bool Dressed => Save.underTop >= 0;
+        bool InVest => Dressed && Save.top == VestTop;
         float wakeNow; bool waking, cartRiding;
 
         void WireUnder(Workplace w)
         {
             w.St["lift"].Add(new Act { Name = "Take the elevator", Door = true, Dial = true, Minutes = 0, OnDone = l => l.UnderPanel(w) });
-            if (w.UnderLevel == 1) WireBagWorks(w); else if (w.UnderLevel == 2) WireLostMachine(w);
+            if (w.UnderLevel == 1) WireBagWorks(w); else if (w.UnderLevel == 2) WireLostMachine(w); else if (w.UnderLevel == 3) WireBackRooms(w); else if (w.UnderLevel == 4) WireCommission(w);
+            WirePhoto(w);
         }
 
         // ---------- Bag Works ----------
@@ -50,15 +52,15 @@ namespace PocketPet
 
         void PutOnVest()
         {
-            if (InVest) return;
+            if (InVest) return; HangUpVest();
             Save.underTop = Save.top; Save.top = VestTop; You.Restyle(Save); Sfx("ui_pluck_001", 0.4f); calledOut = 0;
             Hud.Say("Nobody looks twice at a yellow vest.", Hud.Gold, 3);
         }
 
         void HangUpVest()
         {
-            if (!InVest) return;
-            Save.top = Save.underTop; Save.underTop = -1; if (You != null && You.Look != null) You.Restyle(Save);
+            if (!Dressed) return;
+            Save.top = Save.underTop; Save.underTop = -1; if (Save.underBottom >= 0) { Save.bottom = Save.underBottom; Save.underBottom = -1; } if (You != null) Robe.Off(You.Look); if (You != null && You.Look != null) You.Restyle(Save);
         }
 
         static readonly string[] CallOuts = { "Hey! You can't be down here.", "Passengers are upstairs. Go on.", "Where's your vest?", "I'm calling Marge.", "Are you lost? You look lost." };
@@ -81,7 +83,7 @@ namespace PocketPet
         void UnderPlayTick(float dt)
         {
             if (under == null || under.Unfinished || ShopIn != under) return;
-            if (under.UnderLevel == 1) { TugTick(dt); CrewTick(); }
+            if (under.UnderLevel == 1) { TugTick(dt); CrewTick(); } else if (under.UnderLevel == 3) BackRoomsTick(); else if (under.UnderLevel == 4) CommissionTick(dt);
         }
 
         /// The crew leave you alone in a vest. Without one they say so, and the third time somebody walks you to the elevator.
@@ -193,6 +195,7 @@ namespace PocketPet
             w.St["breaker"].Add(new Act { Name = "Throw the main switch", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => waking ? "Give it a second" : null, OnDone = l => l.StartCoroutine(l.WakeUp(w)) });
             w.St["ride"].Add(new Act { Name = "Ride the bag cart", Minutes = 0, Blocked = s => wakeNow < 1 ? "It's dead. The main switch is over by the desk." : null, OnDone = l => l.StartCoroutine(l.CartRide(w)) });
             w.St["plate"].Add(new Act { Name = "Step onto the stone lift", Door = true, Dial = true, Minutes = 0, OnDone = l => l.StartCoroutine(l.StatueUp()) });
+            w.St["vent"].Add(new Act { Name = "Crawl into the vent", Minutes = 0, OnDone = l => l.StartCoroutine(l.Crawl(3)) });
             for (int i = 0; i < w.Lids.Count; i++)
             {
                 int n = i; if (BagOpened(n)) w.Lids[n].localRotation = LidOpen;
@@ -270,7 +273,11 @@ namespace PocketPet
                 if (!FoundWay(8)) tips.Add("Big blue friend out on the road? Red eyes? It wakes up at three in the morning. Bring a jacket.");
                 if (tips.Count == 0 && !Save.underKey) tips.Add("There's a key with a green tag, down in Bag Works. The supervisor never looks at the vest twice.");
                 if (tips.Count == 0 && !Save.underPower) tips.Add("The big machine isn't broken. Somebody just turned it off, and then everybody was too embarrassed to turn it on.");
-                if (tips.Count == 0) { tips.Add("Six more floors, you know. The buttons aren't lit yet. Give them time."); tips.Add("I used to have a rooftop. Now I have a zipper. Buckles, technically."); }
+                if (tips.Count == 0 && !BeenTo(3)) tips.Add("There's a loose vent in the west wall of the old bag floor. It hums. I don't like things that hum.");
+                if (tips.Count == 0 && !BeenTo(4)) tips.Add("Lost in the yellow halls? Little lizards on the walls. Follow the noses. And don't run at the tall one.");
+                if (tips.Count == 0 && OfficesFound < 4) tips.Add(new[] { "A red book, in the library. Pull it.", "Count the mops in the closet. The middle one isn't holding anything up.", "Nobody has ever wanted a D7 from that vending machine. Try it.", "Locker thirteen. It isn't a locker." }[FirstHidden]);
+                if (tips.Count == 0 && (Save.underOffices & 16) == 0) tips.Add("There's a door down there with a name on it. I'd tell you whose, but I like you.");
+                if (tips.Count == 0) { tips.Add("Four more floors, you know. The buttons aren't lit yet. Give them time."); tips.Add("I used to have a rooftop. Now I have a zipper. Buckles, technically."); }
             }
             string line = tips[stonySaid++ % tips.Count]; float len = 1.5f + line.Length * 0.055f; stonyUntil = Time.time + len;
             Hud.Reply(() => w != null && w.Stony != null ? w.Stony.transform.position + Vector3.up * 1.75f : You.Head, line, len + 1); Voice.Say(line, false, 3, 0.55f, 0.9f); Save.underTalks++;

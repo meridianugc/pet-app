@@ -156,6 +156,7 @@ namespace PocketPet
             float now = Time.time; var p = f.Pos; var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; float d = Flat(me - p).magnitude;
             if (f.Raid ? raidStage == 0 || (me - raidAt).magnitude > 85 : d > 90) { f.Calm = false; GiveUp(f); return; }
             if (f.AlertAt > 0 && now >= f.AlertAt) { Alert(f, f.Found); return; }
+            if (f.Guard != null) { GuardTick(f, dt); return; }
             var t = f.Body.transform;
 
             float see = Sniping || HiddenAt(me) && !InCar ? 0 : Notices(p, t.forward, me);

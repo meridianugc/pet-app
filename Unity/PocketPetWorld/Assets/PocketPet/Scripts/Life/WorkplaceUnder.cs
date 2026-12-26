@@ -250,6 +250,13 @@ namespace PocketPet
             StairDoor.SetPositionAndRotation(Corner(corner) + way * (FlightWide / 2 - 0.02f) + Vector3.up * (-FlightDrop * Mathf.Repeat(corner, 4) - (corner % 4 == 0 ? FlightDrop * 4 : 0)), Quaternion.LookRotation(-way));
         }
 
+        /// The same for somebody coming up: on the wall you walk at as you get to that corner from below.
+        public void DoorUp(int corner)
+        {
+            var way = SpiralWay[((corner % 4) + 4) % 4];
+            StairDoor.SetPositionAndRotation(Corner(corner) - way * (FlightWide / 2 - 0.02f) + Vector3.up * (-FlightDrop * corner), Quaternion.LookRotation(way));
+        }
+
         IEnumerator StairShaftSteps()
         {
             SpiralTop = P(8.8f, 0, 8.8f); spiral = true; entryAt = Corner(1);

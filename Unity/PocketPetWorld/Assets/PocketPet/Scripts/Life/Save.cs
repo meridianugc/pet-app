@@ -41,6 +41,9 @@ namespace PocketPet
         // Under the airport: the ways down you've found (1 the stone, 2 the bag belt, 4 the elevator, 8 the statue), the levels
         // you've stood on (bit n), the key and the power, what's been opened or swapped today, and what you wore before the vest.
         public int underWays, underLevels, underBags, underBagDay = -1, underSwaps, underSwapDay = -1, underRuns, underRunDay = -1, underTop = -1, underTalks;
+        // Levels 3 and 4: photos (bit n), pages and offices found, calls heard, what you voted, what the weather lever says until midnight.
+        public int underPhotos, underStory, underOffices, underCalls, underTapes, underRed, underVote, underVoteDay = -1, underSkyDay = -1, underLostDay = -1, underBottom = -1;
+        public float underSky = -1; public bool underIronKey; public int[] underSafeDay = { -99, -99 };
         public bool underKey, underPower;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
