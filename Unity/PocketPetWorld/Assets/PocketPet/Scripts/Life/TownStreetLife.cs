@@ -6,15 +6,12 @@ namespace PocketPet
     /// Build 8, the detail pass at home: every city street (Maple City, Skyline Downtown,
     /// Silver Bay, Palm Shores) gets street trees in iron grates, benches, trash cans, fire
     /// hydrants, newspaper boxes, bus shelters with ad panels, bike racks and planters, all
-    /// batched into one mesh per 120 m patch and only switched on near the camera; and
-    /// people out walking the sidewalks (a pool of walkers that follows you around town).
+    /// batched into one mesh per 120 m patch and only switched on near the camera.
     public partial class Town
     {
         const float StreetCell = 120;
         readonly Dictionary<Vector2Int, Kit> streetKits = new Dictionary<Vector2Int, Kit>();
         readonly List<(GameObject go, Vector3 c)> streetPatches = new List<(GameObject, Vector3)>();
-        /// Sidewalk stretches between crossings (walk lines for the townsfolk).
-        public readonly List<(Vector3 a, Vector3 b)> Walks = new List<(Vector3, Vector3)>();
         readonly Dictionary<Vector2Int, List<Rect>> solidGrid = new Dictionary<Vector2Int, List<Rect>>();
 
         Kit StreetKit(Vector3 p)
@@ -125,14 +122,11 @@ namespace PocketPet
                     float yawToRoad = Quaternion.LookRotation(toRoad).eulerAngles.y;
                     var sideOf = Vector3.Cross(Vector3.up, toRoad);
                     Vector3 At(float s, float off) => r.Horizontal ? V(s, 0, r.At + side * off) : V(r.At + side * off, 0, s);
-                    float curb = r.Width / 2 + 0.42f, mid = r.Width / 2 + Sidewalk * 0.55f, outer = r.Width / 2 + Sidewalk - 0.3f;
+                    float curb = r.Width / 2 + 0.42f, outer = r.Width / 2 + Sidewalk - 0.3f;
                     for (int i = 0; i + 1 < stops.Count; i++)
                     {
                         float s0 = stops[i] + 11, s1 = stops[i + 1] - 11;
                         if (s1 - s0 < 6) continue;
-                        // Somewhere to walk.
-                        var wa = At(s0 - 4, mid); var wb = At(s1 + 4, mid);
-                        if (RawDeck(wa.x, wa.z, 2) <= 0 && RawDeck(wb.x, wb.z, 2) <= 0) Walks.Add((wa, wb));
                         float len = s1 - s0;
                         int slot = 0;
                         for (float s = s0 + 3; s < s1; s += 8, slot++)
@@ -212,6 +206,7 @@ namespace PocketPet
                             if (h % 3 != 2)
                             {
                                 // Bench facing the street, cast-iron ends and wooden slats.
+                                streetSeats.Add((c, toRoad, false));
                                 for (int e = -1; e <= 1; e += 2) k.Box(iron, c + sideV * (e * 0.8f) + Vector3.up * 0.3f, new Vector3(0.06f, 0.6f, 0.5f), yawToRoad, 0.5f);
                                 for (int sl = 0; sl < 3; sl++) k.Box(wood, c + Vector3.up * 0.45f + toRoad * (0.15f - sl * 0.14f), new Vector3(1.8f, 0.04f, 0.11f), yawToRoad + 90 + 90, 0.5f);
                                 for (int sl = 0; sl < 2; sl++) k.Box(wood, c + Vector3.up * (0.62f + sl * 0.16f) - toRoad * 0.25f, new Vector3(1.8f, 0.1f, 0.04f), yawToRoad + 90 + 90, 0.5f);
@@ -236,6 +231,7 @@ namespace PocketPet
                                 var k = StreetKit(c);
                                 var sideV = Vector3.Cross(Vector3.up, toRoad);
                                 var back = c - toRoad * 0.75f;
+                                streetSeats.Add((c, toRoad, true));
                                 k.Box(glassM, back + Vector3.up * 1.25f, new Vector3(3.8f, 2.1f, 0.04f), yawToRoad, 0.5f);
                                 for (int e = -1; e <= 1; e += 2) k.Box(glassM, c + sideV * (e * 1.9f) + Vector3.up * 1.25f, new Vector3(0.04f, 2.1f, 1.4f), yawToRoad, 0.5f);
                                 for (int e = -1; e <= 1; e += 2) k.Box(iron, back + sideV * (e * 1.92f) + Vector3.up * 1.25f, new Vector3(0.08f, 2.5f, 0.08f), yawToRoad, 0.5f);
@@ -346,55 +342,6 @@ namespace PocketPet
                 if (go.activeSelf != on) go.SetActive(on);
             }
             using (FrameParts.In("street patches")) PatchesLod(cam);
-        }
-
-        // ---------- People out walking ----------
-
-        static readonly string[] WalkerModels = { "Casual2_Female", "Casual_Male", "Casual3_Female", "Suit_Male", "Casual2_Male", "OldClassy_Female", "Suit_Female", "Casual_Bald" };
-        readonly List<Stroller> walkers = new List<Stroller>();
-        const int WalkerPool = 34;
-
-        int walkerAt; float walkerClock; Vector3 crowdCam = new Vector3(1e6f, 0, 0);
-
-        /// Keeps a pool of walkers on the sidewalks near you: one new one four times a second until there are enough, then
-        /// one of them looked at each frame. All of them at once held the picture up when you drove into another part of
-        /// town. When the camera jumps they're all moved at once.
-        public void CrowdTick(Vector3 cam)
-        {
-            if (Walks.Count == 0) return;
-            bool inTown = cam.z > -5000 && cam.y < 220;
-            bool far0 = (cam - crowdCam).sqrMagnitude > 45 * 45; crowdCam = cam;
-            if (walkers.Count < WalkerPool && inTown && (walkerClock -= Time.unscaledDeltaTime) <= 0)
-            {
-                walkerClock = 0.25f;
-                var made = Avatar.Spawn(root, WalkerModels[walkers.Count % WalkerModels.Length], 1 + walkers.Count % 4, walkers.Count % 6, walkers.Count % 8, walkers.Count % 5, "Townsperson");
-                if (made == null) walkers.Add(null);
-                else { var w = made.gameObject.AddComponent<Stroller>(); made.gameObject.SetActive(false); walkers.Add(w); }
-            }
-            var me = new Vector2(cam.x, cam.z);
-            for (int n = far0 || !inTown ? walkers.Count : Mathf.Min(1, walkers.Count); n > 0; n--)
-            {
-                var w = walkers[walkerAt = (walkerAt + 1) % walkers.Count];
-                if (w == null) continue;
-                var p = w.transform.position;
-                bool far = !inTown || (new Vector2(p.x, p.z) - me).magnitude > 175 || !w.gameObject.activeSelf;
-                if (!far) continue;
-                if (!inTown) { if (w.gameObject.activeSelf) w.gameObject.SetActive(false); continue; }
-                // Find a sidewalk near you that isn't right in front of the camera.
-                bool placed = false;
-                for (int tries = 0; tries < 12 && !placed; tries++)
-                {
-                    var (a, b) = Walks[Random.Range(0, Walks.Count)];
-                    var mid = (a + b) / 2;
-                    float d = (new Vector2(mid.x, mid.z) - me).magnitude;
-                    if (d > 150 || d < 30) continue;
-                    var look = w.GetComponent<Avatar>();
-                    w.gameObject.SetActive(true);
-                    w.Set(look, a, b, Random.value, Random.value < 0.5f, Random.Range(1.1f, 1.5f));
-                    placed = true;
-                }
-                if (!placed && w.gameObject.activeSelf && (new Vector2(p.x, p.z) - me).magnitude > 175) w.gameObject.SetActive(false);
-            }
         }
     }
 }

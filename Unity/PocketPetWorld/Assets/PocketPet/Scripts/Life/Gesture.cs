@@ -10,7 +10,7 @@ namespace PocketPet
     [DefaultExecutionOrder(60)]
     public class Gesture : MonoBehaviour
     {
-        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim, Film }
+        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim, Film, Watch, Tie, Wave, HoldLeft, HoldRight, Push }
 
         public Kind Now { get; private set; }
         /// Where the hands go (a keyboard, a counter, a door, the other person's hand). Null = in front of you.
@@ -110,6 +110,39 @@ namespace PocketPet
                         float th = Mathf.Max(0, Mathf.Sin(t * 11f)) * 0.01f;
                         Two(c - right * 0.045f + up * th, c + right * 0.045f, w);
                         Look(-26, 0, w);
+                        break;
+                    }
+                    case Kind.Watch:
+                    {
+                        // The left wrist comes up and the eyes go down to it; the other hand pushes the sleeve back.
+                        var c = chest + fwd * 0.25f - up * 0.03f - right * 0.03f;
+                        Reach(uaL, laL, fistL, c, chest - right * 0.55f - up * 0.5f, w);
+                        Reach(uaR, laR, fistR, c - right * 0.09f - up * 0.03f, chest + right * 0.5f - up * 0.6f, w * Mathf.Clamp01(Mathf.Sin(t * 0.8f) * 2));
+                        Look(-24, -12, w);
+                        break;
+                    }
+                    case Kind.Tie:
+                    {
+                        // Down at the front shoe, one hand each side of the laces, pulling the loops through.
+                        var shoe = At ?? transform.position + fwd * 0.2f + up * 0.14f;
+                        float pull = 0.05f + 0.05f * Mathf.Abs(Mathf.Sin(t * 3.2f));
+                        Two(shoe - right * pull + up * 0.03f, shoe + right * pull + up * 0.03f, w);
+                        Look(-20, 0, w);
+                        break;
+                    }
+                    case Kind.Wave:
+                    {
+                        var hand = (head != null ? head.position : chest + up * 0.3f) + right * (0.3f + Mathf.Sin(t * 9f) * 0.08f) + up * 0.08f + fwd * 0.14f;
+                        Reach(uaR, laR, fistR, hand, chest + right * 0.7f - up * 0.3f, w);
+                        break;
+                    }
+                    case Kind.HoldLeft: Reach(uaL, laL, fistL, At ?? chest - right * 0.3f - up * 0.5f, chest - right * 0.5f - up * 0.6f - fwd * 0.2f, w); break;
+                    case Kind.HoldRight: Reach(uaR, laR, fistR, At ?? chest + right * 0.3f - up * 0.5f, chest + right * 0.5f - up * 0.6f - fwd * 0.2f, w); break;
+                    case Kind.Push:
+                    {
+                        // Both hands on the bar.
+                        var c = At ?? transform.position + fwd * 0.42f + up * 1.02f;
+                        Two(c - right * 0.17f, c + right * 0.17f, w);
                         break;
                     }
                     case Kind.Film:

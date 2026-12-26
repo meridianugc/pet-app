@@ -16,7 +16,15 @@ namespace PocketPet
         void PutHouse(Kit shell, CityFronts fronts, Vector3 at, Vector3 front, HouseKind kind, HousePaint paint, float w, float d, int seed, System.Action<Plot> extra = null)
         {
             var p = new Plot { K = shell, Glow = fronts.Glow, O = at, R = Quaternion.LookRotation(-front), M = seed % 2 == 0 ? 1 : -1, C = paint, Seed = seed };
+            Plot.Doors = new List<(Vector3, float)>();
             float porch = p.House(kind, w, d, out float eave);
+            foreach (var (door, deck) in Plot.Doors)
+            {
+                float out0 = Vector3.Dot(door - at, front), edge = Mathf.Max(porch, out0 + 0.1f), steps = Mathf.Max(0, Mathf.RoundToInt(deck / 0.17f) - 1) * 0.29f;
+                var level = door - Vector3.up * deck; float ahead = edge - out0;
+                homeDoors.Add((door, level + front * (ahead + steps + 0.45f), door + front * ahead, -front));
+            }
+            Plot.Doors = null;
             extra?.Invoke(p);
             fronts.Details.Add(k =>
             {
