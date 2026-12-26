@@ -53,6 +53,7 @@ namespace PocketPet
             if (id == "residence") { w.W = ResW; w.D = ResD; }
             if (id == "gala") { w.W = GalaW; w.D = GalaD; }
             if (id == "evidence") { w.W = EvW; w.D = EvD; }
+            if (id == "hold") { w.W = HoldW; w.D = HoldD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
@@ -83,6 +84,7 @@ namespace PocketPet
                 case "residence": w.steps = w.ResidenceSteps(); break;
                 case "gala": w.steps = w.GalaSteps(); break;
                 case "evidence": w.steps = w.EvidenceSteps(); break;
+                case "hold": w.steps = w.HoldSteps(); break;
                 case "gunroom": w.GunRoom(); break;
                 case "club": w.steps = w.ClubSteps(); break;
                 case "lounge": w.steps = w.LoungeSteps(); break;

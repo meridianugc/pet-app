@@ -193,7 +193,7 @@ namespace PocketPet
         void WallThings(Town.RoomLook look, bool staff)
         {
             // Rooms with something of their own on a side wall don't get prints there too.
-            if (Id == "evidence" || Id == "gala") return;
+            if (Id == "evidence" || Id == "gala" || Id == "hold") return;
             string r = Id == "biz" ? NextBizRoom : null;
             look.BareRight = r == "office" || r == "studio" || r == "gym" || r == "arena" || r == "track" || r == "spa" || r != null && r.StartsWith("row"); look.BareLeft = r == "arena" || r == "taproom" || r != null && r.StartsWith("row") && r != "rowdrycleaners";
             Town.Fit.Wares(root, O, W, D, look, staff, Mathf.Abs((Id + BizId).GetHashCode()) % 50);
