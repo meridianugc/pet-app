@@ -53,6 +53,13 @@ namespace PocketPet
                 Check(name + " finished", !garageRide, clock.ToString("0.0") + " s, " + hidden.ToString("0.0") + " s out of sight");
                 Check(name + ": out of sight at least 4 s", hidden >= 4);
                 yield return Play(0.3f);
+                if (level > 0 && ShopIn != null)
+                {
+                    int empty = 0; string which = "";
+                    foreach (var f in ShopIn.GetComponentsInChildren<MeshFilter>(true))
+                        if (f.GetComponent<MeshRenderer>() != null && (f.sharedMesh == null || f.sharedMesh.vertexCount == 0 || ShapeShelf.Shelved(f.sharedMesh))) { if (empty++ < 6) which += f.name + " on " + f.transform.parent?.name + ", "; }
+                    Check(name + ": nothing down here borrows a shape from the town", empty == 0, empty + " " + which);
+                }
                 if (level > 0) Check(name + ": on level " + level, ShopIn != null && ShopIn.UnderLevel == level && Underground && under == ShopIn && underWay == null, "at " + (ShopIn != null ? (You.transform.position - ShopIn.O).ToString("0.0") : "?") + ", longest piece " + (under != null ? under.LongestPiece.ToString("0") : "?") + " ms");
                 else Check(name + ": all of it gone again", !Underground && under == null && underWay == null, "in " + (ShopIn != null ? ShopIn.Id : "the town"));
                 Check(name + ": feet on the floor", Mathf.Abs(ParkingGarage.FootY) < 0.05f && !You.Sitting, ParkingGarage.FootY.ToString("0.00"));
