@@ -18,13 +18,16 @@ namespace PocketPet
 
         System.Collections.IEnumerator CountRoomSteps(int seed)
         {
-            float H = Skin.H; var plaster = Surf.Get("plaster", "#C9CCC8", 1); var velvet = Surf.Get("panel", "#1A1412", 1) ?? plaster; var steel = Shapes.Mat(Shapes.Hex("#A8AEB4"), 0.7f); var dark = Shapes.Mat(Shapes.Hex("#2A2E34"), 0.5f); var tile = Surf.Get("tile", "#8C9196", 1); var line = Shapes.Mat(Shapes.Hex("#E2B93B"), 0.3f); var black = Shapes.Mat(Shapes.Hex("#101216"), 0.5f);
+            float H = Skin.H; var plaster = Surf.Get("plaster", "#C9CCC8", 1); var velvet = Surf.Get("panel", "#6A412A", 1) ?? plaster; var steel = Shapes.Mat(Shapes.Hex("#A8AEB4"), 0.7f); var dark = Shapes.Mat(Shapes.Hex("#2A2E34"), 0.5f); var tile = Surf.Get("tile", "#8C9196", 1); var line = Shapes.Mat(Shapes.Hex("#E2B93B"), 0.3f); var black = Shapes.Mat(Shapes.Hex("#101216"), 0.5f);
             // Walls: low part and the part over your head, so the room still opens up from above.
             void Wall(Material m, float x0, float x1, float z0, float z1) { var c = P((x0 + x1) / 2, 0, (z0 + z1) / 2); var s = V(x1 - x0, 0, z1 - z0); Shapes.Box(root, c + V(0, 0.55f, 0), V(s.x, 1.1f, s.z), m, "Back wall"); UpperWall(c + V(0, (1.1f + H) / 2, 0), V(s.x, H - 1.1f, s.z), m); }
             void Over(Material m, float x0, float x1, float z0, float z1, float y0) => UpperWall(P((x0 + x1) / 2, (y0 + H) / 2, (z0 + z1) / 2), V(x1 - x0, H - y0, z1 - z0), m);
             const float dh = 0.55f; Wall(velvet, 0, AceDoorX - dh, AceWall, AceWall + 0.2f); Wall(velvet, AceDoorX + dh, W, AceWall, AceWall + 0.2f); Over(velvet, AceDoorX - dh, AceDoorX + dh, AceWall, AceWall + 0.2f, 2.15f);
             Wall(plaster, AceX0, AceCountDoorX - dh, AceCount, AceCount + 0.15f); Wall(plaster, AceCountDoorX + dh, AceX1, AceCount, AceCount + 0.15f); Over(plaster, AceCountDoorX - dh, AceCountDoorX + dh, AceCount, AceCount + 0.15f, 2.15f);
             Wall(plaster, 0, AceX0, AceWall + 0.2f, AceD - 0.05f); Wall(plaster, AceX1, W, AceWall + 0.2f, AceD - 0.05f); yield return null;
+            // The gamblers' side is walnut; back here it's painted block, all the way round and overhead.
+            Wall(plaster, AceX0, AceDoorX - dh, AceWall + 0.2f, AceWall + 0.215f); Wall(plaster, AceDoorX + dh, AceX1, AceWall + 0.2f, AceWall + 0.215f); Over(plaster, AceDoorX - dh, AceDoorX + dh, AceWall + 0.2f, AceWall + 0.215f, 2.15f); Wall(plaster, AceX0, AceX1, AceD - 0.09f, AceD - 0.05f);
+            foreach (var (x0, x1, z0, z1) in new[] { (AceX0, AceX1, AceWall + 0.2f, 26.5f), (AceX0, AceX1, 27.9f, AceD - 0.05f), (AceX0, 8.84f, 26.5f, 27.9f), (10.36f, AceX1, 26.5f, 27.9f) }) UpperWall(P((x0 + x1) / 2, H - 0.05f, (z0 + z1) / 2), V(x1 - x0, 0.03f, z1 - z0), plaster); yield return null;
             WallX((int)AceWall, 0, (int)W, (int)AceDoorX); for (int x = 0; x < (int)W; x++) for (int z = (int)AceWall; z < (int)AceD; z++) if (x < (int)AceX0 || x >= (int)AceX1) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z)); WallX(23, (int)AceX0, (int)AceX1, (int)AceCountDoorX);
             var k = new Kit { Chart = true }; void B(Material m, float x0, float x1, float y0, float y1, float z0, float z1) => k.Box(m, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), V(x1 - x0, y1 - y0, z1 - z0));
             B(tile, AceX0, AceX1, 0, 0.012f, AceWall + 0.1f, AceD - 0.05f); foreach (float z in new[] { 20.32f, 22.56f }) B(line, AceX0, AceX1, 0.012f, 0.016f, z - 0.03f, z + 0.03f);

@@ -15,8 +15,8 @@ namespace PocketPet
 
         static Town.RoomLook CasinoLook(string accent) => new Town.RoomLook
         {
-            Floor = "carpet", FloorHex = "#4A1420", Wall = "plaster", WallHex = "#2A1E1A", Back = "panel", BackHex = "#1A1412",
-            Dado = "panel", DadoHex = "#3A2418", DadoH = 1.2f, Trim = "#C9A24A", Frame = "#14100E", Ceil = "plaster", CeilHex = "#1E1614", H = 5.0f,
+            Floor = "carpet", FloorHex = "#4A1420", Wall = "weave", WallHex = "#6E2630", Back = "panel", BackHex = "#6A412A",
+            Dado = "panel", DadoHex = "#5A3622", DadoH = 1.2f, Trim = "#C9A24A", Frame = "#14100E", Ceil = "plaster", CeilHex = "#4E3A32", H = 5.0f,
             Lamp = "globe", LampHex = "#C9A24A", Light = "#FFE6C0", Power = 1.8f,
             Decor = Furnish("#3A2418", "#9E1E2A", accent, "#F2E6C8", "#1E5A3A", "#C9A24A", false, 1),
         };
