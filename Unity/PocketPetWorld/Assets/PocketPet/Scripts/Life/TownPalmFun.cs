@@ -33,7 +33,8 @@ namespace PocketPet
         /// Height of the sand under the water on Main Beach (0 on dry land).
         public static float SeaFloor(float x, float z)
         {
-            if (!SwimArea.Contains(new Vector2(x, z)) || OnPier(x, z)) return 0;
+            if (!SwimArea.Contains(new Vector2(x, z)) || Afloat || OnPier(x, z)) return 0;
+            if (OnVesper(x, z)) return VesperFloor(x);
             float d = SandEdge - z;
             if (d <= -0.5f) return 0;
             if (d < 17) return Mathf.Lerp(0, OceanY - 0.6f, (d + 0.5f) / 17.5f);
