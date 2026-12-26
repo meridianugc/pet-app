@@ -198,7 +198,7 @@ namespace PocketPet
         {
             if (tableOpen) return; tableOpen = true; var s = Score(0); if (s.approach < 0) s.approach = 0; if (s.driver < 0) s.driver = 0; if (s.partner < 0 || ScoreHand.All[s.partner].Does != PartnerFor(s.approach)) s.partner = ScoreHand.Of(PartnerFor(s.approach))[0];
             You.ResetAll(); You.gameObject.SetActive(false); Hud.CloseMenu(); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 50; tableUi = Ui.Rect("Plan", Hud.Root); Ui.Stretch(tableUi); Hud.Safe.gameObject.SetActive(false); var bottom = new Vector2(0.5f, 0); var mid = new Vector2(0.5f, 0.5f);
-            string[] art = { "hammer", "crescent-moon", "necktie" }, name = { "Loud", "Quiet", "Disguise" };
+            string[] art = { "hammer", "crescent-moon", "handshake" }, name = { "Loud", "Quiet", "Disguise" };
             for (int i = 0; i < 3; i++) { int n = i; Round(tableUi, "blank", Hud.Glass, Color.white, 128, () => PickWay(n), out planChips[i]); Ui.Place(planChips[i].rectTransform, bottom, mid, new Vector2((i - 1) * 176, 126), Vector2.one * 128); Picture(planChips[i], ActIcons.Art(art[i]), 78); Lit(tableUi, name[i], 26, Color.white, bottom, new Vector2((i - 1) * 176, 14), new Vector2(170, 36)); }
             for (int e = 0; e < 2; e++)
             {
