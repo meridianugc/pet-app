@@ -104,6 +104,9 @@ namespace PocketPet
         /// Straight there, whatever is in between (into and out of an elevator).
         public void StepTo(Vector3 target) { path.Clear(); path.Add(new Vector3(target.x, 0, target.z)); }
 
+        /// ...and then on to here, round a corner of the stairs.
+        public void StepOn(Vector3 target) => path.Add(new Vector3(target.x, 0, target.z));
+
         public void Drive(Vector3 dir) => driveInput = dir;
 
         static readonly Vector3[] Gates = { new Vector3(5.5f, 0, -7.8f), new Vector3(18.8f, 0, -7.8f) };

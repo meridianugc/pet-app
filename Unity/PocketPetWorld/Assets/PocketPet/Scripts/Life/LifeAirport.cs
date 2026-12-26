@@ -65,7 +65,7 @@ namespace PocketPet
             cabin = Workplace.Build(transform, "cabin", new Vector3(5700, 0, 30));
             WireCabin();
 
-            SetUpSummit();
+            SetUpSummit(); SetUpUnder();
             SetUpCityTrain();
             // Every door you can see from the street is a door: the three on the plaza, and the
             // numbered ones along both Arrivals curbs (0 west, 1 east). You walk in through the doors
@@ -766,7 +766,7 @@ namespace PocketPet
 
         void AirportTick()
         {
-            HallTick();
+            HallTick(); UnderTick();
             if (airIn != null && ShopIn == airIn && airIn.Boards.Count > 0 && boardSlot != Mathf.FloorToInt(Save.minute / 5)) FillBoards(airIn, Save.abroad);
             AwayTrafficTick();
             if (flying) return;

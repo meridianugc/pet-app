@@ -62,6 +62,7 @@ namespace PocketPet
             if (id == "citytrain") { w.W = CityW; w.D = CityD; }
             if (id == "towercab") { w.W = CabW; w.D = CabW; }
             if (id == "cabin") { w.W = CabinW; w.D = CabinD; }
+            if (id.StartsWith("under")) { var size = UnderSize(id); w.W = size.x; w.D = size.y; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
@@ -96,9 +97,10 @@ namespace PocketPet
                 case "citytrain": w.steps = w.CitySteps(); break;
                 case "towercab": w.TowerCab(); break;
                 case "cabin": w.Cabin(); break;
+                case var u when u.StartsWith("under"): w.steps = w.UnderSteps(); break;
             }
             // The airport's own places are always built a piece at a time by whoever asks for them.
-            if (!slowly && !id.StartsWith("air") && !id.StartsWith("concourse") && id != "citytrain" && id != "greathall" || !slowly && id == "airhotel") w.FinishBuilding();
+            if (!slowly && !id.StartsWith("air") && !id.StartsWith("concourse") && id != "citytrain" && id != "greathall" && !id.StartsWith("under") || !slowly && id == "airhotel") w.FinishBuilding();
             return w;
         }
 

@@ -483,7 +483,7 @@ namespace PocketPet
                 bikes.Add(b);
                 BikeStandSpot(b);
             }
-            Hud.BikePressed += () => { if (You.Bike != null) { You.Bike.Dismount(); Sfx("ui_close_002", 0.4f); } };
+            Hud.BikePressed += () => { if (OnTug) { StopTug(); Sfx("ui_close_002", 0.4f); return; } if (You.Bike != null) { You.Bike.Dismount(); Sfx("ui_close_002", 0.4f); } };
         }
 
         static void BikeStandSpot(BeachBike b)
@@ -507,7 +507,7 @@ namespace PocketPet
         {
             RidesTick(dt);
             bool riding = You.Bike != null;
-            Hud.ShowBike(riding);
+            Hud.ShowBike(riding || OnTug);
             if (riding)
             {
                 float v = You.Bike.Speed;
