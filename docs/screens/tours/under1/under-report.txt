@@ -1,0 +1,63 @@
+PASS  the stone opens up close
+PASS  the wrong order does nothing
+PASS  the floor opened
+-- stairs down
+PASS  stairs down started
+PASS  stairs down finished  (11.1 s, 6.2 s out of sight)
+PASS  stairs down: out of sight at least 4 s
+PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 27 ms)
+PASS  stairs down: feet on the floor  (0.00)
+PASS  stairs down: standing where you can walk
+PASS  the crew notice you
+PASS  wearing the vest
+PASS  got the key
+PASS  the bags are shown
+PASS  something in it  ($190)
+PASS  driving the tug
+FAIL  the tug got to (66, 27)  (at (61.2, 0.0, 28.3))
+FAIL  the tug got to (66, 18)  (at (61.2, 0.0, 28.3))
+FAIL  the tug got to (66, 9)  (at (61.2, 0.0, 28.3))
+FAIL  the tug got to (62, 4.7)  (at (61.2, 0.0, 28.3))
+FAIL  the tug got to (36, 4.6)  (at (61.2, 0.0, 28.3))
+FAIL  the tug got to (12, 4.7)  (at (61.2, 0.0, 28.3))
+FAIL  a whole bag run  (in 280 s)
+PASS  off the tug
+PASS  the panel is up
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (8.5 s, 3.0 s out of sight)
+FAIL  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+PASS  up in the hotel
+PASS  your own clothes again
+PASS  two buttons held go down
+PASS  and end at Bag Works
+-- belt up
+PASS  belt up started
+PASS  belt up finished  (15.5 s, 9.6 s out of sight)
+PASS  belt up: out of sight at least 4 s
+PASS  belt up: all of it gone again  (in greathall)
+PASS  belt up: feet on the floor  (0.00)
+PASS  belt up: standing where you can walk
+PASS  at baggage claim
+-- belt down
+PASS  belt down started
+PASS  belt down finished  (13.4 s, 6.3 s out of sight)
+PASS  belt down: out of sight at least 4 s
+PASS  belt down: on level 1  (at (2.0, 0.0, 9.9), longest piece 46 ms)
+PASS  belt down: feet on the floor  (0.00)
+PASS  belt down: standing where you can walk
+-- stairs up
+PASS  stairs up started
+PASS  stairs up finished  (12.5 s, 2.6 s out of sight)
+FAIL  stairs up: out of sight at least 4 s
+PASS  stairs up: all of it gone again  (in greathall)
+PASS  stairs up: feet on the floor  (0.00)
+PASS  stairs up: standing where you can walk
+PASS  beside the stone
+PASS  the floor closed again
+PASS  walking into the stairs takes you down
+PASS  nothing left after leaving another way
+9 FAILED
