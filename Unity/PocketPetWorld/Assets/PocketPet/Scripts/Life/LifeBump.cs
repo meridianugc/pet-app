@@ -14,7 +14,7 @@ namespace PocketPet
         static readonly string[] Grumbles = { "Hey, watch it.", "Excuse you.", "Seriously?", "Walk much?", "Eyes up, buddy.", "Ugh. Rude." };
         static readonly string[] Pushed = { "I said watch it!", "Back off!", "Get out of my face!", "What's your problem?" };
 
-        void BumpTick(float dt)
+        void ShoveTick(float dt)
         {
             bumpClock -= dt; if (bumpClock > 0) return; bumpClock = 0.08f;
             var me = You.transform.position; var v = Flat(me - bumpFrom) / 0.08f; bumpFrom = me; if (v.sqrMagnitude < 1.4f * 1.4f || v.sqrMagnitude > 100 || !FistFree || fistsOn || gunOut || Town == null || !You.InTown(me)) return;
@@ -33,7 +33,7 @@ namespace PocketPet
             if (friend) { NpcLine(a, "Oh! Hey, you.", 2); return; }
             float temper = Nature(a, 1);
             if (b.Times == 1 && temper < 0.93f) { NpcLine(a, Pick(Grumbles), 2.2f); return; }
-            var f = StartBrawl(a, true, true); if (f == null) return; f.OnlyShoves = temper < 0.62f && b.Times < 3; f.Now = Brawl.Do.Shove; f.Since = now; f.For = 0.6f; f.Landed = false; NpcLine(a, Pick(Pushed), 2.4f); if (!f.OnlyShoves) Crowd(a.transform.position);
+            var f = StartBrawl(a, true, true); if (f == null) return; f.OnlyShoves = temper < 0.62f && b.Times < 3; f.Now = Scuffle.Do.Shove; f.Since = now; f.For = 0.6f; f.Landed = false; NpcLine(a, Pick(Pushed), 2.4f); if (!f.OnlyShoves) Crowd(a.transform.position);
         }
 
         // ---------- Things to swing ----------

@@ -54,9 +54,9 @@ namespace PocketPet
             // Your block, their punch.
             {
                 Clean(); Stand(street, 90); var a = Man(street + new Vector3(1.05f, 0, 0), 270, 3); yield return Play(0.3f); fistsOn = true; var b = StartBrawl(a, false, true); b.Temper = 1; b.NextAt = Time.time + 99; fistBlock = true; yield return Play(0.6f); healthy = false; Save.hp = 100;
-                b.Left = 1; NextSwing(b); b.Now = Brawl.Do.Swing; b.Move = FistHands.Move.Cross; for (int i = 0; i < 60 && !b.Landed; i++) { Save.wanted = 0; yield return null; }
+                b.Left = 1; NextSwing(b); b.Now = Scuffle.Do.Swing; b.Move = FistHands.Move.Cross; for (int i = 0; i < 60 && !b.Landed; i++) { Save.wanted = 0; yield return null; }
                 if (!eyes) Side(new Vector3(1.75f, 1.5f, 0.1f), 1.3f, 38); yield return Still((n0 + 4) + "-your-block"); if (!eyes) Back(90); Check("a block takes most of it", Save.hp > 97, Save.hp.ToString("0")); fistBlock = false; yield return Play(0.5f);
-                Save.hp = 100; b.Left = 1; b.Now = Brawl.Do.Square; NextSwing(b); b.Now = Brawl.Do.Swing; b.Move = FistHands.Move.HookRight; for (int i = 0; i < 60 && !b.Landed; i++) { Save.wanted = 0; yield return null; } yield return null; yield return null;
+                Save.hp = 100; b.Left = 1; b.Now = Scuffle.Do.Square; NextSwing(b); b.Now = Scuffle.Do.Swing; b.Move = FistHands.Move.HookRight; for (int i = 0; i < 60 && !b.Landed; i++) { Save.wanted = 0; yield return null; } yield return null; yield return null;
                 if (!eyes) Side(new Vector3(1.75f, 1.5f, 0.1f), 1.3f, 38); yield return Still((n0 + 5) + "-you-get-hit"); if (!eyes) Back(90); Check("an open guard hurts", Save.hp < 97, Save.hp.ToString("0")); healthy = true;
             }
 
@@ -65,7 +65,7 @@ namespace PocketPet
                 Clean(); Stand(street, 90); var a = Man(street + new Vector3(1.0f, 0, 0), 270, 4); yield return Play(0.3f); fistsOn = true; var b = StartBrawl(a, false, true); b.Temper = 1; b.Skill = 0; b.NextAt = Time.time + 99; yield return Play(0.6f); PressCollar(); yield return Play(0.6f);
                 Check("you've got them by the shirt", collar == b, b.Now.ToString()); if (!eyes) Side(new Vector3(1.75f, 1.5f, 0.1f), 1.25f, 38); yield return Still((n0 + 6) + "-by-the-shirt"); if (!eyes) Back(90);
                 Throw(); yield return Play(0.34f); if (!eyes) Side(new Vector3(2.4f, 1.7f, -1.2f), 0.9f, 50); yield return Still((n0 + 7) + "-throw"); yield return Play(0.45f); yield return Still((n0 + 7) + "-throw-2"); if (!eyes) Back(90);
-                Check("thrown off their feet", a.Limp || b.Now == Brawl.Do.Floor, b.Now.ToString()); yield return Until(() => b.Now != Brawl.Do.Floor && b.Now != Brawl.Do.Fly, 7); yield return Play(1.5f); Check("and back up again", !a.Limp && b.Up, b.Now + ", " + a.transform.position.ToString("0.0")); if (!eyes) Side(new Vector3(2.4f, 1.6f, -0.4f), 1, 50); yield return Still((n0 + 8) + "-back-up"); if (!eyes) Back(90);
+                Check("thrown off their feet", a.Limp || b.Now == Scuffle.Do.Floor, b.Now.ToString()); yield return Until(() => b.Now != Scuffle.Do.Floor && b.Now != Scuffle.Do.Fly, 7); yield return Play(1.5f); Check("and back up again", !a.Limp && b.Up, b.Now + ", " + a.transform.position.ToString("0.0")); if (!eyes) Side(new Vector3(2.4f, 1.6f, -0.4f), 1, 50); yield return Still((n0 + 8) + "-back-up"); if (!eyes) Back(90);
             }
 
             // Things to swing.
@@ -77,16 +77,16 @@ namespace PocketPet
                 if (eyes && k > 1) continue;
                 var a = Man(street + new Vector3(1.2f, 0, 0), 270, 5 + k); yield return Play(0.2f); var b = StartBrawl(a, false, true); b.NextAt = Time.time + 99; b.Temper = 1; b.Hp = b.Full = 100; int left = s.Left; float hp = b.Hp;
                 StartPunch(k % 2 == 0 ? FistHands.Move.Swing : FistHands.Move.Overhead); for (int i = 0; i < 40 && !fistDone; i++) { Hold(); yield return null; } if (!eyes) Side(new Vector3(1.9f, 1.6f, 0), 1.25f, 42); yield return Still((n0 + 11) + "-swing-" + s.Kind.Key); if (!eyes) Back(90);
-                Check(s.Kind.Key + " connects", b.Hp < hp, (hp - b.Hp).ToString("0")); if (s != null && !s.Spent) { s.Left = 1; b.Hp = 100; b.Now = Brawl.Do.Square; yield return Play(0.9f); StartPunch(FistHands.Move.Overhead); for (int i = 0; i < 60 && !fistDone; i++) { Hold(); yield return null; } }
+                Check(s.Kind.Key + " connects", b.Hp < hp, (hp - b.Hp).ToString("0")); if (s != null && !s.Spent) { s.Left = 1; b.Hp = 100; b.Now = Scuffle.Do.Square; yield return Play(0.9f); StartPunch(FistHands.Move.Overhead); for (int i = 0; i < 60 && !fistDone; i++) { Hold(); yield return null; } }
                 yield return Play(0.1f); Check(s == null || s.Kind.Key == null ? "it broke" : s.Kind.Key + " breaks when it's done", Mine.Held == null); if (k == 0 || k == 6) yield return Still((n0 + 12) + "-broken-" + k);
             }
 
             // A real one, start to finish: you against somebody who can fight.
             {
-                Clean(); Stand(street, 90); var a = Man(street + new Vector3(2.2f, 0, 0), 270, 6); yield return Play(0.3f); fistsOn = true; var b = StartBrawl(a, true); b.Temper = 1; b.Skill = 0.6f; b.Hp = b.Full = 90; healthy = false; Save.hp = 100; float t0 = Time.time, nextHit = 0; int shots = 0, swings = 0; var was = Brawl.Do.Square;
+                Clean(); Stand(street, 90); var a = Man(street + new Vector3(2.2f, 0, 0), 270, 6); yield return Play(0.3f); fistsOn = true; var b = StartBrawl(a, true); b.Temper = 1; b.Skill = 0.6f; b.Hp = b.Full = 90; healthy = false; Save.hp = 100; float t0 = Time.time, nextHit = 0; int shots = 0, swings = 0; var was = Scuffle.Do.Square;
                 while (Time.time - t0 < 40 && !b.Beaten && brawls.Contains(b))
                 {
-                    Save.wanted = 0; Save.hp = Mathf.Max(Save.hp, 45); if (b.Now == Brawl.Do.Swing && was != b.Now) swings++; was = b.Now; fistBlock = b.Now == Brawl.Do.Swing && !b.Landed && shots % 2 == 0;
+                    Save.wanted = 0; Save.hp = Mathf.Max(Save.hp, 45); if (b.Now == Scuffle.Do.Swing && was != b.Now) swings++; was = b.Now; fistBlock = b.Now == Scuffle.Do.Swing && !b.Landed && shots % 2 == 0;
                     if (Time.time > nextHit && !fistBlock) { nextHit = Time.time + 0.55f; PressPunch(true); yield return null; PressPunch(false); }
                     if (!eyes && Time.time - t0 > 1.5f + shots * 2.2f && shots < 4) { yield return Still("1413-fight-" + shots++); }
                     yield return null;
@@ -98,8 +98,8 @@ namespace PocketPet
 
             // Somebody with no stomach for it.
             {
-                Clean(); Stand(street, 90); var a = Man(street + new Vector3(1.1f, 0, 0), 270, 7); yield return Play(0.3f); fistsOn = true; var b = StartBrawl(a, false, true); b.Temper = 0; b.NextAt = Time.time + 99; b.Skill = 0; for (int i = 0; i < 12 && b.Now != Brawl.Do.Quit; i++) { StartPunch(FistHands.Move.HookRight); yield return Play(0.75f); }
-                Check("some give up", b.Now == Brawl.Do.Quit, b.Now.ToString()); yield return Play(0.6f); if (!eyes) Side(new Vector3(1.8f, 1.6f, -0.2f), 1.2f, 45); yield return Still((n0 + 16) + "-gives-up"); if (!eyes) Back(90); yield return Play(4.5f); Check("and leave", !brawls.Contains(b));
+                Clean(); Stand(street, 90); var a = Man(street + new Vector3(1.1f, 0, 0), 270, 7); yield return Play(0.3f); fistsOn = true; var b = StartBrawl(a, false, true); b.Temper = 0; b.NextAt = Time.time + 99; b.Skill = 0; for (int i = 0; i < 12 && b.Now != Scuffle.Do.Quit; i++) { StartPunch(FistHands.Move.HookRight); yield return Play(0.75f); }
+                Check("some give up", b.Now == Scuffle.Do.Quit, b.Now.ToString()); yield return Play(0.6f); if (!eyes) Side(new Vector3(1.8f, 1.6f, -0.2f), 1.2f, 45); yield return Still((n0 + 16) + "-gives-up"); if (!eyes) Back(90); yield return Play(4.5f); Check("and leave", !brawls.Contains(b));
             }
 
             if (!eyes)

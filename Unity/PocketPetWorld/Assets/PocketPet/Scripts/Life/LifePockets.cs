@@ -9,7 +9,7 @@ namespace PocketPet
     /// then they've got you by the wrist.
     public partial class Life
     {
-        Avatar mark; string markHas; bool pickHeld; float pickIn, pickFelt, markLooked, wristUntil; Vector3 markWas; float markSpeed; Brawl wrist;
+        Avatar mark; string markHas; bool pickHeld; float pickIn, pickFelt, markLooked, wristUntil; Vector3 markWas; float markSpeed; Scuffle wrist;
         readonly List<(Avatar who, float at)> pats = new List<(Avatar, float)>(); readonly Dictionary<Avatar, float> picked = new Dictionary<Avatar, float>();
         RectTransform pickUi; Image pocketImg, markImg, pickRing, feltRing; string markPic = "wallet";
         static readonly string[] PatLines = { "My wallet. Where's my wallet?", "Wait. I had it a second ago.", "Somebody took my... Hey!", "No, no, no. It's gone." };
@@ -87,7 +87,7 @@ namespace PocketPet
         void Felt()
         {
             var a = mark; mark = null; pickHeld = false; pickIn = pickFelt = 0; picked[a] = Time.time + 600; wristUntil = Time.time + 2.5f; NpcLine(a, Pick(FeltLines), 2.6f); Sfx("slap", 0.7f); Rig.KickBy(0.9f, Random.Range(-1f, 1f)); Remember(a, "robbed", 0.5f);
-            var b = StartBrawl(a, true, true); if (b == null) return; fistsOn = true; fistUpUntil = Time.time + 9; b.Now = Brawl.Do.Grip; b.Since = Time.time; b.For = 1.7f; b.TheyBegan = false; Witnessed(a.transform.position, 9, false); Crowd(a.transform.position);
+            var b = StartBrawl(a, true, true); if (b == null) return; fistsOn = true; fistUpUntil = Time.time + 9; b.Now = Scuffle.Do.Grip; b.Since = Time.time; b.For = 1.7f; b.TheyBegan = false; Witnessed(a.transform.position, 9, false); Crowd(a.transform.position);
         }
     }
 }

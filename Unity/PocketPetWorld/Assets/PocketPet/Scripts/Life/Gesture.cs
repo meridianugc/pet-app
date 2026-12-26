@@ -10,7 +10,7 @@ namespace PocketPet
     [DefaultExecutionOrder(60)]
     public class Gesture : MonoBehaviour
     {
-        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim, Film, Watch, Tie, Wave, HoldLeft, HoldRight, Push }
+        public enum Kind { None, Type, Text, Call, Write, Count, Shake, Point, Wipe, Repair, Lift, Knock, Clipboard, Talk, Carry, Rail, Arms, Sip, Box, Pour, Swipe, Salute, Attention, Rest, Jacks, Pushup, Aim, Film, Watch, Tie, Wave, HoldLeft, HoldRight, Push, Strum, Cup, Clap, Preach }
 
         public Kind Now { get; private set; }
         /// Where the hands go (a keyboard, a counter, a door, the other person's hand). Null = in front of you.
@@ -51,6 +51,10 @@ namespace PocketPet
         public void Press(Vector3 at) { pressAt = at; pressT = 0; }
 
         public void Restart() { found = false; }
+
+        /// Where a guitar sits against the body, and which way its neck points (LateUpdate order: StreetFolk puts it there).
+        public static Vector3 GuitarAt(Vector3 chest, Vector3 up, Vector3 fwd, Vector3 right) => chest - up * 0.17f + fwd * 0.20f + right * 0.07f;
+        public static Vector3 GuitarNeck(Vector3 up, Vector3 right) => (-right * 0.93f + up * 0.37f).normalized;
 
         void Find()
         {
@@ -134,6 +138,36 @@ namespace PocketPet
                     {
                         var hand = (head != null ? head.position : chest + up * 0.3f) + right * (0.3f + Mathf.Sin(t * 9f) * 0.08f) + up * 0.08f + fwd * 0.14f;
                         Reach(uaR, laR, fistR, hand, chest + right * 0.7f - up * 0.3f, w);
+                        break;
+                    }
+                    case Kind.Strum:
+                    {
+                        // A guitar across the chest: the left hand walks up and down the neck, the right one brushes the strings.
+                        var c = GuitarAt(chest, up, fwd, right); var neck = GuitarNeck(up, right); float beat = Mathf.Sin(t * 8.4f);
+                        float fret = 0.44f + 0.07f * Mathf.Sin(Mathf.Floor(t * 0.7f) * 2.4f);
+                        Reach(uaL, laL, fistL, c + neck * fret - up * 0.035f + fwd * 0.03f, chest - right * 0.6f - up * 0.5f, w);
+                        Reach(uaR, laR, fistR, c - neck * 0.09f + fwd * 0.07f + up * (0.02f + beat * 0.05f), chest + right * 0.6f - up * 0.25f, w);
+                        Look(-12, -14 + Mathf.Sin(t * 0.6f) * 12, w);
+                        break;
+                    }
+                    case Kind.Cup:
+                    {
+                        // One hand out with a paper cup in it.
+                        Reach(uaR, laR, fistR, chest + fwd * (0.40f + Mathf.Sin(t * 2.2f) * 0.012f) + right * 0.1f - up * 0.13f, chest + right * 0.45f - up * 0.5f, w);
+                        break;
+                    }
+                    case Kind.Clap:
+                    {
+                        float apart = Mathf.Abs(Mathf.Sin(t * 9f)) * 0.13f + 0.02f; var c = chest + fwd * 0.33f - up * 0.02f;
+                        Two(c - right * apart, c + right * apart, w);
+                        break;
+                    }
+                    case Kind.Preach:
+                    {
+                        // A book in the left hand, the right one making the point.
+                        Reach(uaL, laL, fistL, chest + fwd * 0.3f - up * 0.1f - right * 0.1f, chest - right * 0.5f - up * 0.6f, w);
+                        float high = Mathf.PerlinNoise(t * 0.8f, seed); var c = (head != null ? head.position : chest) + right * 0.27f + fwd * 0.26f + up * Mathf.Lerp(-0.25f, 0.22f, high) + up * Mathf.Sin(t * 6) * 0.03f;
+                        Reach(uaR, laR, fistR, c, chest + right * 0.6f - up * 0.4f, w);
                         break;
                     }
                     case Kind.HoldLeft: Reach(uaL, laL, fistL, At ?? chest - right * 0.3f - up * 0.5f, chest - right * 0.5f - up * 0.6f - fwd * 0.2f, w); break;

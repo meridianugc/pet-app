@@ -9,7 +9,7 @@ namespace PocketPet
     /// holding their jaw, and leave. Fitness is how hard you hit, Fighting is how well.
     public partial class Life
     {
-        class Brawl
+        class Scuffle
         {
             public enum Do { Square, Guard, Swing, Reel, Held, Fly, Floor, Quit, Shove, Talk, Grip }
             public Avatar Who; public Taken Hold; public Townie Friend;
@@ -20,11 +20,11 @@ namespace PocketPet
             public bool Up => Who != null && !Beaten && Now != Do.Quit;
         }
 
-        readonly List<Brawl> brawls = new List<Brawl>();
+        readonly List<Scuffle> brawls = new List<Scuffle>();
         bool fistsOn, fistHeld, fistBlock, fistDone, fistTapped, floored;
         float fistDownAt, fistFrom = -9, fistFor, fistWind = 1, reelUntil, fistUpUntil, fistCallAt, tookHoldAt;
         FistHands.Move fistMove, fistNext;
-        Vector3 yourPush; Brawl collar;                 // whose shirt you've got hold of
+        Vector3 yourPush; Scuffle collar;                 // whose shirt you've got hold of
         readonly List<FistHands.Move> chain = new List<FistHands.Move>(); float chainAt;
         Avatar fistFor_;                                // who the fist button would square up to
 
@@ -52,15 +52,15 @@ namespace PocketPet
 
         /// Whether somebody could end up in a fight with you: not your crew, not whoever you're online with, not somebody with a gun.
         bool Fightable(Avatar a) => a != null && a != You.Look && a != mate && a.isActiveAndEnabled && a.Real && !a.Limp && !foes.Exists(f => f.Body == a) && !allies.Exists(m => m.Body == a);
-        Brawl BrawlOf(Avatar a) => brawls.Find(b => b.Who == a);
+        Scuffle BrawlOf(Avatar a) => brawls.Find(b => b.Who == a);
 
         /// Puts somebody in a fight with you. The one way in, whoever starts it.
-        Brawl StartBrawl(Avatar who, bool theySwingFirst, bool quietly = false)
+        Scuffle StartBrawl(Avatar who, bool theySwingFirst, bool quietly = false)
         {
-            var b = BrawlOf(who); if (b != null) { if (b.Now == Brawl.Do.Talk || b.Now == Brawl.Do.Shove) { b.Now = Brawl.Do.Square; b.NextAt = Time.time + 0.35f; b.TheyBegan |= theySwingFirst; } return b; }
+            var b = BrawlOf(who); if (b != null) { if (b.Now == Scuffle.Do.Talk || b.Now == Scuffle.Do.Shove) { b.Now = Scuffle.Do.Square; b.NextAt = Time.time + 0.35f; b.TheyBegan |= theySwingFirst; } return b; }
             if (!Fightable(who)) return null;
             float skill = Mathf.Pow(Nature(who, 3), 1.4f), build = Nature(who, 5) * 34 + (who.Female ? 0 : 12);
-            b = new Brawl { Who = who, Hold = Taken.Take(who), Friend = townies.Find(t => t.Look == who), Skill = skill, Temper = Nature(who, 1), Full = 52 + build + skill * 26, TheyBegan = theySwingFirst, NextAt = Time.time + (theySwingFirst ? 0.25f : Random.Range(0.8f, 1.5f)), Flip = Time.time + 1, Mood = Random.value };
+            b = new Scuffle { Who = who, Hold = Taken.Take(who), Friend = townies.Find(t => t.Look == who), Skill = skill, Temper = Nature(who, 1), Full = 52 + build + skill * 26, TheyBegan = theySwingFirst, NextAt = Time.time + (theySwingFirst ? 0.25f : Random.Range(0.8f, 1.5f)), Flip = Time.time + 1, Mood = Random.value };
             b.Hp = b.Full; b.Hold.Gone = () => { Loose(b); brawls.Remove(b); };
             brawls.Add(b); Scared.CanStand = StreetOk;
             if (quietly) return b;
@@ -108,10 +108,10 @@ namespace PocketPet
             if (Mine.Held != null) { Queue(FistHands.Move.Toss); return; }
             if (Punching || Time.time < reelUntil || dying) return;
             var b = InReach(1.35f, 60, out var a) ?? (a != null ? StartBrawl(a, false) : null);
-            if (b == null || !b.Up || b.Now == Brawl.Do.Fly) { fistMove = FistHands.Move.Shove; fistFrom = Time.time; fistFor = 0.45f; fistDone = true; Sfx("punch_air_b", 0.3f); return; }
+            if (b == null || !b.Up || b.Now == Scuffle.Do.Fly) { fistMove = FistHands.Move.Shove; fistFrom = Time.time; fistFor = 0.45f; fistDone = true; Sfx("punch_air_b", 0.3f); return; }
             // Somebody fresh who can fight slips it more often than not.
-            if (b.Now != Brawl.Do.Reel && Random.value < b.Skill * 0.75f * Mathf.Clamp01(b.Hp / b.Full + 0.25f) - FightLevel * 0.04f) { b.Now = Brawl.Do.Shove; b.Since = Time.time; b.For = 0.5f; b.Landed = false; Sfx("punch_block", 0.4f); return; }
-            collar = b; b.Now = Brawl.Do.Held; b.Since = tookHoldAt = Time.time; b.For = 2.1f + FitLevel * 0.12f; Sfx("impactSoft_medium_001", 0.5f); Blame(b, 0.3f);
+            if (b.Now != Scuffle.Do.Reel && Random.value < b.Skill * 0.75f * Mathf.Clamp01(b.Hp / b.Full + 0.25f) - FightLevel * 0.04f) { b.Now = Scuffle.Do.Shove; b.Since = Time.time; b.For = 0.5f; b.Landed = false; Sfx("punch_block", 0.4f); return; }
+            collar = b; b.Now = Scuffle.Do.Held; b.Since = tookHoldAt = Time.time; b.For = 2.1f + FitLevel * 0.12f; Sfx("impactSoft_medium_001", 0.5f); Blame(b, 0.3f);
         }
 
         void Queue(FistHands.Move m) { if (dying || Time.time < reelUntil) return; if (Punching) { if (Time.time > fistFrom + fistFor * 0.4f) fistNext = m; } else StartPunch(m); }
@@ -151,12 +151,12 @@ namespace PocketPet
         // ---------- Landing one ----------
 
         /// The closest person in front of you: somebody you're already fighting first, then anybody.
-        Brawl InReach(float reach, float wide, out Avatar any)
+        Scuffle InReach(float reach, float wide, out Avatar any)
         {
-            any = null; Brawl best = null; float score = float.MaxValue; var me = You.transform.position; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
+            any = null; Scuffle best = null; float score = float.MaxValue; var me = You.transform.position; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
             foreach (var b in brawls)
             {
-                if (b.Who == null || b.Beaten || b.Now == Brawl.Do.Fly) continue;
+                if (b.Who == null || b.Beaten || b.Now == Scuffle.Do.Fly) continue;
                 var to = Flat(b.Pos - me); float d = to.magnitude, off = d > 0.1f ? Vector3.Angle(way, to) : 0; if (d > reach || off > wide || d + off / 60 >= score) continue;
                 score = d + off / 60; best = b; any = b.Who;
             }
@@ -190,7 +190,7 @@ namespace PocketPet
             bool sucker = b == null;
             if (b == null) { b = StartBrawl(a, false); if (b == null) return; NpcLine(a, Pick(Shocked), 2.2f); }
             Blame(b, 0.5f);
-            var toMe = Flat(me - b.Pos).normalized; bool faces = Vector3.Dot(b.Who.transform.forward, toMe) > 0.3f; bool guard = b.Now == Brawl.Do.Guard && faces && m != FistHands.Move.Body;
+            var toMe = Flat(me - b.Pos).normalized; bool faces = Vector3.Dot(b.Who.transform.forward, toMe) > 0.3f; bool guard = b.Now == Scuffle.Do.Guard && faces && m != FistHands.Move.Body;
             if (m == FistHands.Move.Shove) { ShoveThem(b, way, guard ? 1.5f : 2.9f); TrainFight(1); return; }
             float dmg = (arm != null ? arm.Kind.Damage * (m == FistHands.Move.Overhead ? 1.25f : 1) : PunchDamage(m)) * strong; bool special = false;
             chain.Add(m); chainAt = Time.time; int n = chain.Count;
@@ -264,7 +264,7 @@ namespace PocketPet
         void Flash(Avatar who) { Burst(BodyParts.Of(who).Head, Hud.Gold); }
 
         /// Whose fault this is, as far as anybody watching can tell.
-        void Blame(Brawl b, float weight)
+        void Blame(Scuffle b, float weight)
         {
             if (!b.Told) { b.Told = true; Remember(b.Who, "hit", weight); }
             if (b.TheyBegan || Time.time < fistCallAt) return; if (!InPrison) Rap(Crime.Assault); fistCallAt = Time.time + 20;
@@ -273,7 +273,7 @@ namespace PocketPet
 
         // ---------- What it does to them ----------
 
-        void Struck(Brawl b, float dmg, FistHands.Move m, Vector3 dir, bool guard, bool hard)
+        void Struck(Scuffle b, float dmg, FistHands.Move m, Vector3 dir, bool guard, bool hard)
         {
             var who = b.Who; b.Hp -= dmg; b.LastHit = Time.time; var pose = WoundPose.On(who); pose.Jolt(m == FistHands.Move.HookLeft ? Quaternion.Euler(0, 55, 0) * dir : m == FistHands.Move.HookRight ? Quaternion.Euler(0, -55, 0) * dir : dir, guard ? 0.3f : Mathf.Clamp(dmg / 12f, 0.5f, 1.5f));
             if (!guard)
@@ -284,28 +284,28 @@ namespace PocketPet
             if (collar == b) { b.For -= 0.2f; }
             if (b.Hp <= 0) { Drop(b, dir, hard || dmg > 16 ? 0.75f : 0.45f); return; }
             if (guard) { b.GuardUntil = Mathf.Min(b.GuardUntil, Time.time + 0.25f); b.Push = dir * 0.5f; return; }
-            if (b.Now != Brawl.Do.Held) { b.Now = Brawl.Do.Reel; b.Since = Time.time; b.For = Mathf.Clamp(dmg / 28f, 0.22f, 0.85f) * (hard ? 1.3f : 1); } b.Push = dir * Mathf.Clamp(dmg * 0.09f, 0.5f, 2.4f);
+            if (b.Now != Scuffle.Do.Held) { b.Now = Scuffle.Do.Reel; b.Since = Time.time; b.For = Mathf.Clamp(dmg / 28f, 0.22f, 0.85f) * (hard ? 1.3f : 1); } b.Push = dir * Mathf.Clamp(dmg * 0.09f, 0.5f, 2.4f);
             // Had enough. The hot-headed ones never have.
-            if (b.Hp < b.Full * Mathf.Lerp(0.62f, 0.05f, b.Temper) && b.Now != Brawl.Do.Held) Yield(b);
+            if (b.Hp < b.Full * Mathf.Lerp(0.62f, 0.05f, b.Temper) && b.Now != Scuffle.Do.Held) Yield(b);
         }
 
-        void ShoveThem(Brawl b, Vector3 dir, float power)
+        void ShoveThem(Scuffle b, Vector3 dir, float power)
         {
-            b.Push = dir * power; b.Now = Brawl.Do.Reel; b.Since = Time.time; b.For = 0.55f; WoundPose.On(b.Who).Jolt(dir, 0.8f); Sfx("impactSoft_medium_001", 0.7f); b.Hp -= 1; b.LastHit = Time.time;
+            b.Push = dir * power; b.Now = Scuffle.Do.Reel; b.Since = Time.time; b.For = 0.55f; WoundPose.On(b.Who).Jolt(dir, 0.8f); Sfx("impactSoft_medium_001", 0.7f); b.Hp -= 1; b.LastHit = Time.time;
         }
 
-        void Yield(Brawl b)
+        void Yield(Scuffle b)
         {
-            b.Now = Brawl.Do.Quit; b.Since = Time.time; b.For = 3.4f; b.Beaten = false; NpcLine(b.Who, Pick(Yields), 2.6f); WoundPose.On(b.Who).Arms = WoundPose.Hands.Up; Hands(b).Ready = false; Hands(b).Take(null); Won(b, 6);
+            b.Now = Scuffle.Do.Quit; b.Since = Time.time; b.For = 3.4f; b.Beaten = false; NpcLine(b.Who, Pick(Yields), 2.6f); WoundPose.On(b.Who).Arms = WoundPose.Hands.Up; Hands(b).Ready = false; Hands(b).Take(null); Won(b, 6);
         }
 
-        void Won(Brawl b, float xp) { TrainFight(xp + b.Skill * 14); Save.fightsWon++; if (!brawls.Exists(o => o != b && o.Up)) fistUpUntil = Time.time + 2.2f; }
+        void Won(Scuffle b, float xp) { TrainFight(xp + b.Skill * 14); Save.fightsWon++; if (!brawls.Exists(o => o != b && o.Up)) fistUpUntil = Time.time + 2.2f; }
 
-        static FistHands Hands(Brawl b) => FistHands.On(b.Who);
+        static FistHands Hands(Scuffle b) => FistHands.On(b.Who);
 
-        void Drop(Brawl b, Vector3 dir, float force)
+        void Drop(Scuffle b, Vector3 dir, float force)
         {
-            if (b.Beaten) return; if (collar == b) collar = null; b.Beaten = true; b.Now = Brawl.Do.Floor; b.Since = Time.time; b.UpAt = Time.time + Random.Range(13f, 22f); b.Hp = 0;
+            if (b.Beaten) return; if (collar == b) collar = null; b.Beaten = true; b.Now = Scuffle.Do.Floor; b.Since = Time.time; b.UpAt = Time.time + Random.Range(13f, 22f); b.Hp = 0;
             var h = Hands(b); h.Now = FistHands.Move.None; h.Ready = false; h.Take(null); WoundPose.Off(b.Who); GunPose.On(b.Who).Crouch = 0; GunPose.On(b.Who).Strafe = false; cryAt = -9; Cry(b.Who, "die", 0.7f);
             Gore.Ragdoll(b.Who, BodyParts.Of(b.Who).Head, dir, force, 0.22f, true); StartCoroutine(Thud(b.Who)); Bruise.On(b.Who).Hit();
             Save.knockedOut++; Won(b, 12); Remember(b.Who, "beat", 1); Save.heat = Mathf.Min(100, Save.heat + (b.TheyBegan ? 0 : 1)); if (!b.TheyBegan) Witnessed(b.Pos, 6, false);
@@ -320,25 +320,25 @@ namespace PocketPet
             StartCoroutine(BeenThrown(b));
         }
 
-        System.Collections.IEnumerator BeenThrown(Brawl b)
+        System.Collections.IEnumerator BeenThrown(Scuffle b)
         {
-            Sfx("punch_air_b", 0.5f); b.Now = Brawl.Do.Fly; b.Since = Time.time; b.For = 9; yield return new WaitForSeconds(0.3f);
+            Sfx("punch_air_b", 0.5f); b.Now = Scuffle.Do.Fly; b.Since = Time.time; b.For = 9; yield return new WaitForSeconds(0.3f);
             if (b.Who == null || !brawls.Contains(b)) yield break;
             var way = (You.transform.forward * 0.75f + You.transform.right * 0.65f).normalized; b.Hp -= 9 + FitLevel * 1.4f; Blame(b, 0.5f); TrainFight(4); b.LastHit = Time.time;
             if (b.Hp <= 0) { Drop(b, way, 1.15f); yield break; }
             // Off their feet, but not out: down for a moment and back up.
-            b.Push = Vector3.zero; b.Now = Brawl.Do.Floor; b.Since = Time.time; b.UpAt = Time.time + Random.Range(2.4f, 3.6f); var h = Hands(b); h.Ready = false; h.Now = FistHands.Move.None; h.Take(null); WoundPose.Off(b.Who); GunPose.On(b.Who).Crouch = 0;
+            b.Push = Vector3.zero; b.Now = Scuffle.Do.Floor; b.Since = Time.time; b.UpAt = Time.time + Random.Range(2.4f, 3.6f); var h = Hands(b); h.Ready = false; h.Now = FistHands.Move.None; h.Take(null); WoundPose.Off(b.Who); GunPose.On(b.Who).Crouch = 0;
             Cry(b.Who, "hurt", 0.7f); Gore.Ragdoll(b.Who, BodyParts.Of(b.Who).Chest, way, 1.15f, 0.7f, true); StartCoroutine(Thud(b.Who));
         }
 
         void LetGoCollar(bool broke)
         {
-            var b = collar; collar = null; if (b == null || b.Now != Brawl.Do.Held) return; b.Now = Brawl.Do.Square; b.NextAt = Time.time + (broke ? 0.1f : 0.6f); if (broke) { b.Now = Brawl.Do.Shove; b.Since = Time.time; b.For = 0.5f; b.Landed = false; }
+            var b = collar; collar = null; if (b == null || b.Now != Scuffle.Do.Held) return; b.Now = Scuffle.Do.Square; b.NextAt = Time.time + (broke ? 0.1f : 0.6f); if (broke) { b.Now = Scuffle.Do.Shove; b.Since = Time.time; b.For = 0.5f; b.Landed = false; }
         }
 
         // ---------- What they do to you ----------
 
-        void HitYou(Brawl b, float dmg, FistHands.Move m, Makeshift arm)
+        void HitYou(Scuffle b, float dmg, FistHands.Move m, Makeshift arm)
         {
             var dir = Flat(You.transform.position - b.Pos).normalized; bool faces = Vector3.Dot(You.transform.forward, -dir) > 0.25f; var parts = BodyParts.Of(You.Look); fistUpUntil = Time.time + 9;
             if (m == FistHands.Move.Shove)
@@ -357,11 +357,11 @@ namespace PocketPet
         }
 
         /// Out cold on the sidewalk. You wake up where you fell, with a headache and everything still in your pockets.
-        void Floored(Brawl by, Vector3 dir)
+        void Floored(Scuffle by, Vector3 dir)
         {
             if (dying) return; Save.hp = 1; dying = floored = true; firing = false; fistBlock = fistHeld = false; collar = null; Mine.Take(null); Mine.Ready = false; Mine.Now = FistHands.Move.None; Save.fightsLost++; Save.eyeBruise = 1; Bruise.On(You.Look).Set(1);
             Gore.Ragdoll(You.Look, BodyParts.Of(You.Look).Head, dir, 0.7f, 0.2f, true); StartCoroutine(Thud(You.Look)); if (by != null && by.Who != null) NpcLine(by.Who, Pick(Winners), 2.6f);
-            foreach (var b in brawls) if (b.Up) { b.Now = Brawl.Do.Talk; b.Since = Time.time; b.For = 1.8f; }
+            foreach (var b in brawls) if (b.Up) { b.Now = Scuffle.Do.Talk; b.Since = Time.time; b.For = 1.8f; }
             StartCoroutine(WakeUp());
         }
 
@@ -377,10 +377,10 @@ namespace PocketPet
 
         // ---------- Every frame ----------
 
-        void Loose(Brawl b) { if (collar == b) collar = null; if (b.Who != null && b.Who.TryGetComponent<FistHands>(out var h)) { h.Now = FistHands.Move.None; h.Ready = false; h.Take(null); } }
+        void Loose(Scuffle b) { if (collar == b) collar = null; if (b.Who != null && b.Who.TryGetComponent<FistHands>(out var h)) { h.Now = FistHands.Move.None; h.Ready = false; h.Take(null); } }
 
         /// Done with you. They go back to what they were doing, in whatever state they're in.
-        void Release(Brawl b, Scared.Doing how, float quiet)
+        void Release(Scuffle b, Scared.Doing how, float quiet)
         {
             brawls.Remove(b); if (b.Who == null) return; Loose(b); WoundPose.Off(b.Who); GunPose.On(b.Who).Crouch = 0; GunPose.On(b.Who).Strafe = false; b.Who.SetRate(1); if (b.Hold != null) b.Hold.Free(how, You.transform.position, quiet);
         }
@@ -414,7 +414,7 @@ namespace PocketPet
         void FaceThem(float dt)
         {
             Avatar who = null; float best = 5.5f * 5.5f; var me = You.transform.position;
-            foreach (var b in brawls) if (b.Up && b.Now != Brawl.Do.Talk) { float d = Flat(b.Pos - me).sqrMagnitude; if (d < best) { best = d; who = b.Who; } }
+            foreach (var b in brawls) if (b.Up && b.Now != Scuffle.Do.Talk) { float d = Flat(b.Pos - me).sqrMagnitude; if (d < best) { best = d; who = b.Who; } }
             Mine.On_ = collar != null ? collar.Who : who ?? fistFor_;
             You.Cap = collar != null ? 0.9f : fistBlock ? 1.5f : Punching ? 2.0f : You.Run ? 99 : 2.7f;
             if (who == null) return; var to = Flat(who.transform.position - me); float yaw = Quaternion.LookRotation(to + Vector3.forward * 1e-4f).eulerAngles.y, off = Mathf.DeltaAngle(Rig.Yaw, yaw);
@@ -435,21 +435,21 @@ namespace PocketPet
             return false;
         }
 
-        void Shift(Brawl b, Vector3 step)
+        void Shift(Scuffle b, Vector3 step)
         {
             if (step.sqrMagnitude < 1e-9f) return; var t = b.Who.transform; var q = t.position + step; if (GroundOk(q)) { t.position = q; return; }
             var x = new Vector3(step.x, 0, 0); var z = new Vector3(0, 0, step.z); if (GroundOk(t.position + x)) t.position += x; else if (GroundOk(t.position + z)) t.position += z;
         }
 
-        void BrawlTick(Brawl b, float dt)
+        void BrawlTick(Scuffle b, float dt)
         {
             if (b.Who == null) { brawls.Remove(b); return; }
             float now = Time.time, age = now - b.Since; var who = b.Who; var me = You.transform.position; var to = Flat(me - b.Pos); float d = to.magnitude; var toward = d > 0.02f ? to / d : who.transform.forward; var h = Hands(b); var pose = WoundPose.On(who);
-            if (b.Now == Brawl.Do.Floor)
+            if (b.Now == Scuffle.Do.Floor)
             {
                 if (now < b.UpAt) return; bool out_ = b.Beaten; if (out_ && d < 5 && now < b.UpAt + 25) return;        // not while you're standing over them
                 Gore.GetUp(who); who.Play("standup", true, false); if (out_) { who.StartCoroutine(Hurting(who)); Release(b, Scared.Doing.Run, 5); return; }
-                b.Now = Brawl.Do.Square; b.NextAt = now + 0.9f; b.Since = now; if (b.Temper < 0.5f) Yield(b); return;
+                b.Now = Scuffle.Do.Square; b.NextAt = now + 0.9f; b.Since = now; if (b.Temper < 0.5f) Yield(b); return;
             }
             if (who.Limp) return;
             h.On_ = You.Look; h.Tired = 1 - Mathf.Clamp01(b.Hp / b.Full);
@@ -458,51 +458,51 @@ namespace PocketPet
             bool yours = !dying && !InCar && InFightReach(d);
             switch (b.Now)
             {
-                case Brawl.Do.Talk:
+                case Scuffle.Do.Talk:
                     ready = false; if (age > b.For) { Release(b, Scared.Doing.Watch, 0); return; } break;
-                case Brawl.Do.Quit:
+                case Scuffle.Do.Quit:
                     ready = false; if (d < 4 && age > 0.6f) { move = -toward; speed = 1.6f; }
                     if (age > b.For) { Release(b, Scared.Doing.Run, 6); return; } break;
-                case Brawl.Do.Grip:
+                case Scuffle.Do.Grip:
                     // They've got your wrist. A shove or a punch gets you out of it, or they let go to hit you.
                     show = FistHands.Move.Hold; st = 1; if (d > 0.85f) { move = toward; speed = 3.2f; } if (age > 0.25f && !(b.LastHit > b.Since)) reelUntil = Mathf.Min(reelUntil, now); You.Cap = 0.4f;
-                    if (b.LastHit > b.Since || age > b.For) { b.Now = b.LastHit > b.Since ? Brawl.Do.Reel : Brawl.Do.Square; b.Since = now; b.For = 0.5f; b.NextAt = now + 0.2f; if (b.Temper < 0.3f) { Release(b, Scared.Doing.Call, 9); return; } } break;
-                case Brawl.Do.Reel:
-                    if (age > b.For) { b.Now = Random.value < 0.3f + b.Skill * 0.5f ? Brawl.Do.Guard : Brawl.Do.Square; b.Since = now; b.GuardUntil = now + Random.Range(0.5f, 1.2f); b.NextAt = Mathf.Max(b.NextAt, now + Mathf.Lerp(0.7f, 0.15f, b.Skill)); } break;
-                case Brawl.Do.Held:
-                    if (collar != b) { b.Now = Brawl.Do.Square; break; }
+                    if (b.LastHit > b.Since || age > b.For) { b.Now = b.LastHit > b.Since ? Scuffle.Do.Reel : Scuffle.Do.Square; b.Since = now; b.For = 0.5f; b.NextAt = now + 0.2f; if (b.Temper < 0.3f) { Release(b, Scared.Doing.Call, 9); return; } } break;
+                case Scuffle.Do.Reel:
+                    if (age > b.For) { b.Now = Random.value < 0.3f + b.Skill * 0.5f ? Scuffle.Do.Guard : Scuffle.Do.Square; b.Since = now; b.GuardUntil = now + Random.Range(0.5f, 1.2f); b.NextAt = Mathf.Max(b.NextAt, now + Mathf.Lerp(0.7f, 0.15f, b.Skill)); } break;
+                case Scuffle.Do.Held:
+                    if (collar != b) { b.Now = Scuffle.Do.Square; break; }
                     // In your hands: dragged along in front of you, pulling at your wrists.
                     strafe = false; var spot = me + You.transform.forward * 0.72f; Shift(b, Flat(spot - b.Pos) * Mathf.Min(1, dt * 12)); show = FistHands.Move.Block; pose.Arch = Mathf.MoveTowards(pose.Arch, 0.35f, dt * 2);
                     if (age > b.For) { pose.Arch = 0; LetGoCollar(true); Sfx("punch_block", 0.5f); } break;
-                case Brawl.Do.Fly: strafe = false; break;
-                case Brawl.Do.Guard: case Brawl.Do.Square:
-                    if (b.Now == Brawl.Do.Guard) { show = FistHands.Move.Block; if (now > b.GuardUntil) { b.Now = Brawl.Do.Square; b.Since = now; } }
+                case Scuffle.Do.Fly: strafe = false; break;
+                case Scuffle.Do.Guard: case Scuffle.Do.Square:
+                    if (b.Now == Scuffle.Do.Guard) { show = FistHands.Move.Block; if (now > b.GuardUntil) { b.Now = Scuffle.Do.Square; b.Since = now; } }
                     if (dying) break;
                     if (d > 16 || d > 7 && (now - b.LastHit > Mathf.Lerp(2, 9, b.Temper))) { if (d < 22) NpcLine(who, Pick(Gave), 2.4f); Release(b, Scared.Doing.Watch, 0); return; }
                     if (InCar || gunOut && !b.Beaten && d < 14 && b.Temper < 0.96f) { if (gunOut) { NpcLine(who, "Gun! Gun!", 2); Release(b, Scared.Doing.Run, 14); Alarm(me); } else Release(b, Scared.Doing.Watch, 0); return; }
                     float want = b.NextAt < now + 0.25f ? 0.98f : 1.55f + b.Mood * 0.35f;
                     if (d > want + 0.18f) { move = toward; speed = d > 3.4f ? 3.6f : 1.9f; } else if (d < want - 0.35f) { move = -toward; speed = 1.4f; } else { if (now > b.Flip) { b.Strafe = -b.Strafe; b.Flip = now + Random.Range(0.8f, 2.4f); } move = Vector3.Cross(Vector3.up, toward) * b.Strafe; speed = 0.75f + b.Skill * 0.4f; }
                     // Hands up when they see it coming. The good ones usually do.
-                    if (b.Now == Brawl.Do.Square && Punching && !fistDone && d < 1.8f && Mine.On_ == who && now - fistFrom < 0.12f && Random.value < (0.1f + b.Skill * 0.62f) * dt * 14) { b.Now = Brawl.Do.Guard; b.Since = now; b.GuardUntil = now + Random.Range(0.4f, 0.9f); }
-                    int busy = 0; foreach (var o in brawls) if (o != b && (o.Now == Brawl.Do.Swing || o.Now == Brawl.Do.Shove)) busy++;
+                    if (b.Now == Scuffle.Do.Square && Punching && !fistDone && d < 1.8f && Mine.On_ == who && now - fistFrom < 0.12f && Random.value < (0.1f + b.Skill * 0.62f) * dt * 14) { b.Now = Scuffle.Do.Guard; b.Since = now; b.GuardUntil = now + Random.Range(0.4f, 0.9f); }
+                    int busy = 0; foreach (var o in brawls) if (o != b && (o.Now == Scuffle.Do.Swing || o.Now == Scuffle.Do.Shove)) busy++;
                     if (yours && d < 1.3f && now > b.NextAt && busy == 0 && collar == null && now > reelUntil + 0.12f) { if (b.Left <= 0) b.Left = Random.value < 0.25f + b.Skill * 0.6f ? Random.Range(2, 4) : 1; NextSwing(b); }
                     break;
-                case Brawl.Do.Shove:
+                case Scuffle.Do.Shove:
                     show = FistHands.Move.Shove; st = Mathf.Clamp01(age / b.For); if (st < 0.42f && d > 0.9f) { move = toward; speed = 2.6f; }
                     if (!b.Landed && st >= 0.44f) { b.Landed = true; if (d < 1.45f && yours) HitYou(b, 0, FistHands.Move.Shove, null); }
-                    if (age > b.For) { if (b.OnlyShoves && b.Hp >= b.Full) { b.Now = Brawl.Do.Talk; b.For = 2.6f; } else { b.Now = Brawl.Do.Square; b.NextAt = now + 0.5f; } b.Since = now; }
+                    if (age > b.For) { if (b.OnlyShoves && b.Hp >= b.Full) { b.Now = Scuffle.Do.Talk; b.For = 2.6f; } else { b.Now = Scuffle.Do.Square; b.NextAt = now + 0.5f; } b.Since = now; }
                     break;
-                case Brawl.Do.Swing:
+                case Scuffle.Do.Swing:
                     show = b.Move; st = Mathf.Clamp01(age / b.For); if (st < 0.42f && d > 0.98f) { move = toward; speed = 2.4f; }
                     if (!b.Landed && st >= 0.45f)
                     {
                         b.Landed = true; float reach = h.Held != null ? h.Held.Kind.Reach : 1.35f;
                         if (yours && d < reach && Vector3.Dot(who.transform.forward, toward) > 0.6f) { float dmg = (h.Held != null ? h.Held.Kind.Damage * 0.62f : PunchDamage(b.Move) * 0.72f) * Mathf.Lerp(0.7f, 1.35f, b.Skill) * (0.8f + b.Full / 220f); HitYou(b, dmg, b.Move, h.Held); if (h.Held != null && --h.Held.Left <= 0) { var a = h.Held; h.Lose(); a.Break(BodyParts.Of(You.Look).Head); } if (dying) return; }
                     }
-                    if (age > b.For) { b.Since = now; if (--b.Left > 0 && d < 1.7f) NextSwing(b); else { b.Now = Brawl.Do.Square; b.NextAt = now + Mathf.Lerp(1.9f, 0.75f, b.Skill) * Random.Range(0.7f, 1.4f); b.Mood = Random.value; } }
+                    if (age > b.For) { b.Since = now; if (--b.Left > 0 && d < 1.7f) NextSwing(b); else { b.Now = Scuffle.Do.Square; b.NextAt = now + Mathf.Lerp(1.9f, 0.75f, b.Skill) * Random.Range(0.7f, 1.4f); b.Mood = Random.value; } }
                     break;
             }
-            if (d < 0.74f && b.Now != Brawl.Do.Held && d > 0.01f) Shift(b, -toward * Mathf.Min(0.74f - d, dt * 2.4f));
+            if (d < 0.74f && b.Now != Scuffle.Do.Held && d > 0.01f) Shift(b, -toward * Mathf.Min(0.74f - d, dt * 2.4f));
             if (speed > 0) Shift(b, move * speed * dt);
             if (face && toward.sqrMagnitude > 0.5f) who.transform.rotation = Quaternion.Slerp(who.transform.rotation, Quaternion.LookRotation(toward), dt * 9);
             who.Play(speed > 2.8f ? "run" : speed > 0.2f ? "walk" : "idle", false, true); who.SetRate(speed > 0.2f && speed < 2.8f ? Mathf.Clamp(speed / 1.4f, 0.6f, 1.4f) : 1);
@@ -511,14 +511,14 @@ namespace PocketPet
 
         static bool InFightReach(float d) => d < 3;
 
-        void NextSwing(Brawl b)
+        void NextSwing(Scuffle b)
         {
-            bool armed = Hands(b).Held != null; float roll = Random.value; b.Now = Brawl.Do.Swing; b.Since = Time.time; b.Landed = false;
+            bool armed = Hands(b).Held != null; float roll = Random.value; b.Now = Scuffle.Do.Swing; b.Since = Time.time; b.Landed = false;
             b.Move = armed ? roll < 0.45f ? FistHands.Move.Swing : roll < 0.75f ? FistHands.Move.SwingBack : FistHands.Move.Overhead
                 : b.Skill > 0.55f ? roll < 0.38f ? FistHands.Move.Jab : roll < 0.62f ? FistHands.Move.Cross : roll < 0.78f ? FistHands.Move.HookLeft : roll < 0.9f ? FistHands.Move.Body : FistHands.Move.Uppercut
                 : roll < 0.45f ? FistHands.Move.HookRight : roll < 0.7f ? FistHands.Move.Cross : FistHands.Move.HookLeft;       // no idea, big swings
             b.For = (armed ? Hands(b).Held.Kind.Rate * 1.25f : PunchTime(b.Move)) * Mathf.Lerp(1.75f, 1.2f, b.Skill); Sfx("punch_air", 0.22f);
-            if (!armed && b.Hp < b.Full * 0.55f && Random.value < 0.2f) { b.Now = Brawl.Do.Shove; b.For = 0.55f; }
+            if (!armed && b.Hp < b.Full * 0.55f && Random.value < 0.2f) { b.Now = Scuffle.Do.Shove; b.For = 0.55f; }
         }
 
         /// Back on their feet with a hand to the face.

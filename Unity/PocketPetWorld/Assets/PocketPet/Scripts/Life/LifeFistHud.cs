@@ -41,7 +41,7 @@ namespace PocketPet
             Show(pickImg, free && scrapNear != null && Mine.Held == null); if (pickImg.gameObject.activeSelf) { SetIcon(pickImg, ref pickPic, scrapNear.Kind.Icon, "Pick up"); if (!fistsOn) AtCorner(pickImg, 404, 300, 46); else AtCorner(pickImg, 404, 430, 46); }
 
             // How the one you're facing is holding up.
-            Brawl who = null; if (free) foreach (var b in brawls) if (b.Up && b.Now != Brawl.Do.Talk && Flat(b.Pos - You.transform.position).sqrMagnitude < 36 && (who == null || Flat(b.Pos - You.transform.position).sqrMagnitude < Flat(who.Pos - You.transform.position).sqrMagnitude)) who = b;
+            Scuffle who = null; if (free) foreach (var b in brawls) if (b.Up && b.Now != Scuffle.Do.Talk && Flat(b.Pos - You.transform.position).sqrMagnitude < 36 && (who == null || Flat(b.Pos - You.transform.position).sqrMagnitude < Flat(who.Pos - You.transform.position).sqrMagnitude)) who = b;
             bool seen = false; if (who != null && Time.time - who.LastHit < 4) { var p = Rig.Cam.WorldToScreenPoint(BodyParts.Of(who.Who).Head + Vector3.up * 0.34f); if (p.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(Hud.Root, p, null, out var at)) { seen = true; ((RectTransform)foeRing.transform.parent).anchoredPosition = at; foeRing.fillAmount = Mathf.Clamp01(who.Hp / who.Full); } }
             Show(foeRing.transform.parent, seen);
             if (!fistUi.gameObject.activeSelf) return;

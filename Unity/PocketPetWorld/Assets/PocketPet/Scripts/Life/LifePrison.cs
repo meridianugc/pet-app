@@ -43,7 +43,7 @@ namespace PocketPet
 
         // ---------- In and out ----------
 
-        void InOrange(bool orange) { Save.inOrange = orange; if (orange) { You.Look.Rebuild(Save.body, Save.skin, Save.hair, 109, 109, 105, 1, 0); You.Hands?.Restart(); } else You.Restyle(Save); }
+        void InOrange(bool orange) { Save.inOrange = orange; if (orange) { You.Look.Rebuild(Save.body, Save.skin, Save.hair, 110, 110, 105, 1, 0); You.Hands?.Restart(); } else You.Restyle(Save); }
 
         /// Through the gate. fresh: the first time, off the bus; otherwise the game was closed while you were in here.
         void GoInside(bool fresh)
@@ -95,7 +95,7 @@ namespace PocketPet
         void FillPrison()
         {
             EmptyPrison(); var root = pen.transform;
-            foreach (var (name, role, body, skin, hair, cell) in Inmates) { var a = Avatar.Spawn(root, body, skin, hair, 109, 109, name); var c = new Con { Look = a, Name = name, Role = role, Cell = cell }; cons.Add(c); if (name == "Duke" || name == "Tiny") a.transform.localScale = Vector3.one * 1.07f; }
+            foreach (var (name, role, body, skin, hair, cell) in Inmates) { var a = Avatar.Spawn(root, body, skin, hair, 110, 110, name); var c = new Con { Look = a, Name = name, Role = role, Cell = cell }; cons.Add(c); if (name == "Duke" || name == "Tiny") a.transform.localScale = Vector3.one * 1.07f; }
             Vector3 P(float x, float z) => pen.P0(x, 0, z);
             void Guard(string name, string body, int skin, int hair, params Vector3[] round) { var a = Avatar.Spawn(root, body, skin, hair, 102, 102, name); ArmyKit.Hat(a, ArmyKit.Police); cons.Add(new Con { Look = a, Name = name, Guard = true, Round = round, Goal = round[0], Cell = -1, Speed = 1.15f }); }
             Guard("Officer Hollis", "Casual3_Male", 1, 2, P(2.5f, 23.4f)); Guard("Officer Banks", "Casual3_Female", 3, 4, P(28, 25.5f), P(44.5f, 26.5f), P(44.5f, 33.0f), P(47.4f, 38.4f), P(44.5f, 30.0f), P(37.5f, 25.0f), P(30.5f, 29.5f), P(30.5f, 26.5f), P(22.5f, 25.5f), P(16, 30.5f)); Guard("Officer Dunn", "Casual2_Male", 4, 1, P(37.5f, 19.5f), P(18.5f, 19.8f), P(18.0f, 5.0f), P(30.5f, 5.5f), P(48.5f, 8.5f), P(48.0f, 18.5f));
@@ -277,7 +277,7 @@ namespace PocketPet
         /// A guard sees two people swinging and comes to end it.
         void FightWatch(float dt)
         {
-            bool fight = brawls.Exists(b => b.Up && b.Now != Brawl.Do.Talk); if (!fight) { breakAt = -1; return; } if (breakAt < 0) { var g = Watching(You.transform.position, 24); if (g == null) return; breakAt = Time.time + 8.5f; breaker = g.Look; Sfx("whistle", 0.8f); NpcLine(g.Look, "Hey! Break it up!", 2); g.Goal = You.transform.position; g.Running = true; g.There = false; g.Path = null; g.NextAt = Time.time + 12; }
+            bool fight = brawls.Exists(b => b.Up && b.Now != Scuffle.Do.Talk); if (!fight) { breakAt = -1; return; } if (breakAt < 0) { var g = Watching(You.transform.position, 24); if (g == null) return; breakAt = Time.time + 8.5f; breaker = g.Look; Sfx("whistle", 0.8f); NpcLine(g.Look, "Hey! Break it up!", 2); g.Goal = You.transform.position; g.Running = true; g.There = false; g.Path = null; g.NextAt = Time.time + 12; }
             var who = cons.Find(c => c.Look == breaker); if (who != null) { who.Goal = You.transform.position - Flat(You.transform.position - who.Look.transform.position).normalized; who.There = false; } if (Time.time > breakAt || breaker != null && Flat(breaker.transform.position - You.transform.position).magnitude < 1.4f && Time.time > breakAt - 3.5f) { breakAt = -1; StartCoroutine(BackToCell(who, "That's it. You're done for the day.", FightCost)); }
         }
 

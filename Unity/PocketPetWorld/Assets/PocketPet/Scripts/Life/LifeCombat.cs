@@ -122,7 +122,7 @@ namespace PocketPet
             hurt.transform.SetAsFirstSibling();
 
             SetUpFightHud();
-            SetUpFists(); SetUpPockets(); SetUpBurglar(); SetUpJail();
+            SetUpFists(); SetUpPockets(); SetUpBurglar(); SetUpJail(); Brawl = (who, theyBegin) => { if (this != null && who != null) StartBrawl(who, theyBegin); };
             SetUpOutfitters();
         }
 
@@ -203,7 +203,7 @@ namespace PocketPet
             StealthTick(dt, show);
             FoesTick(dt);
             KnifeTick(dt, show);
-            FistTick(dt); BumpTick(dt); ScrapTick(dt); StickTick(dt); SwagTick(); PocketTick(dt); BurglarTick(dt); JailTick(dt); FistHudTick();
+            FistTick(dt); ShoveTick(dt); ScrapTick(dt); StickTick(dt); SwagTick(); PocketTick(dt); BurglarTick(dt); JailTick(dt); FistHudTick();
             BodiesTick(dt, show);
             ChaseTick(dt);
             PoliceTick(dt);
