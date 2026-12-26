@@ -1,0 +1,96 @@
+-- elevator to level 4
+PASS  elevator to level 4 started
+PASS  elevator to level 4 finished  (22.2 s, 11.5 s out of sight)
+PASS  elevator to level 4: out of sight at least 4 s
+PASS  elevator to level 4: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 182 ms)
+PASS  elevator to level 4: feet on the floor  (0.00)
+PASS  elevator to level 4: standing where you can walk
+PASS  locked without the key
+FAIL  the door is open for good
+-- cart down
+PASS  cart down started
+PASS  cart down finished  (14.0 s, 8.5 s out of sight)
+PASS  cart down: out of sight at least 4 s
+PASS  cart down: nothing down here borrows a shape from the town  (0 )
+PASS  cart down: on level 5  (at (3.3, 0.0, 32.4), longest piece 9 ms)
+PASS  cart down: feet on the floor  (0.00)
+PASS  cart down: standing where you can walk
+PASS  no more lamps lit than a phone draws  (24 lit)
+PASS  diner: built and open as you walk up  (0.3 s after standing at the door)
+PASS  diner: you can walk in to dinercounter
+PASS  diner: you can walk in to jukebox
+PASS  movie: built and open as you walk up  (0.2 s after standing at the door)
+PASS  movie: you can walk in to popcorn
+PASS  movie: you can walk in to film
+PASS  office: built and open as you walk up  (0.3 s after standing at the door)
+PASS  office: you can walk in to permits
+PASS  office: you can walk in to plans
+PASS  hotel: built and open as you walk up  (0.3 s after standing at the door)
+PASS  hotel: you can walk in to frontdesk
+PASS  hotel: you can walk in to hotelbed
+PASS  hotel: you can walk in to dnd
+PASS  bank: built and open as you walk up  (0.3 s after standing at the door)
+PASS  bank: you can walk in to teller
+PASS  bank: you can walk in to deeds
+PASS  bank: you can walk in to bankvault
+PASS  no building takes longer than a walk to the door  (0.3 s)
+PASS  the bank dial is up
+PASS  can pick $10,000  (In at window three, out at window three. The bank keeps 15%. No heat: nobody's looking.)
+PASS  washed  ($8500)
+PASS  ten thousand a day
+PASS  the vault dial is up
+FAIL  the vault can be walked into
+PASS  first time in the vault  ($12000)
+PASS  once a week
+PASS  all five for sale
+PASS  can pick Dot's Diner  ($900 a night. Dot stays. So does the pie.)
+PASS  the diner is yours
+PASS  the hotel's plate
+PASS  can pick The Hollow Hotel  ($2,800 a night. You sleep free. Nobody ever checks out.)
+PASS  two of them
+PASS  they pay at night
+PASS  sat at the counter
+FAIL  slept down here  (100)
+PASS  permits pay
+PASS  all five mistakes
+PASS  photo 5
+PASS  the police never come
+PASS  the buyer's dial
+PASS  can pick 40 Weed  ($122 a bag, about a third over the street. No heat.)
+PASS  sold for more, no heat  ($4880)
+PASS  bales
+PASS  can pick 25 Weed  (15% under Vic, three stars, straight into your stash. Dirty cash is fine.)
+PASS  a bale
+PASS  papers
+PASS  can pick Stamped passport  (Heat down 18. You were in Portugal all week. Look how tan you are.)
+PASS  cooler  (28)
+PASS  your stall
+PASS  can pick Open  (Sells from your stash all day and all night, 60 bags a day. Your seller keeps 20%. No heat.)
+PASS  the stall sells by itself  (30 bags, $8480)
+PASS  the panel is up
+-- cart up
+PASS  cart up started
+PASS  cart up finished  (12.8 s, 8.2 s out of sight)
+PASS  cart up: out of sight at least 4 s
+PASS  cart up: nothing down here borrows a shape from the town  (0 )
+PASS  cart up: on level 4  (at (53.0, 0.0, 39.8), longest piece 36 ms)
+PASS  cart up: feet on the floor  (0.00)
+PASS  cart up: standing where you can walk
+-- elevator to level 5
+PASS  elevator to level 5 started
+PASS  elevator to level 5 finished  (17.3 s, 6.4 s out of sight)
+PASS  elevator to level 5: out of sight at least 4 s
+PASS  elevator to level 5: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 8 ms)
+PASS  elevator to level 5: feet on the floor  (0.00)
+PASS  elevator to level 5: standing where you can walk
+PASS  the plates remember
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (14.5 s, 6.5 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+3 FAILED
