@@ -1,7 +1,7 @@
-store stocked, memory +3.6 MB
+store stocked, memory +1.5 MB
 ok    cases, people and cameras: 14 cases, 6 people, 4 cameras
-ok    the guard walks his round: 10.4 m, standing 7 of 40 s
-WRONG you notice it yourself
+ok    the guard walks his round: 10.6 m, standing 7 of 40 s
+ok    you notice it yourself
 ok    can photograph The front door: sees 0
 ok    can photograph The guard: sees 1
 ok    can photograph The Halcyon: sees 2
@@ -9,15 +9,36 @@ ok    can photograph The alarm panel: sees 3
 ok    can photograph The alley door: sees 4
 ok    five pictures saved: 5
 ok    planned
-WRONG Sully is there: (1021.50, 0.00, -131.50)
+ok    Sully is there: (1021.50, 0.00, -131.50)
 ok    gear bought
-WRONG loud: they're waiting in the alley
-WRONG quiet: they're waiting in the alley
-WRONG disguise: they're waiting in the alley
-WRONG paid
-WRONG no pictures: the shutter drops: 0.00
-WRONG no pictures: the guard had a gun
+ok    loud: they're waiting in the alley
+ok    loud: on
+ok    loud: inside: Inside
+      loud: 6 cases, $42,137, star $0, 30 s left
+WRONG loud: got the Halcyon
+ok    loud: out the door: Out, wanted 2
+ok    loud: in their car: 1410 m
+ok    loud: got away: 61 s, bag $49,860, in a car False, my car back True, wanted 0
+ok    quiet: they're waiting in the alley
+ok    quiet: on
+ok    quiet: the lock opens
+ok    quiet: the guard is tied up
+ok    quiet: no alarm
+      quiet: 8 cases, $122,575
+ok    quiet: nobody knows: Out, wanted 0
+ok    quiet: done on foot
+ok    disguise: they're waiting in the alley
+ok    disguise: on
+ok    disguise: inside: Inside
+ok    disguise: can talk to him
+ok    disguise: handed over: 6 cases, $122,729
+ok    disguise: out the door: Out, wanted 0
+ok    disguise: in their car: 1410 m
+ok    disguise: got away: 105 s, bag $122,729, in a car False, my car back True, wanted 0
+ok    paid
+ok    no pictures: the shutter drops: 1.00
+ok    no pictures: the guard had a gun
 ok    arrested: it's over and your own car is yours
-inside the store: 926 ms a frame
-120 m away: 1011 ms a frame
-8 WRONG
+inside the store: 955 ms a frame
+120 m away: 1007 ms a frame
+1 WRONG
