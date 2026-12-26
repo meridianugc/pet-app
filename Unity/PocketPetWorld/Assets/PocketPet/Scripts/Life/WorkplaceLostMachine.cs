@@ -135,7 +135,8 @@ namespace PocketPet
             var bits = k.BuildSteps(root, "Station", true, true); while (bits.MoveNext()) yield return null;
 
             // ----- The machine itself.
-            k = new Kit(); BigSorter(k, 51, 22, cream, teal, dark, steel, rust); yield return null;
+            k = new Kit(); VentMouth(k, V(0, 0, LostVentZ), 90, Shapes.Mat(Shapes.Hex("#8A9098"), 0.65f)); Station(BoxAt("Loose vent", V(0.3f, 0.6f, LostVentZ), V(0.7f, 1.3f, 1.4f)), "vent", "A loose vent", V(1.5f, 0, LostVentZ), 270); HidePhoto(2, V(54.4f, 1.5f, 51.97f), 180, V(54.4f, 0, 51.0f), 0);
+            BigSorter(k, 51, 22, cream, teal, dark, steel, rust); yield return null;
             var more = LostParts(k, cream, teal, dark, steel, rust, beam, yellow); while (more.MoveNext()) yield return null;
             var machine = k.BuildSteps(root, "Machine", true, true); while (machine.MoveNext()) yield return null;
 
