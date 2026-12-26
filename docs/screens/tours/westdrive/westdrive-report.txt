@@ -1,87 +1,76 @@
-at the end of I-10: 2099 MB
-      0 m  home -1100,-105  height 0.0  0 m/s  2101 MB  pieces up 0  slowest step 12.9 ms
-  stuck at shore 204,570 height 0.0: moved on
-    200 m  home -1294,-114  height 0.0  11 m/s  2046 MB  pieces up 68  slowest step 93.8 ms
-  went over to the West at 11.0 m/s: car -0.002 m off, height -0.020, camera 0.37 m (one frame's drive is 0.37)
-  stuck at shore 214,503 height -2.4: moved on
-  came home at 0.0 m/s: car 0.004 m off, height -0.034, camera 0.00 m (one frame's drive is 0.00)
-  stuck at shore 203,467 height -6.0: moved on
-  stuck at shore 224,420 height -11.0: moved on
-    401 m  shore 207,404  height -12.3  16 m/s  1912 MB  pieces up 54  slowest step 54.8 ms
-  stuck at shore 203,178 height -3.4: moved on
-    600 m  shore 207,203  height -5.8  9 m/s  1912 MB  pieces up 66  slowest step 12.0 ms
-  stuck at shore 188,51 height 0.0: moved on
-    800 m  shore 168,23  height 0.0  15 m/s  1965 MB  pieces up 72  slowest step 55.2 ms
-  stuck at shore 50,-2 height 0.0: moved on
-   1000 m  shore -23,8  height 0.0  16 m/s  1996 MB  pieces up 95  slowest step 14.8 ms
-   1200 m  shore -223,8  height 0.0  17 m/s  2002 MB  pieces up 115  slowest step 13.5 ms
-  stuck at shore -384,16 height 0.0: moved on
-   1400 m  shore -429,8  height 0.0  15 m/s  2041 MB  pieces up 129  slowest step 16.1 ms
-   1600 m  shore -629,8  height 0.0  17 m/s  2034 MB  pieces up 132  slowest step 13.1 ms
-   1800 m  shore -830,8  height 0.0  17 m/s  1958 MB  pieces up 123  slowest step 13.4 ms
-  stuck at shore -985,-16 height 0.0: moved on
-   2000 m  shore -1023,1  height 0.0  14 m/s  1983 MB  pieces up 117  slowest step 18.5 ms
-   2200 m  shore -1222,-17  height 0.0  17 m/s  1979 MB  pieces up 104  slowest step 9.4 ms
-  stuck at shore -1424,-67 height 0.0: moved on
-   2400 m  shore -1413,-46  height 0.0  10 m/s  1975 MB  pieces up 90  slowest step 10.3 ms
-   2600 m  shore -1610,-85  height 0.0  16 m/s  1975 MB  pieces up 74  slowest step 3.7 ms
-FAIL  west: 2772 m in 238 s, stuck 10, biggest jolt 0.18 m at -384,16, camera 4.32 m, biggest drop in a frame 0.05 m, late pieces 0 
-      0 m  shore -1778,-145  height 0.0  0 m/s  1949 MB  pieces up 54  slowest step 0.5 ms
-    200 m  shore -1584,-96  height 0.0  16 m/s  1950 MB  pieces up 59  slowest step 13.6 ms
-    400 m  shore -1388,-58  height 0.0  17 m/s  1935 MB  pieces up 80  slowest step 18.5 ms
-    600 m  shore -1189,-30  height 0.0  17 m/s  1950 MB  pieces up 98  slowest step 20.5 ms
-  stuck at shore -1033,1 height 0.0: moved on
-    800 m  shore -993,-13  height 0.0  14 m/s  1959 MB  pieces up 108  slowest step 66.1 ms
-   1000 m  shore -793,-8  height 0.0  17 m/s  1985 MB  pieces up 122  slowest step 15.9 ms
-   1200 m  shore -593,-8  height 0.0  17 m/s  1995 MB  pieces up 127  slowest step 13.2 ms
-   1401 m  shore -393,-8  height 0.0  17 m/s  2011 MB  pieces up 132  slowest step 11.4 ms
-   1600 m  shore -193,-8  height 0.0  17 m/s  2020 MB  pieces up 124  slowest step 50.4 ms
-  stuck at shore 14,10 height 0.0: moved on
-   1800 m  shore 0,-8  height 0.0  10 m/s  1982 MB  pieces up 107  slowest step 5.5 ms
-   2000 m  shore 193,22  height 0.0  16 m/s  1977 MB  pieces up 88  slowest step 2.1 ms
-   2200 m  shore 223,214  height -7.0  18 m/s  1990 MB  pieces up 82  slowest step 0.4 ms
-  stuck at shore 205,286 height -13.3: moved on
-   2400 m  shore 223,407  height -12.1  16 m/s  1989 MB  pieces up 68  slowest step 1.5 ms
-  came home at 14.6 m/s: car 0.000 m off, height 0.031, camera 0.49 m (one frame's drive is 0.49)
-   2600 m  home -1276,-126  height 0.0  16 m/s  2281 MB  pieces up 68  slowest step 48.9 ms
-  stuck at shore 203,782 height 0.0: moved on
-FAIL  home, fast: 2735 m in 207 s, stuck 4, biggest jolt 0.01 m at 223,278, camera 4.03 m, biggest drop in a frame 0.06 m, late pieces 0 
-back at Pinecrest: PASS home, 2273 MB
+at the end of I-10: 2107 MB
+      0 m  home -1100,-105  height 0.0  0 m/s  2114 MB  pieces up 0  slowest step 15.4 ms
+    200 m  home -1299,-115  height 0.0  14 m/s  2140 MB  pieces up 72  slowest step 119.6 ms
+  went over to the West at 10.4 m/s: car 0.001 m off, height -0.031, camera 0.34 m (one frame's drive is 0.35)
+    400 m  shore 207,384  height -13.5  17 m/s  1854 MB  pieces up 59  slowest step 0.9 ms
+    600 m  shore 207,185  height -4.0  11 m/s  1858 MB  pieces up 68  slowest step 11.3 ms
+    800 m  shore 144,12  height 0.0  16 m/s  1980 MB  pieces up 80  slowest step 62.3 ms
+   1000 m  shore -55,8  height 0.0  16 m/s  2037 MB  pieces up 103  slowest step 16.4 ms
+   1200 m  shore -255,8  height 0.0  17 m/s  2037 MB  pieces up 123  slowest step 26.9 ms
+   1400 m  shore -455,8  height 0.0  15 m/s  2031 MB  pieces up 136  slowest step 44.1 ms
+   1600 m  shore -656,8  height 0.0  17 m/s  1983 MB  pieces up 135  slowest step 14.7 ms
+   1800 m  shore -855,8  height 0.0  17 m/s  1930 MB  pieces up 126  slowest step 17.0 ms
+   2000 m  shore -1055,-1  height 0.0  15 m/s  1923 MB  pieces up 117  slowest step 17.9 ms
+   2200 m  shore -1254,-21  height 0.0  17 m/s  1918 MB  pieces up 103  slowest step 11.3 ms
+   2400 m  shore -1452,-52  height 0.0  13 m/s  1914 MB  pieces up 89  slowest step 9.5 ms
+   2600 m  shore -1647,-94  height 0.0  17 m/s  1882 MB  pieces up 67  slowest step 3.9 ms
+PASS  west: 2733 m in 229 s, stuck 0, biggest jolt 0.00 m at 85,8, camera 7.16 m, biggest drop in a frame 0.05 m, late pieces 0 
+      0 m  shore -1778,-145  height 0.0  0 m/s  1933 MB  pieces up 54  slowest step 0.5 ms
+    200 m  shore -1584,-96  height 0.0  16 m/s  1927 MB  pieces up 59  slowest step 16.8 ms
+    400 m  shore -1387,-57  height 0.0  17 m/s  1946 MB  pieces up 80  slowest step 21.6 ms
+    600 m  shore -1189,-30  height 0.0  17 m/s  1927 MB  pieces up 98  slowest step 25.8 ms
+    800 m  shore -990,-13  height 0.0  15 m/s  1924 MB  pieces up 111  slowest step 42.2 ms
+   1000 m  shore -790,-8  height 0.0  17 m/s  1931 MB  pieces up 125  slowest step 15.5 ms
+   1201 m  shore -590,-8  height 0.0  17 m/s  1877 MB  pieces up 130  slowest step 21.7 ms
+   1400 m  shore -390,-8  height 0.0  17 m/s  1897 MB  pieces up 134  slowest step 14.4 ms
+   1600 m  shore -190,-8  height 0.0  17 m/s  1987 MB  pieces up 128  slowest step 61.4 ms
+   1800 m  shore 10,-8  height 0.0  13 m/s  1886 MB  pieces up 113  slowest step 4.3 ms
+   2000 m  shore 199,29  height 0.0  17 m/s  1913 MB  pieces up 91  slowest step 0.4 ms
+   2200 m  shore 223,224  height -8.0  18 m/s  1910 MB  pieces up 86  slowest step 0.4 ms
+   2400 m  shore 223,424  height -10.7  16 m/s  1884 MB  pieces up 66  slowest step 1.4 ms
+  came home at 14.7 m/s: car 0.000 m off, height 0.030, camera 0.49 m (one frame's drive is 0.49)
+   2600 m  home -1261,-120  height 0.0  16 m/s  2348 MB  pieces up 72  slowest step 60.9 ms
+PASS  home, fast: 2705 m in 203 s, stuck 0, biggest jolt 0.00 m at -1090,-20, camera 7.16 m, biggest drop in a frame 0.06 m, late pieces 0 
+back at Pinecrest: PASS home, 2318 MB
 longest single steps:
-    93.7 ms  Pier coaster
-    85.5 ms  Pier stands
-    19.7 ms  Pier wheel
-    19.7 ms  nd St
-    18.4 ms  Washington Ave
-    18.4 ms  Sunset Blvd
-    17.1 ms  Ocean Ave
-    16.0 ms  Chautauqua Blvd
-    15.9 ms  California Ave
-    14.7 ms  Idaho Ave
-    14.4 ms  Santa Monica Blvd
-    13.6 ms  West Channel Rd
-    13.1 ms  Via De Las Olas
-    12.9 ms  Pacific Coast Hwy
-    12.6 ms  Wilshire Blvd
-    12.6 ms  California Incline
-    12.3 ms  Colorado Ave
-    12.3 ms  Arizona Ave
-    12.2 ms  Tunnel
-    12.1 ms  Palisades Park
-    12.0 ms  Broadway
-    10.2 ms  Bluffs
-     8.1 ms  Santa Monica  west
-     5.4 ms  Santa Monica  east
-     5.2 ms  Road works
-     4.7 ms  Pier deck
-     4.2 ms  Beach
-     4.0 ms  Beach -
-     3.9 ms  Footbridge
-     3.6 ms  Pier bridge
-     3.5 ms  Highway side
-     3.0 ms  Bluffs -
-     2.5 ms  Palisades homes
-     2.5 ms  Beach houses
-     1.8 ms  Beach lot pier
-     1.1 ms  Beach lot Will Rogers
+    83.5 ms  Pier stands
+    49.5 ms  Pier life
+    44.0 ms  Via De Las Olas
+    41.4 ms  Pier coaster
+    28.3 ms  Washington Ave
+    26.8 ms  Chautauqua Blvd
+    25.0 ms  Pier wheel
+    22.8 ms  Palisades Park
+    22.1 ms  West Channel Rd
+    21.7 ms  Arizona Ave
+    21.6 ms  Ocean Ave
+    21.1 ms  California Incline
+    20.8 ms  California Ave
+    20.7 ms  Broadway
+    19.8 ms  nd St
+    18.0 ms  Pacific Coast Hwy
+    17.8 ms  Sunset Blvd
+    16.4 ms  Idaho Ave
+    16.2 ms  Palisades Park -
+    15.7 ms  Wilshire Blvd
+    15.7 ms  Bluffs
+    15.0 ms  Santa Monica Blvd
+    14.7 ms  Pier bridge
+    14.5 ms  Colorado Ave
+    14.3 ms  Tunnel
+    10.2 ms  Santa Monica  west
+     7.3 ms  Santa Monica - west
+     6.5 ms  Beach
+     6.4 ms  Santa Monica  east
+     6.4 ms  Bluffs -
+     6.0 ms  Pier deck
+     5.9 ms  Road works
+     5.9 ms  Beach -
+     5.6 ms  Highway side
+     5.1 ms  Beach lot pier
+     4.8 ms  Footbridge
+     3.8 ms  Santa Monica - east
+     3.5 ms  Beach lot Will Rogers
+     3.1 ms  Beach houses
+     2.0 ms  Palisades homes
 no errors
