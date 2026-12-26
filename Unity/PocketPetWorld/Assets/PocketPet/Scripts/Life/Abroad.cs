@@ -224,6 +224,7 @@ namespace PocketPet
         public static bool Walkable(Vector2 q)
         {
             var l = At(q);
+            if (l != null && l.Decks.Count > 0 && Town.I != null) { int shop = Town.I.InShop(q, Feet); if (shop != 0) return shop > 0; }
             if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
             return l != null && !l.Hit(q) && !l.OnWater(q);
         }

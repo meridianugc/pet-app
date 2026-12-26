@@ -124,6 +124,7 @@ namespace PocketPet
                 yield return null;
                 var room = new MainRoom();
                 FitOut(s, ik, cases, inside, room, half - 0.12f, 4.4f, door, id);
+                if (s.Ajar) shopFloors[id] = new ShopFloor(door, ik, cases);
             }
             yield return null;
             foreach (var steps in new[] { k.BuildSteps(g, "Front", true, true), glass.BuildSteps(g, "Glass", false, true), ik.BuildSteps(inside, "Room", false, true), cases.BuildSteps(inside, "Cases", false, true) })

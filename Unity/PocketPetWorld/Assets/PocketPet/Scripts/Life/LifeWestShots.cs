@@ -127,6 +127,7 @@ namespace PocketPet
             }
             WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(0, 18, 57), V3(0, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
             Walk("Ocean Avenue", 1, V3(-20, 18, 74), V3(-700, 0, 74)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
+            foreach (var line in Town.ShopFloorReport()) note(line);
             foreach (var s in land.Spots) note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}");
             Rig.Mode = CameraRig.View.Overview;
         }

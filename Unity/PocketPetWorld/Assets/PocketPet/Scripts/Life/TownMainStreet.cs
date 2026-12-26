@@ -29,6 +29,7 @@ namespace PocketPet
             public string Name, Color, Kind;      // Kind picks the room behind the glass
             public string Wall = "brick", WallHex = "#8C4A38", Trim = "#E6DFD0", Frame = "#26312C", Awning;
             public int Floors = 2, Windows = 4;
+            public bool Ajar;                     // the doors stand open and you can walk into the window room (ShopFloor.cs)
             public bool Open, OwnDoor;            // Open: walk in. OwnDoor: the door is made elsewhere (workplaces)
             public float Front => North ? MainN : MainS;
         }
@@ -308,7 +309,7 @@ public void MainNight(float dark)
             // Over the door.
             Slab(k, frame, door - dw, door + dw, head, head + 0.08f, 0, 0.14f, true);
             Slab(glass, Pane, door - dw, door + dw, head + 0.08f, high, 0.07f, 0.078f);
-            Windows.Add(new Window { Shop = signs, X0 = door - dw, X1 = door + dw, Y0 = s.Open ? head + 0.08f : 0.35f, Y1 = high, Z = 0.09f });
+            Windows.Add(new Window { Shop = signs, X0 = door - dw, X1 = door + dw, Y0 = s.Open || s.Ajar ? head + 0.08f : 0.35f, Y1 = high, Z = 0.09f });
             Slab(k, Sf("slabs", "#8B857B"), door - dw, door + dw, 0, 0.045f, -0.12f, 0.3f);
             if (!s.OwnDoor)
             {
@@ -319,7 +320,7 @@ public void MainNight(float dark)
                     // Each leaf hangs from its jamb: shut, or folded back into the shop when it's open.
                     float w = dw - 0.15f;
                     var hinge = V(door + e * (dw - 0.14f), 0, 0.1f);
-                    var turn = Quaternion.Euler(0, s.Open ? e * 84 : 0, 0);
+                    var turn = Quaternion.Euler(0, s.Open || s.Ajar ? e * 84 : 0, 0);
                     void Leaf(Material m, float cx, float cy, float sx, float sy, float sz, float dz = 0)
                         => k.Box(m, hinge + turn * V(-e * cx, cy, dz), V(sx, sy, sz), turn, Vector2.one * 0.5f, true, true);
                     Leaf(frame, 0.05f, head / 2, 0.1f, head - 0.02f, 0.05f);
