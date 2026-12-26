@@ -1,20 +1,21 @@
 PASS  a road crew sets up  (no spot)
-FAIL  cars get past  (0 went by, turns 4800/0)
+PASS  cars get past  (9 cars near, 1 went by, turns 4801/0)
 PASS  nobody drives through the works  (0 frames in the hole)
 PASS  cones fly when you hit them  (2 cones)
-FAIL  a family moves in  (home (3, 0, -14))
-FAIL  two cars meet
+PASS  a family moves in  (home (3, 0, -14))
+PASS  the boxes go in  (4 boxes)
+FAIL  two cars meet  (9 cars near)
 PASS  Mail is out: Hiro Stone  (60 stops, Sit)
-PASS    and keeps going  (21 m in 48 s)
+PASS    and keeps going  (16 m in 48 s)
 PASS  ByTheBook is out: Aisha Mbeki  (24 stops, Sit)
-PASS    and keeps going  (56 m in 48 s)
+PASS    and keeps going  (57 m in 48 s)
 PASS  OnTheTake is out: Dolores Tran  (16 stops, Sit)
 PASS    and keeps going  (63 m in 48 s)
 PASS    has a price
 PASS  KindCop is out: Anouk Lindqvist  (16 stops, Sit)
-PASS    and keeps going  (10 m in 48 s)
+PASS    and keeps going  (15 m in 48 s)
 PASS  Mail is out: Paloma Rossi  (60 stops, Sit)
-PASS    and keeps going  (19 m in 48 s)
+PASS    and keeps going  (27 m in 48 s)
 PASS  thirty people to know  (30)
   bodies made while in Maple: 14
 PASS  Amara Cole and Ivy Tran in Maple City  ((433, 0, -254))
@@ -33,4 +34,4 @@ PASS  Grace Okafor in Summit Street  ((97, 0, -68))
 PASS  Mick Doyle and Jax Monroe in the Flats  ((82, 0, -68))
   bodies kept back in Maple: 14
 PASS  no errors  (0 errors)
-3 to look at
+1 to look at
