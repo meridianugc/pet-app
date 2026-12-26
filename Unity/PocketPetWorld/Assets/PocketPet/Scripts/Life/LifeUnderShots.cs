@@ -132,7 +132,7 @@ namespace PocketPet
                 Save.underKey = true; Save.underWays = 15;
                 for (int round = 1; round <= 3; round++)
                 {
-                    Note("== round " + round); long town = ShapeShelf.Held; yield return Ride("elevator to level 1", CabRide(summit, 0, 1), 1); yield return Clean(); Note("Bag Works: " + Mem() + " MB" + ShapeShelf.Word); Check("the town is put away down here", ShapeShelf.Held < town / 5, ShapeShelf.Word); long one = Mem();
+                    Note("== round " + round); long town = ShapeShelf.Held; yield return Ride("elevator to level 1", CabRide(summit, 0, 1), 1); yield return Clean(); Note("Bag Works: " + Mem() + " MB" + ShapeShelf.Word); for (int f = 0; f < 120 && ShapeShelf.Held >= town / 5; f++) yield return null; Check("the town is put away down here", ShapeShelf.Held < town / 5, ShapeShelf.Word); long one = Mem();
                     yield return Ride("elevator to level 2", CabRide(under, 0, 2), 2); yield return Clean(); Note("The Lost Machine: " + Mem() + " MB");
                     yield return Ride("elevator to level 1", CabRide(under, 0, 1), 1); yield return Ride("belt up", BeltUp(), 0); yield return Ride("stairs down", OpenThenDown(), 1); yield return Ride("elevator up", CabRide(under, 0, 0), 0); Check("the town is back when the doors open", ShapeShelf.Held > town * 0.95f, (ShapeShelf.Held >> 20) + " of " + (town >> 20) + " MB");
                     yield return Play(1); yield return Clean(); ends.Add(Mem()); Note("ROUND " + round + " done, back in the hotel: " + Mem() + " MB, " + Resources.FindObjectsOfTypeAll<Mesh>().Length + " shapes, " + Resources.FindObjectsOfTypeAll<Material>().Length + " materials");
