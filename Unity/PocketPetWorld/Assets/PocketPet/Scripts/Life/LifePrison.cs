@@ -21,7 +21,7 @@ namespace PocketPet
         class Con
         {
             public enum Do { Stand, Sit, Lie, Walk, Laps, Lift, Box, Shoot, Talk }
-            public Avatar Look; public string Name, Role; public int Cell, Stool = -1, Leg; public bool Guard; public Vector3 Goal; public float Yaw, NextAt, Speed = 1.3f, PathAt, SayAt, Stuck; public Do What, Doing; public List<Vector2Int> Path; public int Step; public Vector3[] Round; public bool There, Running;
+            public Avatar Look; public string Name, Role; public int Cell, Stool = -1, Leg; public bool Guard; public Vector3 Goal; public float Yaw, NextAt, Speed = 1.3f, PathAt, SayAt, Stuck; public Do What, Doing; public List<Vector2Int> Path; public int Step; public Vector3[] Round; public bool There, Running; public Hour H; public int Early;
         }
         readonly List<Con> cons = new List<Con>(); Hour hourWas; bool truckWas, dukeTried, ventOpen, freeTold; float ventAt, digAt, breakAt = -1, exposed, countAt; Avatar breaker; Armful sheets; Con nearCon; string prisonNear;
         RectTransform prisonUi, sentenceCard; Image prisonImg, sentenceImg, hourImg; Image sentenceRing, digRing; Text sentenceText; string prisonPic = "", hourPic = "";
@@ -101,6 +101,8 @@ namespace PocketPet
             Guard("Officer Hollis", "Casual3_Male", 1, 2, P(2.5f, 23.4f)); Guard("Officer Banks", "Casual3_Female", 3, 4, P(28, 25.5f), P(44.5f, 26.5f), P(44.5f, 33.0f), P(47.4f, 38.4f), P(44.5f, 30.0f), P(37.5f, 25.0f), P(30.5f, 29.5f), P(30.5f, 26.5f), P(22.5f, 25.5f), P(16, 30.5f)); Guard("Officer Dunn", "Casual2_Male", 4, 1, P(37.5f, 19.5f), P(18.5f, 19.8f), P(18.0f, 5.0f), P(30.5f, 5.5f), P(48.5f, 8.5f), P(48.0f, 18.5f));
             foreach (var c in cons) { Assign(c, true); c.Look.transform.SetPositionAndRotation(Spot0(c), Quaternion.Euler(0, c.Yaw, 0)); c.Look.Play("idle", false, true); }
         }
+        /// They know the day by heart: most are on their way before the bell. Nobody leaves before the doors open.
+        Hour TheirHour(Con c) { var h = HourOf(Save.minute); var next = HourOf(Save.minute + c.Early); return h == Hour.Night || h == Hour.Breakfast ? h : next; }
         Vector3 Spot0(Con c) => c.Guard ? c.Round[0] : c.Goal;
         void EmptyPrison() { foreach (var c in cons) if (c.Look != null) Destroy(c.Look.gameObject); cons.Clear(); nearCon = null; }
 
@@ -112,7 +114,7 @@ namespace PocketPet
         /// What this one does next, at this hour.
         void Assign(Con c, bool now = false)
         {
-            c.Path = null; c.There = false; c.Stool = -1; c.Stuck = 0; float t = Time.time; var h = hourWas; Vector3 P(float x, float z) => pen.P0(x, 0, z);
+            c.Path = null; c.There = false; c.Stool = -1; c.Stuck = 0; float t = Time.time; if (now) { c.Early = 8 + cons.IndexOf(c) * 11 % 27; c.H = TheirHour(c); } var h = c.H; Vector3 P(float x, float z) => pen.P0(x, 0, z);
             if (c.Guard) { c.Leg = (c.Leg + (now ? 0 : 1)) % c.Round.Length; c.Goal = c.Round[c.Leg]; c.What = Con.Do.Stand; c.NextAt = t + Random.Range(3f, 7f); c.Yaw = c.Round.Length == 1 ? 20 : -1; return; }
             void At(float x, float z, float yaw, Con.Do what, float secs) { c.Goal = P(x, z); c.Yaw = yaw; c.What = what; c.NextAt = t + secs; }
             void Seat(float x0, float z0, float x1, float z1, float secs) { int i = StoolIn(c, x0, z0, x1, z1); if (i < 0) { At(Mathf.Lerp(x0, x1, Random.value * 0.6f + 0.2f), Mathf.Lerp(z0, z1, 0.15f), Random.value * 360, Con.Do.Stand, 12); return; } c.Stool = i; c.Goal = pen.Stools[i].at; c.Yaw = pen.Stools[i].yaw; c.What = Con.Do.Sit; c.NextAt = t + secs; }
@@ -161,9 +163,9 @@ namespace PocketPet
             c.There = true; c.Stuck = 0; c.Running = false; c.NextAt = Mathf.Max(c.NextAt, Time.time + 6); var t = c.Look.transform; if (hands == null) hands = c.Look.gameObject.AddComponent<PocketPet.Gesture>();
             switch (c.What)
             {
-                case Con.Do.Sit: t.SetPositionAndRotation(c.Goal + Vector3.up * (0.47f + Sim.SitLift), Quaternion.Euler(0, c.Yaw, 0)); c.Look.Freeze("sitdown"); if (Meal(hourWas) || Random.value < 0.3f) hands.Set(Meal(hourWas) ? PocketPet.Gesture.Kind.Sip : PocketPet.Gesture.Kind.Rest); break;
+                case Con.Do.Sit: t.SetPositionAndRotation(c.Goal + Vector3.up * (0.47f + Sim.SitLift), Quaternion.Euler(0, c.Yaw, 0)); c.Look.Freeze("sitdown"); if (Meal(c.H) || Random.value < 0.3f) hands.Set(Meal(c.H) ? PocketPet.Gesture.Kind.Sip : PocketPet.Gesture.Kind.Rest); break;
                 case Con.Do.Lie: t.SetPositionAndRotation(c.Goal + Vector3.up * 0.58f, Quaternion.Euler(0, 180, 0)); c.Look.Play("idle", false, true); c.Look.Body.localRotation = Quaternion.Euler(-90, 0, 0); break;
-                case Con.Do.Lift: hands.Set(PocketPet.Gesture.Kind.Lift); break; case Con.Do.Box: hands.Set(hourWas == Hour.Work && c.Look.transform.position.z - pen.O.z > 28 ? PocketPet.Gesture.Kind.Wipe : PocketPet.Gesture.Kind.Box); break; case Con.Do.Shoot: hands.Set(PocketPet.Gesture.Kind.Push); break; case Con.Do.Talk: hands.Set(PocketPet.Gesture.Kind.Call); break;
+                case Con.Do.Lift: hands.Set(PocketPet.Gesture.Kind.Lift); break; case Con.Do.Box: hands.Set(c.H == Hour.Work && c.Look.transform.position.z - pen.O.z > 28 ? PocketPet.Gesture.Kind.Wipe : PocketPet.Gesture.Kind.Box); break; case Con.Do.Shoot: hands.Set(PocketPet.Gesture.Kind.Push); break; case Con.Do.Talk: hands.Set(PocketPet.Gesture.Kind.Call); break;
                 default: hands.Set(c.Guard || Random.value < 0.4f ? PocketPet.Gesture.Kind.Rest : PocketPet.Gesture.Kind.Arms); break;
             }
         }
@@ -190,9 +192,9 @@ namespace PocketPet
             if (h != hourWas)
             {
                 var was = hourWas; hourWas = h; Sfx("impactBell_heavy_000", 0.8f); Doors(false); if ((was == Hour.Night) != (h == Hour.Night)) Sfx("prison_door", 0.9f); if (was == Hour.Night && asleep) { You.ResetAll(); }
-                foreach (var c in cons) if (!c.Guard && c.Look != null && !Taken.On(c.Look) && !c.Look.Limp) { if (c.Look.TryGetComponent<PocketPet.Gesture>(out var g)) g.Clear(); Up(c); Assign(c); c.NextAt += Random.value * 5; }
                 Toast(h switch { Hour.Breakfast => "Doors. Breakfast.", Hour.Work => "Work detail. Laundry's open, so is the yard.", Hour.Lunch => "Lunch.", Hour.Yard => "Yard time.", Hour.Dinner => "Dinner.", Hour.Free => "Dayroom. Two hours till lock-up.", _ => "Lock-up. Back in your cells." }); countAt = Time.time + 26;
             }
+            foreach (var c in cons) if (!c.Guard && c.Look != null && !Taken.On(c.Look) && !c.Look.Limp) { var theirs = TheirHour(c); if (theirs == c.H) continue; c.H = theirs; if (c.Look.TryGetComponent<PocketPet.Gesture>(out var g)) g.Clear(); Up(c); Assign(c); c.NextAt += Random.value * 5; }
             Doors(false); if (truck != truckWas) { truckWas = truck; if (truck) { Sfx("gate_slide", 0.5f); Toast("A truck's backing up to the laundry."); } }
             // Time's up.
             if (AbsMinute >= Save.jailUntil && !freeTold) { freeTold = true; if (asleep) You.ResetAll(); Save.holdTill = 0; Doors(false); Sfx("prison_door", 0.9f); var g = NearestGuard(me); if (g != null) NpcLine(g.Look, "A4! You're done. Follow the yellow line and collect your things.", 5); Toast("You're free. Follow the yellow line"); }
@@ -204,7 +206,7 @@ namespace PocketPet
 
         void PrisonHud(Vector3 me, bool asleep)
         {
-            bool show = !Hud.Busy && !cuffed; if (sentenceCard.gameObject.activeSelf != show) sentenceCard.gameObject.SetActive(show); long left = Save.jailUntil - AbsMinute; int days = Mathf.Max(0, Mathf.CeilToInt(left / 1440f)); string s = left <= 0 ? "0" : left < 1440 ? Mathf.CeilToInt(left / 60f) + "h" : days + "d"; if (sentenceText.text != s) sentenceText.text = s; sentenceRing.fillAmount = Mathf.Clamp01(1 - left / (1440f * Mathf.Max(1, Save.sentence)));
+            bool show = !Hud.Busy && !cuffed; if (sentenceCard.gameObject.activeSelf != show) sentenceCard.gameObject.SetActive(show); sentenceCard.anchoredPosition = new Vector2(0, hpBar.gameObject.activeInHierarchy ? -118 : -24); long left = Save.jailUntil - AbsMinute; int days = Mathf.Max(0, Mathf.CeilToInt(left / 1440f)); string s = left <= 0 ? "0" : left < 1440 ? Mathf.CeilToInt(left / 60f) + "h" : days + "d"; if (sentenceText.text != s) sentenceText.text = s; sentenceRing.fillAmount = Mathf.Clamp01(1 - left / (1440f * Mathf.Max(1, Save.sentence)));
             string pic = Held ? "locked" : hourWas switch { Hour.Night => "crescent-moon", Hour.Work => "shower", Hour.Yard => "person-lifting-weights", Hour.Free => "television", _ => "fork-and-knife-with-plate" }; if (hourWas == Hour.Work) pic = "t-shirt"; if (pic != hourPic) { hourPic = pic; hourImg.sprite = ActIcons.Art(pic); }
 
             // One button, for whatever is in front of you.

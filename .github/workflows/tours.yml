@@ -30,6 +30,9 @@ jobs:
       sides: ${{ steps.list.outputs.sides }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: .github
       - id: list
         run: |
           NOW=$(grep -oE '^[a-z0-9]+' .github/tours.txt | jq -R '{tour: ., side: "now"}' | jq -sc .)
@@ -47,7 +50,14 @@ jobs:
       matrix:
         side: ${{ fromJSON(needs.list.outputs.sides) }}
     steps:
+      # Everything but the test pictures, which are most of the download.
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/screens/
 
       - name: Go back to the older game
         if: matrix.side == 'before'
