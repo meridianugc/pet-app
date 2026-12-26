@@ -13,7 +13,7 @@ namespace PocketPet
         {
             Locals.Load(Save);
             StreetCrowd.Clock = () => (Save.day, Save.minute, Weather.Rain, Sniping || Underground || Deployed || AtWork || ShopIn != null && ShopIn.transform.position.z > 2000);
-            StreetCrowd.Joined = JoinStreet;
+            StreetCrowd.Joined = JoinStreet; SetUpReact();
             StreetCrowd.Changed = a => { if (streetThings.TryGetValue(a, out var t) && t != null) t.Title = StreetName(a); };
         }
 

@@ -225,6 +225,7 @@ namespace PocketPet
             // Stands, shops and gigs keep busy at the working pace.
             try { PerfLog.At("HustleTick"); HustleTick(doing); } catch (Exception e) { Broke("HustleTick", e); }
             try { PerfLog.At("PeopleTick"); PeopleTick(minutes); } catch (Exception e) { Broke("PeopleTick", e); }
+            try { PerfLog.At("ReactTick"); ReactTick(); } catch (Exception e) { Broke("ReactTick", e); }
             try { PerfLog.At("CarsTick"); CarsTick(); } catch (Exception e) { Broke("CarsTick", e); }
             try { PerfLog.At("DayLight"); DayLight(); } catch (Exception e) { Broke("DayLight", e); }
             try { PerfLog.At("Autonomy"); Autonomy(); } catch (Exception e) { Broke("Autonomy", e); }
@@ -902,6 +903,7 @@ namespace PocketPet
             if (OnlyShots.StartsWith("photos")) { yield return PlacePhotos((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "phone") { yield return PhoneShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living") { yield return LivingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "living2") { yield return Living2Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "streetcost") { yield return StreetCostShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "memory") { yield return MemoryShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "camera") { yield return CameraShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

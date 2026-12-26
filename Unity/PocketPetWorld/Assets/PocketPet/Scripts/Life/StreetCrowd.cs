@@ -7,11 +7,11 @@ namespace PocketPet
     /// they're only a spot on the map moving along); around you, strangers fill the streets the way the hour would:
     /// packed at eight and five, nearly empty at two in the morning. They come out of real doors, wait for the
     /// lights, stop to tie a shoe or take a call, sit on benches, walk in pairs, and go in somewhere again.
-    public class StreetCrowd : MonoBehaviour
+    public partial class StreetCrowd : MonoBehaviour
     {
         public enum Doing { Inside, Walk, Wait, Stop, Sit }
         public enum Sort { Local, Commuter, Shopper, Jogger, Couple, Friend, Parent, DogWalker }
-        internal enum Why { None, Look, Tie, Browse, Watch, Text, Talk, Hello }
+        internal enum Why { None, Look, Tie, Browse, Watch, Text, Talk, Hello, Film, Stare, Wave, Shout, Pet, Cheer, Phone }
 
         public class Passer
         {
@@ -25,6 +25,7 @@ namespace PocketPet
             internal float Timer, Next, HandsOff, Side, Aside, Look; internal bool Asked, OnRoad, Bag, Held, Gone, Shaken; internal Vector3 Gaze; internal int Seat = -1;
             internal Passer Lead; internal readonly List<Passer> With = new List<Passer>(); internal float Beside;
             internal GameObject Pram; internal Pup Dog;
+            internal Transform Eye; internal float EyeFor, EyeUp, Rush, FleeFor; internal Vector3 Flee; internal Moment In;
             public bool Bagged => Bag && Body != null && Body.Bag != null && Body.Bag.activeSelf;
         }
 
@@ -119,6 +120,7 @@ namespace PocketPet
             Fill();
             OneWay();
             OnRoad.Clear();
+            Notice(dt);
             for (int i = strangers.Count - 1; i >= 0; i--) Step(strangers[i], dt);
             foreach (var p in locals) if (p.Body != null) Step(p, dt);
             strangers.RemoveAll(p => p.Gone);
@@ -298,7 +300,7 @@ namespace PocketPet
         {
             var f = p.Body; if (f == null || Lent(f)) return;
             p.Body = null; f.P = null; f.Out = false; p.OnRoad = false;
-            f.Hands.Clear(); f.Pose.Crouch = 0; f.A.LookAt = null; f.A.gameObject.SetActive(false);
+            f.Hands.Clear(); f.Pose.Crouch = 0; f.A.LookAt = null; p.Eye = null; p.EyeFor = p.FleeFor = 0; f.A.gameObject.SetActive(false);
             if (f.Bag != null) f.Bag.SetActive(false);
             if (p.Pram != null) { Destroy(p.Pram); p.Pram = null; }
             if (p.Dog != null) { Destroy(p.Dog.gameObject); p.Dog = null; }
@@ -308,6 +310,7 @@ namespace PocketPet
         {
             if (p.Gone) return;
             if (p.Body != null && Lent(p.Body)) return;
+            p.In?.Lost(p);
             foreach (var w in p.With.ToArray()) { w.Lead = null; Leave(w); }
             Stand(p); Undress(p); if (p.Body == null) { p.Gone = true; if (p.Lead != null) p.Lead.With.Remove(p); }
         }
@@ -426,7 +429,7 @@ namespace PocketPet
             if (f.A.Limp || Scared.On(f.A)) { p.Shaken = true; p.P = f.A.transform.position; p.Yaw = f.A.transform.eulerAngles.y; f.Clip = null; if (p.Pram != null) p.Pram.SetActive(true); return; }
             if (p.Shaken) { p.Shaken = false; p.P = f.A.transform.position; f.Clip = null; if (p.Now == Doing.Sit && p.Here != null) SitDown(p); else if (p.Now == Doing.Stop) p.Timer = 0; }
             float far = Flat(p.P - eye);
-            if (p.Who == null && (far > Lost || far > 70 && p.Lead == null && strangers.Count > Wanted() + 4 && !InView(p.P, 200))) { Leave(p); return; }
+            if (p.Who == null && (far > Lost || far > 70 && p.Lead == null && p.In == null && strangers.Count > Wanted() + 4 && !InView(p.P, 200))) { Leave(p); return; }
 
             // You walked up to talk: stop, turn round, wait.
             if (p.Now != Doing.Inside && Traffic.Hold != null && Traffic.Hold(f.A))
@@ -436,6 +439,8 @@ namespace PocketPet
                 Put(p, dt); return;
             }
             if (p.Held) { p.Held = false; if (p.Now == Doing.Stop) p.Timer = 0.5f; }
+            if (p.FleeFor > 0) { Leap(p, dt); Put(p, dt); return; }
+            if (p.In != null && p.In.Drives(p)) { p.In.Move(p, dt); if (!p.Gone && p.Body != null) Put(p, dt); return; }
             if (p.Lead != null) { Along(p, dt); Put(p, dt); return; }
 
             switch (p.Now)
@@ -485,7 +490,7 @@ namespace PocketPet
             if (cross && !p.OnRoad)
             {
                 var e = net.Edges[leg.Via];
-                if (!CanCross(p, e)) { p.Now = Doing.Wait; p.Timer = 0; return; }
+                if (p.Rush < 4 && !CanCross(p, e)) { p.Now = Doing.Wait; p.Timer = 0; return; }
                 p.OnRoad = true;
             }
             if (p.OnRoad) { if (cross) OnRoad.Add(p.P); else p.OnRoad = false; }
@@ -496,17 +501,18 @@ namespace PocketPet
             var way = leg.P - from; way.y = 0; bool last = p.At == p.Way.Count - 1;
             var right = way.sqrMagnitude > 0.05f ? new Vector3(way.z, 0, -way.x).normalized : Vector3.zero;
             var to = leg.P + right * p.Side; var d = to - p.P; d.y = 0; float left = d.magnitude;
-            bool jog = p.Sort == Sort.Jogger;
+            bool jog = p.Sort == Sort.Jogger || p.Rush > 2;
             if (left < (leg.Via >= 0 && !last ? 0.5f : 0.1f)) { Passed(p); return; }
             Face(p, d, dt, jog ? 420 : 300);
             float turn = Mathf.Clamp01(Vector3.Dot(Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward, d / left));
-            float pace = p.Pace * (cross ? Mathf.Max(1, 1.5f / p.Pace) : 1) * (f.Hands.Now == Gesture.Kind.Text ? 0.78f : 1) * (rain > 0.2f && !jog ? 1.15f : 1);
+            float pace = p.Rush > 0 ? p.Rush : p.Pace * (cross ? Mathf.Max(1, 1.5f / p.Pace) : 1) * (f.Hands.Now == Gesture.Kind.Text ? 0.78f : 1) * (rain > 0.2f && !jog ? 1.15f : 1);
             var step = d / left * Mathf.Min(left, pace * turn * dt);
             Clip(p, jog ? "run" : "walk"); p.P += step;
             // Up and down steps and hills with the leg.
             float whole = Flat(leg.P - from); p.P.y = whole > 0.05f ? Mathf.Lerp(leg.P.y, from.y, Mathf.Clamp01(Flat(leg.P - p.P) / whole)) : leg.P.y;
             if (leg.Via >= 0 && p.P.x < Mtn.East) p.P.y = Mtn.H(p.P.x, p.P.z) + 0.03f;
 
+            if (p.In != null) return;
             if (p.HandsOff > 0 && (p.HandsOff -= dt) <= 0) f.Hands.Clear();
             if ((p.Next -= dt) < 0 && leg.Via >= 0 && !cross && !jog && Flat(leg.P - p.P) > 4 && Flat(from - p.P) > 3) Whim(p);
         }
@@ -556,8 +562,10 @@ namespace PocketPet
                     break;
                 case Why.Watch: if (f.Hands.Now == Gesture.Kind.None && p.Timer > 0.7f) f.Hands.Set(Gesture.Kind.Watch); else if (p.Timer <= 0.7f) f.Hands.Clear(); break;
                 case Why.Browse: Face(p, p.Gaze, dt, 200); break;
+                default: React(p, dt); break;
             }
             if (p.Timer > 0) return;
+            if (p.Reason >= Why.Film) { f.Hands.Clear(); f.Clip = null; }
             f.Pose.Crouch = 0; p.Now = Doing.Walk;
         }
 
@@ -625,7 +633,7 @@ namespace PocketPet
                 if (p.Body != null) SitDown(p); else p.P = g.Door;
                 return;
             }
-            p.Now = Doing.Inside; p.P = g.Door; p.Timer = Random.Range(7f, 26f); p.HandsOff = 0;
+            p.Now = Doing.Inside; p.P = g.Door; p.Timer = Random.Range(7f, 26f); p.HandsOff = p.Rush = 0; p.In?.Lost(p);
             if (p.Who != null) { if (p.Body != null) { Show(p, false); Undress(p); } return; }
             // Some come out again with a bag; the rest are in for good, and their place on the street goes to somebody else.
             bool again = g.K == WalkNet.Kind.Shop && p.With.Count == 0 && Random.value < 0.4f && p.Pram == null && p.Dog == null;
@@ -670,13 +678,14 @@ namespace PocketPet
             if (you != null && you.gameObject.activeInHierarchy && p.Now != Doing.Sit)
             {
                 var away = p.P - you.position; float dy = away.y; away.y = 0; float d = away.magnitude; const float room = 0.95f;
-                if (d < room && Mathf.Abs(dy) < 1.5f)
+                if (d < room && Mathf.Abs(dy) < 1.5f && p.In == null)
                 {
                     var side = t.right * (Vector3.Dot(away, t.right) >= 0 ? 1 : -1);
                     p.P += ((d > 0.05f ? away / d : side) + side * 0.9f).normalized * Mathf.Min(room - d + 0.02f, 2.4f * dt);
                 }
             }
             t.SetPositionAndRotation(p.P, Quaternion.Euler(0, p.Yaw, 0));
+            Eyes(p, dt);
             if (p.Pram != null)
             {
                 p.Pram.transform.SetPositionAndRotation(p.P + t.forward * 0.98f, t.rotation);
@@ -686,6 +695,7 @@ namespace PocketPet
 
         void LateUpdate()
         {
+            HoldProp();
             // Bags hang straight down from the hand, whatever the arm does.
             foreach (var f in frames)
                 if (f.Bag != null && f.Bag.activeInHierarchy && f.Fist != null)
@@ -742,6 +752,25 @@ namespace PocketPet
                 }
             });
         }
+
+        /// A lady's purse. Its origin is the hand on the strap.
+        public static GameObject Purse(Transform parent) => Copy("Purse", parent, k =>
+        {
+            var hide = Shapes.Mat(Shapes.Hex("#8E2F3A"), 0.45f); var edge = Shapes.Mat(Shapes.Hex("#5E1C25"), 0.4f); var gold = Shapes.Mat(Shapes.Hex("#D8B25A"), 0.85f);
+            k.Box(hide, V(0, -0.27f, 0), V(0.27f, 0.17f, 0.09f), 0, 0.5f, true, true); k.Box(edge, V(0, -0.215f, 0.047f), V(0.272f, 0.09f, 0.008f), 0, 0.5f, true, true); k.Box(edge, V(0, -0.182f, 0), V(0.275f, 0.012f, 0.1f), 0, 0.5f, true, true);
+            k.Box(gold, V(0, -0.255f, 0.054f), V(0.035f, 0.024f, 0.008f), 0, 0.5f, true, true);
+            foreach (int x in new[] { -1, 1 }) { k.Tube(gold, V(x * 0.125f, -0.19f, 0), V(x * 0.125f, -0.165f, 0), 0.007f, 8); }
+            var last = V(-0.125f, -0.165f, 0); for (int i = 1; i <= 12; i++) { float a = i / 12f; var q = V(-0.125f + 0.25f * a, -0.165f + Mathf.Sin(a * Mathf.PI) * 0.165f, 0); k.Tube(edge, last, q, 0.006f, 6); last = q; }
+        });
+
+        /// A wallet lying open on the ground, bills showing.
+        public static GameObject Wallet(Transform parent) => Copy("Wallet", parent, k =>
+        {
+            var hide = Shapes.Mat(Shapes.Hex("#5A3620"), 0.4f); var dark = Shapes.Mat(Shapes.Hex("#3A2212"), 0.3f); var bill = Shapes.Mat(Shapes.Hex("#8FA886"), 0.12f); var card = Shapes.Mat(Shapes.Hex("#3D6FB0"), 0.5f); var pale = Shapes.Mat(Shapes.Hex("#E9E4D6"), 0.3f);
+            foreach (int s in new[] { -1, 1 }) { k.Box(hide, V(s * 0.052f, 0.006f, 0), V(0.1f, 0.012f, 0.095f), Quaternion.Euler(0, 0, s * 5), Vector2.one * 0.5f); k.Box(dark, V(s * 0.052f, 0.0135f, -0.005f), V(0.088f, 0.003f, 0.08f), Quaternion.Euler(0, 0, s * 5), Vector2.one * 0.5f); }
+            k.Box(bill, V(-0.01f, 0.017f, 0.03f), V(0.16f, 0.002f, 0.066f), 3); k.Box(bill, V(0.004f, 0.019f, 0.034f), V(0.156f, 0.002f, 0.066f), -4);
+            k.Box(card, V(0.054f, 0.02f, -0.012f), V(0.074f, 0.002f, 0.046f), Quaternion.Euler(0, 3, 5), Vector2.one * 0.5f); k.Box(pale, V(-0.054f, 0.02f, -0.012f), V(0.074f, 0.002f, 0.046f), Quaternion.Euler(0, -2, -5), Vector2.one * 0.5f);
+        });
 
         /// A pram: tub, folding hood, four wheels, a basket underneath and a blanket over the baby.
         public static GameObject Pram(Transform parent) => Copy("Pram", parent, k =>
