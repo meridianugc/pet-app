@@ -29,6 +29,7 @@ namespace PocketPet
             yield return snap("1770-home", 1);
             yield return Note("as it is", 0);
             log.AppendLine(Inventory.Take());
+            try { log.AppendLine(ScriptsHeld.Take()); } catch (Exception e) { log.AppendLine("SCRIPTS HOLD: " + e); }
             enabled = false; var me = You.transform.position;
             foreach (var b in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (b != this && b != null) b.enabled = false;
             yield return Note("scripts stopped", 0);
