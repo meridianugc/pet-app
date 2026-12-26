@@ -55,7 +55,14 @@ namespace PocketPet
             var d = deepDoors.Find(q => q.Key == s.key);
             if (far > 260) { if (d != null) DropDeepDoor(d); return; }
             if (d != null || far > 230) return;
-            d = new DeepDoor { Key = s.key, At = new Vector3(s.x, FloorUnder(s.x, s.z, s.yaw, out _), s.z), Yaw = s.yaw }; deepDoors.Add(d); RaiseDeepDoor(d);
+            d = new DeepDoor { Key = s.key, At = new Vector3(s.x, DoorStep(s.x, s.z, s.yaw), s.z), Yaw = s.yaw }; deepDoors.Add(d); RaiseDeepDoor(d);
+        }
+
+        /// How high the ground is right in front of the door; the hill behind is left to bury the rest.
+        static float DoorStep(float x, float z, float yaw)
+        {
+            var rot = Quaternion.Euler(0, yaw, 0); float hi = float.MinValue; for (int i = -1; i <= 1; i++) for (int j = 0; j < 2; j++) { var p = new Vector3(x, 0, z) + rot * new Vector3(i, 0, -1.2f - j * 0.7f); hi = Mathf.Max(hi, GroundAt(p.x, p.z)); }
+            return hi;
         }
 
         void DropDeepDoor(DeepDoor d)
