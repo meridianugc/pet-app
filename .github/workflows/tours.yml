@@ -142,7 +142,8 @@ jobs:
           mkdir -p "$DATA" && echo "$TOUR" > "$DATA/shots.flag"
           GAME=$(find "$RUNNER_TEMP/game/StandaloneLinux64" -maxdepth 1 -type f -name "PocketPet*" ! -name "*.so" | head -1)
           chmod +x "$GAME"
-          xvfb-run -a -s "-screen 0 1311x603x24 +extension GLX" "$GAME" -force-glcore -screen-width 1311 -screen-height 603 -screen-fullscreen 0 -logFile "$RUNNER_TEMP/game.log" &
+          W=1311; H=603; [ "$TOUR" = sharp ] && { W=2622; H=1206; }   # the phone's own size, to judge how sharp it is
+          xvfb-run -a -s "-screen 0 ${W}x${H}x24 +extension GLX" "$GAME" -force-glcore -screen-width $W -screen-height $H -screen-fullscreen 0 -logFile "$RUNNER_TEMP/game.log" &
           for i in $(seq 1 1560); do
             [ -f "$DATA/shots/done.txt" ] && break
             sleep 5
