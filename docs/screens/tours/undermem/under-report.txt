@@ -2,202 +2,194 @@ in the hotel before going down: 474 MB
 == round 1
 -- elevator to level 1
 PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (17.1 s, 6.4 s out of sight)
+PASS  elevator to level 1 finished  (20.6 s, 9.4 s out of sight)
 PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 179 ms)
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 315 ms)
 PASS  elevator to level 1: feet on the floor  (0.00)
 PASS  elevator to level 1: standing where you can walk
-Bag Works: 479 MB, town shapes 322 of 654 MB
-FAIL  the town is put away down here  (, town shapes 99 of 654 MB)
+Bag Works: 480 MB, town shapes 329 of 654 MB
+PASS  the town is put away down here  (, town shapes 112 of 654 MB)
 -- elevator to level 2
 PASS  elevator to level 2 started
-PASS  elevator to level 2 finished  (14.5 s, 6.4 s out of sight)
+PASS  elevator to level 2 finished  (15.9 s, 7.1 s out of sight)
 PASS  elevator to level 2: out of sight at least 4 s
-PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 182 ms)
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 315 ms)
 PASS  elevator to level 2: feet on the floor  (0.00)
 PASS  elevator to level 2: standing where you can walk
 The Lost Machine: 467 MB
 -- vent to level 3
 PASS  vent to level 3 started
-PASS  vent to level 3 finished  (17.0 s, 11.0 s out of sight)
+PASS  vent to level 3 finished  (20.8 s, 14.6 s out of sight)
 PASS  vent to level 3: out of sight at least 4 s
-PASS  vent to level 3: on level 3  (at (1.7, 0.0, 25.5), longest piece 206 ms)
+PASS  vent to level 3: on level 3  (at (1.7, 0.0, 25.5), longest piece 277 ms)
 PASS  vent to level 3: feet on the floor  (0.00)
 PASS  vent to level 3: standing where you can walk
 The Back Rooms: 467 MB
 -- stairs to level 4
 PASS  stairs to level 4 started
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-PASS  stairs to level 4 finished  (22.1 s, 17.0 s out of sight)
+PASS  stairs to level 4 finished  (29.4 s, 23.8 s out of sight)
 PASS  stairs to level 4: out of sight at least 4 s
-PASS  stairs to level 4: on level 4  (at (43.5, 0.0, 41.4), longest piece 171 ms)
-PASS  stairs to level 4: feet on the floor  (0.00)
-PASS  stairs to level 4: standing where you can walk
-The Commission: 473 MB
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (17.0 s, 6.7 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 48 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
--- belt up
-PASS  belt up started
-PASS  belt up finished  (20.3 s, 14.6 s out of sight)
-PASS  belt up: out of sight at least 4 s
-PASS  belt up: all of it gone again  (in greathall)
-PASS  belt up: feet on the floor  (0.00)
-PASS  belt up: standing where you can walk
--- stairs down
-PASS  stairs down started
-PASS  stairs down finished  (21.6 s, 13.6 s out of sight)
-PASS  stairs down: out of sight at least 4 s
-PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 47 ms)
-PASS  stairs down: feet on the floor  (0.00)
-PASS  stairs down: standing where you can walk
--- elevator up
-PASS  elevator up started
-PASS  elevator up finished  (17.0 s, 6.5 s out of sight)
-PASS  elevator up: out of sight at least 4 s
-PASS  elevator up: all of it gone again  (in airhotel)
-PASS  elevator up: feet on the floor  (0.00)
-PASS  elevator up: standing where you can walk
-PASS  the town is back when the doors open  (450 of 450 MB)
-ROUND 1 done, back in the hotel: 481 MB, 20249 shapes, 6125 materials
-== round 2
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (15.2 s, 6.6 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 31 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
-Bag Works: 483 MB, town shapes 390 of 654 MB
-FAIL  the town is put away down here  (, town shapes 96 of 654 MB)
--- elevator to level 2
-PASS  elevator to level 2 started
-PASS  elevator to level 2 finished  (14.9 s, 6.3 s out of sight)
-PASS  elevator to level 2: out of sight at least 4 s
-PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 42 ms)
-PASS  elevator to level 2: feet on the floor  (0.00)
-PASS  elevator to level 2: standing where you can walk
-The Lost Machine: 470 MB
--- vent to level 3
-PASS  vent to level 3 started
-PASS  vent to level 3 finished  (16.9 s, 11.0 s out of sight)
-PASS  vent to level 3: out of sight at least 4 s
-PASS  vent to level 3: on level 3  (at (1.7, 0.0, 25.5), longest piece 4 ms)
-PASS  vent to level 3: feet on the floor  (0.00)
-PASS  vent to level 3: standing where you can walk
-The Back Rooms: 470 MB
--- stairs to level 4
-PASS  stairs to level 4 started
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-PASS  stairs to level 4 finished  (22.2 s, 17.0 s out of sight)
-PASS  stairs to level 4: out of sight at least 4 s
-PASS  stairs to level 4: on level 4  (at (43.5, 0.0, 41.4), longest piece 70 ms)
+PASS  stairs to level 4: on level 4  (at (43.5, 0.0, 41.4), longest piece 407 ms)
 PASS  stairs to level 4: feet on the floor  (0.00)
 PASS  stairs to level 4: standing where you can walk
 The Commission: 474 MB
 -- elevator to level 1
 PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (17.0 s, 6.7 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 23 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
--- belt up
-PASS  belt up started
-PASS  belt up finished  (20.4 s, 14.6 s out of sight)
-PASS  belt up: out of sight at least 4 s
-PASS  belt up: all of it gone again  (in greathall)
-PASS  belt up: feet on the floor  (0.00)
-PASS  belt up: standing where you can walk
--- stairs down
-PASS  stairs down started
-PASS  stairs down finished  (21.4 s, 13.5 s out of sight)
-PASS  stairs down: out of sight at least 4 s
-PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 27 ms)
-PASS  stairs down: feet on the floor  (0.00)
-PASS  stairs down: standing where you can walk
--- elevator up
-PASS  elevator up started
-PASS  elevator up finished  (17.2 s, 6.6 s out of sight)
-PASS  elevator up: out of sight at least 4 s
-PASS  elevator up: all of it gone again  (in airhotel)
-PASS  elevator up: feet on the floor  (0.00)
-PASS  elevator up: standing where you can walk
-PASS  the town is back when the doors open  (450 of 450 MB)
-ROUND 2 done, back in the hotel: 481 MB, 20249 shapes, 6125 materials
-== round 3
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (15.0 s, 6.4 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 24 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
-Bag Works: 483 MB, town shapes 335 of 654 MB
-FAIL  the town is put away down here  (, town shapes 91 of 654 MB)
--- elevator to level 2
-PASS  elevator to level 2 started
-PASS  elevator to level 2 finished  (15.0 s, 6.6 s out of sight)
-PASS  elevator to level 2: out of sight at least 4 s
-PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 44 ms)
-PASS  elevator to level 2: feet on the floor  (0.00)
-PASS  elevator to level 2: standing where you can walk
-The Lost Machine: 470 MB
--- vent to level 3
-PASS  vent to level 3 started
-PASS  vent to level 3 finished  (17.0 s, 10.9 s out of sight)
-PASS  vent to level 3: out of sight at least 4 s
-PASS  vent to level 3: on level 3  (at (1.7, 0.0, 25.5), longest piece 10 ms)
-PASS  vent to level 3: feet on the floor  (0.00)
-PASS  vent to level 3: standing where you can walk
-The Back Rooms: 470 MB
--- stairs to level 4
-PASS  stairs to level 4 started
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.BackHalls.Wall (UnityEngine.Vector2Int a, UnityEngine.Vector2Int d) (at <66d0c29946ab497cac6bbadfa29c004d>:0)
-PASS  stairs to level 4 finished  (22.1 s, 16.8 s out of sight)
-PASS  stairs to level 4: out of sight at least 4 s
-PASS  stairs to level 4: on level 4  (at (43.5, 0.0, 41.4), longest piece 59 ms)
-PASS  stairs to level 4: feet on the floor  (0.00)
-PASS  stairs to level 4: standing where you can walk
-The Commission: 474 MB
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (16.8 s, 6.6 s out of sight)
+PASS  elevator to level 1 finished  (20.2 s, 9.0 s out of sight)
 PASS  elevator to level 1: out of sight at least 4 s
 PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 44 ms)
 PASS  elevator to level 1: feet on the floor  (0.00)
 PASS  elevator to level 1: standing where you can walk
 -- belt up
 PASS  belt up started
-PASS  belt up finished  (20.2 s, 14.5 s out of sight)
+PASS  belt up finished  (24.3 s, 18.6 s out of sight)
 PASS  belt up: out of sight at least 4 s
 PASS  belt up: all of it gone again  (in greathall)
 PASS  belt up: feet on the floor  (0.00)
 PASS  belt up: standing where you can walk
 -- stairs down
 PASS  stairs down started
-PASS  stairs down finished  (21.6 s, 13.7 s out of sight)
+PASS  stairs down finished  (21.5 s, 13.5 s out of sight)
 PASS  stairs down: out of sight at least 4 s
-PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 35 ms)
+PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 30 ms)
 PASS  stairs down: feet on the floor  (0.00)
 PASS  stairs down: standing where you can walk
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (17.0 s, 6.7 s out of sight)
+PASS  elevator up finished  (17.7 s, 6.5 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)
 PASS  elevator up: standing where you can walk
 PASS  the town is back when the doors open  (450 of 450 MB)
-ROUND 3 done, back in the hotel: 481 MB, 20249 shapes, 6127 materials
+ROUND 1 done, back in the hotel: 481 MB, 20249 shapes, 6124 materials
+== round 2
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (17.6 s, 8.7 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 57 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+Bag Works: 483 MB, town shapes 342 of 654 MB
+FAIL  the town is put away down here  (, town shapes 122 of 654 MB)
+-- elevator to level 2
+PASS  elevator to level 2 started
+PASS  elevator to level 2 finished  (15.2 s, 6.5 s out of sight)
+PASS  elevator to level 2: out of sight at least 4 s
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 107 ms)
+PASS  elevator to level 2: feet on the floor  (0.00)
+PASS  elevator to level 2: standing where you can walk
+The Lost Machine: 470 MB
+-- vent to level 3
+PASS  vent to level 3 started
+PASS  vent to level 3 finished  (20.7 s, 14.5 s out of sight)
+PASS  vent to level 3: out of sight at least 4 s
+PASS  vent to level 3: on level 3  (at (1.7, 0.0, 25.5), longest piece 5 ms)
+PASS  vent to level 3: feet on the floor  (0.00)
+PASS  vent to level 3: standing where you can walk
+The Back Rooms: 470 MB
+-- stairs to level 4
+PASS  stairs to level 4 started
+PASS  stairs to level 4 finished  (25.8 s, 20.5 s out of sight)
+PASS  stairs to level 4: out of sight at least 4 s
+PASS  stairs to level 4: on level 4  (at (43.5, 0.0, 41.4), longest piece 67 ms)
+PASS  stairs to level 4: feet on the floor  (0.00)
+PASS  stairs to level 4: standing where you can walk
+The Commission: 475 MB
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (20.3 s, 9.2 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 31 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+-- belt up
+PASS  belt up started
+PASS  belt up finished  (24.3 s, 18.6 s out of sight)
+PASS  belt up: out of sight at least 4 s
+PASS  belt up: all of it gone again  (in greathall)
+PASS  belt up: feet on the floor  (0.00)
+PASS  belt up: standing where you can walk
+-- stairs down
+PASS  stairs down started
+PASS  stairs down finished  (21.5 s, 13.5 s out of sight)
+PASS  stairs down: out of sight at least 4 s
+PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 31 ms)
+PASS  stairs down: feet on the floor  (0.00)
+PASS  stairs down: standing where you can walk
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (17.5 s, 6.4 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+PASS  the town is back when the doors open  (450 of 450 MB)
+ROUND 2 done, back in the hotel: 481 MB, 20249 shapes, 6128 materials
+== round 3
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (17.8 s, 8.9 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 59 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+Bag Works: 483 MB, town shapes 331 of 654 MB
+PASS  the town is put away down here  (, town shapes 112 of 654 MB)
+-- elevator to level 2
+PASS  elevator to level 2 started
+PASS  elevator to level 2 finished  (15.4 s, 6.8 s out of sight)
+PASS  elevator to level 2: out of sight at least 4 s
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 50 ms)
+PASS  elevator to level 2: feet on the floor  (0.00)
+PASS  elevator to level 2: standing where you can walk
+The Lost Machine: 470 MB
+-- vent to level 3
+PASS  vent to level 3 started
+PASS  vent to level 3 finished  (20.9 s, 14.8 s out of sight)
+PASS  vent to level 3: out of sight at least 4 s
+PASS  vent to level 3: on level 3  (at (1.7, 0.0, 25.5), longest piece 6 ms)
+PASS  vent to level 3: feet on the floor  (0.00)
+PASS  vent to level 3: standing where you can walk
+The Back Rooms: 470 MB
+-- stairs to level 4
+PASS  stairs to level 4 started
+PASS  stairs to level 4 finished  (25.5 s, 20.4 s out of sight)
+PASS  stairs to level 4: out of sight at least 4 s
+PASS  stairs to level 4: on level 4  (at (43.5, 0.0, 41.4), longest piece 89 ms)
+PASS  stairs to level 4: feet on the floor  (0.00)
+PASS  stairs to level 4: standing where you can walk
+The Commission: 475 MB
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (20.0 s, 8.9 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 60 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+-- belt up
+PASS  belt up started
+PASS  belt up finished  (24.3 s, 18.6 s out of sight)
+PASS  belt up: out of sight at least 4 s
+PASS  belt up: all of it gone again  (in greathall)
+PASS  belt up: feet on the floor  (0.00)
+PASS  belt up: standing where you can walk
+-- stairs down
+PASS  stairs down started
+PASS  stairs down finished  (22.0 s, 14.0 s out of sight)
+PASS  stairs down: out of sight at least 4 s
+PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 57 ms)
+PASS  stairs down: feet on the floor  (0.00)
+PASS  stairs down: standing where you can walk
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (17.7 s, 6.4 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+PASS  the town is back when the doors open  (450 of 450 MB)
+ROUND 3 done, back in the hotel: 481 MB, 20249 shapes, 6128 materials
 PASS  three times down and back ends where it started, within 50 MB  (481 > 481 > 481 MB)
-11 FAILED
+1 FAILED
