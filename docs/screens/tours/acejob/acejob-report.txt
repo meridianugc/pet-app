@@ -1,0 +1,32 @@
+ok    in the casino
+ok    the staff door keeps you out
+WRONG you notice it yourself
+ok    can photograph The staff door: sees 1
+ok    can photograph The card reader: sees 2
+ok    can photograph The pit boss: sees 3
+ok    can photograph The high-limit table: sees 4
+ok    can photograph the front: sees 0
+ok    roller: they're at the curb: 18 m from the door
+ok    roller: your partner came in too
+ok    roller: she lifted the card: 3 hands, money 495,000
+ok    roller: the staff door opens
+ok    roller: filled the bags: 8 bags, $239,000, nobody noticed
+ok    roller: out: Out, wanted 0
+ok    roller: in their car: 1603 m
+ok    roller: got away: bag $239,000, wanted 0
+ok    cleaner: they're at the curb: 18 m from the door
+ok    cleaner: your partner came in too
+ok    cleaner: the staff door opens
+ok    cleaner: filled the bags: 8 bags, $239,000, alarm, 52 s left
+ok    cleaner: out: Out, wanted 1
+ok    cleaner: in their car: 1603 m
+ok    cleaner: got away: bag $239,000, wanted 0
+ok    roof: they're at the curb: 18 m from the door
+ok    roof: the rope's offered
+ok    roof: on the rope: height 2.5
+ok    roof: filled the bags: 8 bags, $239,000, alarm, 36 s left
+ok    roof: the rope back up
+ok    roof: out: Out, wanted 1
+ok    roof: in their car: 1603 m
+ok    roof: got away: bag $239,000, wanted 0
+1 WRONG
