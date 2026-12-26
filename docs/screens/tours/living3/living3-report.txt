@@ -1,6 +1,6 @@
 PASS  photo mode opens and the world stops
 PASS  the camera flies  (6.1 m)
-PASS  a picture is taken  (41 KB)
+PASS  a picture is taken  (1073 KB)
 PASS  and the world goes on
 PASS  it stops a moving car
 PASS  the car rolls on after  (7.8 m)
@@ -18,11 +18,7 @@ PASS  and reaches you
 PASS  gets the picture  (50000 to 50220)
 PASS  and goes on
 PASS  family comes looking
-PASS  and finds you  (You're the one who put your hands on Marcus. I'm Marcus's brother.)
+PASS  and finds you  (You're the one who put your hands on Marcus. I'm Marcus's cousin.)
 PASS  you choose how it goes
-FAIL  no errors  (2 errors)
-Error: RenderPass: Attachment 0 was created with 1 samples but 2 samples were requested.
-
-Error: EndRenderPass: Not inside a Renderpass
-
-3 to look at
+PASS  no errors  (0 errors)
+2 to look at
