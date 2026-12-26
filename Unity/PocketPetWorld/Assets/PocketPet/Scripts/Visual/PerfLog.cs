@@ -46,7 +46,13 @@ namespace PocketPet
         [DllImport("__Internal")] static extern int PocketPetScreenRate();
         [DllImport("__Internal")] static extern long PocketPetMemoryGraphics();
         [DllImport("__Internal")] static extern int PocketPetBuildNumber();
+        [DllImport("__Internal")] static extern void PocketPetShareSmallShapes(int share);
+        [DllImport("__Internal")] static extern void PocketPetTidyShapes();
+        [DllImport("__Internal")] static extern long PocketPetSmallShapes(int what);
 #else
+        static void PocketPetShareSmallShapes(int share) { }
+        static void PocketPetTidyShapes() { }
+        static long PocketPetSmallShapes(int what) => 0;
         static long PocketPetMemoryGraphics() => 0;
         static int PocketPetBuildNumber() => 0;
         static int PocketPetHeat() => 0;
@@ -62,6 +68,31 @@ namespace PocketPet
         }
         static long PocketPetMemoryLeft() => 0;
 #endif
+
+        // Small shapes share blocks of graphics memory (PocketPetShapes.mm). If a launch with that on never got as far as
+        // its first line in the log, the next one goes without it.
+        const string Sharing = "smallShapesTried"; static bool sharing;
+
+        /// Before the world is built.
+        public static void ShareSmallShapes()
+        {
+            sharing = PlayerPrefs.GetInt(Sharing, 0) == 0;
+            PlayerPrefs.SetInt(Sharing, sharing ? 1 : 0); PlayerPrefs.Save();
+            PocketPetShareSmallShapes(sharing ? 1 : 0);
+        }
+
+        /// The game is up and running: it went well.
+        static void SharingWorks()
+        {
+            if (sharing && PlayerPrefs.GetInt(Sharing, 0) != 0) { PlayerPrefs.SetInt(Sharing, 0); PlayerPrefs.Save(); }
+        }
+
+        static string SmallShapes()
+        {
+            PocketPetTidyShapes();
+            if (PocketPetSmallShapes(2) + PocketPetSmallShapes(4) == 0) return "";
+            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own (the last launch didn't finish)")}: {PocketPetSmallShapes(0) * 4} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times";
+        }
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;
         /// Where it goes: what the engine set aside and really uses, the scripts, and the graphics.
@@ -135,6 +166,7 @@ namespace PocketPet
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             string parts = FrameParts.Line(); Write(Line()); Write(parts); if (Free) Debug.Log("[PocketPet] " + Line() + "\n" + parts);
+            SharingWorks(); string small = SmallShapes(); if (small != "") Write(small);
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
             worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;
         }
@@ -177,11 +209,13 @@ namespace PocketPet
 
         /// Another app was in front: the time away is no freeze.
         bool away;
-        bool measuring;
+        bool measuring; float mapUp, nextCount;
 
         bool Measure()
         {
             chip ??= new ChipTest(Write);
+            // The big map covers a frozen game: a good moment to count what's in memory.
+            if (Covered != null && Covered()) { if ((mapUp += Time.unscaledDeltaTime) > 0.6f && Time.unscaledTime > nextCount) { nextCount = Time.unscaledTime + 420; Did("counted what's in memory"); Write(Inventory.Take()); } } else mapUp = 0;
             bool was = measuring;
             measuring = chip.Tick(Covered != null && Covered());
             if (measuring) { At(""); longest = 0; return true; }

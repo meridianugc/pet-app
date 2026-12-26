@@ -90,10 +90,19 @@ namespace PocketPet
             shadow.effectDistance = new Vector2(0, -distance);
         }
 
+        static readonly System.Reflection.FieldInfo LettersOf = Room("m_TextCache"), SizesOf = Room("m_TextCacheForLayout");
+        static System.Reflection.FieldInfo Room(string name) => typeof(Text).GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
         public static Text Label(string name, Transform parent, string text, int size, Color color, bool bold = false, TextAnchor anchor = TextAnchor.MiddleCenter)
         {
             var rect = Rect(name, parent);
-            var label = rect.gameObject.AddComponent<Text>();
+            // The engine gives every text room for 50 letters twice over, 45 KB, before it knows what it says. With
+            // thousands of signs and buttons that was 70 MB. The room grows by itself for a text that gets longer.
+            var go = rect.gameObject; go.SetActive(false);
+            var label = go.AddComponent<Text>();
+            LettersOf?.SetValue(label, new TextGenerator(text != null ? text.Length : 0));
+            SizesOf?.SetValue(label, new TextGenerator(0));
+            go.SetActive(true);
             label.font = bold ? Bold : Font;
             label.text = text;
             label.fontSize = size;

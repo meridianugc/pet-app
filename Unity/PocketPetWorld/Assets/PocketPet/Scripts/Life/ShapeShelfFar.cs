@@ -186,8 +186,8 @@ namespace PocketPet
                         f.Position = p.At; int got = 0; while (got < p.Bytes) { int k = f.Read(buf, got, p.Bytes - got); if (k <= 0) break; got += k; }
                         if (got < p.Bytes) throw new IOException("short read");
                         if (map.Length < p.Points) { map = new int[p.Points * 2]; mark = new int[p.Points * 2]; }
-                        var points = st.S.Points; string makeup = Makeup(points); int normal = -1, tangent = -1, off = 0, stride = 0; bool packed = true; var slim = new VertexAttributeDescriptor[points.Length]; var runs = new List<(int from, int to, int bytes)>();
-                        foreach (var a in points) { if (a.attribute == VertexAttribute.Normal) { normal = off; packed = a.format == VertexAttributeFormat.SNorm16; } if (a.attribute == VertexAttribute.Tangent) { tangent = off; if (a.format == VertexAttributeFormat.SNorm16 != packed) throw new InvalidDataException("mixed directions"); }
+                        var points = st.S.Points; string makeup = Makeup(points); int normal = -1, tangent = -1, off = 0, stride = 0, packed = 0; var slim = new VertexAttributeDescriptor[points.Length]; var runs = new List<(int from, int to, int bytes)>();
+                        foreach (var a in points) { if (a.attribute == VertexAttribute.Normal) { normal = off; packed = Each(a.format); } if (a.attribute == VertexAttribute.Tangent) { tangent = off; if (normal >= 0 && Each(a.format) != packed) throw new InvalidDataException("mixed directions"); }
                             // From this far off a byte is plenty for each part of a direction.
                             bool way = a.attribute == VertexAttribute.Normal || a.attribute == VertexAttribute.Tangent; slim[runs.Count] = way ? new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.SNorm8, 4) : a;
                             runs.Add((off, stride, way ? 0 : Wide(a))); stride += way ? 4 : Wide(a); off += Wide(a); }
@@ -227,11 +227,15 @@ namespace PocketPet
 
         static int Wide(VertexAttributeDescriptor a) => a.dimension * (a.format == VertexAttributeFormat.Float32 || a.format == VertexAttributeFormat.UInt32 || a.format == VertexAttributeFormat.SInt32 ? 4 : a.format == VertexAttributeFormat.UNorm8 || a.format == VertexAttributeFormat.SNorm8 || a.format == VertexAttributeFormat.UInt8 || a.format == VertexAttributeFormat.SInt8 ? 1 : 2);
 
+        /// Bytes for each number of a direction, the way MeshPack left it.
+        static int Each(VertexAttributeFormat f) => f == VertexAttributeFormat.SNorm8 ? 1 : f == VertexAttributeFormat.SNorm16 ? 2 : 4;
+
         /// A direction from the file, turned the way the thing stands, as four signed bytes.
-        static void Turn(ReadOnlySpan<byte> from, Span<byte> to, Matrix4x4 m, bool packed, bool side, bool moved)
+        static void Turn(ReadOnlySpan<byte> from, Span<byte> to, Matrix4x4 m, int packed, bool side, bool moved)
         {
             Vector3 d; float w = 0;
-            if (packed) { var s = MemoryMarshal.Cast<byte, short>(from.Slice(0, 8)); d = new Vector3(s[0], s[1], s[2]); if (side) w = s[3] < 0 ? -1 : 1; }
+            if (packed == 1) { var s = MemoryMarshal.Cast<byte, sbyte>(from.Slice(0, 4)); d = new Vector3(s[0], s[1], s[2]); if (side) w = s[3] < 0 ? -1 : 1; }
+            else if (packed == 2) { var s = MemoryMarshal.Cast<byte, short>(from.Slice(0, 8)); d = new Vector3(s[0], s[1], s[2]); if (side) w = s[3] < 0 ? -1 : 1; }
             else { var s = MemoryMarshal.Cast<byte, float>(from.Slice(0, side ? 16 : 12)); d = new Vector3(s[0], s[1], s[2]); if (side) w = s[3] < 0 ? -1 : 1; }
             if (moved) d = m.MultiplyVector(d); d = d.normalized * 127;
             to[0] = (byte)(sbyte)Mathf.RoundToInt(d.x); to[1] = (byte)(sbyte)Mathf.RoundToInt(d.y); to[2] = (byte)(sbyte)Mathf.RoundToInt(d.z); to[3] = (byte)(sbyte)(w * 127);
