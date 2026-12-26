@@ -18,7 +18,7 @@ namespace PocketPet
         Town town; bool shown = true; Life life;
 
         /// The cargo trucks instead: Cargo Road, the tunnel and the docks (Town.CargoLoop).
-        public bool Cargo;
+        public bool Cargo; public static bool Hold;
         public IEnumerable<Car> Trucks { get { foreach (var r in riders) yield return r.Car; } }
 
         public void Begin(Town t) { town = t; }
@@ -159,7 +159,7 @@ namespace PocketPet
             if (dt <= 0 || riders.Count == 0) return;
             var cam = Camera.main;
             var at = cam != null ? cam.transform.position : Vector3.zero;
-            Show(Cargo ? at.x > 330 && at.x < 1780 && at.z > 780 && at.z < 1560 : Mathf.Abs(at.x - 220) < Reach && Mathf.Abs(at.z - 640) < Reach);
+            Show(Cargo ? !Hold && at.x > 330 && at.x < 1780 && at.z > 780 && at.z < 1560 : Mathf.Abs(at.x - 220) < Reach && Mathf.Abs(at.z - 640) < Reach);
             if (!shown || (life != null && life.Traffic != null && life.Traffic.Paused)) return;
             bool night = life != null && life.Traffic != null && life.Traffic.Night;
             foreach (var r in riders) Step(r, dt, night);

@@ -68,6 +68,9 @@ namespace PocketPet
             for (int i = safe.Length - 1; i >= 0; i--) { float bend = Mathf.Sqrt(9.5f * nerve * line.Bend[i]); safe[i] = i == safe.Length - 1 ? bend : Mathf.Min(bend, Mathf.Sqrt(safe[i + 1] * safe[i + 1] + 2 * 9f * RaceLine.Gap)); }
         }
 
+        /// Standing the wrong way round: it swings onto the line as it pulls away.
+        public void Facing(float now) => yaw = now;
+
         public void Step(float dt, bool looks)
         {
             float before = V, max = safe[Mathf.Clamp((int)(S / RaceLine.Gap), 0, safe.Length - 1)] * Push, top = Top * Push;

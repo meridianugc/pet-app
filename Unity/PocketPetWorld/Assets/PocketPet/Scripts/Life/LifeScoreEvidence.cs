@@ -108,7 +108,7 @@ namespace PocketPet
             var st = InStation; var ev = EvIn; var room = st ?? ev; if (evSet != room) SetTheStation(room, st != null); if (evOut > 0) evOut -= dt;
             if (st != null)
             {
-                if (jobAlarm) return; if (evCole?.Body != null && jobWay == 1) { GuardWalk(dt, ColeRound(st), 1.05f, evCole); if (Sees(evCole.Body, me, dt * (evOpen && evSwing > 0.5f ? 0.4f : 1), true)) { NpcLine(evCole.Body, "Hey! We're closed! Stay right there!", 3); Alarm(45); return; } }
+                if (jobAlarm) return; if (evCole?.Body != null && jobWay == 1) { GuardWalk(dt, ColeRound(st), 1.05f, evCole); if (Sees(evCole.Body, me, dt * (evOpen && evSwing > 0.5f ? 0.4f : 1), true, 6.2f)) { NpcLine(evCole.Body, "Hey! We're closed! Stay right there!", 3); Alarm(45); return; } }
                 if (jobWay == 0 && !evCalled && Flat(me - st.FirePullAt).magnitude < 1.7f) JobButton("bell", () => PullTheHandle(st), 0, Hud.Coral);
                 else if (!evOpen && jobWay == 1 && Flat(me - st.EvidenceDoorAt).magnitude < 1.7f) { if (Held(dt, (HasShot(2) ? 4.5f : 9) - 2.5f * Hand1.Skill, "credit-card", "lock_pick")) { evOpen = true; Sfx("lock_open", 0.8f); NpcLine(crewPartner, "Copied. After you, Officer.", 2.5f); } }
                 return;

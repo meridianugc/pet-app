@@ -291,6 +291,7 @@ namespace PocketPet
         public bool DeckWall(Vector3 from, Vector3 to)
         {
             if (CargoTunnel.Blocks(from, to) || Basement.Stops(from, to, true)) return true;
+            if (to.y < 4 && OnRailBody(to.x, to.z, 0.7f) && !OnRailBody(from.x, from.z, 0.7f)) return true;
             if (Spans.Count == 0 || CargoTunnel.In(from) || Basement.In(from)) return false;
             if (OnDeck(from))
             {

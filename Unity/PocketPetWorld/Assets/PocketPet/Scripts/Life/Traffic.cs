@@ -172,6 +172,8 @@ namespace PocketPet
             }
             else target = Mathf.Min(target, 5f);
 
+            // The gates are down at the railroad.
+            if (Town.CrossingShut && Mathf.Abs(pos.x - Town.RailCrossX) < 6) { float room = (Town.RailZ - pos.z) * Mathf.Sign(fwd.z) - 5.6f - car.Length / 2; if (room > -2 && room < 40 && Mathf.Abs(fwd.z) > 0.7f) target = Mathf.Min(target, Mathf.Sqrt(2 * 4.5f * Mathf.Max(room, 0))); }
             // Cones, a truck or a crash in the lane up ahead.
             Block block = null; int way = 0; float into = 0;
             if (Blocks.Count > 0 && !d.Turning && !d.Bumped && (block = BlockFor(d, pos, out way, out into)) != null) target = MindBlock(d, block, way, into, target);

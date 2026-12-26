@@ -25,7 +25,7 @@ namespace PocketPet
         void ScoreTick()
         {
             if (Town == null || Save.scores == null) return;
-            JewelTick(); BankRoomTick(); AceRoomTick(); VesperTick(); EvidenceTick(); GalaRoomTick(); CargoTick(); JobTick(); if (ScoreOn) { ShowScoreButton(null); return; }
+            JewelTick(); BankRoomTick(); AceRoomTick(); VesperTick(); EvidenceTick(); GalaRoomTick(); CargoTick(); RailTick(); JobTick(); if (ScoreOn) { ShowScoreButton(null); return; }
             for (int i = 0; i < BigScores.Length; i++) TalkTick(i, Score(i));
             TableTick(); int tip = NextTip(); if (tip >= 0) HearScore(tip);
             CaseTick(); GearTick(SC);

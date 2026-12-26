@@ -102,9 +102,9 @@ namespace PocketPet
         }
 
         /// In somebody's eyes, with nothing in between. It takes them a moment to believe it.
-        bool Sees(Avatar who, Vector3 me, float dt, bool sameRoom)
+        bool Sees(Avatar who, Vector3 me, float dt, bool sameRoom, float reach = 9)
         {
-            var t = who.transform; var to = Flat(me - t.position); float d = to.magnitude; bool sees = sameRoom && (d < 9 && Vector3.Angle(t.forward, to) < 34 || d < 1); jobSeen = Mathf.Max(0, jobSeen + (sees ? dt * (d < 4 ? 2 : 1) : -Time.deltaTime * 0.6f)); if (sees && dt > 0 && jobSeen < dt * 3) Hud.Say("He's looking your way.", Hud.Coral, 1); return jobSeen > 1.2f;
+            var t = who.transform; var to = Flat(me - t.position); float d = to.magnitude; bool sees = sameRoom && (d < reach && Vector3.Angle(t.forward, to) < 34 || d < 1); jobSeen = Mathf.Max(0, jobSeen + (sees ? dt * (d < 4 ? 2 : 1) : -Time.deltaTime * 0.6f)); if (sees && dt > 0 && jobSeen < dt * 3) Hud.Say("He's looking your way.", Hud.Coral, 1); return jobSeen > 1.2f;
         }
 
         // ---------- The high roller ----------

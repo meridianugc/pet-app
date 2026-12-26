@@ -335,7 +335,7 @@ namespace PocketPet
                     if (m.A == null) return null;
                     m.A.Body.Hands.Clear(); break;
                 case Drama.Wallet:
-                    m.A = strangers.Find(p => Good(p, 3, 14) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 20) && Open(p.P) && Vector3.Dot(p.P - eye, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > 0);
+                    m.A = strangers.Find(p => Good(p, 3, 20) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 30) && Open(p.P) && Vector3.Dot((p.P - eye).normalized, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > -0.4f);
                     if (m.A == null) return null;
                     m.At = m.A.P; m.Prop = StreetThings.Wallet(transform); m.Prop.transform.SetPositionAndRotation(m.At + Vector3.up * 0.012f, Quaternion.Euler(0, Random.value * 360, 0));
                     break;
