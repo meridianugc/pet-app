@@ -177,11 +177,13 @@ namespace PocketPet
 
         /// Another app was in front: the time away is no freeze.
         bool away;
-        bool measuring;
+        bool measuring; float mapUp, nextCount;
 
         bool Measure()
         {
             chip ??= new ChipTest(Write);
+            // The big map covers a frozen game: a good moment to count what's in memory.
+            if (Covered != null && Covered()) { if ((mapUp += Time.unscaledDeltaTime) > 0.6f && Time.unscaledTime > nextCount) { nextCount = Time.unscaledTime + 420; Did("counted what's in memory"); Write(Inventory.Take()); } } else mapUp = 0;
             bool was = measuring;
             measuring = chip.Tick(Covered != null && Covered());
             if (measuring) { At(""); longest = 0; return true; }

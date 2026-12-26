@@ -170,7 +170,7 @@ namespace PocketPet
         public static readonly string[] Trials =
         {
             "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "no grass", "2x edges",
-            "two shadow slices", "hard shadows", "edge pass off", "no glow",
+            "two shadow slices", "bad-dot check off", "edge pass off", "no glow",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -191,7 +191,7 @@ namespace PocketPet
                 case 5: Meadow.Hidden = true; undo = () => Meadow.Hidden = false; break;
                 case 6: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
                 case 7: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
-                case 8: { var was = Sun.shadows; Sun.shadows = LightShadows.Hard; undo = () => Sun.shadows = was; break; }
+                case 8: view.stopNaN = false; undo = () => view.stopNaN = true; break;
                 case 9: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
                 case 10: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
             }
