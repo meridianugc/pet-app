@@ -18,26 +18,24 @@ PASS  is out: Ray
 PASS  you can: Give $5  ($49969 to $49964)
 PASS  people stop to listen  (2 at once)
 PASS  the guitar plays
-PASS  a gun in your hand turns heads  (1 looking, 1 hurrying off)
+PASS  a gun in your hand turns heads  (0 looking, 1 hurrying off)
 PASS  somebody kneels to pet Mochi
-PASS  people jump clear of your car  (19 jumped)
+PASS  people jump clear of your car  (13 jumped)
 PASS  and the car doesn't go through them  (0 frames touching)
-PASS  people film you and it lands on Glimmer  (5000 to 5069)
-PASS  people run for a door when it pours  (13 running)
+PASS  people film you and it lands on Glimmer  (5000 to 5085)
+PASS  people run for a door when it pours  (12 running)
 PASS  it happens: Snatch
 PASS  the thief gets the bag
-PASS  and runs  (13.6 m in 3 s)
+PASS  and runs  (13.2 m in 3 s)
 PASS  you catch him
-PASS  she thanks you  ($30)
+PASS  she thanks you  ($36)
 PASS  it happens: Proposal
 PASS  they said yes and walk on together
 PASS  it happens: Breakup
 PASS  one of them walks away
-PASS  it happens: Wallet
-FAIL  you pick it up
-FAIL  and give it back  ($0)
+FAIL  it happens: Wallet
 PASS  it happens: LostDog
 PASS  the dog comes with you
 PASS  home again
 PASS  no errors  (0 errors)
-2 to look at
+1 to look at
