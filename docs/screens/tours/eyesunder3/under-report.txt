@@ -1,19 +1,19 @@
 -- elevator to level 4
 PASS  elevator to level 4 started
-PASS  elevator to level 4 finished  (22.2 s, 11.5 s out of sight)
+PASS  elevator to level 4 finished  (19.0 s, 9.1 s out of sight)
 PASS  elevator to level 4: out of sight at least 4 s
 PASS  elevator to level 4: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 182 ms)
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 152 ms)
 PASS  elevator to level 4: feet on the floor  (0.00)
 PASS  elevator to level 4: standing where you can walk
 PASS  locked without the key
-FAIL  the door is open for good
+PASS  the door is open for good
 -- cart down
 PASS  cart down started
-PASS  cart down finished  (14.0 s, 8.5 s out of sight)
+PASS  cart down finished  (18.1 s, 13.1 s out of sight)
 PASS  cart down: out of sight at least 4 s
 PASS  cart down: nothing down here borrows a shape from the town  (0 )
-PASS  cart down: on level 5  (at (3.3, 0.0, 32.4), longest piece 9 ms)
+PASS  cart down: on level 5  (at (3.3, 0.0, 32.4), longest piece 199 ms)
 PASS  cart down: feet on the floor  (0.00)
 PASS  cart down: standing where you can walk
 PASS  no more lamps lit than a phone draws  (24 lit)
@@ -40,7 +40,7 @@ PASS  can pick $10,000  (In at window three, out at window three. The bank keeps
 PASS  washed  ($8500)
 PASS  ten thousand a day
 PASS  the vault dial is up
-FAIL  the vault can be walked into
+PASS  the vault can be walked into
 PASS  first time in the vault  ($12000)
 PASS  once a week
 PASS  all five for sale
@@ -51,7 +51,7 @@ PASS  can pick The Hollow Hotel  ($2,800 a night. You sleep free. Nobody ever ch
 PASS  two of them
 PASS  they pay at night
 PASS  sat at the counter
-FAIL  slept down here  (100)
+PASS  slept down here  (100)
 PASS  permits pay
 PASS  all five mistakes
 PASS  photo 5
@@ -71,26 +71,26 @@ PASS  the stall sells by itself  (30 bags, $8480)
 PASS  the panel is up
 -- cart up
 PASS  cart up started
-PASS  cart up finished  (12.8 s, 8.2 s out of sight)
+PASS  cart up finished  (16.2 s, 11.6 s out of sight)
 PASS  cart up: out of sight at least 4 s
 PASS  cart up: nothing down here borrows a shape from the town  (0 )
-PASS  cart up: on level 4  (at (53.0, 0.0, 39.8), longest piece 36 ms)
+PASS  cart up: on level 4  (at (53.0, 0.0, 39.8), longest piece 30 ms)
 PASS  cart up: feet on the floor  (0.00)
 PASS  cart up: standing where you can walk
 -- elevator to level 5
 PASS  elevator to level 5 started
-PASS  elevator to level 5 finished  (17.3 s, 6.4 s out of sight)
+PASS  elevator to level 5 finished  (16.6 s, 6.5 s out of sight)
 PASS  elevator to level 5: out of sight at least 4 s
 PASS  elevator to level 5: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 8 ms)
+PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 13 ms)
 PASS  elevator to level 5: feet on the floor  (0.00)
 PASS  elevator to level 5: standing where you can walk
 PASS  the plates remember
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (14.5 s, 6.5 s out of sight)
+PASS  elevator up finished  (14.2 s, 6.5 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)
 PASS  elevator up: standing where you can walk
-3 FAILED
+ALL PASSED
