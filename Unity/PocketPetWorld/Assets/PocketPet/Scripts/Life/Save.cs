@@ -23,6 +23,16 @@ namespace PocketPet
         public int slot;              // where it stands underground: 0 = wherever there's room, 1.. = a spot in the car warehouse
     }
 
+    /// A motorcycle you own: which one, its color, and what's bolted on (Motorcycles.Slot says which number is what).
+    [Serializable]
+    public class OwnedMoto
+    {
+        public int model;
+        public string paint = "", glow = "";
+        public int[] fit = new int[12];
+        public OwnedMoto Copy() => new OwnedMoto { model = model, paint = paint, glow = glow, fit = (int[])fit.Clone() };
+    }
+
     /// What Oakline has built at one of your other homes (LifeHomes). Maple Lane keeps its own fields.
     [Serializable]
     public class HomeUps { public string key = ""; public int bits; }
@@ -219,6 +229,9 @@ namespace PocketPet
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
+        public List<OwnedMoto> motos = new List<OwnedMoto>();   // your motorcycles (LifeMoto.cs)
+        public float bestWheelie;                               // meters, and how many times you split two cars in one go
+        public int splits;
         public List<OwnedCar> fleet = new List<OwnedCar>();   // the other cars you own, waiting in your vault
         public OwnedCar phantom = new OwnedCar(), phantomStash = new OwnedCar();   // the vault Phantom's own mods; your car's while you drive it
         public bool phantomSwapped;
@@ -328,6 +341,8 @@ namespace PocketPet
                         if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
+                        if (s.motos == null) s.motos = new List<OwnedMoto>();
+                        s.motos.RemoveAll(m => m == null); foreach (var m in s.motos) if (m.fit == null || m.fit.Length != 12) m.fit = new int[12];
                         if (s.fleet == null) s.fleet = new List<OwnedCar>();
                         if (s.homeUps == null) s.homeUps = new List<HomeUps>();
                         if (s.underHome == null) s.underHome = "";

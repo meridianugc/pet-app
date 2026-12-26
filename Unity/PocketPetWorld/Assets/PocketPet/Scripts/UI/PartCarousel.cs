@@ -41,6 +41,7 @@ namespace PocketPet
             public Color ArtTint = Color.white;
             public Color? Swatch;
             public int Pips = -1, MaxPips = 3;                    // -1: no pips
+            public string Shot; public Func<Transform, GameObject> Model; public float Turn = 90, Tip = 8;   // a photo of the real thing instead of art
             public bool Dim;                                      // can't be picked right now
         }
 
@@ -131,6 +132,7 @@ namespace PocketPet
                 art.sprite = c.Art; art.preserveAspect = true; art.color = c.ArtTint; art.raycastTarget = false;
                 Ui.Place(art.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -78), new Vector2(148, 148));
             }
+            if (c.Model != null) Photo.Into(r, new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(CardW - 16, 140), c.Shot, new Color(0.17f, 0.19f, 0.25f), c.Model, c.Turn, c.Tip);
             var t = Ui.Label("Title", r, c.Title, 20, c.Dim ? Hud.Muted : Color.white, true, TextAnchor.UpperCenter);
             Ui.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -154), new Vector2(CardW - 16, 52));
             var s = Ui.Label("Sub", r, c.Sub, 16, Hud.Muted, false, TextAnchor.UpperCenter);
