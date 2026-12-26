@@ -1,28 +1,29 @@
 ok    silent on foot
-ok    Low End plays: low1 95 s at 6.1, volume 0.55
+ok    Low End plays: low1 95 s at 4.8, volume 0.15
 ok    Low End badge
-WRONG Low End says hello
+ok    Low End says hello: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
 ok    The Anvil plays: anvil1 60 s at 4.9, volume 0.15
 ok    The Anvil badge
-ok    The Anvil says hello: You found The Anvil. Everything else is elevator music.
+ok    The Anvil says hello: Roxy Steele, The Anvil, one oh one five. Wake up!
 ok    Neon plays: neon1 96 s at 4.9, volume 0.15
 ok    Neon badge
-ok    Neon says hello: You're gliding with Vance Carter on Neon.
+ok    Neon says hello: Neon ninety-four one. The city looks better with a soundtrack.
 ok    Palm FM plays: palm1 96 s at 4.9, volume 0.15
 ok    Palm FM badge
-ok    Palm FM says hello: It's Marisol on Palm FM, coming to you with sand in the microphone.
+ok    Palm FM says hello: Hola, sunshine! Marisol here, Palm FM ninety-nine nine.
 ok    Dusty plays: dusty1 96 s at 4.9, volume 0.15
 ok    Dusty badge
-ok    Dusty says hello: This here's Dusty one oh three, and I'm Hank. My dog's here too.
+ok    Dusty says hello: Hank Dooley with you. Coffee's hot, truck's not running. Same as yesterday.
 ok    Blue Note plays: jazzy 53 s at 4.9, volume 0.15
 ok    Blue Note badge
-ok    Blue Note says hello: You're on Blue Note, and you're in good company. Mine.
-WRONG the broadcast ran on: 33 -> 2
+ok    Blue Note says hello: This is Miss Odette. I've been doing this since before your car was born.
+ok    the broadcast ran on: 33 -> 2
 ok    next song: low3
 ok    talk between songs
       Let it ride. Slow Pour.
-      Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
-ok    talks about your drift: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough. / Caller on line two says a car went past the window sideways. In Maple Lane. Beautiful.
+      Big Reggie on your dial. Turn it up, let the neighbors know.
+      Big news. Ironworks Gym has a new owner. Be nice, they might be listening.
+ok    talks about your drift: Yeah, it's Big Reggie, Low End ninety-seven three. / Caller on line two says a car went past the window sideways. In Maple Lane. Beautiful.
       now  drift: Somebody just went sideways through Main Street. I can smell it from here.
       now  drift: To whoever's sliding around Main Street: your tire guy just bought a boat.
       now  drift: Caller on line two says a car went past the window sideways. In Main Street. Beautiful.
@@ -31,6 +32,27 @@ ok    talks about your drift: Low End ninety-seven three. If your mirrors aren't
       now  police chase: I'm hearing sirens in Main Street. If that's you, I'm not judging. I'm turning you up.
       now  police chase: Traffic update for Main Street: there's a lot of it, and it's mostly police.
       news police chase: A police chase tore through Main Street last night. Officers describe the driver as, quote, annoyingly good.
+      now  score: Something loud just happened at a jewelry store in Silver Bay. If you bought a ring there this morning, hold on to it.
+      now  score: Masks, hammers, Old Town Row. That's all I've got, and it's plenty.
+      news score: Police are looking for a crew that cleaned out Halcyon and Sons in under two minutes. Mr. Halcyon says it's the first time since 1921.
+      news score: The front of Halcyon and Sons is shuttered this week after a daylight robbery.
+      now  clean score: Quiet night in Silver Bay. Almost too quiet, if you ask me.
+      news clean score: Halcyon and Sons opened this morning to empty cases and not one alarm. The police have no idea, and they said so.
+      now  bank score: Every siren in the city is headed for Maple Trust Bank. If you've got money in there, so did somebody else, for about two minutes.
+      now  bank score: Bank robbery in Silver Bay. A real one. With masks. I thought those were over.
+      news bank score: Maple Trust Bank is closed this morning after a robbery. Nobody was hurt, and the tellers would like a week off.
+      now  clean bank score: Nothing to report from Silver Bay tonight, which is what everybody will be saying tomorrow.
+      news clean bank score: Maple Trust opened its vault this morning and found it had already been opened. There was no alarm and there are no suspects.
+      now  yacht score: Somebody boarded the Lady Vesper off Main Beach tonight and left by jet ski. A jet ski, folks.
+      now  yacht score: Conrad Vale's party ended early. So did his evening. The Coast Guard would love to hear from you.
+      news yacht score: Masked guests, a very empty safe and a jet ski. Conrad Vale says he is fine, thank you.
+      now  clean yacht score: Beautiful night out by Main Beach. The Lady Vesper's still lit up. Nobody aboard's noticed a thing.
+      news clean yacht score: Conrad Vale opened his safe this morning and closed it again. Then opened it again. It was still empty.
+      now  ace score: Alarm at the Golden Ace. Somebody finally beat the house, and it wasn't at a table.
+      now  ace score: Police are all over the Golden Ace. The slots are still going. Of course they are.
+      news ace score: The Golden Ace says somebody walked into its count room and out again with a very good night's work.
+      now  clean ace score: Slow night at the Golden Ace, I'm told. Real slow. They keep counting it again.
+      news clean ace score: The Golden Ace came up short this morning and nobody can say how. Management has asked everybody to stop laughing.
       now  wheelie: Somebody's on one wheel in Main Street. Half the bike, half the gas. Smart.
       now  wheelie: A motorcycle in Main Street has lost its front wheel. No wait. It's just up in the air.
       news wheelie: Drivers in Main Street reported a motorcycle going by on one wheel. The second wheel is said to be fine.
@@ -66,9 +88,9 @@ ok    talks about your drift: Low End ninety-seven three. If your mirrors aren't
       news won a race: Street racers were out last night. Police found tire smoke, a folding chair, and one very sad driver named Main Street.
       now  lost a race: Somebody lost to Main Street tonight. It's fine. It's about the journey. The slow, slow journey.
       news lost a race: Street racers were out last night. Main Street is said to be impossible to be around this morning.
-      now  pink slip: They raced for the keys tonight, and somebody's walking home. Not Main Street.
-      news pink slip: A driver came home without a car last night. Asked where it was, the driver said, quote, ask Main Street.
-ok    morning news: This is Miss Odette. I've been doing this since before your car was born. / It's 7 in the morning. Here's what happened last night. / A police chase tore through Maple Lane last night. Officers describe the driver as, quote, annoyingly good. / Fresh tire marks were found all over Maple Lane. Police are calling it vandalism. Fans are calling it art.
+      now  pink slip: They raced for the keys tonight, and somebody's walking home.
+      news pink slip: A driver came home without a car last night. Asked where it was, the driver said, quote, ask me tomorrow.
+ok    morning news: It's 7 in the morning. Here's what happened last night. / A police chase tore through Maple Lane last night. Officers describe the driver as, quote, annoyingly good. / Fresh tire marks were found all over Maple Lane. Police are calling it vandalism. Fans are calling it art.
       ad: Gold Coast Pawn. We buy watches, guitars, and wedding rings. No questions. All right, one question. Is it stolen?
       ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
       ad: Mattress Barn. It's a barn. It's full of mattresses. We don't know what else to tell you.
@@ -78,7 +100,8 @@ ok    morning news: This is Miss Odette. I've been doing this since before your 
       ad: Did somebody trip in your store? Did you trip in somebody's store? Dunley and Dunley, lawyers. We were just walking by.
       ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
 ok    off is off
-WRONG memory after 3 rounds of the dial: 468 -> 483 MB
-ok    time a frame: 0.003 ms
+ok    one song held at a time: ragtime
+ok    memory after 3 rounds of the dial: 469 -> 485 MB
+ok    time a frame: 0.002 ms
 ok    silent when you get out
-3 WRONG
+ALL GOOD
