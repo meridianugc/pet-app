@@ -8,7 +8,7 @@ namespace PocketPet
     /// Tap the radio for the next station, hold it for all six. It only plays in a car, boat or on a motorcycle.
     public partial class Life
     {
-        AudioSource radio, hiss; ResourceRequest radioLoad; int radioOn = -1; float radioTalk, radioGap, radioVol, radioTunedAt, radioSpoke = -999, radioWatch, radioTuneIn;
+        AudioSource radio, hiss; ResourceRequest radioLoad; int radioOn = -1; float radioTalk, radioGap, radioVol, radioTunedAt, radioSpoke = -999, radioWatch;
         readonly Queue<string> radioLines = new Queue<string>(); bool radioIntro; int radioSaid, radioAdAt = -1, radioWildDay = -1; float radioWildAt = -99;
         string radioFresh, radioFreshWhat; int radioTold;      // the last thing you did, and what the DJ already covered
         readonly int[] radioNews = { -1, -1, -1, -1, -1, -1 };
@@ -104,6 +104,7 @@ namespace PocketPet
                 foreach (var n in news) radioLines.Enqueue(n);
                 radioLines.Enqueue(Weather.Rain > 0.12f ? "And it's raining. Wipers on, everybody." : "And that's the news. The sky is doing its job today.");
             }
+            else if (RaceHours && Save.nightBusted != NightNo && Random.value < 0.35f) radioLines.Enqueue("Word is, there are headlights in " + MeetPlaces[MeetPlace].name + " tonight. You didn't hear it from me.");
             else if (betweenSongs && Random.value < 0.6f) radioLines.Enqueue(RadioAd());
             else if (betweenSongs) radioLines.Enqueue(Weather.Rain > 0.12f && Random.value < 0.4f ? "It's wet out there. Brake early, and don't be a hero." : s.Chat[radioTold++ % s.Chat.Length]);
             if (betweenSongs) radioLines.Enqueue(string.Format(Any(s.Next), s.Titles[s.Song]));

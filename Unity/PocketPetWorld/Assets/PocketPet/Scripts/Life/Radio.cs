@@ -77,7 +77,7 @@ namespace PocketPet
             ["promotion"] = (new[] { "Somebody got promoted today. Drinks are on them. I don't make the rules.", }, new[] { "Good news for one worker in town, who moved up a step. Everybody else is happy for them. Officially." }),
             ["won a race"] = (new[] { "Word is somebody just won a street race against {0}. I know nothing. I hear everything.", "{0} lost tonight. {0} is saying the sun was in their eyes. It's night." }, new[] { "Street racers were out last night. Police found tire smoke, a folding chair, and one very sad driver named {0}." }),
             ["lost a race"] = (new[] { "Somebody lost to {0} tonight. It's fine. It's about the journey. The slow, slow journey.", }, new[] { "Street racers were out last night. {0} is said to be impossible to be around this morning." }),
-            ["pink slip"] = (new[] { "They raced for the keys tonight, and somebody's walking home. Not {0}.", }, new[] { "A driver came home without a car last night. Asked where it was, the driver said, quote, ask {0}." }),
+            ["pink slip"] = (new[] { "They raced for the keys tonight, and somebody's walking home.", }, new[] { "A driver came home without a car last night. Asked where it was, the driver said, quote, ask me tomorrow." }),
         };
 
         /// What a business you own says on the air. The rest of the catalog talks about what it sells.

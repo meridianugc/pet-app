@@ -325,6 +325,8 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
+        public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[8], nightRide = new int[8];   // street races (LifeNightRace.cs)
+        public List<LostCar> nightLost = new List<LostCar>();
         public int radio;                                       // the station your car radio is on, -1 is off (LifeRadio.cs)
         public bool radioLow;
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
