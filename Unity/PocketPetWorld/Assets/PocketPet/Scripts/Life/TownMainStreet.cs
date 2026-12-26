@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -59,7 +60,7 @@ namespace PocketPet
             new MainShop { X = 95, X0 = 89.5f, X1 = 100.5f, Name = "Thread & Hem", Color = "#365A6E", Kind = "clothes", WallHex = "#B08468", Trim = "#F0E8DA", Frame = "#23404F", Awning = "#5F8CA3" },
         };
 
-        class MainRoom { public GameObject Go; public Vector3 At; public readonly List<Light> Lamps = new List<Light>(); public float Far = 48; public System.Action Make; }
+        class MainRoom { public GameObject Go; public Vector3 At; public readonly List<Light> Lamps = new List<Light>(); public float Far = 48; public System.Func<IEnumerator> Make; public IEnumerator Making; }
         readonly List<MainRoom> mainRooms = new List<MainRoom>();
 
         static Material pane, lateRoom;
@@ -232,14 +233,16 @@ public void MainNight(float dark)
             float deep = s.Open ? MainDeep - t : 4.4f;
             room.Go = inside.gameObject;
             // Fitted out the first time you come near, so starting the game stays quick.
-            room.Make = () =>
+            IEnumerator Fit()
             {
                 var ik = new Kit { Chart = true }; var cases = new Kit();
                 FitOut(s, ik, cases, inside, room, half - t, deep, door, seed);
-                ik.Build(inside, "Room", s.Open, true);
-                cases.Build(inside, "Cases", false, true);
-            };
-            if (s.Open) { room.Make(); room.Make = null; }
+                yield return null;
+                foreach (var steps in new[] { ik.BuildSteps(inside, "Room", s.Open, true), cases.BuildSteps(inside, "Cases", false, true) })
+                    while (steps.MoveNext()) yield return null;
+            }
+            room.Make = Fit;
+            if (s.Open) { var steps = Fit(); while (steps.MoveNext()) { } room.Make = null; }
             mainRooms.Add(room);
             glass.Build(g, "Glass", false, true);
 
@@ -480,16 +483,41 @@ public void MainNight(float dark)
         /// Rooms behind the glass only when you're near enough to look in.
         void MainLod(Vector3 cam)
         {
-            int fitted = 0;
+            MainRoom next = null; float best = 1e9f;
             foreach (var r in mainRooms)
             {
                 float d = Mathf.Max(Mathf.Abs(r.At.x - cam.x), Mathf.Abs(r.At.z - cam.z));
-                bool on = d < r.Far;
-                if (r.Make != null && d < r.Far + 14 && fitted++ < (jumped ? 2 : 1)) { r.Make(); r.Make = null; if (r.Go != null) Reach.Sort(r.Go.transform); }   // or grass grows up through the floor
+                // Fitted out a little per frame as you come up to it (RoomsStep). Close by with nothing there yet, all at once.
+                if (r.Make != null && d < (jumped ? r.Far : 20)) while (!MakeRoom(r)) { }
+                if (r.Make != null && d < r.Far + 45 && d < best) { best = d; next = r; }
+                bool on = d < r.Far && r.Make == null;
                 if (r.Go.activeSelf != on) r.Go.SetActive(on);
                 foreach (var l in r.Lamps) if (l.enabled != d < 34) l.enabled = d < 34;
             }
+            roomNext = next; roomNear = next != null && best < next.Far;
             MainPeople(cam);
+        }
+
+        MainRoom roomNext; bool roomNear;      // the nearest shop still to be fitted out, and whether it should show already
+
+        /// One step of fitting out a shop. True once it's done.
+        static bool MakeRoom(MainRoom r)
+        {
+            r.Making ??= r.Make();
+            if (r.Making.MoveNext()) return false;
+            r.Make = null; r.Making = null; Reach.Sort(r.Go.transform);   // or grass grows up through the floor
+            return true;
+        }
+
+        readonly System.Diagnostics.Stopwatch roomClock = new System.Diagnostics.Stopwatch();
+
+        /// Every frame: a little more of the shop you're coming up to.
+        public void RoomsStep()
+        {
+            if (roomNext == null) return;
+            roomClock.Restart();
+            while (roomNext.Make != null && roomClock.Elapsed.TotalMilliseconds < (roomNear ? 3 : 1.5)) MakeRoom(roomNext);
+            if (roomNext.Make == null) roomNext = null;
         }
     }
 }

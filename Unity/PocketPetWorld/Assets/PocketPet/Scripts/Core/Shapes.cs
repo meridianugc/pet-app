@@ -131,7 +131,7 @@ namespace PocketPet
         {
             size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));     // a side under zero grew a slab metres high
             string key = size.ToString("F3") + radius.ToString("F3") + (bottom ? "" : "-") + (keep ? "k" : "");
-            if (meshCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            if (meshCache.TryGetValue(key, out var cached) && cached != null && !ShapeShelf.Shelved(cached)) return cached;
             var asked = (size, radius);
             bool strip = radius <= 0.0025f && Mathf.Min(size.x, Mathf.Min(size.y, size.z)) <= 0.0121f;
             if (strip) radius = 0;

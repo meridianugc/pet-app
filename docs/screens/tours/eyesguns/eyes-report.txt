@@ -1,5 +1,5 @@
 PASS  first person is what you start with
-PASS  street: through your eyes  (eye (0.15, 1.67, 0.00))
+PASS  street: through your eyes  (eye (0.10, 1.67, 0.01))
 PASS  no weapon at all: the Fire button is there
 PASS  no weapon at all: pressing it draws nothing
 PASS  lost every gun to an arrest: one comes back  (1 guns, 90 rounds)

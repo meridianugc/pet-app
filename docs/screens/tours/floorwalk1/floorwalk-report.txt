@@ -1,5 +1,5 @@
 0 bad, 50 floors
-ok Halden Tower elevator to 12: walked 1.9 m
+ok Halden Tower elevator to 12: walked 1.8 m
 ok Halden Tower elevator to 3: walked 1.9 m
 ok Halden Tower stairs to 4: walked 2.0 m
 ok Halden Tower elevator to 24: walked 1.9 m
@@ -21,7 +21,7 @@ ok Halden Tower floor 15 Vacant: walked 2.0 m, 461 of 461 square meters
 ok Halden Tower floor 16 Conference center: walked 2.0 m, 355 of 355 square meters
 ok Halden Tower floor 17 Nimbus AI: walked 2.0 m, 398 of 398 square meters
 ok Halden Tower floor 18 Security & building ops: walked 2.0 m, 384 of 384 square meters
-ok Halden Tower floor 19 Lumen Agency: walked 2.0 m, 398 of 398 square meters
+ok Halden Tower floor 19 Lumen Agency: walked 1.9 m, 398 of 398 square meters
 ok Halden Tower floor 20 Pixel & Pine: walked 2.0 m, 398 of 398 square meters
 ok Halden Tower floor 21 Server room: walked 2.0 m, 353 of 353 square meters
 ok Halden Tower floor 22 Trading floor: walked 2.0 m, 383 of 383 square meters
@@ -48,9 +48,9 @@ ok The Vantage floor 13 Units 13A-D: walked 2.0 m, 388 of 388 square meters
 ok The Vantage floor 14 Units 14A-D: walked 2.0 m, 391 of 391 square meters
 ok The Vantage floor 15 Units 15A-D: walked 2.0 m, 388 of 388 square meters
 ok The Vantage floor 16 Units 16A-D: walked 2.0 m, 385 of 385 square meters
-ok The Vantage floor 17 Units 17A-D: walked 2.0 m, 388 of 388 square meters
+ok The Vantage floor 17 Units 17A-D: walked 2.1 m, 388 of 388 square meters
 ok The Vantage floor 18 Units 18A-D: walked 2.0 m, 398 of 398 square meters
-ok The Vantage floor 19 Units 19A-D: walked 2.0 m, 388 of 388 square meters
+ok The Vantage floor 19 Units 19A-D: walked 2.1 m, 388 of 388 square meters
 ok The Vantage floor 20 Units 20A-D: walked 2.0 m, 388 of 388 square meters
 ok The Vantage floor 21 Units 21A-D: walked 2.0 m, 398 of 398 square meters
 ok The Vantage floor 22 Units 22A-D: walked 2.0 m, 383 of 383 square meters

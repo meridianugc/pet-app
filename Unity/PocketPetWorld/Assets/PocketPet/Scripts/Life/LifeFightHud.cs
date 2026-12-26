@@ -145,7 +145,7 @@ namespace PocketPet
         {
             bool on = show && gunOut;
             if (gunUi.gameObject.activeSelf != on) gunUi.gameObject.SetActive(on);
-            Hud.SetFight(on || InPlane);
+            Hud.SetFight(on || InPlane || flyRide);
             bool aimed = on && rollLeft <= 0 && vaultAt < 0 && Rig.Mode == CameraRig.View.Overview;
             if (!windowOut && cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
             gunChip.SetActive(!on && GunNow >= 0);

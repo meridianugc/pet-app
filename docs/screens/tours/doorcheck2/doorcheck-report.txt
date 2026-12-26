@@ -1,3 +1,17 @@
+ok    The Vantage garage: down the ramp on foot and into the elevator, 21 s, started above True, 5.0 m down in the hall, at (560.6, 0.0, 323.3)
+ok    Maple Lane garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (10.0, 0.0, -30.5)
+ok    Willow Circle garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (72.4, 0.0, -251.0)
+ok    Cedar Cottage garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-10.6, 0.0, 165.0)
+ok    Bluff House garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-490.4, 0.0, -625.6)
+ok    Sea Glass  ·  Sunset Point garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-378.1, 0.0, -680.0)
+ok    The Overlook  ·  Casa Marea garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-279.0, 0.0, -678.5)
+ok    Cliffside Manor garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-210.1, 0.0, -667.3)
+ok    Snowberry garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1432.5, 0.0, 468.9)
+ok    Fir Hollow garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1382.5, 0.0, 468.9)
+ok    Aspen Ridge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1338.5, 0.0, 468.9)
+ok    The Lookout garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1294.5, 0.0, 468.9)
+ok    Bear Creek Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1389.5, 0.0, 408.9)
+ok    Elk Ridge Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1314.5, 0.0, 408.9)
 ok    Airport Station (319, 595): in, and still in with the stick held
 ok    Airport Station (319, 595): out by the same door, and still out with the stick held
 closed Aspen Ridge A-frame (-1336, 447): You don't own it

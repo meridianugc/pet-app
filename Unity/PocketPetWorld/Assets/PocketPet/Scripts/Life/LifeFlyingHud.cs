@@ -11,7 +11,7 @@ namespace PocketPet
     public partial class Life
     {
         RectTransform flyUi, flyArrow, flyKnotHand, flyFeetHand; ThrottleLever flyLever;
-        Text flyKnots, flyFeet; Image flySlow, flyGood, flyFast, flyFeetFill, flyHome1; Button flyDoor; GameObject flyPapi, flyHomeRing, flyPull; readonly GameObject[] flyDials = new GameObject[2];
+        Text flyKnots, flyFeet; Image flySlow, flyGood, flyFast, flyFeetFill, flyHome1, flyFuelFill, flyFuelArt, flyGoArt; RectTransform flyWindHand; Text flyWindText; Button flyDoor; GameObject flyPapi, flyHomeRing, flyPull; readonly GameObject[] flyDials = new GameObject[2];
         readonly Image[] flyPapiDots = new Image[4], flyFlapDots = new Image[3], flyStarPics = new Image[3]; RectTransform flyStarRow;
         float flyKnotShown, flyFeetShown, flyStarsUntil;
 
@@ -19,7 +19,7 @@ namespace PocketPet
         {
             Hud.SetFight(true); MakeFlyHud();
             flyUi.gameObject.SetActive(true); flyLever.Set(0); flyStarRow.gameObject.SetActive(false); flyPapi.SetActive(false); flyPull.SetActive(false); flyDoor.gameObject.SetActive(false);
-            flyKnotShown = flyFeetShown = 0; FlyView1(flyCockpit);
+            flyKnotShown = flyFeetShown = 0; JobHud(false); FlyView1(flyCockpit);
         }
 
         /// Made while you walk up to the plane, so climbing in is instant.
@@ -47,6 +47,8 @@ namespace PocketPet
                 flap.type = cam.type = door.type = Image.Type.Simple;
                 Ui.Place(door.rectTransform, right, right, new Vector2(-316, 128), new Vector2(116, 116));
 
+                MakeBailButton();
+
                 // The two dials.
                 RectTransform Dial(string name, float x, string unit, out Text number, out RectTransform hand)
                 {
@@ -71,15 +73,28 @@ namespace PocketPet
                 var high = Dial("Height", 100, "FEET", out flyFeet, out flyFeetHand);
                 Arc(high, new Color(1, 1, 1, 0.16f), 0, 1); flyFeetFill = Arc(high, Shapes.Hex("#62A8FF"), 0, 1); flyFeetFill.transform.SetSiblingIndex(1);
 
+                // What's in the tank, and which way the air moves: two small rounds left of the dials.
+                RectTransform Small(string name, float x)
+                {
+                    var bg = Ui.Panel(name, flyUi, new Color(0.09f, 0.13f, 0.20f, 0.88f), true); bg.type = Image.Type.Simple; bg.raycastTarget = false; Ui.Shadow(bg, 0.25f, 5);
+                    Ui.Place(bg.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(x, 26), new Vector2(100, 100)); return bg.rectTransform;
+                }
+                var tank = Small("Fuel", -248); var whole = Arc(tank, new Color(1, 1, 1, 0.16f), 0, 1); flyFuelFill = Arc(tank, Hud.Mint, 0, 1); foreach (var a in new[] { whole, flyFuelFill }) a.rectTransform.sizeDelta = new Vector2(90, 90); flyFuelFill.transform.SetSiblingIndex(1);
+                flyFuelArt = Hud.Art(tank, Icons.Get("fuel"), Vector2.zero, 40); flyFuelArt.color = Color.white;
+                // The wind arrow points the way it blows you, seen from the cockpit; the number is knots.
+                var air = Small("Wind", 248); flyWindHand = Ui.Rect("Hand", air); Ui.Place(flyWindHand, mid, mid, Vector2.zero, new Vector2(100, 100));
+                var blow = Hud.Art(flyWindHand, Icons.Get("play1"), new Vector2(0, 40), 30); blow.color = Shapes.Hex("#62A8FF"); blow.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
+                flyWindText = Ui.Label("Wind", air, "0", 32, Color.white, true, TextAnchor.MiddleCenter); Ui.Place(flyWindText.rectTransform, mid, mid, Vector2.zero, new Vector2(70, 44));
+
                 // Pull up now: a green arrow over the speed dial.
                 var pull = Ui.Panel("Pull up", flyUi, Hud.Mint, true); pull.type = Image.Type.Simple; pull.raycastTarget = false; flyPull = pull.gameObject;
                 Ui.Place(pull.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(64, 250), new Vector2(84, 84));
                 Hud.Art(pull.transform, Icons.Get("up"), Vector2.zero, 48).color = Hud.Ink;
 
-                // The way back to the runway.
-                var ring = Ui.Panel("Home", flyUi, Hud.Glass, true); ring.type = Image.Type.Simple; ring.raycastTarget = false; Ui.Shadow(ring, 0.25f, 5); flyHomeRing = ring.gameObject;
+                // The way to a runway: the arrow points there, a tap picks the next one.
+                Hud.RoundButton(flyUi, "runway", Hud.Glass, Color.white, 104, NextGo, out var ring); ring.type = Image.Type.Simple; foreach (Transform c in ring.transform) c.gameObject.SetActive(false); flyHomeRing = ring.gameObject;
                 Ui.Place(ring.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -22), new Vector2(104, 104));
-                Hud.Art(ring.transform, Icons.Get("runway"), Vector2.zero, 46).color = Color.white;
+                flyGoArt = Hud.Art(ring.transform, ActIcons.Art("airplane"), Vector2.zero, 54);
                 flyArrow = Ui.Rect("Arrow", ring.transform); Ui.Place(flyArrow, mid, mid, Vector2.zero, new Vector2(104, 104));
                 flyHome1 = Hud.Art(flyArrow, Icons.Get("play1"), new Vector2(0, 47), 40); flyHome1.color = Hud.Gold; flyHome1.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
                 // The approach lights, as you'd see them beside the runway.
@@ -129,11 +144,14 @@ namespace PocketPet
             On(flyDoor.gameObject, f.OnGround && f.V < 0.7f && f.Lever < 0.05f && f.Pos.y < 1.2f + (Mtn.In(f.Pos.x, f.Pos.z) ? 400 : 0) && Town.World.Contains(new Vector2(f.Pos.x, f.Pos.z)));
 
             // Home: the arrow turns around the ring, from where you're looking.
-            var to = new Vector3(Town.FieldRunX, 0, (RunZ0(FieldTier) + RunZ1(FieldTier)) / 2) - f.Pos; to.y = 0;
-            On(flyHomeRing, !f.OnGround || !flyOnField);
+            var go = GoStrip; var pic = ActIcons.Art(go.Icon); if (pic != null && flyGoArt.sprite != pic) flyGoArt.sprite = pic; var to = go.Mid - f.Pos; to.y = 0;
+            On(flyHomeRing, true);
             flyArrow.localRotation = Quaternion.Slerp(flyArrow.localRotation, Quaternion.Euler(0, 0, -Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, Quaternion.LookRotation(to.sqrMagnitude > 1 ? to : Vector3.forward).eulerAngles.y)), 1 - Mathf.Exp(-dt * 8));
-            bool lined = Approach(out float angle, out _); On(flyPapi, lined);
-            if (lined) { int white = Whites(angle); for (int i = 0; i < 4; i++) flyPapiDots[i].color = i >= 4 - white ? Color.white : Shapes.Hex("#FF3B30"); }
+            bool lined = Approach(out float angle, out var strip, out int end); On(flyPapi, lined);
+            if (lined) { int white = Whites(angle, strip.Glide[end]); for (int i = 0; i < 4; i++) flyPapiDots[i].color = i >= 4 - white ? Color.white : Shapes.Hex("#FF3B30"); }
+            flyFuelFill.fillAmount = 0.75f * flyFuel; bool dry = flyFuel < 0.2f; flyFuelFill.color = dry ? Shapes.Hex("#FF5A4E") : flyFuel < 0.4f ? Hud.Gold : Hud.Mint; flyFuelArt.color = dry && Mathf.Repeat(Time.time, 0.8f) < 0.4f ? Shapes.Hex("#FF5A4E") : Color.white;
+            var wind = f.Wind; Show(flyWindText, Mathf.RoundToInt(wind.magnitude * FlightModel.ToKnots)); if (wind.sqrMagnitude > 0.1f) flyWindHand.localRotation = Quaternion.Euler(0, 0, -Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, Quaternion.LookRotation(wind).eulerAngles.y));
+            BailButtonTick(); BridgeShowTick();
             if (flyStarRow.gameObject.activeSelf)
             {
                 float left = flyStarsUntil - Time.time; if (left <= 0) flyStarRow.gameObject.SetActive(false);
@@ -150,53 +168,6 @@ namespace PocketPet
             if (flyStarRow == null) return;
             flyStarRow.gameObject.SetActive(true); flyStarsUntil = Time.time + 3;
             for (int i = 0; i < 3; i++) flyStarPics[i].color = i < n ? Hud.Gold : new Color(0.1f, 0.12f, 0.18f, 0.55f);
-        }
-
-        // ---------- The approach lights ----------
-
-        const float GlideAngle = 4.2f;
-        static int Whites(float angle) => angle > GlideAngle + 1.3f ? 4 : angle > GlideAngle + 0.5f ? 3 : angle > GlideAngle - 0.5f ? 2 : angle > GlideAngle - 1.3f ? 1 : 0;
-        /// Where each end's wheels should meet the runway.
-        Vector3 Aim(int end) => new Vector3(Town.FieldRunX, 0, end == 0 ? RunZ0(FieldTier) + 45 : RunZ1(FieldTier) - 45);
-
-        /// Lined up with one end of your runway, coming in. angle: how steeply you look down at it.
-        bool Approach(out float angle, out int end)
-        {
-            angle = 0; end = 0; var f = flyer;
-            if (f == null || f.OnGround || FieldTier < 1 || flyAloft < 12) return false;
-            end = Mathf.Abs(Mathf.DeltaAngle(f.Yaw, 0)) < 90 ? 0 : 1; var aim = Aim(end); float away = (aim.z - f.Pos.z) * (end == 0 ? 1 : -1);
-            if (away < 25 || away > 1500 || Mathf.Abs(f.Pos.x - aim.x) > 40 + away * 0.35f || Mathf.Abs(Mathf.DeltaAngle(f.Yaw, end == 0 ? 0 : 180)) > 40) return false;
-            angle = Mathf.Atan2(f.Pos.y, away) * Mathf.Rad2Deg; return true;
-        }
-
-        GameObject papiRoot; readonly Renderer[,] papi = new Renderer[2, 4]; int papiShown = -1;
-
-        /// Four real lamps beside each end of the runway.
-        void PapiLights(bool on)
-        {
-            if (papiRoot != null) Destroy(papiRoot); papiRoot = null; papiShown = -1;
-            if (!on || FieldTier < 1) return;
-            papiRoot = new GameObject("Approach lights"); papiRoot.transform.SetParent(Town.transform, false);
-            for (int e = 0; e < 2; e++)
-                for (int i = 0; i < 4; i++)
-                {
-                    // Always on the pilot's left, reading white from the outside in.
-                    float side = e == 0 ? -1 : 1, x = Town.FieldRunX + side * (RunHalf(FieldTier) + 5 + (3 - i) * 3.2f), z = Aim(e).z;
-                    Shapes.Box(papiRoot.transform, new Vector3(x, 0.45f, z), new Vector3(1.1f, 0.5f, 0.9f), FM("#E8742A", 0.4f), "Lamp housing"); Shapes.Box(papiRoot.transform, new Vector3(x, 0.12f, z), new Vector3(0.14f, 0.24f, 0.5f), FM("#5A6068"), "Lamp foot");
-                    papi[e, i] = Shapes.Ball(papiRoot.transform, new Vector3(x, 0.5f, z + (e == 0 ? -0.4f : 0.4f)), 0.85f, Shapes.Glow(Color.white), "Lamp").GetComponent<Renderer>();
-                }
-        }
-
-        void PapiTick()
-        {
-            if (papiRoot == null) return;
-            var eye = Rig.Cam.transform.position; int code = 0; var white = Shapes.Glow(new Color(1.8f, 1.8f, 1.7f)); var red = Shapes.Glow(new Color(2.0f, 0.12f, 0.08f));
-            for (int e = 0; e < 2; e++) { float away = (Aim(e).z - eye.z) * (e == 0 ? 1 : -1); code = code * 5 + (away > 10 ? Whites(Mathf.Atan2(eye.y, away) * Mathf.Rad2Deg) : 4); }
-            // From far off a lamp is still a bright dot, not a hundredth of a pixel.
-            float size = Mathf.Clamp((eye - Aim(0)).magnitude * 0.0045f, 0.7f, 5);
-            for (int e = 0; e < 2; e++) { float s = Mathf.Clamp((eye - Aim(e)).magnitude * 0.0036f, 0.7f, 3.4f); for (int i = 0; i < 4; i++) papi[e, i].transform.localScale = Vector3.one * s; }
-            if (code == papiShown) return; papiShown = code;
-            for (int e = 0; e < 2; e++) { int n = e == 0 ? code / 5 : code % 5; for (int i = 0; i < 4; i++) papi[e, i].sharedMaterial = i >= 4 - n ? white : red; }
         }
     }
 
