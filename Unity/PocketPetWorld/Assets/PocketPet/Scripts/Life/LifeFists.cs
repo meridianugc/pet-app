@@ -11,7 +11,7 @@ namespace PocketPet
     {
         class Brawl
         {
-            public enum Do { Square, Guard, Swing, Reel, Held, Fly, Floor, Quit, Shove, Talk }
+            public enum Do { Square, Guard, Swing, Reel, Held, Fly, Floor, Quit, Shove, Talk, Grip }
             public Avatar Who; public Taken Hold; public Townie Friend;
             public float Hp, Full, Skill, Temper, Since, For, NextAt, GuardUntil, Flip, Strafe = 1, UpAt, Mood, LastHit = -9;
             public Do Now; public FistHands.Move Move; public bool Landed, TheyBegan, Beaten, Told, OnlyShoves;     // OnlyShoves: that was all they wanted
@@ -463,6 +463,10 @@ namespace PocketPet
                 case Brawl.Do.Quit:
                     ready = false; if (d < 4 && age > 0.6f) { move = -toward; speed = 1.6f; }
                     if (age > b.For) { Release(b, Scared.Doing.Run, 6); return; } break;
+                case Brawl.Do.Grip:
+                    // They've got your wrist. A shove or a punch gets you out of it, or they let go to hit you.
+                    show = FistHands.Move.Hold; st = 1; if (d > 0.85f) { move = toward; speed = 3.2f; } if (age > 0.25f && !(b.LastHit > b.Since)) reelUntil = Mathf.Min(reelUntil, now); You.Cap = 0.4f;
+                    if (b.LastHit > b.Since || age > b.For) { b.Now = b.LastHit > b.Since ? Brawl.Do.Reel : Brawl.Do.Square; b.Since = now; b.For = 0.5f; b.NextAt = now + 0.2f; if (b.Temper < 0.3f) { Release(b, Scared.Doing.Call, 9); return; } } break;
                 case Brawl.Do.Reel:
                     if (age > b.For) { b.Now = Random.value < 0.3f + b.Skill * 0.5f ? Brawl.Do.Guard : Brawl.Do.Square; b.Since = now; b.GuardUntil = now + Random.Range(0.5f, 1.2f); b.NextAt = Mathf.Max(b.NextAt, now + Mathf.Lerp(0.7f, 0.15f, b.Skill)); } break;
                 case Brawl.Do.Held:

@@ -556,6 +556,7 @@ namespace PocketPet
 
         IEnumerable<Act> CustomerActs(BizDef d)
         {
+            if (d.Id == "pawn") yield return new Act { Name = "Sell what you found", Minutes = 5, Move = "Box", Line = "Don't ask where I got it.", Blocked = _ => PawnBlocked(), OnDone = l => l.PawnAll() };
             switch (d.Room)
             {
                 case "food": yield return new Act { Name = d.Id == "coffee" ? "Order a latte · $6" : d.Id == "pizza" ? "Order a slice · $4" : "Order a combo · $12", Minutes = 25, Cost = d.Id == "coffee" ? 6 : d.Id == "pizza" ? 4 : 12, Main = d.Id == "coffee" ? Need.Energy : Need.Hunger, Gain = 80, Prop = d.Id == "coffee" ? "mug" : "plate", Line = "One please!" }; break;

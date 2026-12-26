@@ -241,7 +241,7 @@ namespace PocketPet
 
         Avatar Person(string id, string name, string model, int skin, int hair, int top, int bottom, Vector3 local, float yaw, bool sitting, float seat = 0.48f)
         {
-            var a = Avatar.Spawn(root, model, skin, hair, top, bottom, name);
+            var a = Avatar.Spawn(root, model, skin, hair, top, bottom, name); if (id.StartsWith("clerk") || id.StartsWith("cashier") || id.StartsWith("barista") || id.StartsWith("teller")) Keeper.On(a, id.StartsWith("teller"));
             var at = O + local;
             a.transform.position = sitting ? at + Vector3.up * (seat + Sim.SitLift) : at;
             a.transform.rotation = Quaternion.Euler(0, yaw, 0);

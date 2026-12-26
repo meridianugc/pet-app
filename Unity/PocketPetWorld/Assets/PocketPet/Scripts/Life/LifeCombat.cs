@@ -21,6 +21,7 @@ namespace PocketPet
             public Vests Vest;
             public int Gun;
             public float NextShot, LastShot = -9, DownAt = -1, StrafeFlip, Strafe = 1, ArrestClock, Engaged;   // Engaged: last time they could see or hit you
+            public bool Shop; public int Purse; public Workplace Room;     // somebody defending their own place, and the room it's in (none out in town)
             public bool GaveUp;              // walked off because you got away (not knocked out)
             public bool Down, Leaving, Fight, Frozen, Mission, Raid, Posted;   // Posted: holds near Post (a guard on a deployment)   // Raid: a rival crew you rolled up on (Crew war)    // Fight: part of a turf shootout
             public GameObject Held, Stars;
@@ -121,7 +122,7 @@ namespace PocketPet
             hurt.transform.SetAsFirstSibling();
 
             SetUpFightHud();
-            SetUpFists();
+            SetUpFists(); SetUpPockets();
             SetUpOutfitters();
         }
 
@@ -158,7 +159,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
-            bool show = !fistsOn && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
+            bool show = !fistsOn && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool status = !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
@@ -202,7 +203,7 @@ namespace PocketPet
             StealthTick(dt, show);
             FoesTick(dt);
             KnifeTick(dt, show);
-            FistTick(dt); BumpTick(dt); ScrapTick(dt); FistHudTick();
+            FistTick(dt); BumpTick(dt); ScrapTick(dt); StickTick(dt); SwagTick(); PocketTick(dt); FistHudTick();
             BodiesTick(dt, show);
             ChaseTick(dt);
             PoliceTick(dt);
@@ -414,10 +415,10 @@ namespace PocketPet
 
         // ---------- People who shoot back ----------
 
-        Foe SpawnFoe(int team, Vector3 at, int gun, float hp, bool fight, int top = -1, int bottom = -1, string name = null)
+        Foe SpawnFoe(int team, Vector3 at, int gun, float hp, bool fight, int top = -1, int bottom = -1, string name = null, Avatar like = null)
         {
-            string model = team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
-            var body = Avatar.Spawn(Town.transform, model, Random.Range(0, 6), Random.Range(0, 8), top >= 0 ? top : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 4, bottom >= 0 ? bottom : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 1, name ?? (team == 1 ? "Officer" : "Viper"));
+            string model = like != null ? like.Model : team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
+            var body = Avatar.Spawn(Town.transform, model, like != null ? like.Skin : Random.Range(0, 6), like != null ? like.Hair : Random.Range(0, 8), top >= 0 ? top : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 4, bottom >= 0 ? bottom : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 1, name ?? (team == 1 ? "Officer" : "Viper"));
             body.Mirror = true;
             body.transform.position = at;
             body.transform.rotation = Quaternion.LookRotation(Flat(You.transform.position - at) + Vector3.forward * 1e-4f);
@@ -444,7 +445,7 @@ namespace PocketPet
         void FoesTick(float dt)
         {
             var me0 = You.transform.position;
-            bool hidden0 = InCar || HiddenAt(me0) || Sniping;   // up on a roof, nobody down here can see you
+            bool hidden0 = InCar || HiddenAt(me0) && !ShopFight || Sniping;   // up on a roof, nobody down here can see you
             for (int i = foes.Count - 1; i >= 0; i--)
             {
                 if (i >= foes.Count) continue;   // a knockout or arrest just cleared the street
@@ -452,7 +453,7 @@ namespace PocketPet
                 if (f.Body == null) { foes.RemoveAt(i); continue; }
                 var p = f.Pos;
                 // Rival crews go for whoever's closest: you, your crew, or the car you're sitting in.
-                var me = me0; bool hidden = hidden0; Ally ally = null;
+                var me = me0; bool hidden = hidden0 || f.Team == 1 && ShopIn != null; Ally ally = null; if (f.Shop && !f.Down && ShopIn != f.Room) { Remove(f); foes.RemoveAt(i); continue; }
                 if (f.Team == 0) RaidAim(f, ref me, ref hidden, out ally);
                 else if (f.Team == 2) SquadAim(f, ref me, ref hidden, out ally);
                 var to = Flat(me - p);
@@ -667,7 +668,7 @@ namespace PocketPet
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
-        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Walkable(HouseGrid.ToCell(q)) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
+        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Walkable(HouseGrid.ToCell(q)) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
@@ -722,6 +723,7 @@ namespace PocketPet
             if (f.Team == 1) { Save.wanted = Mathf.Min(5, Save.wanted + 1); Toast("Officer down! Wanted level " + Save.wanted + ".", true); }
             else if (Save.wanted == 1 && Random.value < 0.5f) Save.wanted = 2;
             if (f.Team == 0) Save.heat = Mathf.Min(100, Save.heat + (quietShot || f.Held_ ? 1 : 3));
+            if (f.Purse > 0) { Haul.Make(Town.transform, "bag", f.Pos + f.Body.transform.right * 0.6f, 40, f.Purse); f.Purse = 0; }
             f.Calm = false;
             SlowFinish(f);
         }
