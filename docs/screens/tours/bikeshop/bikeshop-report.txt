@@ -1,5 +1,5 @@
 ok    four bikes out
-WRONG parts on the wall: 5 of 25
+ok    parts on the wall: 25 of 25
 Kaze RR 1000: 18 pieces, 58 draws, faces pointing nowhere 0
 Iron Horse Heritage 114: 17 pieces, 57 draws, faces pointing nowhere 0
 Iron Horse Longfork: 17 pieces, 52 draws, faces pointing nowhere 0
@@ -61,5 +61,5 @@ ok    fitted Nitrous to SM 450
 ok    fitted Suspension to SM 450
 ok    money back for a part: 850
 ok    bike waiting out front
-1 THINGS WRONG
+ALL GOOD
 done
