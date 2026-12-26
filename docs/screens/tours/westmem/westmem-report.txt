@@ -1,0 +1,25 @@
+before: 2107 MB
+  trip 1 at 120: 2114 MB, 81 pieces up
+  trip 1 at -100: 2081 MB, 106 pieces up
+  trip 1 at -500: 2011 MB, 132 pieces up
+  trip 1 at -900: 1933 MB, 125 pieces up
+  trip 1 at -1300: 1880 MB, 98 pieces up
+  trip 1 at -1700: 1860 MB, 62 pieces up
+trip 1: home with 2114 MB, the West is put away
+ERROR [PocketPet] Glitch in AirportTick: NullReferenceException: Object reference not set to an instance of an object  @ 
+trip 2: home with 2163 MB, the West is put away
+trip 3: home with 2180 MB, the West is put away
+trip 4: home with 2196 MB, the West is put away
+trip 5: home with 2277 MB, the West is put away
+trip 6: home with 2287 MB, the West is put away
+trip 7: home with 2291 MB, the West is put away
+  trip 8 at 120: 2403 MB, 81 pieces up
+  trip 8 at -100: 2384 MB, 106 pieces up
+  trip 8 at -500: 2346 MB, 132 pieces up
+  trip 8 at -900: 2309 MB, 125 pieces up
+  trip 8 at -1300: 2292 MB, 98 pieces up
+  trip 8 at -1700: 2284 MB, 62 pieces up
+trip 8: home with 2451 MB, the West is put away
+FAIL  from trip 2 to 8 it grew 288 MB, most held 2403 MB
+ERROR x1  [PocketPet] Glitch in AirportTick: NullReferenceException: Object reference not set to an instance of an object  @ 
+1 kinds of error
