@@ -171,6 +171,7 @@ namespace PocketPet
             }
             if (show && !Save.gunsBack && !CanFight && Fought) GunBack();
             NoteWeapons(show, onFoot);
+            if (show && Save.armoryNews) { Save.armoryNews = false; Sfx("jingle_skill", 0.5f); Toast("Loaded up: " + Save.guns.Count + " guns, plenty of rounds, grenades and a vest. Tap the gun's name to pick one."); }
             if (Save.gun >= 0 && !Save.guns.Contains(Save.gun)) Save.gun = Save.guns.Count > 0 ? Save.guns[0] : -1;
             if (Save.gun < 0 && Save.guns.Count > 0) Save.gun = Save.guns[0];
 

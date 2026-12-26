@@ -15,9 +15,9 @@ PASS  they come slowly behind the shield  (19.0 to 13.8 m)
 PASS  close together  (3.0 m)
 PASS  the shield stops bullets  (shield 420 to 390)
 PASS  a flashbang blinds you  (blind True)
-PASS  your crew gets behind something  (2 of 3)
-FAIL  push up: they go forward  (1.3 m, way (1.0, 0.0, 0.0), crew -21 -6 -10, them -8 -26 -7 -16, nearest ahead -19.4)
-PASS  fall back: they come back  (-3.2 m)
+PASS  your crew gets behind something  (3 of 3)
+PASS  push up: they go forward  (15.9 m, way (1.0, 0.0, 0.0), crew -12 -11 -11, them -6 -9 -7 -5, nearest ahead 2.0)
+PASS  fall back: they come back  (-11.6 m)
 PASS  you're out of the window  (gun True)
 PASS  tires go flat  (flat 2)
 PASS  you can shoot from it  (5 rounds)
@@ -25,10 +25,10 @@ PASS  ducking hides you  (up False)
 PASS  the police car is gone and a wreck is left  (1 wrecks)
 PASS  a warning to get out  (yes)
 PASS  the same car comes back  (Brook Wagon, was Brook Wagon)
-MEM   before the shootout           480 MB, objects 86714
-INFO  330 frames, 1668 ms each, slowest 1598 ms (this machine has no graphics card)
-MEM   after the shootout            483 MB, objects 87137
+MEM   before the shootout           487 MB, objects 88053
+INFO  330 frames, 1441 ms each, slowest 1373 ms (this machine has no graphics card)
+MEM   after the shootout            489 MB, objects 88645
 PASS  the shootout stays light  (+3 MB)
 PASS  no errors  (0
 )
-1 FAILED
+ALL PASS
