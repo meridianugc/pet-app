@@ -3,9 +3,9 @@ PASS  the wrong order does nothing
 PASS  the floor opened
 -- stairs down
 PASS  stairs down started
-PASS  stairs down finished  (18.9 s, 13.8 s out of sight)
+PASS  stairs down finished  (15.2 s, 10.3 s out of sight)
 PASS  stairs down: out of sight at least 4 s
-PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 32 ms)
+PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 36 ms)
 PASS  stairs down: feet on the floor  (0.00)
 PASS  stairs down: standing where you can walk
 PASS  the crew notice you
@@ -14,12 +14,12 @@ PASS  got the key
 PASS  the bags are shown
 PASS  something in it  ($190)
 PASS  driving the tug
-PASS  a whole bag run  (in 51 s)
+PASS  a whole bag run  (in 43 s)
 PASS  off the tug
 PASS  the panel is up
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (15.5 s, 9.2 s out of sight)
+PASS  elevator up finished  (14.6 s, 7.1 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)
@@ -30,7 +30,7 @@ PASS  two buttons held go down
 PASS  and end at Bag Works
 -- belt up
 PASS  belt up started
-PASS  belt up finished  (21.5 s, 15.7 s out of sight)
+PASS  belt up finished  (16.6 s, 10.8 s out of sight)
 PASS  belt up: out of sight at least 4 s
 PASS  belt up: all of it gone again  (in greathall)
 PASS  belt up: feet on the floor  (0.00)
@@ -38,14 +38,14 @@ PASS  belt up: standing where you can walk
 PASS  at baggage claim
 -- belt down
 PASS  belt down started
-PASS  belt down finished  (23.6 s, 16.9 s out of sight)
+PASS  belt down finished  (18.6 s, 11.8 s out of sight)
 PASS  belt down: out of sight at least 4 s
-PASS  belt down: on level 1  (at (2.0, 0.0, 9.9), longest piece 32 ms)
+PASS  belt down: on level 1  (at (2.0, 0.0, 9.9), longest piece 25 ms)
 PASS  belt down: feet on the floor  (0.00)
 PASS  belt down: standing where you can walk
 -- stairs up
 PASS  stairs up started
-PASS  stairs up finished  (15.9 s, 6.6 s out of sight)
+PASS  stairs up finished  (15.6 s, 6.8 s out of sight)
 PASS  stairs up: out of sight at least 4 s
 PASS  stairs up: all of it gone again  (in greathall)
 PASS  stairs up: feet on the floor  (0.00)
