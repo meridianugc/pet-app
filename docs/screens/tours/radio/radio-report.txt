@@ -1,0 +1,84 @@
+ok    silent on foot
+ok    Low End plays: low1 95 s at 6.1, volume 0.55
+ok    Low End badge
+WRONG Low End says hello
+ok    The Anvil plays: anvil1 60 s at 4.9, volume 0.15
+ok    The Anvil badge
+ok    The Anvil says hello: You found The Anvil. Everything else is elevator music.
+ok    Neon plays: neon1 96 s at 4.9, volume 0.15
+ok    Neon badge
+ok    Neon says hello: You're gliding with Vance Carter on Neon.
+ok    Palm FM plays: palm1 96 s at 4.9, volume 0.15
+ok    Palm FM badge
+ok    Palm FM says hello: It's Marisol on Palm FM, coming to you with sand in the microphone.
+ok    Dusty plays: dusty1 96 s at 4.9, volume 0.15
+ok    Dusty badge
+ok    Dusty says hello: This here's Dusty one oh three, and I'm Hank. My dog's here too.
+ok    Blue Note plays: jazzy 53 s at 4.9, volume 0.15
+ok    Blue Note badge
+ok    Blue Note says hello: You're on Blue Note, and you're in good company. Mine.
+WRONG the broadcast ran on: 33 -> 2
+ok    next song: low3
+ok    talk between songs
+      Let it ride. Slow Pour.
+      Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough.
+ok    talks about your drift: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough. / Caller on line two says a car went past the window sideways. In Maple Lane. Beautiful.
+      now  drift: Somebody just went sideways through Main Street. I can smell it from here.
+      now  drift: To whoever's sliding around Main Street: your tire guy just bought a boat.
+      now  drift: Caller on line two says a car went past the window sideways. In Main Street. Beautiful.
+      news drift: Fresh tire marks were found all over Main Street. Police are calling it vandalism. Fans are calling it art.
+      now  police chase: Police chase in Main Street, folks. If you see it, wave. Then get off the road.
+      now  police chase: I'm hearing sirens in Main Street. If that's you, I'm not judging. I'm turning you up.
+      now  police chase: Traffic update for Main Street: there's a lot of it, and it's mostly police.
+      news police chase: A police chase tore through Main Street last night. Officers describe the driver as, quote, annoyingly good.
+      now  wheelie: Somebody's on one wheel in Main Street. Half the bike, half the gas. Smart.
+      now  wheelie: A motorcycle in Main Street has lost its front wheel. No wait. It's just up in the air.
+      news wheelie: Drivers in Main Street reported a motorcycle going by on one wheel. The second wheel is said to be fine.
+      now  lane split: To the bike that just went between two cars: I saw my life go by, and I'm in a studio.
+      now  lane split: Somebody's threading the needle in Main Street. Mirrors in, people.
+      news lane split: Two drivers in Main Street are looking for their mirrors, after a motorcycle went between them.
+      now  knee down: A rider just dragged a knee through Main Street. Somebody check the pavement.
+      news knee down: A rider was seen dragging a knee through a corner in Main Street. The corner is doing well.
+      now  crashed a motorcycle: Ooh. Bike down in Main Street. Walk it off, champ. Wear a helmet, everybody.
+      now  crashed a motorcycle: Somebody just got off their motorcycle in Main Street. Before it stopped.
+      news crashed a motorcycle: A motorcycle went down in Main Street. The rider got up, bowed, and left.
+      now  almost ran somebody over: Hey! People are walking in Main Street! They were there first!
+      now  almost ran somebody over: Somebody in Main Street just jumped out of the way of a car. Ten out of ten for the jump.
+      news almost ran somebody over: People in Main Street say a driver nearly ran them over. They'd like a word, and an apology, and maybe lunch.
+      now  shootout: Shots fired in Main Street. Stay inside, stay low, stay on this station.
+      now  shootout: Reports of a gunfight in Main Street. That's not a drum solo, people.
+      news shootout: Shots were fired in Main Street. Neighbors say they saw nothing, heard nothing, and would like to stay out of it.
+      now  arrest: Welcome back to the outside. You didn't miss much. Same songs.
+      news arrest: An arrest was made in Main Street. The suspect was described as well dressed, and out by breakfast.
+      now  knockout: Somebody in Main Street just got put to sleep, and it wasn't my show.
+      news knockout: A fight broke out in Main Street. It was short. The winner did not leave a name.
+      now  new car: Somebody just picked up a Main Street. New car smell, new car payment. Congratulations!
+      now  new car: There's a Main Street fresh on the road today. Give it some room. Then race it.
+      news new car: A Main Street found a new owner. The old owner was seen waving, for some time.
+      now  new bike: Fresh motorcycle on the road: a Main Street. Look twice, save a life.
+      news new bike: Iron Horse Cycles sold a Main Street. Somebody's mother has been informed.
+      now  new business: Big news. Main Street has a new owner. Be nice, they might be listening.
+      news new business: In business: Main Street was sold. The new owner is said to be young, rich, and never at the office.
+      now  promotion: Somebody got promoted today. Drinks are on them. I don't make the rules.
+      news promotion: Good news for one worker in town, who moved up a step. Everybody else is happy for them. Officially.
+      now  won a race: Word is somebody just won a street race against Main Street. I know nothing. I hear everything.
+      now  won a race: Main Street lost tonight. Main Street is saying the sun was in their eyes. It's night.
+      news won a race: Street racers were out last night. Police found tire smoke, a folding chair, and one very sad driver named Main Street.
+      now  lost a race: Somebody lost to Main Street tonight. It's fine. It's about the journey. The slow, slow journey.
+      news lost a race: Street racers were out last night. Main Street is said to be impossible to be around this morning.
+      now  pink slip: They raced for the keys tonight, and somebody's walking home. Not Main Street.
+      news pink slip: A driver came home without a car last night. Asked where it was, the driver said, quote, ask Main Street.
+ok    morning news: This is Miss Odette. I've been doing this since before your car was born. / It's 7 in the morning. Here's what happened last night. / A police chase tore through Maple Lane last night. Officers describe the driver as, quote, annoyingly good. / Fresh tire marks were found all over Maple Lane. Police are calling it vandalism. Fans are calling it art.
+      ad: Gold Coast Pawn. We buy watches, guitars, and wedding rings. No questions. All right, one question. Is it stolen?
+      ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
+      ad: Mattress Barn. It's a barn. It's full of mattresses. We don't know what else to tell you.
+      ad: Gold Coast Pawn. We buy watches, guitars, and wedding rings. No questions. All right, one question. Is it stolen?
+      ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
+      ad: Bolt Burger. Two patties, one regret, no regrets. Bolt Burger. Eat it before it gets away.
+      ad: Did somebody trip in your store? Did you trip in somebody's store? Dunley and Dunley, lawyers. We were just walking by.
+      ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
+ok    off is off
+WRONG memory after 3 rounds of the dial: 468 -> 483 MB
+ok    time a frame: 0.003 ms
+ok    silent when you get out
+3 WRONG
