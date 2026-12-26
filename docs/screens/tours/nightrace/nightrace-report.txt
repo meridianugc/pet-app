@@ -1,46 +1,46 @@
-WRONG way 0 from the cell phone lot by the airport: 4563 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 0 jumps in height, 299 ms
-WRONG way 1 from the cell phone lot by the airport: 3495 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 0 jumps in height, 247 ms
-WRONG way 2 from the cell phone lot by the airport: 3943 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 0 jumps in height, 279 ms
-WRONG way 3 from the cell phone lot by the airport: 4248 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 1 jumps in height, 285 ms
-WRONG way 4 from the cell phone lot by the airport: 4253 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 0 jumps in height, 282 ms
-WRONG way 5 from the cell phone lot by the airport: 4400 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 0 jumps in height, 273 ms
-WRONG way 6 from the cell phone lot by the airport: 3955 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 0 jumps in height, 281 ms
-WRONG way 7 from the cell phone lot by the airport: 3015 m, 8 blocked spots (345,642) (345,640) (345,637) (345,635) (170,564) (168,564), 0 jumps in height, 236 ms
-ok    way 0 from the paddock at the Silver Bay circuit: 1795 m, 0 blocked spots, 0 jumps in height, 80 ms
-ok    way 1 from the paddock at the Silver Bay circuit: 2903 m, 0 blocked spots, 0 jumps in height, 171 ms
-ok    way 2 from the paddock at the Silver Bay circuit: 2770 m, 0 blocked spots, 0 jumps in height, 144 ms
-WRONG way 3 from the paddock at the Silver Bay circuit: 2650 m, 0 blocked spots, 1 jumps in height, 103 ms
-ok    way 4 from the paddock at the Silver Bay circuit: 1580 m, 0 blocked spots, 0 jumps in height, 55 ms
-ok    way 5 from the paddock at the Silver Bay circuit: 3048 m, 0 blocked spots, 0 jumps in height, 157 ms
-ok    way 6 from the paddock at the Silver Bay circuit: 1463 m, 0 blocked spots, 0 jumps in height, 67 ms
-ok    way 7 from the paddock at the Silver Bay circuit: 2990 m, 0 blocked spots, 0 jumps in height, 135 ms
-ok    way 0 from the lot in front of the dragway: 2773 m, 0 blocked spots, 0 jumps in height, 133 ms
-ok    way 1 from the lot in front of the dragway: 3155 m, 0 blocked spots, 0 jumps in height, 226 ms
-ok    way 2 from the lot in front of the dragway: 2600 m, 0 blocked spots, 0 jumps in height, 105 ms
-ok    way 3 from the lot in front of the dragway: 2603 m, 0 blocked spots, 0 jumps in height, 126 ms
-ok    way 4 from the lot in front of the dragway: 3005 m, 0 blocked spots, 0 jumps in height, 211 ms
-ok    way 5 from the lot in front of the dragway: 2860 m, 0 blocked spots, 0 jumps in height, 192 ms
-WRONG way 6 from the lot in front of the dragway: 2278 m, 0 blocked spots, 1 jumps in height, 79 ms
-ok    way 7 from the lot in front of the dragway: 2805 m, 0 blocked spots, 0 jumps in height, 130 ms
-WRONG way 0 from the economy lot by the airport: 3613 m, 8 blocked spots (242,600) (242,602) (242,605) (164,754) (163,752) (162,750), 0 jumps in height, 269 ms
-WRONG way 1 from the economy lot by the airport: 3205 m, 8 blocked spots (242,600) (242,603) (242,605) (164,754) (163,752) (161,749), 1 jumps in height, 241 ms
-WRONG way 2 from the economy lot by the airport: 3750 m, 8 blocked spots (242,601) (242,603) (242,606) (163,753) (162,751) (161,749), 1 jumps in height, 256 ms
-WRONG way 3 from the economy lot by the airport: 3335 m, 9 blocked spots (242,601) (242,604) (242,606) (164,755) (163,753) (162,751), 0 jumps in height, 255 ms
-WRONG way 4 from the economy lot by the airport: 3205 m, 8 blocked spots (242,600) (242,603) (242,605) (164,754) (163,752) (161,749), 1 jumps in height, 253 ms
-WRONG way 5 from the economy lot by the airport: 3615 m, 8 blocked spots (242,601) (242,603) (242,606) (163,753) (162,751) (161,748), 0 jumps in height, 254 ms
-WRONG way 6 from the economy lot by the airport: 3820 m, 8 blocked spots (242,599) (242,602) (242,604) (164,755) (163,752) (162,750), 0 jumps in height, 271 ms
-WRONG way 7 from the economy lot by the airport: 4023 m, 8 blocked spots (242,600) (242,603) (242,605) (164,754) (163,752) (161,749), 0 jumps in height, 258 ms
+ok    way 0 from the cell phone lot by the airport: 4563 m, 0 blocked spots, 0 jumps in height, 259 ms
+ok    way 1 from the cell phone lot by the airport: 3495 m, 0 blocked spots, 0 jumps in height, 227 ms
+ok    way 2 from the cell phone lot by the airport: 3943 m, 0 blocked spots, 0 jumps in height, 276 ms
+ok    way 3 from the cell phone lot by the airport: 4248 m, 0 blocked spots, 0 jumps in height, 264 ms
+ok    way 4 from the cell phone lot by the airport: 4253 m, 0 blocked spots, 0 jumps in height, 253 ms
+ok    way 5 from the cell phone lot by the airport: 4400 m, 0 blocked spots, 0 jumps in height, 265 ms
+ok    way 6 from the cell phone lot by the airport: 3955 m, 0 blocked spots, 0 jumps in height, 250 ms
+ok    way 7 from the cell phone lot by the airport: 3015 m, 0 blocked spots, 0 jumps in height, 232 ms
+ok    way 0 from the paddock at the Silver Bay circuit: 1795 m, 0 blocked spots, 0 jumps in height, 101 ms
+ok    way 1 from the paddock at the Silver Bay circuit: 2903 m, 0 blocked spots, 0 jumps in height, 196 ms
+ok    way 2 from the paddock at the Silver Bay circuit: 2770 m, 0 blocked spots, 0 jumps in height, 154 ms
+ok    way 3 from the paddock at the Silver Bay circuit: 2650 m, 0 blocked spots, 0 jumps in height, 127 ms
+ok    way 4 from the paddock at the Silver Bay circuit: 1580 m, 0 blocked spots, 0 jumps in height, 74 ms
+ok    way 5 from the paddock at the Silver Bay circuit: 3048 m, 0 blocked spots, 0 jumps in height, 184 ms
+ok    way 6 from the paddock at the Silver Bay circuit: 1463 m, 0 blocked spots, 0 jumps in height, 84 ms
+ok    way 7 from the paddock at the Silver Bay circuit: 2990 m, 0 blocked spots, 0 jumps in height, 160 ms
+ok    way 0 from the lot in front of the dragway: 2773 m, 0 blocked spots, 0 jumps in height, 149 ms
+ok    way 1 from the lot in front of the dragway: 3155 m, 0 blocked spots, 0 jumps in height, 208 ms
+ok    way 2 from the lot in front of the dragway: 2600 m, 0 blocked spots, 0 jumps in height, 103 ms
+ok    way 3 from the lot in front of the dragway: 2603 m, 0 blocked spots, 0 jumps in height, 108 ms
+ok    way 4 from the lot in front of the dragway: 3005 m, 0 blocked spots, 0 jumps in height, 190 ms
+ok    way 5 from the lot in front of the dragway: 2860 m, 0 blocked spots, 0 jumps in height, 214 ms
+ok    way 6 from the lot in front of the dragway: 2278 m, 0 blocked spots, 0 jumps in height, 96 ms
+ok    way 7 from the lot in front of the dragway: 2805 m, 0 blocked spots, 0 jumps in height, 143 ms
+ok    way 0 from the economy lot by the airport: 3613 m, 0 blocked spots, 0 jumps in height, 251 ms
+ok    way 1 from the economy lot by the airport: 3205 m, 0 blocked spots, 0 jumps in height, 224 ms
+ok    way 2 from the economy lot by the airport: 3750 m, 0 blocked spots, 0 jumps in height, 226 ms
+ok    way 3 from the economy lot by the airport: 3335 m, 0 blocked spots, 0 jumps in height, 225 ms
+ok    way 4 from the economy lot by the airport: 3205 m, 0 blocked spots, 0 jumps in height, 232 ms
+ok    way 5 from the economy lot by the airport: 3615 m, 0 blocked spots, 0 jumps in height, 229 ms
+ok    way 6 from the economy lot by the airport: 3820 m, 0 blocked spots, 0 jumps in height, 238 ms
+ok    way 7 from the economy lot by the airport: 4023 m, 0 blocked spots, 0 jumps in height, 248 ms
       Nickel: won at 4558 / 4563 m, them 2679 m, 0 s in
 ok    won and paid: 300
       Dutch: lost at 2250 / 3495 m, them 3494 m, 0 s in
 ok    lost and paid: -600
-      Nickel: won at 4558 / 4563 m, them 2679 m, 0 s in
+      Nickel: won at 4558 / 4563 m, them 2677 m, 0 s in
 ok    won the keys: 2 in the vault
       Dutch: lost at 2250 / 3495 m, them 3494 m, 0 s in
-WRONG lost the keys: now on foot, 2 in the vault
+WRONG lost the keys: on foot True, drove 13, now 14, 1 in the vault
 ok    they drive your car
-      Dutch: won at 3490 / 3495 m, them 2129 m, 0 s in
+      Dutch: won at 3490 / 3495 m, them 2163 m, 0 s in
 ok    won it back
-      Cricket: won at 3938 / 3943 m, them 2599 m, 0 s in
+      Cricket: won at 3938 / 3943 m, them 2598 m, 0 s in
 ok    cops came
-19 WRONG
+1 WRONG
