@@ -1,4 +1,2 @@
-living
+living2
 streetcost
-memory
-longdrive
