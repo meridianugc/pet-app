@@ -241,6 +241,26 @@ namespace PocketPet
                 // Out again, and back by the elevator's new button.
                 UnderPanel(w); yield return snap(n + "9-elevator-5", 0.8f); Check("the panel is up", LiftPanel.IsOpen && BeenTo(5)); Hud.CloseModal(); yield return Ride("cart up", CartTo(4), 4); PutOnRobe(); yield return Ride("elevator to level 5", CabRide(under, 0, 5), 5); w = under; Check("the plates remember", w.House("diner").Yours.activeSelf && w.YourStall.activeSelf); yield return Ride("elevator up", CabRide(w, 0, 0), 0);
             }
+            if (OnlyShots == "undersite")
+            {
+                LeaveAirForShots(); yield return Play(1);
+                bool Clear(float x, float z, float half) { var r = new Rect(x - half, z - half, half * 2, half * 2); foreach (var list in new[] { Town.Solids, Car.Solids, Town.Parking }) foreach (var q in list) if (q.Overlaps(r)) return false; foreach (var q in Upright(r)) if (q.Overlaps(r)) return false; return true; }
+                var found = new List<(float score, Vector3 at, float yaw, string what)>();
+                for (float x = -1498; x < -1082; x += 3) for (float z = -190; z < 520; z += 3) for (int q = 0; q < 4; q++)
+                {
+                    float yaw = q * 90; var f = Quaternion.Euler(0, yaw, 0) * Vector3.back; float g0 = GroundAt(x, z), gf = GroundAt(x + f.x * 6, z + f.z * 6), gb = GroundAt(x - f.x * 7, z - f.z * 7); if (Mathf.Abs(gf) > 0.4f || Mathf.Abs(g0) > 1.2f || gb < 2.2f) continue;
+                    if (!Clear(x, z, 3) || !Clear(x + f.x * 5, z + f.z * 5, 2) || Town.OnRoad(new Vector3(x, 0, z)) || !Town.Walkable(new Vector3(x, 0, z) + f * 5)) continue;
+                    float town = new Vector2(x + 1270, z - 300).magnitude; found.Add((town - gb * 4, new Vector3(x, g0, z), yaw, "behind " + gb.ToString("0.0") + " m up, town " + town.ToString("0")));
+                }
+                found.Sort((a, b) => a.score.CompareTo(b.score)); var picks = new List<(string, Vector3, float)>();
+                foreach (var s in found) { if (picks.Exists(p => (p.Item2 - s.at).magnitude < 40)) continue; Note("PINE " + s.at.ToString("0.0") + " yaw " + s.yaw + "  " + s.what); picks.Add(("pine", s.at, s.yaw)); if (picks.Count >= 7) break; }
+                foreach (var (x, z) in new[] { (1224f, -40f), (1000f, 60f), (1224f, 200f), (1400f, -100f), (1100f, -250f), (1000f, 250f) }) { var s = KioskSite(new TunnelStop { Key = "site" + x + "_" + z, Name = "x", Icon = "", Hex = "#ffffff", X = x, Z = z }); if (s != null) { Note("BAY " + s.Value.at.ToString("0.0") + " yaw " + s.Value.yaw); picks.Add(("bay", s.Value.at, s.Value.yaw)); } }
+                int i = 0; foreach (var (who, at, yaw) in picks)
+                {
+                    var f = Quaternion.Euler(0, yaw, 0) * Vector3.back; var g = new Kit(); g.Box(Shapes.Glow(Color.magenta), Vector3.up * 1.3f, new Vector3(2.4f, 2.6f, 0.3f)); var box = g.Build(Town.transform, "Site", false); box.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+                    var st = at + f * 9; st.y = 0; You.Place(st, yaw); Look(yaw, 8); yield return Play(5); Look(yaw, 8); yield return snap("17" + (30 + i) + "-" + who + i, 0.5f); Look(yaw + 180, 8); yield return snap("17" + (50 + i) + "-" + who + i + "-back", 0.5f); i++;
+                }
+            }
             if (OnlyShots == "undermem")
             {
                 EnterSummit(); yield return Play(1); yield return Clean(); var ends = new List<long>(); Note("in the hotel before going down: " + Mem() + " MB");
