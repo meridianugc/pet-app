@@ -1,0 +1,23 @@
+store stocked, memory +3.6 MB
+ok    cases, people and cameras: 14 cases, 6 people, 4 cameras
+ok    the guard walks his round: 10.4 m, standing 7 of 40 s
+WRONG you notice it yourself
+ok    can photograph The front door: sees 0
+ok    can photograph The guard: sees 1
+ok    can photograph The Halcyon: sees 2
+ok    can photograph The alarm panel: sees 3
+ok    can photograph The alley door: sees 4
+ok    five pictures saved: 5
+ok    planned
+WRONG Sully is there: (1021.50, 0.00, -131.50)
+ok    gear bought
+WRONG loud: they're waiting in the alley
+WRONG quiet: they're waiting in the alley
+WRONG disguise: they're waiting in the alley
+WRONG paid
+WRONG no pictures: the shutter drops: 0.00
+WRONG no pictures: the guard had a gun
+ok    arrested: it's over and your own car is yours
+inside the store: 926 ms a frame
+120 m away: 1011 ms a frame
+8 WRONG
