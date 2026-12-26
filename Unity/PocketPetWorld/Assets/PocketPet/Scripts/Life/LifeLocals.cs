@@ -17,6 +17,8 @@ namespace PocketPet
             StreetCrowd.Changed = a => { if (streetThings.TryGetValue(a, out var t) && t != null) t.Title = StreetName(a); };
         }
 
+        void SetUpCrowd() => Traffic.Crowd.MakeReady();
+
         static string StreetName(Avatar a) { var l = Locals.Of(a); if (l != null && l.OnRounds(StreetCrowd.Clock().day, StreetCrowd.Clock().minute)) return l.Cop ? "Officer " + l.Last : l.Memo.met ? l.First + ", your mail carrier" : "Mail carrier"; return l != null && l.Memo.met ? l.Name : "Passer-by"; }
 
         /// Everybody on the street can be tapped.

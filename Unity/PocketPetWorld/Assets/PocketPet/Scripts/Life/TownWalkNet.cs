@@ -102,7 +102,8 @@ namespace PocketPet
             {
                 var e = Edges[Checked++]; Vector3 a = Corners[e.A].P, b = Corners[e.B].P;
                 int n = Mathf.Max(2, Mathf.CeilToInt(e.Len / 2.5f));
-                for (int i = 0; i <= n && !e.Bad; i++) if (!Clear(Vector3.Lerp(a, b, i / (float)n))) e.Bad = true;
+                var side = Vector3.Cross(Vector3.up, (b - a).normalized) * 0.75f;
+                for (int i = 0; i <= n && !e.Bad; i++) if (!Room(Vector3.Lerp(a, b, i / (float)n), side)) e.Bad = true;
                 return;
             }
             for (int k = 0; k < 2 && Snapped < Places.Count; k++)
@@ -112,9 +113,13 @@ namespace PocketPet
                 if (p.Edge < 0) continue;
                 p.Walk = On(p.Edge, p.At); p.Ok = true;
                 float far = (foot - p.Walk).magnitude; if (p.K == Kind.Bench || p.K == Kind.Stop) far -= 0.7f; else if (p.Step == null) far -= 0.8f;
-                for (float s = 0.5f; s < far && p.Ok; s += 0.7f) if (!Clear(Vector3.MoveTowards(p.Walk, foot, s))) p.Ok = false;
+                var side = Vector3.Cross(Vector3.up, (foot - p.Walk).normalized) * 0.7f;
+                for (float s = 0.5f; s < far && p.Ok; s += 0.7f) if (!Room(Vector3.MoveTowards(p.Walk, foot, s), side)) p.Ok = false;
             }
         }
+
+        /// Free here, or a step to either side: people walk round a lamp post.
+        bool Room(Vector3 p, Vector3 side) => Clear(p) || Clear(p + side) || Clear(p - side);
 
         // ---------- Finding the way ----------
 
@@ -188,7 +193,17 @@ namespace PocketPet
         readonly List<(Vector3 door, Vector3 foot, Vector3 top, Vector3 into)> homeDoors = new List<(Vector3, Vector3, Vector3, Vector3)>();
         /// Benches and bus shelters: the middle of the seat, and the way it faces.
         readonly List<(Vector3 at, Vector3 face, bool stop)> streetSeats = new List<(Vector3, Vector3, bool)>();
+        /// Doors of buildings that aren't in a city block or a row of houses, put here as they're built.
+        readonly List<WalkNet.Place> loneDoors = new List<WalkNet.Place>();
         int netHomes, netFronts; float netLook;
+        readonly List<Rect> bigSolids = new List<Rect>();
+
+        /// Is there room to stand here? Quick enough to ask for everybody on the street.
+        public bool FreeStep(Vector3 p)
+        {
+            foreach (var r in bigSolids) if (r.Contains(new Vector2(p.x, p.z))) return false;
+            return !Crowded(p, 0.16f);
+        }
 
         static float WalkY(float x, float z) => x < Mtn.East ? Mtn.H(x, z) + 0.03f : 0.03f;
 
@@ -203,6 +218,7 @@ namespace PocketPet
         void MakeNet()
         {
             var net = Net = new WalkNet();
+            IndexSolids(); bigSolids.Clear(); foreach (var r in Solids) if (r.width > 400 || r.height > 400) bigSolids.Add(r);
             net.Clear = p =>
             {
                 if (!Walkable(p)) return false;
@@ -263,7 +279,7 @@ namespace PocketPet
                 net.Places.Add(new WalkNet.Place { K = TradeOf(s.Kind), Name = s.Name, Trade = s.Kind, Door = V(s.X, 0.03f, s.Front) - into * 0.12f, Into = into });
             }
             foreach (var (at, face, stop) in streetSeats) net.Places.Add(new WalkNet.Place { K = stop ? WalkNet.Kind.Stop : WalkNet.Kind.Bench, Name = stop ? "the bus stop" : "a bench", Door = at, Into = face });
-            netHomes = netFronts = 0; MorePlaces();
+            net.Places.AddRange(loneDoors); netHomes = netFronts = 0; MorePlaces();
         }
 
         static WalkNet.Kind TradeOf(string kind) => kind == "cafe" || kind == "diner" || kind == "bakery" || kind == "deli" ? WalkNet.Kind.Food : kind == "desk" || kind == "clinic" ? WalkNet.Kind.Office : WalkNet.Kind.Shop;

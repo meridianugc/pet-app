@@ -35,7 +35,7 @@ namespace PocketPet
 
             Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Weather.Force = 0; Save.money = 50000; Save.wanted = 0; Save.heat = 0; Save.kingpinMode = false; Save.glimFollowers = 0; Save.day = 8; while (!Careers.IsWorkday(Save.day)) Save.day++;
             var main = new Vector3(-22, 0, -57); yield return Stand(main, 90);
-            float wait = Time.unscaledTime + 120; while (!crowd.MovedIn && Time.unscaledTime < wait) yield return Play(0.5f); yield return Fast(20);
+            Rig.Cam.enabled = false; for (int wait = 0; !crowd.MovedIn && wait < 6000; wait++) yield return Play(0.05f); Rig.Cam.enabled = true; yield return Fast(20);
 
             Save.wanted = 0; Hud.CloseModal(); void Look(Vector3 at, Vector3 dir, float back, float up, float side) { var r = new Vector3(dir.z, 0, -dir.x); Hold(at - dir * back + r * side + Vector3.up * up, at + dir * 4 + Vector3.up * 0.6f); }
 
