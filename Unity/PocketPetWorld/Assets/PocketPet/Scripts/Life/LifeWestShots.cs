@@ -168,7 +168,7 @@ namespace PocketPet
                 was = now; camWas = Rig.Cam.transform.position; land = there;
                 if (there) foreach (var q in Town.WestParcels) if (!q.Ready && q.Up > 200 && q.Far(now) < Mathf.Min(q.Up * 0.5f, 200)) { r.Late++; if (r.LateAt.Length < 300 && !r.LateAt.Contains(q.Name)) r.LateAt += q.Name + " at " + q.Far(now).ToString("0") + " m; "; }
                 if (done > next) { next += 200; var s2 = West.S(now.x, now.z); note($"  {done,5:0} m  {(there ? "shore " + s2.x.ToString("0") + "," + s2.y.ToString("0") : "home " + now.x.ToString("0") + "," + now.z.ToString("0"))}  height {now.y:0.0}  {speed:0} m/s  {HeldMB()} MB  pieces up {WestUp}  slowest step {WestWorst:0.0} ms"); WestWorst = 0; }
-                while (shots != null && shots.Count > 0 && done > shots[0].at) { Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; MyCar.Stop(); yield return snap(shots[0].name, 1f); shots.RemoveAt(0); Time.captureDeltaTime = 1 / 30f; was = MyCar.transform.position; camWas = Rig.Cam.transform.position; land = Abroad.Here != null; }
+                while (shots != null && shots.Count > 0 && done > shots[0].at) { Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; MyCar.Stop(); Dash.ShotGas = 0; Dash.ShotSteer = 0; Vector3 heldAt = MyCar.transform.position; var heldTurn = MyCar.transform.rotation; yield return snap(shots[0].name, 1f); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(heldAt, heldTurn); shots.RemoveAt(0); Time.captureDeltaTime = 1 / 30f; was = MyCar.transform.position; camWas = Rig.Cam.transform.position; land = Abroad.Here != null; }
             }
             Rig.Cam.cullingMask = mask; Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.Stop(); Time.captureDeltaTime = 0;
         }

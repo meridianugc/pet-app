@@ -169,15 +169,16 @@ namespace PocketPet
             PalmLot(kit, lit, fronts, back ? Rect.MinMaxRect(x0 + 2, 165, x1 - 2, 178.5f) : Rect.MinMaxRect(x0 + 2, 101, x1 - 2, 113.5f)); yield return null;
             // Street trees, lamps, benches and bins on both sides.
             float zs = back ? 146.2f : 74.2f, zn = back ? 203 : 130.3f;
-            for (float x = x0 + 6; x < x1; x += 15) { Palm(V(x, 0, zs), 10 + (int)Mathf.Abs(x) % 3); if (!back) StreetTree(kit, V(x + 5, 0, zn), (int)x); GlobeLamp(kit, V(x + 7.5f, 0, zs), 4.6f); }
+            for (float x = x0 + 6; x < x1; x += 15) { Palm(V(x, 0, zs), 10 + (int)Mathf.Abs(x) % 3); if (!back) StreetTree(V(x + 5, 0, zn), (int)x); GlobeLamp(kit, V(x + 7.5f, 0, zs), 4.6f); }
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (float x = x0 + 9; x < x1 - 4; x += 22) { Bench(p, x, zs + 0.6f, 0); d.Cyl(Pt("#2F7F86", 0.4f), V(x + 2, 0, zs + 0.6f), 0.28f, 0.9f, 12); d.Cyl(Pt("#22303A", 0.5f), V(x + 2, 0.9f, zs + 0.6f), 0.3f, 0.06f, 12); } });
             yield return null; var close = CloseFrontsSteps(fronts, kit, lit, "Block"); while (close.MoveNext()) yield return null;
         }
 
-        static void StreetTree(Kit k, Vector3 at, int seed)
+        /// A grown street tree, its trunk clear of people's heads.
+        void StreetTree(Vector3 at, int seed)
         {
-            var bark = Sf("timber", "#7C6650"); float h = 3.4f + Mathf.Abs(seed) % 3 * 0.4f; k.Tube(bark, at, at + V(0.1f, h, 0), 0.13f, 8, false, 0.08f); string[] g = { "#5F7F45", "#6E8F4C", "#55753F" };
-            for (int i = 0; i < 6; i++) { float a = i * 1.05f + seed; var c = at + V(Mathf.Cos(a) * 0.95f, h + 0.2f + i % 3 * 0.55f, Mathf.Sin(a) * 0.95f); Blob(k, Pt(g[i % 3], 0.12f), c, 1.05f, 0.85f, 0.6f, 9); }
+            var go = new GameObject("Street tree").transform; go.SetParent(root, false); go.localPosition = at; go.localRotation = Quaternion.Euler(0, seed * 47 % 360, 0);
+            Trees.Grow(go, Trees.Kind.Linden, V(4.4f, 6.4f + Mathf.Abs(seed) % 3 * 0.5f, 4.4f), seed);
         }
 
         // ---------- Palisades Park ----------
@@ -242,7 +243,7 @@ namespace PocketPet
             {
                 float x = -1170 - i * 22, c = West.C(x); 
                 WestHouse(ShoreLot(i + 5), "hill", V(x, 0, c + 74), 0); yield return null; WestHouse(ShoreLot(i + 11), "hill", V(x - 4, 0, c + 95), 180); yield return null;
-                Palm(V(x + 11, 0, c + 73), 9 + i % 4); Palm(V(x + 8, 0, c + 96), 8 + i % 5); StreetTree(k, V(x - 10.6f, 0, c + 73), i);
+                Palm(V(x + 11, 0, c + 73), 9 + i % 4); Palm(V(x + 8, 0, c + 96), 8 + i % 5); StreetTree(V(x - 10.6f, 0, c + 73), i);
                 for (int j = 0; j < 5; j++) { float hz = c + 50 + j * 4.6f; k.Block(Pt("#4F6E3C", 0.1f), V(x + 11.6f, -0.3f, hz), V(0.8f, 2.1f, 4.5f)); }
             }
             var steps = k.BuildSteps(root, "Gardens", true, true); while (steps.MoveNext()) yield return null;

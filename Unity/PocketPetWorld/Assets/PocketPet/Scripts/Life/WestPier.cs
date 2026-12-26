@@ -73,7 +73,7 @@ namespace PocketPet
             var steps = k.BuildSteps(root, "Pier", true, true); while (steps.MoveNext()) yield return null;
         }
 
-        IEnumerator WestCoasterSteps() { int s = Solids.Count; Coaster(root); while (Solids.Count > s) Solids.RemoveAt(Solids.Count - 1); Solids.Add(new Rect(CoasterStop.x - 1.4f, CoasterStop.z - 8, 4.2f, 12)); yield return null; }
+        IEnumerator WestCoasterSteps() { int s = Solids.Count; var steps = CoasterSteps(root, true); while (steps.MoveNext()) yield return null; while (Solids.Count > s) Solids.RemoveAt(Solids.Count - 1); Solids.Add(new Rect(CoasterStop.x - 1.4f, CoasterStop.z - 8, 4.2f, 12)); yield return null; }
 
         /// The Pacific Wheel: nine storeys of white steel, twenty bright gondolas, lights that chase round it at night.
         IEnumerator WestWheelSteps()
@@ -110,10 +110,10 @@ namespace PocketPet
             for (int i = 0; i < 14; i++)
             {
                 bool west = i % 2 == 0; float z = -58 - i * 17.5f, x = west ? -8.9f : 8.9f, yaw = west ? 90 : 270; if (z < -300 || !west && z < -160 && z > -240 && i % 4 == 1) continue; var p = new Pen(k, x, z, yaw); int kind = i % count; if (kind == 2) kind = 5 % count; PierBooth(p, kind); var (name, hex, _) = PierBooths[kind];
-                Sign(p.P(0, 3.42f, 0.98f), yaw, name, hex, 2.9f, 0.56f, root); Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f)); if (i % 3 == 2) yield return null;
+                Sign(p.P(0, 3.42f, 0.98f), yaw, name, hex, 2.9f, 0.56f, root); Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f)); yield return null;
             }
-            var pen = PenAt(k, Vector3.zero); for (float z = -52; z > -300; z -= 17.5f) foreach (int e in new[] { -1, 1 }) Bench(pen, e * 5.6f, z, e > 0 ? 270 : 90);
-            for (int i = 0; i < 26; i++) Gull(k, V(-10.8f + i * 7 % 22, i % 3 == 0 ? 0.03f : 1.2f, -300 + i * 9.3f), i * 67); 
+            var pen = PenAt(k, Vector3.zero); for (float z = -52; z > -300; z -= 17.5f) foreach (int e in new[] { -1, 1 }) Bench(pen, e * 5.6f, z, e > 0 ? 270 : 90); yield return null;
+            for (int i = 0; i < 26; i++) Gull(k, V(-10.8f + i * 7 % 22, i % 3 == 0 ? 0.03f : 1.2f, -300 + i * 9.3f), i * 67); yield return null;
             var steps = k.BuildSteps(root, "Pier stands", true, true); while (steps.MoveNext()) yield return null;
         }
 
