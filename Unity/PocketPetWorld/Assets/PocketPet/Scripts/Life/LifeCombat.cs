@@ -932,6 +932,7 @@ namespace PocketPet
 
         void Arrested()
         {
+            ScoreLost();
             int level = Mathf.Max(1, Save.wanted);
             bool clean = Stock() == 0;
             if (Save.trunkBodies > 0) { Save.billsDue += 4000 * Save.trunkBodies; Save.trunkBodies = 0; }
@@ -962,6 +963,7 @@ namespace PocketPet
         void KnockedOut()
         {
             if (Deployed) { Medevac(); return; }
+            ScoreLost();
             if (UnderFight) { KnockedOutBelow(); return; }
             Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0;
             Save.knockouts++;

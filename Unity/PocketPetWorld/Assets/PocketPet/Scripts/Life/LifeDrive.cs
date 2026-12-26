@@ -292,6 +292,7 @@ namespace PocketPet
             PlaceCarThing();
             Sfx("car_door", 0.7f);
             if (testing) { AfterExitCar(); return; }
+            if (crewRide) { GetawayOver(); return; }
             if (OwnCar && ParkedInGarage()) return;
             var p = t.position;
             if (Town.OnRoad(p) && !Town.Parked(p) && raidStage == 0)
@@ -303,7 +304,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut || boating || renting || boosting) return;
+            if (MyCar == null || riding || superOut || boating || renting || boosting || crewRide) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;
@@ -353,6 +354,7 @@ namespace PocketPet
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
             HurtDriving();
             if (StripOn) StripControls(g, b);
+            if (crewRide) { MyCar.Throttle = MyCar.Steer = MyCar.Brake = 0; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
             if (NightHeld || raceBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
             if (SlideOn) SlideControls();
             WashDrive();
@@ -368,7 +370,7 @@ namespace PocketPet
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
-            else if (StripOn || SlideOn || NightRacing) Dash.SetAction(null, null);
+            else if (StripOn || SlideOn || NightRacing || crewRide) Dash.SetAction(null, null);
             else if (NightAction(out var nightText, out var nightAct)) Dash.SetAction(nightText, nightAct);
             else if (OnMoto) Dash.SetAction(MotoShopAction(out var text, out var act) || FavorAction(out text, out act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
             else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);

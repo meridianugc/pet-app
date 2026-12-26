@@ -100,7 +100,7 @@ namespace PocketPet
                 {
                     var pad = new Vector3(Town.DriftArea.center.x, 0, Town.DriftArea.center.y); Put(Save.motos[i], pad, 0); yield return null; moto.Launch(i == 0 ? 19 : 14); Rig.Mode = CameraRig.View.Chase; var pose = moto.GetComponent<DirtBike>(); float lean = 0, knee = 0;
                     for (float t = 0; t < 2.4f; t += Time.deltaTime) { Hands(0.55f, i == 4 ? 1 : 0.8f, false); lean = Mathf.Max(lean, Mathf.Abs(pose.LeanNow)); if (pose.KneeDown) knee += Time.deltaTime; yield return null; }
-                    var b = moto.transform; Cam(b.position + b.forward * 3.4f + b.right * 1.4f + Vector3.up * 0.7f, b.position + Vector3.up * 0.6f, 48); yield return snap("136" + i + "-lean", 0); Rig.Mode = CameraRig.View.Chase; Rig.Snap();
+                    var b = moto.transform; Cam(b.position + b.forward * 3.4f + b.right * 1.4f + Vector3.up * 0.7f, b.position + Vector3.up * 0.6f, 48); Time.timeScale = 0; yield return snap("136" + i + "-lean", 0); Time.timeScale = 1; Rig.Mode = CameraRig.View.Chase; Rig.Snap();
                     Note(moto.Spec.Full + (i == 4 ? " with sidecar" : "") + ": leaned " + lean.ToString("0") + " degrees, knee down " + knee.ToString("0.0") + " s"); if (i == 0) Check("knee on the road", knee > 0.4f); Hands(-1, 0, false); moto.Stop();
                 }
 
