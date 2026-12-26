@@ -132,6 +132,7 @@ namespace PocketPet
         Light UnderLamp(float x, float y, float z, string hex, float range, float power)
         {
             var l = new GameObject("Lamp").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.position = P(x, y, z);
+            if (Id == "under4") power *= 1.5f;   // dark wood and green paint drink the light
             l.type = LightType.Point; l.range = range; l.intensity = power; l.color = Shapes.Hex(hex); l.shadows = LightShadows.None;
             lamps.Add((l, power)); return l;
         }

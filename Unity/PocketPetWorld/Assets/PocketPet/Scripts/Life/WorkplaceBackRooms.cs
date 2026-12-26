@@ -26,6 +26,13 @@ namespace PocketPet
             t.wrapMode = TextureWrapMode.Repeat; t.Apply(true, true); return t;
         }
 
+        /// A patch that soaked up through the carpet, with a crooked edge.
+        static void Damp(Kit k, Material m, Vector3 c, float size, float seed)
+        {
+            const int n = 22; Vector3 Edge(int i) { float a = i % n * Mathf.PI * 2 / n, r = size * (1 + 0.24f * Mathf.Sin(a * 2 + seed) + 0.13f * Mathf.Sin(a * 3 + seed * 1.7f) + 0.07f * Mathf.Sin(a * 7 + seed * 3)); return c + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r * 0.8f); }
+            for (int i = 0; i < n; i++) k.Tri(m, c, Edge(i + 1), Edge(i), Vector2.zero, Vector2.right, Vector2.up);
+        }
+
         IEnumerator BackRoomsSteps()
         {
             entryAt = P(25.5f, 0, 43.4f); centerAt = P(25, 0, 21); var paper = Look.Tex("backpaper", Wallpaper, 1, 0.05f); var carpet = Surf.Get("carpet", "#9C854B", 1); var tile = Look.Tile("#E2DAB0", "#A59B6C", 1); var skirting = Shapes.Mat(Shapes.Hex("#8E7B45"), 0.2f); var tube = Shapes.Glow(Shapes.Hex("#FFF6C8")); var frame = Shapes.Mat(Shapes.Hex("#B8AE84"), 0.3f); var dark = Shapes.Mat(Shapes.Hex("#17191C"), 0.4f); var steel = Surf.Get("brushed", "#8C9299", 1);
@@ -41,7 +48,7 @@ namespace PocketPet
             var lamps = new List<Vector3>(); for (int x = 0; x < MazeX; x++) { for (int z = 0; z < MazeZ; z++) { if ((x * 7 + z * 11) % 5 == 0) continue; var c = P((x + 0.5f) * MazeCell, HallsH, (z + 0.5f) * MazeCell); k.Box(frame, c - Vector3.up * 0.005f, V(1.34f, 0.03f, 0.72f), 0, 0.5f, false, true); k.Box(tube, c - Vector3.up * 0.02f, V(1.22f, 0.03f, 0.6f), 0, 0.5f, false, true); foreach (var o in new[] { -0.15f, 0.15f }) k.Box(frame, c - Vector3.up * 0.036f + Vector3.forward * o, V(1.2f, 0.006f, 0.02f), 0, 0.5f, false, true); lamps.Add(c); } if (x % 4 == 3) yield return null; }
             k.Box(tube, P(25.5f, HallsH - 0.02f, 43.4f), V(1.2f, 0.03f, 0.6f), 0, 0.5f, false, true); lamps.Add(P(25.5f, HallsH, 43.4f));
             // Damp patches, sockets at the wrong height, and a vent somebody has been using.
-            var damp = Shapes.Mat(Shapes.Hex("#6E5C2E"), 0.55f); var rng = new System.Random(9); for (int i = 0; i < 26; i++) k.Disc(damp, P(rng.Next(3, 48), 0.004f + i * 0.0002f, rng.Next(2, 40)), 0.3f + (float)rng.NextDouble() * 0.7f, 14);
+            var damp = Shapes.Mat(Shapes.Hex("#6E5C2E"), 0.55f); var rng = new System.Random(9); for (int i = 0; i < 26; i++) Damp(k, damp, P(rng.Next(3, 48), 0.004f + i * 0.0002f, rng.Next(2, 40)), 0.3f + (float)rng.NextDouble() * 0.7f, i * 2.3f);
             VentMouth(k, V(0, 0, vz), 90, Shapes.Mat(Shapes.Hex("#B8AE84"), 0.4f));
             // The door to the stairs is a plain grey door frame with green light coming up it.
             k.Box(dark, P(sx, 1.1f, -1.9f), V(1.3f, 2.4f, 0.05f), 0, 0.5f); foreach (var s in new[] { -0.7f, 0.7f }) k.Box(Surf.Get("concrete", "#6E7468", 1), P(sx + s, 1.15f, -1), V(0.1f, 2.4f, 1.9f), 0, 0.5f); foreach (var s in new[] { -0.7f, 0.7f }) k.Box(steel, P(sx + s, 1.15f, 0.02f), V(0.12f, 2.3f, 0.12f), 0, 0.5f); k.Box(steel, P(sx, 2.3f, 0.02f), V(1.52f, 0.12f, 0.12f), 0, 0.5f, true, true); for (int i = 0; i < 5; i++) k.Box(Surf.Get("slabs", "#59645F", 1), P(sx, -0.1f - i * 0.2f, -0.3f - i * 0.3f), V(1.3f, 0.2f, 0.3f), 0, 0.5f); k.Box(Shapes.Glow(Shapes.Hex("#4FE08A")), P(sx, 2.52f, 0.02f), V(0.6f, 0.2f, 0.05f), 0, 0.5f, true, true);
@@ -152,6 +159,7 @@ namespace PocketPet
         public bool Clear(Vector3 a, Vector3 b)
         {
             a -= w.O; b -= w.O; a.y = b.y = 0; float len = (b - a).magnitude; int n = Mathf.CeilToInt(len / 0.12f); int cx = Mathf.FloorToInt(a.x / C), cz = Mathf.FloorToInt(a.z / C);
+            if (cx < 0 || cz < 0 || cx >= NX) return true;
             for (int i = 1; i <= n; i++)
             {
                 var p = Vector3.Lerp(a, b, i / (float)n); int x = Mathf.FloorToInt(p.x / C), z = Mathf.FloorToInt(p.z / C); if (x == cx && z == cz) continue;
