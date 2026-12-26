@@ -34,6 +34,15 @@ namespace PocketPet
         public readonly List<WalkNet.Place> ByHome = new List<WalkNet.Place>(), ByWork = new List<WalkNet.Place>();
         internal StreetCrowd.Passer Walk;
 
+        /// Somebody whose job is the street itself: the mail, or the beat.
+        public enum Duty { None, Mail, ByTheBook, OnTheTake, KindCop }
+        public Duty On;
+        public bool Cop => On >= Duty.ByTheBook;
+        /// The doors they do, in order, and how many minutes apart.
+        public readonly List<WalkNet.Place> Rounds = new List<WalkNet.Place>(); public float Each = 1.4f;
+        /// In uniform right now.
+        public bool OnRounds(int day, float minute) => On != Duty.None && Working(day) && minute >= Starts && minute < Ends;
+
         public string Name => First + " " + Last;
         public bool Female => Model.Contains("Female");
         /// Behind their own front door right now.
@@ -48,12 +57,13 @@ namespace PocketPet
         /// The same answer every time for the same person, day and moment, so a day can be picked up anywhere in it.
         static int Roll(int a, int b, int c) { unchecked { uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663) ^ (uint)(c * 83492791); h ^= h >> 13; h *= 1274126177u; h ^= h >> 16; return (int)(h % 1000); } }
 
-        public bool Working(int day) { int d = (day + Index) % 7; return Starts < Ends && (Work.K == WalkNet.Kind.Office ? Careers.IsWorkday(day) : d != 0 && d != 3); }
+        public bool Working(int day) { int d = (day + Index) % 7; return Starts < Ends && (On == Duty.Mail ? day % 7 != 0 : Work.K == WalkNet.Kind.Office ? Careers.IsWorkday(day) : d != 0 && d != 3); }
 
         /// Where they mean to be at this moment of this day.
         public WalkNet.Place Plan(int day, float minute, bool wet)
         {
             if (Resting(minute)) return Home;
+            if (Rounds.Count > 0 && OnRounds(day, minute)) return Rounds[(int)((minute - Starts) / Each) % Rounds.Count];
             int slot = (int)(minute / 20), roll = Roll(Index, day, slot);
             if (Working(day) && minute >= Starts && minute < Ends)
             {
@@ -86,6 +96,7 @@ namespace PocketPet
         /// What they do, the way they'd say it.
         public string Job()
         {
+            if (On == Duty.Mail) return "I carry the mail. Rain, snow, dogs, all of it"; if (Cop) return On == Duty.KindCop ? "I walk this beat. Wave if you need me" : On == Duty.OnTheTake ? "This is my street. I look after my friends" : "I walk this beat, and I write everything down";
             string at = Work.Name;
             switch (Work.Trade)
             {
@@ -186,6 +197,25 @@ namespace PocketPet
                     inCell[cell] = here + 1; crew.TryGetValue(work, out int had); crew[work] = had + 1;
                     Add(net, home, work);
                 }
+            yield return null; Duties(net);
+        }
+
+        /// Two mail carriers and three beat cops, picked from the people who live closest to where they're needed.
+        static void Duties(WalkNet net)
+        {
+            void Give(Local.Duty duty, Vector3 near, System.Predicate<WalkNet.Place> stops, int most, float from, float to, float each)
+            {
+                Local who = null; float best = 1e9f; foreach (var l in All) { float d = (l.Home.Door - near).sqrMagnitude; if (l.On == Local.Duty.None && !l.Model.Contains("Suit") && !l.Model.Contains("Classy") && d < best) { best = d; who = l; } }
+                if (who == null) return;
+                // From door to door, always the nearest one left.
+                var left = net.Places.FindAll(p => p.Ok && stops(p) && (p.Door - near).sqrMagnitude < 260 * 260); var at = near;
+                while (left.Count > 0 && who.Rounds.Count < most) { WalkNet.Place next = null; float d0 = 1e9f; foreach (var p in left) { float d = (p.Walk - at).sqrMagnitude; if (d < d0) { d0 = d; next = p; } } left.Remove(next); who.Rounds.Add(next); at = next.Walk; }
+                if (who.Rounds.Count < 4) { who.Rounds.Clear(); return; }
+                who.On = duty; who.Each = each; who.Starts = (int)(from * 60); who.Ends = (int)(to * 60); who.Up = Mathf.Min(who.Up, who.Starts - 60); who.Bed = duty == Local.Duty.OnTheTake ? 60 : who.Bed;
+            }
+            bool Homes(WalkNet.Place p) => p.K == WalkNet.Kind.Home; bool Shops(WalkNet.Place p) => p.K == WalkNet.Kind.Shop || p.K == WalkNet.Kind.Food;
+            Give(Local.Duty.Mail, new Vector3(-20, 0, -10), Homes, 60, 9.5f, 15, 1.4f); Give(Local.Duty.Mail, new Vector3(80, 0, -185), Homes, 60, 9.5f, 15, 1.4f);
+            Give(Local.Duty.KindCop, new Vector3(20, 0, -62), Shops, 24, 7, 15, 2.2f); Give(Local.Duty.OnTheTake, new Vector3(60, 0, -112), Shops, 24, 15, 23, 2.2f); Give(Local.Duty.ByTheBook, new Vector3(430, 0, -254), Shops, 24, 8, 18, 2.2f);
         }
 
         static void Add(WalkNet net, WalkNet.Place home, WalkNet.Place work)

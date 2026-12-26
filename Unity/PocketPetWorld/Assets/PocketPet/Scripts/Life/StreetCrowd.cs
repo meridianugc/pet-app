@@ -11,7 +11,7 @@ namespace PocketPet
     {
         public enum Doing { Inside, Walk, Wait, Stop, Sit }
         public enum Sort { Local, Commuter, Shopper, Jogger, Couple, Friend, Parent, DogWalker }
-        internal enum Why { None, Look, Tie, Browse, Watch, Text, Talk, Hello, Film, Stare, Wave, Shout, Pet, Cheer, Phone }
+        internal enum Why { None, Look, Tie, Browse, Post, Watch, Text, Talk, Hello, Film, Stare, Wave, Shout, Pet, Cheer, Phone }
 
         public class Passer
         {
@@ -33,8 +33,8 @@ namespace PocketPet
         internal class Frame
         {
             public Avatar A; public Gesture Hands; public GunPose Pose; public Passer P; public Local As; public bool Out;
-            public GameObject Bag; public Transform Fist;
-            public string Clip;
+            public GameObject Bag; public Transform Fist; public bool Satchel;
+            public string Clip; public bool Duty;
         }
 
         /// Set by Life: the day, the minute, how hard it's raining, and whether the streets should be empty (you're somewhere else).
@@ -180,6 +180,7 @@ namespace PocketPet
                 Decide(p);
                 if (p.Body == null)
                 {
+                    if (p.Now == Doing.Stop) { p.Now = Doing.Sit; p.Seat = -1; if (p.Here == null) Loiter(p); }
                     if (p.Now == Doing.Walk || p.Now == Doing.Wait) FarWalk(p, late * p.Pace);
                     if (p.Now != Doing.Inside && Flat(p.P - eye) < Seen && LocalBodies() < MostLocalBodies && makeWait <= 0 && !gone) { makeWait = 0.12f; Dress(p); }
                 }
@@ -276,14 +277,22 @@ namespace PocketPet
             foreach (var x in frames) if (x.A != null && x.As != null) { mine++; if (x.P != null || x.A.Limp) continue; if (x.As == p.Who) { f = x; break; } any = x; }
             if (f == null && mine >= MostLocalBodies) f = any;
             if (f == null) { if (mine >= MostLocalBodies) return; f = NewFrame(p.Who); if (f == null) return; }
-            var l = p.Who;
-            if (f.As != l)
+            var l = p.Who; bool duty = l.OnRounds(day, minute);
+            if (f.As != l || f.Duty != duty)
             {
-                f.As = l; if (f.A.TryGetComponent<Umbrella>(out var u)) { Destroy(u); var shade = f.A.transform.Find("Umbrella"); if (shade != null) Destroy(shade.gameObject); }
-                if (f.Bag != null) Destroy(f.Bag);
-                f.A.Rebuild(l.Model, l.Skin, l.Hair, l.Top, l.Bottom); f.A.name = l.Name; f.Hands.Restart(); f.Fist = null;
+                f.As = l; f.Duty = duty; if (f.A.TryGetComponent<Umbrella>(out var u)) { Destroy(u); var shade = f.A.transform.Find("Umbrella"); if (shade != null) Destroy(shade.gameObject); }
+                if (f.Bag != null) Destroy(f.Bag); f.Bag = null; f.Satchel = false;
+                ArmyKit.Clear(f.A); Uniform(f, l, duty); f.A.name = l.Name; f.Hands.Restart(); f.Fist = null;
             }
             Wear(p, f);
+        }
+
+        /// Their own clothes, or the ones that come with the job.
+        void Uniform(Frame f, Local l, bool duty)
+        {
+            if (!duty) { f.A.Rebuild(l.Model, l.Skin, l.Hair, l.Top, l.Bottom); return; }
+            bool her = l.Female; f.A.Rebuild(her ? "Casual3_Female" : "Casual3_Male", l.Skin, l.Hair, l.Cop ? 102 : 109, 102);
+            if (l.Cop) ArmyKit.Hat(f.A, ArmyKit.Police); else { f.Fist = null; f.Bag = StreetThings.Satchel(f.A.transform); f.Satchel = true; }
         }
 
         void Wear(Passer p, Frame f)
@@ -293,6 +302,7 @@ namespace PocketPet
             f.A.transform.SetPositionAndRotation(p.P, Quaternion.Euler(0, p.Yaw, 0));
             if (p.Now == Doing.Sit && p.Here != null) SitDown(p);
             if (p.Now == Doing.Inside) f.Out = false;       // nobody's out yet: don't take it for lent
+            if (f.Satchel) f.Bag.SetActive(true);
             Changed?.Invoke(f.A);
         }
 
@@ -483,7 +493,7 @@ namespace PocketPet
         void Walk(Passer p, float dt)
         {
             var f = p.Body;
-            if (p.At >= p.Way.Count) { if (p.Goal != null && !p.Asked) GoIn(p); else { Clip(p, "idle"); if (p.Who == null) Somewhere(p); else if (!p.Asked) Loiter(p); } return; }
+            if (p.At >= p.Way.Count) { if (p.Goal != null && !p.Asked) GoIn(p); else { Clip(p, "idle"); if (p.Who == null) Somewhere(p); else if (!p.Asked) { if (p.Here != null) { p.Now = Doing.Sit; p.Seat = -1; } else Loiter(p); } } return; }
             if (p.Way[p.At].Via >= 0 && p.At < p.Way.Count - 1 && Flat(p.Way[p.At].P - p.P) < 0.5f) { Passed(p); return; }
             var leg = p.Way[p.At]; bool cross = leg.Via >= 0 && net.Edges[leg.Via].Crossing;
             var from = p.At > 0 ? p.Way[p.At - 1].P : p.P;
@@ -561,11 +571,11 @@ namespace PocketPet
                     else { f.Hands.Clear(); f.Pose.Crouch = Mathf.MoveTowards(f.Pose.Crouch, 0, dt * 2.2f); }
                     break;
                 case Why.Watch: if (f.Hands.Now == Gesture.Kind.None && p.Timer > 0.7f) f.Hands.Set(Gesture.Kind.Watch); else if (p.Timer <= 0.7f) f.Hands.Clear(); break;
-                case Why.Browse: Face(p, p.Gaze, dt, 200); break;
+                case Why.Post: case Why.Browse: Face(p, p.Gaze, dt, 200); break;
                 default: React(p, dt); break;
             }
             if (p.Timer > 0) return;
-            if (p.Reason >= Why.Film) { f.Hands.Clear(); f.Clip = null; }
+            if (p.Reason >= Why.Film || p.Reason == Why.Post) { f.Hands.Clear(); f.Clip = null; }
             f.Pose.Crouch = 0; p.Now = Doing.Walk;
         }
 
@@ -619,7 +629,7 @@ namespace PocketPet
         {
             var f = p.Body; if (f == null) return;
             f.Out = on; f.A.gameObject.SetActive(on); f.Clip = null; if (p.Pram != null) p.Pram.SetActive(on);
-            if (on && p.Bag) CarryBag(f); else if (f.Bag != null) f.Bag.SetActive(false);
+            if (f.Satchel) f.Bag.SetActive(on); else if (on && p.Bag) CarryBag(f); else if (f.Bag != null) f.Bag.SetActive(false);
         }
 
         /// They got there: in through the door, or onto the bench.
@@ -633,6 +643,12 @@ namespace PocketPet
                 if (p.Body != null) SitDown(p); else p.P = g.Door;
                 return;
             }
+            // The mail goes in the box, the beat cop tries the handle; neither goes in.
+            if (p.Who != null && p.Who.Rounds.Count > 0 && p.Who.OnRounds(day, minute) && g != p.Who.Home)
+            {
+                p.Gaze = g.Into; p.P = g.K == WalkNet.Kind.Home ? g.Door : p.P; if (p.Body != null) { Halt(p, Why.Post, p.Who.Cop ? Random.Range(3f, 7f) : 2.6f); if (!p.Who.Cop) p.Body.Hands.Set(Gesture.Kind.Knock); } else p.Now = Doing.Stop;
+                return;
+            }
             p.Now = Doing.Inside; p.P = g.Door; p.Timer = Random.Range(7f, 26f); p.HandsOff = p.Rush = 0; p.In?.Lost(p);
             if (p.Who != null) { if (p.Body != null) { Show(p, false); Undress(p); } return; }
             // Some come out again with a bag; the rest are in for good, and their place on the street goes to somebody else.
@@ -644,7 +660,8 @@ namespace PocketPet
 
         void SitDown(Passer p)
         {
-            var g = p.Here; var f = p.Body; var across = new Vector3(g.Into.z, 0, -g.Into.x); f.Hands.Clear(); f.Pose.Crouch = 0;
+            var g = p.Here; var f = p.Body; if (g.K != WalkNet.Kind.Bench && g.K != WalkNet.Kind.Stop) { Clip(p, "idle"); return; }
+            var across = new Vector3(g.Into.z, 0, -g.Into.x); f.Hands.Clear(); f.Pose.Crouch = 0;
             p.Yaw = Quaternion.LookRotation(g.Into).eulerAngles.y; if (p.Seat < 0) p.Seat = 0;
             if (g.K == WalkNet.Kind.Stop)
             {
@@ -698,7 +715,7 @@ namespace PocketPet
             HoldProp();
             // Bags hang straight down from the hand, whatever the arm does.
             foreach (var f in frames)
-                if (f.Bag != null && f.Bag.activeInHierarchy && f.Fist != null)
+                if (f.Bag != null && !f.Satchel && f.Bag.activeInHierarchy && f.Fist != null)
                 { var a = f.A.transform; f.Bag.transform.SetPositionAndRotation(f.Fist.position - a.up * 0.06f, a.rotation * Quaternion.Euler(0, 90, 0)); }
         }
 
@@ -751,6 +768,21 @@ namespace PocketPet
                     for (int i = 1; i <= 8; i++) { float a = i / 8f; var q = V(-0.075f + 0.15f * a, top - 0.02f + Mathf.Sin(a * Mathf.PI) * 0.15f, s * d * 0.45f * (1 - 0.8f * Mathf.Sin(a * Mathf.PI))); k.Tube(rope, last, q, 0.0035f, 5); last = q; }
                 }
             });
+        }
+
+        /// The mail carrier's satchel: on the hip, strap over the other shoulder, letters sticking out.
+        public static GameObject Satchel(Transform body)
+        {
+            var go = Copy("Satchel", body, k =>
+            {
+                var hide = Shapes.Mat(Shapes.Hex("#6A4526"), 0.4f); var dark = Shapes.Mat(Shapes.Hex("#3F2814"), 0.35f); var paper = Shapes.Mat(Shapes.Hex("#F4F0E6"), 0.15f); var brass = Shapes.Mat(Shapes.Hex("#C9A24B"), 0.8f);
+                k.Box(hide, V(0.27f, 0.86f, 0.02f), V(0.13f, 0.27f, 0.36f), 0, 0.5f, true, true); k.Box(dark, V(0.337f, 0.91f, 0.02f), V(0.008f, 0.17f, 0.364f), 0, 0.5f, true, true); foreach (float z in new[] { -0.08f, 0.12f }) k.Box(brass, V(0.343f, 0.84f, z), V(0.005f, 0.03f, 0.025f), 0, 0.5f, true, true);
+                for (int i = 0; i < 7; i++) k.Box(paper, V(0.23f + i * 0.012f, 1.01f + (i * 5 % 4) * 0.008f, -0.06f + (i * 3 % 5) * 0.035f), V(0.004f, 0.09f, 0.2f), 0, 0.5f, true, true);
+                // Front and back of the strap, over the left shoulder.
+                Vector3[] front = { V(0.24f, 0.98f, 0.14f), V(0.14f, 1.12f, 0.165f), V(0.02f, 1.27f, 0.165f), V(-0.09f, 1.40f, 0.12f), V(-0.12f, 1.475f, 0.0f), V(-0.09f, 1.40f, -0.12f), V(0.02f, 1.27f, -0.155f), V(0.14f, 1.12f, -0.155f), V(0.24f, 0.98f, -0.1f) };
+                for (int i = 0; i + 1 < front.Length; i++) k.Tube(dark, front[i], front[i + 1], 0.011f, 6, false);
+            });
+            go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity; return go;
         }
 
         /// A lady's purse. Its origin is the hand on the strap.

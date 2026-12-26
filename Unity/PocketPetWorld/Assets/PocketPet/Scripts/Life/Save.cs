@@ -312,6 +312,7 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
+        public int mailDay = -99;      // the last time there was something in the mail for you
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 

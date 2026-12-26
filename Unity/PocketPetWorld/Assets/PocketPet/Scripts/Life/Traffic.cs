@@ -5,9 +5,9 @@ namespace PocketPet
 {
     /// Town life: cars that keep to their lane, stop at red lights, queue behind each
     /// other, let people cross and pick a way at every crossing. The people are in StreetCrowd.
-    public class Traffic : MonoBehaviour
+    public partial class Traffic : MonoBehaviour
     {
-        class Driver
+        internal class Driver
         {
             public Car Car;
             public int From, To, Next;
@@ -15,7 +15,7 @@ namespace PocketPet
             public float S, Len, T, Speed, Cruise, Stuck, Ghost;
             public Vector3 A, B, P0, P1, P2, Dir, Shift;
             public float Horn;
-            public bool Asleep;
+            public bool Asleep, Bumped; public float Hold;
         }
 
         /// Stops a passer-by (you walked up to talk or deal). Set by Life.
@@ -140,6 +140,7 @@ namespace PocketPet
             using var part = FrameParts.In("traffic");
             float dt = Time.deltaTime;
             if (dt <= 0 || Paused) return;
+            if (Blocks.Count > 0) BlocksTick(dt);
             foreach (var d in drivers) Step(d, dt);
             Quieten();
         }
@@ -148,7 +149,7 @@ namespace PocketPet
         {
             var car = d.Car;
             if (d.Asleep) return;
-            if (car.Upset) { Recover(d, dt); return; }
+            if (car.Upset) { if (d.Bumped) EndBump(); Recover(d, dt); return; }
             var pos = car.transform.position;
             var fwd = car.transform.forward;
             float target = d.Fast ? d.Cruise * 2.1f : d.Cruise;   // highway speed on Loop 1, Route 9 and the I-5
@@ -170,6 +171,9 @@ namespace PocketPet
             }
             else target = Mathf.Min(target, 5f);
 
+            // Cones, a truck or a crash in the lane up ahead.
+            Block block = null; int way = 0; float into = 0;
+            if (Blocks.Count > 0 && !d.Turning && !d.Bumped && (block = BlockFor(d, pos, out way, out into)) != null) target = MindBlock(d, block, way, into, target);
             // People on the crosswalk go first.
             bool letting = false;
             foreach (var w in Crowd.OnRoad)
@@ -185,7 +189,7 @@ namespace PocketPet
                 float gap = float.MaxValue; bool behindYou = false;
                 foreach (var o in Car.All)
                 {
-                    if (o == car || !o.isActiveAndEnabled) continue;
+                    if (o == car || !o.isActiveAndEnabled || o.InTheWay && block != null) continue;
                     var rel = o.transform.position - pos;
                     float ahead = Vector3.Dot(rel, fwd);
                     // You're about to hit them: they stand on the brakes and lean on the horn.
@@ -211,8 +215,11 @@ namespace PocketPet
                 if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(2 * 6f * Mathf.Max(gap - 1.2f, 0)));
                 if (behindYou && d.Stuck > 2.2f) Honk(d, car, 4.5f);       // you're holding them up
             }
+            if (d.Bumped) target = MindBump(d, dt, target);
+            if (d.Hold > 0) { d.Hold -= dt; target = 0; d.Stuck = 0; }
             bool braking = target < d.Speed - 0.3f;
             d.Speed = Mathf.MoveTowards(d.Speed, target, (target > d.Speed ? 2.6f : 8f) * dt);
+            if (d.Bumped) { d.Stuck = 0; if (Crash != null && Crash.Hit) d.Speed = 0; }
             // Never stay jammed forever: after a long wait, ease through.
             if (d.Speed < 0.1f && target < 0.1f) { d.Stuck += letting ? dt * 0.3f : dt; if (d.Stuck > 6) { d.Ghost = 2.5f; d.Stuck = 0; } } else d.Stuck = 0;
 
@@ -271,6 +278,11 @@ namespace PocketPet
                     dir = new Vector3(flat.x, Mtn.H(p.x + flat.x, p.z + flat.z) - g, flat.z).normalized;
                 }
             }
+            // Out round it and back in, nose first.
+            if (block != null && way == 0 && !d.Turning)
+            {
+                float over = Swing(block, into); if (over > 0.001f) { var left = new Vector3(-d.Dir.z, 0, d.Dir.x); p += left * over; dir = (dir + left * (Swing(block, into + 0.5f) - Swing(block, into - 0.5f))).normalized; }
+            }
             if (d.Shift.sqrMagnitude > 0) { p += d.Shift; d.Shift = Vector3.MoveTowards(d.Shift, Vector3.zero, dt * Mathf.Min(1, d.Speed * 0.3f)); }
             car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 12)), d.Speed, braking || d.Speed < 0.2f);
             car.SetLights(Night);
@@ -312,7 +324,7 @@ namespace PocketPet
             var d = drivers[napAt = (napAt + 1) % drivers.Count]; if (d.Car == null || d.Car.Upset) return;
             float busy = StreetCrowd.Clock == null ? 1 : StreetCrowd.Busy(StreetCrowd.Clock().day, StreetCrowd.Clock().minute, 0);
             bool sleep = napAt >= Mathf.Lerp(0.36f, 1, busy * 1.6f) * drivers.Count;
-            if (sleep == d.Asleep || (d.Car.transform.position - Watcher.position).sqrMagnitude < 290 * 290) return;
+            if (sleep == d.Asleep || d.Bumped || (d.Car.transform.position - Watcher.position).sqrMagnitude < 290 * 290) return;
             d.Asleep = sleep; d.Speed = 0; d.Car.gameObject.SetActive(!sleep);
         }
     }

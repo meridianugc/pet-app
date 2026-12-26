@@ -17,7 +17,7 @@ namespace PocketPet
             StreetCrowd.Changed = a => { if (streetThings.TryGetValue(a, out var t) && t != null) t.Title = StreetName(a); };
         }
 
-        static string StreetName(Avatar a) { var l = Locals.Of(a); return l != null && l.Memo.met ? l.Name : "Passer-by"; }
+        static string StreetName(Avatar a) { var l = Locals.Of(a); if (l != null && l.OnRounds(StreetCrowd.Clock().day, StreetCrowd.Clock().minute)) return l.Cop ? "Officer " + l.Last : l.Memo.met ? l.First + ", your mail carrier" : "Mail carrier"; return l != null && l.Memo.met ? l.Name : "Passer-by"; }
 
         /// Everybody on the street can be tapped.
         void JoinStreet(Avatar who)
@@ -60,7 +60,8 @@ namespace PocketPet
             }
             var m = l.Memo; bool first = !m.met; m.met = true;
             if (m.talkDay != Save.day) { m.talkDay = Save.day; m.talks++; m.like = Mathf.Clamp(m.like + 3, -100, 100); }
-            if (streetThings.TryGetValue(who, out var t) && t != null) t.Title = l.Name;
+            if (streetThings.TryGetValue(who, out var t) && t != null) t.Title = StreetName(who);
+            if (l.OnRounds(Save.day, Save.minute) && DutyTalk(who, l, first)) return;
             if (m.like < -25) { NpcLine(who, OneOf("You've got some nerve.", "Keep walking.", "I remember you. Stay away from me."), 3.2f); return; }
             string news = first ? null : Rumor(l); if (news != null) { NpcLine(who, news, 4); return; }
             string line = first ? part + "! I'm " + l.First + ". " + l.Job() + "." : (m.talks > 4 ? "There you are! " : part + "! ") + Doing(l, p);

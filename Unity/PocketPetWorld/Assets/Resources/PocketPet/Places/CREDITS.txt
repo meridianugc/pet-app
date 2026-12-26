@@ -15,3 +15,5 @@ bark_a to f   191687  UnderlinedDesigns
 
 The street musician (street_guitar.ogg): "Breezy May (Acoustic)" by Axletree, Creative Commons Attribution 4.0,
 from Wikimedia Commons (File:02 - Breezy May Acoustic.ogg). Shortened to 88 seconds, made mono, faded in and out.
+
+The road crew (jackhammer.ogg): freesound.org 323143 by Michael-DB, Creative Commons 0. Thirteen seconds of it, looped.

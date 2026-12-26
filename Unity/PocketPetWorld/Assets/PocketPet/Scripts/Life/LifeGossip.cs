@@ -85,6 +85,11 @@ namespace PocketPet
             {
                 var l = p.Who; if (l == null || l.Memo == null || p.In != null || p.EyeFor > 0 || !Sees(p, at)) continue;
                 if (greeted.TryGetValue(l.Id, out float when) && Time.time - when < 240) continue;
+                if (l.Cop && l.OnRounds(Save.day, Save.minute) && (gunOut || Save.bloodOn > 0.3f || Save.heat > 35))
+                {
+                    greeted[l.Id] = Time.time; crowd.Watch(p, You.transform, 5);
+                    Remark(p, gunOut ? l.On == Local.Duty.OnTheTake ? "Not on my shift. Put it away." : "Put that away. Now." : Save.bloodOn > 0.3f ? l.On == Local.Duty.KindCop ? "Is that blood? Are you hurt?" : "That better be ketchup." : l.On == Local.Duty.ByTheBook ? "I know who you are. I've got a whole folder." : l.On == Local.Duty.OnTheTake ? "You and I should talk. Privately." : "Hey. People are talking about you. Be careful."); return;
+                }
                 float like = l.Memo.like; if (like < 25 && like > -25) continue;
                 greeted[l.Id] = Time.time;
                 if (like >= 25) { if (!crowd.Stops(p, StreetCrowd.Why.Wave, 1.8f, You.transform)) crowd.Watch(p, You.transform, 3); if (Time.time > sayAt) Remark(p, l.Memo.met ? like > 60 ? OneOf(Save.name + "! My favorite person!", "There they are! " + Save.name + "!") : OneOf("Hey, " + Save.name + "!", (Save.minute < 720 ? "Morning, " : "Hi there, ") + Save.name + "!") : OneOf("I've heard good things about you!", "You're the one who helped, right?")); }

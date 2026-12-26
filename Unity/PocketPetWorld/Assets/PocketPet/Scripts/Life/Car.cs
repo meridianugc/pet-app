@@ -102,6 +102,7 @@ namespace PocketPet
         EngineAudio engine;
         float roll, pitch, wheelSpin;
         public float Length = 4.2f, Width = 1.9f;
+        [System.NonSerialized] public bool InTheWay;      // standing in a lane the others are being led round (TrafficWorks.cs)
         public static readonly List<Car> All = new List<Car>();
         public static readonly List<Rect> Solids = new List<Rect>();   // building footprints to bump into
 

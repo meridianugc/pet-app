@@ -37,7 +37,7 @@ namespace PocketPet
             var crowd = Traffic != null ? Traffic.Crowd : null;
             if (crowd == null || !crowd.MovedIn || Town == null || AtWork || ShopIn != null || Underground || Deployed || Sniping || InTower) { filming.Clear(); return; }
             float dt = Time.deltaTime; if (dt <= 0) return;
-            FolkTick(dt); CarryTick(); DramaTick(crowd, dt); if (Save.wanted == 0 && !InFight) FameTick(crowd, dt); FilmTick(dt);
+            FolkTick(dt); WorksTick(dt); CarryTick(); DramaTick(crowd, dt); if (Save.wanted == 0 && !InFight) FameTick(crowd, dt); FilmTick(dt);
             if ((reactClock -= dt) > 0) return;
             reactClock = 0.3f;
             var me = InCar && MyCar != null ? MyCar.transform : You.transform; var at = me.position;
