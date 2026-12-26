@@ -126,7 +126,7 @@ namespace PocketPet
             for (int n = 2; n < 4; n++)
             {
                 if (n == w.StrongIs ? cargoCut : cargoWrong) continue; var c = w.Pallets[n].position; if (Mathf.Abs(me.z - c.z) > 1.5f || Mathf.Abs(me.x - c.x) > 1.9f) continue; if (HasShot(1) && n != w.StrongIs) { if (jobT % 6 < dt) Hud.Say("Not this one. The manifest says position " + (w.StrongIs + 1) + ".", Hud.Gold, 2.2f); continue; }
-                if (!Held(dt, 2.2f, "hammer", null)) return; if (n == w.StrongIs) { cargoCut = true; w.Wrap.SetActive(false); Sfx("impactMetal_heavy_001", 0.6f); Hud.Say("New bills. Still smells like the printer.", Hud.Gold, 2.6f); } else { cargoWrong = true; Sfx("impactSoft_medium_000", 0.6f); Hud.Say("Water pumps. It's the other one.", Hud.Coral, 2.6f); } return;
+                if (!HoldFor(dt, 2.2f, "hammer", null)) return; if (n == w.StrongIs) { cargoCut = true; w.Wrap.SetActive(false); Sfx("impactMetal_heavy_001", 0.6f); Hud.Say("New bills. Still smells like the printer.", Hud.Gold, 2.6f); } else { cargoWrong = true; Sfx("impactSoft_medium_000", 0.6f); Hud.Say("Water pumps. It's the other one.", Hud.Coral, 2.6f); } return;
             }
             if (!jobButtonUp) LootTick(dt, me, w, cargoCut, false);
         }
@@ -192,17 +192,17 @@ namespace PocketPet
             if (g != null && !jobTied)
             {
                 GuardWalk(dt, HoldRound(w), 0.85f, holdGuard); bool clear = HoldClear(w, g.transform.position, me); if (Sees(g, me, clear ? dt * (HasShot(0) ? 0.8f : 1) : dt, clear)) { cargoRough = true; NpcLine(g, "Hey! How did you get on my airplane?!", 2.6f); HoldGuardDraws(w); g = null; }
-                else if (clear && Near(g.transform.position) < 1.5f && Vector3.Angle(g.transform.forward, Flat(me - g.transform.position)) > 95) { if (Held(dt, 1.3f, "handshake", null)) { jobTied = true; HandsOf(g).Set(PocketPet.Gesture.Kind.None); WoundPose.On(g).Arms = WoundPose.Hands.Head; g.LookAt = null; g.Play("sitdown", false, true); Sfx("impactSoft_medium_000", 0.6f); Hud.Say("Buckled in.", Hud.Gold, 1.8f); } else holdGuard.Pause = Mathf.Max(holdGuard.Pause, 0.4f); return; }
+                else if (clear && Near(g.transform.position) < 1.5f && Vector3.Angle(g.transform.forward, Flat(me - g.transform.position)) > 95) { if (HoldFor(dt, 1.3f, "handshake", null)) { jobTied = true; HandsOf(g).Set(PocketPet.Gesture.Kind.None); WoundPose.On(g).Arms = WoundPose.Hands.Head; g.LookAt = null; g.Play("sitdown", false, true); Sfx("impactSoft_medium_000", 0.6f); Hud.Say("Buckled in.", Hud.Gold, 1.8f); } else holdGuard.Pause = Mathf.Max(holdGuard.Pause, 0.4f); return; }
             }
             // The handle by the ramp.
             if (!cargoOpen && Near(w.LeverAt) < 1.5f)
             {
                 if (!green) { if (jobT % 5 < dt) Hud.Say("Not over the city. Wait for the green light.", Hud.Coral, 2.2f); }
-                else { if (Held(dt, 0.8f, "warning", null)) { cargoOpen = true; BankNote("", Color.white); Sfx("lock_open", 1); Buzz(); var gus = w.People["loadmaster"]; NpcLine(gus, "Wha... who's got my ramp?! WHO'S GOT MY RAMP?!", 3.4f); HandsOf(gus).Set(PocketPet.Gesture.Kind.None); WoundPose.On(gus).Arms = WoundPose.Hands.Up; } return; }
+                else { if (HoldFor(dt, 0.8f, "warning", null)) { cargoOpen = true; BankNote("", Color.white); Sfx("lock_open", 1); Buzz(); var gus = w.People["loadmaster"]; NpcLine(gus, "Wha... who's got my ramp?! WHO'S GOT MY RAMP?!", 3.4f); HandsOf(gus).Set(PocketPet.Gesture.Kind.None); WoundPose.On(gus).Arms = WoundPose.Hands.Up; } return; }
             }
             if (cargoOpen) { float was = cargoRamp; cargoRamp = Mathf.MoveTowards(cargoRamp, 1, dt * 0.3f); w.SetRamp(cargoRamp); if (was < 1 && cargoRamp >= 1) { PlayClip(CarSound.Any("thud"), 0.5f); NpcLine(crewPartner, "Let them roll!", 2.4f); } }
             // Four latches. The one nearest the ramp goes first, and what's behind it follows.
-            for (int n = 0; n < 4 && !jobButtonUp; n++) if (!cargoFree[n] && Near(w.Latches[n].position) < 1.25f && Held(dt, 0.9f, "locked", null)) { cargoFree[n] = true; w.Latches[n].localRotation = Quaternion.Euler(-72, 0, 0); Sfx("impactMetal_heavy_001", 0.6f); Buzz(); int still = 0; for (int i = 0; i <= w.StrongIs; i++) if (!cargoFree[i]) still++; Hud.Say(still == 0 ? "Nothing's holding it now but the ramp." : still + (still == 1 ? " more latch." : " more latches."), still == 0 ? Hud.Mint : Hud.Gold, 2); }
+            for (int n = 0; n < 4 && !jobButtonUp; n++) if (!cargoFree[n] && Near(w.Latches[n].position) < 1.25f && HoldFor(dt, 0.9f, "locked", null)) { cargoFree[n] = true; w.Latches[n].localRotation = Quaternion.Euler(-72, 0, 0); Sfx("impactMetal_heavy_001", 0.6f); Buzz(); int still = 0; for (int i = 0; i <= w.StrongIs; i++) if (!cargoFree[i]) still++; Hud.Say(still == 0 ? "Nothing's holding it now but the ramp." : still + (still == 1 ? " more latch." : " more latches."), still == 0 ? Hud.Mint : Hud.Gold, 2); }
             if (cargoRamp >= 1) for (int n = 0; n < 4; n++)
                 {
                     if (cargoRoll[n] < 0) continue; if (!cargoFree[n]) break; var p = w.Pallets[n]; bool ahead = false; for (int i = 0; i < n; i++) if (cargoRoll[i] >= 0) ahead = true; if (ahead && p.localPosition.z - w.Pallets[n - 1].localPosition.z < 3.4f) break;
@@ -260,8 +260,8 @@ namespace PocketPet
         void BoxTick(float dt, Vector3 me)
         {
             BoxFalls(dt); if (cargoBox == null || cargoWing != null || InCar) return; cargoFlare.intensity = Mathf.Repeat(Time.time, 1.1f) < 0.3f ? 9 : 2.5f; if (!BoxLeft || Flat(me - cargoBox.position).magnitude > 2.6f) return;
-            if (!cargoBoxCut) { if (!Held(dt, 1.5f, "hammer", null)) return; cargoBoxCut = true; var wrap = cargoBox.Find("Black wrap"); if (wrap != null) wrap.gameObject.SetActive(false); Sfx("impactMetal_heavy_001", 0.6f); Hud.Say("New bills, and a little sand.", Hud.Gold, 2.4f); return; }
-            if (!Held(dt, 1.0f, "money-bag", null)) return; var b = cargoBricks.Find(q => !q.Gone); b.Gone = true; if (b.Thing != null) b.Thing.SetActive(false); jobBag += b.Worth; jobTaken++; Sfx("jingle_money", 0.5f); Hud.Say("+$" + b.Worth.ToString("N0"), Hud.Mint, 1.2f); if (BoxLeft) return; if (cargoRough) Save.wanted = Mathf.Max(Save.wanted, 1);
+            if (!cargoBoxCut) { if (!HoldFor(dt, 1.5f, "hammer", null)) return; cargoBoxCut = true; var wrap = cargoBox.Find("Black wrap"); if (wrap != null) wrap.gameObject.SetActive(false); Sfx("impactMetal_heavy_001", 0.6f); Hud.Say("New bills, and a little sand.", Hud.Gold, 2.4f); return; }
+            if (!HoldFor(dt, 1.0f, "money-bag", null)) return; var b = cargoBricks.Find(q => !q.Gone); b.Gone = true; if (b.Thing != null) b.Thing.SetActive(false); jobBag += b.Worth; jobTaken++; Sfx("jingle_money", 0.5f); Hud.Say("+$" + b.Worth.ToString("N0"), Hud.Mint, 1.2f); if (BoxLeft) return; if (cargoRough) Save.wanted = Mathf.Max(Save.wanted, 1);
         }
 
         // ---------- Before and after ----------

@@ -754,25 +754,25 @@ namespace PocketPet
                 int level = Skills.Level(s.skills[i]);
                 float part = (level + (level < Skills.Max ? Skills.Into(s.skills[i]) : 0)) / Skills.Max;
                 var cell = Ui.Rect("Skill", body);
-                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 4 * 228, -46 - i / 4 * 262), new Vector2(220, 256));
+                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 5 * 184, -46 - i / 5 * 262), new Vector2(180, 256));
                 Image Ring(Color c)
                 {
                     var r = Ui.Rect("Ring", cell).gameObject.AddComponent<Image>();
                     r.sprite = Icons.Ring(0.12f); r.color = c; r.raycastTarget = false;
-                    Ui.Place(r.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(180, 180));
+                    Ui.Place(r.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(166, 166));
                     return r;
                 }
                 Ring(new Color(1, 1, 1, 0.1f));
                 var fill = Ring(level > 0 ? Mint : Gold);
                 fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Radial360; fill.fillOrigin = (int)Image.Origin360.Top; fill.fillClockwise = true;
                 fill.fillAmount = part;
-                Art(cell, ActIcons.Card(Skills.Names[i], "skills"), new Vector2(0, 34), 100);
+                Art(cell, ActIcons.Card(Skills.Names[i], "skills"), new Vector2(0, 40), 92);
                 var chip = Ui.Panel("Level", cell, level > 0 ? Mint : new Color(0.25f, 0.28f, 0.38f), true); chip.type = Image.Type.Simple;
-                Ui.Place(chip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(62, -160), new Vector2(50, 50));
+                Ui.Place(chip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(56, -150), new Vector2(50, 50));
                 var lv = Ui.Label("N", chip.transform, level.ToString(), 26, level > 0 ? Ink : Color.white, true);
                 Ui.Stretch(lv.rectTransform);
                 var name = Ui.Label("Name", cell, Skills.Names[i], 23, Text, true);
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(220, 34));
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(180, 34));
             }
         }
     }

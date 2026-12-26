@@ -47,6 +47,13 @@ namespace PocketPet
         static readonly Dictionary<Avatar, Frame> byBody = new Dictionary<Avatar, Frame>();
         /// The local in this body right now, or null.
         public static Local WhoIs(Avatar a) => byBody.TryGetValue(a, out var f) && f.P != null ? f.P.Who : null;
+        /// The beat cop nearest to p who is out on the street within `reach`, and which one it is.
+        public static Avatar CopNear(Vector3 p, float reach, out Local who)
+        {
+            Avatar best = null; who = null; float near = reach * reach;
+            foreach (var kv in byBody) { var l = kv.Value.P?.Who; if (l == null || !l.Cop || kv.Key == null || kv.Key.Limp || !kv.Key.isActiveAndEnabled) continue; float d = (kv.Key.transform.position - p).sqrMagnitude; if (d < near) { near = d; best = kv.Key; who = l; } }
+            return best;
+        }
         public static Passer PasserOf(Avatar a) => byBody.TryGetValue(a, out var f) ? f.P : null;
 
         Town town; WalkNet net; Traffic traffic; bool gone;

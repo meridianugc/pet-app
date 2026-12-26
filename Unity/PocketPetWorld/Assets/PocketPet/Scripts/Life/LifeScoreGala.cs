@@ -140,7 +140,7 @@ namespace PocketPet
             if (jobWay == 0)
             {
                 if (!jobAlarm) { JobButton("joker", () => { GalaMasksOn(); Alarm(105 + (HasShot(0) ? 10 : 0) - 5 * Mathf.Min(4, SC.times)); GalaPanic(w); galaDraw = HasShot(2) || Hand1.Skill > 0.8f ? 0 : 24; NpcLine(crewPartner, "Nobody move! It's a robbery. A very well dressed one.", 3); }, 0, Hud.Coral); return; }
-                if (!galaKey && cap != null && Near(cap.transform.position) < 1.7f) { if (Held(dt, 0.9f, "key", null)) { galaKey = galaGate = true; Sfx("lock_open", 0.5f); Hud.Say("The captain's key.", Hud.Gold, 2); } return; }
+                if (!galaKey && cap != null && Near(cap.transform.position) < 1.7f) { if (HoldFor(dt, 0.9f, "key", null)) { galaKey = galaGate = true; Sfx("lock_open", 0.5f); Hud.Say("The captain's key.", Hud.Gold, 2); } return; }
                 if (!galaKey && Near(w.GalaGateAt) < 2.2f && jobMaskAt == 0) { jobMaskAt = Time.time; NpcLine(crewPartner, "Locked! The captain's got the key!", 2.5f); }
             }
             else if (jobWay == 1)

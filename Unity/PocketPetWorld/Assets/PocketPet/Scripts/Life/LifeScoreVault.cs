@@ -87,8 +87,8 @@ namespace PocketPet
         void Interrupt(float dt, Vector3 me)
         {
             var chair = VaultChair; if (!jobAlarm) { if (!InChamber(me)) { if (jobT % 12 < dt) Hud.Say("The big doors, in the middle.", Hud.Gold, 3); return; } if (jobMaskAt == 0) { jobMaskAt = Time.time; NpcLine(crewPartner, "Say when.", 2.5f); } JobButton("detective", () => Adjourn(under), 0, Hud.Coral); return; }
-            if (chair == null || chair.Limp) { if (Flat(me - (under.O + Workplace.TableAt)).magnitude < 4.4f && Held(dt, 2.2f, "bell", null)) StartCoroutine(TableSinks(You.Look)); return; }
-            if (Flat(me - chair.transform.position).magnitude < 2.4f) { if (Held(dt, 1.3f, "bell", null)) { NpcLine(chair, "Fine. FINE. All in favor.", 2.4f); StartCoroutine(TableSinks(chair)); } } else if (jobT % 7 < dt) Hud.Say("The one with the gavel. Make them use it.", Hud.Gold, 3);
+            if (chair == null || chair.Limp) { if (Flat(me - (under.O + Workplace.TableAt)).magnitude < 4.4f && HoldFor(dt, 2.2f, "bell", null)) StartCoroutine(TableSinks(You.Look)); return; }
+            if (Flat(me - chair.transform.position).magnitude < 2.4f) { if (HoldFor(dt, 1.3f, "bell", null)) { NpcLine(chair, "Fine. FINE. All in favor.", 2.4f); StartCoroutine(TableSinks(chair)); } } else if (jobT % 7 < dt) Hud.Say("The one with the gavel. Make them use it.", Hud.Gold, 3);
         }
 
         void Adjourn(Workplace w)
@@ -115,7 +115,7 @@ namespace PocketPet
             if (lizardBusy) return; if (!InChamber(me)) { if (jobT % 14 < dt) Hud.Say("Stay behind the guards. The big doors, in the middle.", Hud.Gold, 3); return; }
             for (int i = 0; i < 4; i++)
             {
-                if (Array.IndexOf(lizardOrder, i) < lizardsDone || Flat(me - (under.O + Workplace.LizardSpot(i))).magnitude > 1.35f) continue; if (Held(dt, 0.8f, "gear", null)) StartCoroutine(LizardTurns(i)); return;
+                if (Array.IndexOf(lizardOrder, i) < lizardsDone || Flat(me - (under.O + Workplace.LizardSpot(i))).magnitude > 1.35f) continue; if (HoldFor(dt, 0.8f, "gear", null)) StartCoroutine(LizardTurns(i)); return;
             }
             if (jobT % 10 < dt) Hud.Say(HasShot(1) ? "Every nose points at the next one. Start with the one nobody points at." : "They're not where they were. They turn.", Hud.Gold, 4);
         }
@@ -192,14 +192,14 @@ namespace PocketPet
             if (!deepOpen)
             {
                 if (deepOpening || vaultFuse > 0) return; if (Near(stand) > 2.1f) { if (Near(w.O + Workplace.VaultPit) < TableRound) Ride(); return; }
-                if (jobWay == 0) { if (Held(dt, 1.8f, "bomb", "lock_pick")) VaultCharge(); }
+                if (jobWay == 0) { if (HoldFor(dt, 1.8f, "bomb", "lock_pick")) VaultCharge(); }
                 else if (jobWay == 1) { if (!SafePanel.IsOpen) JobButton("key", () => SafePanel.Open(this, () => StartCoroutine(DeepOpens())), 0, Hud.Gold); }
-                else if (Held(dt, 1.4f, "key", "lock_pick")) StartCoroutine(DeepOpens()); return;
+                else if (HoldFor(dt, 1.4f, "key", "lock_pick")) StartCoroutine(DeepOpens()); return;
             }
             // The lizard on its pedestal. It has been waiting for somebody.
             if (!vaultIdol && w.Idol != null && Near(w.O + Workplace.IdolAt) < 2.5f)
             {
-                bool swap = jobWay == 1 && !jobAlarm; if (!Held(dt, swap ? 3.4f : 1.2f, "gem-stone", null)) return; vaultIdol = true; w.Idol.SetActive(false); jobBag += 400000; jobTaken++; Sfx("jingle_money", 0.6f); Hud.Say("+$400,000", Hud.Mint, 1.6f);
+                bool swap = jobWay == 1 && !jobAlarm; if (!HoldFor(dt, swap ? 3.4f : 1.2f, "gem-stone", null)) return; vaultIdol = true; w.Idol.SetActive(false); jobBag += 400000; jobTaken++; Sfx("jingle_money", 0.6f); Hud.Say("+$400,000", Hud.Mint, 1.6f);
                 if (swap) { w.SwapBag.SetActive(true); if (Hand1.Skill > 0.6f || HasShot(1)) NpcLine(crewPartner, "Same weight. To the gram. Don't breathe on it.", 3); else { VaultAlarm(80); NpcLine(crewPartner, "I may have been off by a little.", 2.6f); } } else if (!jobAlarm) { VaultAlarm(80); NpcLine(crewPartner, "She said not to touch the lizard!", 2.8f); } return;
             }
             LootTick(dt, me, w, true, false); if (jobButtonUp) return; if (Near(w.O + Workplace.VaultPit) < TableRound) { Ride(); return; }

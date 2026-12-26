@@ -177,6 +177,7 @@ namespace PocketPet
         {
             var room = JobRoom(id);
             if (room == null) return;
+            if (id == "police" && GoToCourt()) return;
             visitJob = id; ShopIn = room;
             You.ResetAll();
             You.Grid = room.Grid;

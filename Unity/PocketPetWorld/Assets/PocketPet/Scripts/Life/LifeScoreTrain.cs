@@ -68,7 +68,7 @@ namespace PocketPet
             if (trainFloor < 0)
             {
                 if (Near(foot) > 1.9f) return;
-                if (!mailOpen) { if (trainFuse > 0) return; if (jobWay == 0) { if (Held(dt, 1.6f, "bomb", "lock_pick")) SetCharge(); } else if (jobWay == 1 && Held(dt, HasShot(1) ? 3.4f : 6.5f, "key", "lock_pick")) { mailOpen = true; railDoorGoal = 1; Sfx("lock_open", 0.9f); Mask(true); NpcLine(crewPartner, "In. I'll pull it shut behind you.", 2.6f); } return; }
+                if (!mailOpen) { if (trainFuse > 0) return; if (jobWay == 0) { if (HoldFor(dt, 1.6f, "bomb", "lock_pick")) SetCharge(); } else if (jobWay == 1 && HoldFor(dt, HasShot(1) ? 3.4f : 6.5f, "key", "lock_pick")) { mailOpen = true; railDoorGoal = 1; Sfx("lock_open", 0.9f); Mask(true); NpcLine(crewPartner, "In. I'll pull it shut behind you.", 2.6f); } return; }
                 bool left = Array.Exists(trainTook, b => !b); if (left && bankMay > 0 && railDoorAt > 0.6f) JobButton("ladder", () => HopTo(RailRoomFloor, new Vector3(-0.8f, Town.MailFloor, Town.MailDoorZ)), 0, Hud.Mint); else if (left && bankMay > 0) railDoorGoal = 1; return;
             }
             if (trainFloor != RailRoomFloor) { if (!Edges(me)) JobButton("ladder", () => HopTo(-1, new Vector3(me.x, 0, Town.RailZ - 2.45f)), 0, Hud.Mint); return; }
@@ -134,7 +134,7 @@ namespace PocketPet
             }
             if (trainFloor == 4)
             {
-                if (trainFace() && Held(dt, 2.0f, "wrench", "lock_pick")) { railCut = Town.TrainMail; railTail = railNose; railTailV = railV; trainStage = TrainStage.Halting; crouched = false; Sfx("impactMetal_heavy_001", 1); PlayClip(CarSound.Any("thud"), 0.7f); Haptics.Hit(0.7f); NpcLine(crewPartner, "She's loose! Look at that! They don't even know!", 3.4f); return; } if (jobButtonUp) return; if (jobT % 7 < dt) Hud.Say("Pull the pin and the rest of the train goes on without us.", Hud.Gold, 3);
+                if (trainFace() && HoldFor(dt, 2.0f, "wrench", "lock_pick")) { railCut = Town.TrainMail; railTail = railNose; railTailV = railV; trainStage = TrainStage.Halting; crouched = false; Sfx("impactMetal_heavy_001", 1); PlayClip(CarSound.Any("thud"), 0.7f); Haptics.Hit(0.7f); NpcLine(crewPartner, "She's loose! Look at that! They don't even know!", 3.4f); return; } if (jobButtonUp) return; if (jobT % 7 < dt) Hud.Say("Pull the pin and the rest of the train goes on without us.", Hud.Gold, 3);
             }
             Edges(me);
             // Nearly at the tunnel: somebody pulls the cord.
@@ -170,8 +170,8 @@ namespace PocketPet
             if (trainStage == TrainStage.Off)
             {
                 if (Flat(me - Town.RailSignalBox).magnitude > 2.2f) { if (jobT % 12 < dt) Hud.Say("The grey box under the signal bridge, across the tracks.", Hud.Gold, 3); return; }
-                if (!trainBox) { if (Held(dt, HasShot(3) ? 2 : 4, "key", "lock_pick")) { trainBox = true; Sfx("lock_open", 0.9f); NpcLine(crewPartner, "Green wire to the red post. No, the other red post.", 3); } return; }
-                if (Held(dt, 1.5f, "horizontal-traffic-light", null)) { railRed = true; Buzz(); Sfx("ui_confirmation_002", 0.7f); trainStage = TrainStage.Coming; trainWait = railRuns ? 0 : 5; Hud.Say("Red.", Hud.Coral, 2); NpcLine(crewPartner, "Now we wait. Stay low until she stops.", 3.2f); } return;
+                if (!trainBox) { if (HoldFor(dt, HasShot(3) ? 2 : 4, "key", "lock_pick")) { trainBox = true; Sfx("lock_open", 0.9f); NpcLine(crewPartner, "Green wire to the red post. No, the other red post.", 3); } return; }
+                if (HoldFor(dt, 1.5f, "horizontal-traffic-light", null)) { railRed = true; Buzz(); Sfx("ui_confirmation_002", 0.7f); trainStage = TrainStage.Coming; trainWait = railRuns ? 0 : 5; Hud.Say("Red.", Hud.Coral, 2); NpcLine(crewPartner, "Now we wait. Stay low until she stops.", 3.2f); } return;
             }
             StopAt(dt, 1163); if (!trainStopped) return; trainStage = TrainStage.Standing; bankMay = 99; trainClear = 130 + 40 * Hand1.Skill + (HasShot(0) ? 15 : 0); SetWaypoint(TrainFoot, "The mail car");
             if (trainGuard != null) { trainGuard.transform.SetParent(railRoot, true); trainGuard.transform.SetPositionAndRotation(new Vector3(TrainFoot.x + 11, 0, Town.RailZ - 2.9f), Quaternion.Euler(0, 270, 0)); HandsOf(trainGuard).Set(PocketPet.Gesture.Kind.None); trainRound = new JewelPerson { Body = trainGuard, Role = "guard", Pause = 2, Leg = 0, Yaw = 200 }; NpcLine(trainGuard, "Red board. At this hour. I'll walk her.", 3); }
@@ -198,7 +198,7 @@ namespace PocketPet
             var spot = new Vector3(Town.RailCrossX, 0, Town.RailZ); bool there = Flat(me - spot).magnitude < 7;
             if (trainStage == TrainStage.Off) { if (!there) { if (jobT % 12 < dt) Hud.Say("On the crossing, where he can see you.", Hud.Gold, 3); return; } trainStage = TrainStage.Coming; trainWait = 4; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); NpcLine(crewPartner, "Lantern low, side to side. That means stop in any language.", 3.6f); return; }
             if (!railRuns && (trainWait -= dt) <= 0) TrainComes(); if (!railRuns) return; float ahead = railNose - Town.RailCrossX;
-            if (!trainGave && ahead < 330 && ahead > 70) { if (there && Held(dt, 2.2f, "triangular-flag", null)) { trainGave = true; railStop = 988 + Town.MailDoorZ - Town.TrainOff(Town.TrainMail); RailBlow("train_toot"); Hud.Say("He's braking.", Hud.Mint, 2.2f); HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); } else if (!jobButtonUp && jobT % 5 < dt) Hud.Say("Wave him down!", Hud.Coral, 2); if (jobButtonUp && (scoreHeld || jobHeld)) HandsOf(You.Look).Set(PocketPet.Gesture.Kind.Wave); return; }
+            if (!trainGave && ahead < 330 && ahead > 70) { if (there && HoldFor(dt, 2.2f, "triangular-flag", null)) { trainGave = true; railStop = 988 + Town.MailDoorZ - Town.TrainOff(Town.TrainMail); RailBlow("train_toot"); Hud.Say("He's braking.", Hud.Mint, 2.2f); HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); } else if (!jobButtonUp && jobT % 5 < dt) Hud.Say("Wave him down!", Hud.Coral, 2); if (jobButtonUp && (scoreHeld || jobHeld)) HandsOf(You.Look).Set(PocketPet.Gesture.Kind.Wave); return; }
             if (!trainGave) { if (ahead <= 70 && !trainWarned) { trainWarned = true; NpcLine(crewPartner, "He never saw us. There's another one behind him.", 3.2f); } if (ahead < -Town.TrainLength) { trainWarned = false; if (!railRuns) trainWait = 12; } return; }
             if (railV > 0.02f || railNose > railStop + 0.05f) return; trainStage = TrainStage.Standing; bankMay = Hand1.Skill > 0.8f ? 6 : 5;
             // The conductor climbs down to see what all this is about.
@@ -237,7 +237,7 @@ namespace PocketPet
             int best = -1; float near = 1.35f; for (int i = trainTook.Length - 1; i >= 0; i--) { if (trainTook[i] || i < 4 && !trainTook[i + 4]) continue; float d = new Vector2(q.x - 0.2f, q.z - Town.MailBags[i].z).magnitude; if (d < near) { near = d; best = i; } }
             if (best >= 0 && bankMay > 0)
             {
-                if (!Held(dt, jobWay == 0 ? 0.9f : 1.2f, "money-bag", null)) return; trainTook[best] = true; bankMay--; var bag = railCars[Town.TrainMail].Find("Bag " + best); if (bag != null) bag.gameObject.SetActive(false); int worth = 61000 + (best * 2377 + Save.day * 911) % 9000; jobBag += worth; jobTaken++; Sfx("jingle_money", 0.5f); Hud.Say("+$" + worth.ToString("N0"), Hud.Mint, 1.2f);
+                if (!HoldFor(dt, jobWay == 0 ? 0.9f : 1.2f, "money-bag", null)) return; trainTook[best] = true; bankMay--; var bag = railCars[Town.TrainMail].Find("Bag " + best); if (bag != null) bag.gameObject.SetActive(false); int worth = 61000 + (best * 2377 + Save.day * 911) % 9000; jobBag += worth; jobTaken++; Sfx("jingle_money", 0.5f); Hud.Say("+$" + worth.ToString("N0"), Hud.Mint, 1.2f);
                 if (!Array.Exists(trainTook, b => !b)) Hud.Say("That's all of it. Out!", Hud.Gold, 2.4f); else if (bankMay <= 0) NpcLine(crewPartner, "Five sacks, I said. He can count.", 2.8f); return;
             }
             if (Mathf.Abs(q.z - Town.MailDoorZ) < 1.2f && q.x < -0.1f) { if (jobTaken > 0) JobButton("man-running", () => { railDoorGoal = 1; HopTo(-1, TrainFoot); }, 0, Hud.Mint); else JobButton("ladder", () => { railDoorGoal = 1; HopTo(-1, TrainFoot); }); } else if (jobTaken == 0 && jobT % 8 < dt) Hud.Say("The cage, at the back.", Hud.Gold, 2.2f);

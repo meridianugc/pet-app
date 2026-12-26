@@ -110,12 +110,12 @@ namespace PocketPet
             {
                 if (jobAlarm) return; if (evCole?.Body != null && jobWay == 1) { GuardWalk(dt, ColeRound(st), 1.05f, evCole); if (Sees(evCole.Body, me, dt * (evOpen && evSwing > 0.5f ? 0.4f : 1), true, 6.2f)) { NpcLine(evCole.Body, "Hey! We're closed! Stay right there!", 3); Alarm(45); return; } }
                 if (jobWay == 0 && !evCalled && Flat(me - st.FirePullAt).magnitude < 1.7f) JobButton("bell", () => PullTheHandle(st), 0, Hud.Coral);
-                else if (!evOpen && jobWay == 1 && Flat(me - st.EvidenceDoorAt).magnitude < 1.7f) { if (Held(dt, (HasShot(2) ? 4.5f : 9) - 2.5f * Hand1.Skill, "credit-card", "lock_pick")) { evOpen = true; Sfx("lock_open", 0.8f); NpcLine(crewPartner, "Copied. After you, Officer.", 2.5f); } }
+                else if (!evOpen && jobWay == 1 && Flat(me - st.EvidenceDoorAt).magnitude < 1.7f) { if (HoldFor(dt, (HasShot(2) ? 4.5f : 9) - 2.5f * Hand1.Skill, "credit-card", "lock_pick")) { evOpen = true; Sfx("lock_open", 0.8f); NpcLine(crewPartner, "Copied. After you, Officer.", 2.5f); } }
                 return;
             }
             if (ev == null) return;
             if (jobWay == 1 && !jobAlarm && evLowe?.Body != null) { GuardWalk(dt, LoweRound(ev), 1.0f, evLowe); if (Sees(evLowe.Body, me, dt, !ev.BehindRacks(me, evLowe.Body.transform.position) && me.x > ev.P0(Workplace.EvCage, 0, 0).x == evLowe.Body.transform.position.x > ev.P0(Workplace.EvCage, 0, 0).x)) { NpcLine(evLowe.Body, "Freeze! Hands off the boxes!", 3); Alarm(50); } }
-            if (jobWay == 1 && !evGate && Flat(me - ev.GateAt).magnitude < 1.5f && Held(dt, 5.5f - 2 * Hand1.Skill, "key", "lock_pick")) evGate = true;
+            if (jobWay == 1 && !evGate && Flat(me - ev.GateAt).magnitude < 1.5f && HoldFor(dt, 5.5f - 2 * Hand1.Skill, "key", "lock_pick")) evGate = true;
             if (jobWay == 2 && !jobAlarm)
             {
                 if (!evGate && !jobTalking && EvClerk != null && Flat(me - EvClerk.transform.position).magnitude < 3.6f) JobButton("speech-balloon", () => { jobTalking = true; NpcLine(crewPartner, "Marsh and Marsh, Robbery. We need to sign some boxes out.", 3.6f); StartCoroutine(Ask(0)); }, 0, Hud.Gold);
@@ -123,15 +123,15 @@ namespace PocketPet
             }
             if (evGateSwing < 0.5f || jobButtonUp) return;
             // Your own box and your own file first, then everybody else's money.
-            if (ev.YourThings.activeSelf && Flat(me - ev.YourThingsAt).magnitude < 1.2f && bankMay > 0) { if (Held(dt, 1.8f, "package", null)) { evMine = true; if (jobWay == 2) bankMay--; ev.YourThings.SetActive(false); Sfx("jingle_money", 0.6f); Hud.Say("Yours. " + YourBox() + ".", Hud.Gold, 3.5f); } return; }
-            if (ev.YourFile.activeSelf && Flat(me - ev.YourFileAt).magnitude < 1.0f) { if (Held(dt, 1.0f, "page-facing-up", null)) { evFile = true; ev.YourFile.SetActive(false); Sfx("ui_click_002", 0.8f); Hud.Say("The file with your name on it.", Hud.Gold, 3); } return; }
+            if (ev.YourThings.activeSelf && Flat(me - ev.YourThingsAt).magnitude < 1.2f && bankMay > 0) { if (HoldFor(dt, 1.8f, "package", null)) { evMine = true; if (jobWay == 2) bankMay--; ev.YourThings.SetActive(false); Sfx("jingle_money", 0.6f); Hud.Say("Yours. " + YourBox() + ".", Hud.Gold, 3.5f); } return; }
+            if (ev.YourFile.activeSelf && Flat(me - ev.YourFileAt).magnitude < 1.0f) { if (HoldFor(dt, 1.0f, "page-facing-up", null)) { evFile = true; ev.YourFile.SetActive(false); Sfx("ui_click_002", 0.8f); Hud.Say("The file with your name on it.", Hud.Gold, 3); } return; }
             LootTick(dt, me, ev, true, false);
         }
 
         Avatar EvClerk => evRoom != null && evRoom.People.TryGetValue("clerk", out var c) && c != null && c.gameObject.activeSelf ? c : null;
 
         /// Hold the button until it's done.
-        bool Held(float dt, float need, string art, string sound)
+        bool HoldFor(float dt, float need, string art, string sound)
         {
             JobButton(art, null, evNap / need, Hud.Gold); if (!(scoreHeld || jobHeld)) { if (evNap > 0) HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); evNap = 0; return false; }
             if (sound != null && (evNap == 0 || (int)(evNap / 1.3f) != (int)((evNap + dt) / 1.3f))) Sfx(UnityEngine.Random.value < 0.5f ? sound : sound + "_b", 0.6f); evNap += dt; HandsOf(You.Look).Set(sound != null ? PocketPet.Gesture.Kind.Repair : PocketPet.Gesture.Kind.Box); if (evNap < need) return false; evNap = 0; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); return true;

@@ -199,6 +199,7 @@ namespace PocketPet
             Shapes.Cylinder(bag, V(0, 1.6f, 0), V(0.42f, 0.55f, 0.42f), accent, "Bag");
             Shapes.Cylinder(bag, V(0, 2.12f, 0), V(0.44f, 0.04f, 0.44f), black, "Band");
             Shapes.Cylinder(bag, V(0, 1.08f, 0), V(0.44f, 0.04f, 0.44f), black, "Band");
+            bag.gameObject.AddComponent<BagSway>();
             var tBag = MakeThing(bag.gameObject, Id("bag"), "Punching bag", L(1.4f, 0, 3.0f), Y(90), 0.4f);
             tBag.Add(new Act { Name = "Hit the bag", Minutes = 30, Also = new[] { (Need.Energy, -10f), (Need.Hygiene, -12f), (Need.Fun, 12f) }, Trains = Skill.Fitness, Xp = 90, Anim = "punch", Line = "Hyah!" });
             tBag.Add(new Act { Name = "Blow off steam", Minutes = 15, Main = Need.Fun, Gain = 40, Also = new[] { (Need.Energy, -6f) }, Anim = "punch", Line = "That's better." });
