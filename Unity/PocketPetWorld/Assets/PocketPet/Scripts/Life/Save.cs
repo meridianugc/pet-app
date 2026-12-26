@@ -248,6 +248,7 @@ namespace PocketPet
         public int ironwoodGuards, ironwoodEarned, ironwoodDay = -1, ironwoodRep;
         public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
+        public bool armory;          // this save has been looked at for guns an arrest took (Restock below)
         public bool gunsBack;        // got a pistol back after the police kept every gun (LifeCombat.cs)
         public bool gunRoom;
         // Every home (LifeHomes): what's built at each, which one you're underneath, the car warehouse
@@ -358,13 +359,43 @@ namespace PocketPet
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
                         s.empire.Fix();
+                        s.Restock();
                         return s;
                     }
                 }
             }
             catch (Exception e) { Debug.LogWarning("[PocketLife] Could not read save: " + e.Message); }
-            return new LifeSave();
+            return new LifeSave { armory = true };   // a new life starts without guns
         }
+
+        static readonly string[] Stock =
+        {
+            "glock17", "m1911", "deagle", "makarov", "python357", "model29", "mp5", "uzi", "p90", "mac10", "spas12", "benelli_m4", "doublebarrel",
+            "m4a1", "ak47", "scarh", "awm", "barrett", "m249", "pkm",
+        };
+
+        /// Until TestFlight 392 an arrest took every street gun you owned. A save from before that was fixed gets a full
+        /// set back, once: guns of every kind, rounds, knives, things to throw, a vest and med kits. True if it did.
+        public bool Restock()
+        {
+            if (armory) return false;
+            armory = true;
+            if (arrests == 0 && !gunsBack) return false;
+            foreach (var key in Stock) { int g = Array.FindIndex(Arms.Guns, x => x.Key == key); if (g >= 0 && !guns.Contains(g)) guns.Add(g); }
+            gun = Array.FindIndex(Arms.Guns, x => x.Key == "m4a1");
+            var full = new[] { 600, 1200, 240, 1500 };
+            for (int i = 0; i < full.Length; i++) ammo[i] = Mathf.Max(ammo[i], full[i]);
+            for (int i = 0; i < Knives.All.Length; i++) if (!knives.Contains(i)) knives.Add(i);
+            if (knife < 0) knife = 1;
+            if (throwables == null || throwables.Length < 3) throwables = new int[3];
+            for (int i = 0; i < throwables.Length; i++) throwables[i] = Mathf.Max(throwables[i], 6);
+            armorKind = 2; armor = Arms.Armor[2].max; medkits = Mathf.Max(medkits, 9);
+            scope = 3; scopesOwned |= 2 | 4 | 8;
+            gunsBack = armoryNews = true;
+            return true;
+        }
+
+        [NonSerialized] public bool armoryNews;   // tell them once they're out on foot
 
         public void Write()
         {

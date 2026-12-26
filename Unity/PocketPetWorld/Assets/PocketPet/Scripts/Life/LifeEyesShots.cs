@@ -72,6 +72,14 @@ namespace PocketPet
                 Bare(false, 0); Save.guns.Add(0); Save.gun = 0; Save.ammo[0] = 60; yield return Play(0.5f); Check("a gun without Vic's number: the Fire button is there", Up()); yield return Shoot("without Vic"); yield return Still("1293-without-vic");
                 Bare(false, 0); yield return Play(0.5f); Check("never had a gun, no Vic: a clean screen", !Up());
 
+                // A save that lost its guns to an arrest, read back the way the game does it.
+                Bare(true, 1); Save.guns.Add(5); Save.gun = 5; Save.gunsBack = true; Save.armory = false;
+                var old = JsonUtility.FromJson<LifeSave>(JsonUtility.ToJson(Save).Replace("\"armory\":false,", "")); Check("an old save doesn't know about it yet", !old.armory); Check("it loads up", old.Restock() && old.guns.Count >= 20 && old.guns.Contains(5), old.guns.Count + " guns, rounds " + string.Join("/", old.ammo));
+                Check("only once", !JsonUtility.FromJson<LifeSave>(JsonUtility.ToJson(old)).Restock()); var clean = new LifeSave(); Check("nobody who was never arrested gets them", !clean.Restock() && clean.guns.Count == 0);
+                Save.Restock(); yield return Play(0.6f); Check("the Fire button is there", Up()); yield return Still("1297-loaded-up"); yield return Shoot("loaded up");
+                OpenWeaponWheel(); yield return Play(0.4f); yield return Still("1298-wheel"); Hud.CloseMenu(); OpenWeaponWheel(Arms.Pistol); yield return Play(0.4f); yield return Still("1299-pistols"); Hud.CloseMenu();
+                foreach (var g in Save.guns.ToArray()) { Save.wanted = 0; Save.hp = 100; ClearFoes(); ClearCruisers(); gunOut = false; yield return null; CarryGun(g); yield return Shoot(Arms.Guns[g].Name); }
+                Save.wanted = 0; ClearFoes(); ClearCruisers();
                 Bare(true, 0); Save.guns.AddRange(new[] { 5, 6 }); Save.gun = 5; Save.ammo[0] = 60; Save.wanted = 0; Arrested(); yield return Play(0.5f); yield return Still("1294-busted");
                 Check("an arrest leaves your guns", Save.guns.Count == 2 && Save.gun == 5, Save.guns.Count + " guns");
                 Hud.CloseModal(); Save.wanted = 0; Save.dealOn = true; yield return Stand(street, 90, 0); yield return Play(0.5f); Check("after the arrest the Fire button is there", Up()); yield return Shoot("after the arrest"); yield return Still("1295-after-arrest");
