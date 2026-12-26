@@ -270,7 +270,12 @@ namespace PocketPet
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var at = cam.transform.position;
             float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
-            if (still) { Bring(clock, 2); return; }
+            if (still)
+            {
+                if (Away) Empty(); else Refill();
+                Bring(clock, back.Count > 0 ? 4 : 2); return;
+            }
+            back.Clear();       // out on the map again: the look around below asks for what's needed
             if (farOn || squares.Count > 0) FarTick(at, clock);
             bool jump = moved > 40;
             // In a plane you see kilometres, and holding all of that for a cut is a good part of the town.
@@ -301,6 +306,32 @@ namespace PocketPet
             int got = 0;
             while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; got += n; if (n == 0) Thread.Sleep(1); else Ask(); }
             if (wanted.Count > 0) PerfLog.Did("fetched " + got + " of " + wanted.Count + " town shapes");
+        }
+
+        /// On while the player is deep underground, with seconds of riding between them and the first view of the town:
+        /// all of it is put away, and what was there comes back on the way up.
+        public static bool Away;
+        static readonly List<Shape> back = new List<Shape>();
+
+        static void Empty()
+        {
+            int from = shapes.Count * slice / Slices, to = shapes.Count * (slice + 1) / Slices, gone = 0;
+            for (int i = from; i < to && gone < 40; i++)
+            {
+                var s = shapes[i]; if (s.Fixed || s.Coming || s.Mesh == null || !s.Saved) continue;
+                PutAway(s); gone++;
+                if (s.Mesh == null) back.Add(s);
+            }
+            if (gone < 40) slice = (slice + 1) % Slices;
+        }
+
+        static void Refill()
+        {
+            while (back.Count > 0 && coming < MostComing)
+            {
+                var s = back[back.Count - 1]; back.RemoveAt(back.Count - 1);
+                if (s.Mesh == null && !s.Coming) Fetch(s);
+            }
         }
 
         static float Closest() { float d = 0; foreach (var w in wanted) d = Mathf.Max(d, -w.d); return d; }

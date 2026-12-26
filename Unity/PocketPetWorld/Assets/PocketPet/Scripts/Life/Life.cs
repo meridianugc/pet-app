@@ -102,7 +102,7 @@ namespace PocketPet
             Launch.Did("MeshDiet");
             ShapeShelf.Open(Town.transform, Town.ShownWithin());
             Launch.Did("ShapeShelf.Open");
-            gameObject.AddComponent<ShapeShelfKeeper>().Rig = Rig;
+            var keeper = gameObject.AddComponent<ShapeShelfKeeper>(); keeper.Rig = Rig; keeper.Game = this;
             StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());
 
