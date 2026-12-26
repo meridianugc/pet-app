@@ -101,7 +101,7 @@ namespace PocketPet
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
             Launch.Did("MeshDiet");
-            ShapeShelf.Open(Town.transform, Town.ShownWithin());
+            ShapeShelf.Open(Town.transform, Town.ShownWithin()); Kit.Slim(); if (OnlyShots != "walls") Town.ForgetFootprints();
             Launch.Did("ShapeShelf.Open");
             var keeper = gameObject.AddComponent<ShapeShelfKeeper>(); keeper.Rig = Rig; keeper.Game = this;
             StartCoroutine(TidyUp());
