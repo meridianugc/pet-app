@@ -325,6 +325,9 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
+        public int radio;                                       // the station your car radio is on, -1 is off (LifeRadio.cs)
+        public bool radioLow;
+        public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
         public int mailDay = -99;      // the last time there was something in the mail for you
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");

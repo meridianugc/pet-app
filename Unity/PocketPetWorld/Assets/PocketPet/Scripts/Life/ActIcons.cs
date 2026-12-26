@@ -86,7 +86,7 @@ namespace PocketPet
         };
 
         /// Every picture the game asks for by name rather than through a rule.
-        public static readonly string[] Extra = { "sparkles", "locked", "right-arrow", "left-arrow", "package", "star", "warning", "crown", "convenience-store", "trophy", "gem-stone", "crossed-swords", "syringe", "hospital", "man-cook", "mechanic", "police-officer", "pilot", "crescent-moon", "light-bulb", "crossed-flags", "shield", "bomb", "chart-decreasing", "money-with-wings", "lotus", "potted-plant", "sailboat", "horizontal-traffic-light", "microscope", "bell", "backpack", "gear" };
+        public static readonly string[] Extra = { "sparkles", "locked", "right-arrow", "left-arrow", "package", "star", "warning", "crown", "convenience-store", "trophy", "gem-stone", "crossed-swords", "syringe", "hospital", "man-cook", "mechanic", "police-officer", "pilot", "crescent-moon", "light-bulb", "crossed-flags", "shield", "bomb", "chart-decreasing", "money-with-wings", "lotus", "potted-plant", "sailboat", "horizontal-traffic-light", "microscope", "bell", "backpack", "gear", "headphone" };
 
         static readonly Dictionary<string, Sprite> art = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, string> found = new Dictionary<string, string>();

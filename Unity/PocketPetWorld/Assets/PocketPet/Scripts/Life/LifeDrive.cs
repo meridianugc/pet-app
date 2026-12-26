@@ -41,6 +41,7 @@ namespace PocketPet
             Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
+            Dash.RadioTap += RadioNext; Dash.RadioHold += RadioDial;
             Rig.Bounds = Town.CamBounds;
             Rig.Cam.farClipPlane = Reach.Far;
             RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;

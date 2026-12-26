@@ -1,0 +1,25 @@
+Car radio music. Songs are cut to about a minute and a half and leveled for the game.
+
+Low End 97.3
+  low1  Funky Hip Hop Lofi Jam (opengameart.org/content/funky-hip-hop-lofi-jam), CC0
+  low2  Chill lofi inspired, omfgdude (opengameart.org/content/chill-lofi-inspired), CC0
+  low3  Piano Hip Hop Tune, Rami99 (opengameart.org/content/piano-hip-hop-tune), CC0
+The Anvil 101.5
+  anvil1  Unchained Destiny, nene (opengameart.org/content/unchained-destiny-rock), CC0
+  anvil2  Fight for a Better Future, nene (opengameart.org/content/fight-for-better-future-rockmetal), CC0
+  anvil3  Rock Theme, obscure music (opengameart.org/content/rock-theme), CC0
+Neon 94.1
+  neon1  Synth Wave, Pro Sensory / Alex McCulloch (opengameart.org/content/synth-wave), CC0
+  neon2  Midnight Drive, congusbongus (opengameart.org/content/midnight-drive), CC0
+  neon3  Slampe, Fupi (opengameart.org/content/slampe-synthwave-house), CC0
+Palm FM 99.9
+  palm1  Reggae, Pro Sensory / Alex McCulloch (opengameart.org/content/reggae), CC0
+  palm2  Happy Ukelele Island Surfing Theme, Tarush Singhal (opengameart.org/content/happy-ukelele-island-surfing-theme), CC0
+  palm3  Remembering the Time at the Disco, Pro Sensory / Alex McCulloch (opengameart.org/content/loop-remembering-the-time-at-the-disco), CC0
+Dusty 103
+  dusty1  Country, Pro Sensory / Alex McCulloch (opengameart.org/content/country), CC0
+  dusty2  Gone Fishin', Memoraphile @ You're Perfect Studio (opengameart.org/content/gone-fishin), CC BY 4.0
+  dusty3  Down the River, Komiku / Loyalty Freak Music (opengameart.org/content/down-the-river), CC0
+Blue Note 88.9 plays the jukebox songs (see ../Jukebox/CREDITS.txt).
+static  Frequency static sound effects, Gena Sealov (opengameart.org/content/frequency-static-sound-effects), CC0
+Station badges drawn for the game.

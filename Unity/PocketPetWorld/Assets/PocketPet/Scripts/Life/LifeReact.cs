@@ -30,7 +30,7 @@ namespace PocketPet
         System.Collections.IEnumerator SayLater(Avatar who, float wait, string line) { yield return new WaitForSeconds(wait); if (who != null && who.gameObject.activeInHierarchy) { NpcLine(who, line, 2.8f); sayAt = Time.time + 6; } }
 
         /// You did something people would film.
-        void Wild(string what) { wild = what; wildAt = Time.time; }
+        void Wild(string what) { wild = what; wildAt = Time.time; RadioHears(what); }
 
         void ReactTick()
         {
