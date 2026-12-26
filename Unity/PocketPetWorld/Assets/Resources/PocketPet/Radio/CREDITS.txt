@@ -23,3 +23,6 @@ Dusty 103
 Blue Note 88.9 plays the jukebox songs (see ../Jukebox/CREDITS.txt).
 static  Frequency static sound effects, Gena Sealov (opengameart.org/content/frequency-static-sound-effects), CC0
 Station badges drawn for the game.
+
+waltz.ogg: Strauss waltz medley, arranged by MSgt (Ret.) Charles Granofsky, played by The United States Air Force Strings.
+Public domain (work of the U.S. federal government). https://commons.wikimedia.org/wiki/File:USAF_Band_Strauss_Waltz_Medley.ogg Shortened and leveled.

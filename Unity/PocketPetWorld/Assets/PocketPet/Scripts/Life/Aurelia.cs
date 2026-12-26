@@ -597,6 +597,7 @@ namespace PocketPet
             }
             Solid(-276, 436, -224, 455);
             for (int t = 0; t < 6; t++) Lamp(k, P(-292 + t * 17, 406));
+            GalaPorch();
         }
 
         static void Scalinata()

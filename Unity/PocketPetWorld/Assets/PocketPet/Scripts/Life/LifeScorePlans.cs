@@ -8,6 +8,7 @@ namespace PocketPet
     /// for each way in, who you need, and when it can be done. The place itself and what happens inside have files of their own.
     public class ScorePlan
     {
+        public string Land = "";       // the country it is in, home if empty
         public string Place, Job, From, Tip, CaseHint, TalkTold;
         public string[] Shots, GearWhat, WayName = { "Loud", "Quiet", "Disguise" }, WayArt = { "hammer", "crescent-moon", "handshake" }, When, Opener; public int[] Gear; public ScoreHand.Job[] With;
         public Func<int, bool> Time; public Func<Vector3> Front, Wait; public Func<int, Vector3> Start; public float WaitYaw; public Func<bool> Snoop; public Func<int, (Vector3 at, float reach)> Spot; public Func<int, Vector3, bool> CanSee; public Func<bool> Around;
@@ -49,8 +50,12 @@ namespace PocketPet
                 Time = way => way == 1 ? Save.minute < 5 * 60 : Save.minute >= 9 * 60 && Save.minute < 16 * 60 + 40, Front = () => Town.Site("bank").Stand, Wait = BankCurb, Start = _ => Town.Site("bank").Stand,
                 Snoop = () => BankIn != null, Around = () => BankIn != null || Flat(You.transform.position - Town.Site("bank").Stand).magnitude < 50, Spot = BankShot, CanSee = (n, eye) => n == 0 == (BankIn == null), Model = BankModel,
             },
-            AcePlan(), VesperPlan(), EvidencePlan(),
+            AcePlan(), VesperPlan(), EvidencePlan(), GalaPlan(),
         };
+
+        /// The way to one: across town, or a flight first.
+        void WayTo(ScorePlan p, Vector3 at, string name) { if (p.Land == Save.abroad) SetWaypoint(at, name); else TakeMeThere(p.Place, p.Land, p.Front(), 0); }
+        bool PlanHere => (Abroad.Here?.Id ?? "") == Plan.Land;
 
         /// The ones you know about, in order.
         List<int> KnownScores() { var l = new List<int>(); for (int i = 0; i < BigScores.Length; i++) if (Score(i).told >= 0) l.Add(i); return l; }

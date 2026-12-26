@@ -18,15 +18,15 @@ namespace PocketPet
 
         internal bool ScoreOn => job != JobPhase.Off;
         ScoreHand Hand0 => ScoreHand.All[Mathf.Max(0, SC.driver)]; ScoreHand Hand1 => ScoreHand.All[Mathf.Max(0, SC.partner)];
-        static readonly string[] ScoreNews = { "score", "bank score", "ace score", "yacht score", "evidence score" };
+        static readonly string[] ScoreNews = { "score", "bank score", "ace score", "yacht score", "evidence score", "gala score" };
         bool JobTime(int way) => Plan.Time(way);
 
         // ---------- The car in the alley ----------
 
         void JobReady(ScoreSave s)
         {
-            bool near = Abroad.Here == null && !Inside && !InCar && JobTime(s.approach) && Save.wanted == 0 && Flat(Plan.Wait() - MePos).magnitude < 75;
-            if (InCar && Flat(Plan.Wait() - MePos).magnitude < 75 && crewRoot != null) near = JobTime(s.approach);
+            bool near = PlanHere && !Inside && !InCar && JobTime(s.approach) && Save.wanted == 0 && Flat(Plan.Wait() - MePos).magnitude < 75;
+            if (!PlanHere) { if (crewRoot != null) DropHands(); return; } if (InCar && Flat(Plan.Wait() - MePos).magnitude < 75 && crewRoot != null) near = JobTime(s.approach);
             if (!near) { if (crewRoot != null && Flat(Plan.Wait() - MePos).magnitude > 90) DropHands(); return; }
             if (crewRoot != null) return; SpawnCrew(s);
             MeetThing(crewDriver, Hand0.Name, new Act { Name = "Let's go", Minutes = 0, Anim = "idle", Blocked = sv => Save.wanted > 0 ? "Not with the police on you" : JobTime(SC.approach) ? null : "Come back " + Plan.When[SC.approach], OnDone = l => l.StartJob() });
@@ -34,17 +34,17 @@ namespace PocketPet
 
         void SpawnCrew(ScoreSave s)
         {
-            crewRoot = new GameObject("Score crew"); crewRoot.transform.SetParent(Town.transform, false); var at = Plan.Wait(); float turn = Plan.WaitYaw; var q = Quaternion.Euler(0, turn - 90, 0);
+            crewRoot = new GameObject("Score crew"); crewRoot.transform.SetParent(LandHere != null ? LandHere.Root : Town.transform, true); var at = Plan.Wait(); float turn = Plan.WaitYaw; var q = Quaternion.Euler(0, turn - 90, 0);
             crewCar = Car.Spawn(crewRoot.transform, Car.Lineup[1], at, turn); crewCar.Ai = true; crewCar.SetUpSound(); crewCar.Running = true;
             crewDriver = SpawnHand(Hand0, crewRoot.transform); crewDriver.transform.SetPositionAndRotation(at + q * new Vector3(-0.6f, 0, -1.75f), Quaternion.Euler(0, turn + 110, 0)); HandsOf(crewDriver).Set(PocketPet.Gesture.Kind.Arms);
-            crewPartner = sc == 2 && s.approach == 1 ? Avatar.Spawn(crewRoot.transform, Hand1.Body.Contains("Female") ? "Worker_Female" : "Worker_Male", Hand1.Skin, Hand1.Hair, 4, 4, Hand1.Name) : SpawnHand(Hand1, crewRoot.transform); crewPartner.Play("idle", false, true); crewPartner.transform.SetPositionAndRotation(at + q * new Vector3(-2.1f, 0, -1.9f), Quaternion.Euler(0, turn + 60, 0)); HandsOf(crewPartner).Set(s.approach == 2 ? PocketPet.Gesture.Kind.Clipboard : PocketPet.Gesture.Kind.Arms);
+            crewPartner = sc == 5 ? SpawnDate(crewRoot.transform) : sc == 2 && s.approach == 1 ? Avatar.Spawn(crewRoot.transform, Hand1.Body.Contains("Female") ? "Worker_Female" : "Worker_Male", Hand1.Skin, Hand1.Hair, 4, 4, Hand1.Name) : SpawnHand(Hand1, crewRoot.transform); crewPartner.Play("idle", false, true); crewPartner.transform.SetPositionAndRotation(at + q * new Vector3(-2.1f, 0, -1.9f), Quaternion.Euler(0, turn + 60, 0)); HandsOf(crewPartner).Set(sc == 5 ? PocketPet.Gesture.Kind.None : s.approach == 2 ? PocketPet.Gesture.Kind.Clipboard : PocketPet.Gesture.Kind.Arms);
         }
 
         void DropHands() { if (crewRoot != null) Destroy(crewRoot); crewRoot = null; crewCar = null; crewDriver = crewPartner = null; crewLeaving = false; }
 
         void StartJob()
         {
-            if (ScoreOn || crewRoot == null || Save.wanted > 0) return; var s = SC; jobWay = s.approach; job = JobPhase.Go; jobBag = jobStar = jobTaken = jobMissed = 0; jobT = jobMaskAt = jobHold = jobTie = jobPick = jobBlind = jobSeen = jobPartnerBusy = 0; scoreClock = -1; jobAlarm = jobPolice = jobTied = jobShot = jobTalking = jobGone = false; crewCase = jobCutting = null; partnerAt = null; partnerThere = false; bankSet = null; bankOpen = false; aceSet = null; aceDown = aceLift = aceDoor = false; vesperBegun = vesperAway = false; EvidenceReset(); scoreEyes = 0; scoreShut = jobWay == 1; scoreBackOpen = false; crewLeaving = false; jobTrail.Clear(); jobTrail.Add(crewPartner.transform.position);
+            if (ScoreOn || crewRoot == null || Save.wanted > 0) return; var s = SC; jobWay = s.approach; job = JobPhase.Go; jobBag = jobStar = jobTaken = jobMissed = 0; jobT = jobMaskAt = jobHold = jobTie = jobPick = jobBlind = jobSeen = jobPartnerBusy = 0; scoreClock = -1; jobAlarm = jobPolice = jobTied = jobShot = jobTalking = jobGone = false; crewCase = jobCutting = null; partnerAt = null; partnerThere = false; bankSet = null; bankOpen = false; aceSet = null; aceDown = aceLift = aceDoor = false; vesperBegun = vesperAway = false; EvidenceReset(); GalaReset(); scoreEyes = 0; scoreShut = jobWay == 1; scoreBackOpen = false; crewLeaving = false; jobTrail.Clear(); jobTrail.Add(crewPartner.transform.position);
             HandsOf(crewPartner).Set(PocketPet.Gesture.Kind.None); foreach (var t in crewDriver.GetComponents<Thing>()) Destroy(t);
             // The driver gets back behind the wheel.
             crewDriver.gameObject.SetActive(false); Sfx("car_door", 0.6f);
@@ -62,14 +62,14 @@ namespace PocketPet
         {
             if (crewLeaving) CrewLeaves();
             if (job == JobPhase.Off) { if (scoreBackOpen && Flat(Town.JewelAlley - MePos).magnitude > 30) scoreBackOpen = false; return; }
-            float dt = Time.deltaTime; jobT += dt; jobButtonUp = false; var me = InCar ? MePos : You.transform.position; bool inside = !InCar && (sc == 0 ? InJewel(me) : sc == 1 ? BankIn != null : sc == 2 ? AceIn != null : sc == 3 ? OnBoard(me) : InStation != null || EvIn != null);
+            float dt = Time.deltaTime; jobT += dt; jobButtonUp = false; var me = InCar ? MePos : You.transform.position; bool inside = !InCar && (sc == 0 ? InJewel(me) : sc == 1 ? BankIn != null : sc == 2 ? AceIn != null : sc == 3 ? OnBoard(me) : sc == 4 ? InStation != null || EvIn != null : GalaIn != null);
             if (job == JobPhase.Ride) { GetawayTick(dt); if (!jobButtonUp) ShowScoreButton(null); return; }
-            if (crewPartner != null) PartnerTick(dt, me, inside);
+            if (crewPartner != null && !(sc == 5 && !InCar && ArmInArm(dt, me))) PartnerTick(dt, me, inside);
             if (sc == 0 && jobBlind > 0) { jobBlind -= dt; scoreEyes = jobBlind; if (jobBlind <= 0) { scoreEyes = 0; if (inside && !jobAlarm) NpcLine(crewPartner, "Cameras are coming back. Stay out of their way.", 3); } }
             // Doors you can always push open from the inside.
             if (sc == 0 && inside && !scoreBackOpen && Flat(me - Town.Jewel(Town.JewelBackX, 0, Town.JewelD)).magnitude < 1.7f) { scoreBackOpen = true; Sfx("lock_open", 0.7f); }
             if (jobAlarm) AlarmTick(dt, inside);
-            if (sc == 1) BankTick(dt, me, inside); else if (sc == 2) AceTick(dt, me, inside); else if (sc == 3) VesperJob(dt, me, inside); else if (sc == 4) EvidenceJob(dt, me, inside); else if (jobWay == 0) LoudTick(me, inside); else if (jobWay == 1) QuietTick(dt, me, inside); else TalkInTick(me, inside);
+            if (sc == 1) BankTick(dt, me, inside); else if (sc == 2) AceTick(dt, me, inside); else if (sc == 3) VesperJob(dt, me, inside); else if (sc == 4) EvidenceJob(dt, me, inside); else if (sc == 5) GalaJob(dt, me, inside); else if (jobWay == 0) LoudTick(me, inside); else if (jobWay == 1) QuietTick(dt, me, inside); else TalkInTick(me, inside);
             if (inside && job == JobPhase.Go) { job = JobPhase.Inside; jobTrail.Clear(); jobTrail.Add(Flat(me)); }
             if (!inside && job == JobPhase.Inside && (JobGot || jobAlarm)) StepOut();
             if (inside && job == JobPhase.Out) job = JobPhase.Inside;
@@ -79,7 +79,7 @@ namespace PocketPet
             if (!jobButtonUp) ShowScoreButton(null);
         }
 
-        void EndJobQuietly() { VesperOver(); job = JobPhase.Off; if (bankText != null) bankText.text = ""; jobClockText.text = ""; StopBell(); Unmask(); DropHands(); jobButtonUp = false; ShowScoreButton(null); scoreShut = false; scoreEyes = 0; }
+        void EndJobQuietly() { VesperOver(); if (sc == 5) { jobBag = 0; GalaOver(false); } job = JobPhase.Off; if (bankText != null) bankText.text = ""; jobClockText.text = ""; StopBell(); Unmask(); DropHands(); jobButtonUp = false; ShowScoreButton(null); scoreShut = false; scoreEyes = 0; }
 
         void Mask(bool you)
         {
@@ -151,7 +151,7 @@ namespace PocketPet
 
         void PoliceComing(int stars)
         {
-            jobPolice = true; Save.wanted = Mathf.Max(Save.wanted, stars); int sent = 0; var me = MePos; foreach (var n in Town.Nodes) if (sent < 2 && Flat(n.P - me).magnitude is > 70 and < 260) { SpawnCruiser(n.P, Quaternion.LookRotation(Flat(me - n.P) + Vector3.forward * 1e-4f).eulerAngles.y); sent++; }
+            jobPolice = true; Save.wanted = Mathf.Max(Save.wanted, stars); int sent = 0; var me = MePos; foreach (var n in StreetNodes()) if (sent < 2 && Flat(n - me).magnitude is > 70 and < 260) { SpawnCruiser(n, Quaternion.LookRotation(Flat(me - n) + Vector3.forward * 1e-4f).eulerAngles.y); sent++; }
             RadioHears(ScoreNews[sc], null);
         }
 
@@ -303,11 +303,17 @@ namespace PocketPet
             crewLeaving = false; crewBot = null; if (job == JobPhase.Off) DropHands(); else { Destroy(crewCar.gameObject); crewCar = null; }
         }
 
+        /// Every street corner where you are that goes somewhere, at home or abroad.
+        IEnumerable<Vector3> StreetNodes()
+        {
+            if (LandHere == null) { foreach (var n in Town.Nodes) if (n.Links.Count > 1) yield return n.P; yield break; } EnsureRoadGraph(); foreach (var n in rNodes) if (n.Adj.Count > 1) yield return n.P;
+        }
+
         /// A way out of the alley: to near where you left your own car if that's a decent drive, otherwise somewhere quiet about a kilometre off.
         RaceLine AwayRoute(bool toYourCar)
         {
             Vector3 from = crewCar.transform.position; Vector3? to = null; if (toYourCar && crewOld != null && Flat(crewOld.transform.position - from).magnitude is > 350 and < 1700) to = crewOld.transform.position; float best = 1e9f;
-            if (to == null) foreach (var n in Town.Nodes) { if (n.Links.Count < 2) continue; float d = Flat(n.P - from).magnitude; if (d < 600 || d > 1300) continue; float off = Mathf.Abs(d - 900) + Mathf.PerlinNoise(n.P.x * 0.013f + Save.day, n.P.z * 0.013f) * 300; if (off < best) { best = off; to = n.P; } }
+            if (to == null) foreach (var n in StreetNodes()) { float d = Flat(n - from).magnitude; if (d < 600 || d > 1300) continue; float off = Mathf.Abs(d - 900) + Mathf.PerlinNoise(n.x * 0.013f + Save.day, n.z * 0.013f) * 300; if (off < best) { best = off; to = n; } }
             if (to == null) return null; var pts = RoadRoute(from, to.Value, null, crewCar.transform.forward); return pts.Count < 2 ? null : RaceLine.Of(pts, Town.GroundY(from.x, from.z, from.y));
         }
 
@@ -336,7 +342,7 @@ namespace PocketPet
 
         void JobDone()
         {
-            if (sc == 4) EvidenceHome();
+            if (sc == 4) EvidenceHome(); if (sc == 5) GalaOver(!jobAlarm);
             var s = SC; s.bag = jobBag; s.star = jobStar; s.times++; bool clean = !jobAlarm; FinishScore(s); if (!crewLeaving) DropHands(); if (jobBag <= 0) { Toast("Empty hands. They'll be sweeping up glass for a week."); return; }
             GainXp(Skill.Charisma, jobWay == 2 ? 120 : 30); Sfx("jingle_skill", 0.6f); Notify("scoresplit", Hand0.Name, (clean ? "Nobody even knows yet. " : "They're looking for two people in masks. ") + "Come split it on the table in the hideout: $" + jobBag.ToString("N0") + ".", null, null, 8); if (clean) RadioHears("clean " + ScoreNews[sc], null); if (sc == 1) BankInsured(clean);
         }
@@ -346,7 +352,7 @@ namespace PocketPet
         /// Caught, or knocked cold: the bag goes with whoever has it.
         void ScoreLost()
         {
-            if (!ScoreOn) return; bool rode = crewRide; var s = SC; s.times++; FinishScore(s); if (rode && InCar) { crewCar.Stop(); ExitCar(); } if (crewRide) { crewRide = false; MyCar = crewOld; crewOld = null; PlaceCarThing(); } crewBot = null; if (crewCar != null) Destroy(crewCar.gameObject); DropHands(); Hud.Say(jobBag > 0 ? "The bag's gone. $" + jobBag.ToString("N0") + "." : "It's over.", Hud.Coral, 4);
+            if (!ScoreOn) return; bool rode = crewRide; var s = SC; s.times++; if (sc == 5) { int lost = jobBag; jobBag = 0; GalaOver(false); jobBag = lost; } FinishScore(s); if (rode && InCar) { crewCar.Stop(); ExitCar(); } if (crewRide) { crewRide = false; MyCar = crewOld; crewOld = null; PlaceCarThing(); } crewBot = null; if (crewCar != null) Destroy(crewCar.gameObject); DropHands(); Hud.Say(jobBag > 0 ? "The bag's gone. $" + jobBag.ToString("N0") + "." : "It's over.", Hud.Coral, 4);
         }
 
         // ---------- The split ----------

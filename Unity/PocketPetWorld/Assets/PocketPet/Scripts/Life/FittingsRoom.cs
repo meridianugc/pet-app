@@ -162,6 +162,7 @@ namespace PocketPet
                         float x = w * (i + 0.5f) / nx, z = d * (j + 0.5f) / nz;
                         switch (s.Lamp)
                         {
+                            case "none": break;
                             case "panel":
                                 x = Mathf.Round(x / 0.6f) * 0.6f; z = (Mathf.Floor(z / 0.6f) + 0.5f) * 0.6f; k.Box(Pt("#E9EBEA", 0.4f), V(x, H - 0.012f, z), V(1.2f, 0.03f, 0.6f), 0, 0.5f, false, true); k.Box(glow, V(x, H - 0.03f, z), V(1.12f, 0.006f, 0.52f), 0, 0.5f, false, true); foreach (int e in new[] { -1, 0, 1 }) k.Box(Pt("#E9EBEA", 0.4f), V(x + e * 0.28f, H - 0.034f, z), V(0.012f, 0.008f, 0.52f), 0, 0.5f, false, true); break;
                             case "bay":

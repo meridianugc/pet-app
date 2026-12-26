@@ -25,7 +25,7 @@ namespace PocketPet
         void ScoreTick()
         {
             if (Town == null || Save.scores == null) return;
-            JewelTick(); BankRoomTick(); AceRoomTick(); VesperTick(); EvidenceTick(); JobTick(); if (ScoreOn) { ShowScoreButton(null); return; }
+            JewelTick(); BankRoomTick(); AceRoomTick(); VesperTick(); EvidenceTick(); GalaRoomTick(); JobTick(); if (ScoreOn) { ShowScoreButton(null); return; }
             for (int i = 0; i < BigScores.Length; i++) TalkTick(i, Score(i));
             TableTick(); int tip = NextTip(); if (tip >= 0) HearScore(tip);
             CaseTick(); GearTick(SC);
@@ -47,7 +47,7 @@ namespace PocketPet
 
         void Tell(int n, string from, string text)
         {
-            var p = BigScores[n]; Score(n).told = Save.day; if (!SC.planned) sc = n; if (from != null) Notify("score" + n, from, text, "Take me there", () => SetWaypoint(p.Front(), p.Place), 8); Save.Write();
+            var p = BigScores[n]; Score(n).told = Save.day; if (!SC.planned) sc = n; if (from != null) Notify("score" + n, from, text, "Take me there", () => WayTo(p, p.Front(), p.Place), 8); Save.Write();
             StartCoroutine(Hint());
             IEnumerator Hint() { yield return new WaitForSeconds(from == null ? 4.5f : 9); Toast(p.CaseHint); }
         }
@@ -283,7 +283,7 @@ namespace PocketPet
         void TakeGear(int cost)
         {
             var s = SC; if (s.gear || !CanBuy(Save, cost)) return; Spend(cost, "Gear"); s.gear = true; NpcLine(sully, "You were never here. I was never here.", 3); if (sullyBag != null) Destroy(sullyBag); Sfx("impactSoft_medium_000", 0.6f);
-            var d = ScoreHand.All[s.driver]; var p = Plan; Notify("scorego", d.Name, "I'm parked by " + p.Place + " " + p.When[s.approach] + ". Come find me when you want to do it.", "Take me there", () => SetWaypoint(p.Wait(), d.Name), 8); Save.Write();
+            var d = ScoreHand.All[s.driver]; var p = Plan; Notify("scorego", d.Name, (p.Land != Save.abroad ? "I'll be in " + CityOf(p.Land) + " before you are. " : "") + "I'm parked by " + p.Place + " " + p.When[s.approach] + ". Come find me when you want to do it.", "Take me there", () => WayTo(p, p.Wait(), d.Name), 8); Save.Write();
         }
     }
 }
