@@ -206,7 +206,7 @@ namespace PocketPet
         }
 
         /// One flight from corner n, with the landing it comes down to.
-        void Flight(Kit k, int n, bool steps = true)
+        void Flight(Kit k, int n, bool steps = true, bool rails = true)
         {
             var way = SpiralWay[((n % 4) + 4) % 4]; var side = Way.Right(way); var from = Corner(n); float y0 = -n * FlightDrop; float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
             var tread = Surf.Get("slabs", "#8E857A", 1); var nose = Shapes.Mat(Shapes.Hex("#C9A227"), 0.4f); var under = Surf.Get("concrete", "#6B665F", 1); var rail = Shapes.Mat(Shapes.Hex("#4F5A52"), 0.6f);
@@ -223,8 +223,11 @@ namespace PocketPet
             // A slab under the steps closes the flight from below, and an iron rail on the inside wall.
             var tilt = Quaternion.LookRotation((way * FlightRun + Vector3.down * FlightDrop).normalized, Vector3.up); float len = Mathf.Sqrt(FlightRun * FlightRun + FlightDrop * FlightDrop);
             k.Box(under, Q(0, -FlightDrop / 2 - 0.42f, d0 + FlightRun / 2), V(FlightWide, 0.18f, len), tilt, Vector2.one * 0.5f, true, true);
-            k.Tube(rail, Q(FlightWide / 2 - 0.08f, 0.92f, d0), Q(FlightWide / 2 - 0.08f, 0.92f - FlightDrop, d0 + FlightRun), 0.025f, 8);
-            for (int i = 0; i < 4; i++) { float t = i / 3f; k.Tube(rail, Q(FlightWide / 2 - 0.08f, 0.92f - FlightDrop * t, d0 + FlightRun * t), Q(FlightWide / 2, 0.84f - FlightDrop * t, d0 + FlightRun * t), 0.012f, 5); }
+            if (rails)
+            {
+                k.Tube(rail, Q(FlightWide / 2 - 0.08f, 0.92f, d0), Q(FlightWide / 2 - 0.08f, 0.92f - FlightDrop, d0 + FlightRun), 0.025f, 8);
+                for (int i = 0; i < 4; i++) { float t = i / 3f; k.Tube(rail, Q(FlightWide / 2 - 0.08f, 0.92f - FlightDrop * t, d0 + FlightRun * t), Q(FlightWide / 2, 0.84f - FlightDrop * t, d0 + FlightRun * t), 0.012f, 5); }
+            }
             // The lamp on the landing, straight ahead as you come down.
             k.Box(rail, Q(0, 2.42f - FlightDrop, FlightTurn + FlightWide / 2 - 0.06f), V(0.26f, 0.34f, 0.1f), yaw, 0.5f, true, true);
             k.Box(Shapes.Glow(Shapes.Hex("#FFC774")), Q(0, 2.42f - FlightDrop, FlightTurn + FlightWide / 2 - 0.13f), V(0.17f, 0.24f, 0.06f), yaw, 0.5f, true, true);
@@ -340,11 +343,11 @@ namespace PocketPet
         }
 
         /// The plate you stand on: dark stone with a ring of blue light.
-        public static void Plate(Kit k, Vector3 at)
+        public static void Plate(Kit k, Vector3 at, float yaw = 0)
         {
             var slab = Surf.Get("slabs", "#6A6258", 1); var blue = Shapes.Glow(Shapes.Hex("#4C8CFF"));
             k.Disc(slab, at + Vector3.up * 0.01f, PlateR, 30); k.Ring(blue, at, PlateR - 0.1f, 0.03f, 30); k.Ring(blue, at, PlateR - 0.14f, 0.03f, 30, 0, 360, true);
-            Lizard(k, blue, at + Vector3.up * 0.02f, Quaternion.Euler(90, 0, 0), 1.1f);
+            Lizard(k, blue, at + Vector3.up * 0.02f, Quaternion.Euler(90, yaw, 0), 1.1f);
         }
 
         IEnumerator PlateShaftSteps()

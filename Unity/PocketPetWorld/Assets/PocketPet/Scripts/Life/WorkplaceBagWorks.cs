@@ -149,7 +149,7 @@ namespace PocketPet
             var tugAt = Station(bay, "tug", "Bag tug", V(TugBay.x, 0, TugBay.z - 1.5f), 0); tugAt.Dynamic = false;
             yield return null;
             var crew = new GameObject("Crew tug"); crew.transform.SetParent(root, false); var other = crew.AddComponent<UnderTug>(); other.Set(this, P(14, 0, TugRoad.yMax), 90, "#D8DCE0", 3); yield return null;
-            Works.Round(other, TugRoad, Avatar.Spawn(root, "Worker_Female", 2, 1, 103, 2, "Driver"));
+            Works.Round(other, TugRoad, Avatar.Spawn(root, "Worker_Female", 2, 1, 107, 2, "Driver"));
             yield return null;
             var dispatch = Group("Dispatch", V(49, 0, 35.8f)); var db = dispatch.AddComponent<BoxCollider>(); db.center = V(0, 1.6f, 0); db.size = V(3, 1.6f, 0.3f);
             Station(dispatch, "dispatch", "Bag run board", V(49, 0, 34.7f), 0); DispatchBoard(V(49, 1.7f, 35.94f));
@@ -344,7 +344,7 @@ namespace PocketPet
             {
                 Put(new[] { "table" }, V(x, 0, 40.6f), 0, V(1.8f, 0.76f, 1.0f)); yield return null;
                 foreach (var (dx, yaw) in new[] { (-1.25f, 90f), (1.25f, 270f) }) Put(new[] { "chair" }, V(x + dx, 0, 40.6f), yaw, V(0.5f, 0.9f, 0.5f), false); yield return null;
-                Crowd.Add(Person("break" + n, "Handler", n == 0 ? "Worker_Female" : "Worker_Male", 1 + n * 2, 2 + n, 103, 2, V(x + (n == 0 ? -1.2f : 1.2f), 0, 40.6f), n == 0 ? 90 : 270, true, 0.45f)); n++; yield return null;
+                Crowd.Add(Person("break" + n, "Handler", n == 0 ? "Worker_Female" : "Worker_Male", 1 + n * 2, 2 + n, 107, 2, V(x + (n == 0 ? -1.2f : 1.2f), 0, 40.6f), n == 0 ? 90 : 270, true, 0.45f)); n++; yield return null;
             }
             Put(new[] { "loungeSofa" }, V(32.9f, 0, 43), 270, V(2.2f, 0.85f, 0.95f)); yield return null;
             Put(new[] { "whiteboard" }, V(30, 1.2f, 45.98f), 180, V(1.8f, 1.0f, 0.04f), false); Put(new[] { "trashcan" }, V(27.4f, 0, 45.5f), 0, V(0.4f, 0.7f, 0.4f)); yield return null;
@@ -362,7 +362,7 @@ namespace PocketPet
             Put(new[] { "cctvWall" }, V(65, 1.0f, 45.95f), 180, V(3.4f, 1.6f, 0.1f), false); yield return null;
             Put(new[] { "desk" }, V(65, 0, 43.2f), 180, V(1.8f, 0.76f, 0.9f)); Put(new[] { "chairDesk" }, V(65, 0, 44.3f), 180, V(0.6f, 1.0f, 0.6f), false); yield return null;
             Put(new[] { "computerScreen" }, V(64.6f, 0.76f, 43.3f), 0, V(0.5f, 0.4f, 0.2f), false); Put(new[] { "filing" }, V(60.6f, 0, 44.8f), 90, V(0.9f, 1.3f, 0.6f)); Put(new[] { "filing" }, V(60.6f, 0, 43.8f), 90, V(0.9f, 1.3f, 0.6f)); yield return null;
-            Boss = MakeThing(Person("boss", "Marge", "Worker_Female", 3, 5, 102, 3, V(66.9f, 0, 42.4f), 215, false).gameObject, "boss", "Marge, shift supervisor", V(66.0f, 0, 41.2f), 35); yield return null;
+            Boss = MakeThing(Person("boss", "Marge", "Worker_Female", 3, 5, 107, 3, V(66.9f, 0, 42.4f), 215, false).gameObject, "boss", "Marge, shift supervisor", V(66.0f, 0, 41.2f), 35); yield return null;
             // The key hook: everything's labelled except the one with the green tag.
             k.Box(Look.Wood("#6E4F34", 1), P(69.94f, 1.55f, 39), V(0.06f, 0.6f, 1.5f), 0, 0.5f); var key = Shapes.Mat(Shapes.Hex("#C9A54A"), 0.8f);
             for (int i = 0; i < 8; i++) { float z = 38.45f + i % 4 * 0.36f, y = 1.72f - i / 4 * 0.28f; k.Tube(key, P(69.88f, y, z), P(69.88f, y - 0.12f, z), 0.008f, 6); k.Ring(key, P(69.88f, y, z), 0.03f, 0.01f, 10); k.Box(Shapes.Mat(Shapes.Hex(i == 6 ? "#3FBF6A" : "#E8E2D0"), 0.3f), P(69.87f, y - 0.16f, z), V(0.012f, 0.07f, 0.05f), 0, 0.5f, true, true); }
