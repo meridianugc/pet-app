@@ -15,6 +15,29 @@ namespace PocketPet
         public float FlapDegrees, Aileron, Elevator, Rudder, NoseTurn, Throttle, RollSpeed;
         public bool Lamps = true;
 
+        /// The Kestrel: the same cockpit in a longer body, with six seats behind it and an engine on each wing.
+        public bool Twin { get; private set; }
+        static readonly Vector3[] TwinEdges =
+        {
+            new Vector3(0, 1.27f, 3.7f), new Vector3(0, 0.95f, 1.8f), new Vector3(0, 1.1f, -3.6f), new Vector3(0, 1.6f, -7.0f), new Vector3(0, 3.0f, -6.6f), new Vector3(-6.8f, 1.42f, 0.3f), new Vector3(6.8f, 1.42f, 0.3f),
+            new Vector3(-4.4f, 1.24f, 0.4f), new Vector3(4.4f, 1.24f, 0.4f), new Vector3(-2.2f, 1.24f, 2.4f), new Vector3(2.2f, 1.24f, 2.4f), new Vector3(-1.7f, 3.05f, -6.8f), new Vector3(1.7f, 3.05f, -6.8f),
+        };
+        /// What touches the world on this one.
+        public Vector3[] Reach => Twin ? TwinEdges : Edges;
+        /// The lamp in the nose, for night landings.
+        public void Beam(bool on)
+        {
+            if (beam == null)
+            {
+                if (!on) return;
+                beam = new GameObject("Landing light").AddComponent<Light>(); beam.transform.SetParent(transform, false); beam.transform.localPosition = Twin ? new Vector3(0, 0.9f, 2.8f) : new Vector3(0, 1.1f, 3.0f); beam.transform.localRotation = Quaternion.Euler(7, 0, 0);
+                beam.type = LightType.Spot; beam.spotAngle = 34; beam.innerSpotAngle = 12; beam.range = 170; beam.intensity = 26; beam.color = Shapes.Hex("#FFF3DC"); beam.shadows = LightShadows.None;
+                lamp = Shapes.Ball(transform, beam.transform.localPosition + Vector3.forward * (Twin ? -0.1f : -0.12f), Twin ? 0.16f : 0.13f, Shapes.Glow(new Color(3, 2.9f, 2.6f)), "Landing lamp");
+            }
+            if (beam.enabled != on) { beam.enabled = on; lamp.SetActive(on); }
+        }
+        Light beam; GameObject lamp;
+
         /// The pilot's eyes, in the plane's own space.
         public static readonly Vector3 Eye = new Vector3(-0.25f, 1.985f, -0.05f);
         /// What touches the world: nose, tail, wing tips, belly, fin top. Wheels are apart.
@@ -38,25 +61,25 @@ namespace PocketPet
         const float DialR = 0.066f;
         Mesh horizon; readonly Vector2[] horizonAt = new Vector2[33], horizonUv = new Vector2[33];
         float shownKnots, shownFeet, shownRpm, shownOil, shownFuel, spin, wheel, blink;
-        GameObject strobe, beacon; Renderer discR, bladesR; float blurTurn; Material screen; Transform mapArrow;
+        GameObject strobe, beacon; readonly List<(Renderer disc, Renderer blades, Transform blur, string tag)> props = new List<(Renderer, Renderer, Transform, string)>(); float blurTurn; Material screen; Transform mapArrow;
         bool close;
 
         // ---------- Building one ----------
 
         /// livery: "" is the white and blue it comes with; a hex tints the white.
-        public static Skylark Build(Transform parent, Vector3 at, float yaw, string tint = null)
+        public static Skylark Build(Transform parent, Vector3 at, float yaw, string tint = null, bool twin = false)
         {
-            var go = new GameObject("Skylark");
+            var go = new GameObject(twin ? "Kestrel" : "Skylark");
             go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
-            var s = go.AddComponent<Skylark>(); s.Make(tint);
+            var s = go.AddComponent<Skylark>(); s.Twin = twin; s.Make(tint);
             return s;
         }
 
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
 
-        static Material Surface(string name, string tint)
+        static Material Surface(string name, string tint, bool twin = false)
         {
-            string key = name + (name == "Livery" ? tint : "");
+            string key = name + (name == "Livery" ? tint + twin : "");
             if (mats.TryGetValue(key, out var m) && m != null) return m;
             Material Lit(string hex, float smooth, float metal = 0) { var x = new Material(Shapes.Mat(Shapes.Hex(hex), smooth)); if (x.HasProperty("_Metallic")) x.SetFloat("_Metallic", metal); return x; }
             Material Pic(string file, string hex, float smooth, bool lit = true)
@@ -68,7 +91,7 @@ namespace PocketPet
             Material Clear(Color c, float smooth) { var t = Resources.Load<Material>("PocketPet/Water"); var x = t != null ? new Material(t) : new Material(Shapes.Mat(c, smooth)); Shapes.SetColor(x, c); if (x.HasProperty("_Smoothness")) x.SetFloat("_Smoothness", smooth); return x; }
             switch (name)
             {
-                case "Livery": m = Pic("paint", string.IsNullOrEmpty(tint) ? "#FFFFFF" : tint, 0.78f); if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.05f); break;
+                case "Livery": m = Pic(twin ? "paint-twin" : "paint", string.IsNullOrEmpty(tint) ? "#FFFFFF" : tint, 0.78f); if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.05f); break;
                 case "Glass": m = Clear(new Color(0.10f, 0.15f, 0.19f, 0.26f), 0.96f); break;
                 case "Disc": m = Clear(new Color(0.16f, 0.17f, 0.19f, 0.10f), 0.3f); break;
                 case "Dials": m = Pic("dials", "#E4E4E0", 0.2f, false); break;
@@ -78,6 +101,16 @@ namespace PocketPet
                 case "Leather": m = Lit("#6A4A33", 0.38f); break;
                 case "Seat": m = Lit("#8A6444", 0.32f); break;
                 case "Carpet": m = Lit("#3E4249", 0.03f); break;
+                case "Navy": m = Lit("#1B2750", 0.72f); break;
+                case "White": m = Lit("#E9ECEF", 0.7f); break;
+                case "Hull": m = Lit("#2B2E33", 0.8f); break;
+                case "Deck": m = Lit("#8E8B84", 0.2f); break;
+                case "Stripe": m = Lit("#B3261E", 0.7f); break;
+                case "Cushion": m = Lit("#D8CFBC", 0.35f); break;
+                case "Skin": m = Lit("#B98566", 0.3f); break;
+                case "Beam": m = new Material(Shapes.Glow(new Color(2.2f, 2.0f, 1.6f))); break;
+                case "Red": m = new Material(Shapes.Glow(Shapes.Hex("#FF3B30"))); break;
+                case "Blue": m = new Material(Shapes.Glow(Shapes.Hex("#3B6BFF"))); break;
                 case "Chrome": m = Lit("#E4E6EA", 0.92f, 1); break;
                 case "Alloy": m = Lit("#AEB3BA", 0.6f, 0.7f); break;
                 case "Tire": m = Lit("#19191B", 0.18f); break;
@@ -94,30 +127,44 @@ namespace PocketPet
             return m;
         }
 
+        /// Another model from the same workshop (Tools/blender/plane/chase.py), in the same paints.
+        public static Transform Dress(Transform on, string model)
+        {
+            var prefab = Catalog.Find(model); if (prefab == null) { Debug.LogError("[PocketPet] " + model + " is missing."); return null; }
+            var go = Instantiate(prefab, on, false); go.name = "Model"; foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                bool disc = r.name.EndsWith("Disc"); var list = r.sharedMaterials; for (int i = 0; i < list.Length; i++) if (list[i] != null) list[i] = Surface(disc ? "Disc" : list[i].name.Split(' ')[0].Split('.')[0], null);
+                r.sharedMaterials = list; r.shadowCastingMode = disc || r.name == "Glass" ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            }
+            return go.transform;
+        }
+
         void Make(string tint)
         {
-            var prefab = Catalog.Find("bl-skylark");
-            if (prefab == null) { Debug.LogError("[PocketPet] The Skylark's model is missing."); return; }
+            var prefab = Catalog.Find(Twin ? "bl-kestrel" : "bl-skylark");
+            if (prefab == null) { Debug.LogError("[PocketPet] The plane's model is missing."); return; }
             var go = Instantiate(prefab, transform, false); go.name = "Model"; Model = go.transform;
             foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
             {
                 var list = r.sharedMaterials;
-                for (int i = 0; i < list.Length; i++) if (list[i] != null) list[i] = r.name == "Disc" ? Surface("Disc", tint) : Surface(list[i].name.Split(' ')[0].Split('.')[0], tint);
+                for (int i = 0; i < list.Length; i++) if (list[i] != null) list[i] = Surface(r.name.StartsWith("Disc") ? "Disc" : list[i].name.Split(' ')[0].Split('.')[0], tint, Twin);
                 r.sharedMaterials = list;
-                bool clear = r.name == "Glass" || r.name == "Disc" || r.name == "Screen" || r.name == "Lamps";
+                bool clear = r.name == "Glass" || r.name.StartsWith("Disc") || r.name == "Screen" || r.name == "Lamps";
                 r.shadowCastingMode = clear ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 parts[r.name] = new Part { T = r.transform, At = r.transform.localPosition, Rest = r.transform.localRotation };
             }
             var inside = new GameObject("Cockpit").transform; inside.SetParent(transform, false); Cabin = inside.gameObject;
             foreach (var n in new[] { "Horizon" }) if (parts.TryGetValue(n, out var p)) p.T.gameObject.SetActive(false);
-            if (parts.TryGetValue("Disc", out var d))
+            foreach (var tag in Twin ? new[] { "L", "R" } : new[] { "" })
             {
-                // The still ring from the model gives the place; what you see is a drawn blur of two blades going round.
-                d.T.gameObject.SetActive(false); blur = GameObject.CreatePrimitive(PrimitiveType.Quad).transform; Destroy(blur.GetComponent<Collider>()); blur.name = "Propeller blur"; blur.SetParent(transform, false);
-                blur.localPosition = transform.InverseTransformPoint(d.T.position); blur.localScale = Vector3.one * 1.96f; discR = blur.GetComponent<Renderer>(); discR.sharedMaterial = Blur(); discR.shadowCastingMode = ShadowCastingMode.Off; discR.enabled = false;
+                if (!parts.TryGetValue("Disc" + tag, out var d)) continue;
+                // The still ring from the model gives the place; what you see is a drawn blur of the blades going round.
+                d.T.gameObject.SetActive(false); var blur = GameObject.CreatePrimitive(PrimitiveType.Quad).transform; Destroy(blur.GetComponent<Collider>()); blur.name = "Propeller blur"; blur.SetParent(transform, false);
+                blur.localPosition = transform.InverseTransformPoint(d.T.position); blur.localScale = Vector3.one * 1.96f; var disc = blur.GetComponent<Renderer>(); disc.sharedMaterial = Blur(); disc.shadowCastingMode = ShadowCastingMode.Off; disc.enabled = false;
+                props.Add((disc, parts.TryGetValue("Blades" + tag, out var bl) ? bl.T.GetComponent<Renderer>() : null, blur, tag));
             }
-            if (parts.TryGetValue("Blades", out var bl)) bladesR = bl.T.GetComponent<Renderer>();
 
             // Needles: airspeed, altitude (long and short), engine, fuel, oil.
             var white = new Material(Shapes.Glow(Shapes.Hex("#F2F2EC"))); var gold = Shapes.Glow(Shapes.Hex("#FFB02E"));
@@ -128,14 +175,14 @@ namespace PocketPet
             if (parts.TryGetValue("Screen", out var sc)) { screen = new Material(Surface("Screen", null)); sc.T.GetComponent<Renderer>().sharedMaterial = screen; }
             // The red beacon on the fin and the white strobes at the tips.
             strobe = new GameObject("Strobes"); strobe.transform.SetParent(transform, false);
-            foreach (int e in new[] { -1, 1 }) Shapes.Ball(strobe.transform, new Vector3(e * 5.46f, 2.52f, 0.1f), 0.16f, Shapes.Glow(new Color(2.2f, 2.2f, 2.4f)), "Strobe");
-            beacon = Shapes.Ball(transform, new Vector3(0, 3.02f, -4.3f), 0.17f, Shapes.Glow(new Color(2.4f, 0.25f, 0.18f)), "Beacon");
+            foreach (int e in new[] { -1, 1 }) Shapes.Ball(strobe.transform, Twin ? new Vector3(e * 6.98f, 1.46f, 0.1f) : new Vector3(e * 5.46f, 2.52f, 0.1f), 0.16f, Shapes.Glow(new Color(2.2f, 2.2f, 2.4f)), "Strobe");
+            beacon = Shapes.Ball(transform, Twin ? new Vector3(0, 2.36f, -1.6f) : new Vector3(0, 3.02f, -4.3f), 0.17f, Shapes.Glow(new Color(2.4f, 0.25f, 0.18f)), "Beacon");
             strobe.SetActive(false); beacon.SetActive(false);
             foreach (var r in inside.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
             Close(false);
         }
 
-        static Material blurLook; Transform blur;
+        static Material blurLook;
 
         /// A propeller at speed: a thin smoky disc, darker where the blades keep coming round, with a faint yellow edge.
         static Material Blur()
@@ -191,7 +238,7 @@ namespace PocketPet
         }
 
         /// Takes a piece off (it broke).
-        public Transform Take(string name) { if (!parts.TryGetValue(name, out var p) || p.T == null) return null; parts.Remove(name); if (discR != null) discR.enabled = false; p.T.GetComponent<Renderer>().enabled = true; return p.T; }
+        public Transform Take(string name) { if (!parts.TryGetValue(name, out var p) || p.T == null) return null; parts.Remove(name); foreach (var q in props) q.disc.enabled = false; p.T.GetComponent<Renderer>().enabled = true; return p.T; }
 
         public void SetMap(Texture2D town) { if (screen != null && town != null) { if (screen.HasProperty("_BaseMap")) screen.SetTexture("_BaseMap", town); screen.mainTexture = town; } }
         /// Which piece of the town picture the screen shows.
@@ -214,18 +261,19 @@ namespace PocketPet
             if (Model == null) return;
             float dt = Time.deltaTime;
             // The propeller: blades you can count at idle, a shimmer above that.
-            spin = Mathf.Repeat(spin + Rpm * 6 * dt, 360); Turn("Prop", Vector3.forward, -spin);
-            bool fast = Rpm > 560; Turn("Blades", Vector3.forward, -spin);
-            if (discR != null)
+            spin = Mathf.Repeat(spin + Rpm * 6 * dt, 360); bool fast = Rpm > 560;
+            if (fast && props.Count > 0) { blurTurn = Mathf.Repeat(blurTurn + Rpm * 0.22f * dt, 360); var l = RenderSettings.ambientSkyColor; float g = Mathf.Clamp(0.12f + l.grayscale * 1.3f, 0.12f, 1); Shapes.SetColor(blurLook, new Color(g, g, g, 1)); }
+            foreach (var (disc, blades, blur, tag) in props)
             {
-                if (discR.enabled != fast) discR.enabled = fast;
-                if (fast) { blurTurn = Mathf.Repeat(blurTurn + Rpm * 0.22f * dt, 360); blur.localRotation = Quaternion.Euler(0, 0, -blurTurn); var l = RenderSettings.ambientSkyColor; float g = Mathf.Clamp(0.12f + l.grayscale * 1.3f, 0.12f, 1); Shapes.SetColor(blurLook, new Color(g, g, g, 1)); }
+                Turn("Prop" + tag, Vector3.forward, -spin); Turn("Blades" + tag, Vector3.forward, -spin);
+                if (disc.enabled != fast) disc.enabled = fast;
+                if (fast) blur.localRotation = Quaternion.Euler(0, 0, -blurTurn);
+                if (blades != null && blades.enabled == fast) blades.enabled = !fast;
             }
-            if (bladesR != null && bladesR.enabled == fast) bladesR.enabled = !fast;
             Turn("FlapL", Vector3.right, FlapDegrees); Turn("FlapR", Vector3.right, FlapDegrees);
             Turn("AileronL", Vector3.right, Aileron * -16); Turn("AileronR", Vector3.right, Aileron * 16);
             Turn("Elevator", Vector3.right, -Elevator * 20); Turn("Rudder", Vector3.up, -Rudder * 20);
-            wheel = Mathf.Repeat(wheel + RollSpeed / 0.2f * Mathf.Rad2Deg * dt, 360);
+            wheel = Mathf.Repeat(wheel + RollSpeed / (Twin ? 0.27f : 0.2f) * Mathf.Rad2Deg * dt, 360);
             Turn("WheelL", Vector3.right, wheel); Turn("WheelR", Vector3.right, wheel);
             if (parts.TryGetValue("WheelN", out var wn)) wn.T.localRotation = Quaternion.Euler(0, NoseTurn, 0) * Quaternion.AngleAxis(wheel, Vector3.right) * wn.Rest;
             blink += dt; bool run = Rpm > 300 && Lamps;

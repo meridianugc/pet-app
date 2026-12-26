@@ -1,0 +1,31 @@
+run: in plane True, good 2, boat True, kind 3
+hook: done True after 7 s at height 17.8, crashed False , radar 0.00
+load aboard True, radar low 0.00, wanted 0
+too high: seen after 4.0 s, wanted 3
+chase 1406: helicopter True, nearest 13, now 33, lowest 179, in walls 0 frames, sees 34 of 34 s, hurt 1.54, wanted 3, crashed False 
+home: stock 20 -> 270, job over True
+chase 1410: helicopter True, nearest 13, now 37, lowest 207, in walls 0 frames, sees 33 of 33 s, hurt 2.20, wanted 3, crashed False 
+hurt 0.6: lever 0.56
+1420-bay-bridge: at (788.00, 0.00, -295.00), clear for 86 m before it at 15.0 m up, 0 m to the side
+1420-bay-bridge: bridges 0 -> 2, paid 5000, height 14.4 to 14.9 m, crashed False  at (952.28, 14.35, -295.00)
+1422-under-the-deck: at (819.00, 0.00, -126.00), clear for 154 m before it at 1.0 m up, 0 m to the side
+1422-under-the-deck: bridges 2 -> 3, paid 1000, height 1.0 to 1.0 m, crashed False  at (819.00, 1.00, -161.99)
+deck over the river at z -390, 14.0 m up
+1424-high-deck: at (819.00, 0.00, -390.00), clear for 82 m before it at 5.0 m up, 0 m to the side
+1424-high-deck: bridges 3 -> 4, paid 500, height 5.0 to 5.0 m, crashed False  at (819.00, 5.00, -449.46)
+1426-coast-arches: at (819.00, 0.00, -560.00), clear for 93 m before it at 4.0 m up, 0 m to the side
+1426-coast-arches: bridges 4 -> 5, paid 3000, height 4.0 to 4.0 m, crashed False  at (883.45, 4.00, -560.00)
+can jump True, button True
+first tap waits True, out True
+open at 272 m, down 6.6 m/s
+jump 0: 44 s, fastest 46 m/s, stands at (545.99, 14.00, 147.07), walkable True, in plane False, bills +9500, plane back day 27 (today 26), empty plane down False
+can jump True, button True
+first tap waits True, out True
+open at 36 m, down 5.7 m/s
+jump 1: 14 s, fastest 50 m/s, stands at (585.00, 0.00, -758.00), walkable True, in plane False, bills +9500, plane back day 28 (today 27), empty plane down False
+their plane True, pilot True, button True
+riding True
+state while riding: S|town|1495.83|170|142.55|40|0|idle|0|0|1|400|0|0|0|0|0|0|0
+out at (1493.14, 0.00, 142.91), riding False, far clip 900
+beside me True, can't jump with them True, line S|town|1664|0|714|0|0|idle|0|0|1|300|1664|714|90|0|0|0|720
+done

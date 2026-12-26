@@ -145,7 +145,7 @@ namespace PocketPet
                 var aim = Aim(0); flyer.Pos = new Vector3(run + 6, 62, aim.z - 840); flyer.Yaw = 0; flyer.V = 36; flyer.Lever = flyer.Power = 0.42f; flyer.FlapSetting = 2; flyer.OnGround = false; flyAloft = 30; flyCamYaw = 0; flyLeft = true; float s = 0; bool half = false, low = false, inside = false;
                 while (InPlane && !flyCrashed && s < 80)
                 {
-                    float away = aim.z - flyer.Pos.z, want = Mathf.Max(0, away) * Mathf.Tan(GlideAngle * Mathf.Deg2Rad), off = want - flyer.Pos.y;
+                    float away = aim.z - flyer.Pos.z, want = Mathf.Max(0, away) * Mathf.Tan(Strips()[0].Glide[0] * Mathf.Deg2Rad), off = want - flyer.Pos.y;
                     hand.x = Mathf.Clamp(Mathf.DeltaAngle(flyer.Yaw, Mathf.Clamp((run - flyer.Pos.x) * 1.5f, -12, 12)) / 25, -1, 1);
                     if (flyer.OnGround) { flyer.Lever = 0; hand.y = 0; if (flyer.V < 0.1f) break; }
                     else if (flyer.Pos.y < 6) { flyer.Lever = 0; hand.y = 0.7f; }

@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// How the Skylark flies: about 1,080 kg, 16 square metres of wing, 160 horsepower. Lift, drag, weight and
+    /// How the Skylark flies: about 1,080 kg, 16 square metres of wing, 160 horsepower. The Kestrel (Twin) is three
+    /// times as heavy with two big engines: longer to get going, faster, steadier and slower to answer. Lift, drag, weight and
     /// thrust are the real sums, so it needs speed to fly, climbs by spending power, turns by banking, floats over
     /// the runway and stalls when it's too slow. The stick asks for a bank and a climb, not for raw control
     /// surfaces: let go and it levels itself and holds its height for as long as it has the speed.
@@ -19,8 +20,17 @@ namespace PocketPet
         public bool Touched; public float TouchSink, TouchBank, TouchPitch;
         public float Aileron, Elevator;
 
-        public const float Mass = 1080, Wing = 16.2f, G = 9.81f, Air = 1.225f, ToKnots = 1.944f, Ceiling = 1200;
-        const float Weight = Mass * G, Slope = 5;            // lift per radian
+        public const float G = 9.81f, Air = 1.225f, ToKnots = 1.944f, Ceiling = 1200;
+        public float Mass = 1080, Wing = 16.2f, Pull = 3500, Watts = 95000, Quick = 1, Base = 1.95f, TooFast = 78;
+        float Weight => Mass * G; const float Slope = 5;     // lift per radian
+        /// The air it flies in, moving over the ground (metres a second). Close to the ground there's less of it.
+        public Vector3 Wind;
+        /// Nothing left in the tank: the propeller only windmills.
+        public bool Dry;
+        /// What it's really doing over the ground.
+        public Vector3 Drift => OnGround ? Vector3.zero : Wind * Mathf.Lerp(0.35f, 1, Mathf.Clamp01((Pos.y - over) / 40)); float over;
+
+        public static FlightModel Twin() => new FlightModel { Mass = 2900, Wing = 24, Pull = 12000, Watts = 340000, Quick = 0.72f, Base = 2.47f, TooFast = 92 };
 
         float F => FlapDeg / 30;
         float MaxLift => 1.62f + 0.75f * F;
@@ -42,11 +52,12 @@ namespace PocketPet
         /// ground: how high the ground under the wheels is. rough: grass and dirt roll harder than asphalt.
         public void Step(float dt, Vector2 stick, float ground, float rough)
         {
-            Power = Mathf.MoveTowards(Power, Lever, dt * (Lever > Power ? 0.55f : 0.9f));
+            over = ground; float lever = Dry ? 0 : Lever;
+            Power = Mathf.MoveTowards(Power, lever, dt * (lever > Power ? 0.55f : 0.9f));
             FlapDeg = Mathf.MoveTowards(FlapDeg, FlapSetting * 10, dt * 7);
             stick = new Vector2(Curve(stick.x), Curve(stick.y));
             Aileron = Mathf.MoveTowards(Aileron, stick.x, dt * 5); Elevator = Mathf.MoveTowards(Elevator, stick.y, dt * 5);
-            float q = 0.5f * Air * V * V, thrust = Power * Mathf.Min(3500, 95000 / Mathf.Max(V, 1));
+            float q = 0.5f * Air * V * V, thrust = Power * Mathf.Min(Pull, Watts / Mathf.Max(V, 1));
             if (OnGround) Roll(dt, stick, ground, rough, q, thrust); else Fly(dt, stick, ground, q, thrust);
         }
 
@@ -55,13 +66,13 @@ namespace PocketPet
             float lift = q * Wing * (ZeroLift + Slope * Pitch * Mathf.Deg2Rad), press = Mathf.Max(Weight - lift, 0);
             float drag = q * Wing * (0.030f + 0.05f * F + 0.012f * (1 - Power));
             float slow = (rough > 0.5f ? 0.055f : 0.022f) * press + drag;
-            if (Lever < 0.03f) slow += 0.34f * press;                 // throttle all the way back holds the brakes
+            if (Lever < 0.03f) slow += 0.5f * press;                  // throttle all the way back holds the brakes
             float push = (thrust - (V > 0.02f ? slow : 0)) / Mass;
-            if (V <= 0.02f) push = thrust > (0.02f + (Lever < 0.03f ? 0.34f : 0)) * Weight ? thrust / Mass : 0;
+            if (V <= 0.02f) push = thrust > (0.02f + (Lever < 0.03f ? 0.5f : 0)) * Weight ? thrust / Mass : 0;
             V = Mathf.Max(0, V + push * dt);
             // The nose wheel turns a lot when you taxi and hardly at all at speed.
             SteerDeg = Mathf.MoveTowards(SteerDeg, stick.x * Mathf.Lerp(34, 2.2f, Mathf.Clamp01(V / 26)), dt * 60);
-            Yaw += Mathf.Clamp(V * Mathf.Tan(SteerDeg * Mathf.Deg2Rad) / 1.95f, -0.95f, 0.95f) * Mathf.Rad2Deg * dt;
+            Yaw += Mathf.Clamp(V * Mathf.Tan(SteerDeg * Mathf.Deg2Rad) / Base, -0.95f, 0.95f) * Mathf.Rad2Deg * dt;
             Bank = Mathf.MoveTowards(Bank, 0, dt * 25);
             float up = stick.y > 0 ? stick.y * 11 * Mathf.Clamp01((V - 12) / 10) : 0;
             Pitch = Mathf.MoveTowards(Pitch, up, dt * (up > Pitch ? 9 : 6));
@@ -80,7 +91,7 @@ namespace PocketPet
             float spare = Mathf.Clamp(Weight / (0.90f * most * Mathf.Max(q, 1) * Wing), 0, 1), limit = Mathf.Clamp(Mathf.Acos(spare) * Mathf.Rad2Deg, 14, 54);
             float bank = stick.x * limit;
             if (Stalled) bank += Mathf.Sin(Pos.x * 0.13f + Pos.z * 0.11f) * 16;
-            Bank = Mathf.MoveTowards(Bank, bank, dt * Mathf.Min(78, 12 + Mathf.Abs(bank - Bank) * 2.6f));
+            Bank = Mathf.MoveTowards(Bank, bank, dt * Mathf.Min(78, 12 + Mathf.Abs(bank - Bank) * 2.6f) * Quick);
 
             // What the stick asks for: a climb or a dive. Hands off holds the height, or glides if there's no speed for that.
             float want = stick.y > 0 ? stick.y * Mathf.Lerp(7, 21, Mathf.InverseLerp(28, 60, V)) : stick.y * 21;
@@ -110,8 +121,8 @@ namespace PocketPet
             Climb = V * Mathf.Sin(Gamma * Mathf.Deg2Rad);
             // It trembles before it lets go, and when it's dived too fast.
             float edge = Mathf.InverseLerp(0.80f, 1.0f, cl / most) * Mathf.InverseLerp(vs * 1.22f, vs, V);
-            Shake = Mathf.Max(Stalled ? 1 : edge * 0.7f, Mathf.InverseLerp(78, 86, V));
-            Pos += Forward * V * dt; SteerDeg = 0;
+            Shake = Mathf.Max(Stalled ? 1 : edge * 0.7f, Mathf.InverseLerp(TooFast, TooFast + 8, V));
+            Pos += (Forward * V + Drift) * dt; SteerDeg = 0;
             if (Pos.y <= ground)
             {
                 Touched = true; TouchSink = -Climb; TouchBank = Bank; TouchPitch = Pitch;

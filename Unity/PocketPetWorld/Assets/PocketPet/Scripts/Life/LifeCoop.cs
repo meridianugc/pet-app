@@ -293,7 +293,7 @@ namespace PocketPet
                 timeClock += Time.unscaledDeltaTime;
                 if (timeClock >= 4) { timeClock = 0; SendTime(); }
             }
-            MateTick();
+            MateTick(); MatePlaneTick(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
         }
 
         // ---------- People around you, mirrored to your partner ----------
@@ -375,7 +375,9 @@ namespace PocketPet
             int dance = youGroove != null && youGroove.Now == Groove.Mode.Dance ? 1 : 0;
             int car = -1; Vector3 cp = Vector3.zero; float cy = 0;
             if (InCar && MyCar != null) { car = CarKind(MyCar); cp = MyCar.transform.position; cy = MyCar.transform.eulerAngles.y; }
-            return "S|" + place + "|" + F(look.position.x) + "|" + F(look.position.y) + "|" + F(look.position.z) + "|" + F(look.eulerAngles.y) + "|" + pose + "|" + clip + "|" + dance + "|" + (int)myTouch.Now + "|" + F(myTouch.Side) + "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy);
+            var air = PlaneState();
+            string line = "S|" + place + "|" + F(look.position.x) + "|" + F(look.position.y) + "|" + F(look.position.z) + "|" + F(look.eulerAngles.y) + "|" + pose + "|" + clip + "|" + dance + "|" + (int)myTouch.Now + "|" + F(myTouch.Side) ;
+            return line + (air ?? "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy));
         }
 
         int CarKind(Car c)
@@ -452,7 +454,7 @@ namespace PocketPet
 
         void DropMate()
         {
-            ClearExtras();
+            ClearExtras(); MatePlaneGone(); mateRides = false;
             PranksEnd();
             if (mate != null) Destroy(mate.gameObject);
             mate = null; mateThing = null; mateHello = ""; matePlace = "off"; mateShown = false;
@@ -472,10 +474,10 @@ namespace PocketPet
             bool dance = p[8] == "1";
             var touch = (Groove.Mode)Pi(p[9]);
             float side = Pf(p[10]);
-            int car = Pi(p[11]);
+            int car = Pi(p[11]); bool flies = MatePlaneHeard(p, car); if (flies) car = -1;
 
             bool show = matePlace == "town" || matePlace == "visit" || (matePlace == "home" && visiting);
-            mateShown = show && car < 0;
+            mateShown = show && car < 0 && !flies;
             if (mate.gameObject.activeSelf != mateShown) { mate.gameObject.SetActive(mateShown); matePose = -1; }
 
             // Their car.
