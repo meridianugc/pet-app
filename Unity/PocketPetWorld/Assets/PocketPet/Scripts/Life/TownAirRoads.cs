@@ -192,13 +192,14 @@ namespace PocketPet
         {
             var stone = Stone("#A2967F"); var low = Stone("#8C8172"); const float R = 3.7f, H = 3.0f, half = 0.72f; float open = Mathf.Asin(half / R) * Mathf.Rad2Deg;
             k.Disc(low, at + V(0, 0.025f, 0), 4.6f, 32); k.Ring(low, at, 4.6f, 0.025f, 32);
-            k.Ring(stone, at, R, H, 40, open, 360 - open); k.Cyl(low, at + V(0, H, 0), 3.95f, 0.4f, 32); k.Ring(low, at + V(0, 0, 0), R + 0.12f, 0.35f, 40, open, 360 - open); k.Disc(stone, at + V(0, H - 0.01f, 0), 0.01f, 3);
+            k.Ring(stone, at, R, H, 40, open, 360 - open); k.Cyl(low, at + V(0, H, 0), 3.95f, 0.4f, 32); k.Ring(low, at + V(0, 0, 0), R + 0.12f, 0.35f, 40, open, 360 - open);
             for (int i = 1; i < 12; i++) { float a = i * Mathf.PI / 6; k.Box(low, at + V(Mathf.Cos(a) * (R + 0.04f), 1.65f, Mathf.Sin(a) * (R + 0.04f)), V(0.16f, 2.7f, 0.3f), -a * Mathf.Rad2Deg, 0.5f); }
             foreach (var s in new[] { -1f, 1f }) k.Box(stone, at + V(2.52f, H / 2, s * (half + 0.08f)), V(2.3f, H, 0.16f), 0, 0.5f);
             k.Box(stone, at + V(2.52f, 2.75f, 0), V(2.2f, 0.5f, half * 2), 0, 0.5f, true, true); k.Box(low, at + V(2.52f, 0.02f, 0), V(2.4f, 0.03f, half * 2), 0, 0.5f);
             Workplace.PlateWall(k, at, H, true, 90); Workplace.Plate(k, at, 270);
-            // The lid over the round room, seen from inside.
-            for (int i = 0; i < 24; i++) { float a = i * Mathf.PI / 12, b = (i + 1) * Mathf.PI / 12; k.Tri(low, at + V(0, H - 0.02f, 0), at + V(Mathf.Cos(a) * 1.5f, H - 0.02f, Mathf.Sin(a) * 1.5f), at + V(Mathf.Cos(b) * 1.5f, H - 0.02f, Mathf.Sin(b) * 1.5f), Vector2.zero, Vector2.up, Vector2.right); }
+            foreach (var s in new[] { -1f, 1f }) k.Box(stone, at + V(1.44f, H / 2, s * 0.68f), V(0.2f, H, 0.2f), 0, 0.5f);
+            // The underside of the cap: over the round room, and the shadow line all the way round.
+            for (int i = 0; i < 32; i++) { float a = i * Mathf.PI / 16, b = (i + 1) * Mathf.PI / 16; k.Tri(low, at + V(0, H, 0), at + V(Mathf.Cos(a) * 3.95f, H, Mathf.Sin(a) * 3.95f), at + V(Mathf.Cos(b) * 3.95f, H, Mathf.Sin(b) * 3.95f), Vector2.zero, Vector2.up, Vector2.right); }
             var d = new Kit(); d.Box(stone, V(0, 1.27f, 0), V(0.22f, 2.5f, half * 2 - 0.02f), 0, 0.5f, true, true);
             Workplace.Lizard(d, Shapes.Mat(Shapes.Hex("#5E5648"), 0.1f), V(0.115f, 1.5f, 0), Quaternion.Euler(0, 270, 0), 0.5f);
             CapyDoor = d.Build(AirRoot, "Statue slab", false).transform; CapyDoorHome = CapyDoor.localPosition = AirRoot.InverseTransformPoint(at + V(3.62f, 0, 0));
