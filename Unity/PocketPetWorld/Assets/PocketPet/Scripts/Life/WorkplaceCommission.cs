@@ -259,7 +259,7 @@ namespace PocketPet
             foreach (var (x, z) in new[] { (20.6f, 31.4f), (47.4f, 4.6f) }) { Put(new[] { "pottedPlant" }, V(x, 0, z), 0, V(0.6f, 1.5f, 0.6f)); yield return null; }
             // Every door says what it is. Except the ones that aren't there.
             foreach (var (x, z, yaw, s) in new[] { (20.03f, 27.4f, 90f, "TREASURER"), (20.03f, 19.4f, 90f, "EXCHANGE"), (20.03f, 11.4f, 90f, "MOPS"), (20.03f, 4.55f, 90f, "LIBRARY"), (47.97f, 27.4f, 270f, "BREAK ROOM"), (47.97f, 18.4f, 270f, "LOCKERS"), (47.97f, 10.4f, 270f, "SECURITY") }) Sign(P(x, 1.62f, z), yaw, s, "#6B1F26", 0.86f, 0.2f);
-            foreach (var (x, z, yaw) in new[] { (32.2f, 28.97f, 0f), (22.97f, 16.2f, 270f), (45.03f, 16.2f, 90f) }) Sign(P(x, 1.7f, z), yaw, "COUNCIL IN SESSION", "#2F5D50", 1.2f, 0.22f);
+            foreach (var (x, z, yaw) in new[] { (32.2f, 29.03f, 0f), (22.97f, 16.2f, 270f), (45.03f, 16.2f, 90f) }) Sign(P(x, 1.7f, z), yaw, "COUNCIL IN SESSION", "#2F5D50", 1.2f, 0.22f);
             foreach (var (x, z) in new[] { (24.8f, 30.5f), (34f, 30.5f), (43.2f, 30.5f), (24.8f, 5.5f), (34f, 5.5f), (43.2f, 5.5f), (21.5f, 11f), (21.5f, 19f), (21.5f, 26f), (46.5f, 11f), (46.5f, 19f), (46.5f, 26f) }) UnderLamp(x, 2.4f, z, "#FFCF94", 7, 2.6f);
         }
 
