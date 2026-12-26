@@ -32,6 +32,8 @@ namespace PocketPet
             Limit(look.y, cam.y, FootY + 0.35f, Mathf.Min(In.CeilingAt(look, FootY), In.CeilingAt(cam, FootY)));
             // Up in the tower the walls are round, and the elevator stands in the middle.
             if (In.Id == "towercab") while (t > 0 && In.CabHides(look, Vector3.Lerp(look, cam, t))) t -= 0.04f;
+            // In the yellow halls there's a wall every few steps, and never where it was.
+            if (In.Halls != null) while (t > 0 && !In.Halls.Clear(look, Vector3.Lerp(look, cam, Mathf.Min(1, t + 0.08f)))) t -= 0.04f;
             return Vector3.Lerp(look, cam, Mathf.Max(t, 0));
         }
     }
