@@ -1,0 +1,8 @@
+Main Street          everything but drawing  16.64 ms (slow ones  39.15), with drawing  1373.6 ms, people 135, within 60 m  26, held 2382 MB
+Maple Lane           everything but drawing  16.66 ms (slow ones  17.46), with drawing  1319.5 ms, people 135, within 60 m  16, held 2376 MB
+Maple City           everything but drawing  16.67 ms (slow ones  25.76), with drawing  1310.3 ms, people 137, within 60 m   4, held 2518 MB
+Silver Bay           everything but drawing  16.65 ms (slow ones  82.20), with drawing  1052.2 ms, people 137, within 60 m   4, held 2578 MB
+Palm Shores          everything but drawing  16.67 ms (slow ones  29.26), with drawing   934.0 ms, people 137, within 60 m  13, held 2651 MB
+Pinecrest            everything but drawing  16.66 ms (slow ones  17.57), with drawing   666.7 ms, people 103, within 60 m   1, held 2490 MB
+Main Street again    everything but drawing  16.63 ms (slow ones  73.04), with drawing  1339.5 ms, people 135, within 60 m  26, held 2604 MB
+DONE
