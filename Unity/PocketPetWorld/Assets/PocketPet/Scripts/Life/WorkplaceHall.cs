@@ -110,7 +110,10 @@ namespace PocketPet
             float mid = W / 2;
 
             // ----- Floor: pale terrazzo, a dark border, and a mountain range inlaid down the middle.
-            FloorWithHole(new Rect(O.x, O.z, W, D), WellHole(P(38, 0, 74), Vector3.forward), Look.Tile("#DDD8CD", "#C9C3B6", 0.35f), dark);
+            var floorTile = Look.Tile("#DDD8CD", "#C9C3B6", 0.35f);
+            // Two holes in it: the escalators to the train, and one nobody knows about under the old stone.
+            FloorWithHole(new Rect(O.x, O.z, W, 66), StoneHole, floorTile, dark);
+            FloorWithHole(new Rect(O.x, O.z + 66, W, D - 66), WellHole(P(38, 0, 74), Vector3.forward), floorTile, dark);
             var inlay = Shapes.Mat(Shapes.Hex("#4C6A85"), 0.6f); var inlay2 = Shapes.Mat(Shapes.Hex("#8FA9BA"), 0.6f); var snow = Shapes.Mat(Shapes.Hex("#F6F6F2"), 0.6f);
             void Peak(Material m, float x, float z, float w, float h, float y) => k.Tri(m, P(x - w / 2, y, z), P(x, y, z + h), P(x + w / 2, y, z), Vector2.zero, Vector2.up, Vector2.right);
             for (int i = 0; i < 7; i++) { Peak(inlay2, 24.5f + i * 4.5f, 11.2f, 8, 4.5f, 0.012f); }
@@ -171,6 +174,9 @@ namespace PocketPet
             O = o; S = back;
             Motion.Trays(this);
             yield return null;
+            HallStone(k, floorTile); yield return null;
+            BagMouth(k, steel, dark); yield return null;
+            Gargoyle(V(63.6f, 0, 46.4f), 205); yield return null;
             // People crossing the hall, upstairs and down, most of them with a bag rolling behind.
             string[] folk = { "Casual2_Female", "Suit_Male", "Casual_Male", "Casual3_Female", "Suit_Female", "Casual2_Male", "OldClassy_Female", "Casual_Bald" };
             var lanes = new[] { (V(26.4f, 0, 5), V(26.4f, 0, 42)), (V(49.6f, 0, 42), V(49.6f, 0, 6)), (V(38, 0, 32), V(38, 0, 60)), (V(36.6f, 0, 58), V(36.6f, 0, 33)), (V(16, 0, 8), V(16, 0, 55)), (V(60, 0, 54), V(60, 0, 8)), (V(12, UpY, 12), V(12, UpY, 56)), (V(64, UpY, 55), V(64, UpY, 12)), (V(22, UpY, 5.5f), V(54, UpY, 5.5f)), (V(30, 0, 52), V(47, 0, 55)) };
