@@ -4,3 +4,25 @@ PASS  a picture is taken  (41 KB)
 PASS  and the world goes on
 PASS  it stops a moving car
 PASS  the car rolls on after  (7.8 m)
+PASS  hurting a neighbor makes a grudge  (due day 11, today 8)
+  morning 1: 3 have heard, 0 / 3 / 0 / 0 / 0
+  morning 2: 12 have heard, 0 / 3 / 9 / 0 / 0
+  morning 3: 36 have heard, 0 / 0 / 9 / 27 / 0
+  morning 4: 60 have heard, 0 / 0 / 0 / 27 / 33
+PASS  the story gets around  (60 of 60)
+  told 3 times: "Is it true you knocked out a horse?"
+FAIL  a friend to meet
+FAIL  an enemy to meet
+PASS  a fan comes up to you
+PASS  and reaches you
+PASS  gets the picture  (50000 to 50220)
+PASS  and goes on
+PASS  family comes looking
+PASS  and finds you  (You're the one who put your hands on Marcus. I'm Marcus's brother.)
+PASS  you choose how it goes
+FAIL  no errors  (2 errors)
+Error: RenderPass: Attachment 0 was created with 1 samples but 2 samples were requested.
+
+Error: EndRenderPass: Not inside a Renderpass
+
+3 to look at
