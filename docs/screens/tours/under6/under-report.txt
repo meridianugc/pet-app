@@ -1,19 +1,19 @@
 -- elevator to level 5
 PASS  elevator to level 5 started
-PASS  elevator to level 5 finished  (17.2 s, 6.4 s out of sight)
+PASS  elevator to level 5 finished  (18.7 s, 7.6 s out of sight)
 PASS  elevator to level 5: out of sight at least 4 s
 PASS  elevator to level 5: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 208 ms)
+PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 278 ms)
 PASS  elevator to level 5: feet on the floor  (0.00)
 PASS  elevator to level 5: standing where you can walk
 PASS  no pass, no train
 PASS  the pass opens it
 -- stairs to the Ark
 PASS  stairs to the Ark started
-PASS  stairs to the Ark finished  (21.8 s, 16.8 s out of sight)
+PASS  stairs to the Ark finished  (25.7 s, 20.7 s out of sight)
 PASS  stairs to the Ark: out of sight at least 4 s
 PASS  stairs to the Ark: nothing down here borrows a shape from the town  (0 )
-PASS  stairs to the Ark: on level 6  (at (13.5, 0.0, 16.4), longest piece 192 ms)
+PASS  stairs to the Ark: on level 6  (at (13.5, 0.0, 16.4), longest piece 275 ms)
 PASS  stairs to the Ark: feet on the floor  (0.00)
 PASS  stairs to the Ark: standing where you can walk
 PASS  no more lamps lit than a phone draws  (23 lit)
@@ -56,7 +56,7 @@ PASS  can pick Suite 4  (Yours until the world ends, and a good while after.)
 PASS  the suite is yours  ($750000)
 PASS  the styles
 PASS  can pick After dark  (They'll have it done before you've turned round.)
-PASS  redone in After dark  (longest frame 357 ms)
+PASS  redone in After dark  (longest frame 455 ms)
 PASS  the extras
 PASS  can pick Aquarium wall  (Carried in by people who won't remember it.)
 PASS  can pick Grand piano  (Carried in by people who won't remember it.)
@@ -78,56 +78,56 @@ PASS  the views
 PASS  can pick The bottom of the sea  ()
 PASS  slept in it  (100)
 PASS  the door comes down
-FAIL  the train waits
+PASS  the train waits
 PASS  nobody's looking for you  (0 stars, heat 0)
 PASS  and it opens again
 PASS  where to
 PASS  no hideout, no stop
 -- train to pine
 PASS  train to pine started
-PASS  train to pine finished  (47.1 s, 24.5 s out of sight)
+PASS  train to pine finished  (49.9 s, 27.3 s out of sight)
 PASS  train to pine: out of sight at least 4 s
 PASS  train to pine: feet on the floor  (0.00)
 PASS  train to pine: standing where you can walk
 PASS  pine: at the station
 PASS  pine: lamps
-FAIL  pine: out on the map  ((-1339.0, 0.0, 470.9))
+PASS  pine: out on the map  ((-1339.0, 0.0, 470.9))
 PASS  pine: the door is up
 PASS  pine: the station's ready while you walk up
 PASS  pine: back at the station
 -- train from pine
 PASS  train from pine started
-PASS  train from pine finished  (51.0 s, 23.9 s out of sight)
+PASS  train from pine finished  (54.2 s, 27.7 s out of sight)
 PASS  train from pine: out of sight at least 4 s
 PASS  train from pine: nothing down here borrows a shape from the town  (0 )
-PASS  train from pine: on level 6  (at (46.0, 0.0, 9.7), longest piece 17 ms)
+PASS  train from pine: on level 6  (at (46.0, 0.0, 9.7), longest piece 22 ms)
 PASS  train from pine: feet on the floor  (0.00)
 PASS  train from pine: standing where you can walk
 PASS  pine: the Ark remembers
 -- train to bay
 PASS  train to bay started
-PASS  train to bay finished  (47.9 s, 24.5 s out of sight)
+PASS  train to bay finished  (50.8 s, 27.7 s out of sight)
 PASS  train to bay: out of sight at least 4 s
 PASS  train to bay: feet on the floor  (0.00)
 PASS  train to bay: standing where you can walk
 PASS  bay: at the station
 PASS  bay: lamps
-FAIL  bay: out on the map  ((978.9, 0.0, 65.0))
+PASS  bay: out on the map  ((978.9, 0.0, 65.0))
 PASS  bay: the door is up
 PASS  bay: the station's ready while you walk up
 PASS  bay: back at the station
 -- train from bay
 PASS  train from bay started
-PASS  train from bay finished  (51.2 s, 23.9 s out of sight)
+PASS  train from bay finished  (54.2 s, 27.6 s out of sight)
 PASS  train from bay: out of sight at least 4 s
 PASS  train from bay: nothing down here borrows a shape from the town  (0 )
-PASS  train from bay: on level 6  (at (46.0, 0.0, 9.7), longest piece 11 ms)
+PASS  train from bay: on level 6  (at (46.0, 0.0, 9.7), longest piece 18 ms)
 PASS  train from bay: feet on the floor  (0.00)
 PASS  train from bay: standing where you can walk
 PASS  bay: the Ark remembers
 -- train to your vault
 PASS  train to your vault started
-PASS  train to your vault finished  (47.5 s, 24.5 s out of sight)
+PASS  train to your vault finished  (50.7 s, 27.7 s out of sight)
 PASS  train to your vault: out of sight at least 4 s
 PASS  train to your vault: feet on the floor  (0.00)
 PASS  train to your vault: standing where you can walk
@@ -135,10 +135,10 @@ PASS  in your vault  ((969.0, 0.0, 2733.4))
 PASS  back at your stop
 -- train home
 PASS  train home started
-PASS  train home finished  (51.1 s, 24.0 s out of sight)
+PASS  train home finished  (54.4 s, 27.6 s out of sight)
 PASS  train home: out of sight at least 4 s
 PASS  train home: nothing down here borrows a shape from the town  (0 )
-PASS  train home: on level 6  (at (46.0, 0.0, 9.7), longest piece 13 ms)
+PASS  train home: on level 6  (at (46.0, 0.0, 9.7), longest piece 45 ms)
 PASS  train home: feet on the floor  (0.00)
 PASS  train home: standing where you can walk
 -- stairs to Lost Avenue
@@ -146,13 +146,13 @@ PASS  stairs to Lost Avenue started
 PASS  stairs to Lost Avenue finished  (19.0 s, 13.7 s out of sight)
 PASS  stairs to Lost Avenue: out of sight at least 4 s
 PASS  stairs to Lost Avenue: nothing down here borrows a shape from the town  (0 )
-PASS  stairs to Lost Avenue: on level 5  (at (2.5, 0.0, 36.1), longest piece 63 ms)
+PASS  stairs to Lost Avenue: on level 5  (at (2.5, 0.0, 36.1), longest piece 44 ms)
 PASS  stairs to Lost Avenue: feet on the floor  (0.00)
 PASS  stairs to Lost Avenue: standing where you can walk
 PASS  the panel is up
 -- stairs down again
 PASS  stairs down again started
-PASS  stairs down again finished  (21.7 s, 16.8 s out of sight)
+PASS  stairs down again finished  (21.9 s, 16.9 s out of sight)
 PASS  stairs down again: out of sight at least 4 s
 PASS  stairs down again: nothing down here borrows a shape from the town  (0 )
 PASS  stairs down again: on level 6  (at (13.5, 0.0, 16.4), longest piece 17 ms)
@@ -160,18 +160,18 @@ PASS  stairs down again: feet on the floor  (0.00)
 PASS  stairs down again: standing where you can walk
 -- stairs up again
 PASS  stairs up again started
-PASS  stairs up again finished  (18.3 s, 13.5 s out of sight)
+PASS  stairs up again finished  (18.9 s, 13.6 s out of sight)
 PASS  stairs up again: out of sight at least 4 s
 PASS  stairs up again: nothing down here borrows a shape from the town  (0 )
-PASS  stairs up again: on level 5  (at (2.5, 0.0, 36.1), longest piece 35 ms)
+PASS  stairs up again: on level 5  (at (2.5, 0.0, 36.1), longest piece 39 ms)
 PASS  stairs up again: feet on the floor  (0.00)
 PASS  stairs up again: standing where you can walk
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (16.9 s, 6.3 s out of sight)
+PASS  elevator up finished  (17.6 s, 6.6 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)
 PASS  elevator up: standing where you can walk
 PASS  the small station is gone too
-3 FAILED
+ALL PASSED
