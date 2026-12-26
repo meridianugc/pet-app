@@ -5,7 +5,8 @@ namespace PocketPet
 {
     /// A baggage tug and the carts behind it. You drive it with the walk stick; the carts follow round
     /// corners the way real ones do, cutting in a little. The same thing with a crew member at the wheel goes round by itself.
-    [DefaultExecutionOrder(70)]
+    /// (Puts you in the seat after your body is posed, 50, and before the view looks out of your eyes, 54.)
+    [DefaultExecutionOrder(53)]
     public class UnderTug : MonoBehaviour
     {
         const float Hitch = 1.35f, Bar = 1.0f, CartHalf = 1.15f;
@@ -135,6 +136,9 @@ namespace PocketPet
             var r = Quaternion.Euler(0, y, 0); foreach (var (x, z) in new[] { (-0.55f, 1.25f), (0.55f, 1.25f), (-0.6f, 0), (0.6f, 0), (0, 1.35f) }) if (!Free(p + r * V(x, 0, z))) return false; return true;
         }
 
+        /// Room to go half a meter that way.
+        bool Way(Vector3 p, float y) => Clear(p + Quaternion.Euler(0, y, 0) * Vector3.forward * 0.5f, y);
+
         /// One step of driving: the stick points where to go; pull it back and you reverse.
         bool Drive(Vector3 stick, bool run, float dt)
         {
@@ -147,7 +151,16 @@ namespace PocketPet
             float y2 = yaw + turn * dt; var p = transform.position; var q = p + Quaternion.Euler(0, y2, 0) * Vector3.forward * Speed * dt;
             if (Clear(q, y2) || Speed < 0 && Free(Pin(q, y2, 1.2f)) || !Clear(p, yaw)) { yaw = Mathf.Repeat(y2, 360); }
             else if (Clear(p, y2)) { yaw = Mathf.Repeat(y2, 360); q = p; Speed = Mathf.MoveTowards(Speed, 0.4f, 14 * dt); }
-            else { q = p; if (Speed > 1.5f) Bumped = Speed; Speed = 0; }
+            else
+            {
+                q = p; if (Speed > 1.5f) Bumped = Speed; Speed = 0;
+                // Nose against a column: it works its way round the nearer side while you keep pushing.
+                if (push > 0 && !back) for (int a = 10; a <= 70; a += 10)
+                {
+                    int s = Way(p, yaw + a) ? 1 : Way(p, yaw - a) ? -1 : 0; if (s == 0) continue;
+                    float y3 = Mathf.MoveTowards(yaw, yaw + s * a, 60 * dt); var r = p + Quaternion.Euler(0, y3, 0) * Vector3.forward * 0.9f * dt; yaw = Mathf.Repeat(y3, 360); if (Clear(r, y3)) q = r; break;
+                }
+            }
             Move(q, dt); rider.transform.SetPositionAndRotation(new Vector3(q.x, 0, q.z), Quaternion.Euler(0, yaw, 0));
             return true;
         }

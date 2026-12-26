@@ -83,7 +83,7 @@ namespace PocketPet
                 yield return Use(w.St["vests"], "Put on a crew vest"); Check("wearing the vest", Save.top == VestTop && InVest); Look(90, 6); yield return snap(n + "4-in-the-vest", 0.8f);
                 yield return Go(w, 63, 41, 60, 6); yield return Use(w.Boss, "Talk to Marge"); yield return snap(n + "5-marge", 0.6f);
                 yield return Use(w.St["keys"], "Take the key with the green tag"); Check("got the key", Save.underKey);
-                yield return Use(w.St["swap"], "Swap a suitcase"); yield return snap(n + "6-swap-dial", 1.2f); Check("the bags are shown", Hud.Dial != null); Hud.CloseModal(); int cash = (int)Save.money; SwapFor(1); Check("something in it", Save.money > cash, "$" + ((int)Save.money - cash));
+                yield return Use(w.St["swap"], "Swap a suitcase"); yield return Until(() => !Photo.Busy, 20); yield return snap(n + "6-swap-dial", 1.2f); Check("the bags are shown", Hud.Dial != null); Hud.CloseModal(); int cash = (int)Save.money; SwapFor(1); Check("something in it", Save.money > cash, "$" + ((int)Save.money - cash));
                 yield return Go(w, 34, 27, 0, 8); yield return Use(w.St["tug"], "Drive the tug"); Check("driving the tug", OnTug); yield return snap(n + "7-tug", 1);
                 yield return TugAround(w, snap, n, Check);
                 yield return Go(w, 42, 37.4f, 0, 6); UnderPanel(w); yield return snap(n + "9-elevator-buttons", 0.8f); Check("the panel is up", LiftPanel.IsOpen); Hud.CloseModal(); Save.underWays &= ~4;

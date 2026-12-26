@@ -271,7 +271,7 @@ namespace PocketPet
             d.Box(frame, V(0, 1.08f, 0), V(1.16f, 2.16f, 0.06f), 0, 0.5f); d.Box(steel, V(0, 1.03f, 0.05f), V(0.96f, 2.02f, 0.06f), 0, 0.5f);
             d.Box(Shapes.Glow(Shapes.Hex("#CFE9FF")), V(0, 1.55f, 0.09f), V(0.4f, 0.4f, 0.02f), 0, 0.5f); d.Tube(frame, V(0.36f, 0.95f, 0.1f), V(0.36f, 1.2f, 0.1f), 0.018f, 8);
             StairDoor = d.Build(root, "Stair door", false).transform; StairDoor.position = P(6, -80, 6);
-            StairLamp = UnderLamp(6, 2, 6, "#FFC774", 7, 2.2f);
+            StairLamp = UnderLamp(6, 2, 6, "#FFC774", 9, 5);
         }
 
         // ---------- The bag belt ----------
@@ -358,7 +358,7 @@ namespace PocketPet
             k = new Kit(); PlateWall(k, P(6, -8, 6), 24, false, 0);
             yield return null;
             Band(k, "Drum", 2, Vector3.up);
-            UnderLamp(6, 2.4f, 6, "#8FB4FF", 5, 1.7f);
+            UnderLamp(6, 2.4f, 6, "#A9C4FF", 6, 3);
         }
 
         // ---------- A lizard on a wall ----------

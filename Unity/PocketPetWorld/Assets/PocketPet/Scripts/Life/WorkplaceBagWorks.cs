@@ -311,7 +311,7 @@ namespace PocketPet
             for (int i = 0; i < 7; i++)
             {
                 float z = 39.2f + i * 0.6f; var m = i % 3 == 1 ? orange : vest; k.Tube(rail, P(2.07f, 1.75f, z), P(2.2f, 1.78f, z), 0.012f, 6);
-                foreach (var s in new[] { -0.12f, 0.12f }) { k.Box(m, P(2.17f, 1.36f, z + s), V(0.09f, 0.66f, 0.2f), 0, 0.5f, true, true); k.Box(m, P(2.17f, 1.72f, z + s * 0.8f), V(0.07f, 0.1f, 0.09f), 0, 0.5f); foreach (var y in new[] { 1.2f, 1.4f }) k.Box(band, P(2.17f, y, z + s), V(0.1f, 0.05f, 0.205f), 0, 0.5f); }
+                foreach (var s in new[] { -0.12f, 0.12f }) { k.Box(m, P(2.17f, 1.36f, z + s), V(0.09f, 0.66f, 0.2f), 0, 0.5f, true, true); k.Box(m, P(2.17f, 1.72f, z + s * 0.8f), V(0.07f, 0.1f, 0.09f), 0, 0.5f); foreach (var y in new[] { 1.2f, 1.4f }) k.Box(band, P(2.17f, y, z + s), V(0.12f, 0.05f, 0.22f), 0, 0.5f); }
                 k.Dome(i % 2 == 0 ? vest : orange, P(2.2f, 1.98f, z), 0.13f, 0.11f, 12, 4);
             }
             var g = Group("Vests", V(2.2f, 0, 41)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.4f, 0); b.size = V(0.5f, 1.4f, 4.4f);
