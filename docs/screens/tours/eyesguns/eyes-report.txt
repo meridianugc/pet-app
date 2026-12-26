@@ -1,5 +1,5 @@
 PASS  first person is what you start with
-PASS  street: through your eyes  (eye (0.10, 1.67, 0.01))
+PASS  street: through your eyes  (eye (0.10, 1.67, 0.00))
 PASS  no weapon at all: the Fire button is there
 PASS  no weapon at all: pressing it draws nothing
 PASS  lost every gun to an arrest: one comes back  (1 guns, 90 rounds)
@@ -12,6 +12,32 @@ PASS  busted while dealing: a pistol comes back too  (1 guns)
 PASS  a gun without Vic's number: the Fire button is there
 PASS  without Vic: the Fire button draws the gun and shoots  (rounds 60 to 55)
 PASS  never had a gun, no Vic: a clean screen
+PASS  an old save doesn't know about it yet
+PASS  it loads up  (20 guns, rounds 600/1200/240/1500)
+PASS  only once
+PASS  nobody who was never arrested gets them
+PASS  the Fire button is there
+PASS  loaded up: the Fire button draws the gun and shoots  (rounds 1500 to 1493)
+PASS  Makarov PM: the Fire button draws the gun and shoots  (rounds 600 to 596)
+PASS  Glock 17: the Fire button draws the gun and shoots  (rounds 596 to 591)
+PASS  Colt M1911A1: the Fire button draws the gun and shoots  (rounds 591 to 587)
+PASS  Desert Eagle .50: the Fire button draws the gun and shoots  (rounds 587 to 584)
+PASS  Colt Python: the Fire button draws the gun and shoots  (rounds 584 to 581)
+PASS  S&W Model 29: the Fire button draws the gun and shoots  (rounds 581 to 578)
+PASS  H&K MP5: the Fire button draws the gun and shoots  (rounds 1200 to 1191)
+PASS  Uzi: the Fire button draws the gun and shoots  (rounds 1191 to 1181)
+PASS  FN P90: the Fire button draws the gun and shoots  (rounds 1181 to 1171)
+PASS  MAC-10: the Fire button draws the gun and shoots  (rounds 1171 to 1161)
+PASS  Franchi SPAS-12: the Fire button draws the gun and shoots  (rounds 240 to 237)
+PASS  Benelli M4: the Fire button draws the gun and shoots  (rounds 237 to 233)
+PASS  Sawn-off double barrel: the Fire button draws the gun and shoots  (rounds 233 to 231)
+PASS  Colt M4A1: the Fire button draws the gun and shoots  (rounds 1493 to 1486)
+PASS  AK-47: the Fire button draws the gun and shoots  (rounds 1486 to 1479)
+PASS  FN SCAR-H: the Fire button draws the gun and shoots  (rounds 1479 to 1472)
+PASS  Accuracy International AWM: the Fire button draws the gun and shoots  (rounds 1472 to 1471)
+PASS  Barrett M82: the Fire button draws the gun and shoots  (rounds 1471 to 1469)
+PASS  FN M249 SAW: the Fire button draws the gun and shoots  (rounds 1469 to 1461)
+PASS  PKM: the Fire button draws the gun and shoots  (rounds 1461 to 1451)
 PASS  an arrest leaves your guns  (2 guns)
 PASS  after the arrest the Fire button is there
 PASS  after the arrest: the Fire button draws the gun and shoots  (rounds 60 to 56)
