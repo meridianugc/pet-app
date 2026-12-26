@@ -1,0 +1,10 @@
+-- elevator to level 4
+PASS  elevator to level 4 started
+PASS  elevator to level 4 finished  (20.7 s, 9.8 s out of sight)
+PASS  elevator to level 4: out of sight at least 4 s
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 175 ms)
+PASS  elevator to level 4: feet on the floor  (0.00)
+PASS  elevator to level 4: standing where you can walk
+FAIL  three guards
+PASS  wearing the robe
+ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.Life+<UnderShots>d__6166.MoveNext () (at <66d0c29946ab497cac6bbadfa29c004d>:0)
