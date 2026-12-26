@@ -68,6 +68,7 @@ namespace PocketPet
                 var c = new Vector2Int((int)O.x + 49, (int)O.z + 25); FreeGate = new BarGate { Leaf = g.transform, Shut = g.transform.position, Slide = V(0, 0, 1.0f), A = c - Vector2Int.right, B = c }; Gates.Add(FreeGate); SetGate(FreeGate, false, true);
                 var door = Group("Exit door", V(51.9f, 0, 25.5f)); Town.Fit.Door(door.transform, Vector3.zero, 90, "#4A555E", true, "EXIT", "#1F9D5C"); Freedom = Exit = MakeThing(door, "exit", "Way out", V(50.9f, 0, 25.5f), 90); yield return null;
             }
+            Put(new[] { "kitchenBar" }, V(50.6f, 0, 26.85f), 180, V(1.7f, 1.05f, 0.55f)); Put(new[] { "computerScreen" }, V(51.1f, 1.05f, 26.9f), 0, V(0.5f, 0.4f, 0.18f), false);      // the visitors' desk
             Put(new[] { "bench" }, V(33.6f, 0, 27.55f), 180, V(2.2f, 0.46f, 0.42f)); Put(new[] { "caseBoard" }, V(40.5f, 1.0f, 22.16f), 0, V(2.0f, 1.1f, 0.06f), false); foreach (var (x, t) in new[] { (30.5f, "CANTEEN"), (44.5f, "LAUNDRY") }) Town.Sign(P(x, 2.72f, 27.86f), 180, t, "#4A555E", 1.7f, 0.32f, root); Town.Sign(P(37.5f, 2.72f, 22.14f), 0, "YARD", "#4A555E", 1.2f, 0.32f, root); Town.Sign(P(24.14f, 2.72f, 25.5f), 90, "BLOCK A", "#4A555E", 1.5f, 0.32f, root); yield return null;
 
             // ----- The canteen: x 24-38, z 28-42 -----

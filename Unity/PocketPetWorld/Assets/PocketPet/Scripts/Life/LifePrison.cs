@@ -48,7 +48,7 @@ namespace PocketPet
         /// Through the gate. fresh: the first time, off the bus; otherwise the game was closed while you were in here.
         void GoInside(bool fresh)
         {
-            InOrange(true); ArmyKit.Clear(You.Look); hourWas = HourOf(Save.minute); truckWas = TruckIn(Save.minute); dukeTried = freeTold = ventOpen = false; breakAt = -1; exposed = 0; if (fresh) { Save.washLoads = 0; Save.holdTill = 0; }
+            InOrange(true); selfFuse = -1; selfHole = false; ArmyKit.Clear(You.Look); hourWas = HourOf(Save.minute); truckWas = TruckIn(Save.minute); dukeTried = freeTold = ventOpen = false; breakAt = -1; exposed = 0; if (fresh) { Save.washLoads = 0; Save.holdTill = 0; }
             PenActs(); FillPrison(); bool night = hourWas == Hour.Night; var cell = pen.P0(Workplace.MyCell * 3 + 1.5f, 0, 39.4f); pen.Tunnel(Save.tunnel); Doors(true);
             if (fresh && !night) { StepInto(pen, pen.P0(47.4f, 0, 25.5f), 270); NpcLine(cons[Inmates.Length].Look, "Straight ahead. A4. Eyes front.", 3.5f); Toast("Block A, cell four. Work takes hours off your time"); } else { StepInto(pen, cell, 180); }
         }
@@ -58,7 +58,7 @@ namespace PocketPet
             var p = pen; if (p.Exit.Acts.Count > 0) return; p.Exit.Add(new Act { Name = "Walk out", Minutes = 0, Blocked = s => AbsMinute < s.jailUntil ? "Not yet" : null, OnDone = l => l.ServedTime() });
             p.HoldBunk.Add(new Act { Name = "Sleep", Minutes = 1440, Main = Need.Energy, Gain = 11, Pose = Pose.Lie, Asleep = true, Blocked = s => HourOf(s.minute) == Hour.Night || s.minute >= 17 * 60 || s.holdTill > (long)s.day * 1440 + (long)s.minute || s[Need.Energy] < 45 ? null : "Not with the lights on and everybody yelling. After dinner" });
             p.Toilet.Add(new Act { Name = "Use the toilet", Minutes = 5, Main = Need.Bladder, Gain = 1200, Pose = Pose.Stand }); p.Toilet.Add(new Act { Name = "Wash up", Minutes = 12, Main = Need.Hygiene, Gain = 240, Move = "Wipe" });
-            p.WallPhone.Add(new Act { Name = "Call someone", Minutes = 15, Main = Need.Social, Gain = 180, Move = "Call", Line = "It's me. Yeah. From here." });
+            p.WallPhone.Add(new Act { Name = "Call someone", Minutes = 15, Main = Need.Social, Gain = 180, Move = "Call", Line = "It's me. Yeah. From here." }); p.WallPhone.Add(new Act { Name = "Call the crew", Minutes = 5, Move = "Call", Line = "Tell them to bring the big one.", Blocked = s => CrewBlocked(), OnDone = l => l.CallCrew() });
             p.Counter.Add(new Act { Name = "Get a tray", Minutes = 18, Main = Need.Hunger, Gain = 230, Prop = "plate", Done = "It was beige. All of it", Blocked = s => Meal(HourOf(s.minute)) ? null : "Closed until the next bell" });
             p.YardBench.Add(new Act { Name = "Lift", Minutes = 30, Main = Need.Fun, Gain = 40, Trains = Skill.Fitness, Xp = 95, Move = "Lift" }); p.YardBag.Add(new Act { Name = "Work the bag", Minutes = 25, Main = Need.Fun, Gain = 50, Trains = Skill.Fighting, Xp = 85, Move = "Box" }); p.Hoop.Add(new Act { Name = "Shoot hoops", Minutes = 25, Main = Need.Fun, Gain = 150, Trains = Skill.Fitness, Xp = 45, Move = "Push" });
         }
@@ -73,11 +73,11 @@ namespace PocketPet
         void OutThrough(Vector3 at, float yaw) { ClearBrawls(); PutSheets(); EmptyPrison(); var w = pen; pen = null; ShopIn = null; StepOutside(at, yaw); if (w != null) TakeDown(ref w); Rig.Bounds = Town.CamBounds; sentenceCard.gameObject.SetActive(false); prisonUi.gameObject.SetActive(false); }
 
         /// Out the other way.
-        IEnumerator Escape(bool truck)
+        IEnumerator Escape(bool truck, bool wall = false)
         {
-            cuffed = true; yield return Curtain(1, 0.4f); if (truck) { Sfx("gate_slide", 0.8f); yield return new WaitForSecondsRealtime(1.1f); }
-            Save.owedDays = Mathf.Clamp(Mathf.CeilToInt((Save.jailUntil - AbsMinute) / 1440f), 1, 5); Save.jail = ""; Save.prisonTerms++; Save.sentence = 0; System.Array.Clear(Save.raps, 0, Save.raps.Length); Save.raps[(int)Crime.Running] = 2; Save.rapDay = Save.day; Save.cellPhone = false; Save.spoon = false; if (!truck) Save.tunnel = 0.2f;
-            OutThrough(truck ? Town.PrisonRoad : Town.PrisonDitch, truck ? 0 : Town.PrisonDitchYaw); yield return Curtain(0, 0.5f); cuffed = false; bool night = HourOf(Save.minute) == Hour.Night || Save.minute > 20 * 60; stickCallAt = -1; CallItIn(truck ? 45 : night ? 32 : 16, truck || night ? 2 : 3, "That's the siren. They've counted heads."); Toast(truck ? "You're out. They count at the next bell. Get out of the orange." : "Fresh air. Run."); Haptics.Hit(0.4f);
+            cuffed = true; if (!wall) yield return Curtain(1, 0.4f); if (truck) { Sfx("gate_slide", 0.8f); yield return new WaitForSecondsRealtime(1.1f); }
+            Save.owedDays = Mathf.Clamp(Mathf.CeilToInt((Save.jailUntil - AbsMinute) / 1440f), 1, 5); Save.jail = ""; Save.prisonTerms++; Save.sentence = 0; System.Array.Clear(Save.raps, 0, Save.raps.Length); Save.raps[(int)Crime.Running] = 2; Save.rapDay = Save.day; Save.cellPhone = false; Save.spoon = false; if (!truck && !wall) Save.tunnel = 0.2f;
+            breakHoleIn = null; selfFuse = -1; OutThrough(wall ? BreakWall + Vector3.back * 1.9f : truck ? Town.PrisonRoad : Town.PrisonDitch, wall ? 180 : truck ? 0 : Town.PrisonDitchYaw); if (wall) { cuffed = false; SelfGetaway(); yield break; } yield return Curtain(0, 0.5f); cuffed = false; bool night = HourOf(Save.minute) == Hour.Night || Save.minute > 20 * 60; stickCallAt = -1; CallItIn(truck ? 45 : night ? 32 : 16, truck || night ? 2 : 3, "That's the siren. They've counted heads."); Toast(truck ? "You're out. They count at the next bell. Get out of the orange." : "Fresh air. Run."); Haptics.Hit(0.4f);
         }
 
         /// The game was closed while you were in a cell: straight back to it.
@@ -186,6 +186,12 @@ namespace PocketPet
         }
         bool InCell => pen != null && Mathf.Abs(You.transform.position.x - pen.O.x - (Workplace.MyCell * 3 + 1.5f)) < 1.5f && You.transform.position.z - pen.O.z > 38;
 
+        /// The hour changed: everybody on to the next thing, in their own time.
+        void PenHours()
+        {
+            foreach (var c in cons) if (!c.Guard && c.Look != null && !Taken.On(c.Look) && !c.Look.Limp) { var theirs = TheirHour(c); if (theirs == c.H) continue; c.H = theirs; if (c.Look.TryGetComponent<PocketPet.Gesture>(out var g)) g.Clear(); Up(c); Assign(c); c.NextAt += Random.value * 5; }
+        }
+
         void PrisonTick(float dt)
         {
             var me = You.transform.position; float m = Save.minute; pen.GateTick(dt); var h = HourOf(m); bool asleep = You.Current != null && You.Current.Act.Asleep, truck = TruckIn(m);
@@ -194,13 +200,13 @@ namespace PocketPet
                 var was = hourWas; hourWas = h; Sfx("impactBell_heavy_000", 0.8f); Doors(false); if ((was == Hour.Night) != (h == Hour.Night)) Sfx("prison_door", 0.9f); if (was == Hour.Night && asleep) { You.ResetAll(); }
                 Toast(h switch { Hour.Breakfast => "Doors. Breakfast.", Hour.Work => "Work detail. Laundry's open, so is the yard.", Hour.Lunch => "Lunch.", Hour.Yard => "Yard time.", Hour.Dinner => "Dinner.", Hour.Free => "Dayroom. Two hours till lock-up.", _ => "Lock-up. Back in your cells." }); countAt = Time.time + 26;
             }
-            foreach (var c in cons) if (!c.Guard && c.Look != null && !Taken.On(c.Look) && !c.Look.Limp) { var theirs = TheirHour(c); if (theirs == c.H) continue; c.H = theirs; if (c.Look.TryGetComponent<PocketPet.Gesture>(out var g)) g.Clear(); Up(c); Assign(c); c.NextAt += Random.value * 5; }
+            PenHours();
             Doors(false); if (truck != truckWas) { truckWas = truck; if (truck) { Sfx("gate_slide", 0.5f); Toast("A truck's backing up to the laundry."); } }
             // Time's up.
             if (AbsMinute >= Save.jailUntil && !freeTold) { freeTold = true; if (asleep) You.ResetAll(); Save.holdTill = 0; Doors(false); Sfx("prison_door", 0.9f); var g = NearestGuard(me); if (g != null) NpcLine(g.Look, "A4! You're done. Follow the yellow line and collect your things.", 5); Toast("You're free. Follow the yellow line"); }
             // Lock-up, and you're not where you should be.
             if (h == Hour.Night && !InCell && !cuffed && Time.time > countAt && AbsMinute < Save.jailUntil && !ventOpen) { countAt = Time.time + 9999; StartCoroutine(BackToCell(null, "You deaf? Lock-up means lock-up.", 0)); }
-            for (int i = 0; i < cons.Count; i++) ConTick(cons[i], dt); FightWatch(dt); DukeTick(me); VentTick(me, dt); PrisonHud(me, asleep);
+            for (int i = 0; i < cons.Count; i++) ConTick(cons[i], dt); FightWatch(dt); DukeTick(me); VentTick(me, dt); SelfBreakTick(me, dt); PrisonHud(me, asleep);
             if (floored || dying) return; if (Save.hp <= 1) Save.hp = 20;
         }
 

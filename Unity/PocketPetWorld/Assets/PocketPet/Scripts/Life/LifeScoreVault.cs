@@ -10,7 +10,7 @@ namespace PocketPet
     /// down in the ninth chair and move that somebody count the money. Then it's sixteen meters straight down, and all the way back up.
     public partial class Life
     {
-        internal const int VaultScore = 8;
+        internal const int VaultScore = 9;
         const float TableRound = 2.35f;
         Workplace deepRoom, vaultSetFor, vaultLast; bool vaultSinking, vaultSunk, vaultRiding, deepOpen, deepOpening, vaultIdol, vaultLate, vaultCounted, vaultMotion, vaultWoken; float vaultFuse, vaultCount; GameObject vaultCharge; readonly int[] lizardOrder = { 0, 1, 2, 3 }; int lizardsDone; bool lizardBusy; Vector3 vaultSide;
 

@@ -25,7 +25,7 @@ namespace PocketPet
         void ScoreTick()
         {
             if (Town == null || Save.scores == null) return;
-            JewelTick(); BankRoomTick(); AceRoomTick(); VesperTick(); EvidenceTick(); GalaRoomTick(); CargoTick(); RailTick(); VaultRoomTick(); JobTick(); if (ScoreOn) { ShowScoreButton(null); return; }
+            JewelTick(); BankRoomTick(); AceRoomTick(); VesperTick(); EvidenceTick(); GalaRoomTick(); CargoTick(); RailTick(); VaultRoomTick(); BreakRoomTick(); JobTick(); if (ScoreOn) { ShowScoreButton(null); return; }
             for (int i = 0; i < BigScores.Length; i++) TalkTick(i, Score(i));
             TableTick(); int tip = NextTip(); if (tip >= 0) HearScore(tip);
             CaseTick(); GearTick(SC);
@@ -213,7 +213,7 @@ namespace PocketPet
         void OpenTable()
         {
             if (tableOpen) return; if (NotYet(sc) != null) foreach (int i in KnownScores()) if (NotYet(i) == null) { sc = i; break; }
-            tableOpen = true; var s = SC; if (s.approach < 0) s.approach = 0; if (s.driver < 0) s.driver = 0; if (s.partner < 0 || ScoreHand.All[s.partner].Does != PartnerFor(s.approach)) s.partner = ScoreHand.Of(PartnerFor(s.approach))[0];
+            tableOpen = true; var s = SC; if (s.approach < 0) s.approach = 0; if (s.driver < 0 || s.driver == InsideNow) s.driver = FreeHands(ScoreHand.Job.Driver)[0]; if (s.partner < 0 || s.partner == InsideNow || ScoreHand.All[s.partner].Does != PartnerFor(s.approach)) s.partner = FreeHands(PartnerFor(s.approach))[0];
             You.ResetAll(); You.gameObject.SetActive(false); Hud.CloseMenu(); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 50; tableUi = Ui.Rect("Plan", Hud.Root); Ui.Stretch(tableUi); Hud.Safe.gameObject.SetActive(false); var bottom = new Vector2(0.5f, 0); var mid = new Vector2(0.5f, 0.5f);
             string[] art = Plan.WayArt, name = Plan.WayName; if (KnownScores().FindAll(i => NotYet(i) == null).Count > 1) { Round(tableUi, "map", Hud.Glass, Color.white, 96, NextModel, out var other); Ui.Place(other.rectTransform, new Vector2(0, 1), mid, new Vector2(120, -90), Vector2.one * 96); }
             Lit(tableUi, Plan.Place.ToUpperInvariant(), 44, Color.white, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(900, 60));
@@ -230,15 +230,15 @@ namespace PocketPet
         }
 
         void NextModel() { var l = KnownScores().FindAll(i => NotYet(i) == null); int at = l.IndexOf(sc); CloseTable(); sc = l[(at + 1) % l.Count]; OpenTable(); }
-        void PickWay(int n) { var s = SC; s.approach = n; s.partner = ScoreHand.Of(PartnerFor(n))[0]; Sfx("ui_click_002", 0.5f); ShowPlan(); }
-        void FlipHand(int side, int by) { var s = SC; int now = side == 0 ? s.driver : s.partner; var l = ScoreHand.Of(ScoreHand.All[now].Does); int i = Array.IndexOf(l, now); now = l[(i + by + l.Length) % l.Length]; if (side == 0) s.driver = now; else s.partner = now; Sfx("ui_click_002", 0.5f); ShowPlan(); }
+        void PickWay(int n) { var s = SC; s.approach = n; s.partner = FreeHands(PartnerFor(n))[0]; Sfx("ui_click_002", 0.5f); ShowPlan(); }
+        void FlipHand(int side, int by) { var s = SC; int now = side == 0 ? s.driver : s.partner; var l = FreeHands(ScoreHand.All[now].Does); int i = Array.IndexOf(l, now); now = l[(i + by + l.Length) % l.Length]; if (side == 0) s.driver = now; else s.partner = now; Sfx("ui_click_002", 0.5f); ShowPlan(); }
 
         void ShowPlan()
         {
             var s = SC; for (int i = 0; i < 3; i++) { bool on = i == s.approach; planChips[i].color = on ? Hud.Gold : Hud.Glass; planChips[i].rectTransform.localScale = Vector3.one * (on ? 1.12f : 0.94f); }
             for (int e = 0; e < 2; e++)
             {
-                int who = e == 0 ? s.driver : s.partner; var h = ScoreHand.All[who]; handName[e].text = h.Name.ToUpperInvariant(); handLine[e].text = h.Weak; handCut[e].text = Mathf.RoundToInt(h.Cut * 100) + "%"; for (int p = 0; p < 5; p++) handPips[e, p].color = p < Mathf.RoundToInt(h.Skill * 5) ? Hud.Mint : new Color(1, 1, 1, 0.22f);
+                int who = e == 0 ? s.driver : s.partner; var h = ScoreHand.All[who]; handName[e].text = h.Name.ToUpperInvariant(); handLine[e].text = h.Weak; handCut[e].text = Mathf.RoundToInt(CutOf(who) * 100) + "%"; for (int p = 0; p < 5; p++) handPips[e, p].color = p < Mathf.RoundToInt(h.Skill * 5) ? Hud.Mint : new Color(1, 1, 1, 0.22f);
                 if (handShown[e] == who && handBody[e] != null) continue; handShown[e] = who; if (handBody[e] != null) Destroy(handBody[e].gameObject);
                 var a = handBody[e] = SpawnHand(h, SecretRoom.transform); var at = SecretRoom.PlanTable.transform.position + new Vector3(e == 0 ? -0.95f : 0.95f, 0, 1.55f); at.y = SecretRoom.PlanTable.Stand.y; a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, e == 0 ? 168 : 192, 0)); HandsOf(a).Set(e == 0 ? PocketPet.Gesture.Kind.Arms : PocketPet.Gesture.Kind.Point, OnTable(11, 1, 5)); if (tableUi != null && scoreSaid != who) { scoreSaid = who; Voice.Of(a, h.Says, a.transform.position, true); Hud.Say(h.Name + ": " + h.Says, Hud.Gold, 3); }
             }
