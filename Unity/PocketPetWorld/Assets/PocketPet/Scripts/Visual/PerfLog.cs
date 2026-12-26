@@ -204,14 +204,16 @@ namespace PocketPet
         /// turns out too much for the phone, it waits twice as long before trying again.
         void Judge()
         {
-            // A steady 40 is smooth enough to keep everything on. So is what a hot phone is held to: that isn't the look's fault.
-            slow = Fps < (Pace.Target == 40 || Pace.Most == 40 ? 37 : Pace.Most == 30 ? 27 : 46) ? slow + 1 : Mathf.Max(0, slow - 2);
-            good = Fps > 56 && Heat < 2 ? good + 1 : 0;
+            // Behind means a slower beat than the phone's heat allows, or not even keeping that one.
+            slow = Pace.Target < Pace.Most || Fps < Pace.Target * 0.85f ? slow + 1 : Mathf.Max(0, slow - 2);
+            // A warm phone soon slows itself down. Drawing fewer dots now keeps it from getting that far.
+            if (Heat >= 1 && Tier == 0) slow = 10;
+            good = Fps > 56 && Heat == 0 ? good + 1 : 0;
             if (slow >= 10 && Tier < 2)
             {
                 if (Time.unscaledTime - turnedUp < 90) patience = Mathf.Min(patience * 2, 960);
                 slow = 0; good = 0; Tier++; Pace.Lighter();
-                Write("too slow, look turned down to " + Tier);
+                Write((Heat >= 1 && Tier == 1 ? "warm" : "too slow") + ", drawn at " + Lighting.Scales[Tier] * 100 + "% from here (look " + Tier + ")");
             }
             else if (good >= patience && Tier > Best)
             {

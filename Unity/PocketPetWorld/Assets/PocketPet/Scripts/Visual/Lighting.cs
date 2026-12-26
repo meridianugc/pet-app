@@ -144,8 +144,21 @@ namespace PocketPet
             if (tier == tierNow) return;
             tierNow = tier;
             asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
-            asset.renderScale = tier >= 2 ? 0.82f : 1f;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
+        }
+
+        /// How much of the screen's own dots the game is drawn at, look by look. FSR brings it back up to the screen's
+        /// dots with the edges kept sharp; words and buttons are always drawn at full size.
+        public static readonly float[] Scales = { 0.9f, 0.8f, 0.7f };
+        static float scaleNow = -1;
+
+        public static void Sharp(int tier) => DrawAt(Scales[Mathf.Clamp(tier, 0, 2)]);
+
+        public static void DrawAt(float scale)
+        {
+            if (scale == scaleNow || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)) return;
+            scaleNow = scale; asset.renderScale = scale;
+            asset.upscalingFilter = scale < 1 ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         }
 
         // ---------- What each part costs (ChipTest) ----------
@@ -156,9 +169,8 @@ namespace PocketPet
 
         public static readonly string[] Trials =
         {
-            "edge pass low", "edge pass off", "no bad-pixel check", "no glow", "no corner shading", "shadow map 2048",
-            "two shadow slices", "hard shadows", "no shadows", "2x edges", "picture 82%", "picture 50%",
-            "both shadings as in 380", "corner shading as in 380", "corner shading at half size",
+            "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "no grass", "2x edges",
+            "two shadow slices", "hard shadows", "edge pass off", "no glow",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -169,25 +181,19 @@ namespace PocketPet
             if (which < 0 || asset == null || view == null) return;
             switch (which)
             {
-                case 0: { var was = view.antialiasingQuality; view.antialiasingQuality = AntialiasingQuality.Low; undo = () => view.antialiasingQuality = was; break; }
-                case 1: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
-                case 2: { bool was = view.stopNaN; view.stopNaN = false; undo = () => view.stopNaN = was; break; }
-                case 3: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
-                case 4:
+                case 0:
                     foreach (var data in asset.rendererDataList)
                         foreach (var f in data.rendererFeatures)
                             if (f is ScreenSpaceAmbientOcclusion && f.isActive) { var ssao = f; ssao.SetActive(false); undo += () => ssao.SetActive(true); }
                     break;
-                case 5: { int was = asset.mainLightShadowmapResolution; asset.mainLightShadowmapResolution = 2048; undo = () => asset.mainLightShadowmapResolution = was; break; }
-                case 6: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
-                case 7: { var was = Sun.shadows; Sun.shadows = LightShadows.Hard; undo = () => Sun.shadows = was; break; }
-                case 8: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
-                case 9: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
-                case 10: { float was = asset.renderScale; asset.renderScale = 0.82f; undo = () => asset.renderScale = was; break; }
-                case 12: FastShade(false); undo = () => FastShade(true); break;
-                case 13: Corners("Samples", 1); undo = () => Corners("Samples", 2); break;
-                case 14: Corners("Downsample", true); undo = () => Corners("Downsample", false); break;
-                case 11: { float was = asset.renderScale; asset.renderScale = 0.5f; undo = () => asset.renderScale = was; break; }
+                case 1: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
+                case 2: case 3: case 4: { float was = asset.renderScale; asset.renderScale = which == 2 ? 1 : which == 3 ? 0.7f : 0.5f; undo = () => asset.renderScale = was; break; }
+                case 5: Meadow.Hidden = true; undo = () => Meadow.Hidden = false; break;
+                case 6: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
+                case 7: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
+                case 8: { var was = Sun.shadows; Sun.shadows = LightShadows.Hard; undo = () => Sun.shadows = was; break; }
+                case 9: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
+                case 10: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
             }
         }
 

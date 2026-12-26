@@ -48,6 +48,9 @@ namespace PocketPet
             if (I != null) I.drawnAt = Vector3.one * 1e6f;
         }
 
+        /// For measuring what the grass costs (ChipTest).
+        public static bool Hidden { get => I != null && !I.gameObject.activeSelf; set { if (I != null) I.gameObject.SetActive(!value); } }
+
         /// Called every frame with where the player is. much 0 puts the grass away.
         public static void Tick(Vector3 at, float much)
         {

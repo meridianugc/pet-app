@@ -118,6 +118,9 @@ namespace PocketPet
             Check("your crew gets behind something", hid >= 2, hid + " of 3"); yield return Still("1118-crew"); var covered = allies.Find(a => a.HasHide); if (covered != null) { Look(covered.Pos + new Vector3(-2.6f, 1.8f, -2.4f), covered.Pos + Vector3.up * 0.8f, 55); yield return Still("1119-crew-cover"); Normal(); }
             float Mid() { float x = 0; int n = 0; foreach (var a in allies) if (a.Active) { x += a.Pos.x; n++; } return n > 0 ? x / n : 0; }
             orderOpen = true; orderDrag = new Vector2(0, 60); yield return Play(0.2f); yield return Still("1120-crew-dial"); orderOpen = false;
+            // Everyone back where they started: by now the Jacks may have come round the side, and there'd be nobody left to push toward.
+            for (int i = 0; i < allies.Count; i++) allies[i].Body.transform.position = street + new Vector3(-1.5f, 0, -1.6f + i * 1.6f);
+            { int k = 0; foreach (var f in foes) if (f.Active) { f.Body.transform.position = new Vector3(k * 1.8f, 0, -59 - k % 2 * 4); k++; } }
             float x0 = Mid(); GiveOrder(CrewOrder.Push); for (int i = 0; i < 120; i++) { Hold(); foreach (var a in allies) a.Hp = 100; yield return null; } float x1 = Mid(); float ahead = 99; foreach (var a in allies) foreach (var f in foes) if (f.Active) ahead = Mathf.Min(ahead, Vector3.Dot(f.Pos - a.Pos, pushWay));
             Check("push up: they go forward", x1 > x0 + 1.5f, (x1 - x0).ToString("0.0") + " m, way " + pushWay.ToString("0.0") + ", crew " + string.Join(" ", allies.ConvertAll(a => a.Pos.x.ToString("0"))) + ", them " + string.Join(" ", foes.ConvertAll(f => f.Pos.x.ToString("0"))) + ", nearest ahead " + ahead.ToString("0.0")); yield return Still("1121-push");
             GiveOrder(CrewOrder.Back); for (int i = 0; i < 120; i++) { Hold(); foreach (var a in allies) a.Hp = 100; yield return null; } float x2 = Mid(); Check("fall back: they come back", x2 < x1 - 1.5f, (x2 - x1).ToString("0.0") + " m");

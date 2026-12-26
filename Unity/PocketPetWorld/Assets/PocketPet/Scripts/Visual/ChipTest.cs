@@ -5,17 +5,17 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Finds out what each part of the picture costs the graphics chip on the phone it runs on. While the big
-    /// map covers a frozen game it switches one thing at a time for half a second, measures, and puts it back.
+    /// map covers a frozen game it switches one thing at a time off and on again, three times over, and measures both.
     /// Closing the map halts it; the next time the map opens it goes on. perf.txt gets the list once it's through.
     public class ChipTest
     {
-        const int SettleFrames = 12, Frames = 24;
+        const int SettleFrames = 8, Frames = 10, Rounds = 3;
 
         readonly FrameTiming[] timing = new FrameTiming[1];
         readonly List<string> found = new List<string>();
         readonly Action<string> write;
         int step, frame, counted;
-        double sum, normal;
+        double sum, normal, changed; int round;
         bool plain = true, running;
         float calm;
 
@@ -36,14 +36,17 @@ namespace PocketPet
             if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0) { sum += timing[0].gpuFrameTime; counted++; }
             if (frame < SettleFrames + Frames) return true;
             double ms = counted > 0 ? sum / counted : 0;
-            // The normal picture is measured again before each change, so a phone that slows down on the way doesn't blur the result.
-            if (plain) { normal = ms; plain = false; Begin(); return true; }
-            found.Add(Lighting.Trials[step] + " " + (ms - normal).ToString("+0.0;-0.0;0.0") + " of " + normal.ToString("0.0"));
+            // Normal and changed take turns: the chip changes its own speed all the time, and this way both get the same share of it.
+            if (plain) { normal += ms; plain = false; Begin(); return true; }
+            changed += ms;
+            if (++round < Rounds) { plain = true; Begin(); return true; }
+            found.Add(Lighting.Trials[step] + " " + ((changed - normal) / Math.Max(normal, 0.01) * 100).ToString("+0;-0;0") + "% of " + (normal / Rounds).ToString("0.0"));
+            round = 0; normal = changed = 0;
             plain = true;
             if (++step < Lighting.Trials.Length) { Begin(); return true; }
             Halt();
             Done = true;
-            write("CHIP TEST, ms each change makes: " + string.Join(", ", found));
+            write("CHIP TEST, what each change does to the chip's ms: " + string.Join(", ", found));
             return false;
         }
 
@@ -56,7 +59,8 @@ namespace PocketPet
 
         void Halt()
         {
-            running = false;
+            running = false; round = 0; normal = changed = 0;
+            if (step < Lighting.Trials.Length && found.Count > 0) write("CHIP TEST so far: " + string.Join(", ", found));
             Lighting.Trial(-1);
         }
     }
