@@ -1,0 +1,56 @@
+-- elevator to level 5
+PASS  elevator to level 5 started
+PASS  elevator to level 5 finished  (17.0 s, 6.4 s out of sight)
+PASS  elevator to level 5: out of sight at least 4 s
+PASS  elevator to level 5: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 166 ms)
+PASS  elevator to level 5: feet on the floor  (0.00)
+PASS  elevator to level 5: standing where you can walk
+PASS  no pass, no train
+PASS  the pass opens it
+-- stairs to the Ark
+PASS  stairs to the Ark started
+PASS  stairs to the Ark finished  (22.1 s, 17.0 s out of sight)
+PASS  stairs to the Ark: out of sight at least 4 s
+PASS  stairs to the Ark: nothing down here borrows a shape from the town  (0 )
+PASS  stairs to the Ark: on level 6  (at (13.5, 0.0, 16.4), longest piece 27 ms)
+PASS  stairs to the Ark: feet on the floor  (0.00)
+PASS  stairs to the Ark: standing where you can walk
+PASS  no more lamps lit than a phone draws  (23 lit)
+PASS  the door is shut to strangers
+PASS  photo 6
+PASS  the blast door opens
+PASS  can walk to clock4
+PASS  can walk to fountain
+PASS  can walk to arkpond
+PASS  farm: built and open as you walk up  (0.3 s after standing at the door)
+PASS  farm: you can walk in to produce
+PASS  farm: lamps  (23 lit)
+PASS  stage: built and open as you walk up  (0.3 s after standing at the door)
+PASS  stage: you can walk in to show
+PASS  stage: you can walk in to sing
+PASS  stage: lamps  (23 lit)
+PASS  pool: built and open as you walk up  (0.3 s after standing at the door)
+PASS  pool: you can walk in to swim
+PASS  pool: you can walk in to lounger
+PASS  pool: you can walk in to arktub
+PASS  pool: lamps  (24 lit)
+PASS  suite: built and open as you walk up  (0.3 s after standing at the door)
+PASS  suite: you can walk in to arkdesk
+PASS  suite: you can walk in to arkbed
+PASS  suite: you can walk in to arkbath
+PASS  suite: you can walk in to arkshower
+PASS  suite: you can walk in to arkkitchen
+PASS  suite: you can walk in to arksofa
+PASS  suite: you can walk in to arkwardrobe
+PASS  suite: you can walk in to arkwindow
+PASS  suite: you can walk in to arksafe
+PASS  suite: lamps  (23 lit)
+PASS  no wing takes longer than a walk to the door  (0.3 s)
+PASS  sat down for the show
+PASS  they tip  ($1800)
+FAIL  out of the pool on your feet
+PASS  it isn't yours yet
+PASS  the suite's for sale
+PASS  can pick Suite 4  (Yours until the world ends, and a good while after.)
+ERROR KeyNotFoundException: The given key 'arkbed' was not present in the dictionary.  @ System.Collections.Generic.Dictionary`2[TKey,TValue].get_Item (TKey key) (at <5f09107de5d04cda937f8be8ae65a848>:0)
