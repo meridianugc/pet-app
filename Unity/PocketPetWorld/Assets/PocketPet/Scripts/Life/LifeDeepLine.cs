@@ -99,7 +99,7 @@ namespace PocketPet
             if (pine) { var rng = new System.Random(9); var rock = PocketPet.Surf.Get("dirt", "#77736A", 0.4f); foreach (var (x, y, z, r) in new[] { (-2.7f, 0.2f, -0.4f, 0.9f), (2.8f, 0.1f, -0.2f, 1.0f), (-2.5f, 1.4f, 0.8f, 1.0f), (2.6f, 1.5f, 1.1f, 1.1f), (-1.6f, 3.4f, 1.4f, 0.9f), (0.3f, 3.6f, 1.8f, 1.1f), (1.9f, 3.3f, 1.2f, 0.8f), (-3.2f, -0.1f, -1.2f, 0.5f), (3.3f, -0.1f, -1.2f, 0.45f) }) Boulder(k, rock, V(x, y, z), r, rng); }
             else { foreach (var s in new[] { -1, 1 }) { k.Tube(steel, V(s * 2.35f, -0.2f, 0.4f), V(s * 2.35f, 2.5f, 0.4f), 0.13f, 12); k.Tube(steel, V(s * 2.35f, 2.5f, 0.4f), V(s * 1.9f, 2.8f, 0.4f), 0.13f, 12); foreach (var y in new[] { 0.6f, 1.8f }) k.Tube(dark, V(s * 2.35f, y, 0.4f), V(s * 2.35f, y + 0.1f, 0.4f), 0.17f, 12); } }
             k.Build(root, "Deep Line door", true, true);
-            Town.Sign(root.TransformPoint(V(0, 2.95f, -0.93f)), yaw, pine ? "MOUNTAIN SERVICE  ·  KEEP OUT" : "PUMP ROOM 9  ·  KEEP OUT", "#20262B", 2.6f, 0.3f, root);
+            Town.Sign(root.TransformPoint(V(0, 2.95f, -0.99f)), yaw + 180, pine ? "MOUNTAIN SERVICE  ·  KEEP OUT" : "PUMP ROOM 9  ·  KEEP OUT", "#20262B", 2.6f, 0.3f, root);
             var l = new GameObject("Door light").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.localPosition = V(0, 2.5f, -1.8f); l.type = LightType.Point; l.range = 6; l.intensity = 1.4f; l.color = Shapes.Hex("#FFD9A0"); l.shadows = LightShadows.None;
         }
 
