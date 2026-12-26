@@ -88,7 +88,7 @@ namespace PocketPet
         /// No sky down here: each level has its own light, whatever the hour is up top.
         void UnderLight()
         {
-            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.2f, 0.62f, wakeNow) : level == 1 ? 1 : 0.55f;
+            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.2f, 1.02f, wakeNow) : level == 1 ? 1 : 0.8f;
             RenderSettings.ambientSkyColor = new Color(0.60f, 0.62f, 0.66f) * dark; RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.52f) * dark; RenderSettings.ambientGroundColor = new Color(0.36f, 0.35f, 0.34f) * dark;
             if (Lighting.Sun != null) Lighting.Sun.intensity *= level == 1 ? 0.5f : 0;
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = 0.6f;
