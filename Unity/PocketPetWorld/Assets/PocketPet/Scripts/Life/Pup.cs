@@ -83,7 +83,7 @@ namespace PocketPet
 
         void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
 
-        void Play(string clip) { if (slots.ContainsKey(clip)) current = clip; }
+        public void Play(string clip) { if (slots.ContainsKey(clip)) current = clip; }
 
         void Update()
         {

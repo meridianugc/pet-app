@@ -28,7 +28,7 @@ namespace PocketPet
 
         /// Shops you can pull a gun in: anywhere with somebody behind a till. Not a place you own.
         Workplace tillRoom; bool tillHere;
-        bool ShopFight { get { if (ShopIn != tillRoom) { tillRoom = ShopIn; tillHere = ShopIn != null && !AtWork && airIn == null && !UnderFight && ShopIn.GetComponentInChildren<Keeper>(true) != null; } return tillHere && ShopIn != null && !rangeOn && !(bizIn != null && Save.empire.Get(bizIn) != null) && !(InRow && OwnsShop(bizIn.Substring(RowKey.Length))); } }
+        bool ShopFight { get { if (ShopIn != tillRoom) { tillRoom = ShopIn; tillHere = ShopIn != null && !AtWork && airIn == null && !UnderFight && (ShopIn.Id == "house" || ShopIn.GetComponentInChildren<Keeper>(true) != null); } return tillHere && ShopIn != null && !rangeOn && !(bizIn != null && Save.empire.Get(bizIn) != null) && !(InRow && OwnsShop(bizIn.Substring(RowKey.Length))); } }
 
         string PlaceOf(Avatar a) { var p = a.transform.position; return (bizIn ?? (ShopIn != null ? ShopIn.name : "")) + Mathf.RoundToInt(p.x / 6) + "," + Mathf.RoundToInt(p.z / 6); }
         int RobbedDaysAgo(string place) { int i = Save.robbed.LastIndexOf(place); return i < 0 || i >= Save.robbedDay.Count ? 999 : Save.day - Save.robbedDay[i]; }

@@ -35,7 +35,8 @@ namespace PocketPet
 
         public static Haul Make(Transform parent, string key, Vector3 at, float yaw, int cash = 0)
         {
-            if (!moulds.TryGetValue(key, out var mould) || mould == null) { mould = Shape(key); mould.SetActive(false); mould.hideFlags = HideFlags.HideInHierarchy; moulds[key] = mould; }
+            if (!moulds.TryGetValue(key, out var mould) || mould == null) { mould = Shape(key); mould.SetActive(false); mould.hideFlags = HideFlags.HideInHierarchy; foreach (var f in mould.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) f.sharedMesh.name = "Haul"; moulds[key] = mould;      // its own name: a room that's taken down frees the shapes named as the room's
+                }
             var go = Instantiate(mould, parent, false); go.name = All[Index(key)].Name; go.hideFlags = HideFlags.None; go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); go.SetActive(true);
             var s = go.AddComponent<Haul>(); s.Kind = All[Index(key)]; s.Cash = cash; return s;
         }

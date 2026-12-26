@@ -240,6 +240,7 @@ namespace PocketPet
         public bool permit;
         // Fist fights (LifeFists.cs): combinations the gym has taught you (bits), the record, and how black your eye is.
         public int stickups, muggings, picks; public List<string> robbed = new List<string>(); public List<int> robbedDay = new List<int>();    // hold-ups (LifeStickUp.cs), pockets (LifePockets.cs): where and when
+        public int breakins; public List<int> burgled = new List<int>(), burgledDay = new List<int>();
         public int[] loot = new int[12];                 // what you're carrying to the pawn shop, by Swag.All
         public int combos, fightsWon, fightsLost, knockedOut;
         public float eyeBruise;
