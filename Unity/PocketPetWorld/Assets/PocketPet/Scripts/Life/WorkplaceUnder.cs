@@ -278,7 +278,7 @@ namespace PocketPet
         IEnumerator StairShaftSteps()
         {
             SpiralTop = P(8.8f, 0, 8.8f); spiral = true; entryAt = Corner(1);
-            var wall = Surf.Get("ashlar", "#7D7468", 0.8f); var core = Surf.Get("brick", "#6E5748", 1); var pipe = Shapes.Mat(Shapes.Hex("#5C4A38"), 0.4f); var moss = Shapes.Mat(Shapes.Hex("#4E5A3C"), 0.1f);
+            var wall = Surf.Get("ashlar", "#7D7468", 0.8f); var core = Surf.Get("brick", "#6E5748", 1); var pipe = Shapes.Mat(Shapes.Hex("#5C4A38"), 0.4f); if (Id == "undermetro") { wall = Look.Tile("#E4DFD0", "#B4AC98", 0.5f); core = Look.Tile("#7A66A8", "#3A2F5C", 0.5f); } var moss = Shapes.Mat(Shapes.Hex("#4E5A3C"), 0.1f);
             const float lo = -26, hi = 13; float mid = (lo + hi) / 2, tall = hi - lo;
             var k = new Kit();
             k.Box(core, P(6, mid, 6), V(4, tall, 4), 0, 0.5f);
@@ -302,7 +302,7 @@ namespace PocketPet
             d.Box(frame, V(0, 1.08f, 0), V(1.16f, 2.16f, 0.06f), 0, 0.5f); d.Box(steel, V(0, 1.03f, 0.05f), V(0.96f, 2.02f, 0.06f), 0, 0.5f);
             d.Box(Shapes.Glow(Shapes.Hex("#CFE9FF")), V(0, 1.55f, 0.09f), V(0.4f, 0.4f, 0.02f), 0, 0.5f); d.Tube(frame, V(0.36f, 0.95f, 0.1f), V(0.36f, 1.2f, 0.1f), 0.018f, 8);
             StairDoor = d.Build(root, "Stair door", false).transform; StairDoor.position = P(6, -80, 6);
-            StairLamp = UnderLamp(6, 2, 6, Id == "underflood" ? "#BFE8C8" : "#FFC774", 9, 5);
+            StairLamp = UnderLamp(6, 2, 6, Id == "underflood" ? "#BFE8C8" : Id == "undermetro" ? "#FFE9C8" : "#FFC774", 9, 5);
         }
 
         // ---------- The bag belt ----------

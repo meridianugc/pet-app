@@ -188,7 +188,7 @@ namespace PocketPet
             }
             else if (End.Key == "bay")
             {
-                Flat(C("#E3C9A2"), 61.5f, 2.95f, 19, 1.8f, 0); Flat(C("#2A6A94", 0.6f), 61.5f, 1.65f, 19, 0.8f, 0.01f); k.Tube(C("#F2E4BC"), P(65.8f, 2.3f, f - 0.03f), P(65.8f, 2.3f, f - 0.05f), 0.6f, 28);
+                Flat(C("#E3C9A2"), 61.5f, 2.95f, 19, 1.8f, 0); Flat(C("#2A6A94", 0.6f), 61.5f, 1.65f, 19, 0.8f, 0.01f); k.Tube(C("#F2E4BC"), P(65.8f, 3.0f, f - 0.03f), P(65.8f, 3.0f, f - 0.05f), 0.6f, 28);
                 for (int i = 0; i < 24; i++) { float x = 61.5f + i * 0.38f, hh = 0.5f + (float)rng.NextDouble() * 1.3f; Flat(C(i % 3 == 0 ? "#55788C" : i % 3 == 1 ? "#6F93A3" : "#44606F"), x, 2.04f + hh / 2, 0.34f, hh, 0.02f + i % 3 * 0.008f); } var red = C("#B4503A"); foreach (var x in new[] { 54.6f, 59.4f }) Flat(red, x, 2.45f, 0.18f, 1.7f, 0.05f); Flat(red, 57, 2.02f, 10, 0.1f, 0.06f); for (int i = 0; i < 12; i++) { float u = i / 12f, v = (i + 1) / 12f; float Y(float t) => 2.3f + Mathf.Pow(2 * t - 1, 2) * 0.95f; k.Tube(red, P(54.6f + u * 4.8f, Y(u), f - 0.09f), P(54.6f + v * 4.8f, Y(v), f - 0.09f), 0.02f, 5); k.Tube(red, P(54.6f + v * 4.8f, Y(v), f - 0.09f), P(54.6f + v * 4.8f, 2.04f, f - 0.09f), 0.009f, 4); }
                 for (int i = 0; i < 40; i++) Flat(C("#9CC4D6"), 52.4f + (float)rng.NextDouble() * 18, 1.35f + (float)rng.NextDouble() * 0.6f, 0.5f, 0.02f, 0.03f);
             }

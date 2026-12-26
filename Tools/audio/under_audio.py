@@ -84,3 +84,10 @@ save("phone_up", fade(load("tools_05.ogg"), 0.003, 0.1)); save("phone_down", fad
 hiss = load("Electric noise.wav", 6, 6.55, "highpass=f=1100,lowpass=f=3800"); save("radio", fade(np.concatenate([tick[:int(0.05 * R)] / np.abs(tick).max(), hiss / np.abs(hiss).max() * 0.7, tick[:int(0.07 * R)] / np.abs(tick).max() * 0.8]), 0.002, 0.05), 0.7)
 t = load("Slow_Office_Clock_Tick_Sfx.wav", 0.6, 0.85); k = int(np.argmax(np.abs(t))); save("safe_tick", fade(t[max(0, k - 200):k + int(0.05 * R)], 0.001, 0.03))
 save("safe_clunk", fade(load("lock_open_01.ogg", extra="asetrate=33000,aresample=48000,bass=g=7"), 0.002, 0.12))
+# The Deep Line: a real subway heard from inside something much heavier. The stairs down to it: the same train, a long way under your feet.
+save("ride_deep", loop(even(load("subwayTrain_B-line.wav", 9, 27, "lowpass=f=900,bass=g=5")), 1.5), 0.75)
+save("ride_metro", loop(even(load("subwayTrain_B-line.wav", 12, 26, "lowpass=f=170"), 1.5), 1.5), 0.4)
+# Thirty tons of door: a steel slam slowed right down, a motor and grinding stone while it rolls. The lockdown bell is an old doorbell, slowed to a fire bell.
+hit = load("metal_slam_01.ogg", extra="asetrate=20000,aresample=44100,lowpass=f=1400,bass=g=8"); roll = even(load("loudmotor3.wav", 1.0, 5.8, "lowpass=f=500")); grit = even(load("Assorted_gravel_rock_and_stones.ogg", 24.6, 26.8, "aresample=44100,asetrate=20000,lowpass=f=700")); n = int(4.7 * R); door = np.zeros(n + len(hit))
+door[:n] += fade(np.resize(roll, n), 0.5, 0.5) / np.abs(roll).max() * 0.45 + fade(np.resize(loop(grit, 0.4), n), 0.5, 0.5) / np.abs(grit).max() * 0.35; door[:len(hit)] += hit / np.abs(hit).max() * 0.8; door[n:] += hit / np.abs(hit).max(); save("blastdoor", fade(door, 0.005, 0.3))
+one = load("doorbell-old-tring.ogg", 0.08, 1.2, "asetrate=26000,aresample=44100,highpass=f=200"); one = fade(one, 0.004, 0.06); gap = np.zeros(int(0.28 * R)); save("alarm", fade(np.concatenate([one, gap] * 5), 0.004, 0.2), 0.75)

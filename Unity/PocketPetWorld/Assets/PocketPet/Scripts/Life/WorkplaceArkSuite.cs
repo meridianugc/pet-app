@@ -37,7 +37,7 @@ namespace PocketPet
         public void RedoSuite()
         {
             var h = House("suite"); if (h == null || h.Steps != null || !h.Ready) return; var s = StyleOf(ArkStyle); var area = new RectInt((int)O.x + 2, (int)O.z + 27, 19, 18); if (h.Bare != null) Grid.Restore(area, h.Bare);
-            for (int i = 0; i < 3; i++) cutRooms[h.Rooms0 + i].F = SuiteLook(s, i == 2, i == 1); Things.RemoveAll(t => t == null || System.Array.IndexOf(SuiteThings, t.Id) >= 0); foreach (var id in SuiteThings) if (St.ContainsKey(id)) St.Remove(id); suiteFish = null; suiteViews = null; suiteFire = null; Object.Destroy(h.Inside.gameObject); h.Inside = null; h.Look = null; h.Ready = h.Wired = false;
+            for (int i = 0; i < 3; i++) cutRooms[h.Rooms0 + i].F = SuiteLook(s, i == 2, i == 1); Things.RemoveAll(t => t == null || System.Array.IndexOf(SuiteThings, t.Id) >= 0); foreach (var id in SuiteThings) if (St.ContainsKey(id)) St.Remove(id); suiteFish = null; suiteViews = null; suiteFire = null; h.Old = h.Inside; h.Inside = null; h.Look = null; h.Ready = h.Wired = false;
         }
         static readonly string[] SuiteThings = { "arkbed", "arkbath", "arkshower", "arkkitchen", "arksofa", "arkwardrobe", "arkwindow", "arksafe", "arkpiano", "arkarcade", "arkguns", "arkbar", "arktank", "arkfire", "arkdesk" };
 
