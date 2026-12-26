@@ -104,7 +104,7 @@ namespace PocketPet
         {
             if (Time.time < snapBusy) yield break; snapBusy = Time.time + 1.6f; var s = Score(which); s.photos |= 1 << n; Sfx("ui_click_002", 0.9f); ShowScoreButton(null);
             yield return new WaitForEndOfFrame();
-            const int w = 512, h = 384; var rt = RenderTexture.GetTemporary(w, h, 24); var cam = Rig.Cam; var was = cam.targetTexture; float fov = cam.fieldOfView; cam.targetTexture = rt; cam.fieldOfView = 46; cam.Render(); cam.targetTexture = was; cam.fieldOfView = fov;
+            const int w = 512, h = 384; var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, PictureLooks); var cam = Rig.Cam; var was = cam.targetTexture; float fov = cam.fieldOfView; cam.targetTexture = rt; cam.fieldOfView = 46; cam.Render(); cam.targetTexture = was; cam.fieldOfView = fov;
             var keep = RenderTexture.active; RenderTexture.active = rt; var tex = new Texture2D(w, h, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply(); RenderTexture.active = keep; RenderTexture.ReleaseTemporary(rt);
             try { Directory.CreateDirectory(ScoreDir); File.WriteAllBytes(ShotFile(which, n), tex.EncodeToJPG(82)); } catch (Exception e) { Debug.LogWarning("score photo: " + e.Message); }
             StartCoroutine(Polaroid(tex, n, BigScores[which].Shots[n])); int have = Bits(s.photos);

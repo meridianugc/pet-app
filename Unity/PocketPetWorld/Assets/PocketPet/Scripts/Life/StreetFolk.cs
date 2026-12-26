@@ -338,7 +338,7 @@ namespace PocketPet
                 foreach (int s in new[] { -1, 1 }) k.Box(Mt("#F2C230", 0.35f), V3(-0.62f, 0.3f, 0.12f + s * 0.09f), V3(0.28f, 0.62f, 0.012f), Quaternion.Euler(s * -16, 0, 0), Vector2.one * 0.5f, true, true);
             });
             var tool = FolkKit(f.Root.transform, "Squeegee", k => { k.Tube(Mt("#26282C", 0.3f), V3(0, -0.02f, 0), V3(0, 0.13f, 0), 0.013f, 8); k.Box(Mt("#C3C7CB", 0.8f), V3(0, 0.14f, 0), V3(0.34f, 0.022f, 0.018f), 0, 0.5f, true, true); k.Box(Mt("#17181A", 0.2f), V3(0, 0.158f, 0.004f), V3(0.34f, 0.018f, 0.006f), 0, 0.5f, true, true); });
-            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { tool.transform.SetParent(t, false); tool.transform.position = t.position; tool.transform.rotation = Quaternion.LookRotation(-f.Out); f.Hands.Restart(); }
+            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { tool.transform.SetParent(t, true); tool.transform.position = t.position; tool.transform.rotation = Quaternion.LookRotation(-f.Out); f.Hands.Restart(); }
         }
 
         void RaysCorner(Folk f)
