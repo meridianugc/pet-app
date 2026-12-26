@@ -424,10 +424,19 @@ namespace PocketPet
         }
 
         static readonly Stack<Part> spare = new Stack<Part>();
+        static bool settled;
+
+        /// The world stands: the big work lists go (75 MB). What's built while you play needs far less.
+        public static void Slim()
+        {
+            settled = true; spare.Clear(); spare.TrimExcess();
+            sv.Clear(); sv.Capacity = 4000; sn.Clear(); sn.Capacity = 4000; su.Clear(); su.Capacity = 4000; stan.Clear(); stan.Capacity = 4000; st.Clear(); st.Capacity = 8000;
+            bulk.Clear(); bulk.Capacity = 4000; fine.Clear(); fine.Capacity = 4000; smap = new int[4000]; smark = new int[4000];
+        }
 
         static void Spare(Part p)
         {
-            if (spare.Count > 60 || p.V.Capacity > 70000) return;
+            if (settled ? spare.Count > 12 || p.V.Capacity > 8000 : spare.Count > 60 || p.V.Capacity > 70000) return;
             p.V.Clear(); p.N.Clear(); p.U.Clear(); p.T.Clear(); spare.Push(p);
         }
 

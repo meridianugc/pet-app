@@ -201,7 +201,7 @@ namespace PocketPet
                 var s = kv.Key; if (s.Fixed || kv.Value.Count == 0 || kv.Value.Count > 24) continue;
                 s.First = flat.Count; s.Users = kv.Value.Count; flat.AddRange(kv.Value); shapes.Add(s); shelved.Add(s.Mesh); all += s.Bytes;
             }
-            users = flat.ToArray(); Held = Total = all; taken.Clear(); fresh.Clear();
+            users = flat.ToArray(); Held = Total = all; taken.Clear(); taken.TrimExcess(); fresh.Clear(); fresh.TrimExcess();
             var text = new System.Text.StringBuilder(); var most = new List<KeyValuePair<string, long>>(why); most.Sort((a, b) => b.Value.CompareTo(a.Value));
             for (int i = 0; i < most.Count && i < 12; i++) text.Append(", ").Append(most[i].Key).Append(' ').Append(most[i].Value >> 20).Append(" MB");
             Debug.Log("[PocketPet] Town shapes: " + shapes.Count + " shapes, " + (all >> 20) + " MB, can come and go; " + Kit.FineTriangles / 1000 + "k of " + Kit.AllTriangles / 1000 + "k kit triangles are fine; file " + (end >> 20) + " MB, " + written + " written so far. Staying put" + text);
