@@ -110,7 +110,7 @@ namespace PocketPet
             else if (car.GripUse > 1 && car.Speed > 10) Haptics.Rumble(0.14f, 7);
         }
 
-        static void Buzz()
+        public static void Buzz()
         {
 #if UNITY_IOS || UNITY_ANDROID
             Handheld.Vibrate();
