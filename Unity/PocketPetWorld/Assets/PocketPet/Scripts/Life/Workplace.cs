@@ -51,6 +51,7 @@ namespace PocketPet
             if (id == "warehouse") { w.W = WareW; w.D = WareD; }
             if (id == "station") { w.W = StationW; w.D = StationD; }
             if (id == "residence") { w.W = ResW; w.D = ResD; }
+            if (id == "evidence") { w.W = EvW; w.D = EvD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
@@ -79,6 +80,7 @@ namespace PocketPet
                 case "warehouse": w.steps = w.WarehouseSteps(); break;
                 case "station": w.steps = w.TunnelStationSteps(); break;
                 case "residence": w.steps = w.ResidenceSteps(); break;
+                case "evidence": w.steps = w.EvidenceSteps(); break;
                 case "gunroom": w.GunRoom(); break;
                 case "club": w.steps = w.ClubSteps(); break;
                 case "lounge": w.steps = w.LoungeSteps(); break;
@@ -630,6 +632,7 @@ namespace PocketPet
             Station(board, "board", "Case board", V(8.0f, 0, 10.6f), 0);
 
             yield return null;
+            EvidenceDoorway(); yield return null;
             // The garage at the right with the cruiser.
             Look.Ground(root, new Rect(O.x + 12.5f, O.z + 3.2f, 5.5f, 6.4f), 0.005f, Look.Tile("#8D9299", "#7E848C", 1f), "Garage floor");
             yield return null;

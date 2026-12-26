@@ -49,7 +49,7 @@ namespace PocketPet
                 Time = way => way == 1 ? Save.minute < 5 * 60 : Save.minute >= 9 * 60 && Save.minute < 16 * 60 + 40, Front = () => Town.Site("bank").Stand, Wait = BankCurb, Start = _ => Town.Site("bank").Stand,
                 Snoop = () => BankIn != null, Around = () => BankIn != null || Flat(You.transform.position - Town.Site("bank").Stand).magnitude < 50, Spot = BankShot, CanSee = (n, eye) => n == 0 == (BankIn == null), Model = BankModel,
             },
-            AcePlan(), VesperPlan(),
+            AcePlan(), VesperPlan(), EvidencePlan(),
         };
 
         /// The ones you know about, in order.

@@ -18,7 +18,7 @@ namespace PocketPet
 
         internal bool ScoreOn => job != JobPhase.Off;
         ScoreHand Hand0 => ScoreHand.All[Mathf.Max(0, SC.driver)]; ScoreHand Hand1 => ScoreHand.All[Mathf.Max(0, SC.partner)];
-        static readonly string[] ScoreNews = { "score", "bank score", "ace score", "yacht score" };
+        static readonly string[] ScoreNews = { "score", "bank score", "ace score", "yacht score", "evidence score" };
         bool JobTime(int way) => Plan.Time(way);
 
         // ---------- The car in the alley ----------
@@ -44,7 +44,7 @@ namespace PocketPet
 
         void StartJob()
         {
-            if (ScoreOn || crewRoot == null || Save.wanted > 0) return; var s = SC; jobWay = s.approach; job = JobPhase.Go; jobBag = jobStar = jobTaken = jobMissed = 0; jobT = jobMaskAt = jobHold = jobTie = jobPick = jobBlind = jobSeen = jobPartnerBusy = 0; scoreClock = -1; jobAlarm = jobPolice = jobTied = jobShot = jobTalking = jobGone = false; crewCase = jobCutting = null; partnerAt = null; partnerThere = false; bankSet = null; bankOpen = false; aceSet = null; aceDown = aceLift = aceDoor = false; vesperBegun = vesperAway = false; scoreEyes = 0; scoreShut = jobWay == 1; scoreBackOpen = false; crewLeaving = false; jobTrail.Clear(); jobTrail.Add(crewPartner.transform.position);
+            if (ScoreOn || crewRoot == null || Save.wanted > 0) return; var s = SC; jobWay = s.approach; job = JobPhase.Go; jobBag = jobStar = jobTaken = jobMissed = 0; jobT = jobMaskAt = jobHold = jobTie = jobPick = jobBlind = jobSeen = jobPartnerBusy = 0; scoreClock = -1; jobAlarm = jobPolice = jobTied = jobShot = jobTalking = jobGone = false; crewCase = jobCutting = null; partnerAt = null; partnerThere = false; bankSet = null; bankOpen = false; aceSet = null; aceDown = aceLift = aceDoor = false; vesperBegun = vesperAway = false; EvidenceReset(); scoreEyes = 0; scoreShut = jobWay == 1; scoreBackOpen = false; crewLeaving = false; jobTrail.Clear(); jobTrail.Add(crewPartner.transform.position);
             HandsOf(crewPartner).Set(PocketPet.Gesture.Kind.None); foreach (var t in crewDriver.GetComponents<Thing>()) Destroy(t);
             // The driver gets back behind the wheel.
             crewDriver.gameObject.SetActive(false); Sfx("car_door", 0.6f);
@@ -62,16 +62,16 @@ namespace PocketPet
         {
             if (crewLeaving) CrewLeaves();
             if (job == JobPhase.Off) { if (scoreBackOpen && Flat(Town.JewelAlley - MePos).magnitude > 30) scoreBackOpen = false; return; }
-            float dt = Time.deltaTime; jobT += dt; jobButtonUp = false; var me = InCar ? MePos : You.transform.position; bool inside = !InCar && (sc == 0 ? InJewel(me) : sc == 1 ? BankIn != null : sc == 2 ? AceIn != null : OnBoard(me));
+            float dt = Time.deltaTime; jobT += dt; jobButtonUp = false; var me = InCar ? MePos : You.transform.position; bool inside = !InCar && (sc == 0 ? InJewel(me) : sc == 1 ? BankIn != null : sc == 2 ? AceIn != null : sc == 3 ? OnBoard(me) : InStation != null || EvIn != null);
             if (job == JobPhase.Ride) { GetawayTick(dt); if (!jobButtonUp) ShowScoreButton(null); return; }
             if (crewPartner != null) PartnerTick(dt, me, inside);
             if (sc == 0 && jobBlind > 0) { jobBlind -= dt; scoreEyes = jobBlind; if (jobBlind <= 0) { scoreEyes = 0; if (inside && !jobAlarm) NpcLine(crewPartner, "Cameras are coming back. Stay out of their way.", 3); } }
             // Doors you can always push open from the inside.
             if (sc == 0 && inside && !scoreBackOpen && Flat(me - Town.Jewel(Town.JewelBackX, 0, Town.JewelD)).magnitude < 1.7f) { scoreBackOpen = true; Sfx("lock_open", 0.7f); }
             if (jobAlarm) AlarmTick(dt, inside);
-            if (sc == 1) BankTick(dt, me, inside); else if (sc == 2) AceTick(dt, me, inside); else if (sc == 3) VesperJob(dt, me, inside); else if (jobWay == 0) LoudTick(me, inside); else if (jobWay == 1) QuietTick(dt, me, inside); else TalkInTick(me, inside);
+            if (sc == 1) BankTick(dt, me, inside); else if (sc == 2) AceTick(dt, me, inside); else if (sc == 3) VesperJob(dt, me, inside); else if (sc == 4) EvidenceJob(dt, me, inside); else if (jobWay == 0) LoudTick(me, inside); else if (jobWay == 1) QuietTick(dt, me, inside); else TalkInTick(me, inside);
             if (inside && job == JobPhase.Go) { job = JobPhase.Inside; jobTrail.Clear(); jobTrail.Add(Flat(me)); }
-            if (!inside && job == JobPhase.Inside && (jobBag > 0 || jobAlarm)) StepOut();
+            if (!inside && job == JobPhase.Inside && (JobGot || jobAlarm)) StepOut();
             if (inside && job == JobPhase.Out) job = JobPhase.Inside;
             if (job == JobPhase.Out) OutTick(me);
             // Walked away from it before anything happened.
@@ -214,20 +214,20 @@ namespace PocketPet
             JobButton("speech-balloon", () => { jobTalking = true; HandsOf(crewPartner).Set(PocketPet.Gesture.Kind.Clipboard); NpcLine(crewPartner, "Good afternoon. Annual review. We'll need the big one and the high shelf.", 4); StartCoroutine(Ask(0)); }, 0, Hud.Gold);
         }
 
-        Avatar QuizBoss => sc == 0 ? jewelBoss?.Body : BankPerson("boss");
+        Avatar QuizBoss => sc == 0 ? jewelBoss?.Body : sc == 4 ? EvClerk : BankPerson("boss");
         IEnumerator Ask(int n)
         {
-            yield return new WaitForSeconds(n == 0 ? 3.6f : 1.6f); if (!ScoreOn || QuizBoss == null) yield break; var q = sc == 0 ? Quiz[n] : BankQuiz[n]; bool know = HasShot(q.photo);
+            yield return new WaitForSeconds(n == 0 ? 3.6f : 1.6f); if (!ScoreOn || QuizBoss == null) yield break; var q = sc == 0 ? Quiz[n] : sc == 4 ? EvidenceQuiz[n] : BankQuiz[n]; bool know = HasShot(q.photo);
             string[] say = { q.right, q.wrongA, q.wrongB }; var items = new List<RadialDial.Item>(); int turn = (Save.day + n * 2) % 3;
             for (int i = 0; i < 3; i++) { int k = (i + turn) % 3; items.Add(new RadialDial.Item { Label = say[k], Sub = know && k == 0 ? "You have a picture of it" : know ? "" : "You never got a picture", Art = ActIcons.Art(know && k == 0 ? "camera-with-flash" : "speech-balloon"), Tint = know && k == 0 ? Hud.Mint : Hud.Glass, Pick = () => Answer(n, k == 0) }); }
-            Hud.OpenDial(sc == 0 ? "Mr. Halcyon" : "Eleanor Vance", items, new RadialDial.Options { Icon = "user", Text = q.ask, MustPick = true });
+            Hud.OpenDial(sc == 0 ? "Mr. Halcyon" : sc == 4 ? "Officer Pruitt" : "Eleanor Vance", items, new RadialDial.Options { Icon = "user", Text = q.ask, MustPick = true });
         }
 
         void Answer(int n, bool right)
         {
             if (!ScoreOn) return; if (!right) { jobMissed++; if (jobMissed == 1 && Hand1.Skill > 0.8f) NpcLine(crewPartner, "My colleague is new. You'll have to forgive them.", 3); }
-            if (jobMissed > (Hand1.Skill > 0.8f ? 1 : 0)) { jobTalking = false; NpcLine(QuizBoss, sc == 0 ? "I'm going to call your office. Earl? The door, please." : "That isn't right. Stay where you are, please.", 3); StartCoroutine(Blown()); return; }
-            if (right) NpcLine(QuizBoss, sc == 1 ? n == 2 ? "That's all in order. I'll open her up for you." : "Mm-hm. Go on." : n == 2 ? "Very good. You can't be too careful. Nadia, open the cases for them." : "Mm. Quite right.", 2.6f); if (n < 2) StartCoroutine(Ask(n + 1)); else if (sc == 1) { jobTalking = false; BankTrusts(); } else StartCoroutine(HandOver());
+            if (jobMissed > (Hand1.Skill > 0.8f ? 1 : 0)) { jobTalking = false; NpcLine(QuizBoss, sc == 0 ? "I'm going to call your office. Earl? The door, please." : sc == 4 ? "Uh-huh. Sarge? Sarge! Got two funny ones back here." : "That isn't right. Stay where you are, please.", 3); StartCoroutine(Blown()); return; }
+            if (right) NpcLine(QuizBoss, sc == 4 ? n == 2 ? "Fine. Sign here, here and here. Gate's open." : "Mm. Seven letters, 'nervous'. Go on." : sc == 1 ? n == 2 ? "That's all in order. I'll open her up for you." : "Mm-hm. Go on." : n == 2 ? "Very good. You can't be too careful. Nadia, open the cases for them." : "Mm. Quite right.", 2.6f); if (n < 2) StartCoroutine(Ask(n + 1)); else if (sc == 1) { jobTalking = false; BankTrusts(); } else if (sc == 4) { jobTalking = false; ClerkSigns(); } else StartCoroutine(HandOver());
             IEnumerator Blown() { yield return new WaitForSeconds(2.2f); if (ScoreOn) { if (sc == 1) BankLoud(false); else Alarm(60); } }
         }
 
@@ -284,7 +284,7 @@ namespace PocketPet
         {
             job = JobPhase.Out; jobTalking = false; crewCase = null; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None);
             if (jobAlarm && !jobPolice) { int stars = scoreClock > 30 ? 1 : 2; PoliceComing(stars); }
-            Hud.Say("$" + jobBag.ToString("N0") + " in the bag", Hud.Gold, 3); if (!jobGone) SetWaypoint(Plan.Wait(), Hand0.Name); else NpcLine(crewPartner, "The car's gone! Split up. I'll find you at the hideout.", 3.5f);
+            if (evFire > 0) { evFire = 0; BankNote("", Color.white); StopBell(); } Hud.Say("$" + jobBag.ToString("N0") + " in the bag", Hud.Gold, 3); if (!jobGone) SetWaypoint(Plan.Wait(), Hand0.Name); else NpcLine(crewPartner, "The car's gone! Split up. I'll find you at the hideout.", 3.5f);
         }
 
         void OutTick(Vector3 me)
@@ -336,6 +336,7 @@ namespace PocketPet
 
         void JobDone()
         {
+            if (sc == 4) EvidenceHome();
             var s = SC; s.bag = jobBag; s.star = jobStar; s.times++; bool clean = !jobAlarm; FinishScore(s); if (!crewLeaving) DropHands(); if (jobBag <= 0) { Toast("Empty hands. They'll be sweeping up glass for a week."); return; }
             GainXp(Skill.Charisma, jobWay == 2 ? 120 : 30); Sfx("jingle_skill", 0.6f); Notify("scoresplit", Hand0.Name, (clean ? "Nobody even knows yet. " : "They're looking for two people in masks. ") + "Come split it on the table in the hideout: $" + jobBag.ToString("N0") + ".", null, null, 8); if (clean) RadioHears("clean " + ScoreNews[sc], null); if (sc == 1) BankInsured(clean);
         }
