@@ -182,13 +182,37 @@ namespace PocketPet
 
         /// Every big airport has one odd statue everybody has a theory about. Ours is a 10 m blue
         /// capybara on its hind legs, and its eyes glow at night.
+        /// The statue and the hollow in its foot (LifeUnder.cs opens it): the outer slab, the round door inside, and the eyes.
+        public static readonly Vector3 CapyAt = new Vector3(110, 0, 540);
+        public static Transform CapyDoor, CapyInner; public static Vector3 CapyDoorHome;
+        public static readonly List<Transform> CapyEyes = new List<Transform>();
+
+        /// A drum of stone you'd walk past every day, with a way in at the back and a round room in the middle.
+        void CapyFoot(Kit k, Vector3 at)
+        {
+            var stone = Stone("#A2967F"); var low = Stone("#8C8172"); const float R = 3.7f, H = 3.0f, half = 0.72f; float open = Mathf.Asin(half / R) * Mathf.Rad2Deg;
+            k.Disc(low, at + V(0, 0.025f, 0), 4.6f, 32); k.Ring(low, at, 4.6f, 0.025f, 32);
+            k.Ring(stone, at, R, H, 40, open, 360 - open); k.Cyl(low, at + V(0, H, 0), 3.95f, 0.4f, 32); k.Ring(low, at + V(0, 0, 0), R + 0.12f, 0.35f, 40, open, 360 - open);
+            for (int i = 1; i < 12; i++) { float a = i * Mathf.PI / 6; k.Box(low, at + V(Mathf.Cos(a) * (R + 0.04f), 1.65f, Mathf.Sin(a) * (R + 0.04f)), V(0.16f, 2.7f, 0.3f), -a * Mathf.Rad2Deg, 0.5f); }
+            foreach (var s in new[] { -1f, 1f }) k.Box(stone, at + V(2.52f, H / 2, s * (half + 0.08f)), V(2.3f, H, 0.16f), 0, 0.5f);
+            k.Box(stone, at + V(2.52f, 2.75f, 0), V(2.2f, 0.5f, half * 2), 0, 0.5f, true, true); k.Box(low, at + V(2.52f, 0.02f, 0), V(2.4f, 0.03f, half * 2), 0, 0.5f);
+            Workplace.PlateWall(k, at, H, true, 90); Workplace.Plate(k, at, 270);
+            foreach (var s in new[] { -1f, 1f }) k.Box(stone, at + V(1.44f, H / 2, s * 0.68f), V(0.2f, H, 0.2f), 0, 0.5f);
+            // The underside of the cap: over the round room, and the shadow line all the way round.
+            for (int i = 0; i < 32; i++) { float a = i * Mathf.PI / 16, b = (i + 1) * Mathf.PI / 16; k.Tri(low, at + V(0, H, 0), at + V(Mathf.Cos(a) * 3.95f, H, Mathf.Sin(a) * 3.95f), at + V(Mathf.Cos(b) * 3.95f, H, Mathf.Sin(b) * 3.95f), Vector2.zero, Vector2.up, Vector2.right); }
+            var d = new Kit(); d.Box(stone, V(0, 1.27f, 0), V(0.22f, 2.5f, half * 2 - 0.02f), 0, 0.5f, true, true);
+            Workplace.Lizard(d, Shapes.Mat(Shapes.Hex("#5E5648"), 0.1f), V(0.115f, 1.5f, 0), Quaternion.Euler(0, 270, 0), 0.5f);
+            CapyDoor = d.Build(AirRoot, "Statue slab", false).transform; CapyDoorHome = CapyDoor.localPosition = AirRoot.InverseTransformPoint(at + V(3.62f, 0, 0));
+            CapyInner = Workplace.PlateDoor(AirRoot, 90).transform; CapyInner.position = at;
+            var lamp = new GameObject("Statue light").AddComponent<Light>(); lamp.transform.SetParent(AirRoot, false); lamp.transform.position = at + V(0, 2.4f, 0); lamp.type = LightType.Point; lamp.range = 4; lamp.intensity = 1.7f; lamp.color = Shapes.Hex("#8FB4FF"); lamp.shadows = LightShadows.None;
+        }
+
         void BlueCapy(Kit k, Vector3 at)
         {
             var blue = Shapes.Mat(Shapes.Hex("#2C5FD0"), 0.75f); var dark = Shapes.Mat(Shapes.Hex("#183A8C"), 0.6f);
             var g = new GameObject("Blue capybara").transform;
             g.SetParent(AirRoot, false); g.position = at; g.rotation = Quaternion.Euler(0, 270, 0);      // faces the cars coming in
-            k.Cyl(Stone("#8C8172"), at, 4.6f, 0.9f, 24);
-            k.Cyl(Stone("#A2967F"), at + V(0, 0.9f, 0), 3.7f, 0.5f, 24);
+            CapyFoot(k, at); CapyEyes.Clear(); g.position += V(0, 2, 0);
             void Blob(Vector3 p, Vector3 size, float tilt, Material m)
             {
                 var b = Shapes.Ball(g, p, 1, m, "Statue");
@@ -207,7 +231,7 @@ namespace PocketPet
                 Blob(V(s * 1.35f, 6.9f, 2.2f), V(0.95f, 0.95f, 2.7f), -28, blue);    // front legs, pawing the air
                 Blob(V(s * 1.35f, 7.5f, 3.5f), V(0.8f, 0.8f, 0.8f), 0, dark);
                 var eye = Shapes.Ball(g, V(s * 1.12f, 9.85f, 1.75f), 0.42f, Shapes.Glow(Shapes.Hex("#FF2A1A")), "Eye");
-                eye.transform.localScale = Vector3.one * 0.42f;
+                eye.transform.localScale = Vector3.one * 0.42f; CapyEyes.Add(eye.transform);
             }
             Solids.Add(new Rect(at.x - 4.2f, at.z - 4.2f, 8.4f, 8.4f));
             Pins.Add((new Vector2(at.x, at.z), Shapes.Hex("#2C5FD0"), "The Blue Capybara"));

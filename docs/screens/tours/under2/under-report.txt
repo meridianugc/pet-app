@@ -1,0 +1,38 @@
+PASS  shut at one in the afternoon  (Something hums behind the stone. It sounds asleep.)
+PASS  open at three in the morning  (1.00)
+-- capybara down
+PASS  capybara down started
+PASS  capybara down finished  (18.2 s, 6.9 s out of sight)
+PASS  capybara down: out of sight at least 4 s
+PASS  capybara down: on level 2  (at (60.0, 0.0, 50.3), longest piece 60 ms)
+PASS  capybara down: feet on the floor  (0.00)
+PASS  capybara down: standing where you can walk
+PASS  the cart is dead
+PASS  the machine is on
+-- cart ride
+PASS  the ride ends  (377 m in 56 s)
+PASS  eight suitcases open  ($1897)
+-- elevator to Bag Works
+PASS  elevator to Bag Works started
+PASS  elevator to Bag Works finished  (19.9 s, 8.8 s out of sight)
+PASS  elevator to Bag Works: out of sight at least 4 s
+PASS  elevator to Bag Works: on level 1  (at (42.0, 0.0, 38.5), longest piece 37 ms)
+PASS  elevator to Bag Works: feet on the floor  (0.00)
+PASS  elevator to Bag Works: standing where you can walk
+-- elevator back down
+PASS  elevator back down started
+PASS  elevator back down finished  (15.2 s, 6.4 s out of sight)
+PASS  elevator back down: out of sight at least 4 s
+PASS  elevator back down: on level 2  (at (40.0, 0.0, 53.5), longest piece 58 ms)
+PASS  elevator back down: feet on the floor  (0.00)
+PASS  elevator back down: standing where you can walk
+PASS  the power stayed on
+-- capybara up
+PASS  capybara up started
+PASS  capybara up finished  (19.1 s, 6.4 s out of sight)
+PASS  capybara up: out of sight at least 4 s
+PASS  capybara up: all of it gone again  (in the town)
+PASS  capybara up: feet on the floor  (0.00)
+PASS  out behind the statue  ((115.9, 0.0, 540.0))
+PASS  open at any hour once found
+ALL PASSED

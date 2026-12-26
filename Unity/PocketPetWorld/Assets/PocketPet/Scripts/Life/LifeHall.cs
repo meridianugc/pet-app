@@ -108,6 +108,7 @@ namespace PocketPet
             w.HallCafe.Add(new Act { Name = "Cinnamon roll · $7", Minutes = 10, Cost = 7, Main = Need.Hunger, Gain = 150, Prop = "plate", Line = "Still warm." });
             w.HallGarden.Add(new Act { Name = "Toss in a coin · $1", Minutes = 1, Cost = 1, Main = Need.Fun, Gain = 200, Anim = "pickup", Loop = false, Done = "Made a wish." });
             w.HallGarden.Add(new Act { Name = "Watch the paper planes", Minutes = 12, Main = Need.Fun, Gain = 90 });
+            WireUnderWays(w);
             w.BigBoard.Add(new Act { Name = "Look at the flights", Minutes = 0, OnDone = l => l.TicketMenu() });
         }
 
@@ -261,7 +262,7 @@ namespace PocketPet
                 OnDone = l => { l.Save.summitDay = l.Save.day; l.Toast("Room 914. The elevator's behind you, and the pool is on the roof."); } });
             w.St["bar"].Add(new Act { Name = "Sparkling lemonade · $9", Minutes = 12, Cost = 9, Main = Need.Fun, Gain = 90, Prop = "mug" });
             w.St["bar"].Add(new Act { Name = "Club sandwich · $18", Minutes = 18, Cost = 18, Main = Need.Hunger, Gain = 210, Prop = "plate" });
-            foreach (var lift in new[] { "lift0", "lift1", "lift2" }) w.St[lift].Add(new Act { Name = "Take the elevator", Dial = true, Minutes = 0, OnDone = l => l.SummitDial(w) });
+            foreach (var lift in new[] { "lift0", "lift1", "lift2" }) w.St[lift].Add(new Act { Name = "Take the elevator", Dial = true, Minutes = 0, OnDone = l => l.SummitPanel(w) });
             w.St["bed"].Add(new Act { Name = "Sleep", Minutes = 480, Main = Need.Energy, Gain = 16, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = "You can see the runway lights from here.", Done = "Good morning. A jet just lifted off past the window.", Blocked = s => SummitGuest ? null : "Your booking is over" });
             w.St["window"].Add(new Act { Name = "Watch the planes", Minutes = 20, Main = Need.Fun, Gain = 110, Line = "There goes another one." });
             w.St["shower"].Add(new Act { Name = "Take a shower", Minutes = 15, Main = Need.Hygiene, Gain = 380 });
@@ -269,16 +270,12 @@ namespace PocketPet
             w.St["lounger"].Add(new Act { Name = "Lie in the sun", Minutes = 40, Main = Need.Energy, Gain = 90, Also = new[] { (Need.Fun, 50f) }, Pose = Pose.Lie });
         }
 
-        void SummitDial(Workplace w)
+        /// The buttons in the elevator. Three floors, and a plate somebody scratched a lizard into.
+        void SummitPanel(Workplace w)
         {
             int here = w.SummitZone(You.transform.position);
-            RadialDial.Item Go(int zone, string label, string sub, string icon, bool ok) => new RadialDial.Item { Label = label, Sub = zone == here ? "You're here" : sub, Icon = icon, Current = zone == here, Enabled = ok && zone != here, Pick = () => StartCoroutine(SummitRide(w, zone)) };
-            Hud.OpenDial("The Summit Hotel", new List<RadialDial.Item>
-            {
-                Go(0, "Lobby", "Front desk and the bar", "elevator", true),
-                Go(1, "Room 914", SummitGuest ? "Your room, over the runways" : "Book it at the front desk first", "bed", SummitGuest),
-                Go(2, "Rooftop pool", SummitGuest ? "Warm water and a view of the peaks" : "For guests. Book a room first", "sunset", SummitGuest),
-            }, new RadialDial.Options { Icon = "elevator" });
+            LiftPanel.Button Go(int zone, string mark, string sub) => new LiftPanel.Button { Mark = mark, Sub = sub, Lit = zone == 0 || SummitGuest, Here = zone == here, Why = "Room 914 and the roof are for guests. Book at the front desk.", Pick = () => StartCoroutine(SummitRide(w, zone)) };
+            LiftPanel.Open(this, "THE SUMMIT", false, new List<LiftPanel.Button> { Go(0, "L", "Lobby"), Go(1, "9", "Room 914"), Go(2, "R", "Pool") }, () => StartCoroutine(LiftDown(w)));
         }
 
         /// In, the doors shut, a short ride, and out on the other floor.

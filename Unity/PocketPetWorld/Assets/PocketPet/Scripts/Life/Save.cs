@@ -38,6 +38,10 @@ namespace PocketPet
         public string trip = "", lastPlace = "";   // where "Take me there" is taking you, and the last place you bought (LifePlaces.cs)
         public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1, summitDay = -9;
         public long ticketDep = -1;
+        // Under the airport: the ways down you've found (1 the stone, 2 the bag belt, 4 the elevator, 8 the statue), the levels
+        // you've stood on (bit n), the key and the power, what's been opened or swapped today, and what you wore before the vest.
+        public int underWays, underLevels, underBags, underBagDay = -1, underSwaps, underSwapDay = -1, underRuns, underRunDay = -1, underTop = -1, underTalks;
+        public bool underKey, underPower;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers

@@ -104,7 +104,7 @@ namespace PocketPet
             int cash = Mathf.RoundToInt(Save.money);
             yield return Use(summit.St["desk"]);
             Check("room booked, paid $" + (cash - Mathf.RoundToInt(Save.money)), SummitGuest);
-            SummitDial(summit); yield return snap("871-elevator-dial", 1f); Hud.CloseModal();
+            SummitPanel(summit); yield return snap("871-elevator-dial", 1f); Hud.CloseModal();
             yield return SummitRide(summit, 1);
             Check("elevator to the room", summit.SummitZone(You.transform.position) == 1);
             You.Place(summit.O + new Vector3(24.5f, 0, 9), 180); Mine(180, 6); yield return snap("872-room-over-the-runways", 9f);

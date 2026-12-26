@@ -13,3 +13,15 @@ Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0), cut and 
   "AIRPORT ANNOUNCER" 77022 by thorvandahl (pa_french)
   Airport ambience 644516 by AlexMurphy53 (hall)
   B747 takeoff 346570 by hannagreen (takeoff_far)
+
+Under the airport (under_*), cut by Tools/audio/under_audio.py from recordings on opengameart.org and Wikimedia Commons:
+
+Public domain / CC0:
+  Rocks and stones            "Assorted gravel rock and stones" by stephan, Wikimedia Commons (stone)
+  Metal and wood              "100 CC0 metal and wood SFX", OpenGameArt (bags, breaker, door, latch, stone_tap)
+  Elevator door               "old elevator door", OpenGameArt (lift_doors)
+
+Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0), cut, filtered and mixed:
+  "12 Ambient Machine Sounds" and "13 Ambient Machine Sounds", OpenGameArt, from the OLPC sound library
+    prepared by Dr. Richard Boulanger, recorded at Berklee in Boston (works, drip, breaker, flaps, ride_belt, ride_cart, ride_lift, ride_tug)
+  "Dripping Water" by spookymodem, OpenGameArt (drip)
