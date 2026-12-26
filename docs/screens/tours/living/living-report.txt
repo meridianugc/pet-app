@@ -1,48 +1,109 @@
-FAIL  the sidewalks are joined up  (933 stretches, 11 blocked, 594 crosswalks with lights, 1091 corners)
-INFO  blocked: (35, 0, -8) to (45, 0, -8)
-INFO  blocked: (107, 0, -8) to (117, 0, -8)
-INFO  blocked: (-51, 0, -67) to (-51, 0, -57)
-INFO  blocked: (117, 0, -67) to (117, 0, -57)
-INFO  blocked: (226, 0, -107) to (234, 0, -107)
-INFO  blocked: (286, 0, -107) to (294, 0, -107)
-INFO  blocked: (35, 0, -164) to (35, 0, -156)
-INFO  blocked: (35, 0, -210) to (35, 0, -202)
-INFO  blocked: (107, 0, -210) to (117, 0, -210)
-INFO  blocked: (226, 0, -210) to (234, 0, -210)
-INFO  blocked: (286, 0, -210) to (294, 0, -210)
-FAIL  doors people can reach: Home  (0 of 394)
-FAIL  doors people can reach: Shop  (0 of 474)
-FAIL  doors people can reach: Food  (0 of 331)
-FAIL  doors people can reach: Office  (0 of 140)
-FAIL  doors people can reach: Bench  (0 of 848)
-FAIL  doors people can reach: Stop  (0 of 30)
-FAIL  sixty people live here  (0 locals)
+PASS  the sidewalks are joined up  (935 stretches, 5 blocked, 594 crosswalks with lights, 1095 corners)
+INFO  blocked: (179, 0, -117) to (226, 0, -117)
+INFO  blocked: (234, 0, -107) to (286, 0, -107)
+INFO  blocked: (-41, 0, -107) to (-41, 0, -67)
+INFO  blocked: (179, 0, -164) to (226, 0, -164)
+INFO  blocked: (234, 0, -156) to (286, 0, -156)
+PASS  doors people can reach: Home  (413 of 423)
+PASS  doors people can reach: Shop  (480 of 496)
+PASS  doors people can reach: Food  (330 of 339)
+PASS  doors people can reach: Office  (142 of 145)
+PASS  doors people can reach: Bench  (848 of 848)
+PASS  doors people can reach: Stop  (30 of 30)
+PASS  sixty people live here  (60 locals)
 PASS  everybody has a name of their own
-FAIL  rush hour is busy  (0 strangers, 0 bodies out of 0)
-PASS  nobody walks through things  (0 of 0)
-FAIL  people cross the road  (0 looks)
-PASS  no moving car goes through anybody crossing  (0 of 0, nearest 99.0 m)
-FAIL  somebody waited for the light
+INFO  Marcus Delgado       Social     home (613, -19)  I fix gadgets at Volt Electronics 9:10-17:10, 44 m away, up 7:00, bed 22:50
+INFO  Rosa Fontaine        Grump      home (294, 282)  I work at Little Lantern Toys 9:40-17:40, 29 m away, up 7:00, bed 22:50
+INFO  Theo Haddad          Foodie     home (-878, 1059)  I work at Pine Lake Ranger Station 8:55-16:55, 263 m away, up 7:00, bed 23:05
+INFO  Theo Sinclair        Foodie     home (627, -199)  I cook at Kobo Ramen 14:00-22:00, 35 m away, up 7:00, bed 23:00
+INFO  Hannah Yoon          Shopper    home (1205, -58)  I work at Little Lantern Toys 8:40-16:40, 46 m away, up 7:00, bed 22:20
+INFO  Hiro Stone           EarlyBird  home (-24, -20)  I carry the mail. Rain, snow, dogs, all of it 9:30-15:00, 49 m away, up 6:10, bed 21:45
+INFO  Dmitri Nakamura      EarlyBird  home (1170, 222)  I fix gadgets at Volt Electronics 9:40-17:40, 37 m away, up 6:10, bed 21:45
+INFO  Mei Lindqvist        NightOwl   home (-1370, 431)  I run the counter at Snowcap Sweets 6:50-14:50, 141 m away, up 5:50, bed 0:45
+INFO  Tasha Beckett        Runner     home (294, 368)  I work at Dockside Outfitters 9:25-17:25, 30 m away, up 7:00, bed 23:05
+INFO  Tasha Petrov         Homebody   home (627, 169)  I'm at the front desk of City Dental 9:00-17:30, 40 m away, up 7:00, bed 23:05
+INFO  Ingrid Calloway      Homebody   home (1631, 241)  I'm at the front desk of Pearl Street Optical 8:15-16:45, 243 m away, up 7:00, bed 22:20
+INFO  Ingrid Webb          Social     home (1170, -304)  I run the counter at Metro Mart 14:00-22:00, 48 m away, up 7:00, bed 23:00
+INFO  Andre Kowalski       Grump      home (613, 412)  I'm at the front desk of City Dental 8:00-16:30, 32 m away, up 7:00, bed 22:35
+INFO  Camila Pham          Grump      home (267, -199)  I run the counter at Corner Pantry 14:00-22:00, 95 m away, up 7:00, bed 23:00
+INFO  Felix Castillo       Foodie     home (343, -551)  I look after the shelves at Coral Reef Records 9:55-17:55, 26 m away, up 7:00, bed 23:05
+INFO  Felix Hale           Shopper    home (251, -104)  I look after the shelves at Harbor News 9:10-17:10, 115 m away, up 7:00, bed 23:05
+INFO  Aisha Mbeki          Shopper    home (493, -213)  I walk this beat, and I write everything down 8:00-18:00, 31 m away, up 7:00, bed 22:20
+INFO  Rafael Rossi         EarlyBird  home (576, 451)  I run the counter at Corner Pantry 6:30-14:30, 34 m away, up 5:30, bed 21:30
+INFO  Gus Reyes            NightOwl   home (-1395, 431)  I bake at Alpine Bakery 14:00-22:00, 122 m away, up 8:40, bed 0:15
+INFO  Nora Vargas          NightOwl   home (396, 212)  I work at Little Lantern Toys 9:55-17:55, 27 m away, up 8:40, bed 0:30
+INFO  Bea Novak            Runner     home (294, 212)  I cook at Ruby Diner 7:10-15:10, 50 m away, up 6:10, bed 22:50
+INFO  Bea Dubois           Homebody   home (601, -529)  I run the counter at Tropic Juice 14:00-22:00, 31 m away, up 7:00, bed 23:05
+INFO  Yuki Larkin          Social     home (76, -170)  I work at Thread & Hem 8:40-16:40, 103 m away, up 7:00, bed 22:20
+INFO  Yuki Whitlock        Social     home (494, -477)  I cook at Midnight Tacos 14:00-22:00, 33 m away, up 7:00, bed 23:00
+INFO  Vikram Achebe        Grump      home (636, -167)  I work at Threadwell 9:55-17:55, 27 m away, up 7:00, bed 22:35
+INFO  Dolores Tran         Foodie     home (-34, -119)  This is my street. I look after my friends 15:00-23:00, 51 m away, up 7:00, bed 1:00
+INFO  Otis Abara           Foodie     home (364, -199)  I bake at Copper Kettle 14:00-22:00, 47 m away, up 7:00, bed 23:00
+INFO  Otis Bright          Shopper    home (433, -268)  I cook at Ruby Diner 7:10-15:10, 49 m away, up 6:10, bed 22:50
+INFO  Freya Ibarra         EarlyBird  home (220, -167)  I run the counter at Metro Mart 14:00-22:00, 145 m away, up 6:10, bed 23:00
+INFO  Lars Osei            EarlyBird  home (673, -19)  I do the flowers at Fern & Fable 9:55-17:55, 50 m away, up 6:10, bed 21:30
+INFO  Mateo Marchetti      NightOwl   home (1290, -233)  I run the counter at Bayside Deli 6:50-14:50, 81 m away, up 5:50, bed 0:00
+INFO  Lupe Moreau          Runner     home (264, -120)  I work at Threadwell 9:40-17:40, 130 m away, up 7:00, bed 22:50
+INFO  Gwen Quinn           Runner     home (-1374, 125)  I work at RIDGE RUN SLEDS 8:40-16:40, 118 m away, up 7:00, bed 22:50
+INFO  Gwen Zielinski       Homebody   home (-928, 1059)  I work at Pine Lake Ranger Station 9:25-17:25, 213 m away, up 7:00, bed 23:05
+INFO  Imani Kaplan         Social     home (1693, 289)  I do the flowers at Petal & Tide 9:55-17:55, 270 m away, up 7:00, bed 23:05
+INFO  Imani Brandt         Social     home (664, -153)  I cook at Neon Noodle 6:30-14:30, 40 m away, up 5:30, bed 22:35
+INFO  Pavel Sorensen       Grump      home (79, -4)  I sell parts at Wrench & Co. 9:40-17:40, 52 m away, up 7:00, bed 22:35
+INFO  Petra Iyer           Foodie     home (104, -20)  I cook at Hearth Kitchen 6:50-14:50, 44 m away, up 5:50, bed 22:20
+INFO  Cole Ferreira        Shopper    home (576, 212)  I bake at The Daily Loaf 6:50-14:50, 41 m away, up 5:50, bed 23:05
+INFO  Cole Ortiz           Shopper    home (387, 169)  I press shirts at Suds & Spin 9:55-17:55, 33 m away, up 7:00, bed 23:05
+INFO  Odette Delgado       EarlyBird  home (627, -252)  I look after the shelves at Harbor News 8:55-16:55, 46 m away, up 6:10, bed 22:15
+INFO  Benny Fontaine       NightOwl   home (-982, 1059)  I work at Pine Lake Ranger Station 9:40-17:40, 160 m away, up 8:40, bed 0:00
+INFO  Sal Haddad           NightOwl   home (1340, -148)  I'm at the front desk of Pearl Street Optical 8:00-16:30, 34 m away, up 7:00, bed 0:15
+INFO  Marisol Sinclair     Runner     home (516, 412)  I sell parts at Gear & Spoke 9:10-17:10, 31 m away, up 7:00, bed 22:35
+INFO  Ruth Yoon            Homebody   home (1255, -233)  I run the counter at Corner Pantry 14:00-22:00, 55 m away, up 7:00, bed 23:00
+INFO  Ruth Stone           Homebody   home (373, 282)  I fix gadgets at Volt Electronics 8:55-16:55, 54 m away, up 7:00, bed 23:05
+INFO  Anouk Nakamura       Social     home (-1172, 141)  I push paper at Mountain Mutual Bank 8:45-17:15, 152 m away, up 7:00, bed 23:05
+INFO  Anouk Lindqvist      Grump      home (-7, -20)  I walk this beat. Wave if you need me 7:00-15:00, 45 m away, up 6:00, bed 22:20
+INFO  Ravi Beckett         Grump      home (484, 169)  I fix gadgets at Volt Electronics 9:10-17:10, 31 m away, up 7:00, bed 22:35
+INFO  Della Petrov         Foodie     home (-30, -4)  I look after the shelves at Main St Books 9:55-17:55, 58 m away, up 7:00, bed 22:35
+INFO  Hank Calloway        Shopper    home (493, 451)  I bake at Copper Kettle 6:50-14:50, 50 m away, up 5:50, bed 23:05
+INFO  Hank Webb            Shopper    home (-1200, 431)  I cook at Pine Cone Diner 14:00-22:00, 150 m away, up 7:00, bed 23:00
+INFO  Winnie Kowalski      EarlyBird  home (484, -153)  I work at Dockside Outfitters 8:40-16:40, 50 m away, up 6:10, bed 22:15
+INFO  Leon Pham            NightOwl   home (1205, -304)  I work at Dockside Outfitters 9:10-17:10, 52 m away, up 8:10, bed 0:00
+INFO  Arlo Castillo        Runner     home (242, -153)  I cook at Neon Noodle 14:00-22:00, 141 m away, up 7:00, bed 23:00
+INFO  Greta Hale           Runner     home (364, -153)  I push paper at Atlas Insurance 8:15-16:45, 33 m away, up 7:00, bed 22:35
+INFO  Paloma Mbeki         Homebody   home (1290, 48)  I cut hair at Clip Joint 9:25-17:25, 33 m away, up 7:00, bed 22:50
+INFO  Paloma Rossi         Social     home (196, -153)  I carry the mail. Rain, snow, dogs, all of it 9:30-15:00, 136 m away, up 7:00, bed 22:50
+INFO  Joy Reyes            Social     home (64, -152)  I push paper at Army Recruiting 8:30-17:00, 102 m away, up 7:00, bed 23:05
+INFO  Joy Vargas           Grump      home (1645, 310)  I run the counter at Corner Pantry 14:00-22:00, 256 m away, up 7:00, bed 23:00
+PASS  rush hour is busy  (41 strangers, 41 bodies out of 41)
+PASS  nobody walks through things  (0 of 492)
+PASS  people cross the road  (6280 looks)
+PASS  no moving car goes through anybody crossing  (0 of 6280, nearest 23.8 m)
+PASS  somebody waited for the light
 PASS  out walking: Couple
 PASS  out walking: Friend
-PASS  out walking: Parent
+FAIL  out walking: Parent
 PASS  out walking: DogWalker
 FAIL  out walking: Jogger
-FAIL  somebody came out of a shop with a bag
+PASS  somebody came out of a shop with a bag
 PASS  somebody sits on a bench
-PASS  two in the morning is nearly empty  (3 strangers, 4 at one in the afternoon)
-FAIL  fewer people out in the rain  (12 against 0)
-FAIL  a weekend at eight is slower than a weekday  (8 against 0)
-PASS  Marcus Delgado sleeps at home and goes to work  (0 home, 1 home, 2 home, 3 home, 4 home, 5 home, 6 home, 7 home, 8 home, 9 work, 10 work, 11 work, 12 work, 13 work, 14 work, 15 work, 16 work, 17 home, 18 Thread & Hem, 19 home, 20 Thread & Hem, 21 home, 22 home, 23 home, )
-FAIL  somebody leaves for work by their own front door
+PASS  two in the morning is nearly empty  (5 strangers, 36 at one in the afternoon)
+PASS  fewer people out in the rain  (24 against 41)
+PASS  a weekend at eight is slower than a weekday  (16 against 41)
+PASS  Marcus Delgado sleeps at home and goes to work  (0 home, 1 home, 2 home, 3 home, 4 home, 5 home, 6 home, 7 Neon Noodle, 8 home, 9 work, 10 work, 11 work, 12 a bench, 13 Metro Mart, 14 work, 15 work, 16 work, 17 home, 18 Gear & Spoke, 19 a bench, 20 Threadwell, 21 a bench, 22 home, 23 home, )
+INFO  Anouk Lindqvist came out at (-6.91, 0.52, -18.18), door (-6.91, 0.52, -19.88)
+FAIL  a neighbor you haven't met is a passer-by
+PASS  it's them in that body
+FAIL  now you know their name  (Anouk Lindqvist, I walk this beat. Wave if you need me)
+PASS  hitting them is remembered
+PASS  and then they carry on to work  (30 m further)
+PASS  somebody leaves for work by their own front door
 PASS  somebody frightened runs
-PASS  and carries on with their day later  (moved 4.3 m)
-PASS  people about in maple-lane  (15 strangers, 15 bodies, stuck 0)
-PASS  people about in willow-heights  (8 strangers, 7 bodies, stuck 0)
-PASS  people about in the-flats  (7 strangers, 3 bodies, stuck 0)
-FAIL  sidewalks in silver-bay
-PASS  people about in palm-shores  (3 strangers, 3 bodies, stuck 0)
-PASS  people about in boardwalk  (37 strangers, 37 bodies, stuck 0)
-FAIL  people about in pinecrest  (0 strangers, 0 bodies, stuck 0)
+PASS  and carries on with their day later  (moved 6.2 m)
+PASS  people about in maple-lane  (37 strangers, 38 bodies, stuck 0)
+PASS  people about in willow-heights  (41 strangers, 42 bodies, stuck 0)
+PASS  people about in the-flats  (37 strangers, 37 bodies, stuck 0)
+PASS  people about in silver-bay  (40 strangers, 40 bodies, stuck 0)
+PASS  people about in palm-shores  (37 strangers, 37 bodies, stuck 0)
+PASS  people about in boardwalk  (40 strangers, 40 bodies, stuck 0)
+PASS  people about in pinecrest  (38 strangers, 38 bodies, stuck 0)
+INFO  longest it took to make or change one person: 2.9 ms, 46 made
 PASS  no errors  (0 errors)
-18 to look at
+4 to look at
