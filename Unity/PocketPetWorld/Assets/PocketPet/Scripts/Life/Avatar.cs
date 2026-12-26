@@ -213,13 +213,13 @@ namespace PocketPet
         // ---------- Faces: blinking, talking, a smile for the player ----------
 
         SkinnedMeshRenderer faceSkin;
-        int blinkAt = -1, talkAt = -1, smileAt = -1, gripLAt = -1, gripRAt = -1;
+        int blinkAt = -1, talkAt = -1, smileAt = -1, gripLAt = -1, gripRAt = -1, fistLAt = -1, fistRAt = -1;
         float blinkClock, blinkT = 1, mouth, smile;
         Gesture hands;
 
         void FindFace(GameObject model)
         {
-            rest.Clear(); faceSkin = null; blinkAt = talkAt = smileAt = gripLAt = gripRAt = -1; hands = null;
+            rest.Clear(); faceSkin = null; blinkAt = talkAt = smileAt = gripLAt = gripRAt = fistLAt = fistRAt = -1; hands = null;
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 var mesh = r.sharedMesh; if (mesh == null || mesh.blendShapeCount == 0) continue;
@@ -227,7 +227,7 @@ namespace PocketPet
                 for (int i = 0; i < mesh.blendShapeCount; i++)
                 {
                     string n = mesh.GetBlendShapeName(i);
-                    if (n.EndsWith("Blink")) blinkAt = i; else if (n.EndsWith("Talk")) talkAt = i; else if (n.EndsWith("Smile")) smileAt = i; else if (n.EndsWith("GripL")) gripLAt = i; else if (n.EndsWith("GripR")) gripRAt = i;
+                    if (n.EndsWith("Blink")) blinkAt = i; else if (n.EndsWith("Talk")) talkAt = i; else if (n.EndsWith("Smile")) smileAt = i; else if (n.EndsWith("GripL")) gripLAt = i; else if (n.EndsWith("GripR")) gripRAt = i; else if (n.EndsWith("FistL")) fistLAt = i; else if (n.EndsWith("FistR")) fistRAt = i;
                 }
                 break;
             }
@@ -237,8 +237,15 @@ namespace PocketPet
         /// Fingers closed round something: 0 open, 1 shut. Side 0 is the left hand.
         public void Grip(int side, float shut)
         {
-            int i = side == 0 ? gripLAt : gripRAt;
-            if (i >= 0 && faceSkin != null) faceSkin.SetBlendShapeWeight(i, Mathf.Clamp01(shut) * 100);
+            int i = side == 0 ? gripLAt : gripRAt, f = side == 0 ? fistLAt : fistRAt; if (faceSkin == null) return;
+            if (i >= 0) faceSkin.SetBlendShapeWeight(i, Mathf.Clamp01(shut) * 100); if (f >= 0) faceSkin.SetBlendShapeWeight(f, 0);
+        }
+
+        /// Shuts a hand on nothing, the thumb over the fingers: a fist, tighter than a hand round a handle.
+        public void Fist(int side, float shut)
+        {
+            int i = side == 0 ? gripLAt : gripRAt, f = side == 0 ? fistLAt : fistRAt; if (faceSkin == null) return; if (f < 0) { Grip(side, shut); return; }
+            faceSkin.SetBlendShapeWeight(f, Mathf.Clamp01(shut) * 100); if (i >= 0) faceSkin.SetBlendShapeWeight(i, 0);
         }
 
         /// Turns a hand so the palm and the fingers point where they're told (1 all the way, 0 leave it to the clip).

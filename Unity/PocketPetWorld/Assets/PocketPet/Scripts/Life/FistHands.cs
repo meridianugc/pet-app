@@ -169,7 +169,7 @@ namespace PocketPet
             // The fist goes where the person is, not to a spot in the air: up to a tall chin, down to a short one.
             if (contact > 0.01f && On_ != null && !On_.Limp)
             {
-                var parts = BodyParts.Of(On_); var goal = doing == Move.Body ? parts.Chest - Vector3.up * 0.24f : doing == Move.Shove ? parts.Chest : parts.Head - Vector3.up * (doing == Move.Uppercut ? 0.09f : 0.05f);
+                var parts = BodyParts.Of(On_); var goal = doing == Move.Body ? parts.Chest - Vector3.up * 0.24f : doing == Move.Shove ? parts.Chest : parts.Head - Vector3.up * (doing == Move.Uppercut ? 0.15f : 0.09f);
                 var off = goal - mid; if (off.magnitude < 1.05f)
                 {
                     float skin = doing == Move.Shove || doing == Move.Body ? 0.17f : 0.13f; var to = goal - off.normalized * (skin + (armed && kr != null ? held.Kind.Long * 0.6f : 0));
@@ -193,10 +193,10 @@ namespace PocketPet
                 GunHold.Reach(upper[1], lower[1], fist[1], Vector3.Lerp(fist[1].position, hand, reachR), right * (doing == Move.HookRight ? 1.6f : 0.6f) - up * (doing == Move.HookRight ? 0.2f : 1));
             }
             bool open = doing == Move.Shove; float shut = open ? 1 - b * 0.9f : 1;
-            if (reachL > 0.01f) { body.TurnHand(fist[0], Vector3.ProjectOnPlane(lp, lk).normalized, lk.normalized, reachL); body.Grip(0, shut * reachL); }
+            if (reachL > 0.01f) { body.TurnHand(fist[0], Vector3.ProjectOnPlane(lp, lk).normalized, lk.normalized, reachL); body.Fist(0, shut * reachL); }
             if (!armed)
             {
-                if (reachR > 0.01f) { body.TurnHand(fist[1], Vector3.ProjectOnPlane(rp, rk).normalized, rk.normalized, reachR); body.Grip(1, shut * reachR); }
+                if (reachR > 0.01f) { body.TurnHand(fist[1], Vector3.ProjectOnPlane(rp, rk).normalized, rk.normalized, reachR); body.Fist(1, shut * reachR); }
                 return;
             }
             // Holding something: rk is the way it points, rp the way its edge leads.

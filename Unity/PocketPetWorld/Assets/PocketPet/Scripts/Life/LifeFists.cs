@@ -278,7 +278,7 @@ namespace PocketPet
             var who = b.Who; b.Hp -= dmg; b.LastHit = Time.time; var pose = WoundPose.On(who); pose.Jolt(m == FistHands.Move.HookLeft ? Quaternion.Euler(0, 55, 0) * dir : m == FistHands.Move.HookRight ? Quaternion.Euler(0, -55, 0) * dir : dir, guard ? 0.3f : Mathf.Clamp(dmg / 12f, 0.5f, 1.5f));
             if (!guard)
             {
-                var face = BodyParts.Of(who).Head; if (dmg > 11 && m != FistHands.Move.Body) { Gore.Hit(face + who.transform.forward * 0.08f, dir, who.transform.position.y, 0.22f); if (Random.value < 0.5f || hard) Bruise.On(who).Hit(); }
+                var face = BodyParts.Of(who).Head; if (dmg > 11 && m != FistHands.Move.Body) { Gore.Hit(face - Vector3.up * 0.09f + who.transform.forward * 0.1f, dir, who.transform.position.y, 0.22f); if (Random.value < 0.5f || hard) Bruise.On(who).Hit(); }
                 if (Random.value < 0.55f || hard) Cry(who, "hurt", 0.65f);
             }
             if (collar == b) { b.For -= 0.2f; }
@@ -430,7 +430,7 @@ namespace PocketPet
             if (Punching && !fistDone && fistsOn && Mine.On_ != null)
             {
                 var to = Flat(Mine.On_.transform.position - You.transform.position); float d = to.magnitude;
-                if (d > 1.0f && d < 2.3f) You.transform.position += You.Slide(to / d * Mathf.Min(d - 1.0f, 3.1f * dt));
+                float near = Mine.Held != null || fistMove == FistHands.Move.Shove ? 1.0f : 0.8f; if (d > near && d < 2.3f) You.transform.position += You.Slide(to / d * Mathf.Min(d - near, 3.1f * dt));
             }
             return false;
         }
@@ -493,7 +493,7 @@ namespace PocketPet
                     if (age > b.For) { if (b.OnlyShoves && b.Hp >= b.Full) { b.Now = Scuffle.Do.Talk; b.For = 2.6f; } else { b.Now = Scuffle.Do.Square; b.NextAt = now + 0.5f; } b.Since = now; }
                     break;
                 case Scuffle.Do.Swing:
-                    show = b.Move; st = Mathf.Clamp01(age / b.For); if (st < 0.42f && d > 0.98f) { move = toward; speed = 2.4f; }
+                    show = b.Move; st = Mathf.Clamp01(age / b.For); if (st < 0.44f && d > (h.Held != null ? 0.98f : 0.8f)) { move = toward; speed = 2.6f; }
                     if (!b.Landed && st >= 0.45f)
                     {
                         b.Landed = true; float reach = h.Held != null ? h.Held.Kind.Reach : 1.35f;

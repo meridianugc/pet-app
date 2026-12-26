@@ -82,7 +82,7 @@ namespace PocketPet
             WoundPose.On(who).Jolt(Flat(who.transform.position - You.transform.position).normalized, 0.4f); cryAt = -9; if (kind == Cornered.Kind.Shaky || Random.value < 0.3f) Cry(who, "scream", 0.45f);
             if (again) NpcLine(who, Pick(AgainLines), 2);
             // Everybody else in there puts their hands on their heads.
-            foreach (var a in Avatar.Live) if (a != null && a != who && a != You.Look && Fightable(a) && !Scared.On(a) && Flat(a.transform.position - who.transform.position).sqrMagnitude < (ShopIn != null ? 14 * 14 : 7 * 7) && Mathf.Abs(a.transform.position.y - who.transform.position.y) < 1.5f && !townies.Exists(t => t.Look == a)) { street.Add(a); if (ShopIn != null || Nature(a, 5) < 0.4f) Scared.Start(a, Scared.Doing.Freeze, You.transform.position, Vector3.zero, 14); else { Scared.CanStand = StreetOk; Scared.Start(a, Scared.Doing.Run, You.transform.position, Vector3.zero, 14); } }
+            foreach (var a in Avatar.Live) if (a != null && a != who && a != You.Look && Fightable(a) && !Scared.On(a) && Flat(a.transform.position - who.transform.position).sqrMagnitude < (ShopIn != null ? 14 * 14 : 7 * 7) && Mathf.Abs(a.transform.position.y - who.transform.position.y) < 1.5f && (ShopIn != null || !townies.Exists(t => t.Look == a))) { street.Add(a); if (ShopIn != null || Nature(a, 5) < 0.4f) Scared.Start(a, Scared.Doing.Freeze, You.transform.position, Vector3.zero, 14); else { Scared.CanStand = StreetOk; Scared.Start(a, Scared.Doing.Run, You.transform.position, Vector3.zero, 14); } }
             if (till == null) Witnessed(who.transform.position, 0, true);
         }
 
@@ -155,10 +155,17 @@ namespace PocketPet
         }
 
         /// The money, on the counter or on the sidewalk between you.
+        static readonly float[] TillSides = { -0.45f, 0.45f, -0.3f, 0.3f, 0 };
+
         void HandOver(Cornered c, Vector3 to, float d)
         {
             var who = c.Who; var way = d > 0.1f ? to / d : who.transform.forward; bool till = c.Till != null; float y = who.transform.position.y; var spot = who.transform.position + way * Mathf.Min(till ? 0.72f : 1.1f, d * 0.6f);
-            float top = y; if (till) { top = y + 1.02f; if (Physics.Raycast(spot + Vector3.up * 1.7f, Vector3.down, out var hit, 1.7f) && hit.point.y > y + 0.6f && hit.point.y < y + 1.4f) top = hit.point.y; }
+            float top = y; if (till)
+            {
+                // Beside the screen in front of them, wherever there's counter to put it on.
+                top = y + 1.02f; var side = Vector3.Cross(Vector3.up, way); var mid = spot;
+                foreach (float o in TillSides) if (Physics.Raycast(mid + side * o + Vector3.up * 1.7f, Vector3.down, out var hit, 1.7f) && hit.point.y > y + 0.6f && hit.point.y < y + 1.4f) { spot = mid + side * o; top = hit.point.y; break; }
+            }
             var s = Haul.Make(Town.transform, till ? "bag" : "cash", new Vector3(spot.x, top + 0.005f, spot.z), Random.Range(0, 360f), c.Cash); s.Lifted = () => { if (till) { Save.robbed.Add(c.Place); Save.robbedDay.Add(Save.day); if (Save.robbed.Count > 60) { Save.robbed.RemoveAt(0); Save.robbedDay.RemoveAt(0); } Save.stickups++; } else Save.muggings++; };
             if (c.Extra != null) Haul.Make(Town.transform, c.Extra, new Vector3(spot.x, y + 0.005f, spot.z) + Vector3.Cross(Vector3.up, way) * 0.28f, Random.Range(0, 360f));
             Sfx(till ? "impactSoft_medium_000" : "impactSoft_medium_000", 0.4f); Remember(who, "robbed", 1); Rap(Crime.Robbery); Save.heat = Mathf.Min(100, Save.heat + (till ? 5 : 2)); if (!c.Called && till) { c.Called = true; CallItIn(c.Till.Bank ? 4 : 14, c.Till.Bank ? 3 : 1, "The clerk called it in. The police are looking for you."); }

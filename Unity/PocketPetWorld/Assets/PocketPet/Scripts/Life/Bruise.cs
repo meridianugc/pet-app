@@ -29,7 +29,7 @@ namespace PocketPet
             Transform head = null; foreach (var t in bound.GetComponentsInChildren<Transform>()) if (t.name == "Head") { head = t; break; }
             if (head == null) return;
             var turn = Quaternion.Euler(0, body.transform.eulerAngles.y, 0); if (paint == null) { paint = Gore.BruisePaint(); if (paint == null) return; }
-            mark = new GameObject("Black eye"); mark.transform.SetPositionAndRotation(BodyParts.Of(body).Head + turn * new Vector3(-0.034f, 0.012f, 0.085f), turn);
+            mark = new GameObject("Black eye"); mark.transform.SetPositionAndRotation(BodyParts.Of(body).Head + turn * new Vector3(-0.034f, -0.058f, 0.085f), turn);
             mark.AddComponent<MeshFilter>().sharedMesh = Gore.StainShape; var r = mark.AddComponent<MeshRenderer>(); r.sharedMaterial = paint; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mark.transform.SetParent(head, true); float s = Mathf.Max(1e-4f, Mathf.Abs(head.lossyScale.x)); mark.transform.localScale = new Vector3(0.068f, 0.056f, 0.11f) / s;
         }

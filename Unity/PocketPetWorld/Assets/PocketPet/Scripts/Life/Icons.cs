@@ -180,7 +180,7 @@ namespace PocketPet
         /// A thick line with round ends.
         static float Seg(float x, float y, float ax, float ay, float bx, float by, float r)
         {
-            float px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, t = Mathf.Clamp01((px * dx + py * dy) / (dx * dx + dy * dy));
+            float px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, t = Mathf.Clamp01((px * dx + py * dy) / Mathf.Max(1e-6f, dx * dx + dy * dy));
             return Mathf.Sqrt((px - dx * t) * (px - dx * t) + (py - dy * t) * (py - dy * t)) - r;
         }
 

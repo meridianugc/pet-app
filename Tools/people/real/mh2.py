@@ -105,10 +105,12 @@ def about(ax, deg):
     return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
 
 FIST = {'index': (50, 70, 40), 'middle': (72, 90, 50), 'ring': (76, 94, 52), 'pinky': (78, 92, 52), 'thumb': (22, 38, 40)}
+PUNCH = {'index': (84, 100, 66), 'middle': (84, 104, 66), 'ring': (86, 104, 66), 'pinky': (88, 102, 64),      # closed on nothing
+         'thumb': ((.72, .42, -.55), (.62, -.12, -.77), (.3, -.93, -.2))}      # and the thumb over the fingers: along the hand, to its side, out of its back
 
-def pose(V, want, curl=1.0, fist=''):
+def pose(V, want, curl=1.0, fist='', by=None):
     """Bends the A-pose body so limbs point along `want` (bone -> direction, Blender axes). Returns one 3x4 per bone.
-    fist: the side ('l' or 'r') whose fingers close as if round a handle."""
+    fist: the side ('l' or 'r') whose fingers close, as if round a handle (FIST) or to hit with (PUNCH)."""
     Vb = to_blender(V); M = {}
     def J(n, e='head'): return Vb[SK['joints'][n + '____' + e]].mean(0)
     for n, b in SK['bones'].items():
@@ -125,7 +127,12 @@ def pose(V, want, curl=1.0, fist=''):
                 s = n[-1]; seg = int(n[-3])
                 ang = 8 if n[0] == 't' else {1: 12, 2: 18, 3: 14}[seg] + (4 if n[0] in 'rp' else 0)
                 ax = J('index_01_' + s) - J('pinky_01_' + s)
-                bend_by = FIST[n[:-5]][seg - 1] if s == fist else ang * curl
+                bend_by = (by or FIST)[n[:-5]][seg - 1] if s == fist else ang * curl
+                if by and s == fist:      # each bone aimed on its own, so the fingers lie shut side by side
+                    out = J('middle_01_' + s) - J('hand_' + s); out /= np.linalg.norm(out); ax = ax - out * (ax @ out); ax /= np.linalg.norm(ax); back = np.cross(out, ax) * (1 if s == 'l' else -1)
+                    if n[0] == 't': a, b_, c = bend_by
+                    else: th = np.radians(sum(by[n[:-5]][:seg])); a, b_, c = np.cos(th), {'i': -.06, 'm': 0, 'r': .08, 'p': .16}[n[0]], -np.sin(th)
+                    Q = rot(R @ (J(n, 'tail') - h), M['hand_' + s][0] @ (out * a + ax * b_ + back * c)); hw = R @ h + t; R = Q @ R; M[n] = (R, hw - R @ h); return
                 Q = about(R @ ax, bend_by * (1 if s == 'l' else -1))
                 if seg == 1:     # resting fingers lie side by side, the thumb near them
                     d = R @ (J(n, 'tail') - h); m = R @ (J('middle_01_' + s, 'tail') - J('middle_01_' + s)); d /= np.linalg.norm(d); m /= np.linalg.norm(m)
