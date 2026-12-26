@@ -303,7 +303,7 @@ namespace PocketPet
 
         void CommissionTick(float dt)
         {
-            var w = under; var me = You.transform.position; var room = w.SecretAt(me); if (room != null && room.Id == "chairman") w.EyesFollow(You.Head);
+            var w = under; var me = You.transform.position; w.LampTick(me, dt); var room = w.SecretAt(me); if (room != null && room.Id == "chairman") w.EyesFollow(You.Head);
             foreach (var c in w.Clouds) if (c != null) { var p = c.localPosition; c.localPosition = new Vector3(p.x, p.y + Mathf.Sin(Time.time * 0.7f + p.x * 4) * 0.0006f, p.z); }
             GuardMarks();
             // The meeting goes on whether you're in the room or just outside the door.
