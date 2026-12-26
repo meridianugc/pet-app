@@ -133,8 +133,22 @@ namespace PocketPet
         {
             var l = new GameObject("Lamp").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.position = P(x, y, z);
             l.type = LightType.Point; l.range = range; l.intensity = power; l.color = Shapes.Hex(hex); l.shadows = LightShadows.None;
-            return l;
+            lamps.Add((l, power)); return l;
         }
+
+        /// The most lamps lit at once: a phone draws 32, and lets go of any past that without asking which.
+        const int LampsLit = 24;
+        readonly List<(Light l, float power)> lamps = new List<(Light l, float power)>();
+
+        /// On a level with more lamps than that, the ones near you are lit and the far ones fade out.
+        public void LampTick(Vector3 me, float dt)
+        {
+            if (lamps.Count <= LampsLit) return;
+            lamps.Sort((a, b) => (a.l.transform.position - me).sqrMagnitude.CompareTo((b.l.transform.position - me).sqrMagnitude));
+            for (int i = 0; i < lamps.Count; i++) { var (l, power) = lamps[i]; l.intensity = Mathf.MoveTowards(l.intensity, i < LampsLit ? power : 0, power * dt * 3); l.enabled = l.intensity > 0; }
+        }
+
+        public int LampsOn { get { int n = 0; foreach (var (l, _) in lamps) if (l.enabled) n++; return n; } }
 
         IEnumerator CabShaftSteps()
         {
