@@ -1,0 +1,65 @@
+ok    four bikes out
+WRONG parts on the wall: 5 of 25
+Kaze RR 1000: 18 pieces, 58 draws, faces pointing nowhere 0
+Iron Horse Heritage 114: 17 pieces, 57 draws, faces pointing nowhere 0
+Iron Horse Longfork: 17 pieces, 52 draws, faces pointing nowhere 0
+Cobalt SM 450: 16 pieces, 62 draws, faces pointing nowhere 0
+ok    walk straight in
+ok    bought RR 1000
+ok    bought Heritage 114
+ok    bought Longfork
+ok    bought SM 450
+ok    fitted Paint to RR 1000
+ok    fitted Underglow to RR 1000
+ok    fitted Exhaust to RR 1000
+ok    fitted Bars to RR 1000
+ok    fitted Wheels to RR 1000
+ok    fitted Brakes to RR 1000
+ok    fitted Intake to RR 1000
+ok    fitted Body to RR 1000
+ok    fitted Seat to RR 1000
+ok    fitted Turbo to RR 1000
+ok    fitted Nitrous to RR 1000
+ok    fitted Suspension to RR 1000
+ok    fitted Paint to Heritage 114
+ok    fitted Underglow to Heritage 114
+ok    fitted Exhaust to Heritage 114
+ok    fitted Bars to Heritage 114
+ok    fitted Wheels to Heritage 114
+ok    fitted Brakes to Heritage 114
+ok    fitted Intake to Heritage 114
+ok    fitted Body to Heritage 114
+ok    fitted Seat to Heritage 114
+ok    fitted Turbo to Heritage 114
+ok    fitted Nitrous to Heritage 114
+ok    fitted Suspension to Heritage 114
+ok    fitted Sidecar to Heritage 114
+ok    fitted Paint to Longfork
+ok    fitted Underglow to Longfork
+ok    fitted Exhaust to Longfork
+ok    fitted Bars to Longfork
+ok    fitted Wheels to Longfork
+ok    fitted Brakes to Longfork
+ok    fitted Intake to Longfork
+ok    fitted Body to Longfork
+ok    fitted Seat to Longfork
+ok    fitted Turbo to Longfork
+ok    fitted Nitrous to Longfork
+ok    fitted Suspension to Longfork
+ok    fitted Sidecar to Longfork
+ok    fitted Paint to SM 450
+ok    fitted Underglow to SM 450
+ok    fitted Exhaust to SM 450
+ok    fitted Bars to SM 450
+ok    fitted Wheels to SM 450
+ok    fitted Brakes to SM 450
+ok    fitted Intake to SM 450
+ok    fitted Body to SM 450
+ok    fitted Seat to SM 450
+ok    fitted Turbo to SM 450
+ok    fitted Nitrous to SM 450
+ok    fitted Suspension to SM 450
+ok    money back for a part: 850
+ok    bike waiting out front
+1 THINGS WRONG
+done
