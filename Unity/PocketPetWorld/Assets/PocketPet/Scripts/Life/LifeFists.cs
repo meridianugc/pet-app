@@ -107,7 +107,7 @@ namespace PocketPet
             if (collar != null) { Throw(); return; }
             if (Mine.Held != null) { Queue(FistHands.Move.Toss); return; }
             if (Punching || Time.time < reelUntil || dying) return;
-            var b = InReach(1.35f, 60, out var a) ?? (a != null ? StartBrawl(a, false) : null);
+            var b = InReach(1.55f, 60, out var a) ?? (a != null ? StartBrawl(a, false) : null);
             if (b == null || !b.Up || b.Now == Scuffle.Do.Fly) { fistMove = FistHands.Move.Shove; fistFrom = Time.time; fistFor = 0.45f; fistDone = true; Sfx("punch_air_b", 0.3f); return; }
             // Somebody fresh who can fight slips it more often than not.
             if (b.Now != Scuffle.Do.Reel && Random.value < b.Skill * 0.75f * Mathf.Clamp01(b.Hp / b.Full + 0.25f) - FightLevel * 0.04f) { b.Now = Scuffle.Do.Shove; b.Since = Time.time; b.For = 0.5f; b.Landed = false; Sfx("punch_block", 0.4f); return; }

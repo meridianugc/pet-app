@@ -33,7 +33,7 @@ namespace PocketPet
             Time.captureDeltaTime = 1 / 30f; Hud.CloseModal(); Hud.CloseMenu(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1);
             Save.day = 10; Save.minute = 15 * 60; Save.hp = 100; Save.wanted = 0; Save.dealOn = true; Save.guns = new List<int> { 0 }; Save.gun = 0; Save.ammo = new[] { 900, 900, 300, 900 }; Save.robbed.Clear(); Save.robbedDay.Clear();
             for (int i = 0; i < Save.loot.Length; i++) Save.loot[i] = 0; Save.burgled.Clear(); Save.burgledDay.Clear(); houseJobs.Clear(); cased.Clear(); CameraRig.ThirdPerson = !eyes; Rig.Bounds = Town.CamBounds;
-            for (int i = 0; i < 200 && Locals.All.Count == 0; i++) yield return null; Check("people live here", Locals.All.Count > 10, Locals.All.Count.ToString()); var houses = Locals.All.FindAll(l => l.Home != null && l.Home.Trade != "lobby"); Check("in houses with a front door", houses.Count > 10, houses.Count.ToString());
+            for (int i = 0; i < 4000 && (Locals.All.Count == 0 || Town.Net == null || !Town.Net.Ready); i++) yield return null; Check("people live here", Locals.All.Count > 10, Locals.All.Count.ToString()); var houses = Locals.All.FindAll(l => l.Home != null && l.Home.Trade != "lobby"); Check("in houses with a front door", houses.Count > 10, houses.Count.ToString());
             void AtDoorOf(Local l, float back = 1.1f) { var way = Flat(-l.Home.Into); if (way.sqrMagnitude < 0.01f) way = Flat(l.Front - l.Home.Door); way.Normalize(); var p = Flat(l.Home.Door) + way * back; Stand(p, Quaternion.LookRotation(-way).eulerAngles.y); }
             // A house just the way this check needs it.
             IEnumerator Go(Local l, HouseJob.In owner, bool dark, bool dog = false, bool mean = false, bool alarm = false, bool loud = false)

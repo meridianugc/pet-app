@@ -64,7 +64,7 @@ namespace PocketPet
                 {
                     Clean(); who.transform.SetPositionAndRotation(spot, Quaternion.Euler(0, turn, 0)); if (Scared.On(who)) { yield return Play(1); }
                     // In front of them, where a customer stands.
-                    var f = spot + Quaternion.Euler(0, turn, 0) * new Vector3(0, 0, 2.3f); f.y = ShopIn.Entry.y; You.ResetAll(); You.transform.position = f; Face(who); Gun(true); yield return Play(0.5f); Face(who); Corner(who, kind); var c = cornered.Find(x => x.Who == who); if (c == null) { Check(kind + " starts", false); continue; }
+                    var f = spot + Quaternion.Euler(0, turn, 0) * new Vector3(0, 0, 2.3f); f.y = ShopIn.Entry.y; You.ResetAll(); You.transform.position = f; Face(who); Gun(true); yield return Play(0.2f); Face(who); Corner(who, kind); var c = cornered.Find(x => x.Who == who); if (c == null) { Check(kind + " starts", false); continue; }
                     float dirty = Save.dirty; yield return Play(1.5f); string tag = (n0 + 1) + "-" + id + "-" + kind.ToString().ToLower();
                     yield return Still(tag + "-a"); if (!eyes) { var mid = (f + spot) / 2; Look(mid + Quaternion.Euler(0, turn + 90, 0) * new Vector3(0, 1.75f, 2.4f), mid + Vector3.up * 1.15f, 55); yield return Still(tag + "-side"); Face(who); }
                     if (kind == Cornered.Kind.Shotgun)
@@ -84,7 +84,7 @@ namespace PocketPet
             // On the sidewalk.
             foreach (var kind in new[] { Cornered.Kind.Calm, Cornered.Kind.Runner, Cornered.Kind.Fighter, Cornered.Kind.Armed })
             {
-                Clean(); Stand(street, 90); var a = Man(street + new Vector3(2.6f, 0, 0), 270, 2 + (int)kind); yield return Play(0.4f); Empty(0); Gun(true); yield return Play(0.4f); Corner(a, kind); var c = cornered.Find(x => x.Who == a); yield return Play(1.25f); string tag = (n0 + 8) + "-mug-" + kind.ToString().ToLower(); yield return Still(tag);
+                Clean(); Stand(street, 90); var a = Man(street + new Vector3(2.6f, 0, 0), 270, 2 + (int)kind); yield return Play(0.4f); Empty(0); Gun(true); yield return Play(0.2f); Corner(a, kind); var c = cornered.Find(x => x.Who == a); yield return Play(1.25f); string tag = (n0 + 8) + "-mug-" + kind.ToString().ToLower(); yield return Still(tag);
                 if (kind == Cornered.Kind.Calm) { yield return Until(() => c.Gave, 6); Check("they give you their wallet", c.Gave); yield return Play(0.3f); if (!eyes) { Look(street + new Vector3(1.3f, 1.4f, -2.2f), street + new Vector3(1.6f, 0.7f, 0), 55); yield return Still(tag + "-wallet"); Back(90); } }
                 if (kind == Cornered.Kind.Runner) Check("this one runs", !cornered.Contains(c) && Scared.On(a)); if (kind == Cornered.Kind.Fighter) Check("this one swings", BrawlOf(a) != null); if (kind == Cornered.Kind.Armed) { yield return Until(() => foes.Count > 0, 3); Check("this one has a gun too", foes.Count > 0); yield return Play(0.4f); yield return Still(tag + "-gun"); }
             }

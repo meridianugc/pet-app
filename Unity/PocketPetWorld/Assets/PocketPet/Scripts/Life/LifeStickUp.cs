@@ -37,11 +37,12 @@ namespace PocketPet
         Avatar AtGunpoint()
         {
             bool gun = gunOut && !knifeOut && heldGun != null && (Aiming || firing), blade = gunOut && knifeOut && blockHeld; if (!gun && !blade || InCar || dying || foes.Exists(f => f.Active && !f.Calm && Flat(f.Pos - You.transform.position).sqrMagnitude < 900 && f.Team != 1)) return null;
-            var cam = Rig.Cam.transform; var me = You.transform.position; float reach = gun ? 5.5f : 2; Avatar best = null; float off = 11;
+            var cam = Rig.Cam.transform; var me = You.transform.position; float reach = gun ? 5.5f : 2; Avatar best = null; float off = 1;
             foreach (var a in Avatar.Live)
             {
                 if (a == null) continue; var to = a.transform.position - me; if (Mathf.Abs(to.y) > 1.2f || to.x * to.x + to.z * to.z > reach * reach || !Fightable(a)) continue;
-                float g = Vector3.Angle(cam.forward, a.transform.position + Vector3.up * 1.25f - cam.position); if (g >= off || townies.Exists(t => t.Look == a) || BrawlOf(a) != null) continue; best = a; off = g;
+                // Anywhere from the belt to the face counts, and once they know it's for them it takes a lot more to lose them (they duck and reach for things).
+                float g = 180; for (float y = 0.95f; y < 1.7f; y += 0.3f) g = Mathf.Min(g, Vector3.Angle(cam.forward, a.transform.position + Vector3.up * y - cam.position)); g /= cornered.Exists(x => x.Who == a) ? 30 : 11; if (g >= off || townies.Exists(t => t.Look == a) || BrawlOf(a) != null) continue; best = a; off = g;
             }
             return best;
         }

@@ -110,7 +110,7 @@ namespace PocketPet
                 Clean(); fistsOn = false; Stand(street, 90); a = Man(street + new Vector3(1.6f, 0, 0), 270, 9); yield return Play(0.3f); bumps.Clear(); var from = You.transform.position; for (int i = 0; i < 60 && bumps.Count == 0; i++) { You.transform.position += Vector3.right * 2.4f / 30; Hold(); yield return null; } Check("walking into somebody counts as a bump", bumps.Count > 0, (You.transform.position - from).ToString("0.0"));
 
                 // People watching.
-                Clean(); Stand(street, 90); yield return Play(0.3f); for (int i = 0; i < 7; i++) Man(street + Quaternion.Euler(0, i * 51, 0) * new Vector3(0, 0, 5.5f) * (i % 2 == 0 ? 0.8f : 1), i * 40, 10 + i); a = Man(street + new Vector3(1.2f, 0, 0), 270, 21); yield return Play(0.3f); var c = StartBrawl(a, true); c.Temper = 1; yield return Play(1.6f);
+                Clean(); Stand(street, 90); yield return Play(0.3f); for (int i = 0; i < 7; i++) Man(street + Quaternion.Euler(0, i * 51, 0) * new Vector3(0, 0, 5.5f) * (i % 2 == 0 ? 0.8f : 1), i * 40, 10 + i).gameObject.AddComponent<Stroller>().enabled = false; a = Man(street + new Vector3(1.2f, 0, 0), 270, 21); yield return Play(0.3f); var c = StartBrawl(a, true); c.Temper = 1; yield return Play(1.6f);
                 int looking = 0; foreach (var m in made) if (m != a && Scared.On(m)) looking++; Check("people stop to watch", looking > 1, looking + " of 7"); yield return Still("1419-crowd");
 
                 // Close up: a black eye, and yours fading.
