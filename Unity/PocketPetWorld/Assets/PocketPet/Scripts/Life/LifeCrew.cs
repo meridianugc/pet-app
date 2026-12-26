@@ -27,7 +27,7 @@ namespace PocketPet
 
         int TurfCount { get { int n = 0; foreach (var t in Save.turf) if (t > 0) n++; return n; } }
         int DealRank => TurfCount >= Blocks.Length ? 3 : TurfCount > 0 ? 2 : Save.dealSales >= CrewAt ? 1 : 0;
-        int CleanPerNight => (Save.lotOwned ? 600 : 0) + (Save.salonOwned ? 400 : 0) + (Save.standLevel >= 1 ? 150 : 0) + (Save.standLevel >= 3 ? 150 : 0) + (Save.shopLevel > 0 ? 250 : 0) + ClubCleanPerNight + (Save.dunesOwned ? DunesClean : 0) + RealtyCleanPerNight;
+        int CleanPerNight => (OwnsBlock(4) ? BankCleans : 0) + (Save.lotOwned ? 600 : 0) + (Save.salonOwned ? 400 : 0) + (Save.standLevel >= 1 ? 150 : 0) + (Save.standLevel >= 3 ? 150 : 0) + (Save.shopLevel > 0 ? 250 : 0) + ClubCleanPerNight + (Save.dunesOwned ? DunesClean : 0) + RealtyCleanPerNight;
 
         readonly List<Avatar> runnerBodies = new List<Avatar>();
         readonly GameObject[] flags = new GameObject[6];

@@ -74,7 +74,7 @@ namespace PocketPet
 
             // ----- The plan.
             const float H = 3.3f;
-            Cut(29, 37, 39, 44, 3.9f, grand); Cut(19, 37, 28, 44, H, office); Cut(40, 37, 47, 44, H, raw); Cut(33, 33, 35, 36, H, corridor);
+            Cut(29, 37, 39, 44, 3.9f, grand); Cut(19, 37, 28, 44, H, office); Cut(40, 37, 47, 44, H, raw); Cut(33, 33, 35, 36, H, corridor); Cut(48, 37, 57, 43, 2.8f, raw); CutDoor(false, 47, 40, 41, 2.1f, false);
             Cut(20, 29, 48, 32, H, corridor); Cut(20, 4, 48, 7, H, corridor); Cut(20, 7, 23, 29, H, corridor); Cut(45, 7, 48, 29, H, corridor);
             foreach (var x in new[] { 20f, 45f }) { CutGap(true, 7, x, x + 3, H); CutGap(true, 29, x, x + 3, H); }
             Cut(24, 8, 44, 28, 7, room);
@@ -93,7 +93,7 @@ namespace PocketPet
             LevelLift(k, 34, 44, "4", "#6B1F26");
             var shell = k.BuildSteps(root, "The Commission", true, true); while (shell.MoveNext()) yield return null;
 
-            var parts = new[] { Chamber(walnut, dark, brass, stone, warm), Corridors(walnut, brass, warm, black), CommissionHall(walnut, brass, warm, marble, black), RobingRoom(walnut, brass, dark), Landing(stone, steel), Treasurer(walnut, brass, steel, black), Exchange(brass, black, steel), MopCloset(steel, black), BreakAndLockers(steel, black, brass), GuardRoom(black, steel, brass),
+            var parts = new[] { Chamber(walnut, dark, brass, stone, warm), Corridors(walnut, brass, warm, black), CommissionHall(walnut, brass, warm, marble, black), RobingRoom(walnut, brass, dark), Landing(stone, steel), CartRoom(stone, steel), Treasurer(walnut, brass, steel, black), Exchange(brass, black, steel), MopCloset(steel, black), BreakAndLockers(steel, black, brass), GuardRoom(black, steel, brass),
                 ChairmansOffice(walnut, dark, brass, black), ListeningRoom(black, steel, brass), WeatherRoom(black, steel, brass), LostAndFound(steel, black), YourOffice(walnut, brass, black) };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
             HidePhoto(4, V(46.6f, 1.55f, 28.93f), 180, V(46.6f, 0, 28.0f), 0);
@@ -319,7 +319,7 @@ namespace PocketPet
             // Ankle deep in the low corner, with what floated down.
             k.Box(Shapes.Mat(Shapes.Hex("#20312F"), 0.97f), P(43.5f, 0.02f, 42.1f), V(6.9f, 0.012f, 3.7f), 0, 0.5f); foreach (var (x, z, yaw) in new[] { (41.2f, 42.4f, 20f), (45.4f, 41.4f, 70f), (42.2f, 40.9f, 110f) }) k.Box(Surf.Get("planks", "#6B5B47", 1), P(x, 0.035f, z), V(1.0f, 0.03f, 0.16f), yaw, 0.5f, true, true);
             Luggage.Lay(k, Luggage.Kind.Shell, 3, P(45.9f, 0.02f, 42.9f), 35); Luggage.Lay(k, Luggage.Kind.Box, 1, P(40.8f, 0.02f, 43.3f), 80);
-            foreach (var (x, s) in new[] { (40.12f, 1), (46.88f, -1) }) { k.Tube(rust, P(x + s * 0.06f, 2.7f, 37), P(x + s * 0.06f, 2.7f, 44), 0.08f, 10, false); k.Box(moss, P(x - s * 0.1f, 0.13f, 41.1f), V(0.012f, 0.26f, 5.6f), 0, 0.5f, true, true); } k.Box(steel, P(43.5f, 3.2f, 40.5f), V(0.3f, 0.08f, 1.3f), 0, 0.5f, true, true); k.Box(lamp, P(43.5f, 3.14f, 40.5f), V(0.2f, 0.05f, 1.2f), 0, 0.5f, true, true);
+            foreach (var (x, s) in new[] { (40.12f, 1), (46.88f, -1) }) { k.Tube(rust, P(x + s * 0.06f, 2.7f, 37), P(x + s * 0.06f, 2.7f, 44), 0.08f, 10, false); if (s > 0) k.Box(moss, P(x - s * 0.1f, 0.13f, 41.1f), V(0.012f, 0.26f, 5.6f), 0, 0.5f, true, true); else k.Box(moss, P(x - s * 0.1f, 0.13f, 42.45f), V(0.012f, 0.26f, 2.9f), 0, 0.5f, true, true); } k.Box(steel, P(43.5f, 3.2f, 40.5f), V(0.3f, 0.08f, 1.3f), 0, 0.5f, true, true); k.Box(lamp, P(43.5f, 3.14f, 40.5f), V(0.2f, 0.05f, 1.2f), 0, 0.5f, true, true);
             var b = k.BuildSteps(root, "Landing", true, true); while (b.MoveNext()) yield return null;
             Sign(P(41.4f, 1.8f, 43.95f), 180, "PUMPS OFF SINCE 1994", "#3E5A58", 1.5f, 0.26f); Station(BoxAt("Flooded stairs", V(43.5f, 1.2f, 44.8f), V(1.7f, 2.4f, 1.2f)), "flood", "Flooded stairs", V(43.5f, 0, 43.4f), 0);
             Put(new[] { "trashcan" }, V(46.4f, 0, 38), 270, V(0.45f, 0.7f, 0.45f)); UnderLamp(43.5f, 2.6f, 40.5f, "#BFE8C8", 8, 3.2f); UnderLamp(43.5f, 3.0f, 45.4f, "#9FC8B0", 4, 1.4f);

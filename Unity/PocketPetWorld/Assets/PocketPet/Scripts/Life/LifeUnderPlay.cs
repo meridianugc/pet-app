@@ -18,7 +18,7 @@ namespace PocketPet
         void WireUnder(Workplace w)
         {
             w.St["lift"].Add(new Act { Name = "Take the elevator", Door = true, Dial = true, Minutes = 0, OnDone = l => l.UnderPanel(w) });
-            if (w.UnderLevel == 1) WireBagWorks(w); else if (w.UnderLevel == 2) WireLostMachine(w); else if (w.UnderLevel == 3) WireBackRooms(w); else if (w.UnderLevel == 4) WireCommission(w);
+            if (w.UnderLevel == 1) WireBagWorks(w); else if (w.UnderLevel == 2) WireLostMachine(w); else if (w.UnderLevel == 3) WireBackRooms(w); else if (w.UnderLevel == 4) { WireCommission(w); WireIronDoor(w); } else if (w.UnderLevel == 5) WireBlock(w);
             WirePhoto(w);
         }
 
@@ -83,7 +83,7 @@ namespace PocketPet
         void UnderPlayTick(float dt)
         {
             if (under == null || under.Unfinished || ShopIn != under) return;
-            if (under.UnderLevel == 1) { TugTick(dt); CrewTick(); } else if (under.UnderLevel == 3) BackRoomsTick(); else if (under.UnderLevel == 4) CommissionTick(dt);
+            if (under.UnderLevel == 1) { TugTick(dt); CrewTick(); } else if (under.UnderLevel == 3) BackRoomsTick(); else if (under.UnderLevel == 4) CommissionTick(dt); else if (under.UnderLevel == 5) BlockPlayTick(dt);
         }
 
         /// The crew leave you alone in a vest. Without one they say so, and the third time somebody walks you to the elevator.

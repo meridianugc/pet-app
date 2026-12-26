@@ -21,7 +21,7 @@ namespace PocketPet
 
         const float UnderRideLeast = 5;
         static readonly string[] UnderNames = { "", "Bag Works", "The Lost Machine", "The Back Rooms", "The Commission", "The Buried Block", "The Ark", "Hangar Zero", "The Nest" };
-        const int UnderDeepest = 4;      // the levels below this one aren't dug yet
+        const int UnderDeepest = 5;      // the levels below this one aren't dug yet
 
         bool FoundWay(int way) => (Save.underWays & way) != 0;
         bool BeenTo(int level) => (Save.underLevels >> level & 1) != 0;
@@ -33,7 +33,7 @@ namespace PocketPet
         void PlanUnder(int level)
         {
             if (under != null && under.UnderLevel == level) return;
-            LeaveOffices(); TakeDown(ref under); if (level == 4) Workplace.DoorName = DoorNameNow;
+            LeaveOffices(); TakeDown(ref under); if (level == 4 || level == 5) Workplace.DoorName = DoorNameNow;
             if (under == null) under = Workplace.Build(transform, "under" + level, new Vector3(8000 + level * 200, 0, 30), true);
             // The rest of the airport past security isn't needed down here.
             TakeDown(ref pier); TakeDown(ref airTrain); TakeDown(ref airBridge);
@@ -88,7 +88,7 @@ namespace PocketPet
         /// No sky down here: each level has its own light, whatever the hour is up top.
         void UnderLight()
         {
-            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.3f, 1.3f, wakeNow) : level == 1 ? 1 : level == 3 ? lightsOut ? 0.05f : 1.15f : level == 4 ? 1.3f : 0.8f;
+            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.3f, 1.3f, wakeNow) : level == 1 ? 1 : level == 3 ? lightsOut ? 0.05f : 1.15f : level == 4 ? 1.3f : level == 5 ? 0.9f : 0.8f;
             RenderSettings.ambientSkyColor = new Color(0.60f, 0.62f, 0.66f) * dark; RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.52f) * dark; RenderSettings.ambientGroundColor = new Color(0.36f, 0.35f, 0.34f) * dark;
             if (Lighting.Sun != null) Lighting.Sun.intensity *= level == 1 ? 0.5f : 0;
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = 0.6f;
@@ -135,7 +135,7 @@ namespace PocketPet
         {
             if (BeenTo(level)) return;
             Save.underLevels |= 1 << level; Sfx("jingle_skill", 0.6f); Save[Need.Fun] += 20;
-            Toast(level == 3 ? "The Back Rooms. The halls move when you look away. Somebody scratched lizards on the walls: go where the noses point." : level == 4 ? "The Commission. Nine people, one round table. There are robes in the first room on the right." : level == 1 ? "Bag Works. Real people work down here, and you don't look like one of them." : "The Lost Machine. Nobody has been down here in a very long time.");
+            Toast(level == 5 ? "The Buried Block. A whole street, five buildings, and no sky. Something is wrong with every one of them: see if you can spot it." : level == 3 ? "The Back Rooms. The halls move when you look away. Somebody scratched lizards on the walls: go where the noses point." : level == 4 ? "The Commission. Nine people, one round table. There are robes in the first room on the right." : level == 1 ? "Bag Works. Real people work down here, and you don't look like one of them." : "The Lost Machine. Nobody has been down here in a very long time.");
         }
 
         // ---------- The elevator ----------
@@ -160,8 +160,8 @@ namespace PocketPet
             var list = new List<LiftPanel.Button> { new LiftPanel.Button { Mark = "L", Lit = true, Here = w == summit && zone == 0, Pick = () => StartCoroutine(w == summit ? SummitRide(summit, 0) : CabRide(w, 0, 0)) } };
             for (int i = 1; i <= 8; i++)
             {
-                int level = i; bool open = i == 1 || i == 2 && (Save.underKey || BeenTo(2)) || (i == 3 || i == 4) && BeenTo(i);
-                list.Add(new LiftPanel.Button { Mark = i.ToString(), Lit = open, Dead = !open, Here = w.UnderLevel == i, Why = i == 2 ? "There's a little keyhole next to it, with a green tag scratched beside it." : i == 3 || i == 4 ? "Click. Nothing. You'd have to walk in the other way first." : "Click. Nothing. Not yet.", Pick = () => StartCoroutine(CabRide(w, zone, level)) });
+                int level = i; bool open = i == 1 || i == 2 && (Save.underKey || BeenTo(2)) || (i == 3 || i == 4 || i == 5) && BeenTo(i);
+                list.Add(new LiftPanel.Button { Mark = i.ToString(), Lit = open, Dead = !open, Here = w.UnderLevel == i, Why = i == 2 ? "There's a little keyhole next to it, with a green tag scratched beside it." : i == 3 || i == 4 || i == 5 ? "Click. Nothing. You'd have to walk in the other way first." : "Click. Nothing. Not yet.", Pick = () => StartCoroutine(CabRide(w, zone, level)) });
             }
             LiftPanel.Open(this, "", true, list);
         }
@@ -325,14 +325,14 @@ namespace PocketPet
         }
 
         /// The dark part of the belt. ready: whether the far end is there yet.
-        IEnumerator Tunnel(bool down, Func<bool> ready)
+        IEnumerator Tunnel(bool down, Func<bool> ready, string sound = "belt")
         {
             var tilt = underWay.ChuteTilt; float v = 1.5f, lean = 0, gone = 0; bool stop = false;
             while (!stop || v > 1.6f)
             {
                 float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += dt; stop = gone > UnderRideLeast && ready();
                 v = Mathf.MoveTowards(v, stop ? 1.5f : down ? 8.5f : 5.5f, dt * (stop ? 7 : 3)); lean = Mathf.MoveTowards(lean, stop ? 0 : down ? 21 : -14, dt * 16);
-                tilt.rotation = Quaternion.Euler(lean, 0, Mathf.Sin(gone * 1.3f) * v * 0.45f); underWay.SlideShaft(v * dt); AirSounds.Ride("belt", v / 8.5f);
+                tilt.rotation = Quaternion.Euler(lean, 0, Mathf.Sin(gone * 1.3f) * v * 0.45f); underWay.SlideShaft(v * dt); AirSounds.Ride(sound, v / 8.5f);
                 BeltFrame(tilt.position + tilt.up * 0.02f, tilt.rotation);
                 yield return null;
             }

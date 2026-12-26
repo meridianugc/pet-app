@@ -123,6 +123,7 @@ namespace PocketPet
             FavorTick();
             CornersTick();
             CornerRunnersTick(minutes);
+            BlockStallTick(minutes);
             EmpireTick();
             StashTick();
             DoorTick(minutes, true);   // buyers come any time of day

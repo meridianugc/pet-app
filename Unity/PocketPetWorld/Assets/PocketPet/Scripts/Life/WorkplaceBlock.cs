@@ -19,7 +19,7 @@ namespace PocketPet
         {
             public string Id, Name; public BlockSide F; public float DoorX; public int Rooms0, Rooms1, Doors0, Doors1;
             public Transform Inside, Left, Right, Blind; public float Open, Raised; public bool Shut = true, Ready, Wired;
-            public IEnumerator Steps; public Town.Decor Look; public Vector3 Door;
+            public GameObject ForSale, Yours; public IEnumerator Steps; public Town.Decor Look; public Vector3 Door;
         }
         public readonly List<BlockHouse> Houses = new List<BlockHouse>();
         public BlockHouse House(string id) => Houses.Find(h => h.Id == id);
@@ -27,7 +27,7 @@ namespace PocketPet
         /// How far away a building starts being furnished, and how far away it's put out of sight again.
         public const float HouseNear = 27, HouseFar = 36, HouseOpens = 4.6f;
 
-        Vector3 F(BlockSide f, float u, float y, float o) => P(u, y, f.Z + f.S * o);
+        public Vector3 F(BlockSide f, float u, float y, float o) => P(u, y, f.Z + f.S * o);
         void FB(Kit k, Material m, BlockSide f, float u, float y, float o, float w, float h, float d) => k.Box(m, F(f, u, y, o), V(w, h, d), 0, 0.5f, true, true);
 
         /// A strip of street wall with holes in it. Each hole is (from, to, bottom, top); depth goes inward from o0.
@@ -169,10 +169,10 @@ namespace PocketPet
 
         IEnumerator BuriedBlockSteps()
         {
-            entryAt = P(54.5f, 0, 43.5f); centerAt = P(46, 0, 34);
+            entryAt = P(54.5f, 0, 43.5f); chaseAt = clockAt = 0; centerAt = P(46, 0, 34);
             Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this); Works = root.gameObject.AddComponent<UnderMoves>(); Works.Set(this);
             BlockPlan(); yield return null;
-            var parts = new[] { Street(), Cavern(), HotelFront(), MovieFront(), BankFront(), DinerFront(), OfficeFront(), LiftArch(), BlockMarket(), CartEnd(), StreetLife() };
+            var parts = new[] { Street(), Cavern(), HotelFront(), MovieFront(), BankFront(), DinerFront(), OfficeFront(), LiftArch(), BlockMarket(), CartEnd(), StreetLife(), DeedPlates() };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
             HidePhoto(5, V(49.93f, 1.6f, 24.6f), 270, V(48.9f, 0, 24.6f), 90);
         }
@@ -277,6 +277,20 @@ namespace PocketPet
             Block(at, 0, V(2.6f, 1, 1.0f)); var s = Station(BoxAt("News", at + V(0, 1.1f, 0), V(2.5f, 2.1f, 1.0f)), "news", "Newsstand", at + V(0, 0, -1.4f), 0); s.Dynamic = false; Sign(c + V(0, 2.62f, -0.42f), 180, "NEWS  ·  TODAY'S, SORT OF", "#2E5A46", 2.2f, 0.24f);
         }
 
+        // ---------- For sale ----------
+
+        /// A brass plate by each front door: for sale, until it's yours.
+        IEnumerator DeedPlates()
+        {
+            foreach (var h in Houses)
+            {
+                var f = h.F; float u = h.DoorX + 1.45f; var k = new Kit(); FB(k, Shapes.Mat(Shapes.Hex("#B08D45"), 0.8f), f, u, 1.3f, 0.055f, 0.42f, 0.52f, 0.03f); k.Build(root, "Plate", false); h.ForSale = Group("For sale", Vector3.zero); h.Yours = Group("Yours", Vector3.zero);
+                Town.Sign(F(f, u, 1.42f, 0.076f), f.Yaw, "FOR SALE", "#8E2A2A", 0.38f, 0.16f, h.ForSale.transform); Town.Sign(F(f, u, 1.2f, 0.076f), f.Yaw, "ASK INSIDE", "#6B5A3C", 0.38f, 0.1f, h.ForSale.transform); Town.Sign(F(f, u, 1.42f, 0.076f), f.Yaw, "OWNER", "#2C4A40", 0.38f, 0.16f, h.Yours.transform); Town.Sign(F(f, u, 1.2f, 0.076f), f.Yaw, string.IsNullOrEmpty(DoorName) ? "YOU" : DoorName.ToUpper(), "#2C4A40", 0.38f, 0.12f, h.Yours.transform); h.Yours.SetActive(false);
+                var at = F(f, u, 1.3f, 0.1f) - O; var stand = F(f, Mathf.Floor(u) + 0.5f, 0, 1.5f) - O; Station(BoxAt("Deed", at, V(0.5f, 0.7f, 0.2f)), "deed_" + h.Id, h.Name, stand, f.S < 0 ? 0 : 180); yield return null;
+            }
+            Station(BoxAt("Clock", V(73.5f, 7.7f, 38.9f), V(1.8f, 1.8f, 0.3f)), "wrong_bank", "The bank's clock", V(73.5f, 0, 36.5f), 0); Station(BoxAt("Sign", V(17, 5.5f, 28.1f), V(6.2f, 1.9f, 0.4f)), "wrong_diner", "The diner's sign", V(17.5f, 0, 31.5f), 180);
+        }
+
         // ---------- The rock overhead ----------
 
         /// How high the rock hangs over a spot of street.
@@ -355,6 +369,39 @@ namespace PocketPet
             foreach (var s in new[] { -0.5f, 0.5f }) foreach (var z in new[] { -0.55f, 0.55f }) { k.Tube(rim, A(s - 0.04f, 0.19f, z), A(s + 0.04f, 0.19f, z), 0.19f, 16); k.Tube(iron, A(s - 0.05f, 0.19f, z), A(s + 0.05f, 0.19f, z), 0.06f, 8); } k.Tube(rim, A(0, 1.12f, 0.95f), A(0, 1.3f, 0.95f), 0.025f, 8); k.Tube(rim, A(0, 1.36f, 0.88f), A(0, 1.36f, 1.06f), 0.1f, 14); k.Tube(lamp, A(0, 1.36f, 1.05f), A(0, 1.36f, 1.075f), 0.08f, 14);
         }
 
+        /// The cart standing on this level's rails, where it stops and where the tunnel swallows it.
+        public Transform LevelCart { get; private set; }
+        Vector3 cartStop, cartDark;
+        void PutCart(Vector3 stop, Vector3 dark) { cartStop = stop; cartDark = dark; var k = new Kit(); MineCart(k, Vector3.zero, 0); LevelCart = new GameObject("Cart").transform; LevelCart.SetParent(root, false); k.Build(LevelCart, "Cart").transform.localPosition = Vector3.zero; MoveCart(0, Mathf.Atan2(dark.x - stop.x, dark.z - stop.z) * Mathf.Rad2Deg); }
+        /// t: 0 at the platform, 1 inside the dark. yaw is the way it points.
+        public void MoveCart(float t, float yaw) => LevelCart.SetPositionAndRotation(Vector3.Lerp(cartStop, cartDark, t), Quaternion.Euler(0, yaw, 0));
+        /// Where you sit in it.
+        public Vector3 CartSeat => LevelCart.position + LevelCart.rotation * new Vector3(0, 0.62f, -0.4f);
+
+        /// The first few meters of the tunnel, lined with brick, and then black. dir is the way it goes along x.
+        void TunnelStub(Kit k, Vector3 at, int dir)
+        {
+            var brick = Surf.Get("brick", "#5C4438", 1); float x = at.x + dir * 2, z = at.z; k.Box(brick, P(x, 1.5f, z - 1.6f), V(4, 3, 0.1f), 0, 0.5f); k.Box(brick, P(x, 1.5f, z + 1.6f), V(4, 3, 0.1f), 0, 0.5f); k.Box(brick, P(x, 2.95f, z), V(4, 0.1f, 3.3f), 0, 0.5f, true, true); k.Box(Surf.Get("dirt", "#5A4A3A", 1), P(x, -0.02f, z), V(4, 0.04f, 3.3f), 0, 0.5f); k.Box(Shapes.Mat(Shapes.Hex("#050505"), 0.05f), P(at.x + dir * 4, 1.5f, z), V(0.06f, 3.2f, 3.4f), 0, 0.5f);
+        }
+
+        // ---------- The platform on level 4, behind the iron door ----------
+
+        Transform ironLeaf;
+        /// 0 shut, 1 wide open. The key marked 5 fits it.
+        public void IronDoor(float open) { if (ironLeaf == null) return; ironLeaf.localRotation = Quaternion.Euler(0, 98 * Mathf.SmoothStep(0, 1, open), 0); Grid.Block(HouseGrid.ToCell(P(47.5f, 0, 40.5f)), open < 0.5f); }
+
+        IEnumerator CartRoom(Material stone, Material steel)
+        {
+            var rust = Surf.Get("brushed", "#7A5A44", 1); var iron = Shapes.Mat(Shapes.Hex("#33302D"), 0.55f); var timber = Surf.Get("timber", "#5A4230", 1); var brick = Surf.Get("brick", "#6B4A3A", 1); var brass = Shapes.Mat(Shapes.Hex("#C49A4A"), 0.8f); var k = new Kit();
+            MineTrack(k, P(49.2f, 0, 41.6f), P(61.4f, 0, 41.6f)); TunnelStub(k, V(57.1f, 0, 41.6f), 1); PutCart(P(53, 0.09f, 41.6f), P(60, 0.09f, 41.6f)); foreach (var z in new[] { 40.0f, 43.2f }) k.Box(brick, P(56.95f, 1.35f, z), V(0.3f, 2.7f, 0.4f), 0, 0.5f); k.Box(timber, P(56.9f, 2.62f, 41.6f), V(0.34f, 0.3f, 3.6f), 0, 0.5f, true, true); foreach (var z in new[] { 41.1f, 42.1f }) k.Box(timber, P(49.0f, 0.45f, z), V(0.24f, 0.9f, 0.24f), 0, 0.5f); k.Box(timber, P(49.15f, 0.78f, 41.6f), V(0.2f, 0.3f, 1.7f), 0, 0.5f, true, true);
+            foreach (var x in new[] { 50.4f, 54.6f }) { foreach (var z in new[] { 37.2f, 42.85f }) k.Box(timber, P(x, 1.35f, z), V(0.24f, 2.7f, 0.24f), 0, 0.5f); k.Box(timber, P(x, 2.62f, 40), V(0.26f, 0.26f, 5.9f), 0, 0.5f, true, true); } k.Box(Shapes.Mat(Shapes.Hex("#D8B23C"), 0.2f), P(52.5f, 0.004f, 40.35f), V(8.6f, 0.006f, 0.1f), 0, 0.5f); for (int i = 0; i < 4; i++) k.Box(Surf.Get("planks", "#957348", 1), P(55.9f - i % 2 * 0.1f, 0.3f + i / 2 * 0.6f, 37.7f + i % 2 * 0.75f), V(0.8f, 0.58f, 0.7f), i * 7, 0.5f, true, true);
+            for (int x = 48; x < 57; x++) for (int z = 41; z < 43; z++) Grid.Block(HouseGrid.ToCell(P(x + 0.5f, 0, z + 0.5f))); foreach (var z in new[] { 37.7f, 38.4f }) Grid.Block(HouseGrid.ToCell(P(55.9f, 0, z))); var bs = Built(k, "Cart platform"); while (bs.MoveNext()) yield return null;
+            Sign(P(52.5f, 1.9f, 37.06f), 0, "LEVEL 5  ·  PLEASE REMAIN SEATED", "#5A3A22", 3.0f, 0.32f); Station(BoxAt("Cart", V(53, 0.75f, 41.6f), V(2.1f, 1.5f, 1.5f)), "cart", "Cart to level 5", V(53, 0, 39.8f), 0); UnderLamp(51, 2.3f, 39.6f, "#FFC98A", 7, 3.4f); UnderLamp(55.4f, 2.3f, 40.4f, "#FFC98A", 7, 3);
+            // The door: iron plate, rivets, one keyhole, and a 5 somebody scratched in it.
+            k = new Kit(); k.Box(rust, V(0, 1.05f, 0.5f), V(0.08f, 2.1f, 0.98f), 0, 0.5f, true, true); foreach (var s in new[] { -1, 1 }) { foreach (var y in new[] { 0.12f, 1.05f, 1.98f }) k.Box(iron, V(s * 0.045f, y, 0.5f), V(0.02f, 0.12f, 0.96f), 0, 0.5f, true, true); for (int i = 0; i < 5; i++) foreach (var y in new[] { 0.12f, 1.05f, 1.98f }) k.Tube(iron, V(s * 0.05f, y, 0.1f + i * 0.2f), V(s * 0.075f, y, 0.1f + i * 0.2f), 0.022f, 8); k.Tube(brass, V(s * 0.04f, 0.92f, 0.82f), V(s * 0.062f, 0.92f, 0.82f), 0.07f, 16); k.Tube(iron, V(s * 0.04f, 0.92f, 0.82f), V(s * 0.068f, 0.92f, 0.82f), 0.02f, 8); k.Tube(iron, V(s * 0.12f, 1.12f, 0.84f), V(s * 0.12f, 1.42f, 0.84f), 0.016f, 8); foreach (var y in new[] { 1.14f, 1.4f }) k.Tube(iron, V(0, y, 0.84f), V(s * 0.12f, y, 0.84f), 0.012f, 6); }
+            Neon(k, Shapes.Mat(Shapes.Hex("#D8D2C4"), 0.2f), V(-0.052f, 1.42f, 0.62f), Vector3.back, Vector3.up, "5", 0.34f, 0.012f); ironLeaf = new GameObject("Iron door").transform; ironLeaf.SetParent(root, false); ironLeaf.position = P(47.12f, 0, 40.0f); k.Build(ironLeaf, "Leaf").transform.localPosition = Vector3.zero; IronDoor(0); Station(BoxAt("Iron door", V(47.05f, 1.1f, 40.5f), V(0.5f, 2.2f, 1.1f)), "irondoor", "An iron door marked 5", V(46.5f, 0, 40.5f), 90); yield return null;
+        }
+
         /// Rails on ties, from a to b.
         static void MineTrack(Kit k, Vector3 a, Vector3 b)
         {
@@ -364,10 +411,10 @@ namespace PocketPet
 
         IEnumerator CartEnd()
         {
-            var timber = Surf.Get("timber", "#6B4E33", 1); var black = Shapes.Mat(Shapes.Hex("#050505"), 0.05f); var brick = Surf.Get("brick", "#6B4A3A", 1); var k = new Kit(); MineTrack(k, P(-0.3f, 0, 34.2f), P(5.2f, 0, 34.2f)); MineCart(k, P(3.3f, 0.09f, 34.2f), 270);
+            var timber = Surf.Get("timber", "#6B4E33", 1); var brick = Surf.Get("brick", "#6B4A3A", 1); var k = new Kit(); MineTrack(k, P(-4.6f, 0, 34.2f), P(5.2f, 0, 34.2f)); PutCart(P(3.3f, 0.09f, 34.2f), P(-3.4f, 0.09f, 34.2f)); TunnelStub(k, V(-0.8f, 0, 34.2f), -1);
             // A brick mouth, black past the first bend, and a buffer made of railway ties.
             for (int i = 0; i < 9; i++) { float a = i * Mathf.PI / 8; k.Box(brick, P(0.1f, 1.7f + Mathf.Sin(a) * 1.35f, 34.2f - Mathf.Cos(a) * 1.55f), V(0.5f, 0.62f, 0.4f), Quaternion.Euler((i * 22.5f - 90), 0, 0), Vector2.one * 0.5f, true, true); } foreach (var z in new[] { 32.65f, 35.75f }) k.Box(brick, P(0.1f, 0.85f, z), V(0.5f, 1.7f, 0.4f), 0, 0.5f);
-            k.Box(black, P(-0.72f, 1.5f, 34.2f), V(0.06f, 3.2f, 3.4f), 0, 0.5f); foreach (var z in new[] { 33.7f, 34.7f }) { k.Box(timber, P(5.5f, 0.45f, z), V(0.24f, 0.9f, 0.24f), 0, 0.5f); k.Box(timber, P(5.8f, 0.36f, z), V(0.9f, 0.2f, 0.2f), Quaternion.Euler(0, 0, -42), Vector2.one, true, true); } k.Box(timber, P(5.36f, 0.78f, 34.2f), V(0.2f, 0.3f, 1.7f), 0, 0.5f, true, true);
+            foreach (var z in new[] { 33.7f, 34.7f }) { k.Box(timber, P(5.5f, 0.45f, z), V(0.24f, 0.9f, 0.24f), 0, 0.5f); k.Box(timber, P(5.8f, 0.36f, z), V(0.9f, 0.2f, 0.2f), Quaternion.Euler(0, 0, -42), Vector2.one, true, true); } k.Box(timber, P(5.36f, 0.78f, 34.2f), V(0.2f, 0.3f, 1.7f), 0, 0.5f, true, true);
             var b = k.BuildSteps(root, "Cart tunnel", true, true); while (b.MoveNext()) yield return null; for (int x = 0; x < 6; x++) for (int z = 33; z < 36; z++) Grid.Block(HouseGrid.ToCell(P(x + 0.5f, 0, z + 0.5f)));
             Station(BoxAt("Cart", V(3.3f, 0.75f, 34.2f), V(2.1f, 1.5f, 1.5f)), "cart", "Cart to the Commission", V(3.3f, 0, 32.4f), 0); Sign(P(0.42f, 3.45f, 34.2f), 90, "CARTS  ·  MIND YOUR HAT", "#5A3A22", 2.0f, 0.3f); UnderLamp(2.2f, 3.0f, 33.2f, "#FFC98A", 8, 4);
         }
