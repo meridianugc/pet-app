@@ -88,15 +88,16 @@ namespace PocketPet
         /// No sky down here: each level has its own light, whatever the hour is up top.
         void UnderLight()
         {
-            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.2f, 1.02f, wakeNow) : level == 1 ? 1 : 0.8f;
+            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.3f, 1.02f, wakeNow) : level == 1 ? 1 : 0.8f;
             RenderSettings.ambientSkyColor = new Color(0.60f, 0.62f, 0.66f) * dark; RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.52f) * dark; RenderSettings.ambientGroundColor = new Color(0.36f, 0.35f, 0.34f) * dark;
             if (Lighting.Sun != null) Lighting.Sun.intensity *= level == 1 ? 0.5f : 0;
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = 0.6f;
+            if (w.StairLamp != null && w == underWay) StairLight(w);
             bool need = level == 2 && wakeNow < 0.7f && !cartRiding;
             if (torch == null && need)
             {
                 torch = new GameObject("Phone light").AddComponent<Light>(); torch.transform.SetParent(Rig.Cam.transform, false); torch.transform.localPosition = new Vector3(0.18f, -0.15f, 0.1f);
-                torch.type = LightType.Spot; torch.range = 26; torch.spotAngle = 62; torch.innerSpotAngle = 20; torch.intensity = 9; torch.color = new Color(1, 0.96f, 0.88f); torch.shadows = LightShadows.None;
+                torch.type = LightType.Spot; torch.range = 26; torch.spotAngle = 62; torch.innerSpotAngle = 20; torch.intensity = 34; torch.color = new Color(1, 0.96f, 0.88f); torch.shadows = LightShadows.None;
             }
             if (torch != null) torch.enabled = need;
         }
@@ -249,7 +250,7 @@ namespace PocketPet
             {
                 if (n == 4) { n = 0; if (door > 0) door -= 4; OnFlight(underWay, 0); Rig.Snap(); }
                 // Once the level is there, its door is on the wall round the next corner.
-                if (door < 0 && UnderReady && gone > 1.5f) { door = n + 2; underWay.DoorAt(door); LampBy(door); }
+                if (door < 0 && UnderReady && gone > 1.5f) { door = n + 2; underWay.DoorAt(door); }
                 float t0 = Time.time; yield return Leg(underWay, n, n + 1, door == n + 1 ? 0 : 1); gone += Time.time - t0;
                 if (door == n + 1) break;
             }
@@ -257,9 +258,11 @@ namespace PocketPet
             garageRide = false; TakeDown(ref underWay);
         }
 
-        void LampBy(int corner)
+        /// The stairwell is lit from one flight to the next as you go: its one lamp keeps a little ahead of you.
+        void StairLight(Workplace w)
         {
-            var p = underWay.Corner(corner); underWay.StairLamp.transform.position = new Vector3(p.x, underWay.StairDoor.position.y + 2.2f, p.z);
+            var p = You.transform.position + You.transform.forward * 1.1f; p.y = Hall.FootY + 2.5f;
+            var t = w.StairLamp.transform; t.position = (t.position - p).sqrMagnitude > 25 ? p : Vector3.Lerp(t.position, p, 1 - Mathf.Exp(-Time.deltaTime * 5));
         }
 
         /// One flight, between corner n and the next one down (either way round). more: keep walking round the corner after it.
@@ -277,7 +280,7 @@ namespace PocketPet
         {
             if (garageRide) yield break;
             BeginUnderRide(); yield return BuildWay("understairs"); FindWay(1);
-            underWay.DoorAt(3); LampBy(3); AirSounds.Under("door", 0.7f);
+            underWay.DoorAt(3); AirSounds.Under("door", 0.7f);
             var d = underWay.Corner(2) - underWay.Corner(3); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             Hop(underWay, underWay.Corner(3), Mathf.DeltaAngle(You.transform.eulerAngles.y, yaw), -Workplace.FlightDrop * 3); Rig.Yaw = yaw; Rig.Snap();
             Underground = false; wantHall = true; TakeDown(ref under);

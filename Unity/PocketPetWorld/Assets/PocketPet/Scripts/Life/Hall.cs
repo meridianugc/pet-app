@@ -18,6 +18,8 @@ namespace PocketPet
         public static Vector3 CameraFit(Vector3 look, Vector3 cam)
         {
             var r = In.RoomAt(look);
+            // With your back to the stone in the great hall, the wall it stands against is right behind you.
+            if (In.Stone != null && (look - In.Stone.Stand).sqrMagnitude < 60) r.yMax = Mathf.Min(r.yMax, In.O.z + 65.8f);
             const float pad = 0.45f;
             float t = 1;
             void Limit(float from, float to, float lo, float hi)
